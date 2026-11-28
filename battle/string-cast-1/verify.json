@@ -1,0 +1,478 @@
+{
+  "battle": "string-cast-1",
+  "seat": "VERIFY（证据席）",
+  "head": "0b85cf90986bdd1e8381f28f3e734e0849a7510e",
+  "head_at_probe": "f67acc0220bc54f8ae11ed1afc1d18c9de4d76ae",
+  "question_head": "fede1033",
+  "environment": {
+    "os": "Darwin arm64 / macOS 27.2.1 (26B131)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "binary": "/tmp/scv1/ct-ast（ct-ast v1.2.0；由冻结 seed bootstrap/ct-ast/*.c 现编，exit 0）",
+    "core": "CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core；带 #include 的 counter 夹具另加 CT_C_BOUNDARY=allow",
+    "source_hashes": {
+      "docs/language-spec.md": "c2b59240faafc8a27104f343f4b7a8de630ba477",
+      "selfhost/ct-ast/frontend/parse/Expr.h.ct": "76d28422a386d6402830797d006c095cc868fee5",
+      "selfhost/ct-ast/frontend/type/TypeCheck.h.ct": "ba48597292a15579d86007a33df4c0313b8bf629",
+      "selfhost/ct-ast/backend/emit/EmitExpr.h.ct": "a9d262595134a5ec1ef02c7b1e54728552706908",
+      "lib/core/String.h.ct": "5a21a28a256dc541911aac3d045895dddc8e67ff",
+      "lib/core/Str.h.ct": "a072f883bc831e5e997f55c57d3f8e50d7c388ba"
+    },
+    "source_baseline": "探针基线 f67acc02；写盘 HEAD 0b85cf90986bdd1e8381f28f3e734e0849a7510e；fede1033..HEAD 只有 docs/glossary.md、docs/phases/v1-PH-2/s10-closeout.md 与 issues/docs 三个文件（6 个路径）变化，相关源码/规范/测试 blob 未变；工作树只有 ?? battle/string-cast-1/",
+    "asan": "Apple clang AddressSanitizer；LeakSanitizer 本平台不支持（E23）",
+    "date": "2026-11-28T22:17:31+08:00",
+    "note": "只写 /tmp/scv1 与 battle/string-cast-1/verify.json；未改源码/规范/测试。"
+  },
+  "rounds": 1,
+  "rounds_note": "一轮；期间 HEAD 从 f67acc02 漂移到 0b85cf90（并发 docs 提交），相关源码 blob 未变，探针结果不受影响。",
+  "method": "独立复现 claim/counter 的命令与夹具；从冻结 seed 构建 ct-ast；用 ct-ast/c cc/ASan/ct_str_live_count 做行为探针；用 grep/file:line 核对锚点；用 check-seed/check-semantics 做基线门禁（check-ast 部分）。J 判定的口径：pass=该判据在证据下被满足；fail=当前树/当前字形明确违反；unresolved=依赖未实现的 S0/S1 或估算，无法判定。所有 fail 都注明 A′ 的条件修复，不写最终胜负。",
+  "evidence": [
+    {
+      "id": "E1",
+      "side": "both",
+      "ref": "claim.md§2 E1 构建 / counter.md§2 构建",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\ncc -Wall -Wextra -std=c99 -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o /tmp/scv1/ct-ast; echo build-exit=$?\n/tmp/scv1/ct-ast --version\nexport CT_CORE_DIR=$PWD/lib/core",
+      "exit": 0,
+      "output": "build-exit=0\nct-ast v1.2.0",
+      "reproduced": true,
+      "note": "73 个 seed .c 全部参与编译，exit 0；后续所有探针都使用这个由冻结 seed 构建的二进制。没有 CT_CORE_DIR 时内建方法不解析（例如 `no method 'as_str' for type 'String'`），claim/counter 的复现必须带该环境变量。"
+    },
+    {
+      "id": "E2",
+      "side": "both",
+      "ref": "claim.md§2 E1-a / question.md 判据 1",
+      "command": "mkdir -p /tmp/scv1/e1\ncat > /tmp/scv1/e1/cast_str.ct <<'EOF'\nint main(void){ String s = \"hello\"; Str v = s.as_str(); String t = (String)v; int r = t.len(); t.release(); s.release(); return r == 5 ? 0 : 1; }\nEOF\ncd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\n/tmp/scv1/ct-ast cast_str.ct -o cast_str.c; echo emit=$?\n/tmp/scv1/ct-ast check cast_str.ct; echo check=$?\ngrep -n '(struct String)(' cast_str.c\ncc -std=c99 -Wall -Wextra cast_str.c -o cast_str.bin; echo cc=$?",
+      "exit": 1,
+      "output": "emit=0\ncheck=0\n663:    struct String t = (struct String)(v);\ncast_str.c:663:23: error: used type 'struct String' where arithmetic or pointer type is required\n  663 |     struct String t = (struct String)(v);\n      |                       ^              ~~~\n1 error generated.\ncc=1",
+      "reproduced": true,
+      "note": "逐字复现 claim E1-a，包含生成 C 的第 663 行。claim 引用的夹具源码写作 `main{...}`，该写法不是合法 CT（E18）；这里用等价可编译的 `int main(void)`，输出行号仍是 663。"
+    },
+    {
+      "id": "E3",
+      "side": "both",
+      "ref": "question.md 判据 1 / claim.md§2 E1-a / counter.md§2 反例 C3",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\nfor f in cast_str cast_view cast_u16 cast_lit same_handle struct_cast unknown_type cast_scalar_to_struct cast_struct_to_int; do\n  /tmp/scv1/ct-ast $f.ct -o $f.c >/dev/null 2>&1; e=$?\n  /tmp/scv1/ct-ast check $f.ct >/dev/null 2>&1; c=$?\n  /tmp/scv1/ct-ast check --types $f.ct >/dev/null 2>&1; t=$?\n  line=$(grep -m1 -nE '\\((struct (String|Str|U16String|P)|NoSuchType|int)\\)\\(' $f.c 2>/dev/null | cut -d: -f1)\n  cc -std=c99 -Wall -Wextra $f.c -o $f.bin >$f.cc.log 2>&1; k=$?\n  printf '%-22s emit=%s check=%s check--types=%s line=%-5s cc=%s first=%s\\n' \"$f\" \"$e\" \"$c\" \"$t\" \"$line\" \"$k\" \"$(head -1 $f.cc.log)\"\ndone",
+      "exit": 0,
+      "output": "cast_str              emit=0 check=0 check--types=0 line=663   cc=1 first=cast_str.c:663:23: error: used type 'struct String' where arithmetic or pointer type is required\ncast_view             emit=0 check=0 check--types=0 line=662   cc=1 first=cast_view.c:662:20: error: used type 'struct Str' where arithmetic or pointer type is required\ncast_u16              emit=0 check=0 check--types=0 line=1854  cc=1 first=cast_u16.c:1854:26: error: used type 'struct U16String' where arithmetic or pointer type is required\ncast_lit              emit=0 check=0 check--types=0 line=657   cc=1 first=cast_lit.c:657:23: error: used type 'struct String' where arithmetic or pointer type is required\nsame_handle           emit=0 check=0 check--types=0 line=662   cc=0 first=\nstruct_cast           emit=0 check=0 check--types=0 line=12    cc=0 first=\nunknown_type          emit=0 check=0 check--types=0 line=6     cc=1 first=unknown_type.c:6:14: error: use of undeclared identifier 'NoSuchType'\ncast_scalar_to_struct emit=0 check=0 check--types=0 line=657   cc=1 first=cast_scalar_to_struct.c:657:23: error: used type 'struct String' where arithmetic or pointer type is required\ncast_struct_to_int    emit=0 check=0 check--types=0 line=662   cc=1 first=cast_struct_to_int.c:662:18: error: operand of type 'struct String' where arithmetic or pointer type is required",
+      "reproduced": true,
+      "note": "parser 接受任意 type text 的 `(T)e`；emit 与 plain check 全 0。跨 struct 的 `(String)Str`/`(Str)String`/`(U16String)String` 在 cc 阶段硬失败；同 struct 的 `(String)String`、`(struct P)P` 被 clang 当扩展接受（-pedantic-errors 会红，E4），但前者是所有权错误（E20）；`(NoSuchType)n` 连类型存在性都不查。`ct check --types` 也全 0，说明不是 plain check 的宽松造成的。",
+      "fixtures": {
+        "cast_view.ct": "int main(void){ String s = \"hello\"; Str v = (Str)s; int r = v.len(); s.release(); return r == 5 ? 0 : 1; }",
+        "cast_u16.ct": "int main(void){ String s = \"hello\"; U16String u = (U16String)s; return u.len() == 5 ? 0 : 1; }",
+        "cast_lit.ct": "int main(void){ String s = (String)\"x\"; Str v = (Str)\"x\"; return s.len() + v.len(); }",
+        "same_handle.ct": "int main(void){ String s = \"hello\"; String t = (String)s; t.release(); s.release(); return 0; }",
+        "struct_cast.ct": "struct P { int x; };\nint main(void){ struct P p; p.x = 1; struct P q = (struct P)p; return q.x; }",
+        "unknown_type.ct": "int main(void){ int n = 3; int m = (NoSuchType)n; return m; }",
+        "cast_scalar_to_struct.ct": "int main(void){ String s = (String)3; return 0; }",
+        "cast_struct_to_int.ct": "int main(void){ String s = \"x\"; int n = (int)s; return n; }"
+      }
+    },
+    {
+      "id": "E4",
+      "side": "both",
+      "ref": "question.md 判据 4（C 标准）/ claim.md§2 E1-a",
+      "command": "cat > /tmp/scv1/pure_c_struct_cast.c <<'EOF'\nstruct S { int x; };\nint main(void) { struct S a; struct S b = (struct S)a; return b.x; }\nEOF\ncat > /tmp/scv1/pure_c_same.c <<'EOF'\nstruct P { int x; };\nint main(void) { struct P p; p.x = 1; struct P q = (struct P)p; return q.x; }\nEOF\ncc -std=c99 -pedantic-errors /tmp/scv1/pure_c_struct_cast.c -o /tmp/scv1/pure_c.bin; echo struct-exit=$?\ncc -std=c99 -pedantic-errors /tmp/scv1/pure_c_same.c -o /tmp/scv1/pure_c_same.bin; echo same-exit=$?",
+      "exit": 1,
+      "output": "/tmp/scv1/pure_c_struct_cast.c:2:43: error: C99 forbids casting nonscalar type 'struct S' to the same type [-Werror,-Wpedantic]\n    2 | int main(void) { struct S a; struct S b = (struct S)a; return b.x; }\n1 error generated.\nstruct-exit=1\n/tmp/scv1/pure_c_same.c:2:52: error: C99 forbids casting nonscalar type 'struct P' to the same type [-Werror,-Wpedantic]\n    2 | int main(void) { struct P p; p.x = 1; struct P q = (struct P)p; return q.x; }\n1 error generated.\nsame-exit=1",
+      "reproduced": true,
+      "note": "C99/C11 6.5.4 的约束：cast 的 type name 除非是 void，否则必须是标量类型。ct 把 `(T)e` 原样发射为 C cast，所以 `(String)str`/`(Str)string` 不是“语言里的转换”，而是把一个 C 约束违反交给 cc。同类型 struct cast 在 clang 默认是扩展，-pedantic-errors 下同样红。"
+    },
+    {
+      "id": "E5",
+      "side": "both",
+      "ref": "question.md 判据 2 / docs/language-spec.md §4.76",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\ngrep -n '^### 4\\.76' docs/language-spec.md\nsed -n '3659,3660p;3705,3713p;3734,3736p' docs/language-spec.md",
+      "exit": 0,
+      "output": "3659:### 4.76 绑定点转换（LANG-26 / D-020，v1.1 切片）\n3660:\n3705:  **四类绑定点（本切片全覆盖）。**\n3707:  | 位置 | 例子 | 本切片 |\n3709:  | 声明初始化 | `Num n = node;` | 支持 |\n3710:  | 赋值 | `n = node;` | 支持 |\n3711:  | `return` | `return node;` | 支持 |\n3712:  | 显式调用 | `node.as<Num>()` / `node.to<Num>()` | 支持 |\n3713:  | `out` 实参写回 | `f(out n)` | 支持（双向可转换时经临时量） |\n3734:  表达式内（算术、普通实参、条件、下标）**不转换**：算术与普通实参会给出\n3735:  “conversion is only allowed at a binding site …” 的定位错误；其余位置保持\n3736:  C 原有行为。",
+      "reproduced": true,
+      "note": "§4.76 的四个绑定点是 declaration/assignment/return/out（另有显式 as/to）；普通实参明文不转换。查找键是源类型固有 `as`/`to` 方法或 map binding/trait；String/Str 都没有名为 `as`/`to` 的方法（E7），所以它们不在该注册表里。"
+    },
+    {
+      "id": "E6",
+      "side": "both",
+      "ref": "question.md 判据 2 / claim.md§2 E1-b",
+      "command": "cd /tmp/scv1/e2 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\nfor f in decl_str_to_string assign_str_to_string return_str_to_string arg_own_to_view arg_view_to_own arg_vararg; do\n  /tmp/scv1/ct-ast $f.ct -o /dev/null >$f.emit.log 2>&1; e=$?\n  /tmp/scv1/ct-ast check $f.ct >$f.check.log 2>&1; c=$?\n  /tmp/scv1/ct-ast check --types $f.ct >$f.types.log 2>&1; t=$?\n  printf '%-24s emit=%s check=%s check--types=%s first=%s\\n' \"$f\" \"$e\" \"$c\" \"$t\" \"$(head -1 $f.emit.log)\"\ndone",
+      "exit": 0,
+      "output": "decl_str_to_string       emit=1 check=0 check--types=1 first=decl_str_to_string.ct:1:44: error: initializer: expected 'struct String', got 'struct Str'\nassign_str_to_string     emit=1 check=0 check--types=1 first=assign_str_to_string.ct:1:47: error: assignment: expected 'struct String', got 'struct Str'\nreturn_str_to_string     emit=1 check=0 check--types=1 first=return_str_to_string.ct:1:40: error: return: expected 'struct String', got 'struct Str'\narg_own_to_view          emit=1 check=1 check--types=1 first=arg_own_to_view.ct:2:37: error: type mismatch: 'take_str' argument 1: expected 'struct Str', got 'struct String'\narg_view_to_own          emit=1 check=1 check--types=1 first=arg_view_to_own.ct:2:34: error: type mismatch: 'take_own' argument 1: expected 'struct String', got 'struct Str'\narg_vararg               emit=1 check=1 check--types=1 first=arg_vararg.ct:1:34: error: cannot pass a 'Str' handle to C function 'printf': use cstr() at the C boundary",
+      "reproduced": true,
+      "note": "String/Str 句柄的普通实参双向都是 `type mismatch`（emit/check/check --types 均 1），符合 §4.76 的表达式内禁令。绑定点 decl/assign/return 也是硬错（emit 1）；plain `ct check` 对这三类返回 0，是 check 的诊断子集问题（E13），`check --types` 能抓住。变参 `printf(\"%s\", v)` 仍是 C 边界硬错。",
+      "fixtures": {
+        "decl_str_to_string.ct": "int main(void){ Str lit = \"hi\"; String b = lit; b.release(); return 0; }",
+        "assign_str_to_string.ct": "int main(void){ Str lit = \"hi\"; String b; b = lit; b.release(); return 0; }",
+        "return_str_to_string.ct": "String f(void){ Str lit = \"hi\"; return lit; }\nint main(void){ String b = f(); b.release(); return 0; }",
+        "arg_own_to_view.ct": "void take_str(Str v){ v.len(); }\nint main(void){ String s = \"hello\"; take_str(s); s.release(); return 0; }",
+        "arg_view_to_own.ct": "void take_own(String s){ s.len(); }\nint main(void){ Str v = \"hello\"; take_own(v); return 0; }",
+        "arg_vararg.ct": "int main(void){ Str v = \"hello\"; printf(\"%s\", v); return 0; }"
+      }
+    },
+    {
+      "id": "E7",
+      "side": "both",
+      "ref": "question.md 判据 2、5 / claim.md§3 E2 不利项",
+      "command": "cd /tmp/scv1/e2 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\n/tmp/scv1/ct-ast userarg.ct -o /dev/null 2>&1; echo userarg-exit=$?\n/tmp/scv1/ct-ast userconv_bind.ct -o userconv_bind.c; echo bind-exit=$?\ngrep -n 'Node_as' userconv_bind.c | head -6",
+      "exit": 0,
+      "output": "userarg.ct:7:16: error: conversion is only allowed at a binding site (declaration/assignment/out/return); argument 1 of 'id' is not one\nctc: 1 error(s) generated\nuserarg-exit=1\nbind-exit=0\n16:static __attribute__((unused)) struct Num Node_as(struct Node *self) {\n28:    return Node_as(&n);\n32:    struct Num a = Node_as(&node);\n34:    b = Node_as(&node);",
+      "reproduced": true,
+      "note": "用户类型 Node 有固有 `as` 时：绑定点（decl/assign/return）自动改写为 Node_as(&x)；同一转换放在普通实参上会得到 LANG-26 的专用文案 `conversion is only allowed at a binding site ... argument 1 of 'id' is not one`。String/Str 没有 `as` 方法，所以同一个普通实参只报通用 `type mismatch`（E6），A 无法“复用 D-021 三来源”，必须加内建特例。"
+    },
+    {
+      "id": "E8",
+      "side": "both",
+      "ref": "question.md 判据 2 / counter.md§2 不利证据一",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\ngrep -rho '\\.as_str()' test/ast --include=*.ct | wc -l\ngrep -rho '\\.to_string()' test/ast --include=*.ct | wc -l\ngrep -rl '\\.as_str()\\|\\.to_string()' test/ast --include=*.ct | wc -l\ngrep -rnE '\\((Str|String|U16Str|U16String)\\)[[:space:]]*[A-Za-z_\"(]' --include=*.ct test examples selfhost lib | wc -l",
+      "exit": 0,
+      "output": "78\n76\n58\n0",
+      "reproduced": true,
+      "note": "78 个 `.as_str()` + 76 个 `.to_string()` = 154 个显式跨越点，分布在 test/ast 的 58 个文件；`test examples selfhost lib` 中现有的 cast 拼写为 0。counter 的 154 与 P1=0 复现。口径注意：仓库根的 `.temp/` 里有工作树副本，若用 `grep -r .` 会得到上万条；应限定 tracked 目录。"
+    },
+    {
+      "id": "E9",
+      "side": "both",
+      "ref": "question.md 判据 1、2 / counter.md§2 probe / claim.md§2 E1-c",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > refs_probe.ct <<'EOF'\nint main(void){\n  String a = str_dup(\"x\");\n  String b = a.to_string();\n  String c = a.copy();\n  printf(\"refs a=%d b=%d c=%d live=%d\\n\", a.refs(), b.refs(), c.refs(), ct_str_live_count());\n  b.release(); c.release(); a.release();\n  String lit = \"x\";\n  Str lv = \"x\";\n  String cp = lv.to_string();\n  printf(\"lit owner=%d copy=%d live=%d\\n\", lit.refs(), cp.refs(), ct_str_live_count());\n  cp.release();\n  return 0;\n}\nEOF\n/tmp/scv1/ct-ast refs_probe.ct -o refs_probe.c && cc -std=c99 -Wall -Wextra refs_probe.c -o refs_probe.bin && ./refs_probe.bin; echo run=$?\ngrep -n 'take_own(Str_to_string' /tmp/scv1/c/probe.c",
+      "exit": 0,
+      "output": "refs a=2 b=1 c=2 live=2\nlit owner=-1 copy=1 live=1\nrun=0\n680:    take_own(Str_to_string(&v));",
+      "reproduced": true,
+      "note": "`to_string()` 是深拷贝（refs=1，live+1）；`copy()` 是 retain（refs=2）；字面量 owner 是 immortal（refs=-1）；`take_own(v.to_string())` 的调用方临时 owner 无人释放（counter 的 probe.c:680 逐字复现）。claim E1-c 的 `alloc_probe` 3 次转换 live=3、`temp_arg_live` live=1 也在 E10 复现。"
+    },
+    {
+      "id": "E10",
+      "side": "both",
+      "ref": "question.md 判据 1、2 / claim.md§2 E1-c",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > leak1000.ct <<'EOF'\nvoid takeo(String s){ s.len(); }\nint main(void){ Str v = \"hello\"; int i = 0; while (i < 1000) { takeo(v.to_string()); i++; } return ct_str_live_count(); }\nEOF\n/tmp/scv1/ct-ast leak1000.ct -o leak1000.c && cc -std=c99 -Wall -Wextra leak1000.c -o leak1000.bin && ./leak1000.bin; echo leak1000-exit=$?\ncat > view1000.ct <<'EOF'\nvoid takev(Str v){ v.len(); }\nint main(void){ String s = str_dup(\"hello\"); int i = 0; while (i < 1000) { takev(s.as_str()); i++; } int n = ct_str_live_count(); s.release(); return n; }\nEOF\n/tmp/scv1/ct-ast view1000.ct -o view1000.c && cc -std=c99 -Wall -Wextra view1000.c -o view1000.bin && ./view1000.bin; echo view1000-exit=$?",
+      "exit": 0,
+      "output": "leak1000-exit=232\nview1000-exit=1",
+      "reproduced": true,
+      "note": "1000 次 `takeo(v.to_string())` 后 live=1000；进程退出码按 mod 256 截断为 232（1000 = 3*256 + 232）。1000 次 `takev(s.as_str())` 后 live=1，那 1 是 owner s 本身，as_str 每调增量 0。这给出 A′ 两个方向的成本上界：Str→String 每调 1 次 malloc+copy，String→Str 0 分配。"
+    },
+    {
+      "id": "E11",
+      "side": "both",
+      "ref": "question.md 判据 1、3 / claim.md§2 E1-d / counter.md§4 C1",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncc -std=c99 -Wall -Wextra -fsanitize=address -g escape_uaf.c -o escape_uaf.asan; echo cc-exit=$?\nASAN_OPTIONS=detect_leaks=0 ./escape_uaf.asan 2>uaf.err; echo run-exit=$?\ngrep -c 'heap-use-after-free' uaf.err\nhead -2 uaf.err\ngrep -A5 'freed by thread' uaf.err | head -4",
+      "exit": 134,
+      "output": "cc-exit=0\nrun-exit=134\n2\n==73575==ERROR: AddressSanitizer: heap-use-after-free on address 0x603000000fa8 at pc 0x000105340094 bp 0x00016b1a21b0 sp 0x00016b1a1950\nREAD of size 15 at 0x603000000fa8 thread T0\nfreed by thread T0 here:\n    #0 0x000103445368 in free+0x7c (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41368)\n    #1 0x000104c60478 in String_release escape_uaf.c:411\n    #2 0x000104c615a8 in main escape_uaf.c:665",
+      "reproduced": true,
+      "note": "显式 `take(s.as_str())` 由 callee 把视图存到全局后，`s.release()` 释放 owner，随后 `keep.println()` 触发 heap-use-after-free；exit 134、freed by String_release 帧都复现。claim 写 `grep -c 'heap-use-after-free'` = 1；本机 clang 的 ASan 同时打印 ERROR 行和 SUMMARY 行，所以是 2。PID/地址随运行变化；稳定判据是 exit 134 + String_release 帧。",
+      "fixtures": {
+        "escape_uaf.ct": "Str keep;\nvoid take(Str v){ keep = v; }\nint main(void){ Str lit = \"hello-world-abc\"; String s = lit.to_string(); take(s.as_str()); s.release(); keep.println(); return 0; }"
+      }
+    },
+    {
+      "id": "E12",
+      "side": "verify",
+      "ref": "claim.md§6 对 B-c 的反驳 / question.md 判据 3",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\nfor f in esc_ret_cast esc_ret_exp esc_bind_cast esc_bind_exp esc_tmp_cast esc_tmp_exp; do\n  /tmp/scv1/ct-ast check $f.ct >/dev/null 2>&1; printf '%-16s check=%s\\n' \"$f\" \"$?\"\ndone",
+      "exit": 0,
+      "output": "esc_ret_cast     check=0\nesc_ret_exp      check=1\nesc_bind_cast    check=0\nesc_bind_exp     check=1\nesc_tmp_cast     check=0\nesc_tmp_exp      check=1",
+      "reproduced": true,
+      "note": "SH-106 逃逸 lint 只覆盖显式 `as_str()` 的 return/local 绑定/临时接收者；cast 形态完全绕过：`return (Str)s`、`Str v = (Str)(lit.to_string())` 的 check 都是 0，而对应显式写法都是 1。claim §6 写“`(Str)` 在 cast 位置仍受 SH-106 临时接收者警告”，就当前树而言不成立。调用实参位置（E11 的 take(s.as_str())）也零警告。",
+      "fixtures": {
+        "esc_ret_cast.ct": "Str f(void){ Str lit = \"hello-world-abc\"; String s = lit.to_string(); return (Str)s; }\nint main(void){ Str v = f(); v.println(); return 0; }",
+        "esc_ret_exp.ct": "Str f(void){ Str lit = \"hello-world-abc\"; String s = lit.to_string(); return s.as_str(); }\nint main(void){ Str v = f(); v.println(); return 0; }",
+        "esc_bind_cast.ct": "int main(void){ Str lit = \"hello\"; Str v = (Str)(lit.to_string()); v.println(); return 0; }",
+        "esc_bind_exp.ct": "int main(void){ Str lit = \"hello\"; Str v = lit.to_string().as_str(); v.println(); return 0; }",
+        "esc_tmp_cast.ct": "int main(void){ Str lit = \"temporary\"; Str v = (Str)(lit.to_string()); v.println(); return 0; }",
+        "esc_tmp_exp.ct": "int main(void){ Str lit = \"temporary\"; Str v = lit.to_string().as_str(); v.println(); return 0; }"
+      }
+    },
+    {
+      "id": "E13",
+      "side": "verify",
+      "ref": "question.md 判据 1、5 / `ct check` 语义",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > check_mismatch.ct <<'EOF'\nint main(void){ String b = 3; int x = \"s\"; return 0; }\nEOF\nfor f in check_mismatch cast_str same_handle unknown_type cast_struct_to_int; do\n  /tmp/scv1/ct-ast check $f.ct >/dev/null 2>&1; p=$?\n  /tmp/scv1/ct-ast check --types $f.ct >/dev/null 2>&1; t=$?\n  printf '%-22s check=%s check--types=%s\\n' \"$f\" \"$p\" \"$t\"\ndone\ncd /tmp/scv1/e2\nfor f in decl_str_to_string bad_ret bad_assign arg_own_to_view; do\n  /tmp/scv1/ct-ast check --types $f.ct >/dev/null 2>&1; printf '%-22s check--types=%s\\n' \"$f\" \"$?\"\ndone",
+      "exit": 0,
+      "output": "check_mismatch         check=0 check--types=1\ncast_str               check=0 check--types=0\nsame_handle            check=0 check--types=0\nunknown_type           check=0 check--types=0\ncast_struct_to_int     check=0 check--types=0\ndecl_str_to_string     check--types=1\nbad_ret                check--types=1\nbad_assign             check--types=1\narg_own_to_view        check--types=1",
+      "reproduced": true,
+      "note": "plain `ct check` 是诊断子集：`String b = 3; int x = \"s\";` 也 rc=0；check-semantics 只覆盖 arity/argument type/ambiguity/drift，不覆盖 initializer/assignment/return 的类型。`check --types` 会打开完整类型检查，抓住普通 mismatch，但对所有 cast（含 `(NoSuchType)n`）仍是 0。因此“cast 的 ct check rc=0”不是 plain check 的宽松造成的；即使最严格的类型门也接受 cast。A′ 的 S1 需要新增一条 check 类，现有 check 并没有可“收紧”的 cast 检查。"
+    },
+    {
+      "id": "E14",
+      "side": "both",
+      "ref": "claim.md§3 E2 / counter.md§3 E2 / question.md 判据 4、5",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\ngrep -n 'tc_expr_cast' selfhost/ct-ast/frontend/type/TypeCheck.h.ct | head -2\nsed -n '384,390p' selfhost/ct-ast/frontend/type/TypeCheck.h.ct\ngrep -n 'fprintf(self->out, \"(%s)(\"' selfhost/ct-ast/backend/emit/EmitExpr.h.ct\ngrep -n 'new_node(N_CAST)' selfhost/ct-ast/frontend/parse/Expr.h.ct\ngrep -n 'conversion is only allowed' selfhost/ct-ast/frontend/parse/Expr.h.ct\ngrep -n 'lit_coerce' selfhost/ct-ast/frontend/parse/Expr.h.ct selfhost/ct-ast/frontend/parse/ExprTypes.h.ct | head -5\ngrep -n 'pub Str as_str\\|pub String to_string\\|pub String ct_str_alloc\\|pub int refs\\|impl Drop for String' lib/core/String.h.ct\ngrep -n 'pub Str ct_str_view\\|pub Str as_str' lib/core/Str.h.ct\ngrep -n 'impl Drop for Str' lib/core/Str.h.ct || echo 'no Drop for Str'",
+      "exit": 0,
+      "output": "384:static int tc_expr_cast(struct TypeCheck *self, int n, char *out, int cap)\n388:            if (snprintf(out, (size_t)cap, \"%s\", self->arena->nodes[n].text) >= cap) return -1;\n1572:    fprintf(self->out, \"(%s)(\", ct);\n1734:            n = self->sup->new_node(N_CAST);\n940:            \"conversion is only allowed at a binding site (declaration/assignment/out/return); '%s' cannot be converted inside an expression\",\n4409:                                        \"conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one\",\n4378:                            && self->lit_coerce(self->sym->fn_ptype(fi, lk), lc) != 0)\n927:    int lit_coerce(const char *type, int e)\n58:pub String ct_str_alloc(const char *p, int len)\n113:    pub Str as_str() {\n142:    pub String to_string() {\n171:    pub int refs() {\n213:impl Drop for String {\n81:pub Str ct_str_view(char *p, int len)\n119:    pub Str as_str() {\nno Drop for Str",
+      "reproduced": true,
+      "note": "TypeCheck 的 cast 静态类型就是写下的 type text（384-390），不查 operand、不查源→目标是否可转；Emitter 原样打印 `(type)(expr)`（1572）；Parser 对任意 type text 建 N_CAST（1734）。String/Str 没有 `as`/`to` 方法（`grep 'pub .* as('` 无命中），所以不在 §4.76 的查找表里。`lit_coerce` 是另一条 PH-80/D-013 的字面量绑定路径（E22）。String 有 Drop/refcount（58/171/213），Str 无 Drop（`no Drop for Str`）。"
+    },
+    {
+      "id": "E15",
+      "side": "both",
+      "ref": "question.md 判据 5、6 / claim.md§5 E4 / counter.md§5 E4",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\nwc -l selfhost/ct-ast/frontend/parse/Expr.h.ct selfhost/ct-ast/frontend/type/TypeCheck.h.ct selfhost/ct-ast/backend/emit/EmitExpr.h.ct selfhost/ct-ast/frontend/parse/ExprPure.h.ct\nls bootstrap/ct-ast/*.c | wc -l\nwc -l bootstrap/ct-ast/*.c | tail -1\nwc -l bootstrap/MANIFEST.sha256\ngrep -rn 'CT_STR_CAST\\|Wstring-conversion' selfhost lib docs test > /tmp/scv1/flags.txt 2>/dev/null; echo flag-matches=$(wc -l < /tmp/scv1/flags.txt | tr -d ' ')\nsed -n '137,145p' selfhost/ct-ast/frontend/parse/ExprPure.h.ct\ncd /tmp/scv1/e2 && /tmp/scv1/ct-ast check --types userconv_bind.ct; echo types-exit=$?",
+      "exit": 0,
+      "output": "5268 selfhost/ct-ast/frontend/parse/Expr.h.ct\n1691 selfhost/ct-ast/frontend/type/TypeCheck.h.ct\n6029 selfhost/ct-ast/backend/emit/EmitExpr.h.ct\n243 selfhost/ct-ast/frontend/parse/ExprPure.h.ct\n73\n98785 total\n148 bootstrap/MANIFEST.sha256\nflag-matches=0\n137:pub int bind_conv_on(void)\n138:{\n139:    const char *v = getenv(\"CT_BINDING_CONVERSION\");\n140:    if (!v) return 1;\n141:    return strcmp(v, \"0\") == 0 ? 0 : 1;\n142:}\ntypes-exit=0",
+      "reproduced": true,
+      "note": "主张席的 3 个源文件/约 220–360 行是估算，未实现；实际 cast 分支 Expr.h.ct:1690-1740 约 51 行、tc_expr_cast 约 7 行、em_expr_cast 约 25 行、普通实参前导 4389-4428 约 40 行、emit_outconv 1023-1085 约 62 行且没有 release。`CT_STR_CAST` 与 `-Wstring-conversion` 均不存在；`CT_BINDING_CONVERSION` 在 ExprPure.h.ct:139。新增独立 flag 会触碰 ExprPure（第 4 个文件），调用点释放还要覆盖 `?`/errdefer/提前 return。`--types` 在 userconv_bind 上无任何输出（exit 0），它是类型诊断 gate，不是“把转换结果类型写出来”的打印器。"
+    },
+    {
+      "id": "E16a",
+      "side": "verify",
+      "ref": "question.md 判据 6 / J-6",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\nbash selfhost/check-seed.sh > /tmp/scv1/check-seed.log 2>&1; echo seed-exit=$?\ncat /tmp/scv1/check-seed.log\nbash selfhost/check-semantics.sh > /tmp/scv1/check-semantics.log 2>&1; echo sem-exit=$?\ntail -3 /tmp/scv1/check-semantics.log",
+      "exit": 0,
+      "output": "seed-exit=0\nok   no harness builds ct-ast from the L2 chain (seed-ct.sh is the only path)\nok   manifest: 73 .c + 75 .h, every digest matches\nok   cc builds the seed warning-free (73 .c + 75 .h)\nok   the seed binary runs (ct v1.2.0)\nok   round 1: the seed rebuilds ct-ast byte-identically\nok   round 2: the rebuild is a fixpoint (both rounds byte-identical)\nsem-exit=0\ncheck-semantics: OK (24 assertions)",
+      "reproduced": true,
+      "note": "基线 seed 是自举不动点（两轮逐字节相同），manifest 73 .c + 75 .h 全匹配；任何 selfhost 改动都必须跑 gen-seed.sh 重生成并提交整个 bootstrap 目录，这是 A′ 的固定成本。check-semantics 24 条断言绿，且它覆盖的 `ct check` 类别不含 initializer/return/assignment 类型（E13）。"
+    },
+    {
+      "id": "E16b",
+      "side": "verify",
+      "ref": "question.md 判据 6 / J-6",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\nbash selfhost/check-ast.sh > /tmp/scv1/check-ast.log 2>&1\n# 写盘时该 gate 仍在 p77 网络段等待，已 kill；日志前 461 行\ngrep -c '  ok' /tmp/scv1/check-ast.log\ngrep -cE 'FAIL|not ok' /tmp/scv1/check-ast.log; echo fail-grep-exit=$?\ntail -3 /tmp/scv1/check-ast.log",
+      "exit": -1,
+      "output": "442\n0\nfail-grep-exit=1\n  ok    PH-77-S3 migrate (std/std -> ct/std)\n  ok    PH-77-S0 docs (identity + pin contract)\n  ok    PH-77-S4 install (documented command runs)",
+      "reproduced": false,
+      "note": "check-ast 在写盘时没有跑完：日志 461 行、442 个 ok、0 个 FAIL，停在 PH-77-S4 之后的网络/外部包段（p77_external / p77_net_timeout 等），为避免后台长期占用已 kill。因此这是部分基线，不是“全量 check-ast 绿”的证据；J-6 仍按 unresolved 处理。完整日志 /tmp/scv1/check-ast.log。"
+    },
+    {
+      "id": "E17",
+      "side": "verify",
+      "ref": "environment / HEAD 漂移",
+      "command": "cd /Users/samxx/dsh-ws/ct-lang\ngit rev-parse HEAD\ngit describe --tags HEAD\ngit rev-list --count fede1033..HEAD\ngit describe --tags fede1033\ngit show fede1033:selfhost/ct-ast/main.ct | grep -m1 CTC_VERSION\ngit tag --list 'v1.*'\ngit diff --name-only f67acc02..HEAD\ngit status --porcelain | head -3",
+      "exit": 0,
+      "output": "0b85cf90986bdd1e8381f28f3e734e0849a7510e\nv1.1.0-477-g0b85cf90\n138\nv1.1.0-339-gfede1033\n#define CTC_VERSION \"1.2.0\"\nv1.0.0\nv1.1.0\ndocs/glossary.md\ndocs/phases/v1-PH-2/s10-closeout.md\nissues/docs/doc-101-readme-first-impression.md\nissues/docs/doc-106-english-docs-parity.md\nissues/docs/doc-107-english-docs-reference-backlog.md\n?? battle/string-cast-1/",
+      "reproduced": true,
+      "note": "题面写 HEAD fede1033、v1.2.0；实测探针基线是 f67acc02（题面提交的后代），验证期间并发 docs 提交把 HEAD 推进到 0b85cf90。fede1033..HEAD 共 138 个提交（写盘时）；差异只有 docs/glossary.md、docs/phases/v1-PH-2/s10-closeout.md 与 issues/docs 三个文件（共 6 个路径），相关源码/规范/测试 blob 未变（environment.source_hashes 与探针时相同）。源码 CTC_VERSION=1.2.0，但没有 v1.2.0 tag（只有 v1.0.0/v1.1.0），git describe 仍是 v1.1.0-477。"
+    },
+    {
+      "id": "E18",
+      "side": "verify",
+      "ref": "claim.md§2 E1 读数说明（夹具源码）",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > claim_cast.ct <<'EOF'\nmain{ String s=\"hello\"; Str v=s.as_str(); String t=(String)v; t.println(); t.release(); return 0; }\nEOF\n/tmp/scv1/ct-ast claim_cast.ct -o /dev/null; echo exit=$?\ncat > claim_cast_fixed.ct <<'EOF'\nint main(void){ String s=\"hello\"; Str v=s.as_str(); String t=(String)v; t.println(); t.release(); return 0; }\nEOF\n/tmp/scv1/ct-ast claim_cast_fixed.ct -o /dev/null; echo fixed-exit=$?",
+      "exit": 1,
+      "output": "claim_cast.ct:1:5: error: expected a name\nexit=1\nfixed-exit=0",
+      "reproduced": false,
+      "note": "claim E1 的“夹具源码”写作 `main{...}`，按字面不可编译（CT 要求返回类型/参数表），所以 claim 的夹具源码不是它实际跑的文本；把 `main{` 改成 `int main(void){` 后才得到 claim 报告的 emit/check/cc 输出（E2）。这是 claim 证据的表述缺陷，不改变 E1-a 的行为结论。"
+    },
+    {
+      "id": "E19",
+      "side": "both",
+      "ref": "counter.md§2 反例 C1–C4 / counter.md§2 probe",
+      "command": "mkdir -p /tmp/scv1/c && cd /tmp/scv1/c && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core CT_C_BOUNDARY=allow\nprintf '%s\\n' '#include <stdlib.h>' 'int main(void){ String s=str_dup(\"x\"); Str v=s.as_str(); Str v2=(Str)s; String b=(String)v; int r=v2.len()+b.len(); b.release(); s.release(); return r==2?0:1; }' > cast.ct\nprintf '%s\\n' '#include <stdlib.h>' 'void tv(Str v){v.len();}' 'int main(void){ String a=str_dup(\"x\"); Str v=a.as_str(); tv(a); tv(v); a.release(); return 0; }' > arg.ct\nprintf '%s\\n' '#include <stdlib.h>' 'Str f(void){ String s=str_dup(\"x\"); return (Str)s; }' 'int main(void){ Str v=f(); return v.byte_at(0)==120?0:1; }' > esc_cast.ct\nprintf '%s\\n' '#include <stdlib.h>' 'Str f(void){ String s=str_dup(\"x\"); return s.as_str(); }' 'int main(void){ Str v=f(); return v.byte_at(0)==120?0:1; }' > esc_explicit.ct\nprintf '%s\\n' '#include <stdlib.h>' 'void take_own(String s){ (void)s.len(); }' 'int main(void){ String a=str_dup(\"x\"); String b=a.to_string(); String c=a.copy(); printf(\"same a=%d b=%d c=%d live=%d\\n\",a.refs(),b.refs(),c.refs(),ct_str_live_count()); b.release(); c.release(); a.release(); String lit=\"x\"; Str lv=\"x\"; String cp=lv.to_string(); printf(\"lit owner=%d copy=%d live=%d\\n\",lit.refs(),cp.refs(),ct_str_live_count()); cp.release(); Str v=\"hello\"; take_own(v.to_string()); printf(\"temp live=%d\\n\",ct_str_live_count()); return 0; }' > probe.ct\nT=/tmp/scv1/ct-ast\n$T cast.ct -o cast.c; echo cast-emit=$?\ngrep -n '(struct Str)(\\|(struct String)(' cast.c\ncc -std=c99 -Wall -Wextra cast.c -o cast.bin; echo cast-cc=$?\n$T arg.ct -o /dev/null 2>&1 | head -1; echo arg-exit=${PIPESTATUS[0]}\n$T check esc_cast.ct; echo esc_cast-check=$?\n$T check esc_explicit.ct 2>&1 | head -1; echo esc_explicit-check=${PIPESTATUS[0]}\n$T probe.ct -o probe.c && cc -std=c99 -Wall -Wextra probe.c -o probe.bin && ./probe.bin; echo probe-exit=$?\ngrep -n 'take_own(Str_to_string' probe.c",
+      "exit": 0,
+      "output": "cast-emit=0\n660:    struct Str v2 = (struct Str)(s);\n661:    struct String b = (struct String)(v);\ncast-cc=1\ncast.c:660:21: error: used type 'struct Str' where arithmetic or pointer type is required\narg.ct:3:58: error: type mismatch: 'tv' argument 1: expected 'struct Str', got 'struct String'\narg-exit=1\nesc_cast-check=0\nesc_explicit.ct:2:44: error: borrowed 'Str' view escapes 'return': the local 'String' owner's lifetime ends with this frame; return an owning 'String' or a caller-owned view\nesc_explicit-check=1\nsame a=2 b=1 c=2 live=2\nlit owner=-1 copy=1 live=1\ntemp live=1\nprobe-exit=0\n680:    take_own(Str_to_string(&v));",
+      "reproduced": true,
+      "note": "counter 的 E1/探针逐字复现：cast.ct rc=0、C 第 660/661 行非法；arg.ct 是 type mismatch；`return (Str)s` 的 check=0 而 `return s.as_str()` 的 check=1；refs/live 与 probe 输出逐字相同，`take_own(Str_to_string(&v))` 正好在 probe.c:680。注：这批夹具带 `#include <stdlib.h>`，必须 `CT_C_BOUNDARY=allow`，否则先在 strict C 边界报 include（与 cast 无关）。"
+    },
+    {
+      "id": "E20",
+      "side": "verify",
+      "ref": "question.md 判据 1 / counter.md§4 C4 / claim.md§6 B-d",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > same_handle_heap.ct <<'EOF'\nint main(void){ String a = str_dup(\"hello\"); String b = (String)a; printf(\"a=%d b=%d live=%d\\n\", a.refs(), b.refs(), ct_str_live_count()); b.release(); a.release(); return 0; }\nEOF\n/tmp/scv1/ct-ast same_handle_heap.ct -o same_handle_heap.c; echo emit=$?\ngrep -n '(struct String)(' same_handle_heap.c\ncc -std=c99 -Wall -Wextra same_handle_heap.c -o same_handle_heap.bin; echo cc=$?\n./same_handle_heap.bin; echo run=$?\ncc -std=c99 -g -fsanitize=address same_handle_heap.c -o same_handle_heap.asan\nASAN_OPTIONS=detect_leaks=0 ./same_handle_heap.asan 2>/tmp/scv1/sh.err; echo asan-run=$?\ngrep -m2 'ERROR: AddressSanitizer\\|SUMMARY' /tmp/scv1/sh.err",
+      "exit": 134,
+      "output": "emit=0\n658:    struct String b = (struct String)(a);\ncc=0\na=1 b=1 live=1\nrun=0\nasan-run=134\n==94114==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000970 at pc 0x000104d2c2cc bp 0x00016b0d6a30 sp 0x00016b0d6a28\nSUMMARY: AddressSanitizer: heap-use-after-free same_handle_heap.c:403 in String_release",
+      "reproduced": true,
+      "note": "同句柄 `(String)String` 不是恒等 cast：它 bitwise 复制 struct，不 retain（a/b refs 都是 1），两个 release 会二次释放同一块，ASan 在 String_release 报 heap-use-after-free。普通 build 下 run=0 只是未崩溃，仍是 UB。A′ 规定“同句柄硬错”，所以 A′ 不依赖这个行为；但原 A 的 `(String)str` 若把 String 也算进去，语义就是深拷贝而不是恒等；counter C4 的“同类型不是恒等 cast”成立。"
+    },
+    {
+      "id": "E21",
+      "side": "verify",
+      "ref": "question.md 判据 1、3 / docs/language-spec.md §4.70",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > str_field.ct <<'EOF'\nstruct S { Str v; };\nint main(void){ return 0; }\nEOF\ncat > str_mapkey.ct <<'EOF'\nint main(void){ Map<Str, int> m; return 0; }\nEOF\n/tmp/scv1/ct-ast str_field.ct -o /dev/null 2>&1 | head -1; echo field-exit=${PIPESTATUS[0]}\n/tmp/scv1/ct-ast str_mapkey.ct -o /dev/null 2>&1 | head -1; echo mapkey-exit=${PIPESTATUS[0]}",
+      "exit": 0,
+      "output": "str_field.ct:1:16: error: a borrowed 'Str' view cannot be a struct field; store an owning 'String' and call as_str() at the use site\nfield-exit=1\nstr_mapkey.ct:1:31: error: Map key type 'Str' is a borrowed view; use 'String' (owning)\nmapkey-exit=1",
+      "reproduced": true,
+      "note": "`Str` 是 borrowed view：不能作 struct 字段、不能作 Map 键；没有 Drop，永不释放。`String` 是 owning + refcount + Drop。这支持 B 的核心所有权不对称，也说明 A 的“一条隐式规则同时表达 borrow 与 owning”在类型层没有对称基础。"
+    },
+    {
+      "id": "E22",
+      "side": "verify",
+      "ref": "question.md 判据 2、4 / §4.76 与 §4.70 的交互",
+      "command": "cd /tmp/scv1/e2 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > lit_live.ct <<'EOF'\nvoid take_own(String s){ s.len(); }\nvoid take_str(Str v){ v.len(); }\nint main(void){ take_own(\"x\"); take_str(\"y\"); return ct_str_live_count(); }\nEOF\n/tmp/scv1/ct-ast lit_live.ct -o lit_live.c; echo emit=$?\n/tmp/scv1/ct-ast check --types lit_live.ct; echo check-types=$?\ncc -std=c99 -Wall -Wextra lit_live.c -o lit_live.bin && ./lit_live.bin; echo live=$?\ngrep -n 'take_own(\\|take_str(' lit_live.c | tail -2\ncat > arg_charptr.ct <<'EOF'\nvoid take_str(Str v){ v.len(); }\nint main(void){ char *p = \"x\"; take_str(p); return 0; }\nEOF\n/tmp/scv1/ct-ast arg_charptr.ct -o /dev/null 2>&1 | head -1; echo charptr-exit=${PIPESTATUS[0]}\ncat > lit_refs.ct <<'EOF'\nvoid show(String s){ printf(\"%d\\n\", s.refs()); }\nint main(void){ show(\"x\"); return 0; }\nEOF\n/tmp/scv1/ct-ast lit_refs.ct -o lit_refs.c && cc -std=c99 -Wall -Wextra lit_refs.c -o lit_refs.bin && ./lit_refs.bin; echo refs-exit=$?",
+      "exit": 0,
+      "output": "emit=0\ncheck-types=0\nlive=0\n671:    take_own(((struct String){ (char *)ct_str_lit_5542.d, (int)(sizeof(ct_str_lit_5542.d) - 1) }));\n672:    take_str(((struct Str){ (char *)\"y\", (int)(sizeof(\"y\") - 1) }));\narg_charptr.ct:2:32: error: type mismatch: 'take_str' argument 1: expected 'struct Str', got 'char *'\ncharptr-exit=1\n-1\nrefs-exit=0",
+      "reproduced": true,
+      "note": "重要补充：普通实参位置上，字符串**字面量**已经由 `lit_coerce` 做 expected-type-directed 绑定（Expr.h.ct:4373-4383 在实参类型检查前调用；ExprTypes.h.ct:927 实现）：`take_own(\"x\")` 生成 immortal String（refs=-1），`take_str(\"y\")` 生成字面量视图，live=0、零分配；`char *` 变量则仍是 type mismatch。这说明（a）'普通实参绝不转换' 已有字面量例外，A 可以复用这个 hook（尤其 String→Str 借用方向）；（b）字面量 String 的 refs 直接实测为 -1（immortal）、无分配、无 owner 生命周期，A 的句柄转换不能外推这个安全性。claim/counter 都没有引用这条既存路径。"
+    },
+    {
+      "id": "E23",
+      "side": "verify",
+      "ref": "question.md 判据 1（ASan 泄漏）",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncc -std=c99 -fsanitize=address -g temp_arg.c -o temp_arg.asan; echo cc=$?\nASAN_OPTIONS=detect_leaks=1 ./temp_arg.asan >/tmp/scv1/leak.out 2>/tmp/scv1/leak.err; echo run=$?\nhead -2 /tmp/scv1/leak.err",
+      "exit": 134,
+      "output": "cc=0\nrun=134\n==74889==AddressSanitizer: detect_leaks is not supported on this platform.\n[stderr]\nbash: line 9: 74889 Abort trap: 6",
+      "reproduced": true,
+      "note": "本机 Apple clang 的 LeakSanitizer 不支持（detect_leaks=1 直接 abort），所以泄漏证据不能用 ASan LeakSanitizer；本席与 claim/counter 一样改用 `ct_str_live_count()`（E9/E10）。UAF 证据不受影响（E11/E20）。"
+    },
+    {
+      "id": "E24",
+      "side": "both",
+      "ref": "question.md 判据 4 / C cast 优先级",
+      "command": "cd /tmp/scv1/e1 && export CT_CORE_DIR=/Users/samxx/dsh-ws/ct-lang/lib/core\ncat > prec.ct <<'EOF'\nint main(void){ String s = \"hello\"; Str v = (Str)s.len(); return v.len(); }\nEOF\n/tmp/scv1/ct-ast prec.ct -o prec.c; echo emit=$?\ngrep -n '(struct Str)(' prec.c",
+      "exit": 0,
+      "output": "emit=0\n662:    struct Str v = (struct Str)(String_len(&s));",
+      "reproduced": true,
+      "note": "`(Str)s.len()` 发射为 `(struct Str)(String_len(&s))`，即 `((Str)s).len()`；postfix 先结合，与 C cast 优先级一致。A′ 说“不新增 AST kind、优先级同 C cast”在解析层可复用，但该表达式本身仍会交给 cc 报 struct cast 非法（E3）。",
+      "fixtures": {
+        "prec.ct": "int main(void){ String s = \"hello\"; Str v = (Str)s.len(); return v.len(); }"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1",
+      "area": "cast 现状（判据 1）",
+      "result": "confirmed",
+      "evidence": [
+        "E2",
+        "E3",
+        "E4",
+        "E13"
+      ],
+      "finding": "parser 接受 `(String)Str`/`(Str)String`（也接受任意 type text）；emit rc=0；跨 struct 的生成物是非法 C，cc rc=1（C99 6.5.4）；plain `ct check` rc=0，`ct check --types` 也 rc=0；没有任何 ct 级 cast 诊断。同 struct 的 `(String)String` 被 clang 扩展接受但破坏 refcount（E20）。"
+    },
+    {
+      "id": "C2",
+      "area": "普通实参/绑定点（判据 2）",
+      "result": "confirmed",
+      "evidence": [
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E22"
+      ],
+      "finding": "§4.76 的转换只在 declaration/assignment/return/out（+显式 as/to），普通实参明文不转换；String/Str 句柄双向普通实参都是 `type mismatch`（emit/check/check --types 全 1）；test/ast 有 154 个显式跨越点（78 as_str + 76 to_string，58 文件），现有 cast 拼写 0。用户类型有 `as` 时普通实参报 LANG-26 专用文案，String/Str 因无 `as` 只报通用 mismatch。与争点相关的一个既存普通实参例外是字符串字面量的 `lit_coerce`（零分配/immortal，`char *` 变量不适用）。"
+    },
+    {
+      "id": "C3",
+      "area": "所有权（判据 1、3）",
+      "result": "confirmed",
+      "evidence": [
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E20",
+        "E21",
+        "E23"
+      ],
+      "finding": "`to_string()` 每调 1 malloc+copy（refs=1），`as_str()` 零分配；显式 `takeo(v.to_string())` 每调泄漏 1，1000 调 live=1000；显式 `take(s.as_str())` 由 callee 存视图后 ASan UAF（exit 134，String_release 帧），编译器零警告。cast 形态完全绕过 SH-106（return/bind/temporary 三组 check 都是 0，对照显式 1）。同句柄 `(String)String` 不 retain、双 release UAF。String 有 Drop/refcount；Str 无 Drop、不能作字段/Map 键。ASan LeakSanitizer 本平台不支持，泄漏用 live_count。"
+    },
+    {
+      "id": "C4",
+      "area": "语法/语义（判据 4、5）",
+      "result": "confirmed",
+      "evidence": [
+        "E3",
+        "E4",
+        "E13",
+        "E14",
+        "E7",
+        "E24"
+      ],
+      "finding": "`(T)e` 是 C cast 原样发射（EmitExpr.h.ct:1572），C99/C11 6.5.4 禁止 cast 到非标量 struct，cc -pedantic-errors 原文 `C99 forbids casting nonscalar type`；TypeCheck 直接取 type text（TypeCheck.h.ct:384-390），不查 operand/源→目标/类型存在（`(NoSuchType)n` 也 0）；优先级同 C（postfix 先结合，E3 的 `(Str)s.len()` 发射 `(struct Str)(String_len(&s))`）。与 §4.76 的关系：A 是新的 built-in 特例（String/Str 没有 as/to，不进注册表），且必须改 §4.76:3734 的普通实参禁令；现有 check 没有可收紧的 cast 检查。"
+    },
+    {
+      "id": "C5",
+      "area": "成本/回退（判据 5、6）",
+      "result": "partial",
+      "evidence": [
+        "E15",
+        "E16a",
+        "E16b",
+        "E17"
+      ],
+      "finding": "3 个源文件/约 220–360 行是主张席估算，未实现；实际接触点 Expr.h.ct(5268)、TypeCheck.h.ct(1691)、EmitExpr.h.ct(6029)，另有可能的 ExprPure.h.ct(243) 新 flag 和调用点 release 控制流。seed 73 .c/98,785 行/MANIFEST 148，check-seed 绿（两轮 fixpoint），任何 selfhost 改动都必须 regen。`CT_STR_CAST`/`-Wstring-conversion` 不存在，`CT_BINDING_CONVERSION` 在 ExprPure.h.ct:139。`--types` 是诊断 gate，不是转换结果打印器。check-semantics 24 断言绿；check-ast 只跑到 442 ok/0 FAIL（停在 p77 网络段）就 kill，未完成，不能声称全量绿。"
+    },
+    {
+      "id": "C6",
+      "area": "J-1..J-6",
+      "result": "see j_verdicts",
+      "evidence": [
+        "E2",
+        "E9",
+        "E11",
+        "E12",
+        "E13",
+        "E15",
+        "E16b"
+      ],
+      "finding": "J-2/J-3/J-4/J-5 当前 fail；J-1/J-6 unresolved；不写最终判决。A′ 的 S0（调用点释放）与 S1（cast 硬错）是前置条件，未实现前不能把 fail 改判 pass。"
+    }
+  ],
+  "j_verdicts": [
+    {
+      "id": "J-1",
+      "verdict": "unresolved",
+      "current_tree": "fail",
+      "basis": "显式方法的语义矩阵成立：as_str 0 alloc/不改 refs；to_string 1 malloc+copy/refs=1；copy retain refs=2；literal refs=-1（E9）。但 cast 形态没有所有权语义：同句柄 `(String)String` 是 bitwise alias，不 retain，双 release 触发 ASan UAF（E20）；隐式实参的临时 owner 在现有发射器里无人释放（E9/E10，1/调）。A′ 以 S0/S1 为前提，未实现，故不能判 pass。",
+      "evidence": [
+        "E9",
+        "E10",
+        "E20",
+        "E11",
+        "E21"
+      ]
+    },
+    {
+      "id": "J-2",
+      "verdict": "fail",
+      "current_tree": "fail",
+      "basis": "Str→String 普通实参 A′ 明说每调 1 malloc+copy；现有显式 `takeo(v.to_string())` 实测每调泄漏 1，1000 调 live=1000（E9/E10）。String→Str 方向 0 alloc。默认关闭的 `-Wstring-conversion` 不改变“调用点静默分配”的事实；字面量 arg 的 lit_coerce 是 0 alloc/immortal，不能外推到句柄（E22）。",
+      "evidence": [
+        "E9",
+        "E10",
+        "E22"
+      ]
+    },
+    {
+      "id": "J-3",
+      "verdict": "fail",
+      "current_tree": "fail",
+      "basis": "显式 `take(s.as_str())` 由 callee 存视图后 ASan heap-use-after-free exit 134（E11），且调用实参零警告；cast 形态完全绕过 SH-106（return/bind/temporary receiver 三组 check=0，对照显式=1，E12）。A′ 明说不声称防 callee 存储，隐式 `g(owner)` 只会增加同一悬挂面；语法层（显式或隐式）都不防。",
+      "evidence": [
+        "E11",
+        "E12"
+      ]
+    },
+    {
+      "id": "J-4",
+      "verdict": "fail",
+      "current_tree": "fail",
+      "basis": "C99/C11 6.5.4 禁止 cast 到非标量；`cc -pedantic-errors` 原文 `C99 forbids casting nonscalar type`（E4）。parser 对任意 type text 建 N_CAST（Expr.h.ct:1734），emit 原样 `(type)(e)`（EmitExpr.h.ct:1572）；跨 struct 的 `(String)Str`/`(Str)String` 在 cc 阶段硬失败（E2/E3）；同 struct 的 `(String)String` 在 clang 扩展下通过但所有权错误（E20）。优先级与 C 一致；§4.76 普通实参不转换。A′ 的 S1 是前置修复，未落地；此判 fail 指当前字形。",
+      "evidence": [
+        "E2",
+        "E3",
+        "E4",
+        "E20",
+        "E5",
+        "E24"
+      ]
+    },
+    {
+      "id": "J-5",
+      "verdict": "fail",
+      "current_tree": "fail",
+      "basis": "ct 层没有 cast 诊断；错误只从 cc 出现（E2/E3）。plain `ct check` 对 cast、对 `String b = 3`、对 return/assignment mismatch 都 rc=0；`check --types` 能抓普通 mismatch，但对所有 cast（含 `(NoSuchType)n`）仍 0（E13）。String/Str 实参只报通用 `type mismatch`，不是 LANG-26 的 `conversion is only allowed at a binding site ... argument N is not one`（E6/E7）。to_string 是 total（malloc 失败返回空 String），不走 Option；无歧义/Option 路径可测。",
+      "evidence": [
+        "E2",
+        "E3",
+        "E13",
+        "E6",
+        "E7"
+      ]
+    },
+    {
+      "id": "J-6",
+      "verdict": "unresolved",
+      "current_tree": "unresolved",
+      "basis": "3 源文件/220–360 行是估算，未实现；实际 cast 分支 51 行、tc 7 行、emitter ~25 行、普通实参前导 40 行、emit_outconv 1023-1085 无 release 路径（E15）。新增 CT_STR_CAST 会触碰 ExprPure（第 4 文件），调用点 release 还要覆盖 `?`/errdefer/提前 return。seed 73 .c/98,785 行/MANIFEST 148，check-seed 绿，任何 selfhost 改动需 regen（E16a）。check-semantics 24 断言绿；check-ast 只到 442 ok/0 FAIL 就 kill，未完成（E16b）。无 A 实现可做回归。",
+      "evidence": [
+        "E15",
+        "E16a",
+        "E16b"
+      ]
+    }
+  ],
+  "unresolved": [
+    "S0（调用点临时 owner 释放）能否在所有返回路径（`?`、errdefer、提前 return、条件表达式）上正确插入 release，且不误释放 borrow 视图——未实现，无法测。",
+    "S1（任何到 struct 的 C cast 在检查层硬错）应落在哪个 pass：plain `ct check` 不做 initializer/return/assignment 类型检查，`check --types` 做类型检查但当前对 cast 全 0；新增检查是否被两个入口都覆盖，未实现。",
+    "`-Wstring-conversion` 默认关时的审计价值：A′ 说需要审计的代码可逐点看到拷贝，但默认关闭意味着 CI 默认看不到；未实现，无法评估。",
+    "`--types` 是否真的会“输出转换后的类型”：spec:3749 这样写，实际 `ct check --types` 在转换夹具上无输出（E15），它更像类型诊断 gate；A′ 的 W3 可审计性依赖这一点，未落地。",
+    "A′ 的 3 文件/约 220–360 行估算是否成立：未实现；实际还有 ExprPure 新 flag、调用点 release 控制流、seed 重生成与 154 点语料更新。",
+    "check-ast 全量回归：写盘时只跑到 442 ok/0 FAIL（停在 p77 网络段），未完成；完整日志 /tmp/scv1/check-ast.log。",
+    "最终判决：本文件只给证据与 J-1..J-6 的证据侧判定，不写 A/B 最终胜负（归 EDITOR）。"
+  ]
+}
