@@ -105,3 +105,18 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
   [DOC-102](doc-102-tutorial-entry-structure.md)（`tutorial.en.md` 的源）、
   [DOC-107](doc-107-english-docs-reference-backlog.md)（其余批次）、
   [DOC-105](doc-105-docs-structure-scan.md)（IA 检查表）。
+
+## 9 进度登记（REQ，2026-11-28）
+
+### EN-0.3 glossary 英文列：已交付，待 EDITOR 签收
+
+| 项 | 内容 |
+| --- | --- |
+| 提交 | `a0b48d70`（`docs/glossary.md`，ARCH 出译） |
+| 规模 | 10 张术语表（§0–§8、§10）插入 `英文` 列；**194 个术语行**，无空值、无重名 |
+| 不动项 | `## 9 易混淆术语对照` 未改；11 个 `##` 编号标题、全部中文列、链接、行序逐字节未变（REQ 复核：去英文列后与 `HEAD` 逐行 0 差异，300 行对 300 行） |
+| 口径 | 头部追加一行：英文列为 informative、中文为准；关键字/命令/路径/类型名不译 |
+| 门禁 | `check-docs: OK (3800 links / 479 files)`；`--selftest` 6 cases OK |
+| 待办 | EDITOR 签收后即冻结，`tutorial.en.md` 等译写以本列为准 |
+
+**ARCH 登记的 2 处中文歧义（未改，待裁定，不阻塞译写）**：① §0「Ct（单入口）」与 §4「单入口 `ct`」同一形态两处登记；② §5「测试套件（runner）」名指 `test/run.sh`（已按 `test runner` 译）。两者都属术语表结构变更，需单独裁定，不在本 issue 内动。
