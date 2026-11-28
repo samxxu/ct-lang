@@ -1,0 +1,97 @@
+# SH-125 · 安装版 `ct` 找不到内置层；`CT_CORE_DIR` 只认路径拼写作 `lib/core`
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | selfhost（安装 / 内置层查找） |
+| 定性 | 安装缺口 + 路径判定缺陷 |
+| 严重度 | **High**（安装版无法构建任何用到 `String` / `Vec` / `Map` 的程序） |
+| 锚点 | `b8fa37e6`（2026-11-29） |
+| 状态 | open |
+| 负责人 | DEV（实现）；REV（复核）；REQ（验收） |
+| 依据 | 所有者 2026-11-29 要求把本地源码装到系统目录时实测发现 |
+
+## 1 现象（2026-11-29 实测，`ct v1.2.0`）
+
+### 1.1 `install.sh` 只装二进制，不装内置层
+
+```console
+$ cd /Users/samxx/dsh-ws/ct-lang && CT_SOURCE_DIR=. ./install.sh
+==> installed /Users/samxx/.local/bin/ct (ct v1.2.0) and /Users/samxx/.local/bin/ctc
+```
+
+安装目录里只有 `ct` 与 `ctc`。随后在仓库外构建任意使用 `String` 的样例：
+
+```console
+$ cd /tmp && ct build /path/examples/01_greeter/greeter.ct -o hello
+/path/examples/01_greeter/greeter.ct:20:1: error: no method 'print' for type 'String'
+```
+
+原因：内置层 `lib/core` 未随安装落地；`find_builtin()` 的五步查找
+（`CT_CORE_DIR` → 旧 `CT_STD_DIR` → `./lib/core` → 输入的同级 `../lib/core` → 旧拼写回退，
+`selfhost/ct-ast/frontend/module/Module.h.ct` `find_builtin()`）**都不覆盖"安装目录相对路径"**。
+仓库内能构建，是因为 `./lib/core` 命中第 3 步。
+
+### 1.2 `CT_CORE_DIR` 指向的目录必须**叫 `lib/core`**
+
+把同一份 `lib/core` 复制到 `~/.local/share/ct/core` 并显式设置 `CT_CORE_DIR`：
+
+```console
+$ CT_CORE_DIR=$HOME/.local/share/ct/core ct build …/greeter.ct -o g
+/Users/samxx/.local/share/ct/core/Vec.h.ct:78:1: error: 'Map' is a built-in type and cannot be redeclared
+/Users/samxx/.local/share/ct/core/Vec.h.ct:88:1: error: a pub method needs a pub struct in a .h.ct unit
+/Users/samxx/.local/share/ct/core/Vec.h.ct:115:17: error: use of an undeclared variable
+```
+
+同一批文件放到 `~/.local/share/ct/lib/core`（路径末两段仍是 `lib/core`）后，**同样的命令成功**：
+
+```console
+$ CT_CORE_DIR=$HOME/.local/share/ct/lib/core ct build …/greeter.ct -o g && ./g
+Hello, I'm Tom, age 36
+Hello Jerry, I'm Tom
+```
+
+说明内置层的"这是内建层、允许声明 `Map` /`Vec`"判定**依赖路径拼写**，而不是"`CT_CORE_DIR` 指向的树就是内置层"
+这一语义。`find_builtin()` 的注释写明"`CT_CORE_DIR` is authoritative"，与此行为矛盾。
+
+## 2 影响
+
+- 用户按 README 快速开始 `curl … | sh` 安装后，**只能编译不需要内置层的程序**；`String` / `Vec` / `Map` /
+  `Option` / `Result` / `Box` 全部不可用，而这几乎是所有真实程序；
+- 文档 `docs/dist.md` 的产物自检只验 `ct -v` 与两个样例的冒烟，**未覆盖"安装后脱离源码树构建"**，因此门禁抓不到；
+- 用户只能靠"保留源码 checkout + 手动 `CT_CORE_DIR=<repo>/lib/core`"绕过，与"安装到系统目录"的目标冲突。
+
+## 3 要求（待 ARCH 定口径，DEV 实施）
+
+1. **安装侧**：`install.sh` 安装内置层（例如 `<prefix>/../lib/ct/lib/core/` 或 `$CT_HOME` 下），
+   并让安装后的 `ct` 能**零配置**找到它（新增查找步：二进制所在目录的 `../lib/ct/lib/core`、或写入一个
+   安装期生成的路径文件）；
+2. **查找侧**：把"是否内置层"的判定从**路径拼写**改为**是否由 `CT_CORE_DIR` / 安装清单给出**，
+   使目录名不含 `lib/core` 时行为一致；
+3. **判据**：在临时目录（仓库外）用 `PATH` 里的 `ct` 构建 `examples/01_greeter` 与 `examples/52_box_new`
+   成功并输出一致；`install.sh` 的安装后自检包含这两步；
+4. **回归**：`check-install.sh` 增加"仓库外构建"用例；`check-seed` / `check-ast` 不受影响。
+
+## 4 现状绕过（不改代码的临时办法）
+
+```bash
+# 1) 装二进制（从本地源码）
+cd /Users/samxx/dsh-ws/ct-lang && CT_SOURCE_DIR=. ./install.sh
+
+# 2) 把内置层放到一个以 lib/core 结尾的路径
+mkdir -p "$HOME/.local/share/ct/lib" && cp -R lib/core "$HOME/.local/share/ct/lib/core"
+
+# 3) shell 里导出（已写入 ~/.zshrc）
+export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
+```
+
+## 5 不做
+
+- 不在本 issue 改 `lib/core` 的 `ct.pkg`（D-032 的内部层 allow 口径不变）；
+- 不改已发布命名契约、不改 C ABI、不 bump 版本；
+- 不把 `dist/` 入 git。
+
+## 6 关联
+
+- `install.sh`、`selfhost/check-install.sh`
+- [Module.h.ct `find_builtin()`](../../selfhost/ct-ast/frontend/module/Module.h.ct)（五步查找）
+- [dist.md](../../docs/dist.md) §1（产物自检口径）、[DOC-87](../docs/doc-87-lib-core-rename.md)（`lib/core` 迁移）
