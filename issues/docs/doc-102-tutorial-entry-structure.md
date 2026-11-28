@@ -50,6 +50,16 @@
 - 若拆分：`python3 test/docs/check-docs.py` 零死链，所有原 `tutorial.md#...` 链接有落点；
 - `check-docs` + `--selftest` OK。
 
+## 联动（与其他 issue 的耦合，交付时必须一起核）
+
+1. **`docs/README.md` 的 tutorial 入口行**（L42 现写「核心范式（C 互操作起手…）→ 安装 → …」）由本 issue 同批改准。
+   这是 DOC-104 签收时留下的联动项（见其文末「后续联动」），当时无主；本 issue 接管，不再另开卡。
+2. **`README.md` 里硬编码的 tutorial 章节号**（[README.md](../../README.md)）：L68（tutorial §22）、
+   L182（§15/§17/§18/§22/§23）、L666（§11）、L692（§6）。`README.md` 属 DOC-101 的文件，
+   **本 issue 不直接改**；但重排一旦改动章节序，这些数字就会失真，而 `check-docs` **不校验章节号**
+   （抓不到），必须在 DOC-101 同批或紧接校准。
+   若 DOC-101 先落地、本 issue 后重排，则本 issue 交付时须列出需要回填的 README 行号清单，交 DOC-101 或另开跟单。
+
 ## 不做
 
 - 不改 `guide-for-c-programmers.md`（C-first 是读者契约，保留 C→Ct 配对与标签）；
