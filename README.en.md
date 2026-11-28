@@ -167,7 +167,7 @@ int main(void)
 | [docs/README.md（中文）](docs/README.md) | Index and reading paths for every document | You cannot find the right page |
 | [tutorial](docs/tutorial.en.md) | Install → first program → traits → interface polymorphism → modules → memory → `map` → `std`; command reference and pitfalls | First time |
 | [language-spec（中文）](docs/language-spec.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
-| [guide-for-c-programmers](docs/guide-for-c-programmers.en.md) / [idioms（中文）](docs/idioms.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
+| [guide-for-c-programmers](docs/guide-for-c-programmers.en.md) / [idioms](docs/idioms.en.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
 | [memory-guide（中文）](docs/memory-guide.md) / [glossary（中文）](docs/glossary.md) / [std-catalog（中文）](docs/std-catalog.md) | Memory practice; terminology; `std` module entries | Escape hatches, terms, stdlib |
 | [diagnostics/codes.md（中文）](docs/diagnostics/codes.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
 

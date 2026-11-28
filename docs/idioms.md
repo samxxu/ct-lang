@@ -1,6 +1,6 @@
 # Ct 惯用优先级（idioms）
 
-> 中文
+> 中文 · [English](idioms.en.md)
 >
 > **定位**：选型与优先级，不是语法手册。语法与语义以 [language-spec](language-spec.md) 为准；
 > 面向 C 程序员的迁移心智见 [guide-for-c-programmers](guide-for-c-programmers.md)。

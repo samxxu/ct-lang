@@ -34,9 +34,9 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | --- | --- | --- | --- |
 | Constant-key folding (I1): `p["x"]` → `p.x` | [§4.79（中文）](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary constant-key folding（中文）](glossary.md#1-语言构造) |
 | Interface-value subscript (I2): `s[k]` / `s[k] = v` | [§4.80（中文）](language-spec.md#480-接口值下标v12--d-034仅-ct-ast) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`（中文）](glossary.md#1-语言构造) |
-| `Str` / `String` `print` / `println` | [§4.78（中文）](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1（中文）](idioms.md#1-ct-是构建在-c-之上的语言不是-c-超集) |
+| `Str` / `String` `print` / `println` | [§4.78（中文）](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.en.md#1-ct-is-built-on-top-of-c-not-a-c-superset) |
 | Pattern extensions S4 / S5, generic ADT S6 | [§4.73（中文）](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.en.md) chapter 18 |
-| Functor signature sugar `(A,B) => R` | [§4.77（中文）](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11（中文）](idioms.md#11-首选--避免速查) |
+| Functor signature sugar `(A,B) => R` | [§4.77（中文）](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
 | `U16String` / `U16Str` | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |
 | C boundary strict by default, package root covers the subtree (D-032) | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2（中文）](package-guide.md#2-ctpkg-的键) |
 | Type checking defaults to `error` (`--check-level` can lower it) | [§4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4（中文）](patterns.md#4-边界不是缺口是取舍) |
@@ -46,8 +46,8 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | Document | Content | When to read |
 | --- | --- | --- |
 | [tutorial.md](tutorial.en.md) | Chapter-by-chapter introduction: install → first program → trait / interface value / `String` → method dispatch → interface polymorphism → modules → memory → `map` / bindings → core paradigm (C interop) → `std`; plus a CLI quick reference and common pitfalls | First use |
-| [idioms.md（中文）](idioms.md) | Ct idiom priority: ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks; the briefing appendix carries spec section numbers | Choose an approach before writing code; feed compressed facts to a coding assistant |
-| [llm-guide.md（中文）](llm-guide.md) | Fixed decision order and hard rules for LLM / agents | Before writing any Ct code |
+| [idioms.md](idioms.en.md) | Ct idiom priority: ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks; the briefing appendix carries spec section numbers | Choose an approach before writing code; feed compressed facts to a coding assistant |
+| [llm-guide.md](llm-guide.en.md) | Fixed decision order and hard rules for LLM / agents | Before writing any Ct code |
 | [std-catalog.md（中文）](std-catalog.md) | The 16 `std` modules: purpose, entry `import`, where the full API lives | Need containers / strings / files / UTF-8 / arena / test |
 | [ct-pkg.md（中文）](ct-pkg.md) | The four ct-pkg roles: compiler / std / platform package / index | Decide who should provide a capability |
 

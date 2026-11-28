@@ -30,7 +30,7 @@
 > `printf("%s", cstr())`), constant-key folding `p["x"]` → `p.x` (I1,
 > [§4.79（中文）](language-spec.md)), and interface subscript `s[k]` / `s[k] = v`
 > (I2, [§4.80（中文）](language-spec.md)). None of these changes this document's C-first
-> positioning: for new code still read [idioms（中文）](idioms.md) and
+> positioning: for new code still read [idioms](idioms.en.md) and
 > [tutorial](tutorial.en.md) first, and use this document's pointer framing only when you
 > reach the C boundary.
 

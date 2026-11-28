@@ -2823,7 +2823,7 @@ Measurements and sharp edges are in [p88_metrics（中文）](history/p88_metric
 > Complete runnable sample: [examples/40_str_ownership](../examples/40_str_ownership/str_ownership.ct);
 > the code here is a teaching fragment.
 
-**There is only one rule** (same source as [idioms §3（中文）](idioms.md)): does this data need
+**There is only one rule** (same source as [idioms §3](idioms.en.md)): does this data need
 to live past this line → `String`; just one look → `Str`.
 
 ```ct
@@ -2859,7 +2859,7 @@ ct build greet.ct -o greet && ./greet
   literal / parameter / global / `self` do not warn (LANG-22).
 - Release layering: locals/parameters automatic; a `String` field has glue when the host has
   `use Drop` and no explicit impl; `Vec`/`Map` fields, globals and ADT payloads are handled by
-  the author ([idioms §2（中文）](idioms.md)).
+  the author ([idioms §2](idioms.en.md)).
 - `char *` methods come from the std package: `import std::str::CharStr;` (0.19.0 and earlier:
   `std::str::String`); `.data` has no NUL guarantee.
 
