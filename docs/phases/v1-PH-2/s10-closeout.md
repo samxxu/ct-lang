@@ -331,7 +331,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ⛔ | DEV / REQ / REV | 同上；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ⛔ | DEV / EDITOR | 同上；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 所有者 2026-11-28 裁定：**等 C7–C9 完成后、tag 前出包**，dist 与 tag 同源；出包时提醒所有者准备 tag |
-| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 5 个提交，需推送 |
+| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 21 个提交（截至 `467888ef`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
