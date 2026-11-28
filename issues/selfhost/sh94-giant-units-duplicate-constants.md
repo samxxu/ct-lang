@@ -1,7 +1,7 @@
 ---
 id: SH-94
 title: "ct-ast 巨型单元与重复上限常量：Expr/Emitter 6–7k 行，MAX_GENERIC_INSTS/MAX_TEXT 多份"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-11-20
@@ -41,6 +41,9 @@ P2；v1.2.0 pre-tag 清理（2026-11-29 所有者改判；不再等 1.0 后）�
 
 - 2026-11-20/11-21 的 deferred 与 2026-11-25 的 open 排期均为历史记录；
 - 当前按 v1.2.0 tag 前 P2 清理处理；完成前 tag 暂缓。
+
+> 2026-11-29 EDITOR 签收：S2a/S2b/S2c 经 REV 独立复核 verified，front-matter `status` 已置 `verified`；
+> 上面「canonical: `open`」是 S2 开工时口径，保留为历史。
 
 
 ## 历史处置（2026-11-20，DEV；已被 2026-11-29 pre-tag 取代）
@@ -203,3 +206,44 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
   `dd9239ff`(C5)，均为 `1e80004e` 的祖先。
 - **判据**：本片无源码改动 → 函数体多重集与父提交 `7c47a8e1` 一致、无新环、
   生成物/seed 不变；`check-docs` 与 `g0/g1/g6/g8` 绿。
+
+## 处置（EDITOR 签收，2026-11-29）
+
+> 依据 REV 独立复核报告 [2026-11-29-sh94-s2-rev.md](../../docs/reviews/2026-11-29-sh94-s2-rev.md)：**S2a verified**（S2a-fix `18bbb68d` 后）、**S2b verified**（no-op；偏差登记）、**S2c verified**（no-op；偏差登记）。本签收把 front-matter `status` 由 `open` 置 `verified`。
+> 签收基线 HEAD `7d1ce487`；S2a `79cc6ad6`、S2b `ff3b6fff`、S2c `3558a553`、S2a-fix `18bbb68d` 四条均为其祖先（`git merge-base --is-ancestor` 四条均真）。
+
+| 项 | 落点与证据 |
+| --- | --- |
+| S2a（常量单源） | `79cc6ad6`：`refactor(ct-ast): SH-94-S2a 上限常量收口到单一权威并清除冗余镜像`；删除 125 条 `#define`（120 死镜像 + 5 同单元重复）与 9 条失去所指的注释，6 个本地上限补进 `Limits.h.ct`（源内 +6/−134）。复核：S2a 时点 `limits_sync.py --check` **56 caps / 133 mirrors / 0 drift**（旧「原始文本」口径，24 条注释死镜像未识别；fix 后 52/109 见下行）；`sh94_split_check --baseline 1e80004e` → `1703 bodies, multiset identical`；`p85_inventory.py cycles` → 0 |
+| S2a 首轮未过项 | 首轮按「原始文本」计引用，24 条只在注释里被提及的 `#define` 未被判死，`--check` 是假绿；REV 用 `p85_inventory.blank()` 后的代码引用复算出 24 条（报告 §2.4），构成 S2a 首轮唯一未过项 |
+| S2a-fix（死镜像口径） | `18bbb68d`：24 条「仅注释提及」死镜像 + 4 条删除镜像后不再被任何单元镜像的权威上限（`MAX_FUNCS`/`MAX_INIT_ITEM`/`MAX_SCOPE`/`MAX_STRUCTS`）删除；`selfhost` **+0/−28**，`bootstrap` 15 个 `.c` 删 24 条宏 + `MANIFEST.sha256` 15 条摘要。复核：`--check` **52/109/0 drift**、独立 `blank()` 扫描 **0 死镜像**；`--selftest` 七类 OK；`check-all` **OK（8 hard gates green）**、`check-ast` **1785 passed / 0 failed / 7 skipped**、`check-seed` **73 `.c` + 75 `.h` 两轮逐字节**、`check-goldens-ast` 25/25 |
+| S2b（Expr 切片审计） | `ff3b6fff`：**no-op 审计**；12 片 A1–A7 / B1–B5 共 **67** 方法全部唯一、均为 trait-impl、落在 design 指定单元；宿主 `ExprOps` 剩 **17** 个文法方法。`git diff --stat 79cc6ad6 ff3b6fff -- selfhost bootstrap` 为空（无源码/seed 改动） |
+| S2c（Stmt/Emitter 审计） | `3558a553`：**no-op 审计**；扩到 20 片 C1–C5 / D1–D3 共 **109** 方法；宿主 `ExprOps` / `StmtOps` / `EmitOps` = **17 / 8 / 4**。`git diff --stat ff3b6fff 3558a553 -- selfhost bootstrap` 为空 |
+| S1a-1 落盘事实 | A1–A7 / B1–B5 / C1–C5 / D2→D1→D3 共 20 个历史提交均为 `1e80004e` 的祖先；REV 对 A1、B5、C1、D2 四个提交做了 `--methods` 纯搬移复跑（各 `multiset identical`），其余 16 片按「主题 + 触及单元 + 祖先 + 最终落位」对账（报告 §3.3/§4.3/§7.2） |
+| 偏差登记（S2b/S2c no-op） | 方法组已由 v1-PH-2 S1a-1 落盘；S2b/S2c 只把设计表变成可复跑的只读审计，不重复搬移，避免空提交与宿主/子单元来回挪（REV §5.1 判可接受，不改冻结卡片）。design §4.5 另记 D4–D6（`EmitHeader`/`EmitDecl`/`EmitExpr`）在 S8 尾落盘，不属 S2 片、不在本报告判据内 |
+| 偏差登记（基线 sha） | DEV 处置段写的 `--baseline c4cbc1cf` / `7c47a8e1` 是 amend 前旧提交，**不是 HEAD 祖先**，fresh clone 抓不到；按 REV §3.4/§4.4 映射为 **`c4cbc1cf` → `79cc6ad6`、`7c47a8e1` → `ff3b6fff`**，复跑以映射后的 sha 为准 |
+| 已知缺口（非阻断） | `tools/sh94_slice_audit.py` 无 `--selftest`、未接 `check-all`（REV §3.4/§4.4）；`limits_sync.py --selftest` 尚未含「仅注释提及即死」负例（REV §2.6/§5.2）；两项保留为后续建议，不改变本片结论 |
+| 计数口径 | 容量 **52 caps / 109 mirrors**；p88 live pin `emitter_after=1587` / `emitted_after=98638`。S2a 历史段 56/133、1,591/98,662 是 S2a-fix 前快照，勿与当前数混用 |
+| 旧分支副本 | `issue/sh94v3` 上的 `e8db44c9`(S2a) / `95d0a542`(S2b) / `1e199ce3`(S2c) 与本分支三提交 **patch-id 逐对相同**（`git patch-id --stable`），但**不是本工作树 HEAD 的祖先**；证据以本分支 sha 为准，旧号只作历史对照 |
+| 门禁 | 见下（本工作树 `issue/sh94edit`，HEAD `7d1ce487` + 本签收提交，签收实跑） |
+| 签收 | EDITOR（2026-11-29，非 S2a/S2b/S2c 作者）：只改 front-matter `status` 并追加本段；不改 DEV 处置段、REQ 状态口径与验收判据，不改源码/版本/seed/文档正文；未 push、未打 tag |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3955 relative links in 487 files, 2067 fragment(s) in 868 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 24 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 122/122 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 632 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (331 issues; open=3 verified=311 rejected=13 deferred=2 superseded=2)
+```
+
+### 未覆盖（签收边界）
+
+- 未重跑 `check-all` / `check-ast` / `check-seed` / `check-goldens-ast` / `p88_metrics`；逐字节与计数证据引用 REV 报告 §2.5/§2.6/§6，本次签收只复跑 `check-docs`、`g1`、`g6`。
+- 未复跑 20 片 S1a-1 历史提交的完整门禁；仅按 REV 报告核对其祖先关系、路径集合与审计输出（§3.3/§4.3）。
+- `check-ast` 的 1785/0/7 与 S2a 段的 1786/0/6 差 1 个网络 skip（`PH-77-S5 external` 外网超时）；未联网复跑，不把 skip 当通过。
+- 未独立复核 D4–D6 落盘（design §4.5 记 S8 尾已落），也未把其纳入本签收判据。
+- 平台为 macOS arm64 + Apple clang；未在 Linux/x86-64、CI/nightly、dist 产物复核，未跑 sanitizer。
+- 未 push、未打 tag；未改源码/版本/seed/文档正文。
