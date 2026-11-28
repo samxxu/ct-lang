@@ -125,13 +125,14 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
 
 ### 10.1 判定
 
-**有条件通过**。机械核验四条全绿，194 条术语全部有英文值、无汉字、列未错位；仅 §8 两格英文拼写混入美式 `license`（本仓英文取英式 `licence`），待 ARCH 修订后转无条件通过。待修项见 §10.5，只动两格、不改行结构。
+**无条件通过**。机械核验四条全绿，194 条术语全部有英文值、无汉字、列未错位；原「有条件通过」的唯一待修项（§8 两格美式 `license`）**已由 ARCH 于 `c2f63e30` 关闭**（改为英式 `licence`），复核确认后转无条件通过。
 
 ### 10.2 证据
 
 | 项 | 内容 |
 | --- | --- |
 | 交付提交 | `a0b48d70`（父 `b944207b`）；`git show --name-only` 仅 `docs/glossary.md`；`+215 / −214` |
+| 关闭提交 | `c2f63e30`（2 insertions / 2 deletions，仅英文列） |
 | 规模 | 术语数据行 **194**（§0:5 · §1:72 · §2:12 · §3:31 · §4:15 · §5:17 · §6:16 · §7:17 · §8:3 · §10:6）；§9 的 24 条对照行未改 |
 | 表数 | 10 张（§0–§8、§10 插 `英文` 列）；§9 仍 2 列；`grep -c '^## [0-9]'` = `11` |
 | 核验 1 · 原内容零改动 | `diff count: 0; line counts equal: True`（父 300 行，去英文列与新增注记行后 300 行） |
@@ -154,11 +155,11 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
 - `析构胶水` → `drop glue`；`常量键折叠` → `constant-key folding`；`接口值下标` → `interface subscript`。
 - `契约包` / `平台包` → `contract package` / `platform package`；`包根` / `单元树根` → `package root` / `unit-tree root`；`棘轮` → `ratchet`；`探针` → `probe`；`方言` → `dialect`。
 
-不译项原样保留：§0 `lib/core vs std`、§1 `self`、`match`、`Option / Result`、`Str` / `String`、`impl block`、`use clause`、`static trait` 等，未被意译。拼写风格除 §10.5 两格外，`artefact banner`（§3）、`behavioural equivalence`（§6）均为英式，一致。
+不译项原样保留：§0 `lib/core vs std`、§1 `self`、`match`、`Option / Result`、`Str` / `String`、`impl block`、`use clause`、`static trait` 等，未被意译。拼写风格（§3 `artefact banner`、§6 `behavioural equivalence`、§8 `compiler licence` / `licence identifier`）均为英式，一致。
 
 ### 10.4 冻结声明
 
-自本次签收起，`docs/glossary.md` 的 `英文` 列是**英文文档的唯一术语来源**。此后 EN-1 / EN-2 及 DOC-101 / DOC-102 / DOC-107 的译写，凡遇到本表已收术语一律照用；需要新译名时，**先改 glossary（ARCH 出译、EDITOR 签收）**，不得在译文中自造译名。中文 normative、英文 informative 的关系不变，冲突以中文为准。待修项（§10.5）关闭后，无条件冻结生效。
+自本次签收起，`docs/glossary.md` 的 `英文` 列是**英文文档的唯一术语来源**。此后 EN-1 / EN-2 及 DOC-101 / DOC-102 / DOC-107 的译写，凡遇到本表已收术语一律照用；需要新译名时，**先改 glossary（ARCH 出译、EDITOR 签收）**，不得在译文中自造译名。中文 normative、英文 informative 的关系不变，冲突以中文为准。待修项已于 `c2f63e30` 关闭，**无条件冻结已生效**。
 
 ### 10.5 待 ARCH 修订
 
@@ -166,6 +167,8 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
 | --- | --- | --- | --- |
 | §8「编译器许可」（`docs/glossary.md:259`） | `compiler license` | `compiler licence` | 本仓英文取英式（`licence` / `artefact` / `behavioural`；§7 清单键为 `licence`），`license` 是美式名词拼写 |
 | §8「许可标识」（`docs/glossary.md:261`） | `license identifier` | `licence identifier` | 同上，且需与 §7 / [package-guide](package-guide.md) 的 `licence` 口径一致 |
+
+已关闭：`c2f63e30`（2 格改英式 `licence`，diff 仅 2 行）
 
 ### 10.6 备注（不阻塞）
 
