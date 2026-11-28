@@ -83,7 +83,7 @@ it prints `smoke: UNVERIFIED` and does **not** claim success.
 ## 3. Verifying a Linux binary on a non-Linux host
 
 `selfhost/run-linux-binary.sh` uses QEMU to boot a minimal Linux (Alpine kernel + static busybox
-+ a one-shot initramfs), puts the binary inside, executes it and forwards stdout and the exit
+and a one-shot initramfs), puts the binary inside, executes it and forwards stdout and the exit
 code. The assets are not in git; they live in `.temp/ph83/linux/` (or the directory named by
 `CT_LINUX_ASSETS`):
 

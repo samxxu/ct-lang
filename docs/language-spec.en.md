@@ -695,7 +695,6 @@ struct Greeter_iface { void *self; struct Greeter_vtbl *vt; };
 | `Greeter pick(void);` | `struct Greeter_iface pick(void);` |
 | `return p;` inside a function returning an interface | `return (struct Greeter_iface){ (void *)&p, &Person_Greeter_vtable };` |
 | `g.greet();` | `g.vt->greet(g.self);` |
-
 | `g.greet_name("Jerry");` | `g.vt->greet_name(g.self, "Jerry");` |
 
 **Interfaces as struct fields** (value field `T x;` → `struct T_iface x;`; pointer field
@@ -2416,6 +2415,9 @@ typedef**.
     `type alias 'Text' is declared in <path>:<line> but this unit does not import it`. Only a
     `pub` alias produces this diagnostic; another unit's private alias is treated as an opaque C
     spelling.
+  - Two reachable units export the same name with different targets:
+    `type alias 'X' is exported by both <p1> and <p2>`; the same name with the same target is
+    treated as one synonym and is not reported.
 - **Declaration order**: declare before use within a unit. A use earlier than the declaration:
   `type alias 'Text' must be declared before it is used`. The parser pre-scans top-level
   `type IDENT =` at the beginning of the unit, so this diagnostic targets the alias, not an

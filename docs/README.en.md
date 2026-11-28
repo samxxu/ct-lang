@@ -67,6 +67,8 @@ sample and the terminology entry; see [language-spec](language-spec.en.md) for d
 | [modern-oo-gap.md（中文）](modern-oo-gap.md) | Requirements-side assessment: the gap list against modern OO, battle records and three-tier conclusions | Decide "which language features are still missing" |
 | [package-coding-conventions.md](package-coding-conventions.en.md) | General package coding clauses CG-1…CG-7: naming, object-style calls, capability parasitism, the three-layer model, resources and error handling, single implementation of mappings | Design or review a package's public API |
 | [ct-pkg-index.md](ct-pkg-index.en.md) | The current six-field index form, legacy five-field compatibility, trust boundary and publish entry | Add a package, query the index, judge trustworthiness |
+| [bindings-and-patterns.en.md](bindings-and-patterns.en.md) | Bindings and pattern recipes: heterogeneous values, container wrappers and C interop; each entry gives the scenario → minimal copyable code → common errors → negative cases | Write bindings / container wrappers / call C |
+| [closure-conventions.en.md](closure-conventions.en.md) | Closure and container-callback conventions: callbacks take exactly `(fn, env)`, containers do not own callbacks, a closure is a binding not a value | Write callbacks / container callback adapters |
 
 ## Migration
 
