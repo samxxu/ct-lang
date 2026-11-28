@@ -28,6 +28,7 @@ C 超集**：C 的表达式、语句与类型核心仍按原语法透传，但�
 
 Ct 把 C 的表达力与 trait 的对象抽象放在一起：用 `trait` / `impl` / `use` 描述行为，用
 `String` / `Str`、切片、`ref` / `out`、`Box<T>`、ADT 与 `match` 写日常代码，编译器把它们展开成纯 C。
+ADT/`match` 见 §4.73；ADT 见 §18；`kind` 判别改写见 §6。
 
 - **零运行时**：没有虚拟机、GC 或隐藏调度层；trait 派发是 vtable，泛型是编译期单态化。
 - **渐进**：`ct compile` 只翻译；`ct build` 默认做静态类型检查；`ct check` 与 `ct check --types`
@@ -172,7 +173,7 @@ int main(void)
 
 ## 6. 生态与工具
 
-- **包管理与标准库**：`ct get` / `ct update` / `ct install` / `ct verify` / `ct migrate` 把包拉进共享
+- **包管理与标准库**：`ct get` / `ct update` / `ct install` / `ct verify` / `ct migrate` 把包拉进共享（如 `ct get ct/std`）
   store 并写 v2 `ct.lock`；标准库是 ct-pkg 包 `std`，平台包是 `hal` / `hal-posix`。包作者见
   [package-guide](docs/package-guide.md)，索引形态见 [ct-pkg-index](docs/ct-pkg-index.md)。
 - **命令**：`ct compile`（单文件 → `.c`）、`ct build`（多文件 → 可执行文件）、`ct check` /
@@ -186,7 +187,7 @@ int main(void)
 目标不是“文档里一个指针都没有”，而是**普通 Ct 代码不写指针，C 边界显式说明为什么必须写**。
 C 边界全局默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`、`extern` 与函数式宏，
 出口是 `<base>.shim.h` 或 `.m.ct`；包用 `ct.pkg` 的 `c-boundary`，命令用
-`--c-boundary=strict|allow`。细节见 [c-shim-contract](docs/c-shim-contract.md) 与
+`--c-boundary=strict|allow`。libc I/O 按调用补头（§4.67）；细节见 [c-shim-contract](docs/c-shim-contract.md) 与
 [c-interop-semantics-matrix](docs/c-interop-semantics-matrix.md)。
 
 | 位置 | 普通 Ct（默认） | C 边界（必须指针） |
