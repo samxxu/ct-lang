@@ -13,6 +13,7 @@
 | tag 前置 | **是**（所有者 2026-11-28 选 C：DOC-103 与 DOC-101 阻塞 v1.2.0 tag） |
 | 覆盖检查器 | 所有者 2026-11-28 选 **B（warn 级）**：DEV 交付 `tools/check-doc-coverage.py`，缺项打印但不阻塞；格式稳定后再转硬 |
 | 同批附带 | 所有者 2026-11-28 选 **A**：同批修 `AGENTS.md` 的 4 处代际纠错（见要求 6） |
+| 总账范围 | 所有者 2026-11-28 选 **A**：用户可见语言面 + CLI/工具 + C 互操作；spec 的内部章节（§4.74/§4.75 等）不进总账，由各自链接检查兜底 |
 | blocked-by | 无（不改代码；与 D1 出包可并行） |
 
 ## 现象（已核实）
@@ -30,7 +31,7 @@
    L0/L1/L2 统一移入文末“历史编译器代际（已退役，仅追溯）”附录，正文不再以其作为当前差异模型。
 2. **章节号与锚点保持不动**：只替换内容，避免全仓 `language-spec.md#...` 链接失效；
    若确需新增节，追加在尾部并更新 TOC。
-3. **建立覆盖总账** `docs/planning/v12-doc-coverage.md`：
+3. **建立覆盖总账** `docs/planning/v12-doc-coverage.md`（范围按方案 A：用户语言面 + CLI/工具 + C 互操作）：
    - 列：特性｜spec §｜tutorial §｜example｜matrix 行｜stable-subset 档｜结论（有/薄/缺）；
    - 来源固定：`stable-subset` v1.2 行、`feature-examples-matrix` 27 行、`<!-- cap: -->` 标记、
      `diagnostics/codes.md` 47 码、D-028…D-034、卡 §6 判据；
