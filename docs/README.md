@@ -39,7 +39,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
-| [tutorial.md](tutorial.md) | 逐章入门：安装 → 第一个程序 → trait / 接口值 / `String` → 方法派发 → 接口多态 → 模块 → 内存 → 核心范式（C 互操作）→ `map` / bindings → `std`；附命令行速查与常见坑 | 第一次使用 |
+| [tutorial.md](tutorial.md) | 逐章入门：安装 → 第一个程序 → trait / 接口值 / `String` → 方法派发 → 接口多态 → 模块 → 内存 → `map` / bindings → 核心范式（C 互操作）→ `std`；附命令行速查与常见坑 | 第一次使用 |
 | [idioms.md](idioms.md) | Ct 惯用优先级：所有权分层、String/Str、切片、ref/out、ADT、遍历、泄漏；附录 briefing 带 spec 节号 | 写代码前定选型；给编码助手喂压缩事实 |
 | [llm-guide.md](llm-guide.md) | 面向 LLM / 代理的固定决策顺序与硬规则 | 写任何 Ct 代码前 |
 | [std-catalog.md](std-catalog.md) | `std` 16 个模块的用途、入口 `import`、完整 API 在哪 | 要用容器 / 字符串 / 文件 / UTF-8 / arena / test |
