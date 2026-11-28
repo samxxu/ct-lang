@@ -19,7 +19,7 @@
 > - **strict forbidden**: `.ct` / `.h.ct` is a hard error under default strict; the exit is
 >   `.m.ct`, a shim or `#ct-raw` (`#ct-raw` is legal only in `.m.ct` / `.shim.c`);
 > - **shim**: must go through a hand-written C adapter layer; author obligations are in the
->   [C Shim contract（中文）](c-shim-contract.md).
+>   [C Shim contract](c-shim-contract.en.md).
 >
 > Evidence level: tests/probes prove "Ct currently behaves this way", not real-board
 > behaviour; actual DMA transfer still belongs to
@@ -51,7 +51,7 @@
    `T *` on the C side, while new Ct code should write `T[]`.
 2. **Strict forbidden does not mean "never possible"**: move that line of code into `.m.ct` /
    a shim / `.shim.c`; once moved, mark ownership, error codes and context according to the
-   N/O/E/D/C/A clauses of the [C Shim contract（中文）](c-shim-contract.md).
+   N/O/E/D/C/A clauses of the [C Shim contract](c-shim-contract.en.md).
 3. **Evidence proves only the current implementation**: a test path points at a runnable
    smoke test or probe; if behaviour conflicts with the authoritative section, the spec
    wins, and an issue link is added to this table — the wording is never changed silently.

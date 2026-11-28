@@ -169,7 +169,7 @@ int main(void)
 | [language-spec（中文）](docs/language-spec.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
 | [guide-for-c-programmers](docs/guide-for-c-programmers.en.md) / [idioms](docs/idioms.en.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
 | [memory-guide（中文）](docs/memory-guide.md) / [glossary（中文）](docs/glossary.md) / [std-catalog](docs/std-catalog.en.md) | Memory practice; terminology; `std` module entries | Escape hatches, terms, stdlib |
-| [diagnostics/codes.md（中文）](docs/diagnostics/codes.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
+| [diagnostics/codes.en.md](docs/diagnostics/codes.en.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
 
 ## 6. Ecosystem & tooling
 
@@ -179,7 +179,7 @@ int main(void)
 - **Commands**: `ct compile`, `ct build`, `ct check` / `ct check --types`, `ct index verify`,
   `ct -v` / `ct -h`; exit `0`/`1`, diagnostics `file:line:col: error: message`.
 - **Editor and distribution**: [ct-vscode](https://github.com/samxxu/ct-vscode); each MINOR ships a Linux
-  x64 artifact, see [dist（中文）](docs/dist.md).
+  x64 artifact, see [dist](docs/dist.en.md).
 
 ## 7. C interoperability (advanced)
 
@@ -187,7 +187,7 @@ The goal is not "zero pointers in the docs" but **ordinary Ct code without point
 boundary explicitly justified**. The C boundary is `strict` by default: `.ct` / `.h.ct` files may not
 `#include`, use `#ct-raw` / `extern`, or functional macros directly; the exits are a `<base>.shim.h` or a
 `.m.ct` unit. Packages set `c-boundary` in `ct.pkg`; the CLI flag is `--c-boundary=strict|allow`.
-Details: [c-shim-contract（中文）](docs/c-shim-contract.md) and
+Details: [c-shim-contract](docs/c-shim-contract.en.md) and
 [c-interop-semantics-matrix](docs/c-interop-semantics-matrix.en.md).
 
 | Position | Ordinary Ct (default) | C boundary (pointers required) |

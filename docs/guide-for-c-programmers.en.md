@@ -634,7 +634,7 @@ something it does not do.
 ## 10. C interop: the shim contract and the semantics matrix
 
 Before writing a shim (`<base>.shim.h` / `<base>.shim.c`) or touching bare metal, read the
-[C Shim contract（中文）](c-shim-contract.md): files and naming, ownership, error codes,
+[C Shim contract](c-shim-contract.en.md): files and naming, ownership, error codes,
 ISR/task contexts, the ABI, and the five hard clauses of DMA's "commit transfers ownership,
 completion returns it". It states **author obligations**, not a new language feature.
 

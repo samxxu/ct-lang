@@ -1,5 +1,7 @@
 # 诊断码 registry（LANG-25）
 
+> 中文 · [English](codes.en.md)
+>
 > **状态：最小实现（v1.2 子集）**。对应 [LANG-25](../../issues/lang/lang-25-diagnostic-code-registry.md)；
 > 码表是唯一真相，`test/docs/check-docs.py` 会校验本文与源码里的码字面量集合一致、无重复、格式合法。
 > 本文只登记**已经实现并接入**的码；未接入的诊断暂不编造码。

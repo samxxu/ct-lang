@@ -1,6 +1,6 @@
 # C Shim 契约（DOC-91）
 
-> 中文
+> 中文 · [English](c-shim-contract.en.md)
 >
 > **适用对象**：手写 C shim（`<base>.shim.h` / `<base>.shim.c`）、`.m.ct` 静态映射单元、
 > 裸机板级适配（含 ISR 与 DMA）。**不覆盖**：编译器生成物的内部 ABI（[§4.57](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)

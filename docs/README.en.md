@@ -58,7 +58,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [language-spec.md（中文）](language-spec.md) | `.ct` syntax and expansion rules, naming contract, capacity limits, explicit non-goals | Want to know "what C does this form expand to" |
 | [language-spec.md §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **The single authoritative definition of the chain-builder paradigm**: the three-stage order, how to choose between the lightweight / full paths, per-stage boundaries and the exact error text (including the state after SH-75) | Writing or judging a chain call |
 | [glossary.md（中文）](glossary.md) | Glossary: project names, language constructs, internal symbols | Hit an unfamiliar term |
-| [diagnostics/codes.md（中文）](diagnostics/codes.md) | Stable diagnostic-code registry: `E-` / `W-<domain>-<number>`, shared text/JSON, duplicate rules and extension flow (LANG-25) | Wire into an IDE/CI, add a diagnostic or change its text |
+| [diagnostics/codes.en.md](diagnostics/codes.en.md) | Stable diagnostic-code registry: `E-` / `W-<domain>-<number>`, shared text/JSON, duplicate rules and extension flow (LANG-25) | Wire into an IDE/CI, add a diagnostic or change its text |
 | [polymorphism.md（中文）](polymorphism.md) | Interface polymorphism and dispatch | Design object collaboration |
 | [construction.md（中文）](construction.md) | Object-construction semantics (who writes the vptr, and when) | Debug construction-time problems |
 | [patterns.md（中文）](patterns.md) | Design patterns under the existing features | Decide "should we add a language feature" |
@@ -73,7 +73,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | Document | Content | When to read |
 | --- | --- | --- |
 | [guide-for-c-programmers.md](guide-for-c-programmers.en.md) | A memory mental model for C programmers: `String`/`Str`, slices, `ref`/`out`, `Box`, ADT/`match`, residual risks; each C contrast block is followed by the Ct spelling | Moving from C to Ct |
-| [c-shim-contract.md（中文）](c-shim-contract.md) | The formal contract for handwritten C shims: files/naming, header boundary, ownership, error codes, ISR/task context, ABI, five hard DMA clauses, host mock + Renode smoke test | Write or review a shim, bring up bare metal |
+| [c-shim-contract.en.md](c-shim-contract.en.md) | The formal contract for handwritten C shims: files/naming, header boundary, ownership, error codes, ISR/task context, ABI, five hard DMA clauses, host mock + Renode smoke test | Write or review a shim, bring up bare metal |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.en.md) | Guide appendix: the C interop semantics matrix; 14 items each give the Ct behaviour, the boundary (pass-through · strict no-go · shim) and the authoritative section + evidence | Look up which boundary a C form takes |
 | [package-guide.md](package-guide.en.md) | Package author guide: `ct.pkg` keys (including `c-boundary` / `leaks`), `ns-root`, `ct install` / `ct build` behaviour, `ct migrate` and common failures | Write, consume or migrate a package |
 
@@ -84,7 +84,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [vision.md（中文）](vision.md) | Positioning, design principles and ecosystem strategy | Want to know "why it is designed this way" |
 | [architecture.md（中文）](architecture.md) | Compiler internals and key algorithms | Change the compiler |
 | [design/lowering-invariants.md（中文）](design/lowering-invariants.md) | Pre-emission lowering invariants: cleanup edges, errdefer, temporary materialisation, the mechanically checkable subset and the remaining items (SH-111) | Change the emitter / debug temporaries and cleanup edges |
-| [dist.md（中文）](dist.md) | Linux x64 distribution artefacts: content, build, acceptance and known boundaries | Publish or verify binary artefacts |
+| [dist.en.md](dist.en.md) | Linux x64 distribution artefacts: content, build, acceptance and known boundaries | Publish or verify binary artefacts |
 
 > Documents under `proposals/` are **proposals**, not the current state; the current state is
 > this table plus language-spec / package-guide / ct-pkg-index. The index has no signatures;
