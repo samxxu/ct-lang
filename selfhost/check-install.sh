@@ -17,7 +17,10 @@
 #   D. check-ast.sh and ct-tour.sh build ct-ast from the seed while keeping the
 #      L1/L2 regression oracle (D-022 section 4);
 #   E. gate 13 (check-seed.sh) is registered in check-all.sh and the four
-#      documented counts agree (9).
+#      documented counts agree (9);
+#   F. the installed ct builds a lib/core program (String / println) from a
+#      directory outside the source tree: the built-in layer travels with the
+#      install, it is not found through the working directory (SH-125).
 #
 # Usage: bash selfhost/check-install.sh
 # Exit: 0 all assertions pass, 1 any failure. This script is NOT registered in
@@ -137,6 +140,25 @@ CTEOF
         else
             bad "the installed ct did not compile a trivial program" \
                 "$(tail -n 3 "$work/hello.log" | tr '\n' ' ')"
+        fi
+
+        # --- F. the built-in layer is installed, not looked up via cwd ------
+        # `greeter` uses String + println, so it needs lib/core. Running from
+        # "$work" (which has no lib/core and no ct.pkgs) proves the launcher's
+        # CT_CORE_DIR points at the layer that came with this install.
+        if ( cd "$work" && env -u CT_CORE_DIR -u CT_STD_DIR \
+                "$prefix/ct" build "$src/examples/01_greeter/greeter.ct" -o "$work/greeter" ) \
+                >"$work/greeter.log" 2>&1; then
+            out="$("$work/greeter" 2>&1)"
+            case "$out" in
+                *"Hello Jerry, I'm Tom"*)
+                    ok "the installed ct builds a lib/core program outside the tree" ;;
+                *)
+                    bad "the installed ct built a lib/core program but it printed" "$(printf '%s' "$out" | tr '\n' ' ')" ;;
+            esac
+        else
+            bad "the installed ct cannot build a String program outside the tree" \
+                "$(tail -n 3 "$work/greeter.log" | tr '\n' ' ')"
         fi
     fi
 fi
