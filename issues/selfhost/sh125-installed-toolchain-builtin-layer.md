@@ -62,27 +62,30 @@ Hello Jerry, I'm Tom
 
 ## 3 要求（待 ARCH 定口径，DEV 实施）
 
-1. **安装侧**：`install.sh` 安装内置层（例如 `<prefix>/../lib/ct/lib/core/` 或 `$CT_HOME` 下），
-   并让安装后的 `ct` 能**零配置**找到它（新增查找步：二进制所在目录的 `../lib/ct/lib/core`、或写入一个
-   安装期生成的路径文件）；
+> **§3.1 已修复（2026-11-29，`22225b26`）**：`install.sh` 现在把 `lib/core` 装到
+> `<prefix 的上级>/share/ct/lib/core`，编译器载荷放 `<…>/libexec/ct/`，并在 `$prefix/ct`
+> 生成启动器（`CT_CORE_DIR` 未设时指向随装的内置层，用户显式设置优先；按 `$0` 分派
+> `ct` / `ctc`，`ctc -v` 仍打印 `ctc v…`）。`check-install.sh` 新增断言 F：在**仓库外**
+> 用安装后的 `ct` 构建 `examples/01_greeter` 并校验输出；自检 `check-install: OK`。
+> **§3.2（路径拼写判定）仍开放**，见下表第 3 条。
+
+1. ~~**安装侧**：`install.sh` 安装内置层…~~ **已完成 `22225b26`**；
 2. **查找侧**：把"是否内置层"的判定从**路径拼写**改为**是否由 `CT_CORE_DIR` / 安装清单给出**，
    使目录名不含 `lib/core` 时行为一致；
 3. **判据**：在临时目录（仓库外）用 `PATH` 里的 `ct` 构建 `examples/01_greeter` 与 `examples/52_box_new`
-   成功并输出一致；`install.sh` 的安装后自检包含这两步；
-4. **回归**：`check-install.sh` 增加"仓库外构建"用例；`check-seed` / `check-ast` 不受影响。
+   成功并输出一致；`install.sh` 的安装后自检包含这两步（`01_greeter` 已由断言 F 覆盖，`52_box_new` 待补）；
+4. **回归**：`check-install.sh` 增加"仓库外构建"用例（**已完成**）；`check-seed` / `check-ast` 不受影响。
 
-## 4 现状绕过（不改代码的临时办法）
+## 4 现状绕过（2026-11-29 起不再需要）
+
+`install.sh` 已自带内置层与启动器；只有**手工拷贝二进制**（不经 `install.sh`）时才需要：
 
 ```bash
-# 1) 装二进制（从本地源码）
-cd /Users/samxx/dsh-ws/ct-lang && CT_SOURCE_DIR=. ./install.sh
-
-# 2) 把内置层放到一个以 lib/core 结尾的路径
 mkdir -p "$HOME/.local/share/ct/lib" && cp -R lib/core "$HOME/.local/share/ct/lib/core"
-
-# 3) shell 里导出（已写入 ~/.zshrc）
 export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
 ```
+
+注意 `CT_CORE_DIR` 指向的目录**必须以 `lib/core` 结尾**（§1.2 未修的缺陷）。
 
 ## 5 不做
 
