@@ -87,13 +87,40 @@ export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
 
 注意 `CT_CORE_DIR` 指向的目录**必须以 `lib/core` 结尾**（§1.2 未修的缺陷）。
 
-## 5 不做
+## 5 排期（REQ 2026-11-29，两步，可分开提交）
+
+| 步 | 内容 | 前置 | 执行方 | 是否阻塞 v1.2.0 tag |
+| --- | --- | --- | --- | --- |
+| F1 | **dist 打包带内置层**：`selfhost/make-dist.sh` 的 tarball 增加 `lib/core`，`ct` 改为**按自身位置解析路径的启动器**，解压到任意目录即可用（不依赖 cwd、不依赖 `CT_CORE_DIR`） | §3.1 已修复（`22225b26`）；无其它前置 | DEV | **是**——D1 重出 dist 必须产出可用产物 |
+| F2 | **`find_builtin()` 判定改权威来源**：不再以「路径末段是否为 `lib/core`」判定内置层，改以 `CT_CORE_DIR`（或安装清单/启动器给出的路径）为权威 | 无；可与 F1 并行（文件集不重叠：`backend/…/Module.h.ct` vs `selfhost/make-dist.sh`） | DEV；ARCH 先定判定优先级 | 否——排 tag 后技术债批 |
+
+**F1 判据**（必须全过）
+
+1. `bash selfhost/make-dist.sh` 产出的 `ct-linux-x64.tar.gz` 内含 `ct`、`ctc`、`lib/core/**`；
+2. 解压到临时目录，在**没有源码树、`CT_CORE_DIR` 与 `CT_STD_DIR` 都 unset** 的环境里：
+   `./ct -v` == `ct v1.2.0`，`./ctc -v` == `ctc v1.2.0`，
+   `./ct build <greeter.ct> -o g && ./g` 输出两行 hello；
+3. `tar -tzf` 清单里 `lib/core` 的 73 项齐全（与 `lib/core` 目录数一致）；
+4. `sha256sum -c` 通过；`docs/dist.md` 的产物内容与自检段同步（属 REQ/EDITOR 落，不占 DEV）；
+5. 若 QEMU 冒烟资产可用，沿用既有冒烟；不可用则记 `UNVERIFIED`，不阻塞。
+
+**F2 判据**
+
+1. 把 `lib/core` 复制到**不以 `lib/core` 结尾**的目录（如 `~/.local/share/ct/core`），设 `CT_CORE_DIR` 后
+   `ct build examples/01_greeter/greeter.ct` 成功；
+2. `CT_CORE_DIR` 指向不存在目录仍是硬错（现有 §1 行为不变）；
+3. 回归：`check-ast` fixpoint、`check-seed` 两轮、`CT_C_BOUNDARY=allow` goldens 25/25、`check-warnings` 0；
+4. 若 F2 与 F1 的启动器重复设定路径，以 F2 的权威优先，启动器退化为兜底。
+
+> **顺序约束**：F1 必须在 **D1（从最终源码重出 dist）之前**；F2 与 1.2 收口无关，不进 tag。
+
+## 6 不做
 
 - 不在本 issue 改 `lib/core` 的 `ct.pkg`（D-032 的内部层 allow 口径不变）；
 - 不改已发布命名契约、不改 C ABI、不 bump 版本；
 - 不把 `dist/` 入 git。
 
-## 6 关联
+## 7 关联
 
 - `install.sh`、`selfhost/check-install.sh`
 - [Module.h.ct `find_builtin()`](../../selfhost/ct-ast/frontend/module/Module.h.ct)（五步查找）
