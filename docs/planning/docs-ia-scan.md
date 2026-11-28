@@ -115,6 +115,10 @@
 
 ## 6. 复现
 
+计数随文件数变化：下面的链接/文件数是**只含 §4 的 10 份修复、还没有本报告**时的实跑
+（3666 条链接 / 476 个文件 / 848 个 Markdown 文件）；本报告计入后同一条命令印
+**3668 / 477 / 849**，片段数 1879 不变。再改本文件或新增文档时请重跑、按新数记账。
+
 ```console
 $ python3 test/docs/check-docs.py | tail -2
 check-docs: OK (3666 relative links in 476 files, 1879 fragment(s) in 848 Markdown files, …)
