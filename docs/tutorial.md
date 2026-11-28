@@ -2,252 +2,57 @@
 
 > 中文
 
-> **适用版本**：当前主线 **ct-ast**（不在此固定版本号，实际版本以 `ct -v` 为准）。本教程只使用 `examples/**` 与 `test/**` 中已被门禁
-> 跑过的写法，每条命令都可以直接粘贴执行；语法细节以 [language-spec](language-spec.md) 为准。
+> **适用版本**：当前主线 **ct-ast**（不在此固定版本号，实际版本以 `ct -v` 为准）。本教程只使用
+> `examples/**` 与 `test/**` 中已被门禁跑过的写法，每条命令都可以直接粘贴执行；语法细节以
+> [language-spec](language-spec.md) 为准。
 >
 > 读完你会知道：怎么装、怎么编译第一个程序、生成物长什么样、方法派发怎么写、接口怎么装箱、
 > 多文件怎么组织、内存怎么管、`map` 怎么把 trait 绑到已有 C 库，以及哪些写法会直接报错。
 
-**按层阅读（推荐顺序）**：值 → 借用 → 句柄 → ADT。
+## 目录（26 章）
 
-1. 值与所有权：§1–§5、§8；
-2. 参数糖 `ref` / `out`：§15；
-3. 借用视图：§22 `String` / `Str`、§23 切片 `T[]`；机制见
-   [spec §4.69](language-spec.md) / [spec §4.70](language-spec.md)；
-4. 句柄：`Box<T>` / `new` §17；
-5. ADT 与 `match`：§18；
-6. 模块、`map` 与 std：§7、§9、§10。
+**入门路径**（先跑起来，再补概念）：
 
-稳定章节以**实跑过的命令**为锚（`examples/**` / `test/**` 的门禁用例），本教程不再逐字重述 spec。
+1. [安装](#0-安装)：装好 `ct`，确认 `ct -v`。
+2. [第一个程序](#1-第一个程序一个-trait一个-struct一次实现)：`examples/01_greeter`，一个 trait、一个 struct、一次实现。
+3. [接口值与 `String` 最小样例](#11-最小样例接口值与-string)：先看接口值怎么装箱，再看 `String` 怎么用。
+4. [trait 当类型（接口多态）](#6-trait-当类型接口多态) 与 [`String` / `Str`](#22-string--str拥有还是借用phase-80v0800-起可用)。
+5. [ADT / `match`](#18-最小-adt-与-matchphase-84v0840-起可用)。
+6. [泛型](#105-泛型函数一份源码多种类型) 与 [泛型 struct / 容器](#108-泛型-structvec--map-与容器-foreach)。
+7. [高级 / C 互操作](#9-map-与-bindings把-trait-绑到已有的-c-库)：`map` / bindings，以及 §9 之后的[核心范式](#核心范式字符串起手--工厂藏构建--对象方法链)（C 互操作章）与 §10 之后的专题。
 
-## 核心范式：字符串起手 → 工厂藏构建 → 对象方法链
+**全部 26 章**（编号保持原样、不重排；无编号的「核心范式」已移到 §9 之后作为 C 互操作章）：
 
-> **C 互操作边界（B-7）**：本节与 §9 的 `char *` / `map trait` 是 **C 映射单元的 ABI**（factory
-> 挂在映射后的宿主上），不是普通 Ct 字符串写法。日常代码用 §1–§8、§15–§23 的 `String` / `Str` /
-> `Vec` / `Map` / `Box` / 切片 / `ref`·`out`；边界的逐文件理由见
-> [pointer-free-exemptions](planning/pointer-free-exemptions.md)。
+- [0. 安装](#0-安装)
+- [1. 第一个程序：一个 trait、一个 struct、一次实现](#1-第一个程序一个-trait一个-struct一次实现)
+- [2. 看懂生成物：命名契约](#2-看懂生成物命名契约)
+- [3. 方法派发：接收者可以是什么](#3-方法派发接收者可以是什么)
+- [4. 多个 trait 与对象协作](#4-多个-trait-与对象协作)
+- [5. 组合、数组与堆对象](#5-组合数组与堆对象)
+- [6. trait 当类型：接口多态](#6-trait-当类型接口多态)
+- [7. 模块化：namespace、import、pub、多文件](#7-模块化namespaceimportpub多文件)
+- [8. 内存：Drop、delete、own、泄漏告警](#8-内存dropdeleteown泄漏告警)
+- [9. map 与 bindings：把 trait 绑到已有的 C 库](#9-map-与-bindings把-trait-绑到已有的-c-库)
+- [核心范式：字符串起手 → 工厂藏构建 → 对象方法链](#核心范式字符串起手--工厂藏构建--对象方法链)
+- [10. 标准库：std](#10-标准库std)
+- [11. 命令行速查](#11-命令行速查)
+- [12. 会踩的坑](#12-会踩的坑)
+- [13. 链中物化 $name（Phase 76，v0.76.0 起可用）](#13-链中物化-namephase-76v0760-起可用)
+- [14. 可选链（Phase 53，v0.53.0 起可用）](#14-可选链---phase-53v0530-起可用)
+- [15. ref / out 参数（Phase 78，v0.78.0 起可用）](#15-ref--out-参数phase-78v0780-起可用)
+- [16. 可选的类型检查：`ct check --types`（Phase 32）](#16-可选的类型检查ct-check---typesphase-32)
+- [17. Box<T> 与 new（Phase 81，v0.81.0 起可用）](#17-box-与-newphase-81v0810-起可用)
+- [18. 最小 ADT 与 match（Phase 84，v0.84.0 起可用）](#18-最小-adt-与-matchphase-84v0840-起可用)
+- [19. 词法边界：长名字、长字符串与相邻字面量](#19-词法边界长名字长字符串与相邻字面量v0-ph-86v1-ph-2-s1a-0-c2o-起按需)
+- [20. 解析器/检查器的判别式：先切片，再换 match](#20-解析器检查器的判别式先切片再换-matchv0-ph-87v0870)
+- [21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮](#21-发射器切片与自举不动点日常-2-轮tag-前-3-轮v0-ph-88v0880)
+- [22. String / Str：拥有还是借用（Phase 80，v0.80.0 起可用）](#22-string--str拥有还是借用phase-80v0800-起可用)
+- [23. 切片：长度跟着指针走（Phase 79，v0.79.0 起可用）](#23-切片-t长度跟着指针走phase-79v0790-起可用)
+- [24. 下一步](#24-下一步)
 
-Ct 最主要的编程范式只有一句话，三段顺序固定：
-
-1. **起点是字符串**，不是构造器。
-2. **通过 factory 创建由 trait 定义的对象类型**，不是 struct；struct 是实现细节，不出现在使用者代码里。
-3. **链式调用挂在接口上**，配置方法返回同一接口类型。
-
-这三段、两档路径的判断依据、当前断点都只在
-[language-spec §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) 完整讲一次，本节不重复，
-只按它走读样例。
-
-**先选档，再看样例**（判断依据同见 §4.10.1）：
-
-| 你的对象 | 走哪档 | 本教程样例 |
-| --- | --- | --- |
-| 无状态、单一实现、调用方不需要面向接口 | 轻量：基本类型直接挂方法，方法返回自身类型 | [最小机制](#最小机制轻量路径字符串切分) |
-| 有状态、多种实现、调用方要面向接口 | 完整：字符串 → factory → trait 对象 → 接口链 | 下面的 HTTP 走读 |
-
-轻量路径不是错写法；简单转换套接口只是绕。
-
-**注意**：本节 HTTP 走读展示的是完整路径的**目标形态**。在 v0.88.3 上它仍不能原样跑：第 2 段
-（字符串 factory → trait 对象）仍受 §4.10.1 的跨单元 / 装箱边界约束；第 3 段「接口值落变量后逐跳」
-已可跑（SH-72 / SH-74），一条表达式连跳也已由 SH-110 解除；跨单元 factory / 装箱边界仍按
-§4.10.1 核对。所以可运行版
-[examples/47_chain_factory](../examples/47_chain_factory/src/main.ct) 是**静态宿主形态**：宿主在映射单元
-内部是 struct，使用者代码里看不到它。先看调用点：
-
-```c
-//@ct-requires: ct-ast
-import http::http;              /* 工厂与对象方法都由这个映射单元提供 */
-
-#include <stdio.h>
-
-int main(void)
-{
-    /* 1. 字符串起手：接收者还是 char *，method("GET") 是挂在 char * 上的工厂。 */
-    /* 2. 从 .method("GET") 返回开始，接收者已经是请求对象；                   */
-    /*    header()/timeout() 都按值返回对象本身，所以能继续链。                */
-    int status = "https://api.example.com/users"
-                     .method("GET")
-                     .header("Accept", "application/json")
-                     .timeout(3000)
-                     .send()
-                     .status();     /* 3. send() 返回响应对象；status() 在它上面收口 */
-
-    /* 4. 同一条入口再走一次：工厂每次都产出一个新请求对象，链之间互不影响。 */
-    char *body = "https://api.example.com/users"
-                     .method("GET")
-                     .header("Accept", "application/json")
-                     .send()
-                     .body();
-
-    printf("%d %s\n", status, body);   /* 200 {"users":3} */
-    return 0;
-}
-```
-
-这段代码没有把「请求对象怎么搭」泄漏到调用点。三层接收者与三个文件的分工是：
-
-**第 1 层：`char *` 只挂工厂。** `http.m.ct` 里的映射把 `method()` 绑到 C 函数
-`http_request_new()`：
-
-```c
-pub type CRequest = struct HttpRequest;
-pub type CResponse = struct HttpResponse;
-
-pub trait HttpEntry {
-    CRequest method(char *verb);
-}
-
-map trait HttpEntry for type char * {
-    method(s, verb) -> http_request_new(s, verb);
-}
-```
-
-**第 2 层：请求对象的配置方法都返回宿主本身。** `CRequest` 是内部宿主别名（实现细节，调用点
-看不到它）；`header()` / `timeout()` 的返回类型就是它，所以每一跳之后接收者仍是同一个对象类型，
-链不会断：
-
-```c
-pub trait RequestBuilder {
-    CRequest header(char *name, char *value);
-    CRequest timeout(int ms);
-    CResponse send();
-}
-
-map trait RequestBuilder for type CRequest {
-    header(r, name, value) -> http_request_header(r, name, value);
-    timeout(r, ms)         -> http_request_timeout(r, ms);
-    send(r)                -> http_request_send(r);
-}
-```
-
-**第 3 层：`send()` 换成响应对象。** 响应宿主上只挂收口方法：
-
-```c
-pub trait ResponseView {
-    int status();
-    char *body();
-}
-
-map trait ResponseView for type CResponse {
-    status(r) -> http_response_status(r);
-    body(r)   -> http_response_body(r);
-}
-```
-
-**构建与 stub 在 `http.shim.h`（普通 C）。** 工厂把字段一次填好；`send()` 是唯一将来接
-curl 的位置，当前固定返回 200 + JSON：
-
-```c
-struct HttpRequest { char *url; char *verb; char *accept; int timeout_ms; int headers; };
-struct HttpResponse { int status; char *body; };
-
-static inline struct HttpRequest http_request_new(const char *url, const char *verb)
-{
-    struct HttpRequest r;
-    r.url = (char *)url;
-    r.verb = (char *)verb;
-    r.accept = "";
-    r.timeout_ms = 0;
-    r.headers = 0;
-    return r;
-}
-
-/* stub：不发网络。接 curl 时把这里换成 curl_easy_perform。 */
-static inline struct HttpResponse http_request_send(struct HttpRequest r)
-{
-    struct HttpResponse resp;
-    if (r.timeout_ms < 0) {
-        resp.status = 408;
-        resp.body = "stub: timeout";
-    } else {
-        resp.status = 200;
-        resp.body = "{\"users\":3}";
-    }
-    return resp;
-}
-```
-
-完整 shim 与其余三个函数见
-[examples/47_chain_factory/src/http/http.shim.h](../examples/47_chain_factory/src/http/http.shim.h)。
-
-生成物是一条嵌套 C 调用，没有 wrapper、vtable 或接口值：
-
-```c
-int status = http_response_status((http_request_send((http_request_timeout(
-    (http_request_header((http_request_new(("https://api.example.com/users"), ("GET"))),
-                         ("Accept"), ("application/json"))), (3000))))));
-```
-
-跑一遍：
-
-```sh
-ct build examples/47_chain_factory/src/main.ct -o /tmp/http47
-/tmp/http47
-# 200 {"users":3}
-```
-
-### 最小机制（轻量路径：字符串切分）
-
-上面那条是有状态的请求对象，必须走完整路径。如果只是对字符串做几次无状态转换，不需要对象，也
-不需要 vtable——直接把方法挂到 `char *` 上，方法返回 `char *`，链就成立（完整程序见
-[examples/48_string_steps](../examples/48_string_steps/src/main.ct)）：
-
-```c
-import text::text;
-
-int main(void)
-{
-    int n = "alpha,beta,gamma".split_once(',').split_once(',').len();
-    char *last = "alpha,beta,gamma".split_once(',').split_once(',');
-    printf("%s %d\n", last, n);   /* gamma 5 */
-    return 0;
-}
-```
-
-映射单元只有两张表，没有状态、没有接口值：
-
-```c
-pub trait TextSteps {
-    char *split_once(char sep);
-    int len();
-}
-
-map trait TextSteps for type char * {
-    split_once(s, sep) -> text_split_once(s, sep);
-    len(s)            -> text_len(s);
-}
-```
-
-生成物同样是嵌套裸 C 调用，`char *` 一路进、`char *` 一路出：
-
-```c
-int n = text_len((text_split_once((text_split_once(("alpha,beta,gamma"), (','))), (','))));
-```
-
-```sh
-ct build examples/48_string_steps/src/main.ct -o /tmp/text48
-/tmp/text48
-# gamma 5
-```
-
-**两档差在哪**：这一档没有对象、没有多实现、也没有接口值；一旦字符串要承载状态、或有多种实现、
-或调用方要面向接口，就必须回到完整路径。判断依据见 [§4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径)。
-
-### 两个常见误读
-
-**误读一：把「impl 方法不能作接收者」读成「Ct 不支持链式」。**
-正确读法是：**两条路径要分开看**。类型宿主静态映射（本节）的每一跳都是 recipe 替换，
-接收者可以是字面量、变量、Ct 已声明函数的调用结果，链任意长；经典 `impl` / 固有 `impl`
-走派发路径，自 SH-110 起方法结果按 hop 物化后也可作下一跳接收者（只求值一次）。
-所以「链式」在两条路径上都成立；历史边界见
-[实测记录](history/reports/chain-builder-paradigm/probe.md)。
-
-**误读二：把「`char *` 上挂工厂」读成「给字符串加状态」。**
-正确读法是：`char *` 宿主上**只挂工厂**，它没有字段、也不存状态；状态在工厂返回的
-请求对象里（内部是 struct，属于实现细节）。`char *` 也不支持 `impl`（`impl Trait for char *` 报
-`impl for undefined struct 'char'`）；方法只来自被导入的 `.m.ct` 映射单元，
-没有导入就不存在，调用会报 `no method 'get' for type 'char *'`。
-
----
+**按层阅读（备选）**：值 / 所有权 → §1–§5、§8；借用视图 → §22、§23；句柄 → §17；ADT → §18；
+模块与 `map` / std → §7、§9、§10；参数糖 `ref` / `out` → §15。稳定章节以**实跑过的命令**为锚
+（`examples/**` / `test/**` 的门禁用例），本教程不再逐字重述 spec。
 
 ## 0. 安装
 
@@ -281,7 +86,7 @@ GCC ≥ 8 用户不必手工加 `-Wno-format-truncation`，脚本会自己探测
 `.ct` 文件就是「普通 C 代码 + 几个声明式构造」的混合体。下面这个文件只多了 `trait`、`impl`
 与一个工厂（完整版见 [examples/01_greeter/greeter.ct](../examples/01_greeter/greeter.ct)）：
 
-```c
+```ct
 trait Greeter {
     void greet();
     void greet_name(String name);
@@ -330,7 +135,7 @@ cc hello.c -o hello           # 生成物是普通 C，编译器只需看到 .c
 ./hello
 ```
 
-```
+```text
 Hello, I'm Tom, age 36
 Hello Jerry, I'm Tom
 ```
@@ -342,6 +147,49 @@ Hello Jerry, I'm Tom
 3. **`impl` 必须实现 trait 的每一个方法**，少一个就编译期报错。
 4. **`name` 用 `String` 而不是 `char *`**：字符串字段要拥有数据；只借用时写 `Str`（§22）。
    打印走 `print()` / `println()`，不再把字段塞给 `printf("%s")`。
+
+### 1.1 最小样例：接口值与 `String`
+
+第一个程序已经用了 trait 方法；下面把「接口值」和「`String`」各压缩成一个最小样例。两者都是纯 Ct，
+不含 `char *` 或 C 互操作——C 边界留到 §9 与「核心范式」章。
+
+**接口值**：把 trait 名当类型写，就得到 `{ self, vt }` 胖指针；`Show s = one;` 是装箱
+（[完整章节](#6-trait-当类型接口多态)）：
+
+```ct
+trait Show { void show(); }
+
+struct Lit { int v; } use Show;
+
+impl Show for Lit {
+    void show() { printf("%d\n", self->v); }
+}
+
+int main(void)
+{
+    Lit one = { .v = 1 };
+    Show s = one;          /* 装箱：{ &one, &Lit_Show_vtable } */
+    s.show();              /* 1 */
+    return 0;
+}
+```
+
+**`String`**：拥有数据的字符串；字面量可直接初始化，`as_str()` 借出 `Str` 视图，`release()` 结束所有权
+（[完整章节](#22-string--str拥有还是借用phase-80v0800-起可用)、
+[examples/40_str_ownership](../examples/40_str_ownership/str_ownership.ct)）：
+
+```ct
+int main(void)
+{
+    String who = "ct";
+    String msg = str_concat("hello, ", who.as_str());
+    msg.println();         /* hello, ct */
+    msg.release();
+    return 0;
+}
+```
+
+判定只有一条：这份数据过了这行还要活着 → `String`；只看一眼 → `Str`。
 
 ## 2. 看懂生成物：命名契约
 
@@ -381,7 +229,7 @@ vptr 调用**，没有类型检查、没有特例。这就是它「不做优化�
 一个 struct 可以 `use` 多个 trait，同一个 trait 也可以落在多个 struct 上各给一份实现
 （[examples/02_market](../examples/02_market/market.ct)）：
 
-```c
+```ct
 trait Purse { int balance(); int spend(int amount); void earn(int amount); }
 trait Reporter { void report(); }
 
@@ -420,7 +268,7 @@ impl Purse for Shop {
 struct 字段可以直接用别的 struct 的**指针**；数组、堆对象的 vptr 由编译器补
 （[language-spec §4.4 / §4.7](language-spec.md)；下面片段沿用第 1 章的 `Person` / `Greeter`）：
 
-```c
+```ct
 struct Box { Person *who; };
 
 Person p = { .name = "Tom" };               /* 声明处补 vptr */
@@ -447,7 +295,7 @@ delete q;
 
 把 trait 名当类型写，就得到「接口值」——一个自带 vtable 指针的胖指针（[language-spec §4.8](language-spec.md)）：
 
-```c
+```ct
 trait Node { void show(); }
 
 struct Lit { int v; } use Node;
@@ -508,17 +356,48 @@ ct-ast 还放宽了 L0 的三条限制：接口**数组**、接口**数组字段
 [examples/71_iface_subscript](../examples/71_iface_subscript/prog.ct)，细节见
 [language-spec §4.80](language-spec.md)。
 
+### 6.2 常量键折叠：`p["x"]` → `p.x`（I1 / D-031，v1.2 起可用）
+
+读形态的字符串字面量键如果正好是 **非指针用户 struct 值**的字段名，编译器在解析期把它折成字段访问；
+生成物与手写 `p.x` 同形，没有 `get` 调用、没有临时量
+（[examples/70_const_key_fold](../examples/70_const_key_fold/prog.ct)）：
+
+```ct
+struct Point { int x; int y; }
+
+int main(void)
+{
+    Point p;
+    p.x = 7;
+    p.y = 9;
+    printf("%d %d\n", p["x"], p["y"]);   /* 7 9 */
+    return 0;
+}
+```
+
+- **只折叠读形态**：`p["x"] = v`、`p["x"] += v`、`p["x"]++` / `--` 仍走 §4.64 的写规则，不折叠；
+  `&p["x"]` 是读位置，可折成 `&p.x`。
+- **键必须逐字命中字段**：单个、无转义、无拼接的字符串字面量；变量键、`'x'` 字符字面量、
+  嵌套键 `p["a"]["b"]`、数组 / 切片 / 容器 / 接口值都不在本节。
+- **优先级**：字段命中且类型没有匹配的实例 `get(char *)` → 折叠；字段与 `get` 同时命中 → 编译期
+  歧义硬错（D031-1）；字段未命中但有 `get` → 交回既有 `get` 解析；两者都没有 → 未知字段硬错（D031-2）。
+- 规范见 [language-spec §4.79](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast)，裁定见
+  [D-031](decisions/D-031.md)。
+
+I2（接口值下标 `s[k]` / `s[k] = v`）是另一套机制，见 §6.1；两者边界是「struct 字段读」vs
+「trait 的 `index` 方法槽」，§4.79 / §4.80 有逐条对照。
+
 ## 7. 模块化：namespace、import、pub、多文件
 
 一个文件一个单元，`ct build` 把多个单元编到同一目录。三个关键字分工明确：
 
-```c
+```ct
 /* shapes.h.ct —— 文件名以 .h 结尾时，同时发布 shapes.h，供其它单元共享类型 */
 pub trait Speak { void hi(); }
 pub struct Dog { int n; } use Speak;
 ```
 
-```c
+```ct
 /* impl_dog.h.ct —— 承载 impl 的单元必须写成 .h.ct 才能被 import；
    impl 与它建的 vtable 都是 static，只在本单元可见 */
 import shapes;
@@ -533,7 +412,7 @@ pub struct Dog *dog_get(void);
 struct Dog *dog_get(void) { return &g_dog; }
 ```
 
-```c
+```ct
 /* main.ct —— 只看得见类型和访问器，靠指针上的 vptr 派发 */
 import shapes;
 import impl_dog;
@@ -570,7 +449,7 @@ ct build --emit-c -I . main.ct -o build   # 只发 C：每单元 .c/.h，并打�
 三种释放手段，按需要选（`test/modules/autodrop`、`test/modules/leak`）。
 完整的所有权、工厂与池化实践见 [memory-guide](memory-guide.md)（其中记录了 AutoDrop 缺陷 SH-33 已于 0.16.0 修复）。
 
-```c
+```ct
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -627,7 +506,7 @@ $ ct --diagnostics=json leak.ct -o leak.c    # 机器可读，写 stdout
 `defer { … }` 在块退出时按后进先出执行，覆盖正常落出、`return`、`break`、`continue`；
 同一块内它先于 `own` 的自动释放。只收块形态，且只能在函数体内使用。
 
-```c
+```ct
 int read_file(const char *path)
 {
     FILE *f = fopen(path, "rb");
@@ -649,7 +528,7 @@ int read_file(const char *path)
 不想为了用 C 库而改库的代码，就用 `map` 把一个**已声明的全局实例**绑定成 trait 实现。
 这是把假 HAL 接进 Ct 的官方做法（[test/bindings/mock-hal/uart.h.ct](../test/bindings/mock-hal/uart.h.ct)）：
 
-```c
+```ct
 #include "mock_hal.h"          /* 直通，让你看见库的真实声明 */
 
 trait Controller { int send(char *buf, int len); }
@@ -680,7 +559,7 @@ pub int mock_hal_send(char *buf, int len) {
 不需要对象、也不想要 wrapper 时，把映射写进后缀 `.m.ct` 的**映射单元**。它只承载 `#include` /
 `#define`、`pub trait` 与 `map`，**不产生任何 `.c` / `.h`**；文件所在目录必须等于它的 `namespace`：
 
-```c
+```ct
 /* libc/libc.m.ct */
 #include <stdlib.h>
 
@@ -693,7 +572,7 @@ map trait Env for namespace libc {
 }
 ```
 
-```c
+```ct
 /* main.ct */
 import libc::libc;
 
@@ -714,6 +593,8 @@ prologue 的 `#include <stdlib.h>` 已展开进 `main.c`，没有 wrapper、没�
 recipe 只能写**一次顶层调用**，宏、全局量、需要转换的调用都写不了。给映射单元加一对同目录同名的
 C 文件 `<base>.shim.h` / `<base>.shim.c`，把适配写在里面，recipe 绑到它：
 
+**C 对照**（shim）：
+
 ```c
 /* posix/socket.shim.h —— 头文件式 shim，没有 .shim.c */
 #include <errno.h>
@@ -723,7 +604,7 @@ static inline int ct_sock_pair(int *sv) { return socketpair(AF_UNIX, SOCK_STREAM
 static inline int ct_sock_errno(void) { return errno; }
 ```
 
-```c
+```ct
 /* posix/socket.m.ct */
 namespace posix;
 
@@ -757,6 +638,243 @@ static int raw_helper(int n) { return n + 1; }
 生成物在块后写一行 `#line`（恢复到块后的源行号）；`--no-line` 只去掉这行锚点，块内容不变。
 一个块上限 65536 字节（形式上限 `TEXT_LIMIT`，只作资源保护）；`.m.ct` 仍只接受 `#include` / `#define`；ct-ast 自身的源码不得使用块。
 规则与诊断见 [language-spec §4.41](language-spec.md#441-raw-透传ct-rawphase-173仅-ct-ast)。
+
+## 核心范式：字符串起手 → 工厂藏构建 → 对象方法链
+
+> **本章位置（DOC-102）**：这是 **C 互操作**的完整走读章，已从教程开头移到 §9 之后；开头按
+> 「安装 → 第一个程序 → trait/接口 → `String` → ADT/`match` → 泛型 → 高级/C 互操作」排列。
+> 日常代码先读 §1–§8、§15–§23；只有接 C 库、shim 或映射单元时才回到本章。
+
+> **C 互操作边界（B-7）**：本节与 §9 的 `char *` / `map trait` 是 **C 映射单元的 ABI**（factory
+> 挂在映射后的宿主上），不是普通 Ct 字符串写法。日常代码用 §1–§8、§15–§23 的 `String` / `Str` /
+> `Vec` / `Map` / `Box` / 切片 / `ref`·`out`；边界的逐文件理由见
+> [pointer-free-exemptions](planning/pointer-free-exemptions.md)。
+
+Ct 最主要的编程范式只有一句话，三段顺序固定：
+
+1. **起点是字符串**，不是构造器。
+2. **通过 factory 创建由 trait 定义的对象类型**，不是 struct；struct 是实现细节，不出现在使用者代码里。
+3. **链式调用挂在接口上**，配置方法返回同一接口类型。
+
+这三段、两档路径的判断依据、当前断点都只在
+[language-spec §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) 完整讲一次，本节不重复，
+只按它走读样例。
+
+**先选档，再看样例**（判断依据同见 §4.10.1）：
+
+| 你的对象 | 走哪档 | 本教程样例 |
+| --- | --- | --- |
+| 无状态、单一实现、调用方不需要面向接口 | 轻量：基本类型直接挂方法，方法返回自身类型 | [最小机制](#最小机制轻量路径字符串切分) |
+| 有状态、多种实现、调用方要面向接口 | 完整：字符串 → factory → trait 对象 → 接口链 | 下面的 HTTP 走读 |
+
+轻量路径不是错写法；简单转换套接口只是绕。
+
+**注意**：本节 HTTP 走读展示的是完整路径的**目标形态**。在 v0.88.3 上它仍不能原样跑：第 2 段
+（字符串 factory → trait 对象）仍受 §4.10.1 的跨单元 / 装箱边界约束；第 3 段「接口值落变量后逐跳」
+已可跑（SH-72 / SH-74），一条表达式连跳也已由 SH-110 解除；跨单元 factory / 装箱边界仍按
+§4.10.1 核对。所以可运行版
+[examples/47_chain_factory](../examples/47_chain_factory/src/main.ct) 是**静态宿主形态**：宿主在映射单元
+内部是 struct，使用者代码里看不到它。先看调用点：
+
+```ct
+//@ct-requires: ct-ast
+import http::http;              /* 工厂与对象方法都由这个映射单元提供 */
+
+#include <stdio.h>
+
+int main(void)
+{
+    /* 1. 字符串起手：接收者还是 char *，method("GET") 是挂在 char * 上的工厂。 */
+    /* 2. 从 .method("GET") 返回开始，接收者已经是请求对象；                   */
+    /*    header()/timeout() 都按值返回对象本身，所以能继续链。                */
+    int status = "https://api.example.com/users"
+                     .method("GET")
+                     .header("Accept", "application/json")
+                     .timeout(3000)
+                     .send()
+                     .status();     /* 3. send() 返回响应对象；status() 在它上面收口 */
+
+    /* 4. 同一条入口再走一次：工厂每次都产出一个新请求对象，链之间互不影响。 */
+    char *body = "https://api.example.com/users"
+                     .method("GET")
+                     .header("Accept", "application/json")
+                     .send()
+                     .body();
+
+    printf("%d %s\n", status, body);   /* 200 {"users":3} */
+    return 0;
+}
+```
+
+这段代码没有把「请求对象怎么搭」泄漏到调用点。三层接收者与三个文件的分工是：
+
+**第 1 层：`char *` 只挂工厂。** `http.m.ct` 里的映射把 `method()` 绑到 C 函数
+`http_request_new()`：
+
+```ct
+pub type CRequest = struct HttpRequest;
+pub type CResponse = struct HttpResponse;
+
+pub trait HttpEntry {
+    CRequest method(char *verb);
+}
+
+map trait HttpEntry for type char * {
+    method(s, verb) -> http_request_new(s, verb);
+}
+```
+
+**第 2 层：请求对象的配置方法都返回宿主本身。** `CRequest` 是内部宿主别名（实现细节，调用点
+看不到它）；`header()` / `timeout()` 的返回类型就是它，所以每一跳之后接收者仍是同一个对象类型，
+链不会断：
+
+```ct
+pub trait RequestBuilder {
+    CRequest header(char *name, char *value);
+    CRequest timeout(int ms);
+    CResponse send();
+}
+
+map trait RequestBuilder for type CRequest {
+    header(r, name, value) -> http_request_header(r, name, value);
+    timeout(r, ms)         -> http_request_timeout(r, ms);
+    send(r)                -> http_request_send(r);
+}
+```
+
+**第 3 层：`send()` 换成响应对象。** 响应宿主上只挂收口方法：
+
+```ct
+pub trait ResponseView {
+    int status();
+    char *body();
+}
+
+map trait ResponseView for type CResponse {
+    status(r) -> http_response_status(r);
+    body(r)   -> http_response_body(r);
+}
+```
+
+**构建与 stub 在 `http.shim.h`（普通 C）。** 工厂把字段一次填好；`send()` 是唯一将来接
+curl 的位置，当前固定返回 200 + JSON：
+
+**C 对照**（shim）：
+
+```c
+struct HttpRequest { char *url; char *verb; char *accept; int timeout_ms; int headers; };
+struct HttpResponse { int status; char *body; };
+
+static inline struct HttpRequest http_request_new(const char *url, const char *verb)
+{
+    struct HttpRequest r;
+    r.url = (char *)url;
+    r.verb = (char *)verb;
+    r.accept = "";
+    r.timeout_ms = 0;
+    r.headers = 0;
+    return r;
+}
+
+/* stub：不发网络。接 curl 时把这里换成 curl_easy_perform。 */
+static inline struct HttpResponse http_request_send(struct HttpRequest r)
+{
+    struct HttpResponse resp;
+    if (r.timeout_ms < 0) {
+        resp.status = 408;
+        resp.body = "stub: timeout";
+    } else {
+        resp.status = 200;
+        resp.body = "{\"users\":3}";
+    }
+    return resp;
+}
+```
+
+完整 shim 与其余三个函数见
+[examples/47_chain_factory/src/http/http.shim.h](../examples/47_chain_factory/src/http/http.shim.h)。
+
+生成物是一条嵌套 C 调用，没有 wrapper、vtable 或接口值：
+
+**C 对照**（生成物）：
+
+```c
+int status = http_response_status((http_request_send((http_request_timeout(
+    (http_request_header((http_request_new(("https://api.example.com/users"), ("GET"))),
+                         ("Accept"), ("application/json"))), (3000))))));
+```
+
+跑一遍：
+
+```sh
+ct build examples/47_chain_factory/src/main.ct -o /tmp/http47
+/tmp/http47
+# 200 {"users":3}
+```
+
+### 最小机制（轻量路径：字符串切分）
+
+上面那条是有状态的请求对象，必须走完整路径。如果只是对字符串做几次无状态转换，不需要对象，也
+不需要 vtable——直接把方法挂到 `char *` 上，方法返回 `char *`，链就成立（完整程序见
+[examples/48_string_steps](../examples/48_string_steps/src/main.ct)）：
+
+```ct
+import text::text;
+
+int main(void)
+{
+    int n = "alpha,beta,gamma".split_once(',').split_once(',').len();
+    char *last = "alpha,beta,gamma".split_once(',').split_once(',');
+    printf("%s %d\n", last, n);   /* gamma 5 */
+    return 0;
+}
+```
+
+映射单元只有两张表，没有状态、没有接口值：
+
+```ct
+pub trait TextSteps {
+    char *split_once(char sep);
+    int len();
+}
+
+map trait TextSteps for type char * {
+    split_once(s, sep) -> text_split_once(s, sep);
+    len(s)            -> text_len(s);
+}
+```
+
+生成物同样是嵌套裸 C 调用，`char *` 一路进、`char *` 一路出：
+
+**C 对照**（生成物）：
+
+```c
+int n = text_len((text_split_once((text_split_once(("alpha,beta,gamma"), (','))), (','))));
+```
+
+```sh
+ct build examples/48_string_steps/src/main.ct -o /tmp/text48
+/tmp/text48
+# gamma 5
+```
+
+**两档差在哪**：这一档没有对象、没有多实现、也没有接口值；一旦字符串要承载状态、或有多种实现、
+或调用方要面向接口，就必须回到完整路径。判断依据见 [§4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径)。
+
+### 两个常见误读
+
+**误读一：把「impl 方法不能作接收者」读成「Ct 不支持链式」。**
+正确读法是：**两条路径要分开看**。类型宿主静态映射（本节）的每一跳都是 recipe 替换，
+接收者可以是字面量、变量、Ct 已声明函数的调用结果，链任意长；经典 `impl` / 固有 `impl`
+走派发路径，自 SH-110 起方法结果按 hop 物化后也可作下一跳接收者（只求值一次）。
+所以「链式」在两条路径上都成立；历史边界见
+[实测记录](history/reports/chain-builder-paradigm/probe.md)。
+
+**误读二：把「`char *` 上挂工厂」读成「给字符串加状态」。**
+正确读法是：`char *` 宿主上**只挂工厂**，它没有字段、也不存状态；状态在工厂返回的
+请求对象里（内部是 struct，属于实现细节）。`char *` 也不支持 `impl`（`impl Trait for char *` 报
+`impl for undefined struct 'char'`）；方法只来自被导入的 `.m.ct` 映射单元，
+没有导入就不存在，调用会报 `no method 'get' for type 'char *'`。
 
 ## 10. 标准库：`std`
 
@@ -877,7 +995,7 @@ C 回调的经典麻烦是上下文：函数指针只带得住代码，带不住
 闭包真正好用是在容器的回调位上。[examples/10_closure_pipeline/closure_pipeline.ct](../examples/10_closure_pipeline/closure_pipeline.ct)
 是一个完整、可编译可运行的例子（省掉文件头注释）：
 
-```c
+```ct
 #include <stdio.h>
 
 static int fold(int (*fn)(void *env, int acc, int x), void *env, int n)
@@ -953,7 +1071,7 @@ ct build closure_pipeline.ct -o closure_pipeline && ./closure_pipeline
 `.m.ct` 的静态映射（见 §9.1）与普通调用同口径接收闭包：只要宿主方法的形参对是
 `ret (*fn)(void *env, …)` + `void *env`，`a.each(...)` 就能直接吃闭包，arity 按两项计。
 
-```c
+```ct
 int base = 10;
 int a[4] = { 1, 2, 3, 4 };
 
@@ -961,6 +1079,8 @@ a.each(4, (int x) => { printf("%d\n", x + base); });   /* 11 12 13 14 */
 ```
 
 产物是裸 C 调用，闭包按同一条 `(fn, env)` ABI 落位：
+
+**C 对照**（生成物）：
 
 ```c
 ct_each_int(a, 4, __ct_cl_tramp_0, &(struct __ct_cl_env_0){ .base = base });
@@ -1003,6 +1123,8 @@ recipe 必须把这个实参的 `fn` 与 `env` 各引用一次：重复引用、
 只要「跑 n 次」时，不用再写 `for (int i = 0; i < n; i++)`。`loop(n) { … }` 展开的正是这条原生
 `for`：
 
+**C 对照**（`loop(n)` 展开）：
+
 ```c
 for (int i = 0, __ct_loop_n_K = (<count>); i < __ct_loop_n_K; i++) { … }
 ```
@@ -1036,7 +1158,7 @@ for (int i = 0, __ct_loop_n_K = (<count>); i < __ct_loop_n_K; i++) { … }
 [examples/11_loop_semantics](../examples/11_loop_semantics/loop_semantics.ct) 用一个文件覆盖
 上面这些行为与 10.3 的区间形式（`main` 原文）：
 
-```c
+```ct
 int main(void)
 {
     /* the implicit counter starts at 0 and stops before the count */
@@ -1124,6 +1246,8 @@ ct build loop_semantics.ct -o loop_semantics && ./loop_semantics
 起点不是 0 时，把区间写在括号里：`loop(2..5)` 就是 `for (int i = 2; i < 5; i++)`，左闭右开。
 展开恰好是：
 
+**C 对照**（`loop(a..b)` 展开）：
+
 ```c
 for (int __ct_loop_n_K, __ct_loop_hi_K,
          i = ((__ct_loop_n_K = (<start>)), (__ct_loop_hi_K = (<stop>)), __ct_loop_n_K);
@@ -1155,7 +1279,7 @@ for (int __ct_loop_n_K, __ct_loop_hi_K,
 ——容器用 `loop(from..to)` 遍历，`shift` 在 `bias = 1000` 之前创建（所以捕获的仍是 7），每轮新建
 的 `scale` 钉住当轮的 `i`（原文）：
 
-```c
+```ct
 #include <stdio.h>
 
 static int map_sum(int *xs, int from, int to, int (*fn)(void *env, int x), void *env)
@@ -1208,7 +1332,7 @@ ct build closure_in_loop.ct -o closure_in_loop && ./closure_in_loop
 
 有些表本来就是从下标算出来的。`0..n(<表达式>)` 让源码保持公式的样子，编译器替你展开：
 
-```c
+```ct
 #include <stdio.h>
 
 static const int sq[] = 0..11($ * $);
@@ -1228,6 +1352,8 @@ ct build table.ct -o table && ./table
 `$` 是**下标**，不是变量：它从 `0` 走到 `10`（区间左闭右开），生成物是同长度的花括号列表，
 `$` 换成对应的常量：
 
+**C 对照**（`0..n($)` 展开）：
+
 ```c
 static const int sq[] = { (((int)0) * ((int)0)), (((int)1) * ((int)1)), …, (((int)10) * ((int)10)) };
 ```
@@ -1246,7 +1372,7 @@ static const int sq[] = { (((int)0) * ((int)0)), (((int)1) * ((int)1)), …, (((
 `T id<T>(T x)` 声明一个只有一个类型参数的模板；调用时用 `id<int>(42)` 指定具体类型，编译器为每个
 具体类型生成一份 `static` C 函数：
 
-```c
+```ct
 #include <stdio.h>
 
 T id<T>(T x)
@@ -1283,7 +1409,7 @@ ct build gen.ct -o gen && ./gen
 
 遍历一维数组时，不用自己维护下标。`foreach (数组) { … item … }` 在块内直接给你当前元素 `item`：
 
-```c
+```ct
 #include <stdio.h>
 
 struct Point {
@@ -1331,7 +1457,7 @@ ct build walk.ct -o walk && ./walk
 泛型函数对 `T` 一无所知时，连 `a.cmp(&b)` 都调不了。给类型参数加一个 trait 约束，
 模板体就能调用该 trait 的方法；每个具体 struct 各得一份实例，落成裸 C 调用：
 
-```c
+```ct
 #include <stdio.h>
 
 trait Compare {
@@ -1393,7 +1519,7 @@ ct build max2.ct -o max2 && ./max2
 就地替换。`impl<T> Name<Args>` 给这些实例加方法，调用点静态派发，没有 vtable。
 `Vec` / `Map` 是内置层，不需要 `import`：
 
-```c
+```ct
 #include <stdio.h>
 
 struct Stack<T> {
@@ -2009,6 +2135,8 @@ int main(void)
 
 签名发射成普通 C 指针（`void inc(int *);`），函数体读写发射 `(*name)`，调用点自动取 `&`：
 
+**C 对照**（`ref` / `out` 发射）：
+
 ```c
 void inc(int * x) {
     (*x) = ((*x) + 1);
@@ -2180,6 +2308,8 @@ match (s) {
 （`node` 为 `Node *`）与值主语同形；`break` 在分支里仍表示外层循环的 break。
 
 **布局**：ADT 是值类型——
+
+**C 对照**（ADT 布局）：
 
 ```c
 struct Shape {
@@ -2491,7 +2621,7 @@ ct build sum.ct -o sum && ./sum
 - [architecture.md](architecture.md) —— 编译器内部怎么按行改写
 - [roadmap.md](roadmap.md) —— 已落地与后续阶段
 - 新特性专章：§14 可选链、§15 `ref` / `out`、§16 `ct check --types`、§17 `Box`、§18 ADT/`match`、
-  §22 `String` / `Str`、§23 切片 `T[]`（先看顶层「按层阅读」选层）
+  §22 `String` / `Str`、§23 切片 `T[]`（先看顶层「入门路径」/「按层阅读」选层）
 - `examples/**` —— 71 个示例目录（`find examples -mindepth 1 -maxdepth 1 -type d | wc -l` 实测；
   其中 `49_socket` 为文档型；完整索引见 [examples/README.md](../examples/README.md)）；
   `test/cases/**` —— 每个语法点的最小快照
