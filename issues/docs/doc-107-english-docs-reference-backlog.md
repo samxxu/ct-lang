@@ -34,17 +34,19 @@ glossary 英文列 300 行，即 25 份消费者文档全覆盖（12,591 行）�
 | S1 | `idioms.en.md`(162)、`llm-guide.en.md`(84) | 246 | 无 | DEV | ✅ `83aa9305` |
 | S2 | `package-guide.en.md`(355)、`package-coding-conventions.en.md`(189)、`std-catalog.en.md`(87)、`ct-pkg-index.en.md`(78)、`ct-pkg.en.md`(55) | 764 | S1 | DEV | ✅ `4061e587` |
 | S3 | `c-shim-contract.en.md`(226)、`dist.en.md`(113)、`diagnostics/codes.en.md`(109) | 448 | S2 | **DEV 子 Agent（REQ 起）** | 待开 |
-| S4 | `bindings-and-patterns.en.md`(830)、`memory-guide.en.md`(615)、`construction.en.md`(228)、`polymorphism.en.md`(225)、`patterns.en.md`(205)、`closure-conventions.en.md`(166) | 2,269 | S3 | **DEV 子 Agent（REQ 起）** | 待开 |
-| S5 | `language-spec.en.md` | 4,127 | S4 | **主 DEV（所有者派）** | 待开 |
+| S4 | `bindings-and-patterns.en.md`(830)、`memory-guide.en.md`(615)、`construction.en.md`(228)、`polymorphism.en.md`(225)、`patterns.en.md`(205)、`closure-conventions.en.md`(166) | 2,269 | S3 | **DEV 子 Agent（REQ 起）** | ✅ `65d59cfd` |
+| S5 | `language-spec.en.md` | 4,127 | S4 **+ [DOC-108](doc-108-clear-language-wrapper-sections.md)** | **主 DEV（所有者派）** | 待开 |
 
 合计 7,854 行 / 18 份，与 §1 一致。
 
 **执行分工（所有者 2026-11-29 选方案 C）**
 
-- **S1 / S2 已完成**（`83aa9305`、`4061e587`），流程已被验证；
-- **S3 / S4 交 REQ 起的 DEV 子 Agent**：2,717 行、机械度高、文件集互不重叠，可与 S5 并行；
+- **S1 / S2 / S3 / S4 已完成**（`83aa9305`、`4061e587`、`cfba3bdc`、`65d59cfd`），当前 **23 个英文镜像**；
+- **S3 / S4 交 REQ 起的 DEV 子 Agent**：2,717 行、机械度高、文件集互不重叠；
 - **S5（spec）留给主 DEV 手写**：4,127 行、术语与结构判断最重，且英文 `#`/`##` 标题数**不得少于中文**
   （`check-docs` 硬断言，合并小节即红），值得用最强写手；
+- **S5 前置新增 [DOC-108](doc-108-clear-language-wrapper-sections.md)**：`language-spec.md` 有一个 `## 中文`
+  空包装节，S4 已暴露同类问题（英文镜像去包装、中文未去，两侧结构分叉）；不先清掉，S5 译的是即将改动的结构。
 - **交接点**：S3 完成后 S4 与 S5 可并行（文件集不重叠）；但 S5 的**整片验收**必须等 S4 也在同一树内，
   以便一次跑全量 `check-docs`。
 
