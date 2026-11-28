@@ -179,7 +179,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-4 | D032-C1 实施 M3（lib/core 8 个 shim 退场，含 utf16 子树） | **已完成**（`653dec09`，8 → 0；seed 5 → 3；REQ 验收见下） | DEV | Q-3 | 同上 |
 | Q-5 | S8B-REM-1 R1/R2（Pkg 2 处、Symbols 17 处） | **已完成**（`6ba2a627`、`1d93fd77`） | DEV | 无 | [S8B 施工卡](../../design/s8b-remaining-construction.md)、[审计表](../../design/s8b-rem-audit.tsv) |
 | Q-6 | S8B-REM-1 R3/R4（取值 API、lock 字段）与 R5–R7（三大表）、R8（判别式） | **已完成**（R3 `e23338db`、R4 `75fcb698`、R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5`、R8 `bd252782`；realloc 96→87） | DEV | **无**（R1/R2 审计已由 REQ 复核；c/d 类由 DEV 自判，REQ 事后验收） | 同上 §3、[审计表](../../design/s8b-rem-audit.tsv) |
-| Q-7 | S8「拼写表迁 `LModulePlan`」 | **立项（`planned`，未开工）** | ARCH 出 ADR（拟 `D-033`）→ EDITOR 签收 → REQ 排期 → DEV（签收口径已对齐，见 Q-12 注） | 实施排在 S8B-REM-1 R8 之后；排期口径见下注 | [REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
+| Q-7 | S8「拼写表迁 `LModulePlan`」 | **阶段 0 已交付**（`D-033` 起草 `004d74ab`，`proposed`，待 EDITOR 签收）；实施排 tag 后技术债批 | ARCH 起草（已完成）→ **EDITOR 签收** → REQ 排实施切片 → DEV | 实施前置 S8B R8 已完成；ADR 签收即可排期 | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
 | Q-8 | I2 接口值下标（两阶段） | **已完成**（I2-1…I2-5 已落；REQ 验收 2026-11-28 通过；余 REV 报告入库与 EDITOR 状态） | ARCH 起草 `D-034`（已 accepted）→ EDITOR 签收 → REQ 排期 → DEV（已交付） | 施工卡 [I2-C1](../../design/i2-interface-subscript-construction.md) §9；起草输入见 [D-034 输入包](../../design/i2-d034-drafting-input.md) | [REQ-I2-1](../../planning/requirements-pool.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 | Q-9 | dist 产物冒烟 | **已完成**（`0911029a`；本地方案 B 复跑通过，见下注） | DEV（CI/构建） | 无 | 卡 §7.3；口径见本节末注 |
 | Q-10 | `v1.2.0` annotated tag + release | 待开（仅所有者） | 所有者 | 收口提交已推送；§7.5 五项校验 | 卡 §7.5 |
@@ -205,9 +205,11 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 三条路径，逐条清单由 S1 冻结。本条等待 ARCH **不阻塞** S8B R3–R8 与 I1。
 >
 > **Q-7 状态更新（2026-11-29）**：实施前置 **S8B-REM-1 R8 已完成**（`bd252782`）；
-> 但 `D-033` **仍未起草**（`docs/decisions/` 中 D-033 号空），"与 `D-034` 同批"的机会已随
-> D-034 accepted 消失。当前唯一未动作是**阶段 0：ARCH 起草 `D-033`**；在该 ADR 由 EDITOR
-> 签收前，DEV 不得按其口径动 `backend/emit`。本条仍不进 1.2 窗口。
+> **阶段 0 已交付**——[`D-033`](../../decisions/D-033.md) 由 ARCH 起草（`004d74ab`，222 行，`proposed`），
+> 现等 **EDITOR 签收**。ARCH 实测推翻了一个旧口径：三条路径里只有 `write_abi_header` 有 13 处直接
+> `sym->`；`emit_adt_life_defs` 与 `emit_map_prologues` 是 **0 处直接读取**，经 `ct_adts` 等共享 helper
+> 间接取字面量——所以 S3/S4 的工作量在 helper 的入参改造，不在函数体替换。
+> 「与 `D-034` 同批」的机会已随 D-034 accepted 消失；本条仍不进 1.2 窗口，实施排 tag 后技术债批。
 >
 > **Q-8 排期口径（2026-11-28）**：完整排期表见 [I2-C1 §9](../../design/i2-interface-subscript-construction.md)。
 > 前置链：`D-034`（ARCH 起草）→ **EDITOR 签收** → REQ 排期 → **I2-1 语法位 → I2-2 只读解析检查
