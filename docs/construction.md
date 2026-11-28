@@ -1,6 +1,6 @@
 # 对象构造语义（Construction）
 
-> 中文
+> 中文 · [English](construction.en.md)
 >
 > **性质：机制说明（描述现状）。** 本文说明「对象的 vptr 由谁、在何时写入」这一套语义，
 > 对应 [roadmap](roadmap.md) 的 0.1.6 / 0.1.7 / 0.1.8（组合 / 数组 / 释放）。

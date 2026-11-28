@@ -1,6 +1,6 @@
 # Bindings 与模式配方
 
-> 面向在 Ct 里写 bindings、容器封装与 C 互操作的人。每条配方给：**适用场景 → 最小可复制代码 →
+> 中文 · [English](bindings-and-patterns.en.md) · 面向在 Ct 里写 bindings、容器封装与 C 互操作的人。每条配方给：**适用场景 → 最小可复制代码 →
 > 常见错误 → 一条负例（预期红的样子）**。代码按 `ct build` 的单元约定写；只在单文件
 > `ct-ast` 下可用的写法会单独注明。
 >

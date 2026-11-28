@@ -1,6 +1,6 @@
 # Ct 内存管理实践指南
 
-> 中文
+> 中文 · [English](memory-guide.en.md)
 
 > **新代码先读**：[guide-for-c-programmers.md](guide-for-c-programmers.md)（v0.84 句柄层：
 > `String` / `Str` / `Box<T>` / `Vec<T>` / ADT）。本文保留 `own` / `borrow` / `Drop` 的

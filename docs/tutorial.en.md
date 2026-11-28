@@ -498,7 +498,7 @@ These spellings are part of the daily regression in `test/modules/{split,ns_func
 > as `Box` just to "remove pointers" — that would delete the release points being demonstrated.
 
 Three freeing mechanisms, chosen by need (`test/modules/autodrop`, `test/modules/leak`). For
-complete ownership, factory and pooling practice see [memory-guide（中文）](memory-guide.md)
+complete ownership, factory and pooling practice see [memory-guide](memory-guide.en.md)
 (which records that the AutoDrop defect SH-33 was fixed in 0.16.0).
 
 ```ct
@@ -2663,7 +2663,7 @@ semantic caps 64 / 16 / 8 have been retired. The behaviour of C enums and `switc
 completely unchanged.
 
 For mechanically rewriting `node->kind` discrimination into an exhaustive `match`, see
-[patterns §6（中文）](patterns.md#6-kind-判别改写成穷尽-match).
+[patterns §6](patterns.en.md#6-rewriting-kind-discrimination-as-an-exhaustive-match).
 
 ## 19. Lexical boundaries: long names, long strings and adjacent literals (v0-PH-86; on demand from v1-PH-2 S1a-0 C2o)
 
@@ -2936,7 +2936,7 @@ ct build sum.ct -o sum && ./sum
 ## 24. Next steps
 
 - [language-spec.md（中文）](language-spec.md) — the authoritative definition of every expansion rule
-- [polymorphism.md（中文）](polymorphism.md) — why vtable rather than some other spelling
+- [polymorphism.md](polymorphism.en.md) — why vtable rather than some other spelling
 - [architecture.md（中文）](architecture.md) — how the compiler rewrites line by line
 - [roadmap.md（中文）](roadmap.md) — what has landed and what comes next
 - Special-topic chapters: §14 optional chaining, §15 `ref` / `out`, §16 `ct check --types`,

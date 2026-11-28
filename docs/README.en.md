@@ -39,7 +39,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | Functor signature sugar `(A,B) => R` | [§4.77（中文）](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
 | `U16String` / `U16Str` | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |
 | C boundary strict by default, package root covers the subtree (D-032) | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2](package-guide.en.md#2-the-keys-of-ctpkg) |
-| Type checking defaults to `error` (`--check-level` can lower it) | [§4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4（中文）](patterns.md#4-边界不是缺口是取舍) |
+| Type checking defaults to `error` (`--check-level` can lower it) | [§4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4](patterns.en.md#4-boundaries-a-trade-off-not-a-gap) |
 
 ## First steps
 
@@ -59,10 +59,10 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [language-spec.md §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **The single authoritative definition of the chain-builder paradigm**: the three-stage order, how to choose between the lightweight / full paths, per-stage boundaries and the exact error text (including the state after SH-75) | Writing or judging a chain call |
 | [glossary.md（中文）](glossary.md) | Glossary: project names, language constructs, internal symbols | Hit an unfamiliar term |
 | [diagnostics/codes.en.md](diagnostics/codes.en.md) | Stable diagnostic-code registry: `E-` / `W-<domain>-<number>`, shared text/JSON, duplicate rules and extension flow (LANG-25) | Wire into an IDE/CI, add a diagnostic or change its text |
-| [polymorphism.md（中文）](polymorphism.md) | Interface polymorphism and dispatch | Design object collaboration |
-| [construction.md（中文）](construction.md) | Object-construction semantics (who writes the vptr, and when) | Debug construction-time problems |
-| [patterns.md（中文）](patterns.md) | Design patterns under the existing features | Decide "should we add a language feature" |
-| [memory-guide.md（中文）](memory-guide.md) | Pointer-layer memory practice: `own` / `borrow` / factories / pools / arena | Write the escape layer or maintain old code |
+| [polymorphism.md](polymorphism.en.md) | Interface polymorphism and dispatch | Design object collaboration |
+| [construction.md](construction.en.md) | Object-construction semantics (who writes the vptr, and when) | Debug construction-time problems |
+| [patterns.md](patterns.en.md) | Design patterns under the existing features | Decide "should we add a language feature" |
+| [memory-guide.md](memory-guide.en.md) | Pointer-layer memory practice: `own` / `borrow` / factories / pools / arena | Write the escape layer or maintain old code |
 | [stable-subset.md（中文）](stable-subset.md) | Three stability tiers and the change-authorisation matrix: what is frozen, who can approve, the deadline version | Decide whether a change may be made and who must approve it |
 | [modern-oo-gap.md（中文）](modern-oo-gap.md) | Requirements-side assessment: the gap list against modern OO, battle records and three-tier conclusions | Decide "which language features are still missing" |
 | [package-coding-conventions.md](package-coding-conventions.en.md) | General package coding clauses CG-1…CG-7: naming, object-style calls, capability parasitism, the three-layer model, resources and error handling, single implementation of mappings | Design or review a package's public API |

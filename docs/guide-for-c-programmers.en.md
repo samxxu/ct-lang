@@ -19,7 +19,7 @@
 > **The thesis in one sentence**: Ct turns the things you managed by discipline into
 > things managed by types; pointers go from an everyday tool to an escape hatch.
 >
-> **[memory-guide（中文）](memory-guide.md) vs this document**: this document covers the
+> **[memory-guide](memory-guide.en.md) vs this document**: this document covers the
 > mental model of the new v0.88 handle layer (`String` / `Str` / `Box<T>` / `Vec<T>` /
 > `Map<K,V>` / ADT); memory-guide covers the pointer layer (`own` / `borrow` / `Drop`,
 > the escape layer and the old model). New code should pick its types from this

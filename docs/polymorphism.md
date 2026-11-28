@@ -1,6 +1,6 @@
 # 接口多态（Interface Polymorphism）
 
-> 中文
+> 中文 · [English](polymorphism.en.md)
 >
 > **性质：机制说明（描述现状）。** 本文说明「把 trait 当作类型使用、运行时派发到不同 `struct`」的语义与语法，
 > 对应 [roadmap](roadmap.md) 的 Phase 0.2；这些能力**已实现**（决策 D1–D7 见第 7 节）。

@@ -193,6 +193,6 @@ int width() {
 | CG-2 Object-style calls | This document |
 | CG-3 Capability parasitism | This document |
 | CG-4 Three-layer model | This document |
-| CG-5 Resources and release | The semantics of `own` / `Drop` / `Box<T>` are in [language-spec §4.71（中文）](language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast) and [memory-guide（中文）](memory-guide.md); this document gives only the responsibility boundary of a package's public interface |
+| CG-5 Resources and release | The semantics of `own` / `Drop` / `Box<T>` are in [language-spec §4.71（中文）](language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast) and [memory-guide](memory-guide.en.md); this document gives only the responsibility boundary of a package's public interface |
 | CG-6 Explicit failure | This document (implementation side); the C boundary contract is [c-shim-contract](c-shim-contract.en.md) |
 | CG-7 Mapping as the only implementation | This document; the binding / `map` spellings are in [package-guide](package-guide.en.md) and [test/bindings/README.md（中文）](../test/bindings/README.md) |

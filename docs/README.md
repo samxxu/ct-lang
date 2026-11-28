@@ -54,10 +54,10 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
 | [glossary.md](glossary.md) | 术语表：项目名、语言构造、内部符号 | 读文档遇到生词 |
 | [diagnostics/codes.md](diagnostics/codes.md) · [EN](diagnostics/codes.en.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
-| [polymorphism.md](polymorphism.md) | 接口多态与派发 | 设计对象协作 |
-| [construction.md](construction.md) | 对象构造语义（vptr 由谁、何时写入） | 排查构造期问题 |
-| [patterns.md](patterns.md) | 设计模式在现有特性下的写法 | 判断「要不要新增语言特性」 |
-| [memory-guide.md](memory-guide.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
+| [polymorphism.md](polymorphism.md) · [EN](polymorphism.en.md) | 接口多态与派发 | 设计对象协作 |
+| [construction.md](construction.md) · [EN](construction.en.md) | 对象构造语义（vptr 由谁、何时写入） | 排查构造期问题 |
+| [patterns.md](patterns.md) · [EN](patterns.en.md) | 设计模式在现有特性下的写法 | 判断「要不要新增语言特性」 |
+| [memory-guide.md](memory-guide.md) · [EN](memory-guide.en.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
 | [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |
 | [package-coding-conventions.md](package-coding-conventions.md) · [EN](package-coding-conventions.en.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
