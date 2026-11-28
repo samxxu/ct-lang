@@ -43,8 +43,8 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [tutorial.md](tutorial.md) | 逐章入门：安装 → 第一个程序 → trait / 接口值 / `String` → 方法派发 → 接口多态 → 模块 → 内存 → `map` / bindings → 核心范式（C 互操作）→ `std`；附命令行速查与常见坑 | 第一次使用 |
 | [idioms.md](idioms.md) · [EN](idioms.en.md) | Ct 惯用优先级：所有权分层、String/Str、切片、ref/out、ADT、遍历、泄漏；附录 briefing 带 spec 节号 | 写代码前定选型；给编码助手喂压缩事实 |
 | [llm-guide.md](llm-guide.md) · [EN](llm-guide.en.md) | 面向 LLM / 代理的固定决策顺序与硬规则 | 写任何 Ct 代码前 |
-| [std-catalog.md](std-catalog.md) | `std` 16 个模块的用途、入口 `import`、完整 API 在哪 | 要用容器 / 字符串 / 文件 / UTF-8 / arena / test |
-| [ct-pkg.md](ct-pkg.md) | ct-pkg 四个角色：编译器 / std / 平台包 / 索引 | 判断一个能力该由谁提供 |
+| [std-catalog.md](std-catalog.md) · [EN](std-catalog.en.md) | `std` 16 个模块的用途、入口 `import`、完整 API 在哪 | 要用容器 / 字符串 / 文件 / UTF-8 / arena / test |
+| [ct-pkg.md](ct-pkg.md) · [EN](ct-pkg.en.md) | ct-pkg 四个角色：编译器 / std / 平台包 / 索引 | 判断一个能力该由谁提供 |
 
 ## 查语法
 
@@ -60,8 +60,8 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [memory-guide.md](memory-guide.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
 | [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |
-| [package-coding-conventions.md](package-coding-conventions.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
-| [ct-pkg-index.md](ct-pkg-index.md) | 索引的六字段现行形态、旧五字段兼容、信任边界与发布入口 | 加包、查索引、判断可信度 |
+| [package-coding-conventions.md](package-coding-conventions.md) · [EN](package-coding-conventions.en.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
+| [ct-pkg-index.md](ct-pkg-index.md) · [EN](ct-pkg-index.en.md) | 索引的六字段现行形态、旧五字段兼容、信任边界与发布入口 | 加包、查索引、判断可信度 |
 
 ## 迁移
 
@@ -70,7 +70,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [guide-for-c-programmers.md](guide-for-c-programmers.md) | 给 C 程序员的内存心智模型：`String`/`Str`、切片、`ref`/`out`、`Box`、ADT/`match`、残余风险；每个 C 对照块后给对应 Ct 写法 | 从 C 迁移到 Ct |
 | [c-shim-contract.md](c-shim-contract.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.md) | guide 附录：C 互操作语义矩阵，14 项逐项给 Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据 | 查一条 C 写法走哪条边界 |
-| [package-guide.md](package-guide.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败 | 编写、消费或迁移一个包 |
+| [package-guide.md](package-guide.md) · [EN](package-guide.en.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败 | 编写、消费或迁移一个包 |
 
 ## 内部
 

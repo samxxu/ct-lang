@@ -17,11 +17,11 @@ Check in this order; do not jump to the next step while the previous one still a
 
 1. **Language / syntax / expansion rules / explicit non-goals** → [language-spec（中文）](language-spec.md);
 2. **Containers / strings / files / UTF-8 / numbers / math / time / network / process / arena / test** →
-   check [std-catalog（中文）](std-catalog.md) first (the `std` package);
+   check [std-catalog](std-catalog.en.md) first (the `std` package);
 3. **Hardware / platform** → check `ct-pkg/hal` and `ct-pkg/hal-posix` first (see
-   [ct-pkg（中文）](ct-pkg.md));
+   [ct-pkg](ct-pkg.en.md));
 4. **General capabilities / third-party libraries** → check
-   [ct-pkg-index（中文）](ct-pkg-index.md) and the published packages first;
+   [ct-pkg-index](ct-pkg-index.en.md) and the published packages first;
 5. **None of the above** → only then implement it; if it is reusable, publish it as a package —
    **do not vendor it**.
 
@@ -30,10 +30,10 @@ Check in this order; do not jump to the next step while the previous one still a
 | # | Rule |
 | --- | --- |
 | H1 | `Vec<T>` / `Map<K,V>` / `Option<T>` / `Result<T,E>` / `String` / `Str` / `U16String` / `U16Str` are the **compiler built-in layer** (`lib/core/`; canonical spelling `core::Vec` / `core::String`, the UTF-16 pair is `core::utf16::U16String` / `core::utf16::U16Str`, the root spelling still works inside the compatibility window); loaded automatically, **no import needed**; `String` is the owning handle and `Str` the borrow view (since v0-PH-80 there is no owning `Str`). Do not rewrite them, and do not `import std::vec` / `std::map` again (both modules were deleted in std 0.3.0; see [lib/core/README](../lib/core/README.en.md)) |
-| H2 | Standard-library modules are installed with `ct get ct/std` and imported as `import std::<mod>::<Unit>`; **do not hand-write replacements** — the complete entry is [std-catalog（中文）](std-catalog.md) |
+| H2 | Standard-library modules are installed with `ct get ct/std` and imported as `import std::<mod>::<Unit>`; **do not hand-write replacements** — the complete entry is [std-catalog](std-catalog.en.md) |
 | H3 | Someone else's package is fetched with `ct get <publisher>/<name>` (plus `--index` / `CT_INDEX`); **do not copy sources into this repository**, and do not assume a bare name resolves (a bare name only looks in the official pin table) |
-| H4 | The package format is `ct.pkg` + `publisher` + `ns-root`; do not invent manifest keys or a directory layout — see [package-guide（中文）](package-guide.md) |
-| H5 | The index is currently six-field plain text (an old five-field line is a per-line hard error); **the index has no signature**, so do not claim it is "trustworthy" or "pinned" — see [ct-pkg-index（中文）](ct-pkg-index.md) |
+| H4 | The package format is `ct.pkg` + `publisher` + `ns-root`; do not invent manifest keys or a directory layout — see [package-guide](package-guide.en.md) |
+| H5 | The index is currently six-field plain text (an old five-field line is a per-line hard error); **the index has no signature**, so do not claim it is "trustworthy" or "pinned" — see [ct-pkg-index](ct-pkg-index.en.md) |
 | H6 | The `hal` / `hal-posix` repositories live in ct-pkg, but currently only `ct/std` is in the built-in pin table; `ct get ct/hal` needs an explicit `--index` / `CT_INDEX` (six-field lines) or a URL — do not write "no index available" |
 | H7 | Documents under `proposals/` are **proposals**, not the current state; the current state is governed by language-spec, std-catalog, package-guide and ct-pkg-index |
 
@@ -78,7 +78,7 @@ not copy it.
   the project.
 - **"What is the index format"**: six fields
   `name version publisher url tag sha256:<hex>`; an old five-field line parses but has no
-  `publisher` and cannot land in the store. See [ct-pkg-index（中文）](ct-pkg-index.md).
+  `publisher` and cannot land in the store. See [ct-pkg-index](ct-pkg-index.en.md).
 
 ## 6. Documentation map
 
@@ -86,10 +86,10 @@ not copy it.
 | --- | --- |
 | [idioms](idioms.en.md) | Idiom priorities and choices (ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks); the briefing appendix carries spec section numbers |
 | [language-spec（中文）](language-spec.md) | Syntax, expansion, capacity, explicit non-goals |
-| [std-catalog（中文）](std-catalog.md) | The purpose of the 16 `std` modules, the entry `import`, where the API lives |
-| [ct-pkg（中文）](ct-pkg.md) | The four roles: compiler / std / platform packages / index |
-| [ct-pkg-index（中文）](ct-pkg-index.md) | Index fields, trust boundary, publish entry |
-| [package-guide（中文）](package-guide.md) | For package authors: manifest keys, `ns-root`, `ct install` |
+| [std-catalog](std-catalog.en.md) | The purpose of the 16 `std` modules, the entry `import`, where the API lives |
+| [ct-pkg](ct-pkg.en.md) | The four roles: compiler / std / platform packages / index |
+| [ct-pkg-index](ct-pkg-index.en.md) | Index fields, trust boundary, publish entry |
+| [package-guide](package-guide.en.md) | For package authors: manifest keys, `ns-root`, `ct install` |
 | [tutorial](tutorial.en.md) | From installation to multiple files, memory and `map` |
 
 When documentation and a measurement disagree, judge by `ct -v` and the actual command output

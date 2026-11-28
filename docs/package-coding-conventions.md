@@ -1,6 +1,6 @@
 # Ct 包编码通用条款（CG-1…CG-7）
 
-> 中文
+> 中文 · [English](package-coding-conventions.en.md)
 >
 > **来源**：规范仓 `methodology/ct-package-coding-general.md`，经 PROP-004 移交（2026-11-23）；
 > 原规范自 `1.15.0` 起纳入。条款正文未改，只按本仓书写规范写作 Ct，并补来源与权威关系；

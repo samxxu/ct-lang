@@ -1,6 +1,6 @@
 # ct-pkg 生态：四个角色与边界
 
-> 中文
+> 中文 · [English](ct-pkg.en.md)
 >
 > 分清「谁提供什么、谁消费什么、谁发布什么」。本文只做职责与入口索引，包清单细节见
 > [package-guide](package-guide.md)，索引字段见 [ct-pkg-index](ct-pkg-index.md)。

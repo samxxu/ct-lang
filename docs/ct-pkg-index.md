@@ -1,6 +1,6 @@
 # ct-pkg 索引：字段、解析与信任边界
 
-> 中文
+> 中文 · [English](ct-pkg-index.en.md)
 >
 > 说明 `ct-pkg/index` 的 `index` 文件**当前长什么样**、消费端怎么解析、哪些是目标形态。
 > 本文与 [proposals/ct-pkg-index-proposal.md](proposals/ct-pkg-index-proposal.md) 的区别：

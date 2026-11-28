@@ -38,7 +38,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | Pattern extensions S4 / S5, generic ADT S6 | [§4.73（中文）](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.en.md) chapter 18 |
 | Functor signature sugar `(A,B) => R` | [§4.77（中文）](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
 | `U16String` / `U16Str` | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |
-| C boundary strict by default, package root covers the subtree (D-032) | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2（中文）](package-guide.md#2-ctpkg-的键) |
+| C boundary strict by default, package root covers the subtree (D-032) | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2](package-guide.en.md#2-the-keys-of-ctpkg) |
 | Type checking defaults to `error` (`--check-level` can lower it) | [§4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4（中文）](patterns.md#4-边界不是缺口是取舍) |
 
 ## First steps
@@ -48,8 +48,8 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [tutorial.md](tutorial.en.md) | Chapter-by-chapter introduction: install → first program → trait / interface value / `String` → method dispatch → interface polymorphism → modules → memory → `map` / bindings → core paradigm (C interop) → `std`; plus a CLI quick reference and common pitfalls | First use |
 | [idioms.md](idioms.en.md) | Ct idiom priority: ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks; the briefing appendix carries spec section numbers | Choose an approach before writing code; feed compressed facts to a coding assistant |
 | [llm-guide.md](llm-guide.en.md) | Fixed decision order and hard rules for LLM / agents | Before writing any Ct code |
-| [std-catalog.md（中文）](std-catalog.md) | The 16 `std` modules: purpose, entry `import`, where the full API lives | Need containers / strings / files / UTF-8 / arena / test |
-| [ct-pkg.md（中文）](ct-pkg.md) | The four ct-pkg roles: compiler / std / platform package / index | Decide who should provide a capability |
+| [std-catalog.md](std-catalog.en.md) | The 16 `std` modules: purpose, entry `import`, where the full API lives | Need containers / strings / files / UTF-8 / arena / test |
+| [ct-pkg.md](ct-pkg.en.md) | The four ct-pkg roles: compiler / std / platform package / index | Decide who should provide a capability |
 
 ## Syntax reference
 
@@ -65,8 +65,8 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [memory-guide.md（中文）](memory-guide.md) | Pointer-layer memory practice: `own` / `borrow` / factories / pools / arena | Write the escape layer or maintain old code |
 | [stable-subset.md（中文）](stable-subset.md) | Three stability tiers and the change-authorisation matrix: what is frozen, who can approve, the deadline version | Decide whether a change may be made and who must approve it |
 | [modern-oo-gap.md（中文）](modern-oo-gap.md) | Requirements-side assessment: the gap list against modern OO, battle records and three-tier conclusions | Decide "which language features are still missing" |
-| [package-coding-conventions.md（中文）](package-coding-conventions.md) | General package coding clauses CG-1…CG-7: naming, object-style calls, capability parasitism, the three-layer model, resources and error handling, single implementation of mappings | Design or review a package's public API |
-| [ct-pkg-index.md（中文）](ct-pkg-index.md) | The current six-field index form, legacy five-field compatibility, trust boundary and publish entry | Add a package, query the index, judge trustworthiness |
+| [package-coding-conventions.md](package-coding-conventions.en.md) | General package coding clauses CG-1…CG-7: naming, object-style calls, capability parasitism, the three-layer model, resources and error handling, single implementation of mappings | Design or review a package's public API |
+| [ct-pkg-index.md](ct-pkg-index.en.md) | The current six-field index form, legacy five-field compatibility, trust boundary and publish entry | Add a package, query the index, judge trustworthiness |
 
 ## Migration
 
@@ -75,7 +75,7 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 | [guide-for-c-programmers.md](guide-for-c-programmers.en.md) | A memory mental model for C programmers: `String`/`Str`, slices, `ref`/`out`, `Box`, ADT/`match`, residual risks; each C contrast block is followed by the Ct spelling | Moving from C to Ct |
 | [c-shim-contract.md（中文）](c-shim-contract.md) | The formal contract for handwritten C shims: files/naming, header boundary, ownership, error codes, ISR/task context, ABI, five hard DMA clauses, host mock + Renode smoke test | Write or review a shim, bring up bare metal |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.en.md) | Guide appendix: the C interop semantics matrix; 14 items each give the Ct behaviour, the boundary (pass-through · strict no-go · shim) and the authoritative section + evidence | Look up which boundary a C form takes |
-| [package-guide.md（中文）](package-guide.md) | Package author guide: `ct.pkg` keys (including `c-boundary` / `leaks`), `ns-root`, `ct install` / `ct build` behaviour, `ct migrate` and common failures | Write, consume or migrate a package |
+| [package-guide.md](package-guide.en.md) | Package author guide: `ct.pkg` keys (including `c-boundary` / `leaks`), `ns-root`, `ct install` / `ct build` behaviour, `ct migrate` and common failures | Write, consume or migrate a package |
 
 ## Internals
 

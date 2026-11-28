@@ -1,6 +1,6 @@
 # 包作者指南
 
-> 中文
+> 中文 · [English](package-guide.en.md)
 >
 > 状态：v1（Phase 18.1 初稿，2026-11-02；2026-11-21 按 v0.88.1 复核；2026-11-28 按 v1.2.0 补 `c-boundary` / `leaks` 与 D-032 包根口径）。工具实现见
 > [`selfhost/ct-ast/tool/pkg/`](../selfhost/ct-ast/tool/pkg/)；binding 写法见

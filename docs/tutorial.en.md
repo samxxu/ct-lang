@@ -992,7 +992,7 @@ with the tag listed separately; an old project's `std/std` lock is migrated auto
 `ct update`.
 
 For the module list, entry `import`s and the full API entry see
-[std-catalog（中文）](std-catalog.md); `Vec<T>` / `Map<K,V>` are compiler built-ins, not in the
+[std-catalog](std-catalog.en.md); `Vec<T>` / `Map<K,V>` are compiler built-ins, not in the
 package, and need no import. This section covers only `std` usage and traps, not the module
 list again.
 
@@ -1021,7 +1021,7 @@ int main(void)
 The package's `ns-root` after a local install is
 `$CT_HOME/pkg/ct/std/<version>/<ns-root>/`. `std::vec` / `std::map` were removed in std 0.3.0;
 containers now use the built-in `Vec` / `Map`. Entry points for the other modules are collected
-in [std-catalog §2（中文）](std-catalog.md#2-std-包模块).
+in [std-catalog §2](std-catalog.en.md#2-the-std-package-modules).
 
 Containers, arena and test use native OO: every struct carries `use ...Ops` and methods
 dispatch through the vtable. The library consistently writes `p->method()` (valid for stack
@@ -1097,7 +1097,7 @@ module's traps) is in the package at `std/<mod>/README.md`, path
 `$CT_HOME/pkg/ct/std/<version>/<ns-root>/<mod>/README.md`; the package **no longer has a
 separate `tutorial.md`**, and each module's usage examples have been folded into its README.
 This document does not copy that content; for the index of modules and entry imports see
-[std-catalog（中文）](std-catalog.md).
+[std-catalog](std-catalog.en.md).
 
 ### 10.1 Closures: bringing context into a callback
 
@@ -2134,7 +2134,7 @@ checked against the outer function's return type, avoiding a false positive in
 > **Compatibility window**: an old v1 project may still have `ct install` print
 > `-I vendor/std ...` and read through vendor; that is the compatibility path kept before S7,
 > and new projects should upgrade with `ct migrate` (see
-> [package-guide §8（中文）](package-guide.md#8-v1-迁移ct-migrate)).
+> [package-guide §8](package-guide.en.md#8-v1-migration-ct-migrate)).
 
 ## 11. Command-line cheat sheet
 
