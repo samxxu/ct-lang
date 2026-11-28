@@ -128,6 +128,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -386,10 +389,10 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
         if ((((!m->is_index) || (!m->name)) || (strcmp(m->name, name) != 0))) {
             continue;
         }
-        if (((m->nparams != want) || (!m->ptype[0]))) {
+        if (((m->nparams != want) || (!frontend_sym_MethodSig_has_params(m)))) {
             continue;
         }
-        pk = frontend_type_type_key_text(m->ptype[0]);
+        pk = frontend_type_type_key_text(frontend_sym_MethodSig_type_at(m, 0));
         if ((!pk)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -408,7 +411,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
             if ((((!m->is_index) || (!m->name)) || (strcmp(m->name, name) != 0))) {
                 continue;
             }
-            if (((m->nparams != want) || (!m->ptype[0]))) {
+            if (((m->nparams != want) || (!frontend_sym_MethodSig_has_params(m)))) {
                 continue;
             }
             if (((ncand > 0) && (tool_sh_ct_text_cat((&buf), (&cap), ", ") != 0))) {
@@ -417,7 +420,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
             if (tool_sh_ct_text_cat((&buf), (&cap), "'") != 0) {
                 goto oom;
             }
-            if (tool_sh_ct_text_cat((&buf), (&cap), m->ptype[0]) != 0) {
+            if (tool_sh_ct_text_cat((&buf), (&cap), frontend_sym_MethodSig_type_at(m, 0)) != 0) {
                 goto oom;
             }
             if (tool_sh_ct_text_cat((&buf), (&cap), "'") != 0) {
@@ -437,7 +440,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
         return tool_diag_ct_sem_error(line, col, msg, _self->sup->mem->path);
     }
     if (nmatch > 1) {
-        msg = tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, _self->sym->traits[ti].m[match].ptype[0]);
+        msg = tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", label, name, frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[match], 0));
         return tool_diag_ct_sem_error(line, col, msg, _self->sup->mem->path);
     }
     if (((call_node >= 0) && (call_node < _self->arena->nnode))) {

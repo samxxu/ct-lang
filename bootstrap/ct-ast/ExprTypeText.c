@@ -45,6 +45,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -822,7 +825,7 @@ const char * frontend_parse_ct_trait_slot_suffix(int ti, int mi) {
         return (const char *)(0);
     }
     for (k = 0; k < m->nparams; k++) {
-        const char * ek = frontend_parse_ct_overload_key_text(m->ptype[k]);
+        const char * ek = frontend_parse_ct_overload_key_text(frontend_sym_MethodSig_type_at(m, k));
         if ((!ek)) {
             goto fail;
         }
@@ -901,7 +904,7 @@ const char * frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_arena
         ok = 1;
         for (pk = 0; ((pk < np) && ok); pk++) {
             const char * a = frontend_parse_ct_overload_key_text(txt[pk]);
-            const char * b = frontend_parse_ct_overload_key_text(m->ptype[pk]);
+            const char * b = frontend_parse_ct_overload_key_text(frontend_sym_MethodSig_type_at(m, pk));
             if ((((!a) || (!b)) || (strcmp(a, b) != 0))) {
                 ok = 0;
             }

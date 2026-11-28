@@ -464,7 +464,7 @@ namespace backend::emit;
 /* A repeated recipe occurrence may not evaluate a side effect twice. */
 /* The callee of a recipe (`atoi` in `atoi(s)`), for the map JSON.
    S1a-0 C2p-8: the parameter spelling is already a pool text on both rows
-   (`MapTable.host_type`, `MethodSig.ptype`), so return it whole; a caller
+   (`MapTable.host_type`, `MethodSig`'s parameter rows), so return it whole; a caller
    row was the last 160-byte cut on a 2000-byte host type. */
 
 

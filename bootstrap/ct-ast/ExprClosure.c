@@ -126,6 +126,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -417,7 +420,7 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void
             ok = 0;
             ft = "";
             if (pos < np) {
-                ft = _self->sym->traits[ti].m[mi].ptype[pos];
+                ft = frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], pos);
             }
             if ((_self->sym->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np)))) {
                 tool_diag_ct_sem_error(line, col, "a map recipe cannot pass a closure through '...'", _self->sup->mem->path);
@@ -425,7 +428,7 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void
                 return (-1);
             }
             if ((pos + 1) < np) {
-                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, _self->sym->traits[ti].m[mi].ptype[(pos + 1)]));
+                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], (pos + 1))));
             }
             if ((!ok)) {
                 tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), _self->sup->mem->path);

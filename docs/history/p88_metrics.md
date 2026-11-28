@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1587 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=98638 io_cap=2048
+     emitted_before=48223 emitted_after=99149 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -572,3 +572,14 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   98,787 → **98,638**（只少源内宏行，语义不变；补进权威的 6 条不进入发射闭包）。
   `tools/limits_sync.py --check` 增死镜像 / 重复镜像 / 带行尾注释镜像三类判据
   与 selftest 负例；76 切片、82 语料与自举 C 树语义不变，seed 两轮逐字节。
+
+- **SH-123-S1c2（trait 方法参数行块，2026-11-29）后的 live 校准**：
+  `MethodSig` 的 `ptype` / `pann` 两条并行数组改为 `struct MethParam { type; ann }`
+  的 `Vec` 行块（`MethodSig.pset`），53 + 25 个引用站点改走
+  `type_at` / `ann_at` / `set_param` / `has_params`；`ensure_meth_param_capacity`
+  的两处 `realloc` 归零，全仓 `realloc(` 87 → **85**，`calloc(` 52 → 53
+  （每个参数行块一个 `MethParamSet`），`snprintf(` 285 不变。发射 C
+  98,638 → **99,149** 行（仅 .c：3 个访问器、`Vec<struct MethParam>` 特化与泛型
+  实例的逐行复制；`Emitter.h.ct` 行数不变）。`Symbols.c` 的 120 列 code 计数
+  76 → **73**、`Parser.c` 370 → **369**、全部生成 C 2,955 → **2,951**；
+  语法、诊断与用户语料生成 C 不变，seed 两轮逐字节。

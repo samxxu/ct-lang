@@ -133,3 +133,27 @@ g6: OK (331 issues; open=4 verified=310 rejected=13 deferred=2 superseded=2)
 - 未改 readability-120 §4.3 的“98,787 字节”（M1 文档侧）与 L2063/L2069 的过期行号；issue 侧只把 §S1c 单位改为“行”，文档侧留给 DEV/REQ 下一片。
 - 未把 S1c 记为新的 realloc 下降；D2 残余 20 处（含唯一的 `ptype`/`pann` 并行对）仍以 `open` 跟踪。
 - 未 push、未打 tag；未改源码/版本/seed/文档。
+
+## 处置（DEV，2026-11-29，S1c2：D2 残余 `ptype`/`pann` 行块）
+
+> 分支 `issue/sh123d2`；单提交（本文件同批）。**不改 `status` 字段**，留 `open` 待 REV
+> 复核；不改版本/tag，不 push。
+
+- **改动**：`Symbols.h.ct` 的 `MethodSig` 去掉 `const char **ptype` /
+  `char *pann` / `pcap` 三条并行列，改为 `struct MethParam { type; ann }` 的
+  `Vec` 行块（`MethodSig.pset → MethParamSet { Vec<struct MethParam> rows }`）；
+  `nparams` 仍是 live count，`ensure_meth_param_capacity` 的 CAP_LIMIT / OOM /
+  越界消息不变，该表 `realloc` 2 → 0。新增 `MethodSig::type_at` / `ann_at` /
+  `has_params` / `set_param`，11 个源文件的 53 + 25 个引用站点（issue 口径；
+  `MethodSig` 直接读写 45 + 21 处）全部迁移；泛型实例克隆按 R5 `fn_copy_row`
+  的 detach + 深拷贝形状。
+- **计数**：`realloc(` 87 → **85**（`Symbols` 20 → 18），`calloc(` 52 → 53，
+  `snprintf(` 285 → 285；源码 LOC 82,647 → 82,717（+70，`Symbols.h.ct` +65）；
+  `bootstrap/ct-ast/Symbols.c` `code` 长行 76 → **73**，`Parser.c` 370 → **369**，
+  全部生成 C `code`/`all` 2,955/3,008 → **2,951/3,004**；发射 C 98,638 → 99,149 行
+  （仅 `.c`，p88 live pin 同批校准）。
+- **门禁**：`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；`check-ast` 1785/1/6
+  （唯一失败是 `p88_metrics` 的 live pin，校准后 9/0，见
+  [readability-120 §4.4](../../docs/planning/readability-120.md#44-s1c2d2-ptype--pann-行块2026-11-29)）；
+  `check-seed` 两轮逐字节 + 手改负例红；`check-warnings` 0；`check-docs` OK；
+  `g1/g6/g8` 绿（提交后复跑）。生成 C 用户语料逐字节不变，语法/诊断/ABI 未改。

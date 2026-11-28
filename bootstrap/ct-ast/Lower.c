@@ -248,6 +248,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -1045,7 +1048,7 @@ static int lw_method_param_ref(struct backend_lir_Lower * w, struct backend_tir_
                 if (idx >= ms->nparams) {
                     return 0;
                 }
-                return ((ms->pann[idx] == 2) || (ms->pann[idx] == 3));
+                return ((frontend_sym_MethodSig_ann_at(ms, idx) == 2) || (frontend_sym_MethodSig_ann_at(ms, idx) == 3));
             }
         }
         return 0;

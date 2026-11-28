@@ -145,6 +145,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -2673,14 +2676,14 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
             c2 = self->arena->nodes[n].b;
             while (c2 >= 0) {
                 fputs(", ", self->out);
-                if ((((bm2 >= 0) && (ai < self->sym->traits[bt2].m[bm2].nparams)) && ((self->sym->traits[bt2].m[bm2].pann[ai] == 2) || (self->sym->traits[bt2].m[bm2].pann[ai] == 3)))) {
+                if ((((bm2 >= 0) && (ai < self->sym->traits[bt2].m[bm2].nparams)) && ((frontend_sym_MethodSig_ann_at(&self->sym->traits[bt2].m[bm2], ai) == 2) || (frontend_sym_MethodSig_ann_at(&self->sym->traits[bt2].m[bm2], ai) == 3)))) {
                     if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0) {
                         return (-1);
                     }
                 }
                 else {
                     if (((bm2 >= 0) && (ai < self->sym->traits[bt2].m[bm2].nparams))) {
-                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, self->sym->traits[bt2].m[bm2].ptype[ai], c2) != 0) {
+                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, frontend_sym_MethodSig_type_at(&self->sym->traits[bt2].m[bm2], ai), c2) != 0) {
                             return (-1);
                         }
                     }
@@ -3042,14 +3045,14 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
                 fprintf(self->out, "__ct_cl_tramp_%d, &__ct_cl_env_v_%d", cv2, cv2);
             }
             else {
-                if ((((mm2 >= 0) && (ai2 < self->sym->traits[tm2].m[mm2].nparams)) && ((self->sym->traits[tm2].m[mm2].pann[ai2] == 2) || (self->sym->traits[tm2].m[mm2].pann[ai2] == 3)))) {
+                if ((((mm2 >= 0) && (ai2 < self->sym->traits[tm2].m[mm2].nparams)) && ((frontend_sym_MethodSig_ann_at(&self->sym->traits[tm2].m[mm2], ai2) == 2) || (frontend_sym_MethodSig_ann_at(&self->sym->traits[tm2].m[mm2], ai2) == 3)))) {
                     if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c2) != 0) {
                         return (-1);
                     }
                 }
                 else {
                     if (((mm2 >= 0) && (ai2 < self->sym->traits[tm2].m[mm2].nparams))) {
-                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, self->sym->traits[tm2].m[mm2].ptype[ai2], c2) != 0) {
+                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, frontend_sym_MethodSig_type_at(&self->sym->traits[tm2].m[mm2], ai2), c2) != 0) {
                             return (-1);
                         }
                     }
@@ -5622,7 +5625,7 @@ const char * backend_emit_map_param_type_text(struct backend_emit_Emitter * e, s
     if (((k < 0) || (k >= e->sym->traits[b->ti].m[b->mi].nparams))) {
         return (const char *)(0);
     }
-    return e->sym->traits[b->ti].m[b->mi].ptype[k];
+    return frontend_sym_MethodSig_type_at(&e->sym->traits[b->ti].m[b->mi], k);
 }
 int backend_emit_map_subst_arg(struct backend_emit_Emitter * e, const char * s, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b, int * actual, int * half) {
     const char * tok;

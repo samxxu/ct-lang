@@ -347,7 +347,7 @@ static const char *trait_sig_text(struct Parser *self, int ti, int mi)
                                  ret, m->name) != 0) goto fail;
     for (k = 0; k < m->nparams; k++) {
         if (k > 0 && tool::sh::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
-        if (tool::sh::ct_text_cat(&buf, &cap, m->ptype[k]) != 0) goto fail;
+        if (tool::sh::ct_text_cat(&buf, &cap, m->type_at(k)) != 0) goto fail;
     }
     if (tool::sh::ct_text_cat(&buf, &cap, ")") != 0) goto fail;
     out = runtime::text::ct_intern(buf);
@@ -374,7 +374,7 @@ static int trait_method_params_match(struct Parser *self, int ti, int mi,
     if (m->nparams != nimpl) return 0;
     for (k = params, pk = 0; k > 0;
          k = self->arena->nodes[k].next, pk++) {
-        const char *pt = m->ptype[pk];
+        const char *pt = m->type_at(pk);
         if (!pt) return 0;
         if (self->arena->nodes[k].text3[0]) {
             const char *jt = runtime::text::ct_intern_join(
@@ -413,16 +413,15 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
     if (self->unit_is_map) return 0;
     mname = self->sym->traits[ti].m[mi].name;
     for (j = 0; j < mi; j++) {
-        if (strcmp(self->sym->traits[ti].m[j].name, mname) != 0) continue;
-        if (self->sym->traits[ti].m[j].nparams
-            != self->sym->traits[ti].m[mi].nparams) continue;
+        struct MethodSig *mprev = &self->sym->traits[ti].m[j];
+        struct MethodSig *mcur = &self->sym->traits[ti].m[mi];
+        if (strcmp(mprev->name, mname) != 0) continue;
+        if (mprev->nparams != mcur->nparams) continue;
         same = 1;
-        for (k = 0; k < self->sym->traits[ti].m[mi].nparams; k++) {
+        for (k = 0; k < mcur->nparams; k++) {
             const char *a, *b;
-            const char *pa = self->sym->traits[ti].m[j].ptype
-                             ? self->sym->traits[ti].m[j].ptype[k] : 0;
-            const char *pb = self->sym->traits[ti].m[mi].ptype
-                             ? self->sym->traits[ti].m[mi].ptype[k] : 0;
+            const char *pa = mprev->has_params() ? mprev->type_at(k) : 0;
+            const char *pb = mcur->has_params() ? mcur->type_at(k) : 0;
             if (!pa || !pb) { same = 0; break; }
             a = frontend::type::type_key_text(pa);
             b = frontend::type::type_key_text(pb);
@@ -430,8 +429,7 @@ static int trait_method_dup(struct Parser *self, int ti, int mi,
             if (strcmp(a, b) != 0) { same = 0; break; }
         }
         if (!same) continue;
-        if (self->sym->traits[ti].m[j].is_index
-            && self->sym->traits[ti].m[mi].is_index) continue; /* D034-5 */
+        if (mprev->is_index && mcur->is_index) continue; /* D034-5 */
         {
             const char *msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' declares duplicate method '%s' with the same parameter types",
@@ -447,11 +445,14 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
 {
     struct MethodSig *m, *prev;
     int want, j, mkline, mkcol;
-    const char *key, *msg;
+    const char *key, *msg, *tname, *mname, *decl;
 
     if (self->unit_is_map) return 0;
     if (!(self->lex->tok == T_ID && self->lex->tok_is("index"))) return 0;
     m = &self->sym->traits[ti].m[mi];
+    tname = self->sym->traits[ti].name;
+    mname = m->name;
+    decl = m->type_at(0);
     mkline = self->lex->tokline;
     mkcol = self->lex->tokstart - self->lex->lstart + 1;
     m->is_index = 1;
@@ -475,22 +476,22 @@ static int trait_index_marker(struct Parser *self, int ti, int mi,
        first parameter's `type_key`; the return type is not part of it. */
     want = strcmp(m->name, "get") == 0 ? 1
            : (strcmp(m->name, "set") == 0 ? 2 : -1);
-    if (want > 0 && m->nparams == want && m->ptype[0]) {
-        key = frontend::type::type_key_text(m->ptype[0]);
+    if (want > 0 && m->nparams == want && m->has_params()) {
+        key = frontend::type::type_key_text(m->type_at(0));
         if (!key) return self->sup->fail("out of memory");
         for (j = 0; j < mi; j++) {
             const char *pk;
             prev = &self->sym->traits[ti].m[j];
-            if (!prev->is_index || prev->nparams != want || !prev->ptype[0]) continue;
+            if (!prev->is_index || prev->nparams != want || !prev->has_params()) continue;
             if (strcmp(prev->name, m->name) != 0) continue;
-            pk = frontend::type::type_key_text(prev->ptype[0]);
+            pk = frontend::type::type_key_text(prev->type_at(0));
             if (!pk) return self->sup->fail("out of memory");
             if (strcmp(pk, key) != 0) continue;
             /* The duplicate test is by `type_key`; the message quotes the
                declared spelling, the same way D034-2 lists its key types. */
             msg = tool::sh::ct_scratch_fmt(
                 "trait '%s' marks more than one indexed '%s' for key type '%s'",
-                self->sym->traits[ti].name, m->name, m->ptype[0]);
+                tname, mname, decl);
             return tool::diag::ct_sem_error(mkline, mkcol, msg, self->mem->path);
         }
     }
@@ -506,19 +507,21 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
     int p, body, pi;
     const char *save_trait;
     const char *save_ret;
+    struct MethodSig *sig;
     (void)self;
 
     if (self->sup->push_scope() != 0) return -1;
+    sig = &self->sym->traits[ti].m[mi];
     pi = 0;
-    for (p = self->sym->traits[ti].m[mi].pnode; p >= 0;
+    for (p = sig->pnode; p >= 0;
          p = self->arena->nodes[p].next, pi++) {
         /* The signature row is the authoritative annotation (it is what the
            vtable and the definition are emitted from); repair the N_PARAM node
            from it before the body's name references are tagged. */
-        if (pi < self->sym->traits[ti].m[mi].nparams
-            && (self->sym->traits[ti].m[mi].pann[pi] == 2
-                || self->sym->traits[ti].m[mi].pann[pi] == 3))
-            self->arena->nodes[p].aux = (char)self->sym->traits[ti].m[mi].pann[pi];
+        {
+            int ann = pi < sig->nparams ? sig->ann_at(pi) : 0;
+            if (ann == 2 || ann == 3) self->arena->nodes[p].aux = (char)ann;
+        }
         if (!self->arena->nodes[p].text2[0]) continue;
         if (self->sup->declare_var(self->arena->nodes[p].text2, self->arena->nodes[p].text) != 0) {
             self->sup->pop_scope();
@@ -4415,9 +4418,10 @@ impl ParseOps for Parser {
                     }
                     if (self->sym->ensure_meth_param_capacity(ti, mi, np + 1) != 0)
                         return -1;
-                    self->sym->traits[ti].m[mi].ptype[np] = ptype;
-                    self->sym->traits[ti].m[mi].pann[np] =
-                        seen_ref ? 2 : (seen_out ? 3 : 0);
+                    {
+                        int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
+                        self->sym->traits[ti].m[mi].set_param(np, ptype, ann);
+                    }
                     np++;
                     if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
                         self->sup->lex_next();
@@ -4769,7 +4773,7 @@ impl ParseOps for Parser {
                        stays unknown; the first mismatching position is enough. */
                     int pk = 0;
                     for (k2 = params; k2 > 0; k2 = self->arena->nodes[k2].next) {
-                        const char *ft = self->sym->traits[ti].m[tm_i].ptype[pk];
+                        const char *ft = self->sym->traits[ti].m[tm_i].type_at(pk);
                         if (!strchr(ft, '[') && !self->arena->nodes[k2].text3[0]
                             && self->ex->decl_type_compat(ft, self->arena->nodes[k2].text) == 1) {
                             wmsg = runtime::text::ct_internf(
@@ -4798,7 +4802,7 @@ impl ParseOps for Parser {
                          && pk2 < self->sym->traits[ti].m[tm_i].nparams;
                          k2 = self->arena->nodes[k2].next, pk2++) {
                         int impl_ann = self->arena->nodes[k2].aux;
-                        int trait_ann = self->sym->traits[ti].m[tm_i].pann[pk2];
+                        int trait_ann = self->sym->traits[ti].m[tm_i].ann_at(pk2);
                         if (impl_ann != trait_ann) {
                             char amsg[MAX_TEXT + 96];
                             snprintf(amsg, sizeof amsg,

@@ -295,18 +295,34 @@ pub struct MethAnn {
     int  pcap;
 }
 
+/* SH-123 S1c2 (the S8b R5 pattern): one trait-method parameter row. The
+   parallel `ptype` / `pann` rows became this record, so a parameter's spelling
+   and its ref/out annotation are named once and always move together. */
+struct MethParam {
+    /* S1a-0 C2p-4: an interned text owned by `runtime::text::Intern`; a row
+       copy is a pointer copy and the pool, not the row, frees it. */
+    const char *type;
+    /* Phase 78 (S2b): 0 = plain, 2 = `ref`, 3 = `out`. */
+    char ann;
+}
+
+/* SH-123 S1c2: the parameter rows of one trait method, kept behind an opaque
+   pointer (only `MethodSig` sees it). The rows grow through `Vec`, whose
+   buffer is owned by the handle, so a moved `MethodSig` row moves the handle
+   alone and a reused row keeps its buffer. */
+struct MethParamSet {
+    Vec<struct MethParam> rows;
+}
+
 pub struct MethodSig {
     const char *name;
     const char *ret;
-    /* S1a-0 C1: the parameter rows grow on demand, like `Fn`'s.
-       S1a-0 C2p-4: `ptype` is a pointer row (each entry an interned text), so
-       a 2000-byte trait method parameter type is not cut at a MAX_TEXT stride;
-       `pann` is one byte per position. */
-    const char **ptype;
-    /* Phase 78 (S2b): 0 = plain, 2 = `ref`, 3 = `out`. */
-    char *pann;
+    /* SH-123 S1c2: the parameter rows are one `Vec` behind this opaque handle
+       (`struct MethParamSet`, kept out of the generated header). A moved row
+       copies the handle, never the rows; `nparams` is the live count and
+       `type_at` / `ann_at` are the readers. */
+    struct MethParamSet *pset;
     int  nparams;
-    int  pcap;
     /* A `.m.ct` trait has no vtable slot, so its signature may end in `...`:
        the map recipe forwards the rest of the call verbatim. A real trait keeps
        this 0 -- its vtable slot is a fixed function-pointer type (batch 13). */
@@ -332,13 +348,58 @@ pub struct MethodSig {
     int  line;
 }
 
+impl MethodSig {
+    /* SH-123 S1c2: the parameter columns. Each answers the zero value the old
+       parallel rows answered for a missing position ("" / 0), so every caller
+       keeps its in-range contract. */
+    pub const char *type_at(int k)
+    {
+        struct MethParam *p;
+        if (!self->pset || k < 0) return "";
+        p = self->pset->rows.at(k);
+        return p ? p->type : "";
+    }
+
+    pub int ann_at(int k)
+    {
+        struct MethParam *p;
+        if (!self->pset || k < 0) return 0;
+        p = self->pset->rows.at(k);
+        return p ? (int)(unsigned char)p->ann : 0;
+    }
+
+    /* SH-123 S1c2: the old null-row tests (`!m->ptype` / `!m->ptype[0]`)
+       asked whether a parameter block exists; a live `nparams > 0` row always
+       fills position 0, so this answers the same question without exposing
+       the opaque set. */
+    pub int has_params(void)
+    {
+        return self->pset != 0;
+    }
+
+    /* SH-123 S1c2: write one parameter position. The row is grown by
+       `ensure_meth_param_capacity` first (that is where the CAP_LIMIT / OOM
+       failure lives), so this only spells the pair; a position outside the
+       rows is a no-op, the same way the old in-range writes were. */
+    pub void set_param(int k, const char *type, int ann)
+    {
+        struct MethParam *p;
+        if (!self->pset || k < 0) return;
+        p = self->pset->rows.at(k);
+        if (!p) return;
+        p->type = type;
+        p->ann = (char)ann;
+    }
+}
+
 pub struct Trait {
     const char *name;
     /* S1a-0 C1: the method rows grow on demand instead of stopping at 64.
        The block is owned by the row; `mcap` is its capacity and `m` may be
-       NULL until the first method is appended. A generic instance row gets
-       its own block and copies the `MethodSig` values (they hold no
-       pointers), so a realloc of `traits` or of `m` never aliases two rows. */
+       NULL until the first method is appended. SH-123 S1c2: a row now owns
+       its parameter block through `pset`; a generic instance row gets its own
+       method block and deep-copies the parameter rows, so a realloc of
+       `traits` or of `m` never aliases two rows. */
     struct MethodSig *m;
     int  nm;
     int  mcap;
@@ -563,7 +624,10 @@ pub trait SymbolOps {
        failure or past CAP_LIMIT. The parser calls this before writing
        the row it just parsed. */
     int  ensure_trait_capacity(int ti, int need);
-    /* S1a-0 C1: grow method `mi` of trait `ti` to hold `need` parameter rows. */
+    /* SH-123 S1c2: grow method `mi` of trait `ti` to hold `need` parameter
+       rows. The rows are one `Vec` behind the row's `pset` (S8b R5 pattern);
+       the new slots are zeroed and a reused row keeps its buffer. -1 only at
+       allocation failure or past CAP_LIMIT, as before. */
     int  ensure_meth_param_capacity(int ti, int mi, int need);
     /* S1a-0 C1: grow the annotation table to `need` rows. */
     int  ensure_meth_ann_capacity(int need);
@@ -2037,35 +2101,32 @@ impl SymbolOps for Symbols {
         return 0;
     }
 
-    /* S1a-0 C1: a trait method's parameter rows are two heap blocks owned by
-       the method row. S1a-0 C2p-4: `ptype` is a pointer row (interned texts),
-       like `Fn`'s, and `pann` one byte per position. */
+    /* SH-123 S1c2: a trait method's parameter rows are one `Vec` behind the
+       method row's `pset` (the S8b R5 pattern). The block is owned by the row
+       and moves as a handle, so a moved method row (`traits` or `m`
+       reallocating) does not invalidate it and a reused row keeps its
+       capacity. `nparams` is still the live count; the new slots are zeroed
+       and the CAP_LIMIT / OOM failure paths are unchanged. */
     int ensure_meth_param_capacity(int ti, int mi, int need)
     {
-        int cap;
-        const char **types;
-        char *anns;
+        struct MethParam p;
+        struct MethParamSet *set;
         if (ti < 0 || ti >= self->ntraits) return self->fail("trait table out of range");
         /* During signature parsing the row being filled is `nm` (it becomes
            `nm + 1` when the signature closes), so `mi == nm` is valid. */
         if (mi < 0 || mi > self->traits[ti].nm) return self->fail("method table out of range");
-        if (need <= self->traits[ti].m[mi].pcap) return 0;
-        cap = self->traits[ti].m[mi].pcap > 0 ? self->traits[ti].m[mi].pcap : MAX_PARAMS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        types = (const char **)realloc(self->traits[ti].m[mi].ptype,
-                                       (size_t)cap * sizeof(*types));
-        if (!types) return self->fail("out of memory");
-        memset(types + self->traits[ti].m[mi].pcap, 0,
-               (size_t)(cap - self->traits[ti].m[mi].pcap) * sizeof(*types));
-        self->traits[ti].m[mi].ptype = types;
-        anns = (char *)realloc(self->traits[ti].m[mi].pann, (size_t)cap);
-        if (!anns) return self->fail("out of memory");
-        memset(anns + self->traits[ti].m[mi].pcap, 0,
-               (size_t)(cap - self->traits[ti].m[mi].pcap));
-        self->traits[ti].m[mi].pann = anns;
-        self->traits[ti].m[mi].pcap = cap;
+        if (need <= 0) return 0;
+        if (need > CAP_LIMIT) return self->fail("out of memory");
+        set = self->traits[ti].m[mi].pset;
+        if (!set) {
+            set = (struct MethParamSet *)calloc(1, sizeof(struct MethParamSet));
+            if (!set) return self->fail("out of memory");
+            self->traits[ti].m[mi].pset = set;
+        }
+        while (set->rows.len() < need) {
+            memset(&p, 0, sizeof(p));
+            if (set->rows.push(p) == 0) return self->fail("out of memory");
+        }
         return 0;
     }
 
@@ -2205,20 +2266,23 @@ impl SymbolOps for Symbols {
         if (self->ensure_trait_capacity(ni, self->traits[ti].nm) != 0) return -1;
         self->traits[ni].nm = self->traits[ti].nm;
         for (mi = 0; mi < self->traits[ti].nm; mi++) {
+            struct MethParamSet *keep;
+            /* SH-123 S1c2: the row assignment shares the template's parameter
+               handle; detach it and deep-copy the rows into the instance's own
+               block, because the substitution below rewrites them (the S8b R5
+               `fn_copy_row` shape). A reused instance row keeps its buffer. */
+            keep = self->traits[ni].m[mi].pset;
+            if (keep) keep->rows.clear();
             self->traits[ni].m[mi] = self->traits[ti].m[mi];
-            /* S1a-0 C1: the row assignment shares the template's parameter
-               blocks; the instance must own its copies because the
-               substitution below rewrites them. */
-            self->traits[ni].m[mi].ptype = 0;
-            self->traits[ni].m[mi].pann = 0;
-            self->traits[ni].m[mi].pcap = 0;
+            self->traits[ni].m[mi].pset = keep;
             if (self->traits[ti].m[mi].nparams > 0) {
-                if (self->ensure_meth_param_capacity(ni, mi,
-                        self->traits[ti].m[mi].nparams) != 0) return -1;
-                memcpy(self->traits[ni].m[mi].ptype, self->traits[ti].m[mi].ptype,
-                       (size_t)self->traits[ti].m[mi].nparams * sizeof(char *));
-                memcpy(self->traits[ni].m[mi].pann, self->traits[ti].m[mi].pann,
-                       (size_t)self->traits[ti].m[mi].nparams);
+                int np = self->traits[ti].m[mi].nparams;
+                if (self->ensure_meth_param_capacity(ni, mi, np) != 0) return -1;
+                for (pk = 0; pk < np; pk++) {
+                    const char *pt = self->traits[ti].m[mi].type_at(pk);
+                    int ann = self->traits[ti].m[mi].ann_at(pk);
+                    self->traits[ni].m[mi].set_param(pk, pt, ann);
+                }
             }
             /* D35-3: the instance owns concrete signatures. The impl parser can
                then run its ordinary return/parameter compatibility checks
@@ -2232,11 +2296,12 @@ impl SymbolOps for Symbols {
                 if (!nret) return self->fail("out of memory");
                 self->traits[ni].m[mi].ret = nret;
                 for (pk = 0; pk < self->traits[ni].m[mi].nparams; pk++) {
-                    const char *ntype =
-                        ct_generic_subst_text(self->traits[ni].m[mi].ptype[pk],
-                                              self->traits[ti].tparam[pi], sub);
+                    const char *pt = self->traits[ni].m[mi].type_at(pk);
+                    int ann = self->traits[ni].m[mi].ann_at(pk);
+                    const char *ntype = ct_generic_subst_text(
+                        pt, self->traits[ti].tparam[pi], sub);
                     if (!ntype) return self->fail("out of memory");
-                    self->traits[ni].m[mi].ptype[pk] = ntype;
+                    self->traits[ni].m[mi].set_param(pk, ntype, ann);
                 }
             }
         }
@@ -2254,12 +2319,12 @@ impl SymbolOps for Symbols {
                     != self->traits[ni].m[mj].nparams) continue;
                 for (mk = 0; mk < self->traits[ni].m[mi].nparams; mk++) {
                     const char *a, *b;
-                    if (!self->traits[ni].m[mi].ptype
-                        || !self->traits[ni].m[mj].ptype) { same = 0; break; }
+                    if (!self->traits[ni].m[mi].pset
+                        || !self->traits[ni].m[mj].pset) { same = 0; break; }
                     a = type_key_text_low(
-                        self->traits[ni].m[mi].ptype[mk]);
+                        self->traits[ni].m[mi].type_at(mk));
                     b = type_key_text_low(
-                        self->traits[ni].m[mj].ptype[mk]);
+                        self->traits[ni].m[mj].type_at(mk));
                     if (!a || !b) { same = 0; break; }
                     if (strcmp(a, b) != 0) { same = 0; break; }
                 }

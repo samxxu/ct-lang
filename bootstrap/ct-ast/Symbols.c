@@ -59,6 +59,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -210,6 +213,17 @@ struct frontend_sym_VarTable {
 struct frontend_sym_ScopeStack {
     struct Vec_int rows;
 };
+struct frontend_sym_MethParam {
+    const char * type;
+    char ann;
+};
+struct Vec_frontend__sym__MethParam {
+    struct ct_buf * h;
+};
+
+struct frontend_sym_MethParamSet {
+    struct Vec_frontend__sym__MethParam rows;
+};
 struct Vec_frontend__sym__Field {
     struct ct_buf * h;
 };
@@ -230,6 +244,8 @@ static void Vec_frontend__sym__Fn__elem_retain(struct frontend_sym_Fn *e);
 static void Vec_frontend__sym__Fn__elem_release(struct frontend_sym_Fn *e);
 static void Vec_frontend__sym__Var__elem_retain(struct frontend_sym_Var *e);
 static void Vec_frontend__sym__Var__elem_release(struct frontend_sym_Var *e);
+static void Vec_frontend__sym__MethParam__elem_retain(struct frontend_sym_MethParam *e);
+static void Vec_frontend__sym__MethParam__elem_release(struct frontend_sym_MethParam *e);
 static void Vec_frontend__sym__Field__elem_retain(struct frontend_sym_Field *e);
 static void Vec_frontend__sym__Field__elem_release(struct frontend_sym_Field *e);
 static void Vec_frontend__sym__StructDef__elem_retain(struct frontend_sym_StructDef *e);
@@ -852,6 +868,212 @@ static __attribute__((unused)) int Vec_frontend__sym__Var_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
+static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend__sym__MethParam_from(struct frontend_sym_MethParam * items, int n) {
+    struct Vec_frontend__sym__MethParam v;
+    void * raw;
+    struct frontend_sym_MethParam * nd;
+    int i;
+    v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
+    if (v.h == 0) {
+        abort();
+    }
+    v.h->refs = 1;
+    v.h->len = 0;
+    v.h->cap = 0;
+    v.h->data = 0;
+    if (((items == 0) || (n <= 0))) {
+        return v;
+    }
+    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if (raw == 0) {
+        abort();
+    }
+    nd = raw;
+    v.h->data = nd;
+    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    for (i = 0; i < n; i++) {
+        Vec_frontend__sym__MethParam__elem_retain((&nd[i]));
+    }
+    v.h->len = n;
+    v.h->cap = n;
+    return v;
+}
+
+static __attribute__((unused)) int Vec_frontend__sym__MethParam_len(void *self) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    if (_self->h == 0) {
+        return 0;
+    }
+    return _self->h->len;
+}
+
+static __attribute__((unused)) struct frontend_sym_MethParam Vec_frontend__sym__MethParam_get(void *self, int i) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct frontend_sym_MethParam z;
+    struct frontend_sym_MethParam * d;
+    memset((&z), 0, sizeof(z));
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+        return z;
+    }
+    d = _self->h->data;
+    return d[i];
+}
+
+static __attribute__((unused)) int Vec_frontend__sym__MethParam_has(void *self, int i) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    if (_self->h == 0) {
+        return 0;
+    }
+    return ((i >= 0) && (i < _self->h->len));
+}
+
+static __attribute__((unused)) struct frontend_sym_MethParam * Vec_frontend__sym__MethParam_at(void *self, int i) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct frontend_sym_MethParam * d;
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+        return 0;
+    }
+    d = _self->h->data;
+    return (&d[i]);
+}
+
+static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self, int i, struct frontend_sym_MethParam v) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct frontend_sym_MethParam * d;
+    void * raw;
+    int nc;
+    if (i < 0) {
+        abort();
+    }
+    if (_self->h == 0) {
+        _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
+        if (_self->h == 0) {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+        fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
+    }
+    if (i >= _self->h->cap) {
+        nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
+        while (nc <= i) {
+            nc = (nc * 2);
+        }
+        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        if (raw == 0) {
+            abort();
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    if (i >= _self->h->len) {
+        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        _self->h->len = (i + 1);
+    }
+    Vec_frontend__sym__MethParam__elem_retain((&v));
+    Vec_frontend__sym__MethParam__elem_release((&d[i]));
+    d[i] = v;
+}
+
+static __attribute__((unused)) int Vec_frontend__sym__MethParam_push(void *self, struct frontend_sym_MethParam v) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct frontend_sym_MethParam * d;
+    if (_self->h == 0) {
+        _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
+        if (_self->h == 0) {
+            abort();
+        }
+        _self->h->refs = 1;
+        _self->h->len = 0;
+        _self->h->cap = 0;
+        _self->h->data = 0;
+    }
+    if (_self->h->len == _self->h->cap) {
+        int nc;
+        void * raw;
+        nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
+        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        if (raw == 0) {
+            return 0;
+        }
+        _self->h->data = raw;
+        _self->h->cap = nc;
+    }
+    d = _self->h->data;
+    Vec_frontend__sym__MethParam__elem_retain((&v));
+    d[_self->h->len] = v;
+    _self->h->len = (_self->h->len + 1);
+    return 1;
+}
+
+static __attribute__((unused)) struct frontend_sym_MethParam Vec_frontend__sym__MethParam_pop(void *self) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct frontend_sym_MethParam z;
+    struct frontend_sym_MethParam * d;
+    memset((&z), 0, sizeof(z));
+    if (((_self->h == 0) || (_self->h->len == 0))) {
+        return z;
+    }
+    _self->h->len = (_self->h->len - 1);
+    d = _self->h->data;
+    z = d[_self->h->len];
+    Vec_frontend__sym__MethParam__elem_retain((&z));
+    Vec_frontend__sym__MethParam__elem_release((&d[_self->h->len]));
+    return z;
+}
+
+static __attribute__((unused)) void Vec_frontend__sym__MethParam_clear(void *self) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    int i;
+    struct frontend_sym_MethParam * d;
+    if (_self->h == 0) {
+        return;
+    }
+    d = _self->h->data;
+    for (i = 0; i < _self->h->len; i++) {
+        Vec_frontend__sym__MethParam__elem_release((&d[i]));
+    }
+    _self->h->len = 0;
+}
+
+static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend__sym__MethParam_retain(void *self) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam r;
+    r.h = _self->h;
+    if (r.h != 0) {
+        r.h->refs = (r.h->refs + 1);
+    }
+    return r;
+}
+
+static __attribute__((unused)) int Vec_frontend__sym__MethParam_release(void *self) {
+    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    int left;
+    int i;
+    struct frontend_sym_MethParam * d;
+    if (_self->h == 0) {
+        fprintf(stderr, "Vec: release on a released handle\n");
+        abort();
+    }
+    _self->h->refs = (_self->h->refs - 1);
+    left = _self->h->refs;
+    if (left <= 0) {
+        d = _self->h->data;
+        for (i = 0; i < _self->h->len; i++) {
+            Vec_frontend__sym__MethParam__elem_release((&d[i]));
+        }
+        free(_self->h->data);
+        free(_self->h);
+    }
+    _self->h = 0;
+    return ((left < 0) ? 0 : left);
+}
+
 static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym__Field_from(struct frontend_sym_Field * items, int n) {
     struct Vec_frontend__sym__Field v;
     void * raw;
@@ -1294,6 +1516,16 @@ static void __attribute__((unused)) Vec_frontend__sym__Var__elem_release(struct 
     (void)e;
 }
 
+static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_retain(struct frontend_sym_MethParam *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_release(struct frontend_sym_MethParam *e)
+{
+    (void)e;
+}
+
 static void __attribute__((unused)) Vec_frontend__sym__Field__elem_retain(struct frontend_sym_Field *e)
 {
     (void)e;
@@ -1346,6 +1578,10 @@ static int impl_match(int, const char *, const char *, const char *, char * *, i
 static int adt_ensure(int);
 static int adt_ensure_variants(int, int);
 static int adt_ensure_fields(int, int, int);
+const char * frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *, int k);
+int frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *, int k);
+int frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *);
+void frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *, int k, const char * type, int ann);
 struct frontend_sym_Field * frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *, int i);
 struct frontend_sym_Field * frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *, int i);
 static struct frontend_sym_Symbols frontend_sym_g_symbols = { .__frontend_sym_symbolops_vptr = &frontend_sym_Symbols_frontend_sym_SymbolOps_vtable, .__frontend_sym_typealiasops_vptr = &frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable };
@@ -2565,41 +2801,34 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(voi
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    const char * * types;
-    char * anns;
+    struct frontend_sym_MethParam p;
+    struct frontend_sym_MethParamSet * set;
     if (((ti < 0) || (ti >= _self->ntraits))) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "trait table out of range");
     }
     if (((mi < 0) || (mi > _self->traits[ti].nm))) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "method table out of range");
     }
-    if (need <= _self->traits[ti].m[mi].pcap) {
+    if (need <= 0) {
         return 0;
     }
-    cap = ((_self->traits[ti].m[mi].pcap > 0) ? _self->traits[ti].m[mi].pcap : MAX_PARAMS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (need > CAP_LIMIT) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    types = (const char * *)(realloc(_self->traits[ti].m[mi].ptype, ((size_t)(cap) * sizeof((*types)))));
-    if ((!types)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+    set = _self->traits[ti].m[mi].pset;
+    if ((!set)) {
+        set = (struct frontend_sym_MethParamSet *)(calloc(1, sizeof(struct frontend_sym_MethParamSet)));
+        if ((!set)) {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+        }
+        _self->traits[ti].m[mi].pset = set;
     }
-    memset((types + _self->traits[ti].m[mi].pcap), 0, ((size_t)((cap - _self->traits[ti].m[mi].pcap)) * sizeof((*types))));
-    _self->traits[ti].m[mi].ptype = types;
-    anns = (char *)(realloc(_self->traits[ti].m[mi].pann, (size_t)(cap)));
-    if ((!anns)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+    while (Vec_frontend__sym__MethParam_len(&set->rows) < need) {
+        memset((&p), 0, sizeof(p));
+        if (Vec_frontend__sym__MethParam_push(&set->rows, p) == 0) {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+        }
     }
-    memset((anns + _self->traits[ti].m[mi].pcap), 0, (size_t)((cap - _self->traits[ti].m[mi].pcap)));
-    _self->traits[ti].m[mi].pann = anns;
-    _self->traits[ti].m[mi].pcap = cap;
     return 0;
 }
 
@@ -2762,16 +2991,23 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, co
     }
     _self->traits[ni].nm = _self->traits[ti].nm;
     for (mi = 0; mi < _self->traits[ti].nm; mi++) {
+        struct frontend_sym_MethParamSet * keep;
+        keep = _self->traits[ni].m[mi].pset;
+        if (keep) {
+            Vec_frontend__sym__MethParam_clear(&keep->rows);
+        }
         _self->traits[ni].m[mi] = _self->traits[ti].m[mi];
-        _self->traits[ni].m[mi].ptype = 0;
-        _self->traits[ni].m[mi].pann = 0;
-        _self->traits[ni].m[mi].pcap = 0;
+        _self->traits[ni].m[mi].pset = keep;
         if (_self->traits[ti].m[mi].nparams > 0) {
-            if (_self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self, ni, mi, _self->traits[ti].m[mi].nparams) != 0) {
+            int np = _self->traits[ti].m[mi].nparams;
+            if (_self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self, ni, mi, np) != 0) {
                 return (-1);
             }
-            memcpy(_self->traits[ni].m[mi].ptype, _self->traits[ti].m[mi].ptype, ((size_t)(_self->traits[ti].m[mi].nparams) * sizeof(char *)));
-            memcpy(_self->traits[ni].m[mi].pann, _self->traits[ti].m[mi].pann, (size_t)(_self->traits[ti].m[mi].nparams));
+            for (pk = 0; pk < np; pk++) {
+                const char * pt = frontend_sym_MethodSig_type_at(&_self->traits[ti].m[mi], pk);
+                int ann = frontend_sym_MethodSig_ann_at(&_self->traits[ti].m[mi], pk);
+                frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, pt, ann);
+            }
         }
         for (pi = 0; pi < nargs; pi++) {
             const char * sub = ((cargs && cargs[pi]) ? cargs[pi] : "");
@@ -2781,11 +3017,13 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, co
             }
             _self->traits[ni].m[mi].ret = nret;
             for (pk = 0; pk < _self->traits[ni].m[mi].nparams; pk++) {
-                const char * ntype = frontend_sym_ct_generic_subst_text(_self->traits[ni].m[mi].ptype[pk], _self->traits[ti].tparam[pi], sub);
+                const char * pt = frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], pk);
+                int ann = frontend_sym_MethodSig_ann_at(&_self->traits[ni].m[mi], pk);
+                const char * ntype = frontend_sym_ct_generic_subst_text(pt, _self->traits[ti].tparam[pi], sub);
                 if ((!ntype)) {
                     return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
                 }
-                _self->traits[ni].m[mi].ptype[pk] = ntype;
+                frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, ntype, ann);
             }
         }
     }
@@ -2801,12 +3039,12 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, co
             for (mk = 0; mk < _self->traits[ni].m[mi].nparams; mk++) {
                 const char * a;
                 const char * b;
-                if (((!_self->traits[ni].m[mi].ptype) || (!_self->traits[ni].m[mj].ptype))) {
+                if (((!_self->traits[ni].m[mi].pset) || (!_self->traits[ni].m[mj].pset))) {
                     same = 0;
                     break;
                 }
-                a = frontend_sym_type_key_text_low(_self->traits[ni].m[mi].ptype[mk]);
-                b = frontend_sym_type_key_text_low(_self->traits[ni].m[mj].ptype[mk]);
+                a = frontend_sym_type_key_text_low(frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], mk));
+                b = frontend_sym_type_key_text_low(frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mj], mk));
                 if (((!a) || (!b))) {
                     same = 0;
                     break;
@@ -3740,6 +3978,45 @@ const struct frontend_sym_TypeAliasOps_vtbl frontend_sym_Symbols_frontend_sym_Ty
     .expand_type_text_text = frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text,
     .resolve_exported_type_aliases = frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases
 };
+
+const char * frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *self, int k) {
+    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethParam * p;
+    if (((!_self->pset) || (k < 0))) {
+        return "";
+    }
+    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    return (p ? p->type : "");
+}
+
+int frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *self, int k) {
+    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethParam * p;
+    if (((!_self->pset) || (k < 0))) {
+        return 0;
+    }
+    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    return (p ? (int)((unsigned char)(p->ann)) : 0);
+}
+
+int frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *self) {
+    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    return (_self->pset != 0);
+}
+
+void frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *self, int k, const char * type, int ann) {
+    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethParam * p;
+    if (((!_self->pset) || (k < 0))) {
+        return;
+    }
+    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    if ((!p)) {
+        return;
+    }
+    p->type = type;
+    p->ann = (char)(ann);
+}
 
 struct frontend_sym_Field * frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *self, int i) {
     struct frontend_sym_StructDef *_self = (struct frontend_sym_StructDef *)self;

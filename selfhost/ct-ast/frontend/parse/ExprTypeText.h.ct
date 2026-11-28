@@ -619,7 +619,7 @@ const char *ct_trait_slot_suffix(int ti, int mi)
     m = &sym->traits[ti].m[mi];
     if (tool::sh::ct_text_init(&buf, &cap, 32) != 0) return (const char *)0;
     for (k = 0; k < m->nparams; k++) {
-        const char *ek = ct_overload_key_text(m->ptype[k]);
+        const char *ek = ct_overload_key_text(m->type_at(k));
         if (!ek) goto fail;
         if (tool::sh::ct_text_cat(&buf, &cap, "$") != 0) goto fail;
         if (tool::sh::ct_text_cat(&buf, &cap, ek) != 0) goto fail;
@@ -677,7 +677,7 @@ const char *ct_trait_impl_slot_text(int ti, struct Arena *ar, int mnode)
         ok = 1;
         for (pk = 0; pk < np && ok; pk++) {
             const char *a = ct_overload_key_text(txt[pk]);
-            const char *b = ct_overload_key_text(m->ptype[pk]);
+            const char *b = ct_overload_key_text(m->type_at(pk));
             if (!a || !b || strcmp(a, b) != 0) ok = 0;
         }
         if (ok) {

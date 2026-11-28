@@ -433,7 +433,7 @@ impl ExprClosure for Expr {
             if (self->arg_is_closure(cur)) {
                 ok = 0;
                 ft = "";
-                if (pos < np) ft = self->sym->traits[ti].m[mi].ptype[pos];
+                if (pos < np) ft = self->sym->traits[ti].m[mi].type_at(pos);
                 /* D25-5: the `...` tail has no fixed slot pair. When the
                    method is variadic and the pair would run past its named
                    parameters, that is L25-3 -- a case of its own, not the
@@ -450,7 +450,7 @@ impl ExprClosure for Expr {
                 }
                 if (pos + 1 < np)
                     ok = self->formal_is_env_fn(ft)
-                         && self->type_is_void_ptr(self->sym->traits[ti].m[mi].ptype[pos + 1]);
+                         && self->type_is_void_ptr(self->sym->traits[ti].m[mi].type_at(pos + 1));
                 if (!ok) {
                     tool::diag::ct_sem_error(line, col, tool::sh::ct_scratch_fmt(
                         "a closure argument must fill a '(fn, env)' parameter pair (got '%s')",

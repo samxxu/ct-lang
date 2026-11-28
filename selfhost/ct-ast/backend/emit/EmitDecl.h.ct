@@ -210,10 +210,9 @@ impl EmitDecl for Emitter {
                 fprintf(self->out, "    %s (*%s)(void *", self->sym->traits[t].m[m].ret,
                         fslot);
                 for (k = 0; k < self->sym->traits[t].m[m].nparams; k++) {
-                    fprintf(self->out, ", %s", self->sym->traits[t].m[m].ptype[k]);
-                    if (self->sym->traits[t].m[m].pann[k] == 2
-                        || self->sym->traits[t].m[m].pann[k] == 3)
-                        fputs(" *", self->out);
+                    int ann = self->sym->traits[t].m[m].ann_at(k);
+                    fprintf(self->out, ", %s", self->sym->traits[t].m[m].type_at(k));
+                    if (ann == 2 || ann == 3) fputs(" *", self->out);
                 }
                 fputs(");\n", self->out);
             }
@@ -247,12 +246,14 @@ impl EmitDecl for Emitter {
                 if (b->direct) continue;
                 fprintf(self->out, "static %s %s(void *self", sig->ret, b->wrapper);
                 for (k = 0; k < b->nparams; k++) {
+                    const char *pt = sig->type_at(k);
+                    int ann = sig->ann_at(k);
                     fputs(", ", self->out);
-                    if (sig->pann[k] == 2 || sig->pann[k] == 3) {
+                    if (ann == 2 || ann == 3) {
                         const char *pbuf;
-                        pbuf = tool::sh::ct_scratch_fmt("%s *", sig->ptype[k]);
+                        pbuf = tool::sh::ct_scratch_fmt("%s *", pt);
                         if (self->emit_type_name(pbuf, b->params[k]) != 0) return -1;
-                    } else if (self->emit_type_name(sig->ptype[k], b->params[k]) != 0) {
+                    } else if (self->emit_type_name(pt, b->params[k]) != 0) {
                         return -1;
                     }
                 }

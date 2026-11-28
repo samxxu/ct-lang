@@ -44,6 +44,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -346,10 +349,8 @@ struct frontend_sym_MethAnn {
 struct frontend_sym_MethodSig {
     const char * name;
     const char * ret;
-    const char * * ptype;
-    char * pann;
+    struct frontend_sym_MethParamSet * pset;
     int nparams;
-    int pcap;
     int variadic;
     int is_mut;
     int is_index;
@@ -592,6 +593,10 @@ int frontend_sym_ct_adt_set_template(int, int);
 int frontend_sym_ct_adt_add_tparam(int, const char *);
 int frontend_sym_ct_adt_inst_add(int, const char *, int, char * *);
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void);
+const char * frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *, int k);
+int frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *, int k);
+int frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *);
+void frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *, int k, const char * type, int ann);
 struct frontend_sym_Field * frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *, int i);
 struct frontend_sym_Field * frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *, int i);
 

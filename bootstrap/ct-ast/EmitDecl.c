@@ -76,6 +76,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -308,8 +311,9 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_trait_decls(void *sel
             }
             fprintf(_self->out, "    %s (*%s)(void *", _self->sym->traits[t].m[m].ret, fslot);
             for (k = 0; k < _self->sym->traits[t].m[m].nparams; k++) {
-                fprintf(_self->out, ", %s", _self->sym->traits[t].m[m].ptype[k]);
-                if (((_self->sym->traits[t].m[m].pann[k] == 2) || (_self->sym->traits[t].m[m].pann[k] == 3))) {
+                int ann = frontend_sym_MethodSig_ann_at(&_self->sym->traits[t].m[m], k);
+                fprintf(_self->out, ", %s", frontend_sym_MethodSig_type_at(&_self->sym->traits[t].m[m], k));
+                if (((ann == 2) || (ann == 3))) {
                     fputs(" *", _self->out);
                 }
             }
@@ -350,16 +354,18 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_maps(void *self, int 
             }
             fprintf(_self->out, "static %s %s(void *self", sig->ret, b->wrapper);
             for (k = 0; k < b->nparams; k++) {
+                const char * pt = frontend_sym_MethodSig_type_at(sig, k);
+                int ann = frontend_sym_MethodSig_ann_at(sig, k);
                 fputs(", ", _self->out);
-                if (((sig->pann[k] == 2) || (sig->pann[k] == 3))) {
+                if (((ann == 2) || (ann == 3))) {
                     const char * pbuf;
-                    pbuf = tool_sh_ct_scratch_fmt("%s *", sig->ptype[k]);
+                    pbuf = tool_sh_ct_scratch_fmt("%s *", pt);
                     if (_self->__backend_emit_emitexpr_vptr->emit_type_name(_self, pbuf, b->params[k]) != 0) {
                         return (-1);
                     }
                 }
                 else {
-                    if (_self->__backend_emit_emitexpr_vptr->emit_type_name(_self, sig->ptype[k], b->params[k]) != 0) {
+                    if (_self->__backend_emit_emitexpr_vptr->emit_type_name(_self, pt, b->params[k]) != 0) {
                         return (-1);
                     }
                 }

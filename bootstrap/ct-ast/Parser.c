@@ -109,6 +109,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -4053,8 +4056,10 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
                 if (_self->sym->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self->sym, ti, mi, (np + 1)) != 0) {
                     return (-1);
                 }
-                _self->sym->traits[ti].m[mi].ptype[np] = ptype;
-                _self->sym->traits[ti].m[mi].pann[np] = (seen_ref ? 2 : (seen_out ? 3 : 0));
+{
+                    int ann = (seen_ref ? 2 : (seen_out ? 3 : 0));
+                    frontend_sym_MethodSig_set_param(&_self->sym->traits[ti].m[mi], np, ptype, ann);
+                }
                 np++;
                 if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -4434,7 +4439,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
                 else {
                     int pk = 0;
                     for (k2 = params; k2 > 0; k2 = _self->arena->nodes[k2].next) {
-                        const char * ft = _self->sym->traits[ti].m[tm_i].ptype[pk];
+                        const char * ft = frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[tm_i], pk);
                         if ((((!strchr(ft, '[')) && (!_self->arena->nodes[k2].text3[0])) && (_self->ex->__frontend_parse_exprclosure_vptr->decl_type_compat(_self->ex, ft, _self->arena->nodes[k2].text) == 1))) {
                             wmsg = runtime_text_ct_internf("parameter %d type '%s' does not match the trait's '%s'", (pk + 1), _self->arena->nodes[k2].text, ft);
                             if ((!wmsg)) {
@@ -4454,7 +4459,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
                 int pk2 = 0;
                 for (k2 = params; ((k2 > 0) && (pk2 < _self->sym->traits[ti].m[tm_i].nparams)); (k2 = _self->arena->nodes[k2].next, pk2++)) {
                     int impl_ann = _self->arena->nodes[k2].aux;
-                    int trait_ann = _self->sym->traits[ti].m[tm_i].pann[pk2];
+                    int trait_ann = frontend_sym_MethodSig_ann_at(&_self->sym->traits[ti].m[tm_i], pk2);
                     if (impl_ann != trait_ann) {
                         char amsg[MAX_TEXT + 96];
                         snprintf(amsg, sizeof(amsg), "parameter %d ref/out annotation does not match the trait's", (pk2 + 1));
@@ -5455,7 +5460,7 @@ static const char * trait_sig_text(struct frontend_parse_Parser * self, int ti, 
         if (((k > 0) && (tool_sh_ct_text_cat((&buf), (&cap), ", ") != 0))) {
             goto fail;
         }
-        if (tool_sh_ct_text_cat((&buf), (&cap), m->ptype[k]) != 0) {
+        if (tool_sh_ct_text_cat((&buf), (&cap), frontend_sym_MethodSig_type_at(m, k)) != 0) {
             goto fail;
         }
     }
@@ -5480,7 +5485,7 @@ static int trait_method_params_match(struct frontend_parse_Parser * self, int ti
         return 0;
     }
     for ((k = params, pk = 0); k > 0; (k = self->arena->nodes[k].next, pk++)) {
-        const char * pt = m->ptype[pk];
+        const char * pt = frontend_sym_MethodSig_type_at(m, pk);
         if ((!pt)) {
             return 0;
         }
@@ -5519,18 +5524,20 @@ static int trait_method_dup(struct frontend_parse_Parser * self, int ti, int mi,
     }
     mname = self->sym->traits[ti].m[mi].name;
     for (j = 0; j < mi; j++) {
-        if (strcmp(self->sym->traits[ti].m[j].name, mname) != 0) {
+        struct frontend_sym_MethodSig * mprev = (&self->sym->traits[ti].m[j]);
+        struct frontend_sym_MethodSig * mcur = (&self->sym->traits[ti].m[mi]);
+        if (strcmp(mprev->name, mname) != 0) {
             continue;
         }
-        if (self->sym->traits[ti].m[j].nparams != self->sym->traits[ti].m[mi].nparams) {
+        if (mprev->nparams != mcur->nparams) {
             continue;
         }
         same = 1;
-        for (k = 0; k < self->sym->traits[ti].m[mi].nparams; k++) {
+        for (k = 0; k < mcur->nparams; k++) {
             const char * a;
             const char * b;
-            const char * pa = (self->sym->traits[ti].m[j].ptype ? self->sym->traits[ti].m[j].ptype[k] : 0);
-            const char * pb = (self->sym->traits[ti].m[mi].ptype ? self->sym->traits[ti].m[mi].ptype[k] : 0);
+            const char * pa = (frontend_sym_MethodSig_has_params(mprev) ? frontend_sym_MethodSig_type_at(mprev, k) : 0);
+            const char * pb = (frontend_sym_MethodSig_has_params(mcur) ? frontend_sym_MethodSig_type_at(mcur, k) : 0);
             if (((!pa) || (!pb))) {
                 same = 0;
                 break;
@@ -5548,7 +5555,7 @@ static int trait_method_dup(struct frontend_parse_Parser * self, int ti, int mi,
         if ((!same)) {
             continue;
         }
-        if ((self->sym->traits[ti].m[j].is_index && self->sym->traits[ti].m[mi].is_index)) {
+        if ((mprev->is_index && mcur->is_index)) {
             continue;
         }
 {
@@ -5567,6 +5574,9 @@ static int trait_index_marker(struct frontend_parse_Parser * self, int ti, int m
     int mkcol;
     const char * key;
     const char * msg;
+    const char * tname;
+    const char * mname;
+    const char * decl;
     if (self->unit_is_map) {
         return 0;
     }
@@ -5574,6 +5584,9 @@ static int trait_index_marker(struct frontend_parse_Parser * self, int ti, int m
         return 0;
     }
     m = (&self->sym->traits[ti].m[mi]);
+    tname = self->sym->traits[ti].name;
+    mname = m->name;
+    decl = frontend_sym_MethodSig_type_at(m, 0);
     mkline = self->lex->tokline;
     mkcol = ((self->lex->tokstart - self->lex->lstart) + 1);
     m->is_index = 1;
@@ -5590,28 +5603,28 @@ static int trait_index_marker(struct frontend_parse_Parser * self, int ti, int m
         return tool_diag_ct_sem_error(nline, ncol, msg, self->mem->path);
     }
     want = ((strcmp(m->name, "get") == 0) ? 1 : ((strcmp(m->name, "set") == 0) ? 2 : (-1)));
-    if ((((want > 0) && (m->nparams == want)) && m->ptype[0])) {
-        key = frontend_type_type_key_text(m->ptype[0]);
+    if ((((want > 0) && (m->nparams == want)) && frontend_sym_MethodSig_has_params(m))) {
+        key = frontend_type_type_key_text(frontend_sym_MethodSig_type_at(m, 0));
         if ((!key)) {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
         for (j = 0; j < mi; j++) {
             const char * pk;
             prev = (&self->sym->traits[ti].m[j]);
-            if ((((!prev->is_index) || (prev->nparams != want)) || (!prev->ptype[0]))) {
+            if ((((!prev->is_index) || (prev->nparams != want)) || (!frontend_sym_MethodSig_has_params(prev)))) {
                 continue;
             }
             if (strcmp(prev->name, m->name) != 0) {
                 continue;
             }
-            pk = frontend_type_type_key_text(prev->ptype[0]);
+            pk = frontend_type_type_key_text(frontend_sym_MethodSig_type_at(prev, 0));
             if ((!pk)) {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
             }
             if (strcmp(pk, key) != 0) {
                 continue;
             }
-            msg = tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", self->sym->traits[ti].name, m->name, m->ptype[0]);
+            msg = tool_sh_ct_scratch_fmt("trait '%s' marks more than one indexed '%s' for key type '%s'", tname, mname, decl);
             return tool_diag_ct_sem_error(mkline, mkcol, msg, self->mem->path);
         }
     }
@@ -5623,14 +5636,19 @@ static int parse_trait_body(struct frontend_parse_Parser * self, int ti, int mi,
     int pi;
     const char * save_trait;
     const char * save_ret;
+    struct frontend_sym_MethodSig * sig;
     (void)(self);
     if (self->sup->__frontend_parse_supportops_vptr->push_scope(self->sup) != 0) {
         return (-1);
     }
+    sig = (&self->sym->traits[ti].m[mi]);
     pi = 0;
-    for (p = self->sym->traits[ti].m[mi].pnode; p >= 0; (p = self->arena->nodes[p].next, pi++)) {
-        if (((pi < self->sym->traits[ti].m[mi].nparams) && ((self->sym->traits[ti].m[mi].pann[pi] == 2) || (self->sym->traits[ti].m[mi].pann[pi] == 3)))) {
-            self->arena->nodes[p].aux = (char)(self->sym->traits[ti].m[mi].pann[pi]);
+    for (p = sig->pnode; p >= 0; (p = self->arena->nodes[p].next, pi++)) {
+{
+            int ann = ((pi < sig->nparams) ? frontend_sym_MethodSig_ann_at(sig, pi) : 0);
+            if (((ann == 2) || (ann == 3))) {
+                self->arena->nodes[p].aux = (char)(ann);
+            }
         }
         if ((!self->arena->nodes[p].text2[0])) {
             continue;

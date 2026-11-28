@@ -134,6 +134,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -1811,7 +1814,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                 int ba = args;
                                 int bai = 0;
                                 while (((ba > 0) && (bai < _self->sym->traits[bt].m[bmi].nparams))) {
-                                    if (check_refout_arg(_self, ba, _self->sym->traits[bt].m[bmi].pann[bai], _self->sym->traits[bt].m[bmi].ptype[bai]) != 0) {
+                                    if (check_refout_arg(_self, ba, frontend_sym_MethodSig_ann_at(&_self->sym->traits[bt].m[bmi], bai), frontend_sym_MethodSig_type_at(&_self->sym->traits[bt].m[bmi], bai)) != 0) {
                                         return (-1);
                                     }
                                     ba = _self->arena->nodes[ba].next;
@@ -2265,7 +2268,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                     }
 {
                         int ca;
-                        int pair_ok = (((mi < _self->sym->traits[t].nm) && (_self->sym->traits[t].m[mi].nparams == 2)) && strstr(_self->sym->traits[t].m[mi].ptype[1], "void *"));
+                        int pair_ok = (((mi < _self->sym->traits[t].nm) && (_self->sym->traits[t].m[mi].nparams == 2)) && strstr(frontend_sym_MethodSig_type_at(&_self->sym->traits[t].m[mi], 1), "void *"));
                         for (ca = args; ca >= 0; ca = _self->arena->nodes[ca].next) {
                             int is_cl = 0;
                             int clnode = (-1);
@@ -2285,7 +2288,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                 continue;
                             }
                             if ((((clnode >= 0) && pair_ok) && (mi < _self->sym->traits[t].nm))) {
-                                if (frontend_parse_closure_match(_self, (int)(_self->arena->nodes[clnode].num), _self->sym->traits[t].m[mi].ptype[0], 1, 1) != 0) {
+                                if (frontend_parse_closure_match(_self, (int)(_self->arena->nodes[clnode].num), frontend_sym_MethodSig_type_at(&_self->sym->traits[t].m[mi], 0), 1, 1) != 0) {
                                     return (-1);
                                 }
                                 continue;
@@ -2310,7 +2313,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                         int ma = args;
                         int mai = 0;
                         while (((ma > 0) && (mai < _self->sym->traits[t].m[mi].nparams))) {
-                            if (check_refout_arg(_self, ma, _self->sym->traits[t].m[mi].pann[mai], _self->sym->traits[t].m[mi].ptype[mai]) != 0) {
+                            if (check_refout_arg(_self, ma, frontend_sym_MethodSig_ann_at(&_self->sym->traits[t].m[mi], mai), frontend_sym_MethodSig_type_at(&_self->sym->traits[t].m[mi], mai)) != 0) {
                                 return (-1);
                             }
                             ma = _self->arena->nodes[ma].next;
@@ -4967,8 +4970,8 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
             {
                 np = self->sym->traits[a].m[b].nparams;
                 for (k = 0; ((k < np) && (k < 16)); k++) {
-                    fts[k] = self->sym->traits[a].m[b].ptype[k];
-                    anns[k] = (int)((unsigned char)(self->sym->traits[a].m[b].pann[k]));
+                    fts[k] = frontend_sym_MethodSig_type_at(&self->sym->traits[a].m[b], k);
+                    anns[k] = frontend_sym_MethodSig_ann_at(&self->sym->traits[a].m[b], k);
                 }
             }
         }

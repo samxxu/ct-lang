@@ -58,22 +58,25 @@ ABI 或 seed 不动点。每片按 card §7.2 验收：`CT_C_BOUNDARY=allow chec
 **R6（禁止 minify）**：不得为过线删空格/括号、合并语句、缩短命名、用宏藏结构、把多行压成一行。
 生成 C 可读性优先于行数；本规则不设“清零”目标，`target` 只是防增长。
 
-## 3 基线（2026-11-29，HEAD `cccb4c3a`）
+## 3 基线（S1a 起，`cccb4c3a`；下表为 S1c2 后的当前值）
 
 | 范围 | `all` | `code`（治理） | target |
 | --- | ---: | ---: | ---: |
-| `bootstrap/ct-ast/*.c`（73 文件） | 2,935 | **2,882** | ≤ 2,882 |
+| `bootstrap/ct-ast/*.c`（73 文件） | 2,930 | **2,877** | ≤ 2,877 |
 | `bootstrap/ct-ast/*.h`（75 文件） | 74 | **74** | ≤ 74 |
-| 全部生成 C（148 文件） | 3,009 | **2,956** | ≤ 2,956 |
+| 全部生成 C（148 文件） | 3,004 | **2,951** | ≤ 2,951 |
 
-> 上表是 **S1a 基线**。TSV 随每片按 R4 刷新：S1b 后 `.c` 为 all 2,934 / code **2,881**，
-> 合计 all 3,008 / code **2,955**（`Pkg.c` 115 → 114，target 同步下调）。
+> 上表是 **S1c2 后的当前值**（S1a 基线为 `.c` all 2,935 / code 2,882，合计 3,009 / 2,956），
+> TSV 随每片按 R4 刷新。S1b 后 `.c` 为 all 2,934 / code **2,881**，合计 all 3,008 /
+> code **2,955**（`Pkg.c` 115 → 114）；S1c2 后 `.c` 为 all 2,930 / code **2,877**，
+> 合计 all 3,004 / code **2,951**（`Symbols.c` 76 → 73、`Parser.c` 370 → 369，
+> target 同步下调）。
 
 前 12 个 `code` 超长行文件（完整 148 行见 TSV）：
 
 | 文件 | `all` | `code` | target |
 | --- | ---: | ---: | ---: |
-| `bootstrap/ct-ast/Parser.c` | 371 | 370 | 370 |
+| `bootstrap/ct-ast/Parser.c` | 370 | 369 | 369 |
 | `bootstrap/ct-ast/Expr.c` | 343 | 343 | 343 |
 | `bootstrap/ct-ast/Stmt.c` | 231 | 231 | 231 |
 | `bootstrap/ct-ast/EmitExpr.c` | 172 | 171 | 171 |
@@ -83,11 +86,11 @@ ABI 或 seed 不动点。每片按 card §7.2 验收：`CT_C_BOUNDARY=allow chec
 | `bootstrap/ct-ast/Pkg.c` | 115 | 115 | 115 |
 | `bootstrap/ct-ast/EmitDecl.c` | 88 | 87 | 87 |
 | `bootstrap/ct-ast/ExprTypeParse.c` | 86 | 85 | 85 |
-| `bootstrap/ct-ast/Symbols.c` | 77 | **76** | 76 |
 | `bootstrap/ct-ast/StmtMatch.c` | 74 | 73 | 73 |
+| `bootstrap/ct-ast/Symbols.c` | 74 | **73** | 73 |
 
 `Symbols.c` / `EmitExpr.c` 的冻结基线是 **76 / 171（`code`）**，与 card §6 E-V3-9b 的
-REV 结论一致。issue 与 card §7.1 写的 `54 / 159` 是更早的引用值；本 HEAD 实测为
+REV 结论一致；S1c2 把 `Symbols.c` 降到 **73**，`EmitExpr.c` 仍 171。issue 与 card §7.1 写的 `54 / 159` 是更早的引用值；本 HEAD 实测为
 76 / 171（`all` 77 / 172），按较严的实测值冻结，并在 SH-123 处置段登记这一差异。
 历史提交 `981f2ee9`、`233727d5`、`cbdf359c` 的 `Symbols.c` 也已是 75–76 行，
 `EmitExpr.c` 为 170–172 行，说明 54/159 不是本分支可达的计数口径。
@@ -198,8 +201,49 @@ grep -n 'ftab->rows\|vtab->rows\|sstack->rows\|stab->rows' selfhost/ct-ast/front
 除 L2063/L2069 这一对之外，其余 18 处都是“一个 `ensure_*_capacity` 只动一个行块”，
 不存在旧 D2 的“第二次 realloc 失败后并行块不同步”问题；转 `Vec<T>` 只会把 realloc
 调用搬进 `Vec`，不改错误路径与生成行为，因此本片不做，留作后续 D2 清理片的输入。
+**S1c2（§4.4）已把 L2063/L2069 这一对迁成 `Vec` 行块，该对残余清零。**
 
 **前后计数**：`realloc(` 全仓 87 → 87（本片 0 代码改动；三表 −9 见上表）；
 `snprintf(` 285 → 285；`code` 长行 `.c` 2,881 / `.h` 74 不变；发射 C 98,787 字节不变。
 门禁：`check-seed: OK`（两轮逐字节 + 手改负例红）、`CT_C_BOUNDARY=allow check-goldens-ast`
 25/25、`check-docs` OK、`g1/g6/g8` OK。
+
+### 4.4 S1c2：D2 `ptype` / `pann` 行块（2026-11-29）
+
+**改动**：`frontend/sym/Symbols.h.ct` 把 `MethodSig` 的两条并行数组
+`const char **ptype` + `char *pann`（以及容量字段 `pcap`）改成
+`struct MethParam { const char *type; char ann; }` 的 `Vec` 行块——
+`MethodSig.pset` 指向 `struct MethParamSet { Vec<struct MethParam> rows; }`，
+`nparams` 仍是 live count；`ensure_meth_param_capacity` 只按需 push 零行，
+原有 CAP_LIMIT / OOM / 越界消息不变，该表的两处 `realloc` 归零。
+
+- 布局：与 S8b R5 的 `FnParamSet` 同形；`MethParam` / `MethParamSet` 都非 pub，
+  只出现在本单元 `.c`，生成的 `Symbols.h` 只有前向声明（`Vec` 定义不进头）。
+- 行搬移只搬句柄：`traits` 或 `traits[ti].m` 增长时 memcpy 行只带走 `pset`
+  指针；泛型实例克隆先 detach 再逐行深拷贝（`fn_copy_row` 同形），替换只写
+  实例自己的行。
+- 读写点：新增 `MethodSig::type_at` / `ann_at` / `has_params` / `set_param`，
+  11 个源文件的 53 + 25 个引用站点改走访问器（issue 口径；其中 `MethodSig`
+  直接读写 45 + 21 处，其余为声明/注释同步）；原来的 `!m->ptype` /
+  `!m->ptype[0]` 空行判断由 `has_params()` 承接。
+- 语义：`nparams` 计数、容量上限与失败路径不变；参数顺序、`ref`/`out` 槽位与
+  诊断文本不变。
+
+**前后计数**：
+
+| 指标 | S1b 后 | S1c2 后 |
+| --- | ---: | ---: |
+| 全仓 `realloc(` | 87 | **85**（`Symbols` 20 → 18；该表 2 → 0） |
+| 全仓 `calloc(` | 52 | 53（每个 `MethParamSet` 一个） |
+| 全仓 `snprintf(` | 285 | 285 |
+| 源码 LOC（`selfhost/**/*.ct`） | 82,647 | 82,717（+70） |
+| `Symbols.h.ct` LOC | 3,857 | 3,922（+65） |
+| `bootstrap/ct-ast/Symbols.c` `code` 长行 | 76 | **73** |
+| `bootstrap/ct-ast/Parser.c` `code` 长行 | 370 | **369** |
+| 全部生成 C `code` / `all` | 2,955 / 3,008 | **2,951 / 3,004** |
+| 发射 C 行数（仅 `.c`） | 98,638 | 99,149（+511） |
+
+生成 C 的行为不变：`CT_C_BOUNDARY=allow check-goldens-ast` **25/25**（用户语料逐字节）、
+`check-seed` 两轮逐字节 + 手改负例红、`check-ast` 除本片同步校准的 `p88_metrics`
+live pin 外无新增失败（pin 更新后 9/0）。`bootstrap/**` 由 `gen-seed.sh` 重生成，
+未手改。

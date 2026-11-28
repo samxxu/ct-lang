@@ -128,6 +128,9 @@ struct frontend_sym_ScopeStack;
 struct Vec_int;
 struct frontend_sym_Closure;
 struct frontend_sym_MethAnn;
+struct frontend_sym_MethParam;
+struct frontend_sym_MethParamSet;
+struct Vec_frontend__sym__MethParam;
 struct frontend_sym_MethodSig;
 struct frontend_sym_Trait;
 struct frontend_sym_Field;
@@ -406,7 +409,7 @@ int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int 
             ft = self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, fi, k);
         }
         else {
-            ft = self->sym->traits[ti].m[mi].ptype[k];
+            ft = frontend_sym_MethodSig_type_at(&self->sym->traits[ti].m[mi], k);
         }
         if (((fi >= 0) && self->sym->__frontend_sym_symbolops_vptr->fn_pdim(self->sym, fi, k)[0])) {
             skip = 1;

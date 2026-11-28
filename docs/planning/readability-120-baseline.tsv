@@ -1,10 +1,10 @@
-# SH-123 120-column baseline (S1a cccb4c3a; refreshed at S1b 2026-11-29)
+# SH-123 120-column baseline (S1a cccb4c3a; refreshed at S1c2 2026-11-29)
 # scope: bootstrap/ct-ast/*.c and bootstrap/ct-ast/*.h (generated C; never hand-edited)
 # all  = awk 'length>120' (includes the one-line banner)
 # code = awk 'NR>1 && length>120' (excludes the banner on line 1)
 # target = freeze ceiling for code: a slice must not exceed it; lower it when a slice lowers the count
 file	all	code	target
-bootstrap/ct-ast/Parser.c	371	370	370
+bootstrap/ct-ast/Parser.c	370	369	369
 bootstrap/ct-ast/Expr.c	343	343	343
 bootstrap/ct-ast/Stmt.c	231	231	231
 bootstrap/ct-ast/EmitExpr.c	172	171	171
@@ -14,8 +14,8 @@ bootstrap/ct-ast/Lower.c	116	116	116
 bootstrap/ct-ast/Pkg.c	114	114	114
 bootstrap/ct-ast/EmitDecl.c	88	87	87
 bootstrap/ct-ast/ExprTypeParse.c	86	85	85
-bootstrap/ct-ast/Symbols.c	77	76	76
 bootstrap/ct-ast/StmtMatch.c	74	73	73
+bootstrap/ct-ast/Symbols.c	74	73	73
 bootstrap/ct-ast/ExprStaticType.c	71	70	70
 bootstrap/ct-ast/MapBuild.c	61	60	60
 bootstrap/ct-ast/ParseSupport.c	53	52	52

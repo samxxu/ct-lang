@@ -800,8 +800,8 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
         1 if a >= 0 && b >= 0 => {
             np = self->sym->traits[a].m[b].nparams;
             for (k = 0; k < np && k < 16; k++) {
-                fts[k] = self->sym->traits[a].m[b].ptype[k];
-                anns[k] = (int)(unsigned char)self->sym->traits[a].m[b].pann[k];
+                fts[k] = self->sym->traits[a].m[b].type_at(k);
+                anns[k] = self->sym->traits[a].m[b].ann_at(k);
             }
         }
         2 => {
@@ -2548,8 +2548,8 @@ impl ExprOps for Expr {
                                 int bai = 0;
                                 while (ba > 0 && bai < self->sym->traits[bt].m[bmi].nparams) {
                                     if (check_refout_arg(self, ba,
-                                            self->sym->traits[bt].m[bmi].pann[bai],
-                                            self->sym->traits[bt].m[bmi].ptype[bai]) != 0)
+                                            self->sym->traits[bt].m[bmi].ann_at(bai),
+                                            self->sym->traits[bt].m[bmi].type_at(bai)) != 0)
                                         return -1;
                                     ba = self->arena->nodes[ba].next;
                                     bai++;
@@ -3140,7 +3140,7 @@ impl ExprOps for Expr {
                             int ca;
                             int pair_ok = (mi < self->sym->traits[t].nm
                                            && self->sym->traits[t].m[mi].nparams == 2
-                                           && strstr(self->sym->traits[t].m[mi].ptype[1], "void *"));
+                                           && strstr(self->sym->traits[t].m[mi].type_at(1), "void *"));
                             for (ca = args; ca >= 0; ca = self->arena->nodes[ca].next) {
                                 int is_cl = 0, clnode = -1;
                                 if (self->arena->nodes[ca].kind == N_CLOSURE) {
@@ -3155,7 +3155,7 @@ impl ExprOps for Expr {
                                     && mi < self->sym->traits[t].nm) {
                                     if (closure_match(self,
                                             (int)self->arena->nodes[clnode].num,
-                                            self->sym->traits[t].m[mi].ptype[0], 1, 1) != 0)
+                                            self->sym->traits[t].m[mi].type_at(0), 1, 1) != 0)
                                         return -1;
                                     continue;
                                 }
@@ -3190,8 +3190,8 @@ impl ExprOps for Expr {
                             int mai = 0;
                             while (ma > 0 && mai < self->sym->traits[t].m[mi].nparams) {
                                 if (check_refout_arg(self, ma,
-                                        self->sym->traits[t].m[mi].pann[mai],
-                                        self->sym->traits[t].m[mi].ptype[mai]) != 0)
+                                        self->sym->traits[t].m[mi].ann_at(mai),
+                                        self->sym->traits[t].m[mi].type_at(mai)) != 0)
                                     return -1;
                                 ma = self->arena->nodes[ma].next;
                                 mai++;
