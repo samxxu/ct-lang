@@ -10,7 +10,7 @@
 | 状态 | verified |
 | 负责人 | DEV（译写/门禁）；EDITOR（编排/签收）；REV（抽查）；ARCH（术语英译） |
 | 处置证据 | 交付 `f79f76c5`（EN-0/EN-1，`issue/en0`；REV 核对的同树等价 `47bc07ae`，树 `1bdce13c`）、`b92dfc05`（EN-2，`issue/en2`；REV 同树等价 `6ce5756d`，树 `632c24ba`）；复核报告 [2026-11-29-doc-106-rev.md](../../docs/reviews/2026-11-29-doc-106-rev.md)（REV，非作者，EN-0/1/2 全过，DOC-106 判 `verified`，未过项 0，3 条非阻塞观察）；门禁末行 `check-docs: OK (3825 relative links …)`、`g1: OK (12 active phase cards: …)`、`g6: OK (329 issues; open=4 verified=308 …)`（原文见文末 EDITOR 签收段）；范围例外 O1：EN-2 为满足 §2.3 改了 3 份中文第 3 行切换行与 `README.en.md` 4 条链接，不改中文事实（见文末「范围例外」）；EDITOR 签收 2026-11-29（非作者，只落状态与证据） |
-| tag 前置 | **是**（所有者 2026-11-28 方案 B：tag 前做到入门层） |
+| tag 前置 | **是**（所有者 2026-11-28 方案 B：tag 前做到入门层；**2026-11-29 更新**：[DOC-107](doc-107-english-docs-reference-backlog.md) 的其余 7,854 行同样 tag 前完成，即全量 12,591 行） |
 | blocked-by | `tutorial.en.md` 依赖 [DOC-102](doc-102-tutorial-entry-structure.md)；`README.en.md` 归 [DOC-101](doc-101-readme-first-impression.md)。EN-0 与 `guide-for-c-programmers.en.md` 可立即开工 |
 
 ## 1 事实（已核实，2026-11-28）
@@ -58,7 +58,8 @@
 | EN-2 | 入门层 | `tutorial.en.md`(2,502)、`guide-for-c-programmers.en.md`(575)、`c-interop-semantics-matrix.en.md`(60，guide 的附录必须同批) | 3,137 | `tutorial.en.md` 须在 DOC-102 定稿后译；guide 及附录可随时 |
 | — | 根 README | `README.en.md` 完整镜像 | 727 | **归 DOC-101**，本 issue 不重复计工 |
 
-其余 7,854 行（spec / 实践 / 生态 / 工具）见 [DOC-107](doc-107-english-docs-reference-backlog.md)，**不阻塞 tag**。
+其余 7,854 行（spec / 实践 / 生态 / 工具）见 [DOC-107](doc-107-english-docs-reference-backlog.md)，
+**同属 tag 前置**（所有者 2026-11-29 更新：25 份全量英文在 v1.2.0 tag 前完成）。
 
 ## 4 EN-0 任务清单（其他批次全部依赖）
 
