@@ -47,7 +47,7 @@
 | 16 | `Box<T>` / `new` | §4.71 | §17 | [52_box_new](../../examples/52_box_new) | #16 | 已冻结 | 有 |
 | 17 | 用户类型下标协议 | §4.64 | §6.1（仅接口值） | [59_custom_subscript](../../examples/59_custom_subscript) | #24 | 已冻结 | 薄：tutorial 无固有协议专节 |
 | 18 | 常量键折叠 | §4.79 | —（无专节） | [70_const_key_fold](../../examples/70_const_key_fold) | #26 | 已冻结 | 薄：tutorial 无专节 |
-| 19 | 接口值下标 | §4.80 | §6.1 | [71_iface_subscript](../../examples/71_iface_subscript) | #27 | 已冻结 | 有 |
+| 19 | 接口值下标 | §4.80 | §6.1 | [71_iface_subscript](../../examples/71_iface_subscript) | #27 | 已冻结 | 薄：tutorial 仅 §6.1 |
 | 20 | 函子签名糖 `(A,B) => R` | §4.77 | —（无专节） | [66_functor](../../examples/66_functor) | #25 | 已冻结 | 薄：tutorial 无专节 |
 | 21 | `Str.print()` / `println()` | §4.78 | §22.1 | [48_string_steps](../../examples/48_string_steps) | #11、#12 | 已冻结 | 薄：matrix 无独立行 |
 | 22 | `c-boundary` 默认 strict | §1.2、§4.66 | §9.2、§9.3 | [55_c_boundary_shim](../../examples/55_c_boundary_shim) | — | 已冻结 | 薄：matrix 无 C 边界行 |

@@ -52,7 +52,7 @@
 | 链接数 | **79** |
 | 形态：行锚点 `#L…` | **75** 条（94.9%），**56** 个不同锚点 |
 | 形态：节锚点 | **4** 条，只有 2 个不同锚点：`#10-标准库std` ×2、`#11-命令行速查` ×2 |
-| 来源分布 | `issues/` 59、`docs/reviews/` 7、`docs/history/` 8、`battle/` 3、两个 README 2 |
+| 来源分布 | `issues/` 59、`docs/reviews/` 6 + `docs/std-catalog.md` 1、`docs/history/` 8、`battle/` 3、两个 README 2 |
 
 **Top 文件**（引用条数）：
 
@@ -78,9 +78,8 @@
    的标题文字必须原样留在某个文件里（或补 `<a id>`）。
 3. 结论：拆分前先做「行锚点 → 节锚点」的批量重指（或先决定哪些行锚点随历史冻结）、再拆文件；
    **不得先拆后补**（本 issue 不做拆分）。
-4. 附带影响：本次给这 13 份文档插 TOC 使目标行号整体下移，指向被改文档的入站行锚点共 **76 条**
-   （`issues/` 30、`docs/reviews/` 19、`docs/history/` 13、`battle/` 8、`check-docs` 的
-   `FRAGMENT_EXEMPT` 6）。它们都是「当时行号」的记录，按历史不改写；`check-docs` 只校验范围，
+4. 附带影响：本次给这 13 份文档插 TOC 使目标行号整体下移，指向被改文档的入站行锚点共 **70 条**
+   （`issues/` 30、`docs/reviews/` 19、`docs/history/` 13、`battle/` 8；`FRAGMENT_EXEMPT` 的 6 条不指向这 10 份文档）。它们都是「当时行号」的记录，按历史不改写；`check-docs` 只校验范围，
    仍绿。tutorial 本次**未改**，DOC-102 动手时同样会面对这批行号。
 
 ## 4. 本 issue 已落的低风险结构修复
