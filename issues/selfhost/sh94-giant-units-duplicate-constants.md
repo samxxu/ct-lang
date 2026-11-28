@@ -178,3 +178,28 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
   （`sh94_split_check --baseline c4cbc1cf`；`p85_inventory.py cycles`）。
 - **定位**：`tools/sh94_slice_audit.py` 不是新门禁，不改变 `check-ast` 的通过条件；
   它把设计表变成可复跑的只读断言，防止后续把整组方法又内联回宿主而无人发现。
+
+### S2c：Stmt / Emitter 切片（C1–C5 / D1–D3）
+
+- **审计结论：已在 v1-PH-2 S1a-1 落盘，本片无代码改动、不重复搬移。**
+- `tools/sh94_slice_audit.py` 扩展到 C1–C5 与 D2 → D1 → D3：20 片共 **109** 个方法
+  全部唯一、均为 trait-impl 方法、且落在 design 指定单元；宿主 `StmtOps` 剩 8 个、
+  `EmitOps` 剩 4 个（`emit_program` / `emit_unit` / `fail` / `fail_from`），与
+  design §4.4 / §4.5 的“剩余”表一致。
+  ```console
+  $ python3 tools/sh94_slice_audit.py --host-residual
+  ...
+  C5  7 /7  StmtUninit.h.ct
+  D1  5 /5  EmitHoist.h.ct
+  D2  4 /4  EmitInvariant.h.ct
+  D3  4 /4  EmitInit.h.ct
+  host ExprOps  ok (17 method(s), design says 17)
+  host StmtOps  ok (8 method(s), design says 8)
+  host EmitOps  ok (4 method(s), design says 4)
+  sh94_slice_audit: 20 slice(s), 109 method(s) in place
+  ```
+- 执行顺序与 design §4.5.1 一致：D2 `df99743b` → D1 `bfdb90c9` → D3 `c1f07558`；
+  C 片 `4c701645`(C1) → `be139306`(C2) → `609ff6bf`(C3) → `44af388d`(C4) →
+  `dd9239ff`(C5)，均为 `1e80004e` 的祖先。
+- **判据**：本片无源码改动 → 函数体多重集与父提交 `7c47a8e1` 一致、无新环、
+  生成物/seed 不变；`check-docs` 与 `g0/g1/g6/g8` 绿。

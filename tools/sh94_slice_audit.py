@@ -14,9 +14,10 @@ It checks, for every slice in the table below:
     function -- the split moved whole `impl` blocks;
   * it lives in the unit the design table names.
 
-The table is split by card §7.1: this file's S2b table covers A1-A7 / B1-B5;
-the S2c slice appends C1-C5 and D2 -> D1 -> D3. `--host-residual` also prints
-how many methods stayed in `ExprOps` (the design's "remaining" table says 17).
+The table is split by card §7.1: S2b covers A1-A7 / B1-B5 (first commit), S2c
+adds C1-C5 and D2 -> D1 -> D3. `--host-residual` also prints how many methods
+stayed in each host; the design's "remaining" tables expect 17 / 8 / 4 for
+`ExprOps` / `StmtOps` / `EmitOps`.
 
 Usage: python3 tools/sh94_slice_audit.py [--root R] [--host-residual]
 Exit: 0 every slice is in place, 1 a method is missing / duplicated / moved.
@@ -75,8 +76,37 @@ _add("B5", PARSE + "ExprStaticType.h.ct",
       "container_addr_check", "brace_arg_ok", "parse_array_dims",
       "next_is_type_name", "tok_is_type_name", "offsetof_ahead",
       "fnptr_field", "const_ok"])
+# --- S2c: StmtOps split (design §4.4) and Emitter D1-D3 (design §4.5.1) -----
+_add("C1", PARSE + "StmtMatch.h.ct",
+     ["match_ahead", "parse_match", "expr_match_ahead", "parse_match_expr"])
+_add("C2", PARSE + "StmtLoop.h.ct",
+     ["loop_ahead", "parse_loop", "foreach_ahead", "parse_foreach",
+      "range_init_ahead", "parse_range_init"])
+_add("C3", PARSE + "StmtSwitch.h.ct",
+     ["parse_switch_body", "parse_case_value", "parse_label", "label_ahead",
+      "label_find", "parse_named_label", "parse_goto"])
+_add("C4", PARSE + "StmtControl.h.ct",
+     ["missing_return_check", "stmt_terminates", "body_has_jump", "func_begin",
+      "func_end"])
+_add("C5", PARSE + "StmtUninit.h.ct",
+     ["u_reset", "u_add", "u_mark_lvalue", "u_scan", "uninit_check", "del_base",
+      "del_take"])
+# D ran D2 -> D1 -> D3 (§4.5.1); the id still names the method group, not the
+# order.
+_add("D2", EMIT + "EmitInvariant.h.ct",
+     ["invariant_check", "invariant_scan", "invariant_edge",
+      "invariant_temp_check"])
+_add("D1", EMIT + "EmitHoist.h.ct",
+     ["expr_unstable", "hoist_rvalue", "hoist_scan", "emit_hoists",
+      "hoist_expr"])
+_add("D3", EMIT + "EmitInit.h.ct",
+     ["emit_raw_init", "emit_range_init", "emit_brace_init",
+      "emit_map_brace_init"])
+
 HOSTS = {
     "ExprOps": (PARSE + "Expr.h.ct", 17),
+    "StmtOps": (PARSE + "Stmt.h.ct", 8),
+    "EmitOps": (EMIT + "Emitter.h.ct", 4),
 }
 
 
