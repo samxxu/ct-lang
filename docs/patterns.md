@@ -1,5 +1,11 @@
 # 设计模式在 Ct 里的写法
 
+> 中文
+>
+> **适用版本**：当前主线 **ct-ast**（版本以 `ct -v` 为准；不在此固定版本号）。
+>
+> **v1.2 新特性入口**：常量键折叠 I1、接口值下标 I2 与 `print` / `println` 的模式写法见 §8。
+
 > 目的：验证「OO 所需的语言特性已经齐了」。Ct 不为设计模式新增语言特性——
 > `trait` / `impl`、接口值 / 数组 / 字段、组合、`namespace` / `import`、`map`、
 > `own` / `Drop` 这些机制一旦确立，就足够表达模式的主干。
@@ -16,6 +22,7 @@
 - [5 父子结构（树）](#5-父子结构树)
 - [6. `kind` 判别改写成穷尽 `match`](#6-kind-判别改写成穷尽-match)
 - [7. 句柄与借用视图选型](#7-句柄与借用视图选型)
+- [8. v1.2 新特性的模式写法](#8-v12-新特性的模式写法)
 
 ## 1. 可运行的验证
 
@@ -115,6 +122,7 @@ struct Node {                 /* ct: allow-cycle */
 struct 里，`switch` 靠人保证覆盖：
 
 ```ct
+/* C 风格旧写法（对照）：手写 kind 判别 + switch */
 enum OldKind { K_NUM, K_ADD };
 
 struct OldNode {
@@ -187,3 +195,11 @@ int eval(Node *n)
 | 写回调用方 | `out T` / `ref T` | 出参用 `out`（定值分析），读写用 `ref`；不要裸出参指针 | `idioms.md` |
 | 单个堆对象 | `Box<T>` | 跨函数持有才 Box；栈上值够用就别 Box | `idioms.md` |
 | 指针 | `T *` | 只在 shim / MMIO / extern 与逃生层；应用层先想 `Str` / 切片 / `Box` | `idioms.md` |
+
+## 8. v1.2 新特性的模式写法
+
+| 场景 | 写法 | 一行判据 | 权威 |
+| --- | --- | --- | --- |
+| 读用户 struct 的字面量字段 | `p["x"]`（I1 编译期折成 `p.x`） | 非指针 struct 值 + 单个字面量键；字段与 `get` 并存是歧义硬错；写形态不折叠 | [language-spec §4.79](language-spec.md) |
+| 接口值按键访问 | `s[k]` / `s[k] = v`（I2） | trait 的 `get` / `set` 标 `index`；具体类型仍只认固有 `impl`，不新增 vtable 槽 | [language-spec §4.80](language-spec.md) |
+| 字符串输出 | `Str.println()` / `String.println()` | 字节语义、零分配、不经过 `cstr()`；交给 C 的 `%s` 时才用 `cstr()` | [language-spec §4.78](language-spec.md) |

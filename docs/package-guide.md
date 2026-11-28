@@ -2,7 +2,7 @@
 
 > 中文
 >
-> 状态：v1（Phase 18.1 初稿，2026-11-02；2026-11-21 按 v0.88.1 复核）。工具实现见
+> 状态：v1（Phase 18.1 初稿，2026-11-02；2026-11-21 按 v0.88.1 复核；2026-11-28 按 v1.2.0 补 `c-boundary` / `leaks` 与 D-032 包根口径）。工具实现见
 > [`selfhost/ct-ast/tool/pkg/`](../selfhost/ct-ast/tool/pkg/)；binding 写法见
 > [test/bindings/README.md](../test/bindings/README.md)；首批官方包见
 > [phase18.md](phases/v0-PH-18/card.md) 的 18.3–18.5。
@@ -117,7 +117,9 @@ S1 起 `publisher` + `ns-root` 是 store 与 lock v2 的必填身份；写 `ns-r
 **v1.2 起缺键即 strict**：新包写 `c-boundary = strict` 是显式声明，旧包在 `ct migrate` 时自动获得
 `c-boundary = allow`（见语言规范 §4.66、本文 §8）。
 
-`leaks` 由 `ct build` / `ct compile` / `ct check` 读取（语言规范 §4.72）：`error` 时本包的
+**包根覆盖子树（D-032）。** `c-boundary` 与 `leaks` 共用同一套作用域：从单元所在目录**向上**找最近的 `ct.pkg`，该 manifest 即单元所属包的包根，其键作用于整棵子树；向上查找止于单元的**所属根**（`-I` 根或内置层根），不越过、不走到文件系统根。子目录自带 `ct.pkg` 时**以最近者为准**，父包的键不外溢到子包；找不到 manifest 或键时 `c-boundary` 为 strict、`leaks` 为 warn。内置层 `lib/core/ct.pkg` 因此覆盖含 `utf16/` 的整棵子树；`selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg` 是仓库内仅有的两处显式 `allow`，不是路径特判。消费者默认仍是 strict（[D-032](decisions/D-032.md)、[language-spec §4.66](language-spec.md)）。
+
+`leaks` 由 `ct build` / `ct compile` / `ct check` 读取，与 `c-boundary` 同源解析（D-032；包根覆盖子树，父键不外溢；语言规范 §4.72）：`error` 时本包的
 `potential leak` 诊断与 `Box<X>` 字段直接环告警升为构建失败，写任何 `.c` 之前退出；缺键、
 未知值与旧包保持 `warn`。它不改变 `c-boundary`，也不改 `--debug-leaks` 的语义。
 
@@ -269,7 +271,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 
 ## 7. 现状契约与陷阱（改契约前必读）
 
-> 本节记录 **`ct v0.88.1` 的真实行为**（2026-11-21 复核）。机制来源见
+> 本节记录 **`ct v0.88.1` 的真实行为**（2026-11-21 复核）；2026-11-28 按 v1.2.0 增补 D-032 包根口径，其余条目未重测。机制来源见
 > [提案](proposals/ct-pkg-shared-store.md) 与 [需求定稿](planning/ct-pkg-shared-store-requirements.md)；
 > 早期版本的差异只在 §8 的兼容期成立。
 

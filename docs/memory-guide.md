@@ -6,6 +6,8 @@
 > `String` / `Str` / `Box<T>` / `Vec<T>` / ADT）。本文保留 `own` / `borrow` / `Drop` 的
 > 指针层模型，主要面向逃生层、旧代码与自定义分配器。
 >
+> **v1.2 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，零分配、不经过 `cstr()`）；读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项属句柄层与语法层，本文仍只讲 `own` / `borrow` / `Drop` 的指针层。
+>
 > **适用版本**：当前主线 **ct-ast**（`selfhost/ct-ast/main.ct`，版本号见 `ct -v`，不在此固定）。冻结的 L2 只作回归对照；
 > 凡两者行为不同的地方，下文单独标注。
 > **配套**：[language-spec](language-spec.md) §4.9（AutoDrop）与 §4.40（`borrow`）、[tutorial](tutorial.md) 第 8 节、
@@ -164,6 +166,7 @@ int main(void)
 ## 5. 场景四：借来的指针 → 什么都别做
 
 ```c
+/* C 对照：借来的指针，不拥有 */
 struct Context { struct Buffer *buf; };   /* 只是引用，不拥有 */
 
 void render(struct Context *ctx)
@@ -202,6 +205,7 @@ int handle(void)
 ### 5.2 唯一要防的：指针流进比当前作用域活得更久的地方
 
 ```c
+/* C 对照：全局存指针，寿命失控 */
 Request *g_last;                    /* 全局，活得比谁都长 */
 
 void store(Request *r)
@@ -226,6 +230,7 @@ int handle(void)
 ### 5.3 长生命周期对象：先建好，只借用
 
 ```c
+/* C 对照：长寿命全局，只借用 */
 static Logger g_logger;            /* 程序启动时建好，从不释放 */
 
 void handle(void)
@@ -323,6 +328,7 @@ int main(void)
 ### 7.3 共享型工厂：调用方什么都不做
 
 ```c
+/* C 对照：共享型工厂，只借出、不移交 */
 struct Conn *conn_get(const char *host)   /* 从池里取，可能是复用的 */
 {
     struct Conn *c = pool_lookup(host);
@@ -354,6 +360,7 @@ Ct 目前没有语法区分 own / borrow，所以**工厂的两类必须靠命�
 头文件里再补一句注释，双重保险：
 
 ```c
+/* C 对照：移交型工厂，caller owns */
 struct Conn *conn_open(const char *h);   /* caller owns */
 struct Conn *conn_get(const char *h);    /* borrowed, do not free */
 ```

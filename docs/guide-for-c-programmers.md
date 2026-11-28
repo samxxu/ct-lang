@@ -4,9 +4,10 @@
 >
 > **适用版本**：当前主线 **ct-ast**（版本号见 `ct -v`）。
 >
-> **核对基线：v0.88.3**（v0-PH-78 `ref`/`out`、v0-PH-79 切片、v0-PH-80 String/Str、
-> v0-PH-81 `Box`/`new`、v0-PH-84 ADT/`match` 均已落地；SH-116 后 `Box<T>` 的单文件
-> `ct build` 可用）。旧版本行为不同之处，以 [language-spec](language-spec.md) 为准。
+> **核对基线：v1.2.0**（v0-PH-78 `ref`/`out`、v0-PH-79 切片、v0-PH-80 String/Str、
+> v0-PH-81 `Box`/`new`、v0-PH-84 ADT/`match` 均已落地；v1.2 的 I1 / I2 / `println`
+> 见上方「v1.2 新特性入口」；SH-116 后 `Box<T>` 的单文件 `ct build` 可用）。旧版本行为不同之处，
+> 以 [language-spec](language-spec.md) 为准。
 >
 > **读者假设**：熟悉 C 的 `malloc`/`free`、指针、数组衰减。不需要任何其他语言背景。
 >
@@ -16,6 +17,8 @@
 > （`String` / `Str` / `Box<T>` / `Vec<T>` / `Map<K,V>` / ADT）的心智模型；
 > memory-guide 讲 `own` / `borrow` / `Drop` 的指针层（逃生层与旧模型）。
 > 新代码优先按本文选型；落到逃生层时再看 memory-guide。
+>
+> **v1.2 新特性入口**：`Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，字节语义、零分配，替代 `printf("%s", cstr())`）、常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）、接口值下标 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项不改变本文的 C-first 定位：新代码仍先读 [idioms](idioms.md) 与 [tutorial](tutorial.md)，只有落到 C 边界时才用本文的指针口径。
 
 ---
 
@@ -76,6 +79,7 @@ String greet(Str name)
 **数组：长度跟指针走**
 
 ```c
+/* C 对照：长度另传，指针与长度靠调用方约定 */
 int sum(const int *a, int n)
 {
     int total = 0;
@@ -96,6 +100,7 @@ int sum(int[] a)
 **出参：意图写在签名里**
 
 ```c
+/* C 对照：裸出参指针，调用方猜是否写回 */
 void inc(int *x)
 {
     (*x) = (*x) + 1;
@@ -112,6 +117,7 @@ void inc(ref int x)
 **单对象堆分配：句柄代替裸指针**
 
 ```c
+/* C 对照：malloc + free 配对 */
 struct Point *p = malloc(sizeof *p);
 p->x = 3;
 p->y = 4;
@@ -129,6 +135,7 @@ p.release();
 **多形态：`match` 代替 `kind + switch`**
 
 ```c
+/* C 对照：手写 kind 判别 + switch */
 enum Kind { KIND_TEXT, KIND_EMPTY };
 struct Msg { enum Kind kind; char *text; };
 
@@ -234,7 +241,7 @@ v1.1 起这类来源在 `Vec` / `Option` / ADT 负载 / 全局报
 **场景一：字符串参数与解析（最高频）**
 
 ```c
-/* C */
+/* C 对照 */
 int parse_int(const char *s, int *out);
 parse_int("42", &v);           /* strlen 内部现算；s 可能是悬垂的，没人查 */
 ```
@@ -331,6 +338,7 @@ struct Config {
 C 里你手写：
 
 ```c
+/* C 对照：手写 tagged union，漏分支由人保证 */
 struct Shape {
     enum { CIRCLE, RECT, EMPTY } tag;
     union { struct { int r; } circle; struct { int w, h; } rect; } u;

@@ -1,6 +1,6 @@
 # 分发产物：`ct-linux-x64.tar.gz`
 
-> 中文 · v0-PH-83（v0.83.2）· 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
+> 中文 · 产物格式自 v0-PH-83 起 · **当前版本 1.2.0** · 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
 
 每个 MINOR 发布一份 Linux x64 产物，供 `ct-pkg/index` 的 CI 与不装源码的用户钉版本使用。
 产物**不入 git**（`dist/` 在 `.gitignore`）；发布时上传到 GitHub Release 的稳定 URL。
@@ -26,8 +26,13 @@ ct
 ctc
 $ tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
 $ /tmp/ct-dist/ct -v
-ct v0.83.2
+ct v1.2.0
 ```
+
+版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.2.0`），随发布版本变化；示例里的
+`v1.2.0` 只是当前值，不是固定契约。**`.sha256` 的具体 hex 不写进文档**：每次发布由
+`selfhost/make-dist.sh` 重新生成，以最终 `dist/ct-linux-x64.tar.gz.sha256` 与 Release 资产为准；
+本文只给 `<hex>` 占位与校验方法，不复制会过期的摘要。
 
 安装形态沿用单入口约定：把 `ct` 放进 `~/.local/bin`，`ctc` 是同一二进制的兼容别名
 （`ln -s ct ctc`，tar 里已经是符号链接）。**不是**多文件运行时，也没有动态依赖。
@@ -74,7 +79,7 @@ $ curl -fsSL https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/bus
     -o .temp/ph83/linux/busybox
 
 $ sh selfhost/run-linux-binary.sh dist-ct/ct -v
-ct v0.83.2
+ct v1.2.0
 ```
 
 需要 `qemu-system-x86_64`、`cpio`、`gzip`；缺任一项时脚本退出 77（skip），不伪装成功。
@@ -90,7 +95,7 @@ ok   the tarball contains ct and ctc only
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
-ok   unpacked ct -v prints 'ct v0.83.2'
+ok   unpacked ct -v prints 'ct v1.2.0'
 p83_dist: OK
 ```
 

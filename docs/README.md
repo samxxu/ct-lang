@@ -12,50 +12,78 @@
 
 ## 目录
 
-- [从哪读起](#从哪读起)
-- [生态：先复用，别重写](#生态先复用别重写)
-- [计划与台账](#计划与台账)
+- [1.2 新特性入口](#12-新特性入口)
+- [第一次使用](#第一次使用)
+- [查语法](#查语法)
+- [迁移](#迁移)
+- [内部](#内部)
 - [文档约定（由 `test/docs/check-docs.py` 校验）](#文档约定由-testdocscheck-docspy-校验)
 
-## 从哪读起
+## 1.2 新特性入口
+
+v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例和术语落点；细节以
+[language-spec](language-spec.md) 为准，样例清单见 [../examples/README.md](../examples/README.md)。
+
+| 特性 | 规范 | 样例 | 术语 / 入口 |
+| --- | --- | --- | --- |
+| 常量键折叠（I1）：`p["x"]` → `p.x` | [§4.79](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary 常量键折叠](glossary.md#1-语言构造) |
+| 接口值下标（I2）：`s[k]` / `s[k] = v` | [§4.80](language-spec.md#480-接口值下标v12--d-034仅-ct-ast) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`](glossary.md#1-语言构造) |
+| `Str` / `String` 的 `print` / `println` | [§4.78](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.md#1-ct-是构建在-c-之上的语言不是-c-超集) |
+| 模式扩展 S4 / S5、泛型 ADT S6 | [§4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.md) 第 18 章 |
+| 函子签名糖 `(A,B) => R` | [§4.77](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.md#11-首选--避免速查) |
+| `U16String` / `U16Str` | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1](glossary.md#1-语言构造) |
+| C 边界默认 strict、包根覆盖子树（D-032） | [§4.66](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2](package-guide.md#2-ctpkg-的键) |
+| 类型检查默认 `error`（`--check-level` 可降级） | [§4.53](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4](patterns.md#4-边界不是缺口是取舍) |
+
+## 第一次使用
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
-| [tutorial.md](tutorial.md) | 逐章入门：核心范式（字符串 → factory → trait 对象 → 接口链）→ 安装 → 派发 → 模块 → 内存 → `map` → 可选链 / `ref`·`out` / `Box` / ADT·`match` / `String`·`Str` / 切片，附命令行速查与常见坑 | 第一次使用 |
-| [guide-for-c-programmers.md](guide-for-c-programmers.md) | 给 C 程序员的内存心智模型：`String`/`Str`、切片、`ref`/`out`、`Box`、ADT/`match`、残余风险 | 从 C 迁移到 Ct |
-| [c-shim-contract.md](c-shim-contract.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
-| [c-interop-semantics-matrix.md](c-interop-semantics-matrix.md) | guide 附录：C 互操作语义矩阵，14 项逐项给 Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据 | 查一条 C 写法走哪条边界 |
-| [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
+| [tutorial.md](tutorial.md) | 逐章入门：安装与第一个程序 → 方法派发 → 接口多态 → 模块 → 内存 → `map` / bindings（C 互操作作为后置专章）→ `std`；附命令行速查与常见坑 | 第一次使用 |
+| [idioms.md](idioms.md) | Ct 惯用优先级：所有权分层、String/Str、切片、ref/out、ADT、遍历、泄漏；附录 briefing 带 spec 节号 | 写代码前定选型；给编码助手喂压缩事实 |
+| [llm-guide.md](llm-guide.md) | 面向 LLM / 代理的固定决策顺序与硬规则 | 写任何 Ct 代码前 |
+| [std-catalog.md](std-catalog.md) | `std` 16 个模块的用途、入口 `import`、完整 API 在哪 | 要用容器 / 字符串 / 文件 / UTF-8 / arena / test |
+| [ct-pkg.md](ct-pkg.md) | ct-pkg 四个角色：编译器 / std / 平台包 / 索引 | 判断一个能力该由谁提供 |
+
+## 查语法
+
+| 文档 | 内容 | 何时读 |
+| --- | --- | --- |
 | [language-spec.md](language-spec.md) | `.ct` 的语法与展开规则、命名契约、容量上限、明确不支持 | 想知道「这条写法展开成什么 C」 |
+| [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
 | [glossary.md](glossary.md) | 术语表：项目名、语言构造、内部符号 | 读文档遇到生词 |
-| [vision.md](vision.md) | 定位、设计原则与生态策略 | 想知道「为什么这样设计」 |
-| [architecture.md](architecture.md) | 编译器内部结构与关键算法 | 改编译器 |
-| [design/lowering-invariants.md](design/lowering-invariants.md) | 发射前 lowering 不变量：清理边、errdefer、临时物化、可机械检查子集与剩余项（SH-111） | 改发射器 / 排查临时值与清理边 |
 | [diagnostics/codes.md](diagnostics/codes.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
 | [polymorphism.md](polymorphism.md) | 接口多态与派发 | 设计对象协作 |
 | [construction.md](construction.md) | 对象构造语义（vptr 由谁、何时写入） | 排查构造期问题 |
 | [patterns.md](patterns.md) | 设计模式在现有特性下的写法 | 判断「要不要新增语言特性」 |
 | [memory-guide.md](memory-guide.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
-| [package-guide.md](package-guide.md) | 包作者指南：`ct.pkg` 键、`ns-root`、`ct install` / `ct build` 行为、常见失败 | 编写或消费一个包 |
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
 | [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |
+| [package-coding-conventions.md](package-coding-conventions.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
+| [ct-pkg-index.md](ct-pkg-index.md) | 索引的六字段现行形态、旧五字段兼容、信任边界与发布入口 | 加包、查索引、判断可信度 |
 
-## 生态：先复用，别重写
+## 迁移
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
-| [idioms.md](idioms.md) | Ct 惯用优先级：所有权分层、String/Str、切片、ref/out、ADT、遍历、泄漏；附录 briefing 带 spec 节号 | 写代码前定选型；给编码助手喂压缩事实 |
-| [llm-guide.md](llm-guide.md) | 面向 LLM / 代理的固定决策顺序与硬规则 | 写任何 Ct 代码前 |
-| [std-catalog.md](std-catalog.md) | `std` 16 个模块的用途、入口 `import`、完整 API 在哪 | 要用容器 / 字符串 / 文件 / UTF-8 / arena / test |
-| [ct-pkg.md](ct-pkg.md) | ct-pkg 四个角色：编译器 / std / 平台包 / 索引 | 判断一个能力该由谁提供 |
-| [ct-pkg-index.md](ct-pkg-index.md) | 索引的六字段现行形态、旧五字段兼容、信任边界与发布入口 | 加包、查索引、判断可信度 |
-| [package-guide.md](package-guide.md) | 包作者指南：清单键、`ns-root`、`ct install` | 发布或消费一个包 |
-| [package-coding-conventions.md](package-coding-conventions.md) | 包编码通用条款 CG-1…CG-7：命名、对象式调用、能力寄生、三层模型、资源与错误处理、映射唯一实现 | 设计或评审一个包的公开 API |
+| [guide-for-c-programmers.md](guide-for-c-programmers.md) | 给 C 程序员的内存心智模型：`String`/`Str`、切片、`ref`/`out`、`Box`、ADT/`match`、残余风险；每个 C 对照块后给对应 Ct 写法 | 从 C 迁移到 Ct |
+| [c-shim-contract.md](c-shim-contract.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
+| [c-interop-semantics-matrix.md](c-interop-semantics-matrix.md) | guide 附录：C 互操作语义矩阵，14 项逐项给 Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据 | 查一条 C 写法走哪条边界 |
+| [package-guide.md](package-guide.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败 | 编写、消费或迁移一个包 |
+
+## 内部
+
+| 文档 | 内容 | 何时读 |
+| --- | --- | --- |
+| [vision.md](vision.md) | 定位、设计原则与生态策略 | 想知道「为什么这样设计」 |
+| [architecture.md](architecture.md) | 编译器内部结构与关键算法 | 改编译器 |
+| [design/lowering-invariants.md](design/lowering-invariants.md) | 发射前 lowering 不变量：清理边、errdefer、临时物化、可机械检查子集与剩余项（SH-111） | 改发射器 / 排查临时值与清理边 |
+| [dist.md](dist.md) | Linux x64 分发产物：内容、构建、验收与已知边界 | 发布或校验二进制产物 |
 
 > `proposals/` 下的文档是**提案**，不是现状；现状以本表与 language-spec / package-guide /
 > ct-pkg-index 为准。索引没有签名，pin / 签名未落地前不要声称可信。
 
-## 计划与台账
+### 计划与台账
 
 | 文档 | 内容 |
 | --- | --- |
@@ -134,7 +162,7 @@
    [check-docs.py](../test/docs/check-docs.py) 的 `FRAGMENT_EXEMPT`，新增死锚点仍会红。
    路径豁免：`docs/history/reports/**` 里指向当时存在、现已删除的
    `selfhost/ast/**` 与 `selfhost/src/**` 的链接（历史快照，正文不改写）。
-3. **版本标记**：`README.md` 与本文出现的 `vX.Y.Z` 必须是当前版本（取自 `selfhost/l0/ctc.c` 的 `CTC_VERSION`）。
+3. **版本标记**：`README.md` 与本文出现的 `vX.Y.Z` 必须是当前版本（取自 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`）。
    历史版本只出现在 [history/phase-log.md](history/phase-log.md) 的版本记录与 [history/](history/README.md)。
 4. **门禁条数**：`README.md`、本文与 [glossary.md](glossary.md) 写出的硬门禁条数必须等于
    `selfhost/check-all.sh` 实际运行的条数（当前共 8 道硬门禁）。

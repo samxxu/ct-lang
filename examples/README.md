@@ -1,9 +1,10 @@
 # examples —— 示例索引
 
 每个目录是一份可运行的小程序，覆盖 `ct` 的一类能力；唯一例外是 `49_socket`（文档型样例，
-std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**impl / vtable**、
+std 侧 API 尚未落地，不进编译与运行门禁）。按能力分组：**impl / vtable**、**块级清理**、
 **类型宿主（type host）**、**闭包**、**loop 语义**、**数组初值与泛型**、
-**新句柄层与新特性（ref/out、切片、Box/new、ADT/match、模式扩展、泛型 ADT、可选链 `?.`）**。
+**新句柄层与新特性（ref/out、切片、Box/new、ADT/match、模式扩展、泛型 ADT、U16、常量键折叠、接口值下标）**、
+**近相能力**、**网络（文档型）**，以及**巡礼 / C 超集**两个目录级样例集。
 
 ## 目录
 
@@ -16,6 +17,7 @@ std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**imp
 - [新句柄层与新特性（ref/out、切片、Box/new、ADT/match 等）](#新句柄层与新特性refout切片boxnewadtmatch模式扩展泛型-adtu16常量键折叠接口值下标)
 - [近相能力（TEST-23）](#近相能力test-23)
 - [网络（文档型）](#网络文档型)
+- [巡礼与 C 超集（目录级）](#巡礼与-c-超集目录级)
 - [门禁归属说明](#门禁归属说明)
 
 ## impl / vtable
@@ -32,9 +34,8 @@ std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**imp
 | `06_iface_field` | 接口值字段（自动装箱）与指向接口值的指针字段（`Node *node` + `w.node->show()`）并排对比 | 无 | 同上 |
 | `41_runtime_checks` | `ct build --runtime-checks` 的安全路径：正常接口派发输出不变；空 vtable 的 abort 由 `test/ast/219_runtime_guard` 覆盖 | ct-ast（`--runtime-checks`） | `check-ast.sh` |
 | `07_dialect` | 注释里的 DSL 经 `ct-dialects/` 插件展开成纯 Ct，编译器零感知 | 插件（目录内自带） | 同上（`test/run.sh` 的 dialect 层） |
-| `08_map_binding` | `map trait ... for instance`：绑定一个改不动的全局实例并装箱；另带 `src/type_bridge/` 子包演示 `map ... for type` 的指针别名宿主 | ct-ast（`map`）；子包需 `ct build` 多单元 | `test/run.sh`（instance 单文件）+ `check-ast.sh` + `check-warnings.sh`（instance 单文件）+ `check-warnings.sh` 的 src-layout build 段 |
+| `08_map_binding` | `map trait ... for instance`：绑定一个改不动的全局实例并装箱；另带 `src/type_bridge/` 子包演示 `map ... for type` 的指针别名宿主（`pub type FileHandle = struct ct_file *;` + 消费端 `f.read()`） | ct-ast（`map`）；子包需 `ct build` 多单元 | `test/run.sh`（instance 单文件）+ `check-ast.sh` + `check-warnings.sh`（instance 单文件）+ `check-warnings.sh` 的 src-layout build 段 |
 | `09_callback` | 容器回调约定：档① 手写 `(fn, env)` 对；档② `=>` 闭包字面量在 `callback_tier2.ct` | 档① 无；档② ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
-| `json` | 纯 Ct 的 JSON 读写：零分配只读视图 + 写出；取值按 kind 经 `trait` ops 对象分派 | ct-ast（`loop`） | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
 | `wave1-demo` | Wave 1 包（`hal` / `hal-posix` / `std`）合用 | 外部 ct-pkg 索引 | **仅 CI** |
 
 ## 块级清理
@@ -62,9 +63,9 @@ std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**imp
 
 | 目录 | 演示什么 | 前置条件 | 本地门禁归属 |
 | --- | --- | --- | --- |
-| `08_map_binding/src/type_bridge` | `pub type FileHandle = struct ct_file *;` + `map ... for type FileHandle`，消费端 `f.read()` 原地展开 | ct-ast + `ct build` 多单元 | `check-warnings.sh` 的 src-layout build 段 |
 | `13_builder_chain` | 字符串起手 → `.builder()` 工厂 → 宿主方法三跳链 `"10".builder().add(1).add(2).value()`；使用者代码无 struct 名、无自由函数 | ct-ast + `ct build` 多单元 | `check-warnings.sh`（本文件新增段） |
 | `14_scalar_host` | 给 `int` / `char *` / `double` / `unsigned long` 加方法，含链式调用 | ct-ast + `ct build` 多单元 | 同上 |
+| `38_ecosystem_reuse` | 生态复用（Phase 34 S10）：消费者侧用 `pub` 泛型、`pub` struct 方法与 `Option` / `Result`；入口在 `src/main.ct`，只能 `ct build` 多单元 | ct-ast + `ct build` 多单元 | `check-ast.sh` 的 src-layout build 段 |
 | `47_chain_factory` | 完整路径的目标形态；本样例可跑的是**静态宿主**：URL 字符串起手 → `char *` 上的 `method("GET")` 工厂 → 请求对象的 header/timeout 链 → `send()` 收口；`send()` 为 stub，接 curl 只换 shim。宿主是 struct，不是 trait 对象（完整路径在 0.44.1 上的三条断点见 language-spec §4.10.1） | ct-ast + `ct build` 多单元 | `check-warnings.sh` 的 src-layout build 段 |
 | `48_string_steps` | 轻量路径：`char *` 上直接挂 `split_once` / `len`，方法返回 `char *` 继续链；无对象、无接口值、无 vtable | ct-ast + `ct build` 多单元 | 同上 |
 
@@ -121,6 +122,11 @@ std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**imp
 | `32_container_subscript` | 下标糖（Phase 31）：`v[i]` / `m[k]` 读写分离、链式 `g[i][j]` 与越界返回空句柄 | ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
 | `33_vec_brace_init` | `Vec` 花括号初值（Phase 31）：拥有型元素、空 `{}` 的非空 header、与 `from` 等价 | ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
 | `34_map_literal` | `Map` 字面量（Phase 31）：插入序、重复键原位覆盖、编译期重复键报 `duplicate key` | ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
+| `30_iface_container` | 接口值进容器（Phase 31 O1）：`Vec<Show>` / `Map<String, Show>` 直接存两词接口值；装箱发生在 `push` / `put`，容器不 retain / release 被指对象，读回是借用视图 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `35_type_safety` | `ct check --types` 判定的全部形状（Phase 32）：声明 / 赋值 / `into` 字段 / 值返回 / void 返回 / `Vec`·`Map` 实参；合法程序仍可 build 与运行 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `36_bounded_struct` | 有界泛型 struct（Phase 33）：`struct Box<T: Show>`，`impl<T> Box<T>` 继承约束并静态派发，不加 vptr；`Box<Circle>` 可作 `Vec` 元素 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `37_nested_pattern` | 嵌套 impl pattern（Phase 33）：`impl<T> Box<Box<T>>` / `impl<T> Pair<int, Box<T>>` 按结构递归匹配、自内向外绑定，无 vtable | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `39_generic_trait` | 泛型 trait 单态化（Phase 35）：`Iter<T>` 按实参生成 `Iter<int>` / `Iter<Str>` 两个 trait 与 vtable；`T: Iter<int>` 只覆盖 int 实例 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 
 ## 新句柄层与新特性（ref/out、切片、Box/new、ADT/match、模式扩展、泛型 ADT、U16、常量键折叠、接口值下标）
 
@@ -145,6 +151,8 @@ S4 模式扩展、S5 or/守卫、S6 泛型 ADT、U16 字符串、常量键折叠
 | `70_const_key_fold` | 常量键折叠（D-031）：`p["x"]` 与 `p["y"]` 在编译期折叠为字段访问，生成 C 无 `get` 调用/临时量；未知字段与同名 `get` 并存有硬错 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 | `71_iface_subscript` | 接口值下标（I2 / D-034）：trait 方法 `get`/`set` 带 `index` 修饰后，接口值 `s[k]` / `s[k] = v` 复用既有 get/set 槽，零新增 vtable 槽；int 键、零指针 | ct-ast | 同上 |
 | `72_u16_strings` | `String` / `Str` ↔ `U16String` / `U16Str`：`from_utf8`、`as_str`、`len` 与 release 的所有权边界 | ct-ast | 同上 |
+| `40_str_ownership` | `String` / `Str` 所有权（Phase 80）：`retain` / `release` 共享缓冲区、`own String *` 走 Drop、`Option<String>` / `Vec<String>` 传播生命周期；`as_str()` 取借用视图 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `44_atomic_counter` | 原子并发（Phase 42）：`atomic int` + `ct_atomic_store` / `ct_atomic_cas` / `ct_atomic_load` 的计数循环 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 
 ## 近相能力（TEST-23）
 
@@ -163,6 +171,16 @@ near-phase 层驱动，不放宽任何默认构建路径。
 | 目录 | 演示什么 | 前置条件 | 本地门禁归属 |
 | --- | --- | --- | --- |
 | `49_socket` | socket 的链式调用形态：`Socket` 是 `FileDesc` 的纯别名，`(SOCK_STREAM).make_socket(AF_INET)` 起手，`bind` / `listen` / `connect` 返回自身，`accept` 出 `own` 句柄，`recv` / `send` 返回字节数；附建连失败与链式的矛盾判断 | std 侧 `FileDesc` / `Socket` 落地（当前仓库内不存在） | **不进门禁**：只有 `README.md`，代码为形态示意 |
+
+## 巡礼与 C 超集（目录级）
+
+这两个是**样例集合**而不是单个程序：入口在各自目录的 `run.sh`，不按 `examples/*/*.ct`
+逐文件进门禁。
+
+| 目录 | 演示什么 | 前置条件 | 本地门禁归属 |
+| --- | --- | --- | --- |
+| `c-superset` | C 超集样例集：源文件按普通 C 写，验证原样 / 近似原样发射；每个特性至少两个角度，反例比对退出码与 stderr | ct-ast | **不进 `check-all.sh`**：`examples/c-superset/run.sh` 自跑 |
+| `tour` | 语言特性巡礼（18 簇 35 个样例：trait / 泛型 / 内存 / 诊断 / CLI / 构造语义）；`cases.tsv` 驱动，部分簇仅 ct-ast | ct-ast（少数簇可用 L0 复编） | **未接入 `check-all.sh`**：`examples/tour/run.sh` 自跑 |
 
 ## 门禁归属说明
 
