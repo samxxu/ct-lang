@@ -109,7 +109,7 @@ LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 FENCE = re.compile(r"```.*?```", re.S)
 INLINE = re.compile(r"`[^`\n]*`")
 BRIEFING_ITEM = re.compile(r"^(\d+)\.\s+(.*)$")
-SECTION_HEAD = re.compile(r"^#{3,4}\s+(\d+(?:\.\d+)*)\.?\s", re.M)
+SECTION_HEAD = re.compile(r"^#{2,4}\s+(\d+(?:\.\d+)*)\.?\s", re.M)
 SPEC_REF = re.compile(r"§(\d+(?:\.\d+)*)")
 J6_ROW = re.compile(
     r"^\|\s*(P-\d+\.\d+)\b[^|]*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|", re.M
@@ -2003,6 +2003,16 @@ def toc_selftest():
         ("dead entry", valid.replace("- [B](#b)\n", "- [B](#b)\n- [X](#missing)\n"), 1),
         ("no outline", "# T\n\n## A\n\n### B\n", 1),
         (
+            "numbered H2 in outline",
+            "# T\n\n## 目录\n\n- [4.58 A](#458-a)\n\n## 4.58 A\n",
+            0,
+        ),
+        (
+            "numbered H2 missing from outline",
+            "# T\n\n## 目录\n\n\n## 4.58 A\n",
+            1,
+        ),
+        (
             "outline not at top",
             "# T\n\n## A\n\n## 目录\n\n- [A](#a)\n\n### B\n",
             1,
@@ -2021,6 +2031,36 @@ def toc_selftest():
         print(f"outline-ratchet selftest: FAIL ({failed} case(s))")
         return 1
     print(f"outline-ratchet selftest: OK ({len(cases)} cases)")
+    return 0
+
+
+def briefing_selftest():
+    """DOC-85 fixtures: numbered sections resolve at H2/H3/H4.
+
+    DOC-108 promoted `docs/language-spec.md` sections from H3/H4 to H2/H3,
+    so the briefing resolver must accept numbered H2 headings too; an
+    absent number stays red and an H5 line is not a section.
+    """
+    cases = (
+        ("H2 numbered section", "## 4.58 errdefer\n", "4.58", True),
+        ("H3 numbered section", "### 4.58 errdefer\n", "4.58", True),
+        ("H4 numbered section", "#### 4.1 trait\n", "4.1", True),
+        ("H2 number absent", "## 4.59 other\n", "4.58", False),
+        ("H5 not a section", "##### 4.58 not a section\n", "4.58", False),
+    )
+    failed = 0
+    for name, text, ref, want in cases:
+        got = ref in set(SECTION_HEAD.findall(text))
+        ok = got == want
+        failed += 0 if ok else 1
+        print(
+            f"briefing-section selftest: {name}: "
+            f"resolved={got}, expected={want} -> {'OK' if ok else 'FAIL'}"
+        )
+    if failed:
+        print(f"briefing-section selftest: FAIL ({failed} case(s))")
+        return 1
+    print(f"briefing-section selftest: OK ({len(cases)} cases)")
     return 0
 
 
@@ -2451,6 +2491,7 @@ def main():
         rc = j6_selftest() or rc
         rc = anchor_selftest() or rc
         rc = toc_selftest() or rc
+        rc = briefing_selftest() or rc
         rc = line_anchor_selftest() or rc
         rc = diag_registry_selftest() or rc
         rc = snippet_selftest() or rc
