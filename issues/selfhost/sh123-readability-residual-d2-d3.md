@@ -87,7 +87,7 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
   迁成 `Vec<T>` 行块；当前三表分别为 `FnTable` / `VarTable` + `ScopeStack` / `StructTable`，
   无裸指针 + 容量、无并行数组（`Symbols.h.ct:168/257/265/460`）。
 - 本片**无代码改动**：逐项核验 + D2 残余登记。`realloc(` 87→87（三表 −9 已在 R5/R6/R7）；
-  `snprintf(` 285→285；长行 2,881/74 不变；发射 C 98,787 字节不变。
+  `snprintf(` 285→285；长行 2,881/74 不变；发射 C 98,787 行不变。
 - **D2 残余（Symbols 20 处）**：18 处是单行块 `ensure_*_capacity`，不构成并行数组故障；
   唯一剩余并行对是 `traits[].m[].ptype` + `pann`（L2063/L2069），因要动 53 + 25 个
   读写站点，超出 S1c 冻结范围，登记为后续 D2 清理片输入。逐项表见
@@ -97,3 +97,39 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 - **REQ 注意**：card §7.1 的 S1c 描述（funcs/vars/structs “仍是裸指针 + 容量”）沿用 §3.6
   的旧状态，早于 R5/R6/R7；若要让 S1c 产生新的 realloc 下降，需 REQ 重切到下一组表
   （例如 `ptype`/`pann` 行块），DEV 不自行跳片/改卡。
+
+## 处置（EDITOR 签收，2026-11-29）
+
+> 依据 REV 独立复核报告 [2026-11-29-sh123-s1-rev.md](../../docs/reviews/2026-11-29-sh123-s1-rev.md)：§8 判 **S1a verified / S1b verified / S1c verified（no-op；冻结前提过期）**；三片提交 `1b357f26` / `b0ba5195` / `1e80004e` 均为本工作树 HEAD `eefa266f` 的祖先（`git merge-base --is-ancestor` 三条均真）。
+> **本 issue 状态字段保持 `open`**：片级 verified 只证明 S1a–S1c 三片交付通过复核，不等于 issue 级清零；D2 的 `ptype`/`pann` 残余与 120 列可读性规则（§期望第 2 条）仍在。
+
+| 项 | 落点与证据 |
+| --- | --- |
+| S1a（规则/基线） | `1b357f26`：`docs(selfhost): SH-123-S1a 120 列规则与基线`（4 文件）：[readability-120](../../docs/planning/readability-120.md) 的 code/all 口径与 R2–R6、148 文件基线 TSV、dogfooding §3.8.2。复核复算：148 文件 `code` **2,956**（`.c` 2,882 + `.h` 74）；`Symbols.c` 76 / `EmitExpr.c` 171；`git diff cccb4c3a 1b357f26 -- bootstrap` 为空（生成 C 未变） |
+| S1b（D3 snprintf） | `b0ba5195`：`refactor(pkg): SH-123-S1b D3 kind 借用文本（snprintf 43→36）`（7 文件）：**7 处改完**（`index_row_check` 的 `kind` 改 `const char **`，3 个调用点同步），**59 处逐项不改理由**见 readability-120 §4.2；计数 **`Pkg.h.ct` 43→36（实际调用 42→35）、`Symbols.h.ct` 24→24、全仓 292→285**；`Pkg.c` `code` 115→114；新旧 seed 编译器对 30 次 `ct index verify` + 2 例 `ct get` + pkg17/pkg18 的输出/退出码逐字节相同；`check-seed` 两轮逐字节 + 手改负例红、`CT_C_BOUNDARY=allow check-goldens-ast` 25/25、`check-ast` 1786/0/6、`check-warnings` 629/0 |
+| S1c（D2 表） | `1e80004e`：`docs(planning): SH-123-S1c D2 funcs/vars/structs 核验与残余清单`（2 文件，**0 代码改动**）：`funcs` / `vars`+scope / `structs` 三表已分别由 R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5` 迁成 `Vec<T>` 行块（`Symbols.h.ct` 当前 L165/L254/L262/L457；复核记 168/257/265/460），无裸指针 + cap、无并行数组；`realloc(` 87→87 |
+| S1c no-op 理由 | 冻结提交 `cccb4c3a`（2026-11-29 04:36）晚于 R5（2026-11-28 09:10）/R6（09:40）/R7（10:21），三者均为冻结提交的祖先；card §7.1 的 S1c 描述沿用 §3.6 旧状态（“funcs/vars/structs 仍是裸指针 + 容量”），与树不符 → **冻结前提过期**。故 no-op 是正确处置，不是 DEV 漏做；**S1c 不记为新下降**，三表 −9 归 R5/R6/R7，不计入 S1c 交付 |
+| REQ 待办（登记） | D2 唯一剩余并行对是 `traits[].m[].ptype` + `pann`（[readability-120 §4.3](../../docs/planning/readability-120.md) 记 L2063/L2069；当前树 `Symbols.h.ct` L2060/L2066，`79cc6ad6` 后 −3 行），约 53 + 25 个读写站点，超出 S1c 冻结范围。**需 REQ 新切一片**（如 `S1c2`）并给 effort 与验收，或明确延后并登记为 open 残留；DEV 不自行扩围/跳片 |
+| 观察项 | 复核 §7 另列：B1（HEAD `check-all` gate 8 的 10 个 docs 探针红，归因 DOC-108，不归因 S1a–c；本分支已由 `0ea79429` 把 10 个探针改认 H2，本签收未重跑 `check-ast`/`check-all`）、M1（`98,787` 单位应为“行”，§S1c 原字已随之更正）、M2（冻结前提过期，流程项，按不重写卡处理）、O1（SH-124-S0 未落地，范围外，交 REQ/所有者） |
+| 门禁 | 见下（本工作树 `issue/sh123edit`，HEAD `eefa266f`，签收实跑） |
+| 签收 | EDITOR（2026-11-29，非作者）：只追加本段、更正 §S1c 的单位笔误；不改 `状态口径`、DEV 段判据与 §验收，不改源码/版本/seed/文档；未 push、未打 tag |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3926 relative links in 486 files, 2038 fragment(s) in 867 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 24 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 122/122 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 632 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (331 issues; open=4 verified=310 rejected=13 deferred=2 superseded=2)
+```
+
+### 未覆盖（签收边界）
+
+- 未重跑 `check-all` / `check-ast` / `check-seed` / `check-goldens-ast`；S1a–c 的逐字节与计数证据引用 REV 报告 §2–§5，本次签收只复跑 `check-docs`、`g1`、`g6`。
+- 未在 Linux/x86-64、QEMU、dist 产物复核，未跑 sanitizer（同 REV §6）。
+- 未复跑每一个片提交的完整门禁；仅核三提交的祖先关系与路径集合。
+- 未改 readability-120 §4.3 的“98,787 字节”（M1 文档侧）与 L2063/L2069 的过期行号；issue 侧只把 §S1c 单位改为“行”，文档侧留给 DEV/REQ 下一片。
+- 未把 S1c 记为新的 realloc 下降；D2 残余 20 处（含唯一的 `ptype`/`pann` 并行对）仍以 `open` 跟踪。
+- 未 push、未打 tag；未改源码/版本/seed/文档。
