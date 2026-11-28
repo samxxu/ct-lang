@@ -1,0 +1,55 @@
+# DOC-103 · language-spec 代际纠偏与 v1.2 覆盖总账
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | docs（规范） |
+| 定性 | 规范纠偏 + 覆盖对账 |
+| 严重度 | **High** |
+| 锚点 | `40bd04df`（2026-11-28） |
+| 依据 | 所有者 2026-11-28 裁定 **方案 A**；扫描见本文“现象” |
+| 状态 | open |
+| 负责人 | DEV（写作）；REQ（口径与验收）；REV（复核）；EDITOR（签收） |
+| 处置证据 | 待交付；交付后登记提交、总账与门禁末行 |
+| blocked-by | 无（不改代码；与 D1 出包可并行） |
+
+## 现象（已核实）
+
+- `selfhost/l0|l1|l2` 已退役：`git ls-files 'selfhost/l0/*'` 为 0，`test/run.sh` 明写 L0 retired；
+- 但 `docs/language-spec.md` 仍把 L0 当种子、L2 当回归 oracle：L9–10、§1.1（L160）、§1.2（L195）、
+  §4.8（L554）、§4.10.1（L573）、L880 等处仍是现行叙述；
+- v1.2 新特性本身已覆盖（§4.77 函子、§4.78 `print`/`println`、§4.79 常量键折叠、§4.80 接口值下标、
+  §4.66 D-032 包根、§4.72 `leaks`），但缺少“冻结特性 → spec §”的覆盖对账，无法证明无遗漏；
+- `stable-subset` 的 v1.2 行（35 行）与 spec 章节没有逐条映射。
+
+## 要求（方案 A）
+
+1. **现行章节去代际化**：正文只保留 **ct-ast 安装入口 + `bootstrap/ct-ast` 冻结 seed** 两层模型；
+   L0/L1/L2 统一移入文末“历史编译器代际（已退役，仅追溯）”附录，正文不再以其作为当前差异模型。
+2. **章节号与锚点保持不动**：只替换内容，避免全仓 `language-spec.md#...` 链接失效；
+   若确需新增节，追加在尾部并更新 TOC。
+3. **建立覆盖总账** `docs/planning/v12-doc-coverage.md`：
+   - 列：特性｜spec §｜tutorial §｜example｜matrix 行｜stable-subset 档｜结论（有/薄/缺）；
+   - 来源固定：`stable-subset` v1.2 行、`feature-examples-matrix` 27 行、`<!-- cap: -->` 标记、
+     `diagnostics/codes.md` 47 码、D-028…D-034、卡 §6 判据；
+   - 门槛：每条冻结特性必须有 spec § 与至少一个 example；缺项就地补或降档说明。
+4. **对齐 stable-subset 35 行**：逐行能在 spec 找到落点；找不到的补章节或写明“文档化降档”。
+5. **清理过期数字**：旧门禁数、旧行数、旧 corpus 数字改为当前实测或引用卡。
+
+## 验收
+
+- 正文不再出现“当前 L0/L2”类表述（历史附录除外）；`grep -n 'selfhost/l0\|selfhost/l1\|selfhost/l2' docs/language-spec.md`
+  只命中历史附录；
+- `docs/planning/v12-doc-coverage.md` 存在且无“缺”（或缺项均有降档说明）；
+- `python3 test/docs/check-docs.py` + `--selftest` OK；所有 spec 锚点链接零死链；
+- `stable-subset` 行与 spec 章节映射齐全；REV 只读复核通过。
+
+## 不做
+
+- 不改 `AGENTS.md`、代码、测试、seed、版本号；不新增语言特性；
+- 不删历史事实，只把它移入附录；不 push、不打 tag。
+
+## 关联
+
+- [language-spec](../../docs/language-spec.md)、[stable-subset](../../docs/stable-subset.md)
+- [feature-examples-matrix](../../docs/planning/feature-examples-matrix.md)
+- [DOC-101](doc-101-readme-first-impression.md)、[DOC-102](doc-102-tutorial-entry-structure.md)
