@@ -7,9 +7,9 @@
 | 严重度 | **Medium** |
 | 锚点 | `19522642`（2026-11-28）；tutorial 自 `4fb7e4e9` 起未变 |
 | 依据 | [样例代表性评审](../../docs/reviews/2026-11-28-docs-sample-representativeness-review.md) §1、§3 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（写作）；EDITOR（编排/签收）；REQ（主张与验收） |
-| 处置证据 | 待交付；交付后在此登记提交与门禁末行 |
+| 处置证据 | 实现 `54c803db`（tutorial 重排 + I1 + 围栏，504+/374−）；联动 `186be5f9`（`docs/README.md:42` 入口行）、`25f497cb`（入口顺序二次修正为 内存 → `map`/bindings → 核心范式 → `std`）；复核报告 [2026-11-28-doc-102-rev.md](../../docs/reviews/2026-11-28-doc-102-rev.md)（REV，§9 判 `verified`，初审 P2 已由 `25f497cb` 关闭）；门禁末行 `check-docs: OK (3810 relative links in 480 files, 1946 fragment(s) in 860 Markdown files, …)`、`g1: OK`、`g6: OK`（原始行见文末 EDITOR 签收段）；EDITOR 签收 2026-11-28（非作者，只落状态与证据） |
 | 拆分决策 | 所有者 2026-11-28 选 **A：不拆分**；在 2502 行内重排 + 26 章 TOC + 入门路径，保持现有锚点 |
 | tag 前置 | **是**（所有者 2026-11-28 更新：全部文档大改在 tag 前完成） |
 | blocked-by | 无（与 DOC-101 可同批或顺序执行；跨文档锚点需同批修） |
@@ -79,3 +79,36 @@
 - [DOC-86](doc-86-readme-v088-rewrite.md)（README 与 tutorial 联动的前一轮）
 - [DOC-101](doc-101-readme-first-impression.md)（README 首屏大改）
 - [feature-examples-matrix](../../docs/planning/feature-examples-matrix.md)
+
+## 处置（EDITOR 签收，2026-11-28，非作者）
+
+> 状态 `verified` 依 REV 复核报告 [2026-11-28-doc-102-rev.md](../../docs/reviews/2026-11-28-doc-102-rev.md) §9。
+> EDITOR 只落状态与证据，不改正文判据，不改 `tag 前置` / `拆分决策` / `blocked-by` 等范围字段。
+
+| 项 | 落点 |
+| --- | --- |
+| 实现提交 | `54c803db`：`docs/tutorial.md` 重排（核心范式由头部移到 §9 之后）、补 §1.1 最小样例与 §6.2 I1 常量键折叠、28 个 `c`→`ct` 且 10 个 C 对照块保留标注（504+/374−） |
+| 联动提交 | `186be5f9`：`docs/README.md:42` tutorial 入口行同批改准（1+/1−）；`25f497cb`：入口顺序二次修正为「内存 → `map` / bindings → 核心范式（C 互操作）→ `std`」（1+/1−），关闭 REV 初审 P2 |
+| 复核报告 | [docs/reviews/2026-11-28-doc-102-rev.md](../../docs/reviews/2026-11-28-doc-102-rev.md)（REV，非作者；§0.1 补核 P2、§9 判 `verified`） |
+| 门禁末行 | 见下（本工作树 `issue/doc102edit` 上签收实跑） |
+| 签收 | EDITOR（2026-11-28，非作者）：只改 `状态` 与 `处置证据`；结论归 REV |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3810 relative links in 480 files, 1946 fragment(s) in 860 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 23 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 97 active file(s), 12 README snippet source(s), 46/46 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+readme-snippet selftest: OK (6 cases)
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (329 issues; open=6 verified=306 rejected=13 deferred=2 superseded=2)
+```
+
+**未覆盖 / 后续项（不改判据）**
+
+1. REV §5.2：75 条入站行锚点在重排后语义漂移；`check-docs` 只校行号范围，按 docs-ia-scan 历史口径不阻断，清理需另立跟进项。
+2. REV §7 注 6：`0.12_adt_tour` 片段与 DOC-101 同批耦合。当前片段仍存在，tutorial L2247/L2364 两处引用有效；若 DOC-101 删除该片段，本 issue 须同批改指。
+3. REV §7 注 1 的台账回填由本签收段完成（状态 + 证据）；联动 4「与 DOC-101 同一批交付」在签收时仍未闭合，DOC-101 台账仍为 `open`。
+4. REV §8：未全量编译 105 个围栏、未跑全部硬门禁；本轮签收只复跑 `check-docs`（含 `--selftest`）、`g1`、`g6`，未跑 `g4`/`g9`。
