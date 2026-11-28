@@ -1,7 +1,7 @@
 ---
 id: SH-94
 title: "ct-ast 巨型单元与重复上限常量：Expr/Emitter 6–7k 行，MAX_GENERIC_INSTS/MAX_TEXT 多份"
-status: open
+status: deferred
 area: selfhost
 severity: P2
 opened: 2026-11-20
@@ -34,6 +34,14 @@ confirmed-by: REQ-review-v077-1
 ## 范围
 
 P2；不阻塞 1.0；1.0 后 phase。
+
+## 状态口径（REQ，2026-11-29）
+
+**canonical: `deferred`。** 本 issue 是 1.0 后行为保持拆分/常量集中，不是当前代码待办。
+
+- 2026-11-20/11-21 的 deferred 结论仍有效；
+- 2026-11-25 的“open（v1-PH-2 S1a-1）”是当时排期记录，已随 v1-PH-2 收口归档，不再代表当前状态；
+- 后续若要重启，必须重新走 REQ 排期，不得直接把旧排期当 open。
 
 ## 处置（2026-11-20，DEV）
 

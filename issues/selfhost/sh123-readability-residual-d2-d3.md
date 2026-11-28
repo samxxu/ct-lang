@@ -1,7 +1,7 @@
 ---
 id: SH-123
 title: "生成 C 可读性残留：Symbols 54 行 / EmitExpr 159 行超 120，D2/D3 未清零"
-status: open
+status: deferred
 area: selfhost
 severity: P2
 opened: 2026-11-28
@@ -43,3 +43,7 @@ confirmed-by: REV-s8-ir2
 ## 范围
 
 P2；1.0 后或专门可读性片；不改产品语义。
+
+## 状态口径（REQ，2026-11-29）
+
+**canonical: `deferred`。** P2 可读性残留（D2/D3、长行）不在 1.0 前修复；触发条件 = v1.0 后专门可读性片或 D2/D3 重新排期。
