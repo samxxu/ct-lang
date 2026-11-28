@@ -329,7 +329,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
   S7 已删除 vendor 路径；缓存键仍按裸包名（PKG-5）。
 - 逐条缺陷见 [PKG-3 … PKG-8](../issues/packages/pkg-3-unknown-keys-silently-ignored.md)。
 
-### 7.6 切片 `T[]` 不进包边界（v0-PH-79）
+#### 7.6 切片 `T[]` 不进包边界（v0-PH-79）
 
 切片是 `{ptr,len}` 借用视图，只允许出现在参数、局部变量、表达式临时量与返回值；**不能**作
 struct 字段、全局、接口值、`Box<T>`、`Option`/`Result`、容器元素、泛型实参或闭包捕获，
