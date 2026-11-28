@@ -11,6 +11,7 @@
 | 负责人 | DEV（写作）；REQ（口径与验收）；REV（复核）；EDITOR（签收） |
 | 处置证据 | 待交付；交付后登记提交、总账与门禁末行 |
 | tag 前置 | **是**（所有者 2026-11-28 选 C：DOC-103 与 DOC-101 阻塞 v1.2.0 tag） |
+| 覆盖检查器 | 所有者 2026-11-28 选 **B（warn 级）**：DEV 交付 `tools/check-doc-coverage.py`，缺项打印但不阻塞；格式稳定后再转硬 |
 | blocked-by | 无（不改代码；与 D1 出包可并行） |
 
 ## 现象（已核实）
@@ -32,7 +33,9 @@
    - 列：特性｜spec §｜tutorial §｜example｜matrix 行｜stable-subset 档｜结论（有/薄/缺）；
    - 来源固定：`stable-subset` v1.2 行、`feature-examples-matrix` 27 行、`<!-- cap: -->` 标记、
      `diagnostics/codes.md` 47 码、D-028…D-034、卡 §6 判据；
-   - 门槛：每条冻结特性必须有 spec § 与至少一个 example；缺项就地补或降档说明。
+   - 门槛：每条冻结特性必须有 spec § 与至少一个 example；缺项就地补或降档说明；
+   - 同批交付只读检查器 `tools/check-doc-coverage.py`（**warn 级**，不进门禁硬判）；
+     输出缺项清单与退出码 0，供 CI/本地打印；格式稳定后另立 issue 转硬。
 4. **对齐 stable-subset 35 行**：逐行能在 spec 找到落点；找不到的补章节或写明“文档化降档”。
 5. **清理过期数字**：旧门禁数、旧行数、旧 corpus 数字改为当前实测或引用卡。
 
