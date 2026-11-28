@@ -79,7 +79,7 @@ marked `pub` belong to this unit only. Inherent methods inside an `impl` are **p
 default** — they do not enter the `.h`, the definition is emitted `static`, and a cross-unit
 call is an error; only `pub` makes them public. `pub` is allowed only on inherent `impl`
 methods of a `pub struct` in a `.h.ct` unit, and writing `pub` on a trait impl method is a hard
-error ([language-spec §4.60（中文）](language-spec.md), Phase 42). A unit-private helper can be
+error ([language-spec §4.60](language-spec.en.md), Phase 42). A unit-private helper can be
 either an inherent method without `pub` or a `static` free function in a `.ct` file.
 
 ### Unit directory = namespace
@@ -153,7 +153,7 @@ and the parent's keys do not spill into the subpackage; when no manifest or key 
 `c-boundary` is strict and `leaks` is warn. The built-in layer's `lib/core/ct.pkg` therefore
 covers the whole subtree including `utf16/`; `selfhost/ct-ast/ct.pkg` and `lib/core/ct.pkg` are
 the only two explicit `allow`s in the repository, not path special cases. The consumer default
-is still strict ([D-032（中文）](decisions/D-032.md), [language-spec §4.66（中文）](language-spec.md)).
+is still strict ([D-032（中文）](decisions/D-032.md), [language-spec §4.66](language-spec.en.md)).
 
 `leaks` is read by `ct build` / `ct compile` / `ct check` and resolved from the same source as
 `c-boundary` (D-032; package root covers the subtree, parent keys do not spill; language spec
@@ -173,7 +173,7 @@ not one byte of the existing `ct.lock` changes (`ct get --force` continues with 
 - Package name: `[a-z0-9][a-z0-9-]*` (lower-case letters, digits, hyphens; must not start with a
   hyphen).
 - Source naming inside the package follows
-  [language-spec §5.1（中文）](language-spec.md): functions / methods are `snake_case` starting
+  [language-spec §5.1](language-spec.en.md): functions / methods are `snake_case` starting
   with an action verb, types are `PascalCase`, no lower camel case anywhere; direct libc
   mappings (`printf` and friends) keep their original names. The naming criteria for a package
   API (no host repetition, abbreviation admission, mathematical notation) are in

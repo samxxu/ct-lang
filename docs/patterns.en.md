@@ -73,7 +73,7 @@ program can also be built directly with `ct compile prog.ct -o prog.c && cc prog
 | Facade | One `namespace` exports a few `pub` functions and hides the internal units |
 | Singleton | A `pub` global instance inside a namespace (the bindings spelling of an instance), or a file-scope object |
 | Iterator | A trait (`next` / `done`) + a struct holding the cursor state |
-| Builder | Start from a string → factory → the trait-defined object type → an interface chain; the full definition and the two-tier decision are in [language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径), the HTTP recipe is in [bindings-and-patterns §8](bindings-and-patterns.en.md), and stateless conversions take the lightweight path ([examples/48_string_steps](../examples/48_string_steps/src/main.ct)) |
+| Builder | Start from a string → factory → the trait-defined object type → an interface chain; the full definition and the two-tier decision are in [language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths), the HTTP recipe is in [bindings-and-patterns §8](bindings-and-patterns.en.md), and stateless conversions take the lightweight path ([examples/48_string_steps](../examples/48_string_steps/src/main.ct)) |
 | Prototype | The trait's `clone` method returns an interface; each implementation copies itself |
 | Abstract Factory | One factory struct whose members are a set of interfaces (a product family) |
 | Memento | A plain struct stores the snapshot; the originator does the storing and retrieving |
@@ -85,7 +85,7 @@ program can also be built directly with `ct compile prog.ct -o prog.c && cc prog
 
 - **The default path is still not full type checking**: since v1.2 `ct compile` / `ct build` by
   default perform the three classes of judgement from
-  [language-spec §4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32)
+  [language-spec §4.53](language-spec.en.md#453-optional-type-checking-ct-check---types-phase-32)
   (declaration initialisers/assignments, `return`, arguments to containers and generic inherent
   methods), defaulting to `error`, and `--check-level=warn|off` can lower or disable it; but beyond
   those three classes it is still not a full type system — most arithmetic mismatches are only
@@ -112,7 +112,7 @@ changing; do not add a feature first and look for a use afterwards.
 
 ## 5 Parent-child structure (trees)
 
-`Box<T>` ([language-spec §4.71（中文）](language-spec.md)) is the only owning single-object handle;
+`Box<T>` ([language-spec §4.71](language-spec.en.md)) is the only owning single-object handle;
 the standard way to write a tree is **own downwards, escape upwards**:
 
 ```ct
@@ -164,7 +164,7 @@ int old_eval(struct OldNode *n)
 }
 ```
 
-The new way uses a minimal ADT ([language-spec §4.73（中文）](language-spec.md)): the variant itself
+The new way uses a minimal ADT ([language-spec §4.73](language-spec.en.md)): the variant itself
 carries the tag, the payload is grouped by variant, and a `match` that misses one arm is a
 compile-time error:
 
@@ -211,7 +211,7 @@ A runnable equivalent sample: [test/ast/291_adt_kind_rewrite/prog.ct](../test/as
 The single authority for the criteria is `docs/idioms.md` (not yet in the repository; the revised
 draft is [DOC-85（中文）](../issues/docs/doc-85-idiom-priority-card.md)). This section gives only the
 one-line criteria for choosing a pattern; the mechanism details are in
-[language-spec（中文）](language-spec.md) §4.68–§4.71 and are not repeated here.
+[language-spec](language-spec.en.md) §4.68–§4.71 and are not repeated here.
 
 | Scenario | Choice | One-line criterion | Authority |
 | --- | --- | --- | --- |
@@ -225,6 +225,6 @@ one-line criteria for choosing a pattern; the mechanism details are in
 
 | Scenario | Spelling | One-line criterion | Authority |
 | --- | --- | --- | --- |
-| Reading a literal field of a user struct | `p["x"]` (I1 folds it to `p.x` at compile time) | A non-pointer struct value + a single literal key; having both the field and a `get` is an ambiguity hard error; the write form does not fold | [language-spec §4.79（中文）](language-spec.md) |
-| Keyed access on an interface value | `s[k]` / `s[k] = v` (I2) | The trait's `get` / `set` are marked `index`; concrete types still only accept inherent `impl`, and no vtable slot is added | [language-spec §4.80（中文）](language-spec.md) |
-| String output | `Str.println()` / `String.println()` | Byte semantics, zero allocation, does not go through `cstr()`; use `cstr()` only when handing the string to C's `%s` | [language-spec §4.78（中文）](language-spec.md) |
+| Reading a literal field of a user struct | `p["x"]` (I1 folds it to `p.x` at compile time) | A non-pointer struct value + a single literal key; having both the field and a `get` is an ambiguity hard error; the write form does not fold | [language-spec §4.79](language-spec.en.md) |
+| Keyed access on an interface value | `s[k]` / `s[k] = v` (I2) | The trait's `get` / `set` are marked `index`; concrete types still only accept inherent `impl`, and no vtable slot is added | [language-spec §4.80](language-spec.en.md) |
+| String output | `Str.println()` / `String.println()` | Byte semantics, zero allocation, does not go through `cstr()`; use `cstr()` only when handing the string to C's `%s` | [language-spec §4.78](language-spec.en.md) |

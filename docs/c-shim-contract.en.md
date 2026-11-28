@@ -7,11 +7,11 @@
 >
 > **Audience**: authors of handwritten C shims (`<base>.shim.h` / `<base>.shim.c`), `.m.ct`
 > static mapping units, and bare-metal board adaptation (including ISR and DMA). **Not covered**:
-> the internal ABI of compiler outputs ([§4.57（中文）](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast)
+> the internal ABI of compiler outputs ([§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only)
 > specifies `--lib` separately), C++, and full vendor-SDK compatibility.
 >
 > **Authority**: the C boundary and the strict rules are governed by
-> [language-spec §4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast);
+> [language-spec §4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only);
 > this document specifies only the naming, ownership, error codes, contexts, ABI and testing
 > obligations a shim author must follow. Where the two conflict, the language specification
 > wins and this document is corrected.
@@ -32,13 +32,13 @@
 | # | Clause | Criterion |
 | --- | --- | --- |
 | N-1 | The shim and the mapping unit share **the same directory and the same base name**: `<base>.m.ct` + `<base>.shim.h` + optional `<base>.shim.c`; if `.shim.c` exists, `.shim.h` must exist | `a shim source needs a matching .shim.h` |
-| N-2 | Both `.m.ct` and `.h.ct` probe the sibling `<base>.shim.h`: the shim of `.m.ct` goes onto the consumer's compile line, the shim of `.h.ct` enters the public header automatically; the build-output directory copies that shim along with the build, so `--emit-c` is self-contained | [§4.10（中文）](language-spec.md#410-mapphase-11-新增--sh-20-扩展仅-ct-ast), [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) |
+| N-2 | Both `.m.ct` and `.h.ct` probe the sibling `<base>.shim.h`: the shim of `.m.ct` goes onto the consumer's compile line, the shim of `.h.ct` enters the public header automatically; the build-output directory copies that shim along with the build, so `--emit-c` is self-contained | [§4.10](language-spec.en.md#410-map-new-in-phase-11--sh-20-extension-ct-ast-only), [§4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only) |
 | N-3 | Function names are `<domain>_<verb>`; board-level public entry points use `board_*` (`board_init` / `board_idle` / `board_dma_submit`). Peripherals use `uart_*` / `dma_*` / `clock_*`; existing samples are registered as they are and are not renamed | The prefix is consistent within one shim; exported names must not collide with N-4 |
 | N-4 | Shim export names must not occupy Ct's reserved surface: `ct_*`, `_ct_*`, `core_*`, `std_*`, `String_*`, `Str_*`, `Vec_*`, `Map_*`, `Result_*`, `*_iface`, `*_vtbl`, `*_Drop_drop`, `main` | Generated artefacts and Ct runtime symbols must not be shadowed |
 | N-5 | The header must have an include guard (`<BASE>_SHIM_H`) and be includable by C99 on its own; include only C headers, never `.h.ct` or generated output | `cc -std=c99 -fsyntax-only` passes for it alone |
 | N-6 | A shim header must not contain Ct-internal types: `Str` / `String` / slices / `box<T>` / `Vec` / `Map` / `Option` / `Result` / interface values / vtable / `own` | Any out-of-bounds type is changed to a C scalar, `const char *` + length, or an opaque `struct` |
-| N-7 | Strings across the boundary: the C side uses `const char *` + `size_t len` and does not assume NUL termination; on the Ct side only `cstr()` is an explicit exit, and passing `.data` directly is a hard error | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast), `test/ast/p80_cstr` |
-| N-8 | Under strict, `.ct` / `.h.ct` may only `#include "<this unit>.shim.h"`; `extern` prototypes, raw C declarations, function-like macros and `#ct-raw` are all hard errors, and the exit is `.m.ct` or `.shim.c` | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast); `test/ast/p65_include.sh`, `p65_raw_extern.sh` |
+| N-7 | Strings across the boundary: the C side uses `const char *` + `size_t len` and does not assume NUL termination; on the Ct side only `cstr()` is an explicit exit, and passing `.data` directly is a hard error | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only), `test/ast/p80_cstr` |
+| N-8 | Under strict, `.ct` / `.h.ct` may only `#include "<this unit>.shim.h"`; `extern` prototypes, raw C declarations, function-like macros and `#ct-raw` are all hard errors, and the exit is `.m.ct` or `.shim.c` | [§4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only); `test/ast/p65_include.sh`, `p65_raw_extern.sh` |
 
 **strict is a guardrail, not a sandbox.** The contents of a shim, and a `.c` linked in through
 `--ldflags`, can still bypass the file boundary (D65-8). N-5…N-7 are therefore **author
@@ -51,7 +51,7 @@ one manifest is the whole subtree from its directory down to the root the unit b
 their own; when a subdirectory does carry one, the nearest wins. Consumers (ordinary directories
 with no manifest) and the scope of `leaks` come from the same source and still default to
 strict / warn; outside the two internal manifests there is no allow window.
-[§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast)
+[§4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only)
 
 ## 2. Ownership
 
@@ -68,12 +68,12 @@ one of the three kinds below; a missing annotation is treated as undefined:
 | --- | --- | --- |
 | O-1 | `const` only means the shim **does not write**; any write requires `T *`, and the comment must state the written length | The header signature matches the comment |
 | O-2 | Lengths are always passed explicitly, never derived from NUL or a sentinel value; a returned length uses an out parameter, and `-1` is not reused as "error" | See §3 |
-| O-3 | Borrowed views (`Str`, slices, `box.at()`, `Map.get()` results) must not be kept across a shim call; crossing the boundary requires `cstr()` first or a copy into an owning handle | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) |
+| O-3 | Borrowed views (`Str`, slices, `box.at()`, `Map.get()` results) must not be kept across a shim call; crossing the boundary requires `cstr()` first or a copy into an owning handle | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) |
 | O-4 | A `transfer-out` return value must have a paired free function; `pkt_open` ↔ `pkt_free`, `board_alloc` ↔ `board_free`, the names paired and declared in the same header | `examples/tour/15_memory/manual_shim` |
 | O-5 | A borrowed-view return (`pkt_peek`) does not bump the reference count; the caller must not free it, and the original handle dangles after it is freed | `examples/tour/15_memory/manual_shim_wrong` is the negative case |
 | O-6 | A hidden buffer that the shim itself `malloc`s may be dismantled only by the shim's free function; `free(p)` on the Ct side is a contract violation | The same negative case |
 | O-7 | Global/static state belongs to the shim; the Ct side must not assume it is thread-safe; sharing across tasks must declare a lock or a single-thread constraint in the header comment | Header comment `/* ctx: ... */` |
-| O-8 | Ct's `own` / `Drop` do not automatically call the shim's free function unless the wrapper type explicitly implements `impl Drop` | [§4.9（中文）](language-spec.md#49-autodropphase-5-新增仅-ct-线) |
+| O-8 | Ct's `own` / `Drop` do not automatically call the shim's free function unless the wrapper type explicitly implements `impl Drop` | [§4.9](language-spec.en.md#49-autodrop-new-in-phase-5-ct-line-only) |
 
 ## 3. Error codes
 
@@ -83,7 +83,7 @@ one of the three kinds below; a missing annotation is treated as undefined:
 | E-2 | `NULL` is returned only when "no object" is itself a legal state; if `NULL` can also mean failure, a separate status or out parameter must disambiguate | The header comment states `can be NULL` |
 | E-3 | `errno` is captured **immediately** inside the shim and converted to `BOARD_E_*`; it must not be left for the caller to read, nor kept across calls | `ct_sock_errno` in `test/bindings/posix-socket/posix/socket.shim.h` |
 | E-4 | Recoverable errors must not be expressed with `abort()` / `longjmp()`; `abort()` is for invariant violations only | The error path returns a status |
-| E-5 | The Ct wrapper converts the status into `Result<T, CtError>` in `.h.ct`; `Result` does not cross the C ABI, and the C side never sees `Result` | [§4.61（中文）](language-spec.md#461-return-err-载荷类型契约phase-43仅-ct-ast), [§4.62（中文）](language-spec.md#462-后缀--错误传播phase-44仅-ct-ast); `examples/45_error_return_contract` |
+| E-5 | The Ct wrapper converts the status into `Result<T, CtError>` in `.h.ct`; `Result` does not cross the C ABI, and the C side never sees `Result` | [§4.61](language-spec.en.md#461-return-err-payload-type-contract-phase-43-ct-ast-only), [§4.62](language-spec.en.md#462-postfix--error-propagation-phase-44-ct-ast-only); `examples/45_error_return_contract` |
 | E-6 | Error-code values are only appended, never reused; deleting or redefining one must bump the shim's ABI version (§6 A-5) | The header's version macro |
 
 **The conversion boundary in one sentence**: the C side passes only "a status + out parameters";
@@ -157,8 +157,8 @@ does not verify them:
 | C-2 | `boot` implies `no_block`; any heap allocation must explicitly write `alloc: heap`, and the platform allocator must already be initialised | The boot path does not call the scheduler |
 | C-3 | `task` may allocate/block, but the comment must state a bound or "may block"; a `task` entry not marked `isr` must not be called from an ISR | The call graph is one-directional |
 | C-4 | The `isr` allowed set: `volatile` MMIO reads/writes, fixed-length memory copies, flags, event posting, returning; for the forbidden set see D-3 and the ISR entries of §4 | Code review + ASan/real-board evidence |
-| C-5 | An ISR must not `Drop` / `retain` / `release` reference counts; when work must be deferred, only post an event | The async boundary of [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) |
-| C-6 | `isr_safe` / `no_alloc` / `no_block` are **documentation labels**, not type-system promises; the compiler does not prove them, and tests plus the real board provide the evidence | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) |
+| C-5 | An ISR must not `Drop` / `retain` / `release` reference counts; when work must be deferred, only post an event | The async boundary of [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) |
+| C-6 | `isr_safe` / `no_alloc` / `no_block` are **documentation labels**, not type-system promises; the compiler does not prove them, and tests plus the real board provide the evidence | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) |
 
 **Submit-point check**: before calling `board_dma_submit`, the Ct side must confirm that the
 buffer is an owning handle, or is static/stack-allocated with a lifetime covering the callback;
@@ -172,11 +172,11 @@ handed to an asynchronous transfer.
 | A-1 | Integers crossing the boundary use fixed widths from `<stdint.h>` (`int32_t` / `uint32_t` / `uint64_t`); do not use `int` / `long` to express registers, descriptors or protocol fields | No bare `long` field in the header |
 | A-2 | `size_t` is only for memory lengths; persisted/wire lengths use a fixed width plus range checks | The length parameter types are consistent |
 | A-3 | Handles use an opaque `struct <domain>_handle *`; the layout stays in `.shim.c`, and the header exposes no fields | The caller cannot `sizeof(*h)` |
-| A-4 | Alignment: DMA/MMIO buffers are aligned to the peripheral requirement (`_Alignas` or a linker script); shared ABI structs carry no `packed`/bit-fields; padding is not assumed to be zero | `_Alignas` pass-through is in [§4.35（中文）](language-spec.md#435-c11-对齐与泛型选择ct-ast) |
-| A-5 | The calling convention is the C default; `__attribute__((…))` is allowed only in a shim/`#ct-raw`, and must be accepted by the target C compiler; no C++ ABI promise | [§4.36（中文）](language-spec.md#436-gnu-__attribute__ct-ast) |
+| A-4 | Alignment: DMA/MMIO buffers are aligned to the peripheral requirement (`_Alignas` or a linker script); shared ABI structs carry no `packed`/bit-fields; padding is not assumed to be zero | `_Alignas` pass-through is in [§4.35](language-spec.en.md#435-c11-alignment-and-generic-selection-ct-ast) |
+| A-5 | The calling convention is the C default; `__attribute__((…))` is allowed only in a shim/`#ct-raw`, and must be accepted by the target C compiler; no C++ ABI promise | [§4.36](language-spec.en.md#436-gnu-__attribute__-ct-ast) |
 | A-6 | Versioning: `#define <BASE>_ABI_VERSION <n>` + `uint32_t <domain>_abi_version(void)`; within the same major only append (struct fields appended at the tail, functions added but never removed); renaming/removing a field or changing semantics bumps the major | The version function is implemented and called by tests |
-| A-7 | Variadics cross the boundary only with explicit documentation; trait methods cannot be variadic (vtable slots are fixed), and a variadic C API must be wrapped by a shim with fixed parameters | [§4.22（中文）](language-spec.md#422-变参函数ct-ast), [§4.31（中文）](language-spec.md#431-变参函数指针ct-ast) |
-| A-8 | Shared structs must not contain a vptr/interface value; a Ct struct with `use Trait` has a different layout from a pure C struct, so a cross-ABI mirror must use explicit fields | [§4.2（中文）](language-spec.md#42-struct--use--追加-vptr-字段), `test/bindings/README.md` §4 |
+| A-7 | Variadics cross the boundary only with explicit documentation; trait methods cannot be variadic (vtable slots are fixed), and a variadic C API must be wrapped by a shim with fixed parameters | [§4.22](language-spec.en.md#422-variadic-functions-ct-ast), [§4.31](language-spec.en.md#431-variadic-function-pointers-ct-ast) |
+| A-8 | Shared structs must not contain a vptr/interface value; a Ct struct with `use Trait` has a different layout from a pure C struct, so a cross-ABI mirror must use explicit fields | [§4.2](language-spec.en.md#42-struct--use--append-a-vptr-field), `test/bindings/README.md` §4 |
 
 ## 7. Testing and registration
 

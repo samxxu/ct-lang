@@ -27,19 +27,19 @@
 ## 1.2 New features
 
 Syntax and conventions frozen in the v1.2 window. Each row gives the spec section, a runnable
-sample and the terminology entry; see [language-spec（中文）](language-spec.md) for details and
+sample and the terminology entry; see [language-spec](language-spec.en.md) for details and
 [../examples/README.md](../examples/README.en.md) for the sample index.
 
 | Feature | Spec | Sample | Term / entry |
 | --- | --- | --- | --- |
-| Constant-key folding (I1): `p["x"]` → `p.x` | [§4.79（中文）](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary constant-key folding（中文）](glossary.md#1-语言构造) |
-| Interface-value subscript (I2): `s[k]` / `s[k] = v` | [§4.80（中文）](language-spec.md#480-接口值下标v12--d-034仅-ct-ast) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`（中文）](glossary.md#1-语言构造) |
-| `Str` / `String` `print` / `println` | [§4.78（中文）](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.en.md#1-ct-is-built-on-top-of-c-not-a-c-superset) |
-| Pattern extensions S4 / S5, generic ADT S6 | [§4.73（中文）](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.en.md) chapter 18 |
-| Functor signature sugar `(A,B) => R` | [§4.77（中文）](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
-| `U16String` / `U16Str` | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |
-| C boundary strict by default, package root covers the subtree (D-032) | [§4.66（中文）](language-spec.md#466-c-边界c-boundary-与-shimphase-65仅-ct-ast) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2](package-guide.en.md#2-the-keys-of-ctpkg) |
-| Type checking defaults to `error` (`--check-level` can lower it) | [§4.53（中文）](language-spec.md#453-可选类型检查-ct-check---typesphase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4](patterns.en.md#4-boundaries-a-trade-off-not-a-gap) |
+| Constant-key folding (I1): `p["x"]` → `p.x` | [§4.79](language-spec.en.md#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary constant-key folding（中文）](glossary.md#1-语言构造) |
+| Interface-value subscript (I2): `s[k]` / `s[k] = v` | [§4.80](language-spec.en.md#480-interface-value-subscript-v12--d-034-ct-ast-only) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`（中文）](glossary.md#1-语言构造) |
+| `Str` / `String` `print` / `println` | [§4.78](language-spec.en.md#478-str--string-stdout-output-print--println-v1-ph-2-s8c-ct-ast-only) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.en.md#1-ct-is-built-on-top-of-c-not-a-c-superset) |
+| Pattern extensions S4 / S5, generic ADT S6 | [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.en.md) chapter 18 |
+| Functor signature sugar `(A,B) => R` | [§4.77](language-spec.en.md#477-functor-signature-sugar-a-b--r-v1-ph-2-s3-ct-ast-only) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.en.md#11-prefer--avoid-quick-reference) |
+| `U16String` / `U16Str` | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1（中文）](glossary.md#1-语言构造) |
+| C boundary strict by default, package root covers the subtree (D-032) | [§4.66](language-spec.en.md#466-c-boundary-c-boundary-and-shims-phase-65-ct-ast-only) | [55_c_boundary_shim](../examples/55_c_boundary_shim/) | [package-guide §2](package-guide.en.md#2-the-keys-of-ctpkg) |
+| Type checking defaults to `error` (`--check-level` can lower it) | [§4.53](language-spec.en.md#453-optional-type-checking-ct-check---types-phase-32) | [57_check_types](../examples/57_check_types/) | [patterns §4](patterns.en.md#4-boundaries-a-trade-off-not-a-gap) |
 
 ## First steps
 
@@ -55,8 +55,8 @@ sample and the terminology entry; see [language-spec（中文）](language-spec.
 
 | Document | Content | When to read |
 | --- | --- | --- |
-| [language-spec.md（中文）](language-spec.md) | `.ct` syntax and expansion rules, naming contract, capacity limits, explicit non-goals | Want to know "what C does this form expand to" |
-| [language-spec.md §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **The single authoritative definition of the chain-builder paradigm**: the three-stage order, how to choose between the lightweight / full paths, per-stage boundaries and the exact error text (including the state after SH-75) | Writing or judging a chain call |
+| [language-spec.md](language-spec.en.md) | `.ct` syntax and expansion rules, naming contract, capacity limits, explicit non-goals | Want to know "what C does this form expand to" |
+| [language-spec.md §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths) | **The single authoritative definition of the chain-builder paradigm**: the three-stage order, how to choose between the lightweight / full paths, per-stage boundaries and the exact error text (including the state after SH-75) | Writing or judging a chain call |
 | [glossary.md（中文）](glossary.md) | Glossary: project names, language constructs, internal symbols | Hit an unfamiliar term |
 | [diagnostics/codes.en.md](diagnostics/codes.en.md) | Stable diagnostic-code registry: `E-` / `W-<domain>-<number>`, shared text/JSON, duplicate rules and extension flow (LANG-25) | Wire into an IDE/CI, add a diagnostic or change its text |
 | [polymorphism.md](polymorphism.en.md) | Interface polymorphism and dispatch | Design object collaboration |

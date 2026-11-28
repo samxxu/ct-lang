@@ -7,7 +7,7 @@
 > they are hit).
 
 > Chinese is normative. Scope and criteria are in [phase29.md（中文）](../../docs/phases/v0-PH-29/card.md) §2.7 and
-> [language-spec §4.51（中文）](../../docs/language-spec.md).
+> [language-spec §4.51](../../docs/language-spec.en.md).
 
 ## What this is
 
@@ -132,7 +132,7 @@ is the same as the old package's.
 
 ## Naming
 
-The built-in layer follows [language-spec §5.1（中文）](../../docs/language-spec.md): functions /
+The built-in layer follows [language-spec §5.1](../../docs/language-spec.en.md): functions /
 methods are `snake_case` starting with an action verb, types are `PascalCase`, and lowerCamelCase
 is used nowhere; libc direct mappings (`printf`, `puts`, etc.) keep their original names.
 `Vec.len` / `has` / `at`, `Map.len` / `has` and `std::str::CharStr.len` are existing reserved

@@ -15,7 +15,7 @@
 
 Check in this order; do not jump to the next step while the previous one still answers:
 
-1. **Language / syntax / expansion rules / explicit non-goals** → [language-spec（中文）](language-spec.md);
+1. **Language / syntax / expansion rules / explicit non-goals** → [language-spec](language-spec.en.md);
 2. **Containers / strings / files / UTF-8 / numbers / math / time / network / process / arena / test** →
    check [std-catalog](std-catalog.en.md) first (the `std` package);
 3. **Hardware / platform** → check `ct-pkg/hal` and `ct-pkg/hal-posix` first (see
@@ -72,7 +72,7 @@ not copy it.
   separator is available by combining `byte_index_of` + `byte_slice`; do not rewrite `String`.
 - **"Implement Vec / Map"**: use the built-in generics; `Vec<T>` / `Map<K,V>` are pre-resolved
   by the compiler, see
-  [language-spec §4.51（中文）](language-spec.md#451-泛型-struct固有方法与内置容器phase-29).
+  [language-spec §4.51](language-spec.en.md#451-generic-structs-inherent-methods-and-built-in-containers-phase-29).
 - **"Add a package"**: write `ct.pkg` (`publisher` + `ns-root`), publish to `ct-pkg/index` with
   `tools/package.sh`; consumers run `ct get <pub>/<name>`. Do not vendor package sources into
   the project.
@@ -85,7 +85,7 @@ not copy it.
 | Document | Content |
 | --- | --- |
 | [idioms](idioms.en.md) | Idiom priorities and choices (ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks); the briefing appendix carries spec section numbers |
-| [language-spec（中文）](language-spec.md) | Syntax, expansion, capacity, explicit non-goals |
+| [language-spec](language-spec.en.md) | Syntax, expansion, capacity, explicit non-goals |
 | [std-catalog](std-catalog.en.md) | The purpose of the 16 `std` modules, the entry `import`, where the API lives |
 | [ct-pkg](ct-pkg.en.md) | The four roles: compiler / std / platform packages / index |
 | [ct-pkg-index](ct-pkg-index.en.md) | Index fields, trust boundary, publish entry |

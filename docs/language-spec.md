@@ -1,6 +1,6 @@
 # .ct 语言规范
 
-> 中文
+> 中文 · [English](language-spec.en.md)
 
 > **适用版本**：安装入口 **ct-ast**（`selfhost/ct-ast/main.ct`），不在此固定版本号——实际版本以
 > `ct -v` 为准。最近一次全文复核是 v0.53.1（2026-11-15），此后正文按 phase 增量修订，

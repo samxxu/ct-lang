@@ -10,7 +10,7 @@
 > looks like)**. The code follows the unit conventions of `ct build`; spellings that work only under
 > the single-file `ct-ast` are marked separately.
 >
-> Related specifications: [language-spec.md（中文）](language-spec.md) (`.h.ct` / `.m.ct` /
+> Related specifications: [language-spec.md](language-spec.en.md) (`.h.ct` / `.m.ct` /
 > variadics / function pointers / containers), [package-guide](package-guide.en.md). This document
 > adds no language feature; it records only spellings that work today.
 
@@ -559,7 +559,7 @@ The paradigm definition is the same sentence shared by all documents, with a fix
 
 The full explanation, the criteria for the two tiers, and the per-segment boundaries and error
 wording of 0.44.1 are written only once in
-[language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径); this section
+[language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths); this section
 gives only the recipe.
 
 **Pick the tier first**: the object is stateless, has a single implementation, and the caller does
@@ -589,7 +589,7 @@ methods return the host itself) → the response object (the closing method). Us
 three positions and never the host's concrete type name. For the runnable version (a static host,
 not a trait object) see [examples/47_chain_factory](../examples/47_chain_factory/src/main.ct); the
 0.44.1 breakpoint of the full path is in
-[language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径).
+[language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths).
 
 `http.shim.h` — an ordinary C adaptation layer (**stub**, no network):
 
@@ -735,7 +735,7 @@ ct build examples/47_chain_factory/src/main.ct -o /tmp/http47 && /tmp/http47
 **Why it works**:
 
 - Every hop is a type-host static mapping (defined in
-  [language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径)) that
+  [language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths)) that
   expands into one bare C call:
   `http_response_status(http_request_send(http_request_timeout(http_request_header(http_request_new("https://api.example.com/users", "GET"), "Accept", "application/json"), 3000)))`.
   No vtable, no boxing and no temporary objects.
@@ -782,7 +782,7 @@ recipe above.
 **Boundaries**
 
 The full boundary (including why segments 2 and 3 of 0.44.1 do not hold) is only in
-[language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径); here are only
+[language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths); here are only
 the two easiest to trip over when writing a recipe:
 
 - `map trait … for type …` may only be written in `.m.ct`; written in an ordinary `.ct` it reports

@@ -11,7 +11,7 @@
 > String/Str, v0-PH-81 `Box`/`new`, v0-PH-84 ADT/`match` have all landed; for the
 > v1.2 I1 / I2 / `println` features see the "v1.2 new-feature entry points" above;
 > after SH-116, `Box<T>` works in a single-file `ct build`). Where older versions
-> behaved differently, [language-spec（中文）](language-spec.md) is authoritative.
+> behaved differently, [language-spec](language-spec.en.md) is authoritative.
 >
 > **Reader assumptions**: you know C's `malloc`/`free`, pointers and array decay. No
 > background in any other language is required.
@@ -26,10 +26,10 @@
 > document first; only when you drop to the escape layer do you need memory-guide.
 >
 > **v1.2 new-feature entry points**: `Str` / `String` `print` / `println`
-> ([§4.78（中文）](language-spec.md), byte semantics, zero allocation, replacing
+> ([§4.78](language-spec.en.md), byte semantics, zero allocation, replacing
 > `printf("%s", cstr())`), constant-key folding `p["x"]` → `p.x` (I1,
-> [§4.79（中文）](language-spec.md)), and interface subscript `s[k]` / `s[k] = v`
-> (I2, [§4.80（中文）](language-spec.md)). None of these changes this document's C-first
+> [§4.79](language-spec.en.md)), and interface subscript `s[k]` / `s[k] = v`
+> (I2, [§4.80](language-spec.en.md)). None of these changes this document's C-first
 > positioning: for new code still read [idioms](idioms.en.md) and
 > [tutorial](tutorial.en.md) first, and use this document's pointer framing only when you
 > reach the C boundary.
@@ -526,9 +526,9 @@ to C consumers:
 
 | Tier | Where usable | Minimal shape | Normative anchor |
 | --- | --- | --- | --- |
-| Direct | Ct-internal implementation, C-boundary parameters and syntactic sugar | `pub int f(ref int x, out int n)` emits `int f(int *x, int *n)`; method-level `pub` decides whether it enters `.h` | [§4.68（中文）](language-spec.md#468-ref--out-参数phase-78仅-ct-ast), [§4.57（中文）](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast) |
-| Internal only | `String` / `Vec` / `Map` / `Option` / `Result` / `Box<T>` / ADT live only inside `ct-ast` units | Internal fields, container elements and locals are fine; do not put them in a public `.h.ct` `pub` signature or a C-visible struct field | [§4.70（中文）](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast), [§4.71（中文）](language-spec.md#471-box--new单对象句柄phase-81仅-ct-ast), [§4.73（中文）](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) |
-| Must convert to C form at the boundary | Hand-off points of exported functions / structs | `String` → `cstr()`; slice → `(const T *, size_t)`; handle → `T *` or an opaque `struct`; ADT → an explicit `tag` + union / accessor functions | [§4.57（中文）](language-spec.md#457-c-abi-静态库ct-build---libphase-39仅-ct-ast), [§4.69（中文）](language-spec.md#469-切片-tphase-79仅-ct-ast), [§4.73（中文）](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) |
+| Direct | Ct-internal implementation, C-boundary parameters and syntactic sugar | `pub int f(ref int x, out int n)` emits `int f(int *x, int *n)`; method-level `pub` decides whether it enters `.h` | [§4.68](language-spec.en.md#468-ref--out-parameters-phase-78-ct-ast-only), [§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only) |
+| Internal only | `String` / `Vec` / `Map` / `Option` / `Result` / `Box<T>` / ADT live only inside `ct-ast` units | Internal fields, container elements and locals are fine; do not put them in a public `.h.ct` `pub` signature or a C-visible struct field | [§4.70](language-spec.en.md#470-string--str-utf-8-owning-and-borrowing-phase-80-ct-ast-only), [§4.71](language-spec.en.md#471-box--new-single-object-handles-phase-81-ct-ast-only), [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) |
+| Must convert to C form at the boundary | Hand-off points of exported functions / structs | `String` → `cstr()`; slice → `(const T *, size_t)`; handle → `T *` or an opaque `struct`; ADT → an explicit `tag` + union / accessor functions | [§4.57](language-spec.en.md#457-c-abi-static-libraries-ct-build---lib-phase-39-ct-ast-only), [§4.69](language-spec.en.md#469-slices-t-phase-79-ct-ast-only), [§4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only) |
 
 **"Not C ABI" means precisely**: these types **cannot enter an export surface promised to C
 consumers** (a `ct build --lib` `.abi.h`, `pub` signatures, public struct fields); it does
@@ -628,7 +628,7 @@ You no longer need to "stay alert at all times" — that is how C works. Ct work
 **the defaults are safe; to go faster you learn the rules; to understand most deeply you can
 always drop to the pointer layer.** Where you choose to sit is up to you; every tier has
 guardrails, and that is the promise — but the positions of the guardrails are defined by
-this document and [language-spec（中文）](language-spec.md); do not assume the compiler does
+this document and [language-spec](language-spec.en.md); do not assume the compiler does
 something it does not do.
 
 ## 10. C interop: the shim contract and the semantics matrix
@@ -642,7 +642,7 @@ To decide "which path does this C spelling take in Ct", consult the
 [C Interop Semantics Matrix](c-interop-semantics-matrix.en.md): every row has four columns
 giving the Ct behaviour, the boundary (pass-through · strict forbidden · shim), and the
 authoritative section plus evidence. The matrix is an appendix to this document; it only
-indexes [language-spec（中文）](language-spec.md) and does not create a second
+indexes [language-spec](language-spec.en.md) and does not create a second
 specification.
 
 One-line reminder: **there is no place for `#include` / `extern` / function-like macros in

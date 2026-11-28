@@ -11,7 +11,7 @@
 > Applies to: `ct -v` (the ct-ast mainline).
 >
 > Related: [phases/v0-PH-21/card.md（中文）](phases/v0-PH-21/card.md) (decisions D21-1–D21-17 and
-> slices S0–S7), [language-spec.md（中文）](language-spec.md),
+> slices S0–S7), [language-spec.md](language-spec.en.md),
 > [memory-guide](memory-guide.en.md), and the runnable example
 > [../examples/09_callback/callback.ct](../examples/09_callback/callback.ct).
 

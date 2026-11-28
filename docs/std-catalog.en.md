@@ -32,7 +32,7 @@ were deleted in std 0.3.0. Since DOC-87 Stage 2 the canonical spelling is `core:
 one-MINOR compatibility window and the generated C does not change (see
 [lib/core/README](../lib/core/README.en.md)). Details are in
 [lib/core/README](../lib/core/README.en.md) and
-[language-spec §4.51（中文）](language-spec.md#451-泛型-struct固有方法与内置容器phase-29).
+[language-spec §4.51](language-spec.en.md#451-generic-structs-inherent-methods-and-built-in-containers-phase-29).
 
 ## 2. The `std` package modules
 

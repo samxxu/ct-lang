@@ -6,7 +6,7 @@
 > the Chinese text wins.
 >
 > **Positioning**: how to choose and what to prefer, not a syntax manual. Grammar and
-> semantics are governed by [language-spec（中文）](language-spec.md); the migration mental
+> semantics are governed by [language-spec](language-spec.en.md); the migration mental
 > model for C programmers is in [guide-for-c-programmers](guide-for-c-programmers.en.md).
 >
 > **Applies to**: the current mainline **ct-ast** (for the actual version run `ct -v`).
@@ -36,19 +36,19 @@
 ## 1. Ct is built on top of C, not a C superset
 
 C's expressions, statements and type core work as written; **since v1.0 the language no longer
-calls itself a C superset** ([spec §1.2（中文）](language-spec.md)). Four deviations show up most
+calls itself a C superset** ([spec §1.2](language-spec.en.md)). Four deviations show up most
 often:
 
 1. **`new` is a context keyword**: `int new;` and `r.new` are still identifiers; only
-   `new T { … }` is a construction ([§4.71（中文）](language-spec.md)).
+   `new T { … }` is a construction ([§4.71](language-spec.en.md)).
 2. **`T a[]` is deprecated only in parameters / fields / uninitialised declarations**: write
-   `T[]` or `T a[N]`; a warning in v0.x, a hard error since v1.0 ([§4.69（中文）](language-spec.md)).
+   `T[]` or `T a[N]`; a warning in v0.x, a hard error since v1.0 ([§4.69](language-spec.en.md)).
 3. **The bare type of a string literal is still `char *`**: for owning write `String s = "x";`,
-   for borrowing write `Str v = "x";` ([§4.70（中文）](language-spec.md)).
+   for borrowing write `Str v = "x";` ([§4.70](language-spec.en.md)).
 4. **String output prefers `print()` / `println()`** (LANG-30, byte semantics, zero
    allocation); use `cstr()` only when handing a string to C's `%s` / a parameter — it
    allocates, the caller owns the `free`, and `.data` is not guaranteed to be
-   NUL-terminated ([§4.70（中文）](language-spec.md)).
+   NUL-terminated ([§4.70](language-spec.en.md)).
 
 ## 2. Ownership: first ask "who frees it"
 
@@ -70,7 +70,7 @@ just looking at it → `Str`.
   block directly and `release()` is a no-op.
 - `Str` is a `{ptr,len}` view: it **cannot be a struct field or a `Map` key** (hard error);
   `Vec<Str>`, `Option<Str>`, ADT payloads and global `Str` compile, but they store a view, so
-  the owner must die before the container ([§4.70（中文）](language-spec.md)).
+  the owner must die before the container ([§4.70](language-spec.en.md)).
   Storing a non-immortal source in those positions warns from v1.1 on (`ct check` makes it an
   error); immortal literals and views of parameters / globals / `self` do not warn (LANG-22).
 - For an independent copy use `s.to_string()`; `char *` has no `to_string`, convert it to
@@ -85,7 +85,7 @@ just looking at it → `Str`.
   pointer and a sub-slice is zero-copy.
 - Position whitelist: parameter / local / return; fields, globals, interface values, `Box<T>`,
   `Option`/`Result`, containers, array elements, generic arguments and closure captures are all
-  hard errors ([§4.69（中文）](language-spec.md)).
+  hard errors ([§4.69](language-spec.en.md)).
 - `s[i]` traps on out-of-bounds; `s.get(i)` is a soft access returning a null pointer; writing
   an element of `const T[]` is a hard error.
 
@@ -94,15 +94,15 @@ just looking at it → `Str`.
 - Need to write back to the caller → `out T`; need read-write → `ref T`; no bare out-parameter
   pointers.
 - `out` has definite-assignment analysis; owning arguments (`String` / `Box` / `Vec` / `Map`)
-  must be initialised first ([§4.68（中文）](language-spec.md)).
+  must be initialised first ([§4.68](language-spec.en.md)).
 - `ref` / `out` **carry no lifetime guarantee**: the reference may be stored or passed to a
-  longer-lived position, relying on the contract and a direct lint ([§4.68（中文）](language-spec.md)
+  longer-lived position, relying on the contract and a direct lint ([§4.68](language-spec.en.md)
   escape contract, J-4b).
 
 ## 6. Errors: `Result<T,E>` + `?` + `errdefer`
 
 - A fallible operation uses `Result<T, E>` plus the postfix `?`; the error exit uses
-  `return err:`; cleanup uses `errdefer` ([§4.62（中文）](language-spec.md), [§4.58（中文）](language-spec.md)).
+  `return err:`; cleanup uses `errdefer` ([§4.62](language-spec.en.md), [§4.58](language-spec.en.md)).
 - Do not use "error code + `goto` cleanup"; do not fake errors with sentinel values.
 - `?` is only available when the enclosing function returns a `Result`; `?:` and the
   ternary disambiguation follow §4.62.
@@ -111,7 +111,7 @@ just looking at it → `Str`.
 
 - A member with a parenthesised payload makes the `enum` an ADT; `match` has statement and
   expression forms, branch bodies need braces, and there is no fallthrough
-  ([§4.73（中文）](language-spec.md)).
+  ([§4.73](language-spec.en.md)).
 - You must cover every variant, or write a final `_`; a `_` after full coverage is reported as
   "redundant".
 - **ADT payloads have glue**: owning handles are shallow-shared by compiler-generated
@@ -126,10 +126,10 @@ just looking at it → `Str`.
 - **Constant-key folding (I1)**: on a non-pointer user-struct value, `p["x"]` folds to `p.x` at
   compile time when the key names a field; a field and a `get` living side by side is an
   ambiguity hard error, and an unknown field lists only field candidates. Only the read form
-  folds; the write form still goes through `set` ([§4.79（中文）](language-spec.md)).
+  folds; the write form still goes through `set` ([§4.79](language-spec.en.md)).
 - **Interface subscript (I2)**: after a trait's `get` / `set` methods are marked `index`, the
   interface value's `s[k]` / `s[k] = v` reuses the existing get / set vtable slots, adding
-  none; concrete types still only accept inherent `impl` ([§4.80（中文）](language-spec.md)).
+  none; concrete types still only accept inherent `impl` ([§4.80](language-spec.en.md)).
 
 ## 8. Iteration: the implicit bindings of `foreach`
 
@@ -138,13 +138,13 @@ just looking at it → `Str`.
 - Arrays and `Vec`: both `item` (a value copy) and the read-only `i` are bound; `i` never
   writes back to the container.
 - `Map`: **only `item` is bound**, accessed as `item.key` / `item.value`; there is no `i`
-  ([§4.49（中文）](language-spec.md)).
+  ([§4.49](language-spec.en.md)).
 
 ## 9. Heap and pointers
 
 - A single heap object uses `Box<T> p = new T { … };`: a 16-byte handle plus an 8-byte
   `{refs,aux}` header; `p.f` dereferences automatically; `at()` is a borrow view that dies
-  with `release()` ([§4.71（中文）](language-spec.md)).
+  with `release()` ([§4.71](language-spec.en.md)).
 - `new` only accepts named, non-generic structs; cross-unit `Box<T>` still has boundaries
   (usable within a single file / single unit).
 - Pointers are **still legal**, but mainly in shims / MMIO / extern and the escape layer;
@@ -153,7 +153,7 @@ just looking at it → `Str`.
 ## 10. Leaks
 
 - `warning` by default; only `leaks = error` in `ct.pkg` makes build / compile fail
-  ([§4.72（中文）](language-spec.md)).
+  ([§4.72](language-spec.en.md)).
 - `c-boundary = strict` is a different boundary and has nothing to do with leaks.
 - Reference cycles still leak; direct cycles get a compile-time warning, and `--debug-leaks`
   reports only unpaired counts — it is not cycle detection.

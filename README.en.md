@@ -166,7 +166,7 @@ int main(void)
 | --- | --- | --- |
 | [docs/README.md（中文）](docs/README.md) | Index and reading paths for every document | You cannot find the right page |
 | [tutorial](docs/tutorial.en.md) | Install → first program → traits → interface polymorphism → modules → memory → `map` → `std`; command reference and pitfalls | First time |
-| [language-spec（中文）](docs/language-spec.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
+| [language-spec](docs/language-spec.en.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
 | [guide-for-c-programmers](docs/guide-for-c-programmers.en.md) / [idioms](docs/idioms.en.md) / [patterns](docs/patterns.en.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
 | [memory-guide](docs/memory-guide.en.md) / [glossary（中文）](docs/glossary.md) / [std-catalog](docs/std-catalog.en.md) | Memory practice; terminology; `std` module entries | Escape hatches, terms, stdlib |
 | [diagnostics/codes.en.md](docs/diagnostics/codes.en.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
@@ -227,7 +227,7 @@ int main(void)
 - **Compatibility promise**: Ct no longer claims to be a C superset; functional macros, strict-boundary
   `#include` and old pipeline syntax are not promised. Old projects use a v0.x compiler or `ct migrate`;
   the `T a[]` / `Box` / `std::str::String` → `std::str::CharStr` / `lib/std` → `lib/core` window is in
-  [spec §1.2（中文）](docs/language-spec.md).
+  [spec §1.2](docs/language-spec.en.md).
 - **Stability tiers**: C core, trait semantics, naming contract, ABI, diagnostics and CLI are frozen since
   v1.0; v1.2 constant-key folding, interface-value subscript, functor sugar and `print` / `println` are
   frozen too; the rest follows [stable-subset（中文）](docs/stable-subset.md).

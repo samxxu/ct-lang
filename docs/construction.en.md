@@ -17,7 +17,7 @@
 > semantics, the code being in
 > [`backend/emit/Init.h.ct`](../selfhost/ct-ast/backend/emit/Init.h.ct), but **relaxes** several of
 > them — field arrays `Person xs[3];` and the like see
-> [language-spec §6（中文）](language-spec.md). Wherever this document disagrees with measured
+> [language-spec §6](language-spec.en.md). Wherever this document disagrees with measured
 > ct-ast behaviour, the behaviour of language-spec and the installation entry point wins.
 
 ---
@@ -82,7 +82,7 @@ struct Shop { struct Person owner; };
 - Explicitly not handled (kept as pass-through and recorded as a limitation): multiple declarators
   `Person a, b;`, bit-fields, field arrays `Person xs[3];`, anonymous nested structs, and fields
   produced by macro expansion. **Field arrays are limited to L0 / L2 only** — ct-ast already
-  supports them (writing the vptr element by element, see [language-spec §6（中文）](language-spec.md)).
+  supports them (writing the vptr element by element, see [language-spec §6](language-spec.en.md)).
 
 ### 3.2 Composition: recursive vptr writing (0.1.6b)
 
@@ -222,7 +222,7 @@ the source file is still required to `#include <stdlib.h>` itself; the compiler 
 > introduced; `T *p = malloc|calloc(...)` (a struct pointer) is treated as a heap construction
 > point, and the vptr (including nested fields) is written automatically after the declaration;
 > `delete` expands to `if (q) free(q);`. A bare `malloc` / an unregistered shape is still raw
-> memory and is unaffected. See [language-spec（中文）](language-spec.md) §4.7.
+> memory and is unaffected. See [language-spec](language-spec.en.md) §4.7.
 
 **Landing implementation note**: the **construction semantics** of 0.1.6–0.1.8 were implemented as
 described here; two points differ from the draft, and the implementation wins:

@@ -50,8 +50,8 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
-| [language-spec.md](language-spec.md) | `.ct` 的语法与展开规则、命名契约、容量上限、明确不支持 | 想知道「这条写法展开成什么 C」 |
-| [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
+| [language-spec.md](language-spec.md) · [EN](language-spec.en.md) | `.ct` 的语法与展开规则、命名契约、容量上限、明确不支持 | 想知道「这条写法展开成什么 C」 |
+| [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) · [EN](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
 | [glossary.md](glossary.md) | 术语表：项目名、语言构造、内部符号 | 读文档遇到生词 |
 | [diagnostics/codes.md](diagnostics/codes.md) · [EN](diagnostics/codes.en.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
 | [polymorphism.md](polymorphism.md) · [EN](polymorphism.en.md) | 接口多态与派发 | 设计对象协作 |

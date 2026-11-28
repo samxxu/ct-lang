@@ -8,7 +8,7 @@
 > **Applies to**: the current mainline **ct-ast** (no fixed version number here; run `ct -v`
 > for the actual version). This tutorial uses only spellings that the gates have already run
 > in `examples/**` and `test/**`, and every command can be pasted and executed directly; for
-> syntax details [language-spec（中文）](language-spec.md) is authoritative.
+> syntax details [language-spec](language-spec.en.md) is authoritative.
 >
 > After reading you will know: how to install, how to compile a first program, what the
 > artefact looks like, how method dispatch is written, how interfaces are boxed, how to
@@ -212,7 +212,7 @@ look → `Str`.
 ## 2. Reading the artefact: the naming contract
 
 The generated C is readable and the rules are fixed
-([language-spec §5（中文）](language-spec.md)):
+([language-spec §5](language-spec.en.md)):
 
 | Artefact | Rule | Example |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ shape**, not to inherit.
 > release point of `delete` / `own`.
 
 A struct field may directly use a **pointer** to another struct; the compiler supplies the
-vptr for arrays and heap objects ([language-spec §4.4 / §4.7（中文）](language-spec.md); the
+vptr for arrays and heap objects ([language-spec §4.4 / §4.7](language-spec.en.md); the
 snippets below reuse `Person` / `Greeter` from chapter 1):
 
 ```ct
@@ -323,7 +323,7 @@ Three practical rules:
 ## 6. trait as a type: interface polymorphism
 
 Write the trait name as a type and you get an "interface value" — a fat pointer carrying its
-own vtable pointer ([language-spec §4.8（中文）](language-spec.md)):
+own vtable pointer ([language-spec §4.8](language-spec.en.md)):
 
 ```ct
 trait Node { void show(); }
@@ -391,7 +391,7 @@ the same C shape as explicit `s.get(k)` / `s.set(k, v)`; `x[k]` on a concrete st
 through the inherent `impl` of §4.64, and the two do not fall back to each other — to use the
 interface subscript, first box the value into an interface variable. Full sample in
 [examples/71_iface_subscript](../examples/71_iface_subscript/prog.ct), details in
-[language-spec §4.80（中文）](language-spec.md).
+[language-spec §4.80](language-spec.en.md).
 
 ### 6.2 Constant-key folding: `p["x"]` → `p.x` (I1 / D-031, available since v1.2)
 
@@ -422,7 +422,7 @@ int main(void)
 - **Priority**: field hit and no matching instance `get(char *)` on the type → fold; field and
   `get` both hit → compile-time ambiguity hard error (D031-1); no field hit but a `get` exists
   → fall back to the existing `get` resolution; neither → unknown-field hard error (D031-2).
-- The rule is in [language-spec §4.79（中文）](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast);
+- The rule is in [language-spec §4.79](language-spec.en.md#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only);
   the decision is [D-031（中文）](decisions/D-031.md).
 
 I2 (interface subscript `s[k]` / `s[k] = v`) is a different mechanism, see §6.1; the
@@ -692,7 +692,7 @@ rebuilds the consumer. A `.shim.c` without a matching `.shim.h` reports
 `a shim source needs a matching .shim.h`. Ct also does not understand `enum` constants from C
 headers (an all-caps spelling merely trips the macro heuristic and is not parsing), so wrap
 them into functions in this same shim layer and bind those; for the rule and the symbol
-categories see [language-spec §4.43（中文）](language-spec.md).
+categories see [language-spec §4.43](language-spec.en.md).
 
 ### 9.3 Raw block: `#ct-raw`
 
@@ -712,7 +712,7 @@ the block); `--no-line` removes only that anchor and leaves the block contents u
 block is capped at 65536 bytes (the formal cap `TEXT_LIMIT`, purely resource protection);
 `.m.ct` still accepts only `#include` / `#define`; ct-ast's own source must not use the block.
 Rules and diagnostics in
-[language-spec §4.41（中文）](language-spec.md#441-raw-透传ct-rawphase-173仅-ct-ast).
+[language-spec §4.41](language-spec.en.md#441-raw-pass-through-ct-raw-phase-173-ct-ast-only).
 
 ## Core paradigm: start from a string → hide construction in a factory → object method chain
 
@@ -738,7 +738,7 @@ Ct's main programming paradigm is one sentence with three fixed stages:
 
 These three stages, the decision between the two paths, and the current breakpoints are
 explained in full exactly once in
-[language-spec §4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径);
+[language-spec §4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths);
 this section does not repeat them and only walks through samples according to it.
 
 **Pick the tier first, then read the sample** (the criteria are the same as §4.10.1):
@@ -951,7 +951,7 @@ ct build examples/48_string_steps/src/main.ct -o /tmp/text48
 **What differs between the tiers**: this tier has no object, no multiple implementations and no
 interface value; as soon as a string must carry state, have several implementations, or face
 an interface at the call site, you must return to the full path. The criteria are in
-[§4.10.1（中文）](language-spec.md#4101-链式构建器范式权威定义与两档路径).
+[§4.10.1](language-spec.en.md#4101-chain-builder-paradigm-authoritative-definition-and-the-two-paths).
 
 ### Two common misreadings
 
@@ -1253,7 +1253,7 @@ does not build it in.
 | passing to a position that is not `(fn, env)` | `a closure argument must fill a '(fn, env)' parameter pair` |
 | initialiser of a global / `pub` global | `a closure cannot be stored in '<name>' (its scope outlives the closure)` |
 
-For the full rules see [language-spec §4.44（中文）](language-spec.md).
+For the full rules see [language-spec §4.44](language-spec.en.md).
 
 ### 10.2 `loop(n)`: count only
 
@@ -1384,7 +1384,7 @@ the next round.)
 non-integer count (such as `double`) is one
 `warning: type mismatch: 'loop' count must be an integer (got 'double'); the value is converted to int`
 in compile mode, becomes `error:` under `ct check`, and is still converted to `int` at runtime
-by C rules. Details in [language-spec §4.45（中文）](language-spec.md).
+by C rules. Details in [language-spec §4.45](language-spec.en.md).
 
 ### 10.3 `loop(a..b)`: count from a to b-1
 
@@ -1479,7 +1479,7 @@ ct build closure_in_loop.ct -o closure_in_loop && ./closure_in_loop
 (`shift` is the sum of adding 7 to each of `xs[1..4)`, i.e. 1, 4 and 9; `scale` in `round`
 multiplies `xs[0..2)`, i.e. 0 and 1, by that round's `i`.)
 
-Details and diagnostics in [language-spec §4.46（中文）](language-spec.md).
+Details and diagnostics in [language-spec §4.46](language-spec.en.md).
 
 ### 10.4 `0..n($)`: write the table directly into the source
 
@@ -1522,7 +1522,7 @@ static const int sq[] = { (((int)0) * ((int)0)), (((int)1) * ((int)1)), …, (((
 - **Do not put side effects in the element expression**: C does not guarantee the evaluation
   order of the initialisers in the list.
 
-Details and diagnostics in [language-spec §4.47（中文）](language-spec.md).
+Details and diagnostics in [language-spec §4.47](language-spec.en.md).
 
 ### 10.5 Generic functions: one source, many types
 
@@ -1566,7 +1566,7 @@ ct build gen.ct -o gen && ./gen
   bodies pass through unchanged, so writing `_Generic(..., T: ...)` inside a template body is a
   hard error instead of emitting an undeclared name.
 
-Details and diagnostics in [language-spec §4.48（中文）](language-spec.md).
+Details and diagnostics in [language-spec §4.48](language-spec.en.md).
 
 ### 10.6 `foreach`: iterate an array without an index
 
@@ -1618,7 +1618,7 @@ ct build walk.ct -o walk && ./walk
   `goto foreach;` all work as usual.
 
 The container protocol (`len()` + `get(int)`) and explicit binding names are not in this
-phase; details and diagnostics in [language-spec §4.49（中文）](language-spec.md).
+phase; details and diagnostics in [language-spec §4.49](language-spec.en.md).
 
 ### 10.7 Constrained generics: let a generic know whom to call
 
@@ -1686,7 +1686,7 @@ ct build max2.ct -o max2 && ./max2
   need string comparison, wrap the pointer in a struct; a complete example is
   `examples/21_generic_bound`.
 
-Details in [language-spec §4.50（中文）](language-spec.md).
+Details in [language-spec §4.50](language-spec.en.md).
 
 ### 10.8 Generic structs, `Vec` / `Map` and container `foreach`
 
@@ -1785,7 +1785,7 @@ int main(void)
   [26_range_vec](../examples/26_range_vec/range_vec.ct),
   [27_map_keys](../examples/27_map_keys/map_keys.ct).
 
-Details in [language-spec §4.51（中文）](language-spec.md).
+Details in [language-spec §4.51](language-spec.en.md).
 
 ### 10.9 Container expressiveness: interface values, nesting, literals and borrowing (Phase 31)
 
@@ -1831,7 +1831,7 @@ int first = counts["a"];
 - Complete samples: [33_vec_brace_init](../examples/33_vec_brace_init),
   [34_map_literal](../examples/34_map_literal).
 
-Details in [language-spec §4.53（中文）](language-spec.md).
+Details in [language-spec §4.53](language-spec.en.md).
 
 ### 10.10 Bounded generic structs and nested impl patterns (Phase 33)
 
@@ -1877,7 +1877,7 @@ int main(void)
   [36_bounded_struct](../examples/36_bounded_struct),
   [37_nested_pattern](../examples/37_nested_pattern).
 
-Details in [language-spec §4.54（中文）](language-spec.md).
+Details in [language-spec §4.54](language-spec.en.md).
 
 ### 10.11 Ecosystem reuse: `pub` generics, cross-unit inherent methods and `Option`/`Result` (Phase 34)
 
@@ -1928,7 +1928,7 @@ int main(void)
   and automatic payload release belong to later phases.
 
 Complete sample: [38_ecosystem_reuse](../examples/38_ecosystem_reuse). Details in
-[language-spec §4.51（中文）](language-spec.md).
+[language-spec §4.51](language-spec.en.md).
 
 ### 10.12 Generic traits: `trait Iter<T>` and `Iter<int>` (Phase 35)
 
@@ -1975,7 +1975,7 @@ int main(void)
   is reported), supertraits and interface composition, multiple bounds.
 
 Complete sample: [39_generic_trait](../examples/39_generic_trait). Details in
-[language-spec §4.55（中文）](language-spec.md).
+[language-spec §4.55](language-spec.en.md).
 
 ### 10.13 Generic `Drop` and length-prefixed strings `Str` (Phase 36)
 
@@ -2012,7 +2012,7 @@ explicitly `retain()`. `Option<T>` / `Result<T,E>` already carry `use Drop`, and
 `none()` / `ok()` / `err()` zero-initialise the unused payload so the glue releases safely.
 
 Complete sample: [40_str_ownership](../examples/40_str_ownership). Details in
-[language-spec §4.56（中文）](language-spec.md).
+[language-spec §4.56](language-spec.en.md).
 
 ### 10.14 `errdefer` and explicit error exits (Phase 40)
 
@@ -2038,7 +2038,7 @@ trailing declaration is a read-only alias for the variable name on the left; the
 block must itself guard the value that may fail.
 
 Complete sample: [43_errdefer](../examples/43_errdefer). Details in
-[language-spec §4.58（中文）](language-spec.md).
+[language-spec §4.58](language-spec.en.md).
 
 ### 10.15 Atomic concurrency: `atomic T` and `ct_atomic_*` (Phase 41)
 
@@ -2084,7 +2084,7 @@ The same unit can call `secret`; another unit reports `method is private to its 
 private method does not enter the `.h`, and its definition is emitted `static`. `pub` may be
 written only on an inherent impl of a `pub struct` in `.h.ct`; trait impl methods and
 block-level `pub impl` are hard errors. Full rules in
-[language-spec §4.60（中文）](language-spec.md).
+[language-spec §4.60](language-spec.en.md).
 
 ### 10.17 The payload type of `return err:` (Phase 43)
 
@@ -2174,7 +2174,7 @@ start with `ctc: ` and do not pretend to point at a line.
 Ordered by "most often hit". Items 2–4 are limitations of the **frozen L2 line-rewriting
 pipeline**; ct-ast (the mainline) is an AST pipeline, so "across lines / one-line function body /
 continued comment line" do not apply (comparison in
-[language-spec §6.2（中文）](language-spec.md)):
+[language-spec §6.2](language-spec.en.md)):
 
 1. **Order-sensitive**: the compiler scans once, in order; a definition must precede its use,
    and a function not yet in the signature table gets no special treatment.
@@ -2196,12 +2196,12 @@ continued comment line" do not apply (comparison in
 6. **Block namespaces and unqualified cross-namespace calls** are rejected by ct-ast; use the
    semicolon declaration plus qualified calls.
 7. **Array fields of struct type**: unsupported in L0 / L2; ct-ast supports them (writing the
-   vptr element by element, see §6 and [language-spec §6（中文）](language-spec.md)); for other
-   combinations check [language-spec §4.8（中文）](language-spec.md) first.
+   vptr element by element, see §6 and [language-spec §6](language-spec.en.md)); for other
+   combinations check [language-spec §4.8](language-spec.en.md) first.
 8. **Capacity grows on demand**: count tables double from their initial values (such as
    `MAX_FUNCS` 512, `MAX_TRAITS` 64) to the formal cap `CAP_LIMIT`=65536, and text to
    `TEXT_LIMIT`=65536 bytes; only depth / error recovery keep fixed values. Over-limit is an
-   error, never a silent truncation ([§7（中文）](language-spec.md) has the policy table; the
+   error, never a silent truncation ([§7](language-spec.en.md) has the policy table; the
    old `too many …` cap table has been retired).
 
 ## 13. Mid-chain materialisation `$name` (Phase 76, available since v0.76.0)
@@ -2357,7 +2357,7 @@ ct build opt.ct -o opt && ./opt
   once.
 - **Explicitly not done**: `T?` / `Maybe<T>`, the optional method call `p?.m()`, `p?.b = 1`,
   `&p?.b`; these belong to L53-7 and later. For `$name` interacting with `?.` see §13.5.
-- Basis: [spec §4.65（中文）](language-spec.md#465-可选链---phase-53仅-ct-ast).
+- Basis: [spec §4.65](language-spec.en.md#465-optional-chaining----phase-53-ct-ast-only).
 
 ## 15. `ref` / `out` parameters (Phase 78, available since v0.78.0)
 
@@ -2435,7 +2435,7 @@ same rules; vtable slots and implementation definitions both emit `T *`, and an 
 `ref`/`out` annotations must match the trait. Array/function-pointer forms of ref/out
 parameters, borrow checking of `ref`, and interprocedural constants are not in this phase; the
 pass-through risk of a stored `ref` is still carried by the contract and direct lints (J-4b,
-contract in [§4.68（中文）](language-spec.md)).
+contract in [§4.68](language-spec.en.md)).
 
 ## 16. Optional type checking: `ct check --types` (Phase 32)
 
@@ -2689,7 +2689,7 @@ int main(void)
 A real program should not reach the formal limit; when a longer static text is needed, prefer
 adjacent literals or write it into an initialiser. Implementation details (the `{ptr,len}`
 view, no NUL guarantee, conversion only at the C boundary) are in
-[language-spec §2（中文）](language-spec.md#2-词法与书写要求ct-ast); user code does not need to
+[language-spec §2](language-spec.en.md#2-lexical-and-writing-requirements-ct-ast); user code does not need to
 care.
 
 ## 20. Parser/checker discriminants: slice first, then switch to `match` (v0-PH-87, v0.87.0)
@@ -2854,7 +2854,7 @@ ct build greet.ct -o greet && ./greet
   independent copy use `to_string()`.
 - `Str` is a `{ptr,len}` view: it **cannot be a struct field or a `Map` key** (hard error);
   `Vec<Str>`, `Option<Str>`, ADT payloads and a global `Str` compile, but they store a view and
-  the owner must die first ([spec §4.70（中文）](language-spec.md)). Storing a non-immortal
+  the owner must die first ([spec §4.70](language-spec.en.md)). Storing a non-immortal
   source in those positions warns from v1.1 (`ct check` treats it as an error); views of a
   literal / parameter / global / `self` do not warn (LANG-22).
 - Release layering: locals/parameters automatic; a `String` field has glue when the host has
@@ -2890,7 +2890,7 @@ int main(void)
 - When you need numbers or formatting, still use `printf` for the non-string parts; use
   `cstr()` only when actually handing a C string to a C library (for example `%s`, a C function
   argument) — it **allocates**, and the caller frees.
-- For the full rule see [spec §4.78（中文）](language-spec.md), and the decision
+- For the full rule see [spec §4.78](language-spec.en.md), and the decision
   [D-030（中文）](decisions/D-030.md).
 
 ## 23. Slices `T[]`: the length travels with the pointer (Phase 79, available since v0.79.0)
@@ -2926,7 +2926,7 @@ ct build sum.ct -o sum && ./sum
   count.
 - `T a[] = { … }` is still kept (an inferred-length C array); `T a[]` as a parameter / field /
   uninitialised declaration is deprecated — warns in v0.79, hard error in v1
-  ([spec §4.69（中文）](language-spec.md)).
+  ([spec §4.69](language-spec.en.md)).
 - Position whitelist: parameter / local / return; fields, globals, interface values, `Box<T>`,
   `Option`/`Result`, containers, array elements, generic arguments and closure captures are all
   hard errors.
@@ -2935,7 +2935,7 @@ ct build sum.ct -o sum && ./sum
 
 ## 24. Next steps
 
-- [language-spec.md（中文）](language-spec.md) — the authoritative definition of every expansion rule
+- [language-spec.md](language-spec.en.md) — the authoritative definition of every expansion rule
 - [polymorphism.md](polymorphism.en.md) — why vtable rather than some other spelling
 - [architecture.md（中文）](architecture.md) — how the compiler rewrites line by line
 - [roadmap.md（中文）](roadmap.md) — what has landed and what comes next

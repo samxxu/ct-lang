@@ -11,16 +11,16 @@
 > and custom allocators.
 >
 > **v1.2 new-feature entry points (this does not change the document's positioning)**: new code
-> prints through `Str` / `String`'s `print` / `println` ([§4.78（中文）](language-spec.md), zero
+> prints through `Str` / `String`'s `print` / `println` ([§4.78](language-spec.en.md), zero
 > allocation, no `cstr()`); reading a user struct uses constant-key folding `p["x"]` → `p.x` (I1,
-> [§4.79（中文）](language-spec.md)); keyed access on an interface value uses `s[k]` / `s[k] = v`
-> (I2, [§4.80（中文）](language-spec.md)). These three belong to the handle layer and the syntax
+> [§4.79](language-spec.en.md)); keyed access on an interface value uses `s[k]` / `s[k] = v`
+> (I2, [§4.80](language-spec.en.md)). These three belong to the handle layer and the syntax
 > layer; this document still covers only the pointer layer of `own` / `borrow` / `Drop`.
 >
 > **Applies to**: the current mainline **ct-ast** (`selfhost/ct-ast/main.ct`; the version is shown
 > by `ct -v` and not pinned here). The frozen L2 serves only as a regression reference; wherever
 > the two behave differently, the text marks it separately.
-> **Companions**: [language-spec（中文）](language-spec.md) §4.9 (AutoDrop) and §4.40 (`borrow`),
+> **Companions**: [language-spec](language-spec.en.md) §4.9 (AutoDrop) and §4.40 (`borrow`),
 > [tutorial](tutorial.en.md) section 8, and [design/borrow.md（中文）](history/design/borrow.md)
 > (`borrow` / `Handback`, **landed**).
 > **In one sentence**: Ct compresses memory management from "tree-shaped complexity" to "constant
