@@ -333,3 +333,13 @@ $ gh release create v1.2.0 \
 | CR-V3-1 | E-V3-10 | 「`selfhost/` 与 `lib/core/` 零 allow」 | 「**`selfhost/ct-ast` 与 `lib/core` 各用一处 manifest 显式 allow（`c-boundary = allow`，包根覆盖子树）；仓库其它目录零 allow**」；其余不变：默认 strict 下 `check-all` 绿、普通无 include 的 `.ct` 逐字节不变、显式 allow 正负例、`ct migrate` 夹具通过 | strict 的目的是防止**普通消费者**无留痕地直接调 C 库，不是约束编译器自身与内置层；现状为这条判据付出 74 个 shim（selfhost 66 + lib/core 8）。改用两处 manifest 后豁免可审计、可用删文件做负例；消费者默认不变。解析语义由 [D-032](../../decisions/D-032.md) 定为"包根 manifest 覆盖子树、向上止于所属根"，`leaks` 同批对齐 | 所有者 2026-11-28 | 2026-11-28 | [D-032](../../decisions/D-032.md)、[REQ-STD-COVER-1](../../planning/requirements-pool.md) |
 | CR-V3-2 | E-V3-9d / E-V3-9e / E-V3-9f | E-V3-9d「S8a，**可砍**」，窗口不足即 deferred | E-V3-9d 改「**必做**」；新增 E-V3-9e（I2 阶段一只读）与 E-V3-9f（阶段二写入），均**必做** | 所有者 2026-11-28：I1 与 I2 不再后推，随 1.2 一起交付；1.2.0 已提交但**未打 tag**，tag 推迟到两者落地后。I2 四问已裁定：立项 / 方法级 `index` / 两阶段 / 暂不承诺 vtable ABI | 所有者 2026-11-28 | 2026-11-28 | [LANG-31](../../../issues/lang/lang-31-const-key-fold.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 
+## 7 v1.2.0 pre-tag 清理（2026-11-29 所有者裁定）
+
+> **不是新语言特性，不单开 v1.3。** SH-94 / SH-123 属 v1.2.0 tag 前的 P2 清理；完成前 tag 暂缓。
+
+| 项 | 内容 | 状态 |
+| --- | --- | --- |
+| SH-123 | 可读性 D2/D3、120 字符长行 | open；pre-tag |
+| SH-94 | 单元拆分/`MAX_*` 单源 | open；pre-tag |
+
+判据：生成 C 行为不变、seed 两轮、`CT_C_BOUNDARY=allow check-goldens-ast` 25/25、check-docs 绿；每项独立提交/回退。

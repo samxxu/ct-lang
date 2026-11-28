@@ -1,7 +1,7 @@
 ---
 id: SH-94
 title: "ct-ast 巨型单元与重复上限常量：Expr/Emitter 6–7k 行，MAX_GENERIC_INSTS/MAX_TEXT 多份"
-status: deferred
+status: open
 area: selfhost
 severity: P2
 opened: 2026-11-20
@@ -33,19 +33,19 @@ confirmed-by: REQ-review-v077-1
 
 ## 范围
 
-P2；不阻塞 1.0；1.0 后 phase。
+P2；v1.2.0 pre-tag 清理（2026-11-29 所有者改判；不再等 1.0 后）。
 
 ## 状态口径（REQ，2026-11-29）
 
-**canonical: `deferred`。** 本 issue 是 1.0 后行为保持拆分/常量集中，不是当前代码待办。
+**canonical: `open`。** v1.2.0 pre-tag 清理；不是 v1.3，不新增语言特性。
 
-- 2026-11-20/11-21 的 deferred 结论仍有效；
-- 2026-11-25 的“open（v1-PH-2 S1a-1）”是当时排期记录，已随 v1-PH-2 收口归档，不再代表当前状态；
-- 后续若要重启，必须重新走 REQ 排期，不得直接把旧排期当 open。
+- 2026-11-20/11-21 的 deferred 与 2026-11-25 的 open 排期均为历史记录；
+- 当前按 v1.2.0 tag 前 P2 清理处理；完成前 tag 暂缓。
 
-## 处置（2026-11-20，DEV）
 
-**结论：deferred（1.0 后 phase 任务；本批不做）。**
+## 历史处置（2026-11-20，DEV；已被 2026-11-29 pre-tag 取代）
+
+**历史结论：deferred（当时口径；2026-11-29 改为 pre-tag open）。**
 
 已核实现状：
 
@@ -64,7 +64,7 @@ $ grep -rn 'define MAX_TEXT' selfhost/ct-ast --include='*.ct' | wc -l
 
 （两份 `MAX_GENERIC_INSTS` 值相同，预处理不报错，属维护漂移风险，不是构建错误。）
 
-为什么本批不做：行为保持拆分要逐字节 golden + 自举不动点，属 1.0 后 phase；
+当时为什么不做：行为保持拆分要逐字节 golden + 自举不动点；
 TEST-23 的 ct-ast 单测/覆盖率是同批前置。本批是 P1/P2 缺陷处置，混入
 6–7k 行单元拆分会破坏“一提交一事”。
 
@@ -78,7 +78,7 @@ TEST-23 的 ct-ast 单测/覆盖率是同批前置。本批是 P1/P2 缺陷处�
 
 ## 复核（2026-11-20，REV）
 
-**结论：REV 认可 defer 理由；`deferred` 属 REQ/USER，status 不动。**
+**历史复核：REV 当时认可 defer 理由；2026-11-29 已改判为 pre-tag open。**
 
 ```console
 $ wc -l selfhost/ct-ast/frontend/parse/Expr.h.ct selfhost/ct-ast/backend/emit/Emitter.h.ct selfhost/ct-ast/frontend/parse/Stmt.h.ct
@@ -94,13 +94,13 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
 复核发现 `MAX_TEXT` 实测 **14** 处（`grep -rn 'define MAX_TEXT'`），处置段写 10，
 迁移时须以脚本重扫为准；该差异不改变 defer 结论。
 
-## 处理（REQ，2026-11-21）
+## 历史处理（REQ，2026-11-21）
 
-- 状态：`deferred`（P2，1.0 后行为保持重构）
+- 历史状态：`deferred`（P2，当时口径）
 - 触发：v1.0 冻结后
 - 不能关闭：Expr/Emitter 拆分与常量集中未做；不影响当前正确性
 
-## 排期（REQ，2026-11-25）
+## 历史排期（REQ，2026-11-25；已并入 v1.2.0 pre-tag）
 
 - 状态：`open`（`v1-PH-2` S1a-1；前置 S1a-0 容量上限动态化）
 - 已完成（v1.1 S1）：`Limits.h.ct` 上限单源 + 镜像 selftest；`ExprCore` / `StmtCore` / `EmitterCore` 与 `ExprAdtCtor` / `ExprNewObject` / `StmtDefer` / `EmitterTry` 五个子单元。
