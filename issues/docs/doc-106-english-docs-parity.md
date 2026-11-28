@@ -120,3 +120,57 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
 | 待办 | EDITOR 签收后即冻结，`tutorial.en.md` 等译写以本列为准 |
 
 **ARCH 登记的 2 处中文歧义（未改，待裁定，不阻塞译写）**：① §0「Ct（单入口）」与 §4「单入口 `ct`」同一形态两处登记；② §5「测试套件（runner）」名指 `test/run.sh`（已按 `test runner` 译）。两者都属术语表结构变更，需单独裁定，不在本 issue 内动。
+
+## 10 签收（EDITOR，2026-11-28）
+
+### 10.1 判定
+
+**有条件通过**。机械核验四条全绿，194 条术语全部有英文值、无汉字、列未错位；仅 §8 两格英文拼写混入美式 `license`（本仓英文取英式 `licence`），待 ARCH 修订后转无条件通过。待修项见 §10.5，只动两格、不改行结构。
+
+### 10.2 证据
+
+| 项 | 内容 |
+| --- | --- |
+| 交付提交 | `a0b48d70`（父 `b944207b`）；`git show --name-only` 仅 `docs/glossary.md`；`+215 / −214` |
+| 规模 | 术语数据行 **194**（§0:5 · §1:72 · §2:12 · §3:31 · §4:15 · §5:17 · §6:16 · §7:17 · §8:3 · §10:6）；§9 的 24 条对照行未改 |
+| 表数 | 10 张（§0–§8、§10 插 `英文` 列）；§9 仍 2 列；`grep -c '^## [0-9]'` = `11` |
+| 核验 1 · 原内容零改动 | `diff count: 0; line counts equal: True`（父 300 行，去英文列与新增注记行后 300 行） |
+| 核验 2 · 列完整性 | `table lines checked: 240; bad column count: 0` |
+| 核验 3 · 无空值/无遗漏 | `term rows (excl. §9): 194 (expect 194)`；`empty English cells: 0` |
+| 核验 4 · 英文列无中文 | `CJK in English column: 0` |
+| 命令 1 末行 · `git show --stat a0b48d70` | ` 1 file changed, 215 insertions(+), 214 deletions(-)` |
+| 命令 2 末行 · `check-docs.py \| tail -2` | `design window: ok (73/12)`（上一行 `check-docs: OK (3800 relative links in 479 files, …47 diagnostic code(s))`） |
+| 命令 3 末行 · `check-docs.py --selftest \| tail -1` | `readme-snippet selftest: OK (6 cases)` |
+| 命令 4 · `grep -c '^## [0-9]' docs/glossary.md` | `11` |
+
+核验脚本置于 `/tmp/verify_glossary.py`（未入库）：按 `(?<!\\)\|` 切分单元格、剥掉新增第 2 列（§9 不剥）后与 `b944207b:docs/glossary.md` 逐行比对。
+
+### 10.3 抽查记录
+
+抽查覆盖 **§0–§8、§10 全部 10 张表**，逐条比对 194 条，其中重点复核 60 条（含所有者点名的全部高风险项）。确认无误的关键译名示例：
+
+- `特征（trait）` → `trait`（非 feature）；`接口值` → `interface value`，§1 与 §2 `interface value type` 全表统一。
+- `装箱` / `派发` → `boxing` / `dispatch`；`闭包` / `跳板` → `closure` / `trampoline`。
+- `析构胶水` → `drop glue`；`常量键折叠` → `constant-key folding`；`接口值下标` → `interface subscript`。
+- `契约包` / `平台包` → `contract package` / `platform package`；`包根` / `单元树根` → `package root` / `unit-tree root`；`棘轮` → `ratchet`；`探针` → `probe`；`方言` → `dialect`。
+
+不译项原样保留：§0 `lib/core vs std`、§1 `self`、`match`、`Option / Result`、`Str` / `String`、`impl block`、`use clause`、`static trait` 等，未被意译。拼写风格除 §10.5 两格外，`artefact banner`（§3）、`behavioural equivalence`（§6）均为英式，一致。
+
+### 10.4 冻结声明
+
+自本次签收起，`docs/glossary.md` 的 `英文` 列是**英文文档的唯一术语来源**。此后 EN-1 / EN-2 及 DOC-101 / DOC-102 / DOC-107 的译写，凡遇到本表已收术语一律照用；需要新译名时，**先改 glossary（ARCH 出译、EDITOR 签收）**，不得在译文中自造译名。中文 normative、英文 informative 的关系不变，冲突以中文为准。待修项（§10.5）关闭后，无条件冻结生效。
+
+### 10.5 待 ARCH 修订
+
+| 位置 | 当前值 | 建议值 | 理由 |
+| --- | --- | --- | --- |
+| §8「编译器许可」（`docs/glossary.md:259`） | `compiler license` | `compiler licence` | 本仓英文取英式（`licence` / `artefact` / `behavioural`；§7 清单键为 `licence`），`license` 是美式名词拼写 |
+| §8「许可标识」（`docs/glossary.md:261`） | `license identifier` | `licence identifier` | 同上，且需与 §7 / [package-guide](package-guide.md) 的 `licence` 口径一致 |
+
+### 10.6 备注（不阻塞）
+
+- `位置式初始化` / `指定初始化` → `positional / designated initialization`：`-ization` 属牛津拼写，且与 C 标准 `initializer` 一致；本仓 `-ise/-ize` 混用，不判为不一致。
+- `单元树根` → `unit-tree root` 的连字符与任务口径 `unit tree root` 略有差异，语义无误，属措辞偏好。
+- `自动释放（AutoDrop）` → `AutoDrop` 直接给机制名、未给 "automatic release"；因括号内即机制名，可接受。
+- 已确认 §9 登记的两处中文歧义（§0/§4「Ct 单入口」重复登记、§5「测试套件」名实指向 `test/run.sh`）在交付中未被顺手改动；本签收不含术语表结构变更。
+- 若所有者认为 §8 的 `license` 为 SPDX 语境有意保留，可书面裁定豁免，则 §10.1 转为无条件通过、§10.5 撤项。
