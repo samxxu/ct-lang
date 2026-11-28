@@ -12,6 +12,7 @@
 | 处置证据 | 待交付；交付后登记提交、总账与门禁末行 |
 | tag 前置 | **是**（所有者 2026-11-28 选 C：DOC-103 与 DOC-101 阻塞 v1.2.0 tag） |
 | 覆盖检查器 | 所有者 2026-11-28 选 **B（warn 级）**：DEV 交付 `tools/check-doc-coverage.py`，缺项打印但不阻塞；格式稳定后再转硬 |
+| 同批附带 | 所有者 2026-11-28 选 **A**：同批修 `AGENTS.md` 的 4 处代际纠错（见要求 6） |
 | blocked-by | 无（不改代码；与 D1 出包可并行） |
 
 ## 现象（已核实）
@@ -38,18 +39,25 @@
      输出缺项清单与退出码 0，供 CI/本地打印；格式稳定后另立 issue 转硬。
 4. **对齐 stable-subset 35 行**：逐行能在 spec 找到落点；找不到的补章节或写明“文档化降档”。
 5. **清理过期数字**：旧门禁数、旧行数、旧 corpus 数字改为当前实测或引用卡。
+6. **同批附带 `AGENTS.md` 的 4 处代际纠错**（只改这 4 处，其余等规范拆分）：
+   - §1「实现语言」：`ctc.c` 位于 `selfhost/l0/` → 现行为 `selfhost/ct-ast/**` + `bootstrap/ct-ast`；
+   - §1「构建」：`gcc selfhost/l0/ctc.c` → 现行 seed 构建入口；
+   - §2 文件职责：删去把 `selfhost/l0/ctc.c` 当“唯一需要改的实现文件”的表述；
+   - §2 `selfhost/**` 行：删去 `l1/ctc.ct` 与 `l2/**` 的现行描述，改为 ct-ast + 冻结 seed。
 
 ## 验收
 
 - 正文不再出现“当前 L0/L2”类表述（历史附录除外）；`grep -n 'selfhost/l0\|selfhost/l1\|selfhost/l2' docs/language-spec.md`
   只命中历史附录；
+- `AGENTS.md` 的 4 处代际描述改为 `selfhost/ct-ast` + `bootstrap/ct-ast`，不再出现 `selfhost/l0` 构建指令；
 - `docs/planning/v12-doc-coverage.md` 存在且无“缺”（或缺项均有降档说明）；
 - `python3 test/docs/check-docs.py` + `--selftest` OK；所有 spec 锚点链接零死链；
 - `stable-subset` 行与 spec 章节映射齐全；REV 只读复核通过。
 
 ## 不做
 
-- 不改 `AGENTS.md`、代码、测试、seed、版本号；不新增语言特性；
+- 不改 `AGENTS.md` 的其它部分（仅要求 6 列出的 4 处代际纠错）；不改代码、测试、seed、版本号；
+  不新增语言特性；
 - 不删历史事实，只把它移入附录；不 push、不打 tag。
 
 ## 关联
