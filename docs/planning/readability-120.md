@@ -66,6 +66,9 @@ ABI 或 seed 不动点。每片按 card §7.2 验收：`CT_C_BOUNDARY=allow chec
 | `bootstrap/ct-ast/*.h`（75 文件） | 74 | **74** | ≤ 74 |
 | 全部生成 C（148 文件） | 3,009 | **2,956** | ≤ 2,956 |
 
+> 上表是 **S1a 基线**。TSV 随每片按 R4 刷新：S1b 后 `.c` 为 all 2,934 / code **2,881**，
+> 合计 all 3,008 / code **2,955**（`Pkg.c` 115 → 114，target 同步下调）。
+
 前 12 个 `code` 超长行文件（完整 148 行见 TSV）：
 
 | 文件 | `all` | `code` | target |
@@ -98,9 +101,50 @@ REV 结论一致。issue 与 card §7.1 写的 `54 / 159` 是更早的引用值�
 - 生成 C：**未改**（未动 `selfhost/**`，不重生成 seed）；`bootstrap/**` 字节不变。
 - 门禁：`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；`check-ast` 见片末报告；`check-docs` 绿。
 
-### 4.2 S1b：D3 `snprintf` 一组
+### 4.2 S1b：D3 `snprintf` 一组（2026-11-29）
 
-见提交与 SH-123 处置段；片末在此追加 `Pkg` / `Symbols` 的 `snprintf` before → after 与逐项表。
+**改完（7 项）**：`Pkg.h.ct` 的 `index_row_check` 把 `kind` 出参从 `char *kind, size_t kcap`
+改为 `const char **kind`，7 处 `snprintf(kind, kcap, "%s", "…")` 改为直接借用字面量；
+3 个调用点同步（`pkg_index_lookup` 的 `bestkind` 改 `const char *`，`ct index verify`
+与 `ct_pkg_index_refresh` 的 `kind` 改 `const char *` 并初始化）。旧 `kcap = 32` 下
+7 个字面量都短于 32 字节、不会被截断，因此写入 `kind` 的字符串与 `index_err_add` /
+`fprintf` 输出逐字不变；`test/pkg` 165/0。
+
+| 文件 | S1a 基线站点 | 处置 |
+| --- | --- | --- |
+| `Pkg.h.ct` | L3632 L3637 L3642 L3648 L3655 L3660 L3665 | **改完**：`kind` 借用字面量（7 → 0） |
+
+**不改（59 项，逐项给理由）**：
+
+| 文件 | 站点（S1b HEAD 行号） | 形态 | 不改理由 |
+| --- | --- | --- | --- |
+| `Pkg.h.ct` | L297 L322 L341 L350 | `vsnprintf` fmt 透传 | 动态增长/长度探测；保留下界由调用方决定 |
+| `Pkg.h.ct` | L2147 L2407 L4400 | `ct.lock` 追加 | `ct.lock` 字节冻结（R4 已判），整行拼装 + 动态扩容 |
+| `Pkg.h.ct` | L1490 L2585 L5211 | 调用方 `out`/`cap` | 契约就是写入调用方缓冲并返回溢出/长度；换 API 会改调用方 |
+| `Pkg.h.ct` | L3100–L3103 | 配置键 → `TEXT_LIMIT` 字段 | 定长配置字段；改指针会去掉截断行为 |
+| `Pkg.h.ct` | L3266–L3268 | 版本 / tag / sha → 定长行 | 同上（字段由 cp 行布局决定） |
+| `Pkg.h.ct` | L3775 L3800 L3801 L3810 L3811 L3839 | lookup 暂存 / 返回缓冲 | 行缓冲由 `g_pkg.row()` 管；换借用文本只是换一种缓冲，不减样板 |
+| `Pkg.h.ct` | L4268 | `IndexRow.tag` 64B | 索引格式冻结，保留 "tag is too long" 诊断 |
+| `Pkg.h.ct` | L4635 L4642 L4920 L5430 L5436 L5439 | `LockRow` / `LockParsedRow` 字段 | lock 读侧从行截断拷贝；改指针会去掉 32/80 字节上限、改变超长列行为 |
+| `Pkg.h.ct` | L5165–L5170 | manifest 解析局部 `char[]` | 与 `TEXT_LIMIT`/`sizeof` 绑定，属容量类（S1a-0） |
+| `Symbols.h.ct` | L1607 L1658 L1833 L2299 L2317 L2349 L2427 L2438 L2547 L2562 L2572 L2576 L2800 | buffer 形态 API（`out`/`cap`） | 与 `*_text` 形态成对；调用方/诊断/返回语义约束；R3 已判 15/15 不改（死 buffer 形态删除属独立死代码清理片，不混进 S1b） |
+| `Symbols.h.ct` | L3129 L3130 L3153 L3306 L3309 L3349 L3441 L3442 L3653 | `char[MAX_TEXT]` / `char[1024]` 行 | 容量类（S1a-0 C2p）保留定长行；改 pool 文本属 C2n 范畴 |
+| `Symbols.h.ct` | L3513 L3519 | `"struct %s%s"` → 调用方 `out` | 8 个调用点传 `CAP_LIMIT`/`TEXT_LIMIT` 就地拼接；text 化要 8 点重排换 2 站点 |
+
+**前后计数**：
+
+| 指标（`grep -rho 'snprintf('` 卡口径含注释/`vsnprintf`；括号内为实际调用） | S1a 基线 | S1b 后 |
+| --- | ---: | ---: |
+| `Pkg.h.ct` | 43（42） | **36（35）** |
+| `Symbols.h.ct` | 24（24） | 24（24） |
+| 全仓 `selfhost/ct-ast/**/*.ct` | 292 | **285** |
+| `bootstrap/ct-ast/Pkg.c` `code` 长行 | 115 | **114** |
+| `Symbols.c` / `EmitExpr.c` `code` 长行 | 76 / 171 | 76 / 171 |
+
+发射 C 行数（自举 `.c`）：98,785 → 98,787（+2，两个 `kind = ""` 初始化）；
+`p88_metrics` 的 live pin 已同批校准。门禁：`check-seed: OK`（73 .c + 75 .h，两轮逐字节 +
+手改负例红）、`CT_C_BOUNDARY=allow check-goldens-ast` **25/25**、`check-ast` **1786/0/6**、
+`check-warnings` **629/0**、`test/pkg` **165/0**、`check-docs` OK、`g1/g6/g8` OK。
 
 ### 4.3 S1c：D2 `realloc` 表一组
 

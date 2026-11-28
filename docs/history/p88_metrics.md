@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1594 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=98785 io_cap=2048
+     emitted_before=48223 emitted_after=98787 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -559,3 +559,8 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （1594），发射 C 97845 → 98065（+220：识别 helper、候选表与两条诊断文案）。
   82 语料与自举 C 树的语义不变（语料 pin 只新增 `examples/70_const_key_fold` 一行），
   seed 两轮逐字节。
+- **SH-123-S1b（D3 `Pkg` kind 借用文本，2026-11-29）后的 live 校准**：
+  `index_row_check` 的 `kind` 出参由 `char *` + `size_t` 改为 `const char **`，7 处
+  `snprintf(kind, kcap, "%s", "…")` 改直接借用字面量；`Pkg.h.ct` 18+/17−（+1），
+  发射 C 98,785 → **98,787**（+2：两个调用点新增加 `kind = ""` 初始化；7 处改写净 0 行）。
+  `Emitter.h.ct` 行数不变（1,594），76 切片不变；82 语料与自举 C 树语义不变，seed 两轮逐字节。

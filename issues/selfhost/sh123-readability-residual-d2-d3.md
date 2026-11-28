@@ -66,3 +66,16 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
   170–172 行，按较严的实测 **76 / 171** 冻结（与 card §6 E-V3-9b 的 REV 结论一致），
   不把 54/159 当作可达目标。
 - 生成 C 未变（未动 `selfhost`，未重生成 seed）；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25。
+
+### S1b：D3 `snprintf` 一组（Pkg / Symbols）
+
+- **改完 7 项**：`Pkg.h.ct` 的 `index_row_check` 把 `kind` 出参改为 `const char **`，
+  7 处 `snprintf(kind, kcap, "%s", "…")` 改借用字面量；3 个调用点同步。7 个字面量都短于
+  旧的 32 字节 `kcap`，字符串与 `index_err_add` / `fprintf` 输出逐字不变；`test/pkg` 165/0。
+- **不改 59 项**（逐项行号与理由）：[readability-120 §4.2](../../docs/planning/readability-120.md#42-s1bd3-snprintf-一组2026-11-29)：
+  `vsnprintf` 4、`ct.lock` 3、调用方 `out/cap` 3、定长字段 25（Pkg）、Symbols buffer API 13、
+  `MAX_TEXT`/`1024` 行 9、`ct_inst_resolve` 2。
+- 计数：`Pkg.h.ct` 43→**36**（实际调用 42→35）、`Symbols.h.ct` 24→24、全仓 292→**285**；
+  `Pkg.c` 长行 115→**114**（`code`，排除 banner）；发射 C 98,785→98,787（`p88_metrics` live pin 同批校准）。
+- 门禁：`check-seed` 两轮逐字节 + 手改负例红；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；
+  `check-ast` 1786/0/6；`check-warnings` 629/0；`check-docs` OK；`g1/g6/g8` OK。

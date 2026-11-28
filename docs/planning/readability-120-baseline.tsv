@@ -1,4 +1,4 @@
-# SH-123-S1a 120-column baseline (2026-11-29, HEAD cccb4c3a)
+# SH-123 120-column baseline (S1a cccb4c3a; refreshed at S1b 2026-11-29)
 # scope: bootstrap/ct-ast/*.c and bootstrap/ct-ast/*.h (generated C; never hand-edited)
 # all  = awk 'length>120' (includes the one-line banner)
 # code = awk 'NR>1 && length>120' (excludes the banner on line 1)
@@ -11,7 +11,7 @@ bootstrap/ct-ast/EmitExpr.c	172	171	171
 bootstrap/ct-ast/Module.c	150	149	149
 bootstrap/ct-ast/TypeCheck.c	120	119	119
 bootstrap/ct-ast/Lower.c	116	116	116
-bootstrap/ct-ast/Pkg.c	115	115	115
+bootstrap/ct-ast/Pkg.c	114	114	114
 bootstrap/ct-ast/EmitDecl.c	88	87	87
 bootstrap/ct-ast/ExprTypeParse.c	86	85	85
 bootstrap/ct-ast/Symbols.c	77	76	76

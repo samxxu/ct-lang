@@ -351,7 +351,7 @@ static void pkg_deps_free(struct tool_pkg_DepList *);
 static int pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
 static int pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
 static int index_row_parse(char *, char *[8]);
-static int index_row_check(char *[8], int, const char *, char *, size_t, char * *, int *);
+static int index_row_check(char *[8], int, const char *, const char * *, char * *, int *);
 static int pkg_update_v2(const char *);
 static int manifest_strict_default(void);
 static int pkg_migrate(const char *);
@@ -4192,39 +4192,39 @@ static int index_row_parse(char * line, char * tok[8]) {
     }
     return ntok;
 }
-static int index_row_check(char * tok[8], int ntok, const char * legacy_spec, char * kind, size_t kcap, char * * msg, int * msgcap) {
+static int index_row_check(char * tok[8], int ntok, const char * legacy_spec, const char * * kind, char * * msg, int * msgcap) {
     if (ntok == 5) {
-        snprintf(kind, kcap, "%s", "legacy-five-field");
+        (*kind) = "legacy-five-field";
         index_legacy_msg(msg, msgcap, legacy_spec, tok[1]);
         return 1;
     }
     if (ntok != 6) {
-        snprintf(kind, kcap, "%s", "field-count");
+        (*kind) = "field-count";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index row has %d fields; six are required", ntok);
         return 2;
     }
     if ((!tool_pkg_index_name_ok(tok[0]))) {
-        snprintf(kind, kcap, "%s", "identity");
+        (*kind) = "identity";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index package name '%s' must match [a-z0-9][a-z0-9-]*", tok[0]);
         return 2;
     }
     if ((((!tok[2][0]) || (strcmp(tok[2], "local") == 0)) || (strchr(tok[2], '/') != NULL))) {
-        snprintf(kind, kcap, "%s", "identity");
+        (*kind) = "identity";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index publisher '%s' must be non-empty, not 'local', without '/'", tok[2]);
         return 2;
     }
     if ((!tool_pkg_index_version_ok(tok[1]))) {
-        snprintf(kind, kcap, "%s", "identity");
+        (*kind) = "identity";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index version '%s' must be x.y.z", tok[1]);
         return 2;
     }
     if (((tok[4][0] != 'v') || (strcmp((tok[4] + 1), tok[1]) != 0))) {
-        snprintf(kind, kcap, "%s", "tag-version");
+        (*kind) = "tag-version";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index tag '%s' must be 'v%s'", tok[4], tok[1]);
         return 2;
     }
     if ((!sha_hex_ok(tok[5]))) {
-        snprintf(kind, kcap, "%s", "digest");
+        (*kind) = "digest";
         pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index digest must be sha256:<64 lowercase hex>");
         return 2;
     }
@@ -4239,7 +4239,7 @@ static int pkg_index_lookup(const char * name, const char * range, char * * url,
     char * ambb = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->row(&tool_pkg_g_pkg);
     char * bestpub = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->row(&tool_pkg_g_pkg);
     char * bestver = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->row(&tool_pkg_g_pkg);
-    char bestkind[32];
+    const char * bestkind;
     const char * ip;
     const char * slash;
     FILE * f;
@@ -4282,7 +4282,7 @@ static int pkg_index_lookup(const char * name, const char * range, char * * url,
     best_legacy = 0;
     best_line = 0;
     best_bad = 0;
-    bestkind[0] = 0;
+    bestkind = "";
     lineno = 0;
     bad = 0;
     amb = 0;
@@ -4369,7 +4369,7 @@ static int pkg_index_lookup(const char * name, const char * range, char * * url,
                     }
                     snprintf(tag, tcap, "%s", rtag);
                     snprintf(sha, scap, "%s", rsha);
-                    best_bad = (index_row_check(tok, ntok, name, bestkind, sizeof(bestkind), (&bestmsg), (&bestmsgcap)) == 2);
+                    best_bad = (index_row_check(tok, ntok, name, (&bestkind), (&bestmsg), (&bestmsgcap)) == 2);
                 }
                 else {
                     best_bad = 0;
@@ -4519,12 +4519,13 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
     lineno = 0;
     while ((fr = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->text_fgets(&tool_pkg_g_pkg, (&line), (&linecap), f)) == 1) {
         char * tok[8];
-        char kind[32];
+        const char * kind;
         char * msg;
         int msgcap;
         int ntok;
         int dup;
         int st;
+        kind = "";
         msg = 0;
         msgcap = 0;
         lineno++;
@@ -4533,7 +4534,7 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
             continue;
         }
         rows++;
-        st = index_row_check(tok, ntok, tok[0], kind, sizeof(kind), (&msg), (&msgcap));
+        st = index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
         if (st != 0) {
             if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0) {
                 goto oom;
@@ -4647,7 +4648,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     int linecap;
     int rowbufcap;
     struct tool_pkg_DepList deps;
-    char kind[32];
+    const char * kind;
     char * nsroot;
     char * imsg;
     char * msg;
@@ -4701,6 +4702,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     deps.spec = 0;
     deps.n = 0;
     deps.cap = 0;
+    kind = "";
     imsg = 0;
     imsgcap = 0;
     msg = 0;
@@ -4905,7 +4907,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
             goto refresh_oom;
         }
         ntok = index_row_parse(rowbuf, tok);
-        if (index_row_check(tok, ntok, tok[0], kind, sizeof(kind), (&msg), (&msgcap)) != 0) {
+        if (index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0) {
             if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0) {
                 goto refresh_oom;
             }
