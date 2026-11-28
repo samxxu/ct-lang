@@ -2244,7 +2244,7 @@ v0.84 先落最小集合（名义和类型、负载、穷尽检查、变量绑�
 [examples/67_adt_patterns](../examples/67_adt_patterns/prog.ct)、
 [examples/68_adt_guards](../examples/68_adt_guards/prog.ct) 与
 [examples/69_generic_adt](../examples/69_generic_adt/prog.ct)。一个覆盖 S4/S5/S6 的可执行片段见
-[README §0.12](../README.md#012-adt-模式扩展与泛型-adts4--s5--s6)（`docs/snippets/README/0.12_adt_tour.ct`）。
+[examples/67_adt_patterns](../examples/67_adt_patterns/prog.ct)。
 
 ```ct
 enum Shape {
@@ -2361,7 +2361,7 @@ match (s) {
 `Opt<int>` 是独立布局，构造与模式可写全名 `Opt<int>.Some(7)`，也可由主语类型推断成
 `Opt.Some(v)`；泛型实例可再作类型实参（`Opt<Opt<int>>`）。完整用法见
 [examples/69_generic_adt](../examples/69_generic_adt/prog.ct)。一个覆盖 S4/S5/S6 的可执行片段见
-[README §0.12](../README.md#012-adt-模式扩展与泛型-adts4--s5--s6)（`docs/snippets/README/0.12_adt_tour.ct`）。
+[examples/67_adt_patterns](../examples/67_adt_patterns/prog.ct)。
 
 **边界**：`match` 的主语是 ADT、结构体或整数族值（普通 `int` 必须带字面量臂与 `_`；
 ADT 主语之外仍保留 `match needs an ADT value` 的旧诊断文案）；

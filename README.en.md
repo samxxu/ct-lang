@@ -1,103 +1,260 @@
 ![Ct logo](docs/assets/ct-logo.png)
-# Ct — C with Traits compiler
+# Ct — the C with Traits compiler
 
 > English · [中文](README.md)
 
-> This file is for human readers only. AI agents should use [README.md](README.md).
-> Documentation other than this file is Chinese-only.
+> Informative English mirror of [README.md](README.md). **The Chinese text is normative**: if the two
+> disagree, the Chinese version wins. AI agents should read the Chinese original.
 
-**Ct** is a **source-to-source compiler** that translates `.ct` files (C plus trait syntax) into plain C.
-The compilation path (`ct compile` / `ct build`) performs no type checking and no optimisation; the
-optional `ct check` runs bounded semantic checks only (call-site arity, argument types, trait-method
-ambiguity, impl signature drift). For earlier type feedback use `ct check --types` (an optional
-subset, see [spec §4.53](docs/language-spec.md#453-可选类型检查-ct-check---typesphase-32)); it is not
-part of the default compile path. The output is **readable, ordinary C** with no runtime
-library dependency, and the boilerplate (vtables, `_self` casts) is generated for you.
-See [docs/roadmap.md](docs/roadmap.md) for what is done and what is next, and
-[docs/glossary.md](docs/glossary.md) for the terminology.
+**Ct** is a **source-to-source compiler** that translates `.ct` files (C plus trait syntax) into
+readable, ordinary C with a stable naming contract, ready for the system C compiler or an existing C
+library. `ct build` runs the static type checker with `--check-level=error` by default and fails before
+writing output; `--check-level=warn` only reports `warning:`, and `--check-level=off` silences it.
+Since v1.0 Ct **no longer claims to be a C superset**: the C core still passes through, but the full C
+language is not promised.
 
-### 1. Quick start
+## Table of contents
 
-```bash
-# 1a) install (downloads the source, bootstraps locally, installs to ~/.local/bin)
+- [1. What is Ct](#1-what-is-ct)
+- [2. Quick start](#2-quick-start)
+- [3. What you get](#3-what-you-get)
+- [4. Showcase](#4-showcase)
+- [5. Documentation map](#5-documentation-map)
+- [6. Ecosystem & tooling](#6-ecosystem--tooling)
+- [7. C interoperability (advanced)](#7-c-interoperability-advanced)
+- [8. Compatibility & status](#8-compatibility--status)
+- [9. Build, test, contribute](#9-build-test-contribute)
+- [10. License](#10-license)
+
+## 1. What is Ct
+
+Ct pairs C's expressive power with trait-based object abstraction: describe behaviour with
+`trait` / `impl` / `use`, then write everyday code with `String` / `Str`, slices, `ref` / `out`,
+`Box<T>`, ADTs and `match`. The compiler lowers all of it to plain C.
+
+- **Zero runtime**: no VM, GC or hidden dispatch layer; trait dispatch is a vtable and generics are
+  monomorphised at compile time.
+- **Incremental checking**: `ct compile` only translates, `ct build` type-checks by default, and
+  `ct check` / `ct check --types` offer different granularities.
+
+## 2. Quick start
+
+Install (the only supported path; requires a C compiler, `tar`, and `curl` or `wget`):
+
+```sh
 curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
-
-# 1b) or skip the install and use the L0 seed (single file, core grammar only; no ct, so use ./ctc)
-gcc selfhost/l0/ctc.c -o ctc
-
-# 2) compile a .ct to .c (a sibling .h is written only for a .h.ct input)
-ct compile examples/01_greeter/greeter.ct -o /tmp/greeter.c      # after 1a
-./ctc examples/01_greeter/greeter.ct -o /tmp/greeter.c           # after 1b
-
-# 3) build the output with the system C compiler
-gcc /tmp/greeter.c -o /tmp/greeter && /tmp/greeter
+ct -v
+# ct v1.2.0
 ```
 
-New here? Start with the [tutorial](docs/tutorial.md); every command in it can be pasted as is.
+The first program, `hello.ct`:
 
-### 2. Common commands
+```ct
+// shape: Hello World; the full trait + String + factory sample is in §4
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}
+```
 
-| Command | Result |
+`ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!`. Next read
+[tutorial（中文）](docs/tutorial.md) and [examples/README（中文）](examples/README.md).
+
+## 3. What you get
+
+| Capability | What you can write |
 | --- | --- |
-| `ct <in.ct>` / `ct compile <in.ct>` | single-file compile: a plain `.ct` writes `.c`, a `.h.ct` also writes its sibling `.h`; **single-file units only**, so `import` needs `ct build` (`-I` only applies to build too and is reported as ignored here) |
-| `ct <in.ct> -o <out.c>` | write to the given path |
-| `ct build <in.ct>… [-o <exe>]` | multi-file build: the generated `.c` goes into `.ctbuild/` (or `--outdir`), then the local C compiler produces an executable (`-o` names it, default `a.out`); `--emit-c` only emits the `.c` (plus `.h` for `.h.ct`), and then `-o` is the output directory; `--runtime-checks` guards a null vtable before iface dispatch (off by default; off keeps the output unchanged) |
-| `ct check <in.ct>` | run the bounded semantic checks only, writing no `.c` (single-file units only; `import` is not accepted): call-site arity / argument types / trait-method ambiguity / impl signature drift (plus the existing leak / borrow findings) are all reported as `error:`, exit `1` on any finding and `0` when clean (`--diagnostics=json` tags each object with `"severity":"error"` and `"col"`) |
-| `ct … --emit-map <file\|->` | also write the reverse-mapping JSON (trait / struct / function / impl → generated C symbols) |
-| `ct get` / `ct update` / `ct install` / `ct verify` / `ct migrate` | package management: fetch into the shared store (`$CT_HOME/pkg/<publisher>/<name>/<version>/`), write a v2 `ct.lock`; `ct build` reads the lock automatically, verifies or migrates offline and prints one build command (a bare name may resolve through `--index` / `CT_INDEX`; authors see [docs/package-guide.md](docs/package-guide.md)); the official packages live under [ct-pkg](https://github.com/ct-pkg): `hal` (contract), `hal-posix` (platform), `std` (standard library, including the C mappings). S7 removed `vendor/` reads/writes; migrate old trees once with [`ct migrate`](docs/package-guide.md#8-v1-迁移ct-migrate) |
-| `ct -v` / `ct -h` | version / usage |
+| Two tracks | The light path attaches methods to base types; the full path is string → factory → trait object → method chain |
+| traits, generics, containers | `trait` / `impl` / `use`, default methods, interface values; generics with `T: Trait` bounds, generic structs / traits, monomorphisation; `Vec` / `Map` / `Option` / `Result` |
+| Memory and parameters | `Drop` / `delete`, `own`, `defer` / `errdefer`, `borrow` + `Handback`, leak warnings; `ref` / `out` and `T[]` slices |
+| Strings | `String` owns (refcounted, literals are immortal), `Str` is a borrowed zero-copy view, `print()` / `println()` |
+| ADTs and handles | an `enum` with payloads is a sum type, exhaustive `match` plus S4–S6 patterns; `Box<T>` + `new T { … }`, automatic `b.f` dereference |
+| Modules and interop | `namespace` / `import` / `pub` / multi-file `ct build`; `map trait … for instance`, `.m.ct`, shims, `#ct-raw`; C ABI static libraries (`--lib`), `atomic T`, `return err:` / `expr?` |
 
-Exit code `0` on success, `1` on syntax or I/O errors (on any `ct check` finding, or on an impl signature drift in `ct build`). Source diagnostics use `file:line:col: error: message`;
-driver-level errors keep the `ctc:` prefix even when the binary is named `ct`, so logs and existing assertions
-stay stable. The full flag list (`-I` / `--std` / `--line` / `--diagnostics` / `--ns-root`) is in the
-[tutorial §11](docs/tutorial.md#11-命令行速查).
+Every v1.2 addition has a runnable sample in [examples/README（中文）](examples/README.md): constant-key
+folding [70_const_key_fold](examples/70_const_key_fold), interface-value subscript
+[71_iface_subscript](examples/71_iface_subscript), pattern extensions S4–S6
+[67](examples/67_adt_patterns)–[69_generic_adt](examples/69_generic_adt), UTF-16 strings
+[72_u16_strings](examples/72_u16_strings). The default check level is `error`; the C boundary is
+`strict`.
 
-### 3. Capabilities
+## 4. Showcase
 
-- **traits**: `trait` / `impl` / `use`, dispatch, traits as types (interface values / arrays / fields / boxing), trait default methods
-- **memory**: `Drop` / `delete`, `own` (AutoDrop), block-level `defer` (Phase 38), path-sensitive leak warnings, `borrow` + `Handback`
-- **parameter sugar and slices**: `ref` / `out` parameters (Phase 78; `out` gets a definite-assignment walk, owning arguments must be initialised first) and `T[]` slices (Phase 79; length travels with the pointer, bounds handled by built-in helpers) — spec §4.68 / §4.69
-- **string handles**: `String` owns (refcounted; literals are immortal) and `Str` is a borrowed view (`{ptr,len}`, zero copy); `String` may be a field, `Str` may not be a field or a `Map` key — spec §4.70
-- **modules**: `namespace` / `import` / `pub` / multi-file `ct build` / directory = namespace
-- **mapping**: `map trait T for instance …`, zero-cost `.m.ct` static mapping, companion C shims, `test/bindings/` for C libraries
-- **chained construction (the idiomatic shape)**: a string start → a factory → an object type defined by a trait → method chaining on the interface. The authoritative three-part definition and the light / full two-track guidance live only in [language-spec §4.10.1](docs/language-spec.md#4101-链式构建器范式权威定义与两档路径)
-- **passthrough**: `#ct-raw` / `#ct-endraw` raw blocks (macros and hand-written C land in the generated `.c` byte for byte)
-- **diagnostics and tooling**: `#line` traceability, `--diagnostics=json|text`, multi-error recovery, incremental cache, `ct get` / `ct install`
-- **generic functions**: `T name<T>(…)` + `name<int>(…)`, monomorphised at compile time (Phase 26); **bounded generics** `T name<T: Trait>(…)` (Phase 28)
-- **generic structs and the built-in containers**: `struct Name<T, U>` + `impl<T> Name<Args>` with static dispatch (Phase 29); `Vec<T>` / `Map<K,V>` need no import, and `foreach` walks a `Map` in insertion order
-- **generic traits**: `trait Iter<T>` / `impl Iter<int> for S` / `T: Iter<int>` bounds, with instances monomorphised from the type arguments (Phase 35)
-- **standard result types**: `Option<T>` / `Result<T, E>` ship in `lib/core`, with `is_some` / `is_ok` / `unwrap` and friends as inherent methods (Phase 34)
-- **single-object handle**: `Box<T>` (16-byte handle plus an 8-byte `{refs,aux}` header), `new T { ... }` (contextual keyword, named structs only), automatic `b.f` dereference, `retain` / `release` and the borrowed `at()` view (Phase 81)
-- **ADTs and `match`**: an `enum` whose members carry payloads is an ADT; `match` covers every variant or ends with `_`; the value is a `{tag, union}` with no vtable and no hidden allocation (Phase 84) — spec §4.73
-- **not done by design**: inheritance, type checking on the default compile path (`ct check` runs bounded checks only), optimisation (the language is not final until `1.0.0`)
+The first three are pure Ct single-file programs, buildable with `ct build`; C interop lives in §7.
 
-The expansion rules live in [docs/language-spec.md](docs/language-spec.md); idioms in
-[docs/patterns.md](docs/patterns.md); ownership conventions in [docs/memory-guide.md](docs/memory-guide.md).
+### 4.1 trait + String + factory
 
-### 4. Repository layout
+A `trait` declares capabilities, a `struct` adopts it with `use`, and a factory keeps field order hidden.
 
-`selfhost/` is the bootstrap chain: `l0/` (the C seed) → `l1/` (frozen) → `l2/` (regression oracle) → `ct-ast/`
-(the mainline that provides the installed `ct`); `test/` holds tests and goldens; `docs/` holds documentation;
-`test/bindings/` holds declarative C-library bindings; the standard library is the separate ct-pkg package `std`
-(`ct get std`; it is no longer shipped with this repository); `issues/` is the review ledger; `AGENTS.md` is
-the change contract.
-Directory-level notes are in [selfhost/README.md](selfhost/README.md), [test/README.md](test/README.md) and
-[docs/architecture.md](docs/architecture.md).
+```ct
+// source: docs/snippets/README/0.1_greeter.ct
+trait Greeter { void greet(Str other); }
+struct Person { String name; } use Greeter;
 
-### 5. Docs and tests
+impl Greeter for Person {
+    void greet(Str other) { printf("Hello, "); other.print(); printf("! I am "); self.name.println(); }
+}
 
-- Documentation index: [docs/README.md](docs/README.md)
-- Tests: `bash selfhost/check-all.sh` runs 11 hard gates; the layer map is in [test/README.md](test/README.md)
-- Read [AGENTS.md](AGENTS.md) before changing code
+static Person person(String name) { return (Person){ .name = name }; }
 
-### 6. License
+int main(void)
+{
+    Person p = person("Tom");
+    String jerry = "Jerry";
+    p.greet(jerry.as_str());
+    p.name.release();
+    jerry.release();
+    return 0;
+}
+```
 
-GPL-3.0-or-later for the compiler itself (see [LICENSE](LICENSE)); the `.c` / `.h` it generates and your `.ct`
-sources are **not covered by the GPL** ([LICENSE.EXCEPTION](LICENSE.EXCEPTION)); `examples/`, `test/` and
-`editors/` are MIT.
+`ct build docs/snippets/README/0.1_greeter.ct -o /tmp/greeter && /tmp/greeter` prints
+`Hello, Jerry! I am Tom`. Full sample: [examples/01_greeter](examples/01_greeter).
 
-For commercial licensing or exceptions, contact: samxxu@gmail.com
+### 4.2 ADT + exhaustive `match`
 
-### 7. Contact
+An `enum` member with a payload makes a sum type; `match` must cover every variant and release owning payloads.
 
-Author: Sam X. Xu · samxxu@gmail.com · please open an [issue](https://github.com/samxxu/ct-lang/issues) first.
+```ct
+// source: examples/53_match_adt/prog.ct
+enum Msg { Text(String body), Empty(), }
+
+int main(void)
+{
+    Msg m = Msg.Text(str_concat("h", "i"));
+    match (m) {
+        Msg.Text(body) => { body.println(); body.release(); }
+        Msg.Empty() => { printf("empty\n"); }
+    }
+    return 0;
+}
+```
+
+`ct build examples/53_match_adt/prog.ct -o /tmp/adt && /tmp/adt` prints `hi`.
+
+### 4.3 Generics and bounds
+
+Templates are monomorphised per type; `T: Score` accepts only implementors, one `static` C function per instance.
+
+```ct
+// source: docs/snippets/README/0.7_generics.ct
+T max_of<T>(T a, T b) { return a > b ? a : b; }
+
+trait Score { int score(void); }
+struct Run { int n; } use Score;
+impl Score for Run { int score(void) { return self.n * 10; } }
+
+int best<T: Score>(T a, T b) { return a.score() > b.score() ? a.score() : b.score(); }
+
+int main(void)
+{
+    Run a = { 3 };
+    Run b = { 5 };
+    printf("max=%d best=%d\n", max_of<int>(3, 7), best<Run>(a, b));
+    return 0;
+}
+```
+
+`ct build docs/snippets/README/0.7_generics.ct -o /tmp/gen && /tmp/gen` prints `max=7 best=50`.
+
+## 5. Documentation map
+
+| Document | Content | When to read |
+| --- | --- | --- |
+| [docs/README.md（中文）](docs/README.md) | Index and reading paths for every document | You cannot find the right page |
+| [tutorial（中文）](docs/tutorial.md) | Install → first program → traits → interface polymorphism → modules → memory → `map` → `std`; command reference and pitfalls | First time |
+| [language-spec（中文）](docs/language-spec.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
+| [guide-for-c-programmers（中文）](docs/guide-for-c-programmers.md) / [idioms（中文）](docs/idioms.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
+| [memory-guide（中文）](docs/memory-guide.md) / [glossary（中文）](docs/glossary.md) / [std-catalog（中文）](docs/std-catalog.md) | Memory practice; terminology; `std` module entries | Escape hatches, terms, stdlib |
+| [diagnostics/codes.md（中文）](docs/diagnostics/codes.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
+
+## 6. Ecosystem & tooling
+
+- **Package manager and stdlib**: `ct get` / `ct install` / `ct verify` / `ct migrate` fetch into a shared
+  store and write a v2 `ct.lock`; stdlib is the ct-pkg `std`, platform packages are `hal` / `hal-posix`
+  ([package-guide（中文）](docs/package-guide.md), [ct-pkg-index（中文）](docs/ct-pkg-index.md)).
+- **Commands**: `ct compile`, `ct build`, `ct check` / `ct check --types`, `ct index verify`,
+  `ct -v` / `ct -h`; exit `0`/`1`, diagnostics `file:line:col: error: message`.
+- **Editor and distribution**: [ct-vscode](https://github.com/samxxu/ct-vscode); each MINOR ships a Linux
+  x64 artifact, see [dist（中文）](docs/dist.md).
+
+## 7. C interoperability (advanced)
+
+The goal is not "zero pointers in the docs" but **ordinary Ct code without pointers, with every C
+boundary explicitly justified**. The C boundary is `strict` by default: `.ct` / `.h.ct` files may not
+`#include`, use `#ct-raw` / `extern`, or functional macros directly; the exits are a `<base>.shim.h` or a
+`.m.ct` unit. Packages set `c-boundary` in `ct.pkg`; the CLI flag is `--c-boundary=strict|allow`.
+Details: [c-shim-contract（中文）](docs/c-shim-contract.md) and
+[c-interop-semantics-matrix（中文）](docs/c-interop-semantics-matrix.md).
+
+| Position | Ordinary Ct (default) | C boundary (pointers required) |
+| --- | --- | --- |
+| Strings | `String` owns / `Str` borrows, `print()` / `println()` | `char *` + `.cstr()` + `free` |
+| Heap object | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`, `own T *` |
+| Struct fields | `b.f` (`Box` auto-deref) | `p->f` (C struct pointer) |
+| Multiple returns | `ref` / `out` / `Result<T,E>` | out-param `T *` (C ABI) |
+| Array argument | `T[]` + `.len` | `T *` + length argument (C ABI) |
+
+The block below shows only the boundary column; it needs an explicit allow and is registered in
+`test/c-boundary-allow.tsv`, so do not copy it into ordinary code:
+
+```ct
+// source: docs/snippets/README/0.13_c_boundary.ct
+#include <string.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    String greet = str_concat("hello, ", "ct");
+    char *view = greet.cstr();
+    printf("%d %s\n", (int)strlen(view), view);
+    free(view);
+    greet.release();
+    return 0;
+}
+```
+
+`ct build docs/snippets/README/0.13_c_boundary.ct --c-boundary=allow -o /tmp/cb && /tmp/cb` prints
+`9 hello, ct`; `ct build --lib` exports a C ABI static library.
+
+## 8. Compatibility & status
+
+- **Current version**: v1.2.0. Linux and macOS build from source (C99; `atomic` needs C11; `git` for
+  packages); the prebuilt artifact is Linux x64.
+- **Compatibility promise**: Ct no longer claims to be a C superset; functional macros, strict-boundary
+  `#include` and old pipeline syntax are not promised. Old projects use a v0.x compiler or `ct migrate`;
+  the `T a[]` / `Box` / `std::str::String` → `std::str::CharStr` / `lib/std` → `lib/core` window is in
+  [spec §1.2（中文）](docs/language-spec.md).
+- **Stability tiers**: C core, trait semantics, naming contract, ABI, diagnostics and CLI are frozen since
+  v1.0; v1.2 constant-key folding, interface-value subscript, functor sugar and `print` / `println` are
+  frozen too; the rest follows [stable-subset（中文）](docs/stable-subset.md).
+
+## 9. Build, test, contribute
+
+Build and install from source (the seed is the frozen `bootstrap/ct-ast`; no old compiler chain):
+
+```sh
+CT_SOURCE_DIR=. ./install.sh        # installs into ~/.local/bin
+```
+
+Development gates (repository root):
+
+- `bash selfhost/check-all.sh` — 8 hard gates;
+- `python3 test/docs/check-docs.py` — links, version, capability markers and README snippet parity;
+- `bash selfhost/check-warnings.sh` — warning-free generated C, snippets and samples built and run;
+- `python3 tools/check-feature-matrix.py --strict` — feature × example × test matrix;
+- `bash selfhost/check-seed.sh` — frozen-seed fixpoint.
+
+Read [AGENTS.md（中文）](AGENTS.md) before changing code; open an
+[issue](https://github.com/samxxu/ct-lang/issues) for questions and proposals; report security issues to
+samxxu@gmail.com instead of a public issue.
+
+## 10. License
+
+GPL-3.0-or-later for the compiler itself (see [LICENSE](LICENSE)); the generated `.c` / `.h` and your
+`.ct` sources are **not covered by the GPL** ([LICENSE.EXCEPTION](LICENSE.EXCEPTION)); `examples/`,
+`test/` and `editors/` are MIT. For commercial licensing or exceptions contact samxxu@gmail.com.
+Author: Sam X. Xu · please open an [issue](https://github.com/samxxu/ct-lang/issues) first.

@@ -152,9 +152,6 @@ FRAGMENT_EXEMPT = {
     "battle/langcap-1/verdict.md": {
         "../../issues/packages/pkg-2-ct-install-package-root-import.md#L100-L118",
     },
-    "docs/review/builtin-layer-vs-std-package-name-check.md": {
-        "../../README.md#L468",
-    },
     "docs/reviews/2026-11-17-pkg-index-audit.md": {
         "../../README.md#L450",
     },
@@ -224,6 +221,7 @@ FRAGMENT_EXEMPT = {
         '../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L5261-L5293',
     },
     'docs/review/builtin-layer-vs-std-package-name-check.md': {
+        '../../README.md#L468',
         '../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2124',
         '../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2145',
     },
@@ -324,6 +322,7 @@ FRAGMENT_EXEMPT = {
         "../../docs/glossary.md#L400",
     },
     "issues/docs/doc42-readme-ast-errors-assertion.md": {
+        "../../README.md#L266",
         "../../README.md#L779-L780",
     },
     "issues/docs/doc46-readme-transform-table-stale.md": {
@@ -552,9 +551,16 @@ def resolve_fragment(path, fragment):
     return False, f"no such heading; closest candidate: {hint}"
 
 
-def fragment_issues(path, text):
-    """Check every `#fragment` in one file's Markdown text."""
-    rel = os.path.relpath(path, ROOT)
+def fragment_issues(path, text, exempt=None, root=None):
+    """Check every `#fragment` in one file's Markdown text.
+
+    `exempt` / `root` exist so `--selftest` can pin the negative case: an
+    out-of-range README line anchor is red unless its exact (source, target)
+    pair is registered in FRAGMENT_EXEMPT.
+    """
+    root = ROOT if root is None else root
+    exempt = FRAGMENT_EXEMPT if exempt is None else exempt
+    rel = os.path.relpath(path, root)
     checked = 0
     issues = []
     for match in LINK.finditer(text):
@@ -574,7 +580,7 @@ def fragment_issues(path, text):
             resolved = os.path.normpath(os.path.join(os.path.dirname(path), dest))
         if not os.path.exists(resolved):
             continue  # path checking owns the missing-file case
-        if target in FRAGMENT_EXEMPT.get(rel.replace(os.sep, "/"), ()):
+        if target in exempt.get(rel.replace(os.sep, "/"), ()):
             continue
         checked += 1
         ok, reason = resolve_fragment(resolved, fragment)
@@ -1890,6 +1896,41 @@ def anchor_selftest():
             f"fragment-ratchet selftest: negative link: "
             f"{len(issues)} issue(s) -> {'OK' if ok else 'FAIL'}"
         )
+        readme = os.path.join(work, "README.md")
+        with open(readme, "w", encoding="utf-8") as handle:
+            handle.write("# R\n")
+        stale_src = os.path.join(work, "src.md")
+        stale = "[r](README.md#L99)\n"
+        with open(stale_src, "w", encoding="utf-8") as handle:
+            handle.write(stale)
+        count, issues = fragment_issues(stale_src, stale, root=work)
+        ok = count == 1 and len(issues) == 1 and "README.md#L99" in issues[0]
+        failed += 0 if ok else 1
+        print(
+            "fragment-ratchet selftest: unexempt README line anchor: "
+            f"{len(issues)} issue(s) -> {'OK' if ok else 'FAIL'}"
+        )
+        count, issues = fragment_issues(
+            stale_src, stale, exempt={"src.md": {"README.md#L99"}}, root=work
+        )
+        ok = count == 0 and not issues
+        failed += 0 if ok else 1
+        print(
+            "fragment-ratchet selftest: exempt README line anchor: "
+            f"{count} checked, {len(issues)} issue(s) -> {'OK' if ok else 'FAIL'}"
+        )
+        pinned = (
+            ("docs/review/builtin-layer-vs-std-package-name-check.md",
+             "../../README.md#L468"),
+            ("issues/docs/doc42-readme-ast-errors-assertion.md",
+             "../../README.md#L266"),
+        )
+        ok = all(target in FRAGMENT_EXEMPT.get(rel, ()) for rel, target in pinned)
+        failed += 0 if ok else 1
+        print(
+            "fragment-ratchet selftest: README history exemptions: "
+            f"{'OK' if ok else 'FAIL'}"
+        )
         self_path = os.path.join(work, "self.md")
         with open(self_path, "w", encoding="utf-8") as handle:
             handle.write("# Self\n\n[me](#self)\n[bad](#missing)\n")
@@ -1903,7 +1944,7 @@ def anchor_selftest():
     if failed:
         print(f"fragment-ratchet selftest: FAIL ({failed} case(s))")
         return 1
-    print(f"fragment-ratchet selftest: OK ({len(cases) + 3} cases)")
+    print(f"fragment-ratchet selftest: OK ({len(cases) + 6} cases)")
     return 0
 
 

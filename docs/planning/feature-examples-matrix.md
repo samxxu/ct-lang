@@ -11,8 +11,8 @@
 - 一行的 `example` 给**代表目录**（完整清单见 [examples/README](../../examples/README.md)），
   `test` 给**代表夹具**（`test/ast/<name>`，脚本夹具写 `.sh`）；
 - `doc` 给规范节号与 README 小节；README 的代码块带 `// source:`，由 `check-docs` 校验；
-- README 的**独立可执行片段**在 `docs/snippets/README/`（2026-11-28：10 个 `.ct` + `.expected.out`，
-  覆盖 trait / 泛型 / String / 切片 / ref·out / Box / ADT / match / S4–S6 / C 边界对照）；
+- README 的**独立可执行片段**在 `docs/snippets/README/`（2026-11-28：3 个 `.ct` + `.expected.out`，
+  覆盖 trait + String / 泛型与约束 / C 边界对照）；
 - `有` = example ≥ 3 且 test ≥ 5；`薄` = example 1–2 或 test < 5；两者都算**有覆盖**；
 - 计数的复现口径（文件数）：
   ```sh
@@ -31,34 +31,34 @@ python3 tools/p85_inventory.py --root . corpus-manifest --ct <ct-ast 二进制> 
 
 | # | 特性 | example（代表） | test（代表） | doc | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `trait` / `impl` | [01_greeter](../../examples/01_greeter) | [01_hello](../../test/ast/01_hello) | spec §4.1、§4.8；README §0.3 | 有 |
-| 2 | 泛型函数 | [16_generic_min](../../examples/16_generic_min) | [123_generic_identity](../../test/ast/123_generic_identity) | spec §4.48；README §0.7 | 有 |
-| 3 | 泛型 struct | [23_generic_stack](../../examples/23_generic_stack) | [124_generic_struct](../../test/ast/124_generic_struct) | spec §4.51；README §0.10 | 有 |
-| 4 | 有界泛型（`T: Trait`） | [21_generic_bound](../../examples/21_generic_bound) | [136_generic_bound](../../test/ast/136_generic_bound) | spec §4.50；README §0.7 | 有 |
-| 5 | 泛型 trait | [39_generic_trait](../../examples/39_generic_trait)、[65_generic_trait_instances](../../examples/65_generic_trait_instances) | [219_generic_trait](../../test/ast/219_generic_trait) | spec §4.55；README §0.10 | 薄 |
-| 6 | ADT `enum` | [53_match_adt](../../examples/53_match_adt) | [290_adt_match](../../test/ast/290_adt_match) | spec §4.73；README §0.5.1 | 有 |
-| 7 | `match` | [64_match_expr](../../examples/64_match_expr)、[67_adt_patterns](../../examples/67_adt_patterns) | [302_adt_match_expr](../../test/ast/302_adt_match_expr) | spec §4.73；README §0.5.1 | 有 |
-| 8 | 模式扩展 A：字面量 / 嵌套 / 结构体（S4） | [67_adt_patterns](../../examples/67_adt_patterns) | [303_adt_literal_pattern](../../test/ast/303_adt_literal_pattern)、[304_adt_nested_pattern](../../test/ast/304_adt_nested_pattern)、[305_adt_struct_pattern](../../test/ast/305_adt_struct_pattern) | spec §4.73「S4 模式扩展」；README §0.12 | 薄 |
-| 9 | 模式扩展 B：or / 守卫（S5） | [68_adt_guards](../../examples/68_adt_guards) | [306_adt_or_pattern](../../test/ast/306_adt_or_pattern)、[307_adt_guard](../../test/ast/307_adt_guard) | spec §4.73「S5 模式扩展」；README §0.12 | 薄 |
-| 10 | 泛型 ADT（S6） | [69_generic_adt](../../examples/69_generic_adt) | [308_adt_generic_option](../../test/ast/308_adt_generic_option)…[314_adt_shadow_result](../../test/ast/314_adt_shadow_result) | spec §4.73「S6 泛型 ADT」；README §0.12 | 薄 |
-| 11 | `String`（owning） | [48_string_steps](../../examples/48_string_steps) | [231_str_ops](../../test/ast/231_str_ops) | spec §4.70；README §0.5 | 薄 |
-| 12 | `Str`（借用视图） | [40_str_ownership](../../examples/40_str_ownership) | [230_str_embedded_nul](../../test/ast/230_str_embedded_nul) | spec §4.70；README §0.5 | 薄 |
-| 13 | 切片 `T[]` | [51_slice](../../examples/51_slice) | [p79_basic.sh](../../test/ast/p79_basic.sh) | spec §4.69；README §0.10 | 有 |
-| 14 | `ref` | [50_ref_out](../../examples/50_ref_out)、[63_ref_out_places](../../examples/63_ref_out_places) | [p78_basic.sh](../../test/ast/p78_basic.sh) | spec §4.68；README §0.5 | 薄 |
-| 15 | `out` | [50_ref_out](../../examples/50_ref_out) | [p78_basic.sh](../../test/ast/p78_basic.sh) | spec §4.68；README §0.10 | 有 |
-| 16 | `Box<T>` / `new` | [52_box_new](../../examples/52_box_new) | [p81_box.sh](../../test/ast/p81_box.sh) | spec §4.71；README §0.5 | 有 |
-| 17 | 可选链 `?.` | [58_optional_chain](../../examples/58_optional_chain) | [p53_chain](../../test/ast/p53_chain) | spec §4.65；README §0.8 | 薄 |
-| 18 | `Map` / map 构造 | [34_map_literal](../../examples/34_map_literal) | [180_map_brace_init](../../test/ast/180_map_brace_init) | spec §4.51；README §0.10 | 有 |
-| 19 | `map` 绑定 | [08_map_binding](../../examples/08_map_binding) | [14_map_dispatch](../../test/ast/14_map_dispatch) | spec §4.10；README §0.11 | 有 |
-| 20 | `foreach` | [20_foreach_statement](../../examples/20_foreach_statement) | [141_foreach_map](../../test/ast/141_foreach_map) | spec §4.49；README §0.3 | 有 |
-| 21 | `defer` | [42_defer](../../examples/42_defer)、[60_defer_snapshot](../../examples/60_defer_snapshot)、[61_errdefer_vs_return](../../examples/61_errdefer_vs_return)、[62_try_cleanup](../../examples/62_try_cleanup) | [220_defer_order](../../test/ast/220_defer_order) | spec §4.9.1；README §0.6 | 有 |
-| 22 | `errdefer` | [43_errdefer](../../examples/43_errdefer)、[45_error_return_contract](../../examples/45_error_return_contract)、[61_errdefer_vs_return](../../examples/61_errdefer_vs_return)、[62_try_cleanup](../../examples/62_try_cleanup) | [234_err_return_contract](../../test/ast/234_err_return_contract) | spec §4.58；README §0.6 | 有 |
-| 23 | 后缀 `?` | [46_result_try](../../examples/46_result_try)、[62_try_cleanup](../../examples/62_try_cleanup) | [235_result_try](../../test/ast/235_result_try) | spec §4.62；README §0.6 | 薄 |
-| 24 | 自定义下标（S2，§4.64） | [59_custom_subscript](../../examples/59_custom_subscript) | [index_overload_both](../../test/ast/index_overload_both)、[jsaccess_overload_both](../../test/ast/jsaccess_overload_both) | spec §4.64；README §0.8 | 薄 |
-| 25 | 函子 `(A,B) => R`（S3） | [66_functor](../../examples/66_functor) | [p3_functor_forms](../../test/ast/p3_functor_forms) | spec §4.77；README §0.10 | 薄 |
-| 26 | 常量键折叠（S8a） | [70_const_key_fold](../../examples/70_const_key_fold) | [320_const_key_fold](../../test/ast/320_const_key_fold)、[321_const_key_fold_chain](../../test/ast/321_const_key_fold_chain) | spec §4.79；examples/README | 薄 |
-| 27 | 接口值下标（I2） | [71_iface_subscript](../../examples/71_iface_subscript) | [i2_index.sh](../../test/ast/i2_index.sh)、[i2_index_write.sh](../../test/ast/i2_index_write.sh) | spec §4.80；tutorial §6.1；examples/README | 薄 |
-| 28 | `U16String` / `U16Str`（UTF-16） | [72_u16_strings](../../examples/72_u16_strings) | [sh120_split.sh](../../test/ast/sh120_split.sh) | spec §4.70；examples/README | 薄 |
+| 1 | `trait` / `impl` | [01_greeter](../../examples/01_greeter) | [01_hello](../../test/ast/01_hello) | spec §4.1、§4.8；README §3 | 有 |
+| 2 | 泛型函数 | [16_generic_min](../../examples/16_generic_min) | [123_generic_identity](../../test/ast/123_generic_identity) | spec §4.48；README §3 | 有 |
+| 3 | 泛型 struct | [23_generic_stack](../../examples/23_generic_stack) | [124_generic_struct](../../test/ast/124_generic_struct) | spec §4.51；README §3 | 有 |
+| 4 | 有界泛型（`T: Trait`） | [21_generic_bound](../../examples/21_generic_bound) | [136_generic_bound](../../test/ast/136_generic_bound) | spec §4.50；README §3 | 有 |
+| 5 | 泛型 trait | [39_generic_trait](../../examples/39_generic_trait)、[65_generic_trait_instances](../../examples/65_generic_trait_instances) | [219_generic_trait](../../test/ast/219_generic_trait) | spec §4.55；README §3 | 薄 |
+| 6 | ADT `enum` | [53_match_adt](../../examples/53_match_adt) | [290_adt_match](../../test/ast/290_adt_match) | spec §4.73；README §4 | 有 |
+| 7 | `match` | [64_match_expr](../../examples/64_match_expr)、[67_adt_patterns](../../examples/67_adt_patterns) | [302_adt_match_expr](../../test/ast/302_adt_match_expr) | spec §4.73；README §4 | 有 |
+| 8 | 模式扩展 A：字面量 / 嵌套 / 结构体（S4） | [67_adt_patterns](../../examples/67_adt_patterns) | [303_adt_literal_pattern](../../test/ast/303_adt_literal_pattern)、[304_adt_nested_pattern](../../test/ast/304_adt_nested_pattern)、[305_adt_struct_pattern](../../test/ast/305_adt_struct_pattern) | spec §4.73「S4 模式扩展」；README §3 | 薄 |
+| 9 | 模式扩展 B：or / 守卫（S5） | [68_adt_guards](../../examples/68_adt_guards) | [306_adt_or_pattern](../../test/ast/306_adt_or_pattern)、[307_adt_guard](../../test/ast/307_adt_guard) | spec §4.73「S5 模式扩展」；README §3 | 薄 |
+| 10 | 泛型 ADT（S6） | [69_generic_adt](../../examples/69_generic_adt) | [308_adt_generic_option](../../test/ast/308_adt_generic_option)…[314_adt_shadow_result](../../test/ast/314_adt_shadow_result) | spec §4.73「S6 泛型 ADT」；README §3 | 薄 |
+| 11 | `String`（owning） | [48_string_steps](../../examples/48_string_steps) | [231_str_ops](../../test/ast/231_str_ops) | spec §4.70；README §4 | 薄 |
+| 12 | `Str`（借用视图） | [40_str_ownership](../../examples/40_str_ownership) | [230_str_embedded_nul](../../test/ast/230_str_embedded_nul) | spec §4.70；README §4 | 薄 |
+| 13 | 切片 `T[]` | [51_slice](../../examples/51_slice) | [p79_basic.sh](../../test/ast/p79_basic.sh) | spec §4.69；README §3 | 有 |
+| 14 | `ref` | [50_ref_out](../../examples/50_ref_out)、[63_ref_out_places](../../examples/63_ref_out_places) | [p78_basic.sh](../../test/ast/p78_basic.sh) | spec §4.68；README §3 | 薄 |
+| 15 | `out` | [50_ref_out](../../examples/50_ref_out) | [p78_basic.sh](../../test/ast/p78_basic.sh) | spec §4.68；README §3 | 有 |
+| 16 | `Box<T>` / `new` | [52_box_new](../../examples/52_box_new) | [p81_box.sh](../../test/ast/p81_box.sh) | spec §4.71；README §3 | 有 |
+| 17 | 可选链 `?.` | [58_optional_chain](../../examples/58_optional_chain) | [p53_chain](../../test/ast/p53_chain) | spec §4.65；README §3 | 薄 |
+| 18 | `Map` / map 构造 | [34_map_literal](../../examples/34_map_literal) | [180_map_brace_init](../../test/ast/180_map_brace_init) | spec §4.51；README §3 | 有 |
+| 19 | `map` 绑定 | [08_map_binding](../../examples/08_map_binding) | [14_map_dispatch](../../test/ast/14_map_dispatch) | spec §4.10；README §7 | 有 |
+| 20 | `foreach` | [20_foreach_statement](../../examples/20_foreach_statement) | [141_foreach_map](../../test/ast/141_foreach_map) | spec §4.49；README §3 | 有 |
+| 21 | `defer` | [42_defer](../../examples/42_defer)、[60_defer_snapshot](../../examples/60_defer_snapshot)、[61_errdefer_vs_return](../../examples/61_errdefer_vs_return)、[62_try_cleanup](../../examples/62_try_cleanup) | [220_defer_order](../../test/ast/220_defer_order) | spec §4.9.1；README §3 | 有 |
+| 22 | `errdefer` | [43_errdefer](../../examples/43_errdefer)、[45_error_return_contract](../../examples/45_error_return_contract)、[61_errdefer_vs_return](../../examples/61_errdefer_vs_return)、[62_try_cleanup](../../examples/62_try_cleanup) | [234_err_return_contract](../../test/ast/234_err_return_contract) | spec §4.58；README §3 | 有 |
+| 23 | 后缀 `?` | [46_result_try](../../examples/46_result_try)、[62_try_cleanup](../../examples/62_try_cleanup) | [235_result_try](../../test/ast/235_result_try) | spec §4.62；README §3 | 薄 |
+| 24 | 自定义下标（S2，§4.64） | [59_custom_subscript](../../examples/59_custom_subscript) | [index_overload_both](../../test/ast/index_overload_both)、[jsaccess_overload_both](../../test/ast/jsaccess_overload_both) | spec §4.64；README §3 | 薄 |
+| 25 | 函子 `(A,B) => R`（S3） | [66_functor](../../examples/66_functor) | [p3_functor_forms](../../test/ast/p3_functor_forms) | spec §4.77；README §3 | 薄 |
+| 26 | 常量键折叠（S8a） | [70_const_key_fold](../../examples/70_const_key_fold) | [320_const_key_fold](../../test/ast/320_const_key_fold)、[321_const_key_fold_chain](../../test/ast/321_const_key_fold_chain) | spec §4.79；README §3 | 薄 |
+| 27 | 接口值下标（I2） | [71_iface_subscript](../../examples/71_iface_subscript) | [i2_index.sh](../../test/ast/i2_index.sh)、[i2_index_write.sh](../../test/ast/i2_index_write.sh) | spec §4.80；tutorial §6.1；README §3 | 薄 |
+| 28 | `U16String` / `U16Str`（UTF-16） | [72_u16_strings](../../examples/72_u16_strings) | [sh120_split.sh](../../test/ast/sh120_split.sh) | spec §4.70；README §3 | 薄 |
 
 ## 2 缺口清单（S8c 收口 + I2 补行）
 
@@ -69,9 +69,9 @@ python3 tools/p85_inventory.py --root . corpus-manifest --ct <ct-ast 二进制> 
 | B-2 | `match` / `defer` / `errdefer` / `?` / `ref` / 泛型 trait 只有 1–2 个样例 | `60`–`65`；defer / errdefer 升「有」，其余按需补反例 | 已补 |
 | B-3 | `String` / `Str` 样例仍以 `char *` 混写 | `40_str_ownership` 去 `cstr` + `free`，改 `as_str()`；`48_string_steps` 判为 C 类型宿主例外并注明理由 | 已补 |
 | B-4 | 非 C 互操作用例的指针 | 逐文件判定见 [pointer-free-exemptions](pointer-free-exemptions.md)；`40` / `59` 已改写；2026-11-27 LANG-30 落地后 E3 迁 22、保留 4（`23` 于 2026-11-28 迁出；逐条理由见该文件 §2.1） | 部分 |
-| B-5 | 文档可执行片段偏少 | README 现有 12 个 `// source:` 来源（10 个 `docs/snippets/README/` standalone + 2 个 examples 摘录）；新增 `0.12_adt_tour`（S4/S5/S6）与 `0.13_c_boundary`（C 边界对照），矩阵 26 行的 doc 单元全部落到 README 小节；`check-docs` 12 sources、`check-warnings` 逐片段编译运行（H1–H4 逐片表仍在 TEST-27 §8，issue 状态由 REV 复核；本轮按指示不改 issue） | 已补 |
+| B-5 | 文档可执行片段偏少 | README 现有 4 个 `// source:` 来源（3 个 `docs/snippets/README/` standalone + 1 个 examples 摘录）；片段收敛为 `0.1_greeter`（trait + String + 工厂）、`0.7_generics`（泛型与约束）与 `0.13_c_boundary`（C 边界对照），矩阵各行的 doc 单元全部落到 README 小节；`check-docs` 4 sources、`check-warnings` 逐片段编译运行（H1–H4 逐片表仍在 TEST-27 §8，issue 状态由 REV 复核；本轮按指示不改 issue） | 已补 |
 | B-6 | S2 下标协议、S3 函子、S4–S6 模式 | `59`（S2）、`66`（S3）、`67`（S4）、`68`（S5）、`69`（S6）各 ≥1 个 example | 已补 |
-| B-7 | 文档去指针 | README / tutorial / guide / idioms 的非互操作段改 `String` / `Str` / `Vec` / `Map` / `Box` / 切片 / `ref`·`out`；C 互操作段（README §0.1/§0.2/§0.11/§0.13、tutorial §0/§9、guide §1.1/§10、idioms §11.1）保留并逐段标注理由；`Map<char *, V>` 词表改 `Map<String, V>` | 已补 |
+| B-7 | 文档去指针 | README / tutorial / guide / idioms 的非互操作段改 `String` / `Str` / `Vec` / `Map` / `Box` / 切片 / `ref`·`out`；C 互操作段（README §7、tutorial §0/§9、guide §1.1/§10、idioms §11.1）保留并逐段标注理由；`Map<char *, V>` 词表改 `Map<String, V>` | 已补 |
 | B-8 | 接口值下标（I2 / D-034）无样例 | `examples/71_iface_subscript`（只读 + 写入各一，int 键、零指针）；正负例由 `test/ast/i2_index*.sh` 与 `test/ast/errors/i2_*` 钉住；spec §4.80 + glossary + tutorial §6.1 | 已补 |
 
 ## 3 保留的 C 互操作例外（不要求去指针）
@@ -80,7 +80,7 @@ python3 tools/p85_inventory.py --root . corpus-manifest --ct <ct-ast 二进制> 
 `examples/tour/**` 的 shim 段、`.m.ct` / `.shim.*` / `#ct-raw` 相关夹具——每条例外都要在
 改写提交里写明「为什么必须指针」。逐文件分类与理由见 [pointer-free-exemptions](pointer-free-exemptions.md)。
 
-文档侧的 C 互操作段是**显式对照**，不是遗漏：README §0.13 给出「普通 Ct / C 边界」逐行对照，
+文档侧的 C 互操作段是**显式对照**，不是遗漏：README §7 给出「普通 Ct / C 边界」逐行对照，
 `docs/snippets/README/0.13_c_boundary.ct` 是可编译的边界样例（`test/c-boundary-allow.tsv` 已登记）。
 
 ## 4 指针现数（S8c 收口实测）
