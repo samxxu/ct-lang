@@ -1,12 +1,13 @@
 # 文档导航
 
-> 中文
+> 中文 · [English](README.en.md)
 >
 > **当前版本 v1.2.0。** 全部 phase 卡集中在 [phases/](phases/)，一卡一目录（`docs/phases/v<M>-PH-<n>/card.md`，PN-1）；`design/` 只保留计划、评审与映射等辅助记录，`history/design/` 为历史快照；评审报告
 > 与其余历史记录在 [history/](history/README.md)。仓库入口见 [../README.md](../README.md)，改动
 > 规约见 [../AGENTS.md](../AGENTS.md)。
 >
-> **语言约定：** 默认中文；英文仅根 [README.en.md](../README.en.md)，供人类阅读，AI 代理不读。
+> **语言约定：** 默认中文（normative）；英文是同目录并行镜像 `X.en.md`（根 README 沿用
+> [README.en.md](../README.en.md)），仅供参考（informative），AI 代理只读中文。
 
 ---
 
@@ -154,7 +155,9 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 
 ## 文档约定（由 `test/docs/check-docs.py` 校验）
 
-1. **语言**：默认中文；英文仅根 [README.en.md](../README.en.md)（人类阅读，AI 不读）；其他文档不写英文段。
+1. **语言**：默认中文（normative）；英文是同目录并行镜像 `X.en.md`（根 README 沿用
+   [README.en.md](../README.en.md)，本文的镜像是 [README.en.md](README.en.md)），仅供参考（informative），
+   AI 代理只读中文；英文文件顶部写 `> English · [中文](X.md)` 切换行，正文不写 `## English` 段。
 2. **相对链接必须可解析，`#fragment` 必须命中**。节锚点按 GitHub slug 比对（中文保留、
    标点去掉、重复标题依次加 `-1`；目标标题里的行内代码参与 slug）；行号锚点
    `#L10` / `#L10-L20` 只校验 `1 <= a <= b <= 行数`。`docs/history/**` 是冻结快照，

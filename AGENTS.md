@@ -542,10 +542,11 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 
 | 规则 | 判据 |
 | --- | --- |
-| 中文默认 | 面向代理的文档一律中文；新增或改写文档不得写双语 |
-| 英文仅 `README.en.md` | 根 `README.md` 的英文镜像；**仅供人类阅读**，AI 代理不得主动读取，除非用户明确要求 |
-| 其他文档 | 不保留 `## English` 段；英文段一律删除 |
-| 判据 | `grep -rlE '^#{2,3} .*English' --include='*.md' .` 为零命中（`docs/spec/` 的逐字副本除外）；`README.en.md` 用 `#` 标题，不以 `## English` 开头 |
+| 中文 normative | 面向代理的文档一律中文；中文与英文冲突时**以中文为准**。新增或改写文档不得在正文里写双语段 |
+| 英文为并行镜像 | 人类可读的英文文档是同目录并行文件 `X.en.md`（根 README 沿用 [README.en.md](README.en.md)）；英文仅供参考（**informative**），文件头必须写明 "Chinese is normative" |
+| AI 只读中文 | AI 代理读写 `X.md`，**不得主动读取 `X.en.md`**，除非用户明确要求；中文是唯一事实源 |
+| 其他文档 | 不保留 `## English` 段；英文段一律删除（并行 `.en.md` 是独立文件，不是文内英文段） |
+| 判据 | `grep -rlE '^#{2,3} .*English' --include='*.md' .` 为零命中（`docs/spec/` 的逐字副本除外）；英文镜像用 `#` 标题、不以 `## English` 开头，顶部写 `> English · [中文](X.md)`，中文原件顶部写 `> 中文 · [English](X.en.md)`；`test/docs/check-docs.py` 校验成对关系、结构对齐与链接 |
 
 #### 0.5 路线图与流水账
 

@@ -2,7 +2,7 @@
 """
 check-docs.py - documentation gate (Phase 17.4).
 
-Standard library only. It asserts nineteen invariants:
+Standard library only. It asserts twenty invariants:
 
   1. every relative link in docs/**/*.md and README.md resolves;
      the only exemption is a historical snapshot under docs/history/reports/**
@@ -75,8 +75,18 @@ Standard library only. It asserts nineteen invariants:
       block is byte-identical to its snippet and the snippet has a
       `.expected.out`; every snippet is referenced. `--selftest` runs the
       positive and negative fixtures for this assertion.
+ 20. DOC-106 (EN-0): the English mirror layer. Every `X.en.md` has a Chinese
+      `X.md` original and both files carry the top switch line; the English
+      file states "Chinese is normative", never adds a `## English` section,
+      and keeps at least the Chinese `#` / `##` heading counts (a heading level
+      jump >1 must be whitelisted). Relative links in an English file resolve,
+      fragments hit, a Chinese link is written with `（中文）` unless an
+      `.en.md` sibling exists, `// source:` markers match the Chinese original
+      exactly, no English snippet copy exists, and `docs/glossary.en.md` is the
+      only pairing exemption. `--selftest` runs the positive and negative
+      fixtures for this assertion.
 
-Exit code 0 when all nineteen hold, 1 otherwise.
+Exit code 0 when all twenty hold, 1 otherwise.
 """
 
 import glob
@@ -380,6 +390,26 @@ README_SHAPE_LINE = re.compile(r"^//\s*shape:\s*(.+)$")
 SPEC_BEGIN_LINE = re.compile(r"^\s*<!--\s*spec:begin\b.*-->\s*$")
 SPEC_END_LINE = re.compile(r"^\s*<!--\s*spec:end\b.*-->\s*$")
 
+# DOC-106 EN-0: the English mirror layer. A human-readable mirror is a sibling
+# `X.en.md` next to the normative Chinese `X.md`; the root README keeps the
+# established `README.en.md` name. Chinese is normative, English informative.
+EN_MIRROR_SUFFIX = ".en.md"
+EN_CJK_LABEL = "（中文）"
+EN_NORMATIVE = re.compile(r"Chinese (?:text )?is normative")
+EN_ENGLISH_HEAD = re.compile(r"^#{2,3}\s+.*English", re.M)
+# `docs/glossary.md` stays a single bilingual file; a would-be
+# `docs/glossary.en.md` is the one pairing exemption (DOC-106 §2.4).
+EN_PAIR_EXEMPT = {"docs/glossary.en.md"}
+# DOC-101 wrote the root `README.en.md` before the EN-1 mirrors existed and links those
+# Chinese originals directly. Keep the exact legacy targets; a new link still has to
+# prefer the `.en.md` sibling (the exemption is per source and target, never a rule).
+EN_LINK_EXEMPT = {
+    "README.en.md": {"README.md", "docs/README.md", "examples/README.md"},
+}
+# A heading level jump >1 is red unless its exact (English file, heading line)
+# pair is registered here. Kept empty on purpose: mirrors copy the source tree.
+EN_STRUCTURE_EXEMPT = set()
+
 STATUS_MAP = {
     "完成": "\u2705",
     "实施中": "\U0001f7e8",
@@ -406,7 +436,7 @@ def md_files():
     out = [os.path.join(ROOT, "README.md")]
     for base, _, names in os.walk(os.path.join(ROOT, "docs")):
         for name in sorted(names):
-            if name.endswith(".md"):
+            if name.endswith(".md") and not name.endswith(EN_MIRROR_SUFFIX):
                 out.append(os.path.join(base, name))
     return out
 
@@ -597,6 +627,8 @@ def check_fragments(errors):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         if rel.startswith("docs/history/"):
             continue  # frozen snapshot; its anchors are historical records
+        if rel.endswith(EN_MIRROR_SUFFIX):
+            continue  # DOC-106: the English layer is checked by check_english_mirrors
         count, issues = fragment_issues(path, strip_code(read(path)))
         checked += count
         scanned += 1
@@ -1450,7 +1482,7 @@ def ct_is_active(rel):
     hold historical records, review snapshots or the verbatim upstream spec.
     """
     rel = rel.replace(os.sep, "/")
-    if rel == "README.en.md" or not rel.endswith(".md"):
+    if rel.endswith(EN_MIRROR_SUFFIX) or not rel.endswith(".md"):
         return False
     if rel in ("README.md", "AGENTS.md"):
         return True
@@ -1820,6 +1852,10 @@ def ct_selftest():
         ("docs/reviews/x.md", False),
         ("docs/spec/ai-coding-workflow.md", False),
         ("README.en.md", False),
+        ("docs/glossary.en.md", False),
+        ("docs/README.en.md", False),
+        ("examples/README.en.md", False),
+        ("lib/core/README.en.md", False),
         ("issues/README.md", False),
         ("battle/x/verdict.md", False),
     )
@@ -2125,6 +2161,289 @@ def snippet_selftest():
     return 0
 
 
+def en_files():
+    """Every English mirror in the repository, oldest-tree walk first."""
+    out = []
+    for base, dirs, names in os.walk(ROOT):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", ".temp", "node_modules"))
+        for name in sorted(names):
+            if name.endswith(EN_MIRROR_SUFFIX):
+                out.append(os.path.join(base, name))
+    return out
+
+
+def heading_profile(text):
+    """(H1 count, H2 count, [(line, from_level, to_level), ...] level gaps)."""
+    heads = headings_from_text(text)
+    h1 = sum(1 for _, level, _, _ in heads if level == 1)
+    h2 = sum(1 for _, level, _, _ in heads if level == 2)
+    gaps = []
+    previous = None
+    for number, level, _, _ in heads:
+        if previous is not None and level - previous > 1:
+            gaps.append((number, previous, level))
+        previous = level
+    return h1, h2, gaps
+
+
+def switch_line_ok(text, basename, hint):
+    """True when one of the first 20 lines links `basename` and mentions `hint`."""
+    for line in text.splitlines()[:20]:
+        if hint not in line:
+            continue
+        for match in LINK.finditer(line):
+            target = match.group(1).strip().split()[0].split("#", 1)[0]
+            if os.path.basename(target) == basename:
+                return True
+    return False
+
+
+def source_markers(text):
+    """The set of `// source:` paths quoted by one Markdown file."""
+    out = set()
+    for line in text.splitlines():
+        match = README_SOURCE_LINE.match(line.strip())
+        if match:
+            out.add(match.group(1))
+    return out
+
+
+def english_pair_issues(rel, text, zh_rel, zh_text):
+    """DOC-106 pairing: mirror <-> original, both with a top switch line."""
+    issues = []
+    if zh_text is None:
+        issues.append(f"{rel}: English mirror has no Chinese original ({zh_rel})")
+    elif not switch_line_ok(zh_text, os.path.basename(rel), "English"):
+        issues.append(
+            f"{zh_rel}: top switch line to {os.path.basename(rel)} missing"
+        )
+    if not switch_line_ok(text, os.path.basename(zh_rel), "中文"):
+        issues.append(
+            f"{rel}: top switch line to {os.path.basename(zh_rel)} missing"
+        )
+    return issues
+
+
+def english_structure_issues(rel, text, zh_text):
+    """DOC-106 structure: keep the Chinese H1/H2 counts, no unregistered gap."""
+    issues = []
+    zh_h1, zh_h2, _ = heading_profile(zh_text)
+    en_h1, en_h2, gaps = heading_profile(text)
+    if en_h1 < zh_h1:
+        issues.append(f"{rel}: {en_h1} H1 heading(s), Chinese has {zh_h1}")
+    if en_h2 < zh_h2:
+        issues.append(f"{rel}: {en_h2} H2 heading(s), Chinese has {zh_h2}")
+    for number, previous, level in gaps:
+        if (rel, number) not in EN_STRUCTURE_EXEMPT:
+            issues.append(
+                f"{rel}:{number}: heading level jumps {previous}->{level} (>1)"
+            )
+    return issues
+
+
+def english_file_issues(rel, text, zh_rel, zh_text):
+    """Every non-link DOC-106 assertion for one English mirror."""
+    issues = []
+    if rel not in EN_PAIR_EXEMPT:
+        issues.extend(english_pair_issues(rel, text, zh_rel, zh_text))
+        if zh_text is not None:
+            issues.extend(english_structure_issues(rel, text, zh_text))
+            en_sources = source_markers(text)
+            zh_sources = source_markers(zh_text)
+            if en_sources != zh_sources:
+                issues.append(
+                    f"{rel}: // source: set differs from {zh_rel} "
+                    f"(only-English={sorted(en_sources - zh_sources)}, "
+                    f"only-Chinese={sorted(zh_sources - en_sources)})"
+                )
+    if not EN_NORMATIVE.search(text):
+        issues.append(f"{rel}: missing authority line 'Chinese is normative'")
+    if EN_ENGLISH_HEAD.search(text):
+        issues.append(f"{rel}: contains a '## English' section (DOC-106)")
+    return issues
+
+
+def english_link_issues(rel, text, resolve, exists, exempt=()):
+    """DOC-106 links: resolve, prefer an `.en.md` sibling, mark Chinese links."""
+    issues = []
+    checked = 0
+    for match in LINK.finditer(strip_code(text)):
+        label = re.match(r"!?\[([^\]]*)\]", match.group(0))
+        label = label.group(1) if label else ""
+        target = match.group(1).strip()
+        if not target or target.startswith("#"):
+            continue
+        if re.match(r"^(https?:|mailto:|file:)", target):
+            continue
+        target = target.split()[0]
+        dest = target.split("#", 1)[0]
+        if not dest:
+            continue
+        checked += 1
+        key = resolve(dest)
+        if not exists(key):
+            issues.append(f"{rel}: dead link -> {target}")
+            continue
+        if dest.endswith(".md") and not dest.endswith(EN_MIRROR_SUFFIX):
+            if dest in exempt:
+                continue
+            if label.strip() == "中文":
+                continue  # the language-switch line itself
+            sibling = key[: -len(".md")] + EN_MIRROR_SUFFIX
+            if exists(sibling):
+                issues.append(
+                    f"{rel}: links to Chinese {dest} although an .en.md "
+                    f"sibling exists (link the sibling)"
+                )
+            elif not label.rstrip().endswith(EN_CJK_LABEL):
+                issues.append(
+                    f"{rel}: cross-language link -> {target} must end its label "
+                    f"with {EN_CJK_LABEL}"
+                )
+    return checked, issues
+
+
+def check_english_mirrors(errors):
+    """DOC-106 EN-0: pairing, structure, links and snippet parity."""
+    mirrors = en_files()
+    checked = 0
+    for path in mirrors:
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        text = read(path)
+        zh_rel = rel[: -len(EN_MIRROR_SUFFIX)] + ".md"
+        zh_path = os.path.join(ROOT, zh_rel)
+        zh_text = read(zh_path) if os.path.isfile(zh_path) else None
+        errors.extend(english_file_issues(rel, text, zh_rel, zh_text))
+        base = os.path.dirname(path)
+        links, issues = english_link_issues(
+            rel,
+            text,
+            lambda dest, base=base: os.path.normpath(os.path.join(base, dest)),
+            os.path.exists,
+            EN_LINK_EXEMPT.get(rel, ()),
+        )
+        checked += links
+        errors.extend(issues)
+        _, fragment_problems = fragment_issues(path, strip_code(text))
+        errors.extend(fragment_problems)
+    # Reverse pairing: a top switch line pointing at a missing mirror is dead.
+    for path in md_all_files():
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        if rel.endswith(EN_MIRROR_SUFFIX):
+            continue
+        for line in read(path).splitlines()[:20]:
+            for match in LINK.finditer(line):
+                target = match.group(1).strip().split()[0]
+                if not target.endswith(EN_MIRROR_SUFFIX):
+                    continue
+                if re.match(r"^(https?:|mailto:|file:)", target):
+                    continue
+                dest = target.split("#", 1)[0]
+                if not dest:
+                    continue
+                resolved = os.path.normpath(
+                    os.path.join(os.path.dirname(path), dest)
+                )
+                if not os.path.exists(resolved):
+                    errors.append(f"{rel}: switch line -> missing mirror {target}")
+    # English snippet copies are forbidden: mirrors reuse the Chinese sources.
+    for base, _, names in os.walk(os.path.join(ROOT, "docs", "snippets")):
+        for name in sorted(names):
+            if ".en." in name:
+                rel = os.path.relpath(os.path.join(base, name), ROOT)
+                errors.append(
+                    f"{rel}: English snippet copy (reuse the Chinese snippet)"
+                )
+    return checked, len(mirrors)
+
+
+def english_selftest():
+    """DOC-106 fixtures: a valid pair is green; each broken rule turns red."""
+    zh = (
+        "# 标题\n\n"
+        "> 中文 · [English](foo.en.md)\n\n"
+        "## 甲\n\n"
+        "## 乙\n"
+    )
+    en = (
+        "# Title\n\n"
+        "> English · [中文](foo.md)\n\n"
+        "Chinese is normative.\n\n"
+        "## A\n\n"
+        "## B\n"
+    )
+    files = {"docs/bar.md"}
+    files_with_sibling = {"docs/bar.md", "docs/bar.en.md"}
+
+    def file_issues(text=en, zh_text=zh, rel="docs/foo.en.md",
+                    zh_rel="docs/foo.md"):
+        return english_file_issues(rel, text, zh_rel, zh_text)
+
+    def link_issues(text, fs=files):
+        def resolve(dest):
+            return os.path.normpath(os.path.join("docs", dest)).replace(
+                os.sep, "/"
+            )
+
+        return english_link_issues(
+            "docs/foo.en.md", text, resolve, lambda key: key in fs
+        )[1]
+
+    cases = (
+        ("valid pair", file_issues(), 0),
+        ("orphan mirror", file_issues(zh_text=None), 1),
+        (
+            "missing Chinese switch",
+            file_issues(zh_text=zh.replace("> 中文 · [English](foo.en.md)\n", "")),
+            1,
+        ),
+        (
+            "missing English switch",
+            file_issues(text=en.replace("> English · [中文](foo.md)", "> English")),
+            1,
+        ),
+        ("missing authority line", file_issues(text=en.replace(
+            "Chinese is normative.", "")), 1),
+        ("## English section", file_issues(text=en + "\n## English\n"), 1),
+        ("matching structure", file_issues(), 0),
+        ("missing H2", file_issues(text=en.replace("## B\n", "")), 1),
+        ("heading level jump", file_issues(text=en.replace("## A", "### A")), 1),
+        ("source set mismatch", file_issues(
+            text=en.replace("## A", "```ct\n// source: docs/snippets/README/0.1_greeter.ct\n```\n\n## A")
+        ), 1),
+        ("Chinese link with marker", link_issues("[bar（中文）](bar.md)"), 0),
+        ("Chinese link without marker", link_issues("[bar](bar.md)"), 1),
+        ("dead English link", link_issues("[bar（中文）](nope.md)"), 1),
+        ("English sibling link", link_issues("[bar](bar.en.md)", files_with_sibling), 0),
+        (
+            "Chinese link despite sibling",
+            link_issues("[bar（中文）](bar.md)", files_with_sibling),
+            1,
+        ),
+        # The glossary is the one whitelisted pair: it needs no switch lines.
+        (
+            "glossary whitelist",
+            file_issues(rel="docs/glossary.en.md", zh_rel="docs/glossary.md",
+                        text="# Glossary\n\nChinese is normative.\n"),
+            0,
+        ),
+    )
+    failed = 0
+    for name, errs, want in cases:
+        ok = (len(errs) == 0) if want == 0 else (len(errs) >= 1)
+        failed += 0 if ok else 1
+        detail = f" ({errs[0]})" if errs else ""
+        print(
+            f"english-mirror selftest: {name}: {len(errs)} error(s), "
+            f"expected {'0' if want == 0 else '>=1'} -> {'OK' if ok else 'FAIL'}{detail}"
+        )
+    if failed:
+        print(f"english-mirror selftest: FAIL ({failed} case(s))")
+        return 1
+    print(f"english-mirror selftest: OK ({len(cases)} cases)")
+    return 0
+
+
 def main():
     if "--selftest" in sys.argv[1:]:
         rc = ct_selftest()
@@ -2135,6 +2454,7 @@ def main():
         rc = line_anchor_selftest() or rc
         rc = diag_registry_selftest() or rc
         rc = snippet_selftest() or rc
+        rc = english_selftest() or rc
         return rc
     errors = []
     links, scanned = check_links(errors)
@@ -2158,6 +2478,7 @@ def main():
     ct_lower, _ = check_bare_ct(errors)
     snippets = check_readme_snippets(errors)
     diag_codes = check_diag_registry(errors)
+    en_links, en_files_count = check_english_mirrors(errors)
     for error in errors:
         print(f"FAIL: {error}")
     # The two status lines print on both paths: on a red run the first one names
@@ -2179,7 +2500,8 @@ def main():
         f"{snippets} README snippet source(s), "
         f"{toc_entries}/{toc_required} outline entr(ies), "
         f"{line_refs} spec line anchor(s) in {line_entries} ledger entr(ies), "
-        f"{diag_codes} diagnostic code(s))"
+        f"{diag_codes} diagnostic code(s), "
+        f"{en_links} EN link(s) in {en_files_count} English mirror(s))"
     )
     print(f"design window: ok ({design}/{window})")  # non-zero/duplicate is fatal above
     return 0

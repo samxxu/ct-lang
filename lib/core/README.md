@@ -3,7 +3,7 @@
 > 曾用名 `lib/std`（DOC-87 Stage 1，2026-11-22 迁移；旧路径与 `CT_STD_DIR` 只在一个 MINOR
 > 兼容窗内解析，命中时打印弃用警告）。
 
-> 中文。范围与判据见 [phase29.md](../../docs/history/design/phase29.md) §2.7、[language-spec §4.51](../../docs/language-spec.md)。
+> 中文 · [English](README.en.md)。范围与判据见 [phase29.md](../../docs/phases/v0-PH-29/card.md) §2.7、[language-spec §4.51](../../docs/language-spec.md)。
 
 ## 这是什么
 
