@@ -327,15 +327,17 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C4 | I2 文档：spec 新节 / 矩阵行 / stable-subset 行 | ✅ | REQ/DEV | spec §4.80、glossary、矩阵第 27 行、stable-subset（`c78b5e86` 等） |
 | C5 | 流水账 `v1.2.0` 行与收口记录补 I1/I2 | ✅ | EDITOR / REQ | [phase-log](../../history/phase-log.md) v1.2.0 行已追加；本文 §14 追加收口记录（2026-11-28） |
 | C6 | `examples/README` 补 `70_const_key_fold` 索引行 | 🟡 | REV | `examples/` 不在 REQ 写权限内 |
+| C7 | **DOC-103**：spec 去 L0/L1/L2 现行叙述 + v1.2 覆盖总账 | ⛔ | DEV / REQ / REV | 所有者 2026-11-28 选 C：tag 前置；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
+| C8 | **DOC-101**：README 中英文首屏与样例代表性 | ⛔ | DEV / EDITOR | 所有者 2026-11-28 选 C：tag 前置；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 旧值 `98130730…`（卡 §7.3）已被 I1 改动；本机方案 B 实测为 `c59acea5…`，tag 前须以最终提交重出 |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 5 个提交，需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-11-28）**：硬阻塞只剩 **D1（重出 dist）、
-D2（推送）、D3（所有者手工 tag）**；B6（CI 首绿）为 🟡。
-I1/I2 的实现、文档、验收与流水账收口均已完成；C5 已闭；C2 已闭（roadmap 转 ✅）；
-E-V3-9b 已由 EDITOR 落卡（通过（条件））。
+**当前缺口结论（2026-11-28）**：硬阻塞为 **C7（DOC-103 spec 纠偏）、C8（DOC-101 README 大改）、
+D1（重出 dist）、D2（推送）、D3（所有者手工 tag）**；B6（CI 首绿）为 🟡。
+DOC-102/104/105 按所有者裁定 **不阻塞 tag**，tag 后继续。
+I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
 Q-7（`D-033`）按裁定在 1.2 之后，不进本清单。
 
 ## 14 追加收口记录（2026-11-28，I1 / I2）
