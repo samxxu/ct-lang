@@ -26,9 +26,7 @@ version-minor: 18
 
 ---
 
-## 中文
-
-### 1. 目标与出口
+## 1. 目标与出口
 
 | 项 | 内容 |
 | --- | --- |
@@ -37,7 +35,7 @@ version-minor: 18
 | 版本 | **Phase 18 ↔ `v0.18.0`**（D18-1）；阶段内不 bump，收口时五处 `CTC_VERSION` 同步、71 个 golden 仅版本 token 变化 |
 | 回退 | 18.0 独立：回退即恢复 128 / 256 与静态表；包与索引全部是新增顶层面，回退即移除仓库与 CI job；编译器行为不受影响 |
 
-### 2. 非目标
+## 2. 非目标
 
 - 不做语言特性、不做类型检查、不做优化；`1.0.0` 单独立项。
 - 不做 HTTP registry、不做托管服务、不在编译器内引入网络；索引仍是**纯文本 + git 托管**。
@@ -46,7 +44,7 @@ version-minor: 18
 - 不把 `std` 发成包（D18-4）；`std` 继续随编译器内置。
 - 不做真实硬件验收；Wave 1 的目标机用 Linux aarch64 交叉编译 + QEMU 运行（D18-5）。
 
-### 3. 现状与缺口（2026-11-02 仓库实测）
+## 3. 现状与缺口（2026-11-02 仓库实测）
 
 | 面 | 现状 | 缺口 |
 | --- | --- | --- |
@@ -58,7 +56,7 @@ version-minor: 18
 | 容量 | L2 建 ct-ast：`MAX_FUNCS 128`（111 已用）、`MAX_MAP_IMPLS 256`（253 已用）；17.5 靠 static 助手绕开 | 再加一个 impl 方法即失败；下一次功能开发就会被卡住 |
 | 文档 | 无包作者指南；`bindings/README.md` 只覆盖 binding | 缺「如何写一个 ct 包」的规范与示例 |
 
-### 4. 切片
+## 4. 切片
 
 | 切片 | 内容 | 主要改动面 | 出口 |
 | --- | --- | --- | --- |
@@ -70,7 +68,7 @@ version-minor: 18
 | **18.5** | **C 库映射包** | `ct-pkg/clib`：string / stdio / math 的 `.m.ct` 零成本静态映射；`ct.pkg` 带 `ldflags = -lm` | 调用点展开为普通 C 调用；无 wrapper / vtable；`-lm` 由 `ct install` 拼入 |
 | **18.6** | **端到端与收口** | 仓库内 `examples/wave1-demo`（消费者示例）；CI 包门禁跑 `ct get` → `ct verify` → 编译运行；文档同步；收口 bump | 宿主 + 目标机端到端绿；`v0.18.0` tag + push |
 
-#### 18.0 容量解除
+### 18.0 容量解除
 
 - 只改 `core.ct`（L2 已退役）：`MAX_FUNCS` 128 → **256**（与 ct-ast 的
   [`Symbols.h.ct`](../../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) 对齐），`MAX_MAP_IMPLS` 256 → **512**。
@@ -83,7 +81,7 @@ version-minor: 18
 - **实测（2026-11-02，macOS arm64 / Apple clang）**：L2 二进制 **13,403,192 B → 918,712 B**，
   `__DATA` **13,107,200 B → 720,896 B**；L0 → L1 → L2 → ct-ast 自举链、11 道硬门禁与既有语料产物不变。
 
-#### 18.1 包规范
+### 18.1 包规范
 
 - `ct.pkg` 键：`name`（必填）、`version`（必填，`x.y.z`）、`dep`（可重复）、`cflags` / `ldflags` / `requires`
   （可选，沿用 17.5）、`licence`（可选，仅约定，工具不解析）；未知键继续忽略。
@@ -94,7 +92,7 @@ version-minor: 18
 - 作者指南 [docs/package-guide.md](../../package-guide.md)：发布步骤、索引收录、`ct get` / `ct verify` / `ct install` 的正确用法、
   常见失败（摘要不符、tag 不存在、`requires` 不符仅告警）。
 
-#### 18.2 索引与 CI
+### 18.2 索引与 CI
 
 - 索引宿主：`github.com/ct-pkg/index`，单文件 `index`，每行 `name version git-url tag sha256:<64 hex>`。
 - 生成：外部仓库内的脚本在包发布（tag）后追加 / 更新一行；生成本身不进本仓库的硬门禁。
@@ -103,7 +101,7 @@ version-minor: 18
   `aarch64-linux-gnu-gcc` + `qemu-aarch64` 跑同一套。
 - 本地不新增第 12 道硬门禁（D18-8）；`test/pkg/run.sh` 只增加离线可测的 manifest / 索引解析断言。
 
-#### 18.3 `hal` 契约
+### 18.3 `hal` 契约
 
 - `ct-pkg/hal`：纯 `.h.ct`，namespace `hal`，四个 trait：`Uart`（`send` / `recv`）、`Gpio`（`read` / `write`）、
   `Clock`（`now_ms`）、`Log`（`write`）；不含 impl、不发 `.c`。
@@ -111,27 +109,27 @@ version-minor: 18
   mock-hal 继续作为示例，不要求同步改名（D18-6）。
 - 版本：`hal 1.0.0` 冻结；破坏性变更走 `2.0.0`。
 
-#### 18.4 平台包
+### 18.4 平台包
 
 - `ct-pkg/hal-posix`：binding 形式（`#include` 直通 + 镜像 trait/struct + 全局实例 + `map`），
   实现 macOS / Linux 的 UART（文件描述符）、GPIO（sysfs 或桩）、Clock（`clock_gettime`）、Log（`write`）。
 - 同一源码树同时用于宿主与目标机；平台差异由 prologue 的 `#ifdef` 承担，不为每个平台复制仓库。
 - 出口：宿主（macOS / Linux x86_64）与目标机（Linux aarch64 + QEMU）各跑一次 demo。
 
-#### 18.5 C 库映射包
+### 18.5 C 库映射包
 
 - `ct-pkg/clib`：`.m.ct` 静态映射，namespace `clib`；覆盖 `string`（`strlen` / `strcmp` / `memcpy`）、
   `stdio`（`puts` / `printf` 的最小面）、`math`（`sqrt` / `fabs`）。
 - `ct.pkg`：`ldflags = -lm`；无 wrapper / `_iface` / vtable；`sizeof` 语义沿用第三十八 / 三十九批。
 - 出口：调用点产物是普通 C 调用；`ct install` 拼出的命令含 `-I vendor/clib` 与 `-lm`。
 
-#### 18.6 端到端与收口
+### 18.6 端到端与收口
 
 - 仓库内新增 `examples/wave1-demo/`：同时 `use hal` 与 `clib`，在宿主与目标机输出固定文本。
 - 收口：文档同步（本文件状态、roadmap 中英版本记录、README 的包管理段落、glossary 新词条、
   `bindings/README.md` 指向契约包）、五处 `CTC_VERSION`、71 个 golden、`v0.18.0` tag + push。
 
-#### 进展（2026-11-02）
+### 进展（2026-11-02）
 
 - **18.0 `core.ct` 容量**：`MAX_FUNCS 128→256`、`MAX_MAP_IMPLS 256→512`，四张定长表改 `calloc`（L2 二进制 13,403,192 B → 918,712 B、`__DATA` 13,107,200 B → 720,896 B）。**只解除函数 / impl 两类上限**：`MAX_STRUCT 64`、`MAX_FIELDS 32`、`MAX_VARS 512` 仍低于 ct-ast（128 / 64 / 4096），按 SH-48 记入容量账本，等实际增长逼近时再抬。
 - **18.3 `hal`**：包内容已定稿——四个纯 `.h.ct` 单元、`ct.pkg`、MIT `LICENSE`、中英 README；本地已验证消费方可声明接口值并编译。
@@ -140,7 +138,7 @@ version-minor: 18
 - **18.2 索引与 CI**：索引仓库骨架（`index`、`tools/gen-index.sh`、`tools/refresh-index.sh`、`packages.txt`、夜间刷新 workflow）已本地验证——`ct get --index` 可递归解析 `hal-posix → hal`，`ct update` / `ct verify` 绿；本仓库 `packages.yml`（宿主 job + aarch64/QEMU job）已加入，本地门禁仍为 11 道。
 - **18.6 收口**：`examples/wave1-demo` 与 `packages.yml`（宿主 + aarch64/QEMU）已落地，首次 CI 运行待在推送后观察；第九轮评审（[review-2026-11-02](../../history/reports/review-2026-11-02/review-2026-11-02.md)）的 6 条已全部处置；`hal-posix` 修复 PKG-1 后发布 `1.0.1`，索引重建为三行；五处 `CTC_VERSION` → `0.18.0`，71 个 golden 仅版本 token 变化。
 
-### 5. 依赖与顺序
+## 5. 依赖与顺序
 
 | 顺序 | 切片 | 理由 |
 | --- | --- | --- |
@@ -152,13 +150,13 @@ version-minor: 18
 | 6 | 18.5 `clib` | 与 18.4 无交集，可并行 |
 | 7 | 18.6 端到端与收口 | 聚合验收 + 文档 + 版本 |
 
-### 6. 版本与发布
+## 6. 版本与发布
 
 - **Phase 18 ↔ `v0.18.0`**；阶段内不 bump。18.0 只改上限与分配方式，产物不变，不产生 golden 变化。
 - 收口：五处 `CTC_VERSION`（`ctc.c` / L1 / `l2/{core,driver}.ct` / `ast/main.ct`）同步；71 个 golden 仅版本 token 变化。
 - 中间里程碑用非版本 tag（如 `phase18-capacity`、`phase18-hal`），避免 tag 与 `CTC_VERSION` 不一致。
 
-### 7. 全局 DoD
+## 7. 全局 DoD
 
 1. `bash selfhost/check-all.sh` 全绿，且**仍是 11 道**（不新增本地硬门禁，D18-8）。
 2. 既有三个 CI job + 新增 `packages.yml`（含目标机 job）+ nightly 全绿。
@@ -169,7 +167,7 @@ version-minor: 18
 6. 文档中英双语；`docs/package-guide.md`、README、roadmap、glossary、`bindings/README.md`、AGENTS（若新增顶层目录）同步。
 7. 编译器行为不变（18.0 的容量上限除外）；零网络 / 零子进程契约不变。
 
-### 8. 已确认决策
+## 8. 已确认决策
 
 | 编号 | 议题 | 结论 | 状态 |
 | --- | --- | --- | --- |

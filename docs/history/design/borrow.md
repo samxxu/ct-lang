@@ -12,9 +12,7 @@
 
 ---
 
-## 中文
-
-### 1. 目标
+## 1. 目标
 
 `own` + `Drop` 已覆盖独占所有权，但仍有三个结构性缺口：
 
@@ -27,7 +25,7 @@
 `borrow` + `Handback` 不引入新内存模型，只把既有约定变成**编译器可检查的事实**：
 出口注入一次“归还”调用——与 `own` 出口注入“销毁”调用同构。
 
-### 2. 与提案前提的差异（事实订正）
+## 2. 与提案前提的差异（事实订正）
 
 1. **`own` 的出口形态（历史前提，已于 2026-11-01 失效）。** 提案写 `T_Drop_drop(p); free(p); p = 0;`；
    ct-ast 早期版本**不置空**，且只在块闭合 `}` 注入、**不在 `return` 前注入**，含 `return` 的函数里
@@ -39,7 +37,7 @@
 3. **`borrow` 已被用作标识符**（`test/modules/leak_call/prog.ct:17` 的函数名 `borrow`），
    故只能与 `own` 一样做**上下文关键字**；冲突面限于“语句首个 token”。
 
-### 3. 语法
+## 3. 语法
 
 ```c
 /* 阶段一：参数注解 */
@@ -81,7 +79,7 @@ impl Drop for ConnPool {
 }
 ```
 
-### 4. 语义与归属
+## 4. 语义与归属
 
 - `Handback` 为**内建 trait**，照 `Drop` 处理（无 vptr、无 vtable，只发 `<S>_Handback_handback`）；
   用户无需自己声明 `trait Handback`（与 `use Drop` 同为内建）。
@@ -89,7 +87,7 @@ impl Drop for ConnPool {
   出发（靠对象内的 `owner` 回指）。与 `Drop` 的处理方式一致。
 - `use Handback` **必须**有 `impl Handback for S`（不提供默认空体），否则“归还”会变成静默空操作。
 
-### 5. 代码生成规则
+## 5. 代码生成规则
 
 | | `own`（L2 / 目标形态） | `borrow` |
 | --- | --- | --- |
@@ -102,7 +100,7 @@ impl Drop for ConnPool {
 置空是硬要求：归还后对象仍在池里，可能被他人借走改写。
 类型解析失败时**必须硬报错**，禁止回退为 `free`（那会释放池化对象）。
 
-### 6. 约束与编译期检查
+## 6. 约束与编译期检查
 
 初始化：`own` 必须 `malloc` / `calloc`；`borrow` 允许任意表达式（但须为结构体指针）。两套校验**不可共用**。
 
@@ -135,7 +133,7 @@ a static local cannot be 'borrow'
 warning: a borrowed pointer escapes through 'return'
 ```
 
-### 7. 已知限制（必须诚实标注）
+## 7. 已知限制（必须诚实标注）
 
 1. 不消除所有悬垂：能拦 `g = r`，拦不住 `store(r)`（除非其参数也标 `borrow`）；ct-ast 不做跨过程分析。
    **禁止宣称“有了 borrow 就不会悬垂”。**
@@ -151,7 +149,7 @@ warning: a borrowed pointer escapes through 'return'
 8. 借用句柄不可重新赋值、不可存入 `static` 局部或文件作用域变量——这三条都会在编译期报错，
    以免静默丢失归还动作。
 
-### 8. 阶段与出口
+## 8. 阶段与出口
 
 | 阶段 | 内容 | 代码生成变化 | 出口 |
 | --- | --- | --- | --- |
@@ -162,12 +160,12 @@ warning: a borrowed pointer escapes through 'return'
 归还与销毁都同时置空。建议与官方池 / Arena 库同期设计。
 不做：返回值 borrow 传播、跨过程逃逸。
 
-### 9. 兼容性
+## 9. 兼容性
 
 新增上下文关键字，opt-in；不写 `borrow` 行为不变。现存唯一冲突为
 `test/modules/leak_call/prog.ct:17` 的函数名 `borrow`（函数名位置不受影响），需在升级说明中列出。
 
-### 10. 测试要点
+## 10. 测试要点
 
 | 用例 | 期望 |
 | --- | --- |
@@ -179,7 +177,7 @@ warning: a borrowed pointer escapes through 'return'
 | 参数注解正例 | 生成物与不加注解逐字节一致 |
 | `goto` 跨越 | 记录现状（静默失效） |
 
-### 11. 决策
+## 11. 决策
 
 | # | 问题 | 决策 | 状态 |
 | --- | --- | --- | --- |
@@ -190,7 +188,7 @@ warning: a borrowed pointer escapes through 'return'
 | D5 | `return` 借用参数的逃逸：警告 vs 错误 | 警告 | 已落实 |
 | D6 | `own` 侧是否随 SH-33 恢复 `p = 0` | 是（与 L2 / README / language-spec 一致） | **已落实**（`test/ast/61_autodrop_return`） |
 
-### 12. 实现说明（与设计的差异）
+## 12. 实现说明（与设计的差异）
 
 阶段一 / 阶段二均已落地于 `selfhost/ct-ast/**`，门禁 `selfhost/check-ast.sh` 以新增断言钉住；
 探针为 `test/ast/61_autodrop_return/`（SH-33）与 `test/ast/62_borrow_handback/`（本特性）。

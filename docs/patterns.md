@@ -185,7 +185,7 @@ int eval(Node *n)
 
 ## 7. 句柄与借用视图选型
 
-判据的单一权威是 `docs/idioms.md`（待入库；修正稿见 [DOC-85](../issues/docs/doc-85-idiom-priority-card.md)）。
+判据的单一权威是 [`docs/idioms.md`](idioms.md)（已在库；修正稿与验收见 [DOC-85](../issues/docs/doc-85-idiom-priority-card.md)）。
 本节只给模式选型时的一行判据；机制细节见 [language-spec](language-spec.md) §4.68–§4.71，不在此重复。
 
 | 场景 | 选择 | 一行判据 | 权威 |

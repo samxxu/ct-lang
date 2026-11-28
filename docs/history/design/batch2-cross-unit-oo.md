@@ -25,9 +25,7 @@
 
 ---
 
-## 中文
-
-### 1. 目标
+## 1. 目标
 
 让 CT 的 OO **跨编译单元**可用。触发场景：第三方用 CT 写 nc（网络库），bindings 需要把
 C 的函数式 API 暴露成 CT 的 trait，且这些接口值要能在多个 `.ct` 单元之间传递。
@@ -42,7 +40,7 @@ C 的函数式 API 暴露成 CT 的 trait，且这些接口值要能在多个 `.
 | `map` 直绑 C 函数 | 每条绑定必生成 wrapper | 裸名绑定零生成 |
 | 函数指针 | 不支持 | 可声明、可赋值、可调用、可作字段与参数 |
 
-### 2. 来源与实测
+## 2. 来源与实测
 
 上一节的能力缺口来自第三方反馈（写 nc 时的四项阻塞）与本轮 spike。**所有「现状」结论均在
 `/tmp/b2` 下用自建四层链（L0 → L1 → L2 → ct-ast）实测**，不是读码推测：
@@ -61,9 +59,9 @@ C 的函数式 API 暴露成 CT 的 trait，且这些接口值要能在多个 `.
 结论：第三方诉求 (1) 的真实阻塞只有一个 `static`；(2) 的「不造空 struct」与 (3) 的 `#include`
 **已经满足**，无需新特性；(4) 的一半是 bug（S3），另一半是真缺口（函数指针）。
 
-### 3. 需求
+## 3. 需求
 
-#### 3.1 链接层（2a）
+### 3.1 链接层（2a）
 
 **2a.1 vtable 外部链接。** `pub trait` 且 impl 目标为 `pub struct` 时，vtable 定义与
 前向 tentative 定义去掉 `static` 与 `__attribute__((unused))`；实现单元的 `.h` 增加
@@ -79,7 +77,7 @@ C 的函数式 API 暴露成 CT 的 trait，且这些接口值要能在多个 `.
 **2a.4 impl / map 唯一性。** 同一 `(struct, trait)` 只允许一个 `impl`；同一
 `(instance, trait)` 只允许一个 `map`；跨单元同样生效。这是 2a.1 的前置——外部链接后重复定义即重复符号。
 
-#### 3.2 语法层（2b）
+### 3.2 语法层（2b）
 
 **2b.1 `map` 两级绑定（直绑 fast path）。** `-> f;`（裸函数名、无括号）不生成 wrapper，
 vtable 初值直接 `.m = f;`；`-> f(args...)` 保留现有 wrapper。直绑要求目标函数首参为 `void *`
@@ -101,7 +99,7 @@ vtable 初值直接 `.m = f;`；`-> f(args...)` 保留现有 wrapper。直绑要
 **2b.5 `--emit-map` 可观测性。** `maps[].bindings[]` 增加 `"wrapper": true|false`；直绑时
 `symbol` 是被绑定的 C 函数名，fallback 时是生成的 wrapper 名。
 
-#### 3.3 缺陷修复（2c）
+### 3.3 缺陷修复（2c）
 
 **2c.1 impl 未用参数。** impl 方法的参数未被引用时发射 `(void)<param>;`。trait 决定签名，
 实现有权不用。同时把所有 `(void)x;` 语句移到函数体开头——当前 `(void)_self;` 落在 `return` 之后，
@@ -110,7 +108,7 @@ vtable 初值直接 `.m = f;`；`-> f(args...)` 保留现有 wrapper。直绑要
 **2c.2 `import` 依赖去重。** 同一单元被多次 `import` 时，`units[u].dep` 去重，生成物里
 `#include "<unit>.h"` 只出现一次。
 
-#### 3.4 非目标
+### 3.4 非目标
 
 - 不改 `test/cases/**` 与 `examples/**` 的 golden（L1 冻结，编不了本轮任何新语法）。
 - 不动 L0（`selfhost/l0/ctc.c`）、L1（`selfhost/l1/ctc.ct`）、L2（`selfhost/l2/**`）。
@@ -122,7 +120,7 @@ vtable 初值直接 `.m = f;`；`-> f(args...)` 保留现有 wrapper。直绑要
   一旦跨函数传递就失效，不能作为保证。
 - 不做泛型、字段级可见性、类型检查。
 
-### 4. 关键设计决策
+## 4. 关键设计决策
 
 **D-1 vtable 声明位置：实现单元的头文件。** 只有该单元知道 impl 存在，且符合 C 惯例
 （用谁的实现就 include 谁的头）。代价是消费单元必须 `import` 实现单元——`test/modules/split`
@@ -146,7 +144,7 @@ struct 非 pub 时消费单元连变量都声明不了，导出了也没用，�
 
 **D-8 本批不触及 trait 语法与 impl 语义。** 除 2c.1 的 `(void)` 发射外，impl 的解析与派发路径不动。
 
-### 5. 实现顺序
+## 5. 实现顺序
 
 每一步单独跑一遍 `bash selfhost/check-all.sh` 与 `bash selfhost/check-warnings.sh`，不攒批。
 
@@ -170,7 +168,7 @@ struct 非 pub 时消费单元连变量都声明不了，导出了也没用，�
 - [bindings/mock-hal/uart.ct](../../../test/bindings/mock-hal/uart.h.ct#L8-L9) 的
   "boxing a mapped instance is unit-private"。
 
-### 6. 验收标准
+## 6. 验收标准
 
 | 项 | 验收 |
 | --- | --- |
@@ -186,7 +184,7 @@ struct 非 pub 时消费单元连变量都声明不了，导出了也没用，�
 | 2c.2 | `test/modules/xunit_box` 断言生成物中 `#include "net.h"` 只出现一次 |
 | 回归 | `bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`，零 `FAIL`；`git status` 不出现 `test/cases/**`、`examples/**` 的 `.expected.*` 变化 |
 
-### 7. 出口条件
+## 7. 出口条件
 
 1. `check-all.sh` 九关全绿，零 `FAIL`。
 2. 第 2 节 S1 / S3 / S5 三条 spike 在改动后全部转为通过（S1 编译、S3 编译、S5 编译）。

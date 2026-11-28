@@ -11,9 +11,7 @@
 
 ---
 
-## 中文
-
-### 阶段总览
+## 阶段总览
 
 | 阶段 | 主题 | 状态 | 收口版本 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -157,7 +155,7 @@
 > 切词按 parser 组合识别（`c?.5 : 1.0` 保持三目），见 [施工卡](phases/v0-PH-53/card.md)。
 > 原记录保留为设计依据；其余候选（DF-1/2/3、REQ-JSACCESS-1 等）留需求池或后续相，不占 v0-PH-53。
 
-### ct-pkg 共享库包体系（Phase 54，S0–S7）
+## ct-pkg 共享库包体系（Phase 54，S0–S7）
 
 契约变更：以 `ct.pkg` 的 `ns-root` 取代「包根 = 单元根」的隐含约定，`ct install` 的 `-I vendor/<name>` 输出契约作废。判据见[需求定稿](planning/ct-pkg-shared-store-requirements.md)，条款见[提案](proposals/ct-pkg-shared-store.md)。
 
@@ -176,7 +174,7 @@
 > 包仓迁移状态（是否已迁移、`ct migrate` 是否覆盖其全部包、PK-6/12 是否绿）是**外部登记项**，
 > 由各包仓自行维护；Ct 不追踪、不判定、不代为登记，也不进入本 phase 的完成判据。
 
-### v0.58.0 之后的排期（2026-11-15 重排）
+## v0.58.0 之后的排期（2026-11-15 重排）
 
 逐项证据、依赖与放弃/合并理由见 [post-58-plan.md](planning/post-58-plan.md)；
 可直接照着走的施工顺序见 [post-58-phase-sequence.md](planning/post-58-phase-sequence.md)。顺序：
@@ -198,16 +196,16 @@
 v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与 phase 号的偏移问题见
 [post-58-plan.md](planning/post-58-plan.md) §8，待裁定。
 
-### 未排期（治理项）
+## 未排期（治理项）
 
 - **增量编译基准**：并入 [`v1-PH-2` S9](phases/v1-PH-2/card.md) 的收口证据——冷/热构建各测一次并记录，不单独立项。
 - **稳定子集清单**：已由 [stable-subset.md](stable-subset.md) 交付，无待办。
 
-### 外部计划（不在本仓）
+## 外部计划（不在本仓）
 
 - 包仓计划（Agent 内核运行库、ct-pkg Phase 2 等）归各包仓，不属于本仓任何 phase；按仓分发的移交清单见包外册。
 
-### 已定决策与待定项
+## 已定决策与待定项
 
 版本记录见 [流水账 §版本记录](history/phase-log.md#版本记录详表)；已定设计决策见
 [流水账 §已定的设计决策](history/phase-log.md#已定的设计决策)；未定项见

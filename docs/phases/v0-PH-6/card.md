@@ -18,9 +18,7 @@ version-minor: 6
 
 ---
 
-## 中文
-
-### 1. 范围与推进顺序（D15）
+## 1. 范围与推进顺序（D15）
 
 | 切片 | 内容 | 依赖 |
 | --- | --- | --- |
@@ -34,7 +32,7 @@ version-minor: 6
 理由：反向映射表是插件跳转、方言 sourcemap、`map` 三处的共同底座；跨函数分析是 Phase 5 的自然延伸；
 增量与多目标属构建层，可独立推进；`map` 与方言依赖外部消费者与规约修订，放最后。
 
-### 2. 6.1 反向映射表（D16）
+## 2. 6.1 反向映射表（D16）
 
 CLI：`--emit-map <file>`；`-` 表示写 stdout（compile 模式推荐；build 模式下 stdout 已被 cc 命令占用，
 请写文件）。只在编译**成功**后写出；失败不产出。
@@ -80,7 +78,7 @@ JSON 形状（v1）：
 - 顶层 `"file"` 取本次运行**命令行上的第一个输入**（`build` 依赖先行编译，首个单元不是根，故由 driver 显式传入）；每个条目的 `file` 指向定义它的单元。
 - fixture：`test/modules/map/`（compile，`--emit-map -`），`expected.stdout` 钉 JSON、`expected.out` 钉程序输出。
 
-### 3. 6.2 调用图与跨函数泄漏分析
+## 3. 6.2 调用图与跨函数泄漏分析
 
 - 调用图：`"calls": [{"caller":"main","callee":"add","file":"prog.ct","line":15}]`。
   `caller` = 当前所在函数 / 方法名（顶层代码记 `<file>`）。
@@ -96,7 +94,7 @@ JSON 形状（v1）：
 - 保守口径：事实按函数本地记录（不做全程序数据流 / 别名分析）；`f` 若把从 `g()` 得到的对象继续
   `return` 出去，`f` 也会被记为可能转移——传递的是事实，不是跨函数求解。
 
-### 4. 6.3 增量编译缓存（D17）
+## 4. 6.3 增量编译缓存（D17）
 
 - 键：`(输入路径, mtime, size, 编译器版本, 关键选项)`；v1 不做内容哈希（成本/收益不划算）。
 - 命中：`.c/.h` 已存在且键一致 → 跳过生成，保留旧产物（`#line` 与告警不重放；文档写明）。
@@ -121,7 +119,7 @@ JSON 形状（v1）：
 - 断言位置：`ct-tour.sh` 第 8 步（`cachesrc` 副本树两次 `build`，回写旧 `mtime` 后验「未被重写」，
   再 `touch -t` 触源验失效）——`test/modules/` 的 designed 用例只跑一次 `build`，表达不了「二次命中」。
 
-### 5. 6.4 多目标编译（D18）
+## 5. 6.4 多目标编译（D18）
 
 v1 只定义**C 方言目标**：`--std=c99`（默认）与 `--std=gnu99`，差异限定在少数需要 GNU 扩展的发射点
 （目前代码里没有；若无可差异点，本切片只落 CLI 与 `cc` 建议命令里的 `-std=`）。
@@ -137,7 +135,7 @@ v1 只定义**C 方言目标**：`--std=c99`（默认）与 `--std=gnu99`，差�
   输出目录，无法逐字节比对）、`std_bad`（compile 负例）。为此 `check-archive.sh` 第 7 组新增可选的
   `expected.stdout.contains`（每行一个字面量，全部须出现）。
 
-### 6. 6.5 `map`（D19）
+## 6. 6.5 `map`（D19）
 
 本阶段只做设计冻结（`map trait T for instance x { m() → CALL; }` → vtable 条目 + 反向映射条目）。
 **不实现**，直到官方 bindings 清单出现；避免用想象用例把实例语义定死。
@@ -149,7 +147,7 @@ v1 只定义**C 方言目标**：`--std=c99`（默认）与 `--std=gnu99`，差�
 > 实际语义与产物命名以 [language-spec](../../language-spec.md) §4.10 与 [roadmap](../../roadmap.md) 的 Phase 11 为准；
 > 本节保留当时的设计冻结记录。
 
-### 7. 6.6 方言系统（D20）
+## 7. 6.6 方言系统（D20）
 
 - 展开器是**仓库外**的独立脚本（bash / Python / awk，作者自选语言），编译器零感知；因此 AGENTS §2 的
   「不引入代码生成脚本」指的是**仓库内**的编译器构建管线，方言展开器不在此列——**豁免已在 AGENTS §2
@@ -177,7 +175,7 @@ v1 只定义**C 方言目标**：`--std=c99`（默认）与 `--std=gnu99`，差�
   `selfhost/l2/{core,driver}.ct` 四处一致），`test/cases/**` 50 个与 `test/modules/**` 51 个
   golden（含 `map/expected.stdout`）按新版本重生成；归档 oracle 由 `same_modulo_version` 归一化。
 
-### 8. 测试与验收
+## 8. 测试与验收
 
 - 6.1：新 designed fixture `map/`（compile，`--emit-map -`，`expected.stdout` 钉 JSON，
   `expected.out` 钉程序输出）。
@@ -186,7 +184,7 @@ v1 只定义**C 方言目标**：`--std=c99`（默认）与 `--std=gnu99`，差�
 - 6.4：CLI 与建议命令的断言（无产物差异时只钉参数）。
 - 每片后跑：`./test/run.sh`、`bash selfhost/check-all.sh`、手工三件套。
 
-### 9. 决策点（2026-10-17 已拍板）
+## 9. 决策点（2026-10-17 已拍板）
 
 | 编号 | 问题 | 决定 |
 | --- | --- | --- |

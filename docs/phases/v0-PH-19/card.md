@@ -11,9 +11,7 @@ version-minor: 19
 
 ---
 
-## 中文
-
-### 1. 目标
+## 1. 目标
 
 在不改变「source-to-source、零运行时、零优化」定位的前提下，把 CT 声明实体的**解析与签名**检查补齐：
 
@@ -23,20 +21,20 @@ version-minor: 19
 - 跨单元签名漂移；
 - 提供独立入口 `ct check`。
 
-### 2. 非目标
+## 2. 非目标
 
 - 不做完整类型系统、不做类型推断、不做隐式转换；
 - 不做泛型（单态类型继续作为替代）；
 - 不检查 C 直通、宏调用、`.m.ct` recipe、raw 块（一律 `unknown` 跳过）；
 - 不改变 `ct compile` / `ct build` 的产物与默认退出码。
 
-### 3. 现状与前置
+## 3. 现状与前置
 
 - spike 已实测：方法存在性、impl↔trait 签名不匹配（警告）、字段、impl 完整性、map 绑定均已检查；缺口是**调用点 arity / 实参类型 / 歧义 / 跨单元**。
 - 参数类型与个数已存储：`Fn.ptype` / `nparams`、`MethodSig.ptype` / `nparams`；实参链在 `N_CALL.a` / `N_MCALL.b`。
 - 现有类型表示是字符串，`expr_type` 对普通 vtable 调用返回未知——因此只比较**能确定**的实参，其余跳过。
 
-### 4. 切片
+## 4. 切片
 
 | 切片 | 内容 | 主要改动 | 出口 | 风险 |
 | --- | --- | --- | --- | --- |
@@ -46,7 +44,7 @@ version-minor: 19
 | **19.3** | 歧义与跨单元：多 trait 同名方法（SH-46）报错；导入导出签名一致性 | `Symbols` / `Module` / `Parser` | SH-46 用例报错；跨单元签名负例通过 | 实例级 `map` 与静态映射的边界 |
 | **19.4** | `ct check` 入口、`--diagnostics=json`、文档、门禁 | `Driver` / `Diag` / docs / `test/semantics` | CLI 可用；第 12 道门禁接入；中英文档同步 | 入口重复、退出码约定 |
 
-### 5. 顺序与依赖
+## 5. 顺序与依赖
 
 19.0 → 19.1 → 19.2 → 19.3 → 19.4。19.0 先清掉标准 C 的潜在红项（gcc 收紧时不再翻车），其余顺序不变；19.2 依赖 19.1 的调用点解析；19.3 依赖 19.1 的方法解析；19.4 最后接入门禁。每片独立可回退。
 
@@ -58,12 +56,12 @@ version-minor: 19
 
 > **19.4 落地形态**：`ct check <file>` 走 compile 的解析路径，解析成功后**直接输出诊断并返回**，不写 `.c`（即便给了 `-o`）；退出码「有任何发现为 1，干净为 0」。D19-4 的严重度在此生效：`Diag.set_strict` 让同一批记录在文本模式读 `error:`、在 JSON 对象的首字段带 `"severity":"error"`；`ct compile` / `ct build` 不设 strict，文本仍是 `warning:`、JSON 逐字节不变。`--diagnostics=json` 沿用既有开关（compile 到 stdout、build 到 stderr，check 到 stdout）。第 12 道硬门禁 [check-semantics.sh](../../../selfhost/check-semantics.sh) 构建自举链后断言 8 项：干净单元 0 且无输出、四类发现（arity / 实参类型 / 歧义 / impl 参数漂移）各 exit 1 且读 `error:`、JSON 可解析且含 severity/type、同一单元走 compile 仍 exit 0 且写 C 且读 `warning:`、check 不产生 C 产物。
 
-### 6. 版本与发布
+## 6. 版本与发布
 
 - 阶段号 **Phase 19 ↔ `v0.19.0`**，收口时 bump；切片期间不 bump。
 - 若 19.x 需要 patch，按 `v0.19.n` 递增，不改变阶段号。
 
-### 7. 全局 DoD
+## 7. 全局 DoD
 
 - 383 个 `.ct` 文件 / 9,649 行语料**零误报**；
 - 4 个探针（缺方法、impl 签名、调用点 arity、函数 arity）全部有明确诊断；
@@ -71,7 +69,7 @@ version-minor: 19
 - 12 道硬门禁全绿；`check-ast` 行为等价不受影响；
 - 不改 L0 / L1 / L2；文档中英双语。
 
-### 8. 决策
+## 8. 决策
 
 | 编号 | 决策 | 取值 | 状态 |
 | --- | --- | --- | --- |
@@ -81,7 +79,7 @@ version-minor: 19
 | **D19-4** | 严重度 | `ct check` 中 arity / 类型 / 歧义为 error；`ct compile` 维持现状 | ✅ 已确认 |
 | **D19-5** | 泛型 | 不在 Phase 19；继续用单态具体类型 | ✅ 已确认 |
 
-### 9. 风险
+## 9. 风险
 
 | 风险 | 影响 | 缓解 |
 | --- | --- | --- |

@@ -56,7 +56,9 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [diagnostics/codes.md](diagnostics/codes.md) · [EN](diagnostics/codes.en.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
 | [polymorphism.md](polymorphism.md) · [EN](polymorphism.en.md) | 接口多态与派发 | 设计对象协作 |
 | [construction.md](construction.md) · [EN](construction.en.md) | 对象构造语义（vptr 由谁、何时写入） | 排查构造期问题 |
+| [closure-conventions.md](closure-conventions.md) · [EN](closure-conventions.en.md) | 闭包与容器回调约定：回调只收 `(fn, env)` 两词、容器不持回调、闭包是绑定不是值 | 写回调 / 容器回调适配 |
 | [patterns.md](patterns.md) · [EN](patterns.en.md) | 设计模式在现有特性下的写法 | 判断「要不要新增语言特性」 |
+| [bindings-and-patterns.md](bindings-and-patterns.md) · [EN](bindings-and-patterns.en.md) | Bindings 与模式配方：异构值、容器封装与 C 互操作；每条给适用场景 → 最小可复制代码 → 常见错误 → 负例 | 写 bindings / 容器封装 / 调 C |
 | [memory-guide.md](memory-guide.md) · [EN](memory-guide.en.md) | 指针层内存实践：`own` / `borrow` / 工厂 / 池 / arena | 写逃生层或维护旧代码 |
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
 | [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |

@@ -18,21 +18,81 @@
 
 ## 目录
 
-> 本目录覆盖全部 H2 与全部 H3；§4.1–§4.50 是 §4 下的 H4 小节，随 §4 正文阅读。
+> 本目录覆盖全部 H2 与全部 H3；§4.1–§4.50 是 §4 下的 H3 小节。
 > `test/docs/check-docs.py` 双向校验：每个 H2/H3 在此恰好一条，每条都能解析。
 
 - [0. 快速开始](#0-快速开始)
-- [中文](#中文)
 - [1. 源文件模型（ct-ast）](#1-源文件模型ct-ast)
+- [1.1 编译器代际与 L0/L2 差异（唯一集中处）](#11-编译器代际与-l0l2-差异唯一集中处)
+- [1.2 兼容承诺（v1.0 起不再自称 C 超集）](#12-兼容承诺v10-起不再自称-c-超集)
 - [2. 词法与书写要求（ct-ast）](#2-词法与书写要求ct-ast)
 - [3. 语法总览](#3-语法总览)
+- [3.1 表达式（ct-ast）](#31-表达式ct-ast)
 - [4. 展开规则](#4-展开规则)
+- [4.1 trait → vtable 类型](#41-trait--vtable-类型)
+- [4.2 struct + use → 追加 vptr 字段](#42-struct--use--追加-vptr-字段)
+- [4.3 impl → 静态方法 + vtable 变量](#43-impl--静态方法--vtable-变量)
+- [4.4 变量声明 → 限定 `struct` + 追加 vptr 指定初始化](#44-变量声明--限定-struct--追加-vptr-指定初始化)
+- [4.5 方法调用重写](#45-方法调用重写)
+- [4.6 普通函数的签名 → 限定 struct 类型](#46-普通函数的签名--限定-struct-类型)
+- [4.7 组合、数组与堆对象（构造语义）](#47-组合数组与堆对象构造语义)
+- [4.8 接口多态（trait 作类型）](#48-接口多态trait-作类型)
+- [4.9 AutoDrop（Phase 5 新增，仅 Ct 线）](#49-autodropphase-5-新增仅-ct-线)
+- [4.9.1 块级 `defer`（Phase 38，仅 ct-ast）](#491-块级-deferphase-38仅-ct-ast)
+- [4.10 `map`（Phase 11 新增 + SH-20 扩展，仅 ct-ast）](#410-mapphase-11-新增--sh-20-扩展仅-ct-ast)
+- [4.10.1 链式构建器范式：权威定义与两档路径](#4101-链式构建器范式权威定义与两档路径)
+- [4.11 跨单元链接：`pub` 全局与 `extern`（ct-ast）](#411-跨单元链接pub-全局与-externct-ast)
+- [4.11.1 可见性：`pub` 只作用在顶层声明（ct-ast）](#4111-可见性pub-只作用在顶层声明ct-ast)
+- [4.11.2 字段级可见性（LANG-9 / v0-PH-73）](#4112-字段级可见性lang-9--v0-ph-73)
+- [4.11.3 链中物化 `expr$name`（v0-PH-76）](#4113-链中物化-exprnamev0-ph-76)
+- [4.12 函数指针（ct-ast）](#412-函数指针ct-ast)
+- [4.13 `switch` 与 `do-while`（ct-ast）](#413-switch-与-do-whilect-ast)
+- [4.14 `enum`、常量表达式与 `offsetof`（ct-ast）](#414-enum常量表达式与-offsetofct-ast)
+- [4.15 `union`（ct-ast）](#415-unionct-ast)
+- [4.16 `goto` 与标签（ct-ast）](#416-goto-与标签ct-ast)
+- [4.17 位域（ct-ast）](#417-位域ct-ast)
+- [4.18 匿名成员（ct-ast）](#418-匿名成员ct-ast)
+- [4.19 `static` 局部变量（ct-ast）](#419-static-局部变量ct-ast)
+- [4.20 复合字面量（ct-ast）](#420-复合字面量ct-ast)
+- [4.21 空语句与 `for` 首句的 `static`（ct-ast）](#421-空语句与-for-首句的-staticct-ast)
+- [4.22 变参函数（ct-ast）](#422-变参函数ct-ast)
+- [4.23 内置类型词与 `inline`（ct-ast）](#423-内置类型词与-inlinect-ast)
+- [4.24 浮点字面量（ct-ast）](#424-浮点字面量ct-ast)
+- [4.25 `case` 范围标签（ct-ast）](#425-case-范围标签ct-ast)
+- [4.26 `_Static_assert`（ct-ast）](#426-_static_assertct-ast)
+- [4.27 一条声明多个字段（ct-ast）](#427-一条声明多个字段ct-ast)
+- [4.28 数组长度表达式（ct-ast）](#428-数组长度表达式ct-ast)
+- [4.29 前缀 `++` / `--`（ct-ast）](#429-前缀-----ct-ast)
+- [4.30 初始化器的长度（ct-ast）](#430-初始化器的长度ct-ast)
+- [4.31 变参函数指针（ct-ast）](#431-变参函数指针ct-ast)
+- [4.32 逗号表达式（ct-ast）](#432-逗号表达式ct-ast)
+- [4.33 头文件里的类型名（ct-ast）](#433-头文件里的类型名ct-ast)
+- [4.34 表达式里的赋值（ct-ast）](#434-表达式里的赋值ct-ast)
+- [4.35 C11 对齐与泛型选择（ct-ast）](#435-c11-对齐与泛型选择ct-ast)
+- [4.36 GNU `__attribute__((…))`（ct-ast）](#436-gnu-__attribute__ct-ast)
+- [4.37 整数字面量后缀与其余 C 拼写（ct-ast）](#437-整数字面量后缀与其余-c-拼写ct-ast)
+- [4.38 头文件里的写法顺序（ct-ast）](#438-头文件里的写法顺序ct-ast)
+- [4.39 trait 默认方法（第三十六批，仅 ct-ast）](#439-trait-默认方法第三十六批仅-ct-ast)
+- [4.40 `borrow` 与 `Handback`（Phase 5 续，仅 ct-ast）](#440-borrow-与-handbackphase-5-续仅-ct-ast)
+- [4.41 raw 透传（`#ct-raw`，Phase 17.3，仅 ct-ast）](#441-raw-透传ct-rawphase-173仅-ct-ast)
+- [4.42 类型别名 `type`（Phase 20，仅 ct-ast）](#442-类型别名-typephase-20仅-ct-ast)
+- [4.43 外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）](#443-外部-c-符号ct-认识哪些不认识哪些doc-64)
+- [4.44 闭包（Phase 21，仅 ct-ast）](#444-闭包phase-21仅-ct-ast)
 - [5. 命名规则（稳定契约）](#5-命名规则稳定契约)
+- [5.1 源码命名约定（语言 + 标准库 + ct-pkg，稳定契约）](#51-源码命名约定语言--标准库--ct-pkg稳定契约)
 - [6. 语义约束与已知问题](#6-语义约束与已知问题)
+- [6.1 会被诊断的约束](#61-会被诊断的约束)
+- [6.2 已知限制](#62-已知限制)
+- [4.45 `loop(n)` 计数循环（Phase 22，仅 ct-ast）](#445-loopn-计数循环phase-22仅-ct-ast)
+- [4.46 `loop(a..b)` 半开区间循环（Phase 23，仅 ct-ast）](#446-loopab-半开区间循环phase-23仅-ct-ast)
+- [4.47 数组 range 初值 `a..b($)`（Phase 24，仅 ct-ast）](#447-数组-range-初值-abphase-24仅-ct-ast)
+- [4.48 泛型函数（Phase 26，仅 ct-ast）](#448-泛型函数phase-26仅-ct-ast)
 - [7. 容量上限](#7-容量上限)
 - [8. 明确不支持](#8-明确不支持)
 - [9. 诊断与退出码](#9-诊断与退出码)
 - [10. L2 独有：模块系统与诊断（本文不描述其语法）](#10-l2-独有模块系统与诊断本文不描述其语法)
+- [4.49 `foreach` 语句形态（Phase 27，仅 ct-ast）](#449-foreach-语句形态phase-27仅-ct-ast)
+- [4.50 约束泛型（Phase 28，仅 ct-ast）](#450-约束泛型phase-28仅-ct-ast)
 - [4.51 泛型 struct、固有方法与内置容器（Phase 29）](#451-泛型-struct固有方法与内置容器phase-29)
 - [4.51.1 内置层命名空间 `core`（DOC-87 Stage 2，仅 ct-ast）](#4511-内置层命名空间-coredoc-87-stage-2仅-ct-ast)
 - [4.52 接收者上下文块 `expr into { … }`（Phase 30，仅 ct-ast）](#452-接收者上下文块-expr-into---phase-30仅-ct-ast)
@@ -58,6 +118,14 @@
 - [4.71 `Box<T>` / `new`：单对象句柄（Phase 81，仅 ct-ast）](#471-box--new单对象句柄phase-81仅-ct-ast)
 - [4.72 泄漏防护：`leaks` 与直接环检测（Phase 82，仅 ct-ast）](#472-泄漏防护leaks-与直接环检测phase-82仅-ct-ast)
 - [4.73 最小 ADT 与 `match`（Phase 84，仅 ct-ast）](#473-最小-adt-与-matchphase-84仅-ct-ast)
+- [语法（冻结）](#语法冻结)
+- [S4 模式扩展（`v1-PH-2` S4，仅语句 `match` 扩主语）](#s4-模式扩展v1-ph-2-s4仅语句-match-扩主语)
+- [S5 模式扩展（or 与守卫）](#s5-模式扩展or-与守卫)
+- [S6 泛型 ADT（`v1-PH-2` S6）](#s6-泛型-adtv1-ph-2-s6)
+- [布局与 ABI（冻结）](#布局与-abi冻结)
+- [实现上限与边界](#实现上限与边界)
+- [冻结清单登记（v0-PH-84 范围）](#冻结清单登记v0-ph-84-范围)
+- [C enum 不变（E84-1 / E84-8）](#c-enum-不变e84-1--e84-8)
 - [11 文档与实现一致性（缺口登记，2026-11-15）](#11-文档与实现一致性缺口登记2026-11-15)
 - [4.74 解析器/检查器的判别式切片（v0-PH-87，实现内部）](#474-解析器检查器的判别式切片v0-ph-87实现内部)
 - [4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）](#475-发射器的判别式切片与自举不动点轮数v0-ph-88实现内部)
@@ -67,6 +135,14 @@
 - [4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）](#479-常量键折叠v1-ph-2-s8a仅-ct-ast)
 - [4.80 接口值下标（v1.2 / D-034，仅 ct-ast）](#480-接口值下标v12--d-034仅-ct-ast)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
+- [A.1 三代模型与差异表](#a1-三代模型与差异表)
+- [A.2 接口多态的历史限制](#a2-接口多态的历史限制)
+- [A.3 AutoDrop 在 L0/L2 的位置要求](#a3-autodrop-在-l0l2-的位置要求)
+- [A.4 行重写管线与引导链（仅 L2）](#a4-行重写管线与引导链仅-l2)
+- [A.5 链式构建器的 0.44.1 边界](#a5-链式构建器的-0441-边界)
+- [A.6 L2 的模块系统与诊断（原 §10 正文）](#a6-l2-的模块系统与诊断原-10-正文)
+- [A.7 诊断与错误恢复的代际差异](#a7-诊断与错误恢复的代际差异)
+- [A.8 零散历史边界](#a8-零散历史边界)
 
 ---
 
@@ -106,9 +182,7 @@ ct check --types hello.ct               # 可选类型检查
 
 ---
 
-## 中文
-
-### 1. 源文件模型（ct-ast）
+## 1. 源文件模型（ct-ast）
 
 一个 `.ct` 文件是一个编译单元，可包含**顶层构造**与普通 C 代码；ct-ast 解析整棵 AST 后发射 C，
 不做按行透传。三条入口：
@@ -158,7 +232,7 @@ impl（trait impl、固有 impl）、泛型 struct / impl / 函数
 生成物第一行固定是溯源注释 `Generated by ct v<版本> from <输入路径> -- do not edit; ...`
 （`.h` 头部也有一段等效注释），它不属于源文件内容。
 
-#### 1.1 编译器代际与 L0/L2 差异（唯一集中处）
+### 1.1 编译器代际与 L0/L2 差异（唯一集中处）
 
 > 本节标题与锚点为兼容既有链接保留；正文只描述当前的两层模型。退役的 L0/L1/L2 三代差异
 > 已移入文末附录 A（[历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)）。
@@ -184,7 +258,7 @@ v1.1 先固化轻量 lowering 不变量——临时值物化、求值顺序、`D
 > 出处：本表按 [DOC-72](../issues/docs/doc-72-spec-audit-followup.md) 的 B2-1 收敛；DOC-72 仍保留
 > 「正文零散提及收敛」的剩余项。
 
-#### 1.2 兼容承诺（v1.0 起不再自称 C 超集）
+### 1.2 兼容承诺（v1.0 起不再自称 C 超集）
 
 > 生效版本：v1.0.0。v0.x 用户按本节窗口迁移。
 <!-- ct-compat: not-c-superset claim=v1.0-not-c-superset spec=1.2 -->
@@ -214,7 +288,7 @@ v1.1 先固化轻量 lowering 不变量——临时值物化、求值顺序、`D
 | `std::str::String` | `std::str::CharStr` | std 0.20.0 起（D-025；旧名已删除，无兼容窗） |
 | `lib/std` 根拼写（DOC-87 迁移） | `lib/core` | 一个 MINOR（DOC-87 Stage 1） |
 
-### 2. 词法与书写要求（ct-ast）
+## 2. 词法与书写要求（ct-ast）
 
 - 关键字按**独立单词**识别；`traitx`、`my_struct` 不会被误判。`into`、`foreach` 是上下文关键字，
   只在特定位置生效（§4.49、§4.52）。
@@ -232,7 +306,7 @@ v1.1 先固化轻量 lowering 不变量——临时值物化、求值顺序、`D
   有效。实现内部只在 C 边界转换（调用方缓冲或词法器 scratch），因此
   `TEXT_LIMIT` 是唯一的可见词法长度规则，用户代码不需要关心 NUL。
 
-### 3. 语法总览
+## 3. 语法总览
 
 ct-ast 的顶层构造（只列构造与语义入口；产生式细节以 §4 各小节为准，本文不写伪 EBNF）：
 
@@ -260,7 +334,7 @@ ct-ast 的顶层构造（只列构造与语义入口；产生式细节以 §4 �
 | 后继块 | `expr into { … }` | 接收者上下文；见 §4.52 |
 | 可选链 | `p?.f` / `p?[i]` | 仅指针接收者；见 §4.65 |
 
-#### 3.1 表达式（ct-ast）
+### 3.1 表达式（ct-ast）
 
 ct-ast 按 C 的优先级解析表达式，支持的运算符子集由紧到松为：
 
@@ -282,9 +356,9 @@ ct-ast 按 C 的优先级解析表达式，支持的运算符子集由紧到松�
 生成物给每个二元 / 一元运算都加括号，因此源码语义不依赖 C 侧的优先级重排。
 `ct` 是全 AST 重写，**不要求语句与构造分行**。
 
-### 4. 展开规则
+## 4. 展开规则
 
-#### 4.1 trait → vtable 类型
+### 4.1 trait → vtable 类型
 
 ```c
 trait Greeter { void greet(); int add(int a, int b); }
@@ -299,7 +373,7 @@ struct Greeter_vtbl {
 
 每个方法多出一个前置参数 `void *`；参数列表在 vtable 中**只保留类型、去掉参数名**。
 
-#### 4.2 struct + use → 追加 vptr 字段
+### 4.2 struct + use → 追加 vptr 字段
 
 ```c
 struct Person {
@@ -318,7 +392,7 @@ struct Person {
 
 字段体原样保留，vptr 字段按 `use` 的书写顺序追加在末尾。
 
-#### 4.3 impl → 静态方法 + vtable 变量
+### 4.3 impl → 静态方法 + vtable 变量
 
 ```c
 impl Greeter for Person {
@@ -360,7 +434,7 @@ static struct Greeter_vtbl Person_Greeter_vtable = {
   头文件发射 `extern struct <Trait>_vtbl <Struct>_<Trait>_vtable;`，实现单元给出定义，消费单元可直接装箱。
   其它情况仍为 `static`，且同一对 `struct`/trait 的 `impl` 必须位于同一编译单元。
 
-#### 4.4 变量声明 → 限定 `struct` + 追加 vptr 指定初始化
+### 4.4 变量声明 → 限定 `struct` + 追加 vptr 指定初始化
 
 ```c
 Person p = { .name = "Tom", .age = 36 };
@@ -384,7 +458,7 @@ struct Person p = { .name = "Tom", .age = 36, .__greeter_vptr = &Person_Greeter_
 
 被识别为「结构体类型变量」的名字会登记进变量表，供后续方法调用重写使用。
 
-#### 4.5 方法调用重写
+### 4.5 方法调用重写
 
 ```c
 p.greet();
@@ -451,7 +525,7 @@ p.__greeter_vptr->greet_name(&p, "Jerry");
 - **仅变量下标接收者的表达式会被求值两次**（`ps[i]` 在产物里出现两遍），因此带副作用的下标
   （如 `ps[i++]`）不保证正确；右值接收者（1′）用临时变量，只求值一次。
 
-#### 4.6 普通函数的签名 → 限定 struct 类型
+### 4.6 普通函数的签名 → 限定 struct 类型
 
 ```c
 void show(Person p);
@@ -477,7 +551,7 @@ struct Person *pick(struct Person *a, struct Person *b);
 | `if` / `while` / `else if` / `return …` 等语句 | 不会被误判为函数签名 |
 | 参数**列表本身跨多行**的签名 | 不识别，按原样透传 |
 
-#### 4.7 组合、数组与堆对象（构造语义）
+### 4.7 组合、数组与堆对象（构造语义）
 
 vptr 在「构造点」写入：对象**自身**的 vptr 写进初始化式；**嵌套字段 / 数组元素 / 堆对象**改用
 **声明之后的赋值语句**（避免追加的 `.field` 指定初始化覆盖用户自己写的 `.field = {…}`）。
@@ -503,7 +577,7 @@ vptr 在「构造点」写入：对象**自身**的 vptr 写进初始化式；**
   只有无法静态求值的接口数组初始化才会落到块内循环。
 - **ct-ast 会改写类型名**：`sizeof(Person)` 发射为 `sizeof(struct Person)`，不必手写 `struct`。
 
-#### 4.8 接口多态（trait 作类型）
+### 4.8 接口多态（trait 作类型）
 
 每个 trait 额外生成一个**接口值类型**（胖指针，`self` + 该对象的 vtable）：
 
@@ -563,7 +637,7 @@ struct Greeter_iface { void *self; struct Greeter_vtbl *vt; };
   **struct 类型的数组字段**（`struct Duo { Num ab[2]; }`）ct-ast 已支持（逐元素写 vptr，见 §6）。
   退役 L0/L2 代际在接口装箱上的历史差异见附录 A。
 
-#### 4.9 AutoDrop（Phase 5 新增，仅 Ct 线）
+### 4.9 AutoDrop（Phase 5 新增，仅 Ct 线）
 
 > **AutoDrop 不是 trait**（LANG-23）。它是 `own` 的自动释放机制，`lib/core` 不为它
 > 生成声明；`Drop` / `Handback` 才是保留名内建 trait，声明见 §4.56。
@@ -604,7 +678,7 @@ struct Greeter_iface { void *self; struct Greeter_vtbl *vt; };
 - 逃逸判定是**保守**的：变量以独立值形式出现在赋值右值或 `return` 行上即取消 autodrop；漏放（内存泄漏）
   优于错放（重复释放 / 释放借用对象）。
 
-#### 4.9.1 块级 `defer`（Phase 38，仅 ct-ast）
+### 4.9.1 块级 `defer`（Phase 38，仅 ct-ast）
 
 ```c
 int load(void)
@@ -633,7 +707,7 @@ int load(void)
   `.m.ct` 是映射单元，本就不能定义函数（`a .m.ct unit cannot define a function`），两种块在那里不可达。
 - **不做**：`errdefer`、`try` / `?`、全局作用域的 defer、defer 内的控制转移、`switch` 内 defer（T38-1–T38-4）。
 
-#### 4.10 `map`（Phase 11 新增 + SH-20 扩展，仅 ct-ast）
+### 4.10 `map`（Phase 11 新增 + SH-20 扩展，仅 ct-ast）
 
 `map` 把一个 trait 的方法绑定到一处具体的 C 调用，并为该绑定发射包装函数与一张 vtable。宿主有两种
 形态；**Phase 11.2 已把两者接入派发**——被当作 trait 接口值使用时（赋给 `T` 类型的变量、传给 `T`
@@ -829,7 +903,7 @@ recipe 替换（逐出现点）：
 带 shim 的静态条目还带 `"shim": {"header": "<path>", "source": "<path>"}`（无 `.shim.c` 时省略
 `source`）。动态 `map` 的字段与取值不变。
 
-#### 4.10.1 链式构建器范式：权威定义与两档路径
+### 4.10.1 链式构建器范式：权威定义与两档路径
 
 本节是这条范式的**唯一权威定义**；README、tutorial、bindings §8 只引用本节，不再各自解释。
 
@@ -907,7 +981,7 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
 逐条实跑证据（六种 `impl` 形态、接口返回、生成 C 对比、逐层对照表）见
 [history/reports/chain-builder-paradigm/probe.md](history/reports/chain-builder-paradigm/probe.md)。
 
-#### 4.11 跨单元链接：`pub` 全局与 `extern`（ct-ast）
+### 4.11 跨单元链接：`pub` 全局与 `extern`（ct-ast）
 
 - `pub int g_counter = 5;` 在其定义单元的 `.c` 里发射定义，在该单元的 `.h` 里发射 `extern int g_counter;`；
   其它单元 `import` 后即可按名引用。`pub` 只表示导出：未标 `pub` 的全局仍只属于本单元。
@@ -931,7 +1005,7 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
   头文件声明 `extern struct T_vtbl S_T_vtable;`，实现单元给出定义（不再是 `static`）；否则保持单元私有。
   同一 `struct` 的同一 trait 只能有一个 `impl`，重复定义在编译期报错并指出首个定义所在位置。
 
-#### 4.11.1 可见性：`pub` 只作用在顶层声明（ct-ast）
+### 4.11.1 可见性：`pub` 只作用在顶层声明（ct-ast）
 
 - `pub` 决定**顶层声明**是否跨单元可见：顶层函数、`typedef`、`struct` / `trait` 与全局变量。未标
   `pub` 的顶层函数和全局只属于本单元；未标 `pub` 的类型只出现在本单元的生成物里。
@@ -944,7 +1018,7 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
 - 单元内私有 helper 既可以写成 `impl` 里不带 `pub` 的方法，也可以沿用 `.ct` 文件里的 `static`
   自由函数。
 
-#### 4.11.2 字段级可见性（LANG-9 / v0-PH-73）
+### 4.11.2 字段级可见性（LANG-9 / v0-PH-73）
 
 - `.h.ct` 的 `pub struct` 允许给字段加 `pub`。**只要该 struct 至少有一个字段标了 `pub`**，公开头
   只发射这些 `pub` 字段；未标 `pub` 的字段只出现在实现单元自己的视图里（`.c` 先
@@ -957,7 +1031,7 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
 - ABI：增删/改序 `pub` 字段是破坏性变更；未标 `pub` 的字段可以自由调整。`ct build --lib` 的
   `.abi.h` 同理只反映公开面。
 
-#### 4.11.3 链中物化 `expr$name`（v0-PH-76）
+### 4.11.3 链中物化 `expr$name`（v0-PH-76）
 
 方法调用之后可以写 `$name`，把这一跳的返回值**物化到已声明变量**，链继续以该变量为接收者：
 
@@ -973,7 +1047,7 @@ a.m()$x.n()$y;        /* 等价于：x = a.m(); y = x.n(); */
 - **拒绝**：`own`/`borrow`/`const` 目标、可选链之后（`?.`）、type-host 与 `.m.ct` recipe（v1 范围外）。
 - 不改变所有权/装箱/AutoDrop；**不修复 SH-73**（临时接收者仍被拒，变量接收者只是绕法）。
 
-#### 4.12 函数指针（ct-ast）
+### 4.12 函数指针（ct-ast）
 
 声明位置支持 `ret (*name)(params)`：参数、struct 字段、全局与局部。生成 C 与源码同形，名字留在类型内部。
 
@@ -998,7 +1072,7 @@ static int apply(int (*fn)(int), int v) { return (*fn)(v); }
   `function-pointer arrays are not supported as parameters`）；一条声明只写一个名字
   （`int (*a)(void), (*b)(void);` 报错）。
 
-#### 4.13 `switch` 与 `do-while`（ct-ast）
+### 4.13 `switch` 与 `do-while`（ct-ast）
 
 ```c
 switch (key) {
@@ -1036,7 +1110,7 @@ do {
   `a case label is only allowed inside a switch`。
 - 重复的 case 值原样发射，由 C 编译器报错；`case 1 ... 5:` 范围标签见 §4.25。
 
-#### 4.14 `enum`、常量表达式与 `offsetof`（ct-ast）
+### 4.14 `enum`、常量表达式与 `offsetof`（ct-ast）
 
 ```c
 enum Color { RED, GREEN = 5, BLUE, };
@@ -1079,7 +1153,7 @@ int off = (int)(offsetof(struct Point, y));
 - 生成物按原样发射 `offsetof(struct S, f)`，因此**源文件必须自己写 `#include <stddef.h>`**——
   生成物只透传源文件里的 `#include`，不会替它补。
 
-#### 4.15 `union`（ct-ast）
+### 4.15 `union`（ct-ast）
 
 ```c
 union Value { int i; char c; long long ll; };
@@ -1104,7 +1178,7 @@ struct Holder { int tag; union Value v; };
 - 既无标签也无别名的**顶层**记录定义（`union { int a; float b; };`）没有可引用的类型名，
   不在本文描述的范围内；作为**成员**出现的匿名 struct / union 见 §4.18。
 
-#### 4.16 `goto` 与标签（ct-ast）
+### 4.16 `goto` 与标签（ct-ast）
 
 ```c
 static int find(int n) {
@@ -1141,7 +1215,7 @@ done:
 - 已知边界：`out:` 直接接 `case 2:` 不在子集内——标签链在 `case` / `default` 处终止，链空即按上面
   的「标签需要一条语句」报错。
 
-#### 4.17 位域（ct-ast）
+### 4.17 位域（ct-ast）
 
 ```c
 struct Flags {
@@ -1173,7 +1247,7 @@ typedef struct {
   都不受影响；带 `use` 的 struct，vptr 字段排在该 struct 的所有位域之后。
 - `offsetof` 取位域在 C 里是未定义行为，不做特殊处理。
 
-#### 4.18 匿名成员（ct-ast）
+### 4.18 匿名成员（ct-ast）
 
 ```c
 struct Outer {
@@ -1202,7 +1276,7 @@ struct Outer {
 - 匿名成员是 C11 语法：生成物照原样发射嵌套记录，用 C99 编译时需要编译器把它当扩展接受
   （`cc -std=c99` 下 clang / gcc 都不告警）。
 
-#### 4.19 `static` 局部变量（ct-ast）
+### 4.19 `static` 局部变量（ct-ast）
 
 ```c
 static int next_id(void) {
@@ -1229,7 +1303,7 @@ static const char *greeting(void) {
 - 范围外：`static` 直接跟在 `case` / goto 标签之后仍按「声明不能跟在标签后」拒绝；
   `for (static int i = 0; …)` 见 §4.21。
 
-#### 4.20 复合字面量（ct-ast）
+### 4.20 复合字面量（ct-ast）
 
 ```c
 struct Point { int x; int y; };
@@ -1256,7 +1330,7 @@ static struct Point make(int x, int y) {
   类型宿主（§4.10）不受动态接收者形态限制，recipe 直接把接收者替换一次。
 - 存储期由 C 决定：函数内是自动存储期，文件作用域是静态存储期，ct-ast 不做区分。
 
-#### 4.21 空语句与 `for` 首句的 `static`（ct-ast）
+### 4.21 空语句与 `for` 首句的 `static`（ct-ast）
 
 ```c
 for (i = 0; i < 3; i++) ;
@@ -1288,7 +1362,7 @@ for (static int i = 0; i < 2; i++) {
 - 空语句与 `for` 首句的 static 都不新增诊断；`static` 后面不是声明时沿用
   `expected a declaration after 'static'`。
 
-#### 4.22 变参函数（ct-ast）
+### 4.22 变参函数（ct-ast）
 
 ```c
 #include <stdarg.h>
@@ -1324,7 +1398,7 @@ static int sum_all(int n, ...) {
   `a variadic trait method must forward '...' in its binding` /
   `this binding forwards '...' but the trait method is not variadic`）。
 
-#### 4.23 内置类型词与 `inline`（ct-ast）
+### 4.23 内置类型词与 `inline`（ct-ast）
 
 ```c
 #include <stddef.h>
@@ -1354,7 +1428,7 @@ static bool positive(int32_t v) { return v > 0; }
 - 范围外：无（`_Static_assert` 见 §4.26；`_Alignas` / `_Alignof` / `_Generic` 见 §4.35；
   `__attribute__((…))` 见 §4.36；浮点字面量见 §4.24）。
 
-#### 4.24 浮点字面量（ct-ast）
+### 4.24 浮点字面量（ct-ast）
 
 ```c
 double d = 1.5;
@@ -1378,7 +1452,7 @@ n = (int)9.99;              /* 截断为 9 */
   （位域宽度、枚举值同理）。
 - 范围外：十六进制浮点（`0x1p3`）；`printf` 的格式串与实参类型匹配由用户负责，与 C 一致。
 
-#### 4.25 `case` 范围标签（ct-ast）
+### 4.25 `case` 范围标签（ct-ast）
 
 ```c
 switch (score) {
@@ -1410,7 +1484,7 @@ default:
 - 范围是 GNU 扩展（C23 正式化）：`cc -Wall -Wextra -std=c99` 下 clang 与 gcc 都接受且不告警，
   这是本特性的编译期依赖。
 
-#### 4.26 `_Static_assert`（ct-ast）
+### 4.26 `_Static_assert`（ct-ast）
 
 ```c
 struct Pair { int a; int b; };
@@ -1433,7 +1507,7 @@ static int check(int v) {
 - 判定的最终结果仍由 C 编译器给出（断言失败时是它的错误消息）。
 - 范围外：无（`_Alignas` / `_Generic` 见 §4.35；`__attribute__((…))` 见 §4.36）。
 
-#### 4.27 一条声明多个字段（ct-ast）
+### 4.27 一条声明多个字段（ct-ast）
 
 ```c
 struct Buf {
@@ -1454,7 +1528,7 @@ struct Buf {
   `a function pointer declares one name`。
 - 字段表按名字逐个登记，因此成员访问、`offsetof`、匿名成员提升、vptr 追加都不受影响。
 
-#### 4.28 数组长度表达式（ct-ast）
+### 4.28 数组长度表达式（ct-ast）
 
 ```c
 #define WIDTH 4
@@ -1482,7 +1556,7 @@ int main(void) {
   `sizeof`、`offsetof` 与 vptr 初始化没有区别。
 - 运行期长度（VLA）同样原样发射，由 C 判断；维度里的字符串字面量不做特殊处理。
 
-#### 4.29 前缀 `++` / `--`（ct-ast）
+### 4.29 前缀 `++` / `--`（ct-ast）
 
 ```c
 while (n && s[n - 1] == 0) s[--n] = 9;
@@ -1496,7 +1570,7 @@ k = i++;                       /* k 取更新前的值 */
 - 值是**更新后**的值，与后缀形式相反；ct-ast 只按原顺序发射运算符与操作数。
 - 没有额外限制，也不需要类型推断（与后缀形式处境相同）。
 
-#### 4.30 初始化器的长度（ct-ast）
+### 4.30 初始化器的长度（ct-ast）
 
 ```c
 static const char *kw[] = {
@@ -1519,7 +1593,7 @@ static const char *notes[] = {
   表达式位置的字符串字面量同样在超过形式上限时报硬错
   `string literal exceeds 65536 bytes; split it`；相邻字面量会先拼接。
 
-#### 4.31 变参函数指针（ct-ast）
+### 4.31 变参函数指针（ct-ast）
 
 ```c
 typedef int (*logger_fn)(const char *fmt, ...);
@@ -1543,7 +1617,7 @@ s.log("sink %s %d\n", s.name, r);
   都报 `a variadic function pointer needs a named parameter before '...'`。
 - 通过指针调用就是普通调用，多余实参原样透传；Ct 不检查实参类型（与 `printf` 一致）。
 
-#### 4.32 逗号表达式（ct-ast）
+### 4.32 逗号表达式（ct-ast）
 
 ```c
 i = 1, j = 2;
@@ -1563,7 +1637,7 @@ x = (i++, j * 2);              /* 取值位置要加括号 */
 - 仍然不做：`for` 条件子句里**不带括号**的逗号（`for (; a, b; )`）。实参之间的 `,` 永远是
   分隔符，要写取值逗号必须加括号。
 
-#### 4.33 头文件里的类型名（ct-ast）
+### 4.33 头文件里的类型名（ct-ast）
 
 ```c
 #include <time.h>
@@ -1599,7 +1673,7 @@ int main(void)
 - 头文件里的 `enum` 常量不走这两条判据：`enum` 的定义不解析，普通表达式里会被当作未声明变量
   （全大写拼写除外），见 §4.43。
 
-#### 4.34 表达式里的赋值（ct-ast）
+### 4.34 表达式里的赋值（ct-ast）
 
 ```c
 while ((c = getchar()) != EOF) { … }
@@ -1618,7 +1692,7 @@ w = (a += 2);             /* 复合赋值 */
 - 目标是 `own` 变量时拒绝：`an 'own' variable can only be assigned in a statement`。
   所有权（AutoDrop / 泄漏分析）只在语句层记账，值位置的赋值会绕过它，所以宁可报错。
 
-#### 4.35 C11 对齐与泛型选择（ct-ast）
+### 4.35 C11 对齐与泛型选择（ct-ast）
 
 ```c
 _Alignas(16) int g_a;            /* 文件作用域 */
@@ -1655,7 +1729,7 @@ int main(void)
 - 三者都由 ct-ast 解析并重新发射。生成的 `.c` 保留 C11 拼写，
   因此构建它的 C 编译器需要接受该写法（clang 与 GCC 都可以）。
 
-#### 4.36 GNU `__attribute__((…))`（ct-ast）
+### 4.36 GNU `__attribute__((…))`（ct-ast）
 
 ```c
 static void trace(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -1684,7 +1758,7 @@ static int twice(int n __attribute__((unused))) { return 2 * n; }
   `duplicate __attribute__ on one declaration`。
 - 生成的 `.c` 保留属性原文，因此构建它的 C 编译器需要认识它（clang 与 GCC 都接受）。
 
-#### 4.37 整数字面量后缀与其余 C 拼写（ct-ast）
+### 4.37 整数字面量后缀与其余 C 拼写（ct-ast）
 
 ```c
 _Noreturn void stop(void);
@@ -1709,7 +1783,7 @@ static int mix(const int *__restrict a, int *__restrict__ b) { return *a + *b; }
   `void f(void) {}` 不会把它抹掉。
 - `__restrict` / `__restrict__` 与 `restrict` 同义，原样保留在类型拼写里。
 
-#### 4.38 头文件里的写法顺序（ct-ast）
+### 4.38 头文件里的写法顺序（ct-ast）
 
 ```c
 _Atomic(int) counter;                          /* 也可写 _Atomic int */
@@ -1742,7 +1816,7 @@ int main(void)
 - 边界：`typedef` / `trait` / `impl` / 记录定义上的属性仍不在子集内；`_Alignas` 的语义
   （能否用于某个对象）由 C 编译器判断。
 
-#### 4.39 trait 默认方法（第三十六批，仅 ct-ast）
+### 4.39 trait 默认方法（第三十六批，仅 ct-ast）
 
 ```ct
 trait Logger {
@@ -1777,7 +1851,7 @@ impl Logger for Conn {
   指回 trait 声明而不是采纳点。
 - 边界：不做字段注入、不做 supertrait、不做 trait 层共享默认体；`Drop` 不受影响。
 
-#### 4.40 `borrow` 与 `Handback`（Phase 5 续，仅 ct-ast）
+### 4.40 `borrow` 与 `Handback`（Phase 5 续，仅 ct-ast）
 
 `borrow` 与 `own` 一样是**上下文关键字**：只在参数列表或语句行首被识别，其它位置仍是普通标识符
 （函数名 `borrow` 不受影响）。它表达「这个指针是借来的：出口归还，绝不释放」。`Handback` 是
@@ -1848,7 +1922,7 @@ warning: a borrowed pointer escapes through 'return'
 
 设计与实现说明见 [design/borrow.md](history/design/borrow.md)。
 
-#### 4.41 raw 透传（`#ct-raw`，Phase 17.3，仅 ct-ast）
+### 4.41 raw 透传（`#ct-raw`，Phase 17.3，仅 ct-ast）
 
 ct-ast 逐节点重新生成 C，因此它无法重写的 C 片段（宏、手写函数、`#pragma`）需要一个显式的
 原样通道：`#ct-raw` 与 `#ct-endraw` 之间的一切**逐字节**进入生成的 `.c`，从不经过词法/语法分析。
@@ -1890,7 +1964,7 @@ int main(void)
 - 退役代际按行透传会原样输出块内容；本规定只约束 ct-ast。编译器**自身源码**
   （`selfhost/ct-ast/**`）不得使用块，由 `selfhost/check-ast.sh` 的护栏检查。
 
-#### 4.42 类型别名 `type`（Phase 20，仅 ct-ast）
+### 4.42 类型别名 `type`（Phase 20，仅 ct-ast）
 
 映射单元常需要给自己映射的 C 类型起一个可读名字。过去这个只能在 `.shim.h` 里写 `typedef`
 （于是名字变成真实的 C 类型）；`type` 声明把它变成**纯编译期同义词**：
@@ -1960,7 +2034,7 @@ map trait Reader for type PngReader { width(r) -> ct_png_width(r); }
 | 循环 | `type alias cycle: '<first>' -> … -> '<first>'` |
 | 目标为 trait | `type alias 'X' cannot name a trait` |
 
-#### 4.43 外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）
+### 4.43 外部 C 符号：Ct 认识哪些、不认识哪些（DOC-64）
 
 Ct 没有预处理器：`#include` 只按整行透传到生成物，头文件内容不参与解析。因此一个来自 C 头文件的
 名字能否在 Ct 源码里使用，取决于 Ct 自己的判据，而不是头文件写了什么：
@@ -2004,7 +2078,7 @@ map trait Seek for namespace posix {
 会自动补 `-I posix/`（§4.10、tutorial §9.2）。把 `static const int` 直接放进 shim 头不够：声明在
 头文件里，Ct 看不见；在 Ct 源码里再声明一次又与定义重复。所以推荐函数包装（或全大写 `#define` 别名）。
 
-#### 4.44 闭包（Phase 21，仅 ct-ast）
+### 4.44 闭包（Phase 21，仅 ct-ast）
 
 **语法**：闭包字面量 = 带类型的参数列表 + 箭头 + 表达式或块体。
 
@@ -2080,7 +2154,7 @@ int apply(int base) {
 **未防护面**（诚实标注）：env 以 `void *` 交给不透明接收方后被保存（E8）、`goto` 跨过闭包声明
 （E9），编译器都不分析。
 
-### 5. 命名规则（稳定契约）
+## 5. 命名规则（稳定契约）
 
 命名空间前缀属 ct-ast 正式支持的特性（本文不描述其语法）。
 
@@ -2094,7 +2168,7 @@ int apply(int base) {
 | 隐式参数 | 固定为 `self`，函数体内强转目标固定为 `_self` | — |
 | 数组循环变量 | 固定为 `__ct_i`，包在自己的块内 | — |
 
-#### 5.1 源码命名约定（语言 + 标准库 + ct-pkg，稳定契约）
+### 5.1 源码命名约定（语言 + 标准库 + ct-pkg，稳定契约）
 
 > 适用范围：Ct 语言自身暴露的名字（内置类型、`lib/core` 内置层）、`std` 包，以及所有 ct-pkg 包。
 > 目标：同一生态不出现 `read_file` / `readFile` / `ReadFile` 三种写法。
@@ -2153,9 +2227,9 @@ int apply(int base) {
 4. libc 例外仅限同名单映射调用；包装层不得占用 libc 名；
 5. 存量文件未触碰的旧名不判失败，改动行必须合规。
 
-### 6. 语义约束与已知问题
+## 6. 语义约束与已知问题
 
-#### 6.1 会被诊断的约束
+### 6.1 会被诊断的约束
 
 | 约束 | 违反时 |
 | --- | --- |
@@ -2177,7 +2251,7 @@ int apply(int base) {
 因为 C 无法转换、只会把同一条错误再报一次；`struct P *` ↔ `struct Q *` 这类指针不一致与算术类宽松规则保持不变。
 trait / struct **重名**不是静默接受：ct-ast 报 `duplicate trait '<name>'` / `duplicate struct '<name>'`。
 
-#### 6.2 已知限制
+### 6.2 已知限制
 
 - 变量表无类型信息；变量按**花括号块作用域**回滚（`{` 压栈、`}` 恢复），同一作用域内出现同名时取**最先**登记者（`find_var` 首命中）。
 - **登记顺序 = 源码顺序**：在变量声明之前出现的方法调用不会被重写。
@@ -2210,7 +2284,7 @@ trait / struct **重名**不是静默接受：ct-ast 报 `duplicate trait '<name
 - **AutoDrop 的 `break` / `continue` 出口（仅 ct-ast）**：ct-ast 在 `break` / `continue` 前释放
   循环体（含嵌套块）登记的 `own`，`case … break` 只作用到 switch 基线。
 
-#### 4.45 `loop(n)` 计数循环（Phase 22，仅 ct-ast）
+### 4.45 `loop(n)` 计数循环（Phase 22，仅 ct-ast）
 
 `loop(<count>) { … }` 是原生 `for` 的语法糖，展开恰好是：
 
@@ -2238,7 +2312,7 @@ for (int i = 0, __ct_loop_n_K = (<count>); i < __ct_loop_n_K; i++) { … }
 - 生成物是**单行** `for`，不新增逐语句 `#line`，因此生成行号与源行号不保证逐行对齐。
 - 双界形式 `loop(a..b)` 见 §4.46（Phase 23）；AST 里 `b == -1` 是单界哨兵。
 
-#### 4.46 `loop(a..b)` 半开区间循环（Phase 23，仅 ct-ast）
+### 4.46 `loop(a..b)` 半开区间循环（Phase 23，仅 ct-ast）
 
 `loop(<start>..<stop>) { … }` 是显式起点的计数循环，展开恰好是：
 
@@ -2273,7 +2347,7 @@ for (int __ct_loop_n_K, __ct_loop_hi_K,
   按 C 的转换规则截断，属已发布语义，本相不改；需要大范围计数的场景请写原生 `for`。
 - 生成物是**单行** `for`，不新增逐语句 `#line`。
 
-#### 4.47 数组 range 初值 `a..b($)`（Phase 24，仅 ct-ast）
+### 4.47 数组 range 初值 `a..b($)`（Phase 24，仅 ct-ast）
 
 `int a[] = <start>..<stop>(<表达式>)` 把半开区间按元素表达式展开成花括号初始化列表，
 展开**恰好**是把 `$` 依次换成 `((int)k)`：
@@ -2315,7 +2389,7 @@ for (int __ct_loop_n_K, __ct_loop_hi_K,
 - **只加这一种初值形态**：不是新类型、不是新表达式、不是新关键字；`ct check` 的 kind 表与
   `--diagnostics=json` 的形状都不变（L24-8「内层 `$` 遮蔽」随 `$` 的引入而撤销，编号不复用）。
 
-#### 4.48 泛型函数（Phase 26，仅 ct-ast）
+### 4.48 泛型函数（Phase 26，仅 ct-ast）
 
 本节只记述**泛型函数**（Phase 26）的形态；泛型 struct、有界泛型、泛型 trait 与类型参数上的 bound
 分别见 §4.51、§4.54、§4.55、§4.50：
@@ -2365,7 +2439,7 @@ int main(void) {
   模板名离开 `<type>` 作值使用（`int (*p)(int) = id;`）报与 L26-1 相同的
   `generic function '<name>' needs a type argument`，不发射没有 C 符号的名字。
 
-### 7. 容量上限
+## 7. 容量上限
 
 ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需倍增，到形式上限才停；单条文本 / 路径 / 命令按需分配，到 `TEXT_LIMIT` 才停。形式上限只作 OOM / 资源保护，**不是语言语义**：真实程序不应触到它，触到只报资源错误，绝不静默截断。容量表里只有递归深度与错误恢复保留固定值；各特性语法自带的形状上限（如 range 初值 1024）仍见其小节。
 
@@ -2381,7 +2455,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
 - **`MAX_FUNCS` 是整程序累计预算**：`build` 模式共用一张符号表，`nfunc` 跨单元累加（builtin 层经 `nfunc_base` 扣除），增长后仍按 `CAP_LIMIT` 封顶。
 - **TEST-9 契约（S1a-0 C4）**：旧的“too many …”夹具改为“增长成功”（`test/ast/cap_*.sh` 与 `check-ast.sh` 的 capacity 段）；负例只保留形式上限与深度 / 错误恢复，例如 65537 字节标识符 / 字面量、`blocks are nested too deeply`、`too many errors`。`p35_capacity.sh` 的“第 65 条 trait 必须被拒”也改为“增长成功”。
 
-### 8. 明确不支持
+## 8. 明确不支持
 
 可见性修饰符的完整集合（`pub readonly` / `setter`）、继承、默认编译路径上的全量类型检查、嵌套定义、
 模板参数推导、单参数多约束与 supertrait。泛型**函数**（§4.48）、**约束泛型**（§4.50）、
@@ -2399,7 +2473,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
   不支持 `T?` / `Maybe<T>`、可选方法调用与 `p?.b = 1`。
 （ct-ast 会先收集多个错误再报告，见 §9。）
 
-### 9. 诊断与退出码
+## 9. 诊断与退出码
 
 - **错误**：格式 `<file>:<line>:<col>: error: <message>`，输出到 `stderr`；ct-ast 先收集多个错误再报告。
 - **警告**：ct-ast 输出泄漏警告与签名不一致告警，`--diagnostics` 可切 JSON（本文 §10 的标题为兼容
@@ -2421,7 +2495,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
   已 hoist 的 `make()` 放行）；列号沿用 `fail_from` 的 1。详见 [D-003](decisions/D-003.md)。
 - 退出码：`0` 成功；`1` 语法 / I/O 错误、`ct check` 下的语义发现，或 `ct build` 的 impl 签名漂移。
 
-### 10. L2 独有：模块系统与诊断（本文不描述其语法）
+## 10. L2 独有：模块系统与诊断（本文不描述其语法）
 
 > 本节标题与锚点为兼容既有链接保留。现行 ct-ast 的模块系统（多文件 `ct build`、`namespace`、
 > `import`、`pub`）、`Drop`、`#line`（含 `--line` / `--no-line`）、泄漏警告与 `--diagnostics`，
@@ -2429,7 +2503,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
 > 退役 L2 行重写管线独有的模块系统叙述见文末
 > [附录 A](#附录-a历史编译器代际已退役仅追溯)。
 
-#### 4.49 `foreach` 语句形态（Phase 27，仅 ct-ast）
+### 4.49 `foreach` 语句形态（Phase 27，仅 ct-ast）
 
 `foreach (<数组>) { … item … }` 在一维数组上迭代，块内隐式绑定 `item` 为当前元素的**值拷贝**；
 展开恰好是一个普通 `for`，零运行时对象：
@@ -2476,7 +2550,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
 - **不做**（D27-4）：`in` 形式、显式绑定名、迭代器、容器协议（`len()` + `get(int)`）——
   本仓没有 std 容器，协议留给有真实消费者的阶段；非数组容器按上面的 L27-2 拒绝。
 
-#### 4.50 约束泛型（Phase 28，仅 ct-ast）
+### 4.50 约束泛型（Phase 28，仅 ct-ast）
 
 在 §4.48 的单类型参数上可以写**一个 trait 约束**，模板体内即可直接调用该 trait 的方法：
 
@@ -2514,7 +2588,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   需要字符串语义时用一个 `struct` 包住指针，见 `examples/21_generic_bound` 的 `Word`。
   泛型 struct 见 §4.51。
 
-### 4.51 泛型 struct、固有方法与内置容器（Phase 29）
+## 4.51 泛型 struct、固有方法与内置容器（Phase 29）
 
 - **声明**：`struct Name<T, U, V, …> { … }`，类型参数个数按需（初始 2，倍增到形式上限 `CAP_LIMIT`，
   S1a-0 C3；不再有“最多两个”的语义上限）。类型参数可以出现在字段类型的任意位置
@@ -2609,7 +2683,7 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   已知偏差（`Map` 线性扫描、无哈希
   索引）见 `docs/phases/v0-PH-29/card.md` §10.2。
 
-### 4.51.1 内置层命名空间 `core`（DOC-87 Stage 2，仅 ct-ast）
+## 4.51.1 内置层命名空间 `core`（DOC-87 Stage 2，仅 ct-ast）
 
 `lib/core/` 的八个内置单元（`Vec` / `Option` / `Result` / `Str` / `String` /
 `utf16/U16Str` / `utf16/U16String` / `Box`）中，UTF-8 与容器单元声明
@@ -2643,7 +2717,7 @@ core::Box<Node> b = new Node { 1 };
 - **只影响查找**：`CT_CORE_DIR` / `lib/core` 只决定文件位置，不改变 `namespace`、文件名
   或生成物（§1.2 的兼容窗）。
 
-### 4.52 接收者上下文块 `expr into { … }`（Phase 30，仅 ct-ast）
+## 4.52 接收者上下文块 `expr into { … }`（Phase 30，仅 ct-ast）
 
 `into` 是**上下文关键字**：`int into = 1;` 仍是普通变量，只有「表达式 + `into {`」才起块。
 
@@ -2670,7 +2744,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   `a + b into { … }` 只有紧邻的那个表达式能作接收者（L30-2）；`f(x into { … })` 需给接收者加括号（L30-1）。
 - 空块合法，返回接收者本身（左值即该对象；右值即临时量）。
 
-### 4.52.1 内置容器方法速查
+## 4.52.1 内置容器方法速查
 
 | 容器 | 方法（`Type<Args>::` 为静态调用；其余为实例方法） |
 | --- | --- |
@@ -2679,7 +2753,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 
 `get` 返回指针（未命中为 `0`）；下标糖 `v[i]` / `m[k]` 取的是元素值，越界 / 缺键得零值。
 
-### 4.53 可选类型检查 `ct check --types`（Phase 32）
+## 4.53 可选类型检查 `ct check --types`（Phase 32）
 
 - **开关（v1-PH-2 S7 起默认）**：三类粗粒度类型校验——声明初值 / 赋值（含 `into` 块里的
   `.field = expr`）、`return`、容器与泛型固有方法的实参——在 **`ct build` 与 `ct compile`
@@ -2721,7 +2795,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   error、1 warn、0 off）。`ct build` 对既有四族（`loop` 遮蔽、非 immortal `Str` 视图、
   `loop` 计数、trait 方法歧义）的严重级保持原样，本节的升级只作用于上述三类判定。
 
-### 4.54 有界泛型 struct 与嵌套 impl pattern（Phase 33）
+## 4.54 有界泛型 struct 与嵌套 impl pattern（Phase 33）
 
 - **声明**：`struct Box<T: Show> { … }` 给类型参数一个 trait 约束，约束与参数按位置对齐；每个参数
   最多一个，`T: A + B` 报 `a struct type parameter cannot carry more than one bound`。约束名在声明期
@@ -2754,7 +2828,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   `MapEntry` 字段与布局不变，且不产生新的链接符号。
 - 泛型 trait 由 §4.55 承接；本相只支持非泛型 trait 作约束。
 
-### 4.55 泛型 trait（Phase 35，仅 ct-ast）
+## 4.55 泛型 trait（Phase 35，仅 ct-ast）
 
 - **声明**：`trait Iter<T, U, V, …> { T next(void); }` 类型参数个数按需（初始 2，倍增到形式上限 `CAP_LIMIT`
   65536，S1a-0 C3），参数可各带一个 bound（`trait Seq<T: Show>`）；一个参数写多个 bound 报 `a type parameter supports one trait bound`。泛型 trait 不支持默认方法体，报 `a generic trait cannot carry a default method body`。
@@ -2766,7 +2840,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **冲突与容量**：编码名与已声明的 trait、`struct <I>_vtbl` 或 `struct <I>_iface` 撞名时报 `trait instance name '<I>' collides with a declared type`；模板行与实例行共用同一 trait 表（初始 64 行，按需倍增到 `CAP_LIMIT`，S1a-0 C4）；旧的“第 65 条报 `too many traits`”已退役。
 - **不做**：supertrait / 接口组合（开放项与触发条件见 [phase35 卡](phases/v0-PH-35/card.md) §10.2 / §10.3）、默认方法体、多 bound、关联类型、`Self`、方法级泛型与泛型 enum。
 
-### 4.56 `Drop` 与长度前缀字符串 `Str`（Phase 36，仅 ct-ast）
+## 4.56 `Drop` 与长度前缀字符串 `Str`（Phase 36，仅 ct-ast）
 
 - **可见声明（LANG-23）**：`Drop` / `Handback` 是**保留名内建 trait**。`lib/core/Vec.h.ct`
   提供 `pub trait Drop { void drop(); }` 与 `pub trait Handback { void handback(); }`
@@ -2789,7 +2863,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   不是 `Str` 的子类型、别名或构造器；本仓内建 `Str` 是长度前缀的低层值句柄，二者不重复、无继承关系。
   `String` → `CharStr` 归 ct-pkg `std` 侧处置，Ct 侧不改 `Str`。
 
-### 4.57 C ABI 静态库（`ct build --lib`，Phase 39，仅 ct-ast）
+## 4.57 C ABI 静态库（`ct build --lib`，Phase 39，仅 ct-ast）
 
 - **入口**：`ct build --lib [-o <archive>] [--outdir <dir>] <root.h.ct>`；`--lib` 只允许 `build`，与 `--emit-c` 互斥，`compile` / `check` 下报 usage 错误。
 - **导出面**：只取根 `.h.ct` 单元内有定义、带 `pub` 的函数。签名只允许内建标量、`void`、指针（含具名 struct 指针 / 函数指针）、数组参数（decay 成指针）；按值 struct/union、trait/接口值、`Vec`/`Map`/`Option`/`Result`/`Str`、`own` 报 `'<name>' cannot be exported: <reason>`（L39-1）。泛型模板不导出，报 `'<name>' not exported: generic template has no external symbol`（L39-1w），构建继续。
@@ -2799,7 +2873,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **可见性**：`--lib` 下非 `pub` 顶层函数/全局发 `static`；根导出定义前恰一个 `__attribute__((visibility("default")))`；中间对象以 `-fvisibility=hidden` 编译。
 - **契约边界**：归档 `nm -g` 面可能大于导出面（内建 `Str_*`、vtable 等内部符号）；**只有 `.abi.h` 的声明是 ABI**。归档确定性由 `ar rcsD` / `ZERO_AR_DATE=1 ar rcs` 回退保证。
 
-### 4.58 `errdefer`、`err:` 错误出口与尾随声明（Phase 40，仅 ct-ast）
+## 4.58 `errdefer`、`err:` 错误出口与尾随声明（Phase 40，仅 ct-ast）
 
 - **错误出口**：`return err: expr;` / `return err:;`（仅 void）/ `break err:;` / `continue err:;`。`err:` 只在 `return` / `break` / `continue` 之后识别；其它位置 `err` 仍是普通标识符。非 void 写 `return err:;` 报 `an error return needs a value`（L40-1），void 写值报 `a void function cannot return a value`（L40-2），循环外报 L40-3，`switch` 内 `break err:` 报 L40-4。
 - **errdefer**：`errdefer { … }` 与 `defer` 共用同一条块栈；条目带 `on_error`，只在错误出口执行。普通 `return` / `break` / `continue` / 落出只跑 `defer`，丢弃 `errdefer`。`return err` 跑函数内全部活跃条目，`break err` / `continue err` 只跑退出到的那层块；单栈 LIFO（不按种类分段）。**触发只看出口形态，不看返回值**：`return err: 7;` 触发，`return 7;`（Ok 路径）与 `return -1;`（普通返回）都不触发——后者不是错误出口。
@@ -2807,7 +2881,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **尾随声明**：`Type name = expr defer { … };` / `errdefer { … };` 只允许单声明符；`$` 是 `name` 的只读别名，块内可直接写名字。赋值形式、多声明符、`for` 初始化报 L40-9；语句首 `$ = …` 或对 `$` 赋值报 L40-10，range/into 之外的其它表达式位置仍沿用既有 `unexpected token`。尾随块在初始值之后注册，初始值可能失败时由作者在块内 guard（如 `if ($) …`）；尾随块内声明与 `$` 同名变量会报 `a trailing block cannot shadow the '$' name`。
 - **不做**：`Result` / `?` / 异常、`goto err:`、错误传播、函数级错误标志、赋值形式尾随、多声明符尾随（开放项 T40-1…T40-5）。
 
-### 4.59 `atomic` 原子修饰符与 `ct_atomic_*`（Phase 41，仅 ct-ast）
+## 4.59 `atomic` 原子修饰符与 `ct_atomic_*`（Phase 41，仅 ct-ast）
 
 `atomic` 是**上下文类型修饰**：只有后跟 `int` / `long` / `void *` / `bool` 时才是类型；`int atomic = 1;`
 和单独的 `atomic;` 仍是普通标识符。四种写法映射到 C11 `_Atomic(T)`：
@@ -2843,7 +2917,7 @@ if (!ct_atomic_cas(&hits, &expected, v + 1))
   目标报 L41-6，`own atomic` 报 L41-3，by-value CAS 报 L41-5。
 - 原子类型只支持上述四种基类型；`atomic struct` / 原子容器元素 / 原子返回类型是开放项。
 
-### 4.60 `impl` 方法可见性：方法级 `pub`，默认私有（Phase 42，仅 ct-ast）
+## 4.60 `impl` 方法可见性：方法级 `pub`，默认私有（Phase 42，仅 ct-ast）
 
 `impl` 块里的固有方法默认**私有**；写 `pub` 才进 `.h`、才有外部链接、才允许跨单元调用：
 
@@ -2871,7 +2945,7 @@ impl Counter {
 - 元素协议 `retain` / `release` 不按名字自动公开；跨单元/foreign 元素调用未 `pub` 的方法报 L42-6。
 - `drop` / `handback` 是 trait impl / static，不参与方法可见性；字段可见性仍随 struct。
 
-### 4.61 `return err:` 载荷类型契约（Phase 43，仅 ct-ast）
+## 4.61 `return err:` 载荷类型契约（Phase 43，仅 ct-ast）
 
 `return err: expr;` 的 `expr` 必须可赋给当前函数的返回类型；不一致是 **L43-1 硬错**，
 `ct build` / `ct compile` / `ct check` / `ct check --types` 四入口一致，且 `ct compile` 不写 `.c`：
@@ -2891,7 +2965,7 @@ Result<int, char *> f(int n)
   `return err:` 的 `ret_type` 缺陷按 v0-PH-43 §0.2 另案记录。
 - 发射与清理不变：仍走 v0-PH-40 的临时量、errdefer/defer 单栈 LIFO。
 
-### 4.62 后缀 `?` 错误传播（Phase 44，仅 ct-ast）
+## 4.62 后缀 `?` 错误传播（Phase 44，仅 ct-ast）
 
 `expr?` 要求 `expr` 是 `Result<T, E>`；外层函数必须返回 `Result<U, E>`（或 `void`）。
 成功时表达式类型是 `T`，失败时立即以 `Outer::err(inner.err)` 返回：
@@ -2915,7 +2989,7 @@ Result<long, char *> twice(int n)
 - 禁止位置：`if`/`while`/`for`/`switch` 条件、`&&`/`||` 右操作数、三目两侧、闭包体、`defer`/`errdefer` 块、文件作用域（L44-4）。
 - 失败分支走既有清理链：`errdefer` → `defer` → `own` release；临时量 move 后清零，丢弃的 payload 调 `release`/Drop glue（ASAN 夹具 `p44_try_drop.sh`）。同一表达式多个 `?` 各求值一次，但顺序仍受 C 操作数顺序约束（v0-PH-44 §9 记录）。
 
-### 4.63 类型契约一致性（Phase 45，仅 ct-ast）
+## 4.63 类型契约一致性（Phase 45，仅 ct-ast）
 
 - 闭包块体内的 `return` 不再读外层 `ret_type`；`ct check --types` 对闭包体保持静默
   （闭包返回类型推断仍是独立缺陷，见 v0-PH-43 §0.2）。
@@ -2924,7 +2998,7 @@ Result<long, char *> twice(int n)
   裸 `0`、typedef、数组、闭包、函数指针也跳过。
 - 文案沿用 `initializer:` / `assignment:` / `return:` / `argument <n>:`。
 
-### 4.64 自定义类型下标（Phase 52，仅 ct-ast）
+## 4.64 自定义类型下标（Phase 52，仅 ct-ast）
 
 - **匹配**（D-028）：非指针的 `struct` 值接收者（含 enum ADT，B2）、且类型在固有 `impl` 里声明了
   `get` / `set` 时，按**名字 + 参数个数 + 非 `static` + 实参静态类型**选版本。类型比较用
@@ -2970,7 +3044,7 @@ Result<long, char *> twice(int n)
 - **范围外**：`x[k].field = v`（写穿下标）仍在编译期报错（不落 `cc`）；连写
   `v["a"]["b"]` 对容器仍是 C 指针算术的旧语义，必须由包层（如 `JsonRef`）提供多级访问。
 
-### 4.65 可选链 `?.` / `?[`（Phase 53，仅 ct-ast）
+## 4.65 可选链 `?.` / `?[`（Phase 53，仅 ct-ast）
 
 - **读形态**：指针接收者的字段/下标访问可写成 `p?.f`、`p?[i]`，展开为
   `(p ? p->f : 0)` / `(p ? p[i] : 0)`；接收者为 `Map<K,V> *` 时 `m?["k"]` 展开为
@@ -2987,7 +3061,7 @@ Result<long, char *> twice(int n)
 - **范围外**：`T?` / `Maybe<T>`、struct 值接收者、可选方法调用、`p?.b = 1` / `&p?.b`、
   用户类型 `get` 的指针接收者协议；`struct X *p` 的 `p?.f` 之外的 `.` 规则仍按 v0-PH-51。
 
-### 4.66 C 边界：`c-boundary` 与 shim（Phase 65，仅 ct-ast）
+## 4.66 C 边界：`c-boundary` 与 shim（Phase 65，仅 ct-ast）
 
 **全局默认 strict**（v1.2 / REQ-STRICT-1）：所有 `.ct` / `.h.ct` 都不能直接和 C 打交道；
 v0-PH-65 的 pre-1.0 四目录豁免已收回，`test/**`、`examples/**` 与普通消费方（无 manifest 的
@@ -3021,7 +3095,7 @@ allow 窗口"的旧包例外）：从 v1 lock 迁移的项目由 `ct migrate` �
 
 strict 是**护栏**不是沙箱：shim 的内容、`--ldflags` 外链的 `.c` 仍能绕过文件边界（D65-8）。
 
-### 4.67 libc I/O 内置例外：按直接调用补头（Phase 66，仅 ct-ast）
+## 4.67 libc I/O 内置例外：按直接调用补头（Phase 66，仅 ct-ast）
 
 `printf` 这一族**不需要 `#include`，也不需要 `import`**：编译器按**直接调用**补头，
 没有调用就不补（D-008）。
@@ -3048,7 +3122,7 @@ strict 是**护栏**不是沙箱：shim 的内容、`--ldflags` 外链的 `.c` �
 与 DMA 描述符读回**不能**等同于真板验证；DMA 真搬运仍 hardware-gated（TEST-22）。
 真板验证是外部里程碑，不是 v1.0/v1.1 的发布门禁；契约与证据等级见 DOC-91 / DOC-92。
 
-### 4.68 `ref` / `out` 参数（Phase 78，仅 ct-ast）
+## 4.68 `ref` / `out` 参数（Phase 78，仅 ct-ast）
 
 ```ct
 void inc(ref int x) { x = x + 1; }
@@ -3114,7 +3188,7 @@ parse("ab", n);  /* 调用点不写 out */
   Map 的自定义下标协议不作为 place；`out` 定值分析不建模短路表达式、三元分支之外的控制流与
   跨过程定值；owning 实参是字段/元素时按已初始化处理。
 
-### 4.69 切片 `T[]`（Phase 79，仅 ct-ast）
+## 4.69 切片 `T[]`（Phase 79，仅 ct-ast）
 
 - **拼写**：`T[]` 是唯一切片拼写；`T a[N]` 是 C 数组；`T a[] = {...}` 保留为推断长度 C 数组。
   `T a[]` 作为形参、字段或无初始化器的声明告警：`'T a[]' is deprecated; write 'T[]' for a slice
@@ -3134,7 +3208,7 @@ parse("ab", n);  /* 调用点不写 out */
 - **返回**：返回局部数组或局部 owning 视图触发 lint；透传路径由作者负责。
 - **边界**：`Vec.as_slice`、`s.field[i]`、`f().get(i)`、`int[] s; s = a;` 不在首轮范围。
 
-### 4.70 `String` / `Str`：UTF-8 owning 与借用（Phase 80，仅 ct-ast）
+## 4.70 `String` / `Str`：UTF-8 owning 与借用（Phase 80，仅 ct-ast）
 
 > 命名空间：本节的 `String` / `Str` 属于内置层 `core`，规范拼写是 `core::String` /
 > `core::Str`；`U16String` / `U16Str` 属于 `core::utf16`，规范拼写是
@@ -3209,7 +3283,7 @@ parse("ab", n);  /* 调用点不写 out */
   ISR 可调用集与回调上下文。v1 冻结期不新增 `isr_safe` / `no_alloc` 关键字；
   违约由 ASan / 真板证据兜底，不由类型系统证明。
 
-### 4.71 `Box<T>` / `new`：单对象句柄（Phase 81，仅 ct-ast）
+## 4.71 `Box<T>` / `new`：单对象句柄（Phase 81，仅 ct-ast）
 
 > 命名空间：`Box` 属于内置层 `core`，规范拼写是 `core::Box`；根拼写 `Box` 在一个
 > MINOR 的兼容窗内仍可用（§4.51.1）。`box<T>` 是 v1.0 的弃用别名：仍可解析、每次使用打印
@@ -3249,7 +3323,7 @@ parse("ab", n);  /* 调用点不写 out */
   模板，v0-PH-29/33/36 的历史夹具用法），内建层不加载、用户声明优先；build 模式对入口输入
   同样处理，来自导入单元的同名声明仍按重复定义报错。新代码不应再声明同名类型。
 
-### 4.72 泄漏防护：`leaks` 与直接环检测（Phase 82，仅 ct-ast）
+## 4.72 泄漏防护：`leaks` 与直接环检测（Phase 82，仅 ct-ast）
 
 `Box<T>` 的引用环是作者责任（§4.71）；本节把**直接环**从无声事故变成可见风险，不引入 GC /
 weak / 跨过程分析（D-012）。
@@ -3275,7 +3349,7 @@ weak / 跨过程分析（D-012）。
 - **非目标**：运行期环检测/回收、`weak` 引用、句柄运行期泄漏分析；`--debug-leaks` 仍只报
   未配对 alloc/release 计数，不叫环检测。
 
-### 4.73 最小 ADT 与 `match`（Phase 84，仅 ct-ast）
+## 4.73 最小 ADT 与 `match`（Phase 84，仅 ct-ast）
 
 最小名义和类型，为 ct-ast 重写提供穷尽判别（D3 / LANG-21）。本轮只做名义和类型、
 构造器负载、穷尽 `match` 与变量绑定；泛型 ADT 自 `v1-PH-2` S6 起支持（见「S6 泛型
@@ -3283,7 +3357,7 @@ ADT」）；or / 守卫自 `v1-PH-2` S5 起补齐（见「S5 模式扩展」）�
 不变。字面量、嵌套与结构体模式自 `v1-PH-2` S4 起补齐，口径见「S4 模式扩展」小节与
 [adt-patterns](design/adt-patterns.md)。
 
-#### 语法（冻结）
+### 语法（冻结）
 
 ```ct
 enum Shape {
@@ -3337,7 +3411,7 @@ int area(Shape s)
   `match covers every variant of '<T>'; the wildcard arm is unnecessary`（opt-in，普通
   `ct check` 不报）。
 
-#### S4 模式扩展（`v1-PH-2` S4，仅语句 `match` 扩主语）
+### S4 模式扩展（`v1-PH-2` S4，仅语句 `match` 扩主语）
 
 在既有变体模式之上增加三种模式；or / 守卫见下一小节「S5 模式扩展」。完整设计见
 [adt-patterns](design/adt-patterns.md)。
@@ -3383,7 +3457,7 @@ field-pattern := IDENT ':' pattern | IDENT | '..'
   `%s __ct_matchN`（主语 C 类型，指针加 `*`），条件来自模式；最后一个 arm 是 `else`。
   绑定初始化仍是 `__ct_matchN` + 访问路径；表达式 `match` 的 `__ct_mresN` 形态不变。
 
-#### S5 模式扩展（or 与守卫）
+### S5 模式扩展（or 与守卫）
 
 在 S4 三种模式之上增加 **or 模式** `A | B` 与 **守卫** `pattern if expr`；口径见
 [adt-patterns §9](design/adt-patterns.md)。
@@ -3424,7 +3498,7 @@ arm          := pattern ('if' expr)? '=>' block | pattern ('if' expr)? '=>' expr
   arm 都 `return`，需在 match 之后补一条 `return` 来满足 C 的 `-Wreturn-type`
   （表达式 `match` 不受影响）。
 
-#### S6 泛型 ADT（`v1-PH-2` S6）
+### S6 泛型 ADT（`v1-PH-2` S6）
 
 `enum` 的 tag 可以带类型参数；声明、实例化、构造与模式都走同一条具体 ADT 路径，
 下游（穷尽、`match` 发射、布局）不引入第二套判别。
@@ -3483,7 +3557,7 @@ Res<int, char *> r = Res<int, char *>.Err("bad");
   布局不同（tag + union vs `has`/`value`），二者不互相赋值、不互相 `match`；泛型
   typedef ADT 与非泛型一样只支持具体别名。
 
-#### 布局与 ABI（冻结）
+### 布局与 ABI（冻结）
 
 ```c
 struct Shape {
@@ -3520,7 +3594,7 @@ struct Shape {
   作用域出口与最后一个值释放（LANG-29 S2 / B3）。
 - **主语**：ADT 值或 `ADT *` 指针都接受；指针主语用 `->` 读 tag/payload。
 
-#### 实现上限与边界
+### 实现上限与边界
 
 - **计数按需增长（S1a-0 C3）**：ADT 表、单 ADT 的变体表、单个变体的负载字段表
   都从初始容量（64 / 96 / 8）倍增，形式上限 **`CAP_LIMIT` = 65536**（只作 OOM 保护，不是语言语义上限）。
@@ -3540,7 +3614,7 @@ struct Shape {
   `own`（`yield` 必须在清理之前求值），`yield` 不能出现在臂块里嵌套的内部块中，
   且不实现块尾隐式取值。
 
-#### 冻结清单登记（v0-PH-84 范围）
+### 冻结清单登记（v0-PH-84 范围）
 
 | 项 | 冻结内容 | 改动授权 |
 | --- | --- | --- |
@@ -3554,7 +3628,7 @@ struct Shape {
 
 > 本表是 v0-PH-84 自己的冻结面；v1.0 的**全局**稳定子集清单仍归 DOC-79（REQ），本阶段不代写。
 
-#### C enum 不变（E84-1 / E84-8）
+### C enum 不变（E84-1 / E84-8）
 
 无负载 `enum` 的语法、成员常量、`enum Tag` / `typedef enum … Alias` 形态、`case` 取值、
 生成产物（`enum Tag { … }`）与既有行为全部不变；ADT 只走 payload 分支。既有
@@ -3583,7 +3657,7 @@ struct Shape {
 在上述作业落地前，本文的「已知缺陷」段落就是外部使用者的规避依据；发现新偏差时先改本文并登记，
 不要直接改 `selfhost/` 或门禁实现（边界见负责人 2026-11-15 的决定）。
 
-### 4.74 解析器/检查器的判别式切片（v0-PH-87，实现内部）
+## 4.74 解析器/检查器的判别式切片（v0-PH-87，实现内部）
 
 > 本节描述的**不是**用户可见语法，而是 ct-ast 自身实现的组织约束；语言语义不变。
 
@@ -3612,7 +3686,7 @@ exit+stderr 逐字不变；现行语料清单与数量见 `test/probes/p85_corpu
 `test/ast/p87_checker/missing_arm.ct` 钉住
 `error: match does not cover variant 'Shape.Rect'`。
 
-### 4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）
+## 4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）
 
 > 本节与 §4.74 同类：描述 ct-ast 自身的组织约束与门禁，**不是**用户可见语法；
 > 发射格式、命名契约与 ABI 均不变。
@@ -3656,7 +3730,7 @@ v0-PH-88 把发射器的五个 kind 判别函数改成与 §4.74 同形的**单�
 视图是过渡拼写，v1.2 的 Typed IR 把节点树本身改成 ADT 后可直接匹配。背景见
 [battle/p88-emit-match](../battle/p88-emit-match/verdict.md)。
 
-### 4.76 绑定点转换（LANG-26 / D-020，v1.1 切片）
+## 4.76 绑定点转换（LANG-26 / D-020，v1.1 切片）
 
 > **状态：v1.1 切片（四类绑定点 + 开关）。** 本节记录已经落地的部分；
 > 自动派生（字段映射）与 `decode<T>` 的实现不在本切片内，见文末“未覆盖”。
@@ -3759,7 +3833,7 @@ v1.1 映射层。绑定点裸写只查 `as` / `to`，绝不会回退到 `decode`
 （LANG-25）留到后续阶段。`map binding` 的当前切面只服务宽松档与裸绑定点，
 严格档 `to<T>()` 不查 binding；`--emit-map` 的 JSON 也不列 binding（B4 范围外）。
 
-### 4.77 函子签名糖 `(A, B) => R`（v1-PH-2 S3，仅 ct-ast）
+## 4.77 函子签名糖 `(A, B) => R`（v1-PH-2 S3，仅 ct-ast）
 
 > **状态：D-029 已定，S3 落地。** 本节是签名糖的权威语法；实现与零成本判据见
 > [D-029](decisions/D-029.md)。本节不放宽函数指针的既有边界。
@@ -3816,7 +3890,7 @@ wrapper、vtable 或分配；`.h` / `.abi.h` 发射同一个抽象声明符。�
 其 `npm test` 覆盖两个 scope；本仓只保证编译器展开与本节一致
 （[editors/README.md](../editors/README.md)）。
 
-### 4.78 `Str` / `String` 的 stdout 出口：`print` / `println`（v1-PH-2 S8c，仅 ct-ast）
+## 4.78 `Str` / `String` 的 stdout 出口：`print` / `println`（v1-PH-2 S8c，仅 ct-ast）
 
 > **状态：D-030 已起草、LANG-30 实现落地。** 本节是入口与字节语义的权威定义；
 > 方法 vs 内建函数的裁定与备选见 [D-030](decisions/D-030.md)。
@@ -3873,7 +3947,7 @@ owned.release();
 **IDE。** `print` / `println` 是普通方法名，不是关键字；编辑器不需要新增 scope，
 按既有「标识符 + `.` + 方法名」高亮即可（[editors/README.md](../editors/README.md)）。
 
-### 4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）
+## 4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）
 
 > **状态：已冻结（v1.2）：ARCH 技术审定 2026-11-28、EDITOR 签收 2026-11-28（附条件 C1–C4
 > 见 [D-031](decisions/D-031.md) §8）。** LANG-31 实现已落地并经 REQ 验收（2026-11-28）。
@@ -3923,7 +3997,7 @@ owned.release();
 接口值下标（I2 / Q-8，`D-034` 另卡）、变量键与运行期键、字符串到字段的映射表、
 其它运算符重载。
 
-### 4.80 接口值下标（v1.2 / D-034，仅 ct-ast）
+## 4.80 接口值下标（v1.2 / D-034，仅 ct-ast）
 
 > **状态：已冻结（v1.2）：ARCH 起草 2026-11-28、EDITOR 签收 2026-11-28。**
 > 语义权威是 [D-034](decisions/D-034.md)；实现形状、诊断落点与夹具命名见
@@ -4046,7 +4120,7 @@ trait 继承 / 关联类型 / `Indexable` 这类专用 trait 名、编译器合�
 > L2（`selfhost/l2/**`）已在 SH-119 删除，v1.0.0 tag 可取回历史源码；本节保留它们的行为差异，
 > 供读旧 issue、旧 battle 与历史 tag 时对照。当前行为一律以正文为准。
 
-#### A.1 三代模型与差异表
+### A.1 三代模型与差异表
 
 | 维度 | L0（`selfhost/l0/ctc.c`） | L1（`selfhost/l1/ctc.ct`） | L2（`selfhost/l2/**`） |
 | --- | --- | --- | --- |
@@ -4063,7 +4137,7 @@ L0 命中不认识的构造时直接报错（`'namespace' is not supported by th
 兼容代码时按「定义先于使用、构造与语句不同行、不用模块语法」约束。L2 是 Phase 3–8 的旧多单元
 管线，能力冻结、只修 bug。
 
-#### A.2 接口多态的历史限制
+### A.2 接口多态的历史限制
 
 - **L0 限制**：接口**数组**不支持，声明即 `die`；接口字段**不参与**构造点递归，`Node lhs;`
   声明后为空（`vt == NULL`），需自行赋值；装箱仅覆盖**语句赋值**（`s.lhs = v;`），**指定初始化式**
@@ -4075,14 +4149,14 @@ L0 命中不认识的构造时直接报错（`'namespace' is not supported by th
 - **struct 类型的数组字段**（`struct Duo { Num ab[2]; }`）L0 / L2 不支持；ct-ast 已支持
   （逐元素写 vptr，见 §6）。
 
-#### A.3 AutoDrop 在 L0/L2 的位置要求
+### A.3 AutoDrop 在 L0/L2 的位置要求
 
 - L0（`ctc.c`）不认识 `own`，会原样透传。
 - L2 要求闭合 `}` 与 `return` 位于**行首**；行内形式（`b->n = 1; }`、`if (p) return 0;`）编译期
   报错——逐行注入无法把释放语句安全地放进条件分支。
 - ct-ast 只对 `}` 保留行首要求，`return` 无位置要求（现行规则见 §4.9）。
 
-#### A.4 行重写管线与引导链（仅 L2）
+### A.4 行重写管线与引导链（仅 L2）
 
 - 跨行的方法调用语句不重写（按行处理）；函数签名的**参数列表**跨多行时同样不识别。
 - 跨行的块注释 `/* … */` 只保护第一行：续行会被当作普通代码行处理，其中的 `self`、方法调用等
@@ -4096,13 +4170,13 @@ L0 命中不认识的构造时直接报错（`'namespace' is not supported by th
   [证据](../test/probes/p87_l2_adt_evidence.txt)。v1-PH-0 的 seed cutover 后引导链改为
   `bootstrap/ct-ast`，该前置不再适用。
 
-#### A.5 链式构建器的 0.44.1 边界
+### A.5 链式构建器的 0.44.1 边界
 
 0.44.1 时完整三段不能原样写出：第 2 段被单元矩阵挡住，第 3 段被 SH-73 与「返回局部接口值悬垂」
 挡住。冻结的 L0 / L2 管线保持 0.44.1 的限制（`c.inc()->inc()` 在 L0/L2 上仍拒绝）；ct-ast 自
 SH-75 / SH-110 起解除，现行规则见 §4.10.1。
 
-#### A.6 L2 的模块系统与诊断（原 §10 正文）
+### A.6 L2 的模块系统与诊断（原 §10 正文）
 
 多文件模式（`ct build`）、`namespace`、`import`、`pub`、`Drop`、`#line`（含 `--line` / `--no-line`）、
 泄漏警告与 `--diagnostics`，以及语义诊断（重复定义 / 签名不一致）都由 L2 / ct-ast 支持，L0 不接受。
@@ -4110,12 +4184,12 @@ SH-75 / SH-110 起解除，现行规则见 §4.10.1。
 [design/restore.md](history/design/restore.md)；归档的测试 fixture 见 `test/archive/`，
 特性完整的旧实现见 git tag `overreach-oracle`。
 
-#### A.7 诊断与错误恢复的代际差异
+### A.7 诊断与错误恢复的代际差异
 
 - L0 **遇错即 `exit(1)`**，且**不产生任何警告**。
 - L2 / ct-ast 先收集多个错误再报告，并输出泄漏警告与签名不一致告警。
 
-#### A.8 零散历史边界
+### A.8 零散历史边界
 
 - `namespace` / `pub` / `import` 在 L0 里才会被拒绝。
 - 语句与构造分行：L0 才有按行限制。

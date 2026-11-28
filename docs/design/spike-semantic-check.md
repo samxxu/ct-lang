@@ -7,9 +7,7 @@
 
 ---
 
-## 中文
-
-### 1. 要回答的问题
+## 1. 要回答的问题
 
 「加一层轻量语义检查」是否可行？拆成三个子问题：
 
@@ -17,7 +15,7 @@
 2. **现有覆盖到哪**：哪些检查其实已经做了？
 3. **误报风险多大**：CT 允许 C 直通、宏、`.m.ct` recipe，检查器能否不误伤？
 
-### 2. 方法
+## 2. 方法
 
 黑盒探针 4 例（`ct compile <file> -o <file>.c`）+ 代码核对。探针文件放在 `/tmp`，不进入仓库。
 
@@ -30,7 +28,7 @@
 
 CLI 探针：`ct --help` 只有 `compile` 形态，**没有 `check` 模式**。
 
-### 3. 已有覆盖（不需要重做）
+## 3. 已有覆盖（不需要重做）
 
 - 方法存在性：[Emitter.h.ct:2693](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2693)（`no method '%s' for type '%s'`）。
 - impl ↔ trait 签名不匹配：[Parser.h.ct:2056](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2056)，经 [Diag.h.ct:192](../../selfhost/ct-ast/tool/diag/Diag.h.ct#L192) 打印。
@@ -39,7 +37,7 @@ CLI 探针：`ct --help` 只有 `compile` 形态，**没有 `check` 模式**。
 - map 绑定参数个数：[MapBuild.h.ct:735](../../selfhost/ct-ast/frontend/parse/MapBuild.h.ct#L735)。
 - **数据已在**：`Fn.ptype[16][160]` / `nparams`（[Symbols.h.ct:40-45](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L40-L45)）、`MethodSig.ptype[16][160]` / `nparams`（[:96-98](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L96-L98)）、实参链 [Expr.h.ct:1162-1167](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1162-L1167) / [:1260-1263](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1260-L1263)。
 
-### 4. 缺口
+## 4. 缺口
 
 1. **调用点 arity**：函数与 trait 方法都未查；签名不匹配只是警告。
 2. **实参类型兼容**：目前没有按 `ptype` 比对；不做推断，只做粗粒度（精确名 / 指针层级 / struct / interface）。
@@ -47,20 +45,20 @@ CLI 探针：`ct --help` 只有 `compile` 形态，**没有 `check` 模式**。
 4. **跨单元签名漂移**：导入单元的导出签名是否与本地 impl 一致，未统一核对。
 5. **入口与严重度**：没有 `ct check`；无法把「检查」与「产物」分离。
 
-### 5. 风险
+## 5. 风险
 
 - **误报**：C 直通、宏调用、`.m.ct` recipe、raw 块没有 CT 类型，必须一律视为 `unknown` 并跳过，不能猜。
 - **类型表示是字符串**：`expr_type` 对普通 vtable 调用返回 `-1`；19.x 只对能确定的实参做比对，其余跳过。
 - **自举**：检查器只能落在 `ct-ast`，不得要求 `ct-ast` 源码使用新语法；`L2` 仍要能编译它。
 
-### 6. 结论
+## 6. 结论
 
 **GO，但限定范围。** 不是从零加一层，而是把已有的 `Parser` / `Emitter` / `Diag` 检查补齐成「调用点 + 类型 + 歧义 + 跨单元」四块：
 
 - 代码增量约 **+700–1,300 行（4–8%）**，4 个切片（见 [phase19.md](../phases/v0-PH-19/card.md)）。
 - 不做完整类型系统，不做泛型，不改变 `ct compile` / `ct build` 的产物与默认退出码。
 
-### 7. 出口（spike 验收）
+## 7. 出口（spike 验收）
 
 - 383 个 `.ct` 文件、9,649 行语料（`test` / `examples` / `std` / `bindings`）上**零误报**；
 - 能捕获上表 4 个探针（缺少方法已捕获，其余三类在 19.1 后捕获）；

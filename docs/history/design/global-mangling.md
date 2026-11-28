@@ -7,9 +7,7 @@
 > 前置：Batch 2（[batch2-cross-unit-oo.md](batch2-cross-unit-oo.md)）已落地，`pub` 全局与跨单元
 > vtable 可用；本批次只补 Batch 2 / 2b.3 留下的那处偏差。
 
-## 中文
-
-### 1. 问题
+## 1. 问题
 
 Batch 2 的 2b.3 规定 `map trait T for instance A::B::h` 的 C 名是 `A_B_h`，但实现时全局变量
 **不做 mangling**，限定写法只被"接受并取最后一段"。后果有两层：
@@ -17,7 +15,7 @@ Batch 2 的 2b.3 规定 `map trait T for instance A::B::h` 的 C 名是 `A_B_h`�
 - 两个命名空间不能各有一个同名全局：`a::h` 与 `b::h` 都会发射 `int h;`，链接期重复符号；
 - `map` 派生的 vtable / 包装函数名（`<inst>_<Trait>_vtable`）因此也不含命名空间，同名实例会撞名。
 
-### 2. 规则
+## 2. 规则
 
 1. **命名空间内的全局变量按命名空间 mangling**：`namespace A::B; int h;` 发射 `A_B_h`。
    规则与类型名、`pub` 函数一致（前缀用 `_` 连接，末尾带 `_`）。
@@ -29,7 +27,7 @@ Batch 2 的 2b.3 规定 `map trait T for instance A::B::h` 的 C 名是 `A_B_h`�
    `<实例 C 名>_<Trait>_<方法>`；包装函数体里引用的全局按 C 名重写（`.` / `->` 后的成员名、
    字面量不参与）。
 
-### 3. 实现要点
+## 3. 实现要点
 
 - `Var` 增加 `cname` / `ns` / `is_global` / `imported` / `ambiguous`：`name` 仍是源码名，
   `cname` 是发射用的 C 名，`ns` 是下划线形式的声明命名空间。
@@ -39,13 +37,13 @@ Batch 2 的 2b.3 规定 `map trait T for instance A::B::h` 的 C 名是 `A_B_h`�
 - 单元记录新增 `nsprefix`（mangled 形式），`write_unit_c` / `write_unit_header` 写单元前设置发射器
   的 `gprefix`；compile 模式取 `sym->ns`。
 
-### 4. 非目标
+## 4. 非目标
 
 - 不做命名空间限定的**类型**名（仍用 `import a::b::T as T;`）。
 - 不改变 `static` 全局的链接属性（它们仍单元私有）；他们同样按命名空间 mangling，保持规则单一。
 - 不引入新的容量上限；`Var` 体积增大，但符号表是静态存储，`MAX_VARS` 不变。
 
-### 5. 验收
+## 5. 验收
 
 | 项 | 验收 |
 | --- | --- |

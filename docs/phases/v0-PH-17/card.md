@@ -27,9 +27,7 @@ version-minor: 17
 
 ---
 
-## 中文
-
-### 1. 目标与出口
+## 1. 目标与出口
 
 | 项 | 内容 |
 | --- | --- |
@@ -38,7 +36,7 @@ version-minor: 17
 | 版本 | **Phase 17 ↔ `v0.17.0`**（D17-1）——`v0.13.0`–`v0.16.3` 已被「Phase 12 之后的能力 / 修复补丁」占用，故不沿用 Phase 13 编号；收口时一次性 bump，阶段内仅在需要重生成 golden 的修复上用 patch 位 |
 | 回退 | 各切片独立：CI / 文档 / 包管理回退不动编译器核；std 与 raw 透传为**叠加**能力（不改变既有语法与产物），回退即移除新增文件与入口；`ct build` 一步到位可用 `--emit-c` 退回既有行为 |
 
-### 2. 非目标
+## 2. 非目标
 
 - 不做类型检查、不做泛型、不做优化——语言仍未定稿（`1.0.0` 才定稿）。
 - 不改 L0 / L1 / L2 的任何行为；不为新用例改 oracle。
@@ -47,7 +45,7 @@ version-minor: 17
 - 不做完整的 SemVer（预发布 / 构建元数据 / `!=` 暂不纳入）；不做依赖锁的传递更新策略研究。
 - 不重写 README 的技术内容为营销文案；文档分层只做**结构与链接**治理。
 
-### 3. 现状与缺口（2026-11-02 仓库实测）
+## 3. 现状与缺口（2026-11-02 仓库实测）
 
 | 面 | 现状 | 缺口 |
 | --- | --- | --- |
@@ -61,7 +59,7 @@ version-minor: 17
 | 模块解析 | `resolve_import` 先找 importer 目录，再按 `-I` 顺序；**无默认 include 根**（[Module.h.ct](../../../selfhost/ct-ast/frontend/module/Module.h.ct) 第 248–304 行） | std 需要显式 `-I`，否则用户无从发现 |
 | 字符串池 | `calloc(262144, 1)`，`str_put` 到 262144 上限（[Arena.h.ct](../../../selfhost/ct-ast/runtime/arena/Arena.h.ct) 第 76、117 行） | raw 块需块级上限与诊断，避免静默耗尽 |
 
-### 4. 切片
+## 4. 切片
 
 | 切片 | 内容 | 主要改动面 | 出口 |
 | --- | --- | --- | --- |
@@ -72,7 +70,7 @@ version-minor: 17
 | **17.5** | **包管理补全** | `Pkg.h.ct`（比较器范围、`update`、`verify`、`cflags` / `ldflags` / `requires`）+ `Driver.h.ct`（命令分发）+ `test/pkg/run.sh` 扩展 + 索引格式文档 | `ct update` / `ct verify` 可用；比较器范围有正负例；`ct install` 能拼出**一条**含 `-I` / `-D` / `-l` 的命令；编译路径仍零网络 |
 | **17.6** | **`ct build` 一步到位** | `Module.h.ct`（`build_main` 的默认路径）+ `Driver.h.ct`（两套 CLI 解析器，见 SH-24）+ 9 个脚本的 94 处调用点 + `test/run.sh` 的 CLI 层 | 默认直接产出可执行文件；`--emit-c` 与既有行为逐字节等价；`--cc` 失败时退出码非零；11 道门禁不变 |
 
-#### 17.1 CI 矩阵 / ASAN / fuzz
+### 17.1 CI 矩阵 / ASAN / fuzz
 
 - **矩阵**（`ci.yml`，push / PR 触发）：
   - `ubuntu-latest` × gcc：全量 `bash selfhost/check-all.sh`（唯一「全量」权威）；
@@ -86,7 +84,7 @@ version-minor: 17
   与 token 乱序，断言「不崩溃、不退化成无界输出、诊断有界」。不改 `check-all.sh`（本地时长不变）。
 - 出口：CI 全绿；nightly 绿；脚本可在本机单独执行。
 
-#### 17.2 `std`
+### 17.2 `std`
 
 - 目录与命名：`std/<mod>/<Mod>.h.ct`，namespace `std::<mod>`。**每个命名空间段占一个目录**——编译器的
   `--ns-root` 校验要求单元所在目录与 namespace 路径一致（`std/str/Str.h.ct` + `namespace std::str;`），
@@ -117,7 +115,7 @@ version-minor: 17
   ct-ast → `.c` → `gcc` → 运行断言。
 - 出口：七模块全覆盖；`test/std/run.sh` 绿；`install.sh` 安装路径经用户确认后落地。
 
-#### 17.3 raw 透传
+### 17.3 raw 透传
 
 - **标记语法**（D17-3）：行首 `#ct-raw` 与 `#ct-endraw`（沿用现有 `T_PP` 捕获路径，无需改注释跳过逻辑）；
   不采用 `//@ct-raw`（会迫使词法器保留注释原文，牵动全部注释处理）。
@@ -134,7 +132,7 @@ version-minor: 17
 - 出口：`test/ast/**` 正例（C 片段 / 未识别宏 / 块后行号）与负例（未闭合 / 超限 / 非行首 /
   ct-ast 源码含 raw）全绿。
 
-#### 17.4 文档分层 / doc lint
+### 17.4 文档分层 / doc lint
 
 - `docs/README.md`：导航（「是什么 / 语言规范 / 设计与计划 / 历史 / issue 台账 / 贡献」），每条给目标与适用范围。
 - `test/docs/check-docs.py`（标准库 Python，不引第三方）：
@@ -151,7 +149,7 @@ version-minor: 17
   迁入 `docs/` 对应页。初始目标 **≤ 10K 字符**（以现有中文 + 英文两版合计计）；具体阈值由 D17-5 确认。
 - 出口：`check-docs.py` 成为 `check-all.sh` 第 11 道门禁；迁移后全量链接与版本 token 绿；README 达标。
 
-#### 17.5 包管理
+### 17.5 包管理
 
 - **比较器范围**：`range_match` 扩展为 `>=` / `>` / `<` / `<=`，空格分隔表示 AND（如 `>=1.2.0 <2.0.0`）；
   `^` / `~` / 精确 / `*` 语义不变；不接受 `||`（留待后续，避免一次扩大语义面）。
@@ -168,7 +166,7 @@ version-minor: 17
   `conflicts`——平台包的互斥由索引与 CI 校验，见 Phase 18。
 - 出口：`test/pkg/run.sh` 增加比较器、update、verify、index、元数据五组断言；`ct compile` / `ct build --emit-c` 仍零网络、零子进程。
 
-#### 17.6 `ct build` 一步到位
+### 17.6 `ct build` 一步到位
 
 - **默认形态**（D17-9）：`ct build <entry.ct>... [-o <exe>]` —— 先按现规则发射 `.c` / `.h`，再调用
   C 编译器，**直接产出可执行文件**。省略 `-o` 时写 `a.out`。
@@ -192,7 +190,7 @@ version-minor: 17
   路径时退出码非零且 stderr 含 `cannot run`；(d) `--ldflags -lm` 透传后 `sqrt` 可用。
 - 出口：上述四类断言全绿；94 处调用点迁移后 11 道硬门禁与既有 golden 不变；`ct compile` 仍零子进程。
 
-### 5. 依赖与顺序
+## 5. 依赖与顺序
 
 | 顺序 | 切片 | 理由 |
 | --- | --- | --- |
@@ -208,7 +206,7 @@ version-minor: 17
 17.6 会改 `build_main` 与两套 CLI 解析器，与 17.3 的 frontend 改动不相交，但两者都要跑全量门禁，
 建议串行收口。
 
-### 6. 版本与发布
+## 6. 版本与发布
 
 - 阶段编号：**Phase 17 ↔ `v0.17.0`**。`v0.13.0`–`v0.16.3` 已在版本记录中标为「Phase 12 之后的能力 /
   修复补丁」，故下一个 phase 不取 13；在 roadmap 中补一句「13–16 由补丁占用」的说明（D17-1）。
@@ -219,7 +217,7 @@ version-minor: 17
 - tag：收口时打 `v0.17.0`；中间里程碑用非版本 tag（如 `phase17-std`、`phase17-raw`），避免 tag 与
   `CTC_VERSION` 不一致。
 
-### 7. 全局 DoD
+## 7. 全局 DoD
 
 1. `bash selfhost/check-all.sh` 全绿（门禁从 9 道增至 **11 道**：新增 `test/std/run.sh`、`test/docs/check-docs.py`）。
 2. CI 三个 job + nightly 全绿；sanitizer 与 fuzz 零报告。
@@ -229,7 +227,7 @@ version-minor: 17
 6. `install.sh` 的任何行为变更（std 安装路径）须先获用户确认。
 7. `ct build` 默认一步产出可执行文件；`--emit-c` 下 94 处既有调用点的产物、stdout 与 `cc` 行逐字节不变。
 
-### 8. 已确认决策
+## 8. 已确认决策
 
 | 编号 | 议题 | 建议 | 状态 |
 | --- | --- | --- | --- |
@@ -243,7 +241,7 @@ version-minor: 17
 | **D17-8** | 标准库命名 | 顶层目录 **`std/`**、namespace `std::<mod>`、安装到 `$(dirname "$prefix")/share/ct/std`；`stdlib` 一词不再使用（用户：太啰嗦） | ✅ 用户确认（2026-11-02）；安装路径部分已被 std 迁出取代（2026-11-06） |
 | **D17-9** | `ct build` 默认形态 | **默认一步到位**：发射 C（默认 `.ctbuild/`，`--outdir` 可改）后调用 C 编译器（`$CC` / `--cc`，默认 `cc`）产出可执行文件；`--emit-c` 只发射；`--cflags` / `--ldflags` 透传；仓库内 94 处调用点全部改用 `--emit-c`；零子进程契约收窄为 `ct compile` / `ct build --emit-c` | ✅ 用户确认（2026-11-02） |
 
-### 9. 风险
+## 9. 风险
 
 | 风险 | 说明 | 缓解 |
 | --- | --- | --- |

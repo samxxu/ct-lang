@@ -18,9 +18,7 @@ version-minor: 5
 
 ---
 
-## 中文
-
-### 1. 范围与出口
+## 1. 范围与出口
 
 Phase 5 只做 roadmap 列出的三项：
 
@@ -37,7 +35,7 @@ Phase 5 只做 roadmap 列出的三项：
 - 阶梯 **M6** 在此收口。
 - 版本在阶段**完成时** bump 到 `v0.5.0`（不在开工时 bump）。
 
-### 2. 可复用的现状与硬约束
+## 2. 可复用的现状与硬约束
 
 | 现状 | 位置 | Phase 5 如何用 |
 | --- | --- | --- |
@@ -50,9 +48,9 @@ Phase 5 只做 roadmap 列出的三项：
 | `MAX_FUNCS` 余量 **1** | `core.ct` | 新逻辑**一律写成 impl 方法**，禁止加顶层函数 |
 | `PipeOps` 31/32、`RewriteOps` 20/32 | trait 定义 | AutoDrop 的改写方法放 `RewriteOps`；诊断方法放 `SymTabOps` |
 
-### 3. AutoDrop
+## 3. AutoDrop
 
-#### 3.1 语法
+### 3.1 语法
 
 在**声明行**加前缀关键字 `own`：
 
@@ -64,7 +62,7 @@ own Person *p = malloc(sizeof(Person));
 - 与 `static` 可叠加，顺序固定为 `own static`；反序不识别（保持最小语法）。
 - 仅支持**结构体指针**声明；接口值、数组、非指针声明在 v1 不识别（见 3.5）。
 
-#### 3.2 语义（v1）
+### 3.2 语义（v1）
 
 - `own` 表示「这个变量持有对象的生命周期」：声明时必须由 `malloc` / `calloc` 初始化，且类型必须
   `use Drop`（否则 `die`：`own requires a Drop type`）。
@@ -74,7 +72,7 @@ own Person *p = malloc(sizeof(Person));
 - 一旦变量被 `delete`、被重新赋值、或被当作右值赋给别的对象（逃逸），编译器**取消**它的 autodrop
   标记——所有权已经转移或已释放，不能再由作用域兜底。
 
-#### 3.3 发射形状
+### 3.3 发射形状
 
 与 `delete` 完全同构，保证用户心智一致：
 
@@ -91,7 +89,7 @@ if (p) { Person_Drop_drop(p); free(p); p = 0; }
 - `return`：drop 行在 `return` **之前**；
 - `#line`：`emit_hoisted` 已经会 `line_break()` + 重新锚定，不必另写映射逻辑。
 
-#### 3.4 与既有机制的交互
+### 3.4 与既有机制的交互
 
 | 机制 | 行为 |
 | --- | --- |
@@ -101,7 +99,7 @@ if (p) { Person_Drop_drop(p); free(p); p = 0; }
 | 逃逸赋值 | `p = q;` / `obj.f = p;` 清 `autodrop`（v1 不追踪所有权转移，只保证不误释放） |
 | `break` / `continue` / `goto` | **不插入**（不离开作用域）；`goto` 跳出作用域属 v1 限制（3.5） |
 
-#### 3.5 明确的 v1 限制（写进 language-spec）
+### 3.5 明确的 v1 限制（写进 language-spec）
 
 1. `own` 只支持「`own T *p = malloc|calloc(...);` 一行完成声明与初始化」。
 2. 声明所在作用域的闭合 `}` 必须**是该行第一个非空白字符**；`return` 也必须位于行首
@@ -112,12 +110,12 @@ if (p) { Person_Drop_drop(p); free(p); p = 0; }
 5. 「逃逸」按**保守**处理：变量出现在带 `=` 的行上、或出现在 `return` 行上，即取消 autodrop
    （宁可漏放，不可错放）。
 
-### 4. 路径敏感泄漏分析
+## 4. 路径敏感泄漏分析
 
 现有实现是**路径不敏感**的：`leak_observe` 看到任何 `return` 就把该行提到的 owned 变量标记为
 「已释放」，因此「只有某个分支 return」会掩盖真实泄漏。v1 只做**分支敏感的 return 判定**，不建 AST：
 
-#### 4.1 判定「条件 return」
+### 4.1 判定「条件 return」
 
 一条 `return` 是**条件**的，当且仅当满足其一：
 
@@ -126,7 +124,7 @@ if (p) { Person_Drop_drop(p); free(p); p = 0; }
 
 否则视为**无条件 return**（函数体顶层、整行只有 `return …`）。
 
-#### 4.2 行为
+### 4.2 行为
 
 | return 形态 | owned 标记 | 诊断 |
 | --- | --- | --- |
@@ -138,13 +136,13 @@ if (p) { Person_Drop_drop(p); free(p); p = 0; }
 JSON 为 `"type": "potential_leak"`、`"message": "may leak on a return path"` 且带
 `"path_line": <n>`。作用域闭合时的原有警告**跳过**已发过 `kind = 2` 的变量，避免同一对象报两次。
 
-#### 4.3 边界
+### 4.3 边界
 
 - 只在**函数体**内生效（文件作用域没有 `return`）。
 - 不做分支合并、不做循环归纳、不判断「所有路径都泄漏」——只回答「**某些**路径上未释放」。
 - 完整的路径敏感数据流需要 AST，明确推迟（roadmap 的 Phase 6「跨函数分析」再议）。
 
-### 5. 目录 = namespace 强制绑定
+## 5. 目录 = namespace 强制绑定
 
 现状：namespace 只由显式 `namespace A::B { … }` 语法决定，`build` 的 import 解析只看路径，
 不校验目录名。Phase 5 增加绑定，但**两种语义差别很大**，需用户选：
@@ -169,7 +167,7 @@ root 的确定：
 所在目录；driver 逐单元算出期望值后作为 `ct_compile_file` 的 `ns_expect` 参数传入，core 在解析
 最外层 namespace 时比对。
 
-### 6. 决策点（2026-10-17 已拍板，均取推荐项）
+## 6. 决策点（2026-10-17 已拍板，均取推荐项）
 
 | 编号 | 问题 | 决定 | 备选 |
 | --- | --- | --- | --- |
@@ -184,7 +182,7 @@ root 的确定：
 > 与 Phase 3 的 `delete` 语义割裂。已拍板：把「不 free」理解为「不释放变量本身（值对象）」，
 > 指针型 `own` 仍按 `delete` 处理。
 
-### 7. 实现顺序与测试
+## 7. 实现顺序与测试
 
 | 切片 | 内容 | 新用例 |
 | --- | --- | --- |
@@ -198,7 +196,7 @@ root 的确定：
 
 每个切片后跑：`./test/run.sh`、`bash selfhost/check-all.sh`、手工三件套。
 
-### 8. 非目标（Phase 5 不引入）
+## 8. 非目标（Phase 5 不引入）
 
 - **类型检查**：会要求 AST，编译器性质改变，与「逐行扫描」的定位冲突。
 - **泛型**：需要 `.c` 侧单态化展开，收益与成本不匹配。
