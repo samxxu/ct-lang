@@ -256,9 +256,9 @@
 
 | 术语 | 英文 | 形式 | 说明 |
 | --- | --- | --- | --- |
-| 编译器许可 | compiler license | GPL-3.0-or-later | `LICENSE` |
+| 编译器许可 | compiler licence | GPL-3.0-or-later | `LICENSE` |
 | 输出例外（output exception） | output exception | `LICENSE.EXCEPTION` | 生成物**不受** GPL 约束，声明随产物走 |
-| 许可标识 | license identifier | SPDX | `ctc.c` 顶部与生成物 banner 中保留 |
+| 许可标识 | licence identifier | SPDX | `ctc.c` 顶部与生成物 banner 中保留 |
 
 ## 9. 易混淆术语对照（先查这里）
 
