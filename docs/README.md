@@ -53,7 +53,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [language-spec.md](language-spec.md) | `.ct` 的语法与展开规则、命名契约、容量上限、明确不支持 | 想知道「这条写法展开成什么 C」 |
 | [language-spec.md §4.10.1](language-spec.md#4101-链式构建器范式权威定义与两档路径) | **链式构建器范式的唯一权威定义**：三段顺序、轻量 / 完整两档的判断依据、逐段边界与报错原文（含 SH-75 后的当前状态） | 要写或判断一条链式调用时 |
 | [glossary.md](glossary.md) | 术语表：项目名、语言构造、内部符号 | 读文档遇到生词 |
-| [diagnostics/codes.md](diagnostics/codes.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
+| [diagnostics/codes.md](diagnostics/codes.md) · [EN](diagnostics/codes.en.md) | 稳定诊断码 registry：`E-`/`W-<域>-<编号>`、文本/JSON 共用、查重规则与扩展流程（LANG-25） | 接 IDE/CI、加诊断或改文案 |
 | [polymorphism.md](polymorphism.md) | 接口多态与派发 | 设计对象协作 |
 | [construction.md](construction.md) | 对象构造语义（vptr 由谁、何时写入） | 排查构造期问题 |
 | [patterns.md](patterns.md) | 设计模式在现有特性下的写法 | 判断「要不要新增语言特性」 |
@@ -68,7 +68,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
 | [guide-for-c-programmers.md](guide-for-c-programmers.md) | 给 C 程序员的内存心智模型：`String`/`Str`、切片、`ref`/`out`、`Box`、ADT/`match`、残余风险；每个 C 对照块后给对应 Ct 写法 | 从 C 迁移到 Ct |
-| [c-shim-contract.md](c-shim-contract.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
+| [c-shim-contract.md](c-shim-contract.md) · [EN](c-shim-contract.en.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.md) | guide 附录：C 互操作语义矩阵，14 项逐项给 Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据 | 查一条 C 写法走哪条边界 |
 | [package-guide.md](package-guide.md) · [EN](package-guide.en.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败 | 编写、消费或迁移一个包 |
 
@@ -79,7 +79,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [vision.md](vision.md) | 定位、设计原则与生态策略 | 想知道「为什么这样设计」 |
 | [architecture.md](architecture.md) | 编译器内部结构与关键算法 | 改编译器 |
 | [design/lowering-invariants.md](design/lowering-invariants.md) | 发射前 lowering 不变量：清理边、errdefer、临时物化、可机械检查子集与剩余项（SH-111） | 改发射器 / 排查临时值与清理边 |
-| [dist.md](dist.md) | Linux x64 分发产物：内容、构建、验收与已知边界 | 发布或校验二进制产物 |
+| [dist.md](dist.md) · [EN](dist.en.md) | Linux x64 分发产物：内容、构建、验收与已知边界 | 发布或校验二进制产物 |
 
 > `proposals/` 下的文档是**提案**，不是现状；现状以本表与 language-spec / package-guide /
 > ct-pkg-index 为准。索引没有签名，pin / 签名未落地前不要声称可信。
