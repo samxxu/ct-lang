@@ -5,6 +5,19 @@ std 侧 API 尚未落地，不进编译与运行门禁）。分为六组：**imp
 **类型宿主（type host）**、**闭包**、**loop 语义**、**数组初值与泛型**、
 **新句柄层与新特性（ref/out、切片、Box/new、ADT/match、模式扩展、泛型 ADT、可选链 `?.`）**。
 
+## 目录
+
+- [impl / vtable](#impl--vtable)
+- [块级清理](#块级清理)
+- [类型宿主（type host）](#类型宿主type-host)
+- [闭包](#闭包)
+- [loop 语义](#loop-语义)
+- [数组初值与泛型](#数组初值与泛型)
+- [新句柄层与新特性（ref/out、切片、Box/new、ADT/match 等）](#新句柄层与新特性refout切片boxnewadtmatch模式扩展泛型-adtu16常量键折叠接口值下标)
+- [近相能力（TEST-23）](#近相能力test-23)
+- [网络（文档型）](#网络文档型)
+- [门禁归属说明](#门禁归属说明)
+
 ## impl / vtable
 
 `impl` 落在 struct 上，方法经 vtable 分派；调用点看不到指针或虚表。

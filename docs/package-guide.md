@@ -9,9 +9,19 @@
 
 ---
 
-## 中文
+## 目录
 
-### 0. 三个角色：消费者 / 发布者 / 索引
+- [0. 三个角色：消费者 / 发布者 / 索引](#0-三个角色消费者--发布者--索引)
+- [1. 一个包长什么样](#1-一个包长什么样)
+- [2. `ct.pkg` 的键](#2-ctpkg-的键)
+- [3. 命名与依赖版本范围](#3-命名与依赖版本范围)
+- [4. 消费](#4-消费)
+- [5. C ABI 静态库（`ct build --lib`）](#5-c-abi-静态库ct-build---lib)
+- [6. 常见失败](#6-常见失败)
+- [7. 现状契约与陷阱（改契约前必读）](#7-现状契约与陷阱改契约前必读)
+- [8. v1 迁移：`ct migrate`](#8-v1-迁移ct-migrate)
+
+## 0. 三个角色：消费者 / 发布者 / 索引
 
 | 角色 | 你是谁 | 入口 | 不该做的事 |
 | --- | --- | --- | --- |
@@ -23,7 +33,7 @@
 包 API 怎么设计（对象式调用、能力寄生、①/②/③ 三层、资源与错误处理）见
 [package-coding-conventions](package-coding-conventions.md)；本文件只讲清单与工具行为。
 
-### 1. 一个包长什么样
+## 1. 一个包长什么样
 
 > 包仓的发布、tag、release dispatch、digest 与索引接入规则（提案，待目标组受理）：
 > [ct-pkg-package-maintainer-rules.md](proposals/ct-pkg-package-maintainer-rules.md)。
@@ -32,7 +42,7 @@
 `ns-root` 指定的子目录（`ns-root = .` 时单元与 `ct.pkg` 并列）。消费者拿到的 `-I` 是
 `<store>/<publisher>/<name>/<version>/<ns-root>`，不再假设「包根 = 单元根」。
 
-```
+```text
 hello/
 ├── ct.pkg          # 清单（唯一由工具强制的文件）
 ├── LICENSE         # 可选；工具不校验
@@ -55,11 +65,11 @@ hello/
 Phase 42）。单元内私有 helper 既可以是不带 `pub` 的固有方法，也可以是 `.ct` 文件里的 `static`
 自由函数。
 
-#### 单元目录 = 命名空间
+### 单元目录 = 命名空间
 
 单元声明了文件级命名空间，就必须坐在同名目录里：`namespace a::b;` 的单元位于 `<包根>/a/b/`。
 
-```
+```text
 acme/
 ├── ct.pkg
 ├── acme/
@@ -77,7 +87,7 @@ acme/
 - 没有 `namespace` 声明的单元不受目录规则约束（C 映射单元与 `.m.ct` shim 多属此类），它们的位置
   只由 `import a::b::Unit` 的解析路径决定。向这类单元补命名空间会改变其导出符号，属于破坏性变更。
 
-### 2. `ct.pkg` 的键
+## 2. `ct.pkg` 的键
 
 行式清单：`key = value`，`#` 起注释，`dep` 可重复，未知键**忽略**（向前兼容）。
 
@@ -116,7 +126,7 @@ S1 起 `publisher` + `ns-root` 是 store 与 lock v2 的必填身份；写 `ns-r
 并把原因打到 stderr）。`requires` 也在 `ct get` 里检查，且**发生在写 `ct.lock` 之前**：不满足时本次
 `get` 失败、既有 `ct.lock` 一个字节都不改（`ct get --force` 才继续并告警）。
 
-### 3. 命名与依赖版本范围
+## 3. 命名与依赖版本范围
 
 - 包名：`[a-z0-9][a-z0-9-]*`（小写字母、数字、连字符；不以连字符开头）。
 - 包内源码命名遵循 [language-spec §5.1](language-spec.md)：函数 / 方法 `snake_case` 且动作动词开头，
@@ -126,7 +136,7 @@ S1 起 `publisher` + `ns-root` 是 store 与 lock v2 的必填身份；写 `ns-r
   或 `*`，多个条件用空格表示 AND。省略 range 或写 `*` 时取最新版本；显式范围用
 MVS（取满足范围的最低版本）。
 
-### 4. 消费
+## 4. 消费
 
 官方包的身份是 `publisher = ct`，规范名 `ct/std`（锁行与 store 路径都是 `ct/<name>`）。`ct` 内置一张
 **官方 pin 表**：编译期常量，含 `name` / `version` / `publisher` / `url` / `tag` / `sha256`，不联网、
@@ -144,7 +154,7 @@ MVS（取满足范围的最低版本）。
 第三方包必须写 `publisher/<name>`，同名也不例外；`CT_REGISTRY` 不再是裸名的回落路径。
 索引是纯文本、空白分隔的六字段行：
 
-```
+```text
 name version publisher git-url tag sha256:<64 hex>
 ```
 
@@ -156,7 +166,7 @@ name version publisher git-url tag sha256:<64 hex>
 本地可用 `CT_INDEX=<file>` 或 `--index <file>` 指向任意纯文本索引。消费端与发布端（`package.sh`）
 的完整契约见 [ct-pkg-get-contract](planning/ct-pkg-get-contract.md)。
 
-#### 4.1 信任模型：官方 pin 强校验，第三方索引仅便利
+### 4.1 信任模型：官方 pin 强校验，第三方索引仅便利
 
 | 层 | 信任来源 | 校验 | 失败行为 |
 | --- | --- | --- | --- |
@@ -217,7 +227,7 @@ stderr（脱敏：URL 的 userinfo 换成 `***`），然后归类并给动作：
 有界超时（`CT_GIT_TIMEOUT`，默认 180s；另有 `http.lowSpeedTime=60`）与 `GIT_TERMINAL_PROMPT=0`
 （CI-9）；探针外层仍建议再加一层 `timeout`。
 
-### 5. C ABI 静态库（`ct build --lib`）
+## 5. C ABI 静态库（`ct build --lib`）
 
 包作者可以把根 `.h.ct` 的 C 兼容 `pub` 函数做成静态库，供纯 C 工程直接链接：
 
@@ -242,7 +252,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 - 非 `pub` 顶层函数/全局在 `--lib` 下是 `static`；导出定义是 `visibility("default")`，其余以 `-fvisibility=hidden` 编译。
 - 不做按值 struct / `pub` 全局 / 泛型函数 / dylib / MSVC；这些是 T39-1–T39-3 的开放项（见 [phase39 卡](phases/v0-PH-39/card.md) §7）。
 
-### 6. 常见失败
+## 6. 常见失败
 
 | 现象 | 原因 | 处置 |
 | --- | --- | --- |
@@ -257,13 +267,13 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 | `... remote tag/object missing` | 远端没有 pin 的 tag/对象 | 核对 pin/tag 或先发布该 tag；显式版本用 `ct get ct/std@0.20.0` |
 | `... package cache is corrupt` | 缓存 `.git` 损坏或 origin 不符 | `rm -rf '<cache>'` 后重试，或 `ct get --refresh <spec>` |
 
-### 7. 现状契约与陷阱（改契约前必读）
+## 7. 现状契约与陷阱（改契约前必读）
 
 > 本节记录 **`ct v0.88.1` 的真实行为**（2026-11-21 复核）。机制来源见
 > [提案](proposals/ct-pkg-shared-store.md) 与 [需求定稿](planning/ct-pkg-shared-store-requirements.md)；
 > 早期版本的差异只在 §8 的兼容期成立。
 
-#### 7.1 `ns-root` 取代「包根 = 单元根」
+### 7.1 `ns-root` 取代「包根 = 单元根」
 
 - 包根仍是仓库根（放 `ct.pkg`），单元树根由 `ns-root` 声明；`ns-root` 必须是相对
   包根、不含 `..`、目录存在。
@@ -271,19 +281,19 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
   目录名仍须与命名空间首段一致。
 - 旧的「包根 = 单元根」只在 §8 的兼容期成立，不再是新包的契约。
 
-#### 7.2 单元在 `src/` 的包现在可直接消费
+### 7.2 单元在 `src/` 的包现在可直接消费
 
 例如 `ns-root = src` 的 fsguard，`ct get` 后 `ct build` 自动补 store 的 `-I …/src`，消费者不再
 手写 include root；`ct install` 打印的也是这个目录。旧工程若仍把单元放在包根，只在 §8 的 v1
 兼容路径下工作。
 
-#### 7.3 `ct install` 的 `-I` 形态，且不校验 import
+### 7.3 `ct install` 的 `-I` 形态，且不校验 import
 
 - v2 lock：`-I $CT_HOME/pkg/<publisher>/<name>/<version>/<ns-root>`（`ns-root = .` 时省掉末段）。
 - 它只做三件事：校验 store 摘要、校验 `dep` 被 lock 覆盖、拼 `cflags`/`ldflags`。
 - **不解析 import**：包内单元找不到时它照样 `rc=0`。`ct install` 退出码 0 ≠ 消费者能编译。
 
-#### 7.4 `namespace` 与 `ns-root`
+### 7.4 `namespace` 与 `ns-root`
 
 - S1 起 `ns-root` 是清单的必填键：store 的 `-I` 指向 `<版本目录>/<ns-root>`，`ct pkg check` 校验
   相对路径、无 `..`、目录存在。
@@ -291,7 +301,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
   新包不要再写它，两者语义相反：`namespace` 剥掉 import 首段，`ns-root` 给根目录加一层前缀。
 - `ct build --ns-root <dir>` 仍是独立的单元格级目录校验，与清单键无关。
 
-#### 7.5 共享库与构建（S1/S2）
+### 7.5 共享库与构建（S1/S2）
 
 - store：`$CT_HOME/pkg/<publisher>/<name>/<version>/`（`CT_HOME` 默认 `$HOME/.ct`）；同版本重装
   摘要相同即 no-op、不同即硬错且不覆盖；不同版本目录可并存。
@@ -317,7 +327,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
   S7 已删除 vendor 路径；缓存键仍按裸包名（PKG-5）。
 - 逐条缺陷见 [PKG-3 … PKG-8](../issues/packages/pkg-3-unknown-keys-silently-ignored.md)。
 
-#### 7.6 切片 `T[]` 不进包边界（v0-PH-79）
+### 7.6 切片 `T[]` 不进包边界（v0-PH-79）
 
 切片是 `{ptr,len}` 借用视图，只允许出现在参数、局部变量、表达式临时量与返回值；**不能**作
 struct 字段、全局、接口值、`Box<T>`、`Option`/`Result`、容器元素、泛型实参或闭包捕获，
@@ -325,7 +335,7 @@ struct 字段、全局、接口值、`Box<T>`、`Option`/`Result`、容器元素
 C 边界用 `(const T *data, size_t len)`；包内调用直接传 `T[]`，由调用方保证底层存活。
 `T a[]` 形参/无初始化器声明已告警（v1 硬错），新代码写 `T[]`（视图）或 `T a[N]`（数组）。
 
-### 8. v1 迁移：`ct migrate`
+## 8. v1 迁移：`ct migrate`
 
 S7 已删除 `vendor/` 读写；v1 lock 与无 lock 的 vendor 工程不再构建。唯一保留的桥是
 `ct migrate`：它读取旧 `vendor/<name>` 树，校验摘要后写入共享 store，并把 `ct.lock` 重写为 v2。

@@ -8,9 +8,21 @@
 
 ---
 
-## 中文
+## 目录
 
-### 0. 命名口径：语言名 `Ct`，命令保持 `ct`
+- [0. 命名口径：语言名 `Ct`，命令保持 `ct`](#0-命名口径语言名-ct命令保持-ct)
+- [1. 语言构造](#1-语言构造)
+- [2. 命名 / 修饰规则（已发布契约）](#2-命名--修饰规则已发布契约)
+- [3. 编译器实现](#3-编译器实现)
+- [4. CLI 与产物](#4-cli-与产物)
+- [5. 测试](#5-测试)
+- [6. 阶段与路线](#6-阶段与路线)
+- [7. 生态与嵌入式](#7-生态与嵌入式)
+- [8. 许可](#8-许可)
+- [9. 易混淆术语对照（先查这里）](#9-易混淆术语对照先查这里)
+- [10. 协作与流程术语](#10-协作与流程术语)
+
+## 0. 命名口径：语言名 `Ct`，命令保持 `ct`
 
 | 规范术语 | 代码/CLI 形式 | 说明 |
 | --- | --- | --- |
@@ -22,7 +34,7 @@
 
 > 禁止把 `ct` / `ctc` / `.ct` 写成 `ct-lang` / `ctlang` / `.ctlang`（AGENTS §7）。
 
-### 1. 语言构造
+## 1. 语言构造
 
 | 术语 | 代码形式 | 说明 |
 | --- | --- | --- |
@@ -97,7 +109,7 @@
 | `match` | `match (s) { Shape.Circle(r) => { … } }` | 穷尽判别，有语句与表达式两种形态；表达式臂写 `Pattern => expr` 或块内 `yield expr;`，产值臂类型必须一致（LANG-29 S4 / B5）；必须覆盖全部变体或显式 `_`，无 fallthrough；绑定是负载的副本（owning 负载按 retain 副本）；`ct check --types` 对多余 `_` 给 lint（v0-PH-84，见 [language-spec](language-spec.md) §4.73） |
 | 析构胶水（drop glue） | 编译器生成的 `<S>_Drop_drop` | 无显式 `impl Drop` 时按字段声明顺序递归释放每个 `uses_drop` 字段；`Vec` / `Map` 值字段按类型名直接进入胶水（LANG-27：`if (_self->f.h != 0) (void)<Inst>_release(&_self->f);`，元素走 `__ct_elem_release` 级联）；写了显式 `impl Drop`（含 `impl<T> Drop for Box<T>`）即自负全责、不再生成字段胶水；泛型 Drop 每实例单态化一份、不产生模板态（Phase 36） |
 
-### 2. 命名 / 修饰规则（已发布契约）
+## 2. 命名 / 修饰规则（已发布契约）
 
 | 术语 | 代码形式 | 说明 |
 | --- | --- | --- |
@@ -116,7 +128,7 @@
 
 > 以上是**已发布命名规则**，除非用户明确要求，不得更改（AGENTS §2）。
 
-### 3. 编译器实现
+## 3. 编译器实现
 
 | 术语 | 代码形式 | 说明 |
 | --- | --- | --- |
@@ -152,7 +164,7 @@
 | 分组多单元（grouped multi-unit） | `selfhost/ct-ast/{frontend,backend,tool}/**` | ct-ast 的源码组织：按全路径 `import`，构建需 `-I selfhost/ct-ast`；宏不跨翻译单元 |
 | 行管线（line pipeline） | L2 的 `Pipe` / `RewriteOps` | 旧路线：逐行扫描 + 行重写；ct-ast 已改为 AST 路线，L2 仅作回归 oracle |
 
-### 4. CLI 与产物
+## 4. CLI 与产物
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |
@@ -172,7 +184,7 @@
 | JSON 诊断 | `--diagnostics=json` / `--diagnostics=text` | 警告格式：JSON 走 stdout（`ct compile`），text 为人可读 stderr（默认）；目前仅泄漏警告（Phase 1.7）。**Phase 4 切片 2 在已退役的 L2 中恢复（SH-119 后归 ct-ast）** |
 | 增量缓存（incremental cache） | `<outdir>/.ctcache/<unit>.key` | Phase 6.3：每个单元一枚键（路径 + `mtime.size` + 版本 + `--line`/`--diagnostics` + 依赖 digest），键一致且产物在盘即跳过重生成（`.c` 必有；`.h.ct` 单元另需 `.h`）。**缓存命中不重放 `#line` 与告警**；`--emit-map` 下不命中。重编译集 = `order` 前缀 ∪ 依赖闭包 |
 
-### 5. 测试
+## 5. 测试
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |
@@ -194,7 +206,7 @@
 | 用例分区（fixture area） | `test/cases`（L0 逐字节）/ `test/ast`（ct-ast 行为）/ `test/modules`（多单元）/ `test/patterns`（模式）/ `test/pkg`（包管理）/ `test/acceptance`（只报告不阻塞） | 不同分区判据不同：前者比生成文本，后者比退出码 + 零告警 + 运行输出 |
 | 探针（probe） | `test/acceptance/run.sh` | 能力探针；PENDING 是预期状态，**不阻塞**关卡 |
 
-### 6. 阶段与路线
+## 6. 阶段与路线
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |
@@ -215,7 +227,7 @@
 | 锚点（anchor） | `> 锚点：commit \`f75c32c\`` | 文档撰写时的源码快照；文中行号以该提交为准，代码变更后需复核 |
 | 能力补丁（capability patch） | v0.13.0 / v0.14.0 / v0.15.0 / v0.15.1 / v0.16.0 / v0.16.1 / v0.16.2 / v0.16.3 | Phase 12 之后不新开 Phase、只补能力的版本；版本号仍遵循 `v0.MINOR.PATCH` |
 
-### 7. 生态与嵌入式
+## 7. 生态与嵌入式
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |
@@ -236,7 +248,7 @@
 | C 映射包（C-mapping package） | `ct-pkg/std` | `.m.ct` + 同名 `.shim.h` 零成本映射到 libc（`std::str` / `std::io` / `std::fs` / `std::utf8` / `std::num` / `std::math` … 16 个模块）：调用点展开为普通 C 调用，无 wrapper / `_iface` / vtable；容器不在包里（`Vec` / `Map` 是内置层），`ldflags = -lm` 由 `ct install` 拼进命令 |
 | 索引仓库（index repository） | `ct-pkg/index` | 托管六字段纯文本 `index`（`name version publisher url tag sha256:<hex>`）；五字段旧行（无 `publisher`）按行硬错（D-014 第 5 条）、不能落 store。生成器、`tools/package.sh` 与 CI 都在索引仓；索引**无签名**，见 [ct-pkg-index](ct-pkg-index.md) |
 
-### 8. 许可
+## 8. 许可
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |
@@ -244,7 +256,7 @@
 | 输出例外（output exception） | `LICENSE.EXCEPTION` | 生成物**不受** GPL 约束，声明随产物走 |
 | 许可标识 | SPDX | `ctc.c` 顶部与生成物 banner 中保留 |
 
-### 9. 易混淆术语对照（先查这里）
+## 9. 易混淆术语对照（先查这里）
 
 | 容易混的两项 | 区分 |
 | --- | --- |
@@ -273,7 +285,7 @@
 | 下标 ↔ 写入 | `v[i]` / `m[k]` 是只读糖（等价 `get`）；赋值、复合赋值、自增、取址都是硬错，写用 `set` / `put` |
 | 常量键折叠 ↔ `get` 回退 | 字面量键 + 非指针用户 struct 的读形态 `p["x"]` 在编译期折叠为字段访问 `p.x`；键不命中字段才回退 `get`，字段与 `get` 并存即歧义（[D-031](decisions/D-031.md)、[language-spec](language-spec.md) §4.79） |
 
-### 10. 协作与流程术语
+## 10. 协作与流程术语
 
 | 术语 | 形式 | 说明 |
 | --- | --- | --- |

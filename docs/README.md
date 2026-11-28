@@ -10,9 +10,14 @@
 
 ---
 
-## 中文
+## 目录
 
-### 从哪读起
+- [从哪读起](#从哪读起)
+- [生态：先复用，别重写](#生态先复用别重写)
+- [计划与台账](#计划与台账)
+- [文档约定（由 `test/docs/check-docs.py` 校验）](#文档约定由-testdocscheck-docspy-校验)
+
+## 从哪读起
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
@@ -35,7 +40,7 @@
 | [stable-subset.md](stable-subset.md) | 稳定子集三档与改动授权矩阵：哪些已冻结、谁能批、截止版本 | 判断一项改动能不能做、要谁批 |
 | [modern-oo-gap.md](modern-oo-gap.md) | 需求侧评估：以现代化 OO 为参照的差距清单、battle 记录与三档结论 | 判断「还缺哪些语言特性」 |
 
-### 生态：先复用，别重写
+## 生态：先复用，别重写
 
 | 文档 | 内容 | 何时读 |
 | --- | --- | --- |
@@ -50,7 +55,7 @@
 > `proposals/` 下的文档是**提案**，不是现状；现状以本表与 language-spec / package-guide /
 > ct-pkg-index 为准。索引没有签名，pin / 签名未落地前不要声称可信。
 
-### 计划与台账
+## 计划与台账
 
 | 文档 | 内容 |
 | --- | --- |
@@ -119,7 +124,7 @@
 目录级说明：[../selfhost/README.md](../selfhost/README.md)（四代编译器与门禁脚本）、
 [../test/README.md](../test/README.md)（测试分层）、[../test/bindings/README.md](../test/bindings/README.md)（binding 规约）。
 
-### 文档约定（由 `test/docs/check-docs.py` 校验）
+## 文档约定（由 `test/docs/check-docs.py` 校验）
 
 1. **语言**：默认中文；英文仅根 [README.en.md](../README.en.md)（人类阅读，AI 不读）；其他文档不写英文段。
 2. **相对链接必须可解析，`#fragment` 必须命中**。节锚点按 GitHub slug 比对（中文保留、
