@@ -17,7 +17,6 @@ import frontend::parse::StmtRangeText;
 import runtime::text::Intern;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 #define T_NUM 2
 
 namespace frontend::parse;

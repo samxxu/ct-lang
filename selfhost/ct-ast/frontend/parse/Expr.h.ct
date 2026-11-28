@@ -83,13 +83,10 @@ import frontend::parse::ExprStaticType;
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_CALLS 8192
 #define CAP_LIMIT 65536
-/* Mirror of Symbols.h.ct's whole-program budget; macros do not cross units. */
-#define MAX_FUNCS 512
 /* Phase 32 S7: the argument start positions of the call being parsed. The
    array is a stack: a nested call appends after its parent's frame.
    S1a-0 C1: MAX_ARG_POS is the starting capacity, CAP_LIMIT the valve. */
 #define MAX_ARG_POS 32
-#define MAX_GENERIC_INSTS 64
 #define MAX_TEXT 160
 /* S1a-0 C2o: one formal text bound (mirror of frontend/sym/Limits.h.ct). */
 #define TEXT_LIMIT 65536

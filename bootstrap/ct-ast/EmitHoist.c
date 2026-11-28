@@ -33,7 +33,6 @@
 #define N_INTO 63
 #define N_INTO_SELF 64
 #define MAX_INTOS 4
-#define MAX_PARAMS 16
 #define N_PP      2
 #define N_FUNC    3
 #define N_BLOCK   4
@@ -128,9 +127,6 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define P_INC 1
-#define MAX_LAYOUT_DEPTH 32
-#define MAX_LAYOUT_ADTS 64
-#define MAX_LAYOUT_INSTS 128
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;

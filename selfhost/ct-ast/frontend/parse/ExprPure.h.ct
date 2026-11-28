@@ -24,7 +24,6 @@ import runtime::text::Intern;
 import runtime::arena::Arena::Node as Node;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 #define N_VAR 10
 
 namespace frontend::parse;

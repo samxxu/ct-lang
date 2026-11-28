@@ -82,10 +82,7 @@ import backend::lir::LModule::LModulePlan as LModulePlan;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define MAX_TEXT   160
-/* S1a-0 C2p-5: the formal text bound (mirror of Symbols/Limits). */
-#define TEXT_LIMIT 65536
 #define MAX_HOISTS 4
-#define CAP_LIMIT 65536
 /* Phase 30: the receiver block and its `$` / `.name` reference. */
 #define N_MATSEQ 73
 #define N_INTO 63

@@ -61,7 +61,6 @@ import backend::lir::LModule::LModule as LModule;
 #define TD_TRAIT            7
 #define TD_STRUCT           3
 #define TE_INSTANTIATE      5
-#define CAP_LIMIT 65536
 
 /* LIR mirrors of backend/lir/LModule.h.ct; test/ir/run.sh compares them. */
 #define LE_NAME              4

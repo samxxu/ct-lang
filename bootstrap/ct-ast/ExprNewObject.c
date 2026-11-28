@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define MAX_TEXT 160
 #define N_ARROW 25
 #define N_MEMBER 24
 #define N_NEWOBJ 77

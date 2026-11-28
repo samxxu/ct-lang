@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1594 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1591 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=98787 io_cap=2048
+     emitted_before=48223 emitted_after=98662 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -564,3 +564,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `snprintf(kind, kcap, "%s", "…")` 改直接借用字面量；`Pkg.h.ct` 18+/17−（+1），
   发射 C 98,785 → **98,787**（+2：两个调用点新增加 `kind = ""` 初始化；7 处改写净 0 行）。
   `Emitter.h.ct` 行数不变（1,594），76 切片不变；82 语料与自举 C 树语义不变，seed 两轮逐字节。
+- **SH-94-S2a（未使用 / 重复的 cap 镜像清零，2026-11-29）后的 live 校准**：
+  `frontend/sym/Limits.h.ct` 仍是唯一取值处；本轮把 6 个只在单元内定义的
+  `MAX_*` 补进权威，删掉 unit 内从未引用的镜像与同单元重复定义共 125 条
+  `#define`（权威 50 → 56 caps，镜像 258 → 133），并删掉失去所指的
+  `cap mirrors` 注释。`Emitter.h.ct` 1,594 → **1,591**，发射 C 98,787 →
+  **98,662**（−125：只少源内宏行，语义不变；补进权威的 6 条不进入发射闭包）。
+  `tools/limits_sync.py --check` 增死镜像 / 重复镜像 / 带行尾注释镜像三类判据
+  与 selftest 负例；76 切片、82 语料与自举 C 树语义不变，seed 两轮逐字节。

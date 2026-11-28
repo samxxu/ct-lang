@@ -43,9 +43,6 @@ import backend::lir::LModule;
 import backend::lir::LModule::LModulePlan as LModulePlan;
 import backend::lir::LModule::LMapRow as LMapRow;
 
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define TEXT_LIMIT 65536
-#define MAX_TEXT   160
 /* the node kinds these writers filter on (mirror of Emitter.h.ct / Arena) */
 #define N_NUM     8
 #define N_STRUCT  20

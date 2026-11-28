@@ -51,7 +51,6 @@ import frontend::sym::SymbolsTypeText;
 #define MAX_IMPORTS 32
 #define MAX_MAPS 64
 #define MAX_METHODS 64
-#define MAX_PARAMS 16
 #define MAX_TEXT 160
 /* S1a-0 C2: a raw block is stored in the growable literal pool, so the old
    fixed MAX_RAW_BLOCK 32768 is gone; only the formal text bound remains. */

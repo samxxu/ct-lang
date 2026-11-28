@@ -19,13 +19,11 @@
 #define MAX_LOCK       4096             /* old flat lock text (8 * 512) */
 #define CAP_LIMIT   65536             /* = TEXT_LIMIT; S1a-0 C2d */
 #define MAX_PKG_DEPS   16
-#define CAP_LIMIT 65536
 #define MAX_PKG_CMD    2048
 #define TEXT_LIMIT     65536
 #define MAX_PKG_DEPTH  8
 #define MAX_PKG_GITERR 8                /* PKG-23: trailing git stderr lines */
 #define MAX_INDEX_ROWS 1024             /* PKG-18: one package version per list row */
-#define CAP_LIMIT 65536        /* S1a-0 C1: formal cap for MAX_INDEX_ROWS */
 #define MAX_DIGEST_FILES 4096
 #define INDEX_ERR_STRIDE   560
 #define INDEX_ERR_KIND_OFF 4

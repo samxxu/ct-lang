@@ -50,12 +50,6 @@
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-#define MAX_CALLS 8192
-#define CAP_LIMIT 65536
-#define MAX_FUNCS 512
-#define MAX_ARG_POS 32
-#define MAX_GENERIC_INSTS 64
-#define MAX_TEXT 160
 #define N_ADDR 27
 #define N_ARROW 25
 #define N_ASSIGN 13

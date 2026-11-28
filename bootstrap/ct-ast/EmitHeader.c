@@ -22,8 +22,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#define TEXT_LIMIT 65536
-#define MAX_TEXT   160
 #define N_NUM     8
 #define N_STRUCT  20
 #define N_IMPL    33

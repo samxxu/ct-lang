@@ -84,7 +84,6 @@ import backend::lir::LModule::LModulePlan as LModulePlan;
    through getters. */
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 #define N_ENUM 45
 #define N_FUNC 3
 #define N_GLOBAL 22

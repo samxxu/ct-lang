@@ -26,7 +26,6 @@
 #include <string.h>
 #define MAX_TEXT 160
 #define CAP_LIMIT 65536
-#define MAX_LABELS 64
 #define B_COMMA 19
 #define B_ADD 1
 #define B_SUB 2

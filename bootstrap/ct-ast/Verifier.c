@@ -32,7 +32,6 @@
 #define TD_TRAIT            7
 #define TD_STRUCT           3
 #define TE_INSTANTIATE      5
-#define CAP_LIMIT 65536
 #define LE_NAME              4
 #define LS_DECL              1
 #define LS_DEFER_RUN         5

@@ -29,7 +29,6 @@
 #define MAX_IMPORTS 32
 #define MAX_MAPS 64
 #define MAX_METHODS 64
-#define MAX_PARAMS 16
 #define MAX_TEXT 160
 #define TEXT_LIMIT 65536
 #define MAX_TRAITS 64

@@ -28,7 +28,6 @@ import tool::diag::Diag;
 import tool::sh::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 /* D-028: the N_IMPL method chain holds N_METHOD nodes (cap mirror; the kind
    number is runtime::arena::Arena::NodeKind's). */
 #define N_METHOD 29

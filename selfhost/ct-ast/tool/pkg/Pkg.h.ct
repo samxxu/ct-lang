@@ -29,8 +29,6 @@ import tool::pkg::PkgIndex;
 /* S1a-0 C2d: the formal bound for the lock text (doubling stops here). */
 #define CAP_LIMIT   65536             /* = TEXT_LIMIT; S1a-0 C2d */
 #define MAX_PKG_DEPS   16
-/* S1a-0 C1: formal cap for MAX_PKG_DEPS (an initial size, not a ceiling). */
-#define CAP_LIMIT 65536
 /* S1a-0 C2e: the initial text size, not a ceiling (it doubles to TEXT_LIMIT). */
 #define MAX_PKG_CMD    2048
 /* S1a-0 C2e: mirror of the formal text bound in frontend/sym/Limits.h.ct.
@@ -39,7 +37,6 @@ import tool::pkg::PkgIndex;
 #define MAX_PKG_DEPTH  8
 #define MAX_PKG_GITERR 8                /* PKG-23: trailing git stderr lines */
 #define MAX_INDEX_ROWS 1024             /* PKG-18: one package version per list row */
-#define CAP_LIMIT 65536        /* S1a-0 C1: formal cap for MAX_INDEX_ROWS */
 
 namespace tool::pkg;
 /* PKG-18 `ct index refresh`: one generated six-field row held in memory until

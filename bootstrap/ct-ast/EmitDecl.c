@@ -27,7 +27,6 @@
 #include <string.h>
 #include <ctype.h>
 #define TEXT_LIMIT 65536
-#define MAX_TEXT   160
 #define LPS_INPROTO 11
 #define LPS_TRAITDECL  21
 #define LPS_LINKEXTERN 25
@@ -41,9 +40,6 @@
 #define N_IMPL    33
 #define N_DEFER_RUN 70
 #define CAP_LIMIT 65536
-#define MAX_LAYOUT_ADTS 64
-#define MAX_LAYOUT_DEPTH 32
-#define MAX_LAYOUT_INSTS 128
 #define N_ENUM    45
 #define N_FIELD   23
 #define N_INIT_RANGE 61

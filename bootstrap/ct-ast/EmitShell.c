@@ -58,7 +58,6 @@
 #define LINC_C_POST     2
 #define LINC_H_PRE      3
 #define LINC_H_POST     4
-#define MAX_TEXT 160
 #define N_ENUM 45
 #define N_FUNC 3
 #define N_GLOBAL 22

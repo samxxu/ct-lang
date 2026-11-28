@@ -75,8 +75,6 @@ import backend::lir::LModule::ct_lcleanup as ct_lcleanup;
 import backend::lir::LModule::ct_ltype as ct_ltype;
 import backend::verify::Verifier;
 
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define CAP_LIMIT 65536
 
 /* TIR kinds / values (mirrors of TModule.h.ct and TBuilder.h.ct). */
 #define TK_LITERAL           1

@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define MAX_TEXT 160
 #define N_VAR 10
 struct ct_buf;
 struct Str;

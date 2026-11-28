@@ -13,7 +13,6 @@
 
 import frontend::sym::Symbols;
 
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 
 namespace frontend::parse;
 /* A stateless unit: the type exists only because a unit file is

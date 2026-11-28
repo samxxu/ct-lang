@@ -11,12 +11,16 @@ The synced set is the three formal limits (`CAP_LIMIT`, `TEXT_LIMIT`,
 `NODE_LIMIT`) plus every `MAX_*` initial value / depth guard:
 
   * `--check`   every synced define under `selfhost/ct-ast` agrees with the
-                authority, every authority cap is mirrored at least once, and
-                no unit invents a cap the authority does not list;
+                authority, every authority cap is mirrored at least once, no
+                unit invents a cap the authority does not list, and every
+                mirror is actually used by its unit (a define the unit never
+                names is a dead copy, not a mirror);
   * `--write`   rewrite a mirror's value in place, keeping the line's spelling
                 (the emitted C is byte-identical when the value already agrees);
-  * `--selftest` build a throwaway tree with one drifted mirror and require
-                `--check` to fail and `--write` to repair it.
+  * `--selftest` build a throwaway tree with one drifted mirror, one dead
+                mirror, one duplicate mirror and one commented drift, and
+                require `--check` to fail and `--write` to repair the values
+                (keeping any trailing comment).
 
 Exit codes: 0 ok, 1 a check failed, 2 usage / environment error.
 
@@ -35,8 +39,8 @@ import tempfile
 
 AUTHORITY = os.path.join("selfhost", "ct-ast", "frontend", "sym", "Limits.h.ct")
 SCAN_ROOT = os.path.join("selfhost", "ct-ast")
-CAP = re.compile(r"^#define\s+(MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+([0-9]+)\s*$")
-CAP_LINE = re.compile(r"^(?P<pre>#define\s+(?P<name>MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+)(?P<val>[0-9]+)(?P<post>\s*)$")
+CAP = re.compile(r"^#define\s+(MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+([0-9]+)\s*(?:/\*.*\*/)?\s*$")
+CAP_LINE = re.compile(r"^(?P<pre>#define\s+(?P<name>MAX_[A-Z0-9_]+|CAP_LIMIT|TEXT_LIMIT|NODE_LIMIT)\s+)(?P<val>[0-9]+)(?P<post>\s*(?:/\*.*\*/)?\s*)$")
 
 
 def iter_units(root):
@@ -88,15 +92,31 @@ def check(root):
     mirrors = scan_mirrors(root, authority_path)
     seen = {}
     errors = []
+    defines = {}
     for path, lineno, name, value, line in mirrors:
         rel = os.path.relpath(path, root)
         seen[name] = seen.get(name, 0) + 1
+        defines.setdefault((path, name), []).append(lineno)
         if name not in caps:
             errors.append("%s:%d: %s is not declared in %s"
                           % (rel, lineno, name, AUTHORITY))
         elif value != caps[name]:
             errors.append("%s:%d: %s is %d, authority says %d"
                           % (rel, lineno, name, value, caps[name]))
+    # A mirror exists to be read by its own unit. A define the unit never names
+    # is a stale copy left by a move: it still has to drift-check forever, and
+    # it makes `grep` over the mirrors lie about which units need the cap.
+    for (path, name), linenos in sorted(defines.items()):
+        rel = os.path.relpath(path, root)
+        if len(linenos) > 1:
+            errors.append("%s:%d: %s is defined %d times (keep one mirror)"
+                          % (rel, linenos[0], name, len(linenos)))
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        refs = len(re.findall(r"\b%s\b" % re.escape(name), text))
+        if refs == len(linenos):
+            errors.append("%s:%d: %s is defined but never used"
+                          " (delete the dead mirror)" % (rel, linenos[0], name))
     for name in sorted(caps):
         if name not in seen:
             errors.append("%s: %s is not mirrored by any unit"
@@ -142,16 +162,37 @@ def selftest():
             fh.write("#define MAX_TEST 16\n#define MAX_OTHER 64\n#define CAP_LIMIT 65536\n")
         unit = os.path.join(root, SCAN_ROOT, "frontend", "parse", "A.h.ct")
         with open(unit, "w", encoding="utf-8") as fh:
-            fh.write("#define MAX_TEST    16\n#define MAX_OTHER   64\n#define CAP_LIMIT   65536\n")
+            fh.write("#define MAX_TEST    16\n#define MAX_OTHER   64\n"
+                     "#define CAP_LIMIT   65536\n"
+                     "static int a_test = MAX_TEST + MAX_OTHER;\n"
+                     "static int a_cap = CAP_LIMIT;\n")
         other = os.path.join(root, SCAN_ROOT, "frontend", "parse", "B.h.ct")
         with open(other, "w", encoding="utf-8") as fh:
-            fh.write("#define MAX_TEST   16\n#define CAP_LIMIT 65536\n")
+            fh.write("#define MAX_TEST   16\n#define CAP_LIMIT 65536\n"
+                     "static int b_test = MAX_TEST;\n"
+                     "static int b_cap = CAP_LIMIT;\n")
         if check(root) != 0:
             print("limits_sync: selftest FAIL (clean tree rejected)", file=sys.stderr)
             return 1
+        # a define the unit never names is a dead copy, not a mirror
+        with open(other, "w", encoding="utf-8") as fh:
+            fh.write("#define MAX_TEST   16\n#define MAX_OTHER  64\n"
+                     "static int b_test = MAX_TEST;\n")
+        if check(root) == 0:
+            print("limits_sync: selftest FAIL (dead mirror accepted)", file=sys.stderr)
+            return 1
+        # the same cap defined twice in one unit is a duplicate, not a mirror
+        with open(other, "w", encoding="utf-8") as fh:
+            fh.write("#define MAX_TEST   16\n#define MAX_TEST   16\n"
+                     "static int b_test = MAX_TEST;\n")
+        if check(root) == 0:
+            print("limits_sync: selftest FAIL (duplicate mirror accepted)", file=sys.stderr)
+            return 1
         # drift one mirror: --check must reject, --write must repair it
         with open(other, "w", encoding="utf-8") as fh:
-            fh.write("#define MAX_TEST   8\n")
+            fh.write("#define MAX_TEST   8\n#define CAP_LIMIT 65536\n"
+                     "static int b_test = MAX_TEST;\n"
+                     "static int b_cap = CAP_LIMIT;\n")
         if check(root) == 0:
             print("limits_sync: selftest FAIL (drift accepted)", file=sys.stderr)
             return 1
@@ -159,17 +200,37 @@ def selftest():
             print("limits_sync: selftest FAIL (write did not repair)", file=sys.stderr)
             return 1
         with open(other, encoding="utf-8") as fh:
-            if fh.read() != "#define MAX_TEST   16\n":
+            if fh.readline() != "#define MAX_TEST   16\n":
                 print("limits_sync: selftest FAIL (write changed the spelling)",
+                      file=sys.stderr)
+                return 1
+        # a trailing comment does not make a mirror a local cap: it is
+        # checked, and --write must keep the comment while repairing the value
+        with open(other, "w", encoding="utf-8") as fh:
+            fh.write("#define MAX_TEST   8  /* drift */\n#define CAP_LIMIT 65536\n"
+                     "static int b_test = MAX_TEST;\n"
+                     "static int b_cap = CAP_LIMIT;\n")
+        if check(root) == 0:
+            print("limits_sync: selftest FAIL (commented drift accepted)",
+                  file=sys.stderr)
+            return 1
+        if write(root) != 0 or check(root) != 0:
+            print("limits_sync: selftest FAIL (write did not repair a commented mirror)",
+                  file=sys.stderr)
+            return 1
+        with open(other, encoding="utf-8") as fh:
+            if fh.readline() != "#define MAX_TEST   16  /* drift */\n":
+                print("limits_sync: selftest FAIL (write lost a trailing comment)",
                       file=sys.stderr)
                 return 1
         # an unlisted cap must be rejected: the authority is the closed set
         with open(other, "w", encoding="utf-8") as fh:
-            fh.write("#define MAX_TEST   16\n#define MAX_ROGUE  1\n")
+            fh.write("#define MAX_TEST   16\n#define MAX_ROGUE  1\n"
+                     "static int b_test = MAX_TEST + MAX_ROGUE;\n")
         if check(root) == 0:
             print("limits_sync: selftest FAIL (rogue cap accepted)", file=sys.stderr)
             return 1
-        print("limits_sync: selftest OK (clean, drift, rogue, repair)")
+        print("limits_sync: selftest OK (clean, dead, duplicate, drift, commented, rogue, repair)")
         return 0
     finally:
         shutil.rmtree(root, ignore_errors=True)

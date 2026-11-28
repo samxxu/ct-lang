@@ -25,7 +25,6 @@ import runtime::arena::Arena::Node as Node;
 import tool::diag::Diag;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 #define N_ARROW 25
 #define N_MEMBER 24
 #define N_NEWOBJ 77

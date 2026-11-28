@@ -26,8 +26,6 @@ import tool::cache::Cache;
 import tool::diag::Diag;
 import tool::sh::Sh;
 
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT   160
 
 namespace frontend::module;
 

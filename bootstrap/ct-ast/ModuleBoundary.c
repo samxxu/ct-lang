@@ -22,7 +22,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "ModuleBoundary.shim.h"
-#define MAX_TEXT   160
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;

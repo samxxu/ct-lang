@@ -16,7 +16,6 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
-#define MAX_TEXT 160
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;

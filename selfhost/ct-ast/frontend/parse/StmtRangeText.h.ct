@@ -22,8 +22,6 @@ import frontend::parse::Expr;
 import tool::diag::Diag;
 import runtime::text::Intern;
 
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 
 namespace frontend::parse;
 /* A stateless unit: the type exists only because a unit file is

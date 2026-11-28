@@ -111,3 +111,43 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
   - **Phase D1–D3（S1a-1）**：Emitter 只拆 `EmitHoist` / `EmitInvariant` / `EmitInit`；
   - **Phase D4–D6（S8 后）**：按 `LModule` 新形状拆 `EmitHeader` / `EmitDecl` / `EmitExpr`。
 - 判据：每片 `tools/sh94_split_check.py` 函数体多重集不变、生成物逐字节、seed 两轮；`ExprOps` 不再顶 `MAX_METHODS`；环数 0。
+
+## 处置（DEV，2026-11-29，分支 `issue/sh94v3`）
+
+> 按 card §7.1 冻结顺序执行（S2a → S2b → S2c）；本 issue 保持 `open`，片末证据交 REV 复核。
+> `bootstrap/**` 未经手改；改 `selfhost` 的片由 `gen-seed.sh` 重生成 seed。
+
+### S2a：上限常量单源与冗余镜像清零
+
+- **权威**：`selfhost/ct-ast/frontend/sym/Limits.h.ct`（v1.1 S1 已建立）仍是唯一取值处；
+  `tools/limits_sync.py --check` 拒绝漂移。本片把三条判据机械化：
+  ① 镜像必须被本单元引用（死副本拒绝）；② 同一单元不得重复定义同名镜像；
+  ③ 带行尾注释的 `#define` 也算镜像——旧正则只认裸定义，`Pkg` 的 `CAP_LIMIT`、
+  `Diag` 的 `TEXT_LIMIT`、`Module` 的 `MAX_KEY` 因此长期绕过漂移检查。
+  `--selftest` 覆盖 clean / dead / duplicate / drift / commented / rogue / repair。
+  理由：宏不跨编译单元，镜像不能删；但**单元从不引用的 `#define` 是搬移后留下的死副本**，
+  它让 `grep` 误报“还需要这个上限”，也让漂移检查长期养着无效定义。
+- **改前**（`HEAD 1e80004e`，按本片后的识别口径）：**50 caps / 258 mirrors**；其中 120 条
+  镜像的名字在所在单元只出现在 `#define` 行本身，另有 5 条同单元重复定义
+  （`EmitDecl.h.ct` 的 `MAX_LAYOUT_*` 两组、`Pkg.h.ct` 的 `CAP_LIMIT` 三条）；还有 6 个
+  `MAX_*`（`MAX_CMD` / `MAX_ERRORS` / `MAX_FLAGS` / `MAX_INDEX_ROWS` / `MAX_LOCK` /
+  `MAX_PKG_GITERR`）只在单元内定义、不在权威里。
+- **改后**：**56 caps / 133 mirrors**（+6 权威；镜像 258 → 133）。0 死镜像、0 同单元重复、
+  0 漂移。删除 125 条 `#define`（120 死镜像 + 5 重复）与 9 条失去所指的 `cap mirrors` /
+  单条说明注释（源内 134 行删除，0 行新增）；6 个本地上限补进 `Limits.h.ct`，10 条带行尾
+  注释的镜像纳入检查。`limits_sync.py --check` → `56 caps, 133 mirrors, 0 drift`；
+  `--selftest` → OK。
+- **纯清理证据**（`1e80004e` 为父）：
+  - `python3 tools/sh94_split_check.py --baseline 1e80004e` → `1703 bodies, multiset identical`；
+  - `python3 tools/p85_inventory.py cycles` → `cycles: 0`；
+  - `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh <ct>` → `25/25`；
+  - `bash selfhost/gen-seed.sh` + `bash selfhost/check-seed.sh` → 两轮逐字节 + 手改负例红；
+  - `bash selfhost/check-ast.sh` → `1786 passed, 0 failed, 6 skipped`；
+  - `bash selfhost/check-warnings.sh` → `629 ok, 0 failed`；`check-docs` OK；`g0/g1/g6/g8` OK。
+- **生成物**：编译器自身发射 C 98,787 → **98,662**（−125，仅少源内宏行，语义不变）；
+  `Emitter.h.ct` 1,594 → **1,591**。82 语料/自举 C 树语义不变；`p88_metrics` live pin
+  （`emitter_after` / `emitted_after`）与 [capacity-limits §4](../../docs/planning/capacity-limits.md#4-实现约定)
+  同批更新。
+- **口径说明**：`2f70c862` 是 v1-PH-1 的函数体冻结基线，晚于它的 S8/R5/R6/R7 已改过函数体，
+  故 S2a 的“多重集不变”按 **父提交** 判定（design §4.6 的 `--skeleton-baseline <parent>` 同口径）；
+  对 `2f70c862` 复跑会报历史差异，不构成本片回归。

@@ -53,9 +53,7 @@
 #define LPS_ADTLIFE     18
 #define LPS_STRPROTO    19
 #define MAX_TEXT   160
-#define TEXT_LIMIT 65536
 #define MAX_HOISTS 4
-#define CAP_LIMIT 65536
 #define N_MATSEQ 73
 #define N_INTO 63
 #define N_INTO_SELF 64

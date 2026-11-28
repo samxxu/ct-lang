@@ -17,7 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define CAP_LIMIT 65536
 #define TK_LITERAL           1
 #define TK_NAME_LOCAL        2
 #define TK_NAME_GLOBAL       3
