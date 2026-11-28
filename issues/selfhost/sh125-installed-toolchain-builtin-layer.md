@@ -100,7 +100,8 @@ export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
 2. 解压到临时目录，在**没有源码树、`CT_CORE_DIR` 与 `CT_STD_DIR` 都 unset** 的环境里：
    `./ct -v` == `ct v1.2.0`，`./ctc -v` == `ctc v1.2.0`，
    `./ct build <greeter.ct> -o g && ./g` 输出两行 hello；
-3. `tar -tzf` 清单里 `lib/core` 的 73 项齐全（与 `lib/core` 目录数一致）；
+3. `lib/core/**` 随包落地且完整：`tar -tzf` 里该目录的文件数与仓库
+   `find lib/core -type f | wc -l` 相等（当前 **11**：8 个 `.h.ct` + `ct.pkg` + 2 个 README）；
 4. `sha256sum -c` 通过；`docs/dist.md` 的产物内容与自检段同步（属 REQ/EDITOR 落，不占 DEV）；
 5. 若 QEMU 冒烟资产可用，沿用既有冒烟；不可用则记 `UNVERIFIED`，不阻塞。
 
@@ -125,3 +126,23 @@ export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
 - `install.sh`、`selfhost/check-install.sh`
 - [Module.h.ct `find_builtin()`](../../selfhost/ct-ast/frontend/module/Module.h.ct)（五步查找）
 - [dist.md](../../docs/dist.md) §1（产物自检口径）、[DOC-87](../docs/doc-87-lib-core-rename.md)（`lib/core` 迁移）
+
+## 8 容器验证记录（REQ 2026-11-29）
+
+环境：`podman 6.2.0` + `localhost/ct-ci:24.04`（Ubuntu 24.04、gcc 13.3.0、GNU tar 1.35），
+源码以 `:ro` 挂入，全部在容器内构建与运行。
+
+| # | 场景 | 结果 |
+| --- | --- | --- |
+| V1 | `CT_SOURCE_DIR=/src sh /src/install.sh --prefix /opt/bin`（本地树） | ✅ `ct v1.2.0` / `ctc v1.2.0`；`/w`（无关目录）里 `ct build 01_greeter` 输出两行 hello；层落在 `/opt/share/ct/lib/core` |
+| V2 | 归档分支：与 GitHub 同构的 `ct-lang-main/` 顶层目录 + 桩 `curl` 喂本地 tar.gz（固定版 `install.sh`） | ✅ 走了 `downloading → extracted to …/src/ct-lang-main → installed`；`ct`/`ctc` 版本正确，仓库外构建通过 |
+| V3 | 真实 `github.com/samxxu/ct-lang` 直装（容器内 `curl` 下载 main.tar.gz） | ⚠️ 下载/解包/构建/安装链路 ✅，但取到的是 **push 前的旧 `install.sh`**（本地领先 `origin/main`），因此旧脚本不装内置层——需 **D2 推送后复跑**这一条 |
+| V4 | 容器内依赖 | `ct-ci` 镜像**无 `curl`/`wget`**；`install.sh` 在无这两个工具时会明确报错并提示 `CT_SOURCE_DIR`。容器化使用需先装 `curl` 或 `wget` + `ca-certificates` |
+| V5 | 相对 prefix：`cd /w5 && … --prefix relbin`（脚本内部会 `cd` 到源码树） | ✅ 解析为 `/w5/relbin`，启动器内嵌 `/w5/share/ct/lib/core`；从 `/` 与 `/far` 调用均正常——`0a0dda53` 修掉了「按源码树 cwd 解析相对 prefix」的缺陷 |
+
+**结论**：路径处理在容器内无问题（V1、V2、V5 覆盖「本地树」「归档带版本后缀目录」「相对 prefix」三种形态）；
+真实 GitHub 直装的**组合验证**（固定脚本 + 真实下载）要等 D2 推送后用同一条命令复跑。
+
+**回归防线**：`.github/workflows/ci.yml` 的 `ubuntu-gcc` 作业新增 `installer acceptance (SH-125)` 步骤，
+直接跑 `selfhost/check-install.sh`（`0a0dda53`）；它覆盖「干净 `git archive` → 全新 prefix → 仓库外构建
+`lib/core` 程序」这条链，上述路径缺陷若回归，CI 会红。
