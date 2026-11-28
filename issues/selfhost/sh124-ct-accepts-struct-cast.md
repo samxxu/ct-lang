@@ -3,7 +3,7 @@ id: SH-124
 title: "ct 接受 cast 到 struct/未知类型并 emit 非法 C，ct check 仍 rc=0"
 status: open
 area: selfhost
-severity: P2
+severity: P1
 opened: 2026-11-28
 confirmed-by: battle/string-cast-1
 ---
@@ -96,3 +96,10 @@ python3 test/docs/check-docs.py
 - 不新增 `(String)` / `(Str)` 转换语义；
 - 不放宽到 C++ 式 struct cast；
 - 不改标量 cast 的生成物。
+
+## 排期（REQ，2026-11-29）
+
+- Owner：DEV；复验：VERIFY/REV。
+- 位置：**v1.2.0 tag 前置 S0**，先于 SH-123/SH-94；完成前不 tag。
+- 切片：parser 分类 → 别名解析 → emitter 防守；每片独立提交/回退。
+- 门禁：`ct compile`、`ct check`、`ct check --types` 三入口一致；标量 cast 正例不回归；`check-docs` 绿。

@@ -343,6 +343,7 @@
 | SH-73 | Info | 动态派发的临时值接收者被拒：`a.m().n()` 不能作下一跳（保持：有意边界；延后） | [sh73-temp-receiver-dynamic-dispatch.md](selfhost/sh73-temp-receiver-dynamic-dispatch.md) |
 | SH-93 | P2 | c-boundary 的 cwd 后门：从 CT 仓根看外部输入也被 allow | [sh93-c-boundary-cwd-backdoor.md](selfhost/sh93-c-boundary-cwd-backdoor.md) |
 | SH-94 | P2 | ct-ast 巨型单元与重复上限常量：Expr/Emitter 6–7k 行，MAX_GENERIC_INSTS/MAX_TEXT 多份 | [sh94-giant-units-duplicate-constants.md](selfhost/sh94-giant-units-duplicate-constants.md) |
+| SH-124 | P1 | ct 接受 cast 到 struct/未知类型并 emit 非法 C，ct check 仍 rc=0 | [sh124-ct-accepts-struct-cast.md](selfhost/sh124-ct-accepts-struct-cast.md) |
 | SH-74 | **High** | impl 方法返回接口值时生成 `&_self`：指向被调栈帧且多一层间接，`.self` 逃逸后 exit 0 读到错误值（**已修** `d6e82e25`，2026-11-15；回归 `test/ast/237_iface_ret_self`） | [sh74-impl-iface-return-self-codegen.md](selfhost/sh74-impl-iface-return-self-codegen.md) |
 | SH-75 | **High** | 非 `self` 的局部 struct 返回接口值：装箱取局部地址，悬垂栈帧静默读错值（**已修** `b5797cbf`，2026-11-15；回归 `test/ast/239_local_iface_return` + ASAN UAR） | [sh75-local-iface-return-dangling.md](selfhost/sh75-local-iface-return-dangling.md) |
 | SH-76 | **High** | 找不到内置层时泛型字段被误诊为 `expected a field name`：容器字段在源码树外不可用（patch 0.53.7） | [sh76-builtin-layer-missing-misdiagnosis.md](selfhost/sh76-builtin-layer-missing-misdiagnosis.md) |

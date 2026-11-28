@@ -335,15 +335,16 @@ $ gh release create v1.2.0 \
 
 ## 7 v1.2.0 pre-tag 清理（2026-11-29 所有者裁定）
 
-> **不是新语言特性，不单开 v1.3。** SH-94 / SH-123 属 v1.2.0 tag 前的 P2 清理；完成前 tag 暂缓。
+> **不是新语言特性，不单开 v1.3。** SH-124 是 P1（类型检查必须拦住非法 cast），SH-94 / SH-123 是 P2 清理；三者均为 v1.2.0 tag 前置，完成前 tag 暂缓。
 > **Owner：DEV 实现；VERIFY 独立验证；REV 复核；REQ 只冻结切片与判据，不派活、不代写。**
 
 ### 7.1 切片顺序（冻结）
 
-顺序固定为 **S1a → S1b → S1c → S2a → S2b → S2c**；每片单独提交、单独回退，未过当前片不进入下一片。
+顺序固定为 **S0 → S1a → S1b → S1c → S2a → S2b → S2c**；每片单独提交、单独回退，未过当前片不进入下一片。
 
 | 顺序 | ID | 交付物 | 验收 | effort | 依赖 |
 | --- | --- | --- | --- | --- | --- |
+| 0 | SH-124-S0 | cast 目标分类：parser 拒绝 struct/union/数组/函数/未知类型；别名解析；emitter 防守；不实现 String/Str cast 语义 | `ct compile`/`ct check`/`--types` 对 `(struct S)`/`(String)`/`(NoSuchType)` rc!=0；标量 cast 正例不回归；不落 `.c` | M | 无 |
 | 1 | SH-123-S1a | 120 字符规则与基线（`Symbols.c` 54 / `EmitExpr.c` 159），只定规则/计数，不改行为 | `awk 'length>120'` 基线表；规则文档；生成 C 不变 | S | 无 |
 | 2 | SH-123-S1b | D3 `snprintf` 一组（`Pkg`/`Symbols` 等）逐项收敛 | 诊断/输出逐字节；`CT_C_BOUNDARY=allow check-goldens` 25/25；`check-ast` 0 失败 | M | S1a |
 | 3 | SH-123-S1c | D2 `realloc` 表一组（`funcs`/`vars`/`structs`）迁移 | 生成 C 行为不变；`check-seed` 两轮；逐字节 | M | S1a |
@@ -353,6 +354,7 @@ $ gh release create v1.2.0 \
 
 ### 7.2 验收口径
 
+- SH-124：非法 cast 三入口一致硬错；标量/指针 cast 不回归；诊断指向 cast 的 `(` 或类型；
 - SH-123：`CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh` 25/25；`check-ast` 0 失败；D2/D3 每项有“改完/不改理由”；
 - SH-94：`tools/sh94_split_check.py` 多重集不变；`MAX_*` 唯一权威；环数 0；
 - 两卡共同：`check-seed` 两轮逐字节；`check-docs` + `--selftest` 绿；每片独立提交/回退；
@@ -360,4 +362,4 @@ $ gh release create v1.2.0 \
 
 ### 7.3 转交
 
-切片与判据已冻结；DEV 从 **SH-123-S1a** 开始，VERIFY/REV 按片复核。REQ 不再改顺序；若切片失败，退回本表重切，不得跳片。
+切片与判据已冻结；DEV 从 **SH-124-S0** 开始，VERIFY/REV 按片复核。REQ 不再改顺序；若切片失败，退回本表重切，不得跳片。
