@@ -7,9 +7,9 @@
 | 严重度 | **High** |
 | 锚点 | `f67acc02`（2026-11-28；行数统计在 `73119a33` 树上执行，此后两条提交只动 issues/reviews） |
 | 依据 | 所有者 2026-11-28 裁定**方案 B**；清单与筹划见本文 §1–§3 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（译写/门禁）；EDITOR（编排/签收）；REV（抽查）；ARCH（术语英译） |
-| 处置证据 | 待交付；交付后在此登记提交与门禁末行 |
+| 处置证据 | 交付 `f79f76c5`（EN-0/EN-1，`issue/en0`；REV 核对的同树等价 `47bc07ae`，树 `1bdce13c`）、`b92dfc05`（EN-2，`issue/en2`；REV 同树等价 `6ce5756d`，树 `632c24ba`）；复核报告 [2026-11-29-doc-106-rev.md](../../docs/reviews/2026-11-29-doc-106-rev.md)（REV，非作者，EN-0/1/2 全过，DOC-106 判 `verified`，未过项 0，3 条非阻塞观察）；门禁末行 `check-docs: OK (3825 relative links …)`、`g1: OK (12 active phase cards: …)`、`g6: OK (329 issues; open=4 verified=308 …)`（原文见文末 EDITOR 签收段）；范围例外 O1：EN-2 为满足 §2.3 改了 3 份中文第 3 行切换行与 `README.en.md` 4 条链接，不改中文事实（见文末「范围例外」）；EDITOR 签收 2026-11-29（非作者，只落状态与证据） |
 | tag 前置 | **是**（所有者 2026-11-28 方案 B：tag 前做到入门层） |
 | blocked-by | `tutorial.en.md` 依赖 [DOC-102](doc-102-tutorial-entry-structure.md)；`README.en.md` 归 [DOC-101](doc-101-readme-first-impression.md)。EN-0 与 `guide-for-c-programmers.en.md` 可立即开工 |
 
@@ -177,3 +177,50 @@ $ grep -rlE '^#{2,3} .*English' --include='*.md' . | wc -l   # 0
 - `自动释放（AutoDrop）` → `AutoDrop` 直接给机制名、未给 "automatic release"；因括号内即机制名，可接受。
 - 已确认 §9 登记的两处中文歧义（§0/§4「Ct 单入口」重复登记、§5「测试套件」名实指向 `test/run.sh`）在交付中未被顺手改动；本签收不含术语表结构变更。
 - 若所有者认为 §8 的 `license` 为 SPDX 语境有意保留，可书面裁定豁免，则 §10.1 转为无条件通过、§10.5 撤项。
+
+## 11 处置（EDITOR 签收，2026-11-29，非作者）
+
+> 状态 `verified` 依 REV 复核报告 [2026-11-29-doc-106-rev.md](../../docs/reviews/2026-11-29-doc-106-rev.md)（§0 判据 1–19 全过、判据 20 由本段闭合；结论 `verified`，未过项 0；§7 记 3 条非阻塞观察）。
+> EDITOR 只落状态与处置证据，不改正文判据，不改 `tag 前置` / `blocked-by` / §3 批次范围。
+> 本 issue §7「不做」与 EN-2 的实现存在范围冲突，已作为**范围例外**登记在下文，不改变验收结论。
+
+| 项 | 落点 |
+| --- | --- |
+| 实现提交（EN-0/EN-1） | `f79f76c5`：`docs(en): DOC-106 EN-0/EN-1 英文镜像基础设施与入口层`（8 文件，1013+/14−）：`AGENTS.md` §0.4、`docs/README.md`、`test/docs/check-docs.py` 第 20 条断言与 16 个自检用例、3 份入口 `.en.md` |
+| 实现提交（EN-2） | `b92dfc05`：`docs(en): DOC-106 EN-2 入门层英文镜像（tutorial/guide/matrix）`（8 文件，3695+/11−）：`tutorial.en.md` 2956 行、`guide-for-c-programmers.en.md` 649 行、`c-interop-semantics-matrix.en.md` 79 行；3 份中文第 3 行切换行；根 `README.en.md` 与 `docs/README.en.md` 各 4 条链接改指新兄弟 |
+| 同树等价提交 | `47bc07ae`（树 `1bdce13c` = `f79f76c5` 树）、`6ce5756d`（树 `632c24ba` = `b92dfc05` 树）：REV 报告核对的是这两个提交（工作树 `issue/en2rev`），与本工作树 `issue/en2edit` 逐字同树，仅提交元数据不同 |
+| 复核报告 | [docs/reviews/2026-11-29-doc-106-rev.md](../../docs/reviews/2026-11-29-doc-106-rev.md)（REV，非作者；§1 EN-0、§2 EN-1、§3 EN-2 逐条核对，§5 术语/事实/实跑，§6 门禁，§8 未覆盖声明） |
+| 门禁末行 | 见下（本工作树 `issue/en2edit` 上签收实跑） |
+| 签收 | EDITOR（2026-11-29，非作者）：只改 `状态` 与 `处置证据`，并追加本段；结论归 REV，复核证据不可由签收替代 |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | tail -1
+check-docs: OK (3825 relative links in 482 files, 1944 fragment(s) in 861 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 23 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 97 active file(s), 4 README snippet source(s), 46/46 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 395 EN link(s) in 7 English mirror(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+english-mirror selftest: OK (16 cases)
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (329 issues; open=4 verified=308 rejected=13 deferred=2 superseded=2)
+```
+
+### 范围例外（登记）：EN-2 触达 §7「不做」清单
+
+REV §7 O1：§7 写「不改根 `README.md`/`README.en.md`（DOC-101）；不改 `tutorial.md`（DOC-102）」，但 EN-2 为满足 §2.3 的切换行与兄弟链接规则实际触达 4 份文件。EDITOR 登记如下，**不构成 EN-2 内容缺陷**：
+
+- **三份中文原文第 3 行**：`docs/tutorial.md:3`、`docs/guide-for-c-programmers.md:3`、`docs/c-interop-semantics-matrix.md:3` 各只把 `> 中文` 改为 `> 中文 · [English](X.en.md)`；`git show 6ce5756d -- <三份>` 的差异只有这 3 行，正文逐字未动；不改则 `check-docs` 报 `top switch line ... missing`。
+- **根 `README.en.md` 4 条链接**（`:64`、`:168`、`:170`、`:191`）：`docs/tutorial.md` → `docs/tutorial.en.md`、`docs/guide-for-c-programmers.md` → `.en.md`、`docs/c-interop-semantics-matrix.md` → `.en.md`；不改则 `check-docs` 报「有 `.en.md` 兄弟却链中文」。
+- **边界**：只动切换行与链接标签/目标，**不改中文事实**、不改根 `README.md` 正文；`README.en.md` 的其余正文（完整镜像）仍归 DOC-101。`docs/README.en.md` 的 4 条入口链接属 EN-1 镜像自身，不在本例外内。
+- **裁定**：属 §2.3 与 §7 的口径冲突，按 REV 建议登记范围例外；EDITOR 据此签收，不把冲突记为 EN-2 未过项，也不放宽 §7 的其余条目。
+
+### 观察项（不改判据）
+
+1. **O2（措辞纯 nit，不阻断）**：6 处链接的标签仍写中文文件名、目标已是 `.en.md`：`docs/README.en.md:9`、`:31`、`:48`、`:75`、`:77`，`docs/tutorial.en.md:2947`。链接可达，改标签不影响门禁；留待后续英文轮次。
+2. **O3（本段闭合）**：原文「处置证据」为「待交付」，现回填两条实现 sha、同树等价提交、REV 报告与本轮门禁末行；G6 只校验非空，本 issue 按 5.4 的状态证据要求补齐。
+
+### 未覆盖（引用 REV §8，不重跑）
+
+- 未逐句审校英文文风（语法/措辞/行文质量）；未逐块执行 105 + 24 个代码块（代码块与中文逐字节相同，独立实跑 4 块）；未复核 DOC-101 根 `README.en.md` 正文与 DOC-107 范围；未跑 `selfhost/check-all.sh` 的 13 道硬门禁、G5 红证、G7 / G8 / G9；未做浏览器渲染验证。
+- 本轮签收只复跑 `check-docs`（含 `--selftest`）、`g1`、`g6`；`g4` 以 REV §6 实跑为据；`spec pin` 在外部主规范不在场时显式 skip，按 G9 口径不红。
