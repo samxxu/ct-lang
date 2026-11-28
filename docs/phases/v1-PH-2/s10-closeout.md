@@ -327,7 +327,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C4 | I2 文档：spec 新节 / 矩阵行 / stable-subset 行 | ✅ | REQ/DEV | spec §4.80、glossary、矩阵第 27 行、stable-subset（`c78b5e86` 等） |
 | C5 | 流水账 `v1.2.0` 行与收口记录补 I1/I2 | ✅ | EDITOR / REQ | [phase-log](../../history/phase-log.md) v1.2.0 行已追加；本文 §14 追加收口记录（2026-11-28） |
 | C6 | `examples/README` 补 `70_const_key_fold` 索引行 | 🟡 | REV | `examples/` 不在 REQ 写权限内 |
-| C7 | 文档入口大改：**DOC-101 + DOC-102** | ⛔ | DEV / EDITOR | 所有者 2026-11-28 更新：全部文档大改 tag 前完成；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md)、[DOC-102](../../../issues/docs/doc-102-tutorial-entry-structure.md) |
+| C7 | 文档入口大改：**DOC-101 + DOC-102**（**同一批交付**） | ⛔ | DEV / EDITOR | 所有者 2026-11-28 更新：全部文档大改 tag 前完成；两者硬耦合——README 硬编码 tutorial 章节号（门禁不查）、`0.12_adt_tour` 片段被 tutorial 两处引用后删除会红；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md#联动与-doc-102-同一批次交付不可拆开)、[DOC-102](../../../issues/docs/doc-102-tutorial-entry-structure.md#联动与其他-issue-的耦合交付时必须一起核) |
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ✅ | DEV / EDITOR | 两者均 `verified`（`f67acc02`）；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
 | C10 | 英文镜像入口层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ⛔ | DEV / EDITOR / ARCH | 所有者 2026-11-28 选方案 B；`README.en.md` 727 行归 DOC-101，不重复计工；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md)。EN-3…EN-6（7,854 行）见 [DOC-107](../../../issues/docs/doc-107-english-docs-reference-backlog.md)，**不阻塞 tag** |

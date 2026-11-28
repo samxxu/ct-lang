@@ -59,6 +59,12 @@
    **本 issue 不直接改**；但重排一旦改动章节序，这些数字就会失真，而 `check-docs` **不校验章节号**
    （抓不到），必须在 DOC-101 同批或紧接校准。
    若 DOC-101 先落地、本 issue 后重排，则本 issue 交付时须列出需要回填的 README 行号清单，交 DOC-101 或另开跟单。
+3. **`0.12_adt_tour` 片段引用**：`docs/tutorial.md` L2247、L2364 直接引用
+   `docs/snippets/README/0.12_adt_tour.ct`。DOC-101 的片段收敛会删除该文件，删后这两处 `// source:`
+   指向不存在文件，`check-docs` **直接红**。因此：若 DOC-101 同批删片段，则这两处引用由本 issue 同批改
+   （改指 `examples/53_match_adt` 或新建的 `0.1_greeter`）；若本 issue 先交付，两处引用暂留、在 DOC-101 同批处理。
+4. **交付粒度**：与 [DOC-101](doc-101-readme-first-impression.md) **同一批**交付（章节号 + 片段引用两处硬耦合）；
+   确需先后时，先落者不得删 `docs/snippets` 片段。
 
 ## 不做
 

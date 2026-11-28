@@ -45,9 +45,11 @@
 6. 顶层改 `##` + TOC；新结构按评审建议（What is Ct / Quick start / What you get / Showcase /
    Documentation map / Ecosystem & tooling / C interoperability / Compatibility & status /
    Build, test, contribute / License）。
-7. 片段收敛：保留/新建 `0.1_greeter`、`0.7_generics`、`0.13_c_boundary` 三个
-   `docs/snippets/README/*.ct`；其余 7 个删除并同步 `docs/tutorial.md`、`docs/planning/feature-examples-matrix.md`
-   的引用与“10 个片段”口径。
+7. 片段收敛：`docs/snippets/README/` 现有 10 个 `.ct`，**保留** `0.7_generics`、`0.13_c_boundary`，
+   **新建** `0.1_greeter`（共 3 个）；**删除 8 个**：`0.3_shapes`、`0.5_greet`、`0.6_driver_rollback`、
+   `0.8_optional_index`、`0.9_match_adt`、`0.10_feature_tour`、`0.11_map_binding`、`0.12_adt_tour`
+   （各连同 `.expected.out`）。同步三处口径：`docs/planning/feature-examples-matrix.md` 的
+   “10 个 `.ct` / 12 sources” 计数、`README.md` 的块引用、`test/c-boundary-allow.tsv` 的 `0.11` 行。
 8. 保留全部 `<!-- cap:... -->` 能力标记与“8 道硬门禁”事实；补 Requirements/Status/Ecosystem/
    Tooling/Examples/Docs map/Contributing 段。
 
@@ -66,7 +68,21 @@
 ## 不做
 
 - 不改 `selfhost/**`、`test/**`、`bootstrap/**`、`AGENTS.md`、`docs/spec/**`、ADR、issue 状态；
-- 不新增/删除 `test/c-boundary-allow.tsv` 行；不改版本号；不 push、不打 tag。
+- `test/c-boundary-allow.tsv` **只允许删除 `0.11_map_binding.ct` 那一行**（片段删除的同步项），不得新增或改其它行；
+- 不改 `docs/tutorial.md`（DOC-102 的文件，见下「联动」）；不改版本号；不 push、不打 tag。
+
+## 联动（与 DOC-102 同一批次交付，不可拆开）
+
+`README.md` 的英文镜像与首屏、tutorial 的章节序、片段集合三者互相引用，拆开交付会在中间态出现**门禁抓不到的失真**：
+
+| 耦合 | 事实 | 处置 |
+| --- | --- | --- |
+| tutorial 章节号 | `README.md` L68（§22）、L182（§15/§17/§18/§22/§23）、L666（§11）、L692（§6）硬编码章节号 | 随 DOC-102 重排后回填；`check-docs` **不校验章节号** |
+| `0.12_adt_tour` 片段引用 | `docs/tutorial.md` L2247、L2364 直接引用 `docs/snippets/README/0.12_adt_tour.ct` | 删该片段后引用会**红**（`// source:` 指向不存在的文件）；由 DOC-102 同批改引或删除 |
+| 片段计数 | `docs/planning/feature-examples-matrix.md` L14 写“10 个 `.ct`”，L72 写“12 sources” | 本 issue 同批改；`check-feature-matrix.py` 只管行完整性，不管计数文字 |
+| C 边界 allow 行 | `test/c-boundary-allow.tsv` L4 登记 `0.11_map_binding.ct` | 本 issue 删除该行（已在上方「不做」显式授权） |
+
+**结论**：DOC-101 与 [DOC-102](doc-102-tutorial-entry-structure.md) 由同一 DEV 同批交付；若确需先后，DOC-101 先落地时**不得删片段**，片段收敛留到与 DOC-102 同批。
 
 ## 关联
 
