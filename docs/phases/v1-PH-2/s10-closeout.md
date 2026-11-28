@@ -179,7 +179,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-4 | D032-C1 实施 M3（lib/core 8 个 shim 退场，含 utf16 子树） | **已完成**（`653dec09`，8 → 0；seed 5 → 3；REQ 验收见下） | DEV | Q-3 | 同上 |
 | Q-5 | S8B-REM-1 R1/R2（Pkg 2 处、Symbols 17 处） | **已完成**（`6ba2a627`、`1d93fd77`） | DEV | 无 | [S8B 施工卡](../../design/s8b-remaining-construction.md)、[审计表](../../design/s8b-rem-audit.tsv) |
 | Q-6 | S8B-REM-1 R3/R4（取值 API、lock 字段）与 R5–R7（三大表）、R8（判别式） | **已完成**（R3 `e23338db`、R4 `75fcb698`、R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5`、R8 `bd252782`；realloc 96→87） | DEV | **无**（R1/R2 审计已由 REQ 复核；c/d 类由 DEV 自判，REQ 事后验收） | 同上 §3、[审计表](../../design/s8b-rem-audit.tsv) |
-| Q-7 | S8「拼写表迁 `LModulePlan`」 | **阶段 0 已交付**（`D-033` 起草 `004d74ab`，`proposed`，待 EDITOR 签收）；实施排 tag 后技术债批 | ARCH 起草（已完成）→ **EDITOR 签收** → REQ 排实施切片 → DEV | 实施前置 S8B R8 已完成；ADR 签收即可排期 | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
+| Q-7 | S8「拼写表迁 `LModulePlan`」 | **ADR 已无条件签收**（`D-033` `accepted`，`23eaab8d`）；实施待开，排 tag 后技术债批 | ARCH 起草（已完成）→ **EDITOR 签收（已完成）** → REQ 排实施切片 → DEV | 无（实施前置 S8B R8 已完成） | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
 | Q-8 | I2 接口值下标（两阶段） | **已完成**（I2-1…I2-5 已落；REQ 验收 2026-11-28 通过；余 REV 报告入库与 EDITOR 状态） | ARCH 起草 `D-034`（已 accepted）→ EDITOR 签收 → REQ 排期 → DEV（已交付） | 施工卡 [I2-C1](../../design/i2-interface-subscript-construction.md) §9；起草输入见 [D-034 输入包](../../design/i2-d034-drafting-input.md) | [REQ-I2-1](../../planning/requirements-pool.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 | Q-9 | dist 产物冒烟 | **已完成**（`0911029a`；本地方案 B 复跑通过，见下注） | DEV（CI/构建） | 无 | 卡 §7.3；口径见本节末注 |
 | Q-10 | `v1.2.0` annotated tag + release | 待开（仅所有者） | 所有者 | 收口提交已推送；§7.5 五项校验 | 卡 §7.5 |
@@ -189,7 +189,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-14 | T-8 门禁允许 EDITOR 签收 ADR（B1） | **已完成**（`f0ce1746`；待 EDITOR 审核） | REQ（所有者 2026-11-28 授权直接修复）→ EDITOR | 无 | 本节 Q-12 注；`test/docs/check-docs.py` |
 | Q-15 | ADR 规范对齐（B2：`AGENTS §0.7` + 规范矩阵 + sha pin） | **已完成**（`b4f3a568`；待 EDITOR 审核） | REQ（所有者授权直接修复）→ EDITOR | 外部主规范副本需 EDITOR 后续同步（见注） | `AGENTS.md`、`docs/spec/ai-coding-workflow.md` |
 | Q-16 | E-V3-9b 条件通过裁定（方案 A） | **已完成**（EDITOR 2026-11-28 落卡：E-V3-9b 通过（条件）） | REQ 裁定 → REV 出结论（已完成）→ EDITOR 落 card 状态 | 无 | [REV 报告](../../reviews/2026-11-28-ev39b-rev.md)；卡 §6 E-V3-9b |
-| Q-17 | DOC-107 英文参考/实践/生态/工具（**tag 前置**，7,854 行 / 18 份） | 待开（已排期 S1–S5） | DEV（译写）→ REV 抽查 → EDITOR 签收 | EN-0 已落（`47bc07ae`），无其它前置 | [DOC-107 §2 排期](../../../issues/docs/doc-107-english-docs-reference-backlog.md#2-排期req-2026-11-29按建议顺序切-5-片) |
+| Q-17 | DOC-107 英文参考/实践/生态/工具（**tag 前置**，7,854 行 / 18 份） | **进行中**（S1 `83aa9305`、S2 `4061e587` 已完成；余 S3–S5 6,844 行） | DEV（译写）→ REV 抽查 → EDITOR 签收 | 无（EN-0 已落 `47bc07ae`） | [DOC-107 §2 排期](../../../issues/docs/doc-107-english-docs-reference-backlog.md#2-排期req-2026-11-29按建议顺序切-5-片) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；建议放在 `v1.2.0` tag 之后的技术债批，不单独立版本。三步：
@@ -339,7 +339,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ✅ | DEV / EDITOR | 两者均 `verified`（`f67acc02`）；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
 | C10 | 英文镜像入口/入门层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ✅ | DEV / EDITOR / ARCH | `verified`（`fc9de2ea`）；EN-0 基础设施 `47bc07ae`（AGENTS §0.4、`docs/README` 两条约定、`check-docs` 成对/结构/链接断言），EN-2 `6ce5756d`；术语列无条件签收 `247231df`；现有 7 个英文镜像、`check-docs` 报 `395 EN link(s)`；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md) |
-| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | 所有者 **2026-11-29 更新**：改为 tag 前置，1.2 之前完成；已按 S1–S5 排期（Q-17）；前置 C10 的 EN-0 门禁已落；见 [DOC-107](../../../issues/docs/doc-107-english-docs-reference-backlog.md) |
+| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | **进行中**：所有者 2026-11-29 改为 tag 前置，1.2 之前完成；S1 已交付（`83aa9305`，idioms/llm-guide）、S2 已交付（`4061e587`，生态 5 份），余 S3–S5 共 **6,844 行**；排期见 Q-17 |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 所有者 2026-11-28 裁定：**等 C7–C11 完成后、tag 前出包**，dist 与 tag 同源；出包时提醒所有者准备 tag |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 21 个提交（截至 `467888ef`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
