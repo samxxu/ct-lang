@@ -146,6 +146,60 @@ REV 结论一致。issue 与 card §7.1 写的 `54 / 159` 是更早的引用值�
 手改负例红）、`CT_C_BOUNDARY=allow check-goldens-ast` **25/25**、`check-ast` **1786/0/6**、
 `check-warnings` **629/0**、`test/pkg` **165/0**、`check-docs` OK、`g1/g6/g8` OK。
 
-### 4.3 S1c：D2 `realloc` 表一组
+### 4.3 S1c：D2 `realloc` 表一组（funcs / vars / structs）（2026-11-29）
 
-见提交与 SH-123 处置段；片末在此追加 `funcs` / `vars` / `structs` 的迁移/不改证据。
+**结论：冻结的 S1c 交付物在 card §7.1 冻结之前已经落地**（S8B-REM-1 R5/R6/R7），
+当前树里 `funcs` / `vars` / `structs` 三表都是 `Vec<T>` 行块，已无裸指针 + 容量，
+也没有并行数组。本片**不再改代码**：逐项核验 + 登记 D2 残余；生成 C 与 seed 逐字节不变，
+`realloc(` 计数 87 → 87（三表自己的 −9 已记在 R5/R6/R7）。
+
+| 表 | 落地提交 | 当前形态 | realloc（该提交） |
+| --- | --- | --- | ---: |
+| funcs | R5 `9a0312a0` | `Symbols.ftab → FnTable{ Vec<struct Fn> }`；`nfunc` 是 live count | 96 → 92 |
+| vars / scope | R6 `3026f9bb` | `vtab → VarTable{ Vec<struct Var> }`；`sstack → ScopeStack{ Vec<int> }` | 92 → 90 |
+| structs / fields | R7 `233727d5` | `stab → StructTable{ Vec<struct StructDef> }`；`nstruct_inst` 是计数，不是并行数组 | 90 → 87 |
+
+核验（本 HEAD）：
+
+```sh
+grep -n 'struct FnTable\|struct VarTable\|struct StructTable' selfhost/ct-ast/frontend/sym/Symbols.h.ct
+# 168: struct FnTable { Vec<struct Fn> rows; }
+# 257: struct VarTable { Vec<struct Var> rows; }
+# 460: struct StructTable { Vec<struct StructDef> rows; }
+grep -n 'ftab->rows\|vtab->rows\|sstack->rows\|stab->rows' selfhost/ct-ast/frontend/sym/Symbols.h.ct
+# 1130/1253/1268/1861：.len() / .push() / .at()；无一条 realloc
+```
+
+**D2 残余（Symbols 的 20 处 `realloc(`，全部逐项登记）**：
+
+| 站点 | 表 / 用途 | 形态 | 本片处置 |
+| --- | --- | --- | --- |
+| L1304 | `types`（TypeRow） | 原子行块 | 不改：单块增长；`Vec` 包装只替换 realloc 调用 |
+| L1326 | `ginsts`（GenericInst） | 原子行块 | 不改：同上 |
+| L1345 | `closures`（Closure） | 原子行块 | 不改：同上 |
+| L1364 | `taliases`（TypeAlias） | 原子行块 | 不改：同上 |
+| L1383 | `gtaliases`（TypeAlias） | 原子行块 | 不改：同上 |
+| L2012 | `traits`（Trait） | 原子行块 | 不改：同上 |
+| L2036 | `traits[ti].m`（MethodSig） | 嵌套行块 | 不改：同上 |
+| L2063 | `traits[ti].m[mi].ptype` | **并行对**（type + ann） | 不改（本片）：唯一剩余并行对，两列在同一 ensure 里依次 realloc；改行块要动 53 + 25 个读写站点，超出 S1c 冻结范围，登记为 D2 残余 |
+| L2069 | `traits[ti].m[mi].pann` | 同上 | 同上（与 L2063 同一 ensure） |
+| L2088 | `meth`（MethAnn） | 原子行块 | 不改：单块增长 |
+| L2108 | `meth[mi].pann` | 嵌套数组 | 不改：每行一条 annotation 缓冲 |
+| L2463 | `aliases`（AliasRow） | 原子行块 | 不改：S8b D2 已由并行三列合成行块 |
+| L2506 | `bares`（BareTypeRow） | 原子行块 | 不改：同上 |
+| L2986 | `g_tmpls`（StructTmpl） | 全局行块 | 不改：单块增长 |
+| L3004 | `g_insts`（StructInst） | 全局行块 | 不改：同上 |
+| L3235 | `g_impls`（StructImpl） | 全局行块 | 不改：同上 |
+| L3551 | `g_adts`（ADT） | 全局行块 | 不改：同上 |
+| L3586 | `g_adts[].variants` | 嵌套行块 | 不改：每 ADT 一条变体表 |
+| L3612 | `g_adts[].variants[].fields` | 嵌套行块 | 不改：每变体一条字段表 |
+| L3750 | `a[adt].tparams` | 嵌套指针数组 | 不改：每 ADT 一条模板参数名表 |
+
+除 L2063/L2069 这一对之外，其余 18 处都是“一个 `ensure_*_capacity` 只动一个行块”，
+不存在旧 D2 的“第二次 realloc 失败后并行块不同步”问题；转 `Vec<T>` 只会把 realloc
+调用搬进 `Vec`，不改错误路径与生成行为，因此本片不做，留作后续 D2 清理片的输入。
+
+**前后计数**：`realloc(` 全仓 87 → 87（本片 0 代码改动；三表 −9 见上表）；
+`snprintf(` 285 → 285；`code` 长行 `.c` 2,881 / `.h` 74 不变；发射 C 98,787 字节不变。
+门禁：`check-seed: OK`（两轮逐字节 + 手改负例红）、`CT_C_BOUNDARY=allow check-goldens-ast`
+25/25、`check-docs` OK、`g1/g6/g8` OK。

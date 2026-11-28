@@ -79,3 +79,21 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
   `Pkg.c` 长行 115→**114**（`code`，排除 banner）；发射 C 98,785→98,787（`p88_metrics` live pin 同批校准）。
 - 门禁：`check-seed` 两轮逐字节 + 手改负例红；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；
   `check-ast` 1786/0/6；`check-warnings` 629/0；`check-docs` OK；`g1/g6/g8` OK。
+
+### S1c：D2 `realloc` 表一组（funcs / vars / structs）
+
+- **冻结交付物已在 card §7.1 冻结前落地**：`funcs` 由 R5 `9a0312a0`（96→92）、
+  `vars`/scope 由 R6 `3026f9bb`（92→90）、`structs`/fields 由 R7 `233727d5`（90→87）
+  迁成 `Vec<T>` 行块；当前三表分别为 `FnTable` / `VarTable` + `ScopeStack` / `StructTable`，
+  无裸指针 + 容量、无并行数组（`Symbols.h.ct:168/257/265/460`）。
+- 本片**无代码改动**：逐项核验 + D2 残余登记。`realloc(` 87→87（三表 −9 已在 R5/R6/R7）；
+  `snprintf(` 285→285；长行 2,881/74 不变；发射 C 98,787 字节不变。
+- **D2 残余（Symbols 20 处）**：18 处是单行块 `ensure_*_capacity`，不构成并行数组故障；
+  唯一剩余并行对是 `traits[].m[].ptype` + `pann`（L2063/L2069），因要动 53 + 25 个
+  读写站点，超出 S1c 冻结范围，登记为后续 D2 清理片输入。逐项表见
+  [readability-120 §4.3](../../docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
+- 门禁：`check-seed` 两轮逐字节 + 手改负例红；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25；
+  `check-docs` OK；`g1/g6/g8` OK。
+- **REQ 注意**：card §7.1 的 S1c 描述（funcs/vars/structs “仍是裸指针 + 容量”）沿用 §3.6
+  的旧状态，早于 R5/R6/R7；若要让 S1c 产生新的 realloc 下降，需 REQ 重切到下一组表
+  （例如 `ptype`/`pann` 行块），DEV 不自行跳片/改卡。
