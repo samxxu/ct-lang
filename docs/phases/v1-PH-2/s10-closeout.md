@@ -327,24 +327,22 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C4 | I2 文档：spec 新节 / 矩阵行 / stable-subset 行 | ✅ | REQ/DEV | spec §4.80、glossary、矩阵第 27 行、stable-subset（`c78b5e86` 等） |
 | C5 | 流水账 `v1.2.0` 行与收口记录补 I1/I2 | ✅ | EDITOR / REQ | [phase-log](../../history/phase-log.md) v1.2.0 行已追加；本文 §14 追加收口记录（2026-11-28） |
 | C6 | `examples/README` 补 `70_const_key_fold` 索引行 | 🟡 | REV | `examples/` 不在 REQ 写权限内 |
-| C7 | 文档入口大改：**DOC-101 + DOC-102**（**同一批交付**） | ⛔ | DEV / EDITOR | 所有者 2026-11-28 更新：全部文档大改 tag 前完成；两者硬耦合——README 硬编码 tutorial 章节号（门禁不查）、`0.12_adt_tour` 片段被 tutorial 两处引用后删除会红；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md#联动与-doc-102-同一批次交付不可拆开)、[DOC-102](../../../issues/docs/doc-102-tutorial-entry-structure.md#联动与其他-issue-的耦合交付时必须一起核) |
+| C7 | 文档入口大改：**DOC-101 + DOC-102**（同一批交付） | ✅ | DEV / EDITOR | 两者均 `verified`（DOC-101 `19e1fdbc`、DOC-102 `a4640f46`，EDITOR 签收，非作者）；同批交付的耦合项（章节号、`0.12` 片段引用、8 个片段删除）已随之落地；见 [DOC-101](../../../issues/docs/doc-101-readme-first-impression.md)、[DOC-102](../../../issues/docs/doc-102-tutorial-entry-structure.md) |
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ✅ | DEV / EDITOR | 两者均 `verified`（`f67acc02`）；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
-| C10 | 英文镜像入口/入门层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ⛔ | DEV / EDITOR / ARCH | 所有者 2026-11-28 选方案 B；`README.en.md` 727 行归 DOC-101，不重复计工；EN-0.3 术语列已 EDITOR 无条件签收（`a0b48d70`/`c2f63e30`/`247231df`）；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md) |
+| C10 | 英文镜像入口/入门层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ✅ | DEV / EDITOR / ARCH | `verified`（`fc9de2ea`）；EN-0 基础设施 `47bc07ae`（AGENTS §0.4、`docs/README` 两条约定、`check-docs` 成对/结构/链接断言），EN-2 `6ce5756d`；术语列无条件签收 `247231df`；现有 7 个英文镜像、`check-docs` 报 `395 EN link(s)`；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md) |
 | C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | 所有者 **2026-11-29 更新**：改为 tag 前置，1.2 之前完成；前置 C10 的 EN-0 门禁；见 [DOC-107](../../../issues/docs/doc-107-english-docs-reference-backlog.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 所有者 2026-11-28 裁定：**等 C7–C11 完成后、tag 前出包**，dist 与 tag 同源；出包时提醒所有者准备 tag |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 21 个提交（截至 `467888ef`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-11-29）**：硬阻塞为 **C7（DOC-101/102）、C10（DOC-106 英文入口/入门层）、
-C11（DOC-107 英文其余批次）、D1（重出 dist）、D2（推送）、D3（所有者手工 tag）**；
-C8/C9 已闭（DOC-103/104/105 `verified`）；B6（CI 首绿）为 🟡。
-所有者 2026-11-28 更新：**DOC-102/104/105 不再后置，全部在 tag 前完成**；
-所有者 **2026-11-29 更新**：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
-的英文镜像（DOC-106 + DOC-107）全部在 v1.2.0 tag 前完成。
-I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））；
-EN-0.3 术语英文列已无条件签收（`247231df`）。
+**当前缺口结论（2026-11-29）**：硬阻塞为 **C11（DOC-107 英文参考/实践/生态/工具 7,854 行）、
+D1（重出 dist）、D2（推送）、D3（所有者手工 tag）**；
+C7/C8/C9/C10 已全部闭（DOC-101/102/103/104/105/106 `verified`）；B6（CI 首绿）为 🟡。
+所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
+的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
+I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
 Q-7（`D-033`）按裁定在 1.2 之后，不进本清单。
 
 ## 14 追加收口记录（2026-11-28，I1 / I2）
