@@ -151,3 +151,30 @@ selfhost/ct-ast/frontend/parse/Expr.h.ct:66:#define MAX_GENERIC_INSTS 64
 - **口径说明**：`2f70c862` 是 v1-PH-1 的函数体冻结基线，晚于它的 S8/R5/R6/R7 已改过函数体，
   故 S2a 的“多重集不变”按 **父提交** 判定（design §4.6 的 `--skeleton-baseline <parent>` 同口径）；
   对 `2f70c862` 复跑会报历史差异，不构成本片回归。
+
+### S2b：Expr 小组切片（A1–A7 / B1–B5）
+
+- **审计结论：已在 v1-PH-2 S1a-1 落盘，本片无代码改动、不重复搬移。**
+- 新增 `tools/sh94_slice_audit.py`（S2b 段）：把 design §4.2 / §4.3 的方法组编码成
+  清单，断言每个方法在 `selfhost/ct-ast/**` 只定义一次、是 trait-impl 方法、且落在
+  指定单元。本片覆盖 A1–A7 / B1–B5 共 **67** 个方法。
+  ```console
+  $ python3 tools/sh94_slice_audit.py --host-residual
+  A1  7 /7  ExprTypes.h.ct
+  ...
+  B5  16/16 ExprStaticType.h.ct
+  host ExprOps  ok (17 method(s), design says 17)
+  sh94_slice_audit: 12 slice(s), 67 method(s) in place
+  ```
+- `ExprOps` 只剩 17 个文法方法（design §4.3「约 17」），不再顶 `MAX_METHODS`；
+  S1a-1 落地提交均为本片父提交 `1e80004e` 的祖先：
+  `a35e70b5`(A1) `8a87055f`(A2) `967a6a4c`(A3) `9a32fe2f`(A4) `57d4b0a0`(A5)
+  `c59cb436`(A6) `b346aaca`(A7) `429278de`(B1) `d3c77a9e`(B2) `c8e6fde7`(B3)
+  `78ec5cf1`(B4) `f2887809`(B5)。
+- **为什么不重搬**：方法已在目标单元、宿主无同名定义；再搬只会制造空提交或把方法
+  在宿主/子单元间来回挪，违反“只搬移不改语义”。这与 S1c 的“card §7.1 描述早于
+  实际落地（R5/R6/R7）”是同一类偏差，按审计记录处理，不改冻结卡片。
+- **判据**：本片无源码改动 → 函数体多重集与父提交一致、无新环、生成物/seed 不变
+  （`sh94_split_check --baseline c4cbc1cf`；`p85_inventory.py cycles`）。
+- **定位**：`tools/sh94_slice_audit.py` 不是新门禁，不改变 `check-ast` 的通过条件；
+  它把设计表变成可复跑的只读断言，防止后续把整组方法又内联回宿主而无人发现。

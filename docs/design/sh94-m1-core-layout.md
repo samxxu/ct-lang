@@ -86,6 +86,13 @@ sh94_split: 1046 bodies, multiset identical; 2 moved function(s) in place; skele
 
 ## 4 剩余拆分计划（2026-11-25）
 
+> **施工状态（2026-11-29，DEV 审计）：§4.2–§4.5 的 A1–A7、B1–B5、C1–C5、D1–D3
+> 已全部在 v1-PH-2 S1a-1 落盘。** `ExprOps` 只剩 17 个文法方法、`StmtOps` 8 个、
+> `EmitOps` 4 个，与下表的“剩余”列一致；D 片按 §4.5.1 的 D2 → D1 → D3 顺序执行。
+> 复核工具 [tools/sh94_slice_audit.py](../../tools/sh94_slice_audit.py)；证据与提交
+> 清单见 [SH-94](../../issues/selfhost/sh94-giant-units-duplicate-constants.md) 处置段。
+> 本表保留为设计出处，不再是待办。
+
 ### 4.1 盘面
 
 | 宿主 | 行数 | impl 区间 | 方法 |
