@@ -7,9 +7,9 @@
 | 严重度 | **Medium** |
 | 锚点 | `40bd04df`（2026-11-28） |
 | 依据 | 所有者 2026-11-28 要求“扫描一下结构是否合理”；两份样例评审的 IA 结论 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（写作/修复）；REQ（检查表与验收）；EDITOR（编排/签收）；REV（复核） |
-| 处置证据 | 已交付（2026-11-28）：扫描表 [docs/planning/docs-ia-scan.md](../../docs/planning/docs-ia-scan.md)（13 份 × 9 列）；结构修复 `09690d92`（10 份）；报告 `32e88130` + 计数口径 `7d8baf3d`；门禁末行见文末「处置」 |
+| 处置证据 | 已交付（2026-11-28）：扫描表 [docs/planning/docs-ia-scan.md](../../docs/planning/docs-ia-scan.md)（13 份 × 9 列）；结构修复 `45331ca1`（10 份）、报告 `fa824178`、计数口径 `30752c90`、本轮勘误 `aa38e91d`（来源分布、入站 76→70）；旧评审分支 sha `09690d92`/`32e88130`/`7d8baf3d` 与上述 rebase 对应。复核报告 [2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV 第二轮，§3.3 判 `verified`）；门禁末行 `check-docs`/`g1`/`g6` 均 OK（原始行见文末 EDITOR 签收段）；EDITOR 签收 2026-11-28（非作者） |
 | blocked-by | 无；其“tutorial 锚点清单”用于确认 DOC-102 重排后零死链（拆分已裁 A：不拆） |
 | tag 前置 | **是**（所有者 2026-11-28 更新：全部文档大改在 tag 前完成） |
 
@@ -102,3 +102,32 @@ g6: OK (326 issues; open=7 verified=302 rejected=13 deferred=2 superseded=2)
 
 **未做（不在本 issue）**：tutorial 拆分；三份长文档的内容级拆分；不 bump 版本、不打 tag、
 不 push；不改技术判据、代码、测试、seed、`AGENTS.md`、`docs/spec/**`、ADR。
+
+## EDITOR 签收（2026-11-28，非作者）
+
+> 状态 `verified` 依 REV 第二轮复核报告 §3.3。EDITOR 只落状态与证据，不改扫描表内容与范围字段；
+> 上方 DEV 段的门禁末行保留为当时基线（3668 links），本段是签收时实跑。
+
+| 项 | 落点 |
+| --- | --- |
+| 结构修复 | `45331ca1`（10 份：补 `## 目录`、`###`→`##`、删冗余 `## 中文`、Ct/C 围栏统一；189+/77-） |
+| 扫描报告 | `fa824178`（13 份 × 9 列、无空单元格）；计数口径 `30752c90` |
+| 本轮勘误 | `aa38e91d`：来源分布改为 `docs/reviews/` 6 + `docs/std-catalog.md` 1；入站行锚点改为 **70**（30+19+13+8） |
+| 复核报告 | [docs/reviews/2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV，非作者，第二轮） |
+| 签收 | EDITOR（2026-11-28，非作者）：只改 `状态` 与 `处置证据` |
+
+`09690d92`/`32e88130`/`7d8baf3d` 是旧评审分支 `issue/docrev` 上的 sha，与主工作树 rebase 后的
+`45331ca1`/`fa824178`/`30752c90` 内容同树（REV §0.1），本 issue 以主工作树 sha 为准。
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3797 relative links in 479 files, 1902 fragment(s) in 851 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 23 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 97 active file(s), 12 README snippet source(s), 46/46 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+readme-snippet selftest: OK (6 cases)
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (326 issues; open=4 verified=305 rejected=13 deferred=2 superseded=2)
+```

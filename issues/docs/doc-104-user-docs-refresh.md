@@ -7,9 +7,9 @@
 | 严重度 | **Medium** |
 | 锚点 | `40bd04df`（2026-11-28） |
 | 依据 | 所有者 2026-11-28 要求“其他各类给用户的文档也要重新更新”；结构扫描见 DOC-105 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（写作）；EDITOR（编排/签收）；REQ（主张与验收） |
-| 处置证据 | 待交付；交付后登记提交与门禁末行 |
+| 处置证据 | 修复提交 `04651d42`（导航/索引/术语/专题重刷）、`aa38e91d`（`docs/README.md` tutorial 入口描述按当前结构改写）；复核报告 [2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV 第二轮，§2.3 判 `verified`）；门禁末行 `check-docs`/`g1`/`g6` 均 OK、`matrix: OK`（原始行见文末「处置」）；EDITOR 签收 2026-11-28（非作者，只落状态与证据） |
 | tag 前置 | **是**（所有者 2026-11-28 更新：全部文档大改在 tag 前完成） |
 | blocked-by | 与 DOC-101/102/103 文件集不重叠，可并行 |
 
@@ -56,3 +56,32 @@
 
 - [DOC-101](doc-101-readme-first-impression.md)、[DOC-102](doc-102-tutorial-entry-structure.md)、
   [DOC-103](doc-103-spec-generation-and-coverage.md)、[DOC-105](doc-105-docs-structure-scan.md)
+
+## 处置（EDITOR 签收，2026-11-28，非作者）
+
+> 状态 `verified` 依 REV 第二轮复核报告（§2.3）。EDITOR 只落状态与证据，不改正文范围与判据。
+
+| 项 | 落点 |
+| --- | --- |
+| 修复提交 | `04651d42`：`docs/README.md` 四组导航 + 1.2 入口，`examples/README.md` 74/74，`glossary`/`guide`/`memory`/`idioms`/`patterns`/`package-guide`/`dist`/`codes` 口径刷新；`aa38e91d`：tutorial 入口描述一行（与当前 L23/L252/L279/L644/L761 顺序一致） |
+| 复核报告 | [docs/reviews/2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV，非作者，第二轮） |
+| 门禁末行 | 见下（本工作树 `issue/docedit` 上签收实跑） |
+| 签收 | EDITOR（2026-11-28，非作者）：只改 `状态` 与 `处置证据`；结论归 REV |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3797 relative links in 479 files, 1902 fragment(s) in 851 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 23 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 97 active file(s), 12 README snippet source(s), 46/46 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+readme-snippet selftest: OK (6 cases)
+$ python3 tools/check-feature-matrix.py --strict | tail -1
+matrix: OK (every feature row has example/test/doc/status)
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (326 issues; open=4 verified=305 rejected=13 deferred=2 superseded=2)
+```
+
+**后续联动（不改判据）**：REV §2.2 第 2 条——`docs/README` 现描述 tutorial 当前真实结构，
+DOC-102 重排 tutorial 后该行需随之更新，属后续联动，不是本 issue 的失败项。

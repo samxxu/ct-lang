@@ -7,9 +7,9 @@
 | 严重度 | **High** |
 | 锚点 | `40bd04df`（2026-11-28） |
 | 依据 | 所有者 2026-11-28 裁定 **方案 A**；扫描见本文“现象” |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（写作）；REQ（口径与验收）；REV（复核）；EDITOR（签收） |
-| 处置证据 | 待交付；交付后登记提交、总账与门禁末行 |
+| 处置证据 | 修复提交 `2fad3e47`（spec 去代际化 + 覆盖总账）、`aa38e91d`（`AGENTS.md` 4 处 + `tools/check-doc-coverage.py` + coverage 行 `薄`）；复核报告 [2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV 第二轮，§1.3 判 `verified`）；门禁末行 `doc-coverage: 35 row(s), 0 warning(s)`、`check-docs`/`g1`/`g6` 均 OK（原始行见文末「处置」）；EDITOR 签收 2026-11-28（非作者，只落状态与证据） |
 | tag 前置 | **是**（所有者 2026-11-28 选 C：DOC-103 与 DOC-101 阻塞 v1.2.0 tag） |
 | 覆盖检查器 | 所有者 2026-11-28 选 **B（warn 级）**：DEV 交付 `tools/check-doc-coverage.py`，缺项打印但不阻塞；格式稳定后再转硬 |
 | 同批附带 | 所有者 2026-11-28 选 **A**：同批修 `AGENTS.md` 的 4 处代际纠错（见要求 6） |
@@ -66,3 +66,35 @@
 - [language-spec](../../docs/language-spec.md)、[stable-subset](../../docs/stable-subset.md)
 - [feature-examples-matrix](../../docs/planning/feature-examples-matrix.md)
 - [DOC-101](doc-101-readme-first-impression.md)、[DOC-102](doc-102-tutorial-entry-structure.md)
+
+## 处置（EDITOR 签收，2026-11-28，非作者）
+
+> 状态 `verified` 依 REV 第二轮复核报告（§1.3）。EDITOR 只落状态与证据，不改正文判据、
+> 不改 `tag 前置` / `总账范围` / `同批附带` 等范围字段。
+
+| 项 | 落点 |
+| --- | --- |
+| 修复提交 | `2fad3e47`：spec 去代际化 + `docs/planning/v12-doc-coverage.md` 覆盖总账；`aa38e91d`：`AGENTS.md` 4 处代际、`tools/check-doc-coverage.py`、coverage `接口值下标` 行 `有`→`薄` |
+| 复核报告 | [docs/reviews/2026-11-28-doc-103-105-rev.md](../../docs/reviews/2026-11-28-doc-103-105-rev.md)（REV，非作者，第二轮） |
+| 覆盖检查器 | `tools/check-doc-coverage.py`（warn 级，不进门禁）：`doc-coverage: 35 row(s), 0 warning(s)`，exit 0 |
+| 门禁末行 | 见下（本工作树 `issue/docedit` 上签收实跑） |
+| 签收 | EDITOR（2026-11-28，非作者）：只改 `状态` 与 `处置证据`；结论归 REV |
+
+**门禁末行（签收实跑）**
+
+```console
+$ python3 tools/check-doc-coverage.py
+doc-coverage: 35 row(s), 0 warning(s)
+[exit=0]
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3797 relative links in 479 files, 1902 fragment(s) in 851 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 23 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 97 active file(s), 12 README snippet source(s), 46/46 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s))
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (326 issues; open=4 verified=305 rejected=13 deferred=2 superseded=2)
+```
+
+**范围注记（不改判据）**：REV §1.2 第 2 条保留——`AGENTS.md:726`/`:744` 仍有旧 L0 构建命令，
+按要求 6「只改这 4 处」判过；验收句按全文读仍不成立，§6 旧 DoD 的全文清理由 REQ 另立条目，
+不在本 issue 处置。检查器只覆盖 §2 的 35 行（§3 matrix、ADR、47 码由 REV 独立计数），
+且未接入门禁/CI，属 issue 明示的 warn 级设计选择。
