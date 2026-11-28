@@ -189,6 +189,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-14 | T-8 门禁允许 EDITOR 签收 ADR（B1） | **已完成**（`f0ce1746`；待 EDITOR 审核） | REQ（所有者 2026-11-28 授权直接修复）→ EDITOR | 无 | 本节 Q-12 注；`test/docs/check-docs.py` |
 | Q-15 | ADR 规范对齐（B2：`AGENTS §0.7` + 规范矩阵 + sha pin） | **已完成**（`b4f3a568`；待 EDITOR 审核） | REQ（所有者授权直接修复）→ EDITOR | 外部主规范副本需 EDITOR 后续同步（见注） | `AGENTS.md`、`docs/spec/ai-coding-workflow.md` |
 | Q-16 | E-V3-9b 条件通过裁定（方案 A） | **已完成**（EDITOR 2026-11-28 落卡：E-V3-9b 通过（条件）） | REQ 裁定 → REV 出结论（已完成）→ EDITOR 落 card 状态 | 无 | [REV 报告](../../reviews/2026-11-28-ev39b-rev.md)；卡 §6 E-V3-9b |
+| Q-17 | DOC-107 英文参考/实践/生态/工具（**tag 前置**，7,854 行 / 18 份） | 待开（已排期 S1–S5） | DEV（译写）→ REV 抽查 → EDITOR 签收 | EN-0 已落（`47bc07ae`），无其它前置 | [DOC-107 §2 排期](../../../issues/docs/doc-107-english-docs-reference-backlog.md#2-排期req-2026-11-29按建议顺序切-5-片) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；建议放在 `v1.2.0` tag 之后的技术债批，不单独立版本。三步：
@@ -202,6 +203,11 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 与 R5/R7（`Symbols` 表转 `Vec`）共用读取点，必须让它们先行。REQ 盘点输入：
 > `backend/emit/**` 现约 361 处 `sym->`，本条只涉 ABI header / ADT 生命周期 / map prologue
 > 三条路径，逐条清单由 S1 冻结。本条等待 ARCH **不阻塞** S8B R3–R8 与 I1。
+>
+> **Q-7 状态更新（2026-11-29）**：实施前置 **S8B-REM-1 R8 已完成**（`bd252782`）；
+> 但 `D-033` **仍未起草**（`docs/decisions/` 中 D-033 号空），"与 `D-034` 同批"的机会已随
+> D-034 accepted 消失。当前唯一未动作是**阶段 0：ARCH 起草 `D-033`**；在该 ADR 由 EDITOR
+> 签收前，DEV 不得按其口径动 `backend/emit`。本条仍不进 1.2 窗口。
 >
 > **Q-8 排期口径（2026-11-28）**：完整排期表见 [I2-C1 §9](../../design/i2-interface-subscript-construction.md)。
 > 前置链：`D-034`（ARCH 起草）→ **EDITOR 签收** → REQ 排期 → **I2-1 语法位 → I2-2 只读解析检查
@@ -331,7 +337,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ✅ | DEV / EDITOR | 两者均 `verified`（`f67acc02`）；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
 | C10 | 英文镜像入口/入门层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ✅ | DEV / EDITOR / ARCH | `verified`（`fc9de2ea`）；EN-0 基础设施 `47bc07ae`（AGENTS §0.4、`docs/README` 两条约定、`check-docs` 成对/结构/链接断言），EN-2 `6ce5756d`；术语列无条件签收 `247231df`；现有 7 个英文镜像、`check-docs` 报 `395 EN link(s)`；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md) |
-| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | 所有者 **2026-11-29 更新**：改为 tag 前置，1.2 之前完成；前置 C10 的 EN-0 门禁；见 [DOC-107](../../../issues/docs/doc-107-english-docs-reference-backlog.md) |
+| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | 所有者 **2026-11-29 更新**：改为 tag 前置，1.2 之前完成；已按 S1–S5 排期（Q-17）；前置 C10 的 EN-0 门禁已落；见 [DOC-107](../../../issues/docs/doc-107-english-docs-reference-backlog.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 所有者 2026-11-28 裁定：**等 C7–C11 完成后、tag 前出包**，dist 与 tag 同源；出包时提醒所有者准备 tag |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 21 个提交（截至 `467888ef`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |

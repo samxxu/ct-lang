@@ -25,16 +25,29 @@
 合计 **7,854 行 / 18 份**。加上 DOC-106 的 3,710 行与 DOC-101 的 `README.en.md` 727 行、
 glossary 英文列 300 行，即 25 份消费者文档全覆盖（12,591 行）。
 
-## 2 开工顺序（建议）
+## 2 排期（REQ 2026-11-29，按建议顺序切 5 片）
 
-1. **EN-0 必须先行**（见 [DOC-106 §4](doc-106-english-docs-parity.md#4-en-0-任务清单其他批次全部依赖)）：
-   门禁未落就新增 `.en.md`，会被 `ct` 命名棘轮与"成对切换行"断言判红，译一批要返工一批。
-2. **EN-3（spec）放最后**：不是因为要等人——中文基线已由 DOC-103 `verified` 冻结——而是它 4,127 行、且
-   英文必须与 glossary 术语逐条一致；放在实践/生态层之后，术语已在长文里被验证过一轮，返工面更小。
-3. 建议推进序：`idioms.en.md` + `llm-guide.en.md`（同一读者群、压缩事实）→ EN-5 生态（764 行）→
-   EN-6 工具（532 行）→ EN-4 实践（2,431 行）→ EN-3 spec（4,127 行）。
-4. EN-5 依赖 DOC-104 已落地的 `package-guide` 口径（`c-boundary` / `leaks`），可直接开始。
-5. 每批独立提交，提交信息带批次号（如 `docs(en): EN-4 practice docs`），便于按批验收。
+前置已满足：EN-0 门禁落地（DOC-106 `verified`），本卡无阻塞。
+
+| 片 | 交付物 | 行 | 前置 | 对应批次 |
+| --- | --- | --- | --- | --- |
+| S1 | `idioms.en.md`(162)、`llm-guide.en.md`(84) | 246 | 无 | EN-4 之一 + EN-6 之一 |
+| S2 | `package-guide.en.md`(355)、`package-coding-conventions.en.md`(189)、`std-catalog.en.md`(87)、`ct-pkg-index.en.md`(78)、`ct-pkg.en.md`(55) | 764 | S1 | EN-5 全部 |
+| S3 | `c-shim-contract.en.md`(226)、`dist.en.md`(113)、`diagnostics/codes.en.md`(109) | 448 | S2 | EN-6 其余 |
+| S4 | `bindings-and-patterns.en.md`(830)、`memory-guide.en.md`(615)、`construction.en.md`(228)、`polymorphism.en.md`(225)、`patterns.en.md`(205)、`closure-conventions.en.md`(166) | 2,269 | S3 | EN-4 其余 |
+| S5 | `language-spec.en.md` | 4,127 | S4 | EN-3 |
+
+合计 7,854 行 / 18 份，与 §1 一致。
+
+**排期理由与判据**
+
+1. **S1 先行**：`idioms` 与 `llm-guide` 是同一读者群（给编码助手的压缩事实），篇幅短、术语密度高；
+   先用它们把 glossary 英文列压一遍，后面长篇才不会带错译名。
+2. **S5 最后**：不是等人（spec 中文基线已由 DOC-103 冻结），而是它 4,127 行、英文须逐条对齐 194 条术语，
+   放在长文验证过一轮之后再译，返工面最小。
+3. **每片独立提交**，提交信息带片号（如 `docs(en): S3 tooling docs`）；片末必须 `check-docs` OK
+   （成对 / 结构 / 链接 / 片段同源四条断言），并在 `docs/README.md` 补该片英文入口。
+4. 片内文件可再拆提交，但**一片的验收必须整片过**，不允许半片留待下片。
 
 ## 3 要求
 
