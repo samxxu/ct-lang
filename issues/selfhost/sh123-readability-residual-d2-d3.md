@@ -47,3 +47,22 @@ P2；v1.2.0 pre-tag 清理；不改产品语义。
 ## 状态口径（REQ，2026-11-29）
 
 **canonical: `open`。** v1.2.0 pre-tag 清理；不是 v1.3，不新增语言特性。
+
+## 处置（DEV，2026-11-29，分支 `issue/sh123`）
+
+> 按 card §7.1 冻结顺序执行；本 issue 保持 `open`，片末证据交 REV 复核。
+> `bootstrap/**` 未经手改；改 `selfhost` 的片由 `gen-seed.sh` 重生成 seed。
+
+### S1a：120 列规则与基线
+
+- 规则与逐文件快照：[readability-120](../../docs/planning/readability-120.md)、
+  [readability-120-baseline.tsv](../../docs/planning/readability-120-baseline.tsv)；
+  交叉引用 [dogfooding §3.8.2](../../docs/planning/dogfooding.md#382-120-列规则与基线sh-123-s1a2026-11-29)。
+- 实测（HEAD `cccb4c3a`，`code` 口径 = 排除每文件第 1 行 banner）：
+  `bootstrap/ct-ast/Symbols.c` **76**（`all` 77）、`EmitExpr.c` **171**（`all` 172）；
+  全部生成 C **2,956**（`.c` 2,882 + `.h` 74），`target` 只降不升。
+- 口径差异：本 issue 与 card §7.1 写的 `54 / 159` 是更早的引用值；本分支历史提交
+  （`981f2ee9`、`233727d5`、`cbdf359c`）的 `Symbols.c` 已是 75–76 行、`EmitExpr.c`
+  170–172 行，按较严的实测 **76 / 171** 冻结（与 card §6 E-V3-9b 的 REV 结论一致），
+  不把 54/159 当作可达目标。
+- 生成 C 未变（未动 `selfhost`，未重生成 seed）；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25。

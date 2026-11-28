@@ -210,6 +210,14 @@ awk 'NR>1 && length>120' bootstrap/ct-ast/EmitExpr.c | wc -l
 **REV 的评审结论写在 `docs/reviews/`**（评审报告/状态词归 REV），本节只记录计数与指针；
 `card §6` 的 E-V3-9b 状态由 REV 结论 + EDITOR 落。
 
+### 3.8.2 120 列规则与基线（SH-123-S1a，2026-11-29）
+
+规则与逐文件快照移入 [readability-120](readability-120.md) + [baseline TSV](readability-120-baseline.tsv)。
+`code` 口径（`awk 'NR>1 && length>120'`，排除每文件第 1 行 banner）下，`Symbols.c` / `EmitExpr.c`
+冻结为 **76 / 171**（`all` 77 / 172）；全部生成 C 为 **2,956**（`.c` 2,882 + `.h` 74），
+`target` 只降不升。issue 与 card §7.1 的 `54 / 159` 是更早的引用值，本 HEAD 实测不可达，
+差异登记在 SH-123 处置段。
+
 ## 4 非目标
 
 - 不把 Arena 节点池改成 ADT（D32 布局与性能契约不动）；
