@@ -85,6 +85,12 @@ jobs:
           run_case q9_ref_out 50_ref_out "2 3 4"
           run_case q9_box_new 52_box_new "4 4"
 
+      # SH-125: an install has to hand back a working compiler -- including the
+      # built-in layer (String / Vec / ...) -- from a clean `git archive` copy,
+      # and it has to work from a directory outside the source tree.
+      - name: installer acceptance (SH-125)
+        run: bash selfhost/check-install.sh
+
       - name: failure summary
         if: failure()
         run: |

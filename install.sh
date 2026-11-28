@@ -58,6 +58,10 @@ say()  { printf '==> %s\n' "$*"; }
 warn() { printf 'install.sh: warning: %s\n' "$*" >&2; }
 die()  { printf 'install.sh: error: %s\n' "$*" >&2; exit 1; }
 
+# A relative --prefix must be resolved against where the user ran the script,
+# not against the source tree we cd into later.
+start_dir=$(pwd) || die "cannot determine the working directory"
+
 work=$(mktemp -d "${TMPDIR:-/tmp}/ct-install.XXXXXX") || die "cannot create a temporary directory"
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
@@ -118,6 +122,13 @@ say "building ct from the bundled seed (bootstrap/ct-ast)"
 # --- 4. install ----------------------------------------------------------------
 
 prefix=${prefix%/}
+# The installed launcher embeds its own payload and layer paths, so the prefix
+# must be absolute: a relative `--prefix bin` would otherwise bake a path that
+# only resolves from the directory you happened to install from.
+case "$prefix" in
+    /*) ;;
+    *) prefix="$start_dir/$prefix" ;;
+esac
 [ -d "$src/lib/core" ] || die "'$src' carries no lib/core built-in layer"
 mkdir -p "$prefix" || die "cannot create '$prefix'"
 
