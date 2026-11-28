@@ -21,7 +21,7 @@ bad() { echo "FAIL p78/docs: $1" >&2; fail=1; }
 [ -f "$tut" ] || { bad "docs/tutorial.md missing"; exit 1; }
 [ -f "$guide" ] || { bad "docs/package-guide.md missing"; exit 1; }
 
-if grep -q '^### 4\.68 .*`ref`.*`out`' "$spec"; then
+if grep -q '^## 4\.68 .*`ref`.*`out`' "$spec"; then
     ok "spec has the ref/out section (4.68)"
 else
     bad "spec section 4.68 (ref/out) missing"

@@ -38,7 +38,7 @@ tut=docs/tutorial.md
 pat=docs/patterns.md
 
 # ---- the required sections (J-2) -------------------------------------------
-for sec in "^### 4\\.68 " "^### 4\\.69 " "^### 4\\.70 " "^### 4\\.71 " "^### 4\\.73 "; do
+for sec in "^## 4\\.68 " "^## 4\\.69 " "^## 4\\.70 " "^## 4\\.71 " "^## 4\\.73 "; do
     if ! grep -qE "$sec" "$root/$spec"; then
         echo "FAIL p84audit: language-spec is missing $sec" >&2
         fail=1

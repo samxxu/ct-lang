@@ -25,7 +25,7 @@ metrics=docs/design/p87_metrics.md
 dogfood=docs/design/p87_dogfood.md
 
 # ---- 1) the spec section -------------------------------------------------
-need "$spec" "### 4.74 解析器/检查器的判别式切片（v0-PH-87，实现内部）"
+need "$spec" "## 4.74 解析器/检查器的判别式切片（v0-PH-87，实现内部）"
 need "$spec" "ctype_*"
 need "$spec" "tc_expr_*"
 need "$spec" "battle/p87-kind-match"

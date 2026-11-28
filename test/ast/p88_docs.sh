@@ -25,7 +25,7 @@ metrics=docs/history/p88_metrics.md
 evidence=docs/history/v1-pre-evidence.md
 
 # ---- 1) the spec section -------------------------------------------------
-need "$spec" "### 4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）"
+need "$spec" "## 4.75 发射器的判别式切片与自举不动点轮数（v0-PH-88，实现内部）"
 need "$spec" "em_node_*"
 need "$spec" "em_expr_*"
 need "$spec" "76"

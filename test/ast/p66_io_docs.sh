@@ -12,7 +12,7 @@ need() {   # need <file> <needle>
     fi
 }
 
-need docs/language-spec.md "### 4.67"
+need docs/language-spec.md "## 4.67"
 need docs/language-spec.md "按直接调用补头"
 need docs/language-spec.md "syslog"
 need docs/package-guide.md "按直接调用补头"

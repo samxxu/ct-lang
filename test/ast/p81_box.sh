@@ -182,7 +182,7 @@ if grep -q 'v1\.2\.0' README.md && grep -q 'v1\.2\.0' docs/README.md; then
 else
     bad "README version"
 fi
-if grep -q '^### 4\.71 .*Box<T>' docs/language-spec.md; then
+if grep -q '^## 4\.71 .*Box<T>' docs/language-spec.md; then
     ok "spec has the Box<T>/new section (4.71)"
 else
     bad "spec section 4.71 missing"

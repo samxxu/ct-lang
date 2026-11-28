@@ -18,7 +18,7 @@ bad() { echo "FAIL p79/docs: $1" >&2; fail=1; }
 [ -f "$spec" ] || { bad "docs/language-spec.md missing"; exit 1; }
 [ -f "$guide" ] || { bad "docs/package-guide.md missing"; exit 1; }
 
-if grep -q '^### 4\.69 .*切片.*`T\[\]`' "$spec"; then
+if grep -q '^## 4\.69 .*切片.*`T\[\]`' "$spec"; then
     ok "spec has the slice section (4.69)"
 else
     bad "spec section 4.69 (T[] slices) missing"

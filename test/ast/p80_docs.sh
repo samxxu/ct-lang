@@ -37,7 +37,7 @@ fi
 
 spec=docs/language-spec.md
 [ -f "$spec" ] || { bad "docs/language-spec.md missing"; exit 1; }
-if grep -q '^### 4\.70 .*`String` / `Str`' "$spec"; then
+if grep -q '^## 4\.70 .*`String` / `Str`' "$spec"; then
     ok "spec has the String/Str section (4.70)"
 else
     bad "spec section 4.70 missing"

@@ -50,7 +50,7 @@ fi
 
 spec=docs/language-spec.md
 [ -f "$spec" ] || { bad "$spec missing"; exit 1; }
-if grep -q '^### 4\.72 ' "$spec"; then
+if grep -q '^## 4\.72 ' "$spec"; then
     ok "spec has the leak-guard section (4.72)"
 else
     bad "spec section 4.72 missing"
