@@ -1,6 +1,6 @@
 # 附录：C Interop Semantics Matrix（DOC-92）
 
-> 中文
+> 中文 · [English](c-interop-semantics-matrix.en.md)
 >
 > 本文是 [guide-for-c-programmers](guide-for-c-programmers.md) 的附录（g4 拆分，guide §10 有入口），
 > **不是平行规范**：它只做索引与判定，语义仍以 [language-spec](language-spec.md) 的节号为准。

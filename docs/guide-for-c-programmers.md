@@ -1,6 +1,6 @@
 # 给 C 程序员的 Ct 内存指引
 
-> 中文
+> 中文 · [English](guide-for-c-programmers.en.md)
 >
 > **适用版本**：当前主线 **ct-ast**（版本号见 `ct -v`）。
 >

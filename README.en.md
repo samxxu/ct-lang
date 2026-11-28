@@ -61,7 +61,7 @@ int main(void)
 ```
 
 `ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!`. Next read
-[tutorial（中文）](docs/tutorial.md) and [examples/README（中文）](examples/README.md).
+[tutorial](docs/tutorial.en.md) and [examples/README（中文）](examples/README.md).
 
 ## 3. What you get
 
@@ -165,9 +165,9 @@ int main(void)
 | Document | Content | When to read |
 | --- | --- | --- |
 | [docs/README.md（中文）](docs/README.md) | Index and reading paths for every document | You cannot find the right page |
-| [tutorial（中文）](docs/tutorial.md) | Install → first program → traits → interface polymorphism → modules → memory → `map` → `std`; command reference and pitfalls | First time |
+| [tutorial](docs/tutorial.en.md) | Install → first program → traits → interface polymorphism → modules → memory → `map` → `std`; command reference and pitfalls | First time |
 | [language-spec（中文）](docs/language-spec.md) | `.ct` grammar, lowering rules, naming contract, capacity limits and non-goals | What C is generated |
-| [guide-for-c-programmers（中文）](docs/guide-for-c-programmers.md) / [idioms（中文）](docs/idioms.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
+| [guide-for-c-programmers](docs/guide-for-c-programmers.en.md) / [idioms（中文）](docs/idioms.md) / [patterns（中文）](docs/patterns.md) | C migration model, idiom priority, design-pattern recipes | Migrating from C, choosing idioms |
 | [memory-guide（中文）](docs/memory-guide.md) / [glossary（中文）](docs/glossary.md) / [std-catalog（中文）](docs/std-catalog.md) | Memory practice; terminology; `std` module entries | Escape hatches, terms, stdlib |
 | [diagnostics/codes.md（中文）](docs/diagnostics/codes.md) | Stable diagnostic-code registry shared by text and JSON | IDE / CI integration |
 
@@ -188,7 +188,7 @@ boundary explicitly justified**. The C boundary is `strict` by default: `.ct` / 
 `#include`, use `#ct-raw` / `extern`, or functional macros directly; the exits are a `<base>.shim.h` or a
 `.m.ct` unit. Packages set `c-boundary` in `ct.pkg`; the CLI flag is `--c-boundary=strict|allow`.
 Details: [c-shim-contract（中文）](docs/c-shim-contract.md) and
-[c-interop-semantics-matrix（中文）](docs/c-interop-semantics-matrix.md).
+[c-interop-semantics-matrix](docs/c-interop-semantics-matrix.en.md).
 
 | Position | Ordinary Ct (default) | C boundary (pointers required) |
 | --- | --- | --- |
