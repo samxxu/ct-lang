@@ -96,7 +96,6 @@
 #define MAX_INCDIRS 16
 #define MAX_FLAGS  1024                 /* accumulated --cflags / --ldflags */
 #define MAX_CMD    8192                 /* one composed cc command line */
-#define MAX_KEY    768                  /* one unit's incremental-cache key */
 #define T_ID     1
 #define T_PUNCT  4
 #define T_PP     5

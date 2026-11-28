@@ -16,7 +16,6 @@
 #line 1 "selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct"
 #include <stdio.h>
 #include <string.h>
-#define MAX_TEXT 160
 #define N_ADTCTOR 81
 #define T_ID 1
 #define T_PUNCT 4

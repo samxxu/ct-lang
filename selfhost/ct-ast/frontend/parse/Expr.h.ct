@@ -81,7 +81,6 @@ import frontend::parse::ExprStaticType;
    The table is `MAX_CALLS * sizeof(struct Call)`, so this costs ~320 KiB in
    BSS, not a product change. */
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 /* Phase 32 S7: the argument start positions of the call being parsed. The
    array is a stack: a nested call appends after its parent's frame.

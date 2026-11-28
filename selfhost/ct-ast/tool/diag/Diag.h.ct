@@ -20,7 +20,6 @@
 import runtime::text::Intern;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT     160
 #define TEXT_LIMIT   65536              /* S1a-0 C2l: formal text / path bound */
 #define MAX_ERRORS   20                 /* recovery cap: past this the compiler stops */
 #define MAX_WARNINGS 32

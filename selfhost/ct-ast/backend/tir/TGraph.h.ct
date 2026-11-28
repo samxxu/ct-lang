@@ -37,7 +37,6 @@ import frontend::sym::Symbols;
 import frontend::sym::Symbols::StructInst as StructInst;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define CAP_LIMIT 65536
 #define NODE_LIMIT 16777216
 
 namespace backend::tir;

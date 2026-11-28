@@ -54,7 +54,6 @@
 #define B_SHR 18
 #define B_SUB 2
 #define B_XOR 14
-#define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 #define MAX_ARG_POS 32
 #define MAX_TEXT 160

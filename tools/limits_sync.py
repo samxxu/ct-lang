@@ -113,8 +113,16 @@ def check(root):
                           % (rel, linenos[0], name, len(linenos)))
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        refs = len(re.findall(r"\b%s\b" % re.escape(name), text))
-        if refs == len(linenos):
+        # Count only code references: the definition line itself and any
+        # mention inside a comment or string do not make a mirror live.
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from p85_inventory import blank
+            code = blank(text)
+        except Exception:
+            code = text
+        refs = len(re.findall(r"\b%s\b" % re.escape(name), code)) - len(linenos)
+        if refs <= 0:
             errors.append("%s:%d: %s is defined but never used"
                           " (delete the dead mirror)" % (rel, linenos[0], name))
     for name in sorted(caps):

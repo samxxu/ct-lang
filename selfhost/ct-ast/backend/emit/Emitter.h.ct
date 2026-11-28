@@ -81,14 +81,10 @@ import backend::lir::LModule::LModulePlan as LModulePlan;
    through getters. */
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT   160
-#define MAX_HOISTS 4
 /* Phase 30: the receiver block and its `$` / `.name` reference. */
 #define N_MATSEQ 73
 #define N_INTO 63
 #define N_INTO_SELF 64
-#define MAX_INTOS 4
-#define MAX_PARAMS 16
 
 /* the node kinds this unit dispatches on (D32: one tag, one dispatch) */
 #define N_PP      2

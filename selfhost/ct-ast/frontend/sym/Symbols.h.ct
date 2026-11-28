@@ -36,13 +36,10 @@ import tool::sh::Sh;
    (build mode shares one symbol table), so this is one cap for the entire
    program, not a per-unit allowance. The table itself is MAX_FUNCS + 64 rows.
    Raised 256 -> 512 when ct-ast hit the 256 ceiling exactly (Phase 54 S0). */
-#define MAX_FUNCS   512
 #define MAX_IMPORT_ALIASES 24
-#define MAX_SCOPE   256
 #define MAX_TYPES   256
 #define MAX_METHODS 64
 #define MAX_TRAITS  64
-#define MAX_STRUCTS 128
 #define MAX_EXPORTED_TYPES 128
 #define MAX_TYPE_ALIASES 64
 #define MAX_GLOBAL_TYPE_ALIASES 256

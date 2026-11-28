@@ -52,7 +52,6 @@ pub struct Limits {
 #define MAX_EXPORTED_TYPES           128
 #define MAX_FIELDS                   64
 #define MAX_FLAGS                    1024
-#define MAX_FUNCS                    512
 #define MAX_GENERIC_INSTS            64
 #define MAX_GLOBAL_TYPE_ALIASES      256
 #define MAX_HOISTS                   4
@@ -60,7 +59,6 @@ pub struct Limits {
 #define MAX_IMPORTS                  32
 #define MAX_INCDIRS                  16
 #define MAX_INDEX_ROWS               1024
-#define MAX_INIT_ITEM                4096
 #define MAX_INIT_TEXT                16384
 #define MAX_INTOS                    4
 #define MAX_KEY                      768
@@ -77,8 +75,6 @@ pub struct Limits {
 #define MAX_PKG_DEPS                 16
 #define MAX_PKG_GITERR               8
 #define MAX_RAW_INIT                 4096
-#define MAX_SCOPE                    256
-#define MAX_STRUCTS                  128
 #define MAX_STRUCT_IMPLS             64
 #define MAX_STRUCT_INSTS             128
 #define MAX_STRUCT_TPARAMS           2

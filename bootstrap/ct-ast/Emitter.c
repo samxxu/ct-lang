@@ -52,13 +52,9 @@
 #define LPS_BOXHELP     17
 #define LPS_ADTLIFE     18
 #define LPS_STRPROTO    19
-#define MAX_TEXT   160
-#define MAX_HOISTS 4
 #define N_MATSEQ 73
 #define N_INTO 63
 #define N_INTO_SELF 64
-#define MAX_INTOS 4
-#define MAX_PARAMS 16
 #define N_PP      2
 #define N_FUNC    3
 #define N_BLOCK   4

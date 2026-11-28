@@ -17,8 +17,6 @@
 #include <string.h>
 #define MAX_RAW_INIT 4096
 #define CAP_LIMIT 65536
-#define MAX_FUNCS 512
-#define MAX_PARAMS 16
 #define MAX_TEXT 160
 #define T_EOF 0
 #define T_ID 1

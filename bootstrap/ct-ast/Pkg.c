@@ -15,7 +15,6 @@
 #include <unistd.h>
 #include <stdarg.h>
 #include "Pkg.shim.h"
-#define MAX_TEXT       160
 #define MAX_LOCK       4096             /* old flat lock text (8 * 512) */
 #define CAP_LIMIT   65536             /* = TEXT_LIMIT; S1a-0 C2d */
 #define MAX_PKG_DEPS   16

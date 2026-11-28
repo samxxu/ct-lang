@@ -29,11 +29,9 @@ import runtime::arena::Arena::NodeKind as NodeKind;
 import frontend::sym::SymbolsTypeText;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT 160
 #define TEXT_LIMIT 65536
 /* one item of a `{ … }` list, and the text it rewrites to (boxing a struct
    operand appends to it); a long string literal makes an item large */
-#define MAX_INIT_ITEM 4096
 #define CAP_LIMIT 65536
 #define MAX_INIT_TEXT 16384
 /* only the node kinds this unit reads; the numbers are the ones the parser

@@ -31,7 +31,6 @@ import tool::diag::Diag;
 import tool::sh::Sh;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT   160
 #define TEXT_LIMIT 65536
 #define MAX_PARAMS 16
 #define CAP_LIMIT 65536

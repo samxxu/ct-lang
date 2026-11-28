@@ -24,7 +24,6 @@ import tool::sh::Sh;
 import tool::pkg::PkgIndex;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define MAX_TEXT       160
 #define MAX_LOCK       4096             /* old flat lock text (8 * 512) */
 /* S1a-0 C2d: the formal bound for the lock text (doubling stops here). */
 #define CAP_LIMIT   65536             /* = TEXT_LIMIT; S1a-0 C2d */

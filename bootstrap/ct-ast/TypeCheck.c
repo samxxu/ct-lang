@@ -14,9 +14,7 @@
 #line 1 "selfhost/ct-ast/frontend/type/TypeCheck.h.ct"
 #include <stdio.h>
 #include <string.h>
-#define MAX_TEXT 160
 #define TEXT_LIMIT 65536
-#define MAX_INIT_ITEM 4096
 #define CAP_LIMIT 65536
 #define MAX_INIT_TEXT 16384
 #define N_CALL   7
