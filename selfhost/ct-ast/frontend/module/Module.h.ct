@@ -4421,6 +4421,18 @@ impl ModuleOps for Module {
            `-I <outdir>` alone, without a second include root per shim
            directory. Ambiguous bases were rejected by `ct_shim_ambiguity`
            above, so the flat copy cannot collide. */
+        {
+            /* D-036 D3.2: a consumer's map prologue includes the layer's own
+               shim (`Str.shim.h`). The layer unit may be dead by the semantic
+               graph, but the shim is then still part of the product; copy it
+               whenever a built-in mapping is active, so the tree stays
+               self-contained without a second include root. */
+            int bui, bmap_active = 0;
+            for (bui = 0; bui < self->nbuiltin; bui++) {
+                int bu = self->builtin_units[bui];
+                if (self->units[bu].is_map && self->units[bu].builtin_map_used)
+                    bmap_active = 1;
+            }
         for (u = 0; u < self->nunits; u++) {
             FILE *sf;
             FILE *df;
@@ -4429,8 +4441,10 @@ impl ModuleOps for Module {
             size_t got;
             if (!self->units[u].has_shim || !self->units[u].shim_h) continue;
             /* A dead built-in unit has no `.c`/`.h` in the product, so its
-               shim is not part of the product either. */
-            if (self->is_builtin_unit(u) && !self->builtin_live_for(u)) continue;
+               shim is not part of the product either -- unless a built-in
+               mapping's prologue names it. */
+            if (self->is_builtin_unit(u) && !self->builtin_live_for(u)
+                && !bmap_active) continue;
             sf = fopen(self->units[u].shim_h, "rb");
             if (!sf) continue;              /* discovery already stat()ed it */
             dst = tool::sh::ct_scratch_fmt("%s/%s.shim.h", self->outdir,
@@ -4449,6 +4463,7 @@ impl ModuleOps for Module {
             }
             fclose(sf);
             if (fclose(df) != 0) return 1;
+        }
         }
         {
             /* SH-79: the model/map describe the entry unit, not whatever unit

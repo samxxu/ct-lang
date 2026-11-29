@@ -2869,38 +2869,48 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         }
         free(key);
     }
-    for (u = 0; u < _self->nunits; u++) {
-        FILE * sf;
-        FILE * df;
-        char * dst;
-        char sbuf[4096];
-        size_t got;
-        if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
-            continue;
-        }
-        if ((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u)))) {
-            continue;
-        }
-        sf = fopen(_self->units[u].shim_h, "rb");
-        if ((!sf)) {
-            continue;
-        }
-        dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[u].base);
-        df = fopen(dst, "wb");
-        if ((!df)) {
-            fclose(sf);
-            return 1;
-        }
-        while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
-            if (fwrite(sbuf, 1, got, df) != got) {
-                fclose(sf);
-                fclose(df);
-                return 1;
+{
+        int bui;
+        int bmap_active = 0;
+        for (bui = 0; bui < _self->nbuiltin; bui++) {
+            int bu = _self->builtin_units[bui];
+            if ((_self->units[bu].is_map && _self->units[bu].builtin_map_used)) {
+                bmap_active = 1;
             }
         }
-        fclose(sf);
-        if (fclose(df) != 0) {
-            return 1;
+        for (u = 0; u < _self->nunits; u++) {
+            FILE * sf;
+            FILE * df;
+            char * dst;
+            char sbuf[4096];
+            size_t got;
+            if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
+                continue;
+            }
+            if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u))) && (!bmap_active))) {
+                continue;
+            }
+            sf = fopen(_self->units[u].shim_h, "rb");
+            if ((!sf)) {
+                continue;
+            }
+            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[u].base);
+            df = fopen(dst, "wb");
+            if ((!df)) {
+                fclose(sf);
+                return 1;
+            }
+            while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
+                if (fwrite(sbuf, 1, got, df) != got) {
+                    fclose(sf);
+                    fclose(df);
+                    return 1;
+                }
+            }
+            fclose(sf);
+            if (fclose(df) != 0) {
+                return 1;
+            }
         }
     }
 {
