@@ -12,6 +12,12 @@
 > `ct-linux-x64.tar.gz` + `.sha256` 已上传 GitHub release；收口证据见
 > [v1-PH-0 §6](../phases/v1-PH-0/card.md)；新 MAJOR 签字见 D-027。
 
+## 0.1 v1.3（Q-7，2026-11-29 追加）
+
+`v1-PH-3` 只承接 Q-7：把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`。
+它是架构债，不改用户语法/ABI/诊断；唯一成功判据是生成 C 逐字节不变。前置 `v1.2.0` tag。
+见 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [D-033](../decisions/D-033.md)。
+
 ## 0. 一句话
 
 v1.0 = AST-only + 去掉旧管线 + B 检查器可用（opt-in）；v1.1 = 先用新语法重写 ct-ast 自身，

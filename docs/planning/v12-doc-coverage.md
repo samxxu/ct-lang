@@ -17,7 +17,7 @@
 | # | 偏差 | 处置 |
 | --- | --- | --- |
 | D1 | issue 写“matrix 27 行”，当前文件是 **28 行**（#28 `U16String` / `U16Str` 在本轮前已补） | 本表按 28 行覆盖；不影响 feature 面 |
-| D2 | issue 写“D-028…D-034”，仓库中 **D-033 号空**（无 `docs/decisions/D-033.md`） | 按实际 6 份 ADR 覆盖；D-033 不虚构 |
+| D2 | issue 写“D-028…D-034”；D-033 **已于 2026-11-29 accepted**，不再号空 | 按实际 ADR 覆盖；D-033 计入（发射器拼写表，v1-PH-3） |
 | D3 | tutorial 未覆盖函子、常量键折叠、固有下标协议；接口值下标只有 §6.1 | 结论记 `薄`，逐条写“tutorial 无专节，DOC-102 跟进”；本轮不改 tutorial |
 | D4 | C ABI、`ct.lock`、诊断码、CLI、容量上限、内部 IR 没有 example 目录 | 结论记 `降档`，替代表证列 `test/ast/*` 或 package-guide |
 | D5 | 47 码中 10 个 `E-IR-*` 是内部 TIR/LIR 校验码，spec 不描述用户可见语法 | 结论记 `降档`（非语言面） |
@@ -110,7 +110,7 @@
 | [D-030](../decisions/D-030.md) | `Str` / `String` stdout | §4.78 | [48_string_steps](../../examples/48_string_steps) | §22.1 | 有 |
 | [D-031](../decisions/D-031.md) | 常量键折叠 | §4.79 | [70_const_key_fold](../../examples/70_const_key_fold) | —（无专节） | 薄：tutorial 降档 |
 | [D-032](../decisions/D-032.md) | 包根 manifest 覆盖子树 | §4.66、§4.67 | [55_c_boundary_shim](../../examples/55_c_boundary_shim) | §9.2、§9.3 | 有 |
-| D-033 | —（号空，未立项） | — | — | — | 降档：不存在，不虚构 |
+| [D-033](../decisions/D-033.md) | 发射器拼写表迁 `LModulePlan` | —（架构债，无用户语法） | — | — | 已签收；v1-PH-3 / v1.3.0 |
 | [D-034](../decisions/D-034.md) | 接口值下标 | §4.80 | [71_iface_subscript](../../examples/71_iface_subscript) | §6.1 | 有 |
 
 ## 5 诊断码 47 个覆盖

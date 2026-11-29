@@ -179,7 +179,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-4 | D032-C1 实施 M3（lib/core 8 个 shim 退场，含 utf16 子树） | **已完成**（`653dec09`，8 → 0；seed 5 → 3；REQ 验收见下） | DEV | Q-3 | 同上 |
 | Q-5 | S8B-REM-1 R1/R2（Pkg 2 处、Symbols 17 处） | **已完成**（`6ba2a627`、`1d93fd77`） | DEV | 无 | [S8B 施工卡](../../design/s8b-remaining-construction.md)、[审计表](../../design/s8b-rem-audit.tsv) |
 | Q-6 | S8B-REM-1 R3/R4（取值 API、lock 字段）与 R5–R7（三大表）、R8（判别式） | **已完成**（R3 `e23338db`、R4 `75fcb698`、R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5`、R8 `bd252782`；realloc 96→87） | DEV | **无**（R1/R2 审计已由 REQ 复核；c/d 类由 DEV 自判，REQ 事后验收） | 同上 §3、[审计表](../../design/s8b-rem-audit.tsv) |
-| Q-7 | S8「拼写表迁 `LModulePlan`」 | **ADR 已无条件签收**（`D-033` `accepted`，`23eaab8d`）；实施待开，排 tag 后技术债批 | ARCH 起草（已完成）→ **EDITOR 签收（已完成）** → REQ 排实施切片 → DEV | 无（实施前置 S8B R8 已完成） | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
+| Q-7 | S8「拼写表迁 `LModulePlan`」 | **ADR 已无条件签收**（`D-033` `accepted`，`23eaab8d`）；实施排 `v1-PH-3`（v1.3.0） | ARCH 起草（已完成）→ **EDITOR 签收（已完成）** → REQ 排实施切片 → DEV | 无（实施前置 S8B R8 已完成） | [D-033](../../decisions/D-033.md)、[REQ-SPELL-1](../../planning/requirements-pool.md)、差异清单 §3d |
 | Q-8 | I2 接口值下标（两阶段） | **已完成**（I2-1…I2-5 已落；REQ 验收 2026-11-28 通过；余 REV 报告入库与 EDITOR 状态） | ARCH 起草 `D-034`（已 accepted）→ EDITOR 签收 → REQ 排期 → DEV（已交付） | 施工卡 [I2-C1](../../design/i2-interface-subscript-construction.md) §9；起草输入见 [D-034 输入包](../../design/i2-d034-drafting-input.md) | [REQ-I2-1](../../planning/requirements-pool.md)、[RFC 评估 §3.1](../../reviews/2026-11-27-indexable-rfc-evaluation.md) |
 | Q-9 | dist 产物冒烟 | **已完成**（`0911029a`；本地方案 B 复跑通过，见下注） | DEV（CI/构建） | 无 | 卡 §7.3；口径见本节末注 |
 | Q-10 | `v1.2.0` annotated tag + release | 待开（仅所有者） | 所有者 | 收口提交已推送；§7.5 五项校验 | 卡 §7.5 |
@@ -196,7 +196,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-21 | **LANG-33**：`CharStr` 迁入 `lib/core`（内置层宿主映射） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-036` → EDITOR 签 → DEV S1–S3 → REV → STD 0.21.0 | 无（编译器的 B1/B2 阻碍在本项内修） | [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
-> （窗口已由 I1/I2 占满）；建议放在 `v1.2.0` tag 之后的技术债批，不单独立版本。三步：
+> （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
 > ① 阶段 0（可立即并行、不占 DEV）ARCH 起草 `D-033`，定拼写表字段、不变量、作用域与
 > "生成 C 逐字节不变"判据，**EDITOR 签收**后由 REQ 排期（ARCH 不得缺位，不再由 REQ/DEV 代笔）；
 > 与 `D-034` 同批以减少往返；② 阶段 1 DEV 在 S8B-REM-1 R8 之后开工，切片为
@@ -213,7 +213,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 现等 **EDITOR 签收**。ARCH 实测推翻了一个旧口径：三条路径里只有 `write_abi_header` 有 13 处直接
 > `sym->`；`emit_adt_life_defs` 与 `emit_map_prologues` 是 **0 处直接读取**，经 `ct_adts` 等共享 helper
 > 间接取字面量——所以 S3/S4 的工作量在 helper 的入参改造，不在函数体替换。
-> 「与 `D-034` 同批」的机会已随 D-034 accepted 消失；本条仍不进 1.2 窗口，实施排 tag 后技术债批。
+> 「与 `D-034` 同批」的机会已随 D-034 accepted 消失；本条仍不进 1.2 窗口，实施排 `v1-PH-3`（v1.3.0）。
 >
 > **Q-8 排期口径（2026-11-28）**：完整排期表见 [I2-C1 §9](../../design/i2-interface-subscript-construction.md)。
 > 前置链：`D-034`（ARCH 起草）→ **EDITOR 签收** → REQ 排期 → **I2-1 语法位 → I2-2 只读解析检查
@@ -310,7 +310,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 4. I2（Q-8）：**已完成**——I2-1…I2-5 全部落地（契约 `f8d180d0`、errata `1a9ecf5c`），
    REQ 验收 2026-11-28 通过；余 **REV 报告入库与 EDITOR 状态**，DEV 侧无剩余动作；
 5. Q-7（拼写表）：**不进 1.2**，`D-033` 由 ARCH 起草、EDITOR 签收（与 `D-034` 同批更省往返）；
-   实施排在 S8B R8 之后、`v1.2.0` tag 后的技术债批，见本节 Q-7 注；
+   实施排在 S8B R8 之后、`v1-PH-3`（v1.3.0），见本节 Q-7 注；
 6. REQ 的 spec / c-shim-contract 同步（M3 后）与 REV 的复核都**不进 DEV 前置**。
 
 ## 13 `v1.2.0` 发版就绪清单（REQ，2026-11-28）
@@ -358,7 +358,7 @@ D2（推送）、D3（所有者手工 tag）**；C7–C13 已全部闭；B6（CI
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
-Q-7（`D-033`）按裁定在 1.2 之后，不进本清单。
+Q-7（`D-033`）按裁定在 1.2 之后，排 `v1-PH-3`（v1.3.0），不进本清单。
 
 ## 14 追加收口记录（2026-11-28，I1 / I2）
 
@@ -374,4 +374,4 @@ Q-7（`D-033`）按裁定在 1.2 之后，不进本清单。
 | 门禁复跑（I2 后） | — | `check-goldens-ast` 25/25、`check-seed` 两轮、`check-warnings` 635/0、`test/ir` 84 语料/15 checks、`check-docs` OK；`check-ast` 1780/0（REV） |
 
 **未闭（截至本节）**：`E-V3-9b` 已完成（条件通过，卡状态与 roadmap 已转 ✅）；dist 重出（D1）、
-推送（D2）、所有者手工 tag（D3）；CI 首绿（B6）。Q-7 / `D-033` 按裁定在 1.2 之后。
+推送（D2）、所有者手工 tag（D3）；CI 首绿（B6）。Q-7 / `D-033` 按裁定在 1.2 之后，排 `v1-PH-3`（v1.3.0）。
