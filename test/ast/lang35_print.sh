@@ -223,5 +223,86 @@ else
     fi
 fi
 
+# ---- S3: full matrix, `%` interpretation, NUL truncation, one notice ------
+# Compile mode (single C) keeps the fixture independent of import spelling and
+# exercises the literal receiver path as well.
+cat >"$work/s3.ct" <<'CT'
+int main(void) {
+    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
+    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
+    s.println("Tom", 31, 1234567890L);
+    o.println("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222".println("Tom", 31, 1234567890L);
+
+    Str z = "zero";
+    String zo = "zero";
+    z.println();
+    zo.println();
+    "zero".println();
+
+    Str fa = "A%d";
+    String fb = "B%d";
+    fa.print(1);
+    "|".print();
+    fb.print(2);
+    "|".print();
+    "C%d".print(3);
+    "\n".print();
+
+    "100%%".println();
+    "100%".println();
+
+    Str nul = "a\0b";
+    String onul = "a\0b";
+    nul.println();
+    onul.println();
+    "a\0b".println();
+    return 0;
+}
+CT
+if ! ( cd "$work" && "$CT" compile s3.ct -o s3.c ) >"$work/s3.log" 2>&1; then
+    bad "S3 compile" "$(head -3 "$work/s3.log" | tr '\n' ' ')"
+elif ! "$cc" -std=c99 "$work/s3.c" -o "$work/s3.bin" 2>"$work/s3.cc"; then
+    bad "S3 cc" "$(head -3 "$work/s3.cc" | tr '\n' ' ')"
+elif ! "$work/s3.bin" >"$work/s3.out" 2>"$work/s3.err"; then
+    bad "S3 run" "exit $? $(head -2 "$work/s3.err")"
+else
+    # C's own `printf("100%")` is the parity oracle for the bare percent.
+    cat >"$work/pct.c" <<'C'
+#include <stdio.h>
+int main(void) { printf("100%"); return 0; }
+C
+    if ! "$cc" -std=c99 "$work/pct.c" -o "$work/pct.bin" 2>"$work/pct.cc" \
+       || ! "$work/pct.bin" >"$work/pct.out" 2>&1; then
+        bad "S3 percent oracle" "$(head -2 "$work/pct.cc" "$work/pct.out" 2>/dev/null | tr '\n' ' ')"
+    else
+        {
+            printf '%s\n' \
+                'Tom|31|1234567890|%|héllo→' \
+                'Tom|31|1234567890|%|héllo→' \
+                'Tom|31|1234567890|%|héllo→' \
+                'zero' 'zero' 'zero' \
+                'A1|B2|C3' \
+                '100%'
+            cat "$work/pct.out"
+            printf '\n'
+            printf 'a\na\na\n'
+        } >"$work/s3.expected"
+        if cmp -s "$work/s3.expected" "$work/s3.out"; then
+            ok "S3: three types x zero/%s/%d/%%/mixed/UTF-8, % and NUL match C"
+        else
+            bad "S3 bytes" "$(diff <(od -An -c "$work/s3.expected") <(od -An -c "$work/s3.out") | head -10 | tr '\n' ' ')"
+        fi
+    fi
+    nprint=$(grep -c "warning: the '\.\.\.' arguments of 'print' are passed through unchecked" "$work/s3.log" || true)
+    nprintln=$(grep -c "warning: the '\.\.\.' arguments of 'println' are passed through unchecked" "$work/s3.log" || true)
+    ntotal=$(grep -c "warning: the '\.\.\.' arguments of" "$work/s3.log" || true)
+    if [ "$nprint" = "1" ] && [ "$nprintln" = "1" ] && [ "$ntotal" = "2" ]; then
+        ok "S3: one D035-W1 notice per method (CharStr recipe stays silent)"
+    else
+        bad "S3 warning count" "print=$nprint println=$nprintln total=$ntotal (want 1/1/2)"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
 exit "$fail"
