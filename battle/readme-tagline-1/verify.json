@@ -1,0 +1,114 @@
+{
+  "battle": "readme-tagline-1",
+  "head": "5d32431b",
+  "environment": {
+    "os": "Darwin arm64 / macOS (current review host)",
+    "cc": "Apple clang (system cc)",
+    "binary": "ct v1.2.0 (current main review)",
+    "date": "2026-11-30T02:20:00+08:00"
+  },
+  "rounds": 1,
+  "evidence": [
+    {
+      "id": "V1",
+      "side": "both",
+      "ref": "question.md#争点 / claim.md#E1",
+      "command": "sed -n '1,12p' README.md",
+      "exit": 0,
+      "output": "# Ct — C with Traits 编译器\n\n> **v1.2.0** · 中文 · [English](README.en.md)\n\n**Ct** 是一个 **source-to-source 编译器**：……",
+      "reproduced": true,
+      "note": "当前首屏事实：标题已给 Ct/C with Traits，L6 才是 source-to-source，L9 才出现不超集。"
+    },
+    {
+      "id": "V2",
+      "side": "both",
+      "ref": "counter.md#E1",
+      "command": "grep -n 'way to write' README.md README.en.md; echo exit=$?",
+      "exit": 1,
+      "output": "exit=1",
+      "reproduced": true,
+      "note": "B 的口号在现有 README / 英文镜像中零命中；它是新增品牌句，不是既有正文事实。"
+    },
+    {
+      "id": "V3",
+      "side": "both",
+      "ref": "README.md:9 / README.md:242",
+      "command": "grep -n '不再自称 C 超集\\|source-to-source 编译器' README.md",
+      "exit": 0,
+      "output": "6:**Ct** 是一个 **source-to-source 编译器**：……\n9:Ct 自 v1.0 起**不再自称 C 超集**……",
+      "reproduced": true,
+      "note": "‘still C’ 必须受 L9 的不超集口径约束；口号不能单独承担该断言。"
+    },
+    {
+      "id": "V4",
+      "side": "both",
+      "ref": "README.md:6 / README.en.md:10",
+      "command": "python3 test/docs/check-docs.py | tail -1",
+      "exit": 0,
+      "output": "check-docs: OK",
+      "reproduced": true,
+      "note": "现有文档门禁基线；口号变更不新增链接/片段时应保持 OK。"
+    }
+  ],
+  "anchors": [
+    {
+      "file": "README.md",
+      "line": 2
+    },
+    {
+      "file": "README.md",
+      "line": 6
+    },
+    {
+      "file": "README.md",
+      "line": 9
+    },
+    {
+      "file": "README.md",
+      "line": 242
+    },
+    {
+      "file": "docs/reviews/2026-11-30-readme-review.md",
+      "line": 110
+    }
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "result": "见 verdict",
+      "evidence": [
+        "V3",
+        "V4"
+      ]
+    },
+    {
+      "id": "J-2",
+      "result": "见 verdict",
+      "evidence": [
+        "V1"
+      ]
+    },
+    {
+      "id": "J-3",
+      "result": "见 verdict",
+      "evidence": [
+        "V1"
+      ]
+    },
+    {
+      "id": "J-4",
+      "result": "见 verdict",
+      "evidence": [
+        "V1"
+      ]
+    },
+    {
+      "id": "J-5",
+      "result": "见 verdict",
+      "evidence": [
+        "V2",
+        "V4"
+      ]
+    }
+  ]
+}
