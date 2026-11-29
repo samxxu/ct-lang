@@ -601,6 +601,9 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     m->is_static = 1;
     m->type_host = 1;
     m->is_binding = 1;
+    m->is_builtin = 0;
+    m->shadowed = 0;
+    m->used = 0;
     m->path = runtime_text_ct_intern(_self->sup->mem->path);
     if ((!m->path)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -626,6 +629,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     b->direct = 0;
     b->recv = 1;
     b->variadic = 0;
+    b->shadowed = 0;
     b->wrapper = runtime_text_ct_intern("");
     if ((!b->wrapper)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -907,6 +911,9 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
     m->ns_host = ns_host;
     m->is_static = is_static;
     m->type_host = type_host;
+    m->is_builtin = 0;
+    m->shadowed = 0;
+    m->used = 0;
     m->host_type = runtime_text_ct_intern(host_type);
     if ((!m->host_type)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -924,6 +931,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
         }
         b = (&m->b[m->nb]);
         b->line = _self->lex->tokline;
+        b->shadowed = 0;
         if (_self->lex->tok != T_ID) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a method name");
         }

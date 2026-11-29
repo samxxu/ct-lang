@@ -174,6 +174,7 @@ struct frontend_module_MapBind {
     int * uses;
     int * sizeofs;
     int variadic;
+    int shadowed;
     int line;
 };
 struct frontend_module_MapTable {
@@ -194,6 +195,8 @@ struct frontend_module_MapTable {
     int line;
     int unit;
     int is_builtin;
+    int shadowed;
+    int used;
     const char * path;
 };
 

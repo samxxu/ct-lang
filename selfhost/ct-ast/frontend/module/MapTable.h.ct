@@ -34,6 +34,12 @@ pub struct MapBind {
     int *uses;                      /* evaluation occurrences of each parameter in the recipe */
     int *sizeofs;                   /* `sizeof p` occurrences (not evaluated) */
     int  variadic;                  /* 1 when the binding list ends in `...` (static only) */
+    /* D-036 D4.6: this binding's host key + method are also bound by the
+       built-in layer. Unqualified dispatch and the map JSON skip the binding;
+       a qualified call still selects it (D4.4). Per-binding, not per-row: a
+       package may add methods the layer does not carry (D4.5), and those must
+       keep working unqualified. */
+    int  shadowed;
     int  line;
 }
 
@@ -60,5 +66,13 @@ pub struct MapTable {
     int  line;
     int  unit;                      /* the unit that declared this map */
     int  is_builtin;                /* D-036 D3: declared by the built-in layer */
+    /* D-036 D4.6: set when at least one binding of this package type-host row
+       overlaps a built-in row. A row with no live (unshadowed) binding and no
+       qualified use is out of `--emit-map` and contributes no prologue, `-I`
+       root or shim copy; a mixed row keeps them for its live bindings. */
+    int  shadowed;
+    /* D-036 D4.6: a qualified call selected a binding of this row, so the
+       unit's prologue, `-I` root and shim copy survive the shadow skip. */
+    int  used;
     const char *path;               /* that unit's source path, for duplicates */
 }

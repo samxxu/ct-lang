@@ -269,6 +269,8 @@ extern void U16String_Drop_drop(void *self);
 static int mod_lir_body(const char *, void *, int, int, int *, int);
 static int ct_pkg_ns_clash(struct frontend_module_Module *, char * *, char * *);
 static int ct_shim_ambiguity(struct frontend_module_Module *, const struct frontend_module_Unit *, int);
+static int ct_map_row_live(const struct frontend_module_MapTable *);
+static int ct_unit_shadow_skip(struct frontend_module_Module *, int);
 static int ct_shell_inc(int, int, const char *);
 static int ct_unit_has_adt(struct frontend_module_Module *, int, int);
 static int ct_unit_mixed_private(struct frontend_module_Module *, int);
@@ -1246,7 +1248,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
         int mj;
         int bj;
         int moved = 0;
-        for (mi = 0; ((mi < _self->p->nmaps) && (!moved)); mi++) {
+        for (mi = 0; mi < _self->p->nmaps; mi++) {
             struct frontend_module_MapTable * pm;
             const char * pk;
             if (_self->p->maps[mi].unit != u) {
@@ -1260,7 +1262,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
             if ((!pk)) {
                 continue;
             }
-            for (mj = 0; ((mj < _self->p->nmaps) && (!moved)); mj++) {
+            for (mj = 0; mj < _self->p->nmaps; mj++) {
                 struct frontend_module_MapTable * bm;
                 const char * bk;
                 if ((!_self->p->maps[mj].is_builtin)) {
@@ -1274,11 +1276,12 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 if (((!bk) || (strcmp(bk, pk) != 0))) {
                     continue;
                 }
-                for (bi = 0; ((bi < pm->nb) && (!moved)); bi++) {
+                for (bi = 0; bi < pm->nb; bi++) {
                     for (bj = 0; bj < bm->nb; bj++) {
                         if (strcmp(pm->b[bi].method, bm->b[bj].method) == 0) {
+                            pm->shadowed = 1;
+                            pm->b[bi].shadowed = 1;
                             moved = 1;
-                            break;
                         }
                     }
                 }
@@ -2494,6 +2497,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
                     continue;
                 }
+                if (ct_unit_shadow_skip(_self, u)) {
+                    continue;
+                }
                 if ((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u)))) {
                     continue;
                 }
@@ -2554,6 +2560,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                     int kk;
                     for (kk = 0; kk < _self->nunits; kk++) {
                         if ((!_self->units[kk].has_shim)) {
+                            continue;
+                        }
+                        if (ct_unit_shadow_skip(_self, kk)) {
                             continue;
                         }
                         if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[kk].shim_dir) != 0))) {
@@ -2887,6 +2896,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
                 continue;
             }
+            if (ct_unit_shadow_skip(_self, u)) {
+                continue;
+            }
             if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u))) && (!bmap_active))) {
                 continue;
             }
@@ -2966,6 +2978,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 }
             }
             else {
+                if (ct_unit_shadow_skip(_self, u)) {
+                    continue;
+                }
                 if ((!_self->units[u].has_shim)) {
                     continue;
                 }
@@ -3031,6 +3046,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             }
         }
         else {
+            if (ct_unit_shadow_skip(_self, u)) {
+                continue;
+            }
             if ((!_self->units[u].has_shim)) {
                 continue;
             }
@@ -3547,6 +3565,43 @@ static int ct_shim_ambiguity(struct frontend_module_Module * m, const struct fro
     }
     (void)(m);
     return 0;
+}
+static int ct_map_row_live(const struct frontend_module_MapTable * m) {
+    int b;
+    if ((!m->shadowed)) {
+        return 1;
+    }
+    for (b = 0; b < m->nb; b++) {
+        if ((!m->b[b].shadowed)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static int ct_unit_shadow_skip(struct frontend_module_Module * m, int u) {
+    int mi;
+    int any = 0;
+    int live = 0;
+    int used = 0;
+    if ((((!m->p) || (!m->p->maps)) || (u < 0))) {
+        return 0;
+    }
+    for (mi = 0; mi < m->p->nmaps; mi++) {
+        if (m->p->maps[mi].unit != u) {
+            continue;
+        }
+        if (m->p->maps[mi].is_binding) {
+            continue;
+        }
+        any = 1;
+        if (ct_map_row_live((&m->p->maps[mi]))) {
+            live = 1;
+        }
+        if (m->p->maps[mi].used) {
+            used = 1;
+        }
+    }
+    return ((any && (!live)) && (!used));
 }
 static int ct_shell_inc(int unit, int pos, const char * line) {
     return backend_lir_lmod_plan_shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
@@ -4687,8 +4742,19 @@ static int ct_map_plan_build(struct frontend_module_Module * self, int prog, int
     }
     for (i = 0; i < nmaps; i++) {
         int flags = 0;
+        int live = 0;
         if (((!maps) || maps[i].is_binding)) {
             continue;
+        }
+        if (maps[i].shadowed) {
+            for (j = 0; j < maps[i].nb; j++) {
+                if ((!maps[i].b[j].shadowed)) {
+                    live = 1;
+                }
+            }
+            if ((!live)) {
+                continue;
+            }
         }
         if (maps[i].is_builtin) {
             int mu = maps[i].unit;
@@ -4722,6 +4788,9 @@ static int ct_map_plan_build(struct frontend_module_Module * self, int prog, int
         }
         for (j = 0; j < maps[i].nb; j++) {
             const char * sym;
+            if (maps[i].b[j].shadowed) {
+                continue;
+            }
             if (maps[i].is_static) {
                 sym = backend_emit_map_recipe_callee_text(maps[i].b[j].call);
                 if ((!sym)) {

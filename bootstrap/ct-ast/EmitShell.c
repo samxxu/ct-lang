@@ -250,6 +250,8 @@ int backend_emit_inst_writes_helpers(struct backend_emit_Emitter *, int, int);
 void backend_emit_sync_alloc(struct backend_emit_Emitter *);
 int backend_emit_write_unit_header_body(struct backend_emit_Emitter *, int, const char *);
 static int shell_inc_rows(struct backend_emit_Emitter *, int, int);
+static int ct_emit_map_row_live(const struct frontend_module_MapTable *);
+static int ct_map_unit_shadow_skip(struct backend_emit_Emitter *, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
 int * backend_emit_g_slice_used;
 static int backend_emit_Emitter_backend_emit_EmitShell_write_unit_header(void *self, int u) {
@@ -869,6 +871,43 @@ int backend_emit_emit_generic_defs(struct backend_emit_Emitter * self, int u) {
     }
     return 0;
 }
+static int ct_emit_map_row_live(const struct frontend_module_MapTable * m) {
+    int b;
+    if ((!m->shadowed)) {
+        return 1;
+    }
+    for (b = 0; b < m->nb; b++) {
+        if ((!m->b[b].shadowed)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static int ct_map_unit_shadow_skip(struct backend_emit_Emitter * e, int u) {
+    int mi;
+    int any = 0;
+    int live = 0;
+    int used = 0;
+    if (((!e->maps) || (!e->nmaps))) {
+        return 0;
+    }
+    for (mi = 0; mi < (*e->nmaps); mi++) {
+        if ((*e->maps)[mi].unit != u) {
+            continue;
+        }
+        if ((*e->maps)[mi].is_binding) {
+            continue;
+        }
+        any = 1;
+        if (ct_emit_map_row_live((&(*e->maps)[mi]))) {
+            live = 1;
+        }
+        if ((*e->maps)[mi].used) {
+            used = 1;
+        }
+    }
+    return ((any && (!live)) && (!used));
+}
 int backend_emit_emit_map_prologues(struct backend_emit_Emitter * e, int u) {
     char * reach;
     char seen[64][256];
@@ -916,6 +955,9 @@ int backend_emit_emit_map_prologues(struct backend_emit_Emitter * e, int u) {
             }
         }
         if (((((!reach[d]) && (!bmap_used)) || (!e->units[d].is_map)) || (e->units[d].prog < 0))) {
+            continue;
+        }
+        if (ct_map_unit_shadow_skip(e, d)) {
             continue;
         }
         if (e->units[d].has_shim) {

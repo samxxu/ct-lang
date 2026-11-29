@@ -711,6 +711,9 @@ impl MapBuildOps for MapBuild {
         m->is_static = 1;
         m->type_host = 1;
         m->is_binding = 1;
+        m->is_builtin = 0;
+        m->shadowed = 0;
+        m->used = 0;
         m->path = runtime::text::ct_intern(self->sup->mem->path);
         if (!m->path) return self->sup->fail("out of memory");
         m->line = line;
@@ -728,6 +731,7 @@ impl MapBuildOps for MapBuild {
         b->direct = 0;
         b->recv = 1;
         b->variadic = 0;
+        b->shadowed = 0;
         b->wrapper = runtime::text::ct_intern("");
         if (!b->wrapper) return self->sup->fail("out of memory");
         b->line = line;
@@ -956,6 +960,9 @@ impl MapBuildOps for MapBuild {
         m->ns_host = ns_host;
         m->is_static = is_static;
         m->type_host = type_host;
+        m->is_builtin = 0;
+        m->shadowed = 0;
+        m->used = 0;
         m->host_type = runtime::text::ct_intern(host_type);
         if (!m->host_type) return self->sup->fail("out of memory");
         m->path = runtime::text::ct_intern(self->sup->mem->path);
@@ -968,6 +975,7 @@ impl MapBuildOps for MapBuild {
             if (mapb_ensure_binds(self, m, m->nb + 1) != 0) return -1;
             b = &m->b[m->nb];
             b->line = self->lex->tokline;
+            b->shadowed = 0;
             if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
             b->method = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                       self->lex->tokstr.len);

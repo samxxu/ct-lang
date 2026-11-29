@@ -3129,6 +3129,12 @@ impl ExprOps for Expr {
                                             int want2, tail2, tt, tm, arity_ok;
                                             if (strcmp(hm[mi2].b[bi2].method,
                                                        fname) != 0) continue;
+                                            /* D-036 D4.6: an unqualified call
+                                               skips only the binding the
+                                               built-in layer shadows; a
+                                               package-only method on the same
+                                               row stays selectable (D4.5). */
+                                            if (hm[mi2].b[bi2].shadowed) continue;
                                             if (hm[mi2].is_builtin)
                                                 self->sup->builtin_map_used = 1;
                                             /* a type-host binding names the
@@ -4323,23 +4329,28 @@ impl ExprOps for Expr {
                             }
                         }
                     }
-                    /* D-036 D3: a qualified call still activates the built-in
-                       mapping it lands on (the layer unit is not an import
-                       edge, so the prologue would otherwise be missing). */
+                    /* D-036 D3 / D4.6: a qualified call still activates the
+                       built-in mapping it lands on (the layer unit is not an
+                       import edge, so the prologue would otherwise be missing).
+                       A qualified call onto a shadowed package row marks that
+                       row `used`, which keeps its prologue / `-I` / shim copy:
+                       the D4.4 escape hatch must stay compilable. */
                     {
                         int mi, bi;
                         const char *rk3 = frontend::type::type_key_text(rtype);
                         for (mi = 0; rk3 && mi < *self->sup->ty->nmaps; mi++) {
                             struct MapTable *hm3 = &(*self->sup->ty->maps)[mi];
                             const char *hk3;
-                            if (!hm3->is_builtin || !hm3->is_static
-                                || !hm3->type_host) continue;
+                            if (!hm3->is_static || !hm3->type_host) continue;
+                            if (!hm3->is_builtin && !hm3->shadowed) continue;
                             if (strcmp(hm3->trait, nbuf) != 0) continue;
                             hk3 = frontend::type::type_key_text(hm3->host_type);
                             if (!hk3 || strcmp(hk3, rk3) != 0) continue;
                             for (bi = 0; bi < hm3->nb; bi++)
                                 if (strcmp(hm3->b[bi].method, qc) == 0) {
-                                    self->sup->builtin_map_used = 1;
+                                    if (hm3->is_builtin)
+                                        self->sup->builtin_map_used = 1;
+                                    if (hm3->shadowed) hm3->used = 1;
                                     break;
                                 }
                         }

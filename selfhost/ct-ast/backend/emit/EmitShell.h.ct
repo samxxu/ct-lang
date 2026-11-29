@@ -672,6 +672,37 @@ pub int emit_generic_defs(struct Emitter *self, int u)
     return 0;
 }
 
+/* D-036 D4.6: 1 when the map row still carries an unshadowed binding. */
+static int ct_emit_map_row_live(const struct MapTable *m)
+{
+    int b;
+
+    if (!m->shadowed) return 1;
+    for (b = 0; b < m->nb; b++)
+        if (!m->b[b].shadowed) return 1;
+    return 0;
+}
+
+/* D-036 D4.6: the emitter-side twin of the module layer's shadow gate. A map
+   unit every row of which is shadowed by the built-in layer contributes no
+   prologue -- and the module layer skips its `-I` root and shim copy -- unless
+   a qualified call selected one of its rows (D4.4). A unit with a live binding
+   keeps its prologue: that binding is still on the unqualified surface. */
+static int ct_map_unit_shadow_skip(struct Emitter *e, int u)
+{
+    int mi, any = 0, live = 0, used = 0;
+
+    if (!e->maps || !e->nmaps) return 0;
+    for (mi = 0; mi < *e->nmaps; mi++) {
+        if ((*e->maps)[mi].unit != u) continue;
+        if ((*e->maps)[mi].is_binding) continue;
+        any = 1;
+        if (ct_emit_map_row_live(&(*e->maps)[mi])) live = 1;
+        if ((*e->maps)[mi].used) used = 1;
+    }
+    return any && !live && !used;
+}
+
 pub int emit_map_prologues(struct Emitter *e, int u)
 {
     char *reach;
@@ -710,6 +741,11 @@ pub int emit_map_prologues(struct Emitter *e, int u)
         }
         if ((!reach[d] && !bmap_used) || !e->units[d].is_map
             || e->units[d].prog < 0) continue;
+        /* D-036 D4.6: a fully shadowed package mapping emits no prologue. Its
+           recipes are not on the unqualified surface; the module layer also
+           skips its `-I` root and shim copy. A qualified call marks the row
+           `used` and keeps all three (D4.4). */
+        if (ct_map_unit_shadow_skip(e, d)) continue;
         /* A sibling `.shim.h` declares what a recipe cannot spell: macro
            wrappers, global accessors, variadic forwarders. It leads the unit's
            prologue, because that unit's `#include`s may feed the shim. */

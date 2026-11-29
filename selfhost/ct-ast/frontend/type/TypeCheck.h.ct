@@ -231,6 +231,13 @@ static int tc_expr_mcall(struct TypeCheck *self, int n, char *out, int cap)
                     if (strcmp(tk, rk) != 0) continue;
                     for (j = 0; j < (*self->maps)[i].nb; j++)
                         if (strcmp((*self->maps)[i].b[j].method, self->arena->nodes[n].text2) == 0) {
+                            /* D-036 D4.6: an unqualified call takes its return
+                               type from the authoritative binding, never from
+                               one the built-in layer shadows; a qualified call
+                               names its trait in `text3` and still reads it
+                               (D4.4). */
+                            if (!self->arena->nodes[n].text3[0]
+                                && (*self->maps)[i].b[j].shadowed) break;
                             if (snprintf(out, (size_t)cap, "%s",
                                          self->sym->traits[(*self->maps)[i].b[j].ti]
                                              .m[(*self->maps)[i].b[j].mi].ret) >= cap) return -1;

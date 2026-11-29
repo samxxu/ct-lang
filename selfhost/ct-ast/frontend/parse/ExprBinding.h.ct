@@ -226,6 +226,9 @@ pub int bind_conv_maps_text(struct Expr *self, const char *stype, const char *me
             int ti = (*self->maps)[i].b[j].ti;
             int mi = (*self->maps)[i].b[j].mi;
             if (strcmp((*self->maps)[i].b[j].method, method) != 0) continue;
+            /* D-036 D4.6: a conversion site has no qualified spelling, so it
+               skips only the binding the built-in layer shadows. */
+            if ((*self->maps)[i].b[j].shadowed) continue;
             if ((*self->maps)[i].b[j].nparams - (*self->maps)[i].b[j].recv != 0) continue;
             if (ti < 0 || mi < 0 || mi >= self->sym->traits[ti].nm) continue;
             if (!hit) hit = self->sym->traits[ti].m[mi].ret;

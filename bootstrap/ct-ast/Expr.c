@@ -2114,6 +2114,9 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                             if (strcmp(hm[mi2].b[bi2].method, fname) != 0) {
                                                 continue;
                                             }
+                                            if (hm[mi2].b[bi2].shadowed) {
+                                                continue;
+                                            }
                                             if (hm[mi2].is_builtin) {
                                                 _self->sup->builtin_map_used = 1;
                                             }
@@ -3369,7 +3372,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                     for (mi = 0; (rk3 && (mi < (*_self->sup->ty->nmaps))); mi++) {
                         struct frontend_module_MapTable * hm3 = (&(*_self->sup->ty->maps)[mi]);
                         const char * hk3;
-                        if ((((!hm3->is_builtin) || (!hm3->is_static)) || (!hm3->type_host))) {
+                        if (((!hm3->is_static) || (!hm3->type_host))) {
+                            continue;
+                        }
+                        if (((!hm3->is_builtin) && (!hm3->shadowed))) {
                             continue;
                         }
                         if (strcmp(hm3->trait, nbuf) != 0) {
@@ -3381,7 +3387,12 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                         }
                         for (bi = 0; bi < hm3->nb; bi++) {
                             if (strcmp(hm3->b[bi].method, qc) == 0) {
-                                _self->sup->builtin_map_used = 1;
+                                if (hm3->is_builtin) {
+                                    _self->sup->builtin_map_used = 1;
+                                }
+                                if (hm3->shadowed) {
+                                    hm3->used = 1;
+                                }
                                 break;
                             }
                         }

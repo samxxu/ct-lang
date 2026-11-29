@@ -419,6 +419,9 @@ int frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr * self, const 
             if (strcmp((*self->maps)[i].b[j].method, method) != 0) {
                 continue;
             }
+            if ((*self->maps)[i].b[j].shadowed) {
+                continue;
+            }
             if (((*self->maps)[i].b[j].nparams - (*self->maps)[i].b[j].recv) != 0) {
                 continue;
             }

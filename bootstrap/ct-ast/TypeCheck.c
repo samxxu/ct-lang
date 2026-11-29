@@ -2284,6 +2284,9 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
             }
             for (j = 0; j < (*self->maps)[i].nb; j++) {
                 if (strcmp((*self->maps)[i].b[j].method, self->arena->nodes[n].text2) == 0) {
+                    if (((!self->arena->nodes[n].text3[0]) && (*self->maps)[i].b[j].shadowed)) {
+                        break;
+                    }
                     if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[(*self->maps)[i].b[j].ti].m[(*self->maps)[i].b[j].mi].ret) >= cap) {
                         return (-1);
                     }

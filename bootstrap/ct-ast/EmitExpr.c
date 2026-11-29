@@ -2649,6 +2649,9 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
             }
             for (bj = 0; bj < (*self->maps)[mi].nb; bj++) {
                 if (strcmp((*self->maps)[mi].b[bj].method, self->arena->nodes[n].text2) == 0) {
+                    if (((!self->arena->nodes[n].text3[0]) && (*self->maps)[mi].b[bj].shadowed)) {
+                        break;
+                    }
                     if (cand < 0) {
                         cand = mi;
                         bind = bj;

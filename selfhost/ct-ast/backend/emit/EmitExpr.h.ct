@@ -1825,6 +1825,14 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             if (strcmp(tk, rk) != 0) continue;
             for (bj = 0; bj < (*self->maps)[mi].nb; bj++)
                 if (strcmp((*self->maps)[mi].b[bj].method, self->arena->nodes[n].text2) == 0) {
+                    /* D-036 D4.6: an unqualified call never selects a binding
+                       the built-in layer shadows; the qualified spelling
+                       (`text3` names the trait) still selects it (D4.4). A
+                       package-only method on the same row stays selectable
+                       (D4.5). */
+                    if (!self->arena->nodes[n].text3[0]
+                        && (*self->maps)[mi].b[bj].shadowed)
+                        break;
                     if (cand < 0) {
                         cand = mi;
                         bind = bj;
