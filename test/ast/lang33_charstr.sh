@@ -5,7 +5,8 @@
 # layer table loads it in slot 8, `import core::CharStr` is idempotent, a
 # package mapping of the same host/method loses to the layer without an
 # ambiguity error, the mapping is invisible until a consumer resolves a
-# binding, and `--freestanding` loads no layer and gives D036-3 / D036-6.
+# binding, and `--freestanding` loads no layer and gives D036-3 / D036-6
+# (a literal receiver takes D-035's D035-6 second line instead; both pinned).
 # S2 (move): the real `lib/core/CharStr.m.ct` + `Str.shim.h` answer zero import.
 # S3 (one implementation): `Str` and `CharStr` share the `ct_str_*` base.
 #
@@ -201,13 +202,26 @@ else
 fi
 
 # ---- S1: --freestanding loads no layer -----------------------------------
+# LANG-32 / D-035 D6.2 refines the *literal receiver* case: the literal's
+# second candidate is the compile-time `Str` view, so `"abc".clen()` reports
+# D035-6's second line. A `char *` variable keeps D036-6 unchanged, so both
+# texts stay pinned here (D-035 splits by receiver shape, it does not retire
+# D036-6).
 build "$work/fs6" "$layer" 'int main(void) { return "abc".clen(); }' --freestanding
 if [ $? -eq 0 ]; then
-    bad "D036-6" "a freestanding char* method was accepted"
-elif has "$work/fs6/stderr" "'clen' is not available on 'char *' in a freestanding build: the built-in layer is not loaded"; then
-    ok "D036-6: freestanding char* method names the missing layer"
+    bad "D036-6" "a freestanding literal receiver was accepted"
+elif has "$work/fs6/stderr" "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build"; then
+    ok "D035-6 (2nd line): freestanding literal receiver names the missing Str view"
 else
-    bad "D036-6 text" "$(head -2 "$work/fs6/stderr" | tr '\n' ' ')"
+    bad "D035-6 text" "$(head -2 "$work/fs6/stderr" | tr '\n' ' ')"
+fi
+build "$work/fs6v" "$layer" 'int main(void) { char *p = "abc"; return p.clen(); }' --freestanding
+if [ $? -eq 0 ]; then
+    bad "D036-6" "a freestanding char* method was accepted"
+elif has "$work/fs6v/stderr" "'clen' is not available on 'char *' in a freestanding build: the built-in layer is not loaded"; then
+    ok "D036-6: freestanding char* variable names the missing layer"
+else
+    bad "D036-6 text" "$(head -2 "$work/fs6v/stderr" | tr '\n' ' ')"
 fi
 build "$work/fs3" "$layer" 'import core::CharStr;
 int main(void) { return 0; }' --freestanding

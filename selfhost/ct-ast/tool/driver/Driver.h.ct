@@ -142,6 +142,63 @@ static int src_has_prefix(const char *s, const char *pre)
     return 0;
 }
 
+/* LANG-32 R2 / D-035 D1: a string literal in *receiver* position
+   (`"…".method(`). Compile mode splices a layer unit only when the input names
+   it, and the R2 fallback needs the `Str` unit; the name `Str` never appears in
+   the source, so the shape itself has to be the trigger. A literal alone does
+   not pull the layer in (that would change the emitted C of every program with
+   a format string), only a literal followed by `.name(`. Comments and character
+   literals are skipped the same way `src_has_new_expr` skips them. */
+static int src_has_str_recv(const char *s)
+{
+    const char *p = s;
+
+    while (*p) {
+        if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        if (*p == '\'') {
+            p++;
+            while (*p && *p != '\'') { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            continue;
+        }
+        if (*p == '"') {
+            p++;
+            while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            for (;;) {
+                while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+                if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+                if (p[0] == '/' && p[1] == '*') {
+                    p += 2;
+                    while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+                    if (*p) p += 2;
+                    continue;
+                }
+                break;
+            }
+            if (*p == '.') {
+                const char *q = p + 1;
+                while (*q == ' ' || *q == '\t') q++;
+                if ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z') || *q == '_') {
+                    while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+                           || (*q >= '0' && *q <= '9') || *q == '_') q++;
+                    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+                    if (*q == '(') return 1;
+                }
+            }
+            continue;
+        }
+        p++;
+    }
+    return 0;
+}
+
 /* PH-81: the built-in layer must load for `Box<T>` (or its deprecated `box<T>` alias) / `new T { ... }`, but a
    comment or a string that merely contains the word must not pull it in (that
    changed the `--emit-c` bytes of module fixtures whose prose says "a new X").
@@ -301,10 +358,17 @@ static int layer_wanted(const char *src, int bi)
             || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_");
     if (bi == 1) return src_has_word(src, "Option");
     if (bi == 2) return src_has_word(src, "Result");
-    if (bi == 3 || bi == 4)
+    if (bi == 3)
         /* SH-120: `Str.h.ct` and `String.h.ct` are a pair -- String extends
            Str and owns every allocating helper, so either name (or a `str_`
-           call) splices both; the UTF-16 half also needs them. */
+           call) splices both; the UTF-16 half also needs them.
+           LANG-32 R2: a string literal in receiver position needs `Str`
+           itself, and the source names no layer unit at all for that shape. */
+        return src_has_word(src, "Str") || src_has_word(src, "String")
+            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_")
+            || src_has_str_recv(src);
+    if (bi == 4)
         return src_has_word(src, "Str") || src_has_word(src, "String")
             || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
             || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_");

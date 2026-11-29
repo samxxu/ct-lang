@@ -1856,9 +1856,18 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             /* D-036 D7.3 / D036-6: in a freestanding build the layer that
                would have supplied the `char *` method is not loaded, and the
                source deserves that fact rather than the generic miss. A user
-               mapping that does provide the method was found above. */
+               mapping that does provide the method was found above.
+               LANG-32 R2 (D-035 D1.2 / D6.2): a *string literal* receiver
+               has one more candidate than `char *` -- the compile-time `Str`
+               view -- and in a freestanding build that view does not exist
+               either, so the second D035-6 line names it. */
             if (self->freestanding && *self->freestanding
                 && strcmp(rk, "char*") == 0) {
+                if (r >= 0 && self->arena->nodes[r].kind == N_STR
+                    && self->arena->nodes[r].aux == 0
+                    && self->arena->str_at((int)self->arena->nodes[r].num)[0] != '\'') {
+                    return self->fail_from(r, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
+                }
                 return self->fail_from(n, tool::sh::ct_scratch_fmt(
                     "'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded",
                     self->arena->nodes[n].text2));

@@ -607,7 +607,46 @@ static int record_io_call(struct Expr *e, const char *callee, int known, int lin
     return 0;
 }
 
+/* LANG-32 R2 (D-035 D1.1): a *plain* string literal in receiver position --
+   `N_STR` with `aux == 0`, not a character literal, adjacent literals already
+   joined by `parse_primary`. A variable, parameter, field, call result or
+   `char *` pointer expression never qualifies: R2 is a syntax position, not a
+   `char *` -> `Str` conversion. */
+static int r2_plain_literal(struct Expr *self, int n)
+{
+    if (n < 0 || self->arena->nodes[n].kind != N_STR) return 0;
+    if (self->arena->nodes[n].aux != 0) return 0;
+    if (self->arena->str_at((int)self->arena->nodes[n].num)[0] == '\'') return 0;
+    return 1;
+}
 
+/* 1 when a static type-host row declares `method` for `char *`. Only a
+   `map ... for type char *` row can host a method on `char *` (D-036): the
+   type has no struct for an inherent method, no trait default body and no
+   field for a function pointer. D-035 D1.2 makes that candidate authoritative,
+   so this is the one test that decides whether the literal is materialised as
+   `Str`; it scans the same table the emitter resolves against. */
+static int r2_charptr_candidate(struct Expr *self, const char *method)
+{
+    struct MapTable *hm;
+    int hn, mi, bj;
+    const char *tk;
+
+    if (!self->sup->ty) return 0;
+    hm = *self->sup->ty->maps;
+    hn = *self->sup->ty->nmaps;
+    if (!hm) return 0;
+    for (mi = 0; mi < hn; mi++) {
+        if (hm[mi].is_binding) continue;
+        if (!hm[mi].is_static || !hm[mi].type_host) continue;
+        tk = frontend::type::type_key_text(hm[mi].host_type);
+        if (!tk) continue;
+        if (strcmp(tk, "char*") != 0) continue;
+        for (bj = 0; bj < hm[mi].nb; bj++)
+            if (strcmp(hm[mi].b[bj].method, method) == 0) return 1;
+    }
+    return 0;
+}
 
 /* DOC-87 Stage 2: a qualified built-in spelling (`core::Vec<int>`) has already
    consumed the name, so its caller parks the bare template name here and
@@ -2657,6 +2696,9 @@ impl ExprOps for Expr {
                     continue;
                 }
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+                    /* LANG-32 R2: 1 when this call's literal receiver was
+                       materialised as a `Str` view by the fallback below. */
+                    int r2str;
                     /* P-7.2: `s.get(i)` is the slice's soft access (out of
                        range answers 0) and is resolved before trait-method
                        dispatch; a slice has no vtable. */
@@ -2697,6 +2739,35 @@ impl ExprOps for Expr {
                             self->sup->mem->path);
                     args = self->parse_args();
                     if (args < 0) return -1;
+                    /* LANG-32 R2 (D-035 D1.2/D1.3): a plain string literal in
+                       receiver position is materialised as a compile-time `Str`
+                       view (`N_STR aux = 2`, the representation `lit_coerce`
+                       already owns) -- but only when no visible `char *` host
+                       declares the method. `char *` keeps priority everywhere
+                       D-036 binds one, so the NUL-terminated byte count of
+                       `"a\0b".print()` does not move. */
+                    r2str = 0;
+                    if (!arrow && r2_plain_literal(self, n)
+                        && !r2_charptr_candidate(self, fname)
+                        && self->sym->find_struct("Str") >= 0) {
+                        if (self->lit_coerce("Str", n) != 0) return -1;
+                        r2str = 1;
+                        /* D-035 D1.2: `Str` is available but declares no such
+                           method, and the literal has no `char *` host either
+                           -- name the bind-first fix instead of the generic
+                           miss. `Str` is a struct, so its methods are
+                           inherent. */
+                        if (self->inst_inherent_method("struct Str", fname) < 0) {
+                            tool::diag::ct_sem_error(self->arena->nodes[n].line,
+                                self->arena->nodes[n].attr > 0
+                                    ? self->arena->nodes[n].attr : mcol,
+                                tool::sh::ct_scratch_fmt(
+                                    "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
+                                    fname),
+                                self->sup->mem->path);
+                            return -1;
+                        }
+                    }
                     m = self->sup->new_node(N_MCALL);
                     if (m < 0) return -1;
                     self->arena->nodes[m].a = n;
@@ -2730,6 +2801,14 @@ impl ExprOps for Expr {
                         }
                         ibase = runtime::text::ct_intern_len(rtype, (int)il);
                         if (!ibase) return self->sup->fail("out of memory");
+                        /* LANG-32 R2 (D-035 D1.3): the literal's inferred type
+                           is the bare `Str`, while an inherent lookup keys off
+                           the `struct Str` spelling the declarations use. The
+                           coercion above already proved the struct exists. */
+                        if (r2str) {
+                            ibase = runtime::text::ct_intern("struct Str");
+                            if (!ibase) return self->sup->fail("out of memory");
+                        }
                         /* Phase 28 (D28-2): inside a bounded template body the
                            receiver is the type parameter itself. The constraint
                            answers the method statically: record the trait and
@@ -3739,6 +3818,10 @@ impl ExprOps for Expr {
         }
         if (self->lex->tok == T_STR) {
             int off = self->arena->str_begin();
+            /* LANG-32 S2: the node's `num` is the string-pool offset, so the
+               source column the template diagnostics point at rides in `attr`
+               (a slot no string-literal reader uses). */
+            int col0 = self->lex->tokstart - self->lex->lstart + 1;
             n = self->sup->new_node(N_STR);
             if (n < 0) return -1;
             /* adjacent literals concatenate; they are copied into the pool so the
@@ -3756,6 +3839,7 @@ impl ExprOps for Expr {
             }
             self->arena->str_end();
             self->arena->nodes[n].num = off;
+            self->arena->nodes[n].attr = col0;
             return n;
         }
         /* `offsetof(<struct type>, <field>)` is a builtin, not a macro: CT has

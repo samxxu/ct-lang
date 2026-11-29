@@ -2671,6 +2671,9 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
                 return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method", rt, self->arena->nodes[n].text4, self->arena->nodes[n].text2, self->arena->nodes[n].text2));
             }
             if (((self->freestanding && (*self->freestanding)) && (strcmp(rk, "char*") == 0))) {
+                if (((((r >= 0) && (self->arena->nodes[r].kind == N_STR)) && (self->arena->nodes[r].aux == 0)) && (self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[r].num))[0] != '\''))) {
+                    return self->__backend_emit_emitops_vptr->fail_from(self, r, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
+                }
                 return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", self->arena->nodes[n].text2));
             }
             return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("no method '%s' for type '%s'", self->arena->nodes[n].text2, rt));

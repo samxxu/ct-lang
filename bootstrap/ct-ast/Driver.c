@@ -200,6 +200,7 @@ static int drv_lir_body(const char *, void *, int, int, int *, int);
 static int file_has_import(const char *);
 static int src_has_word(const char *, const char *);
 static int src_has_prefix(const char *, const char *);
+static int src_has_str_recv(const char *);
 static int src_has_new_expr(const char *);
 static int src_has_Box_type(const char *);
 static int src_declares_Box(const char *);
@@ -1235,6 +1236,94 @@ static int src_has_prefix(const char * s, const char * pre) {
     }
     return 0;
 }
+static int src_has_str_recv(const char * s) {
+    const char * p = s;
+    while ((*p)) {
+        if (((p[0] == '/') && (p[1] == '/'))) {
+            while (((*p) && ((*p) != '\n'))) {
+                p++;
+            }
+            continue;
+        }
+        if (((p[0] == '/') && (p[1] == '*'))) {
+            p += 2;
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+                p++;
+            }
+            if ((*p)) {
+                p += 2;
+            }
+            continue;
+        }
+        if ((*p) == '\'') {
+            p++;
+            while (((*p) && ((*p) != '\''))) {
+                if ((((*p) == '\\') && p[1])) {
+                    p++;
+                }
+                p++;
+            }
+            if ((*p)) {
+                p++;
+            }
+            continue;
+        }
+        if ((*p) == '"') {
+            p++;
+            while (((*p) && ((*p) != '"'))) {
+                if ((((*p) == '\\') && p[1])) {
+                    p++;
+                }
+                p++;
+            }
+            if ((*p)) {
+                p++;
+            }
+            for (; ; ) {
+                while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+                    p++;
+                }
+                if (((p[0] == '/') && (p[1] == '/'))) {
+                    while (((*p) && ((*p) != '\n'))) {
+                        p++;
+                    }
+                    continue;
+                }
+                if (((p[0] == '/') && (p[1] == '*'))) {
+                    p += 2;
+                    while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+                        p++;
+                    }
+                    if ((*p)) {
+                        p += 2;
+                    }
+                    continue;
+                }
+                break;
+            }
+            if ((*p) == '.') {
+                const char * q = (p + 1);
+                while ((((*q) == ' ') || ((*q) == '\t'))) {
+                    q++;
+                }
+                if ((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || ((*q) == '_'))) {
+                    while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+                        q++;
+                    }
+                    while ((((((*q) == ' ') || ((*q) == '\t')) || ((*q) == '\n')) || ((*q) == '\r'))) {
+                        q++;
+                    }
+                    if ((*q) == '(') {
+                        return 1;
+                    }
+                }
+            }
+            continue;
+        }
+        p++;
+    }
+    return 0;
+}
 static int src_has_new_expr(const char * s) {
     const char * p = s;
     while ((*p)) {
@@ -1430,7 +1519,10 @@ static int layer_wanted(const char * src, int bi) {
     if (bi == 2) {
         return src_has_word(src, "Result");
     }
-    if (((bi == 3) || (bi == 4))) {
+    if (bi == 3) {
+        return ((((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "u16_")) || src_has_str_recv(src));
+    }
+    if (bi == 4) {
         return (((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "u16_"));
     }
     if (((bi == 5) || (bi == 6))) {

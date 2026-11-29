@@ -273,6 +273,8 @@ static void view_mark(struct frontend_parse_Expr *, const char *);
 static int view_use(struct frontend_parse_Expr *, const char *, int, int);
 static int iter_hit(struct frontend_parse_Expr *, const char *);
 static int record_io_call(struct frontend_parse_Expr *, const char *, int, int);
+static int r2_plain_literal(struct frontend_parse_Expr *, int);
+static int r2_charptr_candidate(struct frontend_parse_Expr *, const char *);
 static int bind_conv_explicit(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_conv_explicit_to(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_outconv_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, const char *, int, int);
@@ -1724,6 +1726,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                 continue;
             }
             if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))) {
+                int r2str;
                 if (((((!arrow) && (strcmp(fname, "get") == 0)) && (n >= 0)) && (_self->arena->nodes[n].kind == N_VAR))) {
                     int gvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
                     if (((gvi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, gvi)->is_slice)) {
@@ -1769,6 +1772,17 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                 if (args < 0) {
                     return (-1);
                 }
+                r2str = 0;
+                if (((((!arrow) && r2_plain_literal(_self, n)) && (!r2_charptr_candidate(_self, fname))) && (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, "Str") >= 0))) {
+                    if (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, "Str", n) != 0) {
+                        return (-1);
+                    }
+                    r2str = 1;
+                    if (_self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(_self, "struct Str", fname) < 0) {
+                        tool_diag_ct_sem_error(_self->arena->nodes[n].line, ((_self->arena->nodes[n].attr > 0) ? _self->arena->nodes[n].attr : mcol), tool_sh_ct_scratch_fmt("no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first", fname), _self->sup->mem->path);
+                        return (-1);
+                    }
+                }
                 m = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_MCALL);
                 if (m < 0) {
                     return (-1);
@@ -1801,6 +1815,12 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                         ibase = runtime_text_ct_intern_len(rtype, (int)(il));
                         if ((!ibase)) {
                             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+                        }
+                        if (r2str) {
+                            ibase = runtime_text_ct_intern("struct Str");
+                            if ((!ibase)) {
+                                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+                            }
                         }
                         if (((((_self->in_generic_ntparam > 0) && _self->in_generic_tparam[0]) && _self->in_generic_bound[0]) && (strcmp(ibase, _self->in_generic_tparam[0]) == 0))) {
                             int bt;
@@ -2689,6 +2709,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
     }
     if (_self->lex->tok == T_STR) {
         int off = _self->arena->__runtime_arena_arenaops_vptr->str_begin(_self->arena);
+        int col0 = ((_self->lex->tokstart - _self->lex->lstart) + 1);
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_STR);
         if (n < 0) {
             return (-1);
@@ -2708,6 +2729,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
         }
         _self->arena->__runtime_arena_arenaops_vptr->str_end(_self->arena);
         _self->arena->nodes[n].num = off;
+        _self->arena->nodes[n].attr = col0;
         return n;
     }
     if ((((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "offsetof")) && _self->__frontend_parse_exprstatictype_vptr->offsetof_ahead(_self))) {
@@ -4913,6 +4935,54 @@ static int record_io_call(struct frontend_parse_Expr * e, const char * callee, i
     e->io_known[e->nio] = known;
     e->io_line[e->nio] = line;
     e->nio++;
+    return 0;
+}
+static int r2_plain_literal(struct frontend_parse_Expr * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_STR))) {
+        return 0;
+    }
+    if (self->arena->nodes[n].aux != 0) {
+        return 0;
+    }
+    if (self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[n].num))[0] == '\'') {
+        return 0;
+    }
+    return 1;
+}
+static int r2_charptr_candidate(struct frontend_parse_Expr * self, const char * method) {
+    struct frontend_module_MapTable * hm;
+    int hn;
+    int mi;
+    int bj;
+    const char * tk;
+    if ((!self->sup->ty)) {
+        return 0;
+    }
+    hm = (*self->sup->ty->maps);
+    hn = (*self->sup->ty->nmaps);
+    if ((!hm)) {
+        return 0;
+    }
+    for (mi = 0; mi < hn; mi++) {
+        if (hm[mi].is_binding) {
+            continue;
+        }
+        if (((!hm[mi].is_static) || (!hm[mi].type_host))) {
+            continue;
+        }
+        tk = frontend_type_type_key_text(hm[mi].host_type);
+        if ((!tk)) {
+            continue;
+        }
+        if (strcmp(tk, "char*") != 0) {
+            continue;
+        }
+        for (bj = 0; bj < hm[mi].nb; bj++) {
+            if (strcmp(hm[mi].b[bj].method, method) == 0) {
+                return 1;
+            }
+        }
+    }
     return 0;
 }
 static int bind_conv_explicit(struct frontend_parse_Expr * self, int recv, const char * target, int line, int col) {
