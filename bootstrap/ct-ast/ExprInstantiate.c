@@ -559,8 +559,11 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_for
     int ti2;
     int tn;
     int life;
+    int ai;
+    int nadt;
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
+    struct frontend_sym_Adt * adts;
     tps = frontend_sym_ct_tmpls((&tn));
     if (((!tps) || (container_tmpl < 0))) {
         return 0;
@@ -576,6 +579,17 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_for
         return 0;
     }
     base = (ctype + 7);
+    ai = frontend_sym_ct_adt_from_type(ctype);
+    if (((ai >= 0) && (frontend_sym_ct_inst_find(base) < 0))) {
+        adts = frontend_sym_ct_adts((&nadt));
+        if (((!adts) || (ai >= nadt))) {
+            return 0;
+        }
+        if (((adts[ai].owner >= 0) && (adts[ai].owner != tps[container_tmpl].owner))) {
+            return 1;
+        }
+        return 0;
+    }
     inst = frontend_sym_ct_inst_find(base);
     if (inst < 0) {
         return 0;

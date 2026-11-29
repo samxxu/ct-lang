@@ -359,9 +359,10 @@ impl ExprInstantiate for Expr {
     {
         const char *base;
         const char *tr;
-        int ip, ti, inst, k, ti2, tn, life;
+        int ip, ti, inst, k, ti2, tn, life, ai, nadt;
         struct StructInst *ins;
         struct StructTmpl *tps;
+        struct Adt *adts;
 
         tps = frontend::sym::ct_tmpls(&tn);
         if (!tps || container_tmpl < 0) return 0;
@@ -374,6 +375,18 @@ impl ExprInstantiate for Expr {
         }
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
         base = ctype + 7;
+        /* LANG-36 S1c: a concrete ADT stores its layout in the unit that
+           declared it (or that unit's header). An element from another unit
+           moves to the naming unit, exactly like a plain struct; the template
+           unit cannot write a body over the missing layout. */
+        ai = frontend::sym::ct_adt_from_type(ctype);
+        if (ai >= 0 && frontend::sym::ct_inst_find(base) < 0) {
+            adts = frontend::sym::ct_adts(&nadt);
+            if (!adts || ai >= nadt) return 0;
+            if (adts[ai].owner >= 0 && adts[ai].owner != tps[container_tmpl].owner)
+                return 1;
+            return 0;
+        }
         inst = frontend::sym::ct_inst_find(base);
         if (inst < 0) return 0;
         ins = frontend::sym::ct_insts(&k);
