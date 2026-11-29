@@ -1,0 +1,43 @@
+/* LANG-36 S1 / J1-J4: a plain struct with an owning `String` field is a
+   `Map<String, Node>` value. `put` retains the value and deep-copies the
+   `String` key, `get` / `at` are borrowed views, `entry(i)` is the
+   insertion-order view, `remove` releases the entry, `foreach` walks it.
+   The value element uses the compiler's field-wise glue. */
+
+struct Node { int id; String s; }
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    Map<String, Node> m = {};
+    Str k1 = "k1";
+    Str k2 = "k2";
+    {
+        Node a = {};
+        a.id = 1;
+        a.s = str_dup("one");
+        m.put(k1, a);
+        a.s.release();
+    }
+    {
+        Node b = {};
+        b.id = 2;
+        b.s = str_dup("two");
+        m.put(k2, b);
+        b.s.release();
+    }
+    printf("len=%d has=%d\n", m.len(), m.has(k1));
+    Node *gp = m.get(k1);
+    printf("get=%d:%d\n", gp->id, gp->s.len());
+    printf("at=%d\n", m.at(k2)->id);
+    MapEntry<String, Node> e = m.entry(0);
+    printf("entry=%d:%d\n", e.value.id, e.value.s.len());
+    foreach (m) {
+        printf("each=%d:%d\n", item.value.id, item.key.len);
+    }
+    int removed = m.remove(k1);
+    printf("remove=%d len=%d\n", removed, m.len());
+    m.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

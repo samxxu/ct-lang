@@ -1248,6 +1248,17 @@ else
     bad "lang35/unified variadic print" "$(cat "$work/lang35.out" "$work/lang35.err" | head -12)"
 fi
 
+# LANG-36 S1: a struct with an owning `String` field is a `Vec` / `Map`
+# element (and so is `Option<String>`). The probe pins build + single-TU
+# compile, the value and lifecycle behaviour, the field-wise element glue, and
+# the recursive `Vec<JsonNode>` / `Map<String, JsonNode>` layout (LANG-28
+# acceptance 1).
+if bash test/ast/lang36_s1.sh "$work/ct-ast" >"$work/lang36s1.out" 2>"$work/lang36s1.err"; then
+    ok "lang36/s1 owning aggregate container elements"
+else
+    bad "lang36/s1" "$(cat "$work/lang36s1.out" "$work/lang36s1.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.

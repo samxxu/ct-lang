@@ -1,0 +1,26 @@
+/* LANG-36 S1 / J3: `Option<String>` is an owning aggregate, so
+   `Vec<Option<String>>` is the built-in-option instance of the same case. The
+   element glue retains the present payload and releases it with the slot; a
+   `none` element carries a zero handle whose release is safe. */
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    Vec<Option<String>> v = {};
+    Option<String> a = {};
+    a.set(str_dup("apple"));
+    v.push(a);
+    a.value.release();
+    Option<String> none = {};
+    none = Option<String>::none();
+    v.push(none);
+    printf("len=%d has0=%d has1=%d\n", v.len(), v.get(0).has, v.get(1).has);
+    Option<String> probe = v.get(0);
+    printf("value=%d\n", probe.value.len());
+    Option<String> popped = v.pop();
+    printf("pop has=%d len=%d\n", popped.has, popped.value.len());
+    popped.value.release();
+    v.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

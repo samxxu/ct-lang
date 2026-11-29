@@ -1,0 +1,37 @@
+/* LANG-36 S1 / J7 (LANG-28 acceptance 1): the recursive JSON tree. A
+   `JsonNode` payload stores `Vec<JsonNode>` and `Map<String, JsonNode>` by
+   value; both are handles, so the by-value layout closes and the generated C
+   compiles. The element glue is the ADT pair the compiler writes. */
+
+enum JsonNode {
+    JNull(),
+    JBool(int value),
+    JStr(String text),
+    JArr(Vec<JsonNode> items),
+    JObj(Map<String, JsonNode> fields),
+}
+
+JsonNode text(Str s)
+{
+    return JsonNode.JStr(str_dup(s));
+}
+
+int main(void)
+{
+    Vec<JsonNode> arr = {};
+    arr.push(text("a"));
+    arr.push(text("b"));
+    Map<String, JsonNode> obj = {};
+    Str key = "name";
+    obj.put(key, text("ct"));
+    Vec<JsonNode> nested = {};
+    nested.push(text("n"));
+    arr.set(1, JsonNode.JArr(nested));
+    printf("arr=%d obj=%d\n", arr.len(), obj.len());
+    /* J7 is the layout probe: the recursive by-value payloads close and the
+       generated C compiles. The handles are released here so the run is clean. */
+    arr.release();
+    obj.release();
+    nested.release();
+    return 0;
+}

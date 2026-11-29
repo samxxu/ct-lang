@@ -1,0 +1,54 @@
+/* LANG-36 S1 / J1-J4: a plain struct with an owning `String` field is a
+   `Vec` element. `push` retains, `pop` moves out, `get` is a borrowed value,
+   `at` a borrowed pointer, `set` releases the old slot, `foreach` walks the
+   values; releasing the container releases every element (live count back to
+   baseline). The element type states no retain / release pair: the compiler
+   writes the field-wise glue. */
+
+struct Node { int id; String s; }
+
+Node make(int id, Str text)
+{
+    Node n = {};
+    n.id = id;
+    n.s = text.to_string();
+    return n;
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    Vec<Node> v = {};
+    {
+        Node n = {};
+        n.id = 1;
+        n.s = str_dup("one");
+        v.push(n);
+        n.s.release();
+    }
+    {
+        Node t = make(2, "two");
+        v.push(t);
+        t.s.release();
+    }
+    printf("len=%d\n", v.len());
+    Node got = v.get(0);
+    printf("get=%d:%d\n", got.id, got.s.len());
+    printf("at=%d\n", v.at(1)->id);
+    {
+        Node s = make(3, "three");
+        v.set(0, s);
+        s.s.release();
+    }
+    printf("set=%d\n", v.at(0)->id);
+    Node popped = v.pop();
+    printf("pop=%d:%d\n", popped.id, popped.s.len());
+    popped.s.release();
+    printf("after pop len=%d\n", v.len());
+    foreach (v) {
+        printf("each=%d:%d\n", item.id, item.s.len());
+    }
+    v.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}
