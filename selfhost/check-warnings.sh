@@ -353,6 +353,11 @@ for src in examples/*/src/main.ct; do
     # for both the build and the generated C.
     incs="-I $sd"
     for h in $(find "$ex" -name '*.shim.h'); do incs="$incs -I $(dirname "$h")"; done
+    # D-036: a built-in mapping's prologue includes the layer's shim, and the
+    # suggested cc line carries `-I <layer>`. The harness compiles the emitted
+    # C itself, so it must carry the same root (there is no system `.h` there
+    # that could shadow one).
+    incs="$incs -I $root/lib/core"
 
     gd="$work/src-$name"
     rm -rf "$gd"
@@ -412,8 +417,8 @@ for src in examples/50_ref_out/prog.ct examples/51_slice/prog.ct \
         bad "$src" "ct-ast failed: $(cat "$work/build-$name.err")"
         continue
     fi
-    if ! "$CC" -Wall -Wextra -std=c99 -I "$gd" "$gd"/*.c -o "$gd/prog" \
-            2>"$work/build-$name.cc"; then
+    if ! "$CC" -Wall -Wextra -std=c99 -I "$gd" -I "$root/lib/core" \
+            "$gd"/*.c -o "$gd/prog" 2>"$work/build-$name.cc"; then
         bad "$src" "generated C does not compile: $(cat "$work/build-$name.cc")"
         continue
     fi
