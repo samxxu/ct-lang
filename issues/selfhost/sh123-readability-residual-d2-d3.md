@@ -1,7 +1,7 @@
 ---
 id: SH-123
 title: "生成 C 可读性残留：Symbols 54 行 / EmitExpr 159 行超 120，D2/D3 未清零"
-status: open
+status: verified
 area: selfhost
 severity: P2
 opened: 2026-11-28
@@ -157,3 +157,51 @@ g6: OK (331 issues; open=4 verified=310 rejected=13 deferred=2 superseded=2)
   [readability-120 §4.4](../../docs/planning/readability-120.md#44-s1c2d2-ptype--pann-行块2026-11-29)）；
   `check-seed` 两轮逐字节 + 手改负例红；`check-warnings` 0；`check-docs` OK；
   `g1/g6/g8` 绿（提交后复跑）。生成 C 用户语料逐字节不变，语法/诊断/ABI 未改。
+
+## 处置（REV 复核 → `verified`，EDITOR 落库，2026-11-29）
+
+> 依据两份 REV 独立复核：[S1a/S1b/S1c 复核](../../docs/reviews/2026-11-29-sh123-s1-rev.md) §8 判
+> **S1a verified / S1b verified / S1c verified（no-op；冻结前提过期）**；
+> [S1c2 复核](../../docs/reviews/2026-11-29-sh123-s1c2-rev.md) §7 判 **S1c2 verified**，并在同表
+> 给出“**SH-123 可转 verified**”的判定及其两个前置：§5 O2 的**切片授权落库**与 O5 的**残余边界记录**。
+> 本段落库 `verified`：O2 由 EDITOR 在 card §7.1 追加第 `3+` 行（effort `M`、依赖 S1c、提交
+> `2b4ffda2`）完成；O5 由下表“不改理由”一行完成。状态字段的机械改写由 EDITOR 代 REV 执行，
+> 判定本身出自上述两份 REV 报告，非 EDITOR 自判。
+
+| 片 | 结论 | 提交 | 关键证据 |
+| --- | --- | --- | --- |
+| S1a 规则与基线 | verified | `1b357f26` | 120 列规则（`code` = 排除每文件第 1 行 banner）+ 148 文件基线 TSV；`code` **2,956**（`.c` 2,882 + `.h` 74）；`Symbols.c` 76 / `EmitExpr.c` 171；`git diff cccb4c3a 1b357f26 -- bootstrap` 为空 |
+| S1b D3 `snprintf` | verified | `b0ba5195` | **7 处改完**（`index_row_check` 的 `kind` 改 `const char **`，3 个调用点同步）+ **59 处逐项不改理由**；全仓 `snprintf` 292→**285**（`Pkg.h.ct` 43→36）；新旧 seed 编译器 30 次 `ct index verify` + 2 例 `ct get` + pkg17/pkg18 逐字节；`check-ast` 1786/0/6 |
+| S1c D2 三表 | verified（**no-op**） | `1e80004e` | `funcs`/`vars`+scope/`structs` 已由 R5 `9a0312a0`、R6 `3026f9bb`、R7 `233727d5` 在冻结提交 `cccb4c3a` **之前**迁成 `Vec` 行块；本片 0 代码改动，`realloc(` 87→87；**−9 记 R5–R7，不记入 S1c 交付** |
+| S1c2 D2 `ptype`/`pann` | verified | `2b4ffda2`（`issue/sh123d2` 同补丁 `0ceb98ec`） | 唯一剩余并行对 `MethodSig.ptype` + `pann`（+`pcap`）→ `MethParamSet{ Vec<struct MethParam> }`；`realloc(` 87→**85**（`Symbols` 20→18、该表 2→0）；`Symbols.c` `code` 76→**73**、`Parser.c` 370→369；`check-all` 8/8、`check-seed` 两轮、`check-ast` 1786/0/6、`check-warnings` 629/0、`check-goldens-ast` 25/25、sanitizers 700/0；`test/cases` 25/25 与 `test/ast/errors` 358/358 诊断逐字节 |
+
+### 不改理由与边界（不是待办）
+
+- **18 处 D2 单块 `ensure_*_capacity`：不改。** 走 `Vec<T>` 只把 `realloc` 调用搬进 `Vec`，不改错误路径与生成行为；
+  这 18 处都是“一个 ensure 只动一个行块”，**不存在旧 D2 的“第二次 `realloc` 失败后并行块不同步”故障**。
+  唯一的并行对（`ptype`/`pann`）已由 S1c2 清零，故 D2 不再有并行数组故障项。
+  逐项表见 [readability-120 §4.3](../../docs/planning/readability-120.md#43-s1cd2-realloc-表一组funcs--vars--structs2026-11-29)。
+- **`EmitExpr.c` 171 行长行（`code` 口径；`all` 172）：不改，由 120 列规则管理。**
+  [readability-120](../../docs/planning/readability-120.md) 定 `target` 只降不升（R4）、“行为优先”（R5）；
+  171 是 S1a 冻结基线，本 issue 只要求“有基线/目标、不静默增长”，**不按 clean 签**，也不把未清零的长行算作已降级。
+- **S1c 的 D2 残余口径**：S1c 与 S1c2 的 `realloc` 下降不重复记账——S1c 的 −9 归 R5/R6/R7，S1c2 的 −2 归 S1c2。
+
+**门禁末行（落库后实跑）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (3960 relative links in 488 files, 2071 fragment(s) in 869 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 24 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 122/122 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 632 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (331 issues; open=2 verified=312 rejected=13 deferred=2 superseded=2)
+```
+
+### 未覆盖（落库边界）
+
+- 本次只实跑 `check-docs`、`g1`、`g6`；`check-all` / `check-ast` / `check-seed` / `check-goldens-ast` / sanitizer
+  的逐字节与计数证据引用 REV 报告 §4–§5，未在本次落库会话重跑。
+- 未在 Linux/x86-64、QEMU、dist 产物上复核；未跑 nightly / tsan（同两份 REV 的未覆盖声明）。
+- 未改源码 / seed / 版本 / tag；未改 card §6 的 E-V3 判据与版本字段；未 push、未打 tag。
+- 未改本 issue 的标题（仍写 `54 / 159` 与“D2/D3 未清零”的历史表述）与 REQ 2026-11-29 的 `状态口径` 段；
+  本次状态以 front-matter `status: verified` 与本段为准。

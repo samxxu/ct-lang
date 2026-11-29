@@ -351,6 +351,7 @@ $ gh release create v1.2.0 \
 | 4 | SH-94-S2a | `MAX_*` 常量单源（`Limits` 权威），重复 `#define` 清零 | `grep` 唯一权威；`sh94_split_check` 多重集不变；goldens | M | S1c |
 | 5 | SH-94-S2b | Expr 小组切片（按 `sh94-m1-core-layout` 表 A/B） | 每片函数体多重集不变；逐字节；seed | M | S2a |
 | 6 | SH-94-S2c | Stmt/Emitter 切片（C/D） | 每片函数体多重集不变；逐字节；seed | M | S2b |
+| 3+ | SH-123-S1c2 | D2 残余 `ptype`/`pann` 行块：`MethodSig` 的 `const char **ptype` + `char *pann` + `pcap` 改 `struct MethParamSet { Vec<struct MethParam> }`，`nparams` 仍为 live count，新增 `type_at`/`ann_at`/`has_params`/`set_param` 承接 11 个源文件的读写点（提交 `2b4ffda2`；`issue/sh123d2` 上同补丁 `0ceb98ec`） | 生成 C 用户语料逐字节不变；`check-seed` 两轮；`check-ast` 0 失败；该表 `realloc` 2 → 0（全仓 87 → 85） | M | S1c |
 
 ### 7.2 验收口径
 
@@ -359,6 +360,16 @@ $ gh release create v1.2.0 \
 - SH-94：`tools/sh94_split_check.py` 多重集不变；`MAX_*` 唯一权威；环数 0；
 - 两卡共同：`check-seed` 两轮逐字节；`check-docs` + `--selftest` 绿；每片独立提交/回退；
 - 不改用户语法、ABI、诊断文本；不做 minify；不拆成不可回滚的大提交。
+
+> **S1c / S1c2 范围注记（2026-11-29，EDITOR 追加）**：上表 S1c 的交付物（`funcs` / `vars` /
+> `structs` 三表改 `Vec` 行块）已在冻结提交 `cccb4c3a` **之前**由 R5 `9a0312a0`、R6 `3026f9bb`、
+> R7 `233727d5` 落地，故 S1c（`1e80004e`）是 **no-op（0 代码改动）**，三表的 `realloc` −9 记在
+> R5–R7，不记入 S1c 交付；这是“冻结前提过期”，不是 DEV 漏做。S1c2（上表末行，顺序 `3+`，依赖
+> S1c）补的是当时唯一剩余的并行对 `traits[].m[].ptype` + `pann` → `MethParamSet` 行块：
+> `realloc(` 87 → 85、`Symbols.c` 长行 76 → 73。两片判定见
+> [S1a–S1c 复核](../../reviews/2026-11-29-sh123-s1-rev.md) 与
+> [S1c2 复核](../../reviews/2026-11-29-sh123-s1c2-rev.md)（均 verified）。**上表原有各行顺序与
+> 判据、§6 的 E-V3 判据与本卡版本字段均未改动**；S1c2 行只补范围，不重写 S1c。
 
 ### 7.3 转交
 
