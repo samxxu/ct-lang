@@ -149,3 +149,130 @@ $ python3 test/docs/check-docs.py --selftest-> OK（16 cases）
 机械补录（与本项语义无关，请 REQ 复核）。③ 既有冻结探针随 V 落地更新：`variadic_impl.ct`
 （D035-7 文案）、`test/probes/p86_error_diags.tsv` 对应 sha、`check-ast` batch 13/41 期望。
 
+
+## 9 修复处置（DEV，2026-11-29；REV F1–F10，S1–S4 打回项）
+
+上一轮 REV 报告 [`docs/reviews/2026-11-29-lang32-rev.md`](../../docs/reviews/2026-11-29-lang32-rev.md)
+判 **S2 / S3 不通过、S1 / S4 条件通过**。本轮按 finding 逐条修；每组件
+「`test(...) 红` → `fix(...)` 绿 + seed 同批重生成 + p88 live pin 同批」。F4/F5/F6 为纯文档单提交。
+front-matter 的 `status` 未动（保持 `open`，等 REV 复核；AGENTS §5.4）。
+
+| 组 | finding | 红提交 | 实现提交 |
+| --- | --- | --- | --- |
+| F2 | S3 P1 实例化 impl 不发射 `, ...` | `63f414a3` | `ec4b8662` |
+| F3/F7/F8/F9/F10 | S2 P2 指针字段路径、D035-3b 重复/漏检、位置 | `1a1fab30` | `a1f2ca24` |
+| F4/F5/F6 | S4 P2 tutorial NUL、英文 §22.2、c-shim A-7 | —（纯文档） | `c4e318ed` |
+| F1 | S1 P2 括号/注释接收者三模式不一致 | `13f737f9` | `8885ea96` |
+
+### F2 · 实例化 impl 的变参签名
+
+- **复现**：`impl<T> Box<T> { int sum(int n, ...) }` → `ct compile` rc 0，生成 C
+  `Box_int_sum(void *self, int n)`；`ct build` rc 1（`'va_start' used in function with
+  fixed args` / `too many arguments`）。`impl<T> Box<T> use Show` 的 impl 与槽
+  `int (*add)(void *, int, ...)` 类型不兼容。
+- **修复**：`backend/emit/EmitShell.h.ct` 的 `impl_emit_method` 在 header 原型与
+  definition 参数表后按 `sflags & 1` 追加 `, ...`（与具体 struct / trait impl / 默认体 /
+  `.h.ct` 原型同源）；`_self` 的 void cast 增加“变参且零具名”条件（`va_start(ap, self)`
+  之外不提 self 时不再 `-Wunused-variable`）。Parser 侧已置 flag，本组只补发射。
+- **回归**：`lang32_v` 18 → **22 checks**（新增 `impl<T>` 固有零具名/具名、`use Show` 两条
+  build+run；断言 `va_arg` 读回 42、vtable 槽与 impl 同型）；原有 18 项全绿。
+
+### F3 · `{a.b.c}` 指针字段路径
+
+- **复现**：`struct In *inner; "{o.inner.age}"`（及 `{p.age}`）`ct compile`/`check` rc 0，
+  生成 `o.inner.age`，`cc` 报 `member reference type ... is a pointer`。
+- **修复**：把普通 `.` 成员访问的接收者判定抽成 `member_recv_check`（接口值 / 指针接收者
+  两条既有文案），普通成员访问与模板字段路径共用；模板每个字段先判定再建 `N_MEMBER`。
+- **回归**：`{o.inner.age}` / `{p.age}` 在 ct 层报
+  `'.' cannot access field 'age' through a pointer receiver; use '->age'`；值字段链
+  `{o.inner.age}` 仍编译运行（`lang32_t` 新增 3 项）。
+
+### F7 · D035-3b 每值位置恰好一条、位置指向字面量
+
+- **复现**：函数实参 2 条（`4:23` ×2）；三元 3 条（`3:17` ×2 + `3:1`）；全局初值 2 条
+  （`1:9` + `1:1`）。
+- **修复**：模板 carrier 只在“整条表达式语句”合法——语句层展开时打 `sflags` bit 16；
+  `parse_program` 末尾走一遍 arena，未标记 carrier 即值位置，每个位置恰好报一条
+  D035-3b（字面量 `line`/`num`）；`TypeCheck::expr_type` 的同一判定按该 bit 去重；
+  发射兜底与 TypeCheck 的报告都带字面量列。
+- **回归**：三处 compile / check 均 **恰好 1 条** 且列为字面量 `"`（`4:23` / `3:17` /
+  `1:9`）；既有 `e4.ct` 的 D035-3b 仍红。
+
+### F10 · 复合初值绕过四类诊断
+
+- **复现**：`int a[2] = { "x {n}".println(), 2 }`、`"x {nme}"`、`"x {1+}"` 与
+  `struct S s = { .x = "x {n}".println() }` 全部 compile/check rc 0 并发射非法 C。
+- **修复**：`N_RAW`（本地 / 全局 / 复合字面量三处捕获）记录 `{` 的源列到 `attr`；
+  `check_tmpl_value_positions` 扫描其文本，带花括号的字符串字面量后跟
+  `.print(` / `.println(` 即 D035-3b（注释与分组规则同扫描器）。
+- **回归**：四种复合初值 compile 与 check 均红为 D035-3b，位置指向初值内字面量
+  （如 `3:18`），不再产非法 C。
+
+### F8 · D035-6 第二行的位置
+
+- **复现**：freestanding 字面量接收者在 `2:1` 报，D035-5 同一字面量在 `2:5`。
+- **修复**：发射器新增 `fail_from_col` / `ct_emit_error_col`，驱动新增
+  `ct_parse_fail_at_col`；该行按 `N_STR.attr`（源列）定位；D035-3b 的发射兜底同样带列。
+- **回归**：`fslit.ct:2:5: error: a string literal receiver needs ...`（`lang32_r2` 新增位置断言）。
+
+### F9 · 字段路径 D035-1 丢点
+
+- **复现**：`"v={o.inner.nope}"` 报 `undefined name 'oinnernope'`。
+- **修复**：模板 path 缓冲在每个字段名之前补 `.`。
+- **回归**：报 `undefined name 'o.inner.nope'`。
+
+### F1 · 括号 / 注释形态的字面量接收者
+
+- **复现**：`("b").println()` 单独 compile rc 1 / build rc 0；`"a"./* c */println()` 同；
+  `("x {n}").println()` 在 compile/check 误报 freestanding（build rc 0）。
+- **修复**：compile 模式的接收者扫描与解析层事实同源——字面量后的后缀允许注释分隔；
+  `(…)` 仅在它是**分组**括号时剥离（`("b")` / `(( "b" ))`），调用括号 `f("x").m(` 与
+  逗号组 `(a, "b")` 不剥离；`return etc.` 关键字后的 `(` 归为分组。只有该形状触发
+  `Str` 单元的编译模式拼接，与 `r2_plain_literal` / 模板分支一致。
+- **回归**：三种形态 compile / build / check 全部 rc 0 并运行出正确字节；模板形态不再
+  出现 freestanding 文案；`lang32_r2` 13 → **20 checks**。
+
+### F4 / F5 / F6 · S4 文档
+
+- **F4**：`docs/tutorial.md:2611` 的字面 NUL 替换为 `\0` 两字符；全文 NUL 计数 0。
+- **F5**：`docs/tutorial.en.md` 在 §22.1 后补 §22.2 英文镜像（informative，顶部声明中文
+  normative），结构/要点与中文对应。
+- **F6**：`docs/c-shim-contract.md` / `.en.md` 的 A-7 由“trait 方法不能变参”改为
+  “方法可以变参（T/V 已支持，vtable 槽 `ret (*)(void *, <具名...>, ...)`，链 §4.83），
+  跨 C 边界仍建议 shim 包成固定参数，可变段责任在调用方”。
+
+### 最终门禁（提交 `8885ea96` 的树；compiler 由同批 seed 构建）
+
+```console
+$ bash selfhost/check-all.sh
+test/run: 4 passed, 0 failed
+== summary: 1799 passed, 0 failed, 7 skipped ==
+check-warnings: 630 ok, 0 failed
+check-semantics: OK (24 assertions)
+check-docs: OK (4074 relative links in 495 files, ... 125/125 outline entr(ies), 638 EN link(s) ...)
+check-goldens-ast: 25/25
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)
+== summary: 20 pass, 0 new, 0 pending, 0 regression ==
+check-all: OK (8 hard gates green)
+```
+
+```console
+$ bash test/ast/lang32_r2.sh ./.temp/ct-ast.f1c   -> lang32_r2: OK (20 checks)
+$ bash test/ast/lang32_t.sh  ./.temp/ct-ast.f1c   -> lang32_t: OK (30 checks)
+$ bash test/ast/lang32_v.sh  ./.temp/ct-ast.f1c   -> lang32_v: OK (22 checks)
+$ bash test/ast/lang33_charstr.sh ./.temp/ct-ast.f1c -> lang33_charstr: OK
+$ bash test/ast/p88_emit.sh ./.temp/ct-ast.f1c    -> p88emit: 3 passed, 0 failed（85 corpus files byte-identical）
+$ bash test/ast/p88_metrics.sh ./.temp/ct-ast.f1c -> p88metrics: 9 passed, 0 failed
+$ bash tools/check.sh g0 / g1 / g4 / g6 / g8      -> 全部 OK
+```
+
+- `check-ast` 计数 `1799/0/7` 与 DEV 上一轮一致；REV 的 `1800/0/6` 差一个 `baremetal_qemu`
+  （环境相关 skip，非回归）。
+- **用户语料逐字节**：`p88_emit` 的 85 个语料文件仍逐字节一致；`p88_metrics` 的 live pin
+  校准为 `Emitter.h.ct 1610` / 发射 C `101087`（F2 `ec4b8662` 100764 → F3/F7 `a1f2ca24`
+  100988 → F1 `8885ea96` 101087）。
+- 未改动 ADR 的技术裁定；本轮只落到 F1–F10，F11（issue §8 旧 sha）/F12（req 池与 s10 卡
+  漂移）属台账项，未在本轮触碰，仍待 REQ。
+
+**交接**：请 REV 独立复核 F1–F10（重点：F2 的 `ct build` vtable 运行、F3 的指针字段路径、
+F7 的每值位置单条与列、F10 的复合初值、F1 的三模式一致）。`D1` dist 仍需在本项之后重出。
