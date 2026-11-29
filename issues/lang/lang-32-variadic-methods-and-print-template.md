@@ -10,7 +10,7 @@
 | 状态 | open |
 | 负责人 | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0 tag 前**（所有者 2026-11-29 追加进本窗口，与 C14 同口径；T+V 均实施，不再拆分取舍） |
-| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) 已由 ARCH 起草（`f1043c56`，`proposed`），待 EDITOR 签收；ARCH 实测更正：`CharStr` 的 34 条 binding **已含** `print`/`println`（D-036 落地），故 R2 必须 `char *` 候选优先、无候选才兜底 `Str`，否则 `"a\0b".print()` 会从 1 字节变成 2 字节 |
+| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) **已无条件签收**（`3dea6723`；起草 `f1043c56`，补待修 `979c1096`）。关键口径：S3 取 (a)——实例方法允许零个显式具名参数（`self` 作 `va_start` 锚点），自由函数/静态方法仍要求具名参数；S4 必须同批改写 spec §4.22/§4.31 的旧否定句；R2 必须 `char *` 候选优先（`CharStr` 已有 `print`/`println`，否则 `"a\0b".print()` 从 1 字节变 2 字节） |
 
 ## 1 决定（所有者 2026-11-29）
 
