@@ -93,10 +93,10 @@ else
 fi
 if sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
    && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
-   && ! sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\(|fwrite'; then
-    ok "shared kernel: one vfprintf, stack view, no allocator"
+   && ! sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\('; then
+    ok "shared kernel: one vfprintf, stack view, no heap allocator"
 else
-    bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit"
+    bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit (fwrite is the long-string path)"
 fi
 if grep -q 'ct_str_write\|ct_str_println\|ct_str_print_cstr\|ct_str_println_cstr' "$tmp/prog.c"; then
     bad "old print exports" "a deleted plain variant is still referenced"
