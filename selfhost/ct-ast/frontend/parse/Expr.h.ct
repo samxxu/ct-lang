@@ -962,6 +962,209 @@ static int ensure_arg_capacity(struct Expr *self, int need)
     return 0;
 }
 
+/* SH-124: the cast target must be a scalar, a pointer, a function pointer or
+   an enum. A struct/union/ADT/trait tag, an array or a function is refused here
+   -- after the type reader has produced its canonical spelling and before the
+   `N_CAST` node exists -- so `ct compile`, `ct check` and `ct check --types`
+   all stop at the cast's `(` instead of letting `cc` reject `(struct X)(…)`.
+   A visible alias is resolved by the type reader (`String` is already
+   `struct String` by this point) and a typedef that keeps its own spelling is
+   judged through the symbol table, so this is not a text-only guess about the
+   word `struct`.
+
+   The standard-header typedefs are the one documented exception: the compiler
+   never parses a C header, so `(time_t)` is legal when the unit includes
+   `time.h` (`map_std_typedef` is the same written evidence SH-60 uses). A bare
+   name with no table row and no include evidence is an unknown type, not an
+   opaque C spelling. */
+static int cast_qualifier_word(const char *p, int n)
+{
+    return (n == 5 && strncmp(p, "const", 5) == 0)
+        || (n == 8 && strncmp(p, "volatile", 8) == 0)
+        || (n == 8 && strncmp(p, "restrict", 8) == 0)
+        || (n == 10 && strncmp(p, "__restrict", 10) == 0)
+        || (n == 12 && strncmp(p, "__restrict__", 12) == 0);
+}
+
+static int cast_word_is(const char *p, int n, const char *w)
+{
+    int wn;
+
+    wn = (int)strlen(w);
+    return n == wn && strncmp(p, w, (size_t)n) == 0;
+}
+
+static int cast_scalar_word(const char *p, int n)
+{
+    return cast_word_is(p, n, "void")
+        || cast_word_is(p, n, "char")
+        || cast_word_is(p, n, "short")
+        || cast_word_is(p, n, "int")
+        || cast_word_is(p, n, "long")
+        || cast_word_is(p, n, "float")
+        || cast_word_is(p, n, "double")
+        || cast_word_is(p, n, "signed")
+        || cast_word_is(p, n, "unsigned")
+        || cast_word_is(p, n, "_Bool")
+        || cast_word_is(p, n, "bool")
+        || cast_word_is(p, n, "size_t")
+        || cast_word_is(p, n, "ssize_t")
+        || cast_word_is(p, n, "ptrdiff_t")
+        || cast_word_is(p, n, "wchar_t")
+        || cast_word_is(p, n, "int8_t")
+        || cast_word_is(p, n, "int16_t")
+        || cast_word_is(p, n, "int32_t")
+        || cast_word_is(p, n, "int64_t")
+        || cast_word_is(p, n, "uint8_t")
+        || cast_word_is(p, n, "uint16_t")
+        || cast_word_is(p, n, "uint32_t")
+        || cast_word_is(p, n, "uint64_t");
+}
+
+/* Skip `const` / `volatile` / `restrict` at the front of [begin, end). */
+static int cast_trim_lead(const char *t, int begin, int end)
+{
+    for (;;) {
+        int s, i;
+
+        while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
+        s = begin;
+        i = begin;
+        while (i < end && ((t[i] >= 'a' && t[i] <= 'z') || t[i] == '_')) i++;
+        if (i == s || !cast_qualifier_word(t + s, i - s)) break;
+        if (i >= end) return end;
+        if (t[i] != ' ' && t[i] != '\t') break;
+        begin = i;
+    }
+    return begin;
+}
+
+/* Drop trailing qualifiers and blanks from [begin, end). */
+static int cast_trim_tail(const char *t, int begin, int end)
+{
+    for (;;) {
+        int s, e;
+
+        e = end;
+        while (e > begin && (t[e - 1] == ' ' || t[e - 1] == '\t')) e--;
+        s = e;
+        while (s > begin && ((t[s - 1] >= 'a' && t[s - 1] <= 'z') || t[s - 1] == '_')) s--;
+        if (s == e || !cast_qualifier_word(t + s, e - s)) {
+            end = e;
+            break;
+        }
+        end = s;
+    }
+    return end;
+}
+
+/* Every word is a scalar spelling (so `unsigned long` and `const int` pass and
+   `time_t` does not: a header typedef is answered by the table, not here). */
+static int cast_scalar_spelling(const char *t, int begin, int end)
+{
+    int words, i;
+
+    words = 0;
+    i = begin;
+    while (i < end) {
+        int s;
+
+        while (i < end && (t[i] == ' ' || t[i] == '\t')) i++;
+        if (i >= end) break;
+        s = i;
+        while (i < end && ((t[i] >= 'a' && t[i] <= 'z')
+                           || (t[i] >= 'A' && t[i] <= 'Z')
+                           || (t[i] >= '0' && t[i] <= '9') || t[i] == '_')) i++;
+        if (s == i) return 0;
+        if (!cast_scalar_word(t + s, i - s)) return 0;
+        words++;
+    }
+    return words > 0;
+}
+
+/* The standard typedefs that are structs, unions or arrays: `(FILE)`, `(DIR)`
+   and `(va_list)` are not scalar casts even though the header table knows the
+   names. */
+static int cast_std_opaque(const char *name)
+{
+    static const char *opaque[] = {
+        "FILE", "fpos_t", "max_align_t", "div_t", "ldiv_t", "lldiv_t",
+        "imaxdiv_t", "mbstate_t", "fenv_t", "locale_t", "va_list",
+        "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
+        "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
+        "pthread_spinlock_t", "DIR", 0
+    };
+    int i;
+
+    for (i = 0; opaque[i]; i++)
+        if (strcmp(opaque[i], name) == 0) return 1;
+    return 0;
+}
+
+/* 0 = allowed, 1 = a non-scalar target, 2 = an unknown type. */
+static int cast_target_verdict(struct Expr *self, const char *t)
+{
+    const char *cur;
+    int depth;
+
+    cur = t;
+    for (depth = 0; depth < 4; depth++) {
+        const char *core;
+        const char *target;
+        int begin, end, i, ti, kind;
+
+        if (!cur || !cur[0]) return 2;
+        begin = 0;
+        end = (int)strlen(cur);
+        begin = cast_trim_lead(cur, begin, end);
+        end = cast_trim_tail(cur, begin, end);
+        if (begin >= end) return 2;
+        /* Any pointer is a legal target -- including `T *` with leading
+           qualifiers and the `R (*)(A)` function-pointer spelling. */
+        if (cur[end - 1] == '*') return 0;
+        for (i = begin; i + 1 < end; i++)
+            if (cur[i] == '(' && cur[i + 1] == '*') return 0;
+        for (i = begin; i < end; i++)
+            if (cur[i] == '[') return 1;
+        if (end - begin >= 7 && strncmp(cur + begin, "struct ", 7) == 0) return 1;
+        if (end - begin >= 6 && strncmp(cur + begin, "union ", 6) == 0) return 1;
+        if (end - begin >= 5 && strncmp(cur + begin, "enum ", 5) == 0) return 0;
+        if (cast_scalar_spelling(cur, begin, end)) return 0;
+        core = runtime::text::ct_intern_len(cur + begin, end - begin);
+        if (!core) return 2;
+        /* A type parameter is a type name; its instantiation decides the
+           emitted spelling (and the scalar-only contract is the template
+           author's job). */
+        for (i = 0; i < self->in_generic_ntparam; i++)
+            if (self->in_generic_tparam[i]
+                && strcmp(self->in_generic_tparam[i], core) == 0)
+                return 0;
+        ti = self->sym->find_type(core);
+        if (ti >= 0) {
+            kind = self->sym->types[ti].kind;
+            /* 4 = function-pointer typedef, 5 = enum tag */
+            if (kind == 4 || kind == 5) return 0;
+            /* 1 = struct tag, 3 = trait iface, 6 = union tag, 7 = ADT */
+            if (kind == 1 || kind == 3 || kind == 6 || kind == 7) return 1;
+            if (kind == 2) {
+                target = self->sym->type_target_text(core);
+                if (target && target[0]) {
+                    cur = target;
+                    continue;
+                }
+                /* an untagged enum or an opaque typedef keeps its own name;
+                   a `typedef struct {...} Alias` also has a struct row */
+                if (self->sym->find_struct(core) >= 0) return 1;
+                return 0;
+            }
+            return 2;
+        }
+        if (self->sup->map_std_typedef(core) && !cast_std_opaque(core)) return 0;
+        return 2;
+    }
+    return 2;
+}
+
 impl ExprOps for Expr {
     /* Phase 21 S4: a closure actual is one source argument that occupies the
        `(fn, env)` pair, two C arguments. The pair is adjacent and shaped
@@ -1684,6 +1887,11 @@ impl ExprOps for Expr {
         if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")
             && self->next_is_type_name()) {
             const char *tbuf;
+            int cline, ccol;
+            /* The diagnostic points at the cast's `(`; the type reader moves
+               the cursor past it. */
+            cline = self->lex->tokline;
+            ccol = self->lex->tokstart - self->lex->lstart + 1;
             self->sup->lex_next();
             if (self->parse_type_text(&tbuf) != 0) return -1;
             if (self->sup->expect(")") != 0) return -1;
@@ -1724,6 +1932,25 @@ impl ExprOps for Expr {
                 self->arena->nodes[cn].a = rn;
                 self->postfix_seed = cn;
                 return self->parse_postfix();
+            }
+            /* SH-124: only the value-cast path reaches here; a compound
+               literal above legitimately names an object type. */
+            {
+                int verdict;
+                verdict = cast_target_verdict(self, tbuf);
+                if (verdict != 0) {
+                    if (verdict == 2)
+                        return tool::diag::ct_sem_error(cline, ccol,
+                            tool::sh::ct_scratch_fmt(
+                                "unknown type '%s' in cast; include the header that typedefs it, or declare 'pub type %s = <C spelling>;'",
+                                tbuf, tbuf),
+                            self->sup->mem->path);
+                    return tool::diag::ct_sem_error(cline, ccol,
+                        tool::sh::ct_scratch_fmt(
+                            "a cast target must be a scalar or pointer type, got '%s'",
+                            tbuf),
+                        self->sup->mem->path);
+                }
             }
             e = self->parse_unary();
             if (e < 0) return -1;

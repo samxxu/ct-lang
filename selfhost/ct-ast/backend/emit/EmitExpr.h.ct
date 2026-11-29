@@ -370,6 +370,45 @@ pub int sb_value_type_owns(struct Emitter *self, const char *type);
 pub const char *emit_gsub_type_text(struct Emitter *self, const char *type);
 pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m);
 
+/* SH-124 defense in depth: the parser refuses a non-scalar cast target before
+   an N_CAST node exists, but the emitter must never print `(struct X)(…)` even
+   if such a node reaches it. Qualifiers and every pointer shape (including
+   `R (*)(A)`) pass; a struct/union tag or an array is refused. An unknown bare
+   name is left to the parser's table judgement. */
+static int em_cast_target_non_scalar(const char *t)
+{
+    int begin, end, i;
+
+    if (!t || !t[0]) return 0;
+    begin = 0;
+    end = (int)strlen(t);
+    for (;;) {
+        int s, w;
+
+        while (begin < end && (t[begin] == ' ' || t[begin] == '\t')) begin++;
+        s = begin;
+        w = begin;
+        while (w < end && ((t[w] >= 'a' && t[w] <= 'z') || t[w] == '_')) w++;
+        if (w == s) break;
+        if (!((w - s == 5 && strncmp(t + s, "const", 5) == 0)
+              || (w - s == 8 && strncmp(t + s, "volatile", 8) == 0)
+              || (w - s == 8 && strncmp(t + s, "restrict", 8) == 0)))
+            break;
+        if (w >= end || (t[w] != ' ' && t[w] != '\t')) break;
+        begin = w;
+    }
+    while (end > begin && (t[end - 1] == ' ' || t[end - 1] == '\t')) end--;
+    if (begin >= end) return 0;
+    if (t[end - 1] == '*') return 0;
+    for (i = begin; i + 1 < end; i++)
+        if (t[i] == '(' && t[i + 1] == '*') return 0;
+    for (i = begin; i < end; i++)
+        if (t[i] == '[') return 1;
+    if (end - begin >= 7 && strncmp(t + begin, "struct ", 7) == 0) return 1;
+    if (end - begin >= 6 && strncmp(t + begin, "union ", 6) == 0) return 1;
+    return 0;
+}
+
 impl EmitExpr for Emitter {
     int emit_type_name(const char *type, const char *name)
     {
@@ -1569,6 +1608,10 @@ pub int em_expr_cast(struct Emitter *self, int n, int nk)
     int save_disc;
     ctsub = emit_gsub_type_text(self, ct);
     if (ctsub) ct = ctsub;
+    /* SH-124: a non-scalar target reaching the emitter is a parser bug; fail
+       instead of writing `(struct X)(…)` into the product. */
+    if (em_cast_target_non_scalar(ct))
+        return self->fail_from(n, "a cast target must be a scalar or pointer type");
     fprintf(self->out, "(%s)(", ct);
     /* Phase 44: `(void)f()?` discards the payload, so the `?` must
        release it. Only the direct operand qualifies: `(void)(f()? + 1)`

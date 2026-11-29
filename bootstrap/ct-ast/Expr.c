@@ -278,6 +278,14 @@ static int bind_conv_explicit_to(struct frontend_parse_Expr *, int, const char *
 static int bind_outconv_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, const char *, int, int);
 static int bind_conv_arith(struct frontend_parse_Expr *, int, int, int, int);
 static int ensure_arg_capacity(struct frontend_parse_Expr *, int);
+static int cast_qualifier_word(const char *, int);
+static int cast_word_is(const char *, int, const char *);
+static int cast_scalar_word(const char *, int);
+static int cast_trim_lead(const char *, int, int);
+static int cast_trim_tail(const char *, int, int);
+static int cast_scalar_spelling(const char *, int, int);
+static int cast_std_opaque(const char *);
+static int cast_target_verdict(struct frontend_parse_Expr *, const char *);
 void frontend_parse_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 struct frontend_parse_Expr * frontend_parse_expr_get(void);
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &frontend_parse_Expr_frontend_parse_ExprOps_vtable, .__frontend_parse_exprbinding_vptr = &frontend_parse_Expr_frontend_parse_ExprBinding_vtable, .__frontend_parse_exprtypes_vptr = &frontend_parse_Expr_frontend_parse_ExprTypes_vtable, .__frontend_parse_exprtraitinst_vptr = &frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable, .__frontend_parse_exprsubscript_vptr = &frontend_parse_Expr_frontend_parse_ExprSubscript_vtable, .__frontend_parse_exproptional_vptr = &frontend_parse_Expr_frontend_parse_ExprOptional_vtable, .__frontend_parse_exprtry_vptr = &frontend_parse_Expr_frontend_parse_ExprTry_vtable, .__frontend_parse_exprnew_vptr = &frontend_parse_Expr_frontend_parse_ExprNew_vtable, .__frontend_parse_expradt_vptr = &frontend_parse_Expr_frontend_parse_ExprAdt_vtable, .__frontend_parse_exprrecvmut_vptr = &frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable, .__frontend_parse_exprcallcheck_vptr = &frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable, .__frontend_parse_exprclosure_vptr = &frontend_parse_Expr_frontend_parse_ExprClosure_vtable, .__frontend_parse_exprinstantiate_vptr = &frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable, .__frontend_parse_exprtypeparse_vptr = &frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable, .__frontend_parse_exprstatictype_vptr = &frontend_parse_Expr_frontend_parse_ExprStaticType_vtable };
@@ -980,6 +988,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self) {
     }
     if ((((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(")) && _self->__frontend_parse_exprstatictype_vptr->next_is_type_name(_self))) {
         const char * tbuf;
+        int cline;
+        int ccol;
+        cline = _self->lex->tokline;
+        ccol = ((_self->lex->tokstart - _self->lex->lstart) + 1);
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0) {
             return (-1);
@@ -1031,6 +1043,16 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self) {
             _self->arena->nodes[cn].a = rn;
             _self->postfix_seed = cn;
             return _self->__frontend_parse_exprops_vptr->parse_postfix(_self);
+        }
+{
+            int verdict;
+            verdict = cast_target_verdict(_self, tbuf);
+            if (verdict != 0) {
+                if (verdict == 2) {
+                    return tool_diag_ct_sem_error(cline, ccol, tool_sh_ct_scratch_fmt("unknown type '%s' in cast; include the header that typedefs it, or declare 'pub type %s = <C spelling>;'", tbuf, tbuf), _self->sup->mem->path);
+                }
+                return tool_diag_ct_sem_error(cline, ccol, tool_sh_ct_scratch_fmt("a cast target must be a scalar or pointer type, got '%s'", tbuf), _self->sup->mem->path);
+            }
         }
         e = _self->__frontend_parse_exprops_vptr->parse_unary(_self);
         if (e < 0) {
@@ -5169,6 +5191,190 @@ static int ensure_arg_capacity(struct frontend_parse_Expr * self, int need) {
     self->arg_col = cols;
     self->argcap = cap;
     return 0;
+}
+static int cast_qualifier_word(const char * p, int n) {
+    return ((((((n == 5) && (strncmp(p, "const", 5) == 0)) || ((n == 8) && (strncmp(p, "volatile", 8) == 0))) || ((n == 8) && (strncmp(p, "restrict", 8) == 0))) || ((n == 10) && (strncmp(p, "__restrict", 10) == 0))) || ((n == 12) && (strncmp(p, "__restrict__", 12) == 0)));
+}
+static int cast_word_is(const char * p, int n, const char * w) {
+    int wn;
+    wn = (int)(strlen(w));
+    return ((n == wn) && (strncmp(p, w, (size_t)(n)) == 0));
+}
+static int cast_scalar_word(const char * p, int n) {
+    return ((((((((((((((((((((((cast_word_is(p, n, "void") || cast_word_is(p, n, "char")) || cast_word_is(p, n, "short")) || cast_word_is(p, n, "int")) || cast_word_is(p, n, "long")) || cast_word_is(p, n, "float")) || cast_word_is(p, n, "double")) || cast_word_is(p, n, "signed")) || cast_word_is(p, n, "unsigned")) || cast_word_is(p, n, "_Bool")) || cast_word_is(p, n, "bool")) || cast_word_is(p, n, "size_t")) || cast_word_is(p, n, "ssize_t")) || cast_word_is(p, n, "ptrdiff_t")) || cast_word_is(p, n, "wchar_t")) || cast_word_is(p, n, "int8_t")) || cast_word_is(p, n, "int16_t")) || cast_word_is(p, n, "int32_t")) || cast_word_is(p, n, "int64_t")) || cast_word_is(p, n, "uint8_t")) || cast_word_is(p, n, "uint16_t")) || cast_word_is(p, n, "uint32_t")) || cast_word_is(p, n, "uint64_t"));
+}
+static int cast_trim_lead(const char * t, int begin, int end) {
+    for (; ; ) {
+        int s;
+        int i;
+        while (((begin < end) && ((t[begin] == ' ') || (t[begin] == '\t')))) {
+            begin++;
+        }
+        s = begin;
+        i = begin;
+        while (((i < end) && (((t[i] >= 'a') && (t[i] <= 'z')) || (t[i] == '_')))) {
+            i++;
+        }
+        if (((i == s) || (!cast_qualifier_word((t + s), (i - s))))) {
+            break;
+        }
+        if (i >= end) {
+            return end;
+        }
+        if (((t[i] != ' ') && (t[i] != '\t'))) {
+            break;
+        }
+        begin = i;
+    }
+    return begin;
+}
+static int cast_trim_tail(const char * t, int begin, int end) {
+    for (; ; ) {
+        int s;
+        int e;
+        e = end;
+        while (((e > begin) && ((t[(e - 1)] == ' ') || (t[(e - 1)] == '\t')))) {
+            e--;
+        }
+        s = e;
+        while (((s > begin) && (((t[(s - 1)] >= 'a') && (t[(s - 1)] <= 'z')) || (t[(s - 1)] == '_')))) {
+            s--;
+        }
+        if (((s == e) || (!cast_qualifier_word((t + s), (e - s))))) {
+            end = e;
+            break;
+        }
+        end = s;
+    }
+    return end;
+}
+static int cast_scalar_spelling(const char * t, int begin, int end) {
+    int words;
+    int i;
+    words = 0;
+    i = begin;
+    while (i < end) {
+        int s;
+        while (((i < end) && ((t[i] == ' ') || (t[i] == '\t')))) {
+            i++;
+        }
+        if (i >= end) {
+            break;
+        }
+        s = i;
+        while (((i < end) && (((((t[i] >= 'a') && (t[i] <= 'z')) || ((t[i] >= 'A') && (t[i] <= 'Z'))) || ((t[i] >= '0') && (t[i] <= '9'))) || (t[i] == '_')))) {
+            i++;
+        }
+        if (s == i) {
+            return 0;
+        }
+        if ((!cast_scalar_word((t + s), (i - s)))) {
+            return 0;
+        }
+        words++;
+    }
+    return (words > 0);
+}
+static int cast_std_opaque(const char * name) {
+    static const char * opaque[] = {
+        "FILE", "fpos_t", "max_align_t", "div_t", "ldiv_t", "lldiv_t",
+        "imaxdiv_t", "mbstate_t", "fenv_t", "locale_t", "va_list",
+        "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
+        "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
+        "pthread_spinlock_t", "DIR", 0
+    };
+    int i;
+    for (i = 0; opaque[i]; i++) {
+        if (strcmp(opaque[i], name) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t) {
+    const char * cur;
+    int depth;
+    cur = t;
+    for (depth = 0; depth < 4; depth++) {
+        const char * core;
+        const char * target;
+        int begin;
+        int end;
+        int i;
+        int ti;
+        int kind;
+        if (((!cur) || (!cur[0]))) {
+            return 2;
+        }
+        begin = 0;
+        end = (int)(strlen(cur));
+        begin = cast_trim_lead(cur, begin, end);
+        end = cast_trim_tail(cur, begin, end);
+        if (begin >= end) {
+            return 2;
+        }
+        if (cur[(end - 1)] == '*') {
+            return 0;
+        }
+        for (i = begin; (i + 1) < end; i++) {
+            if (((cur[i] == '(') && (cur[(i + 1)] == '*'))) {
+                return 0;
+            }
+        }
+        for (i = begin; i < end; i++) {
+            if (cur[i] == '[') {
+                return 1;
+            }
+        }
+        if ((((end - begin) >= 7) && (strncmp((cur + begin), "struct ", 7) == 0))) {
+            return 1;
+        }
+        if ((((end - begin) >= 6) && (strncmp((cur + begin), "union ", 6) == 0))) {
+            return 1;
+        }
+        if ((((end - begin) >= 5) && (strncmp((cur + begin), "enum ", 5) == 0))) {
+            return 0;
+        }
+        if (cast_scalar_spelling(cur, begin, end)) {
+            return 0;
+        }
+        core = runtime_text_ct_intern_len((cur + begin), (end - begin));
+        if ((!core)) {
+            return 2;
+        }
+        for (i = 0; i < self->in_generic_ntparam; i++) {
+            if ((self->in_generic_tparam[i] && (strcmp(self->in_generic_tparam[i], core) == 0))) {
+                return 0;
+            }
+        }
+        ti = self->sym->__frontend_sym_symbolops_vptr->find_type(self->sym, core);
+        if (ti >= 0) {
+            kind = self->sym->types[ti].kind;
+            if (((kind == 4) || (kind == 5))) {
+                return 0;
+            }
+            if (((((kind == 1) || (kind == 3)) || (kind == 6)) || (kind == 7))) {
+                return 1;
+            }
+            if (kind == 2) {
+                target = self->sym->__frontend_sym_symbolops_vptr->type_target_text(self->sym, core);
+                if ((target && target[0])) {
+                    cur = target;
+                    continue;
+                }
+                if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, core) >= 0) {
+                    return 1;
+                }
+                return 0;
+            }
+            return 2;
+        }
+        if ((self->sup->__frontend_parse_supportops_vptr->map_std_typedef(self->sup, core) && (!cast_std_opaque(core)))) {
+            return 0;
+        }
+        return 2;
+    }
+    return 2;
 }
 void frontend_parse_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, void * cur_func, void * calls, void * ncalls, void * callcap, void * maps, void * nmaps) {
     frontend_parse_g_expr.arena = (struct runtime_arena_Arena *)(arena);

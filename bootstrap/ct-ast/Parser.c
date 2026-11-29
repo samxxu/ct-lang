@@ -1243,7 +1243,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *sel
             if (_self->lex->toktrunc) {
                 return tool_diag_ct_sem_error(_self->lex->tokline, 1, "preprocessor line exceeds 65536 bytes; split it or move it to a header", _self->mem->path);
             }
-            if ((_self->unit_is_map && _self->lex->__frontend_lex_lexops_vptr->tok_prefix(_self->lex, "#include"))) {
+            if (_self->lex->__frontend_lex_lexops_vptr->tok_prefix(_self->lex, "#include")) {
                 _self->sup->__frontend_parse_supportops_vptr->map_include(_self->sup, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex));
             }
             if (((_self->c_strict && (!_self->unit_is_map)) && pp_is(_self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex), "#ct-raw"))) {

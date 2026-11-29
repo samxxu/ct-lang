@@ -418,6 +418,7 @@ int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
 int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
+static int em_cast_target_non_scalar(const char *);
 struct backend_emit_StrRetain backend_emit_g_sb;
 static int backend_emit_g_oc_bypass_node = (-1);
 int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
@@ -1716,6 +1717,64 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+static int em_cast_target_non_scalar(const char * t) {
+    int begin;
+    int end;
+    int i;
+    if (((!t) || (!t[0]))) {
+        return 0;
+    }
+    begin = 0;
+    end = (int)(strlen(t));
+    for (; ; ) {
+        int s;
+        int w;
+        while (((begin < end) && ((t[begin] == ' ') || (t[begin] == '\t')))) {
+            begin++;
+        }
+        s = begin;
+        w = begin;
+        while (((w < end) && (((t[w] >= 'a') && (t[w] <= 'z')) || (t[w] == '_')))) {
+            w++;
+        }
+        if (w == s) {
+            break;
+        }
+        if ((!(((((w - s) == 5) && (strncmp((t + s), "const", 5) == 0)) || (((w - s) == 8) && (strncmp((t + s), "volatile", 8) == 0))) || (((w - s) == 8) && (strncmp((t + s), "restrict", 8) == 0))))) {
+            break;
+        }
+        if (((w >= end) || ((t[w] != ' ') && (t[w] != '\t')))) {
+            break;
+        }
+        begin = w;
+    }
+    while (((end > begin) && ((t[(end - 1)] == ' ') || (t[(end - 1)] == '\t')))) {
+        end--;
+    }
+    if (begin >= end) {
+        return 0;
+    }
+    if (t[(end - 1)] == '*') {
+        return 0;
+    }
+    for (i = begin; (i + 1) < end; i++) {
+        if (((t[i] == '(') && (t[(i + 1)] == '*'))) {
+            return 0;
+        }
+    }
+    for (i = begin; i < end; i++) {
+        if (t[i] == '[') {
+            return 1;
+        }
+    }
+    if ((((end - begin) >= 7) && (strncmp((t + begin), "struct ", 7) == 0))) {
+        return 1;
+    }
+    if ((((end - begin) >= 6) && (strncmp((t + begin), "union ", 6) == 0))) {
+        return 1;
+    }
+    return 0;
+}
 const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * t = backend_emit_sb_norm_text(self, type);
     if ((!t)) {
@@ -2361,6 +2420,9 @@ int backend_emit_em_expr_cast(struct backend_emit_Emitter * self, int n, int nk)
     ctsub = backend_emit_emit_gsub_type_text(self, ct);
     if (ctsub) {
         ct = ctsub;
+    }
+    if (em_cast_target_non_scalar(ct)) {
+        return self->__backend_emit_emitops_vptr->fail_from(self, n, "a cast target must be a scalar or pointer type");
     }
     fprintf(self->out, "(%s)(", ct);
     save_disc = self->try_discard;

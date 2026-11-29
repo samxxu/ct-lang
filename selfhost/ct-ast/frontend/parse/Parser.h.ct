@@ -1824,7 +1824,11 @@ impl ParseOps for Parser {
                     return tool::diag::ct_sem_error(self->lex->tokline, 1,
                         "preprocessor line exceeds 65536 bytes; split it or move it to a header",
                         self->mem->path);
-                if (self->unit_is_map && self->lex->tok_prefix("#include"))
+                /* SH-124: the include set is the evidence a cast can name a
+                   standard header typedef (`(time_t)`, `(clock_t)`). It used to
+                   be recorded for `.m.ct` signatures only; a cast is judged in
+                   any unit, so every unit records its prologue. */
+                if (self->lex->tok_prefix("#include"))
                     self->sup->map_include(self->lex->tok_cstr());
                 if (self->c_strict && !self->unit_is_map
                     && pp_is(self->lex->tok_cstr(), "#ct-raw"))
