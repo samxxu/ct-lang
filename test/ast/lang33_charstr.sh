@@ -328,5 +328,108 @@ else
     fi
 fi
 
+# ---- D4.6: one `char *` row, no shadowed package shim (LANG-33 B1) --------
+# The migration-period shape is std 0.20.0's `std::str::CharStr`: a package
+# mapping whose host key and method set overlap the built-in `core` row. The
+# package row stays registered (the qualified spelling below still selects it)
+# but is shadowed: the unqualified surface and `--emit-map` skip it, and its
+# prologue / `-I` root / shim copy disappear unless a qualified call used it.
+# On the unfixed compiler this fixture lists two `char *` rows and copies
+# CharStr.shim.h, which is exactly the failure this section pins.
+pkg="$work/stdpkg"
+mkdir -p "$pkg/std/str"
+cat >"$pkg/std/str/CharStr.m.ct" <<'CT'
+namespace std::str;
+#include <string.h>
+
+pub trait CharStr {
+    int length();
+}
+
+map trait CharStr for type char * {
+    length(s) -> pkg_str_len(s);
+}
+CT
+cat >"$pkg/std/str/CharStr.shim.h" <<'C'
+#include <string.h>
+static inline int pkg_str_len(const char *s) { return s ? (int)strlen(s) : -1; }
+C
+
+build_pkg() {
+    bd=$1
+    src=$2
+    shift 2
+    mkdir -p "$bd/out"
+    printf '%s\n' "$src" >"$bd/main.ct"
+    ( cd "$bd" && env -u CT_STD_DIR CT_CORE_DIR="$real" \
+        "$CT" build --emit-c --emit-map "$bd/m.json" -I "$pkg" -o out "$@" main.ct ) \
+        >"$bd/stdout" 2>"$bd/stderr"
+}
+
+build_pkg "$work/d46" 'import std::str::CharStr;
+int main(void) { return "abc".length(); }'
+rc=$?
+rows=$(grep -o '"host":"type","type":"char \*"' "$work/d46/m.json" 2>/dev/null | wc -l | tr -d ' ')
+if [ "$rc" -ne 0 ]; then
+    bad "D4.6 fixture build" "$(head -3 "$work/d46/stderr" | tr '\n' ' ')"
+elif [ "$rows" -ne 1 ]; then
+    bad "D4.6 --emit-map" "$rows 'char *' type-host row(s), want exactly 1 (shadowed std row leaked)"
+elif grep -q 'std_str_CharStr' "$work/d46/m.json" 2>/dev/null; then
+    bad "D4.6 --emit-map std row" "the shadowed std_str_CharStr row is still listed"
+elif ! grep -q '"trait":"CharStr"' "$work/d46/m.json" 2>/dev/null; then
+    bad "D4.6 --emit-map core row" "the core CharStr row is missing"
+elif [ -e "$work/d46/out/CharStr.shim.h" ]; then
+    bad "D4.6 product shim" "the product copied the shadowed package shim"
+elif has "$work/d46/out/main.c" '"CharStr.shim.h"'; then
+    bad "D4.6 product prologue" "the generated C still includes CharStr.shim.h"
+elif has "$work/d46/stdout" "$pkg/std/str"; then
+    bad "D4.6 cc root" "the cc line still carries the shadowed package root"
+elif ! "$cc" -std=c99 -I "$work/d46/out" "$work/d46/out/main.c" \
+        -o "$work/d46/a.out" 2>"$work/d46/cc.err"; then
+    bad "D4.6 cc" "$(head -3 "$work/d46/cc.err" | tr '\n' ' ')"
+else
+    "$work/d46/a.out"; rc=$?
+    if [ "$rc" -eq 3 ]; then
+        ok "D4.6: --emit-map has exactly one core char* row; no std row, shim or root"
+    else
+        bad "D4.6 run" "exit $rc"
+    fi
+fi
+
+# D4.4 escape hatch: the qualified spelling still selects the shadowed row, and
+# the two shims coexist in one TU (D-036 D5.2). The `used` mark keeps the
+# package shim and its root in the product.
+build_pkg "$work/d46q" 'import std::str::CharStr;
+int main(void)
+{
+    if (std::str::CharStr::length("abcd") != 4) return 1;
+    return "abc".len();
+}'
+rc=$?
+rows=$(grep -o '"host":"type","type":"char \*"' "$work/d46q/m.json" 2>/dev/null | wc -l | tr -d ' ')
+if [ "$rc" -ne 0 ]; then
+    bad "D4.4 qualified std call" "$(head -3 "$work/d46q/stderr" | tr '\n' ' ')"
+elif ! has "$work/d46q/out/main.c" 'pkg_str_len('; then
+    bad "D4.4 qualified recipe" "the qualified call did not use the package recipe"
+elif ! has "$work/d46q/out/main.c" 'ct_str_len('; then
+    bad "D4.4 core recipe" "the unqualified call did not use the core recipe"
+elif [ ! -f "$work/d46q/out/CharStr.shim.h" ]; then
+    bad "D4.4 used shim" "a qualified call must keep the package shim in the product"
+elif ! has "$work/d46q/stdout" "$pkg/std/str"; then
+    bad "D4.4 used root" "a qualified call must keep the package -I root"
+elif [ "$rows" -ne 1 ] || grep -q 'std_str_CharStr' "$work/d46q/m.json" 2>/dev/null; then
+    bad "D4.6 qualified map JSON" "$rows core row(s); the shadowed std row must stay out"
+elif ! "$cc" -std=c99 -I "$work/d46q/out" "$work/d46q/out/main.c" \
+        -o "$work/d46q/a.out" 2>"$work/d46q/cc.err"; then
+    bad "D4.4 cc" "$(head -3 "$work/d46q/cc.err" | tr '\n' ' ')"
+else
+    "$work/d46q/a.out"; rc=$?
+    if [ "$rc" -eq 3 ]; then
+        ok "D4.4/D4.6: qualified std spelling still selects the shadowed row"
+    else
+        bad "D4.4 run" "exit $rc"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang33_charstr: OK"
 exit "$fail"
