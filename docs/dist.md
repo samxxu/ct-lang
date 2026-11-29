@@ -118,7 +118,7 @@ ct v1.2.0
 $ sh test/ast/p83_dist.sh --require
 ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
-ok   the tarball contains ct, ctc and 11 lib/core files
+ok   the tarball contains ct, ctc and 13 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)

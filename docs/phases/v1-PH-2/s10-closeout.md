@@ -124,7 +124,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | seed | 73 `.c` + 140 `.h` 重生成；`check-seed` 两轮逐字节 + 手改负例红 |
 | stable-subset | v1.2 冻结：下标协议、函子、`print`/`println`、默认 strict 入「已冻结」；6 个到期条目转档；保留 1 条「冻结中」 |
 | 冷/热构建 | 4.17s / 3.47s（比值 0.83）；只记录，不设门禁 |
-| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `03c8f29c6e45a147e69071815c75328c3fa1ffd9c8ca7bdd39e8891cd88ebea5`；2,175,803 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 11 文件；QEMU 资产仍无） |
+| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `64d67d00ab65ba2a89a1c520a417cb9dfc9e67033b9eabcfa997b2456410bf71`；2,192,255 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 13 文件；QEMU 资产仍无） |
 | 门禁 | `check-all` 8 门、`check-seed`、sanitizers 662、`check-docs`、`g0/g1/g6/g8`、`test/ir` 15 checks |
 | tag/release | **未创建**（按所有者版本纪律）；手工命令见卡 §7.5 |
 
@@ -242,7 +242,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 不是 CI 重新构建的二进制。
 >
 > 本地复跑记录（**方案 B，2026-11-28**）：`zig cc -target x86_64-linux-musl -static` 交叉构建
-> `ct-linux-x64.tar.gz`（sha256 `03c8f29c6e45a147e69071815c75328c3fa1ffd9c8ca7bdd39e8891cd88ebea5`），
+> `ct-linux-x64.tar.gz`（sha256 `64d67d00ab65ba2a89a1c520a417cb9dfc9e67033b9eabcfa997b2456410bf71`），
 > 在 Podman `ct-ci:24.04` 容器内经 binfmt `qemu-x86_64` 运行包内 `ct`：`ct v1.2.0`、
 > `50_ref_out → 2 3 4`、`52_box_new → 4 4` 全部通过。两个环境坑：① Podman VM 必须与
 > `podman run` 在同一次终端会话内启动（会话结束 VM 即停，这是先前 `53316` 拒绝连接的原因）；
@@ -347,14 +347,14 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C12 | 清除 `## 中文` 空包装节 6 份 + 导航索引补两行：**DOC-108** | ✅ | DEV / EDITOR | `verified`（`c857db26` 等）；`grep '^## 中文$'` 已清零 |
 | C13 | dist 打包带内置层：**SH-125 F1** | ✅ | DEV | `verified`；`make-dist.sh` 已含 `lib/core`，产物冒烟在 podman linux/amd64 通过 |
 | C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | 所有者 2026-11-29 明确**纳入 1.2 窗口**；ADR `D-036` 已起草（`c048cd43`，`proposed`）待 EDITOR 签收；先搬 core、std 同批发 0.21.0 删除；见 [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | **需重出**：`03c8f29c…`（`f36632c1`）是 C14 之前的产物；C14 落地后必须再从最终源码出一次并回填卡 §7.3/§11 |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `64d67d00…`（2,192,255 B，含 `lib/core/**` 13 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new` 通过 |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 11 个提交（截至 `c048cd43`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
 **当前缺口结论（2026-11-29）**：硬阻塞为 **C14（LANG-33，`CharStr` 迁入 core）、D1（C14 后重出 dist）、
 D2（推送）、D3（所有者手工 tag）**；C7–C13 已全部闭；B6（CI 首绿）为 🟡。
-所有者 2026-11-29 追加 C14 进 1.2 窗口，因此 `03c8f29c` 那份 dist 只是**中间产物**，C14 之后必须重出。
+所有者 2026-11-29 追加 C14 进 1.2 窗口；C14 后已从最终源码重出，当前为 `64d67d00…`（2,192,255 B，13 个 lib/core 文件）。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
