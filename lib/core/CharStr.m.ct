@@ -1,0 +1,95 @@
+/*
+ * CharStr.m.ct - the method spellings for `char *` in core (core::CharStr).
+ *
+ * Every binding is a zero-cost static mapping: `s.len()` expands at the call
+ * site into `ct_str_len(s)`, with no wrapper, no interface value and no
+ * vtable. The functions it calls are defined `static inline` in `Str.shim.h`,
+ * the one C base this family shares with `Str` / `String` (D-036 D5); this
+ * unit adds spelling only, never semantics.
+ *
+ * The trait is `CharStr` -- "a char string", the C-shaped byte string. It is
+ * deliberately neither `String` (which reads like an owned value type) nor
+ * `Str` (the compiler's built-in borrowed view); `CharStr` is a distinct name,
+ * so nothing shadows anything.
+ *
+ * `map trait ... for type` is legal only in `.m.ct`, so this is the only CT
+ * unit of the core string family; the C surface lives in `Str.shim.h`, not in
+ * a second shim next to this file.
+ */
+#include "Str.shim.h"
+
+namespace core;
+
+pub trait CharStr {
+    int length();
+    int len();
+    int find(const char *needle);
+    int find_char(int c);
+    int reverse_find_char(int c);
+    int starts_with(const char *prefix);
+    int ends_with(const char *suffix);
+    int copy(char *out, int cap);
+    int slice(int start, int end, char *out, int cap);
+    int concat(const char *other, char *out, int cap);
+    int lowercase(char *out, int cap);
+    int uppercase(char *out, int cap);
+    int compare(const char *other);
+    int span_of(const char *accept);
+    int span_not_of(const char *reject);
+    int find_any(const char *accept);
+    int compare_locale(const char *other);
+    int transform_locale(char *out, int cap);
+    int compare_ignore_case(const char *other);
+    void copy_from(const char *src, int n);
+    void move_from(const char *src, int n);
+    void fill(int c, int n);
+    int compare_with(const char *other, int n);
+    char *find_byte(int c, int n);
+    int compare_prefix(const char *other, int n);
+    int split_into(const char *sep, char *out, int cap, int slot_size);
+    int to_int();
+    double to_double();
+    int parse_long(long *out);
+    int parse_long_long(long long *out);
+    int parse_unsigned_long(unsigned long *out);
+    int parse_real(double *out);
+    void print();
+    void println();
+}
+
+map trait CharStr for type char * {
+    length(s) -> ct_str_len(s);
+    len(s) -> ct_str_len(s);
+    find(s, needle) -> ct_str_find(s, needle);
+    find_char(s, c) -> ct_str_find_char(s, c);
+    reverse_find_char(s, c) -> ct_str_reverse_find_char(s, c);
+    starts_with(s, prefix) -> ct_str_starts_with(s, prefix);
+    ends_with(s, suffix) -> ct_str_ends_with(s, suffix);
+    copy(s, out, cap) -> ct_str_copy(s, out, cap);
+    slice(s, start, end, out, cap) -> ct_str_slice(s, start, end, out, cap);
+    concat(s, other, out, cap) -> ct_str_concat(s, other, out, cap);
+    lowercase(s, out, cap) -> ct_str_lower(s, out, cap);
+    uppercase(s, out, cap) -> ct_str_upper(s, out, cap);
+    compare(s, other) -> ct_str_compare(s, other);
+    span_of(s, accept) -> ct_str_span_of(s, accept);
+    span_not_of(s, reject) -> ct_str_span_not_of(s, reject);
+    find_any(s, accept) -> ct_str_find_any(s, accept);
+    compare_locale(s, other) -> ct_str_compare_locale(s, other);
+    transform_locale(s, out, cap) -> ct_str_transform_locale(s, out, cap);
+    compare_ignore_case(s, other) -> ct_str_compare_ignore_case(s, other);
+    copy_from(dst, src, n) -> ct_str_copy_from(dst, src, n);
+    move_from(dst, src, n) -> ct_str_move_from(dst, src, n);
+    fill(dst, c, n) -> ct_str_fill(dst, c, n);
+    compare_with(a, b, n) -> ct_str_compare_with(a, b, n);
+    find_byte(s, c, n) -> ct_str_find_byte(s, c, n);
+    compare_prefix(a, b, n) -> ct_str_compare_prefix(a, b, n);
+    split_into(s, sep, out, cap, slot_size) -> ct_str_split_into(s, sep, out, cap, slot_size);
+    to_int(s) -> ct_str_to_int(s);
+    to_double(s) -> ct_str_to_double(s);
+    parse_long(s, out) -> ct_str_parse_long(s, out);
+    parse_long_long(s, out) -> ct_str_parse_long_long(s, out);
+    parse_unsigned_long(s, out) -> ct_str_parse_unsigned_long(s, out);
+    parse_real(s, out) -> ct_str_parse_real(s, out);
+    print(s) -> ct_str_print_cstr(s);
+    println(s) -> ct_str_println_cstr(s);
+}
