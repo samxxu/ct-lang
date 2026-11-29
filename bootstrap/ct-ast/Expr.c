@@ -2177,7 +2177,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                         }
                     }
                 }
-                if (((strcmp(fname, "ptr") == 0) && (!(_self->sup->mem->path && (((((strstr(_self->sup->mem->path, "lib/core/Str.h.ct") != 0) || (strstr(_self->sup->mem->path, "lib/core/String.h.ct") != 0)) || (strstr(_self->sup->mem->path, "lib/core/utf16/U16Str.h.ct") != 0)) || (strstr(_self->sup->mem->path, "lib/core/utf16/U16String.h.ct") != 0)) || (strstr(_self->sup->mem->path, "lib/std/Str.h.ct") != 0)))))) {
+                if (((strcmp(fname, "ptr") == 0) && (!(((_self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "Str.h.ct") || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "String.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16Str.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16String.h.ct"))))) {
                     const char * rty = "";
                     if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, n, (&rty)) == 0) {
                         const char * rp = rty;

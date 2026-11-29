@@ -1368,9 +1368,10 @@ impl ParseDeclOps for Parser {
         /* DOC-87 Stage 2: the built-in layer declares `namespace core` so the
            canonical `core::Vec` spelling resolves and the declaration is visible
            to editors. Its C symbols stay in the root compatibility namespace for
-           this MINOR (no ABI churn); `core::` is an alias of the root spelling. */
-        if (strstr(self->mem->path, "lib/core/") != 0
-            || strstr(self->mem->path, "lib/std/") != 0) /* DOC-87 迁移回退 */
+           this MINOR (no ABI churn); `core::` is an alias of the root spelling.
+           SH-125 F2: the layer is the files `find_builtin` loaded, not a path
+           spelling, so a copy under any directory name keeps this rule. */
+        if (self->mem->in_builtin_layer)
             goto done;
         if (prefix && prefix[0]) {
             const char *joined = runtime::text::ct_intern_join(self->sym->ns, prefix);
@@ -3179,9 +3180,9 @@ impl ParseOps for Parser {
             qname = self->sup->ns_decl_text(name);
             if (!qname) return -1;
             /* Phase 29 §2.5: the three container names belong to the built-in
-               layer, so a user unit may not declare them again (L29-7). */
-            if (strstr(self->mem->path, "lib/core/") == 0
-                && strstr(self->mem->path, "lib/std/") == 0 /* DOC-87 迁移回退 */
+               layer, so a user unit may not declare them again (L29-7).
+               SH-125 F2: provenance decides, not the directory name. */
+            if (!self->mem->in_builtin_layer
                 && (strcmp(name, "Vec") == 0 || strcmp(name, "Map") == 0
                     || strcmp(name, "MapEntry") == 0)) {
                 char msg[MAX_TEXT * 2];
@@ -4113,8 +4114,9 @@ impl ParseOps for Parser {
            stays in charge). Any other unit is refused, matching L2. */
         discard = 0;
         if (strcmp(name, "Drop") == 0 || strcmp(name, "Handback") == 0) {
-            if (strstr(self->mem->path, "lib/core/Vec.h.ct") != 0
-                || strstr(self->mem->path, "lib/std/Vec.h.ct") != 0) {
+            /* SH-125 F2: the layer's Vec unit is named by leaf name, not by a
+               `lib/core/` path prefix. */
+            if (self->mem->in_layer_file("Vec.h.ct")) {
                 discard = 1;
             } else {
                 return tool::diag::ct_sem_error(trait_line, 1,

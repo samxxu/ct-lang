@@ -312,6 +312,7 @@ int frontend_parse_expr_is_builtin_Box_type(const char * type) {
     int tn;
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
+    struct frontend_sym_Symbols * sym;
     if (((!type) || (!type[0]))) {
         return 0;
     }
@@ -332,7 +333,8 @@ int frontend_parse_expr_is_builtin_Box_type(const char * type) {
     if (((ti < 0) || (!tps))) {
         return 0;
     }
-    return ((strstr(tps[ti].path, "lib/core/Box.h.ct") != 0) || (strstr(tps[ti].path, "lib/std/Box.h.ct") != 0));
+    sym = frontend_sym_symbols_get();
+    return ((((sym != 0) && (ti < sym->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 int frontend_parse_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));

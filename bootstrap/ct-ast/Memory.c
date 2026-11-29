@@ -665,6 +665,18 @@ static const char * backend_mem_Memory_backend_mem_MemoryOps_last_error(void *se
     return (_self->errmsg ? _self->errmsg : "");
 }
 
+static int backend_mem_Memory_backend_mem_MemoryOps_in_layer_file(void *self, const char * base) {
+    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    const char * slash;
+    const char * leaf;
+    if ((((!_self->in_builtin_layer) || (base == 0)) || (base[0] == 0))) {
+        return 0;
+    }
+    slash = strrchr(_self->path, '/');
+    leaf = (slash ? (slash + 1) : _self->path);
+    return ((leaf != 0) && (strcmp(leaf, base) == 0));
+}
+
 const struct backend_mem_MemoryOps_vtbl backend_mem_Memory_backend_mem_MemoryOps_vtable = {
     .mark_owned = backend_mem_Memory_backend_mem_MemoryOps_mark_owned,
     .expr_alloc = backend_mem_Memory_backend_mem_MemoryOps_expr_alloc,
@@ -679,7 +691,8 @@ const struct backend_mem_MemoryOps_vtbl backend_mem_Memory_backend_mem_MemoryOps
     .leak_delete = backend_mem_Memory_backend_mem_MemoryOps_leak_delete,
     .warn_leak = backend_mem_Memory_backend_mem_MemoryOps_warn_leak,
     .fail = backend_mem_Memory_backend_mem_MemoryOps_fail,
-    .last_error = backend_mem_Memory_backend_mem_MemoryOps_last_error
+    .last_error = backend_mem_Memory_backend_mem_MemoryOps_last_error,
+    .in_layer_file = backend_mem_Memory_backend_mem_MemoryOps_in_layer_file
 };
 
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {

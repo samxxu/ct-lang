@@ -47,12 +47,23 @@ pub trait MemoryOps {
     int  warn_leak(int vi, int path_line);
     int  fail(const char *msg);
     const char *last_error(void);
+    /* SH-125 F2: the unit being parsed is one of the built-in layer's files
+       (`in_builtin_layer`, raised by the driver only for a file `find_builtin`
+       resolved from the authoritative source) and its leaf name is `base`.
+       The layer's own allowances key off provenance and file name, never off a
+       `lib/core` path spelling. */
+    int  in_layer_file(const char *base);
 }
 
 pub struct Memory {
     struct Arena *arena;
     struct Symbols *sym;
     const char *path;            /* the file name diagnostics report, kept by the driver */
+    /* SH-125 F2: 1 while the unit being parsed came from the built-in layer.
+       `find_builtin` owns the lookup order (CT_CORE_DIR first, then the legacy
+       key, then the repo default), so this flag is the layer's provenance; the
+       host directory may be named anything. */
+    int  in_builtin_layer;
     int  own_decl[4096];         /* where each scope's `own` declarations start */
     int  nowner;
     int  own_kind[4096];         /* 0 = `own` (drop + free), 1 = `borrow` (handback only) */
@@ -485,6 +496,21 @@ impl MemoryOps for Memory {
     const char *last_error(void)
     {
         return self->errmsg ? self->errmsg : "";
+    }
+
+    /* SH-125 F2: the layer's per-file allowances (`Drop` in Vec, the raw
+       `ptr`/`len` writes in the four string units) are scoped by provenance and
+       leaf name. A copy of `lib/core` under any other directory name behaves
+       exactly like the repository's own copy. */
+    int in_layer_file(const char *base)
+    {
+        const char *slash;
+        const char *leaf;
+
+        if (!self->in_builtin_layer || base == 0 || base[0] == 0) return 0;
+        slash = strrchr(self->path, '/');
+        leaf = slash ? slash + 1 : self->path;
+        return leaf != 0 && strcmp(leaf, base) == 0;
     }
 }
 

@@ -1490,9 +1490,11 @@ static const char *cycle_file(struct Module *m, int si)
    payload slot cannot name -- a typedef alias, a generic instance, a forward
    declaration -- is not an edge: D-012 keeps typedef/container/generic
    indirection out of the graph instead of guessing through it. */
-/* LANG-24: only the built-in `lib/core/Box.h.ct` instance is a cycle edge.
+/* LANG-24: only the built-in `Box.h.ct` template is a cycle edge.
    A project-owned `struct Box<T>` (the historical fixtures) shares the
-   `Box_` prefix but is an ordinary struct. */
+   `Box_` prefix but is an ordinary struct. SH-125 F2: the template row's
+   provenance is `builtin_tmpl_hi` (rows below it were created while the layer
+   was parsed), not the spelling of the layer's directory. */
 static int cycle_is_builtin_Box(struct Module *m, const char *name)
 {
     int inst, ti, tn;
@@ -1500,7 +1502,7 @@ static int cycle_is_builtin_Box(struct Module *m, const char *name)
     struct StructTmpl *tps;
     const char *b = name;
 
-    (void)m;
+    if (!m || !m->sym) return 0;
     if (!b || !b[0]) return 0;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     inst = frontend::sym::ct_inst_find(b);
@@ -1510,8 +1512,8 @@ static int cycle_is_builtin_Box(struct Module *m, const char *name)
     ti = ins[inst].tmpl_row;
     tps = frontend::sym::ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
-    return strstr(tps[ti].path, "lib/core/Box.h.ct") != 0
-        || strstr(tps[ti].path, "lib/std/Box.h.ct") != 0;
+    return ti < m->sym->builtin_tmpl_hi
+        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
 static int cycle_Box_target(struct Module *m, int si, int fi)
@@ -3690,6 +3692,10 @@ impl ModuleOps for Module {
            boundary is written once the loop below finishes. */
         self->sym->builtin_tmpl_hi = CAP_LIMIT;
         self->nbuiltin = 0;
+        /* SH-125 F2: the layer's provenance, not its directory name. Only the
+           loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
+           the repo default decide) raises this flag. */
+        self->mem->in_builtin_layer = 0;
         self->computed_live = 0;
         self->tgraph_done = 0;
         self->builtin_live[0] = 0;
@@ -3701,6 +3707,7 @@ impl ModuleOps for Module {
         self->builtin_live[6] = 0;
         self->builtin_live[7] = 0;
         backend::emit::ct_emit_clear_builtins();
+        self->mem->in_builtin_layer = 1;
         {
             char *bpath;
             int bi;
@@ -3750,6 +3757,9 @@ impl ModuleOps for Module {
                 return 1;
             }
         }
+        /* SH-125 F2: the layer is loaded; the inputs that follow are ordinary
+           units again, whatever their paths look like. */
+        self->mem->in_builtin_layer = 0;
 
         /* v1-PH-2 S6b: every template row created so far belongs to the
            built-in layer. A user unit's `enum Option<T>` may shadow only these

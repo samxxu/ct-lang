@@ -1068,7 +1068,7 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_namespace(voi
         goto done;
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((strstr(_self->mem->path, "lib/core/") != 0) || (strstr(_self->mem->path, "lib/std/") != 0))) {
+    if (_self->mem->in_builtin_layer) {
         goto done;
     }
     if ((prefix && prefix[0])) {
@@ -2752,7 +2752,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
         if ((!qname)) {
             return (-1);
         }
-        if ((((strstr(_self->mem->path, "lib/core/") == 0) && (strstr(_self->mem->path, "lib/std/") == 0)) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0)))) {
+        if (((!_self->mem->in_builtin_layer) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0)))) {
             char msg[MAX_TEXT * 2];
             snprintf(msg, sizeof(msg), "'%s' is a built-in type and cannot be redeclared", name);
             return tool_diag_ct_sem_error(struct_line, 1, msg, _self->mem->path);
@@ -3758,7 +3758,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
     }
     discard = 0;
     if (((strcmp(name, "Drop") == 0) || (strcmp(name, "Handback") == 0))) {
-        if (((strstr(_self->mem->path, "lib/core/Vec.h.ct") != 0) || (strstr(_self->mem->path, "lib/std/Vec.h.ct") != 0))) {
+        if (_self->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->mem, "Vec.h.ct")) {
             discard = 1;
         }
         else {

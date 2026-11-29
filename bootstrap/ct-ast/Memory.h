@@ -178,6 +178,7 @@ struct backend_mem_MemoryOps_vtbl {
     int (*warn_leak)(void *, int, int);
     int (*fail)(void *, const char *);
     const char * (*last_error)(void *);
+    int (*in_layer_file)(void *, const char *);
 };
 struct backend_mem_MemoryOps_iface {
     void *self;
@@ -190,6 +191,7 @@ struct backend_mem_Memory {
     struct runtime_arena_Arena * arena;
     struct frontend_sym_Symbols * sym;
     const char * path;
+    int in_builtin_layer;
     int own_decl[4096];
     int nowner;
     int own_kind[4096];

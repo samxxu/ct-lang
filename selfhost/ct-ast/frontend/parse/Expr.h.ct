@@ -3244,14 +3244,14 @@ impl ExprOps for Expr {
                        implementation field. Reading it would bypass the
                        read-only `.data` view and `cstr()`, so only the built-in
                        layer may name it; every other unit gets a positioned
-                       diagnostic instead of a silent escape hatch. */
+                       diagnostic instead of a silent escape hatch. SH-125 F2:
+                       the string units are named by leaf, not by a path
+                       prefix. */
                     if (strcmp(fname, "ptr") == 0
-                        && !(self->sup->mem->path
-                             && (strstr(self->sup->mem->path, "lib/core/Str.h.ct") != 0
-                                 || strstr(self->sup->mem->path, "lib/core/String.h.ct") != 0
-                                 || strstr(self->sup->mem->path, "lib/core/utf16/U16Str.h.ct") != 0
-                                 || strstr(self->sup->mem->path, "lib/core/utf16/U16String.h.ct") != 0
-                                 || strstr(self->sup->mem->path, "lib/std/Str.h.ct") != 0))) { /* DOC-87 迁移回退 */
+                        && !(self->sup->mem->in_layer_file("Str.h.ct")
+                             || self->sup->mem->in_layer_file("String.h.ct")
+                             || self->sup->mem->in_layer_file("U16Str.h.ct")
+                             || self->sup->mem->in_layer_file("U16String.h.ct"))) {
                         const char *rty = "";
                         if (self->sup->expr_type_text(n, &rty) == 0) {
                             const char *rp = rty;

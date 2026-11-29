@@ -214,7 +214,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *sel
     if ((!frontend_parse_expr_is_builtin_Box_type(p))) {
         return 0;
     }
-    in_layer = ((_self->sup->mem->path != 0) && ((strstr(_self->sup->mem->path, "lib/core/Vec.h.ct") != 0) || (strstr(_self->sup->mem->path, "lib/std/Vec.h.ct") != 0)));
+    in_layer = _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "Vec.h.ct");
     if (((strcmp(fname, "h") == 0) || (strcmp(fname, "ptr") == 0))) {
         if (in_layer) {
             return 0;

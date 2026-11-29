@@ -2931,13 +2931,12 @@ impl StmtOps for Stmt {
 
         if (e < 0) return 0;
         /* The built-in layer initialises `ptr`/`len` itself; the user-facing
-           immutability rule applies only to callers. */
-        if (self->sup->mem->path
-            && (strstr(self->sup->mem->path, "lib/core/Str.h.ct") != 0
-                || strstr(self->sup->mem->path, "lib/core/String.h.ct") != 0
-                || strstr(self->sup->mem->path, "lib/core/utf16/U16Str.h.ct") != 0
-                || strstr(self->sup->mem->path, "lib/core/utf16/U16String.h.ct") != 0
-                || strstr(self->sup->mem->path, "lib/std/Str.h.ct") != 0)) /* DOC-87 迁移回退 */
+           immutability rule applies only to callers. SH-125 F2: the layer's
+           string units are named by leaf, not by a `lib/core/` path prefix. */
+        if (self->sup->mem->in_layer_file("Str.h.ct")
+            || self->sup->mem->in_layer_file("String.h.ct")
+            || self->sup->mem->in_layer_file("U16Str.h.ct")
+            || self->sup->mem->in_layer_file("U16String.h.ct"))
             return 0;
         k = self->arena->nodes[e].kind;
         if (k == N_MEMBER) {

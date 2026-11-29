@@ -114,6 +114,7 @@ pub int inst_is_builtin_Box(const char *name)
     int inst, ti, tn;
     struct StructInst *ins;
     struct StructTmpl *tps;
+    struct Symbols *sym;
     const char *b = name;
 
     if (!b || !b[0]) return 0;
@@ -125,8 +126,12 @@ pub int inst_is_builtin_Box(const char *name)
     ti = ins[inst].tmpl_row;
     tps = frontend::sym::ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
-    return strstr(tps[ti].path, "lib/core/Box.h.ct") != 0
-        || strstr(tps[ti].path, "lib/std/Box.h.ct") != 0;
+    /* SH-125 F2: provenance (`builtin_tmpl_hi`), not the layer's directory
+       spelling, says whether this is the built-in Box template; the name check
+       keeps the predicate about `Box` and not every built-in template. */
+    sym = frontend::sym::symbols_get();
+    return sym != 0 && ti < sym->builtin_tmpl_hi
+        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
 pub int emit_impl_score(struct StructImpl *im, int ki)

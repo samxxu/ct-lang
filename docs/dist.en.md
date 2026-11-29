@@ -126,6 +126,7 @@ as success.
 | Item | Current state |
 | --- | --- |
 | Platform | Only `linux-x64` is shipped (the minimal artefact of item 6 of D-014); macOS / Windows artefacts are outside the v0-PH-83 scope |
+| Built-in layer | `lib/core/**` ships with the artefact; `ct` looks only for a sibling `lib/core`, with no install manifest or multi-prefix search. An explicit `CT_CORE_DIR` does **not** have to be named `lib/core` (SH-125 F2: the layer is identified by where the lookup found it, not by the directory name); a missing directory is still a hard error |
 | Reproducible | No bit-for-bit reproduction: tar mtime/uid are not normalised, and the zig version affects the artefact too; a release pins that one artefact by `.sha256` |
 | Revocation | There is no signing/pin infrastructure (item 6 of D-014); only sha256 + a stable URL |
 | Upload | This card does not push and does not tag; the artefact is generated and verified in the local `dist/`, and the upload is performed by the release action |

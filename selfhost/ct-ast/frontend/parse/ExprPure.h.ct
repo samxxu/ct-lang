@@ -145,6 +145,7 @@ pub int expr_is_builtin_Box_type(const char *type)
     int inst, ti, tn;
     struct StructInst *ins;
     struct StructTmpl *tps;
+    struct Symbols *sym;
 
     if (!type || !type[0]) return 0;
     base = type;
@@ -156,8 +157,14 @@ pub int expr_is_builtin_Box_type(const char *type)
     ti = ins[inst].tmpl_row;
     tps = frontend::sym::ct_tmpls(&tn);
     if (ti < 0 || !tps) return 0;
-    return strstr(tps[ti].path, "lib/core/Box.h.ct") != 0
-        || strstr(tps[ti].path, "lib/std/Box.h.ct") != 0;
+    /* SH-125 F2: the template row's provenance is `builtin_tmpl_hi` (rows below
+       it were created while the layer was parsed), so a relocated layer keeps
+       its identity without a `lib/core/Box.h.ct` spelling. The name check keeps
+       the predicate about `Box` itself: other layer templates are built-in too
+       but are not this handle. */
+    sym = frontend::sym::symbols_get();
+    return sym != 0 && ti < sym->builtin_tmpl_hi
+        && tps[ti].name != 0 && strcmp(tps[ti].name, "Box") == 0;
 }
 
 pub int bplus_space(int c)

@@ -71,9 +71,9 @@ impl ExprNew for Expr {
         p = trimmed;
         if (strncmp(p, "struct Box_", 11) != 0 || strchr(p, '<') != 0) return 0;
         if (!expr_is_builtin_Box_type(p)) return 0;
-        in_layer = self->sup->mem->path != 0
-                   && (strstr(self->sup->mem->path, "lib/core/Vec.h.ct") != 0
-                       || strstr(self->sup->mem->path, "lib/std/Vec.h.ct") != 0); /* DOC-87 迁移回退 */
+        /* SH-125 F2: the layer's own bodies belong to the Vec unit, recognized
+           by provenance and leaf name rather than a `lib/core/` prefix. */
+        in_layer = self->sup->mem->in_layer_file("Vec.h.ct");
         if (strcmp(fname, "h") == 0 || strcmp(fname, "ptr") == 0) {
             if (in_layer) return 0;         /* the built-in layer's own bodies */
             return tool::diag::ct_sem_error(line, col,

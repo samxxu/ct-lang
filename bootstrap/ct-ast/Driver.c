@@ -405,7 +405,9 @@ static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, con
             _self->lex->tokstart = 0;
             _self->p->unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
+            _self->mem->in_builtin_layer = 1;
             prog = frontend_parse_ct_parse_program();
+            _self->mem->in_builtin_layer = 0;
             _self->m->path = savepath;
             _self->mem->path = savepath;
             _self->sym->path = savepath;

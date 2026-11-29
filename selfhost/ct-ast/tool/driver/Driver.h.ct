@@ -550,7 +550,12 @@ impl DriverOps for Driver {
                 self->lex->tokstart = 0;
                 self->p->unit_is_hdr = 1;
                 self->p->unit_is_map = 0;
+                /* SH-125 F2: `find_builtin` resolved this file, so it is the
+                   built-in layer no matter what its directory is called; the
+                   parser's layer allowances key off this provenance. */
+                self->mem->in_builtin_layer = 1;
                 prog = frontend::parse::ct_parse_program();
+                self->mem->in_builtin_layer = 0;
                 self->m->path = savepath;
                 self->mem->path = savepath;
                 self->sym->path = savepath;

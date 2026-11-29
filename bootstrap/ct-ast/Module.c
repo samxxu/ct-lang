@@ -2201,6 +2201,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     }
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
     _self->nbuiltin = 0;
+    _self->mem->in_builtin_layer = 0;
     _self->computed_live = 0;
     _self->tgraph_done = 0;
     _self->builtin_live[0] = 0;
@@ -2212,6 +2213,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     _self->builtin_live[6] = 0;
     _self->builtin_live[7] = 0;
     backend_emit_ct_emit_clear_builtins();
+    _self->mem->in_builtin_layer = 1;
 {
         char * bpath;
         int bi;
@@ -2256,6 +2258,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             return 1;
         }
     }
+    _self->mem->in_builtin_layer = 0;
 {
         int btn;
         frontend_sym_ct_tmpls((&btn));
@@ -4651,7 +4654,9 @@ static int cycle_is_builtin_Box(struct frontend_module_Module * m, const char * 
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
     const char * b = name;
-    (void)(m);
+    if (((!m) || (!m->sym))) {
+        return 0;
+    }
     if (((!b) || (!b[0]))) {
         return 0;
     }
@@ -4671,7 +4676,7 @@ static int cycle_is_builtin_Box(struct frontend_module_Module * m, const char * 
     if (((ti < 0) || (!tps))) {
         return 0;
     }
-    return ((strstr(tps[ti].path, "lib/core/Box.h.ct") != 0) || (strstr(tps[ti].path, "lib/std/Box.h.ct") != 0));
+    return (((ti < m->sym->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 static int cycle_Box_target(struct frontend_module_Module * m, int si, int fi) {
     const char * t;
