@@ -7,10 +7,10 @@
 | 严重度 | **Medium**（不改变既有程序；T 提升打印安全，V 为 C 兼容选项） |
 | 锚点 | `70108c33`（2026-11-29） |
 | 依据 | 所有者 2026-11-29 裁定：**T 与 V 两种方案都支持**；V 用裸 `...`、不做类型检查、由程序员自负；属可选能力，用于兼容 C 程序员习惯 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0 tag 前**（所有者 2026-11-29 追加进本窗口，与 C14 同口径；T+V 均实施，不再拆分取舍） |
-| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) **已无条件签收**（`3dea6723`；起草 `f1043c56`，补待修 `979c1096`）。关键口径：S3 取 (a)——实例方法允许零个显式具名参数（`self` 作 `va_start` 锚点），自由函数/静态方法仍要求具名参数；S4 必须同批改写 spec §4.22/§4.31 的旧否定句；R2 必须 `char *` 候选优先（`CharStr` 已有 `print`/`println`，否则 `"a\0b".print()` 从 1 字节变 2 字节） |
+| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) **已无条件签收**（`3dea6723`；起草 `f1043c56`，补待修 `979c1096`）。关键口径：S3 取 (a)——实例方法允许零个显式具名参数（`self` 作 `va_start` 锚点），自由函数/静态方法仍要求具名参数；S4 必须同批改写 spec §4.22/§4.31 的旧否定句；R2 必须 `char *` 候选优先（`CharStr` 已有 `print`/`println`，否则 `"a\0b".print()` 从 1 字节变 2 字节）；**闭环签收**（EDITOR 2026-11-29）：S1–S4 红/绿/收尾 `51b5f96e`/`026589ca`/`b54fa4d1`、`80fd48b3`/`9ed33ebe`/`2fd0cc2e`、`fd61ae0d`/`b3bfd71e`/`dfc9db86`、`87513d33`；F1–F10 修复 `e652201c`/`b7c0c591`（F2）、`3dfba4f2`/`d3500f5e`（F3/F7/F8/F9/F10）、`b519a378`（F4/F5/F6）、`741c0f8d`/`e211a0dd`（F1）；处置记录 `b3967cd8`；REV 两轮报告 `4f6da485`/`a0a56661`；门禁 `check-all: OK (8 hard gates green)`、`lang32_r2` 20 / `lang32_t` 30 / `lang32_v` 22、g0/g1/g6 OK |
 
 ## 1 决定（所有者 2026-11-29）
 
@@ -103,6 +103,12 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 | S3 · V | `dc0bf1e9` | `c9d60893` | `7901638d`（100616→100758） |
 | S4 · 文档 | —（纯文档） | `1955b089` | — |
 
+> **F11 台账注（EDITOR，2026-11-29）**：上表 sha 属 `issue/lang32` 原链，不在本分支。本分支 replay 对应为
+> S1 `51b5f96e`/`026589ca`（收尾 `b54fa4d1`）、S2 `80fd48b3`/`9ed33ebe`（`2fd0cc2e`）、
+> S3 `fd61ae0d`/`b3bfd71e`（`dfc9db86`）、S4 `87513d33`；逐提交与上表只差
+> `docs/phases/v1-PH-2/s10-closeout.md` 一处文档（`git diff --name-status` 已核），实现与探针内容逐字相同。
+> 按本 issue 复现请用本分支 sha（REV rev1 §1 F11、rev2 §2 F11/F12）。
+
 **S1 要点**：方法接收者是普通字符串字面量时，先看可见 `char *` 类型宿主有没有该方法；有候选完全走
 原路径，没有才 `lit_coerce("Str")` 物化为 `N_STR aux = 2`（编译期 `sizeof` 长度、零 `strlen`）。
 `"a\0b".print()` 在 build/check 仍 1 字节且产物仍含 `ct_str_print_cstr(`；普通 `char *` 变量
@@ -163,6 +169,11 @@ front-matter 的 `status` 未动（保持 `open`，等 REV 复核；AGENTS §5.4
 | F3/F7/F8/F9/F10 | S2 P2 指针字段路径、D035-3b 重复/漏检、位置 | `1a1fab30` | `a1f2ca24` |
 | F4/F5/F6 | S4 P2 tutorial NUL、英文 §22.2、c-shim A-7 | —（纯文档） | `c4e318ed` |
 | F1 | S1 P2 括号/注释接收者三模式不一致 | `13f737f9` | `8885ea96` |
+
+> **F11 台账注（EDITOR，2026-11-29）**：上表 sha 属 `issue/lang32fix2`，不在本分支；本分支 replay 为
+> F2 `e652201c`/`b7c0c591`、F3/F7/F8/F9/F10 `3dfba4f2`/`d3500f5e`、F4/F5/F6 `b519a378`、F1 `741c0f8d`/`e211a0dd`。
+> 两链树逐字节相同（逐对 `git rev-parse <sha>^{tree}` 同值；REV rev2 §2 F11 同结论），
+> 按本 issue §9 表 checkout 请改用本分支 sha。
 
 ### F2 · 实例化 impl 的变参签名
 
@@ -276,3 +287,31 @@ $ bash tools/check.sh g0 / g1 / g4 / g6 / g8      -> 全部 OK
 
 **交接**：请 REV 独立复核 F1–F10（重点：F2 的 `ct build` vtable 运行、F3 的指针字段路径、
 F7 的每值位置单条与列、F10 的复合初值、F1 的三模式一致）。`D1` dist 仍需在本项之后重出。
+
+## 10 签收（EDITOR，2026-11-29，非作者）
+
+> 状态 `verified` 依 REV 两轮复核：[初评](../../docs/reviews/2026-11-29-lang32-rev.md)（`4f6da485`，S2/S3 不通过、
+> S1/S4 条件通过）与[复核](../../docs/reviews/2026-11-29-lang32-rev2.md)（`a0a56661`，**F1–F10 全部关闭、
+> S1–S4 可 verified、LANG-32 可 closed**，门禁末行 `check-all: OK (8 hard gates green)`）。
+> EDITOR 只落状态与证据，不改正文判据；ADR [`D-035`](../../docs/decisions/D-035.md) 的技术裁定未动；S1–S4 的
+> 结论归 REV，本段不替代复核。
+
+| 项 | 落点 |
+| --- | --- |
+| 实现链（S1–S4） | S1 `51b5f96e`/`026589ca`（pin `b54fa4d1`）、S2 `80fd48b3`/`9ed33ebe`（`2fd0cc2e`）、S3 `fd61ae0d`/`b3bfd71e`（`dfc9db86`）、S4 `87513d33`；处置记录 `0196a3fa` |
+| REV 打回修复（F1–F10） | F2 `e652201c`/`b7c0c591`；F3/F7/F8/F9/F10 `3dfba4f2`/`d3500f5e`；F4/F5/F6 `b519a378`；F1 `741c0f8d`/`e211a0dd`；处置记录 `b3967cd8` |
+| 复核报告 | [初评](../../docs/reviews/2026-11-29-lang32-rev.md)（`4f6da485`）+ [复核](../../docs/reviews/2026-11-29-lang32-rev2.md)（`a0a56661`）：S1–S4 **verified**，F1–F10 **closed**，残余 F13 不阻断 |
+| 台账动作 | F11 见 §8/§9 注（旧链 sha 与 replay 对应）；F12：`REQ-PRINT-T1` 池状态改 `done`、`s10-closeout` C15 改 ✅（只改状态与证据，不改判据）；F13 另立 [LANG-34](lang-34-print-raw-initializer-paren-receiver.md)（P3，不阻断） |
+| 签收 | EDITOR（2026-11-29，非作者）：只改 `状态` 与 `处置证据`，并追加本段；不改源码/版本，不 push/tag |
+
+**门禁末行（签收实跑，本工作树 `issue/lang32edit`）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (4078 relative links in 496 files, 2116 fragment(s) in 880 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 26 signoff(s), 12 briefing item(s), 34 J-6 row(s), 39 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 125/125 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 638 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1 | tail -2
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (334 issues; open=2 verified=315 rejected=13 deferred=2 superseded=2)
+```

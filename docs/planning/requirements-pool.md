@@ -474,7 +474,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 两项独立能力：**T** 字符串字面量占位插值（`"Hello, {name}!".println()`，编译期解析、按静态类型转换）；**V** 方法与函数可声明裸 `...` 变参（`int println(...)`），可变段不做类型/arity 检查。 |
 | `why` | 现有 `println()` 只能打印接收者本身，多段输出要手写 `str_concat` 链；T 把格式串与实参的错配从运行期提前到编译期，V 为从 C 迁移的读者保留熟悉的 `printf` 风格（可选）。 |
 | `priority` | P2 |
-| `status` | `planned`（所有者 2026-11-29 裁定 T+V 都支持，并**纳入 v1.2 窗口**（同 C14 口径）；`D-035` 已起草，待 EDITOR 签收后由 REQ 排 S1–S4） |
+| `status` | `done`（2026-11-29 交付 v1.2：S1–S4 落地（S1 `51b5f96e`/`026589ca`、S2 `80fd48b3`/`9ed33ebe`、S3 `fd61ae0d`/`b3bfd71e`、S4 `87513d33`）；`D-035` accepted；REV 两轮 `4f6da485`/`a0a56661` 判 S1–S4 `verified`、F1–F10 关闭；[LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md) `verified`；残余 F13 已立案 [LANG-34](../../issues/lang/lang-34-print-raw-initializer-paren-receiver.md)（P3，不阻断）） |
 | `owner` | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期 + 验收） |
 | `last-touched` | 2026-11-29 |
 | `block` | 需新 ADR（拟 `D-035`）：三条前置缺口（方法不能变参、字面量接收者不是 `Str`、无模板词法）、T/V 消歧规则与 vtable 变参槽。ADR 由 ARCH 起草、EDITOR 签收后才可排期 |
