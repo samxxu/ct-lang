@@ -114,6 +114,42 @@ msg.release();
 C 互操作样例移到 `C interoperability` 高级节；`examples/70`/`71` 作为“最新特性”链接，
 即使不在 README 内联，也应在 Showcase 末尾列出。
 
+### 1.6 关于“更短的一行 Hello World”
+
+`"Hello, Ct!".println()` 看起来更短，但**在 v1.2 不是合法语句**。字符串字面量的静态类型仍是
+`char *`；`println` 是 `Str` / `String` 的方法，`char *` 没有这个方法。最小复现：
+
+```ct
+int main(void)
+{
+    "Hello, Ct!".println();
+    return 0;
+}
+```
+
+```console
+$ ct build /tmp/lit_print.ct -o /tmp/lit_print
+/tmp/lit_print.ct:3:1: error: no method 'println' for type 'char *'
+```
+
+正确的“短 Hello World”应绑定到 `Str`，而不是 `String` + `release`：
+
+```ct
+int main(void)
+{
+    Str msg = "Hello, Ct!";
+    msg.println();
+    return 0;
+}
+```
+
+`Str` 是字面量的借用视图；字面量是 immortal，不需要 `release`。这也是比原样例更短的合法版本。
+`String` + `release` 的版本应放到“所有权”小节，用来讲 owning 与释放；不要用它承担 Hello World。
+
+如果希望真正做到 `"literal".println()`，那是**语言变更**：需要为字面量接收者引入
+`char * → Str` 的隐式绑定，或给 `char *` 增加 `println` 方法；两者都会影响方法解析/类型面，
+应按 ADR 新立，不应在文档样例里写一个不存在的语法。
+
 ## 2. P0：事实/可执行性问题（不只是结构）
 
 ### 2.1 Quick Start 的 L0 回退路径已不存在
