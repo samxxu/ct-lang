@@ -7,7 +7,7 @@
 | 严重度 | **High**（决定 `char *` 能否零 import 使用核心方法；影响 std 的下一次发布） |
 | 锚点 | `89a2948c`（2026-11-29） |
 | 依据 | 所有者 2026-11-29 裁定：**就在 1.2 中实现，不排后**；先把 `CharStr` 移到 core，std 侧的删除随后单独做 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | ARCH（ADR `D-036` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口；本项落地后 tag 才可打 |
 | 处置证据 | ADR [`D-036`](../../docs/decisions/D-036.md) **已无条件签收**（`2cc89385`；起草 `c048cd43`，补待修 `6aa0d11f`）；两条待修已关闭：D3.5 层头跳过 `is_map`、`--emit-map` 取 (b) 只输出 core 一条 |
@@ -213,4 +213,23 @@ lang33_charstr: OK
 - 提交：`97f2ad45`（红，`test/ast/lang33_charstr.sh`）、`b77c52de`（编译器 + seed 同批）、
   `7d4d14e1`（p88 live pin `99729→99868`）。
 - 未改 `lib/core` / std 包文件；未改版本号、未打 tag（D-036 D8：tag 前切片，不占 PATCH）。
-  issue `status` 仍为 `open`，`fixed`/`verified` 由 REV 复核后落。
+  本节的 DEV 证据保留；REV 复核见 §7.5。
+
+### 7.5 REV 复核（2026-11-29，非作者席位）
+
+复核报告：[2026-11-29-lang33-rev.md](../../docs/reviews/2026-11-29-lang33-rev.md)。
+
+```console
+$ bash test/ast/lang33_charstr.sh /tmp/ct-latest
+...
+lang33_charstr: OK
+```
+
+- `lang33_charstr.sh`：19/19 ok，覆盖 B1/B2、D3/D4、D4.6、U4、S2、S3；
+- `lang30_print.sh`：OK；`Str` / `CharStr` 共用 `ct_str_write` / `ct_str_println`；
+- `check-goldens-ast` 25/25、`check-seed` 73 `.c` + 75 `.h` 两轮、`check-warnings` 630/0、
+  `check-docs` + `--selftest` 全绿；
+- DEV 证据中的 `check-all` 8 门、`check-ast 1796/0` 与本轮探针同基线，无 P0/P1 偏差。
+
+**结论：REV 复核通过；S1–S3 收口。** S5（std 0.21.0 删除）是跨仓发布项，留待 std 同批发版，
+不影响本 issue 的 `verified`。
