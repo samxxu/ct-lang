@@ -1,0 +1,20 @@
+/* LANG-36 S2 / F1 negative: a `for` initialiser whose right-hand side is a
+   function parameter is the same declaration-initialiser copy and must be a
+   hard error (E-LANG-001). The local-place form was already caught; this is
+   the parameter-place shape. */
+
+struct N { String s; }
+
+void f(N a)
+{
+    for (N b = a; 0; ) { }
+}
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    f(a);
+    a.s.release();
+    return 0;
+}

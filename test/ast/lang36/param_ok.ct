@@ -1,0 +1,37 @@
+/* LANG-36 S2 / F1 positive side: a parameter is a stored place, but the
+   refused copy has executable replacements -- initialise from a call result,
+   from a brace list (`{}` is not a place), or copy each owning field
+   explicitly. All three run clean under AddressSanitizer and leave no handle
+   behind (live=0). */
+
+struct N { String s; }
+
+N make(void)
+{
+    N n = {};
+    n.s = str_dup("made");
+    return n;
+}
+
+void f(N a)
+{
+    N b = make();
+    N c = {};
+    c.s = a.s.copy();
+    N d = {};
+    printf("b=%d c=%d\n", b.s.len(), c.s.len());
+    b.s.release();
+    c.s.release();
+    (void)d;
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    N a = {};
+    a.s = str_dup("x");
+    f(a);
+    a.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

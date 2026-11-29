@@ -1,0 +1,21 @@
+/* LANG-36 S2 / F1 negative: the explicit alias `b = a` stays a hard error
+   (E-LANG-001) when the right-hand side is a function parameter, exactly as
+   it does for a local place. */
+
+struct N { String s; }
+
+void f(N a)
+{
+    N b = {};
+    b = a;
+    b.s.release();
+}
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    f(a);
+    a.s.release();
+    return 0;
+}

@@ -8,10 +8,17 @@
 # "explicit protocol". Only a built-in container instance's T / K / V-position
 # local is exempt (SH-102); a concrete alias inside a user generic is not.
 #
-# The positive side -- a call result, or an explicit field copy with
-# `String.copy()` -- runs clean under AddressSanitizer. Before this half, the
-# same fixture compiled, emitted a shallow `struct N b = a;` and ASan reported
-# `heap-use-after-free` in `String_release`.
+# LANG-36 S2 / F1 adds the parameter-place shapes: a by-value function
+# parameter is a stored place, so `N b = a;`, `b = a;` and
+# `for (N b = a; 0; )` inside a function that takes `N a` must all be refused
+# in both `ct build` and `ct compile`. Before the fix the body was printed from
+# LIR without the guard and emitted a shallow `struct N b = a;` (ASan
+# heap-use-after-free in `String_release`).
+#
+# The positive side -- a call result, a brace list, or an explicit field copy
+# with `String.copy()` -- runs clean under AddressSanitizer. Before this half,
+# the same fixture compiled, emitted a shallow `struct N b = a;` and ASan
+# reported `heap-use-after-free` in `String_release`.
 #
 # Usage: bash test/ast/lang36_s2.sh <ct-ast>
 set -u
@@ -57,17 +64,40 @@ neg_case() {
             return
         fi
     fi
+    # F1: the single-TU compile path must refuse the same shape. It used to
+    # print the body from the LIR seam, the same hole `ct build` had.
+    mkdir -p "$tmp/cm_$name"
+    if ( cd "$tmp/cm_$name" && "$CT" "$root/$fx/$name.ct" -o "$tmp/cm_$name.c" ) \
+            >"$tmp/cm_$name.log" 2>&1; then
+        bad "$name ($what)" "the compile-mode build succeeded; a hard error is required"
+        return
+    fi
+    if ! grep -qF -- "$pattern" "$tmp/cm_$name.log"; then
+        bad "$name ($what)" "compile mode missing diagnostic '$pattern': $(head -2 "$tmp/cm_$name.log")"
+        return
+    fi
     ok
     echo "  ok    lang36/$name rejected"
 }
 
-# J5: declaration initialiser from a stored place.
+# J5: declaration initialiser from a stored place, and from a by-value
+# function parameter (F1).
 neg_case decl_copy "declaration initialiser" \
     "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+neg_case param_decl_copy "declaration initialiser from a parameter" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
 
-# J6: the explicit alias stays hard, and its text is executable.
+# J6: the explicit alias stays hard, and its text is executable. F1 adds the
+# parameter-place form.
 neg_case assign_copy "explicit alias assignment" \
     "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case param_assign_copy "explicit alias from a parameter" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+
+# F1: the `for` initialiser form with a parameter place.
+neg_case param_for_copy "for initialiser from a parameter" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+
 if grep -qF "explicit protocol" "$tmp/neg_assign_copy.log"; then
     bad "assign_copy text" "the diagnostic still says 'explicit protocol'"
 else
@@ -84,25 +114,39 @@ fi
 neg_case generic_alias "concrete alias inside a user generic" \
     "whole-struct declaration initialiser would shallow-copy" ""
 
-# Positive side under AddressSanitizer: no shallow copy, no UAF.
-if "$CT" "$fx/decl_ok.ct" -o "$tmp/decl_ok.c" >"$tmp/decl_ok.log" 2>&1; then
-    if "$CC" -std=c99 -fsanitize=address -fno-omit-frame-pointer -g \
-            "$tmp/decl_ok.c" -o "$tmp/decl_ok" >"$tmp/decl_ok.cc" 2>&1; then
-        ASAN_OPTIONS=detect_leaks=0 "$tmp/decl_ok" >"$tmp/decl_ok.out" \
-            2>"$tmp/decl_ok.err"
-        st=$?
-        if [ "$st" -ne 0 ] || grep -Eq 'AddressSanitizer|runtime error:' "$tmp/decl_ok.err"; then
-            bad "decl_ok ASan" "exit $st: $(head -3 "$tmp/decl_ok.err" | tr '\n' ' ')"
-        else
-            ok
-            echo "  ok    lang36/decl_ok is ASan-clean"
-        fi
-    else
-        bad "decl_ok ASan build" "$(head -2 "$tmp/decl_ok.cc")"
+# Positive side: `ct build` accepts the replacements, the single-TU path emits
+# C under AddressSanitizer with no shallow copy, no UAF, and no leaked handle.
+positive_case() {
+    name=$1
+    if ! "$CT" build "$fx/$name.ct" -o "$tmp/$name.bin" >"$tmp/$name.build.log" 2>&1; then
+        bad "$name build" "$(head -2 "$tmp/$name.build.log")"
+        return
     fi
-else
-    bad "decl_ok compile" "$(head -2 "$tmp/decl_ok.log")"
-fi
+    if ! "$CT" "$fx/$name.ct" -o "$tmp/$name.c" >"$tmp/$name.log" 2>&1; then
+        bad "$name compile" "$(head -2 "$tmp/$name.log")"
+        return
+    fi
+    if ! "$CC" -std=c99 -fsanitize=address -fno-omit-frame-pointer -g \
+            "$tmp/$name.c" -o "$tmp/$name" >"$tmp/$name.cc" 2>&1; then
+        bad "$name ASan build" "$(head -2 "$tmp/$name.cc")"
+        return
+    fi
+    ASAN_OPTIONS=detect_leaks=0 "$tmp/$name" >"$tmp/$name.out" 2>"$tmp/$name.err"
+    st=$?
+    if [ "$st" -ne 0 ] || grep -Eq 'AddressSanitizer|runtime error:' "$tmp/$name.err"; then
+        bad "$name ASan" "exit $st: $(head -3 "$tmp/$name.err" | tr '\n' ' ')"
+        return
+    fi
+    if ! grep -qF "live=0" "$tmp/$name.out"; then
+        bad "$name live" "expected live=0: $(tr '\n' ' ' <"$tmp/$name.out")"
+        return
+    fi
+    ok
+    echo "  ok    lang36/$name is ASan-clean"
+}
+
+positive_case decl_ok
+positive_case param_ok
 
 echo "lang36_s2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

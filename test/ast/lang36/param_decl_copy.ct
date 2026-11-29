@@ -1,0 +1,21 @@
+/* LANG-36 S2 / F1 negative: a by-value function parameter is a stored place
+   too. Declaring a local from it is the same whole-struct copy as
+   `N b = a;` and must be a hard error (E-LANG-001), not a silent shallow
+   copy (ASan use-after-free). */
+
+struct N { String s; }
+
+void f(N a)
+{
+    N b = a;
+    b.s.release();
+}
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    f(a);
+    a.s.release();
+    return 0;
+}
