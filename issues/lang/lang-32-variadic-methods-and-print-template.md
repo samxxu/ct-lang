@@ -91,3 +91,61 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 - [D-030 / §4.78](../../docs/decisions/D-030.md)（`print` / `println` 的零分配出口）
 - [D-034](../../docs/decisions/D-034.md)（`index` 上下文修饰词——本项不采用该机制，仅作对照）
 - [requirements-pool REQ-PRINT-T1](../../docs/planning/requirements-pool.md)
+
+## 8 处置（DEV，2026-11-29；S1 → S2 → S3 → S4，按 D-035 与 §5）
+
+每片「`test(...) 红` → `feat(...)` 绿 + seed 同批重生成」，S4 纯文档；顺序未跳片。
+
+| 片 | 红提交 | 实现提交 | 收尾（pin / 账本） |
+| --- | --- | --- | --- |
+| S1 · R2 | `2d970419` | `6ee83ee3` | `3c56f99e`（p88 pin 99868→100033） |
+| S2 · T | `c1e9e682` | `c396aa45` | `3321d0a5`（100033→100616） |
+| S3 · V | `dc0bf1e9` | `c9d60893` | `7901638d`（100616→100758） |
+| S4 · 文档 | —（纯文档） | `1955b089` | — |
+
+**S1 要点**：方法接收者是普通字符串字面量时，先看可见 `char *` 类型宿主有没有该方法；有候选完全走
+原路径，没有才 `lit_coerce("Str")` 物化为 `N_STR aux = 2`（编译期 `sizeof` 长度、零 `strlen`）。
+`"a\0b".print()` 在 build/check 仍 1 字节且产物仍含 `ct_str_print_cstr(`；普通 `char *` 变量
+不变；`Str` 在而方法不在给 D035-5；freestanding 给 D035-6 第二行（`char *` 变量仍 D036-6，lang33
+探针拆成两条断言）。编译模式按形状（字面量紧接 `.name(`）载入 `Str` 单元，普通格式串不引层。
+
+**S2 要点**：`{ident}` / `{a.b.c}`、`{{` / `}}`、白名单 `Str/String/char*/int/long/bool`、按源码
+顺序各求值一次的分段写（字面段 `Str.print`、占位段 `printf` / `Str.print`、`println` 末尾一个
+`"\n"` 视图）；合成 `printf` 在展开时 `record_io_call` 登记，单元补 `<stdio.h>`，纯 `Str` 占位
+不引系统头；D035-1/2/3/3b/4 四类（含 5 个 `<detail>`）编译期红，位置指向字面量 `"`。
+
+**S3 要点**：删 `Parser.h.ct` 四处 `cannot be variadic`；`recv_declared` 放开 `(...)` 零具名门
+（`self` 作 `va_start` 锚点，`va_start(ap, self)` 发射参数名而非 `_self`）；vtable 槽
+`ret (*)(void *, <具名...>, ...)`，impl 定义 / 默认体 / 固有定义 / `.h.ct` 原型同步追加；
+检查豁免 `got >= nparams`（非变参仍原 arity 检查），D035-7 / D035-8 / D035-W1（每 callee 一条
+原始 stderr，rc/stdout 不变、自由函数与 `.m.ct` 静态 recipe 静默）。
+
+**errata（本版有意收窄）**：`{expr}` 只支持 `{ident}` / `{a.b.c}`；调用、运算符、下标按 D035-4
+拒绝。扩展触发条件记在 [D-035 §2 D2.2 / §11](../../docs/decisions/D-035.md)（需求 + 可重入解析
+或分段 token + 求值/所有权/诊断定稿，三者同时满足才另立卡）。
+
+**门禁（最终树）**：
+
+```console
+$ bash selfhost/check-all.sh
+check-all: OK (8 hard gates green)
+  L0 suite: 4 passed, 0 failed
+  check-ast: 1799 passed, 0 failed, 7 skipped
+  check-warnings: 630 ok, 0 failed
+  check-semantics: OK (24 assertions)
+  check-docs: OK (4073 links, 125/125 outline entries, 634 EN links)
+  check-goldens-ast: 25/25
+  check-seed: OK (73 .c + 75 .h, two rounds byte-identical, hand-edit negative red)
+$ bash tools/check.sh g0 / g1 / g6 / g8   -> 全部 OK
+$ bash test/ast/lang32_r2.sh <ct>           -> OK（13 项）
+$ bash test/ast/lang32_t.sh  <ct>           -> OK（19 项）
+$ bash test/ast/lang32_v.sh  <ct>           -> OK（18 项）
+$ bash test/ast/lang33_charstr.sh <ct>      -> 19 ok / 0 fail（D4.6、34 binding 不回归）
+$ python3 test/docs/check-docs.py --selftest-> OK（16 cases）
+```
+
+**遗留 / 交接**：① 本项属 v1.2.0 窗口，**tag 前**需由 REQ 走收口；`D1` dist 必须在 LANG-32 之后
+重出（当前 `64d67d00` 作废）。② `v1-PH-3` 账本行缺失是分支上的既有 g1 缺口，已用 `0cfbfa98`
+机械补录（与本项语义无关，请 REQ 复核）。③ 既有冻结探针随 V 落地更新：`variadic_impl.ct`
+（D035-7 文案）、`test/probes/p86_error_diags.tsv` 对应 sha、`check-ast` batch 13/41 期望。
+
