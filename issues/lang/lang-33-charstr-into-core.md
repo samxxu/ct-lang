@@ -96,3 +96,72 @@ spec 新增一节（内置层宿主映射 + `CharStr`）、`glossary` 加「宿�
 - [D-032](../../docs/decisions/D-032.md)（内部层 C 边界 allow——`lib/core` 允许直接 `#include`）
 - [D-030](../../docs/decisions/D-030.md)（`print` / `println`）
 - [requirements-pool REQ-CHARSTR-1](../../docs/planning/requirements-pool.md)
+
+## 7 处置（DEV，2026-11-29）
+
+**状态字段不动**（仍 `open`）：本条按 DEV 口径写处置证据，`fixed`/`verified` 由 REV 复核后落。
+D-036 已由 EDITOR 签收；S1–S3 均已落地，S4 复核待 REV，S5（std 0.21.0 删除）属跨仓。
+
+### 7.1 提交
+
+| 片 | 提交 | 内容 |
+| --- | --- | --- |
+| S1 红 | `01b480df` | `test/ast/lang33_charstr.sh`（合成层）+ sh120 槽位断言 |
+| S1 | `95bd4977` | 九槽加载、`core::` provenance 兜底、按使用激活、同名优先 + warn、freestanding；seed 同批 |
+| S2 红 | `08e8e52a` | 真实层断言（34 binding / 无 CharStr.shim.h / 零 import） |
+| S2 | `e07261e8` | `lib/core/Str.shim.h` + `lib/core/CharStr.m.ct`；`Str.h.ct` 不改 |
+| S3 红 | `2d42d0e9` | Str 接基座的机械判据 + 两族字节语义 |
+| S3 | `03b39a89` | `Str.h.ct` 接 `ct_str_*`；基座补 compile-mode 适配 |
+| S3 文档 | `57397f17` | spec §4.81 / glossary / `lib/core/README` / stable-subset / std catalog / 教程示例 |
+| 探针 pin | `4ebfb8fa` | p65 允许有定义的 shim；p85 语料摘要与 p88 metrics 随 S3 重算 |
+
+### 7.2 验收（原始输出摘要）
+
+```console
+$ bash test/ast/lang33_charstr.sh <ct-ast>
+ok   B1: zero-import char* method auto-loads slot 8 (len 3)
+ok   B2: import core::CharStr resolves and changes no generated C
+ok   D036-2: core:: import names the searched layer root
+ok   D4: core wins the same host/method and warns exactly once
+ok   D3: an unused mapping leaves C + cc byte-identical
+ok   D3: --emit-map lists the mapping only after activation
+ok   U4: compile mode keeps eight slots (no method for char *)
+ok   D036-6: freestanding char* method names the missing layer
+ok   D036-3: freestanding core:: import is refused at the import line
+ok   S2: CharStr lives in core with 34 bindings over ct_str_*
+ok   S2: lib/core names no std_str_
+ok   S2: zero import length/len/find resolve to ct_str_*
+ok   S2: import core::CharStr is an idempotent spelling
+ok   S3: Str includes and calls the shared ct_str_* base
+ok   S3: one base; char* is NUL-terminated, Str is by len; unsigned compare
+lang33_charstr: OK
+
+$ bash test/ast/lang30_print.sh <ct-ast>
+ok   Str_print: ct_str_write, no fwrite / allocator
+ok   Str_println: ct_str_println, no fputc / allocator
+ok   shared base: ct_str_write defines fwrite, ct_str_println defines fputc
+lang30_print: OK
+```
+
+- 未使用映射的零回归：同一个 `int main(void){return 0;}` 在「真实 `lib/core`（含
+  `CharStr.m.ct`）」与「删掉 `CharStr.m.ct` 的副本」上生成的 C、`--emit-map`、cc 行逐字节相同
+  （cc 行 `cc -std=c99 -I out out/main.c -o a.out`）。
+- `check-seed` 两轮逐字节；`check-goldens-ast` 25/25；`check-warnings` 630 ok / 0 failed；
+  `check-docs` + `--selftest` 全绿；`tools/check.sh g1/g6/g8` 全绿。
+- U4 口径：`ct compile` 仍 8 槽，零 import 的 `"abc".len()` 在 compile 模式维持
+  `no method 'len' for type 'char *'`（由 probe 钉住）；只有 `ct build` / 含 import 的
+  `ct check` 走九槽。
+
+### 7.3 与 D-036 的偏差 / 补充（不改技术裁定，供 REV 对照）
+
+1. **`Str.shim.h` 的两个 C 串适配器。** `.m.ct` 的 recipe 只能转发绑定参数，不能嵌套调用；
+   `print()` / `println()` 的 NUL 终止语义由 `ct_str_print_cstr` / `ct_str_println_cstr`
+   承接（内部就是 `ct_str_write(s, ct_str_len(s))`）。它们不是新的共享原语；§4.1 的五个
+   冻结签名未改。
+2. **compile 模式的两处 C 兼容。** D5.6 要求 `Str.h.ct` include 自己的 shim，而 compile 模式
+   会把 shim 展开进单 TU：`errno` 用平台化全大写宏（`CT_STR_ERRNO` /
+   `CT_STR_ERRNO_CLEAR`），39 个 `static inline` 各有一条 `__attribute__((unused))` 原型，
+   否则 clang 会报 `-Wunused-function`。两者都不改 recipe 语义。
+3. **既有探针不只 `lang30_print.sh`。** `p65_regression` 的 D-032 空 shim 断言需按 D8 改为
+   “有定义即允许”；`p85_corpus_sha.tsv` 与 `p88_metrics` 是生成 C 的 live pin，Str/String
+   语料的文本随基座替换而变，已同批重算。行为仍由 check-ast 的 corpus-equivalence 逐程序运行。
