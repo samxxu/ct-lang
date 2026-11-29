@@ -1454,6 +1454,21 @@ static int lw_expr_body(struct Lower *w, int teid)
         case TK_ASSIGN:
         case TK_TERNARY:
             if (t->nkids < 2) { lw_abort(w, "L429"); return 0; }
+            /* LANG-36 F2: an assignment in expression position (a `for`
+               initialiser / step, a comma expression, a parenthesised
+               assignment) is the same shallow copy as a statement; abort so
+               the AST writer's guard can diagnose it. */
+            if (t->kind == TK_ASSIGN && t->op == 0) {
+                struct ct_texpr *lt = &w->m->exprs[t->kids[0] - 1];
+                if (lw_tir_is_place(lt) && lt->type > 0
+                    && !lw_internal_name(lt->text)
+                    && lw_owning_struct_place(w,
+                           backend::tir::tmod_cspell(w->m, lt->type),
+                           t->kids[1])) {
+                    lw_abort(w, "Lstructalias");
+                    return 0;
+                }
+            }
             if (t->kind == TK_BINARY) e = lmod_new_expr(w->l, LE_BINARY, t->span.file,
                                                         t->span.line, t->span.col);
             else if (t->kind == TK_ASSIGN) e = lmod_new_expr(w->l, LE_ASSIGN, t->span.file,
@@ -3081,10 +3096,69 @@ static int lw_tir_is_place(struct ct_texpr *t)
    keep their LIR body. */
 static int lw_owning_struct_place(struct Lower *w, const char *sp, int te)
 {
+    if (lw_container_body(w)) return 0;
     if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
         return 0;
     if (te <= 0 || te > w->m->nexprs) return 0;
     return lw_tir_is_place(&w->m->exprs[te - 1]);
+}
+
+/* LANG-36 F2: a compiler-generated assignment row (`__ct_mres` and the other
+   `__ct_` temporaries) is not a user alias. The AST guard skips the same
+   prefix, so the two seams agree. */
+static int lw_internal_name(const char *n)
+{
+    return n && strncmp(n, "__ct_", 5) == 0;
+}
+
+/* LANG-36 S1 / SH-102: the body of a built-in `Vec` / `Map` instance is element
+   glue. Its element moves and its `get` / `pop` value returns are the
+   container's own protocol (a `get` view is borrowed and must not be
+   released), so the user whole-struct alias rule does not apply. The AST
+   writer exempts the same bodies through `sb_container_glue_body`; both seams
+   must agree or the LIR fallback would reject code the AST path accepts. */
+static int lw_container_body(struct Lower *w)
+{
+    struct ct_lfunc *f;
+    const char *n;
+
+    if (!w->l || w->func <= 0 || w->func > w->l->nfuncs) return 0;
+    f = &w->l->funcs[w->func - 1];
+    n = (f->cname && f->cname[0]) ? f->cname : f->name;
+    if (!n) return 0;
+    return strncmp(n, "Vec_", 4) == 0 || strncmp(n, "Map_", 4) == 0;
+}
+
+/* LANG-36 F2: a `return` of a by-value aggregate with a directly owning field
+   from a stored place the source still owns is the return form of the shallow
+   copy. A local is the documented move (its scope release is skipped), and a
+   call result / constructor / brace is fresh, so neither aborts. The AST
+   writer owns the diagnostic (`sb_struct_return_check`). */
+static int lw_ret_unsafe_place(struct Lower *w, int te)
+{
+    struct ct_texpr *t;
+
+    if (lw_container_body(w)) return 0;
+    if (te <= 0 || te > w->m->nexprs) return 0;
+    t = &w->m->exprs[te - 1];
+    if (t->kind == TK_CAST && t->nkids >= 1)
+        return lw_ret_unsafe_place(w, t->kids[0]);
+    switch (t->kind) {
+        case TK_NAME_LOCAL:
+            if (lw_internal_name(t->text)) return 0;
+            if (t->target_a > 0 && t->target_a <= w->m->nvars) {
+                struct ct_tvar *v = &w->m->vars[t->target_a - 1];
+                if (v->is_param || v->is_static || v->decl != 0) return 1;
+            }
+            return 0;
+        case TK_NAME_GLOBAL:
+        case TK_FIELD:
+        case TK_INDEX:
+        case TK_DEREF:
+            return 1;
+        default:
+            return 0;
+    }
 }
 
 /* Is `blk` the block itself or an ancestor of it? */
@@ -3828,9 +3902,8 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
                    stays on that path. */
                 if (t->op == 0 && t->nkids >= 2) {
                     struct ct_texpr *alt = &w->m->exprs[t->kids[0] - 1];
-                    if ((alt->kind == TK_NAME_LOCAL
-                         || alt->kind == TK_NAME_GLOBAL)
-                        && alt->type > 0
+                    if (lw_tir_is_place(alt) && alt->type > 0
+                        && !lw_internal_name(alt->text)
                         && lw_owning_struct_place(w,
                                backend::tir::tmod_cspell(w->m, alt->type),
                                t->kids[1])) {
@@ -3920,6 +3993,20 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
             struct ct_lblock *b = &w->l->blocks[bid - 1];
             if (b->term != LT_NONE) { lw_abort(w, "L783"); return 0; }
             if (s->nkids > 1) { lw_abort(w, "L784"); return 0; }
+            /* LANG-36 F2: returning a by-value owning aggregate from a stored
+               place the source still owns is the return form of the shallow
+               copy. The AST writer's `sb_struct_return_check` owns the
+               diagnostic; this body falls back to it. A local return is the
+               documented move and a call result / brace is fresh. */
+            if (s->nkids == 1 && w->ret_type > 0) {
+                const char *rsp = lmod_cspell(w->l, w->ret_type);
+                if (lw_spelling_by_value(rsp)
+                    && lw_struct_has_owning_field(w, rsp)
+                    && lw_ret_unsafe_place(w, s->kids[0])) {
+                    lw_abort(w, "Lstructret");
+                    return 0;
+                }
+            }
             if (s->nkids == 1
                 && lw_hoist_for(w, block, s->kids[0], 1, 1) != 0)
                 return 0;

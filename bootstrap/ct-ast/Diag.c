@@ -1092,6 +1092,9 @@ const char * tool_diag_ct_diag_code_for_error(const char * msg) {
     if (strstr(msg, "whole-struct declaration initialiser")) {
         return "E-LANG-001";
     }
+    if (strstr(msg, "whole-struct return")) {
+        return "E-LANG-001";
+    }
     if (strstr(msg, "is stored outside the call")) {
         return "E-MEM-001";
     }

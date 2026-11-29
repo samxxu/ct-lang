@@ -187,6 +187,8 @@ pub struct StrRetain {
     int  ln;
     const char *lname[512];
     const char *ltype[512];
+    int  lparam[512];   /* 1 = the row is a declared function parameter */
+    int  lstatic[512];  /* 1 = the row is a block-scope static local */
     int  lblk[256];
     int  hitparam;
     const char *method;
@@ -368,6 +370,7 @@ pub int sb_snap_find(struct FldSnap *s, int owner, const char *path);
 pub int sb_container_glue_body(struct Emitter *self);
 pub int sb_struct_assign_check(struct Emitter *self, int n);
 pub int sb_struct_decl_check(struct Emitter *self, int n);
+pub int sb_struct_return_check(struct Emitter *self, int n);
 pub int sb_value_type_owns(struct Emitter *self, const char *type);
 pub const char *emit_gsub_type_text(struct Emitter *self, const char *type);
 pub const char *emit_overload_suffix(struct Emitter *self, int impl_node, int m);
@@ -1370,7 +1373,10 @@ pub int em_expr_assign(struct Emitter *self, int n, int nk)
 {
     (void)nk;
 
-
+    /* LANG-36 S2 / F2: an assignment in expression position (a `for`
+       initialiser / step, a comma expression, a parenthesised assignment)
+       is the same whole-struct copy as a statement; run the same guard. */
+    if (sb_struct_assign_check(self, n) != 0) return -1;
     const char *aop = " = ";
     if (self->arena->nodes[n].aux == 1) aop = " += ";
     else if (self->arena->nodes[n].aux == 2) aop = " -= ";
@@ -2898,7 +2904,9 @@ pub int em_inline_assign(struct Emitter *self, int n, int nk)
 {
     (void)nk;
 
-
+    /* LANG-36 S2 / F2: the inline writer is the `for (b = a; …)` path, which
+       used to bypass the statement guard. */
+    if (sb_struct_assign_check(self, n) != 0) return -1;
     const char *aop = " = ";
     if (self->arena->nodes[n].aux == 1) aop = " += ";
     else if (self->arena->nodes[n].aux == 2) aop = " -= ";
@@ -4048,7 +4056,10 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
 {
     (void)nk;
 
-
+    /* LANG-36 S2 / F2: the return form of the whole-struct shallow copy.
+       The AST writer owns the diagnostic, so the LIR seam aborts into this
+       path; a local return is still a move and is not diagnosed. */
+    if (sb_struct_return_check(self, n) != 0) return -1;
     const char *rpfx;
     int r, rtv, wrap;
     /* SH-102 (D-013 §3): the owning handle this return hands back. A
@@ -5401,6 +5412,14 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     bind = (self->arena->nodes[n].aux == 3) && sb_life_prefix_text(self, tp) != 0;
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
+    if (self->arena->nodes[n].aux == 1
+        && self->arena->nodes[n].text3[0] == 0) {
+        /* LANG-36 F2: record the block-scope static so a bare `return a` can
+           tell it from a movable local; the row is not an owning binding. */
+        int before = g_sb.ln;
+        sb_lpush(self, self->arena->nodes[n].text2, tp);
+        if (g_sb.ln > before) g_sb.lstatic[g_sb.ln - 1] = 1;
+    }
     if (self->arena->nodes[n].text3[0] || self->arena->nodes[n].aux == 1
         || self->arena->nodes[n].aux == 2) return 0;
     init = self->arena->nodes[n].a;
@@ -5806,6 +5825,8 @@ pub void sb_lpush(struct Emitter *self, const char *name, const char *type)
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
     g_sb.lname[i] = pname;
     g_sb.ltype[i] = ptype;
+    g_sb.lparam[i] = 0;
+    g_sb.lstatic[i] = 0;
     g_sb.ln++;
 }
 
@@ -5934,7 +5955,11 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
                binding (no entry retain, no scope release), but its base type
                must stay resolvable: the assignment to `(*name)` is an owning
                assignment for `sb_assign`, exactly like a local rebind. */
-            sb_lpush(self, nm, self->arena->nodes[p].text);
+            {
+                int before = g_sb.ln;
+                sb_lpush(self, nm, self->arena->nodes[p].text);
+                if (g_sb.ln > before) g_sb.lparam[g_sb.ln - 1] = 1;
+            }
             if (self->arena->nodes[p].aux != 2 && self->arena->nodes[p].aux != 3) {
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
                    for the duration of the body, exactly like a String one. */
@@ -6075,9 +6100,29 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
 {
     const char *t;
     int lhs, rhs, rk;
+    /* LANG-36 S2 / F2: every simple assignment that writes a whole owning
+       aggregate, whether the target is a local / global or a member / arrow /
+       deref / index place. A `for (b = a; …)` initialiser reaches this check
+       through the inline writer, so the target list cannot be limited to
+       `N_VAR` any more. */
     if (self->arena->nodes[n].kind != N_ASSIGN || self->arena->nodes[n].aux != 0) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue;
+       its element moves are the container's protocol, not a user alias. */
+    if (sb_container_glue_body(self)) return 0;
     lhs = self->arena->nodes[n].a;
-    if (lhs < 0 || self->arena->nodes[lhs].kind != N_VAR) return 0;
+    if (lhs < 0) return 0;
+    {
+        int lk = self->arena->nodes[lhs].kind;
+        if (lk == N_VAR) {
+            /* a compiler-owned match yield (`__ct_mres`) moves an arm value
+               into an internal result row; it is not a user alias */
+            const char *ln = self->arena->nodes[lhs].text2;
+            if (ln && strncmp(ln, "__ct_", 5) == 0) return 0;
+        } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
+                   && lk != N_INDEX && lk != N_SLICE_INDEX) {
+            return 0;
+        }
+    }
     g_sb.hitparam = 0;
     t = sb_expr_type_text(self, lhs);
     if (!t) return 0;
@@ -6111,6 +6156,9 @@ pub int sb_struct_decl_check(struct Emitter *self, int n)
     const char *t;
     int init, rk;
     if (self->arena->nodes[n].kind != N_DECL) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue
+       (the `T` / `K` / `V` element moves and copies). */
+    if (sb_container_glue_body(self)) return 0;
     if (self->arena->nodes[n].aux == 1) return 0;        /* static storage */
     if (self->arena->nodes[n].text3[0]) return 0;        /* array declarator */
     t = self->arena->nodes[n].text;
@@ -6127,6 +6175,60 @@ pub int sb_struct_decl_check(struct Emitter *self, int n)
     return self->fail_from(n,
         "whole-struct declaration initialiser would shallow-copy its owning String field;"
         " initialise it from a call result or copy each owning field explicitly"
+        " (for example dst.s = src.s.copy())");
+}
+
+/* LANG-36 S2 / F2: the return form of the same shallow copy. A by-value
+   aggregate with a directly owning `String` field has no generated whole-value
+   `retain` / `release` pair, so handing one back from a stored place the
+   source still owns (a parameter, a global / static, a member, an arrow /
+   deref / index place) would alias its `String`; the caller's release then
+   frees the source's buffer (ASan heap-use-after-free). A local return is a
+   move -- the local's scope release is skipped and the returned copy takes the
+   value -- and a call result / constructor / brace initialiser is fresh, so
+   both stay allowed. */
+pub int sb_struct_return_check(struct Emitter *self, int n)
+{
+    const char *t;
+    int rhs, rk, vi;
+    if (self->arena->nodes[n].kind != N_RET) return 0;
+    if (self->arena->nodes[n].a < 0) return 0;
+    /* LANG-36 S1 / SH-102: a built-in container instance body is element glue.
+       Its `get` / `pop` return an element value by copy by design (the caller
+       must not release a `get` view), so the user alias rule does not apply. */
+    if (sb_container_glue_body(self)) return 0;
+    t = self->cur_ret;
+    if (!t || !t[0] || !sb_owning_struct_type(self, t)) return 0;
+    rhs = self->arena->nodes[n].a;
+    rk = self->arena->nodes[rhs].kind;
+    /* `(N)a` is the same place; the parser has no parenthesised node */
+    if (rk == N_CAST && self->arena->nodes[rhs].a >= 0) {
+        rhs = self->arena->nodes[rhs].a;
+        rk = self->arena->nodes[rhs].kind;
+    }
+    if (rk == N_VAR) {
+        /* The emitter keeps its own local / parameter table: a function
+           parameter is not in `sym->find_var`, so the parameter mark travels
+           with the row (`g_sb.lparam`). A local row is the documented move. */
+        vi = sb_lfind(self, self->arena->nodes[rhs].text2);
+        if (vi >= 0) {
+            if (!g_sb.lparam[vi] && !g_sb.lstatic[vi]) return 0;
+        } else {
+            vi = self->sym->find_var(self->arena->nodes[rhs].text2);
+            if (vi < 0) return 0;   /* not a tracked variable: leave it alone */
+            if (!self->sym->var_at(vi)->is_fnparam
+                && !self->sym->var_at(vi)->is_param
+                && !self->sym->var_at(vi)->is_global
+                && !self->sym->var_at(vi)->is_static)
+                return 0;
+        }
+    } else if (rk != N_MEMBER && rk != N_ARROW && rk != N_DEREF
+               && rk != N_INDEX && rk != N_SLICE_INDEX) {
+        return 0;               /* call result / constructor / brace / literal */
+    }
+    return self->fail_from(n,
+        "whole-struct return would shallow-copy its owning String field;"
+        " return a call result or copy each owning field explicitly"
         " (for example dst.s = src.s.copy())");
 }
 

@@ -214,6 +214,8 @@ struct backend_emit_StrRetain {
     int ln;
     const char * lname[512];
     const char * ltype[512];
+    int lparam[512];
+    int lstatic[512];
     int lblk[256];
     int hitparam;
     const char * method;
@@ -374,6 +376,7 @@ int backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
 int backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
 int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter *, int);
+int backend_emit_sb_struct_return_check(struct backend_emit_Emitter *, int);
 int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);

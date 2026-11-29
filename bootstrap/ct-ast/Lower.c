@@ -467,6 +467,9 @@ static int lw_ret_is_fresh(struct backend_lir_Lower *, int);
 static int lw_sb_find(struct backend_lir_Lower *, const char *);
 static int lw_tir_is_place(struct backend_tir_ct_texpr *);
 static int lw_owning_struct_place(struct backend_lir_Lower *, const char *, int);
+static int lw_internal_name(const char *);
+static int lw_container_body(struct backend_lir_Lower *);
+static int lw_ret_unsafe_place(struct backend_lir_Lower *, int);
 static int lw_block_within(struct backend_lir_Lower *, int, int);
 static int lw_sb_release_stmt(struct backend_lir_Lower *, int, int, int);
 static int lw_one_stmt(struct backend_lir_Lower *, int, int, int *);
@@ -1655,6 +1658,13 @@ static int lw_expr_body(struct backend_lir_Lower * w, int teid) {
             if (t->nkids < 2) {
                 lw_abort(w, "L429");
                 return 0;
+            }
+            if (((t->kind == TK_ASSIGN) && (t->op == 0))) {
+                struct backend_tir_ct_texpr * lt = (&w->m->exprs[(t->kids[0] - 1)]);
+                if ((((lw_tir_is_place(lt) && (lt->type > 0)) && (!lw_internal_name(lt->text))) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, lt->type), t->kids[1]))) {
+                    lw_abort(w, "Lstructalias");
+                    return 0;
+                }
             }
             if (t->kind == TK_BINARY) {
                 e = backend_lir_lmod_new_expr(w->l, LE_BINARY, t->span.file, t->span.line, t->span.col);
@@ -3531,6 +3541,9 @@ static int lw_tir_is_place(struct backend_tir_ct_texpr * t) {
     }
 }
 static int lw_owning_struct_place(struct backend_lir_Lower * w, const char * sp, int te) {
+    if (lw_container_body(w)) {
+        return 0;
+    }
     if (((!lw_spelling_by_value(sp)) || (!lw_struct_has_owning_field(w, sp)))) {
         return 0;
     }
@@ -3538,6 +3551,55 @@ static int lw_owning_struct_place(struct backend_lir_Lower * w, const char * sp,
         return 0;
     }
     return lw_tir_is_place((&w->m->exprs[(te - 1)]));
+}
+static int lw_internal_name(const char * n) {
+    return (n && (strncmp(n, "__ct_", 5) == 0));
+}
+static int lw_container_body(struct backend_lir_Lower * w) {
+    struct backend_lir_ct_lfunc * f;
+    const char * n;
+    if ((((!w->l) || (w->func <= 0)) || (w->func > w->l->nfuncs))) {
+        return 0;
+    }
+    f = (&w->l->funcs[(w->func - 1)]);
+    n = ((f->cname && f->cname[0]) ? f->cname : f->name);
+    if ((!n)) {
+        return 0;
+    }
+    return ((strncmp(n, "Vec_", 4) == 0) || (strncmp(n, "Map_", 4) == 0));
+}
+static int lw_ret_unsafe_place(struct backend_lir_Lower * w, int te) {
+    struct backend_tir_ct_texpr * t;
+    if (lw_container_body(w)) {
+        return 0;
+    }
+    if (((te <= 0) || (te > w->m->nexprs))) {
+        return 0;
+    }
+    t = (&w->m->exprs[(te - 1)]);
+    if (((t->kind == TK_CAST) && (t->nkids >= 1))) {
+        return lw_ret_unsafe_place(w, t->kids[0]);
+    }
+    switch (t->kind) {
+        case TK_NAME_LOCAL:
+            if (lw_internal_name(t->text)) {
+                return 0;
+            }
+            if (((t->target_a > 0) && (t->target_a <= w->m->nvars))) {
+                struct backend_tir_ct_tvar * v = (&w->m->vars[(t->target_a - 1)]);
+                if (((v->is_param || v->is_static) || (v->decl != 0))) {
+                    return 1;
+                }
+            }
+            return 0;
+        case TK_NAME_GLOBAL:
+        case TK_FIELD:
+        case TK_INDEX:
+        case TK_DEREF:
+            return 1;
+        default:
+            return 0;
+    }
 }
 static int lw_block_within(struct backend_lir_Lower * w, int blk, int cand) {
     while (((blk > 0) && (blk <= w->l->nblocks))) {
@@ -4342,7 +4404,7 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                     int tracked = (-1);
                     if (((t->op == 0) && (t->nkids >= 2))) {
                         struct backend_tir_ct_texpr * alt = (&w->m->exprs[(t->kids[0] - 1)]);
-                        if (((((alt->kind == TK_NAME_LOCAL) || (alt->kind == TK_NAME_GLOBAL)) && (alt->type > 0)) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, alt->type), t->kids[1]))) {
+                        if ((((lw_tir_is_place(alt) && (alt->type > 0)) && (!lw_internal_name(alt->text))) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, alt->type), t->kids[1]))) {
                             lw_abort(w, "Lstructalias");
                             return 0;
                         }
@@ -4432,6 +4494,13 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                 if (s->nkids > 1) {
                     lw_abort(w, "L784");
                     return 0;
+                }
+                if (((s->nkids == 1) && (w->ret_type > 0))) {
+                    const char * rsp = backend_lir_lmod_cspell(w->l, w->ret_type);
+                    if (((lw_spelling_by_value(rsp) && lw_struct_has_owning_field(w, rsp)) && lw_ret_unsafe_place(w, s->kids[0]))) {
+                        lw_abort(w, "Lstructret");
+                        return 0;
+                    }
                 }
                 if (((s->nkids == 1) && (lw_hoist_for(w, block, s->kids[0], 1, 1) != 0))) {
                     return 0;
