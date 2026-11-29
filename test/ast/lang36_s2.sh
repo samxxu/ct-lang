@@ -34,7 +34,9 @@ neg_case() {
     what=$2
     pattern=$3
     code=$4
-    if "$CT" build "$fx/$name.ct" -o "$tmp/neg_$name" >"$tmp/neg_$name.log" 2>&1; then
+    mkdir -p "$tmp/nb_$name"
+    if ( cd "$tmp/nb_$name" && "$CT" build "$root/$fx/$name.ct" -o "$tmp/neg_$name" ) \
+            >"$tmp/neg_$name.log" 2>&1; then
         bad "$name ($what)" "the build succeeded; a hard error is required"
         return
     fi
@@ -43,8 +45,9 @@ neg_case() {
         return
     fi
     if [ -n "$code" ]; then
-        if ! "$CT" build --diag-codes "$fx/$name.ct" -o "$tmp/negc_$name" \
-                >"$tmp/negc_$name.log" 2>&1; then
+        mkdir -p "$tmp/nc_$name"
+        if ! ( cd "$tmp/nc_$name" && "$CT" build --diag-codes "$root/$fx/$name.ct" \
+                -o "$tmp/negc_$name" ) >"$tmp/negc_$name.log" 2>&1; then
             if ! grep -qF -- "[$code]" "$tmp/negc_$name.log"; then
                 bad "$name ($what)" "--diag-codes did not report [$code]"
                 return

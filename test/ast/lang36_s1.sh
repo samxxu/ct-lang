@@ -32,7 +32,9 @@ build_case() {
     name=$1
     src=$fx/$name.ct
     want=$fx/$name.expected.out
-    if ! "$CT" build "$src" -o "$tmp/$name" >"$tmp/$name.log" 2>&1; then
+    mkdir -p "$tmp/bd_$name"
+    if ! ( cd "$tmp/bd_$name" && "$CT" build "$root/$src" -o "$tmp/$name" ) \
+            >"$tmp/$name.log" 2>&1; then
         bad "$name build" "$(head -2 "$tmp/$name.log")"
         return
     fi
