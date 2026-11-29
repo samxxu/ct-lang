@@ -104,5 +104,67 @@ else
     bad "S1 vfprintf count" "$(grep -c 'vfprintf' "$shim") occurrences"
 fi
 
+# ---- S2 prerequisite: `va_start(ap, self)` on a handle receiver ----------
+# D-035 D3.3 allows an instance method with zero explicit named parameters;
+# `self` is the `va_start` anchor. The SH-117 handle rule used to fire on the
+# anchor when the receiver's static type is `Str` / `String`, which is exactly
+# the shape LANG-35 needs. This fixture pins the exemption and the rule that
+# every *other* handle actual still reports SH-117.
+cat >"$work/s2a.ct" <<'CT'
+#include <stdarg.h>
+
+struct Str { char *ptr; int len; }
+
+impl Str {
+    int show(...) {
+        va_list ap;
+        int v;
+        va_start(ap, self);
+        v = va_arg(ap, int);
+        va_end(ap);
+        return v;
+    }
+}
+
+int main(void) {
+    struct Str s;
+    printf("%d\n", s.show(42));
+    return 0;
+}
+CT
+mkdir -p "$work/empty"
+if ! ( cd "$work" && CT_CORE_DIR="$work/empty" "$CT" compile s2a.ct -o s2a.c ) >"$work/s2a.log" 2>&1; then
+    bad "S2 anchor: va_start(ap, self) on a handle receiver" "$(head -2 "$work/s2a.log")"
+elif ! "$cc" -Wall -Wextra -std=c99 "$work/s2a.c" -o "$work/s2a.bin" 2>"$work/s2a.cc"; then
+    bad "S2 anchor cc" "$(head -3 "$work/s2a.cc" | tr '\n' ' ')"
+elif [ -s "$work/s2a.cc" ]; then
+    bad "S2 anchor cc warning-free" "$(head -2 "$work/s2a.cc")"
+elif ! "$work/s2a.bin" >"$work/s2a.out" 2>&1 || ! printf '42\n' | cmp -s - "$work/s2a.out"; then
+    bad "S2 anchor run" "$(od -An -c "$work/s2a.out" 2>/dev/null | head -2 | tr '\n' ' ')"
+elif grep -q 'va_start(ap, self)' "$work/s2a.c"; then
+    ok "S2 anchor: va_start(ap, self) emits the C parameter on a handle receiver"
+else
+    bad "S2 anchor spelling" "$(grep -n 'va_start' "$work/s2a.c" | head -2 | tr '\n' ' ')"
+fi
+
+cat >"$work/s2a_neg.ct" <<'CT'
+#include <stdarg.h>
+
+struct Str { char *ptr; int len; }
+
+int main(void) {
+    struct Str s;
+    printf("%s\n", s);
+    return 0;
+}
+CT
+if ( cd "$work" && CT_CORE_DIR="$work/empty" "$CT" compile s2a_neg.ct -o s2a_neg.c ) >"$work/s2a_neg.log" 2>&1; then
+    bad "S2 anchor negative" "printf(\"%s\", s) was accepted"
+elif grep -qF "cannot pass a 'Str' handle to C function 'printf': use cstr() at the C boundary" "$work/s2a_neg.log"; then
+    ok "S2 anchor: SH-117 still rejects a non-anchor handle actual"
+else
+    bad "S2 anchor negative text" "$(head -2 "$work/s2a_neg.log")"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
 exit "$fail"
