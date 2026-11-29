@@ -190,9 +190,9 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-15 | ADR 规范对齐（B2：`AGENTS §0.7` + 规范矩阵 + sha pin） | **已完成**（`b4f3a568`；待 EDITOR 审核） | REQ（所有者授权直接修复）→ EDITOR | 外部主规范副本需 EDITOR 后续同步（见注） | `AGENTS.md`、`docs/spec/ai-coding-workflow.md` |
 | Q-16 | E-V3-9b 条件通过裁定（方案 A） | **已完成**（EDITOR 2026-11-28 落卡：E-V3-9b 通过（条件）） | REQ 裁定 → REV 出结论（已完成）→ EDITOR 落 card 状态 | 无 | [REV 报告](../../reviews/2026-11-28-ev39b-rev.md)；卡 §6 E-V3-9b |
 | Q-17 | DOC-107 英文参考/实践/生态/工具（**tag 前置**，7,854 行 / 18 份） | **进行中**（S1–S4 已完成，余 S5 spec 4,127 行） | S3/S4：REQ 起 DEV 子 Agent（已完成）；S5：所有者派主 DEV；REV 抽查 → EDITOR 签收 | EN-0 已落；S5 另需 [DOC-108](../../../issues/docs/doc-108-clear-language-wrapper-sections.md)（Q-18） | [DOC-107 §2 排期](../../../issues/docs/doc-107-english-docs-reference-backlog.md#2-排期req-2026-11-29按建议顺序切-5-片) |
-| Q-18 | DOC-108 清除 `## 中文` 空包装节（6 份）+ 导航索引补两行 | 待开 | DEV → EDITOR | 无；**它是 S5 的前置** | [DOC-108](../../../issues/docs/doc-108-clear-language-wrapper-sections.md) |
-| Q-19 | **SH-125 F1**：`make-dist.sh` 打包内置层 + 位置无关启动器 | 待开（**tag 前置**） | DEV | §3.1 已修复（`22225b26`） | [SH-125 §5](../../../issues/selfhost/sh125-installed-toolchain-builtin-layer.md) |
-| Q-20 | **SH-125 F2**：`find_builtin()` 判定改权威来源（不再认路径拼写） | 待开（**tag 后**技术债批） | ARCH 定优先级 → DEV | 无 | 同上 |
+| Q-18 | DOC-108 清除 `## 中文` 空包装节（6 份）+ 导航索引补两行 | **已完成**（DOC-108 `verified`，`c857db26` 等） | DEV → EDITOR | 无 | [DOC-108](../../../issues/docs/doc-108-clear-language-wrapper-sections.md) |
+| Q-19 | **SH-125 F1**：`make-dist.sh` 打包内置层 + 位置无关启动器 | **已完成**（SH-125 `verified`；`make-dist.sh` 含 `lib/core`） | DEV | — | [SH-125 §5](../../../issues/selfhost/sh125-installed-toolchain-builtin-layer.md) |
+| Q-20 | **SH-125 F2**：`find_builtin()` 判定改权威来源（不再认路径拼写） | **已完成**（SH-125 `verified`，`90d68eb6`） | ARCH 定优先级 → DEV | — | 同上 |
 | Q-21 | **LANG-33**：`CharStr` 迁入 `lib/core`（内置层宿主映射） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-036` → EDITOR 签 → DEV S1–S3 → REV → STD 0.21.0 | 无（编译器的 B1/B2 阻碍在本项内修） | [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
 | Q-22 | **LANG-32**：模板字面量（T）+ 方法可变参数（V） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-035` 起草（已完成）→ EDITOR 签 → DEV S1–S4 → REV | 无 | [LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) |
 
@@ -348,9 +348,9 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C12 | 清除 `## 中文` 空包装节 6 份 + 导航索引补两行：**DOC-108** | ✅ | DEV / EDITOR | `verified`（`c857db26` 等）；`grep '^## 中文$'` 已清零 |
 | C13 | dist 打包带内置层：**SH-125 F1** | ✅ | DEV | `verified`；`make-dist.sh` 已含 `lib/core`，产物冒烟在 podman linux/amd64 通过 |
 | C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | ADR `D-036` **无条件签收**（`2cc89385`）；代码 S1–S3 已落地（`lib/core/CharStr.m.ct` + `Str.shim.h`，夹具 `test/ast/lang33_charstr.sh` 全绿）；**待 REV 复核 + EDITOR 落状态**；std 0.21.0 删除同批 |
-| C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-29 追加进 1.2；ADR `D-035` 已起草（`f1043c56`，`proposed`）待 EDITOR 签收；实施切片 S1→S4；见 [LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) |
+| C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ⛔ | DEV / REV / EDITOR | ADR `D-035` **无条件签收**（`3dea6723`）；实施切片 S1→S4 已排（[LANG-32 §5](../../../issues/lang/lang-32-variadic-methods-and-print-template.md)），等 DEV 开工 |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | **需重出**：`64d67d00…` 是 C14 后、**C15 之前**的产物；C15 落地后必须再从最终源码出一次并回填卡 §7.3/§11 |
-| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 11 个提交（截至 `c048cd43`），需推送 |
+| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 9 个提交（截至 `8848d994`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
