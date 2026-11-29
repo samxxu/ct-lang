@@ -33,7 +33,8 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
 `CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
-共用同一个 C 基座：打印路径是内核 `ct_str_emit` + `char *` 变参适配器 `ct_str_emit_cstr`，
+共用同一个 C 基座：打印路径是内核 `ct_str_emit` + `char *` 变参适配器 `ct_str_emit_cstr`
++ 模板原始字节适配器 `ct_str_emit_raw`（LANG-35 F1；常量 `"%.*s"`，数据不进格式串），
 其余共享原语是 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`（LANG-35 删除了旧的四个
 固定参数打印导出，见 [spec §4.78](../../docs/language-spec.md)）。基座是 header-only 的
 `static inline`，因此两份 shim 可以同 TU 共存。
@@ -68,7 +69,8 @@ Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头�
 receiver 是 C 格式串，实参走 `vfprintf`，零实参输出自身，`%` 按 `printf` 解释，`println`
 只多加一个 `\n`；长度前缀视图先被复制成 NUL 终止格式串，所以内嵌 `\0` 在首个 `\0` 截断，
 与 `char *` 相同（`"a\0b"` 只印 `a`，但 `len` 仍是 3）。`compare` / `str_compare` 都是
-无符号字节序。
+无符号字节序。模板字面量是另一条路径：字面段与 `Str` / `String` 占位走
+`ct_str_emit_raw` 按 `len` 写原始字节，`%` / `%s` / `%n` 不解析（LANG-32 F1，spec §4.82）。
 两者之间没有隐式转换：要 `char *` 视图用 `Str` 的 `cstr()` / `as_str()`，反向用 `Str` 值与
 `str_dup*`。
 

@@ -117,6 +117,7 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
 | S2b 三类型 | `442f6d49` | `10129a8f` | 删除四个旧 plain 导出；新增 `ct_str_emit_cstr`；p85 语料 pin 同批 |
 | S3 矩阵 / 错误面 | `926003b1` | 同左（验证片，无实现改动） | 红证在 S2 实现前基线 `81ded9ee` 上取得 |
 | S4 文档 | —（纯文档） | 本提交 | spec / tutorial / glossary / stable-subset / D-030 / D-036 / lib README |
+| **F1 修复** | `2a1abb55` | `61da8274` | REV F1：模板展开改 `ct_str_emit_raw`（原始字节）；seed / p85 / p88 pin 同批 |
 
 ### 7.2 S1 · 唯一内核
 
@@ -226,3 +227,54 @@ check-all: OK (8 hard gates green)
 **交接**：请 REV 独立复核 S1–S4（重点：S2a 的 SH-117 锚点放行是否只影响 `va_start` 的
 `self`、三类型逐字节、`%`/NUL 文档与探针、四个旧导出确已无引用）。DEV 不签状态，
 `status` 保持 `open`。
+
+### 7.7 REV F1 修复处置（DEV，2026-11-29）
+
+REV 报告 [2026-11-29-lang35-rev.md](../../docs/reviews/2026-11-29-lang35-rev.md) 判 F1（P1）
+阻断：LANG-32 模板字面量仍由编译器发 `.print()`，LANG-35 把 `Str.print` / `String.print`
+改成 printf 解析后，模板文本与占位值里的 `%` 成为无对应实参的格式指令。
+
+**复现（HEAD `451f5fdc`，seed 构建的 ct-ast）：**
+
+```console
+$ ./ct-ast compile f1.ct && cc -std=c99 f1.c -o f1.bin && ./f1.bin
+Segmentation fault: 11   (rc 139)
+```
+
+`"100% {x}".println()` 期望 `100% 1`，实测 `1001`；`Str name="50%"; "Hi {name}"` 期望
+`Hi 50%`，实测 `Hi 50`；`Str f="%s"; "{f}"` 输出随机字节；`%n` 形态可写指针。
+
+**修复（`61da8274`）：**
+
+- 模板展开不再调 `.print()`，改发 `ct_str_emit_raw(newline, len, ptr)`：字面段用
+  `(int)((sizeof("…") - 1))` + 字面量指针，`Str` / `String` 占位取 `.len` / `.ptr`，
+  `println` 用内核 newline 位。`ct_str_emit_raw` 是 `ct_str_emit` 的薄适配器，内核只解析
+  其常量 `"%.*s"`，数据从不进入格式串；`vfprintf` 仍只 1 处、旧 plain 导出仍为 0、三类型
+  `print` / `println` 的 C 格式透传不变。
+- 语义：模板按 `len` 写字节、不解析 `%` / `%s` / `%n`；内嵌 `\0` 在首个 `\0` 截断
+  （与 LANG-35 三类型 `print` 一致）。零分配、每占位求值一次、无 `String` / `malloc` /
+  `str_concat` 不变。
+
+**红 / 绿（T-7）：** 红提交 `2a1abb55`（只含夹具与断言；baseline `451f5fdc` 上
+`lang35_print` rc=2、两处 `exit 139`；`lang32_t` / `lang32_r2` 的发射形态断言各 1 红）。
+实现提交 `61da8274` 转绿：
+
+```console
+lang35_print: OK (12 checks)      # 9 + F1 compile / build / 发射形态
+lang32_t: OK (40 checks)
+lang32_r2: OK (20 checks)
+lang32_v: OK (22 checks)
+lang30_print / lang33_charstr OK  # J1–J5 不回归
+check-seed: OK (two rebuild rounds byte-identical)
+check-all: OK (8 hard gates green)  # check-ast 1801 passed, 0 failed, 6 skipped
+```
+
+**同批 pin：** `bootstrap/` 重生成（仅 `Expr.c` + MANIFEST）；`p85_corpus_sha.tsv` 26 个
+含核心字符串单元的 example 重钉（shim 新增适配器，生成 C 文本变化）；`p88_metrics`
+`emitted_after` 101276 → 101378。
+
+**文档（S4 订正）：** spec §4.82 占位表 / 求值与展开 / 补头改为原始字节写出；§4.78 换行
+`'\n'` 行内代码修正、模板关系段补 `ct_str_emit_raw`；§4.67 的 `fwrite` / `fputc` 旧举例改为
+`vfprintf` + `fputc` 的当前内核；D-035 §12 errata（四处 `ct_str_print_cstr` 引用与 §4.2
+生成 C 契约）；D-030 §8、D-036 §4.1 追补 `ct_str_emit_raw`。EN 镜像同步仍为非阻断遗留
+（REV F4）。

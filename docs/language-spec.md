@@ -3119,8 +3119,9 @@ strict 是**护栏**不是沙箱：shim 的内容、`--ldflags` 外链的 `.c` �
 - 只认**直接调用**；名字出现在字符串/注释里不算。取地址不是调用（但 Ct 目前不允许引用未声明函数）。
 - 用户自己定义了同名函数（或宏）时**不抢**：按用户的声明处理，不补头。
 - 集合外的名字（`syslog`、`open`、`fcntl`、`exec*`、`ioctl` …）**不补头**：走 `.m.ct`/shim 或显式声明。
-  例：v1-PH-2 S8c 的 `Str.print` / `println` 用 `fwrite` / `fputc`，由
-  `lib/core/Str.shim.h` 声明（§4.78），不加入上表。
+  例：`Str.print` / `println` 的唯一内核 `ct_str_emit` 用 `vfprintf` + `fputc`，模板的
+  原始字节适配器 `ct_str_emit_raw` 再转进同一内核；两者都由 `lib/core/Str.shim.h`
+  **定义**（§4.78），不加入上表。
 - `vprintf`/`vsnprintf` 等接收 `va_list`，不是可变参数函数，不因前缀补头。
 - 每个头只补一次，位置在 banner 之后、内置层 prologue 之前。
 - `--freestanding` 下**不补头**；调用未由 shim 声明时报错（`'printf' is not declared in a freestanding build`）。
@@ -3932,10 +3933,8 @@ receiver 自身。`CharStr` 是 `char *` 的宿主映射，零 import 可用（�
   **不做类型、个数检查**，错误在运行期才暴露，责任在调用方（§4.83 的 D035-W1）。
 - 零实参时等价 `printf(receiver)`：普通文本原样输出；`%` **仍会被解释**，打印百分号必须写
   `"100%%"`（输出 `100%`）。`"100%"` 的行为与 C `printf("100%")` 一致（C 未定义，不要依赖）。
-- `println` = 同一格式串的输出 + 恰好一个 `'
-'`；`print` 不加换行。空 receiver 的 `print`
-  写 0 字节，`println` 只写 `'
-'`。
+- `println` = 同一格式串的输出 + 恰好一个 `'\n'`；`print` 不加换行。空 receiver 的
+  `print` 写 0 字节，`println` 只写 `'\n'`。
 - 同一格式串 + 同一组实参，三种类型输出**逐字节相同**；UTF-8 原样透传，不做编码转换。
 
 **长度前缀与 `\0`。** `Str` / `String` 的 receiver 是 `ptr` + `len`，没有 NUL 保证；内核先把
@@ -3960,7 +3959,10 @@ receiver 自身。`CharStr` 是 `char *` 的宿主映射，零 import 可用（�
   缓冲、`stdout`、被忽略的错误结果只此一处；
 - `Str` / `String` 的方法体 `va_start(ap, self)` 后转内核（`self` 是 C 要求的具名参数，§4.83）；
 - `CharStr` 是 `.m.ct` recipe，无法构造 `va_list`，转唯一变参适配器
-  `ct_str_emit_cstr(s, newline, ...)`（内部 `strlen` + `va_start` 再进内核）。
+  `ct_str_emit_cstr(s, newline, ...)`（内部 `strlen` + `va_start` 再进内核）；
+- **模板字面量的原始字节写出**走第二个薄适配器
+  `ct_str_emit_raw(newline, len, ptr)`：内核只解析它的常量格式 `"%.*s"`，
+  `len` / `ptr` 从可变段取，模板文本与占位值**从不成为格式串**（§4.82）。
 
 LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_println` /
 `ct_str_print_cstr` / `ct_str_println_cstr`，不保留兼容壳。三个类型不新增 vtable 槽、不改
@@ -3975,7 +3977,9 @@ LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_printl
 Windows 文本模式可能把 `'\n'` 写成 `"\r\n"`；`println` 的规范字节契约只覆盖 `'\n'` 本身。
 
 **与模板字面量的关系。** 不含 `{` / `}` 的字面量接收者走本节路径（C 格式透传，`%` 解释）；
-含 `{` / `}` 的进入模板模式（§4.82），模板模式**不做** printf 解析。两种写法二选一。
+含 `{` / `}` 的进入模板模式（§4.82），模板模式**不做** printf 解析：字面段与 `Str` / `String`
+占位都由 `ct_str_emit_raw` 按 `len` 写原始字节，`%` / `%s` / `%n` 是数据（`%n` 不会写内存）。
+两种写法二选一。
 
 **与既有 API 的关系。** `cstr()` 保留原语义（分配一份 NUL 结尾的副本、调用方 `free`，只用于
 C 互操作）；`printf` 与 `%s` 的行为不变；`printf("%s", s.data)` 仍是硬错（§4.70）。
@@ -4265,7 +4269,7 @@ int main(void)
 | `{a.b.c}` | 字段路径；只写 `.`，指针接收者先绑局部变量再用 `.` |
 | `{{` / `}}` | 字面花括号（转义） |
 | `\{` / `\}` | **不是转义**，报 D035-4（提示改用 `{{` / `}}`） |
-| `%` | 普通字符；模板不做 printf 格式解析 |
+| `%` | 普通字符；模板文本与占位值都不做 printf 解析（`%` / `%s` / `%n` 都是数据） |
 
 本版**只接受名字与字段路径**：调用、运算符、下标、字面量、`?.` / `->` 一律按 D035-4 拒绝
 （`{1+}`、`{a b}`、`{xs[0]}`）。完整 `{expr}` 是 MVP 的有意收窄，扩展触发条件见 D-035 §2 D2.2
@@ -4276,20 +4280,25 @@ int main(void)
 
 | 类型 | 渲染 | 占位段生成 C |
 | --- | --- | --- |
-| `Str` | 按 `len` 写字节 | `Str_print(&e)` |
-| `String` | 转发 `as_str()` | `String_print(&e)` |
+| `Str` | 按 `len` 写原始字节 | `ct_str_emit_raw(0, e.len, e.ptr)` |
+| `String` | 同 `Str`（`ptr` / `len` 同布局，不复制缓冲） | `ct_str_emit_raw(0, e.len, e.ptr)` |
 | `char *`（含 `const char *`） | NUL 终止 | `printf("%s", (char *)(e))` |
 | `int` | 十进制 | `printf("%d", (int)(e))` |
 | `long` | 十进制 | `printf("%ld", (long)(e))` |
 | `bool` / `_Bool` | `0` / `1` | `printf("%d", (int)(e))` |
 
-**求值与展开。** 占位在当前词法作用域按源码顺序各求值一次；展开目标是**分段写**：字面段是
-`((struct Str){ "…", sizeof("…") - 1 })` 上的 `.print()`，占位段是上表的调用。不构造 `String`、
-不 `malloc`、不 `retain` / `release`、不 `str_concat`——零分配是基线，不是后续优化。`println`
-在最后追加一个一字节 `"\n"` 视图的 `.print()`，`print` 不追加。
+**求值与展开。** 占位在当前词法作用域按源码顺序各求值一次；展开目标是**分段写**，字面段是
+`ct_str_emit_raw(0, (int)(sizeof("…") - 1), "…")`，`Str` / `String` 占位段是上表的调用。
+`ct_str_emit_raw`（`lib/core/Str.shim.h`）是唯一内核 `ct_str_emit` 的薄适配器：内核只解析它的
+常量格式 `"%.*s"`，长度与指针从可变段取，**模板字节与占位值从不成为格式串**——因此文本里的
+`%` / `%s` / 模板文本里的 `%n` 都按原始字节写出，`%n` 不会写内存。内嵌 `\0` 在首个 `\0`
+截断，与三类型 `print` 的长度前缀语义一致（§4.78）。不构造 `String`、不 `malloc`、不
+`retain` / `release`、不 `str_concat`——零分配是基线，不是后续优化。`println` 在最后追加
+`ct_str_emit_raw(1, 0, "")`：换行走内核的 newline 位，同样不进入格式串；`print` 不追加。
 
 **补头。** 标量与 `char *` 段合成的 `printf` 在展开时登记为直接 I/O 调用，因此 §4.67 会给该单元
-补 `<stdio.h>`；纯 `Str` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
+补 `<stdio.h>`；`Str` / `String` / 字面段走 `ct_str_emit_raw`（shim 声明，不补头），纯
+`Str` / `String` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
 
 **消歧（硬错，不猜用户意图）。**
 
