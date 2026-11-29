@@ -1188,6 +1188,15 @@ else
     bad "lang32/t" "$(cat "$work/lang32t.out" "$work/lang32t.err" | head -12)"
 fi
 
+# LANG-32 S3 / D-035 D3: `...` on struct inherent methods and dynamic trait
+# methods -- vtable slot, impl/default definitions, the `got >= nparams`
+# exemption, D035-7 / D035-8 / D035-W1, and `.m.ct` forwarding unchanged.
+if bash test/ast/lang32_v.sh "$work/ct-ast" >"$work/lang32v.out" 2>"$work/lang32v.err"; then
+    ok "lang32/v variadic methods"
+else
+    bad "lang32/v" "$(cat "$work/lang32v.out" "$work/lang32v.err" | head -12)"
+fi
+
 # SH-113: pin the built-in-unit liveness boundary (text scan + symbol scan);
 # group 6 records the known compile-mode lowercase-export miss rather than
 # hiding it. The liveness algorithm itself is unchanged.
