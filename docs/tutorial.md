@@ -2579,6 +2579,43 @@ int main(void)
   （例如 `%s`、C 函数参数）才用 `cstr()`，它**会分配**、调用方负责 `free`。
 - 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-030](decisions/D-030.md)。
 
+### 22.2 模板字面量与可变参数方法（LANG-32，v1.2 起可用）
+
+字符串字面量直接 `println()` 时，`{name}` / `{a.b.c}` 会被编译器展开成**分段写**：字面段按字节
+`print`，占位按静态类型渲染。不用 `cstr()`、不 `malloc`、不拼 `String`。
+
+```ct
+struct User { int age; String name; }
+
+int main(void)
+{
+    char *who = "Ct";
+    int n = 3;
+    struct User u;
+    u.name = str_dup("ann");
+    u.age = 30;
+    "hi {who}, {u.name} is {u.age}, n={n}.".println();  // hi Ct, ann is 30, n=3.
+    "no newline:{n}".print();                           // no newline:3
+    "{{braces}}".println();                             // {braces}
+    u.name.release();
+    return 0;
+}
+```
+
+- 占位白名单：`Str` / `String` / `char *` / `int` / `long` / `bool`；其它类型先 `.to_str()`，
+  否则编译期报 D035-2。字段路径只写 `.`（指针接收者先绑局部变量）。
+- 模板只接受 `{ident}` / `{a.b.c}`：调用、运算符、下标（`{xs[0]}`）本版拒绝，报 D035-4。
+- `{{` / `}}` 是字面花括号；`\{` / `\}` **不是**转义。模板调用是**语句**，写进值位置报 D035-3b；
+  模板 + 多余实参报 D035-3。
+- 字面量接收者调非模板方法时，若可见的 `char *` 宿主没有该方法，按**编译期定长 `Str`** 物化；
+  `char *` 候选优先，所以 `"a b".print()` 在加载内置层时仍是 1 字节。
+- 方法也可以变参（`int println(...)` / `int add(int a, ...)`）：实例方法的 `self` 就是 C 要求的
+  具名参数，vtable 槽是 `ret (*)(void *, <具名...>, ...)`。可变段**不检查**类型与个数，第一次
+  进尾时 stderr 有一条 `ctc: warning: … passed through unchecked …`；错误在运行期才暴露，责任
+  在调用方。trait 与 impl 的 `...` 必须一致（D035-7），闭包不能进尾（D035-8）。
+- 规范：[spec §4.82](language-spec.md)（模板）、[§4.83](language-spec.md)（方法变参）；
+  裁定 [D-035](decisions/D-035.md)。
+
 ## 23. 切片 `T[]`：长度跟着指针走（Phase 79，v0.79.0 起可用）
 
 > 完整可跑样例：[examples/51_slice](../examples/51_slice/prog.ct)；本节代码是教学片段。

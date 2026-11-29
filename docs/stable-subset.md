@@ -49,6 +49,9 @@
 | 函子签名糖 `(A,B) => R`（与 `R (*)(A,B)` 同型，零运行期成本） | 已冻结 | REQ + ADR；语法糖不得引入独立类型 | v1.2.0 起 | spec §4.77；[D-029](decisions/D-029.md) |
 | `Str.print()` / `Str.println()`（stdout，按字节，零分配；`String` 同名转发） | 已冻结 | REQ + ADR；不新增全局 `ct_print*` | v1.2.0 起 | spec §4.78；[D-030](decisions/D-030.md) |
 | 内置层宿主映射 `core::CharStr`（`char *` 的 34 个方法；`len` / `length`、`print` / `println`；与 `Str` / `String` 共用 `ct_str_*` 基座，无 `CharStr.shim.h`） | 已冻结 | REQ + ADR；宿主仍是 `char *`，不做隐式转换、不加 vtable/ABI | v1.2.0 起 | spec §4.81；[D-036](decisions/D-036.md)、[LANG-33](../issues/lang/lang-33-charstr-into-core.md) |
+| 模板字面量 `"…{x}…".print()` / `.println()`（分段写、零分配、类型白名单、`{{` / `}}`） | 已冻结 | REQ + ADR；不新增 `%` 源级语法、不做通用 `String` 插值、`{expr}` 扩展须另立 ADR | v1.2.0 起 | spec §4.82；[D-035](decisions/D-035.md)、[LANG-32](../issues/lang/lang-32-variadic-methods-and-print-template.md) |
+| 方法可变参数 `...`（固有 / 动态 trait 方法；`self` 作锚点；vtable 槽带尾；可变段不检查） | 已冻结 | REQ + ADR；只放宽到方法，不扩到非变参方法；D035-W1 保留到能力稳定 | v1.2.0 起 | spec §4.83；[D-035](decisions/D-035.md)、[LANG-32](../issues/lang/lang-32-variadic-methods-and-print-template.md) |
+| 字面量接收者按编译期长度物化为 `Str`（`char *` 候选优先；不推广到任意 `char *`） | 已冻结 | REQ + ADR；只限字面量接收者，不做隐式 `char * → Str` 转换 | v1.2.0 起 | spec §4.82；[D-035](decisions/D-035.md) |
 | `c-boundary` 默认 `strict`（无 `#include` 的普通 `.ct` 不受影响；C 互操作显式 allow） | 已冻结 | REQ + ADR；默认值不得回退，迁移便利例外走 manifest/CLI/shim | v1.2.0 起 | spec §1.2、§4.66；[S9](phases/v1-PH-2/card.md) |
 | `MAX_FUNCS` 动态增长（初始 512、倍增、`CAP_LIMIT`=65536 安全阀） | 已冻结 | REQ + ADR；只允许扩大形式上限，不收紧 | v1.2.0 起（S1a-0 已实现动态增长） | spec §7；[提案](proposals/ct-max-funcs-growth.md)；[SH-109](../issues/selfhost/sh109-max-funcs-capacity.md) |
 | `lib/core` 目录与 `namespace core` 布局 | 已冻结 | REQ + ADR；根拼写兼容窗已关闭 | v1.2.0 起 | spec §4.51.1；[DOC-87](../issues/docs/doc-87-lib-core-rename.md) |

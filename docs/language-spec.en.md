@@ -143,6 +143,8 @@ Chinese is normative. This is the informative English mirror of the Chinese orig
 - [4.78 `Str` / `String` stdout Output: `print` / `println` (v1-PH-2 S8c, ct-ast Only)](#478-str--string-stdout-output-print--println-v1-ph-2-s8c-ct-ast-only)
 - [4.79 Constant-Key Folding (v1-PH-2 S8a, ct-ast Only)](#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only)
 - [4.80 Interface Value Subscript (v1.2 / D-034, ct-ast Only)](#480-interface-value-subscript-v12--d-034-ct-ast-only)
+- [4.82 Template Literals (LANG-32 / D-035, ct-ast Only)](#482-template-literals-lang-32--d-035-ct-ast-only)
+- [4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)](#483-variadic-methods-lang-32--d-035-ct-ast-only)
 - [Appendix A: Historical Compiler Generations (Retired, for Reference Only)](#appendix-a-historical-compiler-generations-retired-for-reference-only)
 - [A.1 Three-Generation Model and Difference Table](#a1-three-generation-model-and-difference-table)
 - [A.2 Historical Limits of Interface Polymorphism](#a2-historical-limits-of-interface-polymorphism)
@@ -1695,9 +1697,11 @@ static int sum_all(int n, ...) {
 }
 ```
 
-- A parameter list may end with `...`, which must be preceded by at least one named parameter
-  (`int f(...)` reports `'...' needs a named parameter before it`). Declarations and definitions
-  both support it, and prototypes carry `...` too.
+- A parameter list may end with `...`. **Free functions and `static` methods** require at least
+  one explicit named parameter before it (`int f(...)` reports
+  `'...' needs a named parameter before it`); **instance methods and dynamic trait methods**
+  are covered by §4.83—their `self` is that named parameter, so `void show(...)` is legal.
+  Declarations and definitions both support it, and prototypes and vtable slots carry `...` too.
 - `va_list` is a built-in type word, and `va_list ap;` is an ordinary declaration emitted as
   written.
 - `va_arg(ap, <type>)` is built in (its second argument is a type and cannot be parsed as an
@@ -1707,12 +1711,15 @@ static int sum_all(int n, ...) {
 - `va_start` / `va_end` are ordinary calls: Ct does not declare them and emits them like
   `printf`, as calls to unknown callees, with declarations provided by the source's
   `#include <stdarg.h>`.
-- An ordinary trait method cannot be variadic: `...` in an `impl` reports
-  `a trait method cannot be variadic` (the vtable slot is a fixed function-pointer type); the
-  trait declaration itself also rejects `...`, reporting `expected a type` at the parameter
-  position. The **exception** is a static trait in `.m.ct`: it has no vtable slot, its method
-  signature may end with `...`, and the corresponding map recipe must also carry `...` to
-  forward the remaining arguments as written (a missing side reports
+- Struct inherent methods and dynamic `trait` methods **may** be variadic (LANG-32 S3 / D-035):
+  the trait declaration writes `...`, the vtable slot is
+  `ret (*)(void *, <named...>, ...)`, and the impl must write the same `...` (a disagreement
+  reports D035-7). An instance method may have zero explicit named parameters, with `self` as
+  the `va_start` anchor; the tail is not checked for type or count, and that responsibility is
+  the caller's (D035-W1 prints one raw stderr line per callee). See §4.83.
+- A static trait in `.m.ct` keeps its own forwarding rule: when the method signature ends in
+  `...`, the corresponding map recipe must also carry `...` to forward the remaining arguments
+  as written (a missing side reports
   `a variadic trait method must forward '...' in its binding` /
   `this binding forwards '...' but the trait method is not variadic`).
 
@@ -1957,9 +1964,12 @@ s.log("sink %s %d\n", s.name, r);
 - `...` is part of a function pointer's **signature spelling**: it is written into `(*)(…)`
   together with the other parameters, so typedefs, struct fields, pointer arrays, and local
   declarations all carry it automatically (§4.22 explains what `...` means).
-- Consistent with §4.22: `...` must be preceded by at least one named parameter. Both `(...)`
-  and `(void, ...)` report
-  `a variadic function pointer needs a named parameter before '...'`.
+- A function pointer's `...` must be preceded by at least one named parameter: both `(...)` and
+  `(void, ...)` report
+  `a variadic function pointer needs a named parameter before '...'`. This matches §4.22's rule
+  for free functions / `static` methods; §4.83's instance methods and dynamic trait methods
+  satisfy it too, because their vtable slot spells `void *self` as the first named parameter
+  (`ret (*)(void *, <named...>, ...)`).
 - Calling through a pointer is an ordinary call, and extra arguments are passed through as
   written; Ct does not check argument types (consistent with `printf`).
 
@@ -5269,7 +5279,187 @@ root (the directory `find_builtin` resolved), not import reachability.
   candidate is D036-6.
 
 Not included: a `CharStr` host type, implicit `char * <-> Str` conversion, `Map<char *>` key
-semantics, wide characters, vtable / ABI, or variadic methods and template interpolation.
+semantics, wide characters, or vtable / ABI. Variadic methods and template literals are in
+§4.82 / §4.83.
+
+## 4.82 Template Literals (LANG-32 / D-035, ct-ast Only)
+
+> **The trigger is the literal receiver.** A string literal calling `print` / `println` directly
+> enters template mode when the literal contains any brace (`{` or `}`); braces on any other
+> method name stay ordinary characters (the §4.83 pass-through path is unaffected).
+
+```ct
+struct User { int age; String name; }
+
+int main(void)
+{
+    char *who = "Ct";
+    int n = 3;
+    struct User u;
+    u.name = str_dup("ann");
+    u.age = 30;
+    "hi {who}, {u.name} is {u.age}, n={n}.".println();
+    "no newline:{n}".print();
+    "{{braces}}".println();
+    u.name.release();
+    return 0;
+}
+```
+
+Output: `hi Ct, ann is 30, n=3.`, `no newline:3` (no newline), `{braces}`.
+
+**Placeholder grammar (this version).**
+
+| Form | Meaning |
+| --- | --- |
+| `{ident}` | a variable / parameter / field root in the current lexical scope |
+| `{a.b.c}` | field path; write `.` only, bind a local first for a pointer receiver |
+| `{{` / `}}` | a literal brace (escape) |
+| `\{` / `\}` | **not** an escape; reports D035-4 (hint: use `{{` / `}}`) |
+| `%` | an ordinary character; templates do no printf format parsing |
+
+This version accepts **names and field paths only**: calls, operators, subscripts, literals and
+`?.` / `->` are rejected by D035-4 (`{1+}`, `{a b}`, `{xs[0]}`). A full `{expr}` is a deliberate
+MVP narrowing; the extension triggers are in D-035 §2 D2.2 and §11 errata (demand + a re-entrant
+parser or segment tokens + evaluation, ownership and diagnostics frozen together).
+
+**Type whitelist and rendering.** A placeholder's static type is normalised through `type_key`
+and must be one of the rows below; anything else reports D035-2 with a "convert first" hint
+(e.g. `.to_str()`). There is no implicit numeric promotion and no `char * <-> Str` conversion:
+
+| Type | Rendering | Placeholder segment C |
+| --- | --- | --- |
+| `Str` | bytes by `len` | `Str_print(&e)` |
+| `String` | forwards `as_str()` | `String_print(&e)` |
+| `char *` (incl. `const char *`) | NUL-terminated | `printf("%s", (char *)(e))` |
+| `int` | decimal | `printf("%d", (int)(e))` |
+| `long` | decimal | `printf("%ld", (long)(e))` |
+| `bool` / `_Bool` | `0` / `1` | `printf("%d", (int)(e))` |
+
+**Evaluation and expansion.** Each placeholder is evaluated exactly once, in the current lexical
+scope, in source order. The expansion is **segmented writes**: a literal segment is
+`.print()` on `((struct Str){ "…", sizeof("…") - 1 })`, and a placeholder segment is the call in
+the table. No `String` is built, and there is no `malloc`, `retain` / `release` or `str_concat`—
+zero allocation is the baseline, not an optimisation. `println` appends one `.print()` of a
+one-byte `"\n"` view; `print` appends nothing.
+
+**Headers.** The `printf` synthesized for a scalar or `char *` segment is registered as a direct
+I/O call at expansion time, so §4.67 adds `<stdio.h>` to that unit; a template with only `Str`
+placeholders produces no `printf`, and its system-header set matches an ordinary `print` call in
+the same program.
+
+**Disambiguation (hard errors; the compiler does not guess).**
+
+| Literal receiver | Callee | Result |
+| --- | --- | --- |
+| has template syntax | `print` / `println` | template mode; arguments must be 0, otherwise D035-3 |
+| no braces | a variadic method | the §4.83 pass-through path |
+| no braces | a non-variadic method | an ordinary call; the literal receiver is materialised as `Str` by compile-time length (`char *` candidate first) |
+| has template syntax | not `print` / `println` | braces are ordinary characters |
+| has template syntax plus extra arguments | — | D035-3 hard error |
+
+**The `Str` fallback for a literal receiver (R2).** Only when the receiver is a **plain string
+literal** and the visible `char *` hosts (`map ... for type char *`, §4.81) do not declare the
+method is the literal materialised as a compile-time `Str` view; the `char *` candidate wins, so
+`"a\0b".print()` still writes one byte when the built-in layer is loaded (§4.81). Variables,
+parameters, return values, fields, call results and any `char *` pointer expression are **never**
+converted `char * -> Str`. The materialised view carries the literal's compile-time byte length;
+no `strlen` is called.
+
+**Errors** (local labels; no `E-` registry code; positions point at the literal's `"`):
+
+| Label | Trigger |
+| --- | --- |
+| D035-1 | the placeholder root is not in scope (or a field path does not resolve) |
+| D035-2 | the placeholder type is not in the whitelist |
+| D035-3 | template plus extra arguments (the disambiguation hard error) |
+| D035-3b | a template in a value position (a template print is a statement) |
+| D035-4 | malformed placeholder: `{}` / unclosed / a lone `}` / not a name or field path / `\` before a brace |
+| D035-5 | literal receiver: `Str` exists but has no such method, and no visible `char *` binding |
+| D035-6 | freestanding: a template needs the `Str` view (first line); a plain literal receiver's `Str` fallback is unavailable (second line) |
+
+**Freestanding.** Without the built-in layer there is no `Str` view, so a template literal reports
+D035-6's first line and a plain literal receiver with no `char *` candidate reports the second.
+The zero-argument `print` / `println` semantics are unchanged.
+
+**Not done.** A `fmt` prefix, `%s` / `%d` as source-level template syntax, width / precision /
+radix, arbitrary `char * -> Str` conversion, general `String` value interpolation
+(`String s = "x{n}";`), and template semantics for methods other than `print` / `println`.
+
+## 4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)
+
+```ct
+#include <stdarg.h>
+
+trait Sink { int add(int a, ...); }
+
+struct Log { int base; } use Sink;
+
+impl Sink for Log {
+    int add(int a, ...) {
+        va_list ap;
+        int b;
+        va_start(ap, a);
+        b = va_arg(ap, int);
+        va_end(ap);
+        return self->base + a + b;
+    }
+}
+
+int main(void)
+{
+    struct Log l;
+    l.base = 40;
+    Sink s = l;
+    printf("%d\n", s.add(1, 1));      /* 42, dispatched through the vtable */
+    return 0;
+}
+```
+
+**Allowed entities.**
+
+| Entity | `...` | Named parameters |
+| --- | --- | --- |
+| free function | already (§4.22) | at least one |
+| struct inherent method (`impl S`, generic instances too) | allowed | `self` is the named parameter, so `void show(...)` is legal |
+| dynamic `trait` / `pub trait` method (with a vtable) | allowed | same (`self` is the anchor) |
+| generic trait method | allowed | as for a dynamic trait (an instance copies the flag; no special case) |
+| `static` method | allowed | **still requires at least one explicit named parameter** (no `self`) |
+| `.m.ct` static trait | unchanged (§4.22) | the recipe must forward `...` as written |
+
+**Vtable slot and definitions.** A variadic trait method's slot is spelled
+`ret (*)(void *, <named...>, ...)`; the impl definition and the default-method expansion append
+`, ...` after the last named parameter too. Slot order, offsets and the vtable count are the same
+as without `...`; the `.m.ct` wrapper and recipe are unchanged.
+
+**Signature agreement.** The trait and the impl must agree on `...`; a disagreement reports
+D035-7 (the same text in both directions).
+
+**Check exemption (exact).**
+
+- **Exempt**: `ct compile` / `ct build` / `ct check` / `--types` apply no arity upper bound, no
+  type check and no `ref` / `out` check to a variadic method's **tail** (argument index
+  `>= nparams`); the arity lower bound is `got >= nparams`.
+- **Not exempt**: the receiver type, whether the method exists, the named parameters' arity lower
+  bound and types, `ref` / `out` annotations, closure-actual pairing rules, and `.m.ct`
+  forwarding. A non-variadic method keeps its existing arity / type checks verbatim.
+- **Closures**: a closure actual cannot appear in a `...` tail (C varargs and `(fn, env)` pairs
+  have no defined pairing); it reports D035-8.
+- **Notice**: the first time (per compiler run, per callee) arguments are passed into a
+  **method**'s variadic tail, one **raw stderr** line is printed:
+  `ctc: warning: the '...' arguments of '<callee>' are passed through unchecked; types and count
+  are the caller's responsibility`. It does not move `ct_diag_nwarn()`, is unaffected by
+  `--check-level=error` and never enters `--diagnostics=json`; free functions and `.m.ct` static
+  recipes stay silent as they are today. **Errors in that segment surface only at run time, and
+  the caller is responsible.**
+
+**Zero named parameters and `va_start`.** `void show(...)` is legal: the impl and the default body
+both emit `void *self, ...`, so `self` is the `va_start(ap, self)` anchor—it is not "impossible to
+write". A generic instance's methods copy the flag when the instance is made; there is no special
+case.
+
+**Freestanding.** Method variadics need only C varargs and no built-in layer, so they are
+available under freestanding, with D035-W1 as usual.
 
 ## Appendix A: Historical Compiler Generations (Retired, for Reference Only)
 

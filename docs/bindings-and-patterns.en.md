@@ -182,10 +182,43 @@ int main(void)
 - A `.m.ct` method may end with `...`, and the recipe must forward `...` unchanged; `...` must
   appear **both** in the binding and in the method signature, and last in both.
 
+**Method-side variadics (LANG-32 / D-035).** In an ordinary `.ct`, a struct inherent method or a
+dynamic trait method may also be variadic; no shim is needed because the receiver is the named
+parameter C requires (`self`), and the vtable slot is spelled
+`ret (*)(void *, <named...>, ...)`:
+
+```c
+#include <stdarg.h>
+
+struct Log { int base; }
+
+impl Log {
+    /* zero explicit named parameters is legal: `self` is the va_start anchor */
+    int show(...) {
+        va_list ap;
+        int n;
+        va_start(ap, self);
+        n = va_arg(ap, int);
+        va_end(ap);
+        return self->base + n;
+    }
+}
+```
+
+- The tail is **not checked** for type or count (as with C varargs in §4.22); the first time
+  arguments enter a method's variadic tail, stderr carries
+  `ctc: warning: the '...' arguments of '<callee>' are passed through unchecked; types and count
+  are the caller's responsibility`. **Errors there surface only at run time, and the caller is
+  responsible.**
+- The trait and the impl must agree on `...` (D035-7); a closure cannot go in a `...` tail
+  (D035-8).
+- `.m.ct` static recipes keep the forwarding rule above and do not get that notice.
+
 **Common mistakes**
 
-1. Writing `...` in an ordinary `trait` method: reports `a trait method cannot be variadic` (a vtable
-   slot has a fixed signature).
+1. Writing `...` in a free function or a `static` method with no named parameter: reports
+   `'...' needs a named parameter before it` (an instance method's `self` satisfies it; see the
+   method-side note above).
 2. The `.m.ct` trait has `...` but the recipe does not: reports
    `a variadic trait method must forward '...' in its binding`.
 3. `ct compile curl.m.ct`: `.m.ct` is only imported by `ct build`, and `ct compile` refuses it

@@ -166,9 +166,38 @@ int main(void)
 - `.m.ct` 方法可以用 `...` 收尾，recipe 也必须把 `...` 原样转发；`...` 必须**同时**出现在
   绑定与方法签名里，且都在最后一位。
 
+**方法侧变参（LANG-32 / D-035）。** 普通 `.ct` 的 struct 固有方法与动态 trait 方法也可以变参；
+不需要 shim，因为接收者本身是 C 要求的具名参数（`self`），vtable 槽写成
+`ret (*)(void *, <具名...>, ...)`：
+
+```c
+#include <stdarg.h>
+
+struct Log { int base; }
+
+impl Log {
+    /* 零个显式具名参数也合法：self 就是 va_start 的锚点 */
+    int show(...) {
+        va_list ap;
+        int n;
+        va_start(ap, self);
+        n = va_arg(ap, int);
+        va_end(ap);
+        return self->base + n;
+    }
+}
+```
+
+- 可变段**不检查**类型与个数（与 §4.22 的 C 变参一致）；第一次把实参送进方法的变参尾部时，
+  stderr 有一条 `ctc: warning: the '...' arguments of '<callee>' are passed through unchecked;
+  types and count are the caller's responsibility`，**错误在运行期才暴露，责任在调用方**。
+- trait 与 impl 的 `...` 必须一致（D035-7）；闭包不能进 `...` 尾（D035-8）。
+- `.m.ct` 的静态 recipe 仍走上面的转发规则，不适用这条提示（转发规则不变）。
+
 **常见错误**
 
-1. 在普通 `trait` 方法里写 `...`：报 `a trait method cannot be variadic`（vtable 槽位是固定签名）。
+1. 自由函数或 `static` 方法写 `...` 却没有任何具名参数：报
+   `'...' needs a named parameter before it`（实例方法的 `self` 已满足该要求，见上）。
 2. `.m.ct` 的 trait 带 `...`、recipe 不写 `...`：报
    `a variadic trait method must forward '...' in its binding`。
 3. `ct compile curl.m.ct`：`.m.ct` 只在 `ct build` 里被 import，`ct compile` 直接拒绝。

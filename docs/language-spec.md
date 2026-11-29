@@ -135,6 +135,8 @@
 - [4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）](#479-常量键折叠v1-ph-2-s8a仅-ct-ast)
 - [4.80 接口值下标（v1.2 / D-034，仅 ct-ast）](#480-接口值下标v12--d-034仅-ct-ast)
 - [4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）](#481-内置层宿主映射与-charstrlang-33--d-036仅-ct-ast)
+- [4.82 模板字面量（LANG-32 / D-035，仅 ct-ast）](#482-模板字面量lang-32--d-035仅-ct-ast)
+- [4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）](#483-方法可变参数lang-32--d-035仅-ct-ast)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
 - [A.1 三代模型与差异表](#a1-三代模型与差异表)
 - [A.2 接口多态的历史限制](#a2-接口多态的历史限制)
@@ -1385,17 +1387,21 @@ static int sum_all(int n, ...) {
 }
 ```
 
-- 参数表末尾可以写 `...`，它前面必须至少有一个具名参数（`int f(...)` 报
-  `'...' needs a named parameter before it`）。声明与定义都支持，原型同样带 `...`。
+- 参数表末尾可以写 `...`。**自由函数与 `static` 方法**要求 `...` 前面至少有一个显式具名参数
+  （`int f(...)` 报 `'...' needs a named parameter before it`）；**实例方法与动态 trait 方法**
+  另见 §4.83——它们的 `self` 就是那个具名参数，因此 `void show(...)` 合法。声明与定义都支持，
+  原型与 vtable 槽同样带 `...`。
 - `va_list` 是内置类型词，`va_list ap;` 是普通声明，原样发射。
 - `va_arg(ap, <类型>)` 是内建（第二个实参是类型，不能按普通调用解析），发射为同形调用；
   它的类型就是括号里写的类型，因此可以直接参与运算或赋给同类型变量。
 - `va_start` / `va_end` 是普通调用：Ct 不声明它们，与 `printf` 一样按未知被调函数发射，
   由源文件的 `#include <stdarg.h>` 提供声明。
-- 普通 trait 的方法不能变参：`impl` 里出现 `...` 报 `a trait method cannot be variadic`
-  （vtable 槽位是固定的函数指针类型）；trait 声明本身也不接受 `...`，会在参数位置报
-  `expected a type`。**例外**是 `.m.ct` 里的静态 trait：它没有 vtable 槽位，方法签名可以以
-  `...` 结尾，对应 map recipe 也必须带 `...` 把其余实参原样转发（缺任一侧分别报
+- struct 固有方法与动态 `trait` 方法**可以**变参（LANG-32 S3 / D-035）：trait 声明写 `...`，
+  vtable 槽是 `ret (*)(void *, <具名参数...>, ...)`，impl 必须写出同样的 `...`
+  （不一致报 D035-7）。实例方法允许零个显式具名参数，`self` 作 `va_start` 锚点；可变段不做
+  类型与个数检查，责任在调用方（D035-W1 每 callee 一次原始 stderr）。详见 §4.83。
+- `.m.ct` 里的静态 trait 仍走自己的转发规则：方法签名以 `...` 结尾时，对应 map recipe 也必须带
+  `...` 把其余实参原样转发（缺任一侧分别报
   `a variadic trait method must forward '...' in its binding` /
   `this binding forwards '...' but the trait method is not variadic`）。
 
@@ -1614,8 +1620,10 @@ s.log("sink %s %d\n", s.name, r);
 
 - `...` 属于函数指针**签名拼写**的一部分：它连同其余参数一起写进 `(*)(…)`，因此
   typedef、结构体字段、指针数组与局部声明都自动带上它（§4.22 已说明 `...` 的含义）。
-- 与 §4.22 的规则一致：`...` 前面必须至少有一个具名参数。`(...)` 与 `(void, ...)`
-  都报 `a variadic function pointer needs a named parameter before '...'`。
+- 函数指针的 `...` 前面必须至少有一个具名参数：`(...)` 与 `(void, ...)` 都报
+  `a variadic function pointer needs a named parameter before '...'`。这与 §4.22 对自由函数 /
+  `static` 方法的要求一致；§4.83 的实例方法与动态 trait 方法额外满足它，因为它们的 vtable 槽
+  把 `void *self` 写成第一个具名参数（`ret (*)(void *, <具名...>, ...)`）。
 - 通过指针调用就是普通调用，多余实参原样透传；Ct 不检查实参类型（与 `printf` 一致）。
 
 ### 4.32 逗号表达式（ct-ast）
@@ -4189,7 +4197,167 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 | D036-6 | freestanding 下 `char *` 方法没有候选 |
 
 **不做。** `CharStr` 宿主类型（仍是 `char *`）、隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
-宽字符、vtable / ABI（静态映射零 vtable）、变参方法 / 模板插值（LANG-32）。
+宽字符、vtable / ABI（静态映射零 vtable）。方法变参与模板字面量见 §4.82 / §4.83。
+
+## 4.82 模板字面量（LANG-32 / D-035，仅 ct-ast）
+
+> **触发位置是字面量接收者。** 字符串字面量直接调 `print` / `println`，且字面量里出现任意花括号
+> （`{` 或 `}`）时进入模板模式；其它方法名上的花括号仍是普通字符（§4.83 的透传路径不受影响）。
+
+```ct
+struct User { int age; String name; }
+
+int main(void)
+{
+    char *who = "Ct";
+    int n = 3;
+    struct User u;
+    u.name = str_dup("ann");
+    u.age = 30;
+    "hi {who}, {u.name} is {u.age}, n={n}.".println();
+    "no newline:{n}".print();
+    "{{braces}}".println();
+    u.name.release();
+    return 0;
+}
+```
+
+输出：`hi Ct, ann is 30, n=3.`、`no newline:3`（无换行）、`{braces}`。
+
+**占位词法（本版）。**
+
+| 形态 | 含义 |
+| --- | --- |
+| `{ident}` | 当前词法作用域的变量 / 参数 / 字段根 |
+| `{a.b.c}` | 字段路径；只写 `.`，指针接收者先绑局部变量再用 `.` |
+| `{{` / `}}` | 字面花括号（转义） |
+| `\{` / `\}` | **不是转义**，报 D035-4（提示改用 `{{` / `}}`） |
+| `%` | 普通字符；模板不做 printf 格式解析 |
+
+本版**只接受名字与字段路径**：调用、运算符、下标、字面量、`?.` / `->` 一律按 D035-4 拒绝
+（`{1+}`、`{a b}`、`{xs[0]}`）。完整 `{expr}` 是 MVP 的有意收窄，扩展触发条件见 D-035 §2 D2.2
+与 §11 errata（需求 + 可重入解析 / 分段 token + 求值、所有权与诊断定稿，三者同时满足才另立卡）。
+
+**类型白名单与渲染。** 占位的静态类型按 `type_key` 归一后只接受下表；其它类型报 D035-2 并提示先
+转换（如 `.to_str()`），不做隐式数值提升、不做 `char * ↔ Str` 互转：
+
+| 类型 | 渲染 | 占位段生成 C |
+| --- | --- | --- |
+| `Str` | 按 `len` 写字节 | `Str_print(&e)` |
+| `String` | 转发 `as_str()` | `String_print(&e)` |
+| `char *`（含 `const char *`） | NUL 终止 | `printf("%s", (char *)(e))` |
+| `int` | 十进制 | `printf("%d", (int)(e))` |
+| `long` | 十进制 | `printf("%ld", (long)(e))` |
+| `bool` / `_Bool` | `0` / `1` | `printf("%d", (int)(e))` |
+
+**求值与展开。** 占位在当前词法作用域按源码顺序各求值一次；展开目标是**分段写**：字面段是
+`((struct Str){ "…", sizeof("…") - 1 })` 上的 `.print()`，占位段是上表的调用。不构造 `String`、
+不 `malloc`、不 `retain` / `release`、不 `str_concat`——零分配是基线，不是后续优化。`println`
+在最后追加一个一字节 `"\n"` 视图的 `.print()`，`print` 不追加。
+
+**补头。** 标量与 `char *` 段合成的 `printf` 在展开时登记为直接 I/O 调用，因此 §4.67 会给该单元
+补 `<stdio.h>`；纯 `Str` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
+
+**消歧（硬错，不猜用户意图）。**
+
+| 字面量接收者 | 被调方 | 结论 |
+| --- | --- | --- |
+| 含模板语法 | `print` / `println` | 模板模式；实参必须为 0，否则 D035-3 |
+| 不含花括号 | 变参方法 | §4.83 的透传路径 |
+| 不含花括号 | 非变参方法 | 普通调用；字面量接收者按编译期长度物化为 `Str`（`char *` 候选优先） |
+| 含模板语法 | 不是 `print` / `println` | 花括号按普通字符 |
+| 含模板语法且有多余实参 | — | D035-3 硬错 |
+
+**字面量接收者的 `Str` 兜底（R2）。** 仅当方法调用的接收者是**普通字符串字面量**、且可见的
+`char *` 宿主（`map ... for type char *`，§4.81）没有该方法时，才把字面量物化为编译期定长 `Str`
+视图；`char *` 候选优先，所以 `"a\0b".print()` 在加载内置层时仍是 1 字节（§4.81）。变量、参数、
+返回值、字段、调用结果与任意 `char *` 指针表达式**一律不做** `char * → Str` 隐式转换。物化后的
+`Str` 视图带上字面量的编译期字节长度，不调用 `strlen`。
+
+**错误（本地标签，不新增 `E-` registry 码；位置指向字面量的 `"`）。**
+
+| 标签 | 触发 |
+| --- | --- |
+| D035-1 | 占位根名字不在作用域（含字段路径无法解析） |
+| D035-2 | 占位类型不在白名单 |
+| D035-3 | 模板 + 多余实参（消歧硬错） |
+| D035-3b | 模板出现在值位置（模板调用是语句，不产值） |
+| D035-4 | 非法占位：`{}` / 未闭合 / 单个 `}` / 不是名字或字段路径 / `\` + 花括号 |
+| D035-5 | 字面量接收者：`Str` 在但没有该方法，且没有可见 `char *` 绑定 |
+| D035-6 | freestanding：模板需要 `Str` 视图（第一行）；普通字面量接收者的 `Str` 兜底不可用（第二行） |
+
+**freestanding。** 不加载内置层时没有 `Str` 视图，模板字面量报 D035-6 第一行；普通字面量接收者
+在没有任何 `char *` 候选时报第二行。不改 `print` / `println` 的零参语义。
+
+**不做。** `fmt` 前缀、`%s` / `%d` 作为源级模板语法、宽度 / 精度 / 进制、任意 `char * → Str`
+隐式转换、通用 `String` 值插值（`String s = "x{n}";`）、`print` / `println` 之外方法的模板语义。
+
+## 4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）
+
+```ct
+#include <stdarg.h>
+
+trait Sink { int add(int a, ...); }
+
+struct Log { int base; } use Sink;
+
+impl Sink for Log {
+    int add(int a, ...) {
+        va_list ap;
+        int b;
+        va_start(ap, a);
+        b = va_arg(ap, int);
+        va_end(ap);
+        return self->base + a + b;
+    }
+}
+
+int main(void)
+{
+    struct Log l;
+    l.base = 40;
+    Sink s = l;
+    printf("%d\n", s.add(1, 1));      /* 42，经 vtable 派发 */
+    return 0;
+}
+```
+
+**允许的实体。**
+
+| 实体 | `...` | 具名参数 |
+| --- | --- | --- |
+| 自由函数 | 已有（§4.22） | 至少一个 |
+| struct 固有方法（`impl S`，含泛型实例） | 允许 | `self` 就是具名参数，故 `void show(...)` 合法 |
+| 动态 `trait` / `pub trait` 方法（有 vtable） | 允许 | 同上（`self` 是锚点） |
+| 泛型 trait 方法 | 允许 | 同动态 trait（实例化复制该标志，无特例） |
+| `static` 方法 | 允许 | **仍要求至少一个显式具名参数**（没有 `self`） |
+| `.m.ct` 静态 trait | 保持原状（§4.22） | recipe 必须原样转发 `...` |
+
+**vtable 槽与定义。** 变参 trait 方法的槽拼写是 `ret (*)(void *, <具名参数...>, ...)`；impl 方法
+定义与默认方法展开同样在最后一个具名参数后追加 `, ...`。槽顺序、偏移、vtable 数量与不加 `...`
+时相同；`.m.ct` 的 wrapper 与 recipe 不变。
+
+**签名一致。** trait 与 impl 的 `...` 必须一致，不一致报 D035-7（两个方向同一文案）。
+
+**检查豁免（精确）。**
+
+- **豁免**：`ct compile` / `ct build` / `ct check` / `--types` 对**变参方法的可变段**（实参序号
+  `>= nparams`）不做 arity 上限、不做类型检查、不做 `ref` / `out` 检查；arity 下界是
+  `got >= nparams`。
+- **不豁免**：接收者类型、方法是否存在、具名参数的 arity 下界与类型、`ref` / `out` 注记、闭包
+  实参的配对规则；`.m.ct` 的 forwarding 规则同样不豁免。非变参方法仍逐字做既有 arity / 类型检查。
+- **闭包**：闭包实参不能出现在 `...` 尾部（C 变参与 `(fn, env)` 配对没有定义），报 D035-8。
+- **提示**：第一次（每次编译器运行、每个被调方法名一次）把实参送进**方法**的变参尾部时，打一条
+  **原始 stderr**（`ctc: warning: the '...' arguments of '<callee>' are passed through unchecked;
+  types and count are the caller's responsibility`）。它不计入 `ct_diag_nwarn()`、不受
+  `--check-level=error` 影响、不进 `--diagnostics=json`；自由函数与 `.m.ct` 静态 recipe 维持
+  今天的静默。**这一段的错误在运行期才暴露，责任在调用方。**
+
+**零具名参数与 `va_start`。** `void show(...)` 合法：impl 与默认体都发射为 `void *self, ...`，
+所以 `self` 是 `va_start(ap, self)` 的锚点，不是「无法写」。泛型实例的方法按实例化复制该标志，
+无特例。
+
+**freestanding。** 方法变参只需要 C 变参，不依赖内置层；freestanding 下可用，D035-W1 照常。
 
 ---
 
