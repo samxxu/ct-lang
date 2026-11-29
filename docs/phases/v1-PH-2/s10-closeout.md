@@ -350,7 +350,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | ADR `D-036` **无条件签收**（`2cc89385`）；代码 S1–S3 已落地（`lib/core/CharStr.m.ct` + `Str.shim.h`，夹具 `test/ast/lang33_charstr.sh` 全绿）；**待 REV 复核 + EDITOR 落状态**；std 0.21.0 删除同批 |
 | C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ✅ | DEV / REV / EDITOR | ADR `D-035` **无条件签收**（`3dea6723`）；S1–S4 全部落地（S1 `51b5f96e`/`026589ca`、S2 `80fd48b3`/`9ed33ebe`、S3 `fd61ae0d`/`b3bfd71e`、S4 `87513d33`）；REV 两轮（`4f6da485`、`a0a56661`）判 F1–F10 关闭、S1–S4 `verified`；[LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) 已 `verified`；残余 F13 另立 [LANG-34](../../../issues/lang/lang-34-print-raw-initializer-paren-receiver.md)（P3，不阻断） |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `1e38cfac…`（2,217,113 B，13 个 lib/core 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/模板/零 import CharStr 通过 |
-| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 9 个提交（截至 `8848d994`），需推送 |
+| D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（`54b47aef`，领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
