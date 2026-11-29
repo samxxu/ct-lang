@@ -215,6 +215,13 @@ if compile "$work/fslit.ct" "$work/fslit.c" --freestanding >"$work/fslit.log" 2>
     bad "D035-6 freestanding" "a literal receiver compiled under --freestanding"
 elif grep -qF "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build" "$work/fslit.log"; then
     ok "D035-6 (second line): freestanding literal receiver names the missing view"
+    # REV F8: the second line points at the literal's `"` (2:5), like D035-5,
+    # instead of falling back to column 1.
+    if grep -qF "$work/fslit.ct:2:5: error: a string literal receiver" "$work/fslit.log"; then
+        ok "D035-6 position: the literal's quote column"
+    else
+        bad "D035-6 position" "$(head -1 "$work/fslit.log")"
+    fi
 else
     bad "D035-6 text" "$(head -2 "$work/fslit.log")"
 fi

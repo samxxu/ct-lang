@@ -290,5 +290,181 @@ else
     bad "freestanding layer probe text" "$(head -2 "$work/fsprobe.log")"
 fi
 
+# ---------------------------------------------------------------------------
+# 6. REV F3/F7/F9/F10: template field paths obey ordinary `.` access, D035-3b
+#    is one diagnostic per value position, and `{ ... }` initialisers (raw
+#    text) are judged too.
+# ---------------------------------------------------------------------------
+cat >"$work/chainp.ct" <<'CT'
+struct In { int age; }
+struct Out { struct In *inner; }
+int main(void) {
+    struct In i;
+    struct Out o;
+    i.age = 7;
+    o.inner = &i;
+    "chain={o.inner.age}".println();
+    return 0;
+}
+CT
+if compile "$work/chainp.ct" "$work/chainp.c" >"$work/chainp.log" 2>&1; then
+    bad "F3 pointer field path" "a pointer field path was accepted"
+elif grep -qF "'.' cannot access field 'age' through a pointer receiver; use '->age'" "$work/chainp.log"; then
+    ok "F3: {o.inner.age} is refused with the ordinary pointer-receiver diagnostic"
+else
+    bad "F3 pointer field text" "$(head -2 "$work/chainp.log")"
+fi
+cat >"$work/pfield.ct" <<'CT'
+struct U { int age; }
+int main(void) {
+    struct U u;
+    struct U *p = &u;
+    u.age = 7;
+    "{p.age}".println();
+    return 0;
+}
+CT
+if compile "$work/pfield.ct" "$work/pfield.c" >"$work/pfield.log" 2>&1; then
+    bad "F3 pointer variable" "{p.age} was accepted"
+elif grep -qF "'.' cannot access field 'age' through a pointer receiver; use '->age'" "$work/pfield.log"; then
+    ok "F3: {p.age} on a pointer variable is refused"
+else
+    bad "F3 pointer variable text" "$(head -2 "$work/pfield.log")"
+fi
+cat >"$work/chainv.ct" <<'CT'
+struct In { int age; }
+struct Out { struct In inner; }
+int main(void) {
+    struct Out o;
+    o.inner.age = 7;
+    "chain={o.inner.age}".println();
+    return 0;
+}
+CT
+if compile "$work/chainv.ct" "$work/chainv.c" >"$work/chainv.log" 2>&1 \
+   && cc_run "$work/chainv.c" "$work/chainv.bin" "$work/chainv.out" \
+   && printf 'chain=7\n' | same "$work/chainv.out"; then
+    ok "F3: a value field chain {o.inner.age} still compiles and runs"
+else
+    bad "F3 value chain" "$(head -2 "$work/chainv.log" 2>/dev/null)$(head -2 "$work/chainv.out.err" 2>/dev/null | tr '\n' ' ')"
+fi
+cat >"$work/nofield.ct" <<'CT'
+struct In { int age; }
+struct Out { struct In inner; }
+int main(void) {
+    struct Out o;
+    o.inner.age = 7;
+    "v={o.inner.nope}".println();
+    return 0;
+}
+CT
+if compile "$work/nofield.ct" "$work/nofield.c" >"$work/nofield.log" 2>&1; then
+    bad "F9 field path name" "a missing field was accepted"
+elif grep -qF "undefined name 'o.inner.nope' in a template placeholder" "$work/nofield.log"; then
+    ok "F9: the field-path miss names the whole path (dots kept)"
+else
+    bad "F9 field path text" "$(head -2 "$work/nofield.log")"
+fi
+
+# one D035-3b per value position, positioned at the literal's `"`; check mode
+# agrees with compile mode.
+one_3b() { # <tag> <file> <line> <col>
+    tag=$1; f=$2; ln=$3; col=$4
+    if [ -f "$work/$tag.c.log" ]; then :; fi
+    n=$(grep -cF "a template print is a statement and does not produce a value" "$work/$tag.c.log" 2>/dev/null || true)
+    kre=0
+    ( cd "$root" && "$CT" check "$f" ) >"$work/$tag.k.log" 2>&1 || kre=$?
+    kn=$(grep -cF "a template print is a statement and does not produce a value" "$work/$tag.k.log" || true)
+    if [ "$n" = "1" ] && [ "$kn" = "1" ] \
+       && grep -qF "$f:$ln:$col: error: a template print is a statement" "$work/$tag.c.log" \
+       && grep -qF "$f:$ln:$col: error: a template print is a statement" "$work/$tag.k.log"; then
+        ok "F7: $tag is exactly one D035-3b at the literal's quote (compile and check)"
+    else
+        bad "F7 $tag" "compile=$n check=$kn $(head -2 "$work/$tag.c.log" | tr '\n' ' ')"
+    fi
+}
+cat >"$work/varg.ct" <<'CT'
+int id(int x) { return x; }
+int main(void) {
+    int n = 1;
+    printf("%d\n", id("x {n}".println()));
+    return 0;
+}
+CT
+if compile "$work/varg.ct" "$work/varg.c" >"$work/varg.c.log" 2>&1; then
+    bad "F7 argument" "a template print in a call argument was accepted"
+else
+    one_3b "varg" "$work/varg.ct" 4 23
+fi
+cat >"$work/vtern.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int x = 1 ? "x {n}".println() : 2;
+    return x;
+}
+CT
+if compile "$work/vtern.ct" "$work/vtern.c" >"$work/vtern.c.log" 2>&1; then
+    bad "F7 ternary" "a template print in a ternary arm was accepted"
+else
+    one_3b "vtern" "$work/vtern.ct" 3 17
+fi
+cat >"$work/vglob.ct" <<'CT'
+int g = "x {n}".println();
+int main(void) { return g; }
+CT
+if compile "$work/vglob.ct" "$work/vglob.c" >"$work/vglob.c.log" 2>&1; then
+    bad "F7 global initialiser" "a template print in a global initialiser was accepted"
+else
+    one_3b "vglob" "$work/vglob.ct" 1 9
+fi
+
+# F10: the `{ ... }` initialiser is captured as raw text; a template print
+# inside it must still be red at ct time, for every diagnostic class.
+cat >"$work/varr.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { "x {n}".println(), 2 };
+    return a[1];
+}
+CT
+cat >"$work/varr1.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { "x {nme}".println(), 2 };
+    return a[1];
+}
+CT
+cat >"$work/varr4.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { "x {1+}".println(), 2 };
+    return a[1];
+}
+CT
+cat >"$work/vstruct.ct" <<'CT'
+struct S { int x; }
+int main(void) {
+    int n = 1;
+    struct S s = { .x = "x {n}".println() };
+    return s.x;
+}
+CT
+for v in varr varr1 varr4 vstruct; do
+    rm -f "$work/$v.c"
+    if compile "$work/$v.ct" "$work/$v.c" >"$work/$v.log" 2>&1; then
+        bad "F10 $v" "a template print in a raw initialiser was accepted"
+    elif ! grep -qF "a template print is a statement and does not produce a value" "$work/$v.log"; then
+        bad "F10 $v text" "$(head -2 "$work/$v.log")"
+    else
+        kre=0
+        ( cd "$root" && "$CT" check "$work/$v.ct" ) >"$work/$v.k.log" 2>&1 || kre=$?
+        if [ "$kre" -ne 0 ]; then
+            ok "F10: $v is red in compile and check (D035-3b), never reaches cc"
+        else
+            bad "F10 $v check" "ct check accepted the raw initialiser"
+        fi
+    fi
+done
+
 [ "$fail" -eq 0 ] && echo "lang32_t: OK ($pass checks)"
 exit "$fail"
