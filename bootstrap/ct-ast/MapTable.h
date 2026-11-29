@@ -193,6 +193,7 @@ struct frontend_module_MapTable {
     int nb;
     int line;
     int unit;
+    int is_builtin;
     const char * path;
 };
 

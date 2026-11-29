@@ -2667,7 +2667,22 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
             if ((self->arena->nodes[n].sflags & 4) != 0) {
                 return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; import the mapping trait that declares '%s' or add an inherent '%s' method", rt, self->arena->nodes[n].text4, self->arena->nodes[n].text2, self->arena->nodes[n].text2));
             }
+            if (((self->freestanding && (*self->freestanding)) && (strcmp(rk, "char*") == 0))) {
+                return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", self->arena->nodes[n].text2));
+            }
             return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("no method '%s' for type '%s'", self->arena->nodes[n].text2, rt));
+        }
+        if (cand2 >= 0) {
+            if ((*self->maps)[cand].is_builtin) {
+                cand2 = (-1);
+            }
+            else {
+                if ((*self->maps)[cand2].is_builtin) {
+                    cand = cand2;
+                    bind = bind2;
+                    cand2 = (-1);
+                }
+            }
         }
         if (cand2 >= 0) {
             const char * q1;
@@ -5882,6 +5897,9 @@ int backend_emit_map_visible(struct backend_emit_Emitter * e, int i) {
         return 1;
     }
     if ((*e->maps)[i].unit == e->cur_unit) {
+        return 1;
+    }
+    if ((*e->maps)[i].is_builtin) {
         return 1;
     }
     if (backend_emit_ensure_reach(e, (*e->nunits)) != 0) {

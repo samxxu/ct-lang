@@ -906,7 +906,16 @@ int backend_emit_emit_map_prologues(struct backend_emit_Emitter * e, int u) {
     }
     nseen = 0;
     for (d = 0; d < (*e->nunits); d++) {
-        if ((((!reach[d]) || (!e->units[d].is_map)) || (e->units[d].prog < 0))) {
+        int bmap_used = 0;
+        if ((((e->units[d].is_map && (u >= 0)) && (u < (*e->nunits))) && e->units[u].builtin_map_used)) {
+            int bk;
+            for (bk = 0; bk < e->nbuiltin; bk++) {
+                if (e->builtins[bk] == d) {
+                    bmap_used = 1;
+                }
+            }
+        }
+        if (((((!reach[d]) && (!bmap_used)) || (!e->units[d].is_map)) || (e->units[d].prog < 0))) {
             continue;
         }
         if (e->units[d].has_shim) {

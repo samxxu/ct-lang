@@ -222,8 +222,10 @@ pub struct Emitter {
     /* Phase 29 E29-5: the built-in container unit is loaded in `ct build` but is
        not an import edge of any unit (it must not key the cache), so the
        emitter includes its header explicitly. -1 when the layer is absent. */
-    int  builtins[8];   /* P34 S9a / SH-120: Vec / Option / Result / Str /
-                           String / U16Str / U16String / Box layer units */
+    int  builtins[9];   /* P34 S9a / SH-120: Vec / Option / Result / Str /
+                           String / U16Str / U16String / Box layer units;
+                           D-036 D1 adds the layer's own `CharStr.m.ct` in
+                           slot 8 (build / check modes only) */
     int  nbuiltin;
     /* PH-66 R2: bit0 <stdio.h>, bit1 <wchar.h> -- headers the unit's direct
        libc I/O calls need. Bound by the module layer before each unit. */

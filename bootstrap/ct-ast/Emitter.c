@@ -632,7 +632,7 @@ void backend_emit_ct_emit_clear_builtins(void) {
     backend_emit_g_emit.nbuiltin = 0;
 }
 void backend_emit_ct_emit_add_builtin(int u) {
-    if (backend_emit_g_emit.nbuiltin < 8) {
+    if (backend_emit_g_emit.nbuiltin < 9) {
         backend_emit_g_emit.builtins[backend_emit_g_emit.nbuiltin] = u;
         backend_emit_g_emit.nbuiltin += 1;
     }

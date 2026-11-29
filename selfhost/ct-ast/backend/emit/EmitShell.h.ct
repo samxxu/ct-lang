@@ -698,7 +698,18 @@ pub int emit_map_prologues(struct Emitter *e, int u)
     }
     nseen = 0;
     for (d = 0; d < (*e->nunits); d++) {
-        if (!reach[d] || !e->units[d].is_map || e->units[d].prog < 0) continue;
+        /* D-036 D3.2: the layer's mapping unit has no import edge, so it is
+           reached by the activation flag, not by `reach`. Only a consumer
+           that actually resolved one of its bindings emits its prologue. */
+        int bmap_used = 0;
+        if (e->units[d].is_map && u >= 0 && u < (*e->nunits)
+            && e->units[u].builtin_map_used) {
+            int bk;
+            for (bk = 0; bk < e->nbuiltin; bk++)
+                if (e->builtins[bk] == d) bmap_used = 1;
+        }
+        if ((!reach[d] && !bmap_used) || !e->units[d].is_map
+            || e->units[d].prog < 0) continue;
         /* A sibling `.shim.h` declares what a recipe cannot spell: macro
            wrappers, global accessors, variadic forwarders. It leads the unit's
            prologue, because that unit's `#include`s may feed the shim. */

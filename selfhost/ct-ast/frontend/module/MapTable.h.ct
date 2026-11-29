@@ -59,5 +59,6 @@ pub struct MapTable {
     int  nb;
     int  line;
     int  unit;                      /* the unit that declared this map */
+    int  is_builtin;                /* D-036 D3: declared by the built-in layer */
     const char *path;               /* that unit's source path, for duplicates */
 }

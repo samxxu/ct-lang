@@ -258,10 +258,10 @@ struct frontend_module_Module {
     char * reach;
     int reachcap;
     int line_mode;
-    int builtin_units[8];
+    int builtin_units[9];
     int nbuiltin;
-    int builtin_live[8];
-    int tgraph_live[8];
+    int builtin_live[9];
+    int tgraph_live[9];
     int tgraph_done;
     int computed_live;
     int line_force;

@@ -3082,6 +3082,7 @@ impl ExprOps for Expr {
                                     const char *rk;
                                     const char *tk;
                                     const char *tmsg = "";
+                                    int hb = 0;
                                     hm = *self->sup->ty->maps;
                                     hn = *self->sup->ty->nmaps;
                                     /* the same host key the emitter and the
@@ -3092,6 +3093,30 @@ impl ExprOps for Expr {
                                        dropping a surplus actual in silence */
                                     rk = frontend::type::type_key_text(rt2);
                                     if (!rk) return self->sup->fail("out of memory");
+                                    /* D-036 D4.1: the same priority the
+                                       emitter applies. When the built-in
+                                       layer binds this host and method, its
+                                       candidate is the only one the pre-check
+                                       may judge (mut / closure / actual
+                                       types), or the package's copy would
+                                       produce a second verdict. */
+                                    for (mi2 = 0; mi2 < hn; mi2++) {
+                                        if (hm[mi2].is_binding) continue;
+                                        if (!hm[mi2].is_static
+                                            || !hm[mi2].type_host
+                                            || !hm[mi2].is_builtin) continue;
+                                        tk = frontend::type::type_key_text(
+                                                hm[mi2].host_type);
+                                        if (!tk) return self->sup->fail("out of memory");
+                                        if (strcmp(tk, rk) != 0) continue;
+                                        for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
+                                            if (strcmp(hm[mi2].b[bi2].method,
+                                                       fname) == 0) {
+                                                hb = 1;
+                                                break;
+                                            }
+                                        if (hb) break;
+                                    }
                                     for (mi2 = 0; mi2 < hn; mi2++) {
                                         if (hm[mi2].is_binding) continue;
                                         if (!hm[mi2].is_static
@@ -3099,10 +3124,13 @@ impl ExprOps for Expr {
                                         tk = frontend::type::type_key_text(hm[mi2].host_type);
                                         if (!tk) return self->sup->fail("out of memory");
                                         if (strcmp(tk, rk) != 0) continue;
+                                        if (hb && !hm[mi2].is_builtin) continue;
                                         for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
                                             int want2, tail2, tt, tm, arity_ok;
                                             if (strcmp(hm[mi2].b[bi2].method,
                                                        fname) != 0) continue;
+                                            if (hm[mi2].is_builtin)
+                                                self->sup->builtin_map_used = 1;
                                             /* a type-host binding names the
                                                receiver first */
                                             want2 = hm[mi2].b[bi2].nparams
@@ -4293,6 +4321,27 @@ impl ExprOps for Expr {
                                                          id_line, id_col, qc) != 0)
                                     return -1;
                             }
+                        }
+                    }
+                    /* D-036 D3: a qualified call still activates the built-in
+                       mapping it lands on (the layer unit is not an import
+                       edge, so the prologue would otherwise be missing). */
+                    {
+                        int mi, bi;
+                        const char *rk3 = frontend::type::type_key_text(rtype);
+                        for (mi = 0; rk3 && mi < *self->sup->ty->nmaps; mi++) {
+                            struct MapTable *hm3 = &(*self->sup->ty->maps)[mi];
+                            const char *hk3;
+                            if (!hm3->is_builtin || !hm3->is_static
+                                || !hm3->type_host) continue;
+                            if (strcmp(hm3->trait, nbuf) != 0) continue;
+                            hk3 = frontend::type::type_key_text(hm3->host_type);
+                            if (!hk3 || strcmp(hk3, rk3) != 0) continue;
+                            for (bi = 0; bi < hm3->nb; bi++)
+                                if (strcmp(hm3->b[bi].method, qc) == 0) {
+                                    self->sup->builtin_map_used = 1;
+                                    break;
+                                }
                         }
                     }
                     return mn;

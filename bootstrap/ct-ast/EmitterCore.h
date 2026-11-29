@@ -295,7 +295,7 @@ struct backend_emit_Emitter {
     const char * version;
     struct frontend_module_Unit * units;
     int * nunits;
-    int builtins[8];
+    int builtins[9];
     int nbuiltin;
     int io_mask;
     int no_write;

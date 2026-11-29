@@ -251,15 +251,18 @@ pub struct Module {
        Phase 34 S9a turns it into a set of files: `Vec.h.ct` keeps the
        containers, `Option.h.ct` / `Result.h.ct` carry the ecosystem types.
        `nbuiltin` is 0 when this installation has no layer. */
-    int  builtin_units[8];
+    /* D-036 D1: eight `.h.ct` slots plus the built-in layer's own mapping unit
+       (`CharStr.m.ct`) in slot 8. `ct compile` keeps its own eight-slot table
+       in Driver: `.m.ct` never takes part in a single translation unit. */
+    int  builtin_units[9];
     int  nbuiltin;
     /* PH-64 T2: a built-in unit is emitted only when the program can reach it.
        Filled once per build, before the emit loop. */
-    int  builtin_live[8];      /* slot order, parallel to builtin_units[] */
+    int  builtin_live[9];      /* slot order, parallel to builtin_units[] */
     /* v1-PH-2 S8: the semantic dependency graph's answer, computed once per
        build (backend/tir/TGraph.h.ct). `tgraph_done` keeps the per-slot query
        from re-walking the AST. */
-    int  tgraph_live[8];
+    int  tgraph_live[9];
     int  tgraph_done;
     int  computed_live;
     int  line_force;            /* -1 mode default, 0 --no-line, 1 --line */
@@ -394,6 +397,9 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
             const char *base;
             if (!self->builtin_live[i]) continue;
             if (self->builtin_units[i] == unit) continue;
+            /* D-036 C3: a `.m.ct` layer unit publishes no `.h`, so it never
+               contributes a layer header (it is a mapping, not a type unit). */
+            if (self->units[self->builtin_units[i]].is_map) continue;
             base = self->units[self->builtin_units[i]].base;
             if (ct_shell_inc(unit, pos, tool::sh::ct_scratch_fmt(
                                  "#include \"%s.h\"",
@@ -405,6 +411,7 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
             const char *base;
             int bu = self->builtin_units[i];
             if (bu < 0 || bu >= self->nunits || bu == unit) continue;
+            if (self->units[bu].is_map) continue;
             base = self->units[bu].base;
             if (ct_shell_inc(unit, pos, tool::sh::ct_scratch_fmt(
                                  "#include \"%s.h\"",
@@ -1330,6 +1337,13 @@ static int ct_map_plan_build(struct Module *self, int prog, int u)
     for (i = 0; i < nmaps; i++) {
         int flags = 0;
         if (!maps || maps[i].is_binding) continue;
+        /* D-036 D3.3: an unactivated built-in mapping is not part of the
+           program's map, so `--emit-map` does not grow a row for it. */
+        if (maps[i].is_builtin) {
+            int mu = maps[i].unit;
+            if (mu < 0 || mu >= self->nunits
+                || !self->units[mu].builtin_map_used) continue;
+        }
         if (maps[i].is_static) flags |= LMP_MAP_STATIC;
         if (maps[i].type_host) flags |= LMP_MAP_TYPE_HOST;
         else if (maps[i].ns_host) flags |= LMP_MAP_NS_HOST;
@@ -1767,6 +1781,16 @@ static const char *pkgroot_core(void)
     return g_pkgroot_core;
 }
 
+/* D-036 D2.1: the root `import core::<Unit>` falls back to. The provenance
+   recorded by `find_builtin` wins (SH-125 F2 lets the layer live under any
+   directory name); before the first lookup the environment / `./lib/core`
+   candidate is the same root `pkgroot_core` resolves for the manifests. */
+static const char *builtin_provenance_root(void)
+{
+    if (g_pkgroot_builtin != 0) return g_pkgroot_builtin;
+    return pkgroot_core();
+}
+
 /* Nearest `ct.pkg` from the unit's directory up to its owning root, as an
    owned run-scoped path. 1 = found (`*out` is the package root), 0 = none. */
 static int pkgroot_for(const char **incdirs, int ninc, const char *path,
@@ -2145,6 +2169,52 @@ impl ModuleOps for Module {
             *out = first;
             return 0;
         }
+        /* D-036 D2: `core/` names the built-in layer. The importer's own
+           directory and the `-I` roots keep precedence (§4.51.1 lets a user
+           declare `namespace core`); only when they all miss does the layer's
+           own provenance root answer, and only for a unit it has already
+           loaded (an import is idempotent, not a second definition). The
+           fallback is searched after every existing root so a user `core/X`
+           still shadows. */
+        if (strncmp(rel, "core/", 5) == 0) {
+            const char *sub = rel + 5;
+            const char *broot;
+            char *bcand = (char *)0;
+            char *bmsg = (char *)0;
+            int bhdr = 0, bmap = 0, bst, bi;
+            if (self->freestanding) {
+                bmsg = tool::sh::ct_scratch_fmt(
+                    "import '%s' is not available in a freestanding build: the built-in layer is not loaded",
+                    rel);
+                if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+                return self->fail(bmsg);
+            }
+            broot = builtin_provenance_root();
+            bst = ct_root_find(broot, sub, &bcand, &bhdr, &bmap, &bmsg);
+            if (bst < 0) {
+                if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+                return self->fail(bmsg);
+            }
+            if (bst > 0 && (bhdr || bmap)) {
+                char *nb;
+                ct_norm_path(bcand, &nb);
+                for (bi = 0; bi < self->nunits; bi++) {
+                    char *nu;
+                    ct_norm_path(self->units[bi].path, &nu);
+                    if (strcmp(nb, nu) == 0) {
+                        *out = self->units[bi].path;
+                        *is_hdr = self->units[bi].is_hdr;
+                        *is_map = self->units[bi].is_map;
+                        return 0;
+                    }
+                }
+            }
+            bmsg = tool::sh::ct_scratch_fmt(
+                "cannot resolve import '%s': 'core' is the built-in layer and has no loaded unit '%s' (searched %s)",
+                rel, sub, broot);
+            if (line > 0) return tool::diag::ct_sem_error(line, 1, bmsg, from);
+            return self->fail(bmsg);
+        }
         for (r = -1; r < self->ninc; r++) {
             char *flat;
             char *doubled;
@@ -2420,6 +2490,25 @@ impl ModuleOps for Module {
         if (self->read_file(path) != 0) return -1;
         mysrc = (char *)self->lex->src;
         mysrclen = self->lex->srclen;
+        /* D-036 D1.4 / D036-5: while the built-in layer is present, a member
+           that includes its own `<base>.shim.h` must have that file next to
+           it. The shim auto-detection above treats a missing file as "no
+           shim", which is right for a user unit but wrong for a layer member:
+           the generated C would fail later, in cc, with no source position. */
+        if (self->mem->in_builtin_layer && self->units[u].is_hdr
+            && !self->units[u].has_shim) {
+            char *needle = tool::sh::ct_scratch_fmt(
+                "#include \"%s.shim.h\"", self->units[u].base);
+            if (strstr(mysrc, needle) != 0) {
+                char *dir;
+                if (self->path_dir(path, &dir) != 0) return -1;
+                return tool::diag::ct_sem_error(1, 1,
+                    tool::sh::ct_scratch_fmt(
+                        "the built-in layer is incomplete: '%s' includes '%s.shim.h', which is not next to it (%s/%s.shim.h)",
+                        path, self->units[u].base, dir, self->units[u].base),
+                    path);
+            }
+        }
         /* S1a-0 C1: this unit's rows start at the current counter; a recursive
            load appends after them and restores the counter, so the slice stays
            valid while this loop walks it. */
@@ -2655,7 +2744,11 @@ impl ModuleOps for Module {
         {
             int oc0 = self->arena->noutconv;
             int nn;
+            /* D-036 D3.2: the activation flag belongs to this unit's parse. */
+            self->p->sup->builtin_map_used = 0;
+            self->units[u].builtin_map_used = 0;
             self->units[u].prog = frontend::parse::ct_parse_program();
+            self->units[u].builtin_map_used = self->p->sup->builtin_map_used;
             self->units[u].has_outconv = self->arena->noutconv > oc0 ? 1 : 0;
             for (nn = self->units[u].node_start; nn < self->arena->nnode; nn++)
                 if (self->arena->nodes[nn].kind == N_STRUCT
@@ -2683,6 +2776,42 @@ impl ModuleOps for Module {
            top-level load) starts from the slice base again, so the parser's
            block stays as large as the widest single unit, not the build. */
         self->p->nrels = rb;
+        /* D-036 D4.2: a package mapping that overlaps the built-in layer's
+           host key and method set is still loaded, but its owner is told once
+           per unit per build. This is raw stderr, not a semantic warning: it
+           must not count in `ct_diag_nwarn()` or turn `ct check` red. */
+        if (self->units[u].is_map && !self->is_builtin_unit(u)) {
+            int mi, bi, mj, bj, moved = 0;
+            for (mi = 0; mi < self->p->nmaps && !moved; mi++) {
+                struct MapTable *pm;
+                const char *pk;
+                if (self->p->maps[mi].unit != u) continue;
+                if (!self->p->maps[mi].is_static || !self->p->maps[mi].type_host)
+                    continue;
+                pm = &self->p->maps[mi];
+                pk = frontend::type::type_key_text(pm->host_type);
+                if (!pk) continue;
+                for (mj = 0; mj < self->p->nmaps && !moved; mj++) {
+                    struct MapTable *bm;
+                    const char *bk;
+                    if (!self->p->maps[mj].is_builtin) continue;
+                    if (!self->p->maps[mj].is_static || !self->p->maps[mj].type_host)
+                        continue;
+                    bm = &self->p->maps[mj];
+                    bk = frontend::type::type_key_text(bm->host_type);
+                    if (!bk || strcmp(bk, pk) != 0) continue;
+                    for (bi = 0; bi < pm->nb && !moved; bi++)
+                        for (bj = 0; bj < bm->nb; bj++)
+                            if (strcmp(pm->b[bi].method, bm->b[bj].method) == 0) {
+                                moved = 1;
+                                break;
+                            }
+                }
+            }
+            if (moved)
+                fprintf(stderr,
+                    "ctc: warning: 'std::str::CharStr' has moved into the built-in layer 'core'; unqualified calls use core's bindings (std 0.21.0 removes the package unit)\n");
+        }
         return u;
     }
 
@@ -3706,13 +3835,17 @@ impl ModuleOps for Module {
         self->builtin_live[5] = 0;
         self->builtin_live[6] = 0;
         self->builtin_live[7] = 0;
+        self->builtin_live[8] = 0;
         backend::emit::ct_emit_clear_builtins();
         self->mem->in_builtin_layer = 1;
         {
             char *bpath;
             int bi;
-            for (bi = 0; bi < 8; bi++) {
+            for (bi = 0; bi < 9; bi++) {
                 const char *base;
+                /* D-036 D7 / SH-90: a freestanding build loads no layer unit.
+                   `ct compile` already returns before its splice loop. */
+                if (self->freestanding) break;
                 if (bi == 7 && !self->module_inputs_want_Box(inputs, ninput))
                     continue;
                 base = bi == 0 ? "Vec.h.ct"
@@ -3721,7 +3854,8 @@ impl ModuleOps for Module {
                      : (bi == 3 ? "Str.h.ct"
                      : (bi == 4 ? "String.h.ct"
                      : (bi == 5 ? "utf16/U16Str.h.ct"
-                     : (bi == 6 ? "utf16/U16String.h.ct" : "Box.h.ct"))))));
+                     : (bi == 6 ? "utf16/U16String.h.ct"
+                     : (bi == 7 ? "Box.h.ct" : "CharStr.m.ct")))))));
                 {
                     int br = self->find_builtin(inputs[0], base, &bpath);
                     if (br == -2) return frontend::parse::ct_parse_report();
@@ -3734,6 +3868,15 @@ impl ModuleOps for Module {
                     self->builtin_units[self->nbuiltin] = bu;
                     self->nbuiltin += 1;
                     backend::emit::ct_emit_add_builtin(bu);
+                    /* D-036 D3/D4: the mapping rows of the layer's own
+                       `.m.ct` are marked so visibility, priority and the
+                       activation gate can tell them apart from a package's. */
+                    if (self->units[bu].is_map) {
+                        int mi;
+                        for (mi = 0; mi < self->p->nmaps; mi++)
+                            if (self->p->maps[mi].unit == bu)
+                                self->p->maps[mi].is_builtin = 1;
+                    }
                 }
                 /* L29-W1: the shadow warning is the same on both paths. */
                 {
@@ -4162,6 +4305,20 @@ impl ModuleOps for Module {
                unrelated unit must not meet a cached header. */
             if (self->is_builtin_unit(u)) dirty[u] = 1;
         }
+        /* D-036 D3.4: the layer's mapping unit is one row for the whole build.
+           Its "used" flag is the union of its consumers, so liveness, the
+           `-I` root and the map JSON all read the same activation. */
+        {
+            int bo, bu, cu, any_used;
+            for (bo = 0; bo < self->nbuiltin; bo++) {
+                bu = self->builtin_units[bo];
+                if (!self->units[bu].is_map) continue;
+                any_used = 0;
+                for (cu = 0; cu < self->nunits; cu++)
+                    if (self->units[cu].builtin_map_used) any_used = 1;
+                self->units[bu].builtin_map_used = any_used;
+            }
+        }
         /* PH-64 T2: decide, once per build, which built-in units the program
            can reach. A dead unit is neither emitted nor linked, and the
            products stop including its header. */
@@ -4173,11 +4330,12 @@ impl ModuleOps for Module {
         backend::lir::lmod_plan_set_live(self->builtin_live, self->nbuiltin);
         {
             int bi, nb = 0;
-            int bu[8];
-            const char *bh[8];
-            for (bi = 0; bi < self->nbuiltin && nb < 8; bi++) {
+            int bu[9];
+            const char *bh[9];
+            for (bi = 0; bi < self->nbuiltin && nb < 9; bi++) {
                 const char *bb;
                 if (!self->builtin_live[bi]) continue;
+                if (self->units[self->builtin_units[bi]].is_map) continue;
                 bu[nb] = self->builtin_units[bi];
                 bb = self->units[bu[nb]].base;
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
@@ -4333,12 +4491,25 @@ impl ModuleOps for Module {
                mappings. */
             for (u = 0; u < self->nunits; u++) {
                 int dupd = 0;
-                if (!self->units[u].is_map || !self->units[u].has_shim) continue;
+                int bs;
+                char *mdir;
+                if (!self->units[u].is_map) continue;
+                bs = self->builtin_slot(u);
+                if (bs >= 0) {
+                    /* D-036 D3.2: the layer's mapping root enters the cc line
+                       only when a consumer resolved one of its bindings; a
+                       build that never uses it keeps its old line. */
+                    if (!self->units[u].builtin_map_used) continue;
+                    if (self->path_dir(self->units[u].path, &mdir) != 0) return 1;
+                } else {
+                    if (!self->units[u].has_shim) continue;
+                    mdir = self->units[u].shim_dir;
+                }
                 for (i = 0; i < u; i++)
                     if (self->units[i].is_map && self->units[i].has_shim
-                        && strcmp(self->units[i].shim_dir, self->units[u].shim_dir) == 0)
+                        && strcmp(self->units[i].shim_dir, mdir) == 0)
                         dupd = 1;
-                if (!dupd) printf(" -I %s", self->units[u].shim_dir);
+                if (!dupd) printf(" -I %s", mdir);
             }
             /* A shim source may include a generated type header, so the output
                directory is an include root too. It goes after every shim root:
@@ -4374,14 +4545,24 @@ impl ModuleOps for Module {
             goto cmd_too_long;
         for (u = 0; u < self->nunits; u++) {
             int dupd = 0;
-            if (!self->units[u].is_map || !self->units[u].has_shim) continue;
+            int bs;
+            char *mdir;
+            if (!self->units[u].is_map) continue;
+            bs = self->builtin_slot(u);
+            if (bs >= 0) {
+                if (!self->units[u].builtin_map_used) continue;
+                if (self->path_dir(self->units[u].path, &mdir) != 0) return 1;
+            } else {
+                if (!self->units[u].has_shim) continue;
+                mdir = self->units[u].shim_dir;
+            }
             for (i = 0; i < u; i++)
                 if (self->units[i].is_map && self->units[i].has_shim
-                    && strcmp(self->units[i].shim_dir, self->units[u].shim_dir) == 0)
+                    && strcmp(self->units[i].shim_dir, mdir) == 0)
                     dupd = 1;
             if (dupd) continue;
             if (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
-                || ct_cmd_token(&cmd, &cmdcap, self->units[u].shim_dir) != 0)
+                || ct_cmd_token(&cmd, &cmdcap, mdir) != 0)
                 goto cmd_too_long;
         }
         /* Same root, same order as the printed line: the output directory last,
@@ -4465,6 +4646,10 @@ cmd_too_long:
         if (!self->is_builtin_unit(u)) return 1;
         slot = self->builtin_slot(u);
         if (slot < 0) return 1;
+        /* D-036 D3.4: the layer's mapping unit has no import edge, so the
+           semantic graph cannot see it; its liveness is exactly "a consumer
+           resolved one of its bindings". */
+        if (self->units[u].is_map) return self->units[u].builtin_map_used;
         if (!self->tgraph_done) {
             rc = backend::tir::tgraph_builtin_live(self->units, self->nunits,
                                                    self->builtin_units,
@@ -4473,7 +4658,7 @@ cmd_too_long:
             if (rc != 0) {
                 /* a caller outside the module layer has no node ranges: keep
                    the conservative answer (nothing pruned) */
-                for (i = 0; i < 8; i++) self->tgraph_live[i] = 1;
+                for (i = 0; i < 9; i++) self->tgraph_live[i] = 1;
             }
             self->tgraph_done = 1;
         }

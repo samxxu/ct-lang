@@ -1505,8 +1505,9 @@ void ct_emit_add_builtin(int u)
     /* SH-116: the array holds every layer unit; the cap once said four, so Box
        was loaded and then dropped here, and a user unit never included
        `Box.h` (its instances stayed local, with only a forward declaration of
-       `struct ct_Box_hdr`). SH-120 raises the array/cap to eight. */
-    if (g_emit.nbuiltin < 8) {
+       `struct ct_Box_hdr`). SH-120 raises the array/cap to eight; D-036 D1
+       raises it to nine for the layer's own mapping unit. */
+    if (g_emit.nbuiltin < 9) {
         g_emit.builtins[g_emit.nbuiltin] = u;
         g_emit.nbuiltin += 1;
     }

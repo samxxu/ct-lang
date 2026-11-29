@@ -56,4 +56,9 @@ pub struct Unit {
        stays on the AST body path instead of printing an uninitialised local. */
     int  has_anon_typedef;
     unsigned long digest;       /* this unit's key digest (10.5) */
+    /* D-036 D3: 1 when this unit's parse resolved at least one binding of the
+       built-in layer's own `.m.ct` mapping. The emitter then (and only then)
+       puts that mapping's prologue into this unit's `.c` and its shim root on
+       the cc line; an unused built-in mapping stays byte-invisible. */
+    int  builtin_map_used;
 }

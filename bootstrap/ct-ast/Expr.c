@@ -2057,11 +2057,36 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                     const char * rk;
                                     const char * tk;
                                     const char * tmsg = "";
+                                    int hb = 0;
                                     hm = (*_self->sup->ty->maps);
                                     hn = (*_self->sup->ty->nmaps);
                                     rk = frontend_type_type_key_text(rt2);
                                     if ((!rk)) {
                                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+                                    }
+                                    for (mi2 = 0; mi2 < hn; mi2++) {
+                                        if (hm[mi2].is_binding) {
+                                            continue;
+                                        }
+                                        if ((((!hm[mi2].is_static) || (!hm[mi2].type_host)) || (!hm[mi2].is_builtin))) {
+                                            continue;
+                                        }
+                                        tk = frontend_type_type_key_text(hm[mi2].host_type);
+                                        if ((!tk)) {
+                                            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+                                        }
+                                        if (strcmp(tk, rk) != 0) {
+                                            continue;
+                                        }
+                                        for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
+                                            if (strcmp(hm[mi2].b[bi2].method, fname) == 0) {
+                                                hb = 1;
+                                                break;
+                                            }
+                                        }
+                                        if (hb) {
+                                            break;
+                                        }
                                     }
                                     for (mi2 = 0; mi2 < hn; mi2++) {
                                         if (hm[mi2].is_binding) {
@@ -2077,6 +2102,9 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                         if (strcmp(tk, rk) != 0) {
                                             continue;
                                         }
+                                        if ((hb && (!hm[mi2].is_builtin))) {
+                                            continue;
+                                        }
                                         for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
                                             int want2;
                                             int tail2;
@@ -2085,6 +2113,9 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                             int arity_ok;
                                             if (strcmp(hm[mi2].b[bi2].method, fname) != 0) {
                                                 continue;
+                                            }
+                                            if (hm[mi2].is_builtin) {
+                                                _self->sup->builtin_map_used = 1;
                                             }
                                             want2 = (hm[mi2].b[bi2].nparams - hm[mi2].b[bi2].recv);
                                             tail2 = (strstr(hm[mi2].b[bi2].call, "...") != 0);
@@ -3327,6 +3358,31 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                             }
                             if (_self->__frontend_parse_exprrecvmut_vptr->recv_mut_check(_self, args, rtype, _self->sym->traits[ti3].m[mi3].is_mut, id_line, id_col, qc) != 0) {
                                 return (-1);
+                            }
+                        }
+                    }
+                }
+{
+                    int mi;
+                    int bi;
+                    const char * rk3 = frontend_type_type_key_text(rtype);
+                    for (mi = 0; (rk3 && (mi < (*_self->sup->ty->nmaps))); mi++) {
+                        struct frontend_module_MapTable * hm3 = (&(*_self->sup->ty->maps)[mi]);
+                        const char * hk3;
+                        if ((((!hm3->is_builtin) || (!hm3->is_static)) || (!hm3->type_host))) {
+                            continue;
+                        }
+                        if (strcmp(hm3->trait, nbuf) != 0) {
+                            continue;
+                        }
+                        hk3 = frontend_type_type_key_text(hm3->host_type);
+                        if (((!hk3) || (strcmp(hk3, rk3) != 0))) {
+                            continue;
+                        }
+                        for (bi = 0; bi < hm3->nb; bi++) {
+                            if (strcmp(hm3->b[bi].method, qc) == 0) {
+                                _self->sup->builtin_map_used = 1;
+                                break;
                             }
                         }
                     }
