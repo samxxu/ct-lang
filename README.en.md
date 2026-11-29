@@ -53,9 +53,7 @@ The first program, `hello.ct`:
 // shape: Hello World; the full trait + String + factory sample is in §4
 int main(void)
 {
-    String msg = "Hello, Ct!";
-    msg.println();
-    msg.release();
+    "Hello, Ct!".println();
     return 0;
 }
 ```
@@ -70,7 +68,7 @@ int main(void)
 | Two tracks | The light path attaches methods to base types; the full path is string → factory → trait object → method chain |
 | traits, generics, containers | `trait` / `impl` / `use`, default methods, interface values; generics with `T: Trait` bounds, generic structs / traits, monomorphisation; `Vec` / `Map` / `Option` / `Result` |
 | Memory and parameters | `Drop` / `delete`, `own`, `defer` / `errdefer`, `borrow` + `Handback`, leak warnings; `ref` / `out` and `T[]` slices |
-| Strings | `String` owns (refcounted, literals are immortal), `Str` is a borrowed zero-copy view, `print()` / `println()` |
+| Strings | `String` owns (refcounted, literals are immortal), `Str` is a borrowed zero-copy view, `core::CharStr` is the `char *` host mapping (NUL-terminated, zero import); `print()` / `println()` share one variadic pass-through implementation |
 | ADTs and handles | an `enum` with payloads is a sum type, exhaustive `match` plus S4–S6 patterns; `Box<T>` + `new T { … }`, automatic `b.f` dereference |
 | Modules and interop | `namespace` / `import` / `pub` / multi-file `ct build`; `map trait … for instance`, `.m.ct`, shims, `#ct-raw`; C ABI static libraries (`--lib`), `atomic T`, `return err:` / `expr?` |
 
@@ -85,7 +83,24 @@ folding [70_const_key_fold](examples/70_const_key_fold), interface-value subscri
 
 The first three are pure Ct single-file programs, buildable with `ct build`; C interop lives in §7.
 
-### 4.1 trait + String + factory
+### 4.1 Owning strings, trait + String + factory
+
+The zero-import first screen does not need an owning string; for a mutable owner with refcounting and
+explicit release:
+
+```ct
+// shape: owning string; the first screen uses zero-import char * + core::CharStr
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}
+```
+
+`ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!` as well; the `String`
+`release()` and `Str` borrow boundary are in §4.70.
 
 A `trait` declares capabilities, a `struct` adopts it with `use`, and a factory keeps field order hidden.
 
@@ -193,6 +208,7 @@ Details: [c-shim-contract](docs/c-shim-contract.en.md) and
 | Position | Ordinary Ct (default) | C boundary (pointers required) |
 | --- | --- | --- |
 | Strings | `String` owns / `Str` borrows, `print()` / `println()` | `char *` + `.cstr()` + `free` |
+| String literal / `char *` | `"Hi".println()`, `s.len()` (`core::CharStr`, zero import; NUL-terminated, byte-counted) | `printf` + `strlen` (C boundary) |
 | Heap object | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`, `own T *` |
 | Struct fields | `b.f` (`Box` auto-deref) | `p->f` (C struct pointer) |
 | Multiple returns | `ref` / `out` / `Result<T,E>` | out-param `T *` (C ABI) |
@@ -226,8 +242,9 @@ int main(void)
   packages); the prebuilt artifact is Linux x64.
 - **Compatibility promise**: Ct no longer claims to be a C superset; functional macros, strict-boundary
   `#include` and old pipeline syntax are not promised. Old projects use a v0.x compiler or `ct migrate`;
-  the `T a[]` / `Box` / `std::str::String` → `std::str::CharStr` / `lib/std` → `lib/core` window is in
-  [spec §1.2](docs/language-spec.en.md).
+  the `T a[]` / `Box` window is in [spec §1.2](docs/language-spec.en.md); the string-family chain is
+  `std::str::String` → `std::str::CharStr` (std 0.20) → `core::CharStr` (zero import since v1.2);
+  std 0.21 removes the package `CharStr`, with core shadowing plus a warning during migration.
 - **Stability tiers**: C core, trait semantics, naming contract, ABI, diagnostics and CLI are frozen since
   v1.0; v1.2 constant-key folding, interface-value subscript, functor sugar and `print` / `println` are
   frozen too; the rest follows [stable-subset（中文）](docs/stable-subset.md).

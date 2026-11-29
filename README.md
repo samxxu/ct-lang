@@ -50,9 +50,7 @@ ct -v
 // shape: Hello World；完整样例（trait + String + 工厂）见 §4
 int main(void)
 {
-    String msg = "Hello, Ct!";
-    msg.println();
-    msg.release();
+    "Hello, Ct!".println();
     return 0;
 }
 ```
@@ -68,7 +66,7 @@ int main(void)
 | 两档写法 | 轻量路径把方法挂在基础类型上；完整路径是字符串 → 工厂 → trait 对象 → 方法链 <!-- cap:paths --> |
 | trait、泛型与容器 | `trait` / `impl` / `use`、默认方法、接口值；泛型函数与 `T: Trait` 约束、泛型 struct / trait、单态化；`Vec` / `Map` / `Option` / `Result` <!-- cap:traits --> <!-- cap:generic-fn --> <!-- cap:generic-struct --> <!-- cap:generic-trait --> <!-- cap:containers --> <!-- cap:option-result --> |
 | 内存与参数 | `Drop` / `delete`、`own`、`defer` / `errdefer`、`borrow` + `Handback`、泄漏告警；`ref` / `out` 与 `T[]` 切片 <!-- cap:memory --> <!-- cap:params-slices --> |
-| 字符串 | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）、`print()` / `println()` <!-- cap:strings --> |
+| 字符串 | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）、`core::CharStr` 是 `char *` 的宿主映射（NUL 终止、零 import）；`print()` / `println()` 三者共用一套变参透传实现 <!-- cap:strings --> |
 | ADT 与单对象句柄 | `enum` 成员带负载即和类型，穷尽 `match` 与 S4–S6 模式；`Box<T>` + `new T { … }`、`b.f` 自动解引用 <!-- cap:adt --> <!-- cap:box --> |
 | 模块、映射与透传 | `namespace` / `import` / `pub` / 多文件 `ct build`；`map trait … for instance`、`.m.ct`、shim、`#ct-raw` <!-- cap:modules --> <!-- cap:mapping --> <!-- cap:passthrough --> |
 | 库与并发 | C ABI 静态库（`--lib`）、`atomic T` + `ct_atomic_*`、方法级 `pub`、`return err:` / `expr?` <!-- cap:abi --> <!-- cap:atomics --> <!-- cap:method-pub --> <!-- cap:return-err --> <!-- cap:try --> |
@@ -82,7 +80,23 @@ v1.2 新增都能在 [examples/README](examples/README.md) 找到完整样例：
 
 前三个都是纯 Ct 的单文件程序，可直接 `ct build` 并有期望输出；C 互操作见 §7。
 
-### 4.1 trait + String + 工厂
+### 4.1 拥有型字符串与 trait + String + 工厂
+
+首屏的零 import 写法不需要拥有型字符串；需要可变 owner、引用计数与显式释放时：
+
+```ct
+// shape: 拥有型字符串；首屏的 char * + core::CharStr 路径零 import
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}
+```
+
+`ct build hello.ct -o /tmp/hello && /tmp/hello` 同样输出 `Hello, Ct!`；`String` 的
+`release()` 与 `Str` 的借用边界见 §4.70。
 
 `trait` 声明能力，`struct` 用 `use` 采纳，工厂把字段顺序收在实现里，调用点只写业务。
 
@@ -193,6 +207,7 @@ C 边界全局默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`
 | 位置 | 普通 Ct（默认） | C 边界（必须指针） |
 | --- | --- | --- |
 | 字符串 | `String` 拥有 / `Str` 借用，`print()` / `println()` | `char *` + `.cstr()` + `free` |
+| 字符串字面量 / `char *` | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；NUL 终止、按字节） | `printf` + `strlen`（C 边界） |
 | 堆单对象 | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`，`own T *` |
 | 结构体字段 | `b.f`（`Box` 自动解引用） | `p->f`（C 结构体指针） |
 | 多返回值 | `ref` / `out` / `Result<T,E>` | 出参 `T *`（C ABI） |
@@ -225,9 +240,10 @@ int main(void)
 - **当前版本**：v1.2.0。平台：Linux 与 macOS 可从源码构建（C99 编译器；`atomic` 需要 C11；包管理
   需要 `git`）；预编译产物为 Linux x64。
 - **兼容承诺**：v1.0 起不再自称 C 超集；C 核心按原语法透传，但函数式宏、strict 边界下的
-  `#include`、旧版管线语法不再承诺。旧工程用 v0.x 编译器或 `ct migrate`；`T a[]`、`Box`、
-  `std::str::String` → `std::str::CharStr`、`lib/std` → `lib/core` 的迁移/弃用窗口见
-  [spec §1.2](docs/language-spec.md)。
+  `#include`、旧版管线语法不再承诺。旧工程用 v0.x 编译器或 `ct migrate`；`T a[]`、`Box` 的迁移/弃用窗口见
+  [spec §1.2](docs/language-spec.md)。字符串族链为
+  `std::str::String` → `std::str::CharStr`（std 0.20）→ `core::CharStr`（v1.2 起零 import）；
+  std 0.21 删除包内 `CharStr`，迁移期 core 遮蔽并 warn。
 - **稳定性分档**：v1.0 起 C 核心、trait 语义、生成 C 命名契约、ABI、诊断格式与 CLI 子命令已冻结；
   v1.2 的常量键折叠、接口值下标、函子签名糖与 `print` / `println` 已冻结；其余按
   [stable-subset](docs/stable-subset.md) 的三档授权。

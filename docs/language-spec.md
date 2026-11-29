@@ -289,6 +289,7 @@ v1.1 先固化轻量 lowering 不变量——临时值物化、求值顺序、`D
 | 单维 `T a[]`（形参 / 字段 / 无初值） | `T[]` 或 `T a[N]` | v0.x 警告；v1.0 起硬错 |
 | `box<T>` | `Box<T>` | v1.0 起弃用并告警；v1.1 删除（LANG-24） |
 | `std::str::String` | `std::str::CharStr` | std 0.20.0 起（D-025；旧名已删除，无兼容窗） |
+| `std::str::CharStr` | `core::CharStr` | v1.2 起（D-036；零 import；std 0.21 删除包内副本，迁移期 core 遮蔽并 warn） |
 | `lib/std` 根拼写（DOC-87 迁移） | `lib/core` | 一个 MINOR（DOC-87 Stage 1） |
 
 ## 2. 词法与书写要求（ct-ast）

@@ -326,6 +326,7 @@ The full Typed/Lowered IR and unified cleanup CFG belong to the v1.2 architectur
 | One-dimensional `T a[]` (parameter / field / no initializer) | `T[]` or `T a[N]` | Warning in v0.x; hard error since v1.0 |
 | `box<T>` | `Box<T>` | Deprecated with a warning since v1.0; removed in v1.1 (LANG-24) |
 | `std::str::String` | `std::str::CharStr` | Since std 0.20.0 (D-025; the old name is removed, no compatibility window) |
+| `std::str::CharStr` | `core::CharStr` | Since v1.2 (D-036; zero import; std 0.21 removes the package copy, with core shadowing and a warning during migration) |
 | The `lib/std` root spelling (DOC-87 migration) | `lib/core` | One MINOR (DOC-87 Stage 1) |
 
 ## 2. Lexical and Writing Requirements (ct-ast)
