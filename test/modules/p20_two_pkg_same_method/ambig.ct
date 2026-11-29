@@ -8,5 +8,5 @@ int main(void)
     char *s = "hello";
 
     /* No qualifier: both maps are visible, so the call must be rejected. */
-    return s.len();
+    return s.p20_len();
 }

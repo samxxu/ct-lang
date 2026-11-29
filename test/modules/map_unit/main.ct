@@ -9,12 +9,12 @@ int main(void)
     int scanned = 0;
 
     int n = a.toInt();
-    int l = a.length();
-    int c = a.compare("42");
+    int l = a.byteLen();
+    int c = a.cmpTo("42");
     int r = a.scanInto(&scanned);
 
     strcpy(b, "abc");
-    b.fill('z', 3);
+    b.fillBytes('z', 3);
 
     char *home = libc::Env.get("HOME");
 

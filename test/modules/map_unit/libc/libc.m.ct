@@ -6,17 +6,17 @@ namespace libc;
 
 pub trait CStr {
     int   toInt();
-    int   length();
-    int   compare(char *other);
-    void  fill(int value, int count);
+    int   byteLen();
+    int   cmpTo(char *other);
+    void  fillBytes(int value, int count);
     int   scanInto(int *out);
 }
 
 map trait CStr for type char * {
     toInt(s)              -> atoi(s);
-    length(s)             -> strlen(s);
-    compare(s, other)     -> strcmp(s, other);
-    fill(s, value, count) -> memset(s, value, count);
+    byteLen(s)            -> strlen(s);
+    cmpTo(s, other)       -> strcmp(s, other);
+    fillBytes(s, value, count) -> memset(s, value, count);
     scanInto(s, out)      -> sscanf(s, "%d", out);
 }
 

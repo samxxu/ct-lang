@@ -3,6 +3,6 @@ import probe::probe;
 
 int main(void)
 {
-    "abc".find(42);
+    "abc".probe_find(42);
     return 0;
 }

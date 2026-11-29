@@ -9,6 +9,6 @@ int main(void)
     char buf[8] = "hey";
 
     /* Two packages bind `len` to `char *`; the qualifier picks one of them. */
-    printf("%lu %lu %lu\n", a::ALen::len(s), b::BLen::len(s), b::BLen::len(buf));
+    printf("%lu %lu %lu\n", a::ALen::p20_len(s), b::BLen::p20_len(s), b::BLen::p20_len(buf));
     return 0;
 }

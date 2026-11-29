@@ -4,6 +4,6 @@ import probe::probe;
 
 int main(void)
 {
-    "abc".find((int x) => x);
+    "abc".probe_find((int x) => x);
     return 0;
 }

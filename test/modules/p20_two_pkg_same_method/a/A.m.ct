@@ -3,9 +3,9 @@
 namespace a;
 
 pub trait ALen {
-    unsigned long len();
+    unsigned long p20_len();
 }
 
 map trait ALen for type char * {
-    len(s) -> strlen(s);
+    p20_len(s) -> strlen(s);
 }

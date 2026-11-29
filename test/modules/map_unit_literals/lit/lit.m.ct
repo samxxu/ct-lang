@@ -1,15 +1,15 @@
 /* Two hosts, one receiver spelling: `char *` and `int` both answer `toString`,
-   and `len` only exists on `char *`. The methods expand to the shim helpers. */
+   and `lit_len` only exists on `char *`. The methods expand to the shim helpers. */
 namespace lit;
 
 pub trait Str {
     char *toString();
-    int   len();
+    int   lit_len();
 }
 
 map trait Str for type char * {
     toString(s) -> ct_lit_str(s);
-    len(s)      -> ct_lit_len(s);
+    lit_len(s)  -> ct_lit_len(s);
 }
 
 pub trait Int {

@@ -6,11 +6,11 @@
 namespace probe;
 
 pub trait P {
-    int find(char *needle);
+    int probe_find(char *needle);
 }
 
 map trait P for type char * {
-    find(s, needle) -> ct_probe_find(s, needle);
+    probe_find(s, needle) -> ct_probe_find(s, needle);
 }
 
 pub trait Q {

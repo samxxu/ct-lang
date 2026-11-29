@@ -2546,7 +2546,7 @@ rm -rf "$work/p25a6"
 mkdir -p "$work/p25a6"
 if ! "$work/ct-ast" build --emit-c -I "$p25" "$p25/aux6.ct" -o "$work/p25a6" \
         >"$work/p25a6.out" 2>"$work/p25a6.err" \
-   && grep -qF "error: type mismatch: 'find' argument 1: expected 'char *', got 'int'" \
+   && grep -qF "error: type mismatch: 'probe_find' argument 1: expected 'char *', got 'int'" \
         "$work/p25a6.err"; then
     ok "p25_static_argtype_aux6 (type-host dot call compares its actual)"
 else
@@ -2582,7 +2582,7 @@ rm -rf "$work/p25q5"
 mkdir -p "$work/p25q5"
 if ! "$work/ct-ast" build --emit-c -I "$p25" "$p25/q5.ct" -o "$work/p25q5" \
         >"$work/p25q5.out" 2>"$work/p25q5.err" \
-   && grep -qF "error: type mismatch: 'find' argument 1: expected 'char *', got 'int'" \
+   && grep -qF "error: type mismatch: 'probe_find' argument 1: expected 'char *', got 'int'" \
         "$work/p25q5.err"; then
     ok "p25_static_argtype_q5 (Trait::method compares the tail, not the receiver)"
 else
@@ -2598,7 +2598,7 @@ for lvl in off warn error; do
     mkdir -p "$work/sh60a_$lvl"
     if ! "$work/ct-ast" build --emit-c --check-level="$lvl" -I "$p25" "$p25/aux6.ct" \
             -o "$work/sh60a_$lvl" >"$work/sh60a_$lvl.out" 2>"$work/sh60a_$lvl.err" \
-       && grep -qF "error: type mismatch: 'find' argument 1: expected 'char *', got 'int'" \
+       && grep -qF "error: type mismatch: 'probe_find' argument 1: expected 'char *', got 'int'" \
             "$work/sh60a_$lvl.err"; then
         ok "sh60_2a_hard_at_check_level_$lvl (still an error, not a warning)"
     else
@@ -2607,7 +2607,7 @@ for lvl in off warn error; do
 done
 if "$work/ct-ast" check "$p25/aux6.ct" >"$work/sh60a_chk.out" 2>"$work/sh60a_chk.err"; then
     bad "sh60_2a_check_entry" "expected a non-zero exit"
-elif grep -qF "error: type mismatch: 'find' argument 1: expected 'char *', got 'int'" \
+elif grep -qF "error: type mismatch: 'probe_find' argument 1: expected 'char *', got 'int'" \
         "$work/sh60a_chk.err"; then
     ok "sh60_2a_check_entry (\`ct check\` sees the imported mapping unit)"
 else
@@ -3732,8 +3732,8 @@ fi
 if "$work/ct-ast" build --emit-c test/modules/p20_two_pkg_same_method/ambig.ct -o "$work/p20mm" \
         >"$work/p20amb.out" 2>"$work/p20amb.err"; then
     bad "p20_two_pkg_ambiguous" "expected a non-zero exit"
-elif grep -qF "use 'a_ALen::len' or 'b_BLen::len'" "$work/p20amb.err" \
-     && grep -qF "ambiguous type-host map for method 'len' on type 'char *'" "$work/p20amb.err"; then
+elif grep -qF "use 'a_ALen::p20_len' or 'b_BLen::p20_len'" "$work/p20amb.err" \
+     && grep -qF "ambiguous type-host map for method 'p20_len' on type 'char *'" "$work/p20amb.err"; then
     ok "p20_two_pkg_ambiguous (both qualified spellings in the hint)"
 else
     bad "p20_two_pkg_ambiguous" "$(head -3 "$work/p20amb.err")"

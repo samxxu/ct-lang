@@ -3,9 +3,9 @@ import probe::probe;
 
 int main(void)
 {
-    int a = "abc".find("bc");
+    int a = "abc".probe_find("bc");
     int b = probe::Q.g("x");
     int c = probe::f("x");
-    int d = probe::P::find("abc", "bc");
+    int d = probe::P::probe_find("abc", "bc");
     return a + b + c + d;
 }

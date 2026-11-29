@@ -21,7 +21,7 @@ int main(void)
 
     printf("%s %s %s %s\n", "lit".toString(), c.name.toString(),
            (5).toString(), n.toString());
-    printf("%d %d %d\n", "abcd".len(), c.name.len(), (int)sizeof c.name);
+    printf("%d %d %d\n", "abcd".lit_len(), c.name.lit_len(), (int)sizeof c.name);
     printf("%s %s\n", (5).toString(), (6).toString());
     printf("%s\n", c.code.toString());
     return 0;

@@ -3,9 +3,9 @@
 namespace b;
 
 pub trait BLen {
-    unsigned long len();
+    unsigned long p20_len();
 }
 
 map trait BLen for type char * {
-    len(s) -> strlen(s);
+    p20_len(s) -> strlen(s);
 }

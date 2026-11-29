@@ -261,6 +261,11 @@ else
         bad "S2 zero-import run" "exit $rc"
     fi
 fi
+if [ -f "$work/real1/out/Str.shim.h" ]; then
+    ok "S2: an activated built-in mapping copies the layer shim into the product"
+else
+    bad "S2 product shim" "Str.shim.h is not next to the generated C"
+fi
 build_real "$work/real2" 'import core::CharStr;
 int main(void){ if ("abc".length() != 3) return 1; if ("abc".len() != 3) return 2; if ("abc".find("bc") != 1) return 3; return 0; }'
 if [ $? -ne 0 ]; then
