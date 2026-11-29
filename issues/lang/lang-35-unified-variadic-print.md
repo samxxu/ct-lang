@@ -528,8 +528,23 @@ REV rev3 判定无阻断项；以下条目均**不阻断** `verified`，在此�
 **夹具**：`test/ast/lang35_print.sh` 新增 J8 四条（常量值、`fwrite` 原始路径、32767、32768），
 现为 **20 checks**（原 16）。J1–J7 结论不变；J6 的“唯一 `vfprintf(stdout`”仍为 1。
 
-**门禁**：`lang35_print: OK (20 checks)`；`check-goldens-ast` 25/25；`archive-manifest` OK；
-`check-seed` 两轮见 §7.6 口径（本轮重跑见收口表证据）。
+**门禁与 REV 复核（`1a68a6cb` 修复后复审，2026-11-30）**
+
+S1a 首轮落地（`be074d6a`）只改源码 / 夹具 / 文档，漏了两处随 shim 变化而失效的既有资产，
+REV 初评判“J8 语义过、S1a 未 verified”；修复提交 `1a68a6cb` 补齐后复审转 **verified**：
+
+| 项 | 结果 |
+| --- | --- |
+| p85 / p88 语料 pin（F1） | `test/probes/p85_corpus_sha.tsv` 26 个 example 重钉；`p85/spike` 14/0、`p85/m0` 4/0、`p88/emit` 3/0 |
+| `lang30_print` 断言（F2） | `:94-96` 允许长串 `fwrite`（仍禁止 `malloc` / `free`，`vfprintf(stdout` 恰 1 处）；`lang30_print: OK` |
+| `check-ast` | `1800 passed, 0 failed, 7 skipped`（`lang35/unified variadic print` 含 J8 四条） |
+| `check-all` | `OK (8 hard gates green)` |
+| 其余 | `lang35_print` 20 checks、`check-warnings` 630/0、`check-docs` OK + `--selftest` 16、goldens 25/25、seed 两轮逐字节、`p88_metrics` 9/0（`emitted_after=101379`）、`g1`/`g6`/`g8` OK |
+| 复核报告 | [2026-11-30-lang35-s1a-rev.md](../../docs/reviews/2026-11-30-lang35-s1a-rev.md)（REV，独立 seed 构建 + 16 MB 栈探针；初评判未过、复审 verified） |
+
+**非阻断观察（O1–O3，REV §6 登记，未改）**：O1 `docs/language-spec.md:3124`、`:3991` 的摘要句
+仍只列 `vfprintf` / `fputc`，未提 `fwrite` 原始路径（§4.78 正表已写）；O2 J8 夹具只跑 `char *`，
+`Str` / `String` 的 40007 由独立探针覆盖；O3 本条即对 O3 的记账（pin 重钉、`lang30` 断言与实跑门禁）。
 
 **对 dist 的影响**：`lib/core/Str.shim.h` 属内置层，随 dist 打包；C16 收口后 D1 必须从最终
 源码重出 dist 并更新 sha（清单 D1 行）。
