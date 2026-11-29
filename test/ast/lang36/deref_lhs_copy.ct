@@ -1,0 +1,3 @@
+struct N { String s; }
+void store(N a, N *out) { *out = a; }
+int main(void) { N a = {}; a.s = str_dup("x"); N o = {}; store(a, &o); a.s.release(); o.s.release(); return 0; }

@@ -1,0 +1,17 @@
+struct N { String s; }
+struct Holder { N n; }
+N make(void) { N n = {}; n.s = str_dup("x"); return n; }
+void store(Holder *h, N *out) { h->n = make(); *out = make(); }
+void loop_assign(void) { N b = {}; int i; for (b = make(), i = 0; i < 1; i++) { b.s.release(); } }
+int main(void)
+{
+    int base = ct_str_live_count();
+    Holder h = {};
+    N o = {};
+    store(&h, &o);
+    loop_assign();
+    printf("%d %d\n", h.n.s.len(), o.s.len());
+    h.n.s.release(); o.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

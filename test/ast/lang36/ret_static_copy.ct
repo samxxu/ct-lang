@@ -1,0 +1,3 @@
+struct N { String s; }
+N ret_static(void) { static N a; a.s = str_dup("x"); return a; }
+int main(void) { N b = ret_static(); b.s.release(); return 0; }

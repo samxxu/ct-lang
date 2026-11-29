@@ -1,0 +1,4 @@
+struct N { String s; }
+struct Box { int x; }
+impl Box { N ret(N a) { return a; } }
+int main(void) { Box h = {}; N a = {}; a.s = str_dup("x"); N b = h.ret(a); a.s.release(); b.s.release(); return 0; }

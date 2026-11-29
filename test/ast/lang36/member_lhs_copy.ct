@@ -1,0 +1,4 @@
+struct N { String s; }
+struct Holder { N n; }
+void store(N a, Holder *h) { h->n = a; }
+int main(void) { N a = {}; a.s = str_dup("x"); Holder h = {}; store(a, &h); a.s.release(); h.n.s.release(); return 0; }

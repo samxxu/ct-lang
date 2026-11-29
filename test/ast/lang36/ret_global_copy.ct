@@ -1,0 +1,4 @@
+struct N { String s; }
+N g;
+N ret_global(void) { return g; }
+int main(void) { g.s = str_dup("x"); N b = ret_global(); g.s.release(); b.s.release(); return 0; }

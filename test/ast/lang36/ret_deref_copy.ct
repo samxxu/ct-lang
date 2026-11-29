@@ -1,0 +1,3 @@
+struct N { String s; }
+N ret_deref(N *p) { return *p; }
+int main(void) { N a = {}; a.s = str_dup("x"); N b = ret_deref(&a); a.s.release(); b.s.release(); return 0; }

@@ -1,0 +1,17 @@
+struct N { String s; }
+N make(void) { N n = {}; n.s = str_dup("x"); return n; }
+N ret_call(void) { return make(); }
+N ret_local(void) { N n = {}; n.s = str_dup("x"); return n; }
+N ret_copy(N a) { N n = {}; n.s = a.s.copy(); return n; }
+int main(void)
+{
+    int base = ct_str_live_count();
+    N a = make();
+    N b = ret_call();
+    N c = ret_local();
+    N d = ret_copy(a);
+    printf("%d %d %d %d\n", a.s.len(), b.s.len(), c.s.len(), d.s.len());
+    a.s.release(); b.s.release(); c.s.release(); d.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

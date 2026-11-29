@@ -15,10 +15,16 @@
 # LIR without the guard and emitted a shallow `struct N b = a;` (ASan
 # heap-use-after-free in `String_release`).
 #
-# The positive side -- a call result, a brace list, or an explicit field copy
-# with `String.copy()` -- runs clean under AddressSanitizer. Before this half,
-# the same fixture compiled, emitted a shallow `struct N b = a;` and ASan
-# reported `heap-use-after-free` in `String_release`.
+# LANG-36 S2 / F2 closes the same-source residuals: a bare `return a;` from a
+# parameter (function or method), the assignment-in-`for` initialiser
+# (`for (b = a, i = 0; ...)`), and whole-struct writes through a member /
+# deref target (`h->n = a`, `*out = a`). They were emitted as C shallow copies
+# and were ASan heap-use-after-free. A local `return a;` is the documented
+# move (the local's scope release is skipped) and stays accepted.
+#
+# The positive side -- a call result, a brace list, an explicit field copy with
+# `String.copy()`, a local / call-result return, and a member / deref target
+# written from a call result -- runs clean under AddressSanitizer.
 #
 # Usage: bash test/ast/lang36_s2.sh <ct-ast>
 set -u
@@ -98,6 +104,26 @@ neg_case param_assign_copy "explicit alias from a parameter" \
 neg_case param_for_copy "for initialiser from a parameter" \
     "whole-struct declaration initialiser would shallow-copy" E-LANG-001
 
+# F2: the return / assignment-expression / non-local-target forms.
+neg_case ret_param_copy "bare return of a parameter" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case ret_method_copy "method return of a parameter" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case ret_global_copy "return of a global" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case ret_member_copy "return of an arrow member" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case ret_deref_copy "return of a deref place" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case ret_static_copy "return of a block-scope static" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case for_assign_copy "assignment in a for initialiser" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case deref_lhs_copy "whole-struct write through a deref target" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case member_lhs_copy "whole-struct write through an arrow member" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+
 if grep -qF "explicit protocol" "$tmp/neg_assign_copy.log"; then
     bad "assign_copy text" "the diagnostic still says 'explicit protocol'"
 else
@@ -147,6 +173,8 @@ positive_case() {
 
 positive_case decl_ok
 positive_case param_ok
+positive_case ret_ok
+positive_case target_ok
 
 echo "lang36_s2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
