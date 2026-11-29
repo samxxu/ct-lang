@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101378 io_cap=2048
+     emitted_before=48223 emitted_after=101379 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -615,3 +615,12 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   101,276 → **101,378**（+102：五个新 helper 的方法体与模板调用形状）；
   `Emitter.h.ct` 行数不变，76 切片不变；语料/自举生成 C 只在模板与 shim
   上变化，seed 两轮逐字节。
+
+- **LANG-35 F9（模板 shim 依赖登记，2026-11-29）后的 live 校准**：
+  `frontend/parse/Expr.h.ct` 的 `tmpl_raw_call` 在合成
+  `ct_str_emit_raw(newline, len, ptr)` 时置 `builtin_map_used`，与映射调用同一
+  登记：内置字符串映射单元 `CharStr.m.ct` 的 C base 就是 `Str.shim.h`，登记后
+  产物带上 `#include "Str.shim.h"` 与 core `-I`，纯字面 / 纯标量 / `char *`
+  模板的 `ct build` 因此能过 cc。发射 C 101,378 → **101,379**（+1：一行登记
+  语句；注释不发射）；`Emitter.h.ct` 行数不变（1,587），76 切片不变；82 语料
+  无模板字面量，生成 C 不变，seed 两轮逐字节。

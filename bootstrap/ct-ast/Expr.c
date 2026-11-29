@@ -5586,6 +5586,7 @@ static int tmpl_raw_call(struct frontend_parse_Expr * self, int len, int ptr, in
     }
     self->arena->nodes[call].line = line;
     self->arena->nodes[call].num = col;
+    self->sup->builtin_map_used = 1;
     return call;
 }
 static int tmpl_placeholder_raw(struct frontend_parse_Expr * self, int e, int line, int col) {

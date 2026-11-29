@@ -924,6 +924,15 @@ static int tmpl_raw_call(struct Expr *self, int len, int ptr, int newline,
     if (!self->arena->nodes[call].text2) return -1;
     self->arena->nodes[call].line = line;
     self->arena->nodes[call].num = col;
+    /* LANG-35 F9: the adapter is declared by `Str.shim.h`, which the built-in
+       string mapping unit (`CharStr.m.ct`) includes as its C base. A template
+       of only literal bytes / scalars / `char *` placeholders references no
+       `Str` / `String` unit, so the semantic graph would treat the layer as
+       dead and the product would call the adapter with no declaration (cc
+       rejects it). Activating the built-in mapping -- the same registration a
+       resolved builtin binding performs -- puts that shim's include prologue
+       and its `-I` root on the product in both `ct build` and `--emit-c`. */
+    self->sup->builtin_map_used = 1;
     return call;
 }
 
