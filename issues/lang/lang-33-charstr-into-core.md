@@ -10,12 +10,12 @@
 | 状态 | open |
 | 负责人 | ARCH（ADR `D-036` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口；本项落地后 tag 才可打 |
-| 处置证据 | 待 `D-036` |
+| 处置证据 | ADR [`D-036`](../../docs/decisions/D-036.md) 已由 ARCH 起草（`c048cd43`，`proposed`），待 EDITOR 签收 |
 
 ## 1 问题
 
-`std::str::CharStr` 是 `char *` 的宿主映射（30 个方法，`.m.ct` + `.shim.h`，全部 `static inline`、零分配），
-与 `lib/core` 的 `Str` / `String` 是同一类核心能力，却分成两层：
+`std::str::CharStr` 是 `char *` 的宿主映射（**31 个方法**，API 入口 `length()` 而非 `len()`；
+`.m.ct` + `.shim.h`，全部 `static inline`、零分配），与 `lib/core` 的 `Str` / `String` 是同一类核心能力，却分成两层：
 
 - 概念上 `char *` 原语是基座，`Str` / `String` 应站在它之上；
 - 现状是两份并行实现（`lib/core` 自带 `ct_str_*`，std 自带 `std_str_*`），且基座在外部包里——**分层顺序反了**；
@@ -45,17 +45,18 @@
 ### T2 搬迁（DEV）
 
 `std/str/CharStr.m.ct` + `CharStr.shim.h` → `lib/core/`；`namespace std::str` 改 `core`；
-30 个方法**签名与语义不变**（零分配、缓冲区不足返回 -1、缺失返回 -1、布尔 0/1）；
-recipe 的函数名前缀 `std_str_*` 随单元归入核心层后保持一致或统一改名（由 `D-036` 定，改名需同步 shim 与全部 recipe）。
+**31 个方法**签名与语义不变（零分配、缓冲区不足返回 -1、缺失返回 -1、布尔 0/1）；
+recipe 的函数名前缀 `std_str_*` 随单元归入核心层后保持一致或统一改名（由 `D-036` 定：**S3 统一改为 `ct_str_*`**，S2 保持旧名以便零差异回退）。
 
 ### T3 一份实现（DEV，P1，可与 T2 同批）
 
 `Str` / `String` 的字节原语与 `CharStr` 的映射指向**同一批**核心函数；
-行为不变由 goldens 兜底；`Str.print/println` 与 `CharStr.print/println` 共用同一个写字节实现（`ct_str_write`）。
+`print` / `println` **不是** `CharStr` 现有方法（现有 31 个方法里没有输出入口），若两者要共用写字节实现，
+需先在 core 抽出 `ct_str_write`，再给 `CharStr` 新增 `print` / `println`（属可选增量，由 `D-036` 决定是否本批）；行为不变由 goldens 兜底。
 
 ### T4 判据
 
-1. 零 import：`"abc".len()` / `"abc".find("b")` 直接可用，生成 C 与显式调用等价；
+1. 零 import：`"abc".length()` / `"abc".find("b")` 直接可用，生成 C 与显式调用等价；
 2. `import core::CharStr;` 可解析（B2 修复）；
 3. 迁移期：同时存在 `std::str::CharStr` 时**不歧义**，core 优先 + 一条 warn；
 4. `--freestanding` 下 `"x".len()` 报明确诊断，不是崩溃或静默；
@@ -71,7 +72,7 @@ spec 新增一节（内置层宿主映射 + `CharStr`）、`glossary` 加「宿�
 
 ## 4 不做
 
-- 不改 CharStr 30 个方法的语义，不做隐式 `char * → Str` 转换；
+- 不改 CharStr **31 个方法**的语义，不做隐式 `char * → Str` 转换；
 - 不在本 issue 删除 std 的 `CharStr`（跨仓，另发 std 0.21.0，删除必须与本项**同批发版**，否则中间态有歧义风险）；
 - 不改 `print` / `println` 的零参语义；不引入 `fmt` 前缀或模板（那是 [LANG-32](lang-32-variadic-methods-and-print-template.md)，不进 1.2）。
 

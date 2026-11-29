@@ -343,20 +343,18 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C8 | spec 纠偏与覆盖总账：**DOC-103** | ✅ | DEV / REQ / REV | 状态 `verified`（`f67acc02`，REV 复核 [2026-11-28-doc-103-105-rev.md](../../reviews/2026-11-28-doc-103-105-rev.md)）；见 [DOC-103](../../../issues/docs/doc-103-spec-generation-and-coverage.md) |
 | C9 | 导航/索引/结构：**DOC-104 + DOC-105** | ✅ | DEV / EDITOR | 两者均 `verified`（`f67acc02`）；见 [DOC-104](../../../issues/docs/doc-104-user-docs-refresh.md)、[DOC-105](../../../issues/docs/doc-105-docs-structure-scan.md) |
 | C10 | 英文镜像入口/入门层：**DOC-106**（EN-0 门禁 + EN-1/EN-2 共 3,710 行） | ✅ | DEV / EDITOR / ARCH | `verified`（`fc9de2ea`）；EN-0 基础设施 `47bc07ae`（AGENTS §0.4、`docs/README` 两条约定、`check-docs` 成对/结构/链接断言），EN-2 `6ce5756d`；术语列无条件签收 `247231df`；现有 7 个英文镜像、`check-docs` 报 `395 EN link(s)`；见 [DOC-106](../../../issues/docs/doc-106-english-docs-parity.md) |
-| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ⛔ | DEV / EDITOR / REV | **进行中**：S1 `83aa9305`、S2 `4061e587`、S3 `cfba3bdc`、S4 `65d59cfd` 已交付（23 个英文镜像）；**余 S5 spec 4,127 行**，归主 DEV，前置 [DOC-108](../../../issues/docs/doc-108-clear-language-wrapper-sections.md)；排期见 Q-17 |
-| C12 | 清除 `## 中文` 空包装节 6 份 + 导航索引补两行：**DOC-108** | ⛔ | DEV / EDITOR | 结构清理；`language-spec.md` 含在内，必须先于 C11 的 S5；见 [DOC-108](../../../issues/docs/doc-108-clear-language-wrapper-sections.md) |
-| C13 | dist 打包带内置层：**SH-125 F1** | ⛔ | DEV | 产物必须解压即用（无源码树、无 `CT_CORE_DIR`）；**先于 D1**；见 [SH-125 §5](../../../issues/selfhost/sh125-installed-toolchain-builtin-layer.md#5-排期req-2026-11-29两步可分开提交) |
-| C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | 所有者 2026-11-29 明确**纳入 1.2 窗口**；先搬 core、std 同批发 0.21.0 删除；见 [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | 所有者 2026-11-28 裁定：**等 C7–C14 完成后、tag 前出包**，dist 与 tag 同源；出包时提醒所有者准备 tag |
-| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 21 个提交（截至 `467888ef`），需推送 |
+| C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ✅ | DEV / EDITOR / REV | `verified`；S1–S5 全部交付（`83aa9305`、`4061e587`、`cfba3bdc`、`65d59cfd` 及 spec 英译），24 个英文镜像、`check-docs` 报 632 EN link(s) |
+| C12 | 清除 `## 中文` 空包装节 6 份 + 导航索引补两行：**DOC-108** | ✅ | DEV / EDITOR | `verified`（`c857db26` 等）；`grep '^## 中文$'` 已清零 |
+| C13 | dist 打包带内置层：**SH-125 F1** | ✅ | DEV | `verified`；`make-dist.sh` 已含 `lib/core`，产物冒烟在 podman linux/amd64 通过 |
+| C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | 所有者 2026-11-29 明确**纳入 1.2 窗口**；ADR `D-036` 已起草（`c048cd43`，`proposed`）待 EDITOR 签收；先搬 core、std 同批发 0.21.0 删除；见 [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | **需重出**：`03c8f29c…`（`f36632c1`）是 C14 之前的产物；C14 落地后必须再从最终源码出一次并回填卡 §7.3/§11 |
+| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 11 个提交（截至 `c048cd43`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-11-29）**：硬阻塞为 **C11（DOC-107 余 S5 spec 4,127 行）、C12（DOC-108，
-S5 的前置结构清理）、C13（SH-125 F1，dist 打包内置层）、C14（LANG-33，`CharStr` 迁入 core）、
-D1（重出 dist）、D2（推送）、D3（所有者手工 tag）**；C7/C8/C9/C10 已全部闭
-（DOC-101/102/103/104/105/106 `verified`）；B6（CI 首绿）为 🟡。
-DOC-107 的 S1–S4（3,727 行）已交付；所有者 2026-11-29 追加 C14 进 1.2 窗口。
+**当前缺口结论（2026-11-29）**：硬阻塞为 **C14（LANG-33，`CharStr` 迁入 core）、D1（C14 后重出 dist）、
+D2（推送）、D3（所有者手工 tag）**；C7–C13 已全部闭；B6（CI 首绿）为 🟡。
+所有者 2026-11-29 追加 C14 进 1.2 窗口，因此 `03c8f29c` 那份 dist 只是**中间产物**，C14 之后必须重出。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
