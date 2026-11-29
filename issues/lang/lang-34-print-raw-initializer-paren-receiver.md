@@ -7,9 +7,9 @@
 | 严重度 | **Low（P3）**——只在复合初值里再套冗余分组括号时触发，不阻断 v1.2.0 tag |
 | 锚点 | `a0a56661`（2026-11-29） |
 | 依据 | [2026-11-29-lang32-rev2.md](../../docs/reviews/2026-11-29-lang32-rev2.md) §2 F13（REV 独立复核）；[D-035](../../docs/decisions/D-035.md) D2.7（模板调用必须是完整表达式语句，值位置报 D035-3b） |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | REQ（排期）；DEV（修）；REVIEW（复核） |
-| 处置证据 | REV 已独立复现：`ct compile` / `ct check` 均 rc 0 且写产物，`cc` 报非法 C；处置选项见 §4，本轮未修（不阻断 LANG-32 `verified`） |
+| 处置证据 | 红证 `b4850ac6` / 修复 `a6eb6ccc` / 处置记录 `bcb6fca0`（当前分支；与 `issue/lang34` 的 `085c78a0` / `66544728` / `f0df3f28` **树逐字节相同**，见 §6.4）；[REV 复核](../../docs/reviews/2026-11-29-lang34-rev.md)（`4a5aa198`，2026-11-29）判 `fixed → verified`：六例 `compile`/`check` 均 rc 1、各恰一条 D035-3b、列落字面量 `"`、无产物；调用/逗号组不误报；门禁 `check-all: OK (8 hard gates green)`、`lang32_r2` 20 / `lang32_t` 40 / `lang32_v` 22 / `lang33` OK、`check-ast` 1800/0/6、`check-warnings` 630/0、goldens 25/25、g1/g6/g8 OK；**闭环签收**（EDITOR 2026-11-29，见 §7） |
 
 ## 1 现象
 
@@ -156,3 +156,54 @@ check-all: OK (8 hard gates green)
 > `check-goldens-ast` 也是 20/25），且 `TMPDIR` 须在仓库外，否则
 > `c-boundary-wrap.sh` 会把 `.temp/` 下的夹具当仓内语料按 strict 判红。
 > 两者都与本修复无关，baseline 同样触发。
+
+### 6.4 提交等价登记（EDITOR，2026-11-29；不改 §6 的 DEV 原始记录）
+
+§6 表里的红证/实现/记录 sha 属 `issue/lang34` 分支；本 issue 落 `verified` 所在的工作树是
+`issue/lang34edit`（同内容重放，REV 复核在 `.temp/wt-lang34rev` @ `bcb6fca0` 上）。两链一一对应，
+对应提交的**树对象相同**（即目录内容逐字节相同，仅提交对象/父链 sha 不同）：
+
+| 角色 | `issue/lang34`（§6 原记录） | 当前分支 `issue/lang34edit` | 树对象 | 树差 |
+| --- | --- | --- | --- | --- |
+| 红证（test） | `085c78a0` | `b4850ac6` | `d29f01a4` | 空 |
+| 实现（fix） | `66544728` | `a6eb6ccc` | `ed0d2175` | 空 |
+| 处置记录（docs） | `f0df3f28` | `bcb6fca0` | `8af02455` | 空 |
+
+父链同构且满足 T-7：`b4850ac6` 的父是 baseline `42b97d4d`，`a6eb6ccc` 的父是 `b4850ac6`，
+`bcb6fca0` 的父是 `a6eb6ccc`；`git merge-base --is-ancestor 42b97d4d HEAD` 为真。
+
+> 后来者若要追溯，请按**所在分支**取 sha：在 `issue/lang34` 上用 `085c78a0`/`66544728`，
+> 在本分支（及合入后的 `main`）上用 `b4850ac6`/`a6eb6ccc`。直接拿 `085c78a0` 到本分支做
+> `git merge-base --is-ancestor` 会得到假阴性（它是等价重放，不在本分支历史里），不是回归证据。
+> 本段只登记等价关系，不改写 §6 的原始记录（AGENTS §5.4：`fixed` 主张归 DEV）。
+
+## 7 签收（EDITOR，2026-11-29，非作者）
+
+> 状态 `verified` 依 [REV 独立复核](../../docs/reviews/2026-11-29-lang34-rev.md)：六例在 `compile` 与 `check` 下
+> 均 rc 1、各恰一条 D035-3b、列落字面量 `"`、不写产物；调用括号与逗号组不误报、生成 C 与基线逐字节相同；
+> 红证在 `42b97d4d` 上独立复现；语言夹具 / p88 101271 / seed 两轮 / `check-all` 8 门 / `check-ast` 1800/0/6
+> / warnings 630/0 / goldens 25/25 / docs / g1/g6/g8 全绿（C1–C13 逐条通过）。
+> EDITOR 只落状态与证据，不改正文判据、不改 D-035 技术裁定、不改源码/版本，不 push/tag；本段不替代复核。
+
+| 项 | 落点 |
+| --- | --- |
+| 红证 / 修复 / 处置记录 | `b4850ac6` / `a6eb6ccc` / `bcb6fca0`（当前分支）；`issue/lang34` 等价链 `085c78a0` / `66544728` / `f0df3f28`，**树逐字节相同**（§6.4） |
+| 复核报告 | [2026-11-29-lang34-rev.md](../../docs/reviews/2026-11-29-lang34-rev.md)（`4a5aa198`）：判定 `fixed → verified`，C1–C13 通过，§5 三条非阻断观察 |
+| 台账动作 | 只改 front-matter `状态`（`open` → `verified`）与 `处置证据`，并追加 §6.4 等价登记与本段；§5.1 的「改 §6 sha」按**登记等价、保留 DEV 原始记录**落地（§5.4：`fixed` 主张归 DEV，编辑不改写） |
+| 未转办项 | §5.2 调用/逗号组仍写非法 C 属既有边界、本轮未扩大，未另立条目（若将来要求展开，由 REQ 另开）；§5.3 `CTC_VERSION` 仍 `1.2.0`（pre-tag），PATCH 是否随发版补由 REQ/所有者裁定，不属本项未过项 |
+| 签收 | EDITOR（2026-11-29，非作者）：只改状态与证据，不改源码/版本，不 push/tag |
+
+**门禁末行（签收实跑，本工作树 `issue/lang34edit`）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (4085 relative links in 497 files, 2120 fragment(s) in 881 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 26 signoff(s), 12 briefing item(s), 34 J-6 row(s), 39 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 125/125 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 638 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1 | tail -2
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (334 issues; open=1 verified=316 rejected=13 deferred=2 superseded=2)
+```
+
+`g6` 的 `open=1`（余 [LANG-33](lang-33-charstr-into-core.md)）、`verified=316`：LANG-34 由 `open` 计入
+`verified`，证据字段非空（§5.4、G6）。
