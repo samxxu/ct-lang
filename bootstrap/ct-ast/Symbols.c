@@ -2357,7 +2357,7 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, con
     return (-1);
 }
 
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams) {
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     char key[160];
     int i;
@@ -2393,8 +2393,28 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, 
         return (-1);
     }
     _self->meth[i].nparams = nparams;
+    _self->meth[i].variadic = (variadic ? 1 : 0);
     for (k = 0; k < nparams; k++) {
         _self->meth[i].pann[k] = (((k < nparams) && pann) ? (char)(pann[k]) : 0);
+    }
+    return 0;
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *self, const char * host, const char * name) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    char key[160];
+    int i;
+    frontend_sym_meth_host_key(host, key, sizeof(key));
+    for (i = 0; i < _self->nmeth; i++) {
+        size_t hl = strlen(_self->meth[i].host);
+        int hit = (strcmp(_self->meth[i].host, key) == 0);
+        if (((((!hit) && (hl > 0)) && (strncmp(key, _self->meth[i].host, hl) == 0)) && (key[hl] == '_'))) {
+            hit = 1;
+        }
+        if (((!hit) || (strcmp(_self->meth[i].name, name) != 0))) {
+            continue;
+        }
+        return (_self->meth[i].variadic ? 1 : 0);
     }
     return 0;
 }
@@ -3519,6 +3539,7 @@ const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_Symbo
     .var_type_text = frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text,
     .find_func = frontend_sym_Symbols_frontend_sym_SymbolOps_find_func,
     .add_meth_ann = frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann,
+    .meth_variadic = frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic,
     .find_meth_ann = frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann,
     .resolve_func = frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func,
     .find_type = frontend_sym_Symbols_frontend_sym_SymbolOps_find_type,

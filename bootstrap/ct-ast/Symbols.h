@@ -214,7 +214,8 @@ struct frontend_sym_SymbolOps_vtbl {
     int (*ensure_bare_capacity)(void *, int);
     int (*ensure_type_alias_capacity)(void *, int);
     int (*ensure_global_type_alias_capacity)(void *, int);
-    int (*add_meth_ann)(void *, const char *, const char *, const int *, int);
+    int (*add_meth_ann)(void *, const char *, const char *, const int *, int, int);
+    int (*meth_variadic)(void *, const char *, const char *);
     int (*find_meth_ann)(void *, const char *, const char *, int *, int);
     int (*resolve_func)(void *, const char *);
     int (*find_type)(void *, const char *);
@@ -345,6 +346,7 @@ struct frontend_sym_MethAnn {
     char * pann;
     int nparams;
     int pcap;
+    int variadic;
 };
 struct frontend_sym_MethodSig {
     const char * name;

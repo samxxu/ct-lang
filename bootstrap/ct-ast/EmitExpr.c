@@ -2399,8 +2399,13 @@ int backend_emit_em_expr_call(struct backend_emit_Emitter * self, int n, int nk)
                         }
                     }
                     else {
-                        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c) != 0) {
-                            return (-1);
+                        if ((((((self->sym->self_mode && (ai == 1)) && (self->arena->nodes[n].aux == 0)) && (strcmp(self->arena->nodes[n].text2, "va_start") == 0)) && (self->arena->nodes[c].kind == N_VAR)) && (strcmp(self->arena->nodes[c].text2, "self") == 0))) {
+                            fputs("self", self->out);
+                        }
+                        else {
+                            if (self->__backend_emit_emitexpr_vptr->emit_expr(self, c) != 0) {
+                                return (-1);
+                            }
                         }
                     }
                 }

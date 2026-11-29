@@ -438,7 +438,7 @@ else
 fi
 if build_emit "$work/inh1.ct" "$work/inh1.mod" >"$work/inh1.b.log" 2>&1 \
    && cc_mod_run "$work/inh1.mod" "$work/inh1.bbin" "$work/inh1.bout" \
-   && same "$work/inh1.bout" <(printf '61\n402\n'); then
+   && printf '61\n402\n' | same "$work/inh1.bout"; then
     ok "ct build: same bytes as ct compile"
 else
     bad "build mode" "$(head -3 "$work/inh1.b.log")"

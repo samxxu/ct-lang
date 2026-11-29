@@ -1,5 +1,7 @@
-/* batch 13: a vtable slot is a plain function pointer, so an impl method cannot
-   carry a variadic tail (the trait's declaration could not match it). */
+/* batch 13: the trait and the impl must agree on the `...` tail (LANG-32 S3 /
+   D-035 D3.3 / D035-7): a variadic impl filling a fixed trait slot would be an
+   incompatible function pointer, so it is a hard error with a positioned
+   message. */
 trait Fmt {
     int show(int n);
 }

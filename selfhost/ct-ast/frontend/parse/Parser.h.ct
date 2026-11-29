@@ -249,6 +249,11 @@ pub struct Parser {
     /* Set by `parse_params` when the list ends with `...`; the caller stores it
        on the symbol row (for the prototype) and on the function node. */
     int  variadic;
+    /* LANG-32 S3 / D-035 D3.2: 1 while `parse_params` reads a method's list
+       after `self` was declared. `self` is the named parameter C requires
+       before `...`, so a zero-explicit-named method (`void show(...)`) is
+       legal there; free functions and `static` methods leave it 0. */
+    int  recv_declared;
     /* A GNU `__attribute__((…))` written before the declaration specifiers is
        captured first and consumed by `parse_func` (`0` = none, else the pool
        offset plus one, so the zero-initialised singleton needs no setup). */
@@ -2631,7 +2636,11 @@ impl ParseOps for Parser {
             /* `...` closes the list: C requires at least one named parameter
                before it, and it is not a parameter of its own */
             if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
-                if (self->nparams == 0)
+                /* D-035 D3.2: an instance method always has the implicit
+                   `self` parameter (`void *self` in the emitted C), so its
+                   list may be `(...)`; a free function / `static` method has
+                   no such anchor and keeps the C rule verbatim. */
+                if (self->nparams == 0 && !self->recv_declared)
                     return self->sup->fail("'...' needs a named parameter before it");
                 self->variadic = 1;
                 self->sup->lex_next();
@@ -4347,12 +4356,11 @@ impl ParseOps for Parser {
             self->sym->traits[ti].m[mi].variadic = 0;
             if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")"))) {
                 for (;;) {
-                    /* a static map is expanded at the call site, so its
-                       signature may end in `...`; a real trait keeps the fixed
-                       vtable slot and stays non-variadic */
+                    /* D-035 D3.1: a `.m.ct` static trait's recipe forwards
+                       the tail, and a dynamic trait's vtable slot carries it
+                       as `ret (*)(void *, <named...>, ...)`. Both spell the
+                       tail as `...`; the flag is the one MethodSig field. */
                     if (self->lex->tok == T_PUNCT && self->lex->tok_is("...")) {
-                        if (!self->unit_is_map)
-                            return self->sup->fail("a trait method cannot be variadic");
                         self->sym->traits[ti].m[mi].variadic = 1;
                         self->sup->lex_next();
                         if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
@@ -4518,6 +4526,7 @@ impl ParseOps for Parser {
     {
         int ti, si, node, mnode, params, body, tail, impl_line;
         int mline, mcol, nimpl, tm_i, k2, brace_line, brace_col, found, dup_i;
+        int meth_variadic;
         const char *tname;
         const char *sname;
         const char *rtrait;
@@ -4708,7 +4717,10 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
+            /* D-035 D3.2: a trait impl always has the implicit `self`. */
+            self->recv_declared = 1;
             params = self->parse_params();
+            self->recv_declared = 0;
             if (params < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -4720,12 +4732,10 @@ impl ParseOps for Parser {
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             }
-            /* the vtable slot is a fixed function-pointer type, so a method
-               cannot carry a variadic tail */
-            if (self->variadic) {
-                self->sup->pop_scope();
-                return self->sup->fail("a trait method cannot be variadic");
-            }
+            /* D-035 D3.1: a dynamic trait method may carry `...`; the vtable
+               slot grows the same tail. `meth_variadic` is the impl's own
+               spelling, compared with the trait row below (D035-7). */
+            meth_variadic = self->variadic;
             /* Signature consistency against the trait -- a warning, not an error.
                The wording and the line (the method's, not the impl's) match L2
                (D39), so the module fixtures can be compared byte for byte. */
@@ -4749,6 +4759,19 @@ impl ParseOps for Parser {
                 }
                 if (pick >= 0) tm_i = pick;
                 else if (first >= 0) tm_i = first;
+            }
+            /* D-035 D3.3 / D035-7: the vtable slot's `...` is part of the C
+               function-pointer type, so the trait and the impl must agree.
+               A missing/mismatched pair would otherwise fill one slot with the
+               other shape. */
+            if (ti >= 0 && tm_i < self->sym->traits[ti].nm
+                && (meth_variadic ? 1 : 0) != self->sym->traits[ti].m[tm_i].variadic) {
+                self->sup->pop_scope();
+                return tool::diag::ct_sem_error(mline, mcol,
+                    tool::sh::ct_scratch_fmt(
+                        "'%s' is variadic in the trait but not in the impl (or the reverse)",
+                        mname),
+                    self->mem->path);
             }
             if (ti >= 0 && tm_i < self->sym->traits[ti].nm) {
                 const char *wmsg;
@@ -4875,6 +4898,9 @@ impl ParseOps for Parser {
             self->arena->nodes[mnode].d = (ti >= 0
                                            && tm_i < self->sym->traits[ti].nm)
                                           ? tm_i : -1;
+            /* D-035 D3.4: the definition emitter reads the tail from this
+               free `sflags` bit (`1`); the trait row owns the slot type. */
+            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
             if (tail < 0) self->arena->nodes[node].a = mnode;
             else self->arena->nodes[tail].next = mnode;
             tail = mnode;
@@ -4930,6 +4956,7 @@ impl ParseOps for Parser {
     int parse_impl_inherent(const char *rname, int si, int impl_line)
     {
         int node, mnode, params, body, tail, mline, is_static, is_pub;
+        int meth_variadic;
         const char *ret;
         const char *mname;
         const char *stype;
@@ -5015,15 +5042,18 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
+            /* D-035 D3.2: an instance method's `self` is the named parameter
+               C requires before `...`; a `static` method has none. */
+            self->recv_declared = is_static ? 0 : 1;
             params = self->parse_params();
+            self->recv_declared = 0;
             if (params < 0) {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (self->variadic) {
-                self->sup->pop_scope();
-                return self->sup->fail("a struct method cannot be variadic");
-            }
+            /* D-035 D3.1: struct inherent methods may be variadic (including
+               the zero-explicit-named form). */
+            meth_variadic = self->variadic;
             /* Phase 78 S2b: record this inherent method's ref/out annotations
                for the call site (a trait impl keeps them on its MethodSig). */
             {
@@ -5037,7 +5067,8 @@ impl ParseOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = self->arena->nodes[pk3].next)
                     pa[pn++] = self->arena->nodes[pk3].aux;
-                if (self->sym->add_meth_ann(rname, mname, pa, pn) != 0) {
+                if (self->sym->add_meth_ann(rname, mname, pa, pn,
+                                            meth_variadic) != 0) {
                     free(pa);
                     self->sup->pop_scope();
                     return -1;
@@ -5085,6 +5116,9 @@ impl ParseOps for Parser {
             self->arena->nodes[mnode].aux = si;
             self->arena->nodes[mnode].c = is_static;
             self->arena->nodes[mnode].d = is_pub;
+            /* D-035 D3.4: definition/prototype emission reads the tail from
+               this free `sflags` bit. */
+            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
             if (tail < 0) self->arena->nodes[node].a = mnode;
             else self->arena->nodes[tail].next = mnode;
             tail = mnode;
@@ -5111,6 +5145,7 @@ impl ParseOps for Parser {
         const char *mname;
         const char *htype;
         int nt, nargs, line, node, tail, mnode, params, body, ti, mline, is_static, is_pub;
+        int meth_variadic;
 
         nt = 0;
         nargs = 0;
@@ -5489,7 +5524,10 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
+            /* D-035 D3.2: `self` is the named parameter before `...`. */
+            self->recv_declared = is_static ? 0 : 1;
             params = self->parse_params();
+            self->recv_declared = 0;
             if (params < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -5501,10 +5539,9 @@ impl ParseOps for Parser {
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             }
-            if (self->variadic) {
-                self->sup->pop_scope();
-                return self->sup->fail("a struct method cannot be variadic");
-            }
+            /* D-035 D3.1: an instantiated inherent method may be variadic; the
+               instance copies the flag through the method node below. */
+            meth_variadic = self->variadic;
             /* Phase 78 S2b: the template host is normalised, so an instance
                call (`Box<int>`) finds the annotation row. */
             {
@@ -5518,7 +5555,8 @@ impl ParseOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = self->arena->nodes[pk3].next)
                     pa[pn++] = self->arena->nodes[pk3].aux;
-                if (self->sym->add_meth_ann(tmpl, mname, pa, pn) != 0) {
+                if (self->sym->add_meth_ann(tmpl, mname, pa, pn,
+                                            meth_variadic) != 0) {
                     free(pa);
                     self->sup->pop_scope();
                     return -1;
@@ -5568,6 +5606,8 @@ impl ParseOps for Parser {
             /* P29-2: `c` marks a receiverless method; the emitter drops the
                `void *self` parameter and the `_self` local. */
             self->arena->nodes[mnode].c = is_static;
+            /* D-035 D3.4: the instance copies the impl's `variadic` flag. */
+            if (meth_variadic) self->arena->nodes[mnode].sflags |= 1;
             if (tail < 0) self->arena->nodes[node].a = mnode;
             else self->arena->nodes[tail].next = mnode;
             tail = mnode;

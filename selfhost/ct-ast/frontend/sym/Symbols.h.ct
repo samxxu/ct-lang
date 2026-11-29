@@ -293,6 +293,11 @@ pub struct MethAnn {
     char *pann;
     int  nparams;
     int  pcap;
+    /* LANG-32 S3 / D-035 D3.4: 1 when the inherent method's list ends in
+       `...`. An inherent method has no `MethodSig`, so the row is the
+       cross-unit record of the tail; the definition emitter reads the method
+       node's `sflags` bit instead. */
+    int  variadic;
 }
 
 /* SH-123 S1c2 (the S8b R5 pattern): one trait-method parameter row. The
@@ -578,7 +583,11 @@ pub trait SymbolOps {
     /* Phase 78 S2b: remember / look up an inherent method's ref/out
        annotations. Both sides normalise the host spelling (struct/union tag
        prefix and generic arguments are dropped). */
-    int  add_meth_ann(const char *host, const char *name, const int *pann, int nparams);
+    int  add_meth_ann(const char *host, const char *name, const int *pann,
+                      int nparams, int variadic);
+    /* D-035 D3.4: is the inherent method `host::name` variadic? Works across
+       units (the row outlives the per-unit arena), unlike the N_METHOD node. */
+    int  meth_variadic(const char *host, const char *name);
     int  find_meth_ann(const char *host, const char *name, int *pann, int cap);
     /* The row a plain call names: the unit's own namespace first, then the
        root. Fails when the name is exported only from another namespace, which
@@ -1741,7 +1750,8 @@ impl SymbolOps for Symbols {
     /* Phase 78 S2b: record an inherent method's parameter annotations. A
        second definition of the same (host, method) overwrites the first, which
        matches the language's single-impl rule. */
-    int add_meth_ann(const char *host, const char *name, const int *pann, int nparams)
+    int add_meth_ann(const char *host, const char *name, const int *pann,
+                     int nparams, int variadic)
     {
         char key[160];
         int i, k;
@@ -1768,8 +1778,30 @@ impl SymbolOps for Symbols {
         if (nparams > 0
             && self->ensure_meth_ann_param_capacity(i, nparams) != 0) return -1;
         self->meth[i].nparams = nparams;
+        self->meth[i].variadic = variadic ? 1 : 0;
         for (k = 0; k < nparams; k++)
             self->meth[i].pann[k] = (k < nparams && pann) ? (char)pann[k] : 0;
+        return 0;
+    }
+
+    /* D-035 D3.4: the inherent method's tail flag, keyed exactly like
+       `find_meth_ann` (so an instance spelling `Box_int` reaches the
+       template's `Box` row). 0 when there is no row or no tail. */
+    int meth_variadic(const char *host, const char *name)
+    {
+        char key[160];
+        int i;
+
+        meth_host_key(host, key, sizeof key);
+        for (i = 0; i < self->nmeth; i++) {
+            size_t hl = strlen(self->meth[i].host);
+            int hit = strcmp(self->meth[i].host, key) == 0;
+            if (!hit && hl > 0 && strncmp(key, self->meth[i].host, hl) == 0
+                && key[hl] == '_')
+                hit = 1;
+            if (!hit || strcmp(self->meth[i].name, name) != 0) continue;
+            return self->meth[i].variadic ? 1 : 0;
+        }
         return 0;
     }
 

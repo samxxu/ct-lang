@@ -2112,7 +2112,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *self
     }
     for (; ; ) {
         if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..."))) {
-            if (_self->nparams == 0) {
+            if (((_self->nparams == 0) && (!_self->recv_declared))) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "'...' needs a named parameter before it");
             }
             _self->variadic = 1;
@@ -3974,9 +3974,6 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
         if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))) {
             for (; ; ) {
                 if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..."))) {
-                    if ((!_self->unit_is_map)) {
-                        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a trait method cannot be variadic");
-                    }
                     _self->sym->traits[ti].m[mi].variadic = 1;
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                     if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))) {
@@ -4168,6 +4165,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
     int brace_col;
     int found;
     int dup_i;
+    int meth_variadic;
     const char * tname;
     const char * sname;
     const char * rtrait;
@@ -4370,7 +4368,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
+        _self->recv_declared = 1;
         params = _self->__frontend_parse_parseops_vptr->parse_params(_self);
+        _self->recv_declared = 0;
         if (params < 0) {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
@@ -4379,10 +4379,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
         }
-        if (_self->variadic) {
-            _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a trait method cannot be variadic");
-        }
+        meth_variadic = _self->variadic;
         nimpl = 0;
         for (k2 = params; k2 > 0; k2 = _self->arena->nodes[k2].next) {
             nimpl++;
@@ -4412,6 +4409,10 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
                     tm_i = first;
                 }
             }
+        }
+        if ((((ti >= 0) && (tm_i < _self->sym->traits[ti].nm)) && ((meth_variadic ? 1 : 0) != _self->sym->traits[ti].m[tm_i].variadic))) {
+            _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
+            return tool_diag_ct_sem_error(mline, mcol, tool_sh_ct_scratch_fmt("'%s' is variadic in the trait but not in the impl (or the reverse)", mname), _self->mem->path);
         }
         if (((ti >= 0) && (tm_i < _self->sym->traits[ti].nm))) {
             const char * wmsg;
@@ -4519,6 +4520,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         _self->arena->nodes[mnode].num = ti;
         _self->arena->nodes[mnode].aux = si;
         _self->arena->nodes[mnode].d = (((ti >= 0) && (tm_i < _self->sym->traits[ti].nm)) ? tm_i : (-1));
+        if (meth_variadic) {
+            _self->arena->nodes[mnode].sflags |= 1;
+        }
         if (tail < 0) {
             _self->arena->nodes[node].a = mnode;
         }
@@ -4572,6 +4576,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
     int mline;
     int is_static;
     int is_pub;
+    int meth_variadic;
     const char * ret;
     const char * mname;
     const char * stype;
@@ -4671,15 +4676,14 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
+        _self->recv_declared = (is_static ? 0 : 1);
         params = _self->__frontend_parse_parseops_vptr->parse_params(_self);
+        _self->recv_declared = 0;
         if (params < 0) {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
-        if (_self->variadic) {
-            _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a struct method cannot be variadic");
-        }
+        meth_variadic = _self->variadic;
 {
             int * pa;
             int pn = 0;
@@ -4696,7 +4700,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
             for (pk3 = params; ((pk3 > 0) && (pn < pnmax)); pk3 = _self->arena->nodes[pk3].next) {
                 pa[pn++] = _self->arena->nodes[pk3].aux;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, rname, mname, pa, pn) != 0) {
+            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, rname, mname, pa, pn, meth_variadic) != 0) {
                 free(pa);
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -4750,6 +4754,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
         _self->arena->nodes[mnode].aux = si;
         _self->arena->nodes[mnode].c = is_static;
         _self->arena->nodes[mnode].d = is_pub;
+        if (meth_variadic) {
+            _self->arena->nodes[mnode].sflags |= 1;
+        }
         if (tail < 0) {
             _self->arena->nodes[node].a = mnode;
         }
@@ -4788,6 +4795,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
     int mline;
     int is_static;
     int is_pub;
+    int meth_variadic;
     nt = 0;
     nargs = 0;
     htype = "void *";
@@ -5179,7 +5187,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
+        _self->recv_declared = (is_static ? 0 : 1);
         params = _self->__frontend_parse_parseops_vptr->parse_params(_self);
+        _self->recv_declared = 0;
         if (params < 0) {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
@@ -5188,10 +5198,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
         }
-        if (_self->variadic) {
-            _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a struct method cannot be variadic");
-        }
+        meth_variadic = _self->variadic;
 {
             int * pa;
             int pn = 0;
@@ -5208,7 +5215,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             for (pk3 = params; ((pk3 > 0) && (pn < pnmax)); pk3 = _self->arena->nodes[pk3].next) {
                 pa[pn++] = _self->arena->nodes[pk3].aux;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, tmpl, mname, pa, pn) != 0) {
+            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, tmpl, mname, pa, pn, meth_variadic) != 0) {
                 free(pa);
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -5262,6 +5269,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
         _self->arena->nodes[mnode].aux = (-1);
         _self->arena->nodes[mnode].d = is_pub;
         _self->arena->nodes[mnode].c = is_static;
+        if (meth_variadic) {
+            _self->arena->nodes[mnode].sflags |= 1;
+        }
         if (tail < 0) {
             _self->arena->nodes[node].a = mnode;
         }

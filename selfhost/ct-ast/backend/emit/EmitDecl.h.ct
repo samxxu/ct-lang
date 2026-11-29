@@ -214,6 +214,9 @@ impl EmitDecl for Emitter {
                     fprintf(self->out, ", %s", self->sym->traits[t].m[m].type_at(k));
                     if (ann == 2 || ann == 3) fputs(" *", self->out);
                 }
+                /* D-035 D3.4: the slot keeps the trait's `...`; the named
+                   parameters are already spelled, so the tail is appended. */
+                if (self->sym->traits[t].m[m].variadic) fputs(", ...", self->out);
                 fputs(");\n", self->out);
             }
             fputs("};\n", self->out);
@@ -640,6 +643,9 @@ impl EmitDecl for Emitter {
                         return -1;
                     k = self->arena->nodes[k].next;
                 }
+                /* D-035 D3.4: the impl definition carries the same `...` the
+                   trait's slot does (D035-7 keeps them in agreement). */
+                if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
                 fputs(") {\n", self->out);
                 fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
                 /* SH-102: retain the by-value string parameters at entry. */
@@ -660,7 +666,15 @@ impl EmitDecl for Emitter {
                 for (k = self->arena->nodes[m].a; k > 0; k = self->arena->nodes[k].next)
                     if (!self->node_mentions(body, self->arena->nodes[k].text2))
                         fprintf(self->out, "    (void)%s;\n", self->arena->nodes[k].text2);
-                if (!self->node_mentions(body, "self")) fputs("    (void)_self;\n", self->out);
+                /* D-035 D3.3: a zero-named variadic method anchors
+                   `va_start(ap, self)`, which the emitter spells with the C
+                   parameter, not `_self`; the derived local still needs its
+                   void cast or -Wunused-variable fires on a body that only
+                   anchors there. */
+                if (!self->node_mentions(body, "self")
+                    || (((self->arena->nodes[m].sflags & 1) != 0)
+                        && self->arena->nodes[m].a < 0))
+                    fputs("    (void)_self;\n", self->out);
                 /* S1b-S2c: an impl method body is the same statement list the
                    lowerer carries, under its TIR key `<Base>.<method>`; the
                    signature and the `_self` / void-cast prologue stay here. */
@@ -814,6 +828,8 @@ impl EmitDecl for Emitter {
                         return -1;
                     k = self->arena->nodes[k].next;
                 }
+                /* D-035 D3.4: struct inherent methods may end in `...`. */
+                if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
                 fputs(") {\n", self->out);
                 if (!is_static)
                     fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
@@ -832,7 +848,11 @@ impl EmitDecl for Emitter {
                 for (k = self->arena->nodes[m].a; k > 0; k = self->arena->nodes[k].next)
                     if (!self->node_mentions(body, self->arena->nodes[k].text2))
                         fprintf(self->out, "    (void)%s;\n", self->arena->nodes[k].text2);
-                if (!is_static && !self->node_mentions(body, "self")) fputs("    (void)_self;\n", self->out);
+                if (!is_static
+                    && (!self->node_mentions(body, "self")
+                        || (((self->arena->nodes[m].sflags & 1) != 0)
+                            && self->arena->nodes[m].a < 0)))
+                    fputs("    (void)_self;\n", self->out);
                 /* S1b-S2c: an inherent method body is the same statement list
                    the lowerer carries under `<Struct>_<method>`; the signature
                    and prologue stay here. */
@@ -1612,6 +1632,8 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         }
         ai++;
     }
+    /* D-035 D3.4: a variadic default body expands with the same slot type. */
+    if (sig->variadic) fputs(", ...", e->out);
     fputs(") {\n", e->out);
     fprintf(e->out, "    %s *_self = (%s *)self;\n", stype, stype);
     /* SH-102: retain the method's by-value string parameters at entry. */
@@ -1632,7 +1654,9 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         }
         ai++;
     }
-    if (!e->node_mentions(sig->body, "self")) fputs("    (void)_self;\n", e->out);
+    if (!e->node_mentions(sig->body, "self")
+        || (sig->variadic && sig->pnode < 0))
+        fputs("    (void)_self;\n", e->out);
     /* Phase 44: a postfix `?` in a default body propagates the method's own
        return type. */
     e->cur_ret = runtime::text::ct_intern(sig->ret);
@@ -2058,6 +2082,8 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
                                                  self->arena->nodes[k].text3) != 0)
                 return -1;
         }
+        /* D-035 D3.4: the header prototype carries the tail too. */
+        if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
         fputs(");\n", self->out);
     }
     return 0;

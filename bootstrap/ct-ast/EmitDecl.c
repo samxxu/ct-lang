@@ -317,6 +317,9 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_trait_decls(void *sel
                     fputs(" *", _self->out);
                 }
             }
+            if (_self->sym->traits[t].m[m].variadic) {
+                fputs(", ...", _self->out);
+            }
             fputs(");\n", _self->out);
         }
         fputs("};\n", _self->out);
@@ -961,6 +964,9 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 }
                 k = _self->arena->nodes[k].next;
             }
+            if ((_self->arena->nodes[m].sflags & 1) != 0) {
+                fputs(", ...", _self->out);
+            }
             fputs(") {\n", _self->out);
             fprintf(_self->out, "    %s *_self = (%s *)self;\n", sname, sname);
             backend_emit_g_sb.method = runtime_text_ct_intern(_self->arena->nodes[m].text2);
@@ -981,7 +987,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     fprintf(_self->out, "    (void)%s;\n", _self->arena->nodes[k].text2);
                 }
             }
-            if ((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self"))) {
+            if (((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a < 0)))) {
                 fputs("    (void)_self;\n", _self->out);
             }
 {
@@ -1147,6 +1153,9 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 }
                 k = _self->arena->nodes[k].next;
             }
+            if ((_self->arena->nodes[m].sflags & 1) != 0) {
+                fputs(", ...", _self->out);
+            }
             fputs(") {\n", _self->out);
             if ((!is_static)) {
                 fprintf(_self->out, "    %s *_self = (%s *)self;\n", sname, sname);
@@ -1169,7 +1178,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     fprintf(_self->out, "    (void)%s;\n", _self->arena->nodes[k].text2);
                 }
             }
-            if (((!is_static) && (!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")))) {
+            if (((!is_static) && ((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a < 0))))) {
                 fputs("    (void)_self;\n", _self->out);
             }
 {
@@ -2064,6 +2073,9 @@ int backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si, co
         }
         ai++;
     }
+    if (sig->variadic) {
+        fputs(", ...", e->out);
+    }
     fputs(") {\n", e->out);
     fprintf(e->out, "    %s *_self = (%s *)self;\n", stype, stype);
     backend_emit_g_sb.method = runtime_text_ct_intern(sig->name);
@@ -2087,7 +2099,7 @@ int backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si, co
         }
         ai++;
     }
-    if ((!e->__backend_emit_emitdecl_vptr->node_mentions(e, sig->body, "self"))) {
+    if (((!e->__backend_emit_emitdecl_vptr->node_mentions(e, sig->body, "self")) || (sig->variadic && (sig->pnode < 0)))) {
         fputs("    (void)_self;\n", e->out);
     }
     e->cur_ret = runtime_text_ct_intern(sig->ret);
@@ -2595,6 +2607,9 @@ static int emit_inherent_proto_one(struct backend_emit_Emitter * self, int n) {
                     return (-1);
                 }
             }
+        }
+        if ((self->arena->nodes[m].sflags & 1) != 0) {
+            fputs(", ...", self->out);
         }
         fputs(");\n", self->out);
     }

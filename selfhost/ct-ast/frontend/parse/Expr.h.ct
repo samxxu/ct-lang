@@ -652,6 +652,47 @@ static int r2_charptr_candidate(struct Expr *self, const char *method)
     return 0;
 }
 
+/* LANG-32 S3 (D-035 D3.5): the one notice a variadic *method* call emits.
+   It is raw stderr on purpose -- `ct_diag_nwarn()`, `--check-level=error` and
+   `--diagnostics=json` must not see it -- and only the first sighting of a
+   callee in this compiler run prints it (a compile run covers one TU, a build
+   one whole program). Free functions keep today's silence. */
+static const char *g_vararg_warned[64];
+static int g_nvararg_warned;
+
+static void vararg_warn(struct Expr *self, const char *callee)
+{
+    int i;
+    (void)self;
+    for (i = 0; i < g_nvararg_warned; i++)
+        if (strcmp(g_vararg_warned[i], callee) == 0) return;
+    if (g_nvararg_warned >= 64) return;
+    g_vararg_warned[g_nvararg_warned] = runtime::text::ct_intern(callee);
+    if (!g_vararg_warned[g_nvararg_warned]) return;
+    g_nvararg_warned++;
+    fprintf(stderr, "ctc: warning: the '...' arguments of '%s' are passed through unchecked; types and count are the caller's responsibility\n",
+            callee);
+}
+
+/* D-035 D3.5 / D035-8: a closure in the `...` tail has no `(fn, env)` pair,
+   so it cannot be passed through. The named part is checked as before. */
+static int vararg_closure_tail(struct Expr *self, int args, int nparams,
+                               int line, int col)
+{
+    int a = args;
+    int i = 0;
+
+    while (a >= 0) {
+        if (i >= nparams && self->arg_is_closure(a))
+            return tool::diag::ct_sem_error(line, col,
+                "a closure cannot be passed in a '...' tail",
+                self->sup->mem->path);
+        a = self->arena->nodes[a].next;
+        i++;
+    }
+    return 0;
+}
+
 /* LANG-32 S2 (D-035 D2): template literals.
  *
  * The carrier is an `N_BLOCK` whose `text4` is `__ct_template_print`: `a` is
@@ -3352,9 +3393,22 @@ impl ExprOps for Expr {
                                         self->in_generic_bound, fname),
                                     self->sup->mem->path);
                             bgot = arg_count(self->arena, args) + self->closure_arg_count(args);
-                            if (self->arity_check(mline, mcol, fname, bgot,
-                                                  self->sym->traits[bt].m[bmi].nparams) != 0)
+                            /* LANG-32 S3 / D-035 D3.5: a bounded trait method
+                               follows the dynamic-trait rule (`self` is also
+                               the receiver here). */
+                            if (self->sym->traits[bt].m[bmi].variadic
+                                && bgot >= self->sym->traits[bt].m[bmi].nparams) {
+                                if (bgot > self->sym->traits[bt].m[bmi].nparams) {
+                                    if (vararg_closure_tail(self, args,
+                                            self->sym->traits[bt].m[bmi].nparams,
+                                            mline, mcol) != 0)
+                                        return -1;
+                                    vararg_warn(self, fname);
+                                }
+                            } else if (self->arity_check(mline, mcol, fname, bgot,
+                                                  self->sym->traits[bt].m[bmi].nparams) != 0) {
                                 return -1;
+                            }
                             /* LANG-26 / D-020 §6.1: the constrained call is
                                a binding site too. */
                             if (self->closure_arg_count(args) == 0) {
@@ -3453,10 +3507,27 @@ impl ExprOps for Expr {
                             for (pk = self->arena->nodes[inm].a; pk > 0;
                                  pk = self->arena->nodes[pk].next)
                                 want++;
-                            if (self->arity_check(mline, mcol, fname,
-                                    arg_count(self->arena, args)
-                                        + self->closure_arg_count(args), want) != 0)
-                                return -1;
+                            /* LANG-32 S3 / D-035 D3.5: a variadic method's
+                               tail is exempt from the arity check (`got >=
+                               nparams`); the surplus is the caller's business,
+                               announced once per callee. A non-variadic
+                               method keeps its exact warning. */
+                            {
+                                int got = arg_count(self->arena, args)
+                                          + self->closure_arg_count(args);
+                                if (self->sym->meth_variadic(ibase, fname)
+                                    && got >= want) {
+                                    if (got > want) {
+                                        if (vararg_closure_tail(self, args, want,
+                                                                mline, mcol) != 0)
+                                            return -1;
+                                        vararg_warn(self, fname);
+                                    }
+                                } else if (self->arity_check(mline, mcol, fname,
+                                                             got, want) != 0) {
+                                    return -1;
+                                }
+                            }
                             /* Phase 78 S2b: an inherent method carries its
                                ref/out annotations on its N_PARAM chain. */
                             {
@@ -3985,6 +4056,23 @@ impl ExprOps for Expr {
                         int mi;
                         for (mi = 0; mi < self->sym->traits[t].nm; mi++)
                             if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) break;
+                        /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
+                           tail is unchecked; D035-8 refuses a closure there,
+                           D035-W1 announces the tail once per callee. A
+                           `.m.ct` static recipe keeps its own L25 rules. */
+                        if (mi < self->sym->traits[t].nm
+                            && !self->sym->traits[t].is_static
+                            && self->sym->traits[t].m[mi].variadic) {
+                            int vgot = arg_count(self->arena, args)
+                                       + self->closure_arg_count(args);
+                            if (vgot > self->sym->traits[t].m[mi].nparams) {
+                                if (vararg_closure_tail(self, args,
+                                        self->sym->traits[t].m[mi].nparams,
+                                        mline, mcol) != 0)
+                                    return -1;
+                                vararg_warn(self, fname);
+                            }
+                        }
                         /* a static recipe must still agree on the count: the
                            surplus is only legal when the recipe forwards it */
                         if (mi < self->sym->traits[t].nm
@@ -4515,6 +4603,7 @@ impl ExprOps for Expr {
                     {
                         int spi = self->arena->nodes[smi].a;
                         int sai = args;
+                        int swant = 0, sgot;
                         while (spi > 0 && sai > 0) {
                             if (check_refout_arg(self, sai,
                                     self->arena->nodes[spi].aux,
@@ -4522,6 +4611,20 @@ impl ExprOps for Expr {
                                 return -1;
                             spi = self->arena->nodes[spi].next;
                             sai = self->arena->nodes[sai].next;
+                        }
+                        /* LANG-32 S3 / D-035 D3.5: a `static` method may end
+                           in `...` (after at least one named parameter); its
+                           tail gets the same one-time notice. */
+                        for (spi = self->arena->nodes[smi].a; spi > 0;
+                             spi = self->arena->nodes[spi].next)
+                            swant++;
+                        sgot = arg_count(self->arena, args)
+                               + self->closure_arg_count(args);
+                        if (self->sym->meth_variadic(ibase, sm) && sgot > swant) {
+                            if (vararg_closure_tail(self, args, swant,
+                                                    id_line, id_col) != 0)
+                                return -1;
+                            vararg_warn(self, sm);
                         }
                     }
                 }
@@ -4602,12 +4705,27 @@ impl ExprOps for Expr {
                             if (args < 0) return -1;
                             {
                                 int smi2 = self->inst_static_method(sibase, sm2);
+                                int swant = 0, sgot, sp2;
                                 if (smi2 == -2)
                                     return tool::diag::ct_sem_error(id_line, id_col,
                                         "static method is private to its unit", self->sup->mem->path);
                                 if (smi2 < 0)
                                     return self->sup->fail(tool::sh::ct_scratch_fmt(
                                         "'%s' has no static method '%s'", stext2, sm2));
+                                /* LANG-32 S3 / D-035 D3.5: static variadic
+                                   method tail notice (see the template path). */
+                                for (sp2 = self->arena->nodes[smi2].a; sp2 > 0;
+                                     sp2 = self->arena->nodes[sp2].next)
+                                    swant++;
+                                sgot = arg_count(self->arena, args)
+                                       + self->closure_arg_count(args);
+                                if (self->sym->meth_variadic(sibase, sm2)
+                                    && sgot > swant) {
+                                    if (vararg_closure_tail(self, args, swant,
+                                                            id_line, id_col) != 0)
+                                        return -1;
+                                    vararg_warn(self, sm2);
+                                }
                             }
                             if (self->map_arity(id_line, id_col, sibase, sm2,
                                                 arg_count(self->arena, args)

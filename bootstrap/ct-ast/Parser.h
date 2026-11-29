@@ -259,6 +259,7 @@ struct frontend_parse_Parser {
     const char * out_names[16];
     int nout;
     int variadic;
+    int recv_declared;
     int pending_attr;
     struct frontend_sym_Field * pend_fields;
     int npend;

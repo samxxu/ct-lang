@@ -277,6 +277,8 @@ static int iter_hit(struct frontend_parse_Expr *, const char *);
 static int record_io_call(struct frontend_parse_Expr *, const char *, int, int);
 static int r2_plain_literal(struct frontend_parse_Expr *, int);
 static int r2_charptr_candidate(struct frontend_parse_Expr *, const char *);
+static void vararg_warn(struct frontend_parse_Expr *, const char *);
+static int vararg_closure_tail(struct frontend_parse_Expr *, int, int, int, int);
 static int tmpl_is_carrier(struct frontend_parse_Expr *, int);
 static int tmpl_literal_has_brace(struct frontend_parse_Expr *, int);
 static int tmpl_bad(struct frontend_parse_Expr *, int, int, const char *);
@@ -303,6 +305,8 @@ static int cast_std_opaque(const char *);
 static int cast_target_verdict(struct frontend_parse_Expr *, const char *);
 void frontend_parse_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 struct frontend_parse_Expr * frontend_parse_expr_get(void);
+static const char * frontend_parse_g_vararg_warned[64];
+static int frontend_parse_g_nvararg_warned;
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &frontend_parse_Expr_frontend_parse_ExprOps_vtable, .__frontend_parse_exprbinding_vptr = &frontend_parse_Expr_frontend_parse_ExprBinding_vtable, .__frontend_parse_exprtypes_vptr = &frontend_parse_Expr_frontend_parse_ExprTypes_vtable, .__frontend_parse_exprtraitinst_vptr = &frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable, .__frontend_parse_exprsubscript_vptr = &frontend_parse_Expr_frontend_parse_ExprSubscript_vtable, .__frontend_parse_exproptional_vptr = &frontend_parse_Expr_frontend_parse_ExprOptional_vtable, .__frontend_parse_exprtry_vptr = &frontend_parse_Expr_frontend_parse_ExprTry_vtable, .__frontend_parse_exprnew_vptr = &frontend_parse_Expr_frontend_parse_ExprNew_vtable, .__frontend_parse_expradt_vptr = &frontend_parse_Expr_frontend_parse_ExprAdt_vtable, .__frontend_parse_exprrecvmut_vptr = &frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable, .__frontend_parse_exprcallcheck_vptr = &frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable, .__frontend_parse_exprclosure_vptr = &frontend_parse_Expr_frontend_parse_ExprClosure_vtable, .__frontend_parse_exprinstantiate_vptr = &frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable, .__frontend_parse_exprtypeparse_vptr = &frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable, .__frontend_parse_exprstatictype_vptr = &frontend_parse_Expr_frontend_parse_ExprStaticType_vtable };
 static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
@@ -2143,8 +2147,18 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                 return tool_diag_ct_sem_error(mline, mcol, tool_sh_ct_scratch_fmt("trait '%s' has no method '%s'", _self->in_generic_bound, fname), _self->sup->mem->path);
                             }
                             bgot = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
-                            if (_self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, mline, mcol, fname, bgot, _self->sym->traits[bt].m[bmi].nparams) != 0) {
-                                return (-1);
+                            if ((_self->sym->traits[bt].m[bmi].variadic && (bgot >= _self->sym->traits[bt].m[bmi].nparams))) {
+                                if (bgot > _self->sym->traits[bt].m[bmi].nparams) {
+                                    if (vararg_closure_tail(_self, args, _self->sym->traits[bt].m[bmi].nparams, mline, mcol) != 0) {
+                                        return (-1);
+                                    }
+                                    vararg_warn(_self, fname);
+                                }
+                            }
+                            else {
+                                if (_self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, mline, mcol, fname, bgot, _self->sym->traits[bt].m[bmi].nparams) != 0) {
+                                    return (-1);
+                                }
                             }
                             if (_self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args) == 0) {
                                 int na = bind_outconv_rewrite(_self, m, args, 1, bt, bmi, "", mline, mcol);
@@ -2200,8 +2214,21 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                     for (pk = _self->arena->nodes[inm].a; pk > 0; pk = _self->arena->nodes[pk].next) {
                                         want++;
                                     }
-                                    if (_self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, mline, mcol, fname, (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args)), want) != 0) {
-                                        return (-1);
+{
+                                        int got = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
+                                        if ((_self->sym->__frontend_sym_symbolops_vptr->meth_variadic(_self->sym, ibase, fname) && (got >= want))) {
+                                            if (got > want) {
+                                                if (vararg_closure_tail(_self, args, want, mline, mcol) != 0) {
+                                                    return (-1);
+                                                }
+                                                vararg_warn(_self, fname);
+                                            }
+                                        }
+                                        else {
+                                            if (_self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, mline, mcol, fname, got, want) != 0) {
+                                                return (-1);
+                                            }
+                                        }
                                     }
 {
                                         int pi = _self->arena->nodes[inm].a;
@@ -2642,6 +2669,15 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                     for (mi = 0; mi < _self->sym->traits[t].nm; mi++) {
                         if (strcmp(_self->sym->traits[t].m[mi].name, fname) == 0) {
                             break;
+                        }
+                    }
+                    if ((((mi < _self->sym->traits[t].nm) && (!_self->sym->traits[t].is_static)) && _self->sym->traits[t].m[mi].variadic)) {
+                        int vgot = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
+                        if (vgot > _self->sym->traits[t].m[mi].nparams) {
+                            if (vararg_closure_tail(_self, args, _self->sym->traits[t].m[mi].nparams, mline, mcol) != 0) {
+                                return (-1);
+                            }
+                            vararg_warn(_self, fname);
                         }
                     }
                     if (((mi < _self->sym->traits[t].nm) && (_self->__frontend_parse_exprcallcheck_vptr->map_arity(_self, mline, mcol, _self->arena->nodes[m].text, fname, (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args))) != 0))) {
@@ -3227,12 +3263,24 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
 {
                     int spi = _self->arena->nodes[smi].a;
                     int sai = args;
+                    int swant = 0;
+                    int sgot;
                     while (((spi > 0) && (sai > 0))) {
                         if (check_refout_arg(_self, sai, _self->arena->nodes[spi].aux, _self->arena->nodes[spi].text) != 0) {
                             return (-1);
                         }
                         spi = _self->arena->nodes[spi].next;
                         sai = _self->arena->nodes[sai].next;
+                    }
+                    for (spi = _self->arena->nodes[smi].a; spi > 0; spi = _self->arena->nodes[spi].next) {
+                        swant++;
+                    }
+                    sgot = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
+                    if ((_self->sym->__frontend_sym_symbolops_vptr->meth_variadic(_self->sym, ibase, sm) && (sgot > swant))) {
+                        if (vararg_closure_tail(_self, args, swant, id_line, id_col) != 0) {
+                            return (-1);
+                        }
+                        vararg_warn(_self, sm);
                     }
                 }
             }
@@ -3333,11 +3381,24 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                             }
 {
                                 int smi2 = _self->__frontend_parse_exprinstantiate_vptr->inst_static_method(_self, sibase, sm2);
+                                int swant = 0;
+                                int sgot;
+                                int sp2;
                                 if (smi2 == (-2)) {
                                     return tool_diag_ct_sem_error(id_line, id_col, "static method is private to its unit", _self->sup->mem->path);
                                 }
                                 if (smi2 < 0) {
                                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("'%s' has no static method '%s'", stext2, sm2));
+                                }
+                                for (sp2 = _self->arena->nodes[smi2].a; sp2 > 0; sp2 = _self->arena->nodes[sp2].next) {
+                                    swant++;
+                                }
+                                sgot = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
+                                if ((_self->sym->__frontend_sym_symbolops_vptr->meth_variadic(_self->sym, sibase, sm2) && (sgot > swant))) {
+                                    if (vararg_closure_tail(_self, args, swant, id_line, id_col) != 0) {
+                                        return (-1);
+                                    }
+                                    vararg_warn(_self, sm2);
                                 }
                             }
                             if (_self->__frontend_parse_exprcallcheck_vptr->map_arity(_self, id_line, id_col, sibase, sm2, (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args))) != 0) {
@@ -5288,6 +5349,36 @@ static int r2_charptr_candidate(struct frontend_parse_Expr * self, const char * 
                 return 1;
             }
         }
+    }
+    return 0;
+}
+static void vararg_warn(struct frontend_parse_Expr * self, const char * callee) {
+    int i;
+    (void)(self);
+    for (i = 0; i < frontend_parse_g_nvararg_warned; i++) {
+        if (strcmp(frontend_parse_g_vararg_warned[i], callee) == 0) {
+            return;
+        }
+    }
+    if (frontend_parse_g_nvararg_warned >= 64) {
+        return;
+    }
+    frontend_parse_g_vararg_warned[frontend_parse_g_nvararg_warned] = runtime_text_ct_intern(callee);
+    if ((!frontend_parse_g_vararg_warned[frontend_parse_g_nvararg_warned])) {
+        return;
+    }
+    frontend_parse_g_nvararg_warned++;
+    fprintf(stderr, "ctc: warning: the '...' arguments of '%s' are passed through unchecked; types and count are the caller's responsibility\n", callee);
+}
+static int vararg_closure_tail(struct frontend_parse_Expr * self, int args, int nparams, int line, int col) {
+    int a = args;
+    int i = 0;
+    while (a >= 0) {
+        if (((i >= nparams) && self->__frontend_parse_exprclosure_vptr->arg_is_closure(self, a))) {
+            return tool_diag_ct_sem_error(line, col, "a closure cannot be passed in a '...' tail", self->sup->mem->path);
+        }
+        a = self->arena->nodes[a].next;
+        i++;
     }
     return 0;
 }

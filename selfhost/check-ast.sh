@@ -4633,10 +4633,10 @@ mapbad tail_missing \
 mapbad tail_undeclared \
     'pub trait T { int m(char *f); }\nmap trait T for namespace lib { m(f, ...) -> printf(f, ...); }\n' \
     "this binding forwards '...' but the trait method is not variadic"
-mapbad tail_nonstatic \
+mapbad tail_trait_impl \
     'pub trait T { int m(); }\nmap trait T for namespace lib { m() -> rand(); }\n' \
-    'a trait method cannot be variadic' \
-    'import lib::lib;\ntrait P { int m(int a, ...); }\nint main(void) { return 0; }\n'
+    "'m' is variadic in the trait but not in the impl (or the reverse)" \
+    'import lib::lib;\ntrait P { int m(int a, ...); }\nstruct Q { int v; } use P;\nimpl P for Q { int m(int a) { return a + self->v; } }\nint main(void) { return 0; }\n'
 # Two traits bound to one namespace host may both answer `get`; a bare
 # `lib::get(...)` has no way to choose, so the message names both.
 mapbad bare_ambiguous \
@@ -6008,11 +6008,12 @@ do
     fi
 done
 
-# Batch 13: `...` needs a named parameter in front of it, and a vtable slot
-# cannot be variadic.
+# Batch 13: `...` needs a named parameter in front of it (free functions and
+# `static` methods; an instance method's `self` is the anchor), and the trait
+# and the impl must agree on the tail (D035-7).
 for pair in \
     "variadic_no_named|'...' needs a named parameter before it" \
-    "variadic_impl|a trait method cannot be variadic"
+    "variadic_impl|'show' is variadic in the trait but not in the impl (or the reverse)"
 do
     cf="${pair%%|*}"
     cfmsg="${pair#*|}"
