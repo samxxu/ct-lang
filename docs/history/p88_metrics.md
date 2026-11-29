@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1587 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=99149 io_cap=2048
+     emitted_before=48223 emitted_after=99417 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -295,6 +295,10 @@
       -43、EmitExpr -6、ExprTypeParse -8，Stmt +19 / Expr +14 为 match
       临时量与臂块；其余单元只是 `__ct_matchN` 编号位移。用户语料生成物
       逐字节不变），切片清单仍为 76)
+     (SH-124 后复测：cast 目标分类新增 Expr.h.ct +227 / EmitExpr.h.ct +43
+      行，Parser 的 #include 记录改一行；发射 C 99149 -> 99417 行（+268，
+      仅编译器自身源码增长；82 语料、p85 pin、25 goldens 逐字节不变），
+      切片清单仍为 76，判别式仍各读 1 次)
 -->
 
 ## 1 切片清单
