@@ -357,8 +357,8 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C17 | 文档样例中的旧 std API（`checkEqInt` / `readFile` / `codepointCount` / `toLower` / `toInt` / `nowMs`）：**DOC-109** | ✅ | DEV / REV / EDITOR | `747d2d9f` 改名 + `e3ffbe71` 修 REV 未过项（Test / native OO 块可编译、`lowercase` 写 `out`、design 宿主表述、wave1 `now_ms`）；REV 二审 **verified**（[报告](../../reviews/2026-11-30-doc-109-111-rev.md)），EDITOR 落状态 `ad48afa1` |
 | C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
 | C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | ✅ | DEV / REV | `89aa6c34` 已改 `language-spec.en.md` / `tutorial.en.md`，REV **verified**（同 C17 报告）；台账随后按英文全量重译计划规范为 `superseded`（[DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接），内容已落地 |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | C16 的 S1a 改了 `lib/core/Str.shim.h`（内置层随 dist 打包），此前 `cebf79e9…`（2,219,813 B）不再是最终树；`1a68a6cb` 上 `check-all` 已 8 门全绿，可直接从该树重出并复跑 podman 冒烟 |
-| D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（`54b47aef`，领先 0） |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `cebf79e9…`（2,219,813 B，13 个 lib/core 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/模板 `%s`/`Str "50%"` 通过 |
+| D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
@@ -366,7 +366,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 C16 含 S1a 长串阈值 32 KB 与 J8，REV 复审 `check-all: OK (8 hard gates green)`）；
 C18（DOC-110）、C19（DOC-111，内容已落地并复核，台账转 `superseded` 由 DOC-116 承接）已闭；
 C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
-硬阻塞为 **D1（C16 改 `lib/core/Str.shim.h` 后须从 `1a68a6cb` 重出 dist）、D3（所有者手工 tag）**；
+唯一剩余为 **D3（所有者手工 annotated tag + release）**；D1 已完成（`cebf79e9…`）；
 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
