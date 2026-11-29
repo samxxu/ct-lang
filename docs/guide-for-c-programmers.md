@@ -18,7 +18,7 @@
 > memory-guide 讲 `own` / `borrow` / `Drop` 的指针层（逃生层与旧模型）。
 > 新代码优先按本文选型；落到逃生层时再看 memory-guide。
 >
-> **v1.2 新特性入口**：`Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，字节语义、零分配，替代 `printf("%s", cstr())`）、常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）、接口值下标 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项不改变本文的 C-first 定位：新代码仍先读 [idioms](idioms.md) 与 [tutorial](tutorial.md)，只有落到 C 边界时才用本文的指针口径。
+> **v1.2 新特性入口**：`Str` / `String` / `char *` 的 `print(...)` / `println(...)`（[§4.78](language-spec.md)，变参 C 格式透传、零堆分配，可替代 `printf("%s", cstr())`，`%` 与内嵌 `\0` 按文档）、常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）、接口值下标 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项不改变本文的 C-first 定位：新代码仍先读 [idioms](idioms.md) 与 [tutorial](tutorial.md)，只有落到 C 边界时才用本文的指针口径。
 
 ---
 

@@ -33,8 +33,10 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
 `CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
-共用同一个 C 基座（`ct_str_len` / `ct_str_write` / `ct_str_println` / `ct_str_find_n` /
-`ct_str_compare_n`）。基座是 header-only 的 `static inline`，因此两份 shim 可以同 TU 共存。
+共用同一个 C 基座：打印路径是内核 `ct_str_emit` + `char *` 变参适配器 `ct_str_emit_cstr`，
+其余共享原语是 `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`（LANG-35 删除了旧的四个
+固定参数打印导出，见 [spec §4.78](../../docs/language-spec.md)）。基座是 header-only 的
+`static inline`，因此两份 shim 可以同 TU 共存。
 
 ## 命名空间（DOC-87 Stage 2）
 
@@ -57,13 +59,16 @@ Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头�
 
 | 类型 | 形态 | 长度 / 写字节 | 归属 |
 | --- | --- | --- | --- |
-| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print()` 遇 `\0` 止 | 零 import；34 个方法，零分配 |
-| `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print()` 按 `len` 写（内嵌 `\0` 是数据） | `Str.h.ct`，无 Drop |
+| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；34 个方法，零堆分配 |
+| `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
 | `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `str_dup*` 走 `Str` | `String.h.ct`，`release()` |
 | `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |
 
-`Str` / `String` / `CharStr` 的 `print` / `println` 语义不同：`Str` 按 `len`（可含内嵌 NUL），
-`char *` 按 NUL 终止；`println` 都只多加一个 `\n`。`compare` / `str_compare` 都是无符号字节序。
+`Str` / `String` / `CharStr` 的 `print(...)` / `println(...)` 语义**完全一致**（LANG-35）：
+receiver 是 C 格式串，实参走 `vfprintf`，零实参输出自身，`%` 按 `printf` 解释，`println`
+只多加一个 `\n`；长度前缀视图先被复制成 NUL 终止格式串，所以内嵌 `\0` 在首个 `\0` 截断，
+与 `char *` 相同（`"a\0b"` 只印 `a`，但 `len` 仍是 3）。`compare` / `str_compare` 都是
+无符号字节序。
 两者之间没有隐式转换：要 `char *` 视图用 `Str` 的 `cstr()` / `as_str()`，反向用 `Str` 值与
 `str_dup*`。
 

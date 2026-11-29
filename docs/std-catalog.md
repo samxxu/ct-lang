@@ -20,7 +20,7 @@
 | `Option<T>` | 有值 / 无值 | `has` + `value` |
 | `Result<T,E>` | 成功 / 失败 | `ok` + `value` / `err` |
 | `Str` | 带长度字符串 | `char *data` + `int len` |
-| `CharStr` | `char *` 宿主映射 | `length()` / `len()` / `print()` / `println()` 等 34 个方法，零 import；NUL 终止，零分配 |
+| `CharStr` | `char *` 宿主映射 | `length()` / `len()` / `print(...)` / `println(...)` 等 34 个方法，零 import；`print` / `println` 是变参格式透传（§4.78），NUL 终止，零堆分配 |
 
 这些是**编译器保留名**，不是 `std` 包的一部分；`std::vec` / `std::map` 已在 std 0.3.0 删除。
 `CharStr` 自 LANG-33 / D-036 起随内置层提供（零 import）；std 0.20.0 仍带

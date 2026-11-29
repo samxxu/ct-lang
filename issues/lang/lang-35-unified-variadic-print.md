@@ -101,3 +101,128 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
 - 前置：[LANG-32](lang-32-variadic-methods-and-print-template.md)（方法变参 `V` 已 `verified`，`self` 可作 `va_start` 锚点）；
 - ADR：[`D-035`](../../docs/decisions/D-035.md)、[`D-036`](../../docs/decisions/D-036.md)；
 - 收口表：C16 / 队列 Q-23（v1.2.0 tag 前）。
+
+## 7 处置（DEV，2026-11-29；S1 → S2 → S3 → S4，tag 前置）
+
+按所有者 2026-11-29 的两次更正（三类型都要、行为完全一致、都是变参、系统 IO 默认 print 的
+透传）实施；每片「`test(...) 红` → 实现绿」，S4 纯文档。**status 仍为 `open`**，等 REV 复核
+（AGENTS §5.4；DEV 不写 `fixed`）。
+
+### 7.1 提交表（本分支 `issue/lang35`）
+
+| 片 | 红 | 实现 / 绿 | 备注 |
+| --- | --- | --- | --- |
+| S1 内核 | `5da4e457` | `38655701` | `ct_str_emit(fmt, n, ap, newline)`；`vfprintf` 只一处 |
+| S2a 前置（handle 锚点） | `995cb422` | `81ded9ee` | SH-117 放行 `va_start(ap, self)`；seed 重生成；p88 live pin 101271→101276 |
+| S2b 三类型 | `442f6d49` | `10129a8f` | 删除四个旧 plain 导出；新增 `ct_str_emit_cstr`；p85 语料 pin 同批 |
+| S3 矩阵 / 错误面 | `926003b1` | 同左（验证片，无实现改动） | 红证在 S2 实现前基线 `81ded9ee` 上取得 |
+| S4 文档 | —（纯文档） | 本提交 | spec / tutorial / glossary / stable-subset / D-030 / D-036 / lib README |
+
+### 7.2 S1 · 唯一内核
+
+`lib/core/Str.shim.h` 新增：
+
+```c
+static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
+```
+
+- 长度前缀 receiver 的 `fmt[0..n)` 先复制成 NUL 终止的 C99 VLA 视图（栈、零堆分配），
+  内嵌 `\0` 在首个 `\0` 截断；`char *` 走同一路径（`strlen` 后进内核）。
+- `vfprintf(stdout, view, ap)` 只出现一次；`newline` 为真时 `fputc('\n', stdout)`；
+  缓冲、stdout、被忽略的错误结果只此一处。
+- 红证（baseline `5b174b9d`）：`ct_str_emit` 未声明（C 编译失败）、签名缺失、
+  `vfprintf(stdout` 0 处。
+
+### 7.3 S2 · 三类型变参 + 删除旧导出
+
+- `Str` / `String`：`pub void print(...)` / `println(...)`，方法体
+  `va_start(ap, self)` → `ct_str_emit(self->ptr, self->len, ap, 0/1)`；`String` 经
+  `self->as_str()` 的 `ptr` / `len`，不复制缓冲区。零实参输出自身。
+- `CharStr`：trait 方法 `void print(...)` / `println(...)`；recipe
+  `print(s, ...) -> ct_str_emit_cstr(s, 0, ...)` / `println(s, ...) -> ... (s, 1, ...)`。
+  新增唯一变参适配器
+  `ct_str_emit_cstr(const char *s, int newline, ...)`，内部 `va_start` →
+  `ct_str_emit(s, ct_str_len(s), ap, newline)`。
+- **删除清单（无兼容壳）**：`ct_str_write`、`ct_str_println`、`ct_str_print_cstr`、
+  `ct_str_println_cstr`（定义与 `unused` 原型都删）。
+- **调用点迁移**：`lib/core/Str.h.ct`、`lib/core/String.h.ct`、`lib/core/CharStr.m.ct`
+  三类方法；探针 `test/ast/lang30_print.sh`（body 断言 + 内嵌 NUL 预期）、
+  `test/ast/lang32_r2.sh`、`test/ast/lang33_charstr.sh`（`ct_str_print_cstr(` →
+  `ct_str_emit_cstr(`、共享内核断言）；`test/probes/p85_corpus_sha.tsv` 按 lib 单元
+  合法变化重钉；文档引用见 S4。
+- **S2a 前置（LANG-32 V 的空白）**：`va_start(ap, self)` 在 handle 类型（`Str` /
+  `String`）接收者上被 SH-117 的「handle 不能按值传给 C 函数」误拒；同时零具名变参方法
+  的 `_self` 仅在 `va_start` 出现时没有 `(void)_self;`（`-Wunused-variable`）。修法：
+  SH-117 只放行 `va_start` 的第二个实参且节点是 `self`，其它 handle 实参照旧；
+  `EmitDecl` / `EmitShell` 的空参数链判据由 `a < 0` 改为 `a <= 0`。编译器改动已重生成
+  `bootstrap/`（`Expr.c` / `EmitDecl.c` / `EmitShell.c`）并校准 p88 live pin。
+- 不新增 vtable 槽、不改 `Str` / `String` 布局、不改其它方法。
+
+### 7.4 S3 · 一致性与错误面（逐字节）
+
+`.temp` 外的实跑输出（`ct build`，三类型同一格式串 + 实参）：
+
+```console
+$ ./lang35-matrix
+Tom|31|1234567890|%|héllo→
+Tom|31|1234567890|%|héllo→
+Tom|31|1234567890|%|héllo→
+```
+
+- 零参：`Str` / `String` / 字面量各输出 `zero` + 换行（三行 `zero`）。
+- `%`：`"100%%".println()` → `100%`；`"100%"` 与同平台 C `printf("100%")` 的字节相同
+  （夹具现场编译 C oracle，不写死平台行为）。
+- NUL：`Str` / `String` / `char *` 的 `"a\0b".println()` 都是 `a` + 换行；
+  `Str.len()` 仍是 3。
+- warn（原始 stderr，每 callee 一条；`.m.ct` recipe 静默）：
+
+```console
+ctc: warning: the '...' arguments of 'print' are passed through unchecked; types and count are the caller's responsibility
+ctc: warning: the '...' arguments of 'println' are passed through unchecked; types and count are the caller's responsibility
+```
+
+`test/ast/lang35_print.sh` 断言 `print` 1 条、`println` 1 条、总计 2 条；不新增诊断码，
+`docs/diagnostics/codes.md` 无需登记。
+
+### 7.5 不做（与 issue §4 一致）
+
+编译期格式串检查、宽度/精度/进制、非变参方法的放宽、`Str` / `String` 布局或 vtable 变更、
+`print` / `println` 以外的方法改动；三种类型不各写一套输出/缓冲逻辑。
+
+### 7.6 门禁与证据（最终树，2026-11-29）
+
+```console
+$ bash selfhost/check-all.sh
+test/run: 4 passed, 0 failed
+  ok    lang30/str-print
+  ok    lang35/unified variadic print
+== summary: 1801 passed, 0 failed, 6 skipped ==
+check-warnings: 630 ok, 0 failed
+check-semantics: OK (24 assertions)
+check-docs: OK (4126 relative links in 499 files, ... 125/125 outline entr(ies),
+  47 diagnostic code(s), 638 EN link(s) in 24 English mirror(s))
+check-goldens-ast: 25/25
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical,
+  hand-edit negative red)
+== summary: 20 pass, 0 new, 0 pending, 0 regression ==
+check-all: OK (8 hard gates green)
+```
+
+- `check-ast` 的 fixpoint：`ok self-compile (fixpoint: 2 rounds byte-identical)`；
+  `p88/fixpoint` 同轮通过；`CT_C_BOUNDARY=allow` 下 goldens `25/25`。
+- `python3 test/docs/check-docs.py --selftest` → `OK (16 cases)`。
+- `tools/check.sh g1 / g6 / g8` → 全部 OK（g8 末行
+  `OK (PN-2 version coherence; 9 legacy offsets)`）。
+- LANG-32 不回归：`lang32_r2` 20、`lang32_t` 40、`lang32_v` 22；LANG-30/33 的
+  `lang30_print` / `lang33_charstr` OK；本项 `lang35_print` 9 checks。
+- `p88_emit`：85 corpus files byte-identical；`p88_metrics`：9 passed, 0 failed，
+  live pin `emitted_after=101276`。
+- **用户语料逐字节**：`p88_emit` 的 85 文件 pin 更新只因 `lib/core` 的 `Str` / `String`
+  单元 body 变化（26 个包含核心字符串单元的 example 生成 C 随之变化）；用户程序语义、
+  诊断、vtable、布局与 ABI 均未变，example 运行输出不变。
+- `bootstrap/` 已同批重生成（`Expr.c` / `EmitDecl.c` / `EmitShell.c` + MANIFEST），
+  `check-seed` 两轮 byte-identical。
+
+**交接**：请 REV 独立复核 S1–S4（重点：S2a 的 SH-117 锚点放行是否只影响 `va_start` 的
+`self`、三类型逐字节、`%`/NUL 文档与探针、四个旧导出确已无引用）。DEV 不签状态，
+`status` 保持 `open`。

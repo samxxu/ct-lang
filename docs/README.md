@@ -29,7 +29,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | --- | --- | --- | --- |
 | 常量键折叠（I1）：`p["x"]` → `p.x` | [§4.79](language-spec.md#479-常量键折叠v1-ph-2-s8a仅-ct-ast) | [70_const_key_fold](../examples/70_const_key_fold/) | [glossary 常量键折叠](glossary.md#1-语言构造) |
 | 接口值下标（I2）：`s[k]` / `s[k] = v` | [§4.80](language-spec.md#480-接口值下标v12--d-034仅-ct-ast) | [71_iface_subscript](../examples/71_iface_subscript/) | [glossary `index`](glossary.md#1-语言构造) |
-| `Str` / `String` 的 `print` / `println` | [§4.78](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.md#1-ct-是构建在-c-之上的语言不是-c-超集) |
+| `Str` / `String` / `CharStr` 的 `print(...)` / `println(...)` | [§4.78](language-spec.md#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast) | [48_string_steps](../examples/48_string_steps/) | [idioms §1](idioms.md#1-ct-是构建在-c-之上的语言不是-c-超集) |
 | 模式扩展 S4 / S5、泛型 ADT S6 | [§4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast) | [67](../examples/67_adt_patterns/)–[69](../examples/69_generic_adt/) | [tutorial](tutorial.md) 第 18 章 |
 | 函子签名糖 `(A,B) => R` | [§4.77](language-spec.md#477-函子签名糖-a-b--rv1-ph-2-s3仅-ct-ast) | [66_functor](../examples/66_functor/) | [idioms §11](idioms.md#11-首选--避免速查) |
 | `U16String` / `U16Str` | [§4.70](language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) | [72_u16_strings](../examples/72_u16_strings/) | [glossary §1](glossary.md#1-语言构造) |

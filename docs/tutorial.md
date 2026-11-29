@@ -2553,31 +2553,44 @@ ct build greet.ct -o greet && ./greet
 - `char *` 方法来自内置层 `core::CharStr`，零 import 可用（LANG-33 / D-036；std 0.20.0 的
   `std::str::CharStr` 在 0.21.0 删除，迁移期 core 胜出并给一条 warning）；`.data` 不保证 NUL。
 
-### 22.1 把字符串写到 stdout：`print()` / `println()`（LANG-30，v1.2 起可用）
+### 22.1 把字符串写到 stdout：`print()` / `println()`（LANG-35，v1.2 起可用）
 
-不用 `cstr()`，也不用 `printf("%s")`：`Str` / `String` 自己按字节写 stdout，零分配。
+`Str` / `String` / `char *` 三个类型都有同一套**变参**出口：receiver 就是 C 格式串，额外实参
+原样交给 C 的 `printf` 规则。所以 C 风格的写法可以直接用，不需要先 `cstr()`、也不用手工拼
+`String`。
 
 ```ct
 int main(void)
 {
     Str tag = "net";
-    tag.print();                 // 写 3 字节，无换行
-    printf(" ");                 // 需要空格/数字等格式时仍用 printf
-    printf("%d\n", 3);           // 一行：net 3
-    String msg = str_concat("hello, ", "ct");
-    msg.println();               // 一行：hello, ct
-    msg.release();
+    tag.print();                       // 零参：输出自身 "net"，无换行
+    printf("\n");
+
+    Str msg = "Hello %s, I am %s, and %d years old";
+    msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
+
+    String owned = str_dup("%s:%d");
+    owned.println("port", 8080);       // port:8080
+    owned.release();
+
+    "raw %s / %d / %ld".println("x", 7, 1234567890L);
+    "100%%".println();                 // 100%（打印百分号要写 %%）
     return 0;
 }
 ```
 
-- 语义是**字节**：`len` 是多少就写多少；`"a\0b"` 写三个字节，`\0` 不会截断（这与
-  `printf("%s")` 不同）。
-- `println()` = `print()` + 一个 `'\n'`；空视图 `print()` 写 0 字节。
-- 生成 C 只有 `fwrite` / `fputc`，没有 `malloc` / `cstr()`；`String` 经 `as_str()` 转发。
-- 需要数字或格式时仍用 `printf` 打非字符串部分；只有真正把 C 字符串交给 C 库
-  （例如 `%s`、C 函数参数）才用 `cstr()`，它**会分配**、调用方负责 `free`。
-- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-030](decisions/D-030.md)。
+- 三个类型行为完全一致：同一格式串 + 同一组实参，输出逐字节相同。
+- receiver 也是格式串，所以 `%` 会被解释：要输出 `100%` 必须写 `"100%%"`；
+  `"100%"` 与 C `printf("100%")` 一样未定义，不要依赖。
+- `Str` / `String` 是长度前缀视图，作为格式串时在首个 `\0` 截断（与 `char *` 一致）：
+  `"a\0b".println()` 输出 `a` + 换行，`len()` 仍是 3。
+- 零实参输出自身；`println` 只比 `print` 多一个 `'\n'`。
+- 可变段不检查类型与个数，错误在运行期才出现，责任在调用方；Ct 方法第一次收到尾部时
+  stderr 有一条 warning（`.m.ct` 的 `char *` recipe 静默）。
+- 实现只有一份：`Str` / `String` 走 `va_start(ap, self)` → `ct_str_emit`；`char *` 走
+  `ct_str_emit_cstr` → 同一内核；格式串视图在栈上，零堆分配、不复制缓冲区。
+- 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-030](decisions/D-030.md)；
+  花括号模板写法见 §22.2。
 
 ### 22.2 模板字面量与可变参数方法（LANG-32，v1.2 起可用）
 
@@ -2608,7 +2621,8 @@ int main(void)
 - `{{` / `}}` 是字面花括号；`\{` / `\}` **不是**转义。模板调用是**语句**，写进值位置报 D035-3b；
   模板 + 多余实参报 D035-3。
 - 字面量接收者调非模板方法时，若可见的 `char *` 宿主没有该方法，按**编译期定长 `Str`** 物化；
-  `char *` 候选优先，所以 `"a\0b".print()` 在加载内置层时仍是 1 字节。
+  `char *` 候选优先；两条路径的格式串都在首个 `\0` 截断（LANG-35），所以
+  `"a\0b".print()` 是 1 字节。
 - 方法也可以变参（`int println(...)` / `int add(int a, ...)`）：实例方法的 `self` 就是 C 要求的
   具名参数，vtable 槽是 `ret (*)(void *, <具名...>, ...)`。可变段**不检查**类型与个数，第一次
   进尾时 stderr 有一条 `ctc: warning: … passed through unchecked …`；错误在运行期才暴露，责任
