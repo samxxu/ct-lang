@@ -26,7 +26,7 @@ Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? �
 
 1. B 口号与定义句**必须相邻**，不得拆开；
 2. 定义句必须同时写 **`.ct` 源文件**与**普通 C**，并保留 C ABI/渐进接入；
-3. 中文侧保留英文品牌句原文；英文侧写语义等价两行，不逐字硬译；
+3. 中文侧保留英文品牌句原文；**英文版延期**：中文定稿后整篇重译，不在本条验收；
 4. 首屏两行内不出现 `source-to-source`、vtable、`_self`、`--check-level`、C 超集声明；
 5. 不删除 `README.md:242` 附近的“不再自称 C 超集”与 `ct-compat` 说明（CB-4）；
 6. README 总行数不超过 300；`check-docs` 绿。
@@ -43,7 +43,7 @@ Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? �
 
 - `README.md` 顶部：`# Ct — C with Traits 编译器` 之后、`## 目录` 之前，出现 B + 定义句；
 - 首屏无实现摘要词；
-- `README.en.md` 同位置有语义等价两行；
+- `README.en.md` 暂不同步；中文定稿后整篇重译；
 - `ct-compat` 行仍在；
 - `wc -l README.md` ≤ 300；
 - `python3 test/docs/check-docs.py` OK。
