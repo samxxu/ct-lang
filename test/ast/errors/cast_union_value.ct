@@ -1,0 +1,11 @@
+/* SH-124: `(union U)` is a non-scalar cast target, just like a struct. */
+union U { int n; char c; };
+
+int main(void)
+{
+    union U u;
+    int x = 1;
+    u.n = x;
+    u = (union U)x;
+    return u.n;
+}

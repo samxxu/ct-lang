@@ -1,0 +1,7 @@
+/* SH-124: an unknown bare name is not an opaque C type in a cast; it needs a
+   type-table row or the include evidence of a standard header typedef. */
+int main(void)
+{
+    int n = 1;
+    return (NoSuchType)n;
+}

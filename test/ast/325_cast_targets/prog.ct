@@ -1,0 +1,48 @@
+/* 325 (SH-124): a cast target may be a scalar, a pointer, a function-pointer
+   typedef or an enum. The value-cast rule is unchanged for legal scalar
+   targets; only a non-scalar/unknown target is refused. */
+enum Color { RED, GREEN };
+typedef enum { LOW, HIGH } Level;
+typedef int (*BinOp)(int, int);
+typedef int Score;
+struct Point { int x; int y; };
+
+static int add(int a, int b)
+{
+    return a + b;
+}
+
+int main(void)
+{
+    int i = 3;
+    int *ip;
+    int arr[2];
+    char ch = 'A';
+    char *cp;
+    long widened;
+    unsigned long ul;
+    Score score;
+    enum Color c;
+    Level lv;
+    BinOp fp;
+    struct Point p;
+    struct Point *pp;
+
+    arr[0] = 7;
+    arr[1] = 8;
+    ip = &i;
+    cp = &ch;
+    widened = (long)i;
+    ul = (unsigned long)i;
+    score = (Score)4;
+    c = (enum Color)GREEN;
+    lv = (Level)HIGH;
+    fp = (BinOp)add;
+    p.x = 5;
+    p.y = 6;
+    pp = (struct Point *)&p;
+    printf("%d %c %ld %lu %d %d %d %d %d %d %d\n",
+           *ip, *cp, widened, ul, score, (int)c, (int)lv, fp(2, 3),
+           pp->x, pp->y, arr[(int)score - 3]);
+    return 0;
+}

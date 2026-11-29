@@ -1,0 +1,12 @@
+/* SH-124: a value cast to a struct tag has no C meaning (C99/C11 6.5.4);
+   the parser refuses it before an N_CAST exists. */
+struct S { int n; };
+
+int main(void)
+{
+    struct S s;
+    int x = 1;
+    s.n = x;
+    s = (struct S)x;
+    return s.n;
+}

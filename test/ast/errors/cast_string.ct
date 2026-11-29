@@ -1,0 +1,8 @@
+/* SH-124: `String` is an owning struct handle, not a scalar; `(String)v` used
+   to emit `(struct String)(v)`, which cc rejects. */
+int main(void)
+{
+    Str v = "x";
+    String t = (String)v;
+    return 0;
+}

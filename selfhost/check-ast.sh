@@ -5059,6 +5059,16 @@ for f in test/ast/errors/*.ct; do
     fi
 done
 
+# SH-124: a cast target is classified after the type reader -- scalar, pointer,
+# enum and function-pointer typedefs stay legal; struct/union/array/function and
+# unknown targets are refused at the cast's `(` in compile, check and
+# `check --types` alike, and a failed compile writes no `.c`.
+if sh test/ast/p124_cast.sh "$work/ct-ast" >"$work/p124.out" 2>"$work/p124.err"; then
+    ok "SH-124 cast targets (three entries agree, no artifact)"
+else
+    bad "SH-124 cast targets" "$(cat "$work/p124.out" "$work/p124.err" | head -12)"
+fi
+
 # Phase 37: signature mismatch is a hard error for build/check and a warning
 # for compile; the missing-method path stays a hard error (E37-1 / E37-2).
 if bash test/ast/p37_probe.sh "$work/ct-ast" >"$work/p37.out" 2>"$work/p37.err"; then

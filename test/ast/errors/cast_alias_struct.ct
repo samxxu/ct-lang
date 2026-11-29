@@ -1,0 +1,12 @@
+/* SH-124: a typedef of an untagged struct keeps its own spelling, so the
+   textual check must go through the symbol table's struct row. */
+typedef struct { int n; } Foo;
+
+int main(void)
+{
+    Foo f;
+    int x = 1;
+    f.n = x;
+    f = (Foo)x;
+    return f.n;
+}

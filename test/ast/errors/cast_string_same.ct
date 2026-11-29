@@ -1,0 +1,7 @@
+/* SH-124: `(String)String` names the same struct target with the type name as
+   the operand; the target arm rejects it before the operand is read. */
+int main(void)
+{
+    String t = (String)String;
+    return 0;
+}
