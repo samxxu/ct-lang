@@ -29,7 +29,53 @@
 | 语言项目完整性 | 4.0 | requirements/状态/生态/工具/贡献/安全都有；可再补一点平台/安装细节 |
 | 双语一致性 | 4.5 | 中英同为 260 行、同结构，check-docs 的 EN 链接通过 |
 
-## 1. P1：Hello World 还没用上 core `CharStr`
+## 1. 开篇：从“编译器实现摘要”改成“痛点 + 价值”
+
+当前 L6–12 的开篇是：
+
+> Ct 是一个 **source-to-source 编译器**：…… vtable、`_self` 强转……
+> `ct build` 默认以 `--check-level=error`…… Ct 自 v1.0 起不再自称 C 超集……
+
+它没有说错，但顺序和价值都不对：
+
+| 问题 | 后果 |
+| --- | --- |
+| 先讲“source-to-source”、vtable、`_self` | 读者先看到实现机制，不知道 Ct 为什么存在 |
+| 没列 C 的痛点 | 手写 vtable/函数指针/宏、字符串/数组带长度、所有权约定、返回码错误、tagged union + switch——这些才是 Ct 要解决的 |
+| 没写差异化 | 为什么不用 C++/Rust/Go？Ct 的答案是：不要求重写、无托管运行时/GC、生成可读 C、保留 C ABI 与渐进接入 |
+| 兼容防御占首屏 | “不自称 C 超集”很重要，但应放在兼容性段，不该挤掉第一句价值主张 |
+| 首段讲 `--check-level` 开关 | 这是 build 的配置细节，不是语言卖点；放 Quick Start/命令段更合适 |
+
+**建议把开篇改为下面四段（中文 README L6–12 替换）：**
+
+```text
+C 给你控制力，但抽象要手写 vtable / 函数指针 / 宏；字符串和数组要自己带长度；
+所有权靠约定，错误靠返回码，ADT / match 靠 tagged union + switch。
+C++ / Rust 能提供这些，却通常要求重写代码、引入托管运行时，或把工程锁进新的 ABI。
+
+Ct 选择在 C 之上补一层可读的抽象：trait / impl、泛型、ADT / match、
+String / Str、Box / Vec / Map、ref / out、Result / ? 与 defer / errdefer。
+它编译成普通 C——没有 VM、GC 或托管运行时；生成物可读、可调试，
+能直接链接现有 C 库，也能从一个文件开始逐步接入。
+
+它面向已有 C 工程、嵌入式和资源受限场景，以及希望保留 C ABI、
+又不想手写对象/错误/字符串样板的团队。
+
+Ct 不试图做 C 超集：C 的表达式、语句与类型核心按原语法透传，
+函数式宏、strict C 边界下的直接 #include 等明确不承诺；C 互操作走显式 shim/manifest。
+```
+
+要点：
+
+- **第一句讲痛点**，不要先讲“source-to-source”；
+- **第二段讲 Ct 给什么**（trait/泛型/ADT/String/句柄/错误），再讲“编译成普通 C”；
+- **第三段讲给谁**（已有 C 工程、嵌入式、保留 ABI）；
+- **兼容性放最后**，“不超集”不再是开篇第一印象；
+- 把 `ct build --check-level` 移到 Quick Start/命令段，首段不出现配置开关。
+
+英文 README 的对应段落同步重写；英文不是逐字翻译也可以，但四段语义顺序必须一致。
+
+## 2. P1：Hello World 还没用上 core `CharStr`
 
 当前首屏：
 
@@ -67,7 +113,7 @@ int main(void)
   std 0.21 删除；
 - 首屏无需 `ct get ct/std`，因为 `CharStr` 是内置层；std 留在 §6 生态段展示。
 
-## 2. P1：§8 兼容段仍是旧改名口径
+## 3. P1：§8 兼容段仍是旧改名口径
 
 当前 §8 写：
 
@@ -90,7 +136,7 @@ std 0.21 删除包内 CharStr。
 
 否则读者会以为 `CharStr` 仍是 std 包入口，且会遗漏 std 0.21 的删除窗口。
 
-## 3. P1：§3 字符串能力没有列 `CharStr`
+## 4. P1：§3 字符串能力没有列 `CharStr`
 
 §3 的“字符串”行只有：
 
@@ -108,7 +154,7 @@ print() / println() 零分配；NUL 与 len 两族语义分开
 
 并明确 `CharStr` 是 NUL 终止、`Str` 是按 `len` 写全字节。
 
-## 4. P2：其他小项
+## 5. P2：其他小项
 
 - README 260 行，略高于之前建议的 180–240，但已低于 G4 的 300 行上限；可接受。
 - 几处表格行很长（§3 的 capability 行），不影响正确性，但可读性一般。
@@ -116,7 +162,7 @@ print() / println() 零分配；NUL 与 len 两族语义分开
 - §1 的“ADT/match 见 §4.73；ADT 见 §18；kind 判别见 §6”略重复，可压缩成一句。
 - 英文 README 与中文结构一致；修改上述三处时需同步 `README.en.md`。
 
-## 5. 保留的优点
+## 6. 保留的优点
 
 1. **结构正确**：TOC、Quick Start 前移、Showcase 与 C 互操作分层。
 2. **样例纯 Ct 优先**：§4.1/4.2/4.3 不再先教 `char *`/shim/C 边界。
@@ -124,7 +170,7 @@ print() / println() 零分配；NUL 与 len 两族语义分开
 4. **贡献/安全入口**：§9 有 issue、邮件、门禁命令。
 5. **双语镜像**：260 行对齐，check-docs 的 EN 结构校验通过。
 
-## 6. 结论与建议顺序
+## 7. 结论与建议顺序
 
 1. 首屏 Hello World 改为 `"Hello, Ct!".println();`，`String` 版本移到 §4.1/所有权；
 2. §3 字符串行补 `core::CharStr`；
