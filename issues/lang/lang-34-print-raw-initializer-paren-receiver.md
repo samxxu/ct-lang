@@ -57,3 +57,102 @@ f10_paren.c:771:25: error: member reference base type 'char[6]' is not a structu
 - [LANG-32 §9/§10](lang-32-variadic-methods-and-print-template.md)（F10 四例已关闭；F13 为残余）
 - [2026-11-29-lang32-rev2.md](../../docs/reviews/2026-11-29-lang32-rev2.md) §2 F13、§6 未覆盖声明第 9 条
 - [D-035](../../docs/decisions/D-035.md) D2.7、§11 errata
+
+## 6 处置（DEV，2026-11-29；LANG-34 / REV F13）
+
+`{ … }` 初值按源文本保存（`N_RAW`）。`tmpl_raw_receiver` 只接受「字面量紧接
+`.print(` / `.println(`」，字面量外套冗余**分组**括号后文本形状对不上，
+compile / check 均放行并写出非法 C。本轮按 §4 选项 1 修：raw 扫描复用 F1
+（[Driver.h.ct](../../selfhost/ct-ast/tool/driver/Driver.h.ct):198-205 的
+`src_has_str_recv`）的分组剥离规则，不改 D-035 技术裁定，不排除该形态。
+front-matter 的 `status` 未动（保持 `open`，等 REV 复核；AGENTS §5.4）。
+
+| 项 | 值 |
+| --- | --- |
+| 红证 | `085c78a0`（父 `42b97d4d`，`test(lang32): LANG-34 红`） |
+| 实现 | `66544728`（`fix(lang32): LANG-34 …`；seed 同批、p88 live pin 同批） |
+| 修复落点 | `frontend/parse/Parser.h.ct` 的 `tmpl_raw_scan` |
+| 复现 | §6.1（baseline `42b97d4d`） |
+| 回归 | §6.2（`check-all: OK (8 hard gates green)` 等） |
+
+### 6.1 复现（baseline `42b97d4d`，compiler 由该提交的 seed 构建）
+
+```console
+$ ./.temp/ct-ast-base compile p1.ct -o p1.c   # rc 0，产物写入
+$ ./.temp/ct-ast-base check p1.ct             # rc 0
+$ grep -n 'a\[2\]' p1.c
+771:    int a[2] = { ("x {n}").println(), 2 };
+$ cc -Wall -Wextra -std=c99 p1.c
+p1.c:771:27: error: member reference base type 'char[6]' is not a structure or union
+```
+
+红证（`bash test/ast/lang32_t.sh ./.temp/ct-ast-base`，exit 6）：
+
+```console
+FAIL lang32t: LANG-34 l34_paren: compile=0/0 check=0/0
+FAIL lang32t: LANG-34 l34_paren2: compile=0/0 check=0/0
+FAIL lang32t: LANG-34 l34_desig: compile=0/0 check=0/0
+FAIL lang32t: LANG-34 l34_undef: compile=0/0 check=0/0
+FAIL lang32t: LANG-34 l34_plain: compile=0/0 check=0/0
+FAIL lang32t: LANG-34 l34_wscom: compile=0/0 check=0/0
+```
+
+`(("x {n}")).println()`、`{ .x = ("x {n}").println() }`、`{ ("x {nme}").println() }`、
+无占位的 `{ ("x").println(), 2 }`、空白/注释分隔的
+`{ ( /* c */ "x {n}" ) . println ( ), 2 }` 全部 rc 0 并写非法 C。同一批
+夹具里 `{ f(), 2 }`、`(f("x {n}")).println(`、`(n, "x {n}").println(` 保持绿
+（后两者是调用/逗号组，不是分组；raw 路径不展开普通方法调用属既有边界，本轮不扩大）。
+
+### 6.2 修复（`66544728`）
+
+- `tmpl_raw_scan` 改为单遍分组感知扫描：`last` 判定 `(` 是调用还是分组
+  （标识符/字面量/数字/`)`/`]` 之后为调用，`return`/`sizeof` 等关键字之后为分组），
+  `scall/ssig/slit` 三数组与 F1 同义；组内「恰好一个操作数且是字面量」才在组闭括号后
+  接受 `.print(` / `.println(`；
+- 空白/注释在扫描期跳过（注释里的字符串不再误报），字符/字符串字面量按词法跳过；
+- 诊断位置随分组链回传到字面量 `"`，每个值位置恰一条；raw 文本无占位也算
+  `void` print 的值位置（`{ ("x").println(), 2 }`）；非接收者的分组字面量不报；
+- 深度守卫 32 层：超出容量的开括号不误弹外层组；调用括号与逗号组仍不剥离。
+
+绿证（compiler 由本提交的 seed 构建）：五例 compile/check 均 rc 1、各恰一条
+D035-3b、列落 `"`、不写产物；`{ f(), 2 }` 编译并运行：
+
+```console
+$ ./.temp/ct-ast-l34 compile p1.ct -o p1.c; echo rc=$?
+p1.ct:1:43: error: a template print is a statement and does not produce a value
+ctc: 1 error(s) generated
+rc=1                      # p1.c 不存在；check 同 rc/同位置
+$ ./.temp/ct-ast-l34 compile p2.ct ...   # 1:44（双括号）
+$ ... p3.ct（designated）-> 2:50；p4.ct（{nme}）-> 1:32；p5.ct（无占位）-> 1:32
+$ bash test/ast/lang32_t.sh ./.temp/ct-ast-l34   -> lang32_t: OK (40 checks)
+```
+
+seed 同批重生成（`bootstrap/ct-ast/Parser.c` + `bootstrap/MANIFEST.sha256`）；
+p88 live pin 同批校准为发射 C `101271` 行（`Emitter.h.ct` 仍 1610）。
+
+### 6.3 回归与门禁（`66544728`）
+
+```console
+$ bash test/ast/lang32_r2.sh ./.temp/ct-ast-l34  -> lang32_r2: OK (20 checks)
+$ bash test/ast/lang32_t.sh  ./.temp/ct-ast-l34  -> lang32_t: OK (40 checks)
+$ bash test/ast/lang32_v.sh  ./.temp/ct-ast-l34  -> lang32_v: OK (22 checks)
+$ bash test/ast/lang33_charstr.sh ./.temp/ct-ast-l34 -> lang33_charstr: OK
+$ bash test/ast/p88_emit.sh ./.temp/ct-ast-l34   -> 85 corpus files byte-identical
+$ bash test/ast/p88_metrics.sh ./.temp/ct-ast-l34 -> 9 passed, 0 failed
+$ bash selfhost/check-seed.sh
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ TMPDIR=/tmp/... CT_C_BOUNDARY=allow bash selfhost/check-all.sh
+test/run: 4 passed, 0 failed
+== summary: 165 passed, 0 failed ==
+== summary: 1800 passed, 0 failed, 6 skipped ==
+check-warnings: 630 ok, 0 failed
+check-docs: OK (4078 relative links in 496 files, ...)
+check-goldens-ast: 25/25
+check-all: OK (8 hard gates green)
+```
+
+> 环境注：`check-all` 的 gate 12 与 harness 临时夹具需要
+> `CT_C_BOUNDARY=allow`（gate 脚本未内建；baseline `42b97d4d` 同口径复跑
+> `check-goldens-ast` 也是 20/25），且 `TMPDIR` 须在仓库外，否则
+> `c-boundary-wrap.sh` 会把 `.temp/` 下的夹具当仓内语料按 strict 判红。
+> 两者都与本修复无关，baseline 同样触发。
