@@ -8,10 +8,13 @@
  * `Str.shim.h` next to `Str.h.ct`, copies it into the product, and includes it
  * from a consumer's `.c` before the call sites.
  *
- * The five shared primitives are `ct_str_len`, `ct_str_write`,
- * `ct_str_println`, `ct_str_find_n` and `ct_str_compare_n`. The rest are the
- * migrated old-prefixed recipes under the `ct_` prefix (`ct_` is the family
- * already used by `ct_str_seq_len` / `ct_str_alloc` / `ct_str_view`).
+ * The print path is one kernel, `ct_str_emit` (a NUL-terminated format view,
+ * one `vfprintf`, an optional `'\n'`), plus the variadic `char *` adapter
+ * `ct_str_emit_cstr` the `.m.ct` recipe forwards to. The other shared
+ * primitives are `ct_str_len`, `ct_str_find_n` and `ct_str_compare_n`. The
+ * rest are the migrated old-prefixed recipes under the `ct_` prefix (`ct_` is
+ * the family already used by `ct_str_seq_len` / `ct_str_alloc` /
+ * `ct_str_view`).
  *
  * The file deliberately carries no POSIX feature macro and does not include
  * `<strings.h>`: `Str.h` may include it at any position, and glibc's
@@ -52,10 +55,7 @@
    position, and a header include is unaffected. */
 static int ct_str_len(const char *s) __attribute__((unused));
 static void ct_str_emit(const char *fmt, int n, va_list ap, int newline) __attribute__((unused));
-static void ct_str_write(const char *p, int n) __attribute__((unused));
-static void ct_str_println(const char *p, int n) __attribute__((unused));
-static void ct_str_print_cstr(const char *s) __attribute__((unused));
-static void ct_str_println_cstr(const char *s) __attribute__((unused));
+static void ct_str_emit_cstr(const char *s, int newline, ...) __attribute__((unused));
 static int ct_str_find_n(const char *s, int slen,
                                 const char *needle, int nlen, int from) __attribute__((unused));
 static int ct_str_compare_n(const char *a, int alen,
@@ -131,33 +131,19 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)
     if (newline) (void)fputc('\n', stdout);
 }
 
-/* D-036 D5.1: the shared byte-range primitives. `ct_str_len` is the migrated
-   old length recipe; the other four are new and the two C-string entry points
-   below are thin wrappers over the `_n` forms. */
-static inline void ct_str_write(const char *p, int n)
+/* LANG-35 S2: the `char *` variadic adapter. A `.m.ct` recipe cannot build a
+   `va_list`, so `CharStr.print` / `CharStr.println` forward their tail here;
+   the adapter measures the NUL-terminated receiver (`strlen`, through
+   `ct_str_len`) and hands the kernel the newline bit. `char *` needs no format
+   view of its own: `ct_str_emit` copies the measured range anyway, which is
+   also what truncates an embedded `\0` exactly like C `printf`. */
+static inline void ct_str_emit_cstr(const char *s, int newline, ...)
 {
-    if (!p || n <= 0) return;
-    (void)fwrite(p, 1, (size_t)n, stdout);
-}
+    va_list ap;
 
-static inline void ct_str_println(const char *p, int n)
-{
-    ct_str_write(p, n);
-    (void)fputc('\n', stdout);
-}
-
-/* NUL-terminated adapters for the `char *` methods. A `.m.ct` recipe can only
-   forward its own parameters, so `print()` / `println()` spell
-   `ct_str_write(s, ct_str_len(s))` through these two. They are CharStr
-   adapters, not additional shared primitives. */
-static inline void ct_str_print_cstr(const char *s)
-{
-    ct_str_write(s, ct_str_len(s));
-}
-
-static inline void ct_str_println_cstr(const char *s)
-{
-    ct_str_println(s, ct_str_len(s));
+    va_start(ap, newline);
+    ct_str_emit(s, ct_str_len(s), ap, newline);
+    va_end(ap);
 }
 
 /* First occurrence of `needle[0..nlen)` in `s[from..slen)`; -1 when absent.

@@ -131,20 +131,26 @@ impl Str {
         return p;
     }
 
-    /* LANG-30 / D-036 D6: write exactly `len` bytes to stdout through the
-       shared `ct_str_write` (defined in `Str.shim.h`). Zero allocation: the
-       view's own `ptr` is handed to the primitive, so no NUL copy and no
-       `cstr()`; an empty view writes nothing. The write result is ignored,
-       the same way `printf` ignores it (a distinct error exit is out of
-       scope for REQ-PRINT-1). */
-    pub void print() {
-        ct_str_write(self->ptr, self->len);
+    /* LANG-35 / C16: `print` is variadic and forwards C `printf` semantics.
+       The borrowed view supplies the format string as `ptr` + `len`; the
+       shared kernel `ct_str_emit` (defined in `Str.shim.h`) builds the
+       NUL-terminated view, calls `vfprintf` once and ignores the result the
+       same way `printf` does. Zero arguments are legal and print the view
+       itself (with `%` interpreted, exactly as C); the variadic tail is
+       unchecked and the responsibility of the caller (D035-W1). */
+    pub void print(...) {
+        va_list ap;
+        va_start(ap, self);
+        ct_str_emit(self->ptr, self->len, ap, 0);
+        va_end(ap);
     }
 
-    /* `print()` plus one '\n'. The newline is always written, including for
-       an empty view, so `println` has a fixed one-byte overhead. */
-    pub void println() {
-        ct_str_println(self->ptr, self->len);
+    /* `print()` plus one '\n'; only the newline bit differs. */
+    pub void println(...) {
+        va_list ap;
+        va_start(ap, self);
+        ct_str_emit(self->ptr, self->len, ap, 1);
+        va_end(ap);
     }
 
     /* A borrowed sub-view (no allocation). */

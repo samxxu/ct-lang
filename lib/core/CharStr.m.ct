@@ -53,8 +53,8 @@ pub trait CharStr {
     int parse_long_long(long long *out);
     int parse_unsigned_long(unsigned long *out);
     int parse_real(double *out);
-    void print();
-    void println();
+    void print(...);
+    void println(...);
 }
 
 map trait CharStr for type char * {
@@ -90,6 +90,6 @@ map trait CharStr for type char * {
     parse_long_long(s, out) -> ct_str_parse_long_long(s, out);
     parse_unsigned_long(s, out) -> ct_str_parse_unsigned_long(s, out);
     parse_real(s, out) -> ct_str_parse_real(s, out);
-    print(s) -> ct_str_print_cstr(s);
-    println(s) -> ct_str_println_cstr(s);
+    print(s, ...) -> ct_str_emit_cstr(s, 0, ...);
+    println(s, ...) -> ct_str_emit_cstr(s, 1, ...);
 }
