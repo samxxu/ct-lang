@@ -28,8 +28,7 @@ Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? �
 **Ct** 是一个 **source-to-source 编译器**：把带 trait 语法的 `.ct` 源文件翻译成可读的普通 C。
 vtable、`_self` 强转与清理样板由编译器生成，生成物命名契约稳定，可直接交给系统 C 编译器，也能和
 已有 C 库对接。`ct build` 默认以 `--check-level=error` 跑静态类型检查；`--check-level=warn` 只报
-`warning:`，`--check-level=off` 才静默。它不是 C 超集，边界见 §8；ADT / `match` 见 §4.73，教程见
-§18，`kind` 判别改写见 §6。
+`warning:`，`--check-level=off` 才静默。它不是 C 超集，边界见 §8；ADT/`match` 见 §4.73；ADT 见 §18（教程），`kind` 判别改写见 §6。
 
 | 在 C 里要手写 | 具体成本 | Ct 的对应 |
 | --- | --- | --- |
