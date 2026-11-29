@@ -79,6 +79,7 @@ build_case vec_node
 build_case map_node
 build_case vec_opt_str
 build_case vec_nested
+build_case json_tree
 
 compile_case vec_node
 compile_case map_node
