@@ -1,0 +1,16 @@
+/* LANG-36 S2 / J6 negative: the explicit user alias `b = a` stays a hard error,
+   and the diagnostic now names an executable fix (copy each owning field)
+   instead of the in-library "explicit protocol". */
+
+struct N { String s; }
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    N b = {};
+    b = a;
+    b.s.release();
+    a.s.release();
+    return 0;
+}

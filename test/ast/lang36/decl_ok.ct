@@ -1,0 +1,29 @@
+/* LANG-36 S2 positive side: the refused shape has an executable replacement --
+   initialise from a call result, or copy each owning field explicitly. This
+   fixture takes the second route and runs clean under AddressSanitizer. */
+
+struct N { String s; }
+
+N make(void)
+{
+    N n = {};
+    n.s = str_dup("made");
+    return n;
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    N a = {};
+    a.s = str_dup("x");
+    N b = {};
+    b.s = a.s.copy();
+    printf("copy=%d:%d\n", b.s.len(), b.s.refs());
+    b.s.release();
+    a.s.release();
+    N c = make();
+    printf("made=%d\n", c.s.len());
+    c.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

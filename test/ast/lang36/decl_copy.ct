@@ -1,0 +1,15 @@
+/* LANG-36 S2 / J5 negative: a declaration initialiser whose right-hand side is
+   a stored place is a whole-struct copy, exactly like `b = a`. It must be a
+   hard error (E-LANG-001), not a silent shallow copy (ASan use-after-free). */
+
+struct N { String s; }
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    b.s.release();
+    a.s.release();
+    return 0;
+}

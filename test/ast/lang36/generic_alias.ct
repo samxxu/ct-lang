@@ -1,0 +1,22 @@
+/* LANG-36 S2 boundary: only a built-in container instance's T / K / V-position
+   local is glue (SH-102). A concrete alias inside a user generic function is
+   still a user alias copy and stays a hard error. */
+
+struct N { String s; }
+
+T hold<T>(T v)
+{
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    b.s.release();
+    a.s.release();
+    return v;
+}
+
+int main(void)
+{
+    int n = hold<int>(1);
+    printf("%d\n", n);
+    return 0;
+}

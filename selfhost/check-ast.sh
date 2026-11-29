@@ -1259,6 +1259,16 @@ else
     bad "lang36/s1" "$(cat "$work/lang36s1.out" "$work/lang36s1.err" | head -12)"
 fi
 
+# LANG-36 S2: the declaration initialiser `N b = a;` is the same whole-struct
+# copy as `b = a` and must be a hard error (E-LANG-001); the alias text names
+# an executable fix, the built-in container exemption does not leak to user
+# generics, and the allowed replacement is ASan-clean.
+if bash test/ast/lang36_s2.sh "$work/ct-ast" >"$work/lang36s2.out" 2>"$work/lang36s2.err"; then
+    ok "lang36/s2 declaration-initialiser guard"
+else
+    bad "lang36/s2" "$(cat "$work/lang36s2.out" "$work/lang36s2.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
