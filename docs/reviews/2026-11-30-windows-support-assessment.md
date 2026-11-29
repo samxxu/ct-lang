@@ -6,7 +6,7 @@
 | 日期 | 2026-11-30 |
 | 席位 | REVIEW |
 | 对象 | `ct` 编译器、内置层 `lib/core`、`std` 包、安装/分发、测试/CI |
-| 结论 | **当前不支持 Windows**；按“MinGW 预览 → Beta → 生产级”三档，约 **4–6 / 10–14 / 16–22 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。 |
+| 结论 | **当前不支持 Windows**；按“MinGW 预览 → Beta → 生产级”三档，约 **4–6 / 10–14 / 16–22 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。**若首要目标是嵌入式硬件开发，先做 5–7 人周的 Windows-host/embedded 切片，而不是完整 Windows。** |
 | 说明 | 本轮是静态审计，没有 Windows 真机；估算按 1 名熟悉 C/构建的工程师计，误差约 ±30–50%。 |
 
 ## 0. 结论先行
@@ -202,7 +202,65 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 | MSVC `__attribute__` | 生成 C 不能编译 | MinGW 先；MSVC 用宏/`__declspec` 或接受不支持 |
 | 无 Windows CI | 未知回归 | 阶段 A 就加 windows runner，不等功能齐全 |
 
-## 5. 结论
+## 5. 硬件开发场景的优先级修正
+
+“C 硬件开发主要在 Windows”这个判断**大方向对，但不能一概而论**；要拆成“宿主平台”和“目标工具链”两件事。
+
+### 5.1 宿主平台：Windows 确实很重要
+
+在 MCU / 消费电子 / PCBA 这类硬件开发里，Windows 宿主占比很高：
+
+- 厂商 IDE 与调试链多为 Windows-first：Keil MDK、IAR EWARM、STM32CubeProgrammer、部分 Renesas/TI/NXP 工具；
+- 原理图/PCB 与实验室工具：Altium 是 Windows-only；逻辑分析仪、烧录器、串口工具的配套软件也常是 Windows；
+- 深圳的中小硬件团队、方案公司、供应链现场，Windows 笔记本 + 厂商 IDE 是常见工作台。
+
+**但没有公开的深圳细分统计**，不能把“常见”写成“几乎全是”。嵌入式 Linux/BSP、Yocto/Buildroot、网络/存储/机器人/车载团队大量使用 Linux；CI 和量产构建服务器通常是 Linux。KiCad 等 EDA 也跨平台。更准确的说法是：
+
+> **Windows 是 MCU/厂商 IDE 的主要宿主；Linux 是嵌入式 Linux/BSP 与 CI 的主要宿主；深圳中小硬件团队 Windows 占比高，但大团队/系统团队是混合环境。**
+
+### 5.2 对 Ct 的含义：Windows 宿主 ≠ 完整 Windows std
+
+硬件开发者对 Ct 的第一需求通常不是 `ct get`/`std::net`，而是：
+
+1. `ct.exe` 能在 Windows 上跑；
+2. `ct compile hello.ct -o hello.c` 产出可读 C；
+3. 把 C 放进 Keil/IAR/STM32Cube/ESP-IDF 或 `arm-none-eabi-gcc` 工程；
+4. 生成 C 不依赖 POSIX/hosted libc，能进 `--freestanding`/裸机工程；
+5. 调试、烧录、探针仍由厂商 IDE 负责，Ct 不接管。
+
+这比“把整个 std 的 POSIX 后端搬到 Windows”小得多。**如果目标是硬件开发，应该先做 Windows-host/embedded 切片，而不是先做 16–22 人周的完整 Windows。**
+
+### 5.3 建议的嵌入式 Windows 切片
+
+| 步 | 内容 | 估算 |
+| --- | --- | ---: |
+| E0 | Windows + MinGW-w64 构建 `ct.exe`；`ct compile` 输出 C；`arm-none-eabi-gcc` 编译运行一个 hello/trait 样例 | **5–7 人周** |
+| E1 | Keil MDK（AC6/Clang）与 IAR 的 C99/扩展兼容矩阵；不要求 `ct build` 直接调厂商 linker，先用 `ct compile` + IDE 工程 | **+2–3 人周** |
+| E2 | `--freestanding`/裸机样例、启动文件/linker、无 libc/POSIX 假设；复用 `test/baremetal-qemu` / `test/baremetal-renode` 的探针 | **+2–4 人周** |
+| E3 | Windows 安装器/PowerShell 快速开始；仅覆盖 `ct compile` + 样例，不承诺 `ct get`/std | **+1–2 人周** |
+
+**合计：嵌入式 Windows 预览约 8–12 人周**；如果只支持 `arm-none-eabi-gcc` + `ct compile`，可压到 **5–7 人周**。完整 Windows（包管理、std、net、全量 CI）仍是 **16–22 人周**。
+
+### 5.4 厂商工具链的具体风险
+
+- **Keil AC6** 基于 Clang，通常能接受 C99 与多数 GNU `__attribute__`；AC5 更旧，需实测；
+- **IAR ICCARM** 的 C99/扩展支持与 `__attribute__` 子集不同，不能假设与 GCC 等价；
+- 生成 C 的 `_Atomic` 是 C11；老 AC5/IAR 可能不支持，原子特性需要降级或显式报错；
+- 裸机没有 `fwrite`/`stdout`/`malloc` 的宿主语义，`print`/`String` 需要 retarget 或明确不支持；
+- `ct build` 当前调宿主 `cc` 并拼 POSIX 参数；嵌入式应先走 `ct compile`，不要把“能在 Windows 上 `ct build` PC 程序”误当成“能直接生成 Keil 工程”。
+
+### 5.5 优先级建议
+
+如果资源有限，按这个顺序：
+
+1. **Windows 宿主 + `ct compile` + `arm-none-eabi-gcc`**（5–7 周）；
+2. **Keil/IAR 兼容矩阵 + 裸机样例**（+4–7 周）；
+3. **Windows 安装器/文档**（+1–2 周）；
+4. **再考虑** `ct get`、完整 std、`net`、全量 Windows CI（剩余 8–12 周）。
+
+**结论：** 对“C 硬件开发”这个市场，Windows 优先级确实应高于通用桌面；但正确的第一刀是 **Windows 宿主 + 嵌入式 C 输出**，不是先把整个 POSIX std 搬到 Windows。深圳的 Windows 占比高这个方向成立，但不应作为“所有硬件开发都在 Windows”的绝对判断。
+
+## 6. 结论
 
 - **当前 Windows 支持度：0（未支持）**；代码、安装、CI、分发都没有 Windows 路径。
 - **最小可用预览**：约 **4–6 人周**（MinGW + Git Bash，功能子集）。
