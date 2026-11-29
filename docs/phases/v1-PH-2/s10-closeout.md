@@ -353,7 +353,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ✅ | DEV / REV / EDITOR | ADR `D-035` **无条件签收**（`3dea6723`）；S1–S4 全部落地（S1 `51b5f96e`/`026589ca`、S2 `80fd48b3`/`9ed33ebe`、S3 `fd61ae0d`/`b3bfd71e`、S4 `87513d33`）；REV 两轮（`4f6da485`、`a0a56661`）判 F1–F10 关闭、S1–S4 `verified`；[LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) 已 `verified`；残余 F13 另立 [LANG-34](../../../issues/lang/lang-34-print-raw-initializer-paren-receiver.md)（P3，不阻断） |
 | C16 | 三种字符串类型 `print()` / `println()` 统一为**变参 + 系统 IO 透传**：**LANG-35** | ⛔ | DEV / REV | 所有者 2026-11-29 裁定 `String` / `Str` / `CharStr` 三者签名都是变参、行为完全一致、底层走 `vfprintf(stdout, …)` 一份实现；见 [LANG-35](../../../issues/lang/lang-35-unified-variadic-print.md) |
 | C17 | 文档样例中的旧 std API（`checkEqInt` / `readFile` / `codepointCount` / `toLower` / `toInt` / `nowMs`）：**DOC-109** | ⛔ | DEV / REV | 评审 [2026-11-29-non-snake-samples-review](../../reviews/2026-11-29-non-snake-samples-review.md)：tutorial 中英两版照抄会编译失败；P0 随 tag 发布，必须修 |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | **需重出**：`68ee9a0d…` 是 C16 之前的产物；C16 改动 `lib/core` 后必须再从最终源码出一次并回填卡 §7.3/§11 |tr 通过 |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `68ee9a0d…`（2,219,405 B，13 个 lib/core 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/模板 `%s`/`Str "50%"` 通过 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（`54b47aef`，领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
@@ -361,7 +361,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 **当前缺口结论（2026-11-29）**：C14 已由 REV 复核通过（LANG-33 `verified`）；D2（推送）已 ✅；
 硬阻塞为 **C16（LANG-35，三类型 `print`/`println` 变参 + 系统 IO 透传）、C17（DOC-109，文档旧 std API）、D1（C16/C17 后重出 dist）、D3（所有者手工 tag）**；
 C7–C15 已闭；B6（CI 首绿）为 🟡。所有者 2026-11-29 三次追加（C14、C15、C16）都进 1.2，
-因此 `68ee9a0d…`（2,219,405 B）是 C16 之前的中间产物。
+C16 后已从最终源码重出，当前 `68ee9a0d…`（2,219,405 B）。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
