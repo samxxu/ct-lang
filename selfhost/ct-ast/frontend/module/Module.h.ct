@@ -489,7 +489,8 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
             if (self->units[uu->depu[i]].is_map) continue;
             if (ct_shell_inc(unit, LINC_C_POST, tool::sh::ct_scratch_fmt(
                                  "#include \"%s.h\"",
-                                 uu->dep + (size_t)i * MAX_TEXT)) != 0)
+                                 strcmp(self->units[uu->depu[i]].base, "String") == 0
+                                     ? "String_" : self->units[uu->depu[i]].base)) != 0)
                 return 1;
         }
         if (ct_shell_add_layer_headers(self, unit, LINC_C_POST) != 0) return 1;
@@ -525,7 +526,8 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
         if (self->units[uu->depu[i]].is_map) continue;
         if (ct_shell_inc(unit, LINC_H_POST, tool::sh::ct_scratch_fmt(
                              "#include \"%s.h\"",
-                             uu->dep + (size_t)i * MAX_TEXT)) != 0)
+                             strcmp(self->units[uu->depu[i]].base, "String") == 0
+                                 ? "String_" : self->units[uu->depu[i]].base)) != 0)
             return 1;
     }
     if (uu->ndep > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;

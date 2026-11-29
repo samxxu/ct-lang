@@ -3717,7 +3717,7 @@ static int ct_shell_plan_add_includes(struct frontend_module_Module * self, int 
             if (self->units[uu->depu[i]].is_map) {
                 continue;
             }
-            if (ct_shell_inc(unit, LINC_C_POST, tool_sh_ct_scratch_fmt("#include \"%s.h\"", (uu->dep + ((size_t)(i) * MAX_TEXT)))) != 0) {
+            if (ct_shell_inc(unit, LINC_C_POST, tool_sh_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(self->units[uu->depu[i]].base, "String") == 0) ? "String_" : self->units[uu->depu[i]].base))) != 0) {
                 return 1;
             }
         }
@@ -3768,7 +3768,7 @@ static int ct_shell_plan_add_includes(struct frontend_module_Module * self, int 
         if (self->units[uu->depu[i]].is_map) {
             continue;
         }
-        if (ct_shell_inc(unit, LINC_H_POST, tool_sh_ct_scratch_fmt("#include \"%s.h\"", (uu->dep + ((size_t)(i) * MAX_TEXT)))) != 0) {
+        if (ct_shell_inc(unit, LINC_H_POST, tool_sh_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(self->units[uu->depu[i]].base, "String") == 0) ? "String_" : self->units[uu->depu[i]].base))) != 0) {
             return 1;
         }
     }
