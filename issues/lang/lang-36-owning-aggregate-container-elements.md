@@ -11,6 +11,7 @@
 | 负责人 | ARCH（定 move 口径）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定：“不要排期到 1.3，在 1.2 中完成。这本来就是原先的欠账。” 落地代价：编译器 / seed 重生成、8 门 + seed + goldens、`p85` / `p88` 重钉、dist 重出（D1 重新打开） |
 | 关联 | [LANG-28](lang-28-json-tree-b.md) 验收第 1 条（`Vec<JsonNode>` / `Map<String,JsonNode>` 可编译）当前不满足；`D-013` / `D-015` 的所有权口径不改 |
+| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；逐片证据见 §7 |
 
 ## 1 问题（两半同源）
 
@@ -115,3 +116,166 @@ int main(void) {
   `cebf79e9…` 失效，D1 必须在本卡之后再跑一次；
 - 若采用编译器方案，`bootstrap/` 与 `p85` / `p88` pin 必须同批重生成，收口口径沿用 LANG-35 §7.6；
 - 本卡不改 v1.2.0 版本号、不改 D-013 / D-015、不改用户别名硬错。
+
+## 7 处置（DEV，2026-11-30；S1 → S2 → S3，v1.2.0 tag 前）
+
+### 7.1 提交表（`issue/lang36`，起点 `47593381`）
+
+| 片 | 红证提交 | 实现提交 | 交付 |
+| --- | --- | --- | --- |
+| S1 误报 | `48e9477d` `test(ct-ast): LANG-36 S1 红` | `63c4fcdc` `fix(ct-ast): LANG-36 S1 …` | 守卫豁免（仅内置 Vec/Map 的 `T`/`K`/`V` 位置）+ 字段级元素 glue + 嵌套实例布局；`bootstrap/` 与 p88 pin 同批 |
+| S2 漏报 | `969c3b7d` `test(ct-ast): LANG-36 S2 红` | `0eb0202c` `fix(ct-ast): LANG-36 S2 …` | 声明初始化硬错 + `E-LANG-001` 登记 + 可执行文案；`bootstrap/` 与 p88 pin 同批 |
+| S3 夹具/文档 | —（探针在 S1/S2 提交内） | 本提交 | spec §4.52.1 / §4.70、`lib/core/README` 中英、本处置段；探针基础设施 `b34cb523` |
+
+### 7.2 S1 误报：红 → 绿
+
+红证 baseline `47593381`（S1 实现前）：
+
+```console
+$ bash test/ast/lang36_s1.sh <baseline ct-ast>
+FAIL lang36-s1: vec_node build
+FAIL lang36-s1: map_node build
+FAIL lang36-s1: vec_opt_str build
+FAIL lang36-s1: vec_node compile
+FAIL lang36-s1: map_node compile
+FAIL lang36-s1: vec_opt_str compile
+  ok    lang36/json_tree compile
+  ok    lang36/json_tree.c compiles
+lang36_s1: 2 passed, 6 failed          # exit 1
+```
+
+失败原文：`error: whole-struct assignment would shallow-copy its owning String
+field; assign the field individually or use an explicit protocol`，位置落在
+`lib/core/Vec.h.ct` 的 `z = d[self->h->len];`（与 `Map.from` 的
+`old = e[hit].value;`）。
+
+实现（与 §2 S1 候选 1 / SH-102 一致）：
+
+- `sb_struct_assign_check` 只对**内置 `Vec` / `Map` 实例体内**的 `T` / `K` / `V`
+  位置局部豁免（`sb_container_glue_body` 看实例名 `Vec_*` / `Map_*`）；用户泛型
+  实例与具体类型别名不放行。
+- **关键补充（与 §1.3 的假设不同）**：实测 plain struct 没有自动生成的
+  `Node_retain` / `Node_release`；`elem_has_life` 只认用户声明的
+  `retain`/`release` 对或 ADT/容器/String 协议。只豁免守卫会让 push/pop 变成
+  **静默浅拷贝**（比现状更危险），所以同时让编译器按字段生成元素胶水：
+  `elem_type_owns` / `elem_field_owns` 判定，`elem_emit_life_at` 递归发射
+  逐字段 retain / release（`String`、按值容器、`Box`、owning ADT、嵌套聚合体）；
+  元素自带协议时仍绑定用户的那一对。
+- `Option<String>` 这类嵌套实例作元素时，`inst_arg_foreign` 让容器实例随命名
+  单元发射，`ct build` 不再对不完整类型发射函数体。
+
+绿证（S1 实现后）：
+
+```console
+$ bash test/ast/lang36_s1.sh <new ct-ast>
+  ok    lang36/vec_node build
+  ok    lang36/map_node build
+  ok    lang36/vec_opt_str build
+  ok    lang36/vec_node compile
+  ok    lang36/map_node compile
+  ok    lang36/vec_opt_str compile
+  ok    lang36/json_tree compile
+  ok    lang36/json_tree.c compiles
+lang36_s1: 8 passed, 0 failed
+```
+
+夹具逐条对应 J1–J4/J7：`Vec<Node>` / `Map<String,Node>` 的声明、`push`（含
+`push(make())`）、`pop`、`set`、`get` / `at`、`foreach`、`put` / `get` /
+`remove` / `entry` 取值逐字节正确；`release()` 后 `ct_str_live_count()` 回到
+基线（`live=0`，含 `Vec<Option<String>>`）；递归
+`Vec<JsonNode>` / `Map<String,JsonNode>` 的生成 C 通过 `cc -c`。
+
+### 7.3 S2 漏报：红 → 绿
+
+红证 baseline `63c4fcdc`（S2 实现前）：
+
+```console
+$ bash test/ast/lang36_s2.sh <ct>
+FAIL lang36-s2: decl_copy (declaration initialiser)
+FAIL lang36-s2: assign_copy (explicit alias assignment)
+FAIL lang36-s2: assign_copy text
+FAIL lang36-s2: generic_alias (concrete alias inside a user generic)
+  ok    lang36/decl_ok is ASan-clean
+lang36_s2: 1 passed, 4 failed          # exit 1
+```
+
+`decl_copy.ct` 在基线编译器的 ASan 产物上实测：
+
+```
+ERROR: AddressSanitizer: heap-use-after-free ... READ of size 4
+    #0 ... in String_release String.h.ct:224
+    #1 ... in main decl_copy.ct:21
+freed by thread T0 here:
+    #1 ... in String_release String.h.ct:230
+    #2 ... in main decl_copy.ct:20
+```
+
+实现（§2 S2 的“硬错”分支，改动最小）：
+
+- 新增 `sb_struct_decl_check`：声明初始化 `N b = a;` 与 `N_ASSIGN` 同一判定，
+  并覆盖 `for` 初始化器的每个 declarator；同一豁免边界（仅内置 Vec/Map 的
+  类型参数位置）。
+- 新诊断码 `E-LANG-001`，同批登记 `docs/diagnostics/codes.md` /
+  `codes.en.md`，`Diag.h.ct` 把赋值与声明两种文案映射到同一码。
+- 文案可执行：赋值为
+  `whole-struct assignment would shallow-copy its owning String field; copy each
+  owning field explicitly (for example dst.s = src.s.copy())`；声明为
+  `whole-struct declaration initialiser would shallow-copy …`。不再出现
+  “explicit protocol”。
+
+绿证：
+
+```console
+$ bash test/ast/lang36_s2.sh <new ct-ast>
+  ok    lang36/decl_copy rejected
+  ok    lang36/assign_copy rejected
+  ok    lang36/alias text is executable
+  ok    lang36/generic_alias rejected
+  ok    lang36/decl_ok is ASan-clean
+lang36_s2: 5 passed, 0 failed
+```
+
+`decl_ok.ct` 走“调用结果初始化 + `a.s.copy()` 逐字段复制”，ASan 无报告；
+`b = a` 与用户泛型里的具体别名仍硬错，满足 J5 / J6 与 §3“不改用户别名规则”。
+
+### 7.4 S3 夹具与文档
+
+- 夹具：`test/ast/lang36/` 8 个（`vec_node` / `map_node` / `vec_opt_str` /
+  `json_tree` / `decl_copy` / `assign_copy` / `decl_ok` / `generic_alias`），
+  探针 `test/ast/lang36_s1.sh`（8 checks）与 `test/ast/lang36_s2.sh`
+  （5 checks）接入 `check-ast`。
+- 文档：spec §4.52.1 增加“聚合体元素（LANG-36）”支持面与 move 边界；
+  §4.70 的复制/retain 段补元素 glue 与 `E-LANG-001`；`lib/core/README` 中英
+  同步“聚合体元素”与取用契约；错误文案改为可执行的逐字段复制。
+- 不改 `D-013` / `D-015`，不改版本号、不打 tag（所有者 D3）。
+
+### 7.5 门禁（最终树，2026-11-30）
+
+| 门 | 结果 |
+| --- | --- |
+| `selfhost/check-all.sh` | `check-all: OK (8 hard gates green)` |
+| gate 1 `test/run.sh` | 4 passed, 0 failed |
+| gate 8 `check-ast.sh` | `1803 passed, 0 failed, 6 skipped`；含 `lang36/s1`、`lang36/s2` |
+| 3 轮不动点 | `CT_FIXPOINT_ROUNDS=3 bash selfhost/check-ast.sh --fixpoint-only <ct>` → `fixpoint: 3 rounds byte-identical` |
+| gate 9 `check-warnings.sh` | `630 ok, 0 failed` |
+| gate 12 goldens | `check-goldens-ast: 25/25` |
+| gate 13 seed | `check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| gate 11 docs | `check-docs: OK (… 48 diagnostic code(s) …)`；`--selftest` OK（16 cases） |
+| `p85` / `p88` pin | `p88_metrics: 9 passed, 0 failed`；`emitted_after` 101379 → 101618（S1）→ 101667（S2）；p85 inventory / m0 按 PH-85 快照仍绿 |
+| `tools/check.sh g1` / `g6` / `g8` | 全 OK |
+| 计数 | 诊断码 47 → 48；check-ast 1801 → 1803 checks；种子 73 `.c` + 75 `.h` |
+
+### 7.6 未覆盖与边界（登记，不阻断本卡判据）
+
+1. `Vec<JsonNode>` / `Map<String,JsonNode>` 的 **`ct build` 模式**仍受模块布局
+   限制（非泛型 ADT 元素实例的布局/实例体归属未在本卡处理）；本卡只承诺
+   LANG-28 验收第 1 条“生成 C 可编译”，compile 模式已绿（探针
+   `json_tree`）。若后续需要 build 模式，按“ADT 元素实例布局”单独立卡。
+2. “临时 owning 实参在调用后不释放”是既有行为（评估 §4 已单列）；S3 的泄漏
+   断言按“不新增泄漏”口径取基线，`push(make())` 只断言取值正确。
+3. `Option.release()` 仍是 no-op（D34-8 的按值载荷口径，本卡不改 D-013 /
+   D-015）；容器胶水按字段接管 Some 载荷的引用，容器外的源 `Option` 仍需作者
+   按字段释放（与 `String` 的显式协议一致，`vec_opt_str` 夹具即此写法）。
+4. 元素类型声明了自己的 `retain` / `release` 对时，容器绑定该对；元素内部的
+   显式 `impl Drop` 不在字段级 glue 的覆盖内（需要时按“元素类型自带协议”写
+   `retain`/`release`）。

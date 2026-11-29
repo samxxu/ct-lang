@@ -150,6 +150,14 @@ pub trait Handback { void handback(); }
 - **不自动析构（容器自身）**：`Vec` / `Map` 模板本身不 `use Drop`，不会因为一次拷贝就先释放；宿主
   struct 声明 `use Drop` 且无显式 `impl Drop` 时，字段胶水按 LANG-27 调用该字段的 `release()`
   级联释放元素。`own` / `borrow` 不能进容器。
+- **聚合体元素（LANG-36）**：元素类型可以是含 owning 字段的按值聚合体——`String` / `U16String`
+  字段、按值容器 / `Box` / owning ADT / 嵌套同类聚合体，`Option<String>` 这类普通泛型 struct
+  实例同样适用。元素类型自己声明了 `retain` / `release` 对时容器胶水绑定该对；没有时编译器按
+  字段生成 `<Inst>__elem_retain` / `<Inst>__elem_release`。`push` / `set` / `put` retain，
+  `pop` 把容器那一份引用交给调用方（调用方负责 release），`get` / `at` / `entry` / `foreach`
+  是借用（不得 release），`release()` 逐元素释放。用户整结构拷贝仍是硬错 `E-LANG-001`
+  （`b = a` 与声明初始化 `N b = a` 都一样；唯一豁免是内置 `Vec` / `Map` 实例体内的
+  `T` / `K` / `V` 位置局部，用户泛型实例不豁免）。
 - **`Map` 插入序**：紧凑 entries + 删除左移；扩容不改顺序，golden 稳定。
 - **`Map` 键**：白名单 `int` / `long` / `char *` / `Str`，由编译器在类型实参处强制（L29-8 / L47-1）。
   `int` / `long` 按键的字节比较，`char *` 走 `strcmp`，`Str` 按 `len` 加 `memcmp` 比较恰好那么多
@@ -163,8 +171,8 @@ pub trait Handback { void handback(); }
   并行入口是 `Vec::has(i)`、`Vec::at(i) -> T *` 与 `Map::has(k)`（`int` / `char *` / `Str` 三份
   键实现都补）。`has` 只回答「在不在」，`at` 未命中返回 `0`、命中返回**借用指针**——不复制元素、
   不增加引用（D50-2/D50-3）。借用指针在容器被修改或 `release` 后失效，调用方**不得 release**
-  它；容器只认元素自己的 `retain`/`release` 协议，`release` 只释放容器自己持有的引用，不做
-  额外的递归释放。
+  它；容器优先走元素自己的 `retain`/`release` 协议，元素没有该对时由编译器按字段生成胶水，
+  `release` 只释放容器自己持有的引用，不做额外的递归释放。
 - **`Map::entry(i)`**：按**插入序**返回第 `i` 个条目，`O(1)`；返回值是 `MapEntry<K,V>` 的
   **借用视图**（不 retain；容器被修改或 `release` 后失效，**不得 `release`**）；越界或空 Map
   返回零条目（`key` / `value` 均为零值），不 abort。它与按键的 `get(k)` / `at(k)` 不同；

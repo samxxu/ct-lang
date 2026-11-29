@@ -151,6 +151,17 @@ names and are not renamed because of that clause; the reserved-name exemption wa
   not `use Drop` and will not free on a single copy; when a host struct declares `use Drop` with
   no explicit `impl Drop`, the field glue calls that field's `release()` per LANG-27 and releases
   elements cascadingly. `own` / `borrow` cannot go into containers.
+- **Aggregate elements (LANG-36)**: an element type may be a by-value aggregate carrying owning
+  fields — `String` / `U16String` fields, by-value containers / `Box` / owning ADTs / nested
+  aggregates of the same kind; ordinary generic struct instances such as `Option<String>` apply
+  too. When the element type declares its own `retain` / `release` pair the container glue binds
+  to it; otherwise the compiler writes `<Inst>__elem_retain` / `<Inst>__elem_release` field by
+  field. `push` / `set` / `put` retain, `pop` hands the container's own reference to the caller
+  (the caller releases it), `get` / `at` / `entry` / `foreach` are borrows (do not release), and
+  `release()` releases every element. Copying a whole struct as an alias is still a hard error
+  `E-LANG-001` (both `b = a` and the declaration initialiser `N b = a`; the only exemption is a
+  `T` / `K` / `V`-position local inside a built-in `Vec` / `Map` instance, never a user generic
+  instance).
 - **`Map` insertion order**: compact entries + left-shift on removal; growth does not change the
   order, so goldens are stable.
 - **`Map` keys**: the allowlist is `int` / `long` / `char *` / `Str`, enforced by the compiler at
@@ -171,9 +182,9 @@ names and are not renamed because of that clause; the reserved-name exemption wa
   `char *` / `Str`). `has` answers only "is it there", `at` returns `0` on a miss and a
   **borrow pointer** on a hit — it copies no element and adds no reference (D50-2/D50-3). The
   borrow pointer becomes invalid after the container is modified or `release`d, and the caller
-  **must not release** it; the container recognises only the element's own `retain`/`release`
-  protocol, and `release` frees only the container's own reference, with no extra recursive
-  release.
+  **must not release** it; the container prefers the element's own `retain`/`release` protocol and
+  the compiler writes field-wise glue when the element states no such pair, and `release` frees
+  only the container's own reference, with no extra recursive release.
 - **`Map::entry(i)`**: returns the i-th entry in **insertion order** in `O(1)`; the result is a
   **borrow view** of `MapEntry<K,V>` (no retain; invalidated after the container is modified or
   `release`d, and it **must not be released**); an out-of-range index or an empty map returns a

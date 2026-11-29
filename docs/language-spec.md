@@ -2768,6 +2768,20 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 `release` 后失效，不得 `release`）；越界或空 Map 返回零条目，不 abort。它与按键的 `get(k)` /
 `at(k)` 不同；`Vec` 侧对应 `get(i)` 值 / `at(i)` 指针。
 
+**聚合体元素（LANG-36）**：`T` / `K` / `V` 是含 owning 字段的按值聚合体时，容器照常实例化并可用：
+
+- 支持面：`struct` 字段含 `String` / `U16String`，或含按值容器 / `Box` / owning ADT / 嵌套同类
+  聚合体；`Option<String>` 这类普通泛型 struct 实例同样适用。指针字段不拥有；数组字段留给显式
+  `Drop` 体。
+- 生命周期：元素类型声明了自己的 `retain` / `release` 对时，元素胶水绑定该对；没有时编译器按
+  字段生成 `<Inst>__elem_retain` / `<Inst>__elem_release`。`push` / `set` / `put` retain，
+  `pop` 把容器自己那一份引用交给调用方（调用方负责 `release`），`get` / `at` / `entry` /
+  `foreach` 是借用（不得 `release`），`release()` 逐元素释放。
+- 别名边界：用户整结构拷贝仍是硬错 `E-LANG-001`——`b = a` 与声明初始化 `N b = a` 都拒绝；
+  唯一豁免是内置 `Vec` / `Map` 实例体内的 `T` / `K` / `V` 位置局部（SH-102 的容器 glue 协议），
+  用户泛型实例不豁免。可执行替代：从调用结果初始化（移交），或逐字段显式复制
+  （`dst.s = src.s.copy()`）。
+
 ## 4.53 可选类型检查 `ct check --types`（Phase 32）
 
 - **开关（v1-PH-2 S7 起默认）**：三类粗粒度类型校验——声明初值 / 赋值（含 `into` 块里的
@@ -3271,7 +3285,9 @@ parse("ab", n);  /* 调用点不写 out */
   byte by byte or use cstr() at the C boundary`）。`cstr()` 是唯一 C 边界出口，返回独立的
   NUL 结尾副本，调用方负责 `free`。`.ptr` 是实现字段，用户读写一律硬错。
 - **复制 / retain**：显式协议 `copy()` / `retain()`（共享缓冲、`refs + 1`）与 `release()`
-  （`refs - 1`，归零时释放）；`Vec` / `Map` 插入按容器元素 glue 自动 `retain`。
+  （`refs - 1`，归零时释放）；`Vec` / `Map` 插入按容器元素 glue 自动 `retain`。含 owning 字段
+  的按值聚合体可作元素（LANG-36，§4.52.1）：元素类型没有自己的 `retain` / `release` 对时，
+  编译器按字段生成元素胶水；用户整结构拷贝 `b = a` 与 `N b = a` 仍是硬错 `E-LANG-001`。
   D-013 §3 的自动半部自 v0.80.1（SH-102）起生效：按值传参在入口 `retain`、由被调方在所有
   出口 `release`；字段赋值与非局部 owning `return` `retain`；局部句柄 `return` 按 move；
   重新赋值先 `retain` 右值再 `release` 旧值；作用域结束释放 owning 局部。局部绑定若是借用
