@@ -6,7 +6,7 @@
 | 日期 | 2026-11-30 |
 | 席位 | REVIEW |
 | 对象 | `ct` 编译器、内置层 `lib/core`、`std` 包、安装/分发、测试/CI |
-| 结论 | **当前不支持 Windows**；按“MinGW 预览 → Beta → 生产级”三档，约 **4–6 / 12–16 / 18–24 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。**若首要目标是嵌入式硬件开发，先做 5–7 人周的 Windows-host/embedded 切片，而不是完整 Windows；但 strict 模式下 std 缺口是通用 Windows 的硬门槛。** |
+| 结论 | **当前不支持 Windows**；按“MinGW spike → 预览 → Beta → 生产级”四档，约 **4–6 / 7–10 / 14–18 / 20–26 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。**包管理器 `ct get` / `ct install` 是基本能力，不进入“可选后置”；strict 模式下 std 缺口同样是通用 Windows 的硬门槛。** |
 | 说明 | 本轮是静态审计，没有 Windows 真机；估算按 1 名熟悉 C/构建的工程师计，误差约 ±30–50%。 |
 
 ## 0. 结论先行
@@ -21,9 +21,10 @@ Windows 不是“改几个路径分隔符”就能支持的项目。当前有三
 
 | 档 | 范围 | 估算（1 人） | 适合 |
 | --- | --- | ---: | --- |
-| **A 预览** | Windows 11 + MinGW-w64 + MSYS2/Git Bash；`ct` 能从 seed 构建；`ct build` hello / trait / ADT；不要求包管理器和完整 std | **4–6 人周** | 内部验证、早期用户 |
-| **B Beta** | A + PowerShell 安装器 + `ct get` 基本可用 + `std` 的 fs/io/env/time/errno 最小 strict 集 + Windows CI smoke | **12–16 人周** | 公开 Beta |
-| **C 生产级** | B + 完整 `check-all`/golden/安装/分发 + `std` 全面（含 process/net/wchar/locale）+ 文档/支持矩阵 | **18–24 人周** | 正式支持 |
+| **S 编译器 spike** | Windows 11 + MinGW-w64 + MSYS2/Git Bash；能从 seed 构建 `ct.exe`；`ct build` hello / trait / ADT；**不含包管理器/std，不是公开支持承诺** | **4–6 人周** | 内部可行性验证 |
+| **A 预览** | S + `ct get` / `ct install` 基本可用（git.exe、store、lock、离线 install）+ PowerShell 安装器；不要求完整 std | **7–10 人周** | 早期公开预览 |
+| **B Beta** | A + `std` 的 fs/io/env/time/errno 最小 strict 集 + Windows CI smoke + 文档 | **14–18 人周** | 公开 Beta |
+| **C 生产级** | B + 完整 `check-all`/golden/安装/分发 + `std` 全面（含 process/net/wchar/locale）+ 支持矩阵 | **20–26 人周** | 正式支持 |
 | **D MSVC 原生**（可选） | 不依赖 MinGW，使用 MSVC/clang-cl；emitter 属性、C11、`lib.exe`、`/std` 参数 | **再加 4–6 人周** | 企业 Windows 环境 |
 
 如果只要求“在 Windows 上编译 Ct 生成的 C”，不要求 `ct` 本身运行在 Windows，则可以先做 **2–4 人周** 的 target-only 验证；但它不解决 `ct get`、安装器和 std 的问题，不能当作“Windows 支持”交付。
@@ -141,7 +142,7 @@ if (system("command -v timeout >/dev/null 2>&1") == 0) { ... }
 | W2 | **编译器宿主可移植层** | 新 `platform` 小层：`stat/mkdir/realpath/getcwd/opendir/readdir/getpid/unlink/access/setenv/strcasecmp`；5 个文件改造；路径规范化和大小写/长路径策略 | 3–4 人周 |
 | W3 | **命令行/工具链** | 用 `ct_spawn`/`CreateProcess` 替代 `system`；Windows 引号；`cc` 自动探测（`gcc`/`clang`/`cc`）；`.exe` 后缀；`-I/-o` 保持 MinGW 兼容；`ar`/`--lib` 的 Windows 路径 | 2–3 人周 |
 | W4 | **C 运行时/生成物** | `__attribute__` 宏、`ssize_t`、`strdup`、文本模式 CRLF、`stdout` 二进制模式；MinGW 先通过，MSVC 另计 | 1–2 人周 |
-| W5 | **包管理器** | `git` 调用 argv 化、`timeout`、`umask`、`/dev/null`、`HOME`/`USERPROFILE`、`CT_HOME`、临时文件 `getpid`、路径分隔符、`opendir` 遍历 | 2–3 人周 |
+| W5 | **包管理器** | `git` 调用 argv 化、`timeout`、`umask`、`/dev/null`、`HOME`/`USERPROFILE`、`CT_HOME`、临时文件 `getpid`、路径分隔符、`opendir` 遍历；`ct install` 打印的 Windows 命令 | 3–4 人周 |
 | W6 | **安装/分发** | `install.ps1`；zip/tar 产物；launcher `.cmd`/exe；`CT_CORE_DIR`；`PATH`；卸载/升级；`ct-linux-x64` 之外的 `ct-windows-x64.zip` | 2–3 人周 |
 | W7 | **std Windows 后端** | `fs`/`io`/`process`/`time`/`env`/`errno`/`locale`/`wchar`；`net`/`poll` 的 Winsock；`process` 语义重定义 | 6–9 人周 |
 | W8 | **CI/测试** | Windows runner（先 MSYS2），安装 MinGW/git；`check-all` 子集 → 全量；CRLF/路径/大小写/`.exe` 归一；golden、安装验收 | 3–5 人周 |
@@ -151,7 +152,7 @@ if (system("command -v timeout >/dev/null 2>&1") == 0) { ... }
 
 ## 3. 推荐路线
 
-### 阶段 A：MinGW 预览（4–6 人周）
+### 阶段 S：MinGW 编译器 spike（4–6 人周，不是支持承诺）
 
 目标：
 
@@ -163,7 +164,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
   → ct build 零 import "Hello, Ct!".println()
 ```
 
-明确不做：PowerShell 安装器、`ct get`、完整 std、Windows 全量 CI。
+明确不做：`ct get` / `ct install`、PowerShell 安装器、完整 std、Windows 全量 CI。**因此 S 只能算内部 spike，不能对外宣称“Windows 支持”。**
 
 验收：
 
@@ -173,17 +174,26 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 - 记录 `ct build` 的 cc 原始命令行和退出码；
 - Windows 与 Linux 的差异清单（CRLF、路径、`.exe`）。
 
-### 阶段 B：Beta（12–16 人周）
+### 阶段 A：预览（7–10 人周）
+
+在 S 上增加：
+
+- `ct get` / `ct install` / `ct verify` / `ct update` 基本可用；
+- `git.exe` 调用、store/lock、离线 `ct install`、Windows 路径/引号；
+- PowerShell 安装器 + `.cmd` launcher；
+- 不要求完整 std；只承诺包管理与 core。
+
+### 阶段 B：Beta（14–18 人周）
 
 在 A 上增加：
 
-- `install.ps1` + `.cmd` launcher；
+- 安装器/launcher 的升级与验收；
 - `ct get ct/std` + `ct build` 的项目内 lock/include root；
 - std 的 `fs`、`io`、`time`、`env`、`errno`、`testing`；
 - Windows CI smoke（GitHub Actions `windows-latest` + MSYS2）；
 - 基础文档/已知限制。
 
-### 阶段 C：生产级（18–24 人周）
+### 阶段 C：生产级（20–26 人周）
 
 - std `process` / `net` / `poll` / `locale` / `wchar`；
 - `check-all` 全量或明确 Windows 子集；
@@ -228,7 +238,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 4. 生成 C 不依赖 POSIX/hosted libc，能进 `--freestanding`/裸机工程；
 5. 调试、烧录、探针仍由厂商 IDE 负责，Ct 不接管。
 
-这比“把整个 std 的 POSIX 后端搬到 Windows”小得多。**如果目标是硬件开发，应该先做 Windows-host/embedded 切片，而不是先做 18–24 人周的完整 Windows。**
+这比“把整个 std 的 POSIX 后端搬到 Windows”小得多。**如果目标是硬件开发，可以先做 Windows-host/embedded 切片；但 `ct get`/`ct install` 也要算进去，不能把它们留成“以后再说”。**
 
 ### 5.3 建议的嵌入式 Windows 切片
 
@@ -237,9 +247,9 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 | E0 | Windows + MinGW-w64 构建 `ct.exe`；`ct compile` 输出 C；`arm-none-eabi-gcc` 编译运行一个 hello/trait 样例 | **5–7 人周** |
 | E1 | Keil MDK（AC6/Clang）与 IAR 的 C99/扩展兼容矩阵；不要求 `ct build` 直接调厂商 linker，先用 `ct compile` + IDE 工程 | **+2–3 人周** |
 | E2 | `--freestanding`/裸机样例、启动文件/linker、无 libc/POSIX 假设；复用 `test/baremetal-qemu` / `test/baremetal-renode` 的探针 | **+2–4 人周** |
-| E3 | Windows 安装器/PowerShell 快速开始；仅覆盖 `ct compile` + 样例，不承诺 `ct get`/std | **+1–2 人周** |
+| E3 | Windows 安装器/PowerShell + `ct get`/`ct install` 基本可用；只覆盖 `ct compile` + 包管理，不承诺完整 std | **+3–5 人周** |
 
-**合计：嵌入式 Windows 预览约 8–12 人周**；如果只支持 `arm-none-eabi-gcc` + `ct compile`，可压到 **5–7 人周**。完整 Windows（包管理、std、net、全量 CI）是 **18–24 人周**。
+**合计：嵌入式 Windows 预览（含 `ct get`/`ct install`）约 12–18 人周**；如果只支持 `arm-none-eabi-gcc` + `ct compile` 且不承诺包管理，可压到 **5–7 人周**的编译器 spike。完整 Windows（包管理、std、net、全量 CI）是 **20–26 人周**。
 
 ### 5.4 厂商工具链的具体风险
 
@@ -254,9 +264,9 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 如果资源有限，按这个顺序：
 
 1. **Windows 宿主 + `ct compile` + `arm-none-eabi-gcc`**（5–7 周）；
-2. **Keil/IAR 兼容矩阵 + 裸机样例**（+4–7 周）；
-3. **Windows 安装器/文档**（+1–2 周）；
-4. **再考虑** `ct get`、完整 std、`net`、全量 Windows CI（剩余 8–12 周）。
+2. **`ct get` / `ct install` + PowerShell 安装器**（+3–5 周；这是基本能力，不是后置项）；
+3. **Keil/IAR 兼容矩阵 + 裸机样例**（+4–7 周）；
+4. **最小 strict std / `net` / 全量 Windows CI**（剩余 6–10 周）。
 
 **结论：** 对“C 硬件开发”这个市场，Windows 优先级确实应高于通用桌面；但正确的第一刀是 **Windows 宿主 + 嵌入式 C 输出**，不是先把整个 POSIX std 搬到 Windows。深圳的 Windows 占比高这个方向成立，但不应作为“所有硬件开发都在 Windows”的绝对判断。
 
@@ -307,7 +317,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 - **最小 strict 集**（fs/io/env/time/errno）：**3–4 人周**；
 - **加上 wchar/locale/process/net/poll**：**再 3–5 人周**；
 - `std` Windows 总计约 **6–9 人周**；
-- 因此 Beta 从 10–14 上调到 **12–16 人周**，生产级从 16–22 上调到 **18–24 人周**。
+- 因此 Beta 定为 **14–18 人周**，生产级定为 **20–26 人周**。
 
 这不是估算膨胀，而是把“strict 模式下 std 是基础设施”算进去；如果只做编译器宿主和 `ct compile`，
 可以维持 5–7 人周的嵌入式切片，但那不覆盖通用 Windows 工具开发。
@@ -324,11 +334,54 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 **结论：** 对 strict 模式，std 缺失确实会让“很多都要走 shim”从个别需求变成普遍成本。Windows 支持
 不能只算编译器移植；**最小 strict std 集是通用 Windows 的硬门槛**，也是 Beta 与“能跑 demo”的分界线。
 
-## 7. 结论
+## 7. 包管理器：`ct get` / `ct install` 是基本能力，不是后置项
+
+`std` 本身是 ct-pkg 包；没有 `ct get`，Windows 上只能使用编译器内置的 `lib/core`，装不了 std，也就无法进入
+strict 通用项目。因此包管理器不能放进“以后再说”。
+
+### 7.1 现状里真正需要改的部分
+
+| 命令 | 网络/子进程 | Windows 工作 |
+| --- | --- | --- |
+| `ct get` | 唯一会调用 `git` | 替换 shell 字符串为 argv/`CreateProcess`；`git.exe` 探测；去掉 `/dev/null`、`timeout`、`umask`、环境变量前缀；超时由进程等待实现 |
+| `ct install` | 离线、无子进程 | 校验 store/lock；把 `-I`、`cflags`、`ldflags` 拼成 Windows 可执行的命令；引号与路径分隔符 |
+| `ct verify` / `ct update` | 离线 | 只依赖路径/stat/hash；随平台层一起过 |
+| `ct index verify` | 离线 | 路径解析与换行；随平台层一起过 |
+
+这比“整个编译器移植”窄：**只有 `ct get` 需要 git 子进程**；`ct install/verify/update` 是纯文件系统与锁校验。
+但 `ct get` 的 shell 形态（`Pkg.h.ct:1573/1631/1674`）在 `cmd.exe` 下全坏，必须重写。
+
+### 7.2 具体工作
+
+1. **进程层**：`ct_spawn`（`CreateProcessW`）+ Windows 参数转义；`git.exe` 从 `PATH`/`where git` 找；
+2. **环境**：`CT_HOME`、`USERPROFILE`、`HOME` 兼容；路径分隔符、盘符、大小写、长路径；
+3. **store/lock**：`mkdir -p`、目录遍历、临时文件 `getpid`、`rename`→`MoveFileExW`；不依赖符号链接/执行位；
+4. **命令输出**：`ct install` 打印的 `ct build` 命令必须能在 `cmd.exe`/PowerShell 直接跑；
+5. **git 依赖**：要求 Git for Windows，安装器检测并给出明确安装提示；不把 libgit2 塞进 `ct`（额外许可/体积/凭据）；
+6. **测试**：`pkg17-*`、`ct get` 官方/第三方/本地目录、`ct install`、损坏缓存、`CT_GIT_TIMEOUT`、路径含空格/中文；
+7. **安装器**：PowerShell 安装器把 `ct.exe`、`lib/core`、`ct.lock` 路径和 `PATH` 配置好。
+
+### 7.3 估算
+
+- 包管理器 Windows 适配：**3–4 人周**（W5）；
+- 安装器/PowerShell/分发：**2–3 人周**（W6）；
+- 相关 CI/测试：并入 W8，**1–2 人周**额外。
+
+**如果包管理器是必须项，A 预览就不应再定义为“无包管理器”的 4–6 周**；4–6 周只能叫 spike。
+公开预览应至少是 **7–10 人周**，含 `ct get` / `ct install`、安装器和 core；Beta 再叠加最小 strict std。
+
+### 7.4 与 std 的关系
+
+- `ct get` 是 std 的入口；没有它，`std` 只能手工 vendor，strict 项目还得自己写 shim；
+- `ct install` 离线校验并把 store 的 `-I` 拼进 `ct build`；它在 Windows 上的正确性直接决定消费者能否构建；
+- 因此**包管理器与最小 std 应同属 Beta 门槛**，不能把包管理器放到“生产级再做”。
+
+## 8. 结论
 
 - **当前 Windows 支持度：0（未支持）**；代码、安装、CI、分发都没有 Windows 路径。
-- **最小可用预览**：约 **4–6 人周**（MinGW + Git Bash，功能子集）。
-- **公开 Beta**：约 **12–16 人周**（含最小 strict std 集）。
-- **生产级全量**：约 **18–24 人周**（约 4.5–6 人月）；MSVC 原生再加 **4–6 人周**。
-- 最优先顺序：**W1 启动 → W2/W3 编译器宿主与 spawn → W5 包管理 → W6 安装 → W7 std（最小 strict 集为 Beta 门槛）→ W8 CI**。
+- **编译器 spike（不含包管理）**：约 **4–6 人周**，不能对外称 Windows 支持。
+- **公开预览（含 `ct get`/`ct install`）**：约 **7–10 人周**。
+- **公开 Beta（含最小 strict std）**：约 **14–18 人周**。
+- **生产级全量**：约 **20–26 人周**（约 5–6.5 人月）；MSVC 原生再加 **4–6 人周**。
+- 最优先顺序：**W1 启动 → W2/W3 编译器宿主与 spawn → W5 包管理（公开预览门槛）→ W6 安装 → W7 std（Beta 门槛）→ W8 CI**。
 - 不建议先做 MSVC：POSIX 宿主 + emitter 属性 + 工具链参数会同时放大成本；MinGW 能先验证语言/生成物，再决定是否值得为 MSVC 付 4–6 周。
