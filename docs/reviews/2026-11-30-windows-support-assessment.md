@@ -6,7 +6,7 @@
 | 日期 | 2026-11-30 |
 | 席位 | REVIEW |
 | 对象 | `ct` 编译器、内置层 `lib/core`、`std` 包、安装/分发、测试/CI |
-| 结论 | **当前不支持 Windows**；按“MinGW 预览 → Beta → 生产级”三档，约 **4–6 / 10–14 / 16–22 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。**若首要目标是嵌入式硬件开发，先做 5–7 人周的 Windows-host/embedded 切片，而不是完整 Windows。** |
+| 结论 | **当前不支持 Windows**；按“MinGW 预览 → Beta → 生产级”三档，约 **4–6 / 12–16 / 18–24 人周**；若要求 MSVC/clang-cl 原生，再加 **4–6 人周**。**若首要目标是嵌入式硬件开发，先做 5–7 人周的 Windows-host/embedded 切片，而不是完整 Windows；但 strict 模式下 std 缺口是通用 Windows 的硬门槛。** |
 | 说明 | 本轮是静态审计，没有 Windows 真机；估算按 1 名熟悉 C/构建的工程师计，误差约 ±30–50%。 |
 
 ## 0. 结论先行
@@ -22,8 +22,8 @@ Windows 不是“改几个路径分隔符”就能支持的项目。当前有三
 | 档 | 范围 | 估算（1 人） | 适合 |
 | --- | --- | ---: | --- |
 | **A 预览** | Windows 11 + MinGW-w64 + MSYS2/Git Bash；`ct` 能从 seed 构建；`ct build` hello / trait / ADT；不要求包管理器和完整 std | **4–6 人周** | 内部验证、早期用户 |
-| **B Beta** | A + PowerShell 安装器 + `ct get` 基本可用 + `std` 的 fs/io/time/env 等常用模块 + Windows CI smoke | **10–14 人周** | 公开 Beta |
-| **C 生产级** | B + 完整 `check-all`/golden/安装/分发 + `std` 全面 + 文档/支持矩阵 | **16–22 人周** | 正式支持 |
+| **B Beta** | A + PowerShell 安装器 + `ct get` 基本可用 + `std` 的 fs/io/env/time/errno 最小 strict 集 + Windows CI smoke | **12–16 人周** | 公开 Beta |
+| **C 生产级** | B + 完整 `check-all`/golden/安装/分发 + `std` 全面（含 process/net/wchar/locale）+ 文档/支持矩阵 | **18–24 人周** | 正式支持 |
 | **D MSVC 原生**（可选） | 不依赖 MinGW，使用 MSVC/clang-cl；emitter 属性、C11、`lib.exe`、`/std` 参数 | **再加 4–6 人周** | 企业 Windows 环境 |
 
 如果只要求“在 Windows 上编译 Ct 生成的 C”，不要求 `ct` 本身运行在 Windows，则可以先做 **2–4 人周** 的 target-only 验证；但它不解决 `ct get`、安装器和 std 的问题，不能当作“Windows 支持”交付。
@@ -143,7 +143,7 @@ if (system("command -v timeout >/dev/null 2>&1") == 0) { ... }
 | W4 | **C 运行时/生成物** | `__attribute__` 宏、`ssize_t`、`strdup`、文本模式 CRLF、`stdout` 二进制模式；MinGW 先通过，MSVC 另计 | 1–2 人周 |
 | W5 | **包管理器** | `git` 调用 argv 化、`timeout`、`umask`、`/dev/null`、`HOME`/`USERPROFILE`、`CT_HOME`、临时文件 `getpid`、路径分隔符、`opendir` 遍历 | 2–3 人周 |
 | W6 | **安装/分发** | `install.ps1`；zip/tar 产物；launcher `.cmd`/exe；`CT_CORE_DIR`；`PATH`；卸载/升级；`ct-linux-x64` 之外的 `ct-windows-x64.zip` | 2–3 人周 |
-| W7 | **std Windows 后端** | `fs`/`io`/`process`/`time`/`env`/`errno`/`locale`/`wchar`；`net`/`poll` 的 Winsock；`process` 语义重定义 | 4–6 人周 |
+| W7 | **std Windows 后端** | `fs`/`io`/`process`/`time`/`env`/`errno`/`locale`/`wchar`；`net`/`poll` 的 Winsock；`process` 语义重定义 | 6–9 人周 |
 | W8 | **CI/测试** | Windows runner（先 MSYS2），安装 MinGW/git；`check-all` 子集 → 全量；CRLF/路径/大小写/`.exe` 归一；golden、安装验收 | 3–5 人周 |
 | W9 | **文档/发布** | 支持矩阵、已知限制、PowerShell 快速开始、Windows 产物、版本/Issue/ADR | 1–2 人周 |
 
@@ -173,7 +173,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 - 记录 `ct build` 的 cc 原始命令行和退出码；
 - Windows 与 Linux 的差异清单（CRLF、路径、`.exe`）。
 
-### 阶段 B：Beta（10–14 人周）
+### 阶段 B：Beta（12–16 人周）
 
 在 A 上增加：
 
@@ -183,7 +183,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 - Windows CI smoke（GitHub Actions `windows-latest` + MSYS2）；
 - 基础文档/已知限制。
 
-### 阶段 C：生产级（16–22 人周）
+### 阶段 C：生产级（18–24 人周）
 
 - std `process` / `net` / `poll` / `locale` / `wchar`；
 - `check-all` 全量或明确 Windows 子集；
@@ -228,7 +228,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 4. 生成 C 不依赖 POSIX/hosted libc，能进 `--freestanding`/裸机工程；
 5. 调试、烧录、探针仍由厂商 IDE 负责，Ct 不接管。
 
-这比“把整个 std 的 POSIX 后端搬到 Windows”小得多。**如果目标是硬件开发，应该先做 Windows-host/embedded 切片，而不是先做 16–22 人周的完整 Windows。**
+这比“把整个 std 的 POSIX 后端搬到 Windows”小得多。**如果目标是硬件开发，应该先做 Windows-host/embedded 切片，而不是先做 18–24 人周的完整 Windows。**
 
 ### 5.3 建议的嵌入式 Windows 切片
 
@@ -239,7 +239,7 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 | E2 | `--freestanding`/裸机样例、启动文件/linker、无 libc/POSIX 假设；复用 `test/baremetal-qemu` / `test/baremetal-renode` 的探针 | **+2–4 人周** |
 | E3 | Windows 安装器/PowerShell 快速开始；仅覆盖 `ct compile` + 样例，不承诺 `ct get`/std | **+1–2 人周** |
 
-**合计：嵌入式 Windows 预览约 8–12 人周**；如果只支持 `arm-none-eabi-gcc` + `ct compile`，可压到 **5–7 人周**。完整 Windows（包管理、std、net、全量 CI）仍是 **16–22 人周**。
+**合计：嵌入式 Windows 预览约 8–12 人周**；如果只支持 `arm-none-eabi-gcc` + `ct compile`，可压到 **5–7 人周**。完整 Windows（包管理、std、net、全量 CI）是 **18–24 人周**。
 
 ### 5.4 厂商工具链的具体风险
 
@@ -260,11 +260,75 @@ Windows 11 + MinGW-w64 + MSYS2/Git Bash
 
 **结论：** 对“C 硬件开发”这个市场，Windows 优先级确实应高于通用桌面；但正确的第一刀是 **Windows 宿主 + 嵌入式 C 输出**，不是先把整个 POSIX std 搬到 Windows。深圳的 Windows 占比高这个方向成立，但不应作为“所有硬件开发都在 Windows”的绝对判断。
 
-## 6. 结论
+## 6. strict 模式下的 std 缺口：不是体验问题，是可用性问题
+
+这一点比“多写几个 `#ifdef`”更关键。Ct 的 strict C 边界规定 `.ct` / `.h.ct` 不能直接
+`#include`，C 互操作必须走 `<base>.shim.h` 或 `.m.ct`。所以 std 在 Windows 上缺失时，用户不是
+“少一个便利库”，而是**每个项目都要自己重写一层平台 shim**。
+
+### 6.1 没有 std 时，一个普通 Windows 项目要自己写什么
+
+| 能力 | 没有 std 的后果 | strict 下必须补的东西 | 量级 |
+| --- | --- | --- | ---: |
+| 文件读写 | 不能 `#include <stdio.h>` 直接用；要自己封装 | `.shim.h` + `.m.ct` + 错误码映射 | 50–150 行 |
+| 目录/`stat` | 路径遍历、存在性、mtime 全无 | `FindFirstFileW` / `_stat` shim | 100–200 行 |
+| 环境变量/参数 | `HOME`/`PATH` 读取无标准入口 | `GetEnvironmentVariableW` + UTF-8 转换 | 50–100 行 |
+| 时间/计时 | `clock_gettime` 不可用 | `QueryPerformanceCounter` / `GetSystemTimePreciseAsFileTime` | 50–100 行 |
+| 进程/spawn | 没有 `fork`；`system` 语义不同 | `CreateProcessW` + 等待/退出码 + 引号 | 100–200 行 |
+| socket | Winsock 初始化、关闭、错误码都不同 | `WSAStartup` / `closesocket` / `WSAGetLastError` | 200+ 行 |
+| Unicode 路径 | Windows 路径是 UTF-16；`char *` 会坏 | `wchar_t` ↔ UTF-8 + `U16Str`/`Wchar` | 100+ 行 |
+
+这些 shim 本身是合法的 strict 写法，不是“必须关 strict”。但每个项目都重写一遍，正是标准库应该
+消除的成本。`--c-boundary=allow` 可以作为逃生口，不应作为 Windows 的默认开发方式。
+
+### 6.2 哪些 std 模块是 strict 通用项目的门槛
+
+| 模块 | 对 strict 通用项目 | Windows 后端难度 |
+| --- | --- | --- |
+| `std::fs` | **必须**：文件/目录/存在性/元数据 | 中（`_stat`/`FindFirstFileW`/UTF-16） |
+| `std::io` | **必须**：文件/标准流/管道 | 中（CRT fd vs HANDLE） |
+| `std::env` | **必须**：环境变量/路径 | 低 |
+| `std::time` | **必须**：时钟/定时 | 低–中 |
+| `std::errno` | **必须**：错误码 | 低（`GetLastError` 映射） |
+| `std::wchar` / `std::locale` | 高（中文路径/区域） | 中 |
+| `std::process` | 高（构建工具/子进程） | 高（`fork` 无对应） |
+| `std::net` | 中–高（服务/客户端） | 高（Winsock） |
+| `std::poll` / `select` | 随 net | 高 |
+| `std::str`/`utf8`/`num`/`math`/`search`/`arena`/`test` | 低（大多可移植） | 低 |
+
+对硬件开发，`fs/io/env/time/errno` 仍然需要（工程文件、日志、构建脚本）；`process/net` 可以后置。
+但“Windows 上能跑 hello”与“Windows 上能写一个真实工具”之间，差的就是这组最小 std。
+
+### 6.3 估算修正
+
+原报告的 `std` Windows 后端 4–6 周，是“API 骨架 + 常用模块能编译”的量级；按 strict 可用性
+（fs/io/env/time/errno + wchar/locale + 基本 process）更保守地估：
+
+- **最小 strict 集**（fs/io/env/time/errno）：**3–4 人周**；
+- **加上 wchar/locale/process/net/poll**：**再 3–5 人周**；
+- `std` Windows 总计约 **6–9 人周**；
+- 因此 Beta 从 10–14 上调到 **12–16 人周**，生产级从 16–22 上调到 **18–24 人周**。
+
+这不是估算膨胀，而是把“strict 模式下 std 是基础设施”算进去；如果只做编译器宿主和 `ct compile`，
+可以维持 5–7 人周的嵌入式切片，但那不覆盖通用 Windows 工具开发。
+
+### 6.4 建议的交付顺序
+
+1. **先交 `std::fs` / `std::io` / `std::env` / `std::time` / `std::errno` 的 Windows 后端**，
+   这是 Beta 的门槛；
+2. 再加 `std::wchar` / `std::locale`，解决中文路径；
+3. `std::process` 用 `CreateProcessW` 重新定义语义，不伪装 POSIX `fork`；
+4. `std::net` / `poll` 放最后；
+5. 在文档里提供“最小 shim 模板”，让厂商 SDK 类无法标准化的 API 仍有统一写法。
+
+**结论：** 对 strict 模式，std 缺失确实会让“很多都要走 shim”从个别需求变成普遍成本。Windows 支持
+不能只算编译器移植；**最小 strict std 集是通用 Windows 的硬门槛**，也是 Beta 与“能跑 demo”的分界线。
+
+## 7. 结论
 
 - **当前 Windows 支持度：0（未支持）**；代码、安装、CI、分发都没有 Windows 路径。
 - **最小可用预览**：约 **4–6 人周**（MinGW + Git Bash，功能子集）。
-- **公开 Beta**：约 **10–14 人周**。
-- **生产级全量**：约 **16–22 人周**（约 4–5.5 人月）；MSVC 原生再加 **4–6 人周**。
-- 最优先顺序：**W1 启动 → W2/W3 编译器宿主与 spawn → W5 包管理 → W6 安装 → W7 std → W8 CI**。
+- **公开 Beta**：约 **12–16 人周**（含最小 strict std 集）。
+- **生产级全量**：约 **18–24 人周**（约 4.5–6 人月）；MSVC 原生再加 **4–6 人周**。
+- 最优先顺序：**W1 启动 → W2/W3 编译器宿主与 spawn → W5 包管理 → W6 安装 → W7 std（最小 strict 集为 Beta 门槛）→ W8 CI**。
 - 不建议先做 MSVC：POSIX 宿主 + emitter 属性 + 工具链参数会同时放大成本；MinGW 能先验证语言/生成物，再决定是否值得为 MSVC 付 4–6 周。
