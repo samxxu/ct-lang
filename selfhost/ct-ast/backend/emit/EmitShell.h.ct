@@ -1227,6 +1227,9 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
                                           self->arena->nodes[k].text2,
                                           self->arena->nodes[k].text3) != 0) return -1;
         }
+        /* D-035 D3.4: an instantiated impl's exported prototype carries the
+           same `, ...` tail as the concrete header path (REV F2). */
+        if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
         fputs(");\n", self->out);
         return 0;
     }
@@ -1248,6 +1251,10 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
                                              self->arena->nodes[k].text2,
                                              self->arena->nodes[k].text3) != 0) return -1;
     }
+    /* D-035 D3.4: an instantiated impl's definition carries the tail too;
+       without it `va_start` and the trait's vtable slot both fail in cc
+       (REV F2). */
+    if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
     fputs(") {\n", self->out);
     if (!statik) {
         one = tool::sh::ct_scratch_fmt("struct %s", iname);
@@ -1262,7 +1269,14 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
     for (k = self->arena->nodes[m].a; k > 0; k = self->arena->nodes[k].next)
         if (!self->node_mentions(body, self->arena->nodes[k].text2))
             fprintf(self->out, "    (void)%s;\n", self->arena->nodes[k].text2);
-    if (!statik && !self->node_mentions(body, "self")) fputs("    (void)_self;\n", self->out);
+    /* D-035 D3.3: a zero-named variadic method anchors `va_start(ap, self)`,
+       so a body that mentions `self` only there still leaves the derived
+       `_self` local unused; cast it or -Wunused-variable fires (REV F2). */
+    if (!statik
+        && (!self->node_mentions(body, "self")
+            || (((self->arena->nodes[m].sflags & 1) != 0)
+                && self->arena->nodes[m].a < 0)))
+        fputs("    (void)_self;\n", self->out);
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next)
         if (self->emit_node(k, 1) != 0) {
             self->sym->self_mode = 0;
