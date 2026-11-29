@@ -285,11 +285,15 @@ static int member_recv_check(struct frontend_parse_Expr *, int, const char *, in
 static int tmpl_path_dot(char * *, int *);
 static int tmpl_bad(struct frontend_parse_Expr *, int, int, const char *);
 static char * tmpl_flat_text(struct frontend_parse_Expr *, int);
-static int tmpl_seg_node(struct frontend_parse_Expr *, const char *, int, int);
-static int tmpl_view_print(struct frontend_parse_Expr *, int, const char *, int, int);
+static int tmpl_str_node(struct frontend_parse_Expr *, const char *, int, int, int);
+static int tmpl_seg_len(struct frontend_parse_Expr *, int, int, int);
+static int tmpl_member(struct frontend_parse_Expr *, int, const char *, int, int);
+static int tmpl_raw_call(struct frontend_parse_Expr *, int, int, int, int, int);
+static int tmpl_placeholder_raw(struct frontend_parse_Expr *, int, int, int);
 static int tmpl_printf(struct frontend_parse_Expr *, int, const char *, const char *, int, int);
 static int tmpl_append(struct frontend_parse_Expr *, int, int *, int);
 static int tmpl_flush_seg(struct frontend_parse_Expr *, int, int *, char *, int, int);
+static int tmpl_flush_newline(struct frontend_parse_Expr *, int, int *, int, int);
 static const char * tmpl_type_key(const char *);
 static int tmpl_emit_placeholder(struct frontend_parse_Expr *, int, int *, int, const char *, int, int);
 static int bind_conv_explicit(struct frontend_parse_Expr *, int, const char *, int, int);
@@ -562,7 +566,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
         }
     }
     if (((!err) && (strcmp(method, "println") == 0))) {
-        if (tmpl_flush_seg(_self, blk, (&tail), "\\n", line, col) != 0) {
+        if (tmpl_flush_newline(_self, blk, (&tail), line, col) != 0) {
             err = 1;
         }
     }
@@ -5473,11 +5477,11 @@ static char * tmpl_flat_text(struct frontend_parse_Expr * self, int lit) {
     buf[n] = 0;
     return buf;
 }
-static int tmpl_seg_node(struct frontend_parse_Expr * self, const char * seg, int line, int col) {
+static int tmpl_str_node(struct frontend_parse_Expr * self, const char * seg, int aux, int line, int col) {
     int n;
     int k;
     int off;
-    if (((!seg) || (!seg[0]))) {
+    if ((!seg)) {
         return (-1);
     }
     off = self->arena->__runtime_arena_arenaops_vptr->str_begin(self->arena);
@@ -5498,24 +5502,59 @@ static int tmpl_seg_node(struct frontend_parse_Expr * self, const char * seg, in
         return (-1);
     }
     self->arena->nodes[n].num = off;
-    self->arena->nodes[n].aux = 2;
+    self->arena->nodes[n].aux = aux;
     self->arena->nodes[n].line = line;
     self->arena->nodes[n].attr = col;
     return n;
 }
-static int tmpl_view_print(struct frontend_parse_Expr * self, int e, const char * ctype, int line, int col) {
-    int m = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
+static int tmpl_seg_len(struct frontend_parse_Expr * self, int lit, int line, int col) {
+    int sz;
+    int one;
+    int sub;
+    int cast;
+    sz = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_SIZEOF);
+    if (sz < 0) {
+        return (-1);
+    }
+    self->arena->nodes[sz].a = lit;
+    self->arena->nodes[sz].aux = 0;
+    self->arena->nodes[sz].line = line;
+    self->arena->nodes[sz].num = col;
+    one = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_NUM);
+    if (one < 0) {
+        return (-1);
+    }
+    self->arena->nodes[one].num = 1;
+    self->arena->nodes[one].line = line;
+    sub = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_BIN);
+    if (sub < 0) {
+        return (-1);
+    }
+    self->arena->nodes[sub].a = sz;
+    self->arena->nodes[sub].b = one;
+    self->arena->nodes[sub].aux = B_SUB;
+    self->arena->nodes[sub].line = line;
+    self->arena->nodes[sub].num = col;
+    cast = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_CAST);
+    if (cast < 0) {
+        return (-1);
+    }
+    self->arena->nodes[cast].text = runtime_text_ct_intern("int");
+    if ((!self->arena->nodes[cast].text)) {
+        return (-1);
+    }
+    self->arena->nodes[cast].a = sub;
+    self->arena->nodes[cast].line = line;
+    self->arena->nodes[cast].num = col;
+    return cast;
+}
+static int tmpl_member(struct frontend_parse_Expr * self, int e, const char * field, int line, int col) {
+    int m = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MEMBER);
     if (m < 0) {
         return (-1);
     }
     self->arena->nodes[m].a = e;
-    self->arena->nodes[m].b = (-1);
-    self->arena->nodes[m].aux = 9;
-    self->arena->nodes[m].text = runtime_text_ct_intern(ctype);
-    if ((!self->arena->nodes[m].text)) {
-        return (-1);
-    }
-    self->arena->nodes[m].text2 = runtime_text_ct_intern("print");
+    self->arena->nodes[m].text2 = runtime_text_ct_intern(field);
     if ((!self->arena->nodes[m].text2)) {
         return (-1);
     }
@@ -5523,15 +5562,53 @@ static int tmpl_view_print(struct frontend_parse_Expr * self, int e, const char 
     self->arena->nodes[m].num = col;
     return m;
 }
+static int tmpl_raw_call(struct frontend_parse_Expr * self, int len, int ptr, int newline, int line, int col) {
+    int nl;
+    int call;
+    nl = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_NUM);
+    if (nl < 0) {
+        return (-1);
+    }
+    self->arena->nodes[nl].num = newline;
+    self->arena->nodes[nl].line = line;
+    self->arena->nodes[nl].next = len;
+    self->arena->nodes[len].next = ptr;
+    call = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_CALL);
+    if (call < 0) {
+        return (-1);
+    }
+    self->arena->nodes[call].a = nl;
+    self->arena->nodes[call].b = (-1);
+    self->arena->nodes[call].aux = 0;
+    self->arena->nodes[call].text2 = runtime_text_ct_intern("ct_str_emit_raw");
+    if ((!self->arena->nodes[call].text2)) {
+        return (-1);
+    }
+    self->arena->nodes[call].line = line;
+    self->arena->nodes[call].num = col;
+    return call;
+}
+static int tmpl_placeholder_raw(struct frontend_parse_Expr * self, int e, int line, int col) {
+    int len;
+    int ptr;
+    len = tmpl_member(self, e, "len", line, col);
+    if (len < 0) {
+        return (-1);
+    }
+    ptr = tmpl_member(self, e, "ptr", line, col);
+    if (ptr < 0) {
+        return (-1);
+    }
+    return tmpl_raw_call(self, len, ptr, 0, line, col);
+}
 static int tmpl_printf(struct frontend_parse_Expr * self, int e, const char * fmt, const char * ctype, int line, int col) {
     int f;
     int cast;
     int call;
-    f = tmpl_seg_node(self, fmt, line, col);
+    f = tmpl_str_node(self, fmt, 0, line, col);
     if (f < 0) {
         return (-1);
     }
-    self->arena->nodes[f].aux = 0;
     cast = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_CAST);
     if (cast < 0) {
         return (-1);
@@ -5581,19 +5658,44 @@ static int tmpl_append(struct frontend_parse_Expr * self, int blk, int * tail, i
 }
 static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail, char * seg, int line, int col) {
     int lit;
+    int len;
     int m;
     if (((!seg) || (!seg[0]))) {
         return 0;
     }
-    lit = tmpl_seg_node(self, seg, line, col);
+    lit = tmpl_str_node(self, seg, 0, line, col);
     if (lit < 0) {
         return (-1);
     }
-    m = tmpl_view_print(self, lit, "struct Str", line, col);
+    len = tmpl_seg_len(self, lit, line, col);
+    if (len < 0) {
+        return (-1);
+    }
+    m = tmpl_raw_call(self, len, lit, 0, line, col);
     if (m < 0) {
         return (-1);
     }
     return tmpl_append(self, blk, tail, m);
+}
+static int tmpl_flush_newline(struct frontend_parse_Expr * self, int blk, int * tail, int line, int col) {
+    int empty;
+    int zero;
+    int call;
+    empty = tmpl_str_node(self, "", 0, line, col);
+    if (empty < 0) {
+        return (-1);
+    }
+    zero = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_NUM);
+    if (zero < 0) {
+        return (-1);
+    }
+    self->arena->nodes[zero].num = 0;
+    self->arena->nodes[zero].line = line;
+    call = tmpl_raw_call(self, zero, empty, 1, line, col);
+    if (call < 0) {
+        return (-1);
+    }
+    return tmpl_append(self, blk, tail, call);
 }
 static const char * tmpl_type_key(const char * t) {
     const char * p = t;
@@ -5623,7 +5725,7 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     if (strcmp(key, "Str") == 0) {
-        r = tmpl_view_print(self, e, "struct Str", line, col);
+        r = tmpl_placeholder_raw(self, e, line, col);
     }
     else {
         if (strcmp(key, "String") == 0) {
@@ -5631,7 +5733,7 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int
                 tool_diag_ct_sem_error(line, col, "a template literal needs the built-in 'Str' view; it is not available in a freestanding build", self->sup->mem->path);
                 return (-1);
             }
-            r = tmpl_view_print(self, e, "struct String", line, col);
+            r = tmpl_placeholder_raw(self, e, line, col);
         }
         else {
             if (strcmp(key, "char*") == 0) {

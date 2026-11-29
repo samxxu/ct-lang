@@ -9,11 +9,12 @@
  * from a consumer's `.c` before the call sites.
  *
  * The print path is one kernel, `ct_str_emit` (a NUL-terminated format view,
- * one `vfprintf`, an optional `'\n'`), plus the variadic `char *` adapter
- * `ct_str_emit_cstr` the `.m.ct` recipe forwards to. The other shared
- * primitives are `ct_str_len`, `ct_str_find_n` and `ct_str_compare_n`. The
- * rest are the migrated old-prefixed recipes under the `ct_` prefix (`ct_` is
- * the family already used by `ct_str_seq_len` / `ct_str_alloc` /
+ * one `vfprintf`, an optional `'\n'`), plus two thin variadic adapters: the
+ * `char *` user path `ct_str_emit_cstr`, and the compiler's raw template
+ * adapter `ct_str_emit_raw` (constant `"%.*s"`, data never parsed). The other
+ * shared primitives are `ct_str_len`, `ct_str_find_n` and `ct_str_compare_n`.
+ * The rest are the migrated old-prefixed recipes under the `ct_` prefix (`ct_`
+ * is the family already used by `ct_str_seq_len` / `ct_str_alloc` /
  * `ct_str_view`).
  *
  * The file deliberately carries no POSIX feature macro and does not include
@@ -56,6 +57,7 @@
 static int ct_str_len(const char *s) __attribute__((unused));
 static void ct_str_emit(const char *fmt, int n, va_list ap, int newline) __attribute__((unused));
 static void ct_str_emit_cstr(const char *s, int newline, ...) __attribute__((unused));
+static void ct_str_emit_raw(int newline, ...) __attribute__((unused));
 static int ct_str_find_n(const char *s, int slen,
                                 const char *needle, int nlen, int from) __attribute__((unused));
 static int ct_str_compare_n(const char *a, int alen,
@@ -143,6 +145,23 @@ static inline void ct_str_emit_cstr(const char *s, int newline, ...)
 
     va_start(ap, newline);
     ct_str_emit(s, ct_str_len(s), ap, newline);
+    va_end(ap);
+}
+
+/* LANG-32 F1: the raw-byte adapter behind a compiler-expanded template
+   segment. The bytes `s[0..n)` are data, never a format string: the kernel
+   parses the constant `"%.*s"` and takes `n` / `s` from this adapter's
+   variadic tail (the call site spells `ct_str_emit_raw(newline, n, s)`), so
+   `%`, `%s` and `%n` in template text or in a `Str` / `String` value stay
+   data. `newline` is the kernel's own newline bit. An embedded `\0` truncates,
+   like every other stdout exit (LANG-35 §4.78); the write does not go through
+   the user-facing format path and never allocates. */
+static inline void ct_str_emit_raw(int newline, ...)
+{
+    va_list ap;
+
+    va_start(ap, newline);
+    ct_str_emit("%.*s", (int)(sizeof("%.*s") - 1), ap, newline);
     va_end(ap);
 }
 

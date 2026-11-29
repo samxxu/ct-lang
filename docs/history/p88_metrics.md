@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101276 io_cap=2048
+     emitted_before=48223 emitted_after=101378 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -603,3 +603,15 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   实例的逐行复制；`Emitter.h.ct` 行数不变）。`Symbols.c` 的 120 列 code 计数
   76 → **73**、`Parser.c` 370 → **369**、全部生成 C 2,955 → **2,951**；
   语法、诊断与用户语料生成 C 不变，seed 两轮逐字节。
+
+- **LANG-35 F1（模板原始字节写出，2026-11-29）后的 live 校准**：
+  `frontend/parse/Expr.h.ct` 的模板展开不再合成 `.print()`，改为
+  `ct_str_emit_raw(newline, len, ptr)`：字面段长度用 `(int)(sizeof("…") - 1)`，
+  `Str` / `String` 占位段取 `.len` / `.ptr`，`println` 的换行走内核的 newline 位。
+  新增 `tmpl_str_node` / `tmpl_seg_len` / `tmpl_member` / `tmpl_raw_call` /
+  `tmpl_placeholder_raw` 与 `tmpl_flush_newline`，删除 `tmpl_seg_node` /
+  `tmpl_view_print`；`lib/core/Str.shim.h` 新增薄适配器 `ct_str_emit_raw`
+  （常量 `"%.*s"`，数据不进格式串；`vfprintf` 仍只 1 处）。发射 C
+  101,276 → **101,378**（+102：五个新 helper 的方法体与模板调用形状）；
+  `Emitter.h.ct` 行数不变，76 切片不变；语料/自举生成 C 只在模板与 shim
+  上变化，seed 两轮逐字节。

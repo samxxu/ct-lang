@@ -821,14 +821,16 @@ static char *tmpl_flat_text(struct Expr *self, int lit)
     return buf;
 }
 
-/* One literal segment as a `Str` view (`N_STR aux = 2`): the emitter already
-   writes `((struct Str){ (char *)"…", (int)(sizeof("…") - 1) })`, so the
-   length is the compile-time byte count and no `strlen` runs. */
-static int tmpl_seg_node(struct Expr *self, const char *seg, int line, int col)
+/* One literal segment as a C string literal node: `aux = 0` is the plain C
+   spelling, `aux = 2` is the `Str` view the scalar `printf` rows and the raw
+   adapter take. An empty segment is legal (`println`'s newline carries no
+   format text of its own). */
+static int tmpl_str_node(struct Expr *self, const char *seg, int aux,
+                         int line, int col)
 {
     int n, k, off;
 
-    if (!seg || !seg[0]) return -1;
+    if (!seg) return -1;
     off = self->arena->str_begin();
     if (self->arena->str_put('"') != 0) return -1;
     for (k = 0; seg[k]; k++)
@@ -838,31 +840,104 @@ static int tmpl_seg_node(struct Expr *self, const char *seg, int line, int col)
     n = self->sup->new_node(N_STR);
     if (n < 0) return -1;
     self->arena->nodes[n].num = off;
-    self->arena->nodes[n].aux = 2;
+    self->arena->nodes[n].aux = aux;
     self->arena->nodes[n].line = line;
     self->arena->nodes[n].attr = col;
     return n;
 }
 
-/* `<expr>.print()` on a `Str` / `String` value. `aux = 9` is the inherent
-   value-receiver dispatch the parser already uses for a struct variable, so
-   the emitter spells `Str_print(&e)` / `String_print(&e)` unchanged. */
-static int tmpl_view_print(struct Expr *self, int e, const char *ctype,
-                           int line, int col)
+/* `(int)(sizeof(<literal>) - 1)`: one literal segment's compile-time byte
+   count. It stays a C `sizeof` so the count follows the same escapes the
+   emitted literal has; the cast matters because the raw adapter's `%.*s`
+   precision is an `int` (a `size_t` actual would be the wrong vararg width). */
+static int tmpl_seg_len(struct Expr *self, int lit, int line, int col)
 {
-    int m = self->sup->new_node(N_MCALL);
+    int sz, one, sub, cast;
+
+    sz = self->sup->new_node(N_SIZEOF);
+    if (sz < 0) return -1;
+    self->arena->nodes[sz].a = lit;
+    self->arena->nodes[sz].aux = 0;
+    self->arena->nodes[sz].line = line;
+    self->arena->nodes[sz].num = col;
+    one = self->sup->new_node(N_NUM);
+    if (one < 0) return -1;
+    self->arena->nodes[one].num = 1;
+    self->arena->nodes[one].line = line;
+    sub = self->sup->new_node(N_BIN);
+    if (sub < 0) return -1;
+    self->arena->nodes[sub].a = sz;
+    self->arena->nodes[sub].b = one;
+    self->arena->nodes[sub].aux = B_SUB;
+    self->arena->nodes[sub].line = line;
+    self->arena->nodes[sub].num = col;
+    cast = self->sup->new_node(N_CAST);
+    if (cast < 0) return -1;
+    self->arena->nodes[cast].text = runtime::text::ct_intern("int");
+    if (!self->arena->nodes[cast].text) return -1;
+    self->arena->nodes[cast].a = sub;
+    self->arena->nodes[cast].line = line;
+    self->arena->nodes[cast].num = col;
+    return cast;
+}
+
+/* `e.<field>`: the `Str` / `String` `len` / `ptr` pair the raw write needs.
+   The receiver is only read; neither variant retains or copies. */
+static int tmpl_member(struct Expr *self, int e, const char *field,
+                       int line, int col)
+{
+    int m = self->sup->new_node(N_MEMBER);
 
     if (m < 0) return -1;
     self->arena->nodes[m].a = e;
-    self->arena->nodes[m].b = -1;
-    self->arena->nodes[m].aux = 9;
-    self->arena->nodes[m].text = runtime::text::ct_intern(ctype);
-    if (!self->arena->nodes[m].text) return -1;
-    self->arena->nodes[m].text2 = runtime::text::ct_intern("print");
+    self->arena->nodes[m].text2 = runtime::text::ct_intern(field);
     if (!self->arena->nodes[m].text2) return -1;
     self->arena->nodes[m].line = line;
     self->arena->nodes[m].num = col;
     return m;
+}
+
+/* LANG-32 F1: one raw segment write, `ct_str_emit_raw(newline, len, ptr)`.
+   The bytes never become a format string: the shim adapter hands the kernel
+   its constant `"%.*s"` plus this `(len, ptr)` pair in the variadic tail, so
+   `%`, `%s` and `%n` in template text or in a `Str` / `String` value are
+   ordinary data (spec §4.82). `print` / `println` stay the user-facing C
+   format path of §4.78; a template call and a user call never share a format
+   string. */
+static int tmpl_raw_call(struct Expr *self, int len, int ptr, int newline,
+                         int line, int col)
+{
+    int nl, call;
+
+    nl = self->sup->new_node(N_NUM);
+    if (nl < 0) return -1;
+    self->arena->nodes[nl].num = newline;
+    self->arena->nodes[nl].line = line;
+    self->arena->nodes[nl].next = len;
+    self->arena->nodes[len].next = ptr;
+    call = self->sup->new_node(N_CALL);
+    if (call < 0) return -1;
+    self->arena->nodes[call].a = nl;
+    self->arena->nodes[call].b = -1;
+    self->arena->nodes[call].aux = 0;
+    self->arena->nodes[call].text2 = runtime::text::ct_intern("ct_str_emit_raw");
+    if (!self->arena->nodes[call].text2) return -1;
+    self->arena->nodes[call].line = line;
+    self->arena->nodes[call].num = col;
+    return call;
+}
+
+/* `{value}` for a `Str` / `String` placeholder: both carry `ptr` + `len`, so
+   one helper covers both rows of the D2.6 table. */
+static int tmpl_placeholder_raw(struct Expr *self, int e, int line, int col)
+{
+    int len, ptr;
+
+    len = tmpl_member(self, e, "len", line, col);
+    if (len < 0) return -1;
+    ptr = tmpl_member(self, e, "ptr", line, col);
+    if (ptr < 0) return -1;
+    return tmpl_raw_call(self, len, ptr, 0, line, col);
 }
 
 /* `printf("<fmt>", (<ctype>)(e))` for the scalar and `char *` rows of the
@@ -874,9 +949,8 @@ static int tmpl_printf(struct Expr *self, int e, const char *fmt,
 {
     int f, cast, call;
 
-    f = tmpl_seg_node(self, fmt, line, col);
+    f = tmpl_str_node(self, fmt, 0, line, col);
     if (f < 0) return -1;
-    self->arena->nodes[f].aux = 0;              /* a plain C format string */
     cast = self->sup->new_node(N_CAST);
     if (cast < 0) return -1;
     self->arena->nodes[cast].text = runtime::text::ct_intern(ctype);
@@ -916,14 +990,34 @@ static int tmpl_append(struct Expr *self, int blk, int *tail, int e)
 static int tmpl_flush_seg(struct Expr *self, int blk, int *tail,
                           char *seg, int line, int col)
 {
-    int lit, m;
+    int lit, len, m;
 
     if (!seg || !seg[0]) return 0;
-    lit = tmpl_seg_node(self, seg, line, col);
+    lit = tmpl_str_node(self, seg, 0, line, col);
     if (lit < 0) return -1;
-    m = tmpl_view_print(self, lit, "struct Str", line, col);
+    len = tmpl_seg_len(self, lit, line, col);
+    if (len < 0) return -1;
+    m = tmpl_raw_call(self, len, lit, 0, line, col);
     if (m < 0) return -1;
     return tmpl_append(self, blk, tail, m);
+}
+
+/* `println`'s one byte: the kernel's own newline bit on a zero-length raw
+   write, so the newline never enters a format string. */
+static int tmpl_flush_newline(struct Expr *self, int blk, int *tail,
+                              int line, int col)
+{
+    int empty, zero, call;
+
+    empty = tmpl_str_node(self, "", 0, line, col);
+    if (empty < 0) return -1;
+    zero = self->sup->new_node(N_NUM);
+    if (zero < 0) return -1;
+    self->arena->nodes[zero].num = 0;
+    self->arena->nodes[zero].line = line;
+    call = tmpl_raw_call(self, zero, empty, 1, line, col);
+    if (call < 0) return -1;
+    return tmpl_append(self, blk, tail, call);
 }
 
 /* The type key the placeholder whitelist compares. `type_key_text` folds
@@ -957,7 +1051,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
     key = tmpl_type_key(tp);
     if (!key) return self->sup->fail("out of memory");
     if (strcmp(key, "Str") == 0) {
-        r = tmpl_view_print(self, e, "struct Str", line, col);
+        r = tmpl_placeholder_raw(self, e, line, col);
     } else if (strcmp(key, "String") == 0) {
         if (self->sym->find_struct("String") < 0) {
             tool::diag::ct_sem_error(line, col,
@@ -965,7 +1059,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
                 self->sup->mem->path);
             return -1;
         }
-        r = tmpl_view_print(self, e, "struct String", line, col);
+        r = tmpl_placeholder_raw(self, e, line, col);
     } else if (strcmp(key, "char*") == 0) {
         r = tmpl_printf(self, e, "%s", "char *", line, col);
     } else if (strcmp(key, "int") == 0) {
@@ -1762,8 +1856,9 @@ impl ExprOps for Expr {
                 err = 1;
         }
         if (!err && strcmp(method, "println") == 0) {
-            /* D-035 D2.6: `println` appends one `Str` view of "\n". */
-            if (tmpl_flush_seg(self, blk, &tail, "\\n", line, col) != 0)
+            /* LANG-32 F1: `println` appends the kernel's newline bit, not a
+               format string. */
+            if (tmpl_flush_newline(self, blk, &tail, line, col) != 0)
                 err = 1;
         }
         free(flat);
