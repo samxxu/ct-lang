@@ -34,23 +34,30 @@
 
 ### S1 · 统一底层（一份实现）
 
-在 `lib/core/Str.shim.h` 增加一个共享 C 入口，三者都走它：
+在 `lib/core/Str.shim.h` 增加**唯一一个**输出内核，三者都走它：
 
 ```c
-static inline void ct_str_vprint(const char *p, int n, va_list ap);   /* 无换行 */
-static inline void ct_str_vprintln(const char *p, int n, va_list ap); /* 追加 '\n' */
+static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
 ```
 
-- `p` / `n` 是**格式串**（长度前缀类型直接给指针 + 长度；`char *` 走 `strlen`）；
+- `fmt` / `n` 是**格式串**（长度前缀类型直接给指针 + 长度；`char *` 走 `strlen`）；
 - 内部先构造以 `\0` 终止的格式串视图（长度前缀类型需要，`char *` 不需要），再 `vfprintf(stdout, fmt, ap)`；
-- `print` / `println` 的差别只在是否追加 `\n`；**缓冲、`stdout`、错误处理三处完全共用**。
+- `newline` 只决定是否追加 `'\n'`；**缓冲、`stdout`、错误处理只有这一处**。
+
+**硬规则（所有者 2026-11-29）**：三类型行为完全一致，因此**底层只有这一套实现**。
+
+- 允许存在 `ct_str_vprint` / `ct_str_vprintln` 这样的**薄转发**（函数体 ≤ 1 行，只调 `ct_str_emit`），也可以不要；
+- **禁止**为某个类型另起实现：不得有 `*_cstr_*`、`*_str_*`、`*_string_*` 之类的分类型写函数；
+- **删除**旧的四个 plain 变体 `ct_str_print` / `ct_str_println` / `ct_str_print_cstr` / `ct_str_println_cstr`，
+  不保留兼容壳（它们就是"第二套实现"）；
+- 三个类型的 Ct 方法体里**不得出现任何直接写 stdout 的调用**，只能转进 `ct_str_emit`。
 
 ### S2 · 三个类型改为变参
 
 | 类型 | 改法 |
 | --- | --- |
-| `CharStr` | `void print(...)` / `void println(...)`；recipe 原样转发到 `ct_str_vprint` / `ct_str_vprintln`（`strlen` 取长度） |
-| `Str` | `pub void print(...)` / `pub void println(...)`；方法体内 `va_start(ap, self)`，转 `ct_str_vprint(self.ptr, self.len, ap)` |
+| `CharStr` | `void print(...)` / `void println(...)`；recipe 原样转发到 `ct_str_emit`（`strlen` 取长度，`newline` 取 0/1） |
+| `Str` | `pub void print(...)` / `pub void println(...)`；方法体内 `va_start(ap, self)`，转 `ct_str_emit(self.ptr, self.len, ap, 0/1)` |
 | `String` | 同上，转发到 `self.as_str()` 的 `ptr` / `len` |
 
 - 零实参调用必须仍然输出自身（等价 `printf("%s\n", self)`）；
@@ -85,7 +92,8 @@ static inline void ct_str_vprintln(const char *p, int n, va_list ap); /* 追加 
 | J3 | 零实参 `"abc".println()` 三类型均输出 `abc` + 换行 |
 | J4 | `"100%%".println()` 输出 `100%`；`"100%".println()` 的行为与 C `printf` 一致（文档写明需转义） |
 | J5 | 变参段不检查，只保留一条 warn（每方法一次） |
-| J6 | `check-goldens-ast`（`CT_C_BOUNDARY=allow`）25/25、`check-ast` fixpoint 两轮、`check-seed` 两轮、`check-warnings` 0、`check-docs` + `--selftest` |
+| J6 | **单一实现**：`grep -c 'vfprintf' lib/core/Str.shim.h` == 1；`grep -nE 'ct_str_print(_cstr)?\b\|ct_str_println(_cstr)?\b' lib/core/*.h.ct lib/core/*.m.ct` 为 0（旧 plain 变体已删）；三类型方法体内无直接 `fwrite`/`fputs`/`putchar`/`printf` 调用 |
+| J7 | `check-goldens-ast`（`CT_C_BOUNDARY=allow`）25/25、`check-ast` fixpoint 两轮、`check-seed` 两轮、`check-warnings` 0、`check-docs` + `--selftest` |
 
 ## 6 关联
 
