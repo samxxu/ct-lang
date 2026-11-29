@@ -543,7 +543,14 @@ impl EmitExpr for Emitter {
             NodeKind.NK_PROG() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_PP() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_FUNC() => { return self->fail_from(n, "unknown expression node"); }
-            NodeKind.NK_BLOCK() => { return self->fail_from(n, "unknown expression node"); }
+            NodeKind.NK_BLOCK() => {
+                /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template carrier that
+                   reaches a value position was never expanded; it is a
+                   statement and has no value. */
+                if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0)
+                    return self->fail_from(n, "a template print is a statement and does not produce a value");
+                return self->fail_from(n, "unknown expression node");
+            }
             NodeKind.NK_RET() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_EXPR() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_CALL() => {

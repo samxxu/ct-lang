@@ -2254,6 +2254,13 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
             e = mw;
         }
     }
+    if (((_self->arena->nodes[e].kind == N_BLOCK) && (strcmp(_self->arena->nodes[e].text4, "__ct_template_print") == 0))) {
+        int tb = _self->ex->__frontend_parse_exprops_vptr->template_expand(_self->ex, e);
+        if (tb < 0) {
+            return (-1);
+        }
+        return tb;
+    }
     if (((_self->arena->nodes[e].kind == N_INTO) && (_self->arena->nodes[e].aux == 3))) {
         int il = _self->arena->nodes[e].line;
         int ic = _self->arena->nodes[e].num;

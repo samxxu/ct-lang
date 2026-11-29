@@ -585,6 +585,9 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int 
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
     else if (__ct_match16.tag == 4) {
+        if (strcmp(_self->arena->nodes[n].text4, "__ct_template_print") == 0) {
+            return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "a template print is a statement and does not produce a value");
+        }
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
     else if (__ct_match16.tag == 5) {

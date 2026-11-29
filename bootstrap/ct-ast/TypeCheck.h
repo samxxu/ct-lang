@@ -10,6 +10,7 @@
 
 #include "SymbolsTypeText.h"
 #include "Intern.h"
+#include "Diag.h"
 #include "Sh.h"
 #include "Lexer.h"
 #include "MapTable.h"

@@ -3,6 +3,7 @@
 #include "TypeCheck.h"
 #include "SymbolsTypeText.h"
 #include "Intern.h"
+#include "Diag.h"
 #include "Sh.h"
 #include "Lexer.h"
 #include "MapTable.h"
@@ -17,6 +18,7 @@
 #define TEXT_LIMIT 65536
 #define CAP_LIMIT 65536
 #define MAX_INIT_TEXT 16384
+#define N_BLOCK  4
 #define N_CALL   7
 #define N_VAR    10
 #define N_MATCH  78
@@ -207,6 +209,7 @@ static int tc_expr_fnum(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_expr_str(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_expr_cast(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_expr_sizeof(struct frontend_type_TypeCheck *, int, char *, int);
+static int tc_template_carrier(struct frontend_type_TypeCheck *, int);
 static int tc_expr_into(struct frontend_type_TypeCheck *, int, char *, int);
 static int ctype_member(struct frontend_type_TypeCheck *, int, char *, int, int);
 static int tc_expr_match(struct frontend_type_TypeCheck *, int, char *, int);
@@ -455,6 +458,10 @@ static int frontend_type_TypeCheck_frontend_type_TypeOps_expr_type(void *self, i
     struct frontend_type_TypeCheck *_self = (struct frontend_type_TypeCheck *)self;
     int k;
     k = _self->arena->nodes[n].kind;
+    if (tc_template_carrier(_self, n)) {
+        tool_diag_ct_sem_error(_self->arena->nodes[n].line, _self->arena->nodes[n].num, "a template print is a statement and does not produce a value", _self->sym->path);
+        return _self->__frontend_type_typeops_vptr->fail(_self, "a template print is a statement and does not produce a value");
+    }
     if (k == N_ADTCTOR) {
         return tc_expr_adtctor(_self, n, out, cap);
     }
@@ -2465,6 +2472,15 @@ static int tc_expr_sizeof(struct frontend_type_TypeCheck * self, int n, char * o
         return (-1);
     }
     return 0;
+}
+static int tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
+        return 0;
+    }
+    if ((!self->arena->nodes[n].text4)) {
+        return 0;
+    }
+    return (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0);
 }
 static int tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (self->arena->nodes[n].text[0] == 0) {

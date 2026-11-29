@@ -16,6 +16,7 @@
 
 import frontend::sym::SymbolsTypeText;
 import runtime::text::Intern;
+import tool::diag::Diag;
 import tool::sh::Sh;
 
 import frontend::lex::Lexer;
@@ -36,6 +37,7 @@ import frontend::sym::SymbolsTypeText;
 #define MAX_INIT_TEXT 16384
 /* only the node kinds this unit reads; the numbers are the ones the parser
    builds and the emitter dispatches on */
+#define N_BLOCK  4
 #define N_CALL   7
 #define N_VAR    10
 /* LANG-29 S4 / B5: `match` in expression position (statement form: 78). */
@@ -405,6 +407,16 @@ static int tc_expr_sizeof(struct TypeCheck *self, int n, char *out, int cap)
             return 0;
 }
 
+/* LANG-32 S2 (D-035 D2.7 / D035-3b): the template carrier the expression
+   layer leaves when a `"…{x}…".println()` is used as a value. A predicate of
+   its own keeps `expr_type`'s PH-87 slice inventory intact. */
+static int tc_template_carrier(struct TypeCheck *self, int n)
+{
+    if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
+    if (!self->arena->nodes[n].text4) return 0;
+    return strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0;
+}
+
 /* PH-87 S87b slice: `Into` (one node kind). */
 static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap)
 {
@@ -657,6 +669,19 @@ impl TypeOps for TypeCheck {
         int k;
 
         k = self->arena->nodes[n].kind;
+        /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template literal is a
+           statement, so a marked carrier has no type. The predicate is a
+           helper, not a dispatch slice: `expr_type` still reads the kind once
+           and covers exactly the node kinds PH-87 sliced. */
+        if (tc_template_carrier(self, n)) {
+            /* The carrier keeps the literal's line/column, so the statement-
+               only rule is reported at the template, not at the declaration. */
+            tool::diag::ct_sem_error(self->arena->nodes[n].line,
+                                     self->arena->nodes[n].num,
+                                     "a template print is a statement and does not produce a value",
+                                     self->sym->path);
+            return self->fail("a template print is a statement and does not produce a value");
+        }
         if (k == N_ADTCTOR) return tc_expr_adtctor(self, n, out, cap);
         if (k == N_VAR) return tc_expr_var(self, n, out, cap);
         if (k == N_INDEX) return tc_expr_index(self, n, out, cap);

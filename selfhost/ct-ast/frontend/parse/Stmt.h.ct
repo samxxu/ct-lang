@@ -3005,6 +3005,19 @@ impl StmtOps for Stmt {
                 e = mw;
             }
         }
+        /* LANG-32 S2 (D-035 D2.7): a template literal is a complete expression
+           statement. The expression layer leaves a marked `N_BLOCK` carrier
+           (the literal plus the method name); it becomes a block of segment
+           writes here, and the `;` stays the statement terminator that the
+           caller consumes. A carrier in a value position keeps its marker, so
+           the type pass / emitter answer D035-3b instead of emitting a block
+           as an expression. */
+        if (self->arena->nodes[e].kind == N_BLOCK
+            && strcmp(self->arena->nodes[e].text4, "__ct_template_print") == 0) {
+            int tb = self->ex->template_expand(e);
+            if (tb < 0) return -1;
+            return tb;
+        }
         /* L30-6: a bare `expr into { … };` statement writes into the receiver,
            so a right-value receiver would silently lose the writes. A suffix
            turns it back into a value expression and the restriction lifts. */

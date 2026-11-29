@@ -164,6 +164,7 @@ struct tool_driver_Driver;
 struct frontend_parse_ExprOps_vtbl {
     int (*container_index_check)(void *, int);
     int (*parse_expr)(void *);
+    int (*template_expand)(void *, int);
     int (*into_tail)(void *, int, int);
     int (*into_block)(void *, int, const char *, int, int);
     int (*into_member_check)(void *, int, const char *, int, int);
