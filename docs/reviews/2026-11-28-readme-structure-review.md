@@ -114,10 +114,9 @@ msg.release();
 C 互操作样例移到 `C interoperability` 高级节；`examples/70`/`71` 作为“最新特性”链接，
 即使不在 README 内联，也应在 Showcase 末尾列出。
 
-### 1.6 关于“更短的一行 Hello World”
+### 1.6 Hello World 应以 `CharStr` 展示，而不是 `String` + `release`
 
-`"Hello, Ct!".println()` 看起来更短，但**在 v1.2 不是合法语句**。字符串字面量的静态类型仍是
-`char *`；`println` 是 `Str` / `String` 的方法，`char *` 没有这个方法。最小复现：
+`"Hello, Ct!".println()` 现在**已经合法**，而且就是最合适的首屏样例：
 
 ```ct
 int main(void)
@@ -126,60 +125,45 @@ int main(void)
     return 0;
 }
 ```
+
+当前 main 实测：
 
 ```console
-$ ct build /tmp/lit_print.ct -o /tmp/lit_print
-/tmp/lit_print.ct:3:1: error: no method 'println' for type 'char *'
+$ ct build /tmp/hello.ct -o /tmp/hello && /tmp/hello
+Hello, Ct!
 ```
 
-**首屏应该展示 std，而不是把 std 藏起来。** 标准库是这个产品的核心包；`CharStr` 是
-`char *` 的**纯静态映射**：调用点直接展开成 shim 里的 `static inline` 函数，没有 vtable、
-没有装箱、没有分配。这正是应该让消费者第一眼看到的东西。
+原因不是给编译器加了隐式转换，而是 **`core::CharStr` 已落地**（LANG-33 / D-036）：
 
-目标 Hello World（std 提供方法后）：
+- `lib/core/CharStr.m.ct` 的 `CharStr` trait 已有 `void print()` / `void println()`；
+- 两者映射到 `Str.shim.h` 的 `ct_str_print_cstr` / `ct_str_println_cstr`；
+- 调用点是纯静态映射，无 vtable、无装箱、无分配；
+- `core::CharStr` 零 import；这是内置层，不是 `std` 包。
 
-```ct
-import std::str::CharStr;
+### 关于 `import std::str::CharStr`
 
-int main(void)
-{
-    "Hello, Ct!".println();
-    return 0;
-}
-```
+`std 0.20.0` 仍带 `std::str::CharStr`，但它只是迁移窗口：`core::CharStr` 在场时 **core 胜出并
+打印 warning**，std 0.21.0 会删除包内单元（[std-catalog](../std-catalog.md) §1/§2）。因此：
 
-Quick Start 必须同时写清依赖：
+- **首屏不要写 `import std::str::CharStr;`**：它正在退役，且会让读者以为 `CharStr` 属于 std；
+- 直接写 `"Hello, Ct!".println();`，零 import；
+- 如果要展示 std，放在 Ecosystem 段展示 `std::fs` / `std::io` / `std::utf8` 等，而不是把
+  已迁入 core 的 `CharStr` 再 import 回来。
 
-```sh
-ct get ct/std
-ct build hello.ct -o hello && ./hello
-```
+### 性能表述要准确
 
-这不是“可选装饰”。`ct get ct/std` 是官方 pin 包；Quick Start 不写这一步，复制样例就会因
-找不到 `std::str::CharStr` 失败。
+`core::CharStr` 是零成本**调用/派发**映射：无 wrapper、无 vtable、无装箱、无分配。  
+但 `CharStr.println` 是 NUL 字符串路径（`ct_str_println_cstr` 需要扫描到 `\0`）；`Str.println`
+是长度已知的 `fwrite` 路径。两者都不分配，但不要写成“绝对零工作”。
 
-**但当前 std 0.20.0 还没有这两个方法**：`CharStr.m.ct` 只有 `length` / `find` / `slice` /
-`compare` / `to_int` 等，没有 `print` / `println`。所以今天的
-`import std::str::CharStr; "Hello, Ct!".println();` 仍会报
-`no method 'println' for type 'char *'`。要落地需要：
-- std 的 `CharStr` trait 增加 `void print()` / `void println()`；
-- `CharStr.shim.h` 增加 NUL 字符串实现（`fputs` / `fputc`，需要 `<stdio.h>`）；
-- 明确它与 `Str.println` 的差异：`CharStr` 按 C 字符串到第一个 NUL，`Str` 按 `len` 写全部字节；
-- std 版本 bump + 单测；这是 std 包的版本线，不是 Ct 编译器版本线。
+### `String` + `release` 放哪里
 
-**顺序建议：**
+`String msg = "Hello, Ct!"; msg.println(); msg.release();` 不是 Hello World 的最佳形态；它应放在
+“所有权 / owning 句柄”小节，用来解释 `String` 与 `Str` 的区别。首屏只需要 `CharStr` 的一行。
 
-1. **先补 std 的 `CharStr.print` / `println`**（std 仓，带版本与测试）；
-2. README/教程的首个 Hello World 用 `import std::str::CharStr; "Hello, Ct!".println();`，
-   Quick Start 明确 `ct get ct/std`；
-3. 在 std 方法到位前，文档只能把 `Str msg = "Hello, Ct!"; msg.println();` 作为**临时回退**，
-   不能把它包装成“推荐长期写法”；也不能在 std 未发布时伪造 literal 调用。
-
-性能要说准确：`CharStr` 是零成本**调用/派发**映射，但 `println` 走 `fputs` 需要 NUL 扫描；
-`Str.println` 是长度已知的 `fwrite` 路径。两者都不分配、无 vtable；不要用“完全零开销”掩盖
-NUL 扫描与 C 字符串语义。
-
-**不要**为了这一行给编译器加 `char * → Str` 的隐式绑定；寄生到 `CharStr` 更符合分层。
+这才是“让消费者第一眼看到 std/Ct 生态”的正确方式吗？**CharStr 现在属于 core，不是 std。**
+std 的重要性应通过 Ecosystem/工具链段落体现；把一个已迁入 core 的映射再要求 import std，
+会传递错误的分层信息，也会在 std 0.21 立刻失效。
 
 ## 2. P0：事实/可执行性问题（不只是结构）
 
