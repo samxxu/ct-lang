@@ -49,7 +49,7 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 7. **vtable**：变参 trait 方法的槽类型为 `ret (*)(Self *, ...)`；`.m.ct` 静态 trait 的变参转发规则不变。
 8. **检查豁免**：`ct check` 与 `--types` 对变参方法的**可变段**不报错，但应在首次遇到时给一条 warn 说明「该段不检查」。
 
-## 4 验收判据（草案，ADR 可细化）
+## 4 验收判据（草案；已由 `D-035` 细化，逐片判据见 §5）
 
 1. `"…{name}…".println()` 编译并输出正确；占位符类型错、未定义名字、多余实参、非法占位符四类均**编译期**红；
 2. `int println(...)` 可声明、可实现、可经 vtable 派发；`"…".println(a, b)` 原样透传并按 C 语义运行；
@@ -59,7 +59,24 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 6. 文档：spec 新节（T/V 各一节）、`glossary` 加「模板字面量」「可变参数方法」、`stable-subset` 新增冻结行、
    `tutorial` 一节、`bindings-and-patterns` 的变参配方同步（现有 §2 已讲 C 变参，补方法侧）。
 
-## 5 不做
+## 5 排期（REQ 2026-11-29，依 `D-035`；v1.2.0 tag 前）
+
+前置：`D-035` 已无条件签收（`3dea6723`），DEV 可直接开工。**S1 → S2 → S3 → S4 顺序固定**，每片独立提交；
+片内可再拆提交，但**一片的验收必须整片过**。
+
+| 片 | 交付 | 前置 | 出口判据 |
+| --- | --- | --- | --- |
+| **S1 · R2** | 字面量接收者按编译期定长物化为 `Str`：在 `Expr.h.ct:2720` 取接收者类型前复用 `ExprTypes.h.ct:921` 的 `lit_coerce`；**`char *` 候选优先，无候选才兜底 `Str`** | D-035 | `"hello".println()` 编译并输出；`"a\0b".print()` 仍是 C 语义 **1 字节**；普通 `char *` 变量行为不变；新增 `test/ast/lang32_r2.sh` |
+| **S2 · T** | 模板：`{ident}` / `{expr}` 词法、`{{`/`}}` 转义、表达式解析、类型白名单（`Str`/`String`/`char *`/`int`/`long`/`bool`）、展开；占位含 `int` 时合成走 `printf` 的 io-call 登记（补 `<stdio.h>`），纯 `Str` 占位不补头 | S1 | 四类编译期红：类型错、未定义名字、多余实参、非法占位；`{expr}` 本版仅字段路径并记 errata |
+| **S3 · V** | 放开方法变参：删 `Parser.h.ct:4355/4727/5025/5506` 四处拒绝；放宽 `:2634` 的零具名参数门（`recv_declared`，`self` 作 `va_start` 锚点）；vtable 槽 `ret (*)(void *, 具名…, ...)`；检查豁免仅限 `>= nparams` + 每方法一次 warn；`.m.ct` 转发规则不变 | S2 | `int println(...)` 可声明/实现/经 vtable 派发；`"…".println(a, b)` 透传；**非变参方法仍报 arity 错**（不得借机放宽） |
+| **S4 · 文档** | spec 新增两节 **并同批改写 §4.22:1388-1400、§4.31:1615-1618 的旧否定句**；`glossary`、`stable-subset` 冻结行、`tutorial` 一节、`bindings-and-patterns` 的变参配方 | S3 | `check-docs` + `--selftest`；冻结行落库；配方可跑 |
+
+**全局判据**（每片片末）：`CT_C_BOUNDARY=allow` goldens 25/25、`check-ast` fixpoint 两轮、`check-seed` 两轮、
+`check-warnings` 0、`check-docs` + `--selftest`；freestanding 夹具先断言「层未加载」再断言诊断。
+
+**收口**：S4 后交 REV 复核 → EDITOR 落状态；**D1 必须在本项之后重出 dist**（当前 `64d67d00` 作废）。
+
+## 6 不做
 
 - 不做 `fmt` 之类的前缀（所有者 2026-11-29 明确否决）；
 - 不沿用 `%s`/`%d` 作为模板占位语法（模板只用 `{}`；`%` 形式仅出现在 V 的 C 兼容路径里）；
@@ -67,7 +84,7 @@ R 必须限定范围：**只对字符串字面量**按编译期已知长度物�
 - 不推广 `char * → Str` 的隐式转换（只限字面量接收者）；
 - 不承诺模板展开的零分配（MVP 可落 `String`；分段写出属后续优化，另立卡）；
 - 不改既有 `print()` / `println()` 零参语义。
-## 6 关联
+## 7 关联
 
 - [language-spec §4.22 变参函数](../../docs/language-spec.md)、[§4.31 变参函数指针](../../docs/language-spec.md)
 - [c-shim-contract A-7](../../docs/c-shim-contract.md)（变参跨边界与 shim 包装）
