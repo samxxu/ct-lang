@@ -7,7 +7,8 @@
 | 严重度 | **High**（决定 C 风格格式化能否写；影响三个核心类型的打印契约） |
 | 锚点 | 2026-11-29（所有者两次更正后的最终口径） |
 | 依据 | 所有者 2026-11-29：`String` / `Str` / `CharStr` **都要有** `print()` / `println()`，**行为完全一致**，**同样都是可变参数**，是**系统 IO 默认 print 的透传** |
-| 状态 | open |
+| 状态 | verified |
+| 处置证据 | S1–S4 / F1 / F9 红绿提交（当前分支 `issue/lang35edit`：`5f4ac10f`…`a8182cc6`，逐片见 §7.9）；三份 REV 报告 [`rev`](../../docs/reviews/2026-11-29-lang35-rev.md)（`451f5fdc`）/ [`rev2`](../../docs/reviews/2026-11-29-lang35-rev2.md)（`21d46e49`）/ [`rev3`](../../docs/reviews/2026-11-29-lang35-rev3.md)（`75b489e2`，判 **S1–S4 verified、LANG-35 可 closed**）；门禁 `check-all: OK (8 hard gates green)`、`lang35_print` 16 checks、p88 `emitted_after=101379`、g1/g6/g8 全 OK（§7.9 门禁末行）；**闭环签收**（EDITOR 2026-11-29，见 §7.11） |
 | 负责人 | DEV（实施）；REVIEW（复核）；REQ（验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口 |
 
@@ -200,7 +201,7 @@ test/run: 4 passed, 0 failed
 == summary: 1801 passed, 0 failed, 6 skipped ==
 check-warnings: 630 ok, 0 failed
 check-semantics: OK (24 assertions)
-check-docs: OK (4126 relative links in 499 files, ... 125/125 outline entr(ies),
+check-docs: OK (4132 relative links in 502 files, ... 125/125 outline entr(ies),
   47 diagnostic code(s), 638 EN link(s) in 24 English mirror(s))
 check-goldens-ast: 25/25
 check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical,
@@ -209,15 +210,21 @@ check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical,
 check-all: OK (8 hard gates green)
 ```
 
+> 数字口径（EDITOR 收口补记，2026-11-29；REV F8）：本节原摘录的 `4126 links / 499 files`、
+> `lang35_print` 9 checks、`emitted_after=101276` 是 S4 前的旧数字，已按最终树改为本块的
+> `4132 links / 502 files`、16 checks、101379（docs 行由 EDITOR 收口重跑；其余行是代码树上
+> 的实跑，本 issue 只改文档，不受影响）。§7.7 / §7.8 的 `4130 / 501`、12 checks 与
+> `101276 → 101378` 是 F1 / F9 当时的数字，保留为历史，不回填。
+
 - `check-ast` 的 fixpoint：`ok self-compile (fixpoint: 2 rounds byte-identical)`；
   `p88/fixpoint` 同轮通过；`CT_C_BOUNDARY=allow` 下 goldens `25/25`。
 - `python3 test/docs/check-docs.py --selftest` → `OK (16 cases)`。
 - `tools/check.sh g1 / g6 / g8` → 全部 OK（g8 末行
   `OK (PN-2 version coherence; 9 legacy offsets)`）。
 - LANG-32 不回归：`lang32_r2` 20、`lang32_t` 40、`lang32_v` 22；LANG-30/33 的
-  `lang30_print` / `lang33_charstr` OK；本项 `lang35_print` 9 checks。
+  `lang30_print` / `lang33_charstr` OK；本项 `lang35_print` 16 checks。
 - `p88_emit`：85 corpus files byte-identical；`p88_metrics`：9 passed, 0 failed，
-  live pin `emitted_after=101276`。
+  live pin `emitted_after=101379`。
 - **用户语料逐字节**：`p88_emit` 的 85 文件 pin 更新只因 `lib/core` 的 `Str` / `String`
   单元 body 变化（26 个包含核心字符串单元的 example 生成 C 随之变化）；用户程序语义、
   诊断、vtable、布局与 ABI 均未变，example 运行输出不变。
@@ -386,3 +393,95 @@ p88metrics: 9 passed, 0 failed       # emitted_after 101378 -> 101379
 §4.67 的 libc 表与 «shim 定义» 口径不变。
 
 **未改。** 版本号 / tag / 远端（按本轮任务与 6.5）；`status` 仍 `open`，等 REV 复核。
+
+### 7.9 最终分支提交与复核登记（EDITOR，2026-11-29）
+
+§7.1 / §7.7 / §7.8 表里的红/绿 sha 属早先的 `issue/lang35`、`issue/lang35fix`、
+`issue/lang35f9` 重放分支（REV F7）；本 issue 落 `verified` 所在的 `issue/lang35edit`
+有一一对应的提交。已逐对核对：S1–S3 的 7 对提交 `git diff <parent>..<commit>` **逐字节相同**；
+S4 的 11 个 spec / ADR / README 文档文件补丁**逐文件相同**（该片在 `issue/lang35` 上不含
+DOC-109 的两个文件，树差只来自 DOC-109 在本分支提前落地；issue 文件在 S4 后仍经 F1 / F9 /
+本轮收口编辑，不纳入逐对比较）；F1 / F9 的 6 对提交**树对象相同**。
+下表 sha 是本分支的权威 shas，`git merge-base --is-ancestor` 与回滚演练应按它们取。
+
+| 片 | 红（test） | 实现 / 绿 | 与 §7.1 / §7.8 原记录的对应 |
+| --- | --- | --- | --- |
+| S1 内核 | `5f4ac10f` | `4cb5d3db` | `5da4e457` / `38655701` |
+| S2a 前置（handle 锚点） | `8915501b` | `77e29f37` | `995cb422` / `81ded9ee` |
+| S2b 三类型 | `8cba9e50` | `65772202` | `442f6d49` / `10129a8f` |
+| S3 矩阵 / 错误面 | `1e62c3a8` | 同左（验证片） | `4b61df1b` |
+| S4 文档 | —（纯文档） | `e9703b08` | `c173f3b3` |
+| F1 修复 | `794c5a16` | `a8e7f1d9` | `2a1abb55` / `61da8274`；S4 订正 `39c8a22f` ↔ `8e79dc96` |
+| F9 修复 | `aecd22a2` | `35eb03a2` | `041bf54e` / `d1a62212`；处置 `a8182cc6` ↔ `8cbcb6a6` |
+
+F1 / F9 的红证由 REV 在修复前基线上独立复现（F1：`451f5fdc` rc 139；F9：`21d46e49`
+清空 `.ctbuild` 后三类模板 cc `rc=1`），红绿内容等价、T-7 判定不受重放影响（rev3 §1）。
+
+**三份 REV 报告（均在本分支历史内）**
+
+| 报告 | 提交 | 判定 |
+| --- | --- | --- |
+| [rev](../../docs/reviews/2026-11-29-lang35-rev.md) 初评 | `451f5fdc` | S1–S3 verified；S4 未过；F1 P1 阻断 |
+| [rev2](../../docs/reviews/2026-11-29-lang35-rev2.md) 二评 | `21d46e49` | F1 部分通过；F9 P1 阻断 |
+| [rev3](../../docs/reviews/2026-11-29-lang35-rev3.md) 三评 | `75b489e2` | **S1–S4 verified；F1 / F9 verified；LANG-35 可 closed**（无阻断项，附非阻断遗留） |
+
+**门禁末行（EDITOR 收口实跑，2026-11-29；本文件增补后的最终树）**
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (4132 relative links in 502 files, 2121 fragment(s) in 888 Markdown files, ...,
+  47 diagnostic code(s), 638 EN link(s) in 24 English mirror(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+english-mirror selftest: OK (16 cases)
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6
+g6: OK (336 issues; open=1 verified=318 rejected=13 deferred=2 superseded=2)
+$ bash tools/check.sh g8
+g8: OK (PN-2 version coherence; 9 legacy offsets)
+```
+
+- 代码 / 审计硬门禁由 REV 在 `75b489e2` 实跑：`check-all: OK (8 hard gates green)`（165/0 L0、
+  1801/0/6 AST + fixpoint 两轮逐字节、630/0 warnings、goldens 25/25、
+  seed 两轮逐字节、package manager 20 pass / 0 regression）。本次只改本 issue 的文档与状态，
+  未触源码，这些数字不变（rev3 §6）。
+- 语言 / 审计夹具：`lang35_print` 16 checks、`lang32_r2` 20、`lang32_t` 40、`lang32_v` 22、
+  `lang30_print` / `lang33_charstr` OK；`p88_metrics` 9 passed / 0 failed，
+  `emitted_after=101379`（`docs/history/p88_metrics.md` live pin 一致）。
+- 版本 `CTC_VERSION` 仍 `1.2.0`；HEAD 无 tag；本 issue 只改状态与证据，不改源码 / 版本。
+
+### 7.10 非阻断残留（EDITOR 收口登记）
+
+REV rev3 判定无阻断项；以下条目均**不阻断** `verified`，在此登记去向，不代所有者裁定：
+
+| # | 级别 | 项 | 处置 / 去向 |
+| --- | --- | --- | --- |
+| F2 | P2 | `ct_str_emit` 用栈 VLA 复制整段格式串，超大 receiver 会打爆栈（`lib/core/Str.shim.h:128`；7 MB OK / 16 MB rc 139 为前评数据，本轮未重跑） | 不在 J1–J7 内，也不由 S1–S4 引入；**不阻断**。由所有者裁定：文档写明上限，或超阈值改堆 / 分块，或另立缺陷条目 |
+| F4 | P3 | `docs/language-spec.en.md` 仍是 LANG-30 口径（`:4984` 零参 `print`、`:5274` `ct_str_write`、`:5332` `Str_print(&e)`） | 按 AGENTS §0.4 英文镜像为 informative，**不阻断**；建议另立 DOC 同步 §4.78 / §4.82 |
+| F7 | P3 | §7.1 / §7.8 原 sha 属重放分支 | 已在 §7.9 登记最终分支 sha 与等价关系；追溯 / 回滚以 §7.9 的 shas 为准 |
+| F8 | P3 | §7.6 旧门禁数字（4126/499、9 checks、p88 101276） | 已按最终树修正为 4132/502、16 checks、101379；§7.7 / §7.8 的当时数字保留为历史 |
+
+另记 rev3 §7 的三条观察项，均非本项阻断：O1（J6 命令文字 `grep -c 'vfprintf'` 实为 3，
+应写 `grep -c 'vfprintf(stdout' == 1`；旧名正则漏 `ct_str_write`）、O2（`.ctbuild` 跨编译器
+缓存会掩盖 F9，复现红证须清缓存）、O3（g0 因规范来源的 `sync-agents.sh` 不在预期路径跳过
+块体逐字校验，属环境）。
+
+### 7.11 签收（EDITOR，2026-11-29，非作者）
+
+> 状态 `verified` 依 REV 独立复核（[rev3](../../docs/reviews/2026-11-29-lang35-rev3.md)，
+> `75b489e2`）：F9 在 `21d46e49` 上三类模板 `ct build` cc `rc=1`、`a8182cc6` 上 `rc=0`
+> 且产物带 `#include "Str.shim.h"` 与 core `-I`；F1 在 `451f5fdc` 上 rc 139、修复后模板
+> 字面量与 `Str` / `String` 占位按原始字节输出、ASan+UBSan 干净；S1–S4 逐条 verified；
+> 门禁 `check-all` 8/8、`check-ast` 1801/0/6 + fixpoint、warnings 630/0、goldens 25/25、
+> seed 两轮逐字节、g1/g6/g8 OK、p88 `emitted_after=101379`。
+> EDITOR 只落状态与证据：不改正文判据、不改源码 / 版本，不动 §6 的 C16 / Q-23 / tag 前置，
+> 不 push / tag；本段不替代复核。
+
+| 项 | 落点 |
+| --- | --- |
+| 红 / 绿 | S1 `5f4ac10f` / `4cb5d3db`；S2a `8915501b` / `77e29f37`；S2b `8cba9e50` / `65772202`；S3 `1e62c3a8`；S4 `e9703b08`；F1 `794c5a16` / `a8e7f1d9`；F9 `aecd22a2` / `35eb03a2`（§7.9） |
+| 复核报告 | [rev](../../docs/reviews/2026-11-29-lang35-rev.md)（`451f5fdc`）/ [rev2](../../docs/reviews/2026-11-29-lang35-rev2.md)（`21d46e49`）/ [rev3](../../docs/reviews/2026-11-29-lang35-rev3.md)（`75b489e2`） |
+| 台账动作 | front-matter `状态` `open` → `verified`，新增 `处置证据` 行；§7.6 数字修正；追加 §7.9–§7.11 |
+| 未转办 | F2（所有者裁定 VLA 上限 / 改堆分块 / 另立条目）、F4（EN 镜像另立 DOC）；均非阻断（§7.10） |
+| 未改 | 源码、版本、tag、远端、C16 / Q-23 前置；不 push / tag |
