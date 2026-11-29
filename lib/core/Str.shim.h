@@ -30,6 +30,7 @@
 #define CT_STR_SHIM_H
 
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
@@ -50,6 +51,7 @@
    that warning; GCC and clang both honour the attribute in this
    position, and a header include is unaffected. */
 static int ct_str_len(const char *s) __attribute__((unused));
+static void ct_str_emit(const char *fmt, int n, va_list ap, int newline) __attribute__((unused));
 static void ct_str_write(const char *p, int n) __attribute__((unused));
 static void ct_str_println(const char *p, int n) __attribute__((unused));
 static void ct_str_print_cstr(const char *s) __attribute__((unused));
@@ -102,6 +104,31 @@ static inline int ct_str_len(const char *s)
     for (n = 0; s[n]; n++) {
     }
     return n;
+}
+
+/* LANG-35 S1: the one formatting kernel behind `print()` / `println()`.
+   `fmt[0..n)` is the format string; a length-prefixed receiver (`Str` /
+   `String`) has no guaranteed NUL, so the kernel copies the range into a
+   NUL-terminated view first (C99 VLA, no heap). `vfprintf` performs the C
+   conversions; `newline` appends exactly one '\n'. The buffer, `stdout` and
+   the ignored error results live only here. `ap` is owned by the caller, so
+   `print` and `println` differ only in the `newline` bit. */
+static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)
+{
+    int i;
+
+    if (!fmt) {
+        fmt = "";
+        n = 0;
+    }
+    if (n < 0) n = 0;
+    {
+        char view[n + 1];
+        for (i = 0; i < n; i++) view[i] = fmt[i];
+        view[n] = 0;
+        (void)vfprintf(stdout, view, ap);
+    }
+    if (newline) (void)fputc('\n', stdout);
 }
 
 /* D-036 D5.1: the shared byte-range primitives. `ct_str_len` is the migrated
