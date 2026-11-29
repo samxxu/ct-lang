@@ -53,6 +53,20 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
   不保留兼容壳（它们就是"第二套实现"）；
 - 三个类型的 Ct 方法体里**不得出现任何直接写 stdout 的调用**，只能转进 `ct_str_emit`。
 
+### S1a · 长串阈值（所有者 2026-11-30 选 B，阈值 32 KB）
+
+内核当前把格式串拷到**栈上 VLA**（`char view[n + 1]`），打印多长就占多少栈。为防栈溢出：
+
+| 长度 `n` | 路径 |
+| --- | --- |
+| `n < 32768` | 现状：栈上 NUL 视图 + `vfprintf(stdout, view, ap)`，**格式解释保留** |
+| `n >= 32768` | **不走格式解释**：按原始字节写出（`fwrite(fmt, 1, n, stdout)`），再按 `newline` 补 `'\n'` |
+
+- 阈值常量命名 `CT_STR_EMIT_STACK_CAP`，值 **32768**，写进 `Str.shim.h` 并在 spec 里公开；
+- 语义断层必须写进 spec 与 tutorial：**≥ 32 KB 的字符串按数据写出，`%` 不再解析**；
+- 阈值以下行为不变（J1–J4 仍成立）；
+- 备选未采用：≥ 阈值时堆拷贝后仍 `vfprintf`（保留语义，但引入分配）；如将来要求"无断层"，改这一条即可，不影响其它判据。
+
 ### S2 · 三个类型改为变参
 
 | 类型 | 改法 |
@@ -95,6 +109,7 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline);
 | J5 | 变参段不检查，只保留一条 warn（每方法一次） |
 | J6 | **单一实现**：`grep -c 'vfprintf' lib/core/Str.shim.h` == 1；`grep -nE 'ct_str_print(_cstr)?\b\|ct_str_println(_cstr)?\b' lib/core/*.h.ct lib/core/*.m.ct` 为 0（旧 plain 变体已删）；三类型方法体内无直接 `fwrite`/`fputs`/`putchar`/`printf` 调用 |
 | J7 | `check-goldens-ast`（`CT_C_BOUNDARY=allow`）25/25、`check-ast` fixpoint 两轮、`check-seed` 两轮、`check-warnings` 0、`check-docs` + `--selftest` |
+| J8 | **长串阈值**：`n < 32768` 时格式解释生效（`"%s"` 被替换）；`n >= 32768` 时按原始字节写出、`%s`/`%d` **不解析**；两条用例实跑，报告贴输出长度与首尾字节 |
 
 ## 6 关联
 
