@@ -304,5 +304,97 @@ C
     fi
 fi
 
+# ---- F1: LANG-32 templates write raw bytes (no printf parsing) ------------
+# LANG-35 made `print` / `println` interpret the receiver as a C format string.
+# A template literal is compiler-expanded into `.print()` calls on `Str` views,
+# so before the F1 fix a `%` in template text or in a `Str` / `String` value
+# was read by `vfprintf` with no matching actual: output loss, out-of-bounds
+# read, or a segfault (`%n` included). §4.82 / §4.78 freeze the opposite:
+# template bytes are data and are never a format string. The fixture pins both
+# modes and the emitted shape.
+cat >"$work/f1.ct" <<'CT'
+int main(void) {
+    int x = 1;
+    Str name = "50%";
+    String s = "50%";
+    Str f = "%s";
+    Str n = "%n";
+    Str pc = "%";
+    String sf = "%s";
+    "100% {x}".println();
+    "Hi {name}".println();
+    "Hi {s}".println();
+    "{f}".println();
+    "{n}".println();
+    "{pc}".println();
+    "{sf}".println();
+    "raw %s %n {x}".println();
+    "s=%s {f}".print();
+    printf("|");
+    return 0;
+}
+CT
+if ! ( cd "$work" && "$CT" compile f1.ct -o f1.c ) >"$work/f1.log" 2>&1; then
+    bad "F1 compile" "$(head -3 "$work/f1.log" | tr '\n' ' ')"
+elif ! "$cc" -Wall -Wextra -std=c99 "$work/f1.c" -o "$work/f1.bin" 2>"$work/f1.cc"; then
+    bad "F1 compile cc" "$(head -3 "$work/f1.cc" | tr '\n' ' ')"
+elif "$work/f1.bin" >"$work/f1.out" 2>"$work/f1.err"; then
+    {
+        printf '%s\n' \
+            '100% 1' \
+            'Hi 50%' \
+            'Hi 50%' \
+            '%s' \
+            '%n' \
+            '%' \
+            '%s' \
+            'raw %s %n 1'
+        printf '%s' 's=%s %s|'
+    } >"$work/f1.expected"
+    if cmp -s "$work/f1.expected" "$work/f1.out"; then
+        ok "F1 compile: template text/Str/String '%', '%s' and '%n' stay data"
+    else
+        bad "F1 compile bytes" "$(diff <(od -An -c "$work/f1.expected") <(od -An -c "$work/f1.out") | head -10 | tr '\n' ' ')"
+    fi
+    if grep -qF 'ct_str_emit_raw(0, name.len, name.ptr)' "$work/f1.c" \
+       && grep -qF 'ct_str_emit_raw(1, 0, "")' "$work/f1.c" \
+       && ! grep -q 'Str_print(&((struct Str){ (char \*)"100% "' "$work/f1.c"; then
+        ok "F1 emitted: segments/placeholders go through ct_str_emit_raw, newline is raw"
+    else
+        bad "F1 emitted shape" "$(grep -E 'ct_str_emit_raw|Str_print' "$work/f1.c" | head -6 | tr '\n' ' ')"
+    fi
+else
+    bad "F1 compile run" "exit $? $(head -2 "$work/f1.err" | tr '\n' ' ')"
+fi
+
+cat >"$work/f1b.ct" <<'CT'
+import core::Str;
+import core::String;
+int main(void) {
+    int x = 1;
+    Str name = "50%";
+    String s = "50%";
+    Str f = "%s";
+    "100% {x}".println();
+    "Hi {name}".println();
+    "Hi {s}".println();
+    "{f}".println();
+    return 0;
+}
+CT
+rm -rf "$work/f1b.mod"
+if ! ( cd "$work" && "$CT" build f1b.ct -o f1b.bin ) >"$work/f1b.log" 2>&1; then
+    bad "F1 build" "$(head -3 "$work/f1b.log" | tr '\n' ' ')"
+elif "$work/f1b.bin" >"$work/f1b.out" 2>"$work/f1b.err"; then
+    printf '%s\n' '100% 1' 'Hi 50%' 'Hi 50%' '%s' >"$work/f1b.expected"
+    if cmp -s "$work/f1b.expected" "$work/f1b.out"; then
+        ok "F1 build: same template bytes as compile (multi-unit path)"
+    else
+        bad "F1 build bytes" "$(diff <(od -An -c "$work/f1b.expected") <(od -An -c "$work/f1b.out") | head -10 | tr '\n' ' ')"
+    fi
+else
+    bad "F1 build run" "exit $? $(head -2 "$work/f1b.err" | tr '\n' ' ')"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
 exit "$fail"

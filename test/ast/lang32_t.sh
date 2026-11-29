@@ -14,7 +14,7 @@
 #      `#include <stdio.h>`; a `Str`-only template adds no header (its include
 #      set equals a plain `Str` print's);
 #   5. the expansion allocates nothing: the template's own statements are
-#      `Str_print` / `printf` rows, no `String` / `malloc` / `str_concat`;
+#      `ct_str_emit_raw` / `printf` rows, no `String` / `malloc` / `str_concat`;
 #   6. `ct compile` and `ct build` agree byte for byte, and `ct check` accepts;
 #   7. freestanding has no `Str` view: the template is D035-6's first line.
 #
@@ -101,18 +101,21 @@ OUT
 fi
 
 # D2.7: the expansion is segmented writes -- no String, no malloc, no concat.
+# LANG-32 F1: literal segments and `Str` / `String` placeholders go through the
+# shim's raw adapter (`ct_str_emit_raw`), so template bytes are never a format
+# string; only the scalar rows still spell `printf`.
 if [ -f "$work/prog.c" ]; then
     seg="$work/prog.tmpl"
-    grep -E '^        (Str_print|printf)\(' "$work/prog.c" >"$seg" 2>/dev/null || true
+    grep -E '^        (ct_str_emit_raw|printf)\(' "$work/prog.c" >"$seg" 2>/dev/null || true
     if [ ! -s "$seg" ]; then
-        bad "segment shape" "no Str_print / printf rows in the product"
+        bad "segment shape" "no ct_str_emit_raw / printf rows in the product"
     elif grep -Eq 'malloc|str_concat|String_' "$seg"; then
         bad "zero allocation" "$(tr '\n' ' ' <"$seg")"
-    elif grep -q 'Str_print(&((struct Str){ (char \*)"Hello, "' "$seg" \
+    elif grep -qF 'ct_str_emit_raw(0, (int)((sizeof("Hello, ") - 1)), "Hello, ")' "$seg" \
          && grep -q 'printf("%s", (char \*)(name))' "$seg" \
          && grep -q 'printf("%d", (int)(age))' "$seg" \
-         && grep -q 'Str_print(&((struct Str){ (char \*)"\\n"' "$seg"; then
-        ok "segments: literal Str views, printf per scalar, one '\\n' for println"
+         && grep -qF 'ct_str_emit_raw(1, 0, "")' "$seg"; then
+        ok "segments: raw literal views, printf per scalar, one '\\n' for println"
     else
         bad "segment rows" "$(head -4 "$seg" | tr '\n' ' ')"
     fi
