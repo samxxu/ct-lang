@@ -126,7 +126,8 @@ int main(void) {
 | S1 误报 | `48e9477d` `test(ct-ast): LANG-36 S1 红` | `63c4fcdc` `fix(ct-ast): LANG-36 S1 …` | 守卫豁免（仅内置 Vec/Map 的 `T`/`K`/`V` 位置）+ 字段级元素 glue + 嵌套实例布局；`bootstrap/` 与 p88 pin 同批 |
 | S2 漏报 | `969c3b7d` `test(ct-ast): LANG-36 S2 红` | `0eb0202c` `fix(ct-ast): LANG-36 S2 …` | 声明初始化硬错 + `E-LANG-001` 登记 + 可执行文案；`bootstrap/` 与 p88 pin 同批 |
 | S1b 嵌套实例 | `e6ca4e44` `test(ct-ast): LANG-36 S1b 红` | `1ee239cd` `fix(ct-ast): LANG-36 S1b …` | 同模板单元内的嵌套实例元素归属（`Vec<Vec<Node>>`）；`bootstrap/` 与 p88 pin 同批 |
-| S3 夹具/文档 | —（探针在 S1/S2 提交内） | 本提交 | spec §4.52.1 / §4.70、`lib/core/README` 中英、本处置段；探针基础设施 `b34cb523` |
+| S1c ADT 元素 | `acccd44e` `test(ct-ast): LANG-36 S1c 红` | `dad625ee` `fix(ct-ast): LANG-36 S1c …` | 非泛型 ADT 元素的实例归属；`ct build` 支持 `Vec<JsonNode>` / `Map<String,JsonNode>` |
+| S3 夹具/文档 | —（探针在 S1/S2 提交内） | `ff28c7da` + 本提交；`03b0d5b7` 补泛型 ADT 夹具 | spec §4.52.1 / §4.70、`lib/core/README` 中英、本处置段；探针基础设施 `b34cb523` |
 
 ### 7.2 S1 误报：红 → 绿
 
@@ -165,7 +166,9 @@ field; assign the field individually or use an explicit protocol`，位置落在
 - `Option<String>` 这类嵌套实例作元素时，`inst_arg_foreign` 让容器实例随命名
   单元发射，`ct build` 不再对不完整类型发射函数体。S1b 补上同一模板单元内的
   同类情形（`Vec<Vec<Node>>`：外层与内层都是 `Vec_*`，但内层实例由命名单元
-  发射），并把 `inst_arg_foreign` 提前到同单元早退之前。
+  发射），并把 `inst_arg_foreign` 提前到同单元早退之前。S1c 再把非泛型 ADT
+  元素（`Vec<JsonNode>` / `Map<String,JsonNode>`）的实例体按 ADT 声明单元归属，
+  build 模式与 compile 模式一致。
 
 绿证（S1 实现后）：
 
@@ -179,14 +182,19 @@ $ bash test/ast/lang36_s1.sh <new ct-ast>
   ok    lang36/vec_opt_str compile
   ok    lang36/vec_nested build
   ok    lang36/vec_nested compile
+  ok    lang36/json_tree build
   ok    lang36/json_tree compile
   ok    lang36/json_tree.c compiles
-lang36_s1: 10 passed, 0 failed
+  ok    lang36/vec_gadt build
+  ok    lang36/vec_gadt compile
+lang36_s1: 13 passed, 0 failed
 ```
 
 S1b 红证（`ff28c7da`，实现前）：`FAIL lang36-s1: vec_nested build`，
 `lib/core/Vec.h.ct:37:50: error: subscript of pointer to incomplete type
-'struct Vec_Node'`，9 passed / 1 failed。
+'struct Vec_Node'`，9 passed / 1 failed。S1c 红证（`caf2a640`，实现前）：
+`FAIL lang36-s1: json_tree build`（`-Wvisibility` + conflicting types
+`Vec_JsonNode_from`），10 passed / 1 failed。
 
 夹具逐条对应 J1–J4/J7：`Vec<Node>` / `Map<String,Node>` 的声明、`push`（含
 `push(make())`）、`pop`、`set`、`get` / `at`、`foreach`、`put` / `get` /
@@ -251,8 +259,9 @@ lang36_s2: 5 passed, 0 failed
 
 - 夹具：`test/ast/lang36/` 8 个（`vec_node` / `map_node` / `vec_opt_str` /
   `json_tree` / `decl_copy` / `assign_copy` / `decl_ok` / `generic_alias`），
-  探针 `test/ast/lang36_s1.sh`（10 checks）与 `test/ast/lang36_s2.sh`
-  （5 checks）接入 `check-ast`。
+  探针 `test/ast/lang36_s1.sh`（13 checks）与 `test/ast/lang36_s2.sh`
+  （5 checks）接入 `check-ast`；S3 另补 `vec_gadt`（`Vec<Opt<String>>`，
+  `03b0d5b7`，实现已就绪、无行为改动）。
 - 文档：spec §4.52.1 增加“聚合体元素（LANG-36）”支持面与 move 边界；
   §4.70 的复制/retain 段补元素 glue 与 `E-LANG-001`；`lib/core/README` 中英
   同步“聚合体元素”与取用契约；错误文案改为可执行的逐字段复制。
@@ -270,16 +279,18 @@ lang36_s2: 5 passed, 0 failed
 | gate 12 goldens | `check-goldens-ast: 25/25` |
 | gate 13 seed | `check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
 | gate 11 docs | `check-docs: OK (… 48 diagnostic code(s) …)`；`--selftest` OK（16 cases） |
-| `p85` / `p88` pin | `p88_metrics: 9 passed, 0 failed`；`emitted_after` 101379 → 101618（S1）→ 101667（S2）→ 101670（S1b）；p85 inventory / m0 按 PH-85 快照仍绿 |
+| `p85` / `p88` pin | `p88_metrics: 9 passed, 0 failed`；`emitted_after` 101379 → 101618（S1）→ 101667（S2）→ 101670（S1b）→ 101684（S1c）；p85 inventory / m0 按 PH-85 快照仍绿 |
 | `tools/check.sh g1` / `g6` / `g8` | 全 OK |
-| 计数 | 诊断码 47 → 48；check-ast `1801 passed / 1 failed`（首跑，唯一红是夹具 eval-order lint）→ `1803 passed / 0 failed / 6 skipped`；种子 73 `.c` + 75 `.h`；p88 `emitted_after` 101379 → 101670 |
+| 计数 | 诊断码 47 → 48；check-ast `1801 passed / 1 failed`（首跑，唯一红是夹具 eval-order lint）→ `1803 passed / 0 failed / 6 skipped`；种子 73 `.c` + 75 `.h`；p88 `emitted_after` 101379 → 101684 |
 
 ### 7.6 未覆盖与边界（登记，不阻断本卡判据）
 
-1. `Vec<JsonNode>` / `Map<String,JsonNode>` 的 **`ct build` 模式**仍受模块布局
-   限制（非泛型 ADT 元素实例的布局/实例体归属未在本卡处理）；本卡只承诺
-   LANG-28 验收第 1 条“生成 C 可编译”，compile 模式已绿（探针
-   `json_tree`）。若后续需要 build 模式，按“ADT 元素实例布局”单独立卡。
+1. 非 owning 的泛型 ADT 实例且实参全是标量时（如 `Vec<Opt<int>>`），
+   `ct build` 仍受模块布局限制（实例体落在模板单元、布局在命名单元）。该形态
+   在 LANG-36 前就存在，且不在本卡判据内（它没有 owning 字段，整结构守卫从未
+   拦它）；本卡的 owning 聚合体（含 `Vec<Opt<String>>`、`Vec<JsonNode>`）已
+   在 build 与 compile 两条路径通过。若后续需要，按“泛型 ADT 元素实例布局”
+   单独立卡。
 2. “临时 owning 实参在调用后不释放”是既有行为（评估 §4 已单列）；S3 的泄漏
    断言按“不新增泄漏”口径取基线，`push(make())` 只断言取值正确。
 3. `Option.release()` 仍是 no-op（D34-8 的按值载荷口径，本卡不改 D-013 /
