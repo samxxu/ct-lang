@@ -279,6 +279,7 @@ int frontend_parse_ct_parse_program(void);
 int frontend_parse_ct_parse_skip_import(void);
 int frontend_parse_ct_parse_fail(const char *);
 int frontend_parse_ct_parse_fail_at(int, const char *);
+int frontend_parse_ct_parse_fail_at_col(int, int, const char *);
 int frontend_parse_ct_parse_fail_driver(const char *);
 int frontend_parse_ct_parse_report(void);
 void frontend_parse_ct_parse_set_json(int, int, int);

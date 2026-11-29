@@ -1997,6 +1997,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                                 if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, typebuf, raw, bl, bc) != 0) {
                                     return (-1);
                                 }
+                                _self->arena->nodes[e].attr = bc;
                             }
                             fixed = (char *)(0);
                             fixedcap = 0;
@@ -2255,7 +2256,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
         }
     }
     if (((_self->arena->nodes[e].kind == N_BLOCK) && (strcmp(_self->arena->nodes[e].text4, "__ct_template_print") == 0))) {
-        int tb = _self->ex->__frontend_parse_exprops_vptr->template_expand(_self->ex, e);
+        int tb;
+        _self->arena->nodes[e].sflags |= 16;
+        tb = _self->ex->__frontend_parse_exprops_vptr->template_expand(_self->ex, e);
         if (tb < 0) {
             return (-1);
         }

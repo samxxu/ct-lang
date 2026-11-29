@@ -953,6 +953,7 @@ impl EmitOps for Emitter {
 
         self->errmsg = "";
         self->failline = 0;
+        self->failcol = 0;
         self->cur_unit = -1;
         backend::lir::lmod_plan_set_shell(-1, 0);
         /* SH-111: assert the lowering invariants before the first byte is
@@ -1288,6 +1289,7 @@ impl EmitOps for Emitter {
 
         self->errmsg = "";
         self->failline = 0;
+        self->failcol = 0;
         self->gprefix = self->units[u].nsprefix;
         path = tool::sh::ct_scratch_fmt("%s/%s.c", *self->outdir, self->units[u].base);
         f = fopen(path, "w");
@@ -1358,6 +1360,19 @@ impl EmitOps for Emitter {
     {
         (void)self;
         if (n >= 0 && !self->errmsg[0]) self->failline = self->arena->nodes[n].line;
+        return self->fail(msg);
+    }
+
+    /* LANG-32 S1/S2 (REV F7/F8): the caller knows the source column of the
+       node (a string literal keeps it in `attr`; a template carrier in `num`);
+       recording it lets the driver print the literal's `"` instead of column 1. */
+    int fail_from_col(int n, int col, const char *msg)
+    {
+        (void)self;
+        if (n >= 0 && !self->errmsg[0]) {
+            self->failline = self->arena->nodes[n].line;
+            self->failcol = col;
+        }
         return self->fail(msg);
     }
 }
@@ -1568,6 +1583,13 @@ pub int ct_emit_error_line(void);
 int ct_emit_error_line(void)
 {
     return g_emit.failline;
+}
+
+/* The source column beside `ct_emit_error_line`; 0 means "not known". */
+pub int ct_emit_error_col(void);
+int ct_emit_error_col(void)
+{
+    return g_emit.failcol;
 }
 
 void ct_emit_bind_io_mask(int mask)

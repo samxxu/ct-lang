@@ -586,7 +586,7 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int 
     }
     else if (__ct_match16.tag == 4) {
         if (strcmp(_self->arena->nodes[n].text4, "__ct_template_print") == 0) {
-            return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "a template print is a statement and does not produce a value");
+            return _self->__backend_emit_emitops_vptr->fail_from_col(_self, n, (int)(_self->arena->nodes[n].num), "a template print is a statement and does not produce a value");
         }
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
@@ -2680,7 +2680,7 @@ int backend_emit_em_expr_mcall(struct backend_emit_Emitter * self, int n, int nk
             }
             if (((self->freestanding && (*self->freestanding)) && (strcmp(rk, "char*") == 0))) {
                 if (((((r >= 0) && (self->arena->nodes[r].kind == N_STR)) && (self->arena->nodes[r].aux == 0)) && (self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[r].num))[0] != '\''))) {
-                    return self->__backend_emit_emitops_vptr->fail_from(self, r, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
+                    return self->__backend_emit_emitops_vptr->fail_from_col(self, r, self->arena->nodes[r].attr, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
                 }
                 return self->__backend_emit_emitops_vptr->fail_from(self, n, tool_sh_ct_scratch_fmt("'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded", self->arena->nodes[n].text2));
             }

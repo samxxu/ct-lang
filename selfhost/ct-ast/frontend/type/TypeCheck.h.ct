@@ -675,11 +675,19 @@ impl TypeOps for TypeCheck {
            and covers exactly the node kinds PH-87 sliced. */
         if (tc_template_carrier(self, n)) {
             /* The carrier keeps the literal's line/column, so the statement-
-               only rule is reported at the template, not at the declaration. */
-            tool::diag::ct_sem_error(self->arena->nodes[n].line,
-                                     self->arena->nodes[n].num,
-                                     "a template print is a statement and does not produce a value",
-                                     self->sym->path);
+               only rule is reported at the template, not at the declaration.
+               REV F7: the same carrier can be asked for its type more than
+               once (a call argument is checked twice), and the parser's
+               end-of-unit walk asks again; `sflags` bit 16 records that the
+               value position was already refused, so exactly one D035-3b is
+               produced per carrier. */
+            if ((self->arena->nodes[n].sflags & 16) == 0) {
+                self->arena->nodes[n].sflags |= 16;
+                tool::diag::ct_sem_error(self->arena->nodes[n].line,
+                                         self->arena->nodes[n].num,
+                                         "a template print is a statement and does not produce a value",
+                                         self->sym->path);
+            }
             return self->fail("a template print is a statement and does not produce a value");
         }
         if (k == N_ADTCTOR) return tc_expr_adtctor(self, n, out, cap);

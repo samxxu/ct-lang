@@ -333,10 +333,12 @@ static int frontend_module_Module_frontend_module_ModuleOps_fail(void *self, con
 static int frontend_module_Module_frontend_module_ModuleOps_fail_emit(void *self, const char * msg) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     int line;
+    int col;
     (void)(_self);
     line = backend_emit_ct_emit_error_line();
+    col = backend_emit_ct_emit_error_col();
     if (line > 0) {
-        return frontend_parse_ct_parse_fail_at(line, msg);
+        return frontend_parse_ct_parse_fail_at_col(line, col, msg);
     }
     return frontend_parse_ct_parse_fail_driver(msg);
 }

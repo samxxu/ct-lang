@@ -548,7 +548,8 @@ impl EmitExpr for Emitter {
                    reaches a value position was never expanded; it is a
                    statement and has no value. */
                 if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0)
-                    return self->fail_from(n, "a template print is a statement and does not produce a value");
+                    return self->fail_from_col(n, (int)self->arena->nodes[n].num,
+                        "a template print is a statement and does not produce a value");
                 return self->fail_from(n, "unknown expression node");
             }
             NodeKind.NK_RET() => { return self->fail_from(n, "unknown expression node"); }
@@ -1883,7 +1884,11 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 if (r >= 0 && self->arena->nodes[r].kind == N_STR
                     && self->arena->nodes[r].aux == 0
                     && self->arena->str_at((int)self->arena->nodes[r].num)[0] != '\'') {
-                    return self->fail_from(r, "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
+                    /* REV F8: an N_STR keeps its source column in `attr`
+                       (`num` is the pool offset), so the second D035-6 line
+                       points at the literal's `"`, matching D035-5. */
+                    return self->fail_from_col(r, self->arena->nodes[r].attr,
+                        "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build");
                 }
                 return self->fail_from(n, tool::sh::ct_scratch_fmt(
                     "'%s' is not available on 'char *' in a freestanding build: the built-in layer is not loaded",

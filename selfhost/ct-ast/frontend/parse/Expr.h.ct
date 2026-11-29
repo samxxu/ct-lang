@@ -722,6 +722,59 @@ static int tmpl_literal_has_brace(struct Expr *self, int lit)
     return 0;
 }
 
+
+/* LANG-5 / LANG-32 S2 (REV F3): the one receiver rule for `.` field access.
+   A receiver whose static type is an interface value has methods, not
+   fields; a pointer receiver needs `->` (the emitter spells `self.n` as
+   `_self->n`, so `self` is exempt). Ordinary member access and a template
+   placeholder's field path both call this, so `{o.inner.age}` gets the very
+   diagnostic `o.inner.age` gets instead of emitting C that cc rejects. */
+static int member_recv_check(struct Expr *self, int recv, const char *fname,
+                             int line, int col)
+{
+    const char *frty = "";
+    const char *ifn;
+    int ifp = 0;
+    int self_recv = recv >= 0
+                    && self->arena->nodes[recv].kind == N_VAR
+                    && strcmp(self->arena->nodes[recv].text2, "self") == 0;
+
+    if (self_recv) return 0;
+    if (self->sup->expr_type_text(recv, &frty) != 0) return 0;
+    /* `struct Vec_Show__iface` also ends in `_iface` (a container of an
+       interface element), so the suffix alone is not an interface value; and
+       an interface value keeps one real field, `.self`. */
+    if (!frontend::sym::ct_is_container_type(frty)
+        && strcmp(fname, "self") != 0
+        && self->sup->iface_ref_type_text(frty, &ifn, &ifp)
+        && self->sym->find_trait(ifn) >= 0)
+        return tool::diag::ct_sem_error(line, col,
+            tool::sh::ct_scratch_fmt(
+                "'.' cannot access field '%s': '%s' is an interface value; "
+                "it has methods, not fields", fname, ifn),
+            self->sup->mem->path);
+    {
+        size_t fl = strlen(frty);
+        while (fl > 0 && (frty[fl - 1] == ' ' || frty[fl - 1] == '\t'))
+            fl--;
+        if (fl > 0 && frty[fl - 1] == '*')
+            return tool::diag::ct_sem_error(line, col,
+                tool::sh::ct_scratch_fmt(
+                    "'.' cannot access field '%s' through a pointer receiver; "
+                    "use '->%s'", fname, fname),
+                self->sup->mem->path);
+    }
+    return 0;
+}
+
+/* LANG-32 S2 / REV F9: append `.field` to the whole path the placeholder
+   diagnostics name, so a miss reads `o.inner.nope`, not `oinnernope`. */
+static int tmpl_path_dot(char **path, int *pathcap)
+{
+    if (tool::sh::ct_text_cat(path, pathcap, ".") != 0) return -1;
+    return 0;
+}
+
 /* D-035 D2.4: every malformed placeholder is a compile-time error with one
    `<detail>`; the escape hint is part of the frozen text. */
 static int tmpl_bad(struct Expr *self, int line, int col, const char *detail)
@@ -1626,6 +1679,9 @@ impl ExprOps for Expr {
                         err = 1;
                         break;
                     }
+                    /* REV F9: the whole path, dot included, is what a miss
+                       names (`o.inner.nope`, not `oinnernope`). */
+                    if (tmpl_path_dot(&path, &pathcap) != 0) { err = 1; break; }
                     while ((flat[i] >= 'a' && flat[i] <= 'z')
                            || (flat[i] >= 'A' && flat[i] <= 'Z')
                            || (flat[i] >= '0' && flat[i] <= '9') || flat[i] == '_') {
@@ -1638,6 +1694,13 @@ impl ExprOps for Expr {
                         i++;
                     }
                     if (err) break;
+                    /* REV F3: a pointer (or interface) receiver is refused
+                       here with the ordinary `.` diagnostic, so a template
+                       cannot emit `o.inner.age` for a `struct In *`. */
+                    if (member_recv_check(self, e, name, line, col) != 0) {
+                        err = 1;
+                        break;
+                    }
                     {
                         int mm = self->sup->new_node(N_MEMBER);
                         if (mm < 0) { err = 1; break; }
@@ -2463,6 +2526,8 @@ impl ExprOps for Expr {
                     int bc = self->lex->tokstart - self->lex->lstart + 1;
                     if (self->sup->init_raw(&raw) != 0) return -1;
                     if (self->chk_brace_init(tbuf, raw, bl, bc) != 0) return -1;
+                    /* REV F10: the `{` source column for the template scan. */
+                    self->arena->nodes[rn].attr = bc;
                 }
                 off = self->arena->str_begin();
                 for (k = 0; raw[k]; k++)
@@ -3908,41 +3973,11 @@ impl ExprOps for Expr {
                        spell. `self.n` is exempt: inside an inherent impl the
                        emitter already spells it `_self->n` (P34 S5a). A value
                        answer needs no temporary: `f().v` is valid C. */
-                    if (!arrow) {
-                        const char *frty = "";
-                        const char *ifn;
-                        int ifp = 0;
-                        int self_recv = n >= 0
-                                        && self->arena->nodes[n].kind == N_VAR
-                                        && strcmp(self->arena->nodes[n].text2, "self") == 0;
-                        if (!self_recv
-                            && self->sup->expr_type_text(n, &frty) == 0) {
-                            /* `struct Vec_Show__iface` also ends in `_iface`
-                               (a container of an interface element), so the
-                               suffix alone is not an interface value; and an
-                               interface value keeps one real field, `.self`. */
-                            if (!frontend::sym::ct_is_container_type(frty)
-                                && strcmp(fname, "self") != 0
-                                && self->sup->iface_ref_type_text(frty, &ifn, &ifp)
-                                && self->sym->find_trait(ifn) >= 0)
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    tool::sh::ct_scratch_fmt(
-                                        "'.' cannot access field '%s': '%s' is an interface value; "
-                                        "it has methods, not fields", fname, ifn),
-                                    self->sup->mem->path);
-                            {
-                                size_t fl = strlen(frty);
-                                while (fl > 0 && (frty[fl - 1] == ' ' || frty[fl - 1] == '\t'))
-                                    fl--;
-                                if (fl > 0 && frty[fl - 1] == '*')
-                                    return tool::diag::ct_sem_error(mline, mcol,
-                                        tool::sh::ct_scratch_fmt(
-                                            "'.' cannot access field '%s' through a pointer receiver; "
-                                            "use '->%s'", fname, fname),
-                                        self->sup->mem->path);
-                            }
-                        }
-                    }
+                    /* REV F3: the same rule the template placeholder path
+                       reuses, so both spellings answer with one diagnostic. */
+                    if (!arrow
+                        && member_recv_check(self, n, fname, mline, mcol) != 0)
+                        return -1;
                     /* PH-80 (D-013 §2): the handle's `ptr` is the raw
                        implementation field. Reading it would bypass the
                        read-only `.data` view and `cstr()`, so only the built-in

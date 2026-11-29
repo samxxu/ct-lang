@@ -281,6 +281,8 @@ static void vararg_warn(struct frontend_parse_Expr *, const char *);
 static int vararg_closure_tail(struct frontend_parse_Expr *, int, int, int, int);
 static int tmpl_is_carrier(struct frontend_parse_Expr *, int);
 static int tmpl_literal_has_brace(struct frontend_parse_Expr *, int);
+static int member_recv_check(struct frontend_parse_Expr *, int, const char *, int, int);
+static int tmpl_path_dot(char * *, int *);
 static int tmpl_bad(struct frontend_parse_Expr *, int, int, const char *);
 static char * tmpl_flat_text(struct frontend_parse_Expr *, int);
 static int tmpl_seg_node(struct frontend_parse_Expr *, const char *, int, int);
@@ -471,6 +473,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
                     err = 1;
                     break;
                 }
+                if (tmpl_path_dot((&path), (&pathcap)) != 0) {
+                    err = 1;
+                    break;
+                }
                 while ((((((flat[i] >= 'a') && (flat[i] <= 'z')) || ((flat[i] >= 'A') && (flat[i] <= 'Z'))) || ((flat[i] >= '0') && (flat[i] <= '9'))) || (flat[i] == '_'))) {
                     one[0] = flat[i];
                     if (((tool_sh_ct_text_cat((&name), (&namecap), one) != 0) || (tool_sh_ct_text_cat((&path), (&pathcap), one) != 0))) {
@@ -480,6 +486,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
                     i++;
                 }
                 if (err) {
+                    break;
+                }
+                if (member_recv_check(_self, e, name, line, col) != 0) {
+                    err = 1;
                     break;
                 }
 {
@@ -1302,6 +1312,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self) {
                 if (_self->__frontend_parse_exprtypes_vptr->chk_brace_init(_self, tbuf, raw, bl, bc) != 0) {
                     return (-1);
                 }
+                _self->arena->nodes[rn].attr = bc;
             }
             off = _self->arena->__runtime_arena_arenaops_vptr->str_begin(_self->arena);
             for (k = 0; raw[k]; k++) {
@@ -2543,25 +2554,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                 if (_self->__frontend_parse_exprops_vptr->into_member_check(_self, n, fname, mline, mcol) != 0) {
                     return (-1);
                 }
-                if ((!arrow)) {
-                    const char * frty = "";
-                    const char * ifn;
-                    int ifp = 0;
-                    int self_recv = (((n >= 0) && (_self->arena->nodes[n].kind == N_VAR)) && (strcmp(_self->arena->nodes[n].text2, "self") == 0));
-                    if (((!self_recv) && (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, n, (&frty)) == 0))) {
-                        if (((((!frontend_sym_ct_is_container_type(frty)) && (strcmp(fname, "self") != 0)) && _self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, frty, (&ifn), (&ifp))) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, ifn) >= 0))) {
-                            return tool_diag_ct_sem_error(mline, mcol, tool_sh_ct_scratch_fmt("'.' cannot access field '%s': '%s' is an interface value; ""it has methods, not fields", fname, ifn), _self->sup->mem->path);
-                        }
-{
-                            size_t fl = strlen(frty);
-                            while (((fl > 0) && ((frty[(fl - 1)] == ' ') || (frty[(fl - 1)] == '\t')))) {
-                                fl--;
-                            }
-                            if (((fl > 0) && (frty[(fl - 1)] == '*'))) {
-                                return tool_diag_ct_sem_error(mline, mcol, tool_sh_ct_scratch_fmt("'.' cannot access field '%s' through a pointer receiver; ""use '->%s'", fname, fname), _self->sup->mem->path);
-                            }
-                        }
-                    }
+                if (((!arrow) && (member_recv_check(_self, n, fname, mline, mcol) != 0))) {
+                    return (-1);
                 }
                 if (((strcmp(fname, "ptr") == 0) && (!(((_self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "Str.h.ct") || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "String.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16Str.h.ct")) || _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "U16String.h.ct"))))) {
                     const char * rty = "";
@@ -5398,6 +5392,37 @@ static int tmpl_literal_has_brace(struct frontend_parse_Expr * self, int lit) {
         if (((raw[k] == '{') || (raw[k] == '}'))) {
             return 1;
         }
+    }
+    return 0;
+}
+static int member_recv_check(struct frontend_parse_Expr * self, int recv, const char * fname, int line, int col) {
+    const char * frty = "";
+    const char * ifn;
+    int ifp = 0;
+    int self_recv = (((recv >= 0) && (self->arena->nodes[recv].kind == N_VAR)) && (strcmp(self->arena->nodes[recv].text2, "self") == 0));
+    if (self_recv) {
+        return 0;
+    }
+    if (self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, recv, (&frty)) != 0) {
+        return 0;
+    }
+    if (((((!frontend_sym_ct_is_container_type(frty)) && (strcmp(fname, "self") != 0)) && self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, frty, (&ifn), (&ifp))) && (self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, ifn) >= 0))) {
+        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("'.' cannot access field '%s': '%s' is an interface value; ""it has methods, not fields", fname, ifn), self->sup->mem->path);
+    }
+{
+        size_t fl = strlen(frty);
+        while (((fl > 0) && ((frty[(fl - 1)] == ' ') || (frty[(fl - 1)] == '\t')))) {
+            fl--;
+        }
+        if (((fl > 0) && (frty[(fl - 1)] == '*'))) {
+            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("'.' cannot access field '%s' through a pointer receiver; ""use '->%s'", fname, fname), self->sup->mem->path);
+        }
+    }
+    return 0;
+}
+static int tmpl_path_dot(char * * path, int * pathcap) {
+    if (tool_sh_ct_text_cat(path, pathcap, ".") != 0) {
+        return (-1);
     }
     return 0;
 }

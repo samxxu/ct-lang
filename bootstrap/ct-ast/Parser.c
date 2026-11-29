@@ -249,6 +249,10 @@ static int impl_declares(struct frontend_parse_Parser *, int, const char *);
 static int check_generic_bounds(struct frontend_parse_Parser *);
 static int check_struct_bounds(struct frontend_parse_Parser *);
 static int check_trait_bounds(struct frontend_parse_Parser *);
+static int tmpl_raw_skip_ws(const char *, int);
+static int tmpl_raw_receiver(const char *, int);
+static int tmpl_raw_scan(struct frontend_parse_Parser *, int);
+static int check_tmpl_value_positions(struct frontend_parse_Parser *);
 static int parse_trait_inst_args(struct frontend_parse_Parser *, char *, int);
 static int enum_adt_ahead(struct frontend_parse_Parser *);
 static int parser_st_hook(int, int);
@@ -258,6 +262,7 @@ int frontend_parse_ct_parse_program(void);
 int frontend_parse_ct_parse_skip_import(void);
 int frontend_parse_ct_parse_fail(const char *);
 int frontend_parse_ct_parse_fail_at(int, const char *);
+int frontend_parse_ct_parse_fail_at_col(int, int, const char *);
 int frontend_parse_ct_parse_fail_driver(const char *);
 int frontend_parse_ct_parse_report(void);
 void frontend_parse_ct_parse_set_json(int, int, int);
@@ -1379,6 +1384,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *sel
     if (check_trait_bounds(_self) != 0) {
         return (-1);
     }
+    if (check_tmpl_value_positions(_self) != 0) {
+        return (-1);
+    }
     if (tool_diag_ct_diag_nsem() > base) {
         return (-1);
     }
@@ -1636,6 +1644,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
                     if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, ret, raw, bl, bc) != 0) {
                         return (-1);
                     }
+                    _self->arena->nodes[e].attr = bc;
                 }
                 fixed = (char *)(0);
                 fixedcap = 0;
@@ -6014,6 +6023,141 @@ static int check_trait_bounds(struct frontend_parse_Parser * self) {
     }
     return ((tool_diag_ct_diag_nsem() > base) ? (-1) : 0);
 }
+static int tmpl_raw_skip_ws(const char * raw, int j) {
+    for (; ; ) {
+        while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\r')) || (raw[j] == '\n'))) {
+            j++;
+        }
+        if (((raw[j] == '/') && (raw[(j + 1)] == '*'))) {
+            j += 2;
+            while ((raw[j] && (!((raw[j] == '*') && (raw[(j + 1)] == '/'))))) {
+                j++;
+            }
+            if (raw[j]) {
+                j += 2;
+            }
+            continue;
+        }
+        if (((raw[j] == '/') && (raw[(j + 1)] == '/'))) {
+            while ((raw[j] && (raw[j] != '\n'))) {
+                j++;
+            }
+            continue;
+        }
+        return j;
+    }
+}
+static int tmpl_raw_receiver(const char * raw, int j) {
+    j = tmpl_raw_skip_ws(raw, j);
+    if (raw[j] != '.') {
+        return 0;
+    }
+    j++;
+    j = tmpl_raw_skip_ws(raw, j);
+    if (strncmp((raw + j), "println", 7) == 0) {
+        j += 7;
+    }
+    else {
+        if (strncmp((raw + j), "print", 5) == 0) {
+            j += 5;
+        }
+        else {
+            return 0;
+        }
+    }
+    j = tmpl_raw_skip_ws(raw, j);
+    return (raw[j] == '(');
+}
+static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
+    const char * raw;
+    int line;
+    int col;
+    int k;
+    int errs;
+    if (((n < 0) || (self->arena->nodes[n].kind != N_RAW))) {
+        return 0;
+    }
+    raw = (self->arena->nodes[n].aux ? self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[n].num)) : self->arena->nodes[n].text);
+    if (((!raw) || (!raw[0]))) {
+        return 0;
+    }
+    line = self->arena->nodes[n].line;
+    col = ((self->arena->nodes[n].attr > 0) ? self->arena->nodes[n].attr : 1);
+    errs = 0;
+    k = 0;
+    while (raw[k]) {
+        int c = (unsigned char)(raw[k]);
+        if (c == '"') {
+            int qline = line;
+            int qcol = col;
+            int brace = 0;
+            k++;
+            col++;
+            while ((raw[k] && (raw[k] != '"'))) {
+                if (((raw[k] == '\\') && raw[(k + 1)])) {
+                    if (raw[(k + 1)] == '\n') {
+                        line++;
+                        col = 1;
+                    }
+                    else {
+                        col += 2;
+                    }
+                    k += 2;
+                    continue;
+                }
+                if (((raw[k] == '{') || (raw[k] == '}'))) {
+                    brace = 1;
+                }
+                if (raw[k] == '\n') {
+                    line++;
+                    col = 1;
+                }
+                else {
+                    col++;
+                }
+                k++;
+            }
+            if (raw[k] == '"') {
+                k++;
+                col++;
+            }
+            if ((brace && tmpl_raw_receiver(raw, k))) {
+                tool_diag_ct_sem_error(qline, qcol, "a template print is a statement and does not produce a value", self->mem->path);
+                errs++;
+            }
+            continue;
+        }
+        if (c == '\n') {
+            line++;
+            col = 1;
+        }
+        else {
+            col++;
+        }
+        k++;
+    }
+    return errs;
+}
+static int check_tmpl_value_positions(struct frontend_parse_Parser * self) {
+    int i;
+    int n;
+    int errs;
+    n = self->arena->nnode;
+    errs = 0;
+    for (i = 0; i < n; i++) {
+        int k = self->arena->nodes[i].kind;
+        if (((((k == N_BLOCK) && self->arena->nodes[i].text4) && (strcmp(self->arena->nodes[i].text4, "__ct_template_print") == 0)) && ((self->arena->nodes[i].sflags & 16) == 0))) {
+            tool_diag_ct_sem_error(self->arena->nodes[i].line, (int)(self->arena->nodes[i].num), "a template print is a statement and does not produce a value", self->mem->path);
+            errs++;
+        }
+        else {
+            if (k == N_RAW) {
+                errs += tmpl_raw_scan(self, i);
+            }
+        }
+    }
+    return ((errs > 0) ? (-1) : 0);
+}
 static int parse_trait_inst_args(struct frontend_parse_Parser * self, char * tname, int cap) {
     char * * arg = 0;
     char * * ctype = 0;
@@ -6264,6 +6408,9 @@ int frontend_parse_ct_parse_fail(const char * msg) {
 }
 int frontend_parse_ct_parse_fail_at(int line, const char * msg) {
     return frontend_parse_g_parse.sup->__frontend_parse_supportops_vptr->fail_at(frontend_parse_g_parse.sup, line, msg);
+}
+int frontend_parse_ct_parse_fail_at_col(int line, int col, const char * msg) {
+    return frontend_parse_g_parse.sup->__frontend_parse_supportops_vptr->fail_at_col(frontend_parse_g_parse.sup, line, col, msg);
 }
 int frontend_parse_ct_parse_fail_driver(const char * msg) {
     return frontend_parse_g_parse.sup->__frontend_parse_supportops_vptr->fail_driver(frontend_parse_g_parse.sup, msg);

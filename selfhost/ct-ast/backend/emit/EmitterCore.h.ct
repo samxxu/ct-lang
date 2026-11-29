@@ -43,6 +43,8 @@ pub trait EmitOps {
     int  fail(const char *msg);
 
     int  fail_from(int n, const char *msg);
+
+    int  fail_from_col(int n, int col, const char *msg);
 }
 
 /* S8 shell: the per-unit `.c` / `.h` writer entry point. Bodies live in
@@ -288,6 +290,7 @@ pub struct Emitter {
     int  ntmp;
     int  raw_call;
     int  failline;              /* the source line of the node that failed, 0 = none */
+    int  failcol;               /* its source column when the caller knows it, 0 = none */
     /* S1a-0 C2n-3: the failure message, the current return type and the other
        per-body spellings moved from `char[160]` to pool text. A message names
        symbols the emitter only concatenates (trait + struct + method), and the

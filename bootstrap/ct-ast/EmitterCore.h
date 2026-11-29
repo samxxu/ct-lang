@@ -170,6 +170,7 @@ struct backend_emit_EmitOps_vtbl {
     int (*emit_unit)(void *, int);
     int (*fail)(void *, const char *);
     int (*fail_from)(void *, int, const char *);
+    int (*fail_from_col)(void *, int, int, const char *);
 };
 struct backend_emit_EmitOps_iface {
     void *self;
@@ -337,6 +338,7 @@ struct backend_emit_Emitter {
     int ntmp;
     int raw_call;
     int failline;
+    int failcol;
     const char * errmsg;
     const char * cur_ret;
     int try_discard;

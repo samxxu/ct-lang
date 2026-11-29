@@ -210,6 +210,7 @@ int backend_emit_ct_emit_map(const char *, int, int);
 int backend_emit_ct_emit_model(const char *, int);
 const char * backend_emit_ct_emit_last_error(void);
 int backend_emit_ct_emit_error_line(void);
+int backend_emit_ct_emit_error_col(void);
 void backend_emit_ct_emit_set_no_write(int);
 int backend_emit_ct_emit_no_write(void);
 

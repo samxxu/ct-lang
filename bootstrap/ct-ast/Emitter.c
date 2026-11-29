@@ -322,6 +322,7 @@ int backend_emit_ct_emit_map(const char *, int, int);
 int backend_emit_ct_emit_model(const char *, int);
 const char * backend_emit_ct_emit_last_error(void);
 int backend_emit_ct_emit_error_line(void);
+int backend_emit_ct_emit_error_col(void);
 void backend_emit_ct_emit_set_no_write(int);
 int backend_emit_ct_emit_no_write(void);
 static struct backend_emit_Emitter backend_emit_g_emit = { .__backend_emit_emitops_vptr = &backend_emit_Emitter_backend_emit_EmitOps_vtable, .__backend_emit_emitshell_vptr = &backend_emit_Emitter_backend_emit_EmitShell_vtable, .__backend_emit_emitheader_vptr = &backend_emit_Emitter_backend_emit_EmitHeader_vtable, .__backend_emit_emitdecl_vptr = &backend_emit_Emitter_backend_emit_EmitDecl_vtable, .__backend_emit_emitexpr_vptr = &backend_emit_Emitter_backend_emit_EmitExpr_vtable, .__backend_emit_emittertryops_vptr = &backend_emit_Emitter_backend_emit_EmitterTryOps_vtable, .__backend_emit_emitinvariant_vptr = &backend_emit_Emitter_backend_emit_EmitInvariant_vtable, .__backend_emit_emithoist_vptr = &backend_emit_Emitter_backend_emit_EmitHoist_vtable, .__backend_emit_emitinit_vptr = &backend_emit_Emitter_backend_emit_EmitInit_vtable };
@@ -333,6 +334,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self, in
     (void)(_self);
     _self->errmsg = "";
     _self->failline = 0;
+    _self->failcol = 0;
     _self->cur_unit = (-1);
     backend_lir_lmod_plan_set_shell((-1), 0);
     if (_self->__backend_emit_emitinvariant_vptr->invariant_check(_self, prog) != 0) {
@@ -507,6 +509,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u
     (void)(_self);
     _self->errmsg = "";
     _self->failline = 0;
+    _self->failcol = 0;
     _self->gprefix = _self->units[u].nsprefix;
     path = tool_sh_ct_scratch_fmt("%s/%s.c", (*_self->outdir), _self->units[u].base);
     f = fopen(path, "w");
@@ -544,11 +547,22 @@ static int backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, int n
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
 
+static int backend_emit_Emitter_backend_emit_EmitOps_fail_from_col(void *self, int n, int col, const char * msg) {
+    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    (void)(_self);
+    if (((n >= 0) && (!_self->errmsg[0]))) {
+        _self->failline = _self->arena->nodes[n].line;
+        _self->failcol = col;
+    }
+    return _self->__backend_emit_emitops_vptr->fail(_self, msg);
+}
+
 const struct backend_emit_EmitOps_vtbl backend_emit_Emitter_backend_emit_EmitOps_vtable = {
     .emit_program = backend_emit_Emitter_backend_emit_EmitOps_emit_program,
     .emit_unit = backend_emit_Emitter_backend_emit_EmitOps_emit_unit,
     .fail = backend_emit_Emitter_backend_emit_EmitOps_fail,
-    .fail_from = backend_emit_Emitter_backend_emit_EmitOps_fail_from
+    .fail_from = backend_emit_Emitter_backend_emit_EmitOps_fail_from,
+    .fail_from_col = backend_emit_Emitter_backend_emit_EmitOps_fail_from_col
 };
 
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
@@ -665,6 +679,9 @@ const char * backend_emit_ct_emit_last_error(void) {
 }
 int backend_emit_ct_emit_error_line(void) {
     return backend_emit_g_emit.failline;
+}
+int backend_emit_ct_emit_error_col(void) {
+    return backend_emit_g_emit.failcol;
 }
 void backend_emit_ct_emit_bind_io_mask(int mask) {
     backend_emit_g_emit.io_mask = mask;

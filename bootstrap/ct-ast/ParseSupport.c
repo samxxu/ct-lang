@@ -524,6 +524,32 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_at(void *s
     return (-1);
 }
 
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_at_col(void *self, int line, int col, const char * msg) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    (void)(_self);
+    if (col < 1) {
+        return _self->__frontend_parse_supportops_vptr->fail_at(_self, line, msg);
+    }
+    if (((!_self->errmsg) || (!_self->errmsg[0]))) {
+        const char * recorded = runtime_text_ct_internf("%s", msg);
+        if ((!recorded)) {
+            return (-1);
+        }
+        _self->errmsg = recorded;
+        _self->errfile[0] = 0;
+        if (_self->mem->path) {
+            snprintf(_self->errfile, sizeof(_self->errfile), "%s", _self->mem->path);
+        }
+        _self->errline = line;
+        _self->errcol = col;
+        snprintf(_self->errcode, sizeof(_self->errcode), "%s", tool_diag_ct_diag_code_for_error(_self->errmsg));
+        if ((!_self->errcode[0])) {
+            snprintf(_self->errcode, sizeof(_self->errcode), "E-PARSE-999");
+        }
+    }
+    return (-1);
+}
+
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_driver(void *self, const char * msg) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     (void)(_self);
@@ -1301,6 +1327,7 @@ const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend
     .slice_brackets_ahead = frontend_parse_ParseSupport_frontend_parse_SupportOps_slice_brackets_ahead,
     .fail = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail,
     .fail_at = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_at,
+    .fail_at_col = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_at_col,
     .fail_driver = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_driver,
     .report = frontend_parse_ParseSupport_frontend_parse_SupportOps_report,
     .lex_next = frontend_parse_ParseSupport_frontend_parse_SupportOps_lex_next,

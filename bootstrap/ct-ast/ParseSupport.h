@@ -170,6 +170,7 @@ struct tool_driver_Driver;
 struct frontend_parse_SupportOps_vtbl {
     int (*fail)(void *, const char *);
     int (*fail_at)(void *, int, const char *);
+    int (*fail_at_col)(void *, int, int, const char *);
     int (*fail_driver)(void *, const char *);
     int (*report)(void *);
     void (*lex_next)(void *);

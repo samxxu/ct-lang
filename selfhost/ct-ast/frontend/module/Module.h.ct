@@ -1925,10 +1925,11 @@ impl ModuleOps for Module {
        the output file (no position at all). */
     int fail_emit(const char *msg)
     {
-        int line;
+        int line, col;
         (void)self;
         line = backend::emit::ct_emit_error_line();
-        if (line > 0) return frontend::parse::ct_parse_fail_at(line, msg);
+        col = backend::emit::ct_emit_error_col();
+        if (line > 0) return frontend::parse::ct_parse_fail_at_col(line, col, msg);
         return frontend::parse::ct_parse_fail_driver(msg);
     }
 

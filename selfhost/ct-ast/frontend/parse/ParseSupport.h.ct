@@ -49,6 +49,7 @@ namespace frontend::parse;
 pub trait SupportOps {
     int  fail(const char *msg);
     int  fail_at(int line, const char *msg);
+    int  fail_at_col(int line, int col, const char *msg);
     int  fail_driver(const char *msg);
     int  report(void);
     void lex_next(void);
@@ -471,6 +472,28 @@ impl SupportOps for ParseSupport {
             if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
             self->errline = line;
             self->errcol = 1;
+            snprintf(self->errcode, sizeof self->errcode, "%s",
+                     tool::diag::ct_diag_code_for_error(self->errmsg));
+            if (!self->errcode[0]) snprintf(self->errcode, sizeof self->errcode, "E-PARSE-999");
+        }
+        return -1;
+    }
+
+    /* `fail_at` with the column the emitter recorded beside the line (REV F7/F8:
+       the literal's `"`). A non-positive column falls back to 1, the old
+       `fail_at` behaviour. */
+    int fail_at_col(int line, int col, const char *msg)
+    {
+        (void)self;
+        if (col < 1) return self->fail_at(line, msg);
+        if (!self->errmsg || !self->errmsg[0]) {
+            const char *recorded = runtime::text::ct_internf("%s", msg);
+            if (!recorded) return -1;
+            self->errmsg = recorded;
+            self->errfile[0] = 0;
+            if (self->mem->path) snprintf(self->errfile, sizeof self->errfile, "%s", self->mem->path);
+            self->errline = line;
+            self->errcol = col;
             snprintf(self->errcode, sizeof self->errcode, "%s",
                      tool::diag::ct_diag_code_for_error(self->errmsg));
             if (!self->errcode[0]) snprintf(self->errcode, sizeof self->errcode, "E-PARSE-999");

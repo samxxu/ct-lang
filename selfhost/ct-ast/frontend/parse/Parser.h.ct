@@ -1563,6 +1563,118 @@ static int check_trait_bounds(struct Parser *self)
     return tool::diag::ct_diag_nsem() > base ? -1 : 0;
 }
 
+/* LANG-32 S2 / REV F7/F10: the value-position judgement for a template print.
+   The expression layer creates a marked `N_BLOCK` carrier; the statement layer
+   marks the one legal position (`sflags` bit 16) when it expands it, so any
+   carrier still unmarked after the unit has parsed is in a value position.
+   A `{ ... }` initialiser keeps source text instead of nodes (`N_RAW`), so its
+   text is scanned here too: a braced literal followed by `.print(` /
+   `.println(` is the same D035-3b. Either way each value position yields
+   exactly one diagnostic, positioned at the literal's `"`. */
+static int tmpl_raw_skip_ws(const char *raw, int j)
+{
+    for (;;) {
+        while (raw[j] == ' ' || raw[j] == '\t' || raw[j] == '\r' || raw[j] == '\n') j++;
+        if (raw[j] == '/' && raw[j + 1] == '*') {
+            j += 2;
+            while (raw[j] && !(raw[j] == '*' && raw[j + 1] == '/')) j++;
+            if (raw[j]) j += 2;
+            continue;
+        }
+        if (raw[j] == '/' && raw[j + 1] == '/') {
+            while (raw[j] && raw[j] != '\n') j++;
+            continue;
+        }
+        return j;
+    }
+}
+
+/* 1 when the text at `j` (just past a closing quote) is `.print(` or
+   `.println(`; comments and whitespace between the parts are allowed, the
+   same shapes the lexer accepts in a receiver position. */
+static int tmpl_raw_receiver(const char *raw, int j)
+{
+    j = tmpl_raw_skip_ws(raw, j);
+    if (raw[j] != '.') return 0;
+    j++;
+    j = tmpl_raw_skip_ws(raw, j);
+    if (strncmp(raw + j, "println", 7) == 0) j += 7;
+    else if (strncmp(raw + j, "print", 5) == 0) j += 5;
+    else return 0;
+    j = tmpl_raw_skip_ws(raw, j);
+    return raw[j] == '(';
+}
+
+static int tmpl_raw_scan(struct Parser *self, int n)
+{
+    const char *raw;
+    int line, col, k, errs;
+
+    if (n < 0 || self->arena->nodes[n].kind != N_RAW) return 0;
+    raw = self->arena->nodes[n].aux ? self->arena->str_at((int)self->arena->nodes[n].num)
+                                    : self->arena->nodes[n].text;
+    if (!raw || !raw[0]) return 0;
+    line = self->arena->nodes[n].line;
+    col = self->arena->nodes[n].attr > 0 ? self->arena->nodes[n].attr : 1;
+    errs = 0;
+    k = 0;
+    while (raw[k]) {
+        int c = (unsigned char)raw[k];
+        if (c == '"') {
+            int qline = line, qcol = col, brace = 0;
+            k++;
+            col++;
+            while (raw[k] && raw[k] != '"') {
+                if (raw[k] == '\\' && raw[k + 1]) {
+                    if (raw[k + 1] == '\n') { line++; col = 1; }
+                    else col += 2;
+                    k += 2;
+                    continue;
+                }
+                if (raw[k] == '{' || raw[k] == '}') brace = 1;
+                if (raw[k] == '\n') { line++; col = 1; }
+                else col++;
+                k++;
+            }
+            if (raw[k] == '"') { k++; col++; }
+            if (brace && tmpl_raw_receiver(raw, k)) {
+                tool::diag::ct_sem_error(qline, qcol,
+                    "a template print is a statement and does not produce a value",
+                    self->mem->path);
+                errs++;
+            }
+            continue;
+        }
+        if (c == '\n') { line++; col = 1; }
+        else col++;
+        k++;
+    }
+    return errs;
+}
+
+static int check_tmpl_value_positions(struct Parser *self)
+{
+    int i, n, errs;
+
+    n = self->arena->nnode;
+    errs = 0;
+    for (i = 0; i < n; i++) {
+        int k = self->arena->nodes[i].kind;
+        if (k == N_BLOCK && self->arena->nodes[i].text4
+            && strcmp(self->arena->nodes[i].text4, "__ct_template_print") == 0
+            && (self->arena->nodes[i].sflags & 16) == 0) {
+            tool::diag::ct_sem_error(self->arena->nodes[i].line,
+                (int)self->arena->nodes[i].num,
+                "a template print is a statement and does not produce a value",
+                self->mem->path);
+            errs++;
+        } else if (k == N_RAW) {
+            errs += tmpl_raw_scan(self, i);
+        }
+    }
+    return errs > 0 ? -1 : 0;
+}
+
 /* Phase 35 S3b: read the concrete arguments after a generic trait name. The
    encoded identity keeps the source spelling of a nested instance (`Vec<int>`),
    while method signatures need its C spelling (`struct Vec_int`). */
@@ -1960,6 +2072,7 @@ impl ParseOps for Parser {
         if (check_generic_bounds(self) != 0) return -1;
         if (check_struct_bounds(self) != 0) return -1;
         if (check_trait_bounds(self) != 0) return -1;
+        if (check_tmpl_value_positions(self) != 0) return -1;
         if (tool::diag::ct_diag_nsem() > base) return -1;
         return prog;
     }
@@ -2207,6 +2320,8 @@ impl ParseOps for Parser {
                         if (self->sup->init_raw(&raw) != 0) return -1;
                         if (self->ex->chk_brace_init(ret, raw, bl, bc) != 0)
                             return -1;
+                        /* REV F10: the `{` source column for the template scan. */
+                        self->arena->nodes[e].attr = bc;
                     }
                     fixed = (char *)0;
                     fixedcap = 0;
@@ -5796,6 +5911,12 @@ pub int ct_parse_fail_at(int line, const char *msg);
 int ct_parse_fail_at(int line, const char *msg)
 {
     return g_parse.sup->fail_at(line, msg);
+}
+
+pub int ct_parse_fail_at_col(int line, int col, const char *msg);
+int ct_parse_fail_at_col(int line, int col, const char *msg)
+{
+    return g_parse.sup->fail_at_col(line, col, msg);
 }
 
 pub int ct_parse_fail_driver(const char *msg);

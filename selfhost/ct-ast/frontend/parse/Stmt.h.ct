@@ -2714,6 +2714,8 @@ impl StmtOps for Stmt {
                         if (self->sup->init_raw(&raw) != 0) return -1;
                         if (self->ex->chk_brace_init(typebuf, raw, bl, bc) != 0)
                             return -1;
+                        /* REV F10: the `{` source column for the template scan. */
+                        self->arena->nodes[e].attr = bc;
                     }
                     fixed = (char *)0;
                     fixedcap = 0;
@@ -3014,7 +3016,13 @@ impl StmtOps for Stmt {
            as an expression. */
         if (self->arena->nodes[e].kind == N_BLOCK
             && strcmp(self->arena->nodes[e].text4, "__ct_template_print") == 0) {
-            int tb = self->ex->template_expand(e);
+            int tb;
+            /* REV F7: this is the one legal carrier position (a whole
+               expression statement). Mark it so the end-of-parse walk in the
+               parser refuses every carrier left in a value position with one
+               D035-3b at the literal. */
+            self->arena->nodes[e].sflags |= 16;
+            tb = self->ex->template_expand(e);
             if (tb < 0) return -1;
             return tb;
         }

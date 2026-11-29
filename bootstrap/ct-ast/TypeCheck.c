@@ -459,7 +459,10 @@ static int frontend_type_TypeCheck_frontend_type_TypeOps_expr_type(void *self, i
     int k;
     k = _self->arena->nodes[n].kind;
     if (tc_template_carrier(_self, n)) {
-        tool_diag_ct_sem_error(_self->arena->nodes[n].line, _self->arena->nodes[n].num, "a template print is a statement and does not produce a value", _self->sym->path);
+        if ((_self->arena->nodes[n].sflags & 16) == 0) {
+            _self->arena->nodes[n].sflags |= 16;
+            tool_diag_ct_sem_error(_self->arena->nodes[n].line, _self->arena->nodes[n].num, "a template print is a statement and does not produce a value", _self->sym->path);
+        }
         return _self->__frontend_type_typeops_vptr->fail(_self, "a template print is a statement and does not produce a value");
     }
     if (k == N_ADTCTOR) {
