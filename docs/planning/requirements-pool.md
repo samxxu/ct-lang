@@ -481,3 +481,19 @@ v0-PH-52 的 D52-6 指向本条。
 
 > 决定、实测证据与验收草案见 [LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md)。
 > **不进 v1.2**：新语法不得在冻结窗口内落地；`fmt` 前缀已被所有者否决，V 的「不检查」是有意取舍而非缺陷。
+
+## REQ-CHARSTR-1 — `CharStr` 迁入 `lib/core`（内置层宿主映射）
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-CHARSTR-1` |
+| `what` | 让内置层支持 `.m.ct` 宿主映射单元（自动加载 + `core::` import 可解析），把 `std::str::CharStr` 的 trait 与 shim 迁入 `lib/core`，使 `char *` 与 `Str`/`String` 一样零 import 可用；迁移期 core 优先，std 随后删除。 |
+| `why` | `char *` 原语是核心能力，却是外部包提供，而派生类型 `Str`/`String` 在内置层——分层顺序反了，且同一能力有两份实现、两套名字。 |
+| `priority` | P1 |
+| `status` | `planned`（所有者 2026-11-29：**就在 1.2 中实现**，不排后；先搬 core，std 的删除随后同批发布） |
+| `owner` | ARCH（ADR `D-036` 起草）；EDITOR（ADR 签收）；DEV（编译器 + 搬迁）；REV（复核）；STD（std 0.21.0 删除）；REQ（排期 + 验收） |
+| `last-touched` | 2026-11-29 |
+| `block` | 需 ADR `D-036`；两项实测阻碍（内置层 `.m.ct` 不自动加载、`import core::X` 不可解析）必须先修；std 删除必须与本项同批发布，避免中间态歧义 |
+
+> 详细范围、判据与排期见 [LANG-33](../../issues/lang/lang-33-charstr-into-core.md)。
+> 本项进入 v1.2 窗口是所有者对冻结窗口的显式追加（先例：I2 同样在 1.2.0 提交后追加）。

@@ -1,0 +1,96 @@
+# LANG-33 · `CharStr` 迁入 `lib/core`（内置层支持宿主映射单元）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | lang / selfhost（module 加载器、import 解析）+ lib/core |
+| 定性 | 能力增量（核心 trait 归位）+ 分层修正 |
+| 严重度 | **High**（决定 `char *` 能否零 import 使用核心方法；影响 std 的下一次发布） |
+| 锚点 | `89a2948c`（2026-11-29） |
+| 依据 | 所有者 2026-11-29 裁定：**就在 1.2 中实现，不排后**；先把 `CharStr` 移到 core，std 侧的删除随后单独做 |
+| 状态 | open |
+| 负责人 | ARCH（ADR `D-036` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
+| 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口；本项落地后 tag 才可打 |
+| 处置证据 | 待 `D-036` |
+
+## 1 问题
+
+`std::str::CharStr` 是 `char *` 的宿主映射（30 个方法，`.m.ct` + `.shim.h`，全部 `static inline`、零分配），
+与 `lib/core` 的 `Str` / `String` 是同一类核心能力，却分成两层：
+
+- 概念上 `char *` 原语是基座，`Str` / `String` 应站在它之上；
+- 现状是两份并行实现（`lib/core` 自带 `ct_str_*`，std 自带 `std_str_*`），且基座在外部包里——**分层顺序反了**；
+- 用户要背两套名字：`find` vs `byte_index_of`、`concat` vs `str_concat`。
+
+结论（所有者）：`CharStr` 是核心 trait，应当与 `Str` / `String` 同处 `lib/core`，零 import 可用。
+
+## 2 前置阻碍（已实测，必须先修）
+
+| # | 事实 | 实测 |
+| --- | --- | --- |
+| B1 | 内置层的 `.m.ct` **不会自动加载** | 在 `lib/core` 放 `CharOps.m.ct` 后，`"abc".clen()` → `no method 'clen' for type 'char *'` |
+| B2 | `import core::X` **解析不到内置层映射单元** | `import core::CharOps;` → `ctc: cannot resolve import 'core/CharOps'` |
+
+即：把 `CharStr` 拷进 `lib/core` 只会得到一个死文件。**本 issue 的主要工作量在 B1/B2 的编译器修复**，搬迁本身很小。
+
+## 3 范围
+
+### T1 编译器（DEV，`frontend/module`）
+
+1. 扫描内置层时一并加载 `.m.ct` 映射单元，注册宿主映射与同名 `.shim.h`（与包内 `.m.ct` 同机制）；
+2. `core::<Unit>` 的 import 候选路径补 `.m.ct`，使 B2 可解析；
+3. **同名宿主 trait 的优先级**（迁移期必需）：core 的定义为唯一权威；包内同名 trait 映射同一宿主类型与同名方法时，
+   不报歧义，**core 优先**并给一条 warn（「`std::str::CharStr` 已并入 `lib/core`，下一次 std 发布将删除」）；
+4. `--freestanding`：内置层不加载，`"x".len()` 不可用——写明为预期，并加负例测试。
+
+### T2 搬迁（DEV）
+
+`std/str/CharStr.m.ct` + `CharStr.shim.h` → `lib/core/`；`namespace std::str` 改 `core`；
+30 个方法**签名与语义不变**（零分配、缓冲区不足返回 -1、缺失返回 -1、布尔 0/1）；
+recipe 的函数名前缀 `std_str_*` 随单元归入核心层后保持一致或统一改名（由 `D-036` 定，改名需同步 shim 与全部 recipe）。
+
+### T3 一份实现（DEV，P1，可与 T2 同批）
+
+`Str` / `String` 的字节原语与 `CharStr` 的映射指向**同一批**核心函数；
+行为不变由 goldens 兜底；`Str.print/println` 与 `CharStr.print/println` 共用同一个写字节实现（`ct_str_write`）。
+
+### T4 判据
+
+1. 零 import：`"abc".len()` / `"abc".find("b")` 直接可用，生成 C 与显式调用等价；
+2. `import core::CharStr;` 可解析（B2 修复）；
+3. 迁移期：同时存在 `std::str::CharStr` 时**不歧义**，core 优先 + 一条 warn；
+4. `--freestanding` 下 `"x".len()` 报明确诊断，不是崩溃或静默；
+5. `CT_C_BOUNDARY=allow` goldens 25/25、`check-ast` fixpoint 两轮、`check-seed` 两轮、`check-warnings` 0、
+   `check-docs` + `--selftest` 全绿；
+6. 新增夹具：宿主映射自动加载、`core::` import、同名 trait 优先级、freestanding 负例。
+
+### T5 文档（REQ/DEV）
+
+spec 新增一节（内置层宿主映射 + `CharStr`）、`glossary` 加「宿主映射 trait」「CharStr」、
+`lib/core/README` 加「字符串家族」表（`char *` / `Str` / `String` / `U16Str` / `U16String` 定位与互转）、
+`stable-subset` 加冻结行；std 侧 README 标注「0.21.0 删除」。
+
+## 4 不做
+
+- 不改 CharStr 30 个方法的语义，不做隐式 `char * → Str` 转换；
+- 不在本 issue 删除 std 的 `CharStr`（跨仓，另发 std 0.21.0，删除必须与本项**同批发版**，否则中间态有歧义风险）；
+- 不改 `print` / `println` 的零参语义；不引入 `fmt` 前缀或模板（那是 [LANG-32](lang-32-variadic-methods-and-print-template.md)，不进 1.2）。
+
+## 5 排期
+
+| 步 | 内容 | 责任 | 前置 |
+| --- | --- | --- | --- |
+| S0 | ADR `D-036`：B1/B2 修法、同名优先级、T3 共享边界、freestanding 行为、shim 去留 | ARCH 起草 → EDITOR 签收 | 无 |
+| S1 | 编译器 B1/B2 + 优先级规则 + 夹具 | DEV | S0 |
+| S2 | 搬迁 `CharStr.m.ct` / `.shim.h` 进 `lib/core` | DEV | S1 |
+| S3 | T3 一份实现 + 文档 | DEV / REQ | S2 |
+| S4 | REV 复核 → EDITOR 落状态 | REV / EDITOR | S3 |
+| S5 | std 0.21.0 删除 `CharStr` + 迁移说明 | STD（跨仓） | S2 已发版 |
+
+**tag 约束**：S0–S4 完成前不打 `v1.2.0`；S5 与本项同批发布，不允许中间态久留。
+
+## 6 关联
+
+- [language-spec §4.22 / §4.31](../../docs/language-spec.md)（变参与函数指针）
+- [D-032](../../docs/decisions/D-032.md)（内部层 C 边界 allow——`lib/core` 允许直接 `#include`）
+- [D-030](../../docs/decisions/D-030.md)（`print` / `println`）
+- [requirements-pool REQ-CHARSTR-1](../../docs/planning/requirements-pool.md)
