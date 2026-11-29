@@ -466,5 +466,137 @@ for v in varr varr1 varr4 vstruct; do
     fi
 done
 
+# LANG-34 / REV F13: the raw-initialiser text scan reuses F1's grouping rule.
+# A template print whose literal receiver is wrapped in redundant *grouping*
+# parentheses -- whitespace/comments around either side allowed -- is still a
+# value position, so it is one D035-3b at the literal's `"`. A call's
+# parentheses (`f("x").println(`) and a comma group (`(a, "x").println(`) are
+# not a grouping and stay unstripped (the raw path never expanded ordinary
+# method calls -- that pre-existing gap is not widened here). With no
+# placeholder the same grouped literal is a `void` print used as a value and
+# is D035-3b too; `{ f(), 2 }` is unchanged.
+raw_3b() { # <tag> <file> <line> <col>
+    tag=$1; f=$2; ln=$3; col=$4
+    rm -f "$work/$tag.c"
+    ckrc=0; krc=0
+    ( cd "$root" && "$CT" compile "$f" -o "$work/$tag.c" ) >"$work/$tag.c.log" 2>&1 || ckrc=$?
+    ( cd "$root" && "$CT" check "$f" ) >"$work/$tag.k.log" 2>&1 || krc=$?
+    ck=$(grep -cF "a template print is a statement and does not produce a value" "$work/$tag.c.log" || true)
+    kn=$(grep -cF "a template print is a statement and does not produce a value" "$work/$tag.k.log" || true)
+    if [ "$ckrc" -ne 0 ] && [ "$krc" -ne 0 ] && [ "$ck" = "1" ] && [ "$kn" = "1" ] \
+       && grep -qF "$f:$ln:$col: error: a template print is a statement" "$work/$tag.c.log" \
+       && grep -qF "$f:$ln:$col: error: a template print is a statement" "$work/$tag.k.log" \
+       && [ ! -e "$work/$tag.c" ]; then
+        ok "LANG-34: $tag is one D035-3b at the literal's quote (compile+check, no product)"
+    else
+        bad "LANG-34 $tag" "compile=$ckrc/$ck check=$krc/$kn $(head -2 "$work/$tag.c.log" | tr '\n' ' ')"
+    fi
+}
+cat >"$work/l34_paren.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { ("x {n}").println(), 2 };
+    return a[1];
+}
+CT
+raw_3b "l34_paren" "$work/l34_paren.ct" 3 19
+cat >"$work/l34_paren2.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { (("x {n}")).println(), 2 };
+    return a[1];
+}
+CT
+raw_3b "l34_paren2" "$work/l34_paren2.ct" 3 20
+cat >"$work/l34_desig.ct" <<'CT'
+struct S { int x; }
+int main(void) {
+    int n = 1;
+    struct S s = { .x = ("x {n}").println() };
+    return s.x;
+}
+CT
+raw_3b "l34_desig" "$work/l34_desig.ct" 4 26
+cat >"$work/l34_undef.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { ("x {nme}").println(), 2 };
+    return a[1];
+}
+CT
+raw_3b "l34_undef" "$work/l34_undef.ct" 3 19
+cat >"$work/l34_plain.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { ("x").println(), 2 };
+    return a[1];
+}
+CT
+raw_3b "l34_plain" "$work/l34_plain.ct" 3 19
+cat >"$work/l34_wscom.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { ( /* c */ "x {n}" ) . println ( ), 2 };
+    return a[1];
+}
+CT
+raw_3b "l34_wscom" "$work/l34_wscom.ct" 3 28
+
+# the grouping rule must not reach a call's parentheses or a comma group.
+l34_quiet() { # <tag> <file>
+    tag=$1; f=$2
+    if ( cd "$root" && "$CT" compile "$f" -o "$work/$tag.c" ) >"$work/$tag.log" 2>&1 \
+       && ! grep -qF "a template print is a statement" "$work/$tag.log"; then
+        ok "LANG-34: $tag is not stripped as a receiver (rc 0, no D035-3b)"
+    else
+        bad "LANG-34 $tag" "$(head -2 "$work/$tag.log" | tr '\n' ' ')"
+    fi
+}
+cat >"$work/l34_call.ct" <<'CT'
+int f(char *s) { return s[0]; }
+int main(void) {
+    int n = 1;
+    int a[2] = { (f("x {n}")).println(), 2 };
+    return a[1];
+}
+CT
+l34_quiet "l34_call" "$work/l34_call.ct"
+cat >"$work/l34_comma.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    int a[2] = { (n, "x {n}").println(), 2 };
+    return a[1];
+}
+CT
+l34_quiet "l34_comma" "$work/l34_comma.ct"
+
+# an ordinary call in a raw initialiser, and a grouped literal that is not a
+# receiver, both stay green and run.
+cat >"$work/l34_method.ct" <<'CT'
+int f(void) { return 1; }
+int main(void) {
+    int a[2] = { f(), 2 };
+    return a[0] == 1 ? 0 : 1;
+}
+CT
+if compile "$work/l34_method.ct" "$work/l34_method.c" >"$work/l34_method.log" 2>&1 \
+   && cc_run "$work/l34_method.c" "$work/l34_method.bin" "$work/l34_method.out"; then
+    ok "LANG-34: { f(), 2 } is unchanged (compiles and runs)"
+else
+    bad "LANG-34 method call" "$(head -2 "$work/l34_method.log" 2>/dev/null | tr '\n' ' ')"
+fi
+cat >"$work/l34_pos.ct" <<'CT'
+int main(void) {
+    char *a[2] = { ("x {n}"), "plain" };
+    return a[0][0] == 'x' ? 0 : 1;
+}
+CT
+if compile "$work/l34_pos.ct" "$work/l34_pos.c" >"$work/l34_pos.log" 2>&1 \
+   && cc_run "$work/l34_pos.c" "$work/l34_pos.bin" "$work/l34_pos.out"; then
+    ok "LANG-34: a grouped literal that is not a receiver stays green and runs"
+else
+    bad "LANG-34 grouped literal" "$(head -2 "$work/l34_pos.log" 2>/dev/null | tr '\n' ' ')"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang32_t: OK ($pass checks)"
 exit "$fail"
