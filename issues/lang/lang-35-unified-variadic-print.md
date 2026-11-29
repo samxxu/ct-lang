@@ -278,3 +278,111 @@ check-all: OK (8 hard gates green)  # check-ast 1801 passed, 0 failed, 6 skipped
 `vfprintf` + `fputc` 的当前内核；D-035 §12 errata（四处 `ct_str_print_cstr` 引用与 §4.2
 生成 C 契约）；D-030 §8、D-036 §4.1 追补 `ct_str_emit_raw`。EN 镜像同步仍为非阻断遗留
 （REV F4）。
+
+### 7.8 REV F9 修复处置（DEV，2026-11-29）
+
+REV 第二轮复核（[2026-11-29-lang35-rev2.md](../../docs/reviews/2026-11-29-lang35-rev2.md) §3）判
+F9（P1）阻断：F1 的模板原始字节通路让**无 `Str` / `String` 占位**的模板（纯字面段 / `int` /
+`char *`）不再引用任何 core 单元；发射 C 直接调 `ct_str_emit_raw`，但既没有
+`#include "Str.shim.h"` 也没有 core `-I`，真正 `ct build` 的 cc 报
+`call to undeclared function 'ct_str_emit_raw'`、rc=1；同一源在基线 `451f5fdc` 上 rc=0。
+`ct check` 与 `build --emit-c` 仍 rc=0，只有跑 cc 才暴露。
+
+**复现（`21d46e49`，seed 构建的 ct-ast）：**
+
+```console
+$ cat s.ct
+int main(void) {
+    int n = 1;
+    "x {n}".println();
+    return 0;
+}
+$ CT_CORE_DIR=<repo>/lib/core ./ct-ast build s.ct -o ./s.bin
+'cc' -std=c99 -I '.ctbuild' '.ctbuild/s.c' '-o' './s.bin'
+s.ct:15:9: error: call to undeclared function 'ct_str_emit_raw'; ISO C99 and later
+do not support implicit function declarations [-Wimplicit-function-declaration]
+rc=1
+```
+
+纯字面 `"{{}}".println()`、`char *who = "Ct"; "hi {who}".println()` 同样失败。含
+`Str` / `String` 的模板（`f1b.ct`）因 `Str` 单元本身存活、`Str.h` 顺带带入 shim，所以
+REV 的 compile / 含 `Str` build 探针全绿，F9 只在 build 面暴露。
+
+**根因。** `frontend/parse/Expr.h.ct:907` 的 `tmpl_raw_call` 合成裸 C 调用，未像
+`tmpl_printf`（`record_io_call("printf")`，补 `<stdio.h>`）或映射调用（置
+`builtin_map_used`，保留 prologue / `-I` / shim copy）那样登记依赖。`ct_str_emit_raw`
+是 `lib/core/Str.shim.h` 的 `static inline`；该 shim 只能随内置字符串映射单元
+（`CharStr.m.ct`，其 C base 即 `Str.shim.h`）的 prologue 与 core `-I` 进入产物。语义图按
+AST 名称判定 `Str` / `String` 是否存活，纯标量 / 纯字面模板看不到这条依赖。
+
+**修复（`d1a62212`）。** `tmpl_raw_call` 合成 `ct_str_emit_raw` 时置
+`builtin_map_used`（与映射调用的登记同一路口）：
+
+- build 产物因此带 `#include "Str.shim.h"` 与 `-I <core>`；`build --emit-c` 打印的 cc 行同，
+  且 shim 已复制到输出目录，产物自包含；
+- compile 路径不变（单 TU 仍拼接 shim；int / char* / Str 模板的 compile 生成 C 与修复前
+  逐字节相同）；F1 的原始字节语义、三类型 `print` / `println` 签名与布局均未改，
+  未恢复旧 plain 导出。
+
+**红 / 绿（T-7）。** 红提交 `041bf54e`（只含夹具；baseline `21d46e49`）：
+
+```console
+$ bash test/ast/lang35_print.sh .temp/dev/ct-ast       # rc=4
+FAIL lang35: F9 f9_lit build: ... call to undeclared function 'ct_str_emit_raw' ...
+FAIL lang35: F9 f9_int build: ... (同)
+FAIL lang35: F9 f9_cptr build: ... (同)
+FAIL lang35: F9 emit: no Str.shim.h include in .ctbuild/f9_int.c
+$ bash test/ast/lang32_r2.sh .temp/dev/ct-ast          # rc=1
+FAIL lang32r2: F1 paren_t build module cc: ... call to undeclared function
+'ct_str_emit_raw' ...
+```
+
+夹具：`lang35_print.sh` 新增 F9 段，用**真 `ct build`（会跑 cc）**覆盖纯字面
+`"{{}}"`、`int` 占位、`char *` 占位三类，并断言产物含 `#include "Str.shim.h"`；
+`lang32_r2.sh` 的 `modes_agree` 现在对每个 receiver 形态额外用 cc 编译 build 模块、运行并
+逐字节比对（`paren_t` 在 `21d46e49` 上因此转红）。
+
+**绿证（`d1a62212`，独立 TMPDIR `/tmp/dev-lang35f9/tmp`）：**
+
+```console
+$ bash test/ast/lang35_print.sh .temp/dev/ct-ast-f9
+lang35_print: OK (16 checks)          # 12 + F9 三条真 build + 发射形态
+$ bash test/ast/lang32_r2.sh .temp/dev/ct-ast-f9
+lang32_r2: OK (20 checks)             # modes_agree 已 cc 编译并运行 build 模块
+$ bash test/ast/lang32_t.sh .temp/dev/ct-ast-f9
+lang32_t: OK (40 checks)
+$ bash test/ast/lang32_v.sh .temp/dev/ct-ast-f9
+lang32_v: OK (22 checks)
+lang30_print / lang33_charstr 均 OK
+$ bash selfhost/check-all.sh
+1) L0 suite                 == summary: 165 passed, 0 failed ==
+7) package manager          == summary: 20 pass, 0 new, 0 pending, 0 regression ==
+8) AST compiler             == summary: 1801 passed, 0 failed, 6 skipped ==
+   self-compile (fixpoint: 2 rounds byte-identical)
+9) warnings                 check-warnings: 630 ok, 0 failed
+10) semantics               check-semantics: OK (24 assertions)
+11) docs                    check-docs: OK (4130 relative links in 501 files, ... 125/125
+                            outline entr(ies), 47 diagnostic code(s), 638 EN link(s) in 24
+                            English mirror(s))
+12) goldens                 check-goldens-ast: 25/25
+13) seed                    check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical,
+                            hand-edit negative red)
+check-all: OK (8 hard gates green)
+$ bash tools/check.sh g1 / g6 / g8
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g6: OK (336 issues; open=2 verified=317 rejected=13 deferred=2 superseded=2)
+g8: OK (PN-2 version coherence; 9 legacy offsets)
+$ bash test/ast/p88_metrics.sh .temp/dev/ct-ast-f9
+p88metrics: 9 passed, 0 failed       # emitted_after 101378 -> 101379
+```
+
+**同批 pin。** `bootstrap/` 重生成（仅 `Expr.c` + MANIFEST；seed 两轮逐字节）；
+`docs/history/p88_metrics.md` live pin `emitted_after` 101378 → 101379（+1 行登记语句，
+注释不发射）并追加 F9 校准段。82 语料没有模板字面量，`p85_corpus_sha.tsv`（diff 为空）与
+`p88_emit`（3/0）不变。
+
+**文档。** spec §4.82 的「补头」段扩为「补头与 shim 依赖」，写明模板展开登记内置映射
+（`#include "Str.shim.h"` + core `-I`），纯字面 / 纯标量 / 纯 `char *` 模板因此可 build；
+§4.67 的 libc 表与 «shim 定义» 口径不变。
+
+**未改。** 版本号 / tag / 远端（按本轮任务与 6.5）；`status` 仍 `open`，等 REV 复核。

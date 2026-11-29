@@ -4296,9 +4296,13 @@ int main(void)
 `retain` / `release`、不 `str_concat`——零分配是基线，不是后续优化。`println` 在最后追加
 `ct_str_emit_raw(1, 0, "")`：换行走内核的 newline 位，同样不进入格式串；`print` 不追加。
 
-**补头。** 标量与 `char *` 段合成的 `printf` 在展开时登记为直接 I/O 调用，因此 §4.67 会给该单元
-补 `<stdio.h>`；`Str` / `String` / 字面段走 `ct_str_emit_raw`（shim 声明，不补头），纯
-`Str` / `String` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
+**补头与 shim 依赖。** 标量与 `char *` 段合成的 `printf` 在展开时登记为直接 I/O 调用，因此
+§4.67 会给该单元补 `<stdio.h>`；`Str` / `String` / 字面段走 `ct_str_emit_raw`，它由
+`lib/core/Str.shim.h` 定义，不加入 §4.67 的 libc 表。模板展开同时把内置字符串映射单元
+（`CharStr.m.ct`，其 C base 即 `Str.shim.h`）登记为已用（与映射调用同一登记），所以 build
+产物带上 `#include "Str.shim.h"` 与 core `-I`——纯字面 / 纯标量 / 纯 `char *` 模板（没有
+任何 `Str` / `String` 占位）也能被 `ct build` 的 cc 编译，不依赖 `Str` 单元自身是否被引用。
+纯 `Str` / `String` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
 
 **消歧（硬错，不猜用户意图）。**
 
