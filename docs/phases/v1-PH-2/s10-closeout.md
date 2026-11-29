@@ -194,6 +194,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-19 | **SH-125 F1**：`make-dist.sh` 打包内置层 + 位置无关启动器 | 待开（**tag 前置**） | DEV | §3.1 已修复（`22225b26`） | [SH-125 §5](../../../issues/selfhost/sh125-installed-toolchain-builtin-layer.md) |
 | Q-20 | **SH-125 F2**：`find_builtin()` 判定改权威来源（不再认路径拼写） | 待开（**tag 后**技术债批） | ARCH 定优先级 → DEV | 无 | 同上 |
 | Q-21 | **LANG-33**：`CharStr` 迁入 `lib/core`（内置层宿主映射） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-036` → EDITOR 签 → DEV S1–S3 → REV → STD 0.21.0 | 无（编译器的 B1/B2 阻碍在本项内修） | [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
+| Q-22 | **LANG-32**：模板字面量（T）+ 方法可变参数（V） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-035` 起草（已完成）→ EDITOR 签 → DEV S1–S4 → REV | 无 | [LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -346,14 +347,16 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C11 | 英文参考/实践/生态/工具：**DOC-107**（EN-3…EN-6 共 7,854 行 / 18 份） | ✅ | DEV / EDITOR / REV | `verified`；S1–S5 全部交付（`83aa9305`、`4061e587`、`cfba3bdc`、`65d59cfd` 及 spec 英译），24 个英文镜像、`check-docs` 报 632 EN link(s) |
 | C12 | 清除 `## 中文` 空包装节 6 份 + 导航索引补两行：**DOC-108** | ✅ | DEV / EDITOR | `verified`（`c857db26` 等）；`grep '^## 中文$'` 已清零 |
 | C13 | dist 打包带内置层：**SH-125 F1** | ✅ | DEV | `verified`；`make-dist.sh` 已含 `lib/core`，产物冒烟在 podman linux/amd64 通过 |
-| C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | 所有者 2026-11-29 明确**纳入 1.2 窗口**；ADR `D-036` 已起草（`c048cd43`，`proposed`）待 EDITOR 签收；先搬 core、std 同批发 0.21.0 删除；见 [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `64d67d00…`（2,192,255 B，含 `lib/core/**` 13 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new` 通过 |
+| C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ⛔ | ARCH / DEV / STD | ADR `D-036` **无条件签收**（`2cc89385`）；代码 S1–S3 已落地（`lib/core/CharStr.m.ct` + `Str.shim.h`，夹具 `test/ast/lang33_charstr.sh` 全绿）；**待 REV 复核 + EDITOR 落状态**；std 0.21.0 删除同批 |
+| C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-29 追加进 1.2；ADR `D-035` 已起草（`f1043c56`，`proposed`）待 EDITOR 签收；实施切片 S1→S4；见 [LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | **需重出**：`64d67d00…` 是 C14 后、**C15 之前**的产物；C15 落地后必须再从最终源码出一次并回填卡 §7.3/§11 |
 | D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | 卡 §7.5 第 ④ 项；当前本地领先 `origin/main` 11 个提交（截至 `c048cd43`），需推送 |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-11-29）**：硬阻塞为 **C14（LANG-33，`CharStr` 迁入 core）、D1（C14 后重出 dist）、
-D2（推送）、D3（所有者手工 tag）**；C7–C13 已全部闭；B6（CI 首绿）为 🟡。
+**当前缺口结论（2026-11-29）**：硬阻塞为 **C14（LANG-33，待 REV/EDITOR 收口）、C15（LANG-32，T+V 与 `D-035` 签收）、
+D1（C15 后重出 dist）、D2（推送）、D3（所有者手工 tag）**；C7–C13 已全部闭；B6（CI 首绿）为 🟡。
+所有者 2026-11-29 两次追加（C14、C15）都进 1.2，因此 `64d67d00` 那份 dist 仍是中间产物。
 所有者 2026-11-29 追加 C14 进 1.2 窗口；C14 后已从最终源码重出，当前为 `64d67d00…`（2,192,255 B，13 个 lib/core 文件）。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。

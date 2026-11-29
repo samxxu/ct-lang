@@ -474,13 +474,13 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 两项独立能力：**T** 字符串字面量占位插值（`"Hello, {name}!".println()`，编译期解析、按静态类型转换）；**V** 方法与函数可声明裸 `...` 变参（`int println(...)`），可变段不做类型/arity 检查。 |
 | `why` | 现有 `println()` 只能打印接收者本身，多段输出要手写 `str_concat` 链；T 把格式串与实参的错配从运行期提前到编译期，V 为从 C 迁移的读者保留熟悉的 `printf` 风格（可选）。 |
 | `priority` | P2 |
-| `status` | `planned`（所有者 2026-11-29 裁定 T+V 都支持；未排窗口——v1.2 已冻结，等 ADR 签收后由 REQ 排 1.3） |
+| `status` | `planned`（所有者 2026-11-29 裁定 T+V 都支持，并**纳入 v1.2 窗口**（同 C14 口径）；`D-035` 已起草，待 EDITOR 签收后由 REQ 排 S1–S4） |
 | `owner` | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期 + 验收） |
 | `last-touched` | 2026-11-29 |
 | `block` | 需新 ADR（拟 `D-035`）：三条前置缺口（方法不能变参、字面量接收者不是 `Str`、无模板词法）、T/V 消歧规则与 vtable 变参槽。ADR 由 ARCH 起草、EDITOR 签收后才可排期 |
 
 > 决定、实测证据与验收草案见 [LANG-32](../../issues/lang/lang-32-variadic-methods-and-print-template.md)。
-> **不进 v1.2**：新语法不得在冻结窗口内落地；`fmt` 前缀已被所有者否决，V 的「不检查」是有意取舍而非缺陷。
+> **纳入 v1.2**（所有者 2026-11-29）：新语法进冻结窗口是显式追加；`fmt` 前缀已被否决，V 的「不检查」是有意取舍而非缺陷。
 
 ## REQ-CHARSTR-1 — `CharStr` 迁入 `lib/core`（内置层宿主映射）
 
