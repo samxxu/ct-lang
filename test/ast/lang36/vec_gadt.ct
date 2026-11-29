@@ -1,0 +1,29 @@
+/* LANG-36 S1: a generic ADT is an owning aggregate too. `Opt<String>` stores
+   its `String` payload by value; `Vec<Opt<String>>` retains the ADT on push
+   (the compiler-written `Opt_String_retain`), the scope end releases the
+   local reference, and the container releases the last one. */
+
+enum Opt<T> {
+    None(),
+    Some(T v),
+}
+
+Opt<String> make(void)
+{
+    return Opt<String>.Some(str_dup("x"));
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    Vec<Opt<String>> v = {};
+    {
+        Opt<String> o = make();
+        v.push(o);
+        printf("in scope live=%d\n", ct_str_live_count() - base);
+    }
+    printf("len=%d live=%d\n", v.len(), ct_str_live_count() - base);
+    v.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

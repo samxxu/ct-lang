@@ -80,12 +80,14 @@ build_case map_node
 build_case vec_opt_str
 build_case vec_nested
 build_case json_tree
+build_case vec_gadt
 
 compile_case vec_node
 compile_case map_node
 compile_case vec_opt_str
 compile_case vec_nested
 compile_case json_tree
+compile_case vec_gadt
 
 # J7: the recursive payload only needs the emitted C to compile; keep the
 # fixture out of the linking path so it stays a layout probe.
