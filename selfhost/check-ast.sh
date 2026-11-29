@@ -1238,6 +1238,16 @@ else
     bad "lang33/charstr" "$(cat "$work/lang33.out" "$work/lang33.err" | head -12)"
 fi
 
+# LANG-35 / C16: the three core string types share one variadic print path.
+# S1 pins the `ct_str_emit` kernel (single vfprintf, format view, newline);
+# S2/S3 pin the three variadic methods, their byte-identical matrix, `%`
+# interpretation and the D035-W1 tail notice.
+if bash test/ast/lang35_print.sh "$work/ct-ast" >"$work/lang35.out" 2>"$work/lang35.err"; then
+    ok "lang35/unified variadic print"
+else
+    bad "lang35/unified variadic print" "$(cat "$work/lang35.out" "$work/lang35.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
