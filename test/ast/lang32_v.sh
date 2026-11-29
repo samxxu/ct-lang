@@ -444,5 +444,104 @@ else
     bad "build mode" "$(head -3 "$work/inh1.b.log")"
 fi
 
+# ---------------------------------------------------------------------------
+# 9. D-035 D3.1 / REV F2: an instantiated generic impl declares and implements
+#    variadic methods. Header prototype, definition and trait vtable slot all
+#    carry `, ...`; `ct build` (cc) accepts them and va_arg reads the tail.
+# ---------------------------------------------------------------------------
+cat >"$work/gen_inh.ct" <<'CT'
+#include <stdarg.h>
+
+struct Box<T> { T value; }
+
+impl<T> Box<T> {
+    int show(...) {
+        va_list ap;
+        int n;
+        va_start(ap, self);
+        n = va_arg(ap, int);
+        va_end(ap);
+        return self->value + n;
+    }
+    int sum(int n, ...) {
+        va_list ap;
+        int i, total;
+        total = self->value;
+        va_start(ap, n);
+        for (i = 0; i < n; i = i + 1) total = total + va_arg(ap, int);
+        va_end(ap);
+        return total;
+    }
+}
+
+int main(void) {
+    Box<int> b;
+    b.value = 1;
+    printf("%d %d\n", b.show(41), b.sum(2, 10, 31));
+    return 0;
+}
+CT
+if compile "$work/gen_inh.ct" "$work/gen_inh.c" >"$work/gen_inh.log" 2>&1; then
+    if grep -q 'Box_int_show(void \*self, \.\.\.)' "$work/gen_inh.c" \
+       && grep -q 'Box_int_sum(void \*self, int n, \.\.\.)' "$work/gen_inh.c"; then
+        ok "emitted C: instantiated impl definition carries '...' (zero-named and named)"
+    else
+        bad "instantiated impl signature" "$(grep -E 'Box_int_(show|sum)\(' "$work/gen_inh.c" | head -4 | tr '\n' ' ')"
+    fi
+else
+    bad "gen_inh compile" "$(head -2 "$work/gen_inh.log")"
+fi
+if build_emit "$work/gen_inh.ct" "$work/gen_inh.mod" >"$work/gen_inh.b.log" 2>&1 \
+   && cc_mod_run "$work/gen_inh.mod" "$work/gen_inh.bbin" "$work/gen_inh.bout" \
+   && printf '42 42\n' | same "$work/gen_inh.bout"; then
+    ok "ct build: instantiated generic inherent variadic impl runs (va_arg 42 42)"
+else
+    bad "gen_inh build mode" "$(head -4 "$work/gen_inh.b.log") $(head -3 "$work/gen_inh.bbin.cc" 2>/dev/null | tr '\n' ' ')"
+fi
+
+cat >"$work/gen_trait.ct" <<'CT'
+#include <stdarg.h>
+
+trait Show { int add(int a, ...); }
+
+struct Box<T> { T value; }
+
+impl<T> Box<T> use Show {
+    int add(int a, ...) {
+        va_list ap;
+        int b;
+        va_start(ap, a);
+        b = va_arg(ap, int);
+        va_end(ap);
+        return self->value + a + b;
+    }
+}
+
+int main(void) {
+    Box<int> b;
+    b.value = 40;
+    Show s = b;
+    printf("%d\n", s.add(1, 1));
+    return 0;
+}
+CT
+if compile "$work/gen_trait.ct" "$work/gen_trait.c" >"$work/gen_trait.log" 2>&1; then
+    if grep -q 'int (\*add)(void \*, int, \.\.\.);' "$work/gen_trait.c" \
+       && grep -q 'Box_int_Show_add(void \*self, int a, \.\.\.)' "$work/gen_trait.c"; then
+        ok "emitted C: instantiated trait impl matches the vtable slot type"
+    else
+        bad "instantiated trait impl signature" "$(grep -E 'Show_vtbl|Show_add' "$work/gen_trait.c" | head -4 | tr '\n' ' ')"
+    fi
+else
+    bad "gen_trait compile" "$(head -2 "$work/gen_trait.log")"
+fi
+if build_emit "$work/gen_trait.ct" "$work/gen_trait.mod" >"$work/gen_trait.b.log" 2>&1 \
+   && cc_mod_run "$work/gen_trait.mod" "$work/gen_trait.bbin" "$work/gen_trait.bout" \
+   && printf '42\n' | same "$work/gen_trait.bout"; then
+    ok "ct build: instantiated generic trait variadic impl runs (vtable, va_arg 42)"
+else
+    bad "gen_trait build mode" "$(head -4 "$work/gen_trait.b.log") $(head -3 "$work/gen_trait.bbin.cc" 2>/dev/null | tr '\n' ' ')"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang32_v: OK ($pass checks)"
 exit "$fail"
