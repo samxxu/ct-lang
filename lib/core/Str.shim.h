@@ -34,6 +34,65 @@
 #include <string.h>
 #include <errno.h>
 
+/* The C library spells the errno lvalue differently per platform. An all-caps
+   name is emitted verbatim by the CT parser when it expands this shim in
+   compile mode, so this macro is the one spelling both modes share. */
+#if defined(__APPLE__)
+#define CT_STR_ERRNO (*__error())
+#else
+#define CT_STR_ERRNO (*__errno_location())
+#endif
+#define CT_STR_ERRNO_CLEAR() (CT_STR_ERRNO = 0)
+
+/* D-036 D5: every recipe is `static inline`, and compile mode expands the
+   whole shim into the product (where clang warns about an unused static
+   function defined in a `.c`). These `unused` prototypes suppress only
+   that warning; GCC and clang both honour the attribute in this
+   position, and a header include is unaffected. */
+static int ct_str_len(const char *s) __attribute__((unused));
+static void ct_str_write(const char *p, int n) __attribute__((unused));
+static void ct_str_println(const char *p, int n) __attribute__((unused));
+static void ct_str_print_cstr(const char *s) __attribute__((unused));
+static void ct_str_println_cstr(const char *s) __attribute__((unused));
+static int ct_str_find_n(const char *s, int slen,
+                                const char *needle, int nlen, int from) __attribute__((unused));
+static int ct_str_compare_n(const char *a, int alen,
+                                   const char *b, int blen) __attribute__((unused));
+static int ct_str_find(const char *s, const char *needle) __attribute__((unused));
+static int ct_str_find_char(const char *s, int c) __attribute__((unused));
+static int ct_str_starts_with(const char *s, const char *prefix) __attribute__((unused));
+static int ct_str_ends_with(const char *s, const char *suffix) __attribute__((unused));
+static int ct_str_copy(const char *s, char *out, int cap) __attribute__((unused));
+static int ct_str_slice(const char *s, int start, int end, char *out, int cap) __attribute__((unused));
+static int ct_str_concat(const char *a, const char *b, char *out, int cap) __attribute__((unused));
+static int ct_str_lower(const char *s, char *out, int cap) __attribute__((unused));
+static int ct_str_upper(const char *s, char *out, int cap) __attribute__((unused));
+static int ct_str_compare(const char *a, const char *b) __attribute__((unused));
+static void ct_str_copy_from(char *dst, const char *src, int n) __attribute__((unused));
+static void ct_str_move_from(char *dst, const char *src, int n) __attribute__((unused));
+static void ct_str_fill(char *dst, int c, int n) __attribute__((unused));
+static int ct_str_compare_with(const char *a, const char *b, int n) __attribute__((unused));
+static char *ct_str_find_byte(const char *s, int c, int n) __attribute__((unused));
+static int ct_str_compare_prefix(const char *a, const char *b, int n) __attribute__((unused));
+static int ct_str_split_into(const char *s, const char *sep,
+                                     char *out, int cap, int slot_size) __attribute__((unused));
+static int ct_str_to_int(const char *s) __attribute__((unused));
+static double ct_str_to_double(const char *s) __attribute__((unused));
+static int ct_str_only_blank_after(const char *end) __attribute__((unused));
+static int ct_str_has_leading_minus(const char *s) __attribute__((unused));
+static int ct_str_parse_long(const char *s, long *out) __attribute__((unused));
+static int ct_str_parse_long_long(const char *s, long long *out) __attribute__((unused));
+static int ct_str_parse_unsigned_long(const char *s, unsigned long *out) __attribute__((unused));
+static int ct_str_parse_real(const char *s, double *out) __attribute__((unused));
+static int ct_str_reverse_find_char(const char *s, int c) __attribute__((unused));
+static int ct_str_compare_ignore_case(const char *a, const char *b) __attribute__((unused));
+static int ct_str_span_of(const char *s, const char *accept) __attribute__((unused));
+static int ct_str_span_not_of(const char *s, const char *reject) __attribute__((unused));
+static int ct_str_find_any(const char *s, const char *accept) __attribute__((unused));
+static int ct_str_compare_locale(const char *a, const char *b) __attribute__((unused));
+static int ct_str_transform_locale(const char *s, char *out, int cap) __attribute__((unused));
+
+
 /* Length in bytes (0 when `s` is NULL). */
 static inline int ct_str_len(const char *s)
 {
@@ -402,9 +461,9 @@ static inline int ct_str_parse_long(const char *s, long *out)
     long value;
 
     if (!s || !*s || !out) return -1;
-    errno = 0;
+    CT_STR_ERRNO_CLEAR();
     value = strtol(s, &end, 10);
-    if (errno == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
+    if (CT_STR_ERRNO == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
     *out = value;
     return 0;
 }
@@ -415,9 +474,9 @@ static inline int ct_str_parse_long_long(const char *s, long long *out)
     long long value;
 
     if (!s || !*s || !out) return -1;
-    errno = 0;
+    CT_STR_ERRNO_CLEAR();
     value = strtoll(s, &end, 10);
-    if (errno == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
+    if (CT_STR_ERRNO == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
     *out = value;
     return 0;
 }
@@ -428,9 +487,9 @@ static inline int ct_str_parse_unsigned_long(const char *s, unsigned long *out)
     unsigned long value;
 
     if (!s || !*s || !out || ct_str_has_leading_minus(s)) return -1;
-    errno = 0;
+    CT_STR_ERRNO_CLEAR();
     value = strtoul(s, &end, 10);
-    if (errno == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
+    if (CT_STR_ERRNO == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
     *out = value;
     return 0;
 }
@@ -441,9 +500,9 @@ static inline int ct_str_parse_real(const char *s, double *out)
     double value;
 
     if (!s || !*s || !out) return -1;
-    errno = 0;
+    CT_STR_ERRNO_CLEAR();
     value = strtod(s, &end);
-    if (errno == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
+    if (CT_STR_ERRNO == ERANGE || end == s || !ct_str_only_blank_after(end)) return -1;
     *out = value;
     return 0;
 }

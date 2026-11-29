@@ -15,6 +15,7 @@ namespace core;
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
+#include "Str.shim.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -130,23 +131,20 @@ impl Str {
         return p;
     }
 
-    /* LANG-30: write exactly `len` bytes to stdout. Zero allocation: the
-       view's own `ptr` is handed to `fwrite`, so no NUL copy and no
+    /* LANG-30 / D-036 D6: write exactly `len` bytes to stdout through the
+       shared `ct_str_write` (defined in `Str.shim.h`). Zero allocation: the
+       view's own `ptr` is handed to the primitive, so no NUL copy and no
        `cstr()`; an empty view writes nothing. The write result is ignored,
        the same way `printf` ignores it (a distinct error exit is out of
        scope for REQ-PRINT-1). */
     pub void print() {
-        if (self->len <= 0 || self->ptr == 0) return;
-        fwrite(self->ptr, 1, (size_t)self->len, stdout);
+        ct_str_write(self->ptr, self->len);
     }
 
     /* `print()` plus one '\n'. The newline is always written, including for
        an empty view, so `println` has a fixed one-byte overhead. */
     pub void println() {
-        if (self->len > 0 && self->ptr != 0) {
-            fwrite(self->ptr, 1, (size_t)self->len, stdout);
-        }
-        fputc('\n', stdout);
+        ct_str_println(self->ptr, self->len);
     }
 
     /* A borrowed sub-view (no allocation). */
@@ -177,17 +175,7 @@ pub Str str_slice(Str s, int start, int n)
    encoded bytes); -1, 0 or 1. */
 pub int str_compare(Str a, Str b)
 {
-    int i, n;
-    n = a.len < b.len ? a.len : b.len;
-    for (i = 0; i < n; i++) {
-        unsigned char x = (unsigned char)a.ptr[i];
-        unsigned char y = (unsigned char)b.ptr[i];
-        if (x < y) return -1;
-        if (x > y) return 1;
-    }
-    if (a.len < b.len) return -1;
-    if (a.len > b.len) return 1;
-    return 0;
+    return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
 
 impl Str {
@@ -204,17 +192,9 @@ impl Str {
     }
 
     pub int byte_index_of_from(Str needle, int from) {
-        int i, j;
         if (from < 0) from = 0;
-        if (needle.len == 0) return from <= self->len ? from : -1;
-        i = from;
-        while (i + needle.len <= self->len) {
-            j = 0;
-            while (j < needle.len && self->ptr[i + j] == needle.ptr[j]) j++;
-            if (j == needle.len) return i;
-            i++;
-        }
-        return -1;
+        return ct_str_find_n(self->ptr, self->len,
+                             needle.ptr, needle.len, from);
     }
 
     pub int byte_index_of(Str needle) {
