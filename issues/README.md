@@ -227,6 +227,7 @@
 | DOC-74 | P1 | phase-ID 迁移未执行：无账本/双认，blocker A/B/C 未裁定 | [doc-74-phase-id-migration-blocked.md](docs/doc-74-phase-id-migration-blocked.md) |
 | DOC-75 | P1 | v0.77 文档漂移批：typecheck/test README/tutorial/AGENTS/session-map | [doc-75-v077-doc-drift.md](docs/doc-75-v077-doc-drift.md) |
 | DOC-112 | P2 | README 首屏：B 口号 + 定义句（条件成对） | [doc-112-readme-tagline-definition.md](docs/doc-112-readme-tagline-definition.md) |
+| DOC-113 | P2 | README §1：C 的税/痛点表（五列，不新增子标题） | [doc-113-readme-c-tax-table.md](docs/doc-113-readme-c-tax-table.md) |
 
 ### `testing/` —— 测试覆盖度
 
