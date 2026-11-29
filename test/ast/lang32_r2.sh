@@ -8,7 +8,7 @@
 #   1. `ct compile` accepts `"hello".println()` (no `char *` host in the single
 #      TU path) and the run writes the literal bytes;
 #   2. `ct build` keeps `char *` first: `"a\0b".print()` writes **one** byte and
-#      the product still calls `ct_str_print_cstr(`; `"abc".len()` /
+#      the product still calls `ct_str_emit_cstr(`; `"abc".len()` /
 #      `"a\0b".len()` stay `ct_str_len` with NUL-terminated counts (1 for the
 #      embedded NUL, not 3);
 #   3. a plain `char *` variable is unchanged: `ct build` works through
@@ -112,10 +112,10 @@ rm -rf "$work/bytes.mod"
 if ! build_emit "$work/bytes.ct" "$work/bytes.mod" >"$work/bytes.log" 2>&1; then
     bad "ct build (char* priority)" "$(head -2 "$work/bytes.log")"
 else
-    if grep -rq 'ct_str_print_cstr(' "$work/bytes.mod"; then
-        ok "build product keeps ct_str_print_cstr( (char* candidate wins)"
+    if grep -rq 'ct_str_emit_cstr(' "$work/bytes.mod"; then
+        ok "build product keeps ct_str_emit_cstr( (char* candidate wins)"
     else
-        bad "build product" "ct_str_print_cstr( is gone: the literal no longer uses CharStr"
+        bad "build product" "ct_str_emit_cstr( is gone: the literal no longer uses CharStr"
     fi
     if grep -rq 'ct_str_len(' "$work/bytes.mod"; then
         ok "build product keeps ct_str_len( for \"a\\0b\".len()"
@@ -155,7 +155,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. compile-mode `Str` semantics for an embedded NUL (D5 documents the split)
+# 4. compile-mode `Str` semantics for an embedded NUL: LANG-35 makes the
+#    receiver a C format string, so the NUL-terminated view stops at '\0' even
+#    when no `char *` host exists (the pre-LANG-35 "write len bytes" rule is
+#    superseded by S3's documented truncation).
 # ---------------------------------------------------------------------------
 cat >"$work/cnul.ct" <<'CT'
 int main(void) {
@@ -165,8 +168,8 @@ int main(void) {
 CT
 if compile "$work/cnul.ct" "$work/cnul.c" >"$work/cnul.log" 2>&1 \
    && cc_run "$work/cnul.c" "$work/cnul.bin" "$work/cnul.out" \
-   && printf 'a\0b' | cmp -s - "$work/cnul.out"; then
-    ok "ct compile: no CharStr -> Str len semantics (two bytes, documented)"
+   && printf 'a' | cmp -s - "$work/cnul.out"; then
+    ok "ct compile: no CharStr -> Str format view stops at NUL (a)"
 else
     bad "ct compile embedded NUL" "$(od -An -c "$work/cnul.out" 2>/dev/null | head -2 | tr '\n' ' ')"
 fi

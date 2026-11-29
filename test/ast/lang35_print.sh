@@ -166,5 +166,62 @@ else
     bad "S2 anchor negative text" "$(head -2 "$work/s2a_neg.log")"
 fi
 
+# ---- S2: the three types are variadic and share the kernel ---------------
+# Build mode is the multi-unit path: `Str` / `String` are `impl` methods,
+# `CharStr` is the `.m.ct` recipe. All three take the same format string and
+# the same actuals and must emit the same bytes.
+cat >"$work/s2.ct" <<'CT'
+import core::Str;
+import core::String;
+import core::CharStr;
+
+int main(void) {
+    Str s = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
+    String o = "%s|%d|%ld|%%|h\303\251llo\342\206\222";
+    s.println("Tom", 31, 1234567890L);
+    o.println("Tom", 31, 1234567890L);
+    "%s|%d|%ld|%%|h\303\251llo\342\206\222".println("Tom", 31, 1234567890L);
+
+    Str z = "zero";
+    String zo = "zero";
+    z.println();
+    zo.println();
+    "zero".println();
+    return 0;
+}
+CT
+rm -rf "$work/s2out"
+mkdir -p "$work/s2out"
+if ! ( cd "$work" && "$CT" build --emit-c -o s2out s2.ct ) >"$work/s2.log" 2>&1; then
+    bad "S2 build" "$(head -3 "$work/s2.log" | tr '\n' ' ')"
+else
+    if grep -q 'Str_println(&s, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
+       && grep -q 'String_println(&o, "Tom", 31, 1234567890L)' "$work/s2out/s2.c" \
+       && grep -q 'ct_str_emit_cstr(("%s|%d|%ld|%%|h' "$work/s2out/s2.c" \
+       && grep -q 'Str_println(&z)' "$work/s2out/s2.c" \
+       && grep -q 'String_println(&zo)' "$work/s2out/s2.c" \
+       && grep -q 'ct_str_emit_cstr(("zero"), 1)' "$work/s2out/s2.c"; then
+        ok "S2: Str/String carry ', ...'; CharStr forwards to ct_str_emit_cstr"
+    else
+        bad "S2 emitted shape" "$(grep -E 'Str_println|String_println|ct_str_emit_cstr' "$work/s2out/s2.c" | head -6 | tr '\n' ' ')"
+    fi
+fi
+if ! ( cd "$work" && "$CT" build -o s2.bin s2.ct ) >"$work/s2b.log" 2>&1; then
+    bad "S2 build+cc" "$(head -3 "$work/s2b.log" | tr '\n' ' ')"
+elif ! "$work/s2.bin" >"$work/s2.out" 2>"$work/s2.err"; then
+    bad "S2 run" "exit $? $(head -2 "$work/s2.err")"
+else
+    printf '%s\n' \
+        'Tom|31|1234567890|%|héllo→' \
+        'Tom|31|1234567890|%|héllo→' \
+        'Tom|31|1234567890|%|héllo→' \
+        'zero' 'zero' 'zero' >"$work/s2.expected"
+    if cmp -s "$work/s2.expected" "$work/s2.out"; then
+        ok "S2: same format + actuals give identical bytes; zero arguments print self"
+    else
+        bad "S2 bytes" "$(diff <(od -An -c "$work/s2.expected") <(od -An -c "$work/s2.out") | head -8 | tr '\n' ' ')"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
 exit "$fail"

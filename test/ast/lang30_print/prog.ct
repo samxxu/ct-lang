@@ -1,12 +1,11 @@
-// lang30_print - the zero-allocation stdout entry points of `Str` / `String`
-// (LANG-30 / REQ-PRINT-1, v1.2).
+// lang30_print - the stdout entry points of `Str` / `String` (LANG-30 /
+// REQ-PRINT-1, v1.2), after LANG-35 made both variadic and format-directed.
 //
-// Every write below is a byte range: `Str` has no NUL guarantee, so `println`
-// must write exactly `len` bytes and then one '\n'. The empty view writes zero
-// bytes, the embedded NUL is a data byte (not a terminator), UTF-8 passes
-// through unchanged, and `String` forwards to `as_str()` on both an immortal
-// literal and an owned heap buffer (the latter is released here so ASAN can
-// prove the printing path itself allocates nothing).
+// Each call treats the receiver as a C format string: zero arguments print the
+// receiver itself, `println` adds one '\n', UTF-8 passes through unchanged,
+// and the length-prefixed view is NUL-terminated for the format pass -- so an
+// embedded NUL truncates exactly like `char *` (`"a\0b"` prints `a`). This
+// supersedes the pre-LANG-35 "write exactly len bytes" rule.
 int main(void) {
     Str empty = "";
 
@@ -20,16 +19,16 @@ int main(void) {
     Str utf = "héllo—世界";        /* UTF-8 is passed through byte for byte */
     utf.println();
 
-    Str nul = "a\0b";              /* len is 3: all three bytes are written */
-    nul.print();
-    printf(" %d\n", nul.len());
+    Str nul = "a\0b";              /* len is 3, but the format view stops at '\0' */
+    nul.print();                   /* prints exactly "a" */
+    printf(" %d\n", nul.len());    /* len is still 3: the view is data, not a copy */
 
     String owned = str_dup("world");
     owned.print();
     owned.println();
     owned.release();
 
-    Str view = nul.slice(0, 2);    /* "a\0": still two bytes, no NUL stop */
+    Str view = nul.slice(0, 2);    /* "a\0": also stops at the NUL */
     view.println();
     /* The exit code is the live owning-buffer count: the printing path must
        not leave an allocation behind (`owned` above was released). */

@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
 # LANG-30 / REQ-PRINT-1: `Str.print()` / `Str.println()` and the `String`
-# forwarding pair (v1.2, v1-PH-2 S8c).
+# forwarding pair (v1.2, v1-PH-2 S8c), after LANG-35 made both variadic.
 #
-# The claims this fixture pins (card §4):
+# The claims this fixture pins (card §4, LANG-35 S2/S3):
 #   1. `ct compile` and `ct build` both accept the API;
-#   2. output is byte-identical to the expected file: empty view writes zero
-#      bytes, `println` adds exactly one '\n', embedded NUL bytes are data,
-#      UTF-8 passes through unchanged;
-#   3. the emitted `Str_print` / `Str_println` body is a single `fwrite` /
-#      `fputc` and names no `malloc`, `free` or `cstr` (zero allocation);
+#   2. output is byte-identical to the expected file: an empty view writes zero
+#      bytes, `println` adds exactly one '\n', UTF-8 passes through unchanged,
+#      and the format view truncates at the first NUL exactly like `char *`
+#      (`"a\0b"` prints `a`, not three bytes) -- LANG-35 supersedes the
+#      pre-format byte-range rule;
+#   3. the emitted `Str_print` / `Str_println` body calls the shared
+#      `ct_str_emit` kernel with `va_start(ap, self)` and the newline bit;
+#      neither body names `fwrite`, `fputc`, `malloc`, `free` or `cstr` (the
+#      kernel's view is a stack VLA, so the print path stays heap-free);
 #   4. `String.print` / `String.println` forward to `as_str()` (same shape);
 #   5. ASAN + LSan see no report from the fixture.
+#
+# `ct_str_write` / `ct_str_println` / `ct_str_print_cstr` /
+# `ct_str_println_cstr` were deleted by LANG-35 S2 (no compatibility shell);
+# the only print exports are `ct_str_emit` and the variadic `char *` adapter
+# `ct_str_emit_cstr`.
 #
 # Usage: bash test/ast/lang30_print.sh <ct-ast>
 set -u
@@ -28,7 +37,7 @@ bad() { fail=$((fail + 1)); printf 'FAIL lang30: %s%s\n' "$1" "${2:+: $2}" >&2; 
 
 # no-allocation <file> <c-function>: the definition body names no allocator.
 extract_fn() { # file function -> body on stdout
-    sed -n -E "/^void $2\(struct [A-Za-z_]+ \*self\) \{$/,/^\}$/p" "$1"
+    sed -n -E "/^void $2\(struct [A-Za-z_]+ \*self[,)].*\{$/,/^\}$/p" "$1"
 }
 
 no_alloc() {
@@ -62,37 +71,47 @@ else
     ok "ct compile + run (byte-identical output, 0 live String buffers)"
 fi
 
-# ---- 2. zero allocation in the emitted bodies -----------------------------
-# D-036 D6: the `Str` bodies call the shared base; `fwrite` / `fputc` moved to
-# the `ct_str_write` / `ct_str_println` definitions in `Str.shim.h`.
+# ---- 2. zero-allocation bodies and the one shared kernel ----------------
+# D-036 D6 / LANG-35 S1: the `Str` bodies forward the va_list to the shared
+# `ct_str_emit` kernel; its format view is a stack VLA, so the print path keeps
+# the zero-heap-allocation claim and there is exactly one `vfprintf`.
 if no_alloc "$tmp/prog.c" Str_print \
-        && grep -q 'ct_str_write' "$tmp/Str_print.body" \
+        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/Str_print.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/Str_print.body" \
         && ! grep -q 'fwrite' "$tmp/Str_print.body"; then
-    ok "Str_print: ct_str_write, no fwrite / allocator"
+    ok "Str_print: ct_str_emit(..., 0) with va_start(ap, self), no allocator"
 else
-    bad "Str_print body" "expected ct_str_write and no fwrite/allocator"
+    bad "Str_print body" "expected ct_str_emit(..., 0) and no fwrite/allocator"
 fi
 if no_alloc "$tmp/prog.c" Str_println \
-        && grep -q 'ct_str_println' "$tmp/Str_println.body" \
+        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 1)' "$tmp/Str_println.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/Str_println.body" \
         && ! grep -q 'fputc' "$tmp/Str_println.body"; then
-    ok "Str_println: ct_str_println, no fputc / allocator"
+    ok "Str_println: ct_str_emit(..., 1) with va_start(ap, self), no allocator"
 else
-    bad "Str_println body" "expected ct_str_println and no fputc/allocator"
+    bad "Str_println body" "expected ct_str_emit(..., 1) and no fputc/allocator"
 fi
-if grep -A6 '^static inline void ct_str_write' "$tmp/prog.c" | grep -q 'fwrite' \
-   && grep -A6 '^static inline void ct_str_println' "$tmp/prog.c" | grep -q 'fputc'; then
-    ok "shared base: ct_str_write defines fwrite, ct_str_println defines fputc"
+if sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
+   && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
+   && ! sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\(|fwrite'; then
+    ok "shared kernel: one vfprintf, stack view, no allocator"
 else
-    bad "shared base definitions" "fwrite/fputc are not at the ct_str_* definitions"
+    bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit"
+fi
+if grep -q 'ct_str_write\|ct_str_println\|ct_str_print_cstr\|ct_str_println_cstr' "$tmp/prog.c"; then
+    bad "old print exports" "a deleted plain variant is still referenced"
+else
+    ok "old plain print exports are gone (no compatibility shell)"
 fi
 
 # The forwarding pair forwards to the borrowed view (the compiler renders the
 # `Str *` view as a call to `String_as_str`) and adds no allocation.
 for fn in String_print String_println; do
-    if no_alloc "$tmp/prog.c" "$fn" && grep -q 'String_as_str' "$tmp/$fn.body"; then
+    if no_alloc "$tmp/prog.c" "$fn" && grep -q 'String_as_str' "$tmp/$fn.body" \
+       && grep -q 'ct_str_emit(v.ptr, v.len, ap' "$tmp/$fn.body"; then
         ok "$fn: forwards to as_str(), no allocation"
     else
-        bad "$fn body" "expected a String_as_str call and no allocator"
+        bad "$fn body" "expected a String_as_str + ct_str_emit call and no allocator"
     fi
 done
 

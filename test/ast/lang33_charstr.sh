@@ -293,8 +293,8 @@ fi
 # ---- S3: one C base, shared by Str / String / CharStr --------------------
 if ! grep -q '#include "Str.shim.h"' "$real/Str.h.ct"; then
     bad "S3 Str base" "Str.h.ct does not include Str.shim.h"
-elif ! grep -q 'ct_str_write(self->ptr, self->len)' "$real/Str.h.ct" \
-     || ! grep -q 'ct_str_println(self->ptr, self->len)' "$real/Str.h.ct" \
+elif ! grep -q 'ct_str_emit(self->ptr, self->len, ap, 0)' "$real/Str.h.ct" \
+     || ! grep -q 'ct_str_emit(self->ptr, self->len, ap, 1)' "$real/Str.h.ct" \
      || ! grep -q 'ct_str_find_n(self->ptr, self->len' "$real/Str.h.ct" \
      || ! grep -q 'ct_str_compare_n(a.ptr, a.len, b.ptr, b.len)' "$real/Str.h.ct"; then
     bad "S3 Str calls" "Str does not route print/println/find/compare through the base"
@@ -328,17 +328,17 @@ elif ! "$cc" -std=c99 -I "$real" -I "$work/s3/out" "$work/s3/out"/*.c \
     bad "S3 shared-base cc" "$(head -3 "$work/s3/cc.err" | tr '\n' ' ')"
 else
     "$work/s3/a.out" >"$work/s3/out.bin"; rc=$?
-    printf 'ax\na\0ba\0b\n' >"$work/s3/want.bin"
+    printf 'ax\naa\n' >"$work/s3/want.bin"
     if [ "$rc" -ne 0 ]; then
         bad "S3 shared-base run" "exit $rc"
     elif ! cmp -s "$work/s3/want.bin" "$work/s3/out.bin"; then
-        bad "S3 byte semantics" "char* print is NUL-terminated, Str print is by len"
-    elif has "$work/s3/out/main.c" 'ct_str_print_cstr(' \
-         && grep -A6 '^static inline void ct_str_write' "$real/Str.shim.h" | grep -q 'fwrite' \
-         && grep -A6 '^static inline void ct_str_println' "$real/Str.shim.h" | grep -q 'fputc'; then
-        ok "S3: one base; char* is NUL-terminated, Str is by len; unsigned compare"
+        bad "S3 byte semantics" "both routes must stop at the first NUL (LANG-35 format view)"
+    elif has "$work/s3/out/main.c" 'ct_str_emit_cstr(' \
+         && grep -A20 '^static inline void ct_str_emit(' "$real/Str.shim.h" | grep -q 'vfprintf(stdout' \
+         && grep -A20 '^static inline void ct_str_emit(' "$real/Str.shim.h" | grep -q 'fputc'; then
+        ok "S3: one base; both NUL-stop like C printf; unsigned compare"
     else
-        bad "S3 base definitions" "fwrite/fputc are not at the ct_str_* definitions"
+        bad "S3 base definitions" "vfprintf/fputc are not in the ct_str_emit definition"
     fi
 fi
 
