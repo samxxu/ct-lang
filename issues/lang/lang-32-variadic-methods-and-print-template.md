@@ -10,7 +10,7 @@
 | 状态 | open |
 | 负责人 | ARCH（ADR `D-035` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **1.2 之后**：v1.2 窗口已冻结（`stable-subset`），本项在 `D-035` 签收后由 REQ 排入下一窗口 |
-| 处置证据 | 待 `D-035` |
+| 处置证据 | ADR [`D-035`](../../docs/decisions/D-035.md) 已由 ARCH 起草（`f1043c56`，`proposed`），待 EDITOR 签收；ARCH 实测更正：`CharStr` 的 34 条 binding **已含** `print`/`println`（D-036 落地），故 R2 必须 `char *` 候选优先、无候选才兜底 `Str`，否则 `"a\0b".print()` 会从 1 字节变成 2 字节 |
 
 ## 1 决定（所有者 2026-11-29）
 
