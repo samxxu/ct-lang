@@ -132,26 +132,33 @@ $ ct build /tmp/lit_print.ct -o /tmp/lit_print
 /tmp/lit_print.ct:3:1: error: no method 'println' for type 'char *'
 ```
 
-正确的“短 Hello World”应绑定到 `Str`，而不是 `String` + `release`：
+**首屏应该展示 std，而不是把 std 藏起来。** 标准库是这个产品的核心包；`CharStr` 是
+`char *` 的**纯静态映射**：调用点直接展开成 shim 里的 `static inline` 函数，没有 vtable、
+没有装箱、没有分配。这正是应该让消费者第一眼看到的东西。
+
+目标 Hello World（std 提供方法后）：
 
 ```ct
+import std::str::CharStr;
+
 int main(void)
 {
-    Str msg = "Hello, Ct!";
-    msg.println();
+    "Hello, Ct!".println();
     return 0;
 }
 ```
 
-`Str` 是字面量的借用视图；字面量是 immortal，不需要 `release`。这也是比原样例更短的合法版本。
-`String` + `release` 的版本应放到“所有权”小节，用来讲 owning 与释放；不要用它承担 Hello World。
+Quick Start 必须同时写清依赖：
 
-如果希望真正做到 `"literal".println()`，正确的方向不是给编译器加隐式转换，而是把它**寄生到
-`std::str::CharStr` 方法层**：`char *` 的方法本来就走这张映射表，`import std::str::CharStr;`
-后调用点就能解析。这属于 **ct-pkg `std` 的 API 变更**，不需要改 Ct 语法，也不需要“字面量
-自动绑定到 Str”的新规则。
+```sh
+ct get ct/std
+ct build hello.ct -o hello && ./hello
+```
 
-但**当前 std 0.20.0 还没有这两个方法**：`CharStr.m.ct` 只有 `length` / `find` / `slice` /
+这不是“可选装饰”。`ct get ct/std` 是官方 pin 包；Quick Start 不写这一步，复制样例就会因
+找不到 `std::str::CharStr` 失败。
+
+**但当前 std 0.20.0 还没有这两个方法**：`CharStr.m.ct` 只有 `length` / `find` / `slice` /
 `compare` / `to_int` 等，没有 `print` / `println`。所以今天的
 `import std::str::CharStr; "Hello, Ct!".println();` 仍会报
 `no method 'println' for type 'char *'`。要落地需要：
@@ -160,14 +167,19 @@ int main(void)
 - 明确它与 `Str.println` 的差异：`CharStr` 按 C 字符串到第一个 NUL，`Str` 按 `len` 写全部字节；
 - std 版本 bump + 单测；这是 std 包的版本线，不是 Ct 编译器版本线。
 
-因此样例选择应分两层：
+**顺序建议：**
 
-1. **零依赖 Hello World（推荐首屏）**：`Str msg = "Hello, Ct!"; msg.println();`，不依赖 std；
-2. **C 字符串方法层（可选）**：在 std 增加 `CharStr.print` / `println` 后，才允许写
-   `import std::str::CharStr; "Hello, Ct!".println();`；文档必须写清依赖 std 版本。
+1. **先补 std 的 `CharStr.print` / `println`**（std 仓，带版本与测试）；
+2. README/教程的首个 Hello World 用 `import std::str::CharStr; "Hello, Ct!".println();`，
+   Quick Start 明确 `ct get ct/std`；
+3. 在 std 方法到位前，文档只能把 `Str msg = "Hello, Ct!"; msg.println();` 作为**临时回退**，
+   不能把它包装成“推荐长期写法”；也不能在 std 未发布时伪造 literal 调用。
 
-**不要**在 std 尚未提供方法时把 `"literal".println()` 写进 README/教程；那是伪造语法。
-也不要为了这一行给编译器加 `char * → Str` 的隐式绑定；寄生到 `CharStr` 更符合分层。
+性能要说准确：`CharStr` 是零成本**调用/派发**映射，但 `println` 走 `fputs` 需要 NUL 扫描；
+`Str.println` 是长度已知的 `fwrite` 路径。两者都不分配、无 vtable；不要用“完全零开销”掩盖
+NUL 扫描与 C 字符串语义。
+
+**不要**为了这一行给编译器加 `char * → Str` 的隐式绑定；寄生到 `CharStr` 更符合分层。
 
 ## 2. P0：事实/可执行性问题（不只是结构）
 
