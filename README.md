@@ -3,11 +3,10 @@
 
 > **v1.2.0** · 中文 · [English](README.en.md)
 
-**Ct** 是一个 **source-to-source 编译器**：把带 trait 语法的 `.ct` 源文件翻译成可读的普通 C。
-vtable、`_self` 强转与清理样板由编译器生成，生成物命名契约稳定，可直接交给系统 C 编译器，也能和
-已有 C 库对接。`ct build` 默认以 `--check-level=error` 跑静态类型检查，有发现即在写产物前失败；
-显式 `--check-level=warn` 只报 `warning:`，`--check-level=off` 才静默。Ct 自 v1.0 起**不再自称
-C 超集**：C 的表达式、语句与类型核心仍按原语法透传，但不再承诺 C 全集。
+> **A modern way to write C.**
+
+Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? 写 `.ct` 源文件，
+再编译成可读的普通 C；保留 C ABI，可从一个文件渐进接入。
 
 <!-- ct-compat: not-c-superset claim=v1.0-not-c-superset spec=1.2 -->
 
@@ -26,9 +25,22 @@ C 超集**：C 的表达式、语句与类型核心仍按原语法透传，但�
 
 ## 1. Ct 是什么
 
-Ct 把 C 的表达力与 trait 的对象抽象放在一起：用 `trait` / `impl` / `use` 描述行为，用
-`String` / `Str`、切片、`ref` / `out`、`Box<T>`、ADT 与 `match` 写日常代码，编译器把它们展开成纯 C。
-ADT/`match` 见 §4.73；ADT 见 §18；`kind` 判别改写见 §6。
+**Ct** 是一个 **source-to-source 编译器**：把带 trait 语法的 `.ct` 源文件翻译成可读的普通 C。
+vtable、`_self` 强转与清理样板由编译器生成，生成物命名契约稳定，可直接交给系统 C 编译器，也能和
+已有 C 库对接。`ct build` 默认以 `--check-level=error` 跑静态类型检查；`--check-level=warn` 只报
+`warning:`，`--check-level=off` 才静默。它不是 C 超集，边界见 §8；ADT / `match` 见 §4.73，教程见
+§18，`kind` 判别改写见 §6。
+
+| 在 C 里要手写 | 具体成本 | Ct 的对应 |
+| --- | --- | --- |
+| 接口 / 多态 | `struct Vtbl` + 函数指针 + `void *self` + 强转；每加一个实现都要改 vtable 和包装 | `trait` / `impl` / `use`，vtable 自动生成 |
+| 字符串 / 数组 | NUL + `strlen` / `strdup` / `free`；`T *a, int n` 成对传；切片手算指针 | `String` / `Str` / `T[]`，`.len` 与借用视图 |
+| 所有权 / 清理 | `malloc/free` 顺序、每个错误出口重复 `release`、`goto cleanup` | `own` / `Drop` / `defer` / `errdefer`，清理边生成 |
+| 错误 / ADT | 返回码 + out 参数 + `goto`；`tag + union + switch + default`，缺穷尽检查 | `Result` / `?` / `errdefer`；ADT + 穷尽 `match` |
+| 泛型 / 容器 | 宏、`void*`、每种类型重写；`realloc` / capacity / 元素释放自己维护 | 泛型单态化；`Vec` / `Map` / `Option` / `Result` |
+
+C 的极简、可预测与 ABI 是优点；问题在于项目变大后，这些手写样板从一次性成本变成持续维护成本。
+Ct 不试图消除 C 的边界，只是把日常抽象、字符串、所有权和错误路径的样板收进语言。
 
 - **零运行时**：没有虚拟机、GC 或隐藏调度层；trait 派发是 vtable，泛型是编译期单态化。
 - **渐进**：`ct compile` 只翻译；`ct build` 默认做静态类型检查；`ct check` 与 `ct check --types`
