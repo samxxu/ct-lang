@@ -15,9 +15,12 @@
 > §8 的实施记录保留当时落地名、不再作为可照抄的 API。对照：
 > `toInt→to_int`、`toDouble→to_double`、`toStr/toString→to_str(out, cap)`、`toBase→to_base`、
 > `startsWith→starts_with`、`equals→compare(...) == 0`、`contains→find(...) >= 0`、
-> `indexOf→find(...)`、`isNan→is_nan`、`isInf→is_infinite`、`isDigit→is_digit`（其余 `is*` 同理）、
-> `int` / `char` 宿主的 `toUpper` / `toLower` → `uppercase()` / `lowercase()`；
-> `char *` 宿主的 `lowercase` / `uppercase` 是写 `out + cap` 的形态（不是原地变换）。
+> `indexOf→find(...)`、`isNan→is_nan`、`isInf→is_infinite`、`isDigit→is_digit`（其余 `is*` 同理）；
+> `std 0.20.0` 的 `uppercase()` / `lowercase()` **只挂 `char` 宿主**（`std::num`，
+> `import std::num::Num;` 后可用，返回转换后的字符），**`int` 宿主没有这两个方法**；`char *`
+> 宿主是另一组写缓冲区的重载
+> `lowercase(out, cap)` / `uppercase(out, cap)`：结果写 `out`，`cap` 含结尾 NUL，成功返回 0、
+> 失败返回 `-1`（不是原地变换）。
 
 ---
 
@@ -108,10 +111,16 @@ shim 文件 `<base>.shim.h` 必须与 `.m.ct` **同名同目录**，否则不会
 | `starts_with` | `int starts_with(const char *prefix)` | `strncmp(s, p, strlen(p)) == 0` |
 | `find` | `int find(const char *needle)` | `strstr` 差值，缺席 `-1`；取代旧设计 `contains`（`find(...) >= 0`）与 `indexOf` |
 | `clamp` / `max` / `min` | `int clamp(int lo, int hi)` 等 | 三目 |
-| `uppercase` / `lowercase` | `int uppercase()` / `int lowercase()`（`char` 宿主）；`char *` 宿主写 `uppercase(out, cap)` / `lowercase(out, cap)` | `toupper((unsigned char)v)`；取代旧设计 `toUpper` / `toLower` |
+| `uppercase` / `lowercase` | `char` 宿主：`int uppercase()` / `int lowercase()`；`char *` 宿主：`int uppercase(out, cap)` / `int lowercase(out, cap)`（`cap` 含结尾 NUL，成功 0 / 失败 `-1`） | `toupper((unsigned char)v)`；取代旧设计 `toUpper` / `toLower` |
 | `to_base` | `char *to_base(int base, char *out, int cap)` | 手写进制 |
 | `is_digit` 等安全版 | `int is_digit()` | `isdigit((unsigned char)v)`，非负保护 |
 
+> **宿主不要混读**：`std 0.20.0` 的 `uppercase()` / `lowercase()` 只声明在 **`char`** 宿主上
+> （`std::num` 的 `Char`，需 `import std::num::Num;`）；**`int` 宿主没有这两个方法**，
+> `int n = 'a'; n.uppercase()` 会报
+> `no method 'uppercase' for type 'int'`，先赋给 `char` 再调用。`char *` 宿主上的
+> `lowercase(out, cap)` / `uppercase(out, cap)` 是另一组写缓冲区的重载，不是原地变换。
+>
 > 现行 std 0.20.0 把 `compare` / `starts_with` / `find` / `is_*` 做成零成本静态映射（A 类），
 > 不再需要 shim；表中这些行是旧设计 B 类落点的现行名对照，`to_str` / `uppercase` / `lowercase`
 > 仍走 shim。
@@ -169,7 +178,8 @@ shim 文件 `<base>.shim.h` 必须与 `.m.ct` **同名同目录**，否则不会
 - `Real.m.ct` + `Real.shim.h`：`float` 与 `double` 的 `abs` / `sqrt` / `floor` / `ceil` / `round`，
   `double` 另有 `isNan` / `isInf` / `toStr` / `toString`。
 - `len` 实际签名为 `unsigned long`（recipe 直接展开 `strlen`，声明成 `int` 会让 `-Wall` 在调用点报格式不匹配）。
-- `toUpper` / `toLower` 实际声明为 `int`（ctype 的返回类型），不是 `char`。
+- `toUpper` / `toLower` 实际声明为 `int`（ctype 的返回类型），不是 `char`。**现行** `std 0.20.0`
+  只在 `char` 宿主提供 `uppercase()` / `lowercase()`，`int` 宿主没有，见 §5。
 - `toString()` 的环形缓冲：整数与浮点各自 4 槽 × 32 字节，**非线程安全**，第五个存活结果覆盖第一槽。
 - `png` 的 `void *` 映射未动；未新增任何 `void *` 宿主。
 

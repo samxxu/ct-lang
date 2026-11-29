@@ -1017,38 +1017,64 @@ int main(void)
 }
 ```
 
+> **Strict C boundary**: this block imports `std`, and `std 0.20.0`'s `test` / `arena` units still
+> contain `#include`. Packages default to strict, so a plain build reports
+> `error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h`; add
+> `--c-boundary=allow` explicitly (or write `c-boundary = allow` in your own `ct.pkg`), for
+> example `ct build main.ct -o main --c-boundary=allow`.
+
 The package's `ns-root` after a local install is
 `$CT_HOME/pkg/ct/std/<version>/<ns-root>/`. `std::vec` / `std::map` were removed in std 0.3.0;
 containers now use the built-in `Vec` / `Map`. Entry points for the other modules are collected
 in [std-catalog §2](std-catalog.en.md#2-the-std-package-modules).
 
-Containers, arena and test use native OO: every struct carries `use ...Ops` and methods
-dispatch through the vtable. The library consistently writes `p->method()` (valid for stack
-values and heap objects); a declared value also accepts `v.method()`, and the compiler fills in
-the vptr at the declaration and passes `&v`, but an object from `malloc` cannot call methods
-directly before it is assigned into an initialised value (the vptr is garbage; segfaults
-measured), so everything below declares a value before taking its address:
+Containers, arena and test share the same call shape but not the same mechanism: `Arena` /
+`Test` use native OO, every struct carries `use ...Ops` and methods dispatch through the vtable;
+`Vec` / `Map` are compiler built-in generic structs whose methods are called directly — no
+vtable, no import. Both accept `p->method()` (for stack values and heap objects) and
+`v.method()`; for native OO the compiler fills in the vptr at the declaration and passes `&v`,
+but an object from `malloc` cannot call methods directly before it is assigned into an
+initialised value (the vptr is garbage; segfaults measured), so everything below declares a
+value before taking its address:
 
 ```ct
-VecInt v;
-VecInt *p = &v;
-p->init();
-p->push(1);
-int n = p->len();
+import std::arena::Arena;
+import std::test::Test;
 
-MapStrInt m;
-MapStrInt *mp = &m;
-mp->init(8);
-mp->put("k", 1);
+int main(void)
+{
+    Vec<int> v = {};
+    Vec<int> *p = &v;
+    p->push(1);
+    int n = p->len();
 
-Arena a;
-Arena *ap = &a;
-ap->init(32);
+    Map<String, int> m = {};
+    Map<String, int> *mp = &m;
+    Str key = "k";
+    mp->put(key, 1);
 
-Test t;
-Test *tp = &t;
-tp->check_eq_int(1, 1, "ok");
+    Arena a;
+    Arena *ap = &a;
+    ap->init(32);
+
+    Test t;
+    Test *tp = &t;
+    tp->init();
+    tp->check_eq_int(n, 1, "vec push");
+    tp->check_eq_int(mp->has(key), 1, "map has");
+    tp->report();
+
+    v.release();
+    m.release();
+    a.free_all();
+    return 0;
+}
 ```
+
+The old `VecInt` / `MapStrInt` names retired with the generic containers; a `Map` key cannot be
+a borrowed `Str` (`Map<Str, int>` is a hard error, [spec §4.70](language-spec.en.md)) — use an
+owning `String` to store a key, while `put` still takes a `Str`, so pass a literal or `as_str()`
+directly. This block imports `std` too, so add `--c-boundary=allow` when building (see above).
 
 The receivers of `str` / `fs` / `utf8` are `char *`, written with `.`; the receiver of `utf8`'s
 `encode` is the output buffer:
@@ -1066,13 +1092,14 @@ buf.encode(233, 16);
 A few points to remember:
 
 - **`lowercase(out, cap)` / `uppercase(out, cap)` write a caller buffer**: the receiver is read
-  only and the result goes to `out + cap`; they return 0 on success and `-1` when it does not
-  fit. This is not an in-place transform, so `"abc".lowercase(buf, 16)` is safe on a literal,
-  but `buf` must be writable and `cap` must include the trailing NUL.
+  only and the result is written to `out`; `cap` is the total size of `out` in bytes, including
+  the trailing NUL. They return 0 on success and `-1` when it does not fit or a pointer is
+  `NULL`. This is not an in-place transform, so `"abc".lowercase(buf, 16)` is safe on a literal,
+  but `buf` must be writable.
 - **`CharStr.len()` counts bytes, `Utf8Ops.count_codepoints()` counts code points**: `"é"` gives
   `len() == 2` and `count_codepoints() == 1`; the two names are not interchangeable.
 - **Native OO's `use` appends a vptr to the struct**: `sizeof` grows by 8 and the member
-  appears in the exported header (`__vecintops_vptr` is visible in `Vec.h`); the in-file order
+  appears in the exported header (named like `__<trait>_vptr`); the in-file order
   must be `trait → struct(use) → impl`; an object from a bare `malloc` cannot call methods
   directly (the vptr is garbage; segfault exit 139 measured) — declare a value first.
 - **Methods of a `use` struct cannot be inlined**: accessors such as `at()` / `len()` called
@@ -2859,8 +2886,9 @@ ct build greet.ct -o greet && ./greet
 - Release layering: locals/parameters automatic; a `String` field has glue when the host has
   `use Drop` and no explicit impl; `Vec`/`Map` fields, globals and ADT payloads are handled by
   the author ([idioms §2](idioms.en.md)).
-- `char *` methods come from the std package: `import std::str::CharStr;` (0.19.0 and earlier:
-  `std::str::String`); `.data` has no NUL guarantee.
+- `char *` methods come from the built-in layer `core::CharStr` and need no import (LANG-33 /
+  D-036; std 0.20.0's `std::str::CharStr` is removed in 0.21.0 — during the migration core wins
+  and emits one warning); `.data` has no NUL guarantee.
 
 ### 22.1 Writing a string to stdout: `print()` / `println()` (LANG-35, available since v1.2)
 

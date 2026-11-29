@@ -914,35 +914,60 @@ int main(void)
 }
 ```
 
+> **strict C 边界**：这个块 import 了 `std`，而 `std 0.20.0` 的 `test` / `arena` 单元里仍有
+> `#include`。包默认 strict，直接 build 会报
+> `error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h`；此时显式加
+> `--c-boundary=allow`（或在自己的 `ct.pkg` 写 `c-boundary = allow`），例如
+> `ct build main.ct -o main --c-boundary=allow`。
+
 包的 `ns-root` 为本机安装后的 `$CT_HOME/pkg/ct/std/<version>/<ns-root>/`。
 `std::vec` / `std::map` 已在 std 0.3.0 删除，容器改用内置 `Vec` / `Map`；其余模块的入口
 统一在 [std-catalog §2](std-catalog.md#2-std-包模块)。
 
-容器、arena、test 走原生 OO：每个 struct 带 `use ...Ops`，方法经 vtable 分派。库里统一写
-`p->method()`（栈上值和堆对象都成立）；声明出来的值也接受 `v.method()`，编译器会在声明处补上
-vptr 并传 `&v`，但 `malloc` 出来的对象在赋入初始化过的值之前不能直接调方法（vptr 是垃圾，实测
-段错误），所以下面一律先有值再取地址：
+容器、arena、test 的调用形状一致，但机制不同：`Arena` / `Test` 走原生 OO，每个 struct 带
+`use ...Ops`，方法经 vtable 分派；`Vec` / `Map` 是编译器内置的泛型 struct，方法直接调用、
+没有 vtable，也不需要 import。两边都支持 `p->method()`（栈上值和堆对象都成立）与
+`v.method()`；原生 OO 的声明值由编译器在声明处补 vptr 并传 `&v`，但 `malloc` 出来的对象在
+赋入初始化过的值之前不能直接调方法（vptr 是垃圾，实测段错误），所以下面一律先有值再取地址：
 
 ```ct
-VecInt v;
-VecInt *p = &v;
-p->init();
-p->push(1);
-int n = p->len();
+import std::arena::Arena;
+import std::test::Test;
 
-MapStrInt m;
-MapStrInt *mp = &m;
-mp->init(8);
-mp->put("k", 1);
+int main(void)
+{
+    Vec<int> v = {};
+    Vec<int> *p = &v;
+    p->push(1);
+    int n = p->len();
 
-Arena a;
-Arena *ap = &a;
-ap->init(32);
+    Map<String, int> m = {};
+    Map<String, int> *mp = &m;
+    Str key = "k";
+    mp->put(key, 1);
 
-Test t;
-Test *tp = &t;
-tp->check_eq_int(1, 1, "ok");
+    Arena a;
+    Arena *ap = &a;
+    ap->init(32);
+
+    Test t;
+    Test *tp = &t;
+    tp->init();
+    tp->check_eq_int(n, 1, "vec push");
+    tp->check_eq_int(mp->has(key), 1, "map has");
+    tp->report();
+
+    v.release();
+    m.release();
+    a.free_all();
+    return 0;
+}
 ```
+
+`Vec` / `Map` 的旧名 `VecInt` / `MapStrInt` 已随泛型容器退场；`Map` 的键不能是借用的 `Str`
+（`Map<Str, int>` 是硬错，[spec §4.70](language-spec.md)），要存键用 owning `String`，
+`put` 的参数仍是 `Str`，字面量或 `as_str()` 直接传。这个块同样 import 了 `std`，build 时加
+`--c-boundary=allow`（见上）。
 
 `str` / `fs` / `utf8` 的接收者是 `char *`，用 `.`；`utf8` 的 `encode` 接收者是输出缓冲区：
 
@@ -959,12 +984,12 @@ buf.encode(233, 16);
 几个必须记住的点：
 
 - **`lowercase(out, cap)` / `uppercase(out, cap)` 写调用方缓冲区**：接收者只读，结果写进
-  `out + cap`，成功返回 0、放不下返回 `-1`；它不是原地变换，`"abc".lowercase(buf, 16)` 对
-  字面量也安全，但 `buf` 必须可写且 `cap` 含结尾 NUL。
+  `out`；`cap` 是 `out` 的总字节数（含结尾 NUL），成功返回 0、放不下或指针为 `NULL` 返回
+  `-1`。它不是原地变换，`"abc".lowercase(buf, 16)` 对字面量也安全，但 `buf` 必须可写。
 - **`CharStr.len()` 数字节，`Utf8Ops.count_codepoints()` 数码点**：`"é"` 是 `len() == 2`、
   `count_codepoints() == 1`，两个名字不能互换。
-- **原生 OO 的 `use` 会给结构体追加 vptr**：`sizeof` +8，该成员出现在导出头里（`Vec.h` 里
-  能看到 `__vecintops_vptr`）；文件内顺序必须是 `trait → struct(use) → impl`；裸 `malloc`
+- **原生 OO 的 `use` 会给结构体追加 vptr**：`sizeof` +8，该成员出现在导出头里（形如
+  `__<trait>_vptr`）；文件内顺序必须是 `trait → struct(use) → impl`；裸 `malloc`
   出来的对象不能直接调方法（vptr 是垃圾，实测段错误 exit 139），先声明值再用。
 - **`use` 结构体的方法不能被内联**：`at()` / `len()` 这种访问器直接调用在 `-O2` 下会被折叠成 0，
   走 vtable 固定约 1 ns/次；机制本身的间接调用开销 ≈0，失去的只是内联。

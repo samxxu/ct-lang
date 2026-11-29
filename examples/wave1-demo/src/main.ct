@@ -30,7 +30,11 @@ int main(void)
 
     /* Every map in PosixHal names the same instance, so one object boxes into
        all three object traits. Clock is a namespace entry, not a boxable
-       trait; hal::Clock.now_ms() is called directly. */
+       trait; hal::Clock.now_ms() is called directly. The external hal contract
+       is not checked out in this repo and the packages.yml wave1 jobs are
+       currently `if: false`, so this call is unverified locally: re-check it
+       against the ct-pkg/hal tag when it is re-released (v0-PH-18 §18.3
+       records Clock(now_ms)). */
     u = posix_hal;
     g = posix_hal;
     l = posix_hal;
