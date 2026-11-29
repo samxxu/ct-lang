@@ -6,9 +6,10 @@
 | 定性 | 文案/结构优化，不是新语言特性 |
 | 严重度 | P2（README 已合格；补“为什么”入口） |
 | 依据 | [README 重新评审 2026-11-30](../../docs/reviews/2026-11-30-readme-review.md) §1.2 |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（改写）；REV（复核）；EDITOR（签收） |
 | 交付窗口 | v1.2.0 tag 前（文档项；不 bump） |
+| 处置证据 | 实现 `ca880c95`（`docs(DOC-112..115): 首屏 B 定义句、C 税表、§1 链接压缩与行数预算`，只改 `README.md`，+20/−8）；复核报告 [2026-11-30-doc-112-115-rev.md](../../docs/reviews/2026-11-30-doc-112-115-rev.md)（REV，非作者，DOC-113 判 `verified`，未过项 0）；门禁末行 `check-docs` / `g1` / `g6` 均 OK（原文见文末 §5.3）；英文项延期到 [DOC-116](doc-116-english-full-retranslation.md)（`deferred`）；EDITOR 签收 2026-11-30（非作者，只落状态与证据） |
 | 关联 | [DOC-112](doc-112-readme-tagline-definition.md)（首屏两行）；[DOC-101](doc-101-readme-first-impression.md)（结构基线） |
 
 ## 1 认可并落库
@@ -50,3 +51,35 @@
 - 不改首屏 B + 定义（DOC-112 已冻结）；
 - 不改 `print` / `println` 的 LANG-35 变参语义；
 - 不新增版本、不打 tag、不 push。
+
+## 5 处置（EDITOR 签收，2026-11-30，非作者）
+
+> 状态 `verified` 依 REV 复核报告 [2026-11-30-doc-112-115-rev.md](../../docs/reviews/2026-11-30-doc-112-115-rev.md) §1.2 / §2.3 / §4：113-1…113-6 全部通过，未过项 0。EDITOR 只落 `状态` 与 `处置证据`、追加本段，不改 §1–§4 的判据与范围，不改源码 / 版本 / payload。
+
+| 项 | 落点 |
+| --- | --- |
+| 实现 | `ca880c95`：`docs(DOC-112..115): 首屏 B 定义句、C 税表、§1 链接压缩与行数预算`（只改 `README.md`，+20/−8）。`## 1. Ct 是什么` 内为表头 + 分隔 + 5 行（L34–L40）；表后收束句在 L42–L43；§1 共 23 行、无 `### 1.1` / `### 1.2`；§1 的 `C 超集` 只出现 1 处并指向 §8 |
+| 复核报告 | [2026-11-30-doc-112-115-rev.md](../../docs/reviews/2026-11-30-doc-112-115-rev.md)（REV，非作者）：§1.2 判据表、§2.3 表与 issue 逐字节 diff（`TABLE BYTE-IDENTICAL`）、§1.5 与 DOC-101 / DOC-110 对账、§3 七条非阻断观察、§5 未覆盖声明 |
+| 边界 | 提交只改 `README.md`；不碰编译器、`lib/core`、版本落点、snippet、`docs/capabilities.tsv`；复核与签收均未 push/tag |
+| 签收 | EDITOR（2026-11-30，非作者）：只改 `状态` 与 `处置证据`，并追加本段；结论归 REV，复核证据不可由签收替代 |
+
+### 5.1 与 issue 批准文案的差异（排版，不计未过项）
+
+收束句在 issue 原文首行以行尾两个空格做硬换行；README L42 没有行尾空格，L42–L43 渲染为同一段。正文内容逐字一致，属排版差异（报告 §3 第 3 条），不按未过项计。
+
+### 5.2 英文延期（由 DOC-116 承接）
+
+本条只验收中文侧 §1 税表。英文版按 §3 第 5 条延期，`README.en.md` 未随本条改动；全篇英文重译由 [DOC-116](doc-116-english-full-retranslation.md)（`deferred`，中文定稿后最后一步）统一承接。`check-docs` 的 EN 断言只校结构与链接，绿色不作为英文语义同步的证据。
+
+### 5.3 门禁末行（签收实跑）
+
+```console
+$ python3 test/docs/check-docs.py | grep '^check-docs:'
+check-docs: OK (4204 relative links in 508 files, 2134 fragment(s) in 905 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 26 signoff(s), 12 briefing item(s), 34 J-6 row(s), 39 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 125/125 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 640 EN link(s) in 24 English mirror(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+english-mirror selftest: OK (16 cases)
+$ bash tools/check.sh g1 | tail -1
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (343 issues; verified=324 rejected=13 deferred=3 superseded=3)
+```
