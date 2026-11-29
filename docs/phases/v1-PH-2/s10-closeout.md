@@ -124,7 +124,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | seed | 73 `.c` + 140 `.h` 重生成；`check-seed` 两轮逐字节 + 手改负例红 |
 | stable-subset | v1.2 冻结：下标协议、函子、`print`/`println`、默认 strict 入「已冻结」；6 个到期条目转档；保留 1 条「冻结中」 |
 | 冷/热构建 | 4.17s / 3.47s（比值 0.83）；只记录，不设门禁 |
-| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `4f52a64d09452a51f7b4b21db32fad2b831c7f7019870d634d317c8b35fe8455`；2,173,006 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 11 文件；QEMU 资产仍无） |
+| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `03c8f29c6e45a147e69071815c75328c3fa1ffd9c8ca7bdd39e8891cd88ebea5`；2,175,803 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 11 文件；QEMU 资产仍无） |
 | 门禁 | `check-all` 8 门、`check-seed`、sanitizers 662、`check-docs`、`g0/g1/g6/g8`、`test/ir` 15 checks |
 | tag/release | **未创建**（按所有者版本纪律）；手工命令见卡 §7.5 |
 
@@ -241,7 +241,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 不是 CI 重新构建的二进制。
 >
 > 本地复跑记录（**方案 B，2026-11-28**）：`zig cc -target x86_64-linux-musl -static` 交叉构建
-> `ct-linux-x64.tar.gz`（sha256 `4f52a64d09452a51f7b4b21db32fad2b831c7f7019870d634d317c8b35fe8455`），
+> `ct-linux-x64.tar.gz`（sha256 `03c8f29c6e45a147e69071815c75328c3fa1ffd9c8ca7bdd39e8891cd88ebea5`），
 > 在 Podman `ct-ci:24.04` 容器内经 binfmt `qemu-x86_64` 运行包内 `ct`：`ct v1.2.0`、
 > `50_ref_out → 2 3 4`、`52_box_new → 4 4` 全部通过。两个环境坑：① Podman VM 必须与
 > `podman run` 在同一次终端会话内启动（会话结束 VM 即停，这是先前 `53316` 拒绝连接的原因）；
