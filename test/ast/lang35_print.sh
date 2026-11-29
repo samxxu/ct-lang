@@ -396,5 +396,52 @@ else
     bad "F1 build run" "exit $? $(head -2 "$work/f1b.err" | tr '\n' ' ')"
 fi
 
+# ---- F9: `ct build` compiles templates with no Str / String placeholder ----
+# REV F9 (rev2 §3): the F1 fix sends every literal segment through
+# `ct_str_emit_raw`, a `static inline` declared in `Str.shim.h`. A template
+# whose placeholders are only `int` / `char *` (or that has none at all) then
+# references no `Str` / `String` unit, so the product used to call
+# `ct_str_emit_raw` with no shim include and no core `-I`: `cc` rejected the
+# undeclared function (build rc=1) while `ct check` and `build --emit-c`
+# stayed green. These cases drive the real `ct build` (which runs cc), not
+# only `--emit-c`.
+f9_build() { # <tag> <body> <expected>
+    tag=$1; body=$2; want=$3
+    cat >"$work/$tag.ct" <<CT
+int main(void) {
+$body
+    return 0;
+}
+CT
+    if ! ( cd "$work" && "$CT" build "$tag.ct" -o "$tag.bin" ) >"$work/$tag.log" 2>&1; then
+        bad "F9 $tag build" "$(head -4 "$work/$tag.log" | tr '\n' ' ')"
+        return 1
+    fi
+    if ! "$work/$tag.bin" >"$work/$tag.out" 2>"$work/$tag.err"; then
+        bad "F9 $tag run" "exit $? $(head -2 "$work/$tag.err" | tr '\n' ' ')"
+        return 1
+    fi
+    if ! printf '%s\n' "$want" | cmp -s - "$work/$tag.out"; then
+        bad "F9 $tag bytes" "$(od -An -c "$work/$tag.out" | head -2 | tr '\n' ' ')"
+        return 1
+    fi
+    ok "F9 $tag: ct build compiles and runs ($want)"
+}
+f9_build f9_lit '    "{{}}".println();' '{}'
+f9_build f9_int '    int n = 1;
+    "x {n}".println();' 'x 1'
+f9_build f9_cptr '    char *who = "Ct";
+    "hi {who}".println();' 'hi Ct'
+
+# The product must carry the shim declaration (or the core include root): pin
+# the include the fix adds, so a later emitter change cannot regress to a bare
+# `ct_str_emit_raw` call hidden behind a green `--emit-c`.
+if [ -f "$work/.ctbuild/f9_int.c" ] \
+   && grep -q '#include "Str.shim.h"' "$work/.ctbuild/f9_int.c"; then
+    ok "F9 emit: the int-only template unit includes Str.shim.h"
+else
+    bad "F9 emit" "no Str.shim.h include in $work/.ctbuild/f9_int.c"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
 exit "$fail"

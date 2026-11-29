@@ -247,13 +247,25 @@ fi
 #    are expression facts (the parser strips both), so compile / build /
 #    check must agree; the template receiver must not fake a freestanding miss
 # ---------------------------------------------------------------------------
-modes_agree() { # <tag> <src>
-    tag=$1; src=$2; cre=0; bre=0; kre=0
+modes_agree() { # <tag> <src> <expected build-run output>
+    tag=$1; src=$2; want=$3; cre=0; bre=0; kre=0
     compile "$src" "$work/$tag.c" >"$work/$tag.c.log" 2>&1 || cre=$?
     build_emit "$src" "$work/$tag.mod" >"$work/$tag.b.log" 2>&1 || bre=$?
     ( cd "$root" && "$CT" check "$src" ) >"$work/$tag.k.log" 2>&1 || kre=$?
     if [ "$cre" -eq 0 ] && [ "$bre" -eq 0 ] && [ "$kre" -eq 0 ]; then
-        ok "F1 $tag: compile / build / check all accept the receiver"
+        # REV F9: a green `--emit-c` is not a build. Compile the emitted build
+        # module with cc and run it too; an undeclared `ct_str_emit_raw` (the
+        # missing core/shim dependency) then turns red here instead of hiding
+        # behind an exit-0 emit.
+        if ! cc_mod_run "$work/$tag.mod" "$work/$tag.mbin" "$work/$tag.mout"; then
+            bad "F1 $tag build module cc" "$(head -3 "$work/$tag.mbin.cc" 2>/dev/null | tr '\n' ' ')"
+            return 1
+        fi
+        if [ -n "$want" ] && ! printf '%s\n' "$want" | cmp -s - "$work/$tag.mout"; then
+            bad "F1 $tag build module run" "$(od -An -c "$work/$tag.mout" 2>/dev/null | head -2 | tr '\n' ' ')"
+            return 1
+        fi
+        ok "F1 $tag: compile / build / check accept, and the build module cc+runs"
         return 0
     fi
     bad "F1 $tag mode agreement" "compile=$cre build=$bre check=$kre $(head -1 "$work/$tag.c.log" 2>/dev/null)"
@@ -265,7 +277,7 @@ int main(void) {
     return 0;
 }
 CT
-if modes_agree paren "$work/paren.ct"; then
+if modes_agree paren "$work/paren.ct" "b"; then
     if grep -q 'Str_println(&((struct Str){ (char \*)"b"' "$work/paren.c" \
        && cc_run "$work/paren.c" "$work/paren.bin" "$work/paren.out" \
        && printf 'b\n' | cmp -s - "$work/paren.out"; then
@@ -281,7 +293,7 @@ int main(void) {
     return 0;
 }
 CT
-if modes_agree paren_t "$work/paren_t.ct"; then
+if modes_agree paren_t "$work/paren_t.ct" "x 1"; then
     if grep -q "not available in a freestanding build" "$work/paren_t.c.log"; then
         bad "F1 paren template" "a non-freestanding program reported the freestanding miss"
     elif grep -q 'ct_str_emit_raw(' "$work/paren_t.c" \
@@ -298,7 +310,7 @@ int main(void) {
     return 0;
 }
 CT
-if modes_agree t_cmt "$work/t_cmt.ct"; then
+if modes_agree t_cmt "$work/t_cmt.ct" "a"; then
     if grep -q 'Str_println(&((struct Str){ (char \*)"a"' "$work/t_cmt.c" \
        && cc_run "$work/t_cmt.c" "$work/t_cmt.bin" "$work/t_cmt.out" \
        && printf 'a\n' | cmp -s - "$work/t_cmt.out"; then
