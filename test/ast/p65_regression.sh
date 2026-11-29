@@ -97,16 +97,19 @@ if internal_shims_ok "$tmp/neg-extra"; then
     fail=1
 fi
 
-# 1c) D-032 M3: the built-in layer keeps no shim (8 -> 0). Its system includes
-#     live at the top of each `.h.ct`, and the package root `lib/core/ct.pkg`
-#     (allow) covers `utf16/` -- no per-subdirectory manifest. The predicate is
-#     a function so the real tree (green) and a synthetic stray shim (red) run
-#     the same check.
+# 1c) D-032 M3 retired the *include-only* shims (8 -> 0); D-036 D8 keeps a
+#     shim that carries real definitions (`lib/core/Str.shim.h` is the one C
+#     base of the string family). The predicate is a function so the real tree
+#     (green) and a synthetic empty stray shim (red) run the same check: a
+#     shim with no `static` / `extern` / `#define` content is the retired
+#     include-only shape.
 core_shims_ok() {
     tree=$1
-    if ( cd "$tree" && find . -name '*.shim.h' -type f | grep -q . ); then
-        return 1
-    fi
+    for f in $(find "$tree" -name '*.shim.h' -type f); do
+        if ! grep -Eq '^[[:space:]]*(static|extern|#define)' "$f"; then
+            return 1
+        fi
+    done
     return 0
 }
 if ! core_shims_ok "$root/lib/core"; then

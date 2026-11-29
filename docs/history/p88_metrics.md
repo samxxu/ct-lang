@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1587 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1588 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=99441 io_cap=2048
+     emitted_before=48223 emitted_after=99719 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -305,6 +305,11 @@
       Module/Driver 各增少量分支；发射 C 99417 -> 99441 行（+24，仅编译器
       自身源码增长；用户语料、p85 pin 与 25 goldens 逐字节不变），切片清单
       仍为 76，判别式仍各读 1 次)
+     (LANG-33 S3 后复测：`Str.print` / `println` / `byte_index_of_from` /
+      `str_compare` 改调 `lib/core/Str.shim.h` 的 `ct_str_*` 基座，
+      `CharStr.m.ct` 进内置层第九槽；Emitter.h.ct 1587 -> 1588（槽位注释），
+      发射 C 99441 -> 99719 行——只随 Str/String 语料的生成 C 增长，切片清单
+      仍为 76、判别式仍各读 1 次。)
 -->
 
 ## 1 切片清单
