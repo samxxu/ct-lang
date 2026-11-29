@@ -78,10 +78,12 @@ compile_case() {
 build_case vec_node
 build_case map_node
 build_case vec_opt_str
+build_case vec_nested
 
 compile_case vec_node
 compile_case map_node
 compile_case vec_opt_str
+compile_case vec_nested
 compile_case json_tree
 
 # J7: the recursive payload only needs the emitted C to compile; keep the

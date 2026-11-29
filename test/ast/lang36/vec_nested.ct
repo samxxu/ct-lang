@@ -1,0 +1,41 @@
+/* LANG-36 S1: nested aggregates. A `Vec<Node>` can itself be a `Vec` element
+   (same built-in template, but the inner instance is written by the naming
+   unit because `Node` is), and a struct may own a nested struct with a
+   `String` field. Both layers retain / release field by field, so the live
+   count returns to its baseline. */
+
+struct Inner { String s; }
+struct Outer { Inner inner; int x; }
+struct Node { int id; String s; }
+
+int main(void)
+{
+    int base = ct_str_live_count();
+
+    Vec<Node> inner = {};
+    Node n = {};
+    n.id = 7;
+    n.s = str_dup("seven");
+    inner.push(n);
+    n.s.release();
+
+    Vec<Vec<Node>> nested = {};
+    nested.push(inner);
+    inner.release();
+    Vec<Node> *vp = nested.at(0);
+    printf("nested=%d inner=%d\n", nested.len(), vp->len());
+    nested.release();
+
+    Vec<Outer> deep = {};
+    Outer o = {};
+    o.inner.s = str_dup("deep");
+    o.x = 3;
+    deep.push(o);
+    o.inner.s.release();
+    Outer *op = deep.at(0);
+    printf("deep=%d x=%d\n", op->inner.s.len(), op->x);
+    deep.release();
+
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}
