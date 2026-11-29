@@ -11,7 +11,7 @@
 | 负责人 | ARCH（定 move 口径）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定：“不要排期到 1.3，在 1.2 中完成。这本来就是原先的欠账。” 落地代价：编译器 / seed 重生成、8 门 + seed + goldens、`p85` / `p88` 重钉、dist 重出（D1 重新打开） |
 | 关联 | [LANG-28](lang-28-json-tree-b.md) 验收第 1 条（`Vec<JsonNode>` / `Map<String,JsonNode>` 可编译）当前不满足；`D-013` / `D-015` 的所有权口径不改 |
-| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；逐片证据见 §7 |
+| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；F1（REV 打回）红 `b1201470` → 绿 `2c52254b`（分支 `issue/lang36fix`，起点 `a431b85b`）；逐片证据见 §7、§7.7 |
 
 ## 1 问题（两半同源）
 
@@ -261,7 +261,8 @@ lang36_s2: 5 passed, 0 failed
   `json_tree` / `decl_copy` / `assign_copy` / `decl_ok` / `generic_alias`），
   探针 `test/ast/lang36_s1.sh`（13 checks）与 `test/ast/lang36_s2.sh`
   （5 checks）接入 `check-ast`；S3 另补 `vec_gadt`（`Vec<Opt<String>>`，
-  `03b0d5b7`，实现已就绪、无行为改动）。
+  `03b0d5b7`，实现已就绪、无行为改动）。F1 另补 4 个形参夹具，
+  `lang36_s2.sh` 增至 9 checks（§7.7）。
 - 文档：spec §4.52.1 增加“聚合体元素（LANG-36）”支持面与 move 边界；
   §4.70 的复制/retain 段补元素 glue 与 `E-LANG-001`；`lib/core/README` 中英
   同步“聚合体元素”与取用契约；错误文案改为可执行的逐字段复制。
@@ -299,3 +300,112 @@ lang36_s2: 5 passed, 0 failed
 4. 元素类型声明了自己的 `retain` / `release` 对时，容器绑定该对；元素内部的
    显式 `impl Drop` 不在字段级 glue 的覆盖内（需要时按“元素类型自带协议”写
    `retain`/`release`）。
+
+### 7.7 S2 / F1（REV 打回）：形参 place 的整结构拷贝
+
+| 项 | 值 |
+| --- | --- |
+| 红证提交 | `b1201470` `test(ct-ast): LANG-36 F1 红`（父 `a431b85b`） |
+| 实现提交 | `2c52254b` `fix(ct-ast): LANG-36 F1 形参 place 整结构拷贝硬错` |
+| 夹具 | `param_decl_copy.ct` / `param_assign_copy.ct` / `param_for_copy.ct` / `param_ok.ct`；`lang36_s2.sh` 增 3 负 1 正，负例同时校验 `ct build` 与 `ct compile` |
+| 交付 | `Lower.h.ct` 的 `lw_owning_struct_place` + 声明/赋值两处 `lw_abort`（回退 AST 守卫）；`bootstrap/` 与 p88 pin 同批 |
+
+**根因（与 REV §4.4 的线索不同）。** 形参 place 在 AST 上是 `N_VAR`，不是
+`N_RAW`；`sb_struct_decl_check` / `sb_struct_assign_check` 本身就能拦。基线
+`CT_LIR=0` 下三形状都报 `E-LANG-001`：
+
+```console
+$ CT_LIR=0 <baseline ct-ast> build param_decl.ct -o /tmp/x
+param_decl.ct:2:1: error: whole-struct declaration initialiser would shallow-copy … [E-LANG-001]
+$ CT_LIR=0 <baseline ct-ast> build param_assign.ct -o /tmp/x
+param_assign.ct:2:1: error: whole-struct assignment would shallow-copy … [E-LANG-001]
+$ CT_LIR=0 <baseline ct-ast> build param_for.ct -o /tmp/x
+param_for.ct:2:1: error: whole-struct declaration initialiser would shallow-copy … [E-LANG-001]
+```
+
+默认路径下这三个函数体被 LIR body seam（`ct_lir_try_body`）整段打印，不经过
+AST 守卫，才是 `ct build` / `ct compile` 都 `rc=0` 的原因。`N_RAW` 只由花括号
+初值（`N b = {}`，`aux=1`）/ 复合字面量 / `_Generic` 产生，整体加入 place
+白名单会把 `{}` 一并放行（REV §4.4 亦有同样提醒），所以不改白名单。
+
+**修复。** LIR 对“按值、含直接 `String` 字段的聚合体 + 右值为 place”的声明
+初始化（含 `for` 初始化器）与普通赋值调用 `lw_abort`，让函数回退 AST 写者，
+诊断仍由 `E-LANG-001` 唯一发射；`N b = {}` 与 `N b = make()` 不是 place，
+继续留在 LIR。`lw_owning_struct_place` 复用 `lw_tir_is_place` /
+`lw_struct_has_owning_field`，与 AST 的 `sb_owning_struct_type` 同口径。
+
+**红证**（`b1201470` 正文，baseline `a431b85b`）：
+
+```console
+$ bash test/ast/lang36_s2.sh <baseline ct-ast>
+  ok    lang36/decl_copy rejected
+  ok    lang36/assign_copy rejected
+  ok    lang36/alias text is executable
+  ok    lang36/generic_alias rejected
+  ok    lang36/decl_ok is ASan-clean
+  ok    lang36/param_ok is ASan-clean
+FAIL lang36-s2: param_decl_copy (declaration initialiser from a parameter)
+FAIL lang36-s2: param_assign_copy (explicit alias from a parameter)
+FAIL lang36-s2: param_for_copy (for initialiser from a parameter)
+lang36_s2: 6 passed, 3 failed
+退出码: 1
+```
+
+基线 `param_decl_copy` 编译产物的 ASan：
+
+```console
+ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000970 … READ of size 4
+    #0 … in String_release pd.c:457
+freed by thread T0 here:
+    #1 … in String_release pd.c:463
+    #2 … in f pd.c:1184
+```
+
+**绿证**（`2c52254b`）：
+
+```console
+$ bash test/ast/lang36_s2.sh <ct-seed>
+  ok    lang36/decl_copy rejected
+  ok    lang36/param_decl_copy rejected
+  ok    lang36/assign_copy rejected
+  ok    lang36/param_assign_copy rejected
+  ok    lang36/param_for_copy rejected
+  ok    lang36/alias text is executable
+  ok    lang36/generic_alias rejected
+  ok    lang36/decl_ok is ASan-clean
+  ok    lang36/param_ok is ASan-clean
+lang36_s2: 9 passed, 0 failed
+
+$ bash test/ast/lang36_s1.sh <ct-seed>
+  lang36_s1: 13 passed, 0 failed
+```
+
+`param_ok.ct` 同时覆盖 `N b = make()`（调用结果）、`N c = {}` / `N d = {}`
+（花括号初值）与 `c.s = a.s.copy()`（逐字段复制）；`-fsanitize=address` 无
+报告，`live=0`。REV 探针 `s2_param` / `s2_assign_param` / `s2_for_param` /
+`s2_fn_param_block` / `s2_fn_param_named_x` / `s2_fn_param_struct_spell` /
+`s2_param_afterdecl` / `s2_param_notfirst` / `s2_method_param` / `s2_ret_param`
+全部改为 `rc=1` + `E-LANG-001`；`s2_for_ok` 仍 `rc=0`；`s2_vecfield`
+（`Vec` 字段，REV O1）仍 `rc=0`，不在 F1 面内。
+
+**门禁（最终树）。**
+
+| 门 | 结果 |
+| --- | --- |
+| `selfhost/check-all.sh` | `check-all: OK (8 hard gates green)` |
+| gate 1 `test/run.sh` | `4 passed, 0 failed` |
+| gate 8 `check-ast.sh` | `1803 passed, 0 failed, 6 skipped`；含 `lang36/s1`、`lang36/s2` |
+| 3 轮不动点 | `fixpoint: 3 rounds byte-identical` |
+| gate 9 warnings | `630 ok, 0 failed` |
+| gate 10 semantics | `OK (24 assertions)` |
+| gate 11 docs | `check-docs: OK (… 48 diagnostic code(s) …)` |
+| gate 12 goldens | `check-goldens-ast: 25/25` |
+| gate 13 seed | `check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| p88 | `p88metrics: 9 passed, 0 failed`；`emitted_after` 101684 -> 101705 |
+| `test/ir/run.sh` | `OK (85 corpus byte-identical, …, selfhost=1)` |
+| `g1` / `g6` / `g8` | 全 OK（`g6` 的 `open=1` 仍是本卡，DEV 不改 `status`） |
+
+**边界。** 只覆盖“直接 `String` 字段”的聚合体（沿用既有
+`sb_owning_struct_type` 口径；REV O1 的 `Vec` 字段聚合体仍不在守卫内，不属
+F1）；成员 / 解引用目标（`h.n = a`、`*p = a`）与 AST 守卫同样不拦；不改用户
+别名规则，不改 `D-013` / `D-015`，不改版本号、不打 tag。
