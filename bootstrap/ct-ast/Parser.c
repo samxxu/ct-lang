@@ -82,6 +82,7 @@
 #define T_PP 5
 #define T_PUNCT 4
 #define T_STR 3
+#define TMPL_RAW_GROUP_MAX 32
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -6074,6 +6075,14 @@ static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
     int col;
     int k;
     int errs;
+    int last;
+    int sp;
+    int depth;
+    int scall[TMPL_RAW_GROUP_MAX];
+    int ssig[TMPL_RAW_GROUP_MAX];
+    int slit[TMPL_RAW_GROUP_MAX];
+    int sql[TMPL_RAW_GROUP_MAX];
+    int sqc[TMPL_RAW_GROUP_MAX];
     if (((n < 0) || (self->arena->nodes[n].kind != N_RAW))) {
         return 0;
     }
@@ -6084,13 +6093,87 @@ static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
     line = self->arena->nodes[n].line;
     col = ((self->arena->nodes[n].attr > 0) ? self->arena->nodes[n].attr : 1);
     errs = 0;
+    last = 0;
+    sp = 0;
+    depth = 0;
     k = 0;
     while (raw[k]) {
         int c = (unsigned char)(raw[k]);
+        if (((raw[k] == '/') && (raw[(k + 1)] == '*'))) {
+            k += 2;
+            col += 2;
+            while ((raw[k] && (!((raw[k] == '*') && (raw[(k + 1)] == '/'))))) {
+                if (raw[k] == '\n') {
+                    line++;
+                    col = 1;
+                }
+                else {
+                    col++;
+                }
+                k++;
+            }
+            if (raw[k]) {
+                k += 2;
+                col += 2;
+            }
+            continue;
+        }
+        if (((raw[k] == '/') && (raw[(k + 1)] == '/'))) {
+            while ((raw[k] && (raw[k] != '\n'))) {
+                k++;
+                col++;
+            }
+            continue;
+        }
+        if (((((c == ' ') || (c == '\t')) || (c == '\r')) || (c == '\n'))) {
+            if (c == '\n') {
+                line++;
+                col = 1;
+            }
+            else {
+                col++;
+            }
+            k++;
+            continue;
+        }
+        if (c == '\'') {
+            k++;
+            col++;
+            while ((raw[k] && (raw[k] != '\''))) {
+                if (((raw[k] == '\\') && raw[(k + 1)])) {
+                    if (raw[(k + 1)] == '\n') {
+                        line++;
+                        col = 1;
+                    }
+                    else {
+                        col += 2;
+                    }
+                    k += 2;
+                    continue;
+                }
+                if (raw[k] == '\n') {
+                    line++;
+                    col = 1;
+                }
+                else {
+                    col++;
+                }
+                k++;
+            }
+            if (raw[k] == '\'') {
+                k++;
+                col++;
+            }
+            if (sp) {
+                ssig[(sp - 1)]++;
+                slit[(sp - 1)] = 0;
+            }
+            last = 1;
+            continue;
+        }
         if (c == '"') {
             int qline = line;
             int qcol = col;
-            int brace = 0;
             k++;
             col++;
             while ((raw[k] && (raw[k] != '"'))) {
@@ -6105,9 +6188,6 @@ static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
                     k += 2;
                     continue;
                 }
-                if (((raw[k] == '{') || (raw[k] == '}'))) {
-                    brace = 1;
-                }
                 if (raw[k] == '\n') {
                     line++;
                     col = 1;
@@ -6121,10 +6201,113 @@ static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
                 k++;
                 col++;
             }
-            if ((brace && tmpl_raw_receiver(raw, k))) {
+            if (tmpl_raw_receiver(raw, k)) {
                 tool_diag_ct_sem_error(qline, qcol, "a template print is a statement and does not produce a value", self->mem->path);
                 errs++;
             }
+            if (sp) {
+                ssig[(sp - 1)]++;
+                if (ssig[(sp - 1)] == 1) {
+                    slit[(sp - 1)] = 1;
+                    sql[(sp - 1)] = qline;
+                    sqc[(sp - 1)] = qcol;
+                }
+                else {
+                    slit[(sp - 1)] = 0;
+                }
+            }
+            last = 1;
+            continue;
+        }
+        if (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || (c == '_'))) {
+            int w0 = k;
+            int wn;
+            while ((((((raw[k] >= 'a') && (raw[k] <= 'z')) || ((raw[k] >= 'A') && (raw[k] <= 'Z'))) || ((raw[k] >= '0') && (raw[k] <= '9'))) || (raw[k] == '_'))) {
+                k++;
+                col++;
+            }
+            wn = (k - w0);
+            if ((((((((((wn == 6) && (strncmp((raw + w0), "return", 6) == 0)) || ((wn == 2) && (strncmp((raw + w0), "if", 2) == 0))) || ((wn == 5) && (strncmp((raw + w0), "while", 5) == 0))) || ((wn == 3) && (strncmp((raw + w0), "for", 3) == 0))) || ((wn == 6) && (strncmp((raw + w0), "switch", 6) == 0))) || ((wn == 6) && (strncmp((raw + w0), "sizeof", 6) == 0))) || ((wn == 4) && (strncmp((raw + w0), "case", 4) == 0))) || ((wn == 4) && (strncmp((raw + w0), "else", 4) == 0)))) {
+                last = 3;
+            }
+            else {
+                last = 1;
+            }
+            if ((sp && (++ssig[(sp - 1)] > 1))) {
+                slit[(sp - 1)] = 0;
+            }
+            continue;
+        }
+        if (((c >= '0') && (c <= '9'))) {
+            while (((((((raw[k] >= '0') && (raw[k] <= '9')) || ((raw[k] >= 'a') && (raw[k] <= 'z'))) || ((raw[k] >= 'A') && (raw[k] <= 'Z'))) || (raw[k] == '_')) || (raw[k] == '.'))) {
+                k++;
+                col++;
+            }
+            if ((sp && (++ssig[(sp - 1)] > 1))) {
+                slit[(sp - 1)] = 0;
+            }
+            last = 1;
+            continue;
+        }
+        if (c == '(') {
+            if (sp < TMPL_RAW_GROUP_MAX) {
+                scall[sp] = ((last == 1) || (last == 2));
+                ssig[sp] = 0;
+                slit[sp] = 0;
+                sql[sp] = 0;
+                sqc[sp] = 0;
+                sp++;
+            }
+            depth++;
+            k++;
+            col++;
+            last = 0;
+            continue;
+        }
+        if (c == ')') {
+            int was = depth;
+            k++;
+            col++;
+            if (was > 0) {
+                depth--;
+            }
+            if ((((was > 0) && (was <= TMPL_RAW_GROUP_MAX)) && (sp > 0))) {
+                int call = scall[(sp - 1)];
+                int lit = slit[(sp - 1)];
+                int sig = ssig[(sp - 1)];
+                int ql = sql[(sp - 1)];
+                int qc = sqc[(sp - 1)];
+                int ok;
+                sp--;
+                ok = (((!call) && lit) && (sig == 1));
+                if ((ok && tmpl_raw_receiver(raw, k))) {
+                    tool_diag_ct_sem_error(ql, qc, "a template print is a statement and does not produce a value", self->mem->path);
+                    errs++;
+                }
+                if (sp > 0) {
+                    ssig[(sp - 1)]++;
+                    if (ok) {
+                        slit[(sp - 1)] = 1;
+                        sql[(sp - 1)] = ql;
+                        sqc[(sp - 1)] = qc;
+                    }
+                    else {
+                        slit[(sp - 1)] = 0;
+                    }
+                }
+            }
+            last = 2;
+            continue;
+        }
+        if (((c == ',') || (c == ']'))) {
+            int close = (c == ']');
+            k++;
+            col++;
+            if (sp) {
+                ssig[(sp - 1)]++;
+                slit[(sp - 1)] = 0;
+            }
+            last = (close ? 2 : 0);
             continue;
         }
         if (c == '\n') {
@@ -6135,6 +6318,7 @@ static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
             col++;
         }
         k++;
+        last = 0;
     }
     return errs;
 }

@@ -1568,9 +1568,11 @@ static int check_trait_bounds(struct Parser *self)
    marks the one legal position (`sflags` bit 16) when it expands it, so any
    carrier still unmarked after the unit has parsed is in a value position.
    A `{ ... }` initialiser keeps source text instead of nodes (`N_RAW`), so its
-   text is scanned here too: a braced literal followed by `.print(` /
-   `.println(` is the same D035-3b. Either way each value position yields
-   exactly one diagnostic, positioned at the literal's `"`. */
+   text is scanned here too: `print` / `println` takes a literal receiver and
+   is a statement, so a literal used as one inside the initialiser is the same
+   D035-3b -- with or without a `{...}` placeholder, since the raw text is
+   copied verbatim and reaches C as a value. Either way each value position
+   yields exactly one diagnostic, positioned at the literal's `"`. */
 static int tmpl_raw_skip_ws(const char *raw, int j)
 {
     for (;;) {
@@ -1589,9 +1591,9 @@ static int tmpl_raw_skip_ws(const char *raw, int j)
     }
 }
 
-/* 1 when the text at `j` (just past a closing quote) is `.print(` or
-   `.println(`; comments and whitespace between the parts are allowed, the
-   same shapes the lexer accepts in a receiver position. */
+/* 1 when the text at `j` (just past a closing quote or a grouping `)`) is
+   `.print(` or `.println(`; comments and whitespace between the parts are
+   allowed, the same shapes the lexer accepts in a receiver position. */
 static int tmpl_raw_receiver(const char *raw, int j)
 {
     j = tmpl_raw_skip_ws(raw, j);
@@ -1605,10 +1607,34 @@ static int tmpl_raw_receiver(const char *raw, int j)
     return raw[j] == '(';
 }
 
+/* LANG-34 / REV F13: the raw scan reuses the F1 driver grouping rule
+   (`src_has_str_recv` in tool/driver/Driver.h.ct): redundant *grouping*
+   parentheses around a literal are stripped -- `("x {n}")`,
+   `(("x {n}"))`, whitespace/comments on either side -- while a call's
+   parentheses and a comma group are not, because their content is not the
+   receiver. A group counts only when its whole content is exactly one
+   literal (or one such group); the diagnostic is reported at that literal's
+   `"`, so `("x {n}").println()` yields one D035-3b at the quote, not at the
+   `)`. The call/items/literal classification is the same three-array state
+   as the driver, so the parser and the pre-load scan cannot drift.
+
+   `last` classifies the token before `(` exactly as the driver does:
+   1 = identifier / literal / number (a call), 2 = `)` or `]` (a call),
+   3 = a keyword such as `return` (a grouping), 0 = anything else. The depth
+   guard keeps an open beyond the stack capacity from popping an outer group;
+   whitespace and comments are neutral rather than resetting `last`, because
+   the lexer also ignores them (`f ("x")` is still a call). */
+#define TMPL_RAW_GROUP_MAX 32
 static int tmpl_raw_scan(struct Parser *self, int n)
 {
     const char *raw;
     int line, col, k, errs;
+    int last, sp, depth;
+    int scall[TMPL_RAW_GROUP_MAX];
+    int ssig[TMPL_RAW_GROUP_MAX];
+    int slit[TMPL_RAW_GROUP_MAX];
+    int sql[TMPL_RAW_GROUP_MAX];
+    int sqc[TMPL_RAW_GROUP_MAX];
 
     if (n < 0 || self->arena->nodes[n].kind != N_RAW) return 0;
     raw = self->arena->nodes[n].aux ? self->arena->str_at((int)self->arena->nodes[n].num)
@@ -1617,11 +1643,54 @@ static int tmpl_raw_scan(struct Parser *self, int n)
     line = self->arena->nodes[n].line;
     col = self->arena->nodes[n].attr > 0 ? self->arena->nodes[n].attr : 1;
     errs = 0;
+    last = 0;
+    sp = 0;
+    depth = 0;
     k = 0;
     while (raw[k]) {
         int c = (unsigned char)raw[k];
+        if (raw[k] == '/' && raw[k + 1] == '*') {
+            k += 2;
+            col += 2;
+            while (raw[k] && !(raw[k] == '*' && raw[k + 1] == '/')) {
+                if (raw[k] == '\n') { line++; col = 1; }
+                else col++;
+                k++;
+            }
+            if (raw[k]) { k += 2; col += 2; }
+            continue;
+        }
+        if (raw[k] == '/' && raw[k + 1] == '/') {
+            while (raw[k] && raw[k] != '\n') { k++; col++; }
+            continue;
+        }
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+            if (c == '\n') { line++; col = 1; }
+            else col++;
+            k++;
+            continue;
+        }
+        if (c == '\'') {
+            k++;
+            col++;
+            while (raw[k] && raw[k] != '\'') {
+                if (raw[k] == '\\' && raw[k + 1]) {
+                    if (raw[k + 1] == '\n') { line++; col = 1; }
+                    else col += 2;
+                    k += 2;
+                    continue;
+                }
+                if (raw[k] == '\n') { line++; col = 1; }
+                else col++;
+                k++;
+            }
+            if (raw[k] == '\'') { k++; col++; }
+            if (sp) { ssig[sp - 1]++; slit[sp - 1] = 0; }
+            last = 1;
+            continue;
+        }
         if (c == '"') {
-            int qline = line, qcol = col, brace = 0;
+            int qline = line, qcol = col;
             k++;
             col++;
             while (raw[k] && raw[k] != '"') {
@@ -1631,23 +1700,123 @@ static int tmpl_raw_scan(struct Parser *self, int n)
                     k += 2;
                     continue;
                 }
-                if (raw[k] == '{' || raw[k] == '}') brace = 1;
                 if (raw[k] == '\n') { line++; col = 1; }
                 else col++;
                 k++;
             }
             if (raw[k] == '"') { k++; col++; }
-            if (brace && tmpl_raw_receiver(raw, k)) {
+            if (tmpl_raw_receiver(raw, k)) {
                 tool::diag::ct_sem_error(qline, qcol,
                     "a template print is a statement and does not produce a value",
                     self->mem->path);
                 errs++;
             }
+            if (sp) {
+                ssig[sp - 1]++;
+                if (ssig[sp - 1] == 1) {
+                    slit[sp - 1] = 1;
+                    sql[sp - 1] = qline;
+                    sqc[sp - 1] = qcol;
+                } else {
+                    slit[sp - 1] = 0;
+                }
+            }
+            last = 1;
+            continue;
+        }
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_') {
+            int w0 = k;
+            int wn;
+            while ((raw[k] >= 'a' && raw[k] <= 'z')
+                   || (raw[k] >= 'A' && raw[k] <= 'Z')
+                   || (raw[k] >= '0' && raw[k] <= '9')
+                   || raw[k] == '_') { k++; col++; }
+            wn = k - w0;
+            /* a keyword or `sizeof` before `(` opens a grouping, not a call */
+            if ((wn == 6 && strncmp(raw + w0, "return", 6) == 0)
+                || (wn == 2 && strncmp(raw + w0, "if", 2) == 0)
+                || (wn == 5 && strncmp(raw + w0, "while", 5) == 0)
+                || (wn == 3 && strncmp(raw + w0, "for", 3) == 0)
+                || (wn == 6 && strncmp(raw + w0, "switch", 6) == 0)
+                || (wn == 6 && strncmp(raw + w0, "sizeof", 6) == 0)
+                || (wn == 4 && strncmp(raw + w0, "case", 4) == 0)
+                || (wn == 4 && strncmp(raw + w0, "else", 4) == 0))
+                last = 3;
+            else
+                last = 1;
+            if (sp && ++ssig[sp - 1] > 1) slit[sp - 1] = 0;
+            continue;
+        }
+        if (c >= '0' && c <= '9') {
+            while ((raw[k] >= '0' && raw[k] <= '9')
+                   || (raw[k] >= 'a' && raw[k] <= 'z')
+                   || (raw[k] >= 'A' && raw[k] <= 'Z')
+                   || raw[k] == '_' || raw[k] == '.') { k++; col++; }
+            if (sp && ++ssig[sp - 1] > 1) slit[sp - 1] = 0;
+            last = 1;
+            continue;
+        }
+        if (c == '(') {
+            if (sp < TMPL_RAW_GROUP_MAX) {
+                scall[sp] = (last == 1 || last == 2);
+                ssig[sp] = 0;
+                slit[sp] = 0;
+                sql[sp] = 0;
+                sqc[sp] = 0;
+                sp++;
+            }
+            depth++;
+            k++;
+            col++;
+            last = 0;
+            continue;
+        }
+        if (c == ')') {
+            int was = depth;
+            k++;
+            col++;
+            if (was > 0) depth--;
+            if (was > 0 && was <= TMPL_RAW_GROUP_MAX && sp > 0) {
+                int call = scall[sp - 1];
+                int lit = slit[sp - 1];
+                int sig = ssig[sp - 1];
+                int ql = sql[sp - 1];
+                int qc = sqc[sp - 1];
+                int ok;
+                sp--;
+                ok = (!call && lit && sig == 1);
+                if (ok && tmpl_raw_receiver(raw, k)) {
+                    tool::diag::ct_sem_error(ql, qc,
+                        "a template print is a statement and does not produce a value",
+                        self->mem->path);
+                    errs++;
+                }
+                if (sp > 0) {
+                    ssig[sp - 1]++;
+                    if (ok) {
+                        slit[sp - 1] = 1;
+                        sql[sp - 1] = ql;
+                        sqc[sp - 1] = qc;
+                    } else {
+                        slit[sp - 1] = 0;
+                    }
+                }
+            }
+            last = 2;
+            continue;
+        }
+        if (c == ',' || c == ']') {
+            int close = (c == ']');
+            k++;
+            col++;
+            if (sp) { ssig[sp - 1]++; slit[sp - 1] = 0; }
+            last = close ? 2 : 0;
             continue;
         }
         if (c == '\n') { line++; col = 1; }
         else col++;
         k++;
+        last = 0;
     }
     return errs;
 }
