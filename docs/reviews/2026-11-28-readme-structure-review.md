@@ -146,9 +146,28 @@ int main(void)
 `Str` 是字面量的借用视图；字面量是 immortal，不需要 `release`。这也是比原样例更短的合法版本。
 `String` + `release` 的版本应放到“所有权”小节，用来讲 owning 与释放；不要用它承担 Hello World。
 
-如果希望真正做到 `"literal".println()`，那是**语言变更**：需要为字面量接收者引入
-`char * → Str` 的隐式绑定，或给 `char *` 增加 `println` 方法；两者都会影响方法解析/类型面，
-应按 ADR 新立，不应在文档样例里写一个不存在的语法。
+如果希望真正做到 `"literal".println()`，正确的方向不是给编译器加隐式转换，而是把它**寄生到
+`std::str::CharStr` 方法层**：`char *` 的方法本来就走这张映射表，`import std::str::CharStr;`
+后调用点就能解析。这属于 **ct-pkg `std` 的 API 变更**，不需要改 Ct 语法，也不需要“字面量
+自动绑定到 Str”的新规则。
+
+但**当前 std 0.20.0 还没有这两个方法**：`CharStr.m.ct` 只有 `length` / `find` / `slice` /
+`compare` / `to_int` 等，没有 `print` / `println`。所以今天的
+`import std::str::CharStr; "Hello, Ct!".println();` 仍会报
+`no method 'println' for type 'char *'`。要落地需要：
+- std 的 `CharStr` trait 增加 `void print()` / `void println()`；
+- `CharStr.shim.h` 增加 NUL 字符串实现（`fputs` / `fputc`，需要 `<stdio.h>`）；
+- 明确它与 `Str.println` 的差异：`CharStr` 按 C 字符串到第一个 NUL，`Str` 按 `len` 写全部字节；
+- std 版本 bump + 单测；这是 std 包的版本线，不是 Ct 编译器版本线。
+
+因此样例选择应分两层：
+
+1. **零依赖 Hello World（推荐首屏）**：`Str msg = "Hello, Ct!"; msg.println();`，不依赖 std；
+2. **C 字符串方法层（可选）**：在 std 增加 `CharStr.print` / `println` 后，才允许写
+   `import std::str::CharStr; "Hello, Ct!".println();`；文档必须写清依赖 std 版本。
+
+**不要**在 std 尚未提供方法时把 `"literal".println()` 写进 README/教程；那是伪造语法。
+也不要为了这一行给编译器加 `char * → Str` 的隐式绑定；寄生到 `CharStr` 更符合分层。
 
 ## 2. P0：事实/可执行性问题（不只是结构）
 
