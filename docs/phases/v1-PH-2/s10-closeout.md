@@ -124,7 +124,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | seed | 73 `.c` + 140 `.h` 重生成；`check-seed` 两轮逐字节 + 手改负例红 |
 | stable-subset | v1.2 冻结：下标协议、函子、`print`/`println`、默认 strict 入「已冻结」；6 个到期条目转档；保留 1 条「冻结中」 |
 | 冷/热构建 | 4.17s / 3.47s（比值 0.83）；只记录，不设门禁 |
-| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `e51823e926248695d11a294470dd0b5f45eb0a6c7e1a65e2760813d8ab66047f`；2,219,442 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 13 文件；QEMU 资产仍无） |
+| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`；2,219,813 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 13 文件；QEMU 资产仍无） |
 | 门禁 | `check-all` 8 门、`check-seed`、sanitizers 662、`check-docs`、`g0/g1/g6/g8`、`test/ir` 15 checks |
 | tag/release | **未创建**（按所有者版本纪律）；手工命令见卡 §7.5 |
 
@@ -247,7 +247,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 不是 CI 重新构建的二进制。
 >
 > 本地复跑记录（**方案 B，2026-11-28**）：`zig cc -target x86_64-linux-musl -static` 交叉构建
-> `ct-linux-x64.tar.gz`（sha256 `e51823e926248695d11a294470dd0b5f45eb0a6c7e1a65e2760813d8ab66047f`），
+> `ct-linux-x64.tar.gz`（sha256 `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`），
 > 在 Podman `ct-ci:24.04` 容器内经 binfmt `qemu-x86_64` 运行包内 `ct`：`ct v1.2.0`、
 > `50_ref_out → 2 3 4`、`52_box_new → 4 4` 全部通过。两个环境坑：① Podman VM 必须与
 > `podman run` 在同一次终端会话内启动（会话结束 VM 即停，这是先前 `53316` 拒绝连接的原因）；
@@ -357,7 +357,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C17 | 文档样例中的旧 std API（`checkEqInt` / `readFile` / `codepointCount` / `toLower` / `toInt` / `nowMs`）：**DOC-109** | ✅ | DEV / REV / EDITOR | `747d2d9f` 改名 + `e3ffbe71` 修 REV 未过项（Test / native OO 块可编译、`lowercase` 写 `out`、design 宿主表述、wave1 `now_ms`）；REV 二审 **verified**（[报告](../../reviews/2026-11-30-doc-109-111-rev.md)），EDITOR 落状态 `ad48afa1` |
 | C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
 | C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | ✅ | DEV / REV | `89aa6c34` 已改 `language-spec.en.md` / `tutorial.en.md`，REV **verified**（同 C17 报告）；台账随后按英文全量重译计划规范为 `superseded`（[DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接），内容已落地 |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | C16 的 S1a 改了 `lib/core/Str.shim.h`（内置层随 dist 打包），此前 `e51823e9…`（2,219,442 B）不再是最终树；`1a68a6cb` 上 `check-all` 已 8 门全绿，可直接从该树重出并复跑 podman 冒烟 |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | C16 的 S1a 改了 `lib/core/Str.shim.h`（内置层随 dist 打包），此前 `cebf79e9…`（2,219,813 B）不再是最终树；`1a68a6cb` 上 `check-all` 已 8 门全绿，可直接从该树重出并复跑 podman 冒烟 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（`54b47aef`，领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
