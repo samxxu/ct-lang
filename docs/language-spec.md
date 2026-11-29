@@ -134,6 +134,7 @@
 - [4.78 `Str` / `String` 的 stdout 出口：`print` / `println`（v1-PH-2 S8c，仅 ct-ast）](#478-str--string-的-stdout-出口print--printlnv1-ph-2-s8c仅-ct-ast)
 - [4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）](#479-常量键折叠v1-ph-2-s8a仅-ct-ast)
 - [4.80 接口值下标（v1.2 / D-034，仅 ct-ast）](#480-接口值下标v12--d-034仅-ct-ast)
+- [4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）](#481-内置层宿主映射与-charstrlang-33--d-036仅-ct-ast)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
 - [A.1 三代模型与差异表](#a1-三代模型与差异表)
 - [A.2 接口多态的历史限制](#a2-接口多态的历史限制)
@@ -4110,6 +4111,85 @@ trait 继承 / 关联类型 / `Indexable` 这类专用 trait 名、编译器合�
 仍按 §4.51 / §4.53 只读。样例：[examples/71_iface_subscript](../examples/71_iface_subscript/prog.ct)；
 正负例：[test/ast/i2_index.sh](../test/ast/i2_index.sh)、
 [test/ast/i2_index_write.sh](../test/ast/i2_index_write.sh) 与 `test/ast/errors/i2_*`。
+
+
+---
+
+## 4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）
+
+> **状态：v1.2。** 语义权威是 [D-036](decisions/D-036.md)；本窗口的实现切片是
+> [LANG-33](../issues/lang/lang-33-charstr-into-core.md) S1–S3。`core` 仍不是保留字
+> （§4.51.1）。
+
+内置层（§4.51.1）除八个 `.h.ct` 单元外，还可以带**一个** `.m.ct` 宿主映射单元。本窗口里它是
+`core::CharStr`：给 `char *` 提供一套零成本方法。它的加载与可见性按**层根的 provenance**
+（`find_builtin` 实际解析出的目录），不按 import 可达性。
+
+**加载。** `ct build` 与 `ct check`（走 build 路径时）按固定九槽加载：前八槽是
+`Vec` / `Option` / `Result` / `Str` / `String` / `U16Str` / `U16String` / `Box` 的 `.h.ct`，
+第九槽是 `CharStr.m.ct`；文件不存在时跳过。`ct compile` 仍是八槽：`.m.ct` 不参与单 TU，
+所以**零 import 的 `char *` 方法只承诺 `ct build` / `ct check`**；compile 模式维持
+`no method '<m>' for type 'char *'`，由负例钉住（D-036 U4）。层整体不在不是错误；层在场而
+`Str.h.ct` 声明了 `#include "Str.shim.h"` 而该文件缺失是硬错（D036-5）。
+
+**import `core::<Unit>`。** 解析顺序仍是 importer 目录 → `-I` 根；都没命中且 `rel` 以
+`core/` 开头时，才尝试层根，并把 `core/` 段吃掉（`core::CharStr` → `<root>/CharStr.m.ct`，
+`core::utf16::U16Str` → `<root>/utf16/U16Str.h.ct`）。层根命中**只接受已加载单元**：命中即
+幂等 import，不产生第二个单元、不改生成 C、不改 `--emit-map`；文件存在但不在加载集（或不存在）
+报 D036-2。`--freestanding` 下在 import 行直接报 D036-3。
+
+**可见性与激活。** 内置映射对任意单元的调用都可见（provenance，不是 import 边）。一个单元
+**真的解析到**它的某个绑定时，才给该消费者发 prologue（`#include "Str.shim.h"`）并把 `-I <层根>`
+加进 cc 行；没有解析到时不发 prologue、不占 `-I`、不出现在 `--emit-map`，生成 C、cc 行、缓存键
+与产物集与没有这个映射时逐字节相同。第 9 槽的 liveness 记为“有消费者用过”。
+
+**同名宿主 trait。** 同一次调用命中内置映射与包内映射（宿主类型键与方法名相同）时，取内置映射，
+不报 `ambiguous type-host map`；包内单元加载后打印一条
+`ctc: warning: 'std::str::CharStr' has moved into the built-in layer 'core'; ...`（原始 stderr，
+不计入语义 warning，不使 `ct check` 变红）。限定写法 `std::str::CharStr::<m>(...)` 仍只选该
+trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别名。两个非内置包之间的同名冲突
+仍是既有歧义。
+
+**`CharStr` 方法集。** `length()` 保留；新增 `len()`（core 规范拼写，与 `Str` / `Vec` / `Map`
+一致）。两者都按 NUL 终止返回字节数（`NULL` → 0）。既有 31 个方法签名与语义不变
+（零分配、缓冲不足 -1、缺失 -1、布尔 0/1）。新增 `print()` / `println()`：按 NUL 终止写字节，
+即 `ct_str_write(s, ct_str_len(s))`，`println` 再无条件写一个 `'\n'`。
+
+**一份 C 基座。** `Str` / `String` / `CharStr` 共用 `lib/core/Str.shim.h` 的五个原语
+`ct_str_len` / `ct_str_write` / `ct_str_println` / `ct_str_find_n` / `ct_str_compare_n`；其余
+`ct_str_*` 是 std 0.20.0 同名 recipe 的机械改名。**不建 `CharStr.shim.h`**：`CharStr.m.ct`
+的 prologue 直接 `#include "Str.shim.h"`，因此 std 的 `CharStr.shim.h` 与本基座可以出现在同一个 TU。
+`D-036` 的改名理由是 `static inline` 没有导出符号、没有 ABI，而保留旧前缀会让两份 shim 在迁移窗口
+重定义同名函数。
+
+**字节语义（两族不同，必须分别理解）。**
+
+| 调用 | 写入字节 |
+| --- | --- |
+| `Str s = "a\0b"; s.print()` | 3 字节（`Str` 有 `len` 字段，按 `len` 写，内嵌 NUL 是数据） |
+| `char *c = "a\0b"; c.print()` | 1 字节（`CharStr` 按 NUL 终止，遇 `\0` 止） |
+| 两族 `println()` | 上述字节 + 恰好一个 `'\n'`（空输入只写换行） |
+
+**比较。** `CharStr.compare` / 自由函数 `str_compare` 按 `unsigned char` 字节序返回 -1 / 0 / 1
+（C `strcmp` 契约）。旧 std recipe 按 `char` 比较，在有符号 `char` 平台对 ≥ 0x80 字节给出相反符号；
+这是本窗口**唯一允许的语义修正**（D-036 U3）。`compare_ignore_case` 用写死的 ASCII 折叠替代
+`strcasecmp`，不依赖 POSIX 特性宏。
+
+**`--freestanding`。** 内置层不加载；`core::` import 报 D036-3，`char *` 方法没有候选时报 D036-6
+（不是崩溃、不是静默空）。其它层类型名维持既有 unknown-type 诊断。
+
+**诊断（本地标签，不新增 `E-` registry 码）。**
+
+| 标签 | 触发 |
+| --- | --- |
+| D036-2 | `core::<Unit>` 在层根存在但不在加载集，或层根没有该单元 |
+| D036-3 | freestanding 下的 `core::` import |
+| D036-4 | 迁移期：包内映射与内置映射同名，load 时一条原始 stderr warning |
+| D036-5 | 内置层成员 include 了同目录缺失的 `<base>.shim.h` |
+| D036-6 | freestanding 下 `char *` 方法没有候选 |
+
+**不做。** `CharStr` 宿主类型（仍是 `char *`）、隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
+宽字符、vtable / ABI（静态映射零 vtable）、变参方法 / 模板插值（LANG-32）。
 
 ---
 

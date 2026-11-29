@@ -48,6 +48,7 @@
 | 接口值下标：trait 方法级 `index`；读 `o[k]` / 写 `o[k] = v`；具体类型仍只走固有 `impl`（D-034 选 (i)） | 已冻结 | REQ + ADR；不新增 vtable 槽、不承诺槽位 ABI、不做运行期映射 | v1.2.0 起 | spec §4.80；[D-034](decisions/D-034.md) |
 | 函子签名糖 `(A,B) => R`（与 `R (*)(A,B)` 同型，零运行期成本） | 已冻结 | REQ + ADR；语法糖不得引入独立类型 | v1.2.0 起 | spec §4.77；[D-029](decisions/D-029.md) |
 | `Str.print()` / `Str.println()`（stdout，按字节，零分配；`String` 同名转发） | 已冻结 | REQ + ADR；不新增全局 `ct_print*` | v1.2.0 起 | spec §4.78；[D-030](decisions/D-030.md) |
+| 内置层宿主映射 `core::CharStr`（`char *` 的 34 个方法；`len` / `length`、`print` / `println`；与 `Str` / `String` 共用 `ct_str_*` 基座，无 `CharStr.shim.h`） | 已冻结 | REQ + ADR；宿主仍是 `char *`，不做隐式转换、不加 vtable/ABI | v1.2.0 起 | spec §4.81；[D-036](decisions/D-036.md)、[LANG-33](../issues/lang/lang-33-charstr-into-core.md) |
 | `c-boundary` 默认 `strict`（无 `#include` 的普通 `.ct` 不受影响；C 互操作显式 allow） | 已冻结 | REQ + ADR；默认值不得回退，迁移便利例外走 manifest/CLI/shim | v1.2.0 起 | spec §1.2、§4.66；[S9](phases/v1-PH-2/card.md) |
 | `MAX_FUNCS` 动态增长（初始 512、倍增、`CAP_LIMIT`=65536 安全阀） | 已冻结 | REQ + ADR；只允许扩大形式上限，不收紧 | v1.2.0 起（S1a-0 已实现动态增长） | spec §7；[提案](proposals/ct-max-funcs-growth.md)；[SH-109](../issues/selfhost/sh109-max-funcs-capacity.md) |
 | `lib/core` 目录与 `namespace core` 布局 | 已冻结 | REQ + ADR；根拼写兼容窗已关闭 | v1.2.0 起 | spec §4.51.1；[DOC-87](../issues/docs/doc-87-lib-core-rename.md) |

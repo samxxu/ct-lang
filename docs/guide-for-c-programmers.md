@@ -187,11 +187,11 @@ C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 
 这和 `goto` 的最终形态一样——留在语言里，写在文档边缘，大部分人想不起来用。
 
 另外要分清两种“标准能力”的加载方式：`lib/core` 的内置层（`Vec` / `Map` / `Option` /
-`Result` / `String` / `Str` / `Box`）由编译器**自动预解析**；而挂在 `char *` 上的
-`length()` / `to_int()` / `starts_with()` 等方法来自 **std 包的寄生映射**
-（`map trait` 挂在 `char *` 上），必须 `import std::str::CharStr;` 才有
-（std 0.20.0 起；0.19.0 及以前叫 `std::str::String`，旧名已删除）。
-两者都是标准库能力，区别只在加载方式；不要因为内置层免 import 就以为 `char *` 也自带方法。
+`Result` / `String` / `Str` / `Box` / `CharStr`）由编译器**自动预解析**；挂在 `char *` 上的
+`length()` / `len()` / `to_int()` / `starts_with()` 等方法来自内置层的宿主映射
+`core::CharStr`（`map trait` 挂在 `char *` 上），**零 import** 可用（LANG-33 / D-036）。
+std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时 core 胜出并打印一条 warning；std 0.21.0
+删除包内单元。两者都是标准库能力，区别只在加载方式。
 
 ## 3. String / Str 专章：这是全篇最重要的一节
 
@@ -247,17 +247,15 @@ parse_int("42", &v);           /* strlen 内部现算；s 可能是悬垂的，�
 ```
 
 ```ct
-/* CT：std 包把字符串方法寄生在 char * 上，先 import */
-import std::str::CharStr;      /* std 0.20.0 起；0.19.0 及以前写 std::str::String */
-
+/* CT：内置层把字符串方法寄生在 char * 上，零 import */
 int n = "42".to_int();         /* atoi 语义：跳过前导空白，遇到非数字停；无数字/空串返回 0 */
 int m = "  -7".to_int();
 ```
 
-`length()` / `find()` / `slice()` / `to_int()` 这些方法不是内置层自带的，而是 std 包的
-寄生映射；`import std::str::CharStr;` 之后才可见
-（0.19.0 及以前用 `std::str::String`；0.20.0 起只认 `CharStr`）。std 包由
-`ct get std` 安装，`ct build` 从 `ct.lock` 取 include 根。
+`length()` / `len()` / `find()` / `slice()` / `to_int()` 这些方法是内置层 `core::CharStr`
+的宿主映射，**零 import** 可见（LANG-33 / D-036）。std 0.20.0 仍带 `std::str::CharStr`，
+迁移期同名时 core 胜出并打印一条 warning；std 0.21.0 删除包内单元。`std::test` 等其余模块
+仍由 `ct get std` 安装，`ct build` 从 `ct.lock` 取 include 根。
 
 自己写 API 时，参数仍用 `Str`（零成本、长度自带）：
 

@@ -25,9 +25,12 @@
 | `Option<T>` | has a value / no value | `has` + `value` |
 | `Result<T,E>` | success / failure | `ok` + `value` / `err` |
 | `Str` | length-carrying string | `char *data` + `int len` |
+| `CharStr` | `char *` host mapping | `length()` / `len()` / `print()` / `println()` and 31 more, zero import; NUL-terminated, zero allocation |
 
 These are **compiler-reserved names**, not part of the `std` package; `std::vec` / `std::map`
-were deleted in std 0.3.0. Since DOC-87 Stage 2 the canonical spelling is `core::Vec` /
+were deleted in std 0.3.0. `CharStr` has shipped with the built-in layer since LANG-33 / D-036
+(zero import); std 0.20.0 still carries `std::str::CharStr`, and during migration core wins the
+same name with one warning; std 0.21.0 deletes the package unit. Since DOC-87 Stage 2 the canonical spelling is `core::Vec` /
 `core::String` and so on (source-level namespaces); the root spelling still works inside a
 one-MINOR compatibility window and the generated C does not change (see
 [lib/core/README](../lib/core/README.en.md)). Details are in
@@ -47,7 +50,7 @@ below.
 
 | Module | Purpose | Entry `import` |
 | --- | --- | --- |
-| `std::str` | `char *` byte-string methods: `find` / `slice` / `concat` / `split_into` / case / number parsing | `std::str::CharStr` |
+| `std::str` | `char *` byte-string methods: `find` / `slice` / `concat` / `split_into` / case / number parsing. **0.21.0 removes `std::str::CharStr`**; use the built-in `core::CharStr` (zero import, see §1) | `std::str::CharStr` (0.20.0 only) |
 | `std::io` | stdio streams and file descriptors; `File` / `FileDesc` are `Drop` resource handles | `std::io::Stdout` / `std::io::File` |
 | `std::fs` | `char *` path methods, directory stream `Dir`, metadata `Stat` | `std::fs::Fs` |
 | `std::utf8` | UTF-8 decode, encode, code-point counting; strict validation, no allocation | `std::utf8::Utf8Ops` |

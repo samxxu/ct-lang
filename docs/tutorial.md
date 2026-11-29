@@ -899,7 +899,6 @@ namespace 固定为 `std::<mod>`，调用只有一种形态：方法。宿主是
 在 `.h.ct` 里直接写 `pub trait` + `struct ... use Trait` + `impl`：
 
 ```ct
-import std::str::CharStr;   /* std 0.20.0 起；旧名 String 已删除（D-025） */
 import std::test::Test;
 
 int main(void)
@@ -909,7 +908,7 @@ int main(void)
     char buf[32];
 
     tp->init();
-    tp->checkEqInt("ct".len(), 2, "len");          // 展开成 std_str_len("ct")
+    tp->checkEqInt("ct".len(), 2, "len");          // 展开成 ct_str_len("ct")；core 零 import
     tp->checkEqInt("a".concat("b", buf, 32), 0, "concat");
     return tp->report();
 }
@@ -2551,8 +2550,8 @@ ct build greet.ct -o greet && ./greet
   全局 / `self` 的视图不报（LANG-22）。
 - 释放分层：局部/参数自动；`String` 字段在宿主 `use Drop` 且无显式 impl 时有胶水；
   `Vec`/`Map` 字段、全局、ADT payload 由作者处理（[idioms §2](idioms.md)）。
-- `char *` 方法来自 std 包：`import std::str::CharStr;`（0.19.0 及以前 `std::str::String`）；
-  `.data` 不保证 NUL。
+- `char *` 方法来自内置层 `core::CharStr`，零 import 可用（LANG-33 / D-036；std 0.20.0 的
+  `std::str::CharStr` 在 0.21.0 删除，迁移期 core 胜出并给一条 warning）；`.data` 不保证 NUL。
 
 ### 22.1 把字符串写到 stdout：`print()` / `println()`（LANG-30，v1.2 起可用）
 

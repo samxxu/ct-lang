@@ -56,6 +56,8 @@
 | 归还特征 Handback | Handback trait | `use Handback`、`impl Handback for S { … }` | **内置 trait**，照 `Drop` 无 vptr / 无 vtable；`borrow` 的出口调用它（仅 ct-ast） |
 | 映射（map） | map | `map trait T for instance x { m() → CALL; }` | 把 trait 方法映射到某个**已声明的全局实例**上的调用；**Phase 11 已在 ct-ast 落地**（11.1 解析 + 实例级包装 / vtable + `maps` JSON，11.2 接入派发，11.3 加固），L0 / L2 不认识，见 [language-spec](language-spec.md) §4.10 |
 | 映射单元（mapping unit） | mapping unit | `lib/lib.m.ct` | 只承载 prologue（`#include` / `#define`）、`pub trait` 与 `map` 的编译期单元；**不产任何产物**，只能被 import（第三十八批，仅 ct-ast） |
+| 宿主映射 trait（type-host map） | type-host mapping trait | `map trait T for type char * { … }` | 把一个 trait 的方法绑定到 C 类型（而不是全局实例）的静态映射；recipe 在调用点展开，零 vtable。内置层可以从自己的 `.m.ct` 携带一个宿主映射单元（`core::CharStr`），按 provenance 可见、按使用激活（LANG-33 / D-036） |
+| CharStr | CharStr | `core::CharStr`；`"abc".len()` / `.print()` | `char *` 的宿主映射 trait：NUL 终止的字节串方法集，零 import 可用；`length()` / `len()` 返回 NUL 长度，`print()` / `println()` 写 NUL 终止字节。既有 31 个方法 + `len` / `print` / `println` = 34；不是宿主类型（宿主仍是 `char *`）。见 [language-spec](language-spec.md) §4.81 |
 | 静态 trait（static trait） | static trait | `.m.ct` 里的 `pub trait T { …; }` | 无 `_iface` / `_vtbl` / vtable；不能 `impl`、`use`、作类型、装箱，也不能带默认体 |
 | 命名空间静态调用 | namespace static call | `libc::Env.get("HOME")` | 静态 trait 的限定调用，直接展开成 recipe 的 C 调用（无 `self`） |
 | 类型宿主（type host） | type host | `map trait CStr for type char * { … }` | 接收者由调用点表达式的静态类型决定（数组先 decay）；`a.toInt()` → `atoi((a))` |

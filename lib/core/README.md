@@ -9,26 +9,32 @@
 
 `lib/core/` **只承载内置 `Vec` / `Map`（含 `MapEntry`）、`Option` / `Result` 与 `String` / `Str`
 （含 UTF-16 对）及其直接依赖**，不是整个 `std` 的新家。
-`io` / `math` 等其余模块仍由 ct-pkg 包 `std` 提供，本目录不复制、不镜像；`Str` 的
-`char *` 映射层 `std::str::CharStr` 仍在 ct-pkg `std`（Phase 36 的 S0 实测该包没有
-`std/string` / `CStr`，故按 `docs/history/design/phase36.md` §14/§15 把 `Str` 值类型放回内建层）。
+`io` / `math` 等其余模块仍由 ct-pkg 包 `std` 提供，本目录不复制、不镜像。`char *` 的映射层
+`core::CharStr` 已随 LANG-33 / D-036 迁入本目录（S2）；ct-pkg 的 `std::str::CharStr` 在
+std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 
-内置层由**八个单元**组成（SH-120 起）：`Vec.h.ct`（容器，含 `Map` / `MapEntry`）、
+内置层由**八个 `.h.ct` 单元 + 一个 `.m.ct` 映射单元**组成（SH-120 起是前八个；LANG-33
+加第九个）：`Vec.h.ct`（容器，含 `Map` / `MapEntry`）、
 `Option.h.ct`（Phase 34）、`Result.h.ct`（Phase 34）、`Str.h.ct`（借用视图 `Str`）、
 `String.h.ct`（owning 句柄 `String` + 辅助记录 `ct_str_hdr`）、
 `utf16/U16Str.h.ct`（借用视图 `U16Str`）、`utf16/U16String.h.ct`（owning 句柄 `U16String`）、
-`Box.h.ct`（Phase 81：`Box<T>` 单对象 owning 句柄 + `new` / `of`）。
-八个单元都是**编译模式**与 **`ct build`** 两条路径都会自动预解析的单元：`ct file.ct -o file.c`
+`Box.h.ct`（Phase 81：`Box<T>` 单对象 owning 句柄 + `new` / `of`）、
+`CharStr.m.ct`（`char *` 的 34 个宿主映射方法）。
+八个 `.h.ct` 是**编译模式**与 **`ct build`** 两条路径都会自动预解析的单元：`ct file.ct -o file.c`
 把它们 splice 到用户程序之前，`ct build` 则把它们作为独立单元参与发射；两种形态都
-**不需要 import**、不需要 `ct get`。编译模式的产物仍是单个 C TU；源级命名空间是
-`core`（U16 对是 `core::utf16`），兼容窗内 C 符号保持根拼写（见下节）。
+**不需要 import**、不需要 `ct get`。`.m.ct` 只在 `ct build` / `ct check` 的九槽表里加载，
+不参与 `ct compile`（D-036 U4）；源级命名空间是 `core`（U16 对是 `core::utf16`），
+兼容窗内 C 符号保持根拼写（见下节）。
 
 单元依赖是单向的（无环）：`Str` / `U16Str` 是叶子（不 import、不返回 owning 类型）；
 `String → Str`；`U16String → String / Str / U16Str`。`Str.to_string` / `str_dup` /
 `str_dup_len` / `str_concat` 随 `String` 放在 `String.h.ct`；`U16Str.to_string` /
 `U16Str.to_utf8` 与跨编码的 `String.from_utf16` / `String.to_utf16` 放在
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
-Box` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
+Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
+`CharStr.m.ct` 没有自己的 `.shim.h`：它的 prologue 直接 `#include "Str.shim.h"`，与 `Str`
+共用同一个 C 基座（`ct_str_len` / `ct_str_write` / `ct_str_println` / `ct_str_find_n` /
+`ct_str_compare_n`）。基座是 header-only 的 `static inline`，因此两份 shim 可以同 TU 共存。
 
 ## 命名空间（DOC-87 Stage 2）
 
@@ -41,9 +47,25 @@ Box` 的顺序预解析并向内建单元自动包含彼此的头文件，这个
 - **生成物**：兼容窗内 `core::` 是源级命名空间别名，内置层的 C 符号保持根拼写
   （`Vec_int` / `String` / `Box_P`），因此没有 ABI、`--emit-model` 或 golden 变化；
   旧→新符号映射是恒等映射。`core_` 前缀的 C 名字改写另立 issue。
-- **与 std 包不重叠**：外部 ct-pkg `std` 仍占 `std::*`（如 `std::str::CharStr`），
-  `core::*` 不会遮蔽它。
+- **与 std 包不重叠**：外部 ct-pkg `std` 仍占 `std::*`（`std::io` / `std::fs` 等），
+  `core::*` 不会遮蔽它们。唯一例外是迁移窗口里的 `std::str::CharStr`：它与 core 的
+  `CharStr` 同名同宿主，按 D-036 D4 由 core 胜出并打印一条 warning；std 0.21.0 删除该单元后
+  只剩 core 的一份。
 - **不是保留关键字**：用户自己的 `namespace core`（§4.10）不受影响。
+
+### 字符串家族（LANG-33 / D-036）
+
+| 类型 | 形态 | 长度 / 写字节 | 归属 |
+| --- | --- | --- | --- |
+| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print()` 遇 `\0` 止 | 零 import；34 个方法，零分配 |
+| `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print()` 按 `len` 写（内嵌 `\0` 是数据） | `Str.h.ct`，无 Drop |
+| `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `str_dup*` 走 `Str` | `String.h.ct`，`release()` |
+| `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |
+
+`Str` / `String` / `CharStr` 的 `print` / `println` 语义不同：`Str` 按 `len`（可含内嵌 NUL），
+`char *` 按 NUL 终止；`println` 都只多加一个 `\n`。`compare` / `str_compare` 都是无符号字节序。
+两者之间没有隐式转换：要 `char *` 视图用 `Str` 的 `cstr()` / `as_str()`，反向用 `Str` 值与
+`str_dup*`。
 
 ### SH-120：U16 公开名迁移（破坏性命名，带兼容窗）
 
@@ -109,9 +131,9 @@ pub trait Handback { void handback(); }
 
 内置层遵循 [language-spec §5.1](../../docs/language-spec.md)：函数 / 方法 `snake_case` 且动作动词开头，
 类型 `PascalCase`，任何位置不用小驼峰；libc 直映射（`printf`、`puts` 等）保留原名。
-`Vec.len` / `has` / `at`、`Map.len` / `has` 以及 `std::str::CharStr.len` 是既有保留名，
+`Vec.len` / `has` / `at`、`Map.len` / `has` 以及 `core::CharStr.len` / `length` 是既有保留名，
 不因该条改名；保留名只豁免「动词开头」，不豁免小驼峰。`Str` 只有字段 `len` 与自由函数
-`str_len`，**没有 `len` 方法**，因此不在保留名清单里。
+`str_len`，**没有 `len` 方法**，因此不在保留名清单里；`CharStr` 的 `len` 是映射方法，与字段不同。
 
 ## 语义口径
 

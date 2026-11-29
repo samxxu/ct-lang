@@ -20,8 +20,11 @@
 | `Option<T>` | 有值 / 无值 | `has` + `value` |
 | `Result<T,E>` | 成功 / 失败 | `ok` + `value` / `err` |
 | `Str` | 带长度字符串 | `char *data` + `int len` |
+| `CharStr` | `char *` 宿主映射 | `length()` / `len()` / `print()` / `println()` 等 34 个方法，零 import；NUL 终止，零分配 |
 
 这些是**编译器保留名**，不是 `std` 包的一部分；`std::vec` / `std::map` 已在 std 0.3.0 删除。
+`CharStr` 自 LANG-33 / D-036 起随内置层提供（零 import）；std 0.20.0 仍带
+`std::str::CharStr`，迁移期同名时 core 胜出并打印一条 warning，std 0.21.0 删除包内单元。
 DOC-87 Stage 2 起规范拼写是 `core::Vec` / `core::String` 等（源级命名空间）；根拼写在
 一个 MINOR 的兼容窗内仍可用，生成 C 不变（见 [lib/core/README](../lib/core/README.md)）。
 细节见 [lib/core/README](../lib/core/README.md) 与 [language-spec §4.51](language-spec.md#451-泛型-struct固有方法与内置容器phase-29)。
@@ -38,7 +41,7 @@ ct get ct/std@0.20.0
 
 | 模块 | 用途 | 入口 `import` |
 | --- | --- | --- |
-| `std::str` | `char *` 字节串方法：`find` / `slice` / `concat` / `split_into` / 大小写 / 数字解析 | `std::str::CharStr` |
+| `std::str` | `char *` 字节串方法：`find` / `slice` / `concat` / `split_into` / 大小写 / 数字解析。**0.21.0 删除 `std::str::CharStr`**，改用内置层 `core::CharStr`（零 import，见 §1） | `std::str::CharStr`（仅 0.20.0） |
 | `std::io` | stdio 流与文件描述符；`File` / `FileDesc` 是 `Drop` 资源句柄 | `std::io::Stdout` / `std::io::File` |
 | `std::fs` | `char *` 路径方法、目录流 `Dir`、元数据 `Stat` | `std::fs::Fs` |
 | `std::utf8` | UTF-8 解码、编码、码点计数；严格校验、不分配 | `std::utf8::Utf8Ops` |

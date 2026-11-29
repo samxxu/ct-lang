@@ -5238,6 +5238,39 @@ container `v[i]` / `m[k]` remain read-only per §4.51 / §4.53. Sample:
 [test/ast/i2_index.sh](../test/ast/i2_index.sh),
 [test/ast/i2_index_write.sh](../test/ast/i2_index_write.sh), and `test/ast/errors/i2_*`.
 
+## 4.81 Host Mappings in the Built-in Layer and `CharStr` (LANG-33 / D-036, ct-ast Only)
+
+The built-in layer may carry one `.m.ct` type-host mapping unit, `core::CharStr`, which gives
+`char *` a set of zero-cost methods. Its loading and visibility follow the layer's provenance
+root (the directory `find_builtin` resolved), not import reachability.
+
+- **Loading**: `ct build` and `ct check` (through the build path) use nine fixed slots: the eight
+  `.h.ct` units plus `CharStr.m.ct`; a missing file is skipped. `ct compile` keeps eight slots and
+  never takes part in a single translation unit, so zero-import `char *` methods are promised for
+  `ct build` / `ct check` only.
+- **`import core::<Unit>`**: the importer directory and `-I` roots keep precedence; only when both
+  miss does the layer root answer, and only for a unit it has already loaded (an idempotent
+  import). A file present but not loaded is D036-2; a freestanding import is D036-3.
+- **Visibility and activation**: the mapping is visible to every unit, but its prologue and
+  `-I <layer>` reach a consumer only when that consumer resolved one of its bindings. An unused
+  mapping leaves the generated C, cc line and `--emit-map` byte-identical.
+- **Same host trait**: when the layer and a package bind the same host type and method, the layer
+  wins without an ambiguity error; loading the package unit prints one raw
+  `ctc: warning: ...`. The qualified form `std::str::CharStr::<m>(...)` still selects that trait.
+- **Methods**: `length()` is kept and `len()` is added; both return the NUL length (NULL -> 0).
+  The 31 existing methods keep their signatures and semantics; `print()` / `println()` are new and
+  write the NUL-terminated bytes.
+- **One C base**: `Str`, `String` and `CharStr` share `lib/core/Str.shim.h`
+  (`ct_str_len` / `ct_str_write` / `ct_str_println` / `ct_str_find_n` / `ct_str_compare_n`);
+  there is no `CharStr.shim.h`. `Str.print` writes by `len` (embedded NUL is data), while
+  `CharStr.print` stops at NUL. `println` always adds exactly one newline.
+- **Comparison**: `compare` / `str_compare` use unsigned bytes and return -1 / 0 / 1.
+- **Freestanding**: no layer is loaded; a `core::` import is D036-3 and a `char *` method with no
+  candidate is D036-6.
+
+Not included: a `CharStr` host type, implicit `char * <-> Str` conversion, `Map<char *>` key
+semantics, wide characters, vtable / ABI, or variadic methods and template interpolation.
+
 ## Appendix A: Historical Compiler Generations (Retired, for Reference Only)
 
 > **Reference only, not the current difference model.** Installation and building use only the two
