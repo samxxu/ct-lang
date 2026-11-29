@@ -165,3 +165,52 @@ lang30_print: OK
 3. **既有探针不只 `lang30_print.sh`。** `p65_regression` 的 D-032 空 shim 断言需按 D8 改为
    “有定义即允许”；`p85_corpus_sha.tsv` 与 `p88_metrics` 是生成 C 的 live pin，Str/String
    语料的文本随基座替换而变，已同批重算。行为仍由 check-ast 的 corpus-equivalence 逐程序运行。
+
+### 7.4 B1 补丁（D-036 D4.6，2026-11-29）
+
+**现象。** D-036 §6.1 夹具（`import std::str::CharStr;` + `"abc".length()`）在修复前
+`--emit-map` 出现两条 `char *` type-host 行：core `CharStr`（34 binding）与包
+`std_str_CharStr`（31 binding）；产物还复制了 `CharStr.shim.h` 并给 cc 行加了 std 的
+`-I`。D4.6 的“恰好 1 条 core 行”不成立。
+
+**修法。** `MapTable` 增 `shadowed`（有任一 binding 重叠）/ `used`（限定拼写选到），
+`MapBind` 增 `shadowed`（该 host key + method 被内置层覆盖）。加载包映射单元时置位：
+
+- 未限定派发只跳过被 shadowed 的 **binding**（解析预检、`EmitExpr` 选择、`TypeCheck`
+  返回类型、`ExprBinding` 转换）；包的独有方法仍可未限定调用（D4.5）。
+- `ct_map_plan_build` 跳过 shadowed binding；一行的 binding 全被 shadowed 时整行不出现
+  在 `--emit-map`。
+- `-I` / shim 复制 / prologue 在“该单元所有行都没有 live binding 且没有限定使用”时跳过。
+- 限定拼写 `std::str::CharStr::length(recv, ...)` 仍选到该行，并标 `used`，因此
+  prologue / `-I` / shim 全部保留（D4.4 逃生口，两份 shim 可同 TU）。
+
+**为什么不整行跳过未限定派发。** D4.3 的字面“跳过 shadowed 行”会连带废掉包映射的独有
+方法；既有 `examples/48_string_steps`（`text::text` 的 `split_once` 与 `len` 同行）
+会变成 unresolved。按 binding 跳过既保住 D4.5，又使同名的 `len` 仍走 core；该样例的
+生成 C 与修复前逐字节相同，只有 map JSON 少掉被 shadowed 的 `len` binding。
+
+**证据（原始输出）。**
+
+```console
+$ # 修复前（baseline e445405e 构建的 ct-ast）
+$ ct build --emit-c -I <std 0.20.0> --emit-map m.json ...   # §6.1 夹具
+rows=2  files=CharStr.shim.h,Str.shim.h,main.c
+FAIL lang33: D4.6 --emit-map: 2 'char *' type-host row(s), want exactly 1 (shadowed std row leaked)
+FAIL lang33: D4.6 qualified map JSON: 2 core row(s); the shadowed std row must stay out
+
+$ # 修复后
+rows=1  trait=CharStr  files=Str.shim.h,main.c
+ok   D4.6: --emit-map has exactly one core char* row; no std row, shim or root
+ok   D4.4/D4.6: qualified std spelling still selects the shadowed row
+lang33_charstr: OK
+```
+
+- 未使用映射零回归（同一 ct-ast 分别编 baseline 归档与 HEAD）：`plain` / `Vec` / `Str` /
+  零 import `char*` / 非重叠包映射五组夹具的生成 C、`--emit-map`、cc 行逐字节相同。
+- 门禁：`check-all` 8 道全绿（gate 8 `1796 passed, 0 failed, 7 skipped`）；
+  `check-warnings` 630 ok / 0 failed；`check-goldens-ast` 25/25；`check-seed` 两轮
+  逐字节；`check-docs` + `--selftest`、`tools/check.sh g1/g6/g8` 全绿。
+- 提交：`97f2ad45`（红，`test/ast/lang33_charstr.sh`）、`b77c52de`（编译器 + seed 同批）、
+  `7d4d14e1`（p88 live pin `99729→99868`）。
+- 未改 `lib/core` / std 包文件；未改版本号、未打 tag（D-036 D8：tag 前切片，不占 PATCH）。
+  issue `status` 仍为 `open`，`fixed`/`verified` 由 REV 复核后落。
