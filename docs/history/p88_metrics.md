@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101618 io_cap=2048
+     emitted_before=48223 emitted_after=101667 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -320,6 +320,9 @@
       写 `__elem_retain` / `__elem_release`，`Option<String>` 这类嵌套实例体移到
       命名单元；Emitter.h.ct 不变（1589），发射 C 101379 -> 101618 行（+239，
       仅编译器自身源码与新元素 glue 路径，切片清单仍为 76)
+     (LANG-36 S2 后复测：声明初始化 `N b = a` 纳入整结构守卫，与 `b = a` 同报
+      `E-LANG-001`；文案改为可执行的逐字段复制指引，`Diag.h.ct` 增一条映射，
+      发射 C 101618 -> 101667 行（+49，切片清单仍为 76)
 -->
 
 ## 1 切片清单

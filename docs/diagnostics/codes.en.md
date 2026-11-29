@@ -75,6 +75,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-LOWER-005 | error | SH-111 I2: a defer on the same edge is later than the release | v0.88.3+ (unreleased) | `error: lowering invariant I2: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-006 | error | SH-111 I3: an errdefer appears on a normal exit | v0.88.3+ (unreleased) | `error: lowering invariant I3: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-007 | error | SH-111 I4: a receiver temporary is missing or duplicated | v0.88.3+ (unreleased) | `error: lowering invariant I4: ...` | test/ast/p111_invariants.sh |
+| E-LANG-001 | error | LANG-36: a whole-struct copy (`b = a` or the declaration initialiser `N b = a`) would shallow-copy an owning `String` field; a `T` / `K` / `V`-position local inside a built-in `Vec` / `Map` instance is container glue and exempt | v1.2.0+ (unreleased) | `error: whole-struct assignment would shallow-copy its owning String field; copy each owning field explicitly (for example dst.s = src.s.copy())` | test/ast/lang36_s2.sh |
 | E-MEM-001 | error | REQ-MEM-2: a parameter not marked `borrow` is written to a global/field/container (call site) | v1.2.0+ (unreleased) | `error: call to 'put': parameter 'c' is stored outside the call (write at line 4); declare the parameter 'borrow'` | test/ast/errors/mem2_n1_write_global.ct |
 | E-IR-101 | error | TIR V1: an expression/declaration lacks a `TypeId`, or a type parameter escapes the template body (`v1.2.0+` unreleased) | v1.2.0+ (unreleased) | `error: TIR expression has no type id` | test/ir/run.sh |
 | E-IR-102 | error | TIR V2: illegal value category (assignment target / `++`/`--` / address-of requires a place) | v1.2.0+ (unreleased) | `error: assignment target is not a place` | test/ir/run.sh |
@@ -111,8 +112,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **47** wired-in codes across 9 domains
-   (PARSE 13, DRIVER 5, LOWER 6, IR 10, TYPE 2, TRAIT 2, NAME 1, MEM 7, LANG 1); existing
+4. **One batch at a time**: this table registers **48** wired-in codes across 9 domains
+   (PARSE 13, DRIVER 5, LOWER 6, IR 10, TYPE 2, TRAIT 2, NAME 1, MEM 7, LANG 2); existing
    diagnostics that are not mapped fall back to each domain's `999`, and new domains must not be
    invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

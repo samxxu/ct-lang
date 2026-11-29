@@ -70,6 +70,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-LOWER-005 | error | SH-111 I2：同一条边上 defer 晚于释放 | v0.88.3+（未发版） | `error: lowering invariant I2: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-006 | error | SH-111 I3：errdefer 出现在正常出口 | v0.88.3+（未发版） | `error: lowering invariant I3: ...` | test/ast/p111_invariants.sh |
 | E-LOWER-007 | error | SH-111 I4：接收者临时缺失或重名 | v0.88.3+（未发版） | `error: lowering invariant I4: ...` | test/ast/p111_invariants.sh |
+| E-LANG-001 | error | LANG-36：整结构拷贝（`b = a` 或声明初始化 `N b = a`）会浅拷贝 owning `String` 字段；内置 `Vec` / `Map` 实例体内的 `T` / `K` / `V` 位置局部是容器 glue 协议，除外 | v1.2.0+（未发版） | `error: whole-struct assignment would shallow-copy its owning String field; copy each owning field explicitly (for example dst.s = src.s.copy())` | test/ast/lang36_s2.sh |
 | E-MEM-001 | error | REQ-MEM-2：未标 `borrow` 的形参被写入全局/字段/容器（调用点） | v1.2.0+（未发版） | `error: call to 'put': parameter 'c' is stored outside the call (write at line 4); declare the parameter 'borrow'` | test/ast/errors/mem2_n1_write_global.ct |
 | E-IR-101 | error | TIR V1：表达式/声明缺 `TypeId`，或类型参数逃出模板体（`v1.2.0+` 未发版） | v1.2.0+（未发版） | `error: TIR expression has no type id` | test/ir/run.sh |
 | E-IR-102 | error | TIR V2：值类别不合法（赋值目标 / `++`/`--` / 取址要求 place） | v1.2.0+（未发版） | `error: assignment target is not a place` | test/ir/run.sh |
@@ -100,7 +101,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **47** 个已接入的码（PARSE 13、DRIVER 5、LOWER 6、IR 10、TYPE 2、TRAIT 2、NAME 1、MEM 7、LANG 1）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **48** 个已接入的码（PARSE 13、DRIVER 5、LOWER 6、IR 10、TYPE 2、TRAIT 2、NAME 1、MEM 7、LANG 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

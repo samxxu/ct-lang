@@ -373,6 +373,7 @@ int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter *, int);
 int backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
 int backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
+int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter *, int);
 int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
