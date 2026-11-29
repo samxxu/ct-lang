@@ -63,15 +63,27 @@ else
 fi
 
 # ---- 2. zero allocation in the emitted bodies -----------------------------
-if no_alloc "$tmp/prog.c" Str_print && grep -q 'fwrite' "$tmp/Str_print.body"; then
-    ok "Str_print: one fwrite, no malloc/free/cstr"
+# D-036 D6: the `Str` bodies call the shared base; `fwrite` / `fputc` moved to
+# the `ct_str_write` / `ct_str_println` definitions in `Str.shim.h`.
+if no_alloc "$tmp/prog.c" Str_print \
+        && grep -q 'ct_str_write' "$tmp/Str_print.body" \
+        && ! grep -q 'fwrite' "$tmp/Str_print.body"; then
+    ok "Str_print: ct_str_write, no fwrite / allocator"
 else
-    bad "Str_print body" "expected fwrite and no allocator"
+    bad "Str_print body" "expected ct_str_write and no fwrite/allocator"
 fi
-if no_alloc "$tmp/prog.c" Str_println && grep -q 'fputc' "$tmp/Str_println.body"; then
-    ok "Str_println: fputc newline, no malloc/free/cstr"
+if no_alloc "$tmp/prog.c" Str_println \
+        && grep -q 'ct_str_println' "$tmp/Str_println.body" \
+        && ! grep -q 'fputc' "$tmp/Str_println.body"; then
+    ok "Str_println: ct_str_println, no fputc / allocator"
 else
-    bad "Str_println body" "expected fputc and no allocator"
+    bad "Str_println body" "expected ct_str_println and no fputc/allocator"
+fi
+if grep -A6 '^static inline void ct_str_write' "$tmp/prog.c" | grep -q 'fwrite' \
+   && grep -A6 '^static inline void ct_str_println' "$tmp/prog.c" | grep -q 'fputc'; then
+    ok "shared base: ct_str_write defines fwrite, ct_str_println defines fputc"
+else
+    bad "shared base definitions" "fwrite/fputc are not at the ct_str_* definitions"
 fi
 
 # The forwarding pair forwards to the borrowed view (the compiler renders the

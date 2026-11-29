@@ -271,5 +271,57 @@ else
     bad "S2 idempotent" "the imported and zero-import products differ"
 fi
 
+# ---- S3: one C base, shared by Str / String / CharStr --------------------
+if ! grep -q '#include "Str.shim.h"' "$real/Str.h.ct"; then
+    bad "S3 Str base" "Str.h.ct does not include Str.shim.h"
+elif ! grep -q 'ct_str_write(self->ptr, self->len)' "$real/Str.h.ct" \
+     || ! grep -q 'ct_str_println(self->ptr, self->len)' "$real/Str.h.ct" \
+     || ! grep -q 'ct_str_find_n(self->ptr, self->len' "$real/Str.h.ct" \
+     || ! grep -q 'ct_str_compare_n(a.ptr, a.len, b.ptr, b.len)' "$real/Str.h.ct"; then
+    bad "S3 Str calls" "Str does not route print/println/find/compare through the base"
+else
+    ok "S3: Str includes and calls the shared ct_str_* base"
+fi
+build_real "$work/s3" 'int main(void)
+{
+    Str a = "a\x80";
+    Str b = "b";
+    Str s = "a\0b";
+    if (str_compare(a, b) != -1) return 1;
+    if (str_compare(b, a) != 1) return 2;
+    if (str_compare(a, a) != 0) return 3;
+    if ("a\0b".len() != 1) return 4;
+    if (s.len() != 3) return 5;
+    Str n = "bc";
+    if (s.byte_index_of_from(n, 2) != -1) return 6;
+    Str t = "abcabc";
+    if (t.byte_index_of_from(n, 2) != 4) return 7;
+    "a\0b".print();
+    "x".println();
+    s.print();
+    s.println();
+    return 0;
+}'
+if [ $? -ne 0 ]; then
+    bad "S3 shared-base build" "$(head -3 "$work/s3/stderr" | tr '\n' ' ')"
+elif ! "$cc" -std=c99 -I "$real" -I "$work/s3/out" "$work/s3/out"/*.c \
+        -o "$work/s3/a.out" 2>"$work/s3/cc.err"; then
+    bad "S3 shared-base cc" "$(head -3 "$work/s3/cc.err" | tr '\n' ' ')"
+else
+    "$work/s3/a.out" >"$work/s3/out.bin"; rc=$?
+    printf 'ax\na\0ba\0b\n' >"$work/s3/want.bin"
+    if [ "$rc" -ne 0 ]; then
+        bad "S3 shared-base run" "exit $rc"
+    elif ! cmp -s "$work/s3/want.bin" "$work/s3/out.bin"; then
+        bad "S3 byte semantics" "char* print is NUL-terminated, Str print is by len"
+    elif has "$work/s3/out/main.c" 'ct_str_print_cstr(' \
+         && grep -A6 '^static inline void ct_str_write' "$real/Str.shim.h" | grep -q 'fwrite' \
+         && grep -A6 '^static inline void ct_str_println' "$real/Str.shim.h" | grep -q 'fputc'; then
+        ok "S3: one base; char* is NUL-terminated, Str is by len; unsigned compare"
+    else
+        bad "S3 base definitions" "fwrite/fputc are not at the ct_str_* definitions"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang33_charstr: OK"
 exit "$fail"
