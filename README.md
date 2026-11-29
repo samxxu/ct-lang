@@ -66,7 +66,7 @@ int main(void)
 | 两档写法 | 轻量路径把方法挂在基础类型上；完整路径是字符串 → 工厂 → trait 对象 → 方法链 <!-- cap:paths --> |
 | trait、泛型与容器 | `trait` / `impl` / `use`、默认方法、接口值；泛型函数与 `T: Trait` 约束、泛型 struct / trait、单态化；`Vec` / `Map` / `Option` / `Result` <!-- cap:traits --> <!-- cap:generic-fn --> <!-- cap:generic-struct --> <!-- cap:generic-trait --> <!-- cap:containers --> <!-- cap:option-result --> |
 | 内存与参数 | `Drop` / `delete`、`own`、`defer` / `errdefer`、`borrow` + `Handback`、泄漏告警；`ref` / `out` 与 `T[]` 切片 <!-- cap:memory --> <!-- cap:params-slices --> |
-| 字符串 | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）、`core::CharStr` 是 `char *` 的宿主映射（NUL 终止、零 import）；`print()` / `println()` 三者共用一套变参透传实现 <!-- cap:strings --> |
+| 字符串 | `String` 拥有（引用计数，字面量 immortal）、`Str` 借用视图（零拷贝）、`core::CharStr` 是 `char *` 的宿主映射（NUL 终止、零 import）；`Str` / `String` 以 `{ptr,len}` 为契约，存储与字节 API 按 `len` 保留内嵌 `\0`；`print()` / `println()` 三族共用一套变参透传，均按 C 格式串在首个 `\0` 截断 <!-- cap:strings --> |
 | ADT 与单对象句柄 | `enum` 成员带负载即和类型，穷尽 `match` 与 S4–S6 模式；`Box<T>` + `new T { … }`、`b.f` 自动解引用 <!-- cap:adt --> <!-- cap:box --> |
 | 模块、映射与透传 | `namespace` / `import` / `pub` / 多文件 `ct build`；`map trait … for instance`、`.m.ct`、shim、`#ct-raw` <!-- cap:modules --> <!-- cap:mapping --> <!-- cap:passthrough --> |
 | 库与并发 | C ABI 静态库（`--lib`）、`atomic T` + `ct_atomic_*`、方法级 `pub`、`return err:` / `expr?` <!-- cap:abi --> <!-- cap:atomics --> <!-- cap:method-pub --> <!-- cap:return-err --> <!-- cap:try --> |
@@ -207,7 +207,7 @@ C 边界全局默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`
 | 位置 | 普通 Ct（默认） | C 边界（必须指针） |
 | --- | --- | --- |
 | 字符串 | `String` 拥有 / `Str` 借用，`print()` / `println()` | `char *` + `.cstr()` + `free` |
-| 字符串字面量 / `char *` | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；NUL 终止、按字节） | `printf` + `strlen`（C 边界） |
+| 字符串字面量 / `char *` | `"Hi".println()`、`s.len()`（`core::CharStr`，零 import；NUL 终止）；`Str` / `String` 的 `len` 保留内嵌 `\0`，但打印仍在首个 `\0` 截断 | `printf` + `strlen`（C 边界，到首个 `\0`） |
 | 堆单对象 | `Box<T>` + `new T { … }` + `.release()` | `malloc` / `free`，`own T *` |
 | 结构体字段 | `b.f`（`Box` 自动解引用） | `p->f`（C 结构体指针） |
 | 多返回值 | `ref` / `out` / `Result<T,E>` | 出参 `T *`（C ABI） |
