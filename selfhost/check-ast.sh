@@ -1169,6 +1169,16 @@ else
     bad "lang30/str-print" "$(cat "$work/lang30.out" "$work/lang30.err" | head -8)"
 fi
 
+# LANG-32 S1 / D-035 D1: a string literal in receiver position falls back to a
+# compile-time `Str` view only when no visible `char *` host offers the method,
+# so `ct compile` accepts `"hello".println()` while build/check keep D-036's
+# NUL-terminated `CharStr` semantics (`"a\0b".print()` stays one byte).
+if bash test/ast/lang32_r2.sh "$work/ct-ast" >"$work/lang32r2.out" 2>"$work/lang32r2.err"; then
+    ok "lang32/r2 literal receiver -> Str"
+else
+    bad "lang32/r2" "$(cat "$work/lang32r2.out" "$work/lang32r2.err" | head -12)"
+fi
+
 # SH-113: pin the built-in-unit liveness boundary (text scan + symbol scan);
 # group 6 records the known compile-mode lowercase-export miss rather than
 # hiding it. The liveness algorithm itself is unchanged.

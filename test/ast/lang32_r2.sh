@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+# LANG-32 S1 / D-035 D1: R2 -- a string literal in *receiver* position falls
+# back to a compile-time `Str` view, but only when no visible `char *` host
+# offers the method. `char *` wins wherever D-036 binds one, so the NUL
+# semantics of `CharStr` are never redefined.
+#
+# The claims this fixture pins (issue §5 S1, D-035 D1/D5/D6):
+#   1. `ct compile` accepts `"hello".println()` (no `char *` host in the single
+#      TU path) and the run writes the literal bytes;
+#   2. `ct build` keeps `char *` first: `"a\0b".print()` writes **one** byte and
+#      the product still calls `ct_str_print_cstr(`; `"abc".len()` /
+#      `"a\0b".len()` stay `ct_str_len` with NUL-terminated counts (1 for the
+#      embedded NUL, not 3);
+#   3. a plain `char *` variable is unchanged: `ct build` works through
+#      `CharStr`, `ct compile` keeps the historical `no method ... 'char *'`;
+#   4. the literal falls back to `Str` in `ct compile` too (`"abc".len()` is 3);
+#   5. no `Str` method and no `char *` binding -> D035-5, not a generic miss;
+#   6. freestanding: the layer is proven not loaded first, then a literal
+#      receiver reports D035-6 (second line);
+#   7. compile / build / check agree on exit code for the same source.
+#
+# Usage: bash test/ast/lang32_r2.sh <ct-ast>
+set -u
+CT=${1:?usage: lang32_r2.sh <ct-ast>}
+case "$CT" in /*) ;; *) CT=$(cd -- "$(dirname -- "$0")/../.." && pwd)/$CT ;; esac
+root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+cc=${CC:-cc}
+work=$(mktemp -d "${CT_SHORT_TMP:-${TMPDIR:-/tmp}}/lang32r2.XXXXXX") || exit 1
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+pass=0
+fail=0
+ok()  { pass=$((pass + 1)); printf 'ok   %s\n' "$1"; }
+bad() { fail=$((fail + 1)); printf 'FAIL lang32r2: %s%s\n' "$1" "${2:+: $2}" >&2; }
+
+# ct-ast resolves the built-in layer from the repository root, so every mode is
+# driven from there (the fixture sources stay in $work).
+compile() { # <src> <out.c> [extra flags...]
+    src=$1; outc=$2; shift 2
+    ( cd "$root" && "$CT" compile "$@" "$src" -o "$outc" )
+}
+build_emit() { # <src> <outdir>
+    mkdir -p "$2"
+    ( cd "$root" && "$CT" build --emit-c "$1" -o "$2" )
+}
+cc_run() { # <c-file> <bin> <out>; 0 when cc and the run both succeed
+    "$cc" -Wall -Wextra -std=c99 -I "$(dirname "$1")" "$1" -o "$2" 2>"$2.cc" || return 1
+    [ -s "$2.cc" ] && return 2
+    "$2" >"$3" 2>"$3.err"
+}
+cc_mod_run() { # <moddir> <bin> <out>; build mode emits one .c per unit
+    "$cc" -Wall -Wextra -std=c99 -I "$1" "$1"/*.c -o "$2" 2>"$2.cc" || return 1
+    [ -s "$2.cc" ] && return 2
+    "$2" >"$3" 2>"$3.err"
+}
+
+# ---------------------------------------------------------------------------
+# 1. `ct compile`: the literal receiver falls back to `Str`
+# ---------------------------------------------------------------------------
+cat >"$work/hello.ct" <<'CT'
+int main(void) {
+    "hello".println();
+    return 0;
+}
+CT
+if ! compile "$work/hello.ct" "$work/hello.c" >"$work/hello.log" 2>&1; then
+    bad "ct compile literal println" "$(head -2 "$work/hello.log")"
+elif ! cc_run "$work/hello.c" "$work/hello.bin" "$work/hello.out"; then
+    bad "compile product" "$(head -2 "$work/hello.bin.cc" 2>/dev/null)"
+elif ! printf 'hello\n' | cmp -s - "$work/hello.out"; then
+    bad "compile run output" "$(od -An -c "$work/hello.out" | head -2 | tr '\n' ' ')"
+else
+    ok "ct compile: literal println -> Str view (hello\\n)"
+fi
+# D1.4: the emitted view takes its length from `sizeof`, never `strlen`.
+if [ -f "$work/hello.c" ]; then
+    if grep -q 'strlen' "$work/hello.c"; then
+        bad "emitted view" "the product calls strlen"
+    elif grep -q 'Str_println(&((struct Str)' "$work/hello.c"; then
+        ok "emitted view: Str_println(&((struct Str){ ... sizeof ... }))"
+    else
+        bad "emitted view" "no address-taken Str view next to Str_println"
+    fi
+fi
+
+# `Str` methods that `char *` never had are reachable from the literal too.
+cat >"$work/len.ct" <<'CT'
+int main(void) {
+    int n = "abc".len();
+    printf("%d\n", n);
+    return 0;
+}
+CT
+if compile "$work/len.ct" "$work/len.c" >"$work/len.log" 2>&1 \
+   && cc_run "$work/len.c" "$work/len.bin" "$work/len.out" \
+   && printf '3\n' | cmp -s - "$work/len.out"; then
+    ok "ct compile: \"abc\".len() -> 3 (Str.len, not a char* miss)"
+else
+    bad "ct compile Str-only method" "$(head -2 "$work/len.log" 2>/dev/null)$(od -An -c "$work/len.out" 2>/dev/null | head -1)"
+fi
+
+# ---------------------------------------------------------------------------
+# 2./3. `ct build`: `char *` stays first (D-036 D4.1 regression)
+# ---------------------------------------------------------------------------
+cat >"$work/bytes.ct" <<'CT'
+int main(void) {
+    "a\0b".print();
+    printf(" %d\n", "a\0b".len());
+    return 0;
+}
+CT
+rm -rf "$work/bytes.mod"
+if ! build_emit "$work/bytes.ct" "$work/bytes.mod" >"$work/bytes.log" 2>&1; then
+    bad "ct build (char* priority)" "$(head -2 "$work/bytes.log")"
+else
+    if grep -rq 'ct_str_print_cstr(' "$work/bytes.mod"; then
+        ok "build product keeps ct_str_print_cstr( (char* candidate wins)"
+    else
+        bad "build product" "ct_str_print_cstr( is gone: the literal no longer uses CharStr"
+    fi
+    if grep -rq 'ct_str_len(' "$work/bytes.mod"; then
+        ok "build product keeps ct_str_len( for \"a\\0b\".len()"
+    else
+        bad "build product" "ct_str_len( is gone"
+    fi
+    if cc_mod_run "$work/bytes.mod" "$work/bytes.bin" "$work/bytes.out" \
+       && printf 'a 1\n' | cmp -s - "$work/bytes.out"; then
+        ok "build run: \"a\\0b\" is one byte and len is 1 (NUL semantics intact)"
+    else
+        bad "build run" "$(od -An -c "$work/bytes.out" 2>/dev/null | head -2 | tr '\n' ' ')"
+    fi
+fi
+
+# A plain `char *` variable never converts to `Str`.
+cat >"$work/cvar.ct" <<'CT'
+int main(void) {
+    char *p = "hello";
+    p.println();
+    return 0;
+}
+CT
+if ! build_emit "$work/cvar.ct" "$work/cvar.mod" >"$work/cvar.log" 2>&1; then
+    bad "ct build char* variable" "$(head -2 "$work/cvar.log")"
+elif cc_mod_run "$work/cvar.mod" "$work/cvar.bin" "$work/cvar.out" \
+     && printf 'hello\n' | cmp -s - "$work/cvar.out"; then
+    ok "char* variable: unchanged in build mode (CharStr)"
+else
+    bad "char* variable build run" "$(od -An -c "$work/cvar.out" 2>/dev/null | head -1)"
+fi
+if compile "$work/cvar.ct" "$work/cvar.c" >"$work/cvar.clog" 2>&1; then
+    bad "char* variable compile" "the variable was converted to Str"
+elif grep -qF "no method 'println' for type 'char *'" "$work/cvar.clog"; then
+    ok "char* variable: compile mode keeps the historical 'char *' miss"
+else
+    bad "char* variable compile text" "$(head -2 "$work/cvar.clog")"
+fi
+
+# ---------------------------------------------------------------------------
+# 4. compile-mode `Str` semantics for an embedded NUL (D5 documents the split)
+# ---------------------------------------------------------------------------
+cat >"$work/cnul.ct" <<'CT'
+int main(void) {
+    "a\0b".print();
+    return 0;
+}
+CT
+if compile "$work/cnul.ct" "$work/cnul.c" >"$work/cnul.log" 2>&1 \
+   && cc_run "$work/cnul.c" "$work/cnul.bin" "$work/cnul.out" \
+   && printf 'a\0b' | cmp -s - "$work/cnul.out"; then
+    ok "ct compile: no CharStr -> Str len semantics (two bytes, documented)"
+else
+    bad "ct compile embedded NUL" "$(od -An -c "$work/cnul.out" 2>/dev/null | head -2 | tr '\n' ' ')"
+fi
+
+# ---------------------------------------------------------------------------
+# 5. `Str` present, no such method, no `char *` binding -> D035-5
+# ---------------------------------------------------------------------------
+cat >"$work/miss.ct" <<'CT'
+int main(void) {
+    "x".nope();
+    return 0;
+}
+CT
+if compile "$work/miss.ct" "$work/miss.c" >"$work/miss.log" 2>&1; then
+    bad "D035-5" "a literal receiver with no host method compiled"
+elif grep -qF "no method 'nope' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first" "$work/miss.log"; then
+    ok "D035-5: no Str method and no char* binding names the bind-first fix"
+else
+    bad "D035-5 text" "$(head -2 "$work/miss.log")"
+fi
+
+# ---------------------------------------------------------------------------
+# 6. freestanding: layer not loaded, then D035-6
+# ---------------------------------------------------------------------------
+cat >"$work/fsprobe.ct" <<'CT'
+int main(void) {
+    Str s = "x";
+    s.println();
+    return 0;
+}
+CT
+if compile "$work/fsprobe.ct" "$work/fsprobe.c" --freestanding >"$work/fsprobe.log" 2>&1; then
+    bad "freestanding layer probe" "the built-in Str impl resolved under --freestanding"
+elif grep -qF "no method 'println' for type 'Str'" "$work/fsprobe.log"; then
+    ok "freestanding: the built-in layer is not loaded (probed before D035-6)"
+else
+    bad "freestanding layer probe text" "$(head -2 "$work/fsprobe.log")"
+fi
+cat >"$work/fslit.ct" <<'CT'
+int main(void) {
+    "x".println();
+    return 0;
+}
+CT
+if compile "$work/fslit.ct" "$work/fslit.c" --freestanding >"$work/fslit.log" 2>&1; then
+    bad "D035-6 freestanding" "a literal receiver compiled under --freestanding"
+elif grep -qF "a string literal receiver needs the built-in 'Str' view; it is not available in a freestanding build" "$work/fslit.log"; then
+    ok "D035-6 (second line): freestanding literal receiver names the missing view"
+else
+    bad "D035-6 text" "$(head -2 "$work/fslit.log")"
+fi
+
+# ---------------------------------------------------------------------------
+# 7. compile / build / check agree on exit code (D5)
+# ---------------------------------------------------------------------------
+cre=0; bre=0; kre=0
+compile "$work/hello.ct" "$work/hello2.c" >/dev/null 2>&1 || cre=$?
+build_emit "$work/hello.ct" "$work/hello2.mod" >/dev/null 2>&1 || bre=$?
+( cd "$root" && "$CT" check "$work/hello.ct" ) >/dev/null 2>&1 || kre=$?
+if [ "$cre" -eq 0 ] && [ "$bre" -eq 0 ] && [ "$kre" -eq 0 ]; then
+    ok "compile / build / check: the same literal receiver is accepted in all three"
+else
+    bad "mode agreement" "compile=$cre build=$bre check=$kre"
+fi
+
+[ "$fail" -eq 0 ] && echo "lang32_r2: OK ($pass checks)"
+exit "$fail"
