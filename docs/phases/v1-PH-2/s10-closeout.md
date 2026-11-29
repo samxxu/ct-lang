@@ -199,6 +199,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-24 | **DOC-109**：文档样例改用现行 std 0.20.0 API（旧名清零） | **已完成**（`verified`；`747d2d9f` + `e3ffbe71`，EDITOR `ad48afa1`，REV 二审见 [报告](../../reviews/2026-11-30-doc-109-111-rev.md)） | DEV → REV → EDITOR | 无 | [DOC-109](../../../issues/docs/doc-109-stale-std-api-in-samples.md) |
 | Q-25 | **DOC-110**：README/spec 的 LANG-33 事实同步（首屏、§3、§8、改名表） | **已完成**（`verified`；`1b875b6a` + T2b `6c8fac1a`，EDITOR `c87df250`） | DEV → REV → EDITOR | LANG-33 `verified` | [DOC-110](../../../issues/docs/doc-110-readme-lang33-fact-sync.md) |
 | Q-26 | **DOC-111**：英文镜像 `print`/`println` 语义同步（LANG-35 / S1a） | **已完成**（`89aa6c34` 落地、REV verified；台账转 `superseded`，后续英文全量重译由 [DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接） | DEV → REV | LANG-35 §7.10 F4 | [DOC-111](../../../issues/docs/doc-111-english-print-semantics-sync.md) |
+| Q-27 | **LANG-36**：含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报） | 待开（**tag 前置**，所有者 2026-11-30 裁定进 1.2） | ARCH 定 move 口径 → DEV → REV | SH-102 口径；阻断 LANG-28 验收第 1 条 | [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -357,7 +358,8 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C17 | 文档样例中的旧 std API（`checkEqInt` / `readFile` / `codepointCount` / `toLower` / `toInt` / `nowMs`）：**DOC-109** | ✅ | DEV / REV / EDITOR | `747d2d9f` 改名 + `e3ffbe71` 修 REV 未过项（Test / native OO 块可编译、`lowercase` 写 `out`、design 宿主表述、wave1 `now_ms`）；REV 二审 **verified**（[报告](../../reviews/2026-11-30-doc-109-111-rev.md)），EDITOR 落状态 `ad48afa1` |
 | C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
 | C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | ✅ | DEV / REV | `89aa6c34` 已改 `language-spec.en.md` / `tutorial.en.md`，REV **verified**（同 C17 报告）；台账随后按英文全量重译计划规范为 `superseded`（[DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接），内容已落地 |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `cebf79e9…`（2,219,813 B，13 个 lib/core 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/模板 `%s`/`Str "50%"` 通过 |
+| C20 | 含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报）：**LANG-36** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-30 裁定 **进 1.2、tag 前完成**（“这本来就是原先的欠账”，SH-102 / LANG-28 的支持面）；现状：`Vec<Node>` / `Map<String,Node>` 仅声明即编译失败（泛型体内两处整结构赋值误命中守卫），且 `N b = a;` 漏报（ASan use-after-free）；见 [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) / [提案评估](../../reviews/2026-11-30-aggregate-containers-proposal-eval.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | `cebf79e9…`（2,219,813 B）只对 C20 之前的树有效；C20 会改 `lib/core` 或编译器，落地后须重出并复跑 podman 冒烟（顺序见卡 §6） |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
@@ -366,7 +368,8 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 C16 含 S1a 长串阈值 32 KB 与 J8，REV 复审 `check-all: OK (8 hard gates green)`）；
 C18（DOC-110）、C19（DOC-111，内容已落地并复核，台账转 `superseded` 由 DOC-116 承接）已闭；
 C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
-唯一剩余为 **D3（所有者手工 annotated tag + release）**；D1 已完成（`cebf79e9…`）；
+硬阻塞为 **C20（LANG-36，聚合体元素：误报 + 声明初始化漏报，所有者裁定进 1.2）**、
+**D1（C20 落地后重出 dist）**、**D3（所有者手工 annotated tag + release）**；
 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。

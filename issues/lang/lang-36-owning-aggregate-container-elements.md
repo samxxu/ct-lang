@@ -9,7 +9,7 @@
 | 依据 | [提案评估](../../docs/reviews/2026-11-30-aggregate-containers-proposal-eval.md)（本仓独立复现 + ASan）；[SH-102](../selfhost/sh102-p80-auto-retain-not-implemented.md) 的“泛型实例里 `T` 位置局部按容器 glue 协议处理” |
 | 状态 | open |
 | 负责人 | ARCH（定 move 口径）→ DEV（实现）→ REV（复核） |
-| 交付窗口 | **v1.3.0（v1-PH-3）**；不进 v1.2.0（tag 前窗口已收口，改编译器要重跑 8 门 + seed + goldens + 重出 dist） |
+| 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定：“不要排期到 1.3，在 1.2 中完成。这本来就是原先的欠账。” 落地代价：编译器 / seed 重生成、8 门 + seed + goldens、`p85` / `p88` 重钉、dist 重出（D1 重新打开） |
 | 关联 | [LANG-28](lang-28-json-tree-b.md) 验收第 1 条（`Vec<JsonNode>` / `Map<String,JsonNode>` 可编译）当前不满足；`D-013` / `D-015` 的所有权口径不改 |
 
 ## 1 问题（两半同源）
@@ -105,4 +105,13 @@ int main(void) {
 - 提案评估：[2026-11-30-aggregate-containers-proposal-eval.md](../../docs/reviews/2026-11-30-aggregate-containers-proposal-eval.md)；
 - 口径：[SH-102](../selfhost/sh102-p80-auto-retain-not-implemented.md)、`D-013`、`D-015`；
 - 阻断面：[LANG-28](lang-28-json-tree-b.md)；
-- 文档侧：[DOC-117](../docs/doc-117-map-entry-by-index-docs.md)（`Map.entry(i)` 的公开说明）。
+- 文档侧：[DOC-117](../docs/doc-117-map-entry-by-index-docs.md)（`Map.entry(i)` 的公开说明，已 `verified`）。
+
+## 6 窗口与顺序（v1.2.0 tag 前）
+
+`S1 误报` → `S2 漏报` → `S3 夹具/文档` → 全门禁（J8）→ **重出 dist（D1 重开）** → 所有者手工 tag（D3）。
+
+- 本卡落地会改 `lib/core`（若选库内方案）或编译器（若选守卫方案），两种都会使现有 dist
+  `cebf79e9…` 失效，D1 必须在本卡之后再跑一次；
+- 若采用编译器方案，`bootstrap/` 与 `p85` / `p88` pin 必须同批重生成，收口口径沿用 LANG-35 §7.6；
+- 本卡不改 v1.2.0 版本号、不改 D-013 / D-015、不改用户别名硬错。

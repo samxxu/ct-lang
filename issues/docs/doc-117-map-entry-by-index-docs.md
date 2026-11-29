@@ -8,7 +8,7 @@
 | 依据 | [提案评估](../../docs/reviews/2026-11-30-aggregate-containers-proposal-eval.md) §3；`lib/core/Vec.h.ct:684` 已实现 |
 | 状态 | verified |
 | 负责人 | DEV（文档）；REV（复核）；EDITOR（签收） |
-| 交付窗口 | v1.2.x 文档批次，或与 [LANG-36](../lang/lang-36-owning-aggregate-container-elements.md) 同批（v1.3.0）；不阻塞 v1.2.0 tag |
+| 交付窗口 | v1.2.0（已由 `e8c3c013` 落地、REV `verified`，随 tag 发布） |
 | 处置证据 | 实现 `e8c3c013`（`docs(DOC-117): Map.entry(i) 公开语义与最小示例`，只改 `docs/language-spec.md`、`lib/core/README.md`、`lib/core/README.en.md`，+15/−0）；复核报告 [2026-11-30-doc-117-rev.md](../../docs/reviews/2026-11-30-doc-117-rev.md)（REV，非作者，`df9c66ce`，判 DOC-117 `verified`，未过项 0，非阻断观察 5 条）；门禁末行 `check-docs` / `--selftest` / `g1` / `g6` 均 OK（原文见 §5.2）；EDITOR 签收 2026-11-30（非作者，只落状态与证据） |
 | 关联 | 提案 A 项的编译器阻断见 LANG-36；本条只处理 B 项的文档面 |
 

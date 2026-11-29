@@ -7,7 +7,8 @@
 > 结论先行：**A 成立且比提案描述更严重（只要写出 `Vec<Node>` / `Map<K,Node>` 就编译失败，
 > 与 `push` / 返回 / 调用点无关）；B 不成立（`Map.entry(i)` 已存在且是 O(1)），真正缺的是文档与
 > 可发现性**。同一守卫还有反向漏洞：`N b = a;` 声明初始化绕过硬错，ASan 实测 use-after-free。
-> 处置：A + 反向漏洞并作 **LANG-36**（P1，v1.3.0）；B 转 **DOC-117**（P2，文档批次）。
+> 处置：A + 反向漏洞并作 **LANG-36**（P1，**v1.2.0 tag 前**，所有者 2026-11-30 裁定为原欠账）；
+> B 转 **DOC-117**（P2，已 `verified`）。
 > 提案作者无需改稿；编号与排期由本仓决定。
 
 ## 1 A 项复核（聚合体元素）
@@ -121,11 +122,12 @@ String（`ct_str_live_count()`：1）。后者不是聚合体特有：临时句�
 
 | 项 | 判定 | 处置 |
 | --- | --- | --- |
-| A 聚合体元素 | **成立，P1**；比提案描述更广（声明即失败、`Vec<Option<String>>` 中招、阻断 LANG-28 验收） | [LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)，v1.3.0 |
+| A 聚合体元素 | **成立，P1**；比提案描述更广（声明即失败、`Vec<Option<String>>` 中招、阻断 LANG-28 验收） | [LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)，**v1.2.0 tag 前** |
 | A′ 声明初始化漏报 | **成立，P1**（ASan use-after-free） | 并入 LANG-36 第二半判据 |
-| B Map 按下标 | **不成立**（`entry(i)` 已存在） | [DOC-117](../../issues/docs/doc-117-map-entry-by-index-docs.md)，文档批次 |
+| B Map 按下标 | **不成立**（`entry(i)` 已存在） | [DOC-117](../../issues/docs/doc-117-map-entry-by-index-docs.md)，已 `verified` |
 | 临时实参泄漏 | 既有、非本提案 | 观察项，暂不立卡 |
 
-排期口径：v1.2.0 刚完成 C16/C17/C18/C19 收口、dist 待重出、tag 待所有者手工打；LANG-36 要动
-编译器与 seed，**不进 v1.2.0**，排 `v1-PH-3`（v1.3.0）。若所有者要求提前，须重跑 8 门 + seed +
-goldens + 重出 dist，成本与 C16 同量级。DOC-117 可随 v1.2.x 文档批次，或在 LANG-36 同批。
+排期口径（所有者 2026-11-30 裁定）：**LANG-36 进 v1.2.0，tag 前完成**——“这本来就是原先的欠账”
+（SH-102 / LANG-28 的支持面）。顺序：S1 → S2 → S3 → 8 门 + seed + goldens → `p85`/`p88` 重钉 →
+**dist 重出（D1 重开，现有 `cebf79e9…` 作废）** → 所有者手工 tag（D3）。DOC-117 已在 v1.2.0
+批次内 `verified`，不再另排。
