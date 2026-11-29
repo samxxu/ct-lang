@@ -6,7 +6,7 @@
 | 定性 | 文档缺陷（英文镜像仍是 LANG-30 口径，与已 `verified` 的 LANG-35 相反） |
 | 严重度 | **P1**（英文读者照抄会得到相反结论：EN 写“按 `len` 写全字节、`a\0b` 写 3 字节”，中文规范已是“格式串、首个 `\0` 截断”） |
 | 依据 | [LANG-35](../lang/lang-35-unified-variadic-print.md) §7.10 F4（REV rev3 登记，建议另立 DOC）；LANG-35 已 `verified` |
-| 状态 | open |
+| 状态 | superseded（由 [DOC-116](doc-116-english-full-retranslation.md) 承接） |
 | 负责人 | DEV（英译改写）；REV（复核） |
 | 交付窗口 | v1.2.0 tag 前若时间允许；否则随 v1.2.x 文档批次（英文镜像为 informative，AGENTS §0.4） |
 | 处置证据 | — |
@@ -48,3 +48,7 @@
 - [DOC-110](doc-110-readme-lang33-fact-sync.md) §6.1（两族语义，勿混写）；
 - [DOC-107](doc-107-english-docs-reference-backlog.md)（EN-3 / S5 的 `language-spec.en.md` 基线）；
 - 收口表：队列 Q-26（不阻塞 tag，所有者可裁量批次）。
+
+## 5 承接
+
+所有者 2026-11-30：英文版不逐条同步；本条的 `print`/`println` 英文修正并入 [DOC-116](doc-116-english-full-retranslation.md) 的中文定稿后全文重译。
