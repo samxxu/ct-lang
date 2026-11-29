@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1588 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=99729 io_cap=2048
+     emitted_before=48223 emitted_after=99868 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -310,6 +310,11 @@
       `CharStr.m.ct` 进内置层第九槽；Emitter.h.ct 1587 -> 1588（槽位注释），
       发射 C 99441 -> 99719 行——只随 Str/String 语料的生成 C 增长，切片清单
       仍为 76、判别式仍各读 1 次。)
+     (LANG-33 B1 后复测：`MapTable` 增 `shadowed` / `used`，包映射与内置层
+      同 host key + 同方法重叠时置位；未限定派发、`--emit-map`、`-I` 与
+      shim 复制跳过 shadowed，限定拼写仍可选到。发射 C 99729 -> 99868 行
+      （+139，仅编译器自身源码增长；与层绑定无关的程序 C/cc/map 逐字节
+      不变），切片清单仍为 76、判别式仍各读 1 次。)
 -->
 
 ## 1 切片清单
