@@ -149,6 +149,34 @@ C 核心透传，但函数式宏、strict C 边界的直接 #include 等不承�
 
 **结论**：口号可以用，但必须“口号 + 一句定义”成对出现；不能把口号当成完整开篇。
 
+### 1.7 对 “A modern C way, a better C way” 的评估
+
+**结论：不建议用这个替代 “Modern C, still C.”。** 它的问题比原口号更多：
+
+| 维度 | 问题 |
+| --- | --- |
+| 语法/节奏 | `A modern C way` 少了介词/动词，像半句；`a better C way` 与前半句不平行（一个说现代，一个说更好） |
+| 语义 | “a better C way” 是主观比较，容易被读成“比 C 更好 / 替代 C”，与 Ct 保留 C ABI、渐进接入的定位相冲突 |
+| 范围 | 仍然没有说 trait/泛型/ADT/String/所有权/错误，也没有说“编译成普通 C” |
+| 风险 | 对 C 用户，“better C” 有贬低意味；对一个建立在 C 之上、明确不称 C 超集的项目，这句话会把关系讲反 |
+| 记忆点 | 两句都像广告词，但没有 “still C” 那种“保留 C 生态”的清晰对照 |
+
+如果确实想用 “way”，更自然的写法是：
+
+- `A modern way to write C.`——语法通顺，但仍需下一句解释 Ct 是什么；
+- `Modern abstractions, plain C.`——最精确，直接说“现代抽象 + 普通 C”；
+- `C with traits, compiled back to C.`——最准确，但更长，适合副标题而非口号。
+
+**推荐排序：**
+
+1. `Modern C, still C.`（品牌句）+ 一句定义；
+2. `Modern abstractions, plain C.`（更精确的替代）；
+3. `A modern way to write C.`（如果一定要用 way）；
+4. `A modern C way, a better C way`（不建议）。
+
+关键不是“哪个更燃”，而是口号必须让读者知道三点：**Ct 给现代抽象、产物仍是普通 C、保留 C ABI**。
+“better C”没有增加信息，只增加了争论。
+
 ## 2. P1：Hello World 还没用上 core `CharStr`
 
 当前首屏：
