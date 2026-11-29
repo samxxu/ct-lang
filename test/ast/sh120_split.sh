@@ -82,19 +82,19 @@ else
     bad "load order does not name the four units: $order"
 fi
 
-# ---- 3. eight built-in slots ----------------------------------------------
-if grep -q 'builtin_units\[8\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
-   && grep -q 'builtin_live\[8\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
-   && grep -rq 'builtins\[8\]' "$root/selfhost/ct-ast/backend/emit"; then
-    ok "builtin layer: Module/Driver/Emitter use eight slots"
+# ---- 3. built-in slots (D-036 S1: build/check nine, compile eight) --------
+if grep -q 'builtin_units\[9\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
+   && grep -q 'builtin_live\[9\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
+   && grep -rq 'builtins\[9\]' "$root/selfhost/ct-ast/backend/emit"; then
+    ok "builtin layer: Module/Emitter use nine slots"
 else
-    bad "a built-in slot table is not eight entries"
+    bad "a build-mode built-in slot table is not nine entries"
 fi
-if grep -q 'bi < 8' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
+if grep -q 'bi < 9' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
    && grep -q 'bi < 8' "$root/selfhost/ct-ast/tool/driver/Driver.h.ct"; then
-    ok "builtin layer: both drivers load eight units"
+    ok "builtin layer: build loads nine units, compile keeps eight"
 else
-    bad "a driver still loads five units"
+    bad "the driver slot counts do not match D-036 D1"
 fi
 # SH-125 F2: the two raw-field guards name the string units by leaf through the
 # layer's provenance marker (`in_layer_file`), not by a `lib/core/...` path

@@ -1199,6 +1199,17 @@ else
     bad "sh125/f2" "$(cat "$work/sh125f2.out" "$work/sh125f2.err" | head -12)"
 fi
 
+# LANG-33 / D-036: the built-in layer may carry its own `.m.ct` mapping unit
+# (slot 8), `import core::<Unit>` is idempotent, an overlapping package map
+# loses to the layer, an unused mapping stays byte-invisible, and
+# `--freestanding` loads no layer. S1 uses a synthetic layer; S2/S3 add the
+# real `CharStr`.
+if bash test/ast/lang33_charstr.sh "$work/ct-ast" >"$work/lang33.out" 2>"$work/lang33.err"; then
+    ok "lang33/charstr built-in mapping unit"
+else
+    bad "lang33/charstr" "$(cat "$work/lang33.out" "$work/lang33.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
