@@ -107,75 +107,42 @@ Ct 不试图消除 C 的边界，只是把日常抽象、字符串、所有权�
 **开篇保持现在的“大小”，只换内容：把实现摘要换成“痛点一句话 + Ct 一句话”。**
 **详细解析放到 §1，不放在 title 下面。** 这样既不打散首屏节奏，也不会让 README 为了讲清楚而变成长文。
 
-### 1.5 口号 “Modern C, still C.” 的评估
+### 1.5 Battle 结果：B 条件接受，不再把 A 排第一
 
-**作为副标题/口号：合适，8/10。** 它短、对称、有记忆点，准确传达了“现代抽象 + 仍是 C 生态”的定位；
-放在 `# Ct — C with Traits` 下方，比一上来写 `source-to-source` 更有吸引力。
+口号问题已经过独立 battle，结论是：
 
-**作为开篇第一句、且没有下一句限定：不够合适，5/10。** 风险有三个：
+- [battle/readme-tagline-1/verdict.md](../../battle/readme-tagline-1/verdict.md)
+- `verdict: modified` — **B `A modern way to write C.` 条件接受**；
+- A `Modern C, still C.` 因 J-1 不成立（“Modern C”新标准歧义 + “still C”超集暗示）；
+- C `Modern abstractions, plain C.` 因 J-3 不成立（自带压缩定义，抢了定义句的活）；
+- D 无口号，因 J-3 不成立（首屏重新变回实现摘要）。
 
-1. **“Modern C”已有歧义**：C11/C17/C23 也被称为 modern C，读者可能以为这是新的 C 标准；
-2. **“still C”容易被读成 C 超集/源码全兼容**：但 Ct v1.0 起明确不承诺 C 全集，strict 边界下
-   `#include`、函数式宏都不接受；
-3. **口号不等于价值主张**：它没有说 trait/泛型/ADT/String/所有权/错误这些 Ct 具体给了什么，
-   也没有说“编译成普通 C、保留 ABI、渐进接入”。
+B 的胜点不是“更燃”，而是：
 
-### 1.6 建议的用法
+- 它把 `modern` 放在 **way** 上，不评价 C 本身；
+- C 在宾语位：是“多一种写法”，不是“另一个 C / 更好的 C”；
+- 它把定义的位置让给下一句，符合“口号 + 一句定义”的首屏分工。
 
-保留口号，但让它当“钩子”，下一句立刻给出定义：
+### 1.6 落地条件：CB-1…CB-5
+
+B 必须与定义句成对使用，否则不成立：
+
+1. **CB-1**：口号与定义句相邻，不能拆开；
+2. **CB-2**：定义句同时写 `.ct` 源文件与“普通 C”；
+3. **CB-3**：禁止把 B 单独用在 About、包描述、单行幻灯片等没有定义句的地方；
+4. **CB-4**：不能删除 `README.md:242` 的“不超集”与 `ct-compat` 说明；
+5. **CB-5**：中英两份 README 同改；中文侧保留英文品牌句，不单独直译。
+
+**落地文案：**
 
 ```text
-> **Modern C, still C.**
+> **A modern way to write C.**
 
-Ct 把 trait / impl、泛型、ADT / match、String / Str、所有权句柄与 Result / ? 
-带到 C 上，再编译成可读的普通 C；保留 C ABI，可渐进接入，不引入托管运行时。
+Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? 写 `.ct` 源文件，
+再编译成可读的普通 C；保留 C ABI，可从一个文件渐进接入。
 ```
 
-然后 §1.2 或 §8 明确：
-
-```text
-“still C” 指 C ABI、C 生态和生成物仍是普通 C，不表示 C 超集；
-C 核心透传，但函数式宏、strict C 边界的直接 #include 等不承诺。
-```
-
-如果不想在首屏出现“不是超集”的限定，至少要把口号放在**副标题**而不是**第一句定义**，
-让紧随其后的定义句承担“不是 C 超集”的澄清；不要把口号单独留在首屏。
-
-备选口号（更精确但不如原句有记忆点）：
-
-- `Modern abstractions, plain C.`——直接说“抽象 + 普通 C”；
-- `C with traits, compiled back to C.`——更准确，但更长；
-- `Modern C, still C.` 保留为 brand line，定义句补足事实。
-
-**结论**：口号可以用，但必须“口号 + 一句定义”成对出现；不能把口号当成完整开篇。
-
-### 1.7 对 “A modern C way, a better C way” 的评估
-
-**结论：不建议用这个替代 “Modern C, still C.”。** 它的问题比原口号更多：
-
-| 维度 | 问题 |
-| --- | --- |
-| 语法/节奏 | `A modern C way` 少了介词/动词，像半句；`a better C way` 与前半句不平行（一个说现代，一个说更好） |
-| 语义 | “a better C way” 是主观比较，容易被读成“比 C 更好 / 替代 C”，与 Ct 保留 C ABI、渐进接入的定位相冲突 |
-| 范围 | 仍然没有说 trait/泛型/ADT/String/所有权/错误，也没有说“编译成普通 C” |
-| 风险 | 对 C 用户，“better C” 有贬低意味；对一个建立在 C 之上、明确不称 C 超集的项目，这句话会把关系讲反 |
-| 记忆点 | 两句都像广告词，但没有 “still C” 那种“保留 C 生态”的清晰对照 |
-
-如果确实想用 “way”，更自然的写法是：
-
-- `A modern way to write C.`——语法通顺，但仍需下一句解释 Ct 是什么；
-- `Modern abstractions, plain C.`——最精确，直接说“现代抽象 + 普通 C”；
-- `C with traits, compiled back to C.`——最准确，但更长，适合副标题而非口号。
-
-**推荐排序：**
-
-1. `Modern C, still C.`（品牌句）+ 一句定义；
-2. `Modern abstractions, plain C.`（更精确的替代）；
-3. `A modern way to write C.`（如果一定要用 way）；
-4. `A modern C way, a better C way`（不建议）。
-
-关键不是“哪个更燃”，而是口号必须让读者知道三点：**Ct 给现代抽象、产物仍是普通 C、保留 C ABI**。
-“better C”没有增加信息，只增加了争论。
+回退顺序：C `Modern abstractions, plain C.` → A `Modern C, still C.`（仅成对、禁单行）→ D。
 
 ## 2. P1：Hello World 还没用上 core `CharStr`
 
@@ -274,10 +241,11 @@ print() / println() 零分配；NUL 与 len 两族语义分开
 
 ## 7. 结论与建议顺序
 
-1. 首屏 Hello World 改为 `"Hello, Ct!".println();`，`String` 版本移到 §4.1/所有权；
-2. §3 字符串行补 `core::CharStr`；
-3. §8 兼容段改为 `core::CharStr` / std 0.21 删除口径；
-4. 同步英文 README；
-5. 其余结构项无需大改；260 行可接受，若要压缩再把 §3 表格行拆短。
+1. 首屏口号按 battle 结果：B `A modern way to write C.` + 定义句，满足 CB-1…CB-5；
+2. 首屏 Hello World 改为 `"Hello, Ct!".println();`，`String` 版本移到 §4.1/所有权；
+3. §3 字符串行补 `core::CharStr`；
+4. §8 兼容段改为 `core::CharStr` / std 0.21 删除口径；
+5. 同步英文 README；
+6. 其余结构项无需大改；260 行可接受，若要压缩再把 §3 表格行拆短。
 
 **总体：README 结构评审通过；剩余是三个“最新事实同步”问题，不是结构重做。**
