@@ -229,6 +229,7 @@
 | DOC-112 | P2 | README 首屏：B 口号 + 定义句（条件成对） | [doc-112-readme-tagline-definition.md](docs/doc-112-readme-tagline-definition.md) |
 | DOC-113 | P2 | README §1：C 的税/痛点表（五列，不新增子标题） | [doc-113-readme-c-tax-table.md](docs/doc-113-readme-c-tax-table.md) |
 | DOC-114 | P2 | README 行数与 §3 长表格压缩（≤300；不删 cap 锚点） | [doc-114-readme-line-budget-table.md](docs/doc-114-readme-line-budget-table.md) |
+| DOC-115 | P3 | README §1：ADT/match 重复引用压缩（保留三落点） | [doc-115-readme-section1-links.md](docs/doc-115-readme-section1-links.md) |
 
 ### `testing/` —— 测试覆盖度
 
