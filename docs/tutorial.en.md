@@ -2862,35 +2862,52 @@ ct build greet.ct -o greet && ./greet
 - `char *` methods come from the std package: `import std::str::CharStr;` (0.19.0 and earlier:
   `std::str::String`); `.data` has no NUL guarantee.
 
-### 22.1 Writing a string to stdout: `print()` / `println()` (LANG-30, available since v1.2)
+### 22.1 Writing a string to stdout: `print()` / `println()` (LANG-35, available since v1.2)
 
-No `cstr()`, no `printf("%s")`: `Str` / `String` write stdout by bytes themselves, with zero
-allocation.
+`Str` / `String` / `char *` all share the same **variadic** exit: the receiver is the C format
+string, and extra arguments go to C's `printf` rules unchanged. C-style code therefore works
+directly—no `cstr()` first and no manual `String` concatenation.
 
 ```ct
 int main(void)
 {
     Str tag = "net";
-    tag.print();                 // 写 3 字节，无换行
-    printf(" ");                 // 需要空格/数字等格式时仍用 printf
-    printf("%d\n", 3);           // 一行：net 3
-    String msg = str_concat("hello, ", "ct");
-    msg.println();               // 一行：hello, ct
-    msg.release();
+    tag.print();                       // zero arguments: prints "net" itself, no newline
+    printf("\n");
+
+    Str msg = "Hello %s, I am %s, and %d years old";
+    msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
+
+    String owned = str_dup("%s:%d");
+    owned.println("port", 8080);       // port:8080
+    owned.release();
+
+    "raw %s / %d / %ld".println("x", 7, 1234567890L);
+    "100%%".println();                 // 100% (write %% to print a percent sign)
     return 0;
 }
 ```
 
-- The semantics are **bytes**: as many as `len` says; `"a\0b"` writes three bytes and `\0` does
-  not truncate (unlike `printf("%s")`).
-- `println()` = `print()` + one `'\n'`; an empty view `print()` writes 0 bytes.
-- The generated C has only `fwrite` / `fputc`, no `malloc` / `cstr()`; `String` forwards through
-  `as_str()`.
-- When you need numbers or formatting, still use `printf` for the non-string parts; use
-  `cstr()` only when actually handing a C string to a C library (for example `%s`, a C function
-  argument) — it **allocates**, and the caller frees.
-- For the full rule see [spec §4.78](language-spec.en.md), and the decision
-  [D-030（中文）](decisions/D-030.md).
+- All three types behave identically: the same format string + the same arguments produce
+  byte-identical output.
+- The receiver is also the format string, so `%` is interpreted: to print `100%` you must write
+  `"100%%"`; `"100%"` is undefined exactly like C `printf("100%")`, so do not rely on it.
+- `Str` / `String` are length-prefixed views, and as format strings they truncate at the first
+  `\0` (same as `char *`): `"a\0b".println()` writes `a` + newline, while `len()` is still 3.
+- **32 KB threshold**: when the receiver is 32768 bytes or longer it no longer goes through format
+  interpretation; the whole string is written as raw bytes and `%s` / `%d` appear verbatim (long
+  text is usually a concatenated message body, so treating it as data is safer and avoids putting
+  the whole string on the stack). Split very long content that needs formatting into several
+  pieces.
+- With zero arguments it prints the receiver itself; `println` adds exactly one `'\n'` to `print`.
+- The variadic tail is not type- or count-checked; mistakes surface only at run time and are the
+  caller's responsibility; the first time a Ct method receives the tail, stderr gets one warning
+  (the `.m.ct` `char *` recipe is silent).
+- There is exactly one implementation: `Str` / `String` go `va_start(ap, self)` → `ct_str_emit`;
+  `char *` goes `ct_str_emit_cstr` → the same kernel; the format-string view is on the stack (at
+  32 KB or more it is written directly), with zero heap allocation and no buffer copy.
+- The complete specification is [spec §4.78](language-spec.en.md), the ruling is
+  [D-030（中文）](decisions/D-030.md); for the brace template form see §22.2.
 
 ### 22.2 Template literals and variadic methods (LANG-32, available since v1.2)
 

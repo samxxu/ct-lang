@@ -3994,9 +3994,10 @@ Boundaries:
 - When the user defines a same-named function (or macro), it is **not taken over**: the user's
   declaration applies and no header is added.
 - Names outside the set (`syslog`, `open`, `fcntl`, `exec*`, `ioctl`, …) **get no header**: use
-  `.m.ct`/shims or an explicit declaration. For example, v1-PH-2 S8c's `Str.print` / `println`
-  use `fwrite` / `fputc` declared by `lib/core/Str.shim.h` (§4.78) and are not added to the table
-  above.
+  `.m.ct`/shims or an explicit declaration. For example, the single kernel `ct_str_emit` behind
+  `Str.print` / `println` uses `vfprintf` + `fputc`, and the template raw-byte adapter
+  `ct_str_emit_raw` enters the same kernel; both are **defined** by `lib/core/Str.shim.h`
+  (§4.78) and are not added to the table above.
 - `vprintf`/`vsnprintf` etc. take a `va_list` and are not variadic functions, so no header is
   added because of their prefix.
 - Each header is added only once, after the banner and before the built-in layer prologue.
@@ -4974,62 +4975,121 @@ scopes; this repository only guarantees that compiler expansion matches this sec
 
 ## 4.78 `Str` / `String` stdout Output: `print` / `println` (v1-PH-2 S8c, ct-ast Only)
 
-> **Status: D-030 drafted, LANG-30 implementation landed.** This section is the authoritative
-> definition of the entries and byte semantics; the ruling on methods vs built-in functions and
-> alternatives are in [D-030（中文）](decisions/D-030.md).
+> **Status: v1.2.** LANG-30 established the exits; LANG-35 unified the three string types as
+> **variadic + C format pass-through**. This section is the authoritative definition of the
+> signatures, format semantics and error surface; the ruling on methods vs built-in functions is
+> in [D-030（中文）](decisions/D-030.md), and the unification of the three types plus the removal
+> of the old exports is in
+> [LANG-35（中文）](../issues/lang/lang-35-unified-variadic-print.md).
 
-**Signatures.** `Str` and `String` each have two methods, returning `void`:
+**Signatures.** `Str` / `String` / `CharStr` (`char *`) have exactly the same signatures—instance
+methods, returning `void`, zero explicit named parameters, with a variadic tail that accepts any
+arguments:
 
 ```ct
 impl Str {
-    pub void print();      /* write ptr[0..len) to stdout */
-    pub void println();    /* print() + one '\n' */
+    pub void print(...);
+    pub void println(...);
 }
 impl String {
-    pub void print();      /* forwards to as_str().print() */
-    pub void println();    /* forwards to as_str().println() */
+    pub void print(...);       /* borrows itself through as_str() */
+    pub void println(...);
+}
+trait CharStr {                /* map trait CharStr for type char * */
+    void print(...);
+    void println(...);
 }
 ```
 
-Call sites write `.print()` / `.println()` after obtaining a `Str` or `String` value. A string
-literal's static type is still `char *` (§4.70), so bind it to `Str` first and then call:
+Call sites write `value.print(args...)` / `value.println(args...)`; a call with zero arguments is
+still legal, and it prints the receiver itself. `CharStr` is the host mapping for `char *` and is
+available with zero imports (§4.81).
 
-```ct
-Str name = "ct";
-name.println();                 /* prints "ct\n" */
+**Format semantics (C `printf` pass-through).** The receiver is exactly C's **format string**:
 
-String owned = str_dup("hello");
-owned.print();                  /* prints "hello" with no newline */
-owned.release();
-```
+- With arguments, `%s` / `%d` / `%ld` / `%%` etc. are interpreted by the `printf` rules; the
+  arguments go into the variadic tail unchanged, with **no type or count checking**—mistakes
+  surface only at run time and are the caller's responsibility (D035-W1 in §4.83).
+- With zero arguments it is equivalent to `printf(receiver)`: plain text is written as-is; `%`
+  is **still interpreted**, so a literal percent sign must be written `"100%%"` (output `100%`).
+  `"100%"` behaves like C `printf("100%")` (undefined in C; do not rely on it).
+- `println` = the same format-string output plus exactly one `'\n'`; `print` adds no newline. An
+  empty receiver's `print` writes 0 bytes and `println` writes only `'\n'`.
+- The same format string + the same arguments produce **byte-identical** output for all three
+  types; UTF-8 passes through unchanged, with no encoding conversion.
 
-**Byte semantics.** `len` is a byte length; the methods write all bytes of `ptr[0..len)`, passing
-UTF-8 through as written, with no encoding conversion and no regard for `\0`: `Str s = "a\0b"`'s
-`s.print()` writes three bytes. `println` **always** writes one more `'\n'` after the bytes; for
-an empty view (`len <= 0`, or `ptr == 0`), `print` writes 0 bytes and `println` writes only
-`'\n'`. Out-of-range and null `ptr` are never read.
+**Length prefix and `\0`.** `Str` / `String` receivers are `ptr` + `len` with no NUL guarantee;
+the kernel first copies `ptr[0..len)` into a NUL-terminated format-string view, then calls
+`vfprintf`. As a format string, an embedded `\0` therefore truncates at the first `\0`, **exactly
+like `char *`**:
 
-**Zero allocation.** The generated C is exactly one
-`fwrite(self->ptr, 1, (size_t)self->len, stdout)`; `println` appends
-`fputc('\n', stdout)`. It does not call `cstr()`, does not `malloc`, and does not copy the buffer;
-`String`'s two methods only borrow themselves through `as_str()` and go through the same `Str`
-code. Write results are ignored, and a write failure does not error (consistent with `printf`;
-error exits are not in this section).
+| Call | Bytes written |
+| --- | --- |
+| `Str s = "a\0b"; s.println()` | `a` + `'\n'` (truncated at the first `\0`; `s.len()` is still 3) |
+| `String o = "a\0b"; o.println()` | same (through `as_str()`) |
+| `char *c = "a\0b"; c.println()` | same (NUL-terminated) |
+| `println` on all three | the output above + exactly one `'\n'`; empty input writes only the newline |
 
-**C boundary.** `fwrite` / `fputc` / `stdout` are declared by `lib/core/Str.shim.h`'s
-`#include <stdio.h>` (§4.66's shim exit), and callers **need no** `#include` and **need no**
-`--c-boundary=allow`. §4.67's automatic header set is unchanged by this section: `fwrite` is not
-in the `printf` family's header table, and this section does not request adding it. Under
-`--freestanding` there is no stdout concept, and this API does not apply.
+This is the necessary consequence of "all three types behave identically"; LANG-35 narrowed
+LANG-30's rule that "write by `len`; an embedded `\0` is data".
+
+**32 KB threshold (LANG-35 S1a).** The format-string view is built on the stack, and its length
+is the stack usage; past the threshold there is no copy and no format interpretation:
+
+| Receiver length `n` | Behavior |
+| --- | --- |
+| `n < 32768` | stack NUL view + `vfprintf`; `%s` / `%d` / `%%` etc. are **interpreted as C** |
+| `n >= 32768` | written as raw bytes (`fwrite`); `%` is **not interpreted**, so a `"%s"` / `"%d"` in the text appears verbatim |
+
+The threshold constant is `CT_STR_EMIT_STACK_CAP` (`lib/core/Str.shim.h`, value `32768`). This is
+a **deliberate semantic discontinuity**: a string of 32 KB or more is treated as **data**, not
+format text—very long text is usually a concatenated message body rather than a format string;
+this way a full copy never lands on the stack and no heap allocation is needed. The threshold
+depends only on length, not on type, and is the same for `Str` / `String` / `CharStr`. To print
+long content that still needs format interpretation, split it into pieces (each < 32 KB) or use
+`printf` instead.
+
+**One implementation.** `lib/core/Str.shim.h` has exactly one formatting kernel
+`ct_str_emit(fmt, n, ap, newline)`:
+
+- A length-prefixed receiver first builds a NUL-terminated view on the stack (C99 VLA), with zero
+  heap allocation;
+- `vfprintf(stdout, view, ap)` appears exactly once; when `newline` is true, `fputc('\n', stdout)`;
+  the buffer, `stdout` and the ignored error results live only here;
+- The method bodies of `Str` / `String` call `va_start(ap, self)` and forward to the kernel
+  (`self` is the named parameter C requires, §4.83);
+- `CharStr` is a `.m.ct` recipe and cannot build a `va_list`, so it forwards to the single
+  variadic adapter `ct_str_emit_cstr(s, newline, ...)` (internally `strlen` + `va_start`, then
+  into the kernel);
+- **Raw-byte output of template literals** goes through a second thin adapter
+  `ct_str_emit_raw(newline, len, ptr)`: the kernel parses only its constant format `"%.*s"`, and
+  `len` / `ptr` come from the variadic tail, so template text and placeholder values **never
+  become a format string** (§4.82).
+
+LANG-35 S2 **deleted** the four old fixed-argument exports, with no compatibility shims. The
+three types add no vtable slots, do not change the `Str` / `String` layout, and do not change the
+signatures of the other `ct_str_*` functions.
+
+**Zero allocation and error surface.** The kernel's format-string view is a stack VLA and does
+not `malloc` (at `n >= 32768` no view is built and `fwrite` writes directly, also without
+allocating); `String` borrows itself through `as_str()` and does not copy the buffer; write
+results are ignored (consistent with `printf`), and error exits are not in this section.
+
+**C boundary and platform.** `stdout` / `vfprintf` / `fputc` / `va_list` are provided by
+`Str.shim.h`'s `#include <stdio.h>` / `<stdarg.h>` (§4.66's shim exit); callers need no
+`#include` and no `--c-boundary=allow`; under `--freestanding` there is no stdout concept, and
+this API does not apply. Windows text mode may write `'\n'` as `"\r\n"`; `println`'s canonical
+byte contract covers only `'\n'` itself.
+
+**Relationship to template literals.** A literal receiver without `{` / `}` takes this section's
+path (C format pass-through, `%` interpreted); one that contains `{` / `}` enters template mode
+(§4.82), which does **not** do printf parsing: both literal segments and `Str` / `String`
+placeholders are written as raw bytes by `ct_str_emit_raw` according to `len`, and `%` / `%s` /
+`%n` are data (`%n` writes no memory). Choose one of the two forms.
 
 **Relationship to existing APIs.** `cstr()` keeps its original semantics (allocate a
 NUL-terminated copy, caller `free`s it; only for C interop); `printf` and `%s` behavior are
-unchanged; `printf("%s", s.data)` is still a hard error (§4.70). `print` / `println` do not
-replace formatting: when numbers, width, or other formatting are needed, use `printf` for the
-non-string parts and `print` for the string parts.
-
-**Known platform difference (not a byte contract).** Windows text mode may write `'\n'` as
-`"\r\n"`; `println`'s canonical byte contract covers only `'\n'` itself, with no platform branch.
+unchanged; `printf("%s", s.data)` is still a hard error (§4.70).
 
 **IDE.** `print` / `println` are ordinary method names, not keywords; editors need no new scope
 and can highlight them with the existing "identifier + `.` + method name" rule
@@ -5269,12 +5329,22 @@ root (the directory `find_builtin` resolved), not import reachability.
   wins without an ambiguity error; loading the package unit prints one raw
   `ctc: warning: ...`. The qualified form `std::str::CharStr::<m>(...)` still selects that trait.
 - **Methods**: `length()` is kept and `len()` is added; both return the NUL length (NULL -> 0).
-  The 31 existing methods keep their signatures and semantics; `print()` / `println()` are new and
-  write the NUL-terminated bytes.
-- **One C base**: `Str`, `String` and `CharStr` share `lib/core/Str.shim.h`
-  (`ct_str_len` / `ct_str_write` / `ct_str_println` / `ct_str_find_n` / `ct_str_compare_n`);
-  there is no `CharStr.shim.h`. `Str.print` writes by `len` (embedded NUL is data), while
-  `CharStr.print` stops at NUL. `println` always adds exactly one newline.
+  The 31 existing methods keep their signatures and semantics (zero allocation, -1 on a short
+  buffer, -1 when missing, boolean 0/1). `void print(...)` / `void println(...)` have the same
+  signature and semantics as on `Str` / `String`: the receiver is the C format string and `...`
+  is forwarded unchanged to the single variadic adapter `ct_str_emit_cstr(s, newline, ...)`,
+  which measures with `strlen` and enters the shared kernel `ct_str_emit` (§4.78); zero arguments
+  print the receiver itself, `%` is interpreted as in C, and `println` adds exactly one `'\n'`; a
+  receiver of 32 KB or more is written as raw bytes with `%` not interpreted (§4.78's long-string
+  threshold).
+- **One C base**: `Str`, `String` and `CharStr` share `lib/core/Str.shim.h`: the print path is the
+  kernel `ct_str_emit` plus the variadic adapter `ct_str_emit_cstr` (the user `char *` path) and
+  `ct_str_emit_raw` (the template raw-byte path); the remaining shared primitives are
+  `ct_str_len` / `ct_str_find_n` / `ct_str_compare_n`. LANG-35 deleted the four old fixed-argument
+  print exports (see §4.78); the other `ct_str_*` functions are mechanical renames of the std
+  0.20.0 recipes of the same name. There is no `CharStr.shim.h`: `CharStr.m.ct`'s prologue
+  includes `Str.shim.h` directly, so std's `CharStr.shim.h` and this base can appear in the same
+  TU.
 - **Comparison**: `compare` / `str_compare` use unsigned bytes and return -1 / 0 / 1.
 - **Freestanding**: no layer is loaded; a `core::` import is D036-3 and a `char *` method with no
   candidate is D036-6.
