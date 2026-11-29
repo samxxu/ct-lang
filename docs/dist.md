@@ -16,17 +16,37 @@
 ## 1. 产物
 
 ```text
-ct-linux-x64.tar.gz           # 内含 ct 与 ctc -> ct 符号链接
+ct-linux-x64.tar.gz           # ct、ctc -> ct 符号链接、内置层 lib/core/**
 ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`，sha256sum -c 可校验
 ```
+
+`ct` 是自带的 Linux x86-64 静态 ELF；内置层（`Vec` / `Map` / `Str` / `String` / `Option` /
+`Result` / `Box`）以 `lib/core/**` 随包落地，文件数与仓库 `find lib/core -type f | wc -l`
+相等（当前 11）。二进制启动时按**自身位置**（Linux 的 `/proc/self/exe`）解析同目录的
+`lib/core`：`CT_CORE_DIR` 未设置时把它导出为内置层路径，显式设置仍优先；因此解压到任意目录
+即可用，不依赖 cwd，也不需要源码树。`ctc` 是同一二进制的兼容符号链接，`ctc -v` 仍打印
+`ctc v…`。
 
 ```console
 $ tar -tzf dist/ct-linux-x64.tar.gz
 ct
 ctc
-$ tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
-$ /tmp/ct-dist/ct -v
+lib/core/Box.h.ct
+lib/core/Option.h.ct
+lib/core/README.en.md
+lib/core/README.md
+lib/core/Result.h.ct
+lib/core/Str.h.ct
+lib/core/String.h.ct
+lib/core/Vec.h.ct
+lib/core/ct.pkg
+lib/core/utf16/U16Str.h.ct
+lib/core/utf16/U16String.h.ct
+$ mkdir -p /tmp/ct-dist && tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
+$ cd /tmp && env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ct -v
 ct v1.2.0
+$ env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ctc -v
+ctc v1.2.0
 ```
 
 版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.2.0`），随发布版本变化；示例里的
@@ -34,8 +54,10 @@ ct v1.2.0
 `selfhost/make-dist.sh` 重新生成，以最终 `dist/ct-linux-x64.tar.gz.sha256` 与 Release 资产为准；
 本文只给 `<hex>` 占位与校验方法，不复制会过期的摘要。
 
-安装形态沿用单入口约定：把 `ct` 放进 `~/.local/bin`，`ctc` 是同一二进制的兼容别名
-（`ln -s ct ctc`，tar 里已经是符号链接）。**不是**多文件运行时，也没有动态依赖。
+安装形态：`ct` 与 `lib/core` 是相邻的相对关系，把整个解压目录留在同一处（例如
+`~/.local/share/ct/`，再把 `ct`/`ctc` 链到 `~/.local/bin`）即可；只复制 `ct` 一个文件时
+找不到同目录的 `lib/core`，会退回旧行为（cwd 有 `lib/core` 才能解析内置层），不再保证开箱
+即用。**不是**动态链接运行时：除构建程序时的 `cc` 外没有外部依赖。
 
 稳定 URL（发布后）：
 
@@ -48,7 +70,7 @@ index CI 钉版本时校验 sha256，再 `tar -xzf` 取 `ct`；不要 `curl | sh
 
 ## 2. 构建
 
-同一套四级自举（L0 → L1 → L2 → ct-ast），只把最后一步换成 Linux x86-64 目标：
+同一套冻结 seed（`bootstrap/ct-ast`）直接编译，只把目标换成 Linux x86-64：
 
 ```console
 # Linux 主机（权威路径；优先静态链接，缺静态 libc 时回退到宿主 glibc）
@@ -61,6 +83,11 @@ $ ZIG=/path/to/zig bash selfhost/make-dist.sh --cross /path/to/zig
 `make-dist.sh` 打印 `linkage`：`static`（Linux 静态）/ `static musl`（zig 交叉）/ `dynamic (host glibc …)`。
 **glibc 基线**：动态产物只能在构建机的 glibc 及以上运行；需要最大兼容性时用 zig 的 static musl。
 产物名固定为 `ct-linux-x64.tar.gz`，版本取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`。
+
+分发版 `ct` 额外链入一个**只用于出包**的启动片段（由 `make-dist.sh` 生成）：它在 `main()`
+之前读 `/proc/self/exe`，仅当 `CT_CORE_DIR` 未设置且同目录存在 `lib/core` 时才导出该路径。
+片段不进入 `bootstrap/` seed，也不改变仓库内构建的查找顺序；`make-dist.sh` 的参数、产物名与
+`.sha256` 格式都不变。
 
 构建后 `make-dist.sh` 会做一次冒烟：在本机是 Linux 时直接跑 `./ct -v`；否则调用
 `selfhost/run-linux-binary.sh`（见 §3）。两者都不可用时打印 `smoke: UNVERIFIED` 并**不**声称通过。
@@ -91,7 +118,7 @@ ct v1.2.0
 $ sh test/ast/p83_dist.sh --require
 ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
-ok   the tarball contains ct and ctc only
+ok   the tarball contains ct, ctc and 11 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
@@ -103,11 +130,34 @@ p83_dist: OK
 `check-ast` 接线不带 `--require`，在没有 `dist/` 的 CI 上报 `skip`（77），不把“没产物”
 记成通过。
 
+安装面（解压后**仓库外**构建）另由 `selfhost/check-dist-install.sh` 覆盖。它要求 Linux
+x86-64（CI 或 amd64 Linux 容器），在别处退出 77、不伪装通过：
+
+```console
+$ sh selfhost/check-dist-install.sh --require
+ok   the tarball carries only ct, ctc and lib/core/**
+ok   lib/core file count matches the repository (11)
+ok   lib/core paths match the repository file for file
+ok   sha256sum -c accepts the artefact
+ok   sha256 matches <hex>
+ok   unpacked ctc is the ct symlink
+ok   unpacked ct is a static ELF 64-bit x86-64
+ok   repo-external ./ct -v = 'ct v1.2.0' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ctc -v = 'ctc v1.2.0' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ct build greeter.ct succeeds
+ok   repo-external ./g prints the two greeter lines
+check-dist-install: OK (version 1.2.0, artefact dist/ct-linux-x64.tar.gz)
+```
+
+CI 的 `distribution artefact smoke` 步骤在出包后直接调用这个脚本（`--require`），
+覆盖“解压到临时目录、环境变量 unset、cwd 在源码树外”的整条链。
+
 ## 5. 已知边界
 
 | 项 | 现状 |
 | --- | --- |
 | 平台 | 只发 `linux-x64`（D-014 第 6 条最小产物）；macOS / Windows 产物不在 v0-PH-83 范围 |
+| 内置层 | `lib/core/**` 随包；`ct` 只按自身位置找**同目录**的 `lib/core`，不做安装清单或多前缀搜索。显式 `CT_CORE_DIR` 仍以目录名以 `lib/core` 结尾为前提（SH-125 F2 未修） |
 | 可复现 | 未做 bit-for-bit 复现：tar 的 mtime/uid 未归一，zig 版本也影响产物；发布以 `.sha256` 钉住当次产物 |
 | 吊销 | 没有签名/pin 基础设施（D-014 第 6 条）；只提供 sha256 + 稳定 URL |
 | 上传 | 本卡不 push、不打 tag；产物在本地 `dist/` 生成并验证，上传由发布动作执行 |
