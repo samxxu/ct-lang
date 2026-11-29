@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101684 io_cap=2048
+     emitted_before=48223 emitted_after=101705 io_cap=2048
      (v1-PH-2 S8 收尾 D-013 真 lowering 后复测：owning 句柄局部/形参/结果、
       rebind、struct raw init 字段 retain、跳转清理与 match 守卫/or-pattern 进
       LIR；`Emitter.h.ct` 仍 1623，发射 C 92473 -> 93703 行（仅 .c）)
@@ -329,6 +329,11 @@
      (LANG-36 S1c 后复测：非泛型 ADT 元素的实例体按 ADT 声明单元归属
       （`Vec<JsonNode>` / `Map<String,JsonNode>` 的 build 模式），
       发射 C 101670 -> 101684 行（+14，切片清单仍为 76)
+     (LANG-36 F1 后复测：LIR 对「按值 owning 聚合体 = place」的声明初始化 /
+      赋值不再直接打印浅拷贝，改为回退 AST 守卫（`E-LANG-001`，含形参 place
+      与 `for` 初始化器）；发射 C 101684 -> 101705 行（+21，仅编译器自身源码
+      `Lower.h.ct` 的判定 helper 与两处 abort 分支；用户语料与自身发射树
+      逐字节不变），切片清单仍为 76)
 -->
 
 ## 1 切片清单

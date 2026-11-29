@@ -3071,6 +3071,22 @@ static int lw_tir_is_place(struct ct_texpr *t)
     }
 }
 
+/* LANG-36 F1: `sp` is a by-value aggregate with a directly owning field and
+   `te` is a stored place. Declaring or assigning a whole value from that place
+   is the shallow copy the AST writer refuses with E-LANG-001
+   (`sb_owning_struct_type` + `sb_struct_decl_check` / `sb_struct_assign_check`).
+   LIR has no diagnostic of its own, so the body falls back to that writer
+   instead of printing the shallow `struct N b = a;`. A brace initialiser
+   (`N b = {}`, TK_RAW) and a call result / constructor are not places, so both
+   keep their LIR body. */
+static int lw_owning_struct_place(struct Lower *w, const char *sp, int te)
+{
+    if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
+        return 0;
+    if (te <= 0 || te > w->m->nexprs) return 0;
+    return lw_tir_is_place(&w->m->exprs[te - 1]);
+}
+
 /* Is `blk` the block itself or an ancestor of it? */
 static int lw_block_within(struct Lower *w, int blk, int cand)
 {
@@ -3540,6 +3556,15 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
                after the declarator, exactly as the AST writer does. No glue
                depends on it, so the body stays on LIR. */
             sp = backend::tir::tmod_cspell(w->m, v->type);
+            /* LANG-36 F1: the declaration-initialiser half of the alias guard
+               (`N b = a;`, including a `for` initialiser and a parameter
+               place). */
+            if (s->nkids == 1 && !v->is_static
+                && !(v->dims && v->dims[0])
+                && lw_owning_struct_place(w, sp, s->kids[0])) {
+                lw_abort(w, "Lstructalias");
+                return 0;
+            }
             /* A typedef alias of a vptr / Handback / owning-field struct has
                no `struct <tag>` spelling of its own, so the vptr-item writer
                below cannot reach its row; the function stays on AST. */
@@ -3797,6 +3822,22 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
             }
             if (t->kind == TK_ASSIGN) {
                 int tracked = -1;
+                /* LANG-36 F1: the assignment half of the alias guard
+                   (`b = a;` where `a` is a stored place). The AST writer's
+                   `sb_struct_assign_check` owns the diagnostic, so this body
+                   stays on that path. */
+                if (t->op == 0 && t->nkids >= 2) {
+                    struct ct_texpr *alt = &w->m->exprs[t->kids[0] - 1];
+                    if ((alt->kind == TK_NAME_LOCAL
+                         || alt->kind == TK_NAME_GLOBAL)
+                        && alt->type > 0
+                        && lw_owning_struct_place(w,
+                               backend::tir::tmod_cspell(w->m, alt->type),
+                               t->kids[1])) {
+                        lw_abort(w, "Lstructalias");
+                        return 0;
+                    }
+                }
                 /* D-013 field dataflow: writing an owning value into a
                    struct field / array element needs the emitter's
                    release-old / maybe-uninitialised checks (`sb_assign` on

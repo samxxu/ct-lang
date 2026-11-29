@@ -466,6 +466,7 @@ static int lw_spelling_view(const char *);
 static int lw_ret_is_fresh(struct backend_lir_Lower *, int);
 static int lw_sb_find(struct backend_lir_Lower *, const char *);
 static int lw_tir_is_place(struct backend_tir_ct_texpr *);
+static int lw_owning_struct_place(struct backend_lir_Lower *, const char *, int);
 static int lw_block_within(struct backend_lir_Lower *, int, int);
 static int lw_sb_release_stmt(struct backend_lir_Lower *, int, int, int);
 static int lw_one_stmt(struct backend_lir_Lower *, int, int, int *);
@@ -3529,6 +3530,15 @@ static int lw_tir_is_place(struct backend_tir_ct_texpr * t) {
             return 0;
     }
 }
+static int lw_owning_struct_place(struct backend_lir_Lower * w, const char * sp, int te) {
+    if (((!lw_spelling_by_value(sp)) || (!lw_struct_has_owning_field(w, sp)))) {
+        return 0;
+    }
+    if (((te <= 0) || (te > w->m->nexprs))) {
+        return 0;
+    }
+    return lw_tir_is_place((&w->m->exprs[(te - 1)]));
+}
 static int lw_block_within(struct backend_lir_Lower * w, int blk, int cand) {
     while (((blk > 0) && (blk <= w->l->nblocks))) {
         if (blk == cand) {
@@ -4070,6 +4080,10 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                     }
                 }
                 sp = backend_tir_tmod_cspell(w->m, v->type);
+                if (((((s->nkids == 1) && (!v->is_static)) && (!(v->dims && v->dims[0]))) && lw_owning_struct_place(w, sp, s->kids[0]))) {
+                    lw_abort(w, "Lstructalias");
+                    return 0;
+                }
                 if ((((lw_spelling_by_value(sp) && lw_spelling_glue(w, sp, 0)) && (strncmp(sp, "struct ", 7) != 0)) && (strncmp(sp, "union ", 6) != 0))) {
                     lw_abort(w, "Lgluealias");
                     return 0;
@@ -4326,6 +4340,13 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                 }
                 if (t->kind == TK_ASSIGN) {
                     int tracked = (-1);
+                    if (((t->op == 0) && (t->nkids >= 2))) {
+                        struct backend_tir_ct_texpr * alt = (&w->m->exprs[(t->kids[0] - 1)]);
+                        if (((((alt->kind == TK_NAME_LOCAL) || (alt->kind == TK_NAME_GLOBAL)) && (alt->type > 0)) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, alt->type), t->kids[1]))) {
+                            lw_abort(w, "Lstructalias");
+                            return 0;
+                        }
+                    }
                     if (((t->op == 0) && (t->nkids >= 2))) {
                         struct backend_tir_ct_texpr * lt = (&w->m->exprs[(t->kids[0] - 1)]);
                         if (((lt->kind == TK_FIELD) && (lt->op != 2))) {
