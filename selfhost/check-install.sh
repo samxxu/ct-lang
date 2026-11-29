@@ -160,6 +160,22 @@ CTEOF
             bad "the installed ct cannot build a String program outside the tree" \
                 "$(tail -n 3 "$work/greeter.log" | tr '\n' ' ')"
         fi
+        # `52_box_new` additionally needs the built-in `Box` template, so the
+        # same launcher path must resolve the profile-based `find_builtin`
+        # provenance rather than a directory-name check.
+        if ( cd "$work" && env -u CT_CORE_DIR -u CT_STD_DIR \
+                "$prefix/ct" build "$src/examples/52_box_new/prog.ct" -o "$work/box" ) \
+                >"$work/box.log" 2>&1; then
+            out="$("$work/box" 2>&1)"
+            if [ "$out" = "4 4" ]; then
+                ok "the installed ct builds the Box template outside the tree"
+            else
+                bad "the installed ct built the Box program but it printed" "$out"
+            fi
+        else
+            bad "the installed ct cannot build the Box program outside the tree" \
+                "$(tail -n 3 "$work/box.log" | tr '\n' ' ')"
+        fi
     fi
 fi
 
