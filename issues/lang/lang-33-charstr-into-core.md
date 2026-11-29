@@ -10,7 +10,7 @@
 | 状态 | open |
 | 负责人 | ARCH（ADR `D-036` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REVIEW（复核）；REQ（排期与验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口；本项落地后 tag 才可打 |
-| 处置证据 | ADR [`D-036`](../../docs/decisions/D-036.md) 已由 ARCH 起草（`c048cd43`，`proposed`），待 EDITOR 签收 |
+| 处置证据 | ADR [`D-036`](../../docs/decisions/D-036.md) **已无条件签收**（`2cc89385`；起草 `c048cd43`，补待修 `6aa0d11f`）；两条待修已关闭：D3.5 层头跳过 `is_map`、`--emit-map` 取 (b) 只输出 core 一条 |
 
 ## 1 问题
 
@@ -44,9 +44,10 @@
 
 ### T2 搬迁（DEV）
 
-`std/str/CharStr.m.ct` + `CharStr.shim.h` → `lib/core/`；`namespace std::str` 改 `core`；
-**31 个方法**签名与语义不变（零分配、缓冲区不足返回 -1、缺失返回 -1、布尔 0/1）；
-recipe 的函数名前缀 `std_str_*` 随单元归入核心层后保持一致或统一改名（由 `D-036` 定：**S3 统一改为 `ct_str_*`**，S2 保持旧名以便零差异回退）。
+`std/str/CharStr.m.ct` 迁入 `lib/core/`，C 基座并入 `lib/core/Str.shim.h`；
+`namespace std::str` 改 `core`；**31 个方法**签名与语义不变（零分配、缓冲区不足返回 -1、缺失返回 -1、布尔 0/1）；
+recipe 前缀按 `D-036` **在 S2 搬迁时即机械改名为 `ct_str_*`**（只换前缀，不改其余拼写与函数体），
+`std_str_len` → `ct_str_len` 等 31 个；S3 只做共享实现与文档，不再改名。
 
 ### T3 一份实现（DEV，P1，可与 T2 同批）
 
