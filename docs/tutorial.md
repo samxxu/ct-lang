@@ -585,7 +585,7 @@ int main(void)
 
 `ct build --emit-c main.ct -o out/` 只产出 `main.c`（没有 `libc.c`），调用点被直接替换成 `getenv(("HOME"))`；
 prologue 的 `#include <stdlib.h>` 已展开进 `main.c`，没有 wrapper、没有 vtable。类型宿主同理：
-`map trait CStr for type char *` 让 `char a[] = "42"; a.toInt()` 直接变成 `atoi((a))`。
+`map trait CStr for type char *` 让 `char a[] = "42"; a.to_int()` 直接变成 `atoi((a))`。
 可运行例子见 `test/modules/map_unit{,_type,_cross}`。
 
 ### 9.2 伴生 C shim：recipe 写不出的形状
@@ -908,8 +908,8 @@ int main(void)
     char buf[32];
 
     tp->init();
-    tp->checkEqInt("ct".len(), 2, "len");          // 展开成 ct_str_len("ct")；core 零 import
-    tp->checkEqInt("a".concat("b", buf, 32), 0, "concat");
+    tp->check_eq_int("ct".len(), 2, "len");          // 展开成 ct_str_len("ct")；core 零 import
+    tp->check_eq_int("a".concat("b", buf, 32), 0, "concat");
     return tp->report();
 }
 ```
@@ -941,7 +941,7 @@ ap->init(32);
 
 Test t;
 Test *tp = &t;
-tp->checkEqInt(1, 1, "ok");
+tp->check_eq_int(1, 1, "ok");
 ```
 
 `str` / `fs` / `utf8` 的接收者是 `char *`，用 `.`；`utf8` 的 `encode` 接收者是输出缓冲区：
@@ -949,20 +949,20 @@ tp->checkEqInt(1, 1, "ok");
 ```ct
 char *path = "a.txt";
 path.exists();
-path.readFile(buf, 64);
+path.read(buf, 64);
 
 char *s = "héllo";
-int cps = s.codepointCount();    // 码点；s.len() 数的是字节
+int cps = s.count_codepoints();    // 码点；s.len() 数的是字节
 buf.encode(233, 16);
 ```
 
 几个必须记住的点：
 
-- **`toLower()` / `toUpper()` 是原地修改**，返回状态码而不是新字符串，而类型键会丢掉 `const`：
-  `"abc".toLower()` 能编译通过，然后写只读内存。不要对字符串字面量或 `const char *` 调用，
-  编译器不会拦。
-- **`String.len()` 数字节，`Utf8Ops.codepointCount()` 数码点**：`"é"` 是 `len() == 2`、
-  `codepointCount() == 1`，两个名字不能互换。
+- **`lowercase(out, cap)` / `uppercase(out, cap)` 写调用方缓冲区**：接收者只读，结果写进
+  `out + cap`，成功返回 0、放不下返回 `-1`；它不是原地变换，`"abc".lowercase(buf, 16)` 对
+  字面量也安全，但 `buf` 必须可写且 `cap` 含结尾 NUL。
+- **`CharStr.len()` 数字节，`Utf8Ops.count_codepoints()` 数码点**：`"é"` 是 `len() == 2`、
+  `count_codepoints() == 1`，两个名字不能互换。
 - **原生 OO 的 `use` 会给结构体追加 vptr**：`sizeof` +8，该成员出现在导出头里（`Vec.h` 里
   能看到 `__vecintops_vptr`）；文件内顺序必须是 `trait → struct(use) → impl`；裸 `malloc`
   出来的对象不能直接调方法（vptr 是垃圾，实测段错误 exit 139），先声明值再用。

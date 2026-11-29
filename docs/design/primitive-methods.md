@@ -10,6 +10,15 @@
 > **2026-11-06 更新**：`ct-pkg/clib` 已删除、版本线重置到 `0.1.0`，本文的落点改为 `ct-pkg/std`
 > （`std::str::String` / `std::num`）。下文出现的 `clib` 路径是当时的方案记录。
 
+> **DOC-109 / 2026-11-30 注**：本文是 `v0.19.1` 的设计与实施记录，正文里的方法名是**当时的设计名**；
+> **`std 0.20.0` 起**现行 API 统一为 `snake_case`。§4 / §5 的设计表已换成现行名并标注生效版本，
+> §8 的实施记录保留当时落地名、不再作为可照抄的 API。对照：
+> `toInt→to_int`、`toDouble→to_double`、`toStr/toString→to_str(out, cap)`、`toBase→to_base`、
+> `startsWith→starts_with`、`equals→compare(...) == 0`、`contains→find(...) >= 0`、
+> `indexOf→find(...)`、`isNan→is_nan`、`isInf→is_infinite`、`isDigit→is_digit`（其余 `is*` 同理）、
+> `int` / `char` 宿主的 `toUpper` / `toLower` → `uppercase()` / `lowercase()`；
+> `char *` 宿主的 `lowercase` / `uppercase` 是写 `out + cap` 的形态（不是原地变换）。
+
 ---
 
 ## 1. 目标
@@ -63,44 +72,49 @@
 新增 `ct-pkg/clib/clib/Str.m.ct`（字符串宿主）与 `ct-pkg/clib/clib/Num.m.ct`、`Real.m.ct`（数值宿主）。
 `.m.ct` 不产 `.c` / `.h`，删文件即回退。
 
-### 4.1 `char *` / `const char *`
+### 4.1 `char *` / `const char *`（现行名自 std 0.20.0 起）
 
-| 方法 | 签名 | recipe | 类 |
+| 方法 | 签名（现行） | recipe / 说明 | 类 |
 | --- | --- | --- | --- |
-| `len` | `unsigned long len()` | `strlen(s)` | A |
-| `compare` | `int compare(char *other)` | `strcmp(s, other)` | A |
-| `toInt` | `int toInt()` | `atoi(s)` | A |
-| `toDouble` | `double toDouble()` | `atof(s)` | A |
-| `equals` / `startsWith` / `contains` / `indexOf` | — | 见 P2 | B |
+| `len` | `int len()` | `strlen(s)` | A |
+| `compare` | `int compare(const char *other)` | `strcmp(s, other)`；旧设计 `equals` 写 `compare(other) == 0` | A |
+| `to_int` | `int to_int()` | `atoi(s)` | A |
+| `to_double` | `double to_double()` | `atof(s)` | A |
+| `starts_with` / `find` | `int starts_with(const char *prefix)` / `int find(const char *needle)` | 对应旧设计 `startsWith` / `indexOf`；`contains` 写 `find(needle) >= 0` | A |
 
-### 4.2 数值
+### 4.2 数值（现行名自 std 0.20.0 起）
 
 | 类型 | 方法 | recipe | 类 |
 | --- | --- | --- | --- |
 | `int` | `abs` | `abs(v)` | A |
 | `long` / `long long` | `abs` | `labs` / `llabs` | A |
 | `float` / `double` | `abs` / `sqrt` / `floor` / `ceil` / `round` | `fabsf`… / `sqrtf`… | A |
-| `double` | `isNan` / `isInf` | `isnan` / `isinf` | A |
-| `int` | `isDigit` / `isAlpha` / `isSpace` / `isUpper` / `isLower` | `isdigit`… | A−（见 P2 安全版） |
+| `float` / `double` | `is_nan` / `is_infinite` | `isnan` / `isinf` | A |
+| `char` | `is_digit` / `is_alpha` / `is_space` / `is_upper` / `is_lower` | `isdigit`… | A−（见 P2 安全版） |
 
-> `'7'.isDigit()` 命中的是 **`int`** 宿主：C 的字符字面量类型是 `int`。
+> 现行 `std::num` 把这些 `is_*` 放在 **`char`** 宿主上：`char c = '7'; c.is_digit()`。
+> C 字符字面量本身是 `int`，`'7'.is_digit()` 在现行 std 上会报
+> `no method 'is_digit' for type 'int'`，先赋给 `char` 变量再调用。
 
 ## 5. P2：shim（B 类）
 
 shim 文件 `<base>.shim.h` 必须与 `.m.ct` **同名同目录**，否则不会被自动包含。
 
-| 方法 | 形态 | shim |
+| 方法 | 形态（现行，std 0.20.0 起） | shim / 说明 |
 | --- | --- | --- |
-| `toStr(buf, cap)` | `char *toStr(char *out, int cap)` | `snprintf` |
-| `toString()` | `char *toString()` | 4 槽环形 `static char[4][32]` |
-| `equals` | `int equals(char *other)` | `strcmp(...) == 0` |
-| `startsWith` | `int startsWith(char *prefix)` | `strncmp(s, p, strlen(p)) == 0` |
-| `contains` | `int contains(char *needle)` | `strstr(s, n) != 0` |
-| `indexOf` | `int indexOf(char *needle)` | `strstr` 差值，缺席 `-1` |
+| `to_str(out, cap)` | `char *to_str(char *out, int cap)` | `snprintf`（旧设计名 `toStr`） |
+| — | 旧设计的 4 槽环形 `toString()` **未进入现行 API** | 现行统一写调用方缓冲区，非线程安全一节随之取消 |
+| `compare` | `int compare(const char *other)` | `strcmp(...)`；取代旧设计 `equals`（写 `compare(...) == 0`） |
+| `starts_with` | `int starts_with(const char *prefix)` | `strncmp(s, p, strlen(p)) == 0` |
+| `find` | `int find(const char *needle)` | `strstr` 差值，缺席 `-1`；取代旧设计 `contains`（`find(...) >= 0`）与 `indexOf` |
 | `clamp` / `max` / `min` | `int clamp(int lo, int hi)` 等 | 三目 |
-| `toUpper` / `toLower` | `int toUpper()` | `toupper((unsigned char)v)` |
-| `toBase` | `char *toBase(int base, char *out, int cap)` | 手写进制 |
-| `isDigit` 等安全版 | `int isDigit()` | `isdigit((unsigned char)v)`，非负保护 |
+| `uppercase` / `lowercase` | `int uppercase()` / `int lowercase()`（`char` 宿主）；`char *` 宿主写 `uppercase(out, cap)` / `lowercase(out, cap)` | `toupper((unsigned char)v)`；取代旧设计 `toUpper` / `toLower` |
+| `to_base` | `char *to_base(int base, char *out, int cap)` | 手写进制 |
+| `is_digit` 等安全版 | `int is_digit()` | `isdigit((unsigned char)v)`，非负保护 |
+
+> 现行 std 0.20.0 把 `compare` / `starts_with` / `find` / `is_*` 做成零成本静态映射（A 类），
+> 不再需要 shim；表中这些行是旧设计 B 类落点的现行名对照，`to_str` / `uppercase` / `lowercase`
+> 仍走 shim。
 
 ## 6. 验证
 
@@ -131,6 +145,9 @@ shim 文件 `<base>.shim.h` 必须与 `.m.ct` **同名同目录**，否则不会
   先赋给变量再调用。正字面量仍必须加括号（`5.toString()` 不解词）。
 
 ## 8. 实施记录（实际落地）
+
+> **历史记录（DOC-109）**：本节记的是 2026-11-06 / `v0.19.1` 当时落地的名字与形态，保留原样作为
+> 实施证据；**不要照抄**。现行名见 §4 / §5 与文首对照表。
 
 ### 8.1 编译器（`selfhost/ct-ast/**`，未 bump 版本）
 

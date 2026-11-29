@@ -839,11 +839,12 @@ C 名（如 `uart1`），命名空间宿主的 `h` 是宿主路径（如 `hal`�
   接收者可以是任意**静态类型已知**的表达式——字面量、字段链、调用结果都行；recipe 只把接收者替换
   一次，因此 `s.trim().len()` 这类链式写法合法且可继续链（只有动态派发才需要 `__ct_tmpN`）。
 - **接收者可变性 `mut`（SH-60 / D-60-1）**：静态 trait 的方法可以在参数表 `)` 之后写 `mut`
-  （`int toUpper() mut;`），声明该方法会写接收者；前缀 `mut int toUpper();` 拒绝，并提示后置写法。
+  （`void fill(int c, int n) mut;`），声明该方法会写接收者；前缀 `mut void fill(int c, int n);`
+  拒绝，并提示后置写法。
   `mut` 只允许出现在 `.m.ct` 的 `pub trait` 方法上，`.h.ct` / 普通 `.ct` 的 trait 方法写它报错
   （动态 trait 的 `impl` 是 Ct 代码，另行决策）。调用点的接收者是字面量或顶层 `const` 值时，
   `ct build` / `ct compile` 打 `warning:` 并以 0 退出，`ct check` 同一条记录升为 `error:` 并以 1
-  退出；`"abc".len()`、`char buf[8]; buf.toUpper()` 零诊断。标注只是契约，不改变 vtable、mangled
+  退出；`"abc".len()`、`char buf[8]; buf.fill('a', 8)` 零诊断。标注只是契约，不改变 vtable、mangled
   名、recipe 或生成的 C。`mut` 只对类型宿主（有接收者）有意义；命名空间宿主的方法写它不产生
   诊断，也没有可检查的接收者。裁决见 [D-023](decisions/D-023.md)。
 - **声明点类型证据（SH-60 / D-60-2）**：`.m.ct` trait 方法签名（返回类型与参数）里的类型名必须是
@@ -4454,7 +4455,7 @@ L0 命中不认识的构造时直接报错（`'namespace' is not supported by th
 - **L0 限制**：接口**数组**不支持，声明即 `die`；接口字段**不参与**构造点递归，`Node lhs;`
   声明后为空（`vt == NULL`），需自行赋值；装箱仅覆盖**语句赋值**（`s.lhs = v;`），**指定初始化式**
   （`Pair p = { .lhs = v };`）中的接口字段**不装箱**；**指针**接口字段（`struct T *x`）只支持派发，
-  赋值保持原样（需要已有胖指针的地址，如 `s.x = &someIface;`）。
+  赋值保持原样（需要已有胖指针的地址，如 `s.x = &some_iface;`）。
 - **L2 相对 L0 的扩展**：`selfhost/l2/**` 放开上一条的全部限制，并给出统一的「接口值 / 指向接口值
   的指针 / 接口值数组 / 接口指针数组」模型；装箱规则在赋值、构造点、`return`、实参四处完全一致。
   该形态表已移入 §4.8，作为 ct-ast 的现行行为。

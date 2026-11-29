@@ -8,7 +8,7 @@ A single Ct program that uses the Wave 1 packages:
   `Log`, plus the namespace entry `Clock`;
 - [`hal-posix`](https://github.com/ct-pkg/hal-posix) — one `posix_hal` instance
   that boxes into the three object traits; `Clock` is called as
-  `hal::Clock.nowMs()`;
+  `hal::Clock.now_ms()`;
 - [`std`](https://github.com/ct-pkg/std) — zero-cost mappings over `string.h`,
   `stdio.h` and `math.h` (`std::str`, `std::io`, `std::math`).
 
@@ -52,7 +52,7 @@ The first line (`hal`) comes from `Uart.send` on stdout; the rest come from
 
 同一个 Ct 程序把 Wave 1 的三个包放在一起用：`hal`（契约）、`hal-posix`
 （一个 `posix_hal` 实例装箱成三个对象 trait；`Clock` 是 namespace 入口，
-按 `hal::Clock.nowMs()` 调用）、`std`（`string.h` / `stdio.h` / `math.h` 的零成本映射）。
+按 `hal::Clock.now_ms()` 调用）、`std`（`string.h` / `stdio.h` / `math.h` 的零成本映射）。
 
 `std` 0.20.0 已发布并有索引行，`ct get std` 可用；`hal` / `hal-posix` 仍没有
 `v0.1.0` tag 或索引行（1.x 版本线撤回后未重发），所以 `ct get hal-posix` 仍会

@@ -652,7 +652,7 @@ int main(void)
 `ct build --emit-c main.ct -o out/` produces only `main.c` (no `libc.c`), and the call site is
 replaced directly with `getenv(("HOME"))`; the prologue's `#include <stdlib.h>` has been
 expanded into `main.c`, with no wrapper and no vtable. Type hosts work the same way:
-`map trait CStr for type char *` makes `char a[] = "42"; a.toInt()` become `atoi((a))`
+`map trait CStr for type char *` makes `char a[] = "42"; a.to_int()` become `atoi((a))`
 directly. Runnable examples are in `test/modules/map_unit{,_type,_cross}`.
 
 ### 9.2 Sibling shim: shapes a recipe cannot express
@@ -1002,7 +1002,6 @@ same-base `<Trait>.shim.h`; Ct's own types (`arena` / `test`) write `pub trait` 
 `struct ... use Trait` + `impl` directly in `.h.ct`:
 
 ```ct
-import std::str::CharStr;   /* std 0.20.0 起；旧名 String 已删除（D-025） */
 import std::test::Test;
 
 int main(void)
@@ -1012,8 +1011,8 @@ int main(void)
     char buf[32];
 
     tp->init();
-    tp->checkEqInt("ct".len(), 2, "len");          // 展开成 std_str_len("ct")
-    tp->checkEqInt("a".concat("b", buf, 32), 0, "concat");
+    tp->check_eq_int("ct".len(), 2, "len");          // expands to ct_str_len("ct"); core needs no import
+    tp->check_eq_int("a".concat("b", buf, 32), 0, "concat");
     return tp->report();
 }
 ```
@@ -1048,7 +1047,7 @@ ap->init(32);
 
 Test t;
 Test *tp = &t;
-tp->checkEqInt(1, 1, "ok");
+tp->check_eq_int(1, 1, "ok");
 ```
 
 The receivers of `str` / `fs` / `utf8` are `char *`, written with `.`; the receiver of `utf8`'s
@@ -1057,21 +1056,21 @@ The receivers of `str` / `fs` / `utf8` are `char *`, written with `.`; the recei
 ```ct
 char *path = "a.txt";
 path.exists();
-path.readFile(buf, 64);
+path.read(buf, 64);
 
 char *s = "héllo";
-int cps = s.codepointCount();    // 码点；s.len() 数的是字节
+int cps = s.count_codepoints();    // code points; s.len() counts bytes
 buf.encode(233, 16);
 ```
 
 A few points to remember:
 
-- **`toLower()` / `toUpper()` modify in place** and return a status code rather than a new
-  string, while the type key drops `const`: `"abc".toLower()` compiles and then writes
-  read-only memory. Do not call them on a string literal or a `const char *`; the compiler
-  will not stop you.
-- **`String.len()` counts bytes, `Utf8Ops.codepointCount()` counts code points**: `"é"` gives
-  `len() == 2` and `codepointCount() == 1`; the two names are not interchangeable.
+- **`lowercase(out, cap)` / `uppercase(out, cap)` write a caller buffer**: the receiver is read
+  only and the result goes to `out + cap`; they return 0 on success and `-1` when it does not
+  fit. This is not an in-place transform, so `"abc".lowercase(buf, 16)` is safe on a literal,
+  but `buf` must be writable and `cap` must include the trailing NUL.
+- **`CharStr.len()` counts bytes, `Utf8Ops.count_codepoints()` counts code points**: `"é"` gives
+  `len() == 2` and `count_codepoints() == 1`; the two names are not interchangeable.
 - **Native OO's `use` appends a vptr to the struct**: `sizeof` grows by 8 and the member
   appears in the exported header (`__vecintops_vptr` is visible in `Vec.h`); the in-file order
   must be `trait → struct(use) → impl`; an object from a bare `malloc` cannot call methods

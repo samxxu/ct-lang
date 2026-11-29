@@ -1006,13 +1006,13 @@ Two host kinds:
   receiver only once, so chained forms like `s.trim().len()` are legal and can continue chaining
   (only dynamic dispatch needs `__ct_tmpN`).
 - **Receiver mutability `mut` (SH-60 / D-60-1)**: a static trait method may write `mut` after
-  the parameter list's `)` (`int toUpper() mut;`), declaring that the method writes the
-  receiver; the prefix form `mut int toUpper();` is rejected with a hint about the postfix
+  the parameter list's `)` (`void fill(int c, int n) mut;`), declaring that the method writes the
+  receiver; the prefix form `mut void fill(int c, int n);` is rejected with a hint about the postfix
   spelling. `mut` is allowed only on `.m.ct` `pub trait` methods; writing it on a trait method in
   `.h.ct` / ordinary `.ct` is an error (dynamic trait `impl`s are Ct code, decided separately).
   When the call-site receiver is a literal or a top-level `const` value, `ct build` /
   `ct compile` print `warning:` and exit 0, while the same record is raised to `error:` and
-  exit 1 under `ct check`; `"abc".len()` and `char buf[8]; buf.toUpper()` produce no diagnostic.
+  exit 1 under `ct check`; `"abc".len()` and `char buf[8]; buf.fill('a', 8)` produce no diagnostic.
   The annotation is only a contract: it changes neither the vtable, the mangled name, the
   recipe, nor the generated C. `mut` is meaningful only for type hosts (which have a receiver);
   writing it on a namespace host method produces no diagnostic and there is no receiver to check.
@@ -5497,7 +5497,7 @@ multi-unit pipeline of Phases 3–8, with frozen capabilities and bug fixes only
   (`s.lhs = v;`), and interface fields in **designated initializers**
   (`Pair p = { .lhs = v };`) are **not boxed**; **pointer** interface fields (`struct T *x`) only
   support dispatch, with assignment kept as written (it needs the address of an existing fat
-  pointer, such as `s.x = &someIface;`).
+  pointer, such as `s.x = &some_iface;`).
 - **L2 extensions over L0**: `selfhost/l2/**` lifts all the limits above and provides the unified
   "interface value / pointer to interface value / array of interface values / array of interface
   pointers" model; boxing rules agree in all four places—assignment, construction point,
