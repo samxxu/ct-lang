@@ -150,7 +150,7 @@ int board_dma_submit(void *buf, size_t len, board_dma_done cb, void *ctx);
 | A-4 | 对齐：DMA/MMIO buffer 按外设要求对齐（`_Alignas` 或链接脚本保证）；共享 ABI struct 不加 `packed`/位域；不假设 padding 为 0 | `_Alignas` 透传见 [§4.35](language-spec.md#435-c11-对齐与泛型选择ct-ast) |
 | A-5 | 调用约定用 C 默认；`__attribute__((…))` 只允许在 shim/`#ct-raw` 里，且必须能由目标 C 编译器接受；不承诺 C++ ABI | [§4.36](language-spec.md#436-gnu-__attribute__ct-ast) |
 | A-6 | 版本：`#define <BASE>_ABI_VERSION <n>` + `uint32_t <domain>_abi_version(void)`；同 major 只追加（结构体字段追加在尾部、函数只增不删），改名/删字段/改语义 bump major | 版本函数有实现并被测试调用 |
-| A-7 | 变参只在有明确文档时跨边界；trait 方法不能变参（vtable 槽固定），变参 C API 必须由 shim 包成固定参数 | [§4.22](language-spec.md#422-变参函数ct-ast)、[§4.31](language-spec.md#431-变参函数指针ct-ast) |
+| A-7 | 变参只在有明确文档时跨边界；方法可以变参（T 模板字面量与 V 可变参数方法均已支持，vtable 槽为 `ret (*)(void *, <具名...>, ...)`，见 §4.83），但变参 C API 跨边界仍建议由 shim 包成固定参数；可变段不做类型/个数检查，责任在调用方 | [§4.22](language-spec.md#422-变参函数ct-ast)、[§4.31](language-spec.md#431-变参函数指针ct-ast)、[§4.83](language-spec.md#483-方法可变参数lang-32--d-035仅-ct-ast) |
 | A-8 | 共享 struct 不要含 vptr/接口值；`use Trait` 的 Ct struct 布局与纯 C struct 不同，跨 ABI 必须用显式字段镜像 | [§4.2](language-spec.md#42-struct--use--追加-vptr-字段)、`test/bindings/README.md` §4 |
 
 ## 7. 测试与登记

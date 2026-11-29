@@ -2893,6 +2893,52 @@ int main(void)
 - For the full rule see [spec §4.78](language-spec.en.md), and the decision
   [D-030（中文）](decisions/D-030.md).
 
+### 22.2 Template literals and variadic methods (LANG-32, available since v1.2)
+
+> English is informative; the Chinese `tutorial.md` is normative.
+
+When a string literal calls `println()` / `print()` directly, `{name}` / `{a.b.c}` are expanded
+at compile time into **segmented writes**: literal segments print by bytes, placeholders render
+by static type. No `cstr()`, no `malloc`, no `String` concatenation.
+
+```ct
+struct User { int age; String name; }
+
+int main(void)
+{
+    char *who = "Ct";
+    int n = 3;
+    struct User u;
+    u.name = str_dup("ann");
+    u.age = 30;
+    "hi {who}, {u.name} is {u.age}, n={n}.".println();  // hi Ct, ann is 30, n=3.
+    "no newline:{n}".print();                           // no newline:3
+    "{{braces}}".println();                             // {braces}
+    u.name.release();
+    return 0;
+}
+```
+
+- Placeholder whitelist: `Str` / `String` / `char *` / `int` / `long` / `bool`; anything else
+  needs `.to_str()` first, otherwise the compile-time error is D035-2. A field path writes `.`
+  only (bind a pointer receiver to a local first).
+- This version accepts only `{ident}` / `{a.b.c}`: calls, operators and subscripts (`{xs[0]}`)
+  are refused with D035-4.
+- `{{` / `}}` are literal braces; `\{` / `\}` are **not** escapes. A template call is a
+  **statement**; in a value position it reports D035-3b; template plus extra arguments reports
+  D035-3.
+- A literal receiver calling a non-template method materialises a **compile-time length `Str`**
+  view when no visible `char *` host declares the method; the `char *` candidate wins, so
+  `"a\0b".print()` stays 1 byte when the built-in layer is loaded.
+- Methods may be variadic (`int println(...)` / `int add(int a, ...)`): for an instance method
+  `self` is the C-required named parameter and the vtable slot is
+  `ret (*)(void *, <named...>, ...)`. The variadic tail is **not** type- or count-checked; the
+  first call through a tail prints one `ctc: warning: … passed through unchecked …` to stderr and
+  an error in that segment surfaces only at run time, on the caller. A trait and its impl must
+  agree on `...` (D035-7), and a closure cannot be passed in the tail (D035-8).
+- Spec: [§4.82](language-spec.en.md) (templates), [§4.83](language-spec.en.md) (variadic
+  methods); decision [D-035（中文）](decisions/D-035.md).
+
 ## 23. Slices `T[]`: the length travels with the pointer (Phase 79, available since v0.79.0)
 
 > Complete runnable sample: [examples/51_slice](../examples/51_slice/prog.ct); the code here is
