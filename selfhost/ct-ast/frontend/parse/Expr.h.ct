@@ -5373,14 +5373,28 @@ impl ExprOps for Expr {
                    variable (aux 1) has its own signature and is left alone. */
                 if (fi < 0 && self->arena->nodes[n].aux != 1 && args > 0) {
                     int hcur = args;
+                    int hidx = 0;
                     while (hcur > 0) {
-                        const char *hb = str_handle_value_text(self, hcur);
+                        const char *hb;
+                        int self_anchor;
+                        /* LANG-35 / D-035 D3.3: `va_start(ap, self)` names the
+                           last *named parameter*, not a value; the emitter
+                           writes the C parameter spelling, so a handle-typed
+                           receiver (`Str` / `String` / `U16*`) is legal here.
+                           Every other handle actual keeps the SH-117 rule. */
+                        self_anchor = hidx == 1
+                            && strcmp(self->arena->nodes[n].text2, "va_start") == 0
+                            && self->arena->nodes[hcur].kind == N_VAR
+                            && strcmp(self->arena->nodes[hcur].text2, "self") == 0;
+                        hb = self_anchor ? (const char *)0
+                                         : str_handle_value_text(self, hcur);
                         if (hb)
                             return tool::diag::ct_sem_error(id_line, id_col,
                                 tool::sh::ct_scratch_fmt(
                                     "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
                                     hb, self->arena->nodes[n].text2),
                                 self->sup->mem->path);
+                        hidx++;
                         hcur = self->arena->nodes[hcur].next;
                     }
                 }

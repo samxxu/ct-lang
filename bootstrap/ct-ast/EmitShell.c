@@ -1479,7 +1479,7 @@ int backend_emit_impl_emit_method(struct backend_emit_Emitter * self, int ki, in
             fprintf(self->out, "    (void)%s;\n", self->arena->nodes[k].text2);
         }
     }
-    if (((!statik) && ((!self->__backend_emit_emitdecl_vptr->node_mentions(self, body, "self")) || (((self->arena->nodes[m].sflags & 1) != 0) && (self->arena->nodes[m].a < 0))))) {
+    if (((!statik) && ((!self->__backend_emit_emitdecl_vptr->node_mentions(self, body, "self")) || (((self->arena->nodes[m].sflags & 1) != 0) && (self->arena->nodes[m].a <= 0))))) {
         fputs("    (void)_self;\n", self->out);
     }
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next) {

@@ -673,7 +673,7 @@ impl EmitDecl for Emitter {
                    anchors there. */
                 if (!self->node_mentions(body, "self")
                     || (((self->arena->nodes[m].sflags & 1) != 0)
-                        && self->arena->nodes[m].a < 0))
+                        && self->arena->nodes[m].a <= 0))
                     fputs("    (void)_self;\n", self->out);
                 /* S1b-S2c: an impl method body is the same statement list the
                    lowerer carries, under its TIR key `<Base>.<method>`; the
@@ -851,7 +851,7 @@ impl EmitDecl for Emitter {
                 if (!is_static
                     && (!self->node_mentions(body, "self")
                         || (((self->arena->nodes[m].sflags & 1) != 0)
-                            && self->arena->nodes[m].a < 0)))
+                            && self->arena->nodes[m].a <= 0)))
                     fputs("    (void)_self;\n", self->out);
                 /* S1b-S2c: an inherent method body is the same statement list
                    the lowerer carries under `<Struct>_<method>`; the signature

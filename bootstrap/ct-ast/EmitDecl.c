@@ -987,7 +987,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     fprintf(_self->out, "    (void)%s;\n", _self->arena->nodes[k].text2);
                 }
             }
-            if (((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a < 0)))) {
+            if (((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a <= 0)))) {
                 fputs("    (void)_self;\n", _self->out);
             }
 {
@@ -1178,7 +1178,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     fprintf(_self->out, "    (void)%s;\n", _self->arena->nodes[k].text2);
                 }
             }
-            if (((!is_static) && ((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a < 0))))) {
+            if (((!is_static) && ((!_self->__backend_emit_emitdecl_vptr->node_mentions(_self, body, "self")) || (((_self->arena->nodes[m].sflags & 1) != 0) && (_self->arena->nodes[m].a <= 0))))) {
                 fputs("    (void)_self;\n", _self->out);
             }
 {

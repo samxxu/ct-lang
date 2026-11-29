@@ -4077,11 +4077,16 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
             }
             if ((((fi < 0) && (_self->arena->nodes[n].aux != 1)) && (args > 0))) {
                 int hcur = args;
+                int hidx = 0;
                 while (hcur > 0) {
-                    const char * hb = frontend_parse_str_handle_value_text(_self, hcur);
+                    const char * hb;
+                    int self_anchor;
+                    self_anchor = ((((hidx == 1) && (strcmp(_self->arena->nodes[n].text2, "va_start") == 0)) && (_self->arena->nodes[hcur].kind == N_VAR)) && (strcmp(_self->arena->nodes[hcur].text2, "self") == 0));
+                    hb = (self_anchor ? (const char *)(0) : frontend_parse_str_handle_value_text(_self, hcur));
                     if (hb) {
                         return tool_diag_ct_sem_error(id_line, id_col, tool_sh_ct_scratch_fmt("cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary", hb, _self->arena->nodes[n].text2), _self->sup->mem->path);
                     }
+                    hidx++;
                     hcur = _self->arena->nodes[hcur].next;
                 }
             }

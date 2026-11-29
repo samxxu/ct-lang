@@ -1275,7 +1275,7 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
     if (!statik
         && (!self->node_mentions(body, "self")
             || (((self->arena->nodes[m].sflags & 1) != 0)
-                && self->arena->nodes[m].a < 0)))
+                && self->arena->nodes[m].a <= 0)))
         fputs("    (void)_self;\n", self->out);
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next)
         if (self->emit_node(k, 1) != 0) {
