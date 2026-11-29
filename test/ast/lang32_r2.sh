@@ -239,5 +239,71 @@ else
     bad "mode agreement" "compile=$cre build=$bre check=$kre"
 fi
 
+# ---------------------------------------------------------------------------
+# 8. REV F1: redundant grouping parentheses and comments around the receiver
+#    are expression facts (the parser strips both), so compile / build /
+#    check must agree; the template receiver must not fake a freestanding miss
+# ---------------------------------------------------------------------------
+modes_agree() { # <tag> <src>
+    tag=$1; src=$2; cre=0; bre=0; kre=0
+    compile "$src" "$work/$tag.c" >"$work/$tag.c.log" 2>&1 || cre=$?
+    build_emit "$src" "$work/$tag.mod" >"$work/$tag.b.log" 2>&1 || bre=$?
+    ( cd "$root" && "$CT" check "$src" ) >"$work/$tag.k.log" 2>&1 || kre=$?
+    if [ "$cre" -eq 0 ] && [ "$bre" -eq 0 ] && [ "$kre" -eq 0 ]; then
+        ok "F1 $tag: compile / build / check all accept the receiver"
+        return 0
+    fi
+    bad "F1 $tag mode agreement" "compile=$cre build=$bre check=$kre $(head -1 "$work/$tag.c.log" 2>/dev/null)"
+    return 1
+}
+cat >"$work/paren.ct" <<'CT'
+int main(void) {
+    ("b").println();
+    return 0;
+}
+CT
+if modes_agree paren "$work/paren.ct"; then
+    if grep -q 'Str_println(&((struct Str){ (char \*)"b"' "$work/paren.c" \
+       && cc_run "$work/paren.c" "$work/paren.bin" "$work/paren.out" \
+       && printf 'b\n' | cmp -s - "$work/paren.out"; then
+        ok "F1 paren: the parenthesised literal materialises the Str view and runs"
+    else
+        bad "F1 paren emit/run" "$(grep -n 'println' "$work/paren.c" | tail -2 | tr '\n' ' ')"
+    fi
+fi
+cat >"$work/paren_t.ct" <<'CT'
+int main(void) {
+    int n = 1;
+    ("x {n}").println();
+    return 0;
+}
+CT
+if modes_agree paren_t "$work/paren_t.ct"; then
+    if grep -q "not available in a freestanding build" "$work/paren_t.c.log"; then
+        bad "F1 paren template" "a non-freestanding program reported the freestanding miss"
+    elif grep -q 'Str_print(&((struct Str){' "$work/paren_t.c" \
+         && cc_run "$work/paren_t.c" "$work/paren_t.bin" "$work/paren_t.out" \
+         && printf 'x 1\n' | cmp -s - "$work/paren_t.out"; then
+        ok "F1 paren template: expands and runs (no false freestanding diagnostic)"
+    else
+        bad "F1 paren template emit/run" "$(head -2 "$work/paren_t.c.log" | tr '\n' ' ')"
+    fi
+fi
+cat >"$work/t_cmt.ct" <<'CT'
+int main(void) {
+    "a"./* c */println();
+    return 0;
+}
+CT
+if modes_agree t_cmt "$work/t_cmt.ct"; then
+    if grep -q 'Str_println(&((struct Str){ (char \*)"a"' "$work/t_cmt.c" \
+       && cc_run "$work/t_cmt.c" "$work/t_cmt.bin" "$work/t_cmt.out" \
+       && printf 'a\n' | cmp -s - "$work/t_cmt.out"; then
+        ok "F1 comment: a comment before the method name loads the receiver host and runs"
+    else
+        bad "F1 comment emit/run" "$(grep -n 'println' "$work/t_cmt.c" | tail -2 | tr '\n' ' ')"
+    fi
+fi
+
 [ "$fail" -eq 0 ] && echo "lang32_r2: OK ($pass checks)"
 exit "$fail"
