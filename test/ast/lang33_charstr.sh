@@ -219,5 +219,57 @@ else
     bad "D036-3 text" "$(head -2 "$work/fs3/stderr" | tr '\n' ' ')"
 fi
 
+# ---- S2: the real layer (`lib/core/CharStr.m.ct` + `Str.shim.h`) ----------
+real="$root/lib/core"
+build_real() {
+    bd=$1
+    src=$2
+    shift 2
+    mkdir -p "$bd/out"
+    printf '%s\n' "$src" >"$bd/main.ct"
+    ( cd "$bd" && env -u CT_STD_DIR CT_CORE_DIR="$real" \
+        "$CT" build --emit-c -o out "$@" main.ct ) \
+        >"$bd/stdout" 2>"$bd/stderr"
+}
+if [ ! -f "$real/CharStr.m.ct" ] || [ ! -f "$real/Str.shim.h" ]; then
+    bad "S2 layout" "lib/core/CharStr.m.ct or Str.shim.h is missing"
+elif [ -e "$real/CharStr.shim.h" ]; then
+    bad "S2 shim" "lib/core/CharStr.shim.h must not exist (D-036 D5.1)"
+elif grep -q '^namespace core;' "$real/CharStr.m.ct" \
+     && [ "$(grep -c -- ' -> ' "$real/CharStr.m.ct")" -eq 34 ] \
+     && grep -q -- '-> ct_str_len(s)' "$real/CharStr.m.ct"; then
+    ok "S2: CharStr lives in core with 34 bindings over ct_str_*"
+else
+    bad "S2 CharStr shape" "namespace / binding count / recipe prefix"
+fi
+if grep -rq 'std_str_' "$real" 2>/dev/null; then
+    bad "S2 prefix" "lib/core still names std_str_"
+else
+    ok "S2: lib/core names no std_str_"
+fi
+build_real "$work/real1" 'int main(void){ if ("abc".length() != 3) return 1; if ("abc".len() != 3) return 2; if ("abc".find("bc") != 1) return 3; return 0; }'
+if [ $? -ne 0 ]; then
+    bad "S2 zero-import methods" "$(head -3 "$work/real1/stderr" | tr '\n' ' ')"
+elif ! "$cc" -std=c99 -I "$real" -I "$work/real1/out" "$work/real1/out/main.c" \
+        -o "$work/real1/a.out" 2>"$work/real1/cc.err"; then
+    bad "S2 cc" "$(head -3 "$work/real1/cc.err" | tr '\n' ' ')"
+else
+    "$work/real1/a.out"; rc=$?
+    if [ "$rc" -eq 0 ] && has "$work/real1/out/main.c" 'ct_str_len('; then
+        ok "S2: zero import length/len/find resolve to ct_str_*"
+    else
+        bad "S2 zero-import run" "exit $rc"
+    fi
+fi
+build_real "$work/real2" 'import core::CharStr;
+int main(void){ if ("abc".length() != 3) return 1; if ("abc".len() != 3) return 2; if ("abc".find("bc") != 1) return 3; return 0; }'
+if [ $? -ne 0 ]; then
+    bad "S2 core::CharStr" "$(head -3 "$work/real2/stderr" | tr '\n' ' ')"
+elif cmp -s "$work/real1/out/main.c" "$work/real2/out/main.c"; then
+    ok "S2: import core::CharStr is an idempotent spelling"
+else
+    bad "S2 idempotent" "the imported and zero-import products differ"
+fi
+
 [ "$fail" -eq 0 ] && echo "lang33_charstr: OK"
 exit "$fail"
