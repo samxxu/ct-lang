@@ -195,9 +195,10 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-20 | **SH-125 F2**：`find_builtin()` 判定改权威来源（不再认路径拼写） | **已完成**（SH-125 `verified`，`90d68eb6`） | ARCH 定优先级 → DEV | — | 同上 |
 | Q-21 | **LANG-33**：`CharStr` 迁入 `lib/core`（内置层宿主映射） | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | ARCH `D-036` → EDITOR 签 → DEV S1–S3 → REV → STD 0.21.0 | 无（编译器的 B1/B2 阻碍在本项内修） | [LANG-33](../../../issues/lang/lang-33-charstr-into-core.md) |
 | Q-22 | **LANG-32**：模板字面量（T）+ 方法可变参数（V） | **已完成**（`verified`；期间派生 LANG-34 已修） | DEV → REV → EDITOR | — | [LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) |
-| Q-23 | **LANG-35**：三类型 `print`/`println` 统一变参 + 系统 IO 透传 | 待开（**tag 前置**，所有者 2026-11-29 纳入 1.2） | DEV S1–S4 → REV | LANG-33、LANG-32 均已 `verified` | [LANG-35](../../../issues/lang/lang-35-unified-variadic-print.md) |
+| Q-23 | **LANG-35**：三类型 `print`/`println` 统一变参 + 系统 IO 透传 | **进行中**（S1–S4 / F1 / F9 已 `verified`；S1a 长串阈值 32 KB 已落地，J8 四条 + `check-seed` 两轮通过） | DEV S1–S4 → REV | LANG-33、LANG-32 均已 `verified` | [LANG-35](../../../issues/lang/lang-35-unified-variadic-print.md) |
 | Q-24 | **DOC-109**：文档样例改用现行 std 0.20.0 API（旧名清零） | 待开（**tag 前置**） | DEV → REV | 无 | [DOC-109](../../../issues/docs/doc-109-stale-std-api-in-samples.md) |
-| Q-25 | **DOC-110**：README/spec 的 LANG-33 事实同步（首屏、§3、§8、改名表） | 待开（**tag 前置**） | DEV → REV | LANG-33 `verified` | [DOC-110](../../../issues/docs/doc-110-readme-lang33-fact-sync.md) |
+| Q-25 | **DOC-110**：README/spec 的 LANG-33 事实同步（首屏、§3、§8、改名表） | **已完成**（`verified`；`1b875b6a` + T2b `6c8fac1a`，EDITOR `c87df250`） | DEV → REV → EDITOR | LANG-33 `verified` | [DOC-110](../../../issues/docs/doc-110-readme-lang33-fact-sync.md) |
+| Q-26 | **DOC-111**：英文镜像 `print`/`println` 语义同步（LANG-35 / S1a） | 待开（**不阻塞 tag**；英文镜像 informative，所有者可裁量批次） | DEV → REV | LANG-35 §7.10 F4 | [DOC-111](../../../issues/docs/doc-111-english-print-semantics-sync.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -352,18 +353,19 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C13 | dist 打包带内置层：**SH-125 F1** | ✅ | DEV | `verified`；`make-dist.sh` 已含 `lib/core`，产物冒烟在 podman linux/amd64 通过 |
 | C14 | `CharStr` 迁入 `lib/core`（内置层宿主映射）：**LANG-33** | ✅ | ARCH / DEV / REV / STD | ADR `D-036` **无条件签收**（`2cc89385`）；S1–S3 已落地；REV 复核通过（[报告](../../reviews/2026-11-29-lang33-rev.md)，`lang33_charstr` 19/19、`lang30_print` OK、goldens 25/25、seed 两轮、warnings 630/0、docs OK）；issue 已转 `verified`；std 0.21.0 删除为跨仓同批发布项 |
 | C15 | 模板字面量（T）+ 方法可变参数（V）：**LANG-32** | ✅ | DEV / REV / EDITOR | ADR `D-035` **无条件签收**（`3dea6723`）；S1–S4 全部落地（S1 `51b5f96e`/`026589ca`、S2 `80fd48b3`/`9ed33ebe`、S3 `fd61ae0d`/`b3bfd71e`、S4 `87513d33`）；REV 两轮（`4f6da485`、`a0a56661`）判 F1–F10 关闭、S1–S4 `verified`；[LANG-32](../../../issues/lang/lang-32-variadic-methods-and-print-template.md) 已 `verified`；残余 F13 另立 [LANG-34](../../../issues/lang/lang-34-print-raw-initializer-paren-receiver.md)（P3，不阻断） |
-| C16 | 三种字符串类型 `print()` / `println()` 统一为**变参 + 系统 IO 透传**：**LANG-35** | ⛔ | DEV / REV | 所有者 2026-11-29 裁定 `String` / `Str` / `CharStr` 三者签名都是变参、行为完全一致、底层走 `vfprintf(stdout, …)` 一份实现；见 [LANG-35](../../../issues/lang/lang-35-unified-variadic-print.md) |
+| C16 | 三种字符串类型 `print()` / `println()` 统一为**变参 + 系统 IO 透传**：**LANG-35** | ✅ | DEV / REV | 所有者 2026-11-29 裁定三类型变参、行为完全一致、`vfprintf(stdout, …)` 一份实现；S1–S4 / F1 / F9 `verified`（rev3 `75b489e2`）；所有者 2026-11-30 追加 S1a 长串阈值 32 KB，`CT_STR_EMIT_STACK_CAP=32768`、`n>=cap` 走 `fwrite` 原样写出，spec §4.78 / tutorial §22.1 已写明；`lang35_print` **20 checks**（J8 四条，32767/32768 边界实跑）；`check-seed` 两轮逐字节、goldens 25/25；见 [LANG-35](../../../issues/lang/lang-35-unified-variadic-print.md) §7.12 |
 | C17 | 文档样例中的旧 std API（`checkEqInt` / `readFile` / `codepointCount` / `toLower` / `toInt` / `nowMs`）：**DOC-109** | ⛔ | DEV / REV | 评审 [2026-11-29-non-snake-samples-review](../../reviews/2026-11-29-non-snake-samples-review.md)：tutorial 中英两版照抄会编译失败；P0 随 tag 发布，必须修 |
-| C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ⛔ | DEV / REV | 评审 [2026-11-30-readme-review](../../reviews/2026-11-30-readme-review.md)：README 仍用 `String` + `release()` 首屏、§8 缺 `core::CharStr` 与 std 0.21 删除窗口 |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `e51823e9…`（2,219,442 B，13 个 lib/core 文件）；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/模板 `%s`/`Str "50%"` 通过 |
+| C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
+| C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | 🟡 | DEV / REV | 英文镜像仍是 LANG-30 口径（`a\0b` 写 3 字节、零参签名），与已 `verified` 的 LANG-35 相反；informative 镜像，**不阻塞 tag**，见 [DOC-111](../../../issues/docs/doc-111-english-print-semantics-sync.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | C16 的 S1a 改了 `lib/core/Str.shim.h`（内置层随 dist 打包），此前 `e51823e9…`（2,219,442 B）不再是最终树；需在 C16–C18 收口后重出并复跑 podman 冒烟 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（`54b47aef`，领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-11-29）**：C14 已由 REV 复核通过（LANG-33 `verified`）；D2（推送）已 ✅；
-硬阻塞为 **C16（LANG-35，三类型 `print`/`println` 变参 + 系统 IO 透传）、C17（DOC-109，文档旧 std API）、C18（DOC-110，README/spec 事实同步）、D1（C16–C18 后重出 dist）、D3（所有者手工 tag）**；
-C7–C15 已闭；B6（CI 首绿）为 🟡。所有者 2026-11-29 三次追加（C14、C15、C16）都进 1.2，
-C16 后已从最终源码重出，当前 `e51823e9…`（2,219,442 B）。
+**当前缺口结论（2026-11-30 更新）**：C14/C15/C16 已闭（LANG-33 / LANG-32 / LANG-35 均 `verified`，
+C16 含 S1a 长串阈值 32 KB 与 J8）；C18（DOC-110）已由 REV 复核、EDITOR `verified`；
+硬阻塞为 **C17（DOC-109，文档旧 std API）、D1（C16 改 `lib/core/Str.shim.h` 后须重出 dist）、
+D3（所有者手工 tag）**；C19（DOC-111 英文镜像语义）与 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。

@@ -3952,6 +3952,20 @@ receiver 自身。`CharStr` 是 `char *` 的宿主映射，零 import 可用（�
 这是“三类型行为完全一致”的必然结果；LANG-35 收窄了 LANG-30 的“按 `len` 写、内嵌 `\0`
 是数据”规则。
 
+**长串阈值 32 KB（LANG-35 S1a）。** 格式串视图建在栈上，长度即栈用量；超过阈值后不再
+复制、也不再做格式解释：
+
+| receiver 长度 `n` | 行为 |
+| --- | --- |
+| `n < 32768` | 栈上 NUL 视图 + `vfprintf`，`%s` / `%d` / `%%` 等**按 C 解释** |
+| `n >= 32768` | 按原始字节写出（`fwrite`），`%` **不解析**，文本里的 `"%s"` / `"%d"` 原样出现 |
+
+阈值常量是 `CT_STR_EMIT_STACK_CAP`（`lib/core/Str.shim.h`，值 `32768`）。这是一处**有意的
+语义断层**：≥ 32 KB 的字符串被当作**数据**而不是格式文本——超长文本通常是拼接出来的消息
+体，不是格式串；这样栈上永远不会出现整串副本，也不需要堆分配。阈值仅由长度决定，与类型
+无关，`Str` / `String` / `CharStr` 三者一致。需要格式解释又要打印超长内容时，拆成多段
+（每段 < 32 KB）或改用 `printf`。
+
 **一份实现。** `lib/core/Str.shim.h` 只有一个格式化内核
 `ct_str_emit(fmt, n, ap, newline)`：
 
@@ -3969,7 +3983,8 @@ LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_printl
 `ct_str_print_cstr` / `ct_str_println_cstr`，不保留兼容壳。三个类型不新增 vtable 槽、不改
 `Str` / `String` 布局、不改其它 `ct_str_*` 签名。
 
-**零分配与错误面。** 内核的格式串视图是栈上 VLA，不 `malloc`；`String` 经 `as_str()` 借用
+**零分配与错误面。** 内核的格式串视图是栈上 VLA，不 `malloc`（`n >= 32768` 时不建视图，
+直接 `fwrite`，同样不分配）；`String` 经 `as_str()` 借用
 自身，不复制缓冲区；写入结果被忽略（与 `printf` 一致），错误出口不在本节。
 
 **C 边界与平台。** `stdout` / `vfprintf` / `fputc` / `va_list` 由 `Str.shim.h` 的
@@ -4195,7 +4210,8 @@ trait 的 map，是迁移期逃生口；core 不注册 `std::str::CharStr` 别�
 （零分配、缓冲不足 -1、缺失 -1、布尔 0/1）。`print(...)` / `println(...)` 与 `Str` /
 `String` 同签名、同语义：receiver 作 C 格式串，`...` 原样转发给唯一变参适配器
 `ct_str_emit_cstr(s, newline, ...)`，内部 `strlen` 后进共享内核 `ct_str_emit`（§4.78）；
-零实参输出自身，`%` 按 C 解释，`println` 只多一个 `'\n'`。
+零实参输出自身，`%` 按 C 解释，`println` 只多一个 `'\n'`；receiver ≥ 32 KB 时按原始字节写出、
+`%` 不解析（§4.78 的长串阈值）。
 
 **一份 C 基座。** `Str` / `String` / `CharStr` 共用 `lib/core/Str.shim.h`：打印路径是内核
 `ct_str_emit` + 变参适配器 `ct_str_emit_cstr`，其余共享原语是 `ct_str_len` / `ct_str_find_n` /
@@ -4214,7 +4230,8 @@ std 0.20.0 同名 recipe 的机械改名。**不建 `CharStr.shim.h`**：`CharSt
 | `char *c = "a\0b"; c.print()` | 1 字节（NUL 终止） |
 | 三族 `println()` | 上述输出 + 恰好一个 `'\n'`（空输入只写换行） |
 
-`%` 按 C `printf` 解释（`"100%%"` → `100%`）；实参不检查，责任在调用方。详见 §4.78。
+`%` 按 C `printf` 解释（`"100%%"` → `100%`）；实参不检查，责任在调用方；receiver ≥ 32 KB
+时整串按原始字节写出、`%` 不解析。详见 §4.78。
 
 **比较。** `CharStr.compare` / 自由函数 `str_compare` 按 `unsigned char` 字节序返回 -1 / 0 / 1
 （C `strcmp` 契约）。旧 std recipe 按 `char` 比较，在有符号 `char` 平台对 ≥ 0x80 字节给出相反符号；

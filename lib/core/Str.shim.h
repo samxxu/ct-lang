@@ -39,6 +39,14 @@
 #include <string.h>
 #include <errno.h>
 
+/* LANG-35 S1a: the kernel copies the format range onto the stack (C99 VLA).
+   Above this many bytes the stack would carry the whole string, so the range
+   is written as raw bytes instead and `%` conversions are not parsed. Kept
+   well under the smallest default thread stack (macOS 512 KB) so a routine
+   long message never comes near it, while normal formatted messages do not
+   hit the boundary. Published in the spec: >= 32 KB means "data, not format". */
+#define CT_STR_EMIT_STACK_CAP 32768
+
 /* The C library spells the errno lvalue differently per platform. An all-caps
    name is emitted verbatim by the CT parser when it expands this shim in
    compile mode, so this macro is the one spelling both modes share. */
@@ -114,7 +122,9 @@ static inline int ct_str_len(const char *s)
    NUL-terminated view first (C99 VLA, no heap). `vfprintf` performs the C
    conversions; `newline` appends exactly one '\n'. The buffer, `stdout` and
    the ignored error results live only here. `ap` is owned by the caller, so
-   `print` and `println` differ only in the `newline` bit. */
+   `print` and `println` differ only in the `newline` bit. A range of
+   `CT_STR_EMIT_STACK_CAP` bytes or longer is written as raw bytes instead
+   (S1a): the stack never carries it, and its `%` is data, not a conversion. */
 static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)
 {
     int i;
@@ -124,7 +134,11 @@ static inline void ct_str_emit(const char *fmt, int n, va_list ap, int newline)
         n = 0;
     }
     if (n < 0) n = 0;
-    {
+    if (n >= CT_STR_EMIT_STACK_CAP) {
+        /* Long strings are data, not format text: write the bytes as-is so the
+           stack never carries the whole range (LANG-35 S1a). */
+        (void)fwrite(fmt, 1, (size_t)n, stdout);
+    } else {
         char view[n + 1];
         for (i = 0; i < n; i++) view[i] = fmt[i];
         view[n] = 0;

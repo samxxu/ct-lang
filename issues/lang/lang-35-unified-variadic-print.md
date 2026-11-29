@@ -8,7 +8,7 @@
 | 锚点 | 2026-11-29（所有者两次更正后的最终口径） |
 | 依据 | 所有者 2026-11-29：`String` / `Str` / `CharStr` **都要有** `print()` / `println()`，**行为完全一致**，**同样都是可变参数**，是**系统 IO 默认 print 的透传** |
 | 状态 | verified |
-| 处置证据 | S1–S4 / F1 / F9 红绿提交（当前分支 `issue/lang35edit`：`5f4ac10f`…`a8182cc6`，逐片见 §7.9）；三份 REV 报告 [`rev`](../../docs/reviews/2026-11-29-lang35-rev.md)（`451f5fdc`）/ [`rev2`](../../docs/reviews/2026-11-29-lang35-rev2.md)（`21d46e49`）/ [`rev3`](../../docs/reviews/2026-11-29-lang35-rev3.md)（`75b489e2`，判 **S1–S4 verified、LANG-35 可 closed**）；门禁 `check-all: OK (8 hard gates green)`、`lang35_print` 16 checks、p88 `emitted_after=101379`、g1/g6/g8 全 OK（§7.9 门禁末行）；**闭环签收**（EDITOR 2026-11-29，见 §7.11） |
+| 处置证据 | S1–S4 / F1 / F9 红绿提交（当前分支 `issue/lang35edit`：`5f4ac10f`…`a8182cc6`，逐片见 §7.9）；三份 REV 报告 [`rev`](../../docs/reviews/2026-11-29-lang35-rev.md)（`451f5fdc`）/ [`rev2`](../../docs/reviews/2026-11-29-lang35-rev2.md)（`21d46e49`）/ [`rev3`](../../docs/reviews/2026-11-29-lang35-rev3.md)（`75b489e2`，判 **S1–S4 verified、LANG-35 可 closed**）；门禁 `check-all: OK (8 hard gates green)`、`lang35_print` 16 checks、p88 `emitted_after=101379`、g1/g6/g8 全 OK（§7.9 门禁末行）；**S1a 长串阈值 32 KB**（所有者 2026-11-30 裁定方案 B，`CT_STR_EMIT_STACK_CAP=32768`，J8 四条、`lang35_print` 20 checks、spec/tutorial 已写明，见 §7.12）；**闭环签收**（EDITOR 2026-11-29，见 §7.11） |
 | 负责人 | DEV（实施）；REVIEW（复核）；REQ（验收） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-29 明确纳入本窗口 |
 
@@ -472,7 +472,7 @@ REV rev3 判定无阻断项；以下条目均**不阻断** `verified`，在此�
 
 | # | 级别 | 项 | 处置 / 去向 |
 | --- | --- | --- | --- |
-| F2 | P2 | `ct_str_emit` 用栈 VLA 复制整段格式串，超大 receiver 会打爆栈（`lib/core/Str.shim.h:128`；7 MB OK / 16 MB rc 139 为前评数据，本轮未重跑） | 不在 J1–J7 内，也不由 S1–S4 引入；**不阻断**。由所有者裁定：文档写明上限，或超阈值改堆 / 分块，或另立缺陷条目 |
+| F2 | P2 | `ct_str_emit` 用栈 VLA 复制整段格式串，超大 receiver 会打爆栈（`lib/core/Str.shim.h:128`；7 MB OK / 16 MB rc 139 为前评数据，本轮未重跑） | **已由所有者 2026-11-30 裁定并落地**：方案 B、阈值 `CT_STR_EMIT_STACK_CAP` = 32768，见 §7.12 / J8；`n >= cap` 走原始 `fwrite`，栈不再承载整串 |
 | F4 | P3 | `docs/language-spec.en.md` 仍是 LANG-30 口径（`:4984` 零参 `print`、`:5274` `ct_str_write`、`:5332` `Str_print(&e)`） | 按 AGENTS §0.4 英文镜像为 informative，**不阻断**；建议另立 DOC 同步 §4.78 / §4.82 |
 | F7 | P3 | §7.1 / §7.8 原 sha 属重放分支 | 已在 §7.9 登记最终分支 sha 与等价关系；追溯 / 回滚以 §7.9 的 shas 为准 |
 | F8 | P3 | §7.6 旧门禁数字（4126/499、9 checks、p88 101276） | 已按最终树修正为 4132/502、16 checks、101379；§7.7 / §7.8 的当时数字保留为历史 |
@@ -500,3 +500,38 @@ REV rev3 判定无阻断项；以下条目均**不阻断** `verified`，在此�
 | 台账动作 | front-matter `状态` `open` → `verified`，新增 `处置证据` 行；§7.6 数字修正；追加 §7.9–§7.11 |
 | 未转办 | F2（所有者裁定 VLA 上限 / 改堆分块 / 另立条目）、F4（EN 镜像另立 DOC）；均非阻断（§7.10） |
 | 未改 | 源码、版本、tag、远端、C16 / Q-23 前置；不 push / tag |
+
+### 7.12 S1a · 长串阈值 32 KB（所有者 2026-11-30 选 B；F2 收口）
+
+所有者 2026-11-30 就 §7.10 的 F2 裁定：采用**方案 B**（超阈值不走格式解释、按原始字节写出），
+阈值取 **32 KB**（先问 4 KB 是否过小，答：4 KB 会误伤正常长消息，32 KB 仅为 macOS 512 KB
+线程栈的 6%、Linux 8 MB 的 0.4%）。本条把 F2 从“所有者裁定”落到实现与判据 J8。
+
+| 项 | 值 |
+| --- | --- |
+| 常量 | `CT_STR_EMIT_STACK_CAP` = `32768`，`lib/core/Str.shim.h` |
+| `n < 32768` | 现状：栈上 NUL 视图 + `vfprintf(stdout, view, ap)`，`%` 按 C 解释 |
+| `n >= 32768` | `fwrite(fmt, 1, (size_t)n, stdout)`，`%` 不解析；`newline` 仍补一个 `'\n'` |
+| 语义断层 | 已写进 [spec §4.78](../../docs/language-spec.md)（含边界表与理由）与 [tutorial §22.1](../../docs/tutorial.md) |
+| 未采用 | 超阈值堆拷贝后仍 `vfprintf`（保留语义但引入分配）；将来要求“无断层”只改这一条 |
+
+**J8 实跑（2026-11-30，`ct build`，receiver = `(n-2)` 个 `x` + `"%s"`，调用 `.println("Z")`）**
+
+| 用例 | receiver 长度 | 输出字节 | 末尾 3 字节 | 判定 |
+| --- | ---: | ---: | --- | --- |
+| 低于阈值 | 47 | 48 | `...ARG\|7 TTT\n` | `%s` 被替换（格式解释生效） |
+| 低于阈值（边界内） | 32767 | 32767 | `x x Z \n` | `%s` → `Z` |
+| 达到阈值 | 32768 | 32769 | `x x % s \n` | `"%s"` 原样，长度多 1（无替换） |
+| 远高于阈值 | 40007 | 40008 | 偏移 20000 处为 `% s \| % d` | 原样写出 |
+| `Str` / `String` 各 40007 | 40007 ×2 | 80016 | 两处 `%s\|%d` | `as_str()` / `to_string()` 路径同一内核，等价 |
+
+**夹具**：`test/ast/lang35_print.sh` 新增 J8 四条（常量值、`fwrite` 原始路径、32767、32768），
+现为 **20 checks**（原 16）。J1–J7 结论不变；J6 的“唯一 `vfprintf(stdout`”仍为 1。
+
+**门禁**：`lang35_print: OK (20 checks)`；`check-goldens-ast` 25/25；`archive-manifest` OK；
+`check-seed` 两轮见 §7.6 口径（本轮重跑见收口表证据）。
+
+**对 dist 的影响**：`lib/core/Str.shim.h` 属内置层，随 dist 打包；C16 收口后 D1 必须从最终
+源码重出 dist 并更新 sha（清单 D1 行）。
+
+**未改**：J1–J7 的语义、三种类型的一致性与零分配、vtable / 布局 / ABI；不新增诊断码。

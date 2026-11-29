@@ -15,6 +15,9 @@
 #       UTF-8 pass through; `%` is interpreted (`"100%%"` -> `100%`) and a bare
 #       `"100%"` matches C `printf`; the variadic tail stays unchecked with one
 #       D035-W1 notice per method (the `.m.ct` recipe stays silent).
+#   J8  the 32 KB stack threshold (S1a): below `CT_STR_EMIT_STACK_CAP` the
+#       receiver is a format string, at or above it the bytes are data and
+#       `%s` is not parsed; 32767 / 32768 pin the exact boundary.
 #
 # Usage: bash test/ast/lang35_print.sh <ct-ast>
 set -u
@@ -441,6 +444,59 @@ if [ -f "$work/.ctbuild/f9_int.c" ] \
     ok "F9 emit: the int-only template unit includes Str.shim.h"
 else
     bad "F9 emit" "no Str.shim.h include in $work/.ctbuild/f9_int.c"
+fi
+
+# ---- J8: the 32 KB stack threshold (S1a) ----------------------------------
+# The kernel copies the format range onto the stack, so at and above
+# `CT_STR_EMIT_STACK_CAP` (32768) the range is written as raw bytes and `%` is
+# no longer a conversion. Pin the constant, both sides of the boundary, and the
+# emitted shape, so a later "always vfprintf" change cannot silently reintroduce
+# a full-string stack copy for a long message.
+rep() { # <n> <char>
+    head -c "$1" /dev/zero | tr '\0' "$2"
+}
+j8_case() { # <tag> <receiver-len>
+    tag=$1; n=$2
+    { printf 'int main(void)\n{\n    "'
+      rep $((n - 2)) 'x'
+      printf '%%s".println("Z");\n    return 0;\n}\n'
+    } >"$work/$tag.ct"
+    if ! ( cd "$work" && "$CT" build "$tag.ct" -o "$tag.bin" ) >"$work/$tag.log" 2>&1; then
+        bad "J8 $tag build" "$(head -3 "$work/$tag.log" | tr '\n' ' ')"
+        return 1
+    fi
+    if ! "$work/$tag.bin" >"$work/$tag.out" 2>"$work/$tag.err"; then
+        bad "J8 $tag run" "exit $? $(head -2 "$work/$tag.err" | tr '\n' ' ')"
+        return 1
+    fi
+}
+if grep -qE '^#define CT_STR_EMIT_STACK_CAP 32768$' "$shim"; then
+    ok "J8: CT_STR_EMIT_STACK_CAP is 32768"
+else
+    bad "J8 constant" "$(grep -n 'CT_STR_EMIT_STACK_CAP' "$shim" | head -2 | tr '\n' ' ')"
+fi
+if grep -q 'fwrite(fmt, 1, (size_t)n, stdout)' "$shim"; then
+    ok "J8: >= cap goes through a raw fwrite"
+else
+    bad "J8 raw path" "fwrite(fmt, 1, (size_t)n, stdout) is missing"
+fi
+if j8_case j8_low 32767; then
+    got=$(wc -c <"$work/j8_low.out" | tr -d ' ')
+    tail3=$(tail -c 3 "$work/j8_low.out" | od -An -c | tr -s ' ' ' ')
+    if [ "$got" = "32767" ] && printf '%s' "$tail3" | grep -q 'x Z'; then
+        ok "J8: 32767 bytes is a format string (\"%s\" -> Z, ${got} bytes)"
+    else
+        bad "J8 32767" "bytes=$got tail=$tail3"
+    fi
+fi
+if j8_case j8_high 32768; then
+    got=$(wc -c <"$work/j8_high.out" | tr -d ' ')
+    tail3=$(tail -c 3 "$work/j8_high.out" | od -An -c | tr -s ' ' ' ')
+    if [ "$got" = "32769" ] && printf '%s' "$tail3" | grep -q '% s'; then
+        ok "J8: 32768 bytes is data (\"%s\" stays, ${got} bytes)"
+    else
+        bad "J8 32768" "bytes=$got tail=$tail3"
+    fi
 fi
 
 [ "$fail" -eq 0 ] && echo "lang35_print: OK ($pass checks)"
