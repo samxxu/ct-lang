@@ -6,7 +6,7 @@
 | 定性 | 安装缺口 + 路径判定缺陷 |
 | 严重度 | **High**（安装版无法构建任何用到 `String` / `Vec` / `Map` 的程序） |
 | 锚点 | `b8fa37e6`（2026-11-29） |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | DEV（实现）；REV（复核）；REQ（验收） |
 | 依据 | 所有者 2026-11-29 要求把本地源码装到系统目录时实测发现 |
 
@@ -69,11 +69,16 @@ Hello Jerry, I'm Tom
 > 用安装后的 `ct` 构建 `examples/01_greeter` 并校验输出；自检 `check-install: OK`。
 > **§3.2（路径拼写判定）仍开放**，见下表第 3 条。
 
+> **F2 后（2026-11-29）**：上一段的“§3.2 仍开放”已收口——F2 把“是不是内置层”的判定从路径拼写改为
+> **查找来源**（provenance），`CT_CORE_DIR` / 启动器给出的路径是权威，目录名任意；REV 独立复核判
+> **F2 verified**（[报告](../../docs/reviews/2026-11-29-sh125-f2-rev.md) §1、§9）。本 issue 据此置
+> `verified`，收口证据见 §10；§3.1 的 F1 记录保留落库时原样。
+
 1. ~~**安装侧**：`install.sh` 安装内置层…~~ **已完成 `22225b26`**；
 2. **查找侧**：把"是否内置层"的判定从**路径拼写**改为**是否由 `CT_CORE_DIR` / 安装清单给出**，
    使目录名不含 `lib/core` 时行为一致；
 3. **判据**：在临时目录（仓库外）用 `PATH` 里的 `ct` 构建 `examples/01_greeter` 与 `examples/52_box_new`
-   成功并输出一致；`install.sh` 的安装后自检包含这两步（`01_greeter` 已由断言 F 覆盖，`52_box_new` 待补）；
+   成功并输出一致；`install.sh` 的安装后自检包含这两步（`01_greeter` 已由断言 F 覆盖，`52_box_new` 已由 `b9d5a42f` 覆盖）；
 4. **回归**：`check-install.sh` 增加"仓库外构建"用例（**已完成**）；`check-seed` / `check-ast` 不受影响。
 
 ## 4 现状绕过（2026-11-29 起不再需要）
@@ -81,18 +86,22 @@ Hello Jerry, I'm Tom
 `install.sh` 已自带内置层与启动器；只有**手工拷贝二进制**（不经 `install.sh`）时才需要：
 
 ```bash
-mkdir -p "$HOME/.local/share/ct/lib" && cp -R lib/core "$HOME/.local/share/ct/lib/core"
-export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
+mkdir -p "$HOME/.local/share/ct/core" && cp -R lib/core "$HOME/.local/share/ct/core"
+export CT_CORE_DIR="$HOME/.local/share/ct/core"
 ```
 
-注意 `CT_CORE_DIR` 指向的目录**必须以 `lib/core` 结尾**（§1.2 未修的缺陷）。
+**F2 后（2026-11-29）：`CT_CORE_DIR` 指向的目录名任意，不要求以 `lib/core` 结尾。**“是不是内置层”
+由查找来源决定（`find_builtin` 解析出的文件带 provenance），不再看路径拼写；`CT_CORE_DIR` 是权威
+（显式设置优先于仓库 `./lib/core`、输入同级 `../lib/core` 与随包启动器的兜底），指向不存在目录仍是
+硬错、不静默回退。上面 `.../share/ct/core` 这种写法自 F2 起可用
+（[F2 复核报告](../../docs/reviews/2026-11-29-sh125-f2-rev.md) §3.1、§3.2）。
 
 ## 5 排期（REQ 2026-11-29，两步，可分开提交）
 
 | 步 | 内容 | 前置 | 执行方 | 状态 | 是否阻塞 v1.2.0 tag |
 | --- | --- | --- | --- | --- | --- |
 | F1 | **dist 打包带内置层**：`selfhost/make-dist.sh` 的 tarball 增加 `lib/core`，`ct` 改为**按自身位置解析路径的启动器**，解压到任意目录即可用（不依赖 cwd、不依赖 `CT_CORE_DIR`） | §3.1 已修复（`22225b26`）；无其它前置 | DEV | **已完成**（2026-11-29；REV verified，见 §9） | **是**——D1 重出 dist 必须产出可用产物（已解除） |
-| F2 | **`find_builtin()` 判定改权威来源**：不再以「路径末段是否为 `lib/core`」判定内置层，改以 `CT_CORE_DIR`（或安装清单/启动器给出的路径）为权威 | 无；可与 F1 并行（文件集不重叠：`backend/…/Module.h.ct` vs `selfhost/make-dist.sh`） | DEV；ARCH 先定判定优先级 | **仍 open**（排 tag 后技术债批，见 §9.7） | 否——排 tag 后技术债批 |
+| F2 | **`find_builtin()` 判定改权威来源**：不再以「路径末段是否为 `lib/core`」判定内置层，改以 `CT_CORE_DIR`（或安装清单/启动器给出的路径）为权威 | 无；可与 F1 并行（文件集不重叠：`backend/…/Module.h.ct` vs `selfhost/make-dist.sh`） | DEV；ARCH 先定判定优先级 | **已完成**（2026-11-29；红 `598c1c28` → 修 `c953f8be`，REV verified，见 §10） | 否——tag 后技术债批完成（已解除） |
 
 **F1 判据**（必须全过）
 
@@ -154,6 +163,10 @@ export CT_CORE_DIR="$HOME/.local/share/ct/lib/core"
 > 两步中的一步，F2（内置层判定改权威来源）尚未实现，不得因 F1 变绿把本条目置 `verified`。
 > 本段只补台账与边界表述，未改源码 / seed / 版本，未 push、未打 tag；verified 的判定出自
 > 上述报告，非 EDITOR 自判。
+
+> **2026-11-29 更新**：F2 已于同日完成并经 REV 独立复核（红 `598c1c28` → 修 `c953f8be`），
+> 本 issue 整体置 `verified`。§9 以下保留 F1 落库时的现场记录——§9.6 的 `open=1`、§9.7 的
+> “F2 仍 open” 都是**彼时**状态，不再代表当前台账；F2 收口、§3.3 断言与最终门禁见 §10。
 
 ### 9.1 提交（红 → 修 → 复核）
 
@@ -303,3 +316,87 @@ g8: OK (PN-2 version coherence; 9 legacy offsets)
 未改源码 / seed / 版本，未 push、未打 tag。REV 报告 §6.2（红证 baseline 早一个 docs-only
 提交）与 §6.4（`docs/dist.en.md` 未同步）为非阻断观察，本段不代改：前者按 §9.1 记实际
 父提交，后者留发版前同步。
+
+## 10 处置：F2 已完成，整体 `verified`（EDITOR 签收，2026-11-29）
+
+> 依据 [SH-125 F2 独立复核](../../docs/reviews/2026-11-29-sh125-f2-rev.md)：F2 判据 C1–C14 全通过、
+> 判定 **F2 verified**，F2 范围内阻断性未过项 **0**（报告 §1、§9）。报告 §7 O6 指出的唯一收口前置
+> ——issue §3.3 的安装后自检缺 `52_box_new`——已由 `b9d5a42f` 补齐（断言 F 内新增 Box 模板断言）；
+> 至此 F1（`04ae7eae`/`e81ac9b6`）、F2（`598c1c28`/`c953f8be`）与 §3.3 断言三项齐备，本 issue
+> 由 `open` 置 `verified`。状态依据出自上述报告与本节的独立实跑，**非 EDITOR 自判**。
+> 本轮只改台账（本文件），未改源码 / seed / 版本，未 push、未打 tag。
+
+### 10.1 提交链与复核对象
+
+| 步 | 角色 | DEV 分支 sha | HEAD 可达的复核对象 | 内容 |
+| --- | --- | --- | --- | --- |
+| F1-红 | test（DEV `issue/sh125`） | `04ae7eae` | `58a3f9e9` | 出包内容断言 + `check-dist-install.sh` + CI 接线；基线 `1fdbf4fe` 上硬失败（§9.1） |
+| F1-修 | feat（DEV `issue/sh125`） | `e81ac9b6` | `8c35ccd8` | `make-dist.sh` 打包 `lib/core/**` + 解压即用启动器；`docs/dist.md` 同步（§9.1） |
+| F2-红 | test（DEV `issue/sh125f2`） | `598c1c28` | `3d72c558` | `test/ast/sh125_f2.sh`（11 条断言）+ `sh120_split.sh` + `check-ast.sh` 接线；baseline 上 5 FAIL / 6 ok |
+| F2-修 | fix（DEV `issue/sh125f2`） | `c953f8be` | `49d4c4ac` | 9 处“路径拼写”判定改 provenance / `in_layer_file`；`bootstrap/` 同批重生成；`docs/dist.md` 边界同步 |
+| §3.3 断言 | test（main） | — | `b9d5a42f` | `check-install.sh` 断言 F 新增“仓库外构建 `52_box_new`（Box 模板）并校验输出 `4 4`” |
+| F1 复核 | REV | — | `81ddcd2f` | `docs/reviews/2026-11-29-sh125-f1-rev.md`：F1 verified、F2 仍 open（§9.1） |
+| F2 复核 | REV | — | `179c06a6` | `docs/reviews/2026-11-29-sh125-f2-rev.md`：F2 verified；整体在 O6 补齐前暂不建议 closed |
+
+- F1 的 DEV 分支与 main 等价关系见 §9.1；F2 的 `598c1c28`/`c953f8be`（DEV）与
+  `3d72c558`/`49d4c4ac`（复核工作树 rebase）**只差三份 docs**——`git diff --stat` 仅
+  `docs/planning/requirements-pool.md`、`docs/reviews/2026-11-28-readme-structure-review.md`、
+  `issues/lang/lang-32-variadic-methods-and-print-template.md`——`selfhost/`、`bootstrap/`、`test/`、
+  `tools/` 逐字节相同。验收以 HEAD 可达的 `3d72c558`/`49d4c4ac` 为准；DEV 分支 sha 按任务书登记；
+- F2 报告 §2.1 的 T-7 观察（红证 baseline `04f0a2bc` 比 test 提交父提交 `89a2948c` 早三个
+  docs-only 提交）不改历史，按实际父提交记（同 F1 §6.2 口径）；
+- `b9d5a42f` 在原断言 F（`0a0dda53`）同一脚本内追加，未改安装侧逻辑，也未改其它断言。
+
+### 10.2 收口判据对照
+
+| 来源 | 判据 | 结果 | 证据 |
+| --- | --- | --- | --- |
+| issue §5 F1 | 5 条：打包含内置层、解压即用、逐文件完整、`sha256sum -c`、QEMU 允许 `UNVERIFIED` | 通过 | §9.2；[F1 复核报告](../../docs/reviews/2026-11-29-sh125-f1-rev.md) §3–§5 |
+| issue §5 F2 | 4 条：任意名目录构建成功、缺键硬错、回归、F2 权威优先 | 通过 | F2 复核报告 §3.1–§3.5；C1–C14 见报告 §1 |
+| issue §3 第 3 条（§3.3） | 仓库外用安装版 `ct` 构建 `01_greeter` 与 `52_box_new`；安装后自检含这两步 | 通过 | `01_greeter`：断言 F；`52_box_new`：`b9d5a42f`；F2 报告 §3.6 安装树实测；本节 `check-install` 实跑 |
+| 回归 | `check-ast` fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0 | 通过 | F2 复核报告 §5；`check-all` 8/8 |
+
+### 10.3 门禁（本次落库实跑）
+
+`b9d5a42f` 的 §3.3 断言在 HEAD（`179c06a6`）上实跑，13 项全 ok（含新增 Box 一项）：
+
+```console
+$ bash selfhost/check-install.sh
+ok   install.sh builds from bootstrap/ct-ast and names no L0/L1/L2 step
+ok   install.sh contains no bootstrap-chain step
+ok   check-ast.sh builds ct-ast from the seed (L1/L2 retired)
+ok   ct-tour.sh retired
+ok   check-all.sh registers check-seed.sh as gate 13
+ok   check-all.sh runs 8 hard gates
+ok   check-docs.py agrees on 8 hard gates
+ok   a clean-copy install succeeded (no download, no prior build)
+ok   installed ct -v = 'ct v1.2.0' (CTC_VERSION 1.2.0)
+ok   installed ctc alias answers 'ctc v1.2.0'
+ok   the installed ct compiles, links and runs a program
+ok   the installed ct builds a lib/core program outside the tree
+ok   the installed ct builds the Box template outside the tree
+
+check-install: OK (seed-built ct, clean copy, version 1.2.0)
+```
+
+治理门禁（本工作树 `issue/sh125final` @ `179c06a6` + 本文件改动）：
+
+```console
+$ python3 test/docs/check-docs.py
+check-docs: OK (4002 relative links in 491 files, 2106 fragment(s) in 874 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 24 signoff(s), 12 briefing item(s), 34 J-6 row(s), 35 stability row(s), 3 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 122/122 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 47 diagnostic code(s), 632 EN link(s) in 24 English mirror(s))
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 76 card(s), 76 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6
+g6: OK (333 issues; open=2 verified=314 rejected=13 deferred=2 superseded=2)
+```
+
+`g6` 的 `open=2` 是 LANG-32、LANG-33（与本 issue 无关）；本条目已计入 `verified=314`。
+
+### 10.4 未覆盖（本次落库边界）
+
+- 只实跑 `check-install` / `check-docs` / `g1` / `g6`；`check-all`（8/8）、`check-ast`、seed 两轮、
+  goldens、容器内 dist 复跑引用 F1/F2 报告，未在落库会话重跑；
+- F2 报告 §7 的非阻断 nit（O1 夹具叶名、O2 baseline 早一个 docs-only 提交、O4 `in_layer_file`
+  空指针防御、O5 旧拼写注释）保留原状，不属本轮台账范围；
+- 未改源码 / seed / 版本；未 push、未打 tag。
