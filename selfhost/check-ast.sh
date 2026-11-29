@@ -1179,6 +1179,15 @@ else
     bad "lang32/r2" "$(cat "$work/lang32r2.out" "$work/lang32r2.err" | head -12)"
 fi
 
+# LANG-32 S2 / D-035 D2: template literals -- `{ident}` / `{a.b.c}` segments,
+# `{{` / `}}`, the D2.6 type table, the four compile-time error classes, the
+# `<stdio.h>` registration for a synthesized printf, and mode agreement.
+if bash test/ast/lang32_t.sh "$work/ct-ast" >"$work/lang32t.out" 2>"$work/lang32t.err"; then
+    ok "lang32/t template literal"
+else
+    bad "lang32/t" "$(cat "$work/lang32t.out" "$work/lang32t.err" | head -12)"
+fi
+
 # SH-113: pin the built-in-unit liveness boundary (text scan + symbol scan);
 # group 6 records the known compile-mode lowercase-export miss rather than
 # hiding it. The liveness algorithm itself is unchanged.
