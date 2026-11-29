@@ -586,6 +586,9 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_for
         return 0;
     }
     if (tps[ti2].owner == tps[container_tmpl].owner) {
+        if (_self->__frontend_parse_exprinstantiate_vptr->inst_arg_foreign(_self, tps[ti2].owner, ctype, 0)) {
+            return 1;
+        }
         return 0;
     }
     if (frontend_sym_ct_is_container_type(ctype)) {
