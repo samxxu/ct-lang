@@ -1188,6 +1188,17 @@ else
     bad "sh116/build Box unit" "$(cat "$work/sh116.out" "$work/sh116.err" | head -12)"
 fi
 
+# SH-125 F2: the built-in layer is found by provenance (`CT_CORE_DIR` /
+# legacy `CT_STD_DIR` / the repo default), so a copy of `lib/core` under a
+# directory that does not end in `lib/core` builds and runs exactly like the
+# repository's own. Also pins the missing-directory hard error, the repo
+# default, explicit-key precedence and the legacy key's warning.
+if bash test/ast/sh125_f2.sh "$work/ct-ast" >"$work/sh125f2.out" 2>"$work/sh125f2.err"; then
+    ok "sh125/f2 builtin layer provenance (rename-safe)"
+else
+    bad "sh125/f2" "$(cat "$work/sh125f2.out" "$work/sh125f2.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.

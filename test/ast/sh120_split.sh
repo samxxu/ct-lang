@@ -96,10 +96,17 @@ if grep -q 'bi < 8' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
 else
     bad "a driver still loads five units"
 fi
-if grep -q 'lib/core/utf16/U16String.h.ct' "$root/selfhost/ct-ast/frontend/parse/Stmt.h.ct" \
-   && grep -q 'lib/core/utf16/U16String.h.ct' "$root/selfhost/ct-ast/frontend/parse/Expr.h.ct" \
-   && grep -q 'lib/core/String.h.ct' "$root/selfhost/ct-ast/frontend/parse/Stmt.h.ct" \
-   && grep -q 'lib/core/String.h.ct' "$root/selfhost/ct-ast/frontend/parse/Expr.h.ct"; then
+# SH-125 F2: the two raw-field guards name the string units by leaf through the
+# layer's provenance marker (`in_layer_file`), not by a `lib/core/...` path
+# spelling, so a relocated layer keeps the same protection.
+layer_guard=1
+for unit in Str String U16Str U16String; do
+    for src in Stmt Expr; do
+        grep -q "in_layer_file(\"$unit.h.ct\")" \
+            "$root/selfhost/ct-ast/frontend/parse/$src.h.ct" || layer_guard=0
+    done
+done
+if [ "$layer_guard" -eq 1 ]; then
     ok "builtin layer: ptr write protection covers the four files"
 else
     bad "ptr write protection does not cover all four string units"
