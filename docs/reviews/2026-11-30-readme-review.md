@@ -1,0 +1,135 @@
+# README 重新评审（2026-11-30）
+
+| 项 | 值 |
+| --- | --- |
+| 基线 | `afb9efe0` |
+| 日期 | 2026-11-30 |
+| 席位 | REVIEW |
+| 对象 | [README.md](../../README.md)（260 行）、[README.en.md](../../README.en.md)（260 行） |
+| 范围 | 只评审，不改 README |
+
+## 0. 结论
+
+**这一版已经合格，结构问题基本解决。** 不再是上一版“600 行 showcase 埋住 Quick Start”的形态：
+
+- 260 行，TOC 完整；
+- 顶层 `##`，Quick Start 在 L37；
+- Showcase 前三个是纯 Ct（trait/String、ADT/match、泛型）；
+- C 互操作移到 §7 高级节；
+- 英文镜像同为 260 行，结构同步；
+- docs map、生态/工具、兼容性、构建/测试/贡献、许可都在。
+
+剩余问题不是“结构不合理”，而是**几个最新事实与首屏样例还没跟上 LANG-33/D-036**。
+
+| 维度 | 分 | 说明 |
+| --- | ---: | --- |
+| 结构/导航 | 4.5 | TOC、h2、Quick Start 前移、Showcase/高级节分层都成立 |
+| 首屏样例 | 3.0 | Hello World 仍用 `String` + `release`，没有用已落地的 core `CharStr` |
+| 最新特性同步 | 3.5 | 缺 `core::CharStr` 的零 import 字符串入口；§8 兼容段仍是旧改名口径 |
+| 语言项目完整性 | 4.0 | requirements/状态/生态/工具/贡献/安全都有；可再补一点平台/安装细节 |
+| 双语一致性 | 4.5 | 中英同为 260 行、同结构，check-docs 的 EN 链接通过 |
+
+## 1. P1：Hello World 还没用上 core `CharStr`
+
+当前首屏：
+
+```ct
+// shape: Hello World；完整样例（trait + String + 工厂）见 §4
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}
+```
+
+这仍然正确，但已经不是最短、最有代表性的写法。LANG-33 / D-036 已把 `CharStr` 放进 `lib/core`，
+`print()` / `println()` 在 `char *` 上零 import 可用；当前 main 实测：
+
+```console
+$ ct build /tmp/hello.ct -o /tmp/hello && /tmp/hello
+Hello, Ct!
+```
+
+建议首屏改成：
+
+```ct
+int main(void)
+{
+    "Hello, Ct!".println();
+    return 0;
+}
+```
+
+- `String` + `release()` 的版本移到 §4.1 或“所有权”小节，用来解释 owning；
+- 不要写 `import std::str::CharStr;`：`CharStr` 已迁入 core，std 0.20 的单元只是迁移窗口，
+  std 0.21 删除；
+- 首屏无需 `ct get ct/std`，因为 `CharStr` 是内置层；std 留在 §6 生态段展示。
+
+## 2. P1：§8 兼容段仍是旧改名口径
+
+当前 §8 写：
+
+```text
+std::str::String → std::str::CharStr、lib/std → lib/core 的迁移/弃用窗口……
+```
+
+这漏掉了 2026-11-29 的新事实：
+
+- `CharStr` 已迁入 `core`，零 import；
+- `std::str::CharStr` 只在 std 0.20 迁移窗口存在，core 优先并 warn，std 0.21 删除；
+- 规范拼写是 `core::CharStr`。
+
+**建议**改为：
+
+```text
+std::str::String → std::str::CharStr（std 0.20）→ core::CharStr（v1.2 起零 import）；
+std 0.21 删除包内 CharStr。
+```
+
+否则读者会以为 `CharStr` 仍是 std 包入口，且会遗漏 std 0.21 的删除窗口。
+
+## 3. P1：§3 字符串能力没有列 `CharStr`
+
+§3 的“字符串”行只有：
+
+```text
+String / Str / print / println
+```
+
+没有 `CharStr`（`char *` 宿主映射，零 import）。这是 LANG-33 的核心增量，也是首屏想展示的能力。
+建议改成：
+
+```text
+String 拥有 / Str 借用 / core::CharStr 的 char * 宿主映射，
+print() / println() 零分配；NUL 与 len 两族语义分开
+```
+
+并明确 `CharStr` 是 NUL 终止、`Str` 是按 `len` 写全字节。
+
+## 4. P2：其他小项
+
+- README 260 行，略高于之前建议的 180–240，但已低于 G4 的 300 行上限；可接受。
+- 几处表格行很长（§3 的 capability 行），不影响正确性，但可读性一般。
+- §9 已覆盖 8 道门禁、`check-docs`、`check-warnings`、feature matrix、seed；很好。
+- §1 的“ADT/match 见 §4.73；ADT 见 §18；kind 判别见 §6”略重复，可压缩成一句。
+- 英文 README 与中文结构一致；修改上述三处时需同步 `README.en.md`。
+
+## 5. 保留的优点
+
+1. **结构正确**：TOC、Quick Start 前移、Showcase 与 C 互操作分层。
+2. **样例纯 Ct 优先**：§4.1/4.2/4.3 不再先教 `char *`/shim/C 边界。
+3. **生态可见**：§6 明确 `ct-pkg`/`std`/`ct-vscode`/dist，不再把 std 藏起来。
+4. **贡献/安全入口**：§9 有 issue、邮件、门禁命令。
+5. **双语镜像**：260 行对齐，check-docs 的 EN 结构校验通过。
+
+## 6. 结论与建议顺序
+
+1. 首屏 Hello World 改为 `"Hello, Ct!".println();`，`String` 版本移到 §4.1/所有权；
+2. §3 字符串行补 `core::CharStr`；
+3. §8 兼容段改为 `core::CharStr` / std 0.21 删除口径；
+4. 同步英文 README；
+5. 其余结构项无需大改；260 行可接受，若要压缩再把 §3 表格行拆短。
+
+**总体：README 结构评审通过；剩余是三个“最新事实同步”问题，不是结构重做。**
