@@ -200,6 +200,10 @@ static int drv_lir_body(const char *, void *, int, int, int *, int);
 static int file_has_import(const char *);
 static int src_has_word(const char *, const char *);
 static int src_has_prefix(const char *, const char *);
+static int src_id0(int);
+static int src_idc(int);
+static const char * src_skip_ws_com(const char *);
+static int src_recv_after(const char *);
 static int src_has_str_recv(const char *);
 static int src_has_new_expr(const char *);
 static int src_has_Box_type(const char *);
@@ -1236,8 +1240,58 @@ static int src_has_prefix(const char * s, const char * pre) {
     }
     return 0;
 }
+static int src_id0(int c) {
+    return ((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || (c == '_'));
+}
+static int src_idc(int c) {
+    return (src_id0(c) || ((c >= '0') && (c <= '9')));
+}
+static const char * src_skip_ws_com(const char * p) {
+    for (; ; ) {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+            p++;
+        }
+        if (((p[0] == '/') && (p[1] == '/'))) {
+            while (((*p) && ((*p) != '\n'))) {
+                p++;
+            }
+            continue;
+        }
+        if (((p[0] == '/') && (p[1] == '*'))) {
+            p += 2;
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+                p++;
+            }
+            if ((*p)) {
+                p += 2;
+            }
+            continue;
+        }
+        return p;
+    }
+}
+static int src_recv_after(const char * p) {
+    p = src_skip_ws_com(p);
+    if ((*p) != '.') {
+        return 0;
+    }
+    p = src_skip_ws_com((p + 1));
+    if ((!src_id0((*p)))) {
+        return 0;
+    }
+    while (src_idc((*p))) {
+        p++;
+    }
+    p = src_skip_ws_com(p);
+    return ((*p) == '(');
+}
 static int src_has_str_recv(const char * s) {
     const char * p = s;
+    int last = 0;
+    int scall[16];
+    int ssig[16];
+    int slit[16];
+    int sp = 0;
     while ((*p)) {
         if (((p[0] == '/') && (p[1] == '/'))) {
             while (((*p) && ((*p) != '\n'))) {
@@ -1266,6 +1320,10 @@ static int src_has_str_recv(const char * s) {
             if ((*p)) {
                 p++;
             }
+            if (sp) {
+                slit[(sp - 1)] = ((++ssig[(sp - 1)] == 1) ? 1 : 0);
+            }
+            last = 1;
             continue;
         }
         if ((*p) == '"') {
@@ -1279,48 +1337,89 @@ static int src_has_str_recv(const char * s) {
             if ((*p)) {
                 p++;
             }
-            for (; ; ) {
-                while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
-                    p++;
-                }
-                if (((p[0] == '/') && (p[1] == '/'))) {
-                    while (((*p) && ((*p) != '\n'))) {
-                        p++;
-                    }
-                    continue;
-                }
-                if (((p[0] == '/') && (p[1] == '*'))) {
-                    p += 2;
-                    while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
-                        p++;
-                    }
-                    if ((*p)) {
-                        p += 2;
-                    }
-                    continue;
-                }
-                break;
+            if (sp) {
+                slit[(sp - 1)] = ((++ssig[(sp - 1)] == 1) ? 1 : 0);
             }
-            if ((*p) == '.') {
-                const char * q = (p + 1);
-                while ((((*q) == ' ') || ((*q) == '\t'))) {
-                    q++;
-                }
-                if ((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || ((*q) == '_'))) {
-                    while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
-                        q++;
-                    }
-                    while ((((((*q) == ' ') || ((*q) == '\t')) || ((*q) == '\n')) || ((*q) == '\r'))) {
-                        q++;
-                    }
-                    if ((*q) == '(') {
-                        return 1;
-                    }
-                }
+            if (src_recv_after(p)) {
+                return 1;
+            }
+            last = 1;
+            continue;
+        }
+        if (src_id0((*p))) {
+            const char * w = p;
+            size_t wn;
+            while (src_idc((*p))) {
+                p++;
+            }
+            wn = (size_t)((p - w));
+            if ((((((((((wn == 6) && (strncmp(w, "return", 6) == 0)) || ((wn == 2) && (strncmp(w, "if", 2) == 0))) || ((wn == 5) && (strncmp(w, "while", 5) == 0))) || ((wn == 3) && (strncmp(w, "for", 3) == 0))) || ((wn == 6) && (strncmp(w, "switch", 6) == 0))) || ((wn == 6) && (strncmp(w, "sizeof", 6) == 0))) || ((wn == 4) && (strncmp(w, "case", 4) == 0))) || ((wn == 4) && (strncmp(w, "else", 4) == 0)))) {
+                last = 3;
+            }
+            else {
+                last = 1;
+            }
+            if ((sp && (++ssig[(sp - 1)] > 1))) {
+                slit[(sp - 1)] = 0;
             }
             continue;
         }
+        if ((((*p) >= '0') && ((*p) <= '9'))) {
+            while ((src_idc((*p)) || ((*p) == '.'))) {
+                p++;
+            }
+            if ((sp && (++ssig[(sp - 1)] > 1))) {
+                slit[(sp - 1)] = 0;
+            }
+            last = 1;
+            continue;
+        }
+        if ((*p) == '(') {
+            if (sp < 16) {
+                scall[sp] = ((last == 1) || (last == 2));
+                ssig[sp] = 0;
+                slit[sp] = 0;
+                sp++;
+            }
+            p++;
+            last = 0;
+            continue;
+        }
+        if ((*p) == ')') {
+            int call = 0;
+            int lit = 0;
+            int sig = 0;
+            int ok = 0;
+            p++;
+            if (sp > 0) {
+                call = scall[(sp - 1)];
+                lit = slit[(sp - 1)];
+                sig = ssig[(sp - 1)];
+                sp--;
+                ok = (((!call) && lit) && (sig == 1));
+                if ((ok && src_recv_after(p))) {
+                    return 1;
+                }
+                if (sp > 0) {
+                    ssig[(sp - 1)]++;
+                    slit[(sp - 1)] = (ok ? 1 : 0);
+                }
+            }
+            last = 2;
+            continue;
+        }
+        if ((((*p) == ',') || ((*p) == ']'))) {
+            int close = ((*p) == ']');
+            p++;
+            if (sp) {
+                ssig[(sp - 1)]++;
+                slit[(sp - 1)] = 0;
+            }
+            last = (close ? 2 : 0);
+            continue;
+        }
         p++;
+        last = 0;
     }
     return 0;
 }
