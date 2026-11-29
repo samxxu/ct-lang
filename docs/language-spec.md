@@ -2764,6 +2764,10 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 
 `get` 返回指针（未命中为 `0`）；下标糖 `v[i]` / `m[k]` 取的是元素值，越界 / 缺键得零值。
 
+`Map::entry(i)` 按**插入序**返回第 `i` 个条目的 `MapEntry<K,V>` **借用视图**（`O(1)`；容器修改/
+`release` 后失效，不得 `release`）；越界或空 Map 返回零条目，不 abort。它与按键的 `get(k)` /
+`at(k)` 不同；`Vec` 侧对应 `get(i)` 值 / `at(i)` 指针。
+
 ## 4.53 可选类型检查 `ct check --types`（Phase 32）
 
 - **开关（v1-PH-2 S7 起默认）**：三类粗粒度类型校验——声明初值 / 赋值（含 `into` 块里的

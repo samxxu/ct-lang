@@ -174,6 +174,12 @@ names and are not renamed because of that clause; the reserved-name exemption wa
   **must not release** it; the container recognises only the element's own `retain`/`release`
   protocol, and `release` frees only the container's own reference, with no extra recursive
   release.
+- **`Map::entry(i)`**: returns the i-th entry in **insertion order** in `O(1)`; the result is a
+  **borrow view** of `MapEntry<K,V>` (no retain; invalidated after the container is modified or
+  `release`d, and it **must not be released**); an out-of-range index or an empty map returns a
+  zero entry (`key` / `value` are zero values) instead of aborting. It differs from the keyed
+  `get(k)` / `at(k)`; the `Vec` counterpart is `get(i)` (value) / `at(i)` (pointer). Minimal use:
+  `Map<String,int> m = {}; Str k = "k"; m.put(k, 1); printf("%d\n", m.entry(0).value);`.
 - **Construction entry**: `static Vec<T> from(T *items, int n)` in `impl<T> Vec<T>` is the only
   construction path that reads the `Vec` layout; the compiler's range-initializer sugar only
   lowers to `Vec_<enc>_from((T[n]){ … }, n)` and knows neither `ct_buf` nor the fields

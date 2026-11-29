@@ -165,6 +165,11 @@ pub trait Handback { void handback(); }
   不增加引用（D50-2/D50-3）。借用指针在容器被修改或 `release` 后失效，调用方**不得 release**
   它；容器只认元素自己的 `retain`/`release` 协议，`release` 只释放容器自己持有的引用，不做
   额外的递归释放。
+- **`Map::entry(i)`**：按**插入序**返回第 `i` 个条目，`O(1)`；返回值是 `MapEntry<K,V>` 的
+  **借用视图**（不 retain；容器被修改或 `release` 后失效，**不得 `release`**）；越界或空 Map
+  返回零条目（`key` / `value` 均为零值），不 abort。它与按键的 `get(k)` / `at(k)` 不同；
+  `Vec` 侧对应的是 `get(i)`（值）与 `at(i)`（指针）。最小用法：
+  `Map<String,int> m = {}; Str k = "k"; m.put(k, 1); printf("%d\n", m.entry(0).value);`。
 - **构造入口**：`impl<T> Vec<T>` 里的 `static Vec<T> from(T *items, int n)` 是唯一会读取
   `Vec` 布局的构造路径；编译器的 range 初值语法糖只降级成
   `Vec_<enc>_from((T[n]){ … }, n)`，不知道 `ct_buf` 与字段（phase29 §11）。源码里也可以直接写
