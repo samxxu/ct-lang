@@ -414,6 +414,7 @@ int backend_emit_sb_ret_release(struct backend_emit_Emitter *, int, int, int, in
 int backend_emit_sb_retain_params(struct backend_emit_Emitter *, int);
 int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter *, int);
 int backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
+int backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
 int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
@@ -7176,6 +7177,13 @@ int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const 
     }
     return (-1);
 }
+int backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
+    const char * g = self->ginst;
+    if (((!g) || (!g[0]))) {
+        return 0;
+    }
+    return ((strncmp(g, "Vec_", 4) == 0) || (strncmp(g, "Map_", 4) == 0));
+}
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int lhs;
@@ -7188,8 +7196,12 @@ int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int 
     if (((lhs < 0) || (self->arena->nodes[lhs].kind != N_VAR))) {
         return 0;
     }
+    backend_emit_g_sb.hitparam = 0;
     t = backend_emit_sb_expr_type_text(self, lhs);
     if ((!t)) {
+        return 0;
+    }
+    if ((backend_emit_g_sb.hitparam && backend_emit_sb_container_glue_body(self))) {
         return 0;
     }
     if ((!backend_emit_sb_owning_struct_type(self, t))) {

@@ -365,6 +365,7 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
 pub int sb_retain_params(struct Emitter *self, int ind);
 pub int sb_rhs_fresh(struct Emitter *self, int n);
 pub int sb_snap_find(struct FldSnap *s, int owner, const char *path);
+pub int sb_container_glue_body(struct Emitter *self);
 pub int sb_struct_assign_check(struct Emitter *self, int n);
 pub int sb_value_type_owns(struct Emitter *self, const char *type);
 pub const char *emit_gsub_type_text(struct Emitter *self, const char *type);
@@ -6045,6 +6046,18 @@ pub int sb_snap_find(struct FldSnap *s, int owner, const char *path)
     return -1;
 }
 
+/* LANG-36 S1 / SH-102: 1 while the body being written is an instance of a
+   built-in container (its instance name is `Vec_*` / `Map_*`). Those bodies
+   are the element glue: their type-parameter locals move a value the glue
+   then retains / releases explicitly. A user generic instance is not exempt,
+   so `T b = a` there keeps the alias guard. */
+pub int sb_container_glue_body(struct Emitter *self)
+{
+    const char *g = self->ginst;
+    if (!g || !g[0]) return 0;
+    return strncmp(g, "Vec_", 4) == 0 || strncmp(g, "Map_", 4) == 0;
+}
+
 pub int sb_struct_assign_check(struct Emitter *self, int n)
 {
     const char *t;
@@ -6052,8 +6065,16 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
     if (self->arena->nodes[n].kind != N_ASSIGN || self->arena->nodes[n].aux != 0) return 0;
     lhs = self->arena->nodes[n].a;
     if (lhs < 0 || self->arena->nodes[lhs].kind != N_VAR) return 0;
+    g_sb.hitparam = 0;
     t = sb_expr_type_text(self, lhs);
     if (!t) return 0;
+    /* LANG-36 S1 / SH-102: inside a built-in container instance a local
+       declared as the template's type parameter (`T` / `K` / `V`) is the
+       element glue's move, followed by the explicit retain / release pair at
+       the site -- not a user alias copy. A concrete user type (`struct N`) in
+       the same body is still refused, and so is a type-parameter local in a
+       user generic: only the built-in container protocol is exempt. */
+    if (g_sb.hitparam && sb_container_glue_body(self)) return 0;
     if (!sb_owning_struct_type(self, t)) return 0;
     /* a call result is a view / freshly handed-over aggregate (the documented
        `Map.entry` copy, a returned Result payload); only copying a stored

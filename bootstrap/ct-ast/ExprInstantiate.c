@@ -481,6 +481,73 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type(vo
     return 1;
 }
 
+static int frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
+    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    const char * base;
+    int inst;
+    int ai;
+    int k;
+    int n;
+    int tn;
+    int nadt;
+    struct frontend_sym_StructInst * ins;
+    struct frontend_sym_StructTmpl * tps;
+    struct frontend_sym_Adt * adts;
+    if ((((!ctype) || (!ctype[0])) || (depth > 8))) {
+        return 0;
+    }
+    if ((strchr(ctype, '*') || strchr(ctype, '['))) {
+        return 0;
+    }
+    if (frontend_sym_ct_is_string_value_type(ctype)) {
+        return 1;
+    }
+    base = ctype;
+    if (strncmp(base, "struct ", 7) == 0) {
+        base += 7;
+    }
+    while ((*base) == ' ') {
+        base++;
+    }
+    inst = frontend_sym_ct_inst_find(base);
+    if (inst >= 0) {
+        ins = frontend_sym_ct_insts((&n));
+        tps = frontend_sym_ct_tmpls((&tn));
+        if ((((!ins) || (!tps)) || (inst >= n))) {
+            return 0;
+        }
+        ai = ins[inst].tmpl_row;
+        if (((ai < 0) || (ai >= tn))) {
+            return 0;
+        }
+        if (((tps[ai].owner >= 0) && (tps[ai].owner != owner))) {
+            return 1;
+        }
+        for (k = 0; k < ins[inst].nargs; k++) {
+            if ((ins[inst].ctype[k] && _self->__frontend_parse_exprinstantiate_vptr->inst_arg_foreign(_self, tps[ai].owner, ins[inst].ctype[k], (depth + 1)))) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    adts = frontend_sym_ct_adts((&nadt));
+    ai = frontend_sym_ct_adt_from_type(ctype);
+    if (ai >= 0) {
+        if ((((adts && (ai < nadt)) && (adts[ai].owner >= 0)) && (adts[ai].owner != owner))) {
+            return 1;
+        }
+        return 0;
+    }
+    if (strncmp(ctype, "struct ", 7) != 0) {
+        return 0;
+    }
+    ai = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    if (ai < 0) {
+        return 0;
+    }
+    return ((_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->owner >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->owner != owner));
+}
+
 static int frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_foreign(void *self, const char * ctype, int container_tmpl) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * base;
@@ -522,6 +589,9 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_for
         return 0;
     }
     if (frontend_sym_ct_is_container_type(ctype)) {
+        return 1;
+    }
+    if (_self->__frontend_parse_exprinstantiate_vptr->inst_arg_foreign(_self, tps[ti2].owner, ctype, 0)) {
         return 1;
     }
     life = ((_self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(_self, ctype, "retain") >= 0) && (_self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(_self, ctype, "release") >= 0));
@@ -1031,6 +1101,7 @@ const struct frontend_parse_ExprInstantiate_vtbl frontend_parse_Expr_frontend_pa
     .container_iface_ptr = frontend_parse_Expr_frontend_parse_ExprInstantiate_container_iface_ptr,
     .inst_subst_type_text = frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type_text,
     .inst_subst_type = frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type,
+    .inst_arg_foreign = frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign,
     .container_elem_foreign = frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_foreign,
     .inst_make = frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make,
     .inst_register_nested = frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_register_nested,

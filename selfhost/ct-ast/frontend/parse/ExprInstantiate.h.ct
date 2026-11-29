@@ -310,6 +310,51 @@ impl ExprInstantiate for Expr {
         return 1;
     }
 
+    int inst_arg_foreign(int owner, const char *ctype, int depth)
+    {
+        const char *base;
+        int inst, ai, k, n, tn, nadt;
+        struct StructInst *ins;
+        struct StructTmpl *tps;
+        struct Adt *adts;
+
+        if (!ctype || !ctype[0] || depth > 8) return 0;
+        if (strchr(ctype, '*') || strchr(ctype, '[')) return 0;
+        /* an owning string handle keeps its layout in the built-in headers, so
+           it is already foreign to every other unit */
+        if (frontend::sym::ct_is_string_value_type(ctype)) return 1;
+        base = ctype;
+        if (strncmp(base, "struct ", 7) == 0) base += 7;
+        while (*base == ' ') base++;
+        inst = frontend::sym::ct_inst_find(base);
+        if (inst >= 0) {
+            ins = frontend::sym::ct_insts(&n);
+            tps = frontend::sym::ct_tmpls(&tn);
+            if (!ins || !tps || inst >= n) return 0;
+            ai = ins[inst].tmpl_row;
+            if (ai < 0 || ai >= tn) return 0;
+            if (tps[ai].owner >= 0 && tps[ai].owner != owner) return 1;
+            for (k = 0; k < ins[inst].nargs; k++)
+                if (ins[inst].ctype[k]
+                    && self->inst_arg_foreign(tps[ai].owner, ins[inst].ctype[k],
+                                              depth + 1))
+                    return 1;
+            return 0;
+        }
+        adts = frontend::sym::ct_adts(&nadt);
+        ai = frontend::sym::ct_adt_from_type(ctype);
+        if (ai >= 0) {
+            if (adts && ai < nadt && adts[ai].owner >= 0 && adts[ai].owner != owner)
+                return 1;
+            return 0;
+        }
+        if (strncmp(ctype, "struct ", 7) != 0) return 0;
+        ai = self->sym->find_struct(base);
+        if (ai < 0) return 0;
+        return self->sym->struct_at(ai)->owner >= 0
+               && self->sym->struct_at(ai)->owner != owner;
+    }
+
     int container_elem_foreign(const char *ctype, int container_tmpl)
     {
         const char *base;
@@ -339,6 +384,12 @@ impl ExprInstantiate for Expr {
            instance needs them only when it carries a lifecycle (`retain` and
            `release`). Any other instance is copied by value and unaffected. */
         if (frontend::sym::ct_is_container_type(ctype)) return 1;
+        /* LANG-36 S1: an element instance whose own by-value argument comes
+           from another unit is written by the unit that named it (its layout
+           cannot travel in the template's header). The container that stores
+           it by value has to move there too, or the template's unit would
+           write a body over an incomplete type. */
+        if (self->inst_arg_foreign(tps[ti2].owner, ctype, 0)) return 1;
         life = self->inst_inherent_method(ctype, "retain") >= 0
             && self->inst_inherent_method(ctype, "release") >= 0;
         return life;

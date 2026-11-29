@@ -226,7 +226,10 @@ int backend_emit_Box_emit_release_at(struct backend_emit_Emitter *, const char *
 int backend_emit_Box_type_owns(struct backend_emit_Emitter *, const char *, int);
 int backend_emit_adt_emit_variant_life(struct backend_emit_Emitter *, int, int, int);
 int backend_emit_adt_own_kind_variant(struct backend_emit_Emitter *, int, int);
+int backend_emit_elem_field_owns(struct backend_emit_Emitter *, const char *);
 int backend_emit_elem_has_life(struct backend_emit_Emitter *, const char *);
+int backend_emit_elem_has_protocol(struct backend_emit_Emitter *, const char *);
+int backend_emit_elem_type_owns(struct backend_emit_Emitter *, const char *, int);
 int backend_emit_emit_Box_helpers(struct backend_emit_Emitter *, int);
 int backend_emit_emit_Box_protos(struct backend_emit_Emitter *, int);
 int backend_emit_emit_adt_life_defs(struct backend_emit_Emitter *, int);
@@ -250,6 +253,7 @@ int backend_emit_inst_writes_helpers(struct backend_emit_Emitter *, int, int);
 void backend_emit_sync_alloc(struct backend_emit_Emitter *);
 int backend_emit_write_unit_header_body(struct backend_emit_Emitter *, int, const char *);
 static int shell_inc_rows(struct backend_emit_Emitter *, int, int);
+static int elem_emit_life_at(struct backend_emit_Emitter *, const char *, const char *, int, int);
 static int ct_emit_map_row_live(const struct frontend_module_MapTable *);
 static int ct_map_unit_shadow_skip(struct backend_emit_Emitter *, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
@@ -598,7 +602,76 @@ int backend_emit_adt_own_kind_variant(struct backend_emit_Emitter * self, int ad
     }
     return 0;
 }
-int backend_emit_elem_has_life(struct backend_emit_Emitter * self, const char * elem) {
+int backend_emit_elem_type_owns(struct backend_emit_Emitter * self, const char * ctype, int depth) {
+    const char * base;
+    int si;
+    int fi;
+    int ai;
+    if ((((!ctype) || (!ctype[0])) || (depth > 16))) {
+        return 0;
+    }
+    if ((strchr(ctype, '*') || strchr(ctype, '['))) {
+        return 0;
+    }
+    if (frontend_sym_ct_is_string_value_type(ctype)) {
+        return 1;
+    }
+    if (frontend_sym_ct_is_container_type(ctype)) {
+        return 1;
+    }
+    ai = frontend_sym_ct_adt_from_type(ctype);
+    if (ai >= 0) {
+        return backend_emit_adt_owns(self, ai, depth);
+    }
+    base = ctype;
+    if (strncmp(base, "struct ", 7) == 0) {
+        base += 7;
+    }
+    if (backend_emit_inst_is_builtin_Box(base)) {
+        return 1;
+    }
+    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    if (si < 0) {
+        return 0;
+    }
+    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
+        const char * ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+        if (self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0]) {
+            continue;
+        }
+        if (backend_emit_elem_type_owns(self, ft, (depth + 1))) {
+            return 1;
+        }
+    }
+    return 0;
+}
+int backend_emit_elem_field_owns(struct backend_emit_Emitter * self, const char * elem) {
+    const char * base;
+    if (((!elem) || (!elem[0]))) {
+        return 0;
+    }
+    if ((strchr(elem, '*') || strchr(elem, '['))) {
+        return 0;
+    }
+    if (frontend_sym_ct_is_string_value_type(elem)) {
+        return 0;
+    }
+    if (frontend_sym_ct_is_container_type(elem)) {
+        return 0;
+    }
+    if (frontend_sym_ct_adt_from_type(elem) >= 0) {
+        return 0;
+    }
+    base = elem;
+    if (strncmp(base, "struct ", 7) == 0) {
+        base += 7;
+    }
+    if (backend_emit_inst_is_builtin_Box(base)) {
+        return 0;
+    }
+    return backend_emit_elem_type_owns(self, elem, 0);
+}
+int backend_emit_elem_has_protocol(struct backend_emit_Emitter * self, const char * elem) {
     const char * base;
     const char * want;
     int inst;
@@ -683,6 +756,71 @@ int backend_emit_elem_has_life(struct backend_emit_Emitter * self, const char * 
             return 1;
         }
     }
+    return 0;
+}
+int backend_emit_elem_has_life(struct backend_emit_Emitter * self, const char * elem) {
+    if (backend_emit_elem_has_protocol(self, elem)) {
+        return 1;
+    }
+    return backend_emit_elem_field_owns(self, elem);
+}
+static int elem_emit_life_at(struct backend_emit_Emitter * self, const char * ctype, const char * expr, int retain, int depth) {
+    const char * pfx;
+    const char * base;
+    char * at = 0;
+    int acap = 0;
+    int si;
+    int fi;
+    if ((((!ctype) || (!ctype[0])) || (depth > 16))) {
+        return 0;
+    }
+    if (strchr(ctype, '*')) {
+        return 0;
+    }
+    pfx = backend_emit_sb_life_prefix_text(self, ctype);
+    if (pfx) {
+        if (((!retain) && ((strncmp(pfx, "Vec_", 4) == 0) || (strncmp(pfx, "Map_", 4) == 0)))) {
+            fprintf(self->out, "    if ((%s)->h != 0) (void)%s_release(%s);\n", expr, pfx, expr);
+        }
+        else {
+            fprintf(self->out, "    (void)%s_%s(%s);\n", pfx, (retain ? "retain" : "release"), expr);
+        }
+        return 0;
+    }
+    base = ctype;
+    if (strncmp(base, "struct ", 7) == 0) {
+        base += 7;
+    }
+    if (backend_emit_elem_has_protocol(self, ctype)) {
+        fprintf(self->out, "    (void)%s_%s(%s);\n", base, (retain ? "retain" : "release"), expr);
+        return 0;
+    }
+    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    if (si < 0) {
+        return 0;
+    }
+    if (tool_sh_ct_text_init((&at), (&acap), 64) != 0) {
+        return (-1);
+    }
+    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
+        const char * ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+        const char * fn = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->name;
+        if (self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0]) {
+            continue;
+        }
+        if ((!backend_emit_elem_type_owns(self, ft, (depth + 1)))) {
+            continue;
+        }
+        if (((tool_sh_ct_text_reset((&at), (&acap), 64) != 0) || (tool_sh_ct_text_printf((&at), (&acap), "&((%s)->%s)", expr, fn) != 0))) {
+            tool_sh_ct_text_free((&at), (&acap));
+            return (-1);
+        }
+        if (elem_emit_life_at(self, ft, at, retain, (depth + 1)) != 0) {
+            tool_sh_ct_text_free((&at), (&acap));
+            return (-1);
+        }
+    }
+    tool_sh_ct_text_free((&at), (&acap));
     return 0;
 }
 int backend_emit_emit_Box_helpers(struct backend_emit_Emitter * self, int u) {
@@ -1627,8 +1765,9 @@ int backend_emit_impl_method_shadowed(struct backend_emit_Emitter * self, int ki
 }
 int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int ii) {
     int n;
-    int life;
     int handle;
+    int protocol;
+    int fieldwise;
     struct frontend_sym_StructInst * ins;
     const char * elem;
     const char * iname;
@@ -1650,28 +1789,45 @@ int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int 
     }
     iname = ins[ii].name;
     handle = frontend_sym_ct_is_container_type(elem);
-    life = backend_emit_elem_has_life(self, elem);
+    protocol = backend_emit_elem_has_protocol(self, elem);
+    fieldwise = ((!protocol) && backend_emit_elem_field_owns(self, elem));
     ename = elem;
     if (strncmp(ename, "struct ", 7) == 0) {
         ename += 7;
     }
     fprintf(self->out, "static void __attribute__((unused)) %s__elem_retain(%s *e)\n{\n", iname, elem);
-    if (life) {
+    if (protocol) {
         fprintf(self->out, "    *e = %s_retain(e);\n}\n\n", ename);
     }
     else {
-        fputs("    (void)e;\n}\n\n", self->out);
-    }
-    fprintf(self->out, "static void __attribute__((unused)) %s__elem_release(%s *e)\n{\n", iname, elem);
-    if ((life && handle)) {
-        fprintf(self->out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ename);
-    }
-    else {
-        if (life) {
-            fprintf(self->out, "    (void)%s_release(e);\n}\n\n", ename);
+        if (fieldwise) {
+            if (elem_emit_life_at(self, elem, "e", 1, 0) != 0) {
+                return (-1);
+            }
+            fputs("}\n\n", self->out);
         }
         else {
             fputs("    (void)e;\n}\n\n", self->out);
+        }
+    }
+    fprintf(self->out, "static void __attribute__((unused)) %s__elem_release(%s *e)\n{\n", iname, elem);
+    if ((protocol && handle)) {
+        fprintf(self->out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ename);
+    }
+    else {
+        if (protocol) {
+            fprintf(self->out, "    (void)%s_release(e);\n}\n\n", ename);
+        }
+        else {
+            if (fieldwise) {
+                if (elem_emit_life_at(self, elem, "e", 0, 0) != 0) {
+                    return (-1);
+                }
+                fputs("}\n\n", self->out);
+            }
+            else {
+                fputs("    (void)e;\n}\n\n", self->out);
+            }
         }
     }
     return 0;

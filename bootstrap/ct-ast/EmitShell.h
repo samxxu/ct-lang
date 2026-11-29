@@ -197,7 +197,10 @@ int backend_emit_Box_emit_release_at(struct backend_emit_Emitter *, const char *
 int backend_emit_Box_type_owns(struct backend_emit_Emitter *, const char *, int);
 int backend_emit_adt_emit_variant_life(struct backend_emit_Emitter *, int, int, int);
 int backend_emit_adt_own_kind_variant(struct backend_emit_Emitter *, int, int);
+int backend_emit_elem_field_owns(struct backend_emit_Emitter *, const char *);
 int backend_emit_elem_has_life(struct backend_emit_Emitter *, const char *);
+int backend_emit_elem_has_protocol(struct backend_emit_Emitter *, const char *);
+int backend_emit_elem_type_owns(struct backend_emit_Emitter *, const char *, int);
 int backend_emit_emit_Box_helpers(struct backend_emit_Emitter *, int);
 int backend_emit_emit_Box_protos(struct backend_emit_Emitter *, int);
 int backend_emit_emit_adt_life_defs(struct backend_emit_Emitter *, int);

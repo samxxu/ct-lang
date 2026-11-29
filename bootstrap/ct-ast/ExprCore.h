@@ -239,6 +239,7 @@ struct frontend_parse_ExprInstantiate_vtbl {
     int (*inst_subst_type)(void *, const char *, const char *, char *, int);
     const char * (*inst_subst_type_text)(void *, const char *, const char *);
     int (*container_elem_foreign)(void *, const char *, int);
+    int (*inst_arg_foreign)(void *, int, const char *, int);
     int (*container_vptr_type)(void *, const char *, int);
     int (*container_iface_ptr)(void *, const char *);
 };
