@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "Intern.h"
+#include "Arena.h"
 #include "TModule.h"
 #include "TGraph.h"
 #include "LModule.h"

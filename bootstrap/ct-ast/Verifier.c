@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "Verifier.h"
 #include "Intern.h"
+#include "Arena.h"
 #include "TModule.h"
 #include "TGraph.h"
 #include "LModule.h"
@@ -32,6 +33,9 @@
 #define TD_TRAIT            7
 #define TD_STRUCT           3
 #define TE_INSTANTIATE      5
+#define N_CALL               7
+#define N_MCALL             30
+#define N_VAR               10
 #define LE_NAME              4
 #define LS_DECL              1
 #define LS_DEFER_RUN         5
@@ -244,6 +248,7 @@ static int lver_v9(struct backend_lir_LModule *);
 static int lver_v10(struct backend_lir_LModule *);
 static void lver_fault(struct backend_lir_LModule *, const char *);
 static void lver_block(struct backend_lir_LModule *, struct backend_lir_ct_lfunc *, int);
+static int lver_argtemp(void);
 int backend_verify_ct_lir_verify(struct backend_lir_LModule *);
 static struct backend_verify_Verifier backend_verify_g_verifier;
 static int backend_verify_g_verifier_quiet;
@@ -1084,6 +1089,49 @@ static void lver_block(struct backend_lir_LModule * l, struct backend_lir_ct_lfu
         }
     }
 }
+static int lver_argtemp(void) {
+    struct runtime_arena_Arena * ar = runtime_arena_arena_get();
+    int i;
+    int j;
+    if ((!ar)) {
+        return 0;
+    }
+{
+        const char * fault = getenv("CT_ARGTEMP_FAULT");
+        if (((fault && fault[0]) && (ar->nargtemp > 0))) {
+            lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary has no type or result spelling");
+            return 0;
+        }
+    }
+    for (i = 0; i < ar->nargtemp; i++) {
+        struct runtime_arena_ArgTemp * a = (&ar->argtemp[i]);
+        const char * nm;
+        if ((((a->call <= 0) || (a->call >= ar->nnode)) || ((ar->nodes[a->call].kind != N_CALL) && (ar->nodes[a->call].kind != N_MCALL)))) {
+            lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary does not name a call node");
+            continue;
+        }
+        if ((((((a->actual <= 0) || (a->actual >= ar->nnode)) || (a->temp <= 0)) || (a->temp >= ar->nnode)) || (ar->nodes[a->temp].kind != N_VAR))) {
+            lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary is not a declared temporary");
+            continue;
+        }
+        nm = ar->nodes[a->temp].text2;
+        if (((!nm) || (strncmp(nm, "_ct_argtmp", 10) != 0))) {
+            lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary does not use the compiler prefix");
+            continue;
+        }
+        if ((((!a->type) || (!a->type[0])) || (!a->ret))) {
+            lfail(0, 0, 0, 0, "E-IR-105", "an argument temporary has no type or result spelling");
+            continue;
+        }
+        for (j = 0; j < i; j++) {
+            if (((((ar->argtemp[j].temp > 0) && (ar->argtemp[j].temp < ar->nnode)) && ar->nodes[ar->argtemp[j].temp].text2) && (strcmp(ar->nodes[ar->argtemp[j].temp].text2, nm) == 0))) {
+                lfail(0, 0, 0, 0, "E-IR-105", "two argument temporaries share one name");
+                break;
+            }
+        }
+    }
+    return 0;
+}
 int backend_verify_ct_lir_verify(struct backend_lir_LModule * l) {
     const char * fault;
     int i;
@@ -1097,6 +1145,7 @@ int backend_verify_ct_lir_verify(struct backend_lir_LModule * l) {
         lver_fault(l, fault);
     }
     lver_v5(l);
+    lver_argtemp();
     lver_v9(l);
     lver_v10(l);
     for (i = 0; i < l->nfuncs; i++) {
