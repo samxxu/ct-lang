@@ -169,12 +169,14 @@ impl String {
 | `lib/core/{String,Str}.h.ct` | 8 | 定义删除 + 内部调用改新名 |
 | `selfhost/**`（含两发射点） | 3 | 发射串改 `ct_str_alloc(` |
 | 其余（docs/snippets、p80_migrate、tutorial_cases） | ~11 | 同规则 |
+| **`.sh` 内嵌 `.ct`**（上表 `*.ct` 口径不含；p44_try_drop 4、l29b3_glue 3、sh113_builtin_live 2、lang32_t 1、c2p_limits 1，另有 `intern_pool.sh:475` 对生成 C 的 `str_dup_len(` 断言串） | 12 | 同规则；`intern_pool.sh` 断言串随两发射点同步改 `ct_str_alloc(`，漏改则 `check-ast` 红 |
 
-验收命令（词边界，禁 `git grep`）：
+验收命令（词边界，禁 `git grep`；`.sh` 行补查内嵌 `.ct`，否则上两条对 `.sh` 假绿）：
 
 ```
 grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' lib selfhost test examples docs/snippets
 grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.h' lib
+grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.sh' test
 ```
 
 ## 4 代价登记（DEV 同批交付）

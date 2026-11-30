@@ -80,7 +80,7 @@
 
 | # | 判据 |
 | --- | --- |
-| J1 | 词边界口径下零残留：`grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' lib selfhost test examples docs/snippets` 为空，同一模式对 `--include='*.h'` 亦为空。**两条纪律**：① 不得用朴素子串匹配——`ct_str_concat`（`lib/core/CharStr.m.ct:70`、`lib/core/Str.shim.h:79/308`）含 `str_concat` 子串，朴素 grep 必误判；② 不得用 `git grep`（本机不支持 `\b`，实测 0 命中会**假绿**），且路径须限上述源码目录（用 `.` 会把 `.temp/` 的 14,896 条噪声算入） |
+| J1 | 词边界口径下零残留：`grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' lib selfhost test examples docs/snippets` 为空，同一模式对 `--include='*.h'` 亦为空，同一模式对 `--include='*.sh' test` 亦为空（**ARCH 复核补**：6 个夹具 `.sh` 内嵌 `.ct` 含 12 处真实调用/断言串——p44_try_drop 4、l29b3_glue 3、sh113_builtin_live 2、lang32_t 1、c2p_limits 1、`intern_pool.sh:475` 对生成 C 的 `str_dup_len(` 断言串，漏改则 `check-ast` 红；只查 `*.ct` 会假绿）。**两条纪律**：① 不得用朴素子串匹配——`ct_str_concat`（`lib/core/CharStr.m.ct:70`、`lib/core/Str.shim.h:79/308`）含 `str_concat` 子串，朴素 grep 必误判；② 不得用 `git grep`（本机不支持 `\b`，实测 0 命中会**假绿**），且路径须限上述源码目录（用 `.` 会把 `.temp/` 的 14,896 条噪声算入） |
 | J2 | 两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 已同批更新；LANG-36 夹具（46 处）全绿且输出逐字节不变 |
 | J3 | `Str.concat` 空串 / `\0` 截断 / refs 增删与旧实现一致（新夹具） |
 | J4 | `check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
