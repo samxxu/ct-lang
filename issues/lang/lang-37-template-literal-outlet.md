@@ -8,7 +8,7 @@
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
 | 状态 | open |
-| 卡审阅 | EDITOR 2026-11-30 一审 / 二审均**打回**（非作者，见 §6） |
+| 卡审阅 | EDITOR 2026-11-30 一审 / 二审 / 三审均**打回**（非作者，见 §6） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
@@ -383,3 +383,81 @@ S2 的示例“如 `D035-7`”是重复占用，应改为 `D035-8` 或交由 ARC
 - U6：新标签号避开 `D035-7`，登记处改为 spec §4.82 本地标签表；
 - U7：修正 U4 引用与“去注释”措辞；
 - 以上修好后，A–E 复跑保持 §6.2.2 结论即可重签；**状态在实现落地前仍为 `open`**。
+
+### 6.3 三审（2026-11-30，非作者）
+
+> 依据 REQ 提交 `876b5392`（所有者 2026-11-30 裁定 D1：新方法名 opt-in、模板不污染字符串、
+> JSON 非语言级约束、值出口命名 `.format()`）。独立复跑：工作目录 `/tmp/lang37v3`，安装版
+> `ct v1.2.0`；不改实现，不改源码 / `lib/core` / `bootstrap/` / 版本，不 push、不打 tag。
+> 只审「任务与判据」：不代笔实现、不代 ARCH 定 ABI / 方法签名、不代 REV 复核。
+
+#### 6.3.1 结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30，三审） |
+| 结论 | **打回**（方向已对，遗留为文档 / 判据一致性，见 U7′–U10） |
+| U4 | **关闭**：D1 下 `.len()` 不再被诊断，`"{\"a\":1}".len()` 保持 7；§1.6 的 7 / 9 只作误区记录，S3 反向夹具按原值 |
+| U5 | **关闭**：值出口改名 `.format()`，`"{\"a\":1}".to_string()` 不受影响（实测 `{"a":1}`，`rc=0`） |
+| U6 | **关闭**：S2 明写“不新增 D035 标签、`codes.md` 不改”，`D035-7` 不再被占用 |
+| U7 | **部分关闭**：§1.6 已只引用真实提交 `8b9fa8f6` / `5bb6c2c5`；但“去注释 1,421”仍在（U7′） |
+| 剩余未过项 | U7′、U8、U9（阻断）；U10（nit） |
+
+#### 6.3.2 A–E 实测
+
+| 项 | 要求 | 实测（`ct v1.2.0`） | 判定 |
+| --- | --- | --- | --- |
+| A | `.format()` / `.fprintln()` 报 `no method`；名字未被占用 | `"n={n}".format()` → `error: no method 'format' on a string literal: …`；`"n={n}".fprintln(0)` → `error: no method 'fprintln' on a string literal: …`；`lib/core/` 中 `fprint` / `fprintln` 标识符为 0，`format(` 调用为 0（仅注释 / 散文出现 “format”，另有 C 的 `fprintf(` 调用） | ✅ |
+| B | 零污染基线（J4 反向） | `String s = "{\"a\":1}".to_string(); s.println()` → `{"a":1}`；`"{\"a\":1}".len()` = **7**；`"n={n}".to_string()` → `n={n}`；默认 / `--check-level=error` / `--check-level=warn` 三档均 `rc=0`、无诊断 | ✅ |
+| C | 默认 `--check-level` 与“零新增诊断”自洽 | `Driver.h.ct:815-820`：`ct build` 默认 `types_level = 2`（error）；映射 `off=0 / warn=1 / error=2`（`:871-873`）。本卡不加诊断，故默认 error 下无新增阻断，无“warning 变阻断”隐患 | ✅ 自洽 |
+| D | U4–U7 关闭判断 | U4 ✅（D1 无迁移，`.len()` 保持 7）；U5 ✅（`.format()` 不碰 `to_string`）；U6 ✅（无新标签）；U7 部分（引用已修，“去注释”仍在） | U4–U6 关闭；U7 部分 |
+| E | 新不一致 | 发现 U7′（“去注释 1,421”，实测去注释 1,420）、U8（标题仍“静默假成功”）、U9（J6 与 S2 对 `codes.md` 相反）、U10（J2 的 `{{` / `}}` 表述缺语境） | ❌ |
+
+关键实测原文：
+
+```console
+$ ct build a1.ct -o a1
+a1.ct:3:16: error: no method 'format' on a string literal: not a 'Str' method and
+  no visible 'char *' binding; bind the literal to 'char *' or 'Str' first
+$ ct build a2.ct -o a2
+a2.ct:3:5: error: no method 'fprintln' on a string literal: not a 'Str' method and
+  no visible 'char *' binding; bind the literal to 'char *' or 'Str' first
+$ ./b1        # String s = "{\"a\":1}".to_string(); s.println(); "{\"a\":1}".len()
+{"a":1}
+len=7
+$ ./b2        # "n={n}".to_string() 后 println
+n={n}
+```
+
+#### 6.3.3 剩余未过项
+
+**U7′ · “去注释”措辞仍与数字不符。** §1.1 仍写“**去注释实测** `backend/**` 合计 1,421 处”。
+实测：按 `grep -rho '<name>('`（未去注释）恰为 843 / 519 / 59；去注释后为 **1,420**（`fputs` 842），
+差 1 处是 `selfhost/ct-ast/backend/emit/Emitter.h.ct:1252` 的注释。数字可用，但“去注释”标签与
+1,421 不符；`requirements-pool.md` 的 `REQ-FMT-1` `why` 同此（`s10` C21 未写“去注释”，无此问题）。
+建议改为“按 `grep -rho '<name>('` 计”或去掉“去注释”。
+
+**U8 · 标题仍写“静默假成功”，与本卡结论相反（阻断）。** 卡标题（第 1 行）、
+`requirements-pool.md` 的 `REQ-FMT-1` 标题、`s10-closeout` C21 行及 §13 仍为“模板字面量静默假成功…”，
+而本卡 §1.4 / §1.6 已明确“`.to_string()` 输出 `n={n}` 是**正确行为**、不是缺陷”，缺陷改为
+“缺值出口与流出口”。标题与结论相反会让 DEV / REV 误以为要“修掉静默路径”。建议标题改为
+“模板字面量：缺值 / 流出口（`.format()` / `.fprint`）”或加“（已重新定性为缺出口）”，三处同批。
+
+**U9 · J6 与 S2 对 `codes.md` 的口径相反（阻断）。** J6 写“文档：…、`codes.md` / `codes.en.md`、
+`glossary` 同批”，S2 写“不新增 D035 标签（本卡无误报面）；`codes.md` / `codes.en.md` **不需改动**”。
+“同批”意味着要改，二者相反，DEV 无法同时满足。J6 应删去 `codes.md` / `codes.en.md`，或改为
+“核对无改动”。
+
+**U10 · J2 的 `{{` / `}}` 表述缺语境（nit）。** D1 下 `{{` / `}}` 只在模板语境（`print` / `println` /
+`.format()` / `.fprint`）生效：实测 `"{{\"a\":1}}".println()` → `{"a":1}`，而 `"{{\"a\":1}}".len()` = **9**
+（非模板方法按普通字符）。J2 的“`{{` / `}}` 仍为字面花括号”应补“（模板语境下）”，否则易被读成
+全局规则。
+
+#### 6.3.4 三审修正后重签条件
+
+- U7′：把“去注释 1,421”改为可复现口径（或去掉“去注释”），卡与 `REQ-FMT-1` 同批；
+- U8：卡 / `REQ-FMT-1` / `s10` C21 三处标题与本卡“缺出口”定性对齐；
+- U9：J6 与 S2 统一 `codes.md` 口径；
+- U10：J2 补“模板语境下”限定；
+- 以上为文档 / 判据一致性修订，**不改 D1 方向与 §1–§5 的实质内容**；修好后 A–E 复跑保持
+  §6.3.2 结论即可重签，**状态在实现落地前仍为 `open`**。
