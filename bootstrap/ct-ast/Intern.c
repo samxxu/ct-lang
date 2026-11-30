@@ -202,12 +202,13 @@ static struct Result_int_int ct_intern_grow(void) {
     nlen = (int *)(calloc((size_t)(ncap), sizeof((*nlen))));
     if (((!nset) || (!nlen))) {
 {
-            struct Result_int_int __ct_ret0 = (struct Result_int_int){ 0, 0, -1 };
+            struct Result_int_int __ct_ret7 = (struct Result_int_int){ 0, 0, -1 };
+            __ct_ret7 = Result_int_int_retain(&__ct_ret7);
 {
                 free(nset);
                 free(nlen);
             }
-            return __ct_ret0;
+            return __ct_ret7;
         }
     }
     for (i = 0; i < runtime_text_g_icap; i++) {
@@ -230,8 +231,9 @@ static struct Result_int_int ct_intern_grow(void) {
     runtime_text_g_ilen = nlen;
     runtime_text_g_icap = ncap;
 {
-        struct Result_int_int __ct_ret1 = (struct Result_int_int){ 1, ncap, 0 };
-        return __ct_ret1;
+        struct Result_int_int __ct_ret9 = (struct Result_int_int){ 1, ncap, 0 };
+        __ct_ret9 = Result_int_int_retain(&__ct_ret9);
+        return __ct_ret9;
     }
 }
 static struct Result_char_p_int ct_intern_put(const char * s, int len) {
@@ -240,7 +242,11 @@ static struct Result_char_p_int ct_intern_put(const char * s, int len) {
     int cap;
     char * buf;
     if ((((!s) || (len < 0)) || (len > TEXT_LIMIT))) {
-        return (struct Result_char_p_int){ 0, 0, -1 };
+{
+            struct Result_char_p_int __ct_sret10 = (struct Result_char_p_int){ 0, 0, -1 };
+            __ct_sret10 = Result_char_p_int_retain(&__ct_sret10);
+            return __ct_sret10;
+        }
     }
     h = ct_intern_hash(s, len);
     if (runtime_text_g_icap > 0) {
@@ -248,21 +254,25 @@ static struct Result_char_p_int ct_intern_put(const char * s, int len) {
         while (runtime_text_g_iset[idx]) {
             if (((runtime_text_g_ilen[idx] == len) && (memcmp(runtime_text_g_iset[idx], s, (size_t)(len)) == 0))) {
                 buf = runtime_text_g_iset[idx];
-                return (struct Result_char_p_int){ 1, buf, 0 };
+{
+                    struct Result_char_p_int __ct_sret11 = (struct Result_char_p_int){ 1, buf, 0 };
+                    __ct_sret11 = Result_char_p_int_retain(&__ct_sret11);
+                    return __ct_sret11;
+                }
             }
             idx = ((idx + 1) & (runtime_text_g_icap - 1));
         }
     }
     if (((runtime_text_g_icap == 0) || (((runtime_text_g_icount + 1) * 10) > (runtime_text_g_icap * 7)))) {
-        cap = ({ struct Result_int_int __ct_q2 = ct_intern_grow();
-if (!__ct_q2.ok) {
-    int __ct_e2 = __ct_q2.err;
-    __ct_q2 = (struct Result_int_int){0};
-    return Result_char_p_int_err(__ct_e2);
+        cap = ({ struct Result_int_int __ct_q12 = ct_intern_grow();
+if (!__ct_q12.ok) {
+    int __ct_e12 = __ct_q12.err;
+    __ct_q12 = (struct Result_int_int){0};
+    return Result_char_p_int_err(__ct_e12);
 }
-    int __ct_v2 = __ct_q2.value;
-    __ct_q2 = (struct Result_int_int){0};
-    __ct_v2;
+    int __ct_v12 = __ct_q12.value;
+    __ct_q12 = (struct Result_int_int){0};
+    __ct_v12;
 });
     }
     else {
@@ -274,7 +284,11 @@ if (!__ct_q2.ok) {
     }
     buf = (char *)(malloc(((size_t)(len) + 1)));
     if ((!buf)) {
-        return (struct Result_char_p_int){ 0, 0, -1 };
+{
+            struct Result_char_p_int __ct_sret13 = (struct Result_char_p_int){ 0, 0, -1 };
+            __ct_sret13 = Result_char_p_int_retain(&__ct_sret13);
+            return __ct_sret13;
+        }
     }
     if (len > 0) {
         memcpy(buf, s, (size_t)(len));
@@ -283,26 +297,46 @@ if (!__ct_q2.ok) {
     runtime_text_g_iset[idx] = buf;
     runtime_text_g_ilen[idx] = len;
     runtime_text_g_icount++;
-    return (struct Result_char_p_int){ 1, buf, 0 };
+{
+        struct Result_char_p_int __ct_sret14 = (struct Result_char_p_int){ 1, buf, 0 };
+        __ct_sret14 = Result_char_p_int_retain(&__ct_sret14);
+        return __ct_sret14;
+    }
 }
 const char * runtime_text_ct_intern(const char * s) {
-    struct Result_char_p_int r;
+    struct Result_char_p_int r = { 0 };
     if ((!s)) {
-        return (const char *)(0);
+{
+            const char * __ct_sret15 = (const char *)(0);
+            Result_char_p_int_release(&r);
+            return __ct_sret15;
+        }
     }
     r = ct_intern_put(s, (int)(strlen(s)));
     if ((!r.ok)) {
-        return (const char *)(0);
+{
+            const char * __ct_sret16 = (const char *)(0);
+            return __ct_sret16;
+        }
     }
-    return r.value;
+{
+        const char * __ct_sret17 = r.value;
+        return __ct_sret17;
+    }
 }
 const char * runtime_text_ct_intern_len(const char * s, int len) {
-    struct Result_char_p_int r;
+    struct Result_char_p_int r = { 0 };
     r = ct_intern_put(s, len);
     if ((!r.ok)) {
-        return (const char *)(0);
+{
+            const char * __ct_sret18 = (const char *)(0);
+            return __ct_sret18;
+        }
     }
-    return r.value;
+{
+        const char * __ct_sret19 = r.value;
+        return __ct_sret19;
+    }
 }
 const char * runtime_text_ct_intern_join(const char * a, const char * b) {
     size_t la;

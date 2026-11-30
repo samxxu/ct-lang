@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=102779 io_cap=2048
+     emitted_before=48223 emitted_after=103409 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -38,6 +38,10 @@
      (S1a-0 C2n-3 后复测：Emitter/Init/Emit* 的持久文本改 pool 文本、生成成员
       路径/初始化项/诊断改 run-scoped builder，Emitter.h.ct 10218 行；发射 C
       66858 行（仅 .c）。切片清单仍为 76，判别式仍各读 1 次，本次不改 kind 分支)
+     (LANG-43/44 同批复测：Option/Result 值载荷与局部 Vec/Map/Box 句柄的
+      作用域出口释放落在 EmitExpr.h.ct / EmitShell.h.ct / Stmt.h.ct /
+      Lower.h.ct；Emitter.h.ct 仍 1611，发射 C 102779 -> 103409 行
+      （仅编译器自身源码增长，用户语料与 25 个 golden 不变）)
      (S1a-0 C2o 后复测：Lexer/Parser/Symbols 的 token/导入/限定名/导出表按需；
       Emitter.h.ct 不变（10218），发射 C 67123 行（仅 .c），切片清单仍为 76)
      (S1a-0 C2p-3 后复测：类型拼写/实例名按需；Emitter.h.ct 10218 -> 10214，

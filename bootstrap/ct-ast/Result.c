@@ -6,6 +6,7 @@
 #line 1 "lib/core/Result.h.ct"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -157,18 +158,34 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+static void Result_int_int__elem_retain(int *e);
+static void Result_int_int__elem_release(int *e);
+static void Result_int_int__elem2_retain(int *e);
+static void Result_int_int__elem2_release(int *e);
+static void Result_char_p_int__elem_retain(char * *e);
+static void Result_char_p_int__elem_release(char * *e);
+static void Result_char_p_int__elem2_retain(int *e);
+static void Result_char_p_int__elem2_release(int *e);
 struct Result_int_int Result_int_int_ok(int v) {
     struct Result_int_int r = { 0 };
     r.ok = 1;
+    Result_int_int__elem_retain((&v));
     r.value = v;
-    return r;
+{
+        struct Result_int_int __ct_sret0 = r;
+        return __ct_sret0;
+    }
 }
 
 struct Result_int_int Result_int_int_err(int e) {
     struct Result_int_int r = { 0 };
     r.ok = 0;
+    Result_int_int__elem2_retain((&e));
     r.err = e;
-    return r;
+{
+        struct Result_int_int __ct_sret1 = r;
+        return __ct_sret1;
+    }
 }
 
 int Result_int_int_is_ok(void *self) {
@@ -217,33 +234,83 @@ int Result_int_int_unwrap_err(void *self) {
 
 void Result_int_int_set_ok(void *self, int v) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
+    if (_self->ok) {
+        Result_int_int__elem_release((&_self->value));
+    }
+    else {
+        Result_int_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
     _self->value = v;
     _self->ok = 1;
 }
 
 void Result_int_int_set_err(void *self, int e) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
+    if (_self->ok) {
+        Result_int_int__elem_release((&_self->value));
+    }
+    else {
+        Result_int_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
     _self->err = e;
     _self->ok = 0;
 }
 
 void Result_int_int_release(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    (void)_self;
+    if (_self->ok) {
+        Result_int_int__elem_release((&_self->value));
+    }
+    else {
+        Result_int_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
+    _self->ok = 0;
+}
+
+struct Result_int_int Result_int_int_retain(void *self) {
+    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int r = { 0 };
+    r.ok = _self->ok;
+    r.value = _self->value;
+    r.err = _self->err;
+    if (r.ok) {
+        Result_int_int__elem_retain((&r.value));
+    }
+    else {
+        Result_int_int__elem2_retain((&r.err));
+    }
+{
+        struct Result_int_int __ct_sret2 = r;
+        return __ct_sret2;
+    }
 }
 
 struct Result_char_p_int Result_char_p_int_ok(char * v) {
     struct Result_char_p_int r = { 0 };
     r.ok = 1;
+    Result_char_p_int__elem_retain((&v));
     r.value = v;
-    return r;
+{
+        struct Result_char_p_int __ct_sret3 = r;
+        return __ct_sret3;
+    }
 }
 
 struct Result_char_p_int Result_char_p_int_err(int e) {
     struct Result_char_p_int r = { 0 };
     r.ok = 0;
+    Result_char_p_int__elem2_retain((&e));
     r.err = e;
-    return r;
+{
+        struct Result_char_p_int __ct_sret4 = r;
+        return __ct_sret4;
+    }
 }
 
 int Result_char_p_int_is_ok(void *self) {
@@ -292,19 +359,101 @@ int Result_char_p_int_unwrap_err(void *self) {
 
 void Result_char_p_int_set_ok(void *self, char * v) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    if (_self->ok) {
+        Result_char_p_int__elem_release((&_self->value));
+    }
+    else {
+        Result_char_p_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
     _self->value = v;
     _self->ok = 1;
 }
 
 void Result_char_p_int_set_err(void *self, int e) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    if (_self->ok) {
+        Result_char_p_int__elem_release((&_self->value));
+    }
+    else {
+        Result_char_p_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
     _self->err = e;
     _self->ok = 0;
 }
 
 void Result_char_p_int_release(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    (void)_self;
+    if (_self->ok) {
+        Result_char_p_int__elem_release((&_self->value));
+    }
+    else {
+        Result_char_p_int__elem2_release((&_self->err));
+    }
+    memset((&_self->value), 0, sizeof(_self->value));
+    memset((&_self->err), 0, sizeof(_self->err));
+    _self->ok = 0;
+}
+
+struct Result_char_p_int Result_char_p_int_retain(void *self) {
+    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int r = { 0 };
+    r.ok = _self->ok;
+    r.value = _self->value;
+    r.err = _self->err;
+    if (r.ok) {
+        Result_char_p_int__elem_retain((&r.value));
+    }
+    else {
+        Result_char_p_int__elem2_retain((&r.err));
+    }
+{
+        struct Result_char_p_int __ct_sret5 = r;
+        return __ct_sret5;
+    }
+}
+
+static void __attribute__((unused)) Result_int_int__elem_retain(int *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_int_int__elem_release(int *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_int_int__elem2_retain(int *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_int_int__elem2_release(int *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_char_p_int__elem_retain(char * *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_char_p_int__elem_release(char * *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_char_p_int__elem2_retain(int *e)
+{
+    (void)e;
+}
+
+static void __attribute__((unused)) Result_char_p_int__elem2_release(int *e)
+{
+    (void)e;
 }
 
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {

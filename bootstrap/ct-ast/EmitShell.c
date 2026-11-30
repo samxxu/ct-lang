@@ -258,6 +258,8 @@ static int elem_emit_life_at(struct backend_emit_Emitter *, const char *, const 
 static int ct_emit_map_row_live(const struct frontend_module_MapTable *);
 static int ct_map_unit_shadow_skip(struct backend_emit_Emitter *, int);
 static int impl_emit_method_inner(struct backend_emit_Emitter *, int, int, int, int);
+static int emit_elem_pair(struct backend_emit_Emitter *, const char *, const char *, const char *);
+static int emit_elem_protos(struct backend_emit_Emitter *, const char *, const char *, const char *);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
 int * backend_emit_g_slice_used;
 static int backend_emit_Emitter_backend_emit_EmitShell_write_unit_header(void *self, int u) {
@@ -1784,31 +1786,11 @@ int backend_emit_impl_method_shadowed(struct backend_emit_Emitter * self, int ki
     }
     return 0;
 }
-int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int ii) {
-    int n;
+static int emit_elem_pair(struct backend_emit_Emitter * self, const char * iname, const char * suffix, const char * elem) {
     int handle;
     int protocol;
     int fieldwise;
-    struct frontend_sym_StructInst * ins;
-    const char * elem;
-    const char * iname;
     const char * ename;
-    ins = frontend_sym_ct_insts((&n));
-    if ((((!ins) || (ii < 0)) || (ii >= n))) {
-        return 0;
-    }
-    if (strcmp(ins[ii].tmpl, "Vec") == 0) {
-        elem = ins[ii].ctype[0];
-    }
-    else {
-        if (strcmp(ins[ii].tmpl, "Map") == 0) {
-            elem = ins[ii].ctype[1];
-        }
-        else {
-            return 0;
-        }
-    }
-    iname = ins[ii].name;
     handle = frontend_sym_ct_is_container_type(elem);
     protocol = backend_emit_elem_has_protocol(self, elem);
     fieldwise = ((!protocol) && backend_emit_elem_field_owns(self, elem));
@@ -1816,7 +1798,7 @@ int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int 
     if (strncmp(ename, "struct ", 7) == 0) {
         ename += 7;
     }
-    fprintf(self->out, "static void __attribute__((unused)) %s__elem_retain(%s *e)\n{\n", iname, elem);
+    fprintf(self->out, "static void __attribute__((unused)) %s%s_retain(%s *e)\n{\n", iname, suffix, elem);
     if (protocol) {
         fprintf(self->out, "    *e = %s_retain(e);\n}\n\n", ename);
     }
@@ -1831,7 +1813,7 @@ int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int 
             fputs("    (void)e;\n}\n\n", self->out);
         }
     }
-    fprintf(self->out, "static void __attribute__((unused)) %s__elem_release(%s *e)\n{\n", iname, elem);
+    fprintf(self->out, "static void __attribute__((unused)) %s%s_release(%s *e)\n{\n", iname, suffix, elem);
     if ((protocol && handle)) {
         fprintf(self->out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n", ename);
     }
@@ -1850,6 +1832,47 @@ int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int 
                 fputs("    (void)e;\n}\n\n", self->out);
             }
         }
+    }
+    return 0;
+}
+int backend_emit_inst_emit_elem_helpers(struct backend_emit_Emitter * self, int ii) {
+    int n;
+    struct frontend_sym_StructInst * ins;
+    const char * elem;
+    const char * elem2;
+    ins = frontend_sym_ct_insts((&n));
+    if ((((!ins) || (ii < 0)) || (ii >= n))) {
+        return 0;
+    }
+    elem = (const char *)(0);
+    elem2 = (const char *)(0);
+    if (strcmp(ins[ii].tmpl, "Vec") == 0) {
+        elem = ins[ii].ctype[0];
+    }
+    else {
+        if (strcmp(ins[ii].tmpl, "Map") == 0) {
+            elem = ins[ii].ctype[1];
+        }
+        else {
+            if (strcmp(ins[ii].tmpl, "Option") == 0) {
+                elem = ins[ii].ctype[0];
+            }
+            else {
+                if (strcmp(ins[ii].tmpl, "Result") == 0) {
+                    elem = ins[ii].ctype[0];
+                    elem2 = ins[ii].ctype[1];
+                }
+                else {
+                    return 0;
+                }
+            }
+        }
+    }
+    if (emit_elem_pair(self, ins[ii].name, "__elem", elem) != 0) {
+        return (-1);
+    }
+    if (((elem2 && elem2[0]) && (emit_elem_pair(self, ins[ii].name, "__elem2", elem2) != 0))) {
+        return (-1);
     }
     return 0;
 }
@@ -1899,14 +1922,25 @@ int backend_emit_inst_emit_elem_method_protos(struct backend_emit_Emitter * self
     }
     return 0;
 }
+static int emit_elem_protos(struct backend_emit_Emitter * self, const char * iname, const char * suffix, const char * elem) {
+    if ((backend_emit_elem_has_life(self, elem) && (backend_emit_inst_emit_elem_method_protos(self, elem) != 0))) {
+        return (-1);
+    }
+    fprintf(self->out, "static void %s%s_retain(%s *e);\n", iname, suffix, elem);
+    fprintf(self->out, "static void %s%s_release(%s *e);\n", iname, suffix, elem);
+    return 0;
+}
 int backend_emit_inst_emit_elem_protos(struct backend_emit_Emitter * self, int ii) {
     int n;
     struct frontend_sym_StructInst * ins;
     const char * elem;
+    const char * elem2;
     ins = frontend_sym_ct_insts((&n));
     if ((((!ins) || (ii < 0)) || (ii >= n))) {
         return 0;
     }
+    elem = (const char *)(0);
+    elem2 = (const char *)(0);
     if (strcmp(ins[ii].tmpl, "Vec") == 0) {
         elem = ins[ii].ctype[0];
     }
@@ -1915,17 +1949,29 @@ int backend_emit_inst_emit_elem_protos(struct backend_emit_Emitter * self, int i
             elem = ins[ii].ctype[1];
         }
         else {
-            return 0;
+            if (strcmp(ins[ii].tmpl, "Option") == 0) {
+                elem = ins[ii].ctype[0];
+            }
+            else {
+                if (strcmp(ins[ii].tmpl, "Result") == 0) {
+                    elem = ins[ii].ctype[0];
+                    elem2 = ins[ii].ctype[1];
+                }
+                else {
+                    return 0;
+                }
+            }
         }
-    }
-    if ((backend_emit_elem_has_life(self, elem) && (backend_emit_inst_emit_elem_method_protos(self, elem) != 0))) {
-        return (-1);
     }
     if ((((strcmp(ins[ii].tmpl, "Map") == 0) && backend_emit_elem_has_life(self, ins[ii].ctype[0])) && (backend_emit_inst_emit_elem_method_protos(self, ins[ii].ctype[0]) != 0))) {
         return (-1);
     }
-    fprintf(self->out, "static void %s__elem_retain(%s *e);\n", ins[ii].name, elem);
-    fprintf(self->out, "static void %s__elem_release(%s *e);\n", ins[ii].name, elem);
+    if (emit_elem_protos(self, ins[ii].name, "__elem", elem) != 0) {
+        return (-1);
+    }
+    if (((elem2 && elem2[0]) && (emit_elem_protos(self, ins[ii].name, "__elem2", elem2) != 0))) {
+        return (-1);
+    }
     return 0;
 }
 int backend_emit_inst_touched_by_unit(struct backend_emit_Emitter * self, int u, int ii) {

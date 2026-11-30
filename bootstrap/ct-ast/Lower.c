@@ -457,6 +457,7 @@ static int lw_text_place(const char *);
 static const char * lw_rewrite_struct_init(struct backend_lir_Lower *, const char *, const char *, int);
 static int lw_sb_add2(struct backend_lir_Lower *, const char *, int, int, const char *, int, int);
 static int lw_sb_add(struct backend_lir_Lower *, const char *, int, int, const char *, int);
+static int lw_value_autodrop_local(const char *);
 static int lw_struct_has_vptr_array_field(struct backend_lir_Lower *, const char *);
 static int lw_struct_has_owning_field(struct backend_lir_Lower *, const char *);
 static int lw_raw_has_place_item(const char *);
@@ -1710,6 +1711,13 @@ static int lw_expr_body(struct backend_lir_Lower * w, int teid) {
             return e;
         case TK_CALL:
         case TK_INTRINSIC:
+            if (((((((t->op == 2) && t->text) && (t->nkids >= 1)) && (((strcmp(t->text, "set") == 0) || (strcmp(t->text, "set_ok") == 0)) || (strcmp(t->text, "set_err") == 0))) && (t->kids[0] > 0)) && (t->kids[0] <= w->m->nexprs))) {
+                const char * rt = backend_tir_tmod_cspell(w->m, w->m->exprs[(t->kids[0] - 1)].type);
+                if (((rt && (!strchr(rt, '*'))) && (strstr(rt, "Option_") || strstr(rt, "Result_")))) {
+                    lw_abort(w, "Lsetmove");
+                    return 0;
+                }
+            }
             if (lw_closure_var(w, t->text) >= 0) {
                 e = backend_lir_lmod_new_expr(w->l, LE_CLOSURE_CALL, t->span.file, t->span.line, t->span.col);
                 if (e <= 0) {
@@ -3321,6 +3329,12 @@ static int lw_sb_add(struct backend_lir_Lower * w, const char * name, int block,
 static int lw_spelling_container(const char * sp) {
     return (sp && ((((strstr(sp, "Vec_") || strstr(sp, "Map_")) || strstr(sp, "Box_")) || strstr(sp, "Option_")) || strstr(sp, "Result_")));
 }
+static int lw_value_autodrop_local(const char * sp) {
+    if (((!sp) || strchr(sp, '*'))) {
+        return 0;
+    }
+    return (lw_spelling_container(sp) != 0);
+}
 static int lw_struct_has_vptr_array_field(struct backend_lir_Lower * w, const char * sp) {
     struct backend_tir_ct_tstruct * s;
     int i;
@@ -4178,6 +4192,10 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                     }
                 }
                 sp = backend_tir_tmod_cspell(w->m, v->type);
+                if (((lw_value_autodrop_local(sp) && (!v->is_static)) && (!(v->dims && v->dims[0])))) {
+                    lw_abort(w, "Lvalueautodrop");
+                    return 0;
+                }
                 if (((((s->nkids == 1) && (!v->is_static)) && (!(v->dims && v->dims[0]))) && lw_owning_struct_place(w, sp, s->kids[0]))) {
                     lw_abort(w, "Lstructalias");
                     return 0;
@@ -5440,6 +5458,10 @@ static int lw_lower_func(struct backend_lir_Lower * w, int decl) {
     rs = backend_tir_tmod_cspell(w->m, d->type);
     if ((!rs)) {
         rs = "void";
+    }
+    if (((!strchr(rs, '*')) && (strstr(rs, "Option_") || strstr(rs, "Result_")))) {
+        lw_abort(w, "Loptret");
+        return 0;
     }
     f = backend_lir_lmod_new_func(w->l, d->name, lw_type_text(w, rs), decl);
     if (f <= 0) {

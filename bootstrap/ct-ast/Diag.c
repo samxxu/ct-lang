@@ -695,8 +695,8 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 fputs("\"severity\":\"error\",", jf);
             }
             wk = w->kind;
-            int __ct_match3 __attribute__((unused)) = (wk);
-            if (1 && (__ct_match3 == 1)) {
+            int __ct_match20 __attribute__((unused)) = (wk);
+            if (1 && (__ct_match20 == 1)) {
                 fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -713,7 +713,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 2)) {
+            else if (1 && (__ct_match20 == 2)) {
                 fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
@@ -722,14 +722,14 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->tname);
                 fprintf(jf, "*\",\"message\":\"may leak on a return path\",""\"path_line\":%d}", w->path_line);
             }
-            else if (1 && (__ct_match3 == 3)) {
+            else if (1 && (__ct_match20 == 3)) {
                 fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->var);
                 fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
             }
-            else if (1 && (__ct_match3 == 4)) {
+            else if (1 && (__ct_match20 == 4)) {
                 fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -742,7 +742,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 5)) {
+            else if (1 && (__ct_match20 == 5)) {
                 fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -755,7 +755,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 6)) {
+            else if (1 && (__ct_match20 == 6)) {
                 fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -768,7 +768,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 7)) {
+            else if (1 && (__ct_match20 == 7)) {
                 fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -779,7 +779,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 8)) {
+            else if (1 && (__ct_match20 == 8)) {
                 fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -790,7 +790,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 9)) {
+            else if (1 && (__ct_match20 == 9)) {
                 fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -801,7 +801,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 11)) {
+            else if (1 && (__ct_match20 == 11)) {
                 fputs("\"type\":\"str_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -812,7 +812,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 12)) {
+            else if (1 && (__ct_match20 == 12)) {
                 fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -823,7 +823,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 13)) {
+            else if (1 && (__ct_match20 == 13)) {
                 fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -836,7 +836,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match3 == 10)) {
+            else if (1 && (__ct_match20 == 10)) {
                 fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
@@ -872,20 +872,20 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
             }
             diag_loc(tf, w, _self->strict);
             int wk = w->kind;
-            int __ct_match4 __attribute__((unused)) = (wk);
-            if (1 && (__ct_match4 == 1)) {
+            int __ct_match21 __attribute__((unused)) = (wk);
+            if (1 && (__ct_match21 == 1)) {
                 fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 2)) {
+            else if (1 && (__ct_match21 == 2)) {
                 fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n", leaksev, w->var, w->tname, w->path_line, csuf);
             }
-            else if (1 && (__ct_match4 == 3)) {
+            else if (1 && (__ct_match21 == 3)) {
                 fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n", sev, csuf);
             }
-            else if (1 && (__ct_match4 == 4)) {
+            else if (1 && (__ct_match21 == 4)) {
                 fprintf(tf, " %s: arity mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 5)) {
+            else if (1 && (__ct_match21 == 5)) {
                 if (w->var[0]) {
                     fprintf(tf, " %s: type mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
                 }
@@ -893,28 +893,28 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                     fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                 }
             }
-            else if (1 && (__ct_match4 == 6)) {
+            else if (1 && (__ct_match21 == 6)) {
                 fprintf(tf, " %s: ambiguous method: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 7)) {
+            else if (1 && (__ct_match21 == 7)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 8)) {
+            else if (1 && (__ct_match21 == 8)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 9)) {
+            else if (1 && (__ct_match21 == 9)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 11)) {
+            else if (1 && (__ct_match21 == 11)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 12)) {
+            else if (1 && (__ct_match21 == 12)) {
                 fprintf(tf, " warning: %s%s\n", w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 13)) {
+            else if (1 && (__ct_match21 == 13)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match4 == 10)) {
+            else if (1 && (__ct_match21 == 10)) {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
             else {

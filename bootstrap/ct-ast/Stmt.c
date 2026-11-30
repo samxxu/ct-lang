@@ -871,11 +871,11 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
                 }
             }
             ek = _self->arena->nodes[e].kind;
-            struct runtime_arena_NodeKind __ct_match26 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
-            int __ct_matched26 __attribute__((unused)) = 0;
-            if (!__ct_matched26 && (__ct_match26.tag == 10)) {
+            struct runtime_arena_NodeKind __ct_match43 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
+            int __ct_matched43 __attribute__((unused)) = 0;
+            if (!__ct_matched43 && (__ct_match43.tag == 10)) {
                 if ((((lvi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_slice) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->slice_escape)) {
-                    __ct_matched26 = 1;
+                    __ct_matched43 = 1;
                     {
                         if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
                             return (-1);
@@ -883,9 +883,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
                     }
                 }
             }
-            if (!__ct_matched26 && (__ct_match26.tag == 10)) {
+            if (!__ct_matched43 && (__ct_match43.tag == 10)) {
                 if ((((((((lvi >= 0) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "struct __ct_slice") == 0)) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_array) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_fnparam)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_global)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_static))) {
-                    __ct_matched26 = 1;
+                    __ct_matched43 = 1;
                     {
                         if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
                             return (-1);
@@ -893,9 +893,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
                     }
                 }
             }
-            if (!__ct_matched26 && (__ct_match26.tag == 75)) {
+            if (!__ct_matched43 && (__ct_match43.tag == 75)) {
                 if (((((lvi >= 0) && (_self->arena->nodes[e].aux == 1)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_global)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_static))) {
-                    __ct_matched26 = 1;
+                    __ct_matched43 = 1;
                     {
                         if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a subslice of a local array", _self->sup->mem->path) != 0) {
                             return (-1);
@@ -903,8 +903,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
                     }
                 }
             }
-            if (!__ct_matched26 && (1)) {
-                __ct_matched26 = 1;
+            if (!__ct_matched43 && (1)) {
+                __ct_matched43 = 1;
                 {
                 }
             }
@@ -1870,8 +1870,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                 }
                 sroot = 0;
                 ek = _self->arena->nodes[e].kind;
-                struct runtime_arena_NodeKind __ct_match27 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
-                if (__ct_match27.tag == 10) {
+                struct runtime_arena_NodeKind __ct_match44 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
+                if (__ct_match44.tag == 10) {
                     svi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
                     if (svi < 0) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "slice initializer is not a declared value");
@@ -1915,14 +1915,14 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                         }
                     }
                 }
-                else if (__ct_match27.tag == 7) {
+                else if (__ct_match44.tag == 7) {
                     const char * rt = "";
                     if (((_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&rt)) != 0) || (strcmp(rt, "struct __ct_slice") != 0))) {
                         return tool_diag_ct_sem_error(dline, dcol, "a slice can only be initialized from an array, a slice or a slice-returning call", _self->mem->path);
                     }
                     sroot = 0;
                 }
-                else if (__ct_match27.tag == 75) {
+                else if (__ct_match44.tag == 75) {
                     if (strcmp(_self->arena->nodes[e].text, slice_elem) != 0) {
                         return tool_diag_ct_sem_error(dline, dcol, "subslice element type does not match the declaration", _self->mem->path);
                     }
@@ -2090,6 +2090,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
             if (vi >= 0) {
                 _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview = frontend_parse_expr_borrow_root(_self->ex, _self->arena->nodes[n].a);
+                if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview && frontend_sym_ct_is_container_type(typebuf))) {
+                    _self->arena->nodes[n].sflags |= 2;
+                }
             }
         }
         if ((((!_self->static_decl) && (_self->arena->nodes[n].text3[0] == 0)) && (frontend_sym_ct_is_string_value_type(typebuf) || stmt_owning_struct(_self, typebuf)))) {

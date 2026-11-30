@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "Vec.h"
 
@@ -181,6 +182,7 @@ int Result_int_int_unwrap_err(void *self);
 void Result_int_int_set_ok(void *self, int v);
 void Result_int_int_set_err(void *self, int e);
 void Result_int_int_release(void *self);
+struct Result_int_int Result_int_int_retain(void *self);
 struct Result_char_p_int Result_char_p_int_ok(char * v);
 struct Result_char_p_int Result_char_p_int_err(int e);
 int Result_char_p_int_is_ok(void *self);
@@ -192,5 +194,6 @@ int Result_char_p_int_unwrap_err(void *self);
 void Result_char_p_int_set_ok(void *self, char * v);
 void Result_char_p_int_set_err(void *self, int e);
 void Result_char_p_int_release(void *self);
+struct Result_char_p_int Result_char_p_int_retain(void *self);
 
 #endif
