@@ -8,8 +8,9 @@
 | 版本 | 实测于安装版 `ct v1.2.0`（seed） |
 | 锚点 | 2026-11-30，HEAD `fd5da962`；REQ 实测探针 `/tmp/rme/t3.ct` |
 | 依据 | [language-spec §4.58](../../docs/language-spec.md#458-errdefererr-错误出口与尾随声明phase-40仅-ct-ast)：「`$` 是 `name` 的只读别名，块内可直接写名字」；`examples/43_errdefer/prog.ct:7`（int 形态 `$` 正常） |
-| 状态 | open |
-| 进度 | REQ 已立案（复现与对照实测齐），待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-11-30）；D1 dist 重出仍待（发布环境步骤，见 §6.4） |
+| 处置证据 | DEV 2026-11-30（红证基线 `d357bf29`，本树等价基线 `9883af07`）：红证 `8f7f2c26` → 实现 `44c6aa5d` → seed/pin `3f185fd1` → 处置文档 `3104ed6a`（均为 HEAD `92714e58` 祖先；rebase 前等价链 `879c27d1` / `87d166a1` / `6f6f9ece` / `b7c51966` 与 §5.5 表逐对 `git range-diff` 为 `=`）。REV：[2026-11-30-lang39-rev.md](../../docs/reviews/2026-11-30-lang39-rev.md)（基线 `3104ed6a`）判 **verified**：J1–J3 全过、未过项 0。门禁（REV 独立复跑）：`check-all: OK (8 hard gates green)`、`check-ast 1805 passed, 0 failed, 7 skipped` + fixpoint 3 轮、`check-seed` 两轮逐字节、goldens 25/25、warnings 630/0、`check-docs: OK`、`g1` / `g6` / `g8` OK、p88 9/0（emitted 102164）。EDITOR 签收 2026-11-30（非作者，只落状态与证据，见 §6）。 |
 | 负责人 | DEV（修复）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定「1.2 之前要把它给解决」；批次 **B-A**（LANG-39..44 六卡之首；LANG-37/38 已闭已钉，本卡批内自足） |
 | 关联 | [REQ-STRVIEW](../../docs/planning/requirements-pool.md)（同为所有者 2026-11-30 的 `String` 易用性反馈，独立条目，互不依赖） |
@@ -205,6 +206,9 @@ F2（标量逐字节不变）另用基线编译器对照：`int` / `long` / `_Bo
 | `6f6f9ece` | `chore(seed): LANG-39 同批重钉 bootstrap/MANIFEST + p88 emitted_after` |
 | 本提交 | `docs(issues): LANG-39 DEV 处置与红绿证据` |
 
+> 注：上表为 rebase 前分支口径；本分支最终树对应 `8f7f2c26` / `44c6aa5d` / `3f185fd1` / `3104ed6a`
+> （红证基线 `d357bf29` 对应 `9883af07`），`git range-diff` 四对全 `=`（REV 报告 §7.6），见 §6.1。
+
 ### 5.6 边界与未执行项
 
 - 只改 `StmtDefer.h.ct`（+33 行）：未动 `Expr.h.ct`、`StmtCore.h.ct` 的接口与
@@ -213,3 +217,58 @@ F2（标量逐字节不变）另用基线编译器对照：`int` / `long` / `_Bo
 - D1 dist 重出与 podman linux/amd64 冒烟未在本轮执行（同 LANG-37/38，发布环境步骤）。
 - seed 与 `p88` pin 已同批：`bootstrap/ct-ast/StmtDefer.c` +26 行、
   `bootstrap/MANIFEST.sha256` 同步、`p88_metrics.emitted_after` 102138 → 102164。
+
+## 6 处置签收（EDITOR，2026-11-30，非作者）
+
+> 依据 [REV 报告](../../docs/reviews/2026-11-30-lang39-rev.md) §0 / §2–§5 / §8。本段只落
+> `状态` / `进度` / `处置证据`，追加最终提交链与签收结论；不改 §1–§5 的判据、范围与红绿证原文，
+> 不改源码 / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（独立复现 + 逐条对照），
+> 本段不替代复核。
+
+### 6.1 最终提交链（HEAD `92714e58` 可达）
+
+| 环 | sha | 内容 | 核对 |
+| --- | --- | --- | --- |
+| 红证 | `8f7f2c26` | `test(ast): LANG-39 红`（父 `9883af07`；夹具 + check-ast 接线） | 红证基线 `d357bf29`（本树等价 `9883af07`）；夹具 14 检查 9 红，见 §5.2 / REV §2.4 |
+| 实现 | `44c6aa5d` | `fix(selfhost): LANG-39 尾随 defer 的 $ 别名按声明类型在 parse 期注册` | 父 `8f7f2c26`，满足 T-7 先红后绿 |
+| seed / pin | `3f185fd1` | `chore(seed): LANG-39 同批重钉 bootstrap/MANIFEST + p88 emitted_after` | `check-seed` 两轮逐字节；REV §6.3 自举发射树与 seed 一致 |
+| 处置文档 | `3104ed6a` | `docs(issues): LANG-39 DEV 处置与红绿证据` | 仅 issue 文档，无源码 / 版本改动 |
+| 复核 | `92714e58` | `docs(review): LANG-39 复核通过` | REV 基线 `3104ed6a` |
+
+> rebase 前等价链 `879c27d1` / `87d166a1` / `6f6f9ece` / `b7c51966` 与上表四环逐对
+> `git range-diff` 全 `=`，内容等价、仅追溯口径不同（见 §5.5 注与 REV §7.6）。
+
+### 6.2 复核结论
+
+| 判据 | 结果 | 证据（REV 独立复跑） |
+| --- | --- | --- |
+| J1 | ✅ | §1.1 原样 `ct build` rc=0、运行输出 `Hello, Ct!`；`refs=1` → `after=0`；`Vec<int>` / `Map<char *, int>` 出口释放后 `len()==0`（REV §2.1–§2.3） |
+| J2 | ✅ | `String` / `Vec<int>` / `Map<char *, int>` / 用户 struct 四例 `diff -r -x .ctcache` 为空、`prog.c` sha256 相同、运行输出 `cmp` 相同、无裸 `$`（REV §3） |
+| F1 | ✅ | 内置 struct 三例 + 用户自定义 struct（trait 方法）`$.sum()` 探针通过；旧编译器同例 `E-IR-103`（REV §2.5） |
+| F2 | ✅ | `int` / `long` / `_Bool` / `char *` 与 `examples/43_errdefer` 发射 C 逐字节不变；`bool`（`stdbool.h` + `--c-boundary=allow`）通过（REV §4.1） |
+| F3 | ✅ | 对 `$` 赋值仍报 L40-10；同名 shadow 仍报 `a trailing block cannot shadow the '$' name`（嵌套位置同样拒绝）；`p40_trailing.sh` 输出 `p40_r5: OK`（REV §4.2） |
+| J3 | ✅ | `check-all` 8/8、`check-ast 1805 passed, 0 failed, 7 skipped` + fixpoint 3 轮、seed 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1` / `g6` / `g8` OK、p88 9/0（REV §5） |
+| D1 | ⏳ 待重出 | dist 须从含 LANG-39 的 v1.2 最终树重出 + podman linux/amd64 冒烟；本轮与 REV 均未执行（REV §7.1，s10 的 D1 已转 ⛔） |
+
+### 6.3 门禁（EDITOR 签收轮）
+
+```console
+$ python3 test/docs/check-docs.py
+check-docs: OK (4375 relative links in 523 files, 2170 fragment(s) in 931 Markdown files, v1.2.0, 8 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 26 signoff(s), 12 briefing item(s), 34 J-6 row(s), 39 stability row(s), 2 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 98 active file(s), 4 README snippet source(s), 125/125 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 48 diagnostic code(s), 641 EN link(s) in 24 English mirror(s))
+design window: ok (73/12)
+$ bash tools/check.sh g1
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6
+g6: OK (354 issues; open=5 verified=329 rejected=13 deferred=4 superseded=3)
+```
+
+### 6.4 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-11-30） |
+| 依据 | REV §0 / §8：J1–J3 全过、未过项 0；F1–F3 逐条对照通过；门禁 8 门 + `g1` / `g6` / `g8` 绿 |
+| 签收人 | EDITOR（非作者，2026-11-30）：只改 `状态` / `进度` / `处置证据`、追加本段与 §5.5 注；未参与 LANG-39 实现 |
+| 未做 | 不改源码 / `bootstrap/` / 版本号；不 push、不打 tag；不代 REV 复核；**D1 dist 重出仍待**（发布环境步骤，交收口 / 所有者） |
+| 再复核触发 | ①D1 从最终树重出（dist sha 变化）；②`bootstrap/` 或 p88 pin 再变动；③`test/ast/lang39_trailing_dollar_struct.sh` 语义再变更 |
