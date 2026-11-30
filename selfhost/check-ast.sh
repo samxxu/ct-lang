@@ -1327,6 +1327,16 @@ else
     bad "lang42/release order" "$(cat "$work/lang42.out" "$work/lang42.err" | head -14)"
 fi
 
+# LANG-43 (D34-8 档3): an `Option` / `Result` value payload is released at the
+# owning local's scope exit, `clear()` releases it once, an explicit `impl Drop`
+# host does not stack a second release, and `unwrap()` returns a retained copy
+# that outlives the owner (ASan on by default where the host has it).
+if bash test/ast/lang43_payload_drop.sh "$work/ct-ast" >"$work/lang43.out" 2>"$work/lang43.err"; then
+    ok "lang43/Option-Result payload autodrop"
+else
+    bad "lang43/payload autodrop" "$(cat "$work/lang43.out" "$work/lang43.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
