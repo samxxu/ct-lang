@@ -431,6 +431,7 @@ int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *)
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
 static int em_cast_target_non_scalar(const char *);
+static int sb_expr_is_zero(struct backend_emit_Emitter *, int);
 static int sb_raw_zero_init(struct backend_emit_Emitter *, int);
 static int sb_rhs_place(struct backend_emit_Emitter *, int);
 static int sb_ret_place_unsafe(struct backend_emit_Emitter *, int);
@@ -6589,6 +6590,40 @@ const char * backend_emit_path_base_ptr(const char * p) {
     }
     return b;
 }
+static int sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
+    int k;
+    if (e < 0) {
+        return 0;
+    }
+    k = self->arena->nodes[e].kind;
+    if (k == N_NUM) {
+        return (self->arena->nodes[e].num == 0);
+    }
+    if (k == N_CAST) {
+        return sb_expr_is_zero(self, self->arena->nodes[e].a);
+    }
+    if (k == N_RAW) {
+        const char * t = backend_emit_sb_raw_text(self, e);
+        if ((!t)) {
+            return 0;
+        }
+        while ((((*t) == ' ') || ((*t) == '\t'))) {
+            t++;
+        }
+        if ((*t) == '(') {
+            return 0;
+        }
+        if ((*t) == '0') {
+            t++;
+            while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == 'U')) || ((*t) == 'L'))) {
+                t++;
+            }
+            return ((*t) == 0);
+        }
+        return 0;
+    }
+    return 0;
+}
 int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     const char * t;
     const char * fbase;
@@ -6613,6 +6648,9 @@ int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     rhs = self->arena->nodes[n].b;
     if (((lhs < 0) || (rhs < 0))) {
         return 0;
+    }
+    if (((((((self->arena->nodes[lhs].kind == N_MEMBER) && (self->arena->nodes[lhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR)) && self->arena->nodes[lhs].text2) && ((strcmp(self->arena->nodes[lhs].text2, "h") == 0) || (strcmp(self->arena->nodes[lhs].text2, "ptr") == 0))) && (!sb_expr_is_zero(self, rhs)))) {
+        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[lhs].a].text2);
     }
     if (self->arena->nodes[lhs].kind == N_VAR) {
         backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
