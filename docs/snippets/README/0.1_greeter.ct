@@ -2,7 +2,7 @@ trait Greeter { void greet(Str other); }
 struct Person { String name; } use Greeter;
 
 impl Greeter for Person {
-    void greet(Str other) { printf("Hello, "); other.print(); printf("! I am "); self.name.println(); }
+    void greet(Str other) { "Hello, {other}! I am {self.name}".format().println(); }
 }
 
 static Person person(String name) { return (Person){ .name = name }; }
