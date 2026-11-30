@@ -1095,6 +1095,15 @@ gcc -Wall -Wextra /tmp/greeter.c -o /tmp/greeter && /tmp/greeter
 - **v0.86.0（2026-11-21，v0-PH-86 词法器重写）**：`Lexer` 的 token 文本从 `char toktext[160]` 改为源缓冲的 `TokView {ptr,len}`（零拷贝、不保证 NUL），整数后缀同改视图；`srclen` + `lex_view_ok` 边界断言，嵌套 `load_unit` 保存/恢复源长；C API 系统迁移（token 路径 `toktext` 728→0、`strcmp` 458→0、`strncmp` 6→0、`strlen` 10→0、`snprintf+toktext` 128→0，`strdup` 0；新增 `tok_is` 486 / `tok_copy` 79 / `tok_cstr` 37），诊断改 `%.*s` 或 `tok_copy`，345 条负例 exit+stderr 逐字一致；整数 token 保留旧“陈旧文本”行为以冻结 `int f(1)` 的 `expected a type (tok 2 '(')`。token 视图类型是本地 `TokView`（与 `Str` 同布局）而非 std `Str`：L2 引导链不认识 std 层，v0-PH-81 又禁止 `Str` 字段。S86c 的 `?`/errdefer 改造按 [battle/p86-errorpath](../../battle/p86-errorpath/verdict.md) 采 A：L2 不下降这两个构造，改为错误出口清单 + 诊断对照（待 REVIEW 签字）。度量：Lexer 391→458 行、`ct-ast build --emit-c` 1053.2→1080.2 ms、发射 C 45717→45817 行；66 语料逐字节、自举不动点；v0-PH-85 的 inventory/M0/spike 快照探针改读 `1e2c30f7` 归档。五处 `CTC_VERSION` 与 51 个 golden/ABI banner → 0.86.0。
 - **v0.87.0（2026-11-21，v0-PH-87 解析器/检查器重写）**：解析器 `static_ctype` 与检查器 `expr_type` 改为“单一判别 + 按 kind 切片”（13 + 15 个切片，20/14 个 kind），行为等价由 66 文件逐字节语料、345 条诊断逐字、自举不动点与 p84 探针验收；`switch(node->kind)→match` 的字面拼写在 v0.87.0 不可落地——L2 引导链不实现 v0-PH-84，ADT 源码会被原样发射成非法 C（证据 `test/probes/p87_l2_adt_evidence.txt`，20 errors），按 [battle/p87-kind-match](../../battle/p87-kind-match/verdict.md) 记 A：E87-2 的“可验证切片 + 语言级漏分支负例”通过、字面替换移交 v0-PH-88；A dogfood 对编译器自身 10 条同一类 FP、无崩溃；spec §4.74、tutorial §20、[p87_metrics](../design/p87_metrics.md)。五处 `CTC_VERSION` 与 51 个 golden/ABI banner → 0.87.0。
 - **v0.88.0（2026-11-21，v0-PH-88 发射器重写 + 自举回环）**：`emit_node`/`emit_expr`/`emit_type_decl`/`emit_inline`/`emit_field` 改成“读一次 kind + 76 个 `em_*` 切片”，等价由 66 文件逐字节、345 条诊断逐字、自举不动点 2/3 轮验收；字面 `match` 仍不可写进 ct-ast（L2 不实现 v0-PH-84），E88-1 部分通过、承接 `v1-PH-0` seed cutover（battle/p88-emit-match）；`MAX_IO_CALLS` 512→1024 是容量调整（`MAX_FUNCS` 501/512，余 11）。度量 [p88_metrics](../history/p88_metrics.md)，v1-pre 收口证据 [v1-pre-evidence](../history/v1-pre-evidence.md)。
+- **LANG-37 / LANG-38 语义迁移（2026-11-30，v1.2 tag 前）**：模板字面量的唯一入口从
+  `"…{…}".println()` 迁到字面量接收者的 `.format()`（返回 owning `String`，首段
+  `ct_str_alloc` + 后续 `ct_str_append*`）；`print` / `println` 回归纯透传，`"a {x}".println()`
+  打印字面花括号、`"{\"a\":1}".println()` 不再是 malformed 错误（D035-3b 废止）。同批
+  `Str.concat(Str)` 取代 `str_concat`、`str_dup`/`str_dup_len` 删除（→ `to_string()` /
+  `ct_str_alloc`），全量调用点与两个发射点迁到 `ct_str_alloc(`；`Str` / `String` 新增
+  `print_to` / `println_to` 纯写出。旧模板里的 `%` / `%n` 在 `.format()` 内仍是数据。夹具
+  `lang32_t` / `lang32_r2` / `lang35` 改 `.format()`，新增 `lang37_format` / `lang38_concat`；
+  spec §4.82 / §4.78 / §4.70、tutorial §22、glossary、D-035 §13 同批。
 
 ## 决策待定项
 
