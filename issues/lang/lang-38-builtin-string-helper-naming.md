@@ -7,7 +7,8 @@
 | 严重度 | **Medium**（不改行为，但污染内置层公开面；1.2 发布后即冻结，越晚越贵） |
 | 锚点 | 2026-11-30，所有者：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**”；随后裁定“**这几个问题全部在 V1.2 中实现。不要推到 1.3。**” |
 | 依据 | `lib/core/String.h.ct:249` / `:254` / `:261` 三处定义；`Str.to_string()`（`:152`）与 `String.to_string()`（`:242`）已覆盖 `str_dup` 语义；`ct_str_alloc` 已 `pub` |
-| 状态 | open |
+| 状态 | open（ARCH 签名已定，待 DEV 实现） |
+| ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](../../docs/design/2026-11-30-lang37-38-arch-signatures.md) §2：`Str.concat(Str)` 单次 malloc 等价旧 `str_concat`；`str_dup` → `to_string()`、`str_dup_len` → `ct_str_alloc`（纯转发删除）；两发射点生成串改 `ct_str_alloc(`；`Str.shim.h:308` 的定长缓冲版 `ct_str_concat` 与新方法无冲突、不复用 |
 | 卡审阅 | EDITOR 2026-11-30：五审打回、六审（V1/V2）打回、**七审批准**（非作者，见 §6） |
 | 卡批准 | EDITOR 2026-11-30 七审（非作者） |
 | 负责人 | ARCH（是否保留 C 边界自由函数）→ DEV（实施）→ REV（复核） |

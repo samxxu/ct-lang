@@ -7,7 +7,8 @@
 | 严重度 | **High**（模板在 selfhost / examples 使用数 0；发射侧 1,421 处写 `FILE*` 无法替换） |
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
-| 状态 | open |
+| 状态 | open（ARCH 签名已定，待 DEV 实现） |
+| ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](../../docs/design/2026-11-30-lang37-38-arch-signatures.md) §1：`.format()` 编译器展开（白名单渲染表 + `ct_str_append*` 内核）；`print_to` / `println_to` 参数定 **`void *`**（strict 边界下 `FILE` 名不可见，`void *` 两界通用，不新增 `.m.ct`）；开放问题 A1–A5 已裁定 |
 | 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三 / 五 / 六审打回，四审批准已作废，**七审批准**（见 §6） |
 | 卡批准 | EDITOR 2026-11-30 七审（非作者，见 §6.7） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
