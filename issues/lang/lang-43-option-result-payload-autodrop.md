@@ -55,6 +55,125 @@ spec:2668 写明「自动释放与 pattern matching 属后续阶段」。D34-8 �
 3. DEV 实施：载荷 release 语义 + `clear()` 一次性 + 显式 Drop 宿主豁免 + `unwrap()` retain（同批配套）；
 4. 与 LANG-44 同批（B-D）统一重钉；REV 复核 J1–J5 → EDITOR 签收（非作者席位）。
 
-## 5 签收（留空）
+## 5 DEV 处置（分支 `issue/lang4344`；未 push / 未改版本 / 未打 tag）
+
+### 5.1 路线
+
+按 P36 评估路线 1（不新增 Option/Result 编译器专门分支）：
+
+- **R1a 库方法变真**（`lib/core/Option.h.ct` / `lib/core/Result.h.ct`）：
+  `release()` / `clear()` 走元素协议 `__ct_elem_release`（Result 第二载荷
+  `__ct_elem2_release`）并置零载荷；`release()` 对已释放载荷是 no-op；
+  `set` / `set_ok` / `set_err` 先释放旧载荷再把实参引用移入（move）；
+  `ok` / `err` 工厂 retain 新载荷；`retain()` 给出载荷 retain 的副本。
+  D34-8 的 no-op 注释删除。
+- **R1b 实例元素 helper**（`backend/emit/EmitShell.h.ct`）：`inst_emit_elem_*`
+  门从 Vec/Map 放开到 Option（`ctype[0]`）与 Result（`ctype[0]`、`ctype[1]`
+  两对，`__elem2_*`）；magic 绑定在 `EmitExpr.h.ct`。
+- **R1c 值-local 出口**（`backend/emit/EmitExpr.h.ct`）：`Option_*` / `Result_*`
+  值局部登记 `adrop` 行，块尾与每个出口走 `<Inst>_release`；模板拼写经
+  实例替换解析。转手保守不释放。
+- **两路一致**（`backend/lir/Lower.h.ct`）：含此类值局部、Option/Result 返回
+  类型或 `set`/`set_ok`/`set_err` 调用的函数 abort 到 AST body，`--ir=on` 与
+  `--ir=off` 逐字节一致（`test/ir` 的 ready 夹具不含这些形态）。
+- spec:2668 与 `Option` / `Result` 注释改写为自动释放口径。
+
+### 5.2 红证（baseline `db7666922cf289604aca85066226f7e16076b758`，实现前）
+
+```console
+$ git archive db766692 | tar -x -C /tmp/base-l43   # 干净基线 + 夹具
+$ bash test/ast/lang43_payload_drop.sh /tmp/ct-l43-base
+FAIL lang43: j1 output: 3c3 < after 0 --- > after 2
+FAIL lang43: j2 output: 1d0 < probe 7
+FAIL lang43: j3 output: 1,2c1,2 < after explicit host 0 < after glue host 0 --- > after explicit host 1 > after glue host 1
+FAIL lang43: j4 output: 2c2 < live=0 --- > live=1
+ok   J3 explicit Drop host (single release, no stacked glue)
+ok   J4 unwrap returns a retained copy
+ok   J1 AST/LIR paths emit the same C
+FAIL lang43: J4 ASan output: 2c2 < live=0 --- > live=1
+lang43_payload_drop: 3 checks, 5 failed
+exit=1
+```
+
+### 5.3 判据 J1–J5（最终树）
+
+| # | 结果 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | `lang43_payload_drop.sh j1`：`base 0 / inner 2 / after 0`；块尾 `Option_String_release(&a)`、`Result_String_int_release(&r)` |
+| J2 | ✅ | `j2`：`probe 7 / after clear / end` 各一行；`clear()` 释放后块尾不再释放（`has` 已置 0） |
+| J3 | ✅ | `J3 explicit Drop host`：`Host_Drop_drop` 内 `explicit_rel=1 explicit_cascade=0`；`GlueHost_Drop_drop` 内 `glue_cascade=1 glue_rel=0` |
+| J4 | ✅ | `j4`：`v=kept live=1 / live=0`；`Option_String_unwrap` 内含 `String_retain`；ASan/UBSan 无报告 |
+| J5 | ✅ | 见 5.5 |
+
+### 5.4 发射 C 抽样（最终 seed）
+
+```console
+int main(void) {
+    ...
+{
+        struct Option_String a = Option_String_none();
+        { a.value = Str_to_string(...); }
+        a.has = 1;
+        struct Result_String_int r = { 0 };
+        { r.value = Str_to_string(...); }
+        r.ok = 1;
+        ...
+        Result_String_int_release(&r);
+        Option_String_release(&a);
+    }
+    ...
+}
+
+static void Option_String_clear(void *self) {
+    struct Option_String *_self = (struct Option_String *)self;
+    if ((!_self->has)) { return; }
+    Option_String__elem_release((&_self->value));
+    memset((&_self->value), 0, sizeof(_self->value));
+    _self->has = 0;
+}
+```
+
+### 5.5 门禁（最终树）
+
+```
+selfhost/check-all.sh            -> check-all: OK (8 hard gates green)
+  gate 8 check-ast               -> self-compile (fixpoint: 2 rounds byte-identical);
+                                    ir: OK (85 corpus byte-identical, 4 TIR negatives,
+                                    6 LIR negatives, 9 LIR fixtures, 2 module builds, selfhost=1)
+  gate 9 check-warnings          -> 630 ok, 0 failed
+  gate 11 check-docs             -> OK (v1.2.0, 8 hard gates, 4375 links, ...)
+  gate 12 goldens                -> 25/25
+  gate 13 check-seed             -> OK (73 .c + 75 .h, two rebuild rounds byte-identical)
+selfhost/check-sanitizers.sh     -> OK (708 checks, no sanitizer report)
+tools/check.sh g0/g1/g6/g8       -> OK
+test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
+```
+
+### 5.6 提交（本批同树）
+
+| 提交 | 内容 |
+| --- | --- |
+| `5eea5e18` | `test(ast): LANG-43 红`（父 `db766692`；夹具 + check-ast 接线） |
+| `1e923c2f` | `fix(selfhost): LANG-43 Option/Result 值载荷作用域释放` |
+| `0783434a` | `fix(selfhost): LANG-43/44 同批收口修正`（range 声明、set 移动、LIR 出口） |
+| `a4e8a64d` | `chore(seed): LANG-43/44 同批重钉 bootstrap/MANIFEST + p85/p88` |
+| `948e006d` | `fix(selfhost): LANG-43 容器载荷读取保守漏放` |
+| `419a3d15` | `chore(seed): LANG-43 容器载荷读取口径同批重钉 + p88` |
+| 本提交 | `docs(issues): LANG-43/44 DEV 处置与红绿证据` |
+
+### 5.7 观察与边界
+
+- **漏放优于错放**：赋字段/全局/别名、按值传出、取地址、返回视图/闭包都
+  撤销该局部的自动释放（泄漏，不二次释放）；`set` 移动实参，调用方此后
+  不得再释放该实参。
+- **非零字面量聚合初始化**（`{ 1, v }`）不登记（可能别名），保持漏放；
+  `o.value = …` 的字段写入是安全形态（J1 使用）。
+- **容器载荷**（`Option<Vec<T>>.unwrap` 等）：D-013 的 owning-return 账本
+  不含容器，读取是浅拷贝；目的局部与 carrier 同域时保守撤销 carrier 的
+  自动释放（`948e006d`），String / 用户 ADT 载荷仍 retain（J4）。
+- 与 D-013 / D-015 无冲突；未动版本号、tag；未 push。
+
+## 6 签收（留空）
+
 
 > 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。

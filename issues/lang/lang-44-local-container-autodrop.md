@@ -49,6 +49,113 @@
 3. 与 LANG-43 同批（B-D）：批内重 bless goldens + seed 两轮过 `check-all`；p85/p88/bootstrap 与 D1 dist 留 v1.2 最终树统一；
 4. REV 复核 J1–J5 → EDITOR 签收（非作者席位）。
 
-## 5 签收（留空）
+## 5 DEV 处置（分支 `issue/lang4344`；未 push / 未改版本 / 未打 tag）
+
+### 5.1 路线
+
+复用现有值-local 出口账本（`sb_push` / `sb_release_from`，LIR 同表）：
+
+- `backend/emit/EmitExpr.h.ct`：`Vec_*` / `Map_*` / `Box_*` 值局部登记 adrop
+  行；无初始化器时按值声明 `= { 0 }`（空句柄释放是 no-op）；块尾与每个出口
+  走 `<Inst>_release`（Vec/Map 带 `.h != 0` 守卫，Box release 自空判）。
+- **转手保守不释放**：赋字段/全局/别名、按值传出、取地址、返回视图/闭包、
+  显式 `release()`/`drop()` 都撤销该行；非零 `.h`/`.ptr` 原始句柄写入
+  （LANG-27 视图别名）也按转手处理；`v.h = 0` 是初始化，保留自动释放。
+- **借用视图**（`get` / `entry` / `foreach item`）不登记：解析期给容器声明补
+  `sflags` 借用位（`frontend/parse/Stmt.h.ct`），emitter 据此跳过。
+- 泛型实例体内的局部容器保持旧形态（实例自身 `release` 无前向原型）。
+- LIR：含此类值局部的函数 abort 到 AST body，两路逐字节一致。
+- spec 容器语义补局部句柄自动释放与转手例外。
+
+### 5.2 红证（baseline `1e923c2f`，LANG-43 impl）
+
+```console
+$ bash test/ast/lang44_local_container.sh /tmp/ct-l44-base
+FAIL lang44: j1 run
+FAIL lang44: j2 run
+FAIL lang44: j3 run
+ok   J2 caller keeps one explicit release, none for the transfers
+ok   J3 escaped handle is not released
+ok   J1 AST/LIR paths emit the same C
+FAIL lang44: J1 ASan run: AddressSanitizer:DEADLYSIGNAL ... SEGV
+ok   J4 LANG-27 cascade suite unchanged
+lang44_local_container: 4 checks, 4 failed
+exit=1
+```
+
+基线局部句柄未初始化（也没有出口释放），j1/j2/j3 直接崩溃；修复同时给出
+`= { 0 }`。
+
+### 5.3 判据 J1–J5（最终树）
+
+| # | 结果 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | `j1`：`base 0 / vec 2 len=2 / after vec 0 / map 1 len=1 / after map 0 / box 1 refs=1 / after box 0` |
+| J2 | ✅ | `j2`：`eat ok 0 / field ok 1 / explicit ok 0 / done 0`，无 abort；main 内 `Vec_String_release(&v)` 只有显式块一次 |
+| J3 | ✅ | `j3`：`addr 1 / global 2 / leak ok 2`，无 abort；main 内 `Vec_String_release(&v)` = 0 |
+| J4 | ✅ | `J4 LANG-27 cascade suite unchanged`（`p_lang27_cascade.sh` OK：glue/负例/runtime/ASan/leak） |
+| J5 | ✅ | 见 5.5 |
+
+### 5.4 发射 C 抽样（最终 seed）
+
+```console
+int main(void) {
+{
+        struct Vec_String v = { 0 };
+        ...
+        eat(v);                 /* 转手：调用方无 release */
+}
+{
+        ...
+        h.v = v;                /* 转手：调用方无 release */
+        Vec_String_release(&h.v);
+}
+{
+        ...
+        Vec_String_release(&v); /* 显式 release：恰好一次 */
+}
+```
+
+### 5.5 门禁（最终树）
+
+```
+selfhost/check-all.sh            -> check-all: OK (8 hard gates green)
+  gate 8 check-ast               -> self-compile (fixpoint: 2 rounds byte-identical);
+                                    ir: OK (85 corpus byte-identical, 4 TIR negatives,
+                                    6 LIR negatives, 9 LIR fixtures, 2 module builds, selfhost=1)
+  gate 9 check-warnings          -> 630 ok, 0 failed
+  gate 11 check-docs             -> OK (v1.2.0, 8 hard gates, 4375 links, ...)
+  gate 12 goldens                -> 25/25
+  gate 13 check-seed             -> OK (73 .c + 75 .h, two rebuild rounds byte-identical)
+selfhost/check-sanitizers.sh     -> OK (708 checks, no sanitizer report)
+tools/check.sh g0/g1/g6/g8       -> OK
+test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
+```
+
+### 5.6 提交（本批同树）
+
+| 提交 | 内容 |
+| --- | --- |
+| `c7e33651` | `test(ast): LANG-44 红`（父 `1e923c2f`；夹具 + check-ast 接线） |
+| `5c10210c` | `fix(selfhost): LANG-44 局部 Vec/Map/Box 句柄作用域释放` |
+| `0783434a` | `fix(selfhost): LANG-43/44 同批收口修正`（range 声明、set 移动、LIR 出口） |
+| `a4e8a64d` | `chore(seed): LANG-43/44 同批重钉 bootstrap/MANIFEST + p85/p88` |
+| `30bd51d2` | `fix(selfhost): LANG-44 原始句柄写入按转手处理` |
+| `c40f05c8` | `chore(seed): LANG-44 别名写入口径同批重钉 + p88` |
+| 本提交 | `docs(issues): LANG-43/44 DEV 处置与红绿证据` |
+
+### 5.7 观察与边界
+
+- 容器二次 `release` 是 `abort`，因此任何不能证明「块尾仍持有」的形态一律
+  不释放：字段/全局/别名、按值传出、取地址、视图/闭包转手、显式 release、
+  非零 `.h`/`.ptr` 原始写入都走漏放。
+- 泛型实例体内的局部容器保持旧形态（`release` 原型不在体内）；LIR 对含
+  值-local 容器的函数整体回退 AST body。
+- `Vec<String> v; v.push(a); a.release();` 的块尾释放走元素协议，元素引用
+  计数回到 0；`Vec<String>`/`Map<int,String>`/`Box<String>` 的 J1 计数见 5.3。
+- 未动 D-013 / D-015、版本号、tag；未 push。
+
+## 6 签收（留空）
+
 
 > 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
