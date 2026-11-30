@@ -535,7 +535,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `status` | `proposed`（ARCH 2026-11-30 评估完成：能做，限零拷贝方向；分配方向待 D34-8） |
 | `owner` | REQ（立案）→ ARCH（可行性评估 ✅）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 窗口 v1.3（README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
+| `block` | 窗口 **v1.3 首批**（所有者 2026-11-30 按方案 A 裁定；零拷贝方向 + 档1 同窗，见 [D34-8 评估](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md) §4；README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
 
 > **ARCH 评估结论（2026-11-30，battle/string-cast-1/verdict.md 前案 + 代码实证）**：
 > - **决策史**：转换全显式是 PH-80 基线（D-011.md:31「转换全显式」、D-013.md:23「不提供到 char* 的隐式转换」、D-035.md:88「不新增隐式转换」）；battle/string-cast-1/verdict.md:4（2026-11-28 B 胜）否决普通实参隐式转换，:29-33 留口：将来做须先解决临时 owner 释放与视图逃逸；
@@ -544,3 +544,16 @@ v0-PH-52 的 D52-6 指向本条。
 > - **方法解析无歧义**：同名方法（len/print）只在接收者位分派（Expr.h.ct:633-653），实参位强制不产生二义；
 > - **Z6 影响**：全仓夹具无「expected 'struct Str', got 'struct String'」断言（test/ast 0 命中），既有报错调用变合法属单向放宽，不破坏已冻结语义；
 > - **裁定**：能做，限零拷贝方向（String→Str、字面量→Str），窗口 v1.3，改动面约 battle 全案 1/3。
+
+## REQ-AUTODROP — 自动释放剩余档（D34-8 档1/档2）
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-AUTODROP` |
+| `what` | D34-8 剩余面按档交付：**档1** 实参位表达式临时 owner 调用后释放（`f(s.concat(t))` 不再泄漏，复用 outconv 语句表达式 + hoist，约 100–180 行，规模 M）；**档2** 「返回借用视图」函数释放位次修正（现状 release 在 return 后不可达=泄漏，调位次须与档1 同批否则变 UAF，golden 全量重钉，规模 L）。档3 Option/Result 值载荷、档4 局部容器句柄归 v2；档5 全局维持显式（设计口径）。 |
+| `why` | 档1 是 REQ-STRVIEW 分配方向（`Str→String` 等）与 `f(s.concat(t))` 易用性的共同钥匙；实测 `take(s.concat(…))` ×3 泄漏 3 块（评估报告 §1(f)）。callee 入口已 retain，caller 释放临时副本天然安全，无需新借用分析。 |
+| `priority` | P1（v1.3 内存线第一优先） |
+| `status` | `accepted`（所有者 2026-11-30 按方案 A 裁定进 v1.3；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
+| `owner` | ARCH（✅ 评估完成）→ DEV → REV |
+| `last-touched` | 2026-11-30 |
+| `block` | 档2 必须与档1 同批或后于 SH-106 lint 覆盖面复核；两档均触碰出口生成 → p85/p88/goldens/seed 全套重钉 |
