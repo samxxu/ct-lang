@@ -92,8 +92,11 @@ ct_u16_live_count
 ct_u16_trail
 ct_u16_view
 str_compare
-str_concat
-str_dup
-str_dup_len
 str_slice
 u16_from_utf8
+Str_concat
+Str_print_to
+Str_println_to
+String_concat
+String_print_to
+String_println_to
