@@ -52,6 +52,100 @@
 > **同批硬约束**：本卡与 [LANG-41](lang-41-arg-temp-owner-release.md) 必须落在同一棵最终树
 > 上再重钉 pin、再出 dist；分两批交付会让档1 的泄漏直接变悬垂（评估 §3 档2 行）。
 
-## 5 签收（留空）
+## 5 DEV 处置（分支 `issue/lang4142`；未 push / 未改版本 / 未打 tag）
+
+### 5.1 实现（AST + LIR 两路同形）
+
+- `backend/emit/EmitExpr.h.ct`：`em_node_ret` 的 `sb_ret_release` 把 owner
+  分两类——
+  - **视图仍命名的局部 owner**：保持既有泄漏，不提前释放。释放会把 caller
+    拿到的视图变成悬垂（`U16String.to_utf8()` 这类「返回新建 buffer 的
+    视图」正是该形态；SH-106 口径「漏放优于错放」）。
+  - **按值形参**：只释放本帧入口 retain 的引用；caller 自己的引用仍保证
+    视图有效，故在 `__ct_sretN` 写入之后、`return` 之前释放。
+  - **未被视图命名的 owner**：同一位置释放。原实现把 release 留在
+    `return` 之后（不可达）；修复后函数体 / 块尾在该块最后一条顶层语句是
+    无条件 `return` 时不再重复打印尾释放。
+- `backend/emit/EmitDecl.h.ct`、`EmitShell.h.ct`：`sb_end_body` 增加
+  `last` 参数，impl / default / instance 方法体按同一规则跳过已释放的结尾。
+- `backend/lir/Lower.h.ct`：return 边的 owner 循环只对「视图命名的局部
+  owner」保留，其余（含按值形参）作为 block cleanup 在 `return` 前打印；
+  `lw_sb_tail` 对以 `LT_RETURN` 结尾的块不再追加 tail release；
+  `sb_param` 记录形参来源。
+
+### 5.2 判据 J1–J6
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | `test/ast/lang42_release_order.sh`：`name_of` / `param_of` 的生成 C 中 `__ct_sretN = ...` 行 < owner `release` 行 < `return __ct_sretN;` 行，且每个 owner 只出现一次；`--ir=off` 与 `--ir=on` 逐字节相同。修复前 `param_of` 的 `s` release 在 `return` 之后，`name_of` 的 `scratch` 出现两次 |
+| J2 | ✅ | 同一夹具运行输出 `h w / h / h`（视图在 caller 可用）；ASan/UBSan 无报告；`p80_methods`（`U16Str.to_utf8` 的新建 buffer 视图）恢复绿 |
+| J3 | ✅ | `check-goldens-ast.sh` 25/25（本卡改动只删/移死 release，goldens 无需重 bless）；`check-ast` fixpoint 0 failed 见 J6 |
+| J4 | ✅ | `p106_str_escape.sh` 28/28（lint 行为不变，只改位次）；`ret_param` / `ret_field` / `ret_global` / `ret_immortal_owner` / `ret_literal` 运行 exit 0 |
+| J5 | ✅ | 与 LANG-41 同一棵树；seed 两轮逐字节、`check-all` 见 J6；p85/p88 pin 同批重钉 |
+| J6 | ✅ | `check-all: OK (8 hard gates green)`；`check-ast: 1808 passed, 0 failed, 7 skipped`（含 `lang42/view-return release order`）+ 自举 fixpoint 2 轮逐字节；`check-seed: OK`（73 .c + 75 .h，两轮重建逐字节 + 手改负例红）；`check-goldens-ast: 25/25`（无需重 bless）；`check-warnings: 630 ok, 0 failed`；`check-docs: OK`；`g1` / `g6` / `g8` OK；`check-sanitizers: OK (708 checks, no sanitizer report)`；`p106_str_escape: OK (28/28)`；`p85_spike` 14/0、`p85_m0` 4/0、`p88_emit` 3/0（重钉后的 manifest）；`test/ir/run.sh` 13 checks OK。 |
+
+### 5.3 红绿证据
+
+红（baseline `351297db`，LANG-41 已落、LANG-42 未落）:
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang42_release_order.sh <baseline ct-ast>
+scratch: expected one release, found 2
+FAIL lang42: J1 emit_off name_of: ordering assertion failed (see stderr)
+FAIL lang42: J1 emit_off param_of: ordering assertion failed (see stderr)
+FAIL lang42: J1 emit_on name_of: ordering assertion failed (see stderr)
+FAIL lang42: J1 emit_on param_of: ordering assertion failed (see stderr)
+lang42_release_order: 3 checks, 4 failed
+```
+
+绿（最终树）:
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang42_release_order.sh <seed ct-ast>
+ok   J1 emit_off name_of (release after the sret write, before the return)
+ok   J1 emit_off param_of (release after the sret write, before the return)
+ok   J1 emit_on name_of (release after the sret write, before the return)
+ok   J1 emit_on param_of (release after the sret write, before the return)
+ok   J1 AST/LIR paths emit the same C
+ok   run (views usable, owners released)
+ok   ASan/UBSan (no report)
+lang42_release_order: 7 checks, 0 failed
+```
+
+发射 C 抽样（`param_of`，修复后）：
+
+```console
+{
+    struct Str __ct_sret8 = String_as_str(&s);
+    String_release(&scratch);
+    String_release(&s);       /* 形参：本帧 retain 的引用 */
+    return __ct_sret8;
+}
+```
+
+### 5.4 提交（本批同树）
+
+| 提交 | 内容 |
+| --- | --- |
+| `b3103a98` | `test(ast): LANG-42 红`（父 `351297db`；夹具 + check-ast 接线） |
+| `867dc696` | `fix(selfhost): LANG-42 返回借用视图的 owner release 移到 return 前` |
+| `4ac94e10` | `chore(seed): LANG-41/42 同批重钉 bootstrap/MANIFEST + p85/p88` |
+| `5ba98feb` | `chore(seed): LANG-41 V5 同批重钉 bootstrap/MANIFEST + p88` |
+| 本提交 | `docs(issues): LANG-42 DEV 处置与红绿证据` |
+
+### 5.5 观察与边界
+
+- **局部 owner 的视图逃逸保持泄漏**：这是本卡与「泄漏→悬垂」风险的分界。
+  SH-106 lint 仍按原口径报 `borrowed 'Str' view escapes 'return'`；本卡只
+  改释放位次，不改 lint 行为。跨过程逃逸（评估 §1(g)①）仍归 REQ-MEM-2。
+- `p80_methods` 的 `U16Str.to_utf8()` 曾因「提前释放新建 buffer 的 owner」
+  失败；最终规则把「视图命名的局部 owner」排除在提前释放之外，恢复绿。
+- LANG-42 删除 `return` 后的死 release 后，26 个 example 的发射 C 变化，
+  按同批 pin 口径重钉 `test/probes/p85_corpus_sha.tsv`；goldens 25/25 无需
+  重 bless。
+- D-013 / D-015、版本号、tag 未动；未 push；D1 dist 与 p85/p88 最终树
+  重钉按 s10 §13 留 v1.2 收口批。
+
+## 6 签收（留空）
 
 > 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
