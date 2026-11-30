@@ -228,7 +228,7 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 
 顺序：
 
-1. ARCH 定 `.format()`（字面量接收者）与 `Str.print_to(out)` / `Str.println_to(out)` 的签名与 ABI；
+1. ~~ARCH 定签名与 ABI~~ ✅ 已完成（见头部 ARCH 签名行，2026-11-30）；
 2. DEV 红证：`"…".format()` → `no method 'format'`；红证同时固定“print 不再解析”的期望输出；
 3. 移除 print/println 的模板模式（`ct_str_emit*` 内核与变参不动）；
 4. 实现 `.format()`（展开进 `String` sink）；实现 `Str`/`String` 的 `print_to`/`println_to`（纯写出）；

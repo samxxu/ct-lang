@@ -91,7 +91,7 @@
 
 **与 LANG-37 同一批次**（两者都改 `lib/core/String.h.ct`，分开做会把 `p85`/`p88` 重钉与 dist 重出各做两遍）：
 
-1. ARCH 定 `Str.concat` 签名与是否保留 `ct_str_concat`；
+1. ~~ARCH 定 `Str.concat` 签名与是否保留 `ct_str_concat`~~ ✅ 已完成（见头部 ARCH 签名行：单次 malloc 等价迁移；`Str.shim.h:308` 定长缓冲版不复用、不改名）；
 2. DEV 先做 rename + 删除 + 调用点迁移（纯机械，先让 J1 绿）；
 3. 同批做 LANG-37 的 `.format()` / `print` 去模板 / `Str.println_to(out)`；
 4. 夹具与文档；
