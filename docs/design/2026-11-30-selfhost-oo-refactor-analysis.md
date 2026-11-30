@@ -1,267 +1,309 @@
-# selfhost 大单元重构的设计分析（OO / 设计模式视角）
+# selfhost 大单元重构的设计分析（OO / 设计模式视角，含 /tmp 原型）
 
 | 项 | 值 |
 | --- | --- |
-| 委托 | 所有者 2026-11-30：“拆分大的文件，首先必须要遵循 OO 的原则，都站在设计模式的角度考虑问题……要出一个分析报告” |
+| 委托 | 所有者 2026-11-30：拆分必须遵循 OO 与设计模式，不能“只换个文件、里面还是老范式”；先在临时目录做原型验证；实施与排期放在 **v1.3** |
 | 对象 | `selfhost/ct-ast` 的 22 个 >1000 行单元；原梳理见 [大文件评审](../reviews/2026-11-30-selfhost-large-files-review.md)、[评估](../reviews/2026-11-30-selfhost-large-files-review-eval.md) |
-| 基线 | `5076e823`（v1.2.0，C20/LANG-36 收口中） |
-| 性质 | **设计分析，不是施工单**；结论供 ARCH 裁定、DEV 分批实施 |
-| 分工 | 后续执行卡：[SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) |
-| 方法 | 读单元结构（trait/impl/状态字段/分派点/全局单例），按 SRP/ISP/DIP/依赖方向评价，给出模式选型与目标结构；不做代码改动 |
+| 基线 | `44f525fb`（v1.2.0 收口中；本报告不改任何源码） |
+| 原型 | `/tmp/oo_spike/` 下 5 个可编译小样（S1–S5），结论见 §3；**未改仓内代码** |
+| 性质 | 设计分析 + 原型证据 + v1.3 施工蓝图；裁定权归 ARCH / 所有者 |
+| 执行卡 | [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)（窗口改为 v1.3） |
 
 ## 0 结论先行
 
-1. **“大”不是根因，三个设计味道才是**：① **上帝状态对象**（`struct Lower` 约 40 个字段 + `static g_lower`）；
-   ② **上帝接口**（`SymbolOps` 54 方法、`SupportOps` 55、`ModuleOps` 39、`PkgOps` 36）；
-   ③ **全局单例 + 隐式依赖**（`g_symbols` / `g_module` / `g_expr` / `g_stmt` / `g_lower` / `g_lexer` /
-   `g_support` / `g_mapbuild` 等，跨单元 `g_*` 使用约 130 处）。
-2. **已完成的第一轮拆分（SH-94 的 A/B/C/D 片）证明了正确做法**：`ExprCore` 15 个角色 trait、
-   `StmtCore` 7 个、`EmitterCore` 9 个——按**调用方角色**切接口，而不是按行数切文件。
-   后续必须沿用这个范式，不要再造“按 2000 行一段”的新 trait。
-3. **剩余单元要用不同的模式**：`Lower` 先做 **Context Object + 并行数组对象化**；`Pkg` 先解决
-   **“trait 被当作命名空间”**（有 vtable 约束，见 §2.4），再按 **Repository / Strategy / Command**
-   组合；`Module` / `Symbols` 先定义**窄接口（ISP）+ Facade**；`Driver` 成为**组合根**；
-   `TBuilder` / `EmitExpr` 的 kind 分派用**表驱动/访问者**收口，但不引入堆分配的节点对象。
-4. **判据**：任何拆分必须先写“变化原因”一句话（SRP），再证明接口有真实调用方边界（ISP），
-   最后用“函数体多重集不变 + `--emit-c` 只含搬移”证明行为保持（§6）。
+1. **三个根因不是“文件大”**：上帝状态（`struct Lower` 约 40 字段 + 8 组并行数组 + `g_lower`）、
+   上帝接口（`SymbolOps` 54 / `SupportOps` 55 / `ModuleOps` 39 / `PkgOps` 36）、全局单例
+   （`g_symbols` / `g_module` / `g_expr` / `g_stmt` / `g_lower` / `g_lexer` / `g_support` / `g_mapbuild`，
+   跨单元 `g_*` 约 130 处）。
+2. **原型证明了三件事**：① “trait 当命名空间”不是免费的——给结构体加 vptr、静态 vtable 与间接调用；
+   ② 并行数组 + 单例有**可观测的行为差异**（到上限静默拒绝、两个会话互相污染）；
+   ③ 角色边界在 Ct 里只能用“私有 trait + 每角色窄 `pub` 入口”表达，按成员导入 trait 不可用。
+3. **表驱动与策略表都已在 /tmp 验证可行**，但表数据必须用既有 C 透传形式（`struct X {…};` +
+   `static const struct X t[] = {…};`），Ct 原生形式的多行 struct 初始化不可用（§3.4）。
+4. **v1.3 施工顺序**：设计评审 → `/tmp` 等价原型 → 仓内只搬移 → 门禁。先 `Lower`（上下文 +
+   并行数组对象化）与 `Pkg`（去命名空间 trait），再 `Symbols`/`Module`/`Driver`，最后 `Expr`/`EmitExpr` 大函数。
 
 ## 1 什么算“设计上更好的拆分”
 
 | # | 判据 | 反例（本仓现状） |
 | --- | --- | --- |
-| D1 | **单一变化原因**：一个单元只为一种“谁会改它”而改（语法、发射、包管理…） | `Module` 同时管 import 解析、unit 依赖、builtin 槽、cc 命令行、包元数据 |
-| D2 | **接口按调用方角色切**（ISP）：每个 trait 对应一类客户（parse-time / emit-time / check-time） | `SymbolOps` 54 方法，所有客户都依赖整张表 |
-| D3 | **依赖倒置**：高层（Driver/pipeline）依赖窄接口，不依赖具体全局表 | `ct_parse_report()` / `ct_diag_nsem()` 等全局计数器被多单元直接读写 |
-| D4 | **依赖单向**：`frontend` 不被 `backend` 反向依赖；同层按角色分层 | `TypeCheck` 同时持有 `maps` 槽位指针并在解析期被增长（跨阶段共享可变槽） |
-| D5 | **可测性**：不做 CLI 也能构造上下文 | 单例 `g_*` 无法并行构造两个编译会话 |
-| D6 | **可验证的搬移**：拆分提交能用函数体多重集 + `emit-c` diff 证明“只搬不改” | 多数方案只写“编译通过” |
-| D7 | **不为单实现造抽象**（YAGNI） | `PkgOps` 36 方法只有一个实现，且只在本单元使用 |
+| D1 | **单一变化原因**（SRP）：一个单元只为一种“谁会改它”而改 | `Module` 同时管 import、unit 图、builtin 槽、cc 命令行、包元数据 |
+| D2 | **接口按调用方角色切**（ISP） | `SymbolOps` 54 方法，所有客户依赖整张表 |
+| D3 | **依赖倒置**：高层依赖窄接口，不依赖全局表 | `ct_parse_report()` / `ct_diag_nsem()` 被多单元直接读写 |
+| D4 | **依赖单向**：`frontend` 不依赖 `backend` | 跨阶段共享可变槽（`maps **` / `nmaps *`） |
+| D5 | **可测性**：不做 CLI 也能构造两个独立会话 | 单例 `g_*` 无法并行构造 |
+| D6 | **可验证的搬移**：函数体多重集 + `--emit-c` diff | 只写“编译通过” |
+| D7 | **不为单实现造抽象**（YAGNI） | `PkgOps` 36 方法、单实现、无接口值调用 |
 
-> **核心区分**：Ct 的 `trait` 有两种用法——**多态接口**（有 vtable、可能多实现）与
-> **方法命名空间**（单实现、只为写 `self->method()`）。后者会把 impl 钉死在一个 unit，
-> 还让拆分必须先拆接口。判断标准只有一个：**是否存在第二实现或接口值调用**。
+> Ct 的 `trait` 有两种语义：**多态接口**（vtable、可能多实现）与**方法命名空间**（单实现，
+> 只为写 `self->m()`）。后者会把 impl 钉死在一个 unit，还让拆分必须先拆接口——S1 给出了代价。
 
-## 2 现状诊断（带证据）
-
-### 2.1 总表
+## 2 现状诊断（证据）
 
 | 单元 | 行数 | 接口规模 | kind 分派 | 全局访问 | 设计诊断 |
 | --- | ---: | --- | ---: | ---: | --- |
-| `backend/lir/Lower.h.ct` | 6,666 | 无 trait，135 个 `static` 自由函数 | switch 9 / case 172 | 5 | **上帝状态 + 全局单例 + 并行数组** |
+| `backend/lir/Lower.h.ct` | 6,666 | 无 trait，135 个 `static` | switch 9 / case 172 | 5 | **上帝状态 + 单例 + 并行数组** |
 | `backend/tir/TBuilder.h.ct` | 2,827 | 无 trait | switch 8 / case 180 | 2 | **类型分派集中 + 隐式共享状态** |
-| `backend/emit/EmitExpr.h.ct` | 6,303 | `EmitExpr` 11 方法、1 impl | if-kind 37 / strcmp 64 | 0 | **发射与所有权记账混在一个 impl** |
-| `backend/emit/Emitter.h.ct` | 1,610 | `EmitOps` 5 方法 | 0 | 1 | 已拆出 9 个角色 trait（好）；本体是**共享状态 + 工具** |
-| `frontend/parse/Expr.h.ct` | 6,425 | 15 个角色 trait（SH-94 已拆） | if-kind 54 | 3 | 剩 17 个文法方法承担 6k 行 → **大函数**，非“方法多” |
-| `frontend/parse/Parser.h.ct` | 6,166 | `ParseOps` 26 + `ParseDeclOps` 8 | if-kind 8 | 11 | 已有两角色；**token 游标/错误恢复混在 Parser** |
-| `frontend/sym/Symbols.h.ct` | 3,954 | `SymbolOps` 54 + `TypeAliasOps` 9 | 0 | 0（但 `g_symbols`） | **上帝接口 + 注册表上帝对象** |
+| `backend/emit/EmitExpr.h.ct` | 6,303 | `EmitExpr` 11 方法、1 impl | if-kind 37 / strcmp 64 | 0 | **发射与所有权记账混在一起** |
+| `backend/emit/Emitter.h.ct` | 1,610 | `EmitOps` 5 + 8 个角色 trait | 0 | 1 | 角色拆分已做对；本体是共享状态 + 工具 |
+| `frontend/parse/Expr.h.ct` | 6,425 | 15 个角色 trait | if-kind 54 | 3 | 剩 17 个文法方法承担 6k 行 → **大函数** |
+| `frontend/parse/Parser.h.ct` | 6,166 | `ParseOps` 26 + `ParseDeclOps` 8 | if-kind 8 | 11 | token 游标/错误恢复混在 Parser |
+| `frontend/sym/Symbols.h.ct` | 3,954 | `SymbolOps` 54 + `TypeAliasOps` 9 | 0 | `g_symbols` | **上帝接口 + 注册表上帝对象** |
 | `frontend/module/Module.h.ct` | 5,139 | `ModuleOps` 39 | if-kind 8 | **58** | **上帝对象 + 隐式依赖** |
-| `tool/pkg/Pkg.h.ct` | 5,673 | `PkgOps` 36、1 impl | 0 | 1 | **命名空间式 trait + 过程式大块**（自述不能跨 unit 拆） |
-| `frontend/type/TypeCheck.h.ct` | 1,729 | `TypeOps` 17 | if-kind 3 | 0 | **推断与初始化重写两个变化原因** |
-| `tool/driver/Driver.h.ct` | 1,585 | `DriverOps` 4（好） | 0 | **29** | **缺组合根**，靠全局访问器接线 |
+| `tool/pkg/Pkg.h.ct` | 5,673 | `PkgOps` 36、1 impl | 0 | 1 | **命名空间式 trait + 过程式大块** |
+| `frontend/type/TypeCheck.h.ct` | 1,729 | `TypeOps` 17 | if-kind 3 | 0 | 推断与初始化重写两个变化原因 |
+| `tool/driver/Driver.h.ct` | 1,585 | `DriverOps` 4 | 0 | **29** | 缺组合根，靠全局访问器接线 |
 | `tool/diag/Diag.h.ct` | 1,182 | `DiagStore` 19 | 0 | 0 | 码表（不变）与收集器（可变）混在一起 |
-| `frontend/parse/ParseSupport.h.ct` | 1,223 | `SupportOps` 55 | 0 | 0 | **数据以代码形式存在**（std 名/头表） |
+| `frontend/parse/ParseSupport.h.ct` | 1,223 | `SupportOps` 55 | 0 | 0 | 数据以代码形式存在 |
 
-> 数值口径：行数用 `wc -l`；kind 分派点用 `grep -cE 'switch[[:space:]]*\(|case N_|k[[:space:]]*==[[:space:]]*N_'`；
-> 全局访问用 `grep -cE 'ct_[a-z_]+\(\)'`（不含 `g_*` 直接使用）。
+`Lower` 的具体形态（`backend/lir/Lower.h.ct:293`）：`m` / `l` / `unit` / `func` / `root` / `aborted` /
+`hard` / `drop_seen` / `stmt_is_last` / `hoist_temps` / `bypass_te` / `expr_depth` … 加八组固定长度并行数组
+（`h_map_te[256]`/`h_map_tmp[256]`、`h_into_*[64]`、`h_temp/h_init/h_kind/h_type/h_cat/h_blk[64]`、
+`sb_name/sb_block/sb_kind/sb_prefix/sb_own/sb_notail[64]`、`p_name/p_prefix/p_kind[64]`、`cv_ci/cv_name[64]`），
+外加 `static struct Lower g_lower;`（`:359`）。
 
-### 2.2 `Lower`：上帝状态 + 并行数组
+## 3 原型实测（`/tmp/oo_spike`，全部可编译；不改仓）
 
-- `struct Lower`（`backend/lir/Lower.h.ct:293`）约 40 个字段：`m` / `l` / `unit` / `func` / `root` /
-  `aborted` / `hard` / `drop_seen` / `stmt_is_last` / `hoist_temps` / `bypass_te` / `expr_depth` …
-  再加 **八组固定长度并行数组**：`h_map_te[256]`/`h_map_tmp[256]`、`h_into_ast[64]`/`h_into_tmp[64]`/
-  `h_into_cat[64]`、`h_temp[64]`/`h_init[64]`/`h_kind[64]`/`h_type[64]`/`h_cat[64]`/`h_blk[64]`、
-  `sb_name[64]`/`sb_block[64]`/`sb_kind[64]`/`sb_prefix[64]`/`sb_own[64]`/`sb_notail[64]`、
-  `p_name[64]`/`p_prefix[64]`/`p_kind[64]`、`cv_ci[64]`/`cv_name[64]`。
-- `static struct Lower g_lower;`（`:359`）——**单例**，一次进程只能有一个 lowering 会话。
-- 结果：`Lower` 同时是“走查器 + 临时量分配器 + 所有权登记表 + 循环/break 栈 + 错误状态机”，
-  任何一处新增 lowering 规则都要在 6 个并行数组里同步加字段。
+### 3.1 S1 · “trait 当命名空间”的成本（`a_trait.ct` vs `b_plain.ct`）
 
-### 2.3 `Symbols` / `Module`：上帝接口与隐式依赖
+同样两个方法（`add` / `get`），两种写法：
 
-- `SymbolOps`（`frontend/sym/Symbols.h.ct:524`）**54 个方法**，`TypeAliasOps` 另 9 个；
-  `static struct Symbols g_symbols;`（`:3037`），函数/变量/结构/作用域/ADT/闭包六类表放在同一对象里。
-  调用方无法只依赖“我要查函数”这一窄能力。
-- `ModuleOps`（`frontend/module/Module.h.ct:153`）**39 个方法**；一个单元内混了 import 解析、
-  unit 依赖图、builtin 槽位、cc 命令行拼装、包元数据 key、缓存 key。对外通过
-  `module_get()`（`:5079`）暴露 `g_module`（`:5071`）。单元内 `ct_*()` 全局访问 **58 次**。
+```ct
+// A: 单实现 trait
+trait LeafOps { int add(int x); int get(); }
+struct Leaf { int n; } use LeafOps;
+impl LeafOps for Leaf { int add(int x) { return self->n + x; } int get() { return self->n; } }
 
-### 2.4 `Pkg`：trait 被当命名空间，反而锁死拆分
+// B: 普通 struct + 自由函数
+struct Leaf { int n; };
+int leaf_add(struct Leaf *self, int x) { return self->n + x; }
+int leaf_get(struct Leaf *self) { return self->n; }
+```
 
-`tool/pkg/Pkg.h.ct` 自己的头注释（`:1-12`）说明：
+`ct build --emit-c` 的差异（实测）：
 
-> “The whole trait stays in this unit on purpose -- the emitter makes each impl's vtable `static`,
-> and an instance's vptr initialisers can only name vtables its own unit can see, so one struct's
-> impls cannot be spread across units.”
-
-即：`struct Pkg { … } use PkgOps;`（`:276`）是**单实现、无多态调用**的“方法命名空间”，
-但它带来的 vtable/单 unit 约束使 5,673 行**按设计就不能拆**。这是“用了 trait 却用错语义”的典型：
-接口只为组织代码，不为多态。
-
-### 2.5 已经做对的地方（不要回退）
-
-- `ExprCore` 的 15 个角色 trait（`ExprStaticType` / `ExprTypeParse` / `ExprInstantiate` / `ExprClosure` /
-  `ExprCallCheck` / …）；`StmtCore` 7 个；`EmitterCore` 9 个（`EmitShell` / `EmitHeader` / `EmitDecl` /
-  `EmitExpr` / `EmitInit` / `EmitHoist` / `EmitInvariant` / `EmitterTryOps`）。
-  这是 SH-94 按“职责角色”拆分的正确样本：**接口小、角色清晰、调用方按需 import**。
-- `Driver` 的 `DriverOps` 只有 4 个方法（`tool/driver/Driver.h.ct:47`），并把“输出 sink 与协作者”
-  作为对象状态而不是全局变量——说明“组合根”思路可行，只是还没贯彻。
-
-## 3 模式选型（用哪个、不用哪个）
-
-| 模式 | 解决的设计问题 | 本仓落点 | 不要用在哪 |
-| --- | --- | --- | --- |
-| **Role Interface（ISP）** | 54/55/39/36 方法的上帝接口 | `Symbols` 按 parse/emit/check 三类客户拆；`Module` 按 import/unit/builtin/cc 拆；`ParseSupport` 拆“表查询”与“支持逻辑” | 不要按行数拆成 5 个“XxxPart1/2/3” |
-| **Context Object / Parameter Object** | `Lower` 40 字段、`Emitter` 一串 `*int` 标志指针 | `struct LowerSession { TModule*, LModule*, ErrorSink* }`、`struct EmitConfig { build_mode, line_mode, freestanding, … }` | 不要把 Context 又做成新上帝对象（只放**稳定的共享依赖**） |
-| **Replace Parallel Arrays with Object** | `h_*` / `sb_*` / `cv_*` 八组并行数组 | `struct HoistSlot` / `struct OwnLocal` / `struct ClosureBinding` + 一个 `Vec<…>` | 不要用 8 个新数组替换旧数组 |
-| **Facade + Composition** | `Pkg` 5,673 行过程式大块；`Module` 5,139 行 | `Pkg` = facade（`get`/`install`/`update`/`verify`）；内部 `PkgGit` / `PkgLock` / `PkgStore` / `PkgInstall` / `PkgMeta` 普通 struct + 窄 trait | 不要把 facade 做成“转发所有方法”的第二上帝对象 |
-| **Strategy / Table-Driven** | 类型分派散落、std 表写在代码里、Windows 路径/VCS 差异 | `ParseSupport` 的 std 名/头表；`Diag` 码表；`Pkg` 的 VCS/路径策略（Windows 适配点）；`TypeCheck` 的转换规则表 | 不要为 2 个分支造策略类；表驱动只在“同类条目 >10”时用 |
-| **Template Method（C 形态）** | `Pkg install`、`Lower` 的固定阶段序列 | 显式 step 函数数组 + 回调（不靠继承）：`resolve → fetch → verify → place` | 不要把本可直写的 3 步流程抽象成钩子 |
-| **Command** | `Driver` 子命令 + 参数 | `CompileCmd` / `BuildCmd` / `CheckCmd` / `ShowCmd` + `Options` 值对象；`main` 只做分派 | 不要为每个 flag 造一个类 |
-| **Builder** | `TBuilder` 180 个 case 共享隐式状态 | `BuildContext`（arena/symbols/pools）+ 按 AST 类别的构建器方法；`TBuilder` 只做门面 | 不要把“建造者”理解成链式 API（Ct 无重载） |
-| **Visitor（表驱动双分派）** | `TBuilder` / `EmitExpr` 的 kind 分派 | 保留 `switch` 作为**唯一分派点**并集中到 `dispatch` 函数；节点种类增长到需要频繁加 case 时，改“kind → 函数指针表”（无分配、无继承） | 不要为访问者给每个 AST 节点分配对象/造 vtable；编译器的性能与内存布局优先 |
-| **Repository / Unit of Work** | `Pkg` 的 store/index/lock | `PkgStore`（包目录）、`PkgIndex`（已有）、`PkgLock`（lock 文本）；各自只管一种持久化 | 不要做通用 ORM 式抽象 |
-| **Null Object** | `Diag` 的 quiet/json 模式散布 `if (quiet)` | `DiagStore` 的 no-op 实现或 `quiet` 值对象 | 不要用空对象掩盖错误 |
-| **Command + Composite** | `ct build` 的多 unit 编译顺序 | 仅当需要“可重放/可缓存”的命令序列时引入；当前用显式循环即可 | — |
-
-**明确不用**：继承/抽象类（语言没有）、单实现抽象层、为拆文件而造 trait、为“模式齐全”而引入回调。
-
-## 4 按单元的目标设计
-
-### 4.1 `Lower`（最高收益，先做设计评审）
-
-**问题**：God State + Singleton + 并行数组（§2.2）。
-
-**目标结构**（2 个共享 struct + 5 个职责单元）：
-
-| 新单元 | 职责 | 持有状态 |
+| 指标 | A（trait） | B（plain） |
 | --- | --- | --- |
-| `LowerSession.h.ct` | 一次 lowering 的上下文：`TModule*` / `LModule*` / 错误与回退标志 / 模式 | 只放稳定依赖与 run 级状态 |
-| `LowerTypes.h.ct` | TType→LType 映射 | 类型缓存（如需要） |
-| `LowerExpr.h.ct` | 表达式 lowering | 临时量分配器、hoist 表 |
-| `LowerStmt.h.ct` | 语句 lowering | break/loop 栈、当前 block |
-| `CleanupPlanner.h.ct` | 退出清理集（`exit(scope)` 规则） | 作用域栈 |
-| `OwnershipTracker.h.ct` | `sb_*` owning 局部登记（retain/release 决策） | `Vec<OwnLocal>` |
+| 发射 C 行数 | 51 | 33 |
+| 结构体 | 多一个 `const struct LeafOps_vtbl *__leafops_vptr;`（LP64 +8 字节） | 只有 `int n` |
+| 调用 | `l.__leafops_vptr->add(&l, 2)`（间接） | `leaf_add(&l, 2)`（直接） |
+| 额外符号 | `LeafOps_vtbl` / `LeafOps_iface` / 静态 vtable | 无 |
 
-`HoistSlot` / `OwnLocal` / `ClosureBinding` 各自成 struct；`Lower` 只做 facade，持有 session + 上述组件。
-`g_lower` 删除，由 `Driver` 构造 session 注入。
+**结论**：`Pkg` / `TypeCheck` / `Driver` 这类**单实现、无接口值调用**的 trait，本质是“命名空间”，
+付费买到的只有 vtable 与单 unit 约束。去 trait 是拆分的**前置**，不是风格偏好。
 
-**迁移步骤**：① 并行数组对象化（不拆文件，先消除 Data Clumps）→ ② 抽 `LowerSession` 并把 `g_lower`
-换成参数 → ③ 按上述 5 个职责搬函数（每次只搬一类）→ ④ 最后按需拆 unit。
-**为什么这个顺序**：先做 ① ② 会让后续每次搬移的 diff 变小；反过来先拆文件会把 40 字段的状态对象
-复制成 5 份互相引用的“半上帝对象”。
+### 3.2 S2 · 并行数组 + 单例 vs 值对象 + 显式会话（`s2_tracker.ct`）
 
-### 4.2 `Symbols` 与 `Module`
+同一组操作（6 条记录、查 `carol`），两种数据形态实测输出：
 
-**`Symbols`**：保留一个 `Symbols` 状态对象（表太大，拆对象会改所有调用方），但把它**按客户拆成窄接口**：
-`TypeLookup`（类型/别名/ADT）、`FnLookup`（函数/方法/签名）、`ScopeOps`（scope 栈）、`StructLookup`、
-`TraitLookup`。`impl SymbolOps for Symbols` 的 54 方法按角色分到这些 trait；`Symbols` 只 `use` 它们。
-这一步不改变状态布局、不改生成 C 的数据结构，只改接口面（`emit-c` 只可能出现方法符号变化）。
+```console
+old: refused erin at cap
+old: refused frank at cap
+old: n=4 find(carol)=2
+new: n=6 find(carol)=2
+old: run1 sees run2 -> 1
+new: run1 sees run2 -> 0
+```
 
-**`Module`**：先做 **Facade 收敛**——把“cc 命令行拼装”抽 `CcCommand`（纯函数，输入 Options、输出
-argv），把“builtin 槽位”抽 `BuiltinLayer`（命名槽而非 `builtins[9]` 魔法下标），把“import 解析/unit 图”
-抽 `UnitGraph`。`Module` 保留 run 级状态与对外 facade。**先抽纯函数/值对象，再拆 unit**：这三块
-是“算法 + 数据”，不需要访问 39 个方法里的绝大多数。
+- 旧形态：`char *names[4]` + `int blocks[4]` + `int kinds[4]` + `g_old` → 到上限静默拒绝；
+  两个逻辑会话共用一个 `g_old`，`run1` 能看到 `run2` 的条目。
+- 新形态：`struct OwnLocal { const char *name; int block; int kind; }` + `Vec<OwnLocal>` +
+  `struct NewTracker { Vec<OwnLocal> items; }`，会话显式传 `struct NewTracker *` → 动态增长、互不污染。
 
-### 4.3 `Pkg`（Windows 前置，先解决“命名空间 trait”）
+**结论**：`Lower` 的 `h_*`/`sb_*`/`cv_*` 应换成 `Vec<HoistSlot>` / `Vec<OwnLocal>` / `Vec<ClosureBinding>`；
+`g_lower` 换成显式 `struct LowerSession *`。这不是“换个文件”，是**数据模型与所有权边界的更换**。
 
-- 先做一次成本评估：`Pkg` 是否被**接口值**调用？若没有（当前看起来没有），把 `use PkgOps` 降级为
-  **普通 struct + 自由函数**，解除“单 unit + 静态 vtable”的锁；这一改动只影响编译器内部生成 C，
-  需以 `p88` pin 与 `emit-c` diff 证明无语义变化。
-- 然后按 **Repository + Strategy + Command** 组合：`PkgGit`（VCS 适配，Windows 用同一接口的另一种实现）、
-  `PkgLock`、`PkgStore`、`PkgIndex`（已有）、`PkgInstall`（step 序列）；`Pkg` 只保留 facade 与 argv 解析。
-- 这样 Windows 的路径/进程/编码差异落在 `PkgGit` / `PkgStore` 两个**策略实现**里，而不是继续在
-  5,673 行里加 `#ifdef`。
+### 3.3 S3 · 角色接口在 Ct 里的可执行形态（`/tmp/oo_spike/s3b`）
 
-### 4.4 `Emitter` / `EmitExpr`
+三种写法实测：
 
-- 现有 9 个角色 trait 保留；`Emitter` 收敛为“共享状态 + 查询/文本工具”，`EmitOps` 只留入口
-  （`emit_program` / `emit_unit` / `fail*`）。
-- `EmitExpr` 的两个变化原因要分开：**语法发射**（按 kind 生成 C）与**所有权记账**（retain/release/
-  handback 决策）。把后者抽 `OwnershipPlanner`（输入一个表达式节点 + 上下文，输出“需要 retain /
-  release / 临时量”决策），`EmitExpr` 只消费决策。这样 LANG-36 这类“守卫/移动”规则改动只碰
-  planner，表达式发射不受影响。
-- kind 分派保留 `switch`，但集中到 `emit_node` 一个分派点；禁止在新单元里再复制 kind 判断
-  （当前 37 处 if-kind 是拆分后遗留的“分派散落”）。
+| 写法 | 结果 |
+| --- | --- |
+| `import store::TypeLookup;`（按成员导入 trait） | `ctc: cannot resolve import 'store/TypeLookup'` |
+| `pub trait` + 消费者整单元 import，直接 `s->type_of()` | 能编译；但 vtable 类型被带到消费者，**所有角色都不设防** |
+| **私有 trait + 每个角色一个窄 `pub` 入口**（`store_type_name` / `store_fn_name`） | 正例编译运行成功（`Str lower`）；越界调用在 `cc` 层报 `incomplete definition of type 'const struct TypeLookup_vtbl'` |
 
-### 4.5 `Parser` / `Expr`
+**结论**：ISP 在 Ct 里的落地形式是 **“私有角色 trait + 每角色窄入口”**（Facade per role），
+不是“把大 trait 拆成多个 pub trait 让客户各取所需”（语言不支持按成员导入）。
+这也解释了为什么 `SymbolOps` 拆完仍可能被整单元依赖：**入口没收窄**。
 
-- 抽 **`TokenStream` facade**：`peek` / `peek2` / `next` / `expect` / `mark` / `reset` / `error`，
-  统一游标与错误恢复；`Parser` 与所有 `Expr*` 角色只依赖它，不再直接摸 `lex` 下标与
-  `ct_parse_report()` 全局计数。这一步把 D3（隐式依赖）变成显式依赖。
-- 二元运算符链 `parse_bitor…parse_primary` 改为**优先级表 + 循环**（Precedence Climbing），
-  这是 Strategy/Table 的轻量形态；能直接缩短 `Expr.h.ct` 的大函数，而不新增 trait。
-- `ExprOps` 剩余的 17 个文法方法按“产生式组”再切（call / closure / primary / statement-expr），
-  沿用 SH-94 的角色接口范式；不要按行数切。
+### 3.4 S4 · 表驱动数据的可用形态（`/tmp/oo_spike/s4`）
 
-### 4.6 `TBuilder`
+| 形式 | 实测 |
+| --- | --- |
+| Ct 原生、struct 行 **分行**写 | `unexpected token`（`t2`/`t3`；标量多行可以，如 `Pkg.g_sha_k`） |
+| Ct 原生、单行 struct 表 >160B | `unexpected token`（`t4`；≤160B 的 3 行可以，`t1`） |
+| **C 透传形式**：`struct StdRow {…};` + `static const struct StdRow g_std[] = { {…}, {…} };` | **可用**（`t5`）；类型检查在 `cc` 层，不在 `ctc`（`t6` 的错误是 cc 报的） |
 
-- 保留 `switch` 但只保留**一个** `tbuild_node` 分派；每个 case 调一个具名构建函数（现在 180 个 case
-  与实现混在一起）。
-- 抽 `BuildContext`（arena / symbols / 各 pool / 错误出口）；TBuilder 不再通过全局访问器取表
-  （当前 2 处，虽少，但是同类隐患）。
-- 节点种类继续增长时再改函数指针表；当前不改，避免为“模式”牺牲可读性。
+**结论**：`ParseSupport` 的 std 表、`Diag` 码表可以做成数据表，但**必须用 selfhost 既有的 C 透传块**
+（D-032 已允许），或由脚本生成；不要指望 Ct 原生嵌套初始化器做 50 行长表。
 
-### 4.7 `TypeCheck`
+### 3.5 S5 · 策略用“函数指针表”而不是继承（`/tmp/oo_spike/s5/strat.ct`）
 
-拆三个变化原因：**推断**（类型 → 类型）、**初始化重写**（容器/结构体字面量改写）、**规则表**
-（可赋值/可转换/box 规则）。规则表用数据（`struct CoercionRule { from, to, kind }`），推断与重写
-各成一个单元；`TypeOps` 只保留 3–5 个入口。`maps` 槽位指针改成 session 里的显式引用，
-不再让类型检查持有“会被解析期增长的槽位”。
+```ct
+struct FsOps {
+    const char *(*sep)(void);
+    int (*join)(char *out, int cap, const char *a, const char *b);
+}
+static const struct FsOps g_unix = { .sep = unix_sep_s, .join = unix_join };
+static const struct FsOps g_win  = { .sep = win_sep_s,  .join = win_join };
+int cache_path(const struct FsOps *fs, char *out, int cap, const char *home);
+```
 
-### 4.8 `Driver`
+实测输出：`C:\Users\me\.ct/store` 与 `/home/me/.ct/store`；消费者 `cache_path` **不含任何平台分支**。
+注意调用语法是 `(*fs->join)(…)`（`fs->join(…)` 会被当成方法调用）。
 
-- 作为**组合根**：唯一负责构造 `Arena` / `Symbols` / `Module` / `TypeCheck` / `Parser` / `Emitter` /
-  `Lower` 的地方，并注入到各组件；删除 `*_get()` 单例对其它单元的暴露（先内部化，再逐步移除）。
-- 子命令用 **Command**：`CompileCmd` / `BuildCmd` / `CheckCmd` / `ShowCmd` + `struct Options`
-  值对象；`main` 只解析 argv → 构造 Options → 选 Command。
+**结论**：Windows 的路径/进程/编码差异用 `FsOps` / `VcsOps` 两张策略表落在 `Pkg`，不要继续在
+5,673 行里加 `#ifdef`。
 
-### 4.9 低风险四个（TModule / LModule / Diag / ParseSupport）
+### 3.6 原型对前稿设计的三处修正
 
-- `TModule` / `LModule`：0 impl 的纯声明，**先按“类型定义 / kind 枚举 / 内联辅助”切**，是最安全的模板。
-- `Diag`：拆 `DiagRegistry`（不可变码表与文本，可生成/校验）与 `DiagStore`（可变收集 + JSON）；
-  `DiagStore` 已有 19 方法，按“记录 / 查询 / 序列化”再分即可。
-- `ParseSupport`：`SupportOps` 55 方法里大部分是**表查询**；把 std 名/头表移成静态数据表 +
-  查询函数，逻辑类（含 1 个 impl）保留。表从代码变成数据，是“以数据消除分支”的最直接收益。
+1. **角色接口**：从“拆 pub trait、客户各 import”改为“私有 trait + 窄 `pub` 入口”；
+2. **Pkg**：先确认“去 `use PkgOps`”的成本（S1），再拆组件；否则拆不动；
+3. **表驱动**：限定为 C 透传数据块（S4），否则设计不可实现。
 
-## 5 反模式清单（这样拆一定失败）
+## 4 模式选型（用/不用）
 
-1. **把 kind 分派搬到新 unit**：文件变小了，但 `if (k == N_…)` 仍散在 5 个单元 → 改一个节点种类要改 5 处。
-2. **用 trait 当文件夹**：每个 2000 行一段造一个 `XxxPart`，单实现 + vtable 约束，最后仍然不能跨 unit 复用。
-3. **复制上限 `#define`**：`tools/limits_sync.py` 会红，且形成新的漂移源。
-4. **继续增加 `g_*`**：现在约 130 处；每拆一次加一个单例，等于把耦合从文件内搬到文件间。
-5. **拆文件同时改行为**：无法用 `emit-c` diff 证明只搬移。
-6. **为 1000 行阈值制造碎片**：20 个 300 行单元 + 跨单元调用，认知成本高于 1 个 6k 行单元。
+| 模式 | 落点 | 具体形态（已验证） | 不用在哪 |
+| --- | --- | --- | --- |
+| Role Interface（ISP） | `Symbols` / `Module` / `SupportOps` | 私有角色 trait + 每角色窄 `pub` 函数（S3） | 不要拆成多个 pub trait 让客户“各取所需” |
+| Context Object | `Lower` / `Emitter` / `TypeCheck` | `LowerSession` / `EmitConfig` / `TypeSession`（S2） | Context 只放稳定依赖，别做成新上帝 |
+| Replace Parallel Arrays | `Lower` 的 `h_*`/`sb_*`/`cv_*` | `HoistSlot` / `OwnLocal` / `ClosureBinding` + `Vec<…>`（S2） | 不要用 8 个新数组替换旧数组 |
+| Facade + Composition | `Pkg` / `Module` | facade + `PkgGit`/`PkgLock`/`PkgStore`/`PkgInstall`/`PkgMeta`；`UnitGraph`/`BuiltinLayer`/`CcCommand` | facade 不做“全量转发”第二上帝 |
+| Strategy（函数指针表） | `Pkg` 的 Windows 差异；`TypeCheck` 的转换规则 | `FsOps` / `VcsOps` 表（S5） | 2 个分支不值得造策略 |
+| Table-Driven | `ParseSupport` std 表、`Diag` 码表 | C 透传数据块 + 查询函数（S4） | Ct 原生多行 struct 表（不可用） |
+| Template Method（C 形态） | `Pkg install`、`Lower` 阶段序列 | 显式 step 函数数组 + 回调 | 3 步流程不要抽象成钩子 |
+| Command | `Driver` | `CompileCmd`/`BuildCmd`/`CheckCmd`/`ShowCmd` + `Options` | 不要为每个 flag 造类 |
+| Builder | `TBuilder` | `BuildContext` + 单一 `tbuild_node` 分派 | 不要链式 API |
+| Visitor（表驱动双分派） | `TBuilder` / `EmitExpr` | 先集中 `switch`；节点种类频繁增加再换函数指针表 | 不要给 AST 节点分配对象/造 vtable |
+| Repository | `Pkg` | `PkgStore` / `PkgIndex`（已有）/ `PkgLock` | 不要通用 ORM 抽象 |
+| Null Object | `Diag` quiet/json | no-op store 或 `quiet` 值对象 | 不要掩盖错误 |
 
-## 6 设计层验收判据（与 SH-126 §4 叠加）
+## 5 按单元的目标设计（具体签名）
+
+### 5.1 `Lower`（第一优先）
+
+**新单元与职责**：
+
+| 单元 | 内容 |
+| --- | --- |
+| `LowerSession.h.ct` | `struct TModule *m; struct LModule *l; int unit, file, mode, forced; int hard;` + `struct LowerError *err` |
+| `LowerTypes.h.ct` | `int lw_type(struct LowerSession *, int ttype)` |
+| `LowerExpr.h.ct` | `int lw_expr(struct LowerSession *, struct LowerFlow *, int texpr)` |
+| `LowerStmt.h.ct` | `int lw_stmt(struct LowerSession *, struct LowerFlow *, int tstmt)` |
+| `CleanupPlanner.h.ct` | `struct Cleanup { int kind; const char *name; const char *prefix; }` + `int cleanup_exit(struct LowerSession *, int block, int out)` |
+| `OwnershipTracker.h.ct` | `struct OwnLocal { const char *name; int block; int kind; const char *prefix; int own; int notail; }` + `Vec<OwnLocal>` |
+
+**迁移步骤（必须按序）**：
+1. 并行数组 → `Vec<HoistSlot>` / `Vec<OwnLocal>` / `Vec<ClosureBinding>`（不拆文件，先换数据模型）；
+2. `g_lower` → `struct LowerSession *` 显式参数（先在同 unit 内改签名）；
+3. 抽 `CleanupPlanner`（纯函数：给定 block 与 exit 点，输出清理序列）；
+4. 按 Expr / Stmt / Types 搬函数，每步只搬一类，附 `/tmp` 等价对拍。
+
+**验收**：`--emit-c` diff 只含搬移；`p85`/`p88` pin 回填；S2 的“两会话隔离”在测试里复现。
+
+### 5.2 `Symbols` / `Module`
+
+- `Symbols` 状态对象不拆（表太大），把入口收窄为四组 `pub` 函数（trait 留私有）：
+  `sym_type_*`、`sym_fn_*`、`sym_scope_*`、`sym_adt_*`；`SymbolOps` 的 54 方法按角色分到内部私有 trait。
+- `Module`：先抽三个值对象/算法——
+  - `struct UnitGraph { int *units; int n; … }` + `unitgraph_*`（依赖、环检测、拓扑）；
+  - `struct BuiltinLayer { int vec, option, result, str, string, u16str, u16string, box, charstr; }`
+    用**命名字段**替换 `builtins[9]` 魔法下标；
+  - `CcCommand`：`int cc_build_argv(struct CcOptions *, char ***argv, int *argc)`（纯函数，可单测）。
+  `Module` 保留 run 状态与 facade。
+
+### 5.3 `Pkg`（Windows 前置）
+
+1. **去命名空间 trait**：确认无接口值调用后，`struct Pkg { … } use PkgOps;` → 普通 struct +
+   `pkg_*` 自由函数；S1 显示可省 vptr/静态 vtable/间接调用；同批回填 p88 pin。
+2. **组合**：`PkgGit`（`vcs_ops` 策略）、`PkgLock`（lock 文本/行）、`PkgStore`（目录/元数据）、
+   `PkgInstall`（`resolve → fetch → verify → place` step 序列）、`PkgMeta`；`Pkg` 只留 argv 解析与 facade。
+3. **策略**：`struct VcsOps { int (*fetch)(…); int (*rev)(…); }` + `g_git` / `g_none`；
+   `struct FsOps { const char *(*sep)(void); int (*join)(…); … }`（S5 形态）。
+
+### 5.4 `Emitter` / `EmitExpr`
+
+- 9 个角色 trait 保留；`EmitExpr` 拆两个变化原因：
+  `OwnershipPlanner`（新单元）：
+  ```ct
+  enum OwnDecision { OWN_NONE, OWN_RETAIN, OWN_RELEASE, OWN_MOVE }
+  struct OwnDecision own_decide(struct OwnershipPlanner *, int node, int ctx);
+  ```
+  `EmitExpr` 只消费决策，不再内联 `sb_*` 规则；LANG-36 这类“守卫/移动”改动只碰 planner。
+- kind 分派集中到 `emit_node` 一个入口；禁止在新单元复制 `if (k == N_…)`。
+
+### 5.5 `Parser` / `Expr`
+
+- `TokenStream` facade：`peek()` / `peek_at(int)` / `next()` / `expect(int)` / `mark()` / `reset(int)` /
+  `error(const char *)`；`Parser` 与所有 `Expr*` 角色只依赖它（替换对 `lex` 下标与
+  `ct_parse_report()` 的直接访问）。
+- 二元运算改 **precedence climbing**（优先级表 + 循环），直接缩短 `parse_bitor…parse_primary`；
+- `ExprOps` 剩 17 个文法方法按产生式组再切，沿用 SH-94 的角色接口范式。
+
+### 5.6 `TBuilder`
+
+- 保留 `switch`，但只留一个 `tbuild_node` 分派；每个 case 调具名构建函数；
+- `struct BuildContext { struct Arena *a; struct Symbols *sym; struct TypeCheck *ty; … }` 显式注入。
+
+### 5.7 `TypeCheck`
+
+- 三个变化原因分开：`Infer`（类型→类型）、`InitRewrite`（字面量/容器初始化改写）、
+  `CoercionRules`（数据表：from/to/kind + 查询函数）；`TypeOps` 收敛到 3–5 个入口；
+- `maps **` / `nmaps *` 槽位指针改成 session 内显式引用。
+
+### 5.8 `Driver`
+
+- 组合根：唯一构造 `Arena`/`Symbols`/`Module`/`TypeCheck`/`Parser`/`Emitter`/`Lower` 的地方；
+- Command：`CompileCmd` / `BuildCmd` / `CheckCmd` / `ShowCmd` + `struct Options`（值对象）。
+
+### 5.9 低风险四个
+
+- `TModule` / `LModule`（0 impl）：按“类型定义 / kind 枚举 / 内联辅助”切，先做模板；
+- `Diag`：`DiagRegistry`（码表，C 透传数据块）+ `DiagStore`（记录/查询/JSON）；
+- `ParseSupport`：std 名/头表改为 C 透传数据块 + `std_header_for(const char *)`；逻辑保留在私有 trait。
+
+## 6 反模式（禁止）
+
+1. 把 kind 分派搬进新文件（分派仍散落，改一个节点类型要改 5 处）；
+2. 用 trait 当文件夹（单实现 + vtable 约束，S1 有代价）；
+3. 新单元复制上限 `#define`（`limits_sync.py` 会红）；
+4. 继续新增 `g_*`（现约 130 处），把文件内耦合升级成文件间耦合；
+5. 拆文件同时改行为（无法用 `emit-c` diff 证明只搬移）；
+6. 为 1000 行阈值制造 20 个 300 行碎片。
+
+## 7 验收判据（设计层 + 工程层同权）
 
 | # | 判据 |
 | --- | --- |
-| S1 | 每个新 trait **≤ 12 个方法**，且至少有一个真实调用方只依赖它（ISP 证据） |
-| S2 | 单实现且无接口值调用的 trait，不得作为拆分手段；能降级为 struct + 自由函数 |
-| S3 | 新单元**不新增** `g_*` 单例；全局访问器调用数不增加（逐批统计） |
-| S4 | 依赖方向单向、无 import 环；`frontend` 不 import `backend` |
-| S5 | 并行数组在拆分前先对象化；拆分后每个状态片段只有一个所有者 |
-| S6 | 行为保持：`tools/sh94_slice_audit.py`（或等价函数体多重集）+ `--emit-c` diff 只含搬移 + seed 两轮 + 全门禁 |
-| S7 | 每个拆分提交附一句“变化原因”（谁会在什么需求下改这个单元），无此句不合并 |
-| S8 | 前后指标：单元行数、最大 trait 方法数、kind 分派点分布、`g_*` 使用数（记录在 SH-126） |
+| S1 | 每个新 `pub` 角色入口对应一个真实调用方；不新增“给客户直接调方法”的公有 trait（除非确有多态） |
+| S2 | 单实现、无接口值调用的 trait 必须降级或私有化 |
+| S3 | 新单元不新增 `g_*`；全局访问器调用数逐批下降 |
+| S4 | 依赖单向、无 import 环；`frontend` 不 import `backend` |
+| S5 | 并行数组在拆文件前已完成对象化；每段状态只有一个所有者 |
+| S6 | 行为保持：`sh94_slice_audit`（函数体多重集）+ `--emit-c` diff 只含搬移 + seed 两轮 |
+| S7 | 每个提交附一句“变化原因”（谁会因什么需求改它） |
+| S8 | 前后指标：unit 行数、最大 trait 方法数、kind 分派点分布、`g_*` 使用数 |
+| S9 | `/tmp` 等价原型先行：新设计在临时目录对拍通过（同一输入、同一输出/同一决策序列）后才动仓 |
 
-## 7 与 SH-126 的映射
+## 8 v1.3 排期（SH-126 改为 v1.3）
 
-| 批次 | 先做的设计动作 | 再写代码 |
-| --- | --- | --- |
-| B0（TModule/LModule） | 无（纯声明） | 直接搬 |
-| B1（Pkg） | **设计评审 1**：去命名空间 trait + Repository/Strategy/Command 草图 | 拆 5 个组件 + facade |
-| B2（Diag/ParseSupport/Driver/TypeCheck） | **设计评审 2**：表驱动（ParseSupport/Diag）、组合根与 Command（Driver）、规则表（TypeCheck） | 按评审拆 |
-| B3（Module/Symbols/TBuilder/Stmt） | 窄接口清单（按 parse/emit/check 客户）+ `BuildContext` | 先接口后文件 |
-| B4（Expr/Lower/EmitExpr） | `LowerSession`/`OwnershipPlanner`/`TokenStream` 三个设计草案 | 先对象化/上下文，再拆文件 |
+**前置**：v1.2.0 tag 由所有者完成；`v1-PH-3` 当前只含 Q-7（发射器拼写表），本工作需与所有者确认
+“扩项到 v1-PH-3 或同版本另立卡”。**顺序上 Q-7 先做**：它同改 `EmitterCore`/`EmitDecl`/`EmitExpr`
+且要求生成 C 逐字节不变，与本工作的 B4 直接冲突。
 
-> 建议把 **B1 的 Pkg 设计评审** 与 **B4 的 Lower 上下文设计** 提前并行做掉——它们分别决定
-> “包管理能否在 Windows 上以策略插拔”和“lowering 的可拆性”，是后续所有批次的地基。
+| 批次 | 设计动作（先 /tmp 原型） | 仓内动作 | 版本 |
+| --- | --- | --- | --- |
+| **D0** | `Lower` 数据模型原型（S2 形态）+ `Pkg` 去 trait 成本原型（S1 形态） | 无（只产设计） | v1.3 开工前 |
+| **B0** | 无 | `TModule` + `LModule` 纯声明搬移 | v1.3.0 |
+| **B1** | `Pkg` 组件草图 + `VcsOps`/`FsOps` 策略原型 | `Pkg` 去 trait、拆 5 组件 + facade | v1.3.0 |
+| **B2** | `UnitGraph`/`BuiltinLayer`/`CcCommand` 原型；`Symbols` 角色入口清单 | `Module` / `Symbols` 收窄入口 | v1.3.x |
+| **B3** | `BuildContext` + `TokenStream` 原型；`TypeCheck` 规则表 | `TBuilder` / `Parser` / `Expr` 文法组 / `TypeCheck` | v1.3.x |
+| **B4** | `LowerSession` + `OwnershipPlanner` 原型（等价对拍） | `Lower` 拆 5 单元；`EmitExpr` 抽 planner | v1.4（跨阶段） |
 
-## 8 结论
+每批结束按 §7 的 S1–S9 验收；每批独立提交、独立回滚；不动 `CTC_VERSION`（除非当批即收口版本）。
 
-- **要按设计拆，不是按行数拆**：先去掉三个根因（上帝状态、上帝接口、全局单例），再谈 unit 数量。
-- **第一轮拆分已经证明角色接口有效**，但下一步的关键不是继续切方法，而是：
-  **`Lower` 的 Context Object + 并行数组对象化**、**`Pkg` 的命名空间 trait 退场 + 组合**、
-  **`Module`/`Symbols` 的窄接口 + Facade**、**`Driver` 的组合根**。
-- 设计评审先于代码；每批用 S1–S8 判据验收，用 `emit-c` diff 与函数体多重集证明“只搬不改”。
+## 9 一句话结论
+
+**先设计、后拆文件**：把“上帝状态/上帝接口/全局单例”换成“上下文 + 值对象 + 角色入口 + 策略表”，
+并用 `/tmp` 等价原型证明行为不变；在这些完成之前，任何“把 6000 行切成 3 个 2000 行”都只是搬家。
