@@ -1307,6 +1307,16 @@ else
     bad "lang40/Str view" "$(cat "$work/lang40.out" "$work/lang40.err" | head -12)"
 fi
 
+# LANG-41 (D34-8 档1): a by-value owning formal taking a pure expression
+# temporary releases the caller's reference after the call. The fixture also
+# pins the zero-collateral places (named / field / global) and the AST/LIR
+# byte equality, and runs the J1 program under ASan when the host has it.
+if bash test/ast/lang41_arg_temp.sh "$work/ct-ast" >"$work/lang41.out" 2>"$work/lang41.err"; then
+    ok "lang41/argument temporary owner release"
+else
+    bad "lang41/argument temporary" "$(cat "$work/lang41.out" "$work/lang41.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
