@@ -556,4 +556,4 @@ v0-PH-52 的 D52-6 指向本条。
 | `status` | `accepted`（所有者 2026-11-30 二次裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」——档1–4 全部压进 **v1.2.0（tag 前）**，施工卡 LANG-41..44；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
 | `owner` | ARCH（✅ 评估完成；档3 另含 P36 前置专项）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（否则泄漏变悬垂）或后于 SH-106 lint 覆盖面复核；档3 前置 P0 = P36 泛型 Drop 轴 ARCH 专项，若评估为 L 以上风险回报所有者裁决，不得自行顺延；四档均触碰出口生成 → p85/p88/goldens/seed 全套重钉（最终树统一） |
+| `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（档1 单独落地则泄漏变悬垂）；档3 前置 P0 ✅ 关闭（[P36 评估](../design/2026-11-30-p36-generic-drop-arch-eval.md) = M，留 v1.2；`unwrap()` retain 同批配套）；重钉口径：批内 goldens/seed 重钉过 `check-all`，p85/p88/bootstrap 与 D1 dist 在 v1.2 最终树统一 |

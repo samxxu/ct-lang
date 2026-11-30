@@ -43,7 +43,10 @@ p.greet("Jerry")  → error: type mismatch: 'greet' argument 1: expected 'struct
 - **方法解析无歧义**：同名方法（`len`/`print`）只在接收者位分派（`Expr.h.ct:633-653`），
   实参位强制不产生二义（评估已核实）；
 - **Z6 单向放宽**：全仓夹具无「expected 'struct Str', got 'struct String'」断言（评估核实
-  test/ast 0 命中），既有报错调用变合法、无既有合法程序变非法，不破坏已冻结语义。
+  test/ast 0 命中，审计 2026-11-30 复验仍 0；`p80_retain.sh:170` 为 return 位反向断言，不受影响），
+  既有报错调用变合法、无既有合法程序变非法，不破坏已冻结语义；
+- **与 LANG-41 同区排序**：本卡（B-B）与 LANG-41（B-C）同触碰 `frontend/parse/Expr.h.ct`
+  实参走查区，本卡先行，LANG-41 以本卡合入后的树为基。
 
 ## 3 判据
 

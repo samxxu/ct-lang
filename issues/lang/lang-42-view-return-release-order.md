@@ -46,7 +46,7 @@
 
 1. DEV 红证：SH-106 探针扩展（断言现状位次：release 在 return 后不可达），先红；
 2. DEV 实施：位次修正（触碰每出口，AST/LIR 两路同形）；
-3. golden 全量重 bless + seed 两轮（在 B-C 批内一次完成）；
+3. golden 全量重 bless + seed 两轮（在 B-C 批内一次完成并过 `check-all`；p85/p88/bootstrap 与 D1 dist 留 v1.2 最终树）；
 4. REV 复核 J1–J6（含 SH-106 lint 覆盖面复核）→ EDITOR 签收（非作者席位）。
 
 > **同批硬约束**：本卡与 [LANG-41](lang-41-arg-temp-owner-release.md) 必须落在同一棵最终树

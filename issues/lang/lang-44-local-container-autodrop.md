@@ -46,7 +46,7 @@
 
 1. DEV 红证：live 计数 + 转手负例收进夹具（如 `test/ast/lang44_local_container.sh`），先红后绿（T-7）；
 2. DEV 实施：局部句柄登记进清理边 + 转手保守兜底；
-3. 与 LANG-43 同批（B-D）统一重钉；
+3. 与 LANG-43 同批（B-D）：批内重 bless goldens + seed 两轮过 `check-all`；p85/p88/bootstrap 与 D1 dist 留 v1.2 最终树统一；
 4. REV 复核 J1–J5 → EDITOR 签收（非作者席位）。
 
 ## 5 签收（留空）

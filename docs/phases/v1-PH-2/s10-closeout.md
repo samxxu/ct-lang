@@ -206,7 +206,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-31 | **LANG-40**：实参位 `String` / 字面量 → `Str` 隐式零拷贝视图转换（REQ-STRVIEW） | **待开**（tag 前置；所有者 2026-11-30 裁定进 1.2，批次 B-B） | ARCH（✅ 评估即签名基础）→ DEV → REV → EDITOR | 独立批；仅零拷贝方向，分配方向待 Q-32（LANG-41）开门后再议（不在本卡） | [LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md) |
 | Q-32 | **LANG-41**：实参位表达式临时 owner 调用后释放（D34-8 档1） | **待开**（tag 前置；批次 B-C） | ARCH（✅）→ DEV → REV → EDITOR | **与 Q-33 同批硬约束**（评估 §3 档2 行：否则泄漏变悬垂） | [LANG-41](../../../issues/lang/lang-41-arg-temp-owner-release.md) |
 | Q-33 | **LANG-42**：「返回借用视图」函数释放位次修正（D34-8 档2） | **待开**（tag 前置；批次 B-C） | ARCH（✅）→ DEV → REV → EDITOR | 与 Q-32 同批；规模 L、golden 全量重钉；SH-106 探针扩展 | [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
-| Q-34 | **LANG-43**：Option/Result 值载荷自动释放（D34-8 档3） | **待开**（tag 前置；批次 B-D） | ARCH（P36 前置专项）→ DEV → REV → EDITOR | 前置子项 P0：P36 泛型 Drop 轴可行性 ARCH 专项——全排期最大不确定点；若评估为 L 以上风险，回报所有者裁决，不得自行顺延 | [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
+| Q-34 | **LANG-43**：Option/Result 值载荷自动释放（D34-8 档3） | **待开**（tag 前置；批次 B-D） | ARCH（✅ P36 已评估=M）→ DEV → REV → EDITOR | 前置 P0 ✅ 关闭（[P36 报告](../../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)：泛型 Drop 轴已交付，留 v1.2，无需回报裁决）；同批配套 `unwrap()` retain | [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
 | Q-35 | **LANG-44**：局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4） | **待开**（tag 前置；批次 B-D） | ARCH（✅）→ DEV → REV → EDITOR | 与 Q-34 同批；转手判定先按「保守不释放」漏放兜底 | [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
@@ -373,7 +373,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C24 | 实参位 `String` / 字面量 → `Str` 隐式零拷贝视图转换（REQ-STRVIEW）：**LANG-40** | ⛔ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 裁定：「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」。仅零拷贝方向（评估 §4 第一行）；分配方向待 LANG-41 开门后再议（不在本卡）；负例硬错保留（`Str→String`、`String→char*`、U16、变参/`out`）；Z6 单向放宽（test/ast 0 断言冲突）。批次 B-B。见 [LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md) |
 | C25 | 实参位表达式临时 owner 调用后释放（D34-8 档1）：**LANG-41** | ⛔ | ARCH / DEV / REV / EDITOR | 路线=评估 §2（复用 outconv 语句表达式 + `try_release_payload` 先例 + hoist，100–180 行，规模 M）；判据=评估 §3 档1 草样（循环 `take(s.concat(…))` ×N 后 live 回基线 + ASan 绿）；**与 C26 同批硬约束**（否则泄漏变悬垂）。批次 B-C。见 [LANG-41](../../../issues/lang/lang-41-arg-temp-owner-release.md) |
 | C26 | 「返回借用视图」函数释放位次修正（D34-8 档2）：**LANG-42** | ⛔ | ARCH / DEV / REV / EDITOR | 现状 release 在 `return` 后不可达（=泄漏）；位次改为 `__ct_retN` 之后、临时量物化之前；规模 L、golden 全量重钉；SH-106 探针扩展。与 C25 同批。批次 B-C。见 [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
-| C27 | Option/Result 值载荷自动释放（D34-8 档3）：**LANG-43** | ⛔ | ARCH / DEV / REV / EDITOR | `lib/core/Option.h.ct:17`、`Result.h.ct:13` 的 no-op 注释 removal；**前置子项 P0：P36 泛型 Drop 轴可行性 ARCH 专项——全排期最大不确定点；若评估为 L 以上风险，回报所有者裁决，不得自行顺延**。批次 B-D。见 [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
+| C27 | Option/Result 值载荷自动释放（D34-8 档3）：**LANG-43** | ⛔ | ARCH / DEV / REV / EDITOR | `lib/core/Option.h.ct:13`、`Result.h.ct:13` 的 no-op 注释 removal；**前置 P0 ✅ 已关闭**（[P36 评估](../../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md) 2026-11-30：泛型 Drop 轴早已交付、胶水体已在、缺值-local 出口登记，规模 M，留 v1.2）；同批配套：`unwrap()` 浅拷贝别名改 retain。批次 B-D。见 [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
 | C28 | 局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4）：**LANG-44** | ⛔ | ARCH / DEV / REV / EDITOR | 判据=评估 §3 档4 草样（块尾 live=0 + 转手不重复 release）；转手判定先按「保守不释放」漏放兜底（spec:682-683）。批次 B-D。见 [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | `ed44b8f6…`（2,237,862 B）为 LANG-37/38 后重出（`4cd575ff`）；**C23（LANG-39）改编译器，此归档作废、须从含 LANG-39 的最终树再重出**；podman linux/amd64 仓库外解压冒烟三例口径不变；含 `lib/core/**` 13 文件 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
@@ -402,11 +402,13 @@ Q-7（`D-033`）按裁定在 1.2 之后，排 `v1-PH-3`（v1.3.0），不进本�
 > D34-8 剩余面（档1–4）与 STRVIEW 零拷贝方向**全部进 v1.2 tag 前**，落卡 C24–C28 / Q-31–Q-35
 > （[LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md)–[LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md)）；
 > 档5（全局）维持不做（设计口径即显式）。**批次结构**：B-A = LANG-39（最小，先行）；
-> B-B = LANG-40；B-C = LANG-41 + LANG-42（**同批硬约束**：档1 的临时量释放先于档2 的位次修正交付，
-> 否则泄漏变悬垂）；B-D = LANG-43 + LANG-44（LANG-43 含 P36 泛型 Drop 前置专项，
-> 若评估为 L 以上风险回报所有者裁决，不得自行顺延）；收口 = 全门禁 + p85/p88/bootstrap 重钉 +
-> seed 两轮 + goldens 全量重 bless + D1 dist 重出 → D3 所有者手工 tag。
-> **各批独立过 `check-all`，最终树统一重钉**（D1 以含 LANG-39/40/41/42/43/44 的最终树为准）。
+> B-B = LANG-40；B-C = LANG-41 + LANG-42（**同批硬约束**：档1 与档2 必须同批落地——
+> 档1 单独落地会让「返回借用视图」函数的现状泄漏变悬垂）；B-D = LANG-43 + LANG-44
+> （LANG-43 前置 P36 专项 **✅ 已评估**（2026-11-30，[P36 报告](../../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)：
+> 规模 M、泛型 Drop 轴已交付、留 v1.2，`unwrap()` retain 为同批配套））；
+> 收口 = 全门禁 + p85/p88/bootstrap 重钉 + D1 dist 重出 → D3 所有者手工 tag。
+> **重钉口径（统一）**：每批批内重 bless goldens + 重钉 seed 两轮并过 `check-all`；
+> **p85/p88/bootstrap 重钉与 D1 dist 重出只在 v1.2 最终树做一次**（含 LANG-39/40/41/42/43/44 的树为准）。
 
 ## 14 追加收口记录（2026-11-28，I1 / I2）
 

@@ -11,7 +11,7 @@
 | 状态 | open |
 | 进度 | REQ 已立案（复现与对照实测齐），待 DEV |
 | 负责人 | DEV（修复）→ REV（复核） |
-| 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定「1.2 之前要把它给解决」；与 LANG-37/38 同批（都改编译器，共用一次重钉与 dist 重出） |
+| 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定「1.2 之前要把它给解决」；批次 **B-A**（LANG-39..44 六卡之首；LANG-37/38 已闭已钉，本卡批内自足） |
 | 关联 | [REQ-STRVIEW](../../docs/planning/requirements-pool.md)（同为所有者 2026-11-30 的 `String` 易用性反馈，独立条目，互不依赖） |
 
 ## 1 问题
@@ -76,7 +76,7 @@ README 已改用 `defer { msg.release(); }` 块形态绕开（README.md §4.1）
 
 - `$` 在尾随块内先建为 `N_VAR text="$"`（`selfhost/ct-ast/frontend/parse/Expr.h.ct:4771-4774`），
   块解析**结束后**才由 `trailing_alias` 改写为声明名（`StmtDefer.h.ct:166-192`）；
-- 但块内解析 `$.release()` 时就要查 `var_type("$")`（`Expr.h.ct:3599`）——此时 `$` 未注册，
+- 但块内解析 `$.release()` 时就要查接收者类型（`Expr.h.ct:3599` `expr_type_text` 路径）——此时 `$` 未注册，
   返回 -1，N_MCALL 的 trait 名留空（`Expr.h.ct:3579`）；改写只动 N_VAR，**不重解析** N_MCALL；
 - int 之所以正常：`$` 仅作 printf 实参，无需 parse 期接收者类型，TIR 按名字兜住
   （`TBuilder.h.ct:1150-1159`）；struct 方法调用必须 parse 期记 trait
@@ -108,7 +108,7 @@ README 已改用 `defer { msg.release(); }` 块形态绕开（README.md §4.1）
 | J2 | `$` 形态与变量名形态**逐字节等价**：同一程序两种写法的生成 C 与运行输出一致 |
 | J3 | 全门禁：`check-all`、`check-ast`（含 `examples/43_errdefer`）、`check-seed` 两轮、goldens、`check-docs`、`g1` / `g6` / `g8` |
 
-## 4 顺序（v1.2 窗口，与 LANG-37/38 同批）
+## 4 顺序（v1.2 窗口，批次 B-A）
 
 1. DEV 红证：把 §1.1 收进夹具（如 `test/ast/lang39_trailing_dollar_struct.sh`），
    先红后绿（AGENTS 6.6 T-7，红证带 `baseline: <sha>` 与原始输出）；
