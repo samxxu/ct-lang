@@ -320,14 +320,40 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_defer(
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
 {
         int save_dollar = _self->ex->dollar_ok;
+        int dvi;
         save_defer = _self->in_defer;
         save_err = _self->in_errdefer;
         _self->in_defer = 1;
         _self->in_errdefer = is_err;
         _self->ex->dollar_ok = 1;
+        if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0) {
+            return (-1);
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "$", _self->arena->nodes[decl].text) != 0) {
+            _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
+            return (-1);
+        }
+        dvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, "$");
+{
+            int svi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[decl].text2);
+            if (((dvi >= 0) && (svi >= 0))) {
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->is_array = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_array;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->dims = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->dims;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->is_slice = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_slice;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_elem = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_elem;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_const = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_const;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_escape = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_escape;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->cview = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->cview;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->initialized = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->initialized;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->str_immortal = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->str_immortal;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->str_escape = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->str_escape;
+                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->st = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->st;
+            }
+        }
         _self->ex->try_ban++;
         body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
         _self->ex->try_ban--;
+        _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         _self->ex->dollar_ok = save_dollar;
         _self->in_defer = save_defer;
         _self->in_errdefer = save_err;

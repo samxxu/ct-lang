@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=102138 io_cap=2048
+     emitted_before=48223 emitted_after=102164 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -670,3 +670,13 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   行数不变，76 切片不变（`emit_format` 不在 `em_*` 切片清单）。`p85` 语料
   重钉：37 个使用 `String` 的 examples 逐字节变化（`str_dup_len` → `ct_str_alloc`
   与 String 单元方法体），其余不变；seed 两轮逐字节。
+
+- **LANG-39（尾随 defer 的 `$` 别名按声明类型注册，2026-11-30）后的 live
+  校准**：`frontend/parse/StmtDefer.h.ct` 的 `parse_trailing_defer` 在 parse
+  块前 push 一个临时作用域，把 `$` 以声明变量的类型（并复制数组/切片/视图
+  等类型形态位）登记进符号表，块解析结束后 pop；块解析期的 `N_MCALL` trait
+  解析因此与直接写变量名一致（`$` 的 `N_VAR` 仍由 `trailing_alias` 改写为
+  声明名，TIR/发射端不变）。发射 C 102,138 → **102,164**（+26：临时作用域
+  的 push/declare/pop 与类型形态位复制；注释不发射）；`Emitter.h.ct` 行数
+  不变，76 切片不变；标量 `$`（int/long/`_Bool`/`bool`/`char *`）与
+  `examples/43_errdefer` 的生成 C 逐字节不变，seed 两轮逐字节。
