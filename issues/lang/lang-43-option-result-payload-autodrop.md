@@ -224,7 +224,7 @@ test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
 | U1 登记 | 本卡 §5.8（现象、性质、可编译近邻、J1 覆盖、处置五项） |
 | spec 例外 | [language-spec.md](../../docs/language-spec.md) §4.51「值载荷自动释放」段：非零字面量聚合初始化保守漏放；聚合初始化内的方法调用载荷不经前端改写，是既有前端边界 |
 | 未修声明 | 卡面 J1 字面 `{1, s.to_string()}` **仍未可编译**；本卡不把该形态登记为已修，行为面无回归、无 UAF/二次释放 |
-| 后续 | J1 措辞改写 ✅（REQ 2026-12-01，见 §3）；聚合初始化内方法调用载荷已立案 **REQ-AGGINIT**（requirements-pool，proposed，v1.3） |
+| 后续 | J1 措辞改写 ✅（REQ 2026-12-01，见 §3）；聚合初始化内方法调用的 **REQ-AGGINIT a+b** 已由 [LANG-45](lang-45-agginit-call-diagnostic.md) 同卡承接（accepted，bug，v1.2.0 tag 前，批次 B-E），包含通用前端支持与不支持形态的 Ct 级诊断，**无 v1.3 遗留** |
 
 ### 6.4 签收
 

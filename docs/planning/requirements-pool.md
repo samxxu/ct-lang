@@ -563,10 +563,10 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-AGGINIT` |
-| `what` | **a 档（v1.2 tag 前）**：聚合初始化内方法调用载荷裸 clang 错误改 Ct 级诊断。**b 档（v1.3）**：前端改写支持聚合初始化内方法调用载荷。 |
-| `why` | LANG-43 U1（2026-12-01 REV 登记）：`{1, s.to_string()}` 报 `member reference base type 'char *' is not a structure or union`——Clang 信息级、无任何 Ct 语义引导；用户不得不用工厂+字段写入绕行。 |
-| `priority` | a 档 P1、b 档 P2 |
-| `status` | a 档 **已转 [LANG-45](../../issues/lang/lang-45-agginit-call-diagnostic.md)**（accepted，v1.2）；b 档 proposed（v1.3） |
-| `owner` | REQ（✅ a 档转卡 2026-12-01）→ DEV → REV |
+| `what` | **a+b 同卡，均在 v1.2.0 tag 前交付**：a 档把不支持形态中聚合初始化内方法调用的裸 clang 错误改为 Ct 级可读诊断；b 档以通用结构化表达式通道支持 Option/Result/用户 struct 的扁平局部聚合初始化方法调用载荷，并保证 owning 字段的 fresh move / place retain、自动释放及 AST/LIR 一致性。 |
+| `why` | LANG-43 U1（2026-12-01 REV 登记）：`{1, s.to_string()}` 裸泄 clang 错误、无任何 Ct 语义引导；用户不得不用工厂+字段写入绕行。ARCH 复核确认根因是聚合字段被捕获为 `N_RAW`，绕过正常表达式 AST/typecheck，属于前端 bug。 |
+| `priority` | **P1（a+b 均按 bug）** |
+| `status` | `accepted`（2026-12-01 所有者裁定「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」）；a+b 均已转 [LANG-45](../../issues/lang/lang-45-agginit-call-diagnostic.md)（open，v1.2.0 tag 前，批次 B-E），**无 b 档 v1.3 遗留** |
+| `owner` | ARCH（✅ 通用方案与施工卡）→ DEV → REV → EDITOR |
 | `last-touched` | 2026-12-01 |
-| `block` | **a 档** v1.2.0 tag 前（所有者 2026-12-01 裁定「拉进 v1.2」）；规模小——SH-80 报告 §2 的红证链可直接复用。**b 档** v1.3，需与 LANG-40 实参强制、LANG-43 值-local 登记三方联测 |
+| `block` | 无排期阻塞：LANG-40…44 已 `verified`，DEV 可按卡直接施工。LANG-45 必须同批完成 a+b、spec §4.51、稳定诊断码、live/早退/`clear()`/`unwrap()`、ASan/UBSan 与 AST/LIR 判据；最终树再统一重钉 p85/p88/bootstrap 并重出 D1 dist |
