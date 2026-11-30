@@ -360,18 +360,18 @@ v0-PH-52 的 D52-6 指向本条。
 | `last-touched` | 2026-11-30 |
 | `block` | 1.2 tag 前不动 `selfhost/**`（goldens/seed/dist）；范式级改造依赖 LANG-36（容器元素，1.2 内修）与 REQ-FMT-1（发射器模板出口前置）；节点池 `kind` 不改 ADT（维持原裁定） |
 
-## REQ-FMT-1 — 模板字面量的非 stdout 出口
+## REQ-FMT-1 — 模板字面量：静默假成功 + 无非 stdout 出口（LANG-37）
 
 | 字段 | 值 |
 | --- | --- |
-| `id` | `REQ-FMT-1` |
-| `what` | 给模板字面量（spec §4.82）加非 stdout 出口：候选 `"…{x}…".to_string()`（构造 `String`）或 `fmt(out, "…{x}…")` 类任意 `FILE*` 透传，方案归 ARCH；目标是让发射器 1,421 处 `fprintf`/`fputs`/`fputc`（写 `FILE* out`）具备可替换性。 |
-| `why` | §4.82 本版触发位置只有 `.print`/`.println`（stdout），selfhost 与 examples 的 `.ct` 源码实测 **0** 处使用——v1.2 旗舰能力在自己的旗舰代码里无处可用，是 dogfooding 分析 §4.2 列出的最大单点缺口。 |
-| `priority` | `P1`（SH-126 B4 `EmitExpr`/emitter 域的改造前置） |
-| `status` | `proposed`（2026-11-30 由 [dogfooding 分析](../design/2026-11-30-selfhost-dogfooding-analysis.md) §6.3 立项，待所有者批准） |
-| `owner` | ARCH（方案）→ DEV（实施）；REQ 验收 |
+| `id` | `REQ-FMT-1`（缺陷侧施工卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)） |
+| `what` | 两件同源事：**① 静默假成功**——`"n={n}".to_string()` 编译通过、花括号原样输出、无任何诊断（实测，见下）；**② 无出口**——模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`。修法候选（ARCH 定）：a) 值语义 `"…".to_string()` 真正展开为 `String`；b) 流定向 `"…".fprint(out)` / `.fprintln(out)` 零分配直写；c) 两者都做（b 为内核、a 建在 b 上）。同时把“既能编译又不处理占位”的静默路径改为**展开或硬错**，不允许假成功。 |
+| `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：发射器 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`，一处都替换不了（`selfhost/ct-ast/backend/emit/`）；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`String s = "n={n}".to_string();` → 输出 `n={n}`；`"n={n}".print_to(stdout)` → `no method 'print_to' on a string literal`。 |
+| `priority` | `P0`（tag 前置；阻断 selfhost 发射器狗粮化） |
+| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**；ARCH 出方案 → DEV → REV） |
+| `owner` | ARCH（出口语义/ABI）→ DEV（实施）→ REV（复核）；REQ 验收 |
 | `last-touched` | 2026-11-30 |
-| `block` | 窗口 = v1.3（随 SH-126）；不改 §4.82 既有 stdout 语义，只加出口；与 §4.78 打印链共用 `ct_str_emit_*` 渲染表 |
+| `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。不改 §4.78 / §4.82 既有 stdout 语义；D035-1…6 标签保留，新增行为只用新标签；`%` / `%n` 永不作格式串 |
 
 ## REQ-STRICT-1 — 全局默认 strict（V1 欠账）
 

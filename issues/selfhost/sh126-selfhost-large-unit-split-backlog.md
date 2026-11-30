@@ -80,8 +80,9 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 | S10 | **范式换血**：批次搬移的每个函数按设计签名改写（自由函数→方法、并行数组→行块/`Vec`、`snprintf` 拼名→`ct_internf`/`String`、同主语 `else if` 链→`match`、手工回滚→`errdefer`/`?`）；保留 C 形态的每处必须写明理由（缺口卡号或"合理选择"类）——**只搬文件不换范式不算批次完成**。与 J1 的关系：**两段提交**——先 J1 搬移提交（逐字节口径不变），后范式提交（按 D-017 A1 第 2 层：用户语料 goldens 25/25 逐字节 + seed 两轮逐字节 + `p88` live pin 同批回填，编译器自身生成 C 允许差异，沿用 S8b 验收口径） |
 | S11 | **棘轮指标**：`tools/dogfood_metrics.py` 按域输出 L2 特征与 C 风格计数并钉基线，C 风格信号只降不升、L2 特征只升不降，随批次回填 |
 
-B4 的 `EmitExpr`/emitter 域依赖 **REQ-FMT-1**（模板字面量非 stdout 出口，
-[requirements-pool](../../docs/planning/requirements-pool.md)）先行或同批设计。
+B4 的 `EmitExpr`/emitter 域在 1.2 之后**不再被阻塞**：**REQ-FMT-1 / [LANG-37](../lang/lang-37-template-literal-outlet.md)**
+（模板字面量非 stdout 出口）已由所有者 2026-11-30 裁定**提前到 v1.2.0 tag 前**交付；
+B4 开工时该出口应已可用，需先核对 spec §4.82 的最终形态再设计。
 
 ## 5 不做
 
