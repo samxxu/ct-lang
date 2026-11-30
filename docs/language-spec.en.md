@@ -3434,11 +3434,14 @@ fields, the container still instantiates and works:
   by field. `push` / `set` / `put` retain, `pop` hands the container's own reference to the caller
   (the caller releases it), `get` / `at` / `entry` / `foreach` are borrows (do not release), and
   `release()` releases every element.
-- Alias boundary: copying a whole struct as an alias is still a hard error `E-LANG-001` — both
-  `b = a` and the declaration initialiser `N b = a` are refused. The only exemption is a
+- Alias boundary: copying a whole struct as an alias is still a hard error `E-LANG-001` — `b = a`,
+  the declaration initialiser `N b = a` (including a `for` init), the assignment form
+  `for (b = a; …)`, member / deref targets (`h->n = a`, `*out = a`), and a whole-struct `return`
+  from a parameter / global / field / deref / index place are all refused. The only exemption is a
   `T` / `K` / `V`-position local inside a built-in `Vec` / `Map` instance (SH-102's container glue
-  protocol); a user generic instance is not exempt. Executable replacements: initialise from a call
-  result (a transfer), or copy each owning field explicitly (`dst.s = src.s.copy()`).
+  protocol); a user generic instance is not exempt. Returning a local whole struct is a move and is
+  allowed. Executable replacements: initialise from / return a call result (a transfer), or copy
+  each owning field explicitly (`dst.s = src.s.copy()`).
 
 ## 4.53 Optional Type Checking `ct check --types` (Phase 32)
 
@@ -4222,7 +4225,9 @@ parse("ab", n);  /* 调用点不写 out */
   via container element glue. A by-value aggregate with owning fields can be an element (LANG-36,
   §4.52.1): when the element type states no `retain` / `release` pair of its own, the compiler
   writes the element glue field by field; copying a whole struct (`b = a` and `N b = a`) remains a
-  hard error `E-LANG-001`. The automatic half of D-013 §3 has been in effect since v0.80.1
+  hard error `E-LANG-001`, and a non-local whole-struct `return` (parameter / global / field /
+  deref / index) is a hard error too; a local whole-struct `return` moves. The automatic half of
+  D-013 §3 has been in effect since v0.80.1
   (SH-102): passing by value `retain`s at entry and the callee `release`s at all exits; field
   assignment and a non-local owning `return` `retain`; returning a local handle moves; reassignment
   first `retain`s the right-hand side and then `release`s the old value; scope exit releases

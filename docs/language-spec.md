@@ -2777,10 +2777,12 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
   字段生成 `<Inst>__elem_retain` / `<Inst>__elem_release`。`push` / `set` / `put` retain，
   `pop` 把容器自己那一份引用交给调用方（调用方负责 `release`），`get` / `at` / `entry` /
   `foreach` 是借用（不得 `release`），`release()` 逐元素释放。
-- 别名边界：用户整结构拷贝仍是硬错 `E-LANG-001`——`b = a` 与声明初始化 `N b = a` 都拒绝；
+- 别名边界：用户整结构拷贝仍是硬错 `E-LANG-001`——`b = a`、声明初始化 `N b = a`（含
+  `for` 的声明初始化器）、赋值型 `for (b = a; …)`、成员 / 解引用目标（`h->n = a` /
+  `*out = a`）、以及从形参 / 全局 / 字段 / 解引用 / 下标 place 直接 `return` 整结构值都拒绝；
   唯一豁免是内置 `Vec` / `Map` 实例体内的 `T` / `K` / `V` 位置局部（SH-102 的容器 glue 协议），
-  用户泛型实例不豁免。可执行替代：从调用结果初始化（移交），或逐字段显式复制
-  （`dst.s = src.s.copy()`）。
+  用户泛型实例不豁免。局部变量 `return a` 是按 move（局部不再释放），仍允许。可执行替代：
+  从调用结果初始化或返回（移交），或逐字段显式复制（`dst.s = src.s.copy()`）。
 
 ## 4.53 可选类型检查 `ct check --types`（Phase 32）
 
@@ -3287,7 +3289,9 @@ parse("ab", n);  /* 调用点不写 out */
 - **复制 / retain**：显式协议 `copy()` / `retain()`（共享缓冲、`refs + 1`）与 `release()`
   （`refs - 1`，归零时释放）；`Vec` / `Map` 插入按容器元素 glue 自动 `retain`。含 owning 字段
   的按值聚合体可作元素（LANG-36，§4.52.1）：元素类型没有自己的 `retain` / `release` 对时，
-  编译器按字段生成元素胶水；用户整结构拷贝 `b = a` 与 `N b = a` 仍是硬错 `E-LANG-001`。
+  编译器按字段生成元素胶水；用户整结构拷贝 `b = a` 与 `N b = a` 仍是硬错 `E-LANG-001`，
+  非局部整结构 `return`（形参 / 全局 / 字段 / 解引用 / 下标）同样硬错；局部整结构 `return`
+  按 move。
   D-013 §3 的自动半部自 v0.80.1（SH-102）起生效：按值传参在入口 `retain`、由被调方在所有
   出口 `release`；字段赋值与非局部 owning `return` `retain`；局部句柄 `return` 按 move；
   重新赋值先 `retain` 右值再 `release` 旧值；作用域结束释放 owning 局部。局部绑定若是借用

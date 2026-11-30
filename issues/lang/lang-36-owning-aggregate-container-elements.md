@@ -11,7 +11,7 @@
 | 负责人 | ARCH（定 move 口径）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定：“不要排期到 1.3，在 1.2 中完成。这本来就是原先的欠账。” 落地代价：编译器 / seed 重生成、8 门 + seed + goldens、`p85` / `p88` 重钉、dist 重出（D1 重新打开） |
 | 关联 | [LANG-28](lang-28-json-tree-b.md) 验收第 1 条（`Vec<JsonNode>` / `Map<String,JsonNode>` 可编译）当前不满足；`D-013` / `D-015` 的所有权口径不改 |
-| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；F1（REV 打回）红 `b1201470` → 绿 `2c52254b`（分支 `issue/lang36fix`，起点 `a431b85b`）；逐片证据见 §7、§7.7 |
+| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；F1（REV 打回）红 `b1201470` → 绿 `2c52254b`（分支 `issue/lang36fix`，起点 `a431b85b`）；F2（REV 二轮）红 `44fd4687` → 绿 `5fa2d1da`（分支 `issue/lang36fix2`，起点 `97ded610`）；逐片证据见 §7、§7.7、§7.8 |
 
 ## 1 问题（两半同源）
 
@@ -407,5 +407,131 @@ $ bash test/ast/lang36_s1.sh <ct-seed>
 
 **边界。** 只覆盖“直接 `String` 字段”的聚合体（沿用既有
 `sb_owning_struct_type` 口径；REV O1 的 `Vec` 字段聚合体仍不在守卫内，不属
-F1）；成员 / 解引用目标（`h.n = a`、`*p = a`）与 AST 守卫同样不拦；不改用户
+F1）；成员 / 解引用目标与整结构 `return` 形状由 F2 覆盖（§7.8）；不改用户
 别名规则，不改 `D-013` / `D-015`，不改版本号、不打 tag。
+
+### 7.8 S2 / F2（REV 二轮）：return、赋值表达式与非局部目标
+
+| 项 | 值 |
+| --- | --- |
+| 红证提交 | `44fd4687` `test(ct-ast): LANG-36 F2 红`（父 `97ded610`） |
+| 实现提交 | `5fa2d1da` `fix(ct-ast): LANG-36 F2 同一 owning 聚合体浅拷贝硬错` |
+| 夹具 | `ret_param_copy.ct` / `ret_method_copy.ct` / `ret_global_copy.ct` / `ret_member_copy.ct` / `ret_deref_copy.ct` / `ret_static_copy.ct` / `for_assign_copy.ct` / `deref_lhs_copy.ct` / `member_lhs_copy.ct`；正例 `ret_ok.ct` / `target_ok.ct`；`lang36_s2.sh` 增至 20 checks |
+| 交付 | `EmitExpr.h.ct` 的 `sb_struct_return_check` + 赋值守卫扩展与 inline/expr 调用点；`Lower.h.ct` 的 `lw_ret_unsafe_place` / `lw_container_body` / 表达式赋值守卫；`Diag.h.ct` 的 `whole-struct return` → `E-LANG-001`；形状文档与码表；`bootstrap/` 与 p88 pin 同批 |
+
+**REV 二轮未过项（§5）。** 裸 `return a;` 的形参 / 方法返回、`for (b = a, …)`
+的赋值型初始化器、`*out = a` / `h->n = a` 三个同源残留都还是 `rc=0` + ASan
+`heap-use-after-free`；F1 只关了声明 / 赋值语句 / 声明式 for 初始化器。
+
+**根因。** 三条守卫各自漏在不同 seam：
+
+1. `return`：`em_node_ret` 的 SH-102 只对 `sb_value_type_owns` 成立（`String` /
+   `U16String` / owning ADT），含 `String` 字段的按值聚合体不在这个集合里，
+   于是既没有 sret / retain，也没有 `lw_own_kind` 对应的 `ret_own`；生成 C
+   直接 `return a;`。局部变量返回是 move（局部不释放），但形参 / 全局 /
+   static / 成员 / 解引用 / 下标 place 仍由源持有，调用方 release 即 UAF。
+2. `for (b = a, …)`：`sb_struct_assign_check` 只挂在 `N_ASSIGN` **语句**
+   路径；`for` 初始化器走 `em_inline_assign` / `em_expr_assign`，LIR 侧
+   `TS_EXPR` 也只检查顶层语句赋值，表达式里的 `TK_ASSIGN` 漏过。
+3. `*out = a` / `h->n = a`：AST 守卫把左值限定为 `N_VAR`，LIR 守卫同样只看
+   `TK_NAME_LOCAL` / `TK_NAME_GLOBAL`，非局部目标整体不在判定面内。
+
+**修复。**
+
+- AST：`sb_struct_assign_check` 的左值扩到 `N_MEMBER` / `N_ARROW` /
+  `N_DEREF` / `N_INDEX` / `N_SLICE_INDEX`，并在 `em_inline_assign` /
+  `em_expr_assign` 两个表达式写者入口调用；编译器内部 `__ct_` 行
+  （match yield 等）跳过。
+- AST：新增 `sb_struct_return_check`（`em_node_ret` 入口）。局部 `N_VAR`
+  行是 move，放行；形参 / 全局 / static / 成员 / 箭头 / 解引用 / 下标 place
+  硬错，文案 `whole-struct return would shallow-copy …`，同一 `E-LANG-001`
+  与逐字段复制指引。形参与 static 的区分落在 `g_sb.lparam` / `g_sb.lstatic`
+  行标记（`sb_push_params` / `sb_decl` 写入）；`sym->find_var` 不含函数形参，
+  不能单独用来判。
+- AST：`sb_container_glue_body` 的 `Vec_` / `Map_` 实例体整段豁免（元素 move
+  与 `get` / `pop` 的按值借用是容器协议）；用户泛型实例不豁免。
+- LIR：`TS_RET` 用 `lw_ret_unsafe_place` 判定后 `lw_abort("Lstructret")`；
+  `lw_expr` 的 `TK_ASSIGN` 补表达式路径判定；`TS_EXPR` 的左值从
+  `TK_NAME_LOCAL` / `TK_NAME_GLOBAL` 扩到全部 `lw_tir_is_place`；`Vec_` /
+  `Map_` 实例体由 `lw_container_body` 豁免，保证与 AST 的判定面一致。
+- 诊断：`Diag.h.ct` 把 `whole-struct return` 映射到 `E-LANG-001`；码表与
+  spec §4.52.1 / §4.70、`lib/core/README` 中英同步“非局部整结构 return 硬错、
+  局部 return 按 move”。
+
+**红证**（`44fd4687` 正文，baseline `97ded610`）：
+
+```console
+$ bash test/ast/lang36_s2.sh <baseline ct-ast>
+  ok    lang36/decl_copy rejected
+  ok    lang36/param_decl_copy rejected
+  ok    lang36/assign_copy rejected
+  ok    lang36/param_assign_copy rejected
+  ok    lang36/param_for_copy rejected
+FAIL lang36-s2: ret_param_copy (bare return of a parameter)
+FAIL lang36-s2: ret_method_copy (method return of a parameter)
+FAIL lang36-s2: ret_global_copy (return of a global)
+FAIL lang36-s2: ret_member_copy (return of an arrow member)
+FAIL lang36-s2: ret_deref_copy (return of a deref place)
+FAIL lang36-s2: ret_static_copy (return of a block-scope static)
+FAIL lang36-s2: for_assign_copy (assignment in a for initialiser)
+FAIL lang36-s2: deref_lhs_copy (whole-struct write through a deref target)
+FAIL lang36-s2: member_lhs_copy (whole-struct write through an arrow member)
+  ok    lang36/alias text is executable
+  ok    lang36/generic_alias rejected
+  ok    lang36/decl_ok is ASan-clean
+  ok    lang36/param_ok is ASan-clean
+  ok    lang36/ret_ok is ASan-clean
+  ok    lang36/target_ok is ASan-clean
+lang36_s2: 11 passed, 9 failed
+退出码: 1
+```
+
+基线四个代表形状的 ASan（`-fsanitize=address -g`，`detect_leaks=0`）：
+
+```console
+ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000970 …
+    #0 … in String_release
+SUMMARY: AddressSanitizer: heap-use-after-free … in String_release
+```
+
+**绿证**（`5fa2d1da`）：
+
+```console
+$ bash test/ast/lang36_s2.sh <new ct-ast>
+  … 20 行 ok（9 个新负例 + 既有 6 负例 + 文案 + 4 个正例）…
+lang36_s2: 20 passed, 0 failed
+
+$ bash test/ast/lang36_s1.sh <new ct-ast>
+lang36_s1: 13 passed, 0 failed
+```
+
+`ret_ok.ct` 覆盖 `return make()`、`N n = make(); return n`（局部 move）、
+`return ret_local()` 与逐字段 copy 后返回；`target_ok.ct` 覆盖
+`h->n = make()`、`*out = make()`、`for (b = make(), …)`；两者 ASan 无报告、
+`live=0`。`CT_LIR=0` 下 9 个新负例同样 `rc=1`，文案相同。
+
+**门禁（最终树）。**
+
+| 门 | 结果 |
+| --- | --- |
+| `selfhost/check-all.sh` | `check-all: OK (8 hard gates green)`；`EXIT=0` |
+| gate 1 `test/run.sh` | `test/run: 4 passed, 0 failed` |
+| gate 8 `check-ast.sh` | ``1803 passed, 0 failed, 6 skipped`` |
+| 3 轮不动点 | `fixpoint: 3 rounds byte-identical` |
+| gate 9 warnings | `check-warnings: 630 ok, 0 failed` |
+| gate 10 semantics | `check-semantics: OK (24 assertions)` |
+| gate 11 docs | `check-docs: OK (48 diagnostic code(s))` |
+| gate 12 goldens | `check-goldens-ast: 25/25`（`CT_C_BOUNDARY=allow`，语料包的既有边界） |
+| gate 13 seed | `check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| p88 | `p88metrics: 9 passed, 0 failed`；`emitted_after` 101705 -> 101870 |
+| `test/ir/run.sh` | `ir: OK (85 corpus byte-identical, …, selfhost=1)` |
+| `g1` / `g6` / `g8` | 全 OK（`g6` 的 `open=1` 仍是本卡，DEV 不改 `status`） |
+
+**边界。** 仍是“直接 `String` 字段”的聚合体（`sb_owning_struct_type` 口径）；
+`Vec` / 其它 owning 嵌套字段的聚合体（REV O1）不在本卡守卫内。非局部整结构
+`return` 选择硬错而不是自动 retain：编译器没有为普通聚合体生成 whole-value
+`retain` / `release` 对，逐字段复制或从调用结果返回是唯一安全的可执行替代。
+局部 `return a` 保持 move（REV §4.1 `p_local_return` 的 ASan-clean / `live=0`
+证据），不误伤。内置 `Vec` / `Map` 实例体的元素 glue 整段豁免（`get` / `pop`
+的按值借用是容器协议）；用户泛型实例不豁免。不改用户别名规则，不改
+`D-013` / `D-015`，不改版本号、不打 tag。
