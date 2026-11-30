@@ -1,0 +1,21 @@
+/* LANG-36 F3 negative: a unit that instantiates `Vec` must not switch the
+   whole-struct guard off for the rest of the unit. `N b = a;` after a
+   `Vec<N>` instance is still the shallow copy E-LANG-001 refuses. Before the
+   fix the built-in container's instance name leaked out of the instance body
+   (`self->ginst`) and this file built clean, then freed `a.s` twice (ASan
+   heap-use-after-free). */
+
+struct N { String s; }
+
+int main(void)
+{
+    Vec<N> v = {};
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    printf("%d\n", b.s.len());
+    b.s.release();
+    a.s.release();
+    v.release();
+    return 0;
+}

@@ -1,0 +1,41 @@
+/* LANG-36 F3 positive: the built-in container body itself stays exempt (the
+   element glue moves `T` / `K` / `V` values), and a unit that uses `Vec` still
+   accepts the replacements the guard documents: a call result, a brace list
+   and an explicit field copy. ASan clean, live count back to baseline. */
+
+struct N { String s; }
+
+N make(void)
+{
+    N n = {};
+    n.s = str_dup("x");
+    return n;
+}
+
+N copy_fields(N a)
+{
+    N n = {};
+    n.s = a.s.copy();
+    return n;
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    Vec<N> v = {};
+    N a = make();
+    N b = make();
+    N c = {};
+    c.s = a.s.copy();
+    N d = copy_fields(b);
+    v.push(a);
+    printf("%d %d %d %d %d\n", v.len(), b.s.len(), c.s.len(), d.s.len(),
+           a.s.len());
+    b.s.release();
+    c.s.release();
+    d.s.release();
+    v.release();
+    a.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

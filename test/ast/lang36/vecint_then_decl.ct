@@ -1,0 +1,17 @@
+/* LANG-36 F3 negative: the leak keys on the instance spelling only, so even a
+   non-owning `Vec<int>` switches the guard off. */
+
+struct N { String s; }
+
+int main(void)
+{
+    Vec<int> v = {};
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    printf("%d\n", b.s.len());
+    b.s.release();
+    a.s.release();
+    v.release();
+    return 0;
+}

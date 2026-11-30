@@ -1,0 +1,21 @@
+/* LANG-36 F3 negative: an earlier `Vec<N>` instance in the same unit must not
+   exempt a later function's `return a;` from the non-local place guard. */
+
+struct N { String s; }
+
+N pass_through(N a)
+{
+    Vec<N> v = {};
+    v.release();
+    return a;
+}
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    N b = pass_through(a);
+    b.s.release();
+    a.s.release();
+    return 0;
+}

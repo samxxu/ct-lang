@@ -1,0 +1,16 @@
+/* LANG-36 F3 negative: the `Map` instance name leaks the same way. */
+
+struct N { String s; }
+
+int main(void)
+{
+    Map<int, N> m = {};
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    printf("%d\n", b.s.len());
+    b.s.release();
+    a.s.release();
+    m.release();
+    return 0;
+}

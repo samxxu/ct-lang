@@ -1,0 +1,22 @@
+/* LANG-36 F3 negative: the member / deref target guard must survive a `Vec`
+   instance in the same unit. */
+
+struct N { String s; }
+
+void store(N a, N *out)
+{
+    Vec<N> v = {};
+    v.release();
+    *out = a;
+}
+
+int main(void)
+{
+    N a = {};
+    a.s = str_dup("x");
+    N o = {};
+    store(a, &o);
+    o.s.release();
+    a.s.release();
+    return 0;
+}

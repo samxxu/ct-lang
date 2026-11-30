@@ -1,0 +1,10 @@
+/* LANG-36 F3 negative (multi-unit): the importing unit must not inherit the
+   container instance its dependency's `Vec` left behind. */
+
+namespace lib;
+
+pub void touch(void)
+{
+    Vec<int> v = {};
+    v.release();
+}

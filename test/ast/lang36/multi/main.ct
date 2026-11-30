@@ -1,0 +1,19 @@
+/* LANG-36 F3 negative (multi-unit): `lib` uses a `Vec` internally, so its
+   instance body is emitted before this unit; the alias below is still a
+   shallow copy E-LANG-001 refuses. */
+
+import lib::lib;
+
+struct N { String s; }
+
+int main(void)
+{
+    lib::touch();
+    N a = {};
+    a.s = str_dup("x");
+    N b = a;
+    printf("%d\n", b.s.len());
+    b.s.release();
+    a.s.release();
+    return 0;
+}

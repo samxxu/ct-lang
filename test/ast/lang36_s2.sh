@@ -26,6 +26,14 @@
 # `String.copy()`, a local / call-result return, and a member / deref target
 # written from a call result -- runs clean under AddressSanitizer.
 #
+# LANG-36 S2 / F3: a built-in container instance body is the only place the
+# element-move exemption may apply. The instance name used to leak out of the
+# body (`self->ginst` was never restored), so every later function in the same
+# unit -- and every later unit -- skipped the declaration / assignment /
+# return guards. `Vec<N>`, `Map<int, N>`, `Vec<int>` and a dependency that uses
+# a `Vec` internally are all covered below; a unit that uses `Vec` plus only
+# the documented replacements stays ASan-clean (`vec_then_ok`).
+#
 # Usage: bash test/ast/lang36_s2.sh <ct-ast>
 set -u
 CT=${1:?usage: lang36_s2.sh <ct-ast>}
@@ -104,6 +112,49 @@ neg_case param_assign_copy "explicit alias from a parameter" \
 neg_case param_for_copy "for initialiser from a parameter" \
     "whole-struct declaration initialiser would shallow-copy" E-LANG-001
 
+# F3: a container instantiation earlier in the unit must not exempt the
+# declaration / assignment / return guards.
+neg_case vec_then_decl "declaration after a Vec instance" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+neg_case vec_then_assign "assignment after a Vec instance" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case vec_then_return "return after a Vec instance" \
+    "whole-struct return would shallow-copy" E-LANG-001
+neg_case vec_then_target "deref target after a Vec instance" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case map_then_decl "declaration after a Map instance" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+neg_case vecint_then_decl "declaration after a non-owning Vec<int>" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+
+# F3: the leak also crossed the unit boundary. Compile mode has no `import`,
+# so this shape is build-only.
+neg_multi_case() {
+    name=$1
+    what=$2
+    pattern=$3
+    code=$4
+    mkdir -p "$tmp/nb_$name"
+    if ( cd "$tmp/nb_$name" && "$CT" build --diag-codes -I "$root/$fx/multi" \
+            "$root/$fx/multi/main.ct" -o "$tmp/neg_$name" ) \
+            >"$tmp/neg_$name.log" 2>&1; then
+        bad "$name ($what)" "the build succeeded; a hard error is required"
+        return
+    fi
+    if ! grep -qF -- "$pattern" "$tmp/neg_$name.log"; then
+        bad "$name ($what)" "missing diagnostic '$pattern': $(head -2 "$tmp/neg_$name.log")"
+        return
+    fi
+    if [ -n "$code" ] && ! grep -qF -- "[$code]" "$tmp/neg_$name.log"; then
+        bad "$name ($what)" "--diag-codes did not report [$code]"
+        return
+    fi
+    ok
+    echo "  ok    lang36/$name rejected"
+}
+neg_multi_case multi_container "declaration after an importing dependency's Vec" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+
 # F2: the return / assignment-expression / non-local-target forms.
 neg_case ret_param_copy "bare return of a parameter" \
     "whole-struct return would shallow-copy" E-LANG-001
@@ -175,6 +226,7 @@ positive_case decl_ok
 positive_case param_ok
 positive_case ret_ok
 positive_case target_ok
+positive_case vec_then_ok
 
 echo "lang36_s2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

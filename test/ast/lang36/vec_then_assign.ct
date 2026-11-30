@@ -1,0 +1,17 @@
+/* LANG-36 F3 negative: same leak on the assignment form. */
+
+struct N { String s; }
+
+int main(void)
+{
+    Vec<N> v = {};
+    N a = {};
+    a.s = str_dup("x");
+    N b = {};
+    b = a;
+    printf("%d\n", b.s.len());
+    b.s.release();
+    a.s.release();
+    v.release();
+    return 0;
+}
