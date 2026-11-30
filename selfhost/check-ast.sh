@@ -1297,6 +1297,16 @@ else
     bad "lang39/trailing \$" "$(cat "$work/lang39.out" "$work/lang39.err" | head -12)"
 fi
 
+# LANG-40 (REQ-STRVIEW): an argument-position `String` / string literal reaches
+# a `Str` formal as the zero-copy borrowed view, on the free call, the bounded
+# template, the trait and the static-recipe paths. The negatives (`Str` ->
+# `String`, `String` -> `char *`, UTF-16, `out`, the variadic tail) do not move.
+if bash test/ast/lang40_strview.sh "$work/ct-ast" >"$work/lang40.out" 2>"$work/lang40.err"; then
+    ok "lang40/Str view at argument position"
+else
+    bad "lang40/Str view" "$(cat "$work/lang40.out" "$work/lang40.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
