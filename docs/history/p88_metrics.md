@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101884 io_cap=2048
+     emitted_before=48223 emitted_after=101942 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -341,6 +341,11 @@
       `impl_emit_method` 在方法结束时恢复 ginst / gtname / gtntparam，
       `emit_unit_body` 入口清零；Emitter.h.ct 1610 -> 1611，发射 C
       101870 -> 101884 行（+14，仅编译器自身源码），切片清单仍为 76)
+     (LANG-36 F4 后复测：三个整结构守卫的右值 place 判定改为递归（条件表达式
+      取两臂、逗号表达式取末项、cast 取操作数），AST 的 `sb_rhs_place` /
+      `sb_ret_place_unsafe` 与 LIR 的 `lw_tir_rhs_place` 同口径；发射 C
+      101884 -> 101942 行（+58，仅编译器自身源码 `EmitExpr.h.ct` /
+      `Lower.h.ct`），Emitter.h.ct 仍 1611，切片清单仍为 76)
 -->
 
 ## 1 切片清单

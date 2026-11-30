@@ -466,6 +466,7 @@ static int lw_spelling_view(const char *);
 static int lw_ret_is_fresh(struct backend_lir_Lower *, int);
 static int lw_sb_find(struct backend_lir_Lower *, const char *);
 static int lw_tir_is_place(struct backend_tir_ct_texpr *);
+static int lw_tir_rhs_place(struct backend_lir_Lower *, struct backend_tir_ct_texpr *);
 static int lw_owning_struct_place(struct backend_lir_Lower *, const char *, int);
 static int lw_internal_name(const char *);
 static int lw_container_body(struct backend_lir_Lower *);
@@ -3540,6 +3541,30 @@ static int lw_tir_is_place(struct backend_tir_ct_texpr * t) {
             return 0;
     }
 }
+static int lw_tir_rhs_place(struct backend_lir_Lower * w, struct backend_tir_ct_texpr * t) {
+    if ((!t)) {
+        return 0;
+    }
+    switch (t->kind) {
+        case TK_CAST:
+            if (t->nkids < 1) {
+                return 0;
+            }
+            return lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[0] - 1)]));
+        case TK_TERNARY:
+            if (t->nkids < 3) {
+                return 0;
+            }
+            return (lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[1] - 1)])) || lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[2] - 1)])));
+        case TK_BINARY:
+            if (((t->op == LB_COMMA) && (t->nkids >= 2))) {
+                return lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[(t->nkids - 1)] - 1)]));
+            }
+            return lw_tir_is_place(t);
+        default:
+            return lw_tir_is_place(t);
+    }
+}
 static int lw_owning_struct_place(struct backend_lir_Lower * w, const char * sp, int te) {
     if (lw_container_body(w)) {
         return 0;
@@ -3550,7 +3575,7 @@ static int lw_owning_struct_place(struct backend_lir_Lower * w, const char * sp,
     if (((te <= 0) || (te > w->m->nexprs))) {
         return 0;
     }
-    return lw_tir_is_place((&w->m->exprs[(te - 1)]));
+    return lw_tir_rhs_place(w, (&w->m->exprs[(te - 1)]));
 }
 static int lw_internal_name(const char * n) {
     return (n && (strncmp(n, "__ct_", 5) == 0));
@@ -3579,6 +3604,15 @@ static int lw_ret_unsafe_place(struct backend_lir_Lower * w, int te) {
     t = (&w->m->exprs[(te - 1)]);
     if (((t->kind == TK_CAST) && (t->nkids >= 1))) {
         return lw_ret_unsafe_place(w, t->kids[0]);
+    }
+    if (t->kind == TK_TERNARY) {
+        if (t->nkids < 3) {
+            return 0;
+        }
+        return (lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[1] - 1)])) || lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[2] - 1)])));
+    }
+    if ((((t->kind == TK_BINARY) && (t->op == LB_COMMA)) && (t->nkids >= 2))) {
+        return lw_tir_rhs_place(w, (&w->m->exprs[(t->kids[(t->nkids - 1)] - 1)]));
     }
     switch (t->kind) {
         case TK_NAME_LOCAL:

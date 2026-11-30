@@ -3086,6 +3086,31 @@ static int lw_tir_is_place(struct ct_texpr *t)
     }
 }
 
+/* LANG-36 F4: the value a conditional / comma right-hand side supplies comes
+   from one of its operands -- a ternary from either arm, a comma list from its
+   last operand, a cast from its operand. Mirrors the emitter's `sb_rhs_place`
+   so the LIR fallback and the AST guard refuse the same shapes. */
+static int lw_tir_rhs_place(struct Lower *w, struct ct_texpr *t)
+{
+    if (!t) return 0;
+    switch (t->kind) {
+        case TK_CAST:
+            if (t->nkids < 1) return 0;
+            return lw_tir_rhs_place(w, &w->m->exprs[t->kids[0] - 1]);
+        case TK_TERNARY:
+            if (t->nkids < 3) return 0;
+            return lw_tir_rhs_place(w, &w->m->exprs[t->kids[1] - 1])
+                || lw_tir_rhs_place(w, &w->m->exprs[t->kids[2] - 1]);
+        case TK_BINARY:
+            if (t->op == LB_COMMA && t->nkids >= 2)
+                return lw_tir_rhs_place(w,
+                        &w->m->exprs[t->kids[t->nkids - 1] - 1]);
+            return lw_tir_is_place(t);
+        default:
+            return lw_tir_is_place(t);
+    }
+}
+
 /* LANG-36 F1: `sp` is a by-value aggregate with a directly owning field and
    `te` is a stored place. Declaring or assigning a whole value from that place
    is the shallow copy the AST writer refuses with E-LANG-001
@@ -3100,7 +3125,7 @@ static int lw_owning_struct_place(struct Lower *w, const char *sp, int te)
     if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
         return 0;
     if (te <= 0 || te > w->m->nexprs) return 0;
-    return lw_tir_is_place(&w->m->exprs[te - 1]);
+    return lw_tir_rhs_place(w, &w->m->exprs[te - 1]);
 }
 
 /* LANG-36 F2: a compiler-generated assignment row (`__ct_mres` and the other
@@ -3143,6 +3168,17 @@ static int lw_ret_unsafe_place(struct Lower *w, int te)
     t = &w->m->exprs[te - 1];
     if (t->kind == TK_CAST && t->nkids >= 1)
         return lw_ret_unsafe_place(w, t->kids[0]);
+    /* LANG-36 F4: a conditional / comma return supplies one of its operands.
+       A local arm is not the documented move (the scope release still runs),
+       so every place arm is unsafe, exactly as in `sb_ret_place_unsafe`. */
+    if (t->kind == TK_TERNARY) {
+        if (t->nkids < 3) return 0;
+        return lw_tir_rhs_place(w, &w->m->exprs[t->kids[1] - 1])
+            || lw_tir_rhs_place(w, &w->m->exprs[t->kids[2] - 1]);
+    }
+    if (t->kind == TK_BINARY && t->op == LB_COMMA && t->nkids >= 2)
+        return lw_tir_rhs_place(w,
+                &w->m->exprs[t->kids[t->nkids - 1] - 1]);
     switch (t->kind) {
         case TK_NAME_LOCAL:
             if (lw_internal_name(t->text)) return 0;

@@ -422,6 +422,8 @@ int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *)
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
 static int em_cast_target_non_scalar(const char *);
+static int sb_rhs_place(struct backend_emit_Emitter *, int);
+static int sb_ret_place_unsafe(struct backend_emit_Emitter *, int);
 struct backend_emit_StrRetain backend_emit_g_sb;
 static int backend_emit_g_oc_bypass_node = (-1);
 int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
@@ -7215,11 +7217,27 @@ int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const 
 int backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
     return (self->cbody != 0);
 }
+static int sb_rhs_place(struct backend_emit_Emitter * self, int n) {
+    int k;
+    if (n < 0) {
+        return 0;
+    }
+    k = self->arena->nodes[n].kind;
+    if (k == N_CAST) {
+        return sb_rhs_place(self, self->arena->nodes[n].a);
+    }
+    if (k == N_TERN) {
+        return (sb_rhs_place(self, self->arena->nodes[n].b) || sb_rhs_place(self, self->arena->nodes[n].c));
+    }
+    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA))) {
+        return sb_rhs_place(self, self->arena->nodes[n].b);
+    }
+    return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
+}
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int lhs;
     int rhs;
-    int rk;
     if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0))) {
         return 0;
     }
@@ -7259,8 +7277,7 @@ int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int 
     if (rhs < 0) {
         return 0;
     }
-    rk = self->arena->nodes[rhs].kind;
-    if (((((((rk != N_VAR) && (rk != N_MEMBER)) && (rk != N_ARROW)) && (rk != N_INDEX)) && (rk != N_DEREF)) && (rk != N_SLICE_INDEX))) {
+    if ((!sb_rhs_place(self, rhs))) {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct assignment would shallow-copy its owning String field;"" copy each owning field explicitly (for example dst.s = src.s.copy())");
@@ -7268,7 +7285,6 @@ int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int 
 int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int init;
-    int rk;
     if (self->arena->nodes[n].kind != N_DECL) {
         return 0;
     }
@@ -7295,17 +7311,49 @@ int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n)
     if (init < 0) {
         return 0;
     }
-    rk = self->arena->nodes[init].kind;
-    if (((((((rk != N_VAR) && (rk != N_MEMBER)) && (rk != N_ARROW)) && (rk != N_INDEX)) && (rk != N_DEREF)) && (rk != N_SLICE_INDEX))) {
+    if ((!sb_rhs_place(self, init))) {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct declaration initialiser would shallow-copy its owning String field;"" initialise it from a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
+static int sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
+    int k;
+    int vi;
+    if (n < 0) {
+        return 0;
+    }
+    k = self->arena->nodes[n].kind;
+    if (k == N_CAST) {
+        return sb_ret_place_unsafe(self, self->arena->nodes[n].a);
+    }
+    if (k == N_TERN) {
+        return (sb_rhs_place(self, self->arena->nodes[n].b) || sb_rhs_place(self, self->arena->nodes[n].c));
+    }
+    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA))) {
+        return sb_rhs_place(self, self->arena->nodes[n].b);
+    }
+    if (k == N_VAR) {
+        vi = backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
+        if (vi >= 0) {
+            if (((!backend_emit_g_sb.lparam[vi]) && (!backend_emit_g_sb.lstatic[vi]))) {
+                return 0;
+            }
+            return 1;
+        }
+        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+        if (vi < 0) {
+            return 0;
+        }
+        if (((((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_fnparam) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_param)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_global)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_static))) {
+            return 0;
+        }
+        return 1;
+    }
+    return (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_DEREF)) || (k == N_INDEX)) || (k == N_SLICE_INDEX));
+}
 int backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int rhs;
-    int rk;
-    int vi;
     if (self->arena->nodes[n].kind != N_RET) {
         return 0;
     }
@@ -7320,32 +7368,8 @@ int backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int 
         return 0;
     }
     rhs = self->arena->nodes[n].a;
-    rk = self->arena->nodes[rhs].kind;
-    if (((rk == N_CAST) && (self->arena->nodes[rhs].a >= 0))) {
-        rhs = self->arena->nodes[rhs].a;
-        rk = self->arena->nodes[rhs].kind;
-    }
-    if (rk == N_VAR) {
-        vi = backend_emit_sb_lfind(self, self->arena->nodes[rhs].text2);
-        if (vi >= 0) {
-            if (((!backend_emit_g_sb.lparam[vi]) && (!backend_emit_g_sb.lstatic[vi]))) {
-                return 0;
-            }
-        }
-        else {
-            vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[rhs].text2);
-            if (vi < 0) {
-                return 0;
-            }
-            if (((((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_fnparam) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_param)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_global)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_static))) {
-                return 0;
-            }
-        }
-    }
-    else {
-        if ((((((rk != N_MEMBER) && (rk != N_ARROW)) && (rk != N_DEREF)) && (rk != N_INDEX)) && (rk != N_SLICE_INDEX))) {
-            return 0;
-        }
+    if ((!sb_ret_place_unsafe(self, rhs))) {
+        return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct return would shallow-copy its owning String field;"" return a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
