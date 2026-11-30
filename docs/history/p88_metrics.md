@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101942 io_cap=2048
+     emitted_before=48223 emitted_after=102138 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -655,3 +655,18 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   模板的 `ct build` 因此能过 cc。发射 C 101,378 → **101,379**（+1：一行登记
   语句；注释不发射）；`Emitter.h.ct` 行数不变（1,587），76 切片不变；82 语料
   无模板字面量，生成 C 不变，seed 两轮逐字节。
+
+- **LANG-37 + LANG-38（`.format()` 唯一入口 + `Str.concat` 命名退场，2026-11-30）
+  后的 live 校准**：`Expr.h.ct` 新增 `.format()` 载体、`tmpl_fmt_item` /
+  `tmpl_alloc_call` 与 `TMPL_FMT_*` 标签，`print` / `println` 的模板触发与
+  raw 初始化器 D035-3b 扫描退役；`EmitExpr.h.ct` 新增 `emit_format`（GNU
+  statement expression：`ct_str_alloc` + `ct_str_append*`），`EmitHoist` /
+  `ExprStaticType` / `TypeCheck` / `Lower` 各加一条 `.format()` 分支与
+  `has_stmt_expr` AST-body 回退；`lib/core/Str.shim.h` 新增 append / write /
+  stdout / stderr 内核；`lib/core/String.h.ct` 增 `Str.concat` / `String.concat`
+  / `print_to` / `println_to`，删 `str_dup` / `str_dup_len` / `str_concat`。
+  发射 C 101,379 → **102,138**（+759：新 helper、shim 与 String 单元方法体；
+  两个发射点把生成的 `str_dup_len(` 改为 `ct_str_alloc(`）；`Emitter.h.ct`
+  行数不变，76 切片不变（`emit_format` 不在 `em_*` 切片清单）。`p85` 语料
+  重钉：37 个使用 `String` 的 examples 逐字节变化（`str_dup_len` → `ct_str_alloc`
+  与 String 单元方法体），其余不变；seed 两轮逐字节。

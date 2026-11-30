@@ -229,6 +229,7 @@ struct backend_emit_EmitExpr_vtbl {
     int (*emit_inline)(void *, int);
     int (*emit_expr)(void *, int);
     int (*emit_outconv)(void *, int);
+    int (*emit_format)(void *, int);
     int (*emit_type_name)(void *, const char *, const char *);
     int (*emit_type_name_dims)(void *, const char *, const char *, const char *);
     int (*emit_ref_arg)(void *, int);

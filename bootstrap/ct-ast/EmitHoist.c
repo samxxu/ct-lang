@@ -380,6 +380,9 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, in
                     ok = 1;
                 }
             }
+            if (((((!ok) && (_self->arena->nodes[root].kind == N_BLOCK)) && _self->arena->nodes[root].text4) && (strcmp(_self->arena->nodes[root].text4, "__ct_template_format") == 0))) {
+                ok = 1;
+            }
             if (((((!ok) && (_self->arena->nodes[root].kind == N_MCALL)) && (_self->arena->nodes[root].aux != 5)) && (_self->arena->nodes[root].aux != 6))) {
                 int rd = 0;
                 if (((backend_emit_hoist_ctype(root, bt, TEXT_LIMIT, (&rd)) && (rd == 0)) && backend_emit_materializable_ctype(bt))) {

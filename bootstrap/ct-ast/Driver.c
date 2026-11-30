@@ -1271,6 +1271,8 @@ static const char * src_skip_ws_com(const char * p) {
     }
 }
 static int src_recv_after(const char * p) {
+    const char * w;
+    size_t wn;
     p = src_skip_ws_com(p);
     if ((*p) != '.') {
         return 0;
@@ -1279,15 +1281,24 @@ static int src_recv_after(const char * p) {
     if ((!src_id0((*p)))) {
         return 0;
     }
+    w = p;
     while (src_idc((*p))) {
         p++;
     }
+    wn = (size_t)((p - w));
     p = src_skip_ws_com(p);
-    return ((*p) == '(');
+    if ((*p) != '(') {
+        return 0;
+    }
+    if (((wn == 6) && (strncmp(w, "format", 6) == 0))) {
+        return 3;
+    }
+    return 1;
 }
 static int src_has_str_recv(const char * s) {
     const char * p = s;
     int last = 0;
+    int hit = 0;
     int scall[16];
     int ssig[16];
     int slit[16];
@@ -1340,9 +1351,7 @@ static int src_has_str_recv(const char * s) {
             if (sp) {
                 slit[(sp - 1)] = ((++ssig[(sp - 1)] == 1) ? 1 : 0);
             }
-            if (src_recv_after(p)) {
-                return 1;
-            }
+            hit |= src_recv_after(p);
             last = 1;
             continue;
         }
@@ -1397,8 +1406,8 @@ static int src_has_str_recv(const char * s) {
                 sig = ssig[(sp - 1)];
                 sp--;
                 ok = (((!call) && lit) && (sig == 1));
-                if ((ok && src_recv_after(p))) {
-                    return 1;
+                if (ok) {
+                    hit |= src_recv_after(p);
                 }
                 if (sp > 0) {
                     ssig[(sp - 1)]++;
@@ -1421,7 +1430,7 @@ static int src_has_str_recv(const char * s) {
         p++;
         last = 0;
     }
-    return 0;
+    return hit;
 }
 static int src_has_new_expr(const char * s) {
     const char * p = s;
@@ -1610,7 +1619,7 @@ static int layer_wanted(const char * src, int bi) {
         return 1;
     }
     if (bi == 0) {
-        return (((((((src_has_word(src, "Vec") || src_has_word(src, "Map")) || src_has_word(src, "Str")) || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "u16_"));
+        return (((((((((src_has_word(src, "Vec") || src_has_word(src, "Map")) || src_has_word(src, "Str")) || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "ct_str_")) || src_has_prefix(src, "u16_")) || ((src_has_str_recv(src) & 2) != 0));
     }
     if (bi == 1) {
         return src_has_word(src, "Option");
@@ -1619,10 +1628,10 @@ static int layer_wanted(const char * src, int bi) {
         return src_has_word(src, "Result");
     }
     if (bi == 3) {
-        return ((((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "u16_")) || src_has_str_recv(src));
+        return (((((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "ct_str_")) || src_has_prefix(src, "u16_")) || (src_has_str_recv(src) != 0));
     }
     if (bi == 4) {
-        return (((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "u16_"));
+        return (((((((src_has_word(src, "Str") || src_has_word(src, "String")) || src_has_word(src, "U16String")) || src_has_word(src, "U16Str")) || src_has_prefix(src, "str_")) || src_has_prefix(src, "ct_str_")) || src_has_prefix(src, "u16_")) || ((src_has_str_recv(src) & 2) != 0));
     }
     if (((bi == 5) || (bi == 6))) {
         return ((src_has_word(src, "U16String") || src_has_word(src, "U16Str")) || src_has_prefix(src, "u16_"));

@@ -893,6 +893,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     _self->units[u].node_start = 0;
     _self->units[u].node_end = 0;
     _self->units[u].has_outconv = 0;
+    _self->units[u].has_stmt_expr = 0;
     _self->units[u].has_anon_typedef = 0;
     _self->units[u].digest = 0;
     _self->units[u].ns = runtime_text_ct_intern("");
@@ -1215,9 +1216,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
         int oc0 = _self->arena->noutconv;
         int nn;
         _self->p->sup->builtin_map_used = 0;
+        _self->p->sup->has_stmt_expr = 0;
         _self->units[u].builtin_map_used = 0;
         _self->units[u].prog = frontend_parse_ct_parse_program();
         _self->units[u].builtin_map_used = _self->p->sup->builtin_map_used;
+        _self->units[u].has_stmt_expr = _self->p->sup->has_stmt_expr;
         _self->units[u].has_outconv = ((_self->arena->noutconv > oc0) ? 1 : 0);
         for (nn = _self->units[u].node_start; nn < _self->arena->nnode; nn++) {
             if ((((_self->arena->nodes[nn].kind == N_STRUCT) && (_self->arena->nodes[nn].aux != 0)) && ((!_self->arena->nodes[nn].text) || (!_self->arena->nodes[nn].text[0])))) {

@@ -250,7 +250,6 @@ static int impl_declares(struct frontend_parse_Parser *, int, const char *);
 static int check_generic_bounds(struct frontend_parse_Parser *);
 static int check_struct_bounds(struct frontend_parse_Parser *);
 static int check_trait_bounds(struct frontend_parse_Parser *);
-static int tmpl_raw_skip_ws(const char *, int);
 static int tmpl_raw_receiver(const char *, int);
 static int tmpl_raw_scan(struct frontend_parse_Parser *, int);
 static int check_tmpl_value_positions(struct frontend_parse_Parser *);
@@ -6024,50 +6023,10 @@ static int check_trait_bounds(struct frontend_parse_Parser * self) {
     }
     return ((tool_diag_ct_diag_nsem() > base) ? (-1) : 0);
 }
-static int tmpl_raw_skip_ws(const char * raw, int j) {
-    for (; ; ) {
-        while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\r')) || (raw[j] == '\n'))) {
-            j++;
-        }
-        if (((raw[j] == '/') && (raw[(j + 1)] == '*'))) {
-            j += 2;
-            while ((raw[j] && (!((raw[j] == '*') && (raw[(j + 1)] == '/'))))) {
-                j++;
-            }
-            if (raw[j]) {
-                j += 2;
-            }
-            continue;
-        }
-        if (((raw[j] == '/') && (raw[(j + 1)] == '/'))) {
-            while ((raw[j] && (raw[j] != '\n'))) {
-                j++;
-            }
-            continue;
-        }
-        return j;
-    }
-}
 static int tmpl_raw_receiver(const char * raw, int j) {
-    j = tmpl_raw_skip_ws(raw, j);
-    if (raw[j] != '.') {
-        return 0;
-    }
-    j++;
-    j = tmpl_raw_skip_ws(raw, j);
-    if (strncmp((raw + j), "println", 7) == 0) {
-        j += 7;
-    }
-    else {
-        if (strncmp((raw + j), "print", 5) == 0) {
-            j += 5;
-        }
-        else {
-            return 0;
-        }
-    }
-    j = tmpl_raw_skip_ws(raw, j);
-    return (raw[j] == '(');
+    (void)(raw);
+    (void)(j);
+    return 0;
 }
 static int tmpl_raw_scan(struct frontend_parse_Parser * self, int n) {
     const char * raw;

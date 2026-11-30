@@ -109,6 +109,13 @@
 #define U_NOT 2
 #define U_BNOT 3
 #define CT_EXPR_CLOSURE_HINT "tier 1: trait Op { int call(int x); } struct A { int n; } use Op; impl Op for A { int call(int x) { return x + self->n; } }"
+#define TMPL_FMT_LIT  0
+#define TMPL_FMT_STR  1
+#define TMPL_FMT_STG  2
+#define TMPL_FMT_CSTR 3
+#define TMPL_FMT_INT  4
+#define TMPL_FMT_LONG 5
+#define TMPL_FMT_BOOL 6
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -280,7 +287,6 @@ static int r2_charptr_candidate(struct frontend_parse_Expr *, const char *);
 static void vararg_warn(struct frontend_parse_Expr *, const char *);
 static int vararg_closure_tail(struct frontend_parse_Expr *, int, int, int, int);
 static int tmpl_is_carrier(struct frontend_parse_Expr *, int);
-static int tmpl_literal_has_brace(struct frontend_parse_Expr *, int);
 static int member_recv_check(struct frontend_parse_Expr *, int, const char *, int, int);
 static int tmpl_path_dot(char * *, int *);
 static int tmpl_bad(struct frontend_parse_Expr *, int, int, const char *);
@@ -292,10 +298,12 @@ static int tmpl_raw_call(struct frontend_parse_Expr *, int, int, int, int, int);
 static int tmpl_placeholder_raw(struct frontend_parse_Expr *, int, int, int);
 static int tmpl_printf(struct frontend_parse_Expr *, int, const char *, const char *, int, int);
 static int tmpl_append(struct frontend_parse_Expr *, int, int *, int);
-static int tmpl_flush_seg(struct frontend_parse_Expr *, int, int *, char *, int, int);
+static int tmpl_flush_seg(struct frontend_parse_Expr *, int, int *, char *, int, int, int);
 static int tmpl_flush_newline(struct frontend_parse_Expr *, int, int *, int, int);
 static const char * tmpl_type_key(const char *);
-static int tmpl_emit_placeholder(struct frontend_parse_Expr *, int, int *, int, const char *, int, int);
+static int tmpl_fmt_item(struct frontend_parse_Expr *, int, int *, int, int, int, int, int);
+static int tmpl_alloc_call(struct frontend_parse_Expr *, int, int, int);
+static int tmpl_emit_placeholder(struct frontend_parse_Expr *, int, int *, int, const char *, int, int, int);
 static int bind_conv_explicit(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_conv_explicit_to(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_outconv_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, const char *, int, int);
@@ -327,6 +335,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
     int rootn;
     int err;
     int ri;
+    int fmt;
     const char * method;
     char * flat;
     char * seg;
@@ -343,6 +352,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
     method = _self->arena->nodes[tn].text2;
     line = _self->arena->nodes[tn].line;
     col = _self->arena->nodes[tn].num;
+    fmt = (_self->arena->nodes[tn].aux == 1);
     flat = tmpl_flat_text(_self, lit);
     if ((!flat)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "internal: a template literal lost its spelling");
@@ -354,6 +364,22 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
     }
     _self->arena->nodes[blk].line = line;
     _self->arena->nodes[blk].num = col;
+    if (fmt) {
+        _self->arena->nodes[blk].aux = 1;
+        _self->arena->nodes[blk].text = runtime_text_ct_intern("struct String");
+        if ((!_self->arena->nodes[blk].text)) {
+            free(flat);
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        }
+        _self->arena->nodes[blk].text4 = runtime_text_ct_intern("__ct_template_format");
+        if ((!_self->arena->nodes[blk].text4)) {
+            free(flat);
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        }
+        _self->arena->nodes[blk].b = (-1);
+        _self->sup->builtin_map_used = 1;
+        _self->sup->has_stmt_expr = 1;
+    }
     tail = (-1);
     seg = 0;
     name = 0;
@@ -404,7 +430,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
                 i += 2;
                 continue;
             }
-            if (tmpl_flush_seg(_self, blk, (&tail), seg, line, col) != 0) {
+            if (tmpl_flush_seg(_self, blk, (&tail), seg, line, col, fmt) != 0) {
                 err = 1;
                 break;
             }
@@ -533,7 +559,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
                 break;
             }
             i++;
-            if (tmpl_emit_placeholder(_self, blk, (&tail), e, path, line, col) != 0) {
+            if (tmpl_emit_placeholder(_self, blk, (&tail), e, path, line, col, fmt) != 0) {
                 err = 1;
                 break;
             }
@@ -561,11 +587,35 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
         i++;
     }
     if ((!err)) {
-        if (tmpl_flush_seg(_self, blk, (&tail), seg, line, col) != 0) {
+        if (tmpl_flush_seg(_self, blk, (&tail), seg, line, col, fmt) != 0) {
             err = 1;
         }
     }
-    if (((!err) && (strcmp(method, "println") == 0))) {
+    if (((!err) && fmt)) {
+        int first = _self->arena->nodes[blk].a;
+        int lit0;
+        if (((first >= 0) && (_self->arena->nodes[first].aux == TMPL_FMT_LIT))) {
+            lit0 = _self->arena->nodes[first].a;
+            _self->arena->nodes[blk].a = _self->arena->nodes[first].next;
+            _self->arena->nodes[first].next = (-1);
+        }
+        else {
+            lit0 = tmpl_str_node(_self, "", 0, line, col);
+            if (lit0 < 0) {
+                err = 1;
+            }
+        }
+        if ((!err)) {
+            int alloc = tmpl_alloc_call(_self, lit0, line, col);
+            if (alloc < 0) {
+                err = 1;
+            }
+            else {
+                _self->arena->nodes[blk].b = alloc;
+            }
+        }
+    }
+    if ((((!err) && (!fmt)) && (strcmp(method, "println") == 0))) {
         if (tmpl_flush_newline(_self, blk, (&tail), line, col) != 0) {
             err = 1;
         }
@@ -2062,20 +2112,16 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                 if (args < 0) {
                     return (-1);
                 }
-                if (((((!arrow) && r2_plain_literal(_self, n)) && ((strcmp(fname, "print") == 0) || (strcmp(fname, "println") == 0))) && tmpl_literal_has_brace(_self, n))) {
+                if ((((!arrow) && r2_plain_literal(_self, n)) && (strcmp(fname, "format") == 0))) {
                     int tn;
                     int tline = _self->arena->nodes[n].line;
                     int tcol = ((_self->arena->nodes[n].attr > 0) ? _self->arena->nodes[n].attr : mcol);
                     if (args != 0) {
-                        tool_diag_ct_sem_error(tline, tcol, "a template literal takes no extra arguments; move the value into a '{...}' placeholder or bind the format string to a 'char *'", _self->sup->mem->path);
+                        tool_diag_ct_sem_error(tline, tcol, "format() takes no arguments; move the value into a '{...}' placeholder", _self->sup->mem->path);
                         return (-1);
                     }
-                    if (((_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, "Str") < 0) || (_self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(_self, "struct Str", "print") < 0))) {
-                        tool_diag_ct_sem_error(tline, tcol, "a template literal needs the built-in 'Str' view; it is not available in a freestanding build", _self->sup->mem->path);
-                        return (-1);
-                    }
-                    if (_self->assign_ok) {
-                        tool_diag_ct_sem_error(tline, tcol, "a template print is a statement and does not produce a value", _self->sup->mem->path);
+                    if (((_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, "Str") < 0) || (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, "String") < 0))) {
+                        tool_diag_ct_sem_error(tline, tcol, "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build", _self->sup->mem->path);
                         return (-1);
                     }
                     tn = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BLOCK);
@@ -2083,17 +2129,21 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                         return (-1);
                     }
                     _self->arena->nodes[tn].a = n;
+                    _self->arena->nodes[tn].aux = 1;
                     _self->arena->nodes[tn].text2 = runtime_text_ct_intern(fname);
                     if ((!_self->arena->nodes[tn].text2)) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
-                    _self->arena->nodes[tn].text4 = runtime_text_ct_intern("__ct_template_print");
+                    _self->arena->nodes[tn].text4 = runtime_text_ct_intern("__ct_template_format");
                     if ((!_self->arena->nodes[tn].text4)) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
                     _self->arena->nodes[tn].line = tline;
                     _self->arena->nodes[tn].num = tcol;
-                    n = tn;
+                    n = _self->__frontend_parse_exprops_vptr->template_expand(_self, tn);
+                    if (n < 0) {
+                        return (-1);
+                    }
                     continue;
                 }
                 r2str = 0;
@@ -5392,17 +5442,10 @@ static int tmpl_is_carrier(struct frontend_parse_Expr * self, int n) {
     if ((!self->arena->nodes[n].text4)) {
         return 0;
     }
-    return (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0);
-}
-static int tmpl_literal_has_brace(struct frontend_parse_Expr * self, int lit) {
-    const char * raw = self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[lit].num));
-    int k;
-    for (k = 0; raw[k]; k++) {
-        if (((raw[k] == '{') || (raw[k] == '}'))) {
-            return 1;
-        }
+    if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0) {
+        return 1;
     }
-    return 0;
+    return (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0);
 }
 static int member_recv_check(struct frontend_parse_Expr * self, int recv, const char * fname, int line, int col) {
     const char * frty = "";
@@ -5657,7 +5700,7 @@ static int tmpl_append(struct frontend_parse_Expr * self, int blk, int * tail, i
     (*tail) = s;
     return 0;
 }
-static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail, char * seg, int line, int col) {
+static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail, char * seg, int line, int col, int fmt) {
     int lit;
     int len;
     int m;
@@ -5671,6 +5714,9 @@ static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail
     len = tmpl_seg_len(self, lit, line, col);
     if (len < 0) {
         return (-1);
+    }
+    if (fmt) {
+        return tmpl_fmt_item(self, blk, tail, lit, len, TMPL_FMT_LIT, line, col);
     }
     m = tmpl_raw_call(self, len, lit, 0, line, col);
     if (m < 0) {
@@ -5713,7 +5759,58 @@ static const char * tmpl_type_key(const char * t) {
     }
     return frontend_type_type_key_text(p);
 }
-static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int * tail, int e, const char * path, int line, int col) {
+static int tmpl_fmt_item(struct frontend_parse_Expr * self, int blk, int * tail, int a, int b, int tag, int line, int col) {
+    int it = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_EXPR);
+    if (it < 0) {
+        return (-1);
+    }
+    self->arena->nodes[it].a = a;
+    self->arena->nodes[it].b = b;
+    self->arena->nodes[it].aux = tag;
+    self->arena->nodes[it].next = (-1);
+    self->arena->nodes[it].line = line;
+    self->arena->nodes[it].num = col;
+    if ((*tail) < 0) {
+        self->arena->nodes[blk].a = it;
+    }
+    else {
+        self->arena->nodes[(*tail)].next = it;
+    }
+    (*tail) = it;
+    return 0;
+}
+static int tmpl_alloc_call(struct frontend_parse_Expr * self, int lit, int line, int col) {
+    int lit2;
+    int len;
+    int call = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_CALL);
+    if (call < 0) {
+        return (-1);
+    }
+    lit2 = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_STR);
+    if (lit2 < 0) {
+        return (-1);
+    }
+    self->arena->nodes[lit2].num = self->arena->nodes[lit].num;
+    self->arena->nodes[lit2].aux = 0;
+    self->arena->nodes[lit2].line = line;
+    self->arena->nodes[lit2].attr = col;
+    len = tmpl_seg_len(self, lit2, line, col);
+    if (len < 0) {
+        return (-1);
+    }
+    self->arena->nodes[lit].next = len;
+    self->arena->nodes[call].a = lit;
+    self->arena->nodes[call].b = (-1);
+    self->arena->nodes[call].aux = 0;
+    self->arena->nodes[call].text2 = runtime_text_ct_intern("ct_str_alloc");
+    if ((!self->arena->nodes[call].text2)) {
+        return (-1);
+    }
+    self->arena->nodes[call].line = line;
+    self->arena->nodes[call].num = col;
+    return call;
+}
+static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int * tail, int e, const char * path, int line, int col, int fmt) {
     const char * tp = "";
     const char * key;
     int r;
@@ -5726,6 +5823,9 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     if (strcmp(key, "Str") == 0) {
+        if (fmt) {
+            return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_STR, line, col);
+        }
         r = tmpl_placeholder_raw(self, e, line, col);
     }
     else {
@@ -5734,22 +5834,37 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int
                 tool_diag_ct_sem_error(line, col, "a template literal needs the built-in 'Str' view; it is not available in a freestanding build", self->sup->mem->path);
                 return (-1);
             }
+            if (fmt) {
+                return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_STG, line, col);
+            }
             r = tmpl_placeholder_raw(self, e, line, col);
         }
         else {
             if (strcmp(key, "char*") == 0) {
+                if (fmt) {
+                    return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_CSTR, line, col);
+                }
                 r = tmpl_printf(self, e, "%s", "char *", line, col);
             }
             else {
                 if (strcmp(key, "int") == 0) {
+                    if (fmt) {
+                        return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_INT, line, col);
+                    }
                     r = tmpl_printf(self, e, "%d", "int", line, col);
                 }
                 else {
                     if (strcmp(key, "long") == 0) {
+                        if (fmt) {
+                            return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_LONG, line, col);
+                        }
                         r = tmpl_printf(self, e, "%ld", "long", line, col);
                     }
                     else {
                         if (((strcmp(key, "bool") == 0) || (strcmp(key, "_Bool") == 0))) {
+                            if (fmt) {
+                                return tmpl_fmt_item(self, blk, tail, e, (-1), TMPL_FMT_BOOL, line, col);
+                            }
                             r = tmpl_printf(self, e, "%d", "int", line, col);
                         }
                         else {

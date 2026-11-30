@@ -57,6 +57,7 @@
 #define N_ARROW 25
 #define N_ASSIGN 13
 #define N_BIN 11
+#define N_BLOCK 4
 #define N_BOX 34
 #define N_CALL 7
 #define N_CAST 35
@@ -901,6 +902,9 @@ static const char * frontend_parse_Expr_frontend_parse_ExprStaticType_static_cty
         return (const char *)(0);
     }
     k = _self->arena->nodes[n].kind;
+    if ((((k == N_BLOCK) && _self->arena->nodes[n].text4) && (strcmp(_self->arena->nodes[n].text4, "__ct_template_format") == 0))) {
+        return runtime_text_ct_intern("struct String");
+    }
     if (k == N_ADTCTOR) {
         return frontend_parse_ctype_adtctor(_self, n, array_depth, depth);
     }

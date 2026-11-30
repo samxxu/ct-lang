@@ -590,7 +590,14 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int 
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
     else if (__ct_match16.tag == 4) {
-        if (strcmp(_self->arena->nodes[n].text4, "__ct_template_print") == 0) {
+        if ((_self->arena->nodes[n].text4 && (strcmp(_self->arena->nodes[n].text4, "__ct_template_format") == 0))) {
+            if ((_self->arena->nodes[n].text3[0] && (n != _self->raw_call))) {
+                fputs(_self->arena->nodes[n].text3, _self->out);
+                return 0;
+            }
+            return _self->__backend_emit_emitexpr_vptr->emit_format(_self, n);
+        }
+        if ((_self->arena->nodes[n].text4 && (strcmp(_self->arena->nodes[n].text4, "__ct_template_print") == 0))) {
             return _self->__backend_emit_emitops_vptr->fail_from_col(_self, n, (int)(_self->arena->nodes[n].num), "a template print is a statement and does not produce a value");
         }
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
@@ -1701,6 +1708,82 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_outconv(void *self, i
     return 0;
 }
 
+static int backend_emit_Emitter_backend_emit_EmitExpr_emit_format(void *self, int n) {
+    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    int k;
+    int it;
+    char tname[32];
+    k = _self->ntmp;
+    _self->ntmp++;
+    snprintf(tname, sizeof(tname), "__ct_fmt%d", k);
+    fputs("({ struct String ", _self->out);
+    fputs(tname, _self->out);
+    fputs(" = ", _self->out);
+    if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[n].b) != 0) {
+        return (-1);
+    }
+    fputs("; ", _self->out);
+    for (it = _self->arena->nodes[n].a; it >= 0; it = _self->arena->nodes[it].next) {
+        int tag = _self->arena->nodes[it].aux;
+        int a = _self->arena->nodes[it].a;
+        if (tag == 0) {
+            fprintf(_self->out, "ct_str_append_lit(&%s, ", tname);
+            if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                return (-1);
+            }
+            fputs(", ", _self->out);
+            if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, _self->arena->nodes[it].b) != 0) {
+                return (-1);
+            }
+            fputs("); ", _self->out);
+        }
+        else {
+            if (((tag == 1) || (tag == 2))) {
+                fprintf(_self->out, "ct_str_append(&%s, ", tname);
+                if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                    return (-1);
+                }
+                fputs(".ptr, ", _self->out);
+                if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                    return (-1);
+                }
+                fputs(".len); ", _self->out);
+            }
+            else {
+                if (tag == 3) {
+                    fprintf(_self->out, "ct_str_append(&%s, (", tname);
+                    if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                        return (-1);
+                    }
+                    fputs("), ct_str_len((", _self->out);
+                    if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                        return (-1);
+                    }
+                    fputs("))); ", _self->out);
+                }
+                else {
+                    if (((tag == 4) || (tag == 5))) {
+                        fprintf(_self->out, "ct_str_append_int(&%s, (long)(", tname);
+                        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                            return (-1);
+                        }
+                        fputs(")); ", _self->out);
+                    }
+                    else {
+                        fprintf(_self->out, "ct_str_append_bool(&%s, (int)(", tname);
+                        if (_self->__backend_emit_emitexpr_vptr->emit_expr(_self, a) != 0) {
+                            return (-1);
+                        }
+                        fputs(")); ", _self->out);
+                    }
+                }
+            }
+        }
+    }
+    fprintf(_self->out, "%s; })", tname);
+    return 0;
+}
+
 const struct backend_emit_EmitExpr_vtbl backend_emit_Emitter_backend_emit_EmitExpr_vtable = {
     .emit_type_name = backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name,
     .emit_type_name_dims = backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name_dims,
@@ -1712,7 +1795,8 @@ const struct backend_emit_EmitExpr_vtbl backend_emit_Emitter_backend_emit_EmitEx
     .emit_node = backend_emit_Emitter_backend_emit_EmitExpr_emit_node,
     .emit_field = backend_emit_Emitter_backend_emit_EmitExpr_emit_field,
     .emit_inline = backend_emit_Emitter_backend_emit_EmitExpr_emit_inline,
-    .emit_outconv = backend_emit_Emitter_backend_emit_EmitExpr_emit_outconv
+    .emit_outconv = backend_emit_Emitter_backend_emit_EmitExpr_emit_outconv,
+    .emit_format = backend_emit_Emitter_backend_emit_EmitExpr_emit_format
 };
 
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
@@ -7198,6 +7282,9 @@ int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
         return 1;
     }
     if (k == N_MATCH) {
+        return 1;
+    }
+    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0))) {
         return 1;
     }
     if (k == N_CAST) {

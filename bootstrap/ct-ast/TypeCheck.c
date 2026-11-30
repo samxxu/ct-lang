@@ -210,6 +210,7 @@ static int tc_expr_str(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_expr_cast(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_expr_sizeof(struct frontend_type_TypeCheck *, int, char *, int);
 static int tc_template_carrier(struct frontend_type_TypeCheck *, int);
+static int tc_format_value(struct frontend_type_TypeCheck *, int);
 static int tc_expr_into(struct frontend_type_TypeCheck *, int, char *, int);
 static int ctype_member(struct frontend_type_TypeCheck *, int, char *, int, int);
 static int tc_expr_match(struct frontend_type_TypeCheck *, int, char *, int);
@@ -458,6 +459,12 @@ static int frontend_type_TypeCheck_frontend_type_TypeOps_expr_type(void *self, i
     struct frontend_type_TypeCheck *_self = (struct frontend_type_TypeCheck *)self;
     int k;
     k = _self->arena->nodes[n].kind;
+    if (tc_format_value(_self, n)) {
+        if (snprintf(out, (size_t)(cap), "%s", "struct String") >= cap) {
+            return (-1);
+        }
+        return 0;
+    }
     if (tc_template_carrier(_self, n)) {
         if ((_self->arena->nodes[n].sflags & 16) == 0) {
             _self->arena->nodes[n].sflags |= 16;
@@ -2484,6 +2491,15 @@ static int tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
         return 0;
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0);
+}
+static int tc_format_value(struct frontend_type_TypeCheck * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
+        return 0;
+    }
+    if ((!self->arena->nodes[n].text4)) {
+        return 0;
+    }
+    return (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0);
 }
 static int tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (self->arena->nodes[n].text[0] == 0) {

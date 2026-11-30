@@ -657,7 +657,7 @@ int backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const char 
         }
         kind = (self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0] ? 0 : frontend_sym_ct_is_string_value_type(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type));
         if (litmode[i]) {
-            fputs("str_dup_len(", self->out);
+            fputs("ct_str_alloc(", self->out);
             fwrite((t + fs), 1, (size_t)((e0 - fs)), self->out);
             fprintf(self->out, ", (int)(sizeof(%.*s) - 1))", (int)((e0 - fs)), (t + fs));
             continue;

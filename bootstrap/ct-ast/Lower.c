@@ -3234,7 +3234,7 @@ static const char * lw_rewrite_struct_init(struct backend_lir_Lower * w, const c
         }
         kind = ((s->fields[fi].dims && s->fields[fi].dims[0]) ? 0 : lw_is_string_value(s->fields[fi].type));
         if (litmode[i]) {
-            const char * lit = "str_dup_len(";
+            const char * lit = "ct_str_alloc(";
             size_t ll = strlen(lit);
             if ((((used + ll) + (size_t)((e0 - fs))) + 64) >= cap) {
                 free(buf);
@@ -5762,7 +5762,7 @@ int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     }
 {
         struct frontend_module_Unit * uu = (struct frontend_module_Unit *)(up);
-        if ((uu && (uu->has_outconv || uu->has_anon_typedef))) {
+        if ((uu && ((uu->has_outconv || uu->has_anon_typedef) || uu->has_stmt_expr))) {
             w->no_bodies = 1;
         }
     }
