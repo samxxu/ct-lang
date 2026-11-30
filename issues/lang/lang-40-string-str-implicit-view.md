@@ -71,6 +71,130 @@ p.greet("Jerry")  → error: type mismatch: 'greet' argument 1: expected 'struct
 > 批次注：本卡独立成批 B-B，独立过 `check-all`；p85/p88/bootstrap 重钉、seed 两轮、
 > goldens 重 bless、D1 dist 重出统一在最终树一次完成（见 s10 收口 §13 收口段）。
 
-## 5 签收（留空）
+## 5 DEV 处置（2026-11-30，v1.2 tag 前）
+
+### 5.1 根因与实现
+
+`Str` 形参的实参位在四条走查里各自判定：普通函数在自由调用段先跑 `lit_coerce`
+再 `argtype_check`；有界模板（原 `Expr.h.ct:3669` 区）、动态 trait（原 `:4348`
+区）与静态 recipe 的三种限定调用（原 `:5141` 区）**只**跑
+`argtype_check(_static)`。于是 `p.greet(jerry)` / `p.greet("Jerry")` 在 trait
+路径直接报 `expected 'struct Str', got 'struct String'` / `got 'char *'`——
+字面量也没有走 `lit_coerce`。
+
+实现只改 `frontend/parse/Expr.h.ct`（+194 / -13）：
+
+- 新增 `strview_rewrite`（`:1503`；按 `bind_outconv_rewrite` 的三臂取命名形参的
+  类型与注解）、`strview_place`（`:1483`，`String` 可寻址 place）与
+  `strview_type_is`（`:1465`）；
+- 逐位先跑既有 `lit_coerce`：`String` 字面量 → immortal 句柄，`Str` 字面量 →
+  编译期 `{ptr,len}`（`aux=2`），句柄→指针保留 P-3.5 的 `cannot convert`；
+- 再在「形参基类型 `Str` + 实参 `String` place」时合成用户本来要写的
+  `as_str()`（`N_MCALL aux=9`）——生成 C 即 `String_as_str(&x)`，其函数体是
+  `ct_str_view(self->ptr, self->len)`：零拷贝、不分配、不 retain；
+- 四处接入：普通函数（`:5796`）、有界模板（`:3814`）、动态 trait（`:4502`）、
+  静态 recipe 三种限定调用（`:5305` / `:5356` / `:5435`）。
+
+边界：
+
+- `ref` / `out` 槽不做视图（写方向不是借用；`out` 负例保持类型不匹配）；
+- 变参段不遍历（走查止于 `nparams`），尾实参原样发射；
+- 返回 `String` 的**表达式临时量**不隐式转换：视图借不到生命周期，临时 owner
+  释放属 [LANG-41](lang-41-arg-temp-owner-release.md)，仍按原类型不匹配报错；
+- `U16String` / `U16Str` 不经此路；形参行缓冲 16 行，>16 形参的签名只在头 16
+  位判定（与 `bind_outconv_rewrite` 同口径，surplus 原样保留）。
+
+### 5.2 红证（baseline `7b0e3542`）
+
+夹具先于修复提交（`59258a84` 的父提交 `db6dc58b`），其父即 `7b0e3542`；用该
+基线的冻结 seed 构建编译器复跑：
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang40_strview.sh <baseline ct-ast>
+FAIL lang40: trait-var (J1: String actual) build: prog.ct:14:7: error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: trait-lit (J2: literal actual) build: prog.ct:14:7: error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'char *'
+FAIL lang40: free-fn (ordinary function path) build: prog.ct:6:5: error: type mismatch: 'take' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: bounded (constrained call path) build: prog.ct:8:45: error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: recipe (static namespace recipe path) build: prog.ct:8:20: error: type mismatch: 'take' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: live (J3: heap count unchanged) build: prog.ct:7:5: error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: J4 bare build: prog.ct:14:7: error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'
+FAIL lang40: variadic (named slot only) build: prog.ct:6:5: error: type mismatch: 'log' argument 1: expected 'struct Str', got 'struct String'
+lang40_strview: 13 checks, 8 failed
+rc=1（显式 `.as_str()` 与五条负例同轮已绿）
+```
+
+### 5.3 绿证（实现 `59258a84` 之后）
+
+```console
+$ bash test/ast/lang40_strview.sh <new ct-ast>
+ok   trait-var (J1: String actual)
+ok   trait-lit (J2: literal actual)
+ok   free-fn (ordinary function path)
+ok   bounded (constrained call path)
+ok   recipe (static namespace recipe path)
+ok   live (J3: heap count unchanged)
+ok   J3: a String place emits the as_str view (ptr/len, no copy)
+ok   J3: a literal emits the compile-time ptr/len
+ok   J3: no ct_str_alloc at the call site
+ok   J4: bare and explicit .as_str() emit byte-identical C
+ok   explicit .as_str() still runs
+ok   N1 Str->String (hard error kept)
+ok   N2 String->char* (hard error kept)
+ok   N3 UTF-16 handle (hard error kept)
+ok   N4 out slot (hard error kept)
+ok   variadic (named slot only)
+ok   N5: the named Str slot is viewed and the variadic tail is untouched
+ok   N5: no view is inserted into the variadic tail
+
+lang40_strview: 18 checks, 0 failed
+```
+
+发射 C 抽样（实现后）：
+
+```console
+p.__greeter_vptr->greet(&p, String_as_str(&jerry));
+p.__greeter_vptr->greet(&p, ((struct Str){ (char *)"Jerry", (int)(sizeof("Jerry") - 1) }));
+log(String_as_str(&jerry), "Tail");     /* 变参尾实参不动 */
+```
+
+### 5.4 J1–J7
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | `p.greet(jerry)` build+run → `Hello, Jerry! I am Tom`；夹具 `trait-var` 绿；生成 C `greet(&p, String_as_str(&jerry))` |
+| J2 | ✅ | `p.greet("Jerry")` 同输出；生成 C 为编译期 `(struct Str){ ptr, sizeof-1 }`；夹具 `trait-lit` 绿 |
+| J3 | ✅ | `ct_str_live_count` 调用前后 1 → 1（release 后 0）；调用点 0 处 `ct_str_alloc`；`String` place 走 `String_as_str(&owned)`，字面量走 `(struct Str){...}` |
+| J4 | ✅ | 显式 `.as_str()` 仍可运行、输出逐字节不变；免写与显式形态的 `--emit-c --no-line` 产物树 `diff -r -x .ctcache` 为空 |
+| J5 | ✅ | 五条负例：`Str→String` 仍 `type mismatch`；`String→char*` 仍 P-3.5 `cannot convert`；`U16String` 仍 `type mismatch`；`out` 槽仍 `type mismatch`；变参段不插入视图（`log(String_as_str(&jerry), "Tail")`，尾实参照旧） |
+| J6 | ✅ | README §4.1 与 `docs/snippets/README/0.1_greeter.ct` 同批改回 `p.greet(jerry);`；`check-docs: OK`（4 README snippet source(s)，块逐字节）；snippet build 输出与 `.expected.out` 逐字节相同 |
+| J7 | ✅ | `check-all: OK (8 hard gates green)`；`check-ast: 1806 passed, 0 failed, 7 skipped`（含 `lang40/Str view at argument position`）+ fixpoint 2 轮；`check-seed: OK`（两轮逐字节 + 手改负例红）；goldens 25/25；`check-warnings: 630 ok, 0 failed`；`check-docs: OK`；`g1` / `g6` / `g8` OK；`p88/metrics` ok（emitted 48223 → 102352） |
+
+### 5.5 提交（分支 `issue/lang40`；未 push / 未打 tag / 未改版本）
+
+| 提交 | 内容 |
+| --- | --- |
+| `db6dc58b` | `test(ast): LANG-40 红`（父 `7b0e3542`；夹具 + check-ast 接线） |
+| `59258a84` | `fix(selfhost): LANG-40 实参位 String/字面量 -> Str 隐式零拷贝视图` |
+| `f319f78c` | `docs(lang40): README §4.1 greeter 回免 .as_str() 形态` |
+| `865715d8` | `chore(seed): LANG-40 同批重钉 bootstrap/MANIFEST + p88 emitted_after` |
+| 本提交 | `docs(issues): LANG-40 DEV 处置与红绿证据` |
+
+### 5.6 未执行项与观察
+
+- 只改 `frontend/parse/Expr.h.ct` + 夹具 + README/snippet + seed/p88 pin；
+  D-013 / D-015、版本号、tag 未动；未实现 LANG-41（分配方向）。
+- 观察（未立案，供 REQ/REV 决定）：非泛型 **inherent** 方法的实参位本身不做
+  类型判定（`chk_mcall_args` 对 `inst < 0` 直接返回 0），因此
+  `impl P { void g(Str s) }` 的 `p.g(jerry)` 在本卡前后都会产出非法 C 并由 cc
+  报错；本卡 §2 只列普通函数 / trait / recipe 三条路径，未改该既有缺口。
+- 观察（未立案）：无 vptr 的裸 struct 指定初始化器
+  `(Holder){ .tag = "Tag" }` 不会把字面量绑成 `String` 字段（生成
+  `{.tag = "Tag"}`，cc 报 `-Wmissing-field-initializers`）；该行为在基线
+  编译器上相同，与本卡无关（带 `use`/vptr 的 `Person` 走重写路径，正常）。
+- D1 dist 重出与 p85/p88/bootstrap 的**最终树**重钉按 s10 §13 留给 v1.2
+  收口批；本批已完成 seed 两轮重钉与 p88 `emitted_after` 校准，goldens
+  25/25 无需重 bless，`p85` 语料 sha 未动。
+
+## 6 处置签收（EDITOR，非作者）
 
 > 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
