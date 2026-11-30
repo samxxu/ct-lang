@@ -2452,6 +2452,7 @@ impl ModuleOps for Module {
         self->units[u].node_start = 0;
         self->units[u].node_end = 0;
         self->units[u].has_outconv = 0;
+        self->units[u].has_argtemp = 0;
         self->units[u].has_stmt_expr = 0;
         self->units[u].has_anon_typedef = 0;
         self->units[u].digest = 0;
@@ -2795,6 +2796,7 @@ impl ModuleOps for Module {
         self->units[u].node_start = self->arena->nnode;
         {
             int oc0 = self->arena->noutconv;
+            int at0 = self->arena->nargtemp;
             int nn;
             /* D-036 D3.2: the activation flag belongs to this unit's parse. */
             self->p->sup->builtin_map_used = 0;
@@ -2804,6 +2806,7 @@ impl ModuleOps for Module {
             self->units[u].builtin_map_used = self->p->sup->builtin_map_used;
             self->units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
             self->units[u].has_outconv = self->arena->noutconv > oc0 ? 1 : 0;
+            self->units[u].has_argtemp = self->arena->nargtemp > at0 ? 1 : 0;
             for (nn = self->units[u].node_start; nn < self->arena->nnode; nn++)
                 if (self->arena->nodes[nn].kind == N_STRUCT
                     && self->arena->nodes[nn].aux != 0

@@ -541,6 +541,15 @@ impl EmitExpr for Emitter {
                 if (self->arena->outconv[oi].call == n)
                     return self->emit_outconv(n);
         }
+        /* LANG-41: a call with an owning argument temporary is the same
+           statement-expression shape; only the release replaces the
+           write-back. */
+        if (n != g_oc_bypass_node && self->arena->nargtemp > 0) {
+            int oi;
+            for (oi = 0; oi < self->arena->nargtemp; oi++)
+                if (self->arena->argtemp[oi].call == n)
+                    return self->emit_argtemp(n);
+        }
         nk = self->arena->nodes[n].kind;
 
         match ((NodeKind){ .tag = nk }) {
@@ -1110,6 +1119,8 @@ impl EmitExpr for Emitter {
             if (self->emit_expr(self->arena->outconv[i].fwd) != 0) return -1;
             fputs("; ", self->out);
         }
+        /* LANG-41: the owning argument temporaries of the same call. */
+        if (self->emit_argtemp_decls(n) != 0) return -1;
         /* a value the caller uses survives the write-back through a result
            temporary; a void call needs none */
         rt = ret;
@@ -1140,6 +1151,89 @@ impl EmitExpr for Emitter {
             if (self->emit_expr(self->arena->outconv[i].writeback) != 0) return -1;
             fputs("; ", self->out);
         }
+        /* LANG-41: release the caller's temporary copies after the call. The
+           callee already retained its own by-value parameter (spec:3297-3298),
+           so this only drops the reference the caller built. */
+        if (self->emit_argtemp_releases(n) != 0) return -1;
+        if (rid >= 0) fprintf(self->out, "__ct_outret%d; ", rid);
+        fputs("})", self->out);
+        return 0;
+    }
+
+    /* LANG-41 (D34-8 档1): the statement-expression declarations for the
+       argument temporaries of one call, in argument order. */
+    int emit_argtemp_decls(int n)
+    {
+        int i;
+        for (i = 0; i < self->arena->nargtemp; i++) {
+            if (self->arena->argtemp[i].call != n) continue;
+            fprintf(self->out, "%s %s = ",
+                    self->arena->argtemp[i].type,
+                    self->arena->nodes[self->arena->argtemp[i].temp].text2);
+            if (self->emit_expr(self->arena->argtemp[i].actual) != 0) return -1;
+            fputs("; ", self->out);
+        }
+        return 0;
+    }
+
+    /* The releases run after the call, in reverse argument order, so a
+       temporary built from an earlier one is released before its source. */
+    int emit_argtemp_releases(int n)
+    {
+        int i;
+        for (i = self->arena->nargtemp - 1; i >= 0; i--) {
+            const char *pfx;
+            const char *name;
+            if (self->arena->argtemp[i].call != n) continue;
+            pfx = sb_life_prefix_text(self, self->arena->argtemp[i].type);
+            if (!pfx) continue;
+            name = self->arena->nodes[self->arena->argtemp[i].temp].text2;
+            if (sb_life_needs_handle_guard(pfx))
+                fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s); ",
+                        name, pfx, name);
+            else
+                fprintf(self->out, "%s_release(&%s); ", pfx, name);
+        }
+        return 0;
+    }
+
+    /* A call that only has argument temporaries (no converted `out` actual):
+       the same GNU statement-expression shape as `emit_outconv`. */
+    int emit_argtemp(int n)
+    {
+        int i, rid;
+        const char *ret;
+
+        ret = "";
+        for (i = 0; i < self->arena->nargtemp; i++)
+            if (self->arena->argtemp[i].call == n && !ret[0]) {
+                ret = self->arena->argtemp[i].ret;
+                if (!ret) ret = "";
+            }
+        fputs("({ ", self->out);
+        if (self->emit_argtemp_decls(n) != 0) return -1;
+        rid = -1;
+        {
+            const char *rt = ret;
+            const char *retsub = emit_gsub_type_text(self, ret);
+            if (retsub) rt = retsub;
+            if (ret[0] && strcmp(ret, "void") != 0) {
+                rid = self->ntmp;
+                self->ntmp++;
+                fprintf(self->out, "%s __ct_outret%d = ", rt, rid);
+            }
+        }
+        {
+            int save_bypass = g_oc_bypass_node;
+            g_oc_bypass_node = n;
+            if (self->emit_expr(n) != 0) {
+                g_oc_bypass_node = save_bypass;
+                return -1;
+            }
+            g_oc_bypass_node = save_bypass;
+        }
+        fputs("; ", self->out);
+        if (self->emit_argtemp_releases(n) != 0) return -1;
         if (rid >= 0) fprintf(self->out, "__ct_outret%d; ", rid);
         fputs("})", self->out);
         return 0;

@@ -1308,6 +1308,137 @@ static int bind_conv_explicit_to(struct Expr *self, int recv, const char *target
    after the call on every return path (an `out` formal is written on every path
    by the L1 definite-assignment rule). Either direction missing is a hard
    error, never a partial write-back. */
+
+/* LANG-41 (D34-8 档1): does this ADT own a reference through any payload? The
+   emitter's `adt_owns` is the same walk; the parser needs it to decide whether
+   an ADT formal is an owning by-value slot. */
+static int argtemp_adt_owns(struct Expr *self, int ai, int depth)
+{
+    struct Adt *adts;
+    int n, v, f;
+
+    if (ai < 0 || depth > 4) return 0;
+    adts = frontend::sym::ct_adts(&n);
+    if (!adts || ai >= n) return 0;
+    for (v = 0; v < adts[ai].nvariants; v++)
+        for (f = 0; f < adts[ai].variants[v].nfields; f++) {
+            const char *ft = adts[ai].variants[v].fields[f].type;
+            int dep;
+            if (frontend::sym::ct_is_string_value_type(ft)) return 1;
+            if (ft && (strstr(ft, "Vec_") || strstr(ft, "Map_")
+                       || strstr(ft, "Option_") || strstr(ft, "Result_")
+                       || strstr(ft, "Box_")))
+                return 1;
+            dep = frontend::sym::ct_adt_from_type(ft);
+            if (dep >= 0 && dep != ai && argtemp_adt_owns(self, dep, depth + 1))
+                return 1;
+        }
+    return 0;
+}
+
+/* A by-value owning formal: `String` / `U16String` or an owning user ADT.
+   `Str` / `U16Str` are borrowed views (no release) and a pointer is not
+   owning, so both stay untouched. */
+static int argtemp_formal_owns(struct Expr *self, const char *ft)
+{
+    int ai;
+
+    if (!ft || !ft[0] || strchr(ft, '*')) return 0;
+    if (frontend::sym::ct_is_string_value_type(ft)) return 1;
+    ai = frontend::sym::ct_adt_from_type(ft);
+    return ai >= 0 && argtemp_adt_owns(self, ai, 0);
+}
+
+/* A pure expression temporary whose value the caller owns: a call result, a
+   `.format()` sink, an ADT constructor, a `?` payload or a cast of one. A
+   place (variable / field / deref / subscript), a string literal and a ternary
+   of places are not fresh references, so they are never released here -- the
+   "漏放优于错放" direction (spec:682-683). */
+static int argtemp_fresh(struct Expr *self, int n)
+{
+    int k;
+
+    if (n < 0) return 0;
+    if (strview_place(self, n)) return 0;
+    k = self->arena->nodes[n].kind;
+    match ((NodeKind){ .tag = k }) {
+        NodeKind.NK_CALL() => { return 1; }
+        NodeKind.NK_MCALL() => { return 1; }
+        NodeKind.NK_BLOCK() => {
+            return self->arena->nodes[n].text4
+                   && strcmp(self->arena->nodes[n].text4,
+                             "__ct_template_format") == 0;
+        }
+        NodeKind.NK_ADTCTOR() => { return 1; }
+        NodeKind.NK_TRY() => { return 1; }
+        NodeKind.NK_CAST() => {
+            return argtemp_fresh(self, self->arena->nodes[n].a);
+        }
+        _ => { return 0; }
+    }
+}
+
+/* The C spelling a temporary of `ft` is declared with: the owning string
+   handles and the ADT tags carry their `struct` keyword. */
+static const char *argtemp_c_type(struct Expr *self, const char *ft)
+{
+    int k, ai, n;
+    (void)self;
+    struct Adt *adts;
+
+    k = frontend::sym::ct_is_string_value_type(ft);
+    if (k == 1) return runtime::text::ct_intern("struct String");
+    if (k == 2) return runtime::text::ct_intern("struct U16String");
+    ai = frontend::sym::ct_adt_from_type(ft);
+    if (ai >= 0) {
+        adts = frontend::sym::ct_adts(&n);
+        if (adts && ai < n)
+            return runtime::text::ct_internf("struct %s", adts[ai].full);
+    }
+    return runtime::text::ct_intern(ft);
+}
+
+/* Record one argument temporary: replace `cur` in the call's argument chain
+   with a formal-typed N_VAR named `_ct_argtmpN` and keep the original
+   expression for the emitter. Returns the new node, or -1. */
+static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
+                          const char *ret, int line, int col)
+{
+    const char *cty;
+    const char *name;
+    int t, vi, seq;
+
+    if (self->arena->nargtemp >= 512) return -1;
+    cty = argtemp_c_type(self, ft);
+    if (!cty) return self->sup->fail("out of memory");
+    seq = self->arena->nargtemp;
+    for (;;) {
+        name = runtime::text::ct_internf("_ct_argtmp%d", seq);
+        if (!name) return self->sup->fail("out of memory");
+        if (self->sym->find_var(name) < 0) break;
+        seq++;
+    }
+    t = self->sup->new_node(N_VAR);
+    if (t < 0) return -1;
+    self->arena->nodes[t].text = cty;
+    self->arena->nodes[t].text2 = name;
+    self->arena->nodes[t].line = line;
+    self->arena->nodes[t].num = col;
+    if (self->sym->declare_var(name, ft) != 0) return -1;
+    vi = self->sym->find_var(name);
+    if (vi >= 0) self->sym->var_at(vi)->initialized = 1;
+    self->arena->argtemp[self->arena->nargtemp].call = call;
+    self->arena->argtemp[self->arena->nargtemp].actual = cur;
+    self->arena->argtemp[self->arena->nargtemp].temp = t;
+    self->arena->argtemp[self->arena->nargtemp].type = cty;
+    self->arena->argtemp[self->arena->nargtemp].ret =
+        ret ? runtime::text::ct_intern(ret) : runtime::text::ct_intern("void");
+    if (!self->arena->argtemp[self->arena->nargtemp].ret)
+        return self->sup->fail("out of memory");
+    self->arena->nargtemp++;
+    return t;
+}
+
 static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind, int a, int b, const char *retin, int line, int col)
 {
     const char *fts[16];
@@ -1438,6 +1569,19 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (!self->arena->outconv[self->arena->noutconv].ret)
                 return self->sup->fail("out of memory");
             self->arena->noutconv++;
+            if (prev < 0) args = t;
+            else self->arena->nodes[prev].next = t;
+            self->arena->nodes[t].next = nxt;
+            cur = t;
+        } else if (call >= 0 && ann != 2 && ann != 3
+                   && argtemp_formal_owns(self, ft)
+                   && !self->arg_is_closure(cur)
+                   && argtemp_fresh(self, cur)) {
+            /* LANG-41: a by-value owning formal taking a pure expression
+               temporary. The temp is formal-typed, so the argument check and
+               the emitter both see a plain variable. */
+            int t = argtemp_record(self, call, cur, ft, ret, line, col);
+            if (t < 0) return -1;
             if (prev < 0) args = t;
             else self->arena->nodes[prev].next = t;
             self->arena->nodes[t].next = nxt;

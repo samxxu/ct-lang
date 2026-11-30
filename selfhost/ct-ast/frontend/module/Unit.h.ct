@@ -51,6 +51,10 @@ pub struct Unit {
        expression is parser scratch the LIR stage does not model. Its function
        bodies stay on the AST path instead of being lowered incorrectly. */
     int  has_outconv;
+    /* LANG-41: a by-value owning formal took a pure expression temporary; its
+       `tmp = expr; call; release` statement expression is parser scratch the
+       LIR stage does not model. Mirrors `has_outconv`. */
+    int  has_argtemp;
     /* LANG-37: `.format()` emitted a GNU statement expression (value sink);
        the LIR stage does not model it, so the unit stays on the AST body
        path. Mirrors `has_outconv`. */

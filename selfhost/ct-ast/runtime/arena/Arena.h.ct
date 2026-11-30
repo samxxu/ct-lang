@@ -189,6 +189,21 @@ pub struct OutConv {
     const char *formal;/* C spelling of the formal's base type */
     const char *ret;   /* C spelling of the callee's result ('void' or empty) */
 }
+/* LANG-41 (D34-8 档1): a by-value owning formal (`String` / `U16String` /
+   an owning ADT) whose actual is a *pure expression temporary*. The parser
+   replaces that actual with a formal-typed N_VAR and records the original
+   expression here; the emitter splices `tmp = expr; call(tmp); release(tmp)`
+   as one GNU statement expression, so the caller's temporary is released
+   after the call and a named variable / field / global actual is never
+   touched (the "漏放优于错放" direction: an unrecorded shape keeps today's
+   leak, it is never released twice). */
+pub struct ArgTemp {
+    int  call;       /* the N_CALL / N_MCALL node carrying the actual */
+    int  actual;     /* the caller's original expression (the initialiser) */
+    int  temp;       /* the formal-typed N_VAR put into the argument chain */
+    const char *type;/* C spelling of the temporary's (formal's) type */
+    const char *ret; /* C spelling of the callee's result ('void' or empty) */
+}
 pub struct Arena {
     /* The two pools are calloc'd on first use (SH-42): as inline arrays in a
        file-scope `static` instance they put ~69 MB of zeroes into __DATA and
@@ -204,6 +219,11 @@ pub struct Arena {
        a hard error rather than a silent drop. */
     struct OutConv outconv[32];
     int  noutconv;
+    /* LANG-41: per-unit argument temporaries. The table is a starting capacity,
+       not a language limit: past it the rewrite is skipped (a leak, never a
+       wrong release). */
+    struct ArgTemp argtemp[512];
+    int  nargtemp;
 } use ArenaOps;
 
 pub struct Arena *arena_get(void);
@@ -318,6 +338,7 @@ impl ArenaOps for Arena {
     {
         self->nnode = 0;
         self->noutconv = 0;
+        self->nargtemp = 0;
     }
 }
 

@@ -135,6 +135,15 @@ pub trait EmitExpr {
        initialises the temporary, the call runs, the write-back follows. */
     int  emit_outconv(int n);
 
+    /* LANG-41: a call whose by-value owning actual was a pure expression
+       temporary. Same GNU statement-expression shape as `emit_outconv`, with
+       the caller's reference released after the call instead of a write-back. */
+    int  emit_argtemp(int n);
+
+    int  emit_argtemp_decls(int n);
+
+    int  emit_argtemp_releases(int n);
+
     /* LANG-37: a `.format()` value node. Emitted as one GNU statement
        expression -- `ct_str_alloc` for the first segment, one
        `ct_str_append*` call per later segment, the temporary as the value. */
