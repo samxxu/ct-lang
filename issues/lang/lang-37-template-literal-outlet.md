@@ -167,7 +167,7 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 | # | 交付 | 说明 |
 | --- | --- | --- |
 | 1 | 字面量 `.format()` → `String` | 模板入口的“产值”形态；展开为分段写进 `String` sink（零 `%` 解析，沿用 LANG-35 的字节语义） |
-| 1′ | 字面量 `.format_into(out)` → 写 `FILE*` | **同一解析器**的“零分配”形态：分段 `fwrite` 直写，不构造 `String`。用于保住 LANG-32 D2.7 的零分配承诺与发射器性能；`format()` 在内部转调它 |
+| 1′ | 字面量 `.format_into(out)` → 写 `FILE*` | **与 `format()` 共用同一解析器**的“零分配”形态：分段 `fwrite` 直写，不构造 `String`。用于保住 LANG-32 D2.7 的零分配承诺与发射器性能。**两者共用解析器、各自不同的 sink（`String` / `FILE*`）**，`format()` 不是 `format_into` 的转调（`FILE*` 无法返还 `String`） |
 | 2 | `print` / `println` 移除模板模式 | 行为回到“纯透传”；`ct_str_emit*` 内核不变 |
 | 3 | `Str` / `String` 的 `.fprint(out)` / `.fprintln(out)` | 纯写出到 `FILE*`，**不解析**花括号；落 `lib/core` |
 | 4 | 文档与测试迁移 | spec §4.82（中英）、tutorial §22（中英）、glossary、`docs/decisions/D-035.md`（触发位置 errata）、`lang32_t.sh` / `lang32_v.sh` / `lang32_r2.sh` / `lang35_print.sh`；**`codes.md` 不动**（其中无 D035 条目） |
@@ -197,7 +197,8 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 - **反向夹具（防污染）**：`String s = "{\"a\":1}";`、`"{\"a\":1}".to_string()`、`"{\"a\":1}".len()`
   的输出/返回值与本卡落地**前逐字节一致**（7 字节、`{"a":1}`），且 `--check-level=error` 下不报错；
 - 文件写出：`"a {x}".format()` 结果为 `a 1`，`.fprintln(out)` 写入内容与之**逐字节相同**（不二次解析）；
-- 发射器侧冒烟（非本卡强制）：用 `.format().fprintln(out)` 改写 `emit/*` 的 3–5 个 `fprintf` 点。
+- 发射器侧冒烟（非本卡强制）：与 S1#5 同一口径——用 `.format_into(out)` 改写 `emit/*` 的 3–5 个
+  `fprintf` 点，`.format().fprintln(out)` 作对照；记录分配次数与可读性。
 
 ## 3 不做
 
@@ -215,7 +216,7 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 | J3 | `%` / `%n` / 内嵌 `\0` / **NULL `char *`** 行为与 LANG-35 一致（不作格式串、首 `\0` 截断、NULL 不崩） |
 | J4 | **零污染**：`"{\"a\":1}".println()` / `.to_string()` / `.len()` 与裸字面量行为符合 S0（println 打字面、其余逐字节同前）；不新增诊断 |
 | J5 | 迁移后全绿：`lang32_t.sh`（29 行迁移，D2.7 改断言 `format_into` 分段形状）/ `lang32_v.sh` / `lang32_r2.sh` / `lang33_charstr.sh` / `lang35_print.sh`，**改前/改后输出逐条记录在卡内** |
-| J5′ | `format_into` 零分配：其生成 C 中该行**不含** `malloc` / `String_` / `str_concat`，且仍是分段写（沿用 D2.7 的 `grep` 判据） |
+| J5′ | `format_into` 零分配：其展开的生成 C 片段中**不含** `malloc` / `String_` / `str_concat`（沿用 D2.7 的 `grep -Eq 'malloc\|str_concat\|String_'` 反向判据）；**分段形状由本卡新增夹具自行固定**（期望行在卡内贴出），**不复用 D2.7 的 `^        (ct_str_emit_raw\|printf)\(` 行首判据**——该判据只认 stdout 内核与 8 空格缩进，对 `format_into` 不成立 |
 | J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`glossary` 同批；**不新增诊断标签，`codes.md` / `codes.en.md` 不动**（与 S2 一致） |
 | J7 | 门禁：`check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
 | J8 | `p85` / `p88` 语料与 `emitted_after` live pin 同批重钉；`bootstrap/` 与 `MANIFEST.sha256` 同批；**D1 重出 dist 并复跑 podman 冒烟** |

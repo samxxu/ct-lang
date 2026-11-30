@@ -44,7 +44,8 @@
 
 ### S2 调用点迁移（全量，不保留兼容别名）
 
-按 `*.ct` 限定统计 **116 处 / 73 个文件**（`.h` 命中 0）：
+按 `*.ct` 限定统计 **116 处 / 73 个文件**（`String.h.ct` 自身 6 处 = 3 定义 + 3 注释，已排除；
+`.h` 命中 0，但须用词边界口径复核，见 J1）：
 
 - `test/ast/lang36/**` **46 处 / 37 文件**（LANG-36 已 verified 夹具）——只改写法，**不改期望结果**；
 - `test/ast/p106_str_escape/**` 12 处、`p50_table` 8 处、`p50_str_has` 5 处、`231_str_ops` 5 处、
@@ -55,7 +56,7 @@
   - `selfhost/ct-ast/backend/emit/EmitInit.h.ct:286` → `fputs("str_dup_len(", self->out)`
   二者改漏的失败模式**不是静默**，而是生成的 C 里出现不存在的函数名 → `cc` 报错（`check-ast` /
   goldens 会红，属可发现失败）；但仍必须成对改，避免半改状态；
-- `lib/core/String.h.ct` 3 处、`lib/core/Str.h.ct` 2 处内部调用。
+- `lib/core/String.h.ct` 6 处（3 定义 + 3 注释，属被排除的自身文件）、`lib/core/Str.h.ct` 2 处内部调用。
 
 **不保留 `str_dup` / `str_concat` 兼容别名**（1.2 尚未发布，无外部用户；保留别名等于把债再冻结一轮）。
 
@@ -76,7 +77,7 @@
 
 | # | 判据 |
 | --- | --- |
-| J1 | `str_concat` / `str_dup` / `str_dup_len` 在 `lib/core` 与全仓 `*.ct` 中**零残留**（`grep --include='*.ct'` 为空；`.h` 另行确认为空） |
+| J1 | 词边界口径下零残留：`grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' .` 为空，同一模式对 `--include='*.h'` 亦为空。**不得用朴素子串匹配**——`ct_str_concat`（`lib/core/CharStr.m.ct:70`、`lib/core/Str.shim.h:79/308`）含 `str_concat` 子串，朴素 grep 必误判 |
 | J2 | 两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 已同批更新；LANG-36 夹具（46 处）全绿且输出逐字节不变 |
 | J3 | `Str.concat` 空串 / `\0` 截断 / refs 增删与旧实现一致（新夹具） |
 | J4 | `check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |

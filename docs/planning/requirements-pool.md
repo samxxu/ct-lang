@@ -384,7 +384,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `status` | `accepted`（所有者 2026-11-30 裁定“**这几个问题全部在 V1.2 中实现。不要推到 1.3**”；施工卡 [LANG-38](../../issues/lang/lang-38-builtin-string-helper-naming.md)，与 LANG-37 同批落地、共用一次 pin 重钉与一次 dist 重出） |
 | `owner` | ARCH（是否保留自由函数作为 C 边界）/ DEV / REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 全仓 **116 处 / 73 个 `.ct` 文件**（`.h` 为 0；其中 `test/ast/lang36/**` 46 处 / 37 文件为 LANG-36 已 verified 夹具）；两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 把 `str_dup_len(` 写进生成 C，须成对改（改漏会让生成 C 编译失败，非静默）；**必须与 LANG-37 落在同一棵最终树后再重钉 pin、再出 dist** |
+| `block` | 全仓 **116 处 / 73 个 `.ct` 文件**（已排除 `String.h.ct` 自身 6 处；`.h` 词边界口径下为 0，注意朴素子串会误判 `ct_str_concat`）；两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 把 `str_dup_len(` 写进生成 C，须成对改（改漏会让生成 C 编译失败，非静默）；**必须与 LANG-37 落在同一棵最终树后再重钉 pin、再出 dist** |
 
 ## REQ-STRICT-1 — 全局默认 strict（V1 欠账）
 
