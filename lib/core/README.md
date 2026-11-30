@@ -27,8 +27,7 @@ std 0.21.0 删除，迁移期按 D-036 D4 由 core 胜出并给一条 warning。
 兼容窗内 C 符号保持根拼写（见下节）。
 
 单元依赖是单向的（无环）：`Str` / `U16Str` 是叶子（不 import、不返回 owning 类型）；
-`String → Str`；`U16String → String / Str / U16Str`。`Str.to_string` / `str_dup` /
-`str_dup_len` / `str_concat` 随 `String` 放在 `String.h.ct`；`U16Str.to_string` /
+`String → Str`；`U16String → String / Str / U16Str`。`Str.to_string` / `Str.concat` 随 `String` 放在 `String.h.ct`；`U16Str.to_string` /
 `U16Str.to_utf8` 与跨编码的 `String.from_utf16` / `String.to_utf16` 放在
 `utf16/U16String.h.ct`。编译器按 `Vec, Option, Result, Str, String, U16Str, U16String,
 Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头文件，这个顺序就是 DAG 的拓扑序。
@@ -62,17 +61,17 @@ Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头�
 | --- | --- | --- | --- |
 | `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；34 个方法，零堆分配 |
 | `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
-| `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `str_dup*` 走 `Str` | `String.h.ct`，`release()` |
+| `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `concat()` 走 `Str` | `String.h.ct`，`release()` |
 | `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |
 
 `Str` / `String` / `CharStr` 的 `print(...)` / `println(...)` 语义**完全一致**（LANG-35）：
 receiver 是 C 格式串，实参走 `vfprintf`，零实参输出自身，`%` 按 `printf` 解释，`println`
 只多加一个 `\n`；长度前缀视图先被复制成 NUL 终止格式串，所以内嵌 `\0` 在首个 `\0` 截断，
 与 `char *` 相同（`"a\0b"` 只印 `a`，但 `len` 仍是 3）。`compare` / `str_compare` 都是
-无符号字节序。模板字面量是另一条路径：字面段与 `Str` / `String` 占位走
-`ct_str_emit_raw` 按 `len` 写原始字节，`%` / `%s` / `%n` 不解析（LANG-32 F1，spec §4.82）。
-两者之间没有隐式转换：要 `char *` 视图用 `Str` 的 `cstr()` / `as_str()`，反向用 `Str` 值与
-`str_dup*`。
+无符号字节序。模板字面量是另一条路径：只有字面量接收者的 `.format()` 解析花括号并返回新的 owning
+`String`（LANG-37；spec §4.82），`print` / `println` 不再解析模板。纯写出用
+`print_to(void *out)` / `println_to(void *out)`（不解析 `%`）。要 `char *` 视图用 `Str` 的
+`cstr()` / `as_str()`，要独立 owning 副本用 `to_string()` / `concat()`。
 
 ### SH-120：U16 公开名迁移（破坏性命名，带兼容窗）
 

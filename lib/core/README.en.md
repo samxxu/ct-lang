@@ -33,8 +33,7 @@ namespace is `core` (the U16 pair is `core::utf16`), and C symbols keep their ro
 inside the compatibility window (see the next section).
 
 Unit dependencies are one-way (acyclic): `Str` / `U16Str` are leaves (no import, no owning
-return type); `String → Str`; `U16String → String / Str / U16Str`. `Str.to_string` / `str_dup` /
-`str_dup_len` / `str_concat` sit with `String` in `String.h.ct`; `U16Str.to_string` /
+return type); `String → Str`; `U16String → String / Str / U16Str`. `Str.to_string` / `Str.concat` sit with `String` in `String.h.ct`; `U16Str.to_string` /
 `U16Str.to_utf8` and the cross-encoding `String.from_utf16` / `String.to_utf16` sit in
 `utf16/U16String.h.ct`. The compiler pre-resolves in the order `Vec, Option, Result, Str,
 String, U16Str, U16String, Box` and auto-includes each built-in unit's header in the others;
