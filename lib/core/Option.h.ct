@@ -14,8 +14,9 @@ namespace core;
  * and zero the payload, so the generated Drop body (which drops every
  * `uses_drop` field unconditionally) is a no-op afterwards and a second
  * `release()` cannot double-free. `set` releases the old payload first and
- * retains the new one, so the caller's handle keeps its own reference.
- * `retain` answers a second handle with the payload retained.
+ * then takes the argument's reference over (a move: the caller must not
+ * release the argument afterwards). `retain` answers a second handle with the
+ * payload retained.
  *
  * `unwrap` is the checked read: it aborts like `Vec.release` on a released
  * handle rather than answering a zero payload (D29-12), so a missing value is
@@ -68,14 +69,14 @@ impl<T> Option<T> {
     }
 
     /* Fills the payload and makes the option present. The old payload is
-       released first and the new one retained, so the caller's handle and the
-       payload each own a reference. */
+       released first; the argument's reference then moves into the payload
+       (a by-value parameter of a generic method is not retained here, so the
+       caller must not release it afterwards). */
     pub void set(T v) {
         if (self.has) {
             __ct_elem_release(&self.value);
             memset(&self.value, 0, sizeof(self.value));
         }
-        __ct_elem_retain(&v);
         self.value = v;
         self.has = 1;
     }

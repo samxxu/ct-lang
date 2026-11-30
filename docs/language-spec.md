@@ -2670,7 +2670,8 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   （`T` 的 retain/release 对；`String`、用户 ADT、容器实例均适用）持有自己的引用。一个
   `Option` / `Result` **值**局部在其作用域出口自动调用自身的 `release()`：释放载荷并把载荷置零，
   因此显式 `impl Drop` 宿主的胶体、`release()` 之后的第二次释放都是 no-op，不会二次释放。
-  `clear()` 释放载荷一次（`has` 置 0）；`set` / `set_ok` / `set_err` 先释放旧载荷再 retain 新载荷。
+  `clear()` 释放载荷一次（`has` 置 0）；`set` / `set_ok` / `set_err` 先释放旧载荷，再把实参的
+  引用**移入**载荷（调用方此后不得再释放该实参）；`ok` / `err` 工厂 retain 新载荷。
   宿主的 `Drop` 胶体对 `uses_drop` 字段无条件调用 `Drop_drop`，置零纪律保证 none / 已释放载荷安全。
   把值转手（赋给字段、按值传出、取地址、存全局、返回视图）的形态保守地**不自动释放**（漏放优于
   错放，spec §682-683）；`unwrap` 的载荷副本由 D-013 retain。

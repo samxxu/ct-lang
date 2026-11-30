@@ -386,6 +386,7 @@ pub int sb_container_autodrop_type(struct Emitter *self, const char *type);
 pub int sb_value_autodrop_type(struct Emitter *self, const char *type);
 pub void sb_autodrop_mark_expr(struct Emitter *self, int expr);
 pub void sb_autodrop_clear_name(struct Emitter *self, const char *name);
+pub void sb_own_clear_name(struct Emitter *self, const char *name);
 pub void sb_autodrop_arg(struct Emitter *self, int expr);
 pub void sb_lpush(struct Emitter *self, const char *name, const char *type);
 pub void sb_mark_aggregate(struct Emitter *self, int decl);
@@ -1981,6 +1982,23 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR)
             sb_autodrop_clear_name(self,
                 self->arena->nodes[self->arena->nodes[n].a].text2);
+        /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
+           argument's reference over (the payload moves); clear the caller's
+           owning row so the scope exit does not free it under the payload. */
+        if (self->arena->nodes[n].text2
+            && (strcmp(self->arena->nodes[n].text2, "set") == 0
+                || strcmp(self->arena->nodes[n].text2, "set_ok") == 0
+                || strcmp(self->arena->nodes[n].text2, "set_err") == 0)
+            && self->arena->nodes[n].a >= 0) {
+            const char *rt = sb_expr_type_text(self, self->arena->nodes[n].a);
+            if (rt && sb_payload_autodrop_type(self, rt)) {
+                for (a0 = self->arena->nodes[n].b; a0 >= 0;
+                     a0 = self->arena->nodes[a0].next)
+                    if (self->arena->nodes[a0].kind == N_VAR)
+                        sb_own_clear_name(self,
+                            self->arena->nodes[a0].text2);
+            }
+        }
         for (a0 = self->arena->nodes[n].b; a0 >= 0;
              a0 = self->arena->nodes[a0].next)
             sb_autodrop_arg(self, a0);
@@ -5804,27 +5822,34 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     if (cont) {
         /* LANG-44: a borrowed view is not this local's handle; a bare handle
            copy is rejected by the parser for containers, and a non-zero
-           aggregate may alias, so both stay on the conservative side. */
+           aggregate may alias, so both stay on the conservative side. The
+           forms the declaration printer lowers itself (range sugar, aggregate
+           braces) stay with that printer: only the bookkeeping row is pushed
+           here, the C declaration is written by the caller. */
+        int delegate = 0;
         if (cborrow) {
-            sb_lpush(self, self->arena->nodes[n].text2, tp);
-            sb_mark_aggregate(self, n);
-            return 0;
-        }
-        if (init >= 0) {
+            delegate = 1;
+        } else if (init >= 0) {
             int ik = self->arena->nodes[init].kind;
             if (ik == N_VAR) {
                 sb_autodrop_clear_name(self,
                                        self->arena->nodes[init].text2);
-                sb_lpush(self, self->arena->nodes[n].text2, tp);
-                sb_mark_aggregate(self, n);
-                return 0;
+                delegate = 1;
+            } else if (ik == N_INIT_RANGE) {
+                delegate = 2;
+            } else if (ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE) {
+                if (!sb_raw_zero_init(self, init)) delegate = 1;
+                else delegate = 2;
             }
-            if ((ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE)
-                && !sb_raw_zero_init(self, init)) {
-                sb_lpush(self, self->arena->nodes[n].text2, tp);
-                sb_mark_aggregate(self, n);
-                return 0;
+        }
+        if (delegate) {
+            sb_lpush(self, self->arena->nodes[n].text2, tp);
+            sb_mark_aggregate(self, n);
+            if (delegate == 2 && !cborrow) {
+                sb_push(self, self->arena->nodes[n].text2, tp, 1);
+                if (g_sb.n > 0) g_sb.adrop[g_sb.n - 1] = 1;
             }
+            return 0;
         }
     }
     if (kind && !bind && init >= 0) {
@@ -6276,6 +6301,22 @@ pub void sb_autodrop_clear_name(struct Emitter *self, const char *name)
     if (!name || !name[0]) return;
     i = sb_find(self, name);
     if (i >= 0 && g_sb.adrop[i]) g_sb.own[i] = 0;
+}
+
+/* LANG-43: drop every owning row of `name` (String / ADT / container /
+   Option / Result). `Option.set` and `Result.set_ok` / `set_err` take the
+   argument's reference over, so the caller's handle must not release it. */
+pub void sb_own_clear_name(struct Emitter *self, const char *name)
+{
+    int i;
+
+    (void)self;
+    if (!name || !name[0]) return;
+    for (i = g_sb.n - 1; i >= 0; i--)
+        if (g_sb.name[i] && strcmp(g_sb.name[i], name) == 0) {
+            g_sb.own[i] = 0;
+            return;
+        }
 }
 
 pub void sb_autodrop_mark_expr(struct Emitter *self, int expr)

@@ -1493,6 +1493,23 @@ static int lw_expr_body(struct Lower *w, int teid)
             return e;
         case TK_CALL:
         case TK_INTRINSIC:
+            /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
+               argument's reference over; the AST writer clears the caller's
+               owning row for it. This printer does not model that move, so the
+               function stays on the AST body. */
+            if (t->op == 2 && t->text && t->nkids >= 1
+                && (strcmp(t->text, "set") == 0
+                    || strcmp(t->text, "set_ok") == 0
+                    || strcmp(t->text, "set_err") == 0)
+                && t->kids[0] > 0 && t->kids[0] <= w->m->nexprs) {
+                const char *rt = backend::tir::tmod_cspell(
+                    w->m, w->m->exprs[t->kids[0] - 1].type);
+                if (rt && !strchr(rt, '*')
+                    && (strstr(rt, "Option_") || strstr(rt, "Result_"))) {
+                    lw_abort(w, "Lsetmove");
+                    return 0;
+                }
+            }
             if (lw_closure_var(w, t->text) >= 0) {
                 /* `f(args)` on a closure binding: the trampoline plus its
                    stack environment, then the actuals (D21-14). */
@@ -4754,6 +4771,15 @@ static int lw_lower_func(struct Lower *w, int decl)
     w->l->stat_funcs++;
     rs = backend::tir::tmod_cspell(w->m, d->type);
     if (!rs) rs = "void";
+    /* LANG-43: a by-value `Option` / `Result` return now materialises and
+       retains its payload copy on the AST path. The LIR printer does not model
+       that edge yet, so the function stays on the AST body: `--ir=on` and
+       `--ir=off` keep emitting the same C. */
+    if (!strchr(rs, '*')
+        && (strstr(rs, "Option_") || strstr(rs, "Result_"))) {
+        lw_abort(w, "Loptret");
+        return 0;
+    }
     f = lmod_new_func(w->l, d->name, lw_type_text(w, rs), decl);
     if (f <= 0) { w->hard = 1; return 0; }
     w->l->funcs[f - 1].is_static = d->is_static;

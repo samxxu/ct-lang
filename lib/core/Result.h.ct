@@ -13,8 +13,9 @@ namespace core;
  * (`__ct_elem_release` / `__ct_elem2_release`) and zeroes both slots, so the
  * generated Drop body (which drops every `uses_drop` field unconditionally) is
  * a no-op afterwards and a second `release()` cannot double-free. `set_ok` /
- * `set_err` release the previous payload first and retain the new one, and
- * `retain` answers a second handle with the live payload retained.
+ * `set_err` release the previous payload first and take the argument's
+ * reference over (a move), `ok` / `err` retain the argument for the new
+ * result, and `retain` answers a second handle with the live payload retained.
  *
  * `unwrap` / `unwrap_err` are the checked reads: they abort like `Option.unwrap`
  * when the result is on the other side, so a missing payload is never silently
@@ -39,6 +40,7 @@ impl<T, E> Result<T, E> {
     pub static Result<T, E> ok(T v) {
         Result<T, E> r = { 0 };
         r.ok = 1;
+        __ct_elem_retain(&v);
         r.value = v;
         return r;
     }
@@ -48,6 +50,7 @@ impl<T, E> Result<T, E> {
     pub static Result<T, E> err(E e) {
         Result<T, E> r = { 0 };
         r.ok = 0;
+        __ct_elem2_retain(&e);
         r.err = e;
         return r;
     }
@@ -96,7 +99,8 @@ impl<T, E> Result<T, E> {
     }
 
     /* Makes the result a success with the given payload. The previous live
-       payload is released first and the new one retained. */
+       payload is released first; the argument's reference then moves into the
+       value slot (the caller must not release it afterwards). */
     pub void set_ok(T v) {
         if (self->ok) {
             __ct_elem_release(&self->value);
@@ -105,12 +109,12 @@ impl<T, E> Result<T, E> {
         }
         memset(&self->value, 0, sizeof(self->value));
         memset(&self->err, 0, sizeof(self->err));
-        __ct_elem_retain(&v);
         self->value = v;
         self->ok = 1;
     }
 
-    /* Makes the result a failure with the given error. */
+    /* Makes the result a failure with the given error; the argument's
+       reference moves into the error slot. */
     pub void set_err(E e) {
         if (self->ok) {
             __ct_elem_release(&self->value);
@@ -119,7 +123,6 @@ impl<T, E> Result<T, E> {
         }
         memset(&self->value, 0, sizeof(self->value));
         memset(&self->err, 0, sizeof(self->err));
-        __ct_elem2_retain(&e);
         self->err = e;
         self->ok = 0;
     }
