@@ -12,7 +12,7 @@
 | 卡批准 | EDITOR 2026-11-30 四审（非作者，见 §6.4） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
-| 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
+| 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[LANG-38](lang-38-builtin-string-helper-naming.md)（同批：`lib/core` 命名退场，共用一次 pin 重钉与一次 dist 重出）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
 
 ## 1 问题
 
@@ -168,6 +168,7 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 | 2 | `print` / `println` 移除模板模式 | 行为回到“纯透传”；`ct_str_emit*` 内核不变 |
 | 3 | `Str` / `String` 的 `.fprint(out)` / `.fprintln(out)` | 纯写出到 `FILE*`，**不解析**花括号；落 `lib/core` |
 | 4 | 文档与测试迁移 | spec §4.82（中英）、tutorial §22（中英）、glossary、`lang32_t.sh` / `lang32_v.sh` / `lang35_print.sh`、`codes.md`（D035 触发位置变了） |
+| 5 | **发射器实测（1.2 内完成，不推 v1.3）** | 用 `.format().fprintln(out)` 改写 `emit/*` 3–5 个 `fprintf` 点，实测单点分配开销并记录在卡内；若不可接受，由 ARCH **在 1.2 内**裁定是否加 `format_into(sink)`（复用同一解析器，仍只有 `format` 一族入口，不新增第二个模板语义） |
 
 硬约束：
 

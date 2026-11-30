@@ -380,11 +380,11 @@ v0-PH-52 的 D52-6 指向本条。
 | `id` | `REQ-STRNAME-1` |
 | `what` | `lib/core/String.h.ct` 里三个 `str_` 前缀自由函数改为方法形态：① `str_concat(Str, Str)` → **`Str.concat(Str)`** 返回 `String`；② `str_dup(Str)` 与已存在的 **`Str.to_string()`** 完全重复 → **删除**（注释自述“migrated spelling of the old str_concat”，属历史包袱）；③ `str_dup_len(const char *, int)` 等价于已 `pub` 的 `ct_str_alloc` → **删除**或降为内部。 |
 | `why` | 所有者 2026-11-30：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**” 同文件里 `Str` / `String` 已是类型名，自由函数再带 `str_` 前缀属 C 时代残留；Ct 有方法与 trait，命名应回到接收者上。 |
-| `priority` | `P2`（命名一致性，不阻断发布） |
-| `status` | `planned`（窗口：**std 0.21.0 / v1.3**；不进 v1.2.0——tag 前不动已 verified 夹具） |
+| `priority` | `P1`（命名一致性；1.2 发布后内置层 API 即冻结，越晚越贵） |
+| `status` | `accepted`（所有者 2026-11-30 裁定“**这几个问题全部在 V1.2 中实现。不要推到 1.3**”；施工卡 [LANG-38](../../issues/lang/lang-38-builtin-string-helper-naming.md)，与 LANG-37 同批落地、共用一次 pin 重钉与一次 dist 重出） |
 | `owner` | ARCH（是否保留自由函数作为 C 边界）/ DEV / REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 全仓 51 处 / 40 文件引用（`str_dup` 占绝大多数，其中 `test/ast/lang36/**` 约 30 处是 LANG-36 已 verified 夹具）；`selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 还有字面量 `"str_dup_len("` 的**字符串匹配**，改名须同批改检测逻辑；属 std 公开 API 变更，须与 `std` 版本号同批发布（与已排的 `std 0.21.0` 删除 `std::str::CharStr` 可合并一次） |
+| `block` | 全仓 51 处 / 40 文件引用（`str_dup` 占绝大多数，其中 `test/ast/lang36/**` 约 30 处是 LANG-36 已 verified 夹具）；`selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 还有字面量 `"str_dup_len("` 的**字符串匹配**，改名须同批改检测逻辑；**必须与 LANG-37 落在同一棵最终树后再重钉 pin、再出 dist** |
 
 ## REQ-STRICT-1 — 全局默认 strict（V1 欠账）
 
