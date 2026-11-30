@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=102164 io_cap=2048
+     emitted_before=48223 emitted_after=102352 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -680,3 +680,13 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   的 push/declare/pop 与类型形态位复制；注释不发射）；`Emitter.h.ct` 行数
   不变，76 切片不变；标量 `$`（int/long/`_Bool`/`bool`/`char *`）与
   `examples/43_errdefer` 的生成 C 逐字节不变，seed 两轮逐字节。
+
+- **LANG-40（实参位 `String` / 字面量 -> `Str` 零拷贝视图，2026-11-30）后的
+  live 校准**：`frontend/parse/Expr.h.ct` 新增 `strview_rewrite` /
+  `strview_place` / `strview_type_is`，普通函数、有界模板、trait 与静态
+  recipe 四条实参走查在 `argtype_check(_static)` 前按期望类型绑定：字面量
+  复用 `lit_coerce`，`String` place 合成用户本来要写的 `as_str()`
+  （`N_MCALL aux=9`，`ct_str_view(ptr,len)` 零拷贝）。发射 C 102,164 →
+  **102,352**（+188：三个 helper 的方法体与四处调用点；注释不发射）；
+  `Emitter.h.ct` 行数不变，76 切片不变；语料与自举的实参 walk 形状不变，
+  seed 两轮逐字节。

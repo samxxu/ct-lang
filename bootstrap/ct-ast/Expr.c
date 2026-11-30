@@ -307,6 +307,9 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr *, int, int *, int, 
 static int bind_conv_explicit(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_conv_explicit_to(struct frontend_parse_Expr *, int, const char *, int, int);
 static int bind_outconv_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, const char *, int, int);
+static int strview_type_is(const char *, const char *);
+static int strview_place(struct frontend_parse_Expr *, int);
+static int strview_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, int);
 static int bind_conv_arith(struct frontend_parse_Expr *, int, int, int, int);
 static int ensure_arg_capacity(struct frontend_parse_Expr *, int);
 static int cast_qualifier_word(const char *, int);
@@ -2233,6 +2236,14 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                                 args = na;
                                 _self->arena->nodes[m].b = ((args == 0) ? (-1) : args);
                             }
+                            if (args > 0) {
+                                int na = strview_rewrite(_self, args, 1, bt, bmi, mline, mcol);
+                                if (na < 0) {
+                                    return (-1);
+                                }
+                                args = na;
+                                _self->arena->nodes[m].b = args;
+                            }
                             if (_self->__frontend_parse_exprcallcheck_vptr->argtype_check(_self, mline, mcol, fname, args, (-1), bt, bmi) != 0) {
                                 return (-1);
                             }
@@ -2771,8 +2782,18 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
                         args = na;
                         _self->arena->nodes[m].b = ((args == 0) ? (-1) : args);
                     }
-                    if ((((!_self->sym->traits[t].is_static) && (mi < _self->sym->traits[t].nm)) && (_self->__frontend_parse_exprcallcheck_vptr->argtype_check(_self, mline, mcol, fname, args, (-1), t, mi) != 0))) {
-                        return (-1);
+                    if (((!_self->sym->traits[t].is_static) && (mi < _self->sym->traits[t].nm))) {
+                        if (args > 0) {
+                            int na = strview_rewrite(_self, args, 1, t, mi, mline, mcol);
+                            if (na < 0) {
+                                return (-1);
+                            }
+                            args = na;
+                            _self->arena->nodes[m].b = args;
+                        }
+                        if (_self->__frontend_parse_exprcallcheck_vptr->argtype_check(_self, mline, mcol, fname, args, (-1), t, mi) != 0) {
+                            return (-1);
+                        }
                     }
                     if (((!_self->sym->traits[t].is_static) && (mi < _self->sym->traits[t].nm))) {
                         int ma = args;
@@ -3670,6 +3691,14 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                             if (_self->__frontend_parse_exprclosure_vptr->map_closure_check(_self, id_line, id_col, args, ti3, mi3) != 0) {
                                 return (-1);
                             }
+                            if (args > 0) {
+                                int na = strview_rewrite(_self, args, 1, ti3, mi3, id_line, id_col);
+                                if (na < 0) {
+                                    return (-1);
+                                }
+                                args = na;
+                                _self->arena->nodes[mn].b = args;
+                            }
                             if (_self->__frontend_parse_exprcallcheck_vptr->argtype_check_static(_self, id_line, id_col, mname, args, ti3, mi3) != 0) {
                                 return (-1);
                             }
@@ -3719,6 +3748,14 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                         if (mi3 < _self->sym->traits[ti3].nm) {
                             if (_self->__frontend_parse_exprclosure_vptr->map_closure_check(_self, id_line, id_col, args, ti3, mi3) != 0) {
                                 return (-1);
+                            }
+                            if (args > 0) {
+                                int na = strview_rewrite(_self, args, 1, ti3, mi3, id_line, id_col);
+                                if (na < 0) {
+                                    return (-1);
+                                }
+                                args = na;
+                                _self->arena->nodes[mn].b = args;
                             }
                             if (_self->__frontend_parse_exprcallcheck_vptr->argtype_check_static(_self, id_line, id_col, qc, args, ti3, mi3) != 0) {
                                 return (-1);
@@ -3791,6 +3828,14 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                             }
                             if (_self->__frontend_parse_exprclosure_vptr->map_closure_check(_self, id_line, id_col, rest, ti3, mi3) != 0) {
                                 return (-1);
+                            }
+                            if (rest > 0) {
+                                int na = strview_rewrite(_self, rest, 1, ti3, mi3, id_line, id_col);
+                                if (na < 0) {
+                                    return (-1);
+                                }
+                                rest = na;
+                                _self->arena->nodes[mn].b = rest;
                             }
                             if (_self->__frontend_parse_exprcallcheck_vptr->argtype_check_static(_self, id_line, id_col, qc, rest, ti3, mi3) != 0) {
                                 return (-1);
@@ -4162,15 +4207,13 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 }
             }
             if (((fi >= 0) && (args > 0))) {
-                int lc = args;
-                int lk = 0;
-                while (((lc > 0) && (lk < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams))) {
-                    int lcl = _self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, lc);
-                    if (((!lcl) && (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, lk), lc) != 0))) {
-                        return (-1);
-                    }
-                    lc = _self->arena->nodes[lc].next;
-                    lk += (lcl ? 2 : 1);
+                int na = strview_rewrite(_self, args, 0, fi, (-1), id_line, id_col);
+                if (na < 0) {
+                    return (-1);
+                }
+                if (na != args) {
+                    args = na;
+                    _self->arena->nodes[n].a = args;
                 }
             }
             if (((((fi >= 0) && (args > 0)) && (_self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args) == 0)) && frontend_parse_bind_conv_on())) {
@@ -6173,6 +6216,151 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
         k++;
     }
     return args;
+}
+static int strview_type_is(const char * t, const char * want) {
+    const char * p;
+    size_t n;
+    if ((!t)) {
+        return 0;
+    }
+    p = t;
+    while ((((*p) == ' ') || ((*p) == '\t'))) {
+        p++;
+    }
+    if (strncmp(p, "struct ", 7) == 0) {
+        p += 7;
+    }
+    n = strlen(p);
+    while (((n > 0) && ((p[(n - 1)] == ' ') || (p[(n - 1)] == '\t')))) {
+        n--;
+    }
+    if (((n == 0) || (memchr(p, '*', n) != 0))) {
+        return 0;
+    }
+    return ((strlen(want) == n) && (strncmp(p, want, n) == 0));
+}
+static int strview_place(struct frontend_parse_Expr * self, int n) {
+    while (n >= 0) {
+        if (self->arena->nodes[n].kind == N_MEMBER) {
+            n = self->arena->nodes[n].a;
+            continue;
+        }
+        if (self->arena->nodes[n].kind == N_VAR) {
+            return 1;
+        }
+        if (self->arena->nodes[n].kind == N_ARROW) {
+            return 1;
+        }
+        if (self->arena->nodes[n].kind == N_DEREF) {
+            return 1;
+        }
+        if (self->arena->nodes[n].kind == N_INDEX) {
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+static int strview_rewrite(struct frontend_parse_Expr * self, int args, int kind, int a, int b, int line, int col) {
+    const char * fts[16];
+    int anns[16];
+    int cur;
+    int prev;
+    int next;
+    int k;
+    int np;
+    int pi;
+    int head;
+    np = 0;
+    if (((kind == 0) && (a >= 0))) {
+        np = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, a)->nparams;
+        for (k = 0; ((k < np) && (k < 16)); k++) {
+            fts[k] = self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, a, k);
+            anns[k] = (int)((unsigned char)(self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, a, k)));
+        }
+    }
+    else {
+        if ((((kind == 1) && (a >= 0)) && (b >= 0))) {
+            np = self->sym->traits[a].m[b].nparams;
+            for (k = 0; ((k < np) && (k < 16)); k++) {
+                fts[k] = frontend_sym_MethodSig_type_at(&self->sym->traits[a].m[b], k);
+                anns[k] = frontend_sym_MethodSig_ann_at(&self->sym->traits[a].m[b], k);
+            }
+        }
+        else {
+            if (kind == 2) {
+                for (pi = a; ((pi > 0) && (np < 16)); pi = self->arena->nodes[pi].next) {
+                    fts[np] = self->arena->nodes[pi].text;
+                    anns[np] = (int)((unsigned char)(self->arena->nodes[pi].aux));
+                    np++;
+                }
+            }
+            else {
+                return args;
+            }
+        }
+    }
+    if (((args <= 0) || (np <= 0))) {
+        return args;
+    }
+    head = args;
+    prev = (-1);
+    cur = args;
+    k = 0;
+    while ((((cur > 0) && (k < np)) && (k < 16))) {
+        int lcl = self->__frontend_parse_exprclosure_vptr->arg_is_closure(self, cur);
+        next = self->arena->nodes[cur].next;
+        if ((!lcl)) {
+            const char * ft = fts[k];
+            if (self->__frontend_parse_exprtypes_vptr->lit_coerce(self, ft, cur) != 0) {
+                return (-1);
+            }
+            if (((((self->arena->nodes[cur].kind != N_STR) && (anns[k] != 2)) && (anns[k] != 3)) && strview_type_is(ft, "Str"))) {
+                const char * at = "";
+                int mi;
+                if (((strview_place(self, cur) && (self->sup->__frontend_parse_supportops_vptr->expr_type_text(self->sup, cur, (&at)) == 0)) && strview_type_is(at, "String"))) {
+                    mi = self->__frontend_parse_exprinstantiate_vptr->inst_inherent_method(self, "struct String", "as_str");
+                    if ((((mi >= 0) && (self->arena->nodes[mi].a <= 0)) && strview_type_is(self->arena->nodes[mi].text, "Str"))) {
+                        int mn = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
+                        const char * sh;
+                        const char * sm;
+                        const char * sr;
+                        if (mn < 0) {
+                            return (-1);
+                        }
+                        sh = runtime_text_ct_intern("struct String");
+                        sm = runtime_text_ct_intern("as_str");
+                        sr = runtime_text_ct_intern("struct Str");
+                        if ((((!sh) || (!sm)) || (!sr))) {
+                            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+                        }
+                        self->arena->nodes[mn].aux = 9;
+                        self->arena->nodes[mn].text = sh;
+                        self->arena->nodes[mn].text2 = sm;
+                        self->arena->nodes[mn].text4 = sr;
+                        self->arena->nodes[mn].sflags = (self->arena->nodes[mn].sflags | 4);
+                        self->arena->nodes[mn].a = cur;
+                        self->arena->nodes[mn].b = (-1);
+                        self->arena->nodes[mn].line = self->arena->nodes[cur].line;
+                        self->arena->nodes[mn].num = ((self->arena->nodes[cur].num > 0) ? self->arena->nodes[cur].num : ((col > 0) ? col : 1));
+                        if (prev < 0) {
+                            head = mn;
+                        }
+                        else {
+                            self->arena->nodes[prev].next = mn;
+                        }
+                        self->arena->nodes[mn].next = next;
+                        cur = mn;
+                    }
+                }
+            }
+        }
+        prev = cur;
+        cur = next;
+        k += (lcl ? 2 : 1);
+    }
+    (void)(line);
+    return head;
 }
 static int bind_conv_arith(struct frontend_parse_Expr * self, int left, int right, int line, int col) {
     const char * lt = "";
