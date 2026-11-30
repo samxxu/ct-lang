@@ -1286,6 +1286,17 @@ else
     bad "lang38/concat" "$(cat "$work/lang38c.out" "$work/lang38c.err" | head -12)"
 fi
 
+# LANG-39: a trailing `defer`/`errdefer` block's `$` alias is the declared
+# name's read-only alias on struct receivers too. The alias row must be in the
+# symbol table while the block is parsed (that is when the method trait is
+# resolved), so String / Vec / Map `$.method` resolve and the emitted C is
+# byte-identical to the name form; the L40-10 / shadow guards do not move.
+if bash test/ast/lang39_trailing_dollar_struct.sh "$work/ct-ast" >"$work/lang39.out" 2>"$work/lang39.err"; then
+    ok "lang39/trailing \$ alias on struct receivers"
+else
+    bad "lang39/trailing \$" "$(cat "$work/lang39.out" "$work/lang39.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
