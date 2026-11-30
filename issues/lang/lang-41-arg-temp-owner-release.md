@@ -84,6 +84,109 @@ int main(void)
 > **同批硬约束**：本卡与 LANG-42 必须同批交付（评估 §3 档2 行：档2 错放=直接 UAF，
 > 必须与档1 同批评审；否则档1 落地后「返回借用视图」函数的现状泄漏变悬垂）。
 
-## 5 签收（留空）
+## 5 DEV 处置（分支 `issue/lang4142`；未 push / 未改版本 / 未打 tag）
+
+### 5.1 实现
+
+沿 LANG-26 outconv 的既有形状（parser 记录 + AST 语句表达式）：
+
+- `runtime/arena/Arena.h.ct`：每单元 `argtemp[512]` 边表（`call` /
+  `actual` / `temp` / `type` / `ret`），`reset` 清零；表满即跳过该条（保持
+  现状泄漏，绝不二次释放）。
+- `frontend/parse/Expr.h.ct`：在 `bind_outconv_rewrite` 的同一次实参走查中
+  新增 owning 临时量分支。`argtemp_formal_owns` 只认 `String` /
+  `U16String` / 递归 owning 的 ADT（指针、`Str`/`U16Str` 视图、容器显式
+  `release` 一律不碰）；`argtemp_fresh` 只认调用结果 / `.format()` sink /
+  ADT 构造 / `?` 载荷 / 其 cast，place 与字面量排除。命中时把实参换成
+  形参类型的 `_ct_argtmpN` N_VAR，原表达式存入边表。
+- `backend/emit/EmitExpr.h.ct` + `EmitterCore.h.ct`：`emit_argtemp` 以一条
+  GNU 语句表达式物化（声明 → 调用 → 逆序 release；非 void 调用走
+  `__ct_outretN`），`emit_outconv` 同时含 out 与 argtemp 时两段都发。
+- `backend/lir/Lower.h.ct`、`frontend/module/{Unit,Module}.h.ct`：该单元的
+  语句表达式是 parser scratch，按 `has_outconv` 同一先例以 `has_argtemp`
+  让该单元 body 走 AST seam；`--ir=on` 与 `--ir=off` 生成 C 逐字节一致。
+- `backend/verify/Verifier.h.ct`：V5 扩展 `lver_argtemp` 校验边表纪律
+  （call/actual/temp 节点、`_ct_argtmp` 前缀、type/ret 拼写、名字唯一），
+  违反即 `E-IR-105`；`CT_ARGTEMP_FAULT` 故障 seam 供负例。
+- 补 `void` inherent 方法的入口：原先 `inst_method_ret_text` 返回 0 时整段
+  实参重写被跳过，`b.put(s.concat(...))` 的临时量无人释放；改为 `inm >= 0`
+  即运行，void 以空结果拼写传入。
+
+语义依据：按值形参 callee 入口已 `retain`、出口已 `release`
+（spec:3297-3298），caller 释放自己的临时量副本天然安全；未识别的形态
+保持泄漏（spec:682-683「漏放优于错放」）。
+
+### 5.2 判据 J1–J6
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | 夹具 `test/ast/lang41_arg_temp.sh` `j1`：`take(s.concat("!".as_str()))` ×4 后 `after temps live=1`、`end live=0`；修复前同一夹具 `live=5` / `end=4`（每次 +1） |
+| J2 | ✅ | `j2`：命名 / 字段 / 全局实参调用前后 live 均 2，生成 C 无 `_ct_argtmp`；三路径 `paths`：`free=3 / trait=4 / inh=5 / live=1`，三条都物化并释放 |
+| J3 | ✅ | `j1` 的 ASan 构建运行无报告；`CT_ARGTEMP_FAULT=1` 负例被 V5 以 `E-IR-105` 拒绝；`check-sanitizers` 见 J6 |
+| J4 | ✅ | `j1` / `j2` / `paths` 的 `--ir=off` 与 `--ir=on` 生成 C 树 `diff -r` 为空；`test/ir/run.sh` 13 checks OK（85 语料逐字节、TIR/LIR 负例） |
+| J5 | ✅ | 与 LANG-42 同一棵树；seed 两轮逐字节、goldens 25/25、`check-all` 见 J6 |
+| J6 | ✅ | `check-all: OK (8 hard gates green)`；`check-ast: 1808 passed, 0 failed, 7 skipped`（含 `lang41/argument temporary owner release`）+ 自举 fixpoint 2 轮逐字节；`check-seed: OK`（73 .c + 75 .h，两轮重建逐字节 + 手改负例红）；`check-goldens-ast: 25/25`；`check-warnings: 630 ok, 0 failed`；`check-docs: OK`；`g1` / `g6` / `g8` OK；`check-sanitizers: OK (708 checks, no sanitizer report)`；`p88_metrics` 9/0（emitted 48223 -> 102779）、`p85_spike` 14/0、`p85_m0` 4/0、`p88_emit` 3/0；`test/ir/run.sh` 13 checks OK。 |
+
+### 5.3 红绿证据
+
+红（主路径）:
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang41_arg_temp.sh <baseline ct-ast>   # baseline 93f54291
+FAIL lang41: j1 output: 5,6c5,6 < after temps live=1 < end live=0 --- > after temps live=5 > end live=4
+FAIL lang41: J3 ASan output: 5,6c5,6 < after temps live=1 < end live=0
+lang41_arg_temp: 4 checks, 2 failed
+```
+
+绿（最终树）:
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang41_arg_temp.sh <seed ct-ast>
+ok   j1
+ok   paths emit (free / trait / inherent all materialised)
+ok   J4 paths (AST and LIR C identical)
+ok   j2
+ok   j2 emit (no argument temporary for a place)
+ok   J4 j1 (AST and LIR C identical)
+ok   J4 j2 (AST and LIR C identical)
+ok   V5 negative (malformed argument temporary is rejected)
+ok   J3 ASan (no report, live baseline)
+lang41_arg_temp: 10 checks, 0 failed
+```
+
+发射 C 抽样（修复后）：
+
+```console
+for (i = 0; i < 4; i++) {
+    ({ struct String _ct_argtmp0 = String_concat(&s, ...); take(_ct_argtmp0); String_release(&_ct_argtmp0); });
+}
+```
+
+### 5.4 提交（本批同树）
+
+| 提交 | 内容 |
+| --- | --- |
+| `8e8bf6ca` | `test(ast): LANG-41 红`（父 `93f54291`；夹具 + check-ast 接线） |
+| `351297db` | `fix(selfhost): LANG-41 实参位 owning 临时量调用后释放` |
+| `1a17049a` | `test(ast): LANG-41 trait/inherent 路径红` |
+| `a1dff297` | `fix(selfhost): LANG-41 void inherent 方法也走实参位临时量释放` |
+| `6042d736` | `test(ast): LANG-41 Verifier V5 负例红` |
+| `36966ab4` | `fix(selfhost): LANG-41 Verifier V5 实参临时量纪律` |
+| `4ac94e10` | `chore(seed): LANG-41/42 同批重钉 bootstrap/MANIFEST + p85/p88` |
+| `5ba98feb` | `chore(seed): LANG-41 V5 同批重钉 bootstrap/MANIFEST + p88` |
+| 本提交 | `docs(issues): LANG-41 DEV 处置与红绿证据` |
+
+### 5.5 观察与边界
+
+- **V5 口径**：LIR 的 `lver_v5` 临时量表未改；argtemp 与 LANG-26 outconv
+  同形，是 AST 语句表达式而非 LIR block temp，故以 `lver_argtemp` 在
+  Verifier 内补上这半边的纪律检查（`E-IR-105` + 故障 seam 负例）。
+- 未识别为「纯临时量」的形态（三元两臂均为 place、`match` 表达式结果等）
+  保持泄漏，不释放；方向为「漏放优于错放」。
+- `bind_outconv_rewrite` 的形参遍历补齐既有 16 行缓冲上界（100 形参的
+  `cap_grow` 探针此前会被新分支读到越界）。
+- D-013 / D-015、版本号、tag 未动；未 push。
+
+## 6 签收（留空）
 
 > 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
