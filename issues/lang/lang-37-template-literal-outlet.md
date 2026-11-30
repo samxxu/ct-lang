@@ -155,7 +155,9 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 - `"{\"a\":1}".println()` 由“报 malformed template placeholder”变为**正常打印**——这是净简化；
 - LANG-32 的模板模式从 `print`/`println` **迁移**到 `.format()`：spec §4.82 的消歧表、D035-1…6
   的触发位置、D035-3b（模板不能出现在值位置）都要随之改写；`test/ast/lang32_t.sh` 的
-  **32 处** `"…{…}".println()` 断言改为 `.format()` 或改走 printf 语义；
+  **29 行 / 37 个 `{ident}` 字面量**（实测）改为 `.format()` / `.format_into(out)` 或改走 printf 语义；
+  其中 `test/ast/lang32_t.sh:103-121` 的 **D2.7「零分配 + 分段写」断言**必须改针对 `format_into`
+  （见 S1#1′），不能改成 `.format().println()`（那必然分配 `String`，D2.7 会红）；
 - `"…{x}…".fprint(out)` / `.fprintln(out)` **不存在**（模板只归口 `format`）。需要写文件时：
   `"…{x}…".format().fprintln(out)`，即在 `Str` / `String` 上提供 `fprint(out)` / `fprintln(out)`
   这类**纯写出**方法（不解析模板），落 `lib/core`（`FILE*` 由内置层映射；仓外 strict 边界下可用）。
@@ -164,11 +166,12 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 
 | # | 交付 | 说明 |
 | --- | --- | --- |
-| 1 | 字面量 `.format()` → `String` | 唯一模板入口；展开为分段写进 `String` sink（零 `%` 解析，沿用 LANG-35 的字节语义） |
+| 1 | 字面量 `.format()` → `String` | 模板入口的“产值”形态；展开为分段写进 `String` sink（零 `%` 解析，沿用 LANG-35 的字节语义） |
+| 1′ | 字面量 `.format_into(out)` → 写 `FILE*` | **同一解析器**的“零分配”形态：分段 `fwrite` 直写，不构造 `String`。用于保住 LANG-32 D2.7 的零分配承诺与发射器性能；`format()` 在内部转调它 |
 | 2 | `print` / `println` 移除模板模式 | 行为回到“纯透传”；`ct_str_emit*` 内核不变 |
 | 3 | `Str` / `String` 的 `.fprint(out)` / `.fprintln(out)` | 纯写出到 `FILE*`，**不解析**花括号；落 `lib/core` |
-| 4 | 文档与测试迁移 | spec §4.82（中英）、tutorial §22（中英）、glossary、`lang32_t.sh` / `lang32_v.sh` / `lang35_print.sh`、`codes.md`（D035 触发位置变了） |
-| 5 | **发射器实测（1.2 内完成，不推 v1.3）** | 用 `.format().fprintln(out)` 改写 `emit/*` 3–5 个 `fprintf` 点，实测单点分配开销并记录在卡内；若不可接受，由 ARCH **在 1.2 内**裁定是否加 `format_into(sink)`（复用同一解析器，仍只有 `format` 一族入口，不新增第二个模板语义） |
+| 4 | 文档与测试迁移 | spec §4.82（中英）、tutorial §22（中英）、glossary、`docs/decisions/D-035.md`（触发位置 errata）、`lang32_t.sh` / `lang32_v.sh` / `lang32_r2.sh` / `lang35_print.sh`；**`codes.md` 不动**（其中无 D035 条目） |
+| 5 | **发射器实测（1.2 内完成，不推 v1.3）** | 用 `.format_into(out)` 改写 `emit/*` 3–5 个 `fprintf` 点，实测并记录（证明零分配成立）；`.format().fprintln(out)` 作为对照，记录一次分配的真实开销 |
 
 硬约束：
 
@@ -209,9 +212,10 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 | --- | --- |
 | J1 | `.format()` 与 `print`/`println`（透传）在 `ct build` / `ct compile` / `CT_LIR=0` 三入口行为一致 |
 | J2 | `format()` 的类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；`{{` / `}}` 只在 `.format()` 内为字面花括号 |
-| J3 | `%` / `%n` / 内嵌 `\0` 行为与 LANG-35 一致（不作格式串、首 `\0` 截断） |
+| J3 | `%` / `%n` / 内嵌 `\0` / **NULL `char *`** 行为与 LANG-35 一致（不作格式串、首 `\0` 截断、NULL 不崩） |
 | J4 | **零污染**：`"{\"a\":1}".println()` / `.to_string()` / `.len()` 与裸字面量行为符合 S0（println 打字面、其余逐字节同前）；不新增诊断 |
-| J5 | 迁移后全绿：`lang32_t.sh`（32 处改 `.format()`）/ `lang32_v.sh` / `lang33_charstr.sh` / `lang35_print.sh`，且**改前/改后输出逐条记录在卡内** |
+| J5 | 迁移后全绿：`lang32_t.sh`（29 行迁移，D2.7 改断言 `format_into` 分段形状）/ `lang32_v.sh` / `lang32_r2.sh` / `lang33_charstr.sh` / `lang35_print.sh`，**改前/改后输出逐条记录在卡内** |
+| J5′ | `format_into` 零分配：其生成 C 中该行**不含** `malloc` / `String_` / `str_concat`，且仍是分段写（沿用 D2.7 的 `grep` 判据） |
 | J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`glossary` 同批；**不新增诊断标签，`codes.md` / `codes.en.md` 不动**（与 S2 一致） |
 | J7 | 门禁：`check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
 | J8 | `p85` / `p88` 语料与 `emitted_after` live pin 同批重钉；`bootstrap/` 与 `MANIFEST.sha256` 同批；**D1 重出 dist 并复跑 podman 冒烟** |
@@ -223,11 +227,13 @@ print 一类的方法，保持透传到底层的 C 函数。行为不变除了�
 
 顺序：
 
-1. ARCH 定 `.format()`（字面量接收者）与 `Str.fprint(out)` / `Str.fprintln(out)` 的签名与 ABI；
+1. ARCH 定 `.format()` / `.format_into(out)`（字面量接收者，同一解析器）与
+   `Str.fprint(out)` / `Str.fprintln(out)` 的签名与 ABI；
 2. DEV 红证：`"…".format()` → `no method 'format'`；红证同时固定“print 不再解析”的期望输出；
 3. 移除 print/println 的模板模式（`ct_str_emit*` 内核与变参不动）；
 4. 实现 `.format()`（展开进 `String` sink）；实现 `Str`/`String` 的 `fprint`/`fprintln`（纯写出）；
-5. 迁移 `lang32_t.sh` 32 处 + spec/tutorial/glossary 中英 + `codes.md` 的 D035 触发位置；
+5. 迁移 `lang32_t.sh`（29 行，D2.7 改断言 `format_into`）+ spec/tutorial/glossary 中英 +
+   `D-035.md` errata（`codes.md` 不动）；
 6. 全门禁 + `p85`/`p88` 重钉 + seed 两轮 → **D1 重出 dist** → 所有者手工 tag（D3）。
 
 > 本卡落地后，`s10-closeout` 的 C21 转 ✅、D1 重开后再次 ✅，D3 才具备条件。

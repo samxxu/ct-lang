@@ -11,7 +11,7 @@
 | 卡审阅 | EDITOR 2026-11-30 五审**打回**（非作者，见 §6） |
 | 负责人 | ARCH（是否保留 C 边界自由函数）→ DEV（实施）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。与 [LANG-37](lang-37-template-literal-outlet.md) **同批**落地，共用一次 `p85`/`p88` 重钉与一次 D1 dist 重出 |
-| 关联 | [REQ-STRNAME-1](../../docs/planning/requirements-pool.md)；LANG-36 夹具（`test/ast/lang36/**` 约 30 处 `str_dup`）；`selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 的字面量匹配 |
+| 关联 | [REQ-STRNAME-1](../../docs/planning/requirements-pool.md)；LANG-36 夹具（`test/ast/lang36/**` 46 处 / 37 文件）；发射点 `Lower.h.ct:2803` 与 `EmitInit.h.ct:286` |
 
 ## 1 问题
 
@@ -44,13 +44,18 @@
 
 ### S2 调用点迁移（全量，不保留兼容别名）
 
-按 `*.ct` 限定统计 **51 处 / 40 个文件**：
+按 `*.ct` 限定统计 **116 处 / 73 个文件**（`.h` 命中 0）：
 
-- `test/ast/lang36/**` 约 30 处（LANG-36 已 verified 夹具）——只改写法，**不改期望结果**；
-- `selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 有字面量 `"str_dup_len("` 的**字符串匹配**，
-  改名后必须同批更新检测串，否则该识别逻辑静默失效（本卡最容易踩的坑）；
-- `lib/core/String.h.ct` 5 处内部调用；
-- 其余散落在 `selfhost/` 与 `test/`。
+- `test/ast/lang36/**` **46 处 / 37 文件**（LANG-36 已 verified 夹具）——只改写法，**不改期望结果**；
+- `test/ast/p106_str_escape/**` 12 处、`p50_table` 8 处、`p50_str_has` 5 处、`231_str_ops` 5 处、
+  `300_adt_payload_glue` 4 处、`241_map_str_key` 4 处、`242_map_str_release` 3 处、
+  `p50_sanitize` 3 处、`230_str_embedded_nul` 2 处、`examples/40_str_ownership` 6 处，其余零散；
+- **两个发射点**把函数名写进生成 C，必须同批改：
+  - `selfhost/ct-ast/backend/lir/Lower.h.ct:2803` → `fputs("str_dup_len(", …)`
+  - `selfhost/ct-ast/backend/emit/EmitInit.h.ct:286` → `fputs("str_dup_len(", self->out)`
+  二者改漏的失败模式**不是静默**，而是生成的 C 里出现不存在的函数名 → `cc` 报错（`check-ast` /
+  goldens 会红，属可发现失败）；但仍必须成对改，避免半改状态；
+- `lib/core/String.h.ct` 3 处、`lib/core/Str.h.ct` 2 处内部调用。
 
 **不保留 `str_dup` / `str_concat` 兼容别名**（1.2 尚未发布，无外部用户；保留别名等于把债再冻结一轮）。
 
@@ -71,8 +76,8 @@
 
 | # | 判据 |
 | --- | --- |
-| J1 | `str_concat` / `str_dup` / `str_dup_len` 在 `lib/core` 与全仓 `*.ct` 中**零残留**（`grep -rn` 为空） |
-| J2 | `Lower.h.ct` 的字面量检测串已同批更新，LANG-36 夹具全绿且输出逐字节不变 |
+| J1 | `str_concat` / `str_dup` / `str_dup_len` 在 `lib/core` 与全仓 `*.ct` 中**零残留**（`grep --include='*.ct'` 为空；`.h` 另行确认为空） |
+| J2 | 两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 已同批更新；LANG-36 夹具（46 处）全绿且输出逐字节不变 |
 | J3 | `Str.concat` 空串 / `\0` 截断 / refs 增删与旧实现一致（新夹具） |
 | J4 | `check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
 | J5 | `p85` / `p88` 语料与 `emitted_after` live pin 重钉；`bootstrap/` 与 `MANIFEST.sha256` 同批 |
