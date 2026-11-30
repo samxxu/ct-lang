@@ -6897,16 +6897,22 @@ int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
                     delegate = 1;
                 }
                 else {
-                    if (ik == N_INIT_RANGE) {
-                        delegate = 2;
+                    if ((((((ik == N_MCALL) && self->arena->nodes[init].text2) && ((((strcmp(self->arena->nodes[init].text2, "unwrap") == 0) || (strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0))) && (self->arena->nodes[init].a >= 0)) && (self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR))) {
+                        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[init].a].text2);
+                        delegate = 1;
                     }
                     else {
-                        if ((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE))) {
-                            if ((!sb_raw_zero_init(self, init))) {
-                                delegate = 1;
-                            }
-                            else {
-                                delegate = 2;
+                        if (ik == N_INIT_RANGE) {
+                            delegate = 2;
+                        }
+                        else {
+                            if ((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE))) {
+                                if ((!sb_raw_zero_init(self, init))) {
+                                    delegate = 1;
+                                }
+                                else {
+                                    delegate = 2;
+                                }
                             }
                         }
                     }
