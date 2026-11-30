@@ -10,9 +10,7 @@ static Person person(String name) { return (Person){ .name = name }; }
 int main(void)
 {
     Person p = person("Tom");
-    defer { p.name.release(); }
     String jerry = "Jerry";
-    defer { jerry.release(); }
     p.greet(jerry.as_str());   // as_str() 是零拷贝借用视图
     return 0;
 }

@@ -93,15 +93,18 @@ The first three are pure Ct single-file programs, buildable with `ct build`; C i
 
 ### 4.1 Owning strings, trait + String + factory
 
-`String` is a refcounted owning string — assigning a literal gives you a releasable copy; cleanup
-hangs on the function exit with `defer { … }`, no leaks on error branches, no `goto cleanup`:
+`String` is a refcounted owning string. Literals bind to an **immortal** static block (`release`
+is a no-op — nothing to clean up); what you manage are heap copies produced by `.format()` /
+`.concat()` — cleanup hangs on the function exit with `defer { … }`, no leaks on error branches,
+no `goto cleanup`:
 
 ```ct
-// shape: owning string + defer; the first screen uses zero-import char * + core::CharStr
+// shape: template + heap owning String + defer; the first screen uses zero-import char * + core::CharStr
 int main(void)
 {
-    String msg = "Hello, Ct!";
-    defer { msg.release(); }   // runs at function exit (LIFO)
+    char *who = "Ct";
+    String msg = "Hello, {who}!".format();   // format yields a heap-owning String
+    defer { msg.release(); }                 // runs at function exit (LIFO)
     msg.println();
     return 0;
 }
@@ -126,16 +129,15 @@ static Person person(String name) { return (Person){ .name = name }; }
 int main(void)
 {
     Person p = person("Tom");
-    defer { p.name.release(); }
     String jerry = "Jerry";
-    defer { jerry.release(); }
     p.greet(jerry.as_str());   // as_str() is a zero-copy borrow view
     return 0;
 }
 ```
 
 `ct build docs/snippets/README/0.1_greeter.ct -o /tmp/greeter && /tmp/greeter` prints
-`Hello, Jerry! I am Tom`. Full sample: [examples/01_greeter](examples/01_greeter).
+`Hello, Jerry! I am Tom`. Both strings come from literals (immortal) — no release needed.
+Full sample: [examples/01_greeter](examples/01_greeter).
 
 ### 4.2 ADT + exhaustive `match`
 

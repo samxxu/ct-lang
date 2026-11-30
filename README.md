@@ -96,15 +96,17 @@ v1.2 新增都能在 [examples/README](examples/README.md) 找到完整样例：
 
 ### 4.1 拥有型字符串与 trait + String + 工厂
 
-`String` 是引用计数的拥有型字符串——字面量赋给它就是拿到一份可释放的拷贝；清理用
+`String` 是引用计数的拥有型字符串。字面量绑定的是 **immortal 静态块**（`release` 为
+no-op，无需清理）；真正要管的是 `.format()` / `.concat()` 产出的堆拷贝——清理用
 `defer { … }` 挂在函数出口，错误分支不漏、不用 `goto cleanup`：
 
 ```ct
-// shape: 拥有型字符串 + defer；首屏的 char * + core::CharStr 路径零 import
+// shape: 模板 + 堆 owning String + defer；首屏的 char * + core::CharStr 路径零 import
 int main(void)
 {
-    String msg = "Hello, Ct!";
-    defer { msg.release(); }   // 函数出口自动执行（LIFO）
+    char *who = "Ct";
+    String msg = "Hello, {who}!".format();   // format 产出堆上 owning String
+    defer { msg.release(); }                 // 函数出口自动执行（LIFO）
     msg.println();
     return 0;
 }
@@ -129,16 +131,14 @@ static Person person(String name) { return (Person){ .name = name }; }
 int main(void)
 {
     Person p = person("Tom");
-    defer { p.name.release(); }
     String jerry = "Jerry";
-    defer { jerry.release(); }
     p.greet(jerry.as_str());   // as_str() 是零拷贝借用视图
     return 0;
 }
 ```
 
 `ct build docs/snippets/README/0.1_greeter.ct -o /tmp/greeter && /tmp/greeter` → `Hello, Jerry! I am Tom`。
-完整样例：[examples/01_greeter](examples/01_greeter)。
+两处的字符串都来自字面量（immortal），无需任何释放。完整样例：[examples/01_greeter](examples/01_greeter)。
 
 ### 4.2 ADT + 穷尽 `match`
 
