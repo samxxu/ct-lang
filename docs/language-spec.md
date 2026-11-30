@@ -2662,10 +2662,18 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   编译器没有专门分支。构造用字面量：`{ 1, v }` / `{ 0 }`（`Result` 是 `{ 1, v, 0 }` / `{ 0, 0, e }`）。
   `Option` 的方法是 `is_some` / `is_none` / `unwrap_or` / `unwrap` / `set` / `clear` / `release`；
   `Result` 是 `is_ok` / `is_err` / `unwrap_or` / `unwrap_err_or` / `unwrap` / `unwrap_err` /
-  `set_ok` / `set_err` / `release`。`unwrap` / `unwrap_err` 在错误一侧 `abort`，不返回零值。
+  `set_ok` / `set_err` / `release`。`unwrap` / `unwrap_err` 在错误一侧 `abort`，不返回零值；
+  成功读取按值返回载荷的 retain 副本，调用方的值在本 `Option` / `Result` 释放后仍有效。
   当实参是消费方单元里的 struct 时，`Option<X>` / `Result<X, …>` 的布局与方法都在消费方发射
-  （层头文件里字段不完整，只留前向声明）；标量实参的实例仍定义在层头文件里。payload 按值拷贝，
-  `release` 是 no-op；自动释放与 pattern matching 属后续阶段（D34-8 / T34-1）。
+  （层头文件里字段不完整，只留前向声明）；标量实参的实例仍定义在层头文件里。
+  **值载荷自动释放（LANG-43 / D34-8 档3）**：`Option` / `Result` 的载荷按元素协议
+  （`T` 的 retain/release 对；`String`、用户 ADT、容器实例均适用）持有自己的引用。一个
+  `Option` / `Result` **值**局部在其作用域出口自动调用自身的 `release()`：释放载荷并把载荷置零，
+  因此显式 `impl Drop` 宿主的胶体、`release()` 之后的第二次释放都是 no-op，不会二次释放。
+  `clear()` 释放载荷一次（`has` 置 0）；`set` / `set_ok` / `set_err` 先释放旧载荷再 retain 新载荷。
+  宿主的 `Drop` 胶体对 `uses_drop` 字段无条件调用 `Drop_drop`，置零纪律保证 none / 已释放载荷安全。
+  把值转手（赋给字段、按值传出、取地址、存全局、返回视图）的形态保守地**不自动释放**（漏放优于
+  错放，spec §682-683）；`unwrap` 的载荷副本由 D-013 retain。
 - **`Map` 的键**：只接受 `int` / `long` / `char *` / `Str`，其他类型在类型实参处硬错（L29-8 / L47-1，
   文案列出四类键）。`int` / `long` 按键的字节比较，`char *` 走 `strcmp`（**借用**调用方指针），
   `Str` 按 `len` 加 `memcmp` 比较恰好 `len` 字节（内嵌 `\0` 不截断、不碰撞），并在 `put` 时

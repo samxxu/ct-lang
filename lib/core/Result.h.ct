@@ -9,18 +9,23 @@ namespace core;
  * two canonical spellings. The methods are plain statically dispatched impl
  * members, exactly like `Option`'s.
  *
- * `release` mirrors `Option.release`: the payloads are values, so there is
- * nothing to free and the method is a no-op (D34-8).
+ * `release` ends the live payload's life through the element protocol
+ * (`__ct_elem_release` / `__ct_elem2_release`) and zeroes both slots, so the
+ * generated Drop body (which drops every `uses_drop` field unconditionally) is
+ * a no-op afterwards and a second `release()` cannot double-free. `set_ok` /
+ * `set_err` release the previous payload first and retain the new one, and
+ * `retain` answers a second handle with the live payload retained.
  *
  * `unwrap` / `unwrap_err` are the checked reads: they abort like `Option.unwrap`
  * when the result is on the other side, so a missing payload is never silently
- * mistaken for a real one. `set_ok` / `set_err` are the mutators that flip the
- * discriminant; the payload of the other side is left untouched but gated.
+ * mistaken for a real one. Their by-value returns retain the payload copy
+ * (D-013), so the caller's value outlives this result.
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 pub struct Result<T, E> {
     int ok;
@@ -90,18 +95,58 @@ impl<T, E> Result<T, E> {
         return self.err;
     }
 
-    /* Makes the result a success with the given payload. */
+    /* Makes the result a success with the given payload. The previous live
+       payload is released first and the new one retained. */
     pub void set_ok(T v) {
-        self.value = v;
-        self.ok = 1;
+        if (self->ok) {
+            __ct_elem_release(&self->value);
+        } else {
+            __ct_elem2_release(&self->err);
+        }
+        memset(&self->value, 0, sizeof(self->value));
+        memset(&self->err, 0, sizeof(self->err));
+        __ct_elem_retain(&v);
+        self->value = v;
+        self->ok = 1;
     }
 
     /* Makes the result a failure with the given error. */
     pub void set_err(E e) {
-        self.err = e;
-        self.ok = 0;
+        if (self->ok) {
+            __ct_elem_release(&self->value);
+        } else {
+            __ct_elem2_release(&self->err);
+        }
+        memset(&self->value, 0, sizeof(self->value));
+        memset(&self->err, 0, sizeof(self->err));
+        __ct_elem2_retain(&e);
+        self->err = e;
+        self->ok = 0;
     }
 
+    /* Ends the live payload's life exactly once. */
     pub void release() {
+        if (self->ok) {
+            __ct_elem_release(&self->value);
+        } else {
+            __ct_elem2_release(&self->err);
+        }
+        memset(&self->value, 0, sizeof(self->value));
+        memset(&self->err, 0, sizeof(self->err));
+        self->ok = 0;
+    }
+
+    /* A second handle with the live payload retained. */
+    pub Result<T, E> retain() {
+        Result<T, E> r;
+        r.ok = self->ok;
+        r.value = self->value;
+        r.err = self->err;
+        if (r.ok) {
+            __ct_elem_retain(&r.value);
+        } else {
+            __ct_elem2_retain(&r.err);
+        }
+        return r;
     }
 }

@@ -1553,36 +1553,31 @@ pub int impl_method_shadowed(struct Emitter *self, int ki, int ii, const char *f
     return 0;
 }
 
-pub int inst_emit_elem_helpers(struct Emitter *self, int ii)
+/* One `<inst><suffix>_retain` / `_release` pair for an element type. `suffix`
+   is `__elem` for the first payload slot and `__elem2` for the second
+   (`Result<T, E>`'s error side); `Vec` / `Map` / `Option` use the first one. */
+static int emit_elem_pair(struct Emitter *self, const char *iname,
+                          const char *suffix, const char *elem)
 {
-    int n, handle, protocol, fieldwise;
-    struct StructInst *ins;
-    const char *elem;
-    const char *iname;
+    int handle, protocol, fieldwise;
     const char *ename;
 
-    ins = frontend::sym::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return 0;
-    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
-    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
-    else return 0;
-    iname = ins[ii].name;
     handle = frontend::sym::ct_is_container_type(elem);
     protocol = elem_has_protocol(self, elem);
     fieldwise = !protocol && elem_field_owns(self, elem);
     ename = elem;
     if (strncmp(ename, "struct ", 7) == 0) ename += 7;
     fprintf(self->out,
-            "static void __attribute__((unused)) %s__elem_retain(%s *e)\n{\n",
-            iname, elem);
+            "static void __attribute__((unused)) %s%s_retain(%s *e)\n{\n",
+            iname, suffix, elem);
     if (protocol) fprintf(self->out, "    *e = %s_retain(e);\n}\n\n", ename);
     else if (fieldwise) {
         if (elem_emit_life_at(self, elem, "e", 1, 0) != 0) return -1;
         fputs("}\n\n", self->out);
     } else fputs("    (void)e;\n}\n\n", self->out);
     fprintf(self->out,
-            "static void __attribute__((unused)) %s__elem_release(%s *e)\n{\n",
-            iname, elem);
+            "static void __attribute__((unused)) %s%s_release(%s *e)\n{\n",
+            iname, suffix, elem);
     if (protocol && handle)
         fprintf(self->out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
                 ename);
@@ -1592,6 +1587,30 @@ pub int inst_emit_elem_helpers(struct Emitter *self, int ii)
         if (elem_emit_life_at(self, elem, "e", 0, 0) != 0) return -1;
         fputs("}\n\n", self->out);
     } else fputs("    (void)e;\n}\n\n", self->out);
+    return 0;
+}
+
+pub int inst_emit_elem_helpers(struct Emitter *self, int ii)
+{
+    int n;
+    struct StructInst *ins;
+    const char *elem;
+    const char *elem2;
+
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    elem = (const char *)0;
+    elem2 = (const char *)0;
+    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
+    else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        elem = ins[ii].ctype[0];
+        elem2 = ins[ii].ctype[1];
+    } else return 0;
+    if (emit_elem_pair(self, ins[ii].name, "__elem", elem) != 0) return -1;
+    if (elem2 && elem2[0]
+        && emit_elem_pair(self, ins[ii].name, "__elem2", elem2) != 0) return -1;
     return 0;
 }
 
@@ -1630,22 +1649,37 @@ pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
     return 0;
 }
 
-pub int inst_emit_elem_protos(struct Emitter *self, int ii)
+static int emit_elem_protos(struct Emitter *self, const char *iname,
+                            const char *suffix, const char *elem)
 {
-    int n;
-    struct StructInst *ins;
-    const char *elem;
-
-    ins = frontend::sym::ct_insts(&n);
-    if (!ins || ii < 0 || ii >= n) return 0;
-    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
-    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
-    else return 0;
     /* Phase 36 S1a: a plain-struct element's retain/release are inherent
        methods emitted after the elem helpers, so forward-declare them.
        Container elements get their methods from the instance impls above. */
     if (elem_has_life(self, elem) && inst_emit_elem_method_protos(self, elem) != 0)
         return -1;
+    fprintf(self->out, "static void %s%s_retain(%s *e);\n", iname, suffix, elem);
+    fprintf(self->out, "static void %s%s_release(%s *e);\n", iname, suffix, elem);
+    return 0;
+}
+
+pub int inst_emit_elem_protos(struct Emitter *self, int ii)
+{
+    int n;
+    struct StructInst *ins;
+    const char *elem;
+    const char *elem2;
+
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    elem = (const char *)0;
+    elem2 = (const char *)0;
+    if (strcmp(ins[ii].tmpl, "Vec") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Map") == 0) elem = ins[ii].ctype[1];
+    else if (strcmp(ins[ii].tmpl, "Option") == 0) elem = ins[ii].ctype[0];
+    else if (strcmp(ins[ii].tmpl, "Result") == 0) {
+        elem = ins[ii].ctype[0];
+        elem2 = ins[ii].ctype[1];
+    } else return 0;
     /* PH-47: a `Map` also stores its key by value. An owning key (`Str`) is
        deep-copied and released by the key block in `lib/core/Vec.h.ct`, whose
        bodies sit with the instance methods and call the key's `retain` /
@@ -1657,10 +1691,9 @@ pub int inst_emit_elem_protos(struct Emitter *self, int ii)
         && elem_has_life(self, ins[ii].ctype[0])
         && inst_emit_elem_method_protos(self, ins[ii].ctype[0]) != 0)
         return -1;
-    fprintf(self->out, "static void %s__elem_retain(%s *e);\n",
-            ins[ii].name, elem);
-    fprintf(self->out, "static void %s__elem_release(%s *e);\n",
-            ins[ii].name, elem);
+    if (emit_elem_protos(self, ins[ii].name, "__elem", elem) != 0) return -1;
+    if (elem2 && elem2[0]
+        && emit_elem_protos(self, ins[ii].name, "__elem2", elem2) != 0) return -1;
     return 0;
 }
 

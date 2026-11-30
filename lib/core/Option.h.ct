@@ -9,20 +9,24 @@ namespace core;
  * dispatched impl members, so `Option<Point>` and `Option<Show>` instantiate
  * exactly like any other generic struct.
  *
- * `release` exists so a caller can spell the lifecycle explicitly; the payload
- * is a value, so there is nothing to free and the method is a no-op.
+ * `release` / `clear` end the payload's life: they release it through the
+ * element protocol (`__ct_elem_release`, the same glue a `Vec<T>` slot uses)
+ * and zero the payload, so the generated Drop body (which drops every
+ * `uses_drop` field unconditionally) is a no-op afterwards and a second
+ * `release()` cannot double-free. `set` releases the old payload first and
+ * retains the new one, so the caller's handle keeps its own reference.
+ * `retain` answers a second handle with the payload retained.
  *
- * `set` / `clear` are the mutators: `set` fills the payload and raises the
- * discriminant, `clear` lowers it and leaves the payload alone (it is gated by
- * `has`, and a value payload has nothing to release -- D34-8). `unwrap` is the
- * checked read: it aborts like `Vec.release` on a released handle rather than
- * answering a zero payload (D29-12), so a missing value is never silently
- * mistaken for a real one.
+ * `unwrap` is the checked read: it aborts like `Vec.release` on a released
+ * handle rather than answering a zero payload (D29-12), so a missing value is
+ * never silently mistaken for a real one. Its by-value return retains the
+ * payload copy (D-013), so the caller's value outlives this option.
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 pub struct Option<T> {
     int has;
@@ -63,18 +67,51 @@ impl<T> Option<T> {
         return self.value;
     }
 
-    /* Fills the payload and makes the option present. */
+    /* Fills the payload and makes the option present. The old payload is
+       released first and the new one retained, so the caller's handle and the
+       payload each own a reference. */
     pub void set(T v) {
+        if (self.has) {
+            __ct_elem_release(&self.value);
+            memset(&self.value, 0, sizeof(self.value));
+        }
+        __ct_elem_retain(&v);
         self.value = v;
         self.has = 1;
     }
 
-    /* Makes the option absent; the payload is left untouched but unreachable
-       through `unwrap` / `unwrap_or` until the next `set`. */
+    /* Makes the option absent and releases the payload exactly once. The
+       payload is zeroed so the Drop glue can drop it unconditionally. */
     pub void clear() {
+        if (!self.has) {
+            return;
+        }
+        __ct_elem_release(&self.value);
+        memset(&self.value, 0, sizeof(self.value));
         self.has = 0;
     }
 
+    /* D34-8: the explicit lifecycle end. Same contract as `clear`, so an
+       explicit `release()` followed by the scope-exit release is a no-op on
+       the second call instead of a double free. */
     pub void release() {
+        if (!self.has) {
+            return;
+        }
+        __ct_elem_release(&self.value);
+        memset(&self.value, 0, sizeof(self.value));
+        self.has = 0;
+    }
+
+    /* A second handle with the payload retained; the container-element
+       protocol expects `T retain(T *)`. */
+    pub Option<T> retain() {
+        Option<T> r;
+        r.has = self->has;
+        r.value = self->value;
+        if (r.has) {
+            __ct_elem_retain(&r.value);
+        }
+        return r;
     }
 }
