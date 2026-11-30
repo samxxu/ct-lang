@@ -3,8 +3,8 @@
 
 int main(void)
 {
-    String greet = str_concat("hello, ", "ct");
-    char *view = greet.cstr();
+    String greet = "hello, ct";
+    char *view = greet.cstr();   // 跨 C 边界才需要 NUL 结尾拷贝
     printf("%d %s\n", (int)strlen(view), view);
     free(view);
     greet.release();

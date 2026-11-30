@@ -96,21 +96,22 @@ v1.2 新增都能在 [examples/README](examples/README.md) 找到完整样例：
 
 ### 4.1 拥有型字符串与 trait + String + 工厂
 
-首屏的零 import 写法不需要拥有型字符串；需要可变 owner、引用计数与显式释放时：
+`String` 是引用计数的拥有型字符串——字面量赋给它就是拿到一份可释放的拷贝；清理用
+`defer { … }` 挂在函数出口，错误分支不漏、不用 `goto cleanup`：
 
 ```ct
-// shape: 拥有型字符串；首屏的 char * + core::CharStr 路径零 import
+// shape: 拥有型字符串 + defer；首屏的 char * + core::CharStr 路径零 import
 int main(void)
 {
     String msg = "Hello, Ct!";
+    defer { msg.release(); }   // 函数出口自动执行（LIFO）
     msg.println();
-    msg.release();
     return 0;
 }
 ```
 
 `ct build hello.ct -o /tmp/hello && /tmp/hello` 同样输出 `Hello, Ct!`；`String` 的
-`release()` 与 `Str` 的借用边界见 §4.70。
+引用计数与 `Str` 的借用边界见 §4.70。
 
 `trait` 声明能力，`struct` 用 `use` 采纳，工厂把字段顺序收在实现里，调用点只写业务。
 
@@ -128,10 +129,10 @@ static Person person(String name) { return (Person){ .name = name }; }
 int main(void)
 {
     Person p = person("Tom");
+    defer { p.name.release(); }
     String jerry = "Jerry";
-    p.greet(jerry.as_str());
-    p.name.release();
-    jerry.release();
+    defer { jerry.release(); }
+    p.greet(jerry.as_str());   // as_str() 是零拷贝借用视图
     return 0;
 }
 ```
@@ -141,8 +142,9 @@ int main(void)
 
 ### 4.2 ADT + 穷尽 `match`
 
-`enum` 成员带负载即和类型；`match` 必须覆盖全部变体，绑定是 payload 的视图，owning payload 由作者
-显式释放。完整样例：[examples/53_match_adt](examples/53_match_adt)。
+`enum` 成员带负载即和类型；`match` 必须覆盖全部变体。`=>` 左侧是**模式**、右侧是处理块：
+`Msg.Text(body)` 把负载绑定到局部变量 `body`（模式绑定语法，不是闭包），owning payload
+由作者显式释放。完整样例：[examples/53_match_adt](examples/53_match_adt)。
 
 ```ct
 // source: examples/53_match_adt/prog.ct
@@ -227,7 +229,8 @@ C 边界全局默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`
 | 多返回值 | `ref` / `out` / `Result<T,E>` | 出参 `T *`（C ABI） |
 | 数组传参 | `T[]` + `.len` | `T *` + 长度参数（C ABI） |
 
-下面只演示边界那一列，需要显式放行，已登记在 `test/c-boundary-allow.tsv`；普通代码不要照抄：
+下面**只在需要把数据递给只认 C 的 API 时**才这样写（已登记在 `test/c-boundary-allow.tsv`），
+普通代码不要照抄——日常写法见 §4：
 
 ```ct
 // source: docs/snippets/README/0.13_c_boundary.ct
@@ -236,8 +239,8 @@ C 边界全局默认 `strict`：`.ct` / `.h.ct` 禁直接 `#include`、`#ct-raw`
 
 int main(void)
 {
-    String greet = str_concat("hello, ", "ct");
-    char *view = greet.cstr();
+    String greet = "hello, ct";
+    char *view = greet.cstr();   // 跨 C 边界才需要 NUL 结尾拷贝
     printf("%d %s\n", (int)strlen(view), view);
     free(view);
     greet.release();

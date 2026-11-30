@@ -93,22 +93,22 @@ The first three are pure Ct single-file programs, buildable with `ct build`; C i
 
 ### 4.1 Owning strings, trait + String + factory
 
-The zero-import first screen does not need an owning string; for a mutable owner with refcounting and
-explicit release:
+`String` is a refcounted owning string — assigning a literal gives you a releasable copy; cleanup
+hangs on the function exit with `defer { … }`, no leaks on error branches, no `goto cleanup`:
 
 ```ct
-// shape: owning string; the first screen uses zero-import char * + core::CharStr
+// shape: owning string + defer; the first screen uses zero-import char * + core::CharStr
 int main(void)
 {
     String msg = "Hello, Ct!";
+    defer { msg.release(); }   // runs at function exit (LIFO)
     msg.println();
-    msg.release();
     return 0;
 }
 ```
 
 `ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!` as well; the `String`
-`release()` and `Str` borrow boundary are in §4.70.
+refcounting and `Str` borrow boundary are in §4.70.
 
 A `trait` declares capabilities, a `struct` adopts it with `use`, and a factory keeps field order hidden.
 
@@ -126,10 +126,10 @@ static Person person(String name) { return (Person){ .name = name }; }
 int main(void)
 {
     Person p = person("Tom");
+    defer { p.name.release(); }
     String jerry = "Jerry";
-    p.greet(jerry.as_str());
-    p.name.release();
-    jerry.release();
+    defer { jerry.release(); }
+    p.greet(jerry.as_str());   // as_str() is a zero-copy borrow view
     return 0;
 }
 ```
@@ -139,7 +139,10 @@ int main(void)
 
 ### 4.2 ADT + exhaustive `match`
 
-An `enum` member with a payload makes a sum type; `match` must cover every variant and release owning payloads.
+An `enum` member with a payload makes a sum type; `match` must cover every variant. In `=>` the left
+side is a **pattern** and the right side a handler block: `Msg.Text(body)` binds the payload to a
+local variable `body` (pattern-binding syntax, not a closure); owning payloads are released by the
+author.
 
 ```ct
 // source: examples/53_match_adt/prog.ct
@@ -222,8 +225,8 @@ Details: [c-shim-contract](docs/c-shim-contract.en.md) and
 | Multiple returns | `ref` / `out` / `Result<T,E>` | out-param `T *` (C ABI) |
 | Array argument | `T[]` + `.len` | `T *` + length argument (C ABI) |
 
-The block below shows only the boundary column; it needs an explicit allow and is registered in
-`test/c-boundary-allow.tsv`, so do not copy it into ordinary code:
+The block below is what you write **only when handing data to a C-only API** (registered in
+`test/c-boundary-allow.tsv`); ordinary code uses the §4 style:
 
 ```ct
 // source: docs/snippets/README/0.13_c_boundary.ct
@@ -232,8 +235,8 @@ The block below shows only the boundary column; it needs an explicit allow and i
 
 int main(void)
 {
-    String greet = str_concat("hello, ", "ct");
-    char *view = greet.cstr();
+    String greet = "hello, ct";
+    char *view = greet.cstr();   // NUL-terminated copy only at the C boundary
     printf("%d %s\n", (int)strlen(view), view);
     free(view);
     greet.release();
