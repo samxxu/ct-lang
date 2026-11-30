@@ -91,7 +91,7 @@
 
 1. ARCH 定 `Str.concat` 签名与是否保留 `ct_str_concat`；
 2. DEV 先做 rename + 删除 + 调用点迁移（纯机械，先让 J1 绿）；
-3. 同批做 LANG-37 的 `.format()` / `print` 去模板 / `Str.fprintln(out)`；
+3. 同批做 LANG-37 的 `.format()` / `print` 去模板 / `Str.println_to(out)`；
 4. 夹具与文档；
 5. 全门禁 → `p85`/`p88` 重钉 → **D1 重出 dist**（一次）→ 所有者手工 tag（D3）。
 

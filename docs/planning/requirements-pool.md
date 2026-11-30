@@ -360,18 +360,18 @@ v0-PH-52 的 D52-6 指向本条。
 | `last-touched` | 2026-11-30 |
 | `block` | 1.2 tag 前不动 `selfhost/**`（goldens/seed/dist）；范式级改造依赖 LANG-36（容器元素，1.2 内修）与 REQ-FMT-1（发射器模板出口前置）；节点池 `kind` 不改 ADT（维持原裁定） |
 
-## REQ-FMT-1 — 模板字面量：缺值出口与流出口（`.format()` / `.fprint`，LANG-37）
+## REQ-FMT-1 — 模板字面量：缺值出口与流出口（`.format()` / `.print_to`，LANG-37）
 
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-FMT-1`（缺陷侧施工卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)） |
-| `what` | **无出口**：模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值；`String` 也没有 `int`/`long`/`bool` 转换入口，“值+文本”无解。**所有者 2026-11-30 第二次裁定（最终）**：“**template 归口为 format 方法解析，其他的都不要去改动它，就按照 string 的字面量来。print 一类的方法，保持透传到底层的 C 函数**”——① 模板解析**只**在 `"…{x}…".format()`（→ `String`）；② `print`/`println` 移除模板模式，回归纯透传（`ct_str_emit`→`vfprintf` 不变，花括号按普通字符）；③ `Str`/`String` 增加 `fprint(out)`/`fprintln(out)` 纯写出到 `FILE*`（**不解析**），落 `lib/core`；④ 裸字面量始终是普通字符串，零新增诊断。 |
+| `what` | **无出口**：模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值；`String` 也没有 `int`/`long`/`bool` 转换入口，“值+文本”无解。**所有者 2026-11-30 第二次裁定（最终）**：“**template 归口为 format 方法解析，其他的都不要去改动它，就按照 string 的字面量来。print 一类的方法，保持透传到底层的 C 函数**”——① 模板解析**只**在 `"…{x}…".format()`（→ `String`）；② `print`/`println` 移除模板模式，回归纯透传（`ct_str_emit`→`vfprintf` 不变，花括号按普通字符）；③ `Str`/`String` 增加 `print_to(out)`/`println_to(out)` 纯写出到 `FILE*`（**不解析**；命名按 spec §5.1，`fprint`/`fprintln` 是 C 风格缩写不合约定），落 `lib/core`；④ 裸字面量始终是普通字符串，零新增诊断；⑤ 第三次裁定（2026-11-30）：不设 `format_into` 组合变体，**只留 `format` 单一入口**（D2.7 零分配承诺随之废止）。 |
 | `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：`selfhost/ct-ast/backend/**` 去注释 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`（其中 `backend/emit/` 1,017 处），一处都替换不了；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`"n={n}".format()` → `no method 'format'`；`"n={n}".fprintln(f)` → `no method 'fprintln'`。注意 `"n={n}".to_string()` 输出 `n={n}` 是**正确行为**（字符串不被模板污染），不是缺陷。 |
 | `priority` | `P0`（tag 前置；阻断 selfhost 发射器狗粮化） |
-| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**；第二次裁定锁定“format 唯一入口 + print 透传”；ARCH 定签名 → DEV → REV） |
+| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**；第二/三次裁定锁定“format 唯一入口 + print 透传 + `print_to`/`println_to` 命名”；EDITOR 七审批准；ARCH 定签名 → DEV → REV） |
 | `owner` | ARCH（出口语义/ABI）→ DEV（实施）→ REV（复核）；REQ 验收 |
 | `last-touched` | 2026-11-30 |
-| `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。D035-1…6 标签保留，但**触发位置从 print/println 迁到 format**（spec §4.82 消歧表改写；`lang32_t.sh` 32 处断言同批迁移，改前/改后输出逐条记录）；`%` / `%n` 永不作格式串 |
+| `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。D035-1…6 标签保留，但**触发位置从 print/println 迁到 format**（spec §4.82 消歧表改写；`lang32_t.sh` 29 行断言同批迁移、D2.7 零分配断言废止，改前/改后输出逐条记录）；`%` / `%n` 永不作格式串 |
 
 ## REQ-STRNAME-1 — `str_concat` / `str_dup` 的命名退场
 
