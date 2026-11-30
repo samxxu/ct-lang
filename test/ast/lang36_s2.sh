@@ -34,6 +34,13 @@
 # a `Vec` internally are all covered below; a unit that uses `Vec` plus only
 # the documented replacements stays ASan-clean (`vec_then_ok`).
 #
+# LANG-36 S2 / F4: a conditional or parenthesised comma right-hand side is
+# still a place when the branch that supplies the value is one:
+# `N r = c ? a : b;`, `*out = c ? a : b;`, `N r = (a, b);` and
+# `return c ? a : b;` are the same shallow copy and must be E-LANG-001. A
+# conditional whose branches are all call results is fresh and stays accepted
+# (`ternary_ok`).
+#
 # Usage: bash test/ast/lang36_s2.sh <ct-ast>
 set -u
 CT=${1:?usage: lang36_s2.sh <ct-ast>}
@@ -155,6 +162,16 @@ neg_multi_case() {
 neg_multi_case multi_container "declaration after an importing dependency's Vec" \
     "whole-struct declaration initialiser would shallow-copy" E-LANG-001
 
+# F4: conditional / comma right-hand sides.
+neg_case decl_ternary "declaration from a conditional place" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+neg_case assign_ternary "deref target from a conditional place" \
+    "whole-struct assignment would shallow-copy" E-LANG-001
+neg_case decl_comma "declaration from a comma place" \
+    "whole-struct declaration initialiser would shallow-copy" E-LANG-001
+neg_case ternary_return "conditional return of a place" \
+    "whole-struct return would shallow-copy" E-LANG-001
+
 # F2: the return / assignment-expression / non-local-target forms.
 neg_case ret_param_copy "bare return of a parameter" \
     "whole-struct return would shallow-copy" E-LANG-001
@@ -227,6 +244,7 @@ positive_case param_ok
 positive_case ret_ok
 positive_case target_ok
 positive_case vec_then_ok
+positive_case ternary_ok
 
 echo "lang36_s2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

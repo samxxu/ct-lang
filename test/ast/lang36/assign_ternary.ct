@@ -1,0 +1,19 @@
+/* LANG-36 F4 negative: the assignment form of the conditional right-hand
+   side, through a deref target. */
+
+struct N { String s; }
+
+void store(int c, N a, N b, N *out)
+{
+    *out = c ? a : b;
+}
+
+int main(void)
+{
+    N a = {}; a.s = str_dup("a");
+    N b = {}; b.s = str_dup("b");
+    N o = {};
+    store(1, a, b, &o);
+    o.s.release(); a.s.release(); b.s.release();
+    return 0;
+}

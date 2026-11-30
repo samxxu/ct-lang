@@ -1,0 +1,43 @@
+/* LANG-36 F4 positive: a conditional / comma right-hand side whose branches
+   are all fresh (call results) moves a value; it is not a stored place and
+   must not be refused. ASan clean, live count back to baseline. */
+
+struct N { String s; }
+
+N make(Str text)
+{
+    N n = {};
+    n.s = text.to_string();
+    return n;
+}
+
+N choose(int c)
+{
+    return c ? make("a") : make("b");
+}
+
+void store(int c, N *out)
+{
+    *out = c ? make("c") : make("d");
+}
+
+N comma(int c)
+{
+    int pad = c + 1;
+    return (pad, make("e"));
+}
+
+int main(void)
+{
+    int base = ct_str_live_count();
+    int c = 1;
+    N r = c ? make("a") : make("b");
+    N o = {};
+    store(c, &o);
+    N q = comma(c);
+    N s = choose(0);
+    printf("%d %d %d %d\n", r.s.len(), o.s.len(), q.s.len(), s.s.len());
+    r.s.release(); o.s.release(); q.s.release(); s.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}

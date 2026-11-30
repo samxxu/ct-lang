@@ -1,0 +1,20 @@
+/* LANG-36 F4 negative: a parenthesised comma list is a value; its result is
+   the last operand, so `N r = (a, b);` copies the stored place `b` and must be
+   E-LANG-001. */
+
+struct N { String s; }
+
+N pick(N a, N b)
+{
+    N r = (a, b);
+    return r;
+}
+
+int main(void)
+{
+    N a = {}; a.s = str_dup("a");
+    N b = {}; b.s = str_dup("b");
+    N r = pick(a, b);
+    r.s.release(); a.s.release(); b.s.release();
+    return 0;
+}
