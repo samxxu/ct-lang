@@ -353,12 +353,25 @@ v0-PH-52 的 D52-6 指向本条。
 | --- | --- |
 | `id` | `REQ-DOGFOOD-1` |
 | `what` | 用已落地的语言特性压缩 `selfhost/ct-ast/**/*.ct`：自由函数方法化（329）、手写 realloc/并行数组容器化（82）、错误路径 `?`/`errdefer`、命名构建 `snprintf`→`String`（选域）、已 ADT 域用 `match`、函子签名。生成 C 只要求可读，不要求变短。 |
-| `why` | 语言特性已存在，但自举代码仍以 C 风格为主：397 处 `kind` 判别、300 条 `else if`、1,377 处 `snprintf`；源码 59,038 行，压缩空间在样板与手工内存管理。 |
+| `why` | 语言特性已存在，但自举代码仍以 C 风格为主。**2026-11-30 刷新基线**（去注释实测，HEAD `de1a6613`，见 [dogfooding 分析](../design/2026-11-30-selfhost-dogfooding-analysis.md) §2）：源码 85,585 行；`String`/`Str`/`Map<`/`Box<`/`new`/`Drop`/`foreach`/`into`/`?.`/模板字面量/`ref`/`out`/切片 **0 使用**，`Vec<` 9、`errdefer` 1、`return err:` 3；对照 C 信号：`->` 38,981、`char*`/`void*` 5,647、`return NULL/-1` 2,659、`#define` 3,142、`else if` 619、`goto` 176。L2 特征密度 selfhost ≈1.6/千行 vs examples ≈35/千行。 |
 | `priority` | `P2` |
-| `status` | `planned`（`v1-PH-2` S8b） |
+| `status` | `planned`（S8b 等价微替换**已完成**（dogfooding §3.5–§3.8，D1–D6+R1–R8）；**范式级自食并入 SH-126 v1.3**，判据 S10/S11） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-11-26 |
-| `block` | 无；依赖 S3 函子与 S4–S6 ADT 模式；排在 S8 之后、S9 之前；节点池 `kind` 不改 ADT |
+| `last-touched` | 2026-11-30 |
+| `block` | 1.2 tag 前不动 `selfhost/**`（goldens/seed/dist）；范式级改造依赖 LANG-36（容器元素，1.2 内修）与 REQ-FMT-1（发射器模板出口前置）；节点池 `kind` 不改 ADT（维持原裁定） |
+
+## REQ-FMT-1 — 模板字面量的非 stdout 出口
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-FMT-1` |
+| `what` | 给模板字面量（spec §4.82）加非 stdout 出口：候选 `"…{x}…".to_string()`（构造 `String`）或 `fmt(out, "…{x}…")` 类任意 `FILE*` 透传，方案归 ARCH；目标是让发射器 1,421 处 `fprintf`/`fputs`/`fputc`（写 `FILE* out`）具备可替换性。 |
+| `why` | §4.82 本版触发位置只有 `.print`/`.println`（stdout），selfhost 与 examples 的 `.ct` 源码实测 **0** 处使用——v1.2 旗舰能力在自己的旗舰代码里无处可用，是 dogfooding 分析 §4.2 列出的最大单点缺口。 |
+| `priority` | `P1`（SH-126 B4 `EmitExpr`/emitter 域的改造前置） |
+| `status` | `proposed`（2026-11-30 由 [dogfooding 分析](../design/2026-11-30-selfhost-dogfooding-analysis.md) §6.3 立项，待所有者批准） |
+| `owner` | ARCH（方案）→ DEV（实施）；REQ 验收 |
+| `last-touched` | 2026-11-30 |
+| `block` | 窗口 = v1.3（随 SH-126）；不改 §4.82 既有 stdout 语义，只加出口；与 §4.78 打印链共用 `ct_str_emit_*` 渲染表 |
 
 ## REQ-STRICT-1 — 全局默认 strict（V1 欠账）
 

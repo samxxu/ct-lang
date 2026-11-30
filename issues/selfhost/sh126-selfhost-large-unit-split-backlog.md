@@ -9,7 +9,7 @@
 | 状态 | deferred |
 | 窗口 | **v1.3 阶段**（所有者 2026-11-30：“方案具体实施以及排期是在 v1.3 阶段”）；v1.2 不收本卡。`v1-PH-3` 当前只含 Q-7，需所有者裁定“扩项到 v1-PH-3 或同版本另立卡”；**Q-7 先做**（同改 Emitter 且要求逐字节不变） |
 | 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
-| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量） |
+| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量）；**范式口径以 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) 为准**（拆进去的代码必须换用 Ct 独有能力，判据 S10/S11） |
 | 关联 | [SH-94](sh94-giant-units-duplicate-constants.md)（Expr/Stmt/Emitter 第一轮拆分，`verified`）、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)、[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md) |
 
 ## 1 范围（与 SH-94 的分工）
@@ -54,7 +54,7 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 | **B3** | `Module`（`UnitGraph`/`BuiltinLayer`/`CcCommand`）、`Symbols`（四组窄入口）、`TBuilder`（`BuildContext`）、`Stmt` 收尾 | 8–12 周 | B0 |
 | **B4** | `Expr` 大函数（`TokenStream` + 优先级表）、`Lower` 拆 5 单元、`EmitExpr` 抽 `OwnershipPlanner` | 10–16 周 | B3 后，避免与 Q-7 / LIR 改动交叉 |
 
-顺序：**D0 → B0 → B1 → B2 → B3 → B4**。每批独立提交、独立回滚；同一提交只做搬移，不改行为。
+顺序：**D0 → B0 → B1 → B2 → B3 → B4**。每批独立提交、独立回滚；批内**两段提交**——搬移提交（只搬移，J1 逐字节）与范式提交（S10，行为等价但生成 C 允许差异），回滚点分别记录。
 
 ## 4 判据（每批都必须全绿）
 
@@ -72,6 +72,16 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 设计层判据（角色入口/单实现 trait/不新增 `g_*`/依赖单向/并行数组先对象化/变化原因/**`/tmp` 等价原型先行**）
 见 [分析报告](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §7 的 **S1–S9**，与本表同权。
 原型协议：先在 `/tmp` 用同一输入对拍“旧实现 vs 新设计”，输出/决策序列一致后才在仓内动代码。
+
+**狗粮判据（2026-11-30 追加，见 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §6.2）：**
+
+| # | 判据 |
+| --- | --- |
+| S10 | **范式换血**：批次搬移的每个函数按设计签名改写（自由函数→方法、并行数组→行块/`Vec`、`snprintf` 拼名→`ct_internf`/`String`、同主语 `else if` 链→`match`、手工回滚→`errdefer`/`?`）；保留 C 形态的每处必须写明理由（缺口卡号或"合理选择"类）——**只搬文件不换范式不算批次完成**。与 J1 的关系：**两段提交**——先 J1 搬移提交（逐字节口径不变），后范式提交（按 D-017 A1 第 2 层：用户语料 goldens 25/25 逐字节 + seed 两轮逐字节 + `p88` live pin 同批回填，编译器自身生成 C 允许差异，沿用 S8b 验收口径） |
+| S11 | **棘轮指标**：`tools/dogfood_metrics.py` 按域输出 L2 特征与 C 风格计数并钉基线，C 风格信号只降不升、L2 特征只升不降，随批次回填 |
+
+B4 的 `EmitExpr`/emitter 域依赖 **REQ-FMT-1**（模板字面量非 stdout 出口，
+[requirements-pool](../../docs/planning/requirements-pool.md)）先行或同批设计。
 
 ## 5 不做
 
