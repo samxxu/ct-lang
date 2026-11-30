@@ -535,7 +535,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `status` | `proposed`（ARCH 2026-11-30 评估完成：能做，限零拷贝方向；分配方向待 D34-8） |
 | `owner` | REQ（立案）→ ARCH（可行性评估 ✅）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 窗口 **v1.3 首批**（所有者 2026-11-30 按方案 A 裁定；零拷贝方向 + 档1 同窗，见 [D34-8 评估](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md) §4；README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
+| `block` | **已转施工卡 [LANG-40](../../issues/lang/lang-40-string-str-implicit-view.md)，窗口 v1.2.0（tag 前）**——所有者 2026-11-30 裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」，评估报告 §4 的「v1.3 首批」窗口建议随之作废；零拷贝方向仅实参位强制，分配方向待 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md) 开门后再议；README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感 |
 
 > **ARCH 评估结论（2026-11-30，battle/string-cast-1/verdict.md 前案 + 代码实证）**：
 > - **决策史**：转换全显式是 PH-80 基线（D-011.md:31「转换全显式」、D-013.md:23「不提供到 char* 的隐式转换」、D-035.md:88「不新增隐式转换」）；battle/string-cast-1/verdict.md:4（2026-11-28 B 胜）否决普通实参隐式转换，:29-33 留口：将来做须先解决临时 owner 释放与视图逃逸；
@@ -550,10 +550,10 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-AUTODROP` |
-| `what` | D34-8 剩余面按档交付：**档1** 实参位表达式临时 owner 调用后释放（`f(s.concat(t))` 不再泄漏，复用 outconv 语句表达式 + hoist，约 100–180 行，规模 M）；**档2** 「返回借用视图」函数释放位次修正（现状 release 在 return 后不可达=泄漏，调位次须与档1 同批否则变 UAF，golden 全量重钉，规模 L）。档3 Option/Result 值载荷、档4 局部容器句柄归 v2；档5 全局维持显式（设计口径）。 |
+| `what` | D34-8 剩余面按档交付，**档1–4 已转施工卡**：**档1** 实参位表达式临时 owner 调用后释放（[LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)）；**档2** 「返回借用视图」函数释放位次修正（[LANG-42](../../issues/lang/lang-42-view-return-release-order.md)，与档1 同批硬约束）；**档3** Option/Result 值载荷自动释放（[LANG-43](../../issues/lang/lang-43-option-result-payload-autodrop.md)，前置 P36 泛型 Drop 轴专项）；**档4** 局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)）。档5（全局）维持不做（设计口径即显式）。 |
 | `why` | 档1 是 REQ-STRVIEW 分配方向（`Str→String` 等）与 `f(s.concat(t))` 易用性的共同钥匙；实测 `take(s.concat(…))` ×3 泄漏 3 块（评估报告 §1(f)）。callee 入口已 retain，caller 释放临时副本天然安全，无需新借用分析。 |
-| `priority` | P1（v1.3 内存线第一优先） |
-| `status` | `accepted`（所有者 2026-11-30 按方案 A 裁定进 v1.3；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
-| `owner` | ARCH（✅ 评估完成）→ DEV → REV |
+| `priority` | P1（v1.2.0 tag 前内存线第一优先） |
+| `status` | `accepted`（所有者 2026-11-30 二次裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」——档1–4 全部压进 **v1.2.0（tag 前）**，施工卡 LANG-41..44；ARCH 评估 [2026-11-30-d34-8-remaining-surface-arch-eval.md](../design/2026-11-30-d34-8-remaining-surface-arch-eval.md)） |
+| `owner` | ARCH（✅ 评估完成；档3 另含 P36 前置专项）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 档2 必须与档1 同批或后于 SH-106 lint 覆盖面复核；两档均触碰出口生成 → p85/p88/goldens/seed 全套重钉 |
+| `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（否则泄漏变悬垂）或后于 SH-106 lint 覆盖面复核；档3 前置 P0 = P36 泛型 Drop 轴 ARCH 专项，若评估为 L 以上风险回报所有者裁决，不得自行顺延；四档均触碰出口生成 → p85/p88/goldens/seed 全套重钉（最终树统一） |

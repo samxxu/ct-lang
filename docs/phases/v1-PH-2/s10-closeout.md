@@ -203,6 +203,11 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-29 | **LANG-38**：内置层 `str_concat` / `str_dup` / `str_dup_len` 命名退场（REQ-STRNAME-1） | **已完成**（`verified`；实现 `b3e0eb05`、夹具补回 `f3a539a1`、REV 两轮） | ARCH → DEV → REV → EDITOR | 与 Q-28 同批；共用一次 pin 重钉与一次 dist 重出 | [LANG-38](../../../issues/lang/lang-38-builtin-string-helper-naming.md) |
 | Q-28 | **LANG-37**：模板字面量缺值出口与流出口（`.format()` / `.print_to`，REQ-FMT-1） | **已完成**（`verified`；实现 `b3e0eb05`、REV 两轮、D1 dist `ed44b8f6…`） | ARCH 定签名 → DEV → REV → EDITOR | 无；D1 已随本项重出 | [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) |
 | Q-30 | **LANG-39**：尾随 `defer` 块内 `$` 别名在 struct 类型上失败（README 样例改写时踩出） | **待开**（tag 前置；所有者裁定“1.2 之前要把它给解决”） | DEV（红→绿）→ REV | 改编译器 → D1 须再次重出；根因与修复面已入卡 §1.5，DEV 可直接开工 | [LANG-39](../../../issues/lang/lang-39-trailing-defer-dollar-struct.md) |
+| Q-31 | **LANG-40**：实参位 `String` / 字面量 → `Str` 隐式零拷贝视图转换（REQ-STRVIEW） | **待开**（tag 前置；所有者 2026-11-30 裁定进 1.2，批次 B-B） | ARCH（✅ 评估即签名基础）→ DEV → REV → EDITOR | 独立批；仅零拷贝方向，分配方向待 Q-32（LANG-41）开门后再议（不在本卡） | [LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md) |
+| Q-32 | **LANG-41**：实参位表达式临时 owner 调用后释放（D34-8 档1） | **待开**（tag 前置；批次 B-C） | ARCH（✅）→ DEV → REV → EDITOR | **与 Q-33 同批硬约束**（评估 §3 档2 行：否则泄漏变悬垂） | [LANG-41](../../../issues/lang/lang-41-arg-temp-owner-release.md) |
+| Q-33 | **LANG-42**：「返回借用视图」函数释放位次修正（D34-8 档2） | **待开**（tag 前置；批次 B-C） | ARCH（✅）→ DEV → REV → EDITOR | 与 Q-32 同批；规模 L、golden 全量重钉；SH-106 探针扩展 | [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
+| Q-34 | **LANG-43**：Option/Result 值载荷自动释放（D34-8 档3） | **待开**（tag 前置；批次 B-D） | ARCH（P36 前置专项）→ DEV → REV → EDITOR | 前置子项 P0：P36 泛型 Drop 轴可行性 ARCH 专项——全排期最大不确定点；若评估为 L 以上风险，回报所有者裁决，不得自行顺延 | [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
+| Q-35 | **LANG-44**：局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4） | **待开**（tag 前置；批次 B-D） | ARCH（✅）→ DEV → REV → EDITOR | 与 Q-34 同批；转手判定先按「保守不释放」漏放兜底 | [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -365,6 +370,11 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C21 | 模板字面量缺值出口（`.format()` 唯一入口 + `print` 回归透传）：**LANG-37** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 两次裁定：① “明显是 Template 的实现的 bug，不能拖到 1.3”；② “**template 归口为 format 方法解析，其他的都不要去改动它，就按照 string 的字面量来。print 一类的方法，保持透传到底层的 C 函数**”。交付 = `.format()`→`String`、`print`/`println` 移除模板解析、`Str`/`String` 增加 `print_to`/`println_to` 纯写出（命名按 spec §5.1 动词+介词+目标）；连带迁移 `lang32_t.sh` 29 行（D2.7 零分配断言随“只留 format”第三次裁定废止）与 spec §4.82 / `D-035.md` 触发位置。**交付与签收（2026-11-30）**：实现 `b3e0eb05`、seed/pin `118af582`；两轮 REV（[rev2](../../reviews/2026-11-30-lang37-38-rev2.md)）判 J1–J7 verified，D1 重出后 J8 关闭；EDITOR 签收见 [LANG-37 §9](../../../issues/lang/lang-37-template-literal-outlet.md#9-处置签收editor2026-11-30非作者)。见 [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) / [REQ-FMT-1](../../../docs/planning/requirements-pool.md) |
 | C22 | 内置层字符串辅助函数命名退场（`str_concat` / `str_dup` / `str_dup_len`）：**LANG-38** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**”+“**这几个问题全部在 V1.2 中实现。不要推到 1.3。**”`str_concat`→`Str.concat`、`str_dup` 删除（= `to_string()`）、`str_dup_len` 删除（= `ct_str_alloc`）；116 处 / 73 个 `.ct` 文件（lang36 占 46 处，已排除 `String.h.ct` 自身；J1 用词边界口径避免误判 `ct_str_concat`）；两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 成对改；**必须与 C21 同批（一次 pin 重钉、一次 dist 重出）**。**交付与签收（2026-11-30）**：实现 `b3e0eb05`；`lang38_concat` 夹具补回 `f3a539a1`（与源分支红提交 `0f45ee5a` 夹具逐字节相同）；两轮 REV 第二轮判 J1–J6 verified；EDITOR 签收见 [LANG-38 §8](../../../issues/lang/lang-38-builtin-string-helper-naming.md#8-处置签收editor2026-11-30非作者)。见 [LANG-38](../../../issues/lang/lang-38-builtin-string-helper-naming.md) / [REQ-STRNAME-1](../../../docs/planning/requirements-pool.md) |
 | C23 | 尾随 `defer` 块内 `$` 别名在 struct 类型上失败（tir verifier + unknown receiver type）：**LANG-39** | ⛔ | DEV / REV | 所有者 2026-11-30：“**1.2 之前要把它给解决。**”根因：PH-40 R5 首版即「parse 后改写文本」设计（`b0b02fbc`，2026-11-13），`$` 先建为 `N_VAR text="$"`、块解析结束后才改写为声明名；但解析 `$.method()` 时 `var_type("$")` 查无返回 -1，N_MCALL trait 名留空且改写不重解析，发射端报 unknown receiver（verifier V3 `E-IR-103`）。修复面：① parse 前注册 `$` 为带声明类型临时别名（`StmtDefer.h.ct:196-251`）；② 改写后对空 trait N_MCALL 重跑解析（`Expr.h.ct:3590-3599`，更局部）。夹具盲区：既有 `$` 用例全为 int 值用法。见 [LANG-39](../../../issues/lang/lang-39-trailing-defer-dollar-struct.md) |
+| C24 | 实参位 `String` / 字面量 → `Str` 隐式零拷贝视图转换（REQ-STRVIEW）：**LANG-40** | ⛔ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 裁定：「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」。仅零拷贝方向（评估 §4 第一行）；分配方向待 LANG-41 开门后再议（不在本卡）；负例硬错保留（`Str→String`、`String→char*`、U16、变参/`out`）；Z6 单向放宽（test/ast 0 断言冲突）。批次 B-B。见 [LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md) |
+| C25 | 实参位表达式临时 owner 调用后释放（D34-8 档1）：**LANG-41** | ⛔ | ARCH / DEV / REV / EDITOR | 路线=评估 §2（复用 outconv 语句表达式 + `try_release_payload` 先例 + hoist，100–180 行，规模 M）；判据=评估 §3 档1 草样（循环 `take(s.concat(…))` ×N 后 live 回基线 + ASan 绿）；**与 C26 同批硬约束**（否则泄漏变悬垂）。批次 B-C。见 [LANG-41](../../../issues/lang/lang-41-arg-temp-owner-release.md) |
+| C26 | 「返回借用视图」函数释放位次修正（D34-8 档2）：**LANG-42** | ⛔ | ARCH / DEV / REV / EDITOR | 现状 release 在 `return` 后不可达（=泄漏）；位次改为 `__ct_retN` 之后、临时量物化之前；规模 L、golden 全量重钉；SH-106 探针扩展。与 C25 同批。批次 B-C。见 [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
+| C27 | Option/Result 值载荷自动释放（D34-8 档3）：**LANG-43** | ⛔ | ARCH / DEV / REV / EDITOR | `lib/core/Option.h.ct:17`、`Result.h.ct:13` 的 no-op 注释 removal；**前置子项 P0：P36 泛型 Drop 轴可行性 ARCH 专项——全排期最大不确定点；若评估为 L 以上风险，回报所有者裁决，不得自行顺延**。批次 B-D。见 [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
+| C28 | 局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4）：**LANG-44** | ⛔ | ARCH / DEV / REV / EDITOR | 判据=评估 §3 档4 草样（块尾 live=0 + 转手不重复 release）；转手判定先按「保守不释放」漏放兜底（spec:682-683）。批次 B-D。见 [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | `ed44b8f6…`（2,237,862 B）为 LANG-37/38 后重出（`4cd575ff`）；**C23（LANG-39）改编译器，此归档作废、须从含 LANG-39 的最终树再重出**；podman linux/amd64 仓库外解压冒烟三例口径不变；含 `lib/core/**` 13 文件 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
@@ -387,6 +397,16 @@ B6（CI 首绿）为 🟡，不阻塞。
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
 Q-7（`D-033`）按裁定在 1.2 之后，排 `v1-PH-3`（v1.3.0），不进本清单。
+>
+> **所有者 2026-11-30 裁定（排期更新）**：「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」——
+> D34-8 剩余面（档1–4）与 STRVIEW 零拷贝方向**全部进 v1.2 tag 前**，落卡 C24–C28 / Q-31–Q-35
+> （[LANG-40](../../../issues/lang/lang-40-string-str-implicit-view.md)–[LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md)）；
+> 档5（全局）维持不做（设计口径即显式）。**批次结构**：B-A = LANG-39（最小，先行）；
+> B-B = LANG-40；B-C = LANG-41 + LANG-42（**同批硬约束**：档1 的临时量释放先于档2 的位次修正交付，
+> 否则泄漏变悬垂）；B-D = LANG-43 + LANG-44（LANG-43 含 P36 泛型 Drop 前置专项，
+> 若评估为 L 以上风险回报所有者裁决，不得自行顺延）；收口 = 全门禁 + p85/p88/bootstrap 重钉 +
+> seed 两轮 + goldens 全量重 bless + D1 dist 重出 → D3 所有者手工 tag。
+> **各批独立过 `check-all`，最终树统一重钉**（D1 以含 LANG-39/40/41/42/43/44 的最终树为准）。
 
 ## 14 追加收口记录（2026-11-28，I1 / I2）
 
