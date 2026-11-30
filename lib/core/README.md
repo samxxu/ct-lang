@@ -59,7 +59,7 @@ Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头�
 
 | 类型 | 形态 | 长度 / 写字节 | 归属 |
 | --- | --- | --- | --- |
-| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；34 个方法，零堆分配 |
+| `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；36 个方法，零堆分配 |
 | `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
 | `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `concat()` 走 `Str` | `String.h.ct`，`release()` |
 | `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |

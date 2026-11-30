@@ -250,9 +250,9 @@ if [ ! -f "$real/CharStr.m.ct" ] || [ ! -f "$real/Str.shim.h" ]; then
 elif [ -e "$real/CharStr.shim.h" ]; then
     bad "S2 shim" "lib/core/CharStr.shim.h must not exist (D-036 D5.1)"
 elif grep -q '^namespace core;' "$real/CharStr.m.ct" \
-     && [ "$(grep -c -- ' -> ' "$real/CharStr.m.ct")" -eq 34 ] \
+     && [ "$(grep -c -- ' -> ' "$real/CharStr.m.ct")" -eq 36 ] \
      && grep -q -- '-> ct_str_len(s)' "$real/CharStr.m.ct"; then
-    ok "S2: CharStr lives in core with 34 bindings over ct_str_*"
+    ok "S2: CharStr lives in core with 36 bindings over ct_str_*"
 else
     bad "S2 CharStr shape" "namespace / binding count / recipe prefix"
 fi

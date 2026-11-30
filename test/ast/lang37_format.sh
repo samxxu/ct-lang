@@ -45,6 +45,8 @@ int main(void) {
     String c = "p=100% {n}".format();
     c.print_to(ct_str_stdout());
     c.release();
+    "cs".print_to(ct_str_stdout());
+    "csn".println_to(ct_str_stdout());
     "|".println();
     "a {n}".println();
     "{\"a\":1}".println();
@@ -60,7 +62,8 @@ else
     cat >"$work/f.expected" <<'OUT'
 hi Ct, ann is 30, n=3
 {b} 7000000000 true
-p=100% 3|
+p=100% 3cscsn
+|
 a {n}
 {"a":1}
 OUT
