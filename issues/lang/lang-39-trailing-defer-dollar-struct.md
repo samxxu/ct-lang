@@ -118,3 +118,98 @@ README 已改用 `defer { msg.release(); }` 块形态绕开（README.md §4.1）
 > **同批硬约束**：本卡与 LANG-37/38 必须落在同一棵最终树上再重钉 pin、再出 dist。
 
 > 本卡立案时未改任何源码 / 测试 / README；§1.1–§1.3 输出均为安装版 `ct v1.2.0` 实测原文。
+
+## 5 DEV 处置（2026-11-30，v1.2 tag 前）
+
+### 5.1 根因与修复（§1.5 方案①）
+
+代码证据与 §1.5 一致：块内 `$` 先建为 `N_VAR text="$"`（`Expr.h.ct:4770-4774`），
+而 `$.method` 的 trait 名在**块解析期**解析（`Expr.h.ct:3579` 起）：局部名到发射端
+已不在作用域，所以方法调用必须当场记下 trait。此时 `$` 未注册，`var_type("$")`
+返回 -1，`N_MCALL` 的 trait 留空；`trailing_alias` 在块解析**之后**只改写
+`N_VAR`，不重解析 `N_MCALL`。struct 接收者因此到后端报 unknown receiver，TIR
+verifier 报 V3 `call has no resolved target [E-IR-103]`；int 等标量只把 `$` 当
+实参、TIR 按名字兜住，故此前只有夹具盲区未暴露。
+
+采用方案①（parse 前注册临时别名，覆盖 parse 期 trait）：`parse_trailing_defer`
+在 parse 块之前 push 一个临时作用域，用声明变量的类型 `declare_var("$", decl.text)`
+把别名登记进符号表，并复制 `is_array` / `dims` / `is_slice` / `slice_elem` /
+`slice_const` / `slice_escape` / `cview` / `initialized` / `str_immortal` /
+`str_escape` / `st`，使别名在 parse 期与直接写名字等价；块解析结束立即 pop
+（`StmtDefer.h.ct:236-272`）。`trailing_alias` 仍把 `N_VAR` 的 `$` 改写为声明名，
+TIR / 发射端看到的仍是声明名；**不重解析整块**，无二次副作用，尾随块的注册时机
+与负例均未改动。方案②（改写后重解析空 trait 的 `N_MCALL`）未采用：需要把
+`Expr.h.ct:3590-3599` 的解析段抽成可重入 helper，改动面更大且要处理接收者子树
+已解析状态。
+
+### 5.2 红证（baseline `d357bf29`）
+
+夹具 `test/ast/lang39_trailing_dollar_struct.sh` 先于修复提交
+（`879c27d1` 的父提交即 `d357bf29`），用该基线的冻结 seed 构建编译器：
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang39_trailing_dollar_struct.sh <baseline ct-ast>
+FAIL lang39: string §1.1 repro build: prog.ct:3:0: error: call has no resolved target [E-IR-103]
+  tir: verifier: 1 TIR invariant failure(s) in this unit
+  prog.ct:3:1: error: cannot resolve the method trait (unknown receiver type)
+FAIL lang39: string $.release() runs at the exit build: ... E-IR-103 ...
+FAIL lang39: string errdefer $ alias build: ... E-IR-103 ...
+FAIL lang39: Vec<int> $ receiver build: ... E-IR-103 (2 failures)
+FAIL lang39: Map<char *, int> $ receiver build: ... E-IR-103 (2 failures)
+FAIL lang39: string/vec/map J2 dollar build: ... E-IR-103
+FAIL lang39: string release emit: String_release(&msg) missing from the emitted C
+rc=9（14 项中 9 项红；标量对照、examples/43_errdefer、两条负例同轮已绿）
+```
+
+### 5.3 绿证（修复提交 `87d166a1` 之后）
+
+```console
+$ bash test/ast/lang39_trailing_dollar_struct.sh <new ct-ast>
+ok   string §1.1 repro
+ok   string $.release() runs at the exit
+ok   string errdefer $ alias
+ok   Vec<int> $ receiver
+ok   Map<char *, int> $ receiver
+ok   string J2 byte-identical C + output
+ok   vec J2 byte-identical C + output
+ok   map J2 byte-identical C + output
+ok   string $.release() emitted as String_release(&msg)
+ok   scalar int/long/_Bool/char * $
+ok   examples/43_errdefer
+ok   scalar J2 byte-identical C + output
+ok   assign to $ is L40-10 (struct)
+ok   shadowing the name is refused (struct)
+lang39_trailing_dollar_struct: OK (14 checks)
+```
+
+F2（标量逐字节不变）另用基线编译器对照：`int` / `long` / `_Bool` / `bool`
+（`#include <stdbool.h>` + `--c-boundary=allow`）/ `char *` 五种 `$` 的发射 C
+与修复前 `diff -r -x .ctcache` 为空；`examples/43_errdefer` 输出与
+`prog.expected.out` 逐字节相同；`bash test/ast/p40_trailing.sh <new ct-ast>`
+输出 `p40_r5: OK`（L40-10 / shadow / 时机负例不动）。
+
+### 5.4 J1–J3
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | §1.1 原样转绿：`ct build` rc=0、输出 `Hello, Ct!`；堆拷贝用例在块内打印 `refs=1` → `after=0`，证明 `$.release()` 在出口执行；发射 C 含 `String_release(&msg);` |
+| J2 | ✅ | String / Vec / Map 三种 struct 的 `$` 与变量名形态：同一路径 `--emit-c --no-line` 的产物树 `diff -r -x .ctcache` 为空，两份可执行输出 `cmp` 相同；标量形态同法通过 |
+| J3 | ✅ | `check-all: OK (8 hard gates green)`；`check-ast: 1805 passed, 0 failed, 7 skipped`（含 `lang39/trailing $ alias on struct receivers`）+ fixpoint 3 轮；`check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)`；goldens 25/25；`check-warnings: 630 ok, 0 failed`；`check-docs: OK`；`g1` / `g6` / `g8` OK；`p88metrics: 9 passed, 0 failed`（emitted 48223 → 102164） |
+
+### 5.5 提交（分支 `issue/lang39`，未 push / 未打 tag / 未改版本）
+
+| 提交 | 内容 |
+| --- | --- |
+| `879c27d1` | `test(ast): LANG-39 红`（父 `d357bf29`；夹具 + check-ast 接线） |
+| `87d166a1` | `fix(selfhost): LANG-39 尾随 defer 的 $ 别名按声明类型在 parse 期注册` |
+| `6f6f9ece` | `chore(seed): LANG-39 同批重钉 bootstrap/MANIFEST + p88 emitted_after` |
+| 本提交 | `docs(issues): LANG-39 DEV 处置与红绿证据` |
+
+### 5.6 边界与未执行项
+
+- 只改 `StmtDefer.h.ct`（+33 行）：未动 `Expr.h.ct`、`StmtCore.h.ct` 的接口与
+  `trailing_alias`；D-013 / D-015 未动；版本号与 tag 未动（所有者窗口）。
+- 未 push、未打 tag：按交底留给父会话/所有者。
+- D1 dist 重出与 podman linux/amd64 冒烟未在本轮执行（同 LANG-37/38，发布环境步骤）。
+- seed 与 `p88` pin 已同批：`bootstrap/ct-ast/StmtDefer.c` +26 行、
+  `bootstrap/MANIFEST.sha256` 同步、`p88_metrics.emitted_after` 102138 → 102164。
