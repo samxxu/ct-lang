@@ -158,6 +158,16 @@ else
     bad "J4 paths" "the two paths differ"
 fi
 
+# The V5 check must be able to fail: the fault seam turns the first row red.
+if rm -rf .ctbuild \
+   && ! ( cd "$root" && CT_ARGTEMP_FAULT=1 "$CT" build "$work/paths/prog.ct" \
+        -o "$work/v5fault.bin" ) >"$work/v5fault.log" 2>&1 \
+   && grep -Fq 'E-IR-105' "$work/v5fault.log"; then
+    ok "V5 negative (malformed argument temporary is rejected)"
+else
+    bad "V5 negative" "the fault seam did not produce E-IR-105"
+fi
+
 # ---------------------------------------------------------------------------
 # 2. J2: named / field / global actuals are untouched.
 # ---------------------------------------------------------------------------
