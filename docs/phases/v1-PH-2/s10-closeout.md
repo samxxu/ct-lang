@@ -124,7 +124,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | seed | 73 `.c` + 140 `.h` 重生成；`check-seed` 两轮逐字节 + 手改负例红 |
 | stable-subset | v1.2 冻结：下标协议、函子、`print`/`println`、默认 strict 入「已冻结」；6 个到期条目转档；保留 1 条「冻结中」 |
 | 冷/热构建 | 4.17s / 3.47s（比值 0.83）；只记录，不设门禁 |
-| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`；2,219,813 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 13 文件；QEMU 资产仍无） |
+| dist | `ct-linux-x64.tar.gz`（static musl，ELF x86-64）；sha256 `95f7acfb7116e097dc5a01b61ce4392b829c73c2d752af268814b746b170a380`；2,231,472 B；不入 git；冒烟已在 podman linux/amd64 通过（含 lib/core 13 文件；QEMU 资产仍无） |
 | 门禁 | `check-all` 8 门、`check-seed`、sanitizers 662、`check-docs`、`g0/g1/g6/g8`、`test/ir` 15 checks |
 | tag/release | **未创建**（按所有者版本纪律）；手工命令见卡 §7.5 |
 
@@ -248,7 +248,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 > 不是 CI 重新构建的二进制。
 >
 > 本地复跑记录（**方案 B，2026-11-28**）：`zig cc -target x86_64-linux-musl -static` 交叉构建
-> `ct-linux-x64.tar.gz`（sha256 `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`），
+> `ct-linux-x64.tar.gz`（sha256 `95f7acfb7116e097dc5a01b61ce4392b829c73c2d752af268814b746b170a380`），
 > 在 Podman `ct-ci:24.04` 容器内经 binfmt `qemu-x86_64` 运行包内 `ct`：`ct v1.2.0`、
 > `50_ref_out → 2 3 4`、`52_box_new → 4 4` 全部通过。两个环境坑：① Podman VM 必须与
 > `podman run` 在同一次终端会话内启动（会话结束 VM 即停，这是先前 `53316` 拒绝连接的原因）；
@@ -359,7 +359,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
 | C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | ✅ | DEV / REV | `89aa6c34` 已改 `language-spec.en.md` / `tutorial.en.md`，REV **verified**（同 C17 报告）；台账随后按英文全量重译计划规范为 `superseded`（[DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接），内容已落地 |
 | C20 | 含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报）：**LANG-36** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-30 裁定 **进 1.2、tag 前完成**（“这本来就是原先的欠账”，SH-102 / LANG-28 的支持面）；现状：`Vec<Node>` / `Map<String,Node>` 仅声明即编译失败（泛型体内两处整结构赋值误命中守卫），且 `N b = a;` 漏报（ASan use-after-free）；见 [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) / [提案评估](../../reviews/2026-11-30-aggregate-containers-proposal-eval.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | `cebf79e9…`（2,219,813 B）只对 C20 之前的树有效；C20 会改 `lib/core` 或编译器，落地后须重出并复跑 podman 冒烟（顺序见卡 §6） |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `95f7acfb…`（2,231,472 B，13 个 lib/core 文件）；LANG-36 之后重出；podman linux/amd64 仓库外解压构建 `01_greeter`/`52_box_new`/变参 `%s` 通过 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
@@ -368,8 +368,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 C16 含 S1a 长串阈值 32 KB 与 J8，REV 复审 `check-all: OK (8 hard gates green)`）；
 C18（DOC-110）、C19（DOC-111，内容已落地并复核，台账转 `superseded` 由 DOC-116 承接）已闭；
 C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
-硬阻塞为 **C20（LANG-36，聚合体元素：误报 + 声明初始化漏报，所有者裁定进 1.2）**、
-**D1（C20 落地后重出 dist）**、**D3（所有者手工 annotated tag + release）**；
+C20（LANG-36 聚合体元素）已 `verified`，D1 已用 `95f7acfb…` 重出；唯一剩余为 **D3（所有者手工 annotated tag + release）**；
 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。

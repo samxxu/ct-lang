@@ -215,7 +215,7 @@ version-minor: 2
 | E-V3-9e | **通过**（REQ 验收 2026-11-28） | I2-1…I2-3：`335967e0`/`38827fd1`、`3c97e841`/`53a36b38`、`0edda589`/`83f94ab7`；契约 `f8d180d0`；探针 `i2/syntax 7/7`、`i2/index 9/9`；[`examples/71`](../../../examples/71_iface_subscript) 输出一致；与显式 `s.get(k)` 生成 C 逐字节；`check-ast 1780/0`、goldens 25/25、seed 两轮、warnings 635/0、`test/ir` 15 checks | REV 附条件 F1/F2 已由 [D-034 §8 errata](../../decisions/D-034.md) + `a93e6701`/`cbdf359c` 处置；B4/B5 的 ASAN/自动探针按 REV F4 非阻断 |
 | E-V3-9f | **通过**（REQ 验收 2026-11-28） | I2-4：`80ebe52f`/`e0ca032f`；`i2/write 7/7`（`void set(K,V) index`、只读 trait 写入 = 编译期硬错、`own` 拒绝、`+=`/`++` 拒绝）；阶段一生成 C 不变 | 失败语义（`Result`）与预编译 ABI 仍按 D-034 不做 |
 | E-V3-10 | 通过（口径后由 CR-V3-1 更新） | S9 提交 `5c0e6781`；默认 strict 下 `check-all` 8 门绿（§7.4）；**当时** `selfhost/`、`lib/core/` 零 allow；普通无 include 的 `.ct` 逐字节不变；`test/c-boundary-allow.tsv` 登记 examples/test 的显式例外；`ct migrate` 旧包夹具在 `check-ast`。**2026-11-28 按 CR-V3-1 补齐**：D-032 M1–M3 已落地（`feb6caa5`/`981f2ee9`/`653dec09`），`selfhost/ct-ast` 与 `lib/core` 各一处包根 manifest；shim 74 → 3（seed 5 → 3）；`--show-c-boundary` 正负例与 `p65_*`、goldens 25/25、`check-seed` 两轮均绿 | `examples`/`test` 的 C 互操作保留 allow 属设计，不是豁免回退；本行是 v1.2.0 历史证据，现行判据见 §8 CR-V3-1 |
-| E-V3-11 | 通过 | `CTC_VERSION 1.2.0`；dist `ct-linux-x64.tar.gz` sha256 `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`（最终源码重出；2,219,813 B）；`check-all` 8 门、seed 两轮、stable-subset v1.2 冻结（§7） | **tag / release 未创建**：按所有者版本纪律由手工执行，见 §7.5；I2 落地后从最终源码重出 dist 并更新本行 sha |
+| E-V3-11 | 通过 | `CTC_VERSION 1.2.0`；dist `ct-linux-x64.tar.gz` sha256 `95f7acfb7116e097dc5a01b61ce4392b829c73c2d752af268814b746b170a380`（最终源码重出；2,231,472 B）；`check-all` 8 门、seed 两轮、stable-subset v1.2 冻结（§7） | **tag / release 未创建**：按所有者版本纪律由手工执行，见 §7.5；I2 落地后从最终源码重出 dist 并更新本行 sha |
 
 ## 7 S10 收口记录（2026-11-27）
 
@@ -260,7 +260,7 @@ version-minor: 2
 | 产物 | `dist/ct-linux-x64.tar.gz`（2.1 MB，**不入 git**） |
 | 内容 | `ct` + `ctc -> ct` 符号链接（`tar -tzf`） |
 | 类型 | `ELF 64-bit LSB executable, x86-64, statically linked`（`file`） |
-| sha256 | `cebf79e9ff5f44b95ea6a658a825c46cde57a6a8f2a20649e160345fc4483f12`；2,219,813 B；`sha256sum -c` OK |
+| sha256 | `95f7acfb7116e097dc5a01b61ce4392b829c73c2d752af268814b746b170a380`；2,231,472 B；`sha256sum -c` OK |
 | 版本串 | 提取的 `dist/ct` 内含 `1.2.0`（`strings` 核对） |
 | 冒烟 | **已验（podman linux/amd64）**：解压到仓库外、`CT_CORE_DIR`/`CT_STD_DIR` unset，`ct v1.2.0`、`ctc v1.2.0`、`01_greeter` 两行、`52_box_new`=`4 4`；含 `lib/core/**` 13 文件；QEMU 段仍无资产，未伪装 |
 
