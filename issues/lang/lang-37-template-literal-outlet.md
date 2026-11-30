@@ -8,6 +8,7 @@
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它” |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
 | 状态 | open |
+| 卡审阅 | EDITOR 2026-11-30 **打回**（非作者，见 §6） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
@@ -174,3 +175,75 @@ S2 硬错 + 新标签 → S3 夹具 → 全门禁 + pin 重钉 + seed 两轮 →
 所有者手工 tag（D3）。
 
 > 本卡落地后，`s10-closeout` 的 C21 转 ✅、D1 重开后再次 ✅，D3 才具备条件。
+
+## 6 签收（EDITOR，2026-11-30，非作者）
+
+> 独立复核：在 `/tmp/lang37ed` 用安装版 `ct v1.2.0` 自建探针复跑 A–F，并读生成的 `.ctbuild/*.c`；
+> 不改实现，不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。
+> 本段只审「任务与判据」：不代笔实现、不代 ARCH 定 ABI / 方法签名、不代 REV 复核。
+
+### 6.1 签收结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30） |
+| 结论 | **打回** |
+| 复核环境 | `~/.local/bin/ct`（`ct v1.2.0`）；工作目录 `/tmp/lang37ed`；仓 HEAD `8b9fa8f6`（与卡锚点 `d93b1c21` 的 `selfhost/**` 同树） |
+| 通过 | 缺陷方向成立：A–F 六条探针全部按卡复现（§6.2）；方案 c 的 b 落位与「仓外 strict 边界」自洽；落地代价登记完整；J1–J3、J5–J8 可验证 |
+| 未过项 | U1–U3（§6.3）：两处事实与实测不符、J4 与 S2 自相矛盾 |
+
+### 6.2 A–F 实跑清单
+
+| # | 卡中声称 | 本次实测（`ct v1.2.0`） | 一致 |
+| --- | --- | --- | --- |
+| A | `rc=0`；输出 `hello, {name}!`；生成 C 搬字面量、无 retain / 展开 | `build rc=0`；`./a_return` → `hello, {name}!`；生成 C 为 `return ((struct String){ (char *)ct_str_lit_8238.d, … })`（静态字面量头，无展开） | ✅ |
+| B | `rc=0`；输出 `user={u.name} age={u.age}` | `build rc=0`；`./b_struct` → `user={u.name} age={u.age}`；生成 C 同样指向静态字面量 | ✅ |
+| C | `error: no method 'fprintln' on a string literal` | 同左，完整文案 `…: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first`（`rc=1`；实跑用 `"n={n}".fprintln(0)`，因 strict 边界下无 `#include` 不能引入 `FILE*`，报错点是方法解析、与实参无关） | ✅ |
+| D | `error: invalid operands to binary expression ('struct String' and 'char[4]')` | 同左，原文逐字一致（`cc` 在生成 C 上报错；`ct build` 退出非零） | ✅ |
+| E | `ct check --types a_return.ct` → `rc=0` | `rc=0`（门禁抓不住 A） | ✅ |
+| F | `"n={n}".println()` → `n=3` | 输出 `n=3`，`rc=0` | ✅ |
+
+补充复现（非 A–F，但支撑 §1.3 / §2 论证）：`String s = "n={n}".to_string()` 生成
+`Str_to_string(&((struct Str){ (char *)"n={n}", … }))`、运行时输出 `n={n}`；仓外
+`#include <stdio.h>` 被拒（`error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h`），
+说明 b 由 `lib/core` 的 shim 映射 `FILE*` 是必要且自洽的。
+
+### 6.3 未过项（打回依据）
+
+**U1 · §1.5 补充事实与实测不符。** 卡称 `String` 公开方法“只有 len / … / drop——没有 concat / append /
+format”，并据此断言“今天消费端要拼一个字符串，只能 `snprintf` 进定长 buffer … 或用 `ct_str_alloc` +
+手写 `memcpy`”。实测：
+
+- 成员清单漏列公开 `cstr()`（`lib/core/String.h.ct`）；
+- 更关键：公开自由函数 `pub String str_concat(Str a, Str b)` 存在（spec §4.70 与
+  `guide-for-c-programmers`「字符串拼接用 `str_concat`」均已记录），消费端可直接使用——
+
+  ```ct
+  String t = str_concat(s.as_str(), "Tom".as_str());   /* 实测 rc=0，输出 xTom */
+  ```
+
+故“只能 snprintf / ct_str_alloc + memcpy”不成立。缺口本身仍成立（`str_concat` 会分配、不展开模板、
+不提供 `FILE*` 出口），但该证据句必须改写为可复现的事实。
+
+**U2 · §1.1 计数归属错误。** 卡称 `selfhost/ct-ast/backend/emit/` 去注释实测 1,421 处
+（`fputs` 843 / `fprintf` 519 / `fputc` 59）。本次去注释实测（词法去注释后按 `\bname\s*\(` 计）：
+
+- `backend/emit/` = **1,016**（`fprintf` 358 / `fputs` 601 / `fputc` 57）；
+- `backend/**` = **1,420**（`fprintf` 519 / `fputs` **842** / `fputc` 59）——即卡中数字实际对应
+  `backend/**`（另含 `lir/` 389、`tir/` 10、`verify/` 5），不是 `emit/`；`fputs` 为 842 非 843。
+
+缺口结论不变（发射器确实写 `FILE *out`、模板无一处可替换），但路径与数字须按实测更正，
+否则后续复核会拿错口径。注：同一归属也出现在 `requirements-pool.md` 的 `REQ-FMT-1` 与
+`s10-closeout` C21 行，应由 REQ 一并更正（本段不改其结论性文字）。
+
+**U3 · J4 与 S2 自相矛盾，判据不可机械验证。** J4 要求 `"n={n}".<非出口方法>` 硬错为
+“`E-LANG-001` + 可执行文案”；但 S2 明写“新增标签沿用 D035 本地标签族（**不新增 `E-` registry 码**）”，
+且 `docs/diagnostics/codes.md` 的 `E-LANG-001` 已被 LANG-36 的整结构浅拷贝**独占**。J4 既无法按
+S2 验证，又会造成诊断码语义串扰。J4 应改为 D035 新本地标签（如 `D035-8`）并给出稳定、可执行的文案。
+
+### 6.4 修正后重签条件
+
+- U1：把 §1.5 的“只能 snprintf / ct_str_alloc”改为事实（承认公开 `str_concat(Str, Str)`），并补 `cstr()`；
+- U2：把 1,421 的归属改为 `selfhost/ct-ast/backend/**`（或明确“emit/ + lir/”），并按实测重写分项；
+- U3：J4 的诊断码与 S2 统一为 D035 本地标签，不占用 `E-LANG-001`；
+- 三处修好后，A–F 复跑保持 §6.2 的结论即可重签；**状态在实现落地前仍为 `open`**。
