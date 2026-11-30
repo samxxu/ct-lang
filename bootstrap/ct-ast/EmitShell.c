@@ -128,6 +128,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -1478,6 +1479,7 @@ static int impl_emit_method_inner(struct backend_emit_Emitter * self, int ki, in
     int ntmpls;
     int body;
     int tmpl;
+    int last;
     const char * iname;
     const char * cname;
     const char * cuse;
@@ -1625,13 +1627,15 @@ static int impl_emit_method_inner(struct backend_emit_Emitter * self, int ki, in
         fputs("    (void)_self;\n", self->out);
     }
     self->cbody = ((strncmp(iname, "Vec_", 4) == 0) || (strncmp(iname, "Map_", 4) == 0));
+    last = 0;
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next) {
+        last = k;
         if (self->__backend_emit_emitexpr_vptr->emit_node(self, k, 1) != 0) {
             self->sym->self_mode = 0;
             return (-1);
         }
     }
-    backend_emit_sb_end_body(self, 1);
+    backend_emit_sb_end_body(self, 1, last);
     self->sym->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;

@@ -76,6 +76,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -229,6 +230,9 @@ struct backend_emit_EmitExpr_vtbl {
     int (*emit_inline)(void *, int);
     int (*emit_expr)(void *, int);
     int (*emit_outconv)(void *, int);
+    int (*emit_argtemp)(void *, int);
+    int (*emit_argtemp_decls)(void *, int);
+    int (*emit_argtemp_releases)(void *, int);
     int (*emit_format)(void *, int);
     int (*emit_type_name)(void *, const char *, const char *);
     int (*emit_type_name_dims)(void *, const char *, const char *, const char *);

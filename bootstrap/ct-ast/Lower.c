@@ -279,6 +279,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -3310,6 +3311,7 @@ static int lw_sb_add2(struct backend_lir_Lower * w, const char * name, int block
     w->sb_prefix[w->sb_n] = runtime_text_ct_intern((prefix ? prefix : "String"));
     w->sb_own[w->sb_n] = own;
     w->sb_notail[w->sb_n] = notail;
+    w->sb_param[w->sb_n] = 0;
     w->sb_n++;
     return 0;
 }
@@ -4641,7 +4643,7 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
                             if (((q == moved) || (!w->sb_own[q]))) {
                                 continue;
                             }
-                            if (view_ret) {
+                            if ((view_ret && (!w->sb_param[q]))) {
                                 continue;
                             }
                             if ((!lw_block_within(w, block, w->sb_block[q]))) {
@@ -5402,6 +5404,9 @@ static int lw_block_stmt(struct backend_lir_Lower * w, int tsid, int kind, int p
 }
 static int lw_sb_tail(struct backend_lir_Lower * w, int blk) {
     int q;
+    if (w->l->blocks[(blk - 1)].term == LT_RETURN) {
+        return 0;
+    }
     for (q = (w->sb_n - 1); q >= 0; q--) {
         int rsid;
         if ((((w->sb_block[q] != blk) || (!w->sb_own[q])) || w->sb_notail[q])) {
@@ -5532,6 +5537,7 @@ static int lw_lower_func(struct backend_lir_Lower * w, int decl) {
                 w->hard = 1;
                 return 0;
             }
+            w->sb_param[(w->sb_n - 1)] = 1;
             w->l->stmts[(rsid - 1)].name = w->sb_name[(w->sb_n - 1)];
             w->l->stmts[(rsid - 1)].retain_pfx = w->p_prefix[i];
             if (((!d->is_method) && (backend_lir_lmod_block_add_stmt(w->l, root, rsid) != 0))) {
@@ -5675,7 +5681,7 @@ int backend_lir_ct_lir_build_program(int prog, const char * path, const char * b
         backend_lir_ct_lir_set_switch(0);
         return 0;
     }
-    if (runtime_arena_arena_get()->noutconv > 0) {
+    if (((runtime_arena_arena_get()->noutconv > 0) || (runtime_arena_arena_get()->nargtemp > 0))) {
         w->no_bodies = 1;
     }
     if (lw_tables_have_long_text(w, (&mark))) {
@@ -5762,7 +5768,7 @@ int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     }
 {
         struct frontend_module_Unit * uu = (struct frontend_module_Unit *)(up);
-        if ((uu && ((uu->has_outconv || uu->has_anon_typedef) || uu->has_stmt_expr))) {
+        if ((uu && (((uu->has_outconv || uu->has_argtemp) || uu->has_anon_typedef) || uu->has_stmt_expr))) {
             w->no_bodies = 1;
         }
     }

@@ -141,6 +141,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -899,8 +900,8 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *self
                 }
                 else {
                     if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "map"))) {
-                        struct frontend_parse_MapBuild * __ct_tmp27 = frontend_parse_mapbuild_get();
-                        n = __ct_tmp27->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp27, _self->cur_unit);
+                        struct frontend_parse_MapBuild * __ct_tmp28 = frontend_parse_mapbuild_get();
+                        n = __ct_tmp28->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp28, _self->cur_unit);
                     }
                     else {
                         if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum"))) {

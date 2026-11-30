@@ -173,6 +173,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -893,6 +894,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     _self->units[u].node_start = 0;
     _self->units[u].node_end = 0;
     _self->units[u].has_outconv = 0;
+    _self->units[u].has_argtemp = 0;
     _self->units[u].has_stmt_expr = 0;
     _self->units[u].has_anon_typedef = 0;
     _self->units[u].digest = 0;
@@ -1214,6 +1216,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     _self->units[u].node_start = _self->arena->nnode;
 {
         int oc0 = _self->arena->noutconv;
+        int at0 = _self->arena->nargtemp;
         int nn;
         _self->p->sup->builtin_map_used = 0;
         _self->p->sup->has_stmt_expr = 0;
@@ -1222,6 +1225,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
         _self->units[u].builtin_map_used = _self->p->sup->builtin_map_used;
         _self->units[u].has_stmt_expr = _self->p->sup->has_stmt_expr;
         _self->units[u].has_outconv = ((_self->arena->noutconv > oc0) ? 1 : 0);
+        _self->units[u].has_argtemp = ((_self->arena->nargtemp > at0) ? 1 : 0);
         for (nn = _self->units[u].node_start; nn < _self->arena->nnode; nn++) {
             if ((((_self->arena->nodes[nn].kind == N_STRUCT) && (_self->arena->nodes[nn].aux != 0)) && ((!_self->arena->nodes[nn].text) || (!_self->arena->nodes[nn].text[0])))) {
                 _self->units[u].has_anon_typedef = 1;

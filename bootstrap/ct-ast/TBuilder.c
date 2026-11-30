@@ -315,6 +315,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -709,8 +710,8 @@ static const char * tb_trait_canon(const char * name) {
     if (((!name) || (!name[0]))) {
         return name;
     }
-    struct frontend_sym_Symbols * __ct_tmp23 = tb_sym();
-    ti = __ct_tmp23->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp23, name);
+    struct frontend_sym_Symbols * __ct_tmp24 = tb_sym();
+    ti = __ct_tmp24->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp24, name);
     if (ti < 0) {
         return name;
     }
@@ -2641,8 +2642,8 @@ static int tb_trait(struct backend_tir_TBuilder * tb, int ti) {
 static int tb_ensure_trait(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
     int decl;
-    struct frontend_sym_Symbols * __ct_tmp24 = tb_sym();
-    ti = __ct_tmp24->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp24, name);
+    struct frontend_sym_Symbols * __ct_tmp25 = tb_sym();
+    ti = __ct_tmp25->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp25, name);
     if (ti < 0) {
         return 0;
     }

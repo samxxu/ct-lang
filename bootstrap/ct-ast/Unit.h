@@ -66,6 +66,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -180,6 +181,7 @@ struct frontend_module_Unit {
     int node_start;
     int node_end;
     int has_outconv;
+    int has_argtemp;
     int has_stmt_expr;
     int has_anon_typedef;
     unsigned long digest;

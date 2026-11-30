@@ -80,6 +80,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -219,6 +220,7 @@ struct backend_lir_Lower {
     const char * sb_prefix[64];
     int sb_own[64];
     int sb_notail[64];
+    int sb_param[64];
     int sb_n;
     int expr_depth;
     int hoist_depth;

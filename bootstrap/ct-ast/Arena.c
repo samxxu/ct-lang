@@ -69,6 +69,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -279,6 +280,7 @@ static void runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     _self->nnode = 0;
     _self->noutconv = 0;
+    _self->nargtemp = 0;
 }
 
 const struct runtime_arena_ArenaOps_vtbl runtime_arena_Arena_runtime_arena_ArenaOps_vtable = {

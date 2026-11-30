@@ -72,6 +72,7 @@ struct frontend_module_MapTable;
 struct frontend_module_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
+struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
@@ -214,6 +215,13 @@ struct runtime_arena_OutConv {
     const char * formal;
     const char * ret;
 };
+struct runtime_arena_ArgTemp {
+    int call;
+    int actual;
+    int temp;
+    const char * type;
+    const char * ret;
+};
 struct runtime_arena_Arena {
     struct runtime_arena_Node * nodes;
     int nnode;
@@ -222,6 +230,8 @@ struct runtime_arena_Arena {
     int nstrpool;
     struct runtime_arena_OutConv outconv[32];
     int noutconv;
+    struct runtime_arena_ArgTemp argtemp[512];
+    int nargtemp;
     const struct runtime_arena_ArenaOps_vtbl *__runtime_arena_arenaops_vptr;
 };
 struct runtime_arena_Arena * runtime_arena_arena_get(void);
