@@ -1317,6 +1317,16 @@ else
     bad "lang41/argument temporary" "$(cat "$work/lang41.out" "$work/lang41.err" | head -14)"
 fi
 
+# LANG-42 (D34-8 档2): a "returns a borrowed view" function releases its local
+# owners on the return edge -- after the `__ct_sretN` write, before the
+# `return` -- on every exit and in both paths. The old placement printed the
+# release after the return (unreachable).
+if bash test/ast/lang42_release_order.sh "$work/ct-ast" >"$work/lang42.out" 2>"$work/lang42.err"; then
+    ok "lang42/view-return release order"
+else
+    bad "lang42/release order" "$(cat "$work/lang42.out" "$work/lang42.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
