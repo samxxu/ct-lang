@@ -227,16 +227,49 @@ impl StmtDeferOps for Stmt {
         self->sup->lex_next();
         {
             int save_dollar = self->ex->dollar_ok;
+            int dvi;
             save_defer = self->in_defer;
             save_err = self->in_errdefer;
             self->in_defer = 1;
             self->in_errdefer = is_err;
             self->ex->dollar_ok = 1;
+            /* LANG-39: `$` is the declared name's read-only alias, and a
+               method call resolves its trait while the block is parsed
+               (locals are out of scope by the emitter's time). The alias
+               therefore has to exist with the declared type *before* the
+               block is read: a rewrite afterwards only fixes N_VAR and
+               leaves N_MCALL's trait empty, which downstream reports as
+               `unknown receiver type` on a struct receiver. The row lives in
+               its own scope for the duration of this block and is popped
+               below, so nothing downstream ever sees the alias spelling. */
+            if (self->sup->push_scope() != 0) return -1;
+            if (self->sup->declare_var("$", self->arena->nodes[decl].text) != 0) {
+                self->sup->pop_scope();
+                return -1;
+            }
+            dvi = self->sym->find_var("$");
+            {
+                int svi = self->sym->find_var(self->arena->nodes[decl].text2);
+                if (dvi >= 0 && svi >= 0) {
+                    self->sym->var_at(dvi)->is_array = self->sym->var_at(svi)->is_array;
+                    self->sym->var_at(dvi)->dims = self->sym->var_at(svi)->dims;
+                    self->sym->var_at(dvi)->is_slice = self->sym->var_at(svi)->is_slice;
+                    self->sym->var_at(dvi)->slice_elem = self->sym->var_at(svi)->slice_elem;
+                    self->sym->var_at(dvi)->slice_const = self->sym->var_at(svi)->slice_const;
+                    self->sym->var_at(dvi)->slice_escape = self->sym->var_at(svi)->slice_escape;
+                    self->sym->var_at(dvi)->cview = self->sym->var_at(svi)->cview;
+                    self->sym->var_at(dvi)->initialized = self->sym->var_at(svi)->initialized;
+                    self->sym->var_at(dvi)->str_immortal = self->sym->var_at(svi)->str_immortal;
+                    self->sym->var_at(dvi)->str_escape = self->sym->var_at(svi)->str_escape;
+                    self->sym->var_at(dvi)->st = self->sym->var_at(svi)->st;
+                }
+            }
             /* L44-4: a deferred body runs at an exit; an early return inside
                it would recurse into the same cleanup. */
             self->ex->try_ban++;
             body = self->parse_block();
             self->ex->try_ban--;
+            self->sup->pop_scope();
             self->ex->dollar_ok = save_dollar;
             self->in_defer = save_defer;
             self->in_errdefer = save_err;
