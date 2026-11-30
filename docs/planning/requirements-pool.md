@@ -365,8 +365,8 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-FMT-1`（缺陷侧施工卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)） |
-| `what` | 两件同源事：**① 静默假成功**——`"n={n}".to_string()` 编译通过、花括号原样输出、无任何诊断（实测，见下）；**② 无出口**——模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`。**方案已定（所有者 2026-11-30 “可以按你的建议来”）：c**——b（`"…".fprint(out)` / `.fprintln(out)`，零分配）为内核、落 `lib/core`（`FILE*` 由内置层映射）；a（`"…".to_string()` 真展开为 `String`）以 `String` 为 sink 建在 b 上。静默路径**收紧为硬错**。 |
-| `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：`selfhost/ct-ast/backend/**` 去注释 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`（其中 `backend/emit/` 1,017 处），一处都替换不了；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`String s = "n={n}".to_string();` → 输出 `n={n}`；`"n={n}".print_to(stdout)` → `no method 'print_to' on a string literal`。 |
+| `what` | **无出口**：模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`；`String` 也没有 `int`/`long`/`bool` 转换入口，“值+文本”无解。**方案已定（所有者 2026-11-30）：c 的结构 + D1 命名**——b（`.fprint(out)` / `.fprintln(out)`，零分配）为内核、落 `lib/core`（`FILE*` 由内置层映射）；a 命名为 **`.format()`**（不用 `to_string`）以 `String` 为 sink 建在 b 上。**既有字符串语义零改动、不新增任何诊断**（“模板不污染字符串”，JSON 是下游包的事、非语言约束）。 |
+| `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：`selfhost/ct-ast/backend/**` 去注释 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`（其中 `backend/emit/` 1,017 处），一处都替换不了；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`"n={n}".format()` → `no method 'format'`；`"n={n}".fprintln(f)` → `no method 'fprintln'`。注意 `"n={n}".to_string()` 输出 `n={n}` 是**正确行为**（字符串不被模板污染），不是缺陷。 |
 | `priority` | `P0`（tag 前置；阻断 selfhost 发射器狗粮化） |
 | `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**，并认可方案 c；ARCH 定签名 → DEV → REV） |
 | `owner` | ARCH（出口语义/ABI）→ DEV（实施）→ REV（复核）；REQ 验收 |
