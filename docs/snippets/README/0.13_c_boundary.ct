@@ -4,7 +4,7 @@
 int main(void)
 {
     String greet = "hello, ct";
-    char *view = greet.cstr();   // 跨 C 边界才需要 NUL 结尾拷贝
+    char *view = greet.cstr();   // 跨 C 边界才需要以 \0 结尾的拷贝
     printf("%d %s\n", (int)strlen(view), view);
     free(view);
     greet.release();
