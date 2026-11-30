@@ -365,10 +365,10 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-FMT-1`（缺陷侧施工卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)） |
-| `what` | 两件同源事：**① 静默假成功**——`"n={n}".to_string()` 编译通过、花括号原样输出、无任何诊断（实测，见下）；**② 无出口**——模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`。修法候选（ARCH 定）：a) 值语义 `"…".to_string()` 真正展开为 `String`；b) 流定向 `"…".fprint(out)` / `.fprintln(out)` 零分配直写；c) 两者都做（b 为内核、a 建在 b 上）。同时把“既能编译又不处理占位”的静默路径改为**展开或硬错**，不允许假成功。 |
+| `what` | 两件同源事：**① 静默假成功**——`"n={n}".to_string()` 编译通过、花括号原样输出、无任何诊断（实测，见下）；**② 无出口**——模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`。**方案已定（所有者 2026-11-30 “可以按你的建议来”）：c**——b（`"…".fprint(out)` / `.fprintln(out)`，零分配）为内核、落 `lib/core`（`FILE*` 由内置层映射）；a（`"…".to_string()` 真展开为 `String`）以 `String` 为 sink 建在 b 上。静默路径**收紧为硬错**。 |
 | `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：发射器 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`，一处都替换不了（`selfhost/ct-ast/backend/emit/`）；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`String s = "n={n}".to_string();` → 输出 `n={n}`；`"n={n}".print_to(stdout)` → `no method 'print_to' on a string literal`。 |
 | `priority` | `P0`（tag 前置；阻断 selfhost 发射器狗粮化） |
-| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**；ARCH 出方案 → DEV → REV） |
+| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**，并认可方案 c；ARCH 定签名 → DEV → REV） |
 | `owner` | ARCH（出口语义/ABI）→ DEV（实施）→ REV（复核）；REQ 验收 |
 | `last-touched` | 2026-11-30 |
 | `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。不改 §4.78 / §4.82 既有 stdout 语义；D035-1…6 标签保留，新增行为只用新标签；`%` / `%n` 永不作格式串 |
