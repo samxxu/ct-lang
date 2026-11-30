@@ -1337,6 +1337,16 @@ else
     bad "lang43/payload autodrop" "$(cat "$work/lang43.out" "$work/lang43.err" | head -14)"
 fi
 
+# LANG-44 (D34-8 档4): a local `Vec` / `Map` / `Box` handle releases at its
+# scope exit; a transferred handle (field, by-value pass, address, global) is
+# conservatively not released (leak, never a second-release abort). The same
+# fixture re-runs the LANG-27 cascade suite for zero regression.
+if bash test/ast/lang44_local_container.sh "$work/ct-ast" >"$work/lang44.out" 2>"$work/lang44.err"; then
+    ok "lang44/local container autodrop"
+else
+    bad "lang44/local container" "$(cat "$work/lang44.out" "$work/lang44.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.
