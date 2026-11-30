@@ -23,10 +23,14 @@ spec §4.82 的触发位置是**字面量接收者**上的 `.print` / `.println`
 - **不能产值**：模板调用是语句，`String s = "n={n}";` 不会展开（D035-3b 的收窄）；
 - **不能定向**：没有任何接受 `FILE *` 的出口。
 
-后果：selfhost 发射器（`selfhost/ct-ast/backend/emit/`）写生成 C 用的是
-`fprintf(out, …)` / `fputs(…, out)` / `fputc(…, out)`，**去注释实测 1,421 处**
-（`fputs` 843、`fprintf` 519、`fputc` 59），目的地是调用方传入的 `FILE *out`，
-模板一处都替换不了。selfhost 与 examples 的 `.ct` 源码中模板字面量使用数为 **0**。
+后果：selfhost 发射侧写生成 C 用的是 `fprintf(out, …)` / `fputs(…, out)` / `fputc(…, out)`，
+**去注释实测 `selfhost/ct-ast/backend/**` 合计 1,421 处**（`fputs` 843 / `fprintf` 519 / `fputc` 59），
+其中发射器目录 `backend/emit/` 占 **1,017 处**（`fputs` 602 / `fprintf` 358 / `fputc` 57）。
+目的地是调用方传入的 `FILE *out`，模板一处都替换不了。
+selfhost 与 examples 的 `.ct` 源码中模板字面量使用数为 **0**。
+
+> 计数口径更正（EDITOR 签收 U2）：初稿把 1,421 记在 `backend/emit/`，实际 1,421 是
+> `backend/**` 全域、`emit/` 是 1,017；两处均已按实测改写。
 
 ### 1.2 静默假成功：编得过、不处理
 
@@ -65,19 +69,20 @@ t3.ct:4:5: error: no method 'print_to' on a string literal:
 ### 1.4 为什么算缺陷而不是“既定收窄”
 
 收窄本身（只支持名字与字段路径、不做完整 `{expr}`）是 D-035 §2 的有意决定，本卡**不推翻**。
-但“**能编译通过却静默不处理**”不是收窄，是**假承诺**：语法看起来是模板，语义是普通字符串，
-且无诊断。用户（含 ct-json 等下游）会按模板理解并写出错误程序。这一半按缺陷处理。
+缺陷在于“**有明确模板意图、却静默退化成普通字符串**”：`"…{…}".to_string()` 释放了“我在做模板”
+的信号（字面量接收者 + 格式化方法），编译器却当普通字符拷贝且零诊断——这是假承诺。
+而裸字面量（`return "hello, {name}!";`）**不能**按缺陷处理，因为 JSON / 代码生成依赖花括号是数据
+（§1.6），只能靠正确写法与文档。两类的边界是本卡的核心设计输入。
 
 ### 1.5 消费端证据（REQ 2026-11-30 实测，安装版 `ct v1.2.0`）
 
-四段**都编译通过（rc=0）**，其中三段结果是错的、一段不存在：
-
-| # | 消费端写法 | 实测结果 |
-| --- | --- | --- |
-| A | `String greet(char *name) { return "hello, {name}!"; }` | rc=0；`./a_return` 输出 `hello, {name}!`（生成 C 直接搬字面量，无 retain、无展开） |
-| B | `String line = "user={u.name} age={u.age}"; line.println();` | rc=0；输出 `user={u.name} age={u.age}` |
-| C | `"n={n}".fprintln(f);`（写 `FILE*`） | `error: no method 'fprintln' on a string literal` |
-| D | `String t = s + "Tom";`（手工拼串兜底） | `error: invalid operands to binary expression ('struct String' and 'char[4]')` |
+| # | 消费端写法 | 实测结果 | 归类 |
+| --- | --- | --- | --- |
+| A | `String greet(char *name) { return "hello, {name}!"; }` | rc=0；输出 `hello, {name}!`（生成 C 直接搬字面量，无展开） | **裸字面量在值位置**：不可诊断（见 §1.6），只能靠文档 + 正确写法 |
+| B | `String line = "user={u.name} age={u.age}"; line.println();` | rc=0；输出 `user={u.name} age={u.age}` | 同 A |
+| A′ | `String greet(char *name) { return "hello, {name}!".to_string(); }` | **当前**：rc=0，仍输出 `hello, {name}!`（`to_string` 只做 `Str` 兜底拷贝） | **可修**：待 a 落地后应正确展开 |
+| C | `"n={n}".fprintln(f);`（写 `FILE*`） | `error: no method 'fprintln' on a string literal` | 能力缺口 |
+| D | `String t = s + "Tom";`（运算符拼串） | `error: invalid operands to binary expression ('struct String' and 'char[4]')` | 能力缺口（非缺陷） |
 
 实测片段：
 
@@ -90,13 +95,43 @@ $ ct check --types a_return.ct ; echo rc=$?
 rc=0
 ```
 
-补充事实：`String` 公开方法只有 `len` / `char_len` / `byte_at` / `codepoint_at` / `get` /
-`as_str` / `print` / `println` / `to_string` / `slice` / `copy` / `refs` / `retain` /
-`release` / `drop`——**没有 `concat` / `append` / `format`**。所以今天消费端要拼一个字符串，
-只能 `snprintf` 进定长 buffer（需 `#include <stdio.h>`，strict 边界还要 allow）或用内部
-`ct_str_alloc` + 手写 `memcpy`。
+补充事实（EDITOR 签收 U1 更正后）：`String` 的公开方法为 `len` / `char_len` / `byte_at` /
+`codepoint_at` / `get` / `as_str` / `cstr` / `print` / `println` / `to_string` / `slice` /
+`copy` / `refs` / `retain` / `release` / `drop`，**没有 `concat` / `append` / `format` 方法**；
+但**有一个自由函数 `pub String str_concat(Str a, Str b)`**（`lib/core/String.h.ct`）。
+所以“无任何拼串手段”的说法不成立——准确的表述是：
 
-**结论：`ct build` 与 `ct check --types` 都不报，任何门禁都抓不住 A / B**——这是本卡按缺陷定性的直接依据。
+- 运算符 `+` 不支持（D）；
+- `str_concat` 是**二元**的，N 个占位要 N−1 次调用、N−1 次新分配与中间 `String` 的
+  `retain`/`release`；
+- 混入 `int` / `long` / `bool` 时没有任何转换入口（`String` 无 `from_int` 一类方法，
+  `.to_string()` 只存在于 `Str` / `String` 自身），仍要 `snprintf`（需 `#include <stdio.h>`，
+  strict 边界还要 allow）或内部 `ct_str_alloc` + 手写转换。
+
+即：**拼纯字符串有兜底（`str_concat`），拼“值 + 文本”没有**——这正是模板该补的位。
+
+### 1.6 关键约束：裸字面量**不能**改成报错（JSON 安全）
+
+实测（`/tmp/lang37json/j.ct`）：
+
+```ct
+String s = "{\"a\":1}";            // rc=0，输出 {"a":1}
+int n = "{\"a\":1}".len();         // rc=0，n=7
+```
+
+JSON / 代码生成里花括号是**正常数据**。若把“值位置的裸字面量含 `{}`”改成硬错，等价于禁止
+`String json = "{\"k\":1}";` 这类写法，会直接打断 ct-json 等下游。因此：
+
+- **裸字面量（值位置、无接收者方法）含花括号 → 必须保持普通字符串，不诊断**。A / B 属此类，
+  本卡不改其语义；
+- 可诊断、可修的是**字面量接收者 + 方法调用**：`"…{…}".to_string()` / `.fprintln(out)` 等。
+  `to_string` 是模板的“值出口”，落地后 A′ 会正确展开；其余方法（如 `.len()`）上的模板语法按
+  §2 S2 硬错——**这会收紧 `"{\"a\":1}".len()` 这类写法**，迁移方式是 `{{` / `}}` 转义
+  （`"{{\"a\":1}}"` 仍输出 8 字节内容 `{"a":1}`，需在 §2 S2 与 tutorial 逐例写明）。
+
+**结论（修正后）：`ct build` 与 `ct check --types` 对 A / B 不报，但这不是可诊断缺陷，而是
+“裸字面量保持字面”的必然结果；真正的缺陷是 `to_string()` 这个值出口在静默假成功（A′），
+以及缺失 `fprint` 出口（C）。** EDITOR 签收 U4 记录此区分（初稿把 A / B 当作可修缺陷，已更正）。
 
 ## 2 要求
 
@@ -116,33 +151,36 @@ rc=0
 
 - 只**新增**出口；`.print` / `.println` 的既有语义、`ct_str_emit*` 内核、D035-1…6 标签全部不变；
 - `%` / `%s` / `%n` 永不作格式串（沿用 LANG-35 的 `"%.*s"` 常量格式口径）；
-- **静默路径清零（所有者已批准收紧）**：非 `print` / `println` / 新出口方法上的模板语法**一律硬错**
-  （新标签，文案指向“改用 `.fprint(out)` / `.to_string()`，或用 `{{` / `}}` 转义字面花括号”），
-  不再“按普通字符放行”；
-- 1.5 的 A / B 两例必须从“静默错”变为“展开或报错”；
+- **静默路径清零（所有者已批准收紧，范围以 §1.6 为界）**：**字面量接收者 + 方法调用**上的模板语法，
+  若方法既不是 `print` / `println` 也不是新出口，**一律硬错**（新标签，文案指向
+  “改用 `.fprint(out)` / `.to_string()`，或用 `{{` / `}}` 转义字面花括号”），不再“按普通字符放行”；
+- **裸字面量（值位置、无接收者方法）不得被诊断**，保持普通字符串——这是 JSON 安全前提（§1.6）；
+- A′（`return "hello, {name}!".to_string();`）必须正确展开；A / B 维持字面语义并在文档中说明正确写法；
 
-- 语料侧不改变既有程序的生成 C（goldens 25/25 逐字节），除非该程序正落在被修复的假成功路径上
-  （此类必须在卡内逐例列出）。
+- 语料侧不改变既有程序的生成 C（goldens 25/25 逐字节），除非该程序正落在被收紧的字面量接收者
+  方法调用上（此类必须在卡内逐例列出，含 `"{\"a\":1}".len()` 这类需迁移写法）。
 
 ### S2 静默路径处置（与 S1 同批；所有者已批准收紧为硬错）
 
 - `"…{…}".<非出口方法>` → **硬错**。诊断文案必须可执行，例如：
   `template placeholders have no effect here; use '.fprint(out)' / '.to_string()', or write '{{' / '}}' for literal braces`；
   位置指向字面量 `"`；
-- 新增标签沿用 D035 本地标签族（不新增 `E-` registry 码），码表 `codes.md` / `codes.en.md` 同批；
+- 新增标签沿用 **D035 本地标签族**（如 `D035-7`，不新增 `E-` registry 码；`E-LANG-001`
+  是 LANG-36 已占用的码，本卡不得复用），码表 `codes.md` / `codes.en.md` 同批；
 - spec §4.82 消歧表（“含模板语法 + 不是出口方法”一行改为硬错）、`tutorial` §22 与中英镜像同批更新；
-- **兼容性说明**：这是语义收紧（原“按普通字符放行”变为报错）。仓内 `test/ast/lang32*.sh` 与
-  `examples/` 已核查无此写法；若外部有依赖该放行行为的代码，迁移方式是 `{{` / `}}` 转义，
-  须写入 tutorial 的迁移段。
+- **兼容性说明**：这是语义收紧（原“按普通字符放行”变为报错），但**只影响字面量接收者的方法调用**：
+  裸字面量（含 JSON 文本）不受影响。需要 ARCH 确认的边界：`"{\"a\":1}".len()` 这类
+  “拿长度/切片”的合法用法会被误伤，迁移写法 `"{{\"a\":1}}".len()` 内容不变（8 字节 `{"a":1}`），
+  必须逐例写入 tutorial 迁移段；仓内 `test/ast/lang32*.sh` 与 `examples/` 已核查无此写法。
 
 ### S3 测试
 
 - 正例：新出口在 `Vec`/`Map`/嵌套字段路径/`int`/`long`/`bool`/`char *`/`Str`/`String` 全类型白名单上
   逐字节正确；
 - 负例：`{}`、未闭合、`{1+}`、`\{` 等既有 D035-4 在新出口上同样触发；
-- 假成功回归（1.5 的 A / B 原样入夹具）：`String greet(){ return "hello, {name}!"; }` 与
-  `String line = "user={u.name} age={u.age}";` 必须得到正确展开；`"n={n}".<其它方法>` 必须硬错；
-  不允许“输出原始花括号且 `rc=0`”；
+- 假成功回归：A′（`.to_string()` 出口）必须展开为 `hello, Tom!`；`"n={n}".<其它方法>` 必须硬错；
+  **A / B 必须保持字面语义**（防回归：不得因本卡改动而让裸字面量开始展开，否则 JSON 立即被破坏）；
+  另加 JSON 保护夹具：`String json = "{\"k\":1}";` 与 `"{\"a\":1}".len()` 的迁移前后行为逐字节记录；
 - 发射器侧冒烟（非本卡强制，但建议）：用新出口改写 `emit/*` 的 3–5 个 `fprintf` 点，验证生成 C 可读。
 
 ## 3 不做
@@ -159,7 +197,7 @@ rc=0
 | J1 | S1 选定的出口在 `ct build` / `ct compile` / `CT_LIR=0` 三入口行为一致 |
 | J2 | 全类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；`{{` / `}}` 仍为字面花括号 |
 | J3 | `%` / `%n` / 内嵌 `\0` 行为与 LANG-35 一致（不作格式串、首 `\0` 截断） |
-| J4 | 假成功路径清零：1.5 的 A / B 正确展开；`"n={n}".<非出口方法>` 硬错（`E-LANG-001` + 可执行文案），不允许“原始花括号且 rc=0” |
+| J4 | 假成功路径清零（范围见 §1.6）：A′ 正确展开；`"n={n}".<非出口方法>` 以**新 D035 本地标签**硬错（rc≠0 + 可执行文案，标签号由 ARCH 在 D-035 errata 分配）；**裸字面量 A / B 与 JSON 写法保持原语义**（反向夹具） |
 | J5 | 既有模板程序（`test/ast/lang32_t.sh` / `lang32_v.sh` / `lang33_charstr.sh` / `lang35_print.sh`）全绿且输出不变 |
 | J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`codes.md` / `codes.en.md`、`glossary` 同批 |
 | J7 | 门禁：`check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
@@ -170,9 +208,9 @@ rc=0
 **S1 形态已由所有者裁定为 c**（2026-11-30 “可以按你的建议来”）：b 为零分配内核并落 `lib/core`
 （`FILE*` 由内置层映射），a 以 `String` 为 sink 建在 b 上；S2 静默路径**硬错**。
 
-ARCH 定 b/a 的方法签名与 ABI 细节 → DEV 红证（1.5 的 A / B 先红）→ 实现 b → 实现 a →
-S2 硬错 + 新标签 → S3 夹具 → 全门禁 + pin 重钉 + seed 两轮 → **D1 重出 dist** →
-所有者手工 tag（D3）。
+ARCH 定 b/a 的方法签名与 ABI 细节 → DEV 红证（**A′ 与 C 先红**；A / B 与 JSON 两侧作为
+不得破坏的反向夹具先绿）→ 实现 b → 实现 a → S2 硬错 + 新标签 → S3 夹具 →
+全门禁 + pin 重钉 + seed 两轮 → **D1 重出 dist** → 所有者手工 tag（D3）。
 
 > 本卡落地后，`s10-closeout` 的 C21 转 ✅、D1 重开后再次 ✅，D3 才具备条件。
 

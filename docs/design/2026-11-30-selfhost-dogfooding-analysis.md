@@ -91,7 +91,7 @@
 | `else if` 链 | 619 | 9 | — | — |
 | `goto` | 176 | 0 | 5 | 26 |
 | `#include` | 222 | 19 | 49 | 153 |
-| 发射器 `fprintf`/`fputs`/`fputc` | 1,421 | — | — | — |
+| `backend/**` 写流 `fprintf`/`fputs`/`fputc` | 1,421（`backend/emit/` 1,017） | — | — | — |
 
 ### 2.3 密度对比（每千行）
 
@@ -129,7 +129,7 @@ examples/夹具证明能力可用，selfhost 证明这些能力在旗舰代码�
 | 缺口 | 卡住的替换 | 状态 |
 | --- | --- | --- |
 | **LANG-36**：含 owning 字段 struct 作容器元素，声明即失败（守卫按形状误报） | `Vec<Node>`、`Vec<Symbol>`、`Map<String,Node>` ——即 D2 三大表容器化的正身 | **1.2 tag 前修**（C20，[LANG-36](../../issues/lang/lang-36-owning-aggregate-container-elements.md)） |
-| **模板字面量只出 stdout + 静默假成功**（§4.82 触发位置 = 字面量接收者 `.print`/`.println`） | 发射器 1,421 处 `fprintf`/`fputs`/`fputc` 写的是 `FILE* out`，一个都替换不了；`"n={n}".to_string()` 编过但输出原始花括号 | **已立卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)**，所有者 2026-11-30 裁定**进 1.2、tag 前**（`REQ-FMT-1`，见 §6.3） |
+| **模板字面量只出 stdout + 静默假成功**（§4.82 触发位置 = 字面量接收者 `.print`/`.println`） | `backend/**` 1,421 处（`emit/` 1,017）`fprintf`/`fputs`/`fputc` 写的是 `FILE* out`，一个都替换不了；`"n={n}".to_string()` 编过但输出原始花括号 | **已立卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)**，所有者 2026-11-30 裁定**进 1.2、tag 前**（`REQ-FMT-1`，见 §6.3） |
 | 泛型**整方法体单态化发射** | 每实例化一个 `Vec<T>` 膨胀生成 C/seed 行数（p88 live pin、seed 两轮逐字节） | 未立卡；SH-126 B4 前需实测实例化成本 |
 | match sharp edge：复合字面量不进 `self` 重写、`return` 复字面量缺单元前缀 | match 扩展域（R8 已登记，主语须先绑局部） | 已登记（dogfooding §3.5/§3.6），待 emit 修复 |
 | Z5 类型检查 opt-in | 大规模范式改写没有编译期安全网，只能靠 cc + goldens 兜底 | 语言既定选择，v1.3 靠 `ct check --types` 加严流程缓解 |
@@ -181,7 +181,7 @@ SH-126 每批次（B0–B4）的验收在既有 S1–S9 之外新增两条判据
 
 | 卡 | 内容 | 窗口 |
 | --- | --- | --- |
-| `REQ-FMT-1` / **LANG-37** | 模板字面量/字符串构造的**非 stdout 出口**：`"…{x}…".to_string()` 或 `fprint(out, …)` 类入口，覆盖发射器 1,421 处 `fprintf`/`fputs` 的替换前提；方案候选 a/b/c 见卡 §2 | **v1.2.0 tag 前**（所有者 2026-11-30 裁定；原排 v1.3 已撤销） |
+| `REQ-FMT-1` / **LANG-37** | 模板字面量/字符串构造的**非 stdout 出口**：`"…{x}…".to_string()` 或 `fprint(out, …)` 类入口，覆盖 `backend/**` 1,421 处（`emit/` 1,017）`fprintf`/`fputs`/`fputc` 的替换前提；方案 c 已由所有者裁定（见卡 §2） | **v1.2.0 tag 前**（所有者 2026-11-30 裁定；原排 v1.3 已撤销） |
 | `REQ-DOGFOOD-1`（刷新） | 基线从 2026-11-26（59,038 行）刷到本文 HEAD 数据；状态注记「S8b 已做完等价微替换；范式级自食并入 SH-126 v1.3」 | v1.3，随 SH-126 批次 |
 
 ### 6.4 明确不做
