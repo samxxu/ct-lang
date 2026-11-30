@@ -43,7 +43,7 @@ spec:2668 写明「自动释放与 pattern matching 属后续阶段」。D34-8 �
 
 | # | 判据 |
 | --- | --- |
-| J1 | `Option<String> o = {1, s.to_string()};` 作用域出口载荷自动释放，`ct_str_live_count()` 回基线（live=0 贡献） |
+| J1 | `Option` / `Result` 值局部在作用域出口自动释放载荷，`ct_str_live_count()` 回基线（live=0 贡献）。**安全形态判据**：`none()` / `ok()` 工厂 + 字段写入 `o.value = …`（夹具 `lang43_payload_drop.sh` j1：`base 0 / inner 2 / after 0`）。聚合初始化内含方法调用载荷（`{1, s.to_string()}`）属既有前端边界 **U1**（§5.8），不在本卡判据内，另立 [REQ-AGGINIT](../../docs/planning/requirements-pool.md) 跟踪（REQ 2026-12-01 按 §5.8 处置 ④ 改写措辞，行为口径不变） |
 | J2 | `clear()` 后载荷释放**一次**：无二次 `release`、无泄漏 |
 | J3 | 显式 `impl Drop` 宿主不叠加（负例夹具：胶水体不写第二份 release，先例口径 `EmitDecl.h.ct:966`/`:974`） |
 | J4 | **P0 ✅ 已关闭**（2026-11-30 P36 评估入档，结论 M）；`unwrap()` 同批改 `retain`——负例夹具：`o.unwrap()` 所得值在 owner 作用域出口后仍有效（无 UAF，ASan 绿） |
@@ -224,7 +224,7 @@ test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
 | U1 登记 | 本卡 §5.8（现象、性质、可编译近邻、J1 覆盖、处置五项） |
 | spec 例外 | [language-spec.md](../../docs/language-spec.md) §4.51「值载荷自动释放」段：非零字面量聚合初始化保守漏放；聚合初始化内的方法调用载荷不经前端改写，是既有前端边界 |
 | 未修声明 | 卡面 J1 字面 `{1, s.to_string()}` **仍未可编译**；本卡不把该形态登记为已修，行为面无回归、无 UAF/二次释放 |
-| 后续 | J1 措辞改写归 REQ；若要支持聚合初始化内的方法调用载荷，另立前端条目，不在本卡范围 |
+| 后续 | J1 措辞改写 ✅（REQ 2026-12-01，见 §3）；聚合初始化内方法调用载荷已立案 **REQ-AGGINIT**（requirements-pool，proposed，v1.3） |
 
 ### 6.4 签收
 

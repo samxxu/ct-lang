@@ -557,3 +557,16 @@ v0-PH-52 的 D52-6 指向本条。
 | `owner` | ARCH（✅ 评估完成；档3 另含 P36 前置专项）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
 | `block` | 档1–4 已转 [LANG-41](../../issues/lang/lang-41-arg-temp-owner-release.md)–[LANG-44](../../issues/lang/lang-44-local-container-autodrop.md)，窗口 v1.2；档5 维持不做。档1 与档2 **同批硬约束**（档1 单独落地则泄漏变悬垂）；档3 前置 P0 ✅ 关闭（[P36 评估](../design/2026-11-30-p36-generic-drop-arch-eval.md) = M，留 v1.2；`unwrap()` retain 同批配套）；重钉口径：批内 goldens/seed 重钉过 `check-all`，p85/p88/bootstrap 与 D1 dist 在 v1.2 最终树统一 |
+
+## REQ-AGGINIT — 聚合初始化内的方法调用载荷（LANG-43 U1 后续）
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-AGGINIT` |
+| `what` | `Option<String> o = {1, s.to_string()};` 今天编译失败且报 clang 级裸错（`member reference base type 'char *' is not a structure or union`）——聚合初始化里的方法调用载荷不经 Ct 前端改写。两档修法：**a（最小）** 前端给出 Ct 级诊断（指向 spec §4.51 例外与工厂写法），不再裸错；**b（完整）** 前端改写支持聚合初始化内的方法调用载荷（与 LANG-43 R1c 值-local 登记打通，`{1, call}` 展开为工厂+字段写入等价形）。 |
+| `why` | LANG-43 复核（2026-12-01，[REV 报告](../reviews/2026-12-01-lang40-44-rev.md) §8.1）登记的 U1：既有前端边界、非行为回归，spec §4.51 已补例外句；但裸错对用户不可读，且 `{1, call}` 是最直觉的载荷写法。 |
+| `priority` | P2 |
+| `status` | `proposed` |
+| `owner` | REQ（✅ 立案 2026-12-01）→ ARCH（定 a/b 取舍）→ DEV → REV |
+| `last-touched` | 2026-12-01 |
+| `block` | 窗口建议 v1.3（不阻塞 v1.2 tag——LANG-43 已按机制判据 verified，J1 措辞已改写）；b 档触碰前端聚合初始化改写路径，需与 LANG-40 实参强制、LANG-43 值-local 登记三方联测 |
