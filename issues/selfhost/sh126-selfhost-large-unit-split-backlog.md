@@ -9,7 +9,7 @@
 | 状态 | deferred |
 | 窗口 | v1.2.0 tag 之后开工；所有者可把 B0 提前到 v1.2.x |
 | 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
-| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正 |
+| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量） |
 | 关联 | [SH-94](sh94-giant-units-duplicate-constants.md)（Expr/Stmt/Emitter 第一轮拆分，`verified`）、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)、[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md) |
 
 ## 1 范围（与 SH-94 的分工）
@@ -40,6 +40,11 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 
 ## 3 批次（串行口径，含 seed/pin 时间）
 
+> **设计先于代码**：每批开工前先做设计评审，口径见
+> [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §3–§4
+> （Pkg = 去命名空间 trait + Repository/Strategy/Command；Lower = Context Object + 并行数组对象化 +
+> 职责单元；Module/Symbols = 窄接口 + Facade；Driver = 组合根）。
+
 | 批次 | 内容 | 串行估计 | 前置 |
 | --- | --- | ---: | --- |
 | **B0** | `TModule`（1,291，0 impl）+ `LModule`（1,278，0 impl）纯声明搬移 | 1–1.5 周 | v1.2.0 tag 后即可；可作 v1.2.x 首个纯搬移批次 |
@@ -62,6 +67,9 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 | J6 | `unit-name-lint.sh`、`check-docs` + `--selftest`、`g1`/`g6`/`g8`、`check-dist-install`（安装冒烟） |
 | J7 | 拆分后每单元 `MAX_METHODS` 不顶格、import 环数 0；新单元名 `PascalCase` 且与职责一致 |
 | J8 | 每批结束记录行数前后、提交清单、回滚点；不改 `CTC_VERSION`（除非当批就是收口版本） |
+
+设计层判据（接口 ≤12 方法、单实现 trait 不得作拆分手段、不新增 `g_*`、依赖单向、并行数组先对象化、
+每个提交附“变化原因”）见 [分析报告](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) §6 的 S1–S8，与本表同权。
 
 ## 5 不做
 
