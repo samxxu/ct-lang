@@ -316,6 +316,14 @@ ok   two emit points write ct_str_alloc(
 lang38_concat: OK (3 checks)
 $ bash test/ast/lang36_s1.sh <new ct-ast>   # 13 passed, 0 failed
 $ bash test/ast/lang36_s2.sh <new ct-ast>   # 33 passed, 0 failed
+$ bash selfhost/check-all.sh                # CT_FIXPOINT_ROUNDS=3
+check-ast: 1804 passed, 0 failed, 7 skipped
+  self-compile (fixpoint: 3 rounds byte-identical)
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)
+check-warnings: 630 ok, 0 failed
+check-goldens-ast: 25/25
+check-docs: OK
+check-all: OK (8 hard gates green)
 ```
 
 `lang36/**` 的输出与迁移前逐字节一致（rename 只改写法）；`Str.concat` 的空串 / 内嵌 `\0` /
@@ -334,5 +342,7 @@ refs=1 由 `lang38_concat.sh` 固定。
 
 ### 7.6 提交
 
-与 LANG-37 同批提交；红证基线 `04822605`，基线编译器
-`/tmp/l3738/ct-ast-seed`、基线内置层 `/tmp/l3738/oldtree/lib/core`。
+与 LANG-37 同批提交：`0f45ee5a`（LANG-38 红）、`08b8a35d`（LANG-37 红）、
+`cf69b91e`（实现）、`5be420c9`（seed/pin）、`bf888021`（p39 符号面）、`9cd5ff13`
+（README）。红证基线 `04822605`，基线编译器 `/tmp/l3738/ct-ast-seed`、基线内置层
+`/tmp/l3738/oldtree/lib/core`。

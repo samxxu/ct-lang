@@ -831,6 +831,25 @@ ok   format on a variable
 | `lang35_print.sh` F1 `"100% {x}".println()` 等 | 模板 raw 分段写 | `String a = "100% {x}".format(); a.println_to(ct_str_stdout());` 输出 `100% 1`（`%`/`%n` 仍是数据） |
 | `lang35_print.sh` F9 `"{{}}".println()` / `"x {n}".println()` | 模板展开 | `"{{}}".format()` / `"x {n}".format()` + `println_to`；输出 `{}` / `x 1` |
 | `lang35_print.sh` F9 emit | `ct_str_emit_raw` 相关 | 仍断言 `#include "Str.shim.h"`；format 单元带 append 内核 |
+| `lang32_v.sh` / `lang33_charstr.sh` | 无模板字面量、无 `str_dup*` 调用 | **无需改写**；原样复跑 `lang32_v: OK (22 checks)`、`lang33_charstr: OK` |
+
+#### J5′ 期望行（DEV 回填，`ct compile` 生成 C 的 `__ct_fmt` 行）
+
+`"Hello, {name}! I am {age} years old.".format()`（`name : char *`，`age : int`）实际生成
+（下面为可读性分行；生成 C 是同一行）：
+
+```c
+({ struct String __ct_fmt7 = ct_str_alloc("Hello, ", (int)((sizeof("Hello, ") - 1)));
+   ct_str_append(&__ct_fmt7, (name), ct_str_len((name)));
+   ct_str_append_lit(&__ct_fmt7, "! I am ", (int)((sizeof("! I am ") - 1)));
+   ct_str_append_int(&__ct_fmt7, (long)(age));
+   ct_str_append_lit(&__ct_fmt7, " years old.", (int)((sizeof(" years old.") - 1)));
+   __ct_fmt7; })
+```
+
+`format.expected` 的 grep 口径：仅取含 `__ct_fmt` 的行，断言含
+`ct_str_alloc("Hello, ",`、`ct_str_append_lit(&`、`ct_str_append(&`（Str/String 占位）、
+`ct_str_append_int(&`、`ct_str_append_bool(&`，且不含 `malloc` / `str_concat`。
 
 ### 8.4 门禁（本树实测）
 
@@ -861,6 +880,17 @@ $ bash test/ast/p85_m0.sh <new ct-ast>         # 4 passed
 $ bash test/ast/p88_metrics.sh <new ct-ast>    # 9 passed
 $ bash tools/check.sh g0/g1/g2/g4/g6/g8/g9
 全部 OK
+$ bash selfhost/check-all.sh            # 最终轮，CT_FIXPOINT_ROUNDS=3
+test/run: 4 passed, 0 failed
+pkg: 165 passed, 0 failed
+check-ast: 1804 passed, 0 failed, 7 skipped
+  self-compile (fixpoint: 3 rounds byte-identical)
+check-warnings: 630 ok, 0 failed
+check-semantics: OK (24 assertions)
+check-docs: OK
+check-goldens-ast: 25/25
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)
+check-all: OK (8 hard gates green)
 ```
 
 ### 8.5 J1–J8
@@ -878,6 +908,16 @@ $ bash tools/check.sh g0/g1/g2/g4/g6/g8/g9
 
 ### 8.6 提交与证据
 
-实现与 LANG-38 同批；提交 sha 见 `git log --oneline` 的 `LANG-37/38` 批次提交。红证基线
-为 `04822605`；`/tmp/l3738/ct-ast-seed` 为基线种子编译器，`/tmp/l3738/oldtree/lib/core` 为
-基线内置层（`git archive HEAD lib/core`）。
+实现与 LANG-38 同批；提交：
+
+| 提交 | 内容 |
+| --- | --- |
+| `0f45ee5a` | `test(ast): LANG-38 红` |
+| `08b8a35d` | `test(ast): LANG-37 红` |
+| `cf69b91e` | LANG-37/38 同批实现、夹具迁移、文档 |
+| `5be420c9` | `bootstrap/` + `MANIFEST.sha256`、`p85_corpus_sha.tsv`、`p88_metrics` live pin |
+| `bf888021` | p39 r5 归档符号面同步 |
+| `9cd5ff13` | README / lib/core README 更新 |
+
+红证基线为 `04822605`；`/tmp/l3738/ct-ast-seed` 为基线种子编译器，`/tmp/l3738/oldtree/lib/core`
+为基线内置层（`git archive HEAD lib/core`）。
