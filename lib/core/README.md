@@ -70,7 +70,7 @@ receiver 是 C 格式串，实参走 `vfprintf`，零实参输出自身，`%` �
 与 `char *` 相同（`"a\0b"` 只印 `a`，但 `len` 仍是 3）。`compare` / `str_compare` 都是
 无符号字节序。模板字面量是另一条路径：只有字面量接收者的 `.format()` 解析花括号并返回新的 owning
 `String`（LANG-37；spec §4.82），`print` / `println` 不再解析模板。纯写出用
-`print_to(void *out)` / `println_to(void *out)`（不解析 `%`）。要 `char *` 视图用 `Str` 的
+`print_to(void *out)` / `println_to(void *out)`（不解析 `%`，`Str` / `String` / `CharStr` 三者都有）。要 `char *` 视图用 `Str` 的
 `cstr()` / `as_str()`，要独立 owning 副本用 `to_string()` / `concat()`。
 
 ### SH-120：U16 公开名迁移（破坏性命名，带兼容窗）

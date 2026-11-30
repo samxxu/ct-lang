@@ -4362,17 +4362,18 @@ NULL `char *` 的 `ct_str_len(NULL) = 0`，追加 0 字节，不崩（跨平台�
   内核（`ct_` 前缀、零导出）。纯字面 / 纯标量 / 纯 `char *` 的 `.format()` 也会把
   `String` / `Str` 层与 shim 带进产物。
 
-**写出出口（纯写出，不解析）。** `.format()` 只产值；要写流，用 `Str` / `String` 的
+**写出出口（纯写出，不解析）。** `.format()` 只产值；要写流，用 `Str` / `String` / `CharStr` 的
 `print_to(out)` / `println_to(out)`：
 
 ```ct
 pub void print_to(void *out)      /* 全量 ptr/len 字节；不解析 % 与花括号 */
 pub void println_to(void *out)    /* 同上 + 一个 '\n' */
+/* core::CharStr（char *）同签名：NUL 终止，转 ct_str_write_cstr */
 ```
 
 - 参数类型是 **`void *`**（不是 `FILE *`）：strict C 边界下 `FILE` 类型名不可见，`void *`
   两界通用；selfhost 侧传 `FILE *` 由 C 隐式转换承接。
-- 内核是 `ct_str_write(out, p, n, newline)`（`Str.shim.h`，`fwrite` + 可选 `fputc`）；
+- 内核是 `ct_str_write(out, p, n, newline)`（`Str.shim.h`，`fwrite` + 可选 `fputc`）；`core::CharStr` 用 `ct_str_write_cstr(out, s, newline)`（`strlen` 后转同一内核）；
   `out == NULL` 直接返回、不崩；错误被忽略（与 `print` 一致）。
 - 标准流句柄 `ct_str_stdout()` / `ct_str_stderr()`（返回 `void *`），strict 下无需 include。
 - `.println_to` 写出的是**数据**：`.format()` 结果里的 `%` / `%n` 原样落盘。若改用

@@ -150,6 +150,9 @@ names and are not renamed because of that clause; the reserved-name exemption wa
   not `use Drop` and will not free on a single copy; when a host struct declares `use Drop` with
   no explicit `impl Drop`, the field glue calls that field's `release()` per LANG-27 and releases
   elements cascadingly. `own` / `borrow` cannot go into containers.
+- **Pure stream writes (LANG-37)**: `Str` / `String` / `CharStr` expose
+  `print_to(void *out)` / `println_to(void *out)`: raw `ptr`/`len` bytes, no `%` or brace parsing,
+  and `out == NULL` is a no-op; `CharStr` measures with `strlen` first.
 - **Aggregate elements (LANG-36)**: an element type may be a by-value aggregate carrying owning
   fields — `String` / `U16String` fields, by-value containers / `Box` / owning ADTs / nested
   aggregates of the same kind; ordinary generic struct instances such as `Option<String>` apply

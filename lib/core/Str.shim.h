@@ -70,6 +70,7 @@ static int ct_str_append(void *dst, const char *p, int n) __attribute__((unused)
 static int ct_str_append_int(void *dst, long v) __attribute__((unused));
 static int ct_str_append_bool(void *dst, int v) __attribute__((unused));
 static void ct_str_write(void *out, const char *p, int n, int newline) __attribute__((unused));
+static void ct_str_write_cstr(void *out, const char *s, int newline) __attribute__((unused));
 static void *ct_str_stdout(void) __attribute__((unused));
 static void *ct_str_stderr(void) __attribute__((unused));
 static int ct_str_find_n(const char *s, int slen,
@@ -710,6 +711,13 @@ static inline void *ct_str_stdout(void)
 static inline void *ct_str_stderr(void)
 {
     return (void *)stderr;
+}
+
+
+/* LANG-37/CharStr: write a NUL-terminated receiver as raw data (no % parsing). */
+static inline void ct_str_write_cstr(void *out, const char *s, int newline)
+{
+    ct_str_write(out, s, ct_str_len(s), newline);
 }
 
 #endif

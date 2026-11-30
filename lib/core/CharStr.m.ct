@@ -55,6 +55,8 @@ pub trait CharStr {
     int parse_real(double *out);
     void print(...);
     void println(...);
+    void print_to(void *out);
+    void println_to(void *out);
 }
 
 map trait CharStr for type char * {
@@ -92,4 +94,6 @@ map trait CharStr for type char * {
     parse_real(s, out) -> ct_str_parse_real(s, out);
     print(s, ...) -> ct_str_emit_cstr(s, 0, ...);
     println(s, ...) -> ct_str_emit_cstr(s, 1, ...);
+    print_to(s, out) -> ct_str_write_cstr(out, s, 0);
+    println_to(s, out) -> ct_str_write_cstr(out, s, 1);
 }

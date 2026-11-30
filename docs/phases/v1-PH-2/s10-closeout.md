@@ -202,6 +202,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-27 | **LANG-36**：含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报） | **已完成**（S1/S2/S3 + F1–F4 全 `verified`；REV5 `d792428f`，EDITOR 签收 `c53a171c`；dist 随 D1 重出 `de6f1b5f…`） | ARCH 定 move 口径 → DEV → REV | SH-102 口径；阻断 LANG-28 验收第 1 条 | [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) |
 | Q-29 | **LANG-38**：内置层 `str_concat` / `str_dup` / `str_dup_len` 命名退场（REQ-STRNAME-1） | **已完成**（`verified`；实现 `b3e0eb05`、夹具补回 `f3a539a1`、REV 两轮） | ARCH → DEV → REV → EDITOR | 与 Q-28 同批；共用一次 pin 重钉与一次 dist 重出 | [LANG-38](../../../issues/lang/lang-38-builtin-string-helper-naming.md) |
 | Q-28 | **LANG-37**：模板字面量缺值出口与流出口（`.format()` / `.print_to`，REQ-FMT-1） | **已完成**（`verified`；实现 `b3e0eb05`、REV 两轮、D1 dist `de6f1b5f…`） | ARCH 定签名 → DEV → REV → EDITOR | 无；D1 已随本项重出 | [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) |
+| Q-30 | **LANG-39**：尾随 `defer` 块内 `$` 别名在 struct 类型上失败（README 样例改写时踩出） | **待开**（tag 前置；所有者裁定“1.2 之前要把它给解决”） | DEV（红→绿）→ REV | 改编译器 → D1 须再次重出；根因与修复面已入卡 §1.5，DEV 可直接开工 | [LANG-39](../../../issues/lang/lang-39-trailing-defer-dollar-struct.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -363,7 +364,8 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C20 | 含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报）：**LANG-36** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 裁定 **进 1.2、tag 前完成**，已按期交付并 `verified`：REV5 报告 [2026-11-30-lang36-rev5.md](../../reviews/2026-11-30-lang36-rev5.md)（`d792428f`）判 **F3 / F4 verified、S1–S3 verified、J1–J8 通过**；F3 `5d103425`→`ed4ffd65`、F4 `0009f62b`→`0563ae6b`；门禁 `check-all: OK`、`check-ast 1803/0/6`、3 轮 fixpoint、seed 两轮、goldens 25/25；EDITOR 签收见 [LANG-36 §8](../../../issues/lang/lang-36-owning-aggregate-container-elements.md#8-处置签收与观察登记editor2026-11-30非作者)；O2 前缀冲突另立边界 |
 | C21 | 模板字面量缺值出口（`.format()` 唯一入口 + `print` 回归透传）：**LANG-37** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 两次裁定：① “明显是 Template 的实现的 bug，不能拖到 1.3”；② “**template 归口为 format 方法解析，其他的都不要去改动它，就按照 string 的字面量来。print 一类的方法，保持透传到底层的 C 函数**”。交付 = `.format()`→`String`、`print`/`println` 移除模板解析、`Str`/`String` 增加 `print_to`/`println_to` 纯写出（命名按 spec §5.1 动词+介词+目标）；连带迁移 `lang32_t.sh` 29 行（D2.7 零分配断言随“只留 format”第三次裁定废止）与 spec §4.82 / `D-035.md` 触发位置。**交付与签收（2026-11-30）**：实现 `b3e0eb05`、seed/pin `118af582`；两轮 REV（[rev2](../../reviews/2026-11-30-lang37-38-rev2.md)）判 J1–J7 verified，D1 重出后 J8 关闭；EDITOR 签收见 [LANG-37 §9](../../../issues/lang/lang-37-template-literal-outlet.md#9-处置签收editor2026-11-30非作者)。见 [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) / [REQ-FMT-1](../../../docs/planning/requirements-pool.md) |
 | C22 | 内置层字符串辅助函数命名退场（`str_concat` / `str_dup` / `str_dup_len`）：**LANG-38** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**”+“**这几个问题全部在 V1.2 中实现。不要推到 1.3。**”`str_concat`→`Str.concat`、`str_dup` 删除（= `to_string()`）、`str_dup_len` 删除（= `ct_str_alloc`）；116 处 / 73 个 `.ct` 文件（lang36 占 46 处，已排除 `String.h.ct` 自身；J1 用词边界口径避免误判 `ct_str_concat`）；两个发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 成对改；**必须与 C21 同批（一次 pin 重钉、一次 dist 重出）**。**交付与签收（2026-11-30）**：实现 `b3e0eb05`；`lang38_concat` 夹具补回 `f3a539a1`（与源分支红提交 `0f45ee5a` 夹具逐字节相同）；两轮 REV 第二轮判 J1–J6 verified；EDITOR 签收见 [LANG-38 §8](../../../issues/lang/lang-38-builtin-string-helper-naming.md#8-处置签收editor2026-11-30非作者)。见 [LANG-38](../../../issues/lang/lang-38-builtin-string-helper-naming.md) / [REQ-STRNAME-1](../../../docs/planning/requirements-pool.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | `de6f1b5f…`（2,237,671 B）已从 LANG-37 / LANG-38 之后的最终源码重出（`4cd575ff`）；podman linux/amd64 仓库外解压冒烟通过：`ct v1.2.0`、`ctc v1.2.0`、`01_greeter` 两行、`52_box_new`=`4 4`；含 `lib/core/**` 13 文件 |
+| C23 | 尾随 `defer` 块内 `$` 别名在 struct 类型上失败（tir verifier + unknown receiver type）：**LANG-39** | ⛔ | DEV / REV | 所有者 2026-11-30：“**1.2 之前要把它给解决。**”根因：PH-40 R5 首版即「parse 后改写文本」设计（`b0b02fbc`，2026-11-13），`$` 先建为 `N_VAR text="$"`、块解析结束后才改写为声明名；但解析 `$.method()` 时 `var_type("$")` 查无返回 -1，N_MCALL trait 名留空且改写不重解析，发射端报 unknown receiver（verifier V3 `E-IR-103`）。修复面：① parse 前注册 `$` 为带声明类型临时别名（`StmtDefer.h.ct:196-251`）；② 改写后对空 trait N_MCALL 重跑解析（`Expr.h.ct:3590-3599`，更局部）。夹具盲区：既有 `$` 用例全为 int 值用法。见 [LANG-39](../../../issues/lang/lang-39-trailing-defer-dollar-struct.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | `de6f1b5f…`（2,237,671 B）为 LANG-37/38 后重出（`4cd575ff`）；**C23（LANG-39）改编译器，此归档作废、须从含 LANG-39 的最终树再重出**；podman linux/amd64 仓库外解压冒烟三例口径不变；含 `lib/core/**` 13 文件 |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
@@ -375,9 +377,11 @@ C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
 C20 已闭（LANG-36 `verified`，REV5 `d792428f` + EDITOR 签收）；
 **C21（LANG-37）与 C22（LANG-38）均已交付并 `verified`（2026-11-30）**：实现 `b3e0eb05`、
 `lang38_concat` 夹具补回 `f3a539a1`；两轮 REV（[rev2](../../reviews/2026-11-30-lang37-38-rev2.md)）
-判 **LANG-38 verified、LANG-37 J1–J7 verified**；D1 已从最终源码重出 `de6f1b5f…`（2,237,671 B）
+判 **LANG-38 verified、LANG-37 J1–J7 verified**；D1 曾从最终源码重出 `de6f1b5f…`（2,237,671 B）
 并在 podman linux/amd64 冒烟通过（记录 `4cd575ff`）；
-剩余为 **D3（所有者手工 annotated tag `v1.2.0` + release）**；
+**其后 C23（LANG-39）经所有者裁定进 1.2 tag 前（“1.2 之前要把它给解决”），D1 转回 ⛔，
+须从含 LANG-39 的最终树重出**；
+剩余为 **C23 交付 + D1 重出 + D3（所有者手工 annotated tag `v1.2.0` + release）**；
 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
