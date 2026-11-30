@@ -200,7 +200,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-25 | **DOC-110**：README/spec 的 LANG-33 事实同步（首屏、§3、§8、改名表） | **已完成**（`verified`；`1b875b6a` + T2b `6c8fac1a`，EDITOR `c87df250`） | DEV → REV → EDITOR | LANG-33 `verified` | [DOC-110](../../../issues/docs/doc-110-readme-lang33-fact-sync.md) |
 | Q-26 | **DOC-111**：英文镜像 `print`/`println` 语义同步（LANG-35 / S1a） | **已完成**（`89aa6c34` 落地、REV verified；台账转 `superseded`，后续英文全量重译由 [DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接） | DEV → REV | LANG-35 §7.10 F4 | [DOC-111](../../../issues/docs/doc-111-english-print-semantics-sync.md) |
 | Q-27 | **LANG-36**：含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报） | **已完成**（S1/S2/S3 + F1–F4 全 `verified`；REV5 `d792428f`，EDITOR 签收 `c53a171c`；dist 随 D1 重出 `95f7acfb…`） | ARCH 定 move 口径 → DEV → REV | SH-102 口径；阻断 LANG-28 验收第 1 条 | [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) |
-| Q-28 | **LANG-37**：模板字面量静默假成功 + 无非 stdout 出口（REQ-FMT-1） | 待开（**tag 前置**，所有者 2026-11-30 裁定进 1.2） | ARCH 定 a/b/c → DEV → REV | 无；D1 随本项重开 | [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) |
+| Q-28 | **LANG-37**：模板字面量缺值出口与流出口（`.format()` / `.fprint`，REQ-FMT-1） | 待开（**tag 前置**，所有者 2026-11-30 裁定进 1.2；D1 定案） | ARCH 定签名 → DEV → REV | 无；D1 随本项重开 | [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -360,7 +360,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C18 | README / spec 的 LANG-33 事实同步（首屏、§3、§8、改名表）：**DOC-110** | ✅ | DEV / REV / EDITOR | `verified`（REV 复核 [2026-11-30-doc-110-rev.md](../../reviews/2026-11-30-doc-110-rev.md)、EDITOR `c87df250`）；实现 `1b875b6a`（首屏 `"Hello, Ct!".println()`、§3 补 `core::CharStr`、§8 补 std 0.20 / core / std 0.21 链、spec 中英改名表）+ T2b `6c8fac1a`（`{ptr,len}` 与打印截断两族语义）；`check-docs` OK、J1–J5 全过 |
 | C19 | 英文镜像 `print`/`println` 语义同步：**DOC-111** | ✅ | DEV / REV | `89aa6c34` 已改 `language-spec.en.md` / `tutorial.en.md`，REV **verified**（同 C17 报告）；台账随后按英文全量重译计划规范为 `superseded`（[DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接），内容已落地 |
 | C20 | 含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报）：**LANG-36** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-11-30 裁定 **进 1.2、tag 前完成**，已按期交付并 `verified`：REV5 报告 [2026-11-30-lang36-rev5.md](../../reviews/2026-11-30-lang36-rev5.md)（`d792428f`）判 **F3 / F4 verified、S1–S3 verified、J1–J8 通过**；F3 `5d103425`→`ed4ffd65`、F4 `0009f62b`→`0563ae6b`；门禁 `check-all: OK`、`check-ast 1803/0/6`、3 轮 fixpoint、seed 两轮、goldens 25/25；EDITOR 签收见 [LANG-36 §8](../../../issues/lang/lang-36-owning-aggregate-container-elements.md#8-处置签收与观察登记editor2026-11-30非作者)；O2 前缀冲突另立边界 |
-| C21 | 模板字面量静默假成功 + 无非 stdout 出口：**LANG-37** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-30 裁定“明显是 Template 的实现的 bug，不能拖到 1.3，1.2 就要完成它”，并定 **D1**：模板只经新方法名 opt-in（`.format()` → `String`、`.fprint`/`.fprintln` → `FILE*`），**既有字符串语义零改动、不新增诊断**（“模板不污染字符串”）；`backend/**` 1,421 处（`emit/` 1,017）`fprintf`/`fputs`/`fputc` 写 `FILE *out` 无出口可用。见 [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) / [REQ-FMT-1](../../../docs/planning/requirements-pool.md) |
+| C21 | 模板字面量缺值出口与流出口（`.format()` / `.fprint`）：**LANG-37** | ⛔ | ARCH / DEV / REV | 所有者 2026-11-30 裁定“明显是 Template 的实现的 bug，不能拖到 1.3，1.2 就要完成它”，并定 **D1**：模板只经新方法名 opt-in（`.format()` → `String`、`.fprint`/`.fprintln` → `FILE*`），**既有字符串语义零改动、不新增诊断**（“模板不污染字符串”）；`backend/**` 1,421 处（`emit/` 1,017）`fprintf`/`fputs`/`fputc` 写 `FILE *out` 无出口可用。见 [LANG-37](../../../issues/lang/lang-37-template-literal-outlet.md) / [REQ-FMT-1](../../../docs/planning/requirements-pool.md) |
 | D1 | 从**最终源码**重出 dist 并更新 sha | ⛔（C21 后重开） | DEV | `95f7acfb…`（2,231,472 B）只对 LANG-37 之前的树有效；**C21 会改 `lib/core` 的 `Str`/`String`/shim，落地后须重出并复跑 podman 冒烟** |
 | D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | 已推送；`origin/main` 与本地一致（领先 0） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
@@ -371,7 +371,7 @@ C16 含 S1a 长串阈值 32 KB 与 J8，REV 复审 `check-all: OK (8 hard gates 
 C18（DOC-110）、C19（DOC-111，内容已落地并复核，台账转 `superseded` 由 DOC-116 承接）已闭；
 C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
 C20 已闭（LANG-36 `verified`，REV5 `d792428f` + EDITOR 签收）；
-**C21（LANG-37，模板字面量静默假成功 + 非 stdout 出口）所有者 2026-11-30 裁定进 1.2、tag 前完成**，
+**C21（LANG-37，模板字面量缺值出口与流出口）所有者 2026-11-30 裁定进 1.2、tag 前完成**，
 ⛔ 待 ARCH 定形态；D1 随之重开（`95f7acfb…` 对 C21 之后的树作废）；
 剩余为 **C21 → D1 重出 → D3（所有者手工 annotated tag + release）**；
 B6（CI 首绿）为 🟡，不阻塞。

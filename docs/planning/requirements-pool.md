@@ -360,7 +360,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `last-touched` | 2026-11-30 |
 | `block` | 1.2 tag 前不动 `selfhost/**`（goldens/seed/dist）；范式级改造依赖 LANG-36（容器元素，1.2 内修）与 REQ-FMT-1（发射器模板出口前置）；节点池 `kind` 不改 ADT（维持原裁定） |
 
-## REQ-FMT-1 — 模板字面量：静默假成功 + 无非 stdout 出口（LANG-37）
+## REQ-FMT-1 — 模板字面量：缺值出口与流出口（`.format()` / `.fprint`，LANG-37）
 
 | 字段 | 值 |
 | --- | --- |

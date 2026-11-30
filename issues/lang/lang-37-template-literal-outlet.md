@@ -1,4 +1,4 @@
-# LANG-37 · 模板字面量：静默假成功 + 无非 stdout 出口
+# LANG-37 · 模板字面量：缺值出口与流出口（`.format()` / `.fprint`）
 
 | 项 | 值 |
 | --- | --- |
@@ -24,7 +24,8 @@ spec §4.82 的触发位置是**字面量接收者**上的 `.print` / `.println`
 - **不能定向**：没有任何接受 `FILE *` 的出口。
 
 后果：selfhost 发射侧写生成 C 用的是 `fprintf(out, …)` / `fputs(…, out)` / `fputc(…, out)`，
-**去注释实测 `selfhost/ct-ast/backend/**` 合计 1,421 处**（`fputs` 843 / `fprintf` 519 / `fputc` 59），
+按 `grep -rho '<name>('` 计 `selfhost/ct-ast/backend/**` 合计 **1,421 处**（`fputs` 843 / `fprintf` 519 /
+`fputc` 59；其中 1 处在注释里，词法去注释后为 1,420），
 其中发射器目录 `backend/emit/` 占 **1,017 处**（`fputs` 602 / `fprintf` 358 / `fputc` 57）。
 目的地是调用方传入的 `FILE *out`，模板一处都替换不了。
 selfhost 与 examples 的 `.ct` 源码中模板字面量使用数为 **0**。
@@ -204,11 +205,11 @@ $ "{{\"a\":1}}".len()                                 -> 9   （≠ 7，迁移�
 | # | 判据 |
 | --- | --- |
 | J1 | S1 选定的出口在 `ct build` / `ct compile` / `CT_LIR=0` 三入口行为一致 |
-| J2 | 全类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；`{{` / `}}` 仍为字面花括号 |
+| J2 | 全类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；在**模板语境**（`.print` / `.println` / 新出口）中 `{{` / `}}` 仍为字面花括号，模板语境之外花括号仍是普通字符 |
 | J3 | `%` / `%n` / 内嵌 `\0` 行为与 LANG-35 一致（不作格式串、首 `\0` 截断） |
 | J4 | **零污染**：A′ 的 `.format()` 正确展开；`"{\"a\":1}".to_string()` / `.len()` / 裸字面量行为与落地前逐字节一致；全仓不新增任何诊断（`--check-level=warn/error` 输出与基线相同） |
 | J5 | 既有模板程序（`test/ast/lang32_t.sh` / `lang32_v.sh` / `lang33_charstr.sh` / `lang35_print.sh`）全绿且输出不变 |
-| J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`codes.md` / `codes.en.md`、`glossary` 同批 |
+| J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`glossary` 同批；**不新增诊断标签，`codes.md` / `codes.en.md` 不动**（与 S2 一致） |
 | J7 | 门禁：`check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
 | J8 | `p85` / `p88` 语料与 `emitted_after` live pin 同批重钉；`bootstrap/` 与 `MANIFEST.sha256` 同批；**D1 重出 dist 并复跑 podman 冒烟** |
 
