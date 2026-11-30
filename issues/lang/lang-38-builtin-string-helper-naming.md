@@ -8,7 +8,7 @@
 | 锚点 | 2026-11-30，所有者：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**”；随后裁定“**这几个问题全部在 V1.2 中实现。不要推到 1.3。**” |
 | 依据 | `lib/core/String.h.ct:249` / `:254` / `:261` 三处定义；`Str.to_string()`（`:152`）与 `String.to_string()`（`:242`）已覆盖 `str_dup` 语义；`ct_str_alloc` 已 `pub` |
 | 状态 | open |
-| 卡审阅 | 待 EDITOR 五审（与 LANG-37 同批送审） |
+| 卡审阅 | EDITOR 2026-11-30 五审**打回**（非作者，见 §6） |
 | 负责人 | ARCH（是否保留 C 边界自由函数）→ DEV（实施）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。与 [LANG-37](lang-37-template-literal-outlet.md) **同批**落地，共用一次 `p85`/`p88` 重钉与一次 D1 dist 重出 |
 | 关联 | [REQ-STRNAME-1](../../docs/planning/requirements-pool.md)；LANG-36 夹具（`test/ast/lang36/**` 约 30 处 `str_dup`）；`selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 的字面量匹配 |
@@ -90,3 +90,62 @@
 
 > **顺序硬约束**：LANG-38 与 LANG-37 必须**落在同一棵最终树**上再重钉 pin、再出 dist，
 > 否则 `emitted_after` 与 `MANIFEST.sha256` 要重来一遍。
+
+## 6 签收（EDITOR，2026-11-30，非作者）
+
+> 依据 REQ 提交 `60238aa8`（所有者：“`str_concat` 这个名字不好吧，前面为什么还要 STR 呢？”
+> 以及“全部在 V1.2 实现”）。独立复核：`/tmp/lang37v5` + 静态核对；不改实现，不改源码 /
+> `lib/core` / `bootstrap/` / 版本，不 push、不打 tag。只审「任务与判据」：不代笔实现、
+> 不代 ARCH 定 ABI / 方法签名、不代 REV 复核。
+
+### 6.1 结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30，五审） |
+| 结论 | **打回**（命名方向成立；2 个阻断项待修） |
+| 通过 | 三项删除/改方法的**语义前提成立**（见 §6.2 A）；`Str.concat` 名未被占用；与 LANG-37 同批排期的理由成立 |
+| 未过项 | U1（迁移面 51/40 与实测不符）、U2（漏第二处发射点 + 把发射误作“检测串”） |
+
+### 6.2 实跑 / 静态核对
+
+**A. 前提是否成立**
+
+| 检查点 | 实测 / 代码 | 结论 |
+| --- | --- | --- |
+| `Str.to_string()` ≡ `str_dup` | `String.h.ct:242` 与 `:152` 均为 `return ct_str_alloc(self->ptr, self->len);`；`str_dup`（`:249`）为 `ct_str_alloc(s.ptr, s.len)`。实跑：空串 `len=0/0 refs=1/1`；内嵌 `\0`（`ct_str_alloc("a\0b",3)`）`len=3/3 refs=1/1`；`"Tom"` `len=3/3 refs=1/1` | ✅ 逐字节等价 |
+| `ct_str_alloc` 可否替代 `str_dup_len` | `String.h.ct:58` `pub String ct_str_alloc(const char *p, int len)`；`str_dup_len`（`:254`）就是 `ct_str_alloc(p, n)` | ✅ |
+| `Str.concat` 是否撞名 | `grep -n 'concat' lib/core/Str.h.ct lib/core/String.h.ct` 只命中注释与 `str_concat` 定义，无 `concat` 方法 | ✅ 名可用 |
+| `Lower.h.ct:2803` 是什么 | 上下文：`if (litmode[i]) { const char *lit = "str_dup_len("; … memcpy(buf+used, lit, ll); … }` —— 这是往**生成 C** 里写 `str_dup_len(`，属**发射模板**，不是输入检测 | ⚠️ 定性错误，见 U2 |
+
+**B. 51 处 / 40 文件核对**（`git grep`，只搜 tracked `*.ct`，天然排除 `.ctbuild/`、`dist/`）：
+
+| 名字 | 文件 | 匹配行 | 其中非注释行 |
+| --- | --- | --- | --- |
+| `str_concat` | 8 | 10 | 6 |
+| `str_dup_len` | 10 | 25 | 24 |
+| `str_dup(` | 66 | 86 | 83 |
+| **并集** | **74** | **121** | **113** |
+
+`test/ast/lang36/**` 单独实测 `str_dup(` 为 **37 文件 / 46 行**（卡写“约 30 处”，亦偏低）。
+
+### 6.3 未过项
+
+**U1 · 迁移面 51 处 / 40 文件与实测不符（阻断）。** 卡 S2 写“按 `*.ct` 限定统计 **51 处 / 40 个
+文件**”，实测三名字并集为 **74 文件 / 121 行（非注释 113 行）**；即使只算 `str_dup(` 也有 66 文件 /
+86 行。按 51/40 排期会漏掉约一半调用点，J1“零残留”会在收尾时爆。必须按实测重算并重写 S2 / 代价段。
+
+**U2 · 漏第二处发射点，且把“发射”误作“检测”（阻断）。** 生成 C 写 `str_dup_len(` 的地方有两处：
+
+- `selfhost/ct-ast/backend/lir/Lower.h.ct:2803`（卡已提）；
+- `selfhost/ct-ast/backend/emit/EmitInit.h.ct:286`：`fputs("str_dup_len(", self->out);`（卡**未提**）。
+
+两处都是**发射**，不是“识别逻辑”。删除 `str_dup_len` 后若漏改任一处，生成 C 会引用已删除的函数，
+表现为**编译错误（响亮）**，不是“静默失效”。卡 S2 的“否则该识别逻辑静默失效”与“只列 `Lower.h.ct:2803`”
+都要更正：两处同批改为发射 `ct_str_alloc(`（或 `ct_str_*` 保留名），并把 J2 的检查扩到两个文件。
+
+### 6.4 可否批准
+
+命名债方向、`to_string`/`ct_str_alloc` 替代前提、`concat` 无撞名均成立；但迁移面数字与发射点清单
+直接决定“做全没有”，且 J1/J2 依赖它们，故本轮不批准。修 U1/U2 后按 §6.2 前提复跑即可重签；
+`状态` 在实现落地前仍为 `open`。

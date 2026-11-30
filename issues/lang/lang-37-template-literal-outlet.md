@@ -8,8 +8,8 @@
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
 | 状态 | open |
-| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三审打回，**四审批准**（见 §6） |
-| 卡批准 | EDITOR 2026-11-30 四审（非作者，见 §6.4） |
+| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三审打回，四审批准已作废，**五审打回**（见 §6） |
+| 卡批准 | **作废**：四审批准针对旧范围；所有者第二次裁定后由 §6.5 取代（非作者） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[LANG-38](lang-38-builtin-string-helper-naming.md)（同批：`lib/core` 命名退场，共用一次 pin 重钉与一次 dist 重出）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
@@ -514,3 +514,71 @@ n={n}
   不代 ARCH 定 `.format()` / `.fprint` / `.fprintln` 的签名与 ABI、不代 REV 复核。
 - `状态` 保持 `open`，实现落地并经 DEV 红绿 + REV 复核后才可转 `verified`。
 - 落地后按 J8 重钉 `p85` / `p88`、`bootstrap/` / `MANIFEST.sha256`，并重出 D1 dist 复跑 podman 冒烟。
+
+### 6.5 五审（2026-11-30，非作者）
+
+> 依据 REQ 提交 `60238aa8`（所有者第二次裁定：**模板只归口 `.format()`**、`print`/`println` 纯透传；
+> 以及“这几个问题全部在 V1.2 中实现，不要推到 1.3”）。独立复核：`/tmp/lang37v5` + 静态核对；
+> 不改实现，不改源码 / `lib/core` / `bootstrap/` / 版本，不 push、不打 tag。
+> 只审「任务与判据」：不代笔实现、不代 ARCH 定 ABI / 方法签名、不代 REV 复核。
+
+**范围已变更**：§6.1–6.4 针对旧范围（`.fprint` 作模板出口、`print` 仍解析、只加三个方法名）的
+“四审批准”**作废**；本结论以 §2 S0 为准。
+
+#### 6.5.1 结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30，五审） |
+| 结论 | **打回**（S0 方向成立；2 个阻断项 + 1 组计数/边界 nit 待修，见 §6.5.4） |
+| 四审 | **作废**：S0 改变了 `print` 语义、出口集合与迁移面，旧批准的对象已不存在 |
+| 通过 | S0 职责表自洽（`format` 唯一解析入口；`print` 透传；`fprint`/`fprintln` 纯写）；`.format()` / `Str`/`String.fprint` 当前确不存在（`grep -rn 'fprint\\|format' lib/core` 仅注释与 C 的 `fprintf`）；D 项合并排期成立（见 §6.5.3） |
+| 未过项 | E1（`lang32_t.sh` D2.7 零分配 / 分段断言未处理）、E2（`codes.md` 目标与 J6 矛盾）、E3（计数与 NULL 边界，nit） |
+
+#### 6.5.2 C 项实测：新范围的自洽漏洞
+
+| 检查点 | 实测 | 结论 |
+| --- | --- | --- |
+| 32 处迁移能否等价改写 | `test/ast/lang32_t.sh:78-80` 是 `"…{…}".println()`；`:103-121` 的 D2.7 断言生成 C 的分段形状（`^        (ct_str_emit_raw\|printf)\(`）且 `grep -Eq 'malloc\|str_concat\|String_'` → `bad "zero allocation"`；期望输出在 `:92-94` | **不能等价**：`.format()` 必然分配 `String`、生成 C 不再是 `ct_str_emit_raw` 行；改 `.format().println()` 会让 D2.7 与期望输出一起变红 |
+| `format()` 值语义与 `ct_str_emit` 对齐 | 卡 S1#1 说“零 `%` 解析、沿用 LANG-35 字节语义”；J3 覆盖 `%` / `%n` / 内嵌 `\0` | 可验证；但 **NULL `char *`** 占位未写（J3 缺一档） |
+| D035 触发位置迁移 | `grep -n 'D035\\|D-035\\|D035-' docs/diagnostics/codes.md` → **无命中**（D035 表只在 spec §4.82） | S1#4 与 §5 写“改 `codes.md` 的 D035 触发位置”是**错目标**；J6“`codes.md` 不动”反而正确 → E2 |
+| 32 处计数 | `lang32_t.sh` 实测：29 行 `print/println` 含花括号、37 个 `{ident}` 字面量 | “32”不精确（E3，nit） |
+
+#### 6.5.3 D 判断：合并排期是否成立
+
+成立。LANG-37（`String.h.ct` 增 `format` / `fprint` / `fprintln`）与 LANG-38（同文件删
+`str_concat` / `str_dup` / `str_dup_len`）都改**同一个 unit**，`emitted_after` live pin 与
+`p85`/`p88` 语料都指向该 unit。两卡落在**同一棵最终树**后再重钉一次、seed 两轮一次、dist 重出一次，
+确实省掉一轮；代价是单次 diff 更大、bisect 更难——这是风险，不是判据问题。
+
+#### 6.5.4 未过项
+
+**E1 · `lang32_t.sh` D2.7 的零分配 / 分段断言未处理（阻断）。** 卡 S2 只说“`"…{…}".println()`
+打印字面花括号，属语义迁移”，J5 只要求“改前/改后输出逐条记录”。但 D2.7 是**结构性断言**：
+它要求模板展开的生成 C 只有 `ct_str_emit_raw` / `printf` 行，且不含 `malloc|str_concat|String_`。
+新语义下：
+- `println` 变纯透传 → 期望输出（`:92-94`）与分段形状都要改；
+- 改走 `.format().println()` → 必然出现 `String_` 分配，D2.7 的“zero allocation”必红。
+
+卡必须**显式裁定** D2.7 的去向（删掉 / 改为只覆盖 `println` 透传 / 改成“`format` 按设计分配、不再
+保证零分配”），并在 J5 里把这条列进逐条记录；否则 DEV 无法在不改测试保证的前提下“全绿”。
+
+**E2 · `codes.md` 目标错误且与 J6 矛盾（阻断）。** S1#4 与 §5 第 5 步都写“`codes.md` 的 D035 触发
+位置”，但 `codes.md` / `codes.en.md` 里根本没有 `D035` / `D-035` 条目（实测零命中），D035 标签表在
+spec §4.82；J6 又写“`codes.md` / `codes.en.md` 不动”。同一张卡三处口径不一。应把 S1#4 / §5 改为
+“spec §4.82 的 D035 触发位置（`codes.md` 不动）”，与 J6 对齐。
+
+**E3 · 计数与边界（nit，同批修）。**
+- “`lang32_t.sh` 32 处”实测为 29 行 `print/println` 含花括号 / 37 个 `{ident}` 字面量，宜按实测写；
+- J3 未覆盖 `char *` 为 `NULL` 的占位行为，建议补一档（或明确“沿用 LANG-35，NULL 走 `%s` 的
+  `(null)`”）；
+- S1#5 的“若不可接受，ARCH 在 1.2 内裁定是否加 `format_into(sink)`”是条件交付，但没有对应判据；
+  建议要么写成 ARCH 决策点并给判据，要么明确“不在本卡范围”。
+
+#### 6.5.5 修正后重签条件
+
+- E1：显式处理 D2.7（含期望输出与分段断言），J5 记录该项；
+- E2：S1#4 / §5 的 `codes.md` 改为 spec §4.82，与 J6 对齐；
+- E3：按实测改计数、补 NULL、给 `format_into` 定性；
+- 修好后按 §2 S0 语义复跑红证（`.format()` 不存在、`"…{…}".println()` 打印字面）与迁移夹具即可重签；
+  **状态在实现落地前仍为 `open`**。
