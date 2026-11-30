@@ -8,7 +8,7 @@
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
 | 状态 | open |
-| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三审打回，四审批准已作废，**五审打回**（见 §6） |
+| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三 / 五审打回，四审批准已作废，**六审打回**（见 §6） |
 | 卡批准 | **作废**：四审批准针对旧范围；所有者第二次裁定后由 §6.5 取代（非作者） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
@@ -588,3 +588,56 @@ spec §4.82；J6 又写“`codes.md` / `codes.en.md` 不动”。同一张卡三
 - E3：按实测改计数、补 NULL、给 `format_into` 定性；
 - 修好后按 §2 S0 语义复跑红证（`.format()` 不存在、`"…{…}".println()` 打印字面）与迁移夹具即可重签；
   **状态在实现落地前仍为 `open`**。
+
+### 6.6 六审（2026-11-30，非作者）
+
+> 依据 REQ 提交 `762b095b`。独立复核：`git grep` 实测 + 读 `test/ast/lang32_t.sh` /
+> `docs/decisions/D-035.md` / `lib/core`；不改实现，不改源码 / `lib/core` / `bootstrap/` / 版本，
+> 不 push、不打 tag。只审「任务与判据」。
+
+#### 6.6.1 结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30，六审） |
+| 结论 | **打回**（E1–E3 实质关闭；仅剩 J5′ 一处判据不可满足 + 2 条 nit） |
+| E1 | **关闭**：S1#1′ 立 `format_into(out)` 为同一解析器的零分配形态，S0 明确“D2.7 必须改针对 `format_into`，不能改成 `.format().println()`”；方向成立 |
+| E2 | **关闭**：`docs/decisions/D-035.md` **存在**，且确为 D035 标签登记处（`:72`/`:75` D035-5/6、`:101`/`:108` D035-4、`:138` D035-3b、`:176` D035-7、`:196` D035-8）；S1#4、§5 第 5 步、J6 已统一为“`D-035.md` errata + spec §4.82，`codes.md` 不动” |
+| E3 | **关闭**：J3 已含 **NULL `char *`**（“NULL 不崩”）；“29 行 / 37 个 `{ident}` 字面量”与本席实测一致 |
+| 未过项 | **F1**（J5′ 的 grep 口径不可满足，阻断）；F2、F3（nit，同批修） |
+
+#### 6.6.2 A–F 实测
+
+| 项 | 实测 | 判定 |
+| --- | --- | --- |
+| A 计数 | 见 LANG-38 §6.2：`git grep -o` 并集 122 处 / 74 文件；排除 `lib/core/String.h.ct`（6 处）后恰为 **116 处 / 73 文件**，与卡一致；lang36 46/37、各目录分布逐项一致 | ✅ |
+| B 两发射点 | `Lower.h.ct:2803` 与 `EmitInit.h.ct:286` 均为把 `"str_dup_len("` **写进生成 C**（前者 `memcpy` 进 buffer、后者 `fputs(..., self->out)`），非检测；漏改则生成 C 引用已删函数 → `cc` 报错 | ✅ |
+| C `format_into` 能否保住 D2.7 | D2.7 现有判据（`lang32_t.sh:109-117`）= `grep -E '^        (ct_str_emit_raw\|printf)\('` 取分段行 + `grep -Eq 'malloc\|str_concat\|String_'` 判零分配。`format_into` 若是“分段 **`fwrite`** 直写”，**形状 grep 取不到行**（名字不符、行首 8 空格也随发射位置变） | ⚠️ 见 F1 |
+| D `D-035.md` | 文件存在，D035-1…8 均在其中；`codes.md` 无 D035（五审已实测） | ✅ |
+| E J3 / J5′ / 计数 | J3 含 NULL；计数一致；J5′ 的“零分配”半句可机械验证，“沿用 D2.7 的 grep 判据”不可 | 部分 |
+| F 全卡口径 | S0 / S1 / S2 / S3 / J1–J8 / §5 已统一为“`format` 唯一解析入口、`print` 透传、`format_into` 零分配、`Str`·`String` 纯写出”；J1–J4、J6–J8 可机械验证；与 LANG-38 同批一次 pin / dist 自洽 | 除 J5′ 外 ✅ |
+
+#### 6.6.3 未过项
+
+**F1 · J5′“沿用 D2.7 的 `grep` 判据”不可满足（阻断）。** S1#1′ 把 `format_into` 定义为“分段
+`fwrite` 直写”，而 D2.7 的形状判据只认 `^        (ct_str_emit_raw|printf)\(` 两种行首。
+`fwrite` 行既不在白名单里，行首缩进也取决于新的发射位置，因此“分段写”这半句按现文案**验不出来**。
+可保留的只有“零分配”那半句（`malloc|String_|str_concat` 不得出现）。J5′ 应拆写为：
+“生成 C 中该行不含 `malloc` / `String_` / `str_concat`（沿用 D2.7 零分配判据）；分段形状按
+`format_into` 的新行（`fwrite` 等）重钉，并在卡内给出新 grep 与缩进”。
+
+**F2 · “`format()` 在内部转调它（`format_into`）”语义不通（nit，但需改）。** `format()` 返回
+`String`，`format_into(out)` 写 `FILE*`，二者 sink 不同，`format()` 无法靠调用 `format_into(FILE*)`
+得到 `String`。应改为“共用同一解析器与分段循环：`format()` 用 `String` sink、`format_into(out)` 用
+`FILE*` sink”，把可共享的东西说清楚。
+
+**F3 · 发射器冒烟两处口径不一（nit）。** S1#5 要求“用 `.format_into(out)` 改写 `emit/*` 3–5 点，
+`.format().fprintln(out)` 作对照”，而 S3 末条仍写“用 `.format().fprintln(out)` 改写 3–5 个 `fprintf`
+点（非本卡强制）”。同一实验两种写法、强制与否也不一致，应以 S1#5 为准统一。
+
+#### 6.6.4 修正后重签条件
+
+- F1：J5′ 拆成“零分配沿用 + 形状按新行重钉”，并给出新 grep；
+- F2：S1#1′ 改为“共用解析器，两种 sink”；
+- F3：S3 发射器冒烟与 S1#5 对齐；
+- 以上均为文案 / 判据精度修订，不动 S0 语义与交付范围；修好后即可重签，**状态仍为 `open`**。
