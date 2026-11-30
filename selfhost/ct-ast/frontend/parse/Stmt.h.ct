@@ -2824,10 +2824,19 @@ impl StmtOps for Stmt {
             if (frontend::sym::ct_is_container_type(typebuf)
                 || frontend::sym::ct_is_string_value_type(typebuf)) {
                 int vi = self->sym->find_var(name);
-                if (vi >= 0)
+                if (vi >= 0) {
                     self->sym->var_at(vi)->cview =
                         frontend::parse::expr_borrow_root(self->ex,
                                                           self->arena->nodes[n].a);
+                    /* LANG-44: a container local bound from a borrowed view
+                       (`get` / `entry` / `foreach item`) must not get a
+                       scope-exit release; the emitter reads this declaration
+                       bit instead of re-deriving the provenance after the
+                       parse-time scope is gone. */
+                    if (self->sym->var_at(vi)->cview
+                        && frontend::sym::ct_is_container_type(typebuf))
+                        self->arena->nodes[n].sflags |= 2;
+                }
             }
             /* PH-80 SH-102: a `goto` and a local owning handle cannot be mixed
                safely (the jump can skip the release or the initialisation), so

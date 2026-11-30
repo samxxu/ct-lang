@@ -382,6 +382,8 @@ pub const char *sb_life_prefix_text(struct Emitter *self, const char *type);
 /* LANG-43: the value payloads whose scope exit releases the payload through
    the type's own `release` / element protocol. */
 pub int sb_payload_autodrop_type(struct Emitter *self, const char *type);
+pub int sb_container_autodrop_type(struct Emitter *self, const char *type);
+pub int sb_value_autodrop_type(struct Emitter *self, const char *type);
 pub void sb_autodrop_mark_expr(struct Emitter *self, int expr);
 pub void sb_autodrop_clear_name(struct Emitter *self, const char *name);
 pub void sb_autodrop_arg(struct Emitter *self, int expr);
@@ -4334,6 +4336,19 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
     else if (!srk && self->arena->nodes[n].a >= 0
              && sb_view_ret(self->cur_ret))
         sb_autodrop_mark_expr(self, self->arena->nodes[n].a);
+    else if (!srk && self->arena->nodes[n].a >= 0) {
+        /* LANG-44: a container return keeps the old move shape (no retain on
+           the way out), so the local handle is handed to the caller instead of
+           being released here; a non-bare expression may carry a view of it
+           and keeps the whole local alive (leak, never dangle). */
+        int ce = self->arena->nodes[n].a;
+        if (self->arena->nodes[ce].kind == N_VAR) {
+            int ci = sb_find(self, self->arena->nodes[ce].text2);
+            if (ci >= 0 && g_sb.adrop[ci]) g_sb.own[ci] = 0;
+        } else if (sb_container_autodrop_type(self, self->cur_ret)) {
+            sb_autodrop_mark_expr(self, ce);
+        }
+    }
     /* an escape: a borrowed-string function hands back a `Str` view
        where the caller expects an owning `String` */
     if (srk && self->arena->nodes[n].a >= 0
@@ -5567,11 +5582,13 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
         const char *lt = sb_expr_type_text(self, lhs);
         const char *rt = sb_expr_type_text(self, rhs);
         int view = rt && !sb_scalar_text(rt) && sb_view_ret(rt);
-        int tracked = lt && sb_payload_autodrop_type(self, lt);
+        int tracked = lt && sb_value_autodrop_type(self, lt);
         /* a view of the handle reaches another variable, or an owning
            destination takes the value; a plain `String v = a.unwrap()` is a
-           retained copy and leaves `a` alone. */
-        if (view || tracked) sb_autodrop_mark_expr(self, rhs);
+           retained copy and leaves `a` alone. A closure captures whatever it
+           names and may outlive this scope. */
+        if (view || tracked || self->arena->nodes[rhs].kind == N_CLOSURE)
+            sb_autodrop_mark_expr(self, rhs);
     }
     k = self->arena->nodes[lhs].kind;
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
@@ -5712,7 +5729,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
 {
     const char *tp;
     const char *pfx;
-    int kind, init, borrowed, adt, bind, pay;
+    int kind, init, borrowed, adt, bind, pay, cont, cborrow;
     if (self->arena->nodes[n].kind != N_DECL) return 0;
     /* LANG-36 S2: a declaration initialiser copies a stored place exactly like
        a whole-struct assignment; the same guard applies before the declaration
@@ -5730,6 +5747,17 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
        at its scope exit. The template spelling resolves to the concrete
        instance through the same substitution the container path uses. */
     pay = sb_payload_autodrop_type(self, tp) != 0;
+    /* LANG-44: a generic instance body keeps the old shape -- the instance's
+       own `release` may be defined later in the unit and has no forward
+       prototype inside the body, so a scope-exit call there would not build.
+       Such a local stays on the conservative side (leak, never abort). */
+    cont = !pay && !self->ginst[0] && sb_container_autodrop_type(self, tp) != 0;
+    cborrow = 0;
+    if (cont) {
+        int vi = self->sym->find_var(self->arena->nodes[n].text2);
+        cborrow = (self->arena->nodes[n].sflags & 2) != 0
+                  || (vi >= 0 && self->sym->var_at(vi)->cview);
+    }
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
     if (self->arena->nodes[n].aux == 1
@@ -5743,7 +5771,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     if (self->arena->nodes[n].text3[0] || self->arena->nodes[n].aux == 1
         || self->arena->nodes[n].aux == 2) return 0;
     init = self->arena->nodes[n].a;
-    if (!kind && !adt && !bind && !pay) {
+    if (!kind && !adt && !bind && !pay && !cont) {
         /* a plain local still records its declared type: `h.tag = s` needs it,
            and an aggregate initialiser defines every owning field (C zero-fills
            the omitted members) */
@@ -5756,6 +5784,32 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
            A bare handle copy aliases the source, and a non-zero aggregate
            initialiser may carry a place, so both stay on the conservative
            side: neither binding is released (leak, never a wrong free). */
+        if (init >= 0) {
+            int ik = self->arena->nodes[init].kind;
+            if (ik == N_VAR) {
+                sb_autodrop_clear_name(self,
+                                       self->arena->nodes[init].text2);
+                sb_lpush(self, self->arena->nodes[n].text2, tp);
+                sb_mark_aggregate(self, n);
+                return 0;
+            }
+            if ((ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE)
+                && !sb_raw_zero_init(self, init)) {
+                sb_lpush(self, self->arena->nodes[n].text2, tp);
+                sb_mark_aggregate(self, n);
+                return 0;
+            }
+        }
+    }
+    if (cont) {
+        /* LANG-44: a borrowed view is not this local's handle; a bare handle
+           copy is rejected by the parser for containers, and a non-zero
+           aggregate may alias, so both stay on the conservative side. */
+        if (cborrow) {
+            sb_lpush(self, self->arena->nodes[n].text2, tp);
+            sb_mark_aggregate(self, n);
+            return 0;
+        }
         if (init >= 0) {
             int ik = self->arena->nodes[init].kind;
             if (ik == N_VAR) {
@@ -5814,7 +5868,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     fputs(";\n", self->out);
     sb_lpush(self, self->arena->nodes[n].text2, tp);
     sb_push(self, self->arena->nodes[n].text2, tp, borrowed ? 0 : 1);
-    if (pay && g_sb.n > 0) g_sb.adrop[g_sb.n - 1] = 1;
+    if ((pay || cont) && g_sb.n > 0) g_sb.adrop[g_sb.n - 1] = 1;
     return 1;
 }
 
@@ -6179,6 +6233,35 @@ pub int sb_payload_autodrop_type(struct Emitter *self, const char *type)
     return 0;
 }
 
+/* LANG-44: a by-value local `Vec` / `Map` / `Box` handle owns one reference
+   and is released at its scope exit. A borrowed view (`get` / `entry` /
+   `foreach item`) is not a handle of its own and stays out. */
+pub int sb_container_autodrop_type(struct Emitter *self, const char *type)
+{
+    const char *base;
+
+    if (!type || !type[0] || strchr(type, '*') || strchr(type, '[')) return 0;
+    if (strncmp(type, "Vec<", 4) == 0 || strncmp(type, "Map<", 4) == 0
+        || strncmp(type, "Box<", 4) == 0)
+        return 1;
+    if (strncmp(type, "struct Vec<", 11) == 0
+        || strncmp(type, "struct Map<", 11) == 0
+        || strncmp(type, "struct Box<", 11) == 0)
+        return 1;
+    base = adt_base_type_text(self, type);
+    if (!base) return 0;
+    if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0)
+        return 1;
+    if (inst_is_builtin_Box(base)) return 1;
+    return 0;
+}
+
+pub int sb_value_autodrop_type(struct Emitter *self, const char *type)
+{
+    return sb_payload_autodrop_type(self, type)
+           || sb_container_autodrop_type(self, type);
+}
+
 /* The scalar spellings: a handoff through one of them cannot transfer an
    owning handle, so the conservative marking below skips it. An unknown
    spelling counts as non-scalar (over-mark, i.e. leak rather than free). */
@@ -6243,6 +6326,7 @@ pub void sb_autodrop_arg(struct Emitter *self, int expr)
     case N_CAST:
     case N_COMPOUND:
     case N_BIN:
+    case N_CLOSURE:
         sb_autodrop_mark_expr(self, expr);
         break;
     default:
