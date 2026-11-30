@@ -7,11 +7,11 @@
 | 严重度 | **High**（阻断“AST / JSON 树 / 配置树 + owning 字符串”这一整类用法；漏报侧 ASan 实测 UAF） |
 | 锚点 | 2026-11-30（跨项目提案 `ct-json` `docs/proposals/2026-11-30-ct-lang-aggregate-containers.md`） |
 | 依据 | [提案评估](../../docs/reviews/2026-11-30-aggregate-containers-proposal-eval.md)（本仓独立复现 + ASan）；[SH-102](../selfhost/sh102-p80-auto-retain-not-implemented.md) 的“泛型实例里 `T` 位置局部按容器 glue 协议处理” |
-| 状态 | open |
+| 状态 | verified |
 | 负责人 | ARCH（定 move 口径）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定：“不要排期到 1.3，在 1.2 中完成。这本来就是原先的欠账。” 落地代价：编译器 / seed 重生成、8 门 + seed + goldens、`p85` / `p88` 重钉、dist 重出（D1 重新打开） |
 | 关联 | [LANG-28](lang-28-json-tree-b.md) 验收第 1 条（`Vec<JsonNode>` / `Map<String,JsonNode>` 可编译）当前不满足；`D-013` / `D-015` 的所有权口径不改 |
-| 处置证据 | DEV 2026-11-30，分支 `issue/lang36`（HEAD `47593381` 起）：S1 红 `48e9477d` → 绿 `63c4fcdc`；S2 红 `969c3b7d` → 绿 `0eb0202c`；探针隔离 `b34cb523`；F1（REV 打回）红 `b1201470` → 绿 `2c52254b`（分支 `issue/lang36fix`，起点 `a431b85b`）；F2（REV 二轮）红 `44fd4687` → 绿 `5fa2d1da`（分支 `issue/lang36fix2`，起点 `97ded610`）；F3（REV3 阻断）红 `8657e94b` → 绿 `6ac8ff82`、F4（REV3 残留）红 `04cf8cac` → 绿 `9d393004`（分支 `issue/lang36fix3`，起点 `06e11642`）；逐片证据见 §7、§7.7、§7.8、§7.9、§7.10 |
+| 处置证据 | DEV 2026-11-30（起点 `47593381`），**sha 全部为最终 HEAD `d792428f` 的祖先**（刷新前后 `git patch-id --stable` 逐对相同，见 §8.2 O1）：S1 红 `b19043e8` → 绿 `d2832660`；S2 红 `27c67c7c` → 绿 `c8e69db0`；探针隔离 `cb5d5beb`；S1b 红 `809f34c2` → 绿 `75014940`；S1c 红 `6a044523` → 绿 `06b6150c`；S3 夹具 `4a1d66ce`；F1（REV 打回）红 `c5ce8b55` → 绿 `00897dc0`（父 `a431b85b`）；F2（REV 二轮）红 `d948149f` → 绿 `85e4ecd6`（父 `97ded610`）；F3（REV3 阻断）红 `5d103425` → 绿 `ed4ffd65`（父 `06e11642`）；F4（REV3 残留）红 `0009f62b` → 绿 `0563ae6b`（父 `ed4ffd65`）；复核报告 [2026-11-30-lang36-rev5.md](../../docs/reviews/2026-11-30-lang36-rev5.md)（REV，非作者，`d792428f`：**F3 / F4 verified，S1–S3 verified，J1–J8 通过，LANG-36 可 `verified`**）；门禁 `check-all: OK (8 hard gates green)`、`check-ast 1803 passed, 0 failed, 6 skipped`、3 轮 fixpoint、`check-seed` 两轮、goldens 25/25、warnings 630/0、docs 48 码 + selftest 16、`g1` / `g6` / `g8` 全 OK（末行见 §8.1）；EDITOR 签收 2026-11-30（非作者，只落状态与证据，§8.3）；逐片证据见 §7、§7.7–§7.10 |
 
 ## 1 问题（两半同源）
 
@@ -123,13 +123,13 @@ int main(void) {
 
 | 片 | 红证提交 | 实现提交 | 交付 |
 | --- | --- | --- | --- |
-| S1 误报 | `48e9477d` `test(ct-ast): LANG-36 S1 红` | `63c4fcdc` `fix(ct-ast): LANG-36 S1 …` | 守卫豁免（仅内置 Vec/Map 的 `T`/`K`/`V` 位置）+ 字段级元素 glue + 嵌套实例布局；`bootstrap/` 与 p88 pin 同批 |
-| S2 漏报 | `969c3b7d` `test(ct-ast): LANG-36 S2 红` | `0eb0202c` `fix(ct-ast): LANG-36 S2 …` | 声明初始化硬错 + `E-LANG-001` 登记 + 可执行文案；`bootstrap/` 与 p88 pin 同批 |
-| S1b 嵌套实例 | `e6ca4e44` `test(ct-ast): LANG-36 S1b 红` | `1ee239cd` `fix(ct-ast): LANG-36 S1b …` | 同模板单元内的嵌套实例元素归属（`Vec<Vec<Node>>`）；`bootstrap/` 与 p88 pin 同批 |
-| S1c ADT 元素 | `acccd44e` `test(ct-ast): LANG-36 S1c 红` | `dad625ee` `fix(ct-ast): LANG-36 S1c …` | 非泛型 ADT 元素的实例归属；`ct build` 支持 `Vec<JsonNode>` / `Map<String,JsonNode>` |
-| S3 夹具/文档 | —（探针在 S1/S2 提交内） | `ff28c7da` + 本提交；`03b0d5b7` 补泛型 ADT 夹具 | spec §4.52.1 / §4.70、`lib/core/README` 中英、本处置段；探针基础设施 `b34cb523` |
-| F3 容器 body 作用域 | `8657e94b` `test(ct-ast): LANG-36 F3 红` | `6ac8ff82` `fix(ct-ast): LANG-36 F3 …` | `Emitter.cbody` 作用域标志 + `impl_emit_method` 保存 / 恢复 ginst、`emit_unit_body` 入口清零；7 负例 + 1 正例；`bootstrap/` 与 p88 pin 同批 |
-| F4 条件 / 逗号右值 | `04cf8cac` `test(ct-ast): LANG-36 F4 红` | `9d393004` `fix(ct-ast): LANG-36 F4 …` | AST `sb_rhs_place` / `sb_ret_place_unsafe` + LIR `lw_tir_rhs_place`；4 负例 + 1 正例；`bootstrap/` 与 p88 pin 同批 |
+| S1 误报 | `b19043e8` `test(ct-ast): LANG-36 S1 红` | `d2832660` `fix(ct-ast): LANG-36 S1 …` | 守卫豁免（仅内置 Vec/Map 的 `T`/`K`/`V` 位置）+ 字段级元素 glue + 嵌套实例布局；`bootstrap/` 与 p88 pin 同批 |
+| S2 漏报 | `27c67c7c` `test(ct-ast): LANG-36 S2 红` | `c8e69db0` `fix(ct-ast): LANG-36 S2 …` | 声明初始化硬错 + `E-LANG-001` 登记 + 可执行文案；`bootstrap/` 与 p88 pin 同批 |
+| S1b 嵌套实例 | `809f34c2` `test(ct-ast): LANG-36 S1b 红` | `75014940` `fix(ct-ast): LANG-36 S1b …` | 同模板单元内的嵌套实例元素归属（`Vec<Vec<Node>>`）；`bootstrap/` 与 p88 pin 同批 |
+| S1c ADT 元素 | `6a044523` `test(ct-ast): LANG-36 S1c 红` | `06b6150c` `fix(ct-ast): LANG-36 S1c …` | 非泛型 ADT 元素的实例归属；`ct build` 支持 `Vec<JsonNode>` / `Map<String,JsonNode>` |
+| S3 夹具/文档 | —（探针在 S1/S2 提交内） | `e411903d` + 本提交；`4a1d66ce` 补泛型 ADT 夹具 | spec §4.52.1 / §4.70、`lib/core/README` 中英、本处置段；探针基础设施 `cb5d5beb` |
+| F3 容器 body 作用域 | `5d103425` `test(ct-ast): LANG-36 F3 红` | `ed4ffd65` `fix(ct-ast): LANG-36 F3 …` | `Emitter.cbody` 作用域标志 + `impl_emit_method` 保存 / 恢复 ginst、`emit_unit_body` 入口清零；7 负例 + 1 正例；`bootstrap/` 与 p88 pin 同批 |
+| F4 条件 / 逗号右值 | `0009f62b` `test(ct-ast): LANG-36 F4 红` | `0563ae6b` `fix(ct-ast): LANG-36 F4 …` | AST `sb_rhs_place` / `sb_ret_place_unsafe` + LIR `lw_tir_rhs_place`；4 负例 + 1 正例；`bootstrap/` 与 p88 pin 同批 |
 
 ### 7.2 S1 误报：红 → 绿
 
@@ -192,9 +192,9 @@ $ bash test/ast/lang36_s1.sh <new ct-ast>
 lang36_s1: 13 passed, 0 failed
 ```
 
-S1b 红证（`ff28c7da`，实现前）：`FAIL lang36-s1: vec_nested build`，
+S1b 红证（`809f34c2`，实现前；原文误引记录该红证的 docs 提交 `e411903d`，见 §8.2 O1）：`FAIL lang36-s1: vec_nested build`，
 `lib/core/Vec.h.ct:37:50: error: subscript of pointer to incomplete type
-'struct Vec_Node'`，9 passed / 1 failed。S1c 红证（`caf2a640`，实现前）：
+'struct Vec_Node'`，9 passed / 1 failed。S1c 红证（`6a044523`，实现前；原文误引记录提交 `07ecd0c7`，同 O1）：
 `FAIL lang36-s1: json_tree build`（`-Wvisibility` + conflicting types
 `Vec_JsonNode_from`），10 passed / 1 failed。
 
@@ -206,7 +206,7 @@ S1b 红证（`ff28c7da`，实现前）：`FAIL lang36-s1: vec_nested build`，
 
 ### 7.3 S2 漏报：红 → 绿
 
-红证 baseline `63c4fcdc`（S2 实现前）：
+红证 baseline `d2832660`（S2 实现前）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <ct>
@@ -263,7 +263,7 @@ lang36_s2: 5 passed, 0 failed
   `json_tree` / `decl_copy` / `assign_copy` / `decl_ok` / `generic_alias`），
   探针 `test/ast/lang36_s1.sh`（13 checks）与 `test/ast/lang36_s2.sh`
   （5 checks）接入 `check-ast`；S3 另补 `vec_gadt`（`Vec<Opt<String>>`，
-  `03b0d5b7`，实现已就绪、无行为改动）。F1 另补 4 个形参夹具，
+  `4a1d66ce`，实现已就绪、无行为改动）。F1 另补 4 个形参夹具，
   `lang36_s2.sh` 增至 9 checks（§7.7）。
 - 文档：spec §4.52.1 增加“聚合体元素（LANG-36）”支持面与 move 边界；
   §4.70 的复制/retain 段补元素 glue 与 `E-LANG-001`；`lib/core/README` 中英
@@ -307,8 +307,8 @@ lang36_s2: 5 passed, 0 failed
 
 | 项 | 值 |
 | --- | --- |
-| 红证提交 | `b1201470` `test(ct-ast): LANG-36 F1 红`（父 `a431b85b`） |
-| 实现提交 | `2c52254b` `fix(ct-ast): LANG-36 F1 形参 place 整结构拷贝硬错` |
+| 红证提交 | `c5ce8b55` `test(ct-ast): LANG-36 F1 红`（父 `a431b85b`） |
+| 实现提交 | `00897dc0` `fix(ct-ast): LANG-36 F1 形参 place 整结构拷贝硬错` |
 | 夹具 | `param_decl_copy.ct` / `param_assign_copy.ct` / `param_for_copy.ct` / `param_ok.ct`；`lang36_s2.sh` 增 3 负 1 正，负例同时校验 `ct build` 与 `ct compile` |
 | 交付 | `Lower.h.ct` 的 `lw_owning_struct_place` + 声明/赋值两处 `lw_abort`（回退 AST 守卫）；`bootstrap/` 与 p88 pin 同批 |
 
@@ -336,7 +336,7 @@ AST 守卫，才是 `ct build` / `ct compile` 都 `rc=0` 的原因。`N_RAW` 只
 继续留在 LIR。`lw_owning_struct_place` 复用 `lw_tir_is_place` /
 `lw_struct_has_owning_field`，与 AST 的 `sb_owning_struct_type` 同口径。
 
-**红证**（`b1201470` 正文，baseline `a431b85b`）：
+**红证**（`c5ce8b55` 正文，baseline `a431b85b`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <baseline ct-ast>
@@ -363,7 +363,7 @@ freed by thread T0 here:
     #2 … in f pd.c:1184
 ```
 
-**绿证**（`2c52254b`）：
+**绿证**（`00897dc0`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <ct-seed>
@@ -416,8 +416,8 @@ F1）；成员 / 解引用目标与整结构 `return` 形状由 F2 覆盖（§7.
 
 | 项 | 值 |
 | --- | --- |
-| 红证提交 | `44fd4687` `test(ct-ast): LANG-36 F2 红`（父 `97ded610`） |
-| 实现提交 | `5fa2d1da` `fix(ct-ast): LANG-36 F2 同一 owning 聚合体浅拷贝硬错` |
+| 红证提交 | `d948149f` `test(ct-ast): LANG-36 F2 红`（父 `97ded610`） |
+| 实现提交 | `85e4ecd6` `fix(ct-ast): LANG-36 F2 同一 owning 聚合体浅拷贝硬错` |
 | 夹具 | `ret_param_copy.ct` / `ret_method_copy.ct` / `ret_global_copy.ct` / `ret_member_copy.ct` / `ret_deref_copy.ct` / `ret_static_copy.ct` / `for_assign_copy.ct` / `deref_lhs_copy.ct` / `member_lhs_copy.ct`；正例 `ret_ok.ct` / `target_ok.ct`；`lang36_s2.sh` 增至 20 checks |
 | 交付 | `EmitExpr.h.ct` 的 `sb_struct_return_check` + 赋值守卫扩展与 inline/expr 调用点；`Lower.h.ct` 的 `lw_ret_unsafe_place` / `lw_container_body` / 表达式赋值守卫；`Diag.h.ct` 的 `whole-struct return` → `E-LANG-001`；形状文档与码表；`bootstrap/` 与 p88 pin 同批 |
 
@@ -460,7 +460,7 @@ F1）；成员 / 解引用目标与整结构 `return` 形状由 F2 覆盖（§7.
   spec §4.52.1 / §4.70、`lib/core/README` 中英同步“非局部整结构 return 硬错、
   局部 return 按 move”。
 
-**红证**（`44fd4687` 正文，baseline `97ded610`）：
+**红证**（`d948149f` 正文，baseline `97ded610`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <baseline ct-ast>
@@ -496,7 +496,7 @@ ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000970 …
 SUMMARY: AddressSanitizer: heap-use-after-free … in String_release
 ```
 
-**绿证**（`5fa2d1da`）：
+**绿证**（`85e4ecd6`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <new ct-ast>
@@ -542,8 +542,8 @@ lang36_s1: 13 passed, 0 failed
 
 | 项 | 值 |
 | --- | --- |
-| 红证提交 | `8657e94b` `test(ct-ast): LANG-36 F3 红`（父 `06e11642`） |
-| 实现提交 | `6ac8ff82` `fix(ct-ast): LANG-36 F3 容器 body 豁免按方法作用域` |
+| 红证提交 | `5d103425` `test(ct-ast): LANG-36 F3 红`（父 `06e11642`） |
+| 实现提交 | `ed4ffd65` `fix(ct-ast): LANG-36 F3 容器 body 豁免按方法作用域` |
 | 夹具 | `vec_then_decl.ct` / `vec_then_assign.ct` / `vec_then_return.ct` / `vec_then_target.ct` / `map_then_decl.ct` / `vecint_then_decl.ct` / `multi/lib/lib.h.ct` + `multi/main.ct`；正例 `vec_then_ok.ct`；`lang36_s2.sh` 增至 28 checks |
 | 交付 | `EmitterCore.h.ct` 的 `cbody` 字段；`sb_container_glue_body` 只读作用域标志；`impl_emit_method` 外层 wrapper 保存 / 恢复 `ginst` / `gtname` / `gtntparam` / `cbody`，并只在实例方法体发射期间置位；`emit_unit_body` 入口清零；`bootstrap/` 与 p88 pin 同批 |
 
@@ -561,7 +561,7 @@ lang36_s1: 13 passed, 0 failed
 `emit_unit_body` 入口再清一次，保证实例绑定不跨单元。容器体内原有的元素 move /
 `get` / `pop` 按值借用豁免不变（`lang36_s1` 13/13 仍绿）。
 
-**红证**（`8657e94b` 正文，baseline `06e11642`，实现前）：
+**红证**（`5d103425` 正文，baseline `06e11642`，实现前）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <baseline ct-ast>
@@ -587,7 +587,7 @@ freed by thread T0 here:
     #2 … in main n_vec_then_decl.c:1408
 ```
 
-**绿证**（`6ac8ff82`）：
+**绿证**（`ed4ffd65`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <new ct-ast>
@@ -601,7 +601,7 @@ $ CT_LIR=0 <new ct-ast> build --diag-codes …（7 个 F3 负例）
 rc=1，全部 [E-LANG-001]
 ```
 
-**门禁（`6ac8ff82` 树）。** `check-all: OK (8 hard gates green)`；`test/run` 4/0；
+**门禁（`ed4ffd65` 树）。** `check-all: OK (8 hard gates green)`；`test/run` 4/0；
 `check-ast` `1803 passed, 0 failed, 6 skipped`（含 `lang36/s1`、`lang36/s2`、
 `p88/*`）；3 轮 `fixpoint: 3 rounds byte-identical`；warnings 630/0；semantics
 24 assertions；docs 48 codes；goldens 25/25；seed `73 .c + 75 .h` 两轮逐字节；
@@ -616,8 +616,8 @@ acceptance 20/0；p88 `emitted_after` 101870 → 101884，`Emitter.h.ct` 1610 �
 
 | 项 | 值 |
 | --- | --- |
-| 红证提交 | `04cf8cac` `test(ct-ast): LANG-36 F4 红`（父 `6ac8ff82`） |
-| 实现提交 | `9d393004` `fix(ct-ast): LANG-36 F4 条件 / 逗号右值纳入 place 判定` |
+| 红证提交 | `0009f62b` `test(ct-ast): LANG-36 F4 红`（父 `ed4ffd65`） |
+| 实现提交 | `0563ae6b` `fix(ct-ast): LANG-36 F4 条件 / 逗号右值纳入 place 判定` |
 | 夹具 | `decl_ternary.ct` / `assign_ternary.ct` / `decl_comma.ct` / `ternary_return.ct`；正例 `ternary_ok.ct`；`lang36_s2.sh` 增至 33 checks |
 | 交付 | AST `sb_rhs_place`（声明 / 赋值）+ `sb_ret_place_unsafe`（return）；LIR `lw_tir_rhs_place`；`bootstrap/` 与 p88 pin 同批 |
 
@@ -632,7 +632,7 @@ place 即拒绝）、逗号表达式取末项、`(N)a` 取操作数。`return` �
 `N_VAR`，臂上的局部仍会在作用域结束释放）。AST 与 LIR 同口径，正例
 `c ? make() : make()`（声明 / 赋值 / return）与逗号末项为调用结果时仍放行。
 
-**红证**（`04cf8cac` 正文，baseline `6ac8ff82`，实现前）：
+**红证**（`0009f62b` 正文，baseline `ed4ffd65`，实现前）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <ct-ast-f3>
@@ -651,7 +651,7 @@ ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000970
 READ of size 4 … #0 … in String_release decl_ternary.c:457
 ```
 
-**绿证**（`9d393004`）：
+**绿证**（`0563ae6b`）：
 
 ```console
 $ bash test/ast/lang36_s2.sh <new ct-ast>
@@ -664,7 +664,7 @@ $ CT_LIR=0 <new ct-ast> build --diag-codes …（4 个 F4 负例）
 rc=1，全部 [E-LANG-001]
 ```
 
-**门禁（`9d393004` 树）。** `check-all: OK (8 hard gates green)`；`test/run` 4/0；
+**门禁（`0563ae6b` 树）。** `check-all: OK (8 hard gates green)`；`test/run` 4/0；
 `check-ast` `1803 passed, 0 failed, 6 skipped`（含 `lang36/s1`、`lang36/s2`、
 `p88/*`）；3 轮 `fixpoint: 3 rounds byte-identical`；warnings 630/0；semantics
 24 assertions；docs 48 codes；goldens 25/25；seed `73 .c + 75 .h` 两轮逐字节；
@@ -675,3 +675,65 @@ acceptance 20/0；`g1` / `g6` / `g8` 全 OK；p88 `emitted_after` 101884 → 101
 口径）；用户显式别名规则不变；条件 / 逗号的臂只要有一臂是 place 就拒绝，
 `c ? make() : make()` 这类全 fresh 分支不误伤；不改 `D-013` / `D-015`、不改版本号、
 不打 tag。
+
+## 8 处置签收与观察登记（EDITOR，2026-11-30，非作者）
+
+> 依据 REV5 报告 §0 / §9 的判定（F3 / F4 verified、S1–S3 verified、J1–J8 通过、LANG-36 可 `verified`）。
+> 本段只落 `状态` 与 `处置证据`、刷新 §7 的证据 sha（等价映射）、追加签收；不改 §1–§4 判据与范围，
+> 不改源码 / `bootstrap/` / 版本 / `D-013` / `D-015`，不 push / 不打 tag / 不重出 dist。
+> 结论归 REV（独立复现 + 逐条对照），本段不替代复核。
+
+### 8.1 最终证据（HEAD 可达）与门禁
+
+基线：分支 `issue/lang36edit` HEAD `d792428f`；下表 sha 均经 `git merge-base --is-ancestor <sha> HEAD`
+核对为真（O1 的 patch-id 对照见 §8.2）。
+
+| 片 | 红证（HEAD 可达） | 实现（HEAD 可达） | REV5 判定 |
+| --- | --- | --- | --- |
+| S1 误报 | `b19043e8` | `d2832660` | §4 / §9 verified |
+| S2 漏报 | `27c67c7c` | `c8e69db0` | §5 / §9 verified |
+| S1b 嵌套实例 | `809f34c2` | `75014940` | §4（`Vec<Vec<Node>>`） |
+| S1c ADT 元素 | `6a044523` | `06b6150c` | §4 J7（`Vec<JsonNode>`） |
+| S3 夹具 / 文档 | —（`4a1d66ce` 补泛型 ADT 夹具） | `e411903d`（move 边界与支持面） | §6 / §9 verified |
+| F1 形参 place | `c5ce8b55` | `00897dc0` | §5 |
+| F2 return / 赋值 / 非局部目标 | `d948149f` | `85e4ecd6` | §5 |
+| F3 容器 body 作用域 | `5d103425` | `ed4ffd65` | §2 / §9 verified：七形状 + 方法内 / 跨单元边界在 4 入口全 `rc=1` + `E-LANG-001`；基线 `06e11642` ASan UAF |
+| F4 条件 / 逗号右值 | `0009f62b` | `0563ae6b` | §3 / §9 verified：四形状全硬错，`c ? make() : make()` 正例 ASan clean |
+| 探针隔离 | `cb5d5beb` | — | §1（独立探针 `.temp/rev5/probes/**`） |
+
+门禁末行（REV5 §7 独立复跑；EDITOR 在本树复跑 `check-docs` / `g1` / `g6`）：
+
+```console
+$ python3 test/docs/check-docs.py | tail -2
+spec pin: skipped (spec not found)
+check-docs: OK (4311 relative links in 517 files, 2164 fragment(s) in 917 Markdown files, v1.2.0, 8 hard gates, 73 phase status, ... 48 diagnostic code(s), 640 EN link(s) in 24 English mirror(s))
+$ python3 test/docs/check-docs.py --selftest | tail -1
+english-mirror selftest: OK (16 cases)
+$ bash tools/check.sh g1 | tail -2
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+$ bash tools/check.sh g6 | tail -1
+g6: OK (346 issues; verified=326 rejected=13 deferred=4 superseded=3)
+```
+
+计数：`check-ast` **1803 passed / 0 failed / 6 skipped**（REV3 的 `1802/0/7` 是沙箱网络超时导致的
+skip，`0 failed` 不变）；p88 `emitted_after` 101870 → 101884（F3）→ 101942（F4）。
+
+### 8.2 观察登记（O1–O4）
+
+| # | 项 | 登记（本卡口径） |
+| --- | --- | --- |
+| O1 | SHA 等价 / 刷新 | 原文 §7、§7.7–§7.10 的红绿 sha 来自 `issue/lang36` / `fix` / `fix2` / `fix3` 链，`git patch-id --stable` 与本树等价但不在 HEAD 祖先链（T-7 要求证据可追溯）。已把全文证据 sha 刷新为 HEAD `d792428f` 可达值，逐对 patch-id 相同：`48e9477d`≡`b19043e8`、`63c4fcdc`≡`d2832660`、`969c3b7d`≡`27c67c7c`、`0eb0202c`≡`c8e69db0`、`b34cb523`≡`cb5d5beb`、`e6ca4e44`≡`809f34c2`、`1ee239cd`≡`75014940`、`acccd44e`≡`6a044523`、`dad625ee`≡`06b6150c`、`03b0d5b7`≡`4a1d66ce`、`b1201470`≡`c5ce8b55`、`2c52254b`≡`00897dc0`、`44fd4687`≡`d948149f`、`5fa2d1da`≡`85e4ecd6`、`8657e94b`≡`5d103425`、`6ac8ff82`≡`ed4ffd65`、`04cf8cac`≡`0009f62b`、`9d393004`≡`0563ae6b`；S1b / S1c 红证原误引记录提交（`ff28c7da`≡`e411903d`、`caf2a640`≡`07ecd0c7`），已改引实际红证提交。不改判据、不改代码。 |
+| O2 | 用户类型以 `Vec_` / `Map_` 开头时的豁免边界 | **另立 + 边界**：REV5 §8 O2 实测 `struct Vec_Thing` 的 `impl` 方法内 `N b = a` 因 `cbody` 按实例名前缀置位被豁免（build `rc=0`、ASan UAF），同名对照 `struct Thing` 则 `rc=1` + `E-LANG-001`；基线 `06e11642` 同，属 LANG-36 之前既有的命名冲突，不在 J1–J7 枚举形状内。本卡登记为**已知边界**（豁免按实例名前缀键控）；另立条目由 REQ / REV 立案（`open` 权在 REQ / REV，EDITOR 不代立，5.4），由新条目裁定“保留 `Vec_` / `Map_` 前缀”或“按来源而非名字判定”，并覆盖 `impl Vec<N> { … }` 在基线与本树都 `rc=139` 的既有崩溃。 |
+| O3 | 丢弃的临时聚合体不释放 | **既有，本卡不修**：`make(); make();`、`(make(), make())` 左项的 `live=1` / `live=2` 在基线与本树相同，是 §7.6 第 2 条已登记的“临时 owning 实参”既有行为；§3 明确“不顺手解决”，正例均以调用结果接收，不入 J1–J8，不阻断本卡。 |
+| O4 | spec / README 的 “`(N)a` 取操作数” | **文档 nit，不阻断**：聚合体 cast 本身更早被类型检查拒绝（`a cast target must be a scalar or pointer type, got 'struct N'`），该句当前不可执行但不与实现冲突；留作文档 nit（可择机改为“若将来允许聚合体 cast”或删去），不属本卡判据，不另立缺陷。 |
+
+### 8.3 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-11-30） |
+| 依据 | [2026-11-30-lang36-rev5.md](../../docs/reviews/2026-11-30-lang36-rev5.md) §0 / §2 / §3 / §4 / §5 / §9：F3 / F4 verified、S1–S3 verified、J1–J8 通过；REV 独立构建（本树 `bootstrap/ct-ast` + `seed-ct.sh`）、基线 `06e11642` 对照、4 入口复跑 |
+| 签收人 | EDITOR（非作者，2026-11-30）：只改 `状态`、`处置证据` 与 §7 的证据 sha（等价刷新），追加本段；未参与 LANG-36 实现 |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号 / `D-013` / `D-015`；不 push / 不打 tag / 不重出 dist（D1 仍归 DEV，见 s10 §13）；不代立 O2 条目 |
+| 再复核触发 | ①O2 另立条目落地且改动豁免判定键；②D1 重出 dist 后的 podman 冒烟结果；③`bootstrap/` 或 p88 pin 再变动导致本卡证据失效 |
