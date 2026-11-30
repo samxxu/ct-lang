@@ -5878,6 +5878,21 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
                 sb_autodrop_clear_name(self,
                                        self->arena->nodes[init].text2);
                 delegate = 1;
+            } else if (ik == N_MCALL && self->arena->nodes[init].text2
+                       && (strcmp(self->arena->nodes[init].text2, "unwrap") == 0
+                           || strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0
+                           || strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0
+                           || strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0)
+                       && self->arena->nodes[init].a >= 0
+                       && self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR) {
+                /* LANG-43: a container payload read out of an `Option` /
+                   `Result` is a shallow copy (D-013 does not own-retain
+                   containers); registering both the destination and the
+                   carrier would release the same buffer twice. Keep the
+                   carrier alive instead (leak, never a double free). */
+                sb_autodrop_clear_name(self,
+                    self->arena->nodes[self->arena->nodes[init].a].text2);
+                delegate = 1;
             } else if (ik == N_INIT_RANGE) {
                 delegate = 2;
             } else if (ik == N_RAW || ik == N_INIT_BRACE || ik == N_INIT_MBRACE) {
