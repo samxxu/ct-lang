@@ -8,8 +8,8 @@
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
 | 状态 | open |
-| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三 / 五审打回，四审批准已作废，**六审打回**（见 §6） |
-| 卡批准 | **作废**：四审批准针对旧范围；所有者第二次裁定后由 §6.5 取代（非作者） |
+| 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三 / 五 / 六审打回，四审批准已作废，**七审批准**（见 §6） |
+| 卡批准 | EDITOR 2026-11-30 七审（非作者，见 §6.7） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[LANG-38](lang-38-builtin-string-helper-naming.md)（同批：`lib/core` 命名退场，共用一次 pin 重钉与一次 dist 重出）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
@@ -642,3 +642,45 @@ spec §4.82；J6 又写“`codes.md` / `codes.en.md` 不动”。同一张卡三
 - F2：S1#1′ 改为“共用解析器，两种 sink”；
 - F3：S3 发射器冒烟与 S1#5 对齐；
 - 以上均为文案 / 判据精度修订，不动 S0 语义与交付范围；修好后即可重签，**状态仍为 `open`**。
+
+### 6.7 七审（2026-11-30，非作者）—— 批准
+
+> 依据 REQ 提交 `9c975c20`。独立复核：实跑 grep（BSD grep 2.6.0-FreeBSD / `git grep`）+
+> 读 J5′ / S1#1′ / S1#5 / S3 与 LANG-38 的 J1 / S2；不改实现，不改源码 / `lib/core` /
+> `bootstrap/` / 版本，不 push、不打 tag。只审「任务与判据」。
+
+#### 6.7.1 结论
+
+| 项 | 值 |
+| --- | --- |
+| 签收人 | EDITOR（非作者，2026-11-30，七审） |
+| 结论 | **批准**（只批准任务与判据；实现未开始，`状态` 保持 `open`） |
+| F1 | **关闭**：J5′ 零分配只沿用 D2.7 反向判据，分段形状改由本卡新增夹具固定，并明写“不复用 `^        (ct_str_emit_raw\|printf)\(`” |
+| F2 | **关闭**：S1#1′ 改为“共用解析器、各自 sink（`String` / `FILE*`），`format()` 不是 `format_into` 的转调” |
+| F3 | **关闭**：S3 冒烟写“与 S1#5 同一口径——`.format_into(out)` 主测 + `.format().fprintln(out)` 对照” |
+| 剩余阻断项 | 无（2 条非阻断注记见 §6.7.3） |
+
+#### 6.7.2 A–E 实测 / 核对
+
+| 项 | 实测 | 判定 |
+| --- | --- | --- |
+| A 词边界口径（LANG-38 J1） | 三行样例（`str_dup(x)` / `ct_str_concat(a,b,c,d)` / `str_concat(a,b)`）：plain `grep -E '\b(…)\s*\('` 命中 2 行、**排除 `ct_str_concat`**；朴素版命中 3 行。仓内 `.h`：朴素命中 `Str.shim.h:79` / `:308`，词边界 **0**；`CharStr.m.ct:70` 在词边界下也 **0** | ✅ |
+| B J5′ 可验证性 | “不含 `malloc\|String_\|str_concat`”可直接 grep；分段形状由新增夹具固定、期望行在卡内贴出——**期望行目前尚未贴出**，属交付时回填项（见 §6.7.3） | ✅（附回填义务） |
+| C F2 / F3 口径 | S1#1′、S1#5、S3 三处一致：`format_into` 零分配主测、`.format().fprintln(out)` 对照；`format()` 不再被写成 `format_into` 的转调 | ✅ |
+| D `String.h.ct` 6 处 | 实测 `:249` / `:254` / `:261` 三个定义 + `:15` / `:16` / `:259` 三处注释 = **6**；S2 计数行写“已排除”，分布行写“属被排除的自身文件”，不再自相矛盾 | ✅ |
+| E 可批准性 | 范围（`format` 唯一解析入口、`print` 透传、`format_into` 零分配、`Str`/`String` 纯写出、命名退场）明确；J1–J8 与 LANG-38 J1–J6 可机械验证；代价已登记（同改 `String.h.ct` → 一次 `p85`/`p88` 重钉、seed 两轮、goldens 25/25、一次 D1 dist 重出）；边界由所有者两次裁定 | ✅ |
+
+#### 6.7.3 非阻断注记（执行侧，不改判据）
+
+- **J5′ 的期望行须由 DEV 在交付时回填到卡内**（当前只有判据、没有具体期望行）；回填后 J5′ 才具备
+  “照着 grep 对答案”的形态。
+- **LANG-38 J1 的搜索域建议限定到 tracked 源**：本机实测其字面命令 `grep -rnE … .` 会扫进 `.temp/`
+  （14,896 条噪声）；真实源码 `lib` 5 + `selfhost` 3 + `test` 100 + `examples` 6 + `docs` 1 = 115 行。
+  另：**本机 `git grep` 不支持 `\b`**（同一模式实测 0 命中，会造成假绿），J1 必须用卡中写的 plain
+  `grep -rnE`，不可换成 `git grep`。
+
+#### 6.7.4 批准范围与后续
+
+- 只批准任务与判据（S0 职责表、S1 交付含 `format_into`、S2 迁移、S3 夹具、J1–J8、§5 顺序）；
+  不代笔实现、不代 ARCH 定 `.format()` / `.format_into()` / `fprint` / `fprintln` 的签名与 ABI、不代 REV 复核。
+- `状态` 保持 `open`；与 LANG-38 落在同一棵最终树后再重钉 `p85` / `p88`、seed 两轮、重出 D1 dist。
