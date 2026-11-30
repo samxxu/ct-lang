@@ -103,6 +103,62 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 1b. the three call paths: free function, trait method, inherent method.
+# ---------------------------------------------------------------------------
+mkdir -p "$work/paths"
+cat >"$work/paths/prog.ct" <<'CT'
+trait Sink { void put(String s); }
+struct S { int x; } use Sink;
+impl Sink for S { void put(String s) { printf("trait=%d\n", s.len()); } }
+struct B { int x; }
+impl B { void put(String s) { printf("inh=%d\n", s.len()); } }
+void take(String s) { printf("free=%d\n", s.len()); }
+int main(void)
+{
+    String s = "hi".to_string();
+    Str bang = "!";
+    Str bang2 = "!!";
+    Str bang3 = "!!!";
+    struct S t = { .x = 0 };
+    struct B b = { .x = 0 };
+    take(s.concat(bang));
+    t.put(s.concat(bang2));
+    b.put(s.concat(bang3));
+    printf("live=%d\n", ct_str_live_count());
+    s.release();
+    return 0;
+}
+CT
+cat >"$work/paths.exp" <<'OUT'
+free=3
+trait=4
+inh=5
+live=1
+OUT
+rm -rf .ctbuild
+if build paths "$work/paths"; then
+    run paths "$work/paths.bin" "$work/paths.exp"
+else
+    bad "paths build" "$(head -3 "$work/paths.build" | tr '\n' ' ')"
+fi
+if emit pathsc "$work/paths" "--ir=off" && [ -f "$work/pathsc/prog.c" ]; then
+    n=$(grep -c '_ct_argtmp' "$work/pathsc/prog.c" || true)
+    if [ "$n" -ge 3 ]; then
+        ok "paths emit (free / trait / inherent all materialised)"
+    else
+        bad "paths emit" "only $n argument temporary occurrence(s); the inherent path is missing"
+    fi
+else
+    bad "paths emit" "$(head -2 "$work/pathsc.emit" | tr '\n' ' ')"
+fi
+if emit pathslir "$work/paths" "--ir=on" \
+   && diff -r -q "$work/pathsc" "$work/pathslir" >/dev/null 2>&1; then
+    ok "J4 paths (AST and LIR C identical)"
+else
+    bad "J4 paths" "the two paths differ"
+fi
+
+# ---------------------------------------------------------------------------
 # 2. J2: named / field / global actuals are untouched.
 # ---------------------------------------------------------------------------
 mkdir -p "$work/j2"
