@@ -1487,7 +1487,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
     prev = -1;
     cur = args;
     k = 0;
-    while (cur > 0 && k < np) {
+    while (cur > 0 && k < np && k < 16) {
         int nxt = self->arena->nodes[cur].next;
         const char *ft = fts[k];
         int ann = anns[k];

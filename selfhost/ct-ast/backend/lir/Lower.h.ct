@@ -343,6 +343,7 @@ pub struct Lower {
     const char *sb_prefix[64];
     int sb_own[64];     /* 0 = a borrowed view: no scope release */
     int sb_notail[64];  /* 1 = an impl-method parameter: the emitter releases it */
+    int sb_param[64];   /* LANG-42: 1 = a by-value owning parameter */
     int sb_n;
     int expr_depth;     /* lw_expr recursion guard (a malformed/cyclic row) */
     int hoist_depth;    /* lw_hoist_scan recursion guard */
@@ -2861,6 +2862,7 @@ static int lw_sb_add2(struct Lower *w, const char *name, int block, int kind,
     w->sb_prefix[w->sb_n] = runtime::text::ct_intern(prefix ? prefix : "String");
     w->sb_own[w->sb_n] = own;
     w->sb_notail[w->sb_n] = notail;
+    w->sb_param[w->sb_n] = 0;
     w->sb_n++;
     return 0;
 }
@@ -4144,6 +4146,14 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
                         b->ret_retain = need_retain;
                         b->ret_pfx = ret_pfx;
                     }
+                    /* LANG-42 (D34-8 档2): every owner that is not moved out
+                       is released here, on the return edge, so the release
+                       prints after the `__ct_sretN` write and before the
+                       `return`. A view return releases its owner too: a local
+                       owner dies with the frame (SH-106 lints that escape),
+                       and a by-value parameter's caller reference keeps the
+                       view alive. The old view skip left the release to the
+                       block tail, i.e. after the return (unreachable). */
                     for (q = w->sb_n - 1; q >= 0; q--) {
                         int rsid;
                         int view_ret = lw_spelling_view(rsp)
@@ -4151,7 +4161,14 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
                             && lw_lir_mentions(w, b->ret_expr,
                                                w->sb_name[q]);
                         if (q == moved || !w->sb_own[q]) continue;
-                        if (view_ret) continue;
+                        /* LANG-42: a local owner the returned view still names
+                           is the buffer the view borrows; releasing it here
+                           would hand the caller a dangling view. Keep the leak
+                           (SH-106 lints that escape). A *parameter* is only
+                           this frame's retained reference -- the caller's
+                           reference keeps the buffer alive -- so it is
+                           released on the return edge like every other owner. */
+                        if (view_ret && !w->sb_param[q]) continue;
                         if (!lw_block_within(w, block, w->sb_block[q])) continue;
                         rsid = lw_sb_release_stmt(w, q, 1, 0);
                         if (rsid <= 0) return 0;
@@ -4692,6 +4709,10 @@ static int lw_sb_tail(struct Lower *w, int blk)
 {
     int q;
 
+    /* LANG-42: a block that ends in `return` already added its releases to the
+       return edge (see the TS_RETURN lowering), where they print before the
+       return. Adding them to the tail would print dead code after it. */
+    if (w->l->blocks[blk - 1].term == LT_RETURN) return 0;
     for (q = w->sb_n - 1; q >= 0; q--) {
         int rsid;
         if (w->sb_block[q] != blk || !w->sb_own[q] || w->sb_notail[q]) continue;
@@ -4821,6 +4842,7 @@ static int lw_lower_func(struct Lower *w, int decl)
                 w->hard = 1;
                 return 0;
             }
+            w->sb_param[w->sb_n - 1] = 1;
             w->l->stmts[rsid - 1].name = w->sb_name[w->sb_n - 1];
             w->l->stmts[rsid - 1].retain_pfx = w->p_prefix[i];
             /* An impl method's prologue is printed by the emitter, which

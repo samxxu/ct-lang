@@ -55,6 +55,7 @@ import backend::lir::LModule::LModulePlan as LModulePlan;
 #define LPS_MAPDEF     27
 #define LPS_UNITINIT   29
 /* the node kinds these writers filter on (mirror of Emitter.h.ct / Arena) */
+#define N_RET     5
 #define N_VAR     10
 #define N_STRUCT  20
 #define N_GLOBAL  22
@@ -139,7 +140,7 @@ pub int inst_layout_closure(struct Emitter *self, int ii, int depth);
 pub int inst_visible_in_unit(struct Emitter *self, int ii);
 pub int preemit_adt_payload(struct Emitter *self, int adi);
 pub int preemit_insts_for(struct Emitter *self, const char *type);
-pub int sb_end_body(struct Emitter *self, int ind);
+pub int sb_end_body(struct Emitter *self, int ind, int last);
 pub int shell_owned_here(struct Emitter *self, int ii);
 pub int shell_preemit(struct Emitter *self, int ii, int depth);
 pub int type_layout_closure(struct Emitter *self, const char *type, int depth);
@@ -681,6 +682,7 @@ impl EmitDecl for Emitter {
                 {
                     (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
                     int printed = 0;
+                    int last = 0;
                     if (body_hook) {
                         /* D-034 (I2): the seam key is the emitted symbol, so
                            a duplicate trait name carries its slot suffix here
@@ -698,6 +700,7 @@ impl EmitDecl for Emitter {
                     if (!printed) {
                         k = self->arena->nodes[body].a;
                         while (k >= 0) {
+                            last = k;
                             if (self->emit_node(k, 1) != 0) {
                                 self->sym->self_mode = 0;
                                 return -1;
@@ -705,8 +708,8 @@ impl EmitDecl for Emitter {
                             k = self->arena->nodes[k].next;
                         }
                     }
+                    sb_end_body(self, 1, last);
                 }
-                sb_end_body(self, 1);
                 self->sym->self_mode = 0;
                 fputs("}\n\n", self->out);
             }
@@ -859,6 +862,7 @@ impl EmitDecl for Emitter {
                 {
                     (const char *, void *, int, int, int *, int) => int body_hook = g_body_hook;
                     int printed = 0;
+                    int last = 0;
                     if (body_hook) {
                         const char *key = tool::sh::ct_scratch_fmt("%s_%s%s", tag,
                                 self->arena->nodes[m].text2, suf);
@@ -871,6 +875,7 @@ impl EmitDecl for Emitter {
                     if (!printed) {
                         k = self->arena->nodes[body].a;
                         while (k >= 0) {
+                            last = k;
                             if (self->emit_node(k, 1) != 0) {
                                 self->sym->self_mode = 0;
                                 return -1;
@@ -878,8 +883,8 @@ impl EmitDecl for Emitter {
                             k = self->arena->nodes[k].next;
                         }
                     }
+                    sb_end_body(self, 1, last);
                 }
-                sb_end_body(self, 1);
                 self->sym->self_mode = 0;
                 fputs("}\n\n", self->out);
             }
@@ -1582,7 +1587,7 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
 pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti, int mi, int at)
 {
     struct MethodSig *sig;
-    int p, k, ai;
+    int p, k, ai, last;
     const char *uname;
     const char *fld;
     const char *msg;
@@ -1662,14 +1667,16 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     e->cur_ret = runtime::text::ct_intern(sig->ret);
     if (!e->cur_ret) return e->fail("out of memory");
     k = e->arena->nodes[sig->body].a;
+    last = 0;
     while (k >= 0) {
+        last = k;
         if (e->emit_node(k, 1) != 0) {
             e->sym->self_mode = 0;
             return -1;
         }
         k = e->arena->nodes[k].next;
     }
-    sb_end_body(e, 1);
+    sb_end_body(e, 1, last);
     e->sym->self_mode = 0;
     fputs("}\n\n", e->out);
     return 0;
@@ -1954,10 +1961,16 @@ pub int preemit_insts_for(struct Emitter *self, const char *type)
 }
 
 /* Release every binding in scope before a `return` (or at the body's end). */
-pub int sb_end_body(struct Emitter *self, int ind)
+pub int sb_end_body(struct Emitter *self, int ind, int last)
 {
     int r;
-    r = sb_release_from(self, 0, -1, ind);
+    /* LANG-42: a body whose last top-level statement is an unconditional
+       `return` has already released every live owner at that exit (the
+       release now prints before the return). Releasing again here would be
+       dead code after the return -- and a `view` return would read as one more
+       release after the value left. Reset the bookkeeping either way. */
+    if (last > 0 && self->arena->nodes[last].kind == N_RET) r = 0;
+    else r = sb_release_from(self, 0, -1, ind);
     g_sb.n = 0;
     g_sb.ln = 0;
     g_sb.nblk = 0;

@@ -1256,7 +1256,7 @@ pub int emit_unit_body(struct Emitter *self, int u)
 
 static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, int header)
 {
-    int k, nimpls, ninsts, ntmpls, body, tmpl;
+    int k, nimpls, ninsts, ntmpls, body, tmpl, last;
     const char *iname;
     const char *cname;
     const char *cuse;
@@ -1403,12 +1403,15 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
        ends, so a later function or unit keeps the user alias guard. */
     self->cbody = strncmp(iname, "Vec_", 4) == 0
                   || strncmp(iname, "Map_", 4) == 0;
-    for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next)
+    last = 0;
+    for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next) {
+        last = k;
         if (self->emit_node(k, 1) != 0) {
             self->sym->self_mode = 0;
             return -1;
         }
-    sb_end_body(self, 1);
+    }
+    sb_end_body(self, 1, last);
     self->sym->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;

@@ -3316,11 +3316,20 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
     }
     fputs("{\n", self->out);
     if (funcbody) sb_retain_params(self, ind + 1);
-    for (c = self->arena->nodes[n].a; c >= 0; c = self->arena->nodes[c].next)
-        if (self->emit_node(c, ind + 1) != 0) return -1;
-    /* SH-102: release the owning string handles declared in this block
-       unless a return already moved them out (that path has left) */
-    sb_release_from(self, save_sb, -1, ind + 1);
+    {
+        int last = 0;
+        for (c = self->arena->nodes[n].a; c >= 0; c = self->arena->nodes[c].next) {
+            last = c;
+            if (self->emit_node(c, ind + 1) != 0) return -1;
+        }
+        /* SH-102: release the owning string handles declared in this block
+           unless a return already moved them out (that path has left). LANG-42:
+           a block whose last statement is an unconditional `return` has
+           already released every live owner on the return edge, so the closing
+           brace must not print a second (dead) release. */
+        if (!(last > 0 && self->arena->nodes[last].kind == N_RET))
+            sb_release_from(self, save_sb, -1, ind + 1);
+    }
     if (g_sb.nblk > 0) g_sb.nblk--;
     g_sb.n = save_sb;
     g_sb.ln = save_l;
@@ -4361,8 +4370,12 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
         }
     }
     /* SH-102: every other owning string handle in scope is released
-       before the frame dies; the moved one left with the value, and a
-       view return leaves the handles it still names alive. */
+       before the frame dies. LANG-42 (D34-8 档2): the release now runs *before*
+       the `return`, after the value was materialised into `__ct_sretN` /
+       `__ct_retN`; previously it sat after the return (unreachable). A view
+       return releases its owner too -- a local owner's lifetime ends with the
+       frame (that escape is exactly what SH-106 lints), and a by-value
+       parameter keeps its caller's reference alive, so the view stays valid. */
     if (g_sb.n > 0)
         sb_ret_release(self, self->arena->nodes[n].a,
                        (!srk && sb_view_ret(self->cur_ret)), smove, ind);
@@ -6196,7 +6209,15 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
     const char *pfx;
     for (i = g_sb.n - 1; i >= 0; i--) {
         if (i == skip || !g_sb.own[i]) continue;
-        if (view && sb_ret_mentions(self, expr, g_sb.name[i])) continue;
+        /* LANG-42: an owner the returned view still names is a local whose
+           buffer the view borrows; releasing it here would leave the caller
+           with a dangling view. Keep the leak (the view's lifetime contract is
+           the caller's, and SH-106 lints the escape) -- but a *parameter* is
+           only this frame's retained reference: the caller's reference keeps
+           the buffer alive, so its release moves before the return like every
+           other owner. */
+        if (view && !g_sb.lparam[i]
+            && sb_ret_mentions(self, expr, g_sb.name[i])) continue;
         pfx = sb_life_prefix_text(self, g_sb.type[i]);
         if (!pfx) continue;
         self->emit_indent(ind);
