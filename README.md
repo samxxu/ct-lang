@@ -6,7 +6,10 @@
 > **A modern way to write C.**
 
 Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? 写 `.ct` 源文件，
-再编译成可读的普通 C；保留 C ABI，可从一个文件渐进接入。
+再编译成可读的普通 C：vtable、retain/release 与错误传播等样板由编译器生成，产物人能通读、
+能直接交给系统 `cc` 编译，也能与既有 C 库对接。它保留 C ABI 与类型布局——Ct 结构体可直接
+传给 C 函数，C 库也能被 `.ct` 直接调用——因此可从单个文件渐进接入，无需重写整个项目。
+它不是 C 超集：C 核心直通，但不承诺完整 C 语言，边界见 §8。
 
 <!-- ct-compat: not-c-superset claim=v1.0-not-c-superset spec=1.2 -->
 

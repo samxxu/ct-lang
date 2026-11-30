@@ -6,6 +6,14 @@
 > Informative English mirror of [README.md](README.md). **The Chinese text is normative**: if the two
 > disagree, the Chinese version wins. AI agents should read the Chinese original.
 
+Ct lets you write `.ct` source files with traits / impl, generics, ADT / match, String / Str and
+Result / ?, and compiles them into readable, ordinary C: vtables, retain/release and error
+propagation are generated for you; the output is human-readable, compiles with the system `cc`,
+and links against existing C libraries. The C ABI and type layout are preserved — Ct structs can
+be passed straight to C functions and C libraries can be called from `.ct` — so adoption is
+incremental, one file at a time. Ct is not a C superset: the C core passes through, but the full C
+language is not promised; see §8.
+
 **Ct** is a **source-to-source compiler** that translates `.ct` files (C plus trait syntax) into
 readable, ordinary C with a stable naming contract, ready for the system C compiler or an existing C
 library. `ct build` runs the static type checker with `--check-level=error` by default and fails before
