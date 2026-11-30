@@ -121,7 +121,7 @@ int main(void)
 | # | 状态 | 证据 |
 | --- | --- | --- |
 | J1 | ✅ | 夹具 `test/ast/lang41_arg_temp.sh` `j1`：`take(s.concat("!".as_str()))` ×4 后 `after temps live=1`、`end live=0`；修复前同一夹具 `live=5` / `end=4`（每次 +1） |
-| J2 | ✅ | `j2`：命名 / 字段 / 全局实参调用前后 live 均 2，生成 C 无 `_ct_argtmp`；三路径 `paths`：`free=3 / trait=4 / inh=5 / live=1`，三条都物化并释放 |
+| J2 | ✅ | `j2`：命名 / 字段 / 全局实参调用前后 live 均 2，生成 C 无 `_ct_argtmp`；L41-only 树与 baseline `93f54291` 的 `--emit-c --no-line` 树 `diff -r` 为空（逐字节不变，无二次 release）；三路径 `paths`：`free=3 / trait=4 / inh=5 / live=1`，三条都物化并释放 |
 | J3 | ✅ | `j1` 的 ASan 构建运行无报告；`CT_ARGTEMP_FAULT=1` 负例被 V5 以 `E-IR-105` 拒绝；`check-sanitizers` 见 J6 |
 | J4 | ✅ | `j1` / `j2` / `paths` 的 `--ir=off` 与 `--ir=on` 生成 C 树 `diff -r` 为空；`test/ir/run.sh` 13 checks OK（85 语料逐字节、TIR/LIR 负例） |
 | J5 | ✅ | 与 LANG-42 同一棵树；seed 两轮逐字节、goldens 25/25、`check-all` 见 J6 |
