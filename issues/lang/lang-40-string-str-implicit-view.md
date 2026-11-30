@@ -8,11 +8,12 @@
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29`；硬错实测于安装版 `ct v1.2.0` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
 | 依据 | [REQ-STRVIEW](../../docs/planning/requirements-pool.md)（实测硬错原文 + ARCH 评估结论）；[D34-8 评估报告 §4 第一行](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`battle/string-cast-1/verdict.md:29-33`（留口条件）；README §4.1 greeter 样例 |
-| 状态 | open |
-| 进度 | REQ 已立案（2026-11-30），ARCH 评估已签名（评估报告即签名基础）；待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估即签名基础）→ DEV → REV |
 | 交付窗口 | **v1.2.0（tag 前）**——批次 **B-B**（排期见 [s10 收口 §13](../../docs/phases/v1-PH-2/s10-closeout.md)）；评估报告 §4 的「v1.3 首批」窗口建议已被所有者 2026-11-30 裁定取代 |
 | 关联 | [LANG-41](lang-41-arg-temp-owner-release.md)（分配方向的门，不在本卡）；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md)；spec §4.70（`String` 引用计数与 `Str` 借用边界） |
+| 处置证据 | DEV 2026-11-30（分支 `issue/lang40`；最终链在本分支 `issue/lang4044edit`，HEAD `db7fe50d`）：红 `d4fbddf7`（父 `7b0e3542`）→ 实现 `6b70a948` → README/snippet `acd4679c` → seed/p88 `a76a73af` → 处置 `93f54291`；与源分支逐提交等价（REV [报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §8.3 的 `git range-diff` 全 `=`）。REV 2026-12-01（基线 `6bc5d643`，报告 `db7fe50d`）判 **J1–J7 verified**（§2 / §7）；夹具 `lang40_strview` 18/18，基线 `7b0e3542` 复跑 8 项红。门禁：`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)`。EDITOR 2026-12-01 签收（非作者，见 §6）。 |
 
 ## 1 问题
 
@@ -195,6 +196,46 @@ log(String_as_str(&jerry), "Tail");     /* 变参尾实参不动 */
   收口批；本批已完成 seed 两轮重钉与 p88 `emitted_after` 校准，goldens
   25/25 无需重 bless，`p85` 语料 sha 未动。
 
-## 6 处置签收（EDITOR，非作者）
+## 6 处置签收（EDITOR，2026-12-01，非作者）
 
-> 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
+> 依据 [REV 报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §2 / §7 / §9。本段只落
+> `状态` / `进度` / `处置证据` 与本段；不改 §1–§5 的判据、范围与 DEV 记录，不改源码 /
+> `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（独立构建 + 逐卡
+> 红证复跑 + 逐条对照），本段不替代复核。
+
+### 6.1 最终链
+
+| 环节 | 提交 / 报告 |
+| --- | --- |
+| 红（父 `7b0e3542`） | `d4fbddf7` `test(ast): LANG-40 红` |
+| 实现 | `6b70a948` `fix(selfhost): LANG-40 实参位 String/字面量 -> Str 隐式零拷贝视图` |
+| README / snippet | `acd4679c` |
+| seed / p88 pin | `a76a73af` |
+| DEV 处置 | `93f54291` |
+| REV | [2026-12-01-lang40-44-rev.md](../../docs/reviews/2026-12-01-lang40-44-rev.md)（`db7fe50d`） |
+| 复核结论 | J1–J7 verified；`lang40_strview: 18 checks, 0 failed` |
+
+> 卡 §5.5 的 `db6dc58b` / `59258a84` / `f319f78c` / `865715d8` 是 rebase 前口径；本分支
+> 最终链见上表，REV §8.3 的 `git range-diff` 对三批逐提交全部为 `=`。
+
+### 6.2 判据与门禁
+
+| 项 | 结果 |
+| --- | --- |
+| J1 / J2 | ✅ `p.greet(jerry)` / `p.greet("Jerry")` → `Hello, Jerry! I am Tom`；生成 C `String_as_str(&jerry)` / 编译期 `(struct Str){…}` |
+| J3 / J4 / J5 | ✅ 零拷贝（调用点 0 处 `ct_str_alloc`）、显式 `.as_str()` 逐字节相同、五条负例仍硬错 |
+| J6 | ✅ README §4.1 与 `docs/snippets/README/0.1_greeter.ct` 均为 `p.greet(jerry);` |
+| J7 门禁 | ✅ `check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK |
+
+边界沿用 §5.1 / §5.6：`ref` / `out` 槽、变参尾、表达式临时量与 `U16` 不经此路；
+超过 16 个形参与非泛型 inherent 方法实参位是既有缺口，不在本卡范围。
+
+### 6.3 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-12-01） |
+| 依据 | REV §2 / §7 / §9：J1–J7 verified，§9 建议 `verified` |
+| 签收人 | EDITOR（非作者，2026-12-01） |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；D1 dist 待最终树由 DEV 重出 |
+| 再复核触发 | ①`Expr.h.ct` 实参走查区再变；②`test/ast/lang40_strview.sh` 再变；③`bind_outconv_rewrite` 的 16 形参上界调整 |

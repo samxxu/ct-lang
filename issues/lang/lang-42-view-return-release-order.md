@@ -8,11 +8,12 @@
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
 | 依据 | [D34-8 评估报告 §1(g)②、§3 档2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md):178-181（同事实记录）；spec:3279-3285（视图逃逸 lint 口径） |
-| 状态 | open |
-| 进度 | REQ 已立案（2026-11-30），路线已由 ARCH 评估（评估报告即签名基础）；待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-41 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
 | 交付窗口 | **v1.2.0（tag 前）**——批次 **B-C**（与 LANG-41 同批硬约束）；评估报告 §4 的「v1.3 后段～v2」窗口建议已被所有者 2026-11-30 裁定取代 |
 | 关联 | **同批硬约束 [LANG-41](lang-41-arg-temp-owner-release.md)**；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md)（探针扩展）；[REQ-AUTODROP](../../docs/planning/requirements-pool.md) |
+| 处置证据 | DEV 2026-11-30（分支 `issue/lang4142`；最终链在本分支 `issue/lang4044edit`，HEAD `db7fe50d`）：红 `46c033f5`（父 `ef60683d`）→ 实现 `12fe2e0b` → 同批 seed/pin `ed65cc0e` → 处置 `62574e34`；与源分支逐提交等价（REV [报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §8.3 的 `git range-diff` 全 `=`）。REV 2026-12-01（基线 `6bc5d643`，报告 `db7fe50d`）判 **J1–J6 verified**（§4 / §7）；夹具 `lang42_release_order` 7/7，基线 `ef60683d` 复跑 3 checks / 4 failed；`p106_str_escape: OK (28/28)`、goldens 25/25 不变（无需重 bless）。门禁：`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)`。EDITOR 2026-12-01 签收（非作者，见 §6）。 |
 
 ## 1 问题
 
@@ -146,6 +147,43 @@ lang42_release_order: 7 checks, 0 failed
 - D-013 / D-015、版本号、tag 未动；未 push；D1 dist 与 p85/p88 最终树
   重钉按 s10 §13 留 v1.2 收口批。
 
-## 6 签收（留空）
+## 6 处置签收（EDITOR，2026-12-01，非作者）
 
-> 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
+> 依据 [REV 报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §4 / §7 / §9。本段只落
+> `状态` / `进度` / `处置证据` 与本段；不改 §1–§5 的判据、范围与 DEV 记录，不改源码 /
+> `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（独立构建 + 逐卡
+> 红证复跑 + 逐条对照），本段不替代复核。
+
+### 6.1 最终链
+
+| 环节 | 提交 / 报告 |
+| --- | --- |
+| 红（父 `ef60683d`） | `46c033f5` `test(ast): LANG-42 红` |
+| 实现 | `12fe2e0b` `fix(selfhost): LANG-42 返回借用视图的 owner release 移到 return 前` |
+| seed / pin | `ed65cc0e`（LANG-41/42 同批） |
+| DEV 处置 | `62574e34` |
+| REV | [2026-12-01-lang40-44-rev.md](../../docs/reviews/2026-12-01-lang40-44-rev.md)（`db7fe50d`） |
+| 复核结论 | J1–J6 verified；`lang42_release_order: 7 checks, 0 failed` |
+
+> 卡 §5.4 的 `b3103a98` / `867dc696` / `4ac94e10` / `5ba98feb` 是 rebase 前口径；
+> 本分支最终链见上表，REV §8.3 的 `git range-diff` 对三批逐提交全部为 `=`。
+
+### 6.2 判据与门禁
+
+| 项 | 结果 |
+| --- | --- |
+| J1 | ✅ `__ct_sretN` 写入行 < owner `release` 行 < `return __ct_sretN;` 行；每个 owner 只释放一次；AST/LIR 同形 |
+| J2 | ✅ 运行输出 `h w / h / h`；ASan/UBSan 无报告；`p80_methods` 恢复绿 |
+| J3 | ✅ `check-goldens-ast: 25/25` **不变**（本卡只删/移死 release，无需重 bless；s10 C26 的「golden 全量重钉」是保守措辞，REV §8.3 观察 3 同口径） |
+| J4 | ✅ `p106_str_escape: OK`（28 个 ok 行），lint 行为不变 |
+| J5 / J6 | ✅ 与 LANG-41 同树；`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)` |
+
+### 6.3 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-12-01） |
+| 依据 | REV §4 / §7 / §9：J1–J6 verified，§9 建议 `verified` |
+| 签收人 | EDITOR（非作者，2026-12-01） |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；D1 dist 待最终树由 DEV 重出 |
+| 再复核触发 | ①`em_node_ret` / `sb_end_body` / LIR return 边再变；②`test/ast/lang42_release_order.sh` 或 `p106_str_escape.sh` 再变；③SH-106 lint 口径再变 |

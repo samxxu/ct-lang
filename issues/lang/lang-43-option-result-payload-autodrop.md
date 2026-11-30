@@ -8,11 +8,12 @@
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
 | 依据 | [D34-8 评估报告 §1(e) 残余、§3 档3](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；**[P36 评估](../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)（前置 P0 ✅）**；D34-8（[v0-PH-34 卡](../../docs/phases/v0-PH-34/card.md)「`own` payload 的自动释放推迟到 P36」）；spec:2668 |
-| 状态 | open |
-| 进度 | REQ 已立案（2026-11-30）；**前置 P0（P36）✅ 已评估：规模 M、泛型 Drop 轴已交付、留 v1.2**；待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；**J2–J5 verified、J1 机制 verified，J1 字面形态登记 U1 并补 spec 例外（判据口径，不是行为回归）**；证据见下行「处置证据」、§5.8 与 §6 |
 | 负责人 | ARCH（✅ P0）→ DEV → REV |
 | 交付窗口 | **v1.2.0（tag 前）**——批次 **B-D**（与 LANG-44 同批）；评估报告 §4 的「v2」窗口建议已被所有者 2026-11-30 裁定取代 |
 | 关联 | [LANG-44](lang-44-local-container-autodrop.md)（同批 B-D）；[LANG-41](lang-41-arg-temp-owner-release.md)/[LANG-42](lang-42-view-return-release-order.md)（临时量-逃逸基础设施先行）；[REQ-AUTODROP](../../docs/planning/requirements-pool.md) |
+| 处置证据 | DEV 2026-11-30（分支 `issue/lang4344`；最终链在本分支 `issue/lang4044edit`，HEAD `db7fe50d`）：红 `9f73196d`（父 `db766692`）→ 实现 `62386367` → 同批收口 `23b6fe85` → seed/pin `25f1bd74` → 容器载荷保守漏放 `835d59c0` → seed `a345f189` → 处置 `6bc5d643`；与源分支逐提交等价（REV [报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §8.3 的 `git range-diff` 全 `=`）。REV 2026-12-01（基线 `6bc5d643`，报告 `db7fe50d`）判 **J2–J5 verified、J1 机制 verified（字面形态见 §8 U1）**；夹具 `lang43_payload_drop` 8/8，基线 `db766692` 复跑 3 checks / 5 failed。**U1 已登记**（§5.8 / §6.3）：卡面 J1 字面 `{1, s.to_string()}` 编译失败属既有前端限制，安全形态由 J1 夹具覆盖，spec §4.51 已补例外；**不声称该字面形态已修**。门禁：`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)`。EDITOR 2026-12-01 签收（非作者，见 §6）。 |
 
 ## 1 问题
 
@@ -99,7 +100,7 @@ exit=1
 
 | # | 结果 | 证据 |
 | --- | --- | --- |
-| J1 | ✅ | `lang43_payload_drop.sh j1`：`base 0 / inner 2 / after 0`；块尾 `Option_String_release(&a)`、`Result_String_int_release(&r)` |
+| J1 | ✅（机制） / ⚠️（字面形态，U1） | **机制**：`lang43_payload_drop.sh j1`（`none()` + `o.value = …` 字段写入）`base 0 / inner 2 / after 0`；块尾 `Option_String_release(&a)`、`Result_String_int_release(&r)`。**卡面字面 `{1, s.to_string()}` 不可编译**（既有前端限制，非本卡回归），可编译的 `{1, x}` 形态按 §5.7 保守漏放；见 §5.8 U1，**不以此判据声称字面形态已修** |
 | J2 | ✅ | `j2`：`probe 7 / after clear / end` 各一行；`clear()` 释放后块尾不再释放（`has` 已置 0） |
 | J3 | ✅ | `J3 explicit Drop host`：`Host_Drop_drop` 内 `explicit_rel=1 explicit_cascade=0`；`GlueHost_Drop_drop` 内 `glue_cascade=1 glue_rel=0` |
 | J4 | ✅ | `j4`：`v=kept live=1 / live=0`；`Option_String_unwrap` 内含 `String_retain`；ASan/UBSan 无报告 |
@@ -173,7 +174,64 @@ test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
   自动释放（`948e006d`），String / 用户 ADT 载荷仍 retain（J4）。
 - 与 D-013 / D-015 无冲突；未动版本号、tag；未 push。
 
-## 6 签收（留空）
+### 5.8 U1 登记：J1 字面形态不是可执行判据（REV 2026-12-01）
 
+| 项 | 事实 | 证据 |
+| --- | --- | --- |
+| 卡面字面 | `Option<String> o = {1, s.to_string()};` 在修复前 `db766692` 与 HEAD 都编译失败：`error: member reference base type 'char *' is not a structure or union` | REV §8.1 U1；探针 `.temp/rev/probes/l43_literal.ct` |
+| 性质 | 聚合初始化里的**方法调用载荷**不经前端改写，是**先于本卡**的既有前端边界；**不是行为回归** | 基线树复跑同错（REV §8.1） |
+| 可编译近邻 | `Option<String> o = {1, x};` / `Result<String,int> r = {1, x, 0};` 可编译，但按 §5.7 保守**不自动释放**（实测 `inner 1 / after 1`：漏放、无二次释放、无 UAF） | REV §8.1 探针 |
+| J1 覆盖 | 机制由夹具的安全形态 `none()` + `o.value = …` 字段写入覆盖：`base 0 / inner 2 / after 0` | `test/ast/lang43_payload_drop.sh` j1 |
+| 处置 | ①本卡 J1 按「值载荷在出口释放」的**机制**判据计 verified；②卡面字面形态**保持未修**，不登记为已修；③spec §4.51 补一句例外（非零字面量聚合初始化保守漏放、方法调用载荷的既有前端边界）；④J1 措辞改写归 REQ（本卡不改 §3 判据） | 本段 / §6.3 / spec §4.51 |
 
-> 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
+## 6 处置签收（EDITOR，2026-12-01，非作者）
+
+> 依据 [REV 报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §5 / §7 / §8.1 / §9。
+> 本段只落 `状态` / `进度` / `处置证据`、§5.3 的 J1 注记、§5.8 与本段；不改 §1–§4 的判据、
+> 范围与 DEV 记录，不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。
+> 结论归 REV（独立构建 + 逐卡红证复跑 + 逐条对照），本段不替代复核。
+
+### 6.1 最终链
+
+| 环节 | 提交 / 报告 |
+| --- | --- |
+| 红（父 `db766692`） | `9f73196d` `test(ast): LANG-43 红` |
+| 实现 | `62386367` `fix(selfhost): LANG-43 Option/Result 值载荷作用域释放` |
+| 同批收口修正 | `23b6fe85`（LANG-43/44；range 声明、set 移动、LIR 出口） |
+| seed / pin | `25f1bd74`（LANG-43/44 同批） |
+| 容器载荷保守漏放 | `835d59c0` → seed `a345f189` |
+| DEV 处置 | `6bc5d643` |
+| REV | [2026-12-01-lang40-44-rev.md](../../docs/reviews/2026-12-01-lang40-44-rev.md)（`db7fe50d`） |
+| 复核结论 | J2–J5 verified、J1 机制 verified（字面形态见 U1）；`lang43_payload_drop: 8 checks, 0 failed` |
+
+> 卡 §5.6 的 `5eea5e18` / `1e923c2f` / `0783434a` / `a4e8a64d` / `948e006d` / `419a3d15`
+> 是 rebase 前口径；本分支最终链见上表，REV §8.3 的 `git range-diff` 对三批逐提交全部为 `=`。
+
+### 6.2 判据与门禁
+
+| 项 | 结果 |
+| --- | --- |
+| J1 | ✅ 机制（安全形态 `none()` + 字段写入：`base 0 / inner 2 / after 0`）；⚠️ 卡面字面 `{1, s.to_string()}` 不可编译，见 §5.8 U1，**不算已修** |
+| J2 | ✅ `probe 7 / after clear / end` 各一行；`clear(); clear(); release();` 无二次释放、无 abort |
+| J3 | ✅ `explicit_rel=1 explicit_cascade=0`；`glue_cascade=1 glue_rel=0` |
+| J4 | ✅ `Option_String_unwrap` 含 `String_retain`；`v=kept live=1 / live=0`；ASan/UBSan 无报告 |
+| J5 门禁 | ✅ `check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)` |
+
+### 6.3 U1 处置与 spec 例外
+
+| 项 | 落点 |
+| --- | --- |
+| U1 登记 | 本卡 §5.8（现象、性质、可编译近邻、J1 覆盖、处置五项） |
+| spec 例外 | [language-spec.md](../../docs/language-spec.md) §4.51「值载荷自动释放」段：非零字面量聚合初始化保守漏放；聚合初始化内的方法调用载荷不经前端改写，是既有前端边界 |
+| 未修声明 | 卡面 J1 字面 `{1, s.to_string()}` **仍未可编译**；本卡不把该形态登记为已修，行为面无回归、无 UAF/二次释放 |
+| 后续 | J1 措辞改写归 REQ；若要支持聚合初始化内的方法调用载荷，另立前端条目，不在本卡范围 |
+
+### 6.4 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-12-01；**条件 verified**：J2–J5 + J1 机制，U1 已登记并补 spec 例外） |
+| 依据 | REV §5 / §7 / §8.1 / §9：J2–J5 verified、J1 机制 verified；§9 明确「改完即可写 `verified`，代码本身可合入」 |
+| 签收人 | EDITOR（非作者，2026-12-01） |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；不改 §3 J1 措辞（归 REQ）；D1 dist 待最终树由 DEV 重出 |
+| 再复核触发 | ①前端能编译聚合初始化内的方法调用载荷时；②`Option` / `Result` 库方法或值-local 出口登记再变；③夹具 `lang43_payload_drop.sh` 再变；④spec §4.51 例外句被改 |

@@ -8,11 +8,12 @@
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29`；探针实测于安装版 `ct v1.2.0` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」；实测探针 `/private/tmp/d348_probe/t1.ct` |
 | 依据 | [D34-8 评估报告 §2](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)（技术路线）、§3 档1（判据草样）、§1(f)（实测复现）；`battle/string-cast-1/verdict.md:11` J-2；spec:682-683「漏放优于错放」 |
-| 状态 | open |
-| 进度 | REQ 已立案（2026-11-30），路线已由 ARCH 评估（评估报告即签名基础）；待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-42 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
 | 交付窗口 | **v1.2.0（tag 前）**——批次 **B-C**（与 LANG-42 同批）；评估报告 §4 的「v1.3」窗口建议已被所有者 2026-11-30 裁定取代 |
 | 关联 | **同批硬约束 [LANG-42](lang-42-view-return-release-order.md)**；[REQ-AUTODROP](../../docs/planning/requirements-pool.md)；D34-8（[v0-PH-34 卡](../../docs/phases/v0-PH-34/card.md)）；[LANG-40](lang-40-string-str-implicit-view.md)（分配方向后续） |
+| 处置证据 | DEV 2026-11-30（分支 `issue/lang4142`；最终链在本分支 `issue/lang4044edit`，HEAD `db7fe50d`）：红 `f2502bb1`（父 `93f54291`）→ 实现 `ef60683d` → trait/inherent 路红 `b9930169` → 修正 `079c8baa` → V5 负例红 `6677824b` → 修正 `10f9ab86` → seed/pin `ed65cc0e` / `632cfd08` → 处置 `d8451173` / `db766692`；与源分支逐提交等价（REV [报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §8.3 的 `git range-diff` 全 `=`）。REV 2026-12-01（基线 `6bc5d643`，报告 `db7fe50d`）判 **J1–J6 verified**（§3 / §7）；夹具 `lang41_arg_temp` 10/10，基线 `93f54291` 复跑 4 checks / 2 failed；AST/LIR 两路逐字节一致；ASan 绿，V5 负例 `E-IR-105` 可红。门禁：`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)`。EDITOR 2026-12-01 签收（非作者，见 §6）。 |
 
 ## 1 问题
 
@@ -187,6 +188,46 @@ for (i = 0; i < 4; i++) {
   `cap_grow` 探针此前会被新分支读到越界）。
 - D-013 / D-015、版本号、tag 未动；未 push。
 
-## 6 签收（留空）
+## 6 处置签收（EDITOR，2026-12-01，非作者）
 
-> 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
+> 依据 [REV 报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §3 / §7 / §9。本段只落
+> `状态` / `进度` / `处置证据` 与本段；不改 §1–§5 的判据、范围与 DEV 记录，不改源码 /
+> `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（独立构建 + 逐卡
+> 红证复跑 + 逐条对照），本段不替代复核。
+
+### 6.1 最终链
+
+| 环节 | 提交 / 报告 |
+| --- | --- |
+| 红（父 `93f54291`） | `f2502bb1` `test(ast): LANG-41 红` |
+| 实现 | `ef60683d` `fix(selfhost): LANG-41 实参位 owning 临时量调用后释放` |
+| trait / inherent 路红 → 修 | `b9930169` → `079c8baa` |
+| V5 负例红 → 修 | `6677824b` → `10f9ab86` |
+| seed / pin | `ed65cc0e`（LANG-41/42 同批）、`632cfd08`（V5） |
+| DEV 处置 | `d8451173`、`db766692`（补 J2 逐字节） |
+| REV | [2026-12-01-lang40-44-rev.md](../../docs/reviews/2026-12-01-lang40-44-rev.md)（`db7fe50d`） |
+| 复核结论 | J1–J6 verified；`lang41_arg_temp: 10 checks, 0 failed` |
+
+> 卡 §5.4 的 `8e8bf6ca` / `351297db` / `1a17049a` / `a1dff297` / `6042d736` / `36966ab4` /
+> `4ac94e10` / `5ba98feb` 是 rebase 前口径；本分支最终链见上表，REV §8.3 的
+> `git range-diff` 对三批逐提交全部为 `=`。
+
+### 6.2 判据与门禁
+
+| 项 | 结果 |
+| --- | --- |
+| J1 | ✅ `j1`：循环 4 次后 `after temps live=1 / end live=0`；修复前 `live=5 / end=4` |
+| J2 | ✅ 命名 / 字段 / 全局实参零误伤；L41-only 树与基线 `93f54291` 的 `--emit-c --no-line` 产物树 `diff -r` 为空 |
+| J3 | ✅ ASan 无报告；`CT_ARGTEMP_FAULT=1` 被 V5 以 `E-IR-105` 拒绝 |
+| J4 | ✅ `--ir=off` 与 `--ir=on` 产物树 `diff -r` 为空；`test/ir/run.sh` 13 checks OK |
+| J5 / J6 | ✅ 与 LANG-42 同树；`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)` |
+
+### 6.3 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-12-01） |
+| 依据 | REV §3 / §7 / §9：J1–J6 verified，§9 建议 `verified` |
+| 签收人 | EDITOR（非作者，2026-12-01） |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；D1 dist 待最终树由 DEV 重出 |
+| 再复核触发 | ①`argtemp` 边表 / `emit_argtemp` 再变；②V5 `lver_argtemp` 或 `E-IR-105` 再变；③夹具 `lang41_arg_temp.sh` 再变 |

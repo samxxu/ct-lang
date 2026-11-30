@@ -8,11 +8,12 @@
 | 版本 | 目标 **v1.2.0（tag 前）**；立案基线 HEAD `d357bf29` |
 | 锚点 | 2026-11-30，所有者裁定「**不要推到 v1.3，v1.2，全部搞定这些。请做排期**」 |
 | 依据 | [D34-8 评估报告 §1(c) 残余、§3 档4](../../docs/design/2026-11-30-d34-8-remaining-surface-arch-eval.md)；`Lower.h.ct:2393-2396`（「Container/Box value … `release()` 是源里的显式调用」）；spec:2676-2677（容器二次 `release` 是 abort）、spec:682-683（漏放优于错放） |
-| 状态 | open |
-| 进度 | REQ 已立案（2026-11-30），路线已由 ARCH 评估（评估报告即签名基础）；待 DEV |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → REV 复核 → EDITOR 签收 2026-12-01）；与 LANG-43 同树；证据见下行「处置证据」与 §6 |
 | 负责人 | ARCH（✅ 评估路线）→ DEV → REV |
 | 交付窗口 | **v1.2.0（tag 前）**——批次 **B-D**（与 LANG-43 同批）；评估报告 §4 的「v2」窗口建议已被所有者 2026-11-30 裁定取代 |
 | 关联 | [LANG-43](lang-43-option-result-payload-autodrop.md)（同批 B-D）；[LANG-41](lang-41-arg-temp-owner-release.md)/[LANG-42](lang-42-view-return-release-order.md)（临时量-逃逸基础设施先行）；[LANG-27](lang-27-container-cascade.md)（字段级联先例）；[REQ-AUTODROP](../../docs/planning/requirements-pool.md) |
+| 处置证据 | DEV 2026-11-30（分支 `issue/lang4344`；最终链在本分支 `issue/lang4044edit`，HEAD `db7fe50d`）：红 `e626896d`（父 `62386367`）→ 实现 `b8f6c30d` → 同批收口 `23b6fe85` → seed/pin `25f1bd74` → 原始句柄写入按转手处理 `edd6214d` → seed `8db32150` → 处置 `6bc5d643`；与源分支逐提交等价（REV [报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §8.3 的 `git range-diff` 全 `=`）。REV 2026-12-01（基线 `6bc5d643`，报告 `db7fe50d`）判 **J1–J5 verified**（§6 / §7）；夹具 `lang44_local_container` 8/8，两阶段重出 seed 的基线 `62386367` 复跑 4 checks / 4 failed（j1/j2/j3 + ASan SEGV）；LANG-27 夹具零回归。门禁：`check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)`。EDITOR 2026-12-01 签收（非作者，见 §6）。 |
 
 ## 1 问题
 
@@ -155,7 +156,53 @@ test/ast/p85_spike/p85_m0/p88_emit/p88_metrics -> 14/4/3/9 passed
   计数回到 0；`Vec<String>`/`Map<int,String>`/`Box<String>` 的 J1 计数见 5.3。
 - 未动 D-013 / D-015、版本号、tag；未 push。
 
-## 6 签收（留空）
+## 6 处置签收（EDITOR，2026-12-01，非作者）
 
+> 依据 [REV 报告](../../docs/reviews/2026-12-01-lang40-44-rev.md) §6 / §7 / §8.2 / §9。
+> 本段只落 `状态` / `进度` / `处置证据` 与本段；不改 §1–§5 的判据、范围与 DEV 记录，
+> 不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（独立构建 +
+> 逐卡红证复跑 + 逐条对照），本段不替代复核。
 
-> 待 REV 复核通过后由 EDITOR（非作者席位）填写；立案时本节为空。
+### 6.1 最终链
+
+| 环节 | 提交 / 报告 |
+| --- | --- |
+| 红（父 `62386367`） | `e626896d` `test(ast): LANG-44 红` |
+| 实现 | `b8f6c30d` `fix(selfhost): LANG-44 局部 Vec/Map/Box 句柄作用域释放` |
+| 同批收口修正 | `23b6fe85`（LANG-43/44；range 声明、set 移动、LIR 出口） |
+| seed / pin | `25f1bd74`（LANG-43/44 同批） |
+| 原始句柄写入口径 | `edd6214d` → seed `8db32150` |
+| DEV 处置 | `6bc5d643` |
+| REV | [2026-12-01-lang40-44-rev.md](../../docs/reviews/2026-12-01-lang40-44-rev.md)（`db7fe50d`） |
+| 复核结论 | J1–J5 verified；`lang44_local_container: 8 checks, 0 failed` |
+
+> 卡 §5.6 的 `c7e33651` / `5c10210c` / `0783434a` / `a4e8a64d` / `30bd51d2` / `c40f05c8`
+> 是 rebase 前口径；本分支最终链见上表，REV §8.3 的 `git range-diff` 对三批逐提交全部为 `=`。
+> REV §1 的 LANG-44 红基线为 `62386367`（两阶段重出 seed，避免用未含 LANG-43 的旧 seed 造成
+> `p27` 假红），与卡 §5.2 的 `1e923c2f`（rebase 前）等价。
+
+### 6.2 判据与门禁
+
+| 项 | 结果 |
+| --- | --- |
+| J1 | ✅ `base 0 / vec 2 len=2 / after vec 0 / map 1 len=1 / after map 0 / box 1 refs=1 / after box 0` |
+| J2 | ✅ `eat ok 0 / field ok 1 / explicit ok 0 / done 0`；`main` 内 `Vec_String_release(&v)` 只有显式块一次 |
+| J3 | ✅ `addr 1 / global 2 / leak ok 2`；`main` 内 `Vec_String_release(&v)` = 0，无 abort |
+| J4 | ✅ `J4 LANG-27 cascade suite unchanged`；`295_container_cascade` / `p80_methods` 均绿 |
+| J5 门禁 | ✅ `check-all: OK (8 hard gates green)`、`check-ast 1810 passed, 0 failed, 7 skipped`、fixpoint 2 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK、`check-sanitizers: OK (708 checks)` |
+
+### 6.3 非阻塞清理项（不改变 verified）
+
+REV §8.2 观察 2：`test/ast/lang44_local_container.sh:238-239` 的 `n_transfer` 与 `n_explicit`
+是同一表达式，后者无用；判据本身（只允许 1 次显式 release）仍有效。属夹具清理项，未在本轮
+改动（EDITOR 不改夹具），留 DEV 下次触碰该夹具时一并处理。
+
+### 6.4 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-12-01） |
+| 依据 | REV §6 / §7 / §9：J1–J5 verified，§9 建议 `verified` |
+| 签收人 | EDITOR（非作者，2026-12-01） |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；D1 dist 待最终树由 DEV 重出 |
+| 再复核触发 | ①值-local 容器 adrop 登记或转手判定再变；②`Stmt.h.ct` 借用位 / LIR 回退再变；③夹具 `lang44_local_container.sh` 再变 |

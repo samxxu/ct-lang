@@ -2674,7 +2674,10 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   引用**移入**载荷（调用方此后不得再释放该实参）；`ok` / `err` 工厂 retain 新载荷。
   宿主的 `Drop` 胶体对 `uses_drop` 字段无条件调用 `Drop_drop`，置零纪律保证 none / 已释放载荷安全。
   把值转手（赋给字段、按值传出、取地址、存全局、返回视图）的形态保守地**不自动释放**（漏放优于
-  错放，spec §682-683）；`unwrap` 的载荷副本由 D-013 retain。
+  错放，spec §682-683）；`unwrap` 的载荷副本由 D-013 retain。**非零字面量聚合初始化**
+  （`Option<String> o = { 1, x };` / `Result<String,int> r = { 1, x, 0 };`）保守地**不登记**自动释放
+  （可能别名，按漏放处理）；聚合初始化里直接写方法调用载荷（如 `{ 1, s.to_string() }`）不经前端
+  改写，是既有前端边界的编译期错误，安全形态是 `none()` + `o.value = …` 字段写入后再置 `has` / `ok`。
 - **`Map` 的键**：只接受 `int` / `long` / `char *` / `Str`，其他类型在类型实参处硬错（L29-8 / L47-1，
   文案列出四类键）。`int` / `long` 按键的字节比较，`char *` 走 `strcmp`（**借用**调用方指针），
   `Str` 按 `len` 加 `memcmp` 比较恰好 `len` 字节（内嵌 `\0` 不截断、不碰撞），并在 `put` 时
