@@ -387,11 +387,10 @@ C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
 C20 已闭（LANG-36 `verified`，REV5 `d792428f` + EDITOR 签收）；
 **C21（LANG-37）与 C22（LANG-38）均已交付并 `verified`（2026-11-30）**：实现 `b3e0eb05`、
 `lang38_concat` 夹具补回 `f3a539a1`；两轮 REV（[rev2](../../reviews/2026-11-30-lang37-38-rev2.md)）
-判 **LANG-38 verified、LANG-37 J1–J7 verified**；D1 曾从最终源码重出 `9c3db8e3…`（2,239,671 B）
-并在 podman linux/amd64 冒烟通过（记录 `4cd575ff`）；
-**其后 C23（LANG-39）经所有者裁定进 1.2 tag 前（“1.2 之前要把它给解决”），D1 转回 ⛔，
-须从含 LANG-39 的最终树重出**；
-C23 已闭、D1 已用 `9c3db8e3…` 重出；剩余为 **D3（所有者手工 annotated tag `v1.2.0` + release）**；
+判 **LANG-38 verified、LANG-37 J1–J7 verified**；
+C23（LANG-39）经所有者裁定进 1.2 tag 前并已 `verified`；D1 已从含 LANG-39 的最终树重出
+`9c3db8e3…`（2,239,671 B）并在 podman linux/amd64 冒烟通过；
+剩余为 **D3（所有者手工 annotated tag `v1.2.0` + release）**；
 B6（CI 首绿）为 🟡，不阻塞。
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
