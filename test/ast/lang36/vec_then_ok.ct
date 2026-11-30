@@ -8,7 +8,7 @@ struct N { String s; }
 N make(void)
 {
     N n = {};
-    n.s = str_dup("x");
+    n.s = "x".to_string();
     return n;
 }
 

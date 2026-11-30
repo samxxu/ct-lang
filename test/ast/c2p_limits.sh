@@ -960,7 +960,7 @@ cat >"$work/c2p8_adt_life.ct" <<CT
 enum Shape { $ad8v(String s), Empty() }
 int main(void)
 {
-    Shape x = Shape.$ad8v(str_dup("hi"));
+    Shape x = Shape.$ad8v("hi".to_string());
     return 0;
 }
 CT

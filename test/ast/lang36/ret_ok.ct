@@ -1,7 +1,7 @@
 struct N { String s; }
-N make(void) { N n = {}; n.s = str_dup("x"); return n; }
+N make(void) { N n = {}; n.s = "x".to_string(); return n; }
 N ret_call(void) { return make(); }
-N ret_local(void) { N n = {}; n.s = str_dup("x"); return n; }
+N ret_local(void) { N n = {}; n.s = "x".to_string(); return n; }
 N ret_copy(N a) { N n = {}; n.s = a.s.copy(); return n; }
 int main(void)
 {

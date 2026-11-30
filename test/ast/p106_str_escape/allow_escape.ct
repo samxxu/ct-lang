@@ -1,7 +1,7 @@
 /* SH-106 positive: the explicit same-line opt-out. */
 Str f(void)
 {
-    String s = str_dup("x");
+    String s = "x".to_string();
     return s.as_str(); /* ct: allow-escape */
 }
 int main(void)

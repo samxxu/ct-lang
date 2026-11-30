@@ -179,15 +179,25 @@ static const char *src_skip_ws_com(const char *p)
    parenthesised) literal, optional comments, `.`, optional comments, a method
    name, then `(`. This is the only shape `r2_plain_literal` / the template
    branch accept, so the pre-load scan must accept exactly the same one. */
+/* LANG-32 R2 / LANG-37: any literal-receiver method needs the `Str` view
+   (bit 1); `.format()` additionally needs the owning `String` half (bit 2),
+   because it allocates through the String unit. 0 = no receiver method. */
 static int src_recv_after(const char *p)
 {
+    const char *w;
+    size_t wn;
+
     p = src_skip_ws_com(p);
     if (*p != '.') return 0;
     p = src_skip_ws_com(p + 1);
     if (!src_id0(*p)) return 0;
+    w = p;
     while (src_idc(*p)) p++;
+    wn = (size_t)(p - w);
     p = src_skip_ws_com(p);
-    return *p == '(';
+    if (*p != '(') return 0;
+    if (wn == 6 && strncmp(w, "format", 6) == 0) return 3;
+    return 1;
 }
 
 /* LANG-32 R2 / D-035 D1 (REV F1): a string literal in *receiver* position.
@@ -209,6 +219,7 @@ static int src_has_str_recv(const char *s)
 {
     const char *p = s;
     int last = 0;
+    int hit = 0;
     int scall[16];
     int ssig[16];
     int slit[16];
@@ -235,7 +246,7 @@ static int src_has_str_recv(const char *s)
             while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; }
             if (*p) p++;
             if (sp) slit[sp - 1] = (++ssig[sp - 1] == 1) ? 1 : 0;
-            if (src_recv_after(p)) return 1;
+            hit |= src_recv_after(p);
             last = 1;
             continue;
         }
@@ -285,7 +296,7 @@ static int src_has_str_recv(const char *s)
                 sig = ssig[sp - 1];
                 sp--;
                 ok = (!call && lit && sig == 1);
-                if (ok && src_recv_after(p)) return 1;
+                if (ok) hit |= src_recv_after(p);
                 if (sp > 0) {
                     ssig[sp - 1]++;
                     slit[sp - 1] = ok ? 1 : 0;
@@ -304,7 +315,7 @@ static int src_has_str_recv(const char *s)
         p++;
         last = 0;
     }
-    return 0;
+    return hit;
 }
 
 /* PH-81: the built-in layer must load for `Box<T>` (or its deprecated `box<T>` alias) / `new T { ... }`, but a
@@ -463,7 +474,11 @@ static int layer_wanted(const char *src, int bi)
         return src_has_word(src, "Vec") || src_has_word(src, "Map")
             || src_has_word(src, "Str") || src_has_word(src, "String")
             || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_");
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            /* LANG-37: `.format()` splices `String`, whose `Map` block needs
+               the `Vec` unit even when the source never names either. */
+            || (src_has_str_recv(src) & 2) != 0;
     if (bi == 1) return src_has_word(src, "Option");
     if (bi == 2) return src_has_word(src, "Result");
     if (bi == 3)
@@ -474,12 +489,17 @@ static int layer_wanted(const char *src, int bi)
            itself, and the source names no layer unit at all for that shape. */
         return src_has_word(src, "Str") || src_has_word(src, "String")
             || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_")
-            || src_has_str_recv(src);
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            || src_has_str_recv(src) != 0;
     if (bi == 4)
         return src_has_word(src, "Str") || src_has_word(src, "String")
             || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "u16_");
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            /* LANG-37: `.format()` allocates through the String unit even when
+               the source never spells the type. */
+            || (src_has_str_recv(src) & 2) != 0;
     if (bi == 5 || bi == 6)
         /* SH-120: only a program that names the UTF-16 pair (or calls a
            `u16_` layer function) splices the UTF-16 units. */

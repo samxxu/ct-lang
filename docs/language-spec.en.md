@@ -143,7 +143,7 @@ Chinese is normative. This is the informative English mirror of the Chinese orig
 - [4.78 `Str` / `String` stdout Output: `print` / `println` (v1-PH-2 S8c, ct-ast Only)](#478-str--string-stdout-output-print--println-v1-ph-2-s8c-ct-ast-only)
 - [4.79 Constant-Key Folding (v1-PH-2 S8a, ct-ast Only)](#479-constant-key-folding-v1-ph-2-s8a-ct-ast-only)
 - [4.80 Interface Value Subscript (v1.2 / D-034, ct-ast Only)](#480-interface-value-subscript-v12--d-034-ct-ast-only)
-- [4.82 Template Literals (LANG-32 / D-035, ct-ast Only)](#482-template-literals-lang-32--d-035-ct-ast-only)
+- [4.82 Template Literals: the only entry is `.format()` (LANG-32 / LANG-37 / D-035, ct-ast Only)](#482-template-literals-the-only-entry-is-format-lang-32--lang-37--d-035-ct-ast-only)
 - [4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)](#483-variadic-methods-lang-32--d-035-ct-ast-only)
 - [Appendix A: Historical Compiler Generations (Retired, for Reference Only)](#appendix-a-historical-compiler-generations-retired-for-reference-only)
 - [A.1 Three-Generation Model and Difference Table](#a1-three-generation-model-and-difference-table)
@@ -3634,15 +3634,18 @@ fields, the container still instantiates and works:
   calls each element's `release()`.
 - **Double-release diagnostic**: the same `self` field must not be `release()`d twice inside
   `drop()`, reporting `field 'X' is released more than once in drop()`.
-- **`Str`**: the borrowed view is built into `lib/core/Str.h.ct` (since SH-120); free functions
-  that allocate an owning `String` (`str_dup` / `str_dup_len` / `str_concat`) and
-  `impl Str { String to_string() }` are in `lib/core/String.h.ct`, avoiding a reverse
-  `Str -> String` edge. Layout `{ char *ptr; int len; }`, with `len` as the contract (embedded
-  `\0` is preserved; no trailing-NUL dependence). API: `str_slice(s, start, n)` /
-  `str_compare(a, b)` (`Str.h.ct`), `str_dup` / `str_dup_len` / `str_concat`
-  (`String.h.ct`); methods `retain()` deep-copies, and `release()` frees and sets
-  `data=0,len=-1`. `impl Drop for Str` frees the buffer; `free(0)` is a no-op, so a zero `Str`
-  can be dropped safely.
+- **`Str`**: the borrowed view is built into `lib/core/Str.h.ct` (since SH-120); the
+  `impl Str { String to_string() / String concat(Str) }` that allocates an owning `String`
+  is in `lib/core/String.h.ct`, avoiding a reverse `Str -> String` edge. Layout
+  `{ char *ptr; int len; }`, with `len` as the contract (embedded `\0` is preserved; no
+  trailing-NUL dependence). API: `str_slice(s, start, n)` / `str_compare(a, b)` (`Str.h.ct`);
+  methods `to_string()` (independent copy), `concat(Str)` (new owning `String`, one malloc,
+  empty / `\0` / refs semantics byte-identical to the old free function), `retain()`
+  (shared buffer, `refs + 1`) and `release()` (frees and sets `ptr=0,len=0`). LANG-38 deleted
+  the old free functions `str_dup` / `str_dup_len` / `str_concat` (no aliases):
+  `str_dup(s)` -> `s.to_string()`, `str_dup_len(p, n)` -> `ct_str_alloc(p, n)`,
+  `str_concat(a, b)` -> `a.concat(b)`. `impl Drop for Str` frees the buffer; `free(0)` is a
+  no-op, so a zero `Str` can be dropped safely.
 - **Ownership shape**: `Str` is a value handle, and passing by value shallow-copies the pointer
   (no automatic deep copy; call `retain()` explicitly);
   `own Str *p = malloc(sizeof(struct Str)); ...; delete p;` releases the buffer via `Drop`, then
@@ -5093,10 +5096,10 @@ long content that still needs format interpretation, split it into pieces (each 
 - `CharStr` is a `.m.ct` recipe and cannot build a `va_list`, so it forwards to the single
   variadic adapter `ct_str_emit_cstr(s, newline, ...)` (internally `strlen` + `va_start`, then
   into the kernel);
-- **Raw-byte output of template literals** goes through a second thin adapter
-  `ct_str_emit_raw(newline, len, ptr)`: the kernel parses only its constant format `"%.*s"`, and
-  `len` / `ptr` come from the variadic tail, so template text and placeholder values **never
-  become a format string** (§4.82).
+- **The template raw-byte adapter** `ct_str_emit_raw(newline, len, ptr)` is retained: the kernel
+  parses only its constant format `"%.*s"`, and `len` / `ptr` come from the variadic tail. After
+  LANG-37 `print` / `println` no longer reference it (templates are `.format()` only, §4.82),
+  but the emitter and other segmented writes may still use it.
 
 LANG-35 S2 **deleted** the four old fixed-argument exports, with no compatibility shims. The
 three types add no vtable slots, do not change the `Str` / `String` layout, and do not change the
@@ -5113,11 +5116,13 @@ results are ignored (consistent with `printf`), and error exits are not in this 
 this API does not apply. Windows text mode may write `'\n'` as `"\r\n"`; `println`'s canonical
 byte contract covers only `'\n'` itself.
 
-**Relationship to template literals.** A literal receiver without `{` / `}` takes this section's
-path (C format pass-through, `%` interpreted); one that contains `{` / `}` enters template mode
-(§4.82), which does **not** do printf parsing: both literal segments and `Str` / `String`
-placeholders are written as raw bytes by `ct_str_emit_raw` according to `len`, and `%` / `%s` /
-`%n` are data (`%n` writes no memory). Choose one of the two forms.
+**Relationship to template literals (LANG-37).** `print` / `println` **no longer parse braces**:
+`{` / `}` in a literal receiver are ordinary characters and the whole string takes this section's
+C-format pass-through (`"a {x}".println()` prints `a {x}`; `"{\"a\":1}".println()` prints
+`{"a":1}` instead of a malformed-template error). Template has exactly one entry: `.format()` on
+a literal receiver (§4.82), which returns an owning `String`; to write a stream use `Str` /
+`String` `print_to` / `println_to` (pure writes, no `%` parsing). The two forms have different
+jobs: `.format()` produces a value, `print` / `println` write a stream.
 
 **Relationship to existing APIs.** `cstr()` keeps its original semantics (allocate a
 NUL-terminated copy, caller `free`s it; only for C interop); `printf` and `%s` behavior are
@@ -5385,11 +5390,19 @@ Not included: a `CharStr` host type, implicit `char * <-> Str` conversion, `Map<
 semantics, wide characters, or vtable / ABI. Variadic methods and template literals are in
 §4.82 / §4.83.
 
-## 4.82 Template Literals (LANG-32 / D-035, ct-ast Only)
+## 4.82 Template Literals: the only entry is `.format()` (LANG-32 / LANG-37 / D-035, ct-ast Only)
 
-> **The trigger is the literal receiver.** A string literal calling `print` / `println` directly
-> enters template mode when the literal contains any brace (`{` or `}`); braces on any other
-> method name stay ordinary characters (the §4.83 pass-through path is unaffected).
+> **Status: v1.2.** LANG-32 introduced templates; LANG-37 (owner ruling) moved the **only
+> template entry** to `.format()` on a literal receiver (returning `String`) and returned
+> `print` / `println` to pure pass-through. This section is the authority for the signature,
+> rendering table and error surface; the ruling and alternatives are in
+> [D-035（中文）](decisions/D-035.md).
+
+**Trigger.** Only `.format()` on a **plain string literal** enters template parsing; the literal
+may or may not contain placeholders (without placeholders it is a `to_string()`-equivalent copy).
+`print` / `println` no longer parse braces: `{` / `}` in a literal are ordinary characters and
+the whole string takes the §4.78 C-format pass-through. `.format()` on a variable receiver does
+not exist (`no method`, D-035 A1).
 
 ```ct
 struct User { int age; String name; }
@@ -5399,17 +5412,17 @@ int main(void)
     char *who = "Ct";
     int n = 3;
     struct User u;
-    u.name = str_dup("ann");
+    u.name = "ann".to_string();
     u.age = 30;
-    "hi {who}, {u.name} is {u.age}, n={n}.".println();
-    "no newline:{n}".print();
-    "{{braces}}".println();
-    u.name.release();
+    String s = "hi {who}, {u.name} is {u.age}, n={n}.".format();
+    s.println_to(ct_str_stdout());
+    s.release();
+    "hi {who}".println();        /* pass-through: prints hi {who} */
     return 0;
 }
 ```
 
-Output: `hi Ct, ann is 30, n=3.`, `no newline:3` (no newline), `{braces}`.
+Output: `hi Ct, ann is 30, n=3.`, then `hi {who}` — `print` / `println` do not expand.
 
 **Placeholder grammar (this version).**
 
@@ -5417,57 +5430,87 @@ Output: `hi Ct, ann is 30, n=3.`, `no newline:3` (no newline), `{braces}`.
 | --- | --- |
 | `{ident}` | a variable / parameter / field root in the current lexical scope |
 | `{a.b.c}` | field path; write `.` only, bind a local first for a pointer receiver |
-| `{{` / `}}` | a literal brace (escape) |
+| `{{` / `}}` | a literal brace (escape, `.format()` context only) |
 | `\{` / `\}` | **not** an escape; reports D035-4 (hint: use `{{` / `}}`) |
-| `%` | an ordinary character; templates do no printf format parsing |
+| `%` | an ordinary character; `.format()` does no printf format parsing |
 
 This version accepts **names and field paths only**: calls, operators, subscripts, literals and
 `?.` / `->` are rejected by D035-4 (`{1+}`, `{a b}`, `{xs[0]}`). A full `{expr}` is a deliberate
-MVP narrowing; the extension triggers are in D-035 §2 D2.2 and §11 errata (demand + a re-entrant
-parser or segment tokens + evaluation, ownership and diagnostics frozen together).
+MVP narrowing; the extension triggers are in D-035 §2 D2.2 and §11 errata.
 
 **Type whitelist and rendering.** A placeholder's static type is normalised through `type_key`
 and must be one of the rows below; anything else reports D035-2 with a "convert first" hint
 (e.g. `.to_str()`). There is no implicit numeric promotion and no `char * <-> Str` conversion:
 
-| Type | Rendering | Placeholder segment C |
+| Type | Rendering | Append kernel |
 | --- | --- | --- |
-| `Str` | bytes by `len` | `Str_print(&e)` |
-| `String` | forwards `as_str()` | `String_print(&e)` |
-| `char *` (incl. `const char *`) | NUL-terminated | `printf("%s", (char *)(e))` |
-| `int` | decimal | `printf("%d", (int)(e))` |
-| `long` | decimal | `printf("%ld", (long)(e))` |
-| `bool` / `_Bool` | `0` / `1` | `printf("%d", (int)(e))` |
+| `Str` | all bytes by `ptr` / `len` (data, no `%` parsing; `len` is authoritative, `\0` is not truncated) | `ct_str_append(&sink, e.ptr, e.len)` |
+| `String` | same as `Str` (same layout, no buffer copy; `ptr == 0` appends 0 bytes) | `ct_str_append(&sink, e.ptr, e.len)` |
+| `char *` (incl. `const char *`) | `ct_str_len(e)` bytes (NUL-terminated; first `\0` truncates) | `ct_str_append(&sink, e, ct_str_len(e))` |
+| `int` / `long` | decimal (`int` promotes to `long`) | `ct_str_append_int(&sink, (long)(e))` |
+| `bool` / `_Bool` | `true` / `false` | `ct_str_append_bool(&sink, (int)(e))` |
+
+A NULL `char *` has `ct_str_len(NULL) = 0` and appends zero bytes; it never crashes.
 
 **Evaluation and expansion.** Each placeholder is evaluated exactly once, in the current lexical
-scope, in source order. The expansion is **segmented writes**: a literal segment is
-`.print()` on `((struct Str){ "…", sizeof("…") - 1 })`, and a placeholder segment is the call in
-the table. No `String` is built, and there is no `malloc`, `retain` / `release` or `str_concat`—
-zero allocation is the baseline, not an optimisation. `println` appends one `.print()` of a
-one-byte `"\n"` view; `print` appends nothing.
+scope, in source order. `.format()` is a **value expression** expanded as one GNU statement
+expression whose result is an owning `String`:
 
-**Headers.** The `printf` synthesized for a scalar or `char *` segment is registered as a direct
-I/O call at expansion time, so §4.67 adds `<stdio.h>` to that unit; a template with only `Str`
-placeholders produces no `printf`, and its system-header set matches an ordinary `print` call in
-the same program.
+```c
+/* "a {x} b" (x: int) */
+({ struct String __ct_fmtN = ct_str_alloc("a ", (int)((sizeof("a ") - 1)));
+   ct_str_append_int(&__ct_fmtN, (long)(x));
+   ct_str_append_lit(&__ct_fmtN, " b", (int)((sizeof(" b") - 1)));
+   __ct_fmtN; })
+```
+
+- The first literal segment initialises the `ct_str_alloc`; a template that starts with a
+  placeholder (or has none) allocates the empty string.
+- Every later segment is one append; the **single allocation** is the first segment, and appends
+  only `realloc` the payload (refs unchanged, `ct_str_live` not double-counted). D2.7's
+  "zero allocation" promise is retired with LANG-37: the template path necessarily allocates a
+  `String`; ARCH registered the cost.
+- On OOM an append returns -1 and leaves `dst` unchanged; the sequence keeps the already-built
+  prefix (the existing `ct_str_alloc` degradation: no abort, no new diagnostic).
+- `ct_str_alloc` comes from the `String` unit; `ct_str_append*` are `static inline` kernels in
+  `Str.shim.h` (`ct_` prefix, zero exports). A literal-only / scalar-only / `char *`-only
+  `.format()` also pulls the `String` / `Str` layer and the shim into the product.
+
+**Write exits (pure writes, no parsing).** `.format()` only produces a value; to write a stream
+use `Str` / `String` `print_to(out)` / `println_to(out)`:
+
+```ct
+pub void print_to(void *out)      /* full ptr/len bytes; no % and no brace parsing */
+pub void println_to(void *out)    /* same + one '\n' */
+```
+
+- The parameter is **`void *`** (not `FILE *`): on the strict C boundary the `FILE` type name is
+  not visible, while `void *` is legal on both sides; selfhost passes a `FILE *` through C's
+  implicit conversion at zero cost.
+- The kernel is `ct_str_write(out, p, n, newline)` in `Str.shim.h` (`fwrite` plus an optional
+  `fputc`); `out == NULL` returns immediately (no crash); errors are ignored like `print`.
+- The standard-stream handles are `ct_str_stdout()` / `ct_str_stderr()` (returning `void *`),
+  available under strict without an include.
+- `.println_to` writes **data**: `%` / `%n` in a `.format()` result stay literal. Using
+  `String.println()` (the §4.78 C-format pass-through) on a formatted result would interpret
+  `%` again; use `print_to` / `println_to` for data semantics.
 
 **Disambiguation (hard errors; the compiler does not guess).**
 
 | Literal receiver | Callee | Result |
 | --- | --- | --- |
-| has template syntax | `print` / `println` | template mode; arguments must be 0, otherwise D035-3 |
+| any (with or without braces) | `.format()` | template expansion to `String`; arguments must be 0 |
+| has braces | `print` / `println` | **pass-through**: braces are ordinary characters (§4.78) |
 | no braces | a variadic method | the §4.83 pass-through path |
 | no braces | a non-variadic method | an ordinary call; the literal receiver is materialised as `Str` by compile-time length (`char *` candidate first) |
-| has template syntax | not `print` / `println` | braces are ordinary characters |
-| has template syntax plus extra arguments | — | D035-3 hard error |
+| any | `.format()` on a variable | `no method` (templates exist only on compile-time literals) |
 
 **The `Str` fallback for a literal receiver (R2).** Only when the receiver is a **plain string
 literal** and the visible `char *` hosts (`map ... for type char *`, §4.81) do not declare the
 method is the literal materialised as a compile-time `Str` view; the `char *` candidate wins, so
 `"a\0b".print()` still writes one byte when the built-in layer is loaded (§4.81). Variables,
 parameters, return values, fields, call results and any `char *` pointer expression are **never**
-converted `char * -> Str`. The materialised view carries the literal's compile-time byte length;
-no `strlen` is called.
+converted `char * -> Str`.
 
 **Errors** (local labels; no `E-` registry code; positions point at the literal's `"`):
 
@@ -5475,19 +5518,26 @@ no `strlen` is called.
 | --- | --- |
 | D035-1 | the placeholder root is not in scope (or a field path does not resolve) |
 | D035-2 | the placeholder type is not in the whitelist |
-| D035-3 | template plus extra arguments (the disambiguation hard error) |
-| D035-3b | a template in a value position (a template print is a statement) |
+| D035-3 | `.format()` plus extra arguments (`format() takes no arguments`) |
 | D035-4 | malformed placeholder: `{}` / unclosed / a lone `}` / not a name or field path / `\` before a brace |
 | D035-5 | literal receiver: `Str` exists but has no such method, and no visible `char *` binding |
-| D035-6 | freestanding: a template needs the `Str` view (first line); a plain literal receiver's `Str` fallback is unavailable (second line) |
+| D035-6 | freestanding: a literal receiver needs the `Str` view (second line); `.format()` needs the `Str` / `String` layer (first line) |
 
-**Freestanding.** Without the built-in layer there is no `Str` view, so a template literal reports
-D035-6's first line and a plain literal receiver with no `char *` candidate reports the second.
-The zero-argument `print` / `println` semantics are unchanged.
+D035-3b (a template statement has no value) is retired with the move: `.format()` is a value.
+
+**Freestanding.** Without the built-in layer `.format()` reports "needs the built-in 'Str' /
+'String' layer"; a plain literal receiver with no `char *` candidate reports D035-6's second
+line. The zero-argument `print` / `println` semantics and the variadic kernel are unchanged.
+
+**Migration (before the v1.2 tag).** One sentence: **to format, use `.format()`; to print, use
+`print` / `println` directly (printf semantics).** The old `"…{…}".println()` now prints literal
+braces (an intentional migration); `%` / `%n` inside old template text are data under
+`.format()`, and are written with `print_to` / `println_to`.
 
 **Not done.** A `fmt` prefix, `%s` / `%d` as source-level template syntax, width / precision /
 radix, arbitrary `char * -> Str` conversion, general `String` value interpolation
-(`String s = "x{n}";`), and template semantics for methods other than `print` / `println`.
+(`String s = "x{n}";`), template semantics for methods other than `.format()`, and a
+`format_into` combined variant (single responsibility: only `.format()`).
 
 ## 4.83 Variadic Methods (LANG-32 / D-035, ct-ast Only)
 

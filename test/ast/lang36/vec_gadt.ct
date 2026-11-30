@@ -10,7 +10,7 @@ enum Opt<T> {
 
 Opt<String> make(void)
 {
-    return Opt<String>.Some(str_dup("x"));
+    return Opt<String>.Some("x".to_string());
 }
 
 int main(void)

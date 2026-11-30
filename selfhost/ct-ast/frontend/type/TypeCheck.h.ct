@@ -417,6 +417,15 @@ static int tc_template_carrier(struct TypeCheck *self, int n)
     return strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0;
 }
 
+/* LANG-37: a `.format()` value node (the compiler's statement-expression
+   sink). Its type is the owning `String` the alloc/append sequence builds. */
+static int tc_format_value(struct TypeCheck *self, int n)
+{
+    if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
+    if (!self->arena->nodes[n].text4) return 0;
+    return strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0;
+}
+
 /* PH-87 S87b slice: `Into` (one node kind). */
 static int tc_expr_into(struct TypeCheck *self, int n, char *out, int cap)
 {
@@ -673,6 +682,10 @@ impl TypeOps for TypeCheck {
            statement, so a marked carrier has no type. The predicate is a
            helper, not a dispatch slice: `expr_type` still reads the kind once
            and covers exactly the node kinds PH-87 sliced. */
+        if (tc_format_value(self, n)) {
+            if (snprintf(out, (size_t)cap, "%s", "struct String") >= cap) return -1;
+            return 0;
+        }
         if (tc_template_carrier(self, n)) {
             /* The carrier keeps the literal's line/column, so the statement-
                only rule is reported at the template, not at the declaration.

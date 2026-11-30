@@ -693,35 +693,22 @@ static int vararg_closure_tail(struct Expr *self, int args, int nparams,
     return 0;
 }
 
-/* LANG-32 S2 (D-035 D2): template literals.
+/* LANG-32 S2 (D-035 D2) / LANG-37 (S0): template literals.
  *
- * The carrier is an `N_BLOCK` whose `text4` is `__ct_template_print`: `a` is
- * the literal node, `text2` the method (`print` / `println`), and `line` /
- * `num` the literal's position. `parse_stmt` hands the carrier to
- * `template_expand`, which rewrites it into a real block of expression
- * statements -- the same shape D2.7 promises (no `String`, no `malloc`, no
- * `str_concat`). A carrier in a value position keeps the marker, so the type
- * pass and the emitter can answer D035-3b instead of a generic miss. */
+ * The carrier is an `N_BLOCK` whose `text4` is `__ct_template_print` (the
+ * retired print/println statement form) or `__ct_template_format` (the one
+ * remaining entry, a value of type `String`): `a` is the literal node,
+ * `text2` the method, and `line` / `num` the literal's position.
+ * `parse_stmt` expands a print carrier into statement writes; the expression
+ * layer expands a `format` carrier immediately into the append-list value
+ * node the emitter spells as one GNU statement expression. */
 static int tmpl_is_carrier(struct Expr *self, int n)
 {
     if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
     if (!self->arena->nodes[n].text4) return 0;
-    return strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0;
+    if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0) return 1;
+    return strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0;
 }
-
-/* D-035 D2.1: a brace anywhere in the literal (even `\{` / a lone `}`) puts
-   the receiver in template mode, otherwise D035-4 would be a silent literal.
-   The check runs on the raw pool spelling, so `\x7b` is not a brace. */
-static int tmpl_literal_has_brace(struct Expr *self, int lit)
-{
-    const char *raw = self->arena->str_at((int)self->arena->nodes[lit].num);
-    int k;
-
-    for (k = 0; raw[k]; k++)
-        if (raw[k] == '{' || raw[k] == '}') return 1;
-    return 0;
-}
-
 
 /* LANG-5 / LANG-32 S2 (REV F3): the one receiver rule for `.` field access.
    A receiver whose static type is an interface value has methods, not
@@ -997,7 +984,7 @@ static int tmpl_append(struct Expr *self, int blk, int *tail, int e)
 }
 
 static int tmpl_flush_seg(struct Expr *self, int blk, int *tail,
-                          char *seg, int line, int col)
+                          char *seg, int line, int col, int fmt)
 {
     int lit, len, m;
 
@@ -1006,6 +993,7 @@ static int tmpl_flush_seg(struct Expr *self, int blk, int *tail,
     if (lit < 0) return -1;
     len = tmpl_seg_len(self, lit, line, col);
     if (len < 0) return -1;
+    if (fmt) return tmpl_fmt_item(self, blk, tail, lit, len, TMPL_FMT_LIT, line, col);
     m = tmpl_raw_call(self, len, lit, 0, line, col);
     if (m < 0) return -1;
     return tmpl_append(self, blk, tail, m);
@@ -1042,9 +1030,70 @@ static const char *tmpl_type_key(const char *t)
     return frontend::type::type_key_text(p);
 }
 
-/* Render one evaluated placeholder into the statement list (D-035 D2.6). */
+/* LANG-37: one item of a `format()` sink. `tag` selects the append kernel;
+   `a` is the value (or the literal `N_STR`) and `b` the literal's byte-count
+   expression. The block's list is threaded through `next`, in source order. */
+#define TMPL_FMT_LIT  0
+#define TMPL_FMT_STR  1
+#define TMPL_FMT_STG  2
+#define TMPL_FMT_CSTR 3
+#define TMPL_FMT_INT  4
+#define TMPL_FMT_LONG 5
+#define TMPL_FMT_BOOL 6
+
+static int tmpl_fmt_item(struct Expr *self, int blk, int *tail, int a, int b,
+                         int tag, int line, int col)
+{
+    int it = self->sup->new_node(N_EXPR);
+
+    if (it < 0) return -1;
+    self->arena->nodes[it].a = a;
+    self->arena->nodes[it].b = b;
+    self->arena->nodes[it].aux = tag;
+    self->arena->nodes[it].next = -1;
+    self->arena->nodes[it].line = line;
+    self->arena->nodes[it].num = col;
+    if (*tail < 0) self->arena->nodes[blk].a = it;
+    else self->arena->nodes[*tail].next = it;
+    *tail = it;
+    return 0;
+}
+
+/* LANG-37: the first segment's `ct_str_alloc(<literal>, <byte count>)` call.
+   It is a real `N_CALL` so the semantic graph keeps the `String` layer live
+   (the alloc itself is the fresh owning handle the appends then grow). The
+   byte count uses a *second* literal node: `tmpl_seg_len` points its
+   `sizeof` back at the literal, and the argument chain's `next` would then
+   form a cycle the AST walks cannot survive. */
+static int tmpl_alloc_call(struct Expr *self, int lit, int line, int col)
+{
+    int lit2, len, call = self->sup->new_node(N_CALL);
+
+    if (call < 0) return -1;
+    lit2 = self->sup->new_node(N_STR);
+    if (lit2 < 0) return -1;
+    self->arena->nodes[lit2].num = self->arena->nodes[lit].num;
+    self->arena->nodes[lit2].aux = 0;
+    self->arena->nodes[lit2].line = line;
+    self->arena->nodes[lit2].attr = col;
+    len = tmpl_seg_len(self, lit2, line, col);
+    if (len < 0) return -1;
+    self->arena->nodes[lit].next = len;
+    self->arena->nodes[call].a = lit;
+    self->arena->nodes[call].b = -1;
+    self->arena->nodes[call].aux = 0;
+    self->arena->nodes[call].text2 = runtime::text::ct_intern("ct_str_alloc");
+    if (!self->arena->nodes[call].text2) return -1;
+    self->arena->nodes[call].line = line;
+    self->arena->nodes[call].num = col;
+    return call;
+}
+
+/* Render one evaluated placeholder into the statement list (D-035 D2.6) or,
+   in `format()` mode, into the append list of the returned `String`. */
 static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
-                                 int e, const char *path, int line, int col)
+                                 int e, const char *path, int line, int col,
+                                 int fmt)
 {
     const char *tp = "";
     const char *key;
@@ -1060,6 +1109,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
     key = tmpl_type_key(tp);
     if (!key) return self->sup->fail("out of memory");
     if (strcmp(key, "Str") == 0) {
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_STR, line, col);
         r = tmpl_placeholder_raw(self, e, line, col);
     } else if (strcmp(key, "String") == 0) {
         if (self->sym->find_struct("String") < 0) {
@@ -1068,14 +1118,19 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
                 self->sup->mem->path);
             return -1;
         }
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_STG, line, col);
         r = tmpl_placeholder_raw(self, e, line, col);
     } else if (strcmp(key, "char*") == 0) {
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_CSTR, line, col);
         r = tmpl_printf(self, e, "%s", "char *", line, col);
     } else if (strcmp(key, "int") == 0) {
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_INT, line, col);
         r = tmpl_printf(self, e, "%d", "int", line, col);
     } else if (strcmp(key, "long") == 0) {
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_LONG, line, col);
         r = tmpl_printf(self, e, "%ld", "long", line, col);
     } else if (strcmp(key, "bool") == 0 || strcmp(key, "_Bool") == 0) {
+        if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_BOOL, line, col);
         r = tmpl_printf(self, e, "%d", "int", line, col);
     } else {
         tool::diag::ct_sem_error(line, col,
@@ -1653,7 +1708,7 @@ impl ExprOps for Expr {
        decode differently. */
     int template_expand(int tn)
     {
-        int lit, blk, tail, line, col, i, k, e, rootn, err, ri;
+        int lit, blk, tail, line, col, i, k, e, rootn, err, ri, fmt;
         const char *method;
         char *flat, *seg, *name, *path;
         int segcap = 0, namecap = 0, pathcap = 0;
@@ -1665,12 +1720,29 @@ impl ExprOps for Expr {
         method = self->arena->nodes[tn].text2;
         line = self->arena->nodes[tn].line;
         col = self->arena->nodes[tn].num;
+        fmt = self->arena->nodes[tn].aux == 1;
         flat = tmpl_flat_text(self, lit);
         if (!flat) return self->sup->fail("internal: a template literal lost its spelling");
         blk = self->sup->new_node(N_BLOCK);
         if (blk < 0) { free(flat); return -1; }
         self->arena->nodes[blk].line = line;
         self->arena->nodes[blk].num = col;
+        if (fmt) {
+            /* LANG-37: the value node. `text` names the result type so the
+               semantic graph sees the `String` layer; `aux = 1` marks the
+               append-list layout and `b` is filled with the alloc call below. */
+            self->arena->nodes[blk].aux = 1;
+            self->arena->nodes[blk].text = runtime::text::ct_intern("struct String");
+            if (!self->arena->nodes[blk].text) { free(flat); return self->sup->fail("out of memory"); }
+            self->arena->nodes[blk].text4 = runtime::text::ct_intern("__ct_template_format");
+            if (!self->arena->nodes[blk].text4) { free(flat); return self->sup->fail("out of memory"); }
+            self->arena->nodes[blk].b = -1;
+            /* The sink uses the shim append kernels and the String unit; mark
+               the mapping active (include prologue) and force the AST body
+               path (the LIR stage does not model a statement expression). */
+            self->sup->builtin_map_used = 1;
+            self->sup->has_stmt_expr = 1;
+        }
         tail = -1;
         seg = 0;
         name = 0;
@@ -1717,7 +1789,7 @@ impl ExprOps for Expr {
                     i += 2;
                     continue;
                 }
-                if (tmpl_flush_seg(self, blk, &tail, seg, line, col) != 0) { err = 1; break; }
+                if (tmpl_flush_seg(self, blk, &tail, seg, line, col, fmt) != 0) { err = 1; break; }
                 if (tool::sh::ct_text_reset(&seg, &segcap, 32) != 0) { err = 1; break; }
                 i++;
                 if (!flat[i]) {
@@ -1839,7 +1911,7 @@ impl ExprOps for Expr {
                     break;
                 }
                 i++;
-                if (tmpl_emit_placeholder(self, blk, &tail, e, path, line, col) != 0) {
+                if (tmpl_emit_placeholder(self, blk, &tail, e, path, line, col, fmt) != 0) {
                     err = 1;
                     break;
                 }
@@ -1861,10 +1933,30 @@ impl ExprOps for Expr {
             i++;
         }
         if (!err) {
-            if (tmpl_flush_seg(self, blk, &tail, seg, line, col) != 0)
+            if (tmpl_flush_seg(self, blk, &tail, seg, line, col, fmt) != 0)
                 err = 1;
         }
-        if (!err && strcmp(method, "println") == 0) {
+        if (!err && fmt) {
+            /* LANG-37: the first literal becomes the alloc's bytes (an empty
+               template or one starting with a placeholder starts empty); every
+               later segment is an append. */
+            int first = self->arena->nodes[blk].a;
+            int lit0;
+            if (first >= 0 && self->arena->nodes[first].aux == TMPL_FMT_LIT) {
+                lit0 = self->arena->nodes[first].a;
+                self->arena->nodes[blk].a = self->arena->nodes[first].next;
+                self->arena->nodes[first].next = -1;
+            } else {
+                lit0 = tmpl_str_node(self, "", 0, line, col);
+                if (lit0 < 0) err = 1;
+            }
+            if (!err) {
+                int alloc = tmpl_alloc_call(self, lit0, line, col);
+                if (alloc < 0) err = 1;
+                else self->arena->nodes[blk].b = alloc;
+            }
+        }
+        if (!err && !fmt && strcmp(method, "println") == 0) {
             /* LANG-32 F1: `println` appends the kernel's newline bit, not a
                format string. */
             if (tmpl_flush_newline(self, blk, &tail, line, col) != 0)
@@ -3414,58 +3506,45 @@ impl ExprOps for Expr {
                             self->sup->mem->path);
                     args = self->parse_args();
                     if (args < 0) return -1;
-                    /* LANG-32 S2 (D-035 D2.1 / D4): a plain string literal
-                       receiver calling `print` / `println` with any brace in it
-                       is a template, and the template wins over the `char *`
-                       and V readings. Extra arguments are the D035-3 hard
-                       error: the same call has two plausible meanings, so the
-                       compiler refuses to guess. */
+                    /* LANG-37 S0: `.format()` is the one template entry. A
+                       plain string literal receiver (with or without braces)
+                       expands here into a `String` value; `print` / `println`
+                       are plain pass-through and never enter this path. Extra
+                       arguments are refused: `format` takes none. */
                     if (!arrow && r2_plain_literal(self, n)
-                        && (strcmp(fname, "print") == 0
-                            || strcmp(fname, "println") == 0)
-                        && tmpl_literal_has_brace(self, n)) {
+                        && strcmp(fname, "format") == 0) {
                         int tn;
                         int tline = self->arena->nodes[n].line;
                         int tcol = self->arena->nodes[n].attr > 0
                                    ? self->arena->nodes[n].attr : mcol;
                         if (args != 0) {
                             tool::diag::ct_sem_error(tline, tcol,
-                                "a template literal takes no extra arguments; move the value into a '{...}' placeholder or bind the format string to a 'char *'",
+                                "format() takes no arguments; move the value into a '{...}' placeholder",
                                 self->sup->mem->path);
                             return -1;
                         }
-                        /* D-035 D6.2: the template always needs the built-in
-                           `Str` view; `print` is the zero-allocation outlet the
-                           expansion writes through, so its absence means the
-                           layer is not loaded. */
+                        /* The sink allocates a `String` and the appends grow
+                           it, so both the `Str` view and the owning `String`
+                           layer must be loaded. */
                         if (self->sym->find_struct("Str") < 0
-                            || self->inst_inherent_method("struct Str", "print") < 0) {
+                            || self->sym->find_struct("String") < 0) {
                             tool::diag::ct_sem_error(tline, tcol,
-                                "a template literal needs the built-in 'Str' view; it is not available in a freestanding build",
-                                self->sup->mem->path);
-                            return -1;
-                        }
-                        /* D-035 D2.7 / D035-3b: `assign_ok` is 1 exactly in
-                           the value positions the expression layer serves
-                           (declaration initialisers, conditions, returns), so
-                           a template there is caught with the literal's own
-                           position instead of reaching the type pass. */
-                        if (self->assign_ok) {
-                            tool::diag::ct_sem_error(tline, tcol,
-                                "a template print is a statement and does not produce a value",
+                                "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
                                 self->sup->mem->path);
                             return -1;
                         }
                         tn = self->sup->new_node(N_BLOCK);
                         if (tn < 0) return -1;
                         self->arena->nodes[tn].a = n;
+                        self->arena->nodes[tn].aux = 1;
                         self->arena->nodes[tn].text2 = runtime::text::ct_intern(fname);
                         if (!self->arena->nodes[tn].text2) return self->sup->fail("out of memory");
-                        self->arena->nodes[tn].text4 = runtime::text::ct_intern("__ct_template_print");
+                        self->arena->nodes[tn].text4 = runtime::text::ct_intern("__ct_template_format");
                         if (!self->arena->nodes[tn].text4) return self->sup->fail("out of memory");
                         self->arena->nodes[tn].line = tline;
                         self->arena->nodes[tn].num = tcol;
-                        n = tn;
+                        n = self->template_expand(tn);
+                        if (n < 0) return -1;
                         continue;
                     }
                     /* LANG-32 R2 (D-035 D1.2/D1.3): a plain string literal in
@@ -5523,7 +5602,7 @@ impl ExprOps for Expr {
                         return -1;
                 }
                 /* PH-80 (E80-2): an expected-type-directed literal binds at a
-                   call argument too, so `str_dup("x")` reaches a `Str` formal
+                   call argument too, so `"x".to_string()` reaches a `Str` formal
                    and `String.from_utf16(...)`-style helpers stay usable. It
                    runs before the argument-type pass, which would otherwise
                    reject the `char *` spelling against a by-value struct. */

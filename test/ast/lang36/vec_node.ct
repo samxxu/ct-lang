@@ -22,7 +22,7 @@ int main(void)
     {
         Node n = {};
         n.id = 1;
-        n.s = str_dup("one");
+        n.s = "one".to_string();
         v.push(n);
         n.s.release();
     }

@@ -5,8 +5,8 @@ namespace core;
  *   struct Str { char *ptr; int len; };   (16 bytes on LP64, no Drop)
  *
  * `Str` borrows a UTF-8 byte range. It never owns, so it has no refcount drop
- * and does not return the owning `String`: `to_string()` / `str_dup()` /
- * `str_concat()` live in `String.h.ct` (the one-directional edge
+ * and does not return the owning `String`: `to_string()` / `concat()` live in
+ * `String.h.ct` (the one-directional edge
  * `String -> Str`; this unit has no import and no dependency on `String`).
  *
  * The decoding helpers below are `pub` because `String.h.ct` and the UTF-16
@@ -153,6 +153,18 @@ impl Str {
         va_end(ap);
     }
 
+    /* LANG-37 S1#3: a pure write of the full `ptr`/`len` bytes to an opaque
+       stream; neither `%` nor braces are parsed, and `out == NULL` is a
+       no-op. The stream type is `void *` so the signature is legal on both
+       sides of the strict C boundary (`FILE` is not nameable there). */
+    pub void print_to(void *out) {
+        ct_str_write(out, self->ptr, self->len, 0);
+    }
+
+    pub void println_to(void *out) {
+        ct_str_write(out, self->ptr, self->len, 1);
+    }
+
     /* A borrowed sub-view (no allocation). */
     pub Str slice(int start, int n) {
         if (start < 0) start = 0;
@@ -163,10 +175,10 @@ impl Str {
     }
 }
 
-/* ---- P-7.4-4: `str_slice` borrows, `str_dup` owns ----------------------- */
+/* ---- P-7.4-4: `str_slice` borrows, `to_string` owns --------------------- */
 
 /* The migrated spelling of the old `str_slice`: a borrowed view, no copy. The
-   old deep-copy semantics survive only as the explicit `str_dup`. */
+   old deep-copy semantics survive only as the explicit `to_string`. */
 pub Str str_slice(Str s, int start, int n)
 {
     if (start < 0) start = 0;

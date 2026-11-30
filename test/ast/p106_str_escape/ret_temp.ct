@@ -1,5 +1,5 @@
 /* SH-106 negative: `return` of a view of a temporary owning String. */
-String mk(void) { return str_dup("y"); }
+String mk(void) { return "y".to_string(); }
 Str f(void) { return mk().as_str(); }
 int main(void)
 {

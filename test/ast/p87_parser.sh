@@ -58,7 +58,10 @@ if calls != helpers:
 kinds = sorted(set(re.findall(r'k == (N_\w+)', body)))
 want_kinds = sorted(["N_ADTCTOR", "N_VAR", "N_TRY", "N_INDEX", "N_DEREF", "N_ADDR",
                      "N_MEMBER", "N_ARROW", "N_CALL", "N_OPT", "N_MCALL",
-                     "N_SLICE_INDEX", "N_SLICE_GET", "N_SLICE_RANGE"])
+                     "N_SLICE_INDEX", "N_SLICE_GET", "N_SLICE_RANGE",
+                     # LANG-37: `.format()` is a value of the built-in
+                     # `struct String`, handled inline before the slice table.
+                     "N_BLOCK"])
 if kinds != want_kinds:
     problems.append("covered kinds differ: %s" % ",".join(kinds))
 if problems:

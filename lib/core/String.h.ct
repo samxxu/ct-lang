@@ -12,8 +12,8 @@ namespace core;
  * auxiliary record, deliberately in the same unit as its main type.
  *
  * This unit owns every operation that allocates a `String` (including the
- * `impl Str` extension `Str.to_string`, `str_dup`, `str_dup_len`,
- * `str_concat`) and the `impl<V> Map<String, V>` key block. The dependency is
+ * `impl Str` extension `Str.to_string` / `Str.concat`) and the
+ * `impl<V> Map<String, V>` key block. The dependency is
  * one-directional: `String -> Str`; `String` never names a UTF-16 type (the
  * `String.from_utf16` / `String.to_utf16` extensions live in
  * `utf16/U16String.h.ct`, so the UTF-8 half has no edge back into UTF-16).
@@ -75,6 +75,33 @@ pub String ct_str_alloc(const char *p, int len)
     for (i = 0; i < len; i++) s.ptr[i] = p ? p[i] : 0;
     s.ptr[len] = 0;                   /* internal convenience, not a contract */
     return s;
+}
+
+impl Str {
+    /* LANG-38: join two byte ranges into one new owning `String`. One malloc,
+       refs = 1, `\0`/empty semantics unchanged from the retired
+       `str_concat` free function; OOM answers an empty handle. */
+    pub String concat(Str b) {
+        String r;
+        struct ct_str_hdr *h;
+        int i;
+        h = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr)
+                                        + (size_t)self->len + (size_t)b.len + 1);
+        if (h == 0) {
+            r.ptr = 0;
+            r.len = 0;
+            return r;
+        }
+        h->refs = 1;
+        h->aux = 0;
+        ct_str_live = ct_str_live + 1;
+        r.ptr = (char *)(h + 1);
+        r.len = self->len + b.len;
+        for (i = 0; i < self->len; i++) r.ptr[i] = self->ptr[i];
+        for (i = 0; i < b.len; i++) r.ptr[self->len + i] = b.ptr[i];
+        r.ptr[r.len] = 0;
+        return r;
+    }
 }
 
 impl String {
@@ -148,9 +175,30 @@ impl String {
         va_end(ap);
     }
 
+    /* LANG-37 S1#3: pure write through `as_str()`; no template, no `%`. */
+    pub void print_to(void *out) {
+        Str v;
+        v = self->as_str();
+        v.print_to(out);
+    }
+
+    pub void println_to(void *out) {
+        Str v;
+        v = self->as_str();
+        v.println_to(out);
+    }
+
     /* A new String over an independent copy. */
     pub String to_string() {
         return ct_str_alloc(self->ptr, self->len);
+    }
+
+    /* LANG-38: the owning receiver delegates the byte-range join to `Str`; the
+       result is a fresh owning handle, exactly the old `str_concat` contract. */
+    pub String concat(Str b) {
+        Str a;
+        a = self->as_str();
+        return a.concat(b);
     }
 
     /* A new String over a sub-range; bounds are clamped. */
@@ -242,43 +290,7 @@ impl Str {
     pub String to_string() {
         return ct_str_alloc(self->ptr, self->len);
     }
-}
 
-
-/* The explicit deep copy; the old `str_slice` name no longer means this. */
-pub String str_dup(Str s)
-{
-    return ct_str_alloc(s.ptr, s.len);
-}
-
-pub String str_dup_len(const char *p, int n)
-{
-    return ct_str_alloc(p, n);
-}
-
-/* The migrated spelling of the old `str_concat`: a new owning `String` over
-   the two byte ranges (`Str` arguments, so a literal works without a copy). */
-pub String str_concat(Str a, Str b)
-{
-    String r;
-    struct ct_str_hdr *h;
-    int i;
-    h = (struct ct_str_hdr *)malloc(sizeof(struct ct_str_hdr)
-                                    + (size_t)a.len + (size_t)b.len + 1);
-    if (h == 0) {
-        r.ptr = 0;
-        r.len = 0;
-        return r;
-    }
-    h->refs = 1;
-    h->aux = 0;
-    ct_str_live = ct_str_live + 1;
-    r.ptr = (char *)(h + 1);
-    r.len = a.len + b.len;
-    for (i = 0; i < a.len; i++) r.ptr[i] = a.ptr[i];
-    for (i = 0; i < b.len; i++) r.ptr[a.len + i] = b.ptr[i];
-    r.ptr[r.len] = 0;
-    return r;
 }
 
 /* ---- P-7.4-4: the `Map` key block for owning `String` keys -------------- */

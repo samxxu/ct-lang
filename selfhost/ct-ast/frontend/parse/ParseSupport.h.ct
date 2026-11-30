@@ -179,6 +179,10 @@ pub struct ParseSupport {
        resolves a binding of the built-in layer's own `.m.ct`. The module
        layer consumes it into `Unit.builtin_map_used` after the parse. */
     int  builtin_map_used;
+    /* LANG-37: set when a `.format()` expansion emitted a GNU statement
+       expression the LIR stage does not model; the unit keeps the AST body
+       path, exactly like `has_outconv`. */
+    int  has_stmt_expr;
 } use SupportOps;
 
 pub struct ParseSupport *parse_support_get(void);

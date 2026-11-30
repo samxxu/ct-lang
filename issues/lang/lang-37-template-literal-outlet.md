@@ -761,3 +761,123 @@ D1 dist 从最终树重出（记录新 sha256 与字节数），podman linux/amd
 
 写 `docs/reviews/2026-12-XX-lang37-rev<N>.md`：R1–R9 逐条 PASS/FAIL/BLOCKED + 原始输出摘录；
 结论三选一（verified / 打回清单 / 部分通过）。**REV 不改代码**；打回项给可复现最小用例。
+
+## 8 DEV 处置（2026-11-30，与 LANG-38 同批）
+
+> 基线：`04822605`（分支 `issue/lang3738`）。范围按 §2 S0/S1/S2/S3 执行；`D-013` / `D-015`、
+> 版本号与 tag 未动；`codes.md` / `codes.en.md` 未改。实现提交与 LANG-38 同批（见文末
+> 「提交与证据」）。
+
+### 8.1 红证（基线编译器 + 基线 `lib/core`）
+
+```
+$ bash test/ast/lang37_format.sh /tmp/l3738/ct-ast-seed      # 基线编译器
+FAIL lang37: format build: .../f.ct:13:16: error: no method 'format' on a string literal:
+  not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first
+FAIL lang37: D035-4 empty text: .../n1.ct:2:16: error: no method 'format' on a string literal ...
+FAIL lang37: D035-4 unclosed text: .../n2.ct:2:16: error: no method 'format' on a string literal ...
+ok   format on a variable
+```
+
+透传红/绿对照（同一程序，基线 `lib/core` vs 本树）：
+
+| 程序 | 基线（模板在 print） | 本树（模板归口 format） |
+| --- | --- | --- |
+| `int n=3; "a {n}".println();` | `a 3` | `a {n}` |
+| `"{\"a\":1}".println();` | `error: malformed template placeholder: a placeholder takes a name or a field path …` | `{"a":1}`（rc=0） |
+| `"n={n}".to_string(); s.println();` | `n={n}` | `n={n}`（不变） |
+| `"{\"a\":1}".len()` | `7` | `7`（不变） |
+
+### 8.2 实现
+
+- **唯一入口 `.format()`**：`Expr.h.ct` 在字面量接收者 + `format` 时建 `__ct_template_format`
+  载体，`template_expand` 复用同一个占位扫描器，按白名单把段追加到 `String` sink；结果类型是
+  owning `String`（`TypeCheck` 返回 `struct String`），D035-3b 的“模板语句不产值”随入口迁移
+  废止。无占位字面量等价 `to_string()` 拷贝。
+- **白名单 / 注入语义**（ARCH §1.1）：`Str` / `String` 按 `ptr`+`len` 全量追加（`\0` 不截断；
+  `ptr==0` 空）；`char *` 用 `ct_str_len`（首 `\0` 截断，NULL → 0 字节）；`int` / `long` 十进制；
+  `bool` → `true` / `false`。`{{` / `}}` 只在 `.format()` 内为字面花括号。
+- **展开 C 形态**：GNU statement expression，首段 `ct_str_alloc(<light>, (int)(sizeof(...) - 1))`，
+  后续段 `ct_str_append_lit` / `ct_str_append` / `ct_str_append_int` / `ct_str_append_bool`，
+  末值 `__ct_fmtN`。OOM 由 `ct_str_append*` 返回 -1 且不改 `dst`，保留已成功前缀（A4）。
+- **shim 内核**（`lib/core/Str.shim.h`，`static inline`、零导出）：`ct_str_append`（realloc
+  `hdr+payload`，`refs` 不变、`ct_str_live` 不重复计数）、`ct_str_append_int`（`snprintf "%ld"`）、
+  `ct_str_append_bool`、`ct_str_append_lit` 宏；`ct_str_write` / `ct_str_stdout` / `ct_str_stderr`。
+  shim 在 `struct String` 定义之前 include，故 append 以 `void *` + 同布局 mirror + `memcpy`
+  读写句柄（结构体名在 shim 处不可见）。
+- **`print` / `println` 纯透传**：删除字面量 + `print`/`println` 的模板触发；`ct_str_emit*` 三个
+  内核签名与语义不动。`"a {x}".println()` 打印字面，`"{\"a\":1}".println()` 正常。
+- **写出出口**：`impl Str { print_to(void *out) / println_to(void *out) }` 与 `impl String` 同名
+  转发 `as_str()`；纯写出、不解析 `%` 与花括号；`void *` 跨 strict 边界（不新增 `.m.ct`）。
+- **编译路径**：`.format()` 单元标记 `has_stmt_expr`，LIR 退回 AST body（与 `has_outconv` 同路）；
+  `TGraph` 经 `text="struct String"` + `ct_str_alloc` 调用边保 `String` 层存活；`ct compile`
+  的 `layer_wanted` 按 `.format()` 召回 `Vec` / `Str` / `String`（否则 `String.h.ct` 的 `Map`
+  块缺 `Vec`）。`ExprStaticType` / `EmitHoist` 让 `.format()` 临时接收者先物化再取地址。
+- **raw 初始化器**：LANG-34 的 D035-3b 扫描随 print 模板退役（`tmpl_raw_receiver` 返回 0）；
+  原始文本捕获与值语义不变。
+- **夹具/文档**：`lang32_t.sh` 重写为 format + 透传（23 checks）；`lang32_r2.sh` 的 paren 模板
+  改 `.format()`；`lang35_print.sh` 的 F1/F9 改 format + `println_to`；新增
+  `test/ast/lang37_format.sh`；spec §4.82 / §4.78 / §4.70、tutorial §22.2、glossary、
+  guide、`D-035.md` §13 errata 中英同批；`codes.md` 不动。
+
+### 8.3 夹具迁移（改前 → 改后，逐例）
+
+| 夹具 / 断言 | 改前 | 改后 |
+| --- | --- | --- |
+| `lang32_t.sh` 正向 29 行 `"…{…}".println()` | print 模板分段写 | `"…{…}".format()` + `println_to` / `print_to`；输出逐字节相同（bool 按 ARCH 为 `true` / `false`） |
+| `lang32_t.sh` D2.7 零分配 | `grep '^        (ct_str_emit_raw|printf)\('` | **废止**；改为 `__ct_fmt` 行上 `ct_str_alloc` + `ct_str_append*`（`append_lit/append_int/append/bool`） |
+| `lang32_t.sh` D035-3b / raw 初始化器 / LANG-34 分组扫描 | 模板 print 在值位置报错 | **废止**（print 不再解析模板；`.format()` 是值）；改为透传断言 |
+| `lang32_r2.sh` `("x {n}").println()` | `x 1`（print 模板） | `("x {n}").format()` → `x 1`；emit 断言改 `ct_str_alloc("x "` + `ct_str_append_int(` |
+| `lang35_print.sh` F1 `"100% {x}".println()` 等 | 模板 raw 分段写 | `String a = "100% {x}".format(); a.println_to(ct_str_stdout());` 输出 `100% 1`（`%`/`%n` 仍是数据） |
+| `lang35_print.sh` F9 `"{{}}".println()` / `"x {n}".println()` | 模板展开 | `"{{}}".format()` / `"x {n}".format()` + `println_to`；输出 `{}` / `x 1` |
+| `lang35_print.sh` F9 emit | `ct_str_emit_raw` 相关 | 仍断言 `#include "Str.shim.h"`；format 单元带 append 内核 |
+
+### 8.4 门禁（本树实测）
+
+```
+$ grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' lib selfhost test examples docs/snippets
+（空）
+$ bash test/ast/lang37_format.sh <new ct-ast>
+ok ... lang37_format: OK (4 checks)
+$ bash test/ast/lang32_t.sh <new ct-ast>       # 23 checks
+lang32_t: OK (23 checks)
+$ bash test/ast/lang32_r2.sh <new ct-ast>      # 20 checks
+lang32_r2: OK (20 checks)
+$ bash test/ast/lang35_print.sh <new ct-ast>   # 20 checks
+lang35_print: OK (20 checks)
+$ bash test/ast/lang38_concat.sh <new ct-ast>  # 3 checks
+lang38_concat: OK (3 checks)
+$ bash test/ast/lang36_s1.sh <new ct-ast>      # 13 passed, 0 failed
+$ bash test/ast/lang36_s2.sh <new ct-ast>      # 33 passed, 0 failed
+$ bash selfhost/check-goldens-ast.sh <new ct-ast>
+check-goldens-ast: 25/25
+$ bash selfhost/check-seed.sh
+check-seed: OK (73 .c + 75 .h, two rebuild rounds byte-identical, hand-edit negative red)
+$ bash selfhost/check-warnings.sh
+check-warnings: 630 ok, 0 failed
+$ bash selfhost/check-semantics.sh
+check-semantics: OK (24 assertions)
+$ bash test/ast/p85_m0.sh <new ct-ast>         # 4 passed
+$ bash test/ast/p88_metrics.sh <new ct-ast>    # 9 passed
+$ bash tools/check.sh g0/g1/g2/g4/g6/g8/g9
+全部 OK
+```
+
+### 8.5 J1–J8
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | `ct build` / `ct compile` / `CT_LIR=0 ct build` 三入口同一格式程序输出逐字节相同（本批探针 + `lang32_t` 的 compile/build 对照） |
+| J2 | ✅ | 白名单逐字节、`{{`/`}}`、字段路径由 `lang32_t` 正向与 `lang37_format` 覆盖 |
+| J3 | ✅ | `%` / `%n` 在 `.format()` 文本与值里是数据（`lang35` F1 `println_to` 逐字节）；`char *` 首 `\0` 截断、NULL 空串 |
+| J4 | ✅ | `"a {n}".println()` → `a {n}`；`"{\"a\":1}".println()` → `{"a":1}` rc=0；`to_string()` / `.len()` 与基线逐字节一致；无新增诊断 |
+| J5 | ✅ | 上述夹具全绿；D2.7 废止并改为展开形状断言；改前/改后见 §8.3 |
+| J6 | ✅ | spec §4.82 / §4.78 / §4.70、tutorial §22.2、glossary、guide、D-035 §13 中英同批；`codes.md` / `codes.en.md` 未改 |
+| J7 | ✅ | `check-all` 8 门（最终轮）、`check-ast` 0 failed + fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
+| J8 | ✅（seed/pin 部分） | `p85_corpus_sha.tsv` / `p88_metrics` live pin 同批重钉；`bootstrap/` + `MANIFEST.sha256` 由最终树重出，`check-seed` 两轮逐字节。**D1 dist 重出与 podman linux/amd64 冒烟未在本轮执行**（需发布环境，留给收口/所有者手工步骤） |
+
+### 8.6 提交与证据
+
+实现与 LANG-38 同批；提交 sha 见 `git log --oneline` 的 `LANG-37/38` 批次提交。红证基线
+为 `04822605`；`/tmp/l3738/ct-ast-seed` 为基线种子编译器，`/tmp/l3738/oldtree/lib/core` 为
+基线内置层（`git archive HEAD lib/core`）。

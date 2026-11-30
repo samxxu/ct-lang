@@ -38,7 +38,7 @@ enum Holder {
 
 Msg make(void)
 {
-    String s = str_dup("factory-payload");
+    String s = "factory-payload".to_string();
     return Msg.Text(s);
 }
 
@@ -93,8 +93,8 @@ void body(void)
 
     {
         Vec<Msg> v;
-        Msg a = Msg.Text(str_dup("one"));
-        Msg b = Msg.Text(str_dup("two"));
+        Msg a = Msg.Text("one".to_string());
+        Msg b = Msg.Text("two".to_string());
         v.h = 0;
         v.push(a);
         v.push(b);
@@ -123,7 +123,7 @@ void body(void)
     printf("after many live=%d\n", ct_str_live_count());
 
     {
-        String s = str_dup("boxed");
+        String s = "boxed".to_string();
         Box<String> b = Box<String>::of(s);
         Holder h = Holder.Boxed(b);
         b.release();

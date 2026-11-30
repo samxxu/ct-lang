@@ -177,7 +177,7 @@ enum P {
 
 P make_p(void)
 {
-    String s = str_dup_len("abcdefghijklmnop", 16);
+    String s = ct_str_alloc("abcdefghijklmnop", 16);
     return P.S(s);
 }
 
@@ -222,7 +222,7 @@ enum M {
 
 M make(void)
 {
-    String s = str_dup("escaped");
+    String s = "escaped".to_string();
     return M.Text(s);
 }
 
@@ -281,7 +281,7 @@ int main(void)
 {
     Vec<M> v;
     v.h = 0;
-    v.push(M.Text(str_dup("viewed")));
+    v.push(M.Text("viewed".to_string()));
     M g = v.get(0);
     match (g) {
         M.Text(s) => { printf("viewed len=%d\n", s.len); }

@@ -1,7 +1,7 @@
 /* SH-106 negative: `s[i]` / get is a view of the local owner too. */
 Str f(void)
 {
-    String s = str_dup("ab");
+    String s = "ab".to_string();
     return s.get(1);
 }
 int main(void)

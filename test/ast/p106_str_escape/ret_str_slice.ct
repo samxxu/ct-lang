@@ -1,7 +1,7 @@
 /* SH-106 negative: the free `str_slice` hands back a borrowed view too. */
 Str f(void)
 {
-    String s = str_dup("abc");
+    String s = "abc".to_string();
     return str_slice(s.as_str(), 1, 1);
 }
 int main(void)

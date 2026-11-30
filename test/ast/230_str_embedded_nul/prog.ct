@@ -4,8 +4,8 @@
 
 int main(void)
 {
-    String a = str_dup_len("a\0b", 3);
-    String b = str_dup_len("", 0);
+    String a = ct_str_alloc("a\0b", 3);
+    String b = ct_str_alloc("", 0);
 
     printf("%d %d %d\n", a.len(), a.data[1], b.len());
     a.release();

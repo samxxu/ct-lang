@@ -15,14 +15,14 @@ int main(void)
     {
         Node a = {};
         a.id = 1;
-        a.s = str_dup("one");
+        a.s = "one".to_string();
         m.put(k1, a);
         a.s.release();
     }
     {
         Node b = {};
         b.id = 2;
-        b.s = str_dup("two");
+        b.s = "two".to_string();
         m.put(k2, b);
         b.s.release();
     }

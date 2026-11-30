@@ -23,7 +23,7 @@ int main(void) {
     nul.print();                   /* prints exactly "a" */
     printf(" %d\n", nul.len());    /* len is still 3: the view is data, not a copy */
 
-    String owned = str_dup("world");
+    String owned = "world".to_string();
     owned.print();
     owned.println();
     owned.release();

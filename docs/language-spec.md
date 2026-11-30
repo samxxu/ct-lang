@@ -135,7 +135,7 @@
 - [4.79 常量键折叠（v1-PH-2 S8a，仅 ct-ast）](#479-常量键折叠v1-ph-2-s8a仅-ct-ast)
 - [4.80 接口值下标（v1.2 / D-034，仅 ct-ast）](#480-接口值下标v12--d-034仅-ct-ast)
 - [4.81 内置层宿主映射与 `CharStr`（LANG-33 / D-036，仅 ct-ast）](#481-内置层宿主映射与-charstrlang-33--d-036仅-ct-ast)
-- [4.82 模板字面量（LANG-32 / D-035，仅 ct-ast）](#482-模板字面量lang-32--d-035仅-ct-ast)
+- [4.82 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）](#482-模板字面量唯一入口-formatlang-32--lang-37--d-035仅-ct-ast)
 - [4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）](#483-方法可变参数lang-32--d-035仅-ct-ast)
 - [附录 A：历史编译器代际（已退役，仅追溯）](#附录-a历史编译器代际已退役仅追溯)
 - [A.1 三代模型与差异表](#a1-三代模型与差异表)
@@ -2889,7 +2889,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **跨单元 `Drop`（v0-PH-48，D48-2 / U-2 A）**：Drop 体只由**声明该 struct 的单元**发射一次，链接性独立于 `pub`（默认可见）；该单元的生成头文件发布真原型 `void <S>_Drop_drop(void *);`，消费单元只发 `extern` 声明并调用它。`impl Drop for S` 必须写在 struct 的同一单元：写在别的单元时类型头没有原型，构建在写任何 `.c` 之前硬错 L48-2（`Drop body for 'struct Res' is not visible through its header`），不再生成静默空桩。显式 `impl` 仍负责释放子指针。
 - **泛型 Drop**：`impl<T> Drop for Box<T>` 每实例单态化出一个 `Box_int_Drop_drop` / `Box_Str_Drop_drop`，不产生模板态 `Box_Drop_drop`；声明在首次使用之后仍生效（impl 在 emit 阶段解析）。容器元素协议（Phase 31）对普通 struct 同样生效：`Vec<Str>` / `Vec<Probe>` 的 `release()` 会调用元素的 `release()`。
 - **重复释放诊断**：`drop()` 体内同一 `self` 字段不得 `release()` 两次，报 `field 'X' is released more than once in drop()`。
-- **`Str`**：借用视图内建于 `lib/core/Str.h.ct`（SH-120 起）；会分配 owning `String` 的自由函数（`str_dup` / `str_dup_len` / `str_concat`）与 `impl Str { String to_string() }` 在 `lib/core/String.h.ct`，避免 `Str -> String` 的反向边。布局 `{ char *ptr; int len; }`，`len` 是契约（保留内嵌 `\0`，不依赖结尾 NUL）。API：`str_slice(s, start, n)` / `str_compare(a, b)`（`Str.h.ct`）、`str_dup` / `str_dup_len` / `str_concat`（`String.h.ct`）；方法 `retain()` 深拷贝、`release()` 释放并置 `data=0,len=-1`。`impl Drop for Str` 释放 buffer；`free(0)` 是 no-op，故零值 `Str` 可安全 drop。
+- **`Str`**：借用视图内建于 `lib/core/Str.h.ct`（SH-120 起）；会分配 owning `String` 的 `impl Str { String to_string() / String concat(Str) }` 在 `lib/core/String.h.ct`，避免 `Str -> String` 的反向边。布局 `{ char *ptr; int len; }`，`len` 是契约（保留内嵌 `\0`，不依赖结尾 NUL）。API：`str_slice(s, start, n)` / `str_compare(a, b)`（`Str.h.ct`）；方法 `to_string()`（独立副本）、`concat(Str)`（新 owning `String`，单次 malloc，空串 / `\0` / refs 语义与旧自由函数逐字节一致）、`retain()`（共享缓冲 `refs + 1`）、`release()` 释放并置 `ptr=0,len=0`。LANG-38 删除了旧自由函数 `str_dup` / `str_dup_len` / `str_concat`（无兼容别名）：`str_dup(s)` → `s.to_string()`、`str_dup_len(p, n)` → `ct_str_alloc(p, n)`、`str_concat(a, b)` → `a.concat(b)`。`impl Drop for Str` 释放 buffer；`free(0)` 是 no-op，故零值 `Str` 可安全 drop。
 - **所有权形态**：`Str` 是值句柄，按值传递浅拷贝指针（不自动深拷贝，需显式 `retain()`）；`own Str *p = malloc(sizeof(struct Str)); ...; delete p;` 由 `Drop` 释放 buffer 再 free 结构体并置空指针。`Option<T>` / `Result<T,E>` 已加 `use Drop`，其 `none()` / `ok()` / `err()` 工厂零初始化未使用的 payload，使无条件胶水安全释放。
 - **与 std 包 `CharStr` 的关系**：`std::str::CharStr` 是挂在 `char *` 上的方法层 trait（由外部 `std` 包提供 `CharStr.m.ct`；
   std 0.20.0 起旧名 `String` 已删除，见 [D-025](decisions/D-025.md)），
@@ -4002,9 +4002,9 @@ receiver 自身。`CharStr` 是 `char *` 的宿主映射，零 import 可用（�
 - `Str` / `String` 的方法体 `va_start(ap, self)` 后转内核（`self` 是 C 要求的具名参数，§4.83）；
 - `CharStr` 是 `.m.ct` recipe，无法构造 `va_list`，转唯一变参适配器
   `ct_str_emit_cstr(s, newline, ...)`（内部 `strlen` + `va_start` 再进内核）；
-- **模板字面量的原始字节写出**走第二个薄适配器
-  `ct_str_emit_raw(newline, len, ptr)`：内核只解析它的常量格式 `"%.*s"`，
-  `len` / `ptr` 从可变段取，模板文本与占位值**从不成为格式串**（§4.82）。
+- **模板原始字节适配器** `ct_str_emit_raw(newline, len, ptr)` 保留：内核只解析它的常量格式
+  `"%.*s"`，`len` / `ptr` 从可变段取。LANG-37 后 print / println 不再引用它（模板归口
+  `.format()`，§4.82），但发射器与其它分段写仍可使用。
 
 LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_println` /
 `ct_str_print_cstr` / `ct_str_println_cstr`，不保留兼容壳。三个类型不新增 vtable 槽、不改
@@ -4019,10 +4019,12 @@ LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_printl
 也不需要 `--c-boundary=allow`；`--freestanding` 下没有 stdout 概念，本 API 不适用。
 Windows 文本模式可能把 `'\n'` 写成 `"\r\n"`；`println` 的规范字节契约只覆盖 `'\n'` 本身。
 
-**与模板字面量的关系。** 不含 `{` / `}` 的字面量接收者走本节路径（C 格式透传，`%` 解释）；
-含 `{` / `}` 的进入模板模式（§4.82），模板模式**不做** printf 解析：字面段与 `Str` / `String`
-占位都由 `ct_str_emit_raw` 按 `len` 写原始字节，`%` / `%s` / `%n` 是数据（`%n` 不会写内存）。
-两种写法二选一。
+**与模板字面量的关系（LANG-37）。** `print` / `println` **不再解析花括号**：字面量接收者上的
+`{` / `}` 是普通字符，整串按本节 C 格式透传（`"a {x}".println()` 输出 `a {x}`；`"{\"a\":1}".println()`
+输出 `{"a":1}`，不再是 malformed 模板错误）。模板只有一个入口：字面量接收者的 `.format()`
+（§4.82），它返回 owning `String`；要写流时用 `Str` / `String` 的 `print_to` / `println_to`
+（纯写出、不解析 `%`）。`ct_str_emit_raw` 适配器保留，但 print / println 的模板展开不再引用它。
+两种写法职责不同：`.format()` 产值，`print` / `println` 写流。
 
 **与既有 API 的关系。** `cstr()` 保留原语义（分配一份 NUL 结尾的副本、调用方 `free`，只用于
 C 互操作）；`printf` 与 `%s` 的行为不变；`printf("%s", s.data)` 仍是硬错（§4.70）。
@@ -4281,10 +4283,16 @@ std 0.20.0 同名 recipe 的机械改名。**不建 `CharStr.shim.h`**：`CharSt
 **不做。** `CharStr` 宿主类型（仍是 `char *`）、隐式 `char * ↔ Str` 转换、`Map<char *>` 键语义、
 宽字符、vtable / ABI（静态映射零 vtable）。方法变参与模板字面量见 §4.82 / §4.83。
 
-## 4.82 模板字面量（LANG-32 / D-035，仅 ct-ast）
+## 4.82 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37 / D-035，仅 ct-ast）
 
-> **触发位置是字面量接收者。** 字符串字面量直接调 `print` / `println`，且字面量里出现任意花括号
-> （`{` 或 `}`）时进入模板模式；其它方法名上的花括号仍是普通字符（§4.83 的透传路径不受影响）。
+> **状态：v1.2。** LANG-32 建立模板；LANG-37 按所有者裁定把**唯一模板入口**收口到
+> 字面量接收者的 `.format()`（返回 `String`），`print` / `println` 回归纯透传。
+> 签名、渲染表与错误面以本节为准；裁定与备选见 [D-035](decisions/D-035.md)。
+
+**触发。** 只有**普通字符串字面量**接收者上的 `.format()` 进入模板解析；字面量含占位或不含
+占位均可（不含占位时等价 `to_string()` 的拷贝）。`print` / `println` 不再解析花括号：字面量里
+的 `{` / `}` 是普通字符，整串交给 §4.78 的 C 格式透传。变量接收者上的 `.format()` 不存在
+（报 `no method`，D-035 A1）。
 
 ```ct
 struct User { int age; String name; }
@@ -4294,17 +4302,17 @@ int main(void)
     char *who = "Ct";
     int n = 3;
     struct User u;
-    u.name = str_dup("ann");
+    u.name = "ann".to_string();
     u.age = 30;
-    "hi {who}, {u.name} is {u.age}, n={n}.".println();
-    "no newline:{n}".print();
-    "{{braces}}".println();
-    u.name.release();
+    String s = "hi {who}, {u.name} is {u.age}, n={n}.".format();
+    s.println_to(ct_str_stdout());
+    s.release();
+    "hi {who}".println();        /* 透传：输出 hi {who} */
     return 0;
 }
 ```
 
-输出：`hi Ct, ann is 30, n=3.`、`no newline:3`（无换行）、`{braces}`。
+输出：`hi Ct, ann is 30, n=3.`；随后一行 `hi {who}`——`print` / `println` 不展开。
 
 **占位词法（本版）。**
 
@@ -4312,58 +4320,79 @@ int main(void)
 | --- | --- |
 | `{ident}` | 当前词法作用域的变量 / 参数 / 字段根 |
 | `{a.b.c}` | 字段路径；只写 `.`，指针接收者先绑局部变量再用 `.` |
-| `{{` / `}}` | 字面花括号（转义） |
+| `{{` / `}}` | 字面花括号（转义，仅在 `.format()` 语境生效） |
 | `\{` / `\}` | **不是转义**，报 D035-4（提示改用 `{{` / `}}`） |
-| `%` | 普通字符；模板文本与占位值都不做 printf 解析（`%` / `%s` / `%n` 都是数据） |
+| `%` | 普通字符；`.format()` 的文本与占位值都不做 printf 解析 |
 
 本版**只接受名字与字段路径**：调用、运算符、下标、字面量、`?.` / `->` 一律按 D035-4 拒绝
 （`{1+}`、`{a b}`、`{xs[0]}`）。完整 `{expr}` 是 MVP 的有意收窄，扩展触发条件见 D-035 §2 D2.2
-与 §11 errata（需求 + 可重入解析 / 分段 token + 求值、所有权与诊断定稿，三者同时满足才另立卡）。
+与 §11 errata。
 
-**类型白名单与渲染。** 占位的静态类型按 `type_key` 归一后只接受下表；其它类型报 D035-2 并提示先
-转换（如 `.to_str()`），不做隐式数值提升、不做 `char * ↔ Str` 互转：
+**类型白名单与渲染。** 占位的静态类型按 `type_key` 归一后只接受下表；其它类型报 D035-2 并提示
+先转换（如 `.to_str()`），不做隐式数值提升、不做 `char * ↔ Str` 互转：
 
-| 类型 | 渲染 | 占位段生成 C |
+| 类型 | 渲染 | 追加内核 |
 | --- | --- | --- |
-| `Str` | 按 `len` 写原始字节 | `ct_str_emit_raw(0, e.len, e.ptr)` |
-| `String` | 同 `Str`（`ptr` / `len` 同布局，不复制缓冲） | `ct_str_emit_raw(0, e.len, e.ptr)` |
-| `char *`（含 `const char *`） | NUL 终止 | `printf("%s", (char *)(e))` |
-| `int` | 十进制 | `printf("%d", (int)(e))` |
-| `long` | 十进制 | `printf("%ld", (long)(e))` |
-| `bool` / `_Bool` | `0` / `1` | `printf("%d", (int)(e))` |
+| `Str` | 按 `ptr` / `len` 全量字节（数据，不解析 `%`；`len` 权威，`\0` 不截断） | `ct_str_append(&sink, e.ptr, e.len)` |
+| `String` | 同 `Str`（同一布局，不复制缓冲；`ptr == 0` 追加 0 字节） | `ct_str_append(&sink, e.ptr, e.len)` |
+| `char *`（含 `const char *`） | `ct_str_len(e)` 字节（NUL 终止测量；首 `\0` 截断） | `ct_str_append(&sink, e, ct_str_len(e))` |
+| `int` / `long` | 十进制（`long` 承接 `int` 提升） | `ct_str_append_int(&sink, (long)(e))` |
+| `bool` / `_Bool` | `true` / `false` | `ct_str_append_bool(&sink, (int)(e))` |
 
-**求值与展开。** 占位在当前词法作用域按源码顺序各求值一次；展开目标是**分段写**，字面段是
-`ct_str_emit_raw(0, (int)(sizeof("…") - 1), "…")`，`Str` / `String` 占位段是上表的调用。
-`ct_str_emit_raw`（`lib/core/Str.shim.h`）是唯一内核 `ct_str_emit` 的薄适配器：内核只解析它的
-常量格式 `"%.*s"`，长度与指针从可变段取，**模板字节与占位值从不成为格式串**——因此文本里的
-`%` / `%s` / 模板文本里的 `%n` 都按原始字节写出，`%n` 不会写内存。内嵌 `\0` 在首个 `\0`
-截断，与三类型 `print` 的长度前缀语义一致（§4.78）。不构造 `String`、不 `malloc`、不
-`retain` / `release`、不 `str_concat`——零分配是基线，不是后续优化。`println` 在最后追加
-`ct_str_emit_raw(1, 0, "")`：换行走内核的 newline 位，同样不进入格式串；`print` 不追加。
+NULL `char *` 的 `ct_str_len(NULL) = 0`，追加 0 字节，不崩（跨平台确定）。
 
-**补头与 shim 依赖。** 标量与 `char *` 段合成的 `printf` 在展开时登记为直接 I/O 调用，因此
-§4.67 会给该单元补 `<stdio.h>`；`Str` / `String` / 字面段走 `ct_str_emit_raw`，它由
-`lib/core/Str.shim.h` 定义，不加入 §4.67 的 libc 表。模板展开同时把内置字符串映射单元
-（`CharStr.m.ct`，其 C base 即 `Str.shim.h`）登记为已用（与映射调用同一登记），所以 build
-产物带上 `#include "Str.shim.h"` 与 core `-I`——纯字面 / 纯标量 / 纯 `char *` 模板（没有
-任何 `Str` / `String` 占位）也能被 `ct build` 的 cc 编译，不依赖 `Str` 单元自身是否被引用。
-纯 `Str` / `String` 占位的模板不产生 `printf`，系统头集合与同程序的普通 `print` 调用一致。
+**求值与展开。** 占位在当前词法作用域按源码顺序各求值一次；`.format()` 是**值表达式**，
+展开为一个 GNU statement expression，结果为 owning `String`：
+
+```c
+/* "a {x} b"（x: int）展开示意 */
+({ struct String __ct_fmtN = ct_str_alloc("a ", (int)((sizeof("a ") - 1)));
+   ct_str_append_int(&__ct_fmtN, (long)(x));
+   ct_str_append_lit(&__ct_fmtN, " b", (int)((sizeof(" b") - 1)));
+   __ct_fmtN; })
+```
+
+- 首段字面量作为 `ct_str_alloc` 的初值；模板以占位开头（或无占位）时 alloc 空串。
+- 后续段各一次追加；**单点分配**在首段，追加只 `realloc` 增长 payload（`refs` 不变，
+  `ct_str_live` 不重复计数）。D2.7 的“零分配”承诺随 LANG-37 废止：模板路径必然分配
+  `String`，这是 ARCH 登记的代价。
+- OOM 时追加内核返回 -1 且不改 `dst`，展开序列保留已成功的前缀（与 `ct_str_alloc` 失败
+  返回空句柄的既有降级一致，不 abort、不新增诊断）。
+- `ct_str_alloc` 来自 `String` 单元；`ct_str_append*` 是 `Str.shim.h` 的 `static inline`
+  内核（`ct_` 前缀、零导出）。纯字面 / 纯标量 / 纯 `char *` 的 `.format()` 也会把
+  `String` / `Str` 层与 shim 带进产物。
+
+**写出出口（纯写出，不解析）。** `.format()` 只产值；要写流，用 `Str` / `String` 的
+`print_to(out)` / `println_to(out)`：
+
+```ct
+pub void print_to(void *out)      /* 全量 ptr/len 字节；不解析 % 与花括号 */
+pub void println_to(void *out)    /* 同上 + 一个 '\n' */
+```
+
+- 参数类型是 **`void *`**（不是 `FILE *`）：strict C 边界下 `FILE` 类型名不可见，`void *`
+  两界通用；selfhost 侧传 `FILE *` 由 C 隐式转换承接。
+- 内核是 `ct_str_write(out, p, n, newline)`（`Str.shim.h`，`fwrite` + 可选 `fputc`）；
+  `out == NULL` 直接返回、不崩；错误被忽略（与 `print` 一致）。
+- 标准流句柄 `ct_str_stdout()` / `ct_str_stderr()`（返回 `void *`），strict 下无需 include。
+- `.println_to` 写出的是**数据**：`.format()` 结果里的 `%` / `%n` 原样落盘。若改用
+  `String.println()`（§4.78 的 C 格式透传）打印含 `%` 的格式化结果，`%` 会被 `printf`
+  再次解释——需要数据语义时用 `print_to` / `println_to`。
 
 **消歧（硬错，不猜用户意图）。**
 
 | 字面量接收者 | 被调方 | 结论 |
 | --- | --- | --- |
-| 含模板语法 | `print` / `println` | 模板模式；实参必须为 0，否则 D035-3 |
+| 任意（含/不含花括号） | `.format()` | 模板展开 → `String`；实参必须为 0，否则报错 |
+| 含花括号 | `print` / `println` | **透传**：花括号按普通字符，交给 §4.78 |
 | 不含花括号 | 变参方法 | §4.83 的透传路径 |
 | 不含花括号 | 非变参方法 | 普通调用；字面量接收者按编译期长度物化为 `Str`（`char *` 候选优先） |
-| 含模板语法 | 不是 `print` / `println` | 花括号按普通字符 |
-| 含模板语法且有多余实参 | — | D035-3 硬错 |
+| 任意 | 变量接收者 `.format()` | `no method`（模板只发生在编译期字面量上） |
 
 **字面量接收者的 `Str` 兜底（R2）。** 仅当方法调用的接收者是**普通字符串字面量**、且可见的
 `char *` 宿主（`map ... for type char *`，§4.81）没有该方法时，才把字面量物化为编译期定长 `Str`
 视图；`char *` 候选优先，所以 `"a\0b".print()` 在加载内置层时仍是 1 字节（§4.81）。变量、参数、
-返回值、字段、调用结果与任意 `char *` 指针表达式**一律不做** `char * → Str` 隐式转换。物化后的
-`Str` 视图带上字面量的编译期字节长度，不调用 `strlen`。
+返回值、字段、调用结果与任意 `char *` 指针表达式**一律不做** `char * → Str` 隐式转换。
 
 **错误（本地标签，不新增 `E-` registry 码；位置指向字面量的 `"`）。**
 
@@ -4371,17 +4400,24 @@ int main(void)
 | --- | --- |
 | D035-1 | 占位根名字不在作用域（含字段路径无法解析） |
 | D035-2 | 占位类型不在白名单 |
-| D035-3 | 模板 + 多余实参（消歧硬错） |
-| D035-3b | 模板出现在值位置（模板调用是语句，不产值） |
+| D035-3 | `.format()` + 多余实参（`format() takes no arguments`） |
 | D035-4 | 非法占位：`{}` / 未闭合 / 单个 `}` / 不是名字或字段路径 / `\` + 花括号 |
 | D035-5 | 字面量接收者：`Str` 在但没有该方法，且没有可见 `char *` 绑定 |
-| D035-6 | freestanding：模板需要 `Str` 视图（第一行）；普通字面量接收者的 `Str` 兜底不可用（第二行） |
+| D035-6 | freestanding：字面量接收者需要 `Str` 视图（第二行）；`.format()` 需要 `Str` / `String` 层（第一行） |
 
-**freestanding。** 不加载内置层时没有 `Str` 视图，模板字面量报 D035-6 第一行；普通字面量接收者
-在没有任何 `char *` 候选时报第二行。不改 `print` / `println` 的零参语义。
+D035-3b（模板语句不产值）随入口迁移**废止**：`.format()` 本来就是值位置用法。
+
+**freestanding。** 不加载内置层时 `.format()` 报“needs the built-in 'Str' / 'String' layer”；
+普通字面量接收者在没有任何 `char *` 候选时报 D035-6 第二行。不改 `print` / `println` 的零参
+语义与变参内核。
+
+**迁移（v1.2 tag 前）。** 一句话：**要格式化 → `.format()`；要打印 → 直接 `print` / `println`
+（printf 语义）**。旧写法 `"…{…}".println()` 在新语义下打印字面花括号，属有意迁移；
+旧模板里的 `%` / `%n` 作为数据由 `.format()` 保留，写出时用 `print_to` / `println_to`。
 
 **不做。** `fmt` 前缀、`%s` / `%d` 作为源级模板语法、宽度 / 精度 / 进制、任意 `char * → Str`
-隐式转换、通用 `String` 值插值（`String s = "x{n}";`）、`print` / `println` 之外方法的模板语义。
+隐式转换、通用 `String` 值插值（`String s = "x{n}";`）、`print` / `println` 之外方法的模板语义、
+`format_into` 组合变体（单一职责：只有 `.format()`）。
 
 ## 4.83 方法可变参数（LANG-32 / D-035，仅 ct-ast）
 

@@ -1,7 +1,7 @@
 /* SH-124: `Str` is a borrowed struct view; `(Str)s` is not a conversion. */
 int main(void)
 {
-    String s = str_dup("x");
+    String s = "x".to_string();
     Str u = (Str)s;
     return 0;
 }

@@ -1269,6 +1269,23 @@ else
     bad "lang36/s2" "$(cat "$work/lang36s2.out" "$work/lang36s2.err" | head -12)"
 fi
 
+# LANG-37: `.format()` is the only template entry; `print` / `println` are
+# pass-through; `Str` / `String` `print_to` / `println_to` write raw bytes.
+if bash test/ast/lang37_format.sh "$work/ct-ast" >"$work/lang37f.out" 2>"$work/lang37f.err"; then
+    ok "lang37/format-only template entry"
+else
+    bad "lang37/format" "$(cat "$work/lang37f.out" "$work/lang37f.err" | head -12)"
+fi
+
+# LANG-38: `Str.concat` replaces `str_concat`; the three `str_` free functions
+# are gone (zero word-boundary residues) and the two emit points write
+# `ct_str_alloc(`.
+if bash test/ast/lang38_concat.sh "$work/ct-ast" >"$work/lang38c.out" 2>"$work/lang38c.err"; then
+    ok "lang38/Str.concat naming retirement"
+else
+    bad "lang38/concat" "$(cat "$work/lang38c.out" "$work/lang38c.err" | head -12)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.

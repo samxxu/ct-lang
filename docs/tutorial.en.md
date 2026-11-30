@@ -199,7 +199,8 @@ lends out a `Str` view and `release()` ends ownership
 int main(void)
 {
     String who = "ct";
-    String msg = str_concat("hello, ", who.as_str());
+    Str prefix = "hello, ";
+    String msg = prefix.concat(who.as_str());
     msg.println();         /* hello, ct */
     msg.release();
     return 0;
@@ -2856,7 +2857,7 @@ to live past this line → `String`; just one look → `Str`.
 String greet(Str name)
 {
     Str prefix = "hello, ";
-    return str_concat(prefix, name);
+    return prefix.concat(name);
 }
 
 int main(void)
@@ -2906,7 +2907,7 @@ int main(void)
     Str msg = "Hello %s, I am %s, and %d years old";
     msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
 
-    String owned = str_dup("%s:%d");
+    String owned = "%s:%d".to_string();
     owned.println("port", 8080);       // port:8080
     owned.release();
 
@@ -2937,13 +2938,12 @@ int main(void)
 - The complete specification is [spec §4.78](language-spec.en.md), the ruling is
   [D-030（中文）](decisions/D-030.md); for the brace template form see §22.2.
 
-### 22.2 Template literals and variadic methods (LANG-32, available since v1.2)
+### 22.2 Template literals: the only entry `.format()` (LANG-32 / LANG-37, available since v1.2)
 
 > English is informative; the Chinese `tutorial.md` is normative.
 
-When a string literal calls `println()` / `print()` directly, `{name}` / `{a.b.c}` are expanded
-at compile time into **segmented writes**: literal segments print by bytes, placeholders render
-by static type. No `cstr()`, no `malloc`, no `String` concatenation.
+`.format()` on a string literal receiver expands `{name}` / `{a.b.c}` into a **new owning
+`String`**; `print` / `println` do not parse braces and only take the §22.1 C-format pass-through.
 
 ```ct
 struct User { int age; String name; }
@@ -2953,12 +2953,12 @@ int main(void)
     char *who = "Ct";
     int n = 3;
     struct User u;
-    u.name = str_dup("ann");
+    u.name = "ann".to_string();
     u.age = 30;
-    "hi {who}, {u.name} is {u.age}, n={n}.".println();  // hi Ct, ann is 30, n=3.
-    "no newline:{n}".print();                           // no newline:3
-    "{{braces}}".println();                             // {braces}
-    u.name.release();
+    String s = "hi {who}, {u.name} is {u.age}, n={n}.".format();
+    s.println_to(ct_str_stdout());       // hi Ct, ann is 30, n=3.
+    s.release();
+    "hi {who}".println();                // pass-through: hi {who}
     return 0;
 }
 ```
@@ -2966,11 +2966,17 @@ int main(void)
 - Placeholder whitelist: `Str` / `String` / `char *` / `int` / `long` / `bool`; anything else
   needs `.to_str()` first, otherwise the compile-time error is D035-2. A field path writes `.`
   only (bind a pointer receiver to a local first).
-- This version accepts only `{ident}` / `{a.b.c}`: calls, operators and subscripts (`{xs[0]}`)
-  are refused with D035-4.
-- `{{` / `}}` are literal braces; `\{` / `\}` are **not** escapes. A template call is a
-  **statement**; in a value position it reports D035-3b; template plus extra arguments reports
-  D035-3.
+- **`.format()` does no printf parsing**: literal segments and `Str` / `String` placeholders are
+  appended by bytes, so `%` / `%s` / `%n` in template text or values are data (`%n` writes no
+  memory). This is a different path from §22.1: only `.format()` parses braces; `print` /
+  `println` print literal braces.
+- `{{` / `}}` are literal braces (inside `.format()` only); `\{` / `\}` are **not** escapes.
+  `.format()` is a value expression (assign / return / pass it); it takes no arguments
+  (`format() takes no arguments`). The old D035-3b (a template statement has no value) is retired.
+- To write a stream use `Str` / `String` `print_to(out)` / `println_to(out)`: the parameter is
+  `void *`, and neither `%` nor braces are parsed; `ct_str_stdout()` / `ct_str_stderr()` provide
+  the standard-stream handles (usable under strict). Do not use `String.println()` on a formatted
+  result that contains `%` — that is the C-format pass-through and `%` would be interpreted again.
 - A literal receiver calling a non-template method materialises a **compile-time length `Str`**
   view when no visible `char *` host declares the method; the `char *` candidate wins, so
   `"a\0b".print()` stays 1 byte when the built-in layer is loaded.
@@ -2980,8 +2986,8 @@ int main(void)
   first call through a tail prints one `ctc: warning: … passed through unchecked …` to stderr and
   an error in that segment surfaces only at run time, on the caller. A trait and its impl must
   agree on `...` (D035-7), and a closure cannot be passed in the tail (D035-8).
-- Spec: [§4.82](language-spec.en.md) (templates), [§4.83](language-spec.en.md) (variadic
-  methods); decision [D-035（中文）](decisions/D-035.md).
+- Spec: [§4.82](language-spec.en.md) (`.format()` / `print_to`), [§4.83](language-spec.en.md)
+  (variadic methods); decision [D-035（中文）](decisions/D-035.md).
 
 ## 23. Slices `T[]`: the length travels with the pointer (Phase 79, available since v0.79.0)
 

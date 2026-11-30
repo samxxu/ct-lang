@@ -8,7 +8,7 @@ int main(void)
     int base = ct_str_live_count();
     Vec<Option<String>> v = {};
     Option<String> a = {};
-    a.set(str_dup("apple"));
+    a.set("apple".to_string());
     v.push(a);
     a.value.release();
     Option<String> none = {};

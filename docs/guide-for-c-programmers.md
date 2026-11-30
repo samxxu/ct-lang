@@ -72,7 +72,8 @@ char *greet(const char *name)
 ```ct
 String greet(Str name)
 {
-    return str_concat("hello, ", name);
+    Str prefix = "hello, ";
+    return prefix.concat(name);
 }
 ```
 
@@ -420,15 +421,18 @@ C 程序员的老习惯「返回静态 buffer 避免分配」在 Ct 里是**反�
 `sum(int[] a)` 替代 `sum(int *a, int n)`：长度和指针焊在一起，编译器自动补 `len`，
 子切片 `a[2..]` 零拷贝。这是 C 数组衰减坑的直接解法。
 
-**④ 字符串拼接用 `str_concat`，不要找 `String.concat` 或 `std::arena`**
+**④ 字符串拼接用 `Str.concat`（LANG-38），不要找 `String +` 或 `std::arena`**
 
 ```ct
-String joined = str_concat(a.as_str(), b.as_str());   /* 新 owning String */
+String joined = a.as_str().concat(b.as_str());   /* 新 owning String */
 ```
 
-编译器内置层 `lib/core`（原 `lib/std`）没有 `String.concat`（只有 `U16String.concat`），也没有 `Arena`；
-外部 `ct/std` 包（不是内置层）提供 `std::arena::Arena`，需先 `ct get ct/std`，再 `import std::arena::Arena`。
-热点路径需要批量分配时，用项目内分配器或落到逃生层，不要写成“标准库自带”。
+接收者是 `Str`（借用视图）或 `String`（自动经 `as_str()`）；返回新的 owning `String`，单次 malloc，
+空串 / `\0` / refs 语义与旧 `str_concat` 逐字节一致。两个都是**字面量**时，先各写 `.as_str()`
+（`"a".as_str().concat("b".as_str())`），因为 `char *` 宿主也有一个 3 参数的 `concat` recipe；
+更简单的做法是直接写 `"ab".to_string()`。内置层没有 `String +` 运算符，也没有 `Arena`；
+外部 `ct/std` 包（不是内置层）提供 `std::arena::Arena`，需先 `ct get ct/std`，再
+`import std::arena::Arena`。热点路径需要批量分配时，用项目内分配器或落到逃生层。
 
 **⑤ 容器按形态选**
 

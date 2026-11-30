@@ -15,7 +15,7 @@ int main(void)
     Vec<Node> inner = {};
     Node n = {};
     n.id = 7;
-    n.s = str_dup("seven");
+    n.s = "seven".to_string();
     inner.push(n);
     n.s.release();
 
@@ -28,7 +28,7 @@ int main(void)
 
     Vec<Outer> deep = {};
     Outer o = {};
-    o.inner.s = str_dup("deep");
+    o.inner.s = "deep".to_string();
     o.x = 3;
     deep.push(o);
     o.inner.s.release();

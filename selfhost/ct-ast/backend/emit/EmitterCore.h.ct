@@ -135,6 +135,11 @@ pub trait EmitExpr {
        initialises the temporary, the call runs, the write-back follows. */
     int  emit_outconv(int n);
 
+    /* LANG-37: a `.format()` value node. Emitted as one GNU statement
+       expression -- `ct_str_alloc` for the first segment, one
+       `ct_str_append*` call per later segment, the temporary as the value. */
+    int  emit_format(int n);
+
     int  emit_type_name(const char *type, const char *name);
 
     int  emit_type_name_dims(const char *type, const char *name, const char *dims);

@@ -13,7 +13,7 @@ void store(N a, N *out)
 int main(void)
 {
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     N o = {};
     store(a, &o);
     o.s.release();

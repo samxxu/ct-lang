@@ -10,8 +10,8 @@ void store(int c, N a, N b, N *out)
 
 int main(void)
 {
-    N a = {}; a.s = str_dup("a");
-    N b = {}; b.s = str_dup("b");
+    N a = {}; a.s = "a".to_string();
+    N b = {}; b.s = "b".to_string();
     N o = {};
     store(1, a, b, &o);
     o.s.release(); a.s.release(); b.s.release();

@@ -14,7 +14,7 @@ void f(N a)
 int main(void)
 {
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     f(a);
     a.s.release();
     return 0;

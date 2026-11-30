@@ -283,7 +283,7 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
         kind = self->sym->struct_field_at(si, fi)->dims[0] ? 0
                : frontend::sym::ct_is_string_value_type(self->sym->struct_field_at(si, fi)->type);
         if (litmode[i]) {
-            fputs("str_dup_len(", self->out);
+            fputs("ct_str_alloc(", self->out);
             fwrite(t + fs, 1, (size_t)(e0 - fs), self->out);
             fprintf(self->out, ", (int)(sizeof(%.*s) - 1))",
                     (int)(e0 - fs), t + fs);

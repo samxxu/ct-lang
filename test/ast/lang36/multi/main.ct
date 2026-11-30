@@ -10,7 +10,7 @@ int main(void)
 {
     lib::touch();
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     N b = a;
     printf("%d\n", b.s.len());
     b.s.release();

@@ -295,6 +295,13 @@ impl EmitHoist for Emitter {
                    rvalue, so it must be named before its address is taken.
                    aux 5/6 reuse `text3` for their own spelling and never
                    materialise. */
+                /* LANG-37: a `.format()` sink is an rvalue of struct type,
+                   so a method call that takes its address materialises it
+                   first, exactly like a call result. */
+                if (!ok && self->arena->nodes[root].kind == N_BLOCK
+                    && self->arena->nodes[root].text4
+                    && strcmp(self->arena->nodes[root].text4,
+                              "__ct_template_format") == 0) ok = 1;
                 if (!ok && self->arena->nodes[root].kind == N_MCALL
                     && self->arena->nodes[root].aux != 5
                     && self->arena->nodes[root].aux != 6) {

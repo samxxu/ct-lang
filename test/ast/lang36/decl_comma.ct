@@ -12,8 +12,8 @@ N pick(N a, N b)
 
 int main(void)
 {
-    N a = {}; a.s = str_dup("a");
-    N b = {}; b.s = str_dup("b");
+    N a = {}; a.s = "a".to_string();
+    N b = {}; b.s = "b".to_string();
     N r = pick(a, b);
     r.s.release(); a.s.release(); b.s.release();
     return 0;

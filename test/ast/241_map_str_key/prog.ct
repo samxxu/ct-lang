@@ -8,10 +8,10 @@
 
 int main(void)
 {
-    String a = str_dup_len("a\0b", 3);
-    String b = str_dup_len("a\0c", 3);
-    String a2 = str_dup_len("a\0b", 3);
-    String plain = str_dup("a");
+    String a = ct_str_alloc("a\0b", 3);
+    String b = ct_str_alloc("a\0c", 3);
+    String a2 = ct_str_alloc("a\0b", 3);
+    String plain = "a".to_string();
     Map<String, int> m;
     int *v;
     int removed;

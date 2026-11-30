@@ -98,7 +98,10 @@ if sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q '
 else
     bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit (fwrite is the long-string path)"
 fi
-if grep -q 'ct_str_write\|ct_str_println\|ct_str_print_cstr\|ct_str_println_cstr' "$tmp/prog.c"; then
+# LANG-37 reuses the name `ct_str_write` for the pure-write kernel
+# (`void *out, const char *p, int n, int newline`, `Str.shim.h`); it is not the
+# old deleted print export. The other three names must stay gone.
+if grep -q 'ct_str_println\|ct_str_print_cstr\|ct_str_println_cstr' "$tmp/prog.c"; then
     bad "old print exports" "a deleted plain variant is still referenced"
 else
     ok "old plain print exports are gone (no compatibility shell)"

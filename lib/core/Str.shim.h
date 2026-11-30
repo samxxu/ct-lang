@@ -66,6 +66,12 @@ static int ct_str_len(const char *s) __attribute__((unused));
 static void ct_str_emit(const char *fmt, int n, va_list ap, int newline) __attribute__((unused));
 static void ct_str_emit_cstr(const char *s, int newline, ...) __attribute__((unused));
 static void ct_str_emit_raw(int newline, ...) __attribute__((unused));
+static int ct_str_append(void *dst, const char *p, int n) __attribute__((unused));
+static int ct_str_append_int(void *dst, long v) __attribute__((unused));
+static int ct_str_append_bool(void *dst, int v) __attribute__((unused));
+static void ct_str_write(void *out, const char *p, int n, int newline) __attribute__((unused));
+static void *ct_str_stdout(void) __attribute__((unused));
+static void *ct_str_stderr(void) __attribute__((unused));
 static int ct_str_find_n(const char *s, int slen,
                                 const char *needle, int nlen, int from) __attribute__((unused));
 static int ct_str_compare_n(const char *a, int alen,
@@ -625,5 +631,85 @@ static inline int ct_str_transform_locale(const char *s, char *out, int cap)
 }
 
 
+
+/* -------------------------------------------------------------------------
+ * LANG-37: the template sink and the pure write exits.
+ *
+ * The append family grows an owning `struct String` payload in place. The
+ * shim is included before the generated type definitions, so it cannot name
+ * `struct String`; it reads/writes the one handle through a same-layout
+ * mirror with memcpy (no aliasing assumption, no extra include, no `.m.ct`).
+ * `ct_str_alloc` creates the block (String unit); an append reallocs the
+ * whole `hdr + payload` block, so `refs`/`aux` and `ct_str_live` are
+ * untouched -- only the payload grows. An OOM leaves `dst` byte-identical and
+ * answers -1; the generated sequence then keeps the already-built prefix.
+ * ---------------------------------------------------------------------- */
+struct ct_str_append_view { char *ptr; int len; };
+struct ct_str_append_hdr { int refs; int aux; };
+
+static inline int ct_str_append(void *dst, const char *p, int n)
+{
+    struct ct_str_append_view d;
+    struct ct_str_append_hdr *h;
+    struct ct_str_append_hdr *nh;
+    size_t need;
+
+    if (!dst) return -1;
+    if (n < 0) n = 0;
+    memcpy(&d, dst, sizeof d);
+    if (!d.ptr) return -1;
+    h = (struct ct_str_append_hdr *)((char *)d.ptr - sizeof *h);
+    need = sizeof *h + (size_t)d.len + (size_t)n + 1;
+    nh = (struct ct_str_append_hdr *)realloc(h, need);
+    if (!nh) return -1;
+    d.ptr = (char *)(nh + 1);
+    if (n > 0 && p) memcpy(d.ptr + d.len, p, (size_t)n);
+    d.len += n;
+    d.ptr[d.len] = 0;
+    memcpy(dst, &d, sizeof d);
+    return 0;
+}
+
+#define ct_str_append_lit(dst, s, n) ct_str_append(dst, s, n)
+
+static inline int ct_str_append_int(void *dst, long v)
+{
+    char buf[32];
+    int n;
+
+    n = snprintf(buf, sizeof buf, "%ld", v);
+    if (n < 0 || (size_t)n >= sizeof buf) return -1;
+    return ct_str_append(dst, buf, n);
+}
+
+static inline int ct_str_append_bool(void *dst, int v)
+{
+    if (v) return ct_str_append(dst, "true", 4);
+    return ct_str_append(dst, "false", 5);
+}
+
+/* Write `p[0..n)` to an opaque stream (`FILE *` internally); `newline` adds
+   exactly one '\n'. The bytes are data: no `%` parsing. A NULL stream is a
+   no-op, and errors are ignored like `print`. */
+static inline void ct_str_write(void *out, const char *p, int n, int newline)
+{
+    FILE *f;
+
+    if (!out) return;
+    f = (FILE *)out;
+    if (n < 0) n = 0;
+    if (p && n > 0) (void)fwrite(p, 1, (size_t)n, f);
+    if (newline) (void)fputc('\n', f);
+}
+
+static inline void *ct_str_stdout(void)
+{
+    return (void *)stdout;
+}
+
+static inline void *ct_str_stderr(void)
+{
+    return (void *)stderr;
+}
 
 #endif

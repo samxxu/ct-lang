@@ -9,7 +9,7 @@ int main(void)
     own String *p = malloc(sizeof(struct String));
     char *c;
 
-    *p = str_dup("hi");
+    *p = "hi".to_string();
     c = p->cstr();
     printf("%s %d\n", c, p->len);
     free(c);

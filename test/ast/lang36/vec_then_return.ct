@@ -13,7 +13,7 @@ N pass_through(N a)
 int main(void)
 {
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     N b = pass_through(a);
     b.s.release();
     a.s.release();

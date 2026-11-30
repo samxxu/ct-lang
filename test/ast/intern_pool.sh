@@ -472,7 +472,7 @@ CT
 } >"$w/longfield.ct"
 if ! "$ct" "$w/longfield.ct" -o "$w/longfield.c" >"$w/longfield.out" 2>"$w/longfield.err"; then
     bad "the long String-field initialiser did not compile: $(head -3 "$w/longfield.err" | tr '\n' ' ')"
-elif [ "$(grep -c '\.s = str_dup_len(' "$w/longfield.c")" -ne 2 ]; then
+elif [ "$(grep -c '\.s = ct_str_alloc(' "$w/longfield.c")" -ne 2 ]; then
     bad "a 200/1000-byte String initialiser item was not rewritten to an owning copy"
 elif ! grep -q "$(mkruns b 100)" "$w/longfield.c"; then
     bad "the 1000-byte initialiser item lost its last 100-byte literal segment"

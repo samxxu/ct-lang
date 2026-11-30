@@ -11,7 +11,7 @@ int borrow_len(Str v)
 int main(void)
 {
     Str view = "hello";
-    String owned = str_dup("hello");
+    String owned = "hello".to_string();
     String piece = owned.slice(1, 3);
     printf("view len=%d cp=%d\n", view.len(), view.codepoint_at(1));
     printf("own len=%d borrow len=%d\n", owned.len(), borrow_len(view));

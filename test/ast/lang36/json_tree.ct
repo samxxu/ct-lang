@@ -13,7 +13,7 @@ enum JsonNode {
 
 JsonNode text(Str s)
 {
-    return JsonNode.JStr(str_dup(s));
+    return JsonNode.JStr(s.to_string());
 }
 
 int main(void)

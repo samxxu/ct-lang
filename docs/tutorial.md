@@ -182,7 +182,8 @@ int main(void)
 int main(void)
 {
     String who = "ct";
-    String msg = str_concat("hello, ", who.as_str());
+    Str prefix = "hello, ";
+    String msg = prefix.concat(who.as_str());
     msg.println();         /* hello, ct */
     msg.release();
     return 0;
@@ -2549,7 +2550,7 @@ fixpoint: 3 rounds byte-identical
 String greet(Str name)
 {
     Str prefix = "hello, ";
-    return str_concat(prefix, name);
+    return prefix.concat(name);
 }
 
 int main(void)
@@ -2594,7 +2595,7 @@ int main(void)
     Str msg = "Hello %s, I am %s, and %d years old";
     msg.println("Tom", "Jason", 31);   // Hello Tom, I am Jason, and 31 years old
 
-    String owned = str_dup("%s:%d");
+    String owned = "%s:%d".to_string();
     owned.println("port", 8080);       // port:8080
     owned.release();
 
@@ -2620,10 +2621,10 @@ int main(void)
 - 完整规范见 [spec §4.78](language-spec.md)，裁定见 [D-030](decisions/D-030.md)；
   花括号模板写法见 §22.2。
 
-### 22.2 模板字面量与可变参数方法（LANG-32，v1.2 起可用）
+### 22.2 模板字面量：唯一入口 `.format()`（LANG-32 / LANG-37，v1.2 起可用）
 
-字符串字面量直接 `println()` 时，`{name}` / `{a.b.c}` 会被编译器展开成**分段写**：字面段按字节
-`print`，占位按静态类型渲染。不用 `cstr()`、不 `malloc`、不拼 `String`。
+字符串字面量接收者上的 `.format()` 把 `{name}` / `{a.b.c}` 展开成一个**新的 owning `String`**；
+`print` / `println` 不解析花括号，只做 §22.1 的 C 格式透传。
 
 ```ct
 struct User { int age; String name; }
@@ -2633,24 +2634,27 @@ int main(void)
     char *who = "Ct";
     int n = 3;
     struct User u;
-    u.name = str_dup("ann");
+    u.name = "ann".to_string();
     u.age = 30;
-    "hi {who}, {u.name} is {u.age}, n={n}.".println();  // hi Ct, ann is 30, n=3.
-    "no newline:{n}".print();                           // no newline:3
-    "{{braces}}".println();                             // {braces}
-    u.name.release();
+    String s = "hi {who}, {u.name} is {u.age}, n={n}.".format();
+    s.println_to(ct_str_stdout());       // hi Ct, ann is 30, n=3.
+    s.release();
+    "hi {who}".println();                // 透传：hi {who}
     return 0;
 }
 ```
 
 - 占位白名单：`Str` / `String` / `char *` / `int` / `long` / `bool`；其它类型先 `.to_str()`，
   否则编译期报 D035-2。字段路径只写 `.`（指针接收者先绑局部变量）。
-- **模板不做 printf 解析**：字面段与 `Str` / `String` 占位按 `len` 写原始字节，模板文本或占位值
-  里的 `%` / `%s` / `%n` 都原样输出（`%n` 不会写内存）；内嵌 `\0` 在首个 `\0` 截断，与三类型
-  `print` 一致。这和 §22.1 的 C 格式透传是两条路径：带 `{` / `}` 的字面量接收者进模板模式。
-- 模板只接受 `{ident}` / `{a.b.c}`：调用、运算符、下标（`{xs[0]}`）本版拒绝，报 D035-4。
-- `{{` / `}}` 是字面花括号；`\{` / `\}` **不是**转义。模板调用是**语句**，写进值位置报 D035-3b；
-  模板 + 多余实参报 D035-3。
+- **`.format()` 不做 printf 解析**：字面段与 `Str` / `String` 占位按字节追加，模板文本或占位值
+  里的 `%` / `%s` / `%n` 都是数据（`%n` 不会写内存）。和 §22.1 的 C 格式透传是两条路径：
+  只有 `.format()` 解析花括号；`print` / `println` 打印字面花括号。
+- `{{` / `}}` 是字面花括号（仅 `.format()` 内）；`\{` / `\}` **不是**转义。`.format()`
+  是值表达式，可赋值 / 返回 / 作为实参；实参必须为 0（D035-3 的旧“模板 + 多余实参”错误改为
+  `format() takes no arguments`）。D035-3b（模板语句不产值）随之废止。
+- 写出流用 `Str` / `String` 的 `print_to(out)` / `println_to(out)`：参数是 `void *`，
+  不解析 `%` / 花括号；`ct_str_stdout()` / `ct_str_stderr()` 给标准流句柄（strict 边界可用）。
+  不要用 `String.println()` 打印含 `%` 的格式化结果——那是格式透传，`%` 会被再次解释。
 - 字面量接收者调非模板方法时，若可见的 `char *` 宿主没有该方法，按**编译期定长 `Str`** 物化；
   `char *` 候选优先；两条路径的格式串都在首个 `\0` 截断（LANG-35），所以
   `"a\0b".print()` 是 1 字节。
@@ -2658,8 +2662,8 @@ int main(void)
   具名参数，vtable 槽是 `ret (*)(void *, <具名...>, ...)`。可变段**不检查**类型与个数，第一次
   进尾时 stderr 有一条 `ctc: warning: … passed through unchecked …`；错误在运行期才暴露，责任
   在调用方。trait 与 impl 的 `...` 必须一致（D035-7），闭包不能进尾（D035-8）。
-- 规范：[spec §4.82](language-spec.md)（模板）、[§4.83](language-spec.md)（方法变参）；
-  裁定 [D-035](decisions/D-035.md)。
+- 规范：[spec §4.82](language-spec.md)（`.format()` / `print_to`）、[§4.83](language-spec.md)
+  （方法变参）；裁定 [D-035](decisions/D-035.md)。
 
 ## 23. 切片 `T[]`：长度跟着指针走（Phase 79，v0.79.0 起可用）
 

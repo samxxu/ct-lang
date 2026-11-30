@@ -258,3 +258,81 @@ S2 计数行“已排除”与分布行“属被排除的自身文件”相互�
   J1–J6、与 LANG-37 同批顺序）；不代笔实现、不代 ARCH 定 `Str.concat` 签名或是否保留 `ct_str_concat`、
   不代 REV 复核。
 - `状态` 保持 `open`；与 LANG-37 落在同一棵最终树后再重钉 `p85` / `p88`、重出 D1 dist。
+
+## 7 DEV 处置（2026-11-30，与 LANG-37 同批）
+
+> 基线：`04822605`（分支 `issue/lang3738`）。范围按 §2 S1/S2/S3 执行；`D-013` / `D-015`、
+> 版本号与 tag 未动。
+
+### 7.1 红证（基线编译器 + 基线 `lib/core`）
+
+```
+$ CT_CORE_DIR=/tmp/l3738/oldtree/lib/core \
+    bash test/ast/lang38_concat.sh /tmp/l3738/ct-ast-seed
+FAIL lang38: concat build: .../c.ct:4:1: error: no method 'concat' for type 'struct Str'
+```
+
+基线调用点扫描（`grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\('`）在 `*.ct` 为非空
+（本树迁移前实测 114 行 / 72 文件，含 3 个定义；`.sh` 另有 12 处内嵌调用与
+`intern_pool.sh:475` 的生成 C 断言串）。
+
+### 7.2 实现
+
+- `lib/core/String.h.ct`：`impl Str { pub String concat(Str b) }`（原 `str_concat` 函数体，
+  单次 malloc、refs=1、空串 / `\0` / OOM 语义逐字节不变），`impl String { concat }` 经
+  `as_str()` 转调；`Str.to_string()` 保留。
+- 删除 `str_dup` / `str_dup_len` / `str_concat` 三个自由函数，**不保留别名**；`str_dup(s)` →
+  `s.to_string()`，`str_dup_len(p, n)` → `ct_str_alloc(p, n)`。
+- 全量调用点迁移（`*.ct` / `.sh` 内嵌 `.ct`）：`test/ast/lang36/**` 46 处 / 37 文件（只改写法、
+  期望结果不变）、`p106_str_escape` / `p50_*` / `23x_*` / `24x_*` / `300_*` / `p80_migrate` /
+  `examples/40` / `examples/53` / `docs/snippets` 等；字面量接收者用 `"x".to_string()`，
+  `Str` 变量用 `.to_string()` / `.concat()`；两个字面量拼接写 `"a".as_str().concat("b".as_str())`
+  （`char *` 宿主也有 3 参数 `concat` recipe，直接 `"a".concat(...)` 会选到它）。
+- 两个发射点同批改：`Lower.h.ct:2803` 与 `EmitInit.h.ct:286` 的生成串
+  `"str_dup_len("` → `"ct_str_alloc("`；`intern_pool.sh:475` 的断言串同步改为
+  `\.s = ct_str_alloc(`。
+- 文档：spec §4.70（方法 / API / 删除说明）、`glossary`（`Str.concat` 与纯写出）、
+  tutorial §22 / guide（中英）同批；`codes.md` 不动（本卡不产生诊断）。
+
+### 7.3 验收 grep（三条，原样输出为空）
+
+```
+$ grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.ct' lib selfhost test examples docs/snippets
+$ grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.h' lib
+$ grep -rnE '\b(str_concat|str_dup|str_dup_len)\s*\(' --include='*.sh' test
+（三条均无输出，rc=1）
+```
+
+口径说明：`ct_str_concat`（`Str.shim.h:79/308` 定长缓冲版）与 `CharStr.m.ct` 的
+`concat` recipe 按 ARCH §2.1 保留、**不复用、不改名**；`\b` 词边界已排除它们。
+
+### 7.4 夹具与门禁
+
+```
+$ bash test/ast/lang38_concat.sh <new ct-ast>
+ok   Str.concat / String.concat: bytes, empty, embedded NUL, refs = 1
+ok   zero word-boundary residues in *.ct / *.h / *.sh
+ok   two emit points write ct_str_alloc(
+lang38_concat: OK (3 checks)
+$ bash test/ast/lang36_s1.sh <new ct-ast>   # 13 passed, 0 failed
+$ bash test/ast/lang36_s2.sh <new ct-ast>   # 33 passed, 0 failed
+```
+
+`lang36/**` 的输出与迁移前逐字节一致（rename 只改写法）；`Str.concat` 的空串 / 内嵌 `\0` /
+refs=1 由 `lang38_concat.sh` 固定。
+
+### 7.5 J1–J6
+
+| # | 状态 | 证据 |
+| --- | --- | --- |
+| J1 | ✅ | 三条词边界 grep 零命中；`.sh` 内嵌调用与 `intern_pool.sh` 断言串已同步；未用朴素子串、未用 `git grep` |
+| J2 | ✅ | 两发射点均为 `ct_str_alloc(`；`lang36` 46 处全绿且输出不变 |
+| J3 | ✅ | `lang38_concat.sh`：空串、内嵌 `\0`（4 字节含 `0x00`）、refs=1、`String.concat` 与 `Str.concat` 同义 |
+| J4 | ✅ | 最终 `check-all` 8 门、`check-ast` 0 failed + fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
+| J5 | ✅ | `p85_corpus_sha.tsv` 重钉（37 个使用 `String` 的 examples 因 `str_dup_len` → `ct_str_alloc` 与 String 单元方法体变化；其余逐字节不变）；`p88_metrics` 的 `emitted_after` 同批更新；`bootstrap/` + `MANIFEST.sha256` 同批 |
+| J6 | ✅ | 方法速查 / API 段（spec §4.70）、glossary、tutorial / guide 中英同批；无新增诊断标签 |
+
+### 7.6 提交
+
+与 LANG-37 同批提交；红证基线 `04822605`，基线编译器
+`/tmp/l3738/ct-ast-seed`、基线内置层 `/tmp/l3738/oldtree/lib/core`。

@@ -72,6 +72,7 @@ import frontend::parse::ExprTypeParse;
 #define N_ARROW 25
 #define N_ASSIGN 13
 #define N_BIN 11
+#define N_BLOCK 4
 #define N_BOX 34
 #define N_CALL 7
 #define N_CAST 35
@@ -971,6 +972,11 @@ impl ExprStaticType for Expr {
         *array_depth = 0;
         if (n < 0 || depth > 8) return (const char *)0;
         k = self->arena->nodes[n].kind;
+        /* LANG-37: a `.format()` sink is an owning `String` value. */
+        if (k == N_BLOCK && self->arena->nodes[n].text4
+            && strcmp(self->arena->nodes[n].text4,
+                      "__ct_template_format") == 0)
+            return runtime::text::ct_intern("struct String");
         if (k == N_ADTCTOR) return ctype_adtctor(self, n, array_depth, depth);
         if (k == N_VAR) return ctype_var(self, n, array_depth, depth);
         if (k == N_TRY) return ctype_try(self, n, array_depth, depth);

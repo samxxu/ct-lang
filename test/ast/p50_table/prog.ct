@@ -17,12 +17,12 @@ int main(void)
     Map<char *, int> ec;
     Map<String, int> es;
     Map<int, int> ei;
-    String s1 = str_dup_len("a\0b", 3);
-    String s2 = str_dup_len("a\0c", 3);
-    String longer = str_dup_len("a\0bX", 4);
-    String prefix = str_dup_len("a\0", 2);
-    String plain = str_dup("a");
-    String empty = str_dup_len("", 0);
+    String s1 = ct_str_alloc("a\0b", 3);
+    String s2 = ct_str_alloc("a\0c", 3);
+    String longer = ct_str_alloc("a\0bX", 4);
+    String prefix = ct_str_alloc("a\0", 2);
+    String plain = "a".to_string();
+    String empty = ct_str_alloc("", 0);
     int *p;
     String *sp;
 
@@ -51,8 +51,8 @@ int main(void)
     printf("8,%d,%d,%d\n", e.has(-1), p != 0, p ? *p : -1);
 
     sv.h = 0;
-    sv.push(str_dup_len("a\0b", 3));
-    sv.push(str_dup(""));
+    sv.push(ct_str_alloc("a\0b", 3));
+    sv.push("".to_string());
     sp = sv.at(0);
     printf("9,%d,%d,%d\n", sv.has(0), sp != 0, sp ? sp->len : -1);
     sp = sv.at(1);

@@ -1,4 +1,4 @@
 struct N { String s; }
 struct Holder { N n; }
 N ret_member(Holder *h) { return h->n; }
-int main(void) { Holder h = {}; h.n.s = str_dup("x"); N b = ret_member(&h); h.n.s.release(); b.s.release(); return 0; }
+int main(void) { Holder h = {}; h.n.s = "x".to_string(); N b = ret_member(&h); h.n.s.release(); b.s.release(); return 0; }

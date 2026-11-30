@@ -1,5 +1,5 @@
 /* SH-106 negative: a declaration binds a view of a temporary owner. */
-String mk(void) { return str_dup("q"); }
+String mk(void) { return "q".to_string(); }
 int main(void)
 {
     Str v = mk().as_str();

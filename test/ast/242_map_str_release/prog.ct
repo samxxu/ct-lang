@@ -47,9 +47,9 @@ static int __ct_frees(void)
 
 int main(void)
 {
-    String k1 = str_dup_len("one", 3);
-    String k2 = str_dup_len("two", 3);
-    String k3 = str_dup_len("three", 5);
+    String k1 = ct_str_alloc("one", 3);
+    String k2 = ct_str_alloc("two", 3);
+    String k3 = ct_str_alloc("three", 5);
     Map<String, int> m;
     int a, f;
     m.h = 0;

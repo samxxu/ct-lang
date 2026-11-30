@@ -549,10 +549,26 @@ impl EmitExpr for Emitter {
             NodeKind.NK_PP() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_FUNC() => { return self->fail_from(n, "unknown expression node"); }
             NodeKind.NK_BLOCK() => {
+                /* LANG-37: a `.format()` value node is one statement
+                   expression (alloc + appends + the temporary). */
+                if (self->arena->nodes[n].text4
+                    && strcmp(self->arena->nodes[n].text4,
+                              "__ct_template_format") == 0) {
+                    /* a method call that takes the sink's address hoists it
+                       into a named temporary first (EmitHoist); the raw call
+                       bypass writes the full expression for that declaration */
+                    if (self->arena->nodes[n].text3[0] && n != self->raw_call) {
+                        fputs(self->arena->nodes[n].text3, self->out);
+                        return 0;
+                    }
+                    return self->emit_format(n);
+                }
                 /* LANG-32 S2 (D-035 D2.7 / D035-3b): a template carrier that
                    reaches a value position was never expanded; it is a
                    statement and has no value. */
-                if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0)
+                if (self->arena->nodes[n].text4
+                    && strcmp(self->arena->nodes[n].text4,
+                              "__ct_template_print") == 0)
                     return self->fail_from_col(n, (int)self->arena->nodes[n].num,
                         "a template print is a statement and does not produce a value");
                 return self->fail_from(n, "unknown expression node");
@@ -1126,6 +1142,63 @@ impl EmitExpr for Emitter {
         }
         if (rid >= 0) fprintf(self->out, "__ct_outret%d; ", rid);
         fputs("})", self->out);
+        return 0;
+    }
+
+    /* LANG-37: emit a `.format()` sink as one GNU statement expression. The
+       block's `b` is the `ct_str_alloc` call for the first literal segment and
+       `a` is the append list (the first list item, when it is a literal, has
+       already been consumed by the alloc). Tags must match the parser's
+       TMPL_FMT_* set: 0 literal, 1 Str, 2 String, 3 char *, 4 int, 5 long,
+       6 bool. Appends ignore the OOM result: a failed append leaves the
+       already-built prefix (the ARCH A4 degradation, no abort, no silent
+       truncation diagnostic). */
+    int emit_format(int n)
+    {
+        int k, it;
+        char tname[32];
+
+        k = self->ntmp;
+        self->ntmp++;
+        snprintf(tname, sizeof tname, "__ct_fmt%d", k);
+        fputs("({ struct String ", self->out);
+        fputs(tname, self->out);
+        fputs(" = ", self->out);
+        if (self->emit_expr(self->arena->nodes[n].b) != 0) return -1;
+        fputs("; ", self->out);
+        for (it = self->arena->nodes[n].a; it >= 0;
+             it = self->arena->nodes[it].next) {
+            int tag = self->arena->nodes[it].aux;
+            int a = self->arena->nodes[it].a;
+            if (tag == 0) {
+                fprintf(self->out, "ct_str_append_lit(&%s, ", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(", ", self->out);
+                if (self->emit_expr(self->arena->nodes[it].b) != 0) return -1;
+                fputs("); ", self->out);
+            } else if (tag == 1 || tag == 2) {
+                fprintf(self->out, "ct_str_append(&%s, ", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(".ptr, ", self->out);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(".len); ", self->out);
+            } else if (tag == 3) {
+                fprintf(self->out, "ct_str_append(&%s, (", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs("), ct_str_len((", self->out);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs("))); ", self->out);
+            } else if (tag == 4 || tag == 5) {
+                fprintf(self->out, "ct_str_append_int(&%s, (long)(", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(")); ", self->out);
+            } else {
+                fprintf(self->out, "ct_str_append_bool(&%s, (int)(", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(")); ", self->out);
+            }
+        }
+        fprintf(self->out, "%s; })", tname);
         return 0;
     }
 }
@@ -6071,6 +6144,11 @@ pub int sb_rhs_fresh(struct Emitter *self, int n)
     /* LANG-29 S4 / B5: an expression match hands over the value its result
        temporary already owns; the temporary is raw C, so no release follows. */
     if (k == N_MATCH) return 1;
+    /* LANG-37: the `.format()` sink is a fresh owning String (the statement
+       expression's temporary moves out), so a binding must not retain it. */
+    if (k == N_BLOCK && self->arena->nodes[n].text4
+        && strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0)
+        return 1;
     if (k == N_CAST) return sb_rhs_fresh(self, self->arena->nodes[n].a);
     return 0;
 }

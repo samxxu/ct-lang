@@ -7,7 +7,7 @@ struct N { String s; }
 int main(void)
 {
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     N b = a;
     b.s.release();
     a.s.release();

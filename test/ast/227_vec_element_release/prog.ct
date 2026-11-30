@@ -18,7 +18,7 @@ int main(void)
     Vec<Probe> v = {a, b, c};
     v.release();
 
-    String s = str_dup("hi");
+    String s = "hi".to_string();
     Vec<String> vs = {s};
     vs.release();
     printf("done\n");

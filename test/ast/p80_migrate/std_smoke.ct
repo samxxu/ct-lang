@@ -9,7 +9,7 @@ int main(void)
     Option<int> o = { 1, 7 };
     Result<int, int> r = { 1, 9, 0 };
     Map<String, int> m;
-    String k = str_dup(key);
+    String k = key.to_string();
     int *p;
 
     m.h = 0;

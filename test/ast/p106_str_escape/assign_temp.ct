@@ -1,5 +1,5 @@
 /* SH-106 negative: an assignment rebinds a view to a temporary owner. */
-String mk(void) { return str_dup("r"); }
+String mk(void) { return "r".to_string(); }
 int main(void)
 {
     Str v = "x";

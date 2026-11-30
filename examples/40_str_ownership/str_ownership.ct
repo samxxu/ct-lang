@@ -9,7 +9,7 @@
 int main(void)
 {
     // 1. A `String` owns its buffer; `release` marks the handle released.
-    String s = str_dup("hello");
+    String s = "hello".to_string();
     printf("s len=%d\n", s.len());
     s.release();
     printf("s after release: len=%d\n", s.len());
@@ -17,7 +17,7 @@ int main(void)
     // 2. `retain` shares the buffer: the source may be released and the copy
     //    stays usable while a reference remains. The borrowed `Str` view is
     //    taken with `as_str()`, so no C string (and no `free`) is involved.
-    String t = str_dup("world");
+    String t = "world".to_string();
     String u = t.retain();
     t.release();
     Str view = u.as_str();
@@ -29,7 +29,7 @@ int main(void)
     //    is explicitly rejected (`use the literal, 'to_string()' or 'as_str()'`),
     //    so Drop-on-a-handle can only be shown through a heap cell.
     own String *p = malloc(sizeof(struct String));
-    *p = str_dup("heap");
+    *p = "heap".to_string();
     delete p;
     printf("deleted p is null: %d\n", p == 0);
 
@@ -37,7 +37,7 @@ int main(void)
     //    carries a zero handle whose drop is safe.
     own Option<String> *o = malloc(sizeof(struct Option_String));
     o->has = 1;
-    o->value = str_dup("opt");
+    o->value = "opt".to_string();
     delete o;
 
     own Option<String> *n = malloc(sizeof(struct Option_String));
@@ -45,7 +45,7 @@ int main(void)
     delete n;
 
     // 5. `Vec<String>` releases every element on `release()`.
-    Vec<String> v = { str_dup("a"), str_dup("b") };
+    Vec<String> v = { "a".to_string(), "b".to_string() };
     v.release();
 
     printf("done\n");

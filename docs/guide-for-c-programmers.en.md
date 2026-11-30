@@ -89,7 +89,8 @@ char *greet(const char *name)
 ```ct
 String greet(Str name)
 {
-    return str_concat("hello, ", name);
+    Str prefix = "hello, ";
+    return prefix.concat(name);
 }
 ```
 
@@ -473,18 +474,21 @@ so you must synchronise it yourself.
 compiler supplies `len`, and the sub-slice `a[2..]` is zero-copy. This is the direct fix for
 C's array-decay trap.
 
-**④ Concatenate strings with `str_concat`, do not look for `String.concat` or `std::arena`**
+**④ Concatenate strings with `Str.concat` (LANG-38), not `String +` or `std::arena`**
 
 ```ct
-String joined = str_concat(a.as_str(), b.as_str());   /* 新 owning String */
+String joined = a.as_str().concat(b.as_str());   /* new owning String */
 ```
 
-The compiler's built-in layer `lib/core` (formerly `lib/std`) has no `String.concat` (only
-`U16String.concat`) and no `Arena`; the external `ct/std` package (not the built-in layer)
-provides `std::arena::Arena`, which requires `ct get ct/std` first and then
-`import std::arena::Arena`. When a hot path needs bulk allocation, use a project-local
-allocator or drop to the escape layer — do not describe it as "shipped with the standard
-library".
+The receiver is `Str` (borrowed view) or `String` (automatically through `as_str()`); the result
+is a new owning `String`, one malloc, with empty / `\0` / refs semantics byte-identical to the old
+`str_concat`. When both operands are **literals**, write `.as_str()` on each
+(`"a".as_str().concat("b".as_str())`) because the `char *` host also has a three-argument
+`concat` recipe; simpler still, write `"ab".to_string()`. The built-in layer has no `String +`
+operator and no `Arena`; the external `ct/std` package (not the built-in layer) provides
+`std::arena::Arena`, which requires `ct get ct/std` first and then `import std::arena::Arena`.
+When a hot path needs bulk allocation, use a project-local allocator or drop to the escape
+layer.
 
 **⑤ Pick containers by shape**
 

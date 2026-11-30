@@ -7,7 +7,7 @@ struct N { String s; }
 N make(void)
 {
     N n = {};
-    n.s = str_dup("made");
+    n.s = "made".to_string();
     return n;
 }
 
@@ -15,7 +15,7 @@ int main(void)
 {
     int base = ct_str_live_count();
     N a = {};
-    a.s = str_dup("x");
+    a.s = "x".to_string();
     N b = {};
     b.s = a.s.copy();
     printf("copy=%d:%d\n", b.s.len(), b.s.refs());

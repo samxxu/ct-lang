@@ -307,15 +307,17 @@ C
     fi
 fi
 
-# ---- F1: LANG-32 templates write raw bytes (no printf parsing) ------------
-# LANG-35 made `print` / `println` interpret the receiver as a C format string.
-# A template literal is compiler-expanded into `.print()` calls on `Str` views,
-# so before the F1 fix a `%` in template text or in a `Str` / `String` value
-# was read by `vfprintf` with no matching actual: output loss, out-of-bounds
-# read, or a segfault (`%n` included). §4.82 / §4.78 freeze the opposite:
-# template bytes are data and are never a format string. The fixture pins both
-# modes and the emitted shape.
+# ---- F1: LANG-37 `.format()` writes raw bytes (no printf parsing) ----------
+# LANG-37 moved the template entry to `.format()`: the result is a `String`
+# whose bytes are data (appends are byte writes, never a format string), and
+# `print_to` / `println_to` write those bytes without parsing `%`. Before
+# LANG-35 F1 a `%` in template text or in a `Str` / `String` value could be
+# read by `vfprintf` with no matching actual. §4.82 / §4.78 freeze the
+# opposite: format bytes are data. The fixture pins both modes and the shape.
 cat >"$work/f1.ct" <<'CT'
+void show(String s) {
+    s.println_to(ct_str_stdout());
+}
 int main(void) {
     int x = 1;
     Str name = "50%";
@@ -324,15 +326,15 @@ int main(void) {
     Str n = "%n";
     Str pc = "%";
     String sf = "%s";
-    "100% {x}".println();
-    "Hi {name}".println();
-    "Hi {s}".println();
-    "{f}".println();
-    "{n}".println();
-    "{pc}".println();
-    "{sf}".println();
-    "raw %s %n {x}".println();
-    "s=%s {f}".print();
+    String a = "100% {x}".format(); show(a); a.release();
+    String b = "Hi {name}".format(); show(b); b.release();
+    String c = "Hi {s}".format(); show(c); c.release();
+    String d = "{f}".format(); show(d); d.release();
+    String e = "{n}".format(); show(e); e.release();
+    String g = "{pc}".format(); show(g); g.release();
+    String h = "{sf}".format(); show(h); h.release();
+    String i = "raw %s %n {x}".format(); show(i); i.release();
+    String j = "s=%s {f}".format(); j.print_to(ct_str_stdout()); j.release();
     printf("|");
     return 0;
 }
@@ -355,16 +357,17 @@ elif "$work/f1.bin" >"$work/f1.out" 2>"$work/f1.err"; then
         printf '%s' 's=%s %s|'
     } >"$work/f1.expected"
     if cmp -s "$work/f1.expected" "$work/f1.out"; then
-        ok "F1 compile: template text/Str/String '%', '%s' and '%n' stay data"
+        ok "F1 compile: format text/Str/String '%', '%s' and '%n' stay data"
     else
         bad "F1 compile bytes" "$(diff <(od -An -c "$work/f1.expected") <(od -An -c "$work/f1.out") | head -10 | tr '\n' ' ')"
     fi
-    if grep -qF 'ct_str_emit_raw(0, name.len, name.ptr)' "$work/f1.c" \
-       && grep -qF 'ct_str_emit_raw(1, 0, "")' "$work/f1.c" \
-       && ! grep -q 'Str_print(&((struct Str){ (char \*)"100% "' "$work/f1.c"; then
-        ok "F1 emitted: segments/placeholders go through ct_str_emit_raw, newline is raw"
+    if grep -qF 'ct_str_alloc("100% ", ' "$work/f1.c" \
+       && grep -qF 'ct_str_append_int(&' "$work/f1.c" \
+       && grep -qF 'String_println_to(&s, ct_str_stdout())' "$work/f1.c" \
+       && ! grep -Eq 'ct_str_emit_raw\([01],' "$work/f1.c"; then
+        ok "F1 emitted: alloc + append_int sink, println_to writes raw bytes"
     else
-        bad "F1 emitted shape" "$(grep -E 'ct_str_emit_raw|Str_print' "$work/f1.c" | head -6 | tr '\n' ' ')"
+        bad "F1 emitted shape" "$(grep -E 'ct_str_alloc|ct_str_append|String_println_to' "$work/f1.c" | head -6 | tr '\n' ' ')"
     fi
 else
     bad "F1 compile run" "exit $? $(head -2 "$work/f1.err" | tr '\n' ' ')"
@@ -373,15 +376,18 @@ fi
 cat >"$work/f1b.ct" <<'CT'
 import core::Str;
 import core::String;
+void show(String s) {
+    s.println_to(ct_str_stdout());
+}
 int main(void) {
     int x = 1;
     Str name = "50%";
     String s = "50%";
     Str f = "%s";
-    "100% {x}".println();
-    "Hi {name}".println();
-    "Hi {s}".println();
-    "{f}".println();
+    String a = "100% {x}".format(); show(a); a.release();
+    String b = "Hi {name}".format(); show(b); b.release();
+    String c = "Hi {s}".format(); show(c); c.release();
+    String d = "{f}".format(); show(d); d.release();
     return 0;
 }
 CT
@@ -391,7 +397,7 @@ if ! ( cd "$work" && "$CT" build f1b.ct -o f1b.bin ) >"$work/f1b.log" 2>&1; then
 elif "$work/f1b.bin" >"$work/f1b.out" 2>"$work/f1b.err"; then
     printf '%s\n' '100% 1' 'Hi 50%' 'Hi 50%' '%s' >"$work/f1b.expected"
     if cmp -s "$work/f1b.expected" "$work/f1b.out"; then
-        ok "F1 build: same template bytes as compile (multi-unit path)"
+        ok "F1 build: same format bytes as compile (multi-unit path)"
     else
         bad "F1 build bytes" "$(diff <(od -An -c "$work/f1b.expected") <(od -An -c "$work/f1b.out") | head -10 | tr '\n' ' ')"
     fi
@@ -430,18 +436,24 @@ CT
     fi
     ok "F9 $tag: ct build compiles and runs ($want)"
 }
-f9_build f9_lit '    "{{}}".println();' '{}'
+f9_build f9_lit '    String r = "{{}}".format();
+    r.println_to(ct_str_stdout());
+    r.release();' '{}'
 f9_build f9_int '    int n = 1;
-    "x {n}".println();' 'x 1'
+    String r = "x {n}".format();
+    r.println_to(ct_str_stdout());
+    r.release();' 'x 1'
 f9_build f9_cptr '    char *who = "Ct";
-    "hi {who}".println();' 'hi Ct'
+    String r = "hi {who}".format();
+    r.println_to(ct_str_stdout());
+    r.release();' 'hi Ct'
 
 # The product must carry the shim declaration (or the core include root): pin
 # the include the fix adds, so a later emitter change cannot regress to a bare
 # `ct_str_emit_raw` call hidden behind a green `--emit-c`.
 if [ -f "$work/.ctbuild/f9_int.c" ] \
    && grep -q '#include "Str.shim.h"' "$work/.ctbuild/f9_int.c"; then
-    ok "F9 emit: the int-only template unit includes Str.shim.h"
+    ok "F9 emit: the int-only format unit includes Str.shim.h"
 else
     bad "F9 emit" "no Str.shim.h include in $work/.ctbuild/f9_int.c"
 fi

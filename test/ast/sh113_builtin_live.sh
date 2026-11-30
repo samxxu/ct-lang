@@ -95,17 +95,16 @@ build_case literal 'int main(void){ const char *s = "Option Result Vec"; return 
 
 # 5. a `str_` layer call is found by the symbol scan even when no `Str` word
 #    appears in the source; compile mode also loads on the `str_` prefix.
-build_case str_prefix 'int main(void){ return str_dup_len("hi", 2).len; }' \
+build_case str_prefix 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
     have '#include "String_.h"' '#include "Str.h"'
-compile_case str_prefix_compile 'int main(void){ return str_dup_len("hi", 2).len; }' \
+compile_case str_prefix_compile 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
     have 'struct ct_str_hdr {'
 
-# 6. known miss (SH-113): a lowercase layer export whose name does not start
-#    with `str_` is invisible to the compile-mode word/prefix gate, so the
-#    generated C keeps a bare call and the layer is absent. Build mode's symbol
-#    scan does find it; the assertion is the current (documented) boundary.
+# 6. LANG-37 closes the old lowercase miss (SH-113): `ct_str_*` is the public
+#    layer prefix, so the compile-mode prefix gate now finds `ct_str_live_count`
+#    too (it used to be invisible because it starts with `ct_`, not `str_`).
 compile_case lowercase_miss 'int main(void){ return ct_str_live_count(); }' \
-    none 'struct ct_str_hdr {'
+    have 'struct ct_str_hdr {'
 build_case lowercase_build 'int main(void){ return ct_str_live_count(); }' \
     have '#include "String_.h"' '#include "Str.h"'
 

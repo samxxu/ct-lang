@@ -1573,38 +1573,17 @@ static int check_trait_bounds(struct Parser *self)
    D035-3b -- with or without a `{...}` placeholder, since the raw text is
    copied verbatim and reaches C as a value. Either way each value position
    yields exactly one diagnostic, positioned at the literal's `"`. */
-static int tmpl_raw_skip_ws(const char *raw, int j)
-{
-    for (;;) {
-        while (raw[j] == ' ' || raw[j] == '\t' || raw[j] == '\r' || raw[j] == '\n') j++;
-        if (raw[j] == '/' && raw[j + 1] == '*') {
-            j += 2;
-            while (raw[j] && !(raw[j] == '*' && raw[j + 1] == '/')) j++;
-            if (raw[j]) j += 2;
-            continue;
-        }
-        if (raw[j] == '/' && raw[j + 1] == '/') {
-            while (raw[j] && raw[j] != '\n') j++;
-            continue;
-        }
-        return j;
-    }
-}
-
 /* 1 when the text at `j` (just past a closing quote or a grouping `)`) is
    `.print(` or `.println(`; comments and whitespace between the parts are
    allowed, the same shapes the lexer accepts in a receiver position. */
+/* LANG-37 S0: `print` / `println` no longer parse templates, and `.format()`
+   is a value, so a raw initialiser can no longer hide a *template statement*.
+   The capture stays value-identical; recognition is retired. */
 static int tmpl_raw_receiver(const char *raw, int j)
 {
-    j = tmpl_raw_skip_ws(raw, j);
-    if (raw[j] != '.') return 0;
-    j++;
-    j = tmpl_raw_skip_ws(raw, j);
-    if (strncmp(raw + j, "println", 7) == 0) j += 7;
-    else if (strncmp(raw + j, "print", 5) == 0) j += 5;
-    else return 0;
-    j = tmpl_raw_skip_ws(raw, j);
-    return raw[j] == '(';
+    (void)raw;
+    (void)j;
+    return 0;
 }
 
 /* LANG-34 / REV F13: the raw scan reuses the F1 driver grouping rule

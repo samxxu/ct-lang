@@ -70,7 +70,7 @@ cat >"$work/str_ptr.ct" <<'EOF'
 #include <stdio.h>
 String hello_lit(void)
 {
-    return str_dup("hello");
+    return "hello".to_string();
 }
 Result<String, char *> f(int n)
 {
@@ -116,7 +116,7 @@ cat >"$work/str_err.ct" <<'EOF'
 #include <stdio.h>
 String boom_lit(void)
 {
-    return str_dup("boom");
+    return "boom".to_string();
 }
 Result<int, String> f(int n)
 {
@@ -182,11 +182,11 @@ cat >"$work/str_both.ct" <<'EOF'
 #include <stdio.h>
 String bad_lit(void)
 {
-    return str_dup("bad");
+    return "bad".to_string();
 }
 String good_lit(void)
 {
-    return str_dup("good");
+    return "good".to_string();
 }
 Result<String, String> f(int n)
 {

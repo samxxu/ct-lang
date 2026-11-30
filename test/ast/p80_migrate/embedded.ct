@@ -35,7 +35,7 @@ int main(void)
     /* naming migration: slice borrows, dup owns */
     Str s = "hello";
     Str view = str_slice(s, 1, 3);
-    String keep = str_dup(view);
+    String keep = view.to_string();
     printf("view=%d own=%d ownrefs=%d\n", view.len(), keep.len(), keep.refs());
     keep.release();
     printf("key len=%d\n", key.len());
