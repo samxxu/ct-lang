@@ -523,3 +523,21 @@ v0-PH-52 的 D52-6 指向本条。
 
 > 详细范围、判据与排期见 [LANG-33](../../issues/lang/lang-33-charstr-into-core.md)。
 > 本项进入 v1.2 窗口是所有者对冻结窗口的显式追加（先例：I2 同样在 1.2.0 提交后追加）。
+
+## REQ-STRVIEW — `String` / 字面量 → `Str` 隐式视图转换
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-STRVIEW` |
+| `what` | trait 方法接收 `Str` 参数时，调用点应能直接传 `String` 与字符串字面量，编译器自动插入零拷贝视图转换；不再需要每处手写 `.as_str()`。 |
+| `why` | 当前实测硬错（安装版 `ct v1.2.0`）：`p.greet(jerry)` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'`；`p.greet("Jerry")` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'char *'`。所有者 2026-11-30 反馈：「这里还要将 string 转换成 STR，这不是给人显得很麻烦嘛？」`String→Str` 是零拷贝视图（直接取 ptr/len），字面量编译期已知 ptr/len，隐式插入的开销为零。 |
+| `priority` | P1 |
+| `status` | `proposed`（待 ARCH 评估：与 C ABI 的交互——struct 布局不变，只在调用点隐式插入视图构造） |
+| `owner` | REQ（立案）→ ARCH（可行性与 ABI 评估） |
+| `last-touched` | 2026-11-30 |
+| `block` | 待 ARCH 评估结论；窗口 v1.3（README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
+
+> 建议方向（待 ARCH 裁定）：`String→Str` 零拷贝视图（ptr/len 直接取），调用点自动插入；
+> 字面量→`Str` 同理（编译期已知 ptr/len）。需 ARCH 评估与 C ABI 的交互——struct 布局不变，
+> 只在调用点隐式插入视图构造。本项立案时未改任何源码 / 测试 / README；
+> 错误文案为 REQ 2026-11-30 实测原文（`/tmp/rme/greeter.ct` 改造探针）。
