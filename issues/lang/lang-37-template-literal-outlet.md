@@ -74,7 +74,7 @@ t3.ct:4:5: error: no method 'print_to' on a string literal:
 
 收窄本身（只支持名字与字段路径、不做完整 `{expr}`）是 D-035 §2 的有意决定，本卡**不推翻**。
 owner 裁定的口径是：**模板不污染字符串**，因此缺陷不是“字符串没被格式化”，而是
-**模板根本没有值出口与流出口**——`.format()` / `.fprint(out)` 不存在，用户只能退到
+**模板根本没有值出口**——`.format()` 不存在，`print`/`println` 又只写 stdout，用户只能退到
 `str_concat` + `snprintf`；而 `String` 上没有任何 `int` / `long` / `bool` 的转换入口，
 “值 + 文本”这一最常用形态无解（§1.5）。`.to_string()` 上的花括号保持数据语义是**正确行为**，
 不是缺陷（§1.6）。
@@ -86,7 +86,7 @@ owner 裁定的口径是：**模板不污染字符串**，因此缺陷不是“�
 | A | `String greet(char *name) { return "hello, {name}!"; }` | rc=0；输出 `hello, {name}!`（生成 C 直接搬字面量，无展开） | **裸字面量在值位置**：不可诊断（见 §1.6），只能靠文档 + 正确写法 |
 | B | `String line = "user={u.name} age={u.age}"; line.println();` | rc=0；输出 `user={u.name} age={u.age}` | 同 A |
 | A′ | `String greet(char *name) { return "hello, {name}!".format(); }` | **当前**：`no method 'format' on a string literal` | **本卡新增**：`.format()` 展开 → `String` |
-| C | `"n={n}".fprintln(f);`（写 `FILE*`） | `error: no method 'fprintln' on a string literal` | 能力缺口 |
+| C | `"n={n}".fprintln(f);`（写 `FILE*`） | `error: no method 'fprintln' on a string literal` | 能力缺口（S0 后改为：`format()` 之后再经 `Str`/`String.fprintln(out)` 写出） |
 | D | `String t = s + "Tom";`（运算符拼串） | `error: invalid operands to binary expression ('struct String' and 'char[4]')` | 能力缺口（非缺陷） |
 
 实测片段：
@@ -125,8 +125,8 @@ JSON 的问题。那是在 JSON 包中需要去考虑的。不过 template 不�
 
 - **字符串字面量的既有语义一律不动**：`"a{b}"` 在值位置仍是普通字符串；`.to_string()` /
   `.len()` / `.cstr()` / `.slice()` 仍按“数据”处理，**不新增任何诊断**；
-- **模板的扩展只通过新的方法名 opt-in**：`.format()`（→ `String`）、`.fprint(out)` /
-  `.fprintln(out)`（→ `FILE*`）。谁想要模板谁调用，字符串本身不被改变；
+- **模板只通过 `.format()` 一个方法名 opt-in**（所有者第二次裁定，见 S0）；`print` / `println`
+  不解析花括号；`Str` / `String` 的 `fprint(out)` / `fprintln(out)` 只做纯写出；
 - **JSON（或任何下游格式）不是语言级约束**，只是“既有字符串语义不能动”这条规则的一个用例；
   ct-json 需要用 `{{` / `}}` 或绑定 `char *` / `Str` 自行处理，归该包自己的文档。
 
@@ -136,68 +136,69 @@ JSON 的问题。那是在 JSON 包中需要去考虑的。不过 template 不�
 
 ## 2 要求
 
-### S0 已裁定：D1 方法名 opt-in（所有者 2026-11-30）
+### S0 最终裁定：模板**只归口 `.format()`**（所有者 2026-11-30 第二次裁定）
 
-EDITOR 二审（`5bb6c2c5`）实测揭出的冲突：
+所有者原话：“**template 归口为 format 方法解析吧，其他的都不要去改动它，就按照 string 的字面量来。
+print 一类的方法，保持透传到底层的 C 函数。行为不变除了参数变形外**。”
 
-```console
-$ String s = "{\"a\":1}".to_string(); s.println();   -> {"a":1}   # 今天正常
-$ "{\"a\":1}".len()                                   -> 7         # 今天正常
-$ "{\"a\":1}".println()  -> error: malformed template placeholder …
-$ "{{\"a\":1}}".len()                                 -> 9   （≠ 7，迁移不等价）
-```
+据此确定职责边界（**这是本卡唯一的模板入口定义**）：
 
-**裁定：D1。** 只有**新方法名**才带模板语义；`.to_string()` / `.len()` / `.cstr()` / `.slice()`
-等既有方法一律保持数据语义，且**不新增诊断**。理由（所有者原话）：模板不得污染字符串既有语义；
-下游格式（JSON 等）不是语言级约束。**DEV 可按 S1 命名开工。**
-
-### S1 出口（所有者裁定：c 的结构 + D1 的命名）
-
-| 方案 | 最终形态 | 状态 |
+| 方法 | 是否解析 `{}` | 职责 |
 | --- | --- | --- |
-| a 值语义 | **`"…{x}…".format()`** → `String`（**不用 `to_string`**，见 S0） | 采纳，建在 b 之上 |
-| b 流定向 | `"…{x}…".fprint(out)` / `.fprintln(out)` → `FILE*` | 采纳为内核，零分配，展开结构与现状同构 |
-| c 两者 | b 为内核，a 以 `String` 为 sink 建在 b 上 | 所有者裁定（2026-11-30） |
+| `"…{x}…".format()` | **是（唯一入口）** | 展开占位 → 新 `String` |
+| `"…{x}…".print()` / `.println()` | **否** | 纯透传到底层 C 输出（`ct_str_emit` → `vfprintf`），花括号按普通字符 |
+| `.to_string()` / `.len()` / `.cstr()` / `.slice()` | 否 | 数据语义，不变 |
+| `Str` / `String` 的 `.print()` / `.println()` | 否 | 同上，透传 |
 
-**b 的落位（REQ 建议，已获认可）**：入口放 `lib/core`，`FILE*` 由内置层映射（与
-`Str.shim.h` 里已有的 `vfprintf` 同处）。理由：仓外项目是 strict 边界（实测 `#include <stdio.h>`
-被拒），若要求消费端自己拿 `FILE*`，该 API 实际只有 `selfhost` 这类 allow 目录能用，本末倒置。
+**连带效果（必须同批交付）**：
 
-硬约束（任一方案都必须满足）：
+- `"{\"a\":1}".println()` 由“报 malformed template placeholder”变为**正常打印**——这是净简化；
+- LANG-32 的模板模式从 `print`/`println` **迁移**到 `.format()`：spec §4.82 的消歧表、D035-1…6
+  的触发位置、D035-3b（模板不能出现在值位置）都要随之改写；`test/ast/lang32_t.sh` 的
+  **32 处** `"…{…}".println()` 断言改为 `.format()` 或改走 printf 语义；
+- `"…{x}…".fprint(out)` / `.fprintln(out)` **不存在**（模板只归口 `format`）。需要写文件时：
+  `"…{x}…".format().fprintln(out)`，即在 `Str` / `String` 上提供 `fprint(out)` / `fprintln(out)`
+  这类**纯写出**方法（不解析模板），落 `lib/core`（`FILE*` 由内置层映射；仓外 strict 边界下可用）。
 
-- **只新增方法名，不改任何既有语义**：`.print` / `.println` / `.to_string` / `.len` / `.cstr` /
-  `.slice` 的行为、`ct_str_emit*` 内核、D035-1…6 标签全部不变（§1.6）；
+### S1 交付清单（按 S0 的边界）
+
+| # | 交付 | 说明 |
+| --- | --- | --- |
+| 1 | 字面量 `.format()` → `String` | 唯一模板入口；展开为分段写进 `String` sink（零 `%` 解析，沿用 LANG-35 的字节语义） |
+| 2 | `print` / `println` 移除模板模式 | 行为回到“纯透传”；`ct_str_emit*` 内核不变 |
+| 3 | `Str` / `String` 的 `.fprint(out)` / `.fprintln(out)` | 纯写出到 `FILE*`，**不解析**花括号；落 `lib/core` |
+| 4 | 文档与测试迁移 | spec §4.82（中英）、tutorial §22（中英）、glossary、`lang32_t.sh` / `lang32_v.sh` / `lang35_print.sh`、`codes.md`（D035 触发位置变了） |
+
+硬约束：
+
 - `%` / `%s` / `%n` 永不作格式串（沿用 LANG-35 的 `"%.*s"` 常量格式口径）；
-- **不新增任何诊断**：`"a{b}"` 在值位置仍是普通字符串；字面量接收者的 `.to_string()` / `.len()`
-  继续按数据处理，**不得**报错、不得在不同 `--check-level` 下产生新输出；
-- A′（`return "hello, {name}!".format();`）必须展开；A / B 保持字面语义，文档说明“要格式化请用
-  `.format()`”；
-- 语料侧不改变既有程序的生成 C（goldens 25/25 逐字节）——**本卡不收紧任何既有写法，因此不存在
-  需迁移的用例**。
+- 值位置的裸字面量（`return "hello, {name}!";`）**仍是普通字符串**，不新增诊断；
+- 用户语料生成 C：凡不使用模板的程序逐字节不变（goldens 25/25）；**使用模板的程序按迁移规则改写**，
+  必须在卡内逐例列出并给改前/改后输出。
 
-### S2 文档与消歧（与 S1 同批）
+### S2 迁移与兼容（tag 前，需在 spec 写明）
 
-- spec §4.82 消歧表补两行：字面量接收者 + `.format()` / `.fprint(out)` / `.fprintln(out)` → 模板模式；
-  其余方法名维持“花括号按普通字符”（**不变**）；
-- `tutorial` §22、`glossary`（模板字面量词条）与中英镜像同批：给出“什么时候用 `.println()`、
-  什么时候用 `.format()`、什么时候用 `.fprint(out)`”的三行对照；
-- 不新增 D035 标签（本卡无误报面）；`codes.md` / `codes.en.md` 不需改动。
+- 迁移规则一句话：**要格式化 → `.format()`；要打印 → 直接 `print`/`println`（printf 语义）**；
+- 现有写法 `"…{…}".println()` 在新语义下打印字面花括号，属**语义迁移**（tag 前允许，须在
+  `docs/history/phase-log.md` 记一行）；
+- 不新增 D035 标签号（沿用 D035-1…6，仅触发位置从 print/println 移到 format）。
 
 ### S3 测试
 
-- 正例：新出口在 `Vec`/`Map`/嵌套字段路径/`int`/`long`/`bool`/`char *`/`Str`/`String` 全类型白名单上
-  逐字节正确；
-- 负例：`{}`、未闭合、`{1+}`、`\{` 等既有 D035-4 在新出口上同样触发；
-- 新出口正例：`"hello, {name}!".format()` → `hello, Tom!`；`"n={n}".fprintln(out)` 写文件内容正确；
+- 正例：`.format()` 在 `Vec`/`Map`/嵌套字段路径/`int`/`long`/`bool`/`char *`/`Str`/`String`
+  全类型白名单上逐字节正确；
+- 负例：`{}`、未闭合、`{1+}`、`\{` 等既有 D035-4 在 `.format()` 上触发（触发位置由 print 迁来）；
+- **迁移夹具（print 不再解析）**：`"a {x}".println()` 输出 `a {x}`（字面）；`"a {x}".format().println()`
+  输出 `a 1`；`"{\"a\":1}".println()` 输出 `{"a":1}`（此前为 malformed 错误）；
 - **反向夹具（防污染）**：`String s = "{\"a\":1}";`、`"{\"a\":1}".to_string()`、`"{\"a\":1}".len()`
   的输出/返回值与本卡落地**前逐字节一致**（7 字节、`{"a":1}`），且 `--check-level=error` 下不报错；
-- `"n={n}".to_string()` 仍按数据拷贝（输出 `n={n}`），作为“既有语义不变”的显式用例，**不视为缺陷**；
-- 发射器侧冒烟（非本卡强制，但建议）：用新出口改写 `emit/*` 的 3–5 个 `fprintf` 点，验证生成 C 可读。
+- 文件写出：`"a {x}".format()` 结果为 `a 1`，`.fprintln(out)` 写入内容与之**逐字节相同**（不二次解析）；
+- 发射器侧冒烟（非本卡强制）：用 `.format().fprintln(out)` 改写 `emit/*` 的 3–5 个 `fprintf` 点。
 
 ## 3 不做
 
 - 不做完整 `{expr}`（调用、运算符、下标）——仍是 D-035 §2 的收窄，扩展另行立卡；
-- 不改 `print` / `println` 的零参语义与 LANG-35 的变参内核；
+- 不改 `print` / `println` 的零参语义与 LANG-35 的变参内核（只移除其中的模板解析）；
 - 不在同一提交内做发射器大规模改写（狗粮化归 [SH-126](../selfhost/sh126-selfhost-large-unit-split-backlog.md) S10）；
 - 不改所有权口径（`D-013` / `D-015`）。
 
@@ -205,29 +206,36 @@ $ "{{\"a\":1}}".len()                                 -> 9   （≠ 7，迁移�
 
 | # | 判据 |
 | --- | --- |
-| J1 | S1 选定的出口在 `ct build` / `ct compile` / `CT_LIR=0` 三入口行为一致 |
-| J2 | 全类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；在**模板语境**（`.print` / `.println` / 新出口）中 `{{` / `}}` 仍为字面花括号，模板语境之外花括号仍是普通字符 |
+| J1 | `.format()` 与 `print`/`println`（透传）在 `ct build` / `ct compile` / `CT_LIR=0` 三入口行为一致 |
+| J2 | `format()` 的类型白名单（`Str` / `String` / `char *` / `int` / `long` / `bool`）逐字节正确；`{{` / `}}` 只在 `.format()` 内为字面花括号 |
 | J3 | `%` / `%n` / 内嵌 `\0` 行为与 LANG-35 一致（不作格式串、首 `\0` 截断） |
-| J4 | **零污染**：A′ 的 `.format()` 正确展开；`"{\"a\":1}".to_string()` / `.len()` / 裸字面量行为与落地前逐字节一致；全仓不新增任何诊断（`--check-level=warn/error` 输出与基线相同） |
-| J5 | 既有模板程序（`test/ast/lang32_t.sh` / `lang32_v.sh` / `lang33_charstr.sh` / `lang35_print.sh`）全绿且输出不变 |
+| J4 | **零污染**：`"{\"a\":1}".println()` / `.to_string()` / `.len()` 与裸字面量行为符合 S0（println 打字面、其余逐字节同前）；不新增诊断 |
+| J5 | 迁移后全绿：`lang32_t.sh`（32 处改 `.format()`）/ `lang32_v.sh` / `lang33_charstr.sh` / `lang35_print.sh`，且**改前/改后输出逐条记录在卡内** |
 | J6 | 文档：spec §4.82（中英）、`tutorial` §22（中英）、`glossary` 同批；**不新增诊断标签，`codes.md` / `codes.en.md` 不动**（与 S2 一致） |
 | J7 | 门禁：`check-all` 8 门、`check-ast` 0 failed + fixpoint、`check-seed` 两轮逐字节、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
 | J8 | `p85` / `p88` 语料与 `emitted_after` live pin 同批重钉；`bootstrap/` 与 `MANIFEST.sha256` 同批；**D1 重出 dist 并复跑 podman 冒烟** |
 
 ## 5 顺序（v1.2.0 tag 前）
 
-**S1 形态已由所有者裁定为 c**（2026-11-30 “可以按你的建议来”）：b 为零分配内核并落 `lib/core`
-（`FILE*` 由内置层映射），a 命名为 **`.format()`**（不用 `to_string`）建在 b 上；
-**不新增任何诊断**（D1 裁定，§1.6 / S2）。
+**边界已由所有者第二次裁定锁定**（2026-11-30，S0）：模板**只归口 `.format()`**；
+`print` / `println` 回归纯透传；`fprint` / `fprintln` 只作为 `Str` / `String` 的纯写方法。
 
-ARCH 定 `.format()` / `.fprint` / `.fprintln` 的签名与 ABI 细节 → DEV 红证（**A′ 与 C 先红**：
-`no method 'format'` / `no method 'fprintln'`；A / B 与既有 `.to_string()` / `.len()` 作为
-不得破坏的反向夹具先绿）→ 实现 b → 实现 a → S2 文档与消歧 → S3 夹具 →
-全门禁 + pin 重钉 + seed 两轮 → **D1 重出 dist** → 所有者手工 tag（D3）。
+顺序：
+
+1. ARCH 定 `.format()`（字面量接收者）与 `Str.fprint(out)` / `Str.fprintln(out)` 的签名与 ABI；
+2. DEV 红证：`"…".format()` → `no method 'format'`；红证同时固定“print 不再解析”的期望输出；
+3. 移除 print/println 的模板模式（`ct_str_emit*` 内核与变参不动）；
+4. 实现 `.format()`（展开进 `String` sink）；实现 `Str`/`String` 的 `fprint`/`fprintln`（纯写出）；
+5. 迁移 `lang32_t.sh` 32 处 + spec/tutorial/glossary 中英 + `codes.md` 的 D035 触发位置；
+6. 全门禁 + `p85`/`p88` 重钉 + seed 两轮 → **D1 重出 dist** → 所有者手工 tag（D3）。
 
 > 本卡落地后，`s10-closeout` 的 C21 转 ✅、D1 重开后再次 ✅，D3 才具备条件。
 
 ## 6 签收（EDITOR，2026-11-30，非作者）
+
+> **口径变更**：所有者 2026-11-30 第二次裁定（“template 归口为 format 方法解析，print 一类保持
+> 透传”）晚于下列各轮签收；凡 §6.1–6.4 中提到“`.fprint(out)` 作为模板出口 / 既有字符串语义不变 /
+> 范围只加三个方法名”的表述，**以 §2 S0 为准**。§6 保留为评审历史。
 
 > 独立复核：在 `/tmp/lang37ed` 用安装版 `ct v1.2.0` 自建探针复跑 A–F，并读生成的 `.ctbuild/*.c`；
 > 不改实现，不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。

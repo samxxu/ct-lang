@@ -365,13 +365,26 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-FMT-1`（缺陷侧施工卡 [LANG-37](../../issues/lang/lang-37-template-literal-outlet.md)） |
-| `what` | **无出口**：模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值、不能定向 `FILE*`；`String` 也没有 `int`/`long`/`bool` 转换入口，“值+文本”无解。**方案已定（所有者 2026-11-30）：c 的结构 + D1 命名**——b（`.fprint(out)` / `.fprintln(out)`，零分配）为内核、落 `lib/core`（`FILE*` 由内置层映射）；a 命名为 **`.format()`**（不用 `to_string`）以 `String` 为 sink 建在 b 上。**既有字符串语义零改动、不新增任何诊断**（“模板不污染字符串”，JSON 是下游包的事、非语言约束）。 |
+| `what` | **无出口**：模板只能由字面量接收者的 `.print`/`.println` 触发并写 stdout，不能产值；`String` 也没有 `int`/`long`/`bool` 转换入口，“值+文本”无解。**所有者 2026-11-30 第二次裁定（最终）**：“**template 归口为 format 方法解析，其他的都不要去改动它，就按照 string 的字面量来。print 一类的方法，保持透传到底层的 C 函数**”——① 模板解析**只**在 `"…{x}…".format()`（→ `String`）；② `print`/`println` 移除模板模式，回归纯透传（`ct_str_emit`→`vfprintf` 不变，花括号按普通字符）；③ `Str`/`String` 增加 `fprint(out)`/`fprintln(out)` 纯写出到 `FILE*`（**不解析**），落 `lib/core`；④ 裸字面量始终是普通字符串，零新增诊断。 |
 | `why` | 所有者 2026-11-30 裁定：“**这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它。**” 客观代价：`selfhost/ct-ast/backend/**` 去注释 1,421 处 `fprintf`/`fputs`/`fputc` 写 `FILE *out`（其中 `backend/emit/` 1,017 处），一处都替换不了；selfhost 与 examples 的 `.ct` 源码模板使用 **0** 处。实测：`"n={n}".format()` → `no method 'format'`；`"n={n}".fprintln(f)` → `no method 'fprintln'`。注意 `"n={n}".to_string()` 输出 `n={n}` 是**正确行为**（字符串不被模板污染），不是缺陷。 |
 | `priority` | `P0`（tag 前置；阻断 selfhost 发射器狗粮化） |
-| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**，并认可方案 c；ARCH 定签名 → DEV → REV） |
+| `status` | `accepted`（所有者 2026-11-30 裁定进 **v1.2.0、tag 前**；第二次裁定锁定“format 唯一入口 + print 透传”；ARCH 定签名 → DEV → REV） |
 | `owner` | ARCH（出口语义/ABI）→ DEV（实施）→ REV（复核）；REQ 验收 |
 | `last-touched` | 2026-11-30 |
-| `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。不改 §4.78 / §4.82 既有 stdout 语义；D035-1…6 标签保留，新增行为只用新标签；`%` / `%n` 永不作格式串 |
+| `block` | 无。**代价已登记**：改 `lib/core`（`Str`/`String`/shim）→ `p85`/`p88` 语料与 `emitted_after` 重钉、seed 两轮重生成、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废）。D035-1…6 标签保留，但**触发位置从 print/println 迁到 format**（spec §4.82 消歧表改写；`lang32_t.sh` 32 处断言同批迁移，改前/改后输出逐条记录）；`%` / `%n` 永不作格式串 |
+
+## REQ-STRNAME-1 — `str_concat` / `str_dup` 的命名退场
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-STRNAME-1` |
+| `what` | `lib/core/String.h.ct` 里三个 `str_` 前缀自由函数改为方法形态：① `str_concat(Str, Str)` → **`Str.concat(Str)`** 返回 `String`；② `str_dup(Str)` 与已存在的 **`Str.to_string()`** 完全重复 → **删除**（注释自述“migrated spelling of the old str_concat”，属历史包袱）；③ `str_dup_len(const char *, int)` 等价于已 `pub` 的 `ct_str_alloc` → **删除**或降为内部。 |
+| `why` | 所有者 2026-11-30：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**” 同文件里 `Str` / `String` 已是类型名，自由函数再带 `str_` 前缀属 C 时代残留；Ct 有方法与 trait，命名应回到接收者上。 |
+| `priority` | `P2`（命名一致性，不阻断发布） |
+| `status` | `planned`（窗口：**std 0.21.0 / v1.3**；不进 v1.2.0——tag 前不动已 verified 夹具） |
+| `owner` | ARCH（是否保留自由函数作为 C 边界）/ DEV / REV |
+| `last-touched` | 2026-11-30 |
+| `block` | 全仓 51 处 / 40 文件引用（`str_dup` 占绝大多数，其中 `test/ast/lang36/**` 约 30 处是 LANG-36 已 verified 夹具）；`selfhost/ct-ast/backend/lir/Lower.h.ct:2803` 还有字面量 `"str_dup_len("` 的**字符串匹配**，改名须同批改检测逻辑；属 std 公开 API 变更，须与 `std` 版本号同批发布（与已排的 `std 0.21.0` 删除 `std::str::CharStr` 可合并一次） |
 
 ## REQ-STRICT-1 — 全局默认 strict（V1 欠账）
 
