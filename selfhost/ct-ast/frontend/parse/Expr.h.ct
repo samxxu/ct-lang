@@ -1450,6 +1450,147 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
     return args;
 }
 
+/* LANG-40 (REQ-STRVIEW): argument-position `String` / literal -> `Str`.
+   The widening is one-directional and only at a named argument slot:
+   a string literal takes the same expected-type binding every other site
+   uses (`String` immortal handle / `Str` compile-time `{ptr,len}`), and a
+   `String` place becomes the `as_str()` call the user would otherwise write
+   -- `ct_str_view(self->ptr, self->len)`, no allocation and no retain.
+
+   A call result is a temporary owner, so it is *not* converted here: the
+   view would outlive nothing and the owner has no release site yet (LANG-41
+   owns that window). `ref` / `out` slots keep their existing rules because
+   the write direction is not a view. A variadic tail is never visited: the
+   walk stops at `nparams`. */
+static int strview_type_is(const char *t, const char *want)
+{
+    const char *p;
+    size_t n;
+
+    if (!t) return 0;
+    p = t;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "struct ", 7) == 0) p += 7;
+    n = strlen(p);
+    while (n > 0 && (p[n - 1] == ' ' || p[n - 1] == '\t')) n--;
+    if (n == 0 || memchr(p, '*', n) != 0) return 0;
+    return strlen(want) == n && strncmp(p, want, n) == 0;
+}
+
+/* 1 when `n` is an addressable `String` place: a variable or a chain that
+   still names an lvalue. `&` of the result must be valid C, which is what
+   the synthesised `as_str()` receiver needs. */
+static int strview_place(struct Expr *self, int n)
+{
+    while (n >= 0) {
+        if (self->arena->nodes[n].kind == N_MEMBER) {
+            n = self->arena->nodes[n].a;
+            continue;
+        }
+        if (self->arena->nodes[n].kind == N_VAR) return 1;
+        if (self->arena->nodes[n].kind == N_ARROW) return 1;
+        if (self->arena->nodes[n].kind == N_DEREF) return 1;
+        if (self->arena->nodes[n].kind == N_INDEX) return 1;
+        return 0;
+    }
+    return 0;
+}
+
+/* Rewrite the named actuals of one call. `kind` mirrors
+   `bind_outconv_rewrite`: 0 function (`a` = function index), 1 trait method
+   (`a` = trait, `b` = method), 2 inherent method (parameter chain at `a`).
+   Returns the new head of the argument chain, or -1. */
+static int strview_rewrite(struct Expr *self, int args, int kind, int a, int b, int line, int col)
+{
+    const char *fts[16];
+    int anns[16];
+    int cur, prev, next, k, np, pi, head;
+
+    np = 0;
+    if (kind == 0 && a >= 0) {
+        np = self->sym->fn_at(a)->nparams;
+        for (k = 0; k < np && k < 16; k++) {
+            fts[k] = self->sym->fn_ptype(a, k);
+            anns[k] = (int)(unsigned char)self->sym->fn_pann(a, k);
+        }
+    } else if (kind == 1 && a >= 0 && b >= 0) {
+        np = self->sym->traits[a].m[b].nparams;
+        for (k = 0; k < np && k < 16; k++) {
+            fts[k] = self->sym->traits[a].m[b].type_at(k);
+            anns[k] = self->sym->traits[a].m[b].ann_at(k);
+        }
+    } else if (kind == 2) {
+        for (pi = a; pi > 0 && np < 16; pi = self->arena->nodes[pi].next) {
+            fts[np] = self->arena->nodes[pi].text;
+            anns[np] = (int)(unsigned char)self->arena->nodes[pi].aux;
+            np++;
+        }
+    } else {
+        return args;
+    }
+    if (args <= 0 || np <= 0) return args;
+    head = args;
+    prev = -1;
+    cur = args;
+    k = 0;
+    /* the formal buffers hold 16 rows; a wider signature keeps the surplus
+       actuals as written (no conversion, like `bind_outconv_rewrite`) */
+    while (cur > 0 && k < np && k < 16) {
+        int lcl = self->arg_is_closure(cur);
+        next = self->arena->nodes[cur].next;
+        if (!lcl) {
+            const char *ft = fts[k];
+            /* The expected-type-directed binding every other site runs: a
+               string literal gets its compile-time handle/view, and a handle
+               at a pointer formal keeps P-3.5's `cannot convert` diagnostic.
+               The view half below only fills the by-value `Str` slot. */
+            if (self->lit_coerce(ft, cur) != 0) return -1;
+            if (self->arena->nodes[cur].kind != N_STR
+                && anns[k] != 2 && anns[k] != 3
+                && strview_type_is(ft, "Str")) {
+                const char *at = "";
+                int mi;
+                if (strview_place(self, cur)
+                    && self->sup->expr_type_text(cur, &at) == 0
+                    && strview_type_is(at, "String")) {
+                    mi = self->inst_inherent_method("struct String", "as_str");
+                    if (mi >= 0 && self->arena->nodes[mi].a <= 0
+                        && strview_type_is(self->arena->nodes[mi].text, "Str")) {
+                        int mn = self->sup->new_node(N_MCALL);
+                        const char *sh;
+                        const char *sm;
+                        const char *sr;
+                        if (mn < 0) return -1;
+                        sh = runtime::text::ct_intern("struct String");
+                        sm = runtime::text::ct_intern("as_str");
+                        sr = runtime::text::ct_intern("struct Str");
+                        if (!sh || !sm || !sr) return self->sup->fail("out of memory");
+                        self->arena->nodes[mn].aux = 9;
+                        self->arena->nodes[mn].text = sh;
+                        self->arena->nodes[mn].text2 = sm;
+                        self->arena->nodes[mn].text4 = sr;
+                        self->arena->nodes[mn].sflags = self->arena->nodes[mn].sflags | 4;
+                        self->arena->nodes[mn].a = cur;
+                        self->arena->nodes[mn].b = -1;
+                        self->arena->nodes[mn].line = self->arena->nodes[cur].line;
+                        self->arena->nodes[mn].num = self->arena->nodes[cur].num > 0
+                                ? self->arena->nodes[cur].num : (col > 0 ? col : 1);
+                        if (prev < 0) head = mn;
+                        else self->arena->nodes[prev].next = mn;
+                        self->arena->nodes[mn].next = next;
+                        cur = mn;
+                    }
+                }
+            }
+        }
+        prev = cur;
+        cur = next;
+        k += lcl ? 2 : 1;
+    }
+    (void)line;
+    return head;
+}
+
 /* D-020's expression ban: a convertible value may not be used by arithmetic.
    Only a value that actually has an `as` conversion reaches the diagnostic;
    every other struct operand keeps whatever C has always said. */
@@ -3666,6 +3807,16 @@ impl ExprOps for Expr {
                                 args = na;
                                 self->arena->nodes[m].b = (args == 0) ? -1 : args;
                             }
+                            /* LANG-40: the bounded trait's named formals take
+                               the same `String`/literal -> `Str` binding the
+                               free call runs. */
+                            if (args > 0) {
+                                int na = strview_rewrite(self, args, 1, bt, bmi,
+                                                         mline, mcol);
+                                if (na < 0) return -1;
+                                args = na;
+                                self->arena->nodes[m].b = args;
+                            }
                             if (self->argtype_check(mline, mcol, fname, args, -1, bt, bmi) != 0)
                                 return -1;
                             /* Phase 78 S2b: the bound trait's annotations
@@ -4342,11 +4493,21 @@ impl ExprOps for Expr {
                             self->arena->nodes[m].b = (args == 0) ? -1 : args;
                         }
                         /* 19.2: the argument types against the resolved trait
-                           method, same rules as a function call. */
+                           method, same rules as a function call. LANG-40 runs
+                           the view binding first so a `Str` formal accepts a
+                           `String` place / string literal. */
                         if (!self->sym->traits[t].is_static
-                            && mi < self->sym->traits[t].nm
-                            && self->argtype_check(mline, mcol, fname, args, -1, t, mi) != 0)
-                            return -1;
+                            && mi < self->sym->traits[t].nm) {
+                            if (args > 0) {
+                                int na = strview_rewrite(self, args, 1, t, mi,
+                                                         mline, mcol);
+                                if (na < 0) return -1;
+                                args = na;
+                                self->arena->nodes[m].b = args;
+                            }
+                            if (self->argtype_check(mline, mcol, fname, args, -1, t, mi) != 0)
+                                return -1;
+                        }
                         /* Phase 78 S2b: a trait method's ref/out actuals obey
                            the same place/owning rules as a free function. */
                         if (!self->sym->traits[t].is_static
@@ -5138,6 +5299,15 @@ impl ExprOps for Expr {
                                 if (self->map_closure_check(id_line, id_col, args,
                                                             ti3, mi3) != 0)
                                     return -1;
+                                /* LANG-40: a recipe's named formals take the
+                                   same `String`/literal -> `Str` binding. */
+                                if (args > 0) {
+                                    int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                                             id_line, id_col);
+                                    if (na < 0) return -1;
+                                    args = na;
+                                    self->arena->nodes[mn].b = args;
+                                }
                                 if (self->argtype_check_static(id_line, id_col, mname, args,
                                                                ti3, mi3) != 0)
                                     return -1;
@@ -5182,6 +5352,13 @@ impl ExprOps for Expr {
                                 if (self->map_closure_check(id_line, id_col, args,
                                                             ti3, mi3) != 0)
                                     return -1;
+                                if (args > 0) {
+                                    int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                                             id_line, id_col);
+                                    if (na < 0) return -1;
+                                    args = na;
+                                    self->arena->nodes[mn].b = args;
+                                }
                                 if (self->argtype_check_static(id_line, id_col, qc, args,
                                                                ti3, mi3) != 0)
                                     return -1;
@@ -5254,6 +5431,13 @@ impl ExprOps for Expr {
                                 if (self->map_closure_check(id_line, id_col, rest,
                                                             ti3, mi3) != 0)
                                     return -1;
+                                if (rest > 0) {
+                                    int na = strview_rewrite(self, rest, 1, ti3, mi3,
+                                                             id_line, id_col);
+                                    if (na < 0) return -1;
+                                    rest = na;
+                                    self->arena->nodes[mn].b = rest;
+                                }
                                 if (self->argtype_check_static(id_line, id_col, qc, rest,
                                                                ti3, mi3) != 0)
                                     return -1;
@@ -5605,16 +5789,15 @@ impl ExprOps for Expr {
                    call argument too, so `"x".to_string()` reaches a `Str` formal
                    and `String.from_utf16(...)`-style helpers stay usable. It
                    runs before the argument-type pass, which would otherwise
-                   reject the `char *` spelling against a by-value struct. */
+                   reject the `char *` spelling against a by-value struct.
+                   LANG-40 extends the same pass with the `String` -> `Str`
+                   zero-copy view at a `Str` formal. */
                 if (fi >= 0 && args > 0) {
-                    int lc = args, lk = 0;
-                    while (lc > 0 && lk < self->sym->fn_at(fi)->nparams) {
-                        int lcl = self->arg_is_closure(lc);
-                        if (!lcl
-                            && self->lit_coerce(self->sym->fn_ptype(fi, lk), lc) != 0)
-                            return -1;
-                        lc = self->arena->nodes[lc].next;
-                        lk += lcl ? 2 : 1;
+                    int na = strview_rewrite(self, args, 0, fi, -1, id_line, id_col);
+                    if (na < 0) return -1;
+                    if (na != args) {
+                        args = na;
+                        self->arena->nodes[n].a = args;
                     }
                 }
                 /* LANG-26: an `out` formal is a binding site; a plain formal is
