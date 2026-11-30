@@ -4092,10 +4092,14 @@ impl ExprOps for Expr {
                             {
                                 const char *retm =
                                     self->sup->ty->inst_method_ret_text(ibase, fname);
-                                if (retm) {
+                                /* LANG-41: a void method still has by-value
+                                   owning formals, so the argument rewrite runs
+                                   with an empty result spelling (it was skipped
+                                   entirely before, leaving the temp unreleased). */
+                                {
                                     int na = bind_outconv_rewrite(self, m, args, 2,
-                                                self->arena->nodes[inm].a, -1, retm,
-                                                mline, mcol);
+                                                self->arena->nodes[inm].a, -1,
+                                                retm ? retm : "", mline, mcol);
                                     if (na < 0) return -1;
                                     args = na;
                                     self->arena->nodes[m].b = (args == 0) ? -1 : args;
