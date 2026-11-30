@@ -199,7 +199,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-24 | **DOC-109**：文档样例改用现行 std 0.20.0 API（旧名清零） | **已完成**（`verified`；`747d2d9f` + `e3ffbe71`，EDITOR `ad48afa1`，REV 二审见 [报告](../../reviews/2026-11-30-doc-109-111-rev.md)） | DEV → REV → EDITOR | 无 | [DOC-109](../../../issues/docs/doc-109-stale-std-api-in-samples.md) |
 | Q-25 | **DOC-110**：README/spec 的 LANG-33 事实同步（首屏、§3、§8、改名表） | **已完成**（`verified`；`1b875b6a` + T2b `6c8fac1a`，EDITOR `c87df250`） | DEV → REV → EDITOR | LANG-33 `verified` | [DOC-110](../../../issues/docs/doc-110-readme-lang33-fact-sync.md) |
 | Q-26 | **DOC-111**：英文镜像 `print`/`println` 语义同步（LANG-35 / S1a） | **已完成**（`89aa6c34` 落地、REV verified；台账转 `superseded`，后续英文全量重译由 [DOC-116](../../../issues/docs/doc-116-english-full-retranslation.md) 承接） | DEV → REV | LANG-35 §7.10 F4 | [DOC-111](../../../issues/docs/doc-111-english-print-semantics-sync.md) |
-| Q-27 | **LANG-36**：含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报） | 待开（**tag 前置**，所有者 2026-11-30 裁定进 1.2） | ARCH 定 move 口径 → DEV → REV | SH-102 口径；阻断 LANG-28 验收第 1 条 | [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) |
+| Q-27 | **LANG-36**：含 owning 字段的聚合体作 `Vec` / `Map` 元素（守卫误报 + 声明初始化漏报） | **已完成**（S1/S2/S3 + F1–F4 全 `verified`；REV5 `d792428f`，EDITOR 签收 `c53a171c`；dist 随 D1 重出 `95f7acfb…`） | ARCH 定 move 口径 → DEV → REV | SH-102 口径；阻断 LANG-28 验收第 1 条 | [LANG-36](../../../issues/lang/lang-36-owning-aggregate-container-elements.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
