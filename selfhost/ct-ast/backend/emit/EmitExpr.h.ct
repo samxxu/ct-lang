@@ -5571,6 +5571,36 @@ pub const char *path_base_ptr(const char *p)
     return b;
 }
 
+/* LANG-44: 1 when an assignment source only writes a null handle (`0`,
+   `(struct ct_buf *)0`). A zero handle is initialisation, not a transfer; a
+   non-zero raw handle write (`view.h = other.h`) aliases another owner and
+   must disable this local's scope release. */
+static int sb_expr_is_zero(struct Emitter *self, int e)
+{
+    int k;
+
+    if (e < 0) return 0;
+    k = self->arena->nodes[e].kind;
+    if (k == N_NUM) return self->arena->nodes[e].num == 0;
+    if (k == N_CAST) return sb_expr_is_zero(self, self->arena->nodes[e].a);
+    if (k == N_RAW) {
+        const char *t = sb_raw_text(self, e);
+        if (!t) return 0;
+        while (*t == ' ' || *t == '\t') t++;
+        if (*t == '(') {
+            /* a cast around the zero is not worth parsing further */
+            return 0;
+        }
+        if (*t == '0') {
+            t++;
+            while (*t == ' ' || *t == '\t' || *t == 'U' || *t == 'L') t++;
+            return *t == 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
 pub int sb_assign(struct Emitter *self, int n, int ind)
 {
     const char *t;
@@ -5587,6 +5617,19 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
        rebound, transfers (or invalidates) its handle. The conservative answer
        is to stop auto-releasing the source: a leak is recoverable, a second
        release of a container aborts and a freed view is a UAF. */
+    if (self->arena->nodes[lhs].kind == N_MEMBER
+        && self->arena->nodes[lhs].a >= 0
+        && self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR
+        && self->arena->nodes[lhs].text2
+        && (strcmp(self->arena->nodes[lhs].text2, "h") == 0
+            || strcmp(self->arena->nodes[lhs].text2, "ptr") == 0)
+        && !sb_expr_is_zero(self, rhs)) {
+        /* a raw handle write adopts/aliases another owner: the local is no
+           longer the release site (`view.h = d.slots.h` is the LANG-27 view
+           shape; releasing it would abort on the second release). */
+        sb_autodrop_clear_name(self,
+            self->arena->nodes[self->arena->nodes[lhs].a].text2);
+    }
     if (self->arena->nodes[lhs].kind == N_VAR)
         sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
     if (self->arena->nodes[rhs].kind == N_VAR)
