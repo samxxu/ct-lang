@@ -160,9 +160,11 @@ names and are not renamed because of that clause; the reserved-name exemption wa
   (the caller releases it), `get` / `at` / `entry` / `foreach` are borrows (do not release), and
   `release()` releases every element. Copying a whole struct as an alias is still a hard error
   `E-LANG-001` (`b = a`, the declaration initialiser `N b = a`, an assignment-form `for`
-  initialiser, member / deref targets, and a whole-struct `return` from a parameter / global /
-  field / deref / index place; the only exemption is a `T` / `K` / `V`-position local inside a
-  built-in `Vec` / `Map` instance, never a user generic instance; a local `return` is a move).
+  initialiser, member / deref targets, conditional / comma right-hand sides `c ? a : b` /
+  `(a, b)`, and a whole-struct `return` from a parameter / global / field / deref / index place;
+  the only exemption is the instance method body of a built-in `Vec` / `Map` — scoped per method
+  body, not spread to the rest of the unit or to later units — never a user generic instance; a
+  local `return` is a move, an arm of a conditional / comma does not get that move).
 - **`Map` insertion order**: compact entries + left-shift on removal; growth does not change the
   order, so goldens are stable.
 - **`Map` keys**: the allowlist is `int` / `long` / `char *` / `Str`, enforced by the compiler at

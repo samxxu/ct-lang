@@ -156,9 +156,10 @@ pub trait Handback { void handback(); }
   字段生成 `<Inst>__elem_retain` / `<Inst>__elem_release`。`push` / `set` / `put` retain，
   `pop` 把容器那一份引用交给调用方（调用方负责 release），`get` / `at` / `entry` / `foreach`
   是借用（不得 release），`release()` 逐元素释放。用户整结构拷贝仍是硬错 `E-LANG-001`
-  （`b = a`、声明初始化 `N b = a`、赋值型 `for` 初始化器、成员 / 解引用目标，以及从形参 /
-  全局 / 字段 / 解引用 / 下标 place 的整结构 `return`；唯一豁免是内置 `Vec` / `Map`
-  实例体内的 `T` / `K` / `V` 位置局部，用户泛型实例不豁免；局部变量 `return` 是 move）。
+  （`b = a`、声明初始化 `N b = a`、赋值型 `for` 初始化器、成员 / 解引用目标、条件 / 逗号右值
+  `c ? a : b` / `(a, b)`，以及从形参 / 全局 / 字段 / 解引用 / 下标 place 的整结构 `return`；
+  唯一豁免是内置 `Vec` / `Map` 的实例方法体——按方法作用域判定，不扩散到同单元或后续单元；
+  用户泛型实例不豁免；局部变量 `return` 是 move，条件 / 逗号的臂不享受该 move）。
 - **`Map` 插入序**：紧凑 entries + 删除左移；扩容不改顺序，golden 稳定。
 - **`Map` 键**：白名单 `int` / `long` / `char *` / `Str`，由编译器在类型实参处强制（L29-8 / L47-1）。
   `int` / `long` 按键的字节比较，`char *` 走 `strcmp`，`Str` 按 `len` 加 `memcmp` 比较恰好那么多
