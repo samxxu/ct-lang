@@ -130,7 +130,7 @@ int main(void)
 {
     Person p = person("Tom");
     String jerry = "Jerry";
-    p.greet(jerry.as_str());   // as_str() 是零拷贝借用视图
+    p.greet(jerry);   // Str 形参：String 自动转成零拷贝借用视图
     return 0;
 }
 ```
