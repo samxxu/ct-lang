@@ -94,23 +94,23 @@ The first three are pure Ct single-file programs, buildable with `ct build`; C i
 ### 4.1 Owning strings, trait + String + factory
 
 `String` is a refcounted owning string. Literals bind to an **immortal** static block (`release`
-is a no-op — nothing to clean up); what you manage are heap copies produced by `.format()` /
-`.concat()` — cleanup hangs on the function exit with `defer { … }`, no leaks on error branches,
+is a no-op); heap copies produced by `.format()` / `.concat()` are **released automatically by the
+compiler at function exit** (every return / error path is covered) — no hand-written `release`,
 no `goto cleanup`:
 
 ```ct
-// shape: template + heap owning String + defer; the first screen uses zero-import char * + core::CharStr
+// shape: template + heap owning String auto-released; the first screen uses zero-import char * + core::CharStr
 int main(void)
 {
     char *who = "Ct";
-    String msg = "Hello, {who}!".format();   // format yields a heap-owning String
-    defer { msg.release(); }                 // runs at function exit (LIFO)
+    String msg = "Hello, {who}!".format();   // heap copy; auto-released at exit
     msg.println();
     return 0;
 }
 ```
 
-`ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!` as well; the `String`
+`ct build hello.ct -o /tmp/hello && /tmp/hello` prints `Hello, Ct!` as well. `defer { … }` is
+for resources without Drop glue (fd, `FILE *`) or where explicit ordering matters; the `String`
 refcounting and `Str` borrow boundary are in §4.70.
 
 A `trait` declares capabilities, a `struct` adopts it with `use`, and a factory keeps field order hidden.

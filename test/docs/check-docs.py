@@ -46,9 +46,10 @@ Standard library only. It asserts twenty invariants:
  12. DOC-79: the 分档清单 in docs/stable-subset.md has five cells per row,
      a legal tier, non-empty 授权 and 版本/截止, and at least one row in each
      of the three tiers;
- 13. DOC-76: README.md, docs/language-spec.md and docs/roadmap.md carry the
-     same ct-compat marker (claim and spec section), all state 不再自称 C 超集,
-     and the spec= value resolves to a real heading;
+ 13. DOC-76: docs/language-spec.md and docs/roadmap.md carry the same ct-compat
+     marker (claim and spec section); README.md carries only the visible phrase
+     不再自称 C 超集 (owner ruling 2026-11-30: no HTML comment in README);
+     the spec= value resolves to a real heading;
  14. DOC-77: docs/capabilities.tsv lists every capability once with a legal
      status and a spec section that resolves (for `implemented` rows), and
      README §3 carries exactly one `<!-- cap:id -->` marker per row.
@@ -1388,14 +1389,20 @@ def check_stable_subset(errors):
 
 
 def check_compat_claim(errors):
-    """DOC-76: the 'no longer a C superset' claim is identical in README, the
-    spec and the roadmap, and its spec= pointer resolves to a heading."""
+    """DOC-76: the 'no longer a C superset' claim is identical in the spec and
+    the roadmap (marker), and its spec= pointer resolves to a heading.
+    README.md carries the claim as visible prose only (owner ruling 2026-11-30:
+    no HTML comment in README); the phrase check still applies there."""
     files = ("README.md", "docs/language-spec.md", "docs/roadmap.md")
     claims, specs, seen = set(), set(), 0
     for rel in files:
         text = read(os.path.join(ROOT, rel))
         m = COMPAT_MARKER.search(text)
         if not m:
+            if rel == "README.md":
+                if "不再自称 C 超集" not in text:
+                    errors.append("README.md: missing phrase '不再自称 C 超集' (DOC-76)")
+                continue
             errors.append(f"{rel}: missing ct-compat marker (DOC-76)")
             continue
         kv = dict(re.findall(r"(\w+)=([^\s]+)", m.group(1)))

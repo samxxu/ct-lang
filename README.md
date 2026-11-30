@@ -11,8 +11,6 @@ Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? �
 传给 C 函数，C 库也能被 `.ct` 直接调用——因此可从单个文件渐进接入，无需重写整个项目。
 它不是 C 超集：C 核心直通，但不承诺完整 C 语言，边界见 §8。
 
-<!-- ct-compat: not-c-superset claim=v1.0-not-c-superset spec=1.2 -->
-
 ## 目录
 
 - [1. Ct 是什么](#1-ct-是什么)
@@ -97,23 +95,23 @@ v1.2 新增都能在 [examples/README](examples/README.md) 找到完整样例：
 ### 4.1 拥有型字符串与 trait + String + 工厂
 
 `String` 是引用计数的拥有型字符串。字面量绑定的是 **immortal 静态块**（`release` 为
-no-op，无需清理）；真正要管的是 `.format()` / `.concat()` 产出的堆拷贝——清理用
-`defer { … }` 挂在函数出口，错误分支不漏、不用 `goto cleanup`：
+no-op）；`.format()` / `.concat()` 产出的堆拷贝，**函数出口由编译器自动释放**（每个
+return / 错误分支都覆盖），不用手写 `release`，也不用 `goto cleanup`：
 
 ```ct
-// shape: 模板 + 堆 owning String + defer；首屏的 char * + core::CharStr 路径零 import
+// shape: 模板 + 堆 owning String 自动释放；首屏的 char * + core::CharStr 路径零 import
 int main(void)
 {
     char *who = "Ct";
-    String msg = "Hello, {who}!".format();   // format 产出堆上 owning String
-    defer { msg.release(); }                 // 函数出口自动执行（LIFO）
+    String msg = "Hello, {who}!".format();   // 堆拷贝；出口自动释放
     msg.println();
     return 0;
 }
 ```
 
-`ct build hello.ct -o /tmp/hello && /tmp/hello` 同样输出 `Hello, Ct!`；`String` 的
-引用计数与 `Str` 的借用边界见 §4.70。
+`ct build hello.ct -o /tmp/hello && /tmp/hello` 同样输出 `Hello, Ct!`。`defer { … }`
+留给没有 Drop 胶着的资源（fd、`FILE *`）或需要显式定序的场合；`String` 的引用计数与
+`Str` 的借用边界见 §4.70。
 
 `trait` 声明能力，`struct` 用 `use` 采纳，工厂把字段顺序收在实现里，调用点只写业务。
 

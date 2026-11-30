@@ -532,12 +532,15 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | trait 方法接收 `Str` 参数时，调用点应能直接传 `String` 与字符串字面量，编译器自动插入零拷贝视图转换；不再需要每处手写 `.as_str()`。 |
 | `why` | 当前实测硬错（安装版 `ct v1.2.0`）：`p.greet(jerry)` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'struct String'`；`p.greet("Jerry")` → `error: type mismatch: 'greet' argument 1: expected 'struct Str', got 'char *'`。所有者 2026-11-30 反馈：「这里还要将 string 转换成 STR，这不是给人显得很麻烦嘛？」`String→Str` 是零拷贝视图（直接取 ptr/len），字面量编译期已知 ptr/len，隐式插入的开销为零。 |
 | `priority` | P1 |
-| `status` | `proposed`（待 ARCH 评估：与 C ABI 的交互——struct 布局不变，只在调用点隐式插入视图构造） |
-| `owner` | REQ（立案）→ ARCH（可行性与 ABI 评估） |
+| `status` | `proposed`（ARCH 2026-11-30 评估完成：能做，限零拷贝方向；分配方向待 D34-8） |
+| `owner` | REQ（立案）→ ARCH（可行性评估 ✅）→ DEV → REV |
 | `last-touched` | 2026-11-30 |
-| `block` | 待 ARCH 评估结论；窗口 v1.3（README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
+| `block` | 窗口 v1.3（README §4.1 已加注释 `// as_str() 是零拷贝借用视图` 缓解观感，不阻塞 v1.2） |
 
-> 建议方向（待 ARCH 裁定）：`String→Str` 零拷贝视图（ptr/len 直接取），调用点自动插入；
-> 字面量→`Str` 同理（编译期已知 ptr/len）。需 ARCH 评估与 C ABI 的交互——struct 布局不变，
-> 只在调用点隐式插入视图构造。本项立案时未改任何源码 / 测试 / README；
-> 错误文案为 REQ 2026-11-30 实测原文（`/tmp/rme/greeter.ct` 改造探针）。
+> **ARCH 评估结论（2026-11-30，battle/string-cast-1/verdict.md 前案 + 代码实证）**：
+> - **决策史**：转换全显式是 PH-80 基线（D-011.md:31「转换全显式」、D-013.md:23「不提供到 char* 的隐式转换」、D-035.md:88「不新增隐式转换」）；battle/string-cast-1/verdict.md:4（2026-11-28 B 胜）否决普通实参隐式转换，:29-33 留口：将来做须先解决临时 owner 释放与视图逃逸；
+> - **可行方向**：`String→Str`（同布局 `{ptr,len}`，零拷贝，String.h.ct:43-46 / Str.h.ct:22-25）与字面量→`Str`（编译期长度，ExprTypes.h.ct:960-962）在**实参位**强制，改动面小（前端 2-3 文件，复用既有 `lit_coerce` 绑定 Expr.h.ct:5609-5619，补 trait/recipe 路径 Expr.h.ct:3669/4348/5141）；
+> - **不可行方向**：`Str→String` / `String→char*` 必然分配，隐式化 = 隐藏所有权 → 泄漏（D34-8 自动释放未落地，verdict.md:11「隐式化把泄漏变默认行为」）——**内存问题的解法是等 D34-8，不是绕过**；
+> - **方法解析无歧义**：同名方法（len/print）只在接收者位分派（Expr.h.ct:633-653），实参位强制不产生二义；
+> - **Z6 影响**：全仓夹具无「expected 'struct Str', got 'struct String'」断言（test/ast 0 命中），既有报错调用变合法属单向放宽，不破坏已冻结语义；
+> - **裁定**：能做，限零拷贝方向（String→Str、字面量→Str），窗口 v1.3，改动面约 battle 全案 1/3。
