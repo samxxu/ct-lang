@@ -1,0 +1,79 @@
+# SH-126 · selfhost 大单元拆分待办（SH-94 残余 + 非 parser/emitter 单元）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | selfhost（unit 布局；行为保持重构，不改语言/ABI/诊断） |
+| 定性 | 架构债 / 可维护性（不是用户可见特性） |
+| 严重度 | Medium（影响改动成本与冲突面；不影响正确性） |
+| 锚点 | 2026-11-30（报告 [selfhost 大文件梳理](../../docs/reviews/2026-11-30-selfhost-large-files-review.md)，REVIEW；评估 [报告评估](../../docs/reviews/2026-11-30-selfhost-large-files-review-eval.md)） |
+| 状态 | deferred |
+| 窗口 | v1.2.0 tag 之后开工；所有者可把 B0 提前到 v1.2.x |
+| 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
+| 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正 |
+| 关联 | [SH-94](sh94-giant-units-duplicate-constants.md)（Expr/Stmt/Emitter 第一轮拆分，`verified`）、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)、[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md) |
+
+## 1 范围（与 SH-94 的分工）
+
+SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 / C1–C5 / D1–D6 全部落盘**
+（`ExprCore`/`ExprTypes`/`ExprSubscript`/`ExprOptional`/`ExprTraitInst`/`ExprRecvMut`/`ExprTry`/
+`ExprBinding`/`ExprCallCheck`/`ExprClosure`/`ExprInstantiate`/`ExprTypeParse`/`ExprStaticType`、
+`StmtCore`/`StmtControl`/`StmtDefer`/`StmtLoop`/`StmtMatch`/`StmtScope`/`StmtSwitch`/`StmtUninit`、
+`EmitterCore`/`EmitHeader`/`EmitHoist`/`EmitInit`/`EmitInvariant`/`EmitDecl`/`EmitShell`/`EmitExpr`）。
+**这些不再重开。**
+
+本卡只收两类真正剩余：
+
+1. SH-94 未覆盖的单元：`Pkg`（5,673）、`Module`（5,139）、`Symbols`（3,954）、`Lower`（6,666）、
+   `TBuilder`（2,827）、`TypeCheck`（1,729）、`Driver`（1,585）、`Diag`（1,182）、`ParseSupport`（1,223）；
+2. **大函数残余**：`Expr.h.ct`（6,425，仅剩 17 个文法方法）、`Stmt.h.ct`（3,410，剩 8 个）、
+   `EmitExpr.h.ct`（6,303）——不是“方法多”，是单个函数大，拆法必须按函数边界，不能再靠 trait 计数。
+
+## 2 前置修订（开工前必须改报告/排期）
+
+| # | 问题 | 修订 |
+| --- | --- | --- |
+| F1 | 未引用 SH-94，把已完成的 Expr/Stmt/Emitter 第一轮拆分当成待拆；§1 第 3 行“沿用 `impl EmitExpr for Emitter` 的分片模式”不成立（`EmitExpr` 只有 1 个 25 方法 impl） | 补 SH-94 引用；`EmitExpr` 再拆按“再拆一轮 trait”估工，与 `Parser` 同级 |
+| F2 | 三批合计（1–2 / 3–5 / 6–10 周）与单文件估算（串行 25–45 周）差 2–3 倍 | 写明并行度，或按单文件相加重写 |
+| F3 | `Pkg` 在最后一批，又说“优先级最高”；§5 又说“先做 Pkg” | 统一为：B0 → Pkg（B1）→ 其余 |
+| F4 | 门禁漏 `check-all`、`sh94_slice_audit.py`、`limits_sync.py`、`p88_metrics` 的 `emitted_after` live pin、`unit-name-lint`、`check-dist-install`、`--emit-map`、`--emit-c` 逐字节 diff 口径 | 全部纳入 §4 判据 |
+| F5 | 无每批退出判据 | 采用 §4 的可勾选判据 |
+
+## 3 批次（串行口径，含 seed/pin 时间）
+
+| 批次 | 内容 | 串行估计 | 前置 |
+| --- | --- | ---: | --- |
+| **B0** | `TModule`（1,291，0 impl）+ `LModule`（1,278，0 impl）纯声明搬移 | 1–1.5 周 | v1.2.0 tag 后即可；可作 v1.2.x 首个纯搬移批次 |
+| **B1** | `Pkg`：`PkgGit` / `PkgLock` / `PkgStore` / `PkgInstall` / `PkgMeta`（`PkgIndex` 已独立） | 3–4 周 | 与 Windows 包管理同批（窗口评估：包管理为硬门槛） |
+| **B2** | `Diag`（表/JSON 与 store 分离）、`ParseSupport`（std 表与 `SupportOps` 分离）、`Driver`（子命令）、`TypeCheck` | 4–6 周 | B0 |
+| **B3** | `Module`（import/unit/builtin/command）、`Symbols`（类型/函数/scope/ADT）、`TBuilder`、`Stmt` 收尾 | 8–12 周 | B0 |
+| **B4** | `Expr` 大函数、`Lower`、`EmitExpr` 再拆一轮 | 10–16 周 | B3 后，避免与 LIR/发射器改动交叉 |
+
+顺序：**B0 → B1 → B2 → B3 → B4**。每批独立提交、独立回滚；同一提交只做搬移，不改行为。
+
+## 4 判据（每批都必须全绿）
+
+| # | 判据 |
+| --- | --- |
+| J1 | **只搬移**：拆分前后同一语料 `ct build --emit-c` 逐字节 diff 只含文件/单元名与 include 变化；`tools/sh94_slice_audit.py` 函数体多重集不变（或等价的函数体哈希清单） |
+| J2 | `tools/limits_sync.py --check` 零漂移（新单元不得复制 `#define` 镜像） |
+| J3 | `check-seed`：`gen-seed.sh` 重生成 `bootstrap/`，两轮逐字节；`MANIFEST.sha256` 同批提交 |
+| J4 | `check-all` 8 硬门；`check-ast` 0 failed + fixpoint 两轮；`check-goldens-ast` 25/25；`check-warnings` 0 |
+| J5 | `p88_metrics` 的 `emitted_after` live pin 与 `docs/history/p88_metrics.md` 同批回填；`p85`/`p88` 语料 pin 不变（本卡只改 selfhost，不改用户语料；若变必须解释） |
+| J6 | `unit-name-lint.sh`、`check-docs` + `--selftest`、`g1`/`g6`/`g8`、`check-dist-install`（安装冒烟） |
+| J7 | 拆分后每单元 `MAX_METHODS` 不顶格、import 环数 0；新单元名 `PascalCase` 且与职责一致 |
+| J8 | 每批结束记录行数前后、提交清单、回滚点；不改 `CTC_VERSION`（除非当批就是收口版本） |
+
+## 5 不做
+
+- 不为“每文件 ≤1000 行”拆 `EmitterCore` / `ExprCore` / `StmtCore` 这类共享基座；
+- 不把 `static` helper 复制到新单元（重复逻辑），不给新单元复制上限 `#define`；
+- 不与行为修改同提交；
+- 不重排 SH-94 已完成的第一轮拆分；
+- 不在 v1.2.0 tag 前开工（会污染 C20 前后的 byte-identical 证据链）。
+
+## 6 关联
+
+- 原始梳理：[2026-11-30-selfhost-large-files-review.md](../../docs/reviews/2026-11-30-selfhost-large-files-review.md)；
+- 评估：[2026-11-30-selfhost-large-files-review-eval.md](../../docs/reviews/2026-11-30-selfhost-large-files-review-eval.md)；
+- 前序：[SH-94](sh94-giant-units-duplicate-constants.md)、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)；
+- 优先级依据：[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md)（`ct get`/`ct install` 为硬门槛）。
