@@ -7,14 +7,15 @@
 | 严重度 | **High**（模板在 selfhost / examples 使用数 0；发射侧 1,421 处写 `FILE*` 无法替换） |
 | 锚点 | 2026-11-30，HEAD `d93b1c21`；所有者裁定“这个明显是 Template 的实现的 bug 呀，不能拖到 1.3，1.2 就要完成它”，并定“模板不得污染字符串语义、增加 `format()` 是对的”（§1.6 / S0） |
 | 依据 | spec §4.82（[language-spec](../../docs/language-spec.md)）模板消歧表与 D-035 §2；[dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) §4.2；REQ 实测探针（§1.3） |
-| 状态 | open |
-| 进度 | ARCH 签名已定（见下行），待 DEV 实现 |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → 两轮 REV → D1 dist 重出 → EDITOR 签收 2026-11-30）；证据见下行「处置证据」与 §9 |
 | ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](../../docs/design/2026-11-30-lang37-38-arch-signatures.md) §1：`.format()` 编译器展开（白名单渲染表 + `ct_str_append*` 内核）；`print_to` / `println_to` 参数定 **`void *`**（strict 边界下 `FILE` 名不可见，`void *` 两界通用，不新增 `.m.ct`）；开放问题 A1–A5 已裁定 |
 | 卡审阅 | EDITOR 2026-11-30：一 / 二 / 三 / 五 / 六审打回，四审批准已作废，**七审批准**（见 §6） |
 | 卡批准 | EDITOR 2026-11-30 七审（非作者，见 §6.7） |
 | 负责人 | ARCH（出口语义与 ABI）→ DEV（实现）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。落地代价：`lib/core` 改动 → `p85`/`p88` 重钉、seed 两轮、goldens 25/25、**D1 dist 重出**（`95f7acfb…` 作废） |
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[LANG-38](lang-38-builtin-string-helper-naming.md)（同批：`lib/core` 命名退场，共用一次 pin 重钉与一次 dist 重出）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
+| 处置证据 | DEV 2026-11-30（基线 `04822605`）：红证 `3034d12a` → 同批实现 `b3e0eb05` → seed/pin `118af582` → 归档符号面 `869e6a9d` → README `6b0222de`（均为 HEAD `4cd575ff` 祖先；源分支等价链 `08b8a35d`/`cf69b91e`/`5be420c9`/`bf888021`/`9cd5ff13` 逐对 `git patch-id --stable` 相同）；LANG-38 红夹具补回 `f3a539a1`（`test/ast/lang38_concat.sh`，`sha256 50ad0a77…`，树与源分支 `351c19ef` 逐字相同）。两轮 REV：[第一轮](../../docs/reviews/2026-11-30-lang37-38-rev.md)（基线 `9b81891b`）判 LANG-38 `reopened`（同批夹具缺失、`check-ast 1804/1/6`）、LANG-37 J7 因同一原因红；[第二轮](../../docs/reviews/2026-11-30-lang37-38-rev2.md)（基线 `f3a539a1`）判 **LANG-38 J1–J6 verified、LANG-37 J1–J7 verified**，J8 仅差 D1 dist/podman（U1）。D1 已从最终源码重出：`de6f1b5f577d0d8c0a163e16adb1e5732cfe3d3f8df4fdcbb946710ffa65d914`（2,237,671 B），podman linux/amd64 冒烟通过（`ct v1.2.0` / `ctc v1.2.0` / `01_greeter` / `52_box_new`），记录于 `4cd575ff`。门禁（rev2 独立复跑）：`check-all: OK (8 hard gates green)`、`check-ast 1804 passed, 0 failed, 7 skipped`、fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK + selftest 16、`g1`/`g6`/`g8` OK。EDITOR 签收 2026-11-30（非作者，只落状态与证据，见 §9）。 |
 
 ## 1 问题
 
@@ -904,7 +905,7 @@ check-all: OK (8 hard gates green)
 | J5 | ✅ | 上述夹具全绿；D2.7 废止并改为展开形状断言；改前/改后见 §8.3 |
 | J6 | ✅ | spec §4.82 / §4.78 / §4.70、tutorial §22.2、glossary、guide、D-035 §13 中英同批；`codes.md` / `codes.en.md` 未改 |
 | J7 | ✅ | `check-all` 8 门（最终轮）、`check-ast` 0 failed + fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、`check-warnings` 0、`check-docs` + `--selftest`、`g1`/`g6`/`g8` |
-| J8 | ✅（seed/pin 部分） | `p85_corpus_sha.tsv` / `p88_metrics` live pin 同批重钉；`bootstrap/` + `MANIFEST.sha256` 由最终树重出，`check-seed` 两轮逐字节。**D1 dist 重出与 podman linux/amd64 冒烟未在本轮执行**（需发布环境，留给收口/所有者手工步骤） |
+| J8 | ✅ | `p85_corpus_sha.tsv` / `p88_metrics` live pin 同批重钉；`bootstrap/` + `MANIFEST.sha256` 由最终树重出，`check-seed` 两轮逐字节。**D1 dist 已于 2026-11-30 收口补做**：`dist/ct-linux-x64.tar.gz` sha256 `de6f1b5f…`（2,237,671 B），podman linux/amd64 仓库外解压冒烟通过（`ct v1.2.0`、`ctc v1.2.0`、`01_greeter` 两行、`52_box_new`=`4 4`），记录见 `4cd575ff` 与 §9 |
 
 ### 8.6 提交与证据
 
@@ -921,3 +922,52 @@ check-all: OK (8 hard gates green)
 
 红证基线为 `04822605`；`/tmp/l3738/ct-ast-seed` 为基线种子编译器，`/tmp/l3738/oldtree/lib/core`
 为基线内置层（`git archive HEAD lib/core`）。
+
+## 9 处置签收（EDITOR，2026-11-30，非作者）
+
+> 依据 [第二轮 REV 报告](../../docs/reviews/2026-11-30-lang37-38-rev2.md) §0 / §4.1 / §7 与 D1 重出记录 `4cd575ff`。
+> 本段只落 `状态` / `进度` / `处置证据`，并把 §8.5 的 J8 从“dist 未执行”更新为已完成；不改 §1–§7 的判据与范围，
+> 不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。结论归 REV（两轮独立复现 + 逐条对照），
+> 本段不替代复核。
+
+### 9.1 最终实现链（HEAD `4cd575ff` 可达）
+
+| 环 | sha | 内容 | 核对 |
+| --- | --- | --- | --- |
+| 红证 | `3034d12a` | `test(ast): LANG-37 红`（父 `04822605`） | 红证基线 `04822605`；`lang37_format.sh` 4 检查（3 红，见 §8.1） |
+| 实现 | `b3e0eb05` | LANG-37/38 同批实现、夹具迁移、文档 | 父 `3034d12a`，满足 T-7 |
+| pin / seed | `118af582` | `bootstrap/` + `MANIFEST.sha256`、`p85_corpus_sha.tsv`、`p88_metrics` | `check-seed` 两轮逐字节 |
+| 符号面 | `869e6a9d` | p39 r5 归档符号面同步 | `check-ast` 全绿 |
+| 文档 | `6b0222de` | README / `lib/core` 家族说明 | `check-docs` OK |
+| 复核 | `721e0235` | 两轮 REV 报告入库（rev / rev2） | REV 基线 `9b81891b` / `f3a539a1` |
+| dist | `4cd575ff` | `de6f1b5f…` 重出、podman 冒烟记录 | 见 §9.3 |
+
+> 源分支 `issue/lang3738` 的等价链（`08b8a35d` / `cf69b91e` / `5be420c9` / `bf888021` / `9cd5ff13`）
+> 与上表逐对 `git patch-id --stable` 相同；本树统一使用 HEAD 可达 sha 记证据，T-7 的红证基线仍为 `04822605`。
+
+### 9.2 两轮 REV
+
+| 轮 | 报告 | 基线 | 结论 |
+| --- | --- | --- | --- |
+| 第一轮 | [2026-11-30-lang37-38-rev.md](../../docs/reviews/2026-11-30-lang37-38-rev.md) | `9b81891b` | LANG-38 `reopened`（`test/ast/lang38_concat.sh` 缺失，`check-ast 1804 passed, 1 failed, 6 skipped`）；LANG-37 J1–J6 过、J7 因同批夹具红；J8 dist 未做 |
+| 第二轮 | [2026-11-30-lang37-38-rev2.md](../../docs/reviews/2026-11-30-lang37-38-rev2.md) | `f3a539a1` | **LANG-38 J1–J6 verified**；**LANG-37 J1–J7 verified**；J8 的 pin/seed 过、仅差 D1 dist/podman（U1），夹具补回后 `check-ast 1804 passed, 0 failed, 7 skipped`、`check-all: OK (8 hard gates green)` |
+
+### 9.3 D1 dist 与 podman 冒烟（2026-11-30 收口补做）
+
+| 项 | 值 |
+| --- | --- |
+| 产物 | `dist/ct-linux-x64.tar.gz`（static musl，ELF x86-64；**不入 git**） |
+| sha256 | `de6f1b5f577d0d8c0a163e16adb1e5732cfe3d3f8df4fdcbb946710ffa65d914` |
+| 字节数 | 2,237,671 |
+| 冒烟 | **已验（podman linux/amd64）**：仓库外解压、`CT_CORE_DIR` / `CT_STD_DIR` unset，`ct v1.2.0`、`ctc v1.2.0`、`01_greeter` 两行、`52_box_new`=`4 4`；含 `lib/core/**` 13 文件；QEMU 段仍无资产 |
+| 记录 | `4cd575ff`（卡 §7.3 / E-V3-11、s10-closeout D1 同批更新） |
+
+### 9.4 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-11-30） |
+| 依据 | rev2 §0 / §4.1 / §7：J1–J7 verified；J8 的 pin/seed 通过，D1 重出与 podman 冒烟记录在 `4cd575ff`；门禁 8 门绿 |
+| 签收人 | EDITOR（非作者，2026-11-30）：只改 `状态` / `进度` / `处置证据`、§8.5 J8 与追加本段；未参与 LANG-37 实现 |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag（D3 仍归所有者）；不代 REV 复核 |
+| 再复核触发 | ①D3 tag 前若再从最终树重出 dist（sha 变化）；②`bootstrap/` 或 p88 pin 再变动；③`test/ast/lang37_format.sh` 语义再变更 |

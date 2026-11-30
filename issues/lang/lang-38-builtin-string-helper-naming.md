@@ -7,14 +7,15 @@
 | 严重度 | **Medium**（不改行为，但污染内置层公开面；1.2 发布后即冻结，越晚越贵） |
 | 锚点 | 2026-11-30，所有者：“**str_concat 这个名字不好吧，前面为什么还要 STR 呢？**”；随后裁定“**这几个问题全部在 V1.2 中实现。不要推到 1.3。**” |
 | 依据 | `lib/core/String.h.ct:249` / `:254` / `:261` 三处定义；`Str.to_string()`（`:152`）与 `String.to_string()`（`:242`）已覆盖 `str_dup` 语义；`ct_str_alloc` 已 `pub` |
-| 状态 | open |
-| 进度 | ARCH 签名已定（见下行），待 DEV 实现 |
+| 状态 | verified |
+| 进度 | 已交付并 `verified`（DEV 实现 → 两轮 REV → 夹具补回 → EDITOR 签收 2026-11-30）；证据见下行「处置证据」与 §8 |
 | ARCH 签名 | [2026-11-30-lang37-38-arch-signatures.md](../../docs/design/2026-11-30-lang37-38-arch-signatures.md) §2：`Str.concat(Str)` 单次 malloc 等价旧 `str_concat`；`str_dup` → `to_string()`、`str_dup_len` → `ct_str_alloc`（纯转发删除）；两发射点生成串改 `ct_str_alloc(`；`Str.shim.h:308` 的定长缓冲版 `ct_str_concat` 与新方法无冲突、不复用 |
 | 卡审阅 | EDITOR 2026-11-30：五审打回、六审（V1/V2）打回、**七审批准**（非作者，见 §6） |
 | 卡批准 | EDITOR 2026-11-30 七审（非作者） |
 | 负责人 | ARCH（是否保留 C 边界自由函数）→ DEV（实施）→ REV（复核） |
 | 交付窗口 | **v1.2.0（tag 前）**——所有者 2026-11-30 裁定。与 [LANG-37](lang-37-template-literal-outlet.md) **同批**落地，共用一次 `p85`/`p88` 重钉与一次 D1 dist 重出 |
 | 关联 | [REQ-STRNAME-1](../../docs/planning/requirements-pool.md)；LANG-36 夹具（`test/ast/lang36/**` 46 处 / 37 文件）；发射点 `Lower.h.ct:2803` 与 `EmitInit.h.ct:286` |
+| 处置证据 | DEV 2026-11-30（基线 `04822605`）：实现 `b3e0eb05`（与 LANG-37 同批，父 `3034d12a`）→ seed/pin `118af582` → 归档符号面 `869e6a9d` → README `6b0222de`（均为 HEAD `4cd575ff` 祖先；源分支等价链 `cf69b91e`/`5be420c9`/`bf888021`/`9cd5ff13` 逐对 `git patch-id --stable` 相同）；`Str.concat` 落地、`str_dup*` 删除、116 处 / 73 文件调用点迁移、两发射点 `Lower.h.ct:2803` / `EmitInit.h.ct:286` 成对改。**`lang38_concat` 夹具已补**：`f3a539a1`（`test/ast/lang38_concat.sh`，mode `100755`，blob `612d8f5d…`，`sha256 50ad0a77…`），与源分支红提交 `0f45ee5a` 该文件逐字节相同，树与源分支 HEAD `351c19ef` 逐字相同；红证复跑见 rev2 §1.1（基线 `04822605` 上 rc=4）。**T-7 提交序**：源分支序 `0f45ee5a`（LANG-38 红）→ `08b8a35d`（LANG-37 红）→ `cf69b91e`（实现）正确；本合并链把夹具补在实现之后（`f3a539a1` 父 `9b81891b`），两链逐对 patch-id 相同，合入时取源分支序或把 `f3a539a1` rebase 到 `b3e0eb05` 之前，G8 的 T-7 以源分支序为准（见 §7.6 / §8.2）。两轮 REV：[第一轮](../../docs/reviews/2026-11-30-lang37-38-rev.md)（`9b81891b`）判 `reopened`（夹具缺失）；[第二轮](../../docs/reviews/2026-11-30-lang37-38-rev2.md)（`f3a539a1`）判 **verified**（J1–J6 全过；夹具 3/3、`check-ast 1804 passed, 0 failed, 7 skipped`、`check-all: OK (8 hard gates green)`）。门禁：`check-all: OK (8 hard gates green)`、fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK、`g1`/`g6`/`g8` OK。EDITOR 签收 2026-11-30（非作者，见 §8）。 |
 
 ## 1 问题
 
@@ -342,7 +343,59 @@ refs=1 由 `lang38_concat.sh` 固定。
 
 ### 7.6 提交
 
-与 LANG-37 同批提交：`0f45ee5a`（LANG-38 红）、`08b8a35d`（LANG-37 红）、
-`cf69b91e`（实现）、`5be420c9`（seed/pin）、`bf888021`（p39 符号面）、`9cd5ff13`
-（README）。红证基线 `04822605`，基线编译器 `/tmp/l3738/ct-ast-seed`、基线内置层
-`/tmp/l3738/oldtree/lib/core`。
+源分支 `issue/lang3738` 的提交序（T-7 正确形态）：
+
+| 提交 | 内容 |
+| --- | --- |
+| `0f45ee5a` | `test(ast): LANG-38 红`（父 `04822605`；含 `test/ast/lang38_concat.sh`） |
+| `08b8a35d` | `test(ast): LANG-37 红` |
+| `cf69b91e` | LANG-37/38 同批实现 |
+| `5be420c9` | `bootstrap/` + `MANIFEST.sha256`、`p85_corpus_sha.tsv`、`p88_metrics` live pin |
+| `bf888021` | p39 r5 归档符号面同步 |
+| `9cd5ff13` | README / lib/core README 更新 |
+
+本合并链的等价提交（与上表逐对 `git patch-id --stable` 相同，均为 HEAD `4cd575ff` 祖先）：
+`f3a539a1`（LANG-38 红夹具补回，父 `9b81891b`）、`3034d12a`（LANG-37 红）、`b3e0eb05`（实现）、
+`118af582`（seed/pin）、`869e6a9d`（符号面）、`6b0222de`（README）。红证基线 `04822605`，
+基线编译器 `/tmp/l3738/ct-ast-seed`、基线内置层 `/tmp/l3738/oldtree/lib/core`。
+
+> **T-7 顺序说明。** 本合并链的 `f3a539a1`（LANG-38 红）在实现 `b3e0eb05` 之后，原因是第一轮 REV
+> 发现 `9b81891b` 上缺少 `test/ast/lang38_concat.sh`（`check-ast` 1804 passed / 1 failed / 6 skipped），
+> 补回夹具只能落在合并链末端。它与源分支红提交 `0f45ee5a` 的该文件逐字节相同
+> （`sha256 50ad0a77…`，mode `100755`），且 `git diff 351c19ef f3a539a1` 为空——**它是夹具补回，
+> 不是新的实现红证**。合入时取源分支链（红在实现之前），或把 `f3a539a1` rebase 到 `b3e0eb05`
+> 之前；只合本链会让 G8 的 T-7 判据红（rev2 §6.1 U2）。
+
+## 8 处置签收（EDITOR，2026-11-30，非作者）
+
+> 依据 [第二轮 REV 报告](../../docs/reviews/2026-11-30-lang37-38-rev2.md) §1.1 / §4.2 / §7 与
+> `f3a539a1` 的夹具补回记录。本段只落 `状态` / `进度` / `处置证据`、追加 §7.6 的 T-7 说明与本节；
+> 不改 §1–§7 的判据与范围，不改源码 / `lib/core` / `bootstrap/` / 版本号，不 push、不打 tag。
+> 结论归 REV（两轮独立复现 + 逐条对照），本段不替代复核。
+
+### 8.1 两轮 REV
+
+| 轮 | 报告 | 基线 | 结论 |
+| --- | --- | --- | --- |
+| 第一轮 | [2026-11-30-lang37-38-rev.md](../../docs/reviews/2026-11-30-lang37-38-rev.md) | `9b81891b` | **reopened**：`test/ast/lang38_concat.sh` 在 HEAD 不存在，`check-ast 1804 passed, 1 failed, 6 skipped`；语义手测通过，缺的是交付物与门禁 |
+| 第二轮 | [2026-11-30-lang37-38-rev2.md](../../docs/reviews/2026-11-30-lang37-38-rev2.md) | `f3a539a1` | **verified**：J1–J6 全过；夹具 3/3，基线 `04822605` 上复跑为红（rc=4）；`check-ast 1804 passed, 0 failed, 7 skipped`、`check-all: OK (8 hard gates green)` |
+
+### 8.2 `lang38_concat` 夹具与 T-7 顺序
+
+| 项 | 值 |
+| --- | --- |
+| 夹具 | `test/ast/lang38_concat.sh`；mode `100755`；blob `612d8f5d…`；`sha256 50ad0a77…` |
+| 补回提交 | `f3a539a1`（父 `9b81891b`），内容与源分支红提交 `0f45ee5a:test/ast/lang38_concat.sh` 逐字节相同 |
+| 树等价 | `git diff 351c19ef f3a539a1` 为空（源分支 HEAD 与本合并链树逐字相同） |
+| 红证 | rev2 §1.1：基线 `04822605` + 该夹具，`FAIL concat build` / 残留 / 发射点四类，`rc=4` |
+| T-7 | 源分支序 `0f45ee5a`（LANG-38 红）→ `08b8a35d`（LANG-37 红）→ `cf69b91e`（实现）正确；本合并链的红 `f3a539a1` 在实现 `b3e0eb05` 之后，属夹具补回，不构成新的实现红证。合入取源分支序，或把 `f3a539a1` rebase 到 `b3e0eb05` 之前（见 §7.6） |
+
+### 8.3 签收
+
+| 项 | 值 |
+| --- | --- |
+| 状态变更 | `open` → `verified`（2026-11-30） |
+| 依据 | rev2 §0 / §4.2 / §7：J1–J6 verified；夹具 3/3、`check-all: OK (8 hard gates green)`、`check-ast 1804 passed, 0 failed, 7 skipped`、fixpoint 3 轮、seed 两轮、goldens 25/25 |
+| 签收人 | EDITOR（非作者，2026-11-30）：只改 `状态` / `进度` / `处置证据`、§7.6 与追加本段；未参与 LANG-38 实现 |
+| 未做 | 不改源码 / `lib/core` / `bootstrap/` / 版本号；不 push、不打 tag；不代 REV 复核；不改写提交历史（T-7 由合入策略保证） |
+| 再复核触发 | ①合入时若未取源分支序，T-7 需重新核；②`String.h.ct` / 两发射点 / pin 再变动；③夹具内容再变更 |
