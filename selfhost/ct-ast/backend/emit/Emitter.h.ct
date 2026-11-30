@@ -1407,6 +1407,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.cur_ret = "";
     g_emit.gtname = "";
     g_emit.ginst = "";
+    g_emit.cbody = 0;
     g_sb.method = "";
     g_sb.recv = "";
 }

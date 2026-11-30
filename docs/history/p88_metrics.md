@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=101870 io_cap=2048
+     emitted_before=48223 emitted_after=101884 io_cap=2048
      (LANG-36 F2 后复测：整结构 return（含 block-scope static）/ 赋值表达式 /
       成员 / 解引用目标的守卫落在 EmitExpr.h.ct 与 Lower.h.ct，发射 C
       101705 -> 101870 行，切片清单仍为 76)
@@ -337,6 +337,10 @@
       与 `for` 初始化器）；发射 C 101684 -> 101705 行（+21，仅编译器自身源码
       `Lower.h.ct` 的判定 helper 与两处 abort 分支；用户语料与自身发射树
       逐字节不变），切片清单仍为 76)
+     (LANG-36 F3 后复测：容器 body 豁免改由 `Emitter.cbody` 作用域标志判定，
+      `impl_emit_method` 在方法结束时恢复 ginst / gtname / gtntparam，
+      `emit_unit_body` 入口清零；Emitter.h.ct 1610 -> 1611，发射 C
+      101870 -> 101884 行（+14，仅编译器自身源码），切片清单仍为 76)
 -->
 
 ## 1 切片清单

@@ -346,6 +346,12 @@ pub struct Emitter {
        per-instance helper, so no AST copy is needed. Empty outside an instance
        method. */
     const char *ginst;
+    /* LANG-36 F3: 1 only while the *body* of a built-in `Vec` / `Map`
+       instance method is being written. The whole-struct guard exemption is
+       scoped by this flag, not by `ginst`: the instance name used to stay
+       bound after the body and switched the declaration / assignment /
+       return guards off for every later function and unit. */
+    int  cbody;
     /* PH-80 SH-102 (D-013 §3): the owning by-value `String` / `U16String`
        bindings in the body being written. A by-value parameter is retained at
        entry, every owning local is released at scope exit, and an assignment

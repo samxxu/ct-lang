@@ -589,6 +589,7 @@ void backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, 
     backend_emit_g_emit.cur_ret = "";
     backend_emit_g_emit.gtname = "";
     backend_emit_g_emit.ginst = "";
+    backend_emit_g_emit.cbody = 0;
     backend_emit_g_sb.method = "";
     backend_emit_g_sb.recv = "";
 }

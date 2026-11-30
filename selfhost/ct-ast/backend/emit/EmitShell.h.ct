@@ -1041,6 +1041,12 @@ pub int emit_struct_insts(struct Emitter *self, int u, int header)
 
 pub int emit_unit_body(struct Emitter *self, int u)
 {
+    /* LANG-36 F3: no generic-instance binding crosses a unit boundary. The
+       method wrapper restores it after every body; this reset also covers an
+       emitter reused across units after an aborted run. */
+    self->ginst = "";
+    self->gtntparam = 0;
+    self->cbody = 0;
     /* LANG-29 S1 / B1: the type writer runs per unit; record which unit and
        which product so the ADT payload pre-emission places each shell once. */
     backend::lir::lmod_plan_set_shell(u, 0);
@@ -1248,7 +1254,7 @@ pub int emit_unit_body(struct Emitter *self, int u)
     return 0;
 }
 
-pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header)
+static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, int header)
 {
     int k, nimpls, ninsts, ntmpls, body, tmpl;
     const char *iname;
@@ -1391,6 +1397,12 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
             || (((self->arena->nodes[m].sflags & 1) != 0)
                 && self->arena->nodes[m].a <= 0)))
         fputs("    (void)_self;\n", self->out);
+    /* LANG-36 F3: the element-move exemption is scoped to this method body.
+       `impl_inst_bind` leaves `ginst` set while the body is written, and the
+       wrapper below restores it (together with this flag) when the method
+       ends, so a later function or unit keeps the user alias guard. */
+    self->cbody = strncmp(iname, "Vec_", 4) == 0
+                  || strncmp(iname, "Map_", 4) == 0;
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next)
         if (self->emit_node(k, 1) != 0) {
             self->sym->self_mode = 0;
@@ -1400,6 +1412,27 @@ pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header
     self->sym->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;
+}
+
+/* LANG-36 F3: an instance binding is per method, never per unit. Save the
+   generic-instance state (name, parameters, container-body flag) before the
+   method and restore it afterwards, including on the error paths, so neither
+   the guards nor the `__ct_elem_*` / Box helper rewrites see a stale
+   instance. */
+pub int impl_emit_method(struct Emitter *self, int ki, int ii, int m, int header)
+{
+    const char *sginst = self->ginst;
+    const char *sgtname = self->gtname;
+    int sgtnt = self->gtntparam;
+    int scbody = self->cbody;
+    int rc = impl_emit_method_inner(self, ki, ii, m, header);
+    /* `gtparam` / `gtarg` are owned row blocks that `impl_inst_bind` may
+       reallocate; only the count and the name are state to restore. */
+    self->ginst = sginst;
+    self->gtname = sgtname;
+    self->gtntparam = sgtnt;
+    self->cbody = scbody;
+    return rc;
 }
 
 pub int impl_emit_one(struct Emitter *self, int ki, int ii)

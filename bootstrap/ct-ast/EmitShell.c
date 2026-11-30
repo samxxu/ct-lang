@@ -256,6 +256,7 @@ static int shell_inc_rows(struct backend_emit_Emitter *, int, int);
 static int elem_emit_life_at(struct backend_emit_Emitter *, const char *, const char *, int, int);
 static int ct_emit_map_row_live(const struct frontend_module_MapTable *);
 static int ct_map_unit_shadow_skip(struct backend_emit_Emitter *, int);
+static int impl_emit_method_inner(struct backend_emit_Emitter *, int, int, int, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
 int * backend_emit_g_slice_used;
 static int backend_emit_Emitter_backend_emit_EmitShell_write_unit_header(void *self, int u) {
@@ -1295,6 +1296,9 @@ int backend_emit_emit_struct_insts(struct backend_emit_Emitter * self, int u, in
     return 0;
 }
 int backend_emit_emit_unit_body(struct backend_emit_Emitter * self, int u) {
+    self->ginst = "";
+    self->gtntparam = 0;
+    self->cbody = 0;
     backend_lir_lmod_plan_set_shell(u, 0);
     if (self->__backend_emit_emitinvariant_vptr->invariant_check(self, self->units[u].prog) != 0) {
         return (-1);
@@ -1467,7 +1471,7 @@ int backend_emit_emit_unit_body(struct backend_emit_Emitter * self, int u) {
     }
     return 0;
 }
-int backend_emit_impl_emit_method(struct backend_emit_Emitter * self, int ki, int ii, int m, int header) {
+static int impl_emit_method_inner(struct backend_emit_Emitter * self, int ki, int ii, int m, int header) {
     int k;
     int nimpls;
     int ninsts;
@@ -1620,6 +1624,7 @@ int backend_emit_impl_emit_method(struct backend_emit_Emitter * self, int ki, in
     if (((!statik) && ((!self->__backend_emit_emitdecl_vptr->node_mentions(self, body, "self")) || (((self->arena->nodes[m].sflags & 1) != 0) && (self->arena->nodes[m].a <= 0))))) {
         fputs("    (void)_self;\n", self->out);
     }
+    self->cbody = ((strncmp(iname, "Vec_", 4) == 0) || (strncmp(iname, "Map_", 4) == 0));
     for (k = self->arena->nodes[body].a; k >= 0; k = self->arena->nodes[k].next) {
         if (self->__backend_emit_emitexpr_vptr->emit_node(self, k, 1) != 0) {
             self->sym->self_mode = 0;
@@ -1630,6 +1635,18 @@ int backend_emit_impl_emit_method(struct backend_emit_Emitter * self, int ki, in
     self->sym->self_mode = 0;
     fputs("}\n\n", self->out);
     return 0;
+}
+int backend_emit_impl_emit_method(struct backend_emit_Emitter * self, int ki, int ii, int m, int header) {
+    const char * sginst = self->ginst;
+    const char * sgtname = self->gtname;
+    int sgtnt = self->gtntparam;
+    int scbody = self->cbody;
+    int rc = impl_emit_method_inner(self, ki, ii, m, header);
+    self->ginst = sginst;
+    self->gtname = sgtname;
+    self->gtntparam = sgtnt;
+    self->cbody = scbody;
+    return rc;
 }
 int backend_emit_impl_emit_one(struct backend_emit_Emitter * self, int ki, int ii) {
     int m;

@@ -7213,11 +7213,7 @@ int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const 
     return (-1);
 }
 int backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
-    const char * g = self->ginst;
-    if (((!g) || (!g[0]))) {
-        return 0;
-    }
-    return ((strncmp(g, "Vec_", 4) == 0) || (strncmp(g, "Map_", 4) == 0));
+    return (self->cbody != 0);
 }
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;

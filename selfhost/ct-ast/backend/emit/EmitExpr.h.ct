@@ -6085,15 +6085,17 @@ pub int sb_snap_find(struct FldSnap *s, int owner, const char *path)
 }
 
 /* LANG-36 S1 / SH-102: 1 while the body being written is an instance of a
-   built-in container (its instance name is `Vec_*` / `Map_*`). Those bodies
-   are the element glue: their type-parameter locals move a value the glue
-   then retains / releases explicitly. A user generic instance is not exempt,
-   so `T b = a` there keeps the alias guard. */
+   built-in container (`Vec_*` / `Map_*`). Those bodies are the element glue:
+   their type-parameter locals move a value the glue then retains / releases
+   explicitly. A user generic instance is not exempt, so `T b = a` there keeps
+   the alias guard.
+   LANG-36 F3: the flag is set by `impl_emit_method` only while the instance
+   body itself is written. Reading `ginst` here let the binding outlive the
+   body (it is never cleared between functions or units), which turned the
+   element exemption into a whole-unit / whole-program one. */
 pub int sb_container_glue_body(struct Emitter *self)
 {
-    const char *g = self->ginst;
-    if (!g || !g[0]) return 0;
-    return strncmp(g, "Vec_", 4) == 0 || strncmp(g, "Map_", 4) == 0;
+    return self->cbody != 0;
 }
 
 pub int sb_struct_assign_check(struct Emitter *self, int n)

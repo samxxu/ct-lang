@@ -358,6 +358,7 @@ struct backend_emit_Emitter {
     int gtacap;
     const char * gtname;
     const char * ginst;
+    int cbody;
     const struct backend_emit_EmitOps_vtbl *__backend_emit_emitops_vptr;
     const struct backend_emit_EmitShell_vtbl *__backend_emit_emitshell_vptr;
     const struct backend_emit_EmitHeader_vtbl *__backend_emit_emitheader_vptr;
