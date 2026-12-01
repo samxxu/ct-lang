@@ -60,7 +60,7 @@ R1–R3（字符集、版本形状、tag）与 S1–S5（`--strict`）归 index 
 ```console
 $ sha256sum ...   # 见 ../reference.sh digest <tree>，或
 $ sh test/conformance/pkg/reference.sh digest test/conformance/pkg/v1/digest/vector1
-sha256:4da5a4052a2a0afc6c9bbc7cc33cb153755f6f9e77a6efcb46f664aa17d00000
+sha256:20b77ce03fa4bcfb3a3c9410d305966deb05a874933e1076ebef9999675d63fa
 ```
 
 ## 怎么跑

@@ -248,15 +248,15 @@ static int tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * o
     slash = strrchr(outc, '/');
     base = (slash ? (slash + 1) : outc);
     if (slash) {
-        rc = tool_sh_ct_text_fmt(dir, 1024, "%.*s/.ctcache", (int)((slash - outc)), outc);
+        rc = tool_sh_ct_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
     }
     else {
-        rc = tool_sh_ct_text_fmt(dir, 1024, ".ctcache");
+        rc = tool_sh_ct_text_fmt(dir, CAP_LIMIT, ".ctcache");
     }
     if (rc != 0) {
         return rc;
     }
-    rc = tool_sh_ct_text_fmt(kf, 1024, "%s/%s.key", (*dir), base);
+    rc = tool_sh_ct_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
     if (rc != 0) {
         free((*dir));
         (*dir) = (char *)(0);

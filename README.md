@@ -27,7 +27,7 @@ Ct 让你用 trait / impl、泛型、ADT / match、String / Str 与 Result / ? �
 ## 1. Ct 是什么
 
 **Ct** 是一个 **source-to-source 编译器**：把带 trait 语法的 `.ct` 源文件翻译成普通 C。
-vtable、`_self` 强转与清理样板由编译器生成，生成物命名契约稳定。ADT 与 `match` 见 §4.2；教程见
+vtable、`_self` 强转与清理样板由编译器生成，生成物命名契约稳定。ADT/`match` 见 §4.73；ADT 见 §18（教程），`kind` 判别改写见 §6。
 [tutorial](docs/tutorial.md) §18；实现内部的 `kind` 判别改写见 [language-spec](docs/language-spec.md) §4.74。
 
 | 需求 | C 里的写法与代价 | Ct 的对应 |

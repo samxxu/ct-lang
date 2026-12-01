@@ -152,15 +152,29 @@ ref_digest() {
         echo "reference: no sha256sum/shasum" >&2
         return 2
     fi
+    mode_of() {
+        m=
+        if m=$(stat -c %a "$1" 2>/dev/null); then :
+        elif m=$(stat -f %Lp "$1" 2>/dev/null); then :
+        else m=0; fi
+        # SEC-23/F19b: only the executable bits are stable across the store.
+        printf '%o' $((0$m & 0111))
+    }
     (
         cd "$d" || exit 1
         find . -mindepth 1 \
             \( -type d \( -name .git -o -name vendor -o -name .ctcache \) -prune \) -o \
-            \( -type f -print \)
+            \( -type d -print -o -type f -print \)
     ) | sed 's|^\./||' | LC_ALL=C sort | {
         while IFS= read -r p; do
             printf '%s\n' "$p"
-            cat "$d/$p"
+            if [ -d "$d/$p" ]; then
+                printf 'd'
+            else
+                printf '%s' "$(mode_of "$d/$p")"
+                printf 'f'
+                cat "$d/$p"
+            fi
         done
     } | {
         # shellcheck disable=SC2086

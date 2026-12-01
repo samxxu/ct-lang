@@ -99,15 +99,31 @@ else
         else
             echo "ok   key ($klen-byte key for a ${#src}-byte path)"
         fi
-        printf '\n/* warm-hit marker */\n' >>"$outdir/longkey.c"
+        # A warm hit must not rewrite the product. The digest in the key file
+        # detects tampering, so a marker edit is a deliberate miss; pin the
+        # hit with a fixed old mtime instead (SEC-23/F19b).
+        mtime_of() {
+            if stat -c %Y "$1" 2>/dev/null; then :
+            else stat -f %m "$1" 2>/dev/null || echo 0; fi
+        }
+        touch -t 200001010000 "$outdir/longkey.c"
+        before=$(mtime_of "$outdir/longkey.c")
         if ! "$ct" build --emit-c "$src" -o "$outdir" >"$w/key2.out" 2>"$w/key2.err"; then
             echo "FAIL key: the warm build failed: $(tail -1 "$w/key2.err")"
             fail=1
-        elif grep -Fq 'warm-hit marker' "$outdir/longkey.c"; then
+        elif [ "$(mtime_of "$outdir/longkey.c")" = "$before" ]; then
             echo "ok   key (the long key is reused on a warm build)"
         else
             echo "FAIL key: the long key was not reused"
             fail=1
+        fi
+        printf '\n/* tamper marker */\n' >>"$outdir/longkey.c"
+        "$ct" build --emit-c "$src" -o "$outdir" >"$w/key3.out" 2>"$w/key3.err" || true
+        if grep -Fq 'tamper marker' "$outdir/longkey.c"; then
+            echo "FAIL key: a tampered product was reused"
+            fail=1
+        else
+            echo "ok   key (a tampered product is not reused)"
         fi
     fi
 fi

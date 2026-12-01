@@ -281,7 +281,7 @@ int frontend_module_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
 int frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
-    char tok[1024];
+    char tok[65536];
     int n;
     if (((!flags) || (!flags[0]))) {
         return 0;

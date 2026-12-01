@@ -100,3 +100,7 @@ Str_println_to
 String_concat
 String_print_to
 String_println_to
+Str_puts
+Str_write
+String_puts
+String_write
