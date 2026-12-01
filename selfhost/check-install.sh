@@ -21,6 +21,13 @@
 #   F. the installed ct builds a lib/core program (String / println) from a
 #      directory outside the source tree: the built-in layer travels with the
 #      install, it is not found through the working directory (SH-125).
+#   G. SEC-14 / SEC-24: the installer refuses to write through a pre-set link in
+#      the install tree (share, share/ct, share/ct/lib, libexec, the payload
+#      directory, payload/ct, prefix/ct, prefix/ctc), a link at the core leaf or
+#      a symlinked prefix directory installs normally, an absolute /tmp prefix
+#      works, and a single-quote prefix fails before any `rm -rf`. These cases
+#      run the working-tree install.sh (a copy of the clean export), so the fix
+#      is testable before it is committed.
 #
 # Usage: bash selfhost/check-install.sh
 # Exit: 0 all assertions pass, 1 any failure. This script is NOT registered in
@@ -32,7 +39,8 @@ cd "$root" || exit 1
 
 CC="${CC:-cc}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/ct-install-check.XXXXXX")" || exit 1
-trap 'rm -rf "$work"' EXIT HUP INT TERM
+tmpd=""
+trap 'rm -rf "$work" ${tmpd:+"$tmpd"}' EXIT HUP INT TERM
 
 fail=0
 ok()  { printf 'ok   %s\n' "$1"; }
@@ -177,6 +185,140 @@ CTEOF
                 "$(tail -n 3 "$work/box.log" | tr '\n' ' ')"
         fi
     fi
+fi
+
+# --- G. SEC-14 / SEC-24: no write may go through a pre-set link -------------
+# These cases need the installer under test, i.e. the working tree (the export
+# above is HEAD); the rest of the tree stays the clean archive.
+wt="$work/wt"
+cp -R "$src" "$wt" || { bad "cannot stage the working tree"; printf 'check-install: FAIL\n'; exit 1; }
+cp "$root/install.sh" "$wt/install.sh" || { bad "cannot stage install.sh"; printf 'check-install: FAIL\n'; exit 1; }
+
+sec="$work/sec"
+mkdir -p "$sec"
+marker="symlink-victim"
+newcase() { mkdir -p "$sec/$1/p" "$sec/$1/victim"; printf '%s\n' "$marker" > "$sec/$1/victim/marker"; }
+intact() { [ "$(cat "$sec/$1/victim/marker" 2>/dev/null)" = "$marker" ] && [ "$(ls -A "$sec/$1/victim")" = "marker" ]; }
+try_install() { ( cd "$wt" && CT_SOURCE_DIR="$wt" sh ./install.sh --prefix "$2" ) >"$sec/$1/log" 2>&1; rc=$?; }
+refuse_case() {
+    try_install "$1" "$sec/$1/p/bin"
+    if [ "$rc" -eq 0 ]; then
+        bad "$2: the installer succeeded over a pre-existing link" \
+            "$(tail -n 2 "$sec/$1/log" | tr '\n' ' ')"
+    elif ! intact "$1"; then
+        bad "$2: the installer failed but wrote through the link"
+    else
+        ok "$2: refused (rc=$rc), the link target is untouched"
+    fi
+}
+
+# G1. the reviewer's reproduction: $top/share -> victim.
+newcase share-dir
+ln -s "$sec/share-dir/victim" "$sec/share-dir/p/share"
+refuse_case share-dir 'a $top/share symlink is refused'
+
+# G2. deeper components of $share.
+newcase share-ct
+mkdir -p "$sec/share-ct/p/share"
+ln -s "$sec/share-ct/victim" "$sec/share-ct/p/share/ct"
+refuse_case share-ct 'a share/ct symlink is refused'
+newcase share-lib
+mkdir -p "$sec/share-lib/p/share/ct"
+ln -s "$sec/share-lib/victim" "$sec/share-lib/p/share/ct/lib"
+refuse_case share-lib 'a share/ct/lib symlink is refused'
+
+# G3. $top/libexec and the payload below it.
+newcase libexec
+ln -s "$sec/libexec/victim" "$sec/libexec/p/libexec"
+refuse_case libexec 'a $top/libexec symlink is refused'
+newcase payload
+mkdir -p "$sec/payload/p/libexec"
+ln -s "$sec/payload/victim" "$sec/payload/p/libexec/ct"
+refuse_case payload 'a payload-directory symlink is refused'
+newcase payload-ct
+mkdir -p "$sec/payload-ct/p/libexec/ct"
+ln -s "$sec/payload-ct/victim/marker" "$sec/payload-ct/p/libexec/ct/ct"
+refuse_case payload-ct 'a payload/ct symlink is refused'
+
+# G4. the prefix leaves.
+newcase prefix-ct
+mkdir -p "$sec/prefix-ct/p/bin"
+ln -s "$sec/prefix-ct/victim/marker" "$sec/prefix-ct/p/bin/ct"
+refuse_case prefix-ct 'a prefix/ct symlink is refused'
+newcase prefix-ctc
+mkdir -p "$sec/prefix-ctc/p/bin"
+ln -s "$sec/prefix-ctc/victim/marker" "$sec/prefix-ctc/p/bin/ctc"
+refuse_case prefix-ctc 'a prefix/ctc symlink is refused'
+
+# G5. a normal install with the working-tree installer still succeeds.
+mkdir -p "$sec/normal"
+try_install normal "$sec/normal/prefix"
+if [ "$rc" -ne 0 ]; then
+    bad "the working-tree installer failed a normal install" "$(tail -n 3 "$sec/normal/log" | tr '\n' ' ')"
+elif [ ! -x "$sec/normal/prefix/ct" ] || [ -L "$sec/normal/prefix/ct" ]; then
+    bad "the normal install wrote no regular \$prefix/ct"
+else
+    got="$("$sec/normal/prefix/ct" -v 2>&1)"
+    if [ "$got" = "ct v$version" ]; then
+        ok "a normal install still succeeds (rc=0, '$got')"
+    else
+        bad "the normal install ran but ct -v is '$got'"
+    fi
+fi
+
+# G6. a link at the core leaf itself is replaced (rm -rf removes the link, not
+# its target), and the install succeeds.
+newcase core-leaf
+mkdir -p "$sec/core-leaf/p/share/ct/lib"
+ln -s "$sec/core-leaf/victim" "$sec/core-leaf/p/share/ct/lib/core"
+try_install core-leaf "$sec/core-leaf/p/bin"
+if [ "$rc" -ne 0 ]; then
+    bad "a link at the core leaf should be replaced, not refused" "$(tail -n 2 "$sec/core-leaf/log" | tr '\n' ' ')"
+elif ! intact core-leaf; then
+    bad "the core leaf link wrote through to its target"
+elif [ ! -x "$sec/core-leaf/p/bin/ct" ]; then
+    bad "the install over a core leaf link wrote no ct"
+else
+    ok "a link at the core leaf is replaced (rc=0), the target is untouched"
+fi
+
+# G7. the prefix directory itself may be a symlink.
+newcase prefix-link
+mkdir -p "$sec/prefix-link/p" "$sec/prefix-link/real"
+ln -s "$sec/prefix-link/real" "$sec/prefix-link/p/bin"
+try_install prefix-link "$sec/prefix-link/p/bin"
+if [ "$rc" -eq 0 ] && [ -x "$sec/prefix-link/real/ct" ] && [ ! -L "$sec/prefix-link/real/ct" ]; then
+    ok "a symlinked prefix directory installs into the real directory (rc=0)"
+else
+    bad "a symlinked prefix directory did not install" "$(tail -n 2 "$sec/prefix-link/log" | tr '\n' ' ')"
+fi
+
+# G8. an absolute /tmp prefix (a fresh mktemp dir, not a fixed path) works.
+tmpd="$(mktemp -d /tmp/ct-install-prefix.XXXXXX)" || tmpd=""
+mkdir -p "$sec/tmp-prefix"
+if [ -z "$tmpd" ]; then
+    bad "cannot create a /tmp mktemp dir for the absolute-prefix case"
+else
+    try_install tmp-prefix "$tmpd/prefix"
+    if [ "$rc" -eq 0 ] && [ -x "$tmpd/prefix/ct" ]; then
+        ok "an absolute /tmp prefix installs (rc=0)"
+    else
+        bad "an absolute /tmp prefix failed to install" "$(tail -n 2 "$sec/tmp-prefix/log" | tr '\n' ' ')"
+    fi
+fi
+
+# G9. a single-quote prefix must fail before the first destructive step: a
+# sentinel inside the layer that `rm -rf "$share"` would delete must survive.
+newcase quote
+mkdir -p "$sec/quote/p/share/ct/lib/core"
+printf 'keep\n' > "$sec/quote/p/share/ct/lib/core/sentinel"
+try_install quote "$sec/quote/p/bin'q"
+if [ "$rc" -eq 0 ]; then
+    bad "a single-quote prefix was accepted"
+elif [ ! -f "$sec/quote/p/share/ct/lib/core/sentinel" ]; then
+    bad "the single-quote prefix failed only after a destructive step"
+else
+    ok "a single-quote prefix fails (rc=$rc) before any rm -rf"
 fi
 
 echo

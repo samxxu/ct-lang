@@ -11,7 +11,7 @@
 | 文件 | [install.sh:143](../../install.sh#L143)、[.github/workflows/](../../.github/workflows) |
 | 任务卡 | [F19b](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19b） |
 | 报告项 | [§6.4](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **REV 复核未通过**（2026-12-01）：`$top/share` 符号链接可致删除/写入穿过链接；“非法输入在删除前失败”未满足。 |
 
 ## 现象
 
@@ -45,3 +45,74 @@
 - 报告 §6.4（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：下一迭代（P3）
 
+
+## Battle 结论（2026-12-01，待 editor 签收）
+
+**与 SEC-14 同一根因、同一补丁收口。** reviewer 的 `$top/share` 复现同时命中本卡“非法输入须在任何删除前失败”的验收缺口。
+
+**采用**：在 `install.sh` 的破坏性步骤之前，把目标树的中间分量全部校验完：
+1. prefix 单引号（已有，保持在最前）；
+2. 归档恰好一个顶层目录（已有）；
+3. `$top/share`、`$top/share/ct`、`$top/share/ct/lib`、`$top/libexec`、`$payload`、`$payload/ct`、`$prefix/ct`、`$prefix/ctc` 的符号链接检查；
+4. 之后才 `rm -rf` / `cp` / 写启动器。
+
+其余已核对项不重复改：`wget -T 300`、`tar --no-same-owner`、workflow `uses` 钉 SHA、最小 `permissions`。
+
+**验收**：
+- reviewer 复现 rc≠0 且 victim 不变；
+- 单引号 prefix 在 `rm -rf` 前失败；
+- 多顶层目录拒绝；
+- 正常安装（`CT_SOURCE_DIR` 与归档）rc=0；
+- `selfhost/check-install.sh` 绿，并新增上述符号链接用例。
+
+**关闭条件**：与 SEC-14 同一提交合并；SEC-14 未过，本卡不得单独签收。残余同 SEC-14（中间目录 TOCTOU、`$top` 链接）；另记 `wget -T 300` 只是单次读超时，慢速滴流仍可挂住，本卡不加总时长上限。
+
+
+
+**Editor 签收**：ACCEPT（2026-12-01，独立 subagent）。执行约束：与 SEC-14 同一提交；SEC-14 未过不得单独签收。
+
+## 复核（REV，2026-12-01）：**不签收**
+
+独立复核基线 `5009c593` + 工作区修复树。与 SEC-14 同一复现：
+
+```console
+$ ln -s /tmp/revsign/victim /tmp/revsign/p/share
+$ CT_SOURCE_DIR=$PWD sh install.sh --prefix /tmp/revsign/p/bin
+# rc=0，victim/ct/lib/core 被创建
+```
+
+单引号 prefix 前置校验、归档单顶层目录、`wget -T 300`、`tar --no-same-owner`、workflow 权限项均已核对存在；但既有链接未被识别，破坏性步骤仍可穿过链接。验收“非法输入在删除前失败”未满足，维持 `open`；修复与 SEC-14 合并处理。
+
+## Battle 定稿（2026-12-01，主张方）
+
+**裁定：与 SEC-14 同一根因、同一补丁收口。** `$top/share` 复现同时命中本卡的“任何删除前失败”验收；其余加固项已核对存在，不再重复改。
+
+### 可执行步骤
+
+1. 校验顺序固定为：`prefix` 单引号（`install.sh:221-223`）→ 归档单顶层目录（`install.sh:173-175`）→ 全量链接检查（`install.sh:241-247`）→ 第一个 `rm -rf`（`install.sh:250`）。任何校验失败都必须在 `250` 之前退出。
+2. 链接检查清单与 SEC-14 完全一致；不要只查叶子 `$payload/ct`，必须覆盖 `$top/share`、`$top/share/ct`、`$top/share/ct/lib`、`$top/libexec`、`$payload`。
+3. 保留已完成项：`wget -T 300`、`tar --no-same-owner`、workflow `uses` 钉 commit SHA、最小 `permissions`、归档恰好一个顶层目录。
+4. 在 `selfhost/check-install.sh` 增加 `$top/share` 链接与“单引号 prefix 在删除前失败”的断言；现有脚本已覆盖正常安装、core 叶子、symlink prefix、`/tmp` 前缀。
+5. 与 SEC-14 同一提交；SEC-14 未过，本卡不得单独签收。
+
+### 验收
+
+- reviewer 复现 rc≠0，victim 不变；
+- 单引号 prefix rc≠0，且失败发生在 `rm -rf` 之前；
+- 多顶层目录归档 rc≠0；
+- 正常 `CT_SOURCE_DIR` / 归档安装 rc=0；
+- `bash selfhost/check-install.sh` 绿，并包含新增链接用例；
+- workflow 权限与 SHA 钉扎审计通过。
+
+### 残余
+
+- 中间目录检查到 `rm` 之间仍有 TOCTOU；`$top` 链接豁免，理由同 SEC-14。
+- `wget -T 300` 是单次读超时，慢速滴流仍可长时间占用；本卡不加总时长上限，另记加固。
+- 归档内 `..`/绝对路径仍依赖 tar 自身拒绝，未另写解包器。
+
+## 处置（执行方，2026-12-01）
+
+- 与 SEC-14 同一修复提交 `b97e5117`：链接校验顺序固定为 单引号 prefix → 归档顶层目录 → 全量中间分量 `test -L` → 第一个 `rm -rf`；`$top/share` 复现改为在删除前失败。
+- 既有加固项复核仍在：`wget -T 300`、`tar --no-same-owner`、workflow `uses` 钉 SHA、最小 `permissions`、归档单顶层目录。
+- 验证：`bash selfhost/check-install.sh` 绿，包含 `$top/share` 链接与单引号 prefix 删除前失败断言。
+- 状态保持 `open`，等待 REV 复核。
