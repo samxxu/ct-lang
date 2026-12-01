@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`cflags`/`ldflags`（命令行与包元数据）按空白切成 token，逐 token 单引号引用；token 含 `; | & $ \` > < \ " '` 直接拒绝（`ctc: compiler flags contain a shell metacharacter`），不再整串塞进引号。
+- 提交 `81c88b5b`；`bash test/pkg/run.sh` 绿（`--cflags '-DMETA=1'` / `--ldflags '-lm'` 折叠打印用例），`bash test/security/run.sh` 10/10 PASS。
 
 ## 关联
 

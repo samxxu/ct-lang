@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：安装器在写入 prefix / payload 前 `test -L` 拒绝符号链接，链接存在即报错，victim 不被改写。
+- 提交 `81c88b5b`；`bash selfhost/check-install.sh` 绿（正常安装路径成功）。
 
 ## 关联
 

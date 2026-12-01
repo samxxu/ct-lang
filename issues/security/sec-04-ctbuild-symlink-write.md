@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`.ctbuild` / 产物写入前拒绝符号链接，预置链接时构建失败且链接目标不被改写。
+- 提交 `4af177c0`；`bash test/security/run.sh` 的 `SEC-04` PASS（`out/main.c` 预置链接后 victim 文本不变）。
 
 ## 关联
 

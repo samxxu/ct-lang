@@ -35,7 +35,8 @@ F02a：默认 `CT_DEFAULT_REF=v1.1.0`，固定 tag/commit + 归档 sha256，失�
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01，F02a/F02b）：默认 `CT_DEFAULT_REF=v1.1.0`；`-V/--version/--ref` 只接受 `vX.Y.Z` tag 或 40 位 commit SHA，分支名一律拒绝；下载后先校验归档 sha256，再验 `SHA256SUMS` 的 OpenSSH Ed25519 签名（namespace `ct-release`），缺 `ssh-keygen` 即 fail-closed；`keys/release.pub` 与 `install.sh` 内置公钥逐字节一致。
+- 提交 `81c88b5b`（本次补齐 `--ref` 同义别名）；`bash selfhost/check-install.sh` 绿；`sh install.sh --ref main` 退出 1 并提示拒绝分支。
 
 ## 关联
 

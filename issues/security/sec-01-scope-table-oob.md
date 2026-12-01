@@ -35,7 +35,8 @@ ASAN 编译器跑 `nested_loop150.ct` 退出非 0、有诊断、无 ASAN/UBSAN�
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`own_base` 改为随作用域栈增长的动态数组（`own_reserve`，上限 65536 与 `CAP_LIMIT` 对齐）；`push_scope` / `pop_scope` 双向校验，分配失败返回稳定诊断而不是越界写。
+- 提交 `4af177c0`；`bash test/security/run.sh` 的 `SEC-01` PASS：ASAN 编译 150 层嵌套 `loop` 无 `AddressSanitizer`/UBSAN 文本，非 0 退出且带 Ct 诊断。
 
 ## 关联
 

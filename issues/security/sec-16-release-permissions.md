@@ -35,7 +35,8 @@ release workflow 有 `contents: write`，任意 tag 可发布，`--clobber` 可�
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`.github/workflows/release.yml` 工作流级 `contents: read`，仅 publish job 在 `environment: release` 审批后提权 `contents: write`；`gh release view` 拒绝重复发布，上传不再使用 `--clobber`；发布源码包 + `SHA256SUMS`，并用 OpenSSH `ssh-keygen -Y`（namespace `ct-release`）对 `SHA256SUMS` 签名。
+- 提交 `81c88b5b`；workflow 结构已在本地核对。GitHub Actions 的执行（审批门禁、同 tag 二次发布失败）需远端 release environment 验证。
 
 ## 关联
 

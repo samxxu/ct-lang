@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01，按加固关闭）：统一 `pkg_url_validate()`（允许 `https://`、`ssh://`、`file://` 与本地路径；拒绝 scp-like、前导 `-`、`ext::`、空串和控制字符；`http://`/`git://` 需 `CT_ALLOW_INSECURE_GIT=1`），所有 git 子命令在 URL 前加 `--`。
+- 提交 `4af177c0`；`bash test/security/run.sh` 的 `SEC-11/SEC-12` PASS。端到端 PoC 未证明（`test/security/sec11-real-git.sh` 记录 `NOT PROVEN`），按评估结论 §7 降 S3、按加固关闭。
 
 ## 关联
 

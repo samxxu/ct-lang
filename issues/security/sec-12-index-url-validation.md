@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：索引行 `index_row_check` 调用与依赖相同的 `pkg_url_validate()`，选项型 URL 被拒并给迁移提示。
+- 提交 `4af177c0`；`bash test/security/run.sh` 的 `SEC-11/SEC-12` PASS，`bash test/pkg/run.sh` 绿。
 
 ## 关联
 

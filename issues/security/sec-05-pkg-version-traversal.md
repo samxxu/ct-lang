@@ -35,7 +35,8 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`version` 仅允许 `[0-9A-Za-z._+-]`，拒绝空、`..`、`/`、`\`；落盘前做 realpath 前缀校验，`ct.lock` 行走同一校验。
+- 提交 `4af177c0`；`bash test/security/run.sh` 的 `SEC-05` PASS（穿越 version 在 mkdir 前被拒，`$CT_HOME` 外无新增）。
 
 ## 关联
 
