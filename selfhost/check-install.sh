@@ -21,13 +21,14 @@
 #   F. the installed ct builds a lib/core program (String / println) from a
 #      directory outside the source tree: the built-in layer travels with the
 #      install, it is not found through the working directory (SH-125).
-#   G. SEC-14 / SEC-24: the installer refuses to write through a pre-set link in
-#      the install tree (share, share/ct, share/ct/lib, libexec, the payload
-#      directory, payload/ct, prefix/ct, prefix/ctc), a link at the core leaf or
-#      a symlinked prefix directory installs normally, an absolute /tmp prefix
-#      works, and a single-quote prefix fails before any `rm -rf`. These cases
-#      run the working-tree install.sh (a copy of the clean export), so the fix
-#      is testable before it is committed.
+#   G. SEC-14 / SEC-24 / SEC-27: the installer refuses to write through a
+#      pre-set link in the install tree (share, share/ct, share/ct/lib, libexec,
+#      the payload directory, payload/ct, prefix/ct, prefix/ctc), a link at the
+#      core leaf or a symlinked prefix directory installs normally, a symlinked
+#      install root (`$top`, like macOS `/tmp`) is resolved instead of refused,
+#      an absolute /tmp prefix works, and a single-quote prefix fails before any
+#      `rm -rf`. These cases run the working-tree install.sh (a copy of the
+#      clean export), so the fix is testable before it is committed.
 #
 # Usage: bash selfhost/check-install.sh
 # Exit: 0 all assertions pass, 1 any failure. This script is NOT registered in
@@ -319,6 +320,21 @@ elif [ ! -f "$sec/quote/p/share/ct/lib/core/sentinel" ]; then
     bad "the single-quote prefix failed only after a destructive step"
 else
     ok "a single-quote prefix fails (rc=$rc) before any rm -rf"
+fi
+
+# G10. SEC-27: `$top` (the prefix's parent) is itself a link -- macOS `/tmp`
+# and user-chosen symlinked parents are legitimate, so the installer resolves
+# it instead of refusing. The install must land in the link's real directory.
+mkdir -p "$sec/top-link/real" "$sec/top-link/victim"
+printf '%s\n' "$marker" > "$sec/top-link/victim/marker"
+# `p` itself is the link; `dirname "$prefix"` is `p`, so `$top` is a symlink.
+ln -s "$sec/top-link/real" "$sec/top-link/p"
+try_install top-link "$sec/top-link/p/bin"
+if [ "$rc" -eq 0 ] && [ -x "$sec/top-link/real/bin/ct" ] && [ ! -L "$sec/top-link/real/bin/ct" ]; then
+    ok "a symlinked install root (\$top) is resolved and installs (rc=0)"
+else
+    bad "a symlinked install root (\$top) was not resolved into its target" \
+        "$(tail -n 2 "$sec/top-link/log" | tr '\n' ' ')"
 fi
 
 echo

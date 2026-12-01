@@ -228,41 +228,88 @@ esac
 # building. Install it beside the prefix and have a generated launcher point
 # CT_CORE_DIR at it, so an installed ct also works outside the source tree.
 top=$(dirname "$prefix")
-share="$top/share/ct/lib/core"
-payload="$top/libexec/ct"
+
+# Creating the two directory roots is not destructive, so it may happen before
+# the link checks; it lets us resolve `$top` once below.
+mkdir -p "$prefix" || die "cannot create '$prefix'"
+mkdir -p "$top" || die "cannot create '$top'"
+
+# SEC-27/FR-11: `$top` is the parent of the prefix the user named, and it may
+# legitimately be a symbolic link -- macOS `/tmp` is a link to `/private/tmp`,
+# and a user may deliberately point --prefix through one. Refusing a symlink
+# here would reject those valid prefixes, so instead resolve `$top` to its
+# physical path exactly once and do every write under that path. A link that is
+# swapped in later no longer redirects us, because the resolved path names the
+# directory that existed when we resolved it.
+top_phys=$(cd -P "$top" 2>/dev/null && pwd -P) \
+    || die "cannot resolve the install root '$top' (a file or dangling link?)"
+share="$top_phys/share/ct/lib/core"
+payload="$top_phys/libexec/ct"
 
 # F14 / SEC-14: a pre-existing link anywhere in the install tree would make
 # `rm -rf`, `cp` and the generated launcher write through it, so refuse before
-# any write. The intermediate components matter as much as the leaves: with
-# `$top/share -> victim`, `rm -rf "$share"` and the copy below land inside the
-# victim. `$top` itself is not checked (e.g. `/tmp` is a link, and a user may
-# point --prefix at a symlinked directory), but every component we descend
-# through is. SEC-24/F19b: these checks are all before the first `rm -rf`.
+# any destructive step. The intermediate components matter as much as the
+# leaves: with `$top/share -> victim`, `rm -rf "$share"` and the copy below land
+# inside the victim. SEC-24/F19b: these checks are all before the first
+# `rm -rf`. (SEC-27: `$top` itself is resolved above, not refused.)
 for p in "$prefix/ct" "$prefix/ctc" \
-         "$top/share" "$top/share/ct" "$top/share/ct/lib" \
-         "$top/libexec" "$payload" "$payload/ct"; do
+         "$top_phys/share" "$top_phys/share/ct" "$top_phys/share/ct/lib" \
+         "$top_phys/libexec" "$payload" "$payload/ct"; do
     if [ -L "$p" ]; then
         die "refusing to install over the symbolic link '$p'"
     fi
 done
-mkdir -p "$prefix" || die "cannot create '$prefix'"
-mkdir -p "$top" || die "cannot create '$top'"
-rm -rf "$share"
-mkdir -p "$share" || die "cannot create '$share'"
-cp -R "$src/lib/core/." "$share/" || die "cannot install the built-in layer"
-mkdir -p "$payload" || die "cannot create '$payload'"
-# SEC-14: write a temporary file in the destination directory and rename it
-# over the leaf. `mv` replaces the directory entry itself, so a link planted
-# between the check above and the write is replaced instead of followed.
-tmp=$(mktemp "$payload/.ct-install.XXXXXX") || die "cannot create a temporary file in '$payload'"
-cp "$work/ct" "$tmp" || die "cannot install the compiler payload"
-chmod 755 "$tmp"
-mv -f "$tmp" "$payload/ct" || die "cannot install the compiler payload"
-rm -f "$payload/ctc"
-ln -sf ct "$payload/ctc"
 
-tmp=$(mktemp "$prefix/.ct-install.XXXXXX") || die "cannot create a temporary file in '$prefix'"
-cat > "$tmp" <<EOF
+# SEC-27/FR-11: check-to-`rm` TOCTOU. A POSIX shell has no `O_NOFOLLOW`, so a
+# path check cannot be made atomic with the write that follows it. What we can
+# do is pin each directory with `cd` before writing through it: after `cd`, the
+# process holds the directory itself, so replacing a component above it with a
+# link cannot redirect these relative writes. Every component is re-checked
+# immediately before the `cd`, and the pin keeps the write inside it.
+(
+    cd -P "$top_phys" || exit 1
+    for d in share ct lib; do
+        [ -L "$d" ] && exit 1
+        [ -d "$d" ] || mkdir "$d" || exit 1
+        cd "$d" || exit 1
+    done
+    # `core` is the leaf: `rm -rf` removes a link there instead of following it
+    # (SEC-14 G6), so a swapped leaf cannot reach its target.
+    rm -rf core || exit 1
+    mkdir core || exit 1
+    cd core || exit 1
+    cp -R "$src/lib/core/." . || exit 1
+) || die "cannot install the built-in layer into '$share'"
+
+# The payload directory (`$top/libexec/ct`) is pinned the same way; the binary
+# itself is written to a temporary name inside it and renamed over the leaf, so
+# a link planted at the leaf between the check and the write is replaced, not
+# followed.
+(
+    cd -P "$top_phys" || exit 1
+    [ -L libexec ] && exit 1
+    [ -d libexec ] || mkdir libexec || exit 1
+    cd libexec || exit 1
+    [ -L ct ] && exit 1
+    [ -d ct ] || mkdir ct || exit 1
+    cd ct || exit 1
+    [ -L ct ] && exit 1
+    tmp=$(mktemp ./.ct-install.XXXXXX) || exit 1
+    cp "$work/ct" "$tmp" || exit 1
+    chmod 755 "$tmp" || exit 1
+    mv -f "$tmp" ct || exit 1
+    rm -f ctc
+    ln -sf ct ctc
+) || die "cannot install the compiler payload into '$payload'"
+
+# `$prefix` may itself be a link (G7); resolve and pin it, then write the
+# launcher relative to the pinned directory.
+prefix_phys=$(cd -P "$prefix" 2>/dev/null && pwd -P) \
+    || die "cannot resolve the install prefix '$prefix'"
+(
+    cd "$prefix_phys" || exit 1
+    tmp=$(mktemp ./.ct-install.XXXXXX) || exit 1
+    cat > "$tmp" <<EOF
 #!/bin/sh
 # Generated by install.sh.
 #   payload:        $payload/ct
@@ -277,10 +324,11 @@ case "\$(basename "\$0")" in
     *)   exec '$payload/ct' "\$@" ;;
 esac
 EOF
-chmod 755 "$tmp"
-mv -f "$tmp" "$prefix/ct" || die "cannot install the launcher"
-rm -f "$prefix/ctc"
-ln -sf ct "$prefix/ctc"
+    chmod 755 "$tmp" || exit 1
+    mv -f "$tmp" ct || exit 1
+    rm -f ctc
+    ln -sf ct ctc
+) || die "cannot install the launcher into '$prefix'"
 
 version=$("$prefix/ct" -v 2>&1) || die "the installed binary does not run"
 say "installed $prefix/ct ($version), $prefix/ctc and the built-in layer in $share"
