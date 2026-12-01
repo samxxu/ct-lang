@@ -197,6 +197,18 @@
 v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与 phase 号的偏移问题见
 [post-58-plan.md](planning/post-58-plan.md) §8，待裁定。
 
+## 补丁版本序列（v1.2.x）
+
+`v1.2.0` 之后按“一次 fix 一个 PATCH”推进（[AGENTS §6.7](../AGENTS.md) V-3）；下表只登记已定的补丁内容与归属，版本号在对应修复提交内移动，不提前单独 bump。
+
+| 补丁版 | 内容 | 归属 / 依据 | 状态 |
+| --- | --- | --- | --- |
+| `v1.2.1` | 安装器加固：检查到删除之间的 TOCTOU、`$top` 链接判定 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | ⬜ 规划中 |
+| `v1.2.2` | arena 内存优化：首次固定容量改为按小输入基线按需扩张 | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17）；**前置：评审方给出小输入基线** | ⬜ 规划中（依赖基线） |
+| `v1.2.3` | `perf-sec08` 阈值收紧到 10% | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-18） | ⬜ 规划中 |
+
+> 三个补丁版都不占 MINOR / phase：安装器加固、arena 与性能阈值都属于 fix，不新开 phase，也不改 v1.3 主序列。
+
 ## 未排期（治理项）
 
 - **增量编译基准**：并入 [`v1-PH-2` S9](phases/v1-PH-2/card.md) 的收口证据——冷/热构建各测一次并记录，不单独立项。
