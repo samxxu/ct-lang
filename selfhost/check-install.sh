@@ -267,6 +267,29 @@ else
     fi
 fi
 
+# G5b. SEC-27 regression: upgrading an existing install. The previous
+# installer leaves `prefix/ctc` as the relative alias `ctc -> ct`; a fresh
+# install must replace that alias, not refuse it as an attacker-planted link.
+mkdir -p "$sec/upgrade/p/bin"
+printf '#!/bin/sh\nexit 0\n' >"$sec/upgrade/p/bin/ct"
+chmod 755 "$sec/upgrade/p/bin/ct"
+ln -s ct "$sec/upgrade/p/bin/ctc"
+try_install upgrade "$sec/upgrade/p/bin"
+if [ "$rc" -ne 0 ]; then
+    bad "an existing install with the ctc -> ct alias failed to upgrade" \
+        "$(tail -n 3 "$sec/upgrade/log" | tr '\n' ' ')"
+elif [ -L "$sec/upgrade/p/bin/ct" ] || [ ! -L "$sec/upgrade/p/bin/ctc" ] \
+   || [ "$(readlink "$sec/upgrade/p/bin/ctc")" != "ct" ]; then
+    bad "the upgrade did not leave a regular ct plus the ctc -> ct alias"
+else
+    got="$("$sec/upgrade/p/bin/ct" -v 2>&1)"
+    if [ "$got" = "ct v$version" ]; then
+        ok "an existing install upgrades over its own ctc -> ct alias (rc=0, '$got')"
+    else
+        bad "the upgraded ct answers '$got'"
+    fi
+fi
+
 # G6. a link at the core leaf itself is replaced (rm -rf removes the link, not
 # its target), and the install succeeds.
 newcase core-leaf
