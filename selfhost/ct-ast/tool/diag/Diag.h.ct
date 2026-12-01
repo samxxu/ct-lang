@@ -47,6 +47,18 @@ const char *ct_diag_code_for_error(const char *msg)
     if (strstr(msg, "a goto cannot cross a block with defer")) return "E-PARSE-012";
     if (strstr(msg, "an own object cannot be rolled back by errdefer")) return "E-PARSE-013";
     if (strstr(msg, "a closure cannot escape through 'return'")) return "E-PARSE-014";
+    /* SEC-21/SEC-22 (F19a): input-semantics and codegen fail-closed checks. */
+    if (strstr(msg, "embedded NUL byte")) return "E-PARSE-015";
+    if (strstr(msg, "unterminated block comment")) return "E-PARSE-016";
+    if (strstr(msg, "literal contains a bare newline")) return "E-PARSE-017";
+    if (strstr(msg, "trigraph")) return "E-PARSE-018";
+    if (strstr(msg, "unterminated string or character literal")) return "E-PARSE-019";
+    if (strstr(msg, "integer literal is too large")) return "E-PARSE-020";
+    if (strstr(msg, "a range bound is out of range")) return "E-PARSE-020";
+    if (strstr(msg, "C keyword or standard macro")) return "E-PARSE-021";
+    /* SEC-17/LANG-45: handle forgery and the not-yet-structured aggregate path. */
+    if (strstr(msg, "a handle cannot be initialized by a brace list")) return "E-TYPE-001";
+    if (strstr(msg, "aggregate initializer with a method call is not supported yet")) return "E-TYPE-002";
     if (strstr(msg, "cannot resolve import")) return "E-DRIVER-001";
     if (strstr(msg, "cannot open the input file")) return "E-DRIVER-002";
     if (strstr(msg, "a .m.ct unit produces no output")) return "E-DRIVER-003";
@@ -69,7 +81,10 @@ const char *ct_diag_code_for_error(const char *msg)
     if (strstr(msg, "arity mismatch")) return "W-TYPE-001";
     if (strstr(msg, "ambiguous method")) return "W-TRAIT-001";
     if (strstr(msg, "signature mismatch")) return "W-TRAIT-002";
-    return "";
+    /* LANG-25 / F18: every diagnostic has a stable spelling. Messages that do
+       not (yet) belong to a named family keep the documented domain fallback
+       instead of disappearing from `--diag-codes` output. */
+    return "E-PARSE-999";
 }
 
 pub const char *ct_diag_warn_code(int kind);

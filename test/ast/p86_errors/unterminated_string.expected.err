@@ -1,1 +1,1 @@
-test/ast/p86_errors/unterminated_string.ct:1:34: error: unexpected token
+test/ast/p86_errors/unterminated_string.ct:1:51: error: a string or character literal contains a bare newline; use '\n'

@@ -339,7 +339,7 @@ static void sha256_block(struct tool_pkg_Sha256 *, const unsigned char *);
 static void sha256_update(struct tool_pkg_Sha256 *, const unsigned char *, size_t);
 static void sha256_final(struct tool_pkg_Sha256 *);
 static void sha256_hex(const struct tool_pkg_Sha256 *, char *);
-static int sha256_file(struct tool_pkg_Sha256 *, const char *, const char *);
+static int sha256_file(struct tool_pkg_Sha256 *, const char *, const char *, const struct stat *);
 static char * sha_join(const char *, const char *);
 static char * sha_copy(const char *);
 static int sha_paths_add(struct tool_pkg_ShaPaths *, const char *);
@@ -1119,6 +1119,8 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_copy_file(void *self, const char * src, 
     struct tool_pkg_Pkg *_self = (struct tool_pkg_Pkg *)self;
     FILE * in;
     FILE * out;
+    struct stat st;
+    int mode;
     char buf[4096];
     size_t n;
     (void)(_self);
@@ -1131,6 +1133,11 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_copy_file(void *self, const char * src, 
         fclose(in);
         return (-1);
     }
+    mode = 384;
+    if (stat(src, (&st)) == 0) {
+        mode |= (int)((st.st_mode & 73));
+    }
+    (void)(chmod(dst, mode));
     for (; ; ) {
         n = fread(buf, 1, sizeof(buf), in);
         if (n == 0) {
@@ -1160,7 +1167,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_copy_tree(void *self, const char * src, 
     int rc;
     (void)(_self);
     rc = 0;
-    if (mkdir(dst, 493) != 0) {
+    if (mkdir(dst, 448) != 0) {
         if (((stat(dst, (&ds)) != 0) || (!S_ISDIR(ds.st_mode)))) {
             return (-1);
         }
@@ -1259,7 +1266,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_dir_digest(void *self, const char * dir,
             rc = (-1);
             break;
         }
-        if (sha256_file((&sha), sp.row[i], full) != 0) {
+        if (((lstat(full, (&st)) != 0) || (sha256_file((&sha), sp.row[i], full, (&st)) != 0))) {
             free(full);
             rc = (-1);
             break;
@@ -1690,6 +1697,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_fetch_git(void *self, const char * url, 
     char * sdiag;
     char * surl;
     char * commit;
+    char * lock_url;
     int hdircap;
     int rootcap;
     int cachecap;
@@ -1702,6 +1710,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_fetch_git(void *self, const char * url, 
     int sdiagcap;
     int surlcap;
     int commitcap;
+    int lock_urlcap;
     const char * mname;
     const char * mver;
     struct tool_pkg_DepList deps;
@@ -1743,6 +1752,8 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_fetch_git(void *self, const char * url, 
     surlcap = 0;
     commit = 0;
     commitcap = 0;
+    lock_url = 0;
+    lock_urlcap = 0;
     if (_self->giterr != 0) {
         _self->giterr[0] = 0;
     }
@@ -2080,8 +2091,12 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_fetch_git(void *self, const char * url, 
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
+    if (_self->__tool_pkg_pkgops_vptr->scrub(_self, url, (&lock_url), (&lock_urlcap)) != 0) {
+        fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
+        return (-1);
+    }
     for (; ; ) {
-        w = snprintf((_self->lock + _self->locklen), (size_t)((_self->lockcap - _self->locklen)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, url, commit, nsroot, dig);
+        w = snprintf((_self->lock + _self->locklen), (size_t)((_self->lockcap - _self->locklen)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, lock_url, commit, nsroot, dig);
         if (w < 0) {
             return (-1);
         }
@@ -3556,12 +3571,25 @@ static void sha256_hex(const struct tool_pkg_Sha256 * s, char * out) {
     }
     out[64] = 0;
 }
-static int sha256_file(struct tool_pkg_Sha256 * s, const char * rel, const char * path) {
+static int sha256_file(struct tool_pkg_Sha256 * s, const char * rel, const char * path, const struct stat * st) {
     FILE * f;
     int c;
     unsigned char b;
+    char mode[16];
+    int ml;
     sha256_update(s, (const unsigned char *)(rel), strlen(rel));
     b = (unsigned char)('\n');
+    sha256_update(s, (&b), 1);
+    if (S_ISDIR(st->st_mode)) {
+        b = (unsigned char)('d');
+        sha256_update(s, (&b), 1);
+        return 0;
+    }
+    ml = snprintf(mode, sizeof(mode), "%o", (unsigned)((st->st_mode & 73U)));
+    if (ml > 0) {
+        sha256_update(s, (const unsigned char *)(mode), (size_t)(ml));
+    }
+    b = (unsigned char)('f');
     sha256_update(s, (&b), 1);
     f = fopen(path, "rb");
     if ((!f)) {
@@ -3696,6 +3724,12 @@ static int sha_collect(const char * dir, const char * rel, struct tool_pkg_ShaPa
             continue;
         }
         if (S_ISDIR(st.st_mode)) {
+            if (sha_paths_add(sp, r) != 0) {
+                free(full);
+                free(r);
+                rc = (-1);
+                break;
+            }
             if (sha_collect(full, r, sp) != 0) {
                 free(full);
                 free(r);
@@ -4055,7 +4089,7 @@ static int pkg_mkdirs(const char * path) {
             continue;
         }
         tmp[i] = 0;
-        if ((tmp[0] && (mkdir(tmp, 493) != 0))) {
+        if ((tmp[0] && (mkdir(tmp, 448) != 0))) {
             if (((stat(tmp, (&st)) != 0) || (!S_ISDIR(st.st_mode)))) {
                 return (-1);
             }

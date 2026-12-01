@@ -173,7 +173,7 @@ static int lex_view_ok(struct frontend_lex_Lexer *);
 static void lex_view(struct frontend_lex_Lexer *, int, int);
 static void lex_suffix(struct frontend_lex_Lexer *, int, int);
 struct frontend_lex_Lexer * frontend_lex_lexer_get(void);
-static long num_accumulate(long, int, int);
+static long num_accumulate(long, int, int, int *);
 static struct frontend_lex_Lexer frontend_lex_g_lexer = { .__frontend_lex_lexops_vptr = &frontend_lex_Lexer_frontend_lex_LexOps_vtable };
 static int frontend_lex_Lexer_frontend_lex_LexOps_tok_is(void *self, const char * s) {
     struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
@@ -317,6 +317,7 @@ static void frontend_lex_Lexer_frontend_lex_LexOps_next(void *self) {
     if (((c >= '0') && (c <= '9'))) {
         _self->toknum = 0;
         _self->tokfloat = 0;
+        _self->tokovf = 0;
         lex_suffix(_self, _self->pos, 0);
         if (((c == '0') && ((_self->src[(_self->pos + 1)] == 'x') || (_self->src[(_self->pos + 1)] == 'X')))) {
             _self->pos += 2;
@@ -339,7 +340,7 @@ static void frontend_lex_Lexer_frontend_lex_LexOps_next(void *self) {
                         }
                     }
                 }
-                _self->toknum = num_accumulate(_self->toknum, 16, dv);
+                _self->toknum = num_accumulate(_self->toknum, 16, dv, (&_self->tokovf));
                 _self->pos++;
             }
         }
@@ -347,14 +348,14 @@ static void frontend_lex_Lexer_frontend_lex_LexOps_next(void *self) {
             if ((((c == '0') && (_self->src[(_self->pos + 1)] >= '0')) && (_self->src[(_self->pos + 1)] <= '7'))) {
                 _self->pos++;
                 while (((_self->src[_self->pos] >= '0') && (_self->src[_self->pos] <= '7'))) {
-                    _self->toknum = num_accumulate(_self->toknum, 8, (_self->src[_self->pos] - '0'));
+                    _self->toknum = num_accumulate(_self->toknum, 8, (_self->src[_self->pos] - '0'), (&_self->tokovf));
                     _self->pos++;
                 }
             }
             else {
                 int isflt = 0;
                 while (((_self->src[_self->pos] >= '0') && (_self->src[_self->pos] <= '9'))) {
-                    _self->toknum = num_accumulate(_self->toknum, 10, (_self->src[_self->pos] - '0'));
+                    _self->toknum = num_accumulate(_self->toknum, 10, (_self->src[_self->pos] - '0'), (&_self->tokovf));
                     _self->pos++;
                 }
                 if (((_self->src[_self->pos] == '.') && (_self->src[(_self->pos + 1)] != '.'))) {
@@ -574,8 +575,9 @@ static void lex_suffix(struct frontend_lex_Lexer * l, int start, int len) {
         assert(((l->toksuffix.ptr >= l->src) && ((l->toksuffix.ptr + l->toksuffix.len) <= (l->src + l->srclen))));
     }
 }
-static long num_accumulate(long v, int base, int d) {
+static long num_accumulate(long v, int base, int d, int * ovf) {
     if (v > ((LONG_MAX - d) / base)) {
+        (*ovf) = 1;
         return LONG_MAX;
     }
     return ((v * base) + d);

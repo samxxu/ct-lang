@@ -186,6 +186,7 @@ extern void U16String_Drop_drop(void *self);
 
 struct frontend_parse_ParseSupport * frontend_parse_parse_support_get(void);
 static void put_json_parse(FILE *, const char *);
+int frontend_parse_name_c_reserved(const char *);
 static const char * frontend_parse_g_map_std_name[] = {
     "size_t", "size_t", "size_t", "size_t", "size_t", "size_t", "size_t",
     "ptrdiff_t", "wchar_t", "wchar_t", "wchar_t", "max_align_t",
@@ -1392,6 +1393,19 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+int frontend_parse_name_c_reserved(const char * s) {
+    static const char * const bad[] = {
+        "inline", "NULL", "errno", "offsetof", "assert",
+        "stdin", "stdout", "stderr", "EOF", "FILE", 0
+    };
+    int i;
+    for (i = 0; bad[i]; i++) {
+        if (strcmp(s, bad[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 static void put_json_parse(FILE * f, const char * s) {
     for (; (*s); s++) {
         if ((((*s) == '"') || ((*s) == '\\'))) {

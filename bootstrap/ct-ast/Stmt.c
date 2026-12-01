@@ -252,6 +252,7 @@ const struct frontend_parse_StmtOps_vtbl frontend_parse_Stmt_frontend_parse_Stmt
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+static int raw_has_method_call(const char *);
 static int retire_before_return(struct frontend_parse_Stmt *, int, int);
 static int retire_before_jump(struct frontend_parse_Stmt *, int, int);
 static int return_reads_autodrop(struct frontend_parse_Stmt *, int);
@@ -1763,6 +1764,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             if ((!name)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
+            if (frontend_parse_name_c_reserved(name)) {
+                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
+            }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         }
         if ((is_slice && strchr(typebuf, '*'))) {
@@ -1994,6 +1998,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                                 int bc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
                                 if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
                                     return (-1);
+                                }
+                                if (raw_has_method_call(raw)) {
+                                    return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", _self->mem->path);
                                 }
                                 if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, typebuf, raw, bl, bc) != 0) {
                                     return (-1);
@@ -2668,6 +2675,61 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+static int raw_has_method_call(const char * s) {
+    int i;
+    int quote;
+    quote = 0;
+    for (i = 0; s[i]; i++) {
+        int c = (int)((unsigned char)(s[i]));
+        if (quote) {
+            if (((c == '\\') && s[(i + 1)])) {
+                i++;
+                continue;
+            }
+            if (c == quote) {
+                quote = 0;
+            }
+            continue;
+        }
+        if (((c == '"') || (c == '\''))) {
+            quote = c;
+            continue;
+        }
+        if (((c == '/') && (s[(i + 1)] == '/'))) {
+            while ((s[i] && (s[i] != '\n'))) {
+                i++;
+            }
+            continue;
+        }
+        if (((c == '/') && (s[(i + 1)] == '*'))) {
+            i += 2;
+            while ((s[i] && (!((s[i] == '*') && (s[(i + 1)] == '/'))))) {
+                i++;
+            }
+            if ((!s[i])) {
+                break;
+            }
+            i++;
+            continue;
+        }
+        if (c == '.') {
+            int j = (i + 1);
+            if ((!((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || (s[j] == '_')))) {
+                continue;
+            }
+            while ((((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || ((s[j] >= '0') && (s[j] <= '9'))) || (s[j] == '_'))) {
+                j++;
+            }
+            while (((s[j] == ' ') || (s[j] == '\t'))) {
+                j++;
+            }
+            if (((s[j] == '(') || ((s[j] == ':') && (s[(j + 1)] == ':')))) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 static int retire_before_return(struct frontend_parse_Stmt * self, int ret, int permanent) {
     int blk;
     int tail;

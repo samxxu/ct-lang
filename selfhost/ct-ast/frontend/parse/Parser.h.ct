@@ -2281,6 +2281,8 @@ impl ParseOps for Parser {
            declaration could otherwise collide with them in the generated C. */
         if (!strncmp(name, "__ct_", 5))
             return self->sup->fail("identifier '__ct_' is reserved for the compiler");
+        if (name_c_reserved(name))
+            return self->sup->fail("identifier is a C keyword or standard macro; rename it");
         /* Phase 26: one optional type parameter, written C-style after the name:
            `T id<T>(T x)`. The template is parsed in place; instances are
            monomorphised at the call site (D26-1/D26-2). */
@@ -2379,6 +2381,10 @@ impl ParseOps for Parser {
                 return tool::diag::ct_sem_error(func_line, func_col,
                     "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
                     self->mem->path);
+            /* SEC-22/F19a: `extern` names a C symbol, so the reserved list does
+               not apply to it; a variable the compiler emits does. */
+            if (!is_extern && name_c_reserved(name))
+                return self->sup->fail("identifier is a C keyword or standard macro; rename it");
             /* A namespaced global is emitted under a prefixed C name, the same
                rule `pub` functions follow; `extern` is exempt because the symbol
                belongs to the C library and keeps its own spelling. `gns` is the

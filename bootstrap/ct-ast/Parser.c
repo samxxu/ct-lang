@@ -1460,6 +1460,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
     if ((!strncmp(name, "__ct_", 5))) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier '__ct_' is reserved for the compiler");
     }
+    if (frontend_parse_name_c_reserved(name)) {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
+    }
     is_generic = 0;
     tparam = 0;
     bound = "";
@@ -1547,6 +1550,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         int e;
         if (ret_slice) {
             return tool_diag_ct_sem_error(func_line, func_col, "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", _self->mem->path);
+        }
+        if (((!is_extern) && frontend_parse_name_c_reserved(name))) {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
         }
         if (((is_extern || (!_self->sym->ns)) || (!_self->sym->ns[0]))) {
             cname = runtime_text_ct_intern(name);

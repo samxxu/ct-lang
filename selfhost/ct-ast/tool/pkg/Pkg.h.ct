@@ -502,16 +502,38 @@ static void sha256_hex(const struct Sha256 *s, char *out)
     out[64] = 0;
 }
 
-/* One file's contribution: its relative path, a newline, then its bytes. The
-   path is what `readdir` yielded, so the order is fixed by `sha_sort`. */
-static int sha256_file(struct Sha256 *s, const char *rel, const char *path)
+/* One entry's contribution: its relative path, the permission bits, the entry
+   kind, then (for a regular file) its bytes. SEC-23/F19b: the old digest only
+   fed file contents, so `chmod 755` on a stored file left the digest equal and
+   an empty directory was invisible. The path is what `readdir` yielded, so the
+   order is fixed by `sha_sort`. */
+static int sha256_file(struct Sha256 *s, const char *rel, const char *path,
+                       const struct stat *st)
 {
     FILE *f;
     int c;
     unsigned char b;
+    char mode[16];
+    int ml;
 
     sha256_update(s, (const unsigned char *)rel, strlen(rel));
     b = (unsigned char)'\n';
+    sha256_update(s, &b, 1);
+    if (S_ISDIR(st->st_mode)) {
+        /* A directory row only names the entry. Its mode is deliberately not
+           hashed: the store copies into 0700 directories (SEC-23), so a
+           directory-mode-sensitive digest would reject every correct store. */
+        b = (unsigned char)'d';
+        sha256_update(s, &b, 1);
+        return 0;
+    }
+    /* Only the executable bits survive the store's 0600/0700 normalisation
+       (SEC-19b), so they are what the digest can attest. `chmod 755` on a
+       previously 0644 package therefore changes the digest; the owner/group/
+       other read-write bits are canonicalised by the store by design. */
+    ml = snprintf(mode, sizeof mode, "%o", (unsigned)(st->st_mode & 0111u));
+    if (ml > 0) sha256_update(s, (const unsigned char *)mode, (size_t)ml);
+    b = (unsigned char)'f';
     sha256_update(s, &b, 1);
     f = fopen(path, "rb");
     if (!f) return -1;
@@ -628,6 +650,11 @@ static int sha_collect(const char *dir, const char *rel, struct ShaPaths *sp)
         if (!r) { free(full); rc = -1; break; }
         if (stat(full, &st) != 0) { free(full); free(r); continue; }
         if (S_ISDIR(st.st_mode)) {
+            /* SEC-23/F19b: the directory row itself is part of the tree digest,
+               so an empty directory is hashed too (the old walk only saw
+               regular files and an empty directory was indistinguishable from
+               no directory at all). */
+            if (sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
             if (sha_collect(full, r, sp) != 0) { free(full); free(r); rc = -1; break; }
         } else if (S_ISREG(st.st_mode)) {
             if (sha_paths_add(sp, r) != 0) { free(full); free(r); rc = -1; break; }
@@ -1386,6 +1413,8 @@ impl PkgOps for Pkg {
     int copy_file(const char *src, const char *dst)
     {
         FILE *in, *out;
+        struct stat st;
+        int mode;
         char buf[4096];
         size_t n;
         (void)self;
@@ -1394,6 +1423,14 @@ impl PkgOps for Pkg {
         if (!in) return -1;
         out = fopen(dst, "wb");
         if (!out) { fclose(in); return -1; }
+        /* SEC-19b: a stored package file is private to the owner. The store is
+           also where a malicious tree would land, so 0600 keeps another local
+           account from editing content after the digest was checked. The
+           executable bits are preserved because the digest covers them
+           (SEC-23/F19b); everything else is canonicalised. */
+        mode = 0600;
+        if (stat(src, &st) == 0) mode |= (int)(st.st_mode & 0111);
+        (void)chmod(dst, mode);
         for (;;) {
             n = fread(buf, 1, sizeof buf, in);
             if (n == 0) break;
@@ -1417,7 +1454,8 @@ impl PkgOps for Pkg {
         (void)self;
 
         rc = 0;
-        if (mkdir(dst, 0755) != 0) {
+        /* SEC-19b: store directories are owner-only (0700). */
+        if (mkdir(dst, 0700) != 0) {
             if (stat(dst, &ds) != 0 || !S_ISDIR(ds.st_mode)) return -1;
         }
         d = opendir(src);
@@ -1483,7 +1521,7 @@ impl PkgOps for Pkg {
         for (i = 0; i < sp.n; i++) {
             full = sha_join(dir, sp.row[i]);
             if (!full) { rc = -1; break; }
-            if (sha256_file(&sha, sp.row[i], full) != 0) {
+            if (lstat(full, &st) != 0 || sha256_file(&sha, sp.row[i], full, &st) != 0) {
                 free(full);
                 rc = -1;
                 break;
@@ -1836,9 +1874,9 @@ impl PkgOps for Pkg {
                   int depth)
     {
         char *hdir, *root, *cache, *gitdir, *out;
-        char *q1, *q2, *cmd, *diag_spec, *sdiag, *surl, *commit;
+        char *q1, *q2, *cmd, *diag_spec, *sdiag, *surl, *commit, *lock_url;
         int hdircap, rootcap, cachecap, gitdircap, outcap;
-        int q1cap, q2cap, cmdcap, diag_speccap, sdiagcap, surlcap, commitcap;
+        int q1cap, q2cap, cmdcap, diag_speccap, sdiagcap, surlcap, commitcap, lock_urlcap;
         const char *mname, *mver;
         struct DepList deps;
         const char *tag;
@@ -1874,6 +1912,8 @@ impl PkgOps for Pkg {
         surlcap = 0;
         commit = 0;
         commitcap = 0;
+        lock_url = 0;
+        lock_urlcap = 0;
         if (self->giterr != 0) self->giterr[0] = 0;
         /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
            option-shaped or scp-like URL never reaches the command line. */
@@ -2184,11 +2224,18 @@ impl PkgOps for Pkg {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return -1;
         }
+        /* SEC-19b: a `https://user:token@host/…` locator must not be written to
+           ct.lock in the clear. The same `scrub` the git diagnostics use removes
+           the userinfo; the rewrite is never longer than the input. */
+        if (self->scrub(url, &lock_url, &lock_urlcap) != 0) {
+            fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
+            return -1;
+        }
         for (;;) {
             w = snprintf(self->lock + self->locklen,
                          (size_t)(self->lockcap - self->locklen),
                          "%s/%s %s git %s %s %s %s\n",
-                         publisher, mname, mver, url, commit, nsroot, dig);
+                         publisher, mname, mver, lock_url, commit, nsroot, dig);
             if (w < 0) return -1;
             if (w < self->lockcap - self->locklen) break;
             if (self->lock_reserve(self->locklen + w + 1) != 0) {
@@ -3468,7 +3515,8 @@ static char *pkg_store_pkgdir(const char *full, const char *ver)
 }
 
 /* mkdir -p for the store only; `ensure_dir` is one level by design. The copy is
-   owned by the command scope (S1a-0 C2k), so a deep store path is not cut. */
+   owned by the command scope (S1a-0 C2k), so a deep store path is not cut.
+   SEC-19b: store directories are owner-only (0700). */
 static int pkg_mkdirs(const char *path)
 {
     char *tmp;
@@ -3481,7 +3529,7 @@ static int pkg_mkdirs(const char *path)
     for (i = 1; i <= n; i++) {
         if (tmp[i] != '/' && tmp[i] != 0) continue;
         tmp[i] = 0;
-        if (tmp[0] && mkdir(tmp, 0755) != 0) {
+        if (tmp[0] && mkdir(tmp, 0700) != 0) {
             if (stat(tmp, &st) != 0 || !S_ISDIR(st.st_mode)) return -1;
         }
         if (i < n) tmp[i] = '/';

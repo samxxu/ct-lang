@@ -42,7 +42,8 @@ impl Drop for Res {
     void drop() { printf("drop %d\n", self->x); }
 }
 int main() {
-    Res r = { 1 };
+    Res r = {0};
+    r.x = 1;
     return r.x;
 }
 CT

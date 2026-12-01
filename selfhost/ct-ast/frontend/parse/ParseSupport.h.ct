@@ -247,6 +247,24 @@ static const char *g_map_std_header[] = {
 /* LANG-10 7b: the JSON string escaper (defined after the impl). */
 static void put_json_parse(FILE *f, const char *s);
 
+/* SEC-22/F19a: names the language accepts but the generated C cannot. They are
+   C keywords or standard header macros, so `int inline;` / `int NULL;` is
+   emitted verbatim and cc rejects it (or the macro rewrites the declaration).
+   The check is at the declaration site, where the name is introduced. */
+pub int name_c_reserved(const char *s);
+int name_c_reserved(const char *s)
+{
+    static const char *const bad[] = {
+        "inline", "NULL", "errno", "offsetof", "assert",
+        "stdin", "stdout", "stderr", "EOF", "FILE", 0
+    };
+    int i;
+
+    for (i = 0; bad[i]; i++)
+        if (strcmp(s, bad[i]) == 0) return 1;
+    return 0;
+}
+
 impl SupportOps for ParseSupport {
     int new_node(int kind)
     {

@@ -86,6 +86,10 @@ pub struct Lexer {
        truncated name collide with another one. Ordinary long names (2000
        bytes, say) leave this 0 and are kept whole. */
     int  toktrunc;
+    /* 1 when the current integer literal overflowed `long` while scanning. The
+       parser turns it into an explicit diagnostic instead of the old silent
+       saturation to LONG_MAX (SEC-21/F19a). */
+    int  tokovf;
     int  srclen;                /* bytes in `src`, excluding the final NUL */
     int  line;                  /* 1-based */
     int  tokline;               /* line of the current token */
@@ -141,9 +145,12 @@ pub struct Lexer *lexer_get(void);
 /* A literal wider than `long` is reported by whoever needs the value
    (`range_bound_value` re-reads the spelling); the scanner itself must not
    invoke signed overflow on the way there (UBSAN gate, SH-86 follow-up). */
-static long num_accumulate(long v, int base, int d)
+static long num_accumulate(long v, int base, int d, int *ovf)
 {
-    if (v > (LONG_MAX - d) / base) return LONG_MAX;
+    if (v > (LONG_MAX - d) / base) {
+        *ovf = 1;
+        return LONG_MAX;
+    }
     return v * base + d;
 }
 
@@ -260,6 +267,7 @@ impl LexOps for Lexer {
         if (c >= '0' && c <= '9') {
             self->toknum = 0;
             self->tokfloat = 0;
+            self->tokovf = 0;
             lex_suffix(self, self->pos, 0);
             if (c == '0' && (self->src[self->pos + 1] == 'x' || self->src[self->pos + 1] == 'X')) {
                 self->pos += 2;
@@ -270,7 +278,7 @@ impl LexOps for Lexer {
                     else if (h >= 'a' && h <= 'f') dv = h - 'a' + 10;
                     else if (h >= 'A' && h <= 'F') dv = h - 'A' + 10;
                     else break;
-                    self->toknum = num_accumulate(self->toknum, 16, dv);
+                    self->toknum = num_accumulate(self->toknum, 16, dv, &self->tokovf);
                     self->pos++;
                 }
             } else if (c == '0' && self->src[self->pos + 1] >= '0' && self->src[self->pos + 1] <= '7') {
@@ -279,13 +287,13 @@ impl LexOps for Lexer {
                    a decimal value) */
                 self->pos++;
                 while (self->src[self->pos] >= '0' && self->src[self->pos] <= '7') {
-                    self->toknum = num_accumulate(self->toknum, 8, self->src[self->pos] - '0');
+                    self->toknum = num_accumulate(self->toknum, 8, self->src[self->pos] - '0', &self->tokovf);
                     self->pos++;
                 }
             } else {
                 int isflt = 0;
                 while (self->src[self->pos] >= '0' && self->src[self->pos] <= '9') {
-                    self->toknum = num_accumulate(self->toknum, 10, self->src[self->pos] - '0');
+                    self->toknum = num_accumulate(self->toknum, 10, self->src[self->pos] - '0', &self->tokovf);
                     self->pos++;
                 }
                 /* A fraction or an exponent makes the literal floating. `1...5`

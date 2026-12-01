@@ -1722,6 +1722,23 @@ else
     bad "LANG-25 diagnostic codes" "$(sed -n '1,12p' "$work/plang25.out")"
 fi
 
+# F19a / SEC-21 + SEC-22: source-semantics and codegen fail-closed probes.
+sh test/ast/p_sec19a.sh "$work/ct-ast" >"$work/psec19a.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "F19a source validation (NUL, comments, literals, reserved names)"
+else
+    bad "F19a source validation" "$(sed -n '1,12p' "$work/psec19a.out")"
+fi
+
+# LANG-45 S1a: a method call in an aggregate initializer is refused with
+# E-TYPE-002 until the structured path lands; method-free forms keep working.
+sh test/ast/p_lang45.sh "$work/ct-ast" >"$work/plang45.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "LANG-45 S1a aggregate initializer fail-closed"
+else
+    bad "LANG-45 S1a aggregate initializer fail-closed" "$(sed -n '1,12p' "$work/plang45.out")"
+fi
+
 # SH-61: form 5 (`Trait::method(recv, ...)`) must honour the trait method's
 # variadic flag; a non-variadic form 5 still reports arity.
 sh test/ast/sh61_form5.sh "$work/ct-ast" >"$work/p61form5.out" 2>&1

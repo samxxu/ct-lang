@@ -261,5 +261,6 @@ struct frontend_parse_ParseSupport {
     const struct frontend_parse_SupportOps_vtbl *__frontend_parse_supportops_vptr;
 };
 struct frontend_parse_ParseSupport * frontend_parse_parse_support_get(void);
+int frontend_parse_name_c_reserved(const char *);
 
 #endif

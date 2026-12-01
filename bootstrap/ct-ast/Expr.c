@@ -3079,6 +3079,9 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
         return n;
     }
     if (_self->lex->tok == T_NUM) {
+        if (((!_self->lex->tokfloat) && _self->lex->tokovf)) {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "an integer literal is too large for 'long'");
+        }
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, (_self->lex->tokfloat ? N_FNUM : N_NUM));
         if (n < 0) {
             return (-1);

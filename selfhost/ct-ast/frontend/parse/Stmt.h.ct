@@ -141,6 +141,52 @@ import frontend::parse::StmtUninit;
 
 namespace frontend::parse;
 
+/* LANG-45 S1 (a): the legacy raw initializer cannot carry a method call. The
+   bytes stayed source text, so `T v = { s.to_string() }` reached cc as
+   `s.to_string()` and failed there with a C diagnostic (or worse, if a macro
+   names it). Fail closed here with E-TYPE-002 until the structured path
+   (LANG-45 S1 b) lands. The scan walks comments and literals so a `.x(` in a
+   string is not a false positive. */
+static int raw_has_method_call(const char *s)
+{
+    int i;
+    int quote;
+
+    quote = 0;
+    for (i = 0; s[i]; i++) {
+        int c = (int)(unsigned char)s[i];
+        if (quote) {
+            if (c == '\\' && s[i + 1]) { i++; continue; }
+            if (c == quote) quote = 0;
+            continue;
+        }
+        if (c == '"' || c == '\'') { quote = c; continue; }
+        if (c == '/' && s[i + 1] == '/') {
+            while (s[i] && s[i] != '\n') i++;
+            continue;
+        }
+        if (c == '/' && s[i + 1] == '*') {
+            i += 2;
+            while (s[i] && !(s[i] == '*' && s[i + 1] == '/')) i++;
+            if (!s[i]) break;
+            i++;
+            continue;
+        }
+        if (c == '.') {
+            int j = i + 1;
+            if (!((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                  || s[j] == '_'))
+                continue;
+            while ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                   || (s[j] >= '0' && s[j] <= '9') || s[j] == '_')
+                j++;
+            while (s[j] == ' ' || s[j] == '\t') j++;
+            if (s[j] == '(' || (s[j] == ':' && s[j + 1] == ':')) return 1;
+        }
+    }
+    return 0;
+}
+
 
 /* A `return` has to release what the scope holds before it leaves, or the
    release appended at the closing `}` is dead code and the object is leaked
@@ -2476,6 +2522,8 @@ impl StmtOps for Stmt {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (name_c_reserved(name))
+                return self->sup->fail("identifier is a C keyword or standard macro; rename it");
             self->sup->lex_next();
             }
             /* P-7.2 (P-4.1): a pointer-to-slice or slice array is the same
@@ -2712,6 +2760,10 @@ impl StmtOps for Stmt {
                         int bl = self->lex->tokline;
                         int bc = self->lex->tokstart - self->lex->lstart + 1;
                         if (self->sup->init_raw(&raw) != 0) return -1;
+                        if (raw_has_method_call(raw))
+                            return tool::diag::ct_sem_error(bl, bc,
+                                "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
+                                self->mem->path);
                         if (self->ex->chk_brace_init(typebuf, raw, bl, bc) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */

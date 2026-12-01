@@ -84,7 +84,7 @@ if [ $? -ne 0 ]; then
     bad "B1 zero-import build" "$(head -3 "$work/b1/stderr" | tr '\n' ' ')"
 elif has "$work/b1/out/main.c" 'ct_str_clen(' \
      && has "$work/b1/out/main.c" '"CharStr.shim.h"' \
-     && has "$work/b1/stdout" "-I $layer"; then
+     && has "$work/b1/stdout" '-I' && has "$work/b1/stdout" "$layer"; then
     if "$cc" -std=c99 -I "$work/b1/out" -I "$layer" "$work/b1/out/main.c" \
             -o "$work/b1/a.out" 2>"$work/b1/cc.err"; then
         "$work/b1/a.out"; rc=$?

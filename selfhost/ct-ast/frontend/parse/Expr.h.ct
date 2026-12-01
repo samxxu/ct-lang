@@ -4936,6 +4936,10 @@ impl ExprOps for Expr {
             return n;
         }
         if (self->lex->tok == T_NUM) {
+            /* SEC-21/F19a: the scanner saturates at LONG_MAX; a value that did
+               not fit is a diagnostic, never a silently clipped constant. */
+            if (!self->lex->tokfloat && self->lex->tokovf)
+                return self->sup->fail("an integer literal is too large for 'long'");
             /* an integer keeps its value (`long`, emitted in decimal); a
                floating literal keeps its spelling, since neither the value nor
                the `f` / `L` suffix survives a `long` */

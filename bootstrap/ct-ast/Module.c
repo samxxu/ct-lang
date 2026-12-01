@@ -312,6 +312,7 @@ static const char * pkgroot_cwd(void);
 static const char * pkgroot_core(void);
 static const char * builtin_provenance_root(void);
 static int pkgroot_for(const char * *, int, const char *, char * *);
+static int src_validate(const char *, int, const char *);
 struct frontend_module_Module * frontend_module_module_get(void);
 void frontend_module_ct_module_free_flags(void);
 void frontend_module_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
@@ -372,6 +373,10 @@ static int frontend_module_Module_frontend_module_ModuleOps_read_file(void *self
     }
     fclose(f);
     buf[sz] = 0;
+    if (src_validate(buf, (int)(sz), path) != 0) {
+        free(buf);
+        return (-1);
+    }
     _self->lex->src = buf;
     _self->lex->srclen = (int)(sz);
     return 0;
@@ -5353,6 +5358,129 @@ static int pkgroot_for(const char * * incdirs, int ninc, const char * path, char
             break;
         }
         cur = cand;
+    }
+    return 0;
+}
+static int src_validate(const char * b, int n, const char * path) {
+    int i;
+    int line;
+    int col;
+    int line_comment;
+    int block;
+    int blk_line;
+    int blk_col;
+    int str;
+    int chr;
+    int lit_line;
+    int lit_col;
+    int q;
+    line = 1;
+    col = 1;
+    line_comment = 0;
+    block = 0;
+    blk_line = 0;
+    blk_col = 0;
+    str = 0;
+    chr = 0;
+    lit_line = 0;
+    lit_col = 0;
+    q = 0;
+    for (i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)(b[i]);
+        if (c == 0) {
+            return tool_diag_ct_sem_error(line, col, "the source contains an embedded NUL byte", path);
+        }
+        if (block) {
+            if ((((c == '*') && ((i + 1) < n)) && (b[(i + 1)] == '/'))) {
+                i++;
+                col += 2;
+                block = 0;
+                continue;
+            }
+            if (c == '\n') {
+                line++;
+                col = 1;
+                continue;
+            }
+            col++;
+            continue;
+        }
+        if (line_comment) {
+            if (c == '\n') {
+                line_comment = 0;
+                line++;
+                col = 1;
+            }
+            else {
+                col++;
+            }
+            continue;
+        }
+        if ((str || chr)) {
+            if (c == '\\') {
+                if ((i + 1) >= n) {
+                    break;
+                }
+                i++;
+                if (b[i] == '\n') {
+                    line++;
+                    col = 1;
+                }
+                else {
+                    col += 2;
+                }
+                continue;
+            }
+            if (c == '\n') {
+                return tool_diag_ct_sem_error(line, col, "a string or character literal contains a bare newline; use '\\n'", path);
+            }
+            if ((((c == '?') && ((i + 1) < n)) && (b[(i + 1)] == '?'))) {
+                return tool_diag_ct_sem_error(line, col, "a literal contains two '?' characters, which C may read as a trigraph; escape one", path);
+            }
+            if (c == q) {
+                str = 0;
+                chr = 0;
+                col++;
+                continue;
+            }
+            col++;
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < n)) && (b[(i + 1)] == '/'))) {
+            line_comment = 1;
+            i++;
+            col += 2;
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < n)) && (b[(i + 1)] == '*'))) {
+            block = 1;
+            blk_line = line;
+            blk_col = col;
+            i++;
+            col += 2;
+            continue;
+        }
+        if (((c == '"') || (c == '\''))) {
+            str = (c == '"');
+            chr = (c == '\'');
+            q = (int)(c);
+            lit_line = line;
+            lit_col = col;
+            col++;
+            continue;
+        }
+        if (c == '\n') {
+            line++;
+            col = 1;
+            continue;
+        }
+        col++;
+    }
+    if (block) {
+        return tool_diag_ct_sem_error(blk_line, blk_col, "an unterminated block comment reaches the end of the file", path);
+    }
+    if ((str || chr)) {
+        return tool_diag_ct_sem_error(lit_line, lit_col, "an unterminated string or character literal reaches the end of the file", path);
     }
     return 0;
 }

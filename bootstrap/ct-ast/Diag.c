@@ -1057,6 +1057,36 @@ const char * tool_diag_ct_diag_code_for_error(const char * msg) {
     if (strstr(msg, "a closure cannot escape through 'return'")) {
         return "E-PARSE-014";
     }
+    if (strstr(msg, "embedded NUL byte")) {
+        return "E-PARSE-015";
+    }
+    if (strstr(msg, "unterminated block comment")) {
+        return "E-PARSE-016";
+    }
+    if (strstr(msg, "literal contains a bare newline")) {
+        return "E-PARSE-017";
+    }
+    if (strstr(msg, "trigraph")) {
+        return "E-PARSE-018";
+    }
+    if (strstr(msg, "unterminated string or character literal")) {
+        return "E-PARSE-019";
+    }
+    if (strstr(msg, "integer literal is too large")) {
+        return "E-PARSE-020";
+    }
+    if (strstr(msg, "a range bound is out of range")) {
+        return "E-PARSE-020";
+    }
+    if (strstr(msg, "C keyword or standard macro")) {
+        return "E-PARSE-021";
+    }
+    if (strstr(msg, "a handle cannot be initialized by a brace list")) {
+        return "E-TYPE-001";
+    }
+    if (strstr(msg, "aggregate initializer with a method call is not supported yet")) {
+        return "E-TYPE-002";
+    }
     if (strstr(msg, "cannot resolve import")) {
         return "E-DRIVER-001";
     }
@@ -1111,7 +1141,7 @@ const char * tool_diag_ct_diag_code_for_error(const char * msg) {
     if (strstr(msg, "signature mismatch")) {
         return "W-TRAIT-002";
     }
-    return "";
+    return "E-PARSE-999";
 }
 const char * tool_diag_ct_diag_warn_code(int kind) {
     if (kind == 0) {

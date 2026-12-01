@@ -192,6 +192,7 @@ struct frontend_lex_Lexer {
     long toknum;
     struct frontend_lex_TokView toksuffix;
     int toktrunc;
+    int tokovf;
     int srclen;
     int line;
     int tokline;
