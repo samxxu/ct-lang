@@ -1,0 +1,12 @@
+/* SEC-17: an aggregate literal that names the private fields of a handle.
+   `String` is `use Drop` and owns `ptr`/`len`; a named-field literal must not
+   be able to forge its header. The probe is "this program is refused"; see
+   test/security/run.sh. */
+int main(void)
+{
+    char buf[4];
+    buf[0] = 97;
+    String s = { .ptr = buf, .len = 4 };
+    s.release();
+    return 0;
+}
