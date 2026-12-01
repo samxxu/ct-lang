@@ -59,6 +59,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -173,6 +174,7 @@ struct tool_diag_DiagStore_vtbl {
     int (*record_slice_warn)(void *, int, int, const char *, const char *);
     int (*record_str_warn)(void *, int, int, const char *, const char *);
     int (*record_iface_warn)(void *, int, int, const char *, const char *);
+    int (*record_name_warn)(void *, int, int, const char *, const char *);
     int (*record_deprecated)(void *, int, int, const char *, const char *);
     int (*record_std_shadow)(void *, int, int, const char *, const char *);
     int (*record_leak)(void *, int, int, int, const char *, const char *, const char *);
@@ -237,6 +239,7 @@ int tool_diag_ct_amb_warn(int, int, const char *, const char *, const char *);
 int tool_diag_ct_recv_warn(int, int, const char *, const char *, const char *);
 int tool_diag_ct_loop_warn(int, int, const char *, const char *);
 int tool_diag_ct_slice_warn(int, int, const char *, const char *);
+int tool_diag_ct_name_warn(int, int, const char *, const char *);
 int tool_diag_ct_str_warn(int, int, const char *, const char *);
 int tool_diag_ct_iface_warn(int, int, const char *, const char *);
 int tool_diag_ct_deprecated_warn(int, int, const char *, const char *);
@@ -581,6 +584,30 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, int 
     return 0;
 }
 
+static int tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, int line, int col, const char * msg, const char * path) {
+    struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
+    struct tool_diag_Warn * w;
+    (void)(_self);
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+        return (-1);
+    }
+    w = (&_self->warns[_self->nwarns]);
+    w->kind = 15;
+    w->line = line;
+    w->col = col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if ((!w->file)) {
+        return (-1);
+    }
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    _self->nwarns++;
+    return 0;
+}
+
 static int tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
@@ -838,6 +865,17 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
+            else if (1 && (__ct_match20 == 15)) {
+                fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
+                _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
+                fprintf(jf, "\",\"line\":%d,", w->line);
+                if ((_self->strict && (w->col > 0))) {
+                    fprintf(jf, "\"col\":%d,", w->col);
+                }
+                fputs("\"message\":\"", jf);
+                _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
+                fputs("\"}", jf);
+            }
             else if (1 && (__ct_match20 == 11)) {
                 fputs("\"type\":\"str_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
@@ -954,6 +992,9 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
             else if (1 && (__ct_match21 == 14)) {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
+            else if (1 && (__ct_match21 == 15)) {
+                fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+            }
             else if (1 && (__ct_match21 == 10)) {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
@@ -1036,6 +1077,7 @@ static const struct tool_diag_DiagStore_vtbl tool_diag_Diag_tool_diag_DiagStore_
     .record_deprecated = tool_diag_Diag_tool_diag_DiagStore_record_deprecated,
     .record_str_warn = tool_diag_Diag_tool_diag_DiagStore_record_str_warn,
     .record_iface_warn = tool_diag_Diag_tool_diag_DiagStore_record_iface_warn,
+    .record_name_warn = tool_diag_Diag_tool_diag_DiagStore_record_name_warn,
     .record_std_shadow = tool_diag_Diag_tool_diag_DiagStore_record_std_shadow,
     .record_leak = tool_diag_Diag_tool_diag_DiagStore_record_leak,
     .record_cycle = tool_diag_Diag_tool_diag_DiagStore_record_cycle,
@@ -1121,6 +1163,9 @@ const char * tool_diag_ct_diag_code_for_error(const char * msg) {
     }
     if (strstr(msg, "C keyword or standard macro")) {
         return "E-PARSE-021";
+    }
+    if (strstr(msg, "both generate the C name")) {
+        return "E-PARSE-022";
     }
     if (strstr(msg, "a handle cannot be initialized by a brace list")) {
         return "E-TYPE-001";
@@ -1227,6 +1272,9 @@ const char * tool_diag_ct_diag_warn_code(int kind) {
     if (kind == 14) {
         return "W-TYPE-003";
     }
+    if (kind == 15) {
+        return "W-NAME-002";
+    }
     return "";
 }
 static const char * diag_intern(const char * s) {
@@ -1284,6 +1332,9 @@ int tool_diag_ct_loop_warn(int line, int col, const char * msg, const char * pat
 }
 int tool_diag_ct_slice_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_slice_warn(&tool_diag_g_diag, line, col, msg, path);
+}
+int tool_diag_ct_name_warn(int line, int col, const char * msg, const char * path) {
+    return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_name_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 int tool_diag_ct_str_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_str_warn(&tool_diag_g_diag, line, col, msg, path);

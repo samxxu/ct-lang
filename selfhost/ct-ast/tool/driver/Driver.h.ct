@@ -1296,6 +1296,10 @@ impl DriverOps for Driver {
            from the input's own package directory here. */
         tool::diag::ct_diag_set_leaks_error(self->m->leaks_for(in));
         self->arena->reset();
+        /* SEC-22: one registration pass per compile run. */
+        self->sym->cname_reset();
+        self->sym->cur_unit = 0;
+        self->sym->ns_src = "";
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
         self->sym->nscope = 0;
@@ -1363,6 +1367,7 @@ impl DriverOps for Driver {
         }
         /* The layer opens a namespace; the input starts at the root again. */
         self->sym->ns = "";
+        self->sym->ns_src = "";
         self->p->ns_decl = "";
         /* A `.m.ct` input is a mapping unit even when it is fed to `ct check`,
            which skips the build path that normally marks it. */

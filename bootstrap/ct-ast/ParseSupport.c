@@ -79,6 +79,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -238,6 +239,59 @@ static const char * frontend_parse_g_map_std_header[] = {
     "dirent.h", "locale.h"
 };
 static struct frontend_parse_ParseSupport frontend_parse_g_support = { .__frontend_parse_supportops_vptr = &frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable };
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_decl_name_check(void *self, const char * name) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    if (((!name) || (!name[0]))) {
+        return 0;
+    }
+    if ((!strncmp(name, "__ct_", 5))) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
+    }
+    if (frontend_parse_name_c_reserved(name)) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, "identifier is a C keyword or standard macro; rename it");
+    }
+    if ((((name[0] == '_') && (name[1] == '_')) || (((name[0] == '_') && (name[1] >= 'A')) && (name[1] <= 'Z')))) {
+        int line = (_self->lex ? _self->lex->tokline : 1);
+        int col = (_self->lex ? ((_self->lex->tokstart - _self->lex->lstart) + 1) : 0);
+        if (tool_diag_ct_name_warn(line, col, runtime_text_ct_internf("declaration name '%s' is reserved for the C implementation", name), (_self->mem ? _self->mem->path : "")) != 0) {
+            return _self->__frontend_parse_supportops_vptr->fail(_self, "too many warnings");
+        }
+    }
+    return 0;
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_type_name(void *self, const char * name, const char * qname, int space) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    const char * src;
+    if (((!qname) || (!qname[0]))) {
+        return 0;
+    }
+    src = _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name);
+    if ((!src)) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
+    }
+    if (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, qname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), space, 1) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    }
+    return 0;
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_value_name(void *self, const char * name, const char * cname, int is_static) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    const char * src;
+    if (((!cname) || (!cname[0]))) {
+        return 0;
+    }
+    src = _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name);
+    if ((!src)) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
+    }
+    if (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, cname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), 0, (is_static ? 1 : 0)) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    }
+    return 0;
+}
+
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_new_node(void *self, int kind) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     int n = _self->arena->__runtime_arena_arenaops_vptr->alloc(_self->arena, kind, _self->lex->tokline);
@@ -844,7 +898,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_var_type(void *
     return 0;
 }
 
-static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *self, const char * name, const char * ret, int is_static, int is_pub, int first_param) {
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *self, const char * name, const char * ret, int is_static, int is_pub, int first_param, int line, int is_extern) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * cname;
     struct frontend_sym_Fn * fn;
@@ -912,6 +966,9 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
         if ((!cname)) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
+    }
+    if (((!is_extern) && (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, cname, _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name), (_self->mem ? _self->mem->path : ""), line, 0, (is_static ? 1 : 0)) != 0))) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
     }
     fn->cname = cname;
     if (fresh) {
@@ -1545,6 +1602,9 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_map_std_typedef
 }
 
 const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable = {
+    .decl_name_check = frontend_parse_ParseSupport_frontend_parse_SupportOps_decl_name_check,
+    .claim_type_name = frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_type_name,
+    .claim_value_name = frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_value_name,
     .new_node = frontend_parse_ParseSupport_frontend_parse_SupportOps_new_node,
     .note_slice = frontend_parse_ParseSupport_frontend_parse_SupportOps_note_slice,
     .expr_is_slice = frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_is_slice,

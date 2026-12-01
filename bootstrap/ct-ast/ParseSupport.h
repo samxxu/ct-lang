@@ -66,6 +66,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -182,7 +183,7 @@ struct frontend_parse_SupportOps_vtbl {
     int (*pop_scope)(void *);
     int (*declare_var)(void *, const char *, const char *);
     int (*var_type)(void *, const char *, char *, int);
-    int (*add_func)(void *, const char *, const char *, int, int, int);
+    int (*add_func)(void *, const char *, const char *, int, int, int, int, int);
     int (*attr_pool)(void *, int *);
     int (*add_type)(void *, const char *, int);
     int (*add_struct)(void *, const char *);
@@ -195,6 +196,9 @@ struct frontend_parse_SupportOps_vtbl {
     int (*amb_warn)(void *, int, int, const char *, const char *);
     int (*ns_decl_name)(void *, const char *, char *, int);
     const char * (*ns_decl_text)(void *, const char *);
+    int (*decl_name_check)(void *, const char *);
+    int (*claim_type_name)(void *, const char *, const char *, int);
+    int (*claim_value_name)(void *, const char *, const char *, int);
     int (*resolve_type)(void *, const char *, char *, int);
     int (*is_iface_type)(void *, const char *, char *, int);
     int (*iface_ref_type)(void *, const char *, char *, int, int *);

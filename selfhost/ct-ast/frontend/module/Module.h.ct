@@ -2732,6 +2732,7 @@ impl ModuleOps for Module {
         self->mem->leak_impl = 0;
         self->mem->ret_owned = 0;
         self->sym->ns = "";
+        self->sym->ns_src = "";
         self->sym->nalias = 0;
         self->sym->ntalias = 0;
         self->sym->ntachain = 0;
@@ -2884,6 +2885,7 @@ impl ModuleOps for Module {
         self->units[u].tr_start = self->sym->ntraits;
         self->units[u].call_start = self->p->ncalls;
         self->p->cur_unit = u;
+        self->sym->cur_unit = u;            /* SEC-22: stamp the cname rows */
         /* dependencies were parsed recursively and overwrote the flag */
         self->p->unit_is_map = self->units[u].is_map;
         self->p->unit_is_hdr = self->units[u].is_hdr;
@@ -3908,6 +3910,11 @@ impl ModuleOps for Module {
 
         self->nunits = 0;
         self->arena->reset();
+        /* SEC-22: the C-name registry spans the whole run (every unit is
+           parsed even on a cache hit; the cache only skips emission). */
+        self->sym->cname_reset();
+        self->sym->cur_unit = 0;
+        self->sym->ns_src = "";
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
         self->sym->nscope = 0;
@@ -3931,6 +3938,7 @@ impl ModuleOps for Module {
         self->sym->self_mode = 0;
         self->sym->ret_type = "";
         self->sym->ns = "";
+        self->sym->ns_src = "";
         self->sym->nalias = 0;
         self->sym->ntalias = 0;
         self->sym->ntachain = 0;

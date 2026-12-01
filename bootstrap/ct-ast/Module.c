@@ -161,6 +161,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -1058,6 +1059,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     _self->mem->leak_impl = 0;
     _self->mem->ret_owned = 0;
     _self->sym->ns = "";
+    _self->sym->ns_src = "";
     _self->sym->nalias = 0;
     _self->sym->ntalias = 0;
     _self->sym->ntachain = 0;
@@ -1208,6 +1210,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     _self->units[u].tr_start = _self->sym->ntraits;
     _self->units[u].call_start = _self->p->ncalls;
     _self->p->cur_unit = u;
+    _self->sym->cur_unit = u;
     _self->p->unit_is_map = _self->units[u].is_map;
     _self->p->unit_is_hdr = _self->units[u].is_hdr;
     _self->p->c_strict = (((!_self->units[u].is_map) && _self->__frontend_module_moduleops_vptr->c_boundary_for(_self, _self->units[u].path)) ? 1 : 0);
@@ -2273,6 +2276,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     }
     _self->nunits = 0;
     _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
+    _self->sym->__frontend_sym_symbolops_vptr->cname_reset(_self->sym);
+    _self->sym->cur_unit = 0;
+    _self->sym->ns_src = "";
     _self->sym->nfunc = 0;
     _self->sym->nvar = 0;
     _self->sym->nscope = 0;
@@ -2294,6 +2300,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     _self->sym->self_mode = 0;
     _self->sym->ret_type = "";
     _self->sym->ns = "";
+    _self->sym->ns_src = "";
     _self->sym->nalias = 0;
     _self->sym->ntalias = 0;
     _self->sym->ntachain = 0;

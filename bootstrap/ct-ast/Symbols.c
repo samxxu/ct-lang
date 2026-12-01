@@ -78,6 +78,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -2628,6 +2629,168 @@ static void frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *self) 
     _self->tindexcap = 0;
 }
 
+static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src(void *self, const char * name) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    if ((!name)) {
+        name = "";
+    }
+    if (((!_self->ns_src) || (!_self->ns_src[0]))) {
+        return runtime_text_ct_intern(name);
+    }
+    return runtime_text_ct_internf("%s::%s", _self->ns_src, name);
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(void *self, int need) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    int cap;
+    struct frontend_sym_CNameRow * grown;
+    if (need <= _self->cnamecap) {
+        return 0;
+    }
+    cap = ((_self->cnamecap > 0) ? _self->cnamecap : 16);
+    while (((cap < need) && (cap < CAP_LIMIT))) {
+        cap *= 2;
+    }
+    if (cap > CAP_LIMIT) {
+        cap = CAP_LIMIT;
+    }
+    if (need > cap) {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+    }
+    grown = (struct frontend_sym_CNameRow *)(realloc(_self->cnames, ((size_t)(cap) * sizeof((*grown)))));
+    if ((!grown)) {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+    }
+    memset((grown + _self->cnamecap), 0, ((size_t)((cap - _self->cnamecap)) * sizeof((*grown))));
+    _self->cnames = grown;
+    _self->cnamecap = cap;
+    return 0;
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put(void *self, int ci) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
+    const char * n;
+    if ((((!_self->cindex) || (ci < 0)) || (ci >= _self->ncname))) {
+        return;
+    }
+    n = _self->cnames[ci].cname;
+    if ((!n)) {
+        return;
+    }
+    mask = ((unsigned)(_self->cindexcap) - 1);
+    h = (type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->cindexcap); k++) {
+        if (_self->cindex[((h + k) & mask)] == 0) {
+            _self->cindex[((h + k) & mask)] = (ci + 1);
+            return;
+        }
+    }
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    int cap;
+    int i;
+    cap = 16;
+    while (cap < (_self->ncname * 2)) {
+        cap = (cap * 2);
+    }
+    free(_self->cindex);
+    _self->cindex = (int *)(calloc((size_t)(cap), sizeof(int)));
+    if ((!_self->cindex)) {
+        _self->cindexcap = 0;
+        return (-1);
+    }
+    _self->cindexcap = cap;
+    for (i = 0; i < _self->ncname; i++) {
+        _self->__frontend_sym_symbolops_vptr->cname_index_put(_self, i);
+    }
+    return 0;
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
+    const char * base;
+    struct frontend_sym_CNameRow * r;
+    int ci;
+    if (((!cname) || (!cname[0]))) {
+        return 0;
+    }
+    if ((!src)) {
+        src = "";
+    }
+    if (((_self->cindexcap == 0) || ((_self->ncname * 2) >= _self->cindexcap))) {
+        if (_self->__frontend_sym_symbolops_vptr->cname_reindex(_self) != 0) {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+        }
+    }
+    mask = ((unsigned)(_self->cindexcap) - 1);
+    h = (type_index_hash(cname) & mask);
+    for (k = 0; k < (unsigned)(_self->cindexcap); k++) {
+        int e = _self->cindex[((h + k) & mask)];
+        if (e == 0) {
+            break;
+        }
+        r = (&_self->cnames[(e - 1)]);
+        if (((strcmp(r->cname, cname) != 0) || (r->space != space))) {
+            continue;
+        }
+        if (r->unit == _self->cur_unit) {
+            if (strcmp(r->src, src) == 0) {
+                return 0;
+            }
+        }
+        else {
+            if (((r->linkage == 0) && (linkage == 0))) {
+                if (strcmp(r->src, src) == 0) {
+                    return 0;
+                }
+            }
+            else {
+                continue;
+            }
+        }
+        base = strrchr(r->file, '/');
+        base = (base ? (base + 1) : r->file);
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("'%s' and '%s' both generate the C name '%s' (first at %s:%d); rename one", r->src, src, cname, (base ? base : "?"), r->line));
+    }
+    if (_self->__frontend_sym_symbolops_vptr->ensure_cname_capacity(_self, (_self->ncname + 1)) != 0) {
+        return (-1);
+    }
+    ci = _self->ncname;
+    r = (&_self->cnames[ci]);
+    r->cname = runtime_text_ct_intern(cname);
+    r->src = runtime_text_ct_intern(src);
+    r->file = runtime_text_ct_intern((file ? file : ""));
+    if ((((!r->cname) || (!r->src)) || (!r->file))) {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
+    }
+    r->line = line;
+    r->space = space;
+    r->linkage = linkage;
+    r->unit = _self->cur_unit;
+    _self->ncname++;
+    _self->__frontend_sym_symbolops_vptr->cname_index_put(_self, ci);
+    return 0;
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    free(_self->cindex);
+    _self->cindex = 0;
+    _self->cindexcap = 0;
+    free(_self->cnames);
+    _self->cnames = 0;
+    _self->ncname = 0;
+    _self->cnamecap = 0;
+}
+
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, const char * name, int kind) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
@@ -3773,6 +3936,12 @@ const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_Symbo
     .tindex_build = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build,
     .tindex_put = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put,
     .tindex_drop = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop,
+    .cname_src = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src,
+    .ensure_cname_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity,
+    .cname_index_put = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put,
+    .cname_reindex = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex,
+    .cname_claim = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim,
+    .cname_reset = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset,
     .add_type = frontend_sym_Symbols_frontend_sym_SymbolOps_add_type,
     .set_type_target = frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target,
     .type_target_of = frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of,
@@ -4313,6 +4482,9 @@ struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     }
     if ((!frontend_sym_g_symbols.trait_default)) {
         frontend_sym_g_symbols.trait_default = "";
+    }
+    if ((!frontend_sym_g_symbols.ns_src)) {
+        frontend_sym_g_symbols.ns_src = "";
     }
     if (frontend_sym_g_symbols.__frontend_sym_symbolops_vptr->grow(&frontend_sym_g_symbols) != 0) {
         fprintf(stderr, "ctc: out of memory\n");

@@ -2737,8 +2737,7 @@ impl StmtOps for Stmt {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
-            if (name_c_reserved(name))
-                return self->sup->fail("identifier is a C keyword or standard macro; rename it");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
             }
             /* P-7.2 (P-4.1): a pointer-to-slice or slice array is the same

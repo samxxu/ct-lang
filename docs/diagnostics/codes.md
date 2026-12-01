@@ -65,7 +65,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-018 | error | 字面量含连续两个 `?`，C 可能按 trigraph 解释（SEC-22/F19a） | v1.2.0+（未发版） | `error: a literal contains two '?' characters, which C may read as a trigraph; escape one` | test/ast/p_sec19a.sh |
 | E-PARSE-019 | error | 字符串/字符字面量到文件尾未闭合（SEC-21/F19a） | v1.2.0+（未发版） | `error: an unterminated string or character literal reaches the end of the file` | test/ast/p_sec19a.sh |
 | E-PARSE-020 | error | 整型字面量超出 `long`（SEC-21/F19a） | v1.2.0+（未发版） | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
-| E-PARSE-021 | error | 声明名是 C 关键字或标准宏（SEC-22/F19a） | v1.2.0+（未发版） | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh |
+| E-PARSE-021 | error | 声明名是 C 关键字、标准宏或 GNU 拼写（SEC-22/F19a） | v1.2.0+（未发版） | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh、test/ast/p_sec22.sh |
+| E-PARSE-022 | error | 两个源名生成同一个 C 名（SEC-22/F19a） | v1.2.0+（未发版） | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
 | E-TYPE-001 | error | 用聚合字面量伪造 `use Drop` 句柄（SEC-17/F06） | v1.2.0+（未发版） | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | 聚合初始化含方法调用：扁平位置局部已支持（LANG-45 S1b），不支持形态在此拒绝（S1a） | v1.2.0+（未发版） | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh、test/ast/p_lang45.sh |
 | E-PARSE-999 | error | 解析/语义错误的未分类兜底 | v0.88.3+（未发版） | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
@@ -97,6 +98,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-TRAIT-001 | warning | 两个 trait 同名方法，取 `use` 顺序首个 | v0.88.3+（未发版） | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | impl 方法签名与 trait 不一致 | v0.88.3+（未发版） | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
 | W-NAME-001 | warning | 内层 `loop` 遮蔽外层隐式计数器 | v0.88.3+（未发版） | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |
+| W-NAME-002 | warning | 声明名落在 C 实现保留族（`__*` / `_[A-Z]*`，SEC-22/F19a） | v1.2.0+（未发版） | `warning: declaration name '__foo' is reserved for the C implementation` | test/ast/p_sec22.sh |
 | W-DRIVER-001 | warning | 项目 `vendor/std` 遮蔽内置容器层 | v0.88.3+（未发版） | `warning: the built-in Vec/Map supersede ...` | test/ast/p_lang25.sh |
 | W-MEM-001 | warning | 分配后从未释放 | v0.88.3+（未发版） | `warning: potential leak: 'p' (S*) allocated but never deleted` | test/ast/p_lang25.sh |
 | W-MEM-002 | warning | 条件返回路径上可能泄漏 | v0.88.3+（未发版） | `warning: potential leak: ... may leak on a return path` | test/ast/p_lang25.sh |

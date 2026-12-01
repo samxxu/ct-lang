@@ -704,6 +704,16 @@ pub trait SymbolOps {
        (local / parameter / global / type / field / function) shares this one
        predicate; the callers report the bare message. */
     int  reserved_name(const char *name);
+    /* SEC-22: the program-level C-name registry. `cname_src` qualifies a source
+       name with `ns_src`; `cname_claim` appends one row (or reports a conflict
+       through `fail`) and `cname_reset` clears the table at the start of a run. */
+    const char *cname_src(const char *name);
+    int  ensure_cname_capacity(int need);
+    void cname_index_put(int ci);
+    int  cname_reindex(void);
+    int  cname_claim(const char *cname, const char *src, const char *file, int line,
+                     int space, int linkage);
+    void cname_reset(void);
     int  fail(const char *msg);
     const char *last_error(void);
 }
@@ -972,6 +982,24 @@ pub struct TypeRow {
     const char *target;
 }
 
+/* SEC-22/F19a: one top-level declaration, keyed by the C name it emits. The
+   generated-C naming contract is frozen, so two source names that land on one
+   C spelling are reported instead of renamed. `space` keeps C's tag namespace
+   apart from ordinary identifiers; `linkage` tells a unit-local `static` name
+   (two units may each have one) from an external symbol; `unit` names the
+   translation unit that declared it, so the same-unit and cross-unit rules can
+   differ. `src` is the source-qualified name (`a::b::c`), never reverse-derived
+   from `cname`. */
+pub struct CNameRow {
+    const char *cname;
+    const char *src;
+    const char *file;
+    int  line;
+    int  space;         /* 0 = ordinary, 1 = tag */
+    int  linkage;       /* 0 = external, 1 = static / unit-local */
+    int  unit;
+}
+
 /* S8b D2: the import-alias pairs were two parallel pointer rows; one row block
    keeps a name and its mangled C spelling together. */
 pub struct AliasRow {
@@ -1080,6 +1108,21 @@ pub struct Symbols {
     /* S1a-0 C2o: the current namespace prefix is a pool text (`A_B_`), so a
        long namespace path is not cut at the old 160-byte row. Empty is "". */
     const char *ns;
+    /* SEC-22: the same namespace in source form (`a::b`), kept beside `ns` so a
+       collision message can print the source names instead of the C spelling. */
+    const char *ns_src;
+    /* SEC-22: the unit being parsed, stamped on every `cname` row. */
+    int  cur_unit;
+    /* SEC-22: the program-level `cname -> source name` registry. It is reset
+       once per build/compile run, not per unit: a cross-unit collision is only
+       visible when both units' rows are in the same table. `cindex` is an
+       open-addressed multimap (duplicate C names are allowed in different
+       spaces / linkages, so a probe scans to the first empty slot). */
+    struct CNameRow *cnames;
+    int  ncname;
+    int  cnamecap;
+    int *cindex;
+    int  cindexcap;
     /* The input the table is filling, kept in step with `mem->path` by the
        driver and the module layer. The capacity messages name it: a generated
        file with hundreds of declarations otherwise leaves the reader hunting
@@ -1952,6 +1995,134 @@ impl SymbolOps for Symbols {
         free(self->tindex);
         self->tindex = 0;
         self->tindexcap = 0;
+    }
+
+    /* SEC-22: qualify a declaration's source name with the unit's namespace in
+       `a::b` form. The C spelling is built elsewhere; this keeps the two tables
+       from disagreeing about what the source wrote. */
+    const char *cname_src(const char *name)
+    {
+        if (!name) name = "";
+        if (!self->ns_src || !self->ns_src[0]) return runtime::text::ct_intern(name);
+        return runtime::text::ct_internf("%s::%s", self->ns_src, name);
+    }
+
+    int ensure_cname_capacity(int need)
+    {
+        int cap;
+        struct CNameRow *grown;
+        if (need <= self->cnamecap) return 0;
+        cap = self->cnamecap > 0 ? self->cnamecap : 16;
+        while (cap < need && cap < CAP_LIMIT) cap *= 2;
+        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+        if (need > cap) return self->fail("out of memory");
+        grown = (struct CNameRow *)realloc(self->cnames, (size_t)cap * sizeof(*grown));
+        if (!grown) return self->fail("out of memory");
+        memset(grown + self->cnamecap, 0,
+               (size_t)(cap - self->cnamecap) * sizeof(*grown));
+        self->cnames = grown;
+        self->cnamecap = cap;
+        return 0;
+    }
+
+    /* Insert one row index into the open-addressed multimap. Duplicate C names
+       are legal (a tag beside an ordinary name, a `static` helper in each of two
+       units), so a probe stops at the first empty slot instead of refusing. */
+    void cname_index_put(int ci)
+    {
+        unsigned mask, h, k;
+        const char *n;
+        if (!self->cindex || ci < 0 || ci >= self->ncname) return;
+        n = self->cnames[ci].cname;
+        if (!n) return;
+        mask = (unsigned)self->cindexcap - 1;
+        h = type_index_hash(n) & mask;
+        for (k = 0; k < (unsigned)self->cindexcap; k++) {
+            if (self->cindex[(h + k) & mask] == 0) {
+                self->cindex[(h + k) & mask] = ci + 1;
+                return;
+            }
+        }
+    }
+
+    int cname_reindex(void)
+    {
+        int cap, i;
+        cap = 16;
+        while (cap < self->ncname * 2) cap = cap * 2;
+        free(self->cindex);
+        self->cindex = (int *)calloc((size_t)cap, sizeof(int));
+        if (!self->cindex) {
+            self->cindexcap = 0;
+            return -1;
+        }
+        self->cindexcap = cap;
+        for (i = 0; i < self->ncname; i++) self->cname_index_put(i);
+        return 0;
+    }
+
+    /* Register one top-level C name. A same-unit misspelling, or two external
+       symbols from different units, is `E-PARSE-022`; a repeated declaration of
+       one source name (prototype + definition, a re-export) and a pair with at
+       least one `static` side pass. Tags live in their own space, so `struct T`
+       and a function `T` never meet. */
+    int cname_claim(const char *cname, const char *src, const char *file, int line,
+                    int space, int linkage)
+    {
+        unsigned mask, h, k;
+        const char *base;
+        struct CNameRow *r;
+        int ci;
+        if (!cname || !cname[0]) return 0;
+        if (!src) src = "";
+        if (self->cindexcap == 0 || self->ncname * 2 >= self->cindexcap) {
+            if (self->cname_reindex() != 0) return self->fail("out of memory");
+        }
+        mask = (unsigned)self->cindexcap - 1;
+        h = type_index_hash(cname) & mask;
+        for (k = 0; k < (unsigned)self->cindexcap; k++) {
+            int e = self->cindex[(h + k) & mask];
+            if (e == 0) break;
+            r = &self->cnames[e - 1];
+            if (strcmp(r->cname, cname) != 0 || r->space != space) continue;
+            if (r->unit == self->cur_unit) {
+                if (strcmp(r->src, src) == 0) return 0;     /* same declaration again */
+            } else if (r->linkage == 0 && linkage == 0) {
+                if (strcmp(r->src, src) == 0) return 0;     /* one source, many units */
+            } else {
+                continue;                                   /* one side is unit-local */
+            }
+            base = strrchr(r->file, '/');
+            base = base ? base + 1 : r->file;
+            return self->fail(runtime::text::ct_internf(
+                "'%s' and '%s' both generate the C name '%s' (first at %s:%d); rename one",
+                r->src, src, cname, base ? base : "?", r->line));
+        }
+        if (self->ensure_cname_capacity(self->ncname + 1) != 0) return -1;
+        ci = self->ncname;
+        r = &self->cnames[ci];
+        r->cname = runtime::text::ct_intern(cname);
+        r->src = runtime::text::ct_intern(src);
+        r->file = runtime::text::ct_intern(file ? file : "");
+        if (!r->cname || !r->src || !r->file) return self->fail("out of memory");
+        r->line = line;
+        r->space = space;
+        r->linkage = linkage;
+        r->unit = self->cur_unit;
+        self->ncname++;
+        self->cname_index_put(ci);
+        return 0;
+    }
+
+    void cname_reset(void)
+    {
+        free(self->cindex);
+        self->cindex = 0;
+        self->cindexcap = 0;
+        free(self->cnames);
+        self->cnames = 0;
+        self->ncname = 0;
+        self->cnamecap = 0;
     }
 
     int add_type(const char *name, int kind)
@@ -3190,6 +3361,7 @@ struct Symbols *symbols_get(void)
 {
     if (!g_symbols.ret_type) g_symbols.ret_type = "";   /* non-NULL before the first body */
     if (!g_symbols.trait_default) g_symbols.trait_default = "";   /* C2p-5: non-NULL outside a default body */
+    if (!g_symbols.ns_src) g_symbols.ns_src = "";       /* SEC-22: non-NULL at the root */
     if (g_symbols.grow() != 0) {
         fprintf(stderr, "ctc: out of memory\n");
         exit(1);

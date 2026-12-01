@@ -56,6 +56,8 @@ const char *ct_diag_code_for_error(const char *msg)
     if (strstr(msg, "integer literal is too large")) return "E-PARSE-020";
     if (strstr(msg, "a range bound is out of range")) return "E-PARSE-020";
     if (strstr(msg, "C keyword or standard macro")) return "E-PARSE-021";
+    /* SEC-22: two source names land on one generated C name. */
+    if (strstr(msg, "both generate the C name")) return "E-PARSE-022";
     /* SEC-17/LANG-45: handle forgery and the not-yet-structured aggregate path. */
     if (strstr(msg, "a handle cannot be initialized by a brace list")) return "E-TYPE-001";
     if (strstr(msg, "aggregate initializer with a method call is not supported yet")) return "E-TYPE-002";
@@ -104,6 +106,7 @@ const char *ct_diag_warn_code(int kind)
     if (kind == 11) return "W-MEM-006";
     if (kind == 12) return "W-LANG-001";
     if (kind == 14) return "W-TYPE-003";
+    if (kind == 15) return "W-NAME-002";
     return "";
 }
 
@@ -163,6 +166,9 @@ trait DiagStore {
        the frame returns. Same severity policy as `str_escape`: a warning in
        compile/build mode, an error under `ct check`. */
     int  record_iface_warn(int line, int col, const char *msg, const char *path);
+    /* SEC-22: a declaration name in the C implementation's reserved family
+       (`__*` / `_[A-Z]*`) that the six hard spellings do not cover. */
+    int  record_name_warn(int line, int col, const char *msg, const char *path);
     /* LANG-24 Stage A: a deprecated spelling (`box<T>`); always a warning. */
     int  record_deprecated(int line, int col, const char *msg, const char *path);
     int  record_std_shadow(int line, int col, const char *msg, const char *path);
@@ -578,6 +584,29 @@ impl DiagStore for Diag {
         return 0;
     }
 
+    /* SEC-22: a declaration name in the C implementation's reserved family.
+       Same severity policy as the other parser warnings: text in compile /
+       build mode, escalated under `ct check`. */
+    int record_name_warn(int line, int col, const char *msg, const char *path)
+    {
+        struct Warn *w;
+        (void)self;
+        if (self->grow_warns() != 0) return -1;
+        w = &self->warns[self->nwarns];
+        w->kind = 15;
+        w->line = line;
+        w->col = col;
+        w->path_line = 0;
+        w->file = diag_dup(path);
+        if (!w->file) return -1;
+        w->var = "";
+        w->tname = "";
+        w->stype = "";
+        w->msg = diag_intern(msg);
+        self->nwarns++;
+        return 0;
+    }
+
     /* L29-W1: the built-in container layer wins over a project-local
        `vendor/std`; the warning names the shadowed path. */    int record_std_shadow(int line, int col, const char *msg, const char *path)
     {
@@ -810,6 +839,16 @@ impl DiagStore for Diag {
                         self->put_json(jf, w->msg);
                         fputs("\"}", jf);
                     }
+                    15 => {
+                        /* SEC-22: a declaration name in the reserved family. */
+                        fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
+                        self->put_json(jf, w->file);
+                        fprintf(jf, "\",\"line\":%d,", w->line);
+                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                        fputs("\"message\":\"", jf);
+                        self->put_json(jf, w->msg);
+                        fputs("\"}", jf);
+                    }
                     11 => {
                         fputs("\"type\":\"str_escape\",\"file\":\"", jf);
                         self->put_json(jf, w->file);
@@ -932,6 +971,9 @@ impl DiagStore for Diag {
                         fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                     }
                     14 => {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    15 => {
                         fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                     }
                     10 => {
@@ -1079,6 +1121,12 @@ int ct_slice_warn(int line, int col, const char *msg, const char *path)
 
 /* SH-106: a borrowed `Str` view of a local / temporary `String` owner
    escaping through `return` or a local binding. */
+pub int ct_name_warn(int line, int col, const char *msg, const char *path);
+int ct_name_warn(int line, int col, const char *msg, const char *path)
+{
+    return g_diag.record_name_warn(line, col, msg, path);
+}
+
 pub int ct_str_warn(int line, int col, const char *msg, const char *path);
 int ct_str_warn(int line, int col, const char *msg, const char *path)
 {

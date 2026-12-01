@@ -1392,6 +1392,14 @@ impl ParseDeclOps for Parser {
             const char *joined = runtime::text::ct_intern_join(self->sym->ns, prefix);
             if (!joined) { rc = self->sup->fail("out of memory"); goto done; }
             self->sym->ns = joined;
+            /* SEC-22: keep the source spelling beside the C prefix, so a
+               collision message names `a::b::c` and not `a_b_c`. */
+            if (self->sym->ns_src && self->sym->ns_src[0])
+                self->sym->ns_src =
+                    runtime::text::ct_internf("%s::%s", self->sym->ns_src, path);
+            else
+                self->sym->ns_src = runtime::text::ct_intern(path);
+            if (!self->sym->ns_src) { rc = self->sup->fail("out of memory"); goto done; }
         }
     done:
         free(path);
@@ -2287,12 +2295,9 @@ impl ParseOps for Parser {
             if (!name) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
-        /* `__ct_` names the compiler's own locals and closure products; a user
-           declaration could otherwise collide with them in the generated C. */
-        if (!strncmp(name, "__ct_", 5))
-            return self->sup->fail("identifier '__ct_' is reserved for the compiler");
-        if (name_c_reserved(name))
-            return self->sup->fail("identifier is a C keyword or standard macro; rename it");
+        /* SEC-22: `__ct_`, C keywords/macros and the six GNU spellings are hard
+           errors here; the wider reserved family is `W-NAME-002`. */
+        if (self->sup->decl_name_check(name) != 0) return -1;
         /* Phase 26: one optional type parameter, written C-style after the name:
            `T id<T>(T x)`. The template is parsed in place; instances are
            monomorphised at the call site (D26-1/D26-2). */
@@ -2391,10 +2396,8 @@ impl ParseOps for Parser {
                 return tool::diag::ct_sem_error(func_line, func_col,
                     "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter",
                     self->mem->path);
-            /* SEC-22/F19a: `extern` names a C symbol, so the reserved list does
-               not apply to it; a variable the compiler emits does. */
-            if (!is_extern && name_c_reserved(name))
-                return self->sup->fail("identifier is a C keyword or standard macro; rename it");
+            /* The name was checked once when it was read (SEC-22), before the
+               function/global branch; nothing to repeat here. */
             /* A namespaced global is emitted under a prefixed C name, the same
                rule `pub` functions follow; `extern` is exempt because the symbol
                belongs to the C library and keeps its own spelling. `gns` is the
@@ -2423,6 +2426,11 @@ impl ParseOps for Parser {
             self->arena->nodes[g].aux = is_static;
             self->arena->nodes[g].d = is_pub;
             self->arena->nodes[g].line = func_line;
+            /* SEC-22: register the emitted C name before the symbol row. An
+               `extern` names a foreign C symbol, so it is not ours to audit. */
+            if (!is_extern
+                && self->sup->claim_value_name(name, cname, is_static) != 0)
+                return -1;
             /* a file-scope name is visible to every function body */
             if (self->sym->declare_global(name, ret, cname, gns, 0) < 0)
                 return self->sup->fail(self->sym->last_error());
@@ -2593,7 +2601,8 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return self->sup->fail("a generic function needs a definition in this unit");
             }
-            fi = self->sup->add_func(name, ret, is_static, is_extern ? 0 : is_pub, params);
+            fi = self->sup->add_func(name, ret, is_static, is_extern ? 0 : is_pub, params,
+                                     func_line, is_extern);
             if (fi < 0) {
                 self->sup->pop_scope();
                 return -1;
@@ -2659,7 +2668,7 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             return -1;
         }
-        fi = self->sup->add_func(name, ret, is_static, is_pub, params);
+        fi = self->sup->add_func(name, ret, is_static, is_pub, params, func_line, 0);
         if (fi < 0) {
             self->sup->pop_scope();
             return -1;
@@ -3013,6 +3022,7 @@ impl ParseOps for Parser {
                 return self->sup->fail("a parameter cannot be both 'borrow' and 'ref'");
             if (seen_out && seen_borrow)
                 return self->sup->fail("a parameter cannot be both 'borrow' and 'out'");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             if (self->sup->declare_var(name, typebuf) != 0) return -1;
             {
                 int vi = self->sym->find_var(name);
@@ -3348,6 +3358,7 @@ impl ParseOps for Parser {
                 name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                     self->lex->tokstr.len);
                 if (!name) return self->sup->fail("out of memory");
+                if (self->sup->decl_name_check(name) != 0) return -1;
                 self->field_col = self->lex->tokstart - self->lex->lstart + 1;
                 self->sup->lex_next();
             }
@@ -3474,8 +3485,12 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             qname = self->sup->ns_decl_text(name);
             if (!qname) return -1;
+            /* SEC-22: a tag lives in C's tag namespace; the row is unit-local,
+               so two units may each define their own `struct T`. */
+            if (self->sup->claim_type_name(name, qname, 1) != 0) return -1;
             /* Phase 29 §2.5: the three container names belong to the built-in
                layer, so a user unit may not declare them again (L29-7).
                SH-125 F2: provenance decides, not the directory name. */
@@ -3733,8 +3748,10 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             qname = self->sup->ns_decl_text(name);
             if (!qname) return self->sup->fail("out of memory");
+            if (self->sup->claim_type_name(name, qname, 1) != 0) return -1;
             ti = self->sym->find_type(qname);
             if (ti >= 0 && self->sym->types[ti].kind == 5)
                 return tool::diag::ct_sem_error(self->lex->tokline,
@@ -3877,6 +3894,7 @@ impl ParseOps for Parser {
                     fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                          self->lex->tokstr.len);
                     if (!fname) return self->sup->fail("out of memory");
+                    if (self->sup->decl_name_check(fname) != 0) return -1;
                     self->sup->lex_next();
                     if (self->lex->tok == T_PUNCT && self->lex->tok_is("["))
                         return tool::diag::ct_sem_error(fline, fcol,
@@ -4097,8 +4115,11 @@ impl ParseOps for Parser {
             /* S1a-0 C2p-7: the member name is the pool text the variant row
                already holds; the old 160-byte copy cut a long enum member. */
             mname = self->arena->nodes[tn].text;
+            if (self->sup->decl_name_check(mname) != 0) return -1;
             cname = self->sup->ns_decl_text(mname);
             if (!cname) return -1;
+            /* SEC-22: an enumerator is a C constant, unit-local. */
+            if (self->sup->claim_value_name(mname, cname, 1) != 0) return -1;
             m = self->sup->new_node(N_ENUMVAL);
             if (m < 0) return -1;
             self->arena->nodes[m].text = cname;
@@ -4145,6 +4166,7 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
             ao = -1;
             ar = self->sup->attr_pool(&ao);
@@ -4157,6 +4179,8 @@ impl ParseOps for Parser {
             if (self->sup->expect(";") != 0) return -1;
             qname = self->sup->ns_decl_text(name);
             if (!qname) return self->sup->fail("out of memory");
+            /* SEC-22: a typedef name is an ordinary identifier, unit-local. */
+            if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
             /* bit 1 marks the typedef half; bit 2 (an ADT) must survive it */
             self->arena->nodes[t].aux = self->arena->nodes[t].aux | 1;
             if ((self->arena->nodes[t].aux & 2) && self->arena->nodes[t].num > 0) {
@@ -4200,6 +4224,7 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
             ao = -1;
             ar = self->sup->attr_pool(&ao);
@@ -4212,6 +4237,8 @@ impl ParseOps for Parser {
             if (self->sup->expect(";") != 0) return -1;
             qname = self->sup->ns_decl_text(name);
             if (!qname) return self->sup->fail("out of memory");
+            /* SEC-22: the alias is an ordinary identifier, unit-local. */
+            if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
             /* keep the tag in `text`: `typedef struct Tag {...} Alias;` must emit
                the tag, or a `struct Tag` reference elsewhere is incomplete */
             self->arena->nodes[t].text = runtime::text::ct_intern(self->arena->nodes[t].text2);
@@ -4294,6 +4321,7 @@ impl ParseOps for Parser {
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");
+            if (self->sup->decl_name_check(name) != 0) return -1;
             self->sup->lex_next();
         }
         ao = -1;
@@ -4302,6 +4330,8 @@ impl ParseOps for Parser {
         if (self->sup->expect(";") != 0) return -1;
         qname = self->sup->ns_decl_text(name);
         if (!qname) return self->sup->fail("out of memory");
+        /* SEC-22: an ordinary identifier, unit-local. */
+        if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
         t = self->sup->new_node(N_TYPEDEF);
         if (t < 0) return -1;
         if (ao >= 0) self->arena->nodes[t].attr = ao;
@@ -4404,6 +4434,7 @@ impl ParseOps for Parser {
         name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                             self->lex->tokstr.len);
         if (!name) return self->sup->fail("out of memory");
+        if (self->sup->decl_name_check(name) != 0) return -1;
         /* LANG-23: `Drop` / `Handback` are reserved built-in traits. The
            built-in declaration unit may write them (the row is parsed for
            validation, then discarded: no MAX_TRAITS count, no vtable, and
@@ -4427,6 +4458,8 @@ impl ParseOps for Parser {
         save_nnode = self->arena->nnode;
         qname = self->sup->ns_decl_text(name);
         if (!qname) return self->sup->fail("out of memory");
+        /* SEC-22: a trait's C name is an ordinary, unit-local type name. */
+        if (self->sup->claim_type_name(name, qname, 0) != 0) return -1;
         /* Phase 35: `trait Iter<T[, U]> { … }` declares a template. The row keeps
            the bare name and the parameters; `T` in a signature is substituted
            when an instance row is created (S2). A bound (`T: Show`) is parsed in

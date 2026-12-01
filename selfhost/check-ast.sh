@@ -1748,6 +1748,16 @@ else
     bad "F19a source validation" "$(sed -n '1,12p' "$work/psec19a.out")"
 fi
 
+# SEC-22 (v1.2 plan B): the generated-C name registry. Every declaration-name
+# introduction point rejects the GNU spellings, the reserved family warns, and
+# two source names on one C name are E-PARSE-022 in one unit or across units.
+sh test/ast/p_sec22.sh "$work/ct-ast" >"$work/psec22.out" 2>&1
+if [ $? -eq 0 ]; then
+    ok "SEC-22 generated-C name robustness (E-PARSE-021/022, W-NAME-002)"
+else
+    bad "SEC-22 generated-C name robustness" "$(sed -n '1,12p' "$work/psec22.out")"
+fi
+
 # LANG-45 S1a: a method call in an aggregate initializer is refused with
 # E-TYPE-002 until the structured path lands; method-free forms keep working.
 sh test/ast/p_lang45.sh "$work/ct-ast" >"$work/plang45.out" 2>&1

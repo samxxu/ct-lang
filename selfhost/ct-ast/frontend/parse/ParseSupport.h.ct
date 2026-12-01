@@ -61,7 +61,8 @@ pub trait SupportOps {
     int  pop_scope(void);
     int  declare_var(const char *name, const char *type);
     int  var_type(const char *name, char *out, int cap);
-    int  add_func(const char *name, const char *ret, int is_static, int is_pub, int first_param);
+    int  add_func(const char *name, const char *ret, int is_static, int is_pub, int first_param,
+                  int line, int is_extern);
     int  attr_pool(int *out);
     int  add_type(const char *name, int kind);
     int  add_struct(const char *name);
@@ -77,6 +78,15 @@ pub trait SupportOps {
     int  amb_warn(int line, int col, const char *method, const char *msg);
     int  ns_decl_name(const char *name, char *out, int cap);
     const char *ns_decl_text(const char *name);
+    /* SEC-22: one check at every declaration-name introduction point. A name
+       the generated C cannot spell (`__ct_` / a C keyword or standard macro /
+       one of the six GNU spellings) is the bare failure; the wider reserved
+       family (`__*`, `_[A-Z]*`) is `W-NAME-002`. */
+    int  decl_name_check(const char *name);
+    /* SEC-22: the program-level `cname -> source name` registry. A tag lives in
+       its own space; a typedef / trait name is ordinary but unit-local. */
+    int  claim_type_name(const char *name, const char *qname, int space);
+    int  claim_value_name(const char *name, const char *cname, int is_static);
     int  resolve_type(const char *name, char *out, int cap);
     int  is_iface_type(const char *type, char *tout, int tcap);
     int  iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr);
@@ -289,7 +299,57 @@ int name_c_reserved(const char *s)
     return 0;
 }
 
+/* SEC-22: the reserved-family warning. The six GNU spellings above are hard
+   errors; every other `__*` / `_[A-Z]*` name is a C implementation reservation
+   the compiler cannot see through, so it only warns (a hard list needs an ADR).
+   `__ct_` never reaches here: its callers reject it first. */
 impl SupportOps for ParseSupport {
+    int decl_name_check(const char *name)
+    {
+        if (!name || !name[0]) return 0;
+        if (!strncmp(name, "__ct_", 5))
+            return self->fail("identifier '__ct_' is reserved for the compiler");
+        if (name_c_reserved(name))
+            return self->fail("identifier is a C keyword or standard macro; rename it");
+        if ((name[0] == '_' && name[1] == '_')
+            || (name[0] == '_' && name[1] >= 'A' && name[1] <= 'Z')) {
+            int line = self->lex ? self->lex->tokline : 1;
+            int col = self->lex ? (self->lex->tokstart - self->lex->lstart + 1) : 0;
+            if (tool::diag::ct_name_warn(line, col,
+                    runtime::text::ct_internf(
+                        "declaration name '%s' is reserved for the C implementation",
+                        name),
+                    self->mem ? self->mem->path : "") != 0)
+                return self->fail("too many warnings");
+        }
+        return 0;
+    }
+
+    int claim_type_name(const char *name, const char *qname, int space)
+    {
+        const char *src;
+        if (!qname || !qname[0]) return 0;
+        src = self->sym->cname_src(name);
+        if (!src) return self->fail("out of memory");
+        if (self->sym->cname_claim(qname, src, self->mem ? self->mem->path : "",
+                                   self->lex ? self->lex->tokline : 0, space, 1) != 0)
+            return self->fail(self->sym->last_error());
+        return 0;
+    }
+
+    int claim_value_name(const char *name, const char *cname, int is_static)
+    {
+        const char *src;
+        if (!cname || !cname[0]) return 0;
+        src = self->sym->cname_src(name);
+        if (!src) return self->fail("out of memory");
+        if (self->sym->cname_claim(cname, src, self->mem ? self->mem->path : "",
+                                   self->lex ? self->lex->tokline : 0, 0,
+                                   is_static ? 1 : 0) != 0)
+            return self->fail(self->sym->last_error());
+        return 0;
+    }
+
     int new_node(int kind)
     {
         int n = self->arena->alloc(kind, self->lex->tokline);
@@ -822,7 +882,8 @@ impl SupportOps for ParseSupport {
         return 0;
     }
 
-    int add_func(const char *name, const char *ret, int is_static, int is_pub, int first_param)
+    int add_func(const char *name, const char *ret, int is_static, int is_pub, int first_param,
+                 int line, int is_extern)
     {
         const char *cname;
         struct Fn *fn;
@@ -882,6 +943,14 @@ impl SupportOps for ParseSupport {
             cname = runtime::text::ct_intern(name);
             if (!cname) return self->fail("out of memory");
         }
+        /* SEC-22: register the C name before the row is written, so two source
+           names that land on one C spelling are reported even though the
+           merge below would keep a single row. */
+        if (!is_extern
+            && self->sym->cname_claim(cname, self->sym->cname_src(name),
+                                      self->mem ? self->mem->path : "", line, 0,
+                                      is_static ? 1 : 0) != 0)
+            return self->fail(self->sym->last_error());
         fn->cname = cname;
         /* The return type belongs to the first declaration: a prototype such as
            `_Noreturn void f(void);` keeps its prefix when the definition repeats

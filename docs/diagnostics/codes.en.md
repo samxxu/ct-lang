@@ -70,7 +70,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-018 | error | A literal contains two `?` characters, which C may read as a trigraph (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: a literal contains two '?' characters, which C may read as a trigraph; escape one` | test/ast/p_sec19a.sh |
 | E-PARSE-019 | error | A string or character literal is not closed before EOF (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: an unterminated string or character literal reaches the end of the file` | test/ast/p_sec19a.sh |
 | E-PARSE-020 | error | An integer literal does not fit `long` (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
-| E-PARSE-021 | error | A declaration name is a C keyword or standard macro (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh |
+| E-PARSE-021 | error | A declaration name is a C keyword, standard macro or GNU spelling (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh, test/ast/p_sec22.sh |
+| E-PARSE-022 | error | Two source names generate one C name (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
 | E-TYPE-001 | error | A `use Drop` handle is forged with an aggregate literal (SEC-17/F06) | v1.2.0+ (unreleased) | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | An aggregate initializer contains a method call: a flat positional local is supported (LANG-45 S1b); unsupported forms are refused here (S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh, test/ast/p_lang45.sh |
 | E-PARSE-999 | error | Catch-all for unclassified parse/semantic errors | v0.88.3+ (unreleased) | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
@@ -102,6 +103,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-TRAIT-001 | warning | Two traits declare a method with the same name; the first in `use` order wins | v0.88.3+ (unreleased) | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | The impl method signature disagrees with the trait | v0.88.3+ (unreleased) | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
 | W-NAME-001 | warning | An inner `loop` shadows the outer implicit counter | v0.88.3+ (unreleased) | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |
+| W-NAME-002 | warning | A declaration name is in the C implementation's reserved family (`__*` / `_[A-Z]*`, SEC-22/F19a) | v1.2.0+ (unreleased) | `warning: declaration name '__foo' is reserved for the C implementation` | test/ast/p_sec22.sh |
 | W-DRIVER-001 | warning | The project `vendor/std` shadows the built-in container layer | v0.88.3+ (unreleased) | `warning: the built-in Vec/Map supersede ...` | test/ast/p_lang25.sh |
 | W-MEM-001 | warning | Allocated but never freed | v0.88.3+ (unreleased) | `warning: potential leak: 'p' (S*) allocated but never deleted` | test/ast/p_lang25.sh |
 | W-MEM-002 | warning | A possible leak on a conditional return path | v0.88.3+ (unreleased) | `warning: potential leak: ... may leak on a return path` | test/ast/p_lang25.sh |

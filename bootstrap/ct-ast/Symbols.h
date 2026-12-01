@@ -63,6 +63,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -262,6 +263,12 @@ struct frontend_sym_SymbolOps_vtbl {
     int (*closure_new)(void *, const char *);
     const char * (*unit_name)(void *);
     int (*reserved_name)(void *, const char *);
+    const char * (*cname_src)(void *, const char *);
+    int (*ensure_cname_capacity)(void *, int);
+    void (*cname_index_put)(void *, int);
+    int (*cname_reindex)(void *);
+    int (*cname_claim)(void *, const char *, const char *, const char *, int, int, int);
+    void (*cname_reset)(void *);
     int (*fail)(void *, const char *);
     const char * (*last_error)(void *);
 };
@@ -517,6 +524,15 @@ struct frontend_sym_TypeRow {
     int kind;
     const char * target;
 };
+struct frontend_sym_CNameRow {
+    const char * cname;
+    const char * src;
+    const char * file;
+    int line;
+    int space;
+    int linkage;
+    int unit;
+};
 struct frontend_sym_AliasRow {
     const char * name;
     const char * full;
@@ -562,6 +578,13 @@ struct frontend_sym_Symbols {
     int ntb;
     int tbcap;
     const char * ns;
+    const char * ns_src;
+    int cur_unit;
+    struct frontend_sym_CNameRow * cnames;
+    int ncname;
+    int cnamecap;
+    int * cindex;
+    int cindexcap;
     const char * path;
     struct frontend_sym_AliasRow * aliases;
     int nalias;

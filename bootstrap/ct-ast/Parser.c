@@ -130,6 +130,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -1085,6 +1086,16 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_namespace(voi
             goto done;
         }
         _self->sym->ns = joined;
+        if ((_self->sym->ns_src && _self->sym->ns_src[0])) {
+            _self->sym->ns_src = runtime_text_ct_internf("%s::%s", _self->sym->ns_src, path);
+        }
+        else {
+            _self->sym->ns_src = runtime_text_ct_intern(path);
+        }
+        if ((!_self->sym->ns_src)) {
+            rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+            goto done;
+        }
     }
     done:
         ;
@@ -1458,11 +1469,8 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     }
-    if ((!strncmp(name, "__ct_", 5))) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier '__ct_' is reserved for the compiler");
-    }
-    if (frontend_parse_name_c_reserved(name)) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
+    if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+        return (-1);
     }
     is_generic = 0;
     tparam = 0;
@@ -1552,9 +1560,6 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         if (ret_slice) {
             return tool_diag_ct_sem_error(func_line, func_col, "a slice 'T[]' cannot be a file-scope variable; keep it a local or a parameter", _self->mem->path);
         }
-        if (((!is_extern) && frontend_parse_name_c_reserved(name))) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
-        }
         if (((is_extern || (!_self->sym->ns)) || (!_self->sym->ns[0]))) {
             cname = runtime_text_ct_intern(name);
             gns = "";
@@ -1586,6 +1591,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         _self->arena->nodes[g].aux = is_static;
         _self->arena->nodes[g].d = is_pub;
         _self->arena->nodes[g].line = func_line;
+        if (((!is_extern) && (_self->sup->__frontend_parse_supportops_vptr->claim_value_name(_self->sup, name, cname, is_static) != 0))) {
+            return (-1);
+        }
         if (_self->sym->__frontend_sym_symbolops_vptr->declare_global(_self->sym, name, ret, cname, gns, 0) < 0) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
         }
@@ -1750,7 +1758,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a generic function needs a definition in this unit");
         }
-        fi = _self->sup->__frontend_parse_supportops_vptr->add_func(_self->sup, name, ret, is_static, (is_extern ? 0 : is_pub), params);
+        fi = _self->sup->__frontend_parse_supportops_vptr->add_func(_self->sup, name, ret, is_static, (is_extern ? 0 : is_pub), params, func_line, is_extern);
         if (fi < 0) {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
@@ -1815,7 +1823,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    fi = _self->sup->__frontend_parse_supportops_vptr->add_func(_self->sup, name, ret, is_static, is_pub, params);
+    fi = _self->sup->__frontend_parse_supportops_vptr->add_func(_self->sup, name, ret, is_static, is_pub, params, func_line, 0);
     if (fi < 0) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
@@ -2234,6 +2242,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *self
         if ((seen_out && seen_borrow)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a parameter cannot be both 'borrow' and 'out'");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, name, typebuf) != 0) {
             return (-1);
         }
@@ -2619,6 +2630,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void *s
                 if ((!name)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
+                if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+                    return (-1);
+                }
                 _self->field_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             }
@@ -2768,8 +2782,14 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
         if ((!name)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
         if ((!qname)) {
+            return (-1);
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 1) != 0) {
             return (-1);
         }
         if (((!_self->mem->in_builtin_layer) && (((strcmp(name, "Vec") == 0) || (strcmp(name, "Map") == 0)) || (strcmp(name, "MapEntry") == 0)))) {
@@ -3019,9 +3039,15 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
         if ((!name)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
         if ((!qname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 1) != 0) {
+            return (-1);
         }
         ti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, qname);
         if (((ti >= 0) && (_self->sym->types[ti].kind == 5))) {
@@ -3158,6 +3184,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
                 fname = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
                 if ((!fname)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+                }
+                if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, fname) != 0) {
+                    return (-1);
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "["))) {
@@ -3375,8 +3404,14 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
     tail = (-1);
     for (tn = mem_first; tn >= 0; tn = _self->arena->nodes[tn].next) {
         mname = _self->arena->nodes[tn].text;
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, mname) != 0) {
+            return (-1);
+        }
         cname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, mname);
         if ((!cname)) {
+            return (-1);
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->claim_value_name(_self->sup, mname, cname, 1) != 0) {
             return (-1);
         }
         m = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ENUMVAL);
@@ -3444,6 +3479,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
         if ((!name)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         ao = (-1);
         ar = _self->sup->__frontend_parse_supportops_vptr->attr_pool(_self->sup, (&ao));
@@ -3462,6 +3500,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
         qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
         if ((!qname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 0) != 0) {
+            return (-1);
         }
         _self->arena->nodes[t].aux = (_self->arena->nodes[t].aux | 1);
         if (((_self->arena->nodes[t].aux & 2) && (_self->arena->nodes[t].num > 0))) {
@@ -3520,6 +3561,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
         if ((!name)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         ao = (-1);
         ar = _self->sup->__frontend_parse_supportops_vptr->attr_pool(_self->sup, (&ao));
@@ -3538,6 +3582,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
         qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
         if ((!qname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+        }
+        if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 0) != 0) {
+            return (-1);
         }
         _self->arena->nodes[t].text = runtime_text_ct_intern(_self->arena->nodes[t].text2);
         if ((!_self->arena->nodes[t].text)) {
@@ -3624,6 +3671,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
         if ((!name)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+            return (-1);
+        }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     }
     ao = (-1);
@@ -3637,6 +3687,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
     qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
     if ((!qname)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+    }
+    if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 0) != 0) {
+        return (-1);
     }
     t = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_TYPEDEF);
     if (t < 0) {
@@ -3776,6 +3829,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
     if ((!name)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
+    if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+        return (-1);
+    }
     discard = 0;
     if (((strcmp(name, "Drop") == 0) || (strcmp(name, "Handback") == 0))) {
         if (_self->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->mem, "Vec.h.ct")) {
@@ -3791,6 +3847,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
     qname = _self->sup->__frontend_parse_supportops_vptr->ns_decl_text(_self->sup, name);
     if ((!qname)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
+    }
+    if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 0) != 0) {
+        return (-1);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     ntp = 0;

@@ -149,6 +149,7 @@ struct frontend_sym_AdtField;
 struct frontend_sym_AdtVariant;
 struct frontend_sym_Adt;
 struct frontend_sym_TypeRow;
+struct frontend_sym_CNameRow;
 struct frontend_sym_AliasRow;
 struct frontend_sym_BareTypeRow;
 struct frontend_sym_Symbols;
@@ -1775,8 +1776,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             if ((!name)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            if (frontend_parse_name_c_reserved(name)) {
-                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier is a C keyword or standard macro; rename it");
+            if (_self->sup->__frontend_parse_supportops_vptr->decl_name_check(_self->sup, name) != 0) {
+                return (-1);
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         }
