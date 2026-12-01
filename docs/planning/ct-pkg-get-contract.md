@@ -147,7 +147,7 @@ digest = sha256:41743c2b7ecea992d7c1135e3fc78d2c0e020731a1199c85c0ef6308a2b7e888
 ```
 
 > 三个向量同时充当 conformance 的摘要基准（[PKG-15](../../issues/packages/pkg-15-conformance-suite.md)，
-> 数据在 `test/conformance/pkg/v1/digest/`）；改动算法必须同时更新本节与 conformance 数据。
+> 数据在 `test/package-conformance/pkg/v1/digest/`）；改动算法必须同时更新本节与 conformance 数据。
 > **v1.1 变更**：v1 文本只写了向量 2/3 的部分输入，无法复现，故本轮补全字节并重新实测；
 > 向量 1 与原值一致。
 

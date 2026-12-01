@@ -40,3 +40,7 @@
 
 - FR-03 会改变合并门禁行为，必须先确认 CI 环境能跑安全套件（59.7s，含 ASAN/工具链 skip 逻辑）。
 - FR-08 的“新增语言 conformance”是长期工程，不能与 `test/errors` 清理混成一批。
+
+## 5 执行记录
+
+- **FR-08（完成）**：按所有者裁定采用更名方案，`test/conformance/` → `test/package-conformance/`。同步更新了门禁脚本 `test/ast/p83_conformance.sh`、数据目录内 `pkg/run.sh`、`pkg/reference.sh`、`pkg/v1/README.md` 的自引用，以及现行契约 `docs/planning/ct-pkg-get-contract.md`。历史记录（`docs/phases/v0-PH-83`、`docs/phases/v1-PH-2`、`docs/reviews/2026-11-21-phase83-rev-verdict.md`、`issues/packages/pkg-*`、`docs/planning/j6-evidence/p1_2.csv`）保持原样，它们是各自日期的快照，不改写。语言 conformance 子层仍归 v1.3（FR-09/19）。

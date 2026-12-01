@@ -2,9 +2,9 @@
 # PH-83 / S83c: run the versioned package conformance data against both the CT
 # binary and the independent shell reference, then against the expected rows.
 #
-#   bash test/conformance/pkg/run.sh [--ct <binary>] [--data <dir>]
+#   bash test/package-conformance/pkg/run.sh [--ct <binary>] [--data <dir>]
 #
-# The same data (test/conformance/pkg/v1/) feeds both implementations:
+# The same data (test/package-conformance/pkg/v1/) feeds both implementations:
 #   manifests/cases.tsv        legal/illegal ct.pkg (PK-1/2/5/8 categories)
 #   index/{legal,illegal}.index index rows + cases.tsv (IV-1..IV-6)
 #   digest/vector{1,2,3}/      the three contract §3.3 trees

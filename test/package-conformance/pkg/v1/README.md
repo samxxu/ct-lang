@@ -59,14 +59,14 @@ R1–R3（字符集、版本形状、tag）与 S1–S5（`--strict`）归 index 
 
 ```console
 $ sha256sum ...   # 见 ../reference.sh digest <tree>，或
-$ sh test/conformance/pkg/reference.sh digest test/conformance/pkg/v1/digest/vector1
+$ sh test/package-conformance/pkg/reference.sh digest test/package-conformance/pkg/v1/digest/vector1
 sha256:20b77ce03fa4bcfb3a3c9410d305966deb05a874933e1076ebef9999675d63fa
 ```
 
 ## 怎么跑
 
 ```console
-$ bash test/conformance/pkg/run.sh --ct ./ct-ast
+$ bash test/package-conformance/pkg/run.sh --ct ./ct-ast
 $ sh test/ast/p83_conformance.sh ./ct-ast      # check-ast 的探针包装
 ```
 

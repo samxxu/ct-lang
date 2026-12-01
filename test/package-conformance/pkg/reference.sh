@@ -2,7 +2,7 @@
 # PH-83 / S83c: the *shell* side of the package conformance pair.
 #
 # It implements the same read-only rules the CT binary implements, but from
-# scratch and over the same versioned data under test/conformance/pkg/v1/:
+# scratch and over the same versioned data under test/package-conformance/pkg/v1/:
 #
 #   reference.sh manifest <package-dir>   PK-1/2/5/8; prints ok|category
 #   reference.sh index <index-file>       IV-1..IV-6; prints "<line>\t<kind>"
