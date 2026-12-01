@@ -10,6 +10,7 @@
 
 #line 1 "selfhost/ct-ast/backend/mem/Memory.h.ct"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #define MAX_VARS  4096
 #define N_CALL   7
@@ -170,6 +171,29 @@ extern void U16String_Drop_drop(void *self);
 
 struct backend_mem_Memory * backend_mem_memory_get(void);
 static struct backend_mem_Memory backend_mem_g_memory = { .__backend_mem_memoryops_vptr = &backend_mem_Memory_backend_mem_MemoryOps_vtable };
+static int backend_mem_Memory_backend_mem_MemoryOps_own_reserve(void *self, int n) {
+    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    int cap;
+    int * grown;
+    if (n <= _self->own_cap) {
+        return 0;
+    }
+    if (n > 65536) {
+        return (-1);
+    }
+    cap = ((_self->own_cap > 0) ? _self->own_cap : 256);
+    while (cap < n) {
+        cap *= 2;
+    }
+    grown = (int *)(realloc(_self->own_base, ((size_t)(cap) * sizeof((*grown)))));
+    if ((!grown)) {
+        return (-1);
+    }
+    _self->own_base = grown;
+    _self->own_cap = cap;
+    return 0;
+}
+
 static int backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n, int line) {
     struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
     int d;
@@ -679,6 +703,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_in_layer_file(void *self, co
 }
 
 const struct backend_mem_MemoryOps_vtbl backend_mem_Memory_backend_mem_MemoryOps_vtable = {
+    .own_reserve = backend_mem_Memory_backend_mem_MemoryOps_own_reserve,
     .mark_owned = backend_mem_Memory_backend_mem_MemoryOps_mark_owned,
     .expr_alloc = backend_mem_Memory_backend_mem_MemoryOps_expr_alloc,
     .own_factory_ok = backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok,

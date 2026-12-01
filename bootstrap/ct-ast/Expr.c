@@ -641,6 +641,18 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
 
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    int e;
+    if (_self->depth >= 1024) {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expression nesting is too deep");
+    }
+    _self->depth++;
+    e = _self->__frontend_parse_exprops_vptr->parse_expr_inner(_self);
+    _self->depth--;
+    return e;
+}
+
+static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *self) {
+    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
     int right;
     int inner;
@@ -4985,6 +4997,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_args(void *self) {
 const struct frontend_parse_ExprOps_vtbl frontend_parse_Expr_frontend_parse_ExprOps_vtable = {
     .template_expand = frontend_parse_Expr_frontend_parse_ExprOps_template_expand,
     .parse_expr = frontend_parse_Expr_frontend_parse_ExprOps_parse_expr,
+    .parse_expr_inner = frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner,
     .into_tail = frontend_parse_Expr_frontend_parse_ExprOps_into_tail,
     .into_block = frontend_parse_Expr_frontend_parse_ExprOps_into_block,
     .into_member_check = frontend_parse_Expr_frontend_parse_ExprOps_into_member_check,

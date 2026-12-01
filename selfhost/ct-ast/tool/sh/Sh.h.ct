@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <sys/stat.h>
 
 /* Mirror of the formal text bound in frontend/sym/Limits.h.ct. */
 #define TEXT_LIMIT 65536
@@ -60,6 +61,14 @@ pub int ct_text_quote(char **buf, int *cap, const char *s);
 pub void ct_text_free(char **buf, int *cap);
 /* Single-quote `s` into a fresh block; the caller owns *out. */
 pub int ct_sh_quote(const char *s, char **out, int *cap);
+/* F05 / SEC-09: copy `s` into `out` for use inside a C comment. A star-slash
+   pair becomes `*\/` and a line break becomes a space, so a path can never
+   close the comment; ordinary paths are byte-identical. */
+pub void ct_comment_text(const char *s, char *out, size_t cap);
+/* F09 / SEC-04: open a build product for writing. An existing path that is a
+   symbolic link or not a regular file is refused (NULL), so a product write
+   can never follow `.ctbuild/x.c -> /somewhere/victim`. */
+pub FILE *ct_product_open(const char *path, const char *mode);
 
 static int ct_text_need(char **buf, int *cap, int need, int init)
 {
@@ -323,4 +332,37 @@ int ct_sh_quote(const char *s, char **out, int *cap)
     }
     (*out)[0] = 0;
     return ct_text_quote(out, cap, s);
+}
+
+FILE *ct_product_open(const char *path, const char *mode)
+{
+    struct stat st;
+
+    if (lstat(path, &st) == 0 && !S_ISREG(st.st_mode)) return 0;
+    return fopen(path, mode);
+}
+
+void ct_comment_text(const char *s, char *out, size_t cap)
+{
+    size_t o;
+
+    o = 0;
+    if (!s) s = "";
+    while (*s) {
+        if (s[0] == '*' && s[1] == '/') {
+            if (o + 4 >= cap) break;
+            out[o++] = '*';
+            out[o++] = '\\';
+            out[o++] = '/';
+            s += 2;
+        } else if (*s == '\n' || *s == '\r') {
+            if (o + 2 >= cap) break;
+            out[o++] = ' ';
+            s++;
+        } else {
+            if (o + 2 >= cap) break;
+            out[o++] = *s++;
+        }
+    }
+    out[o] = 0;
 }

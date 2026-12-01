@@ -255,6 +255,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__FnParam Vec_frontend__s
     struct Vec_frontend__sym__FnParam v;
     void * raw;
     struct frontend_sym_FnParam * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -267,13 +268,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__FnParam Vec_frontend__s
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__FnParam__elem_retain((&nd[i]));
     }
@@ -328,6 +336,9 @@ static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, i
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -346,7 +357,7 @@ static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, i
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -355,7 +366,7 @@ static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, i
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__FnParam__elem_retain((&v));
@@ -380,7 +391,7 @@ static __attribute__((unused)) int Vec_frontend__sym__FnParam_push(void *self, s
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -461,6 +472,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Fn Vec_frontend__sym__F
     struct Vec_frontend__sym__Fn v;
     void * raw;
     struct frontend_sym_Fn * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -473,13 +485,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__Fn Vec_frontend__sym__F
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__Fn__elem_retain((&nd[i]));
     }
@@ -534,6 +553,9 @@ static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i,
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -552,7 +574,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i,
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -561,7 +583,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i,
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__Fn__elem_retain((&v));
@@ -586,7 +608,7 @@ static __attribute__((unused)) int Vec_frontend__sym__Fn_push(void *self, struct
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -667,6 +689,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Var Vec_frontend__sym__
     struct Vec_frontend__sym__Var v;
     void * raw;
     struct frontend_sym_Var * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -679,13 +702,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__Var Vec_frontend__sym__
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__Var__elem_retain((&nd[i]));
     }
@@ -740,6 +770,9 @@ static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -758,7 +791,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -767,7 +800,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__Var__elem_retain((&v));
@@ -792,7 +825,7 @@ static __attribute__((unused)) int Vec_frontend__sym__Var_push(void *self, struc
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -873,6 +906,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend_
     struct Vec_frontend__sym__MethParam v;
     void * raw;
     struct frontend_sym_MethParam * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -885,13 +919,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend_
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__MethParam__elem_retain((&nd[i]));
     }
@@ -946,6 +987,9 @@ static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self,
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -964,7 +1008,7 @@ static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self,
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -973,7 +1017,7 @@ static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self,
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__MethParam__elem_retain((&v));
@@ -998,7 +1042,7 @@ static __attribute__((unused)) int Vec_frontend__sym__MethParam_push(void *self,
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -1079,6 +1123,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym
     struct Vec_frontend__sym__Field v;
     void * raw;
     struct frontend_sym_Field * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -1091,13 +1136,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__Field__elem_retain((&nd[i]));
     }
@@ -1152,6 +1204,9 @@ static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -1170,7 +1225,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -1179,7 +1234,7 @@ static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__Field__elem_retain((&v));
@@ -1204,7 +1259,7 @@ static __attribute__((unused)) int Vec_frontend__sym__Field_push(void *self, str
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -1285,6 +1340,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__StructDef Vec_frontend_
     struct Vec_frontend__sym__StructDef v;
     void * raw;
     struct frontend_sym_StructDef * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -1297,13 +1353,20 @@ static __attribute__((unused)) struct Vec_frontend__sym__StructDef Vec_frontend_
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_frontend__sym__StructDef__elem_retain((&nd[i]));
     }
@@ -1358,6 +1421,9 @@ static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self,
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -1376,7 +1442,7 @@ static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self,
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -1385,7 +1451,7 @@ static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self,
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_frontend__sym__StructDef__elem_retain((&v));
@@ -1410,7 +1476,7 @@ static __attribute__((unused)) int Vec_frontend__sym__StructDef_push(void *self,
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -1547,6 +1613,7 @@ static void __attribute__((unused)) Vec_frontend__sym__StructDef__elem_release(s
     (void)e;
 }
 
+static unsigned type_index_hash(const char *);
 struct frontend_sym_StructTmpl * frontend_sym_ct_tmpls(int *);
 struct frontend_sym_StructInst * frontend_sym_ct_insts(int *);
 struct frontend_sym_StructImpl * frontend_sym_ct_impls(int *);
@@ -2481,14 +2548,84 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func(void *self, 
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_type(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
     int i;
-    (void)(_self);
-    for (i = 0; i < _self->ntype; i++) {
-        if ((_self->types[i].name && (strcmp(_self->types[i].name, name) == 0))) {
-            return i;
+    if ((!name)) {
+        return (-1);
+    }
+    if (((!_self->tindex) && (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0))) {
+        for (i = 0; i < _self->ntype; i++) {
+            if ((_self->types[i].name && (strcmp(_self->types[i].name, name) == 0))) {
+                return i;
+            }
+        }
+        return (-1);
+    }
+    mask = ((unsigned)(_self->tindexcap) - 1);
+    h = (type_index_hash(name) & mask);
+    for (k = 0; k < (unsigned)(_self->tindexcap); k++) {
+        int e = _self->tindex[((h + k) & mask)];
+        if (e == 0) {
+            return (-1);
+        }
+        if ((_self->types[(e - 1)].name && (strcmp(_self->types[(e - 1)].name, name) == 0))) {
+            return (e - 1);
         }
     }
     return (-1);
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    int cap;
+    int i;
+    cap = 16;
+    while (cap < (_self->ntype * 2)) {
+        cap = (cap * 2);
+    }
+    free(_self->tindex);
+    _self->tindex = (int *)(calloc((size_t)(cap), sizeof(int)));
+    if ((!_self->tindex)) {
+        _self->tindexcap = 0;
+        return (-1);
+    }
+    _self->tindexcap = cap;
+    for (i = 0; i < _self->ntype; i++) {
+        _self->__frontend_sym_symbolops_vptr->tindex_put(_self, i);
+    }
+    return 0;
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put(void *self, int ti) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
+    const char * n;
+    if ((((!_self->tindex) || (ti < 0)) || (ti >= _self->ntype))) {
+        return;
+    }
+    n = _self->types[ti].name;
+    if ((!n)) {
+        return;
+    }
+    mask = ((unsigned)(_self->tindexcap) - 1);
+    h = (type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->tindexcap); k++) {
+        if (_self->tindex[((h + k) & mask)] == 0) {
+            _self->tindex[((h + k) & mask)] = (ti + 1);
+            return;
+        }
+    }
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    free(_self->tindex);
+    _self->tindex = 0;
+    _self->tindexcap = 0;
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, const char * name, int kind) {
@@ -2524,6 +2661,16 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, cons
     }
     _self->types[_self->ntype].kind = kind;
     _self->ntype++;
+    if (_self->tindex) {
+        if ((_self->ntype * 2) >= _self->tindexcap) {
+            if (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0) {
+                _self->__frontend_sym_symbolops_vptr->tindex_drop(_self);
+            }
+        }
+        else {
+            _self->__frontend_sym_symbolops_vptr->tindex_put(_self, (_self->ntype - 1));
+        }
+    }
     return 0;
 }
 
@@ -2672,15 +2819,84 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacit
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
     int i;
-    struct frontend_sym_StructDef * r;
-    for (i = 0; i < _self->nstructs; i++) {
-        r = _self->__frontend_sym_symbolops_vptr->struct_at(_self, i);
-        if ((r && (strcmp(r->name, name) == 0))) {
-            return i;
+    if ((!name)) {
+        return (-1);
+    }
+    if (((!_self->sindex) && (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0))) {
+        for (i = 0; i < _self->nstructs; i++) {
+            if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, i) && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, i)->name, name) == 0))) {
+                return i;
+            }
+        }
+        return (-1);
+    }
+    mask = ((unsigned)(_self->sindexcap) - 1);
+    h = (type_index_hash(name) & mask);
+    for (k = 0; k < (unsigned)(_self->sindexcap); k++) {
+        int e = _self->sindex[((h + k) & mask)];
+        if (e == 0) {
+            return (-1);
+        }
+        if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name, name) == 0))) {
+            return (e - 1);
         }
     }
     return (-1);
+}
+
+static int frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    int cap;
+    int i;
+    cap = 16;
+    while (cap < (_self->nstructs * 2)) {
+        cap = (cap * 2);
+    }
+    free(_self->sindex);
+    _self->sindex = (int *)(calloc((size_t)(cap), sizeof(int)));
+    if ((!_self->sindex)) {
+        _self->sindexcap = 0;
+        return (-1);
+    }
+    _self->sindexcap = cap;
+    for (i = 0; i < _self->nstructs; i++) {
+        _self->__frontend_sym_symbolops_vptr->sindex_put(_self, i);
+    }
+    return 0;
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put(void *self, int si) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    unsigned mask;
+    unsigned h;
+    unsigned k;
+    const char * n;
+    if ((((!_self->sindex) || (si < 0)) || (si >= _self->nstructs))) {
+        return;
+    }
+    n = _self->__frontend_sym_symbolops_vptr->struct_at(_self, si)->name;
+    if ((!n)) {
+        return;
+    }
+    mask = ((unsigned)(_self->sindexcap) - 1);
+    h = (type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->sindexcap); k++) {
+        if (_self->sindex[((h + k) & mask)] == 0) {
+            _self->sindex[((h + k) & mask)] = (si + 1);
+            return;
+        }
+    }
+}
+
+static void frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop(void *self) {
+    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    free(_self->sindex);
+    _self->sindex = 0;
+    _self->sindexcap = 0;
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, const char * name) {
@@ -2722,6 +2938,16 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, co
     r->declared_here = 0;
     r->owner = (-1);
     _self->nstructs++;
+    if (_self->sindex) {
+        if ((_self->nstructs * 2) >= _self->sindexcap) {
+            if (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0) {
+                _self->__frontend_sym_symbolops_vptr->sindex_drop(_self);
+            }
+        }
+        else {
+            _self->__frontend_sym_symbolops_vptr->sindex_put(_self, (_self->nstructs - 1));
+        }
+    }
     return (_self->nstructs - 1);
 }
 
@@ -3544,6 +3770,9 @@ const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_Symbo
     .find_meth_ann = frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann,
     .resolve_func = frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func,
     .find_type = frontend_sym_Symbols_frontend_sym_SymbolOps_find_type,
+    .tindex_build = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build,
+    .tindex_put = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put,
+    .tindex_drop = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop,
     .add_type = frontend_sym_Symbols_frontend_sym_SymbolOps_add_type,
     .set_type_target = frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target,
     .type_target_of = frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of,
@@ -3554,6 +3783,9 @@ const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_Symbo
     .ensure_struct_field_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity,
     .ensure_tmpl_field_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity,
     .find_struct = frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct,
+    .sindex_build = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build,
+    .sindex_put = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put,
+    .sindex_drop = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop,
     .add_struct = frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct,
     .add_struct_inst = frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst,
     .find_trait = frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait,
@@ -4066,6 +4298,15 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+static unsigned type_index_hash(const char * s) {
+    unsigned h;
+    h = 2166136261U;
+    while ((s && (*s))) {
+        h ^= (unsigned char)((*s++));
+        h *= 16777619U;
+    }
+    return h;
+}
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     if ((!frontend_sym_g_symbols.ret_type)) {
         frontend_sym_g_symbols.ret_type = "";

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <sys/stat.h>
 #define TEXT_LIMIT 65536
 struct ct_buf;
 struct Str;
@@ -174,6 +175,8 @@ void tool_sh_ct_scratch_free_all(void);
 int tool_sh_ct_text_quote(char * *, int *, const char *);
 void tool_sh_ct_text_free(char * *, int *);
 int tool_sh_ct_sh_quote(const char *, char * *, int *);
+void tool_sh_ct_comment_text(const char *, char *, size_t);
+FILE * tool_sh_ct_product_open(const char *, const char *);
 static int ct_text_need(char * *, int *, int, int);
 static void ct_scratch_die(const char *);
 static void ct_scratch_keep(char *);
@@ -487,4 +490,45 @@ int tool_sh_ct_sh_quote(const char * s, char * * out, int * cap) {
     }
     (*out)[0] = 0;
     return tool_sh_ct_text_quote(out, cap, s);
+}
+FILE * tool_sh_ct_product_open(const char * path, const char * mode) {
+    struct stat st;
+    if (((lstat(path, (&st)) == 0) && (!S_ISREG(st.st_mode)))) {
+        return 0;
+    }
+    return fopen(path, mode);
+}
+void tool_sh_ct_comment_text(const char * s, char * out, size_t cap) {
+    size_t o;
+    o = 0;
+    if ((!s)) {
+        s = "";
+    }
+    while ((*s)) {
+        if (((s[0] == '*') && (s[1] == '/'))) {
+            if ((o + 4) >= cap) {
+                break;
+            }
+            out[o++] = '*';
+            out[o++] = '\\';
+            out[o++] = '/';
+            s += 2;
+        }
+        else {
+            if ((((*s) == '\n') || ((*s) == '\r'))) {
+                if ((o + 2) >= cap) {
+                    break;
+                }
+                out[o++] = ' ';
+                s++;
+            }
+            else {
+                if ((o + 2) >= cap) {
+                    break;
+                }
+                out[o++] = (*s++);
+            }
+        }
+    }
+    out[o] = 0;
 }

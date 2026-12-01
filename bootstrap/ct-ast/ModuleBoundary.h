@@ -182,6 +182,7 @@ int frontend_module_c_manifest_boundary(const char *);
 int frontend_module_ct_append_flags(char * *, int *, int, const char *);
 int frontend_module_ct_cmd_raw(char * *, int *, const char *);
 int frontend_module_ct_cmd_token(char * *, int *, const char *);
+int frontend_module_ct_cmd_flags(char * *, int *, const char *);
 int frontend_module_ct_ensure_dir(const char *);
 int frontend_module_ct_norm_path(const char *, char * *);
 int frontend_module_ct_pkg_key(const char *, const char *, const char * *);

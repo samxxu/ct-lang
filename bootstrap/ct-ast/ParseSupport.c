@@ -643,6 +643,9 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expect(void *se
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_push_scope(void *self) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    if (_self->mem->__backend_mem_memoryops_vptr->own_reserve(_self->mem, (_self->sym->nscope + 1)) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, "too many nested scopes");
+    }
     if (_self->sym->__frontend_sym_symbolops_vptr->push_scope(_self->sym) != 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
     }

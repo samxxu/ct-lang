@@ -1292,8 +1292,8 @@ impl EmitOps for Emitter {
         self->failcol = 0;
         self->gprefix = self->units[u].nsprefix;
         path = tool::sh::ct_scratch_fmt("%s/%s.c", *self->outdir, self->units[u].base);
-        f = fopen(path, "w");
-        if (!f) return self->fail("cannot write the output file");
+        f = tool::sh::ct_product_open(path, "w");
+        if (!f) return self->fail("cannot write the output file (a symbolic link or non-regular file is in the way)");
         self->out = f;
         self->path = self->units[u].path;
         self->cur_unit = u;

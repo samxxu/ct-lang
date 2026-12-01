@@ -169,6 +169,7 @@ struct tool_cache_CacheOps_vtbl {
     int (*paths)(void *, const char *, char * *, char * *);
     int (*hit)(void *, const char *, const char *, int);
     void (*store)(void *, const char *, const char *);
+    unsigned long (*file_digest)(void *, const char *);
 };
 struct tool_cache_CacheOps_iface {
     void *self;

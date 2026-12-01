@@ -595,6 +595,10 @@ impl SupportOps for ParseSupport {
 
     int push_scope(void)
     {
+        /* F01 / SEC-01: reserve before the push, so a refused scope leaves the
+           symbol stack unchanged and the parser's error path never writes. */
+        if (self->mem->own_reserve(self->sym->nscope + 1) != 0)
+            return self->fail("too many nested scopes");
         if (self->sym->push_scope() != 0) return self->fail(self->sym->last_error());
         self->mem->own_base[self->sym->nscope - 1] = self->mem->nowner;
         return 0;

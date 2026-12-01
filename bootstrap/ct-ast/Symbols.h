@@ -220,12 +220,18 @@ struct frontend_sym_SymbolOps_vtbl {
     int (*find_meth_ann)(void *, const char *, const char *, int *, int);
     int (*resolve_func)(void *, const char *);
     int (*find_type)(void *, const char *);
+    int (*tindex_build)(void *);
+    void (*tindex_put)(void *, int);
+    void (*tindex_drop)(void *);
     int (*add_type)(void *, const char *, int);
     int (*set_type_target)(void *, const char *, const char *);
     int (*type_target_of)(void *, const char *, char *, int);
     const char * (*type_target_text)(void *, const char *);
     int (*add_bare_type)(void *, const char *, const char *);
     int (*find_struct)(void *, const char *);
+    int (*sindex_build)(void *);
+    void (*sindex_put)(void *, int);
+    void (*sindex_drop)(void *);
     int (*add_struct)(void *, const char *);
     struct frontend_sym_StructDef * (*struct_at)(void *, int);
     struct frontend_sym_Field * (*struct_field_at)(void *, int, int);
@@ -534,6 +540,8 @@ struct frontend_sym_Symbols {
     int nscope;
     struct frontend_sym_TypeRow * types;
     int ntype;
+    int * tindex;
+    int tindexcap;
     int typecap;
     int builtin_tmpl_hi;
     struct frontend_sym_Trait * traits;
@@ -542,6 +550,8 @@ struct frontend_sym_Symbols {
     struct frontend_sym_StructTable * stab;
     int nstructs;
     int nstruct_inst;
+    int * sindex;
+    int sindexcap;
     struct frontend_sym_Closure * closures;
     int nclosure;
     int closurecap;

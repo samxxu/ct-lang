@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <sys/stat.h>
 
 #include "Vec.h"
 #include "Result.h"
@@ -177,5 +178,7 @@ void tool_sh_ct_scratch_free_all(void);
 int tool_sh_ct_text_quote(char * *, int *, const char *);
 void tool_sh_ct_text_free(char * *, int *);
 int tool_sh_ct_sh_quote(const char *, char * *, int *);
+void tool_sh_ct_comment_text(const char *, char *, size_t);
+FILE * tool_sh_ct_product_open(const char *, const char *);
 
 #endif

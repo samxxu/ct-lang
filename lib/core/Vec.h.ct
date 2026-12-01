@@ -90,6 +90,7 @@ impl<T> Vec<T> {
         Vec<T> v;
         void *raw;
         T *nd;
+        size_t bytes;
         int i;
         v.h = (struct ct_buf *)malloc(sizeof(struct ct_buf));
         if (v.h == 0) abort();
@@ -98,11 +99,18 @@ impl<T> Vec<T> {
         v.h->cap = 0;
         v.h->data = 0;
         if (items == 0 || n <= 0) return v;
-        raw = malloc((size_t)(n * (int)sizeof(items[0])));
+        /* F17 / SEC-18: `n` is caller-supplied; `n * sizeof` in int arithmetic
+           wraps and would copy far more than the allocation. The ceiling also
+           turns a bogus INT_MAX count into a controlled abort instead of a
+           multi-gigabyte copy from one element. */
+        if ((size_t)n > ((size_t)-1) / sizeof(items[0])) abort();
+        if ((size_t)n > ((size_t)1 << 30)) abort();
+        bytes = (size_t)n * sizeof(items[0]);
+        raw = malloc(bytes);
         if (raw == 0) abort();
         nd = raw;
         v.h->data = nd;
-        memcpy(v.h->data, items, (size_t)(n * (int)sizeof(items[0])));
+        memcpy(v.h->data, items, bytes);
         for (i = 0; i < n; i++)
             __ct_elem_retain(&nd[i]);
         v.h->len = n;
@@ -158,6 +166,9 @@ impl<T> Vec<T> {
         void *raw;
         int nc;
         if (i < 0) abort();
+        /* F17 / SEC-18: `nc * 2` wraps past INT_MAX and the loop never ends;
+           2^30 is the largest slot count whose byte size still fits. */
+        if (i > 1073741823) abort();
         if (self->h == 0) {
             self->h = (struct ct_buf *)malloc(sizeof(struct ct_buf));
             if (self->h == 0) abort();
@@ -172,14 +183,14 @@ impl<T> Vec<T> {
         if (i >= self->h->cap) {
             nc = self->h->cap == 0 ? 4 : self->h->cap;
             while (nc <= i) nc = nc * 2;
-            raw = realloc(self->h->data, (size_t)(nc * (int)sizeof(v)));
+            raw = realloc(self->h->data, (size_t)nc * sizeof(v));
             if (raw == 0) abort();
             self->h->data = raw;
             self->h->cap = nc;
         }
         d = self->h->data;
         if (i >= self->h->len) {
-            memset(&d[self->h->len], 0, (size_t)((i + 1 - self->h->len) * (int)sizeof(v)));
+            memset(&d[self->h->len], 0, (size_t)(i + 1 - self->h->len) * sizeof(v));
             self->h->len = i + 1;
         }
         __ct_elem_retain(&v);
@@ -205,7 +216,7 @@ impl<T> Vec<T> {
             int nc;
             void *raw;
             nc = self->h->cap == 0 ? 4 : self->h->cap * 2;
-            raw = realloc(self->h->data, (size_t)(nc * (int)sizeof(v)));
+            raw = realloc(self->h->data, (size_t)nc * sizeof(v));
             if (raw == 0) return 0;
             self->h->data = raw;
             self->h->cap = nc;

@@ -2275,6 +2275,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     _self->mem->leak_impl = 0;
     _self->mem->ret_owned = 0;
     _self->sym->ntype = 0;
+    _self->sym->__frontend_sym_symbolops_vptr->tindex_drop(_self->sym);
+    _self->sym->__frontend_sym_symbolops_vptr->sindex_drop(_self->sym);
     _self->sym->ntraits = 0;
     _self->sym->nstructs = 0;
     _self->sym->nstruct_inst = 0;
@@ -2969,7 +2971,12 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         if (backend_emit_ct_emit_no_write()) {
             return 0;
         }
-        printf("cc %s", _self->std_flag);
+        if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
+            return 1;
+        }
+        if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "cc") != 0) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->std_flag) != 0))) {
+            goto cmd_too_long;
+        }
         for (u = 0; u < _self->nunits; u++) {
             int dupd = 0;
             int bs;
@@ -3000,13 +3007,16 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                     dupd = 1;
                 }
             }
-            if ((!dupd)) {
-                printf(" -I %s", mdir);
+            if (((!dupd) && ((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), mdir) != 0)))) {
+                goto cmd_too_long;
             }
         }
-        printf(" -I %s", _self->outdir);
+        if (((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->outdir) != 0))) {
+            goto cmd_too_long;
+        }
         for (u = 0; u < _self->nunits; u++) {
             int bs;
+            char * src;
             if (_self->units[u].is_map) {
                 continue;
             }
@@ -3014,15 +3024,24 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             if (((bs >= 0) && (!_self->builtin_live[bs]))) {
                 continue;
             }
-            printf(" %s/%s.c", _self->outdir, _self->units[u].base);
+            src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
+            if (((!src) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), src) != 0))) {
+                goto cmd_too_long;
+            }
         }
         for (u = 0; u < _self->nunits; u++) {
             if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
                 continue;
             }
-            printf(" %s", _self->units[u].shim_c);
+            if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[u].shim_c) != 0) {
+                goto cmd_too_long;
+            }
         }
-        printf(" -o a.out\n");
+        if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "a.out") != 0))) {
+            goto cmd_too_long;
+        }
+        printf("%s\n", cmd);
+        tool_sh_ct_text_free((&cmd), (&cmdcap));
         return 0;
     }
     ccpath = _self->cc;
@@ -3035,8 +3054,12 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
         return 1;
     }
-    if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), ccpath) != 0) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->std_flag) != 0)) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->cflags) != 0))) {
+    if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), ccpath) != 0) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->std_flag) != 0))) {
         goto cmd_too_long;
+    }
+    if (frontend_module_ct_cmd_flags((&cmd), (&cmdcap), _self->cflags) != 0) {
+        tool_sh_ct_text_free((&cmd), (&cmdcap));
+        return 2;
     }
     for (u = 0; u < _self->nunits; u++) {
         int dupd = 0;
@@ -3102,7 +3125,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             goto cmd_too_long;
         }
     }
-    if ((((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->ldflags) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->exe) != 0))) {
+    if (frontend_module_ct_cmd_flags((&cmd), (&cmdcap), _self->ldflags) != 0) {
+        tool_sh_ct_text_free((&cmd), (&cmdcap));
+        return 2;
+    }
+    if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->exe) != 0))) {
         goto cmd_too_long;
     }
     printf("%s\n", cmd);

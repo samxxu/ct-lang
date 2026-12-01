@@ -12,6 +12,7 @@
 
 #include "Lexer.h"
 #include "MapTable.h"
+#include "Sh.h"
 #include "Unit.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
@@ -21,7 +22,6 @@
 #include "EmitterQuery.h"
 #include "EmitterMapText.h"
 #include "EmitterCore.h"
-#include "Sh.h"
 #include "LModule.h"
 
 #include "Vec.h"

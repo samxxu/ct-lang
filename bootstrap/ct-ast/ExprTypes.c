@@ -410,6 +410,18 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
         i++;
     }
     designated = (((i < (n - 1)) && (raw[i] == '.')) ? 1 : 0);
+    if (((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)) || _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl)) {
+        int only_zero = 1;
+        for (k = 1; k < (n - 1); k++) {
+            if (((!frontend_parse_bplus_space(raw[k])) && (raw[k] != '0'))) {
+                only_zero = 0;
+                break;
+            }
+        }
+        if ((!only_zero)) {
+            return tool_diag_ct_sem_error(line, col, "a handle cannot be initialized by a brace list; use its constructor or `{0}`", _self->sup->mem->path);
+        }
+    }
     pos = 0;
     i = 1;
     while (i < (n - 1)) {

@@ -177,6 +177,7 @@ int frontend_module_c_manifest_boundary(const char *);
 int frontend_module_ct_append_flags(char * *, int *, int, const char *);
 int frontend_module_ct_cmd_raw(char * *, int *, const char *);
 int frontend_module_ct_cmd_token(char * *, int *, const char *);
+int frontend_module_ct_cmd_flags(char * *, int *, const char *);
 int frontend_module_ct_ensure_dir(const char *);
 int frontend_module_ct_norm_path(const char *, char * *);
 int frontend_module_ct_pkg_key(const char *, const char *, const char * *);
@@ -276,6 +277,43 @@ int frontend_module_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
         return (-1);
     }
     return tool_sh_ct_text_quote(cmd, cap, tok);
+}
+int frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
+    const char * p;
+    const char * start;
+    char tok[1024];
+    int n;
+    if (((!flags) || (!flags[0]))) {
+        return 0;
+    }
+    p = flags;
+    while ((*p)) {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+            p++;
+        }
+        if ((!(*p))) {
+            break;
+        }
+        start = p;
+        while ((((((*p) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r'))) {
+            p++;
+        }
+        n = (int)((p - start));
+        if (n >= (int)(sizeof(tok))) {
+            fprintf(stderr, "ctc: compiler flags contain a token that is too long\n");
+            return (-2);
+        }
+        memcpy(tok, start, (size_t)(n));
+        tok[n] = 0;
+        if (strpbrk(tok, ";|&$`<>\\\"'") != 0) {
+            fprintf(stderr, "ctc: compiler flags contain a shell metacharacter\n");
+            return (-2);
+        }
+        if (frontend_module_ct_cmd_token(cmd, cap, tok) != 0) {
+            return (-1);
+        }
+    }
+    return 0;
 }
 int frontend_module_ct_ensure_dir(const char * path) {
     struct stat st;

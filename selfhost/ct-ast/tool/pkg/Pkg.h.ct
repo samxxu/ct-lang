@@ -101,6 +101,7 @@ trait PkgOps {
     int  git_name(const char *spec, char *name, size_t cap);
     int  git_avail(void);
     int  sh_quote(const char *s, char **out, int *cap);
+    int  sh_quote_flags(const char *s, char **out, int *cap);
     int  git_run(const char *cmd, const char *outfile);
     int  read_line_of(const char *path, char **buf, int *cap);
     int  git_pick_tag(const char *cache, const char *range, char *tag, size_t tcap);
@@ -1432,7 +1433,17 @@ impl PkgOps for Pkg {
             s = sha_join(src, e->d_name);
             t = sha_join(dst, e->d_name);
             if (!s || !t) { free(s); free(t); rc = -1; break; }
-            if (stat(s, &st) != 0) { free(s); free(t); rc = -1; break; }
+            /* F12 / SEC-10: `stat` follows a link, which is how a package
+               shipped `.ssh/id_rsa` into the store. `lstat` sees the link
+               itself, and a package tree is refused rather than followed. */
+            if (lstat(s, &st) != 0) { free(s); free(t); rc = -1; break; }
+            if (S_ISLNK(st.st_mode)) {
+                fprintf(stderr, "ctc: package file '%s' is a symbolic link; package trees may not carry links\n", s);
+                free(s);
+                free(t);
+                rc = -1;
+                break;
+            }
             if (S_ISDIR(st.st_mode)) {
                 if (self->copy_tree(s, t) != 0) { free(s); free(t); rc = -1; break; }
             } else if (S_ISREG(st.st_mode)) {
@@ -1585,6 +1596,37 @@ impl PkgOps for Pkg {
         if (*out == 0 && self->text_grow(out, cap, 1) != 0) return -1;
         (*out)[0] = 0;
         return self->text_quote(out, cap, s);
+    }
+
+    /* F03 / SEC-02: `cflags` / `ldflags` come from package metadata, so they
+       are split on whitespace and each token is single-quoted before it
+       reaches a printed command. A metacharacter is refused (-2) rather than
+       quoted around: the printed `ct build` line must not read as a legal
+       command when the manifest tried to add one. */
+    int sh_quote_flags(const char *s, char **out, int *cap)
+    {
+        const char *p;
+        const char *start;
+        char tok[1024];
+        int n;
+        if (*out == 0 && self->text_grow(out, cap, 1) != 0) return -1;
+        (*out)[0] = 0;
+        if (!s) return 0;
+        p = s;
+        while (*p) {
+            while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+            if (!*p) break;
+            start = p;
+            while (*p && *p != ' ' && *p != '\t' && *p != '\n' && *p != '\r') p++;
+            n = (int)(p - start);
+            if (n >= (int)sizeof tok) return -1;
+            memcpy(tok, start, (size_t)n);
+            tok[n] = 0;
+            if (strpbrk(tok, ";|&$`<>\\\"'") != 0) return -2;
+            if ((*out)[0] && self->text_cat(out, cap, " ") != 0) return -1;
+            if (self->text_quote(out, cap, tok) != 0) return -1;
+        }
+        return 0;
     }
 
     /* The one subprocess call site. CI-9: a network fetch must not hang the
@@ -1833,6 +1875,9 @@ impl PkgOps for Pkg {
         commit = 0;
         commitcap = 0;
         if (self->giterr != 0) self->giterr[0] = 0;
+        /* F07 / SEC-11: validate before the URL is quoted into a git argv; an
+           option-shaped or scp-like URL never reaches the command line. */
+        if (pkg_url_validate(url) != 0) return -1;
         if (self->scrub(url, &surl, &surlcap) != 0) return -1;
 
         deps.spec = 0;
@@ -1975,7 +2020,7 @@ impl PkgOps for Pkg {
         if (fresh) {
             if (self->text_begin(&cmd, &cmdcap) != 0
                 || pkg_text_printf(self, &cmd, &cmdcap,
-                                   "git clone --quiet %s %s", q1, q2) != 0)
+                                   "git clone --quiet -- %s %s", q1, q2) != 0)
                 return -1;
             if (self->git_run(cmd, NULL) != 0) {
                 fprintf(stderr, "ctc: git clone of '%s' failed\n", surl);
@@ -2917,17 +2962,29 @@ impl PkgOps for Pkg {
         }
         if (rc != 0) return 1;
 
+        /* F03 / SEC-02: quote the package flags before anything is printed, so
+           a refusal never leaves half a command on stdout. */
+        if (allcf != 0 && allcf[0]) {
+            rc = self->sh_quote_flags(allcf, &qcf, &qcfcap);
+            if (rc == -2) {
+                fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
+                return 1;
+            }
+            if (rc != 0) return 1;
+        }
+        if (alldf != 0 && alldf[0]) {
+            rc = self->sh_quote_flags(alldf, &qlf, &qlfcap);
+            if (rc == -2) {
+                fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
+                return 1;
+            }
+            if (rc != 0) return 1;
+        }
         printf("%s build", prog);
         /* v2 lock: `ct build` adds the lock roots itself, and printing them
            again collides with the dev-override root (SH-83). */
-        if (allcf != 0 && allcf[0]) {
-            if (self->sh_quote(allcf, &qcf, &qcfcap) != 0) return 1;
-            printf(" --cflags %s", qcf);
-        }
-        if (alldf != 0 && alldf[0]) {
-            if (self->sh_quote(alldf, &qlf, &qlfcap) != 0) return 1;
-            printf(" --ldflags %s", qlf);
-        }
+        if (qcf != 0 && qcf[0]) printf(" --cflags %s", qcf);
+        if (qlf != 0 && qlf[0]) printf(" --ldflags %s", qlf);
         d = opendir(".");
         if (d) {
             for (;;) {
@@ -3361,10 +3418,35 @@ static char *pkg_store_root(void)
     return pkg_pathf(&g_pkg, "%s/.ct", home);
 }
 
+/* F04 / SEC-05: a version is one path component under the store. It comes
+   from package metadata, so it is restricted to [A-Za-z0-9._+-] and may not
+   spell `.` or `..`; anything else is refused before a path is built, which
+   keeps every write inside the store slot. */
+static int pkg_version_component_ok(const char *v)
+{
+    const char *p;
+
+    if (!v || !v[0]) return 0;
+    if (strcmp(v, ".") == 0 || strcmp(v, "..") == 0) return 0;
+    for (p = v; *p; p++) {
+        if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')
+            || (*p >= '0' && *p <= '9')
+            || *p == '.' || *p == '_' || *p == '+' || *p == '-')
+            continue;
+        return 0;
+    }
+    return 1;
+}
+
 static char *pkg_store_dir(const char *publisher, const char *name, const char *ver)
 {
     char *root;
 
+    if (!pkg_version_component_ok(ver)) {
+        fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n",
+                ver ? ver : "");
+        return (char *)0;
+    }
     root = pkg_store_root();
     if (!root) return (char *)0;
     return pkg_pathf(&g_pkg, "%s/pkg/%s/%s/%s", root, publisher, name, ver);
@@ -3375,6 +3457,11 @@ static char *pkg_store_pkgdir(const char *full, const char *ver)
 {
     char *root;
 
+    if (!pkg_version_component_ok(ver)) {
+        fprintf(stderr, "ctc: invalid package version '%s': only [A-Za-z0-9._+-] is allowed\n",
+                ver ? ver : "");
+        return (char *)0;
+    }
     root = pkg_store_root();
     if (!root) return (char *)0;
     return pkg_pathf(&g_pkg, "%s/pkg/%s/%s", root, full, ver);
@@ -3621,6 +3708,83 @@ static int index_row_parse(char *line, char *tok[8])
    passes the row name, `ct get` passes the requested spec (differences.md D3).
    Returns 0 (legal), 1 (five-field legacy) or 2 (bad); the last two fill
    `kind` and `msg` with the same diagnostic verify prints. */
+/* F07 / SEC-11+SEC-12 (O4): a git URL is validated before it can reach an
+   argv. Only explicit `https`, `ssh` and `file` schemes are accepted, plus
+   absolute local paths; `http`/`git` need CT_ALLOW_INSECURE_GIT=1. A leading
+   `-` (option-shaped), whitespace/control bytes and scp-like `user@host:path`
+   are refused, with the ssh:// spelling suggested instead. */
+static int pkg_url_msg(const char *url, char **msg, int *msgcap)
+{
+    const char *p;
+    const char *sep;
+    const char *insecure;
+    size_t slen;
+    int allow_insecure;
+
+    if (!url || !url[0]) {
+        pkg_text_setf(&g_pkg, msg, msgcap, "the url is empty");
+        return -1;
+    }
+    if (url[0] == '-') {
+        pkg_text_setf(&g_pkg, msg, msgcap,
+                      "url '%s' starts with '-'; a url is never an option", url);
+        return -1;
+    }
+    for (p = url; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c <= 0x20 || c == 0x7f) {
+            pkg_text_setf(&g_pkg, msg, msgcap,
+                          "url '%s' contains whitespace or a control character", url);
+            return -1;
+        }
+    }
+    sep = strstr(url, "://");
+    if (!sep) {
+        if (strchr(url, ':') != NULL) {
+            pkg_text_setf(&g_pkg, msg, msgcap,
+                          "url '%s' is scp-like; use ssh://<user>@<host>/<path>", url);
+            return -1;
+        }
+        /* A local path (absolute or relative) is allowed: `../git/hello.git`
+           is how the fixtures and local registries spell a bare repository.
+           Option-shaped values were refused above. */
+        return 0;
+    }
+    slen = (size_t)(sep - url);
+    insecure = getenv("CT_ALLOW_INSECURE_GIT");
+    allow_insecure = insecure != NULL && insecure[0] != 0 && strcmp(insecure, "0") != 0;
+    if ((slen == 5 && strncmp(url, "https", 5) == 0)
+        || (slen == 3 && strncmp(url, "ssh", 3) == 0)
+        || (slen == 4 && strncmp(url, "file", 4) == 0))
+        return 0;
+    if ((slen == 4 && strncmp(url, "http", 4) == 0)
+        || (slen == 3 && strncmp(url, "git", 3) == 0)) {
+        if (allow_insecure) return 0;
+        pkg_text_setf(&g_pkg, msg, msgcap,
+                      "scheme '%.*s' needs CT_ALLOW_INSECURE_GIT=1; prefer https:// or ssh://",
+                      (int)slen, url);
+        return -1;
+    }
+    pkg_text_setf(&g_pkg, msg, msgcap,
+                  "scheme '%.*s' is not allowed; use https://, ssh:// or file://",
+                  (int)slen, url);
+    return -1;
+}
+
+static int pkg_url_validate(const char *url)
+{
+    char *msg;
+    int msgcap;
+
+    msg = 0;
+    msgcap = 0;
+    if (pkg_url_msg(url, &msg, &msgcap) != 0) {
+        fprintf(stderr, "ctc: %s\n", msg);
+        return -1;
+    }
+    return 0;
+}
+
 static int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
                            const char **kind, char **msg, int *msgcap)
 {
@@ -3660,6 +3824,10 @@ static int index_row_check(char *tok[8], int ntok, const char *legacy_spec,
     if (!sha_hex_ok(tok[5])) {
         *kind = "digest";
         pkg_text_setf(&g_pkg, msg, msgcap, "index digest must be sha256:<64 lowercase hex>");
+        return 2;
+    }
+    if (pkg_url_msg(tok[3], msg, msgcap) != 0) {
+        *kind = "url";
         return 2;
     }
     return 0;

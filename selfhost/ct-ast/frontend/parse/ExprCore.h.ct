@@ -28,6 +28,9 @@ pub trait ExprOps {
     int  container_index_check(int base);
 
     int  parse_expr(void);
+    /* F10 / SEC-07: the unguarded body; `parse_expr` wraps it with the depth
+       cap, and recursive forms call `parse_expr` so every level counts. */
+    int  parse_expr_inner(void);
 
     /* LANG-32 S2 (D-035 D2): rewrite a template carrier (`N_BLOCK` marked with
        `__ct_template_print`) into the statement block that prints each literal
@@ -474,6 +477,12 @@ pub struct Expr {
        spelling. The sugar is a complete type and cannot nest, so a nonzero
        depth makes the second `(` the existing nested-function-pointer error. */
     int  functor_depth;
+    /* F10 / SEC-07: current expression nesting depth. `parse_expr` increments
+       before the precedence chain and decrements after it, so a pathological
+       input (`((((...1...))))`) ends in a diagnostic instead of a stack
+       overflow. 1024 is the measured stack bound: 1000 levels build, 2000
+       overflow, so the guard has to fire before the default stack does. */
+    int  depth;
     /* Phase 41: the type just read used the contextual `atomic` modifier.
        Contexts that cannot hold an atomic value (return type, typedef) reset
        this before parse_type and reject it afterwards. */

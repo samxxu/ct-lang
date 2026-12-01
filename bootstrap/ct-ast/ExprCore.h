@@ -165,6 +165,7 @@ struct tool_driver_Driver;
 struct frontend_parse_ExprOps_vtbl {
     int (*container_index_check)(void *, int);
     int (*parse_expr)(void *);
+    int (*parse_expr_inner)(void *);
     int (*template_expand)(void *, int);
     int (*into_tail)(void *, int, int);
     int (*into_block)(void *, int, const char *, int, int);
@@ -396,6 +397,7 @@ struct frontend_parse_Expr {
     const char * fnptr_dims;
     int fnptr_state;
     int functor_depth;
+    int depth;
     int saw_atomic;
     int saw_trait;
     const char * decl_prefix;

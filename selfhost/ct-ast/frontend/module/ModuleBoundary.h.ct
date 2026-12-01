@@ -39,6 +39,7 @@ pub int c_manifest_boundary(const char *dir);
 pub int ct_append_flags(char **buf, int *cap, int init, const char *val);
 pub int ct_cmd_raw(char **cmd, int *cap, const char *frag);
 pub int ct_cmd_token(char **cmd, int *cap, const char *tok);
+pub int ct_cmd_flags(char **cmd, int *cap, const char *flags);
 pub int ct_ensure_dir(const char *path);
 /* S1a-0 C2l: both paths are run-scoped blocks (see `ct_scratch_fmt`). */
 pub int ct_norm_path(const char *in, char **out);
@@ -120,6 +121,41 @@ int ct_cmd_token(char **cmd, int *cap, const char *tok)
         && tool::sh::ct_text_cat(cmd, cap, " ") != 0)
         return -1;
     return tool::sh::ct_text_quote(cmd, cap, tok);
+}
+
+/* F03 / SEC-02: a `--cflags` / `--ldflags` value is untrusted text (it may come
+   from a package manifest). Split it on whitespace and single-quote every
+   token, so the assembled cc line cannot gain new shell structure. A token
+   that still carries a metacharacter is refused with a pinned diagnostic
+   instead of being quoted around: `'-O1; touch /tmp/x'` would hand cc a
+   nonsense option while looking like a legitimate flag. */
+int ct_cmd_flags(char **cmd, int *cap, const char *flags)
+{
+    const char *p;
+    const char *start;
+    char tok[1024];
+    int n;
+    if (!flags || !flags[0]) return 0;
+    p = flags;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (!*p) break;
+        start = p;
+        while (*p && *p != ' ' && *p != '\t' && *p != '\n' && *p != '\r') p++;
+        n = (int)(p - start);
+        if (n >= (int)sizeof tok) {
+            fprintf(stderr, "ctc: compiler flags contain a token that is too long\n");
+            return -2;
+        }
+        memcpy(tok, start, (size_t)n);
+        tok[n] = 0;
+        if (strpbrk(tok, ";|&$`<>\\\"'") != 0) {
+            fprintf(stderr, "ctc: compiler flags contain a shell metacharacter\n");
+            return -2;
+        }
+        if (ct_cmd_token(cmd, cap, tok) != 0) return -1;
+    }
+    return 0;
 }
 
 /* The intermediate directory in the default form: created on demand, so a

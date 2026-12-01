@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "Module.shim.h"
+
 import backend::emit::Emitter;
 import backend::tir::TBuilder;
 import backend::tir::TGraph;
@@ -3812,6 +3813,10 @@ impl ModuleOps for Module {
         self->mem->leak_impl = 0;
         self->mem->ret_owned = 0;
         self->sym->ntype = 0;
+        /* F11 / SEC-08: type and struct rows are reused per unit, so their
+           name indexes are dropped with them. */
+        self->sym->tindex_drop();
+        self->sym->sindex_drop();
         self->sym->ntraits = 0;
         self->sym->nstructs = 0;
         self->sym->nstruct_inst = 0;
@@ -4573,7 +4578,14 @@ impl ModuleOps for Module {
             if (backend::emit::ct_emit_no_write()) return 0;
             /* The old shape, unchanged: print the suggested line, run nothing.
                The target C standard (Phase 6.4) is the only option it carries. */
-            printf("cc %s", self->std_flag);
+            /* F13 / SEC-13: the printed line is composed with the same token
+               quoter as the executed one, so a directory name containing `;`,
+               `$()` or a space cannot spell a second command when the line is
+               copied into a shell. */
+            if (tool::sh::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) return 1;
+            if (ct_cmd_token(&cmd, &cmdcap, "cc") != 0
+                || ct_cmd_raw(&cmd, &cmdcap, self->std_flag) != 0)
+                goto cmd_too_long;
             /* A shim header is included by base name, so its directory becomes
                an include root; one root is printed once even for several
                mappings. */
@@ -4600,40 +4612,57 @@ impl ModuleOps for Module {
                     if (self->units[i].is_map && self->units[i].has_shim
                         && strcmp(self->units[i].shim_dir, mdir) == 0)
                         dupd = 1;
-                if (!dupd) printf(" -I %s", mdir);
+                if (!dupd && (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
+                              || ct_cmd_token(&cmd, &cmdcap, mdir) != 0))
+                    goto cmd_too_long;
             }
             /* A shim source may include a generated type header, so the output
                directory is an include root too. It goes after every shim root:
                a generated `<Type>.h` must never shadow a same-named system
                header that a shim directory carries. */
-            printf(" -I %s", self->outdir);
+            if (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
+                || ct_cmd_token(&cmd, &cmdcap, self->outdir) != 0)
+                goto cmd_too_long;
             for (u = 0; u < self->nunits; u++) {
                 int bs;
+                char *src;
                 if (self->units[u].is_map) continue;
                 bs = self->builtin_slot(u);
                 if (bs >= 0 && !self->builtin_live[bs]) continue;
-                printf(" %s/%s.c", self->outdir, self->units[u].base);
+                src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
+                                               self->units[u].base);
+                if (!src || ct_cmd_token(&cmd, &cmdcap, src) != 0)
+                    goto cmd_too_long;
             }
             /* The shim implementation is part of the program, not an artefact:
                it is compiled straight from its source next to the mapping unit. */
             for (u = 0; u < self->nunits; u++) {
                 if (!self->units[u].is_map || !self->units[u].shim_c) continue;
-                printf(" %s", self->units[u].shim_c);
+                if (ct_cmd_token(&cmd, &cmdcap, self->units[u].shim_c) != 0)
+                    goto cmd_too_long;
             }
-            printf(" -o a.out\n");
+            if (ct_cmd_token(&cmd, &cmdcap, "-o") != 0
+                || ct_cmd_token(&cmd, &cmdcap, "a.out") != 0)
+                goto cmd_too_long;
+            printf("%s\n", cmd);
+            tool::sh::ct_text_free(&cmd, &cmdcap);
             return 0;
         }
         /* The default form (D17-9): compose the line, print it, run it. Every
-           path is single-quoted; --cflags / --ldflags are pass-through and go
-           in verbatim. */
+           path is single-quoted; F03 / SEC-02 tokenizes --cflags / --ldflags
+           and quotes each token, so a flag value can never add shell
+           structure (the package `ct install` prints are one source of them). */
         ccpath = self->cc;
         if (!ccpath) ccpath = getenv("CC");
         if (!ccpath || !ccpath[0]) ccpath = "cc";
         if (tool::sh::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) return 1;
         if (ct_cmd_token(&cmd, &cmdcap, ccpath) != 0
-            || ct_cmd_raw(&cmd, &cmdcap, self->std_flag) != 0
-            || ct_cmd_raw(&cmd, &cmdcap, self->cflags) != 0)
+            || ct_cmd_raw(&cmd, &cmdcap, self->std_flag) != 0)
             goto cmd_too_long;
+        if (ct_cmd_flags(&cmd, &cmdcap, self->cflags) != 0) {
+            tool::sh::ct_text_free(&cmd, &cmdcap);
+            return 2;
+        }
         for (u = 0; u < self->nunits; u++) {
             int dupd = 0;
             int bs;
@@ -4680,8 +4709,11 @@ impl ModuleOps for Module {
             if (ct_cmd_token(&cmd, &cmdcap, self->units[u].shim_c) != 0)
                 goto cmd_too_long;
         }
-        if (ct_cmd_raw(&cmd, &cmdcap, self->ldflags) != 0
-            || ct_cmd_token(&cmd, &cmdcap, "-o") != 0
+        if (ct_cmd_flags(&cmd, &cmdcap, self->ldflags) != 0) {
+            tool::sh::ct_text_free(&cmd, &cmdcap);
+            return 2;
+        }
+        if (ct_cmd_token(&cmd, &cmdcap, "-o") != 0
             || ct_cmd_token(&cmd, &cmdcap, self->exe) != 0)
             goto cmd_too_long;
         printf("%s\n", cmd);

@@ -513,9 +513,9 @@ static int backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u
     _self->failcol = 0;
     _self->gprefix = _self->units[u].nsprefix;
     path = tool_sh_ct_scratch_fmt("%s/%s.c", (*_self->outdir), _self->units[u].base);
-    f = fopen(path, "w");
+    f = tool_sh_ct_product_open(path, "w");
     if ((!f)) {
-        return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the output file");
+        return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the output file (a symbolic link or non-regular file is in the way)");
     }
     _self->out = f;
     _self->path = _self->units[u].path;

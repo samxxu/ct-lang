@@ -2374,7 +2374,26 @@ impl ExprOps for Expr {
        the C compiler does the arithmetic (D-6). A lone name is the caller's
        business -- a `case` label accepts one (a macro or a global), while an
        enum initialiser only accepts a declared constant or a macro. */
+    /* F10 / SEC-07: every recursive expression form (parentheses, calls,
+       subscripts, casts) re-enters through the wrapper, so the cap covers the
+       whole grammar rather than one production. */
     int parse_expr(void)
+    {
+        int e;
+
+        /* The cap is the measured stack bound, not a round number: 1000 levels
+           compile, ~2000 overflow the default stack, so 1024 refuses first
+           while keeping the corpus (max 512) and the documented 1000-level
+           case legal. */
+        if (self->depth >= 1024)
+            return self->sup->fail("expression nesting is too deep");
+        self->depth++;
+        e = self->parse_expr_inner();
+        self->depth--;
+        return e;
+    }
+
+    int parse_expr_inner(void)
     {
         int left, right, inner, n, c;
         int into_allow;

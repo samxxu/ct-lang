@@ -36,6 +36,8 @@ pub trait CacheOps {
     int  paths(const char *outc, char **dir, char **kf);
     int  hit(const char *outc, const char *key, int need_h);
     void store(const char *outc, const char *key);
+    /* F08 / SEC-03: FNV-1a over the product bytes; 0 means "not readable". */
+    unsigned long file_digest(const char *path);
 }
 
 pub struct Cache {
@@ -159,6 +161,7 @@ impl CacheOps for Cache {
         char *kf = (char *)0;
         char *hp = (char *)0;
         char *buf = (char *)0;
+        unsigned long want_c, want_h;
         FILE *f;
         size_t n, kl, hl;
         int ok = 0;
@@ -166,25 +169,25 @@ impl CacheOps for Cache {
 
         if (self->paths(outc, &dir, &kf) != 0) goto done;
         kl = strlen(key);
-        buf = (char *)malloc(kl + 1);
+        /* The key file is `<key>\n<digest of .c>\n<digest of .h or 0>`; the
+           digests make a tampered product a miss even when the key matches. */
+        buf = (char *)malloc(kl + 64);
         if (!buf) goto done;
         f = fopen(kf, "r");
         if (!f) goto done;
-        n = fread(buf, 1, kl + 1, f);
+        n = fread(buf, 1, kl + 63, f);
         fclose(f);
-        if (n != kl || memcmp(buf, key, kl) != 0) goto done;
+        buf[n] = 0;
+        if (n <= kl || memcmp(buf, key, kl) != 0 || buf[kl] != '\n') goto done;
+        if (sscanf(buf + kl + 1, "%lu\n%lu", &want_c, &want_h) != 2) goto done;
+        if (self->file_digest(outc) != want_c) goto done;
         if (need_h) {
             if (tool::sh::ct_text_dup(outc, &hp) != 0) goto done;
             hl = strlen(hp);
             if (hl < 3 || hp[hl - 1] != 'c' || hp[hl - 2] != '.') goto done;
             hp[hl - 1] = 'h';
-            f = fopen(hp, "rb");
-            if (!f) goto done;
-            fclose(f);
+            if (self->file_digest(hp) != want_h) goto done;
         }
-        f = fopen(outc, "rb");
-        if (!f) goto done;
-        fclose(f);
         ok = 1;
 done:
         free(dir);
@@ -200,17 +203,53 @@ done:
     {
         char *dir = (char *)0;
         char *kf = (char *)0;
+        char *hp = (char *)0;
+        unsigned long dc, dh;
+        size_t hl;
         FILE *f;
         (void)self;
         if (self->paths(outc, &dir, &kf) != 0) return;
+        dc = self->file_digest(outc);
+        dh = 0;
+        if (tool::sh::ct_text_dup(outc, &hp) == 0) {
+            hl = strlen(hp);
+            if (hl >= 3 && hp[hl - 1] == 'c' && hp[hl - 2] == '.') {
+                hp[hl - 1] = 'h';
+                dh = self->file_digest(hp);
+            }
+        }
         mkdir(dir, 0755);            /* EEXIST on a warm cache is the normal case */
         f = fopen(kf, "w");
         if (f) {
-            fprintf(f, "%s", key);   /* no newline: `hit` compares byte for byte */
+            fprintf(f, "%s\n%lu\n%lu", key, dc, dh);
             fclose(f);
         }
+        free(hp);
         free(dir);
         free(kf);
+    }
+
+    /* F08 / SEC-03: the digest `store` records and `hit` re-checks. A product
+       rewritten behind the cache's back no longer matches, so the next build
+       regenerates it instead of reusing the tampered bytes. */
+    unsigned long file_digest(const char *path)
+    {
+        unsigned char b[4096];
+        unsigned long h;
+        size_t n, i;
+        FILE *f;
+
+        h = 2166136261UL;
+        f = fopen(path, "rb");
+        if (!f) return 0;
+        while ((n = fread(b, 1, sizeof b, f)) > 0) {
+            for (i = 0; i < n; i++) {
+                h ^= (unsigned long)b[i];
+                h = (h * 16777619UL) & 0xffffffffUL;
+            }
+        }
+        fclose(f);
+        return h ? h : 1;
     }
 }
 

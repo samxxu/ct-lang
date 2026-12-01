@@ -166,6 +166,7 @@ struct Vec_char_p Vec_char_p_from(char * * items, int n) {
     struct Vec_char_p v;
     void * raw;
     char * * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -178,13 +179,20 @@ struct Vec_char_p Vec_char_p_from(char * * items, int n) {
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_char_p__elem_retain((&nd[i]));
     }
@@ -239,6 +247,9 @@ void Vec_char_p_set(void *self, int i, char * v) {
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -257,7 +268,7 @@ void Vec_char_p_set(void *self, int i, char * v) {
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -266,7 +277,7 @@ void Vec_char_p_set(void *self, int i, char * v) {
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_char_p__elem_retain((&v));
@@ -291,7 +302,7 @@ int Vec_char_p_push(void *self, char * v) {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }
@@ -372,6 +383,7 @@ struct Vec_int Vec_int_from(int * items, int n) {
     struct Vec_int v;
     void * raw;
     int * nd;
+    size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
     if (v.h == 0) {
@@ -384,13 +396,20 @@ struct Vec_int Vec_int_from(int * items, int n) {
     if (((items == 0) || (n <= 0))) {
         return v;
     }
-    raw = malloc((size_t)((n * (int)(sizeof(items[0])))));
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+        abort();
+    }
+    if ((size_t)(n) > ((size_t)(1) << 30)) {
+        abort();
+    }
+    bytes = ((size_t)(n) * sizeof(items[0]));
+    raw = malloc(bytes);
     if (raw == 0) {
         abort();
     }
     nd = raw;
     v.h->data = nd;
-    memcpy(v.h->data, items, (size_t)((n * (int)(sizeof(items[0])))));
+    memcpy(v.h->data, items, bytes);
     for (i = 0; i < n; i++) {
         Vec_int__elem_retain((&nd[i]));
     }
@@ -445,6 +464,9 @@ void Vec_int_set(void *self, int i, int v) {
     if (i < 0) {
         abort();
     }
+    if (i > 1073741823) {
+        abort();
+    }
     if (_self->h == 0) {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
         if (_self->h == 0) {
@@ -463,7 +485,7 @@ void Vec_int_set(void *self, int i, int v) {
         while (nc <= i) {
             nc = (nc * 2);
         }
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             abort();
         }
@@ -472,7 +494,7 @@ void Vec_int_set(void *self, int i, int v) {
     }
     d = _self->h->data;
     if (i >= _self->h->len) {
-        memset((&d[_self->h->len]), 0, (size_t)((((i + 1) - _self->h->len) * (int)(sizeof(v)))));
+        memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
     Vec_int__elem_retain((&v));
@@ -497,7 +519,7 @@ int Vec_int_push(void *self, int v) {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
-        raw = realloc(_self->h->data, (size_t)((nc * (int)(sizeof(v)))));
+        raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
         if (raw == 0) {
             return 0;
         }

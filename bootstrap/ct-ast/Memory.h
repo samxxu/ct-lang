@@ -6,6 +6,7 @@
    Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "Symbols.h"
@@ -177,6 +178,7 @@ struct backend_mem_MemoryOps_vtbl {
     int (*leak_return)(void *, int, int, int);
     int (*leak_delete)(void *, int);
     int (*warn_leak)(void *, int, int);
+    int (*own_reserve)(void *, int);
     int (*fail)(void *, const char *);
     const char * (*last_error)(void *);
     int (*in_layer_file)(void *, const char *);
@@ -197,7 +199,8 @@ struct backend_mem_Memory {
     int nowner;
     int own_kind[4096];
     int own_var[4096];
-    int own_base[256];
+    int * own_base;
+    int own_cap;
     int leak_active;
     int leak_frame;
     int leak_impl;
