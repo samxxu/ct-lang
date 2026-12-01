@@ -36,7 +36,7 @@ workflow 未固定校验和；依赖上游/镜像完整性。
 ## 处置
 
 - 已实现（2026-12-01）：`ci.yml` 钉 FreeRTOS V11.1.0 与 Renode 1.17.0 的 sha256，下载后 `sha256sum -c -`，缺失/篡改即红；两个值已用实际归档核对（`0e21928…`、`27cf1e…`）。
-- 提交 `48a5a2f7`；`bash selfhost/check-all.sh` 的 workflow 静态检查与 `test/docs/check-docs.py` 绿。
+- 提交 `48a5a2f7`；两个 SHA-256 已由实际归档复核，`test/docs/check-docs.py` 绿。GitHub Actions 的执行需在远端 runner 验证（本地无 runner）。
 
 ## 关联
 
