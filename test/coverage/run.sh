@@ -31,7 +31,7 @@ CC=${CC:-cc}
 GCOV=${GCOV:-gcov}
 out=${COVERAGE_OUT:-$root/.temp/coverage}
 work=$(mktemp -d "${CT_SHORT_TMP:-/tmp}/ctcov.XXXXXX") || exit 1
-cflags="-Wall -Wextra -std=c99"
+cflags="-Wall -Wextra -std=c99 -D_DEFAULT_SOURCE"
 
 rm -rf "$work"
 mkdir -p "$work" "$out/gcov" || exit 1
