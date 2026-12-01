@@ -2,11 +2,16 @@
 
 > 中文 · [English](memory-guide.en.md)
 
-> **新代码先读**：[guide-for-c-programmers.md](guide-for-c-programmers.md)（v0.84 句柄层：
+> **新代码先读**：[guide-for-c-programmers.md](guide-for-c-programmers.md)（v1.2 句柄层：
 > `String` / `Str` / `Box<T>` / `Vec<T>` / ADT）。本文保留 `own` / `borrow` / `Drop` 的
 > 指针层模型，主要面向逃生层、旧代码与自定义分配器。
 >
-> **v1.2 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，零分配、不经过 `cstr()`）；读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项属句柄层与语法层，本文仍只讲 `own` / `borrow` / `Drop` 的指针层。
+> **v1.2 新特性入口（不改变本文定位）**：新代码的输出用 `Str` / `String` 的 `print` / `println`（[§4.78](language-spec.md)，零分配、不经过 `cstr()`；receiver 就是 C 格式串，只用于常量格式串，不可信文本改用 `write()` / `puts()`）；读用户 struct 用常量键折叠 `p["x"]` → `p.x`（I1，[§4.79](language-spec.md)）；接口值下标用 `s[k]` / `s[k] = v`（I2，[§4.80](language-spec.md)）。这三项属句柄层与语法层，本文仍只讲 `own` / `borrow` / `Drop` 的指针层。
+>
+> **代码形态**：本文示例是 `own` / `borrow` / `Drop` 的指针层代码。完整 shim 形态见
+> [bindings-and-patterns §2](bindings-and-patterns.md#2-可变参数-c-函数三个-curl_setopt_-shim)；本文只在 §2 首次出现处保留
+> `#include <stdlib.h>`，其余片段省略 C 头，按 `ct build --c-boundary=allow`（或包内
+> `c-boundary = allow`）补齐。strict 边界的规范定义见 [§4.66](language-spec.md)。
 >
 > **适用版本**：当前主线 **ct-ast**（`selfhost/ct-ast/main.ct`，版本号见 `ct -v`，不在此固定）。冻结的 L2 只作回归对照；
 > 凡两者行为不同的地方，下文单独标注。
@@ -52,7 +57,7 @@ Ct 已经替你做了两件最难的事：
 
 | 对象在哪 | 要不要你管 | 怎么做 |
 | --- | --- | --- |
-| **栈上** `Box b;` | 不用管 | 函数返回自动回收；持有堆资源时靠 `Drop` |
+| **栈上** `Box b;` | 内存随帧回收；堆资源要自己管 | `use Drop` 只生成 `drop`，**不会自动调用**；持有堆资源时用 `own`（块尾 AutoDrop）或手动释放 |
 | **静态 / 全局** `static Box b;` | 不用管 | 整个程序生命周期，从不释放 |
 | **堆上，你独占** | 要 | **`own`**（作用域兜底）或 **`delete`**（提前释放） |
 | **借来的** | **绝不要** | 什么都不做 |
@@ -60,6 +65,8 @@ Ct 已经替你做了两件最难的事：
 第三行才是要花心思的地方，下面全部围绕它。
 
 ## 2. 场景一：独占的堆对象 → 用 `own`
+
+> 本节保留一次 `#include <stdlib.h>`，作为本文 C 边界的基准写法；后文不再重复。
 
 ```ct
 #include <stdlib.h>
@@ -81,7 +88,8 @@ int main(void)
 ```
 
 - **多个 `own` 按声明逆序释放**：先建的依赖后建的，顺序正确。
-- **`own` 只接受 `malloc` / `calloc` 初始化**（见 §6 的工厂例外）。
+- **`own` 接受 `malloc` / `calloc`，或返回该 `struct X *` 的工厂调用**；三者都生成同一套
+  AutoDrop（`Drop` + `free` + 置空），见 §7.2。
 
 > **出口释放的现状**（v0.16.0 起，[SH-33](../issues/selfhost/sh33-autodrop-return-no-inject.md) 已修）：
 > AutoDrop 在作用域闭合 `}` 与**每个 `return` 之前**都注入释放，并**同时置空**：
@@ -90,7 +98,10 @@ int main(void)
 > int f(void) {
 >     own Box *b = malloc(sizeof(struct Box));
 >     b->n = 1;
->     return b->n;          /* 生成物：if (b) { Box_Drop_drop(b); free(b); b = 0; }  return b->n; */
+>     /* 生成物：int __ct_ret = b->n;
+>        if (b) { Box_Drop_drop(b); free(b); b = 0; }
+>        return __ct_ret; */
+>     return b->n;
 > }
 > ```
 >
@@ -102,7 +113,7 @@ int main(void)
 | 约束 | 违反时的消息 |
 | --- | --- |
 | 必须是**结构体指针** | `struct 'int' does not use trait 'Drop'`（非结构体类型没有 `Drop` 实现） |
-| 必须由 `malloc` / `calloc` 初始化 | `'own' requires a malloc or calloc initialiser` |
+| 初始化器是 `malloc` / `calloc`，或返回该 `struct X *` 的工厂调用；`= 0` 空初始化也合法（不登记 AutoDrop） | `'own' requires a malloc, calloc or factory call returning 'struct X *'` |
 | 该 struct 必须 `use Drop` | — |
 | 只在**函数体内** | `'own' is only allowed inside a function body` |
 | 不支持数组形态 | `'own' does not support arrays` |
@@ -124,7 +135,7 @@ delete p;      /* → if (p) { Box_Drop_drop(p); free(p); p = 0; } */
 两个必须记住的行为：
 
 1. **`delete` 会置空**。之后 `p == 0`，不需要再手写 `p = 0;`；实参不是左值（如 `delete get();`）
-   时只释放、不赋值。
+   时生成物会**对实参求值三次**（判空、`drop`、`free`），有副作用就先把返回值存进变量再 `delete`。
 2. **`delete` 会取消 autodrop**，不会重复释放——所以 `own` + `delete` 混用是安全的
 
 **典型误用**：对借来的指针 `delete`（§5），或对 arena 指针 `delete`（§8）。
@@ -132,9 +143,10 @@ delete p;      /* → if (p) { Box_Drop_drop(p); free(p); p = 0; } */
 ## 4. 场景三：对象持有资源 → `Drop` 递归
 
 这是 Ct 消灭的最大痛点。以前要手写 `free(cfg->dev->buf->data); free(cfg->dev->buf); …`，
-漏一层就泄漏、多一层就 double free。
+漏一层就泄漏、多一层就 double free。C 声明沿用 §2 的 `#include <stdlib.h>`，本段不再重复。
 
 ```ct
+/* C 声明：同 §2 的 stdlib include */
 struct Buffer { char *data; } use Drop;
 struct Device { struct Buffer *buf; } use Drop;
 struct Config { struct Device *dev; } use Drop;
@@ -178,8 +190,8 @@ void render(struct Context *ctx)
 
 判断标准很简单：**你有没有为它调过 `malloc`？没有，就不是你的。**
 
-C 的语法不区分 own / borrow，Ct 目前也没有语法标记——所以这靠**约定**（`borrow` 提案见 §15）。
-建议在参数上标 `/* borrowed */`。
+C 的语法不区分 own / borrow；Ct 的参数注解可以写 `borrow`（§15 已落地），其余位置仍靠**约定**。
+不拥有的参数建议显式标 `borrow`，让编译器挡住「被写进全局 / 字段 / 容器」。
 
 ### 5.1 正确的心智模型：是「拥有者」，不是「引用计数」
 
@@ -216,16 +228,19 @@ void store(Request *r)
 int handle(void)
 {
     Request *r = malloc(sizeof(struct Request));
-    store(r);                       /* 传参 —— 不算逃逸 */
+    store(r);                       /* 传参本身不算逃逸 */
     delete r;                       /* ← 释放后 g_last 变悬垂指针 */
     return 0;
 }
 ```
 
-**编译器不会报警。** 逃逸判定只认 `q = p;` 和 `return p;` 两种形态，**传参不在其中**；
-而规范明确写了 `ct-ast does no cross-procedure reachability`——编译器不做跨过程分析，不知道 `store` 内部干了什么。
+**Ct 会报错，不再静默。** `ct build` 在调用点报 `E-MEM-001`，形如：
+`call to 'store': parameter 'r' is stored outside the call (write at line <N>); declare the parameter 'borrow'`。
+真要让参数逃逸，就在 `store` 的形参上显式写 `borrow` 并在契约里写清；否则编译器不允许被调函数
+把它写进全局 / 字段 / 容器。这条检查是**同一单元的一层摘要**（直接写 + 一跳调用传递）：
+跨单元、函数指针、以及更深的转手仍可能漏，所以生命周期契约仍要人来定。
 
-> **同层赋值能兜住，藏进被调函数就兜不住。**
+> **同层赋值会被逃逸判定收走；藏进被调函数现在会被 `E-MEM-001` 抓到一层，但更深的转手仍要契约兜底。**
 
 ### 5.3 长生命周期对象：先建好，只借用
 
@@ -286,7 +301,7 @@ Box *q = 0;
 
 | 形态 | 内存策略 | 工厂是否保留指针 | 调用方契约 |
 | --- | --- | --- | --- |
-| **移交型** | 按需分配，用完即弃 | 否 | `delete`（**不能 `own`**，见 7.2） |
+| **移交型** | 按需分配，用完即弃 | 否 | `own` 或 `delete`（见 7.2） |
 | **共享型** | 池化复用，长期持有 | 是 | **借用，绝不释放** |
 | **有界型** | 维持 N 个，超出照建，压力回落回收 | 是 | **借用，绝不释放** |
 
@@ -311,19 +326,17 @@ struct Conn *conn_open(const char *host)
 
 int main(void)
 {
-    struct Conn *c = conn_open("a.b.c");
+    own struct Conn *c = conn_open("a.b.c");
     /* … 用 … */
-    delete c;                    /* → if (c) { Conn_Drop_drop(c); free(c); } */
-    return 0;
+    return 0;                    /* 出口：Conn_Drop_drop(c) + free(c) + 置空 */
 }
 ```
 
-> ⚠️ **这里不能用 `own`**：`own Conn *c = conn_open(...)` 会直接报
-> `'own' requires a malloc or calloc initialiser`——初始化器必须是 `malloc` / `calloc` 调用，
-> 函数返回值不行。移交型工厂的调用方**只能 `delete`**。
-> 这条限制正是 `borrow` 提案里「`borrow` 的初始化器可以是任意表达式」的由来（§15）。
+> `own Conn *c = conn_open(...)` 现在**合法**：初始化器是返回 `struct Conn *` 的工厂调用，
+> 与 `malloc` / `calloc` 一样生成 AutoDrop。想提前释放就 `delete c;`。
+> 能 `own` 的前提仍是工厂语义——只有**移交型**工厂的返回值能接管；共享型 / 有界型一律只借不释放。
 
-规则：**工厂造、工厂交，之后工厂不再持有指针** → 它就是普通对象，由调用者 `delete`。
+规则：**工厂造、工厂交，之后工厂不再持有指针** → 它就是普通对象，由调用者 `own` 或 `delete`。
 
 ### 7.3 共享型工厂：调用方什么都不做
 
@@ -346,12 +359,12 @@ int main(void)
 
 两条铁律：
 
-- **移交型** → 调用方 `delete`
+- **移交型** → 调用方 `own` 或 `delete`
 - **共享型 / 有界型** → **什么都不做**，纯借用
 
-### 7.4 命名约定：`borrow` 落地前唯一的防错手段
+### 7.4 命名约定：返回类型没有 own / borrow 标记
 
-Ct 目前没有语法区分 own / borrow，所以**工厂的两类必须靠命名分开**：
+工厂返回值的类型上没有 own / borrow 标记，所以**工厂的两类必须靠命名分开**：
 
 | 移交（调用方释放） | 借用（绝不释放） |
 | --- | --- |
@@ -456,9 +469,10 @@ int handle(void)
 原理：bump 指针，一次加法完成分配；**从不逐个释放**，生命周期边界一到整块归零。
 「该不该删」在 arena 下不是被解决，而是**问题消失了**。
 
-> ⚠️ 现阶段的真实风险：`own` 硬性要求 `malloc` / `calloc` 初始化，所以 arena 对象**既不能 `own`
-> 也不能 `delete`**。`delete` 生成的代码就是 `free(p)`——对 arena 指针调用就是 free 一块从未
-> `malloc` 过的内存，**直接崩溃**。目前编译器识别不了「指针来自 arena」，只能靠命名区分。
+> ⚠️ 现阶段的真实风险：`own` 只接受 `malloc` / `calloc`，或返回该 `struct X *` 的工厂调用；
+> `arena_take` 返回 `void *`，两边都不满足，所以 arena 对象**既不能 `own` 也不能 `delete`**。
+> `delete` 生成的代码就是 `free(p)`——对 arena 指针调用就是 free 一块从未 `malloc` 过的内存，
+> **直接崩溃**。目前编译器识别不了「指针来自 arena」，只能靠命名区分。
 
 Arena 的两个局限，别过度使用：
 
@@ -472,7 +486,7 @@ Arena 的两个局限，别过度使用：
 ├─ 借来的（参数 / 全局 / 共享工厂 *_get）
 │   └────────────────────→ 什么都不做，绝不 delete
 ├─ 移交型工厂（*_open / *_create / *_make）
-│   └────────────────────→ delete（不能 own）
+│   └────────────────────→ own（块尾自动）或 delete
 └─ 我 malloc 的
     ├─ 生命周期有明确边界（一次请求 / 一帧 / 一个连接）？
     │   └─ 是 ───────────→ Arena（待官方库；现阶段用静态池或 own）
@@ -497,10 +511,10 @@ Arena 的两个局限，别过度使用：
 | `}` 不在行首 | 编译期报错 `auto-drop requires …` | 让 `}` 单独一行 |
 | `switch` 体内用 `own` | 编译期报错 | 挪到 switch 外，或改用 `delete` |
 | **`goto` 跳出作用域** | **不触发释放，静默泄漏** | 别用 `goto` 跨过 `own` 声明 |
-| **被调函数把指针存进全局** | **悬垂指针，无告警** | 别写这种函数；或调用方改用手动 `delete` |
+| **被调函数把指针存进全局** | 调用点报 `E-MEM-001`；对象仍会悬垂 | 形参标 `borrow` 并在契约里写清，或别写这种函数 |
 | 对借来的指针 `delete` | double free | 参数写 `borrow` |
 | 对共享工厂返回的对象 `delete` | double free / 破坏池 | 命名区分 `*_get` 与 `*_open` |
-| 对工厂返回值用 `own` | 编译期报错 `requires a malloc or calloc initialiser` | 用 `delete` |
+| 对**共享型**工厂返回值用 `own` | 作用域出口误释放共享对象（double free / 破坏池） | 命名区分移交与借用；共享型只借不 `own` |
 | **工厂缓存只进不出** | **内存单调增长，编译器查不出** | 有缓存就必须有上限 + 淘汰 |
 | 对 arena 指针 `delete` | **立即崩溃** | arena 只 `reset`，不 `delete` |
 | 泄漏告警当没看见 | 真泄漏 | 告警是保守的，别指望它猜 |
@@ -508,7 +522,7 @@ Arena 的两个局限，别过度使用：
 **两条最危险的**：
 
 - **`goto`** —— 与 `own` 同源的静默失效
-- **被调函数存全局** —— 唯一**无防护**的悬垂来源，因为编译器不做跨过程分析
+- **被调函数存全局** —— `E-MEM-001` 只覆盖同一单元的一层摘要；跨单元 / 更深转手仍无防护
 
 ## 11. 泄漏告警怎么用
 
@@ -547,7 +561,7 @@ $ ct --diagnostics=json leak.ct -o leak.c    # 机器可读，写 stdout
 
 - ⚠️ **own / borrow 的区分**（`borrow` 已能标注，但仍在出错时靠它）
 - ⚠️ **`goto` 静默失效**
-- ⚠️ **被调函数把指针存全局**（无跨过程分析）
+- ⚠️ **被调函数把指针存全局**（同单元一层摘要会报，跨单元仍可能漏）
 - ⚠️ **arena 与 `delete` 混用**（现阶段会崩）
 - ⚠️ **无界工厂缓存**（编译器查不出的泄漏）
 
@@ -562,7 +576,7 @@ tooling 还差最后一公里——Arena 未作为官方库暴露（§8）。
 1. **默认块内 `own`**，能不手写 `delete` 就不手写（释放点更靠近使用范围）
 2. **函数参数写 `borrow`**，明确不拥有
 3. **不写「把传进来的指针存进全局 / 长周期容器」的函数**；真要存，让调用方不 `own`，改由容器负责
-4. **命名区分工厂类型**：`*_open` / `*_create` / `*_make` = 移交（调用方 `delete`）；`*_get` / `*_lookup` / `*_shared` = 借用（调用方绝不释放）
+4. **命名区分工厂类型**：`*_open` / `*_create` / `*_make` = 移交（调用方 `own` 或 `delete`）；`*_get` / `*_lookup` / `*_shared` = 借用（调用方绝不释放）
 5. **长生命周期对象在初始化阶段建好**，函数里只用不建、只借不删（Ct 已保证文件作用域不能用 `own`）
 6. **arena 只用在有明确边界的地方，且绝不 `delete` arena 指针**
 7. **工厂必须有界**：有缓存就必须有上限，有上限就必须有淘汰策略，`Drop` 里能一次性清空整个池
@@ -584,7 +598,8 @@ tooling 还差最后一公里——Arena 未作为官方库暴露（§8）。
 - **`borrow` 作为参数注解**（阶段一）：零代码生成变化，只做两项检查——禁止 `delete`、禁止存入更长寿命处
 - **`borrow` 作为变量声明**（阶段二）：出口自动 `<S>_Handback_handback(p); p = 0;`，**不 `free`**，与 `own` 完全对称
 - **`Handback` 实现在被借出的对象上**（不是工厂上）：编译器出口手里只有对象指针，归还动作必须能从该指针出发找到
-- **它不消除所有悬垂**：`store(r)` 这类跨过程逃逸仍看不见；`goto` 仍是静默失效
+- **它不消除所有悬垂**：`store(r)` 现在会被 `E-MEM-001` 拦下（要求形参标 `borrow`），但这只是同一单元的
+  一层摘要；跨单元、函数指针与更深的转手仍可能漏。`goto` 仍是静默失效
 - **已知限制**：`impl Handback for S` 必须与借用点同单元（`borrow` 与实现尚未跨单元），
   且借用句柄不可重新赋值、不可存入 `static` 局部或全局
 
@@ -596,14 +611,14 @@ tooling 还差最后一公里——Arena 未作为官方库暴露（§8）。
 | --- | --- | --- |
 | **栈帧** | 块内 `own T *p` | 作用域出口自动 |
 | **静态存储** | 全局 / `static` 对象本身 | 程序结束，从不释放 |
-| **容器 / 工厂** | 池、注册表、有界缓存 | 容器 `Drop` 时统一清空 |
+| **容器 / 工厂** | 池、注册表、有界缓存 | 容器被 `own` / 栈帧管理时，`Drop` 统一清空；`static` 容器退出时不自动 Drop |
 
 **因此要避免的不是「全局变量」，而是「不受管理的全局指针」。**
 
 | 形态 | 评价 |
 | --- | --- |
 | `static Logger g_logger;`（对象**就是**静态存储） | ✅ **推荐**，嵌入式首选，永不泄漏 |
-| `static ConnPool g_pool;`（容器持有全部对象） | ✅ **推荐**，有界 + `Drop` 可清空 |
+| `static ConnPool g_pool;`（容器持有全部对象） | ✅ **推荐**，有界；退出前显式 `release` / `clear`（进程退出由 OS 回收，不算泄漏） |
 | `Request *g_last;`（函数里把堆指针挂上去） | ❌ **唯一危险形态**，没人拥有它 |
 
 静态分配在嵌入式恰恰是被鼓励的——栈小、堆常缺。Ct 不建议的是「把堆指针挂到全局」，那会让所有权失去根。
@@ -612,4 +627,4 @@ tooling 还差最后一公里——Arena 未作为官方库暴露（§8）。
 
 1. **工厂必须有界**（无界缓存是唯一编译器查不出的泄漏）
 2. **不用 `goto` 跨过 `own` / `borrow` 声明**（唯一静默失效）
-3. **不写「把传进来的指针存进全局」的函数**（唯一无防护悬垂，无跨过程分析）
+3. **不写「把传进来的指针存进全局」的函数**（`E-MEM-001` 只覆盖同单元一层摘要）

@@ -27,7 +27,9 @@
 ## 1. 可运行的验证
 
 `test/patterns/` 下每个模式是一个单文件程序，由 `selfhost/check-ast.sh` 的
-「design patterns」一节编译、零告警构建、运行并比对输出：
+「design patterns」一节编译、构建、运行并比对输出。探针只断言「生成 C 可编译 + 输出匹配」，
+不检查 `ct` 的泄漏告警；`factory_method` 用 `malloc` 造产品，当前需要 `--c-boundary=allow`，
+并可能带两条泄漏告警，但它们不在失败条件里。
 
 | 模式 | 文件 | 用到的机制 |
 | --- | --- | --- |
@@ -37,6 +39,62 @@
 | Composite | [composite/prog.ct](../test/patterns/composite/prog.ct) | 接口数组字段 + 递归调用 |
 | Factory Method | [factory_method/prog.ct](../test/patterns/factory_method/prog.ct) | 返回接口的工厂函数 + 堆对象装箱 |
 | Template Method | [template_method/prog.ct](../test/patterns/template_method/prog.ct) | 自由函数持有骨架，步骤抽成 trait |
+
+**接口值是借用视图**：`T x = obj;` 发射 `(void *)&obj`，接口值不拥有 `obj`。把局部对象
+存进比它活得更久的接口容器（字段、全局、更早栈帧里的数组）后，容器里留下的是悬垂视图；
+`ct` 没有编译期诊断，也不做运行期检查。跨帧注册 Observer 时，把容器和观察者放进同一个
+堆对象，用同一个句柄释放：
+
+```ct
+trait Observer {
+    void update(int v);
+}
+
+struct Log { int n; } use Observer;
+struct Adder { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+impl Observer for Adder { void update(int v) { self->n = self->n + v * 2; } }
+
+struct Subject {
+    Observer obs[4];
+    int n;
+};
+
+struct Bundle {                 /* Subject 与观察者同一寿命 */
+    Log l;
+    Adder a;
+    Subject s;
+};
+
+static void notify(Subject *s, int v)
+{
+    int i;
+
+    for (i = 0; i < s->n; i++) s->obs[i].update(v);
+}
+
+int main(void)
+{
+    Box<Bundle> b = new Bundle { .l = { 0 }, .a = { 0 }, .s = { .n = 0 } };
+
+    b.s.obs[b.s.n] = b.l;       /* 接口值指向 b 的 payload，不额外分配 */
+    b.s.n = b.s.n + 1;
+    b.s.obs[b.s.n] = b.a;
+    b.s.n = b.s.n + 1;
+
+    notify(&b.s, 5);
+    printf("%d %d %d\n", b.l.n, b.a.n, b.s.n);   /* 5 10 2 */
+
+    b.release();                /* 一次释放容器与两个观察者 */
+    return 0;
+}
+```
+
+- `Bundle` 把 `Subject` 和两个观察者放在同一块 `Box` payload 里：接口数组指向同一块里的
+  字段，`b.release()` 一次回收全部，不会出现「容器活着、对象已返回」。
+- `test/patterns/observer` 的探针版本用同一 `main` 帧里的栈对象（strict、零告警），
+  验证的是接口数组机制；跨函数注册请用上面的堆对象形态。
 
 运行：`bash selfhost/check-ast.sh`（只跑模式：看输出里的 `pattern/<名字>`）。
 单个程序也可以直接 `ct compile prog.ct -o prog.c && cc prog.c -o prog`。
@@ -62,7 +120,7 @@
 | Adapter | 组合一个既有实现，实现目标 trait 并转发 |
 | Proxy | 与 Decorator 同形：实现目标 trait，内部决定是否/何时转发 |
 | Facade | 一个 `namespace` 导出少量 `pub` 函数，隐藏内部单元 |
-| Singleton | 命名空间里的 `pub` 全局实例（bindings 的实例写法），或文件作用域对象 |
+| Singleton | 命名空间里的 `pub` 全局实例、文件作用域对象，或函数内 `static` 局部（延迟初始化） |
 | Iterator | trait（`next` / `done`）+ 结构体保存游标状态 |
 | Builder | 字符串起手 → factory → trait 定义的对象类型 → 接口链；完整定义与两档判断见 [language-spec §4.10.1](language-spec.md)，HTTP 配方见 [bindings-and-patterns §8](bindings-and-patterns.md)，无状态转换走轻量路径（[examples/48_string_steps](../examples/48_string_steps/src/main.ct)） |
 | Prototype | trait 的 `clone` 方法返回接口，各实现复制自身 |
@@ -112,8 +170,9 @@ struct Node {                 /* ct: allow-cycle */
   `potential reference cycle: Node -> Node`（v0-PH-82 / D-012）。检测只展开 `Box<X>` 字段，
   所以把 `parent` 写成裸指针本身已经「手工破环」；标记是把作者意图写进代码，并让
   `ct check` 留一条 `note:` 供审计。
-- 需要强制时在 `ct.pkg` 写 `leaks = error`：漏掉标记的直接环会让构建失败，带 `allow-cycle`
-  的树不受影响。
+- 需要强制时在 `ct.pkg` 写 `leaks = error`（键义与包根作用域见
+  [package-guide.md](package-guide.md) 的 `leaks` 键）：漏掉标记的直接环会让构建失败，带
+  `allow-cycle` 的树不受影响。
 - 兄弟链、多叉树同理：ownership 只沿 `Box<>` 向下的边，向上的边一律裸指针或下标。
 
 ## 6. `kind` 判别改写成穷尽 `match`
@@ -150,17 +209,20 @@ int old_eval(struct OldNode *n)
 ```ct
 enum Node {
     Num(int v),
-    Add(Node *l, Node *r),
+    Add(Box<Node> l, Box<Node> r),
 }
 
 int eval(Node *n)
 {
     match (n) {
         Node.Num(v) => { return v; }
-        Node.Add(l, r) => { return eval(l) + eval(r); }
+        Node.Add(l, r) => { return eval(l.at()) + eval(r.at()); }
     }
 }
 ```
+
+负载用 `Box<Node>` 向下 owning，与 §5 的「向下 owning、向上逃生」一致；上面旧 C 写法的
+裸 `Node *l/r` 不表达所有权（也就会漏 `free`），裸指针在树里更适合 `parent` 这类向上的边。
 
 机械替换的对应关系：
 
@@ -168,10 +230,10 @@ int eval(Node *n)
 | --- | --- |
 | `int kind;` 字段 | 删掉；tag 由变体决定 |
 | `enum OldKind { K_NUM, K_ADD }` | `enum Node { Num(...), Add(...) }` |
-| 摊平的 payload 字段（`v` / `l` / `r`） | 各变体自己的负载（`Num(int v)`、`Add(Node *l, Node *r)`） |
+| 摊平的 payload 字段（`v` / `l` / `r`） | 各变体自己的负载（`Num(int v)`、`Add(Box<Node> l, Box<Node> r)`） |
 | `case K_NUM:` + `n->v` | `Node.Num(v) => { … v … }` |
 | `default:` / 函数尾 `return 0` | 补一支变体，或显式 `_ => { … }` |
-| `n->kind` 读 tag | `match (n)`（值 `n` 时为 `match (n)` 直接读 `.tag`） |
+| `n->kind` 读 tag | `match (n)`：`n` 是 `Node *` 时读 `n->tag`，是 `Node` 值时读 `n.tag` |
 
 两条工程约束：
 
@@ -202,4 +264,4 @@ int eval(Node *n)
 | --- | --- | --- | --- |
 | 读用户 struct 的字面量字段 | `p["x"]`（I1 编译期折成 `p.x`） | 非指针 struct 值 + 单个字面量键；字段与 `get` 并存是歧义硬错；写形态不折叠 | [language-spec §4.79](language-spec.md) |
 | 接口值按键访问 | `s[k]` / `s[k] = v`（I2） | trait 的 `get` / `set` 标 `index`；具体类型仍只认固有 `impl`，不新增 vtable 槽 | [language-spec §4.80](language-spec.md) |
-| 字符串输出 | `Str.println()` / `String.println()` | 字节语义、零分配、不经过 `cstr()`；交给 C 的 `%s` 时才用 `cstr()` | [language-spec §4.78](language-spec.md) |
+| 字符串输出 | `Str.println()` / `String.println()` | **C 格式透传**：receiver 即格式串，`%` 被解释、`%n` 可写内存；只用于常量格式串，不可信文本用 `write()` / `puts()`；零分配、不经过 `cstr()` | [language-spec §4.78](language-spec.md) |

@@ -6,16 +6,18 @@
 >
 > 相关规范：[language-spec.md](language-spec.md)（`.h.ct` / `.m.ct` / 变参 / 函数指针 / 容器）、
 > [package-guide.md](package-guide.md)。本文不新增语言特性，只记录今天能跑的写法。
+>
+> **C 边界基准形态**：完整 shim（`.shim.h` + `.shim.c` + `.m.ct`）只在 [§2](#2-可变参数-c-函数三个-curl_setopt_-shim)
+> 给一次；其余各节的逃生层片段不再重复贴 `<...>` 或 `#include`，需要 C 声明时回到 §2
+> 的 shim，或在 `--c-boundary=allow` 的包里自行 include。strict 边界的规范定义见
+> [language-spec §4.66](language-spec.md)。
 
 ## 1 异构值：`union` + `int tag` + `Map<char *, struct JsonRef>`
 
 **适用场景**：JSON 节点、参数表、DSL 的 `Value`——同一槽位可能是整数、浮点或字符串，
 用 tag 区分，值放进 `union`。
 
-```c
-#include <stdio.h>
-#include <string.h>
-
+```ct
 union JsonValue {
     int i;
     double d;
@@ -56,24 +58,26 @@ int main(void)
   `v.s` 指向的堆内存——谁分配谁释放。
 - `get` 返回 `V *`。`V` 本身是指针时就是 `V **`；这是「多一层 `*`」的来源。
 - 空 map 用 `= {}` 初始化，或写 `obj.h = 0;`；`Map` 的 `put` 在 `h == 0` 时才分配 header。
+- `printf` 由编译器按直接调用补 `<stdio.h>`，**不需要 `#include`**（[§4.67](language-spec.md)）；
+  本段是 strict 边界下可直接 `ct build` 的写法。
 
 **常见错误**
 
 1. 把值类型写成 `Map<char *, struct JsonRef *>`，然后按 `struct JsonRef *p = obj.get(...)` 收：
    `get` 返回 `struct JsonRef **`，多一层。
 2. 用栈上的局部 `char key[16]` 作 key，函数返回后 map 里全是悬垂 key。
-3. 以为 `obj.release()` 会释放 `v.s`；它只对**有 `release` 方法的元素类型**逐元素释放。
+3. 以为 `obj.release()` 会释放 `v.s`；它只对**有 `__ct_elem_release` 协议的元素**（容器、
+   `String`、`Box`、`use Drop` 等）逐元素释放；裸 `struct JsonRef` 没有该协议，`v.s` 仍归你。
 
 **负例（预期红）**
 
-```c
+```ct
 Map<char *, struct JsonRef *> m = {};
 struct JsonRef *p = m.get("k");
 ```
 
 ```text
-error: incompatible pointer types initializing 'struct JsonRef *'
-       with an expression of type 'struct JsonRef **'
+error: initializer: expected 'struct JsonRef *', got 'struct JsonRef * *'
 ```
 
 修法：值用 `struct JsonRef`（本文写法），或显式写 `struct JsonRef **pp = m.get("k");`。
@@ -82,6 +86,7 @@ error: incompatible pointer types initializing 'struct JsonRef *'
 
 **适用场景**：C API 的变参第三参类型随 option 变化（`curl_easy_setopt` 是典型），
 直接暴露 `...` 会把类型错误推迟到运行期；用三个具体类型的 shim 把类型钉死。
+下面三份文件是本文 C 边界的**基准形态**（shim 头 + `.shim.c` + `.m.ct`）；后文不再重复。
 
 ```c
 /* curl.shim.h —— 与 curl.m.ct 同目录、同 base */
@@ -93,6 +98,7 @@ error: incompatible pointer types initializing 'struct JsonRef *'
 int curl_setopt_long(CURL *h, int opt, long v);
 int curl_setopt_str(CURL *h, int opt, char *v);
 int curl_setopt_ptr(CURL *h, int opt, void *v);
+int curl_logf(char *fmt, ...);
 
 #endif
 ```
@@ -100,6 +106,8 @@ int curl_setopt_ptr(CURL *h, int opt, void *v);
 ```c
 /* curl.shim.c */
 #include "curl.shim.h"
+#include <stdarg.h>
+#include <stdio.h>
 
 int curl_setopt_long(CURL *h, int opt, long v)
 {
@@ -115,12 +123,21 @@ int curl_setopt_ptr(CURL *h, int opt, void *v)
 {
     return (int)curl_easy_setopt(h, (CURLoption)opt, v);
 }
+
+int curl_logf(char *fmt, ...)
+{
+    va_list ap;
+    int n;
+
+    va_start(ap, fmt);
+    n = vfprintf(stderr, fmt, ap);
+    va_end(ap);
+    return n;
+}
 ```
 
-```c
+```ct
 /* curl.m.ct —— 只写 recipe；shim 头由编译器自动 include 进消费者 .c */
-#include <stdio.h>
-
 namespace curl;
 
 pub trait Easy {
@@ -134,14 +151,12 @@ map trait Easy for namespace curl {
     setopt_long(h, opt, v) -> curl_setopt_long(h, opt, v);
     setopt_str(h, opt, v)  -> curl_setopt_str(h, opt, v);
     setopt_ptr(h, opt, v)  -> curl_setopt_ptr(h, opt, v);
-    logf(fmt, ...)         -> fprintf(stderr, fmt, ...);
+    logf(fmt, ...)         -> curl_logf(fmt, ...);
 }
 ```
 
-```c
+```ct
 /* main.ct —— 必须走 ct build；.m.ct 不能被 ct compile 直接编译 */
-#include <stdio.h>
-
 import curl::curl;
 
 int main(void)
@@ -165,14 +180,18 @@ int main(void)
   对象指针，ABI 不变。
 - `.m.ct` 方法可以用 `...` 收尾，recipe 也必须把 `...` 原样转发；`...` 必须**同时**出现在
   绑定与方法签名里，且都在最后一位。
+- recipe 的右值只能引用**绑定参数**或已声明的 C 函数名；`stderr` 不是绑定参数，直接写
+  `fprintf(stderr, …)` 会报错。需要写 `stderr` 的变参包装放进 `.shim.c`，recipe 只转发到
+  shim 函数（上面的 `curl_logf`）。
 
 **方法侧变参（LANG-32 / D-035）。** 普通 `.ct` 的 struct 固有方法与动态 trait 方法也可以变参；
-不需要 shim，因为接收者本身是 C 要求的具名参数（`self`），vtable 槽写成
-`ret (*)(void *, <具名...>, ...)`：
+不需要**绑定 recipe 的 shim**，因为接收者本身是 C 要求的具名参数（`self`），vtable 槽写成
+`ret (*)(void *, <具名...>, ...)`。但 `va_list` 的 C 声明仍属 C 边界：这里省略，按本节
+上面的 shim 文件放 C 声明，或在 `--c-boundary=allow` 的包里 include；本段只演示签名与
+`self` 锚点。
 
-```c
-#include <stdarg.h>
-
+```ct
+/* C 声明：见 §2 的 shim 或 allow 包 */
 struct Log { int base; }
 
 impl Log {
@@ -204,9 +223,9 @@ impl Log {
 
 **负例（预期红）**
 
-```c
+```ct
 pub trait Bad { int m(char *fmt, ...); }
-map trait Bad for namespace lib { m(..., fmt) -> fprintf(stderr, ..., fmt); }
+map trait Bad for namespace lib { m(..., fmt) -> printf(..., fmt); }
 ```
 
 ```text
@@ -218,7 +237,7 @@ error: '...' must be the last binding parameter
 **适用场景**：回调表、插件入口、把 C 库的 `fn` 指针类型发布给多个单元。
 类型只写一次在 `.h.ct` 里，消费者按裸名使用。
 
-```c
+```ct
 /* lib/callback.h.ct */
 namespace lib;
 
@@ -235,10 +254,8 @@ int calc_run(struct Calc *c, int a, int b)
 }
 ```
 
-```c
+```ct
 /* main.ct */
-#include <stdio.h>
-
 import lib::callback;
 
 static int add(int a, int b) { return a + b; }
@@ -248,14 +265,16 @@ int main(void)
     Calc c;
 
     c.op = add;
-    printf("%d\n", calc_run(&c, 2, 3));
+    printf("%d\n", lib::calc_run(&c, 2, 3));
     return 0;
 }
 ```
 
 - `pub typedef` 与 `pub struct` / `pub trait` 一样进入依赖单元的生成 `.h`；消费者写裸名
-  `Calc` / `BinOp`，编译器解析到命名空间里的 C 名。
-- 函数指针类型本身按源码同形发射，typedef 名内部不参与 mangling；跨单元的 ABI 兼容靠
+  `Calc` / `BinOp`，编译器解析到命名空间里的 C 名。`pub` **函数**不同：调用点要带命名空间，
+  写成 `lib::calc_run(...)`；裸写 `calc_run(...)` 会报需要限定命名空间。
+- 函数指针类型本身按源码同形发射，但生成的 C 名带命名空间前缀（`BinOp` → `lib_BinOp`，
+  `Calc` → `struct lib_Calc`）；Ct 侧仍写裸名 `Calc` / `BinOp`。跨单元 ABI 兼容靠
   **每个单元用同一个 `.h.ct` 声明**，不要在两个单元各写一份拼写不同的 typedef。
 - 绑定边界的注意项：
   - C 侧函数指针的调用约定必须与 Ct 发射的 `ret (*)(params)` 一致；不要跨 DLL/so 边界
@@ -275,22 +294,22 @@ int main(void)
 
 **负例（预期红）**
 
-```c
+```ct
 Calc c;
 c.op = (int x, int y) => x + y;
 ```
 
 ```text
-error: a closure cannot be stored in a field, an element or a container
+error: this closure is a binding, not a value (inline it or use a struct + trait)
 ```
+
+需要回调就写具名函数，或按 `note:` 的提示改成 `struct` + `trait`。
 
 ## 4 `foreach` 遍历 `Vec` 的四条语义
 
 **适用场景**：遍历内置 `Vec<T>`，需要知道循环边界、`item` 与 `i` 到底是不是容器里的槽位。
 
-```c
-#include <stdio.h>
-
+```ct
 int main(void)
 {
     Vec<int> xs = { 1, 2, 3 };
@@ -329,7 +348,7 @@ int main(void)
 
 **负例（预期红）**
 
-```c
+```ct
 foreach (xs) {
     i = 10;
 }
@@ -339,16 +358,18 @@ foreach (xs) {
 error: the foreach index 'i' is read-only
 ```
 
-## 5 `own` 与 `Vec<char>`：工厂句柄为什么要手写 `release`
+## 5 `own` 与 `Vec<char>`：工厂句柄也能自动释放
 
 **适用场景**：需要一块可自动释放的堆对象，或想用 `Vec<char>` 拼字符串。
-`own` 只认 `malloc` / `calloc` 直接初始化；工厂返回值必须自己释放。
+`own` 的常见初始化器有三种：`malloc(...)`、`calloc(...)`、**返回 `struct X *` 的工厂调用**；
+三种形态都生成同一套 AutoDrop（`Drop` + `free` + 置空）。`own T *p = 0;` 是合法空初始化，
+不登记 AutoDrop。
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+> 本节用到 `malloc` / `free` / `memcpy`，属 C 边界：C 声明按 §2 的 shim 形态，或在
+> `--c-boundary=allow` 的包里 include；下面只贴 Ct 侧，不再重复 `#include`。
 
+```ct
+/* C 声明：见 §2 的 shim 或 allow 包 */
 struct Buf {
     char *data;
     int len;
@@ -386,26 +407,34 @@ int main(void)
     a->data = malloc(8);
     a->len = 5;
     memcpy(a->data, "hello", 5);
-    /* 块尾自动 delete：Buf_Drop_drop + free(a) */
+    /* 块尾自动：Buf_Drop_drop(a) + free(a) */
 
-    struct Buf *b = buf_new(8);   /* 工厂返回值：不能写 own */
+    own struct Buf *b = buf_new(8);   /* 工厂调用：合法，同样生成 AutoDrop */
     b->data[0] = 'x';
     b->len = 1;
-    buf_release(b);               /* 所以必须手写 release */
+    /* 块尾自动：Buf_Drop_drop(b) + free(b) */
+
+    struct Buf *raw = buf_new(8);     /* 裸句柄：没有 AutoDrop */
+    raw->len = 2;
+    buf_release(raw);                 /* 不用 own 时，手写 Drop 字段 + free 句柄 */
 
     printf("%d\n", a->len);
     return 0;
 }
 ```
 
-- `own T *p = malloc(...)` / `calloc(...)` 是 `own` 的唯一入口；`own T *p = factory();`
-  报 `'own' requires a malloc or calloc initialiser`。
-- 工厂返回的句柄没有 AutoDrop：块尾不会替你 `free`，必须手写 `release`，并把
-  `Drop` 负责的字段与句柄本身的释放写清楚。
+- `own T *p = malloc(...)` / `calloc(...)` / `factory()` 都合法，前提是工厂返回
+  `struct T *`；三种初始化器都进 AutoDrop 账本。
+- `own` 仍拒绝**普通变量 / 其他表达式**：`own struct Buf *o = b;`（`b` 是变量）报
+  `'own' requires a malloc, calloc or factory call returning 'struct Buf *'`。
+  返回 `void *` 或其他类型的工厂（例如 `arena_take` 这类分配器）也不在范围内。
+- 没有 `own` 的裸句柄没有 AutoDrop：块尾不会替你 `free`，必须像 `buf_release` 那样手写
+  释放，并把 `Drop` 负责的字段与句柄本身的释放写清楚。
 - `Vec<char>` 不是字符串：它没有 `reserve`、没有批量 append、没有 `c_str`，`get` 返回
   **值拷贝**，也不保证末尾有 `\0`。做 builder 要自己补最后一步：
 
-```c
+```ct
+/* C 声明：见 §2 的 shim 或 allow 包 */
 Vec<char> v = {};
 char *s;
 int k;
@@ -425,28 +454,26 @@ free(s);
 
 **常见错误**
 
-1. `own struct Buf *b = buf_new(8);`——工厂返回值不是 `malloc` / `calloc` 初始化式。
+1. `own struct Buf *o = b;`——初始化器是普通变量，不是 `malloc` / `calloc` / 工厂调用。
 2. `char *p = v.data;`——`Vec` 的布局是 `{ ct_buf *h; }`，没有 `data`。
 3. 用 `Vec<char>` 当 `Str` 传给 C，末尾没有 `\0`。
 
 **负例（预期红）**
 
-```c
+```ct
 struct Buf *b = buf_new(8);
 own struct Buf *o = b;
 ```
 
 ```text
-error: 'own' requires a malloc or calloc initialiser
+error: 'own' requires a malloc, calloc or factory call returning 'struct Buf *'
 ```
 
 ## 6 可空取值：`Map.get` 缺键返回 0
 
 **适用场景**：查表时 key 可能不存在；`Map.get` 用空指针表示「没有」，不是返回值哨兵。
 
-```c
-#include <stdio.h>
-
+```ct
 int main(void)
 {
     Map<char *, int> m = {};
@@ -467,14 +494,15 @@ int main(void)
 }
 ```
 
-- `get` 在空表、缺键、key 为 `0` 时都返回 `0`（`lib/core/Vec.h.ct` 的 `get`）。
+- 对 `char *` 键，`get` 在空表、缺键、key 为 `0` 时都返回 `0`（`lib/core/Vec.h.ct` 的
+  `get`）；其他键类型（如 `int`）的 `0` 是普通键，不是「没有」。
 - 只想判存在、不取值时用 `has`（v0-PH-50）：`Map::has(k)`、`Vec::has(i)`；`Vec::at(i)` 返回
   借用指针，未命中为 `0`。`has` 为真时值恰好是 `0` 也是合法命中，不与「没取到」混淆。
 - 返回的是**槽位地址**，不是拷贝；在下一次 `put` / `remove` / `clear` 导致扩容或移动之前有效。
   需要跨操作保存就先把值拷出来。
 - 链式访问必须手写判空；C 没有 `?.`：
 
-```c
+```ct
 struct JsonRef *r = obj.get("k");
 if (r != 0 && r->tag == 0)
     printf("%d\n", r->v.i);
@@ -488,7 +516,7 @@ if (r != 0 && r->tag == 0)
 
 **负例（预期红）**
 
-```c
+```ct
 Map<char *, int> m = {};
 int v = *m.get("missing");
 ```
@@ -507,13 +535,11 @@ zsh: segmentation fault
 C 调用直通，不被占用。
 
 ```ct
-#include <stdio.h>
-
 int main(void)
 {
     atomic int hits = 0;
     atomic bool ready = 0;
-    int expected = 0;
+    int expected = 1;
 
     ct_atomic_store(&hits, 1);
     if (!ct_atomic_cas(&hits, &expected, 2))
@@ -524,6 +550,8 @@ int main(void)
     return 0;
 }
 ```
+
+输出 `2 1 1`：CAS 成功把 `hits` 从 1 改成 2，`expected` 保留比较值 1；失败时才写回实际值。
 
 - `atomic int` / `atomic long` / `atomic bool` / `atomic void *` 映射 `_Atomic(T)`；
   `atomic int *` 是“指向原子 int 的指针”。
@@ -558,7 +586,7 @@ int main(void)
 不出现构造细节，也不出现一长串局部变量。这里的主配方是 HTTP 请求（完整路径的目标形态；0.44.1
 上接口段还不成立，实际可运行的是静态宿主形态，见 §4.10.1）：
 
-```c
+```ct
 int status = "https://api.example.com/users"
                  .method("GET")                    /* char * 上的工厂 */
                  .header("Accept", "application/json")
@@ -641,10 +669,10 @@ static inline char *http_response_body(struct HttpResponse r) { return r.body; }
 
 `http.m.ct`——三层方法分别绑在哪个宿主上：
 
-```c
+```ct
 namespace http;
 
-#include "http.shim.h"
+/* shim 头由编译器按 http.shim.h 自动 include（§2 的基准形态） */
 
 pub type CRequest = struct HttpRequest;
 pub type CResponse = struct HttpResponse;
@@ -682,11 +710,9 @@ map trait ResponseView for type CResponse {
 
 `main.ct`：
 
-```c
+```ct
 //@ct-requires: ct-ast
 import http::http;
-
-#include <stdio.h>
 
 int main(void)
 {
@@ -726,13 +752,13 @@ ct build examples/47_chain_factory/src/main.ct -o /tmp/http47 && /tmp/http47
 方法返回 `char *` 就能继续链，最后 `len()` 收口（完整程序见
 [examples/48_string_steps](../examples/48_string_steps/src/main.ct)）：
 
-```c
+```ct
 import text::text;
 
 int n = "alpha,beta,gamma".split_once(',').split_once(',').len();   /* 5 */
 ```
 
-```c
+```ct
 /* text.m.ct */
 map trait TextSteps for type char * {
     split_once(s, sep) -> text_split_once(s, sep);
@@ -749,7 +775,9 @@ map trait TextSteps for type char * {
    `method receiver must be a variable, an element, a call or a field chain`。两条路径要分开看。
 2. **「`char *` 上挂方法」≠「给字符串加状态」。** `char *` 上只有工厂，没有字段；也不能写
    `impl Trait for char *`（报 `impl for undefined struct 'char'`）。方法只来自被 `import` 的
-   `.m.ct` 映射单元；没有导入就不存在，调用报 `no method 'get' for type 'char *'`。
+   `.m.ct` 映射单元；没有导入就不存在。字符串字面量直接调用报
+   `no method '<m>' on a string literal: …`，先绑定到 `char *` 后报
+   `no method '<m>' for type 'char *'`。
 
 **边界**
 
@@ -767,7 +795,7 @@ Ct 链路与 `http.m.ct` 不变。逐条实跑证据（退出码与报错原文�
 
 **负例（预期红）**
 
-```c
+```ct
 /* char * 上没有 impl；方法也不会凭空出现 */
 trait UrlOps { char *get(); }
 impl UrlOps for char * { char *get() { return self; } }
@@ -777,9 +805,10 @@ impl UrlOps for char * { char *get() { return self; } }
 error: impl for undefined struct 'char'
 ```
 
-```c
-/* 没有 import 映射单元时，字符串上直接调方法 */
-"https://example.com".get();
+```ct
+/* 没有 import 映射单元时，char * 上直接调方法 */
+char *s = "https://example.com";
+s.get();
 ```
 
 ```text

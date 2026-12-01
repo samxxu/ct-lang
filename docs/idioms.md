@@ -35,7 +35,9 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 1. **`new` 是上下文关键字**：`int new;`、`r.new` 仍是标识符；只有 `new T { … }` 是构造（[§4.71](language-spec.md)）。
 2. **`T a[]` 只在形参 / 字段 / 无初始化声明中弃用**：改 `T[]` 或 `T a[N]`；v0.x 警告，v1.0 起硬错（[§4.69](language-spec.md)）。
 3. **字符串字面量的裸类型仍是 `char *`**：要 owning 写 `String s = "x";`，要借用写 `Str v = "x";`（[§4.70](language-spec.md)）。
-4. **字符串输出优先 `print(...)` / `println(...)`**（LANG-35，变参格式透传、零堆分配）；只有把字符串交给 C 的
+4. **字符串输出优先 `print(...)` / `println(...)`**（LANG-35，变参格式透传、零堆分配），但
+   **receiver 就是 C 格式串**：只用于**常量格式串**，`%` 会被解释（`%n` 可写内存）；不可信文本或
+   含 `%` 的数据改用 `write()` / `puts()`（[§4.78](language-spec.md)）。只有把字符串交给 C 的
    `%s` / 形参时才用 `cstr()`——它分配且调用方负责 `free`，`.data` 不保证 NUL 结尾（[§4.70](language-spec.md)）。
 
 ## 2. 所有权：先问“谁负责释放”
@@ -46,7 +48,7 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 | `String` / `Box` 字段 | 宿主 `use Drop` 且**无显式 `impl Drop`** → 编译器生成字段胶水；写显式 impl 则胶水消失，作者负责 | §4.70、D-016 |
 | `Vec<T>` / `Map<K,V>` 值字段 | 宿主 `use Drop` 且无显式 `impl Drop` → 容器级联胶水（逐字段 `h != 0` 守卫，元素走 `__ct_elem_release`）；显式 impl 或非 `use Drop` 宿主需作者显式 `release()` | §4.56、§4.70 |
 | 全局 | 没有作用域出口，显式 `release()` | §4.70 |
-| ADT payload | 本轮不生成 Drop glue；按 move 语义只释放一次 | §4.73 |
+| ADT payload | owning payload 按 retain/release 浅共享：构造、拷贝、按值实参、`match` 绑定与 `return` 各取一份引用，作用域出口与最后一个值释放；裸 `Str` 不能作 payload（声明即硬错） | §4.73 |
 | 引用环 | 作者责任；直接环有编译期告警，不是检测 | §4.72 |
 
 ## 3. 字符串：`String` 拥有，`Str` 借用
@@ -54,10 +56,11 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 **判据只有一条**：这份数据过了这行还要活着 → `String`；只看一眼 → `Str`。
 
 - 字面量 / 空串是只读区 immortal；`String s = "x";` 直接绑定 immortal 块，`release()` 是 no-op。
-- `Str` 是 `{ptr,len}` 视图：**不能作 struct 字段或 `Map` 键**（硬错）；
-  `Vec<Str>`、`Option<Str>`、ADT 负载、全局 `Str` 可编译，但存的是视图，owner 必须先于容器死亡（[§4.70](language-spec.md)）。
+- `Str` 是 `{ptr,len}` 视图：**不能作 struct 字段、`Map` 键或 ADT payload**（硬错）；
+  `Vec<Str>`、`Option<Str>`、全局 `Str` 可编译，但存的是视图，owner 必须先于容器死亡（[§4.70](language-spec.md)）。
   非 immortal 来源存入这些位置在 v1.1 起报 warning（`ct check` 为 error）；immortal 字面量与
-  参数 / 全局 / `self` 的视图不报（LANG-22）。
+  参数 / 全局 / `self` 的视图不报（LANG-22）。ADT payload 只收 owning 类型（如 `String`），
+  取视图用 `as_str()`。
 - 要独立副本用 `s.to_string()`；`char *` 没有 `to_string`，先变 `String` / `Str`。
 - `char *` 的方法（`length` / `len` / `to_int` / `starts_with`）来自内置层 `core::CharStr`，
   **零 import** 可用（LANG-33 / D-036）。std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时
@@ -73,7 +76,7 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 ## 5. 参数糖：`ref` / `out`
 
 - 需要写回调用方 → `out T`；读写 → `ref T`；不要裸出参指针。
-- `out` 有定值分析；owning 实参（`String` / `Box` / `Vec` / `Map`）必须先初始化（[§4.68](language-spec.md)）。
+- `out` 有定值分析；owning 实参（`String` / `Str` / `Box` / `Vec` / `Map`）必须先初始化（[§4.68](language-spec.md)）。
 - `ref` / `out` **没有生命周期保证**：可以存起来或传给更长寿命位置，靠契约与直接 lint（[§4.68](language-spec.md) 逃逸契约，J-4b）。
 
 ## 6. 错误：`Result<T,E>` + `?` + `errdefer`
@@ -85,9 +88,10 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 ## 7. 多形态：`enum` 负载 + `match`
 
 - 成员带括号负载即 ADT；`match` 有语句和表达式两种形态，分支体要花括号，没有 fallthrough（[§4.73](language-spec.md)）。
-- 必须覆盖全部变体，或最后写一个 `_`；全部覆盖后再写 `_` 会被提示“多余”。
-- **ADT payload 有 glue**：owning 句柄由编译器生成的 retain/release 浅共享；构造、拷贝、
-  按值实参、`match` 绑定各取一份引用，作用域出口释放一次（LANG-29 S2 / B3）。
+- 必须覆盖全部变体，或最后写一个 `_`；全部覆盖后再写 `_` 只有 `--types` 检查
+  （`ct check --types`）会提示“多余”，默认构建不报。
+- **ADT payload 有 glue**：owning 句柄按 retain/release 浅共享；构造、拷贝、按值实参、
+  `match` 绑定与 `return` 各取一份引用，作用域出口与最后一个值释放（LANG-29 S2 / B3）。
 - 表达式形态的臂写 `=> expr` 或块内 `yield expr;`，产值臂类型必须一致；`yield` 只在臂块内有效（LANG-29 S4 / B5）。
 - 计数按需增长：ADT / 变体 / 负载的固定上限已退役，从初始值倍增到 `CAP_LIMIT`=65536；泛型 ADT 自 `v1-PH-2` S6 起支持；字面量 / 嵌套 / 结构体 / or / 守卫模式自 S4–S5 起支持，守卫不计穷尽。样例见 `examples/67`–`69`。
 - **常量键折叠（I1）**：非指针用户 struct 值上，`p["x"]` 在字段命中时编译期折成 `p.x`；字段与 `get` 并存是歧义硬错，未知字段只列字段候选。只折叠读形态，写形态仍走 `set`（[§4.79](language-spec.md)）。
@@ -118,6 +122,7 @@ C 的表达式、语句与类型核心按原语法可用；**v1.0 起不再自�
 | --- | --- | --- | --- |
 | 字符串参数 | `Str` | `String`（除非要所有权） | §4.70 |
 | 字符串字段 | `String` | `Str`（硬错） | §4.70 |
+| 字符串输出 | `print` / `println`（常量格式串） | 把不可信文本或含 `%` 的数据当格式串（改用 `write()` / `puts()`） | §4.78 |
 | 数组参数 | `T[]` | `T *a, int n`；`T a[]` 形参 | §4.69 |
 | 出参 | `out T` | 裸 `T *out` | §4.68 |
 | 多形态数据 | `enum` + `match` | `int kind` + `switch` | §4.73 |
@@ -146,18 +151,18 @@ C 侧代码只用于说明互操作边界，不应当作 Ct 样例复制。
 ## 附录 briefing
 
 ```text
-你是 CT 语言（source-to-source 编译到 C）的编码助手。CT 的约定：
+你是 Ct 语言（source-to-source 编译到 C）的编码助手。Ct 的约定：
 
-1. CT 是构建在 C 之上的语言；C 的表达式、语句与类型核心按原语法可用。v1.0 起不再自称 C 超集；四类偏离：new 是上下文关键字（int new; 仍合法）、T a[] 只在形参/字段/无初始化声明中弃用、字符串字面量裸类型仍是 char *、String/Str 传给 printf 需 cstr()。§1.2
-2. 所有权分层：局部/参数自动 retain/release（String）；String/Box/Vec/Map 字段在宿主 use Drop 且无显式 impl 时有自动胶水（容器级联到元素）；显式 impl 的容器字段、全局、ADT payload 需作者处理；引用环仍泄漏。§4.56 §4.70 §4.72
-3. Str 是借用视图：不能作 struct 字段或 Map 键；Vec<Str>/Option<Str>/ADT 负载/全局可编译但存的是视图；字面量常量表安全，非 immortal 来源有风险。§4.70
+1. Ct 是构建在 C 之上的语言；C 的表达式、语句与类型核心按原语法可用。v1.0 起不再自称 C 超集；四类偏离：new 是上下文关键字（int new; 仍合法）、T a[] 只在形参/字段/无初始化声明中弃用、字符串字面量裸类型仍是 char *、String/Str 传给 printf 需 cstr()。§1.2
+2. 所有权分层：局部/参数自动 retain/release（String）；String/Box/Vec/Map 字段在宿主 use Drop 且无显式 impl 时有自动胶水（容器级联到元素）；显式 impl 的容器字段、全局需作者处理；ADT 的 owning payload 按 retain/release 浅共享，构造、拷贝、按值实参、return 与 match 绑定各 retain，作用域出口与最后一个值释放；引用环仍泄漏。§4.56 §4.70 §4.72 §4.73
+3. Str 是借用视图：不能作 struct 字段、Map 键或 ADT payload；Vec<Str>/Option<Str>/全局可编译但存的是视图；ADT payload 只收 owning 类型（裸 Str 声明即硬错）；字面量常量表安全，非 immortal 来源有风险。§4.70 §4.73
 4. String 用字面量直接初始化；char * 方法来自内置层 core::CharStr，零 import 可用（LANG-33 / D-036）。§4.81
 5. 数组传参用 T[]，不要 int *a, int n；T a[] 形参/字段已弃用。§4.69
 6. 可失败操作用 Result<T,E> + ? + errdefer，不要错误码 + goto。§4.62 §4.58
 7. 多形态数据用 enum + match（穷尽），不要 int kind + switch；ADT payload 由 retain/release 浅共享，作用域出口自动释放。§4.73
 8. 遍历用 foreach(item)；数组/Vec 有块内只读 i，Map 只给 item.key / item.value（没有 i）。§4.49
 9. 堆单对象用 Box<T> = new T { ... }；指针主要在 shim/硬件/逃生层，但合法。§4.71
-10. 泄漏默认 warning；ct.pkg 的 leaks=error 才升级；动态派发的一行链当前被拒（SH-110 修复中），静态宿主链可用。§4.72
+10. 泄漏默认 warning；ct.pkg 的 leaks=error 才升级；动态派发的一行链自 SH-110 起可用（方法结果可物化时逐跳传递），静态宿主链同样可用。§4.72
 11. 常量键折叠（I1）：非指针用户 struct 值 + 字面量键，p["x"] 编译期折成 p.x；字段与 get 并存是歧义，写形态不折叠。§4.79
 12. 接口值下标（I2）：trait 的 get / set 标 index 后，接口值 s[k] / s[k] = v 复用既有槽；具体类型仍只认固有 impl。§4.80
 ```

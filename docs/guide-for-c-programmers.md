@@ -27,7 +27,7 @@
 - [1. 心智地图：你的 C 习惯都去哪了](#1-心智地图你的-c-习惯都去哪了)
 - [2. 指针退场后的世界：三层结构](#2-指针退场后的世界三层结构)
 - [3. String / Str 专章：这是全篇最重要的一节](#3-string--str-专章这是全篇最重要的一节)
-- [4. ADT 与 match（v0.84 新增）：C 的 tagged union，但所有权要自己收尾](#4-adt-与-matchv084-新增c-的-tagged-union但所有权要自己收尾)
+- [4. ADT 与 match（v0.84 新增）：C 的 tagged union，owning payload 自动 retain/release](#4-adt-与-matchv084-新增c-的-tagged-unionowning-payload-自动-retainrelease)
 - [5. 优化指南：性能从哪里省出来](#5-优化指南性能从哪里省出来)
 - [6. 各特性与指针的关系速查](#6-各特性与指针的关系速查)
 - [7. 残余风险诚实清单（Ct 不拦的东西）](#7-残余风险诚实清单ct-不拦的东西)
@@ -154,7 +154,7 @@ enum Msg {
 
 match (m) {
     Msg.Text(body) => {
-        body.println();          /* LANG-30：不分配、不经过 cstr() */
+        body.puts();             /* 数据出口：% 原样、内嵌 \0 不截断 */
         body.release();
     }
     Msg.Empty() => {
@@ -162,6 +162,9 @@ match (m) {
     }
 }
 ```
+
+`Text` 的负载是 `String`，字面量要先 `Msg.Text("100% done".to_string())`；输出用 `puts()` /
+`write()`，不要用 `println()` 把运行时文本当格式串（`%n` 会写内存）。
 
 C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 互操作边界；Ct 侧不要求这些。
 原有的 C 指针段保留作对照，等价 Ct 写法以本节与 §3–§7 为准。
@@ -177,8 +180,9 @@ C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 
 ├─ 逃生层（合法，不鼓励）──────────────────────────┤
 │  指针、own、malloc/free、defer/errdefer             │
 │  适用：FFI 内部、MMIO、自定义分配器、未句柄化的资源  │
-├─ 圈禁边界（v0-PH-65 strict）────────────────────────┤
+├─ C 边界（v0-PH-65 strict）──────────────────────────┤
 │  禁的是：#include / #ct-raw / extern / 函数式宏     │
+│  （本单元 .shim.h 的 include 除外）                 │
 │  不是禁指针——指针在任何 .ct 里都合法                │
 └──────────────────────────────────────────────────┘
 ```
@@ -199,7 +203,7 @@ std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时 core 胜出并打印�
 ### 3.1 一个判据统治一切
 
 > **「这份数据过了这行代码还要活着吗？」**
-> 不要 → `Str`（借用，零成本）　要 → `String`（拥有，付引用计数）
+> 不要 → `Str`（借用，无分配）　要 → `String`（拥有，付引用计数）
 
 ### 3.2 本质区别（忘掉「堆 vs 栈」，记住「谁管释放」）
 
@@ -207,17 +211,17 @@ std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时 core 胜出并打印�
 | --- | --- | --- |
 | 角色 | 数据的主人 | 数据的访客（一张写着地址的纸条） |
 | 数据住哪 | 字面量/空串是只读区 immortal；其余是自有堆块 | 来源决定：字面量区 / 某个 `String` 的堆 / 栈数组——哪都有 |
-| 拷贝 | retain/release（有成本）；局部/参数/字段赋值自动，全局不自动 | 拷 `{ptr,len}` 两个字段（零成本） |
+| 拷贝 | retain/release（有成本）；局部/参数/字段赋值自动，全局不自动 | 拷 `{ptr,len}` 两个字段（两次字拷贝，无分配） |
 | 释放 | 引用计数归零自动 Drop（局部/参数）；**字段见下方分层，全局需显式 `release()`** | **不存在释放**——没有一寸自己的内存 |
-| 存进字段/容器 | `String` 字段合法；释放见下方分层；容器元素合法 | struct 字段、`Map` 键是**硬错**；`Vec<Str>`、`Option<Str>`、ADT 负载**可编译**，但存的是借用视图 |
-| 悬垂风险 | 单线程内 owning 不悬垂；跨线程共享 refcount 非原子，需自行同步 | 有（底层死了它瞎指）——**返回局部视图 / 临时接收者视图有 warning**（v0.88.2 起，见 §3.4、§7）；**非 immortal 视图存入容器 / ADT / 全局也有 warning**（v1.1，LANG-22） |
+| 存进字段/容器 | `String` 字段合法；释放见下方分层；容器元素合法 | struct 字段、`Map` 键、ADT 负载中的裸 `Str` 是**硬错**（负载存 `String`，用时 `as_str()`）；`Vec<Str>`、`Option<Str>` 可编译，但存的是借用视图 |
+| 悬垂风险 | 单线程内 owning 不悬垂；跨线程共享 refcount 非原子，需自行同步 | 有（底层死了它瞎指）——**返回局部视图 / 直接 `String` 临时量有 warning**（v0.88.2 起，见 §3.4、§7）；**非 immortal 视图存入 `Vec` / `Option` / 全局有 warning**（LANG-22，v1.2；ADT 负载中的裸 `Str` 是硬错） |
 
 两点容易误解：
 
 - **`String` 不是「数据永远在堆上」**：`String s = "x"` 绑定的是只读区里的 immortal 块，
   `release` 直接返回；字段赋值的 retain 与字段释放见下方分层。
-- **`Str` 不是「所有容器都禁止」**：`Map<Str,V>` 的键是硬错，`Str` 也不能作 struct 字段；
-  但 `Vec<Str>`、`Option<Str>`、ADT 负载都能编译。能编译不等于安全——容器里存的是视图，
+- **`Str` 不是「所有容器都禁止」**：`Map<Str,V>` 的键、`Str` 作 struct 字段、ADT 负载中的
+  裸 `Str` 都是硬错；但 `Vec<Str>`、`Option<Str>` 能编译。能编译不等于安全——容器里存的是视图，
   owner 必须先于容器死亡。
 
 **字段释放分层（v0.88 实测）**：
@@ -228,14 +232,16 @@ std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时 core 胜出并打印�
   生成 `if (_self->f.h != 0) (void)<Inst>_release(&_self->f);`，元素按容器协议
   `__ct_elem_release` 级联（空句柄不 abort）；写显式 `impl Drop` 后仍由作者显式 `release()`。
 - 全局：没有作用域出口，必须显式 `release()`。
-- ADT payload：本轮不生成 Drop glue（v0-PH-84 简化项，v1.1 可能变）。
+- ADT owning payload：编译器生成 `T_retain` / `T_release`，作用域出口自动释放一次
+  （LANG-29 S2 / B3）；构造、拷贝、按值实参、`match` 绑定各 retain 一份。
 - 引用环：仍泄漏。
 
 常量表是安全的例外：immortal 字面量（通常先绑定为 `Str` 局部，再放进 `Vec<Str>`）
 不涉及任何 owner。只有非 immortal 来源（如 `v.push(local_string.as_str())`）才有悬垂风险；
-v1.1 起这类来源在 `Vec` / `Option` / ADT 负载 / 全局报
+这类来源在 `Vec` / `Option` / 全局会报
 `warning: storing a non-immortal 'Str' view; the owner must outlive the container`
-（`ct check` 为 error），但不改变可编译性（LANG-22）。
+（`ct check` 为 error），但不改变可编译性（LANG-22，v1.2 实测）。ADT 负载不走这条 warning：
+裸 `Str` 作 payload 直接是硬错，负载要存 `String`，用时 `as_str()`（见 §4）。
 
 ### 3.3 从 C 代码迁移的三个典型场景
 
@@ -254,11 +260,13 @@ int m = "  -7".to_int();
 ```
 
 `length()` / `len()` / `find()` / `slice()` / `to_int()` 这些方法是内置层 `core::CharStr`
-的宿主映射，**零 import** 可见（LANG-33 / D-036）。std 0.20.0 仍带 `std::str::CharStr`，
+的宿主映射，**零 import** 可见（LANG-33 / D-036），但只在 `ct build` 模式加载；
+`ct compile` / `ct check` 的单文件入口不加载该层，`"42".to_int()` 会报 `no method 'to_int'`。
+本节示例按 `ct build` 运行。std 0.20.0 仍带 `std::str::CharStr`，
 迁移期同名时 core 胜出并打印一条 warning；std 0.21.0 删除包内单元。`std::test` 等其余模块
 仍由 `ct get std` 安装，`ct build` 从 `ct.lock` 取 include 根。
 
-自己写 API 时，参数仍用 `Str`（零成本、长度自带）：
+自己写 API 时，参数仍用 `Str`（无分配、长度自带）：
 
 ```ct
 int parse_int(Str s, out int v);
@@ -293,10 +301,10 @@ Str trim(Str s)
 
 `String` 的复制是显式的：`String s = "x";` 直接绑定 immortal 块；
 要一份独立副本用 `String copy = s.to_string();`；`Str v = "x"; String own = v.to_string();`
-同样得到独立副本。注意 `to_string()` 是内建 `String` / `Str` 的方法；std 包的 `char *`
-方法层（0.19.0 的映射 trait 叫 `CStrOps`，0.20.0 起单元与 trait 都叫 `CharStr`）没有给 `char *`
-提供 `to_string`，所以 `"x".to_string()` 仍然是错的——先写
-`String s = "x";` 或 `Str v = "x";` 再转换。
+同样得到独立副本。注意 `to_string()` 是内建 `String` / `Str` 的方法；字符串字面量会先按
+`Str` 物化，所以 `"x".to_string()` 合法，得到独立副本（§5 也推荐这个写法）。std 包的
+`char *` 方法层（0.19.0 的映射 trait 叫 `CStrOps`，0.20.0 起单元与 trait 都叫 `CharStr`）
+没有给 `char *` 提供 `to_string`，但字面量 / `Str` 不经过那一层。
 
 **场景三：存起来**
 
@@ -315,6 +323,10 @@ struct Config {
 进入胶水（容器级联到元素）；写了显式 impl 或宿主没有 `use Drop` 时仍需显式 `release()`
 （见 §3.2 的字段释放分层）。
 
+注意：**胶水只在宿主被 `drop` / `delete` 时执行**；局部值 `Config c` 离开作用域不会自动调用
+`Config_Drop_drop`（实测 live 计数不降），仍需显式释放字段（`c.name.release()`）；把 `Config`
+放到堆上后 `delete p` 才会调用 `Config_Drop_drop`。
+
 ### 3.4 生命周期纪律（Str 的全部要求就这三条）
 
 1. **先绑 owner，再取视图**：
@@ -325,14 +337,15 @@ struct Config {
    use(n);                        /* 用完；p 和 n 一起出作用域，天然安全 */
    ```
 
-2. **视图用完前，owner 别死**——`make_person().name.as_str()` 这种「从临时量取视图」
-   与返回局部 `String` 的视图从 v0.88.2 起有编译期 **warning**
+2. **视图用完前，owner 别死**——返回局部 `String` 的视图、以及 `make().as_str()` 这种
+   **直接 `String` 临时量**取视图，从 v0.88.2 起有编译期 **warning**
    （`borrowed 'Str' view escapes`；`ct check` 下按既有 strict 规则是 error）。
-   编译器只拦这两种直接形态；经函数转手的形态仍靠这条纪律。
+   **字段临时量（`make_person().name.as_str()`）尚未覆盖**：实测 `ct build` / `ct check`
+   都是 0 告警；经字段或函数转手的形态仍靠这条纪律。
 
 3. **owner 死了视图就是废纸**——经函数转手的形态编译器看不到，归契约 + ASan 兜底。
 
-## 4. ADT 与 match（v0.84 新增）：C 的 tagged union，但所有权要自己收尾
+## 4. ADT 与 match（v0.84 新增）：C 的 tagged union，owning payload 自动 retain/release
 
 C 里你手写：
 
@@ -389,17 +402,17 @@ void handle(Msg m)
 }
 ```
 
-- 构造 `Msg.Text(x)` **不会 retain** `x`；`match` 绑定 `body` 是浅拷贝；
-  `body.release()` 释放后，原 `x` 就悬垂了。
-- 因此把 ADT 当 **move 语义**用：payload 只释放一次，释放后原句柄不再使用；
-  把 `handle` 这类函数当作“消费”函数，调用后不要再碰原来的 `Msg`。
+- 构造 `Msg.Text(x)` 会 retain `x`；`match` 绑定 `body` 再 retain 一份；
+  `body.release()` 只释放绑定这一份，原 `x` 仍然有效（两份都释放后底层才归零）。
+- 因此把 ADT 当**浅共享**用：每个绑定各持一份引用，不需要猜“谁被 move 走了”；
+  显式 `release()` 只释放当前句柄，释放后再离开作用域是 no-op（句柄已清零）。
 - 如果负载是字面量 `String`（immortal），`release` 是 no-op，最省心。
 
 ## 5. 优化指南：性能从哪里省出来
 
 按收益排序的优化决策清单：
 
-**① 参数类型用 Str / 切片，不要用 String / 指针（零成本，立即做）**
+**① 参数类型用 Str / 切片，不要用 String / 指针（无分配、常数大小，立即做）**
 
 ```ct
 /* 反例：为不需要的所有权付费 */
@@ -461,7 +474,7 @@ String joined = a.as_str().concat(b.as_str());   /* 新 owning String */
 | 闭包 | 捕获按值；fn 指针 + env 是发射细节 |
 | trait 接口值 | 胖指针 `{self, vt}`，装箱/派发全自动 |
 | `own` / `defer` / `errdefer` | 指针时代的手动资源管理三件套，句柄代码里基本用不上 |
-| 原生指针 `T*` | 逃生层：FFI、MMIO、算法热点；合法、不鼓励、圈禁在边界 |
+| 原生指针 `T*` | 逃生层：FFI、MMIO、算法热点；合法、不鼓励；应用代码里出现先问是否该用句柄 |
 
 ### 6.1 迁移适用面：三档，不是「不能用」
 
@@ -480,8 +493,9 @@ String joined = a.as_str().concat(b.as_str());   /* 新 owning String */
 位置：`T[]` 不得进字段 / 全局 / 容器元素 / `Box` / `Option` / `Result` / ADT 负载 / 泛型实参；
 `Str` 的 struct 字段与 `Map` 键也硬错（其余借用位置见 §6.2）。
 
-**「全绿」的口径**：`test/run.sh` 的 `165 passed, 0 failed` 是 **compile 模式**；`ct build` 是
-另一条路径。[SH-116](../issues/selfhost/sh116-build-mode-box-unit.md) 已修复 `Box<T>` 的 build
+**「全绿」的口径**：`test/pkg/run.sh` 的 `165 passed, 0 failed` 是 **compile 模式**的包测试；
+`test/run.sh` 是另一道门禁（当前 `4 passed, 0 failed`，seed 构建 + 版本 + `test/cases` + 示例），
+不要把两者的计数混用。`ct build` 又是另一条路径。[SH-116](../issues/selfhost/sh116-build-mode-box-unit.md) 已修复 `Box<T>` 的 build
 模式内置单元发射，`examples/50…53` 与 `docs/snippets/README/*.ct` 由 `check-warnings.sh` 的
 build 段实际构建/运行。引用“全绿”时注明模式，不要把 compile 全绿当成 build 全绿。
 
@@ -494,10 +508,11 @@ build 段实际构建/运行。引用“全绿”时注明模式，不要把 com
 | 全局 / `static` | 可编译，但只是视图（owner 必须先活） | 硬错 | §7.1 / §4.69 |
 | 容器元素（`Vec` / `Map`） | `Vec<Str>` 可编译（存视图）；`Map<Str,V>` 键硬错 | 硬错 | §7.1 / §4.69 |
 | `Box<T>` | 硬错（`Box<Str>`） | 硬错 | §4.71 / §4.69 |
-| `Option` / `Result` / ADT 负载 / 泛型实参 | 可编译但存视图；非 immortal 来源 v1.1 起 warning | 硬错 | §7.1、LANG-22 / §4.69 |
+| `Option` / `Result` / 泛型实参 | 可编译但存视图；非 immortal 来源 warning（v1.2） | 硬错 | §7.1、LANG-22 / §4.69 |
+| ADT 负载 | 硬错（裸 `Str`；负载存 `String`，用时 `as_str()`） | 硬错 | §4.73 / §4.69 |
 | `?` 与 C 边界 | 只能 `cstr()` 显式退出；`.data` 直传硬错 | 只能 `(const T *, size_t)` 或 shim | §4.70 / §4.69 |
 
-逐类透传路径（返回局部、临时接收者、跨函数转手、交给 C 边界）见 [§7.1](#71-借用视图透传矩阵)，
+逐类透传路径（返回局部、直接 `String` 临时量、字段临时量、跨函数转手、交给 C 边界）见 [§7.1](#71-借用视图透传矩阵)，
 本表不重复其矩阵。
 
 ## 7. 残余风险诚实清单（Ct 不拦的东西）
@@ -508,11 +523,13 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 | 残余 | 后果 | 防线 |
 | --- | --- | --- |
 | 引用环（A 持 B、B 持 A） | 静默泄漏，无告警 | 文档契约「环=作者责任」；直接环有 lint；`--debug-leaks` **当前未实现**，将来也只报未配对计数 |
-| `Str` 视图活到 owner 死后（返回局部视图、临时接收者、经函数转手） | 悬垂读，UB | 前两种直接形态有 **warning**（v0.88.2 起，`borrowed 'Str' view escapes`；`ct check` 升 error，见 [SH-106](../issues/selfhost/sh106-str-view-escape-no-lint.md)）；经函数转手仍靠契约 + ASan；`T[]` 切片有 `slice escape` warning |
+| `Str` 视图活到 owner 死后（返回局部视图、直接 `String` 临时量、字段临时量、经函数转手） | 悬垂读，UB | 返回局部视图与直接 `String` 临时量有 **warning**（v0.88.2 起，`borrowed 'Str' view escapes`；`ct check` 升 error，见 [SH-106](../issues/selfhost/sh106-str-view-escape-no-lint.md)）；**字段临时量尚未覆盖（0 告警）**；经函数转手仍靠契约 + ASan；`T[]` 切片有 `slice escape` warning |
 | 句柄跨线程共享 | 数据竞争（refcount 非原子） | 契约「句柄非 atomic」+ TSan（nightly/Linux 独立门禁）；需要时用 atomic 自己同步 |
 | ADT 的 owning payload（`String` / `Box` / `Vec` / 嵌套 ADT） | 构造/拷贝/绑定漏 retain 会悬垂或双释放 | 编译器生成 `T_retain`/`T_release` 浅共享；作用域出口释放一次（LANG-29 S2 / B3）；裸 `Str` payload 硬错 |
 | `String` / `Box<T>` / `Vec<T>` / `Map<K,V>` 字段（宿主无 `use Drop`，或写了显式 `impl Drop`） | 泄漏 | 宿主 `use Drop` 且无显式 impl → 字段胶水（容器级联到元素）；否则显式 `release()` |
 | `Vec<T>` / `Map<K,V>` 全局位置、容器指针/数组字段 | 无作用域出口或无单一句柄 → 泄漏 | 显式 `release()` 或由协议/析构路径处理 |
+| `print` / `println` 把运行时文本当格式串 | `%n` 可写内存，格式指令被解释 | 只对常量格式串用；不可信文本用 `write()` / `puts()`（[§4.78](language-spec.md)） |
+| 公开不安全构造器（`ct_str_view`、`Vec::from`） | 可绕过借用/所有权检查，造出悬垂视图或错配长度 | 只在明确知道 `ptr` / `len` 与 owner 寿命时用；优先 `as_str()` / `push` 等安全入口 |
 | 逃生层 own 指针的一切经典错误 | 泄漏/悬垂/double free | 泄漏告警（保守、不保证）；ASan |
 
 ### 7.1 借用视图透传矩阵
@@ -523,11 +540,14 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 | 透传路径 | Ct 行为 | 依据 / 探针 |
 | --- | --- | --- |
 | 返回局部 owner 的 `Str` 视图 | warning（`ct check` 升 error） | `test/ast/p106_str_escape.sh` |
-| 临时接收者取视图后返回 / 存储 | warning（同一 lint） | `test/ast/p106_str_escape.sh` |
+| 直接 `String` 临时量取视图后返回 / 存储 | warning（同一 lint） | `test/ast/p106_str_escape.sh` |
+| 字段临时量取视图（`make().name.as_str()`） | 不分析（`ct build` / `ct check` 均 0 告警）；靠 §3.4 纪律 | 尚未覆盖 |
 | 局部 `Str` 绑定再返回 | warning（同一 lint 传播） | `test/ast/p106_str_escape.sh` |
 | 作为函数参数借用 | 允许（不改所有权） | `test/ast/p106_str_escape.sh` 正例 |
-| 存入普通字段 / 全局 | 硬错（借用视图不能进非视图位置） | `test/ast/p79_places.sh` |
-| `Vec<Str>` / `Option<Str>` / ADT 负载 | 允许存视图；`LANG-22` 规划 warn | `test/ast/p81_box/neg_*`、`LANG-22` |
+| 存入普通字段 | 硬错（借用视图不能进非视图位置） | `test/ast/p81_box/neg_field_str.ct` |
+| 存入全局 / `static` | 可编译，只是视图（owner 必须先活）；非 immortal 来源 warning | `test/ast/lang22_str_store.sh` |
+| `Vec<Str>` / `Option<Str>` | 允许存视图；非 immortal 来源已 warning（v1.2；`ct check` 升 error） | `test/ast/lang22_str_store.sh` |
+| ADT 负载 | 硬错（裸 `Str`；负载存 `String`，用时 `as_str()`） | `test/ast/lang22_str_store.sh` |
 | `Map` 键 | 硬错（键需 immortal） | `test/ast/241_map_str_key` |
 | 跨函数转手（参数进、另一个函数返回） | 不分析；契约 + ASan | 本节 §7、`SH-106` |
 | 交给 C 边界 | 只有 `cstr()` 显式退出；`.data` 直传是硬错 | `test/ast/p80_cstr` |
@@ -543,7 +563,7 @@ Ct 的护栏水位是「比 C 严格得多，比 Rust 松」。以下残余**存
 函数内造的 → String 出去；路过别人的 → Str 递出去
 先绑 owner，再取视图；视图用完前，owner 别死
 指针主要留在 shim 和寄存器；应用层先想 Str / 切片 / Box
-ADT 的 payload 自己收尾：只释放一次，释放后别再碰原句柄
+ADT 的 payload 编译器 retain/release；别重复释放
 互相持有会泄漏——就记住这一条
 ```
 
@@ -552,7 +572,7 @@ ADT 的 payload 自己收尾：只释放一次，释放后别再碰原句柄
 **C 程序员迁移 Ct 的心智只需要三步：**
 
 1. **释放责任上交**：`malloc`/`free`、`strlen`、深拷贝约定 → 句柄协议自动执行
-   （局部/参数自动；字段、全局、ADT 负载仍需你收尾）。
+   （局部/参数自动；字段、全局仍需你收尾；ADT owning payload 自动 release 一次）。
 2. **所有权写进类型**：「谁拥有」不再是注释和 review 话题，而是 `String` vs `Str`、
    字段白名单、`Map` 键限制、lint——编译器在边界把门。
 3. **优化有据可依**：§5 的清单按收益排序，每项都能说出「省了什么、付了什么」。
