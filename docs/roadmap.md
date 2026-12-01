@@ -203,7 +203,7 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 
 | 补丁版 | 内容 | 归属 / 依据 | 状态 |
 | --- | --- | --- | --- |
-| `v1.2.1` | 安装器加固：检查到删除之间的 TOCTOU、`$top` 链接判定 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | ⬜ 规划中 |
+| `v1.2.1` | SEC-27 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余的接受/关闭结论 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | ⬜ 规划中 |
 | `v1.2.2` | arena 内存优化：首次固定容量改为按小输入基线按需扩张 | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17）；**前置：评审方给出小输入基线** | ⬜ 规划中（依赖基线） |
 | `v1.2.3` | `perf-sec08` 阈值收紧到 10% | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-18） | ⬜ 规划中 |
 

@@ -25,7 +25,7 @@
 | FR-08 | P2 | **部分认可（已落地更名）** | `test/conformance/` 40 个文件全是包格式，没有语言条款；更名与新建语言子层是范围决策 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md)；已更名 `test/package-conformance`（`380fe9ea`），语言子层未建 |
 | FR-09 | P2 | **认可** | 静态 golden 25 个、365 个裸负例只断言非 0 + 定位；负向断言确实偏弱 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) |
 | FR-10 | P2 | **认可** | `patterns.en.md` 缺“接口值是借用视图”警告，且中文有英文无；README 导航/计数也有漂移 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；英文警告已补，其余计数入卡 |
-| FR-11 | P2 | **认可** | 8 项残余均在 SEC 卡内有记录，且集中在安装器 TOCTOU、`$top` 链接、跨进程同名等 | [SEC-27](../../issues/security/sec27-security-residuals.md)；**安装器 TOCTOU/`$top` 按用户拍板作为 bug 修复进 v1.2.1**；其余残余 v1.3 |
+| FR-11 | P2 | **认可（按 A 拍板）** | 8 项残余均在 SEC 卡内有记录，且集中在安装器 TOCTOU、`$top` 链接、跨进程同名等 | [SEC-27](../../issues/security/sec27-security-residuals.md)；SEC-27 整体落 **v1.2.1** 热修窗口；其余残余在同卡记录接受/关闭结论 |
 | FR-12 | P2 | **认可** | frontend→backend 40 处（32 个 parse 单元依赖 `Memory`）、backend→frontend 178 处、70 个文件级 static 单例 | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；v1.3 |
 | FR-13 | P2 | **认可** | `g_cycle_adj[256][64]` 超限静默截断会漏检循环依赖；`own_*[4096]` 超限直接 fail | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；至少超限告警，动态化 v1.3 |
 | FR-14 | P3 | **认可** | 文档称各域 `999` 兜底，实际只有 `E-PARSE-999` | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；措辞已改为“仅 PARSE 实装” |
@@ -69,25 +69,25 @@ FR-15 为文档项、FR-25 为接受现状，均不立案，理由见 §1。
 
 | 批次 | 内容 | 依赖/出口 |
 | --- | --- | --- |
-| **v1.2.1** | 安装器 TOCTOU / `$top` 链接判定（SEC-27，FR-11） | 作为 fix 提交，不依赖 tag |
+| **v1.2.1** | SEC-27 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余的接受/关闭结论（FR-11） | 作为 fix 提交，不依赖 tag |
 | **v1.2.2** | arena 首次容量按小输入基线扩张（SH-129，FR-17） | 前置：评审方小输入基线 |
 | **v1.2.3** | `perf-sec08` 阈值收紧到 10%（TEST-28，FR-18） | 收紧后当前 1.72–1.97× 仍应绿 |
 | v1.2.x 热修 | FR-03 安全硬门禁；FR-06/07/10/14/16/20/21/23/24 文档收口；FR-04 版本一致性门禁 | 不依赖 tag；门禁全绿即合 |
-| v1.3 前 | FR-01/02（SH-127）；FR-05 超时与 FR-22 dist LICENSE（PKG-17）；FR-11 其余残余（SEC-27） | SH-127 先 `parse_postfix` |
+| v1.3 前 | FR-01/02（SH-127）；FR-05 超时与 FR-22 dist LICENSE（PKG-17） | SH-127 先 `parse_postfix` |
 | v1.3 | FR-12/13（SH-128）；FR-08/09/19（TEST-28） | 与 v1-PH-3、SH-126 合并列车协调 |
 
 ## 5. 不认可 / 需要拍板的点
 
 ### 5.1 本轮已拍板
 
-1. **FR-11 安装器 TOCTOU / `$top`**：作为 bug 修复进 **v1.2.1**（SEC-27），不推 v1.3。
+1. **FR-11 安全残余（按 A）**：SEC-27 整体落 **v1.2.1** 热修窗口；安装器 TOCTOU / `$top` 修复，其余残余在同卡逐项给出接受/关闭结论。
 2. **FR-17 arena 首次容量**：先接受现状，在 **v1.2.2** 按小输入基线优化（SH-129）。
 3. **FR-18 性能阈值**：**v1.2.3** 把 `perf-sec08` 阈值收紧到 10%（倍率容差 2.2×）。
 4. **FR-25 bootstrap 重复**：按 A 接受 frozen seed 的固有成本，不立项压缩；已写入 [architecture](../architecture.md) §1。
 
 ### 5.2 仍需拍板
 
-1. **FR-11 其余残余**：安装器两项已定 v1.2.1；跨进程同名、`PATH` 继承等仍需拍板：v1.3 是否给预算，或书面接受风险。
+暂无。FR-11 已按 A 并入 §5.1，其余项见 5.1 与后续执行卡。
 
 > FR-04 / FR-05 / FR-08 / FR-15 已由后续提交关闭：`v1.2.0` tag 与默认 ref 门禁、workflow 超时与 job 恢复、`test/package-conformance` 更名、§4.23 文档注记；逐项见 PKG-17 §5 与 `531428e3` / `db7190a0` / `380fe9ea`。
 
