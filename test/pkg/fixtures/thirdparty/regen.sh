@@ -29,18 +29,34 @@ else
     exit 1
 fi
 
-# Contract section 3.3: paths sorted byte-wise, each file contributes
-# "<relative path>\n" followed by its bytes, one SHA-256 over the stream.
+# Contract section 3.3 (SEC-23/F19b): paths sorted byte-wise. A directory
+# contributes "<relative path>\nd". A regular file contributes
+# "<relative path>\n" + its executable bits in octal + "f" + its bytes. The
+# store canonicalises owner/group/other read-write bits to 0600/0700, so only
+# the executable bits are part of the digest.
+if stat -f %Lp / >/dev/null 2>&1; then
+    perm_of() { stat -f %Lp "$1"; }
+else
+    perm_of() { stat -c %a "$1"; }
+fi
 digest_dir() {
     (
         cd "$1" || exit 1
-        find . -type d \( -name .git -o -name vendor -o -name .ctcache \) -prune \
-            -o -type f -print |
+        find . \( -name .git -o -name vendor -o -name .ctcache \) -prune \
+            -o -print |
             sed 's#^\./##' |
             LC_ALL=C sort |
             while IFS= read -r f; do
-                printf '%s\n' "$f"
-                cat "$f"
+                [ "$f" = "." ] && continue
+                [ -n "$f" ] || continue
+                if [ -d "$f" ]; then
+                    printf '%s\nd' "$f"
+                else
+                    m=$((0$(perm_of "$f")))
+                    x=$((m & 0111))
+                    printf '%s\n%of' "$f" "$x"
+                    cat "$f"
+                fi
             done
     ) | hash_stdin
 }

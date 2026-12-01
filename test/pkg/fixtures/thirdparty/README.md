@@ -31,9 +31,9 @@
 
 | 包 | 版本 | 源目录 | git 快照 | commit | 树 sha256 |
 | --- | --- | --- | --- | --- | --- |
-| `demo/hello` | `0.1.0` | `pkg/hello` | `git/hello.git` | `6422a33ea00132609f5663b1b715765a66593c1c` | `sha256:09dec29b1b7ed00b87ed6d0d38ffcf256bb5da0eddd3cbe2458d50bab147afb9` |
-| `acme/hello` | `0.1.0` | `pkg/acme/hello` | `git/acme-hello.git` | `b948db3a3618f16c3e49fcd01c3189ec6c0e9533` | `sha256:e1b567b2cf66e760ec80922b86ab399dc2d7ab35b9c57281c2ac7e079c07b443` |
-| `ct/hello` | `0.1.0` | `pkg/ct/hello` | `git/ct-hello.git` | `efe254fe551ff0b5b287d45e45eefec5c2ec4845` | `sha256:4ebcda16f51b38828a1a995bdb35a1ba404bc5b5f7ad553692d7bcf76255d499` |
+| `demo/hello` | `0.1.0` | `pkg/hello` | `git/hello.git` | `6422a33ea00132609f5663b1b715765a66593c1c` | `sha256:fe0cedb984311c39a8943aec0288e5fd70e59fc744a556c9c31e716fd365fdde` |
+| `acme/hello` | `0.1.0` | `pkg/acme/hello` | `git/acme-hello.git` | `b948db3a3618f16c3e49fcd01c3189ec6c0e9533` | `sha256:a0d9004cdca6a699f37601451a3281f93d680e40ecc45ed34764de0ffd90523c` |
+| `ct/hello` | `0.1.0` | `pkg/ct/hello` | `git/ct-hello.git` | `efe254fe551ff0b5b287d45e45eefec5c2ec4845` | `sha256:20d3306da56c7b69ac5d951c7ff520550cf2461b497841695209d8c7b985df13` |
 
 `demo/hello` 的 `hello_value()` 返回 `42`，`acme/hello` 返回 `43`，`ct/hello` 返回 `7`；
 不同返回值用来证明两个同名 publisher 的 store / cache 没有串包。

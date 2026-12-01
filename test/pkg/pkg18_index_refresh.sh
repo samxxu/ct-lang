@@ -63,16 +63,31 @@ else
     echo "pkg18: need shasum or sha256sum" >&2
     exit 1
 fi
+# Contract section 3.3 (SEC-23/F19b): directories contribute a "d" row; regular
+# files contribute their executable bits and a "f" marker before the bytes.
+if stat -f %Lp / >/dev/null 2>&1; then
+    perm_of() { stat -f %Lp "$1"; }
+else
+    perm_of() { stat -c %a "$1"; }
+fi
 digest_dir() {
     (
         cd "$1" || exit 1
-        find . -type d \( -name .git -o -name vendor -o -name .ctcache \) -prune \
-            -o -type f -print |
+        find . \( -name .git -o -name vendor -o -name .ctcache \) -prune \
+            -o -print |
             sed 's#^\./##' |
             LC_ALL=C sort |
             while IFS= read -r f; do
-                printf '%s\n' "$f"
-                cat "$f"
+                [ "$f" = "." ] && continue
+                [ -n "$f" ] || continue
+                if [ -d "$f" ]; then
+                    printf '%s\nd' "$f"
+                else
+                    m=$((0$(perm_of "$f")))
+                    x=$((m & 0111))
+                    printf '%s\n%of' "$f" "$x"
+                    cat "$f"
+                fi
             done
     ) | hash_stdin
 }
