@@ -6510,7 +6510,7 @@ rm -rf "$work/cli-b"
 mkdir -p "$work/cli-b"
 if "$work/ct-ast" build --emit-c --std=gnu99 test/ast/11_map/prog.ct -o "$work/cli-b" \
         >"$work/cli-b.out" 2>"$work/cli-b.err" \
-   && grep -Fq -- "-std=gnu99" "$work/cli-b.out" && grep -Eq -- "-o ('a.out'|a.out)$" "$work/cli-b.out"; then
+   && grep -Fq -- "-std=gnu99" "$work/cli-b.out" && grep -Fq -- "'-o' 'a.out'" "$work/cli-b.out"; then
     ok "build suggests the target C standard"
 else
     bad "build --std=gnu99" "$(cat "$work/cli-b.err") $(cat "$work/cli-b.out")"
@@ -6898,7 +6898,7 @@ if CC="$work/cli-fakecc" FAKE_CC_MARK="$work/cli-emitc/mark" \
    "$work/ct-ast" build --emit-c test/ast/02_expr/prog.ct -o "$work/cli-emitc" \
         >"$work/cli-emitc.out" 2>"$work/cli-emitc.err" \
    && [ ! -e "$work/cli-emitc/mark" ] && [ -f "$work/cli-emitc/prog.c" ] \
-   && grep -Fq -- "-std=c99" "$work/cli-emitc.out" && grep -Eq -- "-o ('a.out'|a.out)$" "$work/cli-emitc.out"; then
+   && grep -Fq -- "-std=c99" "$work/cli-emitc.out" && grep -Fq -- "'-o' 'a.out'" "$work/cli-emitc.out"; then
     ok "--emit-c emits only C and never invokes the compiler"
 else
     bad "--emit-c no cc" "$(cat "$work/cli-emitc.err" "$work/cli-emitc.out")"
