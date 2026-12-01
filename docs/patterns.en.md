@@ -221,6 +221,13 @@ one-line criteria for choosing a pattern; the mechanism details are in
 | A single heap object | `Box<T>` | Box only when it is held across functions; a stack value is enough otherwise | `idioms.md` |
 | Pointers | `T *` | Only in shims / MMIO / extern and the escape layer; in application code think `Str` / slices / `Box` first | `idioms.md` |
 
+**An interface value is a borrow view**: `T x = obj;` emits `(void *)&obj`; the interface value
+does not own `obj`. If a local object is stored in an interface container that outlives it (a
+field, a global, or an array in an earlier frame), the container keeps a dangling view. `ct` has
+no compile-time diagnostic and performs no runtime check. When registering observers across
+frames, keep the container and the observers in the same heap object and release them through one
+handle:
+
 ## 8. Pattern spellings for v1.2 features
 
 | Scenario | Spelling | One-line criterion | Authority |

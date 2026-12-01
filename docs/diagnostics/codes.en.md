@@ -124,10 +124,10 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **48** wired-in codes across 9 domains
-   (PARSE 13, DRIVER 5, LOWER 6, IR 10, TYPE 2, TRAIT 2, NAME 1, MEM 7, LANG 2); existing
-   diagnostics that are not mapped fall back to each domain's `999`, and new domains must not be
-   invented.
+4. **One batch at a time**: this table registers **60** wired-in codes across 9 domains
+   (`E` 45 + `W` 15: PARSE 21, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 7, NAME 2,
+   TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
+   domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table
    above); adding a code must add a positive or negative case in the same change, not just edit
    the document.

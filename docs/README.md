@@ -181,4 +181,4 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
    每条编号断言必须标注 `language-spec.md` 的 `§N`，且该节号必须存在于规范正文；
    节号过时或缺失即红。`idioms.md` 尚未入库时本条由校验脚本跳过，文件落地即自动生效。
 
-校验脚本是 [../test/docs/check-docs.py](../test/docs/check-docs.py)，已接入 `check-all.sh`。
+校验脚本是 [../test/docs/check-docs.py](../test/docs/check-docs.py)，已接入 `check-all.sh`。请用 `python3 test/docs/check-docs.py` 运行；用 `bash` 会因解释器不匹配返回 rc=2。

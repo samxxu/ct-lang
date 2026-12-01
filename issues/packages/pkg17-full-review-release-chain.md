@@ -1,0 +1,36 @@
+# PKG-17 · 全项目评审：发布链最后一公里（默认 ref、workflow、dist 清单）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | packages / 发布工程（安装器、CI、dist） |
+| 定性 | 发布流程缺口；不改变包格式 |
+| 严重度 | Medium（P2） |
+| 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-04/05/22；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
+| 状态 | **open** |
+| 窗口 | **v1.2.x**（版本门禁/超时）/ **v1.3**（dist 清单） |
+| 负责人 | DEV（安装器/CI）；REQ（版本决策）；REV（发布链复核） |
+| 依据 | `install.sh:27` 默认 `v1.1.0`；`packages.yml` 两个 `if: false`；workflow 无 `timeout-minutes`；dist 无 `LICENSE`，`docs/dist.md` 11 项 vs 测试 13 项 |
+| 关联 | [SEC-06](../security/sec-06-installer-integrity.md)、[F15](../security/sec-15-ci-download-checksum.md)、[F16](../security/sec-16-release-permissions.md) |
+
+## 1 范围
+
+1. **FR-04 默认 ref**：把 `install.sh` 默认从 `v1.1.0` 改为 `v1.2.0`，**前置是 `v1.2.0` tag 已创建并推送**；同时增加“源码/README/dist/默认 ref”版本一致性门禁，防止再次漂移。
+2. **FR-05 workflow**：所有 job 设 `timeout-minutes`；`packages.yml` 两个 `if: false` 的 job 二选一——恢复（先重新打 tag）或删除并订正注释。
+3. **FR-22 dist**：tarball 加入 `LICENSE` 与 `LICENSE.EXCEPTION`；`docs/dist.md` 的条目数与 `check-dist-install.sh` 实际断言统一（当前 11 vs 13）。
+
+## 2 处置
+
+- FR-04 在 tag 未就绪前只加门禁，不改默认值；否则安装器会下载 404。
+- FR-05 超时可独立提交；空转 job 的恢复/删除需要所有者拍板，见评估 §5。
+- FR-22 与 dist 构建脚本同批改，改完重出一次 dist 并跑 `check-dist-install.sh`（macOS 允许 skip）。
+
+## 3 验收
+
+- `git tag --list v1.2.0` 非空；`install.sh` 默认 ref 与源码 `VERSION`、README、dist 名一致；一致性门禁能对故意改错的版本报错。
+- 每个 workflow job 都有 `timeout-minutes`；没有无解释的 `if: false`。
+- 解包 dist 可见两个 LICENSE 文件；`docs/dist.md` 与实际文件数一致；`check-dist-install.sh` 绿或明确 skip。
+
+## 4 依赖与风险
+
+- FR-04 依赖 v1.2.0 tag；当前 `git tag --list v1.2.0` 为空，不能假装 tag 已存在。v1.2 的安全/语言卡已不在 open 列表，但 tag 仍需发布动作。
+- 超时值需兼容安全套件/seed 自举耗时，不能设得过低。

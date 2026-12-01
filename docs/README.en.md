@@ -199,4 +199,4 @@ Directory-level notes: [../selfhost/README.md（中文）](../selfhost/README.md
    While `idioms.md` is not in the tree the checker skips this rule; it switches on as soon
    as the file lands.
 
-The checker is [../test/docs/check-docs.py（中文）](../test/docs/check-docs.py), wired into `check-all.sh`.
+The checker is [../test/docs/check-docs.py（中文）](../test/docs/check-docs.py), wired into `check-all.sh`. Run it with `python3 test/docs/check-docs.py`; `bash` returns rc=2 because of the interpreter mismatch.
