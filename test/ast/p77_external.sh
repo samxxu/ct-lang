@@ -21,6 +21,10 @@ bad() { echo "FAIL p77/external: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >
 index_url="https://raw.githubusercontent.com/ct-pkg/index/master/index"
 pin_sha="sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7"
 
+if [ "${CT_SKIP_EXTERNAL_NET:-0}" = 1 ]; then
+    echo "skip: external network probe disabled (CT_SKIP_EXTERNAL_NET=1)" >&2
+    exit 77
+fi
 if ! command -v git >/dev/null 2>&1; then
     echo "skip: git is not installed" >&2
     exit 77
