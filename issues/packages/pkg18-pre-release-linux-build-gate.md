@@ -6,11 +6,13 @@
 | 定性 | 发布流程门禁；不改变包格式与语言行为 |
 | 严重度 | High（P1：v1.2.0 tag 已推但 release 构建失败） |
 | 锚点 | `b80e966b`（v1.2.1 重打点） |
-| 状态 | **verified**（首次 dry-run `46751232471` 绿） |
+| 状态 | **verified** |
 | 窗口 | **v1.2.1+（立即生效）** |
 | 负责人 | DEV（workflow / 构建）；REQ（发布决策）；REV（发布链复核） |
 | 依据 | v1.2.0 release run `46737934080` 构建失败；v1.2.1 release run `46750460107` 构建成功、publish 卡签名 |
 | 关联 | [PKG-17](pkg17-full-review-release-chain.md)、[release-signing](../../docs/release-signing.md)、[release-plan](../../docs/planning/v1-release-plan.md) |
+
+> 首次 dry-run `46751232471` 绿（2026-12-02），状态置 `verified`。
 
 ## 1 规则
 
