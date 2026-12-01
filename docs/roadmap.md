@@ -204,7 +204,7 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 | 版本 | 内容 | 卡片 | 依赖 | 验收判据 |
 | --- | --- | --- | --- | --- |
 | `v1.2.1` | 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余逐项接受/关闭 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | 无 | `check-all` 绿；TOCTOU/`$top` 探针通过；残余清单每项有接受/关闭结论，无未分类项 |
-| `v1.2.2` | arena 首次容量按小输入基线扩张 | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17） | 评审方小输入基线 | 小输入峰值 RSS 下降；50k `ct check` 不劣化；`check-seed` 两轮；生成 C 逐字节不变 |
+| `v1.2.2` | ADT 构造实参接受字符串字面量（`Msg.Text("hi")`）；绑定点补上 owning payload | [LANG-48](../issues/lang/lang-48-adt-ctor-literal-binding.md) | 无（bug 修复，最靠前可用补丁） | 字面量直接构造；owning 语义不变；现有 6 处 `.to_string()` 去掉仍编译；`CT_BINDING_CONVERSION=0` 回到旧报错 |
 | `v1.2.3` | `perf-sec08` 倍率阈值 `2.5×` → `2.2×`（线性 2× 上浮 10%） | [TEST-29](../issues/testing/test29-perf-sec08-threshold.md)（FR-18） | 本地 ≥10 轮 + CI 基线分布 | 收紧后连续多轮绿；5s 绝对预算与 tail 断言不变；不得放宽凑绿 |
 | `v1.2.4` | FR-03 安全硬门禁：去掉 `|| true`、`perf-sec08` 接 nightly、`test/errors` 驱动或删除 | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-03） | 无 | 安全探针失败时 `check-all` 非 0；nightly 有 `perf-sec08` 调用点；`test/errors` 有驱动或不存在 |
 | `v1.2.5` | 文档/台账/码表漂移收口（码表计数、状态源、README、重复代码块） | [DOC-117](../issues/docs/doc117-full-review-doc-ledger-drift.md)（FR-06/07/10/14/16/20/21/23/24） | 无 | `check-docs` OK；码表与 `Diag` 码集合/计数一致；`lang-21/24/37` 单一状态源；README 计数与实测一致 |
@@ -218,8 +218,10 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 | `v1.2.13` | `--emit-c` 两形态：默认多文件（用户 `.c` + `ct_runtime.c/.h`）、`=single` 单文件（运行时段后置）；`#line`、路径归一 | [SH-130](../issues/selfhost/sh130-single-file-emit-layout.md)（CQ-1/13/15） | `v1.2.12` | 默认主文件无运行时定义、`cc user.c ct_runtime.c` 可构建；`=single` 用户代码在前 100 行、运行时段在尾；非法取值非 0；两形态可回溯且跨目录 `cmp` 一致 |
 | `v1.2.14` | 可移植性与符号卫生：sret 脚手架、GNU 语句表达式；非 `pub` static + `pub`/运行时 `ct_` 前缀 | [SH-131](../issues/selfhost/sh131-codegen-portability-symbols.md)（CQ-2/5/6） | `v1.2.12`；`v1.2.13` 之后 | `-pedantic-errors` 全过；`__ct_sret` 0；`nm -g` 只有 `main` + `ct_*` 白名单 + 用户 `pub`；内部符号为本地；运行输出对拍一致 |
 | `v1.2.15` | 发射器清理：defer 死代码、重复 release/原型/include、空白/`$`/`const self` | [SH-132](../issues/selfhost/sh132-emitter-cleanup.md)（CQ-3/4/7–12） | `v1.2.14` | G4 重复项 0；`return` 后无清理块；同一对象只 `release` 一次；`check-all` 绿 |
+| `v1.2.16` | `Str.ptr` 改 `const char *`（ABI/源码契约变更，golden/seed 全过） | [LANG-47](../issues/lang/lang-47-str-const-ptr-abi.md)（CQ-11） | `v1.2.15` | 生成 C 中 `Str.ptr` 为 const；`cast-qual`/`discarded-qualifiers` 0；布局静态断言；golden/seed 全过 |
+| `v1.2.17` | arena 首次容量按小输入基线扩张（原 v1.2.2 让位） | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17） | 评审方小输入基线 | 小输入峰值 RSS 下降；50k `ct check` 不劣化；`check-seed` 两轮；生成 C 逐字节不变 |
 
-> 顺序约束：安全与文档类（v1.2.1–v1.2.6）可并行准备；架构列车固定 `v1.2.7 → v1.2.8 → v1.2.9 → v1.2.10`（Q-7 先做，SH-126 的 B3/B4 让位于 SH-127/SH-128 之后）；`TEST-28(b)` 在 v1.2.11 收口。生成 C 质量列车 `v1.2.12 → v1.2.13 → v1.2.14 → v1.2.15` 在其后独立推进；架构列车全部要求生成 C 逐字节不变，因此 `v1.2.12` 的 baseline 不会漂移。判断项（可读性 1–5、前奏 ≤20%、行宽 ≤0.5%）不进硬门禁，裁定见 [生成 C 质量评估](reviews/2026-12-02-generated-c-quality-review-assessment.md)。
+> 顺序约束：`v1.2.2` 是 ADT 构造字面量 bug（LANG-48），优先于其它优化；SH-129 因评审方小输入基线未到，从 v1.2.2 让位到 v1.2.17。安全与文档类（v1.2.1–v1.2.6）可并行准备；架构列车固定 `v1.2.7 → v1.2.8 → v1.2.9 → v1.2.10`（Q-7 先做，SH-126 的 B3/B4 让位于 SH-127/SH-128 之后）；`TEST-28(b)` 在 v1.2.11 收口。生成 C 质量列车 `v1.2.12 → v1.2.13 → v1.2.14 → v1.2.15` 在其后独立推进；架构列车全部要求生成 C 逐字节不变，因此 `v1.2.12` 的 baseline 不会漂移。判断项（可读性 1–5、前奏 ≤20%、行宽 ≤0.5%）不进硬门禁，裁定见 [生成 C 质量评估](reviews/2026-12-02-generated-c-quality-review-assessment.md)。
 
 ## 未排期（治理项）
 

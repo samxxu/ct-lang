@@ -5,9 +5,9 @@
 | 模块 | selfhost（编译器内部 arena 容量） |
 | 定性 | 性能/内存优化；不改语言与生成物 |
 | 严重度 | **Low（P3）** |
-| 优先级 | **P3（v1.2.2）** |
+| 优先级 | **P3（v1.2.17）** |
 | 状态 | **open** |
-| 窗口 | **v1.2.2**（所有者 2026-12-02 定：先接受现状，再按基线优化） |
+| 窗口 | **v1.2.17**（基线未到，让位给 [LANG-48](../lang/lang-48-adt-ctor-literal-binding.md) 的 v1.2.2；先接受现状，基线到位后再优化） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-17；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/frontend/sym/Limits.h.ct) |
 | 依据 | `grow_nodes` 首次用 `MAX_NODES`（262144）个 `Node`；`sizeof(struct Node)` 148 B，约 37 MiB，单行输入也分配满 |
