@@ -1,0 +1,45 @@
+# SEC-07 · 表达式递归无深度上限导致栈溢出
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | security / selfhost（解析器） |
+| 定性 | DoS：不可信源文件使编译器崩溃 |
+| 严重度 | **Medium（S2）** |
+| 优先级 | **P2** |
+| 状态 | **open** |
+| 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
+| 文件 | [Expr.h.ct:2909](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2909)、[Expr.h.ct:3184](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3184) |
+| 任务卡 | [F10](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F10） |
+| 报告项 | [SEC-07](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
+| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+
+## 现象
+
+约 5000 层括号/一元/调用嵌套使解析器栈溢出，编译器 SIGSEGV。
+
+## 证据
+
+`p_5000.ct` → `rc=139`；ASAN `stack-overflow in parse_unary/parse_postfix`。
+
+## 根因
+
+`Expr.h.ct:2909`、`3184` 递归入口无统一深度计数；块/循环/泛型/闭包有守卫，表达式递归没有。
+
+## 修复建议
+
+解析上下文加统一 depth，进入/退出成对；上限覆盖现有 corpus 的 ≥2 倍，超限报错带位置。
+
+## 验收判据
+
+5000 层返回诊断无信号；1000 层可编译；`check-ast` 绿。
+
+## 处置
+
+- 待修复（open）。
+
+## 关联
+
+- 任务卡 F10（[修复排期](../../docs/reviews/2026-12-01-security-remediation-plan.md)）
+- 报告 SEC-07（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
+- 批次：B3（P2）
+

@@ -144,6 +144,11 @@
   `run_gate` 行为准。下文各**带日期的验证记录**里出现的旧关口数（六道 / 七道 / 八道 / 九道 / 十道 / 十二道）是该记录
   当时的口径，非现状；现状以 `check-all.sh` 的「8 hard gates green」为准。本文件的现状计数由
   上方 `<!-- gates:N -->` 标记声明，`test/docs/check-docs.py` 只校验该标记（历史记录里的旧口径不参与）。
+- 2026-12-01 安全评审（`47dc6e71`，v1.2.0）新增 **26 条**（**SEC-01**…**SEC-26**，状态 `open`）：
+  17 条报告确认项（SEC-01…SEC-17，含条件立案的 SEC-11）+ 9 条加固项；卡片见 `security/`，
+  清单与 F00–F20 排期见 [安全评审报告](../docs/reviews/2026-12-01-security-review.md)、
+  [评估结论](../docs/reviews/2026-12-01-security-assessment.md) 与
+  [修复排期](../docs/reviews/2026-12-01-security-remediation-plan.md)。
 
 ## 模块索引
 
@@ -405,6 +410,44 @@
 | LANG-15 | Medium（feature） | 枚举成员不能写 `FsErrCode::FS_ERR_OUT_OF_BOUNDS`：值位置 `Type::Member` 被当成命名空间变量（v0-PH-57） | [lang-15-qualified-enum-member-value.md](lang/lang-15-qualified-enum-member-value.md) |
 | LANG-7 | Low | 静态方法解析失败报 `use of an undeclared variable`，列号指向类型名 | [lang-7-undeclared-variable-points-at-type.md](lang/lang-7-undeclared-variable-points-at-type.md) |
 | LANG-8 | Low | 裸 `5.method()` 因 `5.` 被扫成浮点而报 `unexpected token`；加空格可绕 | [lang-8-numeric-literal-dot-lexing.md](lang/lang-8-numeric-literal-dot-lexing.md) |
+
+### `security/` —— 安全评审（2026-12-01）
+
+> **来源**：2026-12-01 安全评审（`d6a59781` 基线，`47dc6e71` 复核），报告 / 评估 / 排期见
+> [docs/reviews/2026-12-01-security-review.md](../docs/reviews/2026-12-01-security-review.md)。
+> **编号**：`SEC-01`…`SEC-17` 与报告发现一一对应；`SEC-18`…`SEC-26` 对应报告 §4/§6 的 9 条加固项。
+> **状态**：本轮全部 `open`；DEV 修复后只在「处置」段记录，状态由 REV 复核后改 `verified`。
+> **映射**：任务卡 `F01`–`F20` 见 [修复排期](../docs/reviews/2026-12-01-security-remediation-plan.md)；
+> `SEC-11` 为条件立案（真实 git 端到端 PoC 决定 S2/S3）。
+
+| ID | 严重度 | 标题 | 文件 |
+| --- | --- | --- | --- |
+| SEC-01 | **High**（S1） | 编译器作用域表 `own_base[256]` 越界写 | [sec-01-scope-table-oob.md](security/sec-01-scope-table-oob.md) |
+| SEC-02 | **High**（S1） | 包 `cflags/ldflags` 经建议命令二次注入 | [sec-02-pkg-flags-injection.md](security/sec-02-pkg-flags-injection.md) |
+| SEC-03 | **Medium**（S2） | 增量缓存命中不校验产物内容 | [sec-03-cache-artifact-trust.md](security/sec-03-cache-artifact-trust.md) |
+| SEC-04 | **Medium**（S2） | `.ctbuild` 符号链接跟随导致任意文件写 | [sec-04-ctbuild-symlink-write.md](security/sec-04-ctbuild-symlink-write.md) |
+| SEC-05 | **High**（S1） | 包 `version` 路径穿越 | [sec-05-pkg-version-traversal.md](security/sec-05-pkg-version-traversal.md) |
+| SEC-06 | **High**（S1） | 安装链与种子无可信完整性 | [sec-06-installer-integrity.md](security/sec-06-installer-integrity.md) |
+| SEC-07 | **Medium**（S2） | 表达式递归无深度上限导致栈溢出 | [sec-07-parser-recursion-depth.md](security/sec-07-parser-recursion-depth.md) |
+| SEC-08 | **Medium**（S2） | struct 名查找二次复杂度 | [sec-08-struct-lookup-quadratic.md](security/sec-08-struct-lookup-quadratic.md) |
+| SEC-09 | **Medium**（S2） | 源路径注入生成 C 注释 | [sec-09-emit-banner-injection.md](security/sec-09-emit-banner-injection.md) |
+| SEC-10 | **Medium**（S2） | 包树符号链接把包外文件复制进 store | [sec-10-pkg-copy-symlink-exfil.md](security/sec-10-pkg-copy-symlink-exfil.md) |
+| SEC-11 | **Medium**（S2，条件） | 包 dep / 索引 git 参数注入（条件立案） | [sec-11-git-arg-injection.md](security/sec-11-git-arg-injection.md) |
+| SEC-12 | **Medium**（S2） | `ct index verify` 不校验 git URL | [sec-12-index-url-validation.md](security/sec-12-index-url-validation.md) |
+| SEC-13 | **Medium**（S2） | `--emit-c` 打印命令未引用路径 | [sec-13-emit-c-quoting.md](security/sec-13-emit-c-quoting.md) |
+| SEC-14 | **Medium**（S2） | 安装器跟随预置符号链接覆盖文件 | [sec-14-installer-symlink.md](security/sec-14-installer-symlink.md) |
+| SEC-15 | **Low**（S3） | CI 第三方下载无校验和 | [sec-15-ci-download-checksum.md](security/sec-15-ci-download-checksum.md) |
+| SEC-16 | **Low**（S3，F02b 前置） | Release workflow 权限过大且可覆盖历史资产 | [sec-16-release-permissions.md](security/sec-16-release-permissions.md) |
+| SEC-17 | **Medium**（S2） | 聚合字面量伪造句柄头 | [sec-17-aggregate-handle-forgery.md](security/sec-17-aggregate-handle-forgery.md) |
+| SEC-18 | **Low**（S3，疑似） | 种子 `Vec.c` 容量 `int` 乘法溢出 | [sec-18-vec-capacity-overflow.md](security/sec-18-vec-capacity-overflow.md) |
+| SEC-19 | **Low**（S3，疑似） | `lib/core` Vec `n*sizeof` / `cap*2` 溢出 | [sec-19-vec-size-mul-overflow.md](security/sec-19-vec-size-mul-overflow.md) |
+| SEC-20 | **Low**（S3） | UAR 语料级未编译插桩 | [sec-20-uar-instrumentation.md](security/sec-20-uar-instrumentation.md) |
+| SEC-21 | **Low**（S3） | 词法/字面量 fail-open | [sec-21-lexer-fail-open.md](security/sec-21-lexer-fail-open.md) |
+| SEC-22 | **Low**（S3） | 生成 C 的转义/mangle/保留名缺口 | [sec-22-codegen-robustness.md](security/sec-22-codegen-robustness.md) |
+| SEC-23 | **Low**（S3） | store digest 与权限缺口 | [sec-23-store-digest-permissions.md](security/sec-23-store-digest-permissions.md) |
+| SEC-24 | **Low**（S3） | 安装器顺序/glob/超时与 CI 钉 SHA | [sec-24-install-ci-hardening.md](security/sec-24-install-ci-hardening.md) |
+| SEC-25 | **Low**（S3） | 安全门禁覆盖窄 | [sec-25-gate-coverage.md](security/sec-25-gate-coverage.md) |
+| SEC-26 | **Low**（S3，设计风险） | `print` 格式串与公开 API 长度契约 | [sec-26-print-format-surface.md](security/sec-26-print-format-surface.md) |
 
 ### 标准库（ct-pkg 包 `std`）
 

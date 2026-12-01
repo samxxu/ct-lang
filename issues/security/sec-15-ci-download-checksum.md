@@ -1,0 +1,45 @@
+# SEC-15 · CI 第三方下载无校验和
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | security / CI |
+| 定性 | 供应链加固：下载即执行 |
+| 严重度 | **Low（S3）** |
+| 优先级 | **P3（下一迭代）** |
+| 状态 | **open** |
+| 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
+| 文件 | [.github/workflows/ci.yml:34](../../.github/workflows/ci.yml#L34) |
+| 任务卡 | [F15](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F15） |
+| 报告项 | [SEC-15](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
+| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+
+## 现象
+
+CI 下载 Renode/FreeRTOS 后直接解包执行，无 sha256 校验。
+
+## 证据
+
+`.github/workflows/ci.yml:34-45`；下载即用。
+
+## 根因
+
+workflow 未固定校验和；依赖上游/镜像完整性。
+
+## 修复建议
+
+固定版本 URL + sha256，校验失败即 job 红；禁止 `latest`。
+
+## 验收判据
+
+篡改/缺失校验和 job 红；正常 job 绿。
+
+## 处置
+
+- 待修复（open）。
+
+## 关联
+
+- 任务卡 F15（[修复排期](../../docs/reviews/2026-12-01-security-remediation-plan.md)）
+- 报告 SEC-15（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
+- 批次：下一迭代（P3）
+

@@ -1,0 +1,45 @@
+# SEC-03 · 增量缓存命中不校验产物内容
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | security / selfhost（增量构建缓存） |
+| 定性 | 本地写入面：缓存产物被信任 |
+| 严重度 | **Medium（S2）** |
+| 优先级 | **P2** |
+| 状态 | **open** |
+| 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
+| 文件 | [Cache.h.ct:156](../../selfhost/ct-ast/tool/cache/Cache.h.ct#L156)、[Module.h.ct:4364](../../selfhost/ct-ast/frontend/module/Module.h.ct#L4364) |
+| 任务卡 | [F08](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F08） |
+| 报告项 | [SEC-03](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
+| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+
+## 现象
+
+`ct build` 命中增量缓存时不校验 `.ctbuild/<unit>.c` 内容，改写产物即被执行。
+
+## 证据
+
+保留 `.ctcache/hello.c.key`，改写 `.ctbuild/hello.c` 为 `system("touch …")` 后 `ct build` 未重生成；运行产物创建 sentinel。
+
+## 根因
+
+`Cache.h.ct:156-195` 的 `hit()` 只比对 key 文本 + 文件存在；`Module.h.ct:4364` 命中即跳过重生成。
+
+## 修复建议
+
+key 中保存产物摘要（sha256/FNV），命中时重算比对；不一致重建。
+
+## 验收判据
+
+篡改产物必须重建；源码未变仍命中；`test/security` 探针 PASS；全门禁绿。
+
+## 处置
+
+- 待修复（open）。
+
+## 关联
+
+- 任务卡 F08（[修复排期](../../docs/reviews/2026-12-01-security-remediation-plan.md)）
+- 报告 SEC-03（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
+- 批次：B3（P2）
+

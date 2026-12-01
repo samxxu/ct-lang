@@ -1,0 +1,45 @@
+# SEC-12 · `ct index verify` 不校验 git URL
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | security / packages（索引） |
+| 定性 | 输入校验缺口：注入载荷过检 |
+| 严重度 | **Medium（S2）** |
+| 优先级 | **P1** |
+| 状态 | **open** |
+| 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
+| 文件 | [Pkg.h.ct:3624](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L3624) |
+| 任务卡 | [F07](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F07） |
+| 报告项 | [SEC-12](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
+| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+
+## 现象
+
+`ct index verify` 不校验 git-url，含 `--upload-pack` 的索引行被判 OK。
+
+## 证据
+
+`badidx.txt` 含 `--upload-pack`；`ct index verify` 返回 `OK (1 rows)`。
+
+## 根因
+
+`Pkg.h.ct:3624-3665` 的 `index_row_check` 只校验字段数/名称，不校验 URL。
+
+## 修复建议
+
+`index_row_check` 调用 `pkg_url_validate`；拒绝前导 `-`/`ext::`/scp-like。
+
+## 验收判据
+
+恶意索引被拒并给诊断；合法索引仍 OK；`test/pkg/run.sh` 绿。
+
+## 处置
+
+- 待修复（open）。
+
+## 关联
+
+- 任务卡 F07（[修复排期](../../docs/reviews/2026-12-01-security-remediation-plan.md)）
+- 报告 SEC-12（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
+- 批次：B2（P1）
+
