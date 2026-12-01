@@ -1626,7 +1626,11 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
 int frontend_parse_name_c_reserved(const char * s) {
     static const char * const bad[] = {
         "inline", "NULL", "errno", "offsetof", "assert",
-        "stdin", "stdout", "stderr", "EOF", "FILE", 0
+        "stdin", "stdout", "stderr", "EOF", "FILE",
+        /* SEC-22: a declaration must not shadow a GNU spelling the emitter
+           passes through; attribute syntax itself is still accepted. */
+        "__attribute__", "__asm__", "__typeof__", "__inline__",
+        "__restrict", "__volatile__", 0
     };
     int i;
     for (i = 0; bad[i]; i++) {
