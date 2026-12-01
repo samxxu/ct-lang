@@ -76,7 +76,7 @@ fi
 mkdir -p "$tmp/home" "$tmp/proj"
 start=$(date +%s)
 ( cd "$tmp/proj" && HOME="$tmp/home" CT_HOME="$tmp/home" \
-    CT_GIT_TIMEOUT=5 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
+    CT_GIT_TIMEOUT=5 CT_ALLOW_INSECURE_GIT=1 NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
     timeout 40 "$CT" get "http://127.0.0.1:$port/x.git" ) >"$tmp/out" 2>"$tmp/err"
 rc=$?
 elapsed=$(( $(date +%s) - start ))

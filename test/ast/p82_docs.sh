@@ -36,7 +36,7 @@ for f in selfhost/ct-ast/main.ct; do
     fi
 done
 
-if grep -q 'v1\.2\.0' README.md && grep -q 'v1\.2\.0' docs/README.md; then
+if grep -q 'v1\.2\.1' README.md && grep -q 'v1\.2\.1' docs/README.md; then
     ok "README / docs/README carry v1.2.1"
 else
     bad "README version"
