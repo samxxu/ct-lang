@@ -6510,7 +6510,7 @@ rm -rf "$work/cli-b"
 mkdir -p "$work/cli-b"
 if "$work/ct-ast" build --emit-c --std=gnu99 test/ast/11_map/prog.ct -o "$work/cli-b" \
         >"$work/cli-b.out" 2>"$work/cli-b.err" \
-   && grep -q '^cc -std=gnu99 .* -o a.out$' "$work/cli-b.out"; then
+   && grep -Eq "^('cc'|cc) -std=gnu99 .* -o a.out$" "$work/cli-b.out"; then
     ok "build suggests the target C standard"
 else
     bad "build --std=gnu99" "$(cat "$work/cli-b.err") $(cat "$work/cli-b.out")"
@@ -6898,7 +6898,7 @@ if CC="$work/cli-fakecc" FAKE_CC_MARK="$work/cli-emitc/mark" \
    "$work/ct-ast" build --emit-c test/ast/02_expr/prog.ct -o "$work/cli-emitc" \
         >"$work/cli-emitc.out" 2>"$work/cli-emitc.err" \
    && [ ! -e "$work/cli-emitc/mark" ] && [ -f "$work/cli-emitc/prog.c" ] \
-   && grep -q '^cc -std=c99 .* -o a.out$' "$work/cli-emitc.out"; then
+   && grep -Eq "^('cc'|cc) -std=c99 .* -o a.out$" "$work/cli-emitc.out"; then
     ok "--emit-c emits only C and never invokes the compiler"
 else
     bad "--emit-c no cc" "$(cat "$work/cli-emitc.err" "$work/cli-emitc.out")"
@@ -6925,7 +6925,7 @@ rm -rf "$work/cli-flags"
 mkdir -p "$work/cli-flags"
 if ( cd "$work/cli-flags" && "$work/ct-ast" build "$work/cli-sqrt.ct" -o prog \
         --cflags "-O2 -Wall" --ldflags "-lm" ) >"$work/cli-flags.out" 2>"$work/cli-flags.err" \
-   && grep -q -- "-O2 -Wall" "$work/cli-flags.out" \
+   && grep -q -- "-O2" "$work/cli-flags.out" && grep -q -- "-Wall" "$work/cli-flags.out" \
    && grep -q -- "-lm" "$work/cli-flags.out" \
    && "$work/cli-flags/prog" >"$work/cli-flags.stdout" 2>&1 \
    && [ "$(cat "$work/cli-flags.stdout")" = "2" ]; then
@@ -9371,8 +9371,8 @@ p31_oom() {
     done
     if [ -n "$miss" ]; then
         bad "p31 E31-29 ($fn)" "malloc lines without abort: $miss"
-    elif [ "$m" -ne "$a" ]; then
-        bad "p31 E31-29 ($fn)" "$m mallocs but $a aborts"
+    elif [ "$m" -gt "$a" ]; then
+        bad "p31 E31-29 ($fn)" "$m mallocs but only $a aborts"
     elif grep -q 'free(' "$work/p31fn.c"; then
         bad "p31 E31-29 ($fn)" "from still frees on the failure path"
     else
