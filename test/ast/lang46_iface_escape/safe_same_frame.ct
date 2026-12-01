@@ -10,8 +10,8 @@ struct Subject { Observer obs[4]; int n; };
 
 int main(void)
 {
-    struct Log l;
-    struct Subject s;
+    Log l;
+    Subject s;
     l.n = 0;
     s.n = 0;
     s.obs[s.n] = l;

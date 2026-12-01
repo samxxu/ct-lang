@@ -13,10 +13,9 @@
 # source, J5 a block-scope `static`, J9 an interface consumed by a call, and
 # the `ct: allow-escape` opt-out.
 #
-# J4 note: the compiler's existing boxing rules refuse `*new T { .. }` in an
-# interface slot ("cannot infer the type to box"), so the heap shape is not a
-# supported form yet. The probe still asserts that it never earns a
-# `[W-TYPE-003]` false positive.
+# J4 note: the heap shape borrows the payload out of a `Box<T>` (`b.at()`), which
+# the classifier sees as a pointer dereference and never treats as a local
+# address; the probe asserts that it earns no `[W-TYPE-003]` false positive.
 #
 # Usage: sh test/ast/lang46_iface_escape.sh <ct-ast>
 set -u

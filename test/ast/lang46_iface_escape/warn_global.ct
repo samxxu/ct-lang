@@ -8,11 +8,11 @@ impl Observer for Log { void update(int v) { self->n = self->n + v; } }
 
 struct Subject { Observer obs[4]; int n; };
 
-static struct Subject g;
+static Subject g;
 
 static void register_one(void)
 {
-    struct Log l;
+    Log l;
     l.n = 0;
     g.obs[g.n] = l;
     g.n = g.n + 1;

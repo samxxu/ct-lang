@@ -10,14 +10,14 @@ struct Subject { Observer obs[4]; int n; };
 
 static void register_one(Subject *s)
 {
-    static struct Log l;
+    static Log l;
     s->obs[s->n] = l;
     s->n = s->n + 1;
 }
 
 int main(void)
 {
-    struct Subject s;
+    Subject s;
     s.n = 0;
     register_one(&s);
     return 0;

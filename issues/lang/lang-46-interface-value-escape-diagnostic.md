@@ -153,8 +153,8 @@ SUMMARY: AddressSanitizer: stack-use-after-return ... in Log_Observer_update
   `test/ast/lang46_iface_escape.sh` + 夹具、`selfhost/check-ast.sh`（接入）。
 - 判据覆盖：J1/J3/J8 触发且 `ct check` 报 error；J2/J5/J9 与 `ct: allow-escape` 零诊断；
   J7 返回局部接口值仍走 SH-75 的既有硬错/装箱，未改动。
-- 未覆盖：J6（跨过程“是否保存”摘要）不在 v1 实现，仍可另立卡；J4 的 `*new T { .. }` 形态当前被
-  既有装箱规则拒绝（“cannot infer the type to box”），探针只断言不产生 `W-TYPE-003` 误报。
+- 未覆盖：J6（跨过程“是否保存”摘要）不在 v1 实现，仍可另立卡；J4 的夹具用 `Box<T>` + `new T { … }`
+  持有堆 payload（`b.at()` 借出指针），分类器按指针解引用排除，只断言不产生 `W-TYPE-003` 误报。
 - 证据：`test/ast/lang46_iface_escape.sh` 15 项全 OK；`check-warnings` 631 ok / 0 failed
   （语料零误报，J10）；`check-semantics` OK；`check-goldens-ast` 25/25；`check-docs` OK；
   `check-seed` 两轮重建字节一致。

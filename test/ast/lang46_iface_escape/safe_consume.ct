@@ -13,7 +13,7 @@ static void consume(Observer o)
 
 int main(void)
 {
-    struct Log l;
+    Log l;
     l.n = 0;
     consume(l);
     return 0;
