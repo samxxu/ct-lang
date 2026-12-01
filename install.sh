@@ -39,6 +39,7 @@ usage: install.sh [-p DIR] [-V REF] [-h]
 
   -p, --prefix DIR    install directory for the ct binary (default: $prefix)
   -V, --version REF   release tag (vX.Y.Z) or 40-char commit SHA (default: $ref)
+      --ref REF       same as --version (alias)
   -h, --help          show this message
 
 environment:
@@ -60,7 +61,8 @@ while [ $# -gt 0 ]; do
     case $1 in
         -p|--prefix)  [ $# -ge 2 ] || { echo "install.sh: error: '$1' needs an argument" >&2; exit 1; }
                       prefix=$2; shift 2 ;;
-        -V|--version) [ $# -ge 2 ] || { echo "install.sh: error: '$1' needs an argument" >&2; exit 1; }
+        -V|--version|--ref)
+                      [ $# -ge 2 ] || { echo "install.sh: error: '$1' needs an argument" >&2; exit 1; }
                       ref=$2; shift 2 ;;
         -h|--help)    usage; exit 0 ;;
         *)            echo "install.sh: error: unknown argument '$1'" >&2; usage >&2; exit 1 ;;
