@@ -492,7 +492,7 @@ seeddir="$root/bootstrap/ct-ast"
 if [ ! -d "$seeddir" ]; then
     echo "  the frozen seed is missing: bootstrap/ct-ast (run selfhost/gen-seed.sh)"; exit 1
 fi
-if ! "$CC" -Wall -Wextra -std=c99 -I "$seeddir" "$seeddir"/*.c -o "$work/ct-ast" 2>"$work/astb.log"; then
+if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$seeddir" "$seeddir"/*.c -o "$work/ct-ast" 2>"$work/astb.log"; then
     echo "  the AST compiler did not build from the seed:"; sed 's/^/    /' "$work/astb.log"; exit 1
 fi
 ok "ct-ast builds from the frozen seed (L0/L1/L2 retired)"

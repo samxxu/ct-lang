@@ -32,7 +32,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
 
 CC="${CC:-cc}"
-CFLAGS="${CFLAGS:--Wall -Wextra -std=c99}"
+# The seed uses POSIX `lstat`; glibc hides it under strict -std=c99 without this.
+CFLAGS="${CFLAGS:--Wall -Wextra -std=c99} -D_DEFAULT_SOURCE"
 seeddir="$root/bootstrap/ct-ast"
 manifest="$root/bootstrap/MANIFEST.sha256"
 

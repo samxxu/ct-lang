@@ -51,7 +51,7 @@ if ! CC="$CC" CFLAGS="-Wall -Wextra -std=c99" \
 fi
 # SEC-01 is a silent global overwrite in a release build; only the sanitized
 # compiler sees it, so one extra build is part of the probe cost.
-if ! "$CC" -std=c99 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer \
+if ! "$CC" -std=c99 -D_DEFAULT_SOURCE -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer \
         -I "$root/bootstrap/ct-ast" "$root"/bootstrap/ct-ast/*.c \
         -o "$ctasan" >"$work/build-asan.log" 2>&1; then
     echo "security: FAIL (the ASAN/UBSAN probe compiler did not build)" >&2

@@ -16,7 +16,9 @@ ok()  { pass=$((pass+1)); printf '  ok    %s\n' "$1"; }
 bad() { fail=$((fail+1)); printf '  FAIL  %s: %s\n' "$1" "$2"; }
 
 echo "== build the seed ct =="
-if $CC -Wall -Wextra -std=c99 -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o "$TMP/ct" 2>"$TMP/build.log"; then
+# The seed calls POSIX `lstat` (SEC-10 symlink refusal); glibc hides it under
+# strict `-std=c99`, so ask for the default POSIX/BSD declarations explicitly.
+if $CC -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o "$TMP/ct" 2>"$TMP/build.log"; then
     [ -s "$TMP/build.log" ] && { cat "$TMP/build.log" >&2; bad build "warnings"; } || ok "build (warning-free)"
 else
     cat "$TMP/build.log" >&2; bad build "the seed did not build"; echo "test/run: FAIL"; exit 1

@@ -72,7 +72,7 @@ scan_one() {
     label="$1"
     src="$2"
     shift 2
-    if ! "$CC" -Wall -Wextra -std=c99 -c "$@" "$src" -o "$work/one.o" 2>"$work/one.warn"; then
+    if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -c "$@" "$src" -o "$work/one.o" 2>"$work/one.warn"; then
         bad "$label" "generated C does not compile: $(cat "$work/one.warn")"
         return
     fi

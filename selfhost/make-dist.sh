@@ -108,7 +108,7 @@ if [ -n "$cross" ]; then
     mkdir -p "$work/zigcache"
     echo "cross: $cross cc -target x86_64-linux-musl -static"
     ZIG_GLOBAL_CACHE_DIR="$work/zigcache" ZIG_LOCAL_CACHE_DIR="$work/zigcache" \
-        "$cross" cc -target x86_64-linux-musl -static -O2 -std=c99 \
+        "$cross" cc -target x86_64-linux-musl -static -O2 -std=c99 -D_DEFAULT_SOURCE \
         -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" || {
         echo "make-dist: zig cross build failed" >&2; exit 1; }
     linkage="static musl"
@@ -116,11 +116,11 @@ elif [ "$(uname -s)" = "Linux" ]; then
     # A native Linux build is the authority; prefer a static link so the
     # glibc baseline does not leak into the artefact, but fall back with a
     # warning when static libc is absent.
-    if $CC -O2 -std=c99 -static -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" 2>"$work/link.log"; then
+    if $CC -O2 -std=c99 -D_DEFAULT_SOURCE -static -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" 2>"$work/link.log"; then
         linkage="static"
     else
         echo "make-dist: warning: static link unavailable; using the host glibc" >&2
-        $CC -O2 -std=c99 -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" || exit 1
+        $CC -O2 -std=c99 -D_DEFAULT_SOURCE -I "$seed" "$seed"/*.c "$resolve" -o "$work/ct" || exit 1
         linkage="dynamic (host glibc $(getconf GNU_LIBC_VERSION 2>/dev/null || echo '?'))"
     fi
 else

@@ -47,7 +47,7 @@ jobs:
       - name: Build static ct from the frozen seed
         run: |
           set -eu
-          cc -O2 -std=c99 -static -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o ct
+          cc -O2 -std=c99 -D_DEFAULT_SOURCE -static -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o ct
           file ct
           file ct | grep -Eq 'ELF 64-bit.*x86-64' || {
             echo "release: not an ELF 64-bit x86-64 binary" >&2; exit 1; }

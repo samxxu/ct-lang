@@ -27,7 +27,9 @@ set -u
 root="${SEED_CT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 seed="$root/bootstrap/ct-ast"
 CC="${CC:-cc}"
-CFLAGS="${CFLAGS:--Wall -Wextra -std=c99}"
+# The seed uses POSIX `lstat`; strict -std=c99 hides it on glibc unless the
+# default POSIX/BSD declarations are requested explicitly. macOS/BSD ignore it.
+CFLAGS="${CFLAGS:--Wall -Wextra -std=c99} -D_DEFAULT_SOURCE"
 
 die() { printf 'seed-ct: error: %s\n' "$*" >&2; exit 1; }
 

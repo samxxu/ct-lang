@@ -154,7 +154,7 @@ printf '  audit ok: %d cases, %d features\n' \
 # ---------------------------------------------------------------------------
 echo
 echo "== build the frozen seed (bootstrap/ct-ast) =="
-if ! "$CC" -Wall -Wextra -std=c99 -I "$root/bootstrap/ct-ast" "$root/bootstrap/ct-ast"/*.c -o "$work/seedct" 2>"$work/seed.log"; then
+if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$root/bootstrap/ct-ast" "$root/bootstrap/ct-ast"/*.c -o "$work/seedct" 2>"$work/seed.log"; then
     echo "  seed did not build:"; show "$work/seed.log"; exit 1
 fi
 printf '  ok    seed built\n'

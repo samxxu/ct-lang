@@ -188,7 +188,8 @@ command -v "$CC" >/dev/null 2>&1 || die "'$CC' not found; install a C compiler o
 
 # GCC >= 8 warns about snprintf truncation in the frozen seeds; those reports are
 # false positives, so silence that one class when the compiler accepts the flag.
-cflags="-Wall -Wextra -std=c99"
+# The seed calls POSIX `lstat` (SEC-10); glibc hides it under strict -std=c99.
+cflags="-Wall -Wextra -std=c99 -D_DEFAULT_SOURCE"
 printf 'int main(void) { return 0; }\n' > "$work/probe.c"
 # shellcheck disable=SC2086
 if "$CC" $cflags -Wno-format-truncation -c "$work/probe.c" -o "$work/probe.o" 2>/dev/null; then
