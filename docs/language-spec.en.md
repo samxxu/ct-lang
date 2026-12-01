@@ -5110,6 +5110,15 @@ not `malloc` (at `n >= 32768` no view is built and `fwrite` writes directly, als
 allocating); `String` borrows itself through `as_str()` and does not copy the buffer; write
 results are ignored (consistent with `printf`), and error exits are not in this section.
 
+**Data-only exits `write` / `puts` (F20 / SEC-26).** A format-string receiver means `%n` can
+write memory, so `print` / `println` must not receive untrusted text. `Str` / `String` also have
+`write()` / `puts()`: both write `ptr[0..len)` as **data**, so `%` is not interpreted and an
+embedded `\0` does not truncate; `puts()` only adds one `'\n'`. They are the convenience
+spellings of `print_to(ct_str_stdout())` / `println_to(ct_str_stdout())`; the signatures and
+implementations are in `lib/core/Str.h.ct` / `String.h.ct`. Use them for untrusted input or text
+containing `%`, and keep `print` / `println` for constant format strings. `ct_str_view` /
+`Vec::from` stay public, but callers must honour their `ptr`/`len` and element-count contracts.
+
 **C boundary and platform.** `stdout` / `vfprintf` / `fputc` / `va_list` are provided by
 `Str.shim.h`'s `#include <stdio.h>` / `<stdarg.h>` (§4.66's shim exit); callers need no
 `#include` and no `--c-boundary=allow`; under `--freestanding` there is no stdout concept, and

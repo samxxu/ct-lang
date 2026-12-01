@@ -1,0 +1,18 @@
+// 260_str_write - F20 / SEC-26: the data-only stdout exits.
+//
+// `write` / `puts` never treat the receiver as a C format string: `%` (and so
+// `%n`) is written as bytes. `puts` differs from `write` only by one '\n'.
+int main(void) {
+    Str pct = "100% %n";
+    pct.write();                  /* raw bytes, no conversion */
+    printf("|\n");
+    pct.puts();                   /* raw bytes + one '\n' */
+
+    String owned = "a%sb".to_string();
+    owned.write();
+    printf("|\n");
+    owned.puts();
+    owned.release();
+
+    return ct_str_live_count();
+}

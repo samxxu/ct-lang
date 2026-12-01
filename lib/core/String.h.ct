@@ -175,6 +175,20 @@ impl String {
         va_end(ap);
     }
 
+    /* F20 / SEC-26: data-only stdout exits through `as_str()`; the receiver is
+       written byte for byte, never interpreted as a C format string. */
+    pub void write() {
+        Str v;
+        v = self->as_str();
+        v.write();
+    }
+
+    pub void puts() {
+        Str v;
+        v = self->as_str();
+        v.puts();
+    }
+
     /* LANG-37 S1#3: pure write through `as_str()`; no template, no `%`. */
     pub void print_to(void *out) {
         Str v;

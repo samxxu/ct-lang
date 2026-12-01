@@ -4033,6 +4033,14 @@ LANG-35 S2 **删除**了旧的固定参数导出 `ct_str_write` / `ct_str_printl
 直接 `fwrite`，同样不分配）；`String` 经 `as_str()` 借用
 自身，不复制缓冲区；写入结果被忽略（与 `printf` 一致），错误出口不在本节。
 
+**数据-only 出口 `write` / `puts`（F20 / SEC-26）。** receiver 是格式串意味着 `%n` 能写内存，
+因此 `print` / `println` **不得**接收不可信文本。`Str` / `String` 另有 `write()` / `puts()`：
+二者把 `ptr[0..len)` 当**数据**写出，`%` 不解析、内嵌 `\0` 不截断；`puts()` 只比 `write()`
+多写一个 `'\n'`。它们是 `print_to(ct_str_stdout())` / `println_to(ct_str_stdout())` 的
+便捷拼写，签名与实现见 `lib/core/Str.h.ct` / `String.h.ct`。面向不可信输入或含 `%` 的文本时
+用这两个出口，`print` / `println` 只用于常量格式串。`ct_str_view` / `Vec::from` 仍然公开，
+但调用方必须按各自契约提供 `ptr`/`len` 与元素个数。
+
 **C 边界与平台。** `stdout` / `vfprintf` / `fputc` / `va_list` 由 `Str.shim.h` 的
 `#include <stdio.h>` / `<stdarg.h>` 提供（§4.66 的 shim 出口），调用方不需要 `#include`，
 也不需要 `--c-boundary=allow`；`--freestanding` 下没有 stdout 概念，本 API 不适用。
