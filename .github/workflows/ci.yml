@@ -20,6 +20,7 @@ jobs:
   # compiler the project documents for the L0 build.
   ubuntu-gcc:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     env:
       CC: gcc
     steps:
@@ -117,6 +118,7 @@ jobs:
   # the full suite too (Apple clang is the "zero warnings" baseline).
   macos-clang:
     runs-on: macos-latest
+    timeout-minutes: 90
     env:
       CC: clang
     steps:
@@ -152,6 +154,7 @@ jobs:
   # to compiler differences, without paying for the whole matrix twice.
   ubuntu-clang-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       CC: clang
     steps:

@@ -47,14 +47,12 @@ jobs:
   # Host half: bootstrap ct, fetch the index, resolve hal-posix + std, then run
   # the command `ct install` prints and compare the demo's output.
   #
-  # TODO(version-reset, 2026-11-06): the demo now imports `std` instead of the
-  # deleted `clib`, but `std` and `hal-posix` have no `v0.1.0` tag or index row
-  # yet -- the 1.x line was withdrawn and `ct-pkg/index` is empty. `ct get std`
-  # fails until both are re-tagged, so this job is paused with `if: false`.
-  # Remove that line (and this note) once the 0.1.0 releases are in the index.
+  # FR-05/PKG-17: restored once v1.2.0 was published. The job resolves `std`
+  # and `hal-posix` through `ct-pkg/index`, so it is red until those packages
+  # carry a 0.1.0 row there; a first-run failure must be recorded, not bypassed.
   host:
-    if: false
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -92,11 +90,11 @@ jobs:
   # Target half: the same sources under aarch64-linux-gnu-gcc, run under
   # qemu-aarch64. This is the Linux aarch64 leg of the 18.4 exit.
   #
-  # TODO(version-reset, 2026-11-06): paused for the same reason as `host` --
-  # `std` has no published v0.1.0 yet. Remove `if: false` with the releases.
+  # FR-05/PKG-17: restored with `host`; it needs the same 0.1.0 package rows
+  # and the aarch64 toolchain plus qemu-user on the runner.
   target-aarch64:
-    if: false
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 

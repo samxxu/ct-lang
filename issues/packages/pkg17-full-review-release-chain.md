@@ -34,3 +34,9 @@
 
 - FR-04 依赖 v1.2.0 tag；当前 `git tag --list v1.2.0` 为空，不能假装 tag 已存在。v1.2 的安全/语言卡已不在 open 列表，但 tag 仍需发布动作。
 - 超时值需兼容安全套件/seed 自举耗时，不能设得过低。
+
+## 5 执行记录
+
+- **FR-04（完成）**：`v1.2.0` 已打并推送（annotated，指向 `18a5e3cb`）。`install.sh` 默认 `ref` 升到 `v1.2.0`；`test/docs/check-docs.py` 的版本断言新增 install.sh 默认 ref 比对，改错即 `FAIL: install.sh: default ref v1.1.0 != current v1.2.0`（已实测反例）。
+- **FR-05（完成，首跑待观察）**：`packages.yml` 的 `host` / `target-aarch64` 去掉 `if: false`；四个 workflow 共 13 个 job 全部有 `timeout-minutes`（ci 90/90/45，nightly 60/60/30/60/60/60，packages 45/45，release 30/30）。恢复的 job 仍依赖 `ct-pkg/index` 里 `std` / `hal-posix` 的 0.1.0 行；若首跑红，按失败原样记录，不绕过。
+- **FR-22（未做）**：dist LICENSE 与条目数统一留待 v1.3。

@@ -33,6 +33,7 @@ jobs:
   build:
     name: ct-linux-x64 (build)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       digest: ${{ steps.package.outputs.digest }}
       sums: ${{ steps.package.outputs.sums }}
@@ -118,6 +119,7 @@ jobs:
     name: ct-linux-x64 (publish)
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Required reviewers are configured on this environment in the repository
     # settings; without an approval the write token is never minted.
     environment: release
