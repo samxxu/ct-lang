@@ -6,7 +6,7 @@
 | 定性 | 发布流程门禁；不改变包格式与语言行为 |
 | 严重度 | High（P1：v1.2.0 tag 已推但 release 构建失败） |
 | 锚点 | `b80e966b`（v1.2.1 重打点） |
-| 状态 | **open**（门禁已落地，待首次 dry-run 绿后置 `verified`） |
+| 状态 | **verified**（首次 dry-run `46751232471` 绿） |
 | 窗口 | **v1.2.1+（立即生效）** |
 | 负责人 | DEV（workflow / 构建）；REQ（发布决策）；REV（发布链复核） |
 | 依据 | v1.2.0 release run `46737934080` 构建失败；v1.2.1 release run `46750460107` 构建成功、publish 卡签名 |
@@ -52,3 +52,5 @@ gh workflow run release-preflight.yml --ref main
 - **2026-12-02 修复**：seed 及所有编译 emitted C 的入口补 `-D_DEFAULT_SOURCE`；`v1.2.1` 在
   `b80e966b` 重打，build job 全绿，publish 仅卡签名（见 §4）。
 - **2026-12-02 门禁落地**：新增 `release-preflight.yml` 与发布流程段落；本卡跟踪首次 dry-run。
+- **2026-12-02 首跑**：`gh workflow run release-preflight.yml --ref main` = run `46751232471`，
+  build / 版本一致 / 冒烟全部绿；门禁可用，本卡置 `verified`。
