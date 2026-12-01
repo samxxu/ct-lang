@@ -1425,6 +1425,9 @@ static int first(int *restrict p, int n) { return p[0] + n; }
 static bool positive(int32_t v) { return v > 0; }
 ```
 
+> 该示例需在 `--c-boundary=allow` 下编译：strict `.ct` 禁止 `#include`，因此 `bool` / `true` /
+> `false` 需由 shim 提供（或改用 `_Bool` 与 `0` / `1`）。
+
 - 类型关键字与 C11 / C99 对齐：`void` / `char` / `short` / `int` / `long` / `float` /
   `double` / `signed` / `unsigned` / `_Bool` / `bool` / `const` / `volatile` / `restrict` /
   `struct` / `union` / `enum` / `size_t` / `ssize_t` / `ptrdiff_t` / `wchar_t` /

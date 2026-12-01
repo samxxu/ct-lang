@@ -1742,6 +1742,9 @@ static int first(int *restrict p, int n) { return p[0] + n; }
 static bool positive(int32_t v) { return v > 0; }
 ```
 
+> This example must be compiled with `--c-boundary=allow`: strict `.ct` forbids `#include`, so
+> `bool` / `true` / `false` must come from a shim (or use `_Bool` with `0` / `1`).
+
 - Type keywords align with C11 / C99: `void` / `char` / `short` / `int` / `long` / `float` /
   `double` / `signed` / `unsigned` / `_Bool` / `bool` / `const` / `volatile` / `restrict` /
   `struct` / `union` / `enum` / `size_t` / `ssize_t` / `ptrdiff_t` / `wchar_t` /
