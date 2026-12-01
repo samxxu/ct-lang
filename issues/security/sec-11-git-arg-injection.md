@@ -4,14 +4,14 @@
 | --- | --- |
 | 模块 | security / packages（git URL） |
 | 定性 | 条件性命令执行：git 选项注入 |
-| 严重度 | **Medium（S2，条件）** |
+| 严重度 | **Low（S3，端到端未证明）** |
 | 优先级 | **P1** |
 | 状态 | **open** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Pkg.h.ct:1534](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1534)、[Pkg.h.ct:1978](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1978) |
 | 任务卡 | [F07](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F07） |
 | 报告项 | [SEC-11](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | 已加固（F07）：URL 白名单 + 拒前导 `-` + `git clone --`。端到端 PoC 未证明可利用：[sec11-real-git.sh](../../test/security/sec11-real-git.sh) 在真实 git、本地裸仓库下出现 `NOT PROVEN`（选项型 URL 未进入 git argv，无 sentinel），据此按约定降 S3、按加固关闭；状态保持 `open` 直到 REV 复核。 |
 
 ## 现象
 
