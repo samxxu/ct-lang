@@ -19,6 +19,10 @@
 #  13. selfhost/check-seed.sh                   frozen seed: manifest, two rebuild rounds
 #                                                byte-identical, hand-edit negative (D-022)
 #
+# test/security/run.sh (F00) reports separately and never blocks yet: it is red
+# by design until the SEC cards land, so blocking now would make every branch
+# red for the wrong reason.
+#
 # test/acceptance/run.sh reports separately and never blocks: its PENDING entries
 # are expected (AGENTS.md section 6), and run.sh's green must keep meaning
 # "the compiler is correct", not "the compiler is complete".
@@ -113,6 +117,13 @@ run_gate "10) semantic entry (Phase 19.4)" bash selfhost/check-semantics.sh
 run_gate "11) docs (links, version, gate count, phase status)" python3 test/docs/check-docs.py
 run_gate "12) CT: ct-ast static goldens" bash selfhost/check-goldens-ast.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
 run_gate "13) CT: frozen seed (bootstrap/ct-ast)" bash selfhost/check-seed.sh
+
+banner "security probes (F00; reported only until the SEC cards land)"
+if [ -f test/security/run.sh ]; then
+    bash test/security/run.sh || true
+else
+    printf 'SKIP: test/security/run.sh not present\n'
+fi
 
 banner "acceptance probes (reported only, never blocking)"
 if [ -f test/acceptance/run.sh ]; then

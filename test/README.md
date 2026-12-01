@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT; see ../LICENSE.EXCEPTION -->
+
 # test/ — 分层地图
 
 > 中文
