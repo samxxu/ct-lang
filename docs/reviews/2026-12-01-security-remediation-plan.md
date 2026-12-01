@@ -41,7 +41,8 @@ bash selfhost/gen-seed.sh && bash selfhost/check-seed.sh   # 有 selfhost 改动
 | B2（P1） | F04、F05、F06、F07 | 包路径穿越、生成 C 注入、句柄伪造、git 参数注入 | F00；F04/F07 与 F03 共享 `Pkg.h.ct`，按序合并 | bump 种子 + 全门禁 |
 | B3（P2） | F08…F14 | 缓存/符号链接/递归/复杂度/链接/打印/安装 | F00；F12 与 F03/F04/F07 共享 `Pkg.h.ct`；F14 依赖 F02a 的 install.sh 基线 | bump 种子 + 全门禁 |
 | B3+（本迭代收口） | F17 | 种子整型溢出 | F00 | bump 种子 + 全门禁 |
-| 下一迭代（P3） | F15、F18、F19a、F19b、F20 | CI 下载校验、门禁插桩、语言 fail-closed、API 边界 | — | — |
+| B3++（本迭代） | F19a | 语言 fail-closed、mangle 碰撞诊断、C 保留标识符 | F10（Parser）、F05/F13（emit）合并后 | bump 种子 + 全门禁 |
+| 下一迭代（P3） | F15、F18、F19b、F20 | CI 下载校验、门禁插桩、API 边界 | — | — |
 
 **批次是合并序列，不是开工闸门。** 除 §8 列出的真实文件/依赖冲突外，后续批次的卡可以在前一批合并前并行开发；合并时按批次 rebase，不要求“等上一批全绿才动工”。
 
@@ -56,7 +57,7 @@ F04 → F03（同为 Pkg.h.ct，按此文序合并）
 F07 → F03（同为 Pkg.h.ct；可与 F04 并行开发，合并串行）
 F12 → F07（同为 Pkg.h.ct；B3 内串行合并）
 F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代码）
-本迭代范围：B0–B3 + F17；F15/F18/F19/F20 下一迭代
+本迭代范围：B0–B3 + F17 + F19a；F15/F18/F19b/F20 下一迭代
 ```
 
 
@@ -290,7 +291,18 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 - **验收**：`set(INT_MAX)`、`Vec::from(a, INT_MAX)` 不挂起、UBSAN 无 `signed-integer-overflow`；正常路径不变。
 - **依赖**：F00。
 
-### 下一迭代（P3）
+### B3++（本迭代）：F19a 语言 fail-closed（§6.1/§6.2）
+
+- **改动**：`Lexer.h.ct`、`Expr/Stmt`、`ParseSupport.h.ct`、`Symbols.h.ct`、`backend/emit/*`、`Diag.h.ct`、`docs/diagnostics/codes*.md`。
+- **要点**：
+  - 内嵌 NUL、未闭合块注释、整型字面量溢出、trigraph、字符串裸换行 → 稳定诊断（已完成部分见交付记录）。
+  - **不改 mangle/ABI**：`stable-subset` 冻结生成 C 名；长度前缀/转义/`__ct_ns_` 均需 ADR+MAJOR，本迭代不做。
+  - **`E-PARSE-022`**：build 级 `CNameRow` 登记 `cname → src/file/line/space/linkage/unit`，同一次 `ct build` 内同 C 名不同源名即硬错；`ns_src` 保存 `a::b` 源名。
+  - **`E-PARSE-021`**：`__attribute__`、`__asm__`、`__typeof__`、`__inline__`、`__restrict`、`__volatile__` 在所有声明名引入点硬错；**`W-NAME-002`** 对其余 `__*`/`_[A-Z]*` 告警；属性语法与 `#ct-raw` 不动。
+- **验收**：`b2_ns`/`b2_root` 同一次 build 在调 `cc` 前报 `E-PARSE-022`；同单元根声明在 namespace 前同样报错；`b2_id_inline` 与 `__attribute__` 报 `E-PARSE-021`；`__foo`/`_Bar` 报 `W-NAME-002`；`54_attribute`/raw 绿；正常产物逐字节不变；跨进程同名残余写卡。
+- **依赖**：F00；与 F10 共用 `Parser.h.ct`，与 F05/F13 共用 emit，按 F10→F19a、F05/F13→F19a 合并。
+
+### 下一迭代（P3）：F15、F18、F19b、F20
 
 #### F15 SEC-15 CI 下载校验
 
@@ -304,15 +316,6 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 - **改动**：`selfhost/check-sanitizers.sh`、`selfhost/check-tsan.sh`、`test/fuzz/run.sh`。
 - **要点**：fuzz 构建加 `-fsanitize=address,undefined`；TSan 不可用改为非 0（或显式 `--allow-skip` 才 0）；负向用例校验诊断码；至少一个 job 开 leak detection；UAR 语料级编译插桩（clang）或明确记录仅单夹具。
 - **验收**：注入已知越界/泄漏 → 门禁红；正常运行时间 ≤ 15 分钟。
-- **依赖**：F00。
-
-#### F19a 语言 fail-open（§6.1/§6.2）
-
-- **改动**：`Lexer.h.ct`、`Expr/Stmt`、`backend/emit/*`、mangle 相关。
-- **要点**：
-  - 内嵌 NUL、未闭合块注释、整型字面量溢出 → 稳定诊断。
-  - trigraph、字符串裸换行 → 转义或拒绝；mangle 加长度/哈希避免碰撞；C 关键字/宏名/保留前缀 → 诊断或改写；`__attribute__` 透传 → 至少诊断。
-- **验收**：`nul.ct`、`unterm_comment.ct`、`b1_tri`、`b1_nl`、`b2_ns`/`b2_root`、`b2_id_inline` 全部按预期失败或安全生成。
 - **依赖**：F00。
 
 #### F19b 包/store 与安装（§6.3/§6.4）
@@ -346,7 +349,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 
 ## 6. 完成定义（DoD）
 
-1. `SEC-01…SEC-17` 全部有对应任务卡；本迭代完成 P0/P1/P2 + F16 + F17，其余 P3（F15、F18、F19a/b、F20）排入下一迭代并保留 ID。
+1. `SEC-01…SEC-17` 全部有对应任务卡；本迭代完成 P0/P1/P2 + F16 + F17 + F19a，其余 P3（F15、F18、F19b、F20）排入下一迭代并保留 ID。
 2. `test/security/run.sh` 全绿，且每个 ID 都有“修复前失败、修复后通过”的记录。
 3. 最终 HEAD 上统一门禁全绿；`bootstrap/` 与 `MANIFEST` 一致。
 4. 所有新增/变更行为有文档（README、spec 或本排期关联章节）。
@@ -362,7 +365,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 | O3 | **F06 先落，LANG-45 后落**；F06 独占 `E-TYPE-001`，LANG-45 用 `E-TYPE-002`；两者共用聚合初始化检查器入口与 `Diag` 映射，LANG-45 不得放宽 F06 守护 | F06 小、可独立验收；LANG-45 是 L 规模特性，若反向依赖会让安全修复被特性卡住 | F06、LANG-45 |
 | O4 | 不接受 scp-like；默认只允许 `https/ssh/file/本地`；`http/git` 需 `CT_ALLOW_INSECURE_GIT=1` | 显式 scheme 才能白名单校验 | F07 |
 | O5 | 不做破坏性拆分；只加数据-only API + 文档 | spec 已声明，破坏性变更需语言提案 | F20 |
-| O6 | 本迭代 B0–B3 + F17（F16 已进 B1）；下迭代 F15/F18/F19/F20 | F16 解 F02b 依赖；F17 是种子内存安全 | 批次终点 |
+| O6 | 本迭代 B0–B3 + F17 + F19a（F16 已进 B1）；下迭代 F15/F18/F19b/F20 | F16 解 F02b 依赖；F17 是种子内存安全；F19a 于 2026-12-01 改判进本迭代 | 批次终点 |
 | O7 | **批次只约束合并顺序，不约束开工**；无 §8 所列真实冲突的卡可并行开发，合并时 rebase | 避免把“批次编号”误当硬阻塞；执行方可以提前并行 | 全部 |
 | O8 | **实施阻塞不等待项目组**：执行方开 subagent 做一次 battle，按结论推进，并把结论与依据送主张方判定；不认可则按主张方替代口径改 | 减少等待；主张方保留语义与风险裁定权 | 全部 |
 | O9 | F14 后置到 F02a 之后（同一 `install.sh`，复用其安全写 helper）；F09 与 F14 无共享代码，取消原“共享封装”说法 | C 侧写入与 shell 安装器无法共用实现；先避免同文件双改 | F09、F14 |
@@ -392,9 +395,10 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 | B1 四条流 | F01、F03、F16、F02a | 文件互不重叠；F01/F03 仅在合并时共享 seed 生成物 |
 | B2 四条流 | F04、F05、F06、F07 | F05/F06 文件独立；F04/F07 与 F03 共享 `Pkg.h.ct`，合并串行 |
 | B3 六条流 | F08、F09、F10、F11、F12、F13、F14 | F09 独立；F12 等 F07；F14 等 F02a；其余可立即开发 |
-| 跨批次 | B1 与 B2/B3 | 批次只是合并列车；文件空闲即可开工，合并按 B0→B1→B2→B3→B3+ |
+| 跨批次 | B1 与 B2/B3 | 批次只是合并列车；文件空闲即可开工，合并按 B0→B1→B2→B3→B3+→B3++ |
 | P3 | F15 与 F16 | `ci.yml` 与 `release.yml` 不同文件 |
-| P3 | F18、F19a、F19b、F20 | 门禁脚本、编译器、安装器、`lib/core` 互不重叠 |
+| B3++ | F19a | 与 F10 共用 `Parser.h.ct`、与 F05/F13 共用 emit；按 F10、F05/F13 之后合并 |
+| P3 | F18、F19b、F20 | 门禁脚本、安装器、`lib/core` 互不重叠 |
 
 ### 8.3 合并规则
 
@@ -403,7 +407,7 @@ F09 ↛ F14（F09 是 C 侧写入，F14 是 shell 安装器，不存在共享代
 3. 任何 `selfhost` 改动后：`gen-seed.sh` → `check-seed.sh`；生成物冲突一律重新生成，不手工编辑。
 4. 同文件后合者必须重跑先合者的探针与门禁，防止语义回退。
 
-## 9. 阻塞排查与兜底（B0–B3 + F17）
+## 9. 阻塞排查与兜底（B0–B3 + F17 + F19a）
 
 | 场景 | 处理方案 | 兜底 | 影响卡 |
 | --- | --- | --- | --- |

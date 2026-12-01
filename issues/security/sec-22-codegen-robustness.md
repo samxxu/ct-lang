@@ -11,7 +11,7 @@
 | 文件 | [EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct)、[ParseSupport.h.ct](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct)、[Symbols.h.ct](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) |
 | 任务卡 | [F19a](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19a；2026-12-01 改判 v1.2 本迭代） |
 | 报告项 | [§6.2](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | **REV 复核未通过**（2026-12-01）：验收项 `b2_ns`/`b2_root` 不碰撞与 `b2_id_inline` 诊断未完成。2026-12-01 复审：改判 v1.2 本迭代，按方案 B 实施；详见 Battle 复审定稿。 |
+| 处置证据 | 2026-12-01 方案 B 实施完成（提交 `69f0e787`）：`CNameRow`/`E-PARSE-022`、六个 GNU 拼写全引入点硬错、`W-NAME-002`；此前 REV 指出的 `b2_ns`/`b2_root` 碰撞与 `__attribute__` 透传两项已闭环。`p_sec22` 13/13、`p86_errors` 23/23、`p88_metrics` 9/9、`check-warnings` 633、50k `ct check` 中位 0.259s。状态保持 `open`，待 REV 复核。 |
 
 ## 现象
 
