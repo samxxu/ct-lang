@@ -280,7 +280,7 @@ fixpoint_stage() {
             return 1
         fi
         if [ "$r" -lt "$rounds" ]; then
-            if ! "$CC" -Wall -Wextra -std=c99 "$out"/*.c \
+            if ! "$CC" -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE "$out"/*.c \
                     -o "$work/ct-ast-round$((r + 1))" 2>"$work/self$r.cc"; then
                 echo "round $r: the emitted C did not build" >&2
                 return 1

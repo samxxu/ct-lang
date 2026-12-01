@@ -29,7 +29,7 @@ fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/test25unit.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
-cflags="-Wall -Wextra -std=c99"
+cflags="-Wall -Wextra -std=c99 -D_DEFAULT_SOURCE"
 pass=0
 fail=0
 ok()  { pass=$((pass + 1)); }

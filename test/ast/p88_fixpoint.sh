@@ -33,7 +33,7 @@ fi
 grep -q 'CT_FIXPOINT_ROUNDS:-2' "$script" \
     && ok || bad "the daily default is not 2 (CT_FIXPOINT_ROUNDS:-2)"
 if [ "$(grep -c '^fixpoint_stage()' "$script")" -eq 1 ] \
-   && [ "$(grep -c 'diff -r -q -x .ctcache' "$script")" -eq 1 ]; then
+   && [ "$(grep -v '^[[:space:]]*#' "$script" | grep -c 'diff -r -q -x .ctcache')" -eq 1 ]; then
     ok; echo "  p88fixpoint: one fixpoint_stage, one diff -r"
 else
     bad "the fixpoint comparison forked (fixpoint_stage or diff -r count)"
