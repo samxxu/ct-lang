@@ -32,7 +32,7 @@
 | FR-15 | P3 | **认可（改判：文档项）** | 评审方已补生成 C 证据：`bool` 透传是规范 §4.23 的既定设计，不是实现缺陷；真正问题是示例缺 `--c-boundary=allow` 说明 | 不立案；已在 `language-spec` §4.23 注明（`531428e3` / `db7190a0`） |
 | FR-16 | P3 | **认可** | 多处注释仍写 `MAX_FUNCS` 512，实际已动态增长到 `CAP_LIMIT=65536` | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) |
 | FR-17 | P3 | **认可（用户改判）** | 首次 arena 固定约 37 MiB 确实让小输入也占满；用户决定先接受现状，再于 v1.2.2 按小输入基线优化 | [SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md)；v1.2.2，前置评审方基线 |
-| FR-18 | P3 | **认可（用户改判）** | 用户决定把 `perf-sec08` 阈值收紧到 10%；当前 1.72–1.97× 在收紧后的 2.2× 容差内 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md)；v1.2.3 |
+| FR-18 | P3 | **认可（用户改判）** | 用户决定把 `perf-sec08` 阈值收紧到 10%；当前 1.72–1.97× 在收紧后的 2.2× 容差内 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md)；v1.2.3，先评估随机红风险与基线 |
 | FR-19 | P3 | **认可** | TSan 仅 2 个夹具；`test/gates` 5 个负例仅 1 个进 CI | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) |
 | FR-20 | P3 | **认可** | `check-all.sh` 注释称 “thirteen gates”，实际 8 道；`test/README.md` 数字过期 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) |
 | FR-21 | P3 | **认可** | `bash test/docs/check-docs.py` 会 rc=2，入口文档未说明 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；`docs/README` 中英已补 `python3` 说明 |
@@ -56,7 +56,8 @@
 | 卡 | 覆盖 | 优先级 | 窗口 |
 | --- | --- | --- | --- |
 | [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md) | FR-01、FR-02 | P1 | v1.3 前 |
-| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-03、FR-08、FR-09、FR-18、FR-19 | P1/P2 | v1.2.x（FR-18 固定 v1.2.3）+ v1.3 |
+| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-03、FR-08、FR-09、FR-19 | P1/P2 | v1.2.x + v1.3 |
+| [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | FR-18 | P3 | **v1.2.3** |
 | [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md) | FR-04、FR-05、FR-22 | P2 | v1.2.x / v1.3 |
 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) | FR-06、FR-07、FR-10、FR-14、FR-16、FR-20、FR-21、FR-23、FR-24 | P2/P3 | v1.2.x |
 | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md) | FR-12、FR-13；FR-15 待证 | P2 | v1.3 |
@@ -71,7 +72,7 @@ FR-15 为文档项、FR-25 为接受现状，均不立案，理由见 §1。
 | --- | --- | --- |
 | **v1.2.1** | SEC-27 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余的接受/关闭结论（FR-11） | 作为 fix 提交，不依赖 tag |
 | **v1.2.2** | arena 首次容量按小输入基线扩张（SH-129，FR-17） | 前置：评审方小输入基线 |
-| **v1.2.3** | `perf-sec08` 阈值收紧到 10%（TEST-28，FR-18） | 收紧后当前 1.72–1.97× 仍应绿 |
+| **v1.2.3** | `perf-sec08` 阈值收紧到 10%（TEST-29，FR-18） | 先评估随机红风险与基线；收紧后当前 1.72–1.97× 仍应绿 |
 | v1.2.x 热修 | FR-03 安全硬门禁；FR-06/07/10/14/16/20/21/23/24 文档收口；FR-04 版本一致性门禁 | 不依赖 tag；门禁全绿即合 |
 | v1.3 前 | FR-01/02（SH-127）；FR-05 超时与 FR-22 dist LICENSE（PKG-17） | SH-127 先 `parse_postfix` |
 | v1.3 | FR-12/13（SH-128）；FR-08/09/19（TEST-28） | 与 v1-PH-3、SH-126 合并列车协调 |

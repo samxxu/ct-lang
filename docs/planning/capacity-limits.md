@@ -47,6 +47,12 @@
 `MAX_FUNCS` 是整程序累计预算：`build` 模式共用一张符号表，`nfunc` 跨单元累加（builtin 层经
 `nfunc_base` 扣除），增长后仍按 `CAP_LIMIT` 封顶。
 
+**节点池的首次容量是有意取舍**（FR-17）：`MAX_NODES` 262144 × `sizeof(struct Node)` 148 B
+≈ 37 MiB，`grow_nodes` 在首次分配时就按这个容量来，**单行输入也会占满**。这是拿内存换分配次数：
+编译期不再为节点池反复 `realloc`、也不再每次判断容量。小输入内存占用不是当前优化目标；
+`CT_ARENA_INIT` 可覆盖首次容量。按小输入基线优化另立 [SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md)
+（v1.2.2，先由评审方给基线再定目标），在此之前保持现状。
+
 ## 3 保留的固定值（深度 / 错误恢复）
 
 | 常量 | 值 | 含义 |
