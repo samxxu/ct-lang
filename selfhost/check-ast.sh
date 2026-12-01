@@ -3735,7 +3735,7 @@ if "$work/ct-ast" build --emit-c "$work/mmshsrc/main.ct" -o "$work/mmsh" \
         >"$work/mmsh.out" 2>"$work/mmsh.err" \
    && [ ! -f "$work/mmsh/lib.c" ] && [ ! -f "$work/mmsh/lib.h" ] \
    && grep -qF '#include "lib.shim.h"' "$work/mmsh/main.c" \
-   && grep -qF -- "-I $work/mmshsrc/lib" "$work/mmsh.out" \
+   && grep -qF -- "-I '$work/mmshsrc/lib'" "$work/mmsh.out" \
    && grep -qF "$work/mmshsrc/lib/lib.shim.c" "$work/mmsh.out" \
    && "$CC" -Wall -Wextra -std=c99 -I "$work/mmshsrc/lib" "$work/mmsh"/*.c \
         "$work/mmshsrc/lib/lib.shim.c" -o "$work/mmsh.bin" 2>"$work/mmsh.cc" \
@@ -3984,7 +3984,7 @@ mkdir -p "$work/mpsock"
 if "$work/ct-ast" build --emit-c test/bindings/posix-socket/demo.ct -o "$work/mpsock" \
         >"$work/mpsock.out" 2>"$work/mpsock.err" \
    && grep -qF '#include "socket.shim.h"' "$work/mpsock/demo.c" \
-   && grep -qF -- '-I test/bindings/posix-socket/posix' "$work/mpsock.out" \
+   && grep -qF -- "-I 'test/bindings/posix-socket/posix'" "$work/mpsock.out" \
    && ! grep -qF '.shim.c' "$work/mpsock.out" \
    && "$CC" -Wall -Wextra -std=c99 -I test/bindings/posix-socket/posix "$work/mpsock"/*.c \
         -o "$work/mpsock.bin" 2>"$work/mpsock.cc" \
