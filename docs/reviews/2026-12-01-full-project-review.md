@@ -107,7 +107,7 @@
 ### 4.3 P3（12 项，摘要）
 
 - `codes.md` 称“各域 999 兜底”，实际仅 `E-PARSE-999`（FR-14）。
-- `bool` 原样发射依赖 `<stdbool.h>`，与 strict C 边界禁 `#include` 冲突（FR-15）。
+- FR-15（已补证，降级为文档项）：`bool` 原样发射、不注入 `<stdbool.h>`，生成的 C 不自足（`unknown type name 'bool'`）；但这是规范 §4.23 明示的透传设计（“声明原样发射，语义由 C 与对应头文件负责”），不是实现缺陷。真正的问题是 §4.23 的示例自身用了 `#include <stdbool.h>`，而默认 strict 边界禁止 `.ct` 内 `#include`，示例未注明需 `--c-boundary=allow` 或改放 shim。
 - 7 处注释仍写“`MAX_FUNCS` 512”，实际已动态增长到 `CAP_LIMIT=65536`（FR-16）。
 - 首次 arena 固定约 37 MiB，小输入也占满（FR-17）。
 - 50k `ct check` 从 0.181s 漂到 0.211s（+15%），倍率仍线性（FR-18）。
