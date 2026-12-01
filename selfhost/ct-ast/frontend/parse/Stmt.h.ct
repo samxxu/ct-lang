@@ -3533,6 +3533,13 @@ impl StmtOps for Stmt {
             self->ex->into_ok = 0;
             self->ex->fnval_ok = 0;
             if (rhs < 0) return -1;
+            /* LANG-46: an interface target boxes the source object by address.
+               When the source is an automatic-storage local and the slot
+               outlives the frame, the interface value borrows a dead object. */
+            if (tt[0] && self->sup->iface_ref_type_text(tt, &tr, &ip)
+                && self->sym->find_trait(tr) >= 0
+                && self->sup->iface_escape_warn(e, k, rhs, rline, rcol) != 0)
+                return -1;
             /* D-029: assigning a function / function pointer to a function
                pointer target follows the same signature rule as the
                declaration initializer. */

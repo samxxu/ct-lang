@@ -1,0 +1,22 @@
+/* LANG-46 J4: a heap object (`new`) outlives the frame; the holder owns it. */
+trait Observer { void update(int v); }
+
+struct Log { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+
+struct Subject { Observer obs[4]; int n; };
+
+static void register_one(Subject *s)
+{
+    s->obs[s->n] = *new Log { 0 };
+    s->n = s->n + 1;
+}
+
+int main(void)
+{
+    struct Subject s;
+    s.n = 0;
+    register_one(&s);
+    return 0;
+}

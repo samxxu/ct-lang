@@ -1357,6 +1357,14 @@ else
     bad "lang45/structured aggregate" "$(cat "$work/lang45.out" "$work/lang45.err" | head -14)"
 fi
 
+# LANG-46: an interface value borrows its source; storing a block-scope local
+# into a longer-lived container is a warning (an error under `ct check`).
+if bash test/ast/lang46_iface_escape.sh "$work/ct-ast" >"$work/lang46.out" 2>"$work/lang46.err"; then
+    ok "lang46/interface value escape"
+else
+    bad "lang46/interface value escape" "$(cat "$work/lang46.out" "$work/lang46.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.

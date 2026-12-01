@@ -2550,6 +2550,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                         if (rhs < 0) {
                             return (-1);
                         }
+                        if ((((tt[0] && _self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip))) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tr) >= 0)) && (_self->sup->__frontend_parse_supportops_vptr->iface_escape_warn(_self->sup, e, k, rhs, rline, rcol) != 0))) {
+                            return (-1);
+                        }
                         if ((((k == N_VAR) && tt[0]) && (_self->ex->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex, tt, rhs, rline, rcol) != 0))) {
                             return (-1);
                         }

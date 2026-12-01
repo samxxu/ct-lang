@@ -38,6 +38,7 @@ import tool::sh::Sh;
 #define N_MEMBER 24
 #define N_ARROW 25
 #define N_INDEX 26
+#define N_ADDR 27
 #define N_DEREF 28
 #define N_MCALL 30
 #define N_SLICE_INDEX 74
@@ -113,6 +114,14 @@ pub trait SupportOps {
     int  str_escape_class(int e);
     int  str_escape_class_at(int e, int depth);
     int  str_store_warn(int e, const char *type, int line, int col);
+    /* LANG-46: an interface value that boxes an automatic-storage local is
+       stored where it outlives the frame. `lhs` / `lhs_kind` describe the
+       assignment target, `rhs` the boxed source. */
+    int  iface_src_local(int e, int *vi);
+    int  iface_dst_class(int lhs, int lhs_kind, int vi);
+    int  var_scope_index(int vi);
+    int  allow_escape_marker(int line);
+    int  iface_escape_warn(int lhs, int lhs_kind, int rhs, int line, int col);
     /* S1a-0 C1: the captured brace-initializer text grows on demand; the
        caller receives a pointer into the support object's buffer. */
     int  ensure_raw(int need);
@@ -407,6 +416,156 @@ impl SupportOps for ParseSupport {
                  "storing a non-immortal '%s' view; the owner must outlive the container",
                  hk == 4 ? "U16Str" : "Str");
         return tool::diag::ct_str_warn(line, col, msg, self->mem->path);
+    }
+
+    /* LANG-46: 1 when `line` carries the `ct: allow-escape` marker, the same
+       opt-out SH-106 uses, so a deliberate same-line escape stays quiet. */
+    int allow_escape_marker(int line)
+    {
+        const char *p = self->lex->src;
+        const char *end;
+        const char *m;
+        int ln = 1;
+        if (p == 0 || line <= 0) return 0;
+        while (*p) {
+            end = p;
+            while (*end && *end != '\n') end++;
+            if (ln == line) {
+                m = p;
+                while (m + 16 <= end) {
+                    if (strncmp(m, "ct: allow-escape", 16) == 0) return 1;
+                    m++;
+                }
+                return 0;
+            }
+            if (*end == 0) break;
+            p = end + 1;
+            ln++;
+        }
+        return 0;
+    }
+
+    /* LANG-46: the declaring scope index of a live variable row, or -1 when
+       the row is not in a live scope. `scope_at(i)` is the variable count at
+       scope `i`'s push, so the innermost scope with a start <= `vi` owns it. */
+    int var_scope_index(int vi)
+    {
+        int i;
+        for (i = self->sym->nscope - 1; i >= 0; i--)
+            if (self->sym->scope_at(i) <= vi) return i;
+        return -1;
+    }
+
+    /* LANG-46: 0 when `e` names an automatic-storage local object -- the
+       address an interface value borrows; 1 for everything whose lifetime is
+       not this frame (heap `new`, `static` / global, parameter, field, call
+       result). `*vi` receives the local's row on 0. */
+    int iface_src_local(int e, int *vi)
+    {
+        int k;
+        *vi = -1;
+        if (e < 0) return 1;
+        k = self->arena->nodes[e].kind;
+        if (k == N_ADDR) return self->iface_src_local(self->arena->nodes[e].a, vi);
+        if (k != N_VAR) return 1;
+        *vi = self->sym->find_var(self->arena->nodes[e].text2);
+        if (*vi < 0) return 1;
+        if (self->sym->var_at(*vi)->is_global
+            || self->sym->var_at(*vi)->is_static
+            || self->sym->var_at(*vi)->is_param
+            || self->sym->var_at(*vi)->is_fnparam) {
+            *vi = -1;
+            return 1;
+        }
+        /* A pointer / array / slice local holds an address, not the object the
+           interface value borrows; the pointee's lifetime is elsewhere. */
+        {
+            const char *et = "";
+            int n;
+            if (self->ty->expr_type_text(e, &et) == 0) {
+                n = (int)strlen(et);
+                while (n > 0 && (et[n - 1] == ' ' || et[n - 1] == '\t')) n--;
+                if (n > 0 && (et[n - 1] == '*' || et[n - 1] == ']')) {
+                    *vi = -1;
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /* LANG-46: lifetime class of the assignment target `lhs` relative to the
+       source local `vi`: 0 same frame, 1 a field / element of an external
+       pointer or a `ref` / `out` parameter, 2 a global / `static` container,
+       3 an inner-block local that dies before a container in an outer scope. */
+    int iface_dst_class(int lhs, int lhs_kind, int vi)
+    {
+        int n = lhs;
+        int src_scope;
+        int dst_scope;
+        if (n < 0) return 0;
+        while (n >= 0) {
+            int k = self->arena->nodes[n].kind;
+            if (k == N_MEMBER || k == N_ARROW || k == N_INDEX
+                || k == N_SLICE_INDEX) {
+                n = self->arena->nodes[n].a;
+                continue;
+            }
+            break;
+        }
+        if (n < 0) return 1;
+        if (self->arena->nodes[n].kind == N_DEREF) return 1;
+        if (self->arena->nodes[n].kind != N_VAR)
+            return lhs_kind == N_DEREF ? 1 : 0;
+        {
+            int di = self->sym->find_var(self->arena->nodes[n].text2);
+            if (di < 0) return 0;
+            if (self->sym->var_at(di)->is_global
+                || self->sym->var_at(di)->is_static)
+                return 2;
+            if (self->sym->var_at(di)->is_param
+                || self->sym->var_at(di)->is_fnparam) {
+                if (self->sym->var_at(di)->ref_param
+                    || self->sym->var_at(di)->out_param
+                    || lhs_kind != N_VAR)
+                    return 1;
+                return 0;
+            }
+            src_scope = self->var_scope_index(vi);
+            dst_scope = self->var_scope_index(di);
+            if (src_scope >= 0 && dst_scope >= 0 && src_scope > dst_scope)
+                return 3;
+            return 0;
+        }
+    }
+
+    /* LANG-46: lint `lhs = rhs` when an interface target boxes an automatic
+       local. The message names the source and says the interface only borrows
+       it, matching the patterns.md warning. */
+    int iface_escape_warn(int lhs, int lhs_kind, int rhs, int line, int col)
+    {
+        int vi;
+        int cls;
+        int src;
+        const char *name;
+        if (self->allow_escape_marker(line)) return 0;
+        if (self->iface_src_local(rhs, &vi) != 0) return 0;
+        src = self->arena->nodes[rhs].kind == N_ADDR
+              ? self->arena->nodes[rhs].a : rhs;
+        name = src >= 0 ? self->arena->nodes[src].text2 : "";
+        cls = self->iface_dst_class(lhs, lhs_kind, vi);
+        if (cls == 0) return 0;
+        if (cls == 2)
+            return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+                "interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object",
+                name), self->mem->path);
+        if (cls == 3)
+            return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+                "interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead",
+                name), self->mem->path);
+        return tool::diag::ct_iface_warn(line, col, tool::sh::ct_scratch_fmt(
+            "interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it",
+            name), self->mem->path);
     }
 
     /* P-7.2: `[` `]` lookahead without consuming. The lexer has no peek, so

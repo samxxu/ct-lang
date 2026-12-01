@@ -1,0 +1,25 @@
+/* LANG-46 J1: a helper stores a block-scope local into the caller's Subject
+   through a pointer parameter; the interface value only borrows the local. */
+trait Observer { void update(int v); }
+
+struct Log { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+
+struct Subject { Observer obs[4]; int n; };
+
+static void register_one(Subject *s)
+{
+    struct Log l;
+    l.n = 0;
+    s->obs[s->n] = l;
+    s->n = s->n + 1;
+}
+
+int main(void)
+{
+    struct Subject s;
+    s.n = 0;
+    register_one(&s);
+    return 0;
+}

@@ -1,0 +1,25 @@
+/* LANG-46 J3: a file-scope container outlives every frame, so a local object
+   stored into it is already dead at the next call. */
+trait Observer { void update(int v); }
+
+struct Log { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+
+struct Subject { Observer obs[4]; int n; };
+
+static struct Subject g;
+
+static void register_one(void)
+{
+    struct Log l;
+    l.n = 0;
+    g.obs[g.n] = l;
+    g.n = g.n + 1;
+}
+
+int main(void)
+{
+    register_one();
+    return 0;
+}

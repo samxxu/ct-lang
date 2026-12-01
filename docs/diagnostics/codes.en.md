@@ -98,6 +98,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-IR-110 | error | LIR V10: empty raw C behaviour, an illegal origin, or untrusted raw C naming a compiler-local helper | v1.2.0+ (unreleased) | `error: untrusted raw C names a compiler-local helper` | test/ir/run.sh |
 | W-TYPE-001 | warning | The argument count does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: arity mismatch: 'f' takes 2 argument(s), 1 given` | test/ast/p_lang25.sh |
 | W-TYPE-002 | warning | The argument type does not match the signature; `ct check` raises it to error | v0.88.3+ (unreleased) | `warning: type mismatch: 'f' argument 1: ...` | test/ast/p_lang25.sh |
+| W-TYPE-003 | warning | An interface value borrows an automatic-storage local and is stored in a longer-lived container (LANG-46); `ct check` raises it to error | v1.2.0+ (unreleased) | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | Two traits declare a method with the same name; the first in `use` order wins | v0.88.3+ (unreleased) | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | The impl method signature disagrees with the trait | v0.88.3+ (unreleased) | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
 | W-NAME-001 | warning | An inner `loop` shadows the outer implicit counter | v0.88.3+ (unreleased) | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |

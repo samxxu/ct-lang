@@ -26,6 +26,7 @@
 #define N_MEMBER 24
 #define N_ARROW 25
 #define N_INDEX 26
+#define N_ADDR 27
 #define N_DEREF 28
 #define N_MCALL 30
 #define N_SLICE_INDEX 74
@@ -412,6 +413,164 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_str_store_warn(
     }
     snprintf(msg, sizeof(msg), "storing a non-immortal '%s' view; the owner must outlive the container", ((hk == 4) ? "U16Str" : "Str"));
     return tool_diag_ct_str_warn(line, col, msg, _self->mem->path);
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_allow_escape_marker(void *self, int line) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    const char * p = _self->lex->src;
+    const char * end;
+    const char * m;
+    int ln = 1;
+    if (((p == 0) || (line <= 0))) {
+        return 0;
+    }
+    while ((*p)) {
+        end = p;
+        while (((*end) && ((*end) != '\n'))) {
+            end++;
+        }
+        if (ln == line) {
+            m = p;
+            while ((m + 16) <= end) {
+                if (strncmp(m, "ct: allow-escape", 16) == 0) {
+                    return 1;
+                }
+                m++;
+            }
+            return 0;
+        }
+        if ((*end) == 0) {
+            break;
+        }
+        p = (end + 1);
+        ln++;
+    }
+    return 0;
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_var_scope_index(void *self, int vi) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    int i;
+    for (i = (_self->sym->nscope - 1); i >= 0; i--) {
+        if (_self->sym->__frontend_sym_symbolops_vptr->scope_at(_self->sym, i) <= vi) {
+            return i;
+        }
+    }
+    return (-1);
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_src_local(void *self, int e, int * vi) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    int k;
+    (*vi) = (-1);
+    if (e < 0) {
+        return 1;
+    }
+    k = _self->arena->nodes[e].kind;
+    if (k == N_ADDR) {
+        return _self->__frontend_parse_supportops_vptr->iface_src_local(_self, _self->arena->nodes[e].a, vi);
+    }
+    if (k != N_VAR) {
+        return 1;
+    }
+    (*vi) = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+    if ((*vi) < 0) {
+        return 1;
+    }
+    if ((((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_static) || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_param) || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_fnparam)) {
+        (*vi) = (-1);
+        return 1;
+    }
+{
+        const char * et = "";
+        int n;
+        if (_self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, e, (&et)) == 0) {
+            n = (int)(strlen(et));
+            while (((n > 0) && ((et[(n - 1)] == ' ') || (et[(n - 1)] == '\t')))) {
+                n--;
+            }
+            if (((n > 0) && ((et[(n - 1)] == '*') || (et[(n - 1)] == ']')))) {
+                (*vi) = (-1);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_dst_class(void *self, int lhs, int lhs_kind, int vi) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    int n = lhs;
+    int src_scope;
+    int dst_scope;
+    if (n < 0) {
+        return 0;
+    }
+    while (n >= 0) {
+        int k = _self->arena->nodes[n].kind;
+        if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_SLICE_INDEX))) {
+            n = _self->arena->nodes[n].a;
+            continue;
+        }
+        break;
+    }
+    if (n < 0) {
+        return 1;
+    }
+    if (_self->arena->nodes[n].kind == N_DEREF) {
+        return 1;
+    }
+    if (_self->arena->nodes[n].kind != N_VAR) {
+        return ((lhs_kind == N_DEREF) ? 1 : 0);
+    }
+{
+        int di = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
+        if (di < 0) {
+            return 0;
+        }
+        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_static)) {
+            return 2;
+        }
+        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_param || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_fnparam)) {
+            if (((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->ref_param || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->out_param) || (lhs_kind != N_VAR))) {
+                return 1;
+            }
+            return 0;
+        }
+        src_scope = _self->__frontend_parse_supportops_vptr->var_scope_index(_self, vi);
+        dst_scope = _self->__frontend_parse_supportops_vptr->var_scope_index(_self, di);
+        if ((((src_scope >= 0) && (dst_scope >= 0)) && (src_scope > dst_scope))) {
+            return 3;
+        }
+        return 0;
+    }
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_escape_warn(void *self, int lhs, int lhs_kind, int rhs, int line, int col) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    int vi;
+    int cls;
+    int src;
+    const char * name;
+    if (_self->__frontend_parse_supportops_vptr->allow_escape_marker(_self, line)) {
+        return 0;
+    }
+    if (_self->__frontend_parse_supportops_vptr->iface_src_local(_self, rhs, (&vi)) != 0) {
+        return 0;
+    }
+    src = ((_self->arena->nodes[rhs].kind == N_ADDR) ? _self->arena->nodes[rhs].a : rhs);
+    name = ((src >= 0) ? _self->arena->nodes[src].text2 : "");
+    cls = _self->__frontend_parse_supportops_vptr->iface_dst_class(_self, lhs, lhs_kind, vi);
+    if (cls == 0) {
+        return 0;
+    }
+    if (cls == 2) {
+        return tool_diag_ct_iface_warn(line, col, tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored in a global or static container; the local dies when the function returns, so the interface value borrows a dead object", name), _self->mem->path);
+    }
+    if (cls == 3) {
+        return tool_diag_ct_iface_warn(line, col, tool_sh_ct_scratch_fmt("interface value of the local '%s' escapes its block into a container that outlives it; store a heap or static object instead", name), _self->mem->path);
+    }
+    return tool_diag_ct_iface_warn(line, col, tool_sh_ct_scratch_fmt("interface value of the local '%s' is stored where it outlives this frame; an interface value only borrows the object, it does not own it", name), _self->mem->path);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_slice_brackets_ahead(void *self, int * line, int * col) {
@@ -1393,6 +1552,11 @@ const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend
     .str_escape_class = frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_class,
     .str_escape_class_at = frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_class_at,
     .str_store_warn = frontend_parse_ParseSupport_frontend_parse_SupportOps_str_store_warn,
+    .allow_escape_marker = frontend_parse_ParseSupport_frontend_parse_SupportOps_allow_escape_marker,
+    .var_scope_index = frontend_parse_ParseSupport_frontend_parse_SupportOps_var_scope_index,
+    .iface_src_local = frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_src_local,
+    .iface_dst_class = frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_dst_class,
+    .iface_escape_warn = frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_escape_warn,
     .slice_brackets_ahead = frontend_parse_ParseSupport_frontend_parse_SupportOps_slice_brackets_ahead,
     .fail = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail,
     .fail_at = frontend_parse_ParseSupport_frontend_parse_SupportOps_fail_at,

@@ -1,0 +1,20 @@
+/* LANG-46 J9: the interface value is consumed by the call and never stored,
+   so the local object is alive for every use. */
+trait Observer { void update(int v); }
+
+struct Log { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+
+static void consume(Observer o)
+{
+    o.update(1);
+}
+
+int main(void)
+{
+    struct Log l;
+    l.n = 0;
+    consume(l);
+    return 0;
+}

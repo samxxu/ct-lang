@@ -174,6 +174,7 @@ int tool_diag_ct_recv_warn(int, int, const char *, const char *, const char *);
 int tool_diag_ct_loop_warn(int, int, const char *, const char *);
 int tool_diag_ct_slice_warn(int, int, const char *, const char *);
 int tool_diag_ct_str_warn(int, int, const char *, const char *);
+int tool_diag_ct_iface_warn(int, int, const char *, const char *);
 int tool_diag_ct_deprecated_warn(int, int, const char *, const char *);
 int tool_diag_ct_std_shadow_warn(int, int, const char *, const char *);
 int tool_diag_ct_leak_warn(int, int, int, const char *, const char *, const char *);

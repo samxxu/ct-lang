@@ -93,6 +93,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-IR-110 | error | LIR V10：raw C 行为空、origin 非法，或未受信 raw 引用编译器局部名 | v1.2.0+（未发版） | `error: untrusted raw C names a compiler-local helper` | test/ir/run.sh |
 | W-TYPE-001 | warning | 实参个数与签名不符；`ct check` 升为 error | v0.88.3+（未发版） | `warning: arity mismatch: 'f' takes 2 argument(s), 1 given` | test/ast/p_lang25.sh |
 | W-TYPE-002 | warning | 实参类型与签名不符；`ct check` 升为 error | v0.88.3+（未发版） | `warning: type mismatch: 'f' argument 1: ...` | test/ast/p_lang25.sh |
+| W-TYPE-003 | warning | 接口值借用自动存储期局部对象并被存入更长寿命容器（LANG-46）；`ct check` 升为 error | v1.2.0+（未发版） | `warning: interface value of the local 'l' is stored where it outlives this frame ...` | test/ast/lang46_iface_escape.sh |
 | W-TRAIT-001 | warning | 两个 trait 同名方法，取 `use` 顺序首个 | v0.88.3+（未发版） | `warning: ambiguous method: 'f' declared by 'A' and 'B'` | test/ast/p_lang25.sh |
 | W-TRAIT-002 | warning | impl 方法签名与 trait 不一致 | v0.88.3+（未发版） | `warning: signature mismatch: ...` | test/ast/p_lang25.sh |
 | W-NAME-001 | warning | 内层 `loop` 遮蔽外层隐式计数器 | v0.88.3+（未发版） | `warning: inner loop shadows ...` | test/ast/p_lang25.sh |

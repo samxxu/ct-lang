@@ -1,0 +1,21 @@
+/* LANG-46 J2: the observer fixture keeps Subject and every payload in one
+   frame, so the interface values never outlive their sources. */
+trait Observer { void update(int v); }
+
+struct Log { int n; } use Observer;
+
+impl Observer for Log { void update(int v) { self->n = self->n + v; } }
+
+struct Subject { Observer obs[4]; int n; };
+
+int main(void)
+{
+    struct Log l;
+    struct Subject s;
+    l.n = 0;
+    s.n = 0;
+    s.obs[s.n] = l;
+    s.n = s.n + 1;
+    s.obs[0].update(5);
+    return 0;
+}

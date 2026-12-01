@@ -220,6 +220,11 @@ struct frontend_parse_SupportOps_vtbl {
     int (*str_escape_class)(void *, int);
     int (*str_escape_class_at)(void *, int, int);
     int (*str_store_warn)(void *, int, const char *, int, int);
+    int (*iface_src_local)(void *, int, int *);
+    int (*iface_dst_class)(void *, int, int, int);
+    int (*var_scope_index)(void *, int);
+    int (*allow_escape_marker)(void *, int);
+    int (*iface_escape_warn)(void *, int, int, int, int, int);
     int (*ensure_raw)(void *, int);
     int (*init_raw)(void *, char * *);
     int (*raw_method_call)(void *, const char *);

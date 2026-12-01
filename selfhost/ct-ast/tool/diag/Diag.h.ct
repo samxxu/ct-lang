@@ -103,6 +103,7 @@ const char *ct_diag_warn_code(int kind)
     if (kind == 10) return "W-MEM-005";
     if (kind == 11) return "W-MEM-006";
     if (kind == 12) return "W-LANG-001";
+    if (kind == 14) return "W-TYPE-003";
     return "";
 }
 
@@ -112,7 +113,8 @@ struct Warn {
     int  kind;          /* 0 potential_leak, 1 signature_mismatch, 2 leak on a path, 3 borrow escape,
                            4 arity_mismatch, 5 type_mismatch, 6 ambiguous_method, 7 loop_shadow,
                            8 std_shadow, 9 slice_escape, 10 potential_cycle, 11 str_escape,
-                           12 deprecated_alias, 13 receiver_mutability */
+                           12 deprecated_alias, 13 receiver_mutability,
+                           14 iface_escape (LANG-46) */
     int  line;
     int  col;           /* 1-based column of the token the finding is about (0: none);
                            `ct check` reports it, compile-mode text stays `file:line:` */
@@ -156,6 +158,11 @@ trait DiagStore {
        `slice_escape`: a warning in compile/build mode, an error under
        `ct check`. */
     int  record_str_warn(int line, int col, const char *msg, const char *path);
+    /* LANG-46: an interface value that boxes an automatic-storage local is
+       stored in a longer-lived container, so the borrowed view dangles once
+       the frame returns. Same severity policy as `str_escape`: a warning in
+       compile/build mode, an error under `ct check`. */
+    int  record_iface_warn(int line, int col, const char *msg, const char *path);
     /* LANG-24 Stage A: a deprecated spelling (`box<T>`); always a warning. */
     int  record_deprecated(int line, int col, const char *msg, const char *path);
     int  record_std_shadow(int line, int col, const char *msg, const char *path);
@@ -549,6 +556,28 @@ impl DiagStore for Diag {
         return 0;
     }
 
+    /* LANG-46: an interface value whose source is an automatic-storage local
+       is stored where it outlives the frame. */
+    int record_iface_warn(int line, int col, const char *msg, const char *path)
+    {
+        struct Warn *w;
+        (void)self;
+        if (self->grow_warns() != 0) return -1;
+        w = &self->warns[self->nwarns];
+        w->kind = 14;
+        w->line = line;
+        w->col = col;
+        w->path_line = 0;
+        w->file = diag_dup(path);
+        if (!w->file) return -1;
+        w->var = "";
+        w->tname = "";
+        w->stype = "";
+        w->msg = diag_intern(msg);
+        self->nwarns++;
+        return 0;
+    }
+
     /* L29-W1: the built-in container layer wins over a project-local
        `vendor/std`; the warning names the shadowed path. */    int record_std_shadow(int line, int col, const char *msg, const char *path)
     {
@@ -771,6 +800,16 @@ impl DiagStore for Diag {
                         self->put_json(jf, w->msg);
                         fputs("\"}", jf);
                     }
+                    14 => {
+                        /* LANG-46: an interface value of a local escapes. */
+                        fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
+                        self->put_json(jf, w->file);
+                        fprintf(jf, "\",\"line\":%d,", w->line);
+                        if (self->strict && w->col > 0) fprintf(jf, "\"col\":%d,", w->col);
+                        fputs("\"message\":\"", jf);
+                        self->put_json(jf, w->msg);
+                        fputs("\"}", jf);
+                    }
                     11 => {
                         fputs("\"type\":\"str_escape\",\"file\":\"", jf);
                         self->put_json(jf, w->file);
@@ -890,6 +929,9 @@ impl DiagStore for Diag {
                         fprintf(tf, " warning: %s%s\n", w->msg, csuf);
                     }
                     13 => {
+                        fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
+                    }
+                    14 => {
                         fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                     }
                     10 => {
@@ -1041,6 +1083,14 @@ pub int ct_str_warn(int line, int col, const char *msg, const char *path);
 int ct_str_warn(int line, int col, const char *msg, const char *path)
 {
     return g_diag.record_str_warn(line, col, msg, path);
+}
+
+/* LANG-46: an interface value of an automatic-storage local outliving its
+   frame through a field, element, global or `static` container. */
+pub int ct_iface_warn(int line, int col, const char *msg, const char *path);
+int ct_iface_warn(int line, int col, const char *msg, const char *path)
+{
+    return g_diag.record_iface_warn(line, col, msg, path);
 }
 
 /* LANG-24 Stage A: the `box<T>` alias is deprecated; one record per use. */
