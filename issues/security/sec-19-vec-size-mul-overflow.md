@@ -36,7 +36,7 @@
 ## 处置
 
 - 已实现（2026-12-01）：`Vec` 尺寸乘法统一 `size_t` 并加上界检查，超大容量受控失败；正常扩容路径不变。
-- 提交 `4af177c0`（`lib/core/Vec.h.ct` 与重建的 `bootstrap/ct-ast/Vec.c`）。
+- 提交 `4af177c0`（`lib/core/Vec.h.ct` 与重建的 `bootstrap/ct-ast/Vec.c`）；`bash selfhost/check-sanitizers.sh` OK（709 checks，无 sanitizer 报告）。
 
 ## 关联
 

@@ -36,7 +36,7 @@
 ## 处置
 
 - 已实现（2026-12-01）：`Vec` 的容量与字节计算改 `size_t`，并加 `(size_t)-1/sizeof` 与 `1<<30` 上界；`set` 的增长用 `1073741823` 上限防 `nc * 2` 回绕；越界改受控 `abort()` 而不是溢出后挂起。
-- 提交 `4af177c0`（`lib/core/Vec.h.ct` 与重建的 `bootstrap/ct-ast/Vec.c`）。
+- 提交 `4af177c0`（`lib/core/Vec.h.ct` 与重建的 `bootstrap/ct-ast/Vec.c`）；`bash selfhost/check-sanitizers.sh` OK（709 checks，无 sanitizer 报告）。
 
 ## 关联
 
