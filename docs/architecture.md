@@ -39,6 +39,8 @@ $ ./ct -v
 | `tool/cache` | 增量缓存（`.ctcache` 键） |
 | `tool/driver` | CLI、构建模式、`--emit-c`/`--emit-model` |
 
+单文件 `--emit-c` 会把 `lib/core` 运行时并入同一 `.c`，业务代码位于文件尾部；默认 `ct build` 每单元一个 `.c` + 头，运行时分文件。两种模式的可读性需分别评估，不能只测一种（CQ-1，见 [生成 C 质量评审](reviews/2026-12-02-generated-c-quality-review.md)）。
+
 每个单元一个主类型；命名与拆分边界见 [AGENTS.md §3](../AGENTS.md) 与 `check-ast` 的 unit-name lint。
 ADT/`match`（§4.73）在 `frontend/sym`（变体表）+ `frontend/parse`（语句）+
 `backend/emit`（穷尽 `match`）中实现；对应 spec §4.73。
