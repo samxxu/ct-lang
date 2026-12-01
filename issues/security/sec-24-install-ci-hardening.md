@@ -35,7 +35,9 @@
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：prefix 单引号校验前移到任何 `rm -rf` 之前；归档必须恰好一个顶层目录；`wget -T 300`；`tar --no-same-owner`；workflow `uses` 钉 commit SHA 并声明最小 `permissions`。
+- 残余：归档内 `..`/绝对路径依赖 tar 自身的拒绝，未另写解包器。
+- 提交 `48a5a2f7`（workflow）+ `b21695e9`（installer）；`check-install.sh` 绿。
 
 ## 关联
 

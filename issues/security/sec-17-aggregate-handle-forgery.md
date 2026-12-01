@@ -35,7 +35,8 @@ O3：句柄命名字段聚合拒绝；非容器句柄位置聚合拒绝；`Vec/M
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`use Drop` 句柄的命名字段/位置聚合在入口被拒；本次把既有守护映射为 `E-TYPE-001` 并登记码表。
+- 提交 `6fb84aa6`；`bash test/security/run.sh` 的 `SEC-17` PASS；`test/ast/p_lang45.sh` 断言 `E-TYPE-001`。
 
 ## 关联
 

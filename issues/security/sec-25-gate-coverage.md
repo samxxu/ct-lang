@@ -35,7 +35,9 @@ fuzz 加 ASAN/UBSAN；TSan 不可用改非 0；负向校验诊断码；至少一
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：fuzz 编译带 ASan+UBSan；TSan 构建/运行失败即非 0（不再静默 `exit 0`）；负向夹具统一要求 `--diag-codes` 稳定码（未具名走 `E-PARSE-999` 兜底）；nightly 增加 leak job。
+- 证据：`check-sanitizers.sh` 709 checks OK、`check-tsan.sh` 2 passed、`test/fuzz/run.sh` 绿。
+- 提交 `d9194b72`。
 
 ## 关联
 

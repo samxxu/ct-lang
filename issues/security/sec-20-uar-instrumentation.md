@@ -35,7 +35,9 @@ nightly 只设 `ASAN_OPTIONS` 运行时选项，UAR 语料级未编译插桩，�
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：fuzz 语料用 ASan+UBSan 编译；TSan 不可用不再 `exit 0`；nightly 增加 `detect_leaks=1` 的 parse/init/release 三个样例。
+- 限制（记录在案）：UAR 仍是**单夹具**（`check-sanitizers.sh` 的 leak 用例），未做全语料插桩；该段注释已明确写出，避免“名义覆盖”。
+- 提交 `d9194b72`；`check-sanitizers` 709 checks OK、`check-tsan` 2 passed。
 
 ## 关联
 

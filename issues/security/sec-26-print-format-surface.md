@@ -35,7 +35,10 @@ O5：本迭代不破坏性拆分；新增数据-only `write`/`puts` + 文档警�
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：`Str`/`String` 新增数据出口 `write()`/`puts()`（不解析 `%n`、内嵌 NUL 不截断）；规范 §4.78 与 `lib/core/README` 明确 `print`/`println` 的 receiver 是格式串，不可信文本必须走数据出口。
+- 测试：`test/ast/260_str_write`（`%`/`%n` 原样写出，`puts` 只多一个换行）。
+- 残余：`ct_str_view`/`Vec::from` 仍公开，维持调用方长度契约，未改为 `unsafe`。
+- 提交 `571f9da8`。
 
 ## 关联
 

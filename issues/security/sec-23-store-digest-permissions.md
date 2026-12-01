@@ -35,7 +35,9 @@ digest 纳入 mode 与空目录；store 0700/0600；lock 写脱敏 URL。
 
 ## 处置
 
-- 待修复（open）。
+- 已实现（2026-12-01）：digest 纳入目录行（含空目录）与普通文件执行位；store 目录 0700、文件 0600 并保留执行位；`ct.lock` 的 URL 去掉凭据。
+- 证据：`chmod 755` 后再次 `ct get` 报 `stored tree does not match the source digest`；store 实测 `drwx------` / `-rw-------`；`test/pkg/run.sh` 全绿。
+- 提交 `6fb84aa6`（实现）+ `b21695e9`（夹具）。
 
 ## 关联
 

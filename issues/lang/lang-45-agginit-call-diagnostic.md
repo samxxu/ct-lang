@@ -9,7 +9,7 @@
 | 锚点 | 2026-12-01 所有者最新裁定：「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」取代此前 a/v1.2、b/v1.3 的排期 |
 | 依据 | [REQ-AGGINIT](../../docs/planning/requirements-pool.md)；[LANG-43 U1 / §5.7](lang-43-option-result-payload-autodrop.md)；[LANG-41](lang-41-arg-temp-owner-release.md)；[LANG-42](lang-42-view-return-release-order.md)；[LANG-40](lang-40-string-str-implicit-view.md)；`test/ast/lang43_payload_drop.sh` |
 | 状态 | **open** |
-| 进度 | ARCH 已复现并定位；待 DEV 红证夹具 → 实现 → REV；本卡关闭 REQ-AGGINIT 的 a+b，**无 b 档后续遗留** |
+| 进度 | a 档已落（`6fb84aa6`，E-TYPE-002 + `test/ast/p_lang45.sh`）；b 档结构化实现与 J1–J10 未完成，本卡保持 open |
 | 负责人 | DEV → REV → EDITOR |
 | 交付窗口 | **v1.2.0 tag 前，批次 B-E**；p85/p88/bootstrap 重钉与 D1 dist 随 v1.2 最终树统一 |
 | 规模 | **L**：结构化聚合 AST + 通用 emit/所有权 + 诊断 registry + AST seam + 正负夹具；预计编译器约 300–500 行，夹具/文档另计 |
@@ -189,3 +189,9 @@ p.right = String_to_string(&s);        /* fresh：move */
 - 不放开旧 raw 非零聚合的 autodrop，不新增普通用户 struct 值-local autodrop。
 - 不支持嵌套/数组/designated/compound 参数临时量/`?`/receiver-call 链；这些由 a 档稳定诊断收口，不能模糊宣称“任意表达式均已支持”。
 - 不改版本号、不打 tag；p85/p88/bootstrap/D1 的最终树动作不提前混入功能红绿提交。
+
+## 8 当前处置（2026-12-01）
+
+- **已落 a 档**：raw 聚合初始化中出现方法调用（`.m(` / `.m::`）时以 `E-TYPE-002` fail-closed，不再把源码文本泄给 cc；method-free 形态保持原行为，`Vec`/`Map` 元素列表不受影响。提交 `6fb84aa6`，探针 `test/ast/p_lang45.sh` 6/6 绿。
+- **未落 b 档**：结构化平铺位置聚合（J1/J2/J3/J4）尚未实现，J5/J7/J8/J9/J10 亦未全量验证；本卡保持 `open`，仍是 v1.2 阻断项，不宣称“已完成”。
+- 在 b 档落地前，含方法调用的聚合写法需改写为“声明后逐字段赋值”；`docs/diagnostics/codes.md` 的 `E-TYPE-002` 行记录了该迁移说明。
