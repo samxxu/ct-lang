@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 #define MAX_CALLS 8192
 #define CAP_LIMIT 65536
 #define MAX_FIELDS 64
@@ -458,13 +459,13 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_append_node(void *s
     _self->arena->nodes[n].next = (-1);
     if (_self->arena->nodes[prog].a < 0) {
         _self->arena->nodes[prog].a = n;
+        _self->arena->nodes[prog].b = n;
         return 0;
     }
-    t = _self->arena->nodes[prog].a;
-    while (_self->arena->nodes[t].next >= 0) {
-        t = _self->arena->nodes[t].next;
-    }
+    t = _self->arena->nodes[prog].b;
+    assert(((t >= 0) && "N_PROG.b must hold the tail once the list is non-empty"));
     _self->arena->nodes[t].next = n;
+    _self->arena->nodes[prog].b = n;
     return 0;
 }
 
@@ -2702,33 +2703,33 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void *s
 
 static int frontend_parse_Parser_frontend_parse_ParseOps_record_line_allows_cycle(void *self, int line) {
     struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
-    const char * p = _self->lex->src;
+    const char * src = _self->lex->src;
+    const char * p;
     const char * e;
     const char * m;
-    int ln = 1;
-    if (p == 0) {
+    (void)(line);
+    if (src == 0) {
         return 0;
     }
-    while ((*p)) {
-        e = p;
-        while (((*e) && ((*e) != '\n'))) {
-            e++;
+    if (((_self->lex->lstart >= 0) && (_self->lex->lstart <= _self->lex->tokstart))) {
+        p = (src + _self->lex->lstart);
+    }
+    else {
+        p = (src + _self->lex->tokstart);
+        while (((p > src) && (p[(-1)] != '\n'))) {
+            p--;
         }
-        if (ln == line) {
-            m = p;
-            while ((m + 15) <= e) {
-                if (strncmp(m, "ct: allow-cycle", 15) == 0) {
-                    return 1;
-                }
-                m++;
-            }
-            return 0;
+    }
+    e = p;
+    while (((*e) && ((*e) != '\n'))) {
+        e++;
+    }
+    m = p;
+    while ((m + 15) <= e) {
+        if (strncmp(m, "ct: allow-cycle", 15) == 0) {
+            return 1;
         }
-        if ((*e) == 0) {
-            break;
-        }
-        p = (e + 1);
-        ln++;
+        m++;
     }
     return 0;
 }

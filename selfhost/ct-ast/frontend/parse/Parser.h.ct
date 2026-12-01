@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 
 import frontend::sym::SymbolsTypeText;
 
@@ -847,13 +848,22 @@ impl ParseDeclOps for Parser {
         (void)self;
 
         self->arena->nodes[n].next = -1;
+        /* `nodes[prog].b` is this list's tail and nothing else: readers of the
+           program node walk `.a` then `.next`, and no other kind keeps a tail
+           there. A fresh `N_PROG` starts with `b == -1` from `Arena::alloc`, so
+           the first append seeds it; every later append is O(1) instead of a
+           walk from the head. `parse_program` allocates one program node per
+           unit, so the tail resets there and MUST NOT be reused by a caller that
+           splices this chain onto another one (the driver only rewires `.next`). */
         if (self->arena->nodes[prog].a < 0) {
             self->arena->nodes[prog].a = n;
+            self->arena->nodes[prog].b = n;
             return 0;
         }
-        t = self->arena->nodes[prog].a;
-        while (self->arena->nodes[t].next >= 0) t = self->arena->nodes[t].next;
+        t = self->arena->nodes[prog].b;
+        assert(t >= 0 && "N_PROG.b must hold the tail once the list is non-empty");
         self->arena->nodes[t].next = n;
+        self->arena->nodes[prog].b = n;
         return 0;
     }
 
@@ -3404,26 +3414,31 @@ impl ParseOps for Parser {
        else (a marker above the struct, or on a field's line) does not count. */
     int record_line_allows_cycle(int line)
     {
-        const char *p = self->lex->src;
+        const char *src = self->lex->src;
+        const char *p;
         const char *e;
         const char *m;
-        int ln = 1;
 
-        if (p == 0) return 0;
-        while (*p) {
-            e = p;
-            while (*e && *e != '\n') e++;
-            if (ln == line) {
-                m = p;
-                while (m + 15 <= e) {
-                    if (strncmp(m, "ct: allow-cycle", 15) == 0) return 1;
-                    m++;
-                }
-                return 0;
-            }
-            if (*e == 0) break;
-            p = e + 1;
-            ln++;
+        (void)line;
+        if (src == 0) return 0;
+        /* Only the declaration's own physical line can carry the marker, so the
+           scan is bounded by that line's width. `lstart` is where the lexer
+           recorded the current token's line to start; if a caller rewound
+           `tokstart` past it, walk back to the nearest `\n` instead. Either way
+           the search never restarts at the top of the file (SEC-08: that made
+           every struct declaration O(file)). */
+        if (self->lex->lstart >= 0 && self->lex->lstart <= self->lex->tokstart) {
+            p = src + self->lex->lstart;
+        } else {
+            p = src + self->lex->tokstart;
+            while (p > src && p[-1] != '\n') p--;
+        }
+        e = p;
+        while (*e && *e != '\n') e++;
+        m = p;
+        while (m + 15 <= e) {
+            if (strncmp(m, "ct: allow-cycle", 15) == 0) return 1;
+            m++;
         }
         return 0;
     }
