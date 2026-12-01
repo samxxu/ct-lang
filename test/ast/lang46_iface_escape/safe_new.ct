@@ -14,7 +14,9 @@ int main(void)
     Log *p = b.at();
     Subject s;
     s.n = 0;
-    s.obs[s.n] = *p;
+    /* the interface value borrows the heap payload through a pointer; storing
+       `*p` (by value) would ask the compiler to box an already-borrowed block */
+    s.obs[s.n] = p;
     s.n = s.n + 1;
     s.obs[0].update(5);
     b.release();

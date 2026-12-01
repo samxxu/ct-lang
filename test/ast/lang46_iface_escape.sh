@@ -61,8 +61,9 @@ expect_silent() {
     fi
 }
 expect_no_code() {
-    build_one "$1"
-    if grep -Fq "[W-TYPE-003]" "$work/$1.log"; then
+    if ! build_one "$1"; then
+        bad "$1" "the safe fixture did not build: $(sed -n '1,3p' "$work/$1.log")"
+    elif grep -Fq "[W-TYPE-003]" "$work/$1.log"; then
         bad "$1" "unexpected iface escape warning: $(sed -n '1,3p' "$work/$1.log")"
     else
         ok "$1 ($2)"

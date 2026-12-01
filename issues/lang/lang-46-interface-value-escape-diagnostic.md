@@ -10,6 +10,7 @@
 | 依据 | [p0-docs-review F1](../../docs/reviews/2026-12-01-p0-docs-review.md#L98-L102)；[patterns.md §1](../../docs/patterns.md#L41-L45)；[SH-75](../selfhost/sh75-local-iface-return-dangling.md)；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md)；本地 ASan 复现（见 §2） |
 | 状态 | open |
 | 进度 | 已实现（2026-12-01）：语法级逃逸分类 + 稳定诊断 `W-TYPE-003`，探针 `test/ast/lang46_iface_escape.sh` |
+| 处置证据 | **REV 复核未通过**（2026-12-01）：J4 堆对象夹具不可编译、探针 `expect_no_code` 空转；见下方复核段 |
 | 负责人 | DEV（执行方） |
 | 交付窗口 | **v1.2.0** |
 | 规模 | **M**（复用借用/寿命位 + 语法级逃逸分类）；若做跨过程 `out` 摘要则 **L** |
@@ -137,6 +138,9 @@ SUMMARY: AddressSanitizer: stack-use-after-return ... in Log_Observer_update
 ## 5 验收（草案）
 
 - J1/J3/J8 用例触发诊断，且 `ct compile` 在 `-Werror` 下失败；J2/J4/J5/J9 零诊断。
+  - 口径说明（2026-12-01）：`ct` CLI 没有 `-Werror` 开关，强制面由 `ct check` 把
+    `W-TYPE-003` 升为 error 承担（与 SH-106 的同策略一致）；`ct compile` / `ct build`
+    输出 `warning:`，`ct check` 输出 `error:` 并以非零退出。
 - J1 在 `-O0 -fno-inline` ASan 下仍复现 UAR（证明是运行期真问题），修复后编译期即可拦截。
 - `test/patterns/observer` 行为与输出不变；`check-ast`、`check-docs`、goldens 全绿。
 - 新增正/负夹具：至少 1 个 helper 注册反例、1 个同帧正例、1 个堆对象正例、1 个 `static` 正例。
@@ -158,3 +162,47 @@ SUMMARY: AddressSanitizer: stack-use-after-return ... in Log_Observer_update
 - 证据：`test/ast/lang46_iface_escape.sh` 15 项全 OK；`check-warnings` 631 ok / 0 failed
   （语料零误报，J10）；`check-semantics` OK；`check-goldens-ast` 25/25；`check-docs` OK；
   `check-seed` 两轮重建字节一致。
+
+## 复核（REV，2026-12-01）：**不签收**
+
+独立复跑基线 `831c784d`，另用 `git archive HEAD` 导出干净树排除并行 SEC-22 脏改动干扰；证据在 `/tmp/rev46*`、断网、未改仓库文件。编译器均为 `sh selfhost/seed-ct.sh build` 自举。
+
+**功能面成立**：
+
+| 判据 | 期望 | 实测 |
+| --- | --- | --- |
+| J1 helper 存入参数容器 | W-TYPE-003，`ct check` rc≠0 | warn 于赋值点；check rc=1 |
+| J3 全局/静态容器 | 同上 | warn；check rc=1 |
+| J8 循环局部外出 | 同上 | warn；check rc=1 |
+| J2 同帧 | 零诊断 | rc=0，0 条 |
+| J5 `static` 源 | 零诊断 | rc=0，0 条 |
+| J9 立即消费 | 零诊断 | rc=0，0 条 |
+| `ct: allow-escape` | 零诊断 | rc=0，0 条 |
+| J7 返回局部接口值 | 不回归 | 仍走 SH-75 装箱，build/run rc=0 |
+
+运行期真实性：用修复前基线（`4f039c39`）编译器对 J1 夹具生成 C，`-O0 -fno-inline -fsanitize=address -fsanitize-address-use-after-return=always` 运行 → `stack-use-after-return`（rc=134），确认修复前为静默 UB。语料零误报：`test/patterns/observer`、`examples/01_greeter` 均 rc=0 / 0 条；`check-warnings` 633 ok / 0 failed。
+
+**阻塞项（J4 判据未被真正覆盖）**：仓库夹具 [safe_new.ct:17](../../test/ast/lang46_iface_escape/safe_new.ct#L17) 在干净 HEAD 上编译失败：
+
+```console
+$ /tmp/rev46clean/ct build test/ast/lang46_iface_escape/safe_new.ct
+safe_new.ct:17:20: error: cannot infer the type to box [E-PARSE-999]
+```
+
+探针 `expect_no_code()`（`test/ast/lang46_iface_escape.sh:73-81`）只 grep 日志里有没有 `[W-TYPE-003]`，**不校验 build rc**，所以该夹具仍被记为 ok（15 ok / 0 fail）。“堆对象正例零误报”这条判据实际空转，§5 要求的“1 个堆对象正例”未有效交付。REV 用可编译形态（`Count *p = box.at(); b.slots[0] = p;`）另行验证确实零诊断，功能本身无问题，但夹具与探针必须修。
+
+**需执行方补完（本轮不签收）**：
+
+1. 把 `safe_new.ct` 改为可编译的堆持有形态（指针直赋或 `Box<T>` 的 `at()` 借出指针），确保 `ct build` rc=0 且无 `W-TYPE-003`。
+2. 让 `expect_no_code()` 断言 build rc=0（可复用 `expect_silent` 的 rc 检查），避免“编译失败也算零诊断”的空转。
+3. 重跑 `bash test/ast/lang46_iface_escape.sh`，确认 15 项均为真实通过。
+4. 顺手在卡内注明：ct CLI 无 `-Werror` 开关，强制面由 `ct check` 升 error 承担（与 SH-106 同策略），使 §5 的“`-Werror` 下失败”口径与实现一致。
+
+**执行方补完（2026-12-01，待 REV 复核）**：
+
+1. `safe_new.ct:17` 由 `s.obs[s.n] = *p;`（按值装箱，`E-PARSE-999: cannot infer the type to box`）
+   改为 `s.obs[s.n] = p;`（`Box<T>::at()` 借出的指针直接装入接口值），`ct build` rc=0。
+2. `expect_no_code()` 现在先断言 `build_one` 成功再查 `[W-TYPE-003]`，与 `expect_silent` 同形，
+   编译失败不再被误记为“零诊断”。
+3. `bash test/ast/lang46_iface_escape.sh` 重跑 15/15 通过，J4 为真实编译通过。
+4. §5 已注明 `-Werror` 口径由 `ct check` 升 error 承担。
