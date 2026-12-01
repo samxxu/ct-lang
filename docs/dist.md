@@ -68,6 +68,14 @@ https://github.com/samxxu/ct-lang/releases/download/v<MAJOR>.<MINOR>.<PATCH>/ct-
 
 index CI 钉版本时校验 sha256，再 `tar -xzf` 取 `ct`；不要 `curl | sh` 未校验的二进制。
 
+### tag 与 release 分离
+
+- **tag 只是指针**：推送 `vX.Y.Z` tag 会触发 build/preflight，但不等于要出 GitHub Release。
+- **只有 `v1.2.1` 必须出 Release**；`v1.2.2` 起只打 tag，不发版。stable URL 只有在对应 Release 存在时才可用。
+- release workflow 的 `publish` job 由仓库变量 `PUBLISH_TAGS` 白名单控制（默认 `v1.2.1`，逗号分隔多个）。不在名单的 tag 只跑构建与冒烟，`publish` 跳过，因此不会因签名密钥未配置而每次推 tag 都红。
+- 需要给某个新版本发版时，把 tag 追加进 `PUBLISH_TAGS`（仓库 Settings → Variables），不靠改 workflow 硬编码。
+- `v1.2.1` 的发布流程本身不变：环境审批、拒绝重复发布、`SHA256SUMS` 上传均保留。
+
 ## 2. 构建
 
 同一套冻结 seed（`bootstrap/ct-ast`）直接编译，只把目标换成 Linux x86-64：

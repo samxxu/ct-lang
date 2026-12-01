@@ -7,7 +7,7 @@
 | 严重度 | **High（P1，FR-03）**；FR-08/09/19 为 P2/P3 |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-03/08/09/19；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.4**（FR-03 安全硬门禁）/ **v1.2.11**（FR-08/09/19 conformance、golden、TSan） |
+| 窗口 | **v1.2.3**（FR-03 安全硬门禁 + FR-08/09/19 conformance、golden、TSan 同批） |
 | 负责人 | DEV（门禁/夹具）；REV（覆盖复核） |
 | 依据 | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动；静态 golden 25 个；TSan 仅 2 夹具 |
 | 关联 | [F00 探针](../security/sec-01-scope-table-oob.md)、`selfhost/check-all.sh`、`test/security/perf-sec08.sh`、`.github/workflows/nightly.yml` |

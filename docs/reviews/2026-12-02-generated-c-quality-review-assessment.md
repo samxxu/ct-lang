@@ -35,7 +35,7 @@
 
 | ID | 裁定 | 理由 | 处置 |
 | --- | --- | --- | --- |
-| CQ-1 | **认可（P1）** | 单文件模式用户代码被 1,350 行运行时埋到 99% 处，可复现 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md)；v1.2.13 |
+| CQ-1 | **认可（P1）** | 单文件模式用户代码被 1,350 行运行时埋到 99% 处，可复现 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md)；v1.2.5 |
 | CQ-2 | **认可（P2，非 P1）** | 脚手架泄漏属实，但生成 C 可编译、语义正确；是观感/维护性问题 | [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) |
 | CQ-3 | **认可（P2，非 P1）** | 不可达代码属实；无行为影响，属死代码与体积问题 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
 | CQ-4 | **部分认可（P2）** | 连写两行属实；`release()` 幂等（`ptr=0` 后直接返回），**不是 double free** | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md)，按“重复调用抑制”清理 |
@@ -45,7 +45,7 @@
 | CQ-8 | 认可（P3） | include 重复属实 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
 | CQ-9 | 部分认可（P2/P3） | attribute 空格属实；`$` 本样例未复现，需按样例清单确认 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) 审计项 |
 | CQ-10 | 认可（P3） | 空白不统一属实 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
-| CQ-11 | **认可（A 已拍板，P1）** | 本机未复现 13 条，但 `Str.ptr` 可写是根因；所有者选 A 从根上消除 | [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md)；**v1.2.16 独立窗口**，不并入 SH-132 |
+| CQ-11 | **认可（A 已拍板，P1）** | 本机未复现 13 条，但 `Str.ptr` 可写是根因；所有者选 A 从根上消除 | [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md)；**v1.2.5 同批**，排在 SH-132 之后 |
 | CQ-12 | 认可（P2/P3） | 只读 `self` 未加 `const`、自转换属实 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
 | CQ-13 | **认可（P2）** | 单文件 `#line` 为 0，回溯能力丢失 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
 | CQ-14 | **认可（A 已拍板，文档项）** | 四套策略是各 API 既有契约，不是发射器 bug；所有者决定维持现状，只补文档 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) §1.5；guide §7.2 已写四类策略与 C 阅读顺序 |
@@ -84,11 +84,8 @@
 
 | 版本 | 内容 | 卡片 |
 | --- | --- | --- |
-| `v1.2.12` | 生成 C 质量门禁 G1–G4 + baseline + 3 个 golden 快照（G1-T1 硬、G3 同机硬；跨机记录不阻断） | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
-| `v1.2.13` | `--emit-c` 两形态：默认多文件（用户 `.c` + `ct_runtime.c/.h`）、`=single` 单文件（运行时段后置）；`#line`、确定性路径 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
-| `v1.2.14` | 可移植性与符号卫生：sret 脚手架、GNU 语句表达式；非 `pub` static + `pub`/运行时 `ct_` 前缀 | [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) |
-| `v1.2.15` | 发射器清理：defer 死代码、重复 release/原型/include、空白/`$`/`const self` | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
-| `v1.2.16` | `Str.ptr` 改 `const char *`（ABI/源码契约变更，golden/seed 全过） | [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md) |
+| `v1.2.3` | 生成 C 质量门禁 G1–G4 + baseline + 3 个 golden 快照（G1-T1 硬、G3 同机硬；跨机记录不阻断） | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
+| `v1.2.5` | 代码生成批：`--emit-c` 两形态（SH-130）→ 可移植性与符号卫生（SH-131）→ 发射器清理（SH-132）→ `Str.ptr` const（LANG-47） | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) · [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) · [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) · [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md) |
 
-> 架构列车 `v1.2.7–v1.2.11` 全部要求生成 C 逐字节不变，因此 codegen baseline 不会因这些重构漂移；
-> v1.2.12 的门禁可以先建 baseline，再让 v1.2.13–v1.2.15 逐项下降。
+> 架构批 `v1.2.4` 全部要求生成 C 逐字节不变，因此 codegen baseline 不会因这些重构漂移；
+> `v1.2.3` 先建 baseline，`v1.2.5` 内按 SH-130 → SH-131 → SH-132 → LANG-47 逐项下降。

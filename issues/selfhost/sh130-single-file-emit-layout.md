@@ -7,7 +7,7 @@
 | 严重度 | **High（P1）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-1/CQ-13/CQ-15；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.13** |
+| 窗口 | **v1.2.5**（代码生成批） |
 | 负责人 | DEV（driver/emit）；REV（可读性复核）；VERIFY（确定性） |
 | 依据 | `--emit-c` greeter 1,381 行，`main` 在 1,371 行（约 3% 用户代码）；单文件 `#line` 0 处；默认 build 主 TU 84 行；CQ-1 口径已由所有者拍板「两步并存」 |
 | 关联 | [SH-131](sh131-codegen-portability-symbols.md)、[SH-132](sh132-emitter-cleanup.md)、[TEST-30](../testing/test30-codegen-quality-gates.md)、[SH-127](sh127-full-review-giant-functions-lir-mirror.md) |
@@ -61,5 +61,5 @@
 
 ## 5 风险与依赖
 
-- 依赖 `v1.2.12` 的门禁基线；否则无法证明“用户代码前置”没有引入回归。
+- 依赖 `v1.2.3` 建立的 G1/G2 门禁基线；否则无法证明“用户代码前置”没有引入回归。
 - 运行时段后置会改变单文件产物布局，需确认 C 宿主包含顺序与静态初始化顺序不变。

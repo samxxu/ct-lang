@@ -7,7 +7,7 @@
 | 严重度 | **Medium（P2）；P3 项随本卡收口** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-3/4/7/8/9/10/11/12；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.15** |
+| 窗口 | **v1.2.5**（代码生成批） |
 | 负责人 | DEV（emit/lower）；REV（逐样本审计） |
 | 依据 | `42_defer` 在 `return` 后重复 flush/close；`53_match_adt` 连写两行 `String_release`；同一原型多次声明；`<stdlib.h>` ×4；`.age = age  ,`；`_self = (struct X *)self` 65 处 |
 | 关联 | [SH-130](sh130-single-file-emit-layout.md)、[SH-131](sh131-codegen-portability-symbols.md)、[TEST-30](../testing/test30-codegen-quality-gates.md)、[SH-111](sh111-lowering-invariants.md)、[LANG-47](../lang/lang-47-str-const-ptr-abi.md)（CQ-11 另立，不在本卡） |
@@ -27,7 +27,7 @@
 
 - 按 [TEST-30](../testing/test30-codegen-quality-gates.md) G4 的计数逐项下降；每项单独提交，避免“大扫除”式 diff。
 - CQ-3/CQ-4 改动要求先加对拍：同输入运行输出一致，且 `-fsanitize=address` 下无新增报错。
-- CQ-11 已另立 [LANG-47](../lang/lang-47-str-const-ptr-abi.md)（v1.2.16），本卡不碰 `Str` 结构。
+- CQ-11 已另立 [LANG-47](../lang/lang-47-str-const-ptr-abi.md)（同批 v1.2.5，排在本卡之后），本卡不碰 `Str` 结构。
 
 ## 3 验收判据
 

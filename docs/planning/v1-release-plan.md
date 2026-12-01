@@ -16,7 +16,7 @@
 
 **v1.3 不发布**：该版没有新语言特性，原 v1.3 与 v1.3 前的任务全部转为 `v1.2.x` hotfix。
 Q-7（把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`）并入 hotfix
-**v1.2.7**，内容与判据不变：架构债，不改用户语法/ABI/诊断，生成 C 逐字节不变。
+**v1.2.4**，内容与判据不变：架构债，不改用户语法/ABI/诊断，生成 C 逐字节不变。
 见 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [D-033](../decisions/D-033.md) · [roadmap](../roadmap.md)。
 
 ## 0. 一句话
