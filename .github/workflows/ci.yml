@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# SEC-24/F19b: every workflow declares the least privilege it needs. CI only
+# reads the repository; no job here publishes.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -18,7 +23,7 @@ jobs:
     env:
       CC: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       # TEST-20: the bare-metal smoke needs a cross toolchain and QEMU; without
@@ -31,17 +36,24 @@ jobs:
           # TEST-21: the STM32F4 smoke needs Renode; the portable Linux build
           # bundles its .NET runtime, so nothing system-wide is installed.
           mkdir -p .temp/renode-linux
+          # SEC-15: pin an exact release asset and its sha256; a missing or
+          # mismatched digest fails the job, never falls back to "latest".
+          RENODE_SHA256=4ba7c68b59e2447f188ef4b4b112fcccd2802582c460beedceb63b84e5605a5f
           curl -fsSL -o /tmp/renode.tar.gz \
             https://github.com/renode/renode/releases/download/v1.17.0/renode-1.17.0.linux-portable.tar.gz
+          echo "$RENODE_SHA256  /tmp/renode.tar.gz" | sha256sum -c -
           tar -xzf /tmp/renode.tar.gz -C .temp/renode-linux --strip-components=1
           # Headless: `--version` alone can wait for a display on a bare
           # runner, so prove startup with a GUI-less empty machine instead.
           .temp/renode-linux/renode --disable-gui --plain -P -1 \
             -e "mach create" -e "quit"
           # TEST-21/PH-67-R3: FreeRTOS kernel source is fetched, never vendored.
+          # SEC-15: the codeload tarball is pinned by tag and sha256.
+          FREERTOS_SHA256=0e21928b3bcc4f9bcaf7333fb1c8c0299d97e2ec9e13e3faa2c5a7ac8a3bc573
           mkdir -p .temp/FreeRTOS-Kernel
           curl -fsSL -o /tmp/freertos.tar.gz \
             https://codeload.github.com/FreeRTOS/FreeRTOS-Kernel/tar.gz/refs/tags/V11.1.0
+          echo "$FREERTOS_SHA256  /tmp/freertos.tar.gz" | sha256sum -c -
           tar -xzf /tmp/freertos.tar.gz -C .temp/FreeRTOS-Kernel --strip-components=1
       - name: governance gates (G0 landing + PN-2 version)
         run: |
@@ -108,7 +120,7 @@ jobs:
     env:
       CC: clang
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: governance gates (G0 landing + PN-2 version)
@@ -143,7 +155,7 @@ jobs:
     env:
       CC: clang
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       # Ubuntu's `clang` package does not ship libclang_rt.asan; the p44/p50

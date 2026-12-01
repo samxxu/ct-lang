@@ -5,6 +5,10 @@ on:
     - cron: '0 18 * * *'   # 02:00 Asia/Shanghai
   workflow_dispatch:
 
+# SEC-24/F19b: least privilege; the scheduled jobs only read the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: nightly-${{ github.ref }}
   cancel-in-progress: true
@@ -17,7 +21,7 @@ jobs:
     env:
       CC: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ASAN + UBSAN
         run: bash selfhost/check-sanitizers.sh
 
@@ -28,9 +32,35 @@ jobs:
     env:
       CC: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: deterministic fuzz
         run: bash test/fuzz/run.sh
+
+  # SEC-S5/F18: check-sanitizers.sh keeps LeakSanitizer off because the
+  # compiler's arenas live until exit. This job turns leak detection on for the
+  # *generated programs* instead, where a leaked String/Box is a real defect.
+  # Linux-only: macOS has no LeakSanitizer.
+  leaks:
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: LeakSanitizer over generated programs
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          sh selfhost/seed-ct.sh build "$work/ct-ast"
+          for src in examples/50_ref_out/prog.ct examples/52_box_new/prog.ct; do
+            name=$(basename "$(dirname "$src")")
+            "$work/ct-ast" "$src" -o "$work/$name.c"
+            clang -std=c11 -g -fsanitize=address "$work/$name.c" -o "$work/$name.bin"
+            ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+              "$work/$name.bin" >"$work/$name.out" 2>"$work/$name.err"
+            if grep -q 'LeakSanitizer' "$work/$name.err"; then
+              echo "::error::$name leaked"; cat "$work/$name.err"; exit 1
+            fi
+          done
 
   # TEST-25: line coverage for ct-ast, gcov only, **report only**. There is no
   # threshold and this job is not part of check-all's hard gates: a number is
@@ -42,12 +72,12 @@ jobs:
     env:
       CC: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: gcov line coverage (report only)
         run: bash test/coverage/run.sh
       - name: upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ct-ast-gcov
           path: .temp/coverage/
@@ -61,7 +91,7 @@ jobs:
     env:
       CC: gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ThreadSanitizer
         run: bash selfhost/check-tsan.sh
 
@@ -74,6 +104,6 @@ jobs:
       CC: gcc
       CT_ASAN_STACK: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ASan stack-use-after-return
         run: bash selfhost/check-sanitizers.sh
