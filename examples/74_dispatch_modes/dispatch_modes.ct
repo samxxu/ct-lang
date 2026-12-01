@@ -1,0 +1,67 @@
+// 74_dispatch_modes - 三种「给类型加行为」的写法并排对比。
+//
+// (1) 函数指针成员：struct 里存一个函数地址（§4.12）。每个实例可各存一份，
+//     运行时可换；调用是一次间接跳转，没有 vtable / vptr。
+// (2) 无 trait 的固有 impl：`impl Counter { ... }`（§4.51 / §4.60）。方法在
+//     编译期静态绑定，发射成自由函数 `Counter_bump(&c)`，生成物里**没有**
+//     `_vtbl` / `_vptr`，可被 C 编译器内联。
+// (3) trait + impl：动态派发（§4.1-§4.8）。struct 多一个 vptr 字段，另有一张
+//     vtable；调用经 `p.__t_vptr->m(&p)`，换来「同一调用点服务多实现」。
+//
+// 一句话：要「每实例不同 / 运行时可换」用 (1)；要「零开销静态绑定」用 (2)；
+// 要「多态」才付 vtable 的代价 (3)。
+//
+// License: MIT; see LICENSE.EXCEPTION
+//@ct-requires: ct-ast
+
+
+struct Adder {
+    int (*apply)(int);
+}
+
+int add_one(int x) { return x + 1; }
+int add_ten(int x) { return x + 10; }
+
+/* (2) 固有 impl：无 trait、无 vtable。 */
+struct Counter {
+    int n;
+}
+
+impl Counter {
+    void bump() { self.n = self.n + 1; }
+    int get() { return self.n; }
+}
+
+/* (3) trait impl：struct 带 vptr，方法经 vtable 派发。 */
+trait Doubler {
+    int twice();
+}
+
+struct Tally {
+    int n;
+} use Doubler;
+
+impl Doubler for Tally {
+    int twice() { return self.n * 2; }
+}
+
+int main(void)
+{
+    Adder a = { .apply = add_one };
+    Adder b = { .apply = add_ten };
+
+    Counter c;
+    c.n = 0;
+    c.bump();
+    c.bump();
+
+    Tally t;
+    t.n = 5;
+
+    printf("fnptr a=%d b=%d\n", a.apply(1), b.apply(1));
+    a.apply = add_ten;                       /* 运行时可换，固有 impl / trait 做不到 */
+    printf("fnptr a=%d (swapped)\n", a.apply(1));
+    printf("inherent c=%d\n", c.get());      /* → Counter_get(&c) */
+    printf("trait t=%d\n", t.twice());       /* → t.__doubler_vptr->twice(&t) */
+    return 0;
+}

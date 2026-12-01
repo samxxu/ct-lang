@@ -1,0 +1,4 @@
+fnptr a=2 b=11
+fnptr a=11 (swapped)
+inherent c=2
+trait t=10

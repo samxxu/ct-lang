@@ -40,6 +40,8 @@ std 侧 API 尚未落地，不进编译与运行门禁）。按能力分组：**
 | `07_dialect` | 注释里的 DSL 经 `ct-dialects/` 插件展开成纯 Ct，编译器零感知 | 插件（目录内自带） | 同上（`test/run.sh` 的 dialect 层） |
 | `08_map_binding` | `map trait ... for instance`：绑定一个改不动的全局实例并装箱；另带 `src/type_bridge/` 子包演示 `map ... for type` 的指针别名宿主（`pub type FileHandle = struct ct_file *;` + 消费端 `f.read()`） | ct-ast（`map`）；子包需 `ct build` 多单元 | `test/run.sh`（instance 单文件）+ `check-ast.sh` + `check-warnings.sh`（instance 单文件）+ `check-warnings.sh` 的 src-layout build 段 |
 | `09_callback` | 容器回调约定：档① 手写 `(fn, env)` 对；档② `=>` 闭包字面量在 `callback_tier2.ct` | 档① 无；档② ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
+| `73_trait_default` | trait 默认方法：默认体调用同 trait 的抽象方法；默认体按采纳 struct 各展开一份，impl 显式方法覆盖默认槽 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
+| `74_dispatch_modes` | 同一功能三种写法并排：函数指针成员（每实例可换、间接调用）/ 无 trait 的固有 impl（静态派发，产物无 vtable/vptr）/ trait impl（vptr + vtable） | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 | `wave1-demo` | Wave 1 包（`hal` / `hal-posix` / `std`）合用 | 外部 ct-pkg 索引 | **仅 CI** |
 
 ## 块级清理

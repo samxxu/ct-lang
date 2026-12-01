@@ -1,0 +1,60 @@
+/* trait 默认方法：默认方法体可以调用同一 trait 中的抽象方法。
+ *
+ * 关键：`total()` 是默认方法，它调用了 abstract 的 `self->base()`。
+ * 这个调用在编译期知道是 "per-struct 展开"——trait 默认体在每个 `struct use Trait`
+ * 采纳点各生成一份独立 C 函数，展开时 self 已绑定为具体类型指针
+ * （如 struct Plain *），self->base() 被重写为 vtable 动态派发。
+ *
+ * 结果：trait 定义一份默认公式即可，impl 只写需要定制的那部分。
+ * 比"基类 + 虚函数"轻——没有继承、没有额外对象。
+ *
+ * D-1 默认体按 (struct, trait) 各一份，不共享。
+ * D-4 覆盖优先级：impl 显式方法 > 默认方法。
+ * 仅 ct-ast：trait 方法体（默认实现）是后续阶段能力。
+ */
+
+
+trait Score {
+    int base();                    /* abstract：每个 impl 必须写 */
+
+    // 默认实现：调用同一 trait 的 abstract 方法。
+    // self 的具体类型由采纳它的 struct 决定（Plain vs Fixed）。
+    int total() {
+        return self->base() * 2;
+    }
+}
+
+struct Plain {
+    int v;
+} use Score;
+
+struct Fixed {
+    int v;
+} use Score;
+
+impl Score for Plain {
+    int base() {
+        return self->v;
+    }
+    /* 不写 total：使用默认展开 */
+}
+
+impl Score for Fixed {
+    int base() {
+        return self->v;
+    }
+
+    // 显式覆盖：默认体不会出现在这份 vtable 里。
+    int total() {
+        return 100;
+    }
+}
+
+int main(void) {
+    Plain p = { .v = 7 };
+    Fixed f = { .v = 7 };
+
+    printf("plain %d\n", p.total());     /* 默认 total → self->base() * 2 = 7 * 2 = 14 */
+    printf("fixed %d\n", f.total());     /* 覆盖的 total → 100 */
+    return 0;
+}

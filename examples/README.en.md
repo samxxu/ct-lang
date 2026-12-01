@@ -47,6 +47,8 @@ or vtable.
 | `07_dialect` | A DSL in comments expanded into pure Ct by a `ct-dialects/` plugin, with the compiler unaware | plugin (bundled in the directory) | same as above (`test/run.sh` dialect layer) |
 | `08_map_binding` | `map trait ... for instance`: bind a global instance that cannot be changed and box it; the `src/type_bridge/` subpackage also demonstrates a pointer-alias host for `map ... for type` (`pub type FileHandle = struct ct_file *;` + consumer-side `f.read()`) | ct-ast (`map`); the subpackage needs multi-unit `ct build` | `test/run.sh` (instance single file) + `check-ast.sh` + `check-warnings.sh` (instance single file) + the src-layout build section of `check-warnings.sh` |
 | `09_callback` | Container callback conventions: tier ① a handwritten `(fn, env)` pair; tier ② a `=>` closure literal in `callback_tier2.ct` | tier ① none; tier ② ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
+| `73_trait_default` | Trait default methods: a default body calls an abstract method of the same trait; the body expands once per adopting struct, and an explicit impl method overrides the default slot | ct-ast | `check-ast.sh` (compile + run) + `check-warnings.sh` |
+| `74_dispatch_modes` | One job written three ways side by side: a function-pointer member (per instance, swappable at run time, indirect call) / a trait-less inherent impl (static dispatch, no vtable or vptr in the product) / a trait impl (vptr + vtable) | ct-ast | `check-ast.sh` (compile + run) + `check-warnings.sh` |
 | `wave1-demo` | Wave 1 packages (`hal` / `hal-posix` / `std`) used together | external ct-pkg index | **CI only** |
 
 ## Block-level cleanup
