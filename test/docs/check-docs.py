@@ -858,6 +858,16 @@ def check_version(errors):
         for token in re.findall(r"v(\d+\.\d+\.\d+)", read(os.path.join(ROOT, doc))):
             if token != version:
                 errors.append(f"{doc}: version token v{token} != current v{version}")
+    # FR-04/PKG-17: the installer's default ref must follow CTC_VERSION. A
+    # stale default installs an older release (or a tag that does not exist),
+    # so the two move together or the docs gate is red.
+    installer = read(os.path.join(ROOT, "install.sh"))
+    default_ref = re.search(r'^ref=\$\{CT_REF:-(v[0-9]+\.[0-9]+\.[0-9]+)\}', installer, re.M)
+    if not default_ref:
+        errors.append("install.sh: default ref (ref=${CT_REF:-vX.Y.Z}) not found")
+    elif default_ref.group(1) != f"v{version}":
+        errors.append(
+            f"install.sh: default ref {default_ref.group(1)} != current v{version}")
     return version
 
 
