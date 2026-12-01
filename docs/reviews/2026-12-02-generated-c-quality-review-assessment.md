@@ -71,10 +71,10 @@
    不能提供回归信号；保留软统计，不计失败。
 4. **`clang-format --dry-run`**：无规则文件，暂缓；规则定稿后再进 G4。
 
-## 5 需要用户对口径
+## 5 已拍板与待对口径
 
-1. **CQ-1 方案**：运行时段后置（文件尾）还是新增 `--emit-c=user-only` + link 运行时？
-2. **CQ-6 符号**：非 `pub` 一律 `static`、保留符号统一 `ct_` 前缀——是否接受对现有跨 TU 链接/调试的影响？
+1. **CQ-1（已拍板，2026-12-02）**：**两步并存**——默认 `--emit-c` 走 C 方案，产出用户代码 + 独立 `ct_runtime.c/.h`；`--emit-c=single` 走 A 方案，单文件且运行时段后置。验收见 [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) §3–§4。
+2. **CQ-6（已拍板，2026-12-02）**：选 C——非 `pub` 一律 `static`，`pub` 与运行时导出统一 `ct_` 前缀；跨 TU 只经 `pub`/`ct_runtime.h`，内部符号本地化，`-g` 调试符号保留。验收见 [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) §3。
 3. **CQ-14 错误策略**：是否统一为 `Result`（或 abort），还是维持各 API 现状？需要产品口径。
 4. **G1 首期**：是否只把 `-Wall -Wextra -Wpedantic` 零警告设为硬门禁，扩展集走 ratchet？
 5. **CQ-11 `Str.ptr`**：改 `const char *` 会动 `Str`/`String` 结构与 ABI，是否允许在本轮做？
@@ -85,8 +85,8 @@
 | 版本 | 内容 | 卡片 |
 | --- | --- | --- |
 | `v1.2.12` | 生成 C 质量门禁 G1–G4 + baseline + 3 个 golden 快照（先软后硬） | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
-| `v1.2.13` | 单文件 `--emit-c` 结构：用户代码前置/运行时段后置、`#line`、确定性路径 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
-| `v1.2.14` | 可移植性与符号卫生：sret 脚手架、GNU 语句表达式、57 个全局 `T` 收敛 | [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) |
+| `v1.2.13` | `--emit-c` 两形态：默认多文件（用户 `.c` + `ct_runtime.c/.h`）、`=single` 单文件（运行时段后置）；`#line`、确定性路径 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
+| `v1.2.14` | 可移植性与符号卫生：sret 脚手架、GNU 语句表达式；非 `pub` static + `pub`/运行时 `ct_` 前缀 | [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) |
 | `v1.2.15` | 发射器清理：defer 死代码、重复 release/原型/include、空白/`$`/`const self` | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
 
 > 架构列车 `v1.2.7–v1.2.11` 全部要求生成 C 逐字节不变，因此 codegen baseline 不会因这些重构漂移；

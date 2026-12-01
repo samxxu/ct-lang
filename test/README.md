@@ -37,3 +37,7 @@
 
 > `*.expected.*` 一律由编译器生成后人工核对，**禁止手写**；只有在确认编译器行为变更是有意为之
 > 之后，才重新生成它们（见 [AGENTS.md](../AGENTS.md) §6）。
+>
+> `--emit-c` 自 [SH-130](../issues/selfhost/sh130-single-file-emit-layout.md) 起有两套 golden：
+> 默认多文件（用户 `.c` + `ct_runtime.c/.h`）与 `--emit-c=single`（单文件，运行时段后置）；
+> 两套同样必须由编译器生成后人工核对，默认形态的运行时文件按内容哈希入快照。
