@@ -27,9 +27,8 @@ repo=${CT_REPO:-samxxu/ct-lang}
 ref=${CT_REF:-v1.2.1}
 prefix=${CT_PREFIX:-$HOME/.local/bin}
 CC=${CC:-cc}
-# F02b / O1: the release key that signs SHA256SUMS. This is the repository
-# test key (keys/release.pub); the owner replaces it with the production key
-# before a release. CT_RELEASE_PUBKEY overrides it for local verification.
+# F02b / O1: the production release key that signs SHA256SUMS, mirrored in
+# keys/release.pub. CT_RELEASE_PUBKEY overrides it for local verification.
 release_pubkey=${CT_RELEASE_PUBKEY:-'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHtUwnaXVZcO7OvhPTeNWOJTU/zzmyK3xplDzHfMgpBw ct-release'}
 signer=${CT_SIGNER:-ct-release}
 
