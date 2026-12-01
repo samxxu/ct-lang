@@ -6,12 +6,12 @@
 | 定性 | 完整性/权限加固 |
 | 严重度 | **Low（S3）** |
 | 优先级 | **P3（下一迭代）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Pkg.h.ct](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct) |
 | 任务卡 | [F19b](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19b） |
 | 报告项 | [§6.3](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -45,3 +45,11 @@ digest 纳入 mode 与空目录；store 0700/0600；lock 写脱敏 URL。
 - 报告 §6.3（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：下一迭代（P3）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/pkg/run.sh` 165/0；store 目录 0700、文件 0600、执行位纳入 digest（静态核对 `Pkg.h.ct`）。
+
+签收条件满足，状态置 `verified`。

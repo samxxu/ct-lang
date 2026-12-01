@@ -6,12 +6,12 @@
 | 定性 | 内存安全缺陷：固定数组越界写 |
 | 严重度 | **High（S1）** |
 | 优先级 | **P0** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Memory.h.ct:75](../../selfhost/ct-ast/backend/mem/Memory.h.ct#L75)、[ParseSupport.h.ct:596](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct#L596) |
 | 任务卡 | [F01](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F01） |
 | 报告项 | [SEC-01](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -44,3 +44,11 @@ ASAN 编译器跑 `nested_loop150.ct` 退出非 0、有诊断、无 ASAN/UBSAN�
 - 报告 SEC-01（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：B1（P0）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/security/run.sh` → `PASS SEC-01`：ASAN 编译 150 层嵌套 `loop` 无越界写、无 ASAN/UBSAN 文本，非 0 退出并带 Ct 诊断。
+
+签收条件满足，状态置 `verified`。

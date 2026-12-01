@@ -6,12 +6,12 @@
 | 定性 | 加固：校验顺序与工具默认值 |
 | 严重度 | **Low（S3）** |
 | 优先级 | **P3（下一迭代）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [install.sh:143](../../install.sh#L143)、[.github/workflows/](../../.github/workflows) |
 | 任务卡 | [F19b](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19b） |
 | 报告项 | [§6.4](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | **REV 复核未通过**（2026-12-01）：`$top/share` 符号链接可致删除/写入穿过链接；“非法输入在删除前失败”未满足。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -116,3 +116,26 @@ $ CT_SOURCE_DIR=$PWD sh install.sh --prefix /tmp/revsign/p/bin
 - 既有加固项复核仍在：`wget -T 300`、`tar --no-same-owner`、workflow `uses` 钉 SHA、最小 `permissions`、归档单顶层目录。
 - 验证：`bash selfhost/check-install.sh` 绿，包含 `$top/share` 链接与单引号 prefix 删除前失败断言。
 - 状态保持 `open`，等待 REV 复核。
+
+## 复核（REV，2026-12-01）：**verified**
+
+与 SEC-14 同一基线 `831c784d`（修复 `b97e5117`）独立复跑，证据在 `/tmp`、断网、未改仓库文件。
+
+- `$top/share` → victim 复现：rc=1，victim 仅 `marker/`，破坏性步骤前失败；
+- 单引号 prefix：rc=1，sentinel 存活（失败发生在首个 `rm -rf` 之前）；
+- 双顶层目录归档（本地 `file://` + SHA256）：rc=1，未建 prefix；
+- 正常 `CT_SOURCE_DIR` 与归档安装：rc=0，`bin/ct -v` 输出 v1.2.0；
+- `bash selfhost/check-install.sh`：**26 ok / 0 fail**。
+
+加固项按源码核对（行号）：
+
+| 项 | 证据 |
+| --- | --- |
+| `wget` 超时 | `install.sh:109` `wget -q -T 300` |
+| `tar --no-same-owner` | `install.sh:172` |
+| 归档恰好一个顶层目录 | `install.sh:173-175` |
+| 校验顺序：单引号 → 链接检查 → 首个 `rm -rf` | `install.sh:221-223` → `241-247` → `250` |
+| workflow `uses` 钉 40 位 SHA | `ci.yml:26/123/158`、`nightly.yml:24/35/48/75/80/94/107`、`packages.yml:59/101`、`release.yml:41/110/143`，无 `@vN` |
+| 最小 `permissions` | `ci.yml:11`、`nightly.yml:9`、`packages.yml:36`、`release.yml:25`（`contents: read`；发布 job `contents: write` 在 `release.yml:124`） |
+
+验收判据全部满足；残余照卡（中间目录检查到 `rm` 的 TOCTOU、`$top` 链接豁免、`wget -T 300` 仅为单次读超时、归档内 `..`/绝对路径依赖 tar）。

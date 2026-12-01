@@ -6,12 +6,12 @@
 | 定性 | 本地写入面：符号链接跟随 |
 | 严重度 | **Medium（S2）** |
 | 优先级 | **P2** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [install.sh:143](../../install.sh#L143) |
 | 任务卡 | [F14](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F14） |
 | 报告项 | [SEC-14](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | **REV 复核未通过**（2026-12-01）：`$top/share` 预置符号链接时安装仍写穿 victim；仅 prefix/payload 的 `test -L` 不足。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -132,3 +132,26 @@ $ CT_SOURCE_DIR=$PWD sh install.sh --prefix /tmp/revsign/p/bin
 - `selfhost/check-install.sh` 新增 G1–G4：上述预置链接均 rc≠0 且 victim 不变；正常 `CT_SOURCE_DIR` 安装、`core` 叶子链接替换、symlink prefix、`/tmp` 绝对 prefix 均 rc=0；单引号 prefix rc≠0 且失败发生在删除前。
 - 验证：`bash selfhost/check-install.sh` 绿（含全部新增用例）。
 - 状态保持 `open`，等待 REV 复核，不自行翻 `verified`。
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复跑基线 `831c784d`（修复 `b97e5117`），证据目录 `/tmp`、断网、未改仓库文件。
+
+```console
+$ mkdir -p /tmp/rev14/victim/marker /tmp/rev14/p
+$ ln -s /tmp/rev14/victim /tmp/rev14/p/share
+$ CT_SOURCE_DIR=$PWD sh install.sh --prefix /tmp/rev14/p/bin
+# rc=1（安装器在首个 rm -rf 前拒绝符号链接）
+$ find /tmp/rev14/victim
+# 仅 marker/，无 ct/lib/core；p/share 仍为符号链接
+```
+
+| 用例 | 期望 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| reviewer 复现 `$top/share` → victim | rc≠0，victim 不变 | rc=1，victim 仅 `marker/` | PASS |
+| `share/ct`、`share/ct/lib`、`libexec`、`libexec/ct`、`payload/ct`、`prefix/ct`、`prefix/ctc` 各 1 例 | 均 rc≠0，victim 不变 | 均 rc=1，marker 内容未改 | PASS |
+| 正常 `CT_SOURCE_DIR` 安装 | rc=0，`ct -v` 可运行 | rc=0，`ct v1.2.0` | PASS |
+| `share/ct/lib/core` 叶子链接 | rc=0，仅替换叶子 | rc=0，victim 不变 | PASS |
+| 单引号 prefix | rc≠0 且在 `rm -rf` 前失败 | rc=1，sentinel 存活 | PASS |
+
+`bash selfhost/check-install.sh` → OK，**26 ok / 0 fail**（含 G1–G9）。验收判据全部满足；残余照卡（检查到 `rm` 的 TOCTOU、`$top` 链接豁免、目录刷新非原子）。

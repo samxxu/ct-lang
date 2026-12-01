@@ -6,12 +6,12 @@
 | 定性 | 条件性命令执行：git 选项注入 |
 | 严重度 | **Low（S3，端到端未证明）** |
 | 优先级 | **P1** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Pkg.h.ct:1534](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1534)、[Pkg.h.ct:1978](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1978) |
 | 任务卡 | [F07](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F07） |
 | 报告项 | [SEC-11](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 已加固（F07）：URL 白名单 + 拒前导 `-` + `git clone --`。端到端 PoC 未证明可利用：[sec11-real-git.sh](../../test/security/sec11-real-git.sh) 在真实 git、本地裸仓库下出现 `NOT PROVEN`（选项型 URL 未进入 git argv，无 sentinel），据此按约定降 S3、按加固关闭；状态保持 `open` 直到 REV 复核。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -45,3 +45,11 @@
 - 批次：B2（P1）
 - 条件立案：F07 owner 在合并前提交 `test/security/sec11-real-git.sh`；证明执行升 S2，超期未证降 S3 按加固关闭；修复不等待 PoC。
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/security/run.sh` → `PASS SEC-11/SEC-12`（fake git argv 注入与索引 URL 校验合并探针）。
+
+签收条件满足，状态置 `verified`。

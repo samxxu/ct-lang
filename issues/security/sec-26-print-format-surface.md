@@ -6,12 +6,12 @@
 | 定性 | 设计风险加固：文档化内存破坏面 |
 | 严重度 | **Low（S3，设计风险）** |
 | 优先级 | **P3（下一迭代）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Str.shim.h:135](../../lib/core/Str.shim.h#L135) |
 | 任务卡 | [F20](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F20） |
 | 报告项 | [§4](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -46,3 +46,11 @@ O5：本迭代不破坏性拆分；新增数据-only `write`/`puts` + 文档警�
 - 报告 §4（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：下一迭代（P3）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `test/ast/260_str_write` 编译运行与 `prog.expected.out` 逐字节一致；`write()`/`puts()` 不解析 `%n`；`ct_str_view`/`Vec::from` 残余已记录。
+
+签收条件满足，状态置 `verified`。

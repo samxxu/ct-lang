@@ -6,12 +6,12 @@
 | 定性 | 产物健壮性：非法 C/碰撞/透传 |
 | 严重度 | **Low（S3）** |
 | 优先级 | **P2（v1.2 本迭代；2026-12-01 改判）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [EmitShell.h.ct](../../selfhost/ct-ast/backend/emit/EmitShell.h.ct)、[ParseSupport.h.ct](../../selfhost/ct-ast/frontend/parse/ParseSupport.h.ct)、[Symbols.h.ct](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct) |
 | 任务卡 | [F19a](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F19a；2026-12-01 改判 v1.2 本迭代） |
 | 报告项 | [§6.2](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 2026-12-01 方案 B 实施完成（提交 `69f0e787`）：`CNameRow`/`E-PARSE-022`、六个 GNU 拼写全引入点硬错、`W-NAME-002`；此前 REV 指出的 `b2_ns`/`b2_root` 碰撞与 `__attribute__` 透传两项已闭环。`p_sec22` 13/13、`p86_errors` 23/23、`p88_metrics` 9/9、`check-warnings` 633、50k `ct check` 中位 0.259s。状态保持 `open`，待 REV 复核。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -165,3 +165,27 @@ emit 层未转义/未消歧；mangle 只做分隔符替换；无保留名诊断�
 `p_sec22` 13/0；`lang46_iface_escape` 15/15；`perf-sec08` 50k 中位 0.215s
 （≤5s，t50/t25 = 2.00x）；`check-goldens-ast` 仅 5 项既有 `#include` 边界环境红
 （安装版 `ct` 同样红，与本卡无关）。状态保持 `open`，等 REV 复核。
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复跑基线 `e27c27ab`（实现 `69f0e787`）。`git archive HEAD` 导出干净树到 `/tmp/rev22clean`、`seed-ct.sh build` 自举、断网、未改仓库文件。
+
+| 用例 | 期望 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| 同单元：根 `a_b_c` 在 `namespace a::b` 前 | `E-PARSE-022`，且调 `cc` 前退出 | `ct check`/`ct build` rc=1，stderr 无 cc/ld 标记 | PASS |
+| 跨单元：`a/b/x.ct` + `y.ct --ns-root .` | cc 前 `E-PARSE-022` | rc=1，报文含两个源名与共同 C 名 | PASS |
+| 六个 GNU 拼写 × 6 个引入点 | 均 `E-PARSE-021` | 6/6 rc=1 | PASS |
+| `inline` / `__foo` / `_Bar` | `E-PARSE-021` / `W-NAME-002`(rc0) | 符合 | PASS |
+| 回归：`namespace` 在前 | 发射 `a_b_c` + `a_b_a_b_c` | 一致 | PASS |
+| 两单元各含 `static helper` | 构建并运行 | rc=0 | PASS |
+| tag 与 ordinary 分 `space` | 不互报碰撞 | 同 C 名放行；两 tag 同 C 名报 022 | PASS |
+| `test/ast/54_attribute` / `#ct-raw` | 绿 | `54_attribute` 绿；goldens(allow) 25/25 | PASS |
+
+- `bash test/ast/p_sec22.sh <ct>`：**13 ok / 0 failed**。
+- 码表：`docs/diagnostics/codes.md`、`codes.en.md` 均含 `E-PARSE-021`/`E-PARSE-022`/`W-NAME-002`；`Diag.h.ct` 有固定短语。
+- seed：`check-seed.sh` 两轮字节一致；`bootstrap` 的 `Diag.c`/`Symbols.c`/`ParseSupport.c` 确实含新串（不是只改 `selfhost`）。
+- 门禁：`check-warnings` 631 ok / 0 failed；`CT_C_BOUNDARY=allow check-goldens-ast` 25/25（不加 allow 的 5 项 `#include` 边界红为既有环境问题，与本卡无关）。
+
+**备注（卡内措辞，不影响签收）**：验收第 5 条“`struct T` 与函数 `T` 不互撞”字面不可表达——`add_type` 早于本卡（blame 2026-10-20）就把 tag 注入类型命名空间，`int T(void)` 报既有 `E-PARSE-999 expected a name`，不是 `CNameRow` 产生的误报。本卡真正要守的“不误报”已由 `space` 分域验证；建议后续把该条改写为“tag 与 ordinary 同 C 名不报 `E-PARSE-022`”。
+
+残余照卡：跨进程/预编译库同名碰撞不可见；程序级表只覆盖同一次 `ct build`；`__*`/`_[A-Z]*` 只 warning；不改 mangle/ABI。

@@ -6,12 +6,12 @@
 | 定性 | 供应链加固：下载即执行 |
 | 严重度 | **Low（S3）** |
 | 优先级 | **P3（下一迭代）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [.github/workflows/ci.yml:34](../../.github/workflows/ci.yml#L34) |
 | 任务卡 | [F15](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F15） |
 | 报告项 | [SEC-15](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -44,3 +44,11 @@ workflow 未固定校验和；依赖上游/镜像完整性。
 - 报告 SEC-15（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：下一迭代（P3）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `ci.yml` 钉 Renode 1.17.0 / FreeRTOS V11.1.0 的 sha256 并 `sha256sum -c -`；本地静态核对通过。限制：远端 GitHub runner 未执行。
+
+签收条件满足，状态置 `verified`。

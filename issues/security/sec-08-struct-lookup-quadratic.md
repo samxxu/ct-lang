@@ -6,12 +6,12 @@
 | 定性 | DoS：单文件 CPU/时间放大 |
 | 严重度 | **Medium（S2）** |
 | 优先级 | **P2** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Symbols.h.ct:2021](../../selfhost/ct-ast/frontend/sym/Symbols.h.ct#L2021) |
 | 任务卡 | [F11](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F11） |
 | 报告项 | [SEC-08](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | **REV 复核未通过**（2026-12-01）：50k 前端 28.05s，未达 ≤5s；性能判据未复测通过。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -115,3 +115,19 @@ struct 名查找改哈希索引；`add_struct` 维护索引；保持后声明遮
 - 验证（`test/security/perf-sec08.sh`，三次中位）：50k `ct check` 0.184s（≤5s）；t25/t12.5 = 1.80×、t50/t25 = 1.85×（≤2.5×）；50002 行语法错误仍在该行报告。
 - `bash selfhost/check-seed.sh` 绿（两轮重建逐字节一致）；`bash selfhost/check-warnings.sh` 633 ok / 0 failed。
 - 状态保持 `open`，等待 REV 复核。
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复跑基线 `831c784d`（修复 `28eda2d8`），证据目录 `/tmp/rev08*`、断网、未改仓库文件。用 `bash test/security/perf-sec08.sh`（frozen seed 构建，三次中位）：
+
+| 判据 | 要求 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| 50k `ct check` | ≤5s | **0.181s** | PASS |
+| t25 / t12.5 | ≤2.5× | **1.84×**（0.052s / 0.095s） | PASS |
+| t50 / t25 | ≤2.5× | **1.90×** | PASS |
+| 50002 行未闭合 struct | 在 50002 行报错 | `tail.ct:50002:1: error: unexpected token` | PASS |
+| `check-seed` | 两轮字节一致 | OK（73 `.c` + 75 `.h`） | PASS |
+
+逐字节一致性：用 `git archive 28eda2d8^` 导出修复前源码、`seed-ct.sh build` 构建旧编译器；旧/新 `--emit-c` 产物 `cmp` 一致——12.5k 540,485 B、50k 2,227,985 B（sha256 相同）。`p82_allow.sh`、`p82_cycle.sh` 仍 OK。
+
+seed 内含修复：`bootstrap/.../Parser.c` 有 `nodes[prog].b` 尾指针与 assert（`Parser.c:455-470`），`record_line_allows_cycle` 仅扫声明物理行（`Parser.c:2704-2734`），`Arena::alloc` 将 `.b` 初始化为 `-1`。残余照卡（tail 依赖“解析后不再追加”；性能按固定输入与中位判定）。

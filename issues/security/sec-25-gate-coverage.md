@@ -6,12 +6,12 @@
 | 定性 | 门禁加固：插桩与断言强度 |
 | 严重度 | **Low（S3）** |
 | 优先级 | **P3（下一迭代）** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [test/fuzz/run.sh:62](../../test/fuzz/run.sh#L62)、[check-tsan.sh:17](../../selfhost/check-tsan.sh#L17)、[check-sanitizers.sh:107](../../selfhost/check-sanitizers.sh#L107) |
 | 任务卡 | [F18](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F18） |
 | 报告项 | [§6.5](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -45,3 +45,11 @@ fuzz 加 ASAN/UBSAN；TSan 不可用改非 0；负向校验诊断码；至少一
 - 报告 §6.5（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：下一迭代（P3）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash selfhost/check-tsan.sh` 2/0、`bash selfhost/check-sanitizers.sh` 709/0；fuzz 带 ASan+UBSan，TSan 构建/运行失败非 0（静态核对）。
+
+签收条件满足，状态置 `verified`。

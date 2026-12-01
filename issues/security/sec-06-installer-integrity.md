@@ -6,12 +6,12 @@
 | 定性 | 供应链：下载即编译、默认漂移 |
 | 严重度 | **High（S1）** |
 | 优先级 | **P0** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [install.sh:83](../../install.sh#L83)、[bootstrap/MANIFEST.sha256](../../bootstrap/MANIFEST.sha256) |
 | 任务卡 | [F02a / F02b](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F02a / F02b） |
 | 报告项 | [SEC-06](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -44,3 +44,11 @@ F02a：默认 `CT_DEFAULT_REF=v1.1.0`，固定 tag/commit + 归档 sha256，失�
 - 报告 SEC-06（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：B1（P0）；F02a 先落，F02b 依赖 F16
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `sh install.sh --ref main` 退出非 0 并拒绝分支；`install.sh` 含 `SHA256SUMS` + `ssh-keygen -Y` 校验与 `CT_DEFAULT_REF=v1.1.0`；`bash selfhost/check-install.sh` OK。
+
+签收条件满足，状态置 `verified`。

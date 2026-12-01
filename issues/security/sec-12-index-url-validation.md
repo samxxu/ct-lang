@@ -6,12 +6,12 @@
 | 定性 | 输入校验缺口：注入载荷过检 |
 | 严重度 | **Medium（S2）** |
 | 优先级 | **P1** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Pkg.h.ct:3624](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L3624) |
 | 任务卡 | [F07](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F07） |
 | 报告项 | [SEC-12](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -44,3 +44,11 @@
 - 报告 SEC-12（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：B2（P1）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/security/run.sh` → `PASS SEC-11/SEC-12`（fake git argv 注入与索引 URL 校验合并探针）。
+
+签收条件满足，状态置 `verified`。

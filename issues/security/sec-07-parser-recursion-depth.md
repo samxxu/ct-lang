@@ -6,12 +6,12 @@
 | 定性 | DoS：不可信源文件使编译器崩溃 |
 | 严重度 | **Medium（S2）** |
 | 优先级 | **P2** |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 锚点 | commit `47dc6e71`（2026-12-01，v1.2.0） |
 | 文件 | [Expr.h.ct:2909](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2909)、[Expr.h.ct:3184](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L3184) |
 | 任务卡 | [F10](../../docs/reviews/2026-12-01-security-remediation-plan.md)（任务卡 F10） |
 | 报告项 | [SEC-07](../../docs/reviews/2026-12-01-security-review.md) · [评估结论](../../docs/reviews/2026-12-01-security-assessment.md) |
-| 处置证据 | 待修复（open）。修复后在「处置」段记录提交/测试，状态保持 `open` 直到 REV 复核为 `verified`。 |
+| 处置证据 | **verified**（2026-12-01，REV；见下方复核段） |
 
 ## 现象
 
@@ -44,3 +44,11 @@
 - 报告 SEC-07（[安全评审报告](../../docs/reviews/2026-12-01-security-review.md)）
 - 批次：B3（P2）
 
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/security/run.sh` → `PASS SEC-07`（解析递归深度探针）。
+
+签收条件满足，状态置 `verified`。

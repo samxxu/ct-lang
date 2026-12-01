@@ -8,9 +8,9 @@
 | 版本 | **v1.2.0**（2026-12-01 归入 v1.2 交付范围） |
 | 锚点 | 2026-12-01 主张方裁定：立卡记录判据草案与反例；同日归入 v1.2 并实现 |
 | 依据 | [p0-docs-review F1](../../docs/reviews/2026-12-01-p0-docs-review.md#L98-L102)；[patterns.md §1](../../docs/patterns.md#L41-L45)；[SH-75](../selfhost/sh75-local-iface-return-dangling.md)；[SH-106](../selfhost/sh106-str-view-escape-no-lint.md)；本地 ASan 复现（见 §2） |
-| 状态 | open |
+| 状态 | **verified** |
 | 进度 | 已实现（2026-12-01）：语法级逃逸分类 + 稳定诊断 `W-TYPE-003`，探针 `test/ast/lang46_iface_escape.sh` |
-| 处置证据 | **REV 复核未通过**（2026-12-01）：J4 堆对象夹具不可编译、探针 `expect_no_code` 空转；见下方复核段 |
+| 处置证据 | **verified**（2026-12-01，REV 第二轮；见下方复核段） |
 | 负责人 | DEV（执行方） |
 | 交付窗口 | **v1.2.0** |
 | 规模 | **M**（复用借用/寿命位 + 语法级逃逸分类）；若做跨过程 `out` 摘要则 **L** |
@@ -206,3 +206,22 @@ safe_new.ct:17:20: error: cannot infer the type to box [E-PARSE-999]
    编译失败不再被误记为“零诊断”。
 3. `bash test/ast/lang46_iface_escape.sh` 重跑 15/15 通过，J4 为真实编译通过。
 4. §5 已注明 `-Werror` 口径由 `ct check` 升 error 承担。
+
+## 复核（REV，2026-12-01 第二轮）：**verified**
+
+复跑基线 `e27c27ab`（补完提交 `ad1cdd7a`），`git archive HEAD` 导出干净树 `/tmp/rev46b`、seed 自举、断网、未改仓库文件。
+
+上一轮四项阻塞逐条复核：
+
+| # | 补完项 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| 1 | `safe_new.ct` 改指针直赋 | 第 19 行 `s.obs[s.n] = p;`；`ct build` rc=0 | PASS |
+| 2 | `expect_no_code()` 断言 build 成功 | 第 64 行先 `if ! build_one` 再查 `[W-TYPE-003]` | PASS |
+| 3 | J4 真实编译 + 运行 | build rc=0，无 `[W-TYPE-003]`；ASan（`-fno-inline -O0`）运行 rc=0，无 UAR | PASS |
+| 4 | §5 `-Werror` 口径 | 已注明由 `ct check` 升 error 承担（ct CLI 无 `-Werror`） | PASS |
+
+**断言有效性（破坏性验证）**：在 `/tmp` 副本把夹具改回 `*p`（E-PARSE-999），探针输出 `FAIL safe_broken: the safe fixture did not build`——证明 `expect_no_code()` 不再把编译失败当“零诊断”。
+
+回归抽验：J1 `warn_helper` 仍报 `W-TYPE-003` 且 `ct check` rc=1；J2 同帧零诊断；`ct: allow-escape` 零诊断。语料零误报：`test/patterns/observer/prog.ct`、`examples/01_greeter/greeter.ct` 的 `ct check` 均 rc=0 / 零诊断；`check-warnings` 631 ok / 0 failed。
+
+`bash test/ast/lang46_iface_escape.sh <ct>`：**15 ok / 0 failed**（J4 已是真实通过）。本卡签收；残余照卡：J6 跨过程“是否保存”摘要不在 v1 范围。

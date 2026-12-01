@@ -8,8 +8,8 @@
 | 版本 | **v1.2.0（tag 前）**；ARCH 复核 HEAD `47dc6e71427898392e2fcfe390149f6fe58ef9df` |
 | 锚点 | 2026-12-01 所有者最新裁定：「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」取代此前 a/v1.2、b/v1.3 的排期 |
 | 依据 | [REQ-AGGINIT](../../docs/planning/requirements-pool.md)；[LANG-43 U1 / §5.7](lang-43-option-result-payload-autodrop.md)；[LANG-41](lang-41-arg-temp-owner-release.md)；[LANG-42](lang-42-view-return-release-order.md)；[LANG-40](lang-40-string-str-implicit-view.md)；`test/ast/lang43_payload_drop.sh` |
-| 状态 | **open** |
-| 进度 | a 档已落（`6fb84aa6`，E-TYPE-002 + `test/ast/p_lang45.sh`）；**b 档结构化通道 DEV 已落**（扁平位置局部：Option/Result/用户 struct/标量/字面量/Pair/unwrap，含 global/compound/`new` 的 a 档补口）；`lang45_agginit_call` 42/0、`p_lang45` 6/0、seed 两轮一致；待 REV 独立复核 |
+| 状态 | **verified** |
+| 进度 | a 档已落（`6fb84aa6`，E-TYPE-002 + `test/ast/p_lang45.sh`）；**b 档结构化通道 DEV 已落**（扁平位置局部：Option/Result/用户 struct/标量/字面量/Pair/unwrap，含 global/compound/`new` 的 a 档补口）；`lang45_agginit_call` 42/0、`p_lang45` 6/0、seed 两轮一致；REV 已复核（2026-12-01） |
 | 负责人 | DEV → REV → EDITOR |
 | 交付窗口 | **v1.2.0 tag 前，批次 B-E**；p85/p88/bootstrap 重钉与 D1 dist 随 v1.2 最终树统一 |
 | 规模 | **L**：结构化聚合 AST + 通用 emit/所有权 + 诊断 registry + AST seam + 正负夹具；预计编译器约 300–500 行，夹具/文档另计 |
@@ -201,3 +201,13 @@ p.right = String_to_string(&s);        /* fresh：move */
 - **`check-ast`（同一棵树）**：473 ok / 9 fail，其中 8 条为已知环境或基线项——`p84/docs-audit`（HEAD 上同样缺 README 断言文本）、`l29b3` / `lang44` 的 `leaks(1)` 权限验证、`baremetal_renode`（sandbox 无 podman VM，超时后手工终止）、`PH-77-S5` 与 `CI-9` 网络；`p88/metrics` 的 `emitted_after` 已在本轮重钉并单跑 9/0。另有 `p87/docs`（§20 片段）与 `p88/docs`（§21 片段 + 两个标记）红，经 `git stash push -- docs/tutorial.md` 复跑证明是工作区里既有的 `docs/tutorial.md` 改写所致，与 LANG-45 无关，本轮未动该文件。
 - `lang45/structured aggregate initializer` 行在 `check-ast` 中为 `ok`。
 - 在 REV 签收前，含方法调用的聚合写法使用扁平位置初始化（如 `Option<String> o = {1, s.to_string()};`）；§2.2 形态仍按提示改为 `{0}` 后逐字段赋值。`docs/diagnostics/codes.md` 的 `E-TYPE-002` 行已同步支持面与夹具。
+
+## 复核（REV，2026-12-01）：**verified**
+
+独立复核基线 `5009c593` + 工作区修复树。复跑证据：
+
+- `bash test/ast/lang45_agginit_call.sh <ct>` 45 checks / 0 failed（含 J5 早退、J9 ASan/UBSan、`--ir=off/on` 逐字节）。
+- `bash test/ast/p_lang45.sh <ct>` 6/0；`bash selfhost/check-warnings.sh` 631/0。
+- `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh <ct>` 25/25。
+
+J1–J9 复跑通过；J10 的 fixpoint/check-seed 沿用 DEV 记录，本轮另复跑 sanitizers 709/0、TSan 2/0。签收条件满足，状态置 `verified`。
