@@ -159,5 +159,6 @@ CI 的 `distribution artefact smoke` 步骤在出包后直接调用这个脚本�
 | 平台 | 只发 `linux-x64`（D-014 第 6 条最小产物）；macOS / Windows 产物不在 v0-PH-83 范围 |
 | 内置层 | `lib/core/**` 随包；`ct` 只按自身位置找**同目录**的 `lib/core`，不做安装清单或多前缀搜索。显式 `CT_CORE_DIR` 指向目录**不要求**叫 `lib/core`（SH-125 F2：内置层身份由查找来源决定，与目录名无关）；指向不存在的目录仍是硬错 |
 | 可复现 | 未做 bit-for-bit 复现：tar 的 mtime/uid 未归一，zig 版本也影响产物；发布以 `.sha256` 钉住当次产物 |
+| 生成 C 确定性 | 同机 `--emit-c` 两次、路径归一后逐字节一致（[TEST-30](../issues/testing/test30-codegen-quality-gates.md) G3 硬门禁）；跨机只在发布时抽一台不同系统做记录性比对（`test/codegen-cross-os.tsv`），不阻断发布 |
 | 吊销 | 没有签名/pin 基础设施（D-014 第 6 条）；只提供 sha256 + 稳定 URL |
 | 上传 | 本卡不 push、不打 tag；产物在本地 `dist/` 生成并验证，上传由发布动作执行 |

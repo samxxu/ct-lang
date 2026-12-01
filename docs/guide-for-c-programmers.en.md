@@ -603,6 +603,25 @@ here.
 instalment on the complexity saved by "no GC, no borrow checker". Every item has one more
 line of defence than the corresponding C risk, but none is free.
 
+### 7.2 How to read error strategies (for C readers)
+
+Ct **does not unify the error model**: each layer picks a strategy based on whether execution
+can continue after the failure. When reading generated C or embedding Ct, identify the layer
+first; do not apply one strategy to every API, and do not read `abort` as "missing error handling".
+
+| API layer | Strategy | Generated C / C-side shape | How to read |
+| --- | --- | --- | --- |
+| Runtime safety net (allocation failure, broken internal invariant) | fatal: `abort()` / `exit(non-zero)` | terminates, no return code | the process cannot continue; do not try to recover from C |
+| Recoverable user API | `Result<T,E>` / `Option<T>` | returned struct; branch on `is_ok` / `match` | the failure branch is mandatory; do not read only the payload |
+| Parse / check / CLI | diagnostic + non-zero exit code | stderr diagnostic, non-zero process code | trust the exit code and diagnostic, not stdout guessing |
+| C-boundary shim | error code / `NULL` / sentinel | function return value; `errno` only when the contract says so | check the return value, then out-params; do not rely on undocumented `errno` |
+
+Reading order: **return type first** (`Result` / `Option` / pointer / integer code) → **failure
+branch** → **fatal sites last**. `Result` is not a global mandate; a fatal path is a layer
+contract, not an omission. Shim error-code rules are in
+[c-shim-contract.en.md](c-shim-contract.en.md); boundary trade-offs in
+[patterns §4](patterns.en.md#4-boundaries-a-trade-off-not-a-gap).
+
 ## 8. Mnemonics (print and stick beside the monitor)
 
 ```text

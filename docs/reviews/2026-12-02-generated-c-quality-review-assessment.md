@@ -48,8 +48,8 @@
 | CQ-11 | **认可（A 已拍板，P1）** | 本机未复现 13 条，但 `Str.ptr` 可写是根因；所有者选 A 从根上消除 | [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md)；**v1.2.16 独立窗口**，不并入 SH-132 |
 | CQ-12 | 认可（P2/P3） | 只读 `self` 未加 `const`、自转换属实 | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |
 | CQ-13 | **认可（P2）** | 单文件 `#line` 为 0，回溯能力丢失 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
-| CQ-14 | **不认可（作为缺陷）** | “四套错误策略”是各 API 既有契约（`abort`/`Result`/返回码），不是发射器 bug；`(*p)=` 先于 `if(p)` 需具体样例才能判定 | 见 §5 决策点 3 |
-| CQ-15 | 部分认可（P2） | 本机未复现绝对路径；但“跨机确定性”本身应立门禁 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) + [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
+| CQ-14 | **认可（A 已拍板，文档项）** | 四套策略是各 API 既有契约，不是发射器 bug；所有者决定维持现状，只补文档 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) §1.5；guide §7.2 已写四类策略与 C 阅读顺序 |
+| CQ-15 | **认可（A 已拍板，P2）** | 本机未复现绝对路径；所有者定“同机硬门禁、跨机记录不阻断” | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) + [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) G3 |
 
 ## 3 门禁裁定
 
@@ -57,7 +57,7 @@
 | --- | --- | --- |
 | G1 警告清零 | **认可（A 已拍板）** | T1 `-Wall -Wextra -Wpedantic` 硬清零；T2 扩展集（含 c11 下 20 条）建 baseline 跑 ratchet，只降不升；基线字段与失败判据见 [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) §1.3–§1.4 |
 | G2 符号可见性 | **认可，硬门禁** | `nm -g --defined-only` 仅 `main`（库产物仅 `pub`）；当前 57 → 先 baseline 再 ratchet |
-| G3 确定性 | **认可（需先路径归一）** | 两次 `--emit-c` 到不同目录、路径归一后 `cmp`；绝对路径项见 CQ-15 |
+| G3 确定性 | **认可（A 已拍板）** | 同机两次 `--emit-c` 到不同目录、路径归一后 `cmp` 硬门禁；跨机只在发布时抽一台记录，不阻断；规则见 [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) §1.4 |
 | G4 结构 lint | **裁剪后认可** | 接受：重复 include/原型、`__ct_sret`/`__ct_ret`、列 0 裸块、`$` 标识符计数；**不接受**“前奏 ≤20%”“行宽 >120 列 ≤0.5%”作为硬阈值（见 §4） |
 | clang-format 固定点 | **不认可（暂缓）** | 仓库无 `.clang-format`，现状 15/15 漂移；先定生成物格式规则，不能拿未定稿规则当门禁 |
 | 可读性 1–5 评分 | **不认可作为门禁** | 主观评分、无盲读实验；保留“季度 3 样例人工抽样”作为观察项 |
@@ -75,16 +75,16 @@
 
 1. **CQ-1（已拍板，2026-12-02）**：**两步并存**——默认 `--emit-c` 走 C 方案，产出用户代码 + 独立 `ct_runtime.c/.h`；`--emit-c=single` 走 A 方案，单文件且运行时段后置。验收见 [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) §3–§4。
 2. **CQ-6（已拍板，2026-12-02）**：选 C——非 `pub` 一律 `static`，`pub` 与运行时导出统一 `ct_` 前缀；跨 TU 只经 `pub`/`ct_runtime.h`，内部符号本地化，`-g` 调试符号保留。验收见 [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) §3。
-3. **CQ-14 错误策略**：是否统一为 `Result`（或 abort），还是维持各 API 现状？需要产品口径。
+3. **CQ-14（已拍板 A，2026-12-02）**：维持各 API 既有错误策略，不统一 `Result`；文档已补四类策略与 C 读者阅读顺序（guide §7.2）。
 4. **G1 首期（已拍板 A，2026-12-02）**：`-Wall -Wextra -Wpedantic` 硬性清零；扩展集建 baseline 跑 ratchet，只许降不许升。
 5. **CQ-11（已拍板 A，2026-12-02）**：`Str.ptr` 改 `const char *`；`String.ptr` 保持 `char *`。这是源码级不兼容变更（布局不变、需全量重编），迁移与验收见 [LANG-47](../../issues/lang/lang-47-str-const-ptr-abi.md)。
-6. **CQ-15 确定性**：跨机逐字节一致是否作为发布门禁，还是只做同机 `cmp`？
+6. **CQ-15（已拍板 A，2026-12-02）**：门禁只卡同机确定性；跨机在发布时抽一台不同系统做记录性比对，不阻断。
 
 ## 6 排期
 
 | 版本 | 内容 | 卡片 |
 | --- | --- | --- |
-| `v1.2.12` | 生成 C 质量门禁 G1–G4 + baseline + 3 个 golden 快照（先软后硬） | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
+| `v1.2.12` | 生成 C 质量门禁 G1–G4 + baseline + 3 个 golden 快照（G1-T1 硬、G3 同机硬；跨机记录不阻断） | [TEST-30](../../issues/testing/test30-codegen-quality-gates.md) |
 | `v1.2.13` | `--emit-c` 两形态：默认多文件（用户 `.c` + `ct_runtime.c/.h`）、`=single` 单文件（运行时段后置）；`#line`、确定性路径 | [SH-130](../../issues/selfhost/sh130-single-file-emit-layout.md) |
 | `v1.2.14` | 可移植性与符号卫生：sret 脚手架、GNU 语句表达式；非 `pub` static + `pub`/运行时 `ct_` 前缀 | [SH-131](../../issues/selfhost/sh131-codegen-portability-symbols.md) |
 | `v1.2.15` | 发射器清理：defer 死代码、重复 release/原型/include、空白/`$`/`const self` | [SH-132](../../issues/selfhost/sh132-emitter-cleanup.md) |

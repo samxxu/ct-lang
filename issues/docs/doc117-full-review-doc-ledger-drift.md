@@ -9,8 +9,8 @@
 | 状态 | **open** |
 | 窗口 | **v1.2.5** |
 | 负责人 | EDITOR（文档）；DEV（码表/代码注释）；REV（抽查） |
-| 依据 | 码表正文 57/48 vs 实测 60 行；`E-PARSE-020` 一码两义；`E-LOWER-002` retired 仍引用；`lang-21/24/37` 正文旧状态；英文 patterns 缺借用视图警告；`check-all.sh` 注释 13 道 vs 实际 8 道 |
-| 关联 | [DOC-116](doc-116-english-full-retranslation.md)、`docs/diagnostics/codes.md`、`docs/patterns.en.md` |
+| 依据 | 码表正文 57/48 vs 实测 60 行；`E-PARSE-020` 一码两义；`E-LOWER-002` retired 仍引用；`lang-21/24/37` 正文旧状态；英文 patterns 缺借用视图警告；`check-all.sh` 注释 13 道 vs 实际 8 道；CQ-14 错误策略无跨层说明 |
+| 关联 | [DOC-116](doc-116-english-full-retranslation.md)、`docs/diagnostics/codes.md`、`docs/patterns.en.md`、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
 
 ## 1 范围
 
@@ -18,6 +18,7 @@
 2. **FR-07 状态源**：`lang-21`、`lang-24`、`lang-37` 正文旧 `open/reopened` 改为“历史记录”，以顶部表格为唯一状态源。
 3. **FR-10 英文镜像**：已补 `patterns.en.md` 借用视图警告；继续修 README 导航锚点与 “tour 18 簇 35 样” 计数（实际 80 条）。
 4. **FR-14/16/20/21/23/24**：`999` 措辞已改；7 处 `MAX_FUNCS 512` 注释更新；`check-all.sh` “thirteen gates” 注释与 `test/README.md` 数字订正；`docs/README.md` 评审索引补当前入口；tutorial/spec/guide 5 个重复代码块收敛到单一来源。
+5. **CQ-14 错误策略地图**（2026-12-02 所有者拍板 A）：不统一 `Result`；在 [guide-for-c-programmers §7.2](../../docs/guide-for-c-programmers.md) 及英文镜像写明四类策略（fatal / `Result`·`Option` / 诊断+退出码 / shim 错误码）与 C 读者阅读顺序。
 
 ## 2 处置
 
@@ -31,6 +32,7 @@
 - `E-PARSE-020` 不再一码两义；retired 码无源码引用。
 - `lang-21/24/37` 全文不再出现与表格冲突的当前状态表述。
 - `check-docs.py` OK；英文 patterns 警告与中文对应；README 计数/导航与实测一致。
+- guide §7.2 四类错误策略、C 读者阅读顺序与 shim 链接齐全；中文与英文镜像对齐。
 
 ## 4 依赖与风险
 
