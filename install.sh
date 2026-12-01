@@ -30,7 +30,7 @@ CC=${CC:-cc}
 # F02b / O1: the release key that signs SHA256SUMS. This is the repository
 # test key (keys/release.pub); the owner replaces it with the production key
 # before a release. CT_RELEASE_PUBKEY overrides it for local verification.
-release_pubkey=${CT_RELEASE_PUBKEY:-'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKlef4nG/pDH2bTOH1LWtlIgZ5Q8gaGYYIFqlyZ6OnSk ct-release TEST KEY - DO NOT SHIP'}
+release_pubkey=${CT_RELEASE_PUBKEY:-'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHtUwnaXVZcO7OvhPTeNWOJTU/zzmyK3xplDzHfMgpBw ct-release'}
 signer=${CT_SIGNER:-ct-release}
 
 usage() {
