@@ -1,0 +1,64 @@
+name: release-preflight
+
+# PKG-18: before any release tag is pushed, run the same Linux static build
+# that release.yml runs, but without signing or publishing. A red preflight
+# blocks the tag.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or commit to preflight (default: main)'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-preflight-${{ inputs.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: ct-linux-x64 preflight (no publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.ref_name }}
+
+      - name: Build static ct from the frozen seed
+        run: |
+          set -eu
+          cc -O2 -std=c99 -D_DEFAULT_SOURCE -static -I bootstrap/ct-ast bootstrap/ct-ast/*.c -o ct
+          file ct
+          file ct | grep -Eq 'ELF 64-bit.*x86-64' || {
+            echo "preflight: not an ELF 64-bit x86-64 binary" >&2; exit 1; }
+
+      - name: Version must match CTC_VERSION
+        run: |
+          set -eu
+          want=$(sed -n 's/^#define CTC_VERSION "\([0-9.]*\)"/\1/p' selfhost/ct-ast/main.ct)
+          got=$(./ct -v | awk '{print $NF}'); got=${got#v}
+          echo "CTC_VERSION=$want built=$got"
+          [ -n "$want" ] && [ "$got" = "$want" ] || {
+            echo "preflight: built version does not match CTC_VERSION" >&2; exit 1; }
+
+      - name: Smoke compile and run
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          ./ct compile examples/50_ref_out/prog.ct -o "$work/p50.c"
+          cc "$work/p50.c" -o "$work/p50"
+          "$work/p50" | tee "$work/p50.out"
+          grep -qx '2 3 4' "$work/p50.out"
+          ./ct compile examples/52_box_new/prog.ct -o "$work/p52.c"
+          cc "$work/p52.c" -o "$work/p52"
+          "$work/p52" | tee "$work/p52.out"
+          grep -qx '4 4' "$work/p52.out"
+          echo "preflight: OK"
+
+      - name: Report
+        run: echo "preflight OK for $(git rev-parse --short HEAD) at v$(./ct -v | awk '{print $NF}')"

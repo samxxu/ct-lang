@@ -271,6 +271,12 @@ A 是**终局**，但 v1.1 只承诺“strict profile 可强制”，不承诺�
 > 与 dist；annotated tag / GitHub release 由所有者手工验证后执行。`release.yml` 只响应
 > tag push 与 `workflow_dispatch`，不在 CI 内创建 tag。
 
+> **发布前门禁（2026-12-02，v1.2.0/v1.2.1 事故后）**：打任何 release tag 前，必须先在 Linux 上
+> 跑通与 `release.yml` 相同的静态构建与冒烟：`gh workflow run release-preflight.yml --ref main`
+> （只构建，不签名、不产出 release）。preflight 未绿不得 `git tag`；失败即修，不得用 skip 或
+> `|| true` 绕过。背景：`v1.2.0` 在 `-std=c99` 下因 glibc 隐藏 POSIX `lstat` 声明而构建失败，
+> tag 已推但 release 未生成。跟踪卡：[PKG-18](../../issues/packages/pkg18-pre-release-linux-build-gate.md)。
+
 > **v1-PH-1 已开卡（2026-11-24，规划中）**：施工清单以
 > [卡 §2](../phases/v1-PH-1/card.md) 为准。本表里 SH-111 / SH-112 / SH-113 / SH-114、
 > DOC-91 / DOC-92、LANG-10 已全部 `verified`，不重复施工；入口闸与阶段划分见
