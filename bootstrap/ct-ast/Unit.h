@@ -183,6 +183,7 @@ struct frontend_module_Unit {
     int has_outconv;
     int has_argtemp;
     int has_stmt_expr;
+    int has_agginit;
     int has_anon_typedef;
     unsigned long digest;
     int builtin_map_used;

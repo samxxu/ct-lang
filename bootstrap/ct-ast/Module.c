@@ -1225,10 +1225,12 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
         int nn;
         _self->p->sup->builtin_map_used = 0;
         _self->p->sup->has_stmt_expr = 0;
+        _self->p->sup->has_agginit = 0;
         _self->units[u].builtin_map_used = 0;
         _self->units[u].prog = frontend_parse_ct_parse_program();
         _self->units[u].builtin_map_used = _self->p->sup->builtin_map_used;
         _self->units[u].has_stmt_expr = _self->p->sup->has_stmt_expr;
+        _self->units[u].has_agginit = _self->p->sup->has_agginit;
         _self->units[u].has_outconv = ((_self->arena->noutconv > oc0) ? 1 : 0);
         _self->units[u].has_argtemp = ((_self->arena->nargtemp > at0) ? 1 : 0);
         for (nn = _self->units[u].node_start; nn < _self->arena->nnode; nn++) {

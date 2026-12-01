@@ -1189,6 +1189,70 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_init_raw(void *
     return 0;
 }
 
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_raw_method_call_n(void *self, const char * s, int n) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    (void)_self;
+    int i;
+    int quote;
+    quote = 0;
+    for (i = 0; ((i < n) && s[i]); i++) {
+        int c = (int)((unsigned char)(s[i]));
+        if (quote) {
+            if ((((c == '\\') && ((i + 1) < n)) && s[(i + 1)])) {
+                i++;
+                continue;
+            }
+            if (c == quote) {
+                quote = 0;
+            }
+            continue;
+        }
+        if (((c == '"') || (c == '\''))) {
+            quote = c;
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < n)) && (s[(i + 1)] == '/'))) {
+            while ((((i < n) && s[i]) && (s[i] != '\n'))) {
+                i++;
+            }
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < n)) && (s[(i + 1)] == '*'))) {
+            i += 2;
+            while ((((i < n) && s[i]) && (!(((s[i] == '*') && ((i + 1) < n)) && (s[(i + 1)] == '/'))))) {
+                i++;
+            }
+            if (((i >= n) || (!s[i]))) {
+                break;
+            }
+            i++;
+            continue;
+        }
+        if (c == '.') {
+            int j = (i + 1);
+            if ((!((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || (s[j] == '_')))) {
+                continue;
+            }
+            while ((((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || ((s[j] >= '0') && (s[j] <= '9'))) || (s[j] == '_'))) {
+                j++;
+            }
+            while (((s[j] == ' ') || (s[j] == '\t'))) {
+                j++;
+            }
+            if (((s[j] == '(') || ((s[j] == ':') && (s[(j + 1)] == ':')))) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static int frontend_parse_ParseSupport_frontend_parse_SupportOps_raw_method_call(void *self, const char * s) {
+    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
+    (void)(_self);
+    return _self->__frontend_parse_supportops_vptr->raw_method_call_n(_self, s, (int)(strlen(s)));
+}
+
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_skip_after_error(void *self) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     (void)(_self);
@@ -1370,6 +1434,8 @@ const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend
     .skip_body = frontend_parse_ParseSupport_frontend_parse_SupportOps_skip_body,
     .ensure_raw = frontend_parse_ParseSupport_frontend_parse_SupportOps_ensure_raw,
     .init_raw = frontend_parse_ParseSupport_frontend_parse_SupportOps_init_raw,
+    .raw_method_call_n = frontend_parse_ParseSupport_frontend_parse_SupportOps_raw_method_call_n,
+    .raw_method_call = frontend_parse_ParseSupport_frontend_parse_SupportOps_raw_method_call,
     .skip_after_error = frontend_parse_ParseSupport_frontend_parse_SupportOps_skip_after_error,
     .mark_owned = frontend_parse_ParseSupport_frontend_parse_SupportOps_mark_owned,
     .leak_decl = frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_decl,

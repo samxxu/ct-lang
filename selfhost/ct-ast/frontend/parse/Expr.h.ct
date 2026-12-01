@@ -3025,6 +3025,10 @@ impl ExprOps for Expr {
                     int bl = self->lex->tokline;
                     int bc = self->lex->tokstart - self->lex->lstart + 1;
                     if (self->sup->init_raw(&raw) != 0) return -1;
+                    if (self->sup->raw_method_call(raw))
+                        return tool::diag::ct_sem_error(bl, bc,
+                            "an aggregate initializer with a method call is not supported yet in a compound literal; bind the value to an automatic local first",
+                            self->sup->mem->path);
                     if (self->chk_brace_init(tbuf, raw, bl, bc) != 0) return -1;
                     /* REV F10: the `{` source column for the template scan. */
                     self->arena->nodes[rn].attr = bc;

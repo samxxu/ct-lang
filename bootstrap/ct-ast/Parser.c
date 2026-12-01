@@ -1648,6 +1648,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
                     if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
                         return (-1);
                     }
+                    if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw)) {
+                        return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration", _self->mem->path);
+                    }
                     if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, ret, raw, bl, bc) != 0) {
                         return (-1);
                     }

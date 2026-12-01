@@ -392,6 +392,9 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self)
         if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
             return (-1);
         }
+        if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw)) {
+            return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", _self->sup->mem->path);
+        }
         if (_self->__frontend_parse_exprtypes_vptr->chk_brace_init(_self, tbuf, raw, bl, bc) != 0) {
             return (-1);
         }

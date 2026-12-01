@@ -2904,10 +2904,12 @@ impl ModuleOps for Module {
             /* D-036 D3.2: the activation flag belongs to this unit's parse. */
             self->p->sup->builtin_map_used = 0;
             self->p->sup->has_stmt_expr = 0;
+            self->p->sup->has_agginit = 0;
             self->units[u].builtin_map_used = 0;
             self->units[u].prog = frontend::parse::ct_parse_program();
             self->units[u].builtin_map_used = self->p->sup->builtin_map_used;
             self->units[u].has_stmt_expr = self->p->sup->has_stmt_expr;
+            self->units[u].has_agginit = self->p->sup->has_agginit;
             self->units[u].has_outconv = self->arena->noutconv > oc0 ? 1 : 0;
             self->units[u].has_argtemp = self->arena->nargtemp > at0 ? 1 : 0;
             for (nn = self->units[u].node_start; nn < self->arena->nnode; nn++)

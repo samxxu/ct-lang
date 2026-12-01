@@ -286,6 +286,7 @@ struct frontend_parse_Stmt {
     int switch_depth;
     int case_hi;
     int static_decl;
+    int for_init;
     int decl_attr;
     int nlabels;
     struct frontend_parse_LabelRow * labels;

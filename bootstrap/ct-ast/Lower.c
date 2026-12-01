@@ -5790,7 +5790,7 @@ int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     }
 {
         struct frontend_module_Unit * uu = (struct frontend_module_Unit *)(up);
-        if ((uu && (((uu->has_outconv || uu->has_argtemp) || uu->has_anon_typedef) || uu->has_stmt_expr))) {
+        if ((uu && ((((uu->has_outconv || uu->has_argtemp) || uu->has_agginit) || uu->has_anon_typedef) || uu->has_stmt_expr))) {
             w->no_bodies = 1;
         }
     }

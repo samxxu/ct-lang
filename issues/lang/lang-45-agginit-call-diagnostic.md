@@ -9,7 +9,7 @@
 | 锚点 | 2026-12-01 所有者最新裁定：「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」取代此前 a/v1.2、b/v1.3 的排期 |
 | 依据 | [REQ-AGGINIT](../../docs/planning/requirements-pool.md)；[LANG-43 U1 / §5.7](lang-43-option-result-payload-autodrop.md)；[LANG-41](lang-41-arg-temp-owner-release.md)；[LANG-42](lang-42-view-return-release-order.md)；[LANG-40](lang-40-string-str-implicit-view.md)；`test/ast/lang43_payload_drop.sh` |
 | 状态 | **open** |
-| 进度 | a 档已落（`6fb84aa6`，E-TYPE-002 + `test/ast/p_lang45.sh`）；b 档结构化实现与 J1–J10 未完成，本卡保持 open |
+| 进度 | a 档已落（`6fb84aa6`，E-TYPE-002 + `test/ast/p_lang45.sh`）；**b 档结构化通道 DEV 已落**（扁平位置局部：Option/Result/用户 struct/标量/字面量/Pair/unwrap，含 global/compound/`new` 的 a 档补口）；`lang45_agginit_call` 42/0、`p_lang45` 6/0、seed 两轮一致；待 REV 独立复核 |
 | 负责人 | DEV → REV → EDITOR |
 | 交付窗口 | **v1.2.0 tag 前，批次 B-E**；p85/p88/bootstrap 重钉与 D1 dist 随 v1.2 最终树统一 |
 | 规模 | **L**：结构化聚合 AST + 通用 emit/所有权 + 诊断 registry + AST seam + 正负夹具；预计编译器约 300–500 行，夹具/文档另计 |
@@ -192,6 +192,12 @@ p.right = String_to_string(&s);        /* fresh：move */
 
 ## 8 当前处置（2026-12-01）
 
-- **已落 a 档**：raw 聚合初始化中出现方法调用（`.m(` / `.m::`）时以 `E-TYPE-002` fail-closed，不再把源码文本泄给 cc；method-free 形态保持原行为，`Vec`/`Map` 元素列表不受影响。提交 `6fb84aa6`，探针 `test/ast/p_lang45.sh` 6/6 绿。
-- **未落 b 档**：结构化平铺位置聚合（J1/J2/J3/J4）尚未实现，J5/J7/J8/J9/J10 亦未全量验证；本卡保持 `open`，仍是 v1.2 阻断项，不宣称“已完成”。
-- 在 b 档落地前，含方法调用的聚合写法需改写为“声明后逐字段赋值”；`docs/diagnostics/codes.md` 的 `E-TYPE-002` 行记录了该迁移说明。
+- **a 档已落**：raw 聚合初始化中出现方法调用（`.m(` / `.m::`）时以 `E-TYPE-002` fail-closed，不再把源码文本泄给 cc；method-free 形态保持原行为，`Vec`/`Map` 元素列表不受影响。提交 `6fb84aa6`，探针 `test/ast/p_lang45.sh` 6/6 绿。分类器现由 `ParseSupport::raw_method_call{,_n}` 共用，局部 / 文件作用域 / compound literal / `new` 四个 raw 入口都接上了。
+- **b 档 DEV 已落（待 REV）**：扁平位置局部聚合走结构化通道——非消耗性源码预扫描锁定 `{…}` 跨度，命中方法调用且 struct 可判定时逐字段 `parse_expr` + `lit_coerce` / `binding_convert` / `chk_type_text` / `chk_assignable`，把字段写挂到 `decl.b`，声明本身保留 `{ 0 }`；发射侧复用 `sb_assign` 的 fresh move / place retain 与 LANG-43 值-local autodrop（`sb_mark_aggregate` 对 `decl.b >= 0` 不再登记伪旧值）。`has_agginit` 经 `ParseSupport`/`Unit`/`Module` 传播，`--ir=on` 该单元走 AST body。
+- **支持面**：`Option<String>`、`Result<String,int>`、用户 `Holder`、标量方法 `Scalar`、字面量接收者、`Pair p = {s, s.to_string()}`（place 一次 retain / fresh 不套 retain）、`unwrap`（结果 move，目标字段外不二次 retain）。字段限制为标量 / `String`；嵌套 struct、接口 vptr、容器、指针与 `Str` 字段留在旧路径。
+- **拒绝面（仍 E-TYPE-002）**：嵌套 / 数组 / designated / compound temporary / 文件作用域 / `static` / `new` / 列表含 `?`、条件、逗号 / 容器字段 / 接收者是调用结果；每条带安全改写建议。
+- **红证**：实现前基线二进制（HEAD `493a687a`，仅 a 档）跑 `lang45_agginit_call` = 28 FAIL（四族正例全部 `E-TYPE-002 … assign each field after the declaration`）；实现后 42/0。原始日志留档 `/tmp/lang45_baseline.log`。
+- **门禁（DEV 本地）**：`lang45_agginit_call` **45/0**（正例 10 组含多声明符，J6 负例 11 类，`--ir=off/on` 逐字节，ASan/UBSan 8 组，J5 早退/release 计数）；`p_lang45` 6/0；`check-seed` 两轮 73 .c + 75 .h 逐字节一致；`check-goldens-ast` 25/25；`check-warnings` 631/0；`check-semantics` 24 断言；`check-sanitizers` 709/0（无 sanitizer 报告）；`test/run.sh` 4/0；`test/pkg/run.sh` 165/0；`test/security/run.sh` 10 PASS；`check-docs` OK（57 codes）；`g1`/`g6`/`g8` OK；`p88_metrics` 9/0（`emitted_after` 104372 → 104705 已同批重钉）。
+- **`check-ast`（同一棵树）**：473 ok / 9 fail，其中 8 条为已知环境或基线项——`p84/docs-audit`（HEAD 上同样缺 README 断言文本）、`l29b3` / `lang44` 的 `leaks(1)` 权限验证、`baremetal_renode`（sandbox 无 podman VM，超时后手工终止）、`PH-77-S5` 与 `CI-9` 网络；`p88/metrics` 的 `emitted_after` 已在本轮重钉并单跑 9/0。另有 `p87/docs`（§20 片段）与 `p88/docs`（§21 片段 + 两个标记）红，经 `git stash push -- docs/tutorial.md` 复跑证明是工作区里既有的 `docs/tutorial.md` 改写所致，与 LANG-45 无关，本轮未动该文件。
+- `lang45/structured aggregate initializer` 行在 `check-ast` 中为 `ok`。
+- 在 REV 签收前，含方法调用的聚合写法使用扁平位置初始化（如 `Option<String> o = {1, s.to_string()};`）；§2.2 形态仍按提示改为 `{0}` 后逐字段赋值。`docs/diagnostics/codes.md` 的 `E-TYPE-002` 行已同步支持面与夹具。

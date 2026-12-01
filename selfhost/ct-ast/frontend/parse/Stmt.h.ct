@@ -64,6 +64,9 @@ import frontend::parse::StmtUninit;
 #define N_INDEX 26
 #define N_CALL 7
 #define N_MCALL 30
+#define N_OPT 72
+#define N_TRY 71
+#define N_TERN 37
 #define N_ARROW 25
 #define N_ASSIGN 13
 #define N_BIN 11
@@ -141,50 +144,257 @@ import frontend::parse::StmtUninit;
 
 namespace frontend::parse;
 
-/* LANG-45 S1 (a): the legacy raw initializer cannot carry a method call. The
-   bytes stayed source text, so `T v = { s.to_string() }` reached cc as
-   `s.to_string()` and failed there with a C diagnostic (or worse, if a macro
-   names it). Fail closed here with E-TYPE-002 until the structured path
-   (LANG-45 S1 b) lands. The scan walks comments and literals so a `.x(` in a
-   string is not a false positive. */
-static int raw_has_method_call(const char *s)
+/* LANG-45 S1 (b): the structured channel's source lookahead. The classifier
+   itself (`ParseSupport::raw_method_call`) is shared with the global /
+   compound / `new` entry points, which still fail closed with E-TYPE-002.
+   The brace span starting at the current `{` token, bounded by
+   its matching `}`. The scan walks literals and comments so a brace in a string
+   or comment does not move the end. The lexer keeps the whole source, so this
+   is a non-consuming lookahead: the caller decides *before* `init_raw` consumes
+   the list whether the structured parser or the legacy text path runs. */
+static const char *agg_span_end(const char *p)
 {
-    int i;
+    int depth;
     int quote;
 
+    depth = 0;
     quote = 0;
-    for (i = 0; s[i]; i++) {
-        int c = (int)(unsigned char)s[i];
+    for (; *p; p++) {
+        int c = (int)(unsigned char)*p;
         if (quote) {
-            if (c == '\\' && s[i + 1]) { i++; continue; }
+            if (c == '\\' && p[1]) { p++; continue; }
             if (c == quote) quote = 0;
             continue;
         }
         if (c == '"' || c == '\'') { quote = c; continue; }
-        if (c == '/' && s[i + 1] == '/') {
-            while (s[i] && s[i] != '\n') i++;
+        if (c == '/' && p[1] == '/') {
+            while (p[1] && p[1] != '\n') p++;
             continue;
         }
-        if (c == '/' && s[i + 1] == '*') {
-            i += 2;
-            while (s[i] && !(s[i] == '*' && s[i + 1] == '/')) i++;
-            if (!s[i]) break;
-            i++;
+        if (c == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p++;
             continue;
         }
-        if (c == '.') {
-            int j = i + 1;
-            if (!((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
-                  || s[j] == '_'))
-                continue;
-            while ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
-                   || (s[j] >= '0' && s[j] <= '9') || s[j] == '_')
-                j++;
-            while (s[j] == ' ' || s[j] == '\t') j++;
-            if (s[j] == '(' || (s[j] == ':' && s[j + 1] == ':')) return 1;
+        if (c == '{') depth++;
+        else if (c == '}') {
+            depth--;
+            if (depth <= 0) return p + 1;
         }
     }
-    return 0;
+    return p;
+}
+
+/* The brace span starting at the current `{` token: 1 when a top-level item
+   carries a method call. Non-consuming; the caller keeps the legacy path for a
+   method-free list so its exact C spelling does not drift. */
+static int agg_lookahead_has_method(struct Stmt *self)
+{
+    const char *p;
+    const char *end;
+
+    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("{"))) return 0;
+    p = self->lex->tokstr.ptr;
+    end = agg_span_end(p);
+    return self->sup->raw_method_call_n(p, (int)(end - p));
+}
+
+/* `typebuf` names a struct whose positional brace list this card can support.
+   A handle / Drop host stays with SEC-17's E-TYPE-001 guard, so it is not a
+   structured candidate. Returns the struct index or -1. */
+static int agg_struct_index(struct Stmt *self, const char *typebuf)
+{
+    const char *bt;
+    const char *base;
+    const char *ft;
+    size_t bl;
+    int si;
+    int fi;
+
+    if (!typebuf) return -1;
+    bt = typebuf;
+    if (strncmp(bt, "struct ", 7) == 0) bt += 7;
+    while (*bt == ' ' || *bt == '\t') bt++;
+    bl = strlen(bt);
+    while (bl > 0 && (bt[bl - 1] == ' ' || bt[bl - 1] == '\t')) bl--;
+    if (bl == 0 || strchr(bt, '*') || strchr(bt, '[') || strchr(bt, '('))
+        return -1;
+    base = runtime::text::ct_intern_len(bt, (int)bl);
+    if (!base) return -1;
+    if (strcmp(base, "String") == 0 || strncmp(base, "Vec_", 4) == 0
+        || strncmp(base, "Map_", 4) == 0)
+        return -1;
+    si = self->sym->find_struct(base);
+    if (si < 0) return -1;
+    if (self->sym->struct_at(si)->has_drop_impl) return -1;
+    if (self->sym->struct_at(si)->nfields <= 0) return -1;
+    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
+        const char *iface;
+
+        ft = self->sym->struct_field_at(si, fi)->type;
+        if (!ft || !ft[0]) return -1;
+        if (strchr(ft, '[') || strstr(ft, "Vec_") || strstr(ft, "Map_")
+            || strchr(ft, '*') || strchr(ft, '('))
+            return -1;
+        if (frontend::sym::ct_is_string_value_type(ft)) continue;
+        if (strcmp(ft, "Str") == 0 || strcmp(ft, "U16Str") == 0) return -1;
+        /* an interface slot needs the vptr helper, and a struct-typed field is
+           a value copy with its own ownership rules; both stay on the legacy
+           path (E-TYPE-002) until this channel grows the matching support. */
+        if (self->sup->is_iface_type_text(ft, &iface)) return -1;
+        if (self->sym->find_struct(ft) >= 0) return -1;
+    }
+    return si;
+}
+
+/* The structured channel for a flat positional aggregate whose items are
+   expressions (LANG-45 S1b). The declaration keeps a `{0}` initializer, so the
+   existing scope-exit and autodrop rules see a fresh value; the field writes
+   become ordinary assignments attached to `decl.b`, emitted right after the
+   declaration. That reuses the normal assignment ownership rules (fresh move,
+   place retain) instead of teaching a second emitter. */
+static int parse_struct_agg_init(struct Stmt *self, int n, int si)
+{
+    int count;
+    int first;
+    int tail;
+    int bl;
+    int bc;
+    int e;
+    int off;
+    int k;
+
+    count = 0;
+    first = -1;
+    tail = -1;
+    bl = self->lex->tokline;
+    bc = self->lex->tokstart - self->lex->lstart + 1;
+    self->sup->lex_next();              /* `{` */
+    for (;;) {
+        int eline;
+        int ecol;
+        const char *ft;
+        const char *actual;
+        int is_zero;
+        int v;
+        int m;
+        int a;
+
+        if (self->lex->tok == T_EOF)
+            return self->sup->fail("unterminated aggregate initializer");
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("}")) break;
+        if (self->lex->tok == T_PUNCT
+            && (self->lex->tok_is("{") || self->lex->tok_is(".")
+                || self->lex->tok_is("[")))
+            return tool::diag::ct_sem_error(self->lex->tokline,
+                self->lex->tokstart - self->lex->lstart + 1,
+                "aggregate initializer with a method call is not supported yet "
+                "in this form; use a flat positional list on an automatic local, "
+                "or assign each field after `{0}`",
+                self->mem->path);
+        if (count >= self->sym->struct_at(si)->nfields)
+            return tool::diag::ct_sem_error(self->lex->tokline,
+                self->lex->tokstart - self->lex->lstart + 1,
+                "too many items in the aggregate initializer",
+                self->mem->path);
+        eline = self->lex->tokline;
+        ecol = self->lex->tokstart - self->lex->lstart + 1;
+        e = self->ex->parse_expr();
+        if (e < 0) return -1;
+        if (self->arena->nodes[e].kind == N_OPT
+            || self->arena->nodes[e].kind == N_TRY)
+            return tool::diag::ct_sem_error(eline, ecol,
+                "aggregate initializer with a method call is not supported yet "
+                "when the item carries `?`; assign the field after the declaration",
+                self->mem->path);
+        if (self->arena->nodes[e].kind == N_TERN)
+            return tool::diag::ct_sem_error(eline, ecol,
+                "aggregate initializer with a method call is not supported yet "
+                "when the item is a conditional expression; assign the field after"
+                " the declaration", self->mem->path);
+        if (self->arena->nodes[e].kind == N_BIN
+            && self->arena->nodes[e].aux == B_COMMA)
+            return tool::diag::ct_sem_error(eline, ecol,
+                "aggregate initializer with a method call is not supported yet "
+                "when the item is a comma expression",
+                self->mem->path);
+        if (self->arena->nodes[e].kind == N_MCALL
+            && self->arena->nodes[e].a >= 0) {
+            k = self->arena->nodes[self->arena->nodes[e].a].kind;
+            if (k == N_CALL || k == N_MCALL)
+                return tool::diag::ct_sem_error(eline, ecol,
+                    "aggregate initializer with a method call is not supported yet "
+                    "when the receiver is itself a call result; bind it first",
+                    self->mem->path);
+        }
+        ft = self->sym->struct_field_at(si, count)->type;
+        if (self->ex->lit_coerce(ft, e) != 0) return -1;
+        if (!self->static_decl) {
+            e = self->ex->binding_convert(e, ft, eline, ecol);
+            if (e < 0) return -1;
+        }
+        actual = self->ex->chk_type_text(e, &is_zero);
+        if (actual) {
+            self->ex->chk_line = eline;
+            self->ex->chk_col = ecol;
+            self->ex->chk_arg = 0;
+            if (self->ex->chk_assignable(ft, actual, is_zero, 1) != 0)
+                return -1;
+        }
+        v = self->sup->new_node(N_VAR);
+        if (v < 0) return -1;
+        self->arena->nodes[v].text2 = self->arena->nodes[n].text2;
+        self->arena->nodes[v].line = eline;
+        self->arena->nodes[v].num = ecol;
+        m = self->sup->new_node(N_MEMBER);
+        if (m < 0) return -1;
+        self->arena->nodes[m].a = v;
+        self->arena->nodes[m].text2 =
+            runtime::text::ct_intern(self->sym->struct_field_at(si, count)->name);
+        if (!self->arena->nodes[m].text2)
+            return self->sup->fail("out of memory");
+        self->arena->nodes[m].line = eline;
+        self->arena->nodes[m].num = ecol;
+        a = self->sup->new_node(N_ASSIGN);
+        if (a < 0) return -1;
+        self->arena->nodes[a].a = m;
+        self->arena->nodes[a].b = e;
+        self->arena->nodes[a].line = eline;
+        self->arena->nodes[a].num = ecol;
+        self->arena->nodes[a].next = -1;
+        if (first < 0) first = a;
+        if (tail >= 0) self->arena->nodes[tail].next = a;
+        tail = a;
+        count++;
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+            self->sup->lex_next();
+            continue;
+        }
+        break;
+    }
+    if (self->sup->expect("}") != 0) return -1;
+    if (count == 0)
+        return tool::diag::ct_sem_error(bl, bc,
+            "an empty aggregate initializer is not supported; use `{0}`",
+            self->mem->path);
+    /* `decl.b` carries the post-declaration field writes; a `{0}` raw
+       initializer keeps the existing zero/autodrop bookkeeping. The raw node
+       goes back to `parse_decl_node` as the declaration's initialiser, so the
+       usual `nodes[n].a = e` assignment and the binding checks still run. */
+    self->sup->has_agginit = 1;
+    self->arena->nodes[n].b = first;
+    e = self->sup->new_node(N_RAW);
+    if (e < 0) return -1;
+    off = self->arena->str_begin();
+    for (k = 0; "{ 0 }"[k]; k++)
+        if (self->arena->str_put("{ 0 }"[k]) != 0)
+            return self->sup->fail("initializer is too long");
+    self->arena->str_end();
+    self->arena->nodes[e].num = off;
+    self->arena->nodes[e].aux = 1;
+    self->arena->nodes[e].attr = bc;
+    return e;
 }
 
 
@@ -1990,7 +2200,9 @@ impl StmtOps for Stmt {
                     return self->sup->fail("expected a declaration after 'static'");
                 }
                 self->static_decl = 1;
+                self->for_init = 1;
                 e = self->parse_decl_node();
+                self->for_init = 0;
                 self->static_decl = 0;
                 if (e < 0) {
                     self->sup->pop_scope();
@@ -1998,7 +2210,9 @@ impl StmtOps for Stmt {
                 }
                 self->arena->nodes[s].a = e;
             } else if (self->is_decl_start()) {
+                self->for_init = 1;
                 e = self->parse_decl_node();
+                self->for_init = 0;
                 if (e < 0) {
                     self->sup->pop_scope();
                     return -1;
@@ -2431,6 +2645,7 @@ impl StmtOps for Stmt {
     int parse_decl_node(void)
     {
         int n, e, head, tail, base_stars, first_decl, is_fnptr, ap;
+        int asi;
         int dcol, dline;
         int iline, icol;
         int is_slice, slice_const, slice_line, slice_col;
@@ -2747,6 +2962,14 @@ impl StmtOps for Stmt {
                         e = parse_map_brace_init(self, entrytype, mapname,
                                                  ktype, vtype);
                         if (e < 0) return -1;
+                    } else if (!self->static_decl && !self->for_init
+                               && self->arena->nodes[n].text3[0] == 0
+                               && agg_lookahead_has_method(self)
+                               && (asi = agg_struct_index(self, typebuf)) >= 0) {
+                        /* LANG-45 S1b: a flat positional list with a method
+                           call becomes structured field writes. */
+                        e = parse_struct_agg_init(self, n, asi);
+                        if (e < 0) return -1;
                     } else {
                     /* V29-4: a Map has no C aggregate initializer; the cursor
                        still sits on `{`, so the refusal is positioned. */
@@ -2760,7 +2983,7 @@ impl StmtOps for Stmt {
                         int bl = self->lex->tokline;
                         int bc = self->lex->tokstart - self->lex->lstart + 1;
                         if (self->sup->init_raw(&raw) != 0) return -1;
-                        if (raw_has_method_call(raw))
+                        if (self->sup->raw_method_call(raw))
                             return tool::diag::ct_sem_error(bl, bc,
                                 "an aggregate initializer with a method call is not supported yet; assign each field after the declaration",
                                 self->mem->path);

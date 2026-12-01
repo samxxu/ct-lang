@@ -59,6 +59,7 @@ pub struct Unit {
        the LIR stage does not model it, so the unit stays on the AST body
        path. Mirrors `has_outconv`. */
     int  has_stmt_expr;
+    int  has_agginit;
     /* S8: an anonymous `typedef struct { … } Name;` hides the record tag, and
        the LIR stage resolves vptr-containing declarations by tag. Such a unit
        stays on the AST body path instead of printing an uninitialised local. */

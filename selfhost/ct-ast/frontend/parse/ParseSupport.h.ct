@@ -117,6 +117,13 @@ pub trait SupportOps {
        caller receives a pointer into the support object's buffer. */
     int  ensure_raw(int need);
     int  init_raw(char **out);
+    /* LANG-45: the shared classifier for a captured raw brace initializer.
+       1 when a top-level item spells a method call (`.m(` or `.m::`), walked
+       over string / character literals and comments so a dot inside a string
+       is not a false positive. The local declaration path also uses `_n` for
+       its non-consuming lookahead span. */
+    int  raw_method_call(const char *s);
+    int  raw_method_call_n(const char *s, int n);
     /* P-7.2: `[` `]` lookahead used by every declaration position, so a slice
        spelling can be accepted (local / parameter) or refused (field / global)
        with the placement named. It sits here rather than on the expression
@@ -183,6 +190,10 @@ pub struct ParseSupport {
        expression the LIR stage does not model; the unit keeps the AST body
        path, exactly like `has_outconv`. */
     int  has_stmt_expr;
+    /* LANG-45 S1b: a structured aggregate hangs its field writes off the
+       declaration, which the LIR builder does not model; the unit keeps the
+       AST body for `--ir=on` (the LANG-41 seam). */
+    int  has_agginit;
 } use SupportOps;
 
 pub struct ParseSupport *parse_support_get(void);
@@ -1103,6 +1114,56 @@ impl SupportOps for ParseSupport {
         self->lex_next();
         *out = self->raw;
         return 0;
+    }
+
+    /* LANG-45: see the trait comment. One scanner for every raw initializer
+       entry point (local / global / compound literal / `new`). */
+    int raw_method_call_n(const char *s, int n)
+    {
+        int i;
+        int quote;
+
+        quote = 0;
+        for (i = 0; i < n && s[i]; i++) {
+            int c = (int)(unsigned char)s[i];
+            if (quote) {
+                if (c == '\\' && i + 1 < n && s[i + 1]) { i++; continue; }
+                if (c == quote) quote = 0;
+                continue;
+            }
+            if (c == '"' || c == '\'') { quote = c; continue; }
+            if (c == '/' && i + 1 < n && s[i + 1] == '/') {
+                while (i < n && s[i] && s[i] != '\n') i++;
+                continue;
+            }
+            if (c == '/' && i + 1 < n && s[i + 1] == '*') {
+                i += 2;
+                while (i < n && s[i]
+                       && !(s[i] == '*' && i + 1 < n && s[i + 1] == '/'))
+                    i++;
+                if (i >= n || !s[i]) break;
+                i++;
+                continue;
+            }
+            if (c == '.') {
+                int j = i + 1;
+                if (!((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                      || s[j] == '_'))
+                    continue;
+                while ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')
+                       || (s[j] >= '0' && s[j] <= '9') || s[j] == '_')
+                    j++;
+                while (s[j] == ' ' || s[j] == '\t') j++;
+                if (s[j] == '(' || (s[j] == ':' && s[j + 1] == ':')) return 1;
+            }
+        }
+        return 0;
+    }
+
+    int raw_method_call(const char *s)
+    {
+        (void)self;
+        return self->raw_method_call_n(s, (int)strlen(s));
     }
 
     int skip_after_error(void)

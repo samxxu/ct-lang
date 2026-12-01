@@ -67,7 +67,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-020 | error | 整型字面量超出 `long`（SEC-21/F19a） | v1.2.0+（未发版） | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
 | E-PARSE-021 | error | 声明名是 C 关键字或标准宏（SEC-22/F19a） | v1.2.0+（未发版） | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh |
 | E-TYPE-001 | error | 用聚合字面量伪造 `use Drop` 句柄（SEC-17/F06） | v1.2.0+（未发版） | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
-| E-TYPE-002 | error | 聚合初始化含方法调用，结构化通道尚未支持（LANG-45 S1a） | v1.2.0+（未发版） | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/p_lang45.sh |
+| E-TYPE-002 | error | 聚合初始化含方法调用：扁平位置局部已支持（LANG-45 S1b），不支持形态在此拒绝（S1a） | v1.2.0+（未发版） | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh、test/ast/p_lang45.sh |
 | E-PARSE-999 | error | 解析/语义错误的未分类兜底 | v0.88.3+（未发版） | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
 | E-DRIVER-001 | error | import 无法解析 | v0.88.3+（未发版） | `error: cannot resolve import 'x/Y'` | test/ast/p_lang25.sh |
 | E-DRIVER-002 | error | 输入文件打不开 | v0.88.3+（未发版） | `ctc: cannot open the input file` | test/ast/p_lang25.sh |

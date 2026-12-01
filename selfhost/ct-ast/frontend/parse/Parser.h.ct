@@ -2472,6 +2472,10 @@ impl ParseOps for Parser {
                         int bl = self->lex->tokline;
                         int bc = self->lex->tokstart - self->lex->lstart + 1;
                         if (self->sup->init_raw(&raw) != 0) return -1;
+                        if (self->sup->raw_method_call(raw))
+                            return tool::diag::ct_sem_error(bl, bc,
+                                "an aggregate initializer with a method call is not supported yet at file scope; initialize the fields in a function after the declaration",
+                                self->mem->path);
                         if (self->ex->chk_brace_init(ret, raw, bl, bc) != 0)
                             return -1;
                         /* REV F10: the `{` source column for the template scan. */

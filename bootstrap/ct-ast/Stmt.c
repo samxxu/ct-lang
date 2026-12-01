@@ -45,6 +45,9 @@
 #define N_INDEX 26
 #define N_CALL 7
 #define N_MCALL 30
+#define N_OPT 72
+#define N_TRY 71
+#define N_TERN 37
 #define N_ARROW 25
 #define N_ASSIGN 13
 #define N_BIN 11
@@ -252,7 +255,10 @@ const struct frontend_parse_StmtOps_vtbl frontend_parse_Stmt_frontend_parse_Stmt
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
-static int raw_has_method_call(const char *);
+static const char * agg_span_end(const char *);
+static int agg_lookahead_has_method(struct frontend_parse_Stmt *);
+static int agg_struct_index(struct frontend_parse_Stmt *, const char *);
+static int parse_struct_agg_init(struct frontend_parse_Stmt *, int, int);
 static int retire_before_return(struct frontend_parse_Stmt *, int, int);
 static int retire_before_jump(struct frontend_parse_Stmt *, int, int);
 static int return_reads_autodrop(struct frontend_parse_Stmt *, int);
@@ -1257,7 +1263,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a declaration after 'static'");
                 }
                 _self->static_decl = 1;
+                _self->for_init = 1;
                 e = _self->__frontend_parse_stmtops_vptr->parse_decl_node(_self);
+                _self->for_init = 0;
                 _self->static_decl = 0;
                 if (e < 0) {
                     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
@@ -1267,7 +1275,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
             }
             else {
                 if (_self->__frontend_parse_stmtops_vptr->is_decl_start(_self)) {
+                    _self->for_init = 1;
                     e = _self->__frontend_parse_stmtops_vptr->parse_decl_node(_self);
+                    _self->for_init = 0;
                     if (e < 0) {
                         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                         return (-1);
@@ -1668,6 +1678,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
     int first_decl;
     int is_fnptr;
     int ap;
+    int asi;
     int dcol;
     int dline;
     int iline;
@@ -1986,44 +1997,52 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                             }
                         }
                         else {
-                            if (_self->ex->__frontend_parse_exprstatictype_vptr->container_init_check(_self->ex, typebuf) != 0) {
-                                return (-1);
+                            if ((((((!_self->static_decl) && (!_self->for_init)) && (_self->arena->nodes[n].text3[0] == 0)) && agg_lookahead_has_method(_self)) && ((asi = agg_struct_index(_self, typebuf)) >= 0))) {
+                                e = parse_struct_agg_init(_self, n, asi);
+                                if (e < 0) {
+                                    return (-1);
+                                }
                             }
-                            e = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RAW);
-                            if (e < 0) {
-                                return (-1);
-                            }
+                            else {
+                                if (_self->ex->__frontend_parse_exprstatictype_vptr->container_init_check(_self->ex, typebuf) != 0) {
+                                    return (-1);
+                                }
+                                e = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RAW);
+                                if (e < 0) {
+                                    return (-1);
+                                }
 {
-                                int bl = _self->lex->tokline;
-                                int bc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
-                                if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
-                                    return (-1);
+                                    int bl = _self->lex->tokline;
+                                    int bc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
+                                    if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
+                                        return (-1);
+                                    }
+                                    if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw)) {
+                                        return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", _self->mem->path);
+                                    }
+                                    if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, typebuf, raw, bl, bc) != 0) {
+                                        return (-1);
+                                    }
+                                    _self->arena->nodes[e].attr = bc;
                                 }
-                                if (raw_has_method_call(raw)) {
-                                    return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet; assign each field after the declaration", _self->mem->path);
-                                }
-                                if (_self->ex->__frontend_parse_exprtypes_vptr->chk_brace_init(_self->ex, typebuf, raw, bl, bc) != 0) {
-                                    return (-1);
-                                }
-                                _self->arena->nodes[e].attr = bc;
-                            }
-                            fixed = (char *)(0);
-                            fixedcap = 0;
-                            if (_self->sup->__frontend_parse_supportops_vptr->rewrite_init_text(_self->sup, typebuf, raw, (&fixed), (&fixedcap)) != 0) {
-                                free(fixed);
-                                return (-1);
-                            }
-                            off = _self->arena->__runtime_arena_arenaops_vptr->str_begin(_self->arena);
-                            for (k = 0; fixed[k]; k++) {
-                                if (_self->arena->__runtime_arena_arenaops_vptr->str_put(_self->arena, fixed[k]) != 0) {
+                                fixed = (char *)(0);
+                                fixedcap = 0;
+                                if (_self->sup->__frontend_parse_supportops_vptr->rewrite_init_text(_self->sup, typebuf, raw, (&fixed), (&fixedcap)) != 0) {
                                     free(fixed);
-                                    return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "initializer is too long");
+                                    return (-1);
                                 }
+                                off = _self->arena->__runtime_arena_arenaops_vptr->str_begin(_self->arena);
+                                for (k = 0; fixed[k]; k++) {
+                                    if (_self->arena->__runtime_arena_arenaops_vptr->str_put(_self->arena, fixed[k]) != 0) {
+                                        free(fixed);
+                                        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "initializer is too long");
+                                    }
+                                }
+                                _self->arena->__runtime_arena_arenaops_vptr->str_end(_self->arena);
+                                free(fixed);
+                                _self->arena->nodes[e].num = off;
+                                _self->arena->nodes[e].aux = 1;
                             }
-                            _self->arena->__runtime_arena_arenaops_vptr->str_end(_self->arena);
-                            free(fixed);
-                            _self->arena->nodes[e].num = off;
-                            _self->arena->nodes[e].aux = 1;
                         }
                     }
                 }
@@ -2675,15 +2694,16 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
-static int raw_has_method_call(const char * s) {
-    int i;
+static const char * agg_span_end(const char * p) {
+    int depth;
     int quote;
+    depth = 0;
     quote = 0;
-    for (i = 0; s[i]; i++) {
-        int c = (int)((unsigned char)(s[i]));
+    for (; (*p); p++) {
+        int c = (int)((unsigned char)((*p)));
         if (quote) {
-            if (((c == '\\') && s[(i + 1)])) {
-                i++;
+            if (((c == '\\') && p[1])) {
+                p++;
                 continue;
             }
             if (c == quote) {
@@ -2695,40 +2715,251 @@ static int raw_has_method_call(const char * s) {
             quote = c;
             continue;
         }
-        if (((c == '/') && (s[(i + 1)] == '/'))) {
-            while ((s[i] && (s[i] != '\n'))) {
-                i++;
+        if (((c == '/') && (p[1] == '/'))) {
+            while ((p[1] && (p[1] != '\n'))) {
+                p++;
             }
             continue;
         }
-        if (((c == '/') && (s[(i + 1)] == '*'))) {
-            i += 2;
-            while ((s[i] && (!((s[i] == '*') && (s[(i + 1)] == '/'))))) {
-                i++;
+        if (((c == '/') && (p[1] == '*'))) {
+            p += 2;
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+                p++;
             }
-            if ((!s[i])) {
-                break;
+            if ((*p)) {
+                p++;
             }
-            i++;
             continue;
         }
-        if (c == '.') {
-            int j = (i + 1);
-            if ((!((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || (s[j] == '_')))) {
-                continue;
-            }
-            while ((((((s[j] >= 'A') && (s[j] <= 'Z')) || ((s[j] >= 'a') && (s[j] <= 'z'))) || ((s[j] >= '0') && (s[j] <= '9'))) || (s[j] == '_'))) {
-                j++;
-            }
-            while (((s[j] == ' ') || (s[j] == '\t'))) {
-                j++;
-            }
-            if (((s[j] == '(') || ((s[j] == ':') && (s[(j + 1)] == ':')))) {
-                return 1;
+        if (c == '{') {
+            depth++;
+        }
+        else {
+            if (c == '}') {
+                depth--;
+                if (depth <= 0) {
+                    return (p + 1);
+                }
             }
         }
     }
-    return 0;
+    return p;
+}
+static int agg_lookahead_has_method(struct frontend_parse_Stmt * self) {
+    const char * p;
+    const char * end;
+    if ((!((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "{")))) {
+        return 0;
+    }
+    p = self->lex->tokstr.ptr;
+    end = agg_span_end(p);
+    return self->sup->__frontend_parse_supportops_vptr->raw_method_call_n(self->sup, p, (int)((end - p)));
+}
+static int agg_struct_index(struct frontend_parse_Stmt * self, const char * typebuf) {
+    const char * bt;
+    const char * base;
+    const char * ft;
+    size_t bl;
+    int si;
+    int fi;
+    if ((!typebuf)) {
+        return (-1);
+    }
+    bt = typebuf;
+    if (strncmp(bt, "struct ", 7) == 0) {
+        bt += 7;
+    }
+    while ((((*bt) == ' ') || ((*bt) == '\t'))) {
+        bt++;
+    }
+    bl = strlen(bt);
+    while (((bl > 0) && ((bt[(bl - 1)] == ' ') || (bt[(bl - 1)] == '\t')))) {
+        bl--;
+    }
+    if (((((bl == 0) || strchr(bt, '*')) || strchr(bt, '[')) || strchr(bt, '('))) {
+        return (-1);
+    }
+    base = runtime_text_ct_intern_len(bt, (int)(bl));
+    if ((!base)) {
+        return (-1);
+    }
+    if ((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0))) {
+        return (-1);
+    }
+    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    if (si < 0) {
+        return (-1);
+    }
+    if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_drop_impl) {
+        return (-1);
+    }
+    if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields <= 0) {
+        return (-1);
+    }
+    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
+        const char * iface;
+        ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+        if (((!ft) || (!ft[0]))) {
+            return (-1);
+        }
+        if (((((strchr(ft, '[') || strstr(ft, "Vec_")) || strstr(ft, "Map_")) || strchr(ft, '*')) || strchr(ft, '('))) {
+            return (-1);
+        }
+        if (frontend_sym_ct_is_string_value_type(ft)) {
+            continue;
+        }
+        if (((strcmp(ft, "Str") == 0) || (strcmp(ft, "U16Str") == 0))) {
+            return (-1);
+        }
+        if (self->sup->__frontend_parse_supportops_vptr->is_iface_type_text(self->sup, ft, (&iface))) {
+            return (-1);
+        }
+        if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ft) >= 0) {
+            return (-1);
+        }
+    }
+    return si;
+}
+static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int si) {
+    int count;
+    int first;
+    int tail;
+    int bl;
+    int bc;
+    int e;
+    int off;
+    int k;
+    count = 0;
+    first = (-1);
+    tail = (-1);
+    bl = self->lex->tokline;
+    bc = ((self->lex->tokstart - self->lex->lstart) + 1);
+    self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+    for (; ; ) {
+        int eline;
+        int ecol;
+        const char * ft;
+        const char * actual;
+        int is_zero;
+        int v;
+        int m;
+        int a;
+        if (self->lex->tok == T_EOF) {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "unterminated aggregate initializer");
+        }
+        if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "}"))) {
+            break;
+        }
+        if (((self->lex->tok == T_PUNCT) && ((self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "{") || self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, ".")) || self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "[")))) {
+            return tool_diag_ct_sem_error(self->lex->tokline, ((self->lex->tokstart - self->lex->lstart) + 1), "aggregate initializer with a method call is not supported yet ""in this form; use a flat positional list on an automatic local, ""or assign each field after `{0}`", self->mem->path);
+        }
+        if (count >= self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields) {
+            return tool_diag_ct_sem_error(self->lex->tokline, ((self->lex->tokstart - self->lex->lstart) + 1), "too many items in the aggregate initializer", self->mem->path);
+        }
+        eline = self->lex->tokline;
+        ecol = ((self->lex->tokstart - self->lex->lstart) + 1);
+        e = self->ex->__frontend_parse_exprops_vptr->parse_expr(self->ex);
+        if (e < 0) {
+            return (-1);
+        }
+        if (((self->arena->nodes[e].kind == N_OPT) || (self->arena->nodes[e].kind == N_TRY))) {
+            return tool_diag_ct_sem_error(eline, ecol, "aggregate initializer with a method call is not supported yet ""when the item carries `?`; assign the field after the declaration", self->mem->path);
+        }
+        if (self->arena->nodes[e].kind == N_TERN) {
+            return tool_diag_ct_sem_error(eline, ecol, "aggregate initializer with a method call is not supported yet ""when the item is a conditional expression; assign the field after"" the declaration", self->mem->path);
+        }
+        if (((self->arena->nodes[e].kind == N_BIN) && (self->arena->nodes[e].aux == B_COMMA))) {
+            return tool_diag_ct_sem_error(eline, ecol, "aggregate initializer with a method call is not supported yet ""when the item is a comma expression", self->mem->path);
+        }
+        if (((self->arena->nodes[e].kind == N_MCALL) && (self->arena->nodes[e].a >= 0))) {
+            k = self->arena->nodes[self->arena->nodes[e].a].kind;
+            if (((k == N_CALL) || (k == N_MCALL))) {
+                return tool_diag_ct_sem_error(eline, ecol, "aggregate initializer with a method call is not supported yet ""when the receiver is itself a call result; bind it first", self->mem->path);
+            }
+        }
+        ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, count)->type;
+        if (self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(self->ex, ft, e) != 0) {
+            return (-1);
+        }
+        if ((!self->static_decl)) {
+            e = self->ex->__frontend_parse_exprbinding_vptr->binding_convert(self->ex, e, ft, eline, ecol);
+            if (e < 0) {
+                return (-1);
+            }
+        }
+        actual = self->ex->__frontend_parse_exprtypes_vptr->chk_type_text(self->ex, e, (&is_zero));
+        if (actual) {
+            self->ex->chk_line = eline;
+            self->ex->chk_col = ecol;
+            self->ex->chk_arg = 0;
+            if (self->ex->__frontend_parse_exprtypes_vptr->chk_assignable(self->ex, ft, actual, is_zero, 1) != 0) {
+                return (-1);
+            }
+        }
+        v = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_VAR);
+        if (v < 0) {
+            return (-1);
+        }
+        self->arena->nodes[v].text2 = self->arena->nodes[n].text2;
+        self->arena->nodes[v].line = eline;
+        self->arena->nodes[v].num = ecol;
+        m = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MEMBER);
+        if (m < 0) {
+            return (-1);
+        }
+        self->arena->nodes[m].a = v;
+        self->arena->nodes[m].text2 = runtime_text_ct_intern(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, count)->name);
+        if ((!self->arena->nodes[m].text2)) {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
+        }
+        self->arena->nodes[m].line = eline;
+        self->arena->nodes[m].num = ecol;
+        a = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_ASSIGN);
+        if (a < 0) {
+            return (-1);
+        }
+        self->arena->nodes[a].a = m;
+        self->arena->nodes[a].b = e;
+        self->arena->nodes[a].line = eline;
+        self->arena->nodes[a].num = ecol;
+        self->arena->nodes[a].next = (-1);
+        if (first < 0) {
+            first = a;
+        }
+        if (tail >= 0) {
+            self->arena->nodes[tail].next = a;
+        }
+        tail = a;
+        count++;
+        if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, ","))) {
+            self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
+            continue;
+        }
+        break;
+    }
+    if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, "}") != 0) {
+        return (-1);
+    }
+    if (count == 0) {
+        return tool_diag_ct_sem_error(bl, bc, "an empty aggregate initializer is not supported; use `{0}`", self->mem->path);
+    }
+    self->sup->has_agginit = 1;
+    self->arena->nodes[n].b = first;
+    e = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_RAW);
+    if (e < 0) {
+        return (-1);
+    }
+    off = self->arena->__runtime_arena_arenaops_vptr->str_begin(self->arena);
+    for (k = 0; "{ 0 }"[k]; k++) {
+        if (self->arena->__runtime_arena_arenaops_vptr->str_put(self->arena, "{ 0 }"[k]) != 0) {
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "initializer is too long");
+        }
+    }
+    self->arena->__runtime_arena_arenaops_vptr->str_end(self->arena);
+    self->arena->nodes[e].num = off;
+    self->arena->nodes[e].aux = 1;
+    self->arena->nodes[e].attr = bc;
+    return e;
 }
 static int retire_before_return(struct frontend_parse_Stmt * self, int ret, int permanent) {
     int blk;

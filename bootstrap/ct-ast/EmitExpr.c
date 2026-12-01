@@ -431,6 +431,7 @@ int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *)
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
 static int em_cast_target_non_scalar(const char *);
+static int emit_decl_chain(struct backend_emit_Emitter *, int, int);
 static int sb_expr_is_zero(struct backend_emit_Emitter *, int);
 static int sb_raw_zero_init(struct backend_emit_Emitter *, int);
 static int sb_rhs_place(struct backend_emit_Emitter *, int);
@@ -4492,6 +4493,18 @@ int backend_emit_em_node_decl(struct backend_emit_Emitter * self, int n, int ind
     }
     return 2;
 }
+static int emit_decl_chain(struct backend_emit_Emitter * self, int n, int ind) {
+    int q;
+    if (self->arena->nodes[n].kind != N_DECL) {
+        return 0;
+    }
+    for (q = self->arena->nodes[n].b; q >= 0; q = self->arena->nodes[q].next) {
+        if (self->__backend_emit_emitexpr_vptr->emit_node(self, q, ind) != 0) {
+            return (-1);
+        }
+    }
+    return 0;
+}
 int backend_emit_em_node_decls(struct backend_emit_Emitter * self, int n, int ind, int nk) {
     (void)(nk);
     int c = self->arena->nodes[n].a;
@@ -4512,6 +4525,9 @@ int backend_emit_em_node_decls(struct backend_emit_Emitter * self, int n, int in
                 return (-1);
             }
             fputs(";\n", self->out);
+        }
+        if (emit_decl_chain(self, c, ind) != 0) {
+            return (-1);
         }
         c = self->arena->nodes[c].next;
     }
@@ -4680,6 +4696,9 @@ int backend_emit_em_node_expression_statement(struct backend_emit_Emitter * self
             return (-1);
         }
         if (sh > 0) {
+            if (emit_decl_chain(self, n, ind) != 0) {
+                return (-1);
+            }
             return 0;
         }
         sh = backend_emit_sb_assign(self, n, ind);
@@ -4704,6 +4723,9 @@ int backend_emit_em_node_expression_statement(struct backend_emit_Emitter * self
         return (-1);
     }
     fputs(";\n", self->out);
+    if (emit_decl_chain(self, n, ind) != 0) {
+        return (-1);
+    }
     return 0;
 }
 int backend_emit_em_node_for(struct backend_emit_Emitter * self, int n, int ind, int nk) {
@@ -7523,6 +7545,9 @@ void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl
     int fi;
     int owner;
     if (self->arena->nodes[decl].a < 0) {
+        return;
+    }
+    if (self->arena->nodes[decl].b >= 0) {
         return;
     }
     txt = backend_emit_sb_raw_text(self, self->arena->nodes[decl].a);

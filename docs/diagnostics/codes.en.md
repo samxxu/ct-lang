@@ -72,7 +72,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-020 | error | An integer literal does not fit `long` (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
 | E-PARSE-021 | error | A declaration name is a C keyword or standard macro (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh |
 | E-TYPE-001 | error | A `use Drop` handle is forged with an aggregate literal (SEC-17/F06) | v1.2.0+ (unreleased) | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
-| E-TYPE-002 | error | An aggregate initializer contains a method call; the structured path is not implemented (LANG-45 S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/p_lang45.sh |
+| E-TYPE-002 | error | An aggregate initializer contains a method call: a flat positional local is supported (LANG-45 S1b); unsupported forms are refused here (S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh, test/ast/p_lang45.sh |
 | E-PARSE-999 | error | Catch-all for unclassified parse/semantic errors | v0.88.3+ (unreleased) | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
 | E-DRIVER-001 | error | An import cannot be resolved | v0.88.3+ (unreleased) | `error: cannot resolve import 'x/Y'` | test/ast/p_lang25.sh |
 | E-DRIVER-002 | error | The input file cannot be opened | v0.88.3+ (unreleased) | `ctc: cannot open the input file` | test/ast/p_lang25.sh |

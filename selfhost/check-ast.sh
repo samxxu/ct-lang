@@ -1347,6 +1347,16 @@ else
     bad "lang44/local container" "$(cat "$work/lang44.out" "$work/lang44.err" | head -14)"
 fi
 
+# LANG-45 S1 (b): a flat positional aggregate whose items are expressions --
+# including a method call -- is parsed as structured field writes, so the
+# ownership rules (place retain / fresh move / unwrap's own retain) and the
+# LANG-43 autodrop apply. Unsupported forms stay E-TYPE-002.
+if bash test/ast/lang45_agginit_call.sh "$work/ct-ast" >"$work/lang45.out" 2>"$work/lang45.err"; then
+    ok "lang45/structured aggregate initializer"
+else
+    bad "lang45/structured aggregate" "$(cat "$work/lang45.out" "$work/lang45.err" | head -14)"
+fi
+
 # TEST-20: the generated C must not only be symbol-clean, it must boot on a
 # Cortex-M and take an interrupt. QEMU + arm-none-eabi-gcc are optional host
 # tools: without them the probe says `skip`, it never pretends to pass.

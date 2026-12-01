@@ -192,6 +192,11 @@ pub struct Stmt {
        builds is marked (`aux = 1`) and kept out of the leak analysis, since a
        static object outlives every scope that names it. */
     int static_decl;
+    /* Non-zero while the declaration is a `for` head. LANG-45's structured
+       aggregate needs statement position: its field writes are emitted after
+       the declaration, which a `for` head cannot express, so that form keeps
+       the legacy diagnostic. */
+    int for_init;
     /* A GNU `__attribute__((…))` written before a block-scope declaration
        (`0` = none, else the pool offset plus one). `parse_decl_node` moves it
        onto every `N_DECL` it builds, so a multi-declarator line shares it. */

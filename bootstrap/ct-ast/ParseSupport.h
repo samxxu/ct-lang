@@ -222,6 +222,8 @@ struct frontend_parse_SupportOps_vtbl {
     int (*str_store_warn)(void *, int, const char *, int, int);
     int (*ensure_raw)(void *, int);
     int (*init_raw)(void *, char * *);
+    int (*raw_method_call)(void *, const char *);
+    int (*raw_method_call_n)(void *, const char *, int);
     int (*slice_brackets_ahead)(void *, int *, int *);
     int (*skip_after_error)(void *);
     const char * (*last_error)(void *);
@@ -258,6 +260,7 @@ struct frontend_parse_ParseSupport {
     int rawcap;
     int builtin_map_used;
     int has_stmt_expr;
+    int has_agginit;
     const struct frontend_parse_SupportOps_vtbl *__frontend_parse_supportops_vptr;
 };
 struct frontend_parse_ParseSupport * frontend_parse_parse_support_get(void);

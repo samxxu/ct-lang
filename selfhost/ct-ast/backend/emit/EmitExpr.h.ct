@@ -3596,6 +3596,20 @@ pub int em_node_decl(struct Emitter *self, int n, int ind, int nk)
     return 2;
 }
 
+/* LANG-45 S1b: a structured aggregate declaration keeps a `{0}` initializer
+   and hangs its field writes off `decl.b`. They are ordinary assignments, so
+   the normal fresh-move / place-retain rules apply; emitting them here also
+   keeps them out of the C declaration's initializer position. */
+static int emit_decl_chain(struct Emitter *self, int n, int ind)
+{
+    int q;
+
+    if (self->arena->nodes[n].kind != N_DECL) return 0;
+    for (q = self->arena->nodes[n].b; q >= 0; q = self->arena->nodes[q].next)
+        if (self->emit_node(q, ind) != 0) return -1;
+    return 0;
+}
+
 /* PH-88: one node kind; the dispatcher read `kind` once. */
 pub int em_node_decls(struct Emitter *self, int n, int ind, int nk)
 {
@@ -3618,6 +3632,10 @@ pub int em_node_decls(struct Emitter *self, int n, int ind, int nk)
             if (self->emit_inline(c) != 0) return -1;
             fputs(";\n", self->out);
         }
+        /* LANG-45: a structured aggregate in a multi-declarator statement
+           (`T a = {…}, b = {…};`) writes its fields right after its own
+           declaration line. */
+        if (emit_decl_chain(self, c, ind) != 0) return -1;
         c = self->arena->nodes[c].next;
     }
     return 0;
@@ -3801,7 +3819,10 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
         if (sb_struct_assign_check(self, n) != 0) return -1;
         sh = sb_decl(self, n, ind);
         if (sh < 0) return -1;
-        if (sh > 0) return 0;
+        if (sh > 0) {
+            if (emit_decl_chain(self, n, ind) != 0) return -1;
+            return 0;
+        }
         sh = sb_assign(self, n, ind);
         if (sh < 0) return -1;
         if (sh > 0) return 0;
@@ -3816,6 +3837,7 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
     self->emit_indent(ind);
     if (self->emit_inline(n) != 0) return -1;
     fputs(";\n", self->out);
+    if (emit_decl_chain(self, n, ind) != 0) return -1;
     return 0;
 }
 
@@ -6456,6 +6478,12 @@ pub void sb_mark_aggregate(struct Emitter *self, int decl)
     const char *txt;
     int si, fi, owner;
     if (self->arena->nodes[decl].a < 0) return;
+    /* LANG-45: a structured aggregate declaration keeps `{ 0 }` and writes its
+       fields right after the declaration (`decl.b`). The initializer therefore
+       does not define an owning field; marking it would make the first write
+       release a pseudo old value, which the card forbids. The write itself
+       marks the field for any later reassignment. */
+    if (self->arena->nodes[decl].b >= 0) return;
     txt = sb_raw_text(self, self->arena->nodes[decl].a);
     if (!txt) return;
     while (*txt == ' ' || *txt == '\t' || *txt == '\n' || *txt == '\r') txt++;

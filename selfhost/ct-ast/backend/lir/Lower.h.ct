@@ -5125,6 +5125,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     {
         struct Unit *uu = (struct Unit *)up;
         if (uu && (uu->has_outconv || uu->has_argtemp
+                   || uu->has_agginit
                    || uu->has_anon_typedef
                    || uu->has_stmt_expr)) w->no_bodies = 1;
     }
