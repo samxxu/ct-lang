@@ -22,24 +22,37 @@
 set -eu
 
 repo=${CT_REPO:-samxxu/ct-lang}
-ref=${CT_REF:-main}
+# O2 (F02a): a release tag or a commit SHA -- never a branch. This default is
+# the newest release tag; bump it (and CTC_VERSION) when a release is cut.
+ref=${CT_REF:-v1.1.0}
 prefix=${CT_PREFIX:-$HOME/.local/bin}
 CC=${CC:-cc}
+# F02b / O1: the release key that signs SHA256SUMS. This is the repository
+# test key (keys/release.pub); the owner replaces it with the production key
+# before a release. CT_RELEASE_PUBKEY overrides it for local verification.
+release_pubkey=${CT_RELEASE_PUBKEY:-'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKlef4nG/pDH2bTOH1LWtlIgZ5Q8gaGYYIFqlyZ6OnSk ct-release TEST KEY - DO NOT SHIP'}
+signer=${CT_SIGNER:-ct-release}
 
 usage() {
     cat <<EOF
 usage: install.sh [-p DIR] [-V REF] [-h]
 
   -p, --prefix DIR    install directory for the ct binary (default: $prefix)
-  -V, --version REF   branch, tag or commit to build (default: $ref)
+  -V, --version REF   release tag (vX.Y.Z) or 40-char commit SHA (default: $ref)
   -h, --help          show this message
 
 environment:
-  CC              C compiler to use (default: cc)
-  CT_REPO         GitHub repository (default: $repo)
-  CT_REF          same as --version
-  CT_PREFIX       same as --prefix
-  CT_SOURCE_DIR   build from this local checkout instead of downloading
+  CC                C compiler to use (default: cc)
+  CT_REPO           GitHub repository (default: $repo)
+  CT_REF            same as --version; branches (e.g. main) are refused
+  CT_PREFIX         same as --prefix
+  CT_SOURCE_DIR     build from this local checkout instead of downloading
+  CT_ARCHIVE_URL    archive URL override (a file:// URL works offline)
+  CT_ARCHIVE_SHA256 expected archive sha256 (instead of the release checksums)
+  CT_SHA256SUMS_URL checksums file override (default: the release SHA256SUMS)
+  CT_SIG_URL        signature override (default: the release SHA256SUMS.sig)
+  CT_RELEASE_PUBKEY allowed signer key override (the repository test key ships here)
+  CT_INSECURE_SKIP_VERIFY=1  skip the signature check; local use only, CI must not
 EOF
 }
 
@@ -57,6 +70,21 @@ done
 say()  { printf '==> %s\n' "$*"; }
 warn() { printf 'install.sh: warning: %s\n' "$*" >&2; }
 die()  { printf 'install.sh: error: %s\n' "$*" >&2; exit 1; }
+
+# O2 (F02a): accept a release tag `vX.Y.Z` or a 40-character commit SHA. A
+# branch name resolves to whatever the remote holds at build time, so it cannot
+# carry the integrity promise this installer makes.
+case $ref in
+    v[0-9]*.[0-9]*.[0-9]*) ;;
+    *)
+        case $ref in
+            *[!0-9a-f]*|'')
+                die "--version must be a release tag (vX.Y.Z) or a 40-character commit SHA, not '$ref'; branches are refused" ;;
+            *)
+                [ ${#ref} -eq 40 ] || die "--version commit must be 40 hexadecimal characters, not '$ref'" ;;
+        esac
+        ;;
+esac
 
 # A relative --prefix must be resolved against where the user ran the script,
 # not against the source tree we cd into later.
@@ -80,9 +108,60 @@ else
         die "need 'curl' or 'wget' to download the source archive (or set CT_SOURCE_DIR)"
     fi
 
-    url="https://github.com/$repo/archive/$ref.tar.gz"
+    # F02a: the release publishes a source tarball with a stable prefix, so the
+    # digest in SHA256SUMS describes exactly these bytes (the on-demand
+    # /archive/ endpoint is not pinned by the release).
+    url=${CT_ARCHIVE_URL:-https://github.com/$repo/releases/download/$ref/ct-src-$ref.tar.gz}
     say "downloading $url"
     fetch "$work/src.tar.gz" "$url" || die "download failed: $url"
+
+    # F02a: verify before anything is unpacked or written to the prefix. The
+    # expected digest comes from CT_ARCHIVE_SHA256, or from the release's
+    # SHA256SUMS (F02b signs that file). No digest means no install.
+    want=${CT_ARCHIVE_SHA256:-}
+    if [ -z "$want" ]; then
+        sums=${CT_SHA256SUMS_URL:-https://github.com/$repo/releases/download/$ref/SHA256SUMS}
+        say "fetching checksums $sums"
+        fetch "$work/SHA256SUMS" "$sums" \
+            || die "cannot fetch $sums; refusing to build an unverified archive (set CT_ARCHIVE_SHA256 to pin a digest)"
+        # F02b / O1: SHA256SUMS carries an OpenSSH (Ed25519) signature over
+        # exactly these bytes. Verify it before trusting any digest from the
+        # file; a missing signature or a missing ssh-keygen is a refusal.
+        sig=${CT_SIG_URL:-https://github.com/$repo/releases/download/$ref/SHA256SUMS.sig}
+        if [ "${CT_INSECURE_SKIP_VERIFY:-}" = 1 ]; then
+            warn "CT_INSECURE_SKIP_VERIFY=1: the SHA256SUMS signature is NOT verified (local use only; CI must never set this)"
+        else
+            command -v ssh-keygen >/dev/null 2>&1 \
+                || die "ssh-keygen (OpenSSH >= 8.0) is required to verify the release signature"
+            say "fetching the signature $sig"
+            fetch "$work/SHA256SUMS.sig" "$sig" \
+                || die "cannot fetch $sig; refusing an unsigned checksum file"
+            printf '%s namespaces="ct-release" %s\n' "$signer" "$release_pubkey" \
+                > "$work/allowed_signers"
+            ssh-keygen -Y verify -f "$work/allowed_signers" -I "$signer" \
+                -n ct-release -s "$work/SHA256SUMS.sig" < "$work/SHA256SUMS" >/dev/null 2>&1 \
+                || die "the SHA256SUMS signature did not verify; refusing to install"
+            say "SHA256SUMS signature verified"
+        fi
+        name=$(basename "$url")
+        want=$(awk -v n="$name" 'NF == 2 && $2 == n { print $1 }' "$work/SHA256SUMS" | head -n 1)
+        [ -n "$want" ] || die "no '$name' entry in $sums; refusing to build an unverified archive"
+    fi
+    case $want in
+        *[!0-9a-fA-F]*) die "the expected archive sha256 is not hexadecimal: $want" ;;
+    esac
+    [ ${#want} -eq 64 ] || die "the expected archive sha256 is not 64 characters: $want"
+    if command -v sha256sum >/dev/null 2>&1; then
+        got=$(sha256sum "$work/src.tar.gz" | awk '{print $1}')
+    elif command -v shasum >/dev/null 2>&1; then
+        got=$(shasum -a 256 "$work/src.tar.gz" | awk '{print $1}')
+    else
+        die "need 'sha256sum' or 'shasum' to verify the archive"
+    fi
+    lower=$(printf '%s' "$want" | tr 'A-F' 'a-f')
+    [ "$got" = "$lower" ] || die "archive checksum mismatch: got $got, want $lower"
+    say "archive sha256 verified: $got"
+
     mkdir -p "$work/src"
     tar -xzf "$work/src.tar.gz" -C "$work/src" || die "cannot unpack the archive"
     src=$(ls -d "$work/src"/*/ 2>/dev/null | head -1)
@@ -130,6 +209,14 @@ case "$prefix" in
     *) prefix="$start_dir/$prefix" ;;
 esac
 [ -d "$src/lib/core" ] || die "'$src' carries no lib/core built-in layer"
+
+# F14 / SEC-14: a pre-existing link in the install tree would make `cp` and the
+# generated launcher write through it, so the install refuses before any write.
+for p in "$prefix/ct" "$prefix/ctc"; do
+    if [ -L "$p" ]; then
+        die "refusing to install over the symbolic link '$p'"
+    fi
+done
 mkdir -p "$prefix" || die "cannot create '$prefix'"
 
 # The built-in layer (Vec / Map / Option / Result / Str / String / Box) is not
@@ -139,6 +226,9 @@ mkdir -p "$prefix" || die "cannot create '$prefix'"
 top=$(dirname "$prefix")
 share="$top/share/ct/lib/core"
 payload="$top/libexec/ct"
+if [ -L "$payload/ct" ]; then
+    die "refusing to install over the symbolic link '$payload/ct'"
+fi
 mkdir -p "$top" || die "cannot create '$top'"
 rm -rf "$share"
 mkdir -p "$share" || die "cannot create '$share'"

@@ -2,6 +2,15 @@ name: release
 
 # CI-19: build and smoke the Linux x64 artefact on the native runner, then
 # attach it to the GitHub Release. No zig, no cross gcc, no qemu.
+#
+# F16 / SEC-16 hardening:
+#   * the workflow token is read-only by default; the write token exists only
+#     in the publish job, which waits for the `release` environment approval;
+#   * an existing release is refused, and no upload uses --clobber, so a tag
+#     can be published exactly once;
+#   * a source tarball and a SHA256SUMS file are published next to the binary,
+#     so install.sh can verify what it downloads (F02a);
+#   * the ref must be a release tag: a pushed tag or a dispatch that names one.
 on:
   push:
     tags:
@@ -14,12 +23,19 @@ on:
         default: 'v1.0.0'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  linux-x64:
-    name: ct-linux-x64
+  build:
+    name: ct-linux-x64 (build)
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+      sums: ${{ steps.package.outputs.sums }}
     steps:
       - name: Checkout the release tag
         uses: actions/checkout@v4
@@ -60,8 +76,10 @@ jobs:
           grep -qx '4 4' "$work/p52.out"
           echo "smoke: OK"
 
-      - name: Package ct-linux-x64
+      - name: Package ct-linux-x64 and the source tarball
         id: package
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
           rm -rf dist pkg
@@ -71,46 +89,127 @@ jobs:
           ln -s ct pkg/ctc
           ( cd pkg && COPYFILE_DISABLE=1 tar -czf ../dist/ct-linux-x64.tar.gz ct ctc )
           ( cd dist && sha256sum ct-linux-x64.tar.gz > ct-linux-x64.tar.gz.sha256 )
+          # The installer verifies the bytes it unpacks, so the source archive
+          # is built here with a stable prefix instead of relying on the
+          # on-demand archive endpoint.
+          git archive --format=tar.gz --prefix="ct-lang-$TAG/" \
+            -o "dist/ct-src-$TAG.tar.gz" "$TAG"
+          # F02b signs this file; F02a already refuses an install when the
+          # checksums are missing or do not match.
+          ( cd dist && sha256sum ct-linux-x64.tar.gz "ct-src-$TAG.tar.gz" > SHA256SUMS )
           digest=$(awk '{print $1}' dist/ct-linux-x64.tar.gz.sha256)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "sums<<EOF" >> "$GITHUB_OUTPUT"
+          cat dist/SHA256SUMS >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
           tar -tzf dist/ct-linux-x64.tar.gz
+          tar -tzf "dist/ct-src-$TAG.tar.gz" | head -1
           file ct
 
-      - name: Create the release when missing
+      - name: Upload build artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: ct-linux-x64 (publish)
+    needs: build
+    runs-on: ubuntu-latest
+    # Required reviewers are configured on this environment in the repository
+    # settings; without an approval the write token is never minted.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Enforce a release tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -eu
+          case $TAG in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "release: '$TAG' is not a vX.Y.Z tag" >&2; exit 1 ;;
+          esac
+          if [ "${GITHUB_EVENT_NAME:-}" = push ]; then
+            [ "$REF_TYPE" = tag ] || {
+              echo "release: a push must be a tag, got ref_type=$REF_TYPE" >&2; exit 1; }
+          fi
+
+      - name: Download build artefacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist
+
+      - name: Sign SHA256SUMS (OpenSSH Ed25519, namespace ct-release)
+        env:
+          SIGNING_KEY: ${{ secrets.CT_RELEASE_SIGNING_KEY }}
+        run: |
+          set -eu
+          [ -n "${SIGNING_KEY:-}" ] || {
+            echo "release: CT_RELEASE_SIGNING_KEY is not configured in the release environment" >&2
+            exit 1; }
+          key="$RUNNER_TEMP/ct-release-signing-key"
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          chmod 600 "$key"
+          ssh-keygen -Y sign -f "$key" -n ct-release dist/SHA256SUMS
+          rm -f "$key"
+          test -s dist/SHA256SUMS.sig
+
+      - name: Refuse to republish an existing release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            # A tag push and a manual dispatch can race to create the release;
-            # the loser sees "tag_name already exists", which is success here.
-            gh release create "$TAG" --verify-tag \
-              --title "$TAG" --notes "ct $TAG (rebuilt by release.yml)" \
-              || gh release view "$TAG" >/dev/null
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release: '$TAG' already exists; a tag is published once" >&2
+            exit 1
           fi
 
-      - name: Upload the artefact
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -eu
+          gh release create "$TAG" --verify-tag \
+            --title "$TAG" --notes "ct $TAG"
+
+      - name: Upload the artefacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -eu
           gh release upload "$TAG" \
             dist/ct-linux-x64.tar.gz \
             dist/ct-linux-x64.tar.gz.sha256 \
-            --clobber
+            "dist/ct-src-$TAG.tar.gz" \
+            dist/SHA256SUMS \
+            dist/SHA256SUMS.sig
 
       - name: Record the run
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
-          DIGEST: ${{ steps.package.outputs.digest }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+          SUMS: ${{ needs.build.outputs.sums }}
         run: |
           {
             echo "## ct-linux-x64 ($TAG)"
             echo ""
-            echo "- version: $(./ct -v)"
+            echo "- version: $(cat dist/ct-linux-x64.tar.gz.sha256 | awk '{print $2}')"
             echo "- sha256: \`$DIGEST\`"
             echo "- smoke: \`2 3 4\` and \`4 4\`"
-            echo "- file: $(file -b ct)"
+            echo ""
+            echo '```'
+            echo "$SUMS"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
