@@ -12,7 +12,10 @@
 #
 # Any sanitizer report fails the run. Leak detection is off: the compiler keeps
 # its arenas alive for the whole process, so leak semantics are the compile-time
-# analysis in check-warnings.sh, not LeakSanitizer.
+# analysis in check-warnings.sh, not LeakSanitizer. (The nightly `leaks` job
+# enables it for the *generated programs*, where a leak is a real defect.)
+# SEC-S5/F18: use-after-return is instrumented for one fixture only
+# (239_local_iface_return); corpus-wide UAR instrumentation is not claimed.
 #
 # This gate is deliberately not part of selfhost/check-all.sh (D17-6): it is
 # much slower than the nine local gates. CI runs it nightly; locally, run it by
@@ -188,7 +191,10 @@ for src in test/ast/errors/*.ct; do
     # Phase 37: these exit 0 in compile mode by design (warning); their
     # build/check severity is asserted by test/ast/p37_probe.sh in check-ast.
     case "$name" in p37_sig_*) continue;; esac
-    "$work/ct-ast" "$src" -o "$work/neg.c" >"$work/neg.out" 2>"$work/neg.err"
+    # SEC-S5/F18: a negative fixture must fail with a stable, well-formed
+    # diagnostic code, not a raw clang/C message. `--diag-codes` is the same
+    # switch test/ast/p_lang25.sh asserts against.
+    "$work/ct-ast" --diag-codes "$src" -o "$work/neg.c" >"$work/neg.out" 2>"$work/neg.err"
     st=$?
     if [ "$st" -ge 128 ]; then
         bad "$name" "ct-ast crashed (exit $st)"
@@ -200,6 +206,10 @@ for src in test/ast/errors/*.ct; do
     fi
     if [ "$st" -eq 0 ]; then
         bad "$name" "the negative fixture compiled"
+        continue
+    fi
+    if ! grep -Eq '\[[EW]-[A-Z]+-[0-9]{3}\]' "$work/neg.err" "$work/neg.out"; then
+        bad "$name" "no stable diagnostic code under --diag-codes"
         continue
     fi
     ok "$name"

@@ -43,10 +43,18 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # GCC >= 8 needs the same two -Wno flags check-all.sh uses, so the frozen layers
 # stay warning-free on both compilers (AGENTS.md section 6).
-flags="-Wall -Wextra -std=c99"
+# SEC-S5/F18: the fuzz corpus compiler is built with ASan+UBSan so a mutated
+# input that corrupts memory is reported instead of silently "succeeding".
+flags="-Wall -Wextra -std=c99 -g -fno-omit-frame-pointer -fsanitize=address,undefined"
 if "$CC" --version 2>/dev/null | grep -q 'Free Software Foundation'; then
     flags="$flags -Wno-format-truncation -Wno-implicit-fallthrough"
 fi
+
+# LeakSanitizer is off for the compiler itself: its arenas live until exit on
+# purpose. Memory errors (the property this gate asserts) are unaffected.
+ASAN_OPTIONS="detect_leaks=0"
+UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
+export ASAN_OPTIONS UBSAN_OPTIONS
 
 pass=0
 fail=0

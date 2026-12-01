@@ -3,21 +3,31 @@
 # check-tsan.sh - Phase 41 ThreadSanitizer gate for the atomic runtime.
 #
 # Independent of check-all.sh (ASan/UBSan and TSan cannot share a process).
-# The nightly workflow runs it on Linux; a host whose compiler has no TSan
-# support reports SKIP instead of failing.
+# The nightly workflow runs it on Linux. A host whose compiler has no TSan
+# support fails the gate (SEC-S5/F18); pass --allow-skip to record it as a skip.
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
+# The p41 fixtures are test inputs with their own pass-through C; the strict
+# source boundary is a product default, not what this gate exercises.
+export CT_C_BOUNDARY=allow
 CC="${CC:-cc}"
 work="$(mktemp -d "${CT_SHORT_TMP:-/tmp}/cttsan.XXXXXX")" || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 printf 'int main(void) { return 0; }\n' > "$work/tsan.c"
 if ! "$CC" -fsanitize=thread "$work/tsan.c" -o "$work/tsan" 2>"$work/tsan.cc"; then
-    echo "SKIP: tsan unsupported by $CC"
+    # SEC-S5/F18: an unavailable TSan is a gate failure, not a pass. A caller
+    # that really cannot run it must say so explicitly with --allow-skip.
+    if [ "${1:-}" = "--allow-skip" ]; then
+        echo "SKIP: tsan unsupported by $CC (--allow-skip)"
+        sed 's/^/  /' "$work/tsan.cc" | head -5
+        exit 0
+    fi
+    echo "FAIL: tsan unsupported by $CC (pass --allow-skip to treat this as a skip)"
     sed 's/^/  /' "$work/tsan.cc" | head -5
-    exit 0
+    exit 1
 fi
 
 echo "cc: $CC"
