@@ -204,7 +204,7 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 | 版本 | 内容 | 卡片 | 依赖 | 验收判据 |
 | --- | --- | --- | --- | --- |
 | `v1.2.1` | 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余逐项接受/关闭 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | 无 | `check-all` 绿；TOCTOU/`$top` 探针通过；残余清单每项有接受/关闭结论，无未分类项 |
-| `v1.2.2` | ADT 构造实参接受字符串字面量（`Msg.Text("hi")`）；绑定点补上 owning payload | [LANG-48](../issues/lang/lang-48-adt-ctor-literal-binding.md) | 无（bug 修复，最靠前可用补丁） | 字面量直接构造；owning 语义不变；现有 6 处 `.to_string()` 去掉仍编译；`CT_BINDING_CONVERSION=0` 回到旧报错 |
+| `v1.2.2` | ADT 构造实参接受字符串字面量（`Msg.Text("hi")`）；绑定点补上 owning payload | [LANG-48](../issues/lang/lang-48-adt-ctor-literal-binding.md) | 无（bug 修复，最靠前可用补丁） | 展示层 README/examples/guide 改直传；测试层 `live`/`refs` 计数夹具保留；裸 `Str`/`int` payload 负例仍硬错；`CT_BINDING_CONVERSION=0` 回到旧报错 |
 | `v1.2.3` | `perf-sec08` 倍率阈值 `2.5×` → `2.2×`（线性 2× 上浮 10%） | [TEST-29](../issues/testing/test29-perf-sec08-threshold.md)（FR-18） | 本地 ≥10 轮 + CI 基线分布 | 收紧后连续多轮绿；5s 绝对预算与 tail 断言不变；不得放宽凑绿 |
 | `v1.2.4` | FR-03 安全硬门禁：去掉 `|| true`、`perf-sec08` 接 nightly、`test/errors` 驱动或删除 | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-03） | 无 | 安全探针失败时 `check-all` 非 0；nightly 有 `perf-sec08` 调用点；`test/errors` 有驱动或不存在 |
 | `v1.2.5` | 文档/台账/码表漂移收口（码表计数、状态源、README、重复代码块） | [DOC-117](../issues/docs/doc117-full-review-doc-ledger-drift.md)（FR-06/07/10/14/16/20/21/23/24） | 无 | `check-docs` OK；码表与 `Diag` 码集合/计数一致；`lang-21/24/37` 单一状态源；README 计数与实测一致 |

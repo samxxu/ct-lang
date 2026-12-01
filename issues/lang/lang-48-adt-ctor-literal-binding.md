@@ -58,8 +58,9 @@ void main() {
 - `Msg.Text("hi")` 编译通过并能 `match` 到 `Text("hi")`；`Msg.Text(existingString)` 不回归。
 - `g("hi")`、`String s = "hi"`、struct `{ .name = "hi" }` 继续通过；普通实参的非绑定转换不被放宽。
 - owning 语义：payload 为 owning `String`（字面量 `refs=-1` 或 copy），ASan 下无泄漏/双释放；`test/ast/300_adt_payload_glue`、LANG-43 相关夹具全绿。
-- **现有 6 处 ADT 构造实参上的 `.to_string()` 全部去掉后仍编译并运行**；仓库内可定位的至少包括
-  `examples/53_match_adt/prog.ct`、`test/ast/lang36/vec_gadt.ct`、`test/ast/300_adt_payload_glue/prog.ct`。
+- **展示层改为直传**（去掉 `.to_string()`）：`README.md` L180-181 说明与 L189 示例、`README.en.md` L198-199 说明与 L207 示例、`examples/53_match_adt/prog.ct` L11、`examples/README.md` L149、`examples/README.en.md` L163、`docs/guide-for-c-programmers.md` L166；README 说明同步改为“字面量直接在 payload 位绑定”，不再解释为“接收者位按 `Str` 绑定”。
+- **测试层保留 `.to_string()`**：这些是在造非 immortal 堆副本，断言依赖 `live`/`refs` 计数——`test/ast/lang36/vec_gadt.ct` L13、`test/ast/300_adt_payload_glue/prog.ct` L41-42 与 L96-97、`test/ast/l29b3_glue.sh` L225 与 L284；另需新增直传 compile-only 夹具；`test/ast/c2p_limits.sh` L963 可选。
+- **负例保持硬错**：`test/ast/lang22_str_store.sh` L92（裸 `Str` payload 仍硬错）、`test/ast/p84_syntax.sh` L146、`test/ast/p115_bplus.sh` L193（`int` payload 不应放宽）。
 - `CT_BINDING_CONVERSION=0`：`Msg.Text("hi")` 恢复 `expected 'struct String', got 'char *'`。
 - `check-all` 绿；`check-seed` 两轮字节一致；golden 差异经 REV 签收。
 
