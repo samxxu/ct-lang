@@ -7,7 +7,7 @@
 | 严重度 | Medium（P2；部分为 P3） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-06/07/10/14/16/20/21/23/24；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.x** |
+| 窗口 | **v1.2.5** |
 | 负责人 | EDITOR（文档）；DEV（码表/代码注释）；REV（抽查） |
 | 依据 | 码表正文 57/48 vs 实测 60 行；`E-PARSE-020` 一码两义；`E-LOWER-002` retired 仍引用；`lang-21/24/37` 正文旧状态；英文 patterns 缺借用视图警告；`check-all.sh` 注释 13 道 vs 实际 8 道 |
 | 关联 | [DOC-116](doc-116-english-full-retranslation.md)、`docs/diagnostics/codes.md`、`docs/patterns.en.md` |

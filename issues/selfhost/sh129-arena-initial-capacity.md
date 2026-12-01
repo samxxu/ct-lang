@@ -6,7 +6,7 @@
 | 定性 | 性能/内存优化；不改语言与生成物 |
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（v1.2.2）** |
-| 状态 | **open**（等评审方小输入基线，先不设目标） |
+| 状态 | **open** |
 | 窗口 | **v1.2.2**（所有者 2026-12-02 定：先接受现状，再按基线优化） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-17；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/frontend/sym/Limits.h.ct) |

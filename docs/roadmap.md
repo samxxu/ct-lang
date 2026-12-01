@@ -103,7 +103,7 @@
 | `v1-PH-0` | v1.0 收口（ct-ast 构建/安装改走 **seed = 冻结 ct-ast 生成的 C**，D-022 已定；L1/L2 降为回归 oracle、v1.0 不删；**A 证据 FP=0 硬门禁**；前置 goldens 静态化 + J-6 台账；在 v0-PH-88 之后） | ✅ 完成（v1.0.0；seed cutover + 字面 match + 13 门） | v1.0.0（MAJOR） | [卡](phases/v1-PH-0/card.md) · [D-022](decisions/D-022.md) · [v1 路线](planning/v1-release-plan.md) · [编号提案](proposals/phase-numbering-major-reset.md) |
 | `v1-PH-1` | v1.1：S1 M1 精细切分 + SH-94 → S2 LANG-26 剩余 / **ADT-match 完整化（LANG-29）** → S3 A 默认 `error` + TEST-23 → S4 删 `box` 别名与收口 | ✅ 完成（v1.1.0；S0–S4） | v1.1.0 | [卡](phases/v1-PH-1/card.md) · [DOC-99](../issues/docs/doc-99-v11-prework-tracker.md) · [v1 路线](planning/v1-release-plan.md) |
 | `v1-PH-2` | v1.2：**容量上限放开 → SH-94 单元收敛 → LIR 先行**（S1a-0→S1a-1→S1b 总闸）+ 历史欠账清零（小欠账、下标协议、函子、ADT 模式、检查器、**源码狗粮化**、**样例/文档去指针化**、**全局默认 strict**）；单卡 S0–S10，只 bump 一次 MINOR | ✅ 完成（2026-11-28：S0–S10、I1 常量键折叠、I2 接口值下标、S8b 收尾均已交付；E-V3-9b 条件通过、SH-123 保留；`v1.2.0` 未打 tag，由所有者手工执行） | v1.2.0 | [卡](phases/v1-PH-2/card.md) · [提案](proposals/typed-lowered-ir.md) · [D-026](decisions/D-026.md) · [需求池](planning/requirements-pool.md) · [容量清单](planning/capacity-limits.md) · [狗粮化](planning/dogfooding.md) · [TEST-27](../issues/testing/test27-feature-examples-pointer-free.md) |
-| `v1-PH-3` | v1.3：Q-7 发射器拼写表迁入 `LModulePlan`（架构债；逐字节不变） | ⬜ 规划中（未开卡；待 v1.2.0 tag） | v1.3.0（拟） | [卡](phases/v1-PH-3/card.md) · [D-033](decisions/D-033.md) · [Q-7](phases/v1-PH-2/s10-closeout.md) |
+| `v1-PH-3` | v1.3（**已取消**）：Q-7 发射器拼写表迁入 `LModulePlan`（架构债；逐字节不变） | ⛔ 已取消（2026-12-02，所有者）：v1.3 无新语言特性、不发布；Q-7 并入 hotfix `v1.2.7` | —（不发布 v1.3） | [卡](phases/v1-PH-3/card.md) · [D-033](decisions/D-033.md) · [Q-7](phases/v1-PH-2/s10-closeout.md) |
 | `HW-1` | **真板 pilot**（REQ-HW-020：真实板卡 + 厂商 HAL + RTOS；含 [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) DMA 真实搬运） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [需求](planning/hardware-readiness-requirements.md) · [TEST-22](../issues/testing/test22-dma-real-transfer-hardware-gated.md) |
 | `HW-2` | **第二厂商真板**（nRF52840 / RP2040 的烧录、调试与电气验证） | ⬜ 外部依赖（无硬件，不阻塞开发） | — | [v0-PH-67 卡](phases/v0-PH-67/card.md) · [TEST-21](../issues/testing/test21-baremetal-renode-stm32f4.md) |
 
@@ -197,17 +197,25 @@
 v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与 phase 号的偏移问题见
 [post-58-plan.md](planning/post-58-plan.md) §8，待裁定。
 
-## 补丁版本序列（v1.2.x）
+## 补丁版本序列（v1.2.x hotfix）
 
-`v1.2.0` 之后按“一次 fix 一个 PATCH”推进（[AGENTS §6.7](../AGENTS.md) V-3）；下表只登记已定的补丁内容与归属，版本号在对应修复提交内移动，不提前单独 bump。
+**v1.3 已取消（2026-12-02）**：该版没有新语言特性；原排在 v1.3 与 v1.3 前的任务全部转为 hotfix，按下表进 `v1.2.x`。仍按“一次 fix 一个 PATCH”推进（[AGENTS §6.7](../AGENTS.md) V-3），版本号在对应修复提交内移动，不提前单独 bump；不占 MINOR / phase。
 
-| 补丁版 | 内容 | 归属 / 依据 | 状态 |
-| --- | --- | --- | --- |
-| `v1.2.1` | SEC-27 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余的接受/关闭结论 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | ⬜ 规划中 |
-| `v1.2.2` | arena 内存优化：首次固定容量改为按小输入基线按需扩张 | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17）；**前置：评审方给出小输入基线** | ⬜ 规划中（依赖基线） |
-| `v1.2.3` | `perf-sec08` 阈值收紧到 10% | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-18） | ⬜ 规划中 |
+| 版本 | 内容 | 卡片 | 依赖 | 验收判据 |
+| --- | --- | --- | --- | --- |
+| `v1.2.1` | 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余逐项接受/关闭 | [SEC-27](../issues/security/sec27-security-residuals.md)（FR-11） | 无 | `check-all` 绿；TOCTOU/`$top` 探针通过；残余清单每项有接受/关闭结论，无未分类项 |
+| `v1.2.2` | arena 首次容量按小输入基线扩张 | [SH-129](../issues/selfhost/sh129-arena-initial-capacity.md)（FR-17） | 评审方小输入基线 | 小输入峰值 RSS 下降；50k `ct check` 不劣化；`check-seed` 两轮；生成 C 逐字节不变 |
+| `v1.2.3` | `perf-sec08` 倍率阈值 `2.5×` → `2.2×`（线性 2× 上浮 10%） | [TEST-29](../issues/testing/test29-perf-sec08-threshold.md)（FR-18） | 本地 ≥10 轮 + CI 基线分布 | 收紧后连续多轮绿；5s 绝对预算与 tail 断言不变；不得放宽凑绿 |
+| `v1.2.4` | FR-03 安全硬门禁：去掉 `|| true`、`perf-sec08` 接 nightly、`test/errors` 驱动或删除 | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-03） | 无 | 安全探针失败时 `check-all` 非 0；nightly 有 `perf-sec08` 调用点；`test/errors` 有驱动或不存在 |
+| `v1.2.5` | 文档/台账/码表漂移收口（码表计数、状态源、README、重复代码块） | [DOC-117](../issues/docs/doc117-full-review-doc-ledger-drift.md)（FR-06/07/10/14/16/20/21/23/24） | 无 | `check-docs` OK；码表与 `Diag` 码集合/计数一致；`lang-21/24/37` 单一状态源；README 计数与实测一致 |
+| `v1.2.6` | dist 许可与清单统一（FR-22） | [PKG-17](../issues/packages/pkg17-full-review-release-chain.md)（FR-22） | `v1.2.0` tag、dist 构建 | dist 含 `LICENSE` + `LICENSE.EXCEPTION`；`docs/dist.md` 条目数与 `check-dist-install.sh` 一致；安装冒烟绿或明确 skip |
+| `v1.2.7` | Q-7：ABI 头 / ADT 生命周期 / map prologue 拼写表迁入 `LModulePlan` | [v1-PH-3 卡](phases/v1-PH-3/card.md) · [D-033](decisions/D-033.md) | D-033 accepted；`v1.2.0` tag | E3-1…E3-5：生成 C 逐字节不变；三条路径零 `Symbols` 读取；goldens 25/25；`check-seed` 两轮；`check-all` 8 门 |
+| `v1.2.8` | 巨型函数拆分 + LIR/emitter 镜像谓词 | [SH-127](../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md)（FR-01/02） | `v1.2.7`；SH-126 D0–B2 预备 | `parse_postfix` ≤400 行；`--emit-c` 逐字节不变；三个谓词有 AST/LIR 对拍；`check-all`/`check-seed` 绿 |
+| `v1.2.9` | 前后端分层 + 容量表硬边界 | [SH-128](../issues/selfhost/sh128-full-review-layering-capacity.md)（FR-12/13） | `v1.2.8` | >256 模块 / >64 出边给诊断而非静默截断；分层方向清单入文档；`check-all`/`check-seed` 绿；生成 C 不变 |
+| `v1.2.10` | 大单元拆分收口 + 源码狗粮化 | [SH-126](../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) · [REQ-DOGFOOD-1](planning/requirements-pool.md) | SH-126 D0–B2、`v1.2.8`、`v1.2.9` | D0–B4 每批 J1–J8 全绿；S10 范式换血、S11 狗粮指标只升不降；用户语料 goldens 25/25；`check-seed` 两轮 |
+| `v1.2.11` | conformance / golden / TSan 补强 | [TEST-28](../issues/testing/test28-full-review-gates-conformance-goldens.md)（FR-08/09/19） | `v1.2.4` | 静态 golden 扩大；365 负例至少断言诊断码；TSan 夹具补充；`test/gates` 5 负例全部进 CI |
 
-> 三个补丁版都不占 MINOR / phase：安装器加固、arena 与性能阈值都属于 fix，不新开 phase，也不改 v1.3 主序列。
+> 顺序约束：安全与文档类（v1.2.1–v1.2.6）可并行准备；架构列车固定 `v1.2.7 → v1.2.8 → v1.2.9 → v1.2.10`（Q-7 先做，SH-126 的 B3/B4 让位于 SH-127/SH-128 之后）；`TEST-28(b)` 在 v1.2.11 收口。
 
 ## 未排期（治理项）
 

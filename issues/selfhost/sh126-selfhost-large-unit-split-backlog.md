@@ -6,8 +6,8 @@
 | 定性 | 架构债 / 可维护性（不是用户可见特性） |
 | 严重度 | Medium（影响改动成本与冲突面；不影响正确性） |
 | 锚点 | 2026-11-30（报告 [selfhost 大文件梳理](../../docs/reviews/2026-11-30-selfhost-large-files-review.md)，REVIEW；评估 [报告评估](../../docs/reviews/2026-11-30-selfhost-large-files-review-eval.md)） |
-| 状态 | deferred |
-| 窗口 | **v1.3 阶段**（所有者 2026-11-30：“方案具体实施以及排期是在 v1.3 阶段”）；v1.2 不收本卡。`v1-PH-3` 当前只含 Q-7，需所有者裁定“扩项到 v1-PH-3 或同版本另立卡”；**Q-7 先做**（同改 Emitter 且要求逐字节不变） |
+| 状态 | **open** |
+| 窗口 | **v1.2.10**（所有者 2026-12-02 取消 v1.3，全部转 hotfix）；**Q-7 先做**（v1.2.7，同改 Emitter 且要求逐字节不变）；内部顺序 D0–B4，B3/B4 让位于 SH-127（v1.2.8）/ SH-128（v1.2.9）之后 |
 | 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
 | 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量）；**范式口径以 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) 为准**（拆进去的代码必须换用 Ct 独有能力，判据 S10/S11） |
 | 关联 | [SH-94](sh94-giant-units-duplicate-constants.md)（Expr/Stmt/Emitter 第一轮拆分，`verified`）、[sh94-m1-core-layout](../../docs/design/sh94-m1-core-layout.md)、[Windows 支持评估](../../docs/reviews/2026-11-30-windows-support-assessment.md) |
@@ -47,7 +47,7 @@ SH-94 在 v1.2.0 S1a-1 已把 `sh94-m1-core-layout §4` 的 **A1–A7 / B1–B5 
 
 | 批次 | 内容 | 串行估计 | 前置 |
 | --- | --- | ---: | --- |
-| **D0** | 只产设计：`Lower` 数据模型（`HoistSlot`/`OwnLocal`/`ClosureBinding` + `LowerSession`）与 `Pkg` 去 trait 成本原型；均在 `/tmp` 对拍 | 1–2 周 | v1.3 开工前 |
+| **D0** | 只产设计：`Lower` 数据模型（`HoistSlot`/`OwnLocal`/`ClosureBinding` + `LowerSession`）与 `Pkg` 去 trait 成本原型；均在 `/tmp` 对拍 | 1–2 周 | v1.2.8 预备（与 Q-7 并行） |
 | **B0** | `TModule`（1,291，0 impl）+ `LModule`（1,278，0 impl）纯声明搬移 | 1–1.5 周 | D0 通过 |
 | **B1** | `Pkg`：去命名空间 trait + `PkgGit` / `PkgLock` / `PkgStore` / `PkgInstall` / `PkgMeta`（`PkgIndex` 已独立）+ `VcsOps`/`FsOps` 策略 | 3–4 周 | 与 Windows 包管理同批 |
 | **B2** | `Diag`（码表 C 透传 + store）、`ParseSupport`（std 表 + 私有逻辑）、`Driver`（Command + 组合根）、`TypeCheck`（推断/重写/规则表） | 4–6 周 | B0 |

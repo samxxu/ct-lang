@@ -15,9 +15,9 @@
 
 | ID | 级别 | 裁定 | 理由摘要 | 处置 |
 | --- | --- | --- | --- | --- |
-| FR-01 | P1 | **认可** | `parse_postfix` 约 1658 行、`parse_primary` 1509、`build_main` 1299；24/72 文件 >1000 行，回归面确实过大 | [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md)，v1.3 前，`parse_postfix` 先拆 |
+| FR-01 | P1 | **认可** | `parse_postfix` 约 1658 行、`parse_primary` 1509、`build_main` 1299；24/72 文件 >1000 行，回归面确实过大 | [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md)，**v1.2.8**，`parse_postfix` 先拆 |
 | FR-02 | P1 | **认可** | LIR 6 处“必须与 emitter 的 `sb_*` 一致”的镜像谓词；无对拍时会语义漂移 | 并入 [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md)：抽共享谓词或加 AST/LIR 对拍 |
-| FR-03 | P1 | **认可（分项）** | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md)；安全硬门禁 v1.2.x；`test/errors` 恢复/删除需拍板 |
+| FR-03 | P1 | **认可（分项）** | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md)；安全硬门禁 **v1.2.4**；`test/errors` 驱动或删除 |
 | FR-04 | P2 | **部分认可（已完成）** | 默认 `ref=v1.1.0` 确实陈旧；`v1.2.0` tag 已打并推送，默认值可安全升级 | [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md)；tag、默认 ref 与版本一致性门禁已完成（PKG-17 §5） |
 | FR-05 | P2 | **部分认可（已完成）** | `timeout-minutes` 缺失成立；两个 `if: false` 的注释写明“等包重新打 tag”，是有意暂停，不是单纯空转 | [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md)；超时与两个 job 恢复已完成（PKG-17 §5） |
 | FR-06 | P2 | **认可** | 正文 57/48 与实测 60 行不符；`E-PARSE-020` 一码两义；`E-LOWER-002` 标 retired 仍被引用 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；计数与 `999` 措辞已改，拆码/删 retired 另做 |
@@ -26,8 +26,8 @@
 | FR-09 | P2 | **认可** | 静态 golden 25 个、365 个裸负例只断言非 0 + 定位；负向断言确实偏弱 | [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) |
 | FR-10 | P2 | **认可** | `patterns.en.md` 缺“接口值是借用视图”警告，且中文有英文无；README 导航/计数也有漂移 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；英文警告已补，其余计数入卡 |
 | FR-11 | P2 | **认可（按 A 拍板）** | 8 项残余均在 SEC 卡内有记录，且集中在安装器 TOCTOU、`$top` 链接、跨进程同名等 | [SEC-27](../../issues/security/sec27-security-residuals.md)；SEC-27 整体落 **v1.2.1** 热修窗口；其余残余在同卡记录接受/关闭结论 |
-| FR-12 | P2 | **认可** | frontend→backend 40 处（32 个 parse 单元依赖 `Memory`）、backend→frontend 178 处、70 个文件级 static 单例 | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；v1.3 |
-| FR-13 | P2 | **认可** | `g_cycle_adj[256][64]` 超限静默截断会漏检循环依赖；`own_*[4096]` 超限直接 fail | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；至少超限告警，动态化 v1.3 |
+| FR-12 | P2 | **认可** | frontend→backend 40 处（32 个 parse 单元依赖 `Memory`）、backend→frontend 178 处、70 个文件级 static 单例 | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；**v1.2.9** |
+| FR-13 | P2 | **认可** | `g_cycle_adj[256][64]` 超限静默截断会漏检循环依赖；`own_*[4096]` 超限直接 fail | [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md)；至少超限告警，动态化后续 hotfix |
 | FR-14 | P3 | **认可** | 文档称各域 `999` 兜底，实际只有 `E-PARSE-999` | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md)；措辞已改为“仅 PARSE 实装” |
 | FR-15 | P3 | **认可（改判：文档项）** | 评审方已补生成 C 证据：`bool` 透传是规范 §4.23 的既定设计，不是实现缺陷；真正问题是示例缺 `--c-boundary=allow` 说明 | 不立案；已在 `language-spec` §4.23 注明（`531428e3` / `db7190a0`） |
 | FR-16 | P3 | **认可** | 多处注释仍写 `MAX_FUNCS` 512，实际已动态增长到 `CAP_LIMIT=65536` | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) |
@@ -55,27 +55,34 @@
 
 | 卡 | 覆盖 | 优先级 | 窗口 |
 | --- | --- | --- | --- |
-| [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md) | FR-01、FR-02 | P1 | v1.3 前 |
-| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-03、FR-08、FR-09、FR-19 | P1/P2 | v1.2.x + v1.3 |
+| [SH-127](../../issues/selfhost/sh127-full-review-giant-functions-lir-mirror.md) | FR-01、FR-02 | P1 | **v1.2.8** |
+| [TEST-28](../../issues/testing/test28-full-review-gates-conformance-goldens.md) | FR-03、FR-08、FR-09、FR-19 | P1/P2 | **v1.2.4**（FR-03）/ **v1.2.11**（FR-08/09/19） |
 | [TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) | FR-18 | P3 | **v1.2.3** |
-| [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md) | FR-04、FR-05、FR-22 | P2 | v1.2.x / v1.3 |
-| [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) | FR-06、FR-07、FR-10、FR-14、FR-16、FR-20、FR-21、FR-23、FR-24 | P2/P3 | v1.2.x |
-| [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md) | FR-12、FR-13；FR-15 待证 | P2 | v1.3 |
+| [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md) | FR-04、FR-05、FR-22 | P2 | **v1.2.6**（FR-22；其余已完成） |
+| [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) | FR-06、FR-07、FR-10、FR-14、FR-16、FR-20、FR-21、FR-23、FR-24 | P2/P3 | **v1.2.5** |
+| [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md) | FR-12、FR-13；FR-15 待证 | P2 | **v1.2.9** |
 | [SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md) | FR-17 | P3 | **v1.2.2** |
-| [SEC-27](../../issues/security/sec27-security-residuals.md) | FR-11 | P2 | **v1.2.1**（安装器）/ v1.3（其余） |
+| [SEC-27](../../issues/security/sec27-security-residuals.md) | FR-11 | P2 | **v1.2.1** |
 
-FR-15 为文档项、FR-25 为接受现状，均不立案，理由见 §1。
+> 不在 FR 编号内的 hotfix：Q-7 / [v1-PH-3](../phases/v1-PH-3/card.md)（**v1.2.7**）、
+> [SH-126](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md) + REQ-DOGFOOD-1（**v1.2.10**）。
+> FR-15 为文档项、FR-25 为接受现状，均不立案，理由见 §1。
 
 ## 4. 排期
 
 | 批次 | 内容 | 依赖/出口 |
 | --- | --- | --- |
-| **v1.2.1** | SEC-27 安全残余收口：安装器 TOCTOU / `$top` 修复 + 其余残余的接受/关闭结论（FR-11） | 作为 fix 提交，不依赖 tag |
-| **v1.2.2** | arena 首次容量按小输入基线扩张（SH-129，FR-17） | 前置：评审方小输入基线 |
-| **v1.2.3** | `perf-sec08` 阈值收紧到 10%（TEST-29，FR-18） | 先评估随机红风险与基线；收紧后当前 1.72–1.97× 仍应绿 |
-| v1.2.x 热修 | FR-03 安全硬门禁；FR-06/07/10/14/16/20/21/23/24 文档收口；FR-04 版本一致性门禁 | 不依赖 tag；门禁全绿即合 |
-| v1.3 前 | FR-01/02（SH-127）；FR-05 超时与 FR-22 dist LICENSE（PKG-17） | SH-127 先 `parse_postfix` |
-| v1.3 | FR-12/13（SH-128）；FR-08/09/19（TEST-28） | 与 v1-PH-3、SH-126 合并列车协调 |
+| **v1.2.1** | SEC-27 安全残余收口（FR-11） | 无；fix 提交 |
+| **v1.2.2** | arena 首次容量（SH-129，FR-17） | 评审方小输入基线 |
+| **v1.2.3** | `perf-sec08` 阈值 2.5×→2.2×（TEST-29，FR-18） | 本地 ≥10 轮 + CI 基线分布 |
+| **v1.2.4** | FR-03 安全硬门禁（TEST-28） | 无；建议在 v1.2.3 后 |
+| **v1.2.5** | 文档/台账/码表漂移（DOC-117） | 无 |
+| **v1.2.6** | dist 许可与清单（PKG-17，FR-22） | `v1.2.0` tag、dist 构建 |
+| **v1.2.7** | Q-7 拼写表迁入 `LModulePlan`（v1-PH-3） | D-033 accepted |
+| **v1.2.8** | 巨函数 + LIR 镜像谓词（SH-127，FR-01/02） | v1.2.7；SH-126 D0–B2 预备 |
+| **v1.2.9** | 分层 + 容量硬边界（SH-128，FR-12/13） | v1.2.8 |
+| **v1.2.10** | SH-126 大单元拆分 + REQ-DOGFOOD-1 | SH-126 D0–B2、v1.2.8、v1.2.9 |
+| **v1.2.11** | conformance/golden/TSan（TEST-28，FR-08/09/19） | v1.2.4 |
 
 ## 5. 不认可 / 需要拍板的点
 

@@ -6,7 +6,7 @@
 | 定性 | 门禁阈值收紧 |
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（v1.2.3）** |
-| 状态 | **open**（先评估随机红风险与基线，再改数） |
+| 状态 | **open** |
 | 窗口 | **v1.2.3**（所有者 2026-12-02 定） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-18；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [perf-sec08.sh](../../test/security/perf-sec08.sh) |

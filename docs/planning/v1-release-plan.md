@@ -12,11 +12,12 @@
 > `ct-linux-x64.tar.gz` + `.sha256` 已上传 GitHub release；收口证据见
 > [v1-PH-0 §6](../phases/v1-PH-0/card.md)；新 MAJOR 签字见 D-027。
 
-## 0.1 v1.3（Q-7，2026-11-29 追加）
+## 0.1 v1.3（已取消，2026-12-02）
 
-`v1-PH-3` 只承接 Q-7：把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`。
-它是架构债，不改用户语法/ABI/诊断；唯一成功判据是生成 C 逐字节不变。前置 `v1.2.0` tag。
-见 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [D-033](../decisions/D-033.md)。
+**v1.3 不发布**：该版没有新语言特性，原 v1.3 与 v1.3 前的任务全部转为 `v1.2.x` hotfix。
+Q-7（把 ABI 头、ADT 生命周期、map prologue 的拼写文本迁入 `LModulePlan`）并入 hotfix
+**v1.2.7**，内容与判据不变：架构债，不改用户语法/ABI/诊断，生成 C 逐字节不变。
+见 [v1-PH-3 卡](../phases/v1-PH-3/card.md) · [D-033](../decisions/D-033.md) · [roadmap](../roadmap.md)。
 
 ## 0. 一句话
 
