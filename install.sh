@@ -253,11 +253,27 @@ payload="$top_phys/libexec/ct"
 # leaves: with `$top/share -> victim`, `rm -rf "$share"` and the copy below land
 # inside the victim. SEC-24/F19b: these checks are all before the first
 # `rm -rf`. (SEC-27: `$top` itself is resolved above, not refused.)
+own_ctc_alias() {
+    # SEC-27: the previous installer leaves `ctc -> ct` as a relative
+    # same-directory alias. That is the one pre-existing leaf link an upgrade
+    # may replace (via `rm -f` + `ln -sf`, never by writing through it);
+    # anything else -- absolute, nested or pointing outside -- stays refused.
+    [ -L "$1" ] || return 1
+    [ "$(basename "$1")" = ctc ] || return 1
+    target=$(readlink "$1") || return 1
+    [ "$target" = ct ] || [ "$target" = ./ct ]
+}
 for p in "$prefix/ct" "$prefix/ctc" \
          "$top_phys/share" "$top_phys/share/ct" "$top_phys/share/ct/lib" \
-         "$top_phys/libexec" "$payload" "$payload/ct"; do
+         "$top_phys/libexec" "$payload" "$payload/ct" "$payload/ctc"; do
     if [ -L "$p" ]; then
-        die "refusing to install over the symbolic link '$p'"
+        case $p in
+            "$prefix/ctc"|"$payload/ctc")
+                own_ctc_alias "$p" \
+                    || die "refusing to install over the symbolic link '$p' (only a ctc -> ct alias may be replaced)" ;;
+            *)
+                die "refusing to install over the symbolic link '$p'" ;;
+        esac
     fi
 done
 
