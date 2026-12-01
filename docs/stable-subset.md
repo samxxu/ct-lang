@@ -41,6 +41,7 @@
 | 切片 `T[]` 的拼写、位置白名单与边界行为 | 已冻结 | 同上 | v1.1.0 起 | spec §4.69；[SH-108](../issues/selfhost/sh108-p87-dogfood-t-a-fp.md) |
 | `ref` / `out` 参数语义与 `out` 定值分析 | 已冻结 | 同上；逃逸契约已写入 spec §4.68（J-4b） | v1.1.0 起 | spec §4.68；D-011 J-4b |
 | ADT 与 `match` 的形态（泛型 ADT 自 S6 起支持；or 模式自 S5 起；泛型 C enum 仍不支持）；ADT/变体/负载计数从初始值倍增到形式上限 `CAP_LIMIT`=65536，不再有 64/96/8 语义上限（S1a-0 C3/C4） | 已冻结 | 同上 | v1.1.0 起（泛型 ADT：v1.2.0 起） | spec §4.73、§7 |
+| ADT 模式扩展：字面量模式（整数 / 字符）、or 模式、守卫、泛型 ADT 负载（S4 / S5 / S6；字符串字面量与指针负载模式不做） | 已冻结 | REQ + ADR；只允许兼容性修复，新增模式形态须另立 ADR | v1.2.0 起 | spec §4.73；[adt-patterns](design/adt-patterns.md) |
 | 泛型元数（struct / trait 的类型参数个数）：初始 2、倍增到形式上限 `CAP_LIMIT`=65536，不再有“最多两个”语义上限（S1a-0 C3/C4） | 已冻结 | 同上 | v1.1.0 起 | spec §7、§4.51、§4.55 |
 | `Box<T>` / `new` 的语义与规范拼写 | 已冻结 | REQ + ADR；`box<T>` 别名已于 v1.1.0 删除（硬错） | v1.1.0 起 | spec §4.71；[D-016](decisions/D-016.md)；LANG-24 |
 | 用户类型下标协议：`get` / `set` 按方法名 + 参数个数 + 实参静态类型匹配；读写与 `+=` / `++` / `&x[k]` 二值化 | 已冻结 | REQ + ADR；破坏性改动 MINOR + 一个 MINOR 回退 | v1.2.0 起 | spec §4.64；[D-028](decisions/D-028.md) |
@@ -57,6 +58,7 @@
 | `lib/core` 目录与 `namespace core` 布局 | 已冻结 | REQ + ADR；根拼写兼容窗已关闭 | v1.2.0 起 | spec §4.51.1；[DOC-87](../issues/docs/doc-87-lib-core-rename.md) |
 | 泄漏策略 `leaks = warn 或 error` 与 `c-boundary = allow 或 strict` 的键名（S9 起默认 strict，显式 allow 仍可用） | 已冻结 | REQ + ADR；默认值不得回退 | v1.2.0 起 | spec §4.72、§4.66；D-012；S9 |
 | `std` 包导入名与单元命名（`std::str::CharStr` 等） | 冻结中 | 包维护者 + 索引记录；std 0.20.0 起无旧名别名（[D-025](decisions/D-025.md)） | 已随 PKG-22 发布 | spec §4.51.1、§4.70；[PKG-22](../issues/packages/pkg-22-std-str-charstr-rename.md) |
+| UTF-16 类型对 `U16String` / `U16Str`：`core::utf16` 规范名、仅显式工厂、自有 8 字节头、无 `ct_str_*` 基座 | 冻结中 | REQ + ADR 或 battle（涉及所有权/布局必须 ADR） | v1.2.0 起；根拼写与旧别名清理窗口关闭后收敛 | spec §4.70；[lib/core](../lib/core/README.md)；[Phase 80](../battle/phase80-retain-scope-1/verdict.md) |
 | 内建 trait（`Drop` / `Handback`）的可见声明显性化 | 已冻结 | REQ + ADR；不得引入 vtable/vptr | v1.2.0 起 | spec §4.56、§4.40；[LANG-23](../issues/lang/lang-23-builtin-trait-declarations.md) |
 | 非 immortal `Str` 视图存入容器的 lint（warn 级） | 已冻结 | REQ + ADR；先 warn，不升硬错；v1.1 已实现（compile/build warning，`ct check` error） | v1.2.0 起 | spec §4.70；[LANG-22](../issues/lang/lang-22-nonimmortal-view-store-lint.md) |
 | 编译器内部分层：ct-ast 安装入口 + `bootstrap/ct-ast` 冻结 seed（L0/L1/L2 已于 SH-119 退役，仅附录追溯） | 1.0 前可改 | REQ 开 issue；语义不变的不需 ADR | 已收口（SH-119，v1.2.0） | spec §1.1、附录 A；[v1 路线](planning/v1-release-plan.md) §2 |

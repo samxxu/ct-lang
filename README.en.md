@@ -358,8 +358,10 @@ to export a C ABI static library use `ct build --lib`.
   package `CharStr`, with core shadowing plus a warning during migration.
 - **Stability tiers**: since v1.0 the C core, trait semantics, generated-C naming contract, ABI,
   diagnostics format and CLI subcommands are frozen; among v1.2 additions, constant-key folding,
-  interface-value subscript, functor sugar, `print` / `println` and the default `strict` C boundary
-  are frozen; the rest follows the three tiers of [stable-subset（中文）](docs/stable-subset.md).
+  interface-value subscript, functor sugar, `print` / `println`, the default `strict` C boundary and
+  the ADT pattern extensions (literal / guard / generic ADT) are frozen; the UTF-16 pair (`U16String` /
+  `U16Str`) is still freezing; the rest follows the three tiers of
+  [stable-subset（中文）](docs/stable-subset.md).
 
 ## 9. Build, test, contribute
 

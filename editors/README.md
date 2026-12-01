@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT; see ../LICENSE.EXCEPTION -->
+
 # 编辑器插件已迁出
 
 VS Code 插件（语法高亮、snippets、跳转索引）已迁至独立仓库：

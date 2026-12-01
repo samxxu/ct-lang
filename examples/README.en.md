@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT; see ../LICENSE.EXCEPTION -->
+
 # examples — sample index
 
 > English · [中文](README.md)

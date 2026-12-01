@@ -328,8 +328,9 @@ int main(void)
   `std::str::String` → `std::str::CharStr`（std 0.20）→ `core::CharStr`（v1.2 起零 import）；
   std 0.21 删除包内 `CharStr`，迁移期 core 遮蔽并 warn。
 - **稳定性分档**：v1.0 起 C 核心、trait 语义、生成 C 命名契约、ABI、诊断格式与 CLI 子命令已冻结；
-  v1.2 新增面中，常量键折叠、接口值下标、函子签名糖、`print` / `println` 与 C 边界默认 `strict`
-  已冻结；其余按 [stable-subset](docs/stable-subset.md) 的三档授权。
+  v1.2 新增面中，常量键折叠、接口值下标、函子签名糖、`print` / `println`、C 边界默认 `strict`
+  与 ADT 模式扩展（字面量 / 守卫 / 泛型 ADT）已冻结；UTF-16 类型对（`U16String` / `U16Str`）
+  仍在冻结中，其余按 [stable-subset](docs/stable-subset.md) 的三档授权。
 
 ## 9. 构建、测试与贡献
 
