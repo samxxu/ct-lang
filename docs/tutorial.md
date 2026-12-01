@@ -34,18 +34,18 @@
 - [8. 内存：Drop、delete、own、泄漏告警](#8-内存dropdeleteown泄漏告警)
 - [9. map 与 bindings：把 trait 绑到已有的 C 库](#9-map-与-bindings把-trait-绑到已有的-c-库)
 - [核心范式：字符串起手 → 工厂藏构建 → 对象方法链](#核心范式字符串起手--工厂藏构建--对象方法链)
-- [10. 标准库：std](#10-标准库std)
+- [10. 内置层、std 包与语言特性专题](#10-内置层std-包与语言特性专题)
 - [11. 命令行速查](#11-命令行速查)
 - [12. 会踩的坑](#12-会踩的坑)
 - [13. 链中物化 $name（Phase 76，v0.76.0 起可用）](#13-链中物化-namephase-76v0760-起可用)
-- [14. 可选链（Phase 53，v0.53.0 起可用）](#14-可选链---phase-53v0530-起可用)
+- [14. 可选链 `?.` / `?[`（Phase 53，v0.53.0 起可用）](#14-可选链---phase-53v0530-起可用)
 - [15. ref / out 参数（Phase 78，v0.78.0 起可用）](#15-ref--out-参数phase-78v0780-起可用)
 - [16. 可选的类型检查：`ct check --types`（Phase 32）](#16-可选的类型检查ct-check---typesphase-32)
 - [17. Box<T> 与 new（Phase 81，v0.81.0 起可用）](#17-box-与-newphase-81v0810-起可用)
 - [18. 最小 ADT 与 match（Phase 84，v0.84.0 起可用）](#18-最小-adt-与-matchphase-84v0840-起可用)
 - [19. 词法边界：长名字、长字符串与相邻字面量](#19-词法边界长名字长字符串与相邻字面量v0-ph-86v1-ph-2-s1a-0-c2o-起按需)
-- [20. 解析器/检查器的判别式：先切片，再换 match](#20-解析器检查器的判别式先切片再换-matchv0-ph-87v0870)
-- [21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮](#21-发射器切片与自举不动点日常-2-轮tag-前-3-轮v0-ph-88v0880)
+- [20. 解析器/检查器的判别式：先切片，再换 match（已迁 selfhost/README）](#20-解析器检查器的判别式先切片再换-matchv0-ph-87v0870)
+- [21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（已迁 selfhost/README）](#21-发射器切片与自举不动点日常-2-轮tag-前-3-轮v0-ph-88v0880)
 - [22. String / Str：拥有还是借用（Phase 80，v0.80.0 起可用）](#22-string--str拥有还是借用phase-80v0800-起可用)
 - [23. 切片：长度跟着指针走（Phase 79，v0.79.0 起可用）](#23-切片-t长度跟着指针走phase-79v0790-起可用)
 - [24. 下一步](#24-下一步)
@@ -76,7 +76,7 @@ ctc -v           # ctc v<版本>       （兼容别名，同一个二进制）
 | 装指定版本 | `install.sh --version <tag>`（默认装 `main`；`<tag>` 形如 `v<major>.<minor>.<patch>`，以 release 页为准） |
 | 从本地 clone 装（离线） | `CT_SOURCE_DIR=. sh install.sh` |
 | 换编译器 | `CC=gcc sh install.sh` |
-| 只想试一下，不安装 | `gcc -Wall -Wextra -std=c99 selfhost/l0/ctc.c -o ctc`（L0 只支持单文件核心语法） |
+| 只想临时试一下 | `CT_SOURCE_DIR=. sh install.sh --prefix /tmp/ct-try/bin`（装进临时前缀，删 `/tmp/ct-try` 即清理） |
 
 `install.sh` 是本仓库**唯一**的安装脚本：没有 Makefile、没有第三方依赖、不进编译路径。
 GCC ≥ 8 用户不必手工加 `-Wno-format-truncation`，脚本会自己探测。
@@ -147,6 +147,8 @@ Hello Jerry, I'm Tom
 3. **`impl` 必须实现 trait 的每一个方法**，少一个就编译期报错。
 4. **`name` 用 `String` 而不是 `char *`**：字符串字段要拥有数据；只借用时写 `Str`（§22）。
    打印走 `print()` / `println()`，不再把字段塞给 `printf("%s")`。
+
+`String` / `Str` 的取舍与 `print()` / `println()` 的完整规则在第 22 章；这里先按示例用即可。
 
 ### 1.1 最小样例：接口值与 `String`
 
@@ -877,7 +879,7 @@ ct build examples/48_string_steps/src/main.ct -o /tmp/text48
 `impl for undefined struct 'char'`）；方法只来自被导入的 `.m.ct` 映射单元，
 没有导入就不存在，调用会报 `no method 'get' for type 'char *'`。
 
-## 10. 标准库：`std`
+## 10. 内置层、`std` 包与语言特性专题
 
 `std` 是独立的 **ct-pkg 包**（发布方 `ct`，包名 `std`，namespace 仍是 `std::<mod>`），不随本仓库
 发布，也不在 `ct` 二进制里；`ct get` 把它写进共享 store 并写 v2 `ct.lock`，`ct build` 自动从 lock
@@ -893,7 +895,7 @@ ct build main.ct -o main
 把来源写成 `url@<包版本>`，tag 单列；旧工程的 `std/std` 锁由 `ct update` 自动迁移。
 
 模块清单、入口 `import` 与完整 API 入口见 [std-catalog](std-catalog.md)；`Vec<T>` / `Map<K,V>` 是
-编译器内置层，不在包里，也不需要 import。本节只讲 `std` 的用法与坑，不重复模块清单。
+编译器内置层，不在包里，也不需要 import。
 
 namespace 固定为 `std::<mod>`，调用只有一种形态：方法。宿主是 C 已有类型的模块（`str` / `fs` /
 `utf8`）用 `<Trait>.m.ct` + 同基名 `<Trait>.shim.h` 的静态映射；Ct 自有类型（`arena` / `test`）
@@ -1007,6 +1009,9 @@ buf.encode(233, 16);
 `std/<mod>/README.md`，路径是 `$CT_HOME/pkg/ct/std/<version>/<ns-root>/<mod>/README.md`；
 包内**不再有独立 `tutorial.md`**，各模块的用法示例已并入 README。本文不复制这些内容；
 模块与入口 import 的索引见 [std-catalog](std-catalog.md)。
+
+> **本章两部分**：10.1 起大多是**语言特性专题**（闭包、`loop`、`foreach`、泛型、错误出口、原子、
+> 闭包契约、函子），不是 `std` 的 API；只想了解包本身，读完本章开头（10.1 之前）即可。
 
 ### 10.1 闭包：把上下文带进回调
 
@@ -1929,6 +1934,31 @@ Result<long, char *> twice(int n)
 > **兼容期**：旧 v1 工程仍可能由 `ct install` 打印 `-I vendor/std ...`，并按 vendor 读取；那是 S7
 > 之前保留的兼容路径，新工程请用 `ct migrate` 升级（见 [package-guide §8](package-guide.md#8-v1-迁移ct-migrate)）。
 
+### 10.20 函子签名糖 `(A, B) => R`（v1.2 起可用）
+
+`(A, B) => R` 是 C 函数指针类型 `R (*)(A, B)` 的另一种拼写：同 ABI、同调用、零运行期成本。
+它只是**类型**，不是闭包值——与手写 `int (*)(int, int)` 双向可直接赋值。闭包规则不变：
+非捕获闭包只能在声明处直接绑定为该类型；捕获闭包仍是绑定，不能存储、返回或传递
+（[spec §4.77](language-spec.md)）。
+
+```ct
+typedef (int, int) => int Bin;
+
+static int add(int a, int b) { return a + b; }
+static int apply(Bin f, int a, int b) { return f(a, b); }
+
+int main(void) { printf("%d\n", apply(add, 2, 3)); return 0; }
+```
+
+```sh
+ct build bin.ct -o bin && ./bin
+# 5
+```
+
+- typedef、struct 字段、数组表与形参都能用这个拼写；表元素取出后可直接调用。
+- 完整样例：[examples/66_functor](../examples/66_functor)（样例运行输出 `5 9 42`）。
+- 规范：[spec §4.77](language-spec.md)。
+
 ## 11. 命令行速查
 
 | 命令 | 作用 |
@@ -1952,9 +1982,11 @@ Result<long, char *> twice(int n)
 | `ct install` | 离线校验 `ct.lock` 与 store，把各包的 `cflags` / `ldflags` 与 store 的 `-I` 拼成**一条**构建命令 |
 | `ct verify [--strict]` | 离线校验 store 与 v2 `ct.lock`；`--strict` 拒绝 `dir` 行与 v1 lock |
 | `ct migrate` | 离线把 v1 `vendor/` 树写进 store 并重写 v2 `ct.lock` |
+| `ct pkg check <dir>` | 只读 preflight：校验 `ct.pkg` 的 `name` / `publisher` / `version` / `ns-root` 四项；不是发布 API |
+| `ct index verify [<file>] [--json]` | 本地只读审计索引：逐行结构校验，不联网、不写 store/lock；退出码 `0` / `1` / `2` |
 | `ct -v` / `ct -h` | 版本 / 用法 |
 
-退出码：成功 `0`，语法或 I/O 错误 `1`。**源码诊断**（解析期与语义期）格式为 `文件:行:列: error: 描述`；
+退出码：成功 `0`，语法或 I/O 错误 `1`；`ct index verify` 另有 `2`（索引不可读或用法错误）。**源码诊断**（解析期与语义期）格式为 `文件:行:列: error: 描述`；
 语义类记录（调用点 arity / 实参类型 / trait 方法歧义 / impl 签名漂移）中，`ct build` 只把
 **impl 签名漂移**当硬错（退出 `1`、不写 `.c`），其余仍是 `warning:`；`ct compile` 全部保持 warning；
 `ct check` 把同一批记录升为 `error:` 并退出 `1`；
@@ -2399,6 +2431,10 @@ C enum 与 `switch` 的行为完全不变。
 
 ## 19. 词法边界：长名字、长字符串与相邻字面量（v0-PH-86；v1-PH-2 S1a-0 C2o 起按需）
 
+> **§20–§21 属编译器内部实现**（解析器判别式、发射器不动点），普通使用者可跳过；§19 讲的是
+> 用户可见的标识符 / 字面量长度上限，写超长名字或字面量时才需要。维护说明见
+> [selfhost/README](../selfhost/README.md)。
+
 词法器把 token 存成源缓冲的视图；单个标识符 / 字符串字面量按需容纳到形式文本上限
 `TEXT_LIMIT` = 65536 字节。旧的 159 字符标识符与 158 字节单字面量上限已退役：
 2000 字节的名字与字面量都能直接用。只有超过 65536 字节（资源保护上限）才报
@@ -2422,123 +2458,16 @@ int main(void)
 
 ## 20. 解析器/检查器的判别式：先切片，再换 `match`（v0-PH-87，v0.87.0）
 
-编译器自己要判断“这是哪种节点”。最直接的写法是 `switch (n->kind)`，但漏一个
-分支不会报错——它只会静默走进 `default`。v0-PH-84 的 `match` 能证明穷尽，但要求
-主语是 ADT；ct-ast 的节点池是 `int kind` 的扁平结构，且 **ct-ast 源码由 L2 引导
-编译**，L2 还不认识 ADT/`match`（见 `battle/p87-kind-match`）。所以 v0-PH-87 先做
-可验证的一步：把每种 kind 的分支体搬进具名函数，判别式只读一次 kind；切片与
-将来的 `match` 变体一一对应。
-
-下面这段是“换过去之后”的形状。v1-PH-0 的 seed cutover 后，ct-ast 自己已经
-这样写（对 `NodeKind` 视图做穷尽 `match`，见 language-spec §4.75）：
-
-```ct
-#include <stdio.h>
-
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Point(int x, int y),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Point(x, y) => { return x + y; }
-    }
-}
-
-int main(void)
-{
-    printf("%d\n", area(Shape.Circle(2)));
-    printf("%d\n", area(Shape.Rect(3, 4)));
-    printf("%d\n", area(Shape.Point(5, 6)));
-    return 0;
-}
-```
-
-输出：
-
-```text
-12
-12
-11
-```
-
-漏掉一支就是编译错，不会静默兜底：
-
-```ct
-match (s) {
-    Shape.Circle(r) => { return r; }
-}   // error: match does not cover variant 'Shape.Rect' (add the arm or write '_ => { … }')
-```
-
-为什么先切片：切片是纯函数边界移动，能立刻用“语料逐字节 + 345 条诊断逐字 +
-自举不动点”验收；等 v0-PH-88 把引导链搬开，再把每个 `tc_expr_*` / `ctype_*` 换成
-`Shape.Variant(binding) => { … }` 即可。误报情况见
-[v0-PH-87 dogfood 报告](design/p87_dogfood.md)。
+> 属编译器内部实现，正文已迁至
+> [selfhost/README](../selfhost/README.md#实现注记判别式切片与发射器不动点20--21)。
+> 一句话小结：把每种 kind 的分支体搬进具名函数、判别式只读一次 kind，漏一支就是编译错，
+> 不会静默兜底。
 
 ## 21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（v0-PH-88，v0.88.0）
 
-v0-PH-87 把解析器和检查器的 kind 判别切成一张函数表；v0-PH-88 对发射器做同一件事：
-`emit_node` / `emit_expr` / `emit_type_decl` / `emit_inline` / `emit_field`
-不再各自背一条 1000 行的 `if` 链，而是**读一次 kind、调用一个切片函数**。
-判别式只出现一次，新增 kind 忘了写切片时，探针会把它当“清单外的一支”报红。
-
-切片形状（示意，ct-ast 自己暂时还不能写 `match`，原因同 §20）：
-
-```ct
-#include <stdio.h>
-
-enum NodeKind {
-    Num(int v),
-    Add(int l, int r),
-    Mul(int l, int r),
-}
-
-int eval(NodeKind n)
-{
-    match (n) {
-        NodeKind.Num(v) => { return v; }
-        NodeKind.Add(l, r) => { return l + r; }
-        NodeKind.Mul(l, r) => { return l * r; }
-    }
-}
-
-int main(void)
-{
-    printf("%d\n", eval(NodeKind.Num(7)));
-    printf("%d\n", eval(NodeKind.Add(2, 3)));
-    printf("%d\n", eval(NodeKind.Mul(2, 4)));
-    return 0;
-}
-```
-
-输出：
-
-```text
-7
-5
-8
-```
-
-自举不动点也顺带升级成“轮数参数化”：**日常 2 轮**（第 1 轮发射、第 2 轮用
-编出的编译器重发，逐字节比较），**v1.0 tag 候选 3 轮**。轮数是唯一参数，
-`check-ast.sh` 里只有一个 `fixpoint_stage`、一次 `diff -r`：
-
-```console
-$ CT_FIXPOINT_ROUNDS=2 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
-fixpoint: 2 rounds byte-identical
-$ CT_FIXPOINT_ROUNDS=3 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
-fixpoint: 3 rounds byte-identical
-```
-
-为什么不是 `match`：ct-ast 源码由 L2 引导编译，L2 不实现 ADT/`match`，写进去会
-断链。切片与 `match` 的臂一一对应，等 v1.0 seed cutover（`v1-PH-0`）后机械替换；
-承接范围与判据见 [battle/p88-emit-match](../battle/p88-emit-match/verdict.md)。
-度量与 sharp edge 见 [p88_metrics](history/p88_metrics.md)。
+> 属编译器内部实现，正文已迁至
+> [selfhost/README](../selfhost/README.md#实现注记判别式切片与发射器不动点20--21)。
+> 一句话小结：发射器同样「读一次 kind、调一个切片函数」；自举不动点日常 2 轮、tag 前 3 轮。
 
 ## 22. `String` / `Str`：拥有还是借用（Phase 80，v0.80.0 起可用）
 
@@ -2664,6 +2593,38 @@ int main(void)
   在调用方。trait 与 impl 的 `...` 必须一致（D035-7），闭包不能进尾（D035-8）。
 - 规范：[spec §4.82](language-spec.md)（`.format()` / `print_to`）、[§4.83](language-spec.md)
   （方法变参）；裁定 [D-035](decisions/D-035.md)。
+
+### 22.3 UTF-16 类型对：`U16String` / `U16Str`（Phase 80，v0.80.0 起可用）
+
+UTF-8 的 `String` / `Str` 之外，内置层还有一对 UTF-16 句柄：`U16String` 拥有、`U16Str` 借用；
+规范名（v1.2 起）是 `core::utf16::U16String` / `core::utf16::U16Str`。UTF-16 值只从**显式工厂**
+产生，字面量不会隐式变成 UTF-16；跨编码只走工厂，例如 `U16String.from_utf8(Str)`。
+
+```ct
+int main(void)
+{
+    String s = "hi";
+    Str v = s.as_str();
+    U16String u = U16String.from_utf8(v);   // 显式跨编码
+    U16Str w = u.as_str();
+
+    printf("%d %d %d %d\n", s.len, v.len, u.len, w.len);
+    u.release();
+    s.release();
+    return 0;
+}
+```
+
+```sh
+ct build u16.ct -o u16 && ./u16
+# 2 2 2 2
+```
+
+- `U16String` / `U16Str` 共享 8 字节 `ct_str_hdr` 头、按 `uint16_t` 计载荷；code-unit 判定与视图由
+  `ct_u16_*` 提供，UTF-8 解码复用 `ct_str_seq_len` / `ct_str_decode`。
+- 完整样例：[examples/72_u16_strings](../examples/72_u16_strings)；API 见
+  [lib/core/README](../lib/core/README.md)。
+- 规范：[spec §4.70 的 UTF-16 段](language-spec.md)。
 
 ## 23. 切片 `T[]`：长度跟着指针走（Phase 79，v0.79.0 起可用）
 

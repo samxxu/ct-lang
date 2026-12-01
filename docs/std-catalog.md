@@ -80,7 +80,7 @@ $CT_HOME/pkg/ct/std/0.20.0/std/<mod>/README.md  # 方法全集、参数、返回
 ```
 
 `CT_HOME` 默认 `$HOME/.ct`。包内每个模块只有一份 `README.md`，**不再有独立 `tutorial.md`**；
-入门用法见 [tutorial §10](tutorial.md#10-标准库std)。
+入门用法见 [tutorial §10](tutorial.md#10-内置层std-包与语言特性专题)。
 
 ## 4. 边界
 

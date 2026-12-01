@@ -31,7 +31,7 @@
 | 消费 / 安装包 | `ct get` + `ct build` / `ct install` / `ct verify` / `ct update` / `ct migrate` | `ct` 二进制 | `ct get` 是包管理路径里唯一可能调用系统 `git` 的命令；编译器核不联网 |
 | 发布包 | `ct-pkg/index` 仓的 `tools/package.sh`（tag / release / 索引行） | 包仓 + 索引仓 CI | 需要 token；**不挂进 `ct`**，避免把写仓库凭据带进面向所有用户的二进制 |
 | 生成 / 刷新索引 | `ct-pkg/index` 仓的生成器与 CI | 索引仓 | 新包在首次有效 release 后进入索引；客户端不扫描组织 |
-| 只读 preflight | `ct pkg check <dir>`（原生检查，与 `package-check.sh` 的 PK-1/2/5/8 对齐） | `ct` 二进制 | 检查清单 / `ns-root` / `c-boundary` 等；**不是发布 API** |
+| 只读 preflight | `ct pkg check <dir>`（原生检查，与 `package-check.sh` 的 PK-1/2/5/8 对齐） | `ct` 二进制 | 校验 `ct.pkg` 的 `name` / `publisher` / `version` / `ns-root` 四项；**不是发布 API** |
 
 `ct pkg` 的边界按 [D-010](decisions/D-010.md) 定稿为 **B′**：`ct pkg` 是 `ct install` 的别名，
 `ct pkg check <dir>` 是原生只读检查；不做 `package.sh` 透传。DOC-73 早先把 `ct pkg check` 写成

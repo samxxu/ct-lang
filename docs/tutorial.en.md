@@ -40,7 +40,7 @@
 - [8. Memory: Drop, delete, own, leak warnings](#8-memory-drop-delete-own-leak-warnings)
 - [9. map and bindings: binding a trait to an existing C library](#9-map-and-bindings-binding-a-trait-to-an-existing-c-library)
 - [Core paradigm: start from a string → hide construction in a factory → object method chain](#core-paradigm-start-from-a-string--hide-construction-in-a-factory--object-method-chain)
-- [10. The standard library: std](#10-the-standard-library-std)
+- [10. Builtin layer, the std package, and language-feature topics](#10-builtin-layer-the-std-package-and-language-feature-topics)
 - [11. Command-line cheat sheet](#11-command-line-cheat-sheet)
 - [12. Pitfalls](#12-pitfalls)
 - [13. Mid-chain materialisation $name (Phase 76, available since v0.76.0)](#13-mid-chain-materialisation-name-phase-76-available-since-v0760)
@@ -50,8 +50,8 @@
 - [17. Box<T> and new (Phase 81, available since v0.81.0)](#17-box-and-new-phase-81-available-since-v0810)
 - [18. Minimal ADT and match (Phase 84, available since v0.84.0)](#18-minimal-adt-and-match-phase-84-available-since-v0840)
 - [19. Lexical boundaries: long names, long strings and adjacent literals](#19-lexical-boundaries-long-names-long-strings-and-adjacent-literals-v0-ph-86-on-demand-from-v1-ph-2-s1a-0-c2o)
-- [20. Parser/checker discriminants: slice first, then switch to match](#20-parserchecker-discriminants-slice-first-then-switch-to-match-v0-ph-87-v0870)
-- [21. Emitter slices and the bootstrap fixed point: 2 rounds daily, 3 before a tag](#21-emitter-slices-and-the-bootstrap-fixed-point-2-rounds-daily-3-before-a-tag-v0-ph-88-v0880)
+- [20. Parser/checker discriminants: slice first, then switch to match (moved to selfhost/README)](#20-parserchecker-discriminants-slice-first-then-switch-to-match-v0-ph-87-v0870)
+- [21. Emitter slices and the bootstrap fixed point: 2 rounds daily, 3 before a tag (moved to selfhost/README)](#21-emitter-slices-and-the-bootstrap-fixed-point-2-rounds-daily-3-before-a-tag-v0-ph-88-v0880)
 - [22. String / Str: owning or borrowing (Phase 80, available since v0.80.0)](#22-string--str-owning-or-borrowing-phase-80-available-since-v0800)
 - [23. Slices: the length travels with the pointer (Phase 79, available since v0.79.0)](#23-slices-t-the-length-travels-with-the-pointer-phase-79-available-since-v0790)
 - [24. Next steps](#24-next-steps)
@@ -86,7 +86,7 @@ ctc -v           # ctc v<版本>       （兼容别名，同一个二进制）
 | Install a specific version | `install.sh --version <tag>` (installs `main` by default; `<tag>` has the form `v<major>.<minor>.<patch>`, per the release page) |
 | Install from a local clone (offline) | `CT_SOURCE_DIR=. sh install.sh` |
 | Change compiler | `CC=gcc sh install.sh` |
-| Just try it without installing | `gcc -Wall -Wextra -std=c99 selfhost/l0/ctc.c -o ctc` (L0 supports only single-file core syntax) |
+| Just try it temporarily | `CT_SOURCE_DIR=. sh install.sh --prefix /tmp/ct-try/bin` (installs into a temporary prefix; delete `/tmp/ct-try` to clean up) |
 
 `install.sh` is the repo's **only** installation script: there is no Makefile, no third-party
 dependency and no build path entry. GCC ≥ 8 users need not add `-Wno-format-truncation` by
@@ -162,6 +162,9 @@ Three things to remember:
 4. **`name` uses `String`, not `char *`**: a string field must own its data; when you only
    borrow, write `Str` (§22). Printing goes through `print()` / `println()`, no longer by
    pushing the field into `printf("%s")`.
+
+For the `String` / `Str` trade-off and the full rules of `print()` / `println()`, see chapter 22;
+for now just follow the sample.
 
 ### 1.1 Minimal sample: interface value and `String`
 
@@ -973,7 +976,7 @@ struct, an implementation detail). `char *` also does not support `impl`
 imported `.m.ct` mapping unit, and without the import they do not exist — the call reports
 `no method 'get' for type 'char *'`.
 
-## 10. The standard library: `std`
+## 10. Builtin layer, the std package, and language-feature topics
 
 `std` is a separate **ct-pkg package** (publisher `ct`, package name `std`, namespace still
 `std::<mod>`); it is not released with this repository and is not inside the `ct` binary.
@@ -1125,6 +1128,11 @@ module's traps) is in the package at `std/<mod>/README.md`, path
 separate `tutorial.md`**, and each module's usage examples have been folded into its README.
 This document does not copy that content; for the index of modules and entry imports see
 [std-catalog](std-catalog.en.md).
+
+> **This chapter has two parts**: from 10.1 on, most sections are **language-feature topics**
+> (closures, `loop`, `foreach`, generics, error exits, atomics, closure contracts, functors),
+> not `std` APIs; if you only want the package itself, stop after this chapter's opening
+> (before 10.1).
 
 ### 10.1 Closures: bringing context into a callback
 
@@ -2163,6 +2171,34 @@ checked against the outer function's return type, avoiding a false positive in
 > and new projects should upgrade with `ct migrate` (see
 > [package-guide §8](package-guide.en.md#8-v1-migration-ct-migrate)).
 
+### 10.20 Functor signature sugar: `(A, B) => R` (available since v1.2)
+
+`(A, B) => R` is another spelling of the C function-pointer type `R (*)(A, B)`: same ABI, same
+call, zero run-time cost. It is only a **type**, not a closure value — it assigns both ways
+directly to a hand-written `int (*)(int, int)`. Closure rules are unchanged: a non-capturing
+closure can only be bound to this type directly at its declaration; a capturing closure is
+still a binding and cannot be stored, returned or passed
+([spec §4.77](language-spec.en.md)).
+
+```ct
+typedef (int, int) => int Bin;
+
+static int add(int a, int b) { return a + b; }
+static int apply(Bin f, int a, int b) { return f(a, b); }
+
+int main(void) { printf("%d\n", apply(add, 2, 3)); return 0; }
+```
+
+```sh
+ct build bin.ct -o bin && ./bin
+# 5
+```
+
+- typedefs, struct fields, array tables and parameters all accept this spelling; an element
+  taken out of a table can be called directly.
+- Complete sample: [examples/66_functor](../examples/66_functor) (sample run outputs `5 9 42`).
+- Spec: [spec §4.77](language-spec.en.md).
+
 ## 11. Command-line cheat sheet
 
 | Command | Purpose |
@@ -2186,9 +2222,12 @@ checked against the outer function's return type, avoiding a false positive in
 | `ct install` | Offline validation of `ct.lock` and the store, assembling each package's `cflags` / `ldflags` and the store's `-I` into **one** build command |
 | `ct verify [--strict]` | Offline validation of the store and v2 `ct.lock`; `--strict` rejects `dir` lines and v1 locks |
 | `ct migrate` | Offline rewrite of a v1 `vendor/` tree into the store and a v2 `ct.lock` |
+| `ct pkg check <dir>` | Read-only preflight: validates the four `ct.pkg` fields `name` / `publisher` / `version` / `ns-root`; not a publishing API |
+| `ct index verify [<file>] [--json]` | Local read-only index audit: line-by-line structural validation, no network, no store/lock writes; exit codes `0` / `1` / `2` |
 | `ct -v` / `ct -h` | Version / usage |
 
-Exit codes: success `0`, syntax or I/O error `1`. **Source diagnostics** (parse and semantic
+Exit codes: success `0`, syntax or I/O error `1`; `ct index verify` also has `2` (index
+unreadable or usage error). **Source diagnostics** (parse and semantic
 time) have the form `file:line:col: error: description`; among semantic records (call-site
 arity / argument types / trait method ambiguity / impl signature drift), `ct build` treats only
 **impl signature drift** as a hard error (exits `1`, writes no `.c`), while the rest remain
@@ -2694,6 +2733,11 @@ For mechanically rewriting `node->kind` discrimination into an exhaustive `match
 
 ## 19. Lexical boundaries: long names, long strings and adjacent literals (v0-PH-86; on demand from v1-PH-2 S1a-0 C2o)
 
+> **§20–§21 are compiler internals** (parser discriminants, emitter fixed point) and ordinary
+> users can skip them; §19 is about the user-visible identifier / literal length caps, needed
+> only when writing over-long names or literals. Maintenance notes are in
+> [selfhost/README（中文）](../selfhost/README.md).
+
 The lexer stores tokens as views into the source buffer; a single identifier / string literal is
 accommodated on demand up to the formal text limit `TEXT_LIMIT` = 65536 bytes. The old
 159-character identifier and 158-byte single-literal limits have been retired: 2000-byte names
@@ -2721,129 +2765,18 @@ care.
 
 ## 20. Parser/checker discriminants: slice first, then switch to `match` (v0-PH-87, v0.87.0)
 
-The compiler itself must decide "what kind of node is this". The most direct spelling is
-`switch (n->kind)`, but a missing branch does not error — it silently walks into `default`. The
-`match` of v0-PH-84 can prove exhaustion, but requires an ADT subject; ct-ast's node arena is a
-flat `int kind` structure, and **ct-ast source is bootstrap-compiled by L2**, which does not yet
-know ADT/`match` (see `battle/p87-kind-match`). So v0-PH-87 takes one verifiable step first:
-move each kind's branch body into a named function, with the discriminant reading kind exactly
-once; the slices correspond one-to-one to the future `match` variants.
-
-The fragment below is the shape "after switching". After the seed cutover at v1-PH-0, ct-ast
-itself already writes this way (an exhaustive `match` on the `NodeKind` view, see
-language-spec §4.75):
-
-```ct
-#include <stdio.h>
-
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Point(int x, int y),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Point(x, y) => { return x + y; }
-    }
-}
-
-int main(void)
-{
-    printf("%d\n", area(Shape.Circle(2)));
-    printf("%d\n", area(Shape.Rect(3, 4)));
-    printf("%d\n", area(Shape.Point(5, 6)));
-    return 0;
-}
-```
-
-Output:
-
-```text
-12
-12
-11
-```
-
-Missing one arm is a compile error, never a silent fallback:
-
-```ct
-match (s) {
-    Shape.Circle(r) => { return r; }
-}   // error: match does not cover variant 'Shape.Rect' (add the arm or write '_ => { … }')
-```
-
-Why slice first: slicing is a pure move of function boundaries and can be accepted immediately
-by "corpus byte-for-byte + 345 diagnostics verbatim + bootstrap fixed point"; once v0-PH-88
-moves the bootstrap chain away, each `tc_expr_*` / `ctype_*` can be replaced by
-`Shape.Variant(binding) => { … }`. False positives are in the
-[v0-PH-87 dogfood report（中文）](design/p87_dogfood.md).
+> Implementation detail; the full text now lives in
+> [selfhost/README（中文）](../selfhost/README.md#实现注记判别式切片与发射器不动点20--21)
+> (Chinese-only). In one sentence: move each kind's branch body into a named function, read kind
+> exactly once in the discriminant, and a missing arm is a compile error — never a silent
+> fallback.
 
 ## 21. Emitter slices and the bootstrap fixed point: 2 rounds daily, 3 before a tag (v0-PH-88, v0.88.0)
 
-v0-PH-87 sliced the kind discriminants of the parser and checker into a function table;
-v0-PH-88 does the same for the emitter: `emit_node` / `emit_expr` / `emit_type_decl` /
-`emit_inline` / `emit_field` no longer each carry a 1000-line `if` chain, but **read kind once
-and call one slice function**. The discriminant appears once, and when a new kind is added
-without its slice, the probe reports it as "one arm outside the list".
-
-Slice shape (illustrative; ct-ast itself cannot write `match` yet, for the same reason as §20):
-
-```ct
-#include <stdio.h>
-
-enum NodeKind {
-    Num(int v),
-    Add(int l, int r),
-    Mul(int l, int r),
-}
-
-int eval(NodeKind n)
-{
-    match (n) {
-        NodeKind.Num(v) => { return v; }
-        NodeKind.Add(l, r) => { return l + r; }
-        NodeKind.Mul(l, r) => { return l * r; }
-    }
-}
-
-int main(void)
-{
-    printf("%d\n", eval(NodeKind.Num(7)));
-    printf("%d\n", eval(NodeKind.Add(2, 3)));
-    printf("%d\n", eval(NodeKind.Mul(2, 4)));
-    return 0;
-}
-```
-
-Output:
-
-```text
-7
-5
-8
-```
-
-The bootstrap fixed point is also upgraded to "parameterised round count": **2 rounds daily**
-(round 1 emits, round 2 re-emits with the compiler just built, compared byte for byte), **3
-rounds for a v1.0 tag candidate**. The round count is the only parameter, with a single
-`fixpoint_stage` and one `diff -r` in `check-ast.sh`:
-
-```console
-$ CT_FIXPOINT_ROUNDS=2 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
-fixpoint: 2 rounds byte-identical
-$ CT_FIXPOINT_ROUNDS=3 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
-fixpoint: 3 rounds byte-identical
-```
-
-Why not `match`: ct-ast source is bootstrap-compiled by L2, L2 does not implement ADT/`match`,
-and writing it would break the chain. The slices correspond one-to-one to `match` arms, and
-will be replaced mechanically after the v1.0 seed cutover (`v1-PH-0`); the handover scope and
-criteria are in [battle/p88-emit-match（中文）](../battle/p88-emit-match/verdict.md).
-Measurements and sharp edges are in [p88_metrics（中文）](history/p88_metrics.md).
+> Implementation detail; the full text now lives in
+> [selfhost/README（中文）](../selfhost/README.md#实现注记判别式切片与发射器不动点20--21)
+> (Chinese-only). In one sentence: the emitter likewise reads kind once and calls one slice
+> function; the bootstrap fixed point is 2 rounds daily and 3 before a tag.
 
 ## 22. `String` / `Str`: owning or borrowing (Phase 80, available since v0.80.0)
 
@@ -2988,6 +2921,41 @@ int main(void)
   agree on `...` (D035-7), and a closure cannot be passed in the tail (D035-8).
 - Spec: [§4.82](language-spec.en.md) (`.format()` / `print_to`), [§4.83](language-spec.en.md)
   (variadic methods); decision [D-035（中文）](decisions/D-035.md).
+
+### 22.3 UTF-16 type pair: `U16String` / `U16Str` (Phase 80, available since v0.80.0)
+
+Beyond UTF-8's `String` / `Str`, the builtin layer also has a pair of UTF-16 handles: `U16String`
+owns, `U16Str` borrows; the canonical names (from v1.2) are `core::utf16::U16String` /
+`core::utf16::U16Str`. UTF-16 values come only from **explicit factories** — a literal never
+becomes UTF-16 implicitly — and crossing encodings goes only through the factories, for example
+`U16String.from_utf8(Str)`.
+
+```ct
+int main(void)
+{
+    String s = "hi";
+    Str v = s.as_str();
+    U16String u = U16String.from_utf8(v);   // explicit cross-encoding
+    U16Str w = u.as_str();
+
+    printf("%d %d %d %d\n", s.len, v.len, u.len, w.len);
+    u.release();
+    s.release();
+    return 0;
+}
+```
+
+```sh
+ct build u16.ct -o u16 && ./u16
+# 2 2 2 2
+```
+
+- `U16String` / `U16Str` share the 8-byte `ct_str_hdr` header and count the payload in
+  `uint16_t`; code-unit classification and views are provided by `ct_u16_*`, while UTF-8
+  decoding reuses `ct_str_seq_len` / `ct_str_decode`.
+- Complete sample: [examples/72_u16_strings](../examples/72_u16_strings); API see
+  [lib/core/README](../lib/core/README.en.md).
+- Spec: [the UTF-16 section of spec §4.70](language-spec.en.md).
 
 ## 23. Slices `T[]`: the length travels with the pointer (Phase 79, available since v0.79.0)
 

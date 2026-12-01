@@ -21,6 +21,12 @@ need() { if grep -qF -- "$2" "$1" 2>/dev/null; then ok; else bad "$1 is missing 
 
 spec=docs/language-spec.md
 tut=docs/tutorial.md
+# §21 is compiler-internal prose. It may live in the tutorial itself or, after
+# the consumer-tutorial split, in the implementation notes of selfhost/README.
+# Prefer the README section when it is present; keep the tutorial as fallback.
+notes=selfhost/README.md
+sec21=$tut
+if grep -q '^### 21\.' "$notes" 2>/dev/null; then sec21=$notes; fi
 metrics=docs/history/p88_metrics.md
 evidence=docs/history/v1-pre-evidence.md
 
@@ -34,21 +40,21 @@ need "$spec" "MAX_FUNCS"
 need "$spec" "battle/p88-emit-match"
 need "$spec" "v1-PH-0"
 
-# ---- 2) the tutorial section and its runnable example --------------------
-need "$tut" "## 21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（v0-PH-88，v0.88.0）"
-need "$tut" "CT_FIXPOINT_ROUNDS=3"
-need "$tut" "p88-emit-match"
-awk '/^## 21\./{f=1} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$tut" >"$tmp/snippet.ct"
+# ---- 2) the §21 section and its runnable example -------------------------
+need "$sec21" "21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（v0-PH-88，v0.88.0）"
+need "$sec21" "CT_FIXPOINT_ROUNDS=3"
+need "$sec21" "p88-emit-match"
+awk '/^#{2,3} 21\./{f=1} f && /^#{2,3} 2[2-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec21" >"$tmp/snippet.ct"
 if [ -s "$tmp/snippet.ct" ]; then
     if CT_C_BOUNDARY=allow "$CT" "$tmp/snippet.ct" -o "$tmp/snippet.c" >"$tmp/snip.out" 2>"$tmp/snip.err" \
        && "${CC:-cc}" -std=c99 "$tmp/snippet.c" -o "$tmp/snippet.bin" >"$tmp/snip.cc" 2>&1 \
        && [ "$("$tmp/snippet.bin")" = "$(printf '7\n5\n8')" ]; then
-        ok; echo "  p88docs: tutorial §21 snippet runs (7/5/8)"
+        ok; echo "  p88docs: §21 snippet runs (7/5/8)"
     else
-        bad "tutorial §21 snippet failed: $(head -2 "$tmp/snip.err" "$tmp/snip.cc" 2>/dev/null | tr '\n' ' ')"
+        bad "§21 snippet failed ($sec21): $(head -2 "$tmp/snip.err" "$tmp/snip.cc" 2>/dev/null | tr '\n' ' ')"
     fi
 else
-    bad "tutorial §21 has no ct code block"
+    bad "§21 has no ct code block in $sec21"
 fi
 
 # ---- 3) metrics + v1-pre evidence summary --------------------------------

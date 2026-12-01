@@ -21,6 +21,12 @@ need() { if grep -qF -- "$2" "$1" 2>/dev/null; then ok; else bad "$1 is missing 
 
 spec=docs/language-spec.md
 tut=docs/tutorial.md
+# §20 is compiler-internal prose. It may live in the tutorial itself or, after
+# the consumer-tutorial split, in the implementation notes of selfhost/README.
+# Prefer the README section when it is present; keep the tutorial as fallback.
+notes=selfhost/README.md
+sec20=$tut
+if grep -q '^### 20\.' "$notes" 2>/dev/null; then sec20=$notes; fi
 metrics=docs/design/p87_metrics.md
 dogfood=docs/design/p87_dogfood.md
 
@@ -32,21 +38,21 @@ need "$spec" "battle/p87-kind-match"
 need "$spec" "345"
 need "$spec" "自举不动点"
 
-# ---- 2) the tutorial section and its runnable example --------------------
-need "$tut" "## 20. 解析器/检查器的判别式：先切片，再换 \`match\`（v0-PH-87，v0.87.0）"
-need "$tut" "match does not cover variant 'Shape.Rect'"
-need "$tut" "PH-88"
-awk '/^## 20\./{f=1} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$tut" >"$tmp/snippet.ct"
+# ---- 2) the §20 section and its runnable example -------------------------
+need "$sec20" "20. 解析器/检查器的判别式：先切片，再换 \`match\`（v0-PH-87，v0.87.0）"
+need "$sec20" "match does not cover variant 'Shape.Rect'"
+need "$sec20" "PH-88"
+awk '/^#{2,3} 20\./{f=1} f && /^#{2,3} 2[1-9]\./{exit} f && /^```ct$/{b=1; next} b && /^```$/{exit} b{print}' "$sec20" >"$tmp/snippet.ct"
 if [ -s "$tmp/snippet.ct" ]; then
     if CT_C_BOUNDARY=allow "$CT" "$tmp/snippet.ct" -o "$tmp/snippet.c" >"$tmp/snip.out" 2>"$tmp/snip.err" \
        && "${CC:-cc}" -std=c99 "$tmp/snippet.c" -o "$tmp/snippet.bin" >"$tmp/snip.cc" 2>&1 \
        && [ "$("$tmp/snippet.bin")" = "$(printf '12\n12\n11')" ]; then
         ok
     else
-        bad "tutorial §20 snippet failed: $(head -2 "$tmp/snip.err" "$tmp/snip.cc" 2>/dev/null | tr '\n' ' ')"
+        bad "§20 snippet failed ($sec20): $(head -2 "$tmp/snip.err" "$tmp/snip.cc" 2>/dev/null | tr '\n' ' ')"
     fi
 else
-    bad "tutorial §20 has no ct code block"
+    bad "§20 has no ct code block in $sec20"
 fi
 
 # ---- 3) the metrics report and its measured numbers ----------------------

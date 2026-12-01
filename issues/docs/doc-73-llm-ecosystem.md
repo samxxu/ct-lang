@@ -118,7 +118,7 @@
 | P0-2 `docs/std-catalog.md` | **fixed** | 新建 [std-catalog](../../docs/std-catalog.md)：内置层（`Vec`/`Map`/`MapEntry`/`Option`/`Result`/`Str`，免 import）+ `std` 16 个模块的用途与入口 `import`；完整 API 指向包内 `std/<mod>/README.md`；含 store 路径与「包内无 tutorial.md」的事实 |
 | P0-3 `docs/ct-pkg.md` | **fixed** | 新建 [ct-pkg](../../docs/ct-pkg.md)：四角色表（编译器 / `ct/std` / `hal` + `hal-posix` / 索引）、本仓不内置 std、消费/发布/索引/preflight 四条边界、当前可解析范围 |
 | P1 `docs/ct-pkg-index.md` | **fixed（并按实测修正前提）** | 新建 [ct-pkg-index](../../docs/ct-pkg-index.md)：六字段现行、五字段旧行只读兼容且不可安装；`--index`/`CT_INDEX` 显式；索引无签名、pin/签名未落地；发布走索引仓 `tools/package.sh` + CI；`proposals/` 标注为目标形态 |
-| P1 tutorial std 段 | **fixed** | [tutorial §10](../../docs/tutorial.md#10-标准库std)：加 std-catalog 指针；删掉过期的 `std::vec` / `std::map` 与「每模块一对 README/tutorial」表（std 0.3.0 已删 vec/map；0.19.0 包内无 tutorial.md） |
+| P1 tutorial std 段 | **fixed** | [tutorial §10](../../docs/tutorial.md#10-内置层std-包与语言特性专题)：加 std-catalog 指针；删掉过期的 `std::vec` / `std::map` 与「每模块一对 README/tutorial」表（std 0.3.0 已删 vec/map；0.19.0 包内无 tutorial.md） |
 | P1 package-guide | **fixed** | [package-guide §0](../../docs/package-guide.md)：新增「消费者 / 发布者 / 索引」三角色表；§4 索引段补五字段旧行「可解析、不可安装」边界 |
 | P1 glossary | **fixed（并顺带修正相邻过期项）** | [glossary](../../docs/glossary.md)：索引仓库改六字段现行/五字段只读；`ct.pkg` 改 `publisher`/`ns-root`/`c-boundary` 等现行键；`ct.lock` 改 v2 七字段且 `ct build` 默认读取；包根/`ns-root` 去掉「目标形态、当前不存在」；C 映射包改为 16 模块口径；新增 `$` 条目 |
 | P1 docs/README | **fixed** | [docs/README](../../docs/README.md)：新增「生态：先复用，别重写」入口表（llm-guide / std-catalog / ct-pkg / ct-pkg-index / package-guide），并明确 `proposals/` 是提案、不是现状 |

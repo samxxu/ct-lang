@@ -68,3 +68,128 @@ bash selfhost/check-all.sh         # 期望末行：check-all: OK (8 hard gates 
   `-Wno-implicit-fallthrough`）的 wrapper，两边语义一致。
 - **两个探针需要 BSD libc**：`cli/short-read` 与 `cli/tmpfile-cannot-create` 在 glibc 上以 `skip` 呈现、
   不计失败，因此 Linux 下 `./test/run.sh` 的总项数比 macOS 少 2 项。
+
+## 实现注记：判别式切片与发射器不动点（20 / 21）
+
+这两节原先在 [docs/tutorial.md](../docs/tutorial.md) 里，属编译器内部实现，迁到这里以免打断
+消费端教程的阅读线；小节编号保留原章节号，方便对照教程目录。
+
+### 20. 解析器/检查器的判别式：先切片，再换 `match`（v0-PH-87，v0.87.0）
+
+编译器自己要判断“这是哪种节点”。最直接的写法是 `switch (n->kind)`，但漏一个
+分支不会报错——它只会静默走进 `default`。v0-PH-84 的 `match` 能证明穷尽，但要求
+主语是 ADT；ct-ast 的节点池是 `int kind` 的扁平结构，且 **ct-ast 源码由 L2 引导
+编译**，L2 还不认识 ADT/`match`（见 `battle/p87-kind-match`）。所以 v0-PH-87 先做
+可验证的一步：把每种 kind 的分支体搬进具名函数，判别式只读一次 kind；切片与
+将来的 `match` 变体一一对应。
+
+下面这段是“换过去之后”的形状。v1-PH-0 的 seed cutover 后，ct-ast 自己已经
+这样写（对 `NodeKind` 视图做穷尽 `match`，见 language-spec §4.75）：
+
+```ct
+#include <stdio.h>
+
+enum Shape {
+    Circle(int r),
+    Rect(int w, int h),
+    Point(int x, int y),
+}
+
+int area(Shape s)
+{
+    match (s) {
+        Shape.Circle(r) => { return 3 * r * r; }
+        Shape.Rect(w, h) => { return w * h; }
+        Shape.Point(x, y) => { return x + y; }
+    }
+}
+
+int main(void)
+{
+    printf("%d\n", area(Shape.Circle(2)));
+    printf("%d\n", area(Shape.Rect(3, 4)));
+    printf("%d\n", area(Shape.Point(5, 6)));
+    return 0;
+}
+```
+
+输出：
+
+```text
+12
+12
+11
+```
+
+漏掉一支就是编译错，不会静默兜底：
+
+```ct
+match (s) {
+    Shape.Circle(r) => { return r; }
+}   // error: match does not cover variant 'Shape.Rect' (add the arm or write '_ => { … }')
+```
+
+为什么先切片：切片是纯函数边界移动，能立刻用“语料逐字节 + 345 条诊断逐字 +
+自举不动点”验收；等 v0-PH-88 把引导链搬开，再把每个 `tc_expr_*` / `ctype_*` 换成
+`Shape.Variant(binding) => { … }` 即可。误报情况见
+[v0-PH-87 dogfood 报告](design/p87_dogfood.md)。
+
+### 21. 发射器切片与自举不动点：日常 2 轮，tag 前 3 轮（v0-PH-88，v0.88.0）
+
+v0-PH-87 把解析器和检查器的 kind 判别切成一张函数表；v0-PH-88 对发射器做同一件事：
+`emit_node` / `emit_expr` / `emit_type_decl` / `emit_inline` / `emit_field`
+不再各自背一条 1000 行的 `if` 链，而是**读一次 kind、调用一个切片函数**。
+判别式只出现一次，新增 kind 忘了写切片时，探针会把它当“清单外的一支”报红。
+
+切片形状（示意，ct-ast 自己暂时还不能写 `match`，原因同 §20）：
+
+```ct
+#include <stdio.h>
+
+enum NodeKind {
+    Num(int v),
+    Add(int l, int r),
+    Mul(int l, int r),
+}
+
+int eval(NodeKind n)
+{
+    match (n) {
+        NodeKind.Num(v) => { return v; }
+        NodeKind.Add(l, r) => { return l + r; }
+        NodeKind.Mul(l, r) => { return l * r; }
+    }
+}
+
+int main(void)
+{
+    printf("%d\n", eval(NodeKind.Num(7)));
+    printf("%d\n", eval(NodeKind.Add(2, 3)));
+    printf("%d\n", eval(NodeKind.Mul(2, 4)));
+    return 0;
+}
+```
+
+输出：
+
+```text
+7
+5
+8
+```
+
+自举不动点也顺带升级成“轮数参数化”：**日常 2 轮**（第 1 轮发射、第 2 轮用
+编出的编译器重发，逐字节比较），**v1.0 tag 候选 3 轮**。轮数是唯一参数，
+`check-ast.sh` 里只有一个 `fixpoint_stage`、一次 `diff -r`：
+
+```console
+$ CT_FIXPOINT_ROUNDS=2 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
+fixpoint: 2 rounds byte-identical
+$ CT_FIXPOINT_ROUNDS=3 bash selfhost/check-ast.sh --fixpoint-only .temp/ct-ast
+fixpoint: 3 rounds byte-identical
+```
+
+为什么不是 `match`：ct-ast 源码由 L2 引导编译，L2 不实现 ADT/`match`，写进去会
+断链。切片与 `match` 的臂一一对应，等 v1.0 seed cutover（`v1-PH-0`）后机械替换；
+承接范围与判据见 [battle/p88-emit-match](../battle/p88-emit-match/verdict.md)。
+度量与 sharp edge 见 [p88_metrics](history/p88_metrics.md)。

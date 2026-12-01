@@ -94,7 +94,7 @@ $CT_HOME/pkg/ct/std/0.20.0/std/<mod>/README.md  # 方法全集、参数、返回
 
 `CT_HOME` defaults to `$HOME/.ct`. Each module in the package has exactly one `README.md`, and
 **no separate `tutorial.md`**; for introductory usage see
-[tutorial §10](tutorial.en.md#10-the-standard-library-std).
+[tutorial §10](tutorial.en.md#10-builtin-layer-the-std-package-and-language-feature-topics).
 
 ## 4. Boundaries
 
