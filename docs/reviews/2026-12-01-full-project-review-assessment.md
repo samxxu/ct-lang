@@ -6,7 +6,7 @@
 | 日期 | 2026-12-02 |
 | 席位 | 主张方（评估；不改评审报告） |
 | 对象 | [2026-12-01-full-project-review.md](2026-12-01-full-project-review.md) |
-| 结论 | **3 项 P1 全部认可**；P2 7 项认可、3 项部分认可（均已完成）；P3 11 项认可（含 FR-15 文档项）、1 项不认可为可执行缺陷（FR-17/18 经用户拍板改判为认可） |
+| 结论 | **3 项 P1 全部认可**；P2 7 项认可、3 项部分认可（均已完成）；P3 12 项全部裁定（FR-15 为文档项，FR-17/18 改判认可，FR-25 接受现状） |
 
 > 本文件只记录评估与处置，不改评审报告、不改 SEC 卡、不重复已 `verified` 的卡。
 > 认可项分三类落库：直接改文档、立案（见 §3）、补排期（见 §4）。
@@ -39,7 +39,7 @@
 | FR-22 | P3 | **认可** | `dist` 产物不含 `LICENSE`；`docs/dist.md` 称 11 项、测试称 13 项 | [PKG-17](../../issues/packages/pkg17-full-review-release-chain.md) |
 | FR-23 | P3 | **认可** | `docs/README.md` 评审索引只注 “v0.77 历史”，118 份评审缺入口 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) |
 | FR-24 | P3 | **认可** | tutorial/spec/guide 有 5 个代码块逐字重复，规范值双维护 | [DOC-117](../../issues/docs/doc117-full-review-doc-ledger-drift.md) |
-| FR-25 | P3 | **不认可为可执行债务** | `bootstrap/` 生成 C 与 `selfhost` 重复是 frozen seed 的固有成本，不是新增缺陷；压缩需改自举链 | 不立案；接受现状或单独立项“压缩 bootstrap”再拍板 |
+| FR-25 | P3 | **接受现状（用户拍板 A）** | `bootstrap/` 生成 C 与 `selfhost` 的重复是 frozen seed 的固有成本，不是新增缺陷；压缩需改自举链 | 不立项压缩；已写入 [architecture](../architecture.md) §1（D-022 自举链成本） |
 
 ## 2. 本批直接改文档
 
@@ -63,7 +63,7 @@
 | [SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md) | FR-17 | P3 | **v1.2.2** |
 | [SEC-27](../../issues/security/sec27-security-residuals.md) | FR-11 | P2 | **v1.2.1**（安装器）/ v1.3（其余） |
 
-FR-15、FR-25 不立案，理由见 §1。
+FR-15 为文档项、FR-25 为接受现状，均不立案，理由见 §1。
 
 ## 4. 排期
 
@@ -73,7 +73,6 @@ FR-15、FR-25 不立案，理由见 §1。
 | **v1.2.2** | arena 首次容量按小输入基线扩张（SH-129，FR-17） | 前置：评审方小输入基线 |
 | **v1.2.3** | `perf-sec08` 阈值收紧到 10%（TEST-28，FR-18） | 收紧后当前 1.72–1.97× 仍应绿 |
 | v1.2.x 热修 | FR-03 安全硬门禁；FR-06/07/10/14/16/20/21/23/24 文档收口；FR-04 版本一致性门禁 | 不依赖 tag；门禁全绿即合 |
-| 拍板后 | FR-25 是否接受 bootstrap 重复 | 需用户/所有者拍板，见 §5 |
 | v1.3 前 | FR-01/02（SH-127）；FR-05 超时与 FR-22 dist LICENSE（PKG-17）；FR-11 其余残余（SEC-27） | SH-127 先 `parse_postfix` |
 | v1.3 | FR-12/13（SH-128）；FR-08/09/19（TEST-28） | 与 v1-PH-3、SH-126 合并列车协调 |
 
@@ -84,11 +83,11 @@ FR-15、FR-25 不立案，理由见 §1。
 1. **FR-11 安装器 TOCTOU / `$top`**：作为 bug 修复进 **v1.2.1**（SEC-27），不推 v1.3。
 2. **FR-17 arena 首次容量**：先接受现状，在 **v1.2.2** 按小输入基线优化（SH-129）。
 3. **FR-18 性能阈值**：**v1.2.3** 把 `perf-sec08` 阈值收紧到 10%（倍率容差 2.2×）。
+4. **FR-25 bootstrap 重复**：按 A 接受 frozen seed 的固有成本，不立项压缩；已写入 [architecture](../architecture.md) §1。
 
 ### 5.2 仍需拍板
 
 1. **FR-11 其余残余**：安装器两项已定 v1.2.1；跨进程同名、`PATH` 继承等仍需拍板：v1.3 是否给预算，或书面接受风险。
-2. **FR-25 bootstrap 重复**：不认可为可执行债务。拍板：接受 frozen seed 成本，还是单独立项压缩。
 
 > FR-04 / FR-05 / FR-08 / FR-15 已由后续提交关闭：`v1.2.0` tag 与默认 ref 门禁、workflow 超时与 job 恢复、`test/package-conformance` 更名、§4.23 文档注记；逐项见 PKG-17 §5 与 `531428e3` / `db7190a0` / `380fe9ea`。
 

@@ -16,6 +16,11 @@ $ ./ct -v
 - `bootstrap/ct-ast/` 是冻结 seed（D-022），由 `selfhost/gen-seed.sh` 在发版时重生成；
 - `install.sh` 只编译 seed；`ctc` 是 `ct` 的兼容别名；
 - 改动 ct-ast 源码后，用 seed 构建的 `ct` 重建（`selfhost/seed-ct.sh` / `ct build`）。
+- **bootstrap 与 selfhost 的重复是设计成本（FR-25，2026-12-02 拍板 A）**：`bootstrap/ct-ast/**`
+  是冻结 seed 生成的 C，必然与 `selfhost/ct-ast/**` 存在约 4.6M / 12 万行级的重复；这是
+  [D-022](decisions/D-022.md) 自举链的固有成本，不是实现缺陷，**不立项压缩**。seed 只能由
+  `selfhost/gen-seed.sh` 重建，禁止手改；若将来要压缩，必须先改自举链并单独立项，不在补丁或
+  常规 phase 内顺手做。
 
 ## 2. 源码分组
 
