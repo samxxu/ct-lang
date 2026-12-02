@@ -208,6 +208,12 @@
 #define LMP_MAP_NS_HOST    4
 #define LMP_MAP_SHIM       8
 #define LMP_MAP_SHIM_SRC  16
+#define LSP_FUNC     1   /* node: symbol row; a: params; t1: cname; t2: ret   */
+#define LSP_PARAM    2   /* parent: FUNC row; a: annotation; t1: type text     */
+#define LSP_ADTDEF   3   /* node: ADT row; a: static bit; t1: full C tag       */
+#define LSP_ADTVAR   4   /* parent: ADTDEF row; a: variant; t1: variant C name */
+#define LSP_ADTFIELD 5   /* parent: ADTVAR; a: field; b: container; t1: name */
+#define LSP_MAPPL    6   /* t1: one final prologue line                       */
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -298,6 +304,7 @@ struct backend_lir_ct_lscope;
 struct backend_lir_LModule;
 struct backend_lir_ct_lshellrow;
 struct backend_lir_LMapRow;
+struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_emit_FldSnap;
 struct backend_emit_StrRetain;
@@ -388,6 +395,10 @@ void backend_lir_lmod_map_plan_reset(void);
 int backend_lir_lmod_map_plan_add(int, int, int, int, int, int, const char *, const char *, const char *, const char *, const char *);
 int backend_lir_lmod_map_plan_count(void);
 struct backend_lir_LMapRow * backend_lir_lmod_map_plan_row(int);
+void backend_lir_lmod_spell_reset(void);
+int backend_lir_lmod_spell_add(int, int, int, int, int, int, const char *, const char *, const char *);
+int backend_lir_lmod_spell_count(void);
+struct backend_lir_LSpellRow * backend_lir_lmod_spell_row(int);
 void backend_lir_lmod_plan_set_prog(int);
 int backend_lir_lmod_plan_prog(void);
 void backend_lir_lmod_plan_set_abi(int, int *, int);
@@ -607,6 +618,38 @@ struct backend_lir_LMapRow * backend_lir_lmod_map_plan_row(int i) {
         return (struct backend_lir_LMapRow *)(0);
     }
     return ((struct backend_lir_LMapRow *)(backend_lir_g_plan.mrows) + i);
+}
+void backend_lir_lmod_spell_reset(void) {
+    backend_lir_g_plan.nsprows = 0;
+}
+int backend_lir_lmod_spell_add(int kind, int unit, int node, int parent, int a, int b, const char * t1, const char * t2, const char * t3) {
+    struct backend_lir_LSpellRow * r;
+    int i;
+    if (lir_reserve((&backend_lir_g_plan.sprows), (&backend_lir_g_plan.spcap), (backend_lir_g_plan.nsprows + 1), (int)(sizeof(struct backend_lir_LSpellRow))) != 0) {
+        return (-1);
+    }
+    i = backend_lir_g_plan.nsprows;
+    r = ((struct backend_lir_LSpellRow *)(backend_lir_g_plan.sprows) + i);
+    r->kind = kind;
+    r->unit = unit;
+    r->node = node;
+    r->parent = parent;
+    r->a = a;
+    r->b = b;
+    r->t1 = ((t1 && t1[0]) ? runtime_text_ct_intern(t1) : "");
+    r->t2 = ((t2 && t2[0]) ? runtime_text_ct_intern(t2) : "");
+    r->t3 = ((t3 && t3[0]) ? runtime_text_ct_intern(t3) : "");
+    backend_lir_g_plan.nsprows++;
+    return i;
+}
+int backend_lir_lmod_spell_count(void) {
+    return backend_lir_g_plan.nsprows;
+}
+struct backend_lir_LSpellRow * backend_lir_lmod_spell_row(int i) {
+    if (((i < 0) || (i >= backend_lir_g_plan.nsprows))) {
+        return (struct backend_lir_LSpellRow *)(0);
+    }
+    return ((struct backend_lir_LSpellRow *)(backend_lir_g_plan.sprows) + i);
 }
 void backend_lir_lmod_plan_set_prog(int prog) {
     backend_lir_g_plan.prog = prog;

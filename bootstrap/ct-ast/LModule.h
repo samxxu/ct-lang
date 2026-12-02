@@ -105,6 +105,7 @@ struct backend_lir_ct_lscope;
 struct backend_lir_LModule;
 struct backend_lir_ct_lshellrow;
 struct backend_lir_LMapRow;
+struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_emit_FldSnap;
 struct backend_emit_StrRetain;
@@ -376,6 +377,17 @@ struct backend_lir_LMapRow {
     const char * t4;
     const char * t5;
 };
+struct backend_lir_LSpellRow {
+    int kind;
+    int unit;
+    int node;
+    int parent;
+    int a;
+    int b;
+    const char * t1;
+    const char * t2;
+    const char * t3;
+};
 struct backend_lir_LModulePlan {
     int nbuiltin;
     int live[8];
@@ -392,6 +404,9 @@ struct backend_lir_LModulePlan {
     void * mrows;
     int nmrows;
     int mrowcap;
+    void * sprows;
+    int nsprows;
+    int spcap;
     int abi_root;
     int abi_n;
     int abi_exports[256];
@@ -416,6 +431,10 @@ void backend_lir_lmod_map_plan_reset(void);
 int backend_lir_lmod_map_plan_add(int, int, int, int, int, int, const char *, const char *, const char *, const char *, const char *);
 int backend_lir_lmod_map_plan_count(void);
 struct backend_lir_LMapRow * backend_lir_lmod_map_plan_row(int);
+void backend_lir_lmod_spell_reset(void);
+int backend_lir_lmod_spell_add(int, int, int, int, int, int, const char *, const char *, const char *);
+int backend_lir_lmod_spell_count(void);
+struct backend_lir_LSpellRow * backend_lir_lmod_spell_row(int);
 void backend_lir_lmod_plan_set_prog(int);
 int backend_lir_lmod_plan_prog(void);
 void backend_lir_lmod_plan_set_abi(int, int *, int);

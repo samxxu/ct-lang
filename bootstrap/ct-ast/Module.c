@@ -205,6 +205,7 @@ struct backend_lir_ct_lscope;
 struct backend_lir_LModule;
 struct backend_lir_ct_lshellrow;
 struct backend_lir_LMapRow;
+struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_emit_FldSnap;
 struct backend_emit_StrRetain;
@@ -2475,6 +2476,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             const char * od = (_self->outdir_opt ? _self->outdir_opt : ".ctbuild");
             char * hp;
             backend_lir_lmod_plan_shell_reset();
+            backend_lir_lmod_spell_reset();
             for (u = 0; u < _self->nunits; u++) {
                 if (_self->units[u].is_map) {
                     continue;
@@ -2848,6 +2850,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     }
     backend_emit_ct_emit_bind_plan(backend_lir_lmod_plan_get());
     backend_lir_lmod_plan_shell_reset();
+    backend_lir_lmod_spell_reset();
     for (u = 0; u < _self->nunits; u++) {
         if (_self->units[u].is_map) {
             continue;
@@ -3176,6 +3179,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_emit_program(void *s
     const char * why;
     if ((!_self->build_mode)) {
         backend_lir_lmod_plan_shell_reset();
+        backend_lir_lmod_spell_reset();
         backend_lir_lmod_plan_set_prog(prog);
         if (ct_shell_plan_add_program(_self, prog, (-1), 0) != 0) {
             return _self->__frontend_module_moduleops_vptr->fail(_self, "cannot build the emission plan");
