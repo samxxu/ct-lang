@@ -235,9 +235,9 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 ### tag 与 release 分离
 
 - **tag 只是指针**：推 `vX.Y.Z` tag 触发 build/preflight；是否出 GitHub Release 由发布白名单决定。
-- **只有 `v1.2.1` 必须出 Release**；`v1.2.2` 起只打 tag，不发版。
-- release workflow 的 `publish` job 受仓库变量 `PUBLISH_TAGS` 控制（默认 `v1.2.1`，逗号分隔）；不在名单的 tag 跳过 publish，因此不会因签名密钥未配置而常红。需要发版时把 tag 追加进 `PUBLISH_TAGS`，不靠改代码硬编码。
-- `v1.2.1` 的发布流程本身不变（环境审批、拒绝重复发布、SHA256SUMS 均保留）。
+- **`v1.2.1` 与 `v1.2.2` 已出 Release**；`v1.2.2` 是安装器升级修复的例外，后续 patch 默认只打 tag，不发版。
+- release workflow 的 `publish` job 受仓库变量 `PUBLISH_TAGS` 控制（默认 `v1.2.1,v1.2.2`，逗号分隔）；不在名单的 tag 跳过 publish，因此不会因签名密钥未配置而常红。需要发版时把 tag 追加进 `PUBLISH_TAGS`，不靠改代码硬编码。
+- `v1.2.1` / `v1.2.2` 的发布流程本身不变（环境审批、拒绝重复发布、SHA256SUMS 均保留）。
 
 > 顺序约束：`v1.2.2` 先收两个字面量绑定 bug；`v1.2.3` 的 baseline/Ratchet 必须在 `v1.2.2` 之后记录，否则基线会被 bug 修复的生成 C 漂移；`v1.2.4` 固定 `Q-7 → SH-127 → SH-128`，SH-126 的 B3/B4 让位于 SH-127/SH-128 之后；`v1.2.5` 在架构批之后，LANG-47 最后做。SH-129 不占版本，等评审方基线。批次内部可并行，批次之间按上述依赖推进。判断项（可读性 1–5、前奏 ≤20%、行宽 ≤0.5%）不进硬门禁，裁定见 [生成 C 质量评估](reviews/2026-12-02-generated-c-quality-review-assessment.md)。
 

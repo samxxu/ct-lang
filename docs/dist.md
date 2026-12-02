@@ -71,10 +71,10 @@ index CI 钉版本时校验 sha256，再 `tar -xzf` 取 `ct`；不要 `curl | sh
 ### tag 与 release 分离
 
 - **tag 只是指针**：推送 `vX.Y.Z` tag 会触发 build/preflight，但不等于要出 GitHub Release。
-- **只有 `v1.2.1` 必须出 Release**；`v1.2.2` 起只打 tag，不发版。stable URL 只有在对应 Release 存在时才可用。
-- release workflow 的 `publish` job 由仓库变量 `PUBLISH_TAGS` 白名单控制（默认 `v1.2.1`，逗号分隔多个）。不在名单的 tag 只跑构建与冒烟，`publish` 跳过，因此不会因签名密钥未配置而每次推 tag 都红。
+- **`v1.2.1` 与 `v1.2.2` 已出 Release**；其中 `v1.2.2` 是安装器升级修复的例外发布，后续 patch 默认只打 tag，不发版。stable URL 只有在对应 Release 存在时才可用。
+- release workflow 的 `publish` job 由仓库变量 `PUBLISH_TAGS` 白名单控制（默认 `v1.2.1,v1.2.2`，逗号分隔多个）。不在名单的 tag 只跑构建与冒烟，`publish` 跳过，因此不会因签名密钥未配置而每次推 tag 都红。
 - 需要给某个新版本发版时，把 tag 追加进 `PUBLISH_TAGS`（仓库 Settings → Variables），不靠改 workflow 硬编码。
-- `v1.2.1` 的发布流程本身不变：环境审批、拒绝重复发布、`SHA256SUMS` 上传均保留。
+- `v1.2.1` / `v1.2.2` 的发布流程本身不变：环境审批、拒绝重复发布、`SHA256SUMS` 上传均保留。
 
 ## 2. 构建
 

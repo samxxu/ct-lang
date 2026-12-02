@@ -62,15 +62,16 @@ The index CI verifies sha256 when pinning a version, then `tar -xzf` to get `ct`
 
 - **A tag is only a pointer**: pushing `vX.Y.Z` runs the build/preflight, but does not imply a
   GitHub Release.
-- **Only `v1.2.1` must cut a Release**; from `v1.2.2` on, patch versions are tag-only. A stable URL
-  exists only when the matching Release does.
+- **`v1.2.1` and `v1.2.2` have a Release**; `v1.2.2` is the installer-upgrade hotfix
+  exception, and later patch versions are tag-only by default. A stable URL exists only when the
+  matching Release does.
 - The release workflow's `publish` job is gated by the `PUBLISH_TAGS` repository variable
-  (comma-separated, default `v1.2.1`). Tags outside the list run build and smoke only; `publish` is
-  skipped, so a missing signing key cannot make every tag push red.
+  (comma-separated, default `v1.2.1,v1.2.2`). Tags outside the list run build and smoke only;
+  `publish` is skipped, so a missing signing key cannot make every tag push red.
 - To publish a new version, append its tag to `PUBLISH_TAGS` (Settings → Variables) instead of
   hard-coding it in the workflow.
-- The `v1.2.1` flow itself is unchanged: environment approval, refuse-republish and `SHA256SUMS`
-  upload all stay.
+- The `v1.2.1` / `v1.2.2` flow itself is unchanged: environment approval, refuse-republish and
+  `SHA256SUMS` upload all stay.
 
 ## 2. Building
 

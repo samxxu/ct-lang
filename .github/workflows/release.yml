@@ -12,9 +12,9 @@ name: release
 #     so install.sh can verify what it downloads (F02a);
 #   * the ref must be a release tag: a pushed tag or a dispatch that names one;
 #   * tag and release are separate: a tag is a pointer, and only tags listed in
-#     PUBLISH_TAGS (default v1.2.1) cut a GitHub Release. Other patch tags are
-#     tag-only and skip `publish`, so a missing signing key cannot turn every
-#     tag push red.
+#     PUBLISH_TAGS (default v1.2.1,v1.2.2) cut a GitHub Release. Other patch
+#     tags are tag-only and skip `publish`, so a missing signing key cannot turn
+#     every tag push red.
 on:
   push:
     tags:
@@ -123,8 +123,8 @@ jobs:
     name: ct-linux-x64 (publish)
     needs: build
     # Tag/release separation: only whitelisted tags cut a GitHub Release.
-    # PUBLISH_TAGS is a comma-separated repository variable; default v1.2.1.
-    if: ${{ contains(format(',{0},', vars.PUBLISH_TAGS || 'v1.2.1'), format(',{0},', inputs.tag || github.ref_name)) }}
+    # PUBLISH_TAGS is a comma-separated repository variable; default v1.2.1,v1.2.2.
+    if: ${{ contains(format(',{0},', vars.PUBLISH_TAGS || 'v1.2.1,v1.2.2'), format(',{0},', inputs.tag || github.ref_name)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Required reviewers are configured on this environment in the repository
