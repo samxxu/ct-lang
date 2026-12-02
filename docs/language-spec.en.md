@@ -1256,19 +1256,31 @@ layer-by-layer table) is in
 
 ### 4.11.2 Field-Level Visibility (LANG-9 / v0-PH-73)
 
-- A `pub struct` in `.h.ct` may mark fields `pub`. **As soon as at least one field of that struct
-  is marked `pub`**, the public header emits only those `pub` fields; unmarked fields appear only
-  in the implementing unit's own view (the `.c` first does `#define CT_UNIT_PRIVATE 1` and then
-  includes the header, which uses `#ifdef CT_UNIT_PRIVATE` to give the full layout).
-- A struct with no field marked `pub` keeps the old behavior (all fields enter the header) so that
-  existing code is not broken in one step; migration can add `pub` field by field.
-- A struct with `use Trait` does not yet split public/private layout (the vtable field is coupled
-  to the implementation), and its whole layout enters the header.
-- A consumer reading a private field fails at build time (the public header lacks that field); to
-  truly hide the layout, use an opaque handle: `pub struct Conn;` (forward declaration only) plus
-  an API returning `Conn *`.
-- ABI: adding, removing, or reordering `pub` fields is a breaking change; unmarked fields may be
-  adjusted freely. `ct build --lib`'s `.abi.h` likewise reflects only the public surface.
+- An exported `pub struct` in `.h.ct` has exactly two forms; **there is no third state with a
+  definition whose fields are incomplete** (D-037):
+  - **Complete layout**: the header gives every field and the type is usable by value (`T v;`,
+    `sizeof(T)`, stack arrays, by-value parameters). Typical cases are all-`pub` fields, or a type
+    whose fields are all non-`pub` but whose layout is fully visible (`Box` / `Option` / `String`
+    core types); the latter keeps the old behavior and emits every field.
+  - **Opaque**: the header emits only `struct X;` (tag) plus an API returning `X *`; by-value use
+    is a hard Ct error. The typical case is an exported type that **mixes `pub` and non-`pub`
+    fields**.
+- The classification is decided statically at the declaration and is a property of the type, not
+  of the use site: the defining unit, consuming units, and single-unit builds all use the same
+  form. A mixed-visibility type must not cross an export boundary by value even inside its
+  defining unit (constructors return pointers); all-private core types with a complete layout are
+  unaffected and stay by-value.
+- `pub` controls field writability, not ABI form; the criterion is whether the header can give the
+  complete layout. `use Trait` no longer exempts a type: complete layout if visible, otherwise
+  opaque.
+- The `#ifdef CT_UNIT_PRIVATE` dual view is gone; the public header and the implementation view
+  must not give the same tag two sizes (D-037, **breaking change from `1.3.0`**).
+- ABI: adding, removing, or reordering fields of a complete-layout type is a breaking change; the
+  layout of an opaque type is not part of the public surface, so its private fields may change
+  freely. `ct build --lib`'s `.abi.h` reflects only the public surface.
+- Historical correction: LANG-9 recorded the opaque handle as a capability gap rather than a
+  defect; D-037 overturns that judgment. An opaque handle is a valid ABI strategy; a definition
+  whose fields are incomplete is the defect.
 
 ### 4.11.3 Chain Materialization `expr$name` (v0-PH-76)
 
@@ -3296,9 +3308,11 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `release`; `Result`'s are `is_ok` / `is_err` / `unwrap_or` / `unwrap_err_or` / `unwrap` /
   `unwrap_err` / `set_ok` / `set_err` / `release`. `unwrap` / `unwrap_err` `abort` on the error
   side rather than returning a zero value. When the argument is a struct in the consuming unit,
-  `Option<X>` / `Result<X, …>` layouts and methods are emitted in the consumer (the layer headers
-  have incomplete fields and only forward declarations); scalar-argument instances are still
-  defined in the layer headers. Payloads are copied by value and `release` is a no-op; automatic
+  `Option<X>` / `Result<X, …>` layouts and methods are emitted completely in the consumer (owner)
+  unit; the layer header may only carry `struct X;` (tag) for that instance and must not contain a
+  definition with incomplete fields (D-037). A unit that needs the instance by value must obtain
+  the complete layout from the owner header; otherwise it may only use a pointer, and by-value use
+  is a hard Ct error. Scalar-argument instances are still defined completely in the layer headers. Payloads are copied by value and `release` is a no-op; automatic
   release and pattern matching belong to later phases (D34-8 / T34-1).
 - **`Map` keys**: only `int` / `long` / `char *` / `Str` are accepted; other types are hard errors
   at the type argument (L29-8 / L47-1, with the text listing the four key classes). `int` /
