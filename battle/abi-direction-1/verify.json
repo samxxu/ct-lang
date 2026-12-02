@@ -87,18 +87,25 @@
     {"file": "docs/language-spec.md", "line": 2671},
     {"file": "lib/core/Vec.h.ct", "line": 60}
   ],
+  "verdict": {
+    "direction": "C",
+    "ranking": ["C", "A", "B", "S"],
+    "owner_unit_by_value": "forbidden",
+    "breaking": true,
+    "release": "v1.2.7 as breaking minor; v1.2.6 diagnostics only"
+  },
   "checks": [
-    {"id": "J-1", "result": "pending-editor", "evidence": ["E-01", "E-05"]},
-    {"id": "J-2", "result": "pending-editor", "evidence": ["E-05", "E-07"]},
-    {"id": "J-3", "result": "pending-editor", "evidence": ["E-04", "E-01"]},
-    {"id": "J-4", "result": "pending-editor", "evidence": ["E-01", "E-09"]},
-    {"id": "J-5", "result": "pending-editor", "evidence": ["E-04", "E-09"]},
-    {"id": "J-6", "result": "pending-editor", "evidence": ["E-01"]},
-    {"id": "J-7", "result": "pending-editor", "evidence": ["E-08"]},
-    {"id": "J-8", "result": "pending-editor", "evidence": ["E-02", "E-03"]},
-    {"id": "J-9", "result": "pending-editor", "evidence": ["E-02", "E-05"]},
-    {"id": "J-10", "result": "pending-editor", "evidence": ["E-01", "E-05"]},
-    {"id": "J-11", "result": "pending-editor", "evidence": ["E-04", "E-07"]},
-    {"id": "J-12", "result": "pending-editor", "evidence": ["E-08", "E-09"]}
+    {"id": "J-1", "result": "C", "note": "分类绑定导出声明，生产/消费同判定；A 也满足但 J-3 失分", "evidence": ["E-01", "E-05"]},
+    {"id": "J-2", "result": "C", "note": "判定=导出头是否已给完整布局，头发射时确定；S 的『看起来完整』不满足", "evidence": ["E-05", "E-07"]},
+    {"id": "J-3", "result": "C", "note": "不可见布局只暴露 tag+指针，私有字段自由演进；A 冻结私有字段", "evidence": ["E-04", "E-01"]},
+    {"id": "J-4", "result": "A", "note": "A 全保留按值；C 仅保留完整可见类型，故此项 A 胜", "evidence": ["E-01", "E-09"]},
+    {"id": "J-5", "result": "S", "note": "S 零迁移；C 中高成本；A 低；此项 S 胜但不改变总排序", "evidence": ["E-04", "E-09"]},
+    {"id": "J-6", "result": "C", "note": "不可见类型=稳定 tag+指针；A 暴露全部字段，S 危险", "evidence": ["E-01"]},
+    {"id": "J-7", "result": "C", "note": "复用 Vec/Map 句柄范式；A/S 引入第二套语义", "evidence": ["E-08"]},
+    {"id": "J-8", "result": "S", "note": "S 最小；A 私有字段进 .abi.h；B 误伤 Box/Option/String；C 仅混合可见性类型", "evidence": ["E-02", "E-03"]},
+    {"id": "J-9", "result": "C", "note": "删 #ifdef 无残留；B 可删但触发面过宽", "evidence": ["E-02", "E-05"]},
+    {"id": "J-10", "result": "C", "note": "按值使用不可见布局→Ct 硬错；S 只能在 cc/运行时兜底", "evidence": ["E-01", "E-05"]},
+    {"id": "J-11", "result": "C", "note": "pub 仍表字段可见/可写，不再兼职 ABI；A 使 pub 退化", "evidence": ["E-04", "E-07"]},
+    {"id": "J-12", "result": "A", "note": "A 全按值可内联；C 混合；B 全间接", "evidence": ["E-08", "E-09"]}
   ]
 }
