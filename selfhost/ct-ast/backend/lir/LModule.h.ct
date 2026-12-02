@@ -528,6 +528,31 @@ pub struct LMapRow {
     const char *t5;
 }
 
+/* D-033 / Q-7: the spelling table. The module layer computes the final C
+   spelling once (the ABI signature, the ADT lifecycle bodies, the mapping
+   prologues) and the writers only print these rows. Text is interned at
+   `lmod_spell_add`; a row is POD and a writer iterates by index, never by a
+   pointer held across an add (the table reallocs). `parent` is the row index
+   of the enclosing row in this table, -1 at top level. */
+#define LSP_FUNC     1   /* node: symbol row; a: params; t1: cname; t2: ret   */
+#define LSP_PARAM    2   /* parent: FUNC row; a: annotation; t1: type text     */
+#define LSP_ADTDEF   3   /* node: ADT row; a: static bit; t1: full C tag       */
+#define LSP_ADTVAR   4   /* parent: ADTDEF row; a: variant; t1: variant C name */
+#define LSP_ADTFIELD 5   /* parent: ADTVAR; a: field; b: container; t1: name */
+#define LSP_MAPPL    6   /* t1: one final prologue line                       */
+
+pub struct LSpellRow {
+    int kind;
+    int unit;           /* -1 = compile mode; else the product's unit */
+    int node;           /* AST node id (or symbol row for LSP_FUNC) */
+    int parent;         /* enclosing row index, -1 at top level */
+    int a;
+    int b;
+    const char *t1;
+    const char *t2;
+    const char *t3;
+}
+
 /* S8 emitter contract: the module-level facts the emitter consumes as input
    instead of deciding them itself. Built-in liveness is computed once by the
    semantic dependency graph (backend/tir/TGraph.h.ct) and read here; the plan
@@ -564,6 +589,11 @@ pub struct LModulePlan {
     void *mrows;
     int nmrows;
     int mrowcap;
+    /* D-033 / Q-7: the spelling rows (`struct LSpellRow *`); the module layer
+       writes them, the ABI / ADT-life / map-prologue writers read them. */
+    void *sprows;
+    int nsprows;
+    int spcap;
     /* S8 ABI contract: the export set is selected by the module layer (the
        driver's ABI checks); the ABI writer only renders it. */
     int abi_root;
@@ -599,6 +629,14 @@ pub int lmod_map_plan_add(int kind, int unit, int parent, int line, int a,
                           const char *t3, const char *t4, const char *t5);
 pub int lmod_map_plan_count(void);
 pub struct LMapRow *lmod_map_plan_row(int i);
+/* D-033 / Q-7: the spelling rows: reset / append (returns the row index) /
+   count / read. `add` interns every text column; a row pointer is valid only
+   until the next add. */
+pub void lmod_spell_reset(void);
+pub int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
+                       const char *t1, const char *t2, const char *t3);
+pub int lmod_spell_count(void);
+pub struct LSpellRow *lmod_spell_row(int i);
 pub void lmod_plan_set_prog(int prog);
 pub int lmod_plan_prog(void);
 pub void lmod_plan_set_abi(int root, int *exports, int n);
@@ -852,6 +890,51 @@ pub struct LMapRow *lmod_map_plan_row(int i)
 {
     if (i < 0 || i >= g_plan.nmrows) return (struct LMapRow *)0;
     return ((struct LMapRow *)g_plan.mrows) + i;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Spelling rows (D-033 / Q-7)                                              */
+/* ------------------------------------------------------------------------- */
+pub void lmod_spell_reset(void)
+{
+    g_plan.nsprows = 0;
+}
+
+pub int lmod_spell_add(int kind, int unit, int node, int parent, int a, int b,
+                       const char *t1, const char *t2, const char *t3)
+{
+    struct LSpellRow *r;
+    int i;
+
+    if (lir_reserve(&g_plan.sprows, &g_plan.spcap, g_plan.nsprows + 1,
+                    (int)sizeof(struct LSpellRow)) != 0)
+        return -1;
+    i = g_plan.nsprows;
+    r = ((struct LSpellRow *)g_plan.sprows) + i;
+    r->kind = kind;
+    r->unit = unit;
+    r->node = node;
+    r->parent = parent;
+    r->a = a;
+    r->b = b;
+    /* intern on add: the writer never holds a caller-owned buffer and never
+       holds a row pointer across a later add (the table reallocs). */
+    r->t1 = (t1 && t1[0]) ? runtime::text::ct_intern(t1) : "";
+    r->t2 = (t2 && t2[0]) ? runtime::text::ct_intern(t2) : "";
+    r->t3 = (t3 && t3[0]) ? runtime::text::ct_intern(t3) : "";
+    g_plan.nsprows++;
+    return i;
+}
+
+pub int lmod_spell_count(void)
+{
+    return g_plan.nsprows;
+}
+
+pub struct LSpellRow *lmod_spell_row(int i)
+{
+    if (i < 0 || i >= g_plan.nsprows) return (struct LSpellRow *)0;
+    return ((struct LSpellRow *)g_plan.sprows) + i;
 }
 
 pub void lmod_plan_set_prog(int prog)

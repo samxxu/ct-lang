@@ -4174,6 +4174,7 @@ impl ModuleOps for Module {
                    exactly like the pre-plan fallback (every loaded layer
                    header is listed). */
                 backend::lir::lmod_plan_shell_reset();
+                backend::lir::lmod_spell_reset();
                 for (u = 0; u < self->nunits; u++) {
                     if (self->units[u].is_map) continue;
                     if (ct_shell_plan_add_program(self, self->units[u].prog, u,
@@ -4533,6 +4534,7 @@ impl ModuleOps for Module {
         /* S8 emitter contract: the shell plan is built once, after every unit
            and the symbol table are final. The shell writers only render it. */
         backend::lir::lmod_plan_shell_reset();
+        backend::lir::lmod_spell_reset();
         for (u = 0; u < self->nunits; u++) {
             if (self->units[u].is_map) continue;
             if (ct_shell_plan_add_program(self, self->units[u].prog, u,
@@ -4856,6 +4858,7 @@ cmd_too_long:
            the shell render its top-level order without scanning the AST. */
         if (!self->build_mode) {
             backend::lir::lmod_plan_shell_reset();
+            backend::lir::lmod_spell_reset();
             backend::lir::lmod_plan_set_prog(prog);
             if (ct_shell_plan_add_program(self, prog, -1, 0) != 0)
                 return self->fail("cannot build the emission plan");
