@@ -1,7 +1,7 @@
 ![Ct logo](docs/assets/ct-logo.png)
 # Ct — the C with Traits compiler
 
-> **v1.2.3** · English · [中文](README.md)
+> **v1.2.4** · English · [中文](README.md)
 
 > Informative English mirror of [README.md](README.md). **The Chinese text is normative**: if the two
 > disagree, the Chinese version wins. AI agents should read the Chinese original.
@@ -69,7 +69,7 @@ from the Xcode Command Line Tools; on Linux x64 you can also use the release art
 curl -fsSL https://raw.githubusercontent.com/samxxu/ct-lang/main/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"   # only if install.sh says it is not on PATH
 ct -v
-# ct v1.2.3
+# ct v1.2.4
 ```
 
 By default this installs `ct` to `~/.local/bin/ct` and the built-in layer to
@@ -350,7 +350,7 @@ to export a C ABI static library use `ct build --lib`.
 
 ## 8. Compatibility & status
 
-- **Current version**: v1.2.3. Linux and macOS build from source (C99 compiler; `atomic` needs C11;
+- **Current version**: v1.2.4. Linux and macOS build from source (C99 compiler; `atomic` needs C11;
   `ct get` needs `git`); the prebuilt artifact is Linux x64.
 - **Compatibility promise**: since v1.0 Ct no longer calls itself a C superset; the C core passes
   through with its original syntax, but functional macros, strict-boundary `#include` / `#ct-raw` /
@@ -378,11 +378,11 @@ CT_SOURCE_DIR=. ./install.sh        # installs into ~/.local/bin
 
 Development gates (repository root; requires `cc`, `diff`, `git`, `python3`):
 
-- `bash selfhost/check-all.sh`: runs all 8 hard gates in one command (G0 spec landing and G8 version
+- `bash selfhost/check-all.sh`: runs all 9 hard gates in one command (G0 spec landing and G8 version
   coherence run first as governance gates): `test/run.sh`, `test/pkg/run.sh`, `check-ast.sh`,
   `check-warnings.sh`, `check-semantics.sh`, `test/docs/check-docs.py`, `check-goldens-ast.sh`,
-  `check-seed.sh`; the acceptance probes at the end only report and never block;
-- `python3 tools/check-feature-matrix.py --strict`: feature × example × test matrix (not one of the 8
+  `check-seed.sh`, `test/security/run.sh`; the acceptance probes at the end only report and never block;
+- `python3 tools/check-feature-matrix.py --strict`: feature × example × test matrix (not one of the 9
   hard gates; it is invoked by the governance gates in `tools/check.sh`).
 
 Read [AGENTS.md（中文）](AGENTS.md) before changing code; open an

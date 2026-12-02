@@ -39,7 +39,7 @@ ct-ast 重写要把 `node->kind` 的 tag 判别 + `switch` 换成**穷尽 `match
 
 ## REV 复核（2026-11-21，`d863fedb`）
 
-**结论：reopened。** v0-PH-84 的 E84-1/2/4/6/7/8 核心行为通过；typedef ADT 形态在
+**结论：reopened（历史记录；当前状态见顶部表格）。** v0-PH-84 的 E84-1/2/4/6/7/8 核心行为通过；typedef ADT 形态在
 `match` 与跨单元两处失败。完整证据见
 [v0-PH-84 REV 复核](../../docs/reviews/2026-11-21-phase84-rev-verdict.md) §3。
 
@@ -96,7 +96,7 @@ cc exit=1
 
 ## DEV 处置（2026-11-21，v0.84.1）
 
-**主张：fixed。** 状态字段仍为 `reopened`（REV 所有）；DEV 不自改状态，等待 REV 复核。
+**主张：fixed。** 当时状态字段仍为 `reopened`（历史记录；REV 所有）；DEV 不自改状态，等待 REV 复核。
 
 - **F1**：新增 `ct_adt_from_type()`（`frontend/sym/Symbols.h.ct`），把类型拼写先去掉
   `*` / `const` / `struct` 修饰，再依次直查 ADT 注册表、走 `resolve_type`（bare/alias 表）、

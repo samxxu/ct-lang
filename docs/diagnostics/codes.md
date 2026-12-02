@@ -67,6 +67,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-020 | error | 整型字面量超出 `long`（SEC-21/F19a） | v1.2.0+（未发版） | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
 | E-PARSE-021 | error | 声明名是 C 关键字、标准宏或 GNU 拼写（SEC-22/F19a） | v1.2.0+（未发版） | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh、test/ast/p_sec22.sh |
 | E-PARSE-022 | error | 两个源名生成同一个 C 名（SEC-22/F19a） | v1.2.0+（未发版） | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
+| E-PARSE-023 | error | 范围上界越界（SEC-21/F19a） | v1.2.0+（未发版） | `error: a range bound is out of range` | test/ast/p_sec19a.sh |
 | E-TYPE-001 | error | 用聚合字面量伪造 `use Drop` 句柄（SEC-17/F06） | v1.2.0+（未发版） | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | 聚合初始化含方法调用：扁平位置局部已支持（LANG-45 S1b），不支持形态在此拒绝（S1a） | v1.2.0+（未发版） | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh、test/ast/p_lang45.sh |
 | E-PARSE-999 | error | 解析/语义错误的未分类兜底 | v0.88.3+（未发版） | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
@@ -113,7 +114,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **60** 个已接入的码（`E` 45 + `W` 15：PARSE 21、DRIVER 5、LOWER 6、IR 10、TYPE 5、LANG 2、MEM 7、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **61** 个已接入的码（`E` 46 + `W` 15：PARSE 22、DRIVER 5、LOWER 6、IR 10、TYPE 5、LANG 2、MEM 7、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

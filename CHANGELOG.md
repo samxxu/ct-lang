@@ -2,6 +2,34 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.2.4（2026-12-02，质量门禁与文档批）
+
+### 门禁与测试
+
+- **TEST-28 / FR-03**：`test/security/run.sh` 从“只报告”转为第 9 道硬门禁；任一探针失败
+  （含 EXPECTED-FAIL 仍复现）或套件缺失都会让 `check-all.sh` 非零。nightly 新增
+  `perf-sec08` 作业，固定 12.5k / 25k / 50k 三档并记录中位与倍率。
+- **TEST-29**：`perf-sec08` 的两个倍率上限由 2.5× 收紧到 2.2×；v1.2.3 基线上 t25/t12.5
+  为 1.85–1.91×、t50/t25 为 1.90–2.00×（本地 10 轮），收紧后连续多轮绿。
+- **TEST-30**：新增 `selfhost/check-codegen-quality.sh`、`test/codegen-baseline.tsv` 与
+  3 个生成 C golden。G1-T1（`-std=c11 -Wall -Wextra -Wpedantic`）在 15 个语料上硬零；
+  T2 扩展集按（语料、编译器、类别）ratchet；G3 同机两次发射路径归一后逐字节一致；
+  G2/G4 记录基线。`check-all.sh` 以 `--soft` 接入，macOS CI 另跑一次硬门禁。
+
+### 文档与发布
+
+- **DOC-117**：`E-PARSE-020` 拆分出 `E-PARSE-023`（range bound 越界）；`E-LOWER-002`
+  退役后不再被源码引用；码表总数与分域计数、中英文码集合由 `check-docs` 断言；
+  `lang-21/24/37` 的旧状态表述改为历史记录；`tour` 计数订正为 18 簇 80 样；
+  tutorial/guide 的 4 个重复 C 代码块收敛到 language-spec 单一来源。
+- **PKG-17 / FR-22**：dist tarball 增加 `LICENSE` 与 `LICENSE.EXCEPTION`；
+  `docs/dist.md` 的内置层计数订正为 13，`p83_dist.sh` 与 `check-dist-install.sh`
+  断言两个许可文件存在且非空。
+
+### 说明
+
+- 本版本同步创建 GitHub Release（`PUBLISH_TAGS` 含 `v1.2.4`）。
+
 ## v1.2.3（2026-12-02，仅 tag，不出 GitHub Release）
 
 ### 破坏性变更

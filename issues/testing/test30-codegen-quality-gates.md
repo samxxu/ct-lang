@@ -59,3 +59,37 @@
 
 - 与 [TEST-28](test28-full-review-gates-conformance-goldens.md) 共用 `check-all.sh` 与 golden 机制，需避免双重计数。
 - 架构批 `v1.2.5` 要求生成 C 逐字节不变，baseline 不会漂移；`v1.2.6` 的 SH-130/131/132 才开始改变计数。
+
+## 5 执行记录（2026-12-02，v1.2.4）
+
+**脚本**：`selfhost/check-codegen-quality.sh`（`--soft` / `--baseline` / `--update-goldens`），
+15 个语料逐一 `--emit-c`，四个门禁共用同一批生成 C。基线：`test/codegen-baseline.tsv`
+（97 行 = 表头 + 5 条 G1-T2 + 1 条 G2 + 90 条 G4）。golden：`test/goldens/codegen/`
+（`greeter.c` 1,381 行、`match_adt.c` 1,369 行、`functor.c` 31 行，版本号归一后比对）。
+
+**语料（15，T1 全零）**：greeter、market、receivers、generic_min、generic_bound、
+generic_stack、wordcount、generic_trait、defer、atomic、error_return、slice、match_adt、
+functor、trait_default。`40_str_ownership` 与 `46_result_try` 当前各带 1 条 `-Wpedantic`
+告警（strict-prototypes / GNU statement expression），属 SH-131 在 v1.2.6 的验收项，
+本版不纳入 T1 语料，避免 T1 从第一天起就红；它们仍由 SH-131 卡跟踪，不被本门禁宣称覆盖。
+
+**实测（Apple clang 21.0.0，`CC=cc`）**：
+
+| 门禁 | 结果 |
+| --- | --- |
+| G1-T1 `-std=c11 -Wall -Wextra -Wpedantic` | **0** warning，15/15 语料 |
+| G1-T2 ratchet | 5 条非零基线全部 `<=`：generic_bound discards-qualifiers 3、generic_stack cast-qual 3、wordcount cast-qual 9、defer unreachable-code 1、error_return cast-qual 2（合计 18） |
+| G2 `nm -g --defined-only` | greeter 全局 `T` = **56**（基线 56） |
+| G3 同机确定性 | 两个目录各发射一次，路径归一后 `cmp` 一致 |
+| G4 结构计数（soft） | duplicate-include 44、duplicate-prototype 18、ct-sret 174、col0-block 113、dollar-ident 0、linewidth120 42（15 语料合计） |
+| golden | 3/3 与当前发射器一致 |
+
+**接线**：`check-all.sh` 用 `--soft` 调用（不阻塞，卡片 §2）；macOS CI job 额外跑一次
+不带 `--soft` 的硬门禁，因此 G1-T1/T2、G3 在 Apple clang 上会真正阻断。基线按编译器
+**族**匹配（`clang` / `gcc`），`compiler_version` 只作出处记录，避免 runner 的 clang
+小版本变化把硬门禁变红；计数不跨编译器比较。Linux GCC 的基线行尚未采集（本沙箱只有
+Apple clang）；首次 Linux 运行会报 `NO-BASELINE`，硬跑按卡片 §1.4 失败，需先补
+`compiler=gcc` 行——这是待办，不是“未知放行”。
+
+**未做**：跨机记录 `test/codegen-cross-os.tsv`（发布时抽一台 Linux 记录 sha256 与 diff 摘要；
+本沙箱无法运行 Linux 产物），按卡片只在发布记录里提示、不阻断。

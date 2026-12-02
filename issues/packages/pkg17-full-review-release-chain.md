@@ -36,7 +36,18 @@
 - 超时值需兼容安全套件/seed 自举耗时，不能设得过低。
 - 外部包已摘除：不得把 `ct-pkg/index` / `hal-posix` 重新写成 FR-22 的前置；离线夹具失败就按失败记录。
 
-## 5 执行记录
+## 5 执行记录（2026-12-02，v1.2.4）
+
+- **FR-22 完成**：`selfhost/make-dist.sh` 把 `LICENSE` 与 `LICENSE.EXCEPTION` 复制到
+  tarball 根目录并写入显式文件清单（缺任一文件直接失败）；`test/ast/p83_dist.sh` 与
+  `selfhost/check-dist-install.sh` 都断言两个许可文件存在且非空，并把“只允许 ct/ctc/许可/
+  lib/core”的白名单同步。`docs/dist.md` / `docs/dist.en.md` 的 `tar -tzf` 清单补上两个
+  许可文件，内置层计数由 11 订正为实际 `find lib/core -type f | wc -l` = **13**。
+- `lib/core` 新增的 `CharStr.m.ct` 与 `Str.shim.h` 也进入文档清单，条目数与仓库一致。
+- 验证入口：`sh test/ast/p83_dist.sh --require`（需先出 dist）与
+  `sh selfhost/check-dist-install.sh --require`（Linux host）；macOS 按设计 skip 77，
+  不伪装通过。
+- FR-04/FR-05 在更早批次已完成，本批只做 FR-22。
 
 - **FR-04（完成）**：`install.sh` 默认 ref 随发布升到 `v1.2.2`；`test/docs/check-docs.py` 的版本断言校验默认 ref，改错即失败。
 - **FR-05（完成，已按离线重定性）**：`packages.yml` 删除 `ct-pkg/index` → `hal-posix` + `std` 的发布包 leg，改为只跑 `test/pkg/run.sh` 的仓内离线夹具（`4b1dac17`）；四个 workflow 的 job 均有 `timeout-minutes`。外部包不再是硬前置。

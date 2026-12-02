@@ -17,6 +17,8 @@
 | 关联 | [LANG-32](lang-32-variadic-methods-and-print-template.md)（模板字面量 T + 方法变参 V，`verified`）、[LANG-35](lang-35-unified-variadic-print.md)（`print`/`println` 统一内核，`verified`）、[LANG-38](lang-38-builtin-string-helper-naming.md)（同批：`lib/core` 命名退场，共用一次 pin 重钉与一次 dist 重出）、[REQ-FMT-1](../../docs/planning/requirements-pool.md)；`D-035` 扩展条件 |
 | 处置证据 | DEV 2026-11-30（基线 `04822605`）：红证 `3034d12a` → 同批实现 `b3e0eb05` → seed/pin `118af582` → 归档符号面 `869e6a9d` → README `6b0222de`（均为 HEAD `4cd575ff` 祖先；源分支等价链 `08b8a35d`/`cf69b91e`/`5be420c9`/`bf888021`/`9cd5ff13` 逐对 `git patch-id --stable` 相同）；LANG-38 红夹具补回 `f3a539a1`（`test/ast/lang38_concat.sh`，`sha256 50ad0a77…`，树与源分支 `351c19ef` 逐字相同）。两轮 REV：[第一轮](../../docs/reviews/2026-11-30-lang37-38-rev.md)（基线 `9b81891b`）判 LANG-38 `reopened`（同批夹具缺失、`check-ast 1804/1/6`）、LANG-37 J7 因同一原因红；[第二轮](../../docs/reviews/2026-11-30-lang37-38-rev2.md)（基线 `f3a539a1`）判 **LANG-38 J1–J6 verified、LANG-37 J1–J7 verified**，J8 仅差 D1 dist/podman（U1）。D1 已从最终源码重出：`de6f1b5f577d0d8c0a163e16adb1e5732cfe3d3f8df4fdcbb946710ffa65d914`（2,237,671 B），podman linux/amd64 冒烟通过（`ct v1.2.0` / `ctc v1.2.0` / `01_greeter` / `52_box_new`），记录于 `4cd575ff`。门禁（rev2 独立复跑）：`check-all: OK (8 hard gates green)`、`check-ast 1804 passed, 0 failed, 7 skipped`、fixpoint 3 轮、`check-seed` 两轮、goldens 25/25、warnings 630/0、`check-docs` OK + selftest 16、`g1`/`g6`/`g8` OK。EDITOR 签收 2026-11-30（非作者，只落状态与证据，见 §9）。 |
 
+> 状态以顶部表格与「处置证据」为准；正文 §6/§8 中出现的 `open` / `reopened` 均为当时的评审与签收记录，不表示当前状态。
+
 ## 1 问题
 
 ### 1.1 能力缺口：模板只有一个出口

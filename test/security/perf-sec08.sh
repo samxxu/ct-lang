@@ -11,9 +11,13 @@
 # single wall clock. Assertions:
 #
 #   * median `ct check` on 50k <= 5s;
-#   * t25 / t12.5 <= 2.5x and t50 / t25 <= 2.5x;
+#   * t25 / t12.5 <= 2.2x and t50 / t25 <= 2.2x;
 #   * an unclosed `struct Tail {` appended at line 50002 is still reported
 #     there (the parser did not stop early).
+#
+# TEST-29 tightened both ratios from 2.5x to 2.2x (linear is 2.0x plus 10%).
+# The recorded v1.2.3 baseline over ten local rounds was t25/t12.5 1.85-1.91x
+# and t50/t25 1.90-2.00x, so 2.2x leaves headroom without masking a regression.
 #
 # Usage: bash test/security/perf-sec08.sh [ct-ast-binary]
 #        (no argument builds the frozen seed with selfhost/seed-ct.sh)
@@ -82,10 +86,10 @@ if medians[50000] > 5.0:
 r1 = medians[25000] / medians[12500]
 r2 = medians[50000] / medians[25000]
 print("sec08 ratios: t25/t12.5 = %.2fx, t50/t25 = %.2fx" % (r1, r2))
-if r1 > 2.5:
-    bad.append("t25/t12.5 %.2fx > 2.5x" % r1)
-if r2 > 2.5:
-    bad.append("t50/t25 %.2fx > 2.5x" % r2)
+if r1 > 2.2:
+    bad.append("t25/t12.5 %.2fx > 2.2x" % r1)
+if r2 > 2.2:
+    bad.append("t50/t25 %.2fx > 2.2x" % r2)
 
 r = subprocess.run([ct, "check", "%s/tail.ct" % work],
                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)

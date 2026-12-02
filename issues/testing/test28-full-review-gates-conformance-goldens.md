@@ -43,4 +43,14 @@
 
 ## 5 执行记录
 
+- **FR-03 安全硬门禁（完成）**：`selfhost/check-all.sh` 删除 `test/security/run.sh || true`，
+  改为第 9 道 `run_gate`；探针失败（含 EXPECTED-FAIL 仍复现）或套件缺失都会让整体非零
+  （fail-closed）。macOS 实测 `10 PASS, 0 EXPECTED-FAIL`，`check-all` 末行
+  `check-all: OK (9 hard gates green)`。
+- **FR-03 nightly（完成）**：`.github/workflows/nightly.yml` 新增 `perf-sec08` 作业，跑
+  12.5k/25k/50k 三档并输出中位与倍率；阈值见 [TEST-29](test29-perf-sec08-threshold.md)。
+- **FR-03 `test/errors`（待所有者拍板）**：`test/errors/` 现有 122 个文件（61 组）仍无驱动，
+  按卡片 §2 需在“恢复驱动 / 删除并订正 README”之间裁定；本批不改夹具、不改 CI 触发。
 - **FR-08（完成）**：按所有者裁定采用更名方案，`test/conformance/` → `test/package-conformance/`。同步更新了门禁脚本 `test/ast/p83_conformance.sh`、数据目录内 `pkg/run.sh`、`pkg/reference.sh`、`pkg/v1/README.md` 的自引用，以及现行契约 `docs/planning/ct-pkg-get-contract.md`。历史记录（`docs/phases/v0-PH-83`、`docs/phases/v1-PH-2`、`docs/reviews/2026-11-21-phase83-rev-verdict.md`、`issues/packages/pkg-*`、`docs/planning/j6-evidence/p1_2.csv`）保持原样，它们是各自日期的快照，不改写。语言 conformance 子层归 **v1.2.11**（FR-09/19）。
+- **FR-09/FR-19（不在本批）**：语言 conformance 子层、扩大静态 golden 与 TSan 夹具按卡归
+  **v1.2.11**；本批只做 FR-03。

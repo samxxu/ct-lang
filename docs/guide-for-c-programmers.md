@@ -358,24 +358,8 @@ struct Shape {
 };
 ```
 
-Ct 把它变成名义和类型 + 穷尽匹配：
-
-```ct
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Empty(),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Empty() => { return 0; }
-    }
-}
-```
+Ct 把它变成名义和类型 + 穷尽匹配；normative 声明形态见
+[language-spec §4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast)，这里只列用法要点。
 
 - **两形态**：`enum` 的任一成员带括号负载 = ADT；所有成员都不带负载时仍是普通 C `enum`。
   两种形态不能混用。

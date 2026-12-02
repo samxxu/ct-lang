@@ -878,7 +878,7 @@ GATE_CLAIM = re.compile(
 
 def check_gate_count(errors):
     script = read(os.path.join(ROOT, "selfhost/check-all.sh"))
-    actual = len(re.findall(r'^run_gate\s+"', script, re.M))
+    actual = len(re.findall(r'^\s*run_gate\s+"', script, re.M))
     if actual == 0:
         errors.append("selfhost/check-all.sh: no run_gate calls found")
     for doc in ("README.md", "docs/README.md", "docs/glossary.md"):
@@ -1709,8 +1709,9 @@ DIAG_TABLE = "docs/diagnostics/codes.md"
 
 
 def parse_diag_table(text, errors):
-    """Parse the LANG-25 table; return (code set, row count)."""
+    """Parse the LANG-25 table; return (code set, row count, retired set)."""
     codes = set()
+    retired = set()
     rows = 0
     for number, line in enumerate(text.splitlines(), 1):
         if not line.lstrip().startswith("|"):
@@ -1726,6 +1727,9 @@ def parse_diag_table(text, errors):
         if code in codes:
             errors.append(f"{DIAG_TABLE}:{number}: duplicate diagnostic code {code}")
         codes.add(code)
+        # A retired code keeps its row but must not be referenced by source.
+        if "退役" in cells[2] or "(retired)" in cells[2].lower():
+            retired.add(code)
         level = cells[1]
         if level not in ("error", "warning"):
             errors.append(f"{DIAG_TABLE}:{number}: {code} default level must be 'error' or 'warning', got {level!r}")
@@ -1734,16 +1738,55 @@ def parse_diag_table(text, errors):
         for column, name in ((2, "meaning"), (3, "first version"), (4, "sample"), (5, "test")):
             if not cells[column]:
                 errors.append(f"{DIAG_TABLE}:{number}: {code} has an empty {name} cell")
-    return codes, rows
+    return codes, rows, retired
+
+
+DIAG_DOMAIN = re.compile(r"([A-Z][A-Z_]*)\s+(\d+)")
+DIAG_COUNT_PROSE = re.compile(
+    r"\*\*(\d+)\*\*[^（(]*[（(]\s*`?E`?\s*(\d+)\s*\+\s*`?W`?\s*(\d+)\s*[：:]([^）)]+)[）)]",
+    re.S,
+)
+
+
+def diag_domain_counts(codes):
+    counts = {}
+    for code in codes:
+        domain = code.split("-")[1]
+        counts[domain] = counts.get(domain, 0) + 1
+    return counts
+
+
+def check_diag_counts(doc, codes, errors):
+    """The prose count in codes.md/.en.md must equal the table it describes."""
+    text = read(os.path.join(ROOT, doc))
+    match = DIAG_COUNT_PROSE.search(text)
+    if not match:
+        errors.append(f"{doc}: no '**N** ... E n + W n: DOMAIN n ...' count sentence found")
+        return
+    total, e, w = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    want_e = sum(1 for c in codes if c.startswith("E-"))
+    want_w = len(codes) - want_e
+    if total != len(codes):
+        errors.append(f"{doc}: states {total} codes, the table has {len(codes)}")
+    if e != want_e or w != want_w:
+        errors.append(f"{doc}: states E {e} + W {w}, the table has E {want_e} + W {want_w}")
+    stated = {d: int(n) for d, n in DIAG_DOMAIN.findall(match.group(4))}
+    actual = diag_domain_counts(codes)
+    for domain in sorted(set(stated) | set(actual)):
+        if stated.get(domain) != actual.get(domain):
+            errors.append(
+                f"{doc}: domain {domain or '?'} states {stated.get(domain, 0)}, "
+                f"the table has {actual.get(domain, 0)}"
+            )
 
 
 def check_diag_registry(errors):
-    """LANG-25: registry uniqueness/format and source literal equality."""
+    """LANG-25: registry uniqueness/format, source literal equality and counts."""
     path = os.path.join(ROOT, DIAG_TABLE)
     if not os.path.isfile(path):
         errors.append(f"{DIAG_TABLE}: missing (LANG-25 registry)")
         return 0
-    registered, rows = parse_diag_table(read(path), errors)
+    registered, rows, retired = parse_diag_table(read(path), errors)
     if rows < 20:
         errors.append(f"{DIAG_TABLE}: only {rows} registered codes; LANG-25 requires at least 20")
     source = set()
@@ -1752,9 +1795,34 @@ def check_diag_registry(errors):
         source.update(DIAG_SOURCE.findall(read(path)))
     for code in sorted(source - registered):
         errors.append(f"{DIAG_TABLE}: {code} is used by selfhost but not registered")
-    for code in sorted(registered - source):
+    # A retired code keeps its row but, per the table's own rule 3, source must
+    # no longer reference it.
+    for code in sorted(registered - source - retired):
         errors.append(f"{DIAG_TABLE}: {code} is registered but no selfhost source emits it")
+    for code in sorted(source & retired):
+        errors.append(f"{DIAG_TABLE}: retired code {code} is still referenced by selfhost")
+    # The English mirror must carry the same set, and both prose counts must
+    # match the parsed table (DOC-117 FR-06: no hand-maintained count drift).
+    en_path = os.path.join(ROOT, "docs/diagnostics/codes.en.md")
+    if not os.path.isfile(en_path):
+        errors.append("docs/diagnostics/codes.en.md: missing (LANG-25 English mirror)")
+    else:
+        en_codes, en_rows, en_retired = parse_diag_table(read(en_path), errors)
+        if en_codes != registered:
+            only_cn = sorted(registered - en_codes)
+            only_en = sorted(en_codes - registered)
+            errors.append(
+                f"docs/diagnostics/codes.en.md: code set differs from codes.md "
+                f"(only zh: {only_cn}; only en: {only_en})"
+            )
+        if en_retired != retired:
+            errors.append("docs/diagnostics/codes.en.md: retired set differs from codes.md")
+        if en_rows != rows:
+            errors.append(f"docs/diagnostics/codes.en.md: {en_rows} rows, codes.md has {rows}")
+    check_diag_counts(DIAG_TABLE, registered, errors)
+    check_diag_counts("docs/diagnostics/codes.en.md", registered, errors)
     return len(registered)
+
 
 
 def diag_registry_selftest():

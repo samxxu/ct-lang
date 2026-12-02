@@ -9,8 +9,9 @@
 # both the source tree and the unpack directory and with CT_CORE_DIR and the
 # legacy CT_STD_DIR unset, asserts:
 #
-#   1. `tar -tzf` is exactly `ct`, the `ctc` symlink and the repository's
-#      `lib/core/**` file set (same file count, same relative paths);
+#   1. `tar -tzf` is exactly `ct`, the `ctc` symlink, `LICENSE`,
+#      `LICENSE.EXCEPTION` and the repository's `lib/core/**` file set (same
+#      file count, same relative paths; both licences non-empty);
 #   2. the recorded sha256 matches (`sha256sum -c` when available);
 #   3. `./ct -v` == `ct v<CTC_VERSION>` and `./ctc -v` == `ctc v<CTC_VERSION>`;
 #   4. `./ct build greeter.ct -o g` succeeds and `./g` prints the two greeter
@@ -81,13 +82,27 @@ printf '%s\n' "$files" | grep '^lib/core/' | sort >"$work/core-got.txt"
 find lib/core -type f | sort >"$work/core-want.txt"
 core_got=$(cat "$work/core-got.txt")
 core_want=$(cat "$work/core-want.txt")
-other=$(printf '%s\n' "$files" | grep -v '^lib/core/' | grep -vx 'ct' | grep -vx 'ctc')
+other=$(printf '%s\n' "$files" | grep -v '^lib/core/' \
+    | grep -vx 'ct' | grep -vx 'ctc' | grep -vx 'LICENSE' | grep -vx 'LICENSE.EXCEPTION')
 
 if [ -z "$other" ]; then
-    ok "the tarball carries only ct, ctc and lib/core/**"
+    ok "the tarball carries only ct, ctc, LICENSE, LICENSE.EXCEPTION and lib/core/**"
 else
     bad "unexpected tarball entries" "$(printf '%s' "$other" | tr '\n' ' ')"
 fi
+# PKG-17/FR-22: both licence files must be present and non-empty, not merely
+# tolerated by the "only these entries" check above.
+for lic in LICENSE LICENSE.EXCEPTION; do
+    if printf '%s\n' "$files" | grep -qx "$lic"; then
+        if tar -xOf "$tarfile" "$lic" 2>/dev/null | grep -q '[^[:space:]]'; then
+            ok "the tarball carries a non-empty $lic"
+        else
+            bad "the tarball carries an empty $lic"
+        fi
+    else
+        bad "the tarball is missing $lic"
+    fi
+done
 ncore=$(printf '%s\n' "$core_got" | sed '/^$/d' | wc -l | tr -d ' ')
 nwant=$(printf '%s\n' "$core_want" | sed '/^$/d' | wc -l | tr -d ' ')
 if [ "$ncore" = "$nwant" ]; then

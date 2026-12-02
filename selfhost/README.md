@@ -19,9 +19,9 @@
 
 **单元命名**：每个单元以它的主类型命名（`Parser.h.ct` ↔ `struct Parser`），一个单元一个主类型，附属记录类型可同文件；主类型过大可拆子对象单元（文件头注明所属主对象），入口 `main.ct` 例外。这条与其它命名约定同在 [AGENTS.md](../AGENTS.md) §3，并由 `check-ast.sh` 的 unit-name lint 校验。
 
-## 脚本（8 道硬门禁）
+## 脚本（9 道硬门禁）
 
-`check-all.sh` 是聚合入口，依次跑下面 8 道硬门禁，任一失败即整体非零：
+`check-all.sh` 是聚合入口，依次跑下面 9 道硬门禁，任一失败即整体非零：
 
 | # | 门禁 | 作用 |
 | --- | --- | --- |
@@ -35,6 +35,7 @@
 | 11 | `test/docs/check-docs.py` | 文档链接、版本标记、门禁条数与阶段状态（见 [docs/README.md](../docs/README.md)） |
 | 12 | `check-goldens-ast.sh` | ct-ast 静态 goldens（不读 L1/L2，SH-105） |
 | 13 | `check-seed.sh` | 冻结 seed：manifest 逐文件 sha256、两轮重建逐字节、手改负例（D-022） |
+| 14 | `test/security/run.sh` | F00 安全探针；任一探针非 PASS 即失败（TEST-28 FR-03，fail-closed） |
 
 规则：改动 `selfhost/**` 后必须跑 `bash selfhost/check-all.sh`；各层（L0 / L1 / L2 / ct-ast）的冻结
 约定与硬边界见 [AGENTS.md](../AGENTS.md) §2、§6。
@@ -56,7 +57,7 @@ ln -s ct "$HOME/.local/bin/ctc"                                  # ctc 兼容别
 
 ```bash
 git clone <repo> /tmp/ct-clean && cd /tmp/ct-clean
-bash selfhost/check-all.sh         # 期望末行：check-all: OK (8 hard gates green)
+bash selfhost/check-all.sh         # 期望末行：check-all: OK (9 hard gates green)
 ```
 
 干净 clone 不需要预处理：`.gitignore` 只忽略按名字的生成物（`/ctc`、`*.o`、`a.out`、`examples/*/*.c|h`、

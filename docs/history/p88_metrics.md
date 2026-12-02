@@ -8,7 +8,9 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105210 io_cap=2048
+     emitted_before=48223 emitted_after=105207 io_cap=2048
+     (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
+      切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
       104705 -> 105345 行；切片清单仍为 76，判别式仍各读 1 次)
      (LANG-45 S1b 后复测：扁平位置局部聚合改走结构化字段写入（Stmt.h.ct /

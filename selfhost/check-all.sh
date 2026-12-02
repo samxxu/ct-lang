@@ -18,10 +18,13 @@
 #  12. selfhost/check-goldens-ast.sh            ct-ast static goldens (L1/L2-free, SH-105)
 #  13. selfhost/check-seed.sh                   frozen seed: manifest, two rebuild rounds
 #                                                byte-identical, hand-edit negative (D-022)
+#  14. test/security/run.sh                      security probes (F00); a failing
+#                                                probe makes this script non-zero
+#                                                (TEST-28 FR-03, fail-closed)
 #
-# test/security/run.sh (F00) reports separately and never blocks yet: it is red
-# by design until the SEC cards land, so blocking now would make every branch
-# red for the wrong reason.
+# test/security/run.sh is a hard gate since TEST-28: every probe must PASS, and
+# an EXPECTED-FAIL (the finding still reproduces) fails the run. A missing suite
+# also fails, so removing it cannot turn the gate green.
 #
 # test/acceptance/run.sh reports separately and never blocks: its PENDING entries
 # are expected (AGENTS.md section 6), and run.sh's green must keep meaning
@@ -32,7 +35,7 @@
 
 set -u
 
-# Governance preconditions (not counted in the thirteen product gates): the spec
+# Governance preconditions (not counted in the product gates): the spec
 # landing gate G0 and the PN-2 version-coherence gate G8 run before anything
 # else, so a phase cannot ship with MINOR != phase or with a drifted block.
 root0="$(cd "$(dirname "$0")/.." && pwd)"
@@ -118,11 +121,27 @@ run_gate "11) docs (links, version, gate count, phase status)" python3 test/docs
 run_gate "12) CT: ct-ast static goldens" bash selfhost/check-goldens-ast.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
 run_gate "13) CT: frozen seed (bootstrap/ct-ast)" bash selfhost/check-seed.sh
 
-banner "security probes (F00; reported only until the SEC cards land)"
-if [ -f test/security/run.sh ]; then
-    bash test/security/run.sh || true
+# TEST-30: generated-C quality gates (G1 warnings, G2 symbols, G3 determinism,
+# G4 structure). Soft in v1.2.4: this call reports but never blocks, as the card
+# asks while the baseline beds in. The same script run without `--soft` is hard,
+# and the macOS CI job does exactly that. The gate 8 binary is reused.
+banner "codegen quality (TEST-30; soft in v1.2.4)"
+if [ -f selfhost/check-codegen-quality.sh ]; then
+    bash selfhost/check-codegen-quality.sh --soft "${CT_AST_KEEP:?ct-ast binary path not set}" || true
 else
-    printf 'SKIP: test/security/run.sh not present\n'
+    printf 'SKIP: selfhost/check-codegen-quality.sh not present\n'
+fi
+
+# TEST-28/FR-03: security probes are a hard gate. `run_gate` captures the exit
+# code, so a failing probe (or an EXPECTED-FAIL that still reproduces) makes the
+# whole run non-zero. A missing suite fails too: silently skipping it would turn
+# the gate green by deletion.
+if [ -f test/security/run.sh ]; then
+    run_gate "14) security probes (F00)" bash test/security/run.sh
+else
+    banner "14) security probes (F00)"
+    printf 'FAIL: test/security/run.sh not present\n' >&2
+    fail=1
 fi
 
 banner "acceptance probes (reported only, never blocking)"

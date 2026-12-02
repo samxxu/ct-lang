@@ -6,9 +6,9 @@
 # Checks, in order:
 #   1. dist/ct-linux-x64.tar.gz and its .sha256 exist;
 #   2. the recorded sha256 matches the tarball (and `sha256sum -c` accepts it);
-#   3. the tarball contains exactly `ct`, the `ctc` -> ct symlink and the
-#      repository's `lib/core/**` file set (SH-125 F1: the built-in layer
-#      travels with the artefact);
+#   3. the tarball contains exactly `ct`, the `ctc` -> ct symlink, `LICENSE`,
+#      `LICENSE.EXCEPTION` and the repository's `lib/core/**` file set (SH-125 F1:
+#      the built-in layer travels with the artefact);
 #   4. unpacked `ct` is an ELF 64-bit x86-64 executable (when `file` exists);
 #   5. `ct -v` runs on Linux (native, or the QEMU boot helper) and reports the
 #      version in selfhost/ct-ast/main.ct (and, when <ct-ast> is given, the
@@ -65,18 +65,25 @@ fi
 want=$(awk '{print $1}' "$shafile")
 if [ "$got" = "$want" ]; then ok "sha256 matches $want"; else bad "sha256 mismatch" "want $want, got $got"; fi
 
-# 3. contents (SH-125 F1: ct, ctc and the built-in layer lib/core/**)
+# 3. contents (SH-125 F1: ct, ctc, the licences and the built-in layer lib/core/**)
 work=$(mktemp -d "${TMPDIR:-/tmp}/p83dist.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 listing=$(tar -tzf "$tarfile" 2>/dev/null | sed 's|^\./||' | sed '/^$/d')
 files=$(printf '%s\n' "$listing" | grep -v '/$')
-other=$(printf '%s\n' "$files" | grep -v '^lib/core/' | grep -vx 'ct' | grep -vx 'ctc')
+other=$(printf '%s\n' "$files" | grep -v '^lib/core/' \
+    | grep -vx 'ct' | grep -vx 'ctc' | grep -vx 'LICENSE' | grep -vx 'LICENSE.EXCEPTION')
 printf '%s\n' "$files" | grep '^lib/core/' | sort >"$work/core-got.txt"
 find lib/core -type f | sort >"$work/core-want.txt"
+missing_lic=
+for lic in LICENSE LICENSE.EXCEPTION; do
+    printf '%s\n' "$files" | grep -qx "$lic" || missing_lic="$missing_lic $lic"
+done
 if [ -n "$other" ]; then
     bad "unexpected tarball contents" "$(printf '%s' "$other" | tr '\n' ' ')"
+elif [ -n "$missing_lic" ]; then
+    bad "the tarball is missing licence files:$missing_lic"
 elif cmp -s "$work/core-got.txt" "$work/core-want.txt"; then
-    ok "the tarball contains ct, ctc and $(wc -l <"$work/core-want.txt" | tr -d ' ') lib/core files"
+    ok "the tarball contains ct, ctc, 2 licences and $(wc -l <"$work/core-want.txt" | tr -d ' ') lib/core files"
 else
     bad "lib/core contents differ from the repository" \
         "$(comm -3 "$work/core-want.txt" "$work/core-got.txt" 2>/dev/null | sed 's/^/missing /' | tr '\n' ' ')"

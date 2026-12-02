@@ -1,6 +1,6 @@
 # 分发产物：`ct-linux-x64.tar.gz`
 
-> 中文 · [English](dist.en.md) · 产物格式自 v0-PH-83 起 · **当前版本 1.2.0** · 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
+> 中文 · [English](dist.en.md) · 产物格式自 v0-PH-83 起 · **当前版本 1.2.4** · 契约 [§4.4](planning/ct-pkg-get-contract.md)、[D-014](decisions/D-014.md) 第 6 条
 
 每个 MINOR 发布一份 Linux x64 产物，供 `ct-pkg/index` 的 CI 与不装源码的用户钉版本使用。
 产物**不入 git**（`dist/` 在 `.gitignore`）；发布时上传到 GitHub Release 的稳定 URL。
@@ -16,13 +16,14 @@
 ## 1. 产物
 
 ```text
-ct-linux-x64.tar.gz           # ct、ctc -> ct 符号链接、内置层 lib/core/**
+ct-linux-x64.tar.gz           # ct、ctc -> ct 符号链接、LICENSE、LICENSE.EXCEPTION、内置层 lib/core/**
 ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`，sha256sum -c 可校验
 ```
 
 `ct` 是自带的 Linux x86-64 静态 ELF；内置层（`Vec` / `Map` / `Str` / `String` / `Option` /
 `Result` / `Box`）以 `lib/core/**` 随包落地，文件数与仓库 `find lib/core -type f | wc -l`
-相等（当前 11）。二进制启动时按**自身位置**（Linux 的 `/proc/self/exe`）解析同目录的
+相等（当前 13）。`LICENSE`（GPL-3.0-or-later）与 `LICENSE.EXCEPTION`（输出例外）也随包放在
+tarball 根目录，用户转发 `ct` 时不必再回仓库取许可文本（PKG-17/FR-22）。二进制启动时按**自身位置**（Linux 的 `/proc/self/exe`）解析同目录的
 `lib/core`：`CT_CORE_DIR` 未设置时把它导出为内置层路径，显式设置仍优先；因此解压到任意目录
 即可用，不依赖 cwd，也不需要源码树。`ctc` 是同一二进制的兼容符号链接，`ctc -v` 仍打印
 `ctc v…`。
@@ -31,12 +32,16 @@ ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`，sha256sum -c 可�
 $ tar -tzf dist/ct-linux-x64.tar.gz
 ct
 ctc
+LICENSE
+LICENSE.EXCEPTION
 lib/core/Box.h.ct
+lib/core/CharStr.m.ct
 lib/core/Option.h.ct
 lib/core/README.en.md
 lib/core/README.md
 lib/core/Result.h.ct
 lib/core/Str.h.ct
+lib/core/Str.shim.h
 lib/core/String.h.ct
 lib/core/Vec.h.ct
 lib/core/ct.pkg
@@ -44,13 +49,13 @@ lib/core/utf16/U16Str.h.ct
 lib/core/utf16/U16String.h.ct
 $ mkdir -p /tmp/ct-dist && tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
 $ cd /tmp && env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ct -v
-ct v1.2.0
+ct v1.2.4
 $ env -u CT_CORE_DIR -u CT_STD_DIR /tmp/ct-dist/ctc -v
-ctc v1.2.0
+ctc v1.2.4
 ```
 
-版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.2.0`），随发布版本变化；示例里的
-`v1.2.0` 只是当前值，不是固定契约。**`.sha256` 的具体 hex 不写进文档**：每次发布由
+版本串取 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`（当前 `1.2.4`），随发布版本变化；示例里的
+`v1.2.4` 只是当前值，不是固定契约。**`.sha256` 的具体 hex 不写进文档**：每次发布由
 `selfhost/make-dist.sh` 重新生成，以最终 `dist/ct-linux-x64.tar.gz.sha256` 与 Release 资产为准；
 本文只给 `<hex>` 占位与校验方法，不复制会过期的摘要。
 
@@ -114,7 +119,7 @@ $ curl -fsSL https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/bus
     -o .temp/ph83/linux/busybox
 
 $ sh selfhost/run-linux-binary.sh dist-ct/ct -v
-ct v1.2.0
+ct v1.2.4
 ```
 
 需要 `qemu-system-x86_64`、`cpio`、`gzip`；缺任一项时脚本退出 77（skip），不伪装成功。
@@ -126,11 +131,11 @@ ct v1.2.0
 $ sh test/ast/p83_dist.sh --require
 ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
-ok   the tarball contains ct, ctc and 13 lib/core files
+ok   the tarball contains ct, ctc, 2 licences and 13 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
-ok   unpacked ct -v prints 'ct v1.2.0'
+ok   unpacked ct -v prints 'ct v1.2.4'
 p83_dist: OK
 ```
 
@@ -143,18 +148,20 @@ x86-64（CI 或 amd64 Linux 容器），在别处退出 77、不伪装通过：
 
 ```console
 $ sh selfhost/check-dist-install.sh --require
-ok   the tarball carries only ct, ctc and lib/core/**
-ok   lib/core file count matches the repository (11)
+ok   the tarball carries only ct, ctc, LICENSE, LICENSE.EXCEPTION and lib/core/**
+ok   the tarball carries a non-empty LICENSE
+ok   the tarball carries a non-empty LICENSE.EXCEPTION
+ok   lib/core file count matches the repository (13)
 ok   lib/core paths match the repository file for file
 ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
 ok   unpacked ctc is the ct symlink
 ok   unpacked ct is a static ELF 64-bit x86-64
-ok   repo-external ./ct -v = 'ct v1.2.0' (CT_CORE_DIR/CT_STD_DIR unset)
-ok   repo-external ./ctc -v = 'ctc v1.2.0' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ct -v = 'ct v1.2.4' (CT_CORE_DIR/CT_STD_DIR unset)
+ok   repo-external ./ctc -v = 'ctc v1.2.4' (CT_CORE_DIR/CT_STD_DIR unset)
 ok   repo-external ./ct build greeter.ct succeeds
 ok   repo-external ./g prints the two greeter lines
-check-dist-install: OK (version 1.2.0, artefact dist/ct-linux-x64.tar.gz)
+check-dist-install: OK (version 1.2.4, artefact dist/ct-linux-x64.tar.gz)
 ```
 
 CI 的 `distribution artefact smoke` 步骤在出包后直接调用这个脚本（`--require`），

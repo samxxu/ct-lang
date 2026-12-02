@@ -1153,11 +1153,8 @@ recipe 必须把这个实参的 `fn` 与 `env` 各引用一次：重复引用、
 只要「跑 n 次」时，不用再写 `for (int i = 0; i < n; i++)`。`loop(n) { … }` 展开的正是这条原生
 `for`：
 
-**C 对照**（`loop(n)` 展开）：
-
-```c
-for (int i = 0, __ct_loop_n_K = (<count>); i < __ct_loop_n_K; i++) { … }
-```
+**C 对照**（`loop(n)` 展开）：展开式与边界条件以
+[language-spec §4.45](language-spec.md#445-loopn-计数循环phase-22仅-ct-ast) 为准，此处不再重复代码块。
 
 - **`i` 从 0 起、到 `n-1`，是一个普通可写 `int`**：体内可以读、可以改（`i++`、`i = i + 1`），
   `break` / `continue` / `return` 与手写 `for` 完全一致。`loop(0)`、`loop(-2)` 都是零轮，不报错。
@@ -1276,13 +1273,8 @@ ct build loop_semantics.ct -o loop_semantics && ./loop_semantics
 起点不是 0 时，把区间写在括号里：`loop(2..5)` 就是 `for (int i = 2; i < 5; i++)`，左闭右开。
 展开恰好是：
 
-**C 对照**（`loop(a..b)` 展开）：
-
-```c
-for (int __ct_loop_n_K, __ct_loop_hi_K,
-         i = ((__ct_loop_n_K = (<start>)), (__ct_loop_hi_K = (<stop>)), __ct_loop_n_K);
-     i < __ct_loop_hi_K; i++) { … }
-```
+**C 对照**（`loop(a..b)` 展开）：展开式以
+[language-spec §4.46](language-spec.md#446-loopab-半开区间循环phase-23仅-ct-ast) 为准，此处不再重复代码块。
 
 - **半开区间 `[a, b)`**：`i` 从 `a` 起、取到 `b-1`。`b <= a` 零轮，不报错也不告警；没有反向、
   没有步长、没有闭区间。
@@ -2303,22 +2295,9 @@ v0.84 先落最小集合（名义和类型、负载、穷尽检查、变量绑�
 [examples/69_generic_adt](../examples/69_generic_adt/prog.ct)。一个覆盖 S4/S5/S6 的可执行片段见
 [examples/67_adt_patterns](../examples/67_adt_patterns/prog.ct)。
 
-```ct
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Empty(),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Empty() => { return 0; }
-    }
-}
-```
+ADT 声明与 `match` 的 normative 形态见
+[language-spec §4.73](language-spec.md#473-最小-adt-与-matchphase-84仅-ct-ast)；这里只讲用法，不再重复一份代码。
+空分支照常写成 `Shape.Empty() => { return 0; }`，`match` 必须覆盖每个 variant。
 
 **两形态判据**：成员带括号负载 = ADT；所有成员都不带负载 = 现行 C `enum`
 （成员仍是文件作用域整型常量）。两种形态不能混用：有负载后，显式 `= 1` 或无负载
@@ -2364,19 +2343,8 @@ match (s) {
 **主语可以是指针**：`match (node) { Node.Num(v) => …, Node.Add(l, r) => … }`
 （`node` 为 `Node *`）与值主语同形；`break` 在分支里仍表示外层循环的 break。
 
-**布局**：ADT 是值类型——
-
-**C 对照**（ADT 布局）：
-
-```c
-struct Shape {
-    int tag;
-    union {
-        struct { int r; } Circle;
-        struct { int w; int h; } Rect;
-    } u;
-};
-```
+**布局**：ADT 是值类型；`struct Shape { int tag; union { … } u; }` 的 normative 布局见
+[language-spec §布局与 ABI](language-spec.md#布局与-abi冻结)，此处不再重复代码块。
 
 `int tag` 在偏移 0，payload union 紧随其后；`pub` ADT 的这一定义连四条
 `_Static_assert` 一起进生成头。ADT 没有 vtable、没有分配、不是 trait 接口值。

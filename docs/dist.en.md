@@ -5,7 +5,7 @@
 > Chinese is normative. This English mirror is informative only; where the two differ,
 > the Chinese text wins.
 >
-> Artefact format since v0-PH-83 · **current version 1.2.0** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](decisions/D-014.md)
+> Artefact format since v0-PH-83 · **current version 1.2.4** · contract [§4.4（中文）](planning/ct-pkg-get-contract.md), item 6 of [D-014（中文）](decisions/D-014.md)
 
 Every MINOR release ships one Linux x64 artefact, used by the `ct-pkg/index` CI and by users who
 pin a version without installing from source. The artefact **is not committed to git**
@@ -23,21 +23,30 @@ Release.
 ## 1. Artefacts
 
 ```text
-ct-linux-x64.tar.gz           # 内含 ct 与 ctc -> ct 符号链接
-ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`，sha256sum -c 可校验
+ct-linux-x64.tar.gz           # contains ct, the ctc -> ct symlink, LICENSE, LICENSE.EXCEPTION and lib/core/**
+ct-linux-x64.tar.gz.sha256    # `<hex>  ct-linux-x64.tar.gz`; `sha256sum -c` verifies it
 ```
+
+The two licence files travel with the binary (`LICENSE` is GPL-3.0-or-later, `LICENSE.EXCEPTION` is
+the output exception), so redistributing `ct` does not require fetching them from the repository
+(PKG-17/FR-22). The built-in layer `lib/core/**` has one line per file; its file count equals
+`find lib/core -type f | wc -l` in the repository (currently 13).
 
 ```console
 $ tar -tzf dist/ct-linux-x64.tar.gz
 ct
 ctc
+LICENSE
+LICENSE.EXCEPTION
+lib/core/Box.h.ct
+...
 $ tar -xzf dist/ct-linux-x64.tar.gz -C /tmp/ct-dist
 $ /tmp/ct-dist/ct -v
-ct v1.2.0
+ct v1.2.4
 ```
 
-The version string comes from `CTC_VERSION` in `selfhost/ct-ast/main.ct` (currently `1.2.0`) and
-changes with the release; the `v1.2.0` in the examples is only the current value, not a fixed
+The version string comes from `CTC_VERSION` in `selfhost/ct-ast/main.ct` (currently `1.2.4`) and
+changes with the release; the `v1.2.4` in the examples is only the current value, not a fixed
 contract. **The concrete hex of `.sha256` is not written into the document**:
 `selfhost/make-dist.sh` regenerates it on every release, and the final
 `dist/ct-linux-x64.tar.gz.sha256` plus the Release asset are authoritative; this document gives
@@ -110,7 +119,7 @@ $ curl -fsSL https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/bus
     -o .temp/ph83/linux/busybox
 
 $ sh selfhost/run-linux-binary.sh dist-ct/ct -v
-ct v1.2.0
+ct v1.2.4
 ```
 
 It needs `qemu-system-x86_64`, `cpio` and `gzip`; if any is missing the script exits 77 (skip)
@@ -123,11 +132,11 @@ cross build, then QEMU boots Linux and runs `ct -v`.
 $ sh test/ast/p83_dist.sh --require
 ok   sha256sum -c accepts the artefact
 ok   sha256 matches <hex>
-ok   the tarball contains ct and ctc only
+ok   the tarball contains ct, ctc, 2 licences and 13 lib/core files
 ok   unpacked ct is executable
 ok   unpacked ctc is the ct symlink
 ok   ELF 64-bit x86-64 (...)
-ok   unpacked ct -v prints 'ct v1.2.0'
+ok   unpacked ct -v prints 'ct v1.2.4'
 p83_dist: OK
 ```
 

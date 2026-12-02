@@ -186,7 +186,7 @@ near-phase 层驱动，不放宽任何默认构建路径。
 | 目录 | 演示什么 | 前置条件 | 本地门禁归属 |
 | --- | --- | --- | --- |
 | `c-superset` | C 超集样例集：源文件按普通 C 写，验证原样 / 近似原样发射；每个特性至少两个角度，反例比对退出码与 stderr | ct-ast | **不进 `check-all.sh`**：`examples/c-superset/run.sh` 自跑 |
-| `tour` | 语言特性巡礼（18 簇 35 个样例：trait / 泛型 / 内存 / 诊断 / CLI / 构造语义）；`cases.tsv` 驱动，部分簇仅 ct-ast | ct-ast（少数簇可用 L0 复编） | **未接入 `check-all.sh`**：`examples/tour/run.sh` 自跑 |
+| `tour` | 语言特性巡礼（18 簇 80 个样例：trait / 泛型 / 内存 / 诊断 / CLI / 构造语义）；`cases.tsv` 驱动，部分簇仅 ct-ast | ct-ast（少数簇可用 L0 复编） | **未接入 `check-all.sh`**：`examples/tour/run.sh` 自跑 |
 
 ## 门禁归属说明
 

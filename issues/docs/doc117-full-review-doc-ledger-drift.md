@@ -38,3 +38,24 @@
 
 - 拆 `E-PARSE-020` 会改诊断输出，需同步测试与文档；不能只改文档。
 - FR-24 重复代码块涉及 normative 文案，需 EDITOR/REV 确认唯一来源后再删。
+
+## 5 执行记录（2026-12-02，v1.2.4）
+
+- **FR-06 码表**：`E-PARSE-020` 只保留“整型字面量溢出”；range bound 越界拆到新码
+  `E-PARSE-023`（`Diag.h.ct` 的映射同步）。退役码 `E-LOWER-002` 的源码映射删除；
+  `check-docs.py` 新增：退役码不得被源码引用、非退役码必须有源码引用、中英文码集合相等、
+  正文总数/`E`+`W`/9 个分域计数与解析出的表一致。当前 `61` 码（E 46 + W 15）。
+- **FR-07 状态源**：`lang-21` 的 `reopened` 与 `lang-24` 的“放开为 open”改为“历史记录”
+  并指向顶部表格；`lang-37` 正文加声明：§6/§8 的 `open`/`reopened` 均为当时签收记录，
+  当前状态以顶部表格与处置证据为准。历史评审结论未改写。
+- **FR-10 英文镜像/导航/计数**：`docs/patterns.en.md` 的借用视图警告已与中文对应；
+  `examples/README.md` / `README.en.md` 的 tour 计数由“18 簇 35 样”订正为“18 簇 80 样”。
+- **FR-14/16/20/21/23**：`check-all.sh` 的 “thirteen gates” 注释改为按实际条数描述的
+  “product gates”；`docs/glossary.md`、`docs/README.md`、`issues/README.md` 的硬门禁计数
+  由 8 升到 9（含 `test/security/run.sh`）；`docs/README.md` 仍指向当前评审入口。
+- **FR-24 重复代码块**：tutorial 与 guide 中 4 组与 `language-spec` 相同的 C 代码块改为
+  指向 spec 的链接（§4.45、§4.46、§4.73、布局与 ABI），normative 版本只在 spec 保留；
+  中英文镜像同步。
+- **CQ-14**：`guide-for-c-programmers` §7.2 的四类错误策略（fatal / `Result`·`Option` /
+  诊断+退出码 / shim 错误码）与 C 读者阅读顺序已在先前批次落地，中英文镜像一致，本批复核。
+- **验证**：`python3 test/docs/check-docs.py` → `OK (... 9 hard gates, 61 diagnostic code(s) ...)`。

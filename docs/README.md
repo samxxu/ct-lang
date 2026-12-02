@@ -2,7 +2,7 @@
 
 > 中文 · [English](README.en.md)
 >
-> **当前版本 v1.2.3。** 全部 phase 卡集中在 [phases/](phases/)，一卡一目录（`docs/phases/v<M>-PH-<n>/card.md`，PN-1）；`design/` 只保留计划、评审与映射等辅助记录，`history/design/` 为历史快照；评审报告
+> **当前版本 v1.2.4。** 全部 phase 卡集中在 [phases/](phases/)，一卡一目录（`docs/phases/v<M>-PH-<n>/card.md`，PN-1）；`design/` 只保留计划、评审与映射等辅助记录，`history/design/` 为历史快照；评审报告
 > 与其余历史记录在 [history/](history/README.md)。仓库入口见 [../README.md](../README.md)，改动
 > 规约见 [../AGENTS.md](../AGENTS.md)。
 >
@@ -148,6 +148,9 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [reviews/2026-11-22-kimi-opinion-on-grok-eval.md](reviews/2026-11-22-kimi-opinion-on-grok-eval.md) | Kimi 对 GrokBot 的元评审核对：test/README 已开 TEST-26；DOC-87 已覆盖 `lib/core` + `core::*`；SH-110“修复进行中”不成立；定位/GPL 两项待裁决 | 查看元评审 |
 | [reviews/2026-11-22-lib-core-proposal-eval.md](reviews/2026-11-22-lib-core-proposal-eval.md) | lib/core 提案核对：主体与 DOC-87 一致并已提前到 pre 窗口；AutoDrop 不是 trait、LANG-23 时点冲突、`CT → Ct` 需独立 ADR | 查看提案评估 |
 | [reviews/2026-11-23-json-v11-proposal-eval.md](reviews/2026-11-23-json-v11-proposal-eval.md) | JSON v1.1 提案核对：递归 ADT 布局、ADT 方法/glue、`map binding`、`match` 表达式 6 项不成立；建议先走 arena/struct 包装或 LANG-27 前置 | 查看提案评估 |
+| [reviews/2026-12-02-generated-c-quality-review.md](reviews/2026-12-02-generated-c-quality-review.md) | 生成 C 质量评审：15 语料上的 G1–G4 测量、CQ-1…CQ-14 与 EXP-1…6 实验 | 查看 TEST-30 / SH-130/131/132 依据 |
+| [reviews/2026-12-01-full-project-review.md](reviews/2026-12-01-full-project-review.md) | 全项目评审：FR-01…FR-24 共 24 条发现与修复窗口（v1.2.4 质量门禁与文档批的依据） | 查看本批卡片的来源 |
+| [reviews/2026-12-01-full-project-review-assessment.md](reviews/2026-12-01-full-project-review-assessment.md) | 上述评审的处置评估：逐条认可/分项/不认可与窗口裁定 | 查看裁定 |
 | [reviews/](reviews/) | 历史全面评审（v0.77）：网络挂起、治理门禁缺位、台账未闭合、phase-ID 迁移、文档漂移；其中网络挂起与 C 边界 cwd 已在 v0.88 前修复 | 追溯 |
 | [../issues/README.md](../issues/README.md) | 审查发现台账（每条一文件，含状态与处置） |
 | [history/README.md](history/README.md) | 历史档案索引：已关闭阶段的设计记录与评审报告 |
@@ -170,7 +173,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 3. **版本标记**：`README.md` 与本文出现的 `vX.Y.Z` 必须是当前版本（取自 `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`）。
    历史版本只出现在 [history/phase-log.md](history/phase-log.md) 的版本记录与 [history/](history/README.md)。
 4. **门禁条数**：`README.md`、本文与 [glossary.md](glossary.md) 写出的硬门禁条数必须等于
-   `selfhost/check-all.sh` 实际运行的条数（当前共 8 道硬门禁）。
+   `selfhost/check-all.sh` 实际运行的条数（当前共 9 道硬门禁）。
 5. **阶段状态**：`docs/design/phase*.md` 的状态行（完成 / 实施中 / 规划中）必须与 [roadmap.md](roadmap.md)
    的简要阶段表一致（✅ / 🟨 / ⬜）；详细证据见 [history/phase-log.md](history/phase-log.md)。
 6. **路线图与流水账**：[roadmap.md](roadmap.md) 只做简要索引，不写逐相叙述；逐相细节、版本记录与决策全文在

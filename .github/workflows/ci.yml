@@ -136,6 +136,10 @@ jobs:
         run: |
           set -o pipefail
           bash selfhost/check-all.sh 2>&1 | tee /tmp/check-all.log
+      # TEST-30: the codegen baseline is recorded for Apple clang, so the macOS
+      # job runs the gate hard here (check-all only calls it in --soft mode).
+      - name: generated-C quality (hard)
+        run: bash selfhost/check-codegen-quality.sh
       - name: PKG-17 fixture steps (gate 7)
         run: |
           for s in index get build; do

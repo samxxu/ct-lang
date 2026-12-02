@@ -200,7 +200,7 @@ directory, and they are not gated file-by-file as `examples/*/*.ct`.
 | Directory | What it demonstrates | Prerequisites | Local gate ownership |
 | --- | --- | --- | --- |
 | `c-superset` | C superset sample collection: source files written as ordinary C, verifying exact / near-exact emission; each feature has at least two angles, and counter-cases compare exit codes and stderr | ct-ast | **not in `check-all.sh`**: `examples/c-superset/run.sh` runs itself |
-| `tour` | A tour of language features (18 clusters, 35 samples: trait / generics / memory / diagnostics / CLI / construction semantics); driven by `cases.tsv`, some clusters are ct-ast only | ct-ast (a few clusters can be recompiled on L0) | **not wired into `check-all.sh`**: `examples/tour/run.sh` runs itself |
+| `tour` | A tour of language features (18 clusters, 80 samples: trait / generics / memory / diagnostics / CLI / construction semantics); driven by `cases.tsv`, some clusters are ct-ast only | ct-ast (a few clusters can be recompiled on L0) | **not wired into `check-all.sh`**: `examples/tour/run.sh` runs itself |
 
 ## Gate ownership
 

@@ -1295,11 +1295,8 @@ For the full rules see [language-spec §4.44](language-spec.en.md).
 When you just need "run n times", stop writing `for (int i = 0; i < n; i++)`.
 `loop(n) { … }` expands to exactly that native `for`:
 
-**C comparison** (`loop(n)` expansion):
-
-```c
-for (int i = 0, __ct_loop_n_K = (<count>); i < __ct_loop_n_K; i++) { … }
-```
+**C comparison** (`loop(n)` expansion): the expansion and its bounds follow
+[language-spec §4.45](language-spec.en.md#445-loopn-counting-loop-phase-22-ct-ast-only); the block is not duplicated here.
 
 - **`i` starts at 0 and goes to `n-1`, and is an ordinary writable `int`**: the body can read
   and change it (`i++`, `i = i + 1`), and `break` / `continue` / `return` behave exactly as in
@@ -1426,13 +1423,8 @@ by C rules. Details in [language-spec §4.45](language-spec.en.md).
 When the start is not 0, write the range in the parentheses: `loop(2..5)` is
 `for (int i = 2; i < 5; i++)`, half-open. The expansion is exactly:
 
-**C comparison** (`loop(a..b)` expansion):
-
-```c
-for (int __ct_loop_n_K, __ct_loop_hi_K,
-         i = ((__ct_loop_n_K = (<start>)), (__ct_loop_hi_K = (<stop>)), __ct_loop_n_K);
-     i < __ct_loop_hi_K; i++) { … }
-```
+**C comparison** (`loop(a..b)` expansion): the expansion follows
+[language-spec §4.46](language-spec.en.md#446-loopab-half-open-range-loop-phase-23-ct-ast-only); the block is not duplicated here.
 
 - **Half-open interval `[a, b)`**: `i` starts at `a` and goes to `b-1`. `b <= a` is zero
   rounds, with no error and no warning; there is no reverse, no step and no closed interval.
@@ -2588,22 +2580,9 @@ guards and generic ADTs. Complete runnable samples in
 [examples/69_generic_adt](../examples/69_generic_adt/prog.ct). An executable fragment covering
 S4/S5/S6 is in [examples/67_adt_patterns](../examples/67_adt_patterns/prog.ct).
 
-```ct
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Empty(),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Empty() => { return 0; }
-    }
-}
-```
+The normative ADT declaration and `match` form is in
+[language-spec §4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only); this chapter covers usage only and does not duplicate the code.
+An empty variant is still written `Shape.Empty() => { return 0; }`, and `match` must cover every variant.
 
 **The two-shape rule**: a member with a parenthesised payload = ADT; when no member has a
 payload = an existing C `enum` (members remain file-scope integer constants). The two shapes
@@ -2655,19 +2634,8 @@ match (s) {
 (with `node` a `Node *`) has the same shape as a value subject; `break` in an arm still means
 the enclosing loop's break.
 
-**Layout**: an ADT is a value type —
-
-**C comparison** (ADT layout):
-
-```c
-struct Shape {
-    int tag;
-    union {
-        struct { int r; } Circle;
-        struct { int w; int h; } Rect;
-    } u;
-};
-```
+**Layout**: an ADT is a value type; the normative `struct Shape { int tag; union { … } u; }`
+layout is in [language-spec §Layout and ABI](language-spec.en.md#layout-and-abi-frozen); the block is not duplicated here.
 
 `int tag` is at offset 0 with the payload union right after it; for a `pub` ADT this definition
 enters the generated header together with four `_Static_assert`s. An ADT has no vtable, no

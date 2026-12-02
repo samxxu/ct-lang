@@ -72,6 +72,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | E-PARSE-020 | error | An integer literal does not fit `long` (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: an integer literal is too large for 'long'` | test/ast/p_sec19a.sh |
 | E-PARSE-021 | error | A declaration name is a C keyword, standard macro or GNU spelling (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: identifier is a C keyword or standard macro; rename it` | test/ast/p_sec19a.sh, test/ast/p_sec22.sh |
 | E-PARSE-022 | error | Two source names generate one C name (SEC-22/F19a) | v1.2.0+ (unreleased) | `error: 'a::b::c' and 'a_b_c' both generate the C name 'a_b_c' (first at x.ct:1); rename one` | test/ast/p_sec22.sh |
+| E-PARSE-023 | error | A range bound is out of range (SEC-21/F19a) | v1.2.0+ (unreleased) | `error: a range bound is out of range` | test/ast/p_sec19a.sh |
 | E-TYPE-001 | error | A `use Drop` handle is forged with an aggregate literal (SEC-17/F06) | v1.2.0+ (unreleased) | `error: a handle cannot be initialized by a brace list` | test/security/cases/agg_string.ct |
 | E-TYPE-002 | error | An aggregate initializer contains a method call: a flat positional local is supported (LANG-45 S1b); unsupported forms are refused here (S1a) | v1.2.0+ (unreleased) | `error: an aggregate initializer with a method call is not supported yet; assign each field after the declaration` | test/ast/lang45_agginit_call.sh, test/ast/p_lang45.sh |
 | E-PARSE-999 | error | Catch-all for unclassified parse/semantic errors | v0.88.3+ (unreleased) | `error: unclosed #ct-raw (expected #ct-endraw)` | test/ast/p_lang25.sh |
@@ -124,8 +125,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **60** wired-in codes across 9 domains
-   (`E` 45 + `W` 15: PARSE 21, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 7, NAME 2,
+4. **One batch at a time**: this table registers **61** wired-in codes across 9 domains
+   (`E` 46 + `W` 15: PARSE 22, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 7, NAME 2,
    TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

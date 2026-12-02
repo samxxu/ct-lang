@@ -147,7 +147,7 @@ warning、`backend/emit/Emitter.h.ct` 的 `Box_*` 符号与 `ct_Box_hdr`、
 `frontend/module/Module.h.ct` / `tool/driver/Driver.h.ct` 的判活扫描、p81/p82
 夹具与活跃文档。
 
-状态：**2026-11-23 所有者放开为 `open`**。容量约束已解除，Stage A 立即推进；
+历史记录：**2026-11-23 所有者放开为 `open`**（当前状态见顶部表格 verified）。容量约束已解除，Stage A 立即推进；
 Stage B（删除 `box` 别名）仍按 v1.1。
 
 ## 复核（REV，2026-11-23）

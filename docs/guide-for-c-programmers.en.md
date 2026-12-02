@@ -385,24 +385,8 @@ struct Shape {
 };
 ```
 
-Ct turns it into a nominal sum type plus exhaustive matching:
-
-```ct
-enum Shape {
-    Circle(int r),
-    Rect(int w, int h),
-    Empty(),
-}
-
-int area(Shape s)
-{
-    match (s) {
-        Shape.Circle(r) => { return 3 * r * r; }
-        Shape.Rect(w, h) => { return w * h; }
-        Shape.Empty() => { return 0; }
-    }
-}
-```
+Ct turns it into a nominal sum type plus exhaustive matching; the normative declaration is in
+[language-spec §4.73](language-spec.en.md#473-minimal-adt-and-match-phase-84-ct-ast-only), so this guide lists the usage points instead of repeating it.
 
 - **Two shapes**: an `enum` with a parenthesised payload on any member is an ADT; when no
   member has a payload it is still an ordinary C `enum`. The two shapes cannot be mixed.

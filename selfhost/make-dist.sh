@@ -11,8 +11,9 @@
 # (zig cc -target x86_64-linux-musl -static) so a macOS host can still produce
 # a real Linux ELF. The artefact is:
 #
-#   <out>/ct-linux-x64.tar.gz     contains `ct`, the `ctc` -> ct symlink and
-#                                 the built-in layer `lib/core/**`
+#   <out>/ct-linux-x64.tar.gz     contains `ct`, the `ctc` -> ct symlink, the
+#                                 compiler licences (`LICENSE`, `LICENSE.EXCEPTION`)
+#                                 and the built-in layer `lib/core/**`
 #   <out>/ct-linux-x64.tar.gz.sha256
 #
 # Environment:
@@ -137,19 +138,26 @@ if command -v file >/dev/null 2>&1; then
     esac
 fi
 
-# Package the entry command, the compatibility symlink and the built-in layer.
-# The file list is explicit so tar records files only: `tar -tzf` is then
-# ct + ctc + one line per lib/core file (no directory entries), which is what
-# test/ast/p83_dist.sh and selfhost/check-dist-install.sh count.
+# Package the entry command, the compatibility symlink, the licences and the
+# built-in layer.  The file list is explicit so tar records files only:
+# `tar -tzf` is then ct + ctc + LICENSE + LICENSE.EXCEPTION + one line per
+# lib/core file (no directory entries), which is what test/ast/p83_dist.sh and
+# selfhost/check-dist-install.sh count.
 pkg="$work/pkg"
 mkdir -p "$pkg"
 cp "$work/ct" "$pkg/ct"
 chmod +x "$pkg/ct"
 ln -s ct "$pkg/ctc"
+# PKG-17/FR-22: the GPL text and the output exception travel with the binary,
+# so a user redistributing `ct` does not have to fetch them from the repo.
+for lic in LICENSE LICENSE.EXCEPTION; do
+    [ -f "$root/$lic" ] || { echo "make-dist: missing licence file: $root/$lic" >&2; exit 1; }
+    cp "$root/$lic" "$pkg/$lic"
+done
 mkdir -p "$pkg/lib"
 cp -R "$root/lib/core" "$pkg/lib/core" || {
     echo "make-dist: cannot package the built-in layer lib/core" >&2; exit 1; }
-( cd "$pkg" && { printf '%s\n' ct ctc; find lib/core -type f | sort; } >"$work/tar.list" ) || exit 1
+( cd "$pkg" && { printf '%s\n' ct ctc LICENSE LICENSE.EXCEPTION; find lib/core -type f | sort; } >"$work/tar.list" ) || exit 1
 mkdir -p "$out"
 tarfile="$out/ct-linux-x64.tar.gz"
 rm -f "$tarfile" "$tarfile.sha256"

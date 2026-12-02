@@ -65,6 +65,20 @@ jobs:
             fi
           done
 
+  # TEST-28/FR-03: SEC-08 quadratic guard. Fixed inputs at 12.5k / 25k / 50k
+  # structs, median of three runs each; fails on the 5s absolute budget, on a
+  # doubling ratio above 2.2x, or if the unclosed tail struct is not reported
+  # at line 50002. Kept out of check-all.sh on purpose: it costs minutes.
+  perf-sec08:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CC: gcc
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: SEC-08 scaling guard
+        run: bash test/security/perf-sec08.sh
+
   # TEST-25: line coverage for ct-ast, gcov only, **report only**. There is no
   # threshold and this job is not part of check-all's hard gates: a number is
   # here to show what the corpus did not reach, not to make the suite write
