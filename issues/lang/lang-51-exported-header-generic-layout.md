@@ -7,11 +7,11 @@
 | 严重度 | **High（P1：导出接口不可用，且 `ct check` 不报错，落到 cc 才失败）** |
 | 锚点 | `2026-12-02` 所有者裁定“是语言特性的欠账，是 bug，需要完整的修复”；外部复现 `ct v1.2.2` |
 | 状态 | **open** |
-| 窗口 | **v1.2.7**（完整布局批；受 `blocked-by` 约束，B1/B3 未落地则不得开工） |
-| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行；[LANG-28](lang-28-json-tree-b.md) 的 B1 实例壳预发射 + B3 ADT glue |
+| 窗口 | **v1.2.7**（完整布局批；受 `blocked-by` 约束，LANG-50 未合入则不得开工） |
+| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据 |
 | 负责人 | DEV（EmitHeader/EmitDecl/LModulePlan）；ARCH（§4.51/§4.11.2 口径）；VERIFY（布局/胶体/ASan）；REV（golden/ABI） |
 | 依据 | `pub struct Holder { Vec<String> v; } use Drop;` 生成头只有 `struct Vec_String;`，完整定义在 `x.c` 的 `#include "x.h"` 之后；消费方 cc 报 `field has incomplete type 'struct Vec_String'` |
-| 关联 | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-28](lang-28-json-tree-b.md)（复用 B1/B3 机制，不另起机制）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
+| 关联 | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-29](lang-29-adt-match-complete.md)（B1/B3 已交付，复用其机制）、[LANG-28](lang-28-json-tree-b.md)（历史依据：树存储结论维持 A）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
 
 ## 1 现象
 
@@ -38,6 +38,16 @@ $ ct build u.ct -I . -o u
 2. 发射器按“首次提及”发实例布局（[Emitter.h.ct:615-619](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L615-L619)）；导出头的类型 pass 只发结构体字段类型，不触发实例定义，首次提及实际发生在 `.c`。
 3. 头文件只按 `LModulePlan` 的 `LPS_STRUCTFWD` 行发前向声明（[EmitHeader.h.ct:179-196](../../selfhost/ct-ast/backend/emit/EmitHeader.h.ct#L179-L196)），前向声明不足以支撑按值字段。
 4. `inst_visible_in_unit` / `host_hidden` 把“看不到实例定义”的单元胶体退化为空（[EmitDecl.h.ct:981-1040](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L981-L1040)），所以即使补头文件，也要同步修可见性判定。
+
+## 2.1 状态纠正（2026-12-02）
+
+原 `blocked-by` 写“LANG-28 的 B1 实例壳预发射 + B3 ADT glue”，该阻塞已失效：
+
+- [LANG-29](lang-29-adt-match-complete.md) 于 2026-11-24 交付 B1/B3，状态 `verified`（复核：l29b1 13/0、l29b3 14/0，`check-all` 9 门绿）；
+- LANG-28 在 §1 与 §后续 明确“B1/B2/B3/B4/B5 的语言面由 LANG-29 承接”，其 `rejected` 只针对“把 JSON 树存储切到 B”；
+- 因此本卡唯一前置为 [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)（诊断先行）。
+
+> 范围说明：LANG-29 的 B1 是**单元内** ADT 之前的实例壳预发射；本卡需要的是**导出头内**的按值实例布局与跨单元 owner，两者不是同一实现面。B1/B3 就位只表示机制可复用，不表示本卡已完成。
 
 规范已登记相邻限制：[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 说 `Option<X>`/`Result<X>` 在实参为消费方 struct 时“层头文件字段不完整，只留前向声明”。本卡把这个口径扩展到 `Vec`/`Map`，并给出完整布局，而不是继续保留“头不完整”。
 
@@ -88,7 +98,7 @@ $ ct build u.ct -I . -o u
 - **重复定义**：两个头各发一份会在同一 TU 重定义；必须靠“实参属主头唯一 owner”约束。
 - **胶体变化**：可见性从 false 变 true 后，原本空的 Drop 胶体会开始访问字段，retain/release 路径必须重验。
 - **依赖排序**：`MapEntry` 与嵌套实例必须先于外层；不能只做“字段前插一行”。
-- **不另起机制**：复用 LANG-28 的 B1 实例壳预发射与 B3 glue；本卡只扩展“导出头”场景，不重开 LANG-28 的 ADT 边界。
+- **不另起机制**：复用 [LANG-29](lang-29-adt-match-complete.md) 已交付的 B1 实例壳预发射与 B3 glue；本卡只扩展“导出头”场景，不重开 LANG-28 的 ADT 边界。
 
 ## 6 排期
 
@@ -98,7 +108,7 @@ $ ct build u.ct -I . -o u
 | `v1.2.4` | 质量门禁与文档批 | v1.2.3 |
 | `v1.2.5` | 架构批（生成 C 逐字节不变） | v1.2.4 baseline |
 | `v1.2.6` | 代码生成批 + LANG-50 诊断先行（第一张卡） | v1.2.5 |
-| **`v1.2.7`** | **本卡完整布局支持** | LANG-50 + LANG-28 B1/B3 + v1.2.6 |
+| **`v1.2.7`** | **本卡完整布局支持** | LANG-50 + v1.2.6；B1/B3 已由 LANG-29 `verified`，不占前置 |
 
 S1–S3 同一批次收口，S4 与实现同批。该变更会改头文件与 ABI，不能放进要求“生成 C 逐字节不变”的架构批。
 
@@ -111,4 +121,4 @@ S1–S3 同一批次收口，S4 与实现同批。该变更会改头文件与 AB
 5. 胶体语义：实例可见性变化后，各单元 Drop/retain/release 胶体由谁发、是否仍允许空胶体。
 6. 诊断契约：LANG-50 的临时诊断在哪些形态下转为正例、哪些永久保留为负例。
 7. 测试矩阵与门禁：正负例、golden/seed 更新范围、`.abi.h` 断言、ASan/UBSan 用例。
-8. 与既有卡的依赖：LANG-28 B1/B3、LANG-36 owning 聚合体路径的先后与验收复用。
+8. 与既有卡的依赖：LANG-29 B1/B3（已交付）、LANG-36 owning 聚合体路径的先后与验收复用；LANG-28 只作历史依据。
