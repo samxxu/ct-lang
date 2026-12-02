@@ -216,7 +216,8 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 `v1.2.6` 与 `v1.2.7` 开工前必须先完成一场对抗评审，裁定「单元边界是否允许语言能力退化」：
 
 - 硬需求：[REQ-UNITPARITY-1](planning/requirements-pool.md)（P0，`planned`）：同一语言能力不得因单元边界而退化；单单元可表达的形态跨单元必须同样可表达。
-- 对抗评审：[battle/unit-parity-1/question.md](../battle/unit-parity-1/question.md)（proposer REQ / opposition REVIEW / judge EDITOR，`open`，尚无 verdict）。
+- 第一场：[battle/unit-parity-1/question.md](../battle/unit-parity-1/question.md)（已出 [verdict](../battle/unit-parity-1/verdict.md)：B-1 / B-2 采纳 A、B-3 有条件允许、B-4 更新表述、**B-5 `unresolved-owner`**）。
+- 第二场（补 B-5）：[battle/abi-direction-1/question.md](../battle/abi-direction-1/question.md)（A / B / C / S 四立场，proposer REQ / opposition REVIEW / judge EDITOR，`open`）。
 - 辩题：B-1 一致性是否硬需求、B-2 不透明句柄能否长期等价、B-3 能否放弃生成 C 逐字节不变、B-4 LANG-28「维持 A」是否重议、B-5 导出 ABI 方向。
 - 约束：B-3 未裁定前，`v1.2.6` 不得改生成 C 的逐字节口径；B-5 未裁定前，`v1.2.7` 不得选 ABI 方向。判决与 ADR 由 EDITOR 落盘，主张方不代裁。
 
