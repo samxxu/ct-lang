@@ -122,9 +122,12 @@ done
 echo "  fixtures: $fixtures run ($compile_fail rejected, expected for negatives)"
 
 echo "== collect gcov =="
-# The intermediate format carries one `lcount:<line>,<count>` per executable
-# line; summing those is exact, unlike adding up rounded percentages.
-if ! ( cd "$work" && "$GCOV" -i ct-ast-*.gcno >"$work/gcov.log" 2>&1 ); then
+# Plain `gcov` writes one text `<source>.gcov` per unit; its first field is the
+# execution count of an executable line (`#####`/`=====` when never executed,
+# `-` when the line carries no code). Counting those lines is exact, unlike
+# adding up rounded percentages. `gcov -i` is avoided: GCC >= 9 turns it into
+# `.gcov.json.gz`, which this text report does not read.
+if ! ( cd "$work" && "$GCOV" ct-ast-*.gcno >"$work/gcov.log" 2>&1 ); then
     echo "coverage: gcov failed:" >&2; sed 's/^/  /' "$work/gcov.log" >&2; exit 1
 fi
 n_gcov=$(ls "$work"/*.gcov 2>/dev/null | wc -l | tr -d ' ')
@@ -136,17 +139,19 @@ fi
 rm -f "$out/summary.txt" "$out/summary.tsv"
 : >"$out/summary.tsv"
 awk -v work="$work/" -v out="$out/summary.tsv" '
-    /^file:/ {
+    /^[[:space:]]*-:[[:space:]]*0:Source:/ {
         if (file != "") printf "%s\t%d\t%d\t%.2f\n", file, exec, total, (total ? 100 * exec / total : 0) >> out
-        file = substr($0, 6)
+        file = substr($0, index($0, "Source:") + 7)
         sub(work, "", file)
         exec = 0; total = 0
         next
     }
-    /^lcount:/ {
-        split($0, a, ",")
+    /^[[:space:]]*([0-9]+|#####|=====)[*]?:[[:space:]]*[1-9][0-9]*:/ {
+        c = $1
+        gsub(/[[:space:]]/, "", c)
+        sub(/[*]$/, "", c)
         total++
-        if (a[2] + 0 > 0) exec++
+        if (c != "#####" && c != "=====" && c + 0 > 0) exec++
     }
     END {
         if (file != "") printf "%s\t%d\t%d\t%.2f\n", file, exec, total, (total ? 100 * exec / total : 0) >> out
