@@ -1999,6 +1999,37 @@ static int cast_target_verdict(struct Expr *self, const char *t)
     return 2;
 }
 
+/* SH-127 FR-01: `parse_postfix` is a dispatcher; every postfix form body
+   lives in its own file-scope function below. The bodies are the blocks
+   `parse_postfix` held, moved by form (same unit: the static helpers they
+   call stay visible here). */
+static int pf_dollar(struct Expr *self, int n);
+static int pf_subscript(struct Expr *self, int n);
+static int pf_subscript_sugar(struct Expr *self, int n, const char *bty);
+static int pf_subscript_nested(struct Expr *self, int n, const char *bty);
+static int pf_subscript_iface(struct Expr *self, int n,
+                              const char *trname);
+static int pf_subscript_struct(struct Expr *self, int n, const char *bty);
+static int pf_member(struct Expr *self, int n);
+static int pf_member_call(struct Expr *self, int n, const char *fname,
+                          int mline, int mcol, int arrow);
+static int pf_member_field(struct Expr *self, int n, const char *fname,
+                           int arrow, int mline, int mcol);
+static int pf_call_generic(struct Expr *self, int m, const char *fname,
+                           int *args, int mline, int mcol, int arrow);
+static int pf_call_inherent(struct Expr *self, int n, int m,
+                            const char *fname, int *args, const char *ibase,
+                            int inm, int piface, int mline, int mcol,
+                            int arrow);
+static int pf_call_trait(struct Expr *self, int m, const char *fname,
+                         const char *rtype, const char *ibase, int piface,
+                         int mline, int mcol, int arrow);
+static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname,
+                         int args, int mline, int mcol, int arrow);
+static int pf_call_static(struct Expr *self, int n, int m, const char *fname,
+                          int args, const char *rtype, int mline, int mcol);
+static int pf_callptr(struct Expr *self, int n);
+
 impl ExprOps for Expr {
     /* LANG-32 S2 / D-035 D2: rewrite a template carrier into the statement
        block D2.7 specifies. The scan runs on the *source* spelling of the
@@ -3220,12 +3251,8 @@ impl ExprOps for Expr {
        shape. The lexer has no peek, hence the save/restore. */
     int parse_postfix(void)
     {
-        int n, m, idx, args, mline, mcol;
+        int n, m, idx;
         const char *fname;
-        const char *rtype;
-        const char *ibase;
-        const char *trname;
-        const char *trtext;
         (void)self;
 
         n = self->postfix_seed;
@@ -3239,1614 +3266,101 @@ impl ExprOps for Expr {
         }
         for (;;) {
             if (self->lex->tok == T_PUNCT && self->lex->tok_is("$")) {
-                int dl = self->lex->tokline;
-                int dc = self->lex->tokstart - self->lex->lstart + 1;
-                const char *mname;
-                int mvi, mv, mas;
-                if (!(self->mat_state & (1L << 62)))
-                    return tool::diag::ct_sem_error(dl, dc,
-                        "'$name' is only allowed in a statement expression (PH-76)",
-                        self->sup->mem->path);
-                if (n < 0 || (self->arena->nodes[n].kind != N_CALL
-                              && self->arena->nodes[n].kind != N_MCALL))
-                    return tool::diag::ct_sem_error(dl, dc,
-                        "'$name' must follow a method call (PH-76)",
-                        self->sup->mem->path);
-                if (self->arena->nodes[n].kind == N_MCALL
-                    && (self->arena->nodes[n].aux == 5 || self->arena->nodes[n].aux == 6))
-                    return tool::diag::ct_sem_error(dl, dc,
-                        "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
-                        self->sup->mem->path);
-                self->sup->lex_next();
-                if (self->lex->tok != T_ID)
-                    return self->sup->fail("expected a variable name after '$'");
-                mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
-                if (!mname) return self->sup->fail("out of memory");
-                mvi = self->sym->find_var(mname);
-                if (mvi < 0)
-                    return self->sup->fail("'$' target must be a declared variable");
-                if (self->sym->var_at(mvi)->autodrop || self->sym->var_at(mvi)->borrowed)
-                    return tool::diag::ct_sem_error(dl, dc,
-                        "own/borrow cannot be a '$' target (PH-76)",
-                        self->sup->mem->path);
-                if (strncmp(self->sym->var_at(mvi)->type, "const ", 6) == 0)
-                    return tool::diag::ct_sem_error(dl, dc,
-                        "a const value cannot be a '$' target (PH-76)",
-                        self->sup->mem->path);
-                {
-                    const char *rty;
-                    int mz = 0, mad = 0;
-                    rty = self->static_ctype_text(n, &mad, 0);
-                    /* A void hop has no value to assign; an unresolvable call
-                       has no type to check either, so v1 refuses both at `$`
-                       instead of emitting `x = ...void...` for the host cc. */
-                    if (!rty || !rty[0])
-                        return tool::diag::ct_sem_error(dl, dc,
-                            "'$' needs a non-void result; this hop has none (PH-76)",
-                            self->sup->mem->path);
-                    /* S7 REQ-TYPE-1: a `$` target is an assignment, so the
-                       compile default path judges it through the assignment
-                       class gate; `--types` / `build` are unchanged. */
-                    if ((self->types_mode && *self->types_mode)
-                        || tool::diag::ct_type_class_assign()) {
-                        self->chk_line = dl;
-                        self->chk_col = dc;
-                        self->chk_arg = 0;
-                        if (self->chk_assignable(self->sym->var_at(mvi)->type, rty, 0, 8) != 0)
-                            return -1;
-                    }
-                    (void)mz;
-                    (void)mad;
-                }
-                mv = self->sup->new_node(N_VAR);
-                if (mv < 0) return -1;
-                self->arena->nodes[mv].text2 = runtime::text::ct_intern(mname);
-                if (!self->arena->nodes[mv].text2) return self->sup->fail("out of memory");
-                self->arena->nodes[mv].line = dl;
-                self->arena->nodes[mv].num = dc;
-                mas = self->sup->new_node(N_ASSIGN);
-                if (mas < 0) return -1;
-                self->arena->nodes[mas].a = mv;
-                self->arena->nodes[mas].b = n;
-                self->arena->nodes[mas].aux = 0;
-                self->arena->nodes[mas].line = dl;
-                self->arena->nodes[mas].num = dc;
-                {
-                    long mh = self->mat_state & 0x1FFFFFL;
-                    long mt = (self->mat_state >> 21) & 0x1FFFFFL;
-                    if (mh == 0) {
-                        self->mat_state = (self->mat_state & (1L << 62))
-                                          | ((long)(mas + 1))
-                                          | ((long)(mas + 1) << 21);
-                    } else {
-                        self->arena->nodes[(int)(mt - 1)].next = mas;
-                        self->mat_state = (self->mat_state & (1L << 62))
-                                          | mh | ((long)(mas + 1) << 21);
-                    }
-                }
-                self->sup->lex_next();
-                n = mv;
+                n = pf_dollar(self, n);
+                if (n < 0) return -1;
                 continue;
             }
             if (self->lex->tok == T_PUNCT && self->lex->tok_is("[")) {
-                /* P-7.2: a slice is its own type, so `s[i]` / `s[lo..hi]` and
-                   an array's `a[lo..hi]` are recognised before the container
-                   sugar. A plain `a[i]` on an array keeps C's unchecked
-                   subscript (phase79 E79-4). */
-                int svi = -1;
-                int s_slice = 0;
-                int s_array = 0;
-                if (n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-                    svi = self->sym->find_var(self->arena->nodes[n].text2);
-                    if (svi >= 0) {
-                        s_slice = self->sym->var_at(svi)->is_slice;
-                        s_array = self->sym->var_at(svi)->is_array && !s_slice
-                                  && !self->sym->var_at(svi)->is_fnparam;
-                    }
-                }
-                if (s_slice || (s_array && slice_range_ahead(self->lex))) {
-                    int bl = self->lex->tokline;
-                    self->sup->note_slice();
-                    int bc = self->lex->tokstart - self->lex->lstart + 1;
-                    const char *selem;
-                    int sc = s_slice ? self->sym->var_at(svi)->slice_const : 0;
-                    int hi = -1;
-                    selem = s_slice ? self->sym->var_at(svi)->slice_elem
-                                    : self->sym->var_at(svi)->type;
-                    self->sup->lex_next();          /* `[` */
-                    idx = self->parse_expr();
-                    if (idx < 0) return -1;
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is("..")) {
-                        self->sup->lex_next();
-                        if (!(self->lex->tok == T_PUNCT
-                              && self->lex->tok_is("]"))) {
-                            hi = self->parse_expr();
-                            if (hi < 0) return -1;
-                        }
-                        if (self->sup->expect("]") != 0) return -1;
-                        /* P-4.1/P-7.2: a statically known array length makes
-                           an out-of-range construction a hard error. An
-                           inferred `[]` length and a slice base are checked at
-                           run time by `__ct_slice_range` instead. */
-                        if (s_array) {
-                            int an = slice_array_len(self->sym->var_at(svi)->dims);
-                            if (an >= 0 && self->arena->nodes[idx].kind == N_NUM) {
-                                int lo = (int)self->arena->nodes[idx].num;
-                                int hv = (hi < 0) ? an
-                                         : (self->arena->nodes[hi].kind == N_NUM
-                                            ? (int)self->arena->nodes[hi].num : -1);
-                                if (hv >= 0 && (lo < 0 || hv < lo || hv > an)) {
-                                    char semsg[MAX_TEXT + 96];
-                                    snprintf(semsg, sizeof semsg,
-                                             "slice construction out of bounds: [%d,%d) for length %d",
-                                             lo, hv, an);
-                                    return tool::diag::ct_sem_error(bl, bc, semsg,
-                                                                    self->sup->mem->path);
-                                }
-                            }
-                        }
-                        m = self->sup->new_node(N_SLICE_RANGE);
-                        if (m < 0) return -1;
-                        self->arena->nodes[m].text = runtime::text::ct_intern(selem);
-                        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                        self->arena->nodes[m].text2 = runtime::text::ct_intern(self->sym->var_at(svi)->cname);
-                        if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                        self->arena->nodes[m].aux = s_array ? 1 : 2;
-                        self->arena->nodes[m].a = n;
-                        self->arena->nodes[m].b = idx;
-                        self->arena->nodes[m].c = hi;
-                        self->arena->nodes[m].line = bl;
-                        self->arena->nodes[m].num = bc;
-                        n = m;
-                        continue;
-                    }
-                    if (!s_slice)
-                        return self->sup->fail("expected '..' in a subslice");
-                    if (self->sup->expect("]") != 0) return -1;
-                    m = self->sup->new_node(N_SLICE_INDEX);
-                    if (m < 0) return -1;
-                    if (sc) {
-                            self->arena->nodes[m].text = runtime::text::ct_internf("const %s", selem);
-                            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    }
-                    else
-                        self->arena->nodes[m].text = runtime::text::ct_intern(selem);
-                        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].aux = sc;
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = idx;
-                    self->arena->nodes[m].line = bl;
-                    self->arena->nodes[m].num = bc;
-                    n = m;
-                    continue;
-                }
-                /* Phase 31 O3: `v[i]` is `v.get(i)` and `m[k]` is `m.get(k)`.
-                   The base's static type names the container instance, so the
-                   node is built exactly as an inherent method call would be
-                   (aux 9: value receiver, emitted with `&`). A base this pass
-                   cannot pin keeps C's subscript meaning. */
-                const char *bty;
-                int bd = 0;
-                int known;
-                int sugar = 0;
-                bty = self->static_ctype_text(n, &bd, 0);
-                known = bty != 0;
-                /* PH-80: a built-in struct reached through a bare name can
-                   still be spelled `String` / `Str` at this point (the
-                   canonical `struct ` prefix is added by `parse_type` only
-                   once the tag is known in this order). Normalise it so the
-                   user-type subscript protocol below sees the struct. */
-                if (known && bd == 0 && strchr(bty, '*') == 0
-                    && strncmp(bty, "struct ", 7) != 0
-                    && self->sym->find_struct(bty) >= 0) {
-                    bty = runtime::text::ct_internf("struct %s", bty);
-                    if (!bty) return self->sup->fail("out of memory");
-                }
-                if (known && bd == 0 && strchr(bty, '*') == 0) {
-                    if (strncmp(bty, "struct Vec_", 11) == 0
-                        || strncmp(bty, "struct Map_", 11) == 0)
-                        sugar = 1;
-                }
-                if (sugar) {
-                    int rt, rd2;
-                    int bl = self->lex->tokline;
-                    int bc = self->lex->tokstart - self->lex->lstart + 1;
-                    self->sup->lex_next();
-                    idx = self->parse_expr();
-                    if (idx < 0) return -1;
-                    if (self->sup->expect("]") != 0) return -1;
-                    m = self->sup->new_node(N_MCALL);
-                    if (m < 0) return -1;
-                    self->arena->nodes[m].aux = 9;
-                    /* L31-3/4: a write form points at the subscript itself */
-                    self->arena->nodes[m].line = bl;
-                    self->arena->nodes[m].num = bc;
-                    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
-                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = idx;
-                    /* A call receiver is an rvalue: the emitter names it in a
-                       temporary before taking its address. The result type is
-                       read here, while local names still resolve (`fp()`), and
-                       left on the call node for that materialisation. */
-                    rt = n;
-                    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
-                                       || self->arena->nodes[rt].kind == N_ARROW))
-                        rt = self->arena->nodes[rt].a;
-                    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
-                        && !self->arena->nodes[rt].text[0]) {
-                        const char *rty;
-                        rd2 = 0;
-                        rty = self->static_ctype_text(rt, &rd2, 0);
-                        if (rty && rd2 == 0)
-                            self->arena->nodes[rt].text = rty;
-                        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
-                    }
-                    n = m;
-                    continue;
-                }
-                /* PH-62 S4: a container sugar node answers its element, so a
-                   nested `Map<char *, Map<char *, int>>` lookup has a pointer
-                   to the inner handle (`get` / `at` return `V *`). The next
-                   subscript indexes the pointee, not the handle: wrap the
-                   sugar in a deref and keep calling a method of the stripped
-                   type. `at` creates a missing Map entry in place, so a write
-                   chain (`m["a"]["b"] = 7`) always has a live inner handle and
-                   the `put` rewrite below never emits `get(...)[k] = ...`
-                   (W7). Only a sugar node is wrapped -- it carries the `[`
-                   position; an explicit `x.get(k)` result keeps its C
-                   meaning, exactly like the read-only rule above. */
-                if (known && bd == 0 && strchr(bty, '*') != 0 && n >= 0
-                    && self->arena->nodes[n].kind == N_MCALL
-                    && self->arena->nodes[n].line > 0
-                    && self->arena->nodes[n].num > 0
-                    && (strcmp(self->arena->nodes[n].text2, "get") == 0
-                        || strcmp(self->arena->nodes[n].text2, "at") == 0)) {
-                    const char *pty;
-                    size_t pl;
-                    int star, pointee_map, recv_map, bl, bc, d;
-                    star = 0;
-                    pl = strlen(bty);
-                    while (pl > 0 && bty[pl - 1] == ' ') pl--;
-                    if (pl > 0 && bty[pl - 1] == '*') {
-                        star = 1;
-                        pl--;
-                    }
-                    while (pl > 0 && bty[pl - 1] == ' ') pl--;
-                    pty = runtime::text::ct_intern_len(bty, (int)pl);
-                    if (!pty) return self->sup->fail("out of memory");
-                    pointee_map = strncmp(pty, "struct Map_", 11) == 0 ? 1 : 0;
-                    recv_map = strncmp(self->arena->nodes[n].text, "struct Map_", 11) == 0
-                               || strncmp(self->arena->nodes[n].text, "Map_", 4) == 0;
-                    if (star && strchr(pty, '*') == 0
-                        && (pointee_map || strncmp(pty, "struct Vec_", 11) == 0)) {
-                        bl = self->lex->tokline;
-                        bc = self->lex->tokstart - self->lex->lstart + 1;
-                        self->sup->lex_next();
-                        idx = self->parse_expr();
-                        if (idx < 0) return -1;
-                        if (self->sup->expect("]") != 0) return -1;
-                        d = self->sup->new_node(N_DEREF);
-                        if (d < 0) return -1;
-                        self->arena->nodes[d].a = n;
-                        /* A Map receiver creates the missing entry so the
-                           outer call (read `at` / write `put`) has a live
-                           handle; a Vec receiver keeps `get`, whose
-                           out-of-range answer is the zero handle the rest of
-                           the chain reads (E31-24). The outer call itself is
-                           `at` only for a Map pointee: `Vec::at` answers a
-                           slot pointer, but a subscript names the value, and
-                           Map's `get` pointer is the read shape the sugar has
-                           always had. */
-                        if (recv_map) {
-                                self->arena->nodes[n].text2 = runtime::text::ct_internf("at");
-                                if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-                        }
-                        m = self->sup->new_node(N_MCALL);
-                        if (m < 0) return -1;
-                        self->arena->nodes[m].aux = 9;
-                        self->arena->nodes[m].line = bl;
-                        self->arena->nodes[m].num = bc;
-                        self->arena->nodes[m].text = runtime::text::ct_intern(pty);
-                        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                        self->arena->nodes[m].text2 = runtime::text::ct_intern(pointee_map ? "at" : "get");
-                        if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                        self->arena->nodes[m].a = d;
-                        self->arena->nodes[m].b = idx;
-                        n = m;
-                        continue;
-                    }
-                }
-                /* D-034 (I2) / v1-PH-2: an interface value. Its static
-                   type is `struct T_iface`, so `o[k]` is resolved against the
-                   trait declaration's `index` methods -- never the impl, and
-                   never the D-028 inherent path below (D1 = (i): the two
-                   dispatch models stay apart). The node is the explicit
-                   `o.get(k)` shape (N_MCALL / aux 3, the trait's vtable slot),
-                   so the emitter, TIR and LIR need no new branch. */
-                if (known && bd == 0 && strchr(bty, '*') == 0
-                    && self->sup->is_iface_type_text(bty, &trname)) {
-                    int bl = self->lex->tokline;
-                    int bc = self->lex->tokstart - self->lex->lstart + 1;
-                    int rd3 = 0;
-                    int wop = 0;
-                    self->sup->lex_next();
-                    idx = self->parse_expr();
-                    if (idx < 0) return -1;
-                    if (self->sup->expect("]") != 0) return -1;
-                    /* D-034 D4 / D5 (stage two): the write family is the
-                       statement `=`. A plain `=` is deferred: the statement
-                       layer probes the trait's indexed `set` and owns the
-                       wording (D034-8 / the set variant of D034-2), so a read
-                       protocol miss never wins over the write protocol. A
-                       compound / `++` / `--` write is still the L52-6 refusal
-                       (only `=` has a `set` spelling), raised at the ordinary
-                       write check point. `&o[k]` keeps L52-7 through
-                       `container_addr_check`. */
-                    wop = self->lex->tok == T_PUNCT
-                          && (self->lex->tok_is("=")
-                              || self->lex->tok_is("+=")
-                              || self->lex->tok_is("-=")
-                              || self->lex->tok_is("*=")
-                              || self->lex->tok_is("/=")
-                              || self->lex->tok_is("%=")
-                              || self->lex->tok_is("&=")
-                              || self->lex->tok_is("|=")
-                              || self->lex->tok_is("^=")
-                              || self->lex->tok_is("<<=")
-                              || self->lex->tok_is(">>=")
-                              || self->lex->tok_is("++")
-                              || self->lex->tok_is("--"));
-                    m = self->sup->new_node(N_MCALL);
-                    if (m < 0) return -1;
-                    self->arena->nodes[m].aux = 3;
-                    self->arena->nodes[m].line = bl;
-                    self->arena->nodes[m].num = bc;
-                    self->arena->nodes[m].text = runtime::text::ct_intern(trname);
-                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = idx;
-                    if (!wop
-                        && self->iface_index_method(trname, "get", 1, idx, bl,
-                                                    bc, 0, m) != 0)
-                        return -1;
-                    /* A call receiver is an rvalue: the emitter names it in a
-                       temporary before taking its address, which is why the
-                       result type is read here, while locals still resolve. */
-                    {
-                        int rt3 = n;
-                        while (rt3 >= 0 && (self->arena->nodes[rt3].kind == N_MEMBER
-                                            || self->arena->nodes[rt3].kind == N_ARROW))
-                            rt3 = self->arena->nodes[rt3].a;
-                        if (rt3 >= 0 && self->arena->nodes[rt3].kind == N_CALL
-                            && !self->arena->nodes[rt3].text[0]) {
-                            const char *rty3 = self->static_ctype_text(rt3, &rd3, 0);
-                            if (rty3 && rd3 == 0)
-                                self->arena->nodes[rt3].text = rty3;
-                            if (!self->arena->nodes[rt3].text)
-                                return self->sup->fail("out of memory");
-                        }
-                    }
-                    n = m;
-                    continue;
-                }
-                /* PH-52 D52-2/D52-5: a non-pointer struct value with an
-                   inherent `get` uses the same N_MCALL shape as the container
-                   sugar. Missing / bad protocols are hard errors here -- the
-                   parser never falls back to a C subscript for this branch.
-                   Pointer receivers keep C pointer arithmetic (PH-51 / D52). */
-                if (known && bd == 0 && strchr(bty, '*') == 0
-                    && strncmp(bty, "struct ", 7) == 0
-                    && strncmp(bty, "struct Vec_", 11) != 0
-                    && strncmp(bty, "struct Map_", 11) != 0) {
-                    int bl = self->lex->tokline;
-                    int bc = self->lex->tokstart - self->lex->lstart + 1;
-                    int gm, rt, rd2;
-                    self->sup->lex_next();
-                    idx = self->parse_expr();
-                    if (idx < 0) return -1;
-                    if (self->sup->expect("]") != 0) return -1;
-                    /* LANG-31 / D-031: a single string-literal key naming a
-                       field of a non-pointer user struct value folds to the
-                       same field access as `p.x`. A write or increment
-                       target stays with the D-028 write path (the fold is a
-                       read form only), so this check runs before the sugar
-                       node is built. */
-                    {
-                        int wop = self->lex->tok == T_PUNCT
-                                  && (self->lex->tok_is("=")
-                                      || self->lex->tok_is("+=")
-                                      || self->lex->tok_is("-=")
-                                      || self->lex->tok_is("*=")
-                                      || self->lex->tok_is("/=")
-                                      || self->lex->tok_is("%=")
-                                      || self->lex->tok_is("&=")
-                                      || self->lex->tok_is("|=")
-                                      || self->lex->tok_is("^=")
-                                      || self->lex->tok_is("<<=")
-                                      || self->lex->tok_is(">>=")
-                                      || self->lex->tok_is("++")
-                                      || self->lex->tok_is("--"));
-                        m = self->const_key_fold(bty, n, idx, bl, bc, wop);
-                        if (m < 0) return -1;
-                        if (m > 0) {
-                            n = m;
-                            continue;
-                        }
-                    }
-                    m = self->sup->new_node(N_MCALL);
-                    if (m < 0) return -1;
-                    self->arena->nodes[m].aux = 9;
-                    self->arena->nodes[m].line = bl;
-                    self->arena->nodes[m].num = bc;
-                    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
-                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
-                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = idx;
-                    /* D-028: select by the key's static type and record the
-                       C-symbol suffix on this node (empty for a unique name).
-                       A `]` followed by a plain `=` means the statement write
-                       path owns the resolution, so a read-side miss defers to
-                       it instead of rejecting a legal `x[k] = v`. */
-                    {
-                        int def = (self->lex->tok == T_PUNCT && self->lex->tok_is("="));
-                        gm = self->custom_index_method(bty, "get", 1, bl, bc, 0,
-                                                       idx, m, def);
-                        if (gm < 0 && gm != -2) return -1;
-                    }
-                    rt = n;
-                    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
-                                       || self->arena->nodes[rt].kind == N_ARROW))
-                        rt = self->arena->nodes[rt].a;
-                    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
-                        && !self->arena->nodes[rt].text[0]) {
-                        const char *rty;
-                        rd2 = 0;
-                        rty = self->static_ctype_text(rt, &rd2, 0);
-                        if (rty && rd2 == 0)
-                            self->arena->nodes[rt].text = rty;
-                        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
-                    }
-                    n = m;
-                    continue;
-                }
-                /* V29-4: `v[3]` / `m["key"]` would be emitted as a subscript of
-                   a C struct; refuse before the `[` is consumed so the error
-                   carries its position. */
-                if (self->container_index_check(n) != 0) return -1;
-                self->sup->lex_next();
-                idx = self->parse_expr();
-                if (idx < 0) return -1;
-                if (self->sup->expect("]") != 0) return -1;
-                m = self->sup->new_node(N_INDEX);
-                if (m < 0) return -1;
-                self->arena->nodes[m].a = n;
-                self->arena->nodes[m].b = idx;
-                n = m;
+                n = pf_subscript(self, n);
+                if (n < 0) return -1;
                 continue;
             }
             if (self->lex->tok == T_PUNCT && (self->lex->tok_is(".")
                                      || self->lex->tok_is("->"))) {
-                int arrow;
-                arrow = (self->lex->tok_first() == '-') ? 1 : 0;
-                /* Phase 30: `.name` is the receiver sugar, so a pointer or a
-                   left-value value receiver goes through `->` (the promoted
-                   variable is a pointer in both cases). */
-                if (!arrow) {
-                    if (self->arena->nodes[n].kind == N_INTO_SELF
-                        && self->arena->nodes[n].aux == 1) {
-                        int ow = self->arena->nodes[n].num;
-                        if (ow >= 0 && self->arena->nodes[ow].aux != 3) arrow = 1;
-                    } else if (self->arena->nodes[n].kind == N_INTO
-                               && self->arena->nodes[n].aux == 1) {
-                        /* §2.8: a pointer receiver keeps its `->` spelling
-                           after the block (`f(...) into { … }.close()`). */
-                        arrow = 1;
-                    }
-                }
-                self->sup->lex_next();
-                if (self->lex->tok != T_ID) return self->sup->fail("expected a field or method name");
-                /* S1a-0 C2p-7: the member name is a pool text, so a 2000-byte
-                   field name reaches the symbol lookup and the emitted
-                   access whole (the old `tok_copy` into a 160-byte row cut it). */
-                fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
-                if (!fname) return self->sup->fail("out of memory");
-                mline = self->lex->tokline;
-                mcol = self->lex->tokstart - self->lex->lstart + 1;
-                self->sup->lex_next();
-                /* LANG-26: `x.as<T>()` is the explicit wide conversion. The
-                   type argument is the target the lookup must answer; the
-                   call takes no arguments. `as` only, no other method name
-                   changes meaning. */
-                if ((strcmp(fname, "as") == 0 || strcmp(fname, "to") == 0)
-                    && self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-                    const char *targ;
-                    self->sup->lex_next();
-                    if (self->parse_type_text(&targ) != 0) return -1;
-                    if (self->sup->expect(">") != 0) return -1;
-                    if (self->sup->expect("(") != 0) return -1;
-                    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
-                        return self->sup->fail("a conversion call takes no arguments");
-                    self->sup->lex_next();
-                    if (strcmp(fname, "to") == 0)
-                        m = bind_conv_explicit_to(self, n, targ, mline, mcol);
-                    else
-                        m = bind_conv_explicit(self, n, targ, mline, mcol);
-                    if (m < 0) return -1;
-                    n = m;
-                    continue;
-                }
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
-                    /* LANG-32 R2: 1 when this call's literal receiver was
-                       materialised as a `Str` view by the fallback below. */
-                    int r2str;
-                    /* P-7.2: `s.get(i)` is the slice's soft access (out of
-                       range answers 0) and is resolved before trait-method
-                       dispatch; a slice has no vtable. */
-                    if (!arrow && strcmp(fname, "get") == 0
-                        && n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-                        int gvi = self->sym->find_var(self->arena->nodes[n].text2);
-                        if (gvi >= 0 && self->sym->var_at(gvi)->is_slice) {
-                            const char *gelem;
-                            self->sup->note_slice();
-                            args = self->parse_args();
-                            if (args < 0) return -1;
-                            if (arg_count(self->arena, args) != 1)
-                                return self->sup->fail("slice get() takes exactly one index");
-                            m = self->sup->new_node(N_SLICE_GET);
-                            if (m < 0) return -1;
-                            gelem = self->sym->var_at(gvi)->slice_elem;
-                            if (self->sym->var_at(gvi)->slice_const) {
-                                    self->arena->nodes[m].text = runtime::text::ct_internf("const %s", gelem);
-                                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                            }
-                            else
-                                self->arena->nodes[m].text = runtime::text::ct_intern(gelem);
-                                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                            self->arena->nodes[m].aux = self->sym->var_at(gvi)->slice_const;
-                            self->arena->nodes[m].a = n;
-                            self->arena->nodes[m].b = args;
-                            self->arena->nodes[m].line = mline;
-                            self->arena->nodes[m].num = mcol;
-                            n = m;
-                            continue;
-                        }
-                    }
-                    /* PH-53 L53-7: a method call whose receiver is an optional
-                       chain is not supported (evaluation count undefined). */
-                    if (self->arena->nodes[n].kind == N_OPT)
-                        return tool::diag::ct_sem_error(mline, mcol,
-                            "optional method calls are not supported; assign the receiver to a variable first",
-                            self->sup->mem->path);
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    /* LANG-37 S0: `.format()` is the one template entry. A
-                       plain string literal receiver (with or without braces)
-                       expands here into a `String` value; `print` / `println`
-                       are plain pass-through and never enter this path. Extra
-                       arguments are refused: `format` takes none. */
-                    if (!arrow && r2_plain_literal(self, n)
-                        && strcmp(fname, "format") == 0) {
-                        int tn;
-                        int tline = self->arena->nodes[n].line;
-                        int tcol = self->arena->nodes[n].attr > 0
-                                   ? self->arena->nodes[n].attr : mcol;
-                        if (args != 0) {
-                            tool::diag::ct_sem_error(tline, tcol,
-                                "format() takes no arguments; move the value into a '{...}' placeholder",
-                                self->sup->mem->path);
-                            return -1;
-                        }
-                        /* The sink allocates a `String` and the appends grow
-                           it, so both the `Str` view and the owning `String`
-                           layer must be loaded. */
-                        if (self->sym->find_struct("Str") < 0
-                            || self->sym->find_struct("String") < 0) {
-                            tool::diag::ct_sem_error(tline, tcol,
-                                "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
-                                self->sup->mem->path);
-                            return -1;
-                        }
-                        tn = self->sup->new_node(N_BLOCK);
-                        if (tn < 0) return -1;
-                        self->arena->nodes[tn].a = n;
-                        self->arena->nodes[tn].aux = 1;
-                        self->arena->nodes[tn].text2 = runtime::text::ct_intern(fname);
-                        if (!self->arena->nodes[tn].text2) return self->sup->fail("out of memory");
-                        self->arena->nodes[tn].text4 = runtime::text::ct_intern("__ct_template_format");
-                        if (!self->arena->nodes[tn].text4) return self->sup->fail("out of memory");
-                        self->arena->nodes[tn].line = tline;
-                        self->arena->nodes[tn].num = tcol;
-                        n = self->template_expand(tn);
-                        if (n < 0) return -1;
-                        continue;
-                    }
-                    /* LANG-32 R2 (D-035 D1.2/D1.3): a plain string literal in
-                       receiver position is materialised as a compile-time `Str`
-                       view (`N_STR aux = 2`, the representation `lit_coerce`
-                       already owns) -- but only when no visible `char *` host
-                       declares the method. `char *` keeps priority everywhere
-                       D-036 binds one, so the NUL-terminated byte count of
-                       `"a\0b".print()` does not move. */
-                    r2str = 0;
-                    if (!arrow && r2_plain_literal(self, n)
-                        && !r2_charptr_candidate(self, fname)
-                        && self->sym->find_struct("Str") >= 0) {
-                        if (self->lit_coerce("Str", n) != 0) return -1;
-                        r2str = 1;
-                        /* D-035 D1.2: `Str` is available but declares no such
-                           method, and the literal has no `char *` host either
-                           -- name the bind-first fix instead of the generic
-                           miss. `Str` is a struct, so its methods are
-                           inherent. */
-                        if (self->inst_inherent_method("struct Str", fname) < 0) {
-                            tool::diag::ct_sem_error(self->arena->nodes[n].line,
-                                self->arena->nodes[n].attr > 0
-                                    ? self->arena->nodes[n].attr : mcol,
-                                tool::sh::ct_scratch_fmt(
-                                    "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
-                                    fname),
-                                self->sup->mem->path);
-                            return -1;
-                        }
-                    }
-                    m = self->sup->new_node(N_MCALL);
-                    if (m < 0) return -1;
-                    self->arena->nodes[m].a = n;
-                    self->arena->nodes[m].b = (args == 0) ? -1 : args;
-                    self->arena->nodes[m].aux = arrow ? 2 : 1;
-                    self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
-                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                    /* resolve the trait now: locals are out of scope by the time
-                       the emitter runs. Inside a trait's default body the
-                       adopting struct is unknown, so a call on `self` names the
-                       enclosing trait directly. */
-                    if (self->sym->trait_default[0]
-                        && self->arena->nodes[n].kind == N_VAR
-                        && strcmp(self->arena->nodes[n].text2, "self") == 0) {
-                        /* a forward sibling call (`a` calling a later `b`) is
-                           legal, so the trait name is recorded without looking
-                           the method up; the cycle check runs after the whole
-                           trait has been parsed. */
-                        self->arena->nodes[m].text = runtime::text::ct_intern(self->sym->trait_default);
-                        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                    } else if (self->sup->expr_type_text(n, &rtype) == 0) {
-                        size_t il;
-                        int piface = 0;
-                        int inm = -1;
-                        /* a pointer to an interface value dispatches through
-                           `->vt` instead of `.vt` */
-                        il = strlen(rtype);
-                        while (il > 0 && (rtype[il - 1] == ' ' || rtype[il - 1] == '*')) {
-                            if (rtype[il - 1] == '*') piface = 1;
-                            il--;
-                        }
-                        ibase = runtime::text::ct_intern_len(rtype, (int)il);
-                        if (!ibase) return self->sup->fail("out of memory");
-                        /* LANG-32 R2 (D-035 D1.3): the literal's inferred type
-                           is the bare `Str`, while an inherent lookup keys off
-                           the `struct Str` spelling the declarations use. The
-                           coercion above already proved the struct exists. */
-                        if (r2str) {
-                            ibase = runtime::text::ct_intern("struct Str");
-                            if (!ibase) return self->sup->fail("out of memory");
-                        }
-                        /* Phase 28 (D28-2): inside a bounded template body the
-                           receiver is the type parameter itself. The constraint
-                           answers the method statically: record the trait and
-                           the receiver form, and check the call against the
-                           trait signature now, while the concrete type is still
-                           unknown. The emitter spells the vtable from the
-                           instance's type argument. */
-                        if (self->in_generic_ntparam > 0 && self->in_generic_tparam[0]
-                            && self->in_generic_bound[0]
-                            && strcmp(ibase, self->in_generic_tparam[0]) == 0) {
-                            int bt, bmi = -1, bi2, bgot;
-                            bt = self->sym->find_trait(self->in_generic_bound);
-                            for (bi2 = 0; bt >= 0 && bi2 < self->sym->traits[bt].nm; bi2++)
-                                if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0) {
-                                    bmi = bi2;
-                                    break;
-                                }
-                            if (bmi < 0)
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    tool::sh::ct_scratch_fmt(
-                                        "trait '%s' has no method '%s'",
-                                        self->in_generic_bound, fname),
-                                    self->sup->mem->path);
-                            bgot = arg_count(self->arena, args) + self->closure_arg_count(args);
-                            /* LANG-32 S3 / D-035 D3.5: a bounded trait method
-                               follows the dynamic-trait rule (`self` is also
-                               the receiver here). */
-                            if (self->sym->traits[bt].m[bmi].variadic
-                                && bgot >= self->sym->traits[bt].m[bmi].nparams) {
-                                if (bgot > self->sym->traits[bt].m[bmi].nparams) {
-                                    if (vararg_closure_tail(self, args,
-                                            self->sym->traits[bt].m[bmi].nparams,
-                                            mline, mcol) != 0)
-                                        return -1;
-                                    vararg_warn(self, fname);
-                                }
-                            } else if (self->arity_check(mline, mcol, fname, bgot,
-                                                  self->sym->traits[bt].m[bmi].nparams) != 0) {
-                                return -1;
-                            }
-                            /* LANG-26 / D-020 §6.1: the constrained call is
-                               a binding site too. */
-                            if (self->closure_arg_count(args) == 0) {
-                                int na = bind_outconv_rewrite(self, m, args, 1, bt, bmi,
-                                                              "", mline, mcol);
-                                if (na < 0) return -1;
-                                args = na;
-                                self->arena->nodes[m].b = (args == 0) ? -1 : args;
-                            }
-                            /* LANG-40: the bounded trait's named formals take
-                               the same `String`/literal -> `Str` binding the
-                               free call runs. */
-                            if (args > 0) {
-                                int na = strview_rewrite(self, args, 1, bt, bmi,
-                                                         mline, mcol);
-                                if (na < 0) return -1;
-                                args = na;
-                                self->arena->nodes[m].b = args;
-                            }
-                            if (self->argtype_check(mline, mcol, fname, args, -1, bt, bmi) != 0)
-                                return -1;
-                            /* Phase 78 S2b: the bound trait's annotations
-                               decide the actuals on a constrained call too. */
-                            {
-                                int ba = args;
-                                int bai = 0;
-                                while (ba > 0 && bai < self->sym->traits[bt].m[bmi].nparams) {
-                                    if (check_refout_arg(self, ba,
-                                            self->sym->traits[bt].m[bmi].ann_at(bai),
-                                            self->sym->traits[bt].m[bmi].type_at(bai)) != 0)
-                                        return -1;
-                                    ba = self->arena->nodes[ba].next;
-                                    bai++;
-                                }
-                            }
-                            self->arena->nodes[m].aux = arrow ? 8 : 7;
-                            self->arena->nodes[m].text = runtime::text::ct_intern(self->in_generic_bound);
-                            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                        } else if ((inm = self->inst_inherent_method(ibase, fname)) == -2) {
-                            return tool::diag::ct_sem_error(mline, mcol,
-                                "method is private to its unit", self->sup->mem->path);
-                        } else if (inm >= 0) {
-                            /* PH-51 D51-1 (selection A / L51-1): a pointer
-                               receiver spelled with `.` would hand `S **` to
-                               the method (`S_f(&p)`; the generic instance hides
-                               it behind `void *self`). Require the arrow
-                               spelling; the `->` path itself is unchanged. */
-                            if (!arrow && piface) {
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    tool::sh::ct_scratch_fmt(
-                                        "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
-                                        fname, fname),
-                                    self->sup->mem->path);
-                            }
-                            /* Phase 31 S23b (L31-22): the loop reads the very
-                               container the body would mutate. */
-                            if ((strcmp(fname, "clear") == 0
-                                 || strcmp(fname, "remove") == 0
-                                 || strcmp(fname, "set") == 0
-                                 || strcmp(fname, "put") == 0
-                                 || strcmp(fname, "push") == 0)
-                                && self->arena->nodes[n].kind == N_VAR
-                                && iter_hit(self, self->arena->nodes[n].text2))
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    "cannot mutate the container being iterated; take a copy or collect the indices first",
-                                    self->sup->mem->path);
-            /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
-               every view of this container taken earlier is stale from here. */
-            if ((strcmp(fname, "put") == 0
-                 || strcmp(fname, "remove") == 0
-                 || strcmp(fname, "clear") == 0
-                 || strcmp(fname, "release") == 0)
-                && self->arena->nodes[n].kind == N_VAR)
-                view_mark(self, self->arena->nodes[n].text2);
-                            /* Phase 31 S23a (L31-13 / L31-14): a borrow carries
-                               no ownership, so releasing it would free storage
-                               the container still owns -- whether the view is
-                               the receiver itself (`g.get(0).release()`,
-                               `item.release()`) or a local bound earlier
-                               (`x = g.get(0); x.release();`). */
-                            if (strcmp(fname, "release") == 0
-                                && expr_borrow_root(self, n))
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    "cannot release a borrowed container view; call retain() first",
-                                    self->sup->mem->path);
-                            /* P-5.3 (SH-117): a `ref` parameter is an alias,
-                               not an owner. The assignment site releases the
-                               old value, so an explicit release through the
-                               alias would free the caller's handle a second
-                               time. `out` may still release: the caller hands
-                               the old value over. */
-                            if ((strcmp(fname, "release") == 0
-                                 || strcmp(fname, "drop") == 0)
-                                && self->arena->nodes[n].kind == N_VAR
-                                && self->arena->nodes[n].aux == 2)
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
-                                    self->sup->mem->path);
-                            /* Phase 29: an inherent method of an instantiated
-                               struct dispatches statically. The receiver's
-                               concrete type is already in `ibase`, so the
-                               emitter spells `<Inst>_<method>` and never reads
-                               a vtable (D29: `impl` is a new branch, the trait
-                               vptr paths are unchanged). */
-                            int want = 0, pk;
-                            for (pk = self->arena->nodes[inm].a; pk > 0;
-                                 pk = self->arena->nodes[pk].next)
-                                want++;
-                            /* LANG-32 S3 / D-035 D3.5: a variadic method's
-                               tail is exempt from the arity check (`got >=
-                               nparams`); the surplus is the caller's business,
-                               announced once per callee. A non-variadic
-                               method keeps its exact warning. */
-                            {
-                                int got = arg_count(self->arena, args)
-                                          + self->closure_arg_count(args);
-                                if (self->sym->meth_variadic(ibase, fname)
-                                    && got >= want) {
-                                    if (got > want) {
-                                        if (vararg_closure_tail(self, args, want,
-                                                                mline, mcol) != 0)
-                                            return -1;
-                                        vararg_warn(self, fname);
-                                    }
-                                } else if (self->arity_check(mline, mcol, fname,
-                                                             got, want) != 0) {
-                                    return -1;
-                                }
-                            }
-                            /* Phase 78 S2b: an inherent method carries its
-                               ref/out annotations on its N_PARAM chain. */
-                            {
-                                int pi = self->arena->nodes[inm].a;
-                                int pia = args;
-                                while (pi > 0 && pia > 0) {
-                                    if (check_refout_arg(self, pia,
-                                            self->arena->nodes[pi].aux,
-                                            self->arena->nodes[pi].text) != 0)
-                                        return -1;
-                                    pi = self->arena->nodes[pi].next;
-                                    pia = self->arena->nodes[pia].next;
-                                }
-                            }
-                            /* LANG-26 / D-020 §6.1: the same out write-back
-                               on an inherent method's call site. The formal
-                               chain is the method's own N_PARAM list and the
-                               result comes from the instance substitution. */
-                            {
-                                const char *retm =
-                                    self->sup->ty->inst_method_ret_text(ibase, fname);
-                                /* LANG-41: a void method still has by-value
-                                   owning formals, so the argument rewrite runs
-                                   with an empty result spelling (it was skipped
-                                   entirely before, leaving the temp unreleased). */
-                                {
-                                    int na = bind_outconv_rewrite(self, m, args, 2,
-                                                self->arena->nodes[inm].a, -1,
-                                                retm ? retm : "", mline, mcol);
-                                    if (na < 0) return -1;
-                                    args = na;
-                                    self->arena->nodes[m].b = (args == 0) ? -1 : args;
-                                }
-                            }
-                            /* Phase 32 S7 (L32-6): bind, substitute, judge.
-                               S7 REQ-TYPE-1 also enables it on the compile
-                               default path through the container class gate;
-                               `--types` / `build` keep the whole-B switch. */
-                            if ((self->types_mode && *self->types_mode)
-                                || tool::diag::ct_type_class_container()) {
-                                if (self->chk_mcall_args(ibase, fname, args) != 0)
-                                    return -1;
-                            }
-                            /* L29-10 / L29-11: a container never stores an
-                               `own` / `borrow` value, nor another container. */
-                            if (frontend::sym::ct_is_container_type(ibase)
-                                && (strcmp(fname, "push") == 0
-                                    || strcmp(fname, "set") == 0
-                                    || strcmp(fname, "put") == 0)) {
-                                int ai, vi;
-                                for (ai = args; ai > 0; ai = self->arena->nodes[ai].next) {
-                                    if (self->arena->nodes[ai].kind != N_VAR) continue;
-                                    vi = self->sym->find_var(self->arena->nodes[ai].text2);
-                                    if (vi < 0) continue;
-                                    if (self->sym->var_at(vi)->autodrop
-                                        || self->sym->var_at(vi)->borrowed)
-                                        return tool::diag::ct_sem_error(mline, mcol,
-                                            "a container cannot hold an 'own' or 'borrow' value",
-                                            self->sup->mem->path);
-                                }
-                            }
-                            /* Phase 31 S2: an interface formal boxes its
-                               actual, exactly like a free-function call, so
-                               `v.push(circle)` stores the fat pointer. The
-                               bind is read from the instance, not from the
-                               template spelling (`T` / `V`). */
-                            {
-                                int pi = self->arena->nodes[inm].a;
-                                int ai = args, prev = -1, aidx = 0;
-                                while (pi >= 0 && ai > 0) {
-                                    const char *fty;
-                                    const char *ftr;
-                                    int fip = 0;
-                                    fty = self->inst_subst_type_text(ibase,
-                                                                     self->arena->nodes[pi].text);
-                                    if (fty) {
-                                        /* LANG-22: the storing methods copy the
-                                           element into the container; a
-                                           non-immortal `Str` view there would
-                                           outlive its owner. `index_of`-style
-                                           readers take a `Str` too, so only the
-                                           writers are judged. */
-                                        if ((strcmp(fname, "push") == 0
-                                             || strcmp(fname, "set") == 0
-                                             || strcmp(fname, "put") == 0)
-                                            && self->sup->str_store_warn(ai, fty,
-                                                   (self->arg_base + aidx < self->argcap)
-                                                       ? self->arg_line[self->arg_base + aidx] : mline,
-                                                   (self->arg_base + aidx < self->argcap)
-                                                       ? self->arg_col[self->arg_base + aidx] : mcol) != 0)
-                                            return -1;
-                                        if (self->sup->iface_ref_type_text(fty, &ftr, &fip)) {
-                                            int boxed = self->sup->maybe_box(ai, ftr, fip);
-                                            if (boxed < 0) return -1;
-                                            if (boxed != ai) {
-                                                if (prev < 0) args = boxed;
-                                                else self->arena->nodes[prev].next = boxed;
-                                                self->arena->nodes[boxed].next =
-                                                    self->arena->nodes[ai].next;
-                                                ai = boxed;
-                                            }
-                                        }
-                                    }
-                                    prev = ai;
-                                    ai = self->arena->nodes[ai].next;
-                                    pi = self->arena->nodes[pi].next;
-                                    aidx++;
-                                }
-                                self->arena->nodes[m].b = (args == 0) ? -1 : args;
-                            }
-                            self->arena->nodes[m].aux = arrow ? 10 : 9;
-                            self->arena->nodes[m].text = ibase;
-                        } else if (self->sup->is_iface_type_text(ibase, &trname)) {
-                            int t = self->sym->find_trait(trname);
-                            int mi, ok = 0;
-                            if (t >= 0) {
-                                for (mi = 0; mi < self->sym->traits[t].nm; mi++)
-                                    if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) ok = 1;
-                            }
-                            if (ok) {
-                                self->arena->nodes[m].aux = piface ? 4 : 3;
-                                self->arena->nodes[m].text = trname;
-                                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                            }
-                        } else if ((trtext = self->sym->method_trait_text(rtype, fname)) != 0) {
-                            const char *tr2;
-                            /* PH-51 D51-1: the same pointer-receiver defect on
-                               the trait dispatch path; an interface pointer
-                               ('.vt' dispatch) was handled above and keeps its
-                               dot spelling. */
-                            if (!arrow && piface) {
-                                return tool::diag::ct_sem_error(mline, mcol,
-                                    tool::sh::ct_scratch_fmt(
-                                        "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
-                                        fname, fname),
-                                    self->sup->mem->path);
-                            }
-                            self->arena->nodes[m].text = trtext;
-                            /* 19.3 (SH-46): a second trait of the same struct
-                               declaring the method means the bare call keeps
-                               the first match in `use` order silently (the spec
-                               pins that resolution) -- name both in a warning.
-                               A static type host and a `map` binding resolve
-                               below, outside `method_trait`, so they never
-                               reach this check. */
-                            tr2 = self->sup->method_trait_amb_text(rtype, fname, trtext);
-                            if (tr2 != 0) {
-                                if (self->sup->amb_warn(mline, mcol, fname,
-                                        tool::sh::ct_scratch_fmt(
-                                            "declared by '%s' and '%s'; '%s' is used",
-                                            trtext, tr2, trtext)) != 0)
-                                    return self->sup->fail("too many warnings");
-                            }
-                        }
-                        /* No trait answered: a function-pointer field called
-                           directly is the callee itself, so `o.add(2, 3)` is
-                           a call through `o.add` -- the shape `p(x)` takes, but
-                           with a member node as the callee (D-4). */
-                        if (!self->arena->nodes[m].text[0] && self->fnptr_field(rtype, fname)) {
-                            int mf;
-                            const char *fpt;
-                            int fad = 0;
-                            mf = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
-                            if (mf < 0) return -1;
-                            self->arena->nodes[mf].a = n;
-                            self->arena->nodes[mf].text2 = runtime::text::ct_intern(fname);
-                            if (!self->arena->nodes[mf].text2) return self->sup->fail("out of memory");
-                            self->arena->nodes[m].kind = N_CALL;
-                            self->arena->nodes[m].a = (args == 0) ? -1 : args;
-                            self->arena->nodes[m].b = mf;
-                            self->arena->nodes[m].aux = 2;
-                            /* SH-115: the call is the member expression, so
-                               the prototype comes from the field's type --
-                               the residual path LANG-19 left open. */
-                            fpt = (self->types_mode && *self->types_mode)
-                                  ? self->static_ctype_text(mf, &fad, 0)
-                                  : (const char *)0;
-                            if (fpt && fad == 0
-                                && self->chk_callptr_args(fpt, fname, args, mline, mcol) != 0)
-                                return -1;
-                        }
-                        /* Still unresolved: the method may belong to a static
-                           type host (`map ... for type char *`). Keep the call
-                           as an N_MCALL, record the receiver's static type
-                           (locals are gone by emit time) and let the emitter
-                           match it against the visible static maps. */
-                        if (!self->arena->nodes[m].text[0]
-                            && self->arena->nodes[m].kind == N_MCALL) {
-                            const char *it;
-                            if (!self->sup->is_iface_type_text(rtype, &it)) {
-                                const char *rt2 = rtype;
-                                if (self->arena->nodes[n].kind == N_VAR) {
-                                    int vi = self->sym->find_var(self->arena->nodes[n].text2);
-                                    if (vi >= 0 && self->sym->var_at(vi)->is_array) {
-                                        rt2 = runtime::text::ct_internf("%s *", rt2);
-                                        if (!rt2) return self->sup->fail("out of memory");
-                                    }
-                                }
-                                self->arena->nodes[m].aux = 6;
-                                self->arena->nodes[m].text = rt2;
-                                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                                /* P20-03: the emitter picks the map, so the
-                                   arity check beside the resolved-method path
-                                   never sees this call. Every visible binding
-                                   records the method it expands to, so the
-                                   count is still knowable here: one accepting
-                                   candidate is enough, and a call no candidate
-                                   accepts is reported in the same words as a
-                                   resolved method. The map table belongs to the
-                                   parser but the type object already points at
-                                   it, so this unit needs no new plumbing. */
-                                {
-                                    struct MapTable *hm;
-                                    int hn, mi2, bi2, want = 0, seen = 0, afits = 0, fits = 0;
-                                    int pt = -1, pm = -1;
-                                    /* SH-60 / D-60-1: the receiver check
-                                       needs the selected method's `mut` flag.
-                                       As with the type comparison, only an
-                                       arity-fitting candidate can be selected;
-                                       one non-`mut` candidate keeps the call
-                                       quiet (the emitter may pick it). */
-                                    int mut_any = 0, mut_plain = 0;
-                                    int got2 = arg_count(self->arena, args)
-                                               + self->closure_arg_count(args);
-                                    const char *rk;
-                                    const char *tk;
-                                    const char *tmsg = "";
-                                    int hb = 0;
-                                    hm = *self->sup->ty->maps;
-                                    hn = *self->sup->ty->nmaps;
-                                    /* the same host key the emitter and the
-                                       type pass compare with: `tnorm` only
-                                       drops qualifiers, so `unsigned` and
-                                       `unsigned int` would miss each other
-                                       here while the recipe still expands,
-                                       dropping a surplus actual in silence */
-                                    rk = frontend::type::type_key_text(rt2);
-                                    if (!rk) return self->sup->fail("out of memory");
-                                    /* D-036 D4.1: the same priority the
-                                       emitter applies. When the built-in
-                                       layer binds this host and method, its
-                                       candidate is the only one the pre-check
-                                       may judge (mut / closure / actual
-                                       types), or the package's copy would
-                                       produce a second verdict. */
-                                    for (mi2 = 0; mi2 < hn; mi2++) {
-                                        if (hm[mi2].is_binding) continue;
-                                        if (!hm[mi2].is_static
-                                            || !hm[mi2].type_host
-                                            || !hm[mi2].is_builtin) continue;
-                                        tk = frontend::type::type_key_text(
-                                                hm[mi2].host_type);
-                                        if (!tk) return self->sup->fail("out of memory");
-                                        if (strcmp(tk, rk) != 0) continue;
-                                        for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
-                                            if (strcmp(hm[mi2].b[bi2].method,
-                                                       fname) == 0) {
-                                                hb = 1;
-                                                break;
-                                            }
-                                        if (hb) break;
-                                    }
-                                    for (mi2 = 0; mi2 < hn; mi2++) {
-                                        if (hm[mi2].is_binding) continue;
-                                        if (!hm[mi2].is_static
-                                            || !hm[mi2].type_host) continue;
-                                        tk = frontend::type::type_key_text(hm[mi2].host_type);
-                                        if (!tk) return self->sup->fail("out of memory");
-                                        if (strcmp(tk, rk) != 0) continue;
-                                        if (hb && !hm[mi2].is_builtin) continue;
-                                        for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
-                                            int want2, tail2, tt, tm, arity_ok;
-                                            if (strcmp(hm[mi2].b[bi2].method,
-                                                       fname) != 0) continue;
-                                            /* D-036 D4.6: an unqualified call
-                                               skips only the binding the
-                                               built-in layer shadows; a
-                                               package-only method on the same
-                                               row stays selectable (D4.5). */
-                                            if (hm[mi2].b[bi2].shadowed) continue;
-                                            if (hm[mi2].is_builtin)
-                                                self->sup->builtin_map_used = 1;
-                                            /* a type-host binding names the
-                                               receiver first */
-                                            want2 = hm[mi2].b[bi2].nparams
-                                                    - hm[mi2].b[bi2].recv;
-                                            /* a recipe that forwards a tail
-                                               (`printf(fmt, ...)`) makes the
-                                               count a lower bound; the map
-                                               builder only accepts `...` when
-                                               the binding declares it, so the
-                                               recipe text is the marker */
-                                            tail2 = strstr(hm[mi2].b[bi2].call,
-                                                           "...") != 0;
-                                            if (!seen) want = want2;
-                                            seen = 1;
-                                            /* 25.1: the signature is needed
-                                               for the closure check even when
-                                               the closure itself makes the
-                                               count miss, so resolve it before
-                                               the arity gate. Two packages may
-                                               bind the same host and method with
-                                               different signatures, so every
-                                               arity-fitting candidate is asked;
-                                               one accepting is enough. */
-                                            tt = self->sym->find_trait(hm[mi2].trait);
-                                            tm = -1;
-                                            if (tt >= 0) {
-                                                for (tm = 0; tm < self->sym->traits[tt].nm; tm++)
-                                                    if (strcmp(self->sym->traits[tt].m[tm].name,
-                                                               fname) == 0) break;
-                                                if (tm >= self->sym->traits[tt].nm) tm = -1;
-                                            }
-                                            if (tt >= 0 && tm >= 0 && pt < 0) {
-                                                pt = tt;
-                                                pm = tm;
-                                            }
-                                            arity_ok = tail2 ? got2 >= want2
-                                                             : got2 == want2;
-                                            if (!arity_ok) continue;
-                                            afits = 1;
-                                            if (tt >= 0 && tm >= 0) {
-                                                if (self->sym->traits[tt].m[tm].is_mut)
-                                                    mut_any++;
-                                                else mut_plain++;
-                                            }
-                                            if (tt < 0 || tm < 0) {
-                                                fits = 1;
-                                                continue;
-                                            }
-                                            if (!frontend::parse::argtype_mismatch_text(
-                                                    self, args, -1, tt, tm, &tmsg))
-                                                fits = 1;
-                                        }
-                                    }
-                                    /* A closure in a non-pair position is
-                                       L25-1 whatever the count says: the
-                                       generic "fewer arguments" wording would
-                                       hide the real fault. */
-                                    if (seen && pt >= 0 && pm >= 0
-                                        && self->map_closure_check(mline, mcol, args,
-                                                                   pt, pm) != 0)
-                                        return -1;
-                                    if (seen && !afits) {
-                                        if (self->sup->arity_warn(mline, mcol, fname,
-                                                tool::sh::ct_scratch_fmt(
-                                                    "takes %d argument(s), %d given",
-                                                    want, got2)) != 0)
-                                            return self->sup->fail("too many warnings");
-                                    } else if (seen && afits && !fits) {
-                                        /* SH-60: every arity-fitting candidate
-                                           disagreed with an actual, so this is
-                                           a hard error -- see
-                                           `argtype_check_static`. */
-                                        tool::diag::ct_sem_error(mline, mcol,
-                                            tool::sh::ct_scratch_fmt(
-                                                "type mismatch: '%s' %s", fname, tmsg),
-                                            self->sup->mem->path);
-                                        return -1;
-                                    }
-                                    /* SH-60 / D-60-1: a method that writes
-                                       its receiver cannot target a literal or
-                                       a top-level const value. */
-                                    if (mut_any > 0 && mut_plain == 0
-                                        && self->recv_mut_check(n, rt2, 1,
-                                                                mline, mcol, fname) != 0)
-                                        return -1;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (self->into_member_check(n, fname, mline, mcol) != 0)
-                        return -1;
-                    /* LANG-5: a `.` field access on a call / custom-subscript
-                       result used to be emitted verbatim (`Box_get(...).v`).
-                       For a pointer or an interface answer that C is invalid,
-                       so the host cc -- not ct -- rejected it, with no
-                       `file:line:col` pointing at the source. The receiver's
-                       static type is still resolvable here (locals are gone by
-                       emit time), so refuse the two shapes the emitter cannot
-                       spell. `self.n` is exempt: inside an inherent impl the
-                       emitter already spells it `_self->n` (P34 S5a). A value
-                       answer needs no temporary: `f().v` is valid C. */
-                    /* REV F3: the same rule the template placeholder path
-                       reuses, so both spellings answer with one diagnostic. */
-                    if (!arrow
-                        && member_recv_check(self, n, fname, mline, mcol) != 0)
-                        return -1;
-                    /* PH-80 (D-013 §2): the handle's `ptr` is the raw
-                       implementation field. Reading it would bypass the
-                       read-only `.data` view and `cstr()`, so only the built-in
-                       layer may name it; every other unit gets a positioned
-                       diagnostic instead of a silent escape hatch. SH-125 F2:
-                       the string units are named by leaf, not by a path
-                       prefix. */
-                    if (strcmp(fname, "ptr") == 0
-                        && !(self->sup->mem->in_layer_file("Str.h.ct")
-                             || self->sup->mem->in_layer_file("String.h.ct")
-                             || self->sup->mem->in_layer_file("U16Str.h.ct")
-                             || self->sup->mem->in_layer_file("U16String.h.ct"))) {
-                        const char *rty = "";
-                        if (self->sup->expr_type_text(n, &rty) == 0) {
-                            const char *rp = rty;
-                            size_t rn;
-                            char rb[64];
-                            while (*rp == ' ' || *rp == '\t') rp++;
-                            if (strncmp(rp, "struct ", 7) == 0) rp += 7;
-                            rn = strlen(rp);
-                            while (rn > 0 && (rp[rn - 1] == ' ' || rp[rn - 1] == '\t'))
-                                rn--;
-                            if (rn > 0 && rn < sizeof rb
-                                && memchr(rp, '*', rn) == 0) {
-                                memcpy(rb, rp, rn);
-                                rb[rn] = 0;
-                                if (strcmp(rb, "String") == 0 || strcmp(rb, "Str") == 0
-                                    || strcmp(rb, "U16String") == 0
-                                    || strcmp(rb, "U16Str") == 0)
-                                    return tool::diag::ct_sem_error(mline, mcol,
-                                        "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
-                                        self->sup->mem->path);
-                            }
-                        }
-                    }
-                    /* PH-80 (D-013 §2): `.data` is the read-only raw view, not
-                       a field. Its static type is `const char *` (UTF-8) or
-                       `const uint16_t *` (UTF-16); the emitter spells it as
-                       the handle's `ptr`, so `String` / `Str` keep their
-                       16-byte layout. It has no NUL guarantee and no implicit
-                       `char *` conversion, so `cstr()` is the only C-boundary
-                       exit: the value may only be indexed (`s.data[i]`), never
-                       handed to a callee (`printf("%s", s.data)` is a hard
-                       error). */
-                    {
-                        const char *dty = "";
-                        const char *dbase;
-                        const char *dp;
-                        size_t dn;
-                        if (strcmp(fname, "data") == 0
-                            && self->sup->expr_type_text(n, &dty) == 0) {
-                            dp = dty;
-                            while (*dp == ' ' || *dp == '\t') dp++;
-                            if (strncmp(dp, "struct ", 7) == 0) dp += 7;
-                            dn = strlen(dp);
-                            while (dn > 0 && (dp[dn - 1] == ' ' || dp[dn - 1] == '\t'))
-                                dn--;
-                            {
-                                int aux = 0;
-                                dbase = runtime::text::ct_intern_len(dp, (int)dn);
-                                if (!dbase) return self->sup->fail("out of memory");
-                                if (strchr(dbase, '*') == 0) {
-                                    if (strcmp(dbase, "String") == 0
-                                        || strcmp(dbase, "Str") == 0) aux = 9;
-                                    else if (strcmp(dbase, "U16String") == 0
-                                             || strcmp(dbase, "U16Str") == 0) aux = 11;
-                                }
-                                if (aux != 0) {
-                                    if (!(self->lex->tok == T_PUNCT
-                                          && self->lex->tok_is("[")))
-                                        return tool::diag::ct_sem_error(mline, mcol,
-                                            "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
-                                            self->sup->mem->path);
-                                    m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
-                                    if (m < 0) return -1;
-                                    self->arena->nodes[m].aux = aux;
-                                    self->arena->nodes[m].line = mline;
-                                    self->arena->nodes[m].num = mcol;
-                                    self->arena->nodes[m].text2 = runtime::text::ct_internf("ptr");
-                                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                                    self->arena->nodes[m].a = n;
-                                    self->arena->nodes[m].b = -1;
-                                    n = m;
-                                    continue;
-                                }
-                            }
-                        }
-                    }
-                    {
-                        int bm = self->Box_member_deref(n, arrow, fname, mline, mcol, &m);
-                        if (bm < 0) return -1;
-                        if (!bm) {
-                            m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
-                            if (m < 0) return -1;
-                            self->arena->nodes[m].a = n;
-                            self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
-                            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
-                        }
-                    }
-                }
-                /* 19.1: a resolved trait method is compared against the call's
-                   argument count. A static trait (a `.m.ct` recipe), a `map`
-                   binding (the receiver's type stays in `text`) and a call
-                   through a function-pointer field (`kind` became N_CALL) are
-                   all unknown here and pass. `arity_check` only reports, so the
-                   generated call is unchanged. */
-                if (self->arena->nodes[m].kind == N_MCALL
-                    && self->arena->nodes[m].text[0]) {
-                    int t = self->sym->find_trait(self->arena->nodes[m].text);
-                    if (t >= 0) {
-                        int mi;
-                        for (mi = 0; mi < self->sym->traits[t].nm; mi++)
-                            if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) break;
-                        /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
-                           tail is unchecked; D035-8 refuses a closure there,
-                           D035-W1 announces the tail once per callee. A
-                           `.m.ct` static recipe keeps its own L25 rules. */
-                        if (mi < self->sym->traits[t].nm
-                            && !self->sym->traits[t].is_static
-                            && self->sym->traits[t].m[mi].variadic) {
-                            int vgot = arg_count(self->arena, args)
-                                       + self->closure_arg_count(args);
-                            if (vgot > self->sym->traits[t].m[mi].nparams) {
-                                if (vararg_closure_tail(self, args,
-                                        self->sym->traits[t].m[mi].nparams,
-                                        mline, mcol) != 0)
-                                    return -1;
-                                vararg_warn(self, fname);
-                            }
-                        }
-                        /* a static recipe must still agree on the count: the
-                           surplus is only legal when the recipe forwards it */
-                        if (mi < self->sym->traits[t].nm
-                            && self->map_arity(mline, mcol, self->arena->nodes[m].text,
-                                               fname, arg_count(self->arena, args)
-                                                     + self->closure_arg_count(args)) != 0)
-                            return -1;
-                        /* SH-65/SH-67: refuse a closure on a struct/trait method
-                           until the pair ABI is emitted; container `each` has
-                           its own expansion and is exempt. */
-                        {
-                            int ca;
-                            int pair_ok = (mi < self->sym->traits[t].nm
-                                           && self->sym->traits[t].m[mi].nparams == 2
-                                           && strstr(self->sym->traits[t].m[mi].type_at(1), "void *"));
-                            for (ca = args; ca >= 0; ca = self->arena->nodes[ca].next) {
-                                int is_cl = 0, clnode = -1;
-                                if (self->arena->nodes[ca].kind == N_CLOSURE) {
-                                    is_cl = 1;
-                                    clnode = ca;
-                                } else if (self->arena->nodes[ca].kind == N_VAR) {
-                                    int cv = self->sym->find_var(self->arena->nodes[ca].text2);
-                                    if (cv >= 0 && self->sym->var_at(cv)->is_closure) is_cl = 1;
-                                }
-                                if (!is_cl) continue;
-                                if (clnode >= 0 && pair_ok
-                                    && mi < self->sym->traits[t].nm) {
-                                    if (closure_match(self,
-                                            (int)self->arena->nodes[clnode].num,
-                                            self->sym->traits[t].m[mi].type_at(0), 1, 1) != 0)
-                                        return -1;
-                                    continue;
-                                }
-                                if (!frontend::sym::ct_is_container_type(rtype))
-                                    return tool::diag::ct_sem_error(mline, mcol,
-                                        "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
-                                        self->sup->mem->path);
-                            }
-                        }
-                        /* LANG-26 / D-020 §6.1: a trait method's convertible
-                           `out` actual gets the same temporary + write-back. */
-                        if (!self->sym->traits[t].is_static
-                            && mi < self->sym->traits[t].nm
-                            && self->closure_arg_count(args) == 0) {
-                            int na = bind_outconv_rewrite(self, m, args, 1, t, mi,
-                                                          "", mline, mcol);
-                            if (na < 0) return -1;
-                            args = na;
-                            self->arena->nodes[m].b = (args == 0) ? -1 : args;
-                        }
-                        /* 19.2: the argument types against the resolved trait
-                           method, same rules as a function call. LANG-40 runs
-                           the view binding first so a `Str` formal accepts a
-                           `String` place / string literal. */
-                        if (!self->sym->traits[t].is_static
-                            && mi < self->sym->traits[t].nm) {
-                            if (args > 0) {
-                                int na = strview_rewrite(self, args, 1, t, mi,
-                                                         mline, mcol);
-                                if (na < 0) return -1;
-                                args = na;
-                                self->arena->nodes[m].b = args;
-                            }
-                            if (self->argtype_check(mline, mcol, fname, args, -1, t, mi) != 0)
-                                return -1;
-                        }
-                        /* Phase 78 S2b: a trait method's ref/out actuals obey
-                           the same place/owning rules as a free function. */
-                        if (!self->sym->traits[t].is_static
-                            && mi < self->sym->traits[t].nm) {
-                            int ma = args;
-                            int mai = 0;
-                            while (ma > 0 && mai < self->sym->traits[t].m[mi].nparams) {
-                                if (check_refout_arg(self, ma,
-                                        self->sym->traits[t].m[mi].ann_at(mai),
-                                        self->sym->traits[t].m[mi].type_at(mai)) != 0)
-                                    return -1;
-                                ma = self->arena->nodes[ma].next;
-                                mai++;
-                            }
-                        }
-                    }
-                }
-                n = m;
+                n = pf_member(self, n);
+                if (n < 0) return -1;
                 continue;
             }
             if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
-                /* a call through a pointer expression: `(*p)(x)` (D-7). A plain
-                   `name(...)` was already consumed by `parse_primary`. */
-                {
-                    int pcl = self->lex->tokline;
-                    int pcc = self->lex->tokstart - self->lex->lstart + 1;
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    m = self->sup->new_node(N_CALL);
-                    if (m < 0) return -1;
-                    self->arena->nodes[m].a = (args == 0) ? -1 : args;
-                    self->arena->nodes[m].b = n;
-                    self->arena->nodes[m].aux = 2;
-                    /* SH-115: the callee is an expression, so its spelling
-                       carries the prototype (`int (*)(int)`); judge the
-                       actuals the same way a named call judges them. A callee
-                       whose type the tables cannot pin stays silent. */
-                    if (self->types_mode && *self->types_mode) {
-                        const char *ppt;
-                        const char *lbl;
-                        int pad = 0;
-                        int typed = 0;
-                        ppt = self->static_ctype_text(n, &pad, 0);
-                        if (ppt && pad == 0) {
-                            typed = 1;
-                        } else if (self->arena->nodes[n].kind == N_DEREF) {
-                            /* `(*p)` where `p` already *is* the function
-                               pointer: dereferencing a function pointer
-                               yields the same function pointer, so its
-                               spelling is the one to judge. */
-                            int dn = self->arena->nodes[n].a;
-                            const char *dty;
-                            int dad = 0;
-                            dty = self->static_ctype_text(dn, &dad, 0);
-                            if (dty && dad == 0 && strstr(dty, "(*")) {
-                                ppt = dty;
-                                typed = 1;
-                            }
-                        }
-                        if (typed) {
-                            lbl = "function pointer";
-                            if (self->arena->nodes[n].kind == N_VAR)
-                                lbl = self->arena->nodes[n].text2;
-                            else if (self->arena->nodes[n].kind == N_DEREF
-                                     && self->arena->nodes[self->arena->nodes[n].a].kind
-                                        == N_VAR)
-                                lbl = self->arena->nodes[self->arena->nodes[n].a].text2;
-                            if (self->chk_callptr_args(ppt, lbl, args, pcl, pcc) != 0)
-                                return -1;
-                        }
-                    }
-                }
-                n = m;
+                n = pf_callptr(self, n);
+                if (n < 0) return -1;
                 continue;
             }
-            /* Phase 44: `expr?` is the error-propagation suffix when the token
-               after `?` cannot start an expression; otherwise the `?` belongs
-               to the conditional operator one level up (`parse_expr`), so the
-               postfix loop stops here without consuming it. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("?")) {
-                int qline, qcol;
-                const char *qty;
-                int qad = 0;
-                int okind, oline, ocol;
-                /* PH-53: `?.` / `?[` are parser combinations, not lexer
-                   tokens. `?.5` must fall through to the conditional operator
-                   (T1), so the lookahead never consumes. */
-                okind = self->opt_suffix_kind();
-                if (okind != 0) {
-                    oline = self->lex->tokline;
-                    ocol = self->lex->tokstart - self->lex->lstart + 1;
-                    self->sup->lex_next();      /* the `?` */
-                    if (okind == 1) {
-                        self->sup->lex_next();  /* the `.` */
-                        if (self->lex->tok != T_ID)
-                            return self->sup->fail("expected a field name after '?.'");
-                        fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                             self->lex->tokstr.len);
-                        if (!fname) return self->sup->fail("out of memory");
-                        self->sup->lex_next();
-                        if (self->lex->tok == T_PUNCT
-                            && self->lex->tok_is("("))
-                            return tool::diag::ct_sem_error(oline, ocol,
-                                "optional method calls are not supported; assign the receiver to a variable first",
-                                self->sup->mem->path);
-                        m = self->opt_field(n, fname, oline, ocol);
-                        if (m < 0) return -1;
-                        n = m;
-                        continue;
-                    }
-                    self->sup->lex_next();      /* the `[` */
-                    idx = self->parse_expr();
-                    if (idx < 0) return -1;
-                    if (self->sup->expect("]") != 0) return -1;
-                    m = self->opt_subscript(n, idx, oline, ocol);
-                    if (m < 0) return -1;
-                    n = m;
-                    continue;
-                }
-                if (!self->q_suffix_ahead()) break;
-                qline = self->lex->tokline;
-                qcol = self->lex->tokstart - self->lex->lstart + 1;
-                /* L44-4: the expansion returns from the function, so a `?`
-                   inside an unevaluated / condition position or a deferred
-                   body would change control flow; a file-scope `?` has no
-                   function to return from. `ret_type` (not `cur_func`) is the
-                   test: a trait default body is a function too (PH-44 §3.3). */
-                if (self->try_ban > 0 || !self->sym->ret_type[0]
-                    || self->into_node >= 0)
-                    return tool::diag::ct_sem_error(qline, qcol,
-                        "'?' is not allowed here", self->sup->mem->path);
+    if (self->lex->tok == T_PUNCT && self->lex->tok_is("?")) {
+        int qline, qcol;
+        const char *qty;
+        int qad = 0;
+        int okind, oline, ocol;
+        /* PH-53: `?.` / `?[` are parser combinations, not lexer
+           tokens. `?.5` must fall through to the conditional operator
+           (T1), so the lookahead never consumes. */
+        okind = self->opt_suffix_kind();
+        if (okind != 0) {
+            oline = self->lex->tokline;
+            ocol = self->lex->tokstart - self->lex->lstart + 1;
+            self->sup->lex_next();      /* the `?` */
+            if (okind == 1) {
+                self->sup->lex_next();  /* the `.` */
+                if (self->lex->tok != T_ID)
+                    return self->sup->fail("expected a field name after '?.'");
+                fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                                     self->lex->tokstr.len);
+                if (!fname) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                m = self->sup->new_node(N_TRY);
+                if (self->lex->tok == T_PUNCT
+                    && self->lex->tok_is("("))
+                    return tool::diag::ct_sem_error(oline, ocol,
+                        "optional method calls are not supported; assign the receiver to a variable first",
+                        self->sup->mem->path);
+                m = self->opt_field(n, fname, oline, ocol);
                 if (m < 0) return -1;
-                self->arena->nodes[m].a = n;
-                self->arena->nodes[m].line = qline;
-                self->arena->nodes[m].num = qcol;
-                /* The operand's static type is read while its locals are still
-                   in scope; the emitter runs after the scopes are popped, so it
-                   cannot resolve a variable operand on its own. */
-                qty = self->static_ctype_text(n, &qad, 0);
-                if (qty && qad == 0) {
-                        self->arena->nodes[m].text = qty;
-                        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-                }
-                /* Capture the failure cleanup now, while the defer stack and
-                   the `own` list still describe this point (the emitter runs
-                   after the scopes are gone). */
-                if (!self->st_hook)
-                    return self->sup->fail("the statement parser is not bound");
-                if (self->st_hook(1, m) != 0) return -1;
                 n = m;
                 continue;
             }
+            self->sup->lex_next();      /* the `[` */
+            idx = self->parse_expr();
+            if (idx < 0) return -1;
+            if (self->sup->expect("]") != 0) return -1;
+            m = self->opt_subscript(n, idx, oline, ocol);
+            if (m < 0) return -1;
+            n = m;
+            continue;
+        }
+        if (!self->q_suffix_ahead()) break;
+        qline = self->lex->tokline;
+        qcol = self->lex->tokstart - self->lex->lstart + 1;
+        /* L44-4: the expansion returns from the function, so a `?`
+           inside an unevaluated / condition position or a deferred
+           body would change control flow; a file-scope `?` has no
+           function to return from. `ret_type` (not `cur_func`) is the
+           test: a trait default body is a function too (PH-44 §3.3). */
+        if (self->try_ban > 0 || !self->sym->ret_type[0]
+            || self->into_node >= 0)
+            return tool::diag::ct_sem_error(qline, qcol,
+                "'?' is not allowed here", self->sup->mem->path);
+        self->sup->lex_next();
+        m = self->sup->new_node(N_TRY);
+        if (m < 0) return -1;
+        self->arena->nodes[m].a = n;
+        self->arena->nodes[m].line = qline;
+        self->arena->nodes[m].num = qcol;
+        /* The operand's static type is read while its locals are still
+           in scope; the emitter runs after the scopes are popped, so it
+           cannot resolve a variable operand on its own. */
+        qty = self->static_ctype_text(n, &qad, 0);
+        if (qty && qad == 0) {
+                self->arena->nodes[m].text = qty;
+                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        }
+        /* Capture the failure cleanup now, while the defer stack and
+           the `own` list still describe this point (the emitter runs
+           after the scopes are gone). */
+        if (!self->st_hook)
+            return self->sup->fail("the statement parser is not bound");
+        if (self->st_hook(1, m) != 0) return -1;
+        n = m;
+        continue;
+    }
             break;
         }
         if (self->lex->tok == T_PUNCT && (self->lex->tok_is("++") || self->lex->tok_is("--"))) {
@@ -6848,6 +5362,1589 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.fnptr_dims = "";
     g_expr.decl_prefix = "";
     g_expr.in_generic_bound = "";
+}
+
+/* ---- SH-127 FR-01: the parse_postfix forms --------------------------
+   Each function below is one form the postfix loop used to hold inline.
+   The bodies are the original blocks (moved, not rewritten): same node
+   construction order, same diagnostics, same positions. */
+
+static int pf_dollar(struct Expr *self, int n)
+{
+    int dl = self->lex->tokline;
+    int dc = self->lex->tokstart - self->lex->lstart + 1;
+    const char *mname;
+    int mvi, mv, mas;
+    if (!(self->mat_state & (1L << 62)))
+        return tool::diag::ct_sem_error(dl, dc,
+            "'$name' is only allowed in a statement expression (PH-76)",
+            self->sup->mem->path);
+    if (n < 0 || (self->arena->nodes[n].kind != N_CALL
+                  && self->arena->nodes[n].kind != N_MCALL))
+        return tool::diag::ct_sem_error(dl, dc,
+            "'$name' must follow a method call (PH-76)",
+            self->sup->mem->path);
+    if (self->arena->nodes[n].kind == N_MCALL
+        && (self->arena->nodes[n].aux == 5 || self->arena->nodes[n].aux == 6))
+        return tool::diag::ct_sem_error(dl, dc,
+            "'$name' does not support type-host / .m.ct recipes in v1 (PH-76)",
+            self->sup->mem->path);
+    self->sup->lex_next();
+    if (self->lex->tok != T_ID)
+        return self->sup->fail("expected a variable name after '$'");
+    mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                         self->lex->tokstr.len);
+    if (!mname) return self->sup->fail("out of memory");
+    mvi = self->sym->find_var(mname);
+    if (mvi < 0)
+        return self->sup->fail("'$' target must be a declared variable");
+    if (self->sym->var_at(mvi)->autodrop || self->sym->var_at(mvi)->borrowed)
+        return tool::diag::ct_sem_error(dl, dc,
+            "own/borrow cannot be a '$' target (PH-76)",
+            self->sup->mem->path);
+    if (strncmp(self->sym->var_at(mvi)->type, "const ", 6) == 0)
+        return tool::diag::ct_sem_error(dl, dc,
+            "a const value cannot be a '$' target (PH-76)",
+            self->sup->mem->path);
+    {
+        const char *rty;
+        int mz = 0, mad = 0;
+        rty = self->static_ctype_text(n, &mad, 0);
+        /* A void hop has no value to assign; an unresolvable call
+           has no type to check either, so v1 refuses both at `$`
+           instead of emitting `x = ...void...` for the host cc. */
+        if (!rty || !rty[0])
+            return tool::diag::ct_sem_error(dl, dc,
+                "'$' needs a non-void result; this hop has none (PH-76)",
+                self->sup->mem->path);
+        /* S7 REQ-TYPE-1: a `$` target is an assignment, so the
+           compile default path judges it through the assignment
+           class gate; `--types` / `build` are unchanged. */
+        if ((self->types_mode && *self->types_mode)
+            || tool::diag::ct_type_class_assign()) {
+            self->chk_line = dl;
+            self->chk_col = dc;
+            self->chk_arg = 0;
+            if (self->chk_assignable(self->sym->var_at(mvi)->type, rty, 0, 8) != 0)
+                return -1;
+        }
+        (void)mz;
+        (void)mad;
+    }
+    mv = self->sup->new_node(N_VAR);
+    if (mv < 0) return -1;
+    self->arena->nodes[mv].text2 = runtime::text::ct_intern(mname);
+    if (!self->arena->nodes[mv].text2) return self->sup->fail("out of memory");
+    self->arena->nodes[mv].line = dl;
+    self->arena->nodes[mv].num = dc;
+    mas = self->sup->new_node(N_ASSIGN);
+    if (mas < 0) return -1;
+    self->arena->nodes[mas].a = mv;
+    self->arena->nodes[mas].b = n;
+    self->arena->nodes[mas].aux = 0;
+    self->arena->nodes[mas].line = dl;
+    self->arena->nodes[mas].num = dc;
+    {
+        long mh = self->mat_state & 0x1FFFFFL;
+        long mt = (self->mat_state >> 21) & 0x1FFFFFL;
+        if (mh == 0) {
+            self->mat_state = (self->mat_state & (1L << 62))
+                              | ((long)(mas + 1))
+                              | ((long)(mas + 1) << 21);
+        } else {
+            self->arena->nodes[(int)(mt - 1)].next = mas;
+            self->mat_state = (self->mat_state & (1L << 62))
+                              | mh | ((long)(mas + 1) << 21);
+        }
+    }
+    self->sup->lex_next();
+    return mv;
+}
+
+static int pf_subscript(struct Expr *self, int n)
+{
+    int m, idx;
+    const char *trname;
+    /* P-7.2: a slice is its own type, so `s[i]` / `s[lo..hi]` and
+       an array's `a[lo..hi]` are recognised before the container
+       sugar. A plain `a[i]` on an array keeps C's unchecked
+       subscript (phase79 E79-4). */
+    int svi = -1;
+    int s_slice = 0;
+    int s_array = 0;
+    if (n >= 0 && self->arena->nodes[n].kind == N_VAR) {
+        svi = self->sym->find_var(self->arena->nodes[n].text2);
+        if (svi >= 0) {
+            s_slice = self->sym->var_at(svi)->is_slice;
+            s_array = self->sym->var_at(svi)->is_array && !s_slice
+                      && !self->sym->var_at(svi)->is_fnparam;
+        }
+    }
+    if (s_slice || (s_array && slice_range_ahead(self->lex))) {
+        int bl = self->lex->tokline;
+        self->sup->note_slice();
+        int bc = self->lex->tokstart - self->lex->lstart + 1;
+        const char *selem;
+        int sc = s_slice ? self->sym->var_at(svi)->slice_const : 0;
+        int hi = -1;
+        selem = s_slice ? self->sym->var_at(svi)->slice_elem
+                        : self->sym->var_at(svi)->type;
+        self->sup->lex_next();          /* `[` */
+        idx = self->parse_expr();
+        if (idx < 0) return -1;
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("..")) {
+            self->sup->lex_next();
+            if (!(self->lex->tok == T_PUNCT
+                  && self->lex->tok_is("]"))) {
+                hi = self->parse_expr();
+                if (hi < 0) return -1;
+            }
+            if (self->sup->expect("]") != 0) return -1;
+            /* P-4.1/P-7.2: a statically known array length makes
+               an out-of-range construction a hard error. An
+               inferred `[]` length and a slice base are checked at
+               run time by `__ct_slice_range` instead. */
+            if (s_array) {
+                int an = slice_array_len(self->sym->var_at(svi)->dims);
+                if (an >= 0 && self->arena->nodes[idx].kind == N_NUM) {
+                    int lo = (int)self->arena->nodes[idx].num;
+                    int hv = (hi < 0) ? an
+                             : (self->arena->nodes[hi].kind == N_NUM
+                                ? (int)self->arena->nodes[hi].num : -1);
+                    if (hv >= 0 && (lo < 0 || hv < lo || hv > an)) {
+                        char semsg[MAX_TEXT + 96];
+                        snprintf(semsg, sizeof semsg,
+                                 "slice construction out of bounds: [%d,%d) for length %d",
+                                 lo, hv, an);
+                        return tool::diag::ct_sem_error(bl, bc, semsg,
+                                                        self->sup->mem->path);
+                    }
+                }
+            }
+            m = self->sup->new_node(N_SLICE_RANGE);
+            if (m < 0) return -1;
+            self->arena->nodes[m].text = runtime::text::ct_intern(selem);
+            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+            self->arena->nodes[m].text2 = runtime::text::ct_intern(self->sym->var_at(svi)->cname);
+            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+            self->arena->nodes[m].aux = s_array ? 1 : 2;
+            self->arena->nodes[m].a = n;
+            self->arena->nodes[m].b = idx;
+            self->arena->nodes[m].c = hi;
+            self->arena->nodes[m].line = bl;
+            self->arena->nodes[m].num = bc;
+            return m;
+        }
+        if (!s_slice)
+            return self->sup->fail("expected '..' in a subslice");
+        if (self->sup->expect("]") != 0) return -1;
+        m = self->sup->new_node(N_SLICE_INDEX);
+        if (m < 0) return -1;
+        if (sc) {
+                self->arena->nodes[m].text = runtime::text::ct_internf("const %s", selem);
+                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        }
+        else
+            self->arena->nodes[m].text = runtime::text::ct_intern(selem);
+            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        self->arena->nodes[m].aux = sc;
+        self->arena->nodes[m].a = n;
+        self->arena->nodes[m].b = idx;
+        self->arena->nodes[m].line = bl;
+        self->arena->nodes[m].num = bc;
+        return m;
+    }
+    /* Phase 31 O3: `v[i]` is `v.get(i)` and `m[k]` is `m.get(k)`.
+       The base's static type names the container instance, so the
+       node is built exactly as an inherent method call would be
+       (aux 9: value receiver, emitted with `&`). A base this pass
+       cannot pin keeps C's subscript meaning. */
+    const char *bty;
+    int bd = 0;
+    int known;
+    int sugar = 0;
+    bty = self->static_ctype_text(n, &bd, 0);
+    known = bty != 0;
+    /* PH-80: a built-in struct reached through a bare name can
+       still be spelled `String` / `Str` at this point (the
+       canonical `struct ` prefix is added by `parse_type` only
+       once the tag is known in this order). Normalise it so the
+       user-type subscript protocol below sees the struct. */
+    if (known && bd == 0 && strchr(bty, '*') == 0
+        && strncmp(bty, "struct ", 7) != 0
+        && self->sym->find_struct(bty) >= 0) {
+        bty = runtime::text::ct_internf("struct %s", bty);
+        if (!bty) return self->sup->fail("out of memory");
+    }
+    if (known && bd == 0 && strchr(bty, '*') == 0) {
+        if (strncmp(bty, "struct Vec_", 11) == 0
+            || strncmp(bty, "struct Map_", 11) == 0)
+            sugar = 1;
+    }
+    if (sugar) return pf_subscript_sugar(self, n, bty);
+    if (known && bd == 0 && strchr(bty, '*') != 0 && n >= 0
+        && self->arena->nodes[n].kind == N_MCALL
+        && self->arena->nodes[n].line > 0
+        && self->arena->nodes[n].num > 0
+        && (strcmp(self->arena->nodes[n].text2, "get") == 0
+            || strcmp(self->arena->nodes[n].text2, "at") == 0))
+        return pf_subscript_nested(self, n, bty);
+    if (known && bd == 0 && strchr(bty, '*') == 0
+        && self->sup->is_iface_type_text(bty, &trname))
+        return pf_subscript_iface(self, n, trname);
+    if (known && bd == 0 && strchr(bty, '*') == 0
+        && strncmp(bty, "struct ", 7) == 0
+        && strncmp(bty, "struct Vec_", 11) != 0
+        && strncmp(bty, "struct Map_", 11) != 0)
+        return pf_subscript_struct(self, n, bty);
+    /* V29-4: `v[3]` / `m["key"]` would be emitted as a subscript of
+       a C struct; refuse before the `[` is consumed so the error
+       carries its position. */
+    if (self->container_index_check(n) != 0) return -1;
+    self->sup->lex_next();
+    idx = self->parse_expr();
+    if (idx < 0) return -1;
+    if (self->sup->expect("]") != 0) return -1;
+    m = self->sup->new_node(N_INDEX);
+    if (m < 0) return -1;
+    self->arena->nodes[m].a = n;
+    self->arena->nodes[m].b = idx;
+    return m;
+}
+
+static int pf_subscript_sugar(struct Expr *self, int n, const char *bty)
+{
+    int m, idx;
+    int rt, rd2;
+    int bl = self->lex->tokline;
+    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    self->sup->lex_next();
+    idx = self->parse_expr();
+    if (idx < 0) return -1;
+    if (self->sup->expect("]") != 0) return -1;
+    m = self->sup->new_node(N_MCALL);
+    if (m < 0) return -1;
+    self->arena->nodes[m].aux = 9;
+    /* L31-3/4: a write form points at the subscript itself */
+    self->arena->nodes[m].line = bl;
+    self->arena->nodes[m].num = bc;
+    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
+    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
+    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+    self->arena->nodes[m].a = n;
+    self->arena->nodes[m].b = idx;
+    /* A call receiver is an rvalue: the emitter names it in a
+       temporary before taking its address. The result type is
+       read here, while local names still resolve (`fp()`), and
+       left on the call node for that materialisation. */
+    rt = n;
+    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
+                       || self->arena->nodes[rt].kind == N_ARROW))
+        rt = self->arena->nodes[rt].a;
+    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
+        && !self->arena->nodes[rt].text[0]) {
+        const char *rty;
+        rd2 = 0;
+        rty = self->static_ctype_text(rt, &rd2, 0);
+        if (rty && rd2 == 0)
+            self->arena->nodes[rt].text = rty;
+        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
+    }
+    return m;
+}
+
+static int pf_subscript_nested(struct Expr *self, int n, const char *bty)
+{
+    int m, idx;
+    const char *pty;
+    size_t pl;
+    int star, pointee_map, recv_map, bl, bc, d;
+    star = 0;
+    pl = strlen(bty);
+    while (pl > 0 && bty[pl - 1] == ' ') pl--;
+    if (pl > 0 && bty[pl - 1] == '*') {
+        star = 1;
+        pl--;
+    }
+    while (pl > 0 && bty[pl - 1] == ' ') pl--;
+    pty = runtime::text::ct_intern_len(bty, (int)pl);
+    if (!pty) return self->sup->fail("out of memory");
+    pointee_map = strncmp(pty, "struct Map_", 11) == 0 ? 1 : 0;
+    recv_map = strncmp(self->arena->nodes[n].text, "struct Map_", 11) == 0
+               || strncmp(self->arena->nodes[n].text, "Map_", 4) == 0;
+    if (star && strchr(pty, '*') == 0
+        && (pointee_map || strncmp(pty, "struct Vec_", 11) == 0)) {
+        bl = self->lex->tokline;
+        bc = self->lex->tokstart - self->lex->lstart + 1;
+        self->sup->lex_next();
+        idx = self->parse_expr();
+        if (idx < 0) return -1;
+        if (self->sup->expect("]") != 0) return -1;
+        d = self->sup->new_node(N_DEREF);
+        if (d < 0) return -1;
+        self->arena->nodes[d].a = n;
+        /* A Map receiver creates the missing entry so the
+           outer call (read `at` / write `put`) has a live
+           handle; a Vec receiver keeps `get`, whose
+           out-of-range answer is the zero handle the rest of
+           the chain reads (E31-24). The outer call itself is
+           `at` only for a Map pointee: `Vec::at` answers a
+           slot pointer, but a subscript names the value, and
+           Map's `get` pointer is the read shape the sugar has
+           always had. */
+        if (recv_map) {
+                self->arena->nodes[n].text2 = runtime::text::ct_internf("at");
+                if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        }
+        m = self->sup->new_node(N_MCALL);
+        if (m < 0) return -1;
+        self->arena->nodes[m].aux = 9;
+        self->arena->nodes[m].line = bl;
+        self->arena->nodes[m].num = bc;
+        self->arena->nodes[m].text = runtime::text::ct_intern(pty);
+        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        self->arena->nodes[m].text2 = runtime::text::ct_intern(pointee_map ? "at" : "get");
+        if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[m].a = d;
+        self->arena->nodes[m].b = idx;
+        return m;
+    }
+    return n;
+}
+
+static int pf_subscript_iface(struct Expr *self, int n, const char *trname)
+{
+    int m, idx;
+    int bl = self->lex->tokline;
+    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    int rd3 = 0;
+    int wop = 0;
+    self->sup->lex_next();
+    idx = self->parse_expr();
+    if (idx < 0) return -1;
+    if (self->sup->expect("]") != 0) return -1;
+    /* D-034 D4 / D5 (stage two): the write family is the
+       statement `=`. A plain `=` is deferred: the statement
+       layer probes the trait's indexed `set` and owns the
+       wording (D034-8 / the set variant of D034-2), so a read
+       protocol miss never wins over the write protocol. A
+       compound / `++` / `--` write is still the L52-6 refusal
+       (only `=` has a `set` spelling), raised at the ordinary
+       write check point. `&o[k]` keeps L52-7 through
+       `container_addr_check`. */
+    wop = self->lex->tok == T_PUNCT
+          && (self->lex->tok_is("=")
+              || self->lex->tok_is("+=")
+              || self->lex->tok_is("-=")
+              || self->lex->tok_is("*=")
+              || self->lex->tok_is("/=")
+              || self->lex->tok_is("%=")
+              || self->lex->tok_is("&=")
+              || self->lex->tok_is("|=")
+              || self->lex->tok_is("^=")
+              || self->lex->tok_is("<<=")
+              || self->lex->tok_is(">>=")
+              || self->lex->tok_is("++")
+              || self->lex->tok_is("--"));
+    m = self->sup->new_node(N_MCALL);
+    if (m < 0) return -1;
+    self->arena->nodes[m].aux = 3;
+    self->arena->nodes[m].line = bl;
+    self->arena->nodes[m].num = bc;
+    self->arena->nodes[m].text = runtime::text::ct_intern(trname);
+    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
+    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+    self->arena->nodes[m].a = n;
+    self->arena->nodes[m].b = idx;
+    if (!wop
+        && self->iface_index_method(trname, "get", 1, idx, bl,
+                                    bc, 0, m) != 0)
+        return -1;
+    /* A call receiver is an rvalue: the emitter names it in a
+       temporary before taking its address, which is why the
+       result type is read here, while locals still resolve. */
+    {
+        int rt3 = n;
+        while (rt3 >= 0 && (self->arena->nodes[rt3].kind == N_MEMBER
+                            || self->arena->nodes[rt3].kind == N_ARROW))
+            rt3 = self->arena->nodes[rt3].a;
+        if (rt3 >= 0 && self->arena->nodes[rt3].kind == N_CALL
+            && !self->arena->nodes[rt3].text[0]) {
+            const char *rty3 = self->static_ctype_text(rt3, &rd3, 0);
+            if (rty3 && rd3 == 0)
+                self->arena->nodes[rt3].text = rty3;
+            if (!self->arena->nodes[rt3].text)
+                return self->sup->fail("out of memory");
+        }
+    }
+    return m;
+}
+
+static int pf_subscript_struct(struct Expr *self, int n, const char *bty)
+{
+    int m, idx;
+    int bl = self->lex->tokline;
+    int bc = self->lex->tokstart - self->lex->lstart + 1;
+    int gm, rt, rd2;
+    self->sup->lex_next();
+    idx = self->parse_expr();
+    if (idx < 0) return -1;
+    if (self->sup->expect("]") != 0) return -1;
+    /* LANG-31 / D-031: a single string-literal key naming a
+       field of a non-pointer user struct value folds to the
+       same field access as `p.x`. A write or increment
+       target stays with the D-028 write path (the fold is a
+       read form only), so this check runs before the sugar
+       node is built. */
+    {
+        int wop = self->lex->tok == T_PUNCT
+                  && (self->lex->tok_is("=")
+                      || self->lex->tok_is("+=")
+                      || self->lex->tok_is("-=")
+                      || self->lex->tok_is("*=")
+                      || self->lex->tok_is("/=")
+                      || self->lex->tok_is("%=")
+                      || self->lex->tok_is("&=")
+                      || self->lex->tok_is("|=")
+                      || self->lex->tok_is("^=")
+                      || self->lex->tok_is("<<=")
+                      || self->lex->tok_is(">>=")
+                      || self->lex->tok_is("++")
+                      || self->lex->tok_is("--"));
+        m = self->const_key_fold(bty, n, idx, bl, bc, wop);
+        if (m < 0) return -1;
+        if (m > 0) {
+            return m;
+        }
+    }
+    m = self->sup->new_node(N_MCALL);
+    if (m < 0) return -1;
+    self->arena->nodes[m].aux = 9;
+    self->arena->nodes[m].line = bl;
+    self->arena->nodes[m].num = bc;
+    self->arena->nodes[m].text = runtime::text::ct_intern(bty);
+    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    self->arena->nodes[m].text2 = runtime::text::ct_internf("get");
+    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+    self->arena->nodes[m].a = n;
+    self->arena->nodes[m].b = idx;
+    /* D-028: select by the key's static type and record the
+       C-symbol suffix on this node (empty for a unique name).
+       A `]` followed by a plain `=` means the statement write
+       path owns the resolution, so a read-side miss defers to
+       it instead of rejecting a legal `x[k] = v`. */
+    {
+        int def = (self->lex->tok == T_PUNCT && self->lex->tok_is("="));
+        gm = self->custom_index_method(bty, "get", 1, bl, bc, 0,
+                                       idx, m, def);
+        if (gm < 0 && gm != -2) return -1;
+    }
+    rt = n;
+    while (rt >= 0 && (self->arena->nodes[rt].kind == N_MEMBER
+                       || self->arena->nodes[rt].kind == N_ARROW))
+        rt = self->arena->nodes[rt].a;
+    if (rt >= 0 && self->arena->nodes[rt].kind == N_CALL
+        && !self->arena->nodes[rt].text[0]) {
+        const char *rty;
+        rd2 = 0;
+        rty = self->static_ctype_text(rt, &rd2, 0);
+        if (rty && rd2 == 0)
+            self->arena->nodes[rt].text = rty;
+        if (!self->arena->nodes[rt].text) return self->sup->fail("out of memory");
+    }
+    return m;
+}
+
+static int pf_member(struct Expr *self, int n)
+{
+    const char *fname;
+    int mline, mcol, m;
+    int arrow;
+    arrow = (self->lex->tok_first() == '-') ? 1 : 0;
+    /* Phase 30: `.name` is the receiver sugar, so a pointer or a
+       left-value value receiver goes through `->` (the promoted
+       variable is a pointer in both cases). */
+    if (!arrow) {
+        if (self->arena->nodes[n].kind == N_INTO_SELF
+            && self->arena->nodes[n].aux == 1) {
+            int ow = self->arena->nodes[n].num;
+            if (ow >= 0 && self->arena->nodes[ow].aux != 3) arrow = 1;
+        } else if (self->arena->nodes[n].kind == N_INTO
+                   && self->arena->nodes[n].aux == 1) {
+            /* §2.8: a pointer receiver keeps its `->` spelling
+               after the block (`f(...) into { … }.close()`). */
+            arrow = 1;
+        }
+    }
+    self->sup->lex_next();
+    if (self->lex->tok != T_ID) return self->sup->fail("expected a field or method name");
+    /* S1a-0 C2p-7: the member name is a pool text, so a 2000-byte
+       field name reaches the symbol lookup and the emitted
+       access whole (the old `tok_copy` into a 160-byte row cut it). */
+    fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                         self->lex->tokstr.len);
+    if (!fname) return self->sup->fail("out of memory");
+    mline = self->lex->tokline;
+    mcol = self->lex->tokstart - self->lex->lstart + 1;
+    self->sup->lex_next();
+    /* LANG-26: `x.as<T>()` is the explicit wide conversion. The
+       type argument is the target the lookup must answer; the
+       call takes no arguments. `as` only, no other method name
+       changes meaning. */
+    if ((strcmp(fname, "as") == 0 || strcmp(fname, "to") == 0)
+        && self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        const char *targ;
+        self->sup->lex_next();
+        if (self->parse_type_text(&targ) != 0) return -1;
+        if (self->sup->expect(">") != 0) return -1;
+        if (self->sup->expect("(") != 0) return -1;
+        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(")")))
+            return self->sup->fail("a conversion call takes no arguments");
+        self->sup->lex_next();
+        if (strcmp(fname, "to") == 0)
+            m = bind_conv_explicit_to(self, n, targ, mline, mcol);
+        else
+            m = bind_conv_explicit(self, n, targ, mline, mcol);
+        if (m < 0) return -1;
+        return m;
+    }
+    if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+        return pf_member_call(self, n, fname, mline, mcol, arrow);
+    return pf_member_field(self, n, fname, arrow, mline, mcol);
+}
+
+static int pf_member_call(struct Expr *self, int n, const char *fname,
+                          int mline, int mcol, int arrow)
+{
+    int args, m;
+    const char *rtype;
+    const char *ibase;
+
+    /* LANG-32 R2: 1 when this call's literal receiver was
+       materialised as a `Str` view by the fallback below. */
+    int r2str;
+    /* P-7.2: `s.get(i)` is the slice's soft access (out of
+       range answers 0) and is resolved before trait-method
+       dispatch; a slice has no vtable. */
+    if (!arrow && strcmp(fname, "get") == 0
+        && n >= 0 && self->arena->nodes[n].kind == N_VAR) {
+        int gvi = self->sym->find_var(self->arena->nodes[n].text2);
+        if (gvi >= 0 && self->sym->var_at(gvi)->is_slice) {
+            const char *gelem;
+            self->sup->note_slice();
+            args = self->parse_args();
+            if (args < 0) return -1;
+            if (arg_count(self->arena, args) != 1)
+                return self->sup->fail("slice get() takes exactly one index");
+            m = self->sup->new_node(N_SLICE_GET);
+            if (m < 0) return -1;
+            gelem = self->sym->var_at(gvi)->slice_elem;
+            if (self->sym->var_at(gvi)->slice_const) {
+                    self->arena->nodes[m].text = runtime::text::ct_internf("const %s", gelem);
+                    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+            }
+            else
+                self->arena->nodes[m].text = runtime::text::ct_intern(gelem);
+                if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+            self->arena->nodes[m].aux = self->sym->var_at(gvi)->slice_const;
+            self->arena->nodes[m].a = n;
+            self->arena->nodes[m].b = args;
+            self->arena->nodes[m].line = mline;
+            self->arena->nodes[m].num = mcol;
+            return m;
+        }
+    }
+    /* PH-53 L53-7: a method call whose receiver is an optional
+       chain is not supported (evaluation count undefined). */
+    if (self->arena->nodes[n].kind == N_OPT)
+        return tool::diag::ct_sem_error(mline, mcol,
+            "optional method calls are not supported; assign the receiver to a variable first",
+            self->sup->mem->path);
+    args = self->parse_args();
+    if (args < 0) return -1;
+    /* LANG-37 S0: `.format()` is the one template entry. A
+       plain string literal receiver (with or without braces)
+       expands here into a `String` value; `print` / `println`
+       are plain pass-through and never enter this path. Extra
+       arguments are refused: `format` takes none. */
+    if (!arrow && r2_plain_literal(self, n)
+        && strcmp(fname, "format") == 0) {
+        int tn;
+        int tline = self->arena->nodes[n].line;
+        int tcol = self->arena->nodes[n].attr > 0
+                   ? self->arena->nodes[n].attr : mcol;
+        if (args != 0) {
+            tool::diag::ct_sem_error(tline, tcol,
+                "format() takes no arguments; move the value into a '{...}' placeholder",
+                self->sup->mem->path);
+            return -1;
+        }
+        /* The sink allocates a `String` and the appends grow
+           it, so both the `Str` view and the owning `String`
+           layer must be loaded. */
+        if (self->sym->find_struct("Str") < 0
+            || self->sym->find_struct("String") < 0) {
+            tool::diag::ct_sem_error(tline, tcol,
+                "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
+                self->sup->mem->path);
+            return -1;
+        }
+        tn = self->sup->new_node(N_BLOCK);
+        if (tn < 0) return -1;
+        self->arena->nodes[tn].a = n;
+        self->arena->nodes[tn].aux = 1;
+        self->arena->nodes[tn].text2 = runtime::text::ct_intern(fname);
+        if (!self->arena->nodes[tn].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[tn].text4 = runtime::text::ct_intern("__ct_template_format");
+        if (!self->arena->nodes[tn].text4) return self->sup->fail("out of memory");
+        self->arena->nodes[tn].line = tline;
+        self->arena->nodes[tn].num = tcol;
+        n = self->template_expand(tn);
+        if (n < 0) return -1;
+    return n;
+    }
+    /* LANG-32 R2 (D-035 D1.2/D1.3): a plain string literal in
+       receiver position is materialised as a compile-time `Str`
+       view (`N_STR aux = 2`, the representation `lit_coerce`
+       already owns) -- but only when no visible `char *` host
+       declares the method. `char *` keeps priority everywhere
+       D-036 binds one, so the NUL-terminated byte count of
+       `"a\0b".print()` does not move. */
+    r2str = 0;
+    if (!arrow && r2_plain_literal(self, n)
+        && !r2_charptr_candidate(self, fname)
+        && self->sym->find_struct("Str") >= 0) {
+        if (self->lit_coerce("Str", n) != 0) return -1;
+        r2str = 1;
+        /* D-035 D1.2: `Str` is available but declares no such
+           method, and the literal has no `char *` host either
+           -- name the bind-first fix instead of the generic
+           miss. `Str` is a struct, so its methods are
+           inherent. */
+        if (self->inst_inherent_method("struct Str", fname) < 0) {
+            tool::diag::ct_sem_error(self->arena->nodes[n].line,
+                self->arena->nodes[n].attr > 0
+                    ? self->arena->nodes[n].attr : mcol,
+                tool::sh::ct_scratch_fmt(
+                    "no method '%s' on a string literal: not a 'Str' method and no visible 'char *' binding; bind the literal to 'char *' or 'Str' first",
+                    fname),
+                self->sup->mem->path);
+            return -1;
+        }
+    }
+    m = self->sup->new_node(N_MCALL);
+    if (m < 0) return -1;
+    self->arena->nodes[m].a = n;
+    self->arena->nodes[m].b = (args == 0) ? -1 : args;
+    self->arena->nodes[m].aux = arrow ? 2 : 1;
+    self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
+    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+    /* resolve the trait now: locals are out of scope by the time
+       the emitter runs. Inside a trait's default body the
+       adopting struct is unknown, so a call on `self` names the
+       enclosing trait directly. */
+    if (self->sym->trait_default[0]
+        && self->arena->nodes[n].kind == N_VAR
+        && strcmp(self->arena->nodes[n].text2, "self") == 0) {
+        /* a forward sibling call (`a` calling a later `b`) is
+           legal, so the trait name is recorded without looking
+           the method up; the cycle check runs after the whole
+           trait has been parsed. */
+        self->arena->nodes[m].text = runtime::text::ct_intern(self->sym->trait_default);
+        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    } else if (self->sup->expr_type_text(n, &rtype) == 0) {
+        size_t il;
+        int piface = 0;
+        int inm = -1;
+        /* a pointer to an interface value dispatches through
+           `->vt` instead of `.vt` */
+        il = strlen(rtype);
+        while (il > 0 && (rtype[il - 1] == ' ' || rtype[il - 1] == '*')) {
+            if (rtype[il - 1] == '*') piface = 1;
+            il--;
+        }
+        ibase = runtime::text::ct_intern_len(rtype, (int)il);
+        if (!ibase) return self->sup->fail("out of memory");
+        /* LANG-32 R2 (D-035 D1.3): the literal's inferred type
+           is the bare `Str`, while an inherent lookup keys off
+           the `struct Str` spelling the declarations use. The
+           coercion above already proved the struct exists. */
+        if (r2str) {
+            ibase = runtime::text::ct_intern("struct Str");
+            if (!ibase) return self->sup->fail("out of memory");
+        }
+    if (self->in_generic_ntparam > 0 && self->in_generic_tparam[0]
+        && self->in_generic_bound[0]
+        && strcmp(ibase, self->in_generic_tparam[0]) == 0) {
+        if (pf_call_generic(self, m, fname, &args, mline, mcol,
+                            arrow) != 0)
+            return -1;
+    } else if ((inm = self->inst_inherent_method(ibase, fname)) == -2) {
+        return tool::diag::ct_sem_error(mline, mcol,
+            "method is private to its unit", self->sup->mem->path);
+    } else if (inm >= 0) {
+        if (pf_call_inherent(self, n, m, fname, &args, ibase, inm,
+                             piface, mline, mcol, arrow) != 0)
+            return -1;
+    } else {
+        if (pf_call_trait(self, m, fname, rtype, ibase, piface,
+                          mline, mcol, arrow) != 0)
+            return -1;
+    }
+    /* No trait answered: a function-pointer field called directly is the
+       callee itself, so `o.add(2, 3)` is a call through `o.add` -- the shape
+       `p(x)` takes, but with a member node as the callee (D-4). */
+    if (!self->arena->nodes[m].text[0] && self->fnptr_field(rtype, fname)) {
+        if (pf_call_fnptr(self, n, m, fname, args, mline, mcol,
+                          arrow) != 0)
+            return -1;
+    }
+    /* Still unresolved: the method may belong to a static type host
+       (`map ... for type char *`). Keep the call as an N_MCALL, record the
+       receiver's static type (locals are gone by emit time) and let the
+       emitter match it against the visible static maps. */
+    if (!self->arena->nodes[m].text[0]
+        && self->arena->nodes[m].kind == N_MCALL) {
+        if (pf_call_static(self, n, m, fname, args, rtype, mline, mcol) != 0)
+            return -1;
+    }
+    }
+    /* 19.1: a resolved trait method is compared against the call's
+       argument count. A static trait (a `.m.ct` recipe), a `map`
+       binding (the receiver's type stays in `text`) and a call
+       through a function-pointer field (`kind` became N_CALL) are
+       all unknown here and pass. `arity_check` only reports, so the
+       generated call is unchanged. */
+    if (self->arena->nodes[m].kind == N_MCALL
+        && self->arena->nodes[m].text[0]) {
+        int t = self->sym->find_trait(self->arena->nodes[m].text);
+        if (t >= 0) {
+            int mi;
+            for (mi = 0; mi < self->sym->traits[t].nm; mi++)
+                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) break;
+            /* LANG-32 S3 / D-035 D3.5: a dynamic variadic method's
+               tail is unchecked; D035-8 refuses a closure there,
+               D035-W1 announces the tail once per callee. A
+               `.m.ct` static recipe keeps its own L25 rules. */
+            if (mi < self->sym->traits[t].nm
+                && !self->sym->traits[t].is_static
+                && self->sym->traits[t].m[mi].variadic) {
+                int vgot = arg_count(self->arena, args)
+                           + self->closure_arg_count(args);
+                if (vgot > self->sym->traits[t].m[mi].nparams) {
+                    if (vararg_closure_tail(self, args,
+                            self->sym->traits[t].m[mi].nparams,
+                            mline, mcol) != 0)
+                        return -1;
+                    vararg_warn(self, fname);
+                }
+            }
+            /* a static recipe must still agree on the count: the
+               surplus is only legal when the recipe forwards it */
+            if (mi < self->sym->traits[t].nm
+                && self->map_arity(mline, mcol, self->arena->nodes[m].text,
+                                   fname, arg_count(self->arena, args)
+                                         + self->closure_arg_count(args)) != 0)
+                return -1;
+            /* SH-65/SH-67: refuse a closure on a struct/trait method
+               until the pair ABI is emitted; container `each` has
+               its own expansion and is exempt. */
+            {
+                int ca;
+                int pair_ok = (mi < self->sym->traits[t].nm
+                               && self->sym->traits[t].m[mi].nparams == 2
+                               && strstr(self->sym->traits[t].m[mi].type_at(1), "void *"));
+                for (ca = args; ca >= 0; ca = self->arena->nodes[ca].next) {
+                    int is_cl = 0, clnode = -1;
+                    if (self->arena->nodes[ca].kind == N_CLOSURE) {
+                        is_cl = 1;
+                        clnode = ca;
+                    } else if (self->arena->nodes[ca].kind == N_VAR) {
+                        int cv = self->sym->find_var(self->arena->nodes[ca].text2);
+                        if (cv >= 0 && self->sym->var_at(cv)->is_closure) is_cl = 1;
+                    }
+                    if (!is_cl) continue;
+                    if (clnode >= 0 && pair_ok
+                        && mi < self->sym->traits[t].nm) {
+                        if (closure_match(self,
+                                (int)self->arena->nodes[clnode].num,
+                                self->sym->traits[t].m[mi].type_at(0), 1, 1) != 0)
+                            return -1;
+                        continue;
+                    }
+                    if (!frontend::sym::ct_is_container_type(rtype))
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            "a closure cannot be passed to a method argument yet (SH-65); pass '(fn, env)' explicitly",
+                            self->sup->mem->path);
+                }
+            }
+            /* LANG-26 / D-020 §6.1: a trait method's convertible
+               `out` actual gets the same temporary + write-back. */
+            if (!self->sym->traits[t].is_static
+                && mi < self->sym->traits[t].nm
+                && self->closure_arg_count(args) == 0) {
+                int na = bind_outconv_rewrite(self, m, args, 1, t, mi,
+                                              "", mline, mcol);
+                if (na < 0) return -1;
+                args = na;
+                self->arena->nodes[m].b = (args == 0) ? -1 : args;
+            }
+            /* 19.2: the argument types against the resolved trait
+               method, same rules as a function call. LANG-40 runs
+               the view binding first so a `Str` formal accepts a
+               `String` place / string literal. */
+            if (!self->sym->traits[t].is_static
+                && mi < self->sym->traits[t].nm) {
+                if (args > 0) {
+                    int na = strview_rewrite(self, args, 1, t, mi,
+                                             mline, mcol);
+                    if (na < 0) return -1;
+                    args = na;
+                    self->arena->nodes[m].b = args;
+                }
+                if (self->argtype_check(mline, mcol, fname, args, -1, t, mi) != 0)
+                    return -1;
+            }
+            /* Phase 78 S2b: a trait method's ref/out actuals obey
+               the same place/owning rules as a free function. */
+            if (!self->sym->traits[t].is_static
+                && mi < self->sym->traits[t].nm) {
+                int ma = args;
+                int mai = 0;
+                while (ma > 0 && mai < self->sym->traits[t].m[mi].nparams) {
+                    if (check_refout_arg(self, ma,
+                            self->sym->traits[t].m[mi].ann_at(mai),
+                            self->sym->traits[t].m[mi].type_at(mai)) != 0)
+                        return -1;
+                    ma = self->arena->nodes[ma].next;
+                    mai++;
+                }
+            }
+        }
+    }
+    return m;
+}
+
+static int pf_call_generic(struct Expr *self, int m, const char *fname, int *args_in, int mline, int mcol, int arrow)
+{
+    int args = *args_in;
+    int bt, bmi = -1, bi2, bgot;
+    bt = self->sym->find_trait(self->in_generic_bound);
+    for (bi2 = 0; bt >= 0 && bi2 < self->sym->traits[bt].nm; bi2++)
+        if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0) {
+            bmi = bi2;
+            break;
+        }
+    if (bmi < 0)
+        return tool::diag::ct_sem_error(mline, mcol,
+            tool::sh::ct_scratch_fmt(
+                "trait '%s' has no method '%s'",
+                self->in_generic_bound, fname),
+            self->sup->mem->path);
+    bgot = arg_count(self->arena, args) + self->closure_arg_count(args);
+    /* LANG-32 S3 / D-035 D3.5: a bounded trait method
+       follows the dynamic-trait rule (`self` is also
+       the receiver here). */
+    if (self->sym->traits[bt].m[bmi].variadic
+        && bgot >= self->sym->traits[bt].m[bmi].nparams) {
+        if (bgot > self->sym->traits[bt].m[bmi].nparams) {
+            if (vararg_closure_tail(self, args,
+                    self->sym->traits[bt].m[bmi].nparams,
+                    mline, mcol) != 0)
+                return -1;
+            vararg_warn(self, fname);
+        }
+    } else if (self->arity_check(mline, mcol, fname, bgot,
+                          self->sym->traits[bt].m[bmi].nparams) != 0) {
+        return -1;
+    }
+    /* LANG-26 / D-020 §6.1: the constrained call is
+       a binding site too. */
+    if (self->closure_arg_count(args) == 0) {
+        int na = bind_outconv_rewrite(self, m, args, 1, bt, bmi,
+                                      "", mline, mcol);
+        if (na < 0) return -1;
+        args = na;
+        self->arena->nodes[m].b = (args == 0) ? -1 : args;
+    }
+    /* LANG-40: the bounded trait's named formals take
+       the same `String`/literal -> `Str` binding the
+       free call runs. */
+    if (args > 0) {
+        int na = strview_rewrite(self, args, 1, bt, bmi,
+                                 mline, mcol);
+        if (na < 0) return -1;
+        args = na;
+        self->arena->nodes[m].b = args;
+    }
+    if (self->argtype_check(mline, mcol, fname, args, -1, bt, bmi) != 0)
+        return -1;
+    /* Phase 78 S2b: the bound trait's annotations
+       decide the actuals on a constrained call too. */
+    {
+        int ba = args;
+        int bai = 0;
+        while (ba > 0 && bai < self->sym->traits[bt].m[bmi].nparams) {
+            if (check_refout_arg(self, ba,
+                    self->sym->traits[bt].m[bmi].ann_at(bai),
+                    self->sym->traits[bt].m[bmi].type_at(bai)) != 0)
+                return -1;
+            ba = self->arena->nodes[ba].next;
+            bai++;
+        }
+    }
+    self->arena->nodes[m].aux = arrow ? 8 : 7;
+    self->arena->nodes[m].text = runtime::text::ct_intern(self->in_generic_bound);
+    if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+    *args_in = args;
+    return 0;
+}
+
+static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, int *args_in, const char *ibase, int inm, int piface, int mline, int mcol, int arrow)
+{
+    int args = *args_in;
+                    /* PH-51 D51-1 (selection A / L51-1): a pointer
+                       receiver spelled with `.` would hand `S **` to
+                       the method (`S_f(&p)`; the generic instance hides
+                       it behind `void *self`). Require the arrow
+                       spelling; the `->` path itself is unchanged. */
+                    if (!arrow && piface) {
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            tool::sh::ct_scratch_fmt(
+                                "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
+                                fname, fname),
+                            self->sup->mem->path);
+                    }
+                    /* Phase 31 S23b (L31-22): the loop reads the very
+                       container the body would mutate. */
+                    if ((strcmp(fname, "clear") == 0
+                         || strcmp(fname, "remove") == 0
+                         || strcmp(fname, "set") == 0
+                         || strcmp(fname, "put") == 0
+                         || strcmp(fname, "push") == 0)
+                        && self->arena->nodes[n].kind == N_VAR
+                        && iter_hit(self, self->arena->nodes[n].text2))
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            "cannot mutate the container being iterated; take a copy or collect the indices first",
+                            self->sup->mem->path);
+    /* Phase 31 S23b (L31-23): the mutation moves the stored values, so
+       every view of this container taken earlier is stale from here. */
+    if ((strcmp(fname, "put") == 0
+         || strcmp(fname, "remove") == 0
+         || strcmp(fname, "clear") == 0
+         || strcmp(fname, "release") == 0)
+        && self->arena->nodes[n].kind == N_VAR)
+        view_mark(self, self->arena->nodes[n].text2);
+                    /* Phase 31 S23a (L31-13 / L31-14): a borrow carries
+                       no ownership, so releasing it would free storage
+                       the container still owns -- whether the view is
+                       the receiver itself (`g.get(0).release()`,
+                       `item.release()`) or a local bound earlier
+                       (`x = g.get(0); x.release();`). */
+                    if (strcmp(fname, "release") == 0
+                        && expr_borrow_root(self, n))
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            "cannot release a borrowed container view; call retain() first",
+                            self->sup->mem->path);
+                    /* P-5.3 (SH-117): a `ref` parameter is an alias,
+                       not an owner. The assignment site releases the
+                       old value, so an explicit release through the
+                       alias would free the caller's handle a second
+                       time. `out` may still release: the caller hands
+                       the old value over. */
+                    if ((strcmp(fname, "release") == 0
+                         || strcmp(fname, "drop") == 0)
+                        && self->arena->nodes[n].kind == N_VAR
+                        && self->arena->nodes[n].aux == 2)
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            "cannot release through a 'ref' parameter; the callee does not own the handle (assign a new value instead)",
+                            self->sup->mem->path);
+                    /* Phase 29: an inherent method of an instantiated
+                       struct dispatches statically. The receiver's
+                       concrete type is already in `ibase`, so the
+                       emitter spells `<Inst>_<method>` and never reads
+                       a vtable (D29: `impl` is a new branch, the trait
+                       vptr paths are unchanged). */
+                    int want = 0, pk;
+                    for (pk = self->arena->nodes[inm].a; pk > 0;
+                         pk = self->arena->nodes[pk].next)
+                        want++;
+                    /* LANG-32 S3 / D-035 D3.5: a variadic method's
+                       tail is exempt from the arity check (`got >=
+                       nparams`); the surplus is the caller's business,
+                       announced once per callee. A non-variadic
+                       method keeps its exact warning. */
+                    {
+                        int got = arg_count(self->arena, args)
+                                  + self->closure_arg_count(args);
+                        if (self->sym->meth_variadic(ibase, fname)
+                            && got >= want) {
+                            if (got > want) {
+                                if (vararg_closure_tail(self, args, want,
+                                                        mline, mcol) != 0)
+                                    return -1;
+                                vararg_warn(self, fname);
+                            }
+                        } else if (self->arity_check(mline, mcol, fname,
+                                                     got, want) != 0) {
+                            return -1;
+                        }
+                    }
+                    /* Phase 78 S2b: an inherent method carries its
+                       ref/out annotations on its N_PARAM chain. */
+                    {
+                        int pi = self->arena->nodes[inm].a;
+                        int pia = args;
+                        while (pi > 0 && pia > 0) {
+                            if (check_refout_arg(self, pia,
+                                    self->arena->nodes[pi].aux,
+                                    self->arena->nodes[pi].text) != 0)
+                                return -1;
+                            pi = self->arena->nodes[pi].next;
+                            pia = self->arena->nodes[pia].next;
+                        }
+                    }
+                    /* LANG-26 / D-020 §6.1: the same out write-back
+                       on an inherent method's call site. The formal
+                       chain is the method's own N_PARAM list and the
+                       result comes from the instance substitution. */
+                    {
+                        const char *retm =
+                            self->sup->ty->inst_method_ret_text(ibase, fname);
+                        /* LANG-41: a void method still has by-value
+                           owning formals, so the argument rewrite runs
+                           with an empty result spelling (it was skipped
+                           entirely before, leaving the temp unreleased). */
+                        {
+                            int na = bind_outconv_rewrite(self, m, args, 2,
+                                        self->arena->nodes[inm].a, -1,
+                                        retm ? retm : "", mline, mcol);
+                            if (na < 0) return -1;
+                            args = na;
+                            self->arena->nodes[m].b = (args == 0) ? -1 : args;
+                        }
+                    }
+                    /* Phase 32 S7 (L32-6): bind, substitute, judge.
+                       S7 REQ-TYPE-1 also enables it on the compile
+                       default path through the container class gate;
+                       `--types` / `build` keep the whole-B switch. */
+                    if ((self->types_mode && *self->types_mode)
+                        || tool::diag::ct_type_class_container()) {
+                        if (self->chk_mcall_args(ibase, fname, args) != 0)
+                            return -1;
+                    }
+                    /* L29-10 / L29-11: a container never stores an
+                       `own` / `borrow` value, nor another container. */
+                    if (frontend::sym::ct_is_container_type(ibase)
+                        && (strcmp(fname, "push") == 0
+                            || strcmp(fname, "set") == 0
+                            || strcmp(fname, "put") == 0)) {
+                        int ai, vi;
+                        for (ai = args; ai > 0; ai = self->arena->nodes[ai].next) {
+                            if (self->arena->nodes[ai].kind != N_VAR) continue;
+                            vi = self->sym->find_var(self->arena->nodes[ai].text2);
+                            if (vi < 0) continue;
+                            if (self->sym->var_at(vi)->autodrop
+                                || self->sym->var_at(vi)->borrowed)
+                                return tool::diag::ct_sem_error(mline, mcol,
+                                    "a container cannot hold an 'own' or 'borrow' value",
+                                    self->sup->mem->path);
+                        }
+                    }
+                    /* Phase 31 S2: an interface formal boxes its
+                       actual, exactly like a free-function call, so
+                       `v.push(circle)` stores the fat pointer. The
+                       bind is read from the instance, not from the
+                       template spelling (`T` / `V`). */
+                    {
+                        int pi = self->arena->nodes[inm].a;
+                        int ai = args, prev = -1, aidx = 0;
+                        while (pi >= 0 && ai > 0) {
+                            const char *fty;
+                            const char *ftr;
+                            int fip = 0;
+                            fty = self->inst_subst_type_text(ibase,
+                                                             self->arena->nodes[pi].text);
+                            if (fty) {
+                                /* LANG-22: the storing methods copy the
+                                   element into the container; a
+                                   non-immortal `Str` view there would
+                                   outlive its owner. `index_of`-style
+                                   readers take a `Str` too, so only the
+                                   writers are judged. */
+                                if ((strcmp(fname, "push") == 0
+                                     || strcmp(fname, "set") == 0
+                                     || strcmp(fname, "put") == 0)
+                                    && self->sup->str_store_warn(ai, fty,
+                                           (self->arg_base + aidx < self->argcap)
+                                               ? self->arg_line[self->arg_base + aidx] : mline,
+                                           (self->arg_base + aidx < self->argcap)
+                                               ? self->arg_col[self->arg_base + aidx] : mcol) != 0)
+                                    return -1;
+                                if (self->sup->iface_ref_type_text(fty, &ftr, &fip)) {
+                                    int boxed = self->sup->maybe_box(ai, ftr, fip);
+                                    if (boxed < 0) return -1;
+                                    if (boxed != ai) {
+                                        if (prev < 0) args = boxed;
+                                        else self->arena->nodes[prev].next = boxed;
+                                        self->arena->nodes[boxed].next =
+                                            self->arena->nodes[ai].next;
+                                        ai = boxed;
+                                    }
+                                }
+                            }
+                            prev = ai;
+                            ai = self->arena->nodes[ai].next;
+                            pi = self->arena->nodes[pi].next;
+                            aidx++;
+                        }
+                        self->arena->nodes[m].b = (args == 0) ? -1 : args;
+                    }
+                    self->arena->nodes[m].aux = arrow ? 10 : 9;
+                    self->arena->nodes[m].text = ibase;
+    *args_in = args;
+    return 0;
+}
+
+static int pf_call_trait(struct Expr *self, int m, const char *fname, const char *rtype, const char *ibase, int piface, int mline, int mcol, int arrow)
+{
+    const char *trname;
+    const char *trtext;
+    if (self->sup->is_iface_type_text(ibase, &trname)) {
+        int t = self->sym->find_trait(trname);
+        int mi, ok = 0;
+        if (t >= 0) {
+            for (mi = 0; mi < self->sym->traits[t].nm; mi++)
+                if (strcmp(self->sym->traits[t].m[mi].name, fname) == 0) ok = 1;
+        }
+        if (ok) {
+            self->arena->nodes[m].aux = piface ? 4 : 3;
+            self->arena->nodes[m].text = trname;
+            if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        }
+    } else if ((trtext = self->sym->method_trait_text(rtype, fname)) != 0) {
+        const char *tr2;
+        /* PH-51 D51-1: the same pointer-receiver defect on
+           the trait dispatch path; an interface pointer
+           ('.vt' dispatch) was handled above and keeps its
+           dot spelling. */
+        if (!arrow && piface) {
+            return tool::diag::ct_sem_error(mline, mcol,
+                tool::sh::ct_scratch_fmt(
+                    "'.' cannot call method '%s' through a pointer receiver; use '->%s()'",
+                    fname, fname),
+                self->sup->mem->path);
+        }
+        self->arena->nodes[m].text = trtext;
+        /* 19.3 (SH-46): a second trait of the same struct
+           declaring the method means the bare call keeps
+           the first match in `use` order silently (the spec
+           pins that resolution) -- name both in a warning.
+           A static type host and a `map` binding resolve
+           below, outside `method_trait`, so they never
+           reach this check. */
+        tr2 = self->sup->method_trait_amb_text(rtype, fname, trtext);
+        if (tr2 != 0) {
+            if (self->sup->amb_warn(mline, mcol, fname,
+                    tool::sh::ct_scratch_fmt(
+                        "declared by '%s' and '%s'; '%s' is used",
+                        trtext, tr2, trtext)) != 0)
+                return self->sup->fail("too many warnings");
+        }
+    }
+    return 0;
+}
+
+static int pf_call_fnptr(struct Expr *self, int n, int m, const char *fname, int args, int mline, int mcol, int arrow)
+{
+    int mf;
+    const char *fpt;
+    int fad = 0;
+    mf = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
+    if (mf < 0) return -1;
+    self->arena->nodes[mf].a = n;
+    self->arena->nodes[mf].text2 = runtime::text::ct_intern(fname);
+    if (!self->arena->nodes[mf].text2) return self->sup->fail("out of memory");
+    self->arena->nodes[m].kind = N_CALL;
+    self->arena->nodes[m].a = (args == 0) ? -1 : args;
+    self->arena->nodes[m].b = mf;
+    self->arena->nodes[m].aux = 2;
+    /* SH-115: the call is the member expression, so
+       the prototype comes from the field's type --
+       the residual path LANG-19 left open. */
+    fpt = (self->types_mode && *self->types_mode)
+          ? self->static_ctype_text(mf, &fad, 0)
+          : (const char *)0;
+    if (fpt && fad == 0
+        && self->chk_callptr_args(fpt, fname, args, mline, mcol) != 0)
+        return -1;
+    return 0;
+}
+
+static int pf_call_static(struct Expr *self, int n, int m, const char *fname, int args, const char *rtype, int mline, int mcol)
+{
+    const char *it;
+    if (!self->sup->is_iface_type_text(rtype, &it)) {
+        const char *rt2 = rtype;
+        if (self->arena->nodes[n].kind == N_VAR) {
+            int vi = self->sym->find_var(self->arena->nodes[n].text2);
+            if (vi >= 0 && self->sym->var_at(vi)->is_array) {
+                rt2 = runtime::text::ct_internf("%s *", rt2);
+                if (!rt2) return self->sup->fail("out of memory");
+            }
+        }
+        self->arena->nodes[m].aux = 6;
+        self->arena->nodes[m].text = rt2;
+        if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
+        /* P20-03: the emitter picks the map, so the
+           arity check beside the resolved-method path
+           never sees this call. Every visible binding
+           records the method it expands to, so the
+           count is still knowable here: one accepting
+           candidate is enough, and a call no candidate
+           accepts is reported in the same words as a
+           resolved method. The map table belongs to the
+           parser but the type object already points at
+           it, so this unit needs no new plumbing. */
+        {
+            struct MapTable *hm;
+            int hn, mi2, bi2, want = 0, seen = 0, afits = 0, fits = 0;
+            int pt = -1, pm = -1;
+            /* SH-60 / D-60-1: the receiver check
+               needs the selected method's `mut` flag.
+               As with the type comparison, only an
+               arity-fitting candidate can be selected;
+               one non-`mut` candidate keeps the call
+               quiet (the emitter may pick it). */
+            int mut_any = 0, mut_plain = 0;
+            int got2 = arg_count(self->arena, args)
+                       + self->closure_arg_count(args);
+            const char *rk;
+            const char *tk;
+            const char *tmsg = "";
+            int hb = 0;
+            hm = *self->sup->ty->maps;
+            hn = *self->sup->ty->nmaps;
+            /* the same host key the emitter and the
+               type pass compare with: `tnorm` only
+               drops qualifiers, so `unsigned` and
+               `unsigned int` would miss each other
+               here while the recipe still expands,
+               dropping a surplus actual in silence */
+            rk = frontend::type::type_key_text(rt2);
+            if (!rk) return self->sup->fail("out of memory");
+            /* D-036 D4.1: the same priority the
+               emitter applies. When the built-in
+               layer binds this host and method, its
+               candidate is the only one the pre-check
+               may judge (mut / closure / actual
+               types), or the package's copy would
+               produce a second verdict. */
+            for (mi2 = 0; mi2 < hn; mi2++) {
+                if (hm[mi2].is_binding) continue;
+                if (!hm[mi2].is_static
+                    || !hm[mi2].type_host
+                    || !hm[mi2].is_builtin) continue;
+                tk = frontend::type::type_key_text(
+                        hm[mi2].host_type);
+                if (!tk) return self->sup->fail("out of memory");
+                if (strcmp(tk, rk) != 0) continue;
+                for (bi2 = 0; bi2 < hm[mi2].nb; bi2++)
+                    if (strcmp(hm[mi2].b[bi2].method,
+                               fname) == 0) {
+                        hb = 1;
+                        break;
+                    }
+                if (hb) break;
+            }
+            for (mi2 = 0; mi2 < hn; mi2++) {
+                if (hm[mi2].is_binding) continue;
+                if (!hm[mi2].is_static
+                    || !hm[mi2].type_host) continue;
+                tk = frontend::type::type_key_text(hm[mi2].host_type);
+                if (!tk) return self->sup->fail("out of memory");
+                if (strcmp(tk, rk) != 0) continue;
+                if (hb && !hm[mi2].is_builtin) continue;
+                for (bi2 = 0; bi2 < hm[mi2].nb; bi2++) {
+                    int want2, tail2, tt, tm, arity_ok;
+                    if (strcmp(hm[mi2].b[bi2].method,
+                               fname) != 0) continue;
+                    /* D-036 D4.6: an unqualified call
+                       skips only the binding the
+                       built-in layer shadows; a
+                       package-only method on the same
+                       row stays selectable (D4.5). */
+                    if (hm[mi2].b[bi2].shadowed) continue;
+                    if (hm[mi2].is_builtin)
+                        self->sup->builtin_map_used = 1;
+                    /* a type-host binding names the
+                       receiver first */
+                    want2 = hm[mi2].b[bi2].nparams
+                            - hm[mi2].b[bi2].recv;
+                    /* a recipe that forwards a tail
+                       (`printf(fmt, ...)`) makes the
+                       count a lower bound; the map
+                       builder only accepts `...` when
+                       the binding declares it, so the
+                       recipe text is the marker */
+                    tail2 = strstr(hm[mi2].b[bi2].call,
+                                   "...") != 0;
+                    if (!seen) want = want2;
+                    seen = 1;
+                    /* 25.1: the signature is needed
+                       for the closure check even when
+                       the closure itself makes the
+                       count miss, so resolve it before
+                       the arity gate. Two packages may
+                       bind the same host and method with
+                       different signatures, so every
+                       arity-fitting candidate is asked;
+                       one accepting is enough. */
+                    tt = self->sym->find_trait(hm[mi2].trait);
+                    tm = -1;
+                    if (tt >= 0) {
+                        for (tm = 0; tm < self->sym->traits[tt].nm; tm++)
+                            if (strcmp(self->sym->traits[tt].m[tm].name,
+                                       fname) == 0) break;
+                        if (tm >= self->sym->traits[tt].nm) tm = -1;
+                    }
+                    if (tt >= 0 && tm >= 0 && pt < 0) {
+                        pt = tt;
+                        pm = tm;
+                    }
+                    arity_ok = tail2 ? got2 >= want2
+                                     : got2 == want2;
+                    if (!arity_ok) continue;
+                    afits = 1;
+                    if (tt >= 0 && tm >= 0) {
+                        if (self->sym->traits[tt].m[tm].is_mut)
+                            mut_any++;
+                        else mut_plain++;
+                    }
+                    if (tt < 0 || tm < 0) {
+                        fits = 1;
+                        continue;
+                    }
+                    if (!frontend::parse::argtype_mismatch_text(
+                            self, args, -1, tt, tm, &tmsg))
+                        fits = 1;
+                }
+            }
+            /* A closure in a non-pair position is
+               L25-1 whatever the count says: the
+               generic "fewer arguments" wording would
+               hide the real fault. */
+            if (seen && pt >= 0 && pm >= 0
+                && self->map_closure_check(mline, mcol, args,
+                                           pt, pm) != 0)
+                return -1;
+            if (seen && !afits) {
+                if (self->sup->arity_warn(mline, mcol, fname,
+                        tool::sh::ct_scratch_fmt(
+                            "takes %d argument(s), %d given",
+                            want, got2)) != 0)
+                    return self->sup->fail("too many warnings");
+            } else if (seen && afits && !fits) {
+                /* SH-60: every arity-fitting candidate
+                   disagreed with an actual, so this is
+                   a hard error -- see
+                   `argtype_check_static`. */
+                tool::diag::ct_sem_error(mline, mcol,
+                    tool::sh::ct_scratch_fmt(
+                        "type mismatch: '%s' %s", fname, tmsg),
+                    self->sup->mem->path);
+                return -1;
+            }
+            /* SH-60 / D-60-1: a method that writes
+               its receiver cannot target a literal or
+               a top-level const value. */
+            if (mut_any > 0 && mut_plain == 0
+                && self->recv_mut_check(n, rt2, 1,
+                                        mline, mcol, fname) != 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+static int pf_member_field(struct Expr *self, int n, const char *fname, int arrow, int mline, int mcol)
+{
+    int m;
+    if (self->into_member_check(n, fname, mline, mcol) != 0)
+        return -1;
+    /* LANG-5: a `.` field access on a call / custom-subscript
+       result used to be emitted verbatim (`Box_get(...).v`).
+       For a pointer or an interface answer that C is invalid,
+       so the host cc -- not ct -- rejected it, with no
+       `file:line:col` pointing at the source. The receiver's
+       static type is still resolvable here (locals are gone by
+       emit time), so refuse the two shapes the emitter cannot
+       spell. `self.n` is exempt: inside an inherent impl the
+       emitter already spells it `_self->n` (P34 S5a). A value
+       answer needs no temporary: `f().v` is valid C. */
+    /* REV F3: the same rule the template placeholder path
+       reuses, so both spellings answer with one diagnostic. */
+    if (!arrow
+        && member_recv_check(self, n, fname, mline, mcol) != 0)
+        return -1;
+    /* PH-80 (D-013 §2): the handle's `ptr` is the raw
+       implementation field. Reading it would bypass the
+       read-only `.data` view and `cstr()`, so only the built-in
+       layer may name it; every other unit gets a positioned
+       diagnostic instead of a silent escape hatch. SH-125 F2:
+       the string units are named by leaf, not by a path
+       prefix. */
+    if (strcmp(fname, "ptr") == 0
+        && !(self->sup->mem->in_layer_file("Str.h.ct")
+             || self->sup->mem->in_layer_file("String.h.ct")
+             || self->sup->mem->in_layer_file("U16Str.h.ct")
+             || self->sup->mem->in_layer_file("U16String.h.ct"))) {
+        const char *rty = "";
+        if (self->sup->expr_type_text(n, &rty) == 0) {
+            const char *rp = rty;
+            size_t rn;
+            char rb[64];
+            while (*rp == ' ' || *rp == '\t') rp++;
+            if (strncmp(rp, "struct ", 7) == 0) rp += 7;
+            rn = strlen(rp);
+            while (rn > 0 && (rp[rn - 1] == ' ' || rp[rn - 1] == '\t'))
+                rn--;
+            if (rn > 0 && rn < sizeof rb
+                && memchr(rp, '*', rn) == 0) {
+                memcpy(rb, rp, rn);
+                rb[rn] = 0;
+                if (strcmp(rb, "String") == 0 || strcmp(rb, "Str") == 0
+                    || strcmp(rb, "U16String") == 0
+                    || strcmp(rb, "U16Str") == 0)
+                    return tool::diag::ct_sem_error(mline, mcol,
+                        "'.ptr' is a raw implementation field; use s[i] / .data[i] or cstr()",
+                        self->sup->mem->path);
+            }
+        }
+    }
+    /* PH-80 (D-013 §2): `.data` is the read-only raw view, not
+       a field. Its static type is `const char *` (UTF-8) or
+       `const uint16_t *` (UTF-16); the emitter spells it as
+       the handle's `ptr`, so `String` / `Str` keep their
+       16-byte layout. It has no NUL guarantee and no implicit
+       `char *` conversion, so `cstr()` is the only C-boundary
+       exit: the value may only be indexed (`s.data[i]`), never
+       handed to a callee (`printf("%s", s.data)` is a hard
+       error). */
+    {
+        const char *dty = "";
+        const char *dbase;
+        const char *dp;
+        size_t dn;
+        if (strcmp(fname, "data") == 0
+            && self->sup->expr_type_text(n, &dty) == 0) {
+            dp = dty;
+            while (*dp == ' ' || *dp == '\t') dp++;
+            if (strncmp(dp, "struct ", 7) == 0) dp += 7;
+            dn = strlen(dp);
+            while (dn > 0 && (dp[dn - 1] == ' ' || dp[dn - 1] == '\t'))
+                dn--;
+            {
+                int aux = 0;
+                dbase = runtime::text::ct_intern_len(dp, (int)dn);
+                if (!dbase) return self->sup->fail("out of memory");
+                if (strchr(dbase, '*') == 0) {
+                    if (strcmp(dbase, "String") == 0
+                        || strcmp(dbase, "Str") == 0) aux = 9;
+                    else if (strcmp(dbase, "U16String") == 0
+                             || strcmp(dbase, "U16Str") == 0) aux = 11;
+                }
+                if (aux != 0) {
+                    if (!(self->lex->tok == T_PUNCT
+                          && self->lex->tok_is("[")))
+                        return tool::diag::ct_sem_error(mline, mcol,
+                            "'.data' is a read-only raw view without a NUL guarantee; index it byte by byte or use cstr() at the C boundary",
+                            self->sup->mem->path);
+                    m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
+                    if (m < 0) return -1;
+                    self->arena->nodes[m].aux = aux;
+                    self->arena->nodes[m].line = mline;
+                    self->arena->nodes[m].num = mcol;
+                    self->arena->nodes[m].text2 = runtime::text::ct_internf("ptr");
+                    if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+                    self->arena->nodes[m].a = n;
+                    self->arena->nodes[m].b = -1;
+                    return m;
+                }
+            }
+        }
+    }
+    {
+        int bm = self->Box_member_deref(n, arrow, fname, mline, mcol, &m);
+        if (bm < 0) return -1;
+        if (!bm) {
+            m = self->sup->new_node(arrow ? N_ARROW : N_MEMBER);
+            if (m < 0) return -1;
+            self->arena->nodes[m].a = n;
+            self->arena->nodes[m].text2 = runtime::text::ct_intern(fname);
+            if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
+        }
+    }
+    return m;
+}
+
+static int pf_callptr(struct Expr *self, int n)
+{
+    int m, args;
+    /* a call through a pointer expression: `(*p)(x)` (D-7). A plain
+       `name(...)` was already consumed by `parse_primary`. */
+    {
+        int pcl = self->lex->tokline;
+        int pcc = self->lex->tokstart - self->lex->lstart + 1;
+        args = self->parse_args();
+        if (args < 0) return -1;
+        m = self->sup->new_node(N_CALL);
+        if (m < 0) return -1;
+        self->arena->nodes[m].a = (args == 0) ? -1 : args;
+        self->arena->nodes[m].b = n;
+        self->arena->nodes[m].aux = 2;
+        /* SH-115: the callee is an expression, so its spelling
+           carries the prototype (`int (*)(int)`); judge the
+           actuals the same way a named call judges them. A callee
+           whose type the tables cannot pin stays silent. */
+        if (self->types_mode && *self->types_mode) {
+            const char *ppt;
+            const char *lbl;
+            int pad = 0;
+            int typed = 0;
+            ppt = self->static_ctype_text(n, &pad, 0);
+            if (ppt && pad == 0) {
+                typed = 1;
+            } else if (self->arena->nodes[n].kind == N_DEREF) {
+                /* `(*p)` where `p` already *is* the function
+                   pointer: dereferencing a function pointer
+                   yields the same function pointer, so its
+                   spelling is the one to judge. */
+                int dn = self->arena->nodes[n].a;
+                const char *dty;
+                int dad = 0;
+                dty = self->static_ctype_text(dn, &dad, 0);
+                if (dty && dad == 0 && strstr(dty, "(*")) {
+                    ppt = dty;
+                    typed = 1;
+                }
+            }
+            if (typed) {
+                lbl = "function pointer";
+                if (self->arena->nodes[n].kind == N_VAR)
+                    lbl = self->arena->nodes[n].text2;
+                else if (self->arena->nodes[n].kind == N_DEREF
+                         && self->arena->nodes[self->arena->nodes[n].a].kind
+                            == N_VAR)
+                    lbl = self->arena->nodes[self->arena->nodes[n].a].text2;
+                if (self->chk_callptr_args(ppt, lbl, args, pcl, pcc) != 0)
+                    return -1;
+            }
+        }
+    }
+    return m;
 }
 
 pub struct Expr *expr_get(void);
