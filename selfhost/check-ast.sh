@@ -7974,6 +7974,19 @@ else
 fi
 
 echo
+echo "== SH-126 B0 unit layout (declaration placement) =="
+# B0 moves the TIR/LIR object-model structs into `*Types.h.ct`. A re-inline
+# into the behaviour unit or a consumer import pointed back at the host would
+# compile and change no output, so `tools/unit_layout_check.py` re-derives the
+# placement from the tree; its selftest proves each violation turns it red.
+if python3 tools/unit_layout_check.py --check >"$work/unitlayout.out" 2>"$work/unitlayout.err" \
+   && python3 tools/unit_layout_check.py --selftest >"$work/unitlayout.st" 2>&1; then
+    ok "SH-126 declaration placement ($(grep -m1 'tir:' "$work/unitlayout.out"); $(grep -m1 'lir:' "$work/unitlayout.out"))"
+else
+    bad "SH-126 declaration placement" "$(cat "$work/unitlayout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a
