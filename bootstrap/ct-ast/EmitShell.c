@@ -851,15 +851,39 @@ int backend_emit_emit_Box_protos(struct backend_emit_Emitter * self, int u) {
     return 0;
 }
 int backend_emit_emit_adt_life_defs(struct backend_emit_Emitter * self, int u) {
+    int nrow = backend_lir_lmod_plan_row_count();
     int nr = backend_lir_lmod_spell_count();
+    int sr;
     int r;
     int j;
     int f;
-    for (r = 0; r < nr; r++) {
-        struct backend_lir_LSpellRow * d = backend_lir_lmod_spell_row(r);
-        if ((((!d) || (d->kind != LSP_ADTDEF)) || (d->unit != u))) {
+    for (sr = 0; sr < nrow; sr++) {
+        struct backend_lir_LSpellRow * d;
+        int adi;
+        int def = (-1);
+        if (backend_lir_lmod_plan_row_kind(sr) != LPS_ADTLIFE) {
             continue;
         }
+        if (backend_lir_lmod_plan_row_unit(sr) != u) {
+            continue;
+        }
+        adi = backend_lir_lmod_plan_row_node(sr);
+        for (r = 0; r < nr; r++) {
+            struct backend_lir_LSpellRow * c = backend_lir_lmod_spell_row(r);
+            if ((((!c) || (c->kind != LSP_ADTDEF)) || (c->unit != u))) {
+                continue;
+            }
+            if (c->node != adi) {
+                continue;
+            }
+            def = r;
+            break;
+        }
+        if (def < 0) {
+            return self->__backend_emit_emitops_vptr->fail(self, "cannot spell the ADT lifecycle");
+        }
+        d = backend_lir_lmod_spell_row(def);
+        r = def;
         if (d->a) {
             fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self)\n{\n", d->t1, d->t1, d->t1);
         }
