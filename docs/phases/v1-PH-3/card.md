@@ -11,6 +11,12 @@ version-minor: 3
 > **前置**：`v1-PH-2`（v1.2.0）收口并 tag；Q-7 ADR `D-033` accepted（`23eaab8d`）。
 > **Owner**：DEV 实施；ARCH 保持 ADR 解释；VERIFY 独立验证；REV 复核；EDITOR 签收。
 
+> **DEV 实施记录（2026-12-03）**：S1–S4 已落（`356071f6` / `c3b6f5ef` /
+> `f540c803` / `663230cf`，seed 各随片重建）；三条拼写路径零 `Symbols`
+> 读取（`backend/emit/**` `sym->` 380 → 367，−13 全部在 `write_abi_header`），
+> `emit_plan_only.py` 三段零命中且 `--selftest` 红；生成 C/map/model 与
+> baseline `c66e6c67` 逐字节不变。待 REV 复核。
+
 ## 0 卡片字段（冻结）
 
 | 项 | 值 |

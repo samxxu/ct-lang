@@ -484,10 +484,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 emitter 生成 C 名与类型文本时对符号表的直接读取（`sym->funcs[i].cname`、参数/返回类型文本、trait 方法返回类型等）改为消费 `LModulePlan` 的"拼写表"；`write_abi_header`、`emit_drop_defs`、map prologue 不再查 `Symbols`。 |
 | `why` | S8 已把"选择"（哪些导出、哪些 Drop、哪些 map）迁入 plan，"拼写"仍是最后一条 emitter→Symbols 依赖；它挡住 emitter 的独立复用与多后端演进，也让 S8 的"emitter 只消费 LModule"无法真正成立。无用户可见收益，属架构债。 |
 | `priority` | P3 |
-| `status` | `planned`（ADR [`D-033`](../decisions/D-033.md) 已于 2026-11-29 无条件签收（`23eaab8d`）；v1.3 已取消，实施切片 S1–S4 转 hotfix **v1.2.4**） |
+| `status` | `accepted`（DEV 2026-12-03 实施 S1–S4：`356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`，seed 各随片重建；三条路径零 `Symbols` 读取、生成 C 逐字节不变；待 REV 独立复核。ADR [`D-033`](../decisions/D-033.md) 2026-11-29 无条件签收（`23eaab8d`）；v1.3 已取消，切片转 hotfix **v1.2.5**） |
 | `owner` | ARCH（ADR `D-033` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REV（复核）；REQ（排期 + 验收） |
-| `last-touched` | 2026-12-02 |
-| `block` | 需新 ADR（拟 `D-033`）定义拼写表字段与不变量；ADR 由 ARCH 起草、EDITOR 签收，签收后 REQ 排期；实施排在 S8B-REM-1 R8（同属 `backend/emit`）之后，避免同文件集冲突；v1.3 取消后固定为 hotfix **v1.2.4** |
+| `last-touched` | 2026-12-03 |
+| `block` | 需新 ADR（拟 `D-033`）定义拼写表字段与不变量；ADR 由 ARCH 起草、EDITOR 签收，签收后 REQ 排期；实施排在 S8B-REM-1 R8（同属 `backend/emit`）之后，避免同文件集冲突；v1.3 取消后固定为 hotfix **v1.2.5** |
 
 > 现状与边界见 [S8 差异清单](../reviews/2026-11-27-s8-ir2-diff-list.md) §3d 第 1 条、§3f；
 > 立项不等于开工，开工前先出 ADR，不改 E-V3-9 已签的边界。
