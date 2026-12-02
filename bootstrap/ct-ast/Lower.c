@@ -477,6 +477,23 @@ static int lw_container_body(struct backend_lir_Lower *);
 static int lw_ret_unsafe_place(struct backend_lir_Lower *, int);
 static int lw_block_within(struct backend_lir_Lower *, int, int);
 static int lw_sb_release_stmt(struct backend_lir_Lower *, int, int, int);
+static int lw_stmt_decl(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_decls(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_expr(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_ret(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_if(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_while(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_for(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_loop(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_foreach(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_jump(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_delete(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_switch(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_case(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_do(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_match(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_goto(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
+static int lw_stmt_label(struct backend_lir_Lower *, struct backend_tir_ct_tstmt *, int, int, int *);
 static int lw_one_stmt(struct backend_lir_Lower *, int, int, int *);
 static int lw_match_bind_stmt(struct backend_lir_Lower *, const char *, const char *, const char *, int, const char *);
 static int lw_conds_put(char * *, int *, int *, const char *);
@@ -4127,7 +4144,6 @@ static int lw_hoist_for(struct backend_lir_Lower * w, int block, int teid, int t
 static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * out) {
     struct backend_tir_ct_tstmt * s;
     int sid;
-    int e;
     int blk;
     (*out) = 0;
     if (w->aborted) {
@@ -4151,1160 +4167,40 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
             (*out) = sid;
             return 0;
         case TS_DECL:
-{
-                struct backend_tir_ct_tvar * v;
-                const char * sp;
-                const char * init_text = 0;
-                if (((s->aux <= 0) || (s->aux > w->m->nvars))) {
-                    lw_abort(w, "L738");
-                    return 0;
-                }
-                v = (&w->m->vars[(s->aux - 1)]);
-                if (getenv("CT_LIR_DEBUG")) {
-                    fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n", (v->name ? v->name : ""), backend_tir_tmod_cspell(w->m, v->type), s->nkids);
-                }
-                if (v->is_ref) {
-                    lw_abort(w, "L740");
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_DECL, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].type = lw_type(w, v->type);
-                w->l->stmts[(sid - 1)].name = v->name;
-                w->l->stmts[(sid - 1)].dims = (v->dims ? v->dims : "");
-                w->l->stmts[(sid - 1)].spelling = v->spelling;
-                w->l->stmts[(sid - 1)].attr = v->attr;
-                w->l->stmts[(sid - 1)].aux = (v->is_static ? 1 : 0);
-                w->l->stmts[(sid - 1)].err_edge = (v->is_unused ? 1 : 0);
-                w->l->stmts[(sid - 1)].scope = s->scope;
-                if (s->nkids > 1) {
-                    lw_abort(w, "L746");
-                    return 0;
-                }
-                if (((s->nkids == 1) && (lw_hoist_for(w, block, s->kids[0], 1, 1) != 0))) {
-                    return 0;
-                }
-                if (s->nkids == 1) {
-                    struct backend_tir_ct_texpr * ct = (&w->m->exprs[(s->kids[0] - 1)]);
-                    if (ct->kind == TK_CLOSURE) {
-                        if (lw_closure_register(w, v->name, (int)(ct->num)) != 0) {
-                            lw_abort(w, "Lclosurebind");
-                            return 0;
-                        }
-                        w->l->stmts[(sid - 1)].kind = LS_CLOSURE_DECL;
-                        w->l->stmts[(sid - 1)].origin = (int)(ct->num);
-                        w->l->stmts[(sid - 1)].name = ct->text;
-                        (*out) = sid;
-                        return 0;
-                    }
-                }
-                sp = backend_tir_tmod_cspell(w->m, v->type);
-                if (((lw_value_autodrop_local(sp) && (!v->is_static)) && (!(v->dims && v->dims[0])))) {
-                    lw_abort(w, "Lvalueautodrop");
-                    return 0;
-                }
-                if (((((s->nkids == 1) && (!v->is_static)) && (!(v->dims && v->dims[0]))) && lw_owning_struct_place(w, sp, s->kids[0]))) {
-                    lw_abort(w, "Lstructalias");
-                    return 0;
-                }
-                if ((((lw_spelling_by_value(sp) && lw_spelling_glue(w, sp, 0)) && (strncmp(sp, "struct ", 7) != 0)) && (strncmp(sp, "union ", 6) != 0))) {
-                    lw_abort(w, "Lgluealias");
-                    return 0;
-                }
-                if (((lw_spelling_by_value(sp) && strstr(sp, "__")) && lw_type_needs_init(w, v->type))) {
-                    lw_abort(w, "Lglueinst");
-                    return 0;
-                }
-                if ((lw_spelling_by_value(sp) && lw_struct_has_vptr_array_field(w, sp))) {
-                    lw_abort(w, "Lgluearray");
-                    return 0;
-                }
-                if (((s->nkids == 1) && (!(v->dims && v->dims[0])))) {
-                    struct backend_tir_ct_texpr * ir = (&w->m->exprs[(s->kids[0] - 1)]);
-                    if ((((((ir->kind == TK_RAW) && ir->text) && (ir->text[0] == '{')) && lw_spelling_container(sp)) && lw_raw_has_place_item(ir->text))) {
-                        lw_abort(w, "Linitplace");
-                        return 0;
-                    }
-                    if ((((ir->kind == TK_RAW) && ir->text) && (ir->text[0] == '{'))) {
-                        init_text = lw_rewrite_struct_init(w, sp, ir->text, (int)(strlen(ir->text)));
-                        if ((!init_text)) {
-                            lw_abort(w, "Linitrewrite");
-                            return 0;
-                        }
-                    }
-                }
-                if ((sp && ((strncmp(sp, "struct ", 7) == 0) || (strncmp(sp, "union ", 6) == 0)))) {
-                    const char * tag = ((strncmp(sp, "struct ", 7) == 0) ? (sp + 7) : (sp + 6));
-                    if (strchr(tag, '*')) {
-                        if (s->nkids == 1) {
-                            struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
-                            if (((((it->kind == TK_CALL) || (it->kind == TK_INTRINSIC)) && it->text) && ((strcmp(it->text, "malloc") == 0) || (strcmp(it->text, "calloc") == 0)))) {
-                                char base[512];
-                                char stmts[8192];
-                                char recv[1024];
-                                int bl;
-                                int cs = 0;
-                                snprintf(base, sizeof(base), "%s", tag);
-                                bl = (int)(strlen(base));
-                                while (((bl > 0) && ((base[(bl - 1)] == '*') || (base[(bl - 1)] == ' ')))) {
-                                    bl--;
-                                }
-                                base[bl] = 0;
-                                snprintf(recv, sizeof(recv), "(*%s)", (v->name ? v->name : ""));
-                                if (lw_vptr_stmts(w, base, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) {
-                                    lw_abort(w, "L7552");
-                                    return 0;
-                                }
-                                if (((cs > 0) && (stmts[(cs - 1)] == '\n'))) {
-                                    cs--;
-                                }
-                                if (cs > 0) {
-                                    w->l->stmts[(sid - 1)].vptr = runtime_text_ct_intern_len(stmts, cs);
-                                    w->l->stmts[(sid - 1)].vptr_loop = 0;
-                                }
-                            }
-                        }
-                    }
-                    else {
-                        if (lw_type_needs_init(w, v->type)) {
-                            char items[4096];
-                            int iused = 0;
-                            int inject = 0;
-                            if ((v->dims && v->dims[0])) {
-                                char cnt[256];
-                                char stmts[4096];
-                                int ci = 0;
-                                int cn = 0;
-                                int cs = 0;
-                                int k;
-                                if (s->nkids != 0) {
-                                    lw_abort(w, "L7555");
-                                    return 0;
-                                }
-                                k = 0;
-                                while ((v->dims[k] && (v->dims[k] != '['))) {
-                                    k++;
-                                }
-                                if (v->dims[k] == '[') {
-                                    k++;
-                                }
-                                while (((v->dims[k] && (v->dims[k] != ']')) && (ci < ((int)(sizeof(cnt)) - 1)))) {
-                                    cnt[ci++] = v->dims[k++];
-                                }
-                                cnt[ci] = 0;
-                                if (ci == 0) {
-                                    lw_abort(w, "L7555");
-                                    return 0;
-                                }
-{
-                                    char recv[512];
-                                    snprintf(recv, sizeof(recv), "%s[__ct_i]", (v->name ? v->name : ""));
-                                    if (((lw_vptr_stmts(w, tag, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) || (cs == 0))) {
-                                        lw_abort(w, "L7556");
-                                        return 0;
-                                    }
-                                    if (((cs > 0) && (stmts[(cs - 1)] == '\n'))) {
-                                        cs--;
-                                    }
-                                }
-                                (void)(cn);
-                                w->l->stmts[(sid - 1)].count = runtime_text_ct_intern(cnt);
-                                w->l->stmts[(sid - 1)].vptr = runtime_text_ct_intern_len(stmts, cs);
-                                w->l->stmts[(sid - 1)].vptr_loop = 1;
-                                (*out) = sid;
-                                return 0;
-                            }
-                            if (lw_vptr_items(w, tag, "", items, (int)(sizeof(items)), (&iused), 0) != 0) {
-                                lw_abort(w, "L7553");
-                                return 0;
-                            }
-                            if (iused == 0) {
-                                inject = 0;
-                            }
-                            else {
-                                if (s->nkids == 0) {
-                                    inject = 1;
-                                }
-                                else {
-                                    struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
-                                    if (((((it->kind == TK_RAW) && it->text) && it->text[0]) && (it->text[(strlen(it->text) - 1)] == '}'))) {
-                                        inject = 1;
-                                    }
-                                }
-                            }
-                            if (inject) {
-                                char buf[8192];
-                                int m = 0;
-                                if (s->nkids == 0) {
-                                    m = snprintf(buf, sizeof(buf), "{ %s }", items);
-                                }
-                                else {
-                                    struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
-                                    const char * rt = (init_text ? init_text : it->text);
-                                    int n = ((int)(strlen(rt)) - 1);
-                                    int only_space = 1;
-                                    int q;
-                                    if ((((n < 0) || (n >= ((int)(sizeof(buf)) - 1))) || (((n + iused) + 4) >= (int)(sizeof(buf))))) {
-                                        lw_abort(w, "L7554");
-                                        return 0;
-                                    }
-                                    for (q = 1; q < n; q++) {
-                                        if (((((rt[q] != ' ') && (rt[q] != '\t')) && (rt[q] != '\n')) && (rt[q] != '\r'))) {
-                                            only_space = 0;
-                                        }
-                                    }
-                                    if (only_space) {
-                                        m = snprintf(buf, sizeof(buf), "{ %s }", items);
-                                    }
-                                    else {
-                                        memcpy(buf, rt, (size_t)(n));
-                                        m = n;
-                                        buf[m++] = ',';
-                                        buf[m++] = ' ';
-                                        memcpy((buf + m), items, (size_t)(iused));
-                                        m += iused;
-                                        buf[m++] = '}';
-                                        buf[m] = 0;
-                                    }
-                                }
-                                e = backend_lir_lmod_new_expr(w->l, LE_RAW, s->span.file, s->span.line, s->span.col);
-                                if (e <= 0) {
-                                    w->hard = 1;
-                                    return 0;
-                                }
-                                w->l->exprs[(e - 1)].text = runtime_text_ct_intern_len(buf, m);
-                                w->l->exprs[(e - 1)].type = lw_type(w, v->type);
-                                w->l->stmts[(sid - 1)].expr = e;
-                                (*out) = sid;
-                                return 0;
-                            }
-                        }
-                    }
-                }
-{
-                    int sk = lw_own_kind(w, sp);
-                    if (((sk && (!v->is_static)) && (!(v->dims && v->dims[0])))) {
-                        if (lw_sb_add(w, v->name, block, sk, lw_own_prefix(w, sp, sk), (v->is_borrow ? 0 : 1)) != 0) {
-                            w->hard = 1;
-                            return 0;
-                        }
-                        if (s->nkids == 0) {
-                            w->l->stmts[(sid - 1)].zero_init = 1;
-                        }
-                    }
-                }
-                if (s->nkids == 1) {
-                    if (init_text) {
-                        e = backend_lir_lmod_new_expr(w->l, LE_RAW, s->span.file, s->span.line, s->span.col);
-                        if (e <= 0) {
-                            w->hard = 1;
-                            return 0;
-                        }
-                        w->l->exprs[(e - 1)].text = init_text;
-                        w->l->exprs[(e - 1)].type = lw_type(w, v->type);
-                    }
-                    else {
-                        e = lw_expr(w, s->kids[0]);
-                        if (e <= 0) {
-                            return 0;
-                        }
-                    }
-                    w->l->stmts[(sid - 1)].expr = e;
-{
-                        int sk = lw_own_kind(w, sp);
-                        if (((((sk && (!v->is_static)) && (!v->is_borrow)) && (!(v->dims && v->dims[0]))) && lw_tir_is_place((&w->m->exprs[(s->kids[0] - 1)])))) {
-                            w->l->stmts[(sid - 1)].retain_rhs = 1;
-                            w->l->stmts[(sid - 1)].retain_pfx = lw_own_prefix(w, sp, sk);
-                        }
-                    }
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_decl(w, s, tsid, block, out);
         case TS_DECLS:
-{
-                int i;
-                sid = backend_lir_lmod_new_stmt(w->l, LS_DECLS, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                for (i = 0; i < s->nkids; i++) {
-                    int sub = 0;
-                    if (w->m->stmts[(s->kids[i] - 1)].kind != TS_DECL) {
-                        lw_abort(w, "L755");
-                        return 0;
-                    }
-                    if (lw_one_stmt(w, s->kids[i], block, (&sub)) != 0) {
-                        return 0;
-                    }
-                    if (((sub > 0) && (backend_lir_lmod_stmt_add_kid(w->l, sid, sub) != 0))) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_decls(w, s, tsid, block, out);
         case TS_EXPR:
-{
-                struct backend_tir_ct_texpr * t;
-                if (s->nkids != 1) {
-                    lw_abort(w, "L757");
-                    return 0;
-                }
-                t = (&w->m->exprs[(s->kids[0] - 1)]);
-                if (lw_hoist_for(w, block, ((t->kind == TK_ASSIGN) ? t->kids[1] : s->kids[0]), 1, 1) != 0) {
-                    return 0;
-                }
-                if (t->kind == TK_INTO_TARGET) {
-                    (*out) = 0;
-                    return 0;
-                }
-                if (t->kind == TK_ASSIGN) {
-                    int tracked = (-1);
-                    if (((t->op == 0) && (t->nkids >= 2))) {
-                        struct backend_tir_ct_texpr * alt = (&w->m->exprs[(t->kids[0] - 1)]);
-                        if ((((lw_tir_is_place(alt) && (alt->type > 0)) && (!lw_internal_name(alt->text))) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, alt->type), t->kids[1]))) {
-                            lw_abort(w, "Lstructalias");
-                            return 0;
-                        }
-                    }
-                    if (((t->op == 0) && (t->nkids >= 2))) {
-                        struct backend_tir_ct_texpr * lt = (&w->m->exprs[(t->kids[0] - 1)]);
-                        if (((lt->kind == TK_FIELD) && (lt->op != 2))) {
-                            const char * ltsp = backend_tir_tmod_cspell(w->m, lt->type);
-                            if (lw_own_kind(w, ltsp) != 0) {
-                                lw_abort(w, "Lownfield");
-                                return 0;
-                            }
-                        }
-                    }
-                    sid = backend_lir_lmod_new_stmt(w->l, LS_ASSIGN, s->span.file, s->span.line, s->span.col);
-                    if (sid <= 0) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].aux = t->op;
-                    if ((((t->op == 0) && (t->nkids >= 2)) && (lw_assign_brace(w, t->kids[0]) != 0))) {
-                        w->l->stmts[(sid - 1)].brace = 1;
-                    }
-                    if ((((t->op == 0) && (t->nkids >= 2)) && (w->m->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL))) {
-                        tracked = lw_sb_find(w, w->m->exprs[(t->kids[0] - 1)].text);
-                    }
-                    if ((((tracked >= 0) && (!s->is_borrow)) && w->sb_own[tracked])) {
-                        int stmp;
-                        int ta = w->m->exprs[(t->kids[0] - 1)].target_a;
-                        if (((ta <= 0) || (ta > w->m->nvars))) {
-                            lw_abort(w, "Lownrebind");
-                            return 0;
-                        }
-                        stmp = backend_lir_lmod_new_temp(w->l, LTK_SOLD, w->m->vars[(ta - 1)].type, block);
-                        if (stmp <= 0) {
-                            w->hard = 1;
-                            return 0;
-                        }
-                        w->l->stmts[(sid - 1)].sold_temp = stmp;
-                        w->l->stmts[(sid - 1)].value_type = backend_lir_lmod_cspell(w->l, lw_type(w, w->m->vars[(ta - 1)].type));
-                        w->l->stmts[(sid - 1)].retain_pfx = w->sb_prefix[tracked];
-                        if (lw_tir_is_place((&w->m->exprs[(t->kids[1] - 1)]))) {
-                            w->l->stmts[(sid - 1)].retain_rhs = 1;
-                        }
-                    }
-                    else {
-                        if (((tracked >= 0) && s->is_borrow)) {
-                            w->sb_own[tracked] = 0;
-                        }
-                    }
-                    e = lw_expr(w, t->kids[0]);
-                    if (e <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].expr = e;
-                    e = lw_expr(w, t->kids[1]);
-                    if (e <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].rhs = e;
-                }
-                else {
-                    sid = backend_lir_lmod_new_stmt(w->l, LS_EXPR, s->span.file, s->span.line, s->span.col);
-                    if (sid <= 0) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                    e = lw_expr(w, s->kids[0]);
-                    if (e <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].expr = e;
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_expr(w, s, tsid, block, out);
         case TS_RET:
-{
-                int ids[64];
-                int n = 0;
-                int bid = block;
-                struct backend_lir_ct_lblock * b = (&w->l->blocks[(bid - 1)]);
-                if (b->term != LT_NONE) {
-                    lw_abort(w, "L783");
-                    return 0;
-                }
-                if (s->nkids > 1) {
-                    lw_abort(w, "L784");
-                    return 0;
-                }
-                if (((s->nkids == 1) && (w->ret_type > 0))) {
-                    const char * rsp = backend_lir_lmod_cspell(w->l, w->ret_type);
-                    if (((lw_spelling_by_value(rsp) && lw_struct_has_owning_field(w, rsp)) && lw_ret_unsafe_place(w, s->kids[0]))) {
-                        lw_abort(w, "Lstructret");
-                        return 0;
-                    }
-                }
-                if (((s->nkids == 1) && (lw_hoist_for(w, block, s->kids[0], 1, 1) != 0))) {
-                    return 0;
-                }
-                if ((!w->stmt_is_last)) {
-                    bid = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
-                    if (bid <= 0) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                    b = (&w->l->blocks[(bid - 1)]);
-                    b->span.file = s->span.file;
-                    b->span.line = s->span.line;
-                    b->span.col = s->span.col;
-                }
-                b->term = LT_RETURN;
-                b->term_err = s->err_edge;
-                b->span.file = s->span.file;
-                b->span.line = s->span.line;
-                b->span.col = s->span.col;
-                if (s->nkids == 1) {
-                    e = lw_expr(w, s->kids[0]);
-                    if (e <= 0) {
-                        return 0;
-                    }
-                    b = (&w->l->blocks[(bid - 1)]);
-                    b->ret_expr = e;
-                }
-                if (lw_return_cleanups(w, block, s->err_edge, s->span.line, s->span.col, ids, (&n)) != 0) {
-                    return 0;
-                }
-                if (lw_add_cleanups_to_block(w, block, ids, n) != 0) {
-                    return 0;
-                }
-{
-                    int q;
-                    int moved = (-1);
-                    int active = 0;
-                    int ret_own;
-                    int need_retain = 0;
-                    int void_ret;
-                    const char * ret_pfx = 0;
-                    const char * rsp = backend_lir_lmod_cspell(w->l, w->ret_type);
-                    void_ret = ((w->ret_type > 0) && (strcmp(rsp, "void") == 0));
-                    ret_own = (((w->ret_type > 0) && lw_spelling_by_value(rsp)) ? lw_own_kind(w, rsp) : 0);
-                    if (ret_own) {
-                        ret_pfx = lw_own_prefix(w, rsp, ret_own);
-                    }
-                    if ((((strstr(rsp, "_iface") != 0) || lw_spelling_is_trait(w, rsp)) && (s->nkids == 1))) {
-                        struct backend_tir_ct_texpr * rv = (&w->m->exprs[(s->kids[0] - 1)]);
-                        if (((rv->kind == TK_BOX) && (rv->nkids >= 1))) {
-                            rv = (&w->m->exprs[(rv->kids[0] - 1)]);
-                        }
-                        if (rv->kind == TK_NAME_LOCAL) {
-                            int ptr = 0;
-                            if (((rv->target_a > 0) && (rv->target_a <= w->m->nvars))) {
-                                const char * vt = backend_tir_tmod_cspell(w->m, w->m->vars[(rv->target_a - 1)].type);
-                                if ((vt && strchr(vt, '*'))) {
-                                    ptr = 1;
-                                }
-                            }
-                            if ((!ptr)) {
-                                lw_abort(w, "Lifaceret");
-                                return 0;
-                            }
-                        }
-                    }
-                    if (((ret_own && (s->nkids == 1)) && lw_spelling_view(backend_tir_tmod_cspell(w->m, w->m->exprs[(s->kids[0] - 1)].type)))) {
-                        lw_abort(w, "Lviewret");
-                        return 0;
-                    }
-                    for (q = 0; q < w->sb_n; q++) {
-                        if (lw_block_within(w, block, w->sb_block[q])) {
-                            active++;
-                        }
-                    }
-                    if (((s->nkids == 1) && (w->m->exprs[(s->kids[0] - 1)].kind == TK_NAME_LOCAL))) {
-                        const char * nm = w->m->exprs[(s->kids[0] - 1)].text;
-                        for (q = (w->sb_n - 1); q >= 0; q--) {
-                            if ((((w->sb_name[q] && (strcmp(w->sb_name[q], nm) == 0)) && w->sb_own[q]) && lw_block_within(w, block, w->sb_block[q]))) {
-                                moved = q;
-                                break;
-                            }
-                        }
-                    }
-                    if (((ret_own && (s->nkids == 1)) && (moved < 0))) {
-                        need_retain = (s->is_borrow || (!lw_ret_is_fresh(w, s->kids[0])));
-                    }
-                    if (active > 0) {
-                        if ((!void_ret)) {
-                            int t = backend_lir_lmod_new_temp(w->l, LTK_SRET, w->ret_type, block);
-                            if (t <= 0) {
-                                w->hard = 1;
-                                return 0;
-                            }
-                            b = (&w->l->blocks[(bid - 1)]);
-                            b->ret_temp = t;
-                            b->ret_retain = need_retain;
-                            b->ret_pfx = ret_pfx;
-                        }
-                        for (q = (w->sb_n - 1); q >= 0; q--) {
-                            int rsid;
-                            int view_ret = ((lw_spelling_view(rsp) && (b->ret_expr > 0)) && lw_lir_mentions(w, b->ret_expr, w->sb_name[q]));
-                            if (((q == moved) || (!w->sb_own[q]))) {
-                                continue;
-                            }
-                            if ((view_ret && (!w->sb_param[q]))) {
-                                continue;
-                            }
-                            if ((!lw_block_within(w, block, w->sb_block[q]))) {
-                                continue;
-                            }
-                            rsid = lw_sb_release_stmt(w, q, 1, 0);
-                            if (rsid <= 0) {
-                                return 0;
-                            }
-                            if (backend_lir_lmod_block_add_cleanup(w->l, block, rsid) != 0) {
-                                w->hard = 1;
-                                return 0;
-                            }
-                        }
-                    }
-                    else {
-                        if ((((ret_own && need_retain) && (b->ret_expr > 0)) && (!void_ret))) {
-                            int t = backend_lir_lmod_new_temp(w->l, LTK_SRET, w->ret_type, block);
-                            if (t <= 0) {
-                                w->hard = 1;
-                                return 0;
-                            }
-                            b = (&w->l->blocks[(bid - 1)]);
-                            b->ret_temp = t;
-                            b->ret_retain = 1;
-                            b->ret_pfx = ret_pfx;
-                        }
-                        else {
-                            if (((((b->ret_expr > 0) && (w->ret_type > 0)) && (!void_ret)) && lw_active_for_return(w, block, b->ret_expr, s->span.line, s->span.col))) {
-                                int t = backend_lir_lmod_new_temp(w->l, LTK_RET, w->ret_type, block);
-                                if (t <= 0) {
-                                    w->hard = 1;
-                                    return 0;
-                                }
-                                b = (&w->l->blocks[(bid - 1)]);
-                                b->ret_temp = t;
-                            }
-                        }
-                    }
-                }
-                if ((!w->stmt_is_last)) {
-                    sid = backend_lir_lmod_new_stmt(w->l, LS_RETBLOCK, s->span.file, s->span.line, s->span.col);
-                    if (sid <= 0) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].body_blk = ((int)((b - w->l->blocks)) + 1);
-                    (*out) = sid;
-                    return 0;
-                }
-                (*out) = 0;
-                return 0;
-            }
+            return lw_stmt_ret(w, s, tsid, block, out);
         case TS_IF:
-{
-                int cond;
-                int then_blk = 0;
-                int else_blk = 0;
-                int kid = 0;
-                if (s->nkids < 2) {
-                    lw_abort(w, "L811");
-                    return 0;
-                }
-                if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
-                    return 0;
-                }
-                cond = lw_expr(w, s->kids[0]);
-                if (cond <= 0) {
-                    return 0;
-                }
-                kid = 1;
-                if ((s->flags & 1)) {
-                    int k = s->kids[kid++];
-                    if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
-                        lw_abort(w, "L817");
-                        return 0;
-                    }
-                    then_blk = lw_block_stmt(w, k, LB_THEN, block);
-                    if (then_blk <= 0) {
-                        return 0;
-                    }
-                }
-                if ((s->flags & 2)) {
-                    int k = s->kids[kid++];
-                    if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
-                        lw_abort(w, "L823");
-                        return 0;
-                    }
-                    else_blk = lw_block_stmt(w, k, LB_ELSE, block);
-                    if (else_blk <= 0) {
-                        return 0;
-                    }
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_IF, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].cond = cond;
-                w->l->stmts[(sid - 1)].then_blk = then_blk;
-                w->l->stmts[(sid - 1)].else_blk = else_blk;
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_if(w, s, tsid, block, out);
         case TS_WHILE:
-{
-                int cond;
-                int body_blk;
-                if (((s->nkids < 2) || (!(s->flags & 1)))) {
-                    lw_abort(w, "L837");
-                    return 0;
-                }
-                if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
-                    return 0;
-                }
-                cond = lw_expr(w, s->kids[0]);
-                if (cond <= 0) {
-                    return 0;
-                }
-                if (w->m->stmts[(s->kids[1] - 1)].kind != TS_BLOCK) {
-                    lw_abort(w, "L840");
-                    return 0;
-                }
-                body_blk = lw_block_stmt(w, s->kids[1], LB_WHILE_BODY, block);
-                if (body_blk <= 0) {
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_WHILE, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].cond = cond;
-                w->l->stmts[(sid - 1)].body_blk = body_blk;
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_while(w, s, tsid, block, out);
         case TS_FOR:
-{
-                int init = 0;
-                int cond = 0;
-                int step = 0;
-                int body_blk = 0;
-                int kid = 0;
-                int static_init = 0;
-                if ((s->flags & 1)) {
-                    int k = s->kids[kid++];
-                    if (k <= 0) {
-                        lw_abort(w, "L854");
-                        return 0;
-                    }
-                    if (((k <= w->m->nstmts) && (w->m->stmts[(k - 1)].kind == TS_DECL))) {
-                        int vi = w->m->stmts[(k - 1)].aux;
-                        if ((((vi > 0) && (vi <= w->m->nvars)) && w->m->vars[(vi - 1)].is_static)) {
-                            static_init = 1;
-                        }
-                    }
-                    if (lw_one_stmt(w, k, block, (&init)) != 0) {
-                        return 0;
-                    }
-                    if (init <= 0) {
-                        lw_abort(w, "L856");
-                        return 0;
-                    }
-                }
-                if ((s->flags & 2)) {
-                    int ck = s->kids[kid++];
-                    if (lw_hoist_for(w, block, ck, 1, 0) != 0) {
-                        return 0;
-                    }
-                    cond = lw_expr(w, ck);
-                    if (cond <= 0) {
-                        return 0;
-                    }
-                }
-                if ((s->flags & 4)) {
-                    int sk = s->kids[kid++];
-                    if (lw_hoist_for(w, block, sk, 1, 0) != 0) {
-                        return 0;
-                    }
-                    step = lw_expr(w, sk);
-                    if (step <= 0) {
-                        return 0;
-                    }
-                }
-                if ((s->flags & 8)) {
-                    int k = s->kids[kid++];
-                    if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
-                        lw_abort(w, "L868");
-                        return 0;
-                    }
-                    body_blk = lw_block_stmt(w, k, LB_FOR_BODY, block);
-                    if (body_blk <= 0) {
-                        return 0;
-                    }
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_FOR, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].init_stmt = init;
-                w->l->stmts[(sid - 1)].cond = cond;
-                w->l->stmts[(sid - 1)].step = step;
-                w->l->stmts[(sid - 1)].body_blk = body_blk;
-                w->l->stmts[(sid - 1)].aux = (static_init ? 1 : 0);
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_for(w, s, tsid, block, out);
         case TS_LOOP:
-{
-                int n = s->nkids;
-                int body = 0;
-                int has_range = 0;
-                int k;
-                if (n < 1) {
-                    lw_abort(w, "L900");
-                    return 0;
-                }
-                if ((((n >= 1) && (s->kids[(n - 1)] > 0)) && (w->m->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK))) {
-                    body = s->kids[(n - 1)];
-                    n--;
-                }
-                if (n >= 2) {
-                    has_range = 1;
-                }
-                if (((n < 1) || (n > 2))) {
-                    lw_abort(w, "L901");
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_LOOP, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].aux = has_range;
-                e = lw_expr(w, s->kids[0]);
-                if (e <= 0) {
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].expr = e;
-                if (has_range) {
-                    e = lw_expr(w, s->kids[1]);
-                    if (e <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].rhs = e;
-                }
-                k = w->l->tmp_next;
-                w->l->tmp_next++;
-                w->l->stmts[(sid - 1)].loop_k = k;
-                if (body > 0) {
-                    blk = lw_block_stmt(w, body, LB_FOR_BODY, block);
-                    if (blk <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].body_blk = blk;
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_loop(w, s, tsid, block, out);
         case TS_FOREACH:
-{
-                int n = s->nkids;
-                int body = 0;
-                int k;
-                if (n < 1) {
-                    lw_abort(w, "L910");
-                    return 0;
-                }
-                if ((((n >= 2) && (s->kids[(n - 1)] > 0)) && (w->m->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK))) {
-                    body = s->kids[(n - 1)];
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_FOREACH, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].aux = s->aux;
-                w->l->stmts[(sid - 1)].item_type = s->text;
-                w->l->stmts[(sid - 1)].fname = s->text2;
-                e = lw_expr(w, s->kids[0]);
-                if (e <= 0) {
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].expr = e;
-                k = w->l->tmp_next;
-                w->l->tmp_next++;
-                w->l->stmts[(sid - 1)].loop_k = k;
-                if (body > 0) {
-                    blk = lw_block_stmt(w, body, LB_FOR_BODY, block);
-                    if (blk <= 0) {
-                        return 0;
-                    }
-                    w->l->stmts[(sid - 1)].body_blk = blk;
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_foreach(w, s, tsid, block, out);
         case TS_BREAK:
         case TS_CONT:
-{
-                int ids[64];
-                int n = 0;
-                if (s->nkids != 0) {
-                    lw_abort(w, "L885");
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_JUMP, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].aux = ((s->kind == TS_BREAK) ? LJ_BREAK : LJ_CONTINUE);
-                w->l->stmts[(sid - 1)].err_edge = s->err_edge;
-                w->l->stmts[(sid - 1)].target = ((s->kind == TS_BREAK) ? lw_break_id(w) : lw_loop_id(w));
-                w->l->stmts[(sid - 1)].scope = s->scope;
-                if (lw_jump_cleanups(w, block, s->err_edge, (s->kind == TS_CONT), s->span.line, s->span.col, ids, (&n)) != 0) {
-                    return 0;
-                }
-                if (lw_add_cleanups_to_stmt(w, sid, ids, n) != 0) {
-                    return 0;
-                }
-{
-                    int q;
-                    int target = w->l->stmts[(sid - 1)].target;
-                    for (q = (w->sb_n - 1); q >= 0; q--) {
-                        int rsid;
-                        if (((!w->sb_own[q]) || w->sb_notail[q])) {
-                            continue;
-                        }
-                        if ((!lw_block_within(w, block, w->sb_block[q]))) {
-                            continue;
-                        }
-                        if ((!lw_block_within(w, w->sb_block[q], target))) {
-                            continue;
-                        }
-                        rsid = lw_sb_release_stmt(w, q, w->sb_kind[q], 0);
-                        if (rsid <= 0) {
-                            return 0;
-                        }
-                        if (backend_lir_lmod_stmt_add_cleanup(w->l, sid, rsid) != 0) {
-                            w->hard = 1;
-                            return 0;
-                        }
-                    }
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_jump(w, s, tsid, block, out);
         case TS_DELETE:
-{
-                const char * sp;
-                const char * base;
-                const char * b;
-                size_t bl;
-                struct backend_tir_ct_texpr * te;
-                if (s->nkids != 1) {
-                    lw_abort(w, "L9000");
-                    return 0;
-                }
-                e = lw_expr(w, s->kids[0]);
-                if (e <= 0) {
-                    return 0;
-                }
-                te = (&w->m->exprs[(s->kids[0] - 1)]);
-                sp = backend_tir_tmod_cspell(w->m, te->type);
-                if ((!sp)) {
-                    sp = "";
-                }
-                if (strncmp(sp, "struct ", 7) == 0) {
-                    sp += 7;
-                }
-                else {
-                    if (strncmp(sp, "union ", 6) == 0) {
-                        sp += 6;
-                    }
-                }
-                bl = strlen(sp);
-                while (((bl > 0) && ((sp[(bl - 1)] == '*') || (sp[(bl - 1)] == ' ')))) {
-                    bl--;
-                }
-                b = runtime_text_ct_intern_len(sp, (int)(bl));
-                if ((!b)) {
-                    w->hard = 1;
-                    return 0;
-                }
-                base = b;
-                sid = backend_lir_lmod_new_stmt(w->l, LS_DROP, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].expr = e;
-                w->l->stmts[(sid - 1)].type = lw_type(w, te->type);
-                w->l->stmts[(sid - 1)].name = base;
-                w->l->stmts[(sid - 1)].aux = ((s->aux == 1) ? 1 : 2);
-                w->l->stmts[(sid - 1)].assignable = (((((te->kind == TK_NAME_LOCAL) || (te->kind == TK_NAME_GLOBAL)) || (te->kind == TK_FIELD)) || (te->kind == TK_INDEX)) || (te->kind == TK_DEREF));
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_delete(w, s, tsid, block, out);
         case TS_SWITCH:
-{
-                int cond;
-                int swblk;
-                if (s->nkids < 2) {
-                    lw_abort(w, "L7900");
-                    return 0;
-                }
-                if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
-                    return 0;
-                }
-                cond = lw_expr(w, s->kids[0]);
-                if (cond <= 0) {
-                    return 0;
-                }
-                swblk = lw_block_stmt(w, s->kids[1], LB_SWITCH, block);
-                if (swblk <= 0) {
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_SWITCH, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].cond = cond;
-                w->l->stmts[(sid - 1)].body_blk = swblk;
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_switch(w, s, tsid, block, out);
         case TS_CASE:
-{
-                int nval = (s->aux ? 0 : ((s->flags & 1) ? 2 : 1));
-                int i;
-                int v1 = 0;
-                int v2 = 0;
-                int cblk;
-                if (s->nkids < nval) {
-                    lw_abort(w, "L7910");
-                    return 0;
-                }
-                for (i = 0; i < nval; i++) {
-                    int ve = lw_expr(w, s->kids[i]);
-                    if (ve <= 0) {
-                        return 0;
-                    }
-                    if (i == 0) {
-                        v1 = ve;
-                    }
-                    else {
-                        v2 = ve;
-                    }
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_CASE, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].aux = s->aux;
-                w->l->stmts[(sid - 1)].expr = v1;
-                w->l->stmts[(sid - 1)].rhs = v2;
-                cblk = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
-                if (cblk <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                for (i = nval; i < s->nkids; i++) {
-                    int sub = 0;
-                    if (lw_one_stmt(w, s->kids[i], cblk, (&sub)) != 0) {
-                        return 0;
-                    }
-                    if (((sub > 0) && (backend_lir_lmod_block_add_stmt(w->l, cblk, sub) != 0))) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                }
-                if (lw_tail_cleanups(w, cblk, s->scope, 0) != 0) {
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].body_blk = cblk;
-                if (backend_lir_lmod_block_add_stmt(w->l, block, sid) != 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                (*out) = 0;
-                return 0;
-            }
+            return lw_stmt_case(w, s, tsid, block, out);
         case TS_DO:
-{
-                int cond;
-                int body;
-                if (s->nkids < 2) {
-                    lw_abort(w, "L7920");
-                    return 0;
-                }
-                if (lw_hoist_for(w, block, s->kids[1], 1, 0) != 0) {
-                    return 0;
-                }
-                body = lw_block_stmt(w, s->kids[0], LB_DO_BODY, block);
-                if (body <= 0) {
-                    return 0;
-                }
-                cond = lw_expr(w, s->kids[1]);
-                if (cond <= 0) {
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_DO, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].cond = cond;
-                w->l->stmts[(sid - 1)].body_blk = body;
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_do(w, s, tsid, block, out);
         case TS_MATCH:
-{
-                struct backend_tir_ct_tadt * a;
-                int temp;
-                int j;
-                int nonadt;
-                int ext;
-                char * cacc;
-                int clen;
-                int ccap;
-                nonadt = (s->aux & 4);
-                a = (nonadt ? (struct backend_tir_ct_tadt *)(0) : lw_adt_row(w, s->text));
-                if (((!nonadt) && (!a))) {
-                    lw_abort(w, "L7830");
-                    return 0;
-                }
-                ext = 0;
-                for (j = 1; j < s->nkids; j++) {
-                    if (w->m->stmts[(s->kids[j] - 1)].guard >= 0) {
-                        ext = 1;
-                    }
-                }
-                temp = backend_lir_lmod_new_temp(w->l, LTK_MATCH, 0, block);
-                if (temp <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_MATCH, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                e = lw_expr(w, s->kids[0]);
-                if (e <= 0) {
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].expr = e;
-                w->l->stmts[(sid - 1)].name = (nonadt ? (s->text2 ? s->text2 : "") : a->full);
-                w->l->stmts[(sid - 1)].origin = temp;
-                w->l->stmts[(sid - 1)].aux = (s->aux | (ext ? 8 : 0));
-                cacc = (char *)(0);
-                clen = 0;
-                ccap = 0;
-                for (j = 1; j < s->nkids; j++) {
-                    struct backend_tir_ct_tstmt * arm = (&w->m->stmts[(s->kids[j] - 1)]);
-                    int blk;
-                    if (lw_conds_put((&cacc), (&clen), (&ccap), arm->text2) != 0) {
-                        free(cacc);
-                        w->hard = 1;
-                        return 0;
-                    }
-                    blk = lw_match_arm_block(w, s->kids[j], temp, 0, block, ext, (((s->nkids - 1) > 1) ? 1 : 0));
-                    if (blk <= 0) {
-                        free(cacc);
-                        lw_abort(w, "L7831");
-                        return 0;
-                    }
-                    if (((backend_lir_lmod_stmt_add_kid(w->l, sid, (int)(arm->num)) != 0) || (backend_lir_lmod_stmt_add_kid(w->l, sid, blk) != 0))) {
-                        free(cacc);
-                        w->hard = 1;
-                        return 0;
-                    }
-                }
-                w->l->stmts[(sid - 1)].spelling = runtime_text_ct_intern((cacc ? cacc : ""));
-                free(cacc);
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_match(w, s, tsid, block, out);
         case TS_GOTO:
-{
-                if (((!s->text) || (!s->text[0]))) {
-                    lw_abort(w, "L899");
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_GOTO, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].name = s->text;
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_goto(w, s, tsid, block, out);
         case TS_LABEL:
-{
-                int k;
-                if (((!s->text) || (!s->text[0]))) {
-                    lw_abort(w, "L907");
-                    return 0;
-                }
-                sid = backend_lir_lmod_new_stmt(w->l, LS_LABEL, s->span.file, s->span.line, s->span.col);
-                if (sid <= 0) {
-                    w->hard = 1;
-                    return 0;
-                }
-                w->l->stmts[(sid - 1)].name = s->text;
-{
-                    int lk = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
-                    if (lk <= 0) {
-                        w->hard = 1;
-                        return 0;
-                    }
-                    for (k = 0; k < s->nkids; k++) {
-                        int sub = 0;
-                        if (lw_one_stmt(w, s->kids[k], lk, (&sub)) != 0) {
-                            return 0;
-                        }
-                        if (((sub > 0) && (backend_lir_lmod_block_add_stmt(w->l, lk, sub) != 0))) {
-                            w->hard = 1;
-                            return 0;
-                        }
-                    }
-                    w->l->stmts[(sid - 1)].body_blk = lk;
-                }
-                (*out) = sid;
-                return 0;
-            }
+            return lw_stmt_label(w, s, tsid, block, out);
         case TS_BLOCK:
             blk = lw_block_stmt(w, tsid, LB_BLOCK, block);
             if (blk <= 0) {
@@ -5325,6 +4221,1188 @@ static int lw_one_stmt(struct backend_lir_Lower * w, int tsid, int block, int * 
             lw_abort(w, "L923");
             return 0;
     }
+}
+static int lw_stmt_decl(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    (void)(tsid);
+    struct backend_tir_ct_tvar * v;
+    const char * sp;
+    const char * init_text = 0;
+    if (((s->aux <= 0) || (s->aux > w->m->nvars))) {
+        lw_abort(w, "L738");
+        return 0;
+    }
+    v = (&w->m->vars[(s->aux - 1)]);
+    if (getenv("CT_LIR_DEBUG")) {
+        fprintf(stderr, "lir: decl var '%s' type='%s' kids=%d\n", (v->name ? v->name : ""), backend_tir_tmod_cspell(w->m, v->type), s->nkids);
+    }
+    if (v->is_ref) {
+        lw_abort(w, "L740");
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_DECL, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].type = lw_type(w, v->type);
+    w->l->stmts[(sid - 1)].name = v->name;
+    w->l->stmts[(sid - 1)].dims = (v->dims ? v->dims : "");
+    w->l->stmts[(sid - 1)].spelling = v->spelling;
+    w->l->stmts[(sid - 1)].attr = v->attr;
+    w->l->stmts[(sid - 1)].aux = (v->is_static ? 1 : 0);
+    w->l->stmts[(sid - 1)].err_edge = (v->is_unused ? 1 : 0);
+    w->l->stmts[(sid - 1)].scope = s->scope;
+    if (s->nkids > 1) {
+        lw_abort(w, "L746");
+        return 0;
+    }
+    if (((s->nkids == 1) && (lw_hoist_for(w, block, s->kids[0], 1, 1) != 0))) {
+        return 0;
+    }
+    if (s->nkids == 1) {
+        struct backend_tir_ct_texpr * ct = (&w->m->exprs[(s->kids[0] - 1)]);
+        if (ct->kind == TK_CLOSURE) {
+            if (lw_closure_register(w, v->name, (int)(ct->num)) != 0) {
+                lw_abort(w, "Lclosurebind");
+                return 0;
+            }
+            w->l->stmts[(sid - 1)].kind = LS_CLOSURE_DECL;
+            w->l->stmts[(sid - 1)].origin = (int)(ct->num);
+            w->l->stmts[(sid - 1)].name = ct->text;
+            (*out) = sid;
+            return 0;
+        }
+    }
+    sp = backend_tir_tmod_cspell(w->m, v->type);
+    if (((lw_value_autodrop_local(sp) && (!v->is_static)) && (!(v->dims && v->dims[0])))) {
+        lw_abort(w, "Lvalueautodrop");
+        return 0;
+    }
+    if (((((s->nkids == 1) && (!v->is_static)) && (!(v->dims && v->dims[0]))) && lw_owning_struct_place(w, sp, s->kids[0]))) {
+        lw_abort(w, "Lstructalias");
+        return 0;
+    }
+    if ((((lw_spelling_by_value(sp) && lw_spelling_glue(w, sp, 0)) && (strncmp(sp, "struct ", 7) != 0)) && (strncmp(sp, "union ", 6) != 0))) {
+        lw_abort(w, "Lgluealias");
+        return 0;
+    }
+    if (((lw_spelling_by_value(sp) && strstr(sp, "__")) && lw_type_needs_init(w, v->type))) {
+        lw_abort(w, "Lglueinst");
+        return 0;
+    }
+    if ((lw_spelling_by_value(sp) && lw_struct_has_vptr_array_field(w, sp))) {
+        lw_abort(w, "Lgluearray");
+        return 0;
+    }
+    if (((s->nkids == 1) && (!(v->dims && v->dims[0])))) {
+        struct backend_tir_ct_texpr * ir = (&w->m->exprs[(s->kids[0] - 1)]);
+        if ((((((ir->kind == TK_RAW) && ir->text) && (ir->text[0] == '{')) && lw_spelling_container(sp)) && lw_raw_has_place_item(ir->text))) {
+            lw_abort(w, "Linitplace");
+            return 0;
+        }
+        if ((((ir->kind == TK_RAW) && ir->text) && (ir->text[0] == '{'))) {
+            init_text = lw_rewrite_struct_init(w, sp, ir->text, (int)(strlen(ir->text)));
+            if ((!init_text)) {
+                lw_abort(w, "Linitrewrite");
+                return 0;
+            }
+        }
+    }
+    if ((sp && ((strncmp(sp, "struct ", 7) == 0) || (strncmp(sp, "union ", 6) == 0)))) {
+        const char * tag = ((strncmp(sp, "struct ", 7) == 0) ? (sp + 7) : (sp + 6));
+        if (strchr(tag, '*')) {
+            if (s->nkids == 1) {
+                struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
+                if (((((it->kind == TK_CALL) || (it->kind == TK_INTRINSIC)) && it->text) && ((strcmp(it->text, "malloc") == 0) || (strcmp(it->text, "calloc") == 0)))) {
+                    char base[512];
+                    char stmts[8192];
+                    char recv[1024];
+                    int bl;
+                    int cs = 0;
+                    snprintf(base, sizeof(base), "%s", tag);
+                    bl = (int)(strlen(base));
+                    while (((bl > 0) && ((base[(bl - 1)] == '*') || (base[(bl - 1)] == ' ')))) {
+                        bl--;
+                    }
+                    base[bl] = 0;
+                    snprintf(recv, sizeof(recv), "(*%s)", (v->name ? v->name : ""));
+                    if (lw_vptr_stmts(w, base, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) {
+                        lw_abort(w, "L7552");
+                        return 0;
+                    }
+                    if (((cs > 0) && (stmts[(cs - 1)] == '\n'))) {
+                        cs--;
+                    }
+                    if (cs > 0) {
+                        w->l->stmts[(sid - 1)].vptr = runtime_text_ct_intern_len(stmts, cs);
+                        w->l->stmts[(sid - 1)].vptr_loop = 0;
+                    }
+                }
+            }
+        }
+        else {
+            if (lw_type_needs_init(w, v->type)) {
+                char items[4096];
+                int iused = 0;
+                int inject = 0;
+                if ((v->dims && v->dims[0])) {
+                    char cnt[256];
+                    char stmts[4096];
+                    int ci = 0;
+                    int cn = 0;
+                    int cs = 0;
+                    int k;
+                    if (s->nkids != 0) {
+                        lw_abort(w, "L7555");
+                        return 0;
+                    }
+                    k = 0;
+                    while ((v->dims[k] && (v->dims[k] != '['))) {
+                        k++;
+                    }
+                    if (v->dims[k] == '[') {
+                        k++;
+                    }
+                    while (((v->dims[k] && (v->dims[k] != ']')) && (ci < ((int)(sizeof(cnt)) - 1)))) {
+                        cnt[ci++] = v->dims[k++];
+                    }
+                    cnt[ci] = 0;
+                    if (ci == 0) {
+                        lw_abort(w, "L7555");
+                        return 0;
+                    }
+{
+                        char recv[512];
+                        snprintf(recv, sizeof(recv), "%s[__ct_i]", (v->name ? v->name : ""));
+                        if (((lw_vptr_stmts(w, tag, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) || (cs == 0))) {
+                            lw_abort(w, "L7556");
+                            return 0;
+                        }
+                        if (((cs > 0) && (stmts[(cs - 1)] == '\n'))) {
+                            cs--;
+                        }
+                    }
+                    (void)(cn);
+                    w->l->stmts[(sid - 1)].count = runtime_text_ct_intern(cnt);
+                    w->l->stmts[(sid - 1)].vptr = runtime_text_ct_intern_len(stmts, cs);
+                    w->l->stmts[(sid - 1)].vptr_loop = 1;
+                    (*out) = sid;
+                    return 0;
+                }
+                if (lw_vptr_items(w, tag, "", items, (int)(sizeof(items)), (&iused), 0) != 0) {
+                    lw_abort(w, "L7553");
+                    return 0;
+                }
+                if (iused == 0) {
+                    inject = 0;
+                }
+                else {
+                    if (s->nkids == 0) {
+                        inject = 1;
+                    }
+                    else {
+                        struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
+                        if (((((it->kind == TK_RAW) && it->text) && it->text[0]) && (it->text[(strlen(it->text) - 1)] == '}'))) {
+                            inject = 1;
+                        }
+                    }
+                }
+                if (inject) {
+                    char buf[8192];
+                    int m = 0;
+                    if (s->nkids == 0) {
+                        m = snprintf(buf, sizeof(buf), "{ %s }", items);
+                    }
+                    else {
+                        struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
+                        const char * rt = (init_text ? init_text : it->text);
+                        int n = ((int)(strlen(rt)) - 1);
+                        int only_space = 1;
+                        int q;
+                        if ((((n < 0) || (n >= ((int)(sizeof(buf)) - 1))) || (((n + iused) + 4) >= (int)(sizeof(buf))))) {
+                            lw_abort(w, "L7554");
+                            return 0;
+                        }
+                        for (q = 1; q < n; q++) {
+                            if (((((rt[q] != ' ') && (rt[q] != '\t')) && (rt[q] != '\n')) && (rt[q] != '\r'))) {
+                                only_space = 0;
+                            }
+                        }
+                        if (only_space) {
+                            m = snprintf(buf, sizeof(buf), "{ %s }", items);
+                        }
+                        else {
+                            memcpy(buf, rt, (size_t)(n));
+                            m = n;
+                            buf[m++] = ',';
+                            buf[m++] = ' ';
+                            memcpy((buf + m), items, (size_t)(iused));
+                            m += iused;
+                            buf[m++] = '}';
+                            buf[m] = 0;
+                        }
+                    }
+                    e = backend_lir_lmod_new_expr(w->l, LE_RAW, s->span.file, s->span.line, s->span.col);
+                    if (e <= 0) {
+                        w->hard = 1;
+                        return 0;
+                    }
+                    w->l->exprs[(e - 1)].text = runtime_text_ct_intern_len(buf, m);
+                    w->l->exprs[(e - 1)].type = lw_type(w, v->type);
+                    w->l->stmts[(sid - 1)].expr = e;
+                    (*out) = sid;
+                    return 0;
+                }
+            }
+        }
+    }
+{
+        int sk = lw_own_kind(w, sp);
+        if (((sk && (!v->is_static)) && (!(v->dims && v->dims[0])))) {
+            if (lw_sb_add(w, v->name, block, sk, lw_own_prefix(w, sp, sk), (v->is_borrow ? 0 : 1)) != 0) {
+                w->hard = 1;
+                return 0;
+            }
+            if (s->nkids == 0) {
+                w->l->stmts[(sid - 1)].zero_init = 1;
+            }
+        }
+    }
+    if (s->nkids == 1) {
+        if (init_text) {
+            e = backend_lir_lmod_new_expr(w->l, LE_RAW, s->span.file, s->span.line, s->span.col);
+            if (e <= 0) {
+                w->hard = 1;
+                return 0;
+            }
+            w->l->exprs[(e - 1)].text = init_text;
+            w->l->exprs[(e - 1)].type = lw_type(w, v->type);
+        }
+        else {
+            e = lw_expr(w, s->kids[0]);
+            if (e <= 0) {
+                return 0;
+            }
+        }
+        w->l->stmts[(sid - 1)].expr = e;
+{
+            int sk = lw_own_kind(w, sp);
+            if (((((sk && (!v->is_static)) && (!v->is_borrow)) && (!(v->dims && v->dims[0]))) && lw_tir_is_place((&w->m->exprs[(s->kids[0] - 1)])))) {
+                w->l->stmts[(sid - 1)].retain_rhs = 1;
+                w->l->stmts[(sid - 1)].retain_pfx = lw_own_prefix(w, sp, sk);
+            }
+        }
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_decls(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int i;
+    sid = backend_lir_lmod_new_stmt(w->l, LS_DECLS, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    for (i = 0; i < s->nkids; i++) {
+        int sub = 0;
+        if (w->m->stmts[(s->kids[i] - 1)].kind != TS_DECL) {
+            lw_abort(w, "L755");
+            return 0;
+        }
+        if (lw_one_stmt(w, s->kids[i], block, (&sub)) != 0) {
+            return 0;
+        }
+        if (((sub > 0) && (backend_lir_lmod_stmt_add_kid(w->l, sid, sub) != 0))) {
+            w->hard = 1;
+            return 0;
+        }
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_expr(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    (void)(tsid);
+    struct backend_tir_ct_texpr * t;
+    if (s->nkids != 1) {
+        lw_abort(w, "L757");
+        return 0;
+    }
+    t = (&w->m->exprs[(s->kids[0] - 1)]);
+    if (lw_hoist_for(w, block, ((t->kind == TK_ASSIGN) ? t->kids[1] : s->kids[0]), 1, 1) != 0) {
+        return 0;
+    }
+    if (t->kind == TK_INTO_TARGET) {
+        (*out) = 0;
+        return 0;
+    }
+    if (t->kind == TK_ASSIGN) {
+        int tracked = (-1);
+        if (((t->op == 0) && (t->nkids >= 2))) {
+            struct backend_tir_ct_texpr * alt = (&w->m->exprs[(t->kids[0] - 1)]);
+            if ((((lw_tir_is_place(alt) && (alt->type > 0)) && (!lw_internal_name(alt->text))) && lw_owning_struct_place(w, backend_tir_tmod_cspell(w->m, alt->type), t->kids[1]))) {
+                lw_abort(w, "Lstructalias");
+                return 0;
+            }
+        }
+        if (((t->op == 0) && (t->nkids >= 2))) {
+            struct backend_tir_ct_texpr * lt = (&w->m->exprs[(t->kids[0] - 1)]);
+            if (((lt->kind == TK_FIELD) && (lt->op != 2))) {
+                const char * ltsp = backend_tir_tmod_cspell(w->m, lt->type);
+                if (lw_own_kind(w, ltsp) != 0) {
+                    lw_abort(w, "Lownfield");
+                    return 0;
+                }
+            }
+        }
+        sid = backend_lir_lmod_new_stmt(w->l, LS_ASSIGN, s->span.file, s->span.line, s->span.col);
+        if (sid <= 0) {
+            w->hard = 1;
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].aux = t->op;
+        if ((((t->op == 0) && (t->nkids >= 2)) && (lw_assign_brace(w, t->kids[0]) != 0))) {
+            w->l->stmts[(sid - 1)].brace = 1;
+        }
+        if ((((t->op == 0) && (t->nkids >= 2)) && (w->m->exprs[(t->kids[0] - 1)].kind == TK_NAME_LOCAL))) {
+            tracked = lw_sb_find(w, w->m->exprs[(t->kids[0] - 1)].text);
+        }
+        if ((((tracked >= 0) && (!s->is_borrow)) && w->sb_own[tracked])) {
+            int stmp;
+            int ta = w->m->exprs[(t->kids[0] - 1)].target_a;
+            if (((ta <= 0) || (ta > w->m->nvars))) {
+                lw_abort(w, "Lownrebind");
+                return 0;
+            }
+            stmp = backend_lir_lmod_new_temp(w->l, LTK_SOLD, w->m->vars[(ta - 1)].type, block);
+            if (stmp <= 0) {
+                w->hard = 1;
+                return 0;
+            }
+            w->l->stmts[(sid - 1)].sold_temp = stmp;
+            w->l->stmts[(sid - 1)].value_type = backend_lir_lmod_cspell(w->l, lw_type(w, w->m->vars[(ta - 1)].type));
+            w->l->stmts[(sid - 1)].retain_pfx = w->sb_prefix[tracked];
+            if (lw_tir_is_place((&w->m->exprs[(t->kids[1] - 1)]))) {
+                w->l->stmts[(sid - 1)].retain_rhs = 1;
+            }
+        }
+        else {
+            if (((tracked >= 0) && s->is_borrow)) {
+                w->sb_own[tracked] = 0;
+            }
+        }
+        e = lw_expr(w, t->kids[0]);
+        if (e <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].expr = e;
+        e = lw_expr(w, t->kids[1]);
+        if (e <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].rhs = e;
+    }
+    else {
+        sid = backend_lir_lmod_new_stmt(w->l, LS_EXPR, s->span.file, s->span.line, s->span.col);
+        if (sid <= 0) {
+            w->hard = 1;
+            return 0;
+        }
+        e = lw_expr(w, s->kids[0]);
+        if (e <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].expr = e;
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_ret(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    (void)(tsid);
+    int ids[64];
+    int n = 0;
+    int bid = block;
+    struct backend_lir_ct_lblock * b = (&w->l->blocks[(bid - 1)]);
+    if (b->term != LT_NONE) {
+        lw_abort(w, "L783");
+        return 0;
+    }
+    if (s->nkids > 1) {
+        lw_abort(w, "L784");
+        return 0;
+    }
+    if (((s->nkids == 1) && (w->ret_type > 0))) {
+        const char * rsp = backend_lir_lmod_cspell(w->l, w->ret_type);
+        if (((lw_spelling_by_value(rsp) && lw_struct_has_owning_field(w, rsp)) && lw_ret_unsafe_place(w, s->kids[0]))) {
+            lw_abort(w, "Lstructret");
+            return 0;
+        }
+    }
+    if (((s->nkids == 1) && (lw_hoist_for(w, block, s->kids[0], 1, 1) != 0))) {
+        return 0;
+    }
+    if ((!w->stmt_is_last)) {
+        bid = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
+        if (bid <= 0) {
+            w->hard = 1;
+            return 0;
+        }
+        b = (&w->l->blocks[(bid - 1)]);
+        b->span.file = s->span.file;
+        b->span.line = s->span.line;
+        b->span.col = s->span.col;
+    }
+    b->term = LT_RETURN;
+    b->term_err = s->err_edge;
+    b->span.file = s->span.file;
+    b->span.line = s->span.line;
+    b->span.col = s->span.col;
+    if (s->nkids == 1) {
+        e = lw_expr(w, s->kids[0]);
+        if (e <= 0) {
+            return 0;
+        }
+        b = (&w->l->blocks[(bid - 1)]);
+        b->ret_expr = e;
+    }
+    if (lw_return_cleanups(w, block, s->err_edge, s->span.line, s->span.col, ids, (&n)) != 0) {
+        return 0;
+    }
+    if (lw_add_cleanups_to_block(w, block, ids, n) != 0) {
+        return 0;
+    }
+{
+        int q;
+        int moved = (-1);
+        int active = 0;
+        int ret_own;
+        int need_retain = 0;
+        int void_ret;
+        const char * ret_pfx = 0;
+        const char * rsp = backend_lir_lmod_cspell(w->l, w->ret_type);
+        void_ret = ((w->ret_type > 0) && (strcmp(rsp, "void") == 0));
+        ret_own = (((w->ret_type > 0) && lw_spelling_by_value(rsp)) ? lw_own_kind(w, rsp) : 0);
+        if (ret_own) {
+            ret_pfx = lw_own_prefix(w, rsp, ret_own);
+        }
+        if ((((strstr(rsp, "_iface") != 0) || lw_spelling_is_trait(w, rsp)) && (s->nkids == 1))) {
+            struct backend_tir_ct_texpr * rv = (&w->m->exprs[(s->kids[0] - 1)]);
+            if (((rv->kind == TK_BOX) && (rv->nkids >= 1))) {
+                rv = (&w->m->exprs[(rv->kids[0] - 1)]);
+            }
+            if (rv->kind == TK_NAME_LOCAL) {
+                int ptr = 0;
+                if (((rv->target_a > 0) && (rv->target_a <= w->m->nvars))) {
+                    const char * vt = backend_tir_tmod_cspell(w->m, w->m->vars[(rv->target_a - 1)].type);
+                    if ((vt && strchr(vt, '*'))) {
+                        ptr = 1;
+                    }
+                }
+                if ((!ptr)) {
+                    lw_abort(w, "Lifaceret");
+                    return 0;
+                }
+            }
+        }
+        if (((ret_own && (s->nkids == 1)) && lw_spelling_view(backend_tir_tmod_cspell(w->m, w->m->exprs[(s->kids[0] - 1)].type)))) {
+            lw_abort(w, "Lviewret");
+            return 0;
+        }
+        for (q = 0; q < w->sb_n; q++) {
+            if (lw_block_within(w, block, w->sb_block[q])) {
+                active++;
+            }
+        }
+        if (((s->nkids == 1) && (w->m->exprs[(s->kids[0] - 1)].kind == TK_NAME_LOCAL))) {
+            const char * nm = w->m->exprs[(s->kids[0] - 1)].text;
+            for (q = (w->sb_n - 1); q >= 0; q--) {
+                if ((((w->sb_name[q] && (strcmp(w->sb_name[q], nm) == 0)) && w->sb_own[q]) && lw_block_within(w, block, w->sb_block[q]))) {
+                    moved = q;
+                    break;
+                }
+            }
+        }
+        if (((ret_own && (s->nkids == 1)) && (moved < 0))) {
+            need_retain = (s->is_borrow || (!lw_ret_is_fresh(w, s->kids[0])));
+        }
+        if (active > 0) {
+            if ((!void_ret)) {
+                int t = backend_lir_lmod_new_temp(w->l, LTK_SRET, w->ret_type, block);
+                if (t <= 0) {
+                    w->hard = 1;
+                    return 0;
+                }
+                b = (&w->l->blocks[(bid - 1)]);
+                b->ret_temp = t;
+                b->ret_retain = need_retain;
+                b->ret_pfx = ret_pfx;
+            }
+            for (q = (w->sb_n - 1); q >= 0; q--) {
+                int rsid;
+                int view_ret = ((lw_spelling_view(rsp) && (b->ret_expr > 0)) && lw_lir_mentions(w, b->ret_expr, w->sb_name[q]));
+                if (((q == moved) || (!w->sb_own[q]))) {
+                    continue;
+                }
+                if ((view_ret && (!w->sb_param[q]))) {
+                    continue;
+                }
+                if ((!lw_block_within(w, block, w->sb_block[q]))) {
+                    continue;
+                }
+                rsid = lw_sb_release_stmt(w, q, 1, 0);
+                if (rsid <= 0) {
+                    return 0;
+                }
+                if (backend_lir_lmod_block_add_cleanup(w->l, block, rsid) != 0) {
+                    w->hard = 1;
+                    return 0;
+                }
+            }
+        }
+        else {
+            if ((((ret_own && need_retain) && (b->ret_expr > 0)) && (!void_ret))) {
+                int t = backend_lir_lmod_new_temp(w->l, LTK_SRET, w->ret_type, block);
+                if (t <= 0) {
+                    w->hard = 1;
+                    return 0;
+                }
+                b = (&w->l->blocks[(bid - 1)]);
+                b->ret_temp = t;
+                b->ret_retain = 1;
+                b->ret_pfx = ret_pfx;
+            }
+            else {
+                if (((((b->ret_expr > 0) && (w->ret_type > 0)) && (!void_ret)) && lw_active_for_return(w, block, b->ret_expr, s->span.line, s->span.col))) {
+                    int t = backend_lir_lmod_new_temp(w->l, LTK_RET, w->ret_type, block);
+                    if (t <= 0) {
+                        w->hard = 1;
+                        return 0;
+                    }
+                    b = (&w->l->blocks[(bid - 1)]);
+                    b->ret_temp = t;
+                }
+            }
+        }
+    }
+    if ((!w->stmt_is_last)) {
+        sid = backend_lir_lmod_new_stmt(w->l, LS_RETBLOCK, s->span.file, s->span.line, s->span.col);
+        if (sid <= 0) {
+            w->hard = 1;
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].body_blk = ((int)((b - w->l->blocks)) + 1);
+        (*out) = sid;
+        return 0;
+    }
+    (*out) = 0;
+    return 0;
+}
+static int lw_stmt_if(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int cond;
+    int then_blk = 0;
+    int else_blk = 0;
+    int kid = 0;
+    if (s->nkids < 2) {
+        lw_abort(w, "L811");
+        return 0;
+    }
+    if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
+        return 0;
+    }
+    cond = lw_expr(w, s->kids[0]);
+    if (cond <= 0) {
+        return 0;
+    }
+    kid = 1;
+    if ((s->flags & 1)) {
+        int k = s->kids[kid++];
+        if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
+            lw_abort(w, "L817");
+            return 0;
+        }
+        then_blk = lw_block_stmt(w, k, LB_THEN, block);
+        if (then_blk <= 0) {
+            return 0;
+        }
+    }
+    if ((s->flags & 2)) {
+        int k = s->kids[kid++];
+        if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
+            lw_abort(w, "L823");
+            return 0;
+        }
+        else_blk = lw_block_stmt(w, k, LB_ELSE, block);
+        if (else_blk <= 0) {
+            return 0;
+        }
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_IF, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].cond = cond;
+    w->l->stmts[(sid - 1)].then_blk = then_blk;
+    w->l->stmts[(sid - 1)].else_blk = else_blk;
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_while(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int cond;
+    int body_blk;
+    if (((s->nkids < 2) || (!(s->flags & 1)))) {
+        lw_abort(w, "L837");
+        return 0;
+    }
+    if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
+        return 0;
+    }
+    cond = lw_expr(w, s->kids[0]);
+    if (cond <= 0) {
+        return 0;
+    }
+    if (w->m->stmts[(s->kids[1] - 1)].kind != TS_BLOCK) {
+        lw_abort(w, "L840");
+        return 0;
+    }
+    body_blk = lw_block_stmt(w, s->kids[1], LB_WHILE_BODY, block);
+    if (body_blk <= 0) {
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_WHILE, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].cond = cond;
+    w->l->stmts[(sid - 1)].body_blk = body_blk;
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_for(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int init = 0;
+    int cond = 0;
+    int step = 0;
+    int body_blk = 0;
+    int kid = 0;
+    int static_init = 0;
+    if ((s->flags & 1)) {
+        int k = s->kids[kid++];
+        if (k <= 0) {
+            lw_abort(w, "L854");
+            return 0;
+        }
+        if (((k <= w->m->nstmts) && (w->m->stmts[(k - 1)].kind == TS_DECL))) {
+            int vi = w->m->stmts[(k - 1)].aux;
+            if ((((vi > 0) && (vi <= w->m->nvars)) && w->m->vars[(vi - 1)].is_static)) {
+                static_init = 1;
+            }
+        }
+        if (lw_one_stmt(w, k, block, (&init)) != 0) {
+            return 0;
+        }
+        if (init <= 0) {
+            lw_abort(w, "L856");
+            return 0;
+        }
+    }
+    if ((s->flags & 2)) {
+        int ck = s->kids[kid++];
+        if (lw_hoist_for(w, block, ck, 1, 0) != 0) {
+            return 0;
+        }
+        cond = lw_expr(w, ck);
+        if (cond <= 0) {
+            return 0;
+        }
+    }
+    if ((s->flags & 4)) {
+        int sk = s->kids[kid++];
+        if (lw_hoist_for(w, block, sk, 1, 0) != 0) {
+            return 0;
+        }
+        step = lw_expr(w, sk);
+        if (step <= 0) {
+            return 0;
+        }
+    }
+    if ((s->flags & 8)) {
+        int k = s->kids[kid++];
+        if (((k <= 0) || (w->m->stmts[(k - 1)].kind != TS_BLOCK))) {
+            lw_abort(w, "L868");
+            return 0;
+        }
+        body_blk = lw_block_stmt(w, k, LB_FOR_BODY, block);
+        if (body_blk <= 0) {
+            return 0;
+        }
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_FOR, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].init_stmt = init;
+    w->l->stmts[(sid - 1)].cond = cond;
+    w->l->stmts[(sid - 1)].step = step;
+    w->l->stmts[(sid - 1)].body_blk = body_blk;
+    w->l->stmts[(sid - 1)].aux = (static_init ? 1 : 0);
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_loop(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    int blk;
+    (void)(tsid);
+    int n = s->nkids;
+    int body = 0;
+    int has_range = 0;
+    int k;
+    if (n < 1) {
+        lw_abort(w, "L900");
+        return 0;
+    }
+    if ((((n >= 1) && (s->kids[(n - 1)] > 0)) && (w->m->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK))) {
+        body = s->kids[(n - 1)];
+        n--;
+    }
+    if (n >= 2) {
+        has_range = 1;
+    }
+    if (((n < 1) || (n > 2))) {
+        lw_abort(w, "L901");
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_LOOP, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].aux = has_range;
+    e = lw_expr(w, s->kids[0]);
+    if (e <= 0) {
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].expr = e;
+    if (has_range) {
+        e = lw_expr(w, s->kids[1]);
+        if (e <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].rhs = e;
+    }
+    k = w->l->tmp_next;
+    w->l->tmp_next++;
+    w->l->stmts[(sid - 1)].loop_k = k;
+    if (body > 0) {
+        blk = lw_block_stmt(w, body, LB_FOR_BODY, block);
+        if (blk <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].body_blk = blk;
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_foreach(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    int blk;
+    (void)(tsid);
+    int n = s->nkids;
+    int body = 0;
+    int k;
+    if (n < 1) {
+        lw_abort(w, "L910");
+        return 0;
+    }
+    if ((((n >= 2) && (s->kids[(n - 1)] > 0)) && (w->m->stmts[(s->kids[(n - 1)] - 1)].kind == TS_BLOCK))) {
+        body = s->kids[(n - 1)];
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_FOREACH, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].aux = s->aux;
+    w->l->stmts[(sid - 1)].item_type = s->text;
+    w->l->stmts[(sid - 1)].fname = s->text2;
+    e = lw_expr(w, s->kids[0]);
+    if (e <= 0) {
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].expr = e;
+    k = w->l->tmp_next;
+    w->l->tmp_next++;
+    w->l->stmts[(sid - 1)].loop_k = k;
+    if (body > 0) {
+        blk = lw_block_stmt(w, body, LB_FOR_BODY, block);
+        if (blk <= 0) {
+            return 0;
+        }
+        w->l->stmts[(sid - 1)].body_blk = blk;
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_jump(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int ids[64];
+    int n = 0;
+    if (s->nkids != 0) {
+        lw_abort(w, "L885");
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_JUMP, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].aux = ((s->kind == TS_BREAK) ? LJ_BREAK : LJ_CONTINUE);
+    w->l->stmts[(sid - 1)].err_edge = s->err_edge;
+    w->l->stmts[(sid - 1)].target = ((s->kind == TS_BREAK) ? lw_break_id(w) : lw_loop_id(w));
+    w->l->stmts[(sid - 1)].scope = s->scope;
+    if (lw_jump_cleanups(w, block, s->err_edge, (s->kind == TS_CONT), s->span.line, s->span.col, ids, (&n)) != 0) {
+        return 0;
+    }
+    if (lw_add_cleanups_to_stmt(w, sid, ids, n) != 0) {
+        return 0;
+    }
+{
+        int q;
+        int target = w->l->stmts[(sid - 1)].target;
+        for (q = (w->sb_n - 1); q >= 0; q--) {
+            int rsid;
+            if (((!w->sb_own[q]) || w->sb_notail[q])) {
+                continue;
+            }
+            if ((!lw_block_within(w, block, w->sb_block[q]))) {
+                continue;
+            }
+            if ((!lw_block_within(w, w->sb_block[q], target))) {
+                continue;
+            }
+            rsid = lw_sb_release_stmt(w, q, w->sb_kind[q], 0);
+            if (rsid <= 0) {
+                return 0;
+            }
+            if (backend_lir_lmod_stmt_add_cleanup(w->l, sid, rsid) != 0) {
+                w->hard = 1;
+                return 0;
+            }
+        }
+    }
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_delete(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    (void)(tsid);
+    (void)(block);
+    const char * sp;
+    const char * base;
+    const char * b;
+    size_t bl;
+    struct backend_tir_ct_texpr * te;
+    if (s->nkids != 1) {
+        lw_abort(w, "L9000");
+        return 0;
+    }
+    e = lw_expr(w, s->kids[0]);
+    if (e <= 0) {
+        return 0;
+    }
+    te = (&w->m->exprs[(s->kids[0] - 1)]);
+    sp = backend_tir_tmod_cspell(w->m, te->type);
+    if ((!sp)) {
+        sp = "";
+    }
+    if (strncmp(sp, "struct ", 7) == 0) {
+        sp += 7;
+    }
+    else {
+        if (strncmp(sp, "union ", 6) == 0) {
+            sp += 6;
+        }
+    }
+    bl = strlen(sp);
+    while (((bl > 0) && ((sp[(bl - 1)] == '*') || (sp[(bl - 1)] == ' ')))) {
+        bl--;
+    }
+    b = runtime_text_ct_intern_len(sp, (int)(bl));
+    if ((!b)) {
+        w->hard = 1;
+        return 0;
+    }
+    base = b;
+    sid = backend_lir_lmod_new_stmt(w->l, LS_DROP, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].expr = e;
+    w->l->stmts[(sid - 1)].type = lw_type(w, te->type);
+    w->l->stmts[(sid - 1)].name = base;
+    w->l->stmts[(sid - 1)].aux = ((s->aux == 1) ? 1 : 2);
+    w->l->stmts[(sid - 1)].assignable = (((((te->kind == TK_NAME_LOCAL) || (te->kind == TK_NAME_GLOBAL)) || (te->kind == TK_FIELD)) || (te->kind == TK_INDEX)) || (te->kind == TK_DEREF));
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_switch(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int cond;
+    int swblk;
+    if (s->nkids < 2) {
+        lw_abort(w, "L7900");
+        return 0;
+    }
+    if (lw_hoist_for(w, block, s->kids[0], 1, 0) != 0) {
+        return 0;
+    }
+    cond = lw_expr(w, s->kids[0]);
+    if (cond <= 0) {
+        return 0;
+    }
+    swblk = lw_block_stmt(w, s->kids[1], LB_SWITCH, block);
+    if (swblk <= 0) {
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_SWITCH, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].cond = cond;
+    w->l->stmts[(sid - 1)].body_blk = swblk;
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_case(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int nval = (s->aux ? 0 : ((s->flags & 1) ? 2 : 1));
+    int i;
+    int v1 = 0;
+    int v2 = 0;
+    int cblk;
+    if (s->nkids < nval) {
+        lw_abort(w, "L7910");
+        return 0;
+    }
+    for (i = 0; i < nval; i++) {
+        int ve = lw_expr(w, s->kids[i]);
+        if (ve <= 0) {
+            return 0;
+        }
+        if (i == 0) {
+            v1 = ve;
+        }
+        else {
+            v2 = ve;
+        }
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_CASE, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].aux = s->aux;
+    w->l->stmts[(sid - 1)].expr = v1;
+    w->l->stmts[(sid - 1)].rhs = v2;
+    cblk = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
+    if (cblk <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    for (i = nval; i < s->nkids; i++) {
+        int sub = 0;
+        if (lw_one_stmt(w, s->kids[i], cblk, (&sub)) != 0) {
+            return 0;
+        }
+        if (((sub > 0) && (backend_lir_lmod_block_add_stmt(w->l, cblk, sub) != 0))) {
+            w->hard = 1;
+            return 0;
+        }
+    }
+    if (lw_tail_cleanups(w, cblk, s->scope, 0) != 0) {
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].body_blk = cblk;
+    if (backend_lir_lmod_block_add_stmt(w->l, block, sid) != 0) {
+        w->hard = 1;
+        return 0;
+    }
+    (*out) = 0;
+    return 0;
+}
+static int lw_stmt_do(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int cond;
+    int body;
+    if (s->nkids < 2) {
+        lw_abort(w, "L7920");
+        return 0;
+    }
+    if (lw_hoist_for(w, block, s->kids[1], 1, 0) != 0) {
+        return 0;
+    }
+    body = lw_block_stmt(w, s->kids[0], LB_DO_BODY, block);
+    if (body <= 0) {
+        return 0;
+    }
+    cond = lw_expr(w, s->kids[1]);
+    if (cond <= 0) {
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_DO, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].cond = cond;
+    w->l->stmts[(sid - 1)].body_blk = body;
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_match(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    int e;
+    (void)(tsid);
+    struct backend_tir_ct_tadt * a;
+    int temp;
+    int j;
+    int nonadt;
+    int ext;
+    char * cacc;
+    int clen;
+    int ccap;
+    nonadt = (s->aux & 4);
+    a = (nonadt ? (struct backend_tir_ct_tadt *)(0) : lw_adt_row(w, s->text));
+    if (((!nonadt) && (!a))) {
+        lw_abort(w, "L7830");
+        return 0;
+    }
+    ext = 0;
+    for (j = 1; j < s->nkids; j++) {
+        if (w->m->stmts[(s->kids[j] - 1)].guard >= 0) {
+            ext = 1;
+        }
+    }
+    temp = backend_lir_lmod_new_temp(w->l, LTK_MATCH, 0, block);
+    if (temp <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_MATCH, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    e = lw_expr(w, s->kids[0]);
+    if (e <= 0) {
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].expr = e;
+    w->l->stmts[(sid - 1)].name = (nonadt ? (s->text2 ? s->text2 : "") : a->full);
+    w->l->stmts[(sid - 1)].origin = temp;
+    w->l->stmts[(sid - 1)].aux = (s->aux | (ext ? 8 : 0));
+    cacc = (char *)(0);
+    clen = 0;
+    ccap = 0;
+    for (j = 1; j < s->nkids; j++) {
+        struct backend_tir_ct_tstmt * arm = (&w->m->stmts[(s->kids[j] - 1)]);
+        int blk;
+        if (lw_conds_put((&cacc), (&clen), (&ccap), arm->text2) != 0) {
+            free(cacc);
+            w->hard = 1;
+            return 0;
+        }
+        blk = lw_match_arm_block(w, s->kids[j], temp, 0, block, ext, (((s->nkids - 1) > 1) ? 1 : 0));
+        if (blk <= 0) {
+            free(cacc);
+            lw_abort(w, "L7831");
+            return 0;
+        }
+        if (((backend_lir_lmod_stmt_add_kid(w->l, sid, (int)(arm->num)) != 0) || (backend_lir_lmod_stmt_add_kid(w->l, sid, blk) != 0))) {
+            free(cacc);
+            w->hard = 1;
+            return 0;
+        }
+    }
+    w->l->stmts[(sid - 1)].spelling = runtime_text_ct_intern((cacc ? cacc : ""));
+    free(cacc);
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_goto(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    (void)(block);
+    if (((!s->text) || (!s->text[0]))) {
+        lw_abort(w, "L899");
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_GOTO, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].name = s->text;
+    (*out) = sid;
+    return 0;
+}
+static int lw_stmt_label(struct backend_lir_Lower * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
+    int sid;
+    (void)(tsid);
+    int k;
+    if (((!s->text) || (!s->text[0]))) {
+        lw_abort(w, "L907");
+        return 0;
+    }
+    sid = backend_lir_lmod_new_stmt(w->l, LS_LABEL, s->span.file, s->span.line, s->span.col);
+    if (sid <= 0) {
+        w->hard = 1;
+        return 0;
+    }
+    w->l->stmts[(sid - 1)].name = s->text;
+{
+        int lk = backend_lir_lmod_new_block(w->l, LB_BLOCK, s->scope, block);
+        if (lk <= 0) {
+            w->hard = 1;
+            return 0;
+        }
+        for (k = 0; k < s->nkids; k++) {
+            int sub = 0;
+            if (lw_one_stmt(w, s->kids[k], lk, (&sub)) != 0) {
+                return 0;
+            }
+            if (((sub > 0) && (backend_lir_lmod_block_add_stmt(w->l, lk, sub) != 0))) {
+                w->hard = 1;
+                return 0;
+            }
+        }
+        w->l->stmts[(sid - 1)].body_blk = lk;
+    }
+    (*out) = sid;
+    return 0;
 }
 static int lw_fill_block(struct backend_lir_Lower * w, int tsid, int blk) {
     struct backend_tir_ct_tstmt * s;

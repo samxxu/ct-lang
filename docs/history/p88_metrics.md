@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105495 io_cap=2048
+     emitted_before=48223 emitted_after=105573 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -386,6 +386,10 @@
       容器 provenance（Lower.h.ct）。Expr.h.ct 净增约 100 行、Lower.h.ct
       增 7 行，发射 C 105389 -> 105495 行（+106，仅编译器自身源码），
       Emitter.h.ct 仍 1611，切片清单仍为 76。)
+     (SH-127 S3 拆分 `lw_one_stmt` 后复测：Lower.h.ct 的 19 个 TStmt kind
+      按语句种类拆为 17 个 `lw_stmt_*` slice（lw_one_stmt 1016 -> 67 行），
+      发射 C 105495 -> 105573 行（+78，仅编译器自身源码），Emitter.h.ct
+      仍 1611，切片清单仍为 76。)
 -->
 
 ## 1 切片清单

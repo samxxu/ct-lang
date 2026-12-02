@@ -7947,7 +7947,7 @@ echo "== SH-127 giant-function ratchet (FR-01) =="
 # oversized function still turns it red.
 if python3 tools/fn_size.py --check >"$work/fnsize.out" 2>"$work/fnsize.err" \
    && python3 tools/fn_size.py --selftest >"$work/fnsize.st" 2>&1; then
-    ok "SH-127 function sizes ($(tail -1 "$work/fnsize.out"))"
+    ok "SH-127 function sizes ($(grep -m1 'parse_postfix' "$work/fnsize.out"); $(grep -m1 'lw_one_stmt' "$work/fnsize.out"))"
 else
     bad "SH-127 function sizes" "$(cat "$work/fnsize.err" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi
