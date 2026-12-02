@@ -7939,6 +7939,20 @@ else
 fi
 
 echo
+echo "== SH-127 giant-function ratchet (FR-01) =="
+# The debt SH-127 pays is a function that grows until no reviewer can hold it
+# in one pass. `tools/fn_size.py` enforces the cap the split produced
+# (`parse_postfix` and every `pf_*` piece <= 400 lines) and reports the three
+# functions the issue defers to a later slice. Its selftest proves an
+# oversized function still turns it red.
+if python3 tools/fn_size.py --check >"$work/fnsize.out" 2>"$work/fnsize.err" \
+   && python3 tools/fn_size.py --selftest >"$work/fnsize.st" 2>&1; then
+    ok "SH-127 function sizes ($(tail -1 "$work/fnsize.out"))"
+else
+    bad "SH-127 function sizes" "$(cat "$work/fnsize.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a

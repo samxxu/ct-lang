@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""fn_size.py - the SH-127 giant-function ratchet (FR-01).
+
+The architecture debt this gate guards is a *function* that grows until a
+reviewer can no longer hold it in one pass. SH-127 splits `parse_postfix` by
+expression form and records the caps for the pieces it produced; the other
+three reviewed giants (`parse_primary`, `Module::build_main`,
+`Lower::lw_one_stmt`) are reported so a later slice has machine-checked
+numbers instead of prose.
+
+Enforced (`--check`):
+  * `parse_postfix` in `frontend/parse/Expr.h.ct` <= 400 lines (SH-127
+    acceptance);
+  * every `pf_*` extraction of that split <= 400 lines -- a "split" that
+    leaves a 900-line helper is the same debt under a new name.
+
+Reported, not enforced (the SH-127 evaluation targets; a later slice lowers
+the caps):
+  * `parse_primary`, `Module::build_main`, `Lower::lw_one_stmt` sizes.
+
+The line count is signature line through closing brace inclusive, so the
+number matches the SH-127 issue's own measurement (`parse_postfix` "~1658
+lines"). Only single-line function declarators are measured; a multi-line
+one is skipped, never guessed -- every tracked function has a one-line
+signature.
+
+Usage:
+    python3 tools/fn_size.py --check [--root R]
+    python3 tools/fn_size.py --selftest
+Exit: 0 ok, 1 a cap is exceeded or the selftest misbehaves, 2 usage.
+"""
+
+import argparse
+import os
+import re
+import sys
+import tempfile
+
+TRACKED = {
+    ("frontend/parse/Expr.h.ct", "parse_postfix"): 400,
+}
+HELPER_CAP = 400
+HELPER_PREFIX = "pf_"
+REPORT = [
+    ("frontend/parse/Expr.h.ct", "parse_primary"),
+    ("frontend/module/Module.h.ct", "build_main"),
+    ("backend/lir/Lower.h.ct", "lw_one_stmt"),
+]
+CT_ROOT = os.path.join("selfhost", "ct-ast")
+
+# A single-line declarator: at column 0 (a free function) or at exactly four
+# spaces (a trait-impl method), a return type and a name. The body brace is
+# either at the end of the line or alone on the next one (the project's
+# style). `impl ... {`, trait prototypes (`...);`) and statement lines inside a
+# body (>= 8 spaces) never match.
+FUNC = re.compile(
+    r"^(?P<indent> {0,4})(?P<ret>[A-Za-z_][A-Za-z0-9_:<>,\* \[\]]*?\s+)"
+    r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^;]*\)\s*(?P<brace>\{\s*)?$"
+)
+
+
+def code_view(text):
+    """Return one code-only rendering of a whole file (comments and quoted
+    text blanked) and the original lines, so a multi-line comment cannot leak
+    a brace into the count."""
+    raw = text.splitlines(True)
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i + 2)
+            if j < 0:
+                j = n
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            if j < 0:
+                j = n
+            else:
+                j += 2
+            out.append("".join("\n" if ch == "\n" else " "
+                               for ch in text[i:j]))
+            i = j
+            continue
+        if c in "\"'":
+            q = c
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == q:
+                    j += 1
+                    break
+                j += 1
+            out.append(" " * (j - i))
+            i = j
+            continue
+        out.append(c)
+        i += 1
+    code = "".join(out).splitlines(True)
+    return raw, code
+
+
+def scan(path):
+    """Yield (name, start, end) for every measured function in one .ct file."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        raw, code_lines = code_view(fh.read())
+    funcs = []
+    depth = 0
+    cur = None
+    pending = None
+    for idx, text in enumerate(raw):
+        lineno = idx + 1
+        text = text.rstrip("\n")
+        code = code_lines[idx].rstrip("\n") if idx < len(code_lines) else ""
+        if cur is None and pending is None:
+            m = FUNC.match(text)
+            if m:
+                if m.group("brace"):
+                    cur = [m.group("name"), lineno, depth]
+                else:
+                    pending = [m.group("name"), lineno, depth]
+        elif cur is None and pending is not None:
+            if re.match(r"^\s*\{\s*$", code):
+                cur = pending
+                pending = None
+            else:
+                pending = None
+                m = FUNC.match(text)
+                if m:
+                    if m.group("brace"):
+                        cur = [m.group("name"), lineno, depth]
+                    else:
+                        pending = [m.group("name"), lineno, depth]
+        if cur is not None:
+            depth += code.count("{") - code.count("}")
+            if depth == cur[2]:
+                funcs.append((cur[0], cur[1], lineno))
+                cur = None
+        else:
+            depth += code.count("{") - code.count("}")
+            if depth < 0:
+                depth = 0
+    return funcs
+
+
+def measure(root):
+    """name -> (path, start, end, lines) over the ct-ast tree."""
+    found = {}
+    base = os.path.join(root, CT_ROOT)
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        for name in sorted(filenames):
+            if not name.endswith(".ct"):
+                continue
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, base)
+            for fn, start, end in scan(path):
+                found[(rel, fn)] = (start, end, end - start + 1)
+    return found
+
+
+def judge(root):
+    """Return (errors, lines) for one tree."""
+    errors = []
+    report = []
+    found = measure(root)
+    for (rel, fn), cap in sorted(TRACKED.items()):
+        rec = found.get((rel, fn))
+        if rec is None:
+            errors.append("tracked function %s in %s was not found" % (fn, rel))
+            continue
+        start, end, lines = rec
+        if lines > cap:
+            errors.append("%s in %s is %d lines (cap %d), at line %d"
+                          % (fn, rel, lines, cap, start))
+        else:
+            report.append("%s %d/%d lines" % (fn, lines, cap))
+    # Every split helper is capped too.
+    helpers = 0
+    for (rel, fn), (start, end, lines) in sorted(found.items()):
+        if not fn.startswith(HELPER_PREFIX):
+            continue
+        helpers += 1
+        if lines > HELPER_CAP:
+            errors.append("helper %s in %s is %d lines (cap %d), at line %d"
+                          % (fn, rel, lines, HELPER_CAP, start))
+    report.append("%d %s* helpers, all within %d lines"
+                  % (helpers, HELPER_PREFIX, HELPER_CAP))
+    for rel, fn in REPORT:
+        rec = found.get((rel, fn))
+        if rec is not None:
+            report.append("review target %s: %d lines" % (fn, rec[2]))
+    return errors, report
+
+
+def write_fixture(root, name, body_lines):
+    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("static int %s(void)\n{\n%s}\n" % (name, body))
+
+
+def selftest():
+    fails = []
+
+    def expect(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            make(root)
+            errors, _ = judge(root)
+            if want_errors and not errors:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errors:
+                fails.append("%s: expected green, got %s" % (name, errors[0]))
+
+    expect("a 420-line parse_postfix is red",
+           lambda r: write_fixture(r, "parse_postfix", 420), True)
+    expect("a 399-line parse_postfix is green",
+           lambda r: write_fixture(r, "parse_postfix", 399), False)
+    expect("a 401-line pf_helper is red",
+           lambda r: write_fixture(r, "pf_giant", 401), True)
+
+    with tempfile.TemporaryDirectory() as root:
+        write_fixture(root, "parse_postfix", 399)
+        path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\nstatic int pf_ok(void)\n{\n    return 1;\n}\n")
+        errors, _ = judge(root)
+        if errors:
+            fails.append("a split tree with parse_postfix + pf_ok was red: %s"
+                         % errors[0])
+
+    if fails:
+        for f in fails:
+            print("fn_size selftest: FAIL: %s" % f, file=sys.stderr)
+        return 1
+    print("fn_size: selftest ok (oversized parse_postfix/helper red, split tree green)")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.check:
+        ap.print_usage(sys.stderr)
+        return 2
+    errors, report = judge(args.root)
+    for line in report:
+        print("fn_size: " + line)
+    for e in errors:
+        print("fn_size: FAIL: " + e, file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
