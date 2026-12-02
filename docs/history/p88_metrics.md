@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105207 io_cap=2048
+     emitted_before=48223 emitted_after=105365 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -373,6 +373,13 @@
       `pnames` / `pvers` / `purls` / `ptags` / `pshas` 五个数组，以及
       `ct update` 的旧 `std/std` 自动迁移，发射 C 105404 -> 105210 行
       （-194，仅编译器自身源码），Emitter.h.ct 仍 1611，切片清单仍为 76)
+     (Q-7 拼写表后复测：`LModule.h.ct` 增 `LSpellRow` 行表与 `lmod_spell_*`
+      访问器，`Module.h.ct` 增三个行 builder（ABI / ADT 生命周期 / map
+      prologue），`EmitHeader.h.ct` / `EmitShell.h.ct` 的写者改为纯行打印；
+      Emitter.h.ct 仍 1611，Module.h.ct 5289 -> 5478，LModule.h.ct 1278 ->
+      1361，EmitHeader.h.ct 738 -> 756，EmitShell.h.ct 1838 -> 1713，
+      发射 C 105207 -> 105365 行（仅编译器自身源码增长；87 语料、
+      模块工程、ABI/ADT 夹具与自举 C 树逐字节不变）。)
 -->
 
 ## 1 切片清单
