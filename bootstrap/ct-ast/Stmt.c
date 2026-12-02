@@ -3284,7 +3284,7 @@ static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int c
             self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->own_line = line;
         }
         if (self->mem->nowner >= 4096) {
-            return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many owned variables");
+            return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         }
         self->mem->own_decl[self->mem->nowner] = d;
         self->mem->own_kind[self->mem->nowner] = 1;

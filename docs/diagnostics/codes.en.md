@@ -112,6 +112,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-004 | warning | A slice view escapes together with a local array | v0.88.3+ (unreleased) | `warning: slice escape: ...` | test/ast/p_lang25.sh |
 | W-MEM-005 | warning | A `Box<X>` field forms a direct cycle | v0.88.3+ (unreleased) | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | A borrowed `Str` / `U16Str` view escapes | v0.88.3+ (unreleased) | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
+| W-MEM-007 | warning | The direct-cycle analysis hit its fixed window (256 rows / 64 `Box<X>` edges per struct), so the result is incomplete (SH-128 FR-13); `ct check` / `leaks = error` raise it to error | v1.2.4+ (unreleased) | `warning: the direct-cycle analysis covers only the first 256 struct rows ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` deprecated alias (LANG-24) | v0.88.3+ (unreleased) | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 Extension and duplicate-check rules
@@ -125,8 +126,8 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 3. **No reuse**: when a code's meaning changes, add a new code; keep the old code and mark it
    `retired` in this table (a `retired` row is not deleted, but the source must no longer
    reference it).
-4. **One batch at a time**: this table registers **61** wired-in codes across 9 domains
-   (`E` 46 + `W` 15: PARSE 22, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 7, NAME 2,
+4. **One batch at a time**: this table registers **62** wired-in codes across 9 domains
+   (`E` 46 + `W` 16: PARSE 22, DRIVER 5, LOWER 6, IR 10, TYPE 5, LANG 2, MEM 8, NAME 2,
    TRAIT 2); existing diagnostics that are not mapped fall back to each domain's `999`, and new
    domains must not be invented.
 5. **Tests**: every code has at least one re-runnable command (the last column of the table

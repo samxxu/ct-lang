@@ -751,7 +751,7 @@ static int mark_borrow(struct Stmt *self, int n, int line, int col)
         }
         /* the pools live in Memory, whose cap is 4096; the guard keeps the two
            arrays in step instead of running past the second one */
-        if (self->mem->nowner >= 4096) return self->mem->fail("too many owned variables");
+        if (self->mem->nowner >= 4096) return self->mem->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         self->mem->own_decl[self->mem->nowner] = d;
         self->mem->own_kind[self->mem->nowner] = 1;
         self->mem->own_var[self->mem->nowner] = vi;

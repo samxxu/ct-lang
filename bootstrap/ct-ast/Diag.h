@@ -188,6 +188,7 @@ int tool_diag_ct_diag_nwarn(void);
 void tool_diag_ct_diag_set_leaks_error(int);
 int tool_diag_ct_diag_leaks_failed(void);
 int tool_diag_ct_cycle_warn(int, int, const char *, const char *);
+int tool_diag_ct_cycle_limit_warn(int, int, const char *, const char *);
 void tool_diag_ct_diag_set_strict(int);
 void tool_diag_ct_diag_set_types_level(int);
 void tool_diag_ct_diag_set_types_class(int, int);

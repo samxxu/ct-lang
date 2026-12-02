@@ -107,6 +107,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-004 | warning | 切片视图随局部数组逃逸 | v0.88.3+（未发版） | `warning: slice escape: ...` | test/ast/p_lang25.sh |
 | W-MEM-005 | warning | `Box<X>` 字段直接成环 | v0.88.3+（未发版） | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | 借用 `Str` / `U16Str` 视图逃逸 | v0.88.3+（未发版） | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
+| W-MEM-007 | warning | 直接成环分析触到固定窗口（256 行 / 每 struct 64 条出边），结果不完整（SH-128 FR-13）；`ct check` / `leaks = error` 升为 error | v1.2.4+（未发版） | `warning: the direct-cycle analysis covers only the first 256 struct rows ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` 弃用别名（LANG-24） | v0.88.3+（未发版） | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 扩展与查重规则
@@ -114,7 +115,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 1. **先登记后实现**：新码先加本表一行，再在 `tool/diag/Diag.h.ct` 的两个映射函数里落字符串；两边集合必须相等。
 2. **查重是门禁**：`test/docs/check-docs.py` 断言本表无重复 code、格式合法、级别前缀一致、每格非空、行数 ≥ 20，并扫描 `selfhost/ct-ast/**/*.ct` 的码字面量集合与本文逐项相等。少一行、多一行、拼错大小写都红。
 3. **不得复用**：一个 code 的语义变了就新增 code；旧码保留并在本表标注 `retired`（`retired` 不删除行，但源码不得再引用）。
-4. **一批只做一批**：本表登记 9 个域共 **61** 个已接入的码（`E` 46 + `W` 15：PARSE 22、DRIVER 5、LOWER 6、IR 10、TYPE 5、LANG 2、MEM 7、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
+4. **一批只做一批**：本表登记 9 个域共 **62** 个已接入的码（`E` 46 + `W` 16：PARSE 22、DRIVER 5、LOWER 6、IR 10、TYPE 5、LANG 2、MEM 8、NAME 2、TRAIT 2）；未映射的既有诊断走各域 `999` 兜底，不得自行发明新域。
 5. **测试**：每个 code 至少一个可复跑命令（上表最后一列）；新增码必须同时加正例或负例，不能只改文档。
 
 ## 5 边界与非目标

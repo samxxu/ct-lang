@@ -3285,8 +3285,22 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
     int j;
     int k;
     int n;
+    int dropped;
     nrows = _self->sym->nstructs;
     if (nrows > CYCLE_ROWS) {
+        int lim = CYCLE_ROWS;
+        int line = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, lim)->line;
+        int col = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, lim)->col;
+        const char * msg = tool_sh_ct_scratch_fmt("the direct-cycle analysis covers only the first %d struct rows, but this program declares %d; a cycle in the remaining rows is not reported", CYCLE_ROWS, nrows);
+        if (line < 1) {
+            line = 1;
+        }
+        if (col < 1) {
+            col = 1;
+        }
+        if (tool_diag_ct_cycle_limit_warn(line, col, msg, cycle_file(_self, lim)) != 0) {
+            return 1;
+        }
         nrows = CYCLE_ROWS;
     }
     for (i = 0; i < nrows; i++) {
@@ -3302,6 +3316,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
         if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->is_inst) {
             continue;
         }
+        dropped = 0;
         for (fi = 0; fi < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->nfields; fi++) {
             k = cycle_Box_target(_self, i, fi);
             if (k < 0) {
@@ -3316,6 +3331,21 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
                 continue;
             }
             if (frontend_module_g_cycle_nout[i] >= CYCLE_DEGREE) {
+                if ((!dropped)) {
+                    const char * dmsg = tool_sh_ct_scratch_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->name);
+                    int dline = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->line;
+                    int dcol = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->col;
+                    if (dline < 1) {
+                        dline = 1;
+                    }
+                    if (dcol < 1) {
+                        dcol = 1;
+                    }
+                    if (tool_diag_ct_cycle_limit_warn(dline, dcol, dmsg, cycle_file(_self, i)) != 0) {
+                        return 1;
+                    }
+                    dropped = 1;
+                }
                 continue;
             }
             frontend_module_g_cycle_adj[i][frontend_module_g_cycle_nout[i]++] = k;

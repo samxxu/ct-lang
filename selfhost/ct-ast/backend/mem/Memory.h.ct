@@ -193,7 +193,7 @@ impl MemoryOps for Memory {
                 }
             }
             if (vi >= 0) self->sym->var_at(vi)->autodrop = 1;
-            if (self->nowner >= MAX_VARS) return self->fail("too many owned variables");
+            if (self->nowner >= MAX_VARS) return self->fail("too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
             self->own_kind[self->nowner] = 0;
             self->own_var[self->nowner] = vi;
             self->own_decl[self->nowner] = d;

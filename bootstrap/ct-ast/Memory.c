@@ -274,7 +274,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n
             _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->autodrop = 1;
         }
         if (_self->nowner >= MAX_VARS) {
-            return _self->__backend_mem_memoryops_vptr->fail(_self, "too many owned variables");
+            return _self->__backend_mem_memoryops_vptr->fail(_self, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
         }
         _self->own_kind[_self->nowner] = 0;
         _self->own_var[_self->nowner] = vi;

@@ -180,6 +180,7 @@ struct tool_diag_DiagStore_vtbl {
     int (*record_std_shadow)(void *, int, int, const char *, const char *);
     int (*record_leak)(void *, int, int, int, const char *, const char *, const char *);
     int (*record_cycle)(void *, int, int, const char *, const char *);
+    int (*record_cycle_limit)(void *, int, int, const char *, const char *);
     int (*emit)(void *, int, int);
     void (*put_json)(void *, FILE *, const char *);
     int (*nsem)(void *);
@@ -253,6 +254,7 @@ int tool_diag_ct_diag_nwarn(void);
 void tool_diag_ct_diag_set_leaks_error(int);
 int tool_diag_ct_diag_leaks_failed(void);
 int tool_diag_ct_cycle_warn(int, int, const char *, const char *);
+int tool_diag_ct_cycle_limit_warn(int, int, const char *, const char *);
 void tool_diag_ct_diag_set_strict(int);
 void tool_diag_ct_diag_set_types_level(int);
 void tool_diag_ct_diag_set_types_class(int, int);
@@ -681,6 +683,30 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int line,
     return 0;
 }
 
+static int tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int line, int col, const char * msg, const char * path) {
+    struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
+    struct tool_diag_Warn * w;
+    (void)(_self);
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+        return (-1);
+    }
+    w = (&_self->warns[_self->nwarns]);
+    w->kind = 16;
+    w->line = line;
+    w->col = col;
+    w->path_line = 0;
+    w->file = diag_dup(path);
+    if ((!w->file)) {
+        return (-1);
+    }
+    w->var = "";
+    w->tname = "";
+    w->stype = "";
+    w->msg = diag_intern(msg);
+    _self->nwarns++;
+    return 0;
+}
+
 static void tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, const char * s) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
@@ -728,7 +754,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
     if (_self->leaks_error) {
         for (i = 0; i < _self->nwarns; i++) {
             int k = _self->warns[i].kind;
-            if ((((k == 0) || (k == 2)) || (k == 10))) {
+            if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16))) {
                 leak_errs++;
             }
         }
@@ -745,7 +771,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
             fputs("\"code\":\"", jf);
             _self->__tool_diag_diagstore_vptr->put_json(_self, jf, tool_diag_ct_diag_warn_code(w->kind));
             fputs("\",", jf);
-            if ((((_self->strict == 1) || ((w->kind == 1) && (_self->strict == 2))) || (_self->leaks_error && (((w->kind == 0) || (w->kind == 2)) || (w->kind == 10))))) {
+            if ((((_self->strict == 1) || ((w->kind == 1) && (_self->strict == 2))) || (_self->leaks_error && ((((w->kind == 0) || (w->kind == 2)) || (w->kind == 10)) || (w->kind == 16))))) {
                 fputs("\"severity\":\"error\",", jf);
             }
             wk = w->kind;
@@ -923,6 +949,17 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
+            else if (1 && (__ct_match20 == 16)) {
+                fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
+                _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
+                fprintf(jf, "\",\"line\":%d,", w->line);
+                if ((_self->strict && (w->col > 0))) {
+                    fprintf(jf, "\"col\":%d,", w->col);
+                }
+                fputs("\"message\":\"", jf);
+                _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
+                fputs("\"}", jf);
+            }
             else {
                 fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
@@ -997,6 +1034,9 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
             else if (1 && (__ct_match21 == 10)) {
+                fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
+            }
+            else if (1 && (__ct_match21 == 16)) {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
             else {
@@ -1082,6 +1122,7 @@ static const struct tool_diag_DiagStore_vtbl tool_diag_Diag_tool_diag_DiagStore_
     .record_std_shadow = tool_diag_Diag_tool_diag_DiagStore_record_std_shadow,
     .record_leak = tool_diag_Diag_tool_diag_DiagStore_record_leak,
     .record_cycle = tool_diag_Diag_tool_diag_DiagStore_record_cycle,
+    .record_cycle_limit = tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit,
     .put_json = tool_diag_Diag_tool_diag_DiagStore_put_json,
     .emit = tool_diag_Diag_tool_diag_DiagStore_emit,
     .nsem = tool_diag_Diag_tool_diag_DiagStore_nsem,
@@ -1273,6 +1314,9 @@ const char * tool_diag_ct_diag_warn_code(int kind) {
     if (kind == 15) {
         return "W-NAME-002";
     }
+    if (kind == 16) {
+        return "W-MEM-007";
+    }
     return "";
 }
 static const char * diag_intern(const char * s) {
@@ -1371,7 +1415,7 @@ int tool_diag_ct_diag_leaks_failed(void) {
     }
     for (i = 0; i < tool_diag_g_diag.nwarns; i++) {
         int k = tool_diag_g_diag.warns[i].kind;
-        if ((((k == 0) || (k == 2)) || (k == 10))) {
+        if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16))) {
             return 1;
         }
     }
@@ -1379,6 +1423,9 @@ int tool_diag_ct_diag_leaks_failed(void) {
 }
 int tool_diag_ct_cycle_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle(&tool_diag_g_diag, line, col, msg, path);
+}
+int tool_diag_ct_cycle_limit_warn(int line, int col, const char * msg, const char * path) {
+    return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle_limit(&tool_diag_g_diag, line, col, msg, path);
 }
 void tool_diag_ct_diag_set_strict(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_strict(&tool_diag_g_diag, on);

@@ -5155,22 +5155,58 @@ cmd_too_long:
        its smallest row, so A -> B -> A and B -> A -> B are one finding. */
     int cycle_check(void)
     {
-        int nrows, i, fi, a, b, c, j, k, n;
+        int nrows, i, fi, a, b, c, j, k, n, dropped;
 
         nrows = self->sym->nstructs;
-        if (nrows > CYCLE_ROWS) nrows = CYCLE_ROWS;
+        /* SH-128 FR-13: the fixed row window is a budget, not a language cap.
+           A >CYCLE_ROWS program is legal, so this is a diagnostic (W-MEM-007)
+           rather than a hard error in the warn paths; the point is that a
+           truncated analysis is never silent. `ct check` / `leaks = error`
+           escalate it like a cycle finding. */
+        if (nrows > CYCLE_ROWS) {
+            int lim = CYCLE_ROWS;
+            int line = self->sym->struct_at(lim)->line;
+            int col = self->sym->struct_at(lim)->col;
+            const char *msg = tool::sh::ct_scratch_fmt(
+                "the direct-cycle analysis covers only the first %d struct rows, but this program declares %d; a cycle in the remaining rows is not reported",
+                CYCLE_ROWS, nrows);
+            if (line < 1) line = 1;
+            if (col < 1) col = 1;
+            if (tool::diag::ct_cycle_limit_warn(line, col, msg,
+                                                cycle_file(self, lim)) != 0)
+                return 1;
+            nrows = CYCLE_ROWS;
+        }
         for (i = 0; i < nrows; i++) g_cycle_nout[i] = 0;
         for (i = 0; i < nrows; i++) {
             if (!self->sym->struct_at(i)->defined) continue;
             if (self->sym->struct_at(i)->is_template) continue;
             if (self->sym->struct_at(i)->is_inst) continue;
+            dropped = 0;
             for (fi = 0; fi < self->sym->struct_at(i)->nfields; fi++) {
                 k = cycle_Box_target(self, i, fi);
                 if (k < 0) continue;
                 for (j = 0; j < g_cycle_nout[i]; j++)
                     if (g_cycle_adj[i][j] == k) break;
                 if (j < g_cycle_nout[i]) continue;
-                if (g_cycle_nout[i] >= CYCLE_DEGREE) continue;
+                if (g_cycle_nout[i] >= CYCLE_DEGREE) {
+                    /* SH-128 FR-13: the excess edge is dropped, so say so;
+                       once per row, not once per dropped edge. */
+                    if (!dropped) {
+                        const char *dmsg = tool::sh::ct_scratch_fmt(
+                            "the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported",
+                            CYCLE_DEGREE, self->sym->struct_at(i)->name);
+                        int dline = self->sym->struct_at(i)->line;
+                        int dcol = self->sym->struct_at(i)->col;
+                        if (dline < 1) dline = 1;
+                        if (dcol < 1) dcol = 1;
+                        if (tool::diag::ct_cycle_limit_warn(dline, dcol, dmsg,
+                                                            cycle_file(self, i)) != 0)
+                            return 1;
+                        dropped = 1;
+                    }
+                    continue;
+                }
                 g_cycle_adj[i][g_cycle_nout[i]++] = k;
             }
         }
