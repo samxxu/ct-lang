@@ -122,41 +122,49 @@ done
 echo "  fixtures: $fixtures run ($compile_fail rejected, expected for negatives)"
 
 echo "== collect gcov =="
-# Plain `gcov` writes one text `<source>.gcov` per unit; its first field is the
-# execution count of an executable line (`#####`/`=====` when never executed,
-# `-` when the line carries no code). Counting those lines is exact, unlike
-# adding up rounded percentages. `gcov -i` is avoided: GCC >= 9 turns it into
-# `.gcov.json.gz`, which this text report does not read.
-if ! ( cd "$work" && "$GCOV" ct-ast-*.gcno >"$work/gcov.log" 2>&1 ); then
+# `gcov -i` writes the intermediate format without opening the source files.
+# That matters here: the generated C carries `#line` anchors to `.ct` paths
+# relative to the repo root, which do not exist next to the gcno, so the text
+# `.gcov` form would emit only a `Source:` header per file. GCC >= 9 names the
+# intermediate output `*.gcov.json.gz`; it lists one entry per executable line.
+if ! ( cd "$work" && "$GCOV" -i ct-ast-*.gcno >"$work/gcov.log" 2>&1 ); then
     echo "coverage: gcov failed:" >&2; sed 's/^/  /' "$work/gcov.log" >&2; exit 1
 fi
-n_gcov=$(ls "$work"/*.gcov 2>/dev/null | wc -l | tr -d ' ')
+n_gcov=$(ls "$work"/*.gcov.json.gz "$work"/*.gcov.json 2>/dev/null | wc -l | tr -d ' ')
 if [ "$n_gcov" = 0 ]; then
-    echo "coverage: gcov produced no .gcov files" >&2
+    echo "coverage: gcov produced no intermediate JSON files" >&2
     exit 1
 fi
 
 rm -f "$out/summary.txt" "$out/summary.tsv"
-: >"$out/summary.tsv"
-awk -v work="$work/" -v out="$out/summary.tsv" '
-    /^[[:space:]]*-:[[:space:]]*0:Source:/ {
-        if (file != "") printf "%s\t%d\t%d\t%.2f\n", file, exec, total, (total ? 100 * exec / total : 0) >> out
-        file = substr($0, index($0, "Source:") + 7)
-        sub(work, "", file)
-        exec = 0; total = 0
-        next
-    }
-    /^[[:space:]]*([0-9]+|#####|=====)[*]?:[[:space:]]*[1-9][0-9]*:/ {
-        c = $1
-        gsub(/[[:space:]]/, "", c)
-        sub(/[*]$/, "", c)
-        total++
-        if (c != "#####" && c != "=====" && c + 0 > 0) exec++
-    }
-    END {
-        if (file != "") printf "%s\t%d\t%d\t%.2f\n", file, exec, total, (total ? 100 * exec / total : 0) >> out
-    }
-' "$work"/*.gcov
+python3 - "$work" "$out/summary.tsv" <<'PY'
+import glob, gzip, json, os, sys
+
+work, out = sys.argv[1], sys.argv[2]
+prefix = work.rstrip("/") + "/"
+rows = {}
+for path in sorted(glob.glob(os.path.join(work, "*.gcov.json.gz"))) + \
+            sorted(glob.glob(os.path.join(work, "*.gcov.json"))):
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as fh:
+        data = json.load(fh)
+    for entry in data.get("files", []):
+        name = entry.get("file")
+        if not name:
+            continue
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+        lines = entry.get("lines", [])
+        total = len(lines)
+        if not total:
+            continue
+        execd = sum(1 for line in lines if line.get("count", 0) > 0)
+        had_e, had_t = rows.get(name, (0, 0))
+        rows[name] = (had_e + execd, had_t + total)
+with open(out, "w", encoding="utf-8") as fh:
+    for name, (execd, total) in rows.items():
+        fh.write("%s\t%d\t%d\t%.2f\n" % (name, execd, total, 100.0 * execd / total))
+PY
 # drop empty rows (a unit that emitted no executable lines)
 awk -F'\t' '$3 + 0 > 0' "$out/summary.tsv" >"$out/summary.tsv.tmp" && mv "$out/summary.tsv.tmp" "$out/summary.tsv"
 
