@@ -3,20 +3,21 @@
 
 The architecture debt this gate guards is a *function* that grows until a
 reviewer can no longer hold it in one pass. SH-127 splits `parse_postfix` by
-expression form and records the caps for the pieces it produced; the other
-three reviewed giants (`parse_primary`, `Module::build_main`,
-`Lower::lw_one_stmt`) are reported so a later slice has machine-checked
+expression form and `Lower::lw_one_stmt` by statement kind, and records the
+caps for every piece; the two remaining reviewed giants (`parse_primary`,
+`Module::build_main`) are reported so a later slice has machine-checked
 numbers instead of prose.
 
 Enforced (`--check`):
   * `parse_postfix` in `frontend/parse/Expr.h.ct` <= 400 lines (SH-127
     acceptance);
   * every `pf_*` extraction of that split <= 400 lines -- a "split" that
-    leaves a 900-line helper is the same debt under a new name.
+    leaves a 900-line helper is the same debt under a new name;
+  * `lw_one_stmt` in `backend/lir/Lower.h.ct` <= 500 lines (the SH-127 cap
+    for the later functions) and every `lw_stmt_*` slice <= 500.
 
-Reported, not enforced (the SH-127 evaluation targets; a later slice lowers
-the caps):
-  * `parse_primary`, `Module::build_main`, `Lower::lw_one_stmt` sizes.
+Reported, not enforced (a later slice lowers the caps):
+  * `parse_primary`, `Module::build_main` sizes.
 
 The line count is signature line through closing brace inclusive, so the
 number matches the SH-127 issue's own measurement (`parse_postfix` "~1658
@@ -38,13 +39,14 @@ import tempfile
 
 TRACKED = {
     ("frontend/parse/Expr.h.ct", "parse_postfix"): 400,
+    ("backend/lir/Lower.h.ct", "lw_one_stmt"): 500,
 }
-HELPER_CAP = 400
-HELPER_PREFIX = "pf_"
+# (prefix, cap): the parse_postfix pieces keep the 400-line acceptance cap;
+# the lw_one_stmt slices get the issue's 500-line cap for the later functions.
+HELPERS = [("pf_", 400), ("lw_stmt_", 500)]
 REPORT = [
     ("frontend/parse/Expr.h.ct", "parse_primary"),
     ("frontend/module/Module.h.ct", "build_main"),
-    ("backend/lir/Lower.h.ct", "lw_one_stmt"),
 ]
 CT_ROOT = os.path.join("selfhost", "ct-ast")
 
@@ -182,16 +184,17 @@ def judge(root):
         else:
             report.append("%s %d/%d lines" % (fn, lines, cap))
     # Every split helper is capped too.
-    helpers = 0
-    for (rel, fn), (start, end, lines) in sorted(found.items()):
-        if not fn.startswith(HELPER_PREFIX):
-            continue
-        helpers += 1
-        if lines > HELPER_CAP:
-            errors.append("helper %s in %s is %d lines (cap %d), at line %d"
-                          % (fn, rel, lines, HELPER_CAP, start))
-    report.append("%d %s* helpers, all within %d lines"
-                  % (helpers, HELPER_PREFIX, HELPER_CAP))
+    for prefix, cap in HELPERS:
+        helpers = 0
+        for (rel, fn), (start, end, lines) in sorted(found.items()):
+            if not fn.startswith(prefix):
+                continue
+            helpers += 1
+            if lines > cap:
+                errors.append("helper %s in %s is %d lines (cap %d), at line %d"
+                              % (fn, rel, lines, cap, start))
+        report.append("%d %s* helpers, all within %d lines"
+                      % (helpers, prefix, cap))
     for rel, fn in REPORT:
         rec = found.get((rel, fn))
         if rec is not None:
@@ -199,12 +202,32 @@ def judge(root):
     return errors, report
 
 
-def write_fixture(root, name, body_lines):
-    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+def write_fixture(root, name, body_lines, rel="frontend/parse/Expr.h.ct"):
+    path = os.path.join(root, CT_ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int %s(void)\n{\n%s}\n" % (name, body))
+        if rel.endswith("Lower.h.ct") and name != "lw_one_stmt":
+            fh.write("\nstatic int lw_one_stmt(struct Lower *w, int tsid)\n"
+                     "{\n    return 0;\n}\n")
+
+
+def write_expr_stub(root):
+    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("static int parse_postfix(void)\n{\n    return 0;\n}\n")
+
+
+def write_lw_stub(root):
+    """Every selftest tree carries the second tracked function, so the check
+    measures the fixture it was built for instead of reporting it missing."""
+    path = os.path.join(root, CT_ROOT, "backend", "lir", "Lower.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("static int lw_one_stmt(struct Lower *w, int tsid)\n"
+                 "{\n    return 0;\n}\n")
 
 
 def selftest():
@@ -212,6 +235,8 @@ def selftest():
 
     def expect(name, make, want_errors):
         with tempfile.TemporaryDirectory() as root:
+            write_expr_stub(root)
+            write_lw_stub(root)
             make(root)
             errors, _ = judge(root)
             if want_errors and not errors:
@@ -225,8 +250,15 @@ def selftest():
            lambda r: write_fixture(r, "parse_postfix", 399), False)
     expect("a 401-line pf_helper is red",
            lambda r: write_fixture(r, "pf_giant", 401), True)
+    expect("a 501-line lw_stmt helper is red",
+           lambda r: write_fixture(r, "lw_stmt_giant", 501,
+                                   "backend/lir/Lower.h.ct"), True)
+    expect("a 450-line lw_stmt helper is green",
+           lambda r: write_fixture(r, "lw_stmt_ok", 450,
+                                   "backend/lir/Lower.h.ct"), False)
 
     with tempfile.TemporaryDirectory() as root:
+        write_lw_stub(root)
         write_fixture(root, "parse_postfix", 399)
         path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
