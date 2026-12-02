@@ -34,3 +34,85 @@
 
 - 与 SH-126 共用 `Parser`/`Lower`/`EmitExpr`，必须排在 SH-126 对应批次之前或作为其前置；与 Q-7 冲突时 Q-7 先做。
 - 拆分期间 seed 必须每批重生；禁止手改 `bootstrap/`。
+
+## 5 DEV 处置（2026-12-03）
+
+> `status` 字段不动（维持 `open`）：本节是 DEV 的 `fixed` 主张与证据，等待 REV
+> 独立复核。窗口 v1.2.5 架构批；版本仍 `1.2.4`（无 bump、无 tag、未 push）。
+
+### 5.1 S1 FR-01：`parse_postfix` 按表达式形态拆分
+
+- 红：`68928db2`（`tools/fn_size.py` 棘轮首跑，baseline `815b586f`：
+  `parse_postfix ... 1653 lines (cap 400)`，exit 1；selftest 的红/绿两态同提交）。
+- 实现：`c9164d9b`。`parse_postfix` **1653 → 136 行**；循环只留形态分派，
+  五个 postfix 形态各成文件级 static 函数，类型/成员调用再按职责下切，
+  共 14 个 `pf_*` 片（最长 `pf_call_inherent` 205 行，全部 ≤400）。
+  `$`、`[`（slice / 容器糖 / 嵌套 map / iface / 用户结构 / 普通下标）、
+  `.`/`->`（as-to 转换 / 调用 / 字段）、`(`（函数指针调用）；调用侧
+  generic / inherent / trait / fnptr / static-map 五路分居。
+- 等价判据（同一输入，baseline 编译器 vs 本提交编译器）：
+  - 1,254 个 `.ct`（`test/cases` + `test/ast` + `examples` + `lib`）：
+    成功 546 份 emit C 逐字节相同、失败 708 份 stderr 逐字节相同、
+    成功/失败集合相同（`diff -r` 空；manifest 逐字节相同）。
+  - 82 个模块入口 `build --emit-c`：`differences=0`（含产物树与退出码）。
+  - `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh <ct>`：`25/25`。
+  - `bash selfhost/check-ast.sh`：`1820 passed, 0 failed, 6 skipped`
+    （含 self-hosting 2 轮不动点与 fn_size）。
+  - seed：`bash selfhost/gen-seed.sh` 只改 `bootstrap/ct-ast/Expr.c`；
+    `check-seed.sh` 两轮重建逐字节一致、manifest 与手改负例全绿。
+
+### 5.2 S2 FR-02：LIR / emitter 镜像谓词对拍
+
+- 红：`b3b610ac`。8 件对拍夹具（`test/ir/mirror/`，`cases.tsv` 钉死
+  accept/reject）逐一双跑 `CT_LIR=0`（AST seam）与 `--ir=on`（LIR seam），
+  要求退出码相同、诊断逐字相同；接受型还要求 C 逐字节相同且有 body 从 LIR
+  打印。红跑：h7/h8 两件 `AST seam exit 1, LIR seam exit 0`。
+- 修复：`629bec09`。`lw_container_body` 之前只按函数名前缀（`Vec_`/`Map_`）
+  认容器 glue，把用户自由函数 `Vec_probe`/`Map_probe` 误判成内置容器实例
+  方法，于是 LIR seam 放过了 AST seam（`sb_container_glue_body`，按出处标志）
+  拒绝的 whole-struct shallow copy。修法：还要求当前 TDecl 是 impl 方法行
+  （`d->is_method`）再匹配实例拼写。诊断文本与位置不变；同样的输入现在走
+  AST 写者既有的 E-LANG-001 路径。
+- 覆盖对应：`lw_tir_rhs_place`（`h1` ternary 声明、`h2` comma 声明、
+  `h4` ternary return）、`lw_ret_unsafe_place`（`h3` 参数 return、
+  `h4` ternary return）、`lw_container_body`（`h5` `Vec<Node>` 正例、
+  `h7`/`h8` 用户 `Vec_`/`Map_` 名），另 `h6` 是 local-return 控制。
+- 绿：`ir: mirror 8 fixtures, 0 failures`；`ir: OK (...)`。
+- 覆盖证（变异测试，变异体不入库）：把 `lw_container_body` 强制为“总是
+  容器 glue”后重编，`h7`/`h8` 的 LIR seam 从 reject 变 accept —— 对拍夹具
+  确实能抓住该谓词的漂移。
+
+### 5.3 S3 FR-01：`Lower::lw_one_stmt` 按语句种类拆分
+
+- 红：`324a26e9`（fn_size 增 `lw_one_stmt` ≤500 与 `lw_stmt_*` ≤500；
+  baseline `629bec09` 上 `lw_one_stmt ... 1016 lines (cap 500)`，exit 1）。
+- 实现：`f719d382`。`lw_one_stmt` **1016 → 67 行**；19 个 TStmt kind 按语句
+  种类拆为 17 个 `lw_stmt_*` slice（最长 `lw_stmt_decl` 291 行，全部 ≤500）；
+  `TS_EMPTY` 与 `TS_BLOCK` 留在分派体内。切片体是原 case 体，仅把
+  `switch` 的 fall-through 改成函数返回；块/循环/清理顺序未动。
+- 等价判据：同 5.1 的 1,254 语料 `diff -r` 空；82 模块入口 0 differences；
+  自举源码 `--ir=on` 与 `CT_LIR=0` 的 C 树 `diff -r` 空
+  （`bodies printed=101`）；seed 两轮；`check-all: OK (9 hard gates green)`。
+
+### 5.4 `parse_primary` / `Module::build_main` 评估（本轮不拆）
+
+`tools/fn_size.py` 继续报告（不入强制）：
+
+| 函数 | 行数 | 结构 | 建议切片（按职责） | 本轮决定 |
+| --- | --- | --- | --- | --- |
+| `parse_primary` | 1530 | 字面量/`$`/`_Generic`/`offsetof`/`va_arg` 约 250 行；`T_ID` 块约 1,230 行（调用、限定名、构造、变量引用） | 字面量读取器；调用/实参；限定路径解析；构造/类型宿主；变量引用 | **延后**。`T_ID` 块共享 `id_line`/`id_col`/`args`/`rtype` 状态，诊断顺序与节点编号强耦合；每个分支需独立红夹具，回归面大于 S1/S3 |
+| `Module::build_main` | 1302 | 选项/输入 ~290、单元解析 ~120、检查/dirty/emit ~730、cc 调用 ~160 | `bm_options` / `bm_build` / `bm_emit` / `bm_cc` | **延后**。驱动层的选项优先级与退出码只有部分被模块夹具覆盖，逐字节/对拍 oracle 对 CLI 选项组合不够强；宜先补驱动夹具 |
+
+两者都留在 fn_size 的报告段，下一片按 issue §2“按回归风险排序”推进。
+`parse_postfix` 已按 issue 要求单独成片（S1），S3 是第二个低风险切片；
+`parse_primary` 与 `build_main` 不在本轮 12h 窗口内硬拆，以免在完整可编译的
+片之外引入未验证的驱动/语法回归。
+
+### 5.5 边界与未覆盖
+
+- 未改用户 ABI、命名或诊断文本；版本仍 `1.2.4`；未 push、未 tag。
+- FR-02 的修复只把 LIR seam 与 AST seam 对齐（同一输入同一诊断），没有新增
+  诊断文本；变的是“此前 LIR 单独放过的形状现在按 AST 的既有拒绝处理”。
+- 逐字节证据覆盖编译模式 1,254 个 `.ct` 与 82 个模块入口；模块的
+  `build --emit-c` 产物树与退出码都比对，但 CLI 选项组合不在逐字节证据内
+  （见 5.4 的 build_main 延后理由）。
