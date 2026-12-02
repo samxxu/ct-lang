@@ -1,17 +1,17 @@
-# LANG-51 · 导出 `.h.ct` 的泛型按值字段完整布局支持
+# LANG-51 · 导出 `.h.ct` 的 ABI 方向 C 落地（完整布局 / 不透明）
 
 | 项 | 值 |
 | --- | --- |
 | 模块 | selfhost（EmitHeader / EmitDecl / LModulePlan / Symbols）+ lib/core/Vec.h.ct + language-spec |
-| 定性 | **bug（语言特性欠账，不是新特性）**：头文件把泛型实例用于按值字段，却只在 `.c` 里给完整定义，生成非法 C |
+| 定性 | **bug（语言特性欠账，不是新特性）**：头文件把泛型实例用于按值字段，却只在 `.c` 里给完整定义，生成非法 C；按 [D-037](../../docs/decisions/D-037.md) 的 **C 规则**落地（完整布局或只有 tag） |
 | 严重度 | **High（P1：导出接口不可用，且 `ct check` 不报错，落到 cc 才失败）** |
 | 锚点 | `2026-12-02` 所有者裁定“是语言特性的欠账，是 bug，需要完整的修复”；外部复现 `ct v1.2.2` |
 | 状态 | **open** |
-| 窗口 | **v1.2.7**（完整布局批；受 `blocked-by` 约束，LANG-50 未合入则不得开工） |
-| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据 |
-| 负责人 | DEV（EmitHeader/EmitDecl/LModulePlan）；ARCH（§4.51/§4.11.2 口径）；VERIFY（布局/胶体/ASan）；REV（golden/ABI） |
+| 窗口 | **1.3.0**（破坏性 MINOR，**非 patch**；受 `blocked-by` 约束，LANG-50 未合入则不得开工） |
+| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据。ABI 方向已由 [D-037](../../docs/decisions/D-037.md) 定为 **C** |
+| 负责人 | DEV（EmitHeader/EmitDecl/LModulePlan/分类器）；ARCH（D-037 / §4.51 / §4.11.2 口径）；VERIFY（布局/胶体/ASan）；REV（golden/ABI） |
 | 依据 | `pub struct Holder { Vec<String> v; } use Drop;` 生成头只有 `struct Vec_String;`，完整定义在 `x.c` 的 `#include "x.h"` 之后；消费方 cc 报 `field has incomplete type 'struct Vec_String'` |
-| 关联 | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-29](lang-29-adt-match-complete.md)（B1/B3 已交付，复用其机制）、[LANG-28](lang-28-json-tree-b.md)（历史依据：树存储结论维持 A）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
+| 关联 | [D-037](../../docs/decisions/D-037.md)（ABI 方向 C）、[battle/abi-direction-1](../../battle/abi-direction-1/question.md)、[LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)、[LANG-29](lang-29-adt-match-complete.md)（B1/B3 已交付，复用其机制）、[LANG-28](lang-28-json-tree-b.md)（历史依据：树存储结论维持 A）、[LANG-36](lang-36-owning-aggregate-container-elements.md)、§4.51、§4.11.2 |
 
 ## 1 现象
 
@@ -49,55 +49,60 @@ $ ct build u.ct -I . -o u
 
 > 范围说明：LANG-29 的 B1 是**单元内** ADT 之前的实例壳预发射；本卡需要的是**导出头内**的按值实例布局与跨单元 owner，两者不是同一实现面。B1/B3 就位只表示机制可复用，不表示本卡已完成。
 
-规范已登记相邻限制：[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 说 `Option<X>`/`Result<X>` 在实参为消费方 struct 时“层头文件字段不完整，只留前向声明”。本卡把这个口径扩展到 `Vec`/`Map`，并给出完整布局，而不是继续保留“头不完整”。
+规范已登记相邻限制：[§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 说 `Option<X>`/`Result<X>` 在实参为消费方 struct 时“层头文件字段不完整，只留前向声明”。该口径已由 [D-037](../../docs/decisions/D-037.md) 修正：头里只有「完整布局」或「只有 tag」两种形态，不存在字段不全的第三种。本卡按 C 规则落地，不再以“完整布局”为唯一目标。
 
 ## 3 修复方案（完整修复）
 
 > S0 诊断先行已拆到 [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md)，本卡从 S1 开始；LANG-50 未合入前不得开工。
 
-### S1 头内首次提及发射
+### S1 可见性分类器（C 规则）
 
-- 头文件类型 pass 遇到按值实例字段时，在**当前头文件内、该 struct 之前**发实例完整布局，而不是留到 `.c`。
-- 复用 `inst_emit_one` / `inst_layout_closure` / `inst_visible_in_unit`（[EmitDecl.h.ct:1781](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1781)、[:1839](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1839)、[:1867](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1867)），新增“头内实例”发射上下文。
-- 覆盖 `Vec<String>`、`Vec<UserStruct>`、`Map<String,UserStruct>`、`Map<String,UserStruct *>`、`MapEntry`、嵌套实例（`Vec<Vec<Foo>>`）。
+- 在声明处为每个导出 `pub struct` / 泛型实例判定形态：
+  - 含任一非 `pub` 字段 → **不透明**（只发 tag + 指针 API）；
+  - 全字段 `pub`，或全字段非 `pub` 但布局完整可见（`Box` / `Option` / `String` 等核心类型）→ **完整布局**（按值）。
+- 分类是类型属性：定义单元、消费单元与单单元构建必须得到同一形态；不得按使用点分别判定。
+- 混合可见性类型在其定义单元内也禁止按值穿过导出面；构造改为返回指针。
 
-### S2 依赖顺序与闭包
+### S2 完整布局类的头内发射
 
+- 仅对 S1 判为「完整布局」的类型，在头内首次提及前发完整布局与依赖闭包。
 - 顺序固定：元素 struct 定义 → 内层实例 → `MapEntry` → `Map` → 外层实例 → 使用它的导出 struct。
-- 闭包深度沿用 `inst_layout_closure` 上限；超限报 Ct 错误，不截断。
-- 指针字段只需前向声明，不强制完整布局；按值字段必须完整。
+- 覆盖 `Vec<String>`、`Vec<UserStruct>`、`Map<String,UserStruct>`、`Map<String,UserStruct *>`、`MapEntry`、嵌套实例（`Vec<Vec<Foo>>`）；指针字段只需 tag。
+- 复用 `inst_emit_one` / `inst_layout_closure` / `inst_visible_in_unit`（[EmitDecl.h.ct:1781](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1781)、[:1839](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1839)、[:1867](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct#L1867)）。
 
-### S3 归属、去重与胶体
+### S3 不透明类的头形态与双视图删除
 
-- 唯一 owner：实例布局由**定义其实参 struct 的那个头文件**发布；核心类型实参由核心头发布；其他单元通过 Ct `import` 拿到该头，不重复定义。
-- 两个导出头都用 `Vec<Foo>` 时，只允许 `Foo` 的属主头发一次；另一头通过 import 依赖它，禁止各自发一份。
+- 混合可见性类型：头只发 `struct X;`（tag）与返回 `X *` / 接收 `X *` 的 API；按值使用在 Ct 阶段硬错。
+- 删除 `#ifdef CT_UNIT_PRIVATE`：公开头与实现视图必须同尺寸；同一 tag 不得出现两种字段集合。
+- 唯一 owner：完整布局实例由**能给出完整布局的属主单元**发布；层头无法给完整布局时只能 tag，不得放字段不全的定义。
 - `inst_visible_in_unit` 认“头内实例”为可见；`host_hidden` 不再把可见实例的 Drop/retain/release 胶体退化为空。
-- `use Drop`、`pub`/非 `pub` 字段、`CT_UNIT_PRIVATE` 视图按 §4.11.2 现有规则处理；实例布局进头视为公开布局，写入 ABI 说明。
+- ABI 与版本：完整布局类型进公开 ABI；不透明类型布局不在公开面。C 是破坏性变更，随 `1.3.0` 发布。
 
 ### S4 规范、ABI 与 golden
 
-- 修 §4.51 2615-2616：补充“模板单元不知道实参时，由实参属主头发布实例布局”。
-- 修 §4.51 2670-2671：`Option`/`Result` 的“头只前向”改为按新的头内实例规则；若仍保留限制，必须给 Ct 诊断。
-- §4.11.2 增一句：实例布局进公开头属于 ABI 面，增删/改序其实参 struct 的 `pub` 字段是破坏性变更。
+- 规范已由 [D-037](../../docs/decisions/D-037.md) 改写：§4.11.2（完整布局 / 不透明两种形态、所属单元内同禁）与 §4.51（实例 owner、`Option`/`Result` 层头只能 tag）。
 - 更新 `--emit-model` / golden / `.abi.h` 预期；该变更**不要求生成 C 逐字节不变**。
+- 既有 `Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、`Map<char *, Foo *>` 不得回归。
 
 ## 4 验收判据
 
-- 最小复现 `Holder { Vec<String> v; }` 端到端 `ct build` 成功并运行。
-- 四个变体全过：`Vec<String>`、`Vec<UserStruct>`、`Map<String,UserStruct>`、`Map<String,UserStruct *>`；`use Drop` 下 ASan 无泄漏/双释放。
+- 分类器：混合可见性类型判为不透明；全 `pub` 与全私有完整布局核心类型判为完整布局；定义单元与消费单元判定一致。
+- 不透明类：头只有 `struct X;` + 指针 API；按值使用（含定义单元内）在 Ct 阶段硬错；无 `cc` incomplete type。
+- 完整布局类：`Holder { Vec<String> v; }` 端到端 `ct build` 成功并运行；四个变体（`Vec<String>`、`Vec<UserStruct>`、`Map<String,UserStruct>`、`Map<String,UserStruct *>`）全过；`use Drop` 下 ASan 无泄漏/双释放。
 - 嵌套实例、两个头共用同一实例、跨单元 import 三种场景无重复定义、无 incomplete type。
 - 递归/不可闭合形态（`Foo { Vec<Foo> v; }`）在 Ct 阶段报固定诊断，**不得**出现 cc 错误。
-- 唯一 owner、重复 include、公开/私有字段、`use Drop`、ABI 归属五项各有正例与负例；`.abi.h` 断言覆盖实例布局。
-- [§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 已随完整支持改写；未改写前不得在文档/卡片声称支持。
-- 既有 `Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、`Map<char *, Foo *>` 行为与 golden 不回归。
-- `check-ast`、`check-warnings`、`check-semantics`、`check-goldens-ast`、`check-seed`（两轮）、`check-all`、`check-docs` 绿；新增夹具含正例与负例。
+- 双视图删除：公开头与 `.c` 视图同尺寸；`#ifdef CT_UNIT_PRIVATE` 不再出现在生成物。
+- `.abi.h` 断言覆盖完整布局类；不透明类不进入公开布局。
+- [§4.11.2](../../docs/language-spec.md#4112-字段级可见性lang-9--v0-ph-73) 与 [§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29) 已按 D-037 改写；未改写前不得在文档/卡片声称已支持。
+- 既有可过形态与 golden 不回归；`check-ast`、`check-warnings`、`check-semantics`、`check-goldens-ast`、`check-seed`（两轮）、`check-all`、`check-docs` 绿；新增夹具含正例与负例。
 
 ## 5 风险
 
-- **ABI 扩大**：实例布局进入公开头，`Vec<T>` 内部字段（如 `ct_buf *h`）成为可见布局；`.abi.h` 哈希与 golden 会变。
-- **重复定义**：两个头各发一份会在同一 TU 重定义；必须靠“实参属主头唯一 owner”约束。
+- **破坏性迁移**：混合可见性类型从按值改为指针 API；消费方要改签名/构造；随 `1.3.0` 发布，不能以 patch 混入。
+- **分类误判**：泛型实例 / 导入类型的「布局完整性」必须能在声明处判定；判错会导致单/跨单元形态不一致（D-037 §7 推翻条件）。
+- **重复定义**：两个头各发一份完整布局会在同一 TU 重定义；必须靠“能给出完整布局的属主头唯一 owner”约束。
 - **胶体变化**：可见性从 false 变 true 后，原本空的 Drop 胶体会开始访问字段，retain/release 路径必须重验。
-- **依赖排序**：`MapEntry` 与嵌套实例必须先于外层；不能只做“字段前插一行”。
+- **双视图残留**：`#ifdef CT_UNIT_PRIVATE` 必须在生成物中清零；残留会让 ABI 指纹重新分叉。
 - **不另起机制**：复用 [LANG-29](lang-29-adt-match-complete.md) 已交付的 B1 实例壳预发射与 B3 glue；本卡只扩展“导出头”场景，不重开 LANG-28 的 ADT 边界。
 
 ## 6 排期
@@ -108,17 +113,19 @@ $ ct build u.ct -I . -o u
 | `v1.2.4` | 质量门禁与文档批 | v1.2.3 |
 | `v1.2.5` | 架构批（生成 C 逐字节不变） | v1.2.4 baseline |
 | `v1.2.6` | 代码生成批 + LANG-50 诊断先行（第一张卡） | v1.2.5 |
-| **`v1.2.7`** | **本卡完整布局支持** | LANG-50 + v1.2.6；B1/B3 已由 LANG-29 `verified`，不占前置 |
+| **`1.3.0`** | **本卡按 C 落地（破坏性 MINOR，非 patch）** | LANG-50 + v1.2.6；D-037 已定 C；B1/B3 已由 LANG-29 `verified`，不占前置 |
 
-S1–S3 同一批次收口，S4 与实现同批。该变更会改头文件与 ABI，不能放进要求“生成 C 逐字节不变”的架构批。
+S1–S3 同一批次收口，S4 与实现同批。该变更会改头文件与 ABI，不能放进要求“生成 C 逐字节不变”的架构批，并以 `1.3.0`（破坏性 MINOR）发布，不作为 patch。
 
-## 7 开放问题（提案八条，未决）
+## 7 开放问题（D-037 已定方向，余实现细节）
 
-1. 支持边界：只修导出 `.h.ct` 的按值字段，还是所有生成头？只 `Vec`/`Map`/`MapEntry`，还是含 `Option`/`Result`/用户泛型 struct？
-2. 定义归属：多个导出头使用同一实例时，唯一 owner 是谁；实例头命名、include 顺序、重复 include guard。
-3. 递归与闭合：`Foo { Vec<Foo> }`、互递归、实例闭包深度上限的判定与诊断文本。
-4. ABI 声明：实例布局是否属于公开 ABI；`pub`/非 `pub` 字段与 `use Drop` 整份布局如何取舍；`.abi.h` 是否包含实例布局。
-5. 胶体语义：实例可见性变化后，各单元 Drop/retain/release 胶体由谁发、是否仍允许空胶体。
-6. 诊断契约：LANG-50 的临时诊断在哪些形态下转为正例、哪些永久保留为负例。
-7. 测试矩阵与门禁：正负例、golden/seed 更新范围、`.abi.h` 断言、ASan/UBSan 用例。
-8. 与既有卡的依赖：LANG-29 B1/B3（已交付）、LANG-36 owning 聚合体路径的先后与验收复用；LANG-28 只作历史依据。
+| # | 问题 | 状态 |
+| --- | --- | --- |
+| 1 | 支持边界：只修导出 `.h.ct` 的按值字段，还是所有生成头？ | **已定（D-037）**：所有导出类型按 C 分类；`Vec` / `Map` / `MapEntry` / `Option` / `Result` / 用户泛型 struct 同一规则。 |
+| 2 | 定义归属：多个导出头使用同一实例时，唯一 owner 是谁。 | **已定（D-037）**：能给出完整布局的属主单元；层头无法给出完整布局时只能 tag。 |
+| 3 | 递归与闭合：`Foo { Vec<Foo> }`、互递归、闭包深度上限的判定与诊断文本。 | 实现细节，仍开放。 |
+| 4 | ABI 声明：实例布局是否属于公开 ABI。 | **已定（D-037）**：完整布局类进公开 ABI；不透明类不在公开面。 |
+| 5 | 胶体语义：实例可见性变化后，各单元 Drop/retain/release 胶体由谁发、是否仍允许空胶体。 | 实现细节，仍开放。 |
+| 6 | 诊断契约：LANG-50 的临时诊断在哪些形态下转为正例、哪些永久保留为负例。 | **已定（D-037）**：按值使用完整布局不可见 → 永久负例；完整布局形态转正例。 |
+| 7 | 测试矩阵与门禁：正负例、golden/seed 更新范围、`.abi.h` 断言、ASan/UBSan 用例。 | 实现细节，仍开放。 |
+| 8 | 与既有卡的依赖：LANG-29 B1/B3、LANG-36 owning 聚合体路径、LANG-28 历史依据。 | **已定**：LANG-29 已 `verified`；LANG-36 路径复用；LANG-28 仅历史依据。 |
