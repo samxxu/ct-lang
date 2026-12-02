@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105404 io_cap=2048
+     emitted_before=48223 emitted_after=105210 io_cap=2048
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
       104705 -> 105345 行；切片清单仍为 76，判别式仍各读 1 次)
      (LANG-45 S1b 后复测：扁平位置局部聚合改走结构化字段写入（Stmt.h.ct /
@@ -367,6 +367,10 @@
       return 不再重复打印尾释放。发射 C 102352 -> 102779 行（+427，仅编译器
       自身源码 `Expr.h.ct` / `EmitExpr.h.ct` / `EmitDecl.h.ct` /
       `Lower.h.ct` 等），Emitter.h.ct 仍 1611，切片清单仍为 76)
+     (删除内置官方 pin 表后复测：`Pkg.h.ct` 去掉 `pkg_pin_lookup` 与
+      `pnames` / `pvers` / `purls` / `ptags` / `pshas` 五个数组，以及
+      `ct update` 的旧 `std/std` 自动迁移，发射 C 105404 -> 105210 行
+      （-194，仅编译器自身源码），Emitter.h.ct 仍 1611，切片清单仍为 76)
 -->
 
 ## 1 切片清单

@@ -208,13 +208,13 @@ using `Str` as a struct field, `Map<Str,V>` and similar are hard errors). This i
 think to use it.
 
 Also keep the two ways "standard capabilities" get loaded apart: the `lib/core` built-in
-layer (`Vec` / `Map` / `Option` / `Result` / `String` / `Str` / `Box`) is **pre-resolved
-automatically** by the compiler; methods on `char *` such as `length()` / `to_int()` /
-`starts_with()` come from the **parasitic mapping in the std package** (`map trait` bound
-to `char *`) and require `import std::str::CharStr;` (std 0.20.0 onwards; 0.19.0 and
-earlier called it `std::str::String`, and the old name has been removed). Both are standard
-library capabilities; only the loading differs. Do not assume `char *` carries methods just
-because the built-in layer needs no import.
+layer (`Vec` / `Map` / `Option` / `Result` / `String` / `Str` / `Box` / `CharStr`) is
+**pre-resolved automatically** by the compiler; methods on `char *` such as `length()` /
+`to_int()` / `starts_with()` come from the built-in host mapping `core::CharStr` (a `map
+trait` bound to `char *`) and need **no import** (LANG-33 / D-036). The external std 0.20.0
+still carries `std::str::CharStr`; on a name clash core wins and prints a warning, and std
+0.21.0 removes the package unit. This build does not resolve the external std; even when it
+is installed explicitly, the `char *` methods are core's.
 
 ## 3. String / Str in depth: the most important section
 
@@ -285,11 +285,11 @@ int n = "42".to_int();         /* atoi 语义：跳过前导空白，遇到非�
 int m = "  -7".to_int();
 ```
 
-`length()` / `find()` / `slice()` / `to_int()` are not part of the built-in layer but come
-from the std package's parasitic mapping; they are visible only after
-`import std::str::CharStr;` (0.19.0 and earlier used `std::str::String`; from 0.20.0 only
-`CharStr` is recognised). The std package is installed by `ct get std`, and `ct build` reads
-the include root from `ct.lock`.
+`length()` / `find()` / `slice()` / `to_int()` are part of the built-in `core::CharStr` host
+mapping and need no import under `ct build`. The remaining modules such as `std::test` come
+from the external `ct/std`, which must be installed from an explicit source
+(`ct get --index <file> ct/std@0.20.0`, a git URL, or a local directory); `ct build` reads the
+include root from `ct.lock`. A bare `ct get std` no longer resolves.
 
 When writing your own API, parameters still use `Str` (zero cost, length included):
 
@@ -487,7 +487,8 @@ is a new owning `String`, one malloc, with empty / `\0` / refs semantics byte-id
 (`"a".as_str().concat("b".as_str())`) because the `char *` host also has a three-argument
 `concat` recipe; simpler still, write `"ab".to_string()`. The built-in layer has no `String +`
 operator and no `Arena`; the external `ct/std` package (not the built-in layer) provides
-`std::arena::Arena`, which requires `ct get ct/std` first and then `import std::arena::Arena`.
+`std::arena::Arena`, which first needs an explicit source (`ct get --index <file>
+ct/std@0.20.0`, a git URL, or a local directory) and then `import std::arena::Arena`.
 When a hot path needs bulk allocation, use a project-local allocator or drop to the escape
 layer.
 

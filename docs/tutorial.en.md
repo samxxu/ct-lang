@@ -984,16 +984,16 @@ imported `.m.ct` mapping unit, and without the import they do not exist — the 
 supplies the store's include root from the lock, so consumers no longer write `-I` by hand:
 
 ```sh
-ct get ct/std@0.20.0        # 官方 pin 表；无索引、无网络索引仓
+ct get --index <file> ct/std@0.20.0   # or ct get <git-url> / ct get ./local-checkout
 ct build main.ct -o main
 ```
 
-The version of `ct/std` comes from the compiler's built-in official pin table
-(`publisher = ct`, no network access, no mutable index); the bare name `std` resolves only to
-the official package, while a third-party package must be written as `<publisher>/<name>` with
+This build **has no built-in official pin table** and resolves no external package by name: the
+bare name `std` and `ct/std` both give an explicit diagnostic that points at a git URL, a local
+directory, or an explicit index; a named package must be written `<publisher>/<name>` with
 `--index` / `CT_INDEX`. The output of `ct get` writes the source as `url@<package version>`,
-with the tag listed separately; an old project's `std/std` lock is migrated automatically by
-`ct update`.
+with the tag listed separately; an old project's `std/std` lock only warns and is no longer
+migrated automatically.
 
 For the module list, entry `import`s and the full API entry see
 [std-catalog](std-catalog.en.md); `Vec<T>` / `Map<K,V>` are compiler built-ins, not in the
@@ -2217,7 +2217,7 @@ ct build bin.ct -o bin && ./bin
 | `ct … --diagnostics=json\|text` | Warning format (default `text` to stderr); under `ct check` the same records are reported as errors (`file:line:col:`), and JSON objects carry `"severity":"error"` and `"col"` |
 | `ct … --line` / `--no-line` | Override the `#line` default (`build` defaults on, `compile` defaults off) |
 | `ct … --std=c99\|gnu99` | Written into the C compiler command line; the artefact is unchanged for now |
-| `ct get [--force] <spec>[@<range>]` | Fetch a package into the shared store (`$CT_HOME/pkg/<publisher>/<name>/<version>/`) and write v2 `ct.lock` (the only subcommand that uses system `git`); official packages resolve from the built-in pin table (`ct get ct/std`, no index needed), the bare name resolves only official packages, third parties write `<publisher>/<name>` with `--index <file>` / `CT_INDEX`; an unsatisfied `requires` fails without touching the existing `ct.lock` (`--force` continues with a warning) |
+| `ct get [--force] <spec>[@<range>]` | Fetch a package into the shared store (`$CT_HOME/pkg/<publisher>/<name>/<version>/`) and write v2 `ct.lock` (the only subcommand that uses system `git`); **there is no built-in pin table**, a bare name always gets a diagnostic, and a named package writes `<publisher>/<name>` with `--index <file>` / `CT_INDEX` or uses a git URL / local directory; an unsatisfied `requires` fails without touching the existing `ct.lock` (`--force` continues with a warning) |
 | `ct update` | Offline: v2 validates the store and keeps pinned versions; v1 re-resolves along the old vendor path |
 | `ct install` | Offline validation of `ct.lock` and the store, assembling each package's `cflags` / `ldflags` and the store's `-I` into **one** build command |
 | `ct verify [--strict]` | Offline validation of the store and v2 `ct.lock`; `--strict` rejects `dir` lines and v1 locks |

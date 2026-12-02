@@ -195,8 +195,8 @@ C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 
 `Result` / `String` / `Str` / `Box` / `CharStr`）由编译器**自动预解析**；挂在 `char *` 上的
 `length()` / `len()` / `to_int()` / `starts_with()` 等方法来自内置层的宿主映射
 `core::CharStr`（`map trait` 挂在 `char *` 上），**零 import** 可用（LANG-33 / D-036）。
-std 0.20.0 仍带 `std::str::CharStr`，迁移期同名时 core 胜出并打印一条 warning；std 0.21.0
-删除包内单元。两者都是标准库能力，区别只在加载方式。
+外部 std 0.20.0 的 `std::str::CharStr` 与 core 同名时 core 胜出并打印一条 warning；
+std 0.21.0 删除包内单元。本构建不解析外部 std；即使显式安装，`char *` 方法也以 core 为准。
 
 ## 3. String / Str 专章：这是全篇最重要的一节
 
@@ -262,9 +262,10 @@ int m = "  -7".to_int();
 `length()` / `len()` / `find()` / `slice()` / `to_int()` 这些方法是内置层 `core::CharStr`
 的宿主映射，**零 import** 可见（LANG-33 / D-036），但只在 `ct build` 模式加载；
 `ct compile` / `ct check` 的单文件入口不加载该层，`"42".to_int()` 会报 `no method 'to_int'`。
-本节示例按 `ct build` 运行。std 0.20.0 仍带 `std::str::CharStr`，
-迁移期同名时 core 胜出并打印一条 warning；std 0.21.0 删除包内单元。`std::test` 等其余模块
-仍由 `ct get std` 安装，`ct build` 从 `ct.lock` 取 include 根。
+本节示例按 `ct build` 运行。外部 std 0.20.0 的 `std::str::CharStr` 与 core 同名时 core 胜出并
+打印一条 warning；std 0.21.0 删除包内单元。`std::test` 等其余模块来自外部 `ct/std`，必须用
+显式源安装（`ct get --index <file> ct/std@0.20.0`、git URL 或本地目录），`ct build` 从
+`ct.lock` 取 include 根；裸名 `ct get std` 不再解析。
 
 自己写 API 时，参数仍用 `Str`（无分配、长度自带）：
 
@@ -444,7 +445,8 @@ String joined = a.as_str().concat(b.as_str());   /* 新 owning String */
 空串 / `\0` / refs 语义与旧 `str_concat` 逐字节一致。两个都是**字面量**时，先各写 `.as_str()`
 （`"a".as_str().concat("b".as_str())`），因为 `char *` 宿主也有一个 3 参数的 `concat` recipe；
 更简单的做法是直接写 `"ab".to_string()`。内置层没有 `String +` 运算符，也没有 `Arena`；
-外部 `ct/std` 包（不是内置层）提供 `std::arena::Arena`，需先 `ct get ct/std`，再
+外部 `ct/std` 包（不是内置层）提供 `std::arena::Arena`，需先用显式源安装
+（`ct get --index <file> ct/std@0.20.0`、git URL 或本地目录），再
 `import std::arena::Arena`。热点路径需要批量分配时，用项目内分配器或落到逃生层。
 
 **⑤ 容器按形态选**

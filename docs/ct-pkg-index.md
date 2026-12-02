@@ -23,7 +23,7 @@
 
 | 形态 | 字段 | 当前地位 |
 | --- | --- | --- |
-| **六字段**（现行） | `name version publisher git-url tag sha256:<hex>` | 能落共享 store；官方 `std` 行已是六字段 |
+| **六字段**（现行） | `name version publisher git-url tag sha256:<hex>` | 能落共享 store；外部 `std` 行示例为六字段（本仓不再内置该行） |
 | **五字段**（旧行） | `name version git-url tag sha256:<hex>` | **按行硬错**（[D-014](decisions/D-014.md) 第 5 条）：请求命中即失败，提示六字段；其余六字段行不受影响 |
 
 实现现状（v0.83.0）：`ct get` 的索引查找命中五字段旧行即硬错（[D-014](decisions/D-014.md)
@@ -37,7 +37,7 @@ curl -fsSL https://raw.githubusercontent.com/ct-pkg/index/master/index \
   | awk 'NF{print NF}' | sort | uniq -c
 ```
 
-官方 `std` 行（六字段，2026-11-23 实测）：
+外部 `std` 行的形状示例（六字段，2026-11-23 实测；本仓不内置，必须由调用方索引提供）：
 
 ```text
 std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7
@@ -50,12 +50,12 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80
 
 | 层 | 信任来源 | 校验 | 失败行为 |
 | --- | --- | --- | --- |
-| 官方 `ct/<name>`、裸名 | 编译期 **pin 表**（`name` / `version` / `publisher` / `url` / `tag` / `sha256`） | 按 pin 的 tag 取内容，再按 `ct.lock` 同一算法比对 `sha256`；默认不读可变索引 | 摘要或身份不符即硬错，不落 store、不写锁 |
-| 第三方 `<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256` 与拉到的内容比对；索引本身**无签名**；`ct index verify` 可先做只读结构校验 | 索引不可读、缺行或摘要不符即硬错 |
+| 命名包 `ct/<name>`、`<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256` 与拉到的内容比对；索引本身**无签名**；`ct index verify` 可先做只读结构校验 | 索引不可读、缺行或摘要不符即硬错 |
+| 裸名 `std` | 无解析器 | —— | 直接硬错，诊断指向 git URL / 本地目录 / 显式索引 |
 
 - `--index <file>` / `CT_INDEX=<file>` 都是**显式**输入；`ct` 不默认联网、不自动 clone 索引。
-- 裸名只查内置 pin 表；第三方必须写 `<publisher>/<name>`。
-- **不要声称索引可信**：六字段的 `publisher` 只是身份字段，不是签名；pin / 签名尚未落地，
+- 本构建没有内置 pin 表；命名包必须写 `<publisher>/<name>`，裸名一律诊断。
+- **不要声称索引可信**：六字段的 `publisher` 只是身份字段，不是签名；签名尚未落地，
   更强的保证用显式 URL 并让 `ct.lock` 钉住摘要。
 
 ## 4. 发布入口
@@ -73,7 +73,7 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80
 | 项 | 现状 | 提案（待目标组受理） |
 | --- | --- | --- |
 | 字段 | 六字段现行；五字段旧行按行硬错（契约 v1；落地见 PKG-13） | 六字段 + 撤回规则 + schema |
-| 签名 / pin | **未落地**；只有官方 pin 表的 sha256 强校验 | `index.sig` / 签名 tag / 受保护提交 |
+| 签名 | **未落地**；强校验只来自调用方索引行的 sha256（本构建无内置 pin 表） | `index.sig` / 签名 tag / 受保护提交 |
 | 生成 | 索引仓 `tools/package.sh` + CI | 定时扫描 + allowlist + 可重放生成 |
 | 客户端 | 显式 `--index` / `CT_INDEX`；不联网 | 不改变「客户端不扫描组织」 |
 

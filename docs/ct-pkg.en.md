@@ -16,11 +16,11 @@
 | Role | Owner | Provides | Consume/publish entry |
 | --- | --- | --- | --- |
 | Compiler | This repository, `ct-lang` | The `ct` / `ctc` binaries, language semantics, package resolution and `ct get` | `ct`; sources in `selfhost/ct-ast/**` |
-| Standard library | `ct-pkg/std` (canonical name `ct/std`) | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | Consume with `ct get ct/std`; the catalogue is [std-catalog](std-catalog.en.md) |
+| Standard library | `ct-pkg/std` (canonical name `ct/std`) | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | Consume from an explicit source (git URL / local directory / index row); the catalogue is [std-catalog](std-catalog.en.md) |
 | Index / publishing | `ct-pkg/index` | The plain-text index, `tools/package.sh`, index generation and CI | Publishing scripts + CI; **not inside the `ct` binary** |
 
-This repository no longer involves external platform packages: examples and gates use only the
-built-in layer and `std`.
+This repository no longer involves external packages: examples and gates use only the built-in
+layer (`lib/core`) and never resolve or embed an external package.
 
 ## 2. This repository does not embed `std`
 
@@ -30,9 +30,10 @@ built-in layer and `std`.
   `MapEntry` / `Option` / `Result` / `Str`, pre-resolved automatically and free of `import`,
   see [lib/core/README](../lib/core/README.en.md). It is not the `std` package and does not copy
   modules such as `std::str` / `std::fs`.
-- The consuming entry is `ct get`: the official identity is `publisher = ct`, the canonical name
-  is `ct/std`, landing in `$CT_HOME/pkg/ct/std/<version>/`; `ct build` adds the include root
-  automatically from `ct.lock`.
+- The consuming entry is `ct get`: name a git URL, a local directory, or use an explicit index
+  with `ct/std`; the canonical name is still `ct/std`, landing in
+  `$CT_HOME/pkg/ct/std/<version>/`; `ct build` adds the include root automatically from
+  `ct.lock`.
 
 ## 3. Consuming, publishing and the index are not one command
 
@@ -50,13 +51,14 @@ that wording was superseded by the B′ finalisation of v0-PH-77 / D-010.
 
 ## 4. What can be resolved today (measured)
 
-- **The official pin table holds only `ct/std`** (`std 0.20.0`, with url / tag / sha256 compiled
-  into `ct`): both `ct get ct/std` and `ct get std` are official paths usable without an index.
-- A third-party package must be written `<publisher>/<name>`; a bare name resolves only
-  official packages and does not query the index.
-- The index currently has no signature; the pin table provides strong checking only for
-  official packages, and a third-party index is only a convenience, see
-  [ct-pkg-index](ct-pkg-index.en.md).
+- This build **has no built-in official pin table** and resolves no external package by name:
+  both `ct get std` and `ct get ct/std` give an explicit diagnostic that points at a git URL, a
+  local directory, or an explicit index.
+- A named package must be written `<publisher>/<name>` and needs an explicit index
+  (`ct get --index <file> …` or `CT_INDEX`); a bare name has no resolver.
+- The index currently has no signature; an explicit index is only a convenience, not a strong
+  verification source, see [ct-pkg-index](ct-pkg-index.en.md).
+- A legacy `std/std` lock row only warns and is not migrated; `ct update` refuses to rewrite it.
 
 ## 5. What we do not do
 

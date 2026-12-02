@@ -186,21 +186,20 @@ not one byte of the existing `ct.lock` changes (`ct get --force` continues with 
 ## 4. Consuming
 
 An official package has the identity `publisher = ct` and the canonical name `ct/std` (lock
-lines and store paths are both `ct/<name>`). `ct` embeds an **official pin table**: compile-time
-constants holding `name` / `version` / `publisher` / `url` / `tag` / `sha256`, with no network
-access and no mutable index read; publishing a new official version updates it together with
-the `ct` version. A clean HOME with no index can therefore still `ct get ct/std`.
+lines and store paths are both `ct/<name>`). This build **has no built-in official pin table**
+and resolves no external package by name; every source must be given explicitly.
 
-Resolution priority ([D-010（中文）](decisions/D-010.md)):
+Resolution rules (the pin part of [D-010（中文）](decisions/D-010.md) was removed from this
+build):
 
 | Input | Resolution |
 | --- | --- |
-| bare name `std` | only the built-in pin table; any other bare name is a **hard error** suggesting `<publisher>/<name>` |
-| `ct/<name>` | the pin table; when an explicit `--index` / `CT_INDEX` hits a `publisher = ct` line, the index wins |
-| `<pub>/<name>` | requires an index / URL / local directory; a missing index is a hard error suggesting the qualified spelling |
-| an explicit URL / local directory | direct, behaviour unchanged |
+| bare name `std` | **hard error**: no resolver; the diagnostic points at a git URL, a local directory, or an explicit index |
+| `ct/<name>` | needs an explicit index (`--index` / `CT_INDEX`); absent, it is a hard error |
+| `<pub>/<name>` | requires an index / URL / local directory; a missing index is a hard error |
+| an explicit URL / local directory | direct |
 
-A third-party package must be written `publisher/<name>`, even when the name is unique;
+A named package must be written `publisher/<name>`, even when the name is unique;
 `CT_REGISTRY` is no longer a fallback path for bare names.
 The index is six whitespace-separated fields of plain text per line:
 
@@ -220,27 +219,25 @@ file's relative path and content into a single SHA-256 stream). Locally, `CT_IND
 publisher side (`package.sh`) is in
 [ct-pkg-get-contract（中文）](planning/ct-pkg-get-contract.md).
 
-### 4.1 Trust model: official pins are strong, third-party indexes are a convenience
+### 4.1 Trust model: explicit index / URL, no built-in strong check
 
-| Layer | Trust source | Verification | Failure behaviour |
+| Source | Trust source | Verification | Failure behaviour |
 | --- | --- | --- | --- |
-| Official `ct/<name>`, bare name | The compile-time **pin table** (`name` / `version` / `publisher` / `url` / `tag` / `sha256`); a `publisher = ct` line from an explicit `--index` / `CT_INDEX` may override the pin (the user's explicit choice) | Fetch the content at the pin's (or the overriding index line's) tag, then compare `sha256` with the same algorithm as `ct.lock`; by default no mutable index is read | A digest or identity mismatch is a hard error; nothing lands in the store and no lock is written |
-| Third-party `<pub>/<name>` | The index / URL / local directory the caller explicitly supplied | Compare the index line's `tag` + `sha256` with the fetched content; the index itself is **unsigned** | An unreadable index, a missing line or a digest mismatch is a hard error; a missing index never falls back to a bare name |
+| Named package `ct/<name>`, `<pub>/<name>` | The index / URL / local directory the caller explicitly supplied | Compare the index line's `tag` + `sha256` with the fetched content; the index itself is **unsigned** | An unreadable index, a missing line or a digest mismatch is a hard error; a missing index never falls back to a bare name |
+| Explicit URL / local directory | The address the caller wrote | Fetch directly and let `ct.lock` pin the digest | An unreachable address or digest mismatch is a hard error |
 
-- **A pin is a strong check**: the official version, tag and digest are compiled into the `ct`
-  binary. If the index is replaced or the network is hijacked, a digest mismatch still fails.
-  When an explicit index hits `publisher = ct`, that index wins — that is a deliberate trust
-  transfer by the user, not a default fallback path.
-- **A third-party index is only a convenience**: it centralises the `name → url/tag/sha256`
-  mapping and provides no publisher identity signature. The trust boundary is "the index file
-  you chose + the `<publisher>/<name>` you wrote explicitly"; for a stronger guarantee use an
-  explicit URL and let `ct.lock` pin the digest.
+- **No built-in pin strong check**: this build carries no official version, tag or digest; for a
+  stronger guarantee use an explicit URL and let `ct.lock` pin the digest.
+- **An index is only a convenience**: it centralises the `name → url/tag/sha256` mapping and
+  provides no publisher identity signature. The trust boundary is "the index file you chose +
+  the `<publisher>/<name>` you wrote explicitly".
 
 ```sh
-ct get ct/std@0.20.0         # 官方包：内置 pin 表，无索引可用
-ct get --refresh std          # 丢弃 git 缓存并重新 fetch（缓存损坏时）
-ct get <pub>/<name>@<range>  # 第三方：发布方限定 + --index/CT_INDEX
-ct get ./path                # 本地目录同样按清单的 publisher/ns-root 落 store
+ct get --index <file> ct/std@0.20.0   # named package: explicit index
+ct get --refresh <spec>               # discard the git cache and fetch again
+ct get <pub>/<name>@<range>           # qualified publisher + --index/CT_INDEX
+ct get <git-url>                      # give the source directly
+ct get ./path                         # a local directory lands by manifest publisher/ns-root
 ct verify [--strict]         # 离线：v2 校验 store、v1 校验 vendor；--strict 拒绝 dir/v1
 ct install                   # 离线：校验摘要与依赖覆盖，打印带 store ns-root 的 ct build 命令
 ct migrate                   # 离线：把 vendor/ 搬进 store，重写 v2 lock（保留版本/发布方）
@@ -260,10 +257,10 @@ reports the line number and category per line
 Publishing prerequisite: the index repository clears the old lines first, then the `ct` with the
 hard error ships.
 
-When `ct update` meets the old official identity `std/std`, it resolves the pin target, rewrites
-it to `ct/std <new>` and prints `migrate std/std <old> -> ct/std <new>`, keeping the old store
-read-only; `ct verify` only warns `legacy publisher 'std'` for the old identity and does not
-fail. `ct install` / `ct build` never rewrite the lock.
+When `ct update` meets the old official identity `std/std`, it reports an error and does not
+rewrite it (this build has no pin target to resolve); `ct verify` only warns
+`legacy publisher 'std'` for the old identity and does not fail. `ct install` / `ct build` never
+rewrite the lock.
 
 `ct verify` only verifies digests and **does not read `ct.pkg`**; whether the manifest's `dep`
 entries are covered by `ct.lock` is decided by `ct install` (a missing dependency reports
@@ -348,7 +345,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 | The index cannot be read | Wrong `--index` / `CT_INDEX` path | Check the path; without an index a bare name cannot resolve |
 | `git fetch ... failed` + `network/proxy unreachable` | Network, DNS or proxy unreachable | Retry; check `https_proxy` / `ALL_PROXY` / DNS; `CT_GIT_TIMEOUT` adjusts the timeout |
 | `... authentication/permission denied` | Credentials, token or SSH key unavailable | Use valid credentials; git runs with `GIT_TERMINAL_PROMPT=0` and will not prompt |
-| `... remote tag/object missing` | The remote lacks the pinned tag/object | Check the pin/tag or publish that tag first; for an explicit version use `ct get ct/std@0.20.0` |
+| `... remote tag/object missing` | The remote lacks the tag/object named by the index or URL | Check the tag or publish it first; for an explicit version use `ct get --index <file> ct/std@0.20.0` |
 | `... package cache is corrupt` | The cached `.git` is corrupt or the origin differs | `rm -rf '<cache>'` and retry, or `ct get --refresh <spec>` |
 
 ## 7. Current contract and pitfalls (read before changing the contract)

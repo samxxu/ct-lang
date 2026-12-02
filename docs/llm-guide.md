@@ -21,8 +21,8 @@
 | # | 规则 |
 | --- | --- |
 | H1 | `Vec<T>` / `Map<K,V>` / `Option<T>` / `Result<T,E>` / `String` / `Str` / `U16String` / `U16Str` 是**编译器内置层**（`lib/core/`；规范拼写 `core::Vec` / `core::String`，UTF-16 对是 `core::utf16::U16String` / `core::utf16::U16Str`，根拼写兼容窗内可用），自动加载、**免 import**；`String` 是 owning 句柄，`Str` 是借用视图（v0-PH-80 起，不再有 owning `Str`）。不要重写，也不要再 `import std::vec` / `std::map`（这两个模块已在 std 0.3.0 删除，见 [lib/core/README](../lib/core/README.md)） |
-| H2 | 标准库模块用 `ct get ct/std` 安装，按 `import std::<mod>::<Unit>` 导入；**不要手写替代**，完整入口见 [std-catalog](std-catalog.md) |
-| H3 | 别人的包用 `ct get <publisher>/<name>`（配 `--index` / `CT_INDEX`）；**不要复制源码进本仓**，也不要假设裸名能解析（裸名只查官方 pin 表） |
+| H2 | 标准库模块（`std::fs` / `io` / `utf8` / `num` / `test` …）来自外部 `ct/std`，必须用显式源安装（`ct get --index <file> ct/std@0.20.0`、git URL 或本地目录），再按 `import std::<mod>::<Unit>` 导入；**不要手写替代**，完整入口见 [std-catalog](std-catalog.md) |
+| H3 | 别人的包用 `ct get <publisher>/<name>`（配 `--index` / `CT_INDEX`）或显式 URL / 本地目录；**不要复制源码进本仓**，也不要假设裸名能解析（本构建没有 pin 表，裸名一律诊断） |
 | H4 | 包格式是 `ct.pkg` + `publisher` + `ns-root`；不要自造清单键或目录布局，见 [package-guide](package-guide.md) |
 | H5 | 索引当前是六字段纯文本（五字段旧行按行硬错）；**索引没有签名**，不要声称它「可信」或「已 pin」，见 [ct-pkg-index](ct-pkg-index.md) |
 | H6 | `proposals/` 下的文档是**提案**，不是现状；现状以 language-spec、std-catalog、package-guide、ct-pkg-index 为准 |
@@ -42,8 +42,10 @@
 ## 4. 最小命令
 
 ```sh
-ct get ct/std@0.20.0        # 官方 pin 表；无需索引；解析到 std 0.20.0
-ct build main.ct -o main    # ct.lock 自动补 store 的 include root
+ct get --index <file> ct/std@0.20.0  # 无内置 pin 表；命名包必须显式索引
+ct get <git-url>                     # 或直接给来源
+ct get ./local-checkout              # 或本地目录
+ct build main.ct -o main             # ct.lock 自动补 store 的 include root
 
 ct get <pub>/<name> --index <file>   # 第三方：显式索引
 CT_INDEX=<file> ct get <pub>/<name>  # 或环境变量
@@ -51,8 +53,8 @@ ct verify                            # 离线校验 store 与 lock
 ct install                           # 打印带 -I / cflags / ldflags 的构建命令
 ```
 
-官方包落 `$CT_HOME/pkg/<publisher>/<name>/<version>/`（`CT_HOME` 默认 `$HOME/.ct`）；
-完整 API 在包内 `std/<mod>/README.md`，本仓不复制。
+包落 `$CT_HOME/pkg/<publisher>/<name>/<version>/`（`CT_HOME` 默认 `$HOME/.ct`）；
+完整 API 在包内 `std/<mod>/README.md`，本仓不复制。裸名 `std` 不再解析，只给出显式源诊断。
 
 ## 5. 判断示例
 

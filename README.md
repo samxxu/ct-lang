@@ -265,11 +265,12 @@ int status = "https://api.example.com/users"
 
 ## 6. 生态与工具
 
-- **包管理与标准库**：`ct get` 把包拉进共享 store（`$CT_HOME` 下的目录）并写 v2 `ct.lock`（如
-  `ct get ct/std`）；`ct update` / `ct install` / `ct verify` 离线校验 store 与 lock，`ct migrate`
-  把 v1 `vendor/` 迁入 store。标准库是 ct-pkg 包 `std`；外部平台包
-  不再参与本仓的示例与门禁。包作者见 [package-guide](docs/package-guide.md)，索引形态见
-  [ct-pkg-index](docs/ct-pkg-index.md)。
+- **包管理与标准库**：`ct get` 把包拉进共享 store（`$CT_HOME` 下的目录）并写 v2 `ct.lock`；
+  本构建没有内置 pin 表，来源必须显式给出（git URL / 本地目录 / 索引行，如
+  `ct get --index <file> ct/std@0.20.0`）；`ct update` / `ct install` / `ct verify` 离线校验
+  store 与 lock，`ct migrate` 把 v1 `vendor/` 迁入 store。标准库是 ct-pkg 包 `std`；外部包
+  不再参与本仓的示例与门禁，也不再按名字解析。包作者见
+  [package-guide](docs/package-guide.md)，索引形态见 [ct-pkg-index](docs/ct-pkg-index.md)。
 - **命令**：`ct compile`（单文件 → `.c`）、`ct build`（多文件 → 可执行文件）、`ct check` /
   `ct check --types`（不写产物）、`ct pkg check`（校验包目录）、`ct index verify`、`ct -v` / `ct -h`。
   退出码成功 `0`、硬错 `1`；诊断格式 `文件:行:列: error: 描述`；命令与开关见

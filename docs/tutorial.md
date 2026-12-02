@@ -886,13 +886,13 @@ ct build examples/48_string_steps/src/main.ct -o /tmp/text48
 补 store 的 include root，消费者不再手写 `-I`：
 
 ```sh
-ct get ct/std@0.20.0        # 官方 pin 表；无索引、无网络索引仓
+ct get --index <file> ct/std@0.20.0   # 或 ct get <git-url> / ct get ./local-checkout
 ct build main.ct -o main
 ```
 
-`ct/std` 的版本来自编译器内置的官方 pin 表（`publisher = ct`，不联网、不读可变索引）；裸名 `std`
-只解析官方包，第三方包必须写 `<publisher>/<name>` 并配 `--index` / `CT_INDEX`。`ct get` 的输出
-把来源写成 `url@<包版本>`，tag 单列；旧工程的 `std/std` 锁由 `ct update` 自动迁移。
+本构建**没有内置官方 pin 表**，也不按名字解析外部包：裸名 `std` 与 `ct/std` 都会给出明确诊断，
+指向 git URL / 本地目录 / 显式索引；命名包必须写 `<publisher>/<name>` 并配 `--index` / `CT_INDEX`。
+`ct get` 的输出把来源写成 `url@<包版本>`，tag 单列；旧工程的 `std/std` 锁只告警、不再自动迁移。
 
 模块清单、入口 `import` 与完整 API 入口见 [std-catalog](std-catalog.md)；`Vec<T>` / `Map<K,V>` 是
 编译器内置层，不在包里，也不需要 import。
@@ -1977,7 +1977,7 @@ ct build bin.ct -o bin && ./bin
 | `ct … --diagnostics=json\|text` | 告警格式（默认 `text` 写 stderr）；`ct check` 下同一批记录按错误报告（`file:line:col:`），JSON 对象带 `"severity":"error"` 与 `"col"` |
 | `ct … --line` / `--no-line` | 覆盖 `#line` 默认（`build` 默认开、`compile` 默认关） |
 | `ct … --std=c99\|gnu99` | 写进 C 编译器的命令行，产物暂无异 |
-| `ct get [--force] <spec>[@<range>]` | 拉包进共享 store（`$CT_HOME/pkg/<publisher>/<name>/<version>/`）并写 v2 `ct.lock`（唯一会用系统 `git` 的子命令）；官方包由内置 pin 表解析（`ct get ct/std`，无需索引），裸名只解析官方包，第三方写 `<publisher>/<name>` 并配 `--index <file>` / `CT_INDEX`；`requires` 不满足则失败且不改动既有 `ct.lock`（`--force` 继续并告警） |
+| `ct get [--force] <spec>[@<range>]` | 拉包进共享 store（`$CT_HOME/pkg/<publisher>/<name>/<version>/`）并写 v2 `ct.lock`（唯一会用系统 `git` 的子命令）；**无内置 pin 表**，裸名一律诊断，命名包写 `<publisher>/<name>` 并配 `--index <file>` / `CT_INDEX`，或直接用 git URL / 本地目录；`requires` 不满足则失败且不改动既有 `ct.lock`（`--force` 继续并告警） |
 | `ct update` | 离线：v2 校验 store 并保留已钉住的版本；v1 沿用旧 vendor 路径重解 |
 | `ct install` | 离线校验 `ct.lock` 与 store，把各包的 `cflags` / `ldflags` 与 store 的 `-I` 拼成**一条**构建命令 |
 | `ct verify [--strict]` | 离线校验 store 与 v2 `ct.lock`；`--strict` 拒绝 `dir` 行与 v1 lock |

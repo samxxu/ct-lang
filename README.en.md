@@ -287,10 +287,12 @@ The table lists language and example docs; package, distribution and contributio
 ## 6. Ecosystem & tooling
 
 - **Package manager and stdlib**: `ct get` pulls packages into the shared store (a directory under
-  `$CT_HOME`) and writes a v2 `ct.lock` (for example `ct get ct/std`); `ct update` / `ct install` /
-  `ct verify` validate the store and lock offline, and `ct migrate` moves v1 `vendor/` into the
-  store. The standard library is the ct-pkg package `std`; external platform packages no longer
-  take part in this repository's examples or gates. Package authors see
+  `$CT_HOME`) and writes a v2 `ct.lock`; this build has no built-in pin table, so the source must
+  be explicit (a git URL, a local directory, or an index row such as
+  `ct get --index <file> ct/std@0.20.0`); `ct update` / `ct install` / `ct verify` validate the
+  store and lock offline, and `ct migrate` moves v1 `vendor/` into the store. The standard library
+  is the ct-pkg package `std`; external packages no longer take part in this repository's
+  examples or gates and are never resolved by name. Package authors see
   [package-guide](docs/package-guide.en.md); index format see
   [ct-pkg-index](docs/ct-pkg-index.en.md).
 - **Commands**: `ct compile` (single file → `.c`), `ct build` (multiple files → executable),

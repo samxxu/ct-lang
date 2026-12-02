@@ -9,8 +9,9 @@
 > entry is called**. Full methods, parameters, return values, memory ownership and pitfalls are
 > in the package's `std/<mod>/README.md`; this document does not copy them.
 >
-> Checked against: `std 0.20.0` (the `ct 0.88.3` built-in pin table; measured 2026-11-23), 16
-> modules. The version is whatever `ct get ct/std` resolves.
+> Checked against: `std 0.20.0` (measured 2026-11-23), 16 modules. This build **no longer ships
+> an official pin table** and never resolves an external package by name; the version is whatever
+> an explicit source (git URL / local directory / index row) resolves.
 
 ## 1. Look at the built-in layer first (no install, no import)
 
@@ -42,7 +43,7 @@ one-MINOR compatibility window and the generated C does not change (see
 Install:
 
 ```sh
-ct get ct/std@0.20.0
+ct get --index <file> ct/std@0.20.0   # or ct get <git-url> / ct get ./local-checkout
 ```
 
 The import form is fixed as `import std::<mod>::<Unit>;`; `<Unit>` is the "entry" in the table
@@ -57,7 +58,7 @@ below.
 | `std::num` | Integer and character host methods: `to_str` / `to_base` / `clamp` / `is_digit` | `std::num::Num` |
 | `std::math` | Floating-point methods: `Float` / `Real`, `x.sqrt()` / `x.pow(2.0)` | `std::math::Real` |
 | `std::search` | `qsort` / `bsearch` forwarding with a comparator | `std::search::Search` |
-| `std::arena` | Block bump allocator `Arena` (provided by the external `ct/std` 0.20.0; not a compiler built-in layer) | `std::arena::Arena` |
+| `std::arena` | Block bump allocator `Arena` (provided by the external `ct/std` 0.20.0; not a compiler built-in layer, and not resolved by this repository) | `std::arena::Arena` |
 | `std::test` | Assertion counter `Test`; `check*` / `report` | `std::test::Test` |
 | `std::env` | Copying reads and writes of environment variables | `std::env::Env` |
 | `std::process` | `fork` / `exec*` / `wait*` / signals / `getpid` | `std::process::Process` |
@@ -83,7 +84,8 @@ source and the `ct.pkg` `requires` first and do not treat an internal unit as a 
 
 ## 3. Where it is installed, where to read the full API
 
-`ct get ct/std@0.20.0` writes the package into the shared store; `ct build` adds the include
+An explicit source (`ct get --index <file> ct/std@0.20.0`, `ct get <git-url>`, or a local
+directory) writes the package into the shared store; `ct build` adds the include
 root automatically from `ct.lock`:
 
 ```

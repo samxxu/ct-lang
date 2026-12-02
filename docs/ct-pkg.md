@@ -11,10 +11,10 @@
 | 角色 | 归属 | 提供什么 | 消费/发布入口 |
 | --- | --- | --- | --- |
 | 编译器 | 本仓 `ct-lang` | `ct` / `ctc` 二进制、语言语义、包解析与 `ct get` | `ct`；源码在 `selfhost/ct-ast/**` |
-| 标准库 | `ct-pkg/std`（规范名 `ct/std`） | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | 消费 `ct get ct/std`；目录见 [std-catalog](std-catalog.md) |
+| 标准库 | `ct-pkg/std`（规范名 `ct/std`） | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | 显式源消费（git URL / 本地目录 / 索引行）；目录见 [std-catalog](std-catalog.md) |
 | 索引 / 发布 | `ct-pkg/index` | 纯文本索引、`tools/package.sh`、索引生成与 CI | 发布端脚本 + CI；**不在 `ct` 二进制里** |
 
-本仓不再涉及外部平台包：示例与门禁只用内置层与 `std`。
+本仓不再涉及外部包：示例与门禁只用内置层（`lib/core`），不解析、不内置任何外部包。
 
 ## 2. 本仓不内置 `std`
 
@@ -22,8 +22,8 @@
 - 本仓 `lib/core/` **只承载编译器内置层**：`Vec` / `Map` / `MapEntry` / `Option` / `Result` / `Str`，
   自动预解析、免 `import`，见 [lib/core/README](../lib/core/README.md)。它不是 `std` 包，也不复制
   `std::str` / `std::fs` 等模块。
-- 消费入口是 `ct get`：官方身份 `publisher = ct`，规范名 `ct/std`，落
-  `$CT_HOME/pkg/ct/std/<version>/`；`ct build` 按 `ct.lock` 自动补 include root。
+- 消费入口是 `ct get`：显式给 git URL、本地目录，或提供索引后写 `ct/std`；规范名仍是
+  `ct/std`，落 `$CT_HOME/pkg/ct/std/<version>/`；`ct build` 按 `ct.lock` 自动补 include root。
 
 ## 3. 消费、发布、索引不是同一条命令
 
@@ -40,10 +40,12 @@
 
 ## 4. 当前可解析范围（实测）
 
-- **官方 pin 表只有 `ct/std`**（`std 0.20.0`，url / tag / sha256 编译进 `ct`）：
-  `ct get ct/std` 与 `ct get std` 都是无索引可用的官方路径。
-- 第三方包必须写 `<publisher>/<name>`；裸名只解析官方包，不查索引。
-- 索引当前没有签名；pin 表只对官方包提供强校验，第三方索引只是便利，见 [ct-pkg-index](ct-pkg-index.md)。
+- 本构建**没有内置官方 pin 表**，也不按名字解析任何外部包：`ct get std` 与
+  `ct get ct/std` 都给出明确诊断，指向 git URL / 本地目录 / 显式索引。
+- 命名包必须写 `<publisher>/<name>` 并提供显式索引（`ct get --index <file> …` 或
+  `CT_INDEX`）；裸名没有解析器。
+- 索引当前没有签名；显式索引只是便利，不是强校验来源，见 [ct-pkg-index](ct-pkg-index.md)。
+- 旧版 `std/std` 锁行只警告、不自动迁移；`ct update` 拒绝改写它。
 
 ## 5. 不做什么
 

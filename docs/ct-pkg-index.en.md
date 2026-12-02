@@ -31,7 +31,7 @@ a build artefact of the `ct-pkg/index` repository.
 
 | Form | Fields | Current status |
 | --- | --- | --- |
-| **Six fields** (current) | `name version publisher git-url tag sha256:<hex>` | Can land in the shared store; the official `std` line is already six fields |
+| **Six fields** (current) | `name version publisher git-url tag sha256:<hex>` | Can land in the shared store; the external `std` example line is six fields (this repository no longer embeds it) |
 | **Five fields** (old line) | `name version git-url tag sha256:<hex>` | A **per-line hard error** (item 5 of [D-014（中文）](decisions/D-014.md)): a request that hits one fails and is told to use six fields; the other six-field lines are unaffected |
 
 Implementation status (v0.83.0): when `ct get`'s index lookup hits an old five-field line it is
@@ -47,7 +47,8 @@ curl -fsSL https://raw.githubusercontent.com/ct-pkg/index/master/index \
   | awk 'NF{print NF}' | sort | uniq -c
 ```
 
-The official `std` line (six fields, measured 2026-11-23):
+The shape of an external `std` line (six fields, measured 2026-11-23; this repository does not
+embed it, so a caller-supplied index must provide it):
 
 ```text
 std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7
@@ -62,16 +63,16 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80
 
 | Layer | Trust source | Verification | Failure behaviour |
 | --- | --- | --- | --- |
-| Official `ct/<name>`, bare name | The compile-time **pin table** (`name` / `version` / `publisher` / `url` / `tag` / `sha256`) | Fetch the content at the pin's tag, then compare `sha256` with the same algorithm as `ct.lock`; by default no mutable index is read | A digest or identity mismatch is a hard error; nothing lands in the store and no lock is written |
-| Third-party `<pub>/<name>` | The index / URL / local directory the caller explicitly supplied | Compare the index line's `tag` + `sha256` with the fetched content; the index itself is **unsigned**; `ct index verify` can do a read-only structural check first | An unreadable index, a missing line or a digest mismatch is a hard error |
+| Named package `ct/<name>`, `<pub>/<name>` | The index / URL / local directory the caller explicitly supplied | Compare the index line's `tag` + `sha256` with the fetched content; the index itself is **unsigned**; `ct index verify` can do a read-only structural check first | An unreadable index, a missing line or a digest mismatch is a hard error |
+| Bare name `std` | No resolver | — | A hard error that points at a git URL, a local directory, or an explicit index |
 
 - `--index <file>` / `CT_INDEX=<file>` are both **explicit** inputs; `ct` does not go online by
   default and does not clone the index automatically.
-- A bare name only looks in the built-in pin table; a third party must be written
-  `<publisher>/<name>`.
+- This build has no built-in pin table; a named package must be written
+  `<publisher>/<name>`, and every bare name gets a diagnostic.
 - **Do not claim the index is trustworthy**: the six-field `publisher` is only an identity
-  field, not a signature; pinning / signing has not landed, and a stronger guarantee uses an
-  explicit URL with `ct.lock` pinning the digest.
+  field, not a signature; signing has not landed, and a stronger guarantee uses an explicit URL
+  with `ct.lock` pinning the digest.
 
 ## 4. Publish entry
 
@@ -90,7 +91,7 @@ std 0.20.0 ct https://github.com/ct-pkg/std v0.20.0 sha256:60d2e7dd157facc775e80
 | Item | Current state | Proposal (awaiting acceptance by the target group) |
 | --- | --- | --- |
 | Fields | Six fields current; an old five-field line is a per-line hard error (contract v1; implementation in PKG-13) | Six fields + recall rules + schema |
-| Signing / pinning | **Not implemented**; only the official pin table's sha256 is strongly checked | `index.sig` / signed tags / protected commits |
+| Signing | **Not implemented**; the only strong check is the sha256 in a caller-supplied index line (this build has no built-in pin table) | `index.sig` / signed tags / protected commits |
 | Generation | The index repository's `tools/package.sh` + CI | Scheduled scanning + allowlist + replayable generation |
 | Client | Explicit `--index` / `CT_INDEX`; no network | Does not change "the client does not scan organisations" |
 

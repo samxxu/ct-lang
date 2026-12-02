@@ -140,20 +140,19 @@ MVS（取满足范围的最低版本）。
 
 ## 4. 消费
 
-官方包的身份是 `publisher = ct`，规范名 `ct/std`（锁行与 store 路径都是 `ct/<name>`）。`ct` 内置一张
-**官方 pin 表**：编译期常量，含 `name` / `version` / `publisher` / `url` / `tag` / `sha256`，不联网、
-不读可变索引；发布新官方版本时随 `ct` 版本一起更新。因此干净 HOME、没有索引也能 `ct get ct/std`。
+官方包的身份是 `publisher = ct`，规范名 `ct/std`（锁行与 store 路径都是 `ct/<name>`）。本构建
+**没有内置官方 pin 表**，也不按名字解析任何外部包；每个来源都必须显式给出。
 
-解析优先级（[D-010](decisions/D-010.md)）：
+解析规则（[D-010](decisions/D-010.md) 的 pin 部分已由本构建移除）：
 
 | 输入 | 解析 |
 | --- | --- |
-| 裸名 `std` | 只查内置 pin 表；其他裸名**硬错**并提示 `<publisher>/<name>` |
-| `ct/<name>` | pin 表；显式 `--index` / `CT_INDEX` 命中 `publisher = ct` 行时以索引为准 |
-| `<pub>/<name>` | 必须索引 / URL / 本地目录；索引缺失即硬错，提示限定名写法 |
-| 显式 URL / 本地目录 | 直连，行为不变 |
+| 裸名 `std` | **硬错**：没有解析器，诊断指向 git URL / 本地目录 / 显式索引 |
+| `ct/<name>` | 必须显式索引（`--index` / `CT_INDEX`）；未提供即硬错 |
+| `<pub>/<name>` | 必须索引 / URL / 本地目录；索引缺失即硬错 |
+| 显式 URL / 本地目录 | 直连 |
 
-第三方包必须写 `publisher/<name>`，同名也不例外；`CT_REGISTRY` 不再是裸名的回落路径。
+命名包必须写 `publisher/<name>`，同名也不例外；`CT_REGISTRY` 不再是裸名的回落路径。
 索引是纯文本、空白分隔的六字段行：
 
 ```text
@@ -168,23 +167,24 @@ name version publisher git-url tag sha256:<64 hex>
 本地可用 `CT_INDEX=<file>` 或 `--index <file>` 指向任意纯文本索引。消费端与发布端（`package.sh`）
 的完整契约见 [ct-pkg-get-contract](planning/ct-pkg-get-contract.md)。
 
-### 4.1 信任模型：官方 pin 强校验，第三方索引仅便利
+### 4.1 信任模型：显式索引 / URL，无内置强校验
 
-| 层 | 信任来源 | 校验 | 失败行为 |
+| 来源 | 信任来源 | 校验 | 失败行为 |
 | --- | --- | --- | --- |
-| 官方 `ct/<name>`、裸名 | 编译期 **pin 表**（`name` / `version` / `publisher` / `url` / `tag` / `sha256`）；显式 `--index` / `CT_INDEX` 的 `publisher = ct` 行可覆盖 pin（用户显式选择） | 按 pin（或覆盖它的索引行）的 tag 取内容，再按 `ct.lock` 同一算法比对 `sha256`；默认不读可变索引 | 摘要或身份不符即硬错，不落 store、不写锁 |
-| 第三方 `<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256` 与拉到的内容比对；索引本身**无签名** | 索引不可读、缺行或摘要不符即硬错；不因缺索引回落到裸名 |
+| 命名包 `ct/<name>`、`<pub>/<name>` | 调用方显式给出的索引 / URL / 本地目录 | 索引行的 `tag` + `sha256` 与拉到的内容比对；索引本身**无签名** | 索引不可读、缺行或摘要不符即硬错；不因缺索引回落到裸名 |
+| 显式 URL / 本地目录 | 调用方写下的地址 | 直接按来源取内容，`ct.lock` 钉住摘要 | 地址不可达或摘要不符即硬错 |
 
-- **pin 是强校验**：官方版本、tag、摘要都编译进 `ct` 二进制。索引被替换或网络被劫持时，摘要不符仍然失败。
-  显式索引命中 `publisher = ct` 时以该索引为准——那是用户主动的信任转移，不是默认回落路径。
-- **第三方索引只是便利**：它集中 `name → url/tag/sha256` 的映射，不提供发布方身份签名。信任边界是
-  「你选择的索引文件 + 你显式写的 `<publisher>/<name>`」；要更强保证，用显式 URL，并让 `ct.lock` 钉住摘要。
+- **没有内置 pin 强校验**：本构建不携带官方版本、tag 或摘要；要更强保证，用显式 URL，并让
+  `ct.lock` 钉住摘要。
+- **索引只是便利**：它集中 `name → url/tag/sha256` 的映射，不提供发布方身份签名。信任边界是
+  「你选择的索引文件 + 你显式写的 `<publisher>/<name>`」。
 
 ```sh
-ct get ct/std@0.20.0         # 官方包：内置 pin 表，无索引可用
-ct get --refresh std          # 丢弃 git 缓存并重新 fetch（缓存损坏时）
-ct get <pub>/<name>@<range>  # 第三方：发布方限定 + --index/CT_INDEX
-ct get ./path                # 本地目录同样按清单的 publisher/ns-root 落 store
+ct get --index <file> ct/std@0.20.0   # 命名包：显式索引
+ct get --refresh <spec>               # 丢弃 git 缓存并重新 fetch（缓存损坏时）
+ct get <pub>/<name>@<range>           # 第三方：发布方限定 + --index/CT_INDEX
+ct get <git-url>                      # 直接给来源
+ct get ./path                         # 本地目录同样按清单的 publisher/ns-root 落 store
 ct verify [--strict]         # 离线：v2 校验 store、v1 校验 vendor；--strict 拒绝 dir/v1
 ct install                   # 离线：校验摘要与依赖覆盖，打印带 store ns-root 的 ct build 命令
 ct migrate                   # 离线：把 vendor/ 搬进 store，重写 v2 lock（保留版本/发布方）
@@ -200,9 +200,8 @@ ct index verify ./index --json   # 同一判定，CI 可解析（退出码 0/1/2
 （`legacy-five-field` / `field-count` / `identity` / `tag-version` / `digest` / `duplicate`）。
 发布前置：index 仓先清零旧行，再发带硬错的 `ct`。
 
-`ct update` 遇到旧官方身份 `std/std` 时解析 pin 目标、改写为 `ct/std <new>`，打印
-`migrate std/std <old> -> ct/std <new>`，旧 store 只读保留；`ct verify` 对旧身份只告警
-`legacy publisher 'std'`，不判失败。`ct install` / `ct build` 永不重写锁。
+`ct update` 对旧官方身份 `std/std` 只报错、不改写（本构建没有可解析的 pin 目标）；`ct verify`
+对旧身份只告警 `legacy publisher 'std'`，不判失败。`ct install` / `ct build` 永不重写锁。
 
 `ct verify` 只做摘要校验，**不读 `ct.pkg`**；清单里的 `dep` 是否被 `ct.lock` 覆盖由 `ct install` 判定
 （缺依赖时报 `dependency '<spec>' is not satisfied by ct.lock`）。
@@ -266,7 +265,7 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 | 索引读不到 | `--index` / `CT_INDEX` 路径错 | 检查路径；无索引时裸名无法解析 |
 | `git fetch ... failed` + `network/proxy unreachable` | 网络、DNS 或代理不可达 | 重试；检查 `https_proxy` / `ALL_PROXY` / DNS；`CT_GIT_TIMEOUT` 可调超时 |
 | `... authentication/permission denied` | 凭据、token 或 SSH key 不可用 | 换有效凭据；git 以 `GIT_TERMINAL_PROMPT=0` 运行，不会弹窗 |
-| `... remote tag/object missing` | 远端没有 pin 的 tag/对象 | 核对 pin/tag 或先发布该 tag；显式版本用 `ct get ct/std@0.20.0` |
+| `... remote tag/object missing` | 远端没有索引/URL 指定的 tag | 核对 tag 或先发布该 tag；显式版本用 `ct get --index <file> ct/std@0.20.0` |
 | `... package cache is corrupt` | 缓存 `.git` 损坏或 origin 不符 | `rm -rf '<cache>'` 后重试，或 `ct get --refresh <spec>` |
 
 ## 7. 现状契约与陷阱（改契约前必读）

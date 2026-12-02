@@ -28,8 +28,8 @@ Check in this order; do not jump to the next step while the previous one still a
 | # | Rule |
 | --- | --- |
 | H1 | `Vec<T>` / `Map<K,V>` / `Option<T>` / `Result<T,E>` / `String` / `Str` / `U16String` / `U16Str` are the **compiler built-in layer** (`lib/core/`; canonical spelling `core::Vec` / `core::String`, the UTF-16 pair is `core::utf16::U16String` / `core::utf16::U16Str`, the root spelling still works inside the compatibility window); loaded automatically, **no import needed**; `String` is the owning handle and `Str` the borrow view (since v0-PH-80 there is no owning `Str`). Do not rewrite them, and do not `import std::vec` / `std::map` again (both modules were deleted in std 0.3.0; see [lib/core/README](../lib/core/README.en.md)) |
-| H2 | Standard-library modules are installed with `ct get ct/std` and imported as `import std::<mod>::<Unit>`; **do not hand-write replacements** — the complete entry is [std-catalog](std-catalog.en.md) |
-| H3 | Someone else's package is fetched with `ct get <publisher>/<name>` (plus `--index` / `CT_INDEX`); **do not copy sources into this repository**, and do not assume a bare name resolves (a bare name only looks in the official pin table) |
+| H2 | Standard-library modules (`std::fs` / `io` / `utf8` / `num` / `test` …) come from the external `ct/std` and must be installed from an explicit source (`ct get --index <file> ct/std@0.20.0`, a git URL, or a local directory), then imported as `import std::<mod>::<Unit>`; **do not hand-write replacements** — the complete entry is [std-catalog](std-catalog.en.md) |
+| H3 | Someone else's package is fetched with `ct get <publisher>/<name>` (plus `--index` / `CT_INDEX`) or an explicit URL / local directory; **do not copy sources into this repository**, and do not assume a bare name resolves (this build has no pin table, so a bare name always gets a diagnostic) |
 | H4 | The package format is `ct.pkg` + `publisher` + `ns-root`; do not invent manifest keys or a directory layout — see [package-guide](package-guide.en.md) |
 | H5 | The index is currently six-field plain text (an old five-field line is a per-line hard error); **the index has no signature**, so do not claim it is "trustworthy" or "pinned" — see [ct-pkg-index](ct-pkg-index.en.md) |
 | H6 | Documents under `proposals/` are **proposals**, not the current state; the current state is governed by language-spec, std-catalog, package-guide and ct-pkg-index |
@@ -49,18 +49,20 @@ Check in this order; do not jump to the next step while the previous one still a
 ## 4. Minimal commands
 
 ```sh
-ct get ct/std@0.20.0        # 官方 pin 表；无需索引；解析到 std 0.20.0
-ct build main.ct -o main    # ct.lock 自动补 store 的 include root
+ct get --index <file> ct/std@0.20.0  # no built-in pin table; named package needs an index
+ct get <git-url>                     # or give the source directly
+ct get ./local-checkout              # or a local directory
+ct build main.ct -o main             # ct.lock adds the store's include root
 
-ct get <pub>/<name> --index <file>   # 第三方：显式索引
-CT_INDEX=<file> ct get <pub>/<name>  # 或环境变量
-ct verify                            # 离线校验 store 与 lock
-ct install                           # 打印带 -I / cflags / ldflags 的构建命令
+ct get <pub>/<name> --index <file>   # third party: explicit index
+CT_INDEX=<file> ct get <pub>/<name>  # or the environment variable
+ct verify                            # check the store and lock offline
+ct install                           # print the -I / cflags / ldflags build command
 ```
 
-Official packages land in `$CT_HOME/pkg/<publisher>/<name>/<version>/` (`CT_HOME` defaults to
+A package lands in `$CT_HOME/pkg/<publisher>/<name>/<version>/` (`CT_HOME` defaults to
 `$HOME/.ct`); the full API is in each package's `std/<mod>/README.md`, and this repository does
-not copy it.
+not copy it. A bare name `std` no longer resolves; it only gets the explicit-source diagnostic.
 
 ## 5. Judgement examples
 
