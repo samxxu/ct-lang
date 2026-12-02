@@ -88,16 +88,23 @@
     {"file": "issues/lang/lang-51-exported-header-generic-layout.md", "line": 11},
     {"file": "issues/lang/lang-29-adt-match-complete.md", "line": 10}
   ],
+  "verdict": {
+    "B-1": "A",
+    "B-2": "A-not-equivalent",
+    "B-3": "A-conditional",
+    "B-4": "partial-A",
+    "B-5": "unresolved-owner"
+  },
   "checks": [
-    {"id": "J-1", "result": "pending-editor", "evidence": ["E-03", "E-04"]},
-    {"id": "J-2", "result": "pending-editor", "evidence": ["E-01", "E-02", "E-05"]},
-    {"id": "J-3", "result": "pending-editor", "evidence": ["E-08"]},
-    {"id": "J-4", "result": "pending-editor", "evidence": ["E-06", "E-08"]},
-    {"id": "J-5", "result": "pending-editor", "evidence": ["E-07"]},
-    {"id": "J-6", "result": "pending-editor", "evidence": ["E-07"]},
-    {"id": "J-7", "result": "pending-editor", "evidence": ["E-09"]},
-    {"id": "J-8", "result": "pending-editor", "evidence": ["E-01", "E-02"]},
-    {"id": "J-9", "result": "pending-editor", "evidence": ["E-08"]},
-    {"id": "J-10", "result": "pending-editor", "evidence": ["E-08", "E-09"]}
+    {"id": "J-1", "result": "not-met", "note": "无单/多单元成对夹具；E-03/E-04 为 parse 阶段失败，早于单元边界", "evidence": ["E-03", "E-04"]},
+    {"id": "J-2", "result": "not-met", "note": "无多单元运行与 diff/ASan 对照；行为差异由评审 PoC-5/6/9 佐证", "evidence": ["E-01", "E-02", "E-05"]},
+    {"id": "J-3", "result": "not-met", "note": "句柄方案无端到端跨单元夹具；故 B-2 不得判等价", "evidence": ["E-08"]},
+    {"id": "J-4", "result": "partial", "note": "规范已声明边界，但未逐项列出句柄与值语义差异", "evidence": ["E-06", "E-08"]},
+    {"id": "J-5", "result": "not-met", "note": "无 check-seed 两轮、golden 差异清单与回滚路径", "evidence": ["E-07"]},
+    {"id": "J-6", "result": "partial", "note": "评审 §5 判定可在 emitter 内完成，无外部后处理；材料无夹具命令", "evidence": ["E-07"]},
+    {"id": "J-7", "result": "met", "note": "B1/B3 已 verified，旧阻塞失效；P-4 判据 1/2 未复跑", "evidence": ["E-09"]},
+    {"id": "J-8", "result": "not-met", "note": "arena+索引为存储选择，与导出布局正交，无 A1–A6 端到端结果", "evidence": ["E-01", "E-02"]},
+    {"id": "J-9", "result": "partial", "note": "仅双尺寸实测；缺两方向在布局/哈希/破坏面/成本/C 互操作上的同组探针", "evidence": ["E-08"]},
+    {"id": "J-10", "result": "unresolved-owner", "note": "无授权链与撤销条件；不得由实现方自选 ABI 方向", "evidence": ["E-08", "E-09"]}
   ]
 }
