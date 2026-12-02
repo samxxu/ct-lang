@@ -570,3 +570,43 @@ v0-PH-52 的 D52-6 指向本条。
 | `owner` | ARCH（✅ 通用方案与施工卡）→ DEV → REV → EDITOR |
 | `last-touched` | 2026-12-01 |
 | `block` | 无排期阻塞：LANG-40…44 已 `verified`，DEV 可按卡直接施工。LANG-45 必须同批完成 a+b、spec §4.51、稳定诊断码、live/早退/`clear()`/`unwrap()`、ASan/UBSan 与 AST/LIR 判据；最终树再统一重钉 p85/p88/bootstrap 并重出 D1 dist |
+
+## REQ-UNITPARITY-1 — 同一语言能力不得因单元边界而退化
+
+| 字段 | 值 |
+| --- | --- |
+| `id` | `REQ-UNITPARITY-1` |
+| `what` | 同一份源码表达的语言能力，在单单元与多单元（`import`）两种组织下必须一致：**按值递归节点**（指针与容器两种形态）、**异构 ADT 含 owning payload**、**容器嵌套实例**（实例作元素 / 嵌套实例）、把上述类型**导出给其他单元使用**，跨单元必须同样可编译、可运行、语义一致。做不到即为缺陷，不得以「已知限制」「arena 绕法」「不透明句柄」声明为等价能力。 |
+| `why` | 用户 2026-12-02 拍板：「单单元能做的事，跨单元做不了，这就是有问题的，不应该存在这种限制。」实测：非泛型递归 ADT 与非泛型递归树单单元可编译（`rc=0`），但 `Node<T>*`、`Vec<Tree<T>>` 直接 parse 失败；导出头把 `Vec<String>` 只写前向声明；`Vec<Pair<int>>` 的实例作元素没有 owner。语言能力不应由用户的文件切分方式决定。 |
+| `priority` | **P0（`v1.2.6` / `v1.2.7` 前置裁定）** |
+| `status` | `planned`（`battle/unit-parity-1` 未出 EDITOR 判决前不开工；判决后按裁定的 ABI 与逐字节口径拆施工卡） |
+| `owner` | REQ（待指派）；裁定 EDITOR；证据 VERIFY |
+| `last-touched` | 2026-12-02 |
+| `block` | `battle/unit-parity-1` 的 B-1…B-5 未裁定；B-3 决定生成 C 逐字节不变是否可放弃，B-5 决定导出 ABI 方向；两项未定前不得改生成 C / ABI |
+
+### 验收判据（实现后生效，可执行）
+
+统一夹具形态：同一能力写两套组织——`ubp_<case>/single.ct`（单单元）与 `ubp_<case>/multi/{a,b}.ct`（`b.ct` 显式 `import a`）。断言两套组织的 `ct check` 退出码、`ct build` 退出码、程序 stdout/stderr、退出码、ASan/UBSan 报告逐项一致。
+
+| # | 判据 | 命令 / 锚点（实现后可用） |
+| --- | --- | --- |
+| A1 | 泛型自引用 `struct Node<T> { T value; Node<T> *next; }`：单单元与多单元均可 parse、可构建、可运行 | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_node_ptr"` |
+| A2 | 泛型容器递归 `struct Tree<T> { T value; Vec<Tree<T>> children; }`：两种组织一致 | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_tree_vec"` |
+| A3 | 递归 ADT `enum N { Nil(), Arr(Vec<N> v) }`：两种组织均 `rc=0` 且 ASan 干净 | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_adt_recursive"` |
+| A4 | 异构 ADT 含 owning payload，导出给消费单元后构建、运行、retain/release 正确 | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_adt_payload_export"` |
+| A5 | 容器嵌套实例（实例作元素 `Vec<Pair<int>>`、嵌套实例 `Vec<Vec<Foo>>`）两种组织一致，无 incomplete / redefinition | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_container_nested"` |
+| A6 | 导出头按值实例（`Vec<String>` / `Vec<UserStruct>` / `Map<String,UserStruct>` / `Map<String,UserStruct *>`）消费方可直接 `cc`，无 incomplete type | `./selfhost/check-ast.sh 2>&1 \| grep -F "ok    ubp_export_layout"` |
+| A7 | 行为一致性：同一用例在 `single` 与 `multi` 下的 stdout、退出码、ASan 报告逐项相同（diff 为空） | `diff <(./ubp_<case>/single) <(./ubp_<case>/multi)` 为空；ASan 报告均 0 |
+| A8 | 任何不一致必须是 Ct 阶段固定诊断，不得落到 `cc`；且必须登记为缺陷，不得写成「已知限制」 | `ct check` 非 0 且含稳定错误码；报告/规范不得出现等价声明 |
+| A9 | 全量门禁零失败；golden/seed 变动按裁定口径单独提交 | `bash selfhost/check-all.sh 2>&1 \| tail -3` |
+
+### 范围外
+
+- 不规定实现路径：值布局进头、独立实例头、句柄或组合，由 `battle/unit-parity-1` 的 B-2 / B-5 裁定；本 REQ 只规定可观察能力一致。
+- 不承诺跨语言（C 宿主）ABI 稳定性；若裁定为 ABI 面，另立判据。
+- 不重开 JSON 包实现；用例一律中性 `Node` / `Tree` / `Result<T,E>`。
+- 不做 COW、GC、运行时反射、跨线程引用计数。
+
+### 来源
+
+用户 2026-12-02 拍板（「单单元能做的事，跨单元做不了…不应该存在这种限制」）+ 评审 [2026-12-02-generic-tree-support-review.md](../reviews/2026-12-02-generic-tree-support-review.md) §3.1/§4/§5 + 本仓实测（见 `battle/unit-parity-1/claim.md` E1）。
