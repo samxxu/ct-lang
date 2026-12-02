@@ -1,0 +1,7 @@
+/* SH-127 FR-02 / LANG-36 F2: `lw_ret_unsafe_place` mirrors the AST writer's
+   `sb_ret_place_unsafe` on a stored place. A by-value parameter is a place, so
+   returning it would alias its `String`; both seams must refuse it. */
+
+struct N { String s; }
+N ret_param(N a) { return a; }
+int main(void) { N a = {}; a.s = "x".to_string(); N b = ret_param(a); a.s.release(); b.s.release(); return 0; }

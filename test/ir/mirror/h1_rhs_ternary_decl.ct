@@ -1,0 +1,20 @@
+/* SH-127 FR-02 / LANG-36 F4: the LIR `lw_tir_rhs_place` mirrors the AST
+   writer's `sb_rhs_place` on a conditional right-hand side. The declaration
+   copies a stored place, so both seams must refuse it with E-LANG-001. */
+
+struct N { String s; }
+
+N pick(N a, N b, int c)
+{
+    N r = c ? a : b;
+    return r;
+}
+
+int main(void)
+{
+    N a = {}; a.s = "a".to_string();
+    N b = {}; b.s = "b".to_string();
+    N r = pick(a, b, 1);
+    r.s.release(); a.s.release(); b.s.release();
+    return 0;
+}

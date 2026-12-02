@@ -474,6 +474,93 @@ else
     bad "CT_LIR=0 did not stay on the AST oracle / changed the C tree"
 fi
 
+# ---------------------------------------------------------------------------
+# I. SH-127 FR-02: the AST / LIR mirror predicates agree on the same input
+# ---------------------------------------------------------------------------
+# Three LIR predicates mirror an AST-writer guard:
+#
+#   lw_tir_rhs_place    <-> sb_rhs_place           (LANG-36 F4)
+#   lw_container_body   <-> sb_container_glue_body (SH-102 / LANG-36 F3)
+#   lw_ret_unsafe_place <-> sb_ret_place_unsafe    (LANG-36 F2 / F4)
+#
+# Every fixture under test/ir/mirror/ is compiled twice -- the AST body seam
+# (`CT_LIR=0`) and the LIR seam (`--ir=on`) -- and the two runs must agree on
+# the exit status and on the diagnostic text (the `lir:` report lines are not
+# diagnostics). An accepted fixture must also emit byte-identical C and print
+# at least one body from LIR, so a predicate that silently changes which seam
+# writes a body cannot pass as "both accept". `cases.tsv` pins the expected
+# outcome, so a shape both seams wrongly accept still fails.
+mirror_dir="$root/test/ir/mirror"
+mn=0
+mbad=0
+if [ -f "$mirror_dir/cases.tsv" ]; then
+    while IFS="$(printf '\t')" read -r mf want; do
+        case "$mf" in ''|'#'*) continue ;; esac
+        mn=$((mn + 1))
+        msrc="$mirror_dir/$mf"
+        if [ ! -f "$msrc" ]; then
+            bad "mirror fixture missing: $msrc"
+            mbad=$((mbad + 1))
+            continue
+        fi
+        rm -rf "$work/m-ast" "$work/m-lir"
+        mkdir -p "$work/m-ast" "$work/m-lir"
+        CT_LIR=0 "$CT" "$msrc" -o "$work/m-ast/out.c" >"$work/m-ast.log" 2>&1
+        arc=$?
+        CT_LIR_REPORT=1 "$CT" "$msrc" --ir=on -o "$work/m-lir/out.c" \
+            >"$work/m-lir.log" 2>&1
+        lrc=$?
+        if [ "$arc" -ne "$lrc" ]; then
+            bad "mirror $mf: AST seam exit $arc, LIR seam exit $lrc"
+            mbad=$((mbad + 1))
+            continue
+        fi
+        if [ "$arc" -ne 0 ]; then
+            grep -v '^lir: ' "$work/m-lir.log" >"$work/m-lir.diag"
+            if ! cmp -s "$work/m-ast.log" "$work/m-lir.diag"; then
+                bad "mirror $mf: the two seams report different diagnostics"
+                mbad=$((mbad + 1))
+                continue
+            fi
+        else
+            if ! cmp -s "$work/m-ast/out.c" "$work/m-lir/out.c"; then
+                bad "mirror $mf: the two seams emit different C"
+                mbad=$((mbad + 1))
+                continue
+            fi
+            if ! grep -q 'bodies printed=[1-9]' "$work/m-lir.log"; then
+                bad "mirror $mf: no body was printed from the LIR seam"
+                mbad=$((mbad + 1))
+                continue
+            fi
+        fi
+        case "$want" in
+            reject)
+                if [ "$arc" -eq 0 ]; then
+                    bad "mirror $mf: expected both seams to reject"
+                    mbad=$((mbad + 1))
+                fi
+                ;;
+            accept)
+                if [ "$arc" -ne 0 ]; then
+                    bad "mirror $mf: expected both seams to accept"
+                    mbad=$((mbad + 1))
+                fi
+                ;;
+            *)
+                bad "mirror $mf: unknown expectation '$want'"
+                mbad=$((mbad + 1))
+                ;;
+        esac
+    done < "$mirror_dir/cases.tsv"
+fi
+if [ "$mbad" -eq 0 ] && [ "$mn" -ge 8 ]; then
+    ok
+else
+    bad "the AST/LIR mirror fixtures disagree ($mn fixtures, $mbad failures)"
+fi
+printf 'ir: mirror %d fixtures, %d failures\n' "$mn" "$mbad"
+
 echo
 if [ "$fail" -eq 0 ]; then
     printf 'ir: OK (%d corpus byte-identical, %d TIR negatives, %d LIR negatives, %d LIR fixtures, %d module builds, selfhost=%d, %d checks)\n' \

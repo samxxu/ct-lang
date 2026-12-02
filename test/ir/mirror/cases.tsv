@@ -1,0 +1,8 @@
+h1_rhs_ternary_decl.ct	reject
+h2_rhs_comma_decl.ct	reject
+h3_ret_place.ct	reject
+h4_ret_ternary.ct	reject
+h5_container_vec.ct	accept
+h6_ret_local_ok.ct	accept
+h7_container_prefix_ret.ct	reject
+h8_container_prefix_decl.ct	reject

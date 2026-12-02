@@ -1,0 +1,9 @@
+/* SH-127 FR-02 / SH-102: `lw_container_body` mirrors `sb_container_glue_body`.
+   A user function whose *name* starts `Vec_` is not a builtin container
+   instance method, so the return alias guard applies exactly as on the AST
+   seam. Trusting the prefix alone let the LIR seam accept a shallow copy while
+   the AST seam refused it. */
+
+struct N { String s; }
+N Vec_probe(N a) { return a; }
+int main(void) { N a = {}; a.s = "x".to_string(); N b = Vec_probe(a); a.s.release(); b.s.release(); return 0; }

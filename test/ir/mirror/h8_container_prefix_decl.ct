@@ -1,0 +1,7 @@
+/* SH-127 FR-02 / SH-102: the declaration face of the same provenance rule.
+   `Map_probe` is a user function, not a builtin `Map` instance method, so the
+   conditional initialiser copies a stored place and both seams must refuse. */
+
+struct N { String s; }
+N Map_probe(N a, N b, int c) { N r = c ? a : b; return r; }
+int main(void) { N a = {}; a.s = "a".to_string(); N b = {}; b.s = "b".to_string(); N r = Map_probe(a, b, 1); r.s.release(); a.s.release(); b.s.release(); return 0; }

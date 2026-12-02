@@ -1,0 +1,20 @@
+/* SH-127 FR-02 / LANG-36 F4: the comma branch of `lw_tir_rhs_place` -- the
+   value a comma list supplies is its last operand, so `(a, b)` is the stored
+   place `b` and both seams must refuse the declaration. */
+
+struct N { String s; }
+
+N pick(N a, N b)
+{
+    N r = (a, b);
+    return r;
+}
+
+int main(void)
+{
+    N a = {}; a.s = "a".to_string();
+    N b = {}; b.s = "b".to_string();
+    N r = pick(a, b);
+    r.s.release(); a.s.release(); b.s.release();
+    return 0;
+}

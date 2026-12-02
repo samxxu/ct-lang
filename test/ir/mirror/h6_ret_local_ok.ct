@@ -1,0 +1,14 @@
+/* SH-127 FR-02 control: a direct `return local;` is the documented move, not
+   the unsafe place arm. Both seams accept it and the C bytes agree. */
+
+struct N { String s; }
+N ret_local(void) { N n = {}; n.s = "x".to_string(); return n; }
+int main(void)
+{
+    int base = ct_str_live_count();
+    N a = ret_local();
+    printf("%d\n", a.s.len());
+    a.s.release();
+    printf("live=%d\n", ct_str_live_count() - base);
+    return 0;
+}
