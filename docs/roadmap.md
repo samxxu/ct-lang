@@ -251,6 +251,7 @@ v0-PH-61 已被 v0-PH-62 吸收。**本轮不重排既有编号**；版本位与
 - **外部包已摘除**：`packages` 门禁改为离线（只跑 `test/pkg/run.sh` 的仓内夹具），不再依赖 `ct-pkg/index`、`ct get` 或 `hal-posix`；这些外部包不作为任何批次的硬前置。`std` 内置 pin 的实测确定性失配降级为记录项，不阻断门禁。
 - **增量编译基准**：并入 [`v1-PH-2` S9](phases/v1-PH-2/card.md) 的收口证据——冷/热构建各测一次并记录，不单独立项。
 - **稳定子集清单**：已由 [stable-subset.md](stable-subset.md) 交付，无待办。
+- **泛型类型应用语法缺口**：`Node<T>*`、`Vec<Tree<T>>` 仍 parse 失败（评审 [2026-12-02](reviews/2026-12-02-generic-tree-support-review.md) §3.1⑦），与导出头布局是两条独立轨；目前无独立卡，是否另开卡或并入 LANG-51 由所有者裁定，本轮不擅自排期。
 
 ## 外部计划（不在本仓）
 
