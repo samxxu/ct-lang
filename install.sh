@@ -354,10 +354,10 @@ say "installed $prefix/ct ($version), $prefix/ctc and the built-in layer in $sha
 #   * the built-in layer (lib/core: Vec / Map / Str / String / ...) ships with
 #     this install and was copied in step 4 -- nothing to do here;
 #   * `std` is a normal ct-pkg package, not part of this repository or of the
-#     binary, so there is nothing to copy here. `ct get` writes it into the
-#     shared store and `ct build` reads the v2 lock, so the consumer passes no
-#     manual include root.
-say "the standard library is a package; in your project run: ct get ct/std && ct build main.ct -o main"
+#     binary, and this build has no pin table: name an explicit source. `ct get`
+#     writes it into the shared store and `ct build` reads the v2 lock, so the
+#     consumer passes no manual include root.
+say "the standard library is a package; in your project run: ct get https://github.com/ct-pkg/std && ct build main.ct -o main"
 
 case ":$PATH:" in
     *":$prefix:"*) ;;
@@ -371,8 +371,8 @@ Next steps:
   ct build examples/01_greeter/greeter.ct -o /tmp/greeter
   /tmp/greeter
 
-Standard library (a ct-pkg package, per project):
-  ct get ct/std
+Standard library (a ct-pkg package, per project; no built-in pin table):
+  ct get https://github.com/ct-pkg/std   # or a local checkout / an index row
   ct build main.ct -o main               # reads ct.lock and adds the store include root
 
 Tutorial: https://github.com/$repo/blob/main/docs/tutorial.md

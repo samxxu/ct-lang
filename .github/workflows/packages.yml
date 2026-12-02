@@ -5,12 +5,11 @@ name: packages
 # no network, no external index and no third-party package.
 #
 # 2026-12-02: the published-package leg (ct-pkg/index -> hal-posix + std) was
-# removed from this workflow. `ct-pkg/index` no longer carries hal-posix (its
-# 2026-11-21 rebuild limited the index to std/http), and the built-in `std` pin
-# (`sha256:60d2e7...`) no longer matches the published v0.20.0 tree because
-# `dir_digest` gained directory rows and executable bits after that pin was
-# recorded. Both made the external leg fail for reasons outside this
-# repository; it is not skipped or masked here.
+# removed from this workflow, and the built-in official pin table is gone.
+# This build never resolves an external package by name: a bare `std` and a
+# qualified `ct/std` both need an explicit git URL, a local directory, or an
+# explicit index. The external leg is therefore not expected to return; it is
+# not skipped or masked here.
 #
 # This gate is offline by design: it builds the in-repo fixtures under
 # test/pkg/run.sh and never fetches ct-pkg/index, `ct get` or hal-posix.
