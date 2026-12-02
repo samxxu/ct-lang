@@ -312,8 +312,6 @@ struct tool_pkg_ShaPaths {
     int cap;
 };
 static int pkg_read_meta(const char *, const char * *, const char * *, const char * *);
-static int pkg_pin_lookup(const char *, const char *, char *, size_t, char * *, int *, char *, size_t, char *, size_t);
-static int pkg_official_resolve(const char *, char * *, int *, char *, size_t, char *, size_t);
 static int pkg_index_lookup(const char *, const char *, char * *, int *, char *, size_t, char *, size_t, char *, size_t);
 static int index_legacy_msg(char * *, int *, const char *, const char *);
 static int pkg_index_verify(int, char * *, const char *, const char *);
@@ -2188,7 +2186,6 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_get_spec(void *self, const char * spec, 
     char * tag = _self->__tool_pkg_pkgops_vptr->row(_self);
     char sha[80];
     char * pub = _self->__tool_pkg_pkgops_vptr->row(_self);
-    char pver[32];
     const char * ix;
     int rc;
     (void)(_self);
@@ -2203,20 +2200,11 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_get_spec(void *self, const char * spec, 
     ix = (_self->have_index ? _self->index : getenv("CT_INDEX"));
     if (_self->__tool_pkg_pkgops_vptr->is_git_ref(_self, path)) {
         if (((strchr(path, '/') == NULL) && (strstr(path, "://") == NULL))) {
-            rc = pkg_pin_lookup(path, range, pver, sizeof(pver), (&url), (&urlcap), tag, sizeof(tag), sha, sizeof(sha));
-            if (rc == 0) {
-                return _self->__tool_pkg_pkgops_vptr->fetch_git(_self, url, path, "ct", range, tag, sha, depth);
-            }
-            if (rc == (-1)) {
-                return (-1);
-            }
-            fprintf(stderr, "ctc: '%s' is not an official package\n""  bare names resolve the built-in official pins only (ct/std);\n""  a third-party package always keeps its publisher.\n""  write '<publisher>/<name>' with an index:\n""       ct get --index <file> <publisher>/%s\n""       CT_INDEX=<file> ct get <publisher>/%s\n""  or name a git URL / a local directory.\n", path, path, path);
+            fprintf(stderr, "ctc: cannot resolve package '%s'\n""  this build does not resolve external packages by name;\n""  name a git URL, a local directory, or a publisher-qualified\n""  package with an explicit index:\n""       ct get https://<host>/<publisher>/%s\n""       ct get ./path-to-%s\n""       ct get --index <file> <publisher>/%s\n", path, path, path, path);
             return (-1);
         }
         if (((strchr(path, '/') != NULL) && (strstr(path, "://") == NULL))) {
             const char * leaf = (strrchr(path, '/') + 1);
-            int is_ct = (((size_t)((leaf - path)) == 3) && (strncmp(path, "ct/", 3) == 0));
-            rc = 2;
             if ((ix && ix[0])) {
                 rc = pkg_index_lookup(path, range, (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha), pub, TEXT_LIMIT);
                 if (rc == 0) {
@@ -2225,21 +2213,10 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_get_spec(void *self, const char * spec, 
                 if (rc == (-1)) {
                     return (-1);
                 }
-            }
-            if (is_ct) {
-                rc = pkg_pin_lookup(leaf, range, pver, sizeof(pver), (&url), (&urlcap), tag, sizeof(tag), sha, sizeof(sha));
-                if (rc == 0) {
-                    return _self->__tool_pkg_pkgops_vptr->fetch_git(_self, url, leaf, "ct", range, tag, sha, depth);
-                }
-                if (rc == (-1)) {
-                    return (-1);
-                }
-            }
-            if (((!ix) || (!ix[0]))) {
-                fprintf(stderr, "ctc: no index resolver for '%s'\n""  '%s' is a publisher-qualified package name; the built-in\n""  pins cover the official packages only (ct/std).\n""  publisher-qualified package:\n""       ct get --index <file> %s\n""       CT_INDEX=<file> ct get %s\n""     the index is a local plain-text file; line format:\n""       name version publisher git-url tag sha256:<64 hex>\n""  known git URL:\n""       ct get https://<host>/<publisher>/<repo>\n""  local checkout:\n""       ct get ./path-to-%s\n", path, path, path, path, leaf);
+                fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
                 return (-1);
             }
-            fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
+            fprintf(stderr, "ctc: cannot resolve package '%s'\n""  this build has no built-in official pins; a publisher-qualified\n""  package needs an explicit index:\n""       ct get --index <file> %s\n""       CT_INDEX=<file> ct get %s\n""  or name a git URL / a local directory.\n", path, path, path);
             return (-1);
         }
         return _self->__tool_pkg_pkgops_vptr->get_git(_self, path, range, depth);
@@ -2641,7 +2618,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_get(void *self, const char * spec, const
             fclose(f);
         }
         if ((legacy && official)) {
-            fprintf(stderr, "ctc: ct.lock still pins 'std/std'; run 'ct update' ""to migrate it to 'ct/std'\n");
+            fprintf(stderr, "ctc: ct.lock still pins the legacy 'std/std' identity; ""remove that row before adding 'ct/std'\n");
             return 1;
         }
     }
@@ -3023,7 +3000,7 @@ static int tool_pkg_Pkg_tool_pkg_PkgOps_get_main(void *self, int argc, char * * 
     for (i = 0; i < argc; i++) {
         if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0))) {
             printf("usage: %s get [--index <path>] [--force] [--refresh] [-q|--quiet] [--json] <spec>[@<range>]\n", _self->prog);
-            printf("  spec: a local directory (. or / or file://) or a git package\n""        (official ct/<name> from the built-in pins, a\n""        <publisher>/<name> via CT_INDEX, or an https URL)\n");
+            printf("  spec: a local directory (. or / or file://) or a git package\n""        (a <publisher>/<name> via CT_INDEX, or an https URL;\n""        a bare name has no resolver in this build)\n");
             printf("  --force  get even when a package 'requires' this compiler version\n");
             printf("  --refresh  discard the cached git checkout and fetch it again\n");
             printf("  -q, --quiet  one line per package: name version url\n");
@@ -3892,63 +3869,6 @@ static int pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int * c
     (*rows) = grown;
     (*cap) = c;
     return 0;
-}
-static int pkg_pin_lookup(const char * name, const char * range, char * ver, size_t vcap, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap) {
-    static const char * const pnames[] = { "std" };
-    static const char * const pvers[] = { "0.20.0" };
-    static const char * const purls[] = { "https://github.com/ct-pkg/std" };
-    static const char * const ptags[] = { "v0.20.0" };
-    static const char * const pshas[] = {
-        "sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7"
-    };
-    int i;
-    int n;
-    n = (int)((sizeof(pnames) / sizeof(pnames[0])));
-    for (i = 0; i < n; i++) {
-        if (strcmp(name, pnames[i]) != 0) {
-            continue;
-        }
-        if (((range && range[0]) && (!tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->range_match(&tool_pkg_g_pkg, range, pvers[i])))) {
-            fprintf(stderr, "ctc: no official version of '%s' satisfies '%s' ""(the built-in pin is %s); use a URL to get another version\n", name, range, pvers[i]);
-            return (-1);
-        }
-        if ((((strlen(pvers[i]) >= vcap) || (strlen(ptags[i]) >= tcap)) || (strlen(pshas[i]) >= scap))) {
-            return (-1);
-        }
-        if (((tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->text_begin(&tool_pkg_g_pkg, url, ucap) != 0) || (tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->text_cat(&tool_pkg_g_pkg, url, ucap, purls[i]) != 0))) {
-            return (-1);
-        }
-        snprintf(ver, vcap, "%s", pvers[i]);
-        snprintf(tag, tcap, "%s", ptags[i]);
-        snprintf(sha, scap, "%s", pshas[i]);
-        return 0;
-    }
-    return 1;
-}
-static int pkg_official_resolve(const char * name, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap) {
-    const char * full;
-    char ver[32];
-    char * ipub = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->row(&tool_pkg_g_pkg);
-    const char * ix;
-    int rc;
-    if ((!ipub)) {
-        return (-1);
-    }
-    ix = (tool_pkg_g_pkg.have_index ? tool_pkg_g_pkg.index : getenv("CT_INDEX"));
-    if ((ix && ix[0])) {
-        full = tool_sh_ct_scratch_fmt("ct/%s", name);
-        if ((!full)) {
-            return (-1);
-        }
-        rc = pkg_index_lookup(full, "", url, ucap, tag, tcap, sha, scap, ipub, TEXT_LIMIT);
-        if (rc == 0) {
-            return 0;
-        }
-        if (rc == (-1)) {
-            return (-1);
-        }
-    }
-    return pkg_pin_lookup(name, "", ver, sizeof(ver), url, ucap, tag, tcap, sha, scap);
 }
 static int pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot) {
     char * path;
@@ -5442,7 +5362,7 @@ static int pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows, 
         }
         snprintf((*rows)[(*nlock)].dig, 80, "%s", tok[6]);
         if (strcmp(tok[0], "std/std") == 0) {
-            fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); run 'ct update' to migrate it to 'ct/std'\n");
+            fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); remove the row or re-add the dependency ""with an explicit source\n");
         }
         if ((!sha_hex_ok(tok[6]))) {
             fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
@@ -5561,34 +5481,20 @@ static int pkg_lock_keep(char * dst, size_t cap) {
 static int pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
-    char * out;
-    int outcap;
     size_t n;
     long sz;
     const char * pname;
     const char * pver;
     struct tool_pkg_DepList pdeps;
     struct tool_pkg_LockRow * lrows;
-    char * url;
-    int urlcap;
-    char * tag = tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->row(&tool_pkg_g_pkg);
-    char sha[80];
-    char oldver[32];
-    char newver[32];
     int nlock;
     int lockcap;
     int i;
     int j;
     int seen;
     int rc;
-    int outlen;
     int legacy;
     int official;
-    url = 0;
-    urlcap = 0;
-    if ((!tag)) {
-        return 1;
-    }
     pdeps.spec = 0;
     pdeps.n = 0;
     pdeps.cap = 0;
@@ -5596,8 +5502,6 @@ static int pkg_update_v2(const char * prog) {
     nlock = 0;
     lockcap = 0;
     buf = (char *)(0);
-    out = (char *)(0);
-    outcap = 0;
     f = fopen("./ct.pkg", "r");
     if ((!f)) {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
@@ -5704,111 +5608,13 @@ static int pkg_update_v2(const char * prog) {
         printf("updated %d package(s)\n", nlock);
         return 0;
     }
-    if (official) {
-        free(buf);
-        fprintf(stderr, "ctc: ct.lock pins both 'std/std' and 'ct/std'; ""remove one row before migrating\n");
-        return 1;
-    }
-    oldver[0] = 0;
-{
-        char * p = buf;
-        while ((*p)) {
-            if (strncmp(p, "std/std ", 8) == 0) {
-                sscanf((p + 8), "%31s", oldver);
-                break;
-            }
-            while (((*p) && ((*p) != '\n'))) {
-                p++;
-            }
-            if ((*p) == '\n') {
-                p++;
-            }
-        }
-    }
-    if (pkg_official_resolve("std", (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha)) != 0) {
-        free(buf);
-        fprintf(stderr, "ctc: cannot resolve the official pin for 'std'\n");
-        return 1;
-    }
-    tool_pkg_g_pkg.locklen = 0;
-    tool_pkg_g_pkg.nlocks = 0;
-    tool_pkg_g_pkg.nseen = 0;
-    tool_pkg_g_pkg.nrecs = 0;
-    if (tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->lock_reserve(&tool_pkg_g_pkg, 1) != 0) {
-        free(buf);
-        fprintf(stderr, "ctc: out of memory\n");
-        return 1;
-    }
-    tool_pkg_g_pkg.lock[0] = 0;
-    if (tool_pkg_g_pkg.__tool_pkg_pkgops_vptr->fetch_git(&tool_pkg_g_pkg, url, "std", "ct", "", tag, sha, 0) != 0) {
-        free(buf);
-        fprintf(stderr, "ctc: cannot migrate 'std/std' to the official pin\n");
-        return 1;
-    }
-    if (tool_pkg_g_pkg.nrecs == 0) {
-        free(buf);
-        fprintf(stderr, "ctc: cannot migrate 'std/std': the official pin produced no row\n");
-        return 1;
-    }
-    snprintf(newver, sizeof(newver), "%s", tool_pkg_g_pkg.recs[(tool_pkg_g_pkg.nrecs - 1)].version);
-    outlen = 0;
-    outcap = (((int)(strlen(buf)) + (int)(strlen(tool_pkg_g_pkg.lock))) + 2);
-    if (outcap > CAP_LIMIT) {
-        free(buf);
-        fprintf(stderr, "ctc: ct.lock is too large to migrate\n");
-        return 1;
-    }
-    out = (char *)(malloc((size_t)(outcap)));
-    if ((!out)) {
-        free(buf);
-        fprintf(stderr, "ctc: out of memory\n");
-        return 1;
-    }
-    out[0] = 0;
-{
-        char * p = buf;
-        while ((*p)) {
-            char * e = p;
-            size_t ll;
-            while (((*e) && ((*e) != '\n'))) {
-                e++;
-            }
-            ll = ((size_t)((e - p)) + (((*e) == '\n') ? 1U : 0U));
-            if (strncmp(p, "std/std ", 8) == 0) {
-                size_t nl2 = strlen(tool_pkg_g_pkg.lock);
-                memcpy((out + outlen), tool_pkg_g_pkg.lock, nl2);
-                outlen += (int)(nl2);
-            }
-            else {
-                memcpy((out + outlen), p, ll);
-                outlen += (int)(ll);
-            }
-            out[outlen] = 0;
-            p = e;
-            if ((*p) == '\n') {
-                p++;
-            }
-        }
-    }
-    f = fopen("./ct.lock", "w");
-    if ((!f)) {
-        free(buf);
-        free(out);
-        fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-        return 1;
-    }
-    fputs(out, f);
-    if (fclose(f) != 0) {
-        free(buf);
-        free(out);
-        fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
-        return 1;
-    }
     free(buf);
-    free(out);
-    printf("migrate std/std %s -> ct/std %s\n", oldver, newver);
-    printf("updated %d package(s)\n", nlock);
-    return 0;
+    if (official) {
+        fprintf(stderr, "ctc: ct.lock pins both 'std/std' and 'ct/std'; ""remove the legacy row\n");
+        return 1;
+    }
+    fprintf(stderr, "ctc: ct.lock has a legacy 'std/std' row\n""  this build has no built-in official pin to migrate it from;\n""  remove the row and re-add the dependency with an explicit source\n""  (a git URL, a local directory, or an index-resolved publisher/name)\n");
+    return 1;
 }
 static int pkg_update(const char * prog) {
     (void)(prog);
@@ -6425,7 +6231,7 @@ int tool_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const cha
         if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
             printf("usage: %s update\n", prog);
             printf("  verify the store and every ct.pkg dependency against ct.lock;\n");
-            printf("  migrate a legacy 'std/std' pin to the official 'ct/std' identity\n");
+            printf("  reject a legacy 'std/std' pin (no automatic migration)\n");
             return 0;
         }
         if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
