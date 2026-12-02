@@ -12,10 +12,10 @@ name: packages
 # recorded. Both made the external leg fail for reasons outside this
 # repository; it is not skipped or masked here.
 #
-# Recovery: once ct-pkg/index carries the packages this gate needs and the
-# built-in pin is recomputed with the current `dir_digest`, reinstate a job
-# that fetches the index, re-pins the packages, then `ct verify` /
-# `ct install` / build and run the demo. Do not add an unconditional skip.
+# This gate is offline by design: it builds the in-repo fixtures under
+# test/pkg/run.sh and never fetches ct-pkg/index, `ct get` or hal-posix.
+# Do not reintroduce an external-package leg; record a fixture failure as-is
+# instead of masking it with a skip.
 on:
   push:
     paths:

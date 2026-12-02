@@ -7,7 +7,7 @@
 | 严重度 | **High（P1：阻断常见 ADT 写法，且与普通调用不一致）** |
 | 锚点 | `2026-12-02` 所有者裁定“这明显是个 bug，之前已确定能自动转换”；`a5c249c9` |
 | 状态 | **open** |
-| 窗口 | **v1.2.2**（字面量绑定 bug 批；SH-129 不占版本，待基线） |
+| 窗口 | **v1.2.3**（字面量绑定 bug 批；v1.2.2 已被安装器 hotfix 占用） |
 | 负责人 | DEV（frontend/parse）；ARCH（规范口径）；VERIFY（owning/ASan）；REV（回归） |
 | 依据 | `Msg.Text("hi")` → `expected 'struct String', got 'char *'`；`g("hi")`、`String s = "hi"`、struct 初始化器均通过 |
 | 关联 | [LANG-26](../../docs/language-spec.md#476-绑定点转换lang-26--d-020v11-切片)、[LANG-43](lang-43-option-result-payload-autodrop.md)、[SH-129](../selfhost/sh129-arena-initial-capacity.md)（让位） |

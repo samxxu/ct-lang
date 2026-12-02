@@ -7,7 +7,7 @@
 | 严重度 | **High（P1：CQ-5/CQ-6）；P2：CQ-2** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-2/CQ-5/CQ-6；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.5**（代码生成批） |
+| 窗口 | **v1.2.6**（代码生成批） |
 | 负责人 | DEV（emit）；VERIFY（`-pedantic` + `nm`）；REV（符号清单） |
 | 依据 | `long v = ({ ... });` 1 处；`__ct_sret` 18 处；hello world 默认 build 导出 57 个全局 `T` |
 | 关联 | [SH-130](sh130-single-file-emit-layout.md)、[SH-132](sh132-emitter-cleanup.md)、[TEST-30](../testing/test30-codegen-quality-gates.md) |
@@ -47,4 +47,4 @@
 ## 4 风险与依赖
 
 - `static` 化可能暴露既有跨 TU 隐式依赖；发现后按“该 `pub` 的补 `pub`”处理，不靠保留全局符号兜底。
-- 依赖 v1.2.3 的 G2 baseline；CQ-6 口径已拍板（非 `pub` static + `pub`/运行时 `ct_` 前缀），见评估 §5.2。
+- 依赖 v1.2.4 的 G2 baseline；CQ-6 口径已拍板（非 `pub` static + `pub`/运行时 `ct_` 前缀），见评估 §5.2。

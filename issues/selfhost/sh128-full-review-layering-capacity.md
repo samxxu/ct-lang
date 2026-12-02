@@ -7,7 +7,7 @@
 | 严重度 | Medium（P2；FR-13 为健壮性） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-12/13；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.4**（架构批） |
+| 窗口 | **v1.2.5**（架构批） |
 | 负责人 | ARCH（分层）；DEV（容量表）；REV（边界复核） |
 | 依据 | frontend→backend 40 处（32 个 parse 单元依赖 `Memory`）；backend→frontend 178 处；70 个文件级 static 单例；`g_cycle_adj[256][64]` 超限静默截断 |
 | 关联 | [SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-127](sh127-full-review-giant-functions-lir-mirror.md) |

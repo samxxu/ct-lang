@@ -7,7 +7,7 @@
 | 严重度 | **High（P1；没有门禁则 SH-130/131/132 无法防回退）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) §6；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) §3 |
 | 状态 | **open** |
-| 窗口 | **v1.2.3**（G1/G2 先建 baseline；G3/G4 随 v1.2.5 收紧） |
+| 窗口 | **v1.2.4**（G1/G2 先建 baseline；G3/G4 随 v1.2.6 收紧） |
 | 负责人 | TEST（脚本）；DEV（emit 配合）；VERIFY（baseline）；REV（阈值签收） |
 | 依据 | 默认 build 57 个全局 `T`；单文件 1,381 行/`main` 1,371；重复 include/原型；`__ct_sret` 18 处；仓库无 `.clang-format` |
 | 关联 | [SH-130](../selfhost/sh130-single-file-emit-layout.md)、[SH-131](../selfhost/sh131-codegen-portability-symbols.md)、[SH-132](../selfhost/sh132-emitter-cleanup.md)、[TEST-28](test28-full-review-gates-conformance-goldens.md) |
@@ -58,4 +58,4 @@
 ## 4 风险与依赖
 
 - 与 [TEST-28](test28-full-review-gates-conformance-goldens.md) 共用 `check-all.sh` 与 golden 机制，需避免双重计数。
-- 架构批 `v1.2.4` 要求生成 C 逐字节不变，baseline 不会漂移；`v1.2.5` 的 SH-130/131/132 才开始改变计数。
+- 架构批 `v1.2.5` 要求生成 C 逐字节不变，baseline 不会漂移；`v1.2.6` 的 SH-130/131/132 才开始改变计数。

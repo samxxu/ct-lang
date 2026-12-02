@@ -7,7 +7,7 @@
 | 严重度 | **High（P1：源码兼容与产物重编）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-11；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
 | 状态 | **open** |
-| 窗口 | **v1.2.5**（代码生成批，放在 SH-130/131/132 之后） |
+| 窗口 | **v1.2.6**（代码生成批，放在 SH-130/131/132 之后） |
 | 负责人 | LANG/ARCH（类型契约）；DEV（Str/String/emit）；VERIFY（golden/seed/ABI）；REV（迁移清单） |
 | 依据 | `pub struct Str { char *ptr; int len; }`；只读视图却暴露可写 `char *`；语料出现 `cast-qual` 与 `discards-qualifiers` |
 | 关联 | [SH-132](../selfhost/sh132-emitter-cleanup.md)（不承接本项）、[SH-130](../selfhost/sh130-single-file-emit-layout.md)、[TEST-30](../testing/test30-codegen-quality-gates.md) |

@@ -7,7 +7,7 @@
 | 严重度 | **High（P1：假绿 + `ct build` 直接失败）** |
 | 锚点 | `dceca175`；`2026-12-02` 所有者裁定“有问题的地方都修改” |
 | 状态 | **open** |
-| 窗口 | **v1.2.2**（与 LANG-48 同批；同一绑定点根因） |
+| 窗口 | **v1.2.3**（与 LANG-48 同批；同一绑定点根因） |
 | 负责人 | DEV（Expr/emit）；ARCH（§4.70 口径）；VERIFY（端到端/零拷贝）；REV（回归） |
 | 依据 | `ct --emit-c` 返回 0，生成 `U16String_from_utf8("abc")`；`cc` 报 `passing 'char[4]' to parameter of incompatible type 'struct Str'`；`ct check` 无诊断 |
 | 关联 | [LANG-48](lang-48-adt-ctor-literal-binding.md)、§4.70、`lib/core/utf16/U16String.h.ct:260`、`Expr.h.ct:5963-5977` / `6476`、[TEST-29](../testing/test29-perf-sec08-threshold.md)（让位） |

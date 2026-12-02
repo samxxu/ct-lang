@@ -12,6 +12,11 @@
 > current state is governed by this document and
 > [ct-pkg-get-contract（中文）](planning/ct-pkg-get-contract.md).
 > Checked against: `ct` 0.77.1 (2026-11-20).
+>
+> **Gate policy (2026-12-02):** this repository's `packages` gate is offline and runs only the
+> in-repo fixtures under `test/pkg/run.sh`; `ct-pkg/index`, `ct get` and `hal-posix` are no longer
+> hard prerequisites for CI or releases. This document describes the index format and consumer
+> semantics only; it does not mean this repository's CI depends on an external index.
 
 ## 1. What it is
 

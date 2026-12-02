@@ -7,6 +7,10 @@
 > 提案是**待目标组受理的目标形态**，不是现状；现状以本文与
 > [ct-pkg-get-contract](planning/ct-pkg-get-contract.md) 为准。
 > 核对基线：`ct` 0.77.1（2026-11-20）。
+>
+> **门禁口径（2026-12-02）：** 本仓 `packages` 门禁已改为离线，只跑 `test/pkg/run.sh`
+> 的仓内夹具；`ct-pkg/index`、`ct get`、`hal-posix` 不再是门禁或发布的硬前置。本文只描述
+> 索引格式与消费端语义，不代表本仓 CI 依赖外部索引。
 
 ## 1. 它是什么
 
