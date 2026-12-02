@@ -12,7 +12,7 @@ int main(void)
 
     match (m) {
         Msg.Text(body) => {
-            body.println();
+            body.puts();
             body.release();
         }
         Msg.Empty() => {

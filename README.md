@@ -188,7 +188,7 @@ int main(void)
 {
     Msg m = Msg.Text("hi".to_string());
     match (m) {
-        Msg.Text(body) => { body.println(); body.release(); }
+        Msg.Text(body) => { body.puts(); body.release(); }
         Msg.Empty() => { printf("empty\n"); }
     }
     return 0;

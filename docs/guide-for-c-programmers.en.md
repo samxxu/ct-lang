@@ -171,7 +171,7 @@ enum Msg {
 
 match (m) {
     Msg.Text(body) => {
-        body.println();          /* LANG-30：不分配、不经过 cstr() */
+        body.puts();             /* data outlet: % literal, embedded \0 not truncated */
         body.release();
     }
     Msg.Empty() => {
