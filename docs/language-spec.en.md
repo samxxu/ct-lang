@@ -5424,7 +5424,7 @@ int main(void)
     char *who = "Ct";
     int n = 3;
     struct User u;
-    u.name = "ann".to_string();
+    u.name = "ann";
     u.age = 30;
     String s = "hi {who}, {u.name} is {u.age}, n={n}.".format();
     s.println_to(ct_str_stdout());
