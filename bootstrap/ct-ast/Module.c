@@ -85,6 +85,12 @@
 #define LMP_MAP_NS_HOST    4
 #define LMP_MAP_SHIM       8
 #define LMP_MAP_SHIM_SRC  16
+#define LSP_FUNC     1
+#define LSP_PARAM    2
+#define LSP_ADTDEF   3
+#define LSP_ADTVAR   4
+#define LSP_ADTFIELD 5
+#define LSP_MAPPL    6
 #define LINC_C_IO       0
 #define LINC_C_PRE      1
 #define LINC_C_POST     2
@@ -288,6 +294,7 @@ static int ct_inst_elem_foreign(struct frontend_module_Module *, int);
 static int ct_inst_touched(struct frontend_module_Module *, int, int);
 static int ct_inst_writes_helpers(struct frontend_module_Module *, int, int);
 static int ct_shell_plan_add_glue(struct frontend_module_Module *, int, int);
+static int ct_spell_plan_add_abi(struct frontend_module_Module *);
 static int ct_decl_is_pub(struct frontend_module_Module *, int, const char *);
 static int ct_shell_plan_add_inprots(struct frontend_module_Module *, int, int);
 static int ct_shell_plan_add_protos(struct frontend_module_Module *, int);
@@ -2488,6 +2495,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             if (_self->__frontend_module_moduleops_vptr->lib_scan(_self, root_u) != 0) {
                 return 1;
             }
+            if (ct_spell_plan_add_abi(_self) != 0) {
+                return 1;
+            }
             _self->outdir = tool_sh_ct_scratch_dup(od);
             if (frontend_module_ct_ensure_dir(_self->outdir) != 0) {
                 fprintf(stderr, "ctc: cannot create '%s'%s\n", _self->outdir, (_self->diag_codes ? " [E-DRIVER-004]" : ""));
@@ -4159,6 +4169,27 @@ static int ct_shell_plan_add_glue(struct frontend_module_Module * self, int unit
                 continue;
             }
             if (backend_lir_lmod_plan_shell_add_stage(LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+static int ct_spell_plan_add_abi(struct frontend_module_Module * self) {
+    int i;
+    int j;
+    int nrow;
+    for (i = 0; i < self->abi_n; i++) {
+        int fi = self->abi_exports[i];
+        if (fi < 0) {
+            continue;
+        }
+        nrow = backend_lir_lmod_spell_add(LSP_FUNC, self->lib_root, fi, (-1), self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->nparams, 0, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->cname, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->ret, 0);
+        if (nrow < 0) {
+            return 1;
+        }
+        for (j = 0; j < self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->nparams; j++) {
+            if (backend_lir_lmod_spell_add(LSP_PARAM, self->lib_root, fi, nrow, self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, fi, j), 0, self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, fi, j), 0, 0) < 0) {
                 return 1;
             }
         }

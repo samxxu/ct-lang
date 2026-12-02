@@ -53,6 +53,8 @@
 #define LPS_DROPPROTO  23
 #define LPS_HANDBAK    24
 #define LPS_LINKEXTERN 25
+#define LSP_FUNC     1
+#define LSP_PARAM    2
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -208,6 +210,7 @@ extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
 int backend_emit_adoption_default_only(struct backend_emit_Emitter *, int, const char *);
+static struct backend_lir_LSpellRow * abi_param_row(int, int);
 static int backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self, int i) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int k;
@@ -795,23 +798,31 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
     int n;
     int ns;
     int root;
-    int fi;
+    int nr;
+    int p;
     int order[256];
     char * upper;
     const char * fwd[64];
     unsigned long h;
     FILE * f;
+    struct backend_lir_LSpellRow * fr;
     (void)(_self);
     root = backend_lir_lmod_plan_abi_root();
-    n = backend_lir_lmod_plan_abi_n();
-    if (((root < 0) || (n <= 0))) {
-        if ((((!_self->abi_root) || (!_self->abi_exports)) || (!_self->abi_n))) {
-            return _self->__backend_emit_emitops_vptr->fail(_self, "ABI tables are not bound");
+    nr = backend_lir_lmod_spell_count();
+    n = 0;
+    for (i = 0; i < nr; i++) {
+        struct backend_lir_LSpellRow * r = backend_lir_lmod_spell_row(i);
+        if ((((!r) || (r->kind != LSP_FUNC)) || (r->unit != root))) {
+            continue;
         }
-        root = (*_self->abi_root);
-        n = (*_self->abi_n);
+        if (n < 256) {
+            order[n++] = i;
+        }
     }
-    if (((root < 0) || (root >= (*_self->nunits)))) {
+    if (((root < 0) || (n <= 0))) {
+        return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
+    }
+    if (root >= (*_self->nunits)) {
         return _self->__backend_emit_emitops_vptr->fail(_self, "bad ABI root unit");
     }
     upper = tool_sh_ct_scratch_alloc(((int)(strlen(_self->units[root].base)) + 1));
@@ -832,30 +843,9 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
         }
         upper[ul] = 0;
     }
-    for (i = 0; upper[i]; i++) {
-        char c = upper[i];
-        if (((c >= 'a') && (c <= 'z'))) {
-            c = (char)(((c - 'a') + 'A'));
-        }
-        else {
-            if ((!(((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))))) {
-                c = '_';
-            }
-        }
-        upper[i] = c;
-    }
-    if (n > 256) {
-        n = 256;
-    }
-    for (i = 0; i < n; i++) {
-        order[i] = backend_lir_lmod_plan_abi_export(i);
-        if (order[i] < 0) {
-            order[i] = _self->abi_exports[i];
-        }
-    }
     for (i = 0; i < n; i++) {
         for (j = (i + 1); j < n; j++) {
-            if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, order[i])->cname, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, order[j])->cname) > 0) {
+            if (strcmp(backend_lir_lmod_spell_row(order[i])->t1, backend_lir_lmod_spell_row(order[j])->t1) > 0) {
                 k = order[i];
                 order[i] = order[j];
                 order[j] = k;
@@ -864,7 +854,7 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
     }
     h = 2166136261UL;
     for (i = 0; i < n; i++) {
-        const char * s = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, order[i])->cname;
+        const char * s = backend_lir_lmod_spell_row(order[i])->t1;
         while ((*s)) {
             h = ((h ^ (unsigned char)((*s))) * 16777619UL);
             h = (h & 4294967295UL);
@@ -886,11 +876,21 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
     fprintf(f, "#define %s_ABI_HASH 0x%08lx\n\n", upper, h);
     ns = 0;
     for (i = 0; i < n; i++) {
-        int p;
-        for (p = (-1); p < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, order[i])->nparams; p++) {
-            const char * tp = ((p < 0) ? _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, order[i])->ret : _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, order[i], p));
+        fr = backend_lir_lmod_spell_row(order[i]);
+        for (p = (-1); p < fr->a; p++) {
+            const char * tp;
             const char * nm;
             int q = 0;
+            if (p < 0) {
+                tp = fr->t2;
+            }
+            else {
+                struct backend_lir_LSpellRow * pr = abi_param_row(order[i], p);
+                if ((!pr)) {
+                    return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
+                }
+                tp = pr->t1;
+            }
             if (strncmp(tp, "struct ", 7) == 0) {
                 nm = runtime_text_ct_internf("struct %s", (tp + 7));
             }
@@ -947,17 +947,21 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
         fputs("\n", f);
     }
     for (i = 0; i < n; i++) {
-        fi = order[i];
-        fprintf(f, "%s %s(", _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ret, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->cname);
-        if (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams == 0) {
+        fr = backend_lir_lmod_spell_row(order[i]);
+        fprintf(f, "%s %s(", fr->t2, fr->t1);
+        if (fr->a == 0) {
             fputs("void", f);
         }
-        for (j = 0; j < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams; j++) {
+        for (j = 0; j < fr->a; j++) {
+            struct backend_lir_LSpellRow * pr = abi_param_row(order[i], j);
+            if ((!pr)) {
+                return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
+            }
             if (j > 0) {
                 fputs(", ", f);
             }
-            fputs(_self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, j), f);
-            if (((_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, fi, j) == 2) || (_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, fi, j) == 3))) {
+            fputs(pr->t1, f);
+            if (((pr->a == 2) || (pr->a == 3))) {
                 fputs(" *", f);
             }
         }
@@ -1061,4 +1065,20 @@ int backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int si, 
         }
     }
     return 1;
+}
+static struct backend_lir_LSpellRow * abi_param_row(int funrow, int k) {
+    int nr = backend_lir_lmod_spell_count();
+    int i;
+    int got = 0;
+    for (i = 0; i < nr; i++) {
+        struct backend_lir_LSpellRow * r = backend_lir_lmod_spell_row(i);
+        if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow))) {
+            continue;
+        }
+        if (got == k) {
+            return r;
+        }
+        got++;
+    }
+    return (struct backend_lir_LSpellRow *)(0);
 }
