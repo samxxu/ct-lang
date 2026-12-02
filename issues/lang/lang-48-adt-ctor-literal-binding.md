@@ -6,11 +6,13 @@
 | 定性 | **bug 修复**（既有绑定点转换漏了 ADT payload），不是新特性 |
 | 严重度 | **High（P1：阻断常见 ADT 写法，且与普通调用不一致）** |
 | 锚点 | `2026-12-02` 所有者裁定“这明显是个 bug，之前已确定能自动转换”；`a5c249c9` |
-| 状态 | **open** |
+| 状态 | **verified** |
+| 进度 | 已交付并 `verified`（2026-12-02）：ADT 构造 payload 接入 §4.76 绑定点转换；`Msg.Text("hi")` 直传通过并物化 immortal `String`（`refs=-1`），`Msg.Text(String)` 不回归；`CT_BINDING_CONVERSION=0` 恢复旧 `expected/got` 硬错；裸 `Str` payload 与 `int` payload 负例保持硬错 |
 | 窗口 | **v1.2.3**（字面量绑定 bug 批；v1.2.2 已被安装器 hotfix 占用） |
 | 负责人 | DEV（frontend/parse）；ARCH（规范口径）；VERIFY（owning/ASan）；REV（回归） |
 | 依据 | `Msg.Text("hi")` → `expected 'struct String', got 'char *'`；`g("hi")`、`String s = "hi"`、struct 初始化器均通过 |
 | 关联 | [LANG-26](../../docs/language-spec.md#476-绑定点转换lang-26--d-020v11-切片)、[LANG-43](lang-43-option-result-payload-autodrop.md)、[SH-129](../selfhost/sh129-arena-initial-capacity.md)（让位） |
+| 处置证据 | 实现提交 `ecf66f8e`。实现：[ExprAdtCtor.h.ct](../../selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct) payload 逐参 `lit_coerce` + `binding_convert`（受 `CT_BINDING_CONVERSION` 门控）；规范 [§4.76](../../docs/language-spec.md#476-绑定点转换lang-26--d-020v11-切片) 把 owning ADT payload 加入绑定点表并把“普通实参”限定为自由函数/方法形参；展示层改直传（README / examples/53 / guide），测试层保留造非 immortal 副本的 `.to_string()`。夹具：[p84_syntax.sh](../../test/ast/p84_syntax.sh) 新增“ADT 字面量直传 + rollback”断言；`lang22_str_store`（裸 `Str`）、`p84`/`p115`（`int` payload）、`l29b3_glue`/`300_adt_payload_glue`/`vec_gadt` 全绿。门禁：`check-ast`/`check-warnings`/`check-semantics`/`check-goldens-ast`/`check-seed`/`check-docs` 绿；`l29b3`/`lang44` 仅 macOS `leaks` 环境性失败（`Process is not debuggable`），ASan/UBSan 全绿。 |
 
 ## 1 现状（可复现）
 

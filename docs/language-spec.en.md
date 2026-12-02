@@ -4189,9 +4189,10 @@ parse("ab", n);  /* 调用点不写 out */
 - **Literals**: `String s = "x"` binds an immortal static block emitted by the compiler (read-only
   region; Drop does not release it); `Str v = "x"` binds a borrowed view of the same read-only
   bytes; file-scope initializers and `return "x"` follow the same rule. The value type of a bare
-  string literal is still `char *`; using a literal directly as a factory argument (such as
-  `U16String.from_utf8("abc")`) does not get implicit binding in this round—bind it to a `Str`
-  variable first and then pass it.
+  string literal is still `char *`; an explicit factory's `Str` formal is a binding site, so the
+  argument of `U16String.from_utf8("abc")` materialises as a zero-copy immortal `Str` view
+  (`refs = -1`, no allocation and no copy) and the generated C passes `struct Str` directly.
+  `U16String x = "abc"` remains a hard error (UTF-16 has no implicit literal).
 - **Conversions**: `String.as_str() -> Str` (borrow); `Str.to_string() -> String` (independent
   copy); `String.to_string()` / `String.slice(start,n) -> String` (new owning);
   `Str.slice(start,n) -> Str` (view). Cross-encoding goes only through explicit factories:
@@ -4831,7 +4832,8 @@ be matched directly. Background is in
 
 ## 4.76 Binding-Site Conversion (LANG-26 / D-020, v1.1 Slice)
 
-> **Status: v1.1 slice (four binding-site classes + switch).** This section records the parts
+> **Status: v1.1 slice (binding-site table + switch; LANG-48 adds the ADT constructor payload).**
+> This section records the parts
 > already landed; automatic derivation (field mapping) and the `decode<T>` implementation are not
 > in this slice (see "Uncovered" at the end).
 
@@ -4883,7 +4885,7 @@ compiler rewrites it into the same explicit call.
 discriminant, with no silent fallback. `<T>` is checked against the declared result `Option<T>`,
 and a mismatch is an error.
 
-**Four binding-site classes (fully covered by this slice).**
+**Binding-site table (fully covered by this slice).**
 
 | Position | Example | This slice |
 | --- | --- | --- |
@@ -4892,6 +4894,16 @@ and a mismatch is an error.
 | `return` | `return node;` | Supported |
 | Explicit call | `node.as<Num>()` / `node.to<Num>()` | Supported |
 | `out` argument write-back | `f(out n)` | Supported (via a temporary when both directions convert) |
+| ADT constructor payload (owning) | `Msg.Text("hi");` | Supported (literal materialisation + `as`) |
+
+**ADT constructor payload (LANG-48).** An owning payload of `Type.Variant(args)` follows the
+declaration-initializer rule: a string literal materialises as the compiler-emitted immortal
+`String` (`refs = -1`, Drop does not release it), and a declared `as` / `map binding` conversion
+also applies at this position. A bare `Str` / `U16Str` view is still refused at the ADT declaration
+(LANG-22 / LANG-29 S2) and is not relaxed by this binding site; non-owning arithmetic, conditions,
+subscripts, and ordinary formal arguments of free functions/methods still do not convert (the
+expression prohibition below). `CT_BINDING_CONVERSION=0` also disables this position, restoring
+v1.0 `expected/got`.
 
 **`out` argument write-back (D-020 §6.1).** `out` parameters of free functions, inherent methods,
 and trait methods follow the same rule. When the formal parameter's base type and the argument
@@ -4909,15 +4921,18 @@ GNU statement expression (the compiler's `?` already uses the same extension):
 `({ Num t = Node_as(&n); r = f(&t); n = Num_as(&t); r; })`; with a void return, `r` is omitted.
 
 **Fallback switch (D-020 §6.3).** The compile-time environment variable
-`CT_BINDING_CONVERSION=0` disables implicit conversion at **all four binding-site classes**, with
-behavior returning to v1.0: declaration/assignment/`return` restore the `expected/got` text, `out`
-restores ordinary type mismatch, and the expression prohibition no longer triggers. Explicit
-`.as<T>()` / `.to<T>()` are unaffected by the switch (they were never implicit conversions). The
-default (unset or non-`0`) is on.
+`CT_BINDING_CONVERSION=0` disables implicit conversion at **all binding sites (including the ADT
+constructor payload)**, with behavior returning to v1.0: declaration/assignment/`return` restore
+the `expected/got` text (`Msg.Text("hi")` again reports
+`expected 'struct String', got 'char *'`), `out` restores ordinary type mismatch, and the
+expression prohibition no longer triggers. Explicit `.as<T>()` / `.to<T>()` are unaffected by the
+switch (they were never implicit conversions). The default (unset or non-`0`) is on.
 
-Inside expressions (arithmetic, ordinary arguments, conditions, subscripts) values are **not
-converted**: arithmetic and ordinary arguments give a positioned "conversion is only allowed at a
-binding site …" error; other positions keep C's existing behavior.
+Inside expressions (arithmetic, conditions, subscripts, and ordinary formal arguments of free
+functions/methods) values are **not converted**: arithmetic and ordinary arguments give a
+positioned "conversion is only allowed at a binding site …" error; the ADT constructor payload is
+a binding site in the table above and is not an "ordinary argument"; other positions keep C's
+existing behavior.
 
 **Missing lookup and ambiguity.**
 

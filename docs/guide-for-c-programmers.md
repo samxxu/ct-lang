@@ -163,7 +163,7 @@ match (m) {
 }
 ```
 
-`Text` 的负载是 `String`，字面量要先 `Msg.Text("100% done".to_string())`；输出用 `puts()` /
+`Text` 的负载是 `String`，字面量可直接在构造实参位绑定：`Msg.Text("100% done")`；输出用 `puts()` /
 `write()`，不要用 `println()` 把运行时文本当格式串（`%n` 会写内存）。
 
 C 侧之所以还出现 `char *` / `malloc` / `->`，是因为它展示的是 C 互操作边界；Ct 侧不要求这些。

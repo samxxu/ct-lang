@@ -3286,8 +3286,10 @@ parse("ab", n);  /* 调用点不写 out */
   非原子、非线程安全，作者负责同步。
 - **字面量**：`String s = "x"` 绑定编译器发射的 immortal 静态块（只读区，Drop 不释放）；
   `Str v = "x"` 绑定同一段只读字节的借用视图；文件作用域初始化器与 `return "x"` 同规则。
-  裸字符串字面量的值类型仍是 `char *`；把字面量直接当作工厂实参（如
-  `U16String.from_utf8("abc")`）本轮不做隐式绑定，先绑定到 `Str` 变量再传。
+  裸字符串字面量的值类型仍是 `char *`；显式工厂的 `Str` 形参是绑定点，
+  `U16String.from_utf8("abc")` 的实参物化为零拷贝的 immortal `Str` 视图（`refs = -1`，
+  不分配、不复制），生成 C 直接传 `struct Str`。`U16String x = "abc"` 仍是硬错
+  （UTF-16 没有隐式字面量）。
 - **转换**：`String.as_str() -> Str`（借用）；`Str.to_string() -> String`（独立副本）；
   `String.to_string()` / `String.slice(start,n) -> String`（新 owning）；
   `Str.slice(start,n) -> Str`（视图）。跨编码只走显式工厂：`U16String.from_utf8(Str)`、
@@ -3798,7 +3800,7 @@ v0-PH-88 把发射器的五个 kind 判别函数改成与 §4.74 同形的**单�
 
 ## 4.76 绑定点转换（LANG-26 / D-020，v1.1 切片）
 
-> **状态：v1.1 切片（四类绑定点 + 开关）。** 本节记录已经落地的部分；
+> **状态：v1.1 切片（绑定点总表 + 开关；LANG-48 加入 ADT 构造 payload）。** 本节记录已经落地的部分；
 > 自动派生（字段映射）与 `decode<T>` 的实现不在本切片内，见文末“未覆盖”。
 
 绑定点转换让一个值在**绑定点**上转换成目标类型，而不是在表达式内隐式转换。
@@ -3842,7 +3844,7 @@ trait 的 `as` 结果一致，编译器就把它改写成同一次显式调用�
 **严格档 `to<T>`。** `x.to<T>() -> Option<T>`：失败由调用方读 `Option`
 判别式，不静默兜底。`<T>` 会与声明结果 `Option<T>` 对照，不符即报错。
 
-**四类绑定点（本切片全覆盖）。**
+**绑定点总表（本切片全覆盖）。**
 
 | 位置 | 例子 | 本切片 |
 | --- | --- | --- |
@@ -3851,6 +3853,14 @@ trait 的 `as` 结果一致，编译器就把它改写成同一次显式调用�
 | `return` | `return node;` | 支持 |
 | 显式调用 | `node.as<Num>()` / `node.to<Num>()` | 支持 |
 | `out` 实参写回 | `f(out n)` | 支持（双向可转换时经临时量） |
+| ADT 构造 payload（owning） | `Msg.Text("hi");` | 支持（字面量物化 + `as` 转换） |
+
+**ADT 构造 payload（LANG-48）。** `Type.Variant(args)` 的 owning payload 与声明初始化同规则：
+字符串字面量物化为编译器发射的 immortal `String`（`refs = -1`，Drop 不释放），已声明的
+`as` / `map binding` 转换也在这一位生效。`Str` / `U16Str` 裸视图仍按 LANG-22 / LANG-29 S2
+在 ADT 声明处直接硬错，不因该绑定点放宽；非 owning 的算术、条件、下标与自由函数/方法的普通
+形参实参仍不转换（§4.76 表达式禁令）。`CT_BINDING_CONVERSION=0` 同时关闭该位，恢复 v1.0 的
+`expected/got`。
 
 **`out` 实参写回（D-020 §6.1）。** 自由函数、固有方法与 trait 方法的
 `out` 形参走同一规则。当形式参数的基类型与实参类型
@@ -3866,14 +3876,15 @@ GNU 语句表达式（编译器的 `?` 已使用同一扩展）：
 `r`。
 
 **回退开关（D-020 §6.3）。** 编译期环境变量 `CT_BINDING_CONVERSION=0`
-关闭**全部四类绑定点**的隐式转换，行为回到 v1.0：声明/赋值/`return` 恢复
-`expected/got` 文案，`out` 恢复普通类型不匹配，表达式禁令也不再触发。显式
-`.as<T>()` / `.to<T>()` 不受开关影响（它们从来不是隐式转换）。默认值（未设置
+关闭**全部绑定点（含 ADT 构造 payload）**的隐式转换，行为回到 v1.0：声明/赋值/`return`
+恢复 `expected/got` 文案（`Msg.Text("hi")` 同样恢复
+`expected 'struct String', got 'char *'`），`out` 恢复普通类型不匹配，表达式禁令也不再触发。
+显式 `.as<T>()` / `.to<T>()` 不受开关影响（它们从来不是隐式转换）。默认值（未设置
 或非 `0`）为开。
 
-表达式内（算术、普通实参、条件、下标）**不转换**：算术与普通实参会给出
-“conversion is only allowed at a binding site …” 的定位错误；其余位置保持
-C 原有行为。
+表达式内（算术、条件、下标、自由函数/方法的普通形参实参）**不转换**：算术与普通实参
+会给出 “conversion is only allowed at a binding site …” 的定位错误；ADT 构造 payload
+是上表的绑定点，不属于“普通实参”；其余位置保持 C 原有行为。
 
 **查找缺失与歧义。**
 

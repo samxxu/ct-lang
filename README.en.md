@@ -195,8 +195,9 @@ An `enum` member with a payload makes a sum type; `match` must cover every varia
 `=>` is a **pattern**, on the right a handler block: `Msg.Text(body)` binds the payload to a local
 variable `body` (pattern-binding syntax, not a closure); owning payloads enter the binding as retained
 copies, and the author releases the copy explicitly without touching the original. In the sample,
-`"hi".to_string()` relies on the literal binding as `Str` in receiver position to obtain an
-independent copy. Full sample: [examples/53_match_adt](examples/53_match_adt).
+`"hi"` binds directly at that owning payload position as an immortal `String` (an ADT constructor
+argument is a binding site, like a declaration initialiser), so no `.to_string()` is needed. Full
+sample: [examples/53_match_adt](examples/53_match_adt).
 
 ```ct
 // source: examples/53_match_adt/prog.ct
@@ -204,7 +205,7 @@ enum Msg { Text(String body), Empty(), }
 
 int main(void)
 {
-    Msg m = Msg.Text("hi".to_string());
+    Msg m = Msg.Text("hi");
     match (m) {
         Msg.Text(body) => { body.puts(); body.release(); }
         Msg.Empty() => { printf("empty\n"); }

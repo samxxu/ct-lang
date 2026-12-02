@@ -6,11 +6,13 @@
 | 定性 | **bug**：端到端失败（`ct check` 不报错，生成 C 编译失败），不是新语法 |
 | 严重度 | **High（P1：假绿 + `ct build` 直接失败）** |
 | 锚点 | `dceca175`；`2026-12-02` 所有者裁定“有问题的地方都修改” |
-| 状态 | **open** |
+| 状态 | **verified** |
+| 进度 | 已交付并 `verified`（2026-12-02）：静态工厂的 `Str` 形参成为绑定点，`U16String.from_utf8("abc")` / `u16_from_utf8("abc")` 端到端构建成功，生成 C 直接传物化后的 immortal `struct Str`（零拷贝、`refs=-1`）；`U16String x = "abc"` 仍硬错；`ct check` 与 `ct build` 结论一致；`U16String::from_utf8` 仍是既有“语言面不支持 `类型::静态方法`”诊断 |
 | 窗口 | **v1.2.3**（与 LANG-48 同批；同一绑定点根因） |
 | 负责人 | DEV（Expr/emit）；ARCH（§4.70 口径）；VERIFY（端到端/零拷贝）；REV（回归） |
 | 依据 | `ct --emit-c` 返回 0，生成 `U16String_from_utf8("abc")`；`cc` 报 `passing 'char[4]' to parameter of incompatible type 'struct Str'`；`ct check` 无诊断 |
 | 关联 | [LANG-48](lang-48-adt-ctor-literal-binding.md)、§4.70、`lib/core/utf16/U16String.h.ct:260`、`Expr.h.ct:5963-5977` / `6476`、[TEST-29](../testing/test29-perf-sec08-threshold.md)（让位） |
+| 处置证据 | 实现提交 `ecf66f8e`。实现：[Expr.h.ct](../../selfhost/ct-ast/frontend/parse/Expr.h.ct) 的两条静态方法路径（`Type::method` 与 `Type.method`）在方法存在 by-value `Str` 形参时调用 `strview_rewrite`，物化 immortal 视图；`str_formal_present` 门控保证 `Vec<Str>::from(T *items, int n)` 等泛型实例不进入该 pass（修复初版把 `Str` 误判为 `T *` 的回归）。规范 [§4.70](../../docs/language-spec.md#470-string--strutf-8-owning-与借用phase-80仅-ct-ast) 删除“本轮不做隐式绑定”的绝对表述并写明该工厂的 `Str` 形参接受字面量/`Str`；`U16String x = "abc"` 仍硬错。夹具：[sh120_split.sh](../../test/ast/sh120_split.sh) 新增直传/`ct check`/生成 C 断言；`examples/72_u16_strings` 与 `docs/tutorial*` 补直传示例。门禁：`check-ast`/`check-warnings`/`check-semantics`/`check-goldens-ast`/`check-seed`/`check-docs` 绿；`l29b3`/`lang44` 仅 macOS `leaks` 环境性失败，ASan/UBSan 全绿。 |
 
 ## 1 现状（可复现）
 

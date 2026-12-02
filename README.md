@@ -177,8 +177,9 @@ int main(void)
 
 `enum` 成员带负载即和类型；`match` 必须覆盖全部变体。`=>` 左侧是**模式**、右侧是处理块：
 `Msg.Text(body)` 把负载绑定到局部变量 `body`（模式绑定语法，不是闭包）；owning payload
-按 retain 副本进绑定，由作者显式释放副本、不影响原值。示例里的 `"hi".to_string()` 靠字面量
-在接收者位按 `Str` 绑定，得到独立副本。完整样例：[examples/53_match_adt](examples/53_match_adt)。
+按 retain 副本进绑定，由作者显式释放副本、不影响原值。示例里的 `"hi"` 直接在该 owning
+payload 位绑定为 immortal `String`（绑定点是 ADT 构造实参，与声明初始化同规则），不需要先
+`.to_string()`。完整样例：[examples/53_match_adt](examples/53_match_adt)。
 
 ```ct
 // source: examples/53_match_adt/prog.ct
@@ -186,7 +187,7 @@ enum Msg { Text(String body), Empty(), }
 
 int main(void)
 {
-    Msg m = Msg.Text("hi".to_string());
+    Msg m = Msg.Text("hi");
     match (m) {
         Msg.Text(body) => { body.puts(); body.release(); }
         Msg.Empty() => { printf("empty\n"); }

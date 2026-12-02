@@ -146,7 +146,7 @@ S4 模式扩展、S5 or/守卫、S6 泛型 ADT、U16 字符串、常量键折叠
 | `50_ref_out` | `ref` 读写借用与 `out` 写出参数；调用点不写 `&` / `*`，签名发射成普通 C 指针 | ct-ast | `test/run.sh` + `check-ast.sh`（compile）+ `check-warnings.sh` 的 new-handle build 段 |
 | `51_slice` | `T[]` 切片、数组自动补长度、子切片 `s[1..3]`（半开）与 `xs.len` | ct-ast | 同上 |
 | `52_box_new` | `Box<T>` / `new T { … }`、`at()` 借出 `T *`、`release()` 释放；SH-116 已修复 build 模式的 Box 内置单元，`ct build` 可用 | ct-ast | 同上（compile + build） |
-| `53_match_adt` | 最小 ADT + 穷尽 `match`；`String` 负载由 `"hi".to_string()` 构造，绑定里显式 `release()` | ct-ast | 同上 |
+| `53_match_adt` | 最小 ADT + 穷尽 `match`；`String` 负载由字面量 `"hi"` 在构造实参位直接绑定，绑定里显式 `release()` | ct-ast | 同上 |
 | `58_optional_chain` | `?.` 穿过可空指针：接收者只求值一次（`__ct_optN` 临时）、空接收者读作 `0`；无 `T?` / `Maybe<T>` 结果类型 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 | `59_custom_subscript` | `x[k]` → `get(k)`、`x[k] = v` → `set(k, v)`；S2 起按**名字 + 参数类型**匹配：同一 struct 上 `get(int)` 与 `get(Str)` 并存，`s[0]` / `s[name]` 各选其版（`char *` 键形态见 `test/ast/index_overload_both`） | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 | `63_ref_out_places` | `ref` / `out` 写回调用方：`ref` 需已初始化、trivial `out` 可未初始化；实参必须是可赋值 place | ct-ast | 同上 |

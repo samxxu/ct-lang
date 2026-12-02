@@ -2945,6 +2945,10 @@ int main(void)
 }
 ```
 
+A factory's `Str` formal is a binding site: a literal may be passed directly (it materialises as a
+zero-copy immortal `Str` view), so `U16String u = U16String.from_utf8("abc")` is equivalent to
+binding a `Str` first; `U16String x = "abc"` remains a hard error.
+
 ```sh
 ct build u16.ct -o u16 && ./u16
 # 2 2 2 2

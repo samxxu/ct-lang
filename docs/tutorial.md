@@ -2615,6 +2615,10 @@ int main(void)
 }
 ```
 
+工厂的 `Str` 形参是绑定点：字面量可以直接传入（物化为零拷贝的 immortal `Str` 视图），
+`U16String u = U16String.from_utf8("abc")` 与先绑 `Str` 再传等价；`U16String x = "abc"`
+仍是硬错。
+
 ```sh
 ct build u16.ct -o u16 && ./u16
 # 2 2 2 2
