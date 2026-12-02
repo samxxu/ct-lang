@@ -3171,14 +3171,24 @@ static int lw_internal_name(const char *n)
    container's own protocol (a `get` view is borrowed and must not be
    released), so the user whole-struct alias rule does not apply. The AST
    writer exempts the same bodies through `sb_container_glue_body`; both seams
-   must agree or the LIR fallback would reject code the AST path accepts. */
+   must agree or the LIR fallback would reject code the AST path accepts.
+   SH-127 FR-02: the AST side keys this off provenance (its `cbody` flag is set
+   only while a generated builtin instance method is written), not off a source
+   name. A free function a user happens to call `Vec_probe` / `Map_probe` is not
+   container glue: trusting the prefix alone let the LIR seam accept a shallow
+   copy the AST seam refused. Require the impl-method row as well, so the
+   exemption covers only the generated instance spelling. */
 static int lw_container_body(struct Lower *w)
 {
     struct ct_lfunc *f;
+    struct ct_tdecl *d;
     const char *n;
 
     if (!w->l || w->func <= 0 || w->func > w->l->nfuncs) return 0;
     f = &w->l->funcs[w->func - 1];
+    if (f->decl <= 0 || f->decl > w->m->ndecls) return 0;
+    d = &w->m->decls[f->decl - 1];
+    if (!d->is_method) return 0;
     n = (f->cname && f->cname[0]) ? f->cname : f->name;
     if (!n) return 0;
     return strncmp(n, "Vec_", 4) == 0 || strncmp(n, "Map_", 4) == 0;

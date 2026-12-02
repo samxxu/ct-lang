@@ -3600,11 +3600,19 @@ static int lw_internal_name(const char * n) {
 }
 static int lw_container_body(struct backend_lir_Lower * w) {
     struct backend_lir_ct_lfunc * f;
+    struct backend_tir_ct_tdecl * d;
     const char * n;
     if ((((!w->l) || (w->func <= 0)) || (w->func > w->l->nfuncs))) {
         return 0;
     }
     f = (&w->l->funcs[(w->func - 1)]);
+    if (((f->decl <= 0) || (f->decl > w->m->ndecls))) {
+        return 0;
+    }
+    d = (&w->m->decls[(f->decl - 1)]);
+    if ((!d->is_method)) {
+        return 0;
+    }
     n = ((f->cname && f->cname[0]) ? f->cname : f->name);
     if ((!n)) {
         return 0;
