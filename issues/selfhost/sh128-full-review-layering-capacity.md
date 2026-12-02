@@ -34,3 +34,100 @@
 
 - FR-12 与 SH-126/SH-127 共用文件，按 SH-126 → SH-127 → SH-128 顺序合并。
 - 容量动态化可能影响 seed 内存与性能，需先测 50k/深嵌套基线。
+
+## 5 DEV 处置（2026-12-03）
+
+> `status` 字段不动（维持 `open`）：本节是 DEV 的 `fixed` 主张与证据，等待 REV
+> 独立复核。工作树 `.temp/wt-sh128`，分支 `issue/sh128`；基线 `1702d54e`；
+> 版本仍 `1.2.4`（无 bump、无 tag、未 push）。
+
+### 5.1 S1 FR-13：容量窗口不静默 + own 上限可操作
+
+- 红：`4feb1384`（`test/ast/p128_capacity.sh` + `check-ast` 挂载，baseline
+  `1702d54e` 归档运行）：
+  - 300 个 struct 行、环在 S280 <-> S281：`exit 0`，无任何诊断；
+  - 单 struct 第 65 条 `Box<X>` 出边（唯一的环经该边闭合）：`exit 0`，无诊断；
+  - `ct check` 同一输入：`exit 0`，JSON 无 finding；
+  - `leaks = error` 包：`exit 0` 且写出 `prog.c`（截断的分析冒充了权威结果）；
+  - 4097 条 `own`/`borrow`：`exit 1`，但只有 `too many owned variables`。
+- 实现：`fecfc016`。
+  - `Module::cycle_check`：`nstructs > CYCLE_ROWS` 时记 **W-MEM-007**
+    （kind 16），指向第一个未分析行并报实际声明数；出边超 64 时每行记一次、
+    点名 struct；>256 行是合法程序，默认仍是 warning（exit 0），但
+    `ct check` / `leaks = error` 按既有策略升为 error，截断的分析不再能通过
+    "无环"结论；
+  - `Diag` 新增 kind 16 的记录、文本/JSON 发射（`cycle_analysis_limit`）、
+    `--diag-codes` 的 `W-MEM-007`，以及 `leaks = error` 的升级集合；
+  - `Memory::mark_owned` 与 `ParseSupport` 的 borrow 入口共用可操作文案：
+    `too many owned or borrowed declarations: the ledger holds at most 4096
+    entries in one unit; split the unit into smaller ones`。
+- 绿证（本提交编译器，seed 已重生）：
+  `p128_capacity: OK`（8/8），`p82_cycle` / `p82_errors` 全绿；
+  1,715 份 `.ct` 语料基线 vs 本提交：`output_diffs=0 stderr_diffs=0 c_diffs=0`
+  （正常图零回归，语料仍只有 `p81_box/cycle.ct` 一个 finding）。
+
+### 5.2 S2 FR-12：依赖方向清单 + 两个 parse 单元收窄
+
+- 红：`1977112f`（`tools/layering_check.py` + `test/ast/p128_layering.sh` 挂
+  `check-ast`，baseline `fecfc016` 归档运行）：
+  `parse->Memory 28 unit(s) (budget 26)`，`frontend/parse has 28 units ...`，rc=1。
+- 实现：`0bc3f74e`。
+  - `docs/design/sh128-layering.md` 落方向清单：四层允许方向、`frontend/module`
+    12 行构建驱动缝、26 个 parse→Memory 单元、`backend→frontend` 178 行逐目标
+    分解（Symbols 92 / MapTable 28 / TypeCheck 13 / Unit 13 / Lexer 10 /
+    parse::Expr 9 / SymbolsTypeText 7 / parse::ExprTypeText 6）、29 单元 / 74 个
+    文件级状态符号清单；新增例外须登记 + import 行带 `SH-128` 标记。
+  - 只改 2 个 parse 单元：`ExprTry.h.ct` / `ExprTypeText.h.ct` 删除死
+    `import backend::mem::Memory;`（两个单元内除 import 行外无任何 Memory
+    引用）。第三个死 import（`StmtRangeText.h.ct`）按"不一次性大改"留给下一片。
+  - 棘轮：`frontend→backend` 40 → 38 行，parse→Memory 28 → 26 单元，
+    `backend→frontend` 178 行不变。
+- 绿证：`p128_layering: OK`；编译器 C 树 delta 只有这 2 个单元的 `.c/.h`
+  各少一行 `#include "Memory.h"`；同一 1,715 份语料 `0/0/0` 差异；
+  `p88_metrics: 9 passed`（发射 C 105650 -> 105648，仅编译器自身源码）。
+- 实测口径修正：评审 FR-12 写"32 个 parse 单元依赖 `Memory`"，按 baseline
+  import 行实测是 **28 个单元**（40 行 = 28 parse + 12 module 缝）；文档与
+  工具以源码实测为准。
+
+### 5.3 FR-15：bool/stdbool PoC 复核
+
+PoC 成立（不是实现缺陷，仍是文档项；本片不改代码）：
+
+```console
+$ ct-ast bool_strict.ct -o bool_strict.c      # struct P { bool ok; } 无 #include
+$ cc -std=c99 -Wall bool_strict.c -o bool_strict.bin
+bool_strict.c:6:5: error: unknown type name 'bool'      # rc=1
+$ ct-ast bool_allow.ct -o bool_allow.c        # 有 #include <stdbool.h>，未加 allow
+bool_allow.ct:1:1: error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+$ CT_C_BOUNDARY=allow ct-ast bool_allow.ct -o bool_allow.c
+$ cc -std=c99 -Wall bool_allow.c -o bool_allow.bin && ./bool_allow.bin; echo $?
+0
+```
+
+生成的 C 原样写 `bool`、默认不注入 `<stdbool.h>`；`#include` 需
+`--c-boundary=allow`（或 shim），与 `docs/language-spec.md` §4.23 的注记
+（"strict `.ct` 禁止 `#include`，因此 `bool`/`true`/`false` 需由 shim 提供"）
+一致。结论：PoC 成立，按评估留在 P3 文档项，不并入实现改动。
+
+### 5.4 门禁
+
+- `bash selfhost/check-all.sh`：**OK (9 hard gates green)**
+  - gate 1 L0：165 passed；gate 8 AST：**1822 passed, 0 failed, 6 skipped**；
+  - gate 9 warnings：**633 ok, 0 failed**；gate 10 semantics：OK (24)；
+  - gate 11 docs：OK（62 diagnostic code(s)）；gate 12 goldens：**25/25**；
+  - gate 13 seed：**OK（73 .c + 75 .h，两轮逐字节一致，手改负例红）**；
+  - gate 14 security：10 PASS；codegen quality（soft）：15 corpus PASS。
+- `bash tools/check.sh g0/g1/g6/g8`：全部 OK（g1 77 卡；g6 400 issues；
+  g8 PN-2 coherence，版本仍 1.2.4）；p88 metrics：9 passed。
+- seed 重生只含 S1/S2 对应文件；`bootstrap/MANIFEST.sha256` 同步。
+
+### 5.5 边界与未覆盖
+
+- 动态化容量表（`Vec`/hash）不在本片：本片只保证超限不静默；`>256` 行仍只
+  分析前 256 行，但会明确报告"未分析"。
+- 未搬移 SH-126 的任何单元；未改用户 ABI / 命名 / 既有诊断文本；唯一新增
+  文本是容量诊断 W-MEM-007 与 own 上限的可操作错误（issue §1 允许）。
+- `backend→frontend` 178 行未减：shared 层下移 `Memory`/`MapTable` 与
+  `ParseContext` 是后续片；本片只把棘轮钉住并删两个死 import。
+- 未逐字节对比 CLI 选项组合（沿用 SH-127 的口径：语料 + 模块入口 + seed
+  两轮）；`leaks = error` 的升级是本片的有意行为变化，需 REV 确认。
