@@ -1886,6 +1886,16 @@ p82_probe errors "PH-82-S82c negatives (E82-4: Vec/generic/iface/typedef/indirec
 p82_probe docs "PH-82-S82d docs (E82-6/7/8: spec 4.72, package-guide, patterns 5, v0.82.0)" \
     test/ast/p82_docs.sh "$work/ct-ast"
 
+# SH-128 FR-13: the fixed cycle-graph window and the `own` ledger must report
+# their caps instead of truncating silently. A normal graph keeps the old
+# wording; the window/degree overflows are diagnostics (warning by default,
+# error under `ct check` / `leaks = error`), and the own overflow names the fix.
+if sh test/ast/p128_capacity.sh "$work/ct-ast" >"$work/p128cap.out" 2>&1; then
+    ok "SH-128 FR-13 capacity (cycle row/degree windows, own ledger, normal graph unchanged)"
+else
+    bad "SH-128 FR-13 capacity" "$(sed -n '1,14p' "$work/p128cap.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
