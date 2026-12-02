@@ -1,0 +1,103 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "unit-parity-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-02T16:20:00+08:00",
+  "head": {"baseline": "71a47656", "version": "1.2.3"},
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "/tmp/rc/ct (v1.2.2 seed build)",
+    "date": "2026-12-02",
+    "scope": "read-only: repo cards/spec/code + /tmp compiler probes"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "printf 'enum Value { Null(), Num(double v), Text(String s), Arr(Vec<Value> v) }\\nint main(void) { return 0; }\\n' > /tmp/ub1c.ct && CT_CORE_DIR=$PWD/lib/core /tmp/rc/ct compile /tmp/ub1c.ct -o /tmp/ub1c.c",
+      "output": "(no output; rc=0)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "printf 'struct Tree { int value; Vec<Tree> children; }\\nint main(void) { return 0; }\\n' > /tmp/ub2.ct && CT_CORE_DIR=$PWD/lib/core /tmp/rc/ct compile /tmp/ub2.ct -o /tmp/ub2.c",
+      "output": "(no output; rc=0)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "printf 'struct Node<T> { T value; Node<T> *next; }\\nint main(void) { return 0; }\\n' > /tmp/ub3.ct && CT_CORE_DIR=$PWD/lib/core /tmp/rc/ct compile /tmp/ub3.ct -o /tmp/ub3.c",
+      "output": "/tmp/ub3.ct:1:31: error: expected a field name",
+      "exit": 1,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "printf 'struct Tree<T> { T value; Vec<Tree<T>> children; }\\nint main(void) { return 0; }\\n' > /tmp/ub4.ct && CT_CORE_DIR=$PWD/lib/core /tmp/rc/ct compile /tmp/ub4.ct -o /tmp/ub4.c",
+      "output": "/tmp/ub4.ct:1:35: error: expected '>' after the type arguments",
+      "exit": 1,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "printf 'enum N { Nil(), Arr(Vec<N> v) }\\nint main(void) { return 0; }\\n' > /tmp/ub5.ct && CT_CORE_DIR=$PWD/lib/core /tmp/rc/ct compile /tmp/ub5.ct -o /tmp/ub5.c",
+      "output": "(no output; rc=0)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "command": "grep -n \"不支持：\\|不进入生成的头文件\\|层头文件里字段不完整\" docs/language-spec.md",
+      "output": "2600:- 不支持：多约束、`Self`、约束方法签名里出现类型参数、泛型函数 `pub`、跨单元实例共享、装箱；\n2431:  次序编号）。实例是 `static`，不进入生成的头文件，也不跨单元可见。\n2671:  （层头文件里字段不完整，只留前向声明）；标量实参的实例仍定义在层头文件里。",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-07",
+      "command": "grep -n \"由\\*\\*模板所在单元\\*\\*发布\\|模板所在单元\" docs/language-spec.md",
+      "output": "2616:  构建里只有一份定义，由**模板所在单元**发布到生成头，其他单元只引用。",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-08",
+      "command": "grep -n \"状态漂移\\|PoC-5\\|PoC-9\" docs/reviews/2026-12-02-generic-tree-support-review.md",
+      "output": "46:**状态漂移（已验证）**：LANG-51 标注 `blocked-by LANG-28 的 B1/B3`，但 B1/B3 已由 LANG-29 交付并 verified。\n193:**PoC-5 导出泛型按值字段（失败）**\n219:**PoC-9 跨单元 `Pair<T>`（通过，作为对照组）**",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-09",
+      "command": "grep -n \"状态 \\|blocked-by\" issues/lang/lang-29-adt-match-complete.md issues/lang/lang-51-exported-header-generic-layout.md",
+      "output": "issues/lang/lang-51-exported-header-generic-layout.md:9:| 状态 | **open** |\nissues/lang/lang-51-exported-header-generic-layout.md:11:| blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据 |\nissues/lang/lang-29-adt-match-complete.md:10:| 状态 | verified |",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "docs/language-spec.md", "line": 2600},
+    {"file": "docs/language-spec.md", "line": 2616},
+    {"file": "docs/language-spec.md", "line": 2671},
+    {"file": "docs/language-spec.md", "line": 2431},
+    {"file": "lib/core/Vec.h.ct", "line": 59},
+    {"file": "selfhost/ct-ast/backend/emit/EmitDecl.h.ct", "line": 1980},
+    {"file": "selfhost/ct-ast/backend/emit/EmitDecl.h.ct", "line": 1867},
+    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 46},
+    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 193},
+    {"file": "issues/lang/lang-51-exported-header-generic-layout.md", "line": 11},
+    {"file": "issues/lang/lang-29-adt-match-complete.md", "line": 10}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "pending-editor", "evidence": ["E-03", "E-04"]},
+    {"id": "J-2", "result": "pending-editor", "evidence": ["E-01", "E-02", "E-05"]},
+    {"id": "J-3", "result": "pending-editor", "evidence": ["E-08"]},
+    {"id": "J-4", "result": "pending-editor", "evidence": ["E-06", "E-08"]},
+    {"id": "J-5", "result": "pending-editor", "evidence": ["E-07"]},
+    {"id": "J-6", "result": "pending-editor", "evidence": ["E-07"]},
+    {"id": "J-7", "result": "pending-editor", "evidence": ["E-09"]},
+    {"id": "J-8", "result": "pending-editor", "evidence": ["E-01", "E-02"]},
+    {"id": "J-9", "result": "pending-editor", "evidence": ["E-08"]},
+    {"id": "J-10", "result": "pending-editor", "evidence": ["E-08", "E-09"]}
+  ]
+}
