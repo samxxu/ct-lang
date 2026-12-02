@@ -86,6 +86,16 @@ PY
 then ok; else bad "the TIR mirror defines disagree"; fi
 
 # ---------------------------------------------------------------------------
+# A2. D-033 / Q-7: the three spelling paths read LSpellRow rows, not Symbols
+# ---------------------------------------------------------------------------
+if python3 "$root/test/ir/emit_plan_only.py" "$root" \
+   && python3 "$root/test/ir/emit_plan_only.py" --selftest "$root"; then
+    ok
+else
+    bad "a spelling path still reads Symbols (D-033 / Q-7)"
+fi
+
+# ---------------------------------------------------------------------------
 # B. the pinned corpus: shadow builds, C is byte-identical
 # ---------------------------------------------------------------------------
 corpus=0
