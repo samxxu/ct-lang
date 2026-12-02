@@ -208,7 +208,7 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | Q-33 | **LANG-42**：「返回借用视图」函数释放位次修正（D34-8 档2） | **已完成**（`verified`；批次 B-C；红 `46c033f5` → 实现 `12fe2e0b` → 同批 seed `ed65cc0e` → 处置 `62574e34`；REV 判 J1–J6 verified，p106 28/28、goldens 25/25 不变；EDITOR 签收见 [LANG-42 §6](../../../issues/lang/lang-42-view-return-release-order.md#6-处置签收editor2026-12-01非作者)） | ARCH（✅）→ DEV → REV → EDITOR（✅） | 与 Q-32 同批；规模 L；本轮实际无需 golden 重 bless（REV §8.3 观察 3）；SH-106 探针扩展 | [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
 | Q-34 | **LANG-43**：Option/Result 值载荷自动释放（D34-8 档3） | **已完成**（**条件 `verified`**：J2–J5 verified、J1 机制 verified；卡面 J1 字面 `{1, s.to_string()}` 不可编译，登记为 U1 并补 spec §4.51 例外，不声称已修；批次 B-D；红 `9f73196d` → 实现 `62386367` → 收口 `23b6fe85` → 容器载荷 `835d59c0`；REV `db7fe50d`；EDITOR 签收见 [LANG-43 §6](../../../issues/lang/lang-43-option-result-payload-autodrop.md#6-处置签收editor2026-12-01非作者)） | ARCH（✅ P36 已评估=M）→ DEV → REV → EDITOR（✅） | 前置 P0 ✅ 关闭（[P36 报告](../../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md)：泛型 Drop 轴已交付，留 v1.2，无需回报裁决）；同批配套 `unwrap()` retain | [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
 | Q-35 | **LANG-44**：局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4） | **已完成**（`verified`；批次 B-D；红 `e626896d` → 实现 `b8f6c30d` → 收口 `23b6fe85` → 原始句柄 `edd6214d` → seed `25f1bd74`/`8db32150`；REV 判 J1–J5 verified，LANG-27 零回归；EDITOR 签收见 [LANG-44 §6](../../../issues/lang/lang-44-local-container-autodrop.md#6-处置签收editor2026-12-01非作者)） | ARCH（✅）→ DEV → REV → EDITOR（✅） | 与 Q-34 同批；转手判定先按「保守不释放」漏放兜底 | [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
-| Q-36 | **LANG-45**：聚合初始化内方法调用的通用前端支持与边界诊断（REQ-AGGINIT a+b） | **待开**（bug，tag 前置；批次 B-E） | ARCH（✅）→ DEV → REV → EDITOR | a+b 均在 v1.2 交付：支持扁平局部聚合的方法调用载荷，不支持形态给 Ct 级诊断；无 b 档 v1.3 遗留；落地后重出 D1 | [LANG-45](../../../issues/lang/lang-45-agginit-call-diagnostic.md) |
+| Q-36 | **LANG-45**：聚合初始化内方法调用的通用前端支持与边界诊断（REQ-AGGINIT a+b） | **已完成**（`verified`；红绿批次 `09bb773a` / `6fb84aa6`，REV `15215442`） | ARCH（✅）→ DEV → REV → EDITOR | a+b 均在 v1.2 交付：支持扁平局部聚合的方法调用载荷，不支持形态给 Ct 级诊断；无 b 档 v1.3 遗留；落地后重出 D1 | [LANG-45](../../../issues/lang/lang-45-agginit-call-diagnostic.md) |
 
 > **Q-7 排期口径（2026-11-28）**：本条是架构债、无用户可见收益，**不进 1.2 窗口**
 > （窗口已由 I1/I2 占满）；已明确排入 `v1-PH-3`（v1.3.0）；本 ADR 不改 1.2 版本。三步：
@@ -376,13 +376,13 @@ S10 提交里的收口记录（卡 §7 或流水账）必须回答，缺一不�
 | C26 | 「返回借用视图」函数释放位次修正（D34-8 档2）：**LANG-42** | ✅ | ARCH / DEV / REV / EDITOR | 现状 release 在 `return` 后不可达（=泄漏）；位次改为 `__ct_retN` 之后、临时量物化之前；规模 L；SH-106 探针扩展。与 C25 同批。批次 B-C。**交付与签收（2026-12-01）**：`verified`，最终链 红 `46c033f5` → 实现 `12fe2e0b` → 同批 seed `ed65cc0e`；REV 判 J1–J6 verified，`p106_str_escape 28/28`、goldens 25/25 不变（本轮实际无需重 bless）；EDITOR 签收见 [LANG-42 §6](../../../issues/lang/lang-42-view-return-release-order.md#6-处置签收editor2026-12-01非作者)。见 [LANG-42](../../../issues/lang/lang-42-view-return-release-order.md) |
 | C27 | Option/Result 值载荷自动释放（D34-8 档3）：**LANG-43** | ✅ | ARCH / DEV / REV / EDITOR | `lib/core/Option.h.ct:13`、`Result.h.ct:13` 的 no-op 注释 removal；**前置 P0 ✅ 已关闭**（[P36 评估](../../../docs/design/2026-11-30-p36-generic-drop-arch-eval.md) 2026-11-30：泛型 Drop 轴早已交付、胶水体已在、缺值-local 出口登记，规模 M，留 v1.2）；同批配套：`unwrap()` 浅拷贝别名改 retain。批次 B-D。**交付与签收（2026-12-01，条件 `verified`）**：J2–J5 verified、J1 机制 verified；卡面 J1 字面 `{1, s.to_string()}` 不可编译，登记为 U1 并补 spec §4.51 例外，**不声称已修**；最终链 红 `9f73196d` → 实现 `62386367` → 收口 `23b6fe85` → 容器载荷 `835d59c0`；REV [2026-12-01-lang40-44-rev.md](../../reviews/2026-12-01-lang40-44-rev.md) 判 J2–J5 verified；EDITOR 签收见 [LANG-43 §6](../../../issues/lang/lang-43-option-result-payload-autodrop.md#6-处置签收editor2026-12-01非作者)。见 [LANG-43](../../../issues/lang/lang-43-option-result-payload-autodrop.md) |
 | C28 | 局部 `Vec`/`Map`/`Box` 句柄作用域自动释放（D34-8 档4）：**LANG-44** | ✅ | ARCH / DEV / REV / EDITOR | 判据=评估 §3 档4 草样（块尾 live=0 + 转手不重复 release）；转手判定先按「保守不释放」漏放兜底（spec:682-683）。批次 B-D。**交付与签收（2026-12-01）**：`verified`，最终链 红 `e626896d` → 实现 `b8f6c30d` → 收口 `23b6fe85` → 原始句柄 `edd6214d` → seed `25f1bd74`/`8db32150`；REV 判 J1–J5 verified、LANG-27 零回归；EDITOR 签收见 [LANG-44 §6](../../../issues/lang/lang-44-local-container-autodrop.md#6-处置签收editor2026-12-01非作者)。见 [LANG-44](../../../issues/lang/lang-44-local-container-autodrop.md) |
-| C29 | 聚合初始化内方法调用的通用前端支持与边界诊断（REQ-AGGINIT a+b）：**LANG-45** | ⛔ | ARCH / DEV / REV / EDITOR | 所有者 2026-12-01 最新裁定：「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」a+b 同卡、同为 v1.2.0 tag 前置：通用结构化通道支持 Option/Result/用户 struct 的扁平局部聚合方法调用载荷，保证 fresh move / place retain、自动释放与 AST/LIR 一致；不支持形态在 clang 前给稳定 Ct 级诊断。批次 B-E，无 b 档 v1.3 遗留。见 [LANG-45](../../../issues/lang/lang-45-agginit-call-diagnostic.md) |
-| D1 | 从**最终源码**重出 dist 并更新 sha | ⛔ | DEV | LANG-45 落地后须从最终树再重出；现有 `94269e42…`（含 LANG-40…44）对 v1.2 最终树作废 |
-| D2 | 分支推送（收口提交须在远端） | ⛔ | 所有者 / DEV | LANG-45 与收口台账提交后推送并核对 `origin/main` |
+| C29 | 聚合初始化内方法调用的通用前端支持与边界诊断（REQ-AGGINIT a+b）：**LANG-45** | ✅ | ARCH / DEV / REV / EDITOR | 所有者 2026-12-01 最新裁定：「**A 和 B 都应该在 1.2 中完成，这应该是属于 bug，不要拖到后面。**」a+b 同卡、同为 v1.2.0 tag 前置：通用结构化通道支持 Option/Result/用户 struct 的扁平局部聚合方法调用载荷，保证 fresh move / place retain、自动释放与 AST/LIR 一致；不支持形态在 clang 前给稳定 Ct 级诊断。批次 B-E，无 b 档 v1.3 遗留。见 [LANG-45](../../../issues/lang/lang-45-agginit-call-diagnostic.md) |
+| D1 | 从**最终源码**重出 dist 并更新 sha | ✅ | DEV | v1.2.4 最终树重出：`f261f1ad…`（1,010,620 B；release 资产 `ct-linux-x64.tar.gz`），podman linux/amd64 冒烟通过 |
+| D2 | 分支推送（收口提交须在远端） | ✅ | 所有者 / DEV | `origin/main` 与本地一致（`9db14ea6`） |
 | D3 | annotated tag `v1.2.0` + 五项校验 | ⛔ | 所有者 | 卡 §7.5 |
 | D4 | GitHub Release 与资产（可选） | 🟡 | 所有者 | 卡 §7.5；资产 sha 与 D1 一致 |
 
-**当前缺口结论（2026-12-01 更新）**：C14/C15/C16 已闭（LANG-33 / LANG-32 / LANG-35 均 `verified`，
+**当前缺口结论（2026-12-03 更新）**：C14/C15/C16 已闭（LANG-33 / LANG-32 / LANG-35 均 `verified`，
 C16 含 S1a 长串阈值 32 KB 与 J8，REV 复审 `check-all: OK (8 hard gates green)`）；
 C18（DOC-110）、C19（DOC-111，内容已落地并复核，台账转 `superseded` 由 DOC-116 承接）已闭；
 C17（DOC-109）已 `verified`（`e3ffbe71` 修复，EDITOR `ad48afa1`）；
@@ -393,9 +393,9 @@ C20 已闭（LANG-36 `verified`，REV5 `d792428f` + EDITOR 签收）；
 C23（LANG-39）经所有者裁定进 1.2 tag 前并已 `verified`；C24–C28（LANG-40…44）已于 2026-12-01
 全部交付并 `verified`（LANG-43 为条件 verified：J2–J5 + J1 机制，J1 字面形态登记 U1 并补
 spec §4.51 例外）；D1 曾从含 LANG-40…44 的树重出 `94269e42…`（2,262,035 B）并在 podman
-linux/amd64 冒烟通过，但该产物对含 LANG-45 的 v1.2 最终树已作废。**当前剩余为 C29（LANG-45
-a+b 完整修复）、最终树门禁/seed/pin 收口、D1 重出、D2 推送核对，以及 D3（所有者手工
-annotated tag `v1.2.0` + release）**；B6（CI 首绿）为 🟡，不阻塞。
+linux/amd64 冒烟通过。C29（LANG-45）已于 2026-12-01 交付并 `verified`；v1.2.4 最终树已重出 dist
+`f261f1ad…`（1,010,620 B），D1/D2 完成。**v1-PH-2 的仓库内任务全部完成；D3（`v1.2.0`
+annotated tag）保留为所有者手工动作，后续 v1.2.x hotfix 已由 v1.2.1–v1.2.4 承接。**
 所有者 2026-11-29 更新：英文由「方案 B 只做入门层」扩为**全量**——25 份消费者文档 12,591 行
 的英文镜像全部在 v1.2.0 tag 前完成；其中 DOC-106（3,710 行）已闭，余 DOC-107（7,854 行）。
 I1/I2 的实现、文档、验收与流水账收口均已完成；C2/C5 已闭；E-V3-9b 已由 EDITOR 落卡（通过（条件））。
