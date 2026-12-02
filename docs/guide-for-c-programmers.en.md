@@ -437,12 +437,13 @@ void handle(Msg m)
 }
 ```
 
-- Constructing `Msg.Text(x)` does **not** retain `x`; the `match` binding `body` is a
-  shallow copy; once `body.release()` frees it, the original `x` dangles.
-- So treat an ADT as **move semantics**: the payload is released exactly once, and the
-  original handle is not used after that; treat a function such as `handle` as a
-  "consuming" function and do not touch the original `Msg` after the call.
-- If the payload is a literal `String` (immortal), `release` is a no-op and life is easiest.
+- Constructing `Msg.Text(x)` retains `x`; the `match` binding `body` retains another
+  reference; `body.release()` releases only the binding's reference, and the original `x`
+  remains valid (the underlying value reaches zero only after both are released).
+- So use ADTs as **shallow sharing**: each binding holds its own reference, and there is no
+  need to guess "who was moved from"; an explicit `release()` releases only the current
+  handle, and leaving scope after that is a no-op (the handle is already cleared).
+- If the payload is a literal `String` (immortal), `release` is a no-op—the simplest case.
 
 ## 5. Optimisation guide: where performance comes from
 
