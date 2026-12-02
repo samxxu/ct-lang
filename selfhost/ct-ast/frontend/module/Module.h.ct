@@ -614,6 +614,43 @@ static int ct_adt_owns(struct Module *self, int adi, int depth)
     return 0;
 }
 
+/* D-033 / Q-7: the retain/release prefix `sb_life_prefix_text` used to spell
+   in the emitter (string handles, by-value containers, built-in Box, owning
+   ADTs), computed once here from the same module-layer predicates that pick
+   the LPS_ADTLIFE rows. `0` means "not owning / has no protocol". */
+static const char *ct_spell_life_prefix(struct Module *self, const char *type)
+{
+    const char *base;
+    int k, ai, n;
+    struct Adt *adts;
+
+    if (!type || !type[0] || strchr(type, '*')) return 0;
+    k = frontend::sym::ct_is_string_value_type(type);
+    if (k) return k == 2 ? "U16String" : "String";
+    base = ct_base_type_text(ct_norm_type_text(type));
+    if (base && (strncmp(base, "Vec_", 4) == 0
+                 || strncmp(base, "Map_", 4) == 0
+                 || strncmp(base, "Option_", 7) == 0
+                 || strncmp(base, "Result_", 7) == 0
+                 || backend::emit::inst_is_builtin_Box(base)))
+        return base;
+    ai = frontend::sym::ct_adt_from_type(type);
+    if (ai < 0 || !ct_adt_owns(self, ai, 0)) return 0;
+    adts = frontend::sym::ct_adts(&n);
+    if (!adts || ai >= n) return 0;
+    return adts[ai].full;
+}
+
+/* D-033 / Q-7: the release shape of one owning field: 1 when the old writer
+   took the `Vec_` / `Map_` handle branch (`if ((lv).h != 0) ...`), else 0. */
+static int ct_spell_container_release(const char *type)
+{
+    const char *base = ct_base_type_text(ct_norm_type_text(type));
+
+    return base && (strncmp(base, "Vec_", 4) == 0
+                    || strncmp(base, "Map_", 4) == 0);
+}
+
 static int ct_elem_plain_owner(struct Module *self, const char *ctype)
 {
     const char *base;
@@ -785,12 +822,41 @@ static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
         int adi, nadts;
         struct Adt *adts = frontend::sym::ct_adts(&nadts);
         for (adi = 0; adts && adi < nadts; adi++) {
+            int defrow, v, f;
             if (unit >= 0 && adts[adi].owner != unit) continue;
             if (adts[adi].is_template) continue;
             if (!ct_adt_owns(self, adi, 0)) continue;
             if (backend::lir::lmod_plan_shell_add_stage(
                     LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0)
                 return 1;
+            /* D-033 / Q-7: the lifecycle spelling, one ADTDEF row per ADT and
+               one ADTVAR / ADTFIELD row per owning variant / field. */
+            defrow = backend::lir::lmod_spell_add(
+                LSP_ADTDEF, unit, adi, -1,
+                (unit >= 0 && adts[adi].is_pub) ? 0 : 1, 0,
+                adts[adi].full, 0, 0);
+            if (defrow < 0) return 1;
+            for (v = 0; v < adts[adi].nvariants; v++) {
+                int varrow = -1;
+                for (f = 0; f < adts[adi].variants[v].nfields; f++) {
+                    const char *ft = adts[adi].variants[v].fields[f].type;
+                    const char *pfx;
+                    if (!ct_adt_own_kind(self, ft, 0)) continue;
+                    if (varrow < 0) {
+                        varrow = backend::lir::lmod_spell_add(
+                            LSP_ADTVAR, unit, adi, defrow, v, 0,
+                            adts[adi].variants[v].cname, 0, 0);
+                        if (varrow < 0) return 1;
+                    }
+                    pfx = ct_spell_life_prefix(self, ft);
+                    if (!pfx) continue;
+                    if (backend::lir::lmod_spell_add(
+                            LSP_ADTFIELD, unit, adi, varrow, f,
+                            ct_spell_container_release(ft),
+                            adts[adi].variants[v].fields[f].name, pfx, 0) < 0)
+                        return 1;
+                }
+            }
         }
     }
     return 0;
