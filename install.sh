@@ -102,10 +102,10 @@ if [ -n "${CT_SOURCE_DIR:-}" ]; then
 else
     command -v tar >/dev/null 2>&1 || die "'tar' is required"
     if command -v curl >/dev/null 2>&1; then
-        fetch() { curl -fsSL --retry 2 --max-time 300 -o "$1" "$2"; }
+        fetch() { curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors --max-time 900 -o "$1" "$2"; }
     elif command -v wget >/dev/null 2>&1; then
         # SEC-24/F19b: a stalled mirror must not hang the install forever.
-        fetch() { wget -q -T 300 -O "$1" "$2"; }
+        fetch() { wget -q -T 900 --tries=3 -O "$1" "$2"; }
     else
         die "need 'curl' or 'wget' to download the source archive (or set CT_SOURCE_DIR)"
     fi
