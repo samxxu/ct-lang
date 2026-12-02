@@ -1896,6 +1896,17 @@ else
     bad "SH-128 FR-13 capacity" "$(sed -n '1,14p' "$work/p128cap.out")"
 fi
 
+# SH-128 FR-12: the frontend/backend direction ledger is a ratchet. The probe
+# re-derives the import graph: parse units may only reach Memory (budget 26
+# after the two dead imports are removed), other frontend->backend lines must
+# be the documented build-driver seam or carry an SH-128 marker, and
+# backend->frontend may not exceed its 178-line budget.
+if sh test/ast/p128_layering.sh >"$work/p128lay.out" 2>&1; then
+    ok "SH-128 FR-12 layering (parse->Memory budget, driver seam, backend->frontend ratchet)"
+else
+    bad "SH-128 FR-12 layering" "$(sed -n '1,14p' "$work/p128lay.out")"
+fi
+
 # Phase 83: the package contract v1. `ct index verify` is read-only (zero
 # network, zero subprocess, zero store/lock writes) and the legacy five-field
 # row is a per-row hard error. The conformance and distribution probes join
