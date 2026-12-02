@@ -1,0 +1,104 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "abi-direction-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-02T17:10:00+08:00",
+  "head": {"baseline": "d0953026", "version": "1.2.4"},
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "compiler": "ct v1.2.4 self-hosted build (walkthrough fixture)",
+    "date": "2026-12-02",
+    "scope": "read-only: repo cards/spec/code/git history + walkthrough measurements"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "grep -n \"consumer sizeof=4\\|peek(v)=0\\|arr\\[1\\].id=99\" docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md",
+      "output": "127:consumer sizeof=4 producer sizeof=8\n128:id=1 peek(v)=0 (expected 99)\n129:after fill: arr[0].id=10 arr[1].id=99",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "git log -1 --format='%h %ad %s' --date=short 1e08d0c9",
+      "output": "1e08d0c9 2026-11-19 feat(ast): PH-73-R1 字段级 pub 决定导出面（LANG-9）",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "git log -1 --format='%h %ad %s' --date=short f46b5d18",
+      "output": "f46b5d18 2026-11-13 docs(p34): S11a write up pub generics, inherent methods and the layer",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "grep -n \"不透明句柄\\|能力缺口\\|不算缺陷\" issues/lang/lang-9-struct-field-visibility-abi.md",
+      "output": "100:  同时登记「不透明句柄」为唯一 ABI 私有手段。\n121:所以「ABI 私有」的**表达方式存在**（不透明句柄），缺的是「同类型里部分字段公开」这种粒度；\n122:后者按能力缺口登记，不算缺陷。",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "sed -n '3575,3584p' selfhost/ct-ast/frontend/parse/Parser.h.ct",
+      "output": "/* A second body for an already-defined tag is a hard error; a forward declaration above it is fine. L2 reports it at the '{'. */\nif (qname[0]) {\n  int ex = self->sym->find_struct(qname);\n  if (ex >= 0 && self->sym->struct_at(ex)->defined)\n    return tool::diag::ct_sem_error(..., \"duplicate %s '%s'\", is_union ? \"union\" : \"struct\", name), ...);\n}",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "command": "sed -n '14,22p' test/ast/p73_abi.sh",
+      "output": "cat > \"$work/lib/x.h.ct\" <<'CT'\nnamespace lib;\npub struct T { pub int a; }\nCT\ncat > \"$work/lib/y.h.ct\" <<'CT'\nnamespace lib;\npub struct T { pub int a; pub int b; }\nCT",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-07",
+      "command": "grep -n \"不支持：\\|层头文件里字段不完整\" docs/language-spec.md | head -3",
+      "output": "2444:- 不支持：泛型 union / enum、类型推导（`id(42)` 不会推成 `int`）、泛型函数多个类型参数、递归或嵌套\n2600:- 不支持：多约束、`Self`、约束方法签名里出现类型参数、泛型函数 `pub`、跨单元实例共享、装箱；\n2671:  （层头文件里字段不完整，只留前向声明）；标量实参的实例仍定义在层头文件里。",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-08",
+      "command": "sed -n '58,61p' lib/core/Vec.h.ct",
+      "output": "pub struct Vec<T> {\n    struct ct_buf *h;\n}",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-09",
+      "command": "sed -n '157,194p' docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md",
+      "output": "## 7 方案 A / B / C 会让这段代码变成什么样\n### 方案 A：头里给全布局\n### 方案 B：只给句柄\n### 方案 C：按“有无非 `pub` 字段”二分",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md", "line": 127},
+    {"file": "docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md", "line": 129},
+    {"file": "docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md", "line": 159},
+    {"file": "docs/reviews/2026-12-02-unit-parity-abi-code-walkthrough.md", "line": 183},
+    {"file": "issues/lang/lang-9-struct-field-visibility-abi.md", "line": 121},
+    {"file": "selfhost/ct-ast/frontend/parse/Parser.h.ct", "line": 3575},
+    {"file": "test/ast/p73_abi.sh", "line": 16},
+    {"file": "docs/language-spec.md", "line": 2600},
+    {"file": "docs/language-spec.md", "line": 2671},
+    {"file": "lib/core/Vec.h.ct", "line": 60}
+  ],
+  "checks": [
+    {"id": "J-1", "result": "pending-editor", "evidence": ["E-01", "E-05"]},
+    {"id": "J-2", "result": "pending-editor", "evidence": ["E-05", "E-07"]},
+    {"id": "J-3", "result": "pending-editor", "evidence": ["E-04", "E-01"]},
+    {"id": "J-4", "result": "pending-editor", "evidence": ["E-01", "E-09"]},
+    {"id": "J-5", "result": "pending-editor", "evidence": ["E-04", "E-09"]},
+    {"id": "J-6", "result": "pending-editor", "evidence": ["E-01"]},
+    {"id": "J-7", "result": "pending-editor", "evidence": ["E-08"]},
+    {"id": "J-8", "result": "pending-editor", "evidence": ["E-02", "E-03"]},
+    {"id": "J-9", "result": "pending-editor", "evidence": ["E-02", "E-05"]},
+    {"id": "J-10", "result": "pending-editor", "evidence": ["E-01", "E-05"]},
+    {"id": "J-11", "result": "pending-editor", "evidence": ["E-04", "E-07"]},
+    {"id": "J-12", "result": "pending-editor", "evidence": ["E-08", "E-09"]}
+  ]
+}
