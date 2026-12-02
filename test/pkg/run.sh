@@ -665,10 +665,9 @@ else
     if ( cd "$work" && unset CT_INDEX && HOME="$work/home2" \
             "$work/ct-ast" get ct/http >"$work/noindex.out" 2>"$work/noindex.err" ); then
         bad "no-index guidance" "expected a non-zero exit"
-    elif grep -Fq "no index resolver for 'ct/http'" "$work/noindex.err" \
-         && grep -Fq "built-in" "$work/noindex.err" \
-         && grep -Fq "ct get --index <file> ct/http" "$work/noindex.err" \
-         && grep -Fq "name version publisher git-url tag sha256" "$work/noindex.err"; then
+    elif grep -Fq "cannot resolve package 'ct/http'" "$work/noindex.err" \
+         && grep -Fq "no built-in official pins" "$work/noindex.err" \
+         && grep -Fq "ct get --index <file> ct/http" "$work/noindex.err"; then
         ok "a qualified name without an index explains the resolver"
     else
         bad "no-index guidance" "wrong diagnostic: $(cat "$work/noindex.err")"
@@ -1288,7 +1287,7 @@ printf 'dup 0.1.0 pubA file:///tmp/a 0.1.0 sha256:%064d\ndup 0.1.0 pubB file:///
 if ( cd "$S1/proj" && HOME="$S1/home" CT_HOME="$S1/cthome" \
         "$work/ct-ast" get --index ../index dup >"$S1/amb.out" 2>"$S1/amb.err" ); then
     bad "S1 bare name with an index" "expected a non-zero exit"
-elif grep -Fq "is not an official package" "$S1/amb.err"; then
+elif grep -Fq "does not resolve external packages by name" "$S1/amb.err"; then
     ok "S1 a bare name ignores the index and is refused"
 else
     bad "S1 bare name with an index" "wrong diagnostic: $(cat "$S1/amb.err")"

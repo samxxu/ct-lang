@@ -1,8 +1,9 @@
 #!/bin/sh
-# PH-77-S4: install.sh, the tutorial, README and the package guide all recommend
-# a command that works -- `ct get ct/std@0.20.0` -- and none of them keeps the
-# removed `ct get std` bare form. The command is executed against a local index
-# (the same `ct/std` override the pin allows) so the probe needs no network.
+# PH-77-S4 (post-pin): install.sh, the tutorial, README and the package guide
+# all name an explicit source -- a git URL in the installer, an index row in the
+# guides -- and none of them recommends the removed bare `ct get std` form. The
+# documented index command is executed against a local index, so the probe needs
+# no network.
 #
 # Usage: sh test/ast/p77_install.sh <ct-ast>
 set -u
@@ -17,17 +18,17 @@ ok()  { printf 'ok   %s\n' "$1"; }
 bad() { echo "FAIL p77/install: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >&2; fail=1; }
 
 # --- the documented command -------------------------------------------------
-if [ "$(grep -c 'ct get ct/std' "$root/install.sh")" -ge 2 ]; then
-    ok "install.sh recommends ct get ct/std (both places)"
+if [ "$(grep -c 'ct get https://github.com/ct-pkg/std' "$root/install.sh")" -ge 2 ]; then
+    ok "install.sh recommends the explicit git source (both places)"
 else
     bad "install.sh" "$(grep -n 'ct get' "$root/install.sh")"
 fi
-if grep -Fq 'ct get ct/std@0.20.0' "$root/docs/tutorial.md" \
-   && grep -Fq '`ct get ct/std`' "$root/README.md" \
-   && grep -Fq 'ct get ct/std@0.20.0' "$root/docs/package-guide.md"; then
-    ok "tutorial, README and package-guide agree on the official command"
+if grep -Fq 'ct get --index <file> ct/std@0.20.0' "$root/docs/tutorial.md" \
+   && grep -Fq 'ct get --index <file> ct/std@0.20.0' "$root/README.md" \
+   && grep -Fq 'ct get --index <file> ct/std@0.20.0' "$root/docs/package-guide.md"; then
+    ok "tutorial, README and package-guide agree on the explicit index command"
 else
-    bad "documented command" "$(grep -n 'ct get ct/std' "$root/docs/tutorial.md" "$root/README.md" "$root/docs/package-guide.md")"
+    bad "documented command" "$(grep -n 'ct get' "$root/docs/tutorial.md" "$root/README.md" "$root/docs/package-guide.md")"
 fi
 if grep -nE 'ct get std([^/]|$)' "$root/install.sh" "$root/README.md" \
         "$root/docs/tutorial.md" "$root/docs/package-guide.md" >/dev/null 2>&1; then
@@ -64,7 +65,7 @@ printf 'std 0.20.0 ct file://%s v0.20.0 %s\n' "$work/repo" "$dig" >"$work/index"
 if ( cd "$work/proj" && HOME="$work/home" CT_HOME="$work/home" \
         "$ctast" get --index "$work/index" ct/std@0.20.0 >"$work/g.out" 2>"$work/g.err" ) \
    && grep -q '^ct/std 0\.20\.0 git ' "$work/proj/ct.lock"; then
-    ok "the documented ct get ct/std@0.20.0 succeeds"
+    ok "the documented explicit-index ct/std@0.20.0 succeeds"
 else
     bad "documented command run" "$(cat "$work/g.err"; cat "$work/proj/ct.lock" 2>/dev/null)"
 fi
@@ -77,4 +78,4 @@ else
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK p77/install (install.sh / tutorial / README / package-guide agree and run)"
+echo "OK p77/install (explicit sources documented and the index command runs)"

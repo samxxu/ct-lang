@@ -1,9 +1,8 @@
 #!/bin/sh
-# PH-77-S3: `ct update` migrates a legacy `std/std` lock to the official
-# `ct/std` identity at the pinned version, prints the before/after line, keeps
-# the old store, and never lets `ct install` / `ct build` rewrite the lock.
-# `ct verify` only warns about the legacy publisher. Everything runs offline:
-# the new target comes from an explicit index row (which overrides the pin).
+# PH-77-S3 (post-pin): a legacy `std/std` lock is reported, never migrated.
+# This build ships no official pin table, so `ct update` stays offline and
+# refuses to rewrite the legacy row; `ct verify` only warns about the legacy
+# publisher, and `ct install` / `ct build` never rewrite the lock.
 #
 # Usage: sh test/ast/p77_migrate.sh <ct-ast>
 set -u
@@ -88,67 +87,50 @@ else
     bad "ct install lock" "$(diff "$work/lock.before" "$work/proj/ct.lock" | head -4)"
 fi
 
-# --- ct update migrates ----------------------------------------------------
+# --- ct update refuses to migrate ------------------------------------------
 if ( cd "$work/proj" && HOME="$work/home" CT_HOME="$work/home" \
         CT_INDEX="$work/new.index" "$ctast" update >"$work/u.out" 2>"$work/u.err" ); then
-    :
+    bad "ct update on a legacy lock" "a legacy std/std row was migrated"
+elif grep -Fq "legacy 'std/std' row" "$work/u.err" \
+     && grep -Fq "no built-in official pin to migrate it from" "$work/u.err"; then
+    ok "ct update reports the legacy row and does not migrate"
 else
-    bad "ct update migration" "$(cat "$work/u.out" "$work/u.err")"
+    bad "legacy update diagnostic" "$(cat "$work/u.out" "$work/u.err")"
 fi
-if grep -Fq "migrate std/std 0.3.2 -> ct/std 0.20.0" "$work/u.out"; then
-    ok "ct update prints the before/after migration line"
+if cmp -s "$work/lock.before" "$work/proj/ct.lock"; then
+    ok "ct update leaves the legacy lock byte-identical"
 else
-    bad "migration line" "$(cat "$work/u.out")"
+    bad "legacy lock after update" "$(diff "$work/lock.before" "$work/proj/ct.lock" | head -4)"
 fi
-if grep -q '^ct/std 0\.20\.0 git ' "$work/proj/ct.lock" \
-   && ! grep -q '^std/std ' "$work/proj/ct.lock"; then
-    ok "the lock writes one ct/std row and no std/std row"
+if [ ! -f "$work/home/pkg/ct/std/0.20.0/ct.pkg" ]; then
+    ok "ct update fetched nothing from the index"
 else
-    bad "migrated lock" "$(cat "$work/proj/ct.lock")"
-fi
-if [ -f "$work/home/pkg/std/std/0.3.2/std/math.h.ct" ] \
-   && [ -f "$work/home/pkg/ct/std/0.20.0/std/math.h.ct" ]; then
-    ok "the old store stays and the new one is added"
-else
-    bad "stores after migration" "$(find "$work/home/pkg" -maxdepth 4 -type d | sort)"
-fi
-
-# --- the migrated project verifies and builds -----------------------------
-if ( cd "$work/proj" && HOME="$work/home" CT_HOME="$work/home" \
-        "$ctast" verify >"$work/v2.out" 2>"$work/v2.err" ) \
-   && ! grep -Fq "legacy" "$work/v2.err" \
-   && ( cd "$work/proj" && HOME="$work/home" CT_HOME="$work/home" \
-        "$ctast" build main.ct -o app_new >"$work/b2.out" 2>"$work/b2.err" ) \
-   && [ -x "$work/proj/app_new" ]; then
-    ok "the migrated lock verifies without a warning and builds"
-else
-    bad "migrated verify/build" "$(cat "$work/v2.out" "$work/v2.err" "$work/b2.err")"
-fi
-cp "$work/proj/ct.lock" "$work/lock.after"
-if ( cd "$work/proj" && HOME="$work/home" CT_HOME="$work/home" \
-        "$ctast" build main.ct -o app_new2 >/dev/null 2>&1 ) \
-   && cmp -s "$work/lock.after" "$work/proj/ct.lock"; then
-    ok "ct build never rewrites the migrated lock"
-else
-    bad "ct build lock" "the lock changed after a build"
+    bad "update fetched an index row" "$(find "$work/home/pkg/ct" -type f 2>/dev/null | head -4)"
 fi
 
 # --- a lock carrying both identities is refused, not silently doubled -----
-mkdir -p "$work/dual"
+mkdir -p "$work/dual" "$work/seed2"
 printf 'name = demo\nversion = 0.1.0\n' >"$work/dual/ct.pkg"
-{
-    printf '# ct-lock 2\n'
-    grep '^std/std ' "$work/lock.before"
-    grep '^ct/std ' "$work/lock.after"
-} >"$work/dual/ct.lock"
-if ( cd "$work/dual" && HOME="$work/home" CT_HOME="$work/home" \
-        CT_INDEX="$work/new.index" "$ctast" update >"$work/d.out" 2>"$work/d.err" ); then
-    bad "dual identity" "a lock with both identities was migrated"
-elif grep -Fq "pins both 'std/std' and 'ct/std'" "$work/d.err" \
-     || grep -Fq "package 'std' is required twice" "$work/d.err"; then
-    ok "a lock with both identities is refused"
+printf 'name = demo\nversion = 0.1.0\n' >"$work/seed2/ct.pkg"
+# seed a syntactically valid `ct/std` row from the explicit index, without
+# touching the project above
+if ( cd "$work/seed2" && HOME="$work/home" CT_HOME="$work/home" \
+        "$ctast" get --index "$work/new.index" ct/std >/dev/null 2>&1 ); then
+    {
+        printf '# ct-lock 2\n'
+        grep '^std/std ' "$work/lock.before"
+        grep '^ct/std ' "$work/seed2/ct.lock"
+    } >"$work/dual/ct.lock"
+    if ( cd "$work/dual" && HOME="$work/home" CT_HOME="$work/home" \
+            CT_INDEX="$work/new.index" "$ctast" update >"$work/d.out" 2>"$work/d.err" ); then
+        bad "dual identity" "a lock with both identities was accepted"
+    elif grep -Fq "pins both 'std/std' and 'ct/std'" "$work/d.err"; then
+        ok "a lock with both identities is refused"
+    else
+        bad "dual identity" "$(cat "$work/d.err")"
+    fi
 else
-    bad "dual identity" "$(cat "$work/d.err")"
+    bad "dual identity fixture" "cannot seed the ct/std row from the index"
 fi
 
 # --- ct get refuses to merge a second identity beside the legacy row ------
@@ -158,11 +140,11 @@ cp "$work/lock.before" "$work/getproj/ct.lock"
 if ( cd "$work/getproj" && HOME="$work/home" CT_HOME="$work/home" \
         "$ctast" get --index "$work/new.index" ct/std >"$work/g.out" 2>"$work/g.err" ); then
     bad "ct get on a legacy lock" "a second official identity was merged in"
-elif grep -Fq "run 'ct update'" "$work/g.err"; then
-    ok "ct get refuses to double-write and points at ct update"
+elif grep -Fq "remove that row before adding 'ct/std'" "$work/g.err"; then
+    ok "ct get refuses to double-write and asks for the stale row to go"
 else
     bad "ct get on a legacy lock" "$(cat "$work/g.err")"
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK p77/migrate (std/std -> ct/std, old store kept, lock never rewritten by install/build)"
+echo "OK p77/migrate (std/std reported, no migration, lock never rewritten by install/build)"

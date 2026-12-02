@@ -315,7 +315,7 @@ done
 run_ct "$fx/case-two-demo" "$two_home" "$two_cthome" get --index ../index/two-publishers hello \
     >"$work/two-bare.out" 2>"$work/two-bare.err"
 rc=$?
-if [ "$rc" -ne 0 ] && grep -Fq "is not an official package" "$work/two-bare.err"; then
+if [ "$rc" -ne 0 ] && grep -Fq "does not resolve external packages by name" "$work/two-bare.err"; then
     ok "bare 'hello' is refused before the index (D-010-A)"
 else
     bad "bare 'hello': exit $rc: $(cat "$work/two-bare.err")"

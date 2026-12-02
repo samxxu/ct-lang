@@ -1,19 +1,16 @@
-#!/bin/sh
-# PH-77-S1: the official pin table and the three name shapes.
+#!/usr/bin/env sh
+# PH-77-S1 (post-pin): no built-in official pin table, no name-only resolution.
 #
-# A bare name resolves the built-in official pins only -- never an index, never
-# CT_REGISTRY -- and any other bare name is a hard error that asks for
-# `<publisher>/<name>`. `ct/<name>` prefers an index row with `publisher = ct`
-# and falls back to the pin. The pin itself is exercised offline by rewriting
-# the official URL to a local repository (git insteadOf), so the test needs no
-# network; the pinned digest mismatch is what proves the pin answered.
+# This build never resolves an external package by name. A bare name is a hard
+# error that names the explicit sources (git URL / local directory / an
+# index-resolved `<publisher>/<name>`); a publisher-qualified name needs an
+# explicit index. An index row remains the only way to fetch a named package.
 #
 # Usage: sh test/ast/p77_bare.sh <ct-ast>
 set -u
 ctast=${1:?usage: p77_bare.sh <ct-ast>}
 # Probes cd into throwaway projects, so pin the compiler down absolutely.
 ctast=$(cd "$(dirname "$ctast")" && pwd)/$(basename "$ctast")
-root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/p77bare.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
@@ -25,8 +22,6 @@ if ! command -v git >/dev/null 2>&1; then
     echo "FAIL p77/bare: git is required for the offline fixtures" >&2
     exit 1
 fi
-
-pin_sha="sha256:60d2e7dd157facc775e80d45e6769c4f2bfe7273feed6af7ccba9676d8ae42a7"
 
 mkrepo() { # <dir> <name> <publisher> <version> <tag>
     mkdir -p "$1"
@@ -69,28 +64,20 @@ std 0.9.9 acme file://$work/repo_acme v0.9.9 $d_acme
 hal 0.2.0 acme file://$work/repo_hal v0.2.0 $d_hal
 EOF
 
-# Rewrite the pinned official URL to the local fixture: a bare `std` still
-# clones "https://github.com/ct-pkg/std", but the tree cannot match the pin,
-# so the failure names the pinned digest.
-export GIT_CONFIG_COUNT=1
-export GIT_CONFIG_KEY_0="url.file://$work/repo_off.insteadOf"
-export GIT_CONFIG_VALUE_0="https://github.com/ct-pkg/std"
-
-# --- E77-3a: a bare name ignores the index, even a `ct`-less one -----------
+# --- E77-3a: a bare name is never resolved, even with an index --------------
 mkdir -p "$work/h1" "$work/p1"
 proj "$work/p1"
 ( cd "$work/p1" && HOME="$work/h1" CT_HOME="$work/h1" \
     "$ctast" get --index "$work/index" std >"$work/a.out" 2>"$work/a.err" )
 if [ $? -eq 0 ]; then
-    bad "bare std with an index" "expected the pinned source, got exit 0"
-elif grep -Fq "'std' does not match the pinned digest" "$work/a.err" \
-     && grep -Fq "$pin_sha" "$work/a.err" \
-     && ! grep -Fq "is ambiguous" "$work/a.err"; then
-    ok "bare std resolves the built-in pin and ignores the index"
+    bad "bare std with an index" "expected the no-resolver diagnostic, got exit 0"
+elif grep -Fq "does not resolve external packages by name" "$work/a.err" \
+     && grep -Fq "ct get ./path-to-std" "$work/a.err"; then
+    ok "bare std is refused and names the explicit sources"
 else
     bad "bare std with an index" "$(cat "$work/a.err")"
 fi
-[ -f "$work/p1/ct.lock" ] && bad "pinned digest refusal" "a refused get wrote ct.lock"
+[ -f "$work/p1/ct.lock" ] && bad "bare std refusal" "a refused get wrote ct.lock"
 
 # --- E77-3b: a qualified third party is reachable through the index --------
 mkdir -p "$work/h2" "$work/p2"
@@ -105,15 +92,15 @@ else
     bad "ct get acme/std" "$(cat "$work/b.err"; cat "$work/p2/ct.lock" 2>/dev/null)"
 fi
 
-# --- E77-3c: a non-official bare name is a hard error ----------------------
+# --- a non-official bare name is the same hard error ----------------------
 mkdir -p "$work/h3" "$work/p3"
 proj "$work/p3"
 if ( cd "$work/p3" && HOME="$work/h3" CT_HOME="$work/h3" CT_REGISTRY="file://$work" \
         "$ctast" get --index "$work/index" hal >"$work/c.out" 2>"$work/c.err" ); then
     bad "bare hal" "a third-party bare name was accepted"
-elif grep -Fq "'hal' is not an official package" "$work/c.err" \
-     && grep -Fq "<publisher>/<name>" "$work/c.err"; then
-    ok "bare hal is refused with the qualified spelling hint"
+elif grep -Fq "does not resolve external packages by name" "$work/c.err" \
+     && grep -Fq "ct get --index <file> <publisher>/hal" "$work/c.err"; then
+    ok "bare hal is refused and names the explicit sources"
 else
     bad "bare hal" "$(cat "$work/c.err")"
 fi
@@ -130,48 +117,46 @@ else
     bad "ct get acme/hal" "$(cat "$work/d.err"; cat "$work/p4/ct.lock" 2>/dev/null)"
 fi
 
-# --- a qualified official name without an index fails with guidance --------
+# --- a qualified name without an index asks for one ------------------------
 mkdir -p "$work/h5" "$work/p5"
 proj "$work/p5"
 if ( cd "$work/p5" && HOME="$work/h5" CT_HOME="$work/h5" \
         "$ctast" get ct/hal >"$work/e.out" 2>"$work/e.err" ); then
     bad "ct get ct/hal" "expected a non-zero exit"
-elif grep -Fq "no index resolver for 'ct/hal'" "$work/e.err" \
+elif grep -Fq "no built-in official pins" "$work/e.err" \
      && grep -Fq "ct get --index <file> ct/hal" "$work/e.err"; then
     ok "ct/hal is not pinned and asks for an index"
 else
     bad "ct get ct/hal" "$(cat "$work/e.err")"
 fi
 
-# --- E77-2 (resolution half): bare std and ct/std pick the same pin --------
-mkdir -p "$work/h6" "$work/h7" "$work/p6" "$work/p7"
+# --- the official spelling is no exception: it needs an index too ----------
+mkdir -p "$work/h6" "$work/p6"
 proj "$work/p6"
-proj "$work/p7"
-( cd "$work/p6" && HOME="$work/h6" CT_HOME="$work/h6" \
-    "$ctast" get std >"$work/f1.out" 2>"$work/f1.err" )
-( cd "$work/p7" && HOME="$work/h7" CT_HOME="$work/h7" \
-    "$ctast" get ct/std >"$work/f2.out" 2>"$work/f2.err" )
-if [ -s "$work/f1.err" ] && cmp -s "$work/f1.err" "$work/f2.err" \
-   && grep -Fq "$pin_sha" "$work/f1.err"; then
-    ok "bare std and ct/std resolve the same (url, tag, sha256)"
+if ( cd "$work/p6" && HOME="$work/h6" CT_HOME="$work/h6" \
+        "$ctast" get ct/std@0.20.0 >"$work/f.out" 2>"$work/f.err" ); then
+    bad "ct get ct/std@0.20.0" "a qualified official name resolved without an index"
+elif grep -Fq "no built-in official pins" "$work/f.err" \
+     && grep -Fq "ct get --index <file> ct/std" "$work/f.err"; then
+    ok "ct/std@0.20.0 without an index is refused with guidance"
 else
-    bad "E77-2 resolution" "$(diff "$work/f1.err" "$work/f2.err" | head -4)"
+    bad "ct get ct/std@0.20.0" "$(cat "$work/f.err")"
 fi
 
-# --- a range outside the pin is a hard error with a URL hint ---------------
+# --- a bare name with a range is still a bare name ------------------------
 mkdir -p "$work/h8" "$work/p8"
 proj "$work/p8"
 if ( cd "$work/p8" && HOME="$work/h8" CT_HOME="$work/h8" \
         "$ctast" get std@0.3.2 >"$work/g.out" 2>"$work/g.err" ); then
-    bad "ct get std@0.3.2" "a range outside the pin was accepted"
-elif grep -Fq "no official version of 'std' satisfies '0.3.2'" "$work/g.err" \
-     && grep -Fq "use a URL" "$work/g.err"; then
-    ok "a range outside the pin points at a URL"
+    bad "ct get std@0.3.2" "a bare name with a range was accepted"
+elif grep -Fq "cannot resolve package 'std'" "$work/g.err" \
+     && grep -Fq "does not resolve external packages by name" "$work/g.err"; then
+    ok "a bare name with a range keeps the no-resolver diagnostic"
 else
     bad "ct get std@0.3.2" "$(cat "$work/g.err")"
 fi
 
-# --- E77-1 shape: the official identity lands on ct/std and its store ------
+# --- E77-1 shape: an index row lands on ct/std and its store --------------
 mkdir -p "$work/h9" "$work/p9"
 proj "$work/p9"
 if ( cd "$work/p9" && HOME="$work/h9" CT_HOME="$work/h9" \
@@ -184,4 +169,4 @@ else
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-echo "OK p77/bare (pin table, bare-name rule, official identity)"
+echo "OK p77/bare (no pin table, bare-name refusal, index-only resolution)"
