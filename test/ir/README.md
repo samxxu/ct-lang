@@ -199,3 +199,20 @@ defer 的逆序。`c7_autodrop_model` 覆盖 AutoDrop：S2c 起它 `ready=1`，D
 - `N_RAW` 是编译器内部代码片段，无上下文提示时显式记 `void` 并单独计入
   `raw_opaque`，不混入 fallback。
 - 临时编号、块结构、清理边顺序不在 S1（LIR 的 §4.2/§4.3）。
+
+## Q-7：拼写路径探针（`emit_plan_only.py`）
+
+D-033 §4.2 的机器判据：按函数名与配平大括号提取函数体，断言冻结的禁止记号
+表为零。覆盖 `write_abi_header`（禁止 `sym->` / `fn_at` / `fn_ptype` /
+`fn_pann` 等）、`emit_adt_life_defs`（禁止 `ct_adts` / `adt_*` /
+`sb_life_prefix_text` 等）、`emit_map_prologues`（禁止 `self->units` /
+`->arena` / `N_PP` 等）。函数名与记号表在脚本内冻结，新增或删除 helper
+必须同改脚本，改动因此可见。
+
+```sh
+python3 test/ir/emit_plan_only.py .            # 真实源码必须零命中
+python3 test/ir/emit_plan_only.py --selftest . # 注入一处 self->sym-> 必须红
+```
+
+`run.sh` 的 A2 段调用这两条；`--selftest` 与 `check-docs.py --selftest`
+同一证据形态（复制真实函数体、注入违规、要求非零）。
