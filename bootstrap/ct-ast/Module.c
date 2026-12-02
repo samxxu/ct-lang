@@ -297,6 +297,7 @@ static int ct_inst_touched(struct frontend_module_Module *, int, int);
 static int ct_inst_writes_helpers(struct frontend_module_Module *, int, int);
 static int ct_shell_plan_add_glue(struct frontend_module_Module *, int, int);
 static int ct_spell_plan_add_abi(struct frontend_module_Module *);
+static int ct_spell_plan_add_mappro(struct frontend_module_Module *, int);
 static int ct_decl_is_pub(struct frontend_module_Module *, int, const char *);
 static int ct_shell_plan_add_inprots(struct frontend_module_Module *, int, int);
 static int ct_shell_plan_add_protos(struct frontend_module_Module *, int);
@@ -4259,6 +4260,110 @@ static int ct_spell_plan_add_abi(struct frontend_module_Module * self) {
     }
     return 0;
 }
+static int ct_spell_plan_add_mappro(struct frontend_module_Module * self, int unit) {
+    char seen[64][256];
+    char line[256];
+    int reach[MAX_UNITS];
+    int nseen = 0;
+    int d;
+    int k;
+    int n;
+    int i;
+    int dup;
+    int changed;
+    int io_mask;
+    if (((unit < 0) || (unit >= self->nunits))) {
+        return 0;
+    }
+    for (i = 0; i < self->nunits; i++) {
+        reach[i] = 0;
+    }
+    reach[unit] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < self->nunits; d++) {
+            if ((!reach[d])) {
+                continue;
+            }
+            for (k = 0; k < self->units[d].ndep; k++) {
+                int dep = self->units[d].depu[k];
+                if ((((dep >= 0) && (dep < self->nunits)) && (!reach[dep]))) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    io_mask = self->__frontend_module_moduleops_vptr->io_header_mask(self, unit);
+    for (d = 0; d < self->nunits; d++) {
+        int bmap_used = 0;
+        if (((!self->units[d].is_map) || (self->units[d].prog < 0))) {
+            continue;
+        }
+        if (self->units[unit].builtin_map_used) {
+            for (k = 0; k < self->nbuiltin; k++) {
+                if (self->builtin_units[k] == d) {
+                    bmap_used = 1;
+                }
+            }
+        }
+        if (((!reach[d]) && (!bmap_used))) {
+            continue;
+        }
+        if (ct_unit_shadow_skip(self, d)) {
+            continue;
+        }
+        if (self->units[d].has_shim) {
+            snprintf(line, sizeof(line), "#include \"%s.shim.h\"", self->units[d].base);
+            dup = 0;
+            for (i = 0; i < nseen; i++) {
+                if (strcmp(seen[i], line) == 0) {
+                    dup = 1;
+                }
+            }
+            if ((!dup)) {
+                if (nseen < 64) {
+                    snprintf(seen[nseen], 256, "%s", line);
+                    nseen++;
+                }
+                if (backend_lir_lmod_spell_add(LSP_MAPPL, unit, 0, (-1), 0, 0, line, 0, 0) < 0) {
+                    return 1;
+                }
+            }
+        }
+        for (n = self->arena->nodes[self->units[d].prog].a; n >= 0; n = self->arena->nodes[n].next) {
+            const char * t;
+            if (self->arena->nodes[n].kind != N_PP) {
+                continue;
+            }
+            t = self->arena->nodes[n].text;
+            if (((io_mask & 1) && (strcmp(t, "#include <stdio.h>") == 0))) {
+                continue;
+            }
+            if (((io_mask & 2) && (strcmp(t, "#include <wchar.h>") == 0))) {
+                continue;
+            }
+            dup = 0;
+            for (i = 0; i < nseen; i++) {
+                if (strcmp(seen[i], t) == 0) {
+                    dup = 1;
+                }
+            }
+            if (dup) {
+                continue;
+            }
+            if (nseen < 64) {
+                snprintf(seen[nseen], 256, "%s", t);
+                nseen++;
+            }
+            if (backend_lir_lmod_spell_add(LSP_MAPPL, unit, n, (-1), 0, 0, t, 0, 0) < 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 static int ct_decl_is_pub(struct frontend_module_Module * self, int kind, const char * name) {
     int n;
     for (n = 0; n < self->arena->nnode; n++) {
@@ -4724,6 +4829,9 @@ static int ct_shell_plan_add_program(struct frontend_module_Module * self, int p
         return 1;
     }
     if (ct_shell_plan_add_inprots(self, prog, unit) != 0) {
+        return 1;
+    }
+    if (ct_spell_plan_add_mappro(self, unit) != 0) {
         return 1;
     }
     if (unit >= 0) {

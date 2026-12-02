@@ -259,8 +259,6 @@ void backend_emit_sync_alloc(struct backend_emit_Emitter *);
 int backend_emit_write_unit_header_body(struct backend_emit_Emitter *, int, const char *);
 static int shell_inc_rows(struct backend_emit_Emitter *, int, int);
 static int elem_emit_life_at(struct backend_emit_Emitter *, const char *, const char *, int, int);
-static int ct_emit_map_row_live(const struct frontend_module_MapTable *);
-static int ct_map_unit_shadow_skip(struct backend_emit_Emitter *, int);
 static int impl_emit_method_inner(struct backend_emit_Emitter *, int, int, int, int);
 static int emit_elem_pair(struct backend_emit_Emitter *, const char *, const char *, const char *);
 static int emit_elem_protos(struct backend_emit_Emitter *, const char *, const char *, const char *);
@@ -954,138 +952,19 @@ int backend_emit_emit_generic_defs(struct backend_emit_Emitter * self, int u) {
     }
     return 0;
 }
-static int ct_emit_map_row_live(const struct frontend_module_MapTable * m) {
-    int b;
-    if ((!m->shadowed)) {
-        return 1;
-    }
-    for (b = 0; b < m->nb; b++) {
-        if ((!m->b[b].shadowed)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-static int ct_map_unit_shadow_skip(struct backend_emit_Emitter * e, int u) {
-    int mi;
-    int any = 0;
-    int live = 0;
-    int used = 0;
-    if (((!e->maps) || (!e->nmaps))) {
-        return 0;
-    }
-    for (mi = 0; mi < (*e->nmaps); mi++) {
-        if ((*e->maps)[mi].unit != u) {
-            continue;
-        }
-        if ((*e->maps)[mi].is_binding) {
-            continue;
-        }
-        any = 1;
-        if (ct_emit_map_row_live((&(*e->maps)[mi]))) {
-            live = 1;
-        }
-        if ((*e->maps)[mi].used) {
-            used = 1;
-        }
-    }
-    return ((any && (!live)) && (!used));
-}
 int backend_emit_emit_map_prologues(struct backend_emit_Emitter * e, int u) {
-    char * reach;
-    char seen[64][256];
-    char line[256];
-    int nseen;
-    int d;
-    int k;
-    int n;
-    int i;
-    int dup;
-    int changed;
-    if (backend_emit_ensure_reach(e, (*e->nunits)) != 0) {
-        return e->__backend_emit_emitops_vptr->fail(e, "out of memory");
-    }
-    reach = e->reach;
-    for (i = 0; i < (*e->nunits); i++) {
-        reach[i] = 0;
-    }
-    reach[u] = 1;
-    changed = 1;
-    while (changed) {
-        changed = 0;
-        for (d = 0; d < (*e->nunits); d++) {
-            if ((!reach[d])) {
-                continue;
-            }
-            for (k = 0; k < e->units[d].ndep; k++) {
-                int dep = e->units[d].depu[k];
-                if ((((dep >= 0) && (dep < (*e->nunits))) && (!reach[dep]))) {
-                    reach[dep] = 1;
-                    changed = 1;
-                }
-            }
-        }
-    }
-    nseen = 0;
-    for (d = 0; d < (*e->nunits); d++) {
-        int bmap_used = 0;
-        if ((((e->units[d].is_map && (u >= 0)) && (u < (*e->nunits))) && e->units[u].builtin_map_used)) {
-            int bk;
-            for (bk = 0; bk < e->nbuiltin; bk++) {
-                if (e->builtins[bk] == d) {
-                    bmap_used = 1;
-                }
-            }
-        }
-        if (((((!reach[d]) && (!bmap_used)) || (!e->units[d].is_map)) || (e->units[d].prog < 0))) {
+    int nr = backend_lir_lmod_spell_count();
+    int r;
+    int any = 0;
+    for (r = 0; r < nr; r++) {
+        struct backend_lir_LSpellRow * row = backend_lir_lmod_spell_row(r);
+        if ((((!row) || (row->kind != LSP_MAPPL)) || (row->unit != u))) {
             continue;
         }
-        if (ct_map_unit_shadow_skip(e, d)) {
-            continue;
-        }
-        if (e->units[d].has_shim) {
-            snprintf(line, sizeof(line), "#include \"%s.shim.h\"", e->units[d].base);
-            dup = 0;
-            for (i = 0; i < nseen; i++) {
-                if (strcmp(seen[i], line) == 0) {
-                    dup = 1;
-                }
-            }
-            if ((!dup)) {
-                if (nseen < 64) {
-                    snprintf(seen[nseen], 256, "%s", line);
-                    nseen++;
-                }
-                fprintf(e->out, "%s\n", line);
-            }
-        }
-        for (n = e->arena->nodes[e->units[d].prog].a; n >= 0; n = e->arena->nodes[n].next) {
-            if (e->arena->nodes[n].kind != N_PP) {
-                continue;
-            }
-            if (((e->io_mask & 1) && (strcmp(e->arena->nodes[n].text, "#include <stdio.h>") == 0))) {
-                continue;
-            }
-            if (((e->io_mask & 2) && (strcmp(e->arena->nodes[n].text, "#include <wchar.h>") == 0))) {
-                continue;
-            }
-            dup = 0;
-            for (i = 0; i < nseen; i++) {
-                if (strcmp(seen[i], e->arena->nodes[n].text) == 0) {
-                    dup = 1;
-                }
-            }
-            if (dup) {
-                continue;
-            }
-            if (nseen < 64) {
-                snprintf(seen[nseen], 256, "%s", e->arena->nodes[n].text);
-                nseen++;
-            }
-            fprintf(e->out, "%s\n", e->arena->nodes[n].text);
-        }
+        fprintf(e->out, "%s\n", row->t1);
+        any = 1;
     }
-    if (nseen > 0) {
+    if (any) {
         fputs("\n", e->out);
     }
     return 0;
