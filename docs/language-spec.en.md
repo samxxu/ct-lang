@@ -4189,8 +4189,8 @@ parse("ab", n);  /* 调用点不写 out */
 - **Literals**: `String s = "x"` binds an immortal static block emitted by the compiler (read-only
   region; Drop does not release it); `Str v = "x"` binds a borrowed view of the same read-only
   bytes; file-scope initializers and `return "x"` follow the same rule. The value type of a bare
-  string literal is still `char *`; an explicit factory's `Str` formal is a binding site, so the
-  argument of `U16String.from_utf8("abc")` materialises as a zero-copy immortal `Str` view
+  string literal is still `char *`; an explicit factory's `Str` formal accepts literals and `Str`
+  arguments, so the argument of `U16String.from_utf8("abc")` materialises as a zero-copy immortal `Str` view
   (`refs = -1`, no allocation and no copy) and the generated C passes `struct Str` directly.
   `U16String x = "abc"` remains a hard error (UTF-16 has no implicit literal).
 - **Conversions**: `String.as_str() -> Str` (borrow); `Str.to_string() -> String` (independent
@@ -4872,8 +4872,9 @@ map binding struct Node -> struct Num {
 - **Generated C / zero cost**: use sites expand the recipe directly (such as
   `node_to_num((node))`), with no wrapper, vtable, or runtime registry; `.m.ct` produces no
   artifacts, and an imported but unused binding contributes no code.
-- **Switch**: `CT_BINDING_CONVERSION=0` disables implicit conversion at all four binding-site
-  classes, and bindings stop participating; explicit `.as<T>()` can still hit bindings (explicit
+- **Switch**: `CT_BINDING_CONVERSION=0` disables implicit conversion at every binding site in the
+  table above (including the ADT constructor payload), and bindings stop participating; explicit
+  `.as<T>()` can still hit bindings (explicit
   calls have never been affected by this switch).
 
 **Lenient tier `as<T>`.** `x.as<T>() -> T`: on failure the method itself provides a zero/default

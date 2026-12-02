@@ -3286,7 +3286,7 @@ parse("ab", n);  /* 调用点不写 out */
   非原子、非线程安全，作者负责同步。
 - **字面量**：`String s = "x"` 绑定编译器发射的 immortal 静态块（只读区，Drop 不释放）；
   `Str v = "x"` 绑定同一段只读字节的借用视图；文件作用域初始化器与 `return "x"` 同规则。
-  裸字符串字面量的值类型仍是 `char *`；显式工厂的 `Str` 形参是绑定点，
+  裸字符串字面量的值类型仍是 `char *`；显式工厂的 `Str` 形参接受字面量与 `Str` 实参，
   `U16String.from_utf8("abc")` 的实参物化为零拷贝的 immortal `Str` 视图（`refs = -1`，
   不分配、不复制），生成 C 直接传 `struct Str`。`U16String x = "abc"` 仍是硬错
   （UTF-16 没有隐式字面量）。
@@ -3834,7 +3834,7 @@ map binding struct Node -> struct Num {
 - **生成 C / 零成本**：使用点直接展开 recipe（如 `node_to_num((node))`），没有
   wrapper、vtable、运行时注册表；`.m.ct` 不产生产物，import 但未使用的 binding
   不贡献任何代码。
-- **开关**：`CT_BINDING_CONVERSION=0` 关闭四类绑定点的隐式转换，binding 随之不参与；
+- **开关**：`CT_BINDING_CONVERSION=0` 关闭上表全部绑定点（含 ADT 构造 payload）的隐式转换，binding 随之不参与；
   显式 `.as<T>()` 仍可命中 binding（显式调用从来不受该开关影响）。
 
 **宽松档 `as<T>`。** `x.as<T>() -> T`：失败时由方法自己给出零值/缺省值。
