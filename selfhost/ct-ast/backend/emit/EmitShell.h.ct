@@ -664,14 +664,29 @@ pub int emit_Box_protos(struct Emitter *self, int u)
 
 pub int emit_adt_life_defs(struct Emitter *self, int u)
 {
-    int nr = backend::lir::lmod_spell_count(), r, j, f;
+    int nrow = backend::lir::lmod_plan_row_count();
+    int nr = backend::lir::lmod_spell_count(), sr, r, j, f;
 
     /* D-033 / Q-7: the module layer spelled every retain / release body as
        LSP_ADTDEF -> LSP_ADTVAR -> LSP_ADTFIELD rows; this writer only prints
-       them, in row order. No symbol table, no AST. */
-    for (r = 0; r < nr; r++) {
-        struct LSpellRow *d = backend::lir::lmod_spell_row(r);
-        if (!d || d->kind != LSP_ADTDEF || d->unit != u) continue;
+       them, in row order. The selection row names the ADT; a missing spelling
+       row is a hard error, never a symbol-table fallback. */
+    for (sr = 0; sr < nrow; sr++) {
+        struct LSpellRow *d;
+        int adi, def = -1;
+        if (backend::lir::lmod_plan_row_kind(sr) != LPS_ADTLIFE) continue;
+        if (backend::lir::lmod_plan_row_unit(sr) != u) continue;
+        adi = backend::lir::lmod_plan_row_node(sr);
+        for (r = 0; r < nr; r++) {
+            struct LSpellRow *c = backend::lir::lmod_spell_row(r);
+            if (!c || c->kind != LSP_ADTDEF || c->unit != u) continue;
+            if (c->node != adi) continue;
+            def = r;
+            break;
+        }
+        if (def < 0) return self->fail("cannot spell the ADT lifecycle");
+        d = backend::lir::lmod_spell_row(def);
+        r = def;
         if (d->a)
             fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self)\n{\n",
                     d->t1, d->t1, d->t1);
