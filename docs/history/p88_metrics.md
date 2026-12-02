@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105345 io_cap=2048
+     emitted_before=48223 emitted_after=105404 io_cap=2048
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
       104705 -> 105345 行；切片清单仍为 76，判别式仍各读 1 次)
      (LANG-45 S1b 后复测：扁平位置局部聚合改走结构化字段写入（Stmt.h.ct /
@@ -355,6 +355,11 @@
       `sb_ret_place_unsafe` 与 LIR 的 `lw_tir_rhs_place` 同口径；发射 C
       101884 -> 101942 行（+58，仅编译器自身源码 `EmitExpr.h.ct` /
       `Lower.h.ct`），Emitter.h.ct 仍 1611，切片清单仍为 76)
+     (LANG-48/49 同批后复测：ADT 构造 payload 与静态工厂的 `Str` 形参接入
+      字面量绑定（`ExprAdtCtor.h.ct` 的绑定循环、`Expr.h.ct` 的静态方法视图
+      重写与其 `Str` 形参门控），发射 C 105345 -> 105404 行（+59，仅编译器
+      自身源码；用户语料仅示例 53/72 的直传写法按预期改字节），
+      Emitter.h.ct 仍 1611，切片清单仍为 76)
      (LANG-41/42 同批后复测：实参位 owning 临时量走 `emit_argtemp` 语句
       表达式（Arena 边表 + Expr.h.ct 判定 + EmitterCore 声明），LIR 以
       `has_argtemp` 让该单元走 AST seam；返回借用视图的 owner release 移到

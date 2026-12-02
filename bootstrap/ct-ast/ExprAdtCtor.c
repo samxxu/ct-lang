@@ -4,6 +4,7 @@
 #include "Lexer.h"
 #include "Memory.h"
 #include "ExprCore.h"
+#include "ExprPure.h"
 #include "ExprTypeText.h"
 #include "ParseSupport.h"
 #include "Symbols.h"
@@ -319,6 +320,40 @@ static int frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *self)
     }
     if (nargs != nfields) {
         return tool_diag_ct_sem_error(tline, tcol, tool_sh_ct_scratch_fmt("'%s.%s' takes %d argument%s, but %d given", adts[adt].name, vname, nfields, ((nfields == 1) ? "" : "s"), nargs), _self->sup->mem->path);
+    }
+    if (frontend_parse_bind_conv_on()) {
+        int cprev = (-1);
+        int cur = args;
+        k = 0;
+        while (((cur > 0) && (k < nfields))) {
+            int nx = _self->arena->nodes[cur].next;
+            const char * ft = adts[adt].variants[v].fields[k].type;
+            int aline = (((_self->arg_base + k) < _self->argcap) ? _self->arg_line[(_self->arg_base + k)] : tline);
+            int acol = (((_self->arg_base + k) < _self->argcap) ? _self->arg_col[(_self->arg_base + k)] : tcol);
+            if ((!_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur))) {
+                int na;
+                if (_self->__frontend_parse_exprtypes_vptr->lit_coerce(_self, ft, cur) != 0) {
+                    return (-1);
+                }
+                na = _self->__frontend_parse_exprbinding_vptr->binding_convert(_self, cur, ft, aline, acol);
+                if (na < 0) {
+                    return (-1);
+                }
+                if (na != cur) {
+                    _self->arena->nodes[na].next = nx;
+                    if (cprev < 0) {
+                        args = na;
+                    }
+                    else {
+                        _self->arena->nodes[cprev].next = na;
+                    }
+                    cur = na;
+                }
+            }
+            cprev = cur;
+            cur = nx;
+            k++;
+        }
     }
     k = 0;
     for (a = args; a > 0; (a = _self->arena->nodes[a].next, k++)) {

@@ -315,6 +315,7 @@ static const char * argtemp_c_type(struct frontend_parse_Expr *, const char *);
 static int argtemp_record(struct frontend_parse_Expr *, int, int, const char *, const char *, int, int);
 static int bind_outconv_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, const char *, int, int);
 static int strview_type_is(const char *, const char *);
+static int str_formal_present(struct frontend_parse_Expr *, int);
 static int strview_place(struct frontend_parse_Expr *, int);
 static int strview_rewrite(struct frontend_parse_Expr *, int, int, int, int, int, int);
 static int bind_conv_arith(struct frontend_parse_Expr *, int, int, int, int);
@@ -3354,6 +3355,13 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 if (smi < 0) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("'%s' has no static method '%s'", ibase, sm));
                 }
+                if (((args > 0) && str_formal_present(_self, _self->arena->nodes[smi].a))) {
+                    int na = strview_rewrite(_self, args, 2, _self->arena->nodes[smi].a, (-1), id_line, id_col);
+                    if (na < 0) {
+                        return (-1);
+                    }
+                    args = na;
+                }
 {
                     int spi = _self->arena->nodes[smi].a;
                     int sai = args;
@@ -3483,6 +3491,13 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                                 }
                                 if (smi2 < 0) {
                                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("'%s' has no static method '%s'", stext2, sm2));
+                                }
+                                if (((args > 0) && str_formal_present(_self, _self->arena->nodes[smi2].a))) {
+                                    int na = strview_rewrite(_self, args, 2, _self->arena->nodes[smi2].a, (-1), id_line, id_col);
+                                    if (na < 0) {
+                                        return (-1);
+                                    }
+                                    args = na;
                                 }
                                 for (sp2 = _self->arena->nodes[smi2].a; sp2 > 0; sp2 = _self->arena->nodes[sp2].next) {
                                     swant++;
@@ -6425,6 +6440,15 @@ static int strview_type_is(const char * t, const char * want) {
         return 0;
     }
     return ((strlen(want) == n) && (strncmp(p, want, n) == 0));
+}
+static int str_formal_present(struct frontend_parse_Expr * self, int params) {
+    int pi;
+    for (pi = params; pi > 0; pi = self->arena->nodes[pi].next) {
+        if (strview_type_is(self->arena->nodes[pi].text, "Str")) {
+            return 1;
+        }
+    }
+    return 0;
 }
 static int strview_place(struct frontend_parse_Expr * self, int n) {
     while (n >= 0) {

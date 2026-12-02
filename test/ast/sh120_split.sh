@@ -190,8 +190,40 @@ if "$CT" build --emit-c "$work/onlyu16.ct" -o "$work/only16" >"$work/only16.log"
     else
         bad "liveness: UTF-16 program missing:$miss"
     fi
+    # LANG-49: the literal at `from_utf8` is a real build, not just an emitted
+    # file. cc must accept the product, the program must report the code-unit
+    # length, and the argument must be the materialised `struct Str` view.
+    if cc -std=c99 -I "$work/only16" "$work/only16"/*.c -o "$work/only16/app" \
+            >"$work/only16.cc" 2>&1 \
+       && [ "$("$work/only16/app")" = "1" ]; then
+        ok "LANG-49: U16String.from_utf8(\"x\") builds and runs"
+    else
+        bad "LANG-49: the direct literal factory did not build/run: $(head -3 "$work/only16.cc")"
+    fi
+    if grep -q 'U16String_from_utf8(((struct Str)' "$work/only16"/*.c 2>/dev/null; then
+        ok "LANG-49: the factory argument is the materialised struct Str view"
+    else
+        bad "LANG-49: generated C does not pass a struct Str view"
+    fi
 else
     bad "liveness: UTF-16 program did not build: $(head -2 "$work/only16.log")"
+fi
+# Check and build must agree: the same literal is accepted by `ct check`.
+if "$CT" check --types "$work/onlyu16.ct" >"$work/only16.chk" 2>&1; then
+    ok "LANG-49: ct check --types agrees with the successful build"
+else
+    bad "LANG-49: ct check --types rejects what ct build accepts: $(head -2 "$work/only16.chk")"
+fi
+# A UTF-16 literal in a declaration is still a hard error (no implicit bind).
+cat >"$work/neg16.ct" <<'CT'
+int main(void) { U16String x = "abc"; x.release(); return 0; }
+CT
+if "$CT" check --types "$work/neg16.ct" >"$work/neg16.chk" 2>&1; then
+    bad "LANG-49: U16String x = \"abc\" is no longer a hard error"
+elif grep -qF 'a UTF-16 string literal is not implicit' "$work/neg16.chk"; then
+    ok "LANG-49: U16String x = \"abc\" stays a hard error"
+else
+    bad "LANG-49: the UTF-16 literal diagnostic changed"
 fi
 
 # ---- 7. canonical namespace spelling --------------------------------------

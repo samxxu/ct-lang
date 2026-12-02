@@ -11,6 +11,7 @@
 #include "Lexer.h"
 #include "Memory.h"
 #include "ExprCore.h"
+#include "ExprPure.h"
 #include "ExprTypeText.h"
 #include "ParseSupport.h"
 #include "Symbols.h"

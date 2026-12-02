@@ -206,6 +206,57 @@ CT
 ok_check "a typedef'd ADT parses and types" "$tmp/typedef.ct"
 ok_check "a typedef'd ADT answers its alias type" "$tmp/typedef.ct" --types
 
+# ---- LANG-48: an ADT payload is an owning binding site ----------------------
+# A string literal binds directly at a `String` payload, exactly like a
+# declaration initialiser; the owning argument form is unchanged, and the
+# rollback switch restores v1.0's expected/got wording.
+cat >"$tmp/literal.ct" <<'CT'
+enum Msg { Text(String s), Ping() }
+void g(String s) { }
+int main(void)
+{
+    Msg a = Msg.Text("hi");
+    String existing = "there";
+    Msg b = Msg.Text(existing);
+    g("hi");
+    return a.tag + b.tag;
+}
+CT
+ok_check "LANG-48: a literal binds at an owning payload" "$tmp/literal.ct" --types
+if "$CT" "$tmp/literal.ct" -o "$tmp/literal.c" >"$tmp/o" 2>&1 \
+   && grep -q 'ct_str_lit_' "$tmp/literal.c"; then
+    ok
+else
+    bad "LANG-48: the literal payload did not materialise as an immortal handle"
+    dump
+fi
+if CT_BINDING_CONVERSION=0 "$CT" check --types "$tmp/literal.ct" >"$tmp/o" 2>&1; then
+    bad "LANG-48: CT_BINDING_CONVERSION=0 did not restore the expected/got error"
+elif grep -qF "argument 1 of 'Msg.Text': expected 'struct String', got 'char *'" "$tmp/o"; then
+    ok
+else
+    bad "LANG-48: the rollback diagnostic changed"
+    dump
+fi
+# The generic payload path substitutes before the binding decision.
+cat >"$tmp/generic.ct" <<'CT'
+enum Opt<T> { None(), Some(T v) }
+int main(void)
+{
+    Opt<String> a = Opt<String>.Some("x");
+    Opt<int> b = Opt<int>.Some(7);
+    return a.tag + b.tag;
+}
+CT
+ok_check "LANG-48: a generic payload binds after instantiation" "$tmp/generic.ct" --types
+if "$CT" "$tmp/generic.ct" -o "$tmp/generic.c" >"$tmp/o" 2>&1 \
+   && grep -q 'ct_str_lit_' "$tmp/generic.c"; then
+    ok
+else
+    bad "LANG-48: the generic literal payload did not bind"
+    dump
+fi
+
 # ---- the C enum does not move (E84-1) --------------------------------------
 if ! "$CT" "$root/test/ast/30_enum/prog.ct" -o "$tmp/enum.c" >"$tmp/o" 2>&1; then
     bad "the existing enum fixture no longer compiles"

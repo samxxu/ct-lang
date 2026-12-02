@@ -16,6 +16,7 @@
 import frontend::lex::Lexer;
 import backend::mem::Memory;
 import frontend::parse::ExprCore;
+import frontend::parse::ExprPure;
 import frontend::parse::ExprTypeText;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
@@ -160,6 +161,40 @@ impl ExprAdt for Expr {
                 "'%s.%s' takes %d argument%s, but %d given",
                 adts[adt].name, vname, nfields, nfields == 1 ? "" : "s", nargs),
                 self->sup->mem->path);
+        }
+        /* LANG-48 (D-020 §6.1 extension): an ADT payload is an owning binding
+           site, exactly like a declaration initialiser. A string literal
+           materialises as the compiler's immortal `String` handle and a
+           declared `as` conversion runs here as well. `CT_BINDING_CONVERSION=0`
+           keeps v1.0's bare expected/got behaviour, so the rollback switch
+           covers this site too. */
+        if (bind_conv_on()) {
+            int cprev = -1;
+            int cur = args;
+            k = 0;
+            while (cur > 0 && k < nfields) {
+                int nx = self->arena->nodes[cur].next;
+                const char *ft = adts[adt].variants[v].fields[k].type;
+                int aline = (self->arg_base + k < self->argcap)
+                            ? self->arg_line[self->arg_base + k] : tline;
+                int acol = (self->arg_base + k < self->argcap)
+                           ? self->arg_col[self->arg_base + k] : tcol;
+                if (!self->arg_is_closure(cur)) {
+                    int na;
+                    if (self->lit_coerce(ft, cur) != 0) return -1;
+                    na = self->binding_convert(cur, ft, aline, acol);
+                    if (na < 0) return -1;
+                    if (na != cur) {
+                        self->arena->nodes[na].next = nx;
+                        if (cprev < 0) args = na;
+                        else self->arena->nodes[cprev].next = na;
+                        cur = na;
+                    }
+                }
+                cprev = cur;
+                cur = nx;
+                k++;
+            }
         }
         k = 0;
         for (a = args; a > 0; a = self->arena->nodes[a].next, k++) {
