@@ -12,7 +12,6 @@
 import frontend::lex::Lexer;
 import frontend::module::MapTable::Call as Call;
 import frontend::module::MapTable;
-import backend::mem::Memory;
 import frontend::parse::ParseSupport;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;

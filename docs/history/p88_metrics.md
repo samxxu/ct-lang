@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105650 io_cap=2048
+     emitted_before=48223 emitted_after=105648 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -394,6 +394,10 @@
       两种发射臂，Module.h.ct 的 cycle_check 增窗口/出边截断报告，Memory.h.ct
       与 Stmt.h.ct 的 own 上限文案改为可操作；发射 C 105573 -> 105650 行
       （+77，仅编译器自身源码），Emitter.h.ct 仍 1611，切片清单仍为 76。)
+     (SH-128 FR-12 删除两个 parse 死 import 后复测：ExprTry.h.ct /
+      ExprTypeText.h.ct 不再 import backend::mem::Memory，发射 C 105650 ->
+      105648 行（-2，仅这两行 `#include "Memory.h"`；用户程序发射 C 逐字节
+      不变），Emitter.h.ct 仍 1611，切片清单仍为 76。)
 -->
 
 ## 1 切片清单
