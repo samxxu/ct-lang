@@ -62,8 +62,8 @@
     },
     {
       "id": "E-08",
-      "command": "grep -n \"状态漂移\\|PoC-5\\|PoC-9\" docs/reviews/2026-12-02-generic-tree-support-review.md",
-      "output": "46:**状态漂移（已验证）**：LANG-51 标注 `blocked-by LANG-28 的 B1/B3`，但 B1/B3 已由 LANG-29 交付并 verified。\n193:**PoC-5 导出泛型按值字段（失败）**\n219:**PoC-9 跨单元 `Pair<T>`（通过，作为对照组）**",
+      "command": "grep -n \"流程欠债（已验证）\\|PoC-5\\|PoC-9\" docs/reviews/2026-12-02-generic-tree-support-review.md",
+      "output": "48:**流程欠债（已验证）**：LANG-51 标注 `blocked-by LANG-28 的 B1/B3`，但 B1/B3 已由 LANG-29 交付并 verified。\n204:**PoC-5 导出泛型按值字段（失败）**\n230:**PoC-9 跨单元 `Pair<T>`（通过，作为对照组）**",
       "exit": 0,
       "reproduced": true
     },
@@ -83,8 +83,8 @@
     {"file": "lib/core/Vec.h.ct", "line": 59},
     {"file": "selfhost/ct-ast/backend/emit/EmitDecl.h.ct", "line": 1980},
     {"file": "selfhost/ct-ast/backend/emit/EmitDecl.h.ct", "line": 1867},
-    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 46},
-    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 193},
+    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 48},
+    {"file": "docs/reviews/2026-12-02-generic-tree-support-review.md", "line": 204},
     {"file": "issues/lang/lang-51-exported-header-generic-layout.md", "line": 11},
     {"file": "issues/lang/lang-29-adt-match-complete.md", "line": 10}
   ],

@@ -31,7 +31,7 @@ rc=1
 
 ## E2 — 锚点（含不利于己方）
 
-- 有利于 A：[评审报告:46](../../docs/reviews/2026-12-02-generic-tree-support-review.md)（状态漂移：B1/B3 已 `verified`，原阻塞失效）、[评审报告:193](../../docs/reviews/2026-12-02-generic-tree-support-review.md)（导出头 `struct Vec_String;` 后直接按值使用）。
+- 有利于 A：[评审报告:48](../../docs/reviews/2026-12-02-generic-tree-support-review.md)（流程欠债：B1/B3 已 `verified`，原阻塞失效）、[评审报告:204](../../docs/reviews/2026-12-02-generic-tree-support-review.md)（导出头 `struct Vec_String;` 后直接按值使用）。
 - 有利于 A：规范 [language-spec.md:2616](../../docs/language-spec.md)（“由模板所在单元发布到生成头”与消费方实例化矛盾）。
 - 有利于 A：代码 [selfhost/ct-ast/backend/emit/EmitDecl.h.ct:1980](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct)（`shell_owned_here` 用模板属主与当前单元判定归属）、[selfhost/ct-ast/backend/emit/EmitDecl.h.ct:1867](../../selfhost/ct-ast/backend/emit/EmitDecl.h.ct)（`inst_visible_in_unit` 按可达单元判可见）。
 - **不利于己方**：规范 [language-spec.md:2600](../../docs/language-spec.md) 明写“不支持跨单元实例共享”；[language-spec.md:2431](../../docs/language-spec.md) 说泛型函数实例 `static`、不跨单元可见；[language-spec.md:2671](../../docs/language-spec.md) 把 `Option` / `Result` 的“层头字段不完整、只留前向声明”写成常态。这些说明“跨单元退化”在现规范里是**已声明**的边界，不是纯实现遗漏。

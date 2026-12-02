@@ -20,7 +20,7 @@ $ grep -n "static.*不进入生成的头文件" docs/language-spec.md
 
 - 有利于 B：规范 [language-spec.md:2600](../../docs/language-spec.md)（明写不支持跨单元实例共享）；[language-spec.md:2431](../../docs/language-spec.md)（泛型函数实例 `static`、不跨单元可见）；[language-spec.md:2671](../../docs/language-spec.md)（`Option` / `Result` 层头字段不完整、只留前向声明）。
 - 有利于 B：核心库 [Vec.h.ct:59](../../lib/core/Vec.h.ct) / [Vec.h.ct:60](../../lib/core/Vec.h.ct)（`Vec` 是 `ct_buf *` 句柄）；句柄路径已长期工作。
-- **不利于己方**：`Pair<int>` 跨单元实测 `rc=0`（[评审报告:219](../../docs/reviews/2026-12-02-generic-tree-support-review.md)），说明用户泛型 struct 的值语义已在部分场景成立，“值语义从未承诺”并不完全成立。
+- **不利于己方**：`Pair<int>` 跨单元实测 `rc=0`（[评审报告:230](../../docs/reviews/2026-12-02-generic-tree-support-review.md)），说明用户泛型 struct 的值语义已在部分场景成立，“值语义从未承诺”并不完全成立。
 - **不利于己方**：LANG-29 已 `verified` 并交付 B1/B3（[LANG-29:10](../../issues/lang/lang-29-adt-match-complete.md)）；LANG-51 的旧阻塞已失效（[LANG-51:11](../../issues/lang/lang-51-exported-header-generic-layout.md)），不能用“能力未实现”为边界辩护。
 
 ## E3 — 可证伪预测
