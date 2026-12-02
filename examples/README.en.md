@@ -49,7 +49,7 @@ or vtable.
 | `09_callback` | Container callback conventions: tier ① a handwritten `(fn, env)` pair; tier ② a `=>` closure literal in `callback_tier2.ct` | tier ① none; tier ② ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
 | `73_trait_default` | Trait default methods: a default body calls an abstract method of the same trait; the body expands once per adopting struct, and an explicit impl method overrides the default slot | ct-ast | `check-ast.sh` (compile + run) + `check-warnings.sh` |
 | `74_dispatch_modes` | One job written three ways side by side: a function-pointer member (per instance, swappable at run time, indirect call) / a trait-less inherent impl (static dispatch, no vtable or vptr in the product) / a trait impl (vptr + vtable) | ct-ast | `check-ast.sh` (compile + run) + `check-warnings.sh` |
-| `wave1-demo` | Wave 1 packages (`hal` / `hal-posix` / `std`) used together | external ct-pkg index | **CI only** |
+| `wave1-demo` | Smallest built-in-core (`String`) example; formerly the Wave 1 external-package demo, now the external packages are gone | none | example (plain `ct build`) |
 
 ## Block-level cleanup
 
@@ -225,5 +225,5 @@ directory, and they are not gated file-by-file as `examples/*/*.ct`.
 - The near-phase layer of `test/run.sh`: `54`–`57` each keep their generation / build /
   assertion commands; `54` runs `--freestanding --alloc`, `55` runs `.m.ct` + shim, `56` reads
   the `--emit-model` JSON, `57` runs `check --types`.
-- `wave1-demo` depends on the external ct-pkg index, is not covered by the local gates and runs
-  only in CI.
+- `wave1-demo` uses only the built-in core layer (`String`); it needs no external package or
+  index and builds with a plain `ct build`.

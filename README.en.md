@@ -288,9 +288,10 @@ The table lists language and example docs; package, distribution and contributio
 - **Package manager and stdlib**: `ct get` pulls packages into the shared store (a directory under
   `$CT_HOME`) and writes a v2 `ct.lock` (for example `ct get ct/std`); `ct update` / `ct install` /
   `ct verify` validate the store and lock offline, and `ct migrate` moves v1 `vendor/` into the
-  store. The standard library is the ct-pkg package `std`; platform packages are `hal` / `hal-posix`
-  (the latter two need an explicit index). Package authors see
-  [package-guide](docs/package-guide.en.md); index format see [ct-pkg-index](docs/ct-pkg-index.en.md).
+  store. The standard library is the ct-pkg package `std`; external platform packages no longer
+  take part in this repository's examples or gates. Package authors see
+  [package-guide](docs/package-guide.en.md); index format see
+  [ct-pkg-index](docs/ct-pkg-index.en.md).
 - **Commands**: `ct compile` (single file → `.c`), `ct build` (multiple files → executable),
   `ct check` / `ct check --types` (no output), `ct pkg check` (validate a package directory),
   `ct index verify`, `ct -v` / `ct -h`. Exit code `0` on success and `1` on hard errors; diagnostics

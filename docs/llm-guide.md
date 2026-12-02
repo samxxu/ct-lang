@@ -2,7 +2,7 @@
 
 > 中文 · [English](llm-guide.en.md)
 >
-> 面向 LLM / 代理的入口。目标：写任何 Ct 代码前，先确认语言语法、标准库、平台包与索引里
+> 面向 LLM / 代理的入口。目标：写任何 Ct 代码前，先确认语言语法、标准库与索引里
 > 是否已有实现；**不要重写 std，不要复制包源码，不要把提案当现状**。
 > 适用版本：安装入口 ct-ast；实际版本以 `ct -v` 为准。
 
@@ -13,9 +13,8 @@
 1. **语言 / 语法 / 展开规则 / 明确不支持** → [language-spec](language-spec.md)；
 2. **容器 / 字符串 / 文件 / UTF-8 / 数字 / 数学 / 时间 / 网络 / 进程 / arena / test** →
    先查 [std-catalog](std-catalog.md)（`std` 包）；
-3. **硬件 / 平台** → 先查 `ct-pkg/hal` 与 `ct-pkg/hal-posix`（见 [ct-pkg](ct-pkg.md)）；
-4. **通用能力 / 第三方库** → 先查 [ct-pkg-index](ct-pkg-index.md) 与已发布包；
-5. **都没有** → 才实现；实现后可复用就按包发布，**不 vendored**。
+3. **通用能力 / 第三方库** → 先查 [ct-pkg-index](ct-pkg-index.md) 与已发布包；
+4. **都没有** → 才实现；实现后可复用就按包发布，**不 vendored**。
 
 ## 2. 硬规则（违反即错）
 
@@ -26,8 +25,7 @@
 | H3 | 别人的包用 `ct get <publisher>/<name>`（配 `--index` / `CT_INDEX`）；**不要复制源码进本仓**，也不要假设裸名能解析（裸名只查官方 pin 表） |
 | H4 | 包格式是 `ct.pkg` + `publisher` + `ns-root`；不要自造清单键或目录布局，见 [package-guide](package-guide.md) |
 | H5 | 索引当前是六字段纯文本（五字段旧行按行硬错）；**索引没有签名**，不要声称它「可信」或「已 pin」，见 [ct-pkg-index](ct-pkg-index.md) |
-| H6 | `hal` / `hal-posix` 的仓在 ct-pkg，但当前只有 `ct/std` 在内置 pin 表；`ct get ct/hal` 需要显式 `--index` / `CT_INDEX`（六字段行）或 URL，不要写成「无索引可用」 |
-| H7 | `proposals/` 下的文档是**提案**，不是现状；现状以 language-spec、std-catalog、package-guide、ct-pkg-index 为准 |
+| H6 | `proposals/` 下的文档是**提案**，不是现状；现状以 language-spec、std-catalog、package-guide、ct-pkg-index 为准 |
 
 ## 3. 需求 → 先查哪
 
@@ -40,7 +38,6 @@
 | 数字 / 浮点 / 数学 | `std::num`、`std::math` | 重写 `to_str` / `sqrt` 包装 |
 | 时间 / 定时器 / 网络 / 进程 / 环境变量 | `std::time`、`std::net`、`std::process`、`std::env` | 直接 `#include` 系统头再自己包一层 |
 | 测试断言 | `std::test` | 自带一套断言宏 |
-| 硬件 / 板级 / RTOS | `hal` / `hal-posix`（按 H6 安装） | 在应用层重造 HAL |
 
 ## 4. 最小命令
 
@@ -75,7 +72,7 @@ ct install                           # 打印带 -I / cflags / ldflags 的构建
 | [idioms](idioms.md) | 惯用优先级与选型（所有权分层、String/Str、切片、ref/out、ADT、遍历、泄漏）；附录 briefing 带 spec 节号 |
 | [language-spec](language-spec.md) | 语法、展开、容量、明确不支持 |
 | [std-catalog](std-catalog.md) | `std` 16 个模块的用途、入口 import、API 在哪 |
-| [ct-pkg](ct-pkg.md) | 编译器 / std / 平台包 / 索引四个角色 |
+| [ct-pkg](ct-pkg.md) | 编译器 / std / 索引三个角色 |
 | [ct-pkg-index](ct-pkg-index.md) | 索引字段、信任边界、发布入口 |
 | [package-guide](package-guide.md) | 包作者：清单键、`ns-root`、`ct install` |
 | [tutorial](tutorial.md) | 从安装到多文件、内存与 `map` 的入门 |

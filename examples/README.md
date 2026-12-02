@@ -42,7 +42,7 @@ std 侧 API 尚未落地，不进编译与运行门禁）。按能力分组：**
 | `09_callback` | 容器回调约定：档① 手写 `(fn, env)` 对；档② `=>` 闭包字面量在 `callback_tier2.ct` | 档① 无；档② ct-ast | `test/run.sh` + `check-ast.sh` + `check-warnings.sh` |
 | `73_trait_default` | trait 默认方法：默认体调用同 trait 的抽象方法；默认体按采纳 struct 各展开一份，impl 显式方法覆盖默认槽 | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
 | `74_dispatch_modes` | 同一功能三种写法并排：函数指针成员（每实例可换、间接调用）/ 无 trait 的固有 impl（静态派发，产物无 vtable/vptr）/ trait impl（vptr + vtable） | ct-ast | `check-ast.sh`（compile + 运行）+ `check-warnings.sh` |
-| `wave1-demo` | Wave 1 包（`hal` / `hal-posix` / `std`）合用 | 外部 ct-pkg 索引 | **仅 CI** |
+| `wave1-demo` | 内置核心层（`String`）的最小示例；原名 Wave 1 外部包演示，外部包已移出本仓 | 无 | 示例（可直接 `ct build`） |
 
 ## 块级清理
 
@@ -206,4 +206,4 @@ near-phase 层驱动，不放宽任何默认构建路径。
 - `test/run.sh` 的 near-phase 层：`54`–`57` 各自保留生成 / 构建 / 断言命令；
   `54` 走 `--freestanding --alloc`，`55` 走 `.m.ct` + shim，`56` 读 `--emit-model` JSON，
   `57` 跑 `check --types`。
-- `wave1-demo` 依赖外部的 ct-pkg 索引，本地门禁不覆盖，只在 CI 里跑。
+- `wave1-demo` 只用内置核心层（`String`），不依赖外部包或索引，可直接 `ct build`。

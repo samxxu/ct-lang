@@ -6,7 +6,7 @@
 > the Chinese text wins.
 >
 > The entry point for LLMs / agents. Goal: before writing any Ct code, first confirm whether
-> the language syntax, the standard library, the platform packages and the index already
+> the language syntax, the standard library and the index already
 > contain an implementation; **do not rewrite std, do not copy package sources, and do not
 > mistake a proposal for the current state**.
 > Applies to: the install line ct-ast; for the actual version run `ct -v`.
@@ -18,11 +18,9 @@ Check in this order; do not jump to the next step while the previous one still a
 1. **Language / syntax / expansion rules / explicit non-goals** → [language-spec](language-spec.en.md);
 2. **Containers / strings / files / UTF-8 / numbers / math / time / network / process / arena / test** →
    check [std-catalog](std-catalog.en.md) first (the `std` package);
-3. **Hardware / platform** → check `ct-pkg/hal` and `ct-pkg/hal-posix` first (see
-   [ct-pkg](ct-pkg.en.md));
-4. **General capabilities / third-party libraries** → check
+3. **General capabilities / third-party libraries** → check
    [ct-pkg-index](ct-pkg-index.en.md) and the published packages first;
-5. **None of the above** → only then implement it; if it is reusable, publish it as a package —
+4. **None of the above** → only then implement it; if it is reusable, publish it as a package —
    **do not vendor it**.
 
 ## 2. Hard rules (violating one is an error)
@@ -34,8 +32,7 @@ Check in this order; do not jump to the next step while the previous one still a
 | H3 | Someone else's package is fetched with `ct get <publisher>/<name>` (plus `--index` / `CT_INDEX`); **do not copy sources into this repository**, and do not assume a bare name resolves (a bare name only looks in the official pin table) |
 | H4 | The package format is `ct.pkg` + `publisher` + `ns-root`; do not invent manifest keys or a directory layout — see [package-guide](package-guide.en.md) |
 | H5 | The index is currently six-field plain text (an old five-field line is a per-line hard error); **the index has no signature**, so do not claim it is "trustworthy" or "pinned" — see [ct-pkg-index](ct-pkg-index.en.md) |
-| H6 | The `hal` / `hal-posix` repositories live in ct-pkg, but currently only `ct/std` is in the built-in pin table; `ct get ct/hal` needs an explicit `--index` / `CT_INDEX` (six-field lines) or a URL — do not write "no index available" |
-| H7 | Documents under `proposals/` are **proposals**, not the current state; the current state is governed by language-spec, std-catalog, package-guide and ct-pkg-index |
+| H6 | Documents under `proposals/` are **proposals**, not the current state; the current state is governed by language-spec, std-catalog, package-guide and ct-pkg-index |
 
 ## 3. Requirement → what to check first
 
@@ -48,7 +45,6 @@ Check in this order; do not jump to the next step while the previous one still a
 | Numbers / floats / math | `std::num`, `std::math` | rewrite `to_str` / `sqrt` wrappers |
 | Time / timers / network / process / environment variables | `std::time`, `std::net`, `std::process`, `std::env` | `#include` system headers and wrap them yourself |
 | Test assertions | `std::test` | bring your own assertion macro set |
-| Hardware / boards / RTOS | `hal` / `hal-posix` (install per H6) | rebuild a HAL at the application layer |
 
 ## 4. Minimal commands
 
@@ -87,7 +83,7 @@ not copy it.
 | [idioms](idioms.en.md) | Idiom priorities and choices (ownership layers, String/Str, slices, ref/out, ADT, iteration, leaks); the briefing appendix carries spec section numbers |
 | [language-spec](language-spec.en.md) | Syntax, expansion, capacity, explicit non-goals |
 | [std-catalog](std-catalog.en.md) | The purpose of the 16 `std` modules, the entry `import`, where the API lives |
-| [ct-pkg](ct-pkg.en.md) | The four roles: compiler / std / platform packages / index |
+| [ct-pkg](ct-pkg.en.md) | The three roles: compiler / std / index |
 | [ct-pkg-index](ct-pkg-index.en.md) | Index fields, trust boundary, publish entry |
 | [package-guide](package-guide.en.md) | For package authors: manifest keys, `ns-root`, `ct install` |
 | [tutorial](tutorial.en.md) | From installation to multiple files, memory and `map` |

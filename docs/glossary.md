@@ -254,8 +254,6 @@
 | 单元树根（ns-root） | unit-tree root (ns-root) | `ct.pkg` 的必填键 | S1 起必填：相对包根、不含 `..`、目录必须存在；`ct pkg check` 校验，`ct.lock` 自动补 `-I`。不再是「目标形态」 |
 | 命名空间前缀键（`namespace`） | namespace prefix key | `ct.pkg` 的现状键 | 编译器实际读取的键：命中 import 首段时**剥掉**该段再在 `-I` 根下找文件；与 `ns-root`（给根目录**加**前缀）语义相反。未写入包作者指南，易被误当成 ns-root（[PKG-3](../issues/packages/pkg-3-unknown-keys-silently-ignored.md)） |
 | 最小版本选择（MVS） | minimal version selection (MVS) | `ct get` | 每个依赖取满足所有范围的最低版本；无 tag 的 git 源回退默认分支 HEAD（D23） |
-| 契约包（contract package） | contract package | `ct-pkg/hal` | 只有 `pub trait` 声明的纯 `.h.ct` 包（`Uart` / `Gpio` / `Clock` / `Log`），不含实现；平台包按它提供实现（Phase 18.3，`hal 0.1.0`） |
-| 平台包（platform package） | platform package | `ct-pkg/hal-posix` | binding 形式（`#include` 直通 + 镜像 trait/struct + 全局实例 + `map`）实现契约包；一份源码覆盖 macOS / Linux，`ct.pkg` 带 `cflags = -D_POSIX_C_SOURCE=200809L`（glibc 在 `-std=c99` 下隐藏 POSIX 声明；生成头先于源码 PP 行输出，故只能走 cc 命令行）。一个 `posix_hal` 实例可装箱成四个 trait（Phase 18.4） |
 | C 映射包（C-mapping package） | C-mapping package | `ct-pkg/std` | `.m.ct` + 同名 `.shim.h` 零成本映射到 libc（`std::str` / `std::io` / `std::fs` / `std::utf8` / `std::num` / `std::math` … 16 个模块）：调用点展开为普通 C 调用，无 wrapper / `_iface` / vtable；容器不在包里（`Vec` / `Map` 是内置层），`ldflags = -lm` 由 `ct install` 拼进命令 |
 | 索引仓库（index repository） | index repository | `ct-pkg/index` | 托管六字段纯文本 `index`（`name version publisher url tag sha256:<hex>`）；五字段旧行（无 `publisher`）按行硬错（D-014 第 5 条）、不能落 store。生成器、`tools/package.sh` 与 CI 都在索引仓；索引**无签名**，见 [ct-pkg-index](ct-pkg-index.md) |
 

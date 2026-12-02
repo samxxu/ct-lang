@@ -1,4 +1,4 @@
-# ct-pkg 生态：四个角色与边界
+# ct-pkg 生态：三个角色与边界
 
 > 中文 · [English](ct-pkg.en.md)
 >
@@ -6,14 +6,15 @@
 > [package-guide](package-guide.md)，索引字段见 [ct-pkg-index](ct-pkg-index.md)。
 > 核对基线：`ct` 0.77.1（2026-11-20）。
 
-## 1. 四个角色
+## 1. 三个角色
 
 | 角色 | 归属 | 提供什么 | 消费/发布入口 |
 | --- | --- | --- | --- |
 | 编译器 | 本仓 `ct-lang` | `ct` / `ctc` 二进制、语言语义、包解析与 `ct get` | `ct`；源码在 `selfhost/ct-ast/**` |
 | 标准库 | `ct-pkg/std`（规范名 `ct/std`） | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | 消费 `ct get ct/std`；目录见 [std-catalog](std-catalog.md) |
-| 平台包 | `ct-pkg/hal`（契约）、`ct-pkg/hal-posix`（平台实现） | 硬件抽象与 POSIX 平台能力 | 仓在 ct-pkg；**当前只有 `ct/std` 进内置 pin 表** |
 | 索引 / 发布 | `ct-pkg/index` | 纯文本索引、`tools/package.sh`、索引生成与 CI | 发布端脚本 + CI；**不在 `ct` 二进制里** |
+
+本仓不再涉及外部平台包：示例与门禁只用内置层与 `std`。
 
 ## 2. 本仓不内置 `std`
 
@@ -41,15 +42,12 @@
 
 - **官方 pin 表只有 `ct/std`**（`std 0.20.0`，url / tag / sha256 编译进 `ct`）：
   `ct get ct/std` 与 `ct get std` 都是无索引可用的官方路径。
-- **`ct/hal` 目前不在 pin 表**：仓库在 `ct-pkg/hal`，但官方索引行仍是五字段旧行（无 `publisher`）。
-  按契约 v1（[D-014](decisions/D-014.md) 第 5 条），请求命中五字段行**按行硬错**；要用它必须给
-  六字段索引行（`--index` / `CT_INDEX`）或显式 URL，直到包仓补 `publisher = ct` 并刷新索引。
 - 第三方包必须写 `<publisher>/<name>`；裸名只解析官方包，不查索引。
 - 索引当前没有签名；pin 表只对官方包提供强校验，第三方索引只是便利，见 [ct-pkg-index](ct-pkg-index.md)。
 
 ## 5. 不做什么
 
-- 不把 `std` 或 `hal` 源码复制进本仓；
+- 不把 `std` 源码复制进本仓；
 - 不把发布脚本、token、索引维护逻辑写进 `ct`；
 - 不默认联网、不自动 clone 索引；
 - 不把 `proposals/` 里的索引/发布提案当现状（提案归目标仓受理）。

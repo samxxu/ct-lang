@@ -1,4 +1,4 @@
-# The ct-pkg ecosystem: four roles and their boundaries
+# The ct-pkg ecosystem: three roles and their boundaries
 
 > English · [中文](ct-pkg.md)
 
@@ -11,14 +11,16 @@
 > [ct-pkg-index](ct-pkg-index.en.md).
 > Checked against: `ct` 0.77.1 (2026-11-20).
 
-## 1. Four roles
+## 1. Three roles
 
 | Role | Owner | Provides | Consume/publish entry |
 | --- | --- | --- | --- |
 | Compiler | This repository, `ct-lang` | The `ct` / `ctc` binaries, language semantics, package resolution and `ct get` | `ct`; sources in `selfhost/ct-ast/**` |
 | Standard library | `ct-pkg/std` (canonical name `ct/std`) | `std::str` / `fs` / `io` / `utf8` / `num` / `math` / `search` / `arena` / `test` / `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` | Consume with `ct get ct/std`; the catalogue is [std-catalog](std-catalog.en.md) |
-| Platform packages | `ct-pkg/hal` (contract), `ct-pkg/hal-posix` (platform implementation) | Hardware abstraction and POSIX platform capabilities | The repositories live in ct-pkg; **currently only `ct/std` is in the built-in pin table** |
 | Index / publishing | `ct-pkg/index` | The plain-text index, `tools/package.sh`, index generation and CI | Publishing scripts + CI; **not inside the `ct` binary** |
+
+This repository no longer involves external platform packages: examples and gates use only the
+built-in layer and `std`.
 
 ## 2. This repository does not embed `std`
 
@@ -50,11 +52,6 @@ that wording was superseded by the B′ finalisation of v0-PH-77 / D-010.
 
 - **The official pin table holds only `ct/std`** (`std 0.20.0`, with url / tag / sha256 compiled
   into `ct`): both `ct get ct/std` and `ct get std` are official paths usable without an index.
-- **`ct/hal` is not in the pin table yet**: the repository is at `ct-pkg/hal`, but the official
-  index line is still an old five-field line (no `publisher`). Under contract v1 (item 5 of
-  [D-014（中文）](decisions/D-014.md)), a request that hits a five-field line is a **per-line
-  hard error**; to use it you must supply a six-field index line (`--index` / `CT_INDEX`) or an
-  explicit URL, until the package repository adds `publisher = ct` and refreshes the index.
 - A third-party package must be written `<publisher>/<name>`; a bare name resolves only
   official packages and does not query the index.
 - The index currently has no signature; the pin table provides strong checking only for
@@ -63,7 +60,7 @@ that wording was superseded by the B′ finalisation of v0-PH-77 / D-010.
 
 ## 5. What we do not do
 
-- Do not copy `std` or `hal` sources into this repository;
+- Do not copy `std` sources into this repository;
 - Do not put publishing scripts, tokens or index-maintenance logic into `ct`;
 - Do not go online by default and do not clone the index automatically;
 - Do not treat the index / publishing proposals under `proposals/` as the current state (a

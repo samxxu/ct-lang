@@ -266,8 +266,8 @@ int status = "https://api.example.com/users"
 
 - **包管理与标准库**：`ct get` 把包拉进共享 store（`$CT_HOME` 下的目录）并写 v2 `ct.lock`（如
   `ct get ct/std`）；`ct update` / `ct install` / `ct verify` 离线校验 store 与 lock，`ct migrate`
-  把 v1 `vendor/` 迁入 store。标准库是 ct-pkg 包 `std`，平台包是 `hal` / `hal-posix`（后两者
-  需显式索引）。包作者见 [package-guide](docs/package-guide.md)，索引形态见
+  把 v1 `vendor/` 迁入 store。标准库是 ct-pkg 包 `std`；外部平台包
+  不再参与本仓的示例与门禁。包作者见 [package-guide](docs/package-guide.md)，索引形态见
   [ct-pkg-index](docs/ct-pkg-index.md)。
 - **命令**：`ct compile`（单文件 → `.c`）、`ct build`（多文件 → 可执行文件）、`ct check` /
   `ct check --types`（不写产物）、`ct pkg check`（校验包目录）、`ct index verify`、`ct -v` / `ct -h`。
