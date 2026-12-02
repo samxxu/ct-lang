@@ -289,6 +289,8 @@ static const char * ct_norm_type_text(const char *);
 static const char * ct_base_type_text(const char *);
 static int ct_adt_owns(struct frontend_module_Module *, int, int);
 static int ct_adt_own_kind(struct frontend_module_Module *, const char *, int);
+static const char * ct_spell_life_prefix(struct frontend_module_Module *, const char *);
+static int ct_spell_container_release(const char *);
 static int ct_elem_plain_owner(struct frontend_module_Module *, const char *);
 static int ct_inst_elem_foreign(struct frontend_module_Module *, int);
 static int ct_inst_touched(struct frontend_module_Module *, int, int);
@@ -3938,6 +3940,37 @@ static int ct_adt_owns(struct frontend_module_Module * self, int adi, int depth)
     }
     return 0;
 }
+static const char * ct_spell_life_prefix(struct frontend_module_Module * self, const char * type) {
+    const char * base;
+    int k;
+    int ai;
+    int n;
+    struct frontend_sym_Adt * adts;
+    if ((((!type) || (!type[0])) || strchr(type, '*'))) {
+        return 0;
+    }
+    k = frontend_sym_ct_is_string_value_type(type);
+    if (k) {
+        return ((k == 2) ? "U16String" : "String");
+    }
+    base = ct_base_type_text(ct_norm_type_text(type));
+    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || backend_emit_inst_is_builtin_Box(base)))) {
+        return base;
+    }
+    ai = frontend_sym_ct_adt_from_type(type);
+    if (((ai < 0) || (!ct_adt_owns(self, ai, 0)))) {
+        return 0;
+    }
+    adts = frontend_sym_ct_adts((&n));
+    if (((!adts) || (ai >= n))) {
+        return 0;
+    }
+    return adts[ai].full;
+}
+static int ct_spell_container_release(const char * type) {
+    const char * base = ct_base_type_text(ct_norm_type_text(type));
+    return (base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)));
+}
 static int ct_elem_plain_owner(struct frontend_module_Module * self, const char * ctype) {
     const char * base;
     int si;
@@ -4159,6 +4192,9 @@ static int ct_shell_plan_add_glue(struct frontend_module_Module * self, int unit
         int nadts;
         struct frontend_sym_Adt * adts = frontend_sym_ct_adts((&nadts));
         for (adi = 0; (adts && (adi < nadts)); adi++) {
+            int defrow;
+            int v;
+            int f;
             if (((unit >= 0) && (adts[adi].owner != unit))) {
                 continue;
             }
@@ -4170,6 +4206,33 @@ static int ct_shell_plan_add_glue(struct frontend_module_Module * self, int unit
             }
             if (backend_lir_lmod_plan_shell_add_stage(LPS_ADTLIFE, unit, adi, 0, 0, 0) != 0) {
                 return 1;
+            }
+            defrow = backend_lir_lmod_spell_add(LSP_ADTDEF, unit, adi, (-1), (((unit >= 0) && adts[adi].is_pub) ? 0 : 1), 0, adts[adi].full, 0, 0);
+            if (defrow < 0) {
+                return 1;
+            }
+            for (v = 0; v < adts[adi].nvariants; v++) {
+                int varrow = (-1);
+                for (f = 0; f < adts[adi].variants[v].nfields; f++) {
+                    const char * ft = adts[adi].variants[v].fields[f].type;
+                    const char * pfx;
+                    if ((!ct_adt_own_kind(self, ft, 0))) {
+                        continue;
+                    }
+                    if (varrow < 0) {
+                        varrow = backend_lir_lmod_spell_add(LSP_ADTVAR, unit, adi, defrow, v, 0, adts[adi].variants[v].cname, 0, 0);
+                        if (varrow < 0) {
+                            return 1;
+                        }
+                    }
+                    pfx = ct_spell_life_prefix(self, ft);
+                    if ((!pfx)) {
+                        continue;
+                    }
+                    if (backend_lir_lmod_spell_add(LSP_ADTFIELD, unit, adi, varrow, f, ct_spell_container_release(ft), adts[adi].variants[v].fields[f].name, pfx, 0) < 0) {
+                        return 1;
+                    }
+                }
             }
         }
     }

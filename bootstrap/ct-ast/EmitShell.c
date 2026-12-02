@@ -58,6 +58,10 @@
 #define LINC_C_POST     2
 #define LINC_H_PRE      3
 #define LINC_H_POST     4
+#define LSP_ADTDEF   3
+#define LSP_ADTVAR   4
+#define LSP_ADTFIELD 5
+#define LSP_MAPPL    6
 #define N_ENUM 45
 #define N_FUNC 3
 #define N_GLOBAL 22
@@ -227,8 +231,6 @@ extern void U16String_Drop_drop(void *self);
 int backend_emit_Box_emit_copy_at(struct backend_emit_Emitter *, const char *, const char *, const char *, int);
 int backend_emit_Box_emit_release_at(struct backend_emit_Emitter *, const char *, const char *, int);
 int backend_emit_Box_type_owns(struct backend_emit_Emitter *, const char *, int);
-int backend_emit_adt_emit_variant_life(struct backend_emit_Emitter *, int, int, int);
-int backend_emit_adt_own_kind_variant(struct backend_emit_Emitter *, int, int);
 int backend_emit_elem_field_owns(struct backend_emit_Emitter *, const char *);
 int backend_emit_elem_has_life(struct backend_emit_Emitter *, const char *);
 int backend_emit_elem_has_protocol(struct backend_emit_Emitter *, const char *);
@@ -545,69 +547,6 @@ int backend_emit_Box_type_owns(struct backend_emit_Emitter * self, const char * 
     }
     return 0;
 }
-int backend_emit_adt_emit_variant_life(struct backend_emit_Emitter * self, int adi, int v, int retain) {
-    int f;
-    int n;
-    struct frontend_sym_Adt * adts;
-    char * lv = 0;
-    int lcap = 0;
-    adts = frontend_sym_ct_adts((&n));
-    if ((((((!adts) || (adi < 0)) || (adi >= n)) || (v < 0)) || (v >= adts[adi].nvariants))) {
-        return 0;
-    }
-    if (tool_sh_ct_text_init((&lv), (&lcap), 64) != 0) {
-        return (-1);
-    }
-    for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-        const char * ft = adts[adi].variants[v].fields[f].type;
-        const char * base;
-        const char * pfx;
-        if ((!backend_emit_adt_own_kind(self, ft, 0))) {
-            continue;
-        }
-        pfx = backend_emit_sb_life_prefix_text(self, ft);
-        if ((!pfx)) {
-            continue;
-        }
-        base = backend_emit_adt_base_type_text(self, ft);
-        if ((!base)) {
-            tool_sh_ct_text_free((&lv), (&lcap));
-            return (-1);
-        }
-        if (((tool_sh_ct_text_reset((&lv), (&lcap), 64) != 0) || (tool_sh_ct_text_printf((&lv), (&lcap), "self->u.%s.%s", adts[adi].variants[v].cname, adts[adi].variants[v].fields[f].name) != 0))) {
-            tool_sh_ct_text_free((&lv), (&lcap));
-            return (-1);
-        }
-        if (retain) {
-            fprintf(self->out, "        %s = %s_retain(&%s);\n", lv, pfx, lv);
-        }
-        else {
-            if (((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0))) {
-                fprintf(self->out, "        if ((%s).h != 0) (void)%s_release(&%s);\n", lv, pfx, lv);
-            }
-            else {
-                fprintf(self->out, "        %s_release(&%s);\n", pfx, lv);
-            }
-        }
-    }
-    tool_sh_ct_text_free((&lv), (&lcap));
-    return 0;
-}
-int backend_emit_adt_own_kind_variant(struct backend_emit_Emitter * self, int adi, int v) {
-    int f;
-    int n;
-    struct frontend_sym_Adt * adts;
-    adts = frontend_sym_ct_adts((&n));
-    if ((((((!adts) || (adi < 0)) || (adi >= n)) || (v < 0)) || (v >= adts[adi].nvariants))) {
-        return 0;
-    }
-    for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-        if (backend_emit_adt_own_kind(self, adts[adi].variants[v].fields[f].type, 0)) {
-            return 1;
-        }
-    }
-    return 0;
-}
 int backend_emit_elem_type_owns(struct backend_emit_Emitter * self, const char * ctype, int depth) {
     const char * base;
     int si;
@@ -914,61 +853,61 @@ int backend_emit_emit_Box_protos(struct backend_emit_Emitter * self, int u) {
     return 0;
 }
 int backend_emit_emit_adt_life_defs(struct backend_emit_Emitter * self, int u) {
-    int i;
-    int n;
-    int v;
-    int d;
-    int nr;
+    int nr = backend_lir_lmod_spell_count();
     int r;
-    struct frontend_sym_Adt * adts;
-    adts = frontend_sym_ct_adts((&n));
-    if ((!adts)) {
-        return 0;
-    }
-    nr = backend_lir_lmod_plan_row_count();
+    int j;
+    int f;
     for (r = 0; r < nr; r++) {
-        if (backend_lir_lmod_plan_row_kind(r) != LPS_ADTLIFE) {
+        struct backend_lir_LSpellRow * d = backend_lir_lmod_spell_row(r);
+        if ((((!d) || (d->kind != LSP_ADTDEF)) || (d->unit != u))) {
             continue;
         }
-        if (backend_lir_lmod_plan_row_unit(r) != u) {
-            continue;
-        }
-        i = backend_lir_lmod_plan_row_node(r);
-        if (((i < 0) || (i >= n))) {
-            continue;
-        }
-        d = (((u >= 0) && adts[i].is_pub) ? 0 : 1);
-        if (d) {
-            fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self)\n{\n", adts[i].full, adts[i].full, adts[i].full);
+        if (d->a) {
+            fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self)\n{\n", d->t1, d->t1, d->t1);
         }
         else {
-            fprintf(self->out, "struct %s %s_retain(struct %s *self)\n{\n", adts[i].full, adts[i].full, adts[i].full);
+            fprintf(self->out, "struct %s %s_retain(struct %s *self)\n{\n", d->t1, d->t1, d->t1);
         }
-        for (v = 0; v < adts[i].nvariants; v++) {
-            if ((!backend_emit_adt_own_kind_variant(self, i, v))) {
+        for (j = 0; j < nr; j++) {
+            struct backend_lir_LSpellRow * vr = backend_lir_lmod_spell_row(j);
+            if ((((!vr) || (vr->kind != LSP_ADTVAR)) || (vr->parent != r))) {
                 continue;
             }
-            fprintf(self->out, "    if (self->tag == %d) {\n", v);
-            if (backend_emit_adt_emit_variant_life(self, i, v, 1) != 0) {
-                return (-1);
+            fprintf(self->out, "    if (self->tag == %d) {\n", vr->a);
+            for (f = 0; f < nr; f++) {
+                struct backend_lir_LSpellRow * fr = backend_lir_lmod_spell_row(f);
+                if ((((!fr) || (fr->kind != LSP_ADTFIELD)) || (fr->parent != j))) {
+                    continue;
+                }
+                fprintf(self->out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n", vr->t1, fr->t1, fr->t2, vr->t1, fr->t1);
             }
             fputs("    }\n", self->out);
         }
         fputs("    return *self;\n}\n\n", self->out);
-        if (d) {
-            fprintf(self->out, "static __attribute__((unused)) void %s_release(struct %s *self)\n{\n", adts[i].full, adts[i].full);
+        if (d->a) {
+            fprintf(self->out, "static __attribute__((unused)) void %s_release(struct %s *self)\n{\n", d->t1, d->t1);
         }
         else {
-            fprintf(self->out, "void %s_release(struct %s *self)\n{\n", adts[i].full, adts[i].full);
+            fprintf(self->out, "void %s_release(struct %s *self)\n{\n", d->t1, d->t1);
         }
         fputs("    if (self == 0) return;\n", self->out);
-        for (v = 0; v < adts[i].nvariants; v++) {
-            if ((!backend_emit_adt_own_kind_variant(self, i, v))) {
+        for (j = 0; j < nr; j++) {
+            struct backend_lir_LSpellRow * vr = backend_lir_lmod_spell_row(j);
+            if ((((!vr) || (vr->kind != LSP_ADTVAR)) || (vr->parent != r))) {
                 continue;
             }
-            fprintf(self->out, "    if (self->tag == %d) {\n", v);
-            if (backend_emit_adt_emit_variant_life(self, i, v, 0) != 0) {
-                return (-1);
+            fprintf(self->out, "    if (self->tag == %d) {\n", vr->a);
+            for (f = 0; f < nr; f++) {
+                struct backend_lir_LSpellRow * fr = backend_lir_lmod_spell_row(f);
+                if ((((!fr) || (fr->kind != LSP_ADTFIELD)) || (fr->parent != j))) {
+                    continue;
+                }
+                if (fr->b) {
+                    fprintf(self->out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n", vr->t1, fr->t1, fr->t2, vr->t1, fr->t1);
+                }
+                else {
+                    fprintf(self->out, "        %s_release(&self->u.%s.%s);\n", fr->t2, vr->t1, fr->t1);
+                }
             }
             fputs("    }\n", self->out);
         }
