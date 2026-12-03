@@ -1175,7 +1175,7 @@ impl EmitExpr for Emitter {
        temporary the enclosing expression reads, then the caller's releases. */
     int emit_argtemp_stmts(int n, int ind)
     {
-        int i, save_bypass, save_raw;
+        int i, save_bypass, save_raw, discard;
         const char *ret, *rt;
 
         ret = "";
@@ -1185,6 +1185,11 @@ impl EmitExpr for Emitter {
                 if (!ret) ret = "";
                 break;
             }
+        /* F3b: the call is an expression statement, so its result is
+           discarded; binding it to `_ct_tmpN` would leave an unused variable
+           (-Wunused-variable in the generated C). The caller marks the root
+           with sflags bit 64. */
+        discard = (self->arena->nodes[n].sflags & 64) != 0;
         for (i = 0; i < self->arena->nargtemp; i++) {
             if (self->arena->argtemp[i].call != n) continue;
             self->emit_indent(ind);
@@ -1200,7 +1205,7 @@ impl EmitExpr for Emitter {
             const char *retsub = emit_gsub_type_text(self, ret);
             if (retsub) rt = retsub;
         }
-        if (ret[0] && strcmp(ret, "void") != 0)
+        if (!discard && ret[0] && strcmp(ret, "void") != 0)
             fprintf(self->out, "%s %s = ", rt, self->arena->nodes[n].text3);
         save_bypass = g_oc_bypass_node;
         save_raw = self->raw_call;
@@ -1229,10 +1234,10 @@ impl EmitExpr for Emitter {
                 fprintf(self->out, "%s_release(&%s);\n",
                         ct_export_name(pfx), name);
         }
-        /* A void call has no value to read back. The marker is non-empty so a
-           later expression context prints a harmless no-op instead of
-           re-emitting the call. */
-        if (!(ret[0] && strcmp(ret, "void") != 0))
+        /* A void call (or a discarded statement result) has no value to read
+           back. The marker is non-empty so a later expression context prints
+           a harmless no-op instead of re-emitting the call. */
+        if (discard || !(ret[0] && strcmp(ret, "void") != 0))
             self->arena->nodes[n].text3 =
                 runtime::text::ct_intern("(void)0");
         return 0;
@@ -4024,6 +4029,16 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
         sh = sb_assign(self, n, ind);
         if (sh < 0) return -1;
         if (sh > 0) return 0;
+    }
+    /* F3b: a root call with owning-argument temporaries is a statement whose
+       result is discarded; mark it so the argtemp emitter does not bind (and
+       warn about) an unused result temporary. */
+    if (nk == N_EXPR && self->arena->nodes[n].a >= 0) {
+        int rn = self->arena->nodes[n].a;
+        if ((self->arena->nodes[rn].kind == N_CALL
+             || self->arena->nodes[rn].kind == N_MCALL)
+            && self->argtemp_index(rn) >= 0)
+            self->arena->nodes[rn].sflags |= 64;
     }
     if (em_hoist_matches(self, self->arena->nodes[n].a, ind) != 0) return -1;
     if (self->hoist_rvalue(n) != 0) return -1;
