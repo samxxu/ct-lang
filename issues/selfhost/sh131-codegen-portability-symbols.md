@@ -112,3 +112,51 @@ check-codegen-quality: OK (15 corpus, clang 21.0.0)
   `check-docs` 全绿；golden、`test/probes/p85_corpus_sha.tsv`、
   `test/codegen-baseline.tsv` 与 `bootstrap/` 由新发射器重生成。
 - 版本保持 `1.2.5`。
+
+## 5 O2 处置（DEV，2026-12-04）
+
+REV 在 v1.2.6 复核发现：正常特性的 `.format()` 与 owning 实参临时仍发
+GNU 语句表达式 `({ ... })`，`cc -std=c99 -pedantic-errors` 失败。涉及
+`EmitExpr.h.ct` 的 `emit_format` / `emit_argtemp`（AST 路径）及其
+语句头提升（`EmitHoist`）。
+
+修复：新增 `hoist_stmt_scan` 按 post-order 收集一个语句内的
+`.format()` / owning 实参临时动作，`emit_hoists` 在语句头逐条发射；
+`emit_format_stmts` 展开为 `struct String t = ct_str_alloc(...);` +
+逐条 `ct_str_append*`；`emit_argtemp_stmts` 展开为实参临时声明、调用结果
+临时、调用后的 release。覆盖声明 / 返回 / 实参三条实际路径；嵌套动作
+（format 在 argtemp 实参内、argtemp 在 argtemp 内）按依赖先声明。
+条件类表达式（`&&` / `||` / `?:` / 循环条件）不提升，保持原表达式形态，
+不改求值次数与语义。接收者位置的 format 提升复用同一套语句。
+
+红证：`45dd71d5e test(emit): SH-131 O2 红`（baseline `3ebb54131`）：
+
+```console
+$ sh test/ast/sh131_portability.sh <seed-ct>
+FAIL fmt/argtemp statement expression --ir=off
+FAIL fmt/argtemp c99-pedantic --ir=off: ... use of GNU statement expression extension
+FAIL fmt/argtemp run --ir=off
+FAIL fmt/argtemp statement expression --ir=on
+FAIL fmt/argtemp c99-pedantic --ir=on
+FAIL fmt/argtemp run --ir=on
+sh131-portability: 20 passed, 6 failed   # exit 1
+```
+
+绿证（`76847bc0f fix(emit): SH-131 O2 format/owning 实参临时展开为 C99 语句`）：
+
+```console
+$ sh test/ast/sh131_portability.sh <ct-ast>
+sh131-portability: 26 passed, 0 failed
+$ bash selfhost/check-ast.sh
+== summary: 1835 passed, 0 failed, 6 skipped ==
+$ bash selfhost/check-warnings.sh
+check-warnings: 710 ok, 0 failed
+$ bash selfhost/check-goldens-ast.sh <ct-ast>
+check-goldens-ast: 25/25；check-emit-goldens: 4/4
+$ bash selfhost/check-seed.sh
+check-seed: OK (two rebuild rounds, hand-edit negative red)
+```
+
+夹具同时断言 `--ir=off` / `--ir=on` 逐字节一致；派生基线
+`test/modules/p39_lib/baseline.sha` 与 `docs/history/p88_metrics.md`
+的 `emitted_after`（124657 -> 124979）随生成 C 更新。版本保持 1.2.5。

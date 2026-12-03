@@ -123,3 +123,40 @@ check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit nega
   `=single`、非法取值三条路径。
 - 既有 layer/codegen 夹具按新产物形状更新：`sh113`、`sh120`、`p64`、`sh126`、
   `cap_path`、`intern_pool`、`p88_metrics`。goldens 未手写，均由编译器生成后核对。
+
+## 6 O1 处置（DEV，2026-12-04）
+
+REV 在 v1.2.6 复核发现：方法回溯 `/* file.ct:NN */` 的行号不是方法声明行。
+根因 `Parser.h.ct` 的三处 `new_node(N_METHOD)` 均在方法体解析完成后才创建节点，
+`new_node` 记录的是当前 token 行（impl 块右花括号）；其中两处还以 `(void)mline`
+把方法声明行丢弃。
+
+修复：三处（trait impl / inherent impl / generic impl）创建节点后写
+`self->arena->nodes[mnode].line = mline;`。`emit_user_marker` 读取该字段，
+free function / `main` 的节点行号路径不变。
+
+红证：`15d9bb3c4 test(emit): SH-130 O1 红`（baseline `e3ac81c16`）：
+
+```console
+$ sh test/ast/sh130_emit_modes.sh <seed-ct>
+FAIL method trace lines: want 6,20,30,35,39, got 9,23,33,35,39,
+sh130-emit-modes: FAIL (23 passed, 1 failed)   # exit 1
+```
+
+夹具覆盖 `impl Pt { int get() }`、`impl Shape for Sq { int area() }`、
+`impl<T> Gen<T> { T getg() }`、free `helper` 与 `main`，断言 marker 行号集合
+精确相等且每个用户函数恰好一个 marker。
+
+绿证（`3ebb54131 fix(parse): SH-130 O1 方法回溯行号取声明行`）：
+
+```console
+$ sh test/ast/sh130_emit_modes.sh <ct-ast>
+ok   method/free/main trace markers carry the declaration line
+ok   method fixture marks every user function once (5)
+sh130-emit-modes: 24 passed
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+seed 由修复后编译器两阶段重生成；goldens（25/25 + emit 4/4）、
+check-ast（1835 passed, 0 failed）、warnings（710 ok）均绿。版本保持 1.2.5。
