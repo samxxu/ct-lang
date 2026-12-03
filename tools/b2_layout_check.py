@@ -62,6 +62,26 @@ SCOPES = {
     },
 }
 
+
+def diag_s10(texts):
+    """DiagRegistry: the code tables are data rows, not a strstr if-chain."""
+    errs = []
+    reg = texts.get("DiagRegistry.h.ct", "")
+    if not re.search(r"(?m)^struct\s+DiagCodeRow\s*\{", reg):
+        errs.append("DiagRegistry must declare `struct DiagCodeRow`")
+    if not re.search(r"(?m)^static\s+const\s+struct\s+DiagCodeRow\s+g_diag_codes\s*\[\]", reg):
+        errs.append("DiagRegistry must hold the error codes in `g_diag_codes[]`")
+    if not re.search(r"(?m)^struct\s+DiagWarnCodeRow\s*\{", reg):
+        errs.append("DiagRegistry must declare `struct DiagWarnCodeRow`")
+    if not re.search(r"(?m)^static\s+const\s+struct\s+DiagWarnCodeRow\s+g_diag_warn_codes\s*\[\]", reg):
+        errs.append("DiagRegistry must hold the warning codes in `g_diag_warn_codes[]`")
+    if len(re.findall(r"strstr\s*\(\s*msg\s*,", reg)) > 1:
+        errs.append("DiagRegistry still matches messages one `if (strstr(...))` at a time")
+    return errs
+
+
+SCOPES["diag"]["s10"] = diag_s10
+
 IMPORT_RX = r"^\s*import\s+([A-Za-z0-9_:]+)\s*;"
 MAIN_RX = r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{"
 
@@ -238,12 +258,20 @@ def selftest():
             base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
             with open(base, "a", encoding="utf-8") as fh:
                 fh.write("\nimport tool::diag::Diag;\n")
+        elif kind == "s10_chain":
+            base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
+            with open(base, "a", encoding="utf-8") as fh:
+                fh.write("\npub const char *probe(const char *m)\n{\n"
+                         "    if (strstr(m, \"a\")) return \"A\";\n"
+                         "    if (strstr(m, \"b\")) return \"B\";\n"
+                         "    return \"\";\n}\n")
 
     cases = [
         ("clean", False, "the split tree is green"),
         ("missing_unit", True, "a missing unit is red"),
         ("host_readd", True, "a moved body re-added to the host is red"),
         ("reverse_import", True, "a reversed import is red"),
+        ("s10_chain", True, "a re-inlined strstr chain is red"),
     ]
     if not os.path.isfile(os.path.join(real, DIAG_DIR, "DiagRegistry.h.ct")):
         print("b2_layout: selftest skipped until the Diag split lands",
@@ -264,8 +292,8 @@ def selftest():
         for f in fails:
             print("b2_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("b2_layout: selftest ok (split green; missing unit, host re-add "
-          "and reversed import red)")
+    print("b2_layout: selftest ok (split green; missing unit, host re-add, "
+          "reversed import and S10 chain red)")
     return 0
 
 
