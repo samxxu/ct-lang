@@ -420,7 +420,7 @@ int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int 
         (*out) = "";
     }
     if (fi >= 0) {
-        np = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->nparams;
+        np = frontend_sym_sym_fn_at(self->sym, fi)->nparams;
     }
     else {
         np = self->sym->traits[ti].m[mi].nparams;
@@ -430,12 +430,12 @@ int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int 
     while (((cur > 0) && (k < np))) {
         skip = 0;
         if (fi >= 0) {
-            ft = self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, fi, k);
+            ft = frontend_sym_sym_fn_ptype(self->sym, fi, k);
         }
         else {
             ft = frontend_sym_MethodSig_type_at(&self->sym->traits[ti].m[mi], k);
         }
-        if (((fi >= 0) && self->sym->__frontend_sym_symbolops_vptr->fn_pdim(self->sym, fi, k)[0])) {
+        if (((fi >= 0) && frontend_sym_sym_fn_pdim(self->sym, fi, k)[0])) {
             skip = 1;
         }
         if (((!skip) && strchr(ft, '['))) {

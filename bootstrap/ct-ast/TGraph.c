@@ -467,10 +467,10 @@ static int tg_slot_fn(struct frontend_sym_Symbols * sym, struct frontend_module_
     }
     u = (&units[unit]);
     for (i = u->fn_start; i < u->fn_end; i++) {
-        if ((sym->__frontend_sym_symbolops_vptr->fn_at(sym, i)->name && (strcmp(sym->__frontend_sym_symbolops_vptr->fn_at(sym, i)->name, word) == 0))) {
+        if ((frontend_sym_sym_fn_at(sym, i)->name && (strcmp(frontend_sym_sym_fn_at(sym, i)->name, word) == 0))) {
             return 1;
         }
-        if ((sym->__frontend_sym_symbolops_vptr->fn_at(sym, i)->cname && (strcmp(sym->__frontend_sym_symbolops_vptr->fn_at(sym, i)->cname, word) == 0))) {
+        if ((frontend_sym_sym_fn_at(sym, i)->cname && (strcmp(frontend_sym_sym_fn_at(sym, i)->cname, word) == 0))) {
             return 1;
         }
     }

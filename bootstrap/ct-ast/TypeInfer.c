@@ -1743,11 +1743,11 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
 }
 static int tc_expr_call(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
-    i = self->sym->__frontend_sym_symbolops_vptr->find_func(self->sym, self->arena->nodes[n].text2);
+    i = frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
     if (i < 0) {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, i)->ret) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", frontend_sym_sym_fn_at(self->sym, i)->ret) >= cap) {
         return (-1);
     }
     return 0;

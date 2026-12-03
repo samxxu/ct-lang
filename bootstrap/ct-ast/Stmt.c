@@ -437,7 +437,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) 
     if (_self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
         return 0;
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
+    if (frontend_sym_sym_fn_find(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
         return 0;
     }
     save_tok = _self->lex->tok;

@@ -303,13 +303,13 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(v
         }
         seq++;
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->ensure_ginst_capacity(_self->sym, (_self->sym->nginsts + 1)) != 0) {
+    if (frontend_sym_sym_fn_ensure_inst_capacity(_self->sym, (_self->sym->nginsts + 1)) != 0) {
         return (-1);
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->ensure_fn_capacity(_self->sym, (_self->sym->nfunc + 1)) != 0) {
+    if (frontend_sym_sym_fn_ensure_capacity(_self->sym, (_self->sym->nfunc + 1)) != 0) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
     }
-    tmpl = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, gfi);
+    tmpl = frontend_sym_sym_fn_at(_self->sym, gfi);
     if ((!tmpl)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "function table out of range");
     }
@@ -324,7 +324,7 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(v
         if ((!cname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, cname);
+        fi = frontend_sym_sym_fn_find(_self->sym, cname);
         taken = (fi >= 0);
         for (i = 0; (taken && (i < _self->sym->nginsts)); i++) {
             if (((_self->sym->ginsts[i].row == fi) && (_self->sym->ginsts[i].owner != _self->cur_unit))) {
@@ -337,10 +337,10 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(v
     }
     ni = _self->sym->nfunc;
     _self->sym->nfunc++;
-    if (_self->sym->__frontend_sym_symbolops_vptr->fn_copy_row(_self->sym, ni, gfi) != 0) {
+    if (frontend_sym_sym_fn_copy_row(_self->sym, ni, gfi) != 0) {
         return (-1);
     }
-    inst = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, ni);
+    inst = frontend_sym_sym_fn_at(_self->sym, ni);
     if ((!inst)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "function table out of range");
     }
@@ -359,11 +359,11 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(v
     }
     inst->ret = itxt;
     for (k = 0; k < tmpl->nparams; k++) {
-        const char * sub = frontend_sym_ct_generic_subst_text(_self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, gfi, k), tmpl->tparam, targ);
+        const char * sub = frontend_sym_ct_generic_subst_text(frontend_sym_sym_fn_ptype(_self->sym, gfi, k), tmpl->tparam, targ);
         if ((!sub)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->fn_set_param(_self->sym, ni, k, sub, _self->sym->__frontend_sym_symbolops_vptr->fn_pdim(_self->sym, gfi, k), _self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, gfi, k)) != 0) {
+        if (frontend_sym_sym_fn_set_param(_self->sym, ni, k, sub, frontend_sym_sym_fn_pdim(_self->sym, gfi, k), frontend_sym_sym_fn_pann(_self->sym, gfi, k)) != 0) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
         }
     }

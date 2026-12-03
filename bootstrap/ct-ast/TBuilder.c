@@ -711,11 +711,11 @@ static const char * tb_call_ret(struct backend_tir_TBuilder * tb, const char * n
         return (const char *)(0);
     }
     sym = tb->ctx.sym;
-    fi = sym->__frontend_sym_symbolops_vptr->find_func(sym, name);
+    fi = frontend_sym_sym_fn_find(sym, name);
     if (fi < 0) {
         return (const char *)(0);
     }
-    return sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->ret;
+    return frontend_sym_sym_fn_at(sym, fi)->ret;
 }
 static const char * tb_trait_canon(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
@@ -1223,13 +1223,13 @@ static int tb_target_call(struct backend_tir_TBuilder * tb, int eid, int n) {
     if (((!name) || (!name[0]))) {
         return tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
     }
-    fi = sym->__frontend_sym_symbolops_vptr->find_func(sym, name);
+    fi = frontend_sym_sym_fn_find(sym, name);
     if (fi >= 0) {
         const char * fn;
-        fn = sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->name;
+        fn = frontend_sym_sym_fn_at(sym, fi)->name;
         decl = tb_find_decl(m, TD_FUNC, fn);
         if (decl <= 0) {
-            fn = sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->cname;
+            fn = frontend_sym_sym_fn_at(sym, fi)->cname;
             decl = tb_find_decl(m, TD_FUNC, fn);
         }
         if (decl > 0) {
@@ -1301,7 +1301,7 @@ static int tb_target_mcall(struct backend_tir_TBuilder * tb, int eid, int n) {
         if (decl > 0) {
             return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, key);
         }
-        fid = sym->__frontend_sym_symbolops_vptr->find_func(sym, key);
+        fid = frontend_sym_sym_fn_find(sym, key);
         if (fid >= 0) {
             return tb_set_target(m, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
         }
@@ -1550,7 +1550,7 @@ static int tb_expr(struct backend_tir_TBuilder * tb, int n, int hint) {
     if (((k == N_CALL) && (ar->nodes[n].a >= 0))) {
         const char * nm;
         nm = ar->nodes[n].text2;
-        if ((((nm && nm[0]) && (tb->ctx.sym->__frontend_sym_symbolops_vptr->find_func(tb->ctx.sym, nm) < 0)) && (tb_intrinsic_class(nm) != BI_EXTERNAL))) {
+        if ((((nm && nm[0]) && (frontend_sym_sym_fn_find(tb->ctx.sym, nm) < 0)) && (tb_intrinsic_class(nm) != BI_EXTERNAL))) {
             tk = TK_INTRINSIC;
         }
     }
@@ -2414,8 +2414,8 @@ static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * na
     if (decl < 0) {
         return (-1);
     }
-    fi = sym->__frontend_sym_symbolops_vptr->find_func(sym, ar->nodes[n].text2);
-    tmpl = (((fi >= 0) && (sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->ntparams > 0)) ? 1 : 0);
+    fi = frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
+    tmpl = (((fi >= 0) && (frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)) ? 1 : 0);
     if (backend_tir_tmod_spelling_free(ar->nodes[n].text)) {
         tmpl = 1;
     }
@@ -2460,8 +2460,8 @@ static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * na
             return (-1);
         }
     }
-    m->decls[(decl - 1)].cname = (((fi >= 0) && sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->cname[0]) ? runtime_text_ct_intern(sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->cname) : runtime_text_ct_intern(name));
-    m->decls[(decl - 1)].is_template = (tmpl || ((fi >= 0) && (sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->ntparams > 0)));
+    m->decls[(decl - 1)].cname = (((fi >= 0) && frontend_sym_sym_fn_at(sym, fi)->cname[0]) ? runtime_text_ct_intern(frontend_sym_sym_fn_at(sym, fi)->cname) : runtime_text_ct_intern(name));
+    m->decls[(decl - 1)].is_template = (tmpl || ((fi >= 0) && (frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)));
     m->decls[(decl - 1)].is_static = (ar->nodes[n].aux ? 1 : 0);
     m->decls[(decl - 1)].is_inline = (ar->nodes[n].num ? 1 : 0);
     m->decls[(decl - 1)].is_vararg = (ar->nodes[n].c ? 1 : 0);
@@ -2896,9 +2896,9 @@ static int tb_instances(struct backend_tir_TBuilder * tb) {
         if (((g->func < 0) || (g->func >= sym->nfunc))) {
             continue;
         }
-        tmpl = tb_find_decl(m, TD_FUNC, sym->__frontend_sym_symbolops_vptr->fn_at(sym, g->func)->name);
+        tmpl = tb_find_decl(m, TD_FUNC, frontend_sym_sym_fn_at(sym, g->func)->name);
         if (tmpl <= 0) {
-            tmpl = tb_find_decl(m, TD_FUNC, sym->__frontend_sym_symbolops_vptr->fn_at(sym, g->func)->cname);
+            tmpl = tb_find_decl(m, TD_FUNC, frontend_sym_sym_fn_at(sym, g->func)->cname);
         }
         if (tmpl <= 0) {
             continue;

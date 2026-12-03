@@ -301,7 +301,7 @@ static int mem2_fn_params(struct runtime_arena_Arena * ar, struct frontend_sym_S
     if (((fi < 0) || (fi >= sym->nfunc))) {
         return (-1);
     }
-    body = sym->__frontend_sym_symbolops_vptr->fn_at(sym, fi)->body;
+    body = frontend_sym_sym_fn_at(sym, fi)->body;
     if (((body < 0) || (body >= ar->nnode))) {
         return (-1);
     }
@@ -433,7 +433,7 @@ int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct fr
             if (ar->nodes[n].aux != 0) {
                 continue;
             }
-            callee = sym->__frontend_sym_symbolops_vptr->find_func(sym, ar->nodes[n].text2);
+            callee = frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
             if (callee < 0) {
                 continue;
             }
@@ -519,14 +519,14 @@ int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct fron
         if (caller == callee) {
             continue;
         }
-        if (sym->__frontend_sym_symbolops_vptr->fn_at(sym, callee)->ntparams > 0) {
+        if (frontend_sym_sym_fn_at(sym, callee)->ntparams > 0) {
             continue;
         }
         cparams = mem2_fn_params(ar, sym, callee);
         if (cparams < 0) {
             continue;
         }
-        for (j = 0; j < sym->__frontend_sym_symbolops_vptr->fn_at(sym, callee)->nparams; j++) {
+        for (j = 0; j < frontend_sym_sym_fn_at(sym, callee)->nparams; j++) {
             p = mem2_param_node(ar, cparams, j);
             if (p < 0) {
                 continue;
@@ -534,10 +534,10 @@ int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct fron
             if (((ar->nodes[p].num == 0) && (ar->nodes[p].sflags == 0))) {
                 continue;
             }
-            if ((int)((unsigned char)(sym->__frontend_sym_symbolops_vptr->fn_pann(sym, callee, j))) == 1) {
+            if ((int)((unsigned char)(frontend_sym_sym_fn_pann(sym, callee, j))) == 1) {
                 continue;
             }
-            ptype = sym->__frontend_sym_symbolops_vptr->fn_ptype(sym, callee, j);
+            ptype = frontend_sym_sym_fn_ptype(sym, callee, j);
             if (((!ptype) || (strchr(ptype, '*') == 0))) {
                 continue;
             }
@@ -558,7 +558,7 @@ int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct fron
             if (wline == 0) {
                 wline = ar->nodes[p].sflags;
             }
-            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", sym->__frontend_sym_symbolops_vptr->fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
+            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", frontend_sym_sym_fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
             if (check_mode) {
                 tool_diag_ct_sem_error(frontend_parse_mem2_calls[c].line, 1, msg, path);
                 errors++;

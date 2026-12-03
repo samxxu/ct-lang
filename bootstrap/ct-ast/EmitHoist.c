@@ -399,7 +399,7 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, in
                 break;
             }
             if (_self->arena->nodes[root].kind == N_CALL) {
-                ok = (_self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[root].text2) >= 0);
+                ok = (frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[root].text2) >= 0);
                 if ((((!ok) && _self->arena->nodes[root].text[0]) && ((_self->arena->nodes[lvl].aux == 9) || (_self->arena->nodes[lvl].aux == 10)))) {
                     ok = 1;
                 }
@@ -500,9 +500,9 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, i
     }
     for (i = 0; i < _self->nhoist; i++) {
         hd = 0;
-        f = ((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) ? _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[_self->hoist_calls[i]].text2) : (-1));
+        f = ((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) ? frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[_self->hoist_calls[i]].text2) : (-1));
         if (f >= 0) {
-            hty = runtime_text_ct_intern(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, f)->ret);
+            hty = runtime_text_ct_intern(frontend_sym_sym_fn_at(_self->sym, f)->ret);
         }
         else {
             if (((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) && _self->arena->nodes[_self->hoist_calls[i]].text[0])) {

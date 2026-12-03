@@ -1661,6 +1661,17 @@ int frontend_sym_ct_adt_set_template(int, int);
 int frontend_sym_ct_adt_add_tparam(int, const char *);
 int frontend_sym_ct_adt_inst_add(int, const char *, int, char * *);
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void);
+int frontend_sym_sym_fn_find(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols *, int);
+struct frontend_sym_Fn * frontend_sym_sym_fn_at(struct frontend_sym_Symbols *, int);
+const char * frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols *, int, int);
+const char * frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_fn_pann(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols *, int, int, const char *, const char *, int);
+int frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols *, int);
 int frontend_sym_sym_type_find(struct frontend_sym_Symbols *, const char *);
 int frontend_sym_sym_type_index_build(struct frontend_sym_Symbols *);
 void frontend_sym_sym_type_index_put(struct frontend_sym_Symbols *, int);
@@ -1681,6 +1692,7 @@ const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, c
 int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
 const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
 static int sym_rows_ensure(void * *, int *, int, int, int);
+static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
 static int tmpls_grow(int);
 static int insts_grow(int);
 static int impls_grow(int);
@@ -1828,37 +1840,22 @@ static struct frontend_sym_Fn * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_a
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam * p;
-    r = _self->__frontend_sym_symbolops_vptr->fn_at(_self, fi);
-    if (((!r) || (!r->pset))) {
-        return "";
-    }
-    p = Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+    p = sym_fn_param_row(_self, fi, k);
     return (p ? p->type : "");
 }
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam * p;
-    r = _self->__frontend_sym_symbolops_vptr->fn_at(_self, fi);
-    if (((!r) || (!r->pset))) {
-        return "";
-    }
-    p = Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+    p = sym_fn_param_row(_self, fi, k);
     return (p ? p->dim : "");
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam * p;
-    r = _self->__frontend_sym_symbolops_vptr->fn_at(_self, fi);
-    if (((!r) || (!r->pset))) {
-        return 0;
-    }
-    p = Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+    p = sym_fn_param_row(_self, fi, k);
     return (p ? (int)((unsigned char)(p->ann)) : 0);
 }
 
@@ -4443,6 +4440,14 @@ static int sym_rows_ensure(void * * rows, int * cap, int need, int size, int ini
     (*cap) = next;
     return 0;
 }
+static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols * self, int fi, int k) {
+    struct frontend_sym_Fn * r;
+    r = self->__frontend_sym_symbolops_vptr->fn_at(self, fi);
+    if (((!r) || (!r->pset))) {
+        return (struct frontend_sym_FnParam *)(0);
+    }
+    return Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+}
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     if ((!frontend_sym_g_symbols.ret_type)) {
         frontend_sym_g_symbols.ret_type = "";
@@ -5584,4 +5589,37 @@ int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols * self, const char
 }
 const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->resolve_type_text(self, name);
+}
+int frontend_sym_sym_fn_find(struct frontend_sym_Symbols * self, const char * cname) {
+    return self->__frontend_sym_symbolops_vptr->find_func(self, cname);
+}
+int frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_fn_capacity(self, need);
+}
+struct frontend_sym_Fn * frontend_sym_sym_fn_at(struct frontend_sym_Symbols * self, int i) {
+    return self->__frontend_sym_symbolops_vptr->fn_at(self, i);
+}
+const char * frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols * self, int fi, int k) {
+    return self->__frontend_sym_symbolops_vptr->fn_ptype(self, fi, k);
+}
+const char * frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols * self, int fi, int k) {
+    return self->__frontend_sym_symbolops_vptr->fn_pdim(self, fi, k);
+}
+int frontend_sym_sym_fn_pann(struct frontend_sym_Symbols * self, int fi, int k) {
+    return self->__frontend_sym_symbolops_vptr->fn_pann(self, fi, k);
+}
+int frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols * self, int fi, int k, const char * type, const char * dim, int ann) {
+    return self->__frontend_sym_symbolops_vptr->fn_set_param(self, fi, k, type, dim, ann);
+}
+int frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols * self, int dst, int src) {
+    return self->__frontend_sym_symbolops_vptr->fn_copy_row(self, dst, src);
+}
+int frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols * self, int fi, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_fn_param_capacity(self, fi, need);
+}
+int frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->resolve_func(self, name);
+}
+int frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_ginst_capacity(self, need);
 }

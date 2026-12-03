@@ -378,7 +378,7 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void
     const char * ft;
     e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
     if (fi >= 0) {
-        np = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams;
+        np = frontend_sym_sym_fn_at(_self->sym, fi)->nparams;
     }
     else {
         np = 0;
@@ -390,10 +390,10 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void
             ok = 0;
             ft = "";
             if (((fi >= 0) && (pos < np))) {
-                ft = _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, pos);
+                ft = frontend_sym_sym_fn_ptype(_self->sym, fi, pos);
             }
             if (((fi >= 0) && ((pos + 1) < np))) {
-                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, (pos + 1))));
+                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, frontend_sym_sym_fn_ptype(_self->sym, fi, (pos + 1))));
             }
             if ((!ok)) {
                 if ((_self->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self, ft) && (!_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft)))) {

@@ -337,10 +337,10 @@ static int backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self, i
     if (((e < 0) || (_self->arena->nodes[e].kind != N_CALL))) {
         return 0;
     }
-    fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[e].text2);
+    fi = frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[e].text2);
     if (fi < 0) {
         for (i = 0; i < _self->sym->nfunc; i++) {
-            if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->name, _self->arena->nodes[e].text2) == 0) {
+            if (strcmp(frontend_sym_sym_fn_at(_self->sym, i)->name, _self->arena->nodes[e].text2) == 0) {
                 fi = i;
                 break;
             }
@@ -349,7 +349,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self, i
     if (fi < 0) {
         return 0;
     }
-    ret = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ret;
+    ret = frontend_sym_sym_fn_at(_self->sym, fi)->ret;
     if (strncmp(ret, "struct ", 7) != 0) {
         return 0;
     }
@@ -527,9 +527,9 @@ static int backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int n)
             }
             si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, sname);
             if ((((!heap) && (si >= 0)) && (_self->arena->nodes[e].kind == N_CALL))) {
-                int fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[e].text2);
-                if (((fi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ret_owned)) {
-                    call_owned = _self->__backend_mem_memoryops_vptr->ret_same_struct(_self, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ret, si);
+                int fi = frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[e].text2);
+                if (((fi >= 0) && frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned)) {
+                    call_owned = _self->__backend_mem_memoryops_vptr->ret_same_struct(_self, frontend_sym_sym_fn_at(_self->sym, fi)->ret, si);
                 }
             }
         }

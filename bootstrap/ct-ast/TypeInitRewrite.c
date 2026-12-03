@@ -707,14 +707,14 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
         fn_bad = 0;
         fn_cn = "";
         for (fi = 0; fi < self->sym->nfunc; fi++) {
-            if (strcmp(self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->name, id) != 0) {
+            if (strcmp(frontend_sym_sym_fn_at(self->sym, fi)->name, id) != 0) {
                 continue;
             }
             if (fn_hits == 0) {
-                fn_cn = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->cname;
+                fn_cn = frontend_sym_sym_fn_at(self->sym, fi)->cname;
             }
             else {
-                if (strcmp(fn_cn, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->cname) != 0) {
+                if (strcmp(fn_cn, frontend_sym_sym_fn_at(self->sym, fi)->cname) != 0) {
                     fn_bad = 1;
                 }
             }

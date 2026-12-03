@@ -237,34 +237,34 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self, i
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int k;
     (void)(_self);
-    if (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->ntparams > 0) {
+    if (frontend_sym_sym_fn_at(_self->sym, i)->ntparams > 0) {
         return 0;
     }
-    if ((_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->is_static || ((_self->abi_mode && (*_self->abi_mode)) && (!_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->is_pub)))) {
+    if ((frontend_sym_sym_fn_at(_self->sym, i)->is_static || ((_self->abi_mode && (*_self->abi_mode)) && (!frontend_sym_sym_fn_at(_self->sym, i)->is_pub)))) {
         fputs("static ", _self->out);
     }
-    fprintf(_self->out, "%s %s(", _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->ret, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->cname);
-    if (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->nparams == 0) {
+    fprintf(_self->out, "%s %s(", frontend_sym_sym_fn_at(_self->sym, i)->ret, frontend_sym_sym_fn_at(_self->sym, i)->cname);
+    if (frontend_sym_sym_fn_at(_self->sym, i)->nparams == 0) {
         fputs("void", _self->out);
     }
     else {
-        for (k = 0; k < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->nparams; k++) {
+        for (k = 0; k < frontend_sym_sym_fn_at(_self->sym, i)->nparams; k++) {
             if (k > 0) {
                 fputs(", ", _self->out);
             }
-            fputs(_self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, i, k), _self->out);
-            if (((_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, i, k) == 2) || (_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, i, k) == 3))) {
+            fputs(frontend_sym_sym_fn_ptype(_self->sym, i, k), _self->out);
+            if (((frontend_sym_sym_fn_pann(_self->sym, i, k) == 2) || (frontend_sym_sym_fn_pann(_self->sym, i, k) == 3))) {
                 fputs(" *", _self->out);
             }
-            fputs(_self->sym->__frontend_sym_symbolops_vptr->fn_pdim(_self->sym, i, k), _self->out);
+            fputs(frontend_sym_sym_fn_pdim(_self->sym, i, k), _self->out);
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->variadic) {
+        if (frontend_sym_sym_fn_at(_self->sym, i)->variadic) {
             fputs(", ...", _self->out);
         }
     }
     fputs(")", _self->out);
-    if (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->attr >= 0) {
-        fprintf(_self->out, " %s", _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->attr));
+    if (frontend_sym_sym_fn_at(_self->sym, i)->attr >= 0) {
+        fprintf(_self->out, " %s", _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, frontend_sym_sym_fn_at(_self->sym, i)->attr));
     }
     fputs(";\n", _self->out);
     return 0;

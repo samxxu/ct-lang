@@ -1786,13 +1786,13 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
             return (-1);
         }
         if (attr >= 0) {
-            _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->attr = attr;
+            frontend_sym_sym_fn_at(_self->sym, fi)->attr = attr;
         }
         if ((is_extern && is_pub)) {
-            _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->is_pub = 1;
+            frontend_sym_sym_fn_at(_self->sym, fi)->is_pub = 1;
         }
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->variadic = _self->variadic;
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->line = func_line;
+        frontend_sym_sym_fn_at(_self->sym, fi)->variadic = _self->variadic;
+        frontend_sym_sym_fn_at(_self->sym, fi)->line = func_line;
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return NO_NODE;
     }
@@ -1851,20 +1851,20 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         return (-1);
     }
     if (attr >= 0) {
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->attr = attr;
+        frontend_sym_sym_fn_at(_self->sym, fi)->attr = attr;
     }
-    _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ret_owned = _self->mem->ret_owned;
-    _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->variadic = _self->variadic;
-    _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->line = func_line;
+    frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned = _self->mem->ret_owned;
+    frontend_sym_sym_fn_at(_self->sym, fi)->variadic = _self->variadic;
+    frontend_sym_sym_fn_at(_self->sym, fi)->line = func_line;
     if (is_generic) {
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->ntparams = 1;
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->is_static = 1;
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->tparam = runtime_text_ct_intern(tparam);
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->tparam)) {
+        frontend_sym_sym_fn_at(_self->sym, fi)->ntparams = 1;
+        frontend_sym_sym_fn_at(_self->sym, fi)->is_static = 1;
+        frontend_sym_sym_fn_at(_self->sym, fi)->tparam = runtime_text_ct_intern(tparam);
+        if ((!frontend_sym_sym_fn_at(_self->sym, fi)->tparam)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->bound = runtime_text_ct_intern(bound);
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->bound)) {
+        frontend_sym_sym_fn_at(_self->sym, fi)->bound = runtime_text_ct_intern(bound);
+        if ((!frontend_sym_sym_fn_at(_self->sym, fi)->bound)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
@@ -1873,12 +1873,12 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->body = f;
+    frontend_sym_sym_fn_at(_self->sym, fi)->body = f;
     _self->arena->nodes[f].text = runtime_text_ct_intern(ret);
     if ((!_self->arena->nodes[f].text)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    _self->arena->nodes[f].text2 = runtime_text_ct_intern(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->cname);
+    _self->arena->nodes[f].text2 = runtime_text_ct_intern(frontend_sym_sym_fn_at(_self->sym, fi)->cname);
     if ((!_self->arena->nodes[f].text2)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
@@ -5954,7 +5954,7 @@ static int check_generic_bounds(struct frontend_parse_Parser * self) {
             continue;
         }
         self->sym->ginsts[i].checked = 1;
-        if ((!self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, f)->bound[0])) {
+        if ((!frontend_sym_sym_fn_at(self->sym, f)->bound[0])) {
             continue;
         }
         targ = (self->sym->ginsts[i].targ ? self->sym->ginsts[i].targ : "");
@@ -5979,18 +5979,18 @@ static int check_generic_bounds(struct frontend_parse_Parser * self) {
         }
         si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, tbase);
         if (si < 0) {
-            snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", self->sym->ginsts[i].targ, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, f)->bound);
+            snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", self->sym->ginsts[i].targ, frontend_sym_sym_fn_at(self->sym, f)->bound);
             tool_diag_ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col, msg, self->mem->path);
             continue;
         }
-        ok = impl_declares(self, si, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, f)->bound);
+        ok = impl_declares(self, si, frontend_sym_sym_fn_at(self->sym, f)->bound);
         for (k = 0; ((!ok) && (k < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse)); k++) {
-            if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[k], self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, f)->bound) == 0) {
+            if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[k], frontend_sym_sym_fn_at(self->sym, f)->bound) == 0) {
                 ok = 1;
             }
         }
         if ((!ok)) {
-            snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name, self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, f)->bound);
+            snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name, frontend_sym_sym_fn_at(self->sym, f)->bound);
             tool_diag_ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col, msg, self->mem->path);
         }
     }

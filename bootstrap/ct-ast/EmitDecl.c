@@ -1569,8 +1569,8 @@ int backend_emit_closure_owned(struct backend_emit_Emitter * self, const char * 
     if (strcmp(owner, cname) == 0) {
         return 1;
     }
-    fi = self->sym->__frontend_sym_symbolops_vptr->find_func(self->sym, owner);
-    if (((fi >= 0) && (strcmp(self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->cname, cname) == 0))) {
+    fi = frontend_sym_sym_fn_find(self->sym, owner);
+    if (((fi >= 0) && (strcmp(frontend_sym_sym_fn_at(self->sym, fi)->cname, cname) == 0))) {
         return 1;
     }
     if ((self->gprefix && self->gprefix[0])) {

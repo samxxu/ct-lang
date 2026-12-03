@@ -2681,7 +2681,7 @@ int backend_emit_em_expr_call(struct backend_emit_Emitter * self, int n, int nk)
         }
     }
     c = self->arena->nodes[n].a;
-    fi = ((self->arena->nodes[n].aux == 0) ? self->sym->__frontend_sym_symbolops_vptr->find_func(self->sym, self->arena->nodes[n].text2) : (-1));
+    fi = ((self->arena->nodes[n].aux == 0) ? frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2) : (-1));
     ai = 0;
     while (c >= 0) {
         int cv;
@@ -2699,14 +2699,14 @@ int backend_emit_em_expr_call(struct backend_emit_Emitter * self, int n, int nk)
                 fprintf(self->out, "__ct_cl_tramp_%d, &__ct_cl_env_v_%d", cv, cv);
             }
             else {
-                if ((((fi >= 0) && (ai < self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->nparams)) && ((self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, fi, ai) == 2) || (self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, fi, ai) == 3)))) {
+                if ((((fi >= 0) && (ai < frontend_sym_sym_fn_at(self->sym, fi)->nparams)) && ((frontend_sym_sym_fn_pann(self->sym, fi, ai) == 2) || (frontend_sym_sym_fn_pann(self->sym, fi, ai) == 3)))) {
                     if (self->__backend_emit_emitexpr_vptr->emit_ref_arg(self, c) != 0) {
                         return (-1);
                     }
                 }
                 else {
-                    if (((fi >= 0) && (ai < self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->nparams))) {
-                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, fi, ai), c) != 0) {
+                    if (((fi >= 0) && (ai < frontend_sym_sym_fn_at(self->sym, fi)->nparams))) {
+                        if (self->__backend_emit_emitexpr_vptr->emit_value_for(self, frontend_sym_sym_fn_ptype(self->sym, fi, ai), c) != 0) {
                             return (-1);
                         }
                     }
@@ -4943,7 +4943,7 @@ int backend_emit_em_node_func(struct backend_emit_Emitter * self, int n, int ind
             if (fi < 0) {
                 continue;
             }
-            if (strcmp(self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, fi)->cname, self->arena->nodes[n].text2) == 0) {
+            if (strcmp(frontend_sym_sym_fn_at(self->sym, fi)->cname, self->arena->nodes[n].text2) == 0) {
                 fputs("__attribute__((visibility(\"default\"))) ", self->out);
                 break;
             }

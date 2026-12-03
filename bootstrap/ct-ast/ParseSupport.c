@@ -893,25 +893,25 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
         if ((!cname)) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
-        i = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, cname);
+        i = frontend_sym_sym_fn_find(_self->sym, cname);
     }
     if (((i < 0) && (!is_pub))) {
-        i = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, name);
+        i = frontend_sym_sym_fn_find(_self->sym, name);
     }
     pub_now = is_pub;
-    if (((i >= 0) && _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i)->is_pub)) {
+    if (((i >= 0) && frontend_sym_sym_fn_at(_self->sym, i)->is_pub)) {
         pub_now = 1;
     }
     fresh = 0;
     if (i < 0) {
-        if (_self->sym->__frontend_sym_symbolops_vptr->ensure_fn_capacity(_self->sym, (_self->sym->nfunc + 1)) != 0) {
+        if (frontend_sym_sym_fn_ensure_capacity(_self->sym, (_self->sym->nfunc + 1)) != 0) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, tool_sh_ct_scratch_fmt("too many functions (limit %d, whole program)", CAP_LIMIT));
         }
         i = _self->sym->nfunc;
         _self->sym->nfunc++;
         fresh = 1;
     }
-    fn = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, i);
+    fn = frontend_sym_sym_fn_at(_self->sym, i);
     if ((!fn)) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "function table out of range");
     }
@@ -964,7 +964,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
         if (((!pty) || (!pdm))) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
-        if ((((!fresh) && (k < prev_nparams)) && (_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, i, k) != (char)(ann)))) {
+        if ((((!fresh) && (k < prev_nparams)) && (frontend_sym_sym_fn_pann(_self->sym, i, k) != (char)(ann)))) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, tool_sh_ct_scratch_fmt("redeclaration of '%s' changes the ref/out annotation of parameter %d", name, (k + 1)));
         }
         if (_self->arena->nodes[p].attr >= 0) {
@@ -973,7 +973,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
                 return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
             }
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->fn_set_param(_self->sym, i, k, pty, pdm, ann) != 0) {
+        if (frontend_sym_sym_fn_set_param(_self->sym, i, k, pty, pdm, ann) != 0) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
         }
         k++;

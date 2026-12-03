@@ -2390,8 +2390,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, vmsg);
         }
         if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "<"))) {
-            int gfi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[n].text2);
-            if (((gfi >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, gfi)->ntparams == 1))) {
+            int gfi = frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[n].text2);
+            if (((gfi >= 0) && (frontend_sym_sym_fn_at(_self->sym, gfi)->ntparams == 1))) {
                 const char * targ;
                 int gi;
                 if (_self->in_generic) {
@@ -2401,7 +2401,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&targ)) != 0) {
                     return (-1);
                 }
-                if (((_self->fnptr_state || (strcmp(targ, "void") == 0)) || (strcmp(targ, _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, gfi)->tparam) == 0))) {
+                if (((_self->fnptr_state || (strcmp(targ, "void") == 0)) || (strcmp(targ, frontend_sym_sym_fn_at(_self->sym, gfi)->tparam) == 0))) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, runtime_text_ct_internf("'%s' cannot be a generic type argument", targ));
                 }
                 if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">")))) {
@@ -2713,8 +2713,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
         if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))) {
             int fi;
 {
-                int gchk = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[n].text2);
-                if (((gchk >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, gchk)->ntparams == 1))) {
+                int gchk = frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[n].text2);
+                if (((gchk >= 0) && (frontend_sym_sym_fn_at(_self->sym, gchk)->ntparams == 1))) {
                     char gmsg[MAX_TEXT + 64];
                     snprintf(gmsg, sizeof(gmsg), "generic function '%s' needs a type argument", _self->arena->nodes[n].text2);
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, gmsg);
@@ -2730,7 +2730,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 _self->call_line = cl_line;
                 _self->call_col = cl_col;
             }
-            if (((_self->types_mode && (*_self->types_mode)) && (_self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, _self->arena->nodes[n].text2) < 0))) {
+            if (((_self->types_mode && (*_self->types_mode)) && (frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[n].text2) < 0))) {
                 const char * an0 = _self->arena->nodes[n].text2;
                 const char * ft = _self->sym->__frontend_sym_symbolops_vptr->var_type_text(_self->sym, an0);
                 if ((ft && (_self->__frontend_parse_exprtypes_vptr->chk_callptr_args(_self, ft, an0, args, _self->call_line, _self->call_col) != 0))) {
@@ -2942,10 +2942,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
             }
             _self->sym->errmsg = "";
             if (qc[0]) {
-                fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, qc);
+                fi = frontend_sym_sym_fn_find(_self->sym, qc);
             }
             else {
-                fi = _self->sym->__frontend_sym_symbolops_vptr->resolve_func(_self->sym, _self->arena->nodes[n].text2);
+                fi = frontend_sym_sym_fn_resolve(_self->sym, _self->arena->nodes[n].text2);
             }
             if (fi < 0) {
                 const char * why = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
@@ -2988,8 +2988,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 int want;
                 int tail_ok;
                 got = (frontend_parse_arg_count(_self->arena, args) + _self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args));
-                want = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams;
-                tail_ok = (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->variadic && (got > want));
+                want = frontend_sym_sym_fn_at(_self->sym, fi)->nparams;
+                tail_ok = (frontend_sym_sym_fn_at(_self->sym, fi)->variadic && (got > want));
                 if (((!tail_ok) && (_self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, id_line, id_col, _self->arena->nodes[n].text2, got, want) != 0))) {
                     return (-1);
                 }
@@ -3007,17 +3007,17 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
             if (((((fi >= 0) && (args > 0)) && (_self->__frontend_parse_exprclosure_vptr->closure_arg_count(_self, args) == 0)) && frontend_parse_bind_conv_on())) {
                 int pc2 = args;
                 int pk3 = 0;
-                while (((pc2 > 0) && (pk3 < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams))) {
+                while (((pc2 > 0) && (pk3 < frontend_sym_sym_fn_at(_self->sym, fi)->nparams))) {
                     int apos = (_self->arg_base + pk3);
                     int aline2 = ((apos < _self->argcap) ? _self->arg_line[apos] : id_line);
                     int acol2 = ((apos < _self->argcap) ? _self->arg_col[apos] : id_col);
-                    if (_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, fi, pk3) != 3) {
+                    if (frontend_sym_sym_fn_pann(_self->sym, fi, pk3) != 3) {
                         const char * at = "";
                         const char * fk;
                         const char * ak;
                         if (((((_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, pc2, (&at)) == 0) && at[0]) && frontend_parse_bind_conv_struct_like(_self, at)) && frontend_parse_bind_conv_any(_self, at, "as"))) {
                             ak = frontend_parse_bind_conv_key_text(at);
-                            fk = frontend_parse_bind_conv_key_text(_self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, pk3));
+                            fk = frontend_parse_bind_conv_key_text(frontend_sym_sym_fn_ptype(_self->sym, fi, pk3));
                             if (((!ak) || (!fk))) {
                                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                             }
@@ -3046,8 +3046,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
             if (fi >= 0) {
                 int ra = args;
                 int rai = 0;
-                while (((ra > 0) && (rai < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams))) {
-                    if (check_refout_arg(_self, ra, (int)((unsigned char)(_self->sym->__frontend_sym_symbolops_vptr->fn_pann(_self->sym, fi, rai))), _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, rai)) != 0) {
+                while (((ra > 0) && (rai < frontend_sym_sym_fn_at(_self->sym, fi)->nparams))) {
+                    if (check_refout_arg(_self, ra, (int)((unsigned char)(frontend_sym_sym_fn_pann(_self->sym, fi, rai))), frontend_sym_sym_fn_ptype(_self->sym, fi, rai)) != 0) {
                         return (-1);
                     }
                     ra = _self->arena->nodes[ra].next;
@@ -3055,7 +3055,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 }
             }
             if (fi >= 0) {
-                _self->arena->nodes[n].text2 = runtime_text_ct_intern(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->cname);
+                _self->arena->nodes[n].text2 = runtime_text_ct_intern(frontend_sym_sym_fn_at(_self->sym, fi)->cname);
                 if ((!_self->arena->nodes[n].text2)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -3069,10 +3069,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 prev = (-1);
                 k = 0;
                 first_arg = args;
-                while (((cur > 0) && (k < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams))) {
+                while (((cur > 0) && (k < frontend_sym_sym_fn_at(_self->sym, fi)->nparams))) {
                     const char * tr;
                     int ip = 0;
-                    if (_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, k), (&tr), (&ip))) {
+                    if (_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, frontend_sym_sym_fn_ptype(_self->sym, fi, k), (&tr), (&ip))) {
                         int boxed = _self->sup->__frontend_parse_supportops_vptr->maybe_box(_self->sup, cur, tr, ip);
                         if (boxed < 0) {
                             return (-1);
@@ -3099,9 +3099,9 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 int prev = (-1);
                 int k = 0;
                 int first_arg = args;
-                while (((cur > 0) && (k < _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->nparams))) {
+                while (((cur > 0) && (k < frontend_sym_sym_fn_at(_self->sym, fi)->nparams))) {
                     int is_cl = _self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur);
-                    if (((!is_cl) && (strcmp(_self->sym->__frontend_sym_symbolops_vptr->fn_ptype(_self->sym, fi, k), "struct __ct_slice") == 0))) {
+                    if (((!is_cl) && (strcmp(frontend_sym_sym_fn_ptype(_self->sym, fi, k), "struct __ct_slice") == 0))) {
                         int view = _self->__frontend_parse_exprtypes_vptr->slice_view_from_array(_self, cur);
                         if (view < 0) {
                             return (-1);
@@ -3286,8 +3286,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                     }
                 }
 {
-                    int gt = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, nm);
-                    if (((gt >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, gt)->ntparams == 1))) {
+                    int gt = frontend_sym_sym_fn_find(_self->sym, nm);
+                    if (((gt >= 0) && (frontend_sym_sym_fn_at(_self->sym, gt)->ntparams == 1))) {
                         char tmsg[MAX_TEXT + 64];
                         snprintf(tmsg, sizeof(tmsg), "generic function '%s' needs a type argument", nm);
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tmsg);
@@ -3309,10 +3309,10 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                     }
                     return n;
                 }
-                vf = _self->sym->__frontend_sym_symbolops_vptr->resolve_func(_self->sym, nm);
+                vf = frontend_sym_sym_fn_resolve(_self->sym, nm);
                 if (vf >= 0) {
                     _self->arena->nodes[n].kind = N_RAW;
-                    _self->arena->nodes[n].text = runtime_text_ct_intern(_self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, vf)->cname);
+                    _self->arena->nodes[n].text = runtime_text_ct_intern(frontend_sym_sym_fn_at(_self->sym, vf)->cname);
                     if ((!_self->arena->nodes[n].text)) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
@@ -3511,7 +3511,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
             rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             goto done;
         }
-        fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, cand);
+        fi = frontend_sym_sym_fn_find(_self->sym, cand);
         if (((fi < 0) && (nseg == 2))) {
             const char * tn = frontend_sym_sym_type_resolve_text(_self->sym, seg[0]);
             const char * us = (tn ? strrchr(tn, '_') : (const char *)(0));
@@ -3520,7 +3520,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
                 rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 goto done;
             }
-            fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, cand);
+            fi = frontend_sym_sym_fn_find(_self->sym, cand);
         }
         if (fi < 0) {
             char * tq = 0;
@@ -3623,7 +3623,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
             rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "no function of that name in that namespace");
             goto done;
         }
-        cname = _self->sym->__frontend_sym_symbolops_vptr->fn_at(_self->sym, fi)->cname;
+        cname = frontend_sym_sym_fn_at(_self->sym, fi)->cname;
         (*form) = 1;
         rc = 0;
         goto done;
@@ -3947,7 +3947,7 @@ static int ref_arg_place(struct frontend_parse_Expr * self, int n) {
             }
             return 1;
         }
-        if (self->sym->__frontend_sym_symbolops_vptr->find_func(self->sym, self->arena->nodes[n].text2) >= 0) {
+        if (frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2) >= 0) {
             return 0;
         }
         return 1;
@@ -4988,10 +4988,10 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
         if ((a >= 0)) {
             __ct_matched34 = 1;
             {
-                np = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, a)->nparams;
+                np = frontend_sym_sym_fn_at(self->sym, a)->nparams;
                 for (k = 0; ((k < np) && (k < 16)); k++) {
-                    fts[k] = self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, a, k);
-                    anns[k] = (int)((unsigned char)(self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, a, k)));
+                    fts[k] = frontend_sym_sym_fn_ptype(self->sym, a, k);
+                    anns[k] = (int)((unsigned char)(frontend_sym_sym_fn_pann(self->sym, a, k)));
                 }
             }
         }
@@ -5029,7 +5029,7 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
     }
     ret = "";
     if (kind == 0) {
-        ret = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, a)->ret;
+        ret = frontend_sym_sym_fn_at(self->sym, a)->ret;
     }
     else {
         if (kind == 1) {
@@ -5232,10 +5232,10 @@ static int strview_rewrite(struct frontend_parse_Expr * self, int args, int kind
     int head;
     np = 0;
     if (((kind == 0) && (a >= 0))) {
-        np = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, a)->nparams;
+        np = frontend_sym_sym_fn_at(self->sym, a)->nparams;
         for (k = 0; ((k < np) && (k < 16)); k++) {
-            fts[k] = self->sym->__frontend_sym_symbolops_vptr->fn_ptype(self->sym, a, k);
-            anns[k] = (int)((unsigned char)(self->sym->__frontend_sym_symbolops_vptr->fn_pann(self->sym, a, k)));
+            fts[k] = frontend_sym_sym_fn_ptype(self->sym, a, k);
+            anns[k] = (int)((unsigned char)(frontend_sym_sym_fn_pann(self->sym, a, k)));
         }
     }
     else {
