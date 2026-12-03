@@ -1,0 +1,81 @@
+# TEST-31 · 生成 C 体积预算门禁（G5）
+
+| 项 | 值 |
+| --- | --- |
+| 模块 | testing（生成 C 体积/可达性回归） |
+| 定性 | 门禁/预算/ratchet，不是语言特性 |
+| 严重度 | **High（P1；没有预算门禁则 SH-133 无法证明有效、也无法防回退）** |
+| 锚点 | `7cfdb2a3a`（v1.2.6）；本卡 §2 实测 |
+| 状态 | **open** |
+| 窗口 | **v1.2.6**（代码生成批；红证先于 [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)） |
+| 负责人 | TEST（脚本/夹具）；VERIFY（基线）；REV（阈值签收） |
+| 依据 | `hello` 3 行 → `--emit-c=single` 636 行；`multi` 用户 28 + runtime 610 + header 92；无任何门禁约束「产物行数与真实依赖成比例」 |
+| 关联 | [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-134](../selfhost/sh134-core-unit-split.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md)、[TEST-30](test30-codegen-quality-gates.md) |
+
+## 1 范围
+
+1. **脚本**：新增 `selfhost/check-emit-size.sh`，默认对 3 个体积夹具跑 `--emit-c=multi` 与 `--emit-c=single`，输出每个夹具的行数与未触达符号检查，失败时非 0。
+2. **夹具**：`test/ast/emit_size/` 下三个 `.ct`：
+   - `hello_str.ct`：`String msg = "Hello, Ct!"; msg.println(); msg.release();`
+   - `hello_lit.ct`：`"hello".println();`
+   - `trait_vtbl.ct`：一个两方法 trait，`A` 只派发一个方法，`B` 完全不派发。
+3. **G5 预算（初始值；SH-133 落地后按实测收紧，只许降）**：
+
+| 夹具 | 形态 | 预算 |
+| --- | --- | --- |
+| `hello_str` | `single` 总行数 | ≤ 150 |
+| `hello_str` | `multi` 用户 `.c` | ≤ 60 |
+| `hello_str` | `multi` `ct_runtime.c` | ≤ 150 |
+| `hello_lit` | `single` 总行数 | ≤ 30 |
+| `hello_lit` | `multi` 运行时段 | ≤ 30 |
+
+4. **G5 符号检查**：`hello_str` 的 runtime 中，`ct_String_len`、`ct_String_slice`、`ct_String_copy`、`ct_String_concat`、`ct_Str_byte_index_of` 的定义数必须为 0；`ct_String_println`、`ct_String_release`、`ct_String_as_str` 必须存在。
+5. **G5 vtable 检查**：`trait_vtbl.ct` 中无派发的 trait 表定义数为 0；部分派发的表只出现被调用方法名。
+6. **G5 行为检查**：两个 hello 夹具编译运行后 stdout 分别为 `Hello, Ct!` 与 `hello`（各带换行），退出码 0。
+7. **G5 确定性**：同输入两次输出到不同目录，路径归一后 `cmp` 一致（复用 TEST-30 G3 规则）。
+
+## 2 红证（当前 v1.2.6，未实现 SH-133）
+
+```console
+$ sh selfhost/check-emit-size.sh /tmp/emit-size
+FAIL single hello_str: 636 lines > 150
+FAIL multi hello_str: runtime 610 lines > 150
+FAIL dead symbols: ct_String_len ct_String_slice ct_String_copy ct_String_concat
+FAIL trait_vtbl: no-dispatch table emitted
+emit-size: FAIL (… passed, 4 failed)   # exit 1
+```
+
+（行数为 [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md) §2 的实测：636 / 610 / 92；脚本落地时以实际输出为准，红证保留原始输出。）
+
+## 3 处置
+
+- 先提交夹具与脚本（红），由 VERIFY 认定红证；再由 [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md) 转绿。
+- 接线：`selfhost/check-all.sh` 先以 `--soft` 调用（只报告），基线稳定后转硬；macOS CI 硬跑。
+- 预算表入库为 `test/codegen-baseline.tsv` 的新 `G5` 行（字段沿用 TEST-30 的十列），升预算必须单独提交并由 REV 写明理由。
+- 不把 `greeter` 等大语料的绝对行数写成硬阈值（当前 1,381 行，SH-133 后的合理值需实测）；大语料只做 ratchet（只许降）。
+
+## 4 验收判据
+
+| # | 判据 | 命令 / 阈值 |
+| --- | --- | --- |
+| A1 | 脚本可重复运行，输出每个夹具两形态的行数与符号/vtable/行为结果 | `sh selfhost/check-emit-size.sh /tmp/emit-size` 连续两次结果一致 |
+| A2 | 上述 5 条行数预算全部满足 | 脚本 `lines <= budget` 全绿 |
+| A3 | 符号检查：未触达符号定义数 0、已触达符号存在 | `grep` 计数断言全绿 |
+| A4 | vtable 检查：无派发 0 表；部分派发只初化可达槽 | 夹具断言全绿 |
+| A5 | 行为：两个 hello 的 stdout/退出码符合预期 | 脚本运行断言全绿 |
+| A6 | 确定性：两次输出归一后逐字节一致 | `cmp` 为空 |
+| A7 | 接线：`check-all.sh` 有调用点；软阶段不阻塞，转硬后失败必须非 0 | `grep -n check-emit-size selfhost/check-all.sh`；失败注入测试 |
+| A8 | 全量门禁零失败 | `bash selfhost/check-all.sh 2>&1 \| tail -3` |
+
+## 5 风险与依赖
+
+- 预算是「用户可见质量」的代理指标：阈值太松起不到作用，太紧会把合理的运行时增长判红。初始值按 §1 表，SH-133 后用实测收紧，升预算需 REV 签字。
+- 依赖 SH-133 才能转绿；本卡先红后绿，红证由 VERIFY 认定。
+- 与 TEST-30 共用 `--emit-c` 生成与确定性规则，避免两套脚本各行其是；不重复 G1–G4 的计数。
+- 不覆盖 compile 模式（`ct hello.ct --emit-c=single`，910 行，`*.shim.h` 整段展开）；该路径单独跟踪。
+
+## 6 范围外
+
+- 不做二进制体积门禁（`-ffunction-sections` / `--gc-sections` 是用户侧构建选项）。
+- 不把可读性评分、行宽、前奏比例纳入 G5。
+- 不裁决 SH-134 是否执行；只提供同一批夹具作为拆分前后的度量。
