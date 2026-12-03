@@ -11,6 +11,7 @@
 #include "Lexer.h"
 #include "Unit.h"
 #include "UnitGraph.h"
+#include "BuiltinLayer.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -257,6 +258,7 @@ struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
 struct frontend_module_UnitGraph;
+struct frontend_module_BuiltinLayer;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -859,14 +861,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_find_builtin(void *s
 
 static int frontend_module_Module_frontend_module_ModuleOps_is_builtin_unit(void *self, int u) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    int i;
-    (void)(_self);
-    for (i = 0; i < _self->nbuiltin; i++) {
-        if (_self->builtin_units[i] == u) {
-            return 1;
-        }
-    }
-    return 0;
+    return (frontend_module_builtin_layer_slot((&_self->builtins), u) >= 0);
 }
 
 static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self, const char * path) {
@@ -2157,8 +2152,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         for (i = 0; i < _self->nunits; i++) {
             int bu = 0;
             int k;
-            for (k = 0; k < _self->nbuiltin; k++) {
-                if (_self->builtin_units[k] == i) {
+            for (k = 0; k < frontend_module_builtin_layer_count((&_self->builtins)); k++) {
+                if (frontend_module_builtin_layer_unit((&_self->builtins), k) == i) {
                     bu = 1;
                 }
             }
@@ -2281,19 +2276,10 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         backend_lir_ct_lir_disable_bodies();
     }
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
-    _self->nbuiltin = 0;
+    frontend_module_builtin_layer_init((&_self->builtins));
     _self->mem->in_builtin_layer = 0;
     _self->computed_live = 0;
     _self->tgraph_done = 0;
-    _self->builtin_live[0] = 0;
-    _self->builtin_live[1] = 0;
-    _self->builtin_live[2] = 0;
-    _self->builtin_live[3] = 0;
-    _self->builtin_live[4] = 0;
-    _self->builtin_live[5] = 0;
-    _self->builtin_live[6] = 0;
-    _self->builtin_live[7] = 0;
-    _self->builtin_live[8] = 0;
     backend_emit_ct_emit_clear_builtins();
     _self->mem->in_builtin_layer = 1;
 {
@@ -2323,8 +2309,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 if (bu < 0) {
                     return frontend_parse_ct_parse_report();
                 }
-                _self->builtin_units[_self->nbuiltin] = bu;
-                _self->nbuiltin += 1;
+                frontend_module_builtin_layer_add((&_self->builtins), bu);
                 backend_emit_ct_emit_add_builtin(bu);
                 if (_self->units[bu].is_map) {
                     int mi;
@@ -2389,8 +2374,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             for (u = 0; u < _self->nunits; u++) {
                 int is_builtin = 0;
                 int bj;
-                for (bj = 0; bj < _self->nbuiltin; bj++) {
-                    if (_self->builtin_units[bj] == u) {
+                for (bj = 0; bj < frontend_module_builtin_layer_count((&_self->builtins)); bj++) {
+                    if (frontend_module_builtin_layer_unit((&_self->builtins), bj) == u) {
                         is_builtin = 1;
                     }
                 }
@@ -2763,8 +2748,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         int bu;
         int cu;
         int any_used;
-        for (bo = 0; bo < _self->nbuiltin; bo++) {
-            bu = _self->builtin_units[bo];
+        for (bo = 0; bo < frontend_module_builtin_layer_count((&_self->builtins)); bo++) {
+            bu = frontend_module_builtin_layer_unit((&_self->builtins), bo);
             if ((!_self->units[bu].is_map)) {
                 continue;
             }
@@ -2777,25 +2762,25 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             _self->units[bu].builtin_map_used = any_used;
         }
     }
-    for (o = 0; o < _self->nbuiltin; o++) {
-        _self->builtin_live[o] = _self->__frontend_module_moduleops_vptr->builtin_live_for(_self, _self->builtin_units[o]);
+    for (o = 0; o < frontend_module_builtin_layer_count((&_self->builtins)); o++) {
+        frontend_module_builtin_layer_set_live((&_self->builtins), o, _self->__frontend_module_moduleops_vptr->builtin_live_for(_self, frontend_module_builtin_layer_unit((&_self->builtins), o)));
     }
     _self->computed_live = 1;
-    backend_lir_lmod_plan_set_live(_self->builtin_live, _self->nbuiltin);
+    backend_lir_lmod_plan_set_live(frontend_module_builtin_layer_lives((&_self->builtins)), frontend_module_builtin_layer_count((&_self->builtins)));
 {
         int bi;
         int nb = 0;
         int bu[9];
         const char * bh[9];
-        for (bi = 0; ((bi < _self->nbuiltin) && (nb < 9)); bi++) {
+        for (bi = 0; ((bi < frontend_module_builtin_layer_count((&_self->builtins))) && (nb < 9)); bi++) {
             const char * bb;
-            if ((!_self->builtin_live[bi])) {
+            if ((!frontend_module_builtin_layer_live((&_self->builtins), bi))) {
                 continue;
             }
-            if (_self->units[_self->builtin_units[bi]].is_map) {
+            if (_self->units[frontend_module_builtin_layer_unit((&_self->builtins), bi)].is_map) {
                 continue;
             }
-            bu[nb] = _self->builtin_units[bi];
+            bu[nb] = frontend_module_builtin_layer_unit((&_self->builtins), bi);
             bb = _self->units[bu[nb]].base;
             bh[nb] = ((strcmp(bb, "String") == 0) ? "String_" : bb);
             nb++;
@@ -2863,8 +2848,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
 {
         int bui;
         int bmap_active = 0;
-        for (bui = 0; bui < _self->nbuiltin; bui++) {
-            int bu = _self->builtin_units[bui];
+        for (bui = 0; bui < frontend_module_builtin_layer_count((&_self->builtins)); bui++) {
+            int bu = frontend_module_builtin_layer_unit((&_self->builtins), bui);
             if ((_self->units[bu].is_map && _self->units[bu].builtin_map_used)) {
                 bmap_active = 1;
             }
@@ -2992,7 +2977,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 continue;
             }
             bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-            if (((bs >= 0) && (!_self->builtin_live[bs]))) {
+            if (((bs >= 0) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
                 continue;
             }
             src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
@@ -3079,7 +3064,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         }
 {
             int bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-            if (((bs >= 0) && (!_self->builtin_live[bs]))) {
+            if (((bs >= 0) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
                 continue;
             }
         }
@@ -3166,7 +3151,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_builtin_live_for(voi
         return _self->units[u].builtin_map_used;
     }
     if ((!_self->tgraph_done)) {
-        rc = backend_tir_tgraph_builtin_live(_self->units, _self->nunits, _self->builtin_units, _self->nbuiltin, _self->arena, _self->sym, _self->tgraph_live);
+        rc = backend_tir_tgraph_builtin_live(_self->units, _self->nunits, frontend_module_builtin_layer_units((&_self->builtins)), frontend_module_builtin_layer_count((&_self->builtins)), _self->arena, _self->sym, _self->tgraph_live);
         if (rc != 0) {
             for (i = 0; i < 9; i++) {
                 _self->tgraph_live[i] = 1;
@@ -3424,20 +3409,14 @@ static int frontend_module_Module_frontend_module_ModuleOps_io_call_count(void *
 
 static int frontend_module_Module_frontend_module_ModuleOps_builtin_slot(void *self, int u) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    int i;
-    for (i = 0; i < _self->nbuiltin; i++) {
-        if (_self->builtin_units[i] == u) {
-            return i;
-        }
-    }
-    return (-1);
+    return frontend_module_builtin_layer_slot((&_self->builtins), u);
 }
 
 static int frontend_module_Module_frontend_module_ModuleOps_emit_unit(void *self, int u) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
 {
         int bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-        if ((((bs >= 0) && _self->computed_live) && (!_self->builtin_live[bs]))) {
+        if ((((bs >= 0) && _self->computed_live) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
             return 0;
         }
     }
@@ -3460,7 +3439,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_write_unit_header(vo
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
 {
         int bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-        if ((((bs >= 0) && _self->computed_live) && (!_self->builtin_live[bs]))) {
+        if ((((bs >= 0) && _self->computed_live) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
             return 0;
         }
     }
@@ -3686,27 +3665,27 @@ static int ct_unit_mixed_private(struct frontend_module_Module * self, int u) {
 static int ct_shell_add_layer_headers(struct frontend_module_Module * self, int unit, int pos) {
     int i;
     if (self->computed_live) {
-        for (i = 0; i < self->nbuiltin; i++) {
+        for (i = 0; i < frontend_module_builtin_layer_count((&self->builtins)); i++) {
             const char * base;
-            if ((!self->builtin_live[i])) {
+            if ((!frontend_module_builtin_layer_live((&self->builtins), i))) {
                 continue;
             }
-            if (self->builtin_units[i] == unit) {
+            if (frontend_module_builtin_layer_unit((&self->builtins), i) == unit) {
                 continue;
             }
-            if (self->units[self->builtin_units[i]].is_map) {
+            if (self->units[frontend_module_builtin_layer_unit((&self->builtins), i)].is_map) {
                 continue;
             }
-            base = self->units[self->builtin_units[i]].base;
+            base = self->units[frontend_module_builtin_layer_unit((&self->builtins), i)].base;
             if (ct_shell_inc(unit, pos, tool_sh_ct_scratch_fmt("#include \"%s.h\"", ((strcmp(base, "String") == 0) ? "String_" : base))) != 0) {
                 return 1;
             }
         }
     }
     else {
-        for (i = 0; i < self->nbuiltin; i++) {
+        for (i = 0; i < frontend_module_builtin_layer_count((&self->builtins)); i++) {
             const char * base;
-            int bu = self->builtin_units[i];
+            int bu = frontend_module_builtin_layer_unit((&self->builtins), i);
             if ((((bu < 0) || (bu >= self->nunits)) || (bu == unit))) {
                 continue;
             }
@@ -3811,7 +3790,7 @@ static int ct_shell_plan_add_includes(struct frontend_module_Module * self, int 
     if (ct_shell_add_layer_headers(self, unit, LINC_H_POST) != 0) {
         return 1;
     }
-    if (((self->nbuiltin > 0) && (ct_shell_inc(unit, LINC_H_POST, "") != 0))) {
+    if (((frontend_module_builtin_layer_count((&self->builtins)) > 0) && (ct_shell_inc(unit, LINC_H_POST, "") != 0))) {
         return 1;
     }
     return 0;
@@ -4270,8 +4249,8 @@ static int ct_spell_plan_add_mappro(struct frontend_module_Module * self, int un
             continue;
         }
         if (self->units[unit].builtin_map_used) {
-            for (k = 0; k < self->nbuiltin; k++) {
-                if (self->builtin_units[k] == d) {
+            for (k = 0; k < frontend_module_builtin_layer_count((&self->builtins)); k++) {
+                if (frontend_module_builtin_layer_unit((&self->builtins), k) == d) {
                     bmap_used = 1;
                 }
             }
@@ -5047,8 +5026,8 @@ static int ct_model_plan_build(struct frontend_module_Module * self, int prog) {
             continue;
         }
         skip = 0;
-        for (bi = 0; ((bi < self->nbuiltin) && (!skip)); bi++) {
-            int bu = self->builtin_units[bi];
+        for (bi = 0; ((bi < frontend_module_builtin_layer_count((&self->builtins))) && (!skip)); bi++) {
+            int bu = frontend_module_builtin_layer_unit((&self->builtins), bi);
             if (((bu < 0) || (bu >= self->nunits))) {
                 continue;
             }
@@ -5087,8 +5066,8 @@ static int ct_model_plan_build(struct frontend_module_Module * self, int prog) {
             continue;
         }
         skip = 0;
-        for (bi = 0; ((bi < self->nbuiltin) && (!skip)); bi++) {
-            int bu = self->builtin_units[bi];
+        for (bi = 0; ((bi < frontend_module_builtin_layer_count((&self->builtins))) && (!skip)); bi++) {
+            int bu = frontend_module_builtin_layer_unit((&self->builtins), bi);
             if (((bu < 0) || (bu >= self->nunits))) {
                 continue;
             }

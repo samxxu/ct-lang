@@ -21,6 +21,7 @@
 #include "Lexer.h"
 #include "Unit.h"
 #include "UnitGraph.h"
+#include "BuiltinLayer.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -176,6 +177,7 @@ struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
 struct frontend_module_UnitGraph;
+struct frontend_module_BuiltinLayer;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -276,9 +278,7 @@ struct frontend_module_Module {
     int inccap;
     const char * nsroot;
     int line_mode;
-    int builtin_units[9];
-    int nbuiltin;
-    int builtin_live[9];
+    struct frontend_module_BuiltinLayer builtins;
     int tgraph_live[9];
     int tgraph_done;
     int computed_live;
