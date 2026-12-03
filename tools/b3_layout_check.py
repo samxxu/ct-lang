@@ -228,7 +228,8 @@ def builtin_s10(texts):
     """Module owns no layer rows; BuiltinLayer answers the slot questions."""
     errs = []
     mod = blank(texts.get("Module.h.ct", ""))
-    layer = blank(texts.get("BuiltinLayer.h.ct", ""))
+    layer_raw = texts.get("BuiltinLayer.h.ct", "")
+    layer = blank(layer_raw)
     if not re.search(r"struct\s+BuiltinLayer\s+\w+\s*;", mod):
         errs.append("Module must hold the layer as a `struct BuiltinLayer` field")
     for field in ("builtin_units", "builtin_live"):
@@ -247,6 +248,26 @@ def builtin_s10(texts):
         errs.append("BuiltinLayer must declare the `int unit[9]` slot row")
     if not re.search(r"(?m)^\s*int\s+live\s*\[\s*9\s*\]\s*;", layer):
         errs.append("BuiltinLayer must declare the `int live[9]` liveness row")
+    # S10: the nine file names and the Box condition are data, not a
+    # nine-arm ternary ladder repeated in Module.
+    for fn in ("builtin_layer_slot_count", "builtin_layer_file",
+               "builtin_layer_is_box"):
+        if not re.search(r"\b%s\s*\(" % fn, layer):
+            errs.append("BuiltinLayer must expose `%s()`" % fn)
+    if not re.search(r"g_layer_files\s*\[", layer):
+        errs.append("BuiltinLayer must carry the `g_layer_files[]` name table")
+    for name in ('"Vec.h.ct"', '"Option.h.ct"', '"Result.h.ct"', '"Str.h.ct"',
+                 '"String.h.ct"', '"utf16/U16Str.h.ct"',
+                 '"utf16/U16String.h.ct"', '"Box.h.ct"', '"CharStr.m.ct"'):
+        if name not in layer_raw:
+            errs.append("BuiltinLayer's file table is missing %s" % name)
+    for fn in ("builtin_layer_slot_count", "builtin_layer_file"):
+        if not re.search(r"\b%s\s*\(" % fn, mod):
+            errs.append("Module must ask `%s()` for the layer file slot" % fn)
+    if re.search(r"bi\s*==\s*7", mod):
+        errs.append("Module still hard-codes `bi == 7`; use builtin_layer_is_box")
+    if re.search(r'"utf16/U16Str\.h\.ct"|"CharStr\.m\.ct"', mod):
+        errs.append("Module still carries the layer file-name ladder")
     return errs
 
 
@@ -367,6 +388,13 @@ def selftest():
                 fh.write("\nstatic int probe_layer(struct Module *self)\n"
                          "{\n    return self->builtins.unit[0];\n}\n")
             return
+        if kind == "builtin_ladder":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write('\nstatic const char *probe_file(int bi)\n'
+                         '{\n    if (bi == 7) return "Box.h.ct";\n'
+                         '    return "utf16/U16Str.h.ct";\n}\n')
+            return
         path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
         code = read(path)
         if kind == "no_context":
@@ -395,6 +423,8 @@ def selftest():
          "a builtin_units[] row re-added to Module is red"),
         ("builtin_index", "builtin_index", True,
          "a direct builtins.unit[] read is red"),
+        ("builtin_ladder", "builtin_ladder", True,
+         "a re-inlined file-name ladder is red"),
     ]
     for label, kind, want_red, desc in cases:
         root = fresh()
@@ -415,7 +445,8 @@ def selftest():
     print("b3_layout: selftest ok (context, unit-graph and builtin splits green; "
           "missing context, zero-argument accessor, uninitialised context, missing "
           "unit, host re-add, reversed import, self->unit_reaches, missing "
-          "BuiltinLayer, re-added builtin_units[] and direct builtins.unit[] red)")
+          "BuiltinLayer, re-added builtin_units[], direct builtins.unit[] and a "
+          "re-inlined file-name ladder red)")
     return 0
 
 
