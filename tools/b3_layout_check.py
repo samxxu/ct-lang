@@ -62,6 +62,25 @@ SCOPES = {
         },
         "s10": None,
     },
+    "builtin": {
+        "dir": MODULE_DIR,
+        "units": {
+            "Module.h.ct": ("Module", ["BuiltinLayer"]),
+            "BuiltinLayer.h.ct": ("BuiltinLayer", []),
+        },
+        "owner": {
+            "builtin_layer_init": "BuiltinLayer.h.ct",
+            "builtin_layer_add": "BuiltinLayer.h.ct",
+            "builtin_layer_count": "BuiltinLayer.h.ct",
+            "builtin_layer_unit": "BuiltinLayer.h.ct",
+            "builtin_layer_slot": "BuiltinLayer.h.ct",
+            "builtin_layer_live": "BuiltinLayer.h.ct",
+            "builtin_layer_set_live": "BuiltinLayer.h.ct",
+            "builtin_layer_units": "BuiltinLayer.h.ct",
+            "builtin_layer_lives": "BuiltinLayer.h.ct",
+        },
+        "s10": None,
+    },
 }
 
 
@@ -205,6 +224,35 @@ def module_s10(texts):
 SCOPES["module"]["s10"] = module_s10
 
 
+def builtin_s10(texts):
+    """Module owns no layer rows; BuiltinLayer answers the slot questions."""
+    errs = []
+    mod = blank(texts.get("Module.h.ct", ""))
+    layer = blank(texts.get("BuiltinLayer.h.ct", ""))
+    if not re.search(r"struct\s+BuiltinLayer\s+\w+\s*;", mod):
+        errs.append("Module must hold the layer as a `struct BuiltinLayer` field")
+    for field in ("builtin_units", "builtin_live"):
+        if re.search(r"(?m)^\s*int\s+%s\s*\[" % field, mod):
+            errs.append("Module still declares `%s[]`; BuiltinLayer owns the rows"
+                        % field)
+    for row in ("unit", "live"):
+        if re.search(r"->builtins\.%s\s*\[" % row, mod):
+            errs.append("Module indexes `builtins.%s[]` directly; use the "
+                        "builtin_layer_* accessors" % row)
+    for fn in ("builtin_layer_init", "builtin_layer_add", "builtin_layer_count",
+               "builtin_layer_unit", "builtin_layer_slot", "builtin_layer_live"):
+        if not re.search(r"\b%s\s*\(" % fn, mod):
+            errs.append("Module must ask `%s()` instead of indexing the layer" % fn)
+    if not re.search(r"(?m)^\s*int\s+unit\s*\[\s*9\s*\]\s*;", layer):
+        errs.append("BuiltinLayer must declare the `int unit[9]` slot row")
+    if not re.search(r"(?m)^\s*int\s+live\s*\[\s*9\s*\]\s*;", layer):
+        errs.append("BuiltinLayer must declare the `int live[9]` liveness row")
+    return errs
+
+
+SCOPES["builtin"]["s10"] = builtin_s10
+
+
 def check(root):
     errs = []
     for key in sorted(SCOPES):
@@ -271,9 +319,13 @@ def selftest():
 
     def fresh():
         root = tempfile.mkdtemp(prefix="b3layout.")
+        copied = set()
         for scope in SCOPES.values():
             src = os.path.join(real, scope["dir"])
             dst = os.path.join(root, scope["dir"])
+            if dst in copied:
+                continue
+            copied.add(dst)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copytree(src, dst)
         return root
@@ -301,6 +353,20 @@ def selftest():
                          "static int probe(void)\n"
                          "{\n    return self->unit_reaches(0, 1);\n}\n")
             return
+        if kind == "builtin_missing":
+            os.unlink(os.path.join(root, MODULE_DIR, "BuiltinLayer.h.ct"))
+            return
+        if kind == "builtin_readd":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\nint builtin_units[9];\n")
+            return
+        if kind == "builtin_index":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\nstatic int probe_layer(struct Module *self)\n"
+                         "{\n    return self->builtins.unit[0];\n}\n")
+            return
         path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
         code = read(path)
         if kind == "no_context":
@@ -323,6 +389,12 @@ def selftest():
         ("host_readd", "host_readd", True, "a graph helper re-added to Module is red"),
         ("reverse_import", "reverse_import", True, "a UnitGraph -> Module import is red"),
         ("module_walk", "module_walk", True, "a self->unit_reaches call is red"),
+        ("builtin_missing", "builtin_missing", True,
+         "a missing BuiltinLayer unit is red"),
+        ("builtin_readd", "builtin_readd", True,
+         "a builtin_units[] row re-added to Module is red"),
+        ("builtin_index", "builtin_index", True,
+         "a direct builtins.unit[] read is red"),
     ]
     for label, kind, want_red, desc in cases:
         root = fresh()
@@ -340,9 +412,10 @@ def selftest():
         for f in fails:
             print("b3_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("b3_layout: selftest ok (context and unit-graph splits green; missing "
-          "context, zero-argument accessor, uninitialised context, missing unit, "
-          "host re-add, reversed import and self->unit_reaches red)")
+    print("b3_layout: selftest ok (context, unit-graph and builtin splits green; "
+          "missing context, zero-argument accessor, uninitialised context, missing "
+          "unit, host re-add, reversed import, self->unit_reaches, missing "
+          "BuiltinLayer, re-added builtin_units[] and direct builtins.unit[] red)")
     return 0
 
 
