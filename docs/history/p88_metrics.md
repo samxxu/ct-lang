@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=109511 io_cap=2048
+     emitted_before=48223 emitted_after=109827 io_cap=2048
+     (SH-126 B3 BuiltinLayer 后复测：Module 的两行层槽位/`nbuiltin` 收进
+      `BuiltinLayer` 单元（+316 行编译期自身 C）；用户语料 1,254 文件逐字节、
+      25 goldens、自举两轮均不变，切片清单仍为 76，本次不改 kind 分支)
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
