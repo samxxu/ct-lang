@@ -23,6 +23,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/lang50.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 CT_CORE_DIR="$root/lib/core"
 export CT_CORE_DIR
+cc=${CC:-cc}
 ctast_build() { # dir [extra args...] -> build log at dir/build.log
     d=$1
     shift
@@ -168,7 +169,7 @@ else
     bad "lang50_plain: ordinary .ct regressed at ct check" "$(sed -n '1,4p' "$work/lang50_plain/check.log")"
 fi
 if ( cd "$work/lang50_plain" && "$ctast" prog.ct -o prog.c ) >"$work/lang50_plain/emit.log" 2>&1 \
-   && "${CC:-cc}" -std=c99 -Wall -Wextra -c "$work/lang50_plain/prog.c" -o "$work/lang50_plain/prog.o" \
+   && $cc -std=c99 -Wall -Wextra -c "$work/lang50_plain/prog.c" -o "$work/lang50_plain/prog.o" \
         >"$work/lang50_plain/cc.log" 2>&1; then
     ok "lang50_plain: ordinary .ct emits complete C"
 else
