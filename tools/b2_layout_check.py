@@ -145,8 +145,8 @@ SCOPES["parse"]["s10"] = parse_s10
 def driver_s10(texts):
     """layer_wanted is a `match`; the layer file names are one table."""
     errs = []
-    scan = texts.get("SourceScan.h.ct", "")
-    drv = texts.get("Driver.h.ct", "")
+    scan = blank(texts.get("SourceScan.h.ct", ""))
+    drv = blank(texts.get("Driver.h.ct", ""))
     if not re.search(r"match\s*\(\s*bi\s*\)", scan):
         errs.append("layer_wanted must dispatch with `match (bi)`")
     if re.search(r"if\s*\(\s*bi\s*==", scan):

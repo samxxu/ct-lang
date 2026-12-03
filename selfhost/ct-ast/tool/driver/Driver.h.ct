@@ -69,6 +69,20 @@ struct Driver {
     const char *version;
 } use DriverOps;
 
+/* S10 (SH-126 B2): the built-in layer's file names are data. The loop below
+   indexes this table by `bi`; the old nested conditional spelled the same
+   eight names inline and re-tested `bi` at every arm. */
+static const char *g_layer_files[] = {
+    "Vec.h.ct",
+    "Option.h.ct",
+    "Result.h.ct",
+    "Str.h.ct",
+    "String.h.ct",
+    "utf16/U16Str.h.ct",
+    "utf16/U16String.h.ct",
+    "Box.h.ct"
+};
+
 /* PH-66 R3: whole-identifier search over the input source. The layer is
    spliced per unit, so an unused unit must stay out of the product entirely
    (its prologue includes were what put <stdio.h> into an empty program). */
@@ -214,13 +228,7 @@ impl DriverOps for Driver {
            `lib/core` / `CT_CORE_DIR` and the fallbacks. */
         for (bi = 0; bi < 8; bi++) {
             const char *base;
-            base = bi == 0 ? "Vec.h.ct"
-                 : (bi == 1 ? "Option.h.ct"
-                 : (bi == 2 ? "Result.h.ct"
-                 : (bi == 3 ? "Str.h.ct"
-                 : (bi == 4 ? "String.h.ct"
-                 : (bi == 5 ? "utf16/U16Str.h.ct"
-                 : (bi == 6 ? "utf16/U16String.h.ct" : "Box.h.ct"))))));
+            base = g_layer_files[bi];
             if (insrc && !layer_wanted(insrc, bi)) continue;
             prog = -1;
             rr = self->m->find_builtin(in, base, &cand);
@@ -244,7 +252,7 @@ impl DriverOps for Driver {
                    a single-file product needs no shim file beside it. The
                    shim sits next to its unit, so no include root is involved. */
                 {
-                    char shimname[64];
+                    const char *shimname;
                     char *shimpath;
                     FILE *sf;
                     long ssz;
@@ -268,8 +276,13 @@ impl DriverOps for Driver {
                         if (bs) bnf = bs + 1;
                         bnl = strlen(bnf) > 5 ? strlen(bnf) - 5 : 0;
                     }
-                    if (bnl > 0 && bnl < sizeof shimname) {
-                        snprintf(shimname, sizeof shimname, "%.*s", (int)bnl, bnf);
+                    /* S10 (SH-126 B2): a name, not a truncated copy -- the
+                       shim leaf is interned at its exact length; the old
+                       `char[64]` row was the last fixed name buffer here. */
+                    shimname = (const char *)0;
+                    if (bnl > 0 && bnl < 64)
+                        shimname = runtime::text::ct_internf("%.*s", (int)bnl, bnf);
+                    if (shimname) {
                         shimpath = tool::sh::ct_scratch_fmt(
                             "%.*s/%s.shim.h",
                             lastslash ? (int)(lastslash - cand) : 0, cand,

@@ -365,45 +365,56 @@ pub int src_declares_Box(const char *s)
 pub int layer_wanted(const char *src, int bi)
 {
     if (src == 0) return 1;
-    if (bi == 0)
-        /* PH-80 (D-013): the string layer needs `Vec` for `split`, so the
-           container unit is spliced whenever either string half is. */
-        return src_has_word(src, "Vec") || src_has_word(src, "Map")
-            || src_has_word(src, "Str") || src_has_word(src, "String")
-            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-            || src_has_prefix(src, "u16_")
-            /* LANG-37: `.format()` splices `String`, whose `Map` block needs
-               the `Vec` unit even when the source never names either. */
-            || (src_has_str_recv(src) & 2) != 0;
-    if (bi == 1) return src_has_word(src, "Option");
-    if (bi == 2) return src_has_word(src, "Result");
-    if (bi == 3)
-        /* SH-120: `Str.h.ct` and `String.h.ct` are a pair -- String extends
-           Str and owns every allocating helper, so either name (or a `str_`
-           call) splices both; the UTF-16 half also needs them.
-           LANG-32 R2: a string literal in receiver position needs `Str`
-           itself, and the source names no layer unit at all for that shape. */
-        return src_has_word(src, "Str") || src_has_word(src, "String")
-            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-            || src_has_prefix(src, "u16_")
-            || src_has_str_recv(src) != 0;
-    if (bi == 4)
-        return src_has_word(src, "Str") || src_has_word(src, "String")
-            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
-            || src_has_prefix(src, "u16_")
-            /* LANG-37: `.format()` allocates through the String unit even when
-               the source never spells the type. */
-            || (src_has_str_recv(src) & 2) != 0;
-    if (bi == 5 || bi == 6)
-        /* SH-120: only a program that names the UTF-16 pair (or calls a
-           `u16_` layer function) splices the UTF-16 units. */
-        return src_has_word(src, "U16String") || src_has_word(src, "U16Str")
-            || src_has_prefix(src, "u16_");
-    /* PH-81: the Box template has its own unit, so programs that never name a
-       Box are byte-identical to the pre-S1 output. */
-    return !src_declares_Box(src)
-        && (src_has_Box_type(src) || src_has_new_expr(src));
+    /* S10 (SH-126 B2): one subject (`bi`) now dispatches in one `match`; the
+       old `if (bi == …)` chain repeated the subject seven times. Arms 5/6
+       keep their shared UTF-16 predicate. */
+    match (bi) {
+        0 => {
+            /* PH-80 (D-013): the string layer needs `Vec` for `split`, so the
+               container unit is spliced whenever either string half is. */
+            return src_has_word(src, "Vec") || src_has_word(src, "Map")
+                || src_has_word(src, "Str") || src_has_word(src, "String")
+                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+                || src_has_prefix(src, "u16_")
+                /* LANG-37: `.format()` splices `String`, whose `Map` block needs
+                   the `Vec` unit even when the source never names either. */
+                || (src_has_str_recv(src) & 2) != 0;
+        }
+        1 => { return src_has_word(src, "Option"); }
+        2 => { return src_has_word(src, "Result"); }
+        3 => {
+            /* SH-120: `Str.h.ct` and `String.h.ct` are a pair -- String extends
+               Str and owns every allocating helper, so either name (or a `str_`
+               call) splices both; the UTF-16 half also needs them.
+               LANG-32 R2: a string literal in receiver position needs `Str`
+               itself, and the source names no layer unit at all for that shape. */
+            return src_has_word(src, "Str") || src_has_word(src, "String")
+                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+                || src_has_prefix(src, "u16_")
+                || src_has_str_recv(src) != 0;
+        }
+        4 => {
+            return src_has_word(src, "Str") || src_has_word(src, "String")
+                || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+                || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+                || src_has_prefix(src, "u16_")
+                /* LANG-37: `.format()` allocates through the String unit even when
+                   the source never spells the type. */
+                || (src_has_str_recv(src) & 2) != 0;
+        }
+        5 | 6 => {
+            /* SH-120: only a program that names the UTF-16 pair (or calls a
+               `u16_` layer function) splices the UTF-16 units. */
+            return src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+                || src_has_prefix(src, "u16_");
+        }
+        _ => {
+            /* PH-81: the Box template has its own unit, so programs that never
+               name a Box are byte-identical to the pre-S1 output. */
+            return !src_declares_Box(src)
+                && (src_has_Box_type(src) || src_has_new_expr(src));
+        }
+    }
 }
