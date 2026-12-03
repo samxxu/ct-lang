@@ -127,7 +127,10 @@ CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
 
 LOWER_EXPR = os.path.join("selfhost", "ct-ast", "backend", "lir",
                        "LowerExpr.h.ct")
-LOWER_EXPR_PUB = ["lw_expr", "lw_hoist_scan", "lw_conds_put"]
+LOWER_EXPR_PUB = [
+    "lw_expr", "lw_hoist_scan", "lw_conds_init", "lw_conds_append",
+    "lw_conds_take", "lw_conds_free",
+]
 LOWER_EXPR_PRIVATE = [
     "lw_expr_body", "lw_expr_actual", "lw_expr_kid", "lw_call_name",
     "lw_closure_arg", "lw_hoist_scan_body", "lw_hoist_type",
@@ -549,6 +552,29 @@ def s10_errors(root):
         if "chain.release()" not in ct:
             errs.append("s10: the chain vectors must be released by their"
                         " owners (`chain.release()`)")
+    # LowerExpr S10: the match-condition text is one value object, not three
+    # loose locals + a caller-owned grow-retry helper.
+    host = read(os.path.join(root, LOWER))
+    epath = os.path.join(root, LOWER_EXPR)
+    if os.path.isfile(epath):
+        et = read(epath)
+        if not re.search(r"(?m)^pub struct ct_cond_text\s*\{", et):
+            errs.append("s10: `pub struct ct_cond_text` is missing")
+        for fn in ("lw_conds_init", "lw_conds_append", "lw_conds_take",
+                   "lw_conds_free"):
+            if find_function(et, fn) is None:
+                errs.append("s10: `%s` is missing" % fn)
+        if "lw_conds_put" in et or "lw_conds_put" in host:
+            errs.append("s10: `lw_conds_put` must be replaced by the"
+                        " `ct_cond_text` object")
+        body = find_function(et, "lw_expr_body")
+        if body is not None and "lw_conds_take(" not in body:
+            errs.append("s10: `lw_expr_body` must take the condition text"
+                        " through `lw_conds_take`")
+        body = find_function(host, "lw_stmt_match")
+        if body is not None and "lw_conds_take(" not in body:
+            errs.append("s10: `lw_stmt_match` must take the condition text"
+                        " through `lw_conds_take`")
     return errs
 
 
@@ -710,6 +736,14 @@ pub int ct_lir_try_body(void)
     return w == 0;
 }
 
+static int lw_stmt_match(struct LowerSession *w, int tsid)
+{
+    struct ct_cond_text cacc;
+    (void)w; (void)tsid;
+    (void)lw_conds_take(&cacc);
+    return 0;
+}
+
 pub void ct_lir_free(void)
 {
     struct LModule *l = lmod_get();
@@ -804,12 +838,32 @@ pub void ct_lir_free(void)
             estubs.append(
                 "static int lw_expr_body(struct LowerSession *w, int teid)\n"
                 "{\n    (void)teid;\n"
+                "    (void)lw_conds_take(0);\n"
                 "    return (*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0);\n}\n")
+            continue
+        if fn == "lw_conds_init":
+            estubs.append("pub void lw_conds_init(struct ct_cond_text *c)\n"
+                          "{\n    (void)c;\n}\n")
+            continue
+        if fn == "lw_conds_append":
+            estubs.append("pub int lw_conds_append(struct ct_cond_text *c,"
+                          " const char *s)\n{\n    (void)c; (void)s;\n"
+                          "    return 0;\n}\n")
+            continue
+        if fn == "lw_conds_take":
+            estubs.append("pub const char *lw_conds_take(struct ct_cond_text"
+                          " *c)\n{\n    (void)c;\n    return \"\";\n}\n")
+            continue
+        if fn == "lw_conds_free":
+            estubs.append("pub void lw_conds_free(struct ct_cond_text *c)\n"
+                          "{\n    (void)c;\n}\n")
             continue
         kind = "pub" if fn in LOWER_EXPR_PUB else "static"
         estubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
                       "    return 0;\n}\n" % (kind, fn))
-    expr = ("pub struct LowerExpr {\n    int unused;\n}\n\n"
+    cond = ("pub struct ct_cond_text {\n    char *buf;\n    int len;\n"
+            "    int cap;\n}\n\n")
+    expr = ("pub struct LowerExpr {\n    int unused;\n}\n\n" + cond
             + "\n".join(estubs))
     return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
             LOWER_TYPES: unit, CLEANUP: cleanup, LOWER_EXPR: expr}
@@ -979,6 +1033,13 @@ def selftest():
     expect_s10("a non-vector materialise is red",
                mutate_file(CLEANUP, "Vec<int> *chain",
                            "int *chain, int nchain"), True)
+    expect_s10("a dropped condition object is red",
+               mutate_file(LOWER_EXPR, "pub struct ct_cond_text {", "x {"),
+               True)
+    expect_s10("a re-added conds_put helper is red",
+               mutate_file(LOWER_EXPR, "pub void lw_conds_init",
+                           "pub int lw_conds_put(char **b, int *l);\n"
+                           "pub void lw_conds_init"), True)
 
     if fails:
         for f in fails:
