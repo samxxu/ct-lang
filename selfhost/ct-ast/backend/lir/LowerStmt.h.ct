@@ -1612,12 +1612,18 @@ pub int lw_block_finish(struct LowerSession *w, int tsid, int blk, int kind)
     if (w->aborted) return 0;
     if (lw_fill_block(w, tsid, blk) != 0) return -1;
     if (!w->aborted) {
-        if (backend::lir::lw_tail_cleanups(w, blk, s->scope,
-                             w->l->blocks[blk - 1].term == LT_RETURN) != 0)
+        /* CQ-3 (SH-132): a block that ends in `return` already added every
+           scope cleanup (defer bodies and owning releases) to the return
+           edge, where they print before the `return`. The closing-brace
+           tail copy is unreachable C, so it is not materialised at all. A
+           label after the `return` makes the return its own RETBLOCK, so
+           this block's terminator stays LT_NONE and the tail is kept. */
+        if (w->l->blocks[blk - 1].term != LT_RETURN
+            && backend::lir::lw_tail_cleanups(w, blk, s->scope, 0) != 0)
             return 0;
         /* SH-102: the block's own owning handles are released at its closing
-           brace, in reverse declaration order -- even after a `return` (the
-           emitter prints that dead code too). */
+           brace, in reverse declaration order. `lw_sb_tail` is a no-op for a
+           return-terminated block (the release is on the return edge). */
         if (backend::lir::lw_sb_tail(w, blk) != 0) return 0;
         /* the fall-out terminator for condition blocks: a CondJump back to
            the loop header / to the join, recorded for the S8 CFG pass */
