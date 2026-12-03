@@ -2032,6 +2032,23 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname,
                           int args, const char *rtype, int mline, int mcol);
 static int pf_callptr(struct Expr *self, int n);
 
+
+/* SH-126 B4: the parse_primary forms (bodies below the impl). */
+static int pp_generic(struct Expr *self);
+static int pp_number(struct Expr *self);
+static int pp_string(struct Expr *self);
+static int pp_offsetof(struct Expr *self);
+static int pp_va_arg(struct Expr *self);
+static int pp_dollar(struct Expr *self);
+static int pp_ident(struct Expr *self);
+static int pp_tmpl_static(struct Expr *self, int id_line, int id_col);
+static int pp_struct_static(struct Expr *self, int id_line, int id_col);
+static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char **qc_out);
+static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col);
+static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col);
+static int pp_name_value(struct Expr *self, int n, int id_line, int id_col);
+static int pp_paren(struct Expr *self);
+static int pp_into_self(struct Expr *self);
 impl ExprOps for Expr {
     /* LANG-32 S2 / D-035 D2: rewrite a template carrier into the statement
        block D2.7 specifies. The scan runs on the *source* spelling of the
@@ -3396,1532 +3413,33 @@ impl ExprOps for Expr {
        symbol slots are reused. S2 parses and checks only: nothing is emitted. */
     int parse_primary(void)
     {
-        int n, args, id_line, id_col;
-        /* S1a-0 C2p: `parse_qual_path` returns pool texts for the last
-           segment, the callee and the qualifier, so none of these can be cut at
-           160 bytes. `qc` doubles as the qualified call's callee spelling for
-           the generic call path below (empty for a plain call). */
-        const char *qc = "";
-        const char *qv = "";
-        const char *tsrc = "";
-        const char *nbuf = "";
-        const char *tag = "";
-        int qf;
-        int nu, nl, sl;
+        /* SH-126 B4: every primary form is its own file-scope helper;
+           this function is only the dispatch by leading token. The
+           bodies are the blocks this method held, moved by form. */
         (void)self;
-        /* PH-81 S1b: `new T { ... }` builds a `Box<T>`; `new` stays an ordinary
-           identifier everywhere else (contextual keyword). */
+        /* PH-81 S1b: `new T { ... }` builds a `Box<T>`; `new` stays an
+           ordinary identifier everywhere else (contextual keyword). */
         if (self->new_ahead()) return self->parse_new_expr();
-        /* C11 `_Generic(…)` is a pass-through: the whole selection is copied
-           into the string pool (`N_RAW`, `aux = 1`, `num` = offset) and handed
-           to the C compiler, which owns the arm choice. ct does not read the
-           arms, so a trait call or a boxing inside one is not rewritten. */
-        if (self->lex->tok == T_ID && self->lex->tok_is("_Generic")) {
-            const char *gname = "_Generic";
-            int off, depth, k, prev_tag;
-            n = self->sup->new_node(N_RAW);
-            if (n < 0) return -1;
-            off = self->arena->str_begin();
-            for (k = 0; gname[k]; k++)
-                if (self->arena->str_put(gname[k]) != 0)
-                    return self->sup->fail("string pool is full");
-            self->sup->lex_next();
-            if (self->lex->tok != T_PUNCT || !self->lex->tok_is("("))
-                return self->sup->fail("expected '(' after _Generic");
-            depth = 0;
-            prev_tag = 0;
-            for (;;) {
-                const char *tbuf;
-                int m;
-                if (self->lex->tok == T_EOF) return self->sup->fail("unterminated _Generic");
-                if (self->arena->str_put(' ') != 0)
-                    return self->sup->fail("string pool is full");
-                /* an integer token keeps its value, not its spelling */
-                if (self->lex->tok == T_NUM && !self->lex->tokfloat)
-                    tbuf = runtime::text::ct_internf("%ld", self->lex->toknum);
-                else
-                    tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                        self->lex->tokstr.len);
-                if (!tbuf) return self->sup->fail("out of memory");
-                /* the body is copied verbatim, so a bare type parameter here
-                   would reach the output as an undeclared name; refuse it
-                   instead of emitting bad C (SH-62). `struct T` / `union T` /
-                   `enum T` is a tag, not the parameter, so it stays legal. */
-                if (self->in_generic && expr_generic_param(self, tbuf) && !prev_tag)
-                    return self->sup->fail("type parameter cannot be used inside _Generic");
-                prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
-                           || strcmp(tbuf, "enum") == 0;
-                for (m = 0; tbuf[m]; m++)
-                    if (self->arena->str_put(tbuf[m]) != 0)
-                        return self->sup->fail("string pool is full");
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
-                    depth--;
-                    if (depth == 0) {
-                        self->sup->lex_next();
-                        break;
-                    }
-                }
-                self->sup->lex_next();
-            }
-            self->arena->str_end();
-            self->arena->nodes[n].num = off;
-            self->arena->nodes[n].aux = 1;
-            return n;
-        }
-        if (self->lex->tok == T_NUM) {
-            /* SEC-21/F19a: the scanner saturates at LONG_MAX; a value that did
-               not fit is a diagnostic, never a silently clipped constant. */
-            if (!self->lex->tokfloat && self->lex->tokovf)
-                return self->sup->fail("an integer literal is too large for 'long'");
-            /* an integer keeps its value (`long`, emitted in decimal); a
-               floating literal keeps its spelling, since neither the value nor
-               the `f` / `L` suffix survives a `long` */
-            n = self->sup->new_node(self->lex->tokfloat ? N_FNUM : N_NUM);
-            if (n < 0) return -1;
-            if (self->lex->tokfloat) {
-                    self->arena->nodes[n].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-                    if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-            }
-            else {
-                self->arena->nodes[n].num = self->lex->toknum;
-                /* An integer suffix is spelling, not value: `U` may appear once
-                   and `L` twice, and the emitted form always orders them U then
-                   L (`uLL`, `LLu`, `lL` all become `ULL` / `LL`). */
-                nu = 0;
-                nl = 0;
-                for (sl = 0; sl < self->lex->toksuffix.len; sl++) {
-                    char sfx = self->lex->toksuffix.ptr[sl];
-                    if (sfx == 'u' || sfx == 'U') nu++;
-                    else nl++;
-                }
-                if (nu > 1 || nl > 2 || sl > 3)
-                    return self->sup->fail("an integer suffix may be U, L or LL");
-                if (nu && nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("ULL");
-                else if (nu && nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("UL");
-                else if (nu) self->arena->nodes[n].text = runtime::text::ct_intern("U");
-                else if (nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("LL");
-                else if (nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("L");
-                if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-            }
-            self->sup->lex_next();
-            return n;
-        }
-        if (self->lex->tok == T_STR) {
-            int off = self->arena->str_begin();
-            /* LANG-32 S2: the node's `num` is the string-pool offset, so the
-               source column the template diagnostics point at rides in `attr`
-               (a slot no string-literal reader uses). */
-            int col0 = self->lex->tokstart - self->lex->lstart + 1;
-            n = self->sup->new_node(N_STR);
-            if (n < 0) return -1;
-            /* adjacent literals concatenate; they are copied into the pool so the
-               joined string is not limited by MAX_TEXT */
-            while (self->lex->tok == T_STR) {
-                int m = 0;
-                if (self->lex->toktrunc)
-                    return self->sup->fail("string literal exceeds 65536 bytes; split it");
-                while (m < self->lex->tokstr.len) {
-                    if (self->arena->str_put((unsigned char)self->lex->tokstr.ptr[m]) != 0)
-                        return self->sup->fail("string pool is full");
-                    m++;
-                }
-                self->sup->lex_next();
-            }
-            self->arena->str_end();
-            self->arena->nodes[n].num = off;
-            self->arena->nodes[n].attr = col0;
-            return n;
-        }
-        /* `offsetof(<struct type>, <field>)` is a builtin, not a macro: CT has
-           no preprocessor, so the compiler recognises it here and the generated
-           `.c` keeps the same call (D-8). */
+        if (self->lex->tok == T_ID && self->lex->tok_is("_Generic"))
+            return pp_generic(self);
+        if (self->lex->tok == T_NUM) return pp_number(self);
+        if (self->lex->tok == T_STR) return pp_string(self);
         if (self->lex->tok == T_ID && self->lex->tok_is("offsetof")
-            && self->offsetof_ahead()) {
-            const char *tbuf;
-            const char *fname;
-            const char *base;
-            const char *kw;
-            const char *bp;
-            size_t bl;
-            int si, fi, known;
-            self->sup->lex_next();
-            if (self->sup->expect("(") != 0) return -1;
-            if (self->parse_type_text(&tbuf) != 0) return -1;
-            if (self->sup->expect(",") != 0) return -1;
-            if (self->lex->tok != T_ID) return self->sup->fail("expected a field name");
-            fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                 self->lex->tokstr.len);
-            if (!fname) return self->sup->fail("out of memory");
-            /* Phase 26 fix (SH-62): a type parameter has no field list here;
-               the instance emission substitutes `T` and C checks the field. */
-            if (self->in_generic && expr_generic_param(self, tbuf)) {
-                self->sup->lex_next();
-                if (self->sup->expect(")") != 0) return -1;
-                n = self->sup->new_node(N_OFFSETOF);
-                if (n < 0) return -1;
-                self->arena->nodes[n].text = tbuf;
-                self->arena->nodes[n].text2 = fname;
-                return n;
-            }
-            /* Both checks run while the cursor is still on the field, so the
-               diagnostic points at the argument the user has to fix. */
-            base = tbuf;
-            bp = base;
-            kw = "struct";
-            if (strncmp(bp, "struct ", 7) == 0) {
-                bp += 7;
-            } else if (strncmp(bp, "union ", 6) == 0) {
-                kw = "union";
-                bp += 6;
-            }
-            while (*bp == ' ') bp++;
-            bl = strlen(bp);
-            while (bl > 0 && (bp[bl - 1] == ' ' || bp[bl - 1] == '*')) bl--;
-            bp = runtime::text::ct_intern_len(bp, (int)bl);
-            if (!bp) return self->sup->fail("out of memory");
-            si = frontend::sym::sym_adt_find_struct(self->sym, bp);
-            if (si < 0) return self->sup->fail("offsetof needs a struct type");
-            /* a forward declaration has no field list yet: leave it to C */
-            known = !frontend::sym::sym_adt_struct_at(self->sym, si)->defined;
-            for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
-                if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, fname) == 0) known = 1;
-            if (!known) {
-                return self->sup->fail(runtime::text::ct_internf(
-                    "%s '%s' has no field '%s'", kw, bp, fname));
-            }
-            self->sup->lex_next();
-            if (self->sup->expect(")") != 0) return -1;
-            n = self->sup->new_node(N_OFFSETOF);
-            if (n < 0) return -1;
-            self->arena->nodes[n].text = tbuf;
-            self->arena->nodes[n].text2 = fname;
-            return n;
-        }
-        /* `va_arg(<ap>, <type>)` is the one stdarg macro that is not a call: its
-           second argument is a type, so it is a builtin like `offsetof` and the
-           generated `.c` keeps the same spelling (D-9). */
+            && self->offsetof_ahead())
+            return pp_offsetof(self);
         if (self->lex->tok == T_ID && self->lex->tok_is("va_arg")
-            && self->offsetof_ahead()) {
-            const char *tbuf;
-            int ap;
-            self->sup->lex_next();
-            if (self->sup->expect("(") != 0) return -1;
-            ap = self->parse_expr();
-            if (ap < 0) return -1;
-            if (self->sup->expect(",") != 0) return -1;
-            if (self->parse_type_text(&tbuf) != 0) return -1;
-            if (self->sup->expect(")") != 0) return -1;
-            n = self->sup->new_node(N_VAARG);
-            if (n < 0) return -1;
-            self->arena->nodes[n].a = ap;
-            self->arena->nodes[n].text = tbuf;
-            return n;
-        }
-        /* Phase 24: the range index. `$` has no C spelling of its own -- the
-           emitter renders it as `((int)<k>)` -- so it never reaches the symbol
-           table; outside the element expression of a range initialiser it is a
-           syntax error, never an undeclared name. */
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("$")) {
-            /* Phase 30: inside an `into` block `$` is the receiver itself. */
-            if (self->into_node >= 0) {
-                n = self->sup->new_node(N_INTO_SELF);
-                if (n < 0) return -1;
-                self->arena->nodes[n].num = self->into_node;
-                self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[self->into_node].text);
-                if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-                self->sup->lex_next();
-                return n;
-            }
-            if (!self->dollar_ok) return self->sup->fail("unexpected token");
-            n = self->sup->new_node(N_VAR);
-            if (n < 0) return -1;
-            self->arena->nodes[n].text2 = runtime::text::ct_intern("$");
-            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-            if (self->range_ctx) self->arena->nodes[n].text3 = runtime::text::ct_intern("range");
-            if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-            self->sup->lex_next();
-            return n;
-        }
-        if (self->lex->tok == T_ID) {
-            id_line = self->lex->tokline;
-            id_col = self->lex->tokstart - self->lex->lstart + 1;
-            /* P29-2: `Vec<int>::from(items, n)` -- the static (receiverless)
-               method of an instantiated struct. Only a name the template table
-               already holds enters here, and the lookahead insists on `:: name
-               (` after the closing `>`, so `a < b` on a variable keeps its
-               comparison meaning (D26-3). The node carries the instance
-               spelling, so the emitter writes `<Inst>_<method>(...)`. The
-               cursor is still on the template name, so `parse_inst_type` reads
-               `Vec<int>` exactly as a type position would. */
-            if ((frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0
-                 || (self->lex->tok_is("box")
-                     && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0))
-                && self->static_call_ahead()) {
-                const char *ibase;
-                const char *sm;
-                int mn;
-                if (self->parse_inst_type_text(&ibase) != 0) return -1;
-                if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("::")))
-                    return self->sup->fail("expected '::' after the instance type");
-                self->sup->lex_next();
-                if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
-                sm = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                  self->lex->tokstr.len);
-                if (!sm) return self->sup->fail("out of memory");
-                self->sup->lex_next();
-                if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("(")))
-                    return self->sup->fail("a static method call needs an argument list");
-                args = self->parse_args();
-                if (args < 0) return -1;
-                {
-                    int smi = self->inst_static_method(ibase, sm);
-                    if (smi == -2)
-                        return tool::diag::ct_sem_error(id_line, id_col,
-                            "static method is private to its unit", self->sup->mem->path);
-                    if (smi < 0)
-                        return self->sup->fail(tool::sh::ct_scratch_fmt(
-                            "'%s' has no static method '%s'", ibase, sm));
-                    /* LANG-49: a static factory's `Str` formal is a binding
-                       site, exactly like a free call's, so
-                       `U16String.from_utf8("abc")` materialises the immortal
-                       view instead of passing `char *` by value. */
-                    if (args > 0 && str_formal_present(self, self->arena->nodes[smi].a)) {
-                        int na = strview_rewrite(self, args, 2,
-                                                 self->arena->nodes[smi].a,
-                                                 -1, id_line, id_col);
-                        if (na < 0) return -1;
-                        args = na;
-                    }
-                    /* Phase 78 S2b: a receiverless inherent method's ref/out
-                       actuals are checked exactly like a free call. */
-                    {
-                        int spi = self->arena->nodes[smi].a;
-                        int sai = args;
-                        int swant = 0, sgot;
-                        while (spi > 0 && sai > 0) {
-                            if (check_refout_arg(self, sai,
-                                    self->arena->nodes[spi].aux,
-                                    self->arena->nodes[spi].text) != 0)
-                                return -1;
-                            spi = self->arena->nodes[spi].next;
-                            sai = self->arena->nodes[sai].next;
-                        }
-                        /* LANG-32 S3 / D-035 D3.5: a `static` method may end
-                           in `...` (after at least one named parameter); its
-                           tail gets the same one-time notice. */
-                        for (spi = self->arena->nodes[smi].a; spi > 0;
-                             spi = self->arena->nodes[spi].next)
-                            swant++;
-                        sgot = arg_count(self->arena, args)
-                               + self->closure_arg_count(args);
-                        if (frontend::sym::sym_adt_meth_variadic(self->sym, ibase, sm) && sgot > swant) {
-                            if (vararg_closure_tail(self, args, swant,
-                                                    id_line, id_col) != 0)
-                                return -1;
-                            vararg_warn(self, sm);
-                        }
-                    }
-                }
-                if (self->map_arity(id_line, id_col, ibase, sm,
-                                    arg_count(self->arena, args)
-                                    + self->closure_arg_count(args)) != 0)
-                    return -1;
-                mn = self->sup->new_node(N_MCALL);
-                if (mn < 0) return -1;
-                self->arena->nodes[mn].a = -1;
-                self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-                self->arena->nodes[mn].aux = 11;
-                self->arena->nodes[mn].text = runtime::text::ct_intern(ibase);
-                if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-                self->arena->nodes[mn].text2 = runtime::text::ct_intern(sm);
-                if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-                return mn;
-            }
-            /* P34 S5a: a non-generic inherent static call `Counter.make(5)`.
-               The name is a struct (not a template), followed by `.method(`.
-               A bare struct name that is not a static call falls through to
-               the ordinary variable path below, where it is reported as an
-               undeclared variable. */
-            /* LANG-2: the receiver may name a struct declared in the current
-               namespace (`lib_Box`) or exported from an imported one, so the
-               lookup goes through the same resolution the type layer uses
-               instead of comparing the bare token against the struct table.
-               `stext2` keeps the source spelling for diagnostics and rewind. */
-            {
-                const char *sres2;
-                const char *sqn2;
-                int sres2_is_type = 0;
-                sres2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                     self->lex->tokstr.len);
-                if (!sres2) return self->sup->fail("out of memory");
-                if (frontend::sym::sym_adt_find_struct(self->sym, sres2) < 0) {
-                    sqn2 = frontend::sym::sym_type_resolve_text(self->sym, sres2);
-                    if (!sqn2) return self->sup->fail("out of memory");
-                    if (frontend::sym::sym_adt_find_struct(self->sym, sqn2) >= 0)
-                        sres2 = sqn2;
-                    else if (frontend::sym::sym_type_find(self->sym, sqn2) >= 0
-                             || self->sym->find_type_alias(sqn2) >= 0
-                             || frontend::sym::sym_adt_find_trait(self->sym, sqn2) >= 0)
-                        sres2_is_type = 1;
-                }
-                if (frontend::sym::sym_adt_find_struct(self->sym, sres2) >= 0) {
-                int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
-                long snum2;
-                int sfloat2, strunc2;
-                const char *stext2;
-                int stext2_len;
-                const char *ssuf2_ptr; int ssuf2_len;
-                sp2 = self->lex->pos; sbol2 = self->lex->bol;
-                stok2 = self->lex->tok; snum2 = self->lex->toknum;
-                sline2 = self->lex->line; stokline2 = self->lex->tokline;
-                sstart2 = self->lex->tokstart; slstart2 = self->lex->lstart;
-                sfloat2 = self->lex->tokfloat; strunc2 = self->lex->toktrunc;
-                stext2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                      self->lex->tokstr.len);
-                if (!stext2) return self->sup->fail("out of memory");
-                stext2_len = self->lex->tokstr.len;
-                ssuf2_ptr = self->lex->toksuffix.ptr; ssuf2_len = self->lex->toksuffix.len;
-                self->sup->lex_next();   /* the struct name */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
-                    self->sup->lex_next();
-                    if (self->lex->tok == T_ID) {
-                        const char *sibase;
-                        const char *sm2;
-                        int mn2;
-                        sm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                           self->lex->tokstr.len);
-                        if (!sm2) return self->sup->fail("out of memory");
-                        self->sup->lex_next();
-                        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
-                            sibase = runtime::text::ct_internf("struct %s", sres2);
-                            if (!sibase) return self->sup->fail("out of memory");
-                            args = self->parse_args();
-                            if (args < 0) return -1;
-                            {
-                                int smi2 = self->inst_static_method(sibase, sm2);
-                                int swant = 0, sgot, sp2;
-                                if (smi2 == -2)
-                                    return tool::diag::ct_sem_error(id_line, id_col,
-                                        "static method is private to its unit", self->sup->mem->path);
-                                if (smi2 < 0)
-                                    return self->sup->fail(tool::sh::ct_scratch_fmt(
-                                        "'%s' has no static method '%s'", stext2, sm2));
-                                /* LANG-49: the same `Str`-formal binding as a
-                                   free call, for the dot spelling
-                                   `U16String.from_utf8("abc")`. */
-                                if (args > 0 && str_formal_present(self, self->arena->nodes[smi2].a)) {
-                                    int na = strview_rewrite(self, args, 2,
-                                                             self->arena->nodes[smi2].a,
-                                                             -1, id_line, id_col);
-                                    if (na < 0) return -1;
-                                    args = na;
-                                }
-                                /* LANG-32 S3 / D-035 D3.5: static variadic
-                                   method tail notice (see the template path). */
-                                for (sp2 = self->arena->nodes[smi2].a; sp2 > 0;
-                                     sp2 = self->arena->nodes[sp2].next)
-                                    swant++;
-                                sgot = arg_count(self->arena, args)
-                                       + self->closure_arg_count(args);
-                                if (frontend::sym::sym_adt_meth_variadic(self->sym, sibase, sm2)
-                                    && sgot > swant) {
-                                    if (vararg_closure_tail(self, args, swant,
-                                                            id_line, id_col) != 0)
-                                        return -1;
-                                    vararg_warn(self, sm2);
-                                }
-                            }
-                            if (self->map_arity(id_line, id_col, sibase, sm2,
-                                                arg_count(self->arena, args)
-                                                    + self->closure_arg_count(args)) != 0)
-                                return -1;
-                            mn2 = self->sup->new_node(N_MCALL);
-                            if (mn2 < 0) return -1;
-                            self->arena->nodes[mn2].a = -1;
-                            self->arena->nodes[mn2].b = (args == 0) ? -1 : args;
-                            self->arena->nodes[mn2].aux = 11;
-                            self->arena->nodes[mn2].text = runtime::text::ct_intern(sibase);
-                            if (!self->arena->nodes[mn2].text) return self->sup->fail("out of memory");
-                            self->arena->nodes[mn2].text2 = runtime::text::ct_intern(sm2);
-                            if (!self->arena->nodes[mn2].text2) return self->sup->fail("out of memory");
-                            return mn2;
-                        }
-                    }
-                }
-                /* not a static call: rewind so the variable path handles it */
-                self->lex->pos = sp2; self->lex->bol = sbol2;
-                self->lex->tok = stok2; self->lex->toknum = snum2;
-                self->lex->line = sline2; self->lex->tokline = stokline2;
-                self->lex->tokstart = sstart2; self->lex->lstart = slstart2;
-                self->lex->tokfloat = sfloat2; self->lex->toktrunc = strunc2;
-                self->lex->tokstr.ptr = self->lex->src + sstart2;
-                self->lex->tokstr.len = stext2_len;
-                self->lex->toksuffix.ptr = ssuf2_ptr; self->lex->toksuffix.len = ssuf2_len;
-                } else if (sres2_is_type) {
-                    /* LANG-7: the receiver names a declared type (typedef, enum,
-                       trait) but not a struct with static methods. The variable
-                       path would report `use of an undeclared variable` at the
-                       dot, sending the reader after an import; name the type
-                       instead. Only the `.method(` shape is claimed here -- any
-                       other use of the name rewinds to the variable path, so an
-                       enum-constant or alias typo keeps its old diagnostic. */
-                    int tp2, tbol2, ttok2, tline2, ttokline2, tstart2, tlstart2;
-                    long tnum2;
-                    int tfloat2, ttrunc2;
-                    const char *tm2;
-                    const char *ttext2_ptr; int ttext2_len;
-                    const char *tsuf2_ptr; int tsuf2_len;
-                    tp2 = self->lex->pos; tbol2 = self->lex->bol;
-                    ttok2 = self->lex->tok; tnum2 = self->lex->toknum;
-                    tline2 = self->lex->line; ttokline2 = self->lex->tokline;
-                    tstart2 = self->lex->tokstart; tlstart2 = self->lex->lstart;
-                    tfloat2 = self->lex->tokfloat; ttrunc2 = self->lex->toktrunc;
-                    ttext2_ptr = self->lex->tokstr.ptr; ttext2_len = self->lex->tokstr.len;
-                    tsuf2_ptr = self->lex->toksuffix.ptr; tsuf2_len = self->lex->toksuffix.len;
-                    tm2 = "";
-                    self->sup->lex_next();   /* the type name */
-                    if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
-                        self->sup->lex_next();
-                        if (self->lex->tok == T_ID) {
-                            tm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                               self->lex->tokstr.len);
-                            if (!tm2) return self->sup->fail("out of memory");
-                            self->sup->lex_next();
-                            if (!(self->lex->tok == T_PUNCT
-                                  && self->lex->tok_is("(")))
-                                tm2 = "";
-                        }
-                    }
-                    self->lex->pos = tp2; self->lex->bol = tbol2;
-                    self->lex->tok = ttok2; self->lex->toknum = tnum2;
-                    self->lex->line = tline2; self->lex->tokline = ttokline2;
-                    self->lex->tokstart = tstart2; self->lex->lstart = tlstart2;
-                    self->lex->tokfloat = tfloat2; self->lex->toktrunc = ttrunc2;
-                    self->lex->tokstr.ptr = ttext2_ptr; self->lex->tokstr.len = ttext2_len;
-                    self->lex->toksuffix.ptr = tsuf2_ptr; self->lex->toksuffix.len = tsuf2_len;
-                    if (tm2[0])
-                        return tool::diag::ct_sem_error(id_line, id_col,
-                            tool::sh::ct_scratch_fmt(
-                                "static method '%s' cannot be resolved: '%s' is a type name, "
-                                "not a variable", tm2, sres2), self->sup->mem->path);
-                }
-            }
-            n = self->sup->new_node(N_VAR);
-            if (n < 0) return -1;
-            self->arena->nodes[n].text2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
-            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-            /* Phase 78 S2a: remember that this name is a ref/out parameter, so
-               the emitter spells `(*name)` and the `out` walk can tell the
-               parameter from a same-named shadow. */
-            {
-                int rvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-                if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->ref_param)
-                    self->arena->nodes[n].aux = 2;
-                else if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->out_param)
-                    self->arena->nodes[n].aux = 3;
-            }
-            self->sup->lex_next();
-            /* Phase 31 S23b (L31-23): a view whose container was mutated after
-               it was taken is stale. A name followed by `=` is being rebound,
-               not read, so it is not a use of the old view. */
-            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("="))
-                && view_use(self, self->arena->nodes[n].text2, id_line, id_col) != 0)
-                return -1;
-            /* Phase 26 fix (SH-64): an identifier that names the current
-               template's type parameter is never a value. Type operands were
-               already taken by parse_unary / parse_type before this point, so
-               every identifier-resolution path that starts here -- a generic
-               instance, a qualified name, a call, the ALL_CAPS macro fallback,
-               a bare function value, `fnval_ok` -- must reject it. One guard at
-               the shared entry covers them all instead of patching each exit;
-               without it `return T;` emitted the raw `T`. */
-            if (self->in_generic && expr_generic_param(self, self->arena->nodes[n].text2)) {
-                char vmsg[MAX_TEXT + 64];
-                snprintf(vmsg, sizeof vmsg,
-                         "type parameter '%s' cannot be used as a value",
-                         self->arena->nodes[n].text2);
-                return self->sup->fail(vmsg);
-            }
-            /* Phase 26: `name<type>(...)` names a generic instance. Only a name
-               the symbol table already holds as a template enters this branch,
-               so `a < b` on a variable stays a comparison (D26-1/D26-3). */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-                int gfi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
-                if (gfi >= 0 && frontend::sym::sym_fn_at(self->sym, gfi)->ntparams == 1) {
-                    const char *targ;
-                    int gi;
-                    if (self->in_generic)
-                        return self->sup->fail("recursive generic calls are not supported");
-                    self->sup->lex_next();
-                    if (self->parse_type_text(&targ) != 0) return -1;
-                    if (self->fnptr_state || strcmp(targ, "void") == 0
-                        || strcmp(targ, frontend::sym::sym_fn_at(self->sym, gfi)->tparam) == 0) {
-                        return self->sup->fail(runtime::text::ct_internf(
-                                 "'%s' cannot be a generic type argument", targ));
-                    }
-                    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(">")))
-                        return self->sup->fail("expected '>' after the generic type argument");
-                    self->sup->lex_next();
-                    gi = self->generic_instance(gfi, targ, id_line, id_col);
-                    if (gi < 0) return -1;
-                    self->arena->nodes[n].text2 = runtime::text::ct_intern(self->sym->ginsts[gi].cname);
-                    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-                }
-            }
-            /* `Qual::fn(...)`: the qualifier names a namespace path or a type,
-               and the callee lives in that namespace. Without the call it names
-               a variable instead (`a::h`), whose C spelling is the mangled one. */
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("::")) {
-                tsrc = self->arena->nodes[n].text2;
-                if (self->parse_qual_path(self->arena->nodes[n].text2,
-                                          &nbuf, &qc, &qv, &qf) != 0)
-                    return -1;
-                self->arena->nodes[n].text2 = nbuf;
-                /* `Trait::ns`: a namespace-host interface value (SH-20). The
-                   host has no object, so the node carries no operand (`a`), the
-                   vtable is named after `text2` and `text3` keeps the source
-                   spelling for the emitter's diagnostics. */
-                if (qf == 3) {
-                    const char *mname;
-                    int mn;
-                    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(".")))
-                        return self->sup->fail("a static trait has no interface value");
-                    self->sup->lex_next();
-                    if (self->lex->tok != T_ID)
-                        return self->sup->fail("expected a method name");
-                    mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
-                                                         self->lex->tokstr.len);
-                    if (!mname) return self->sup->fail("out of memory");
-                    self->sup->lex_next();
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    mn = self->sup->new_node(N_MCALL);
-                    if (mn < 0) return -1;
-                    self->arena->nodes[mn].a = -1;
-                    self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-                    self->arena->nodes[mn].aux = 5;
-                    self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-                    if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text2 = runtime::text::ct_intern(mname);
-                    if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text3 = qv;
-                    if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
-                    if (self->map_arity(id_line, id_col, self->arena->nodes[n].text2,
-                                        mname, arg_count(self->arena, args)
-                                        + self->closure_arg_count(args)) != 0)
-                        return -1;
-                    /* 25.1: the trait segment is explicit, so the signature
-                       is this unit's to compare -- same 19.2 rules as a
-                       resolved trait method, and no receiver precedes the
-                       method's own parameters. */
-                    {
-                        int ti3, mi3;
-                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
-                        if (ti3 >= 0) {
-                            for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                                if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0) break;
-                            if (mi3 < self->sym->traits[ti3].nm) {
-                                if (self->map_closure_check(id_line, id_col, args,
-                                                            ti3, mi3) != 0)
-                                    return -1;
-                                /* LANG-40: a recipe's named formals take the
-                                   same `String`/literal -> `Str` binding. */
-                                if (args > 0) {
-                                    int na = strview_rewrite(self, args, 1, ti3, mi3,
-                                                             id_line, id_col);
-                                    if (na < 0) return -1;
-                                    args = na;
-                                    self->arena->nodes[mn].b = args;
-                                }
-                                if (self->argtype_check_static(id_line, id_col, mname, args,
-                                                               ti3, mi3) != 0)
-                                    return -1;
-                            }
-                        }
-                    }
-                    return mn;
-                }
-                /* Q2-A: `ns::method(...)` with the trait segment elided. The
-                   qualifier is a static map's namespace host and the method name
-                   is unique (parse_qual_path checked both), so this is the same
-                   recipe call `ns::Trait.method(...)` builds above. */
-                if (qf == 4) {
-                    int mn;
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    mn = self->sup->new_node(N_MCALL);
-                    if (mn < 0) return -1;
-                    self->arena->nodes[mn].a = -1;
-                    self->arena->nodes[mn].b = (args == 0) ? -1 : args;
-                    self->arena->nodes[mn].aux = 5;
-                    self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-                    if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text2 = qc;
-                    if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text3 = qv;
-                    if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
-                    if (self->map_arity(id_line, id_col, self->arena->nodes[n].text2,
-                                        qc, arg_count(self->arena, args)
-                                        + self->closure_arg_count(args)) != 0)
-                        return -1;
-                    /* 25.1: the namespace host resolved a unique trait, so its
-                       method signature is known here -- compare the actuals
-                       against it, receiver-free like the form above. */
-                    {
-                        int ti3, mi3;
-                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
-                        if (ti3 >= 0) {
-                            for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                                if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
-                            if (mi3 < self->sym->traits[ti3].nm) {
-                                if (self->map_closure_check(id_line, id_col, args,
-                                                            ti3, mi3) != 0)
-                                    return -1;
-                                if (args > 0) {
-                                    int na = strview_rewrite(self, args, 1, ti3, mi3,
-                                                             id_line, id_col);
-                                    if (na < 0) return -1;
-                                    args = na;
-                                    self->arena->nodes[mn].b = args;
-                                }
-                                if (self->argtype_check_static(id_line, id_col, qc, args,
-                                                               ti3, mi3) != 0)
-                                    return -1;
-                            }
-                        }
-                    }
-                    return mn;
-                }
-                /* P20-01: `Trait::method(recv, ...)` — the first actual is the
-                   receiver, so the node is the same static-recipe call as a
-                   type-host method (`aux == 6`), with the forced trait in
-                   `text3`. That is what lets two packages bind `len` to
-                   `char *` and the caller pick one. Writing the node directly
-                   must not skip the arity check the other static-recipe forms
-                   run, or an extra actual is dropped by the recipe with no
-                   diagnostic. */
-                if (qf == 5) {
-                    const char *rtype;
-                    int mn, rest, got;
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    if (args == 0)
-                        return self->sup->fail("a qualified method call needs a receiver argument");
-                    /* the receiver stands apart from the trait method's own
-                       parameters, exactly as in `Trait::ns.method(...)` */
-                    got = arg_count(self->arena, args) - 1;
-                    if (self->sup->expr_type_text(args, &rtype) != 0)
-                        return self->sup->fail("cannot infer the receiver type of a qualified method call");
-                    if (self->arena->nodes[args].kind == N_VAR) {
-                        int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[args].text2);
-                        if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
-                            rtype = runtime::text::ct_internf("%s *", rtype);
-                            if (!rtype) return self->sup->fail("out of memory");
-                        }
-                    }
-                    rest = self->arena->nodes[args].next;
-                    self->arena->nodes[args].next = -1;
-                    /* D25-3: a closure in the tail fills two recipe slots, so
-                       the count the method signature is compared with grows by
-                       one for each; the receiver is already out of `rest`. */
-                    got += self->closure_arg_count(rest);
-                    mn = self->sup->new_node(N_MCALL);
-                    if (mn < 0) return -1;
-                    self->arena->nodes[mn].a = args;
-                    self->arena->nodes[mn].b = rest;
-                    self->arena->nodes[mn].aux = 6;
-                    self->arena->nodes[mn].text = runtime::text::ct_intern(rtype);
-                    if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text2 = qc;
-                    if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[mn].text3 = nbuf;
-                    if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
-                    /* The trait's own signature is the judge: `nparams` counts
-                       the method's parameters, never the receiver. */
-                    {
-                        int ti3, mi3;
-                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
-                        if (ti3 >= 0) {
-                            for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
-                                if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
-                            if (mi3 < self->sym->traits[ti3].nm) {
-                                if (!(self->sym->traits[ti3].m[mi3].variadic
-                                      && got >= self->sym->traits[ti3].m[mi3].nparams)
-                                    && self->arity_check(id_line, id_col, qc, got,
-                                                         self->sym->traits[ti3].m[mi3].nparams) != 0)
-                                    return -1;
-                                /* 25.1: the receiver stays apart, so the
-                                   remaining actuals are compared with the
-                                   method's own parameters as written. */
-                                if (self->map_closure_check(id_line, id_col, rest,
-                                                            ti3, mi3) != 0)
-                                    return -1;
-                                if (rest > 0) {
-                                    int na = strview_rewrite(self, rest, 1, ti3, mi3,
-                                                             id_line, id_col);
-                                    if (na < 0) return -1;
-                                    rest = na;
-                                    self->arena->nodes[mn].b = rest;
-                                }
-                                if (self->argtype_check_static(id_line, id_col, qc, rest,
-                                                               ti3, mi3) != 0)
-                                    return -1;
-                                /* SH-60 / D-60-1: `Trait::method(recv, ...)`
-                                   keeps the receiver as the first actual, so
-                                   the same literal / top-level-const rule
-                                   applies. */
-                                if (self->recv_mut_check(args, rtype,
-                                                         self->sym->traits[ti3].m[mi3].is_mut,
-                                                         id_line, id_col, qc) != 0)
-                                    return -1;
-                            }
-                        }
-                    }
-                    /* D-036 D3 / D4.6: a qualified call still activates the
-                       built-in mapping it lands on (the layer unit is not an
-                       import edge, so the prologue would otherwise be missing).
-                       A qualified call onto a shadowed package row marks that
-                       row `used`, which keeps its prologue / `-I` / shim copy:
-                       the D4.4 escape hatch must stay compilable. */
-                    {
-                        int mi, bi;
-                        const char *rk3 = frontend::type::type_key_text(rtype);
-                        for (mi = 0; rk3 && mi < *self->sup->ty->nmaps; mi++) {
-                            struct MapTable *hm3 = &(*self->sup->ty->maps)[mi];
-                            const char *hk3;
-                            if (!hm3->is_static || !hm3->type_host) continue;
-                            if (!hm3->is_builtin && !hm3->shadowed) continue;
-                            if (strcmp(hm3->trait, nbuf) != 0) continue;
-                            hk3 = frontend::type::type_key_text(hm3->host_type);
-                            if (!hk3 || strcmp(hk3, rk3) != 0) continue;
-                            for (bi = 0; bi < hm3->nb; bi++)
-                                if (strcmp(hm3->b[bi].method, qc) == 0) {
-                                    if (hm3->is_builtin)
-                                        self->sup->builtin_map_used = 1;
-                                    if (hm3->shadowed) hm3->used = 1;
-                                    break;
-                                }
-                        }
-                    }
-                    return mn;
-                }
-                if (qf == 2) {
-                    tag = runtime::text::ct_internf("%s|%s", tsrc, qv);
-                    if (!tag) return self->sup->fail("out of memory");
-                    self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
-                    if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-                    self->arena->nodes[n].text2 = runtime::text::ct_intern(qc);
-                    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-                    self->arena->nodes[n].text3 = tag;
-                    if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-                    self->arena->nodes[n].kind = N_BOX;
-                    self->arena->nodes[n].a = -1;
-                    self->arena->nodes[n].aux = 4;
-                    self->arena->nodes[n].b = -1;
-                    return n;
-                }
-                if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
-                    qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, self->arena->nodes[n].text2);
-                    if (!qc) {
-                        const char *etn;
-                        int eti;
-                        etn = frontend::sym::sym_type_resolve_text(self->sym, qv);
-                        if (etn
-                            && (eti = frontend::sym::sym_type_find(self->sym, etn)) >= 0
-                            && self->sym->types[eti].kind == 5) {
-                            return self->sup->fail(runtime::text::ct_internf(
-                                     "'%s' has no member '%s'",
-                                     qv, self->arena->nodes[n].text2));
-                        }
-
-                        return self->sup->fail("no variable of that name in that namespace"
-                                               " (qualified type names are not supported;"
-                                               " use the bare name or an alias import)");
-                    }
-                    self->arena->nodes[n].text3 = qc;
-                    if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-                    return n;
-                }
-            }
-            if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
-                int fi;
-                /* L26-1: a template cannot be called without naming a type
-                   argument; the instance does not exist before this point. */
-                {
-                    int gchk = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
-                    if (gchk >= 0 && frontend::sym::sym_fn_at(self->sym, gchk)->ntparams == 1) {
-                        char gmsg[MAX_TEXT + 64];
-                        snprintf(gmsg, sizeof gmsg,
-                                 "generic function '%s' needs a type argument",
-                                 self->arena->nodes[n].text2);
-                        return self->sup->fail(gmsg);
-                    }
-                }
-                {
-                    int cl_line = self->lex->tokline;
-                    int cl_col = self->lex->tokstart - self->lex->lstart + 1;
-                    args = self->parse_args();
-                    if (args < 0) return -1;
-                    self->call_line = cl_line;
-                    self->call_col = cl_col;
-                }
-                /* PH-69-R2 (LANG-19): a call through a function-pointer
-                   variable has no symbol row, so its prototype is parsed from
-                   the variable's type (`int (*)(int, char *)`) and the same
-                   arity/type kernel is applied. A `...` tail accepts extras.
-                   SH-115 moved the kernel into `chk_callptr_args`, which the
-                   field and pointer-expression paths share. */
-                if (self->types_mode && *self->types_mode
-                    && frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2) < 0) {
-                    const char *an0 = self->arena->nodes[n].text2;
-                    const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
-                    if (ft
-                        && self->chk_callptr_args(ft, an0, args,
-                                                  self->call_line, self->call_col) != 0)
-                        return -1;
-                }
-                {
-                    const char *an = self->arena->nodes[n].text2;
-                    if (strcmp(an, "ct_atomic_load") == 0
-                        || strcmp(an, "ct_atomic_store") == 0
-                        || strcmp(an, "ct_atomic_cas") == 0) {
-                        const char *aop;
-                        const char *asuf;
-                        const char *t = "";
-                        const char *base;
-                        const char *helper;
-                        const char *ap, *aq;
-                        size_t alen;
-                        int a1, a2, a3, got;
-                        static const char *at_ints[] = {
-                            "char", "signed char", "unsigned char", "short",
-                            "unsigned short", "int", "unsigned", "long",
-                            "unsigned long", "long long", "unsigned long long",
-                            "_Bool", NULL
-                        };
-                        got = arg_count(self->arena, args);
-                        a1 = args;
-                        a2 = a1 >= 0 ? self->arena->nodes[a1].next : -1;
-                        a3 = a2 >= 0 ? self->arena->nodes[a2].next : -1;
-                        if (strcmp(an, "ct_atomic_load") == 0) {
-                            if (got != 1)
-                                return tool::diag::ct_sem_error(id_line, id_col,
-                                    "ct_atomic_load takes one argument", self->sup->mem->path);
-                            aop = "load";
-                        } else if (strcmp(an, "ct_atomic_store") == 0) {
-                            if (got != 2)
-                                return tool::diag::ct_sem_error(id_line, id_col,
-                                    "ct_atomic_store takes two arguments", self->sup->mem->path);
-                            aop = "store";
-                        } else {
-                            if (got != 3)
-                                return tool::diag::ct_sem_error(id_line, id_col,
-                                    "ct_atomic_cas takes three arguments", self->sup->mem->path);
-                            aop = "cas";
-                        }
-                        t = "";
-                        if (self->sup->expr_type_text(a1, &t) == 0) {
-                            if (self->arena->nodes[a1].kind == N_ADDR) {
-                                int ain = self->arena->nodes[a1].a;
-                                const char *vt = "";
-                                const char *vbuf;
-                                if (self->sup->expr_type_text(ain, &vt) == 0
-                                    && self->arena->nodes[ain].kind == N_VAR
-                                    && (vbuf = frontend::sym::sym_scope_var_type_text(self->sym, 
-                                            self->arena->nodes[ain].text2)) != 0)
-                                    t = runtime::text::ct_internf("%s *", vbuf);
-                                else if (vt[0])
-                                    t = runtime::text::ct_internf("%s *", vt);
-                                if (!t) return self->sup->fail("out of memory");
-                            } else if (self->arena->nodes[a1].kind == N_VAR) {
-                                t = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[a1].text2);
-                                if (!t) return self->sup->fail("out of memory");
-                            }
-                        }
-                        ap = strstr(t, "_Atomic(");
-                        if (!ap)
-                            return tool::diag::ct_sem_error(id_line, id_col,
-                                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                                self->sup->mem->path);
-                        ap += 8;
-                        aq = strchr(ap, ')');
-                        if (!aq || (alen = (size_t)(aq - ap)) == 0)
-                            return tool::diag::ct_sem_error(id_line, id_col,
-                                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                                self->sup->mem->path);
-                        base = runtime::text::ct_intern_len(ap, (int)alen);
-                        if (!base) return self->sup->fail("out of memory");
-                        for (aq++; *aq == ' '; aq++)
-                            ;
-                        if (*aq != '*')
-                            return tool::diag::ct_sem_error(id_line, id_col,
-                                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                                self->sup->mem->path);
-                        if (strcmp(base, "int") == 0) asuf = "int";
-                        else if (strcmp(base, "long") == 0) asuf = "long";
-                        else if (strcmp(base, "_Bool") == 0) asuf = "bool";
-                        else if (strcmp(base, "void *") == 0) asuf = "ptr";
-                        else
-                            return tool::diag::ct_sem_error(id_line, id_col,
-                                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
-                                self->sup->mem->path);
-                        if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
-                            int valarg = (strcmp(aop, "store") == 0) ? a2 : a3;
-                            const char *vt = "";
-                            int ok = 0, vi;
-                            vt = "";
-                            if (self->sup->expr_type_text(valarg, &vt) == 0) {
-                                int vk = self->arena->nodes[valarg].kind;
-                                if (vk == N_NUM) {
-                                    const char *s = self->arena->nodes[valarg].text;
-                                    vt = runtime::text::ct_intern(strcmp(s, "L") == 0 ? "long"
-                                             : strcmp(s, "U") == 0 ? "unsigned" : "int");
-                                } else if (vk == N_FNUM) {
-                                    vt = runtime::text::ct_intern("double");
-                                } else if (vk == N_ADDR
-                                           && self->arena->nodes[self->arena->nodes[valarg].a].kind == N_VAR) {
-                                    const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
-                                        self->arena->nodes[self->arena->nodes[valarg].a].text2);
-                                    if (it) vt = runtime::text::ct_internf("%s *", it);
-                                }
-                                if (!vt) return self->sup->fail("out of memory");
-                            }
-                            if (vt[0]) {
-                                ok = strcmp(vt, base) == 0;
-                                if (!ok && strcmp(base, "void *") == 0 && strchr(vt, '*')) ok = 1;
-                                if (!ok && (strcmp(base, "int") == 0
-                                            || strcmp(base, "long") == 0
-                                            || strcmp(base, "_Bool") == 0))
-                                    for (vi = 0; at_ints[vi]; vi++)
-                                        if (strcmp(vt, at_ints[vi]) == 0) { ok = 1; break; }
-                            } else ok = 1;
-                            if (!ok)
-                                return tool::diag::ct_sem_error(id_line, id_col,
-                                    "atomic value type mismatch", self->sup->mem->path);
-                        }
-                        if (strcmp(aop, "cas") == 0) {
-                            const char *et = "";
-                            int has_ptr = 0;
-                            size_t bl;
-                            et = "";
-                            if (self->sup->expr_type_text(a2, &et) == 0
-                                && self->arena->nodes[a2].kind == N_ADDR
-                                && self->arena->nodes[self->arena->nodes[a2].a].kind == N_VAR) {
-                                const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
-                                    self->arena->nodes[self->arena->nodes[a2].a].text2);
-                                if (it) {
-                                    et = runtime::text::ct_internf("%s *", it);
-                                    if (!et) return self->sup->fail("out of memory");
-                                }
-                            }
-                            if (et[0]) {
-                                bl = strlen(base);
-                                has_ptr = strcmp(et, base) != 0
-                                          && strncmp(et, base, bl) == 0
-                                          && (et[bl] == ' ' || et[bl] == '*')
-                                          && strchr(et, '*') != 0;
-                            }
-                            if (!has_ptr)
-                                return tool::diag::ct_sem_error(id_line, id_col,
-                                    "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
-                                    self->sup->mem->path);
-                        }
-                        helper = runtime::text::ct_internf("__ct_atomic_%s_%s", aop, asuf);
-                        if (!helper) return self->sup->fail("out of memory");
-                        self->arena->nodes[n].kind = N_CALL;
-                        self->arena->nodes[n].a = args;
-                        self->arena->nodes[n].b = -1;
-                        self->arena->nodes[n].aux = 0;
-                        self->arena->nodes[n].text3 = runtime::text::ct_intern("");
-                        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-                        self->arena->nodes[n].text2 = runtime::text::ct_intern(helper);
-                        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-                        self->sym->atomic_used = 1;
-                        return n;
-                    }
-                }
-                self->sym->errmsg = "";
-                if (qc[0]) fi = frontend::sym::sym_fn_find(self->sym, qc);
-                else fi = frontend::sym::sym_fn_resolve(self->sym, self->arena->nodes[n].text2);
-                if (fi < 0) {
-                    const char *why = frontend::sym::sym_scope_last_error(self->sym);
-                    if (why[0]) return self->sup->fail(why);
-                }
-                /* `p(args)` on a function-pointer variable: no function of that
-                   name exists and the lookup said nothing, so the callee is the
-                   variable. Calls through a pointer are emitted uniformly as
-                   `(*p)(args)` (D-7). */
-                if (fi < 0) {
-                    const char *vt = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[n].text2);
-                    if (vt && strstr(vt, "(*"))
-                        self->arena->nodes[n].aux = 1;
-                }
-                if (record_io_call(self, self->arena->nodes[n].text2, fi >= 0, id_line) != 0) return -1;
-                /* P-3.5 (SH-117): an unresolved callee is a C function. A
-                   by-value `String` / `Str` handle has no implicit conversion
-                   to the `char *` the C boundary spells, and a variadic
-                   position cannot declare one, so `printf("%s", s)` used to
-                   pass the struct by value. A call through a function-pointer
-                   variable (aux 1) has its own signature and is left alone. */
-                if (fi < 0 && self->arena->nodes[n].aux != 1 && args > 0) {
-                    int hcur = args;
-                    int hidx = 0;
-                    while (hcur > 0) {
-                        const char *hb;
-                        int self_anchor;
-                        /* LANG-35 / D-035 D3.3: `va_start(ap, self)` names the
-                           last *named parameter*, not a value; the emitter
-                           writes the C parameter spelling, so a handle-typed
-                           receiver (`Str` / `String` / `U16*`) is legal here.
-                           Every other handle actual keeps the SH-117 rule. */
-                        self_anchor = hidx == 1
-                            && strcmp(self->arena->nodes[n].text2, "va_start") == 0
-                            && self->arena->nodes[hcur].kind == N_VAR
-                            && strcmp(self->arena->nodes[hcur].text2, "self") == 0;
-                        hb = self_anchor ? (const char *)0
-                                         : str_handle_value_text(self, hcur);
-                        if (hb)
-                            return tool::diag::ct_sem_error(id_line, id_col,
-                                tool::sh::ct_scratch_fmt(
-                                    "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
-                                    hb, self->arena->nodes[n].text2),
-                                self->sup->mem->path);
-                        hidx++;
-                        hcur = self->arena->nodes[hcur].next;
-                    }
-                }
-                /* the call graph keeps the name the source wrote */
-                if (fi >= 0 && self->record_call(self->arena->nodes[n].text2, id_line) != 0) return -1;
-                /* Phase 21 S4: a closure actual must fill the callee's
-                   `(fn, env)` pair; an unresolved callee cannot be verified. */
-                if (args > 0
-                    && self->closure_arg_check(id_line, id_col, self->arena->nodes[n].text2,
-                                               args, fi) != 0)
-                    return -1;
-                /* 19.1: a resolved signature says how many arguments the callee
-                   takes; a variadic tail accepts any surplus past its named
-                   parameters. The message keeps the name the source wrote. */
-                if (fi >= 0) {
-                    int got, want, tail_ok;
-                    got = arg_count(self->arena, args) + self->closure_arg_count(args);
-                    want = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
-                    tail_ok = frontend::sym::sym_fn_at(self->sym, fi)->variadic && got > want;
-                    if (!tail_ok && self->arity_check(id_line, id_col, self->arena->nodes[n].text2,
-                                                      got, want) != 0)
-                        return -1;
-                }
-                /* PH-80 (E80-2): an expected-type-directed literal binds at a
-                   call argument too, so `"x".to_string()` reaches a `Str` formal
-                   and `String.from_utf16(...)`-style helpers stay usable. It
-                   runs before the argument-type pass, which would otherwise
-                   reject the `char *` spelling against a by-value struct.
-                   LANG-40 extends the same pass with the `String` -> `Str`
-                   zero-copy view at a `Str` formal. */
-                if (fi >= 0 && args > 0) {
-                    int na = strview_rewrite(self, args, 0, fi, -1, id_line, id_col);
-                    if (na < 0) return -1;
-                    if (na != args) {
-                        args = na;
-                        self->arena->nodes[n].a = args;
-                    }
-                }
-                /* LANG-26: an `out` formal is a binding site; a plain formal is
-                   not, so a convertible actual there gets the expression-ban
-                   diagnostic instead of the generic type mismatch. A closure
-                   actual occupies a `(fn, env)` pair, so the index walk is
-                   skipped when one is present. */
-                if (fi >= 0 && args > 0 && self->closure_arg_count(args) == 0
-                    && bind_conv_on()) {
-                    int pc2 = args, pk3 = 0;
-                    while (pc2 > 0 && pk3 < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
-                        int apos = self->arg_base + pk3;
-                        int aline2 = apos < self->argcap ? self->arg_line[apos] : id_line;
-                        int acol2 = apos < self->argcap ? self->arg_col[apos] : id_col;
-                        if (frontend::sym::sym_fn_pann(self->sym, fi, pk3) != 3) {
-                            const char *at = "";
-                            const char *fk;
-                            const char *ak;
-                            if (self->sup->expr_type_text(pc2, &at) == 0 && at[0]
-                                && bind_conv_struct_like(self, at)
-                                && bind_conv_any(self, at, "as")) {
-                                ak = bind_conv_key_text(at);
-                                fk = bind_conv_key_text(frontend::sym::sym_fn_ptype(self->sym, fi, pk3));
-                                if (!ak || !fk) return self->sup->fail("out of memory");
-                                if (strcmp(ak, fk) != 0) {
-                                    char pmsg[MAX_TEXT * 2];
-                                    snprintf(pmsg, sizeof pmsg,
-                                        "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
-                                        pk3 + 1, self->arena->nodes[n].text2);
-                                    return tool::diag::ct_sem_error(aline2, acol2, pmsg,
-                                                                    self->sup->mem->path);
-                                }
-                            }
-                        }
-                        pc2 = self->arena->nodes[pc2].next;
-                        pk3++;
-                    }
-                }
-                /* LANG-26 / D-020 §6.1: a convertible `out` actual becomes a
-                   formal-typed temporary plus a write-back. Done before the
-                   argument-type pass, which then sees a formal-typed variable;
-                   the place was judged above, before the replacement. */
-                if (fi >= 0 && args > 0 && self->closure_arg_count(args) == 0) {
-                    int na = bind_outconv_rewrite(self, n, args, 0, fi, -1, "", id_line, id_col);
-                    if (na < 0) return -1;
-                    args = na;
-                    self->arena->nodes[n].a = args;
-                }
-                /* 19.2: the argument types against the same signature, before
-                   the boxing pass rewrites interface arguments (an interface
-                   formal is skipped here, boxing owns it). */
-                if (fi >= 0
-                    && self->argtype_check(id_line, id_col, self->arena->nodes[n].text2,
-                                           args, fi, -1, -1) != 0)
-                    return -1;
-                /* Phase 78 S2a: a ref/out actual is a place, and an owning
-                   `out` actual must already hold a value. Checked on the
-                   arguments as written, before boxing rewrites a formal. */
-                if (fi >= 0) {
-                    int ra = args;
-                    int rai = 0;
-                    while (ra > 0 && rai < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
-                        if (check_refout_arg(self, ra,
-                                (int)(unsigned char)frontend::sym::sym_fn_pann(self->sym, fi, rai),
-                                frontend::sym::sym_fn_ptype(self->sym, fi, rai)) != 0)
-                            return -1;
-                        ra = self->arena->nodes[ra].next;
-                        rai++;
-                    }
-                }
-                /* the emitted call must spell the definition's C name */
-                if (fi >= 0) {
-                        self->arena->nodes[n].text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
-                        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
-                }
-                if (fi >= 0 && args > 0) {
-                    int cur, prev, k, first_arg;
-                    cur = args;
-                    prev = -1;
-                    k = 0;
-                    first_arg = args;
-                    while (cur > 0 && k < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
-                        const char *tr;
-                        int ip = 0;
-                        if (self->sup->iface_ref_type_text(frontend::sym::sym_fn_ptype(self->sym, fi, k), &tr, &ip)) {
-                            int boxed = self->sup->maybe_box(cur, tr, ip);
-                            if (boxed < 0) return -1;
-                            if (boxed != cur) {
-                                if (prev < 0) first_arg = boxed;
-                                else self->arena->nodes[prev].next = boxed;
-                                self->arena->nodes[boxed].next = self->arena->nodes[cur].next;
-                                cur = boxed;
-                            }
-                        }
-                        prev = cur;
-                        cur = self->arena->nodes[cur].next;
-                        k++;
-                    }
-                    args = first_arg;
-                }
-                /* PH-79 fix SH-100: an array actual for a `T[]` formal is a
-                   view, exactly like the local-declaration initialiser. Done
-                   after the checks above, which judge the source spelling. */
-                if (fi >= 0 && args > 0) {
-                    int cur = args, prev = -1, k = 0, first_arg = args;
-                    while (cur > 0 && k < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
-                        int is_cl = self->arg_is_closure(cur);
-                        if (!is_cl
-                            && strcmp(frontend::sym::sym_fn_ptype(self->sym, fi, k), "struct __ct_slice") == 0) {
-                            int view = self->slice_view_from_array(cur);
-                            if (view < 0) return -1;
-                            if (view != cur) {
-                                if (prev < 0) first_arg = view;
-                                else self->arena->nodes[prev].next = view;
-                                self->arena->nodes[view].next = self->arena->nodes[cur].next;
-                                cur = view;
-                            }
-                        }
-                        prev = cur;
-                        cur = self->arena->nodes[cur].next;
-                        /* a closure fills the host's `(fn, env)` pair */
-                        k += is_cl ? 2 : 1;
-                    }
-                    args = first_arg;
-                }
-                self->arena->nodes[n].kind = N_CALL;
-                self->arena->nodes[n].a = (args == 0) ? -1 : args;
-            } else if (frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2) >= 0) {
-                /* a declared variable: a namespaced global is emitted under its
-                   mangled C name, which is kept on the node for the emitter; a
-                   bare name may not pick between two imported exports */
-                const char *cn;
-                const char *nm = self->arena->nodes[n].text2;
-                if (frontend::sym::sym_scope_var_ambiguous(self->sym, nm)) {
-                    char amsg[512];
-                    snprintf(amsg, sizeof amsg,
-                             "variable '%s' is exported by more than one namespace; use a qualified name", nm);
-                    return self->sup->fail(amsg);
-                }
-                cn = frontend::sym::sym_scope_var_cname_text(self->sym, nm);
-                if (cn && strcmp(cn, nm) != 0) {
-                        self->arena->nodes[n].text3 = runtime::text::ct_intern(cn);
-                        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
-                }
-            } else {
-                /* CT has no preprocessor: an ALL_CAPS name is a macro constant
-                   (MAX_NODES, NULL, ...) and is emitted verbatim. Anything else
-                   still has to be declared. */
-                int ci, all_caps, vf;
-                const char *nm = self->arena->nodes[n].text2;
-                /* SH-114: a generic template used before its definition keeps
-                   the "must be defined first" rule, but the diagnostic names
-                   that rule instead of the generic undeclared-variable text.
-                   Only the `name<...>(` shape is eligible. The scan is inline:
-                   `v1-PH-0` is at the 512-function budget, so this diagnostic
-                   may not add a top-level helper (SH-109). */
-                if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
-                    const char *gsrc = self->sup->lex->src;
-                    int guse = self->sup->lex->pos;
-                    int gpos = 0, gdepth = 0, ghint = 0;
-                    int gnlen = (int)strlen(nm);
-                    while (gsrc[gpos] && !ghint) {
-                        char gc = gsrc[gpos];
-                        if (gc == '"' || gc == '\'') {
-                            char gq = gc;
-                            gpos++;
-                            while (gsrc[gpos] && gsrc[gpos] != gq) {
-                                if (gsrc[gpos] == '\\' && gsrc[gpos + 1]) gpos++;
-                                gpos++;
-                            }
-                            if (gsrc[gpos]) gpos++;
-                            continue;
-                        }
-                        if (gc == '/' && gsrc[gpos + 1] == '*') {
-                            gpos += 2;
-                            while (gsrc[gpos]
-                                   && !(gsrc[gpos] == '*' && gsrc[gpos + 1] == '/'))
-                                gpos++;
-                            if (gsrc[gpos]) gpos += 2;
-                            continue;
-                        }
-                        if (gc == '/' && gsrc[gpos + 1] == '/') {
-                            while (gsrc[gpos] && gsrc[gpos] != '\n') gpos++;
-                            continue;
-                        }
-                        if (gc == '{') { gdepth++; gpos++; continue; }
-                        if (gc == '}') {
-                            if (gdepth > 0) gdepth--;
-                            gpos++;
-                            continue;
-                        }
-                        if (gpos > guse && gdepth == 0
-                            && ((gc >= 'A' && gc <= 'Z') || (gc >= 'a' && gc <= 'z')
-                                || gc == '_')) {
-                            int gq = gpos + 1, gp, gd, gtp0, gtp1, gb;
-                            const char *gtp;
-                            while (gsrc[gq]
-                                   && ((gsrc[gq] >= 'A' && gsrc[gq] <= 'Z')
-                                       || (gsrc[gq] >= 'a' && gsrc[gq] <= 'z')
-                                       || (gsrc[gq] >= '0' && gsrc[gq] <= '9')
-                                       || gsrc[gq] == '_'))
-                                gq++;
-                            if (gq - gpos == gnlen
-                                && strncmp(gsrc + gpos, nm, (size_t)gnlen) == 0) {
-                                gp = gq;
-                                while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
-                                       || gsrc[gp] == '\n' || gsrc[gp] == '\r')
-                                    gp++;
-                                if (gsrc[gp] == '<') {
-                                    gp++;
-                                    while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
-                                           || gsrc[gp] == '\n' || gsrc[gp] == '\r')
-                                        gp++;
-                                    gtp0 = gp;
-                                    while (gsrc[gp]
-                                           && ((gsrc[gp] >= 'A' && gsrc[gp] <= 'Z')
-                                               || (gsrc[gp] >= 'a' && gsrc[gp] <= 'z')
-                                               || (gsrc[gp] >= '0' && gsrc[gp] <= '9')
-                                               || gsrc[gp] == '_'))
-                                        gp++;
-                                    gtp1 = gp;
-                                    gd = 0;
-                                    while (gsrc[gp]) {
-                                        if (gsrc[gp] == '<') gd++;
-                                        else if (gsrc[gp] == '>') {
-                                            if (gd == 0) { gp++; break; }
-                                            gd--;
-                                        }
-                                        gp++;
-                                    }
-                                    while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
-                                           || gsrc[gp] == '\n' || gsrc[gp] == '\r')
-                                        gp++;
-                                    if (gsrc[gp] == '(') {
-                                        gb = gpos - 1;
-                                        while (gb >= 0 && (gsrc[gb] == ' '
-                                               || gsrc[gb] == '\t'
-                                               || gsrc[gb] == '\n'
-                                               || gsrc[gb] == '\r')) gb--;
-                                        if (gb >= 0 && gsrc[gb] == '*') gb--;
-                                        while (gb >= 0 && (gsrc[gb] == ' '
-                                               || gsrc[gb] == '\t'
-                                               || gsrc[gb] == '\n'
-                                               || gsrc[gb] == '\r')) gb--;
-                                        if (gb >= 0 && gsrc[gb] == '>') ghint = 1;
-                                        if (!ghint && gb >= 0
-                                            && ((gsrc[gb] >= 'A' && gsrc[gb] <= 'Z')
-                                                || (gsrc[gb] >= 'a' && gsrc[gb] <= 'z')
-                                                || (gsrc[gb] >= '0' && gsrc[gb] <= '9')
-                                                || gsrc[gb] == '_')) {
-                                            int gw0 = gb;
-                                            while (gw0 > 0
-                                                   && ((gsrc[gw0 - 1] >= 'A'
-                                                        && gsrc[gw0 - 1] <= 'Z')
-                                                       || (gsrc[gw0 - 1] >= 'a'
-                                                           && gsrc[gw0 - 1] <= 'z')
-                                                       || (gsrc[gw0 - 1] >= '0'
-                                                           && gsrc[gw0 - 1] <= '9')
-                                                       || gsrc[gw0 - 1] == '_'))
-                                                gw0--;
-                                            gtp = runtime::text::ct_intern_len(
-                                                      gsrc + gw0, gb - gw0 + 1);
-                                            if (!gtp) return self->sup->fail("out of memory");
-                                            if ((gtp1 > gtp0
-                                                 && gtp1 - gtp0 == (int)strlen(gtp)
-                                                 && strncmp(gsrc + gtp0, gtp,
-                                                            (size_t)(gtp1 - gtp0)) == 0)
-                                                || strcmp(gtp, "void") == 0
-                                                || strcmp(gtp, "char") == 0
-                                                || strcmp(gtp, "short") == 0
-                                                || strcmp(gtp, "int") == 0
-                                                || strcmp(gtp, "long") == 0
-                                                || strcmp(gtp, "float") == 0
-                                                || strcmp(gtp, "double") == 0
-                                                || strcmp(gtp, "signed") == 0
-                                                || strcmp(gtp, "unsigned") == 0
-                                                || strcmp(gtp, "_Bool") == 0
-                                                || frontend::sym::sym_type_find(self->sym, gtp) >= 0
-                                                || frontend::sym::sym_adt_find_struct(self->sym, gtp) >= 0
-                                                || frontend::sym::sym_adt_find_trait(self->sym, gtp) >= 0
-                                                || self->sym->find_type_alias(gtp) >= 0)
-                                                ghint = 1;
-                                        }
-                                    }
-                                }
-                            }
-                            gpos = gq;
-                            continue;
-                        }
-                        gpos++;
-                    }
-                    if (ghint) {
-                        char gmsg[MAX_TEXT + 96];
-                        snprintf(gmsg, sizeof gmsg,
-                                 "generic template '%s' must be defined before its first instantiation",
-                                 nm);
-                        return tool::diag::ct_sem_error(id_line, id_col, gmsg,
-                                                        self->sup->mem->path);
-                    }
-                }
-                /* SH-66: a template generates no C symbol of its own, so a
-                   bare template name is never a value -- only `name<type>`
-                   names an instance. Without this `int (*p)(int) = id;` exited
-                   0 and emitted `= id;`, which only `cc` rejected. The guard
-                   sits before the ALL_CAPS fallback so an upper-case template
-                   name cannot slip through as a macro either. */
-                {
-                    int gt = frontend::sym::sym_fn_find(self->sym, nm);
-                    if (gt >= 0 && frontend::sym::sym_fn_at(self->sym, gt)->ntparams == 1) {
-                        char tmsg[MAX_TEXT + 64];
-                        snprintf(tmsg, sizeof tmsg,
-                                 "generic function '%s' needs a type argument", nm);
-                        return self->sup->fail(tmsg);
-                    }
-                }
-                all_caps = (nm[0] != 0);
-                for (ci = 0; nm[ci]; ci++) {
-                    char cc = nm[ci];
-                    if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
-                        all_caps = 0;
-                        break;
-                    }
-                }
-                if (all_caps || strcmp(nm, "stderr") == 0
-                    || strcmp(nm, "stdout") == 0 || strcmp(nm, "stdin") == 0) {
-                    self->arena->nodes[n].kind = N_RAW;
-                    self->arena->nodes[n].text = runtime::text::ct_intern(nm);
-                    if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-                    return n;
-                }
-                /* a bare function name is a value (`p = handler;`): emit the
-                   C spelling the definition was given */
-                vf = frontend::sym::sym_fn_resolve(self->sym, nm);
-                if (vf >= 0) {
-                    self->arena->nodes[n].kind = N_RAW;
-                    self->arena->nodes[n].text = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, vf)->cname);
-                    if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-                    return n;
-                }
-                /* A name this unit never declared: while a function-pointer
-                   value is expected it may come from a C header (`p = strcmp;`),
-                   so it is emitted verbatim and the C compiler is the judge.
-                   Anywhere else it is a typo, which is reported here. */
-                if (self->fnval_ok) {
-                    self->arena->nodes[n].kind = N_RAW;
-                    self->arena->nodes[n].text = runtime::text::ct_intern(nm);
-                    if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
-                    return n;
-                }
-                return self->sup->fail("use of an undeclared variable");
-            }
-            return n;
-        }
-        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
-            int save_assign;
-            self->sup->lex_next();
-            save_assign = self->assign_ok;
-            self->assign_ok = 1;
-            n = self->parse_expr();
-            if (n < 0) return -1;
-            /* A parenthesised comma list is a value (`x = (a, b);`,
-               `f((a, b))`): both operands evaluate, the value is the last one.
-               The node is the one the statement form builds; each operand is a
-               full expression, so an assignment may appear on either side. */
-            while (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
-                int r, w;
-                self->sup->lex_next();
-                r = self->parse_expr();
-                if (r < 0) return -1;
-                w = self->sup->new_node(N_BIN);
-                if (w < 0) return -1;
-                self->arena->nodes[w].a = n;
-                self->arena->nodes[w].b = r;
-                self->arena->nodes[w].aux = B_COMMA;
-                n = w;
-            }
-            self->assign_ok = save_assign;
-            if (self->sup->expect(")") != 0) return -1;
-            return n;
-        }
+            && self->offsetof_ahead())
+            return pp_va_arg(self);
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("$"))
+            return pp_dollar(self);
+        if (self->lex->tok == T_ID) return pp_ident(self);
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+            return pp_paren(self);
         /* Phase 30 S4: a leading `.name` inside an `into` block is the
-           receiver's field or method. Return the receiver marker without
-           consuming the dot: `parse_postfix` then handles the rest with the
-           normal member/method resolution (including trait dispatch and the
-           type-host static maps), and the `N_INTO_SELF` marker's static type
-           makes that resolution see the receiver's type. */
+           receiver's field or method. */
         if (self->into_node >= 0 && self->lex->tok == T_PUNCT
-            && self->lex->tok_is(".")) {
-            int owner, base;
-            owner = self->into_node;
-            base = self->sup->new_node(N_INTO_SELF);
-            if (base < 0) return -1;
-            self->arena->nodes[base].num = owner;
-            self->arena->nodes[base].aux = 1;   /* pointer form for `.name` */
-            self->arena->nodes[base].text = runtime::text::ct_intern(self->arena->nodes[owner].text);
-            if (!self->arena->nodes[base].text) return self->sup->fail("out of memory");
-            return base;
-        }
+            && self->lex->tok_is("."))
+            return pp_into_self(self);
         return self->sup->fail("expected an expression");
     }
 
@@ -5366,6 +3884,1577 @@ void ct_expr_bind(void *arena, void *lex, void *sym, void *sup, void *cur_func, 
     g_expr.in_generic_bound = "";
 }
 
+/* ---- SH-126 B4: the parse_primary forms --------------------------
+   Each function below is one form the primary dispatcher used to hold.
+   The bodies are the original blocks (moved, not rewritten): same node
+   construction order, same diagnostics, same positions. */
+
+static int pp_generic(struct Expr *self)
+{
+    int n;
+    const char *gname = "_Generic";
+    int off, depth, k, prev_tag;
+    n = self->sup->new_node(N_RAW);
+    if (n < 0) return -1;
+    off = self->arena->str_begin();
+    for (k = 0; gname[k]; k++)
+        if (self->arena->str_put(gname[k]) != 0)
+            return self->sup->fail("string pool is full");
+    self->sup->lex_next();
+    if (self->lex->tok != T_PUNCT || !self->lex->tok_is("("))
+        return self->sup->fail("expected '(' after _Generic");
+    depth = 0;
+    prev_tag = 0;
+    for (;;) {
+        const char *tbuf;
+        int m;
+        if (self->lex->tok == T_EOF) return self->sup->fail("unterminated _Generic");
+        if (self->arena->str_put(' ') != 0)
+            return self->sup->fail("string pool is full");
+        /* an integer token keeps its value, not its spelling */
+        if (self->lex->tok == T_NUM && !self->lex->tokfloat)
+            tbuf = runtime::text::ct_internf("%ld", self->lex->toknum);
+        else
+            tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                                self->lex->tokstr.len);
+        if (!tbuf) return self->sup->fail("out of memory");
+        /* the body is copied verbatim, so a bare type parameter here
+           would reach the output as an undeclared name; refuse it
+           instead of emitting bad C (SH-62). `struct T` / `union T` /
+           `enum T` is a tag, not the parameter, so it stays legal. */
+        if (self->in_generic && expr_generic_param(self, tbuf) && !prev_tag)
+            return self->sup->fail("type parameter cannot be used inside _Generic");
+        prev_tag = strcmp(tbuf, "struct") == 0 || strcmp(tbuf, "union") == 0
+                   || strcmp(tbuf, "enum") == 0;
+        for (m = 0; tbuf[m]; m++)
+            if (self->arena->str_put(tbuf[m]) != 0)
+                return self->sup->fail("string pool is full");
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
+            depth--;
+            if (depth == 0) {
+                self->sup->lex_next();
+                break;
+            }
+        }
+        self->sup->lex_next();
+    }
+    self->arena->str_end();
+    self->arena->nodes[n].num = off;
+    self->arena->nodes[n].aux = 1;
+    return n;
+}
+
+static int pp_number(struct Expr *self)
+{
+    int n, nu, nl, sl;
+    /* SEC-21/F19a: the scanner saturates at LONG_MAX; a value that did
+       not fit is a diagnostic, never a silently clipped constant. */
+    if (!self->lex->tokfloat && self->lex->tokovf)
+        return self->sup->fail("an integer literal is too large for 'long'");
+    /* an integer keeps its value (`long`, emitted in decimal); a
+       floating literal keeps its spelling, since neither the value nor
+       the `f` / `L` suffix survives a `long` */
+    n = self->sup->new_node(self->lex->tokfloat ? N_FNUM : N_NUM);
+    if (n < 0) return -1;
+    if (self->lex->tokfloat) {
+            self->arena->nodes[n].text = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+    }
+    else {
+        self->arena->nodes[n].num = self->lex->toknum;
+        /* An integer suffix is spelling, not value: `U` may appear once
+           and `L` twice, and the emitted form always orders them U then
+           L (`uLL`, `LLu`, `lL` all become `ULL` / `LL`). */
+        nu = 0;
+        nl = 0;
+        for (sl = 0; sl < self->lex->toksuffix.len; sl++) {
+            char sfx = self->lex->toksuffix.ptr[sl];
+            if (sfx == 'u' || sfx == 'U') nu++;
+            else nl++;
+        }
+        if (nu > 1 || nl > 2 || sl > 3)
+            return self->sup->fail("an integer suffix may be U, L or LL");
+        if (nu && nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("ULL");
+        else if (nu && nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("UL");
+        else if (nu) self->arena->nodes[n].text = runtime::text::ct_intern("U");
+        else if (nl == 2) self->arena->nodes[n].text = runtime::text::ct_intern("LL");
+        else if (nl == 1) self->arena->nodes[n].text = runtime::text::ct_intern("L");
+        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+    }
+    self->sup->lex_next();
+    return n;
+}
+
+static int pp_string(struct Expr *self)
+{
+    int n;
+    int off = self->arena->str_begin();
+    /* LANG-32 S2: the node's `num` is the string-pool offset, so the
+       source column the template diagnostics point at rides in `attr`
+       (a slot no string-literal reader uses). */
+    int col0 = self->lex->tokstart - self->lex->lstart + 1;
+    n = self->sup->new_node(N_STR);
+    if (n < 0) return -1;
+    /* adjacent literals concatenate; they are copied into the pool so the
+       joined string is not limited by MAX_TEXT */
+    while (self->lex->tok == T_STR) {
+        int m = 0;
+        if (self->lex->toktrunc)
+            return self->sup->fail("string literal exceeds 65536 bytes; split it");
+        while (m < self->lex->tokstr.len) {
+            if (self->arena->str_put((unsigned char)self->lex->tokstr.ptr[m]) != 0)
+                return self->sup->fail("string pool is full");
+            m++;
+        }
+        self->sup->lex_next();
+    }
+    self->arena->str_end();
+    self->arena->nodes[n].num = off;
+    self->arena->nodes[n].attr = col0;
+    return n;
+}
+
+static int pp_offsetof(struct Expr *self)
+{
+    int n;
+    const char *tbuf;
+    const char *fname;
+    const char *base;
+    const char *kw;
+    const char *bp;
+    size_t bl;
+    int si, fi, known;
+    self->sup->lex_next();
+    if (self->sup->expect("(") != 0) return -1;
+    if (self->parse_type_text(&tbuf) != 0) return -1;
+    if (self->sup->expect(",") != 0) return -1;
+    if (self->lex->tok != T_ID) return self->sup->fail("expected a field name");
+    fname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                         self->lex->tokstr.len);
+    if (!fname) return self->sup->fail("out of memory");
+    /* Phase 26 fix (SH-62): a type parameter has no field list here;
+       the instance emission substitutes `T` and C checks the field. */
+    if (self->in_generic && expr_generic_param(self, tbuf)) {
+        self->sup->lex_next();
+        if (self->sup->expect(")") != 0) return -1;
+        n = self->sup->new_node(N_OFFSETOF);
+        if (n < 0) return -1;
+        self->arena->nodes[n].text = tbuf;
+        self->arena->nodes[n].text2 = fname;
+        return n;
+    }
+    /* Both checks run while the cursor is still on the field, so the
+       diagnostic points at the argument the user has to fix. */
+    base = tbuf;
+    bp = base;
+    kw = "struct";
+    if (strncmp(bp, "struct ", 7) == 0) {
+        bp += 7;
+    } else if (strncmp(bp, "union ", 6) == 0) {
+        kw = "union";
+        bp += 6;
+    }
+    while (*bp == ' ') bp++;
+    bl = strlen(bp);
+    while (bl > 0 && (bp[bl - 1] == ' ' || bp[bl - 1] == '*')) bl--;
+    bp = runtime::text::ct_intern_len(bp, (int)bl);
+    if (!bp) return self->sup->fail("out of memory");
+    si = frontend::sym::sym_adt_find_struct(self->sym, bp);
+    if (si < 0) return self->sup->fail("offsetof needs a struct type");
+    /* a forward declaration has no field list yet: leave it to C */
+    known = !frontend::sym::sym_adt_struct_at(self->sym, si)->defined;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+        if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, fname) == 0) known = 1;
+    if (!known) {
+        return self->sup->fail(runtime::text::ct_internf(
+            "%s '%s' has no field '%s'", kw, bp, fname));
+    }
+    self->sup->lex_next();
+    if (self->sup->expect(")") != 0) return -1;
+    n = self->sup->new_node(N_OFFSETOF);
+    if (n < 0) return -1;
+    self->arena->nodes[n].text = tbuf;
+    self->arena->nodes[n].text2 = fname;
+    return n;
+}
+
+static int pp_va_arg(struct Expr *self)
+{
+    int n;
+    const char *tbuf;
+    int ap;
+    self->sup->lex_next();
+    if (self->sup->expect("(") != 0) return -1;
+    ap = self->parse_expr();
+    if (ap < 0) return -1;
+    if (self->sup->expect(",") != 0) return -1;
+    if (self->parse_type_text(&tbuf) != 0) return -1;
+    if (self->sup->expect(")") != 0) return -1;
+    n = self->sup->new_node(N_VAARG);
+    if (n < 0) return -1;
+    self->arena->nodes[n].a = ap;
+    self->arena->nodes[n].text = tbuf;
+    return n;
+}
+
+static int pp_dollar(struct Expr *self)
+{
+    int n;
+    /* Phase 30: inside an `into` block `$` is the receiver itself. */
+    if (self->into_node >= 0) {
+        n = self->sup->new_node(N_INTO_SELF);
+        if (n < 0) return -1;
+        self->arena->nodes[n].num = self->into_node;
+        self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[self->into_node].text);
+        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+        self->sup->lex_next();
+        return n;
+    }
+    if (!self->dollar_ok) return self->sup->fail("unexpected token");
+    n = self->sup->new_node(N_VAR);
+    if (n < 0) return -1;
+    self->arena->nodes[n].text2 = runtime::text::ct_intern("$");
+    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+    if (self->range_ctx) self->arena->nodes[n].text3 = runtime::text::ct_intern("range");
+    if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+    self->sup->lex_next();
+    return n;
+}
+
+static int pp_tmpl_static(struct Expr *self, int id_line, int id_col)
+{
+    int args;
+    if ((frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0
+         || (self->lex->tok_is("box")
+             && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0))
+        && self->static_call_ahead()) {
+        const char *ibase;
+        const char *sm;
+        int mn;
+        if (self->parse_inst_type_text(&ibase) != 0) return -1;
+        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("::")))
+            return self->sup->fail("expected '::' after the instance type");
+        self->sup->lex_next();
+        if (self->lex->tok != T_ID) return self->sup->fail("expected a method name");
+        sm = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                          self->lex->tokstr.len);
+        if (!sm) return self->sup->fail("out of memory");
+        self->sup->lex_next();
+        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("(")))
+            return self->sup->fail("a static method call needs an argument list");
+        args = self->parse_args();
+        if (args < 0) return -1;
+        {
+            int smi = self->inst_static_method(ibase, sm);
+            if (smi == -2)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "static method is private to its unit", self->sup->mem->path);
+            if (smi < 0)
+                return self->sup->fail(tool::sh::ct_scratch_fmt(
+                    "'%s' has no static method '%s'", ibase, sm));
+            /* LANG-49: a static factory's `Str` formal is a binding
+               site, exactly like a free call's, so
+               `U16String.from_utf8("abc")` materialises the immortal
+               view instead of passing `char *` by value. */
+            if (args > 0 && str_formal_present(self, self->arena->nodes[smi].a)) {
+                int na = strview_rewrite(self, args, 2,
+                                         self->arena->nodes[smi].a,
+                                         -1, id_line, id_col);
+                if (na < 0) return -1;
+                args = na;
+            }
+            /* Phase 78 S2b: a receiverless inherent method's ref/out
+               actuals are checked exactly like a free call. */
+            {
+                int spi = self->arena->nodes[smi].a;
+                int sai = args;
+                int swant = 0, sgot;
+                while (spi > 0 && sai > 0) {
+                    if (check_refout_arg(self, sai,
+                            self->arena->nodes[spi].aux,
+                            self->arena->nodes[spi].text) != 0)
+                        return -1;
+                    spi = self->arena->nodes[spi].next;
+                    sai = self->arena->nodes[sai].next;
+                }
+                /* LANG-32 S3 / D-035 D3.5: a `static` method may end
+                   in `...` (after at least one named parameter); its
+                   tail gets the same one-time notice. */
+                for (spi = self->arena->nodes[smi].a; spi > 0;
+                     spi = self->arena->nodes[spi].next)
+                    swant++;
+                sgot = arg_count(self->arena, args)
+                       + self->closure_arg_count(args);
+                if (frontend::sym::sym_adt_meth_variadic(self->sym, ibase, sm) && sgot > swant) {
+                    if (vararg_closure_tail(self, args, swant,
+                                            id_line, id_col) != 0)
+                        return -1;
+                    vararg_warn(self, sm);
+                }
+            }
+        }
+        if (self->map_arity(id_line, id_col, ibase, sm,
+                            arg_count(self->arena, args)
+                            + self->closure_arg_count(args)) != 0)
+            return -1;
+        mn = self->sup->new_node(N_MCALL);
+        if (mn < 0) return -1;
+        self->arena->nodes[mn].a = -1;
+        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
+        self->arena->nodes[mn].aux = 11;
+        self->arena->nodes[mn].text = runtime::text::ct_intern(ibase);
+        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text2 = runtime::text::ct_intern(sm);
+        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
+        return mn;
+    }
+    return -2;
+}
+
+static int pp_struct_static(struct Expr *self, int id_line, int id_col)
+{
+    int args;
+    /* P34 S5a: a non-generic inherent static call `Counter.make(5)`.
+       The name is a struct (not a template), followed by `.method(`.
+       A bare struct name that is not a static call falls through to
+       the ordinary variable path below, where it is reported as an
+       undeclared variable. */
+    /* LANG-2: the receiver may name a struct declared in the current
+       namespace (`lib_Box`) or exported from an imported one, so the
+       lookup goes through the same resolution the type layer uses
+       instead of comparing the bare token against the struct table.
+       `stext2` keeps the source spelling for diagnostics and rewind. */
+    {
+        const char *sres2;
+        const char *sqn2;
+        int sres2_is_type = 0;
+        sres2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                             self->lex->tokstr.len);
+        if (!sres2) return self->sup->fail("out of memory");
+        if (frontend::sym::sym_adt_find_struct(self->sym, sres2) < 0) {
+            sqn2 = frontend::sym::sym_type_resolve_text(self->sym, sres2);
+            if (!sqn2) return self->sup->fail("out of memory");
+            if (frontend::sym::sym_adt_find_struct(self->sym, sqn2) >= 0)
+                sres2 = sqn2;
+            else if (frontend::sym::sym_type_find(self->sym, sqn2) >= 0
+                     || self->sym->find_type_alias(sqn2) >= 0
+                     || frontend::sym::sym_adt_find_trait(self->sym, sqn2) >= 0)
+                sres2_is_type = 1;
+        }
+        if (frontend::sym::sym_adt_find_struct(self->sym, sres2) >= 0) {
+        int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
+        long snum2;
+        int sfloat2, strunc2;
+        const char *stext2;
+        int stext2_len;
+        const char *ssuf2_ptr; int ssuf2_len;
+        sp2 = self->lex->pos; sbol2 = self->lex->bol;
+        stok2 = self->lex->tok; snum2 = self->lex->toknum;
+        sline2 = self->lex->line; stokline2 = self->lex->tokline;
+        sstart2 = self->lex->tokstart; slstart2 = self->lex->lstart;
+        sfloat2 = self->lex->tokfloat; strunc2 = self->lex->toktrunc;
+        stext2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                              self->lex->tokstr.len);
+        if (!stext2) return self->sup->fail("out of memory");
+        stext2_len = self->lex->tokstr.len;
+        ssuf2_ptr = self->lex->toksuffix.ptr; ssuf2_len = self->lex->toksuffix.len;
+        self->sup->lex_next();   /* the struct name */
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
+            self->sup->lex_next();
+            if (self->lex->tok == T_ID) {
+                const char *sibase;
+                const char *sm2;
+                int mn2;
+                sm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                                   self->lex->tokstr.len);
+                if (!sm2) return self->sup->fail("out of memory");
+                self->sup->lex_next();
+                if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+                    sibase = runtime::text::ct_internf("struct %s", sres2);
+                    if (!sibase) return self->sup->fail("out of memory");
+                    args = self->parse_args();
+                    if (args < 0) return -1;
+                    {
+                        int smi2 = self->inst_static_method(sibase, sm2);
+                        int swant = 0, sgot, sp2;
+                        if (smi2 == -2)
+                            return tool::diag::ct_sem_error(id_line, id_col,
+                                "static method is private to its unit", self->sup->mem->path);
+                        if (smi2 < 0)
+                            return self->sup->fail(tool::sh::ct_scratch_fmt(
+                                "'%s' has no static method '%s'", stext2, sm2));
+                        /* LANG-49: the same `Str`-formal binding as a
+                           free call, for the dot spelling
+                           `U16String.from_utf8("abc")`. */
+                        if (args > 0 && str_formal_present(self, self->arena->nodes[smi2].a)) {
+                            int na = strview_rewrite(self, args, 2,
+                                                     self->arena->nodes[smi2].a,
+                                                     -1, id_line, id_col);
+                            if (na < 0) return -1;
+                            args = na;
+                        }
+                        /* LANG-32 S3 / D-035 D3.5: static variadic
+                           method tail notice (see the template path). */
+                        for (sp2 = self->arena->nodes[smi2].a; sp2 > 0;
+                             sp2 = self->arena->nodes[sp2].next)
+                            swant++;
+                        sgot = arg_count(self->arena, args)
+                               + self->closure_arg_count(args);
+                        if (frontend::sym::sym_adt_meth_variadic(self->sym, sibase, sm2)
+                            && sgot > swant) {
+                            if (vararg_closure_tail(self, args, swant,
+                                                    id_line, id_col) != 0)
+                                return -1;
+                            vararg_warn(self, sm2);
+                        }
+                    }
+                    if (self->map_arity(id_line, id_col, sibase, sm2,
+                                        arg_count(self->arena, args)
+                                            + self->closure_arg_count(args)) != 0)
+                        return -1;
+                    mn2 = self->sup->new_node(N_MCALL);
+                    if (mn2 < 0) return -1;
+                    self->arena->nodes[mn2].a = -1;
+                    self->arena->nodes[mn2].b = (args == 0) ? -1 : args;
+                    self->arena->nodes[mn2].aux = 11;
+                    self->arena->nodes[mn2].text = runtime::text::ct_intern(sibase);
+                    if (!self->arena->nodes[mn2].text) return self->sup->fail("out of memory");
+                    self->arena->nodes[mn2].text2 = runtime::text::ct_intern(sm2);
+                    if (!self->arena->nodes[mn2].text2) return self->sup->fail("out of memory");
+                    return mn2;
+                }
+            }
+        }
+        /* not a static call: rewind so the variable path handles it */
+        self->lex->pos = sp2; self->lex->bol = sbol2;
+        self->lex->tok = stok2; self->lex->toknum = snum2;
+        self->lex->line = sline2; self->lex->tokline = stokline2;
+        self->lex->tokstart = sstart2; self->lex->lstart = slstart2;
+        self->lex->tokfloat = sfloat2; self->lex->toktrunc = strunc2;
+        self->lex->tokstr.ptr = self->lex->src + sstart2;
+        self->lex->tokstr.len = stext2_len;
+        self->lex->toksuffix.ptr = ssuf2_ptr; self->lex->toksuffix.len = ssuf2_len;
+        } else if (sres2_is_type) {
+            /* LANG-7: the receiver names a declared type (typedef, enum,
+               trait) but not a struct with static methods. The variable
+               path would report `use of an undeclared variable` at the
+               dot, sending the reader after an import; name the type
+               instead. Only the `.method(` shape is claimed here -- any
+               other use of the name rewinds to the variable path, so an
+               enum-constant or alias typo keeps its old diagnostic. */
+            int tp2, tbol2, ttok2, tline2, ttokline2, tstart2, tlstart2;
+            long tnum2;
+            int tfloat2, ttrunc2;
+            const char *tm2;
+            const char *ttext2_ptr; int ttext2_len;
+            const char *tsuf2_ptr; int tsuf2_len;
+            tp2 = self->lex->pos; tbol2 = self->lex->bol;
+            ttok2 = self->lex->tok; tnum2 = self->lex->toknum;
+            tline2 = self->lex->line; ttokline2 = self->lex->tokline;
+            tstart2 = self->lex->tokstart; tlstart2 = self->lex->lstart;
+            tfloat2 = self->lex->tokfloat; ttrunc2 = self->lex->toktrunc;
+            ttext2_ptr = self->lex->tokstr.ptr; ttext2_len = self->lex->tokstr.len;
+            tsuf2_ptr = self->lex->toksuffix.ptr; tsuf2_len = self->lex->toksuffix.len;
+            tm2 = "";
+            self->sup->lex_next();   /* the type name */
+            if (self->lex->tok == T_PUNCT && self->lex->tok_is(".")) {
+                self->sup->lex_next();
+                if (self->lex->tok == T_ID) {
+                    tm2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                                       self->lex->tokstr.len);
+                    if (!tm2) return self->sup->fail("out of memory");
+                    self->sup->lex_next();
+                    if (!(self->lex->tok == T_PUNCT
+                          && self->lex->tok_is("(")))
+                        tm2 = "";
+                }
+            }
+            self->lex->pos = tp2; self->lex->bol = tbol2;
+            self->lex->tok = ttok2; self->lex->toknum = tnum2;
+            self->lex->line = tline2; self->lex->tokline = ttokline2;
+            self->lex->tokstart = tstart2; self->lex->lstart = tlstart2;
+            self->lex->tokfloat = tfloat2; self->lex->toktrunc = ttrunc2;
+            self->lex->tokstr.ptr = ttext2_ptr; self->lex->tokstr.len = ttext2_len;
+            self->lex->toksuffix.ptr = tsuf2_ptr; self->lex->toksuffix.len = tsuf2_len;
+            if (tm2[0])
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    tool::sh::ct_scratch_fmt(
+                        "static method '%s' cannot be resolved: '%s' is a type name, "
+                        "not a variable", tm2, sres2), self->sup->mem->path);
+        }
+    }
+    return -2;
+}
+
+static int pp_qual(struct Expr *self, int n, int id_line, int id_col, const char **qc_out)
+{
+    const char *qc = "";
+    const char *qv = "";
+    const char *tsrc = "";
+    const char *nbuf = "";
+    const char *tag = "";
+    int qf;
+    int args;
+    (void)qf;
+    tsrc = self->arena->nodes[n].text2;
+    if (self->parse_qual_path(self->arena->nodes[n].text2,
+                              &nbuf, &qc, &qv, &qf) != 0)
+        return -1;
+    self->arena->nodes[n].text2 = nbuf;
+    /* `Trait::ns`: a namespace-host interface value (SH-20). The
+       host has no object, so the node carries no operand (`a`), the
+       vtable is named after `text2` and `text3` keeps the source
+       spelling for the emitter's diagnostics. */
+    if (qf == 3) {
+        const char *mname;
+        int mn;
+        if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(".")))
+            return self->sup->fail("a static trait has no interface value");
+        self->sup->lex_next();
+        if (self->lex->tok != T_ID)
+            return self->sup->fail("expected a method name");
+        mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
+                                             self->lex->tokstr.len);
+        if (!mname) return self->sup->fail("out of memory");
+        self->sup->lex_next();
+        args = self->parse_args();
+        if (args < 0) return -1;
+        mn = self->sup->new_node(N_MCALL);
+        if (mn < 0) return -1;
+        self->arena->nodes[mn].a = -1;
+        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
+        self->arena->nodes[mn].aux = 5;
+        self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
+        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text2 = runtime::text::ct_intern(mname);
+        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text3 = qv;
+        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
+        if (self->map_arity(id_line, id_col, self->arena->nodes[n].text2,
+                            mname, arg_count(self->arena, args)
+                            + self->closure_arg_count(args)) != 0)
+            return -1;
+        /* 25.1: the trait segment is explicit, so the signature
+           is this unit's to compare -- same 19.2 rules as a
+           resolved trait method, and no receiver precedes the
+           method's own parameters. */
+        {
+            int ti3, mi3;
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            if (ti3 >= 0) {
+                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
+                    if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0) break;
+                if (mi3 < self->sym->traits[ti3].nm) {
+                    if (self->map_closure_check(id_line, id_col, args,
+                                                ti3, mi3) != 0)
+                        return -1;
+                    /* LANG-40: a recipe's named formals take the
+                       same `String`/literal -> `Str` binding. */
+                    if (args > 0) {
+                        int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                                 id_line, id_col);
+                        if (na < 0) return -1;
+                        args = na;
+                        self->arena->nodes[mn].b = args;
+                    }
+                    if (self->argtype_check_static(id_line, id_col, mname, args,
+                                                   ti3, mi3) != 0)
+                        return -1;
+                }
+            }
+        }
+        return mn;
+    }
+    /* Q2-A: `ns::method(...)` with the trait segment elided. The
+       qualifier is a static map's namespace host and the method name
+       is unique (parse_qual_path checked both), so this is the same
+       recipe call `ns::Trait.method(...)` builds above. */
+    if (qf == 4) {
+        int mn;
+        args = self->parse_args();
+        if (args < 0) return -1;
+        mn = self->sup->new_node(N_MCALL);
+        if (mn < 0) return -1;
+        self->arena->nodes[mn].a = -1;
+        self->arena->nodes[mn].b = (args == 0) ? -1 : args;
+        self->arena->nodes[mn].aux = 5;
+        self->arena->nodes[mn].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
+        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text2 = qc;
+        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text3 = qv;
+        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
+        if (self->map_arity(id_line, id_col, self->arena->nodes[n].text2,
+                            qc, arg_count(self->arena, args)
+                            + self->closure_arg_count(args)) != 0)
+            return -1;
+        /* 25.1: the namespace host resolved a unique trait, so its
+           method signature is known here -- compare the actuals
+           against it, receiver-free like the form above. */
+        {
+            int ti3, mi3;
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            if (ti3 >= 0) {
+                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
+                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
+                if (mi3 < self->sym->traits[ti3].nm) {
+                    if (self->map_closure_check(id_line, id_col, args,
+                                                ti3, mi3) != 0)
+                        return -1;
+                    if (args > 0) {
+                        int na = strview_rewrite(self, args, 1, ti3, mi3,
+                                                 id_line, id_col);
+                        if (na < 0) return -1;
+                        args = na;
+                        self->arena->nodes[mn].b = args;
+                    }
+                    if (self->argtype_check_static(id_line, id_col, qc, args,
+                                                   ti3, mi3) != 0)
+                        return -1;
+                }
+            }
+        }
+        return mn;
+    }
+    /* P20-01: `Trait::method(recv, ...)` — the first actual is the
+       receiver, so the node is the same static-recipe call as a
+       type-host method (`aux == 6`), with the forced trait in
+       `text3`. That is what lets two packages bind `len` to
+       `char *` and the caller pick one. Writing the node directly
+       must not skip the arity check the other static-recipe forms
+       run, or an extra actual is dropped by the recipe with no
+       diagnostic. */
+    if (qf == 5) {
+        const char *rtype;
+        int mn, rest, got;
+        args = self->parse_args();
+        if (args < 0) return -1;
+        if (args == 0)
+            return self->sup->fail("a qualified method call needs a receiver argument");
+        /* the receiver stands apart from the trait method's own
+           parameters, exactly as in `Trait::ns.method(...)` */
+        got = arg_count(self->arena, args) - 1;
+        if (self->sup->expr_type_text(args, &rtype) != 0)
+            return self->sup->fail("cannot infer the receiver type of a qualified method call");
+        if (self->arena->nodes[args].kind == N_VAR) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[args].text2);
+            if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
+                rtype = runtime::text::ct_internf("%s *", rtype);
+                if (!rtype) return self->sup->fail("out of memory");
+            }
+        }
+        rest = self->arena->nodes[args].next;
+        self->arena->nodes[args].next = -1;
+        /* D25-3: a closure in the tail fills two recipe slots, so
+           the count the method signature is compared with grows by
+           one for each; the receiver is already out of `rest`. */
+        got += self->closure_arg_count(rest);
+        mn = self->sup->new_node(N_MCALL);
+        if (mn < 0) return -1;
+        self->arena->nodes[mn].a = args;
+        self->arena->nodes[mn].b = rest;
+        self->arena->nodes[mn].aux = 6;
+        self->arena->nodes[mn].text = runtime::text::ct_intern(rtype);
+        if (!self->arena->nodes[mn].text) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text2 = qc;
+        if (!self->arena->nodes[mn].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[mn].text3 = nbuf;
+        if (!self->arena->nodes[mn].text3) return self->sup->fail("out of memory");
+        /* The trait's own signature is the judge: `nparams` counts
+           the method's parameters, never the receiver. */
+        {
+            int ti3, mi3;
+            ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
+            if (ti3 >= 0) {
+                for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
+                    if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
+                if (mi3 < self->sym->traits[ti3].nm) {
+                    if (!(self->sym->traits[ti3].m[mi3].variadic
+                          && got >= self->sym->traits[ti3].m[mi3].nparams)
+                        && self->arity_check(id_line, id_col, qc, got,
+                                             self->sym->traits[ti3].m[mi3].nparams) != 0)
+                        return -1;
+                    /* 25.1: the receiver stays apart, so the
+                       remaining actuals are compared with the
+                       method's own parameters as written. */
+                    if (self->map_closure_check(id_line, id_col, rest,
+                                                ti3, mi3) != 0)
+                        return -1;
+                    if (rest > 0) {
+                        int na = strview_rewrite(self, rest, 1, ti3, mi3,
+                                                 id_line, id_col);
+                        if (na < 0) return -1;
+                        rest = na;
+                        self->arena->nodes[mn].b = rest;
+                    }
+                    if (self->argtype_check_static(id_line, id_col, qc, rest,
+                                                   ti3, mi3) != 0)
+                        return -1;
+                    /* SH-60 / D-60-1: `Trait::method(recv, ...)`
+                       keeps the receiver as the first actual, so
+                       the same literal / top-level-const rule
+                       applies. */
+                    if (self->recv_mut_check(args, rtype,
+                                             self->sym->traits[ti3].m[mi3].is_mut,
+                                             id_line, id_col, qc) != 0)
+                        return -1;
+                }
+            }
+        }
+        /* D-036 D3 / D4.6: a qualified call still activates the
+           built-in mapping it lands on (the layer unit is not an
+           import edge, so the prologue would otherwise be missing).
+           A qualified call onto a shadowed package row marks that
+           row `used`, which keeps its prologue / `-I` / shim copy:
+           the D4.4 escape hatch must stay compilable. */
+        {
+            int mi, bi;
+            const char *rk3 = frontend::type::type_key_text(rtype);
+            for (mi = 0; rk3 && mi < *self->sup->ty->nmaps; mi++) {
+                struct MapTable *hm3 = &(*self->sup->ty->maps)[mi];
+                const char *hk3;
+                if (!hm3->is_static || !hm3->type_host) continue;
+                if (!hm3->is_builtin && !hm3->shadowed) continue;
+                if (strcmp(hm3->trait, nbuf) != 0) continue;
+                hk3 = frontend::type::type_key_text(hm3->host_type);
+                if (!hk3 || strcmp(hk3, rk3) != 0) continue;
+                for (bi = 0; bi < hm3->nb; bi++)
+                    if (strcmp(hm3->b[bi].method, qc) == 0) {
+                        if (hm3->is_builtin)
+                            self->sup->builtin_map_used = 1;
+                        if (hm3->shadowed) hm3->used = 1;
+                        break;
+                    }
+            }
+        }
+        return mn;
+    }
+    if (qf == 2) {
+        tag = runtime::text::ct_internf("%s|%s", tsrc, qv);
+        if (!tag) return self->sup->fail("out of memory");
+        self->arena->nodes[n].text = runtime::text::ct_intern(self->arena->nodes[n].text2);
+        if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+        self->arena->nodes[n].text2 = runtime::text::ct_intern(qc);
+        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        self->arena->nodes[n].text3 = tag;
+        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+        self->arena->nodes[n].kind = N_BOX;
+        self->arena->nodes[n].a = -1;
+        self->arena->nodes[n].aux = 4;
+        self->arena->nodes[n].b = -1;
+        return n;
+    }
+    if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
+        qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, self->arena->nodes[n].text2);
+        if (!qc) {
+            const char *etn;
+            int eti;
+            etn = frontend::sym::sym_type_resolve_text(self->sym, qv);
+            if (etn
+                && (eti = frontend::sym::sym_type_find(self->sym, etn)) >= 0
+                && self->sym->types[eti].kind == 5) {
+                return self->sup->fail(runtime::text::ct_internf(
+                         "'%s' has no member '%s'",
+                         qv, self->arena->nodes[n].text2));
+            }
+
+            return self->sup->fail("no variable of that name in that namespace"
+                                   " (qualified type names are not supported;"
+                                   " use the bare name or an alias import)");
+        }
+        self->arena->nodes[n].text3 = qc;
+        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+        return n;
+    }
+    if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) {
+        *qc_out = qc;
+        return -2;
+    }
+    return -2;
+}
+
+static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col)
+{
+    const char *an = self->arena->nodes[n].text2;
+    if (strcmp(an, "ct_atomic_load") == 0
+        || strcmp(an, "ct_atomic_store") == 0
+        || strcmp(an, "ct_atomic_cas") == 0) {
+        const char *aop;
+        const char *asuf;
+        const char *t = "";
+        const char *base;
+        const char *helper;
+        const char *ap, *aq;
+        size_t alen;
+        int a1, a2, a3, got;
+        static const char *at_ints[] = {
+            "char", "signed char", "unsigned char", "short",
+            "unsigned short", "int", "unsigned", "long",
+            "unsigned long", "long long", "unsigned long long",
+            "_Bool", NULL
+        };
+        got = arg_count(self->arena, args);
+        a1 = args;
+        a2 = a1 >= 0 ? self->arena->nodes[a1].next : -1;
+        a3 = a2 >= 0 ? self->arena->nodes[a2].next : -1;
+        if (strcmp(an, "ct_atomic_load") == 0) {
+            if (got != 1)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "ct_atomic_load takes one argument", self->sup->mem->path);
+            aop = "load";
+        } else if (strcmp(an, "ct_atomic_store") == 0) {
+            if (got != 2)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "ct_atomic_store takes two arguments", self->sup->mem->path);
+            aop = "store";
+        } else {
+            if (got != 3)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "ct_atomic_cas takes three arguments", self->sup->mem->path);
+            aop = "cas";
+        }
+        t = "";
+        if (self->sup->expr_type_text(a1, &t) == 0) {
+            if (self->arena->nodes[a1].kind == N_ADDR) {
+                int ain = self->arena->nodes[a1].a;
+                const char *vt = "";
+                const char *vbuf;
+                if (self->sup->expr_type_text(ain, &vt) == 0
+                    && self->arena->nodes[ain].kind == N_VAR
+                    && (vbuf = frontend::sym::sym_scope_var_type_text(self->sym, 
+                            self->arena->nodes[ain].text2)) != 0)
+                    t = runtime::text::ct_internf("%s *", vbuf);
+                else if (vt[0])
+                    t = runtime::text::ct_internf("%s *", vt);
+                if (!t) return self->sup->fail("out of memory");
+            } else if (self->arena->nodes[a1].kind == N_VAR) {
+                t = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[a1].text2);
+                if (!t) return self->sup->fail("out of memory");
+            }
+        }
+        ap = strstr(t, "_Atomic(");
+        if (!ap)
+            return tool::diag::ct_sem_error(id_line, id_col,
+                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
+                self->sup->mem->path);
+        ap += 8;
+        aq = strchr(ap, ')');
+        if (!aq || (alen = (size_t)(aq - ap)) == 0)
+            return tool::diag::ct_sem_error(id_line, id_col,
+                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
+                self->sup->mem->path);
+        base = runtime::text::ct_intern_len(ap, (int)alen);
+        if (!base) return self->sup->fail("out of memory");
+        for (aq++; *aq == ' '; aq++)
+            ;
+        if (*aq != '*')
+            return tool::diag::ct_sem_error(id_line, id_col,
+                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
+                self->sup->mem->path);
+        if (strcmp(base, "int") == 0) asuf = "int";
+        else if (strcmp(base, "long") == 0) asuf = "long";
+        else if (strcmp(base, "_Bool") == 0) asuf = "bool";
+        else if (strcmp(base, "void *") == 0) asuf = "ptr";
+        else
+            return tool::diag::ct_sem_error(id_line, id_col,
+                "the first argument of 'ct_atomic_load' must be the address of an atomic variable",
+                self->sup->mem->path);
+        if (strcmp(aop, "store") == 0 || strcmp(aop, "cas") == 0) {
+            int valarg = (strcmp(aop, "store") == 0) ? a2 : a3;
+            const char *vt = "";
+            int ok = 0, vi;
+            vt = "";
+            if (self->sup->expr_type_text(valarg, &vt) == 0) {
+                int vk = self->arena->nodes[valarg].kind;
+                if (vk == N_NUM) {
+                    const char *s = self->arena->nodes[valarg].text;
+                    vt = runtime::text::ct_intern(strcmp(s, "L") == 0 ? "long"
+                             : strcmp(s, "U") == 0 ? "unsigned" : "int");
+                } else if (vk == N_FNUM) {
+                    vt = runtime::text::ct_intern("double");
+                } else if (vk == N_ADDR
+                           && self->arena->nodes[self->arena->nodes[valarg].a].kind == N_VAR) {
+                    const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
+                        self->arena->nodes[self->arena->nodes[valarg].a].text2);
+                    if (it) vt = runtime::text::ct_internf("%s *", it);
+                }
+                if (!vt) return self->sup->fail("out of memory");
+            }
+            if (vt[0]) {
+                ok = strcmp(vt, base) == 0;
+                if (!ok && strcmp(base, "void *") == 0 && strchr(vt, '*')) ok = 1;
+                if (!ok && (strcmp(base, "int") == 0
+                            || strcmp(base, "long") == 0
+                            || strcmp(base, "_Bool") == 0))
+                    for (vi = 0; at_ints[vi]; vi++)
+                        if (strcmp(vt, at_ints[vi]) == 0) { ok = 1; break; }
+            } else ok = 1;
+            if (!ok)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "atomic value type mismatch", self->sup->mem->path);
+        }
+        if (strcmp(aop, "cas") == 0) {
+            const char *et = "";
+            int has_ptr = 0;
+            size_t bl;
+            et = "";
+            if (self->sup->expr_type_text(a2, &et) == 0
+                && self->arena->nodes[a2].kind == N_ADDR
+                && self->arena->nodes[self->arena->nodes[a2].a].kind == N_VAR) {
+                const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
+                    self->arena->nodes[self->arena->nodes[a2].a].text2);
+                if (it) {
+                    et = runtime::text::ct_internf("%s *", it);
+                    if (!et) return self->sup->fail("out of memory");
+                }
+            }
+            if (et[0]) {
+                bl = strlen(base);
+                has_ptr = strcmp(et, base) != 0
+                          && strncmp(et, base, bl) == 0
+                          && (et[bl] == ' ' || et[bl] == '*')
+                          && strchr(et, '*') != 0;
+            }
+            if (!has_ptr)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
+                    self->sup->mem->path);
+        }
+        helper = runtime::text::ct_internf("__ct_atomic_%s_%s", aop, asuf);
+        if (!helper) return self->sup->fail("out of memory");
+        self->arena->nodes[n].kind = N_CALL;
+        self->arena->nodes[n].a = args;
+        self->arena->nodes[n].b = -1;
+        self->arena->nodes[n].aux = 0;
+        self->arena->nodes[n].text3 = runtime::text::ct_intern("");
+        if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+        self->arena->nodes[n].text2 = runtime::text::ct_intern(helper);
+        if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        self->sym->atomic_used = 1;
+        return n;
+    }
+    return -2;
+}
+
+static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id_col)
+{
+    int args;
+    int fi;
+    /* L26-1: a template cannot be called without naming a type
+       argument; the instance does not exist before this point. */
+    {
+        int gchk = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+        if (gchk >= 0 && frontend::sym::sym_fn_at(self->sym, gchk)->ntparams == 1) {
+            char gmsg[MAX_TEXT + 64];
+            snprintf(gmsg, sizeof gmsg,
+                     "generic function '%s' needs a type argument",
+                     self->arena->nodes[n].text2);
+            return self->sup->fail(gmsg);
+        }
+    }
+    {
+        int cl_line = self->lex->tokline;
+        int cl_col = self->lex->tokstart - self->lex->lstart + 1;
+        args = self->parse_args();
+        if (args < 0) return -1;
+        self->call_line = cl_line;
+        self->call_col = cl_col;
+    }
+    /* PH-69-R2 (LANG-19): a call through a function-pointer
+       variable has no symbol row, so its prototype is parsed from
+       the variable's type (`int (*)(int, char *)`) and the same
+       arity/type kernel is applied. A `...` tail accepts extras.
+       SH-115 moved the kernel into `chk_callptr_args`, which the
+       field and pointer-expression paths share. */
+    if (self->types_mode && *self->types_mode
+        && frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2) < 0) {
+        const char *an0 = self->arena->nodes[n].text2;
+        const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
+        if (ft
+            && self->chk_callptr_args(ft, an0, args,
+                                      self->call_line, self->call_col) != 0)
+            return -1;
+    }
+    {
+        int ar = pp_atomic(self, n, args, id_line, id_col);
+        if (ar != -2) return ar;
+    }
+    self->sym->errmsg = "";
+    if (qc[0]) fi = frontend::sym::sym_fn_find(self->sym, qc);
+    else fi = frontend::sym::sym_fn_resolve(self->sym, self->arena->nodes[n].text2);
+    if (fi < 0) {
+        const char *why = frontend::sym::sym_scope_last_error(self->sym);
+        if (why[0]) return self->sup->fail(why);
+    }
+    /* `p(args)` on a function-pointer variable: no function of that
+       name exists and the lookup said nothing, so the callee is the
+       variable. Calls through a pointer are emitted uniformly as
+       `(*p)(args)` (D-7). */
+    if (fi < 0) {
+        const char *vt = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[n].text2);
+        if (vt && strstr(vt, "(*"))
+            self->arena->nodes[n].aux = 1;
+    }
+    if (record_io_call(self, self->arena->nodes[n].text2, fi >= 0, id_line) != 0) return -1;
+    /* P-3.5 (SH-117): an unresolved callee is a C function. A
+       by-value `String` / `Str` handle has no implicit conversion
+       to the `char *` the C boundary spells, and a variadic
+       position cannot declare one, so `printf("%s", s)` used to
+       pass the struct by value. A call through a function-pointer
+       variable (aux 1) has its own signature and is left alone. */
+    if (fi < 0 && self->arena->nodes[n].aux != 1 && args > 0) {
+        int hcur = args;
+        int hidx = 0;
+        while (hcur > 0) {
+            const char *hb;
+            int self_anchor;
+            /* LANG-35 / D-035 D3.3: `va_start(ap, self)` names the
+               last *named parameter*, not a value; the emitter
+               writes the C parameter spelling, so a handle-typed
+               receiver (`Str` / `String` / `U16*`) is legal here.
+               Every other handle actual keeps the SH-117 rule. */
+            self_anchor = hidx == 1
+                && strcmp(self->arena->nodes[n].text2, "va_start") == 0
+                && self->arena->nodes[hcur].kind == N_VAR
+                && strcmp(self->arena->nodes[hcur].text2, "self") == 0;
+            hb = self_anchor ? (const char *)0
+                             : str_handle_value_text(self, hcur);
+            if (hb)
+                return tool::diag::ct_sem_error(id_line, id_col,
+                    tool::sh::ct_scratch_fmt(
+                        "cannot pass a '%s' handle to C function '%s': use cstr() at the C boundary",
+                        hb, self->arena->nodes[n].text2),
+                    self->sup->mem->path);
+            hidx++;
+            hcur = self->arena->nodes[hcur].next;
+        }
+    }
+    /* the call graph keeps the name the source wrote */
+    if (fi >= 0 && self->record_call(self->arena->nodes[n].text2, id_line) != 0) return -1;
+    /* Phase 21 S4: a closure actual must fill the callee's
+       `(fn, env)` pair; an unresolved callee cannot be verified. */
+    if (args > 0
+        && self->closure_arg_check(id_line, id_col, self->arena->nodes[n].text2,
+                                   args, fi) != 0)
+        return -1;
+    /* 19.1: a resolved signature says how many arguments the callee
+       takes; a variadic tail accepts any surplus past its named
+       parameters. The message keeps the name the source wrote. */
+    if (fi >= 0) {
+        int got, want, tail_ok;
+        got = arg_count(self->arena, args) + self->closure_arg_count(args);
+        want = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
+        tail_ok = frontend::sym::sym_fn_at(self->sym, fi)->variadic && got > want;
+        if (!tail_ok && self->arity_check(id_line, id_col, self->arena->nodes[n].text2,
+                                          got, want) != 0)
+            return -1;
+    }
+    /* PH-80 (E80-2): an expected-type-directed literal binds at a
+       call argument too, so `"x".to_string()` reaches a `Str` formal
+       and `String.from_utf16(...)`-style helpers stay usable. It
+       runs before the argument-type pass, which would otherwise
+       reject the `char *` spelling against a by-value struct.
+       LANG-40 extends the same pass with the `String` -> `Str`
+       zero-copy view at a `Str` formal. */
+    if (fi >= 0 && args > 0) {
+        int na = strview_rewrite(self, args, 0, fi, -1, id_line, id_col);
+        if (na < 0) return -1;
+        if (na != args) {
+            args = na;
+            self->arena->nodes[n].a = args;
+        }
+    }
+    /* LANG-26: an `out` formal is a binding site; a plain formal is
+       not, so a convertible actual there gets the expression-ban
+       diagnostic instead of the generic type mismatch. A closure
+       actual occupies a `(fn, env)` pair, so the index walk is
+       skipped when one is present. */
+    if (fi >= 0 && args > 0 && self->closure_arg_count(args) == 0
+        && bind_conv_on()) {
+        int pc2 = args, pk3 = 0;
+        while (pc2 > 0 && pk3 < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
+            int apos = self->arg_base + pk3;
+            int aline2 = apos < self->argcap ? self->arg_line[apos] : id_line;
+            int acol2 = apos < self->argcap ? self->arg_col[apos] : id_col;
+            if (frontend::sym::sym_fn_pann(self->sym, fi, pk3) != 3) {
+                const char *at = "";
+                const char *fk;
+                const char *ak;
+                if (self->sup->expr_type_text(pc2, &at) == 0 && at[0]
+                    && bind_conv_struct_like(self, at)
+                    && bind_conv_any(self, at, "as")) {
+                    ak = bind_conv_key_text(at);
+                    fk = bind_conv_key_text(frontend::sym::sym_fn_ptype(self->sym, fi, pk3));
+                    if (!ak || !fk) return self->sup->fail("out of memory");
+                    if (strcmp(ak, fk) != 0) {
+                        char pmsg[MAX_TEXT * 2];
+                        snprintf(pmsg, sizeof pmsg,
+                            "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one",
+                            pk3 + 1, self->arena->nodes[n].text2);
+                        return tool::diag::ct_sem_error(aline2, acol2, pmsg,
+                                                        self->sup->mem->path);
+                    }
+                }
+            }
+            pc2 = self->arena->nodes[pc2].next;
+            pk3++;
+        }
+    }
+    /* LANG-26 / D-020 §6.1: a convertible `out` actual becomes a
+       formal-typed temporary plus a write-back. Done before the
+       argument-type pass, which then sees a formal-typed variable;
+       the place was judged above, before the replacement. */
+    if (fi >= 0 && args > 0 && self->closure_arg_count(args) == 0) {
+        int na = bind_outconv_rewrite(self, n, args, 0, fi, -1, "", id_line, id_col);
+        if (na < 0) return -1;
+        args = na;
+        self->arena->nodes[n].a = args;
+    }
+    /* 19.2: the argument types against the same signature, before
+       the boxing pass rewrites interface arguments (an interface
+       formal is skipped here, boxing owns it). */
+    if (fi >= 0
+        && self->argtype_check(id_line, id_col, self->arena->nodes[n].text2,
+                               args, fi, -1, -1) != 0)
+        return -1;
+    /* Phase 78 S2a: a ref/out actual is a place, and an owning
+       `out` actual must already hold a value. Checked on the
+       arguments as written, before boxing rewrites a formal. */
+    if (fi >= 0) {
+        int ra = args;
+        int rai = 0;
+        while (ra > 0 && rai < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
+            if (check_refout_arg(self, ra,
+                    (int)(unsigned char)frontend::sym::sym_fn_pann(self->sym, fi, rai),
+                    frontend::sym::sym_fn_ptype(self->sym, fi, rai)) != 0)
+                return -1;
+            ra = self->arena->nodes[ra].next;
+            rai++;
+        }
+    }
+    /* the emitted call must spell the definition's C name */
+    if (fi >= 0) {
+            self->arena->nodes[n].text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
+            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+    }
+    if (fi >= 0 && args > 0) {
+        int cur, prev, k, first_arg;
+        cur = args;
+        prev = -1;
+        k = 0;
+        first_arg = args;
+        while (cur > 0 && k < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
+            const char *tr;
+            int ip = 0;
+            if (self->sup->iface_ref_type_text(frontend::sym::sym_fn_ptype(self->sym, fi, k), &tr, &ip)) {
+                int boxed = self->sup->maybe_box(cur, tr, ip);
+                if (boxed < 0) return -1;
+                if (boxed != cur) {
+                    if (prev < 0) first_arg = boxed;
+                    else self->arena->nodes[prev].next = boxed;
+                    self->arena->nodes[boxed].next = self->arena->nodes[cur].next;
+                    cur = boxed;
+                }
+            }
+            prev = cur;
+            cur = self->arena->nodes[cur].next;
+            k++;
+        }
+        args = first_arg;
+    }
+    /* PH-79 fix SH-100: an array actual for a `T[]` formal is a
+       view, exactly like the local-declaration initialiser. Done
+       after the checks above, which judge the source spelling. */
+    if (fi >= 0 && args > 0) {
+        int cur = args, prev = -1, k = 0, first_arg = args;
+        while (cur > 0 && k < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
+            int is_cl = self->arg_is_closure(cur);
+            if (!is_cl
+                && strcmp(frontend::sym::sym_fn_ptype(self->sym, fi, k), "struct __ct_slice") == 0) {
+                int view = self->slice_view_from_array(cur);
+                if (view < 0) return -1;
+                if (view != cur) {
+                    if (prev < 0) first_arg = view;
+                    else self->arena->nodes[prev].next = view;
+                    self->arena->nodes[view].next = self->arena->nodes[cur].next;
+                    cur = view;
+                }
+            }
+            prev = cur;
+            cur = self->arena->nodes[cur].next;
+            /* a closure fills the host's `(fn, env)` pair */
+            k += is_cl ? 2 : 1;
+        }
+        args = first_arg;
+    }
+    self->arena->nodes[n].kind = N_CALL;
+    self->arena->nodes[n].a = (args == 0) ? -1 : args;
+    return n;
+}
+
+static int pp_name_value(struct Expr *self, int n, int id_line, int id_col)
+{
+    if (frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2) >= 0) {
+        /* a declared variable: a namespaced global is emitted under its
+           mangled C name, which is kept on the node for the emitter; a
+           bare name may not pick between two imported exports */
+        const char *cn;
+        const char *nm = self->arena->nodes[n].text2;
+        if (frontend::sym::sym_scope_var_ambiguous(self->sym, nm)) {
+            char amsg[512];
+            snprintf(amsg, sizeof amsg,
+                     "variable '%s' is exported by more than one namespace; use a qualified name", nm);
+            return self->sup->fail(amsg);
+        }
+        cn = frontend::sym::sym_scope_var_cname_text(self->sym, nm);
+        if (cn && strcmp(cn, nm) != 0) {
+                self->arena->nodes[n].text3 = runtime::text::ct_intern(cn);
+                if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
+        }
+    } else {
+        /* CT has no preprocessor: an ALL_CAPS name is a macro constant
+           (MAX_NODES, NULL, ...) and is emitted verbatim. Anything else
+           still has to be declared. */
+        int ci, all_caps, vf;
+        const char *nm = self->arena->nodes[n].text2;
+        /* SH-114: a generic template used before its definition keeps
+           the "must be defined first" rule, but the diagnostic names
+           that rule instead of the generic undeclared-variable text.
+           Only the `name<...>(` shape is eligible. The scan is inline:
+           `v1-PH-0` is at the 512-function budget, so this diagnostic
+           may not add a top-level helper (SH-109). */
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+            const char *gsrc = self->sup->lex->src;
+            int guse = self->sup->lex->pos;
+            int gpos = 0, gdepth = 0, ghint = 0;
+            int gnlen = (int)strlen(nm);
+            while (gsrc[gpos] && !ghint) {
+                char gc = gsrc[gpos];
+                if (gc == '"' || gc == '\'') {
+                    char gq = gc;
+                    gpos++;
+                    while (gsrc[gpos] && gsrc[gpos] != gq) {
+                        if (gsrc[gpos] == '\\' && gsrc[gpos + 1]) gpos++;
+                        gpos++;
+                    }
+                    if (gsrc[gpos]) gpos++;
+                    continue;
+                }
+                if (gc == '/' && gsrc[gpos + 1] == '*') {
+                    gpos += 2;
+                    while (gsrc[gpos]
+                           && !(gsrc[gpos] == '*' && gsrc[gpos + 1] == '/'))
+                        gpos++;
+                    if (gsrc[gpos]) gpos += 2;
+                    continue;
+                }
+                if (gc == '/' && gsrc[gpos + 1] == '/') {
+                    while (gsrc[gpos] && gsrc[gpos] != '\n') gpos++;
+                    continue;
+                }
+                if (gc == '{') { gdepth++; gpos++; continue; }
+                if (gc == '}') {
+                    if (gdepth > 0) gdepth--;
+                    gpos++;
+                    continue;
+                }
+                if (gpos > guse && gdepth == 0
+                    && ((gc >= 'A' && gc <= 'Z') || (gc >= 'a' && gc <= 'z')
+                        || gc == '_')) {
+                    int gq = gpos + 1, gp, gd, gtp0, gtp1, gb;
+                    const char *gtp;
+                    while (gsrc[gq]
+                           && ((gsrc[gq] >= 'A' && gsrc[gq] <= 'Z')
+                               || (gsrc[gq] >= 'a' && gsrc[gq] <= 'z')
+                               || (gsrc[gq] >= '0' && gsrc[gq] <= '9')
+                               || gsrc[gq] == '_'))
+                        gq++;
+                    if (gq - gpos == gnlen
+                        && strncmp(gsrc + gpos, nm, (size_t)gnlen) == 0) {
+                        gp = gq;
+                        while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
+                               || gsrc[gp] == '\n' || gsrc[gp] == '\r')
+                            gp++;
+                        if (gsrc[gp] == '<') {
+                            gp++;
+                            while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
+                                   || gsrc[gp] == '\n' || gsrc[gp] == '\r')
+                                gp++;
+                            gtp0 = gp;
+                            while (gsrc[gp]
+                                   && ((gsrc[gp] >= 'A' && gsrc[gp] <= 'Z')
+                                       || (gsrc[gp] >= 'a' && gsrc[gp] <= 'z')
+                                       || (gsrc[gp] >= '0' && gsrc[gp] <= '9')
+                                       || gsrc[gp] == '_'))
+                                gp++;
+                            gtp1 = gp;
+                            gd = 0;
+                            while (gsrc[gp]) {
+                                if (gsrc[gp] == '<') gd++;
+                                else if (gsrc[gp] == '>') {
+                                    if (gd == 0) { gp++; break; }
+                                    gd--;
+                                }
+                                gp++;
+                            }
+                            while (gsrc[gp] == ' ' || gsrc[gp] == '\t'
+                                   || gsrc[gp] == '\n' || gsrc[gp] == '\r')
+                                gp++;
+                            if (gsrc[gp] == '(') {
+                                gb = gpos - 1;
+                                while (gb >= 0 && (gsrc[gb] == ' '
+                                       || gsrc[gb] == '\t'
+                                       || gsrc[gb] == '\n'
+                                       || gsrc[gb] == '\r')) gb--;
+                                if (gb >= 0 && gsrc[gb] == '*') gb--;
+                                while (gb >= 0 && (gsrc[gb] == ' '
+                                       || gsrc[gb] == '\t'
+                                       || gsrc[gb] == '\n'
+                                       || gsrc[gb] == '\r')) gb--;
+                                if (gb >= 0 && gsrc[gb] == '>') ghint = 1;
+                                if (!ghint && gb >= 0
+                                    && ((gsrc[gb] >= 'A' && gsrc[gb] <= 'Z')
+                                        || (gsrc[gb] >= 'a' && gsrc[gb] <= 'z')
+                                        || (gsrc[gb] >= '0' && gsrc[gb] <= '9')
+                                        || gsrc[gb] == '_')) {
+                                    int gw0 = gb;
+                                    while (gw0 > 0
+                                           && ((gsrc[gw0 - 1] >= 'A'
+                                                && gsrc[gw0 - 1] <= 'Z')
+                                               || (gsrc[gw0 - 1] >= 'a'
+                                                   && gsrc[gw0 - 1] <= 'z')
+                                               || (gsrc[gw0 - 1] >= '0'
+                                                   && gsrc[gw0 - 1] <= '9')
+                                               || gsrc[gw0 - 1] == '_'))
+                                        gw0--;
+                                    gtp = runtime::text::ct_intern_len(
+                                              gsrc + gw0, gb - gw0 + 1);
+                                    if (!gtp) return self->sup->fail("out of memory");
+                                    if ((gtp1 > gtp0
+                                         && gtp1 - gtp0 == (int)strlen(gtp)
+                                         && strncmp(gsrc + gtp0, gtp,
+                                                    (size_t)(gtp1 - gtp0)) == 0)
+                                        || strcmp(gtp, "void") == 0
+                                        || strcmp(gtp, "char") == 0
+                                        || strcmp(gtp, "short") == 0
+                                        || strcmp(gtp, "int") == 0
+                                        || strcmp(gtp, "long") == 0
+                                        || strcmp(gtp, "float") == 0
+                                        || strcmp(gtp, "double") == 0
+                                        || strcmp(gtp, "signed") == 0
+                                        || strcmp(gtp, "unsigned") == 0
+                                        || strcmp(gtp, "_Bool") == 0
+                                        || frontend::sym::sym_type_find(self->sym, gtp) >= 0
+                                        || frontend::sym::sym_adt_find_struct(self->sym, gtp) >= 0
+                                        || frontend::sym::sym_adt_find_trait(self->sym, gtp) >= 0
+                                        || self->sym->find_type_alias(gtp) >= 0)
+                                        ghint = 1;
+                                }
+                            }
+                        }
+                    }
+                    gpos = gq;
+                    continue;
+                }
+                gpos++;
+            }
+            if (ghint) {
+                char gmsg[MAX_TEXT + 96];
+                snprintf(gmsg, sizeof gmsg,
+                         "generic template '%s' must be defined before its first instantiation",
+                         nm);
+                return tool::diag::ct_sem_error(id_line, id_col, gmsg,
+                                                self->sup->mem->path);
+            }
+        }
+        /* SH-66: a template generates no C symbol of its own, so a
+           bare template name is never a value -- only `name<type>`
+           names an instance. Without this `int (*p)(int) = id;` exited
+           0 and emitted `= id;`, which only `cc` rejected. The guard
+           sits before the ALL_CAPS fallback so an upper-case template
+           name cannot slip through as a macro either. */
+        {
+            int gt = frontend::sym::sym_fn_find(self->sym, nm);
+            if (gt >= 0 && frontend::sym::sym_fn_at(self->sym, gt)->ntparams == 1) {
+                char tmsg[MAX_TEXT + 64];
+                snprintf(tmsg, sizeof tmsg,
+                         "generic function '%s' needs a type argument", nm);
+                return self->sup->fail(tmsg);
+            }
+        }
+        all_caps = (nm[0] != 0);
+        for (ci = 0; nm[ci]; ci++) {
+            char cc = nm[ci];
+            if (!((cc >= 'A' && cc <= 'Z') || (cc >= '0' && cc <= '9') || cc == '_')) {
+                all_caps = 0;
+                break;
+            }
+        }
+        if (all_caps || strcmp(nm, "stderr") == 0
+            || strcmp(nm, "stdout") == 0 || strcmp(nm, "stdin") == 0) {
+            self->arena->nodes[n].kind = N_RAW;
+            self->arena->nodes[n].text = runtime::text::ct_intern(nm);
+            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            return n;
+        }
+        /* a bare function name is a value (`p = handler;`): emit the
+           C spelling the definition was given */
+        vf = frontend::sym::sym_fn_resolve(self->sym, nm);
+        if (vf >= 0) {
+            self->arena->nodes[n].kind = N_RAW;
+            self->arena->nodes[n].text = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, vf)->cname);
+            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            return n;
+        }
+        /* A name this unit never declared: while a function-pointer
+           value is expected it may come from a C header (`p = strcmp;`),
+           so it is emitted verbatim and the C compiler is the judge.
+           Anywhere else it is a typo, which is reported here. */
+        if (self->fnval_ok) {
+            self->arena->nodes[n].kind = N_RAW;
+            self->arena->nodes[n].text = runtime::text::ct_intern(nm);
+            if (!self->arena->nodes[n].text) return self->sup->fail("out of memory");
+            return n;
+        }
+        return self->sup->fail("use of an undeclared variable");
+    }
+    return n;
+}
+
+static int pp_paren(struct Expr *self)
+{
+    int n;
+    int save_assign;
+    self->sup->lex_next();
+    save_assign = self->assign_ok;
+    self->assign_ok = 1;
+    n = self->parse_expr();
+    if (n < 0) return -1;
+    /* A parenthesised comma list is a value (`x = (a, b);`,
+       `f((a, b))`): both operands evaluate, the value is the last one.
+       The node is the one the statement form builds; each operand is a
+       full expression, so an assignment may appear on either side. */
+    while (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
+        int r, w;
+        self->sup->lex_next();
+        r = self->parse_expr();
+        if (r < 0) return -1;
+        w = self->sup->new_node(N_BIN);
+        if (w < 0) return -1;
+        self->arena->nodes[w].a = n;
+        self->arena->nodes[w].b = r;
+        self->arena->nodes[w].aux = B_COMMA;
+        n = w;
+    }
+    self->assign_ok = save_assign;
+    if (self->sup->expect(")") != 0) return -1;
+    return n;
+}
+
+static int pp_into_self(struct Expr *self)
+{
+    int owner, base;
+    owner = self->into_node;
+    base = self->sup->new_node(N_INTO_SELF);
+    if (base < 0) return -1;
+    self->arena->nodes[base].num = owner;
+    self->arena->nodes[base].aux = 1;   /* pointer form for `.name` */
+    self->arena->nodes[base].text = runtime::text::ct_intern(self->arena->nodes[owner].text);
+    if (!self->arena->nodes[base].text) return self->sup->fail("out of memory");
+    return base;
+}
+
+static int pp_ident(struct Expr *self)
+{
+    int n;
+    int id_line, id_col;
+    (void)self;
+
+    id_line = self->lex->tokline;
+    id_col = self->lex->tokstart - self->lex->lstart + 1;
+    if ((frontend::sym::ct_tmpl_find(self->lex->tok_cstr(), self->cur_unit) >= 0
+         || (self->lex->tok_is("box")
+             && frontend::sym::ct_tmpl_find("Box", self->cur_unit) >= 0))
+        && self->static_call_ahead())
+        return pp_tmpl_static(self, id_line, id_col);
+    {
+        int sr = pp_struct_static(self, id_line, id_col);
+        if (sr != -2) return sr;
+    }
+    n = self->sup->new_node(N_VAR);
+    if (n < 0) return -1;
+    self->arena->nodes[n].text2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);
+    if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+    /* Phase 78 S2a: remember that this name is a ref/out parameter, so
+       the emitter spells `(*name)` and the `out` walk can tell the
+       parameter from a same-named shadow. */
+    {
+        int rvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->ref_param)
+            self->arena->nodes[n].aux = 2;
+        else if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->out_param)
+            self->arena->nodes[n].aux = 3;
+    }
+    self->sup->lex_next();
+    /* Phase 31 S23b (L31-23): a view whose container was mutated after
+       it was taken is stale. A name followed by `=` is being rebound,
+       not read, so it is not a use of the old view. */
+    if (!(self->lex->tok == T_PUNCT && self->lex->tok_is("="))
+        && view_use(self, self->arena->nodes[n].text2, id_line, id_col) != 0)
+        return -1;
+    /* Phase 26 fix (SH-64): an identifier that names the current
+       template's type parameter is never a value. Type operands were
+       already taken by parse_unary / parse_type before this point, so
+       every identifier-resolution path that starts here -- a generic
+       instance, a qualified name, a call, the ALL_CAPS macro fallback,
+       a bare function value, `fnval_ok` -- must reject it. One guard at
+       the shared entry covers them all instead of patching each exit;
+       without it `return T;` emitted the raw `T`. */
+    if (self->in_generic && expr_generic_param(self, self->arena->nodes[n].text2)) {
+        char vmsg[MAX_TEXT + 64];
+        snprintf(vmsg, sizeof vmsg,
+                 "type parameter '%s' cannot be used as a value",
+                 self->arena->nodes[n].text2);
+        return self->sup->fail(vmsg);
+    }
+    /* Phase 26: `name<type>(...)` names a generic instance. Only a name
+       the symbol table already holds as a template enters this branch,
+       so `a < b` on a variable stays a comparison (D26-1/D26-3). */
+    if (self->lex->tok == T_PUNCT && self->lex->tok_is("<")) {
+        int gfi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+        if (gfi >= 0 && frontend::sym::sym_fn_at(self->sym, gfi)->ntparams == 1) {
+            const char *targ;
+            int gi;
+            if (self->in_generic)
+                return self->sup->fail("recursive generic calls are not supported");
+            self->sup->lex_next();
+            if (self->parse_type_text(&targ) != 0) return -1;
+            if (self->fnptr_state || strcmp(targ, "void") == 0
+                || strcmp(targ, frontend::sym::sym_fn_at(self->sym, gfi)->tparam) == 0) {
+                return self->sup->fail(runtime::text::ct_internf(
+                         "'%s' cannot be a generic type argument", targ));
+            }
+            if (!(self->lex->tok == T_PUNCT && self->lex->tok_is(">")))
+                return self->sup->fail("expected '>' after the generic type argument");
+            self->sup->lex_next();
+            gi = self->generic_instance(gfi, targ, id_line, id_col);
+            if (gi < 0) return -1;
+            self->arena->nodes[n].text2 = runtime::text::ct_intern(self->sym->ginsts[gi].cname);
+            if (!self->arena->nodes[n].text2) return self->sup->fail("out of memory");
+        }
+    }
+    {
+        const char *qc = "";
+        int qr = -2;
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("::"))
+            qr = pp_qual(self, n, id_line, id_col, &qc);
+        if (qr != -2) return qr;
+        if (self->lex->tok == T_PUNCT && self->lex->tok_is("("))
+            return pp_call(self, n, qc, id_line, id_col);
+    }
+    return pp_name_value(self, n, id_line, id_col);
+}
 /* ---- SH-127 FR-01: the parse_postfix forms --------------------------
    Each function below is one form the postfix loop used to hold inline.
    The bodies are the original blocks (moved, not rewritten): same node
