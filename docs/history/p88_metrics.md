@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=114613 io_cap=2048
+     emitted_before=48223 emitted_after=114622 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -930,3 +930,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （+941：新单元的会话/行表访问函数与 LModule 字段；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
   （90 .c + 92 .h）不变；`Emitter.h.ct` 仍 1611，切片清单仍为 76。
+
+- **SH-126 B4 EmitExpr g_sb 窄入口后的 live 校准**：所有权记账状态
+  `g_sb` 改为 EmitExpr 单元私有，Shell / Decl / Host 共 18 处直接读写
+  改走 `sb_begin` / `sb_clear` / `sb_reset`（`EmitHeader` 不再命名状态）。
+  发射 C 114613 → 114622（+9：三个入口函数 − Emitter 初始化两行）；
+  `Emitter.h.ct` 1611 → 1610。用户语料 1,254 文件逐字节、25 goldens、
+  自举两轮与 seed 两轮（90 .c + 92 .h）不变；切片清单仍为 76。
+  OwnershipPlanner 本体（把决策与发射分开）未做，next window 承接。
