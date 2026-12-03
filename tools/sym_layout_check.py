@@ -375,6 +375,8 @@ def check_group(root, group, records):
                 moved += 1
     if group == "type":
         errs.extend(type_s10(root, unit_funcs))
+    if group == "fn":
+        errs.extend(fn_s10(root, unit_funcs))
     return errs, moved
 
 
@@ -405,6 +407,31 @@ def type_s10(root, funcs):
         for bad in ("realloc(", "memset("):
             if bad in body:
                 errs.append("S10: %s still spells %s inline" % (name, bad))
+    return errs
+
+
+# S10 (fn group, segment 2): the three parameter-column readers differ only in
+# the field they project; one row lookup serves all three.
+S10_FN_READERS = ["fn_ptype", "fn_pdim", "fn_pann"]
+
+
+def fn_s10(root, funcs):
+    errs = []
+    helper = [f for f in funcs if f["name"] == "sym_fn_param_row"]
+    if len(helper) != 1:
+        errs.append("S10: sym_fn_param_row must have exactly one definition, "
+                    "found %d" % len(helper))
+    for name in S10_FN_READERS:
+        hits = [f for f in funcs if f["name"] == name and f["kind"] == "method"]
+        if len(hits) != 1:
+            errs.append("S10: %s must have exactly one method definition, "
+                        "found %d" % (name, len(hits)))
+            continue
+        body = body_of(hits[0])
+        if "sym_fn_param_row(" not in body:
+            errs.append("S10: %s must read through sym_fn_param_row()" % name)
+        if "rows.at(" in body:
+            errs.append("S10: %s still spells the row lookup inline" % name)
     return errs
 
 
@@ -514,6 +541,16 @@ def selftest():
              "pub int sym_type_find(struct Symbols *self, const char *name);\n",
              "")
 
+    def s10_fn_helper_gone(root):
+        edit(os.path.join(root, SYMBOLS),
+             "static struct FnParam *sym_fn_param_row(",
+             "static struct FnParam *sym_fn_param_row_off(")
+
+    def s10_fn_inline_lookup(root):
+        edit(os.path.join(root, SYMBOLS),
+             "    p = sym_fn_param_row(self, fi, k);",
+             "    p = self->fn_at(fi);")
+
     def s10_inline_realloc(root):
         edit(os.path.join(root, SYMBOLS),
              "    if (sym_rows_ensure((void **)&self->types,",
@@ -544,11 +581,13 @@ def selftest():
     fails += negative("S10 inline realloc", s10_inline_realloc)
     fails += negative("S10 shared grower missing", s10_no_helper)
     fails += negative("S10 grower bypassed", s10_no_route)
+    fails += negative("S10 fn row helper missing", s10_fn_helper_gone)
+    fails += negative("S10 fn row lookup inline", s10_fn_inline_lookup)
     if fails:
         print("sym_layout: selftest FAIL (%d negative(s) stayed green)" % fails,
               file=sys.stderr)
         return 1
-    print("sym_layout: selftest OK (9 negative(s) red, clean copy green)")
+    print("sym_layout: selftest OK (11 negative(s) red, clean copy green)")
     return 0
 
 
