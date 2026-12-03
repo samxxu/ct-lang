@@ -285,64 +285,45 @@ def selftest():
             print("selftest: clean split failed: %s" % check(root)[0])
             return 1
 
-        def read(name):
-            return open(os.path.join(base, name), encoding="utf-8").read()
+        files = {name: open(os.path.join(base, name), encoding="utf-8").read()
+                 for name in list(EXPECT) + [HOST_UNIT]}
 
         def write(name, text):
             open(os.path.join(base, name), "w", encoding="utf-8").write(text)
 
-        host = read(HOST_UNIT)
-        text = read("PkgText.h.ct")
-        meta = read("PkgMeta.h.ct")
+        def restore():
+            for name, content in files.items():
+                write(name, content)
 
-        def noop():
-            pass
-
-        cases = []
-        # 1: the namespace trait is back
-        cases.append(("a trait declaration", noop,
-                      lambda: write(HOST_UNIT, host.replace(
-                          "namespace tool::pkg;",
-                          "namespace tool::pkg;\ntrait PkgOps { int f(); }")), noop))
-        # 2: a body still dispatches through the removed method
-        cases.append(("a leftover self->method call", noop,
-                      lambda: write(HOST_UNIT, host.replace(
-                          "{ return 0; }", "{ return self->lock_reserve(); }", 1)), noop))
-        # 3: a moved method silently dropped
-        cases.append(("a dropped method", noop,
-                      lambda: write(HOST_UNIT, host.replace(
-                          "static int pkgo_lock_reserve(struct Pkg *self) { return 0; }\n", "")),
-                      noop))
-        # 4: a component unit deleted
-        cases.append(("a missing component unit", noop,
-                      lambda: os.unlink(os.path.join(base, "PkgMeta.h.ct")),
-                      lambda: write("PkgMeta.h.ct", meta)))
-        # 5: a text body duplicated in the host
-        cases.append(("a duplicated text body", noop,
-                      lambda: write(HOST_UNIT, host + "int pkg_pathf(struct Pkg *self) { return 0; }\n"),
-                      noop))
-        # 6: the zero-dependency base imports a component (cycle)
-        cases.append(("a tool/pkg import cycle", noop,
-                      lambda: write("PkgText.h.ct", "import tool::pkg::PkgMeta;\n" + text),
-                      lambda: write("PkgText.h.ct", text)))
-        # 7: g_pkg re-inlined as a static in the host
-        cases.append(("a static g_pkg shadow", noop,
-                      lambda: write(HOST_UNIT, host + "static struct Pkg g_pkg;\n"), noop))
-
-        for label, _before, mutate, restore in cases:
-            # always start from the clean tree
-            write(HOST_UNIT, host)
-            write("PkgText.h.ct", text)
-            if os.path.exists(os.path.join(base, "PkgMeta.h.ct")):
-                write("PkgMeta.h.ct", meta)
+        cases = [
+            ("a trait declaration",
+             lambda: write(HOST_UNIT, files[HOST_UNIT] +
+                           "trait PkgOps { int f(); }\n")),
+            ("a leftover self->method call",
+             lambda: write(HOST_UNIT, files[HOST_UNIT] +
+                           "static int probe(struct Pkg *self) { return self->lock_reserve(); }\n")),
+            ("a dropped method",
+             lambda: write("PkgLock.h.ct", files["PkgLock.h.ct"].replace(
+                 "int pkgo_lock_reserve(struct Pkg *self) { return 0; }\n", ""))),
+            ("a missing component unit",
+             lambda: os.unlink(os.path.join(base, "PkgMeta.h.ct"))),
+            ("a duplicated text body",
+             lambda: write(HOST_UNIT, files[HOST_UNIT] +
+                           "int pkg_pathf(struct Pkg *self) { return 0; }\n")),
+            ("a tool/pkg import cycle",
+             lambda: write("PkgText.h.ct", "import tool::pkg::PkgMeta;\n" +
+                           files["PkgText.h.ct"])),
+            ("a static g_pkg shadow",
+             lambda: write(HOST_UNIT, files[HOST_UNIT] +
+                           "static struct Pkg g_pkg;\n")),
+        ]
+        for label, mutate in cases:
+            restore()
             mutate()
             if not check(root):
                 print("selftest: %s was accepted" % label)
                 return 1
-            restore()
-        write(HOST_UNIT, host)
-        write("PkgText.h.ct", text)
-        write("PkgMeta.h.ct", meta)
+        restore()
         if check(root):
             print("selftest: restored tree still red: %s" % check(root)[0])
             return 1
