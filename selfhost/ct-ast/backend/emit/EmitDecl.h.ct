@@ -38,6 +38,7 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
+import backend::emit::OwnershipPlanner;
 import backend::emit::EmitHeader;
 import backend::emit::EmitExpr;
 import tool::sh::Sh;

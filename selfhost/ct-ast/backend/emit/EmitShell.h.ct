@@ -43,6 +43,7 @@ import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
 import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
+import backend::emit::OwnershipPlanner;
 import tool::sh::Sh;
 import backend::emit::EmitterTry;
 import backend::emit::EmitInvariant;
