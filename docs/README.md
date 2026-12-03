@@ -72,7 +72,7 @@ v1.2 窗口冻结的新语法与新口径。每行给规范节、可运行样例
 | [guide-for-c-programmers.md](guide-for-c-programmers.md) | 给 C 程序员的内存心智模型：`String`/`Str`、切片、`ref`/`out`、`Box`、ADT/`match`、残余风险；每个 C 对照块后给对应 Ct 写法 | 从 C 迁移到 Ct |
 | [c-shim-contract.md](c-shim-contract.md) · [EN](c-shim-contract.en.md) | 手写 C shim 的正式契约：文件/命名、头文件边界、所有权、错误码、ISR/任务上下文、ABI、DMA 五条硬条款、host mock + Renode 冒烟 | 写或评审 shim、接裸机 |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.md) | guide 附录：C 互操作语义矩阵，14 项逐项给 Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据 | 查一条 C 写法走哪条边界 |
-| [package-guide.md](package-guide.md) · [EN](package-guide.en.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败 | 编写、消费或迁移一个包 |
+| [package-guide.md](package-guide.md) · [EN](package-guide.en.md) | 包作者指南：`ct.pkg` 键（含 `c-boundary` / `leaks`）、`ns-root`、`ct install` / `ct build` 行为、`ct migrate` 与常见失败；含 `--lib` 全量契约面与自用产物裁剪的辨别 | 编写、消费或迁移一个包 |
 
 ## 内部
 

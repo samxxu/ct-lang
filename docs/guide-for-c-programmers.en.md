@@ -656,3 +656,10 @@ specification.
 
 One-line reminder: **there is no place for `#include` / `extern` / function-like macros in
 application code; they appear only in `.m.ct`, shims and `#ct-raw`.**
+
+If you receive compiler-generated C (rather than a shim), first tell the two surfaces apart:
+`--emit-c` and the intermediate C from a default `ct build` are **self-consumption products**,
+pruned to the entry-point's reachable set, so their symbols change with the program; only the
+`.abi.h` + archive from `--lib` is the **contract surface**, full and stable. See
+[package-guide §5.1](package-guide.en.md#5-c-abi-static-libraries-ct-build---lib) for the table
+and rationale.

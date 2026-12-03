@@ -253,6 +253,31 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
 - 非 `pub` 顶层函数/全局在 `--lib` 下是 `static`；导出定义是 `visibility("default")`，其余以 `-fvisibility=hidden` 编译。
 - 不做按值 struct / `pub` 全局 / 泛型函数 / dylib / MSVC；这些是 T39-1–T39-3 的开放项（见 [phase39 卡](phases/v0-PH-39/card.md) §7）。
 
+### 5.1 归档为什么是全量的：契约面与自用面
+
+`--lib` 的归档是 **ABI 契约面**：编译器把本次构建加载的**所有**单元（含 `Vec` / `Option` /
+`Result` / `Str` / `String` / `U16Str` / `U16String` 等内置层）、所有 `pub` 定义、所有实例与
+vtable 都发进归档，**不按库内部的调用图裁剪**。同一个 `libX.a` 对任何消费者符号面一致；
+即使库内部只用到 `String.println()`，归档里仍有完整的 `String` / `Str` / `U16String` 符号。
+这是刻意的：消费者可能在另一时间、另一仓库调用库导出的类型与方法，契约不能依赖某次构建的
+调用图。
+
+与之相对，**自用产物**按入口可达性裁剪：
+
+| 产物 | 用途 | 内容 |
+| --- | --- | --- |
+| 默认 `ct build` 的可执行文件 / `.ctbuild/` 中间 C | 自己运行 | 只含入口可达的运行时定义；`hello_str` 的 `String.c` 不带未调用的方法 |
+| `ct build --emit-c=multi/single` | 自己查看/编译 | 同上；`single` 把裁剪后的运行时折叠进一个 `.c` |
+| `ct build --lib` + `.abi.h` | 第三方链接 | **全量契约面**，不裁；体积优化只能在消费者链接期做 |
+
+因此：
+
+- 不要用 `--emit-c` 的产物当库的 ABI。它随时可能因入口变化而增删符号；需要稳定面时用 `--lib`。
+- 不要把 `nm` 的“符号很多”当成缺陷。`--lib` 的 `nm -g` 面 ⊋ 导出面，只有 `.abi.h` 是 ABI（见上一条）。
+- 想减小最终程序：在**消费者**侧加 `-ffunction-sections -fdata-sections -Wl,--gc-sections`
+  （ELF）或 `-Wl,-dead_strip`（macOS）；不要让库作者把归档裁小。
+- 口径依据：[D-038](decisions/D-038.md) §2.5。
+
 ## 6. 常见失败
 
 | 现象 | 原因 | 处置 |

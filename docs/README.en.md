@@ -77,7 +77,7 @@ sample and the terminology entry; see [language-spec](language-spec.en.md) for d
 | [guide-for-c-programmers.md](guide-for-c-programmers.en.md) | A memory mental model for C programmers: `String`/`Str`, slices, `ref`/`out`, `Box`, ADT/`match`, residual risks; each C contrast block is followed by the Ct spelling | Moving from C to Ct |
 | [c-shim-contract.en.md](c-shim-contract.en.md) | The formal contract for handwritten C shims: files/naming, header boundary, ownership, error codes, ISR/task context, ABI, five hard DMA clauses, host mock + Renode smoke test | Write or review a shim, bring up bare metal |
 | [c-interop-semantics-matrix.md](c-interop-semantics-matrix.en.md) | Guide appendix: the C interop semantics matrix; 14 items each give the Ct behaviour, the boundary (pass-through · strict no-go · shim) and the authoritative section + evidence | Look up which boundary a C form takes |
-| [package-guide.md](package-guide.en.md) | Package author guide: `ct.pkg` keys (including `c-boundary` / `leaks`), `ns-root`, `ct install` / `ct build` behaviour, `ct migrate` and common failures | Write, consume or migrate a package |
+| [package-guide.md](package-guide.en.md) | Package author guide: `ct.pkg` keys (including `c-boundary` / `leaks`), `ns-root`, `ct install` / `ct build` behaviour, `ct migrate` and common failures; includes the full `--lib` contract surface vs pruned self-consumption products | Write, consume or migrate a package |
 
 ## Internals
 

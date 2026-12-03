@@ -607,3 +607,8 @@ Ct 行为、边界（透传 · strict 禁区 · shim）与权威节 + 证据。�
 
 一句话记法：**应用代码里没有 `#include` / `extern` / 函数式宏的位置；这些只出现在
 `.m.ct`、shim 与 `#ct-raw`。**
+
+如果你拿到的是编译器生成的 C（而不是 shim），先分清两种口径：`--emit-c` 与默认
+`ct build` 的中间 C 是**自用产物**，按入口可达性裁剪，符号会随程序变化；`--lib`
+的 `.abi.h` + 归档才是**契约面**，全量且稳定。对照表与原因见
+[package-guide §5.1](package-guide.md#5-c-abi-静态库ct-build---lib)。

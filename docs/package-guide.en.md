@@ -333,6 +333,36 @@ cc -I .ctbuild consumer.c .ctbuild/libmylib.a -o consumer
   open items T39-1–T39-3 (see §7 of the
   [phase39 card（中文）](phases/v0-PH-39/card.md)).
 
+### 5.1 Why the archive is full: contract surface vs self-consumption
+
+A `--lib` archive is an **ABI contract surface**: the compiler emits **every** unit loaded by
+this build (including the built-in `Vec` / `Option` / `Result` / `Str` / `String` / `U16Str` /
+`U16String` layers), every `pub` definition, and every instance and vtable, **without pruning
+by the library's internal call graph**. The same `libX.a` has the same symbol surface for every
+consumer; even if the library only calls `String.println()` internally, the archive still
+contains the full `String` / `Str` / `U16String` symbols. This is deliberate: a consumer may
+call the library's exported types and methods at another time, from another repository, so the
+contract cannot depend on one build's call graph.
+
+By contrast, **self-consumption products** are pruned to what is reachable from the entry point:
+
+| Product | Use | Contents |
+| --- | --- | --- |
+| Default `ct build` executable / intermediate C in `.ctbuild/` | Run it yourself | Reachable runtime definitions only; `String.c` for `hello_str` omits methods it never calls |
+| `ct build --emit-c=multi/single` | Inspect / compile it yourself | Same; `single` folds the pruned runtime into one `.c` |
+| `ct build --lib` + `.abi.h` | Third-party linking | **Full contract surface**, never pruned; size optimisation belongs to the consumer's link step |
+
+Therefore:
+
+- Do not use `--emit-c` output as a library ABI. Its symbols may appear or disappear as the
+  entry point changes; use `--lib` when you need a stable surface.
+- Do not treat "many symbols" in `nm` as a defect. The `nm -g` surface of `--lib` ⊋ the export
+  surface, and only `.abi.h` is the ABI (see the bullet above).
+- To shrink the final program, add `-ffunction-sections -fdata-sections -Wl,--gc-sections`
+  (ELF) or `-Wl,-dead_strip` (macOS) on the **consumer** side; do not ask the library author to
+  shrink the archive.
+- Authority: [D-038（中文）](decisions/D-038.md) §2.5.
+
 ## 6. Common failures
 
 | Symptom | Cause | Action |
