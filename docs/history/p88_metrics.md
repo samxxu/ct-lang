@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=110350 io_cap=2048
+     emitted_before=48223 emitted_after=110276 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -18,6 +18,10 @@
      (SH-126 B3 Symbols 类型组窄入口后复测：19 个 `sym_type_*` 入口
       原型/转发定义 +76 行编译器自身 C；用户语料 1,254 文件逐字节、
       25 goldens、自举两轮不变，切片清单仍为 76)
+     (SH-126 B3 Symbols 类型组 S10 后复测：五个 ensure_*_capacity 收成
+      `sym_rows_ensure` 行块增长器，发射 C 110350 -> 110276（-74：五份
+      增长/清零/上限代码变一处）；用户语料 1,254 文件、25 goldens、
+      自举两轮不变，切片清单仍为 76)
      (SH-126 B3 CcCommand 段①后复测：`--emit-c` 建议行改由 CcCommand
       的 `cc_compose()` 组装（+494 行编译期自身 C，新增单元与值对象）；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -542,6 +546,10 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   实现），62 个直接调用点改走入口。发射 C 110274 → 110350（+76：19 个
   入口的 4 行定义）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与
   seed 两轮（89 .c + 91 .h）不变；切片清单仍为 76。
+- **SH-126 B3 Symbols 类型组 S10 后的 live 校准**：五个 `ensure_*_capacity`
+  的重复增长代码收成 `sym_rows_ensure`（types/bares/aliases/taliases/
+  gtaliases），发射 C 110350 → 110276（-74）。用户语料 1,254 文件逐字节、
+  25 goldens、自举两轮与 seed 两轮（89 .c + 91 .h）不变；切片清单仍为 76。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
