@@ -385,8 +385,54 @@ def unit_errors(root):
     return errs
 
 
+def s10_errors(root):
+    """SH-126 B4 LowerTypes S10: one data row per owning-spelling rule."""
+    path = os.path.join(root, LOWER_TYPES)
+    if not os.path.isfile(path):
+        return []
+    ut = read(path)
+    errs = []
+    # every C spelling the owning decision classifies is one row, not a chain
+    # of `strstr` probes repeated in two predicates.
+    if "g_lw_container_prefixes[]" not in ut:
+        errs.append("s10: the container-prefix rows are missing"
+                    " (`g_lw_container_prefixes[]`)")
+    else:
+        for pre in ("Vec_", "Map_", "Box_", "Option_", "Result_"):
+            if '"%s"' % pre not in ut:
+                errs.append("s10: the container row `%s` is missing" % pre)
+    body = find_function(ut, "lw_spelling_container")
+    if body is None:
+        errs.append("s10: `lw_spelling_container` is missing")
+    elif "lw_container_prefix(" not in body:
+        errs.append("s10: `lw_spelling_container` must query the rows"
+                    " (`lw_container_prefix`)")
+    body = find_function(ut, "lw_adt_owns")
+    if body is None:
+        errs.append("s10: `lw_adt_owns` is missing")
+    elif "lw_container_prefix(" not in body:
+        errs.append("s10: `lw_adt_owns` still spells the prefix chain out")
+    # the two owning-type spellings share one row block
+    if "g_lw_own_types[]" not in ut:
+        errs.append("s10: the owning-type rows are missing"
+                    " (`g_lw_own_types[]`)")
+    body = find_function(ut, "lw_is_string_value")
+    if body is None:
+        errs.append("s10: `lw_is_string_value` is missing")
+    elif "lw_own_type_index(" not in body:
+        errs.append("s10: `lw_is_string_value` must query the owning-type"
+                    " rows (`lw_own_type_index`)")
+    body = find_function(ut, "lw_own_prefix")
+    if body is None:
+        errs.append("s10: `lw_own_prefix` is missing")
+    elif "g_lw_own_types[" not in body:
+        errs.append("s10: `lw_own_prefix` must read the owning-type rows")
+    return errs
+
+
 def check(root):
-    return row_errors(root) + session_errors(root) + unit_errors(root)
+    return (row_errors(root) + session_errors(root)
+            + unit_errors(root) + s10_errors(root))
 
 
 def fixture_text():
@@ -543,12 +589,53 @@ pub void ct_lir_free(void)
 }
 """
     lmodule = "pub struct LModule {\n    void *lower;\n}\n"
+    special = {
+        "lw_spelling_container":
+            "pub int lw_spelling_container(const char *sp)\n{\n"
+            "    return lw_container_prefix(sp);\n}\n",
+        "lw_adt_owns":
+            "pub int lw_adt_owns(struct LowerSession *w, const char *tag,"
+            " int depth)\n{\n    (void)w;\n    (void)depth;\n"
+            "    return lw_container_prefix(tag);\n}\n",
+        "lw_is_string_value":
+            "pub int lw_is_string_value(const char *sp)\n{\n"
+            "    return lw_own_type_index(sp, 0);\n}\n",
+        "lw_own_prefix":
+            "pub const char *lw_own_prefix(struct LowerSession *w,"
+            " const char *sp, int kind)\n{\n    (void)w;\n    (void)sp;\n"
+            "    return g_lw_own_types[kind > 0 ? 0 : 0].prefix;\n}\n",
+    }
     stubs = []
     for fn in LOWER_TYPES_ALL:
+        if fn in special:
+            stubs.append(special[fn])
+            continue
         kind = "pub" if fn in LOWER_TYPES_PUB else "static"
         stubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
                      "    return 0;\n}\n" % (kind, fn))
-    unit = ("pub struct LowerTypes {\n    int unused;\n}\n\n"
+    tables = (
+        "struct ct_lw_container_prefix {\n    const char *prefix;\n}\n\n"
+        "static const struct ct_lw_container_prefix"
+        " g_lw_container_prefixes[] = {\n"
+        "    { \"Vec_\" },\n    { \"Map_\" },\n    { \"Box_\" },\n"
+        "    { \"Option_\" },\n    { \"Result_\" },\n    { 0 }\n}\n\n"
+        "struct ct_lw_own_type {\n    const char *type;\n"
+        "    const char *prefix;\n}\n\n"
+        "static const struct ct_lw_own_type g_lw_own_types[] = {\n"
+        "    { \"String\", \"String\" },\n"
+        "    { \"U16String\", \"U16String\" },\n    { 0, 0 }\n}\n\n"
+        "static int lw_container_prefix(const char *sp)\n{\n    int i;\n\n"
+        "    if (!sp) return 0;\n"
+        "    for (i = 0; g_lw_container_prefixes[i].prefix; i++)\n"
+        "        if (strstr(sp, g_lw_container_prefixes[i].prefix))"
+        " return 1;\n    return 0;\n}\n\n"
+        "static int lw_own_type_index(const char *b, int n)\n{\n"
+        "    int i;\n\n"
+        "    for (i = 0; g_lw_own_types[i].type; i++) {\n"
+        "        int len = (int)strlen(g_lw_own_types[i].type);\n"
+        "        if (n == len && strncmp(b, g_lw_own_types[i].type,"
+        " (size_t)n) == 0) return i + 1;\n    }\n    return 0;\n}\n")
+    unit = ("pub struct LowerTypes {\n    int unused;\n}\n\n" + tables + "\n"
             + "\n".join(stubs))
     return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
             LOWER_TYPES: unit}
@@ -672,6 +759,26 @@ def selftest():
                 mutate_file(LOWER, "import backend::lir::LowerTypes;\n", ""),
                 True)
 
+    def expect_s10(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            write_tree(root, sess)
+            if make:
+                make(root)
+            errs = s10_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    expect_s10("a clean S10 row split is green", None, False)
+    expect_s10("a dropped container row block is red",
+               mutate_file(LOWER_TYPES, "g_lw_container_prefixes[]", "x"), True)
+    expect_s10("a re-inlined prefix chain is red",
+               mutate_file(LOWER_TYPES, "return lw_container_prefix(sp);",
+                           "return strstr(sp, \"Vec_\") != 0;"), True)
+    expect_s10("a dropped owning-type row block is red",
+               mutate_file(LOWER_TYPES, "g_lw_own_types[]", "x"), True)
+
     if fails:
         for f in fails:
             print("FAIL: %s" % f, file=sys.stderr)
@@ -679,7 +786,7 @@ def selftest():
               file=sys.stderr)
         return 1
     print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
-          " negatives red, clean copies green)")
+          " + 3 s10 negatives red, clean copies green)")
     return 0
 
 
