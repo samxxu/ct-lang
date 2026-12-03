@@ -64,7 +64,7 @@
 
 **脚本**：`selfhost/check-codegen-quality.sh`（`--soft` / `--baseline` / `--update-goldens`），
 15 个语料逐一 `--emit-c`，四个门禁共用同一批生成 C。基线：`test/codegen-baseline.tsv`
-（97 行 = 表头 + 5 条 G1-T2 + 1 条 G2 + 90 条 G4）。golden：`test/goldens/codegen/`
+（92 行 = 表头 + 1 条 G2 + 90 条 G4；v1.2.6 的 SH-131 把 5 条非零 G1-T2 清零后删行，2026-12-04 回填）。golden：`test/goldens/codegen/`
 （`greeter.c` 1,381 行、`match_adt.c` 1,369 行、`functor.c` 31 行，版本号归一后比对）。
 
 **语料（15，T1 全零）**：greeter、market、receivers、generic_min、generic_bound、
@@ -135,3 +135,62 @@ $ bash selfhost/check-codegen-quality.sh .temp/audit/ct-ast      # 第 2 次，e
 2. 发布记录补 `test/codegen-cross-os.tsv`（tag、OS、compiler、sample、sha256、diff 摘要、date）；
 3. 回填卡片 §5 的基线行数（97 → 92 或说明 G1-T2 零行策略）；
 4. 由 REV 复核后再转 `verified`。
+
+## 7 DEV 处置（2026-12-04，基线 `bc9b62c69` / v1.2.6）
+
+> 只补记录与数据，不改 G1–G4 判定逻辑、不改阈值、不改版本/tag；未 push。
+> 红证是本卡 §6.2 的现状：无 `compiler=gcc` 行、无 `test/codegen-cross-os.tsv`、
+> 卡片行数写 97（实测 92）。
+
+### 7.1 已完成
+
+- **卡片行数回填**：`test/codegen-baseline.tsv` 实测 **92** 行 = 表头 + 1 G2 + 90 G4；
+  §5 的 97 已改为 92，并说明 SH-131 清零 5 条 G1-T2 后删行（不是漏记）。
+- **跨机记录**：新增 [`test/codegen-cross-os.tsv`](../../test/codegen-cross-os.tsv)，
+  表头 `tag/os/compiler/compiler_version/sample/sha256/diff/date`，v1.2.6 的
+  greeter / match_adt / functor 三行记录 macOS-arm64 归一化 golden 的 sha256，
+  `diff` 栏写明“reference row; Linux row pending”。三行是实测 sha256（`shasum -a 256`
+  对 `test/goldens/codegen/*.c`），不是占位。
+
+### 7.2 未完成：`compiler=gcc` 基线（宿主限制，非“未知放行”）
+
+本机没有 GNU GCC：`/usr/bin/gcc` 是 Apple clang 21.0.0（`gcc --version` 输出
+`Apple clang version 21.0.0`），Homebrew 只有 `arm-none-eabi-gcc`（裸机 ARM 交叉
+工具链，头文件/位宽与 Linux x86_64 GCC 不同，不能冒充 `compiler=gcc` 基线）；
+沙箱无外网（`curl -I https://github.com` 8s 超时）且不能写 `/opt/homebrew`。
+因此**不伪造 GCC 计数**，`test/codegen-baseline.tsv` 仍只有 `clang` 行。
+
+采集路径已就绪：脚本有 `--baseline` 模式，逐语料打印 TSV 行。在一台有 GNU GCC
+的 Linux 主机上：
+
+```sh
+CC=gcc bash selfhost/check-codegen-quality.sh --baseline > /tmp/gcc-rows.tsv
+# 人工核对：每行 gate/corpus/compiler=gcc/version/std/flag_set/category/count/commit/date
+# 追加到 test/codegen-baseline.tsv，再跑一次不带 --soft 的硬门禁确认
+```
+
+建议由 Linux runner 采集（`.github/workflows/ci.yml` 的 `ubuntu-latest` 已是
+`CC=gcc`），把 `--baseline` 输出作为 artifact 上传、由 REV 签收后再入库；这样
+基线不是 CI 自动生成，仍有“升基线需评审”的口径。
+
+### 7.3 `check-all` 的 soft → hard 是否可
+
+**当前不可全平台转硬**。`selfhost/check-all.sh:124-133` 以 `--soft` 调
+`check-codegen-quality.sh`；macOS CI（`.github/workflows/ci.yml:139-142`）另跑一次
+不带 `--soft` 的硬门禁。若把 check-all 改成硬跑：
+
+- macOS/clang 有基线，能过；
+- Linux/GCC 任务（`ci.yml` 顶部 job，`CC=gcc`）没有 `compiler=gcc` 行，
+  `check-codegen-quality.sh` 会打 `NO-BASELINE compiler gcc ...` 并硬失败，
+  等于把“缺基线”变成主线红。
+
+所以顺序必须是：先由 Linux/GCC 采集并签收基线行 → 再评估把 check-all 转硬
+（或在 CI 按编译器族分别硬跑）。本批保持 soft，不把缺数据伪装成通过。
+
+### 7.4 门禁
+
+- `bash selfhost/check-codegen-quality.sh .temp/tmp/ct-arena2` → OK
+  （15 corpus，G1-T1/T2、G2 56、G3、G4、goldens 3/3）；
+- `test/codegen-cross-os.tsv` 为发布记录，缺失只提示、不阻断（卡片 §3），
+  不新增硬门禁；
+- 未跑 Linux/GCC：宿主限制，明确记录，不把 skip 当通过。

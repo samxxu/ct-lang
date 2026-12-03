@@ -1,0 +1,4 @@
+tag	os	compiler	compiler_version	sample	sha256	diff	date
+v1.2.6	macos-arm64	clang	21.0.0	greeter	ce3f205b0595644bc921071dee526b92eaf9d48514461c38da5b1b11ec30b963	reference row: sha256 of the normalised golden test/goldens/codegen/greeter.c (macOS emission); Linux row pending	2026-12-04
+v1.2.6	macos-arm64	clang	21.0.0	match_adt	bc082ab2de8ea19fb3405ca63c5562ba8d4f0819b230b9f8c714437c52769e9e	reference row: sha256 of the normalised golden test/goldens/codegen/match_adt.c (macOS emission); Linux row pending	2026-12-04
+v1.2.6	macos-arm64	clang	21.0.0	functor	2e530a5c90343868fba9a062b4d4ef9ba434021139403371c926d7b14dfd43a9	reference row: sha256 of the normalised golden test/goldens/codegen/functor.c (macOS emission); Linux row pending	2026-12-04
