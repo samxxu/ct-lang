@@ -1376,7 +1376,8 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
                                      int is_header)
 {
     struct Arena *ar = self->arena;
-    int n;
+    int n, npseen = 0, pi;
+    const char *pseen[256];
     const struct Unit *uu = unit >= 0 ? &self->units[unit] : 0;
 
     /* node ids are 0-based: 0 is a valid root. A unit without a program still
@@ -1390,6 +1391,17 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
                has it bound when it renders; only the include bit is a plan
                fact. */
             int aux = strncmp(t, "#include", 8) == 0 ? 1 : 0;
+            /* CQ-8 (SH-132): compile mode merges every unit (and every
+               expanded shim) into one translation unit, so the same system
+               include arrives several times. Keep the first spelling; the
+               non-include preprocessor rows stay in source order. */
+            if (aux) {
+                int dup = 0;
+                for (pi = 0; pi < npseen; pi++)
+                    if (strcmp(pseen[pi], t) == 0) { dup = 1; break; }
+                if (dup) continue;
+                if (npseen < 256) pseen[npseen++] = t;
+            }
             if (backend::lir::lmod_plan_shell_add(LPS_PP, unit,
                                                   n, aux, t) != 0)
                 return 1;
@@ -1435,7 +1447,9 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
     }
     if (unit < 0) {
         /* SH-120: compile mode merges the layer into one file, so the owning
-           handle entry points are declared before the instance glue. */
+           handle entry points are declared before the instance glue. CQ-7
+           (SH-132): the inherent-method pass would declare the same pair
+           again later; the emitter's per-TU dedupe keeps the first one. */
         if (frontend::sym::sym_adt_find_struct(self->sym, "String") >= 0
             && backend::lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 0, 0,
@@ -1445,17 +1459,6 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
         if (frontend::sym::sym_adt_find_struct(self->sym, "U16String") >= 0
             && backend::lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 0, 0,
-                   "struct U16String ct_U16String_retain(struct U16String *);\n"
-                   "void ct_U16String_release(struct U16String *);\n") != 0)
-            return 1;
-        /* the instance-glue writer repeats the four declarations adjacent to
-           the merged program's container impls (same text, harmless C) */
-        if (frontend::sym::sym_adt_find_struct(self->sym, "String") >= 0
-            && frontend::sym::sym_adt_find_struct(self->sym, "U16String") >= 0
-            && backend::lir::lmod_plan_shell_add_stage(
-                   LPS_STRPROTO, -1, 0, 1, 0,
-                   "struct String ct_String_retain(struct String *);\n"
-                   "void ct_String_release(struct String *);\n"
                    "struct U16String ct_U16String_retain(struct U16String *);\n"
                    "void ct_U16String_release(struct U16String *);\n") != 0)
             return 1;

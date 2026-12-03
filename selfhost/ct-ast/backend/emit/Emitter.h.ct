@@ -951,6 +951,7 @@ impl EmitOps for Emitter {
     {
         if (self->no_write) return 0;
         (void)self;
+        backend::emit::emit_life_proto_reset();
 
         self->errmsg = "";
         self->failline = 0;
@@ -1057,10 +1058,23 @@ impl EmitOps for Emitter {
            the unit bodies, exactly as the pre-SH-120 output did.) */
         {
             int nr = backend::lir::lmod_plan_row_count(), r;
-            for (r = 0; r < nr; r++)
-                if (backend::lir::lmod_plan_row_kind(r) == LPS_STRPROTO
-                    && backend::lir::lmod_plan_row_unit(r) == -1)
-                    fputs(backend::lir::lmod_plan_row_text(r), self->out);
+            for (r = 0; r < nr; r++) {
+                const char *t;
+                if (backend::lir::lmod_plan_row_kind(r) != LPS_STRPROTO
+                    || backend::lir::lmod_plan_row_unit(r) != -1) continue;
+                t = backend::lir::lmod_plan_row_text(r);
+                /* CQ-7: record the pair so the instance forward pass and the
+                   inherent-method pass print no second copy in this TU. */
+                if (strstr(t, "ct_String_retain")) {
+                    emit_life_proto_once("String_retain");
+                    emit_life_proto_once("String_release");
+                }
+                if (strstr(t, "ct_U16String_retain")) {
+                    emit_life_proto_once("U16String_retain");
+                    emit_life_proto_once("U16String_release");
+                }
+                fputs(t, self->out);
+            }
         }
 
         /* Phase 29: compile mode is one unit, so every instance is its own. */
@@ -1273,6 +1287,7 @@ impl EmitOps for Emitter {
     int emit_unit(int u)
     {
         if (self->no_write) return 0;
+        backend::emit::emit_life_proto_reset();
         char *path;
         FILE *f;
         int rc;

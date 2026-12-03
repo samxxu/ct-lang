@@ -72,6 +72,32 @@ import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
 #define N_UNION   48
 
 namespace backend::emit;
+
+/* SH-132 CQ-7: one owning handle's `retain` / `release` prototype must be
+   printed once per translation unit. Compile mode has two writers that both
+   declare it (the instance-element forward pass runs before the instance
+   glue, the inherent-method pass after it), so the first writer records the
+   pair and the second skips it. Reset at the start of every product. */
+static const char *g_life_proto_seen[256];
+static int g_nlife_proto;
+
+pub void emit_life_proto_reset(void)
+{
+    g_nlife_proto = 0;
+}
+
+pub int emit_life_proto_once(const char *key)
+{
+    int i;
+    const char *k;
+    if (!key || !key[0]) return 1;
+    for (i = 0; i < g_nlife_proto; i++)
+        if (strcmp(g_life_proto_seen[i], key) == 0) return 0;
+    k = runtime::text::ct_intern(key);
+    if (!k) return 1;
+    if (g_nlife_proto < 256) g_life_proto_seen[g_nlife_proto++] = k;
+    return 1;
+}
 /* A stateless unit: the type exists only because a unit file is
    named after its main type. Nothing instantiates it. */
 pub struct EmitDecl {
@@ -2112,6 +2138,14 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
         const char *suf;
         if (self->arena->nodes[m].d != 1) continue;
         is_static = self->arena->nodes[m].c;
+        /* CQ-7: the instance forward pass may already have declared this
+           handle's retain/release; print each once per TU. */
+        if (self->arena->nodes[m].text2
+            && (strcmp(self->arena->nodes[m].text2, "retain") == 0
+                || strcmp(self->arena->nodes[m].text2, "release") == 0)
+            && !emit_life_proto_once(tool::sh::ct_scratch_fmt("%s_%s", tagp,
+                                                              self->arena->nodes[m].text2)))
+            continue;
         suf = emit_overload_suffix(self, n, m);
         if (!suf) return self->fail("out of memory");
         fprintf(self->out, "%s %s(",
