@@ -121,7 +121,7 @@ B4 开工时该出口应已可用，需先核对 spec §4.82 的最终形态再�
 | J1 用户语料逐字节 | `check-goldens-ast` 25/25（`CT_C_BOUNDARY=allow`） |
 | J2 上限镜像 | `limits_sync.py --check` → 52 caps / 109 mirrors / 0 drift |
 | J3 seed | `check-seed` → 两轮 byte-identical，hand-edit 负例红 |
-| J4 硬门 | `check-ast` 1823 passed / 0 failed / 6 skipped；`check-warnings` 635 ok / 0 failed；`check-all` 见下 |
+| J4 硬门 | `check-ast` 1823 passed / 0 failed / 6 skipped；`check-warnings` 635 ok / 0 failed；`check-all` **OK（9 hard gates）** |
 | J5 p88 | 发射 C 105648 → 106151，`p88_metrics` 9/0；用户语料/自举 pin 不变 |
 | J6 其他 | `unit-name-lint` 绿；`check-docs` OK；`g1`/`g6`/`g8` 绿 |
 | J7 单元 | 两个 Types 单元各 1 个命名 main type；import 环 0；`MAX_METHODS` 未变 |
@@ -136,3 +136,9 @@ S11 棘轮（`tools/dogfood_metrics.py`）未在本片新建，留给 B1 起按�
 需先拆 `PkgText` 再按 `Meta ← Store ← Lock/Git ← Install ← Pkg` 单向落位，否则 import 环。
 两段提交：① 去 trait + 组件搬移（J1 + `test/pkg/run.sh` 全绿）；② S10 范式换血
 （goldens 25/25 + seed 两轮 + p88 live pin）。本窗口不启动第 ① 段，避免半搬。
+
+**终验（HEAD `d056fcc7`）**：`bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`；
+`check-seed: OK (75 .c + 77 .h, two rebuild rounds byte-identical, hand-edit negative red)`；
+`check-goldens-ast: 25/25`；`check-warnings: 635 ok, 0 failed`；`p88/metrics` ok；
+`g0`/`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4。`check-dist-install` 在本机按设计
+skip（exit 77，Linux x64 专用）。红证按 T-7 待 VERIFY/REV 签字，本节不自签。
