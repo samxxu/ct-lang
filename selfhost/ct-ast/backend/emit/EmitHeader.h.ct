@@ -15,7 +15,7 @@
  *
  * `write_unit_header` and its `write_unit_header_body` helper stay in the host
  * for now: their instance-closure / ADT-glue walk still reads the unit-scope
- * `g_sb` lifecycle state, so a pure move needs the shell LModule-ization
+ * ownership-bookkeeping state, so a pure move needs the shell LModule-ization
  * completed first (recorded in the S8 remaining list, not faked here).
  *
  * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).

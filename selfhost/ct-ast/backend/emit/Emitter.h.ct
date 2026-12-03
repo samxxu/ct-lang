@@ -1408,8 +1408,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.gtname = "";
     g_emit.ginst = "";
     g_emit.cbody = 0;
-    g_sb.method = "";
-    g_sb.recv = "";
+    sb_clear(&g_emit);
 }
 
 pub void ct_emit_bind_tables(void *units, int *nunits, void *maps, int *nmaps, void *calls, int *ncalls, int *build_mode, int *line_mode, int *runtime_checks, int *abi_mode, int *abi_root, int *abi_exports, int *abi_n);

@@ -199,8 +199,10 @@ pub struct StrRetain {
 
 /* SH-102: one bookkeeping block for the whole emitter (the instance itself is
    private to this unit and single-threaded), so the `pub struct Emitter`
-   field budget is untouched. */
-pub struct StrRetain g_sb;
+   field budget is untouched. The shell / decl units go through the narrow
+   entry below instead of naming the state, so a later `OwnershipPlanner`
+   extraction does not have to reopen them. */
+static struct StrRetain g_sb;
 
 /* LANG-26: the call node whose own `out`-conversion statement expression is
    being written, so the intercept does not fire again for that node while a
@@ -357,6 +359,36 @@ static int sb_scalar_text(const char *t)
     if (n == 6 && strncmp(b, "size_t", 6) == 0) return 1;
     if (n == 7 && strncmp(b, "ssize_t", 7) == 0) return 1;
     return 0;
+}
+
+/* SH-126 B4 narrow entry: the only way the shell / decl units touch the
+   ownership bookkeeping. `sb_begin` interns the method and receiver the
+   per-method tracking keys on; `sb_clear` drops the key pair at init;
+   `sb_reset` returns the collected rows to empty. */
+pub int sb_begin(struct Emitter *self, const char *method, const char *recv);
+pub void sb_clear(struct Emitter *self);
+pub void sb_reset(struct Emitter *self);
+pub int sb_begin(struct Emitter *self, const char *method, const char *recv)
+{
+    (void)self;
+    g_sb.method = runtime::text::ct_intern(method ? method : "");
+    g_sb.recv = runtime::text::ct_intern(recv ? recv : "");
+    return g_sb.method && g_sb.recv;
+}
+
+pub void sb_clear(struct Emitter *self)
+{
+    (void)self;
+    g_sb.method = "";
+    g_sb.recv = "";
+}
+
+pub void sb_reset(struct Emitter *self)
+{
+    (void)self;
+    g_sb.n = 0;
+    g_sb.ln = 0;
+    g_sb.nblk = 0;
 }
 
 pub int sb_assign(struct Emitter *self, int n, int ind);

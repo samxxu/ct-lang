@@ -1215,9 +1215,8 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
                                           self->arena->nodes[m].text2, suf);
     }
     if (!cname) return self->fail("out of memory");
-    g_sb.method = runtime::text::ct_intern(self->arena->nodes[m].text2);
-    g_sb.recv = iname;
-    if (!g_sb.method || !g_sb.recv) return self->fail("out of memory");
+    if (!sb_begin(self, self->arena->nodes[m].text2, iname))
+        return self->fail("out of memory");
     /* Phase 44: a postfix `?` in the body propagates the (instance-bound)
        return type of the method. */
     {

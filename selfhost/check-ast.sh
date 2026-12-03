@@ -8041,15 +8041,18 @@ fi
 echo
 echo "== SH-126 B4 primary form split (parse_primary) =="
 # SH-126 B4 turns `Expr::parse_primary` into a dispatcher over one helper per
-# leading-token form and rewrites the moved diagnostics to `ct_internf`. A
-# re-inlined helper or a fixed `char msg[N]` + `snprintf` compiles and can
-# print the same short text, so `tools/b4_layout_check.py` re-derives the
-# shape and its selftest proves each violation turns it red.
+# leading-token form, rewrites the moved diagnostics to `ct_internf`, and
+# narrows the emitter's ownership bookkeeping (`g_sb`) behind the EmitExpr
+# `sb_begin` / `sb_clear` / `sb_reset` entry so the shell / decl / host units
+# no longer name it. A re-inlined helper, a fixed `char msg[N]` + `snprintf`,
+# or a re-named `g_sb` compiles and can print the same text, so
+# `tools/b4_layout_check.py` re-derives the shapes and its selftest proves
+# each violation turns it red.
 if python3 tools/b4_layout_check.py --check >"$work/b4layout.out" 2>"$work/b4layout.err" \
    && python3 tools/b4_layout_check.py --selftest >"$work/b4layout.st" 2>&1; then
-    ok "SH-126 B4 primary split ($(cat "$work/b4layout.out"))"
+    ok "SH-126 B4 primary/emit split ($(cat "$work/b4layout.out"))"
 else
-    bad "SH-126 B4 primary split" "$(cat "$work/b4layout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+    bad "SH-126 B4 primary/emit split" "$(cat "$work/b4layout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi
 
 echo

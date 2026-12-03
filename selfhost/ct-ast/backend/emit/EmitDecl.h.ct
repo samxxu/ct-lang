@@ -650,9 +650,8 @@ impl EmitDecl for Emitter {
                 fputs(") {\n", self->out);
                 fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                g_sb.method = runtime::text::ct_intern(self->arena->nodes[m].text2);
-                g_sb.recv = runtime::text::ct_intern(sname);
-                if (!g_sb.method || !g_sb.recv) return self->fail("out of memory");
+                if (!sb_begin(self, self->arena->nodes[m].text2, sname))
+                    return self->fail("out of memory");
                 sb_push_params(self, self->arena->nodes[m].a, 0);
                 sb_retain_params(self, 1);
                 self->sym->self_mode = 1;
@@ -837,9 +836,8 @@ impl EmitDecl for Emitter {
                 if (!is_static)
                     fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
                 /* SH-102: retain the by-value string parameters at entry. */
-                g_sb.method = runtime::text::ct_intern(self->arena->nodes[m].text2);
-                g_sb.recv = runtime::text::ct_intern(sname);
-                if (!g_sb.method || !g_sb.recv) return self->fail("out of memory");
+                if (!sb_begin(self, self->arena->nodes[m].text2, sname))
+                    return self->fail("out of memory");
                 sb_push_params(self, self->arena->nodes[m].a, 0);
                 sb_retain_params(self, 1);
                 self->sym->self_mode = is_static ? 0 : 1;
@@ -1642,9 +1640,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     fputs(") {\n", e->out);
     fprintf(e->out, "    %s *_self = (%s *)self;\n", stype, stype);
     /* SH-102: retain the method's by-value string parameters at entry. */
-    g_sb.method = runtime::text::ct_intern(sig->name);
-    g_sb.recv = runtime::text::ct_intern(stype);
-    if (!g_sb.method || !g_sb.recv) return e->fail("out of memory");
+    if (!sb_begin(e, sig->name, stype)) return e->fail("out of memory");
     sb_push_params(e, sig->pnode, 1);
     sb_retain_params(e, 1);
     e->sym->self_mode = 1;
@@ -1971,9 +1967,7 @@ pub int sb_end_body(struct Emitter *self, int ind, int last)
        release after the value left. Reset the bookkeeping either way. */
     if (last > 0 && self->arena->nodes[last].kind == N_RET) r = 0;
     else r = sb_release_from(self, 0, -1, ind);
-    g_sb.n = 0;
-    g_sb.ln = 0;
-    g_sb.nblk = 0;
+    sb_reset(self);
     return r;
 }
 
