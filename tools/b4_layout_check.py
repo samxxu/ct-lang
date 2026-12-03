@@ -56,6 +56,14 @@ BR_FIELDS = [
     "inputs", "ninput", "dirty", "cstate", "corder", "cn",
     "cmd", "cmdcap", "root_u", "rc",
 ]
+# S10: three inline blocks the split exposed were byte-identical copies; each
+# becomes one implementation (a method where it needs `Module` state, a free
+# function where it does not).
+BR_S10 = [
+    ("br_copy_shim", "method"),
+    ("br_ar_objects", "method"),
+    ("br_status_code", "free"),
+]
 
 # One helper per leading-token form, named in dispatch order. `pp_ident`
 # dispatches to the two static-call helpers and the value/qual/call arms.
@@ -195,6 +203,38 @@ def module_errors(root):
         if len(defs) != 1:
             errs.append("module: %s must have exactly one method definition, "
                         "found %d" % (name, len(defs)))
+    for name, kind in BR_S10:
+        defs = [f for f in fns.get(name, []) if f["kind"] == kind]
+        if len(defs) != 1:
+            errs.append("module: S10 %s must have exactly one %s definition, "
+                        "found %d" % (name, kind, len(defs)))
+    lib = fns.get("br_lib", [])
+    if lib:
+        body = lib[0]["body"]
+        for name, want in (("br_copy_shim", 1), ("br_ar_objects", 2),
+                           ("br_status_code", 1)):
+            got = len(re.findall(r"\b%s\s*\(" % name, body))
+            if got < want:
+                errs.append("module: S10 br_lib must call `%s` %d time(s), "
+                            "found %d" % (name, want, got))
+        if "128 + (" in body:
+            errs.append("module: S10 br_lib still decodes the child status "
+                        "inline; use br_status_code()")
+        if "sbuf[4096]" in body:
+            errs.append("module: S10 br_lib still copies a shim inline; use "
+                        "br_copy_shim()")
+    emit = fns.get("br_emit", [])
+    if emit:
+        body = emit[0]["body"]
+        if not re.search(r"\bbr_copy_shim\s*\(", body):
+            errs.append("module: S10 br_emit still copies a shim inline; use "
+                        "br_copy_shim()")
+        if "sbuf[4096]" in body:
+            errs.append("module: S10 br_emit still declares the shim buffer")
+    fin = fns.get("br_finish", [])
+    if fin and "128 + (" in fin[0]["body"]:
+        errs.append("module: S10 br_finish still decodes the child status "
+                    "inline; use br_status_code()")
     text = read(path)
     m = re.search(r"\bstruct\s+BuildRun\s*\{(.*?)\n\};", text, re.S)
     if not m:
@@ -304,7 +344,7 @@ def check(root):
 
 
 def module_fixture(root, missing_field=None, missing_stage=None,
-                   uncalled=None, long_main=False):
+                   uncalled=None, long_main=False, s10_missing=None):
     """A minimal Module unit whose build_main dispatches to every br_* stage."""
     path = os.path.join(root, MODULE)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -313,20 +353,45 @@ def module_fixture(root, missing_field=None, missing_stage=None,
     calls = "".join(
         "        if (self->%s(&r)) return r.rc;\n" % n
         for n in BR_STAGES if n != uncalled)
+
     pad = ""
     if long_main:
         pad = "".join("        n = n + 1;\n" for _ in range(PRIMARY_CAP))
-    body = "".join(
-        "    int %s(struct BuildRun *r)\n    {\n        return 0;\n    }\n" % n
-        for n in BR_STAGES if n != missing_stage)
+    body = ""
+    for n in BR_STAGES:
+        if n == missing_stage:
+            continue
+        if n == "br_lib":
+            inner = ("        self->br_copy_shim(0, 0);\n"
+                     "        self->br_ar_objects(0, 0);\n"
+                     "        self->br_ar_objects(0, 0);\n"
+                     "        n = br_status_code(0);\n")
+        elif n == "br_emit":
+            inner = "        self->br_copy_shim(0, 1);\n"
+        else:
+            inner = ""
+        body += ("    int %s(struct BuildRun *r)\n    {\n        int n;\n"
+                 "%s        return 0;\n    }\n" % (n, inner))
+    extra = ""
+    if s10_missing != "br_copy_shim":
+        extra += ("    int br_copy_shim(int u, int keep_dead_builtin)\n"
+                  "    {\n        char sbuf[4096];\n"
+                  "        return 0;\n    }\n")
+    if s10_missing != "br_ar_objects":
+        extra += ("    int br_ar_objects(char **cmd, int *cap)\n"
+                  "    {\n        return 0;\n    }\n")
+    free_extra = ""
+    if s10_missing != "br_status_code":
+        free_extra = ("static int br_status_code(int st)\n"
+                      "{\n    return st;\n}\n")
     text = ("struct BuildRun {\n%s};\n\n"
             "pub trait ModuleOps {\n    int build_main(void);\n}\n\n"
             "pub struct Module {\n    int x;\n} use ModuleOps;\n\n"
             "impl ModuleOps for Module {\n"
             "    int build_main(void)\n    {\n"
             "        struct BuildRun r;\n        int n;\n        n = 0;\n"
-            "%s%s        return self->br_finish(&r);\n    }\n%s}\n"
-            % (fields, pad, calls, body))
+            "%s%s        return self->br_finish(&r);\n    }\n%s%s}\n%s"
+            % (fields, pad, calls, body, extra, free_extra))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
 
@@ -376,13 +441,19 @@ def selftest():
                 lambda r: module_fixture(r, uncalled="br_emit"), True)
     module_case("a monolithic build_main is red",
                 lambda r: module_fixture(r, long_main=True), True)
+    module_case("a missing S10 shim copy is red",
+                lambda r: module_fixture(r, s10_missing="br_copy_shim"), True)
+    module_case("a missing S10 ar object loop is red",
+                lambda r: module_fixture(r, s10_missing="br_ar_objects"), True)
+    module_case("a missing S10 status decoder is red",
+                lambda r: module_fixture(r, s10_missing="br_status_code"), True)
 
     if fails:
         for f in fails:
             print("b4_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("b4_layout: selftest ok (snprintf / dropped / duplicated / "
-          "BuildRun / stage red, clean split green)")
+          "BuildRun / stage / S10 red, clean split green)")
     return 0
 
 
