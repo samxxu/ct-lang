@@ -64,8 +64,14 @@ OLD_ARRAYS = [
     "sb_param", "p_name", "p_prefix", "p_kind", "cv_ci", "cv_name",
 ]
 
+# These tables grow without a bound.
 APPENDERS = ["lw_hoist_add", "lw_hoist_entry", "lw_hoist_into_add",
-             "lw_closure_register", "lw_sb_add2"]
+             "lw_sb_add2"]
+# This one mirrors a real emitter limit: the per-frame closure binding table
+# (`emit_closure_decl`) is a fixed 64 and owns the diagnostic, so the lowerer
+# refuses the function at 64 and the AST body reports it. That refusal is
+# loud (fallback), not the silent truncation B4 removes.
+MIRRORED = ["lw_closure_register"]
 
 CAP_RX = re.compile(r">=\s*(?:64|256)\b")
 
@@ -171,6 +177,14 @@ def row_errors(root):
                         " row vector grows" % name)
         if re.search(r"\b(?:h_|sb_|p_|cv_)\w*\s*\[", body):
             errs.append("capacity: `%s` still writes a fixed array" % name)
+
+    for name in MIRRORED:
+        body = find_function(ftext, name)
+        if body is None:
+            errs.append("rows: `%s` is missing" % name)
+        elif not CAP_RX.search(body) or "return -1" not in body:
+            errs.append("rows: `%s` must keep the emitter's 64-binding"
+                        " refusal (loud AST fallback), not drop it" % name)
 
     mat = find_function(ltext2, "lw_materialise")
     if mat is None:
@@ -312,6 +326,7 @@ static int lw_closure_register(struct Lower *w, const char *name, int ci)
 {
     struct ct_closure_binding r;
 
+    if (w->closure.len() >= 64) return -1;
     r.ci = ci;
     r.name = name;
     if (w->closure.push(r) == 0) return -1;
@@ -481,6 +496,9 @@ def selftest():
                         "    if (w->hoist.push(r) == 0) return -1;"), True)
     expect_rows("a re-added ids[64] cleanup row is red",
                 restore("    Vec<int> ids;", "    int ids[64];"), True)
+    expect_rows("a dropped closure-binding mirror is red",
+                restore("    if (w->closure.len() >= 64) return -1;\n",
+                        ""), True)
 
     expect_session("a clean session split is green", None, False)
     expect_session("a re-added g_lower singleton is red",
@@ -503,7 +521,7 @@ def selftest():
         print("lower_layout_check: FAIL (%d selftest case(s))" % len(fails),
               file=sys.stderr)
         return 1
-    print("lower_layout_check: selftest OK (4 row + 4 session negatives red,"
+    print("lower_layout_check: selftest OK (5 row + 4 session negatives red,"
           " clean copies green)")
     return 0
 

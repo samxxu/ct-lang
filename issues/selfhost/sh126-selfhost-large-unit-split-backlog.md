@@ -1275,3 +1275,149 @@ Module.h.ct 5,424 -> 5,498 行（+74）
 - **`Expr` 的 `TokenStream` + 优先级表**：卡片原估的形态；`parse_primary`
   已按 primary 形态拆分（§16），优先级表驱动改写仍待评估。
 - **`Lower`/`EmitExpr` 的 `S10` 与 `S11` 棘轮**：尚未建立。
+
+## 18 B4 Lower 行表/会话 + EmitExpr g_sb 窄入口 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `320d88e6`；`CTC_VERSION` 仍 1.2.4；worktree `issue/sh126b4c`。本窗口完成
+B4 的两片 Lower 与 EmitExpr 的第一步，每片先红后绿、独立 seed/p88：
+
+1. **Lower 行表与容量**：八组定长并行数组 → 6 个行记录 + `Vec`，清理序列
+   `int ids[64]` → `Vec<int>`，到 64/256 的静默拒绝删除（D0 行为修正点一）；
+2. **LowerSession**：`static struct Lower g_lower` → 每个 LModule 持有
+   `struct LowerSession`（新单元 `backend/lir/LowerSession.h.ct`），行表退到
+   私有表指针（D0 行为修正点二）；
+3. **EmitExpr g_sb 窄入口**：`g_sb` 改为 EmitExpr 单元私有，Shell / Decl /
+   Host 的 18 处直接读写改走 `sb_begin` / `sb_clear` / `sb_reset`。
+
+**`Lower` 拆 5 单元只完成 1/5**：本窗口落了 `LowerSession`；`LowerTypes` /
+`LowerExpr` / `LowerStmt` / `CleanupPlanner` 未搬（它们仍在 `Lower.h.ct`，
+按“不半搬”停在完整可编译片）。**`OwnershipPlanner` 未抽**：只完成它
+的前置窄入口；planner 本体（把所有权决策与发射分开）留给下一窗口。
+
+全部提交在本 worktree，未 push、未 tag、未改版本、未手改 bootstrap。
+
+### 18.1 提交链（自下而上）
+
+| 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- | --- |
+| Lower 行表 | ① 行记录 + Vec + 容量 | `b5aa6aab` | `38958d9a` | `a9f8a49b` | `4a4cac67` |
+| LowerSession | ② g_lower → 会话 | `6ffb963f` | `33b5e295` | `6fcd51d7` | `28b749be` |
+| EmitExpr | ③ g_sb 窄入口（planner 前置） | `1fb819dc` | `801aecdf` | `dd158bed` | `ac1fe598` |
+| closure 镜像修正 | — | （见上） | `fix`（本片末） | 同批 | 同批 |
+
+两段 Lower 与 EmitExpr 片各 4 个提交；红提交只含 `tools/lower_layout_check.py`、
+`test/ast/sh126_lower_caps.sh`、`tools/b4_layout_check.py` 与 `check-ast.sh`
+挂点，不含源码。
+
+### 18.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| Lower 行表 | `320d88e6` | `python3 tools/lower_layout_check.py --check` | 1 | `FAIL: rows: Lower still declares the parallel array h_map_te[] ...`（23 组数组 + 6 行记录缺失 + 5 个追加函数上限 + `lw_materialise`，共 48 findings） |
+| Lower 行表 | `320d88e6` | `sh test/ast/sh126_lower_caps.sh <baseline ct>` | 1 | `FAIL: Lower refused the 70-owning-local function (fixed row cap)`；`lir: unit=own70 ready=0 funcs=0/1 ... cleanups=70` |
+| LowerSession | `38958d9a` | `python3 tools/lower_layout_check.py --check` | 1 | `FAIL: session: .../LowerSession.h.ct is missing` |
+| EmitExpr | `28b749be` | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: g_sb must be unit-private ...`；`sb_begin/sb_clear/sb_reset ... found 0`；EmitShell / EmitDecl / Emitter / EmitHeader `still names g_sb` |
+| closure 镜像（修正） | `ac1fe598` | `bash selfhost/check-all.sh`（gate 8） | 1 | `FAIL cap closure_bind: expected a non-zero exit`（Lower 放开上限后 LIR 路径吞掉了 emitter 的 64 绑定诊断） |
+
+`--selftest` 在绿提交后实跑：`lower_layout_check` 4 行负例 + 4 会话负例全红、
+干净副本绿；`b4_layout_check` 在原有 11 个负例上新增 5 个 emit 负例
+（pub `g_sb` / 缺 `sb_begin` / decl 回插 `g_sb` / shell 绕开入口）全红。
+红证按 T-7 待 VERIFY/REV 签字，本节不自签。
+
+**会话红证的口径**：当前 CLI 没有“同进程两个 Lower 会话”的入口，D0 的
+两会话对拍是在 `/tmp` 原型里观测的；本片以结构棘轮（无 `g_lower`、会话
+归 LModule 所有、行表私有指针）+ selftest 负例作为红证，并在 18.3 说明
+为何这足以证明旧单例的污染面被移除。
+
+### 18.3 拆分与 S10
+
+**Lower 行表（段①）**。`struct Lower` 的八组并行数组换成六个行记录：
+
+| 旧并行数组 | 新记录 | 表 |
+| --- | --- | --- |
+| `h_map_te[256]` / `h_map_tmp[256]` | `ct_hoist_ref{te,tmp}` | `Vec<ct_hoist_ref>` |
+| `h_into_ast/tmp/cat[64]` | `ct_into_slot{ast,tmp,cat}` | `Vec<ct_into_slot>` |
+| `h_temp/init/kind/type/cat/blk[64]` | `ct_hoist_slot{...}` | `Vec<ct_hoist_slot>` |
+| `sb_name/block/kind/prefix/own/notail/param[64]` | `ct_own_local{...}` | `Vec<ct_own_local>` |
+| `p_name/prefix/kind[64]` | `ct_param_own{...}` | `Vec<ct_param_own>` |
+| `cv_ci/name[64]` | `ct_closure_binding{ci,name}` | `Vec<ct_closure_binding>` |
+
+四个追加函数（hoist / hoist_entry / into / sb）删除 `>= 64` / `>= 256`
+的 `return -1`；`lw_closure_register` 保留 emitter 的同一条 64 绑定硬上限
+（per-frame binding 表仍是固定 64，AST 回退报 `too many closure bindings
+in one frame (limit 64)`）——这是镜像真实契约，不是静默截断。
+`lw_materialise` 的输出从 `int ids[64] + n` 改为 `Vec<int> *out`，调用方
+（tail / return / jump / ret / jump 语句）改为 `Vec<int>` 并 release。
+`Vec` 空表不分配，释放前按 `len() > 0` 守卫。段①仍是纯数据模型变化：
+用户语料生成 C 逐字节不变。
+
+**LowerSession（段②）**。新单元 `backend/lir/LowerSession.h.ct`：
+
+- `pub struct LowerSession` 持 `m/l`、计数器、`tmp_delta` 等运行状态；
+- 六个行表是私有 `ct_*_table` 指针，表内 `Vec` 不进生成头
+  （`pub struct` 内嵌 `Vec` 会把泛型实例化拉进头文件，C 侧不完整）；
+- 行记录与行操作（add/lookup/entry/clear/find/标记）走 `pub` 窄函数；
+- `lw_session_new` / `lw_session_free` 负责表生命周期与 `Vec.release`；
+- `Lower.h.ct` 的进程级开关收进 `struct LowerConfig g_lir_config`
+  （`--ir=` / `CT_LIR` 仍是全局模式，不是会话状态）；
+- `struct LModule` 新增 `void *lower;`，build 时创建会话、发射缝从同一
+  模块取回、`ct_lir_free` 释放；两次 build 各持独立行表。
+
+**EmitExpr 窄入口（段③）**。`g_sb` 是 SH-102 的所有权记账（StrRetain：
+method/recv 键、局部行、字段重赋值行、block 标记）。它此前是
+`pub struct StrRetain g_sb;`，被 EmitShell（3）、EmitDecl（12）、Emitter（2）
+直接读写。本片：
+
+- `g_sb` 改 `static`（232 处引用中 214 处本就在 EmitExpr 内）；
+- 新增三个 `pub` 入口：`sb_begin(self, method, recv)`（intern 键）、
+  `sb_clear(self)`（初始化清空）、`sb_reset(self)`（body 结束归零）；
+- Shell 1 处、Decl 3 处 begin + 1 处 reset、Host 1 处 clear 改走入口；
+- `EmitHeader` 只改注释（它本就不访问状态）。
+
+**保留 C 形态并写理由**：
+
+- `h_*` / `sb_*` / `cv_*` 的行顺序保留（declaration order 决定 release 顺序，
+  换哈希/重排会改判定顺序）；
+- `lw_materialise` 的 defer→owned 两段顺序保留（parser 已按执行顺序排好）；
+- `LowerSession` 行表用私有指针而非内嵌 `Vec`：生成头只需要前向声明，
+  且两会话不会因为结构体复制共享 `ct_buf`；
+- `g_sb` 是单线程发射器的记账状态，本片不引入锁/多实例；planner 化
+  才是把“决策”与“发射”分开的下一步，本片不做半搬。
+
+### 18.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b4c`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 每片 **1,254** 文件（`test/cases + test/ast + examples + lib`），前后编译器逐文件比退出码 / stdout / stderr / `--emit-c` 生成 C：三片各 `compared 1254 differences 0` |
+| J1 goldens | `CT_C_BOUNDARY=allow check-goldens-ast` → 25/25（三片各跑） |
+| 自举 | 每片 seed 两轮逐字节；`--ir` 自举见终验 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 末版 **90 .c + 92 .h**（新增 LowerSession 单元），`check-seed` 两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | 见 §18.5 |
+| J5 p88 | `emitted_after` 111021 → 113672（行表 +2651）→ 114613（会话 +941）→ 114622（窄入口 +9），每片同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿（LowerSession 1 主类型 + 6 个 `ct_*` 辅助记录）；`layering_check` 178/178 OK；`check-docs` 见 §18.5；`g0`/`g1`/`g6`/`g8` 绿 |
+| J7 单元 | `LowerSession` 一个命名 main type；行记录 `ct_*` 辅助；import 单向无环（layering 178/178）；`lw_*` 行函数只在 LowerSession 单元定义 |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 §18.6 |
+| S10 | 段①见 18.3 行表；段②会话/行表窄入口；段③ g_sb 三入口；保留形态理由见 18.3 |
+
+### 18.5 终验与回滚点
+
+（待终验回填：`check-all` 9 硬门、`check-ast`、`check-warnings`、
+`check-docs`、`p88_metrics`、seed 两轮、`g0`/`g1`/`g6`/`g8`。）
+
+### 18.6 回滚点（每片独立可退）
+
+- Lower 行表：`git revert 38958d9a` 回八组并行数组；`b5aa6aab`（工具/探针）
+  可独立回退；`a9f8a49b`（seed）与 `4a4cac67`（p88）各自独立。
+- LowerSession：`git revert 33b5e295` 回 `g_lower` 单例；`6ffb963f`（工具）
+  可独立回退；`6fcd51d7`（seed）与 `28b749be`（p88）各自独立。
+- EmitExpr：`git revert 801aecdf` 回 `pub g_sb` 与 18 处直接读写；
+  `1fb819dc`（工具）独立可退；`dd158bed`（seed）与 `ac1fe598`（p88）各自独立。
+
+### 18.7 仍未做（下一窗口的完整片）
+
+- **Lower 剩余 4 单元**：`LowerTypes` / `LowerExpr` / `LowerStmt` /
+  `CleanupPlanner`（D0 §1 步骤③④）；本窗口只完成 `LowerSession`。
+- **`OwnershipPlanner`**：本窗口只完成窄入口；planner 本体未抽。
+- **`Expr` 的 `TokenStream` + 优先级表**、`Module`/`Symbols` 的剩余项不变。
+

@@ -369,10 +369,17 @@ pub int lw_closure_var(struct LowerSession *w, const char *name)
     return -1;
 }
 
+/* The emitter's per-frame binding table is still a fixed 64
+   (`emit_closure_decl`'s `nclvar`/`clvar`), and its diagnostic is the one the
+   source contract promises ("too many closure bindings in one frame (limit
+   64)"). The lowerer therefore keeps the same bound: refusing the function
+   here lets the AST body report that diagnostic. The row vector itself grows;
+   this is a mirrored contract limit, not a silent truncation. */
 pub int lw_closure_register(struct LowerSession *w, const char *name, int ci)
 {
     struct ct_closure_binding r;
 
+    if (w->closure->rows.len() >= 64) return -1;
     r.ci = ci;
     r.name = runtime::text::ct_intern(name ? name : "");
     if (w->closure->rows.push(r) == 0) return -1;
