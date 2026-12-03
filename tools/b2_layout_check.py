@@ -60,6 +60,28 @@ SCOPES = {
         },
         "s10": None,
     },
+    "driver": {
+        "dir": DRIVER_DIR,
+        "units": {
+            "Driver.h.ct": ("Driver", ["SourceScan"]),
+            "SourceScan.h.ct": ("SourceScan", []),
+        },
+        "owner": {
+            "file_has_import": "SourceScan.h.ct",
+            "src_has_word": "SourceScan.h.ct",
+            "src_has_prefix": "SourceScan.h.ct",
+            "src_id0": "SourceScan.h.ct",
+            "src_idc": "SourceScan.h.ct",
+            "src_skip_ws_com": "SourceScan.h.ct",
+            "src_recv_after": "SourceScan.h.ct",
+            "src_has_str_recv": "SourceScan.h.ct",
+            "src_has_new_expr": "SourceScan.h.ct",
+            "src_has_Box_type": "SourceScan.h.ct",
+            "src_declares_Box": "SourceScan.h.ct",
+            "layer_wanted": "SourceScan.h.ct",
+        },
+        "s10": None,
+    },
     "parse": {
         "dir": PARSE_DIR,
         "units": {
