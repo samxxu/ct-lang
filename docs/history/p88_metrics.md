@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=110276 io_cap=2048
+     emitted_before=48223 emitted_after=110274 io_cap=2048
+     (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
+      `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
+      用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
      (SH-126 B3 CcCommand 段②后复测：默认链接行与 `--emit-c` 建议行共用
       `cc_compose()`，删除第二份内联拼写（-71 行编译器自身 C）；用户语料
       1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
