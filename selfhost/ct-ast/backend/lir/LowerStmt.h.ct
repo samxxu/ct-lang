@@ -699,6 +699,12 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                     const char *rt = init_text ? init_text : it->text;
                     int n = (int)strlen(rt) - 1;
                     int only_space = 1, q;
+                    /* SH-132 CQ-10: drop the rewrite's trailing space before
+                       the removed `}`; otherwise `coins }` + `, ` prints
+                       `coins , .__x_vptr`. */
+                    while (n > 1 && (rt[n - 1] == ' ' || rt[n - 1] == '\t'
+                                     || rt[n - 1] == '\n' || rt[n - 1] == '\r'))
+                        n--;
                     if (n < 0 || n >= (int)sizeof(buf) - 1
                         || n + iused + 4 >= (int)sizeof(buf)) {
                         backend::lir::lw_abort(w, "L7554");

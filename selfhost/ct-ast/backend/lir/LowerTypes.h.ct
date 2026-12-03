@@ -852,6 +852,10 @@ pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
         }
         fields[i] = fi;
         epos[i] = fs;
+        /* SH-132 CQ-10: every item is emitted trimmed; the unchanged items
+           used to keep their source separators and printed `,  .f` / `v  ,`. */
+        starts[i] = s0;
+        ends[i] = e0;
         if (s->fields[fi].dims && s->fields[fi].dims[0]) continue;
         kind = lw_is_string_value(s->fields[fi].type);
         if (!kind) continue;
@@ -893,9 +897,23 @@ pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
         int kind;
         if (i > 0) { buf[used++] = ','; buf[used++] = ' '; }
         if (fs > s0) {
-            if (used + (size_t)(fs - s0) >= cap) { free(buf); return 0; }
-            memcpy(buf + used, t + s0, (size_t)(fs - s0));
-            used += (size_t)(fs - s0);
+            /* SH-132 CQ-10: canonical `.f = v` designator. */
+            int eq = s0, de = s0;
+            while (eq < fs && t[eq] != '=') eq++;
+            if (eq < fs) {
+                de = eq;
+                while (de > s0 && (t[de - 1] == ' ' || t[de - 1] == '\t')) de--;
+                if (used + (size_t)(de - s0) + 3 >= cap) { free(buf); return 0; }
+                memcpy(buf + used, t + s0, (size_t)(de - s0));
+                used += (size_t)(de - s0);
+                buf[used++] = ' ';
+                buf[used++] = '=';
+                buf[used++] = ' ';
+            } else {
+                if (used + (size_t)(fs - s0) >= cap) { free(buf); return 0; }
+                memcpy(buf + used, t + s0, (size_t)(fs - s0));
+                used += (size_t)(fs - s0);
+            }
         }
         kind = (s->fields[fi].dims && s->fields[fi].dims[0])
                    ? 0 : lw_is_string_value(s->fields[fi].type);

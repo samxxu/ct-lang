@@ -954,13 +954,15 @@ impl SupportOps for ParseSupport {
     int attr_pool(int *out)
     {
         const char *tbuf;
-        int depth, got, k, first;
+        const char *prev;
+        int depth, got, k, first, sep;
 
         *out = -1;
         if (!(self->lex->tok == T_ID && self->lex->tok_is("__attribute__"))) return 0;
         *out = self->arena->str_begin();
         got = 0;
         first = 1;
+        prev = "";
         while (self->lex->tok == T_ID && self->lex->tok_is("__attribute__")) {
             got = 1;
             depth = 0;
@@ -972,12 +974,33 @@ impl SupportOps for ParseSupport {
                     tbuf = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                         self->lex->tokstr.len);
                 if (!tbuf) return self->fail("out of memory");
-                if (!first && self->arena->str_put(' ') != 0)
+                /* SH-132 CQ-9: the old capture joined every token with one
+                   space, so a shim's `__attribute__((unused))` came back as
+                   `__attribute__ ( ( unused ) )`. Keep the canonical C
+                   spelling: no space inside a group or before a paren /
+                   comma, one space after a comma, one space between
+                   consecutive `__attribute__` groups, and a space only where
+                   two identifier-like tokens meet. */
+                sep = 0;
+                if (!first && prev[0]) {
+                    int pc = (unsigned char)prev[strlen(prev) - 1];
+                    int cc = (unsigned char)tbuf[0];
+                    if (strcmp(tbuf, "__attribute__") == 0 && pc == ')') sep = 1;
+                    else if (cc == ')' || cc == ',' || cc == '(' || pc == '(') sep = 0;
+                    else if (pc == ',') sep = 1;
+                    else if (((pc >= 'a' && pc <= 'z') || (pc >= 'A' && pc <= 'Z')
+                              || (pc >= '0' && pc <= '9') || pc == '_')
+                             && ((cc >= 'a' && cc <= 'z') || (cc >= 'A' && cc <= 'Z')
+                                 || (cc >= '0' && cc <= '9') || cc == '_'))
+                        sep = 1;
+                }
+                if (sep && self->arena->str_put(' ') != 0)
                     return self->fail("__attribute__ is too long");
                 for (k = 0; tbuf[k]; k++)
                     if (self->arena->str_put(tbuf[k]) != 0)
                         return self->fail("__attribute__ is too long");
                 first = 0;
+                prev = tbuf;
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")) depth++;
                 if (self->lex->tok == T_PUNCT && self->lex->tok_is(")")) {
                     depth--;

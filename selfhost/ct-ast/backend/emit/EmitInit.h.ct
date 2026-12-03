@@ -240,6 +240,12 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
         }
         fields[i] = fi;
         epos[i] = fs;
+        /* SH-132 CQ-10: remember the item trimmed at both ends. Only the
+           changed items used to update `starts` / `ends`; an unchanged item
+           kept the source's separators, so a rewritten initialiser printed
+           `,  .f` and `v  ,`. */
+        starts[i] = s0;
+        ends[i] = e0;
         if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
         kind = frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
         if (!kind) continue;
@@ -277,9 +283,21 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
     fputs("{ ", self->out);
     for (i = 0; i < nitem; i++) {
         int s0 = starts[i], e0 = ends[i], fs = epos[i];
-        int kind, fi = fields[i];
-        if (i > 0) fputs(", ", self->out);
-        if (fs > s0) fwrite(t + s0, 1, (size_t)(fs - s0), self->out);   /* designator */
+        int kind, fi = fields[i];        if (i > 0) fputs(", ", self->out);
+        if (fs > s0) {
+            /* SH-132 CQ-10: canonical `.f = v`; the source span may carry
+               spaces on either side of `=`. */
+            int eq = s0, de = s0;
+            while (eq < fs && t[eq] != '=') eq++;
+            if (eq < fs) {
+                de = eq;
+                while (de > s0 && (t[de - 1] == ' ' || t[de - 1] == '\t')) de--;
+                fwrite(t + s0, 1, (size_t)(de - s0), self->out);
+                fputs(" = ", self->out);
+            } else {
+                fwrite(t + s0, 1, (size_t)(fs - s0), self->out);
+            }
+        }
         kind = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0] ? 0
                : frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
         if (litmode[i]) {
@@ -306,7 +324,9 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
         emit_raw_c_text(self, t + fs, e0 - fs);
         if (kind) fputs("))", self->out);
     }
-    fputs(" ", self->out);
+    /* SH-132 CQ-10: no trailing space here. The caller appends the vptr items
+       (`", "`) or the closing `}`; a space left by the item loop printed
+       `coins , .__x_vptr` instead of `coins, .__x_vptr`. */
     return 1;
 }
 
@@ -357,15 +377,22 @@ impl EmitInit for Emitter {
             fputs(" }", self->out);
             return 0;
         }
-        if (!(si >= 0 && sb_rewrite_init(self, t, len, si)))
-            emit_raw_c_text(self, t, len - 1);
-        if (self->init->type_has_vptr(type)) {
-            fputs(", ", self->out);
-            if (self->init->emit_vptr_items("", type) != 0) return -1;
+        {
+            int rewrote = 0;
+            if (si >= 0 && sb_rewrite_init(self, t, len, si))
+                rewrote = 1;
+            else
+                emit_raw_c_text(self, t, len - 1);
+            if (self->init->type_has_vptr(type)) {
+                fputs(", ", self->out);
+                if (self->init->emit_vptr_items("", type) != 0) return -1;
+            }
+            /* the captured text already has members, so a nested item needs
+               its comma */
+            if (si >= 0 && self->init->emit_field_vptrs(si, 1, t) != 0) return -1;
+            if (rewrote && !self->init->type_has_vptr(type)) fputs(" ", self->out);
+            fputs("}", self->out);
         }
-        /* the captured text already has members, so a nested item needs its comma */
-        if (si >= 0 && self->init->emit_field_vptrs(si, 1, t) != 0) return -1;
-        fputs("}", self->out);
         return 0;
     }
 

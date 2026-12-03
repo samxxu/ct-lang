@@ -1597,16 +1597,22 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 struct ct_lexpr *k = &w->l->exprs[e->kids[0] - 1];
                 if (k->kind == LE_RAW && k->text) {
                     const char *r = k->text;
-                    int len = (int)strlen(r), only = 1, q;
+                    int len = (int)strlen(r), only = 1, q, e;
                     if (len >= 2 && r[len - 1] == '}') {
-                        for (q = 1; q < len - 1; q++)
+                        e = len - 1;
+                        /* SH-132 CQ-10: drop the trailing space left before
+                           the `}` we are about to replace. */
+                        while (e > 1 && (r[e - 1] == ' ' || r[e - 1] == '\t'
+                                         || r[e - 1] == '\n' || r[e - 1] == '\r'))
+                            e--;
+                        for (q = 1; q < e; q++)
                             if (r[q] != ' ' && r[q] != '\t'
                                 && r[q] != '\n' && r[q] != '\r') only = 0;
                         if (only) {
                             fprintf(g_lir_out, "{ %s }", items);
                             return 0;
                         }
-                        fwrite(r, 1, (size_t)(len - 1), g_lir_out);
+                        fwrite(r, 1, (size_t)e, g_lir_out);
                         fprintf(g_lir_out, ", %s}", items);
                         return 0;
                     }
