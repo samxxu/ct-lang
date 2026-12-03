@@ -8053,19 +8053,21 @@ else
 fi
 
 echo
-echo "== SH-126 B4 Lower row tables (capacity) =="
+echo "== SH-126 B4 Lower rows and session =="
 # B4 replaces Lower's eight parallel fixed-length arrays with row records and
 # `Vec` tables, so a function past the old 64-row bound still lowers end to
-# end. A re-introduced fixed array compiles and answers the same rows until
-# the boundary, so `tools/lower_layout_check.py` re-derives the shape and the
-# probe compiles a 70-owning-local function with `--ir=on`; its selftest
-# proves each violation turns it red.
+# end, and moves the run state from the shared `g_lower` to one `LowerSession`
+# owned by its LModule. A re-introduced fixed array or singleton compiles and
+# behaves the same until the boundary / a second session, so
+# `tools/lower_layout_check.py` re-derives both shapes and the probe compiles
+# a 70-owning-local function with `--ir=on`; its selftest proves each
+# violation turns it red.
 if python3 tools/lower_layout_check.py --check >"$work/lowerlayout.out" 2>"$work/lowerlayout.err" \
    && python3 tools/lower_layout_check.py --selftest >"$work/lowerlayout.st" 2>&1 \
    && sh test/ast/sh126_lower_caps.sh "$work/ct-ast" >"$work/lowercaps.out" 2>"$work/lowercaps.err"; then
-    ok "SH-126 B4 Lower row tables ($(cat "$work/lowerlayout.out"); $(cat "$work/lowercaps.out"))"
+    ok "SH-126 B4 Lower rows/session ($(cat "$work/lowerlayout.out"); $(cat "$work/lowercaps.out"))"
 else
-    bad "SH-126 B4 Lower row tables" "$(cat "$work/lowerlayout.err" "$work/lowercaps.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+    bad "SH-126 B4 Lower rows/session" "$(cat "$work/lowerlayout.err" "$work/lowercaps.err" 2>/dev/null | head -3 | tr '\n' ' ')"
 fi
 
 echo

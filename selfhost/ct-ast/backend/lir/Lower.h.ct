@@ -65,6 +65,7 @@ import backend::tir::TModuleTypes::ct_tcleanup as ct_tcleanup;
 import backend::tir::TModuleTypes::TModule as TModule;
 import backend::tir::TBuilder;
 import backend::lir::LModule;
+import backend::lir::LowerSession;
 import backend::lir::LModuleTypes::ct_lexpr as ct_lexpr;
 import backend::lir::LModuleTypes::ct_lstmt as ct_lstmt;
 import backend::lir::LModuleTypes::ct_lblock as ct_lblock;
@@ -289,103 +290,21 @@ import backend::verify::Verifier;
 
 namespace backend::lir;
 
-/* D0 §1: one record per former parallel-array row. The fields of a value
-   always move together, and the capacity is the row vector's rather than a
-   compile-time bound. `HoistRef` is the TExpr -> temp map for the whole
-   function; `HoistSlot` is one statement's own entry list; `IntoSlot` is the
-   `into` receiver map; `OwnLocal` is SH-102's owning-handle table;
-   `ParamOwn` is D-013's by-value owning parameter list; `ClosureBinding` is
-   the D21-14 closure-name table. */
-struct ct_hoist_ref {
-    int te;             /* TExpr id that a hoist names */
-    int tmp;
-}
-
-struct ct_hoist_slot {
-    int temp;           /* statement-head hoists, in emission order */
-    int init;
-    int kind;           /* 1 optional temp, 2 receiver temp, 3 into */
-    int type;
-    int cat;
-    int blk;
-}
-
-struct ct_into_slot {
-    int ast;            /* AST `into` node index */
-    int tmp;            /* its promoted temp */
-    int cat;            /* the receiver category (2 = addressed in place) */
-}
-
-struct ct_own_local {
-    const char *name;   /* SH-102 owning locals, declaration order */
-    int block;
-    int kind;
-    const char *prefix;
-    int own;            /* 0 = a borrowed view: no scope release */
-    int notail;         /* 1 = an impl-method parameter: the emitter releases it */
-    int param;          /* LANG-42: 1 = a by-value owning parameter */
-}
-
-struct ct_param_own {
-    const char *name;
-    const char *prefix;
-    int kind;
-}
-
-struct ct_closure_binding {
-    int ci;
-    const char *name;
-}
-
-/* One lowering run. */
-struct Lower {
-    struct TModule *m;
-    struct LModule *l;
-    int unit;
-    int file;
-    int func;           /* LFunc id being lowered */
-    int ret_type;       /* LType id of the current function's result */
-    int root;           /* root LBlock id of the current function */
-    int aborted;        /* the current function hit an unsupported row */
-    int drop_seen;      /* an AutoDrop entry materialised (printing is S8) */
-    int hard;           /* a pool refused a row: never a silent truncation */
-    int *loops;         /* LBlock ids of the enclosing loop bodies */
-    int nloops;
-    int loopcap;
-    int *breaks;        /* loop and switch bodies a `break` may target */
-    int nbreaks;
-    int breakcap;
+/* The mode switch is process-wide (`--ir=` / `CT_LIR`), not session state:
+   two lowering runs share the CLI switch but own independent
+   `struct LowerSession` row tables (backend/lir/LowerSession.h.ct). */
+struct LowerConfig {
     int mode;           /* 0 off, 1 on, 2 shadow */
     int forced;
-    int defaulted;   /* build mode chose LIR without a flag */
-         /* the CLI named the mode, so the env cannot override */
-    int tmp_delta;      /* emitter counter minus the lowering's counter
-                           (generated products move one and not the other) */
-    int func_scope;     /* TScope id of the function being lowered */
-    int func_has_self;  /* an impl method: the C spelling of `self` is `_self` */
-    int no_bodies;      /* the unit uses a construct this stage must not lower */
+    int defaulted;      /* build mode chose LIR without a flag */
     int global_no_bodies; /* the run set a mode the lowerer does not model */
-    int stmt_is_last;   /* the statement being lowered ends its block */
-    int hoist_temps;    /* 1 = a statement head (hoist_rvalue), 0 = a condition
-                           (hoist_expr disables the receiver-temp chain) */
-    int tmp_start_temps; /* LTemp count at function entry (rollback on abort) */
-    int bypass_te;      /* the hoisted root whose own initialiser is lowering */
-    int hoist_block;    /* the block the current statement-head hoists live in */
-    Vec<struct ct_hoist_ref> hrefs;      /* TExpr id -> its temp (whole function) */
-    Vec<struct ct_hoist_slot> hoist;     /* the current statement's entry list */
-    Vec<struct ct_into_slot> into;       /* AST `into` node -> promoted temp */
-    Vec<struct ct_own_local> own;        /* SH-102 owning locals */
-    Vec<struct ct_param_own> params;     /* D-013 by-value owning parameters */
-    Vec<struct ct_closure_binding> closure;  /* D21-14 closure bindings in scope */
-    int expr_depth;     /* lw_expr recursion guard (a malformed/cyclic row) */
-    int hoist_depth;    /* lw_hoist_scan recursion guard */
 }
 
-static struct Lower g_lower;
+static struct LowerConfig g_lir_config;
 
 /* S8 glue predicates (definitions near the owning-local model below; the
    expression lowerer earlier in this unit needs the declarations). */
-static int lw_spelling_glue(struct Lower *w, const char *sp, int depth);
+static int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth);
 static int lw_spelling_by_value(const char *sp);
 static int lw_spelling_container(const char *sp);
 
@@ -428,8 +347,8 @@ pub void ct_lir_set_switch(int mode)
 {
     if (mode < 0) mode = 0;
     if (mode > 2) mode = 2;
-    g_lower.mode = mode;
-    g_lower.forced = 1;
+    g_lir_config.mode = mode;
+    g_lir_config.forced = 1;
     lmod_get()->enabled = mode != 0;
 }
 
@@ -452,11 +371,11 @@ pub void ct_lir_default_build(void)
 {
     const char *e;
 
-    if (g_lower.forced) return;
+    if (g_lir_config.forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    g_lower.mode = 1;
-    g_lower.defaulted = 1;
+    g_lir_config.mode = 1;
+    g_lir_config.defaulted = 1;
     lmod_get()->enabled = 1;
 }
 
@@ -470,11 +389,11 @@ pub void ct_lir_default_compile(void)
 {
     const char *e;
 
-    if (g_lower.forced) return;
+    if (g_lir_config.forced) return;
     e = getenv("CT_LIR");
     if (e && e[0]) return;
-    g_lower.mode = 1;
-    g_lower.defaulted = 1;
+    g_lir_config.mode = 1;
+    g_lir_config.defaulted = 1;
     lmod_get()->enabled = 1;
 }
 
@@ -482,7 +401,7 @@ pub void ct_lir_default_compile(void)
    env keeps the verifier fatal (test/ir's negatives). */
 pub int ct_lir_quiet_fallback(void)
 {
-    return g_lower.defaulted && !g_lower.forced
+    return g_lir_config.defaulted && !g_lir_config.forced
            && !getenv("CT_LIR_STRICT");
 }
 
@@ -491,27 +410,27 @@ pub int ct_lir_quiet_fallback(void)
    every body on the AST path. */
 pub void ct_lir_disable_bodies(void)
 {
-    g_lower.global_no_bodies = 1;
+    g_lir_config.global_no_bodies = 1;
 }
 
 pub int ct_lir_forced(void)
 {
-    return g_lower.forced;
+    return g_lir_config.forced;
 }
 
 pub int ct_lir_on(void)
 {
     struct LModule *l = lmod_get();
 
-    if (!g_lower.forced && !g_lower.defaulted) g_lower.mode = lw_env_switch();
-    l->enabled = g_lower.mode != 0;
+    if (!g_lir_config.forced && !g_lir_config.defaulted) g_lir_config.mode = lw_env_switch();
+    l->enabled = g_lir_config.mode != 0;
     return l->enabled;
 }
 
 pub int ct_lir_emit_on(void)
 {
     if (!ct_lir_on()) return 0;
-    return g_lower.mode != 2;
+    return g_lir_config.mode != 2;
 }
 
 pub int ct_lir_ready(void)
@@ -522,25 +441,25 @@ pub int ct_lir_ready(void)
 /* ------------------------------------------------------------------------- */
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------- */
-static int lw_scope_kind(struct Lower *w, int scope)
+static int lw_scope_kind(struct LowerSession *w, int scope)
 {
     if (scope <= 0 || scope > w->m->nscopes) return 0;
     return w->m->scopes[scope - 1].kind;
 }
 
-static int lw_scope_parent(struct Lower *w, int scope)
+static int lw_scope_parent(struct LowerSession *w, int scope)
 {
     if (scope <= 0 || scope > w->m->nscopes) return 0;
     return w->m->scopes[scope - 1].parent;
 }
 
-static void lw_abort(struct Lower *w, const char *why)
+static void lw_abort(struct LowerSession *w, const char *why)
 {
     w->aborted = 1;
     if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: abort at %s\n", why);
 }
 
-static int lw_type(struct Lower *w, int tir_type)
+static int lw_type(struct LowerSession *w, int tir_type)
 {
     return lmod_type(w->l, backend::tir::tmod_cspell(w->m, tir_type));
 }
@@ -567,7 +486,7 @@ static void lw_low_text(const char *src, char *dst, int cap)
     dst[n] = 0;
 }
 
-static struct ct_tstruct *lw_struct_row(struct Lower *w, const char *tag)
+static struct ct_tstruct *lw_struct_row(struct LowerSession *w, const char *tag)
 {
     int id;
 
@@ -581,7 +500,7 @@ static struct ct_tstruct *lw_struct_row(struct Lower *w, const char *tag)
    `.__<trait>_vptr = &<Type>_<Trait>_vtable` for each use and the same path
    recursively for every value field of struct type. `prefix` is the member
    path without its leading dot (`""`, `inner.`, `inner.sub.`). */
-static int lw_vptr_items(struct Lower *w, const char *tag, const char *prefix,
+static int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefix,
                          char *buf, int cap, int *used, int depth)
 {
     struct ct_tstruct *d;
@@ -635,7 +554,7 @@ static int lw_vptr_items(struct Lower *w, const char *tag, const char *prefix,
 /* The same vptr set written as statements (`<recv>.__x_vptr = &...;`), one
    per line, for an array's per-element initialiser loop or for a heap object
    the declaration could not initialise. */
-static int lw_vptr_stmts(struct Lower *w, const char *tag, const char *recv,
+static int lw_vptr_stmts(struct LowerSession *w, const char *tag, const char *recv,
                          char *buf, int cap, int *used, int depth)
 {
     struct ct_tstruct *d;
@@ -679,7 +598,7 @@ static int lw_vptr_stmts(struct Lower *w, const char *tag, const char *recv,
     return 0;
 }
 
-static int lw_struct_needs_init(struct Lower *w, const char *tag, int depth)
+static int lw_struct_needs_init(struct LowerSession *w, const char *tag, int depth)
 {
     struct ct_tstruct *d;
     int i;
@@ -709,7 +628,7 @@ static int lw_struct_needs_init(struct Lower *w, const char *tag, int depth)
 
 /* The bare instance name behind a `Result<…>` spelling, or "" when the type
    is not a by-value Result (a pointer / another template). */
-static const char *lw_result_tag(struct Lower *w, const char *sp)
+static const char *lw_result_tag(struct LowerSession *w, const char *sp)
 {
     char buf[512];
     int n;
@@ -734,7 +653,7 @@ static const char *lw_result_tag(struct Lower *w, const char *sp)
 }
 
 /* The C spelling of a struct row's field, or "" when absent. */
-static const char *lw_struct_field_type(struct Lower *w, const char *tag,
+static const char *lw_struct_field_type(struct LowerSession *w, const char *tag,
                                         const char *field)
 {
     struct ct_tstruct *row = lw_struct_row(w, tag);
@@ -750,7 +669,7 @@ static const char *lw_struct_field_type(struct Lower *w, const char *tag,
 /* Does the function carry any defer / errdefer / owned cleanup entry? The
    `?` failure edge must run that chain; until the edge is modelled, such a
    function stays on the AST path. */
-static int lw_func_has_cleanup(struct Lower *w, int func_scope)
+static int lw_func_has_cleanup(struct LowerSession *w, int func_scope)
 {
     int i, k;
 
@@ -769,7 +688,7 @@ static int lw_func_has_cleanup(struct Lower *w, int func_scope)
     return 0;
 }
 
-static struct ct_tadt *lw_adt_row(struct Lower *w, const char *name)
+static struct ct_tadt *lw_adt_row(struct LowerSession *w, const char *name)
 {
     int id;
 
@@ -779,7 +698,7 @@ static struct ct_tadt *lw_adt_row(struct Lower *w, const char *name)
     return &w->m->adts[id - 1];
 }
 
-static int lw_type_needs_init(struct Lower *w, int tir_type)
+static int lw_type_needs_init(struct LowerSession *w, int tir_type)
 {
     const char *sp;
     const char *tag;
@@ -800,7 +719,7 @@ static int lw_type_needs_init(struct Lower *w, int tir_type)
     return lw_struct_needs_init(w, buf, 0);
 }
 
-static int lw_type_text(struct Lower *w, const char *spelling)
+static int lw_type_text(struct LowerSession *w, const char *spelling)
 {
     return lmod_type(w->l, spelling ? spelling : "void");
 }
@@ -808,7 +727,7 @@ static int lw_type_text(struct Lower *w, const char *spelling)
 /* A generic template has no C body of its own (the emitter skips it too):
    its monomorphised instances are generated C the lowerer does not model.
    Skipping it must not mark the unit as uncovered -- nothing is emitted. */
-static int lw_decl_is_template(struct Lower *w, struct ct_tdecl *d)
+static int lw_decl_is_template(struct LowerSession *w, struct ct_tdecl *d)
 {
     int i;
 
@@ -835,7 +754,7 @@ static int lw_decl_is_template(struct Lower *w, struct ct_tdecl *d)
 
 /* An exit only sees the entries registered before it. The block-tail flush
    sees every entry, so its caller passes `all = 1`. */
-static int lw_active(struct Lower *w, struct ct_lcleanup *c, int line, int col,
+static int lw_active(struct LowerSession *w, struct ct_lcleanup *c, int line, int col,
                      int all)
 {
     (void)w;
@@ -850,7 +769,7 @@ static int lw_active(struct Lower *w, struct ct_lcleanup *c, int line, int col,
 /* ------------------------------------------------------------------------- */
 /* The callee's parameters, in source order: is parameter `idx` spelled
    `ref` / `out`? The call site then takes its address (SH-78 S2b). */
-static int lw_decl_param_ref(struct Lower *w, int decl, int idx)
+static int lw_decl_param_ref(struct LowerSession *w, int decl, int idx)
 {
     struct ct_tdecl *d;
     struct ct_tscope *sc;
@@ -875,7 +794,7 @@ static int lw_decl_param_ref(struct Lower *w, int decl, int idx)
 /* A trait / inherent method's `ref` / `out` parameter. The direct-call path
    reads the TDecl's parameter rows; a virtual dispatch has no TDecl, so the
    trait's MethodSig answers instead (same annotations the emitter uses). */
-static int lw_method_param_ref(struct Lower *w, struct ct_texpr *t, int idx)
+static int lw_method_param_ref(struct LowerSession *w, struct ct_texpr *t, int idx)
 {
     struct Symbols *sym = frontend::sym::symbols_get();
     (void)w;
@@ -928,7 +847,7 @@ static int lw_method_param_ref(struct Lower *w, struct ct_texpr *t, int idx)
 
 /* Apply the ref/out address rule to one already-lowered actual. `Vec.get`
    becomes `Vec.at` (already a pointer, SH-96); everything else takes `&`. */
-static int lw_actual_ref(struct Lower *w, struct ct_texpr *t, int kid, int idx)
+static int lw_actual_ref(struct LowerSession *w, struct ct_texpr *t, int kid, int idx)
 {
     struct ct_lexpr *kk;
     size_t nl;
@@ -962,7 +881,7 @@ static int lw_actual_ref(struct Lower *w, struct ct_texpr *t, int kid, int idx)
 /* The fallback for a name the typed row did not resolve: a row outside the
    function being lowered cannot be the referent, and a same-spelled local in
    another function must not turn this read into a dereference. */
-static int lw_name_is_ref(struct Lower *w, const char *name)
+static int lw_name_is_ref(struct LowerSession *w, const char *name)
 {
     int i;
 
@@ -992,76 +911,6 @@ static int lw_name_is_ref(struct Lower *w, const char *name)
 /* The expression map lives for the whole function: a TExpr id names one AST
    node, so a stale row can never be reached by another statement. The
    statement's own entry list (`h_n`) is what resets per statement. */
-static int lw_hoist_clear(struct Lower *w)
-{
-    w->hoist.clear();
-    w->bypass_te = 0;
-    return 0;
-}
-
-static int lw_hoist_into_lookup(struct Lower *w, int ast)
-{
-    int i;
-
-    for (i = 0; i < w->into.len(); i++)
-        if (w->into.at(i)->ast == ast) return w->into.at(i)->tmp;
-    return 0;
-}
-
-static int lw_hoist_into_add(struct Lower *w, int ast, int temp, int cat)
-{
-    struct ct_into_slot r;
-
-    r.ast = ast;
-    r.tmp = temp;
-    r.cat = cat;
-    if (w->into.push(r) == 0) return -1;
-    return 0;
-}
-
-static int lw_hoist_into_cat(struct Lower *w, int ast)
-{
-    int i;
-
-    for (i = 0; i < w->into.len(); i++)
-        if (w->into.at(i)->ast == ast) return w->into.at(i)->cat;
-    return 0;
-}
-
-static int lw_hoist_lookup(struct Lower *w, int teid)
-{
-    int i;
-
-    for (i = 0; i < w->hrefs.len(); i++)
-        if (w->hrefs.at(i)->te == teid) return w->hrefs.at(i)->tmp;
-    return 0;
-}
-
-static int lw_hoist_add(struct Lower *w, int teid, int temp)
-{
-    struct ct_hoist_ref r;
-
-    r.te = teid;
-    r.tmp = temp;
-    if (w->hrefs.push(r) == 0) return -1;
-    return 0;
-}
-
-static int lw_hoist_entry(struct Lower *w, int kind, int temp, int init,
-                          int type, int cat, int blk)
-{
-    struct ct_hoist_slot r;
-
-    r.temp = temp;
-    r.init = init;
-    r.kind = kind;
-    r.type = type;
-    r.cat = cat;
-    r.blk = blk;
-    if (w->hoist.push(r) == 0) return -1;
-    return 0;
-}
-
 static int lw_is_name_kind(int k)
 {
     return k == TK_NAME_LOCAL || k == TK_NAME_GLOBAL;
@@ -1069,14 +918,14 @@ static int lw_is_name_kind(int k)
 
 /* The C type a hoisted receiver is declared with: the expression's own type,
    which the TIR builder resolved. */
-static int lw_hoist_type(struct Lower *w, int teid)
+static int lw_hoist_type(struct LowerSession *w, int teid)
 {
     if (teid <= 0 || teid > w->m->nexprs) return 0;
     return lw_type(w, w->m->exprs[teid - 1].type);
 }
 
-static int lw_hoist_scan_body(struct Lower *w, int teid, int top);
-static int lw_hoist_scan(struct Lower *w, int teid, int top)
+static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top);
+static int lw_hoist_scan(struct LowerSession *w, int teid, int top)
 {
     int r;
     if (w->hoist_depth > 400) {
@@ -1089,7 +938,7 @@ static int lw_hoist_scan(struct Lower *w, int teid, int top)
     return r;
 }
 
-static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
+static int lw_hoist_scan_body(struct LowerSession *w, int teid, int top)
 {
     struct ct_texpr *t;
     int i;
@@ -1108,8 +957,8 @@ static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
                                      lw_hoist_type(w, t->kids[0]),
                                      w->hoist_block);
             if (temp <= 0) { w->hard = 1; return -1; }
-            if (lw_hoist_add(w, t->kids[0], temp) != 0
-                || lw_hoist_entry(w, 1, temp, 0,
+            if (backend::lir::lw_hoist_add(w, t->kids[0], temp) != 0
+                || backend::lir::lw_hoist_entry(w, 1, temp, 0,
                                   lw_hoist_type(w, t->kids[0]), 0, 0) != 0) {
                 w->hard = 1;
                 return -1;
@@ -1124,8 +973,8 @@ static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
                         : t->type);
         temp = lmod_new_temp(w->l, LTK_RECV, ty, w->hoist_block);
         if (temp <= 0) { w->hard = 1; return -1; }
-        if (lw_hoist_into_add(w, (int)t->num, temp, t->aux == 2 ? 2 : 0) != 0
-            || lw_hoist_entry(w, 3, temp, t->nkids >= 1 ? t->kids[0] : 0,
+        if (backend::lir::lw_hoist_into_add(w, (int)t->num, temp, t->aux == 2 ? 2 : 0) != 0
+            || backend::lir::lw_hoist_entry(w, 3, temp, t->nkids >= 1 ? t->kids[0] : 0,
                               ty, t->aux == 2 ? 2 : 0, teid) != 0) {
             w->hard = 1;
             return -1;
@@ -1162,7 +1011,7 @@ static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: chain lvl=%d root=%d\n", lvl, root);
             if (root <= 0 || root > w->m->nexprs) break;
-            if (lw_hoist_lookup(w, root) > 0) break;
+            if (backend::lir::lw_hoist_lookup(w, root) > 0) break;
             if (w->m->exprs[root - 1].kind == TK_CALL
                 || w->m->exprs[root - 1].kind == TK_INTRINSIC) {
                 ok = w->m->exprs[root - 1].target_kind == RT_DIRECT;
@@ -1208,8 +1057,8 @@ static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
                     int temp = lmod_new_temp(w->l, LTK_TMP, hty,
                                              w->hoist_block);
                     if (temp <= 0) { w->hard = 1; return -1; }
-                    if (lw_hoist_add(w, chain[i], temp) != 0
-                        || lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0) {
+                    if (backend::lir::lw_hoist_add(w, chain[i], temp) != 0
+                        || backend::lir::lw_hoist_entry(w, 2, temp, chain[i], hty, 0, 0) != 0) {
                         w->hard = 1;
                         return -1;
                     }
@@ -1222,40 +1071,18 @@ static int lw_hoist_scan_body(struct Lower *w, int teid, int top)
     return 0;
 }
 
-static int lw_expr(struct Lower *w, int teid);
+static int lw_expr(struct LowerSession *w, int teid);
 
 /* A closure binding is not a C variable: later uses expand to the trampoline
    plus its stack environment (D21-14). */
-static int lw_closure_var(struct Lower *w, const char *name)
-{
-    int i;
-
-    if (!name || !name[0]) return -1;
-    for (i = w->closure.len() - 1; i >= 0; i--)
-        if (w->closure.at(i)->name
-            && strcmp(w->closure.at(i)->name, name) == 0)
-            return w->closure.at(i)->ci;
-    return -1;
-}
-
-static int lw_closure_register(struct Lower *w, const char *name, int ci)
-{
-    struct ct_closure_binding r;
-
-    r.ci = ci;
-    r.name = runtime::text::ct_intern(name ? name : "");
-    if (w->closure.push(r) == 0) return -1;
-    return 0;
-}
-
-static int lw_closure_arg(struct Lower *w, struct ct_texpr *t, int for_pair)
+static int lw_closure_arg(struct LowerSession *w, struct ct_texpr *t, int for_pair)
 {
     int e;
 
     if (for_pair) {
         e = lmod_new_expr(w->l, LE_CLOSURE_PAIR, t->span.file, t->span.line,
                           t->span.col);
-        if (e > 0) w->l->exprs[e - 1].num = lw_closure_var(w, t->text);
+        if (e > 0) w->l->exprs[e - 1].num = backend::lir::lw_closure_var(w, t->text);
     } else {
         e = lmod_new_expr(w->l, LE_CLOSURE_ARG, t->span.file, t->span.line,
                           t->span.col);
@@ -1270,19 +1097,19 @@ static int lw_closure_arg(struct Lower *w, struct ct_texpr *t, int for_pair)
 
 /* One call actual: a closure literal fills two C slots, a closure binding
    fills the same two from its stack instance, everything else is one. */
-static int lw_expr_actual(struct Lower *w, int teid)
+static int lw_expr_actual(struct LowerSession *w, int teid)
 {
     struct ct_texpr *t;
 
     if (teid <= 0 || teid > w->m->nexprs) return 0;
     t = &w->m->exprs[teid - 1];
     if (t->kind == TK_CLOSURE) return lw_closure_arg(w, t, 0);
-    if (t->kind == TK_NAME_LOCAL && lw_closure_var(w, t->text) >= 0)
+    if (t->kind == TK_NAME_LOCAL && backend::lir::lw_closure_var(w, t->text) >= 0)
         return lw_closure_arg(w, t, 1);
     return lw_expr(w, teid);
 }
 
-static int lw_expr_kid(struct Lower *w, int parent, int kid)
+static int lw_expr_kid(struct LowerSession *w, int parent, int kid)
 {
     int e;
 
@@ -1292,7 +1119,7 @@ static int lw_expr_kid(struct Lower *w, int parent, int kid)
     return lmod_expr_add_kid(w->l, parent, e);
 }
 
-static int lw_call_name(struct Lower *w, struct ct_texpr *t)
+static int lw_call_name(struct LowerSession *w, struct ct_texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
         && t->target_a <= w->m->ndecls)
@@ -1300,7 +1127,7 @@ static int lw_call_name(struct Lower *w, struct ct_texpr *t)
     return 0;
 }
 
-static int lw_expr(struct Lower *w, int teid)
+static int lw_expr(struct LowerSession *w, int teid)
 {
     int r;
     if (w->expr_depth > 400) {
@@ -1316,7 +1143,7 @@ static int lw_expr(struct Lower *w, int teid)
 /* Depth guard: a TIR row that (directly or through a malformed kid cycle)
    points back into itself would recurse forever; refuse the function instead
    of crashing the compiler. 400 is far above any source nesting. */
-static int lw_expr_body(struct Lower *w, int teid)
+static int lw_expr_body(struct LowerSession *w, int teid)
 {
     struct ct_texpr *t;
     int e, i;
@@ -1332,7 +1159,7 @@ static int lw_expr_body(struct Lower *w, int teid)
         return 0;
     }
     if (teid != w->bypass_te && t->kind != TK_INTO_TARGET) {
-        int ht = lw_hoist_lookup(w, teid);
+        int ht = backend::lir::lw_hoist_lookup(w, teid);
         if (ht > 0) {
             e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
                               t->span.col);
@@ -1540,13 +1367,13 @@ static int lw_expr_body(struct Lower *w, int teid)
                     return 0;
                 }
             }
-            if (lw_closure_var(w, t->text) >= 0) {
+            if (backend::lir::lw_closure_var(w, t->text) >= 0) {
                 /* `f(args)` on a closure binding: the trampoline plus its
                    stack environment, then the actuals (D21-14). */
                 e = lmod_new_expr(w->l, LE_CLOSURE_CALL, t->span.file,
                                   t->span.line, t->span.col);
                 if (e <= 0) { w->hard = 1; return 0; }
-                w->l->exprs[e - 1].num = lw_closure_var(w, t->text);
+                w->l->exprs[e - 1].num = backend::lir::lw_closure_var(w, t->text);
                 w->l->exprs[e - 1].type = lw_type(w, t->type);
                 for (i = 0; i < t->nkids; i++) {
                     int kid = lw_expr_actual(w, t->kids[i]);
@@ -1564,7 +1391,7 @@ static int lw_expr_body(struct Lower *w, int teid)
                    this stage does not model. */
                 int rk = w->m->exprs[t->kids[0] - 1].kind;
                 int trait_len = 0;
-                if (lw_hoist_lookup(w, t->kids[0]) <= 0
+                if (backend::lir::lw_hoist_lookup(w, t->kids[0]) <= 0
                     && rk != TK_NAME_LOCAL && rk != TK_NAME_GLOBAL
                     && rk != TK_FIELD && rk != TK_INDEX
                     && rk != TK_CALL && rk != TK_INTRINSIC
@@ -1883,7 +1710,7 @@ static int lw_expr_body(struct Lower *w, int teid)
                the receiver is not a stable place. The receiver prints its
                real expression inside the conditional's assignment, so the
                hoist map must not replace it here. */
-            int temp = t->nkids >= 1 ? lw_hoist_lookup(w, t->kids[0]) : 0;
+            int temp = t->nkids >= 1 ? backend::lir::lw_hoist_lookup(w, t->kids[0]) : 0;
             int saved = w->bypass_te;
             e = lmod_new_expr(w->l, LE_OPT, t->span.file, t->span.line,
                               t->span.col);
@@ -1901,7 +1728,7 @@ static int lw_expr_body(struct Lower *w, int teid)
         case TK_INTO_TARGET: {
             /* the promoted receiver; the declaration and the spliced block
                were emitted at the statement head. */
-            int temp = lw_hoist_into_lookup(w, (int)t->num);
+            int temp = backend::lir::lw_hoist_into_lookup(w, (int)t->num);
             if (temp <= 0) { lw_abort(w, "L7630"); return 0; }
             e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
                               t->span.col);
@@ -1913,14 +1740,14 @@ static int lw_expr_body(struct Lower *w, int teid)
         }
         case TK_INTO_SELF: {
             int owner = (int)t->num;
-            int temp = lw_hoist_into_lookup(w, owner);
+            int temp = backend::lir::lw_hoist_into_lookup(w, owner);
             if (temp <= 0) { lw_abort(w, "L7640"); return 0; }
             e = lmod_new_expr(w->l, LE_TEMP, t->span.file, t->span.line,
                               t->span.col);
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].num = temp;
             if (t->aux == 1) w->l->exprs[e - 1].op = 0;
-            else if (lw_hoist_into_cat(w, owner) == 2)
+            else if (backend::lir::lw_hoist_into_cat(w, owner) == 2)
                 w->l->exprs[e - 1].op = 1;
             else w->l->exprs[e - 1].op = 0;
             w->l->exprs[e - 1].type = lw_type(w, t->type);
@@ -2178,9 +2005,9 @@ static int lw_expr_body(struct Lower *w, int teid)
 /* ------------------------------------------------------------------------- */
 /* Blocks and cleanups                                                       */
 /* ------------------------------------------------------------------------- */
-static int lw_block_stmt(struct Lower *w, int tsid, int kind, int parent);
+static int lw_block_stmt(struct LowerSession *w, int tsid, int kind, int parent);
 
-static int lw_push_loop(struct Lower *w, int block)
+static int lw_push_loop(struct LowerSession *w, int block)
 {
     if (w->nloops >= w->loopcap) {
         int cap = w->loopcap > 0 ? w->loopcap * 2 : 16;
@@ -2194,13 +2021,13 @@ static int lw_push_loop(struct Lower *w, int block)
     return 0;
 }
 
-static int lw_loop_id(struct Lower *w)
+static int lw_loop_id(struct LowerSession *w)
 {
     if (w->nloops <= 0) return 0;
     return w->loops[w->nloops - 1];
 }
 
-static int lw_push_break(struct Lower *w, int block)
+static int lw_push_break(struct LowerSession *w, int block)
 {
     if (w->nbreaks >= w->breakcap) {
         int cap = w->breakcap > 0 ? w->breakcap * 2 : 16;
@@ -2214,7 +2041,7 @@ static int lw_push_break(struct Lower *w, int block)
     return 0;
 }
 
-static int lw_break_id(struct Lower *w)
+static int lw_break_id(struct LowerSession *w)
 {
     if (w->nbreaks <= 0) return 0;
     return w->breaks[w->nbreaks - 1];
@@ -2223,7 +2050,7 @@ static int lw_break_id(struct Lower *w)
 /* Collect the scope chain of one exit.
    - `stop` is the last scope to include (0 = stop before the function root);
    - `kind_limit` stops before a scope of this kind (SC_FUNC for returns). */
-static int lw_chain(struct Lower *w, int scope, int stop_scope, int stop_kind,
+static int lw_chain(struct LowerSession *w, int scope, int stop_scope, int stop_kind,
                     int *out, int *nout)
 {
     int n = 0;
@@ -2246,7 +2073,7 @@ static int lw_chain(struct Lower *w, int scope, int stop_scope, int stop_kind,
     return 0;
 }
 
-static int lw_drop_base(struct Lower *w, struct ct_lcleanup *c, const char **base)
+static int lw_drop_base(struct LowerSession *w, struct ct_lcleanup *c, const char **base)
 {
     int teid = c->body_stmt;
 
@@ -2268,7 +2095,7 @@ static int lw_drop_base(struct Lower *w, struct ct_lcleanup *c, const char **bas
 /* Materialise `chain` (inner -> outer) into statement ids. `edge` 1 is an
    error edge (errdefer runs); `all` 1 is the block-tail flush (no position
    filter). */
-static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
+static int lw_materialise(struct LowerSession *w, int *chain, int nchain, int edge,
                           int line, int col, int all, int parent_block,
                           Vec<int> *out)
 {
@@ -2329,7 +2156,7 @@ static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
     return 0;
 }
 
-static int lw_add_cleanups_to_stmt(struct Lower *w, int sid, Vec<int> *ids)
+static int lw_add_cleanups_to_stmt(struct LowerSession *w, int sid, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
@@ -2340,7 +2167,7 @@ static int lw_add_cleanups_to_stmt(struct Lower *w, int sid, Vec<int> *ids)
     return 0;
 }
 
-static int lw_add_cleanups_to_block(struct Lower *w, int blk, Vec<int> *ids)
+static int lw_add_cleanups_to_block(struct LowerSession *w, int blk, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
@@ -2351,7 +2178,7 @@ static int lw_add_cleanups_to_block(struct Lower *w, int blk, Vec<int> *ids)
     return 0;
 }
 
-static int lw_add_tail_to_block(struct Lower *w, int blk, Vec<int> *ids)
+static int lw_add_tail_to_block(struct LowerSession *w, int blk, Vec<int> *ids)
 {
     int i;
     for (i = 0; i < ids->len(); i++)
@@ -2368,7 +2195,7 @@ static int lw_add_tail_to_block(struct Lower *w, int blk, Vec<int> *ids)
    edge (the parser moves the delete there and clears autodrop), while a
    `defer` body is still printed at the closing brace -- dead code after the
    return, exactly like the AST path. */
-static int lw_tail_cleanups(struct Lower *w, int blk, int scope, int skip_owned)
+static int lw_tail_cleanups(struct LowerSession *w, int blk, int scope, int skip_owned)
 {
     int chain[1];
     Vec<int> ids;
@@ -2419,7 +2246,7 @@ static int lw_is_string_value(const char *sp)
 
 /* Does an ADT own a handle through any payload field? Mirrors the emitter's
    `adt_owns`: a String/U16String field or an owning container/ADT field. */
-static int lw_adt_owns(struct Lower *w, const char *tag, int depth)
+static int lw_adt_owns(struct LowerSession *w, const char *tag, int depth)
 {
     struct ct_tadt *a = lw_adt_row(w, tag);
     int i, j;
@@ -2440,7 +2267,7 @@ static int lw_adt_owns(struct Lower *w, const char *tag, int depth)
 
 /* The owning-value kind of a local: 0 none, 1 String, 2 U16String, 3 an
    owning user ADT (`Msg`). */
-static int lw_own_kind(struct Lower *w, const char *sp)
+static int lw_own_kind(struct LowerSession *w, const char *sp)
 {
     int k = lw_is_string_value(sp);
     char buf[512];
@@ -2475,7 +2302,7 @@ static int lw_own_kind(struct Lower *w, const char *sp)
        resolve;
      - a field reached through a generic instance row (`Box<String>.value`),
        whose template field is a type parameter the container glue owns. */
-static int lw_assign_brace(struct Lower *w, int lhs_te)
+static int lw_assign_brace(struct LowerSession *w, int lhs_te)
 {
     struct ct_texpr *lt;
     const char *ltsp;
@@ -2507,7 +2334,7 @@ static int lw_assign_brace(struct Lower *w, int lhs_te)
 }
 
 /* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */
-static const char *lw_own_prefix(struct Lower *w, const char *sp, int kind)
+static const char *lw_own_prefix(struct LowerSession *w, const char *sp, int kind)
 {
     if (kind == 1) return "String";
     if (kind == 2) return "U16String";
@@ -2576,7 +2403,7 @@ static int lw_text_long(const char *t)
    to discover that leaves the hoist rows half-built (the AST writer shares no
    rows with LIR, but the aborted lowering is wasted work and the chain shapes
    are few). Refuse the unit before any row is created. */
-static int lw_tables_have_into(struct Lower *w, struct ct_tmark *mark)
+static int lw_tables_have_into(struct LowerSession *w, struct ct_tmark *mark)
 {
     int i;
     for (i = mark->nexprs; i < w->m->nexprs; i++)
@@ -2586,7 +2413,7 @@ static int lw_tables_have_into(struct Lower *w, struct ct_tmark *mark)
     return 0;
 }
 
-static int lw_tables_have_long_text(struct Lower *w, struct ct_tmark *mark)
+static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mark)
 {
     struct TModule *m = w->m;
     int i, j, k;
@@ -2643,7 +2470,7 @@ static int lw_tables_have_long_text(struct Lower *w, struct ct_tmark *mark)
 }
 
 
-static int lw_spelling_struct_row(struct Lower *w, const char *sp,
+static int lw_spelling_struct_row(struct LowerSession *w, const char *sp,
                                   struct ct_tstruct **out)
 {
     char tag[512];
@@ -2715,7 +2542,7 @@ static int lw_text_place(const char *e)
    the LIR copy of the emitter's `sb_rewrite_init`, and it runs before the vptr
    items are appended. Returns `t` unchanged when no item needs a rewrite, and
    0 when the row cannot be rewritten safely (the function then stays on AST). */
-static const char *lw_rewrite_struct_init(struct Lower *w, const char *type,
+static const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
                                           const char *t, int len)
 {
     struct ct_tstruct *s;
@@ -2897,7 +2724,7 @@ static const char *lw_rewrite_struct_init(struct Lower *w, const char *type,
 
 /* A struct value whose C shape needs emitter glue: vptr items (a trait use),
    `Handback` cleanup order, or a nested field with either. */
-static int lw_spelling_glue(struct Lower *w, const char *sp, int depth)
+static int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth)
 {
     struct ct_tstruct *s;
     int i;
@@ -2908,28 +2735,6 @@ static int lw_spelling_glue(struct Lower *w, const char *sp, int depth)
     for (i = 0; i < s->nfields; i++)
         if (lw_spelling_glue(w, s->fields[i].type, depth + 1)) return 1;
     return 0;
-}
-
-static int lw_sb_add2(struct Lower *w, const char *name, int block, int kind,
-                      const char *prefix, int own, int notail)
-{
-    struct ct_own_local r;
-
-    r.name = runtime::text::ct_intern(name ? name : "");
-    r.block = block;
-    r.kind = kind;
-    r.prefix = runtime::text::ct_intern(prefix ? prefix : "String");
-    r.own = own;
-    r.notail = notail;
-    r.param = 0;
-    if (w->own.push(r) == 0) return -1;
-    return 0;
-}
-
-static int lw_sb_add(struct Lower *w, const char *name, int block, int kind,
-                     const char *prefix, int own)
-{
-    return lw_sb_add2(w, name, block, kind, prefix, own, 0);
 }
 
 /* A built-in container / Box instance spelling (`Vec_int`, `struct
@@ -2955,7 +2760,7 @@ static int lw_value_autodrop_local(const char *sp)
 
 /* A struct local whose vptr initialisation is not a flat item list: an array
    field of trait-carrying elements needs the emitter's element loop. */
-static int lw_struct_has_vptr_array_field(struct Lower *w, const char *sp)
+static int lw_struct_has_vptr_array_field(struct LowerSession *w, const char *sp)
 {
     struct ct_tstruct *s;
     int i;
@@ -2969,7 +2774,7 @@ static int lw_struct_has_vptr_array_field(struct Lower *w, const char *sp)
 }
 
 /* A by-value struct with a directly owning field (String / U16String). */
-static int lw_struct_has_owning_field(struct Lower *w, const char *sp)
+static int lw_struct_has_owning_field(struct LowerSession *w, const char *sp)
 {
     struct ct_tstruct *s;
     int i;
@@ -3045,7 +2850,7 @@ static int lw_raw_adt_place_p(const char *t)
 }
 
 /* `sp` names a trait, i.e. the value is a trait interface. */
-static int lw_spelling_is_trait(struct Lower *w, const char *sp)
+static int lw_spelling_is_trait(struct LowerSession *w, const char *sp)
 {
     char tag[512];
     const char *b = sp;
@@ -3071,7 +2876,7 @@ static int lw_spelling_is_trait(struct Lower *w, const char *sp)
 }
 
 /* A by-value struct with any owning field (handle / ADT / container). */
-static int lw_struct_has_any_owning_field(struct Lower *w, const char *sp)
+static int lw_struct_has_any_owning_field(struct LowerSession *w, const char *sp)
 {
     struct ct_tstruct *s;
     int i;
@@ -3098,7 +2903,7 @@ static int lw_spelling_view(const char *sp)
 /* A return value the emitter treats as freshly handed over (no retain): a
    call / literal / constructor / `?` payload / expression-match result, or a
    container view (`*map.get(k)`) that the container keeps owning. */
-static int lw_ret_is_fresh(struct Lower *w, int teid)
+static int lw_ret_is_fresh(struct LowerSession *w, int teid)
 {
     struct ct_texpr *t;
 
@@ -3132,16 +2937,6 @@ static int lw_ret_is_fresh(struct Lower *w, int teid)
 }
 
 /* The tracked owning local `name` (the first row, as the emitter's sb_find). */
-static int lw_sb_find(struct Lower *w, const char *name)
-{
-    int i;
-    if (!name || !name[0]) return -1;
-    for (i = 0; i < w->own.len(); i++)
-        if (w->own.at(i)->name && strcmp(w->own.at(i)->name, name) == 0)
-            return i;
-    return -1;
-}
-
 /* TIR place test mirroring the emitter's `sb_is_place`: a variable, field /
    arrow access, index, dereference. Anything else is a fresh value. */
 static int lw_tir_is_place(struct ct_texpr *t)
@@ -3163,7 +2958,7 @@ static int lw_tir_is_place(struct ct_texpr *t)
    from one of its operands -- a ternary from either arm, a comma list from its
    last operand, a cast from its operand. Mirrors the emitter's `sb_rhs_place`
    so the LIR fallback and the AST guard refuse the same shapes. */
-static int lw_tir_rhs_place(struct Lower *w, struct ct_texpr *t)
+static int lw_tir_rhs_place(struct LowerSession *w, struct ct_texpr *t)
 {
     if (!t) return 0;
     switch (t->kind) {
@@ -3192,7 +2987,7 @@ static int lw_tir_rhs_place(struct Lower *w, struct ct_texpr *t)
    instead of printing the shallow `struct N b = a;`. A brace initialiser
    (`N b = {}`, TK_RAW) and a call result / constructor are not places, so both
    keep their LIR body. */
-static int lw_owning_struct_place(struct Lower *w, const char *sp, int te)
+static int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te)
 {
     if (lw_container_body(w)) return 0;
     if (!lw_spelling_by_value(sp) || !lw_struct_has_owning_field(w, sp))
@@ -3221,7 +3016,7 @@ static int lw_internal_name(const char *n)
    container glue: trusting the prefix alone let the LIR seam accept a shallow
    copy the AST seam refused. Require the impl-method row as well, so the
    exemption covers only the generated instance spelling. */
-static int lw_container_body(struct Lower *w)
+static int lw_container_body(struct LowerSession *w)
 {
     struct ct_lfunc *f;
     struct ct_tdecl *d;
@@ -3242,7 +3037,7 @@ static int lw_container_body(struct Lower *w)
    copy. A local is the documented move (its scope release is skipped), and a
    call result / constructor / brace is fresh, so neither aborts. The AST
    writer owns the diagnostic (`sb_struct_return_check`). */
-static int lw_ret_unsafe_place(struct Lower *w, int te)
+static int lw_ret_unsafe_place(struct LowerSession *w, int te)
 {
     struct ct_texpr *t;
 
@@ -3281,7 +3076,7 @@ static int lw_ret_unsafe_place(struct Lower *w, int te)
 }
 
 /* Is `blk` the block itself or an ancestor of it? */
-static int lw_block_within(struct Lower *w, int blk, int cand)
+static int lw_block_within(struct LowerSession *w, int blk, int cand)
 {
     while (blk > 0 && blk <= w->l->nblocks) {
         if (blk == cand) return 1;
@@ -3291,47 +3086,47 @@ static int lw_block_within(struct Lower *w, int blk, int cand)
 }
 
 /* A release statement for one tracked handle. */
-static int lw_sb_release_stmt(struct Lower *w, int i, int kind, int ind_span)
+static int lw_sb_release_stmt(struct LowerSession *w, int i, int kind, int ind_span)
 {
     int e, sid;
     (void)ind_span;
     (void)kind;
     e = lmod_new_expr(w->l, LE_NAME, 0, 0, 0);
     if (e <= 0) { w->hard = 1; return -1; }
-    w->l->exprs[e - 1].text = w->own.at(i)->name;
+    w->l->exprs[e - 1].text = backend::lir::lw_own_at(w, i)->name;
     w->l->exprs[e - 1].type = lmod_type(w->l, "void");
     sid = lmod_new_stmt(w->l, LS_RELEASE, 0, 0, 0);
     if (sid <= 0) { w->hard = 1; return -1; }
     w->l->stmts[sid - 1].expr = e;
-    w->l->stmts[sid - 1].name = w->own.at(i)->prefix;
+    w->l->stmts[sid - 1].name = backend::lir::lw_own_at(w, i)->prefix;
     return sid;
 }
 
 /* SH-127 S3 / FR-01: lw_one_stmt dispatches one slice per TStmt kind. */
-static int lw_stmt_decl(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_decls(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_if(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_while(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_for(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_loop(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_foreach(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_delete(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_switch(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_case(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_do(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_match(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_goto(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
-static int lw_stmt_label(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_decls(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_if(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_while(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_for(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_loop(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_foreach(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_delete(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_switch(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_case(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_do(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_goto(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
+static int lw_stmt_label(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out);
 
-static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out);
+static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out);
 
 /* A match arm body: bindings first (the emitter injects them into the arm's
    block), then the statements. An expression arm's single yield assignment is
    replaced by `__ct_mresN = <expr>;`. */
-static int lw_match_bind_stmt(struct Lower *w, const char *type, const char *name,
+static int lw_match_bind_stmt(struct LowerSession *w, const char *type, const char *name,
                               const char *path, int match_temp,
                               const char *conds)
 {
@@ -3385,7 +3180,7 @@ static int lw_conds_put(char **buf, int *len, int *cap, const char *s)
    `__ct_mres<k>` at print time. TIR captured the placeholder, so the lowerer
    must recognise it wherever it appears in the arm (bindings and locals may
    precede it) and turn it into the LS_MATCHYIELD row. */
-static int lw_is_match_yield(struct Lower *w, int tsid)
+static int lw_is_match_yield(struct LowerSession *w, int tsid)
 {
     struct ct_tstmt *st;
     struct ct_texpr *a, *l;
@@ -3402,7 +3197,7 @@ static int lw_is_match_yield(struct Lower *w, int tsid)
            && strcmp(l->text, "__ct_mres") == 0;
 }
 
-static int lw_match_arm_block(struct Lower *w, int arm_tsid, int match_temp,
+static int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                               int is_expr, int parent, int ext, int set_matched)
 {
     struct ct_tstmt *arm, *body;
@@ -3468,7 +3263,7 @@ static int lw_match_arm_block(struct Lower *w, int arm_tsid, int match_temp,
                 if (getenv("CT_LIR_DEBUG")) fprintf(stderr, "lir: arm bind fail\n");
                 return 0;
             }
-            if (ok2 && lw_sb_add(w, nm, blk, ok2,
+            if (ok2 && backend::lir::lw_sb_add(w, nm, blk, ok2,
                                  lw_own_prefix(w, ty, ok2), 1) != 0) {
                 w->hard = 1;
                 return 0;
@@ -3540,7 +3335,7 @@ static int lw_match_arm_block(struct Lower *w, int arm_tsid, int match_temp,
     return blk;
 }
 
-static int lw_jump_cleanups(struct Lower *w, int block, int edge, int is_cont,
+static int lw_jump_cleanups(struct LowerSession *w, int block, int edge, int is_cont,
                             int line, int col, Vec<int> *ids)
 {
     int chain[LX_MAX_CHAIN];
@@ -3555,7 +3350,7 @@ static int lw_jump_cleanups(struct Lower *w, int block, int edge, int is_cont,
     return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids);
 }
 
-static int lw_return_cleanups(struct Lower *w, int block, int edge, int line,
+static int lw_return_cleanups(struct LowerSession *w, int block, int edge, int line,
                               int col, Vec<int> *ids)
 {
     int chain[LX_MAX_CHAIN];
@@ -3568,7 +3363,7 @@ static int lw_return_cleanups(struct Lower *w, int block, int edge, int line,
 
 /* Does the lowered return value name `name`? The AST rule counts a field
    spelling too, because L2 scans words. */
-static int lw_lir_mentions(struct Lower *w, int eid, const char *name)
+static int lw_lir_mentions(struct LowerSession *w, int eid, const char *name)
 {
     struct ct_lexpr *e;
     int i;
@@ -3589,7 +3384,7 @@ static int lw_lir_mentions(struct Lower *w, int eid, const char *name)
 
 /* Does the value hand `name` over? A field read is not a transfer; a bare
    name and an element of it are. */
-static int lw_lir_returns(struct Lower *w, int eid, const char *name)
+static int lw_lir_returns(struct LowerSession *w, int eid, const char *name)
 {
     struct ct_lexpr *e;
     int i;
@@ -3608,7 +3403,7 @@ static int lw_lir_returns(struct Lower *w, int eid, const char *name)
 /* SH-45: a `return` gets a materialised value only when a defer block is
    active (any kind), or when it reads an object the same exit is about to
    release. A constant return with only an AutoDrop edge prints in place. */
-static int lw_active_for_return(struct Lower *w, int block, int ret_expr,
+static int lw_active_for_return(struct LowerSession *w, int block, int ret_expr,
                                 int line, int col)
 {
     int chain[LX_MAX_CHAIN];
@@ -3640,13 +3435,13 @@ static int lw_active_for_return(struct Lower *w, int block, int ret_expr,
 /* Print the statement-head hoists in emission order: optional temps, then
    receiver temps with their initialisers, then an `into` receiver with its
    spliced block. */
-static int lw_emit_hoists(struct Lower *w, int block)
+static int lw_emit_hoists(struct LowerSession *w, int block)
 {
     int i, k;
 
     for (k = 1; k <= 3; k++) {
-        for (i = 0; i < w->hoist.len(); i++) {
-            struct ct_hoist_slot hs = *w->hoist.at(i);
+        for (i = 0; i < backend::lir::lw_hoist_count(w); i++) {
+            struct ct_hoist_slot hs = *backend::lir::lw_hoist_at(w, i);
             int sid, init_le = 0;
             if (hs.kind != k) continue;
             if (k != 1 && hs.init > 0) {
@@ -3690,19 +3485,19 @@ static int lw_emit_hoists(struct Lower *w, int block)
     return 0;
 }
 
-static int lw_hoist_for(struct Lower *w, int block, int teid, int top,
+static int lw_hoist_for(struct LowerSession *w, int block, int teid, int top,
                         int temps)
 {
     if (teid <= 0) return 0;
-    lw_hoist_clear(w);
+    backend::lir::lw_hoist_clear(w);
     w->hoist_block = block;
     w->hoist_temps = temps;
     if (lw_hoist_scan(w, teid, top) != 0) return -1;
-    if (w->hoist.len() == 0) return 0;
+    if (backend::lir::lw_hoist_count(w) == 0) return 0;
     return lw_emit_hoists(w, block);
 }
 
-static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
+static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
 {
     struct ct_tstmt *s;
     int sid, blk;
@@ -3772,7 +3567,7 @@ static int lw_one_stmt(struct Lower *w, int tsid, int block, int *out)
 
 /* SH-127 S3 / FR-01: the `TS_DECL` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_decl(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -3806,7 +3601,7 @@ static int lw_stmt_decl(struct Lower *w, struct ct_tstmt *s, int tsid, int block
         if (ct->kind == TK_CLOSURE) {
             /* a closure binding: the declared name never becomes a C
                variable, its stack instance is the environment. */
-            if (lw_closure_register(w, v->name, (int)ct->num) != 0) {
+            if (backend::lir::lw_closure_register(w, v->name, (int)ct->num) != 0) {
                 /* the emitter's per-frame binding table is still a
                    fixed 64 and reports the capacity error itself; the
                    lowerer refuses the function instead of hard-failing
@@ -4026,7 +3821,7 @@ static int lw_stmt_decl(struct Lower *w, struct ct_tstmt *s, int tsid, int block
            written by the container/source code); a borrowed initialiser
            (`String v = *map.get(k)`) keeps no reference of its own. */
         if (sk && !v->is_static && !(v->dims && v->dims[0])) {
-            if (lw_sb_add(w, v->name, block, sk,
+            if (backend::lir::lw_sb_add(w, v->name, block, sk,
                           lw_own_prefix(w, sp, sk),
                           v->is_borrow ? 0 : 1) != 0) {
                 w->hard = 1;
@@ -4066,7 +3861,7 @@ static int lw_stmt_decl(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_DECLS` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_decls(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_decls(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4091,7 +3886,7 @@ static int lw_stmt_decls(struct Lower *w, struct ct_tstmt *s, int tsid, int bloc
 
 /* SH-127 S3 / FR-01: the `TS_EXPR` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4165,8 +3960,8 @@ static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block
            old -- the same shape the emitter's `sb_assign` writes. */
         if (t->op == 0 && t->nkids >= 2
             && w->m->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
-            tracked = lw_sb_find(w, w->m->exprs[t->kids[0] - 1].text);
-        if (tracked >= 0 && !s->is_borrow && w->own.at(tracked)->own) {
+            tracked = backend::lir::lw_sb_find(w, w->m->exprs[t->kids[0] - 1].text);
+        if (tracked >= 0 && !s->is_borrow && backend::lir::lw_own_at(w, tracked)->own) {
             /* `struct String __ct_soldN = <lhs>; <lhs> = ...; release */
             int stmp, ta = w->m->exprs[t->kids[0] - 1].target_a;
             if (ta <= 0 || ta > w->m->nvars) {
@@ -4179,14 +3974,12 @@ static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block
             w->l->stmts[sid - 1].sold_temp = stmp;
             w->l->stmts[sid - 1].value_type =
                 lmod_cspell(w->l, lw_type(w, w->m->vars[ta - 1].type));
-            w->l->stmts[sid - 1].retain_pfx = w->own.at(tracked)->prefix;
+            w->l->stmts[sid - 1].retain_pfx = backend::lir::lw_own_at(w, tracked)->prefix;
             if (lw_tir_is_place(&w->m->exprs[t->kids[1] - 1]))
                 w->l->stmts[sid - 1].retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
-            struct ct_own_local r = *w->own.at(tracked);
-            r.own = 0;
-            w->own.set(tracked, r);
+            backend::lir::lw_own_set_borrow(w, tracked);
         }
         e = lw_expr(w, t->kids[0]);
         if (e <= 0) return 0;
@@ -4207,7 +4000,7 @@ static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_RET` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4307,16 +4100,16 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
             lw_abort(w, "Lviewret");
             return 0;
         }
-        for (q = 0; q < w->own.len(); q++)
-            if (lw_block_within(w, block, w->own.at(q)->block)) active++;
+        for (q = 0; q < backend::lir::lw_own_count(w); q++)
+            if (lw_block_within(w, block, backend::lir::lw_own_at(w, q)->block)) active++;
         if (s->nkids == 1 && w->m->exprs[s->kids[0] - 1].kind
             == TK_NAME_LOCAL) {
             const char *nm = w->m->exprs[s->kids[0] - 1].text;
-            for (q = w->own.len() - 1; q >= 0; q--)
-                if (w->own.at(q)->name
-                    && strcmp(w->own.at(q)->name, nm) == 0
-                    && w->own.at(q)->own
-                    && lw_block_within(w, block, w->own.at(q)->block)) {
+            for (q = backend::lir::lw_own_count(w) - 1; q >= 0; q--)
+                if (backend::lir::lw_own_at(w, q)->name
+                    && strcmp(backend::lir::lw_own_at(w, q)->name, nm) == 0
+                    && backend::lir::lw_own_at(w, q)->own
+                    && lw_block_within(w, block, backend::lir::lw_own_at(w, q)->block)) {
                     moved = q;
                     break;
                 }
@@ -4342,13 +4135,13 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
                and a by-value parameter's caller reference keeps the
                view alive. The old view skip left the release to the
                block tail, i.e. after the return (unreachable). */
-            for (q = w->own.len() - 1; q >= 0; q--) {
+            for (q = backend::lir::lw_own_count(w) - 1; q >= 0; q--) {
                 int rsid;
                 int view_ret = lw_spelling_view(rsp)
                     && b->ret_expr > 0
                     && lw_lir_mentions(w, b->ret_expr,
-                                       w->own.at(q)->name);
-                if (q == moved || !w->own.at(q)->own) continue;
+                                       backend::lir::lw_own_at(w, q)->name);
+                if (q == moved || !backend::lir::lw_own_at(w, q)->own) continue;
                 /* LANG-42: a local owner the returned view still names
                    is the buffer the view borrows; releasing it here
                    would hand the caller a dangling view. Keep the leak
@@ -4356,8 +4149,8 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
                    this frame's retained reference -- the caller's
                    reference keeps the buffer alive -- so it is
                    released on the return edge like every other owner. */
-                if (view_ret && !w->own.at(q)->param) continue;
-                if (!lw_block_within(w, block, w->own.at(q)->block)) continue;
+                if (view_ret && !backend::lir::lw_own_at(w, q)->param) continue;
+                if (!lw_block_within(w, block, backend::lir::lw_own_at(w, q)->block)) continue;
                 rsid = lw_sb_release_stmt(w, q, 1, 0);
                 if (rsid <= 0) return 0;
                 if (lmod_block_add_cleanup(w->l, block, rsid) != 0) {
@@ -4398,7 +4191,7 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
 
 /* SH-127 S3 / FR-01: the `TS_IF` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_if(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_if(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4431,7 +4224,7 @@ static int lw_stmt_if(struct Lower *w, struct ct_tstmt *s, int tsid, int block, 
 
 /* SH-127 S3 / FR-01: the `TS_WHILE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_while(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_while(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4453,7 +4246,7 @@ static int lw_stmt_while(struct Lower *w, struct ct_tstmt *s, int tsid, int bloc
 
 /* SH-127 S3 / FR-01: the `TS_FOR` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_for(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_for(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4510,7 +4303,7 @@ static int lw_stmt_for(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
 
 /* SH-127 S3 / FR-01: the `TS_LOOP` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_loop(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_loop(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4553,7 +4346,7 @@ static int lw_stmt_loop(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_FOREACH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_foreach(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_foreach(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4588,7 +4381,7 @@ static int lw_stmt_foreach(struct Lower *w, struct ct_tstmt *s, int tsid, int bl
 
 /* SH-127 S3 / FR-01: the `TS_CONT` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4613,14 +4406,14 @@ static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block
     {
         int q;
         int target = w->l->stmts[sid - 1].target;
-        for (q = w->own.len() - 1; q >= 0; q--) {
+        for (q = backend::lir::lw_own_count(w) - 1; q >= 0; q--) {
             int rsid;
-            if (!w->own.at(q)->own || w->own.at(q)->notail) continue;
+            if (!backend::lir::lw_own_at(w, q)->own || backend::lir::lw_own_at(w, q)->notail) continue;
             /* live at the jump (its block encloses this one) and
                declared inside the construct being left */
-            if (!lw_block_within(w, block, w->own.at(q)->block)) continue;
-            if (!lw_block_within(w, w->own.at(q)->block, target)) continue;
-            rsid = lw_sb_release_stmt(w, q, w->own.at(q)->kind, 0);
+            if (!lw_block_within(w, block, backend::lir::lw_own_at(w, q)->block)) continue;
+            if (!lw_block_within(w, backend::lir::lw_own_at(w, q)->block, target)) continue;
+            rsid = lw_sb_release_stmt(w, q, backend::lir::lw_own_at(w, q)->kind, 0);
             if (rsid <= 0) return 0;
             if (lmod_stmt_add_cleanup(w->l, sid, rsid) != 0) {
                 w->hard = 1;
@@ -4634,7 +4427,7 @@ static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_DELETE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_delete(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_delete(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4677,7 +4470,7 @@ static int lw_stmt_delete(struct Lower *w, struct ct_tstmt *s, int tsid, int blo
 
 /* SH-127 S3 / FR-01: the `TS_SWITCH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_switch(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_switch(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4699,7 +4492,7 @@ static int lw_stmt_switch(struct Lower *w, struct ct_tstmt *s, int tsid, int blo
 
 /* SH-127 S3 / FR-01: the `TS_CASE` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_case(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_case(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4740,7 +4533,7 @@ static int lw_stmt_case(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_DO` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_do(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_do(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4762,7 +4555,7 @@ static int lw_stmt_do(struct Lower *w, struct ct_tstmt *s, int tsid, int block, 
 
 /* SH-127 S3 / FR-01: the `TS_MATCH` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_match(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     int e;
@@ -4825,7 +4618,7 @@ static int lw_stmt_match(struct Lower *w, struct ct_tstmt *s, int tsid, int bloc
 
 /* SH-127 S3 / FR-01: the `TS_GOTO` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_goto(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_goto(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4840,7 +4633,7 @@ static int lw_stmt_goto(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 
 /* SH-127 S3 / FR-01: the `TS_LABEL` slice of `lw_one_stmt` (same body, one
    statement kind; the dispatcher reads `s->kind` once). */
-static int lw_stmt_label(struct Lower *w, struct ct_tstmt *s, int tsid, int block, int *out)
+static int lw_stmt_label(struct LowerSession *w, struct ct_tstmt *s, int tsid, int block, int *out)
 {
     int sid;
     (void)tsid;
@@ -4872,7 +4665,7 @@ static int lw_stmt_label(struct Lower *w, struct ct_tstmt *s, int tsid, int bloc
 
 /* Fill a block from the statements of `tsid`. The block row already exists
    (so a loop body is on the loop stack before its body is lowered). */
-static int lw_fill_block(struct Lower *w, int tsid, int blk)
+static int lw_fill_block(struct LowerSession *w, int tsid, int blk)
 {
     struct ct_tstmt *s;
     int i;
@@ -4894,7 +4687,7 @@ static int lw_fill_block(struct Lower *w, int tsid, int blk)
 /* Create the LIR block for a TIR block row, without its statements. The root
    uses this first so the D-013 parameter retains can be registered (scope
    releases, exit cleanups) before any body statement lowers. */
-static int lw_block_new(struct Lower *w, int tsid, int kind, int parent, int *loop)
+static int lw_block_new(struct LowerSession *w, int tsid, int kind, int parent, int *loop)
 {
     struct ct_tstmt *s;
     int blk;
@@ -4919,7 +4712,7 @@ static int lw_block_new(struct Lower *w, int tsid, int kind, int parent, int *lo
     return blk;
 }
 
-static int lw_block_finish(struct Lower *w, int tsid, int blk, int kind)
+static int lw_block_finish(struct LowerSession *w, int tsid, int blk, int kind)
 {
     struct ct_tstmt *s = &w->m->stmts[tsid - 1];
     int loop = (kind == LB_WHILE_BODY || kind == LB_FOR_BODY
@@ -4949,7 +4742,7 @@ static int lw_block_finish(struct Lower *w, int tsid, int blk, int kind)
     return blk;
 }
 
-static int lw_block_stmt(struct Lower *w, int tsid, int kind, int parent)
+static int lw_block_stmt(struct LowerSession *w, int tsid, int kind, int parent)
 {
     int blk, loop = 0;
 
@@ -4963,7 +4756,7 @@ static int lw_block_stmt(struct Lower *w, int tsid, int kind, int parent)
 /* ------------------------------------------------------------------------- */
 /* The owning locals declared in `blk` are released at its closing brace, in
    reverse declaration order. */
-static int lw_sb_tail(struct Lower *w, int blk)
+static int lw_sb_tail(struct LowerSession *w, int blk)
 {
     int q;
 
@@ -4971,11 +4764,11 @@ static int lw_sb_tail(struct Lower *w, int blk)
        return edge (see the TS_RETURN lowering), where they print before the
        return. Adding them to the tail would print dead code after it. */
     if (w->l->blocks[blk - 1].term == LT_RETURN) return 0;
-    for (q = w->own.len() - 1; q >= 0; q--) {
+    for (q = backend::lir::lw_own_count(w) - 1; q >= 0; q--) {
         int rsid;
-        if (w->own.at(q)->block != blk || !w->own.at(q)->own
-            || w->own.at(q)->notail) continue;
-        rsid = lw_sb_release_stmt(w, q, w->own.at(q)->kind, 0);
+        if (backend::lir::lw_own_at(w, q)->block != blk || !backend::lir::lw_own_at(w, q)->own
+            || backend::lir::lw_own_at(w, q)->notail) continue;
+        rsid = lw_sb_release_stmt(w, q, backend::lir::lw_own_at(w, q)->kind, 0);
         if (rsid <= 0) return -1;
         if (lmod_block_add_tail(w->l, blk, rsid) != 0) {
             w->hard = 1;
@@ -4985,7 +4778,7 @@ static int lw_sb_tail(struct Lower *w, int blk)
     return 0;
 }
 
-static int lw_lower_func(struct Lower *w, int decl)
+static int lw_lower_func(struct LowerSession *w, int decl)
 {
     struct ct_tdecl *d = &w->m->decls[decl - 1];
     int f, start_blocks, i, root;
@@ -5016,11 +4809,7 @@ static int lw_lower_func(struct Lower *w, int decl)
     w->func = f;
     w->func_scope = d->scope;
     w->func_has_self = 0;
-    w->closure.clear();
-    w->own.clear();
-    w->params.clear();
-    w->hrefs.clear();
-    w->into.clear();
+    backend::lir::lw_rows_clear(w);
     w->ret_type = w->l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
         || (lw_spelling_by_value(rs) && lw_own_kind(w, rs) != 0)) {
@@ -5078,12 +4867,8 @@ static int lw_lower_func(struct Lower *w, int decl)
                        entry (the caller keeps its own reference) and the
                        callee releases it on every exit. Registered before the
                        body so exits see it; the root block is created first. */
-                    struct ct_param_own pr;
-
-                    pr.name = v->name;
-                    pr.prefix = lw_own_prefix(w, psp, pk);
-                    pr.kind = pk;
-                    if (w->params.push(pr) == 0) {
+                    if (backend::lir::lw_param_add(w, v->name, lw_own_prefix(w, psp, pk),
+                                     pk) == 0) {
                         w->hard = 1;
                         return 0;
                     }
@@ -5104,27 +4889,23 @@ static int lw_lower_func(struct Lower *w, int decl)
         w->root = root;
         w->l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
-        for (i = 0; i < w->params.len(); i++) {
+        for (i = 0; i < backend::lir::lw_param_count(w); i++) {
             int rsid = lmod_new_stmt(w->l, LS_RETAINPARAM,
                                      w->l->blocks[root - 1].span.file,
                                      w->l->blocks[root - 1].span.line,
                                      w->l->blocks[root - 1].span.col);
             if (rsid <= 0) { w->hard = 1; return 0; }
-            if (lw_sb_add2(w, w->params.at(i)->name, root,
-                           w->params.at(i)->kind,
-                           w->params.at(i)->prefix, 1,
+            if (backend::lir::lw_sb_add2(w, backend::lir::lw_param_at(w, i)->name, root,
+                           backend::lir::lw_param_at(w, i)->kind,
+                           backend::lir::lw_param_at(w, i)->prefix, 1,
                            d->is_method ? 1 : 0) != 0) {
                 w->hard = 1;
                 return 0;
             }
-            {
-                struct ct_own_local r = *w->own.at(w->own.len() - 1);
-                r.param = 1;
-                w->own.set(w->own.len() - 1, r);
-            }
+            backend::lir::lw_own_set_param(w, backend::lir::lw_own_count(w) - 1);
             w->l->stmts[rsid - 1].name =
-                w->own.at(w->own.len() - 1)->name;
-            w->l->stmts[rsid - 1].retain_pfx = w->params.at(i)->prefix;
+                backend::lir::lw_own_at(w, backend::lir::lw_own_count(w) - 1)->name;
+            w->l->stmts[rsid - 1].retain_pfx = backend::lir::lw_param_at(w, i)->prefix;
             /* An impl method's prologue is printed by the emitter, which
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
@@ -5168,7 +4949,7 @@ static int lw_lower_func(struct Lower *w, int decl)
 
 /* Copy the TIR scope / cleanup tables so the verifier recomputes exits from
    LIR alone. Compile mode starts empty, so ids line up. */
-static int lw_copy_scopes(struct Lower *w)
+static int lw_copy_scopes(struct LowerSession *w)
 {
     int i, k;
 
@@ -5194,7 +4975,7 @@ static int lw_copy_scopes(struct Lower *w)
 
 /* Lower every declaration of one unit's slice. `start` is the decl count
    before the TIR builder ran, so only this unit's rows are visited. */
-static int lw_lower_slice(struct Lower *w, int unit, int start)
+static int lw_lower_slice(struct LowerSession *w, int unit, int start)
 {
     struct TModule *m = w->m;
     int i;
@@ -5225,17 +5006,34 @@ static int lw_lower_slice(struct Lower *w, int unit, int start)
     return 0;
 }
 
+/* The lowering session is owned by the LModule it lowered: the body seam
+   later reads it back from the same module, and two sessions (two builds in
+   one process) own disjoint row tables instead of a file-scope object. */
+static struct LowerSession *lw_session_take(struct LModule *l)
+{
+    struct LowerSession *w = (struct LowerSession *)l->lower;
+
+    if (w) return w;
+    w = backend::lir::lw_session_new();
+    if (!w) return 0;
+    l->lower = (void *)w;
+    return w;
+}
+
 pub int ct_lir_build_program(int prog, const char *path, const char *base,
                              const char *ns, int is_hdr, int is_map)
 {
-    struct Lower *w = &g_lower;
+    struct LowerSession *w;
     struct LModule *l = lmod_get();
     struct TModule *m;
     struct ct_tmark mark;
     int unit, start;
 
     if (!ct_lir_on()) return 0;
+    backend::lir::lw_session_free((struct LowerSession *)l->lower);
     lmod_reset(l);
+    w = lw_session_take(l);
+    if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
     l->enabled = 1;
@@ -5246,7 +5044,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
     w->drop_seen = 0;
     w->unit = 0;
     w->aborted = 0;
-    w->no_bodies = g_lower.global_no_bodies;
+    w->no_bodies = g_lir_config.global_no_bodies;
     w->func = 0;
     w->loops = 0;
     w->nloops = 0;
@@ -5323,14 +5121,17 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
    printed when both walkers agree on the numbering. */
 pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
 {
-    struct Lower *w = &g_lower;
+    struct LowerSession *w;
     struct LModule *l = lmod_get();
     struct TModule *m;
     struct ct_tmark mark;
     int unit, start;
 
     if (!ct_lir_on()) return 0;
+    backend::lir::lw_session_free((struct LowerSession *)l->lower);
     lmod_reset(l);
+    w = lw_session_take(l);
+    if (!w) return 1;
     /* the reset clears `enabled`; the switch is on (just checked) and the
        body seam reads this flag when the emitter asks for a body. */
     l->enabled = 1;
@@ -5340,7 +5141,7 @@ pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
     w->hard = 0;
     w->drop_seen = 0;
     w->aborted = 0;
-    w->no_bodies = g_lower.global_no_bodies;
+    w->no_bodies = g_lir_config.global_no_bodies;
     w->func = 0;
     w->loops = 0;
     w->nloops = 0;
@@ -5579,15 +5380,15 @@ static const char *lw_assign_op(int op)
     }
 }
 
-static int lw_pw_expr(struct Lower *w, int eid, int ctx);
+static int lw_pw_expr(struct LowerSession *w, int eid, int ctx);
 
-static int lw_pw_kid(struct Lower *w, struct ct_lexpr *e, int i, int ctx)
+static int lw_pw_kid(struct LowerSession *w, struct ct_lexpr *e, int i, int ctx)
 {
     if (i < 0 || i >= e->nkids) return -1;
     return lw_pw_expr(w, e->kids[i], ctx);
 }
 
-static int lw_pw_expr(struct Lower *w, int eid, int ctx)
+static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
 {
     struct ct_lexpr *e;
     int i;
@@ -6214,10 +6015,10 @@ static int lw_pw_expr(struct Lower *w, int eid, int ctx)
     }
 }
 
-static int lw_pw_block(struct Lower *w, int blk, int ind);
-static int lw_pw_stmt(struct Lower *w, int sid, int ind);
+static int lw_pw_block(struct LowerSession *w, int blk, int ind);
+static int lw_pw_stmt(struct LowerSession *w, int sid, int ind);
 
-static int lw_pw_cleanups(struct Lower *w, int *ids, int n, int ind)
+static int lw_pw_cleanups(struct LowerSession *w, int *ids, int n, int ind)
 {
     int i;
     for (i = 0; i < n; i++)
@@ -6225,7 +6026,7 @@ static int lw_pw_cleanups(struct Lower *w, int *ids, int n, int ind)
     return 0;
 }
 
-static int lw_pw_decl(struct Lower *w, struct ct_lstmt *s, int ind, int inline_form)
+static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int inline_form)
 {
     if (!inline_form) lw_ind(ind);
     if (!inline_form && s->aux == 1) fputs("static ", g_lir_out);
@@ -6265,7 +6066,7 @@ static int lw_pw_decl(struct Lower *w, struct ct_lstmt *s, int ind, int inline_f
     return 0;
 }
 
-static int lw_pw_stmt(struct Lower *w, int sid, int ind)
+static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
 {
     struct ct_lstmt *s;
 
@@ -6805,7 +6606,7 @@ static int lw_pw_stmt(struct Lower *w, int sid, int ind)
     }
 }
 
-static int lw_pw_return(struct Lower *w, struct ct_lblock *b, int ind)
+static int lw_pw_return(struct LowerSession *w, struct ct_lblock *b, int ind)
 {
     int wrap = b->ret_temp > 0;
     struct ct_ltemp *t = 0;
@@ -6850,7 +6651,7 @@ static int lw_pw_return(struct Lower *w, struct ct_lblock *b, int ind)
     return 0;
 }
 
-static int lw_pw_block(struct Lower *w, int blk, int ind)
+static int lw_pw_block(struct LowerSession *w, int blk, int ind)
 {
     struct ct_lblock *b;
     int i;
@@ -6881,7 +6682,7 @@ static int lw_pw_block(struct Lower *w, int blk, int ind)
    would have been. A mismatch falls back to the AST body: the seam must never
    print a body whose temporaries would renumber the rest of the file. */
 /* The statements of a root block without its braces (an impl method body). */
-static int lw_pw_stmts_only(struct Lower *w, int blk, int ind)
+static int lw_pw_stmts_only(struct LowerSession *w, int blk, int ind)
 {
     struct ct_lblock *b;
     int i;
@@ -6903,10 +6704,10 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
                         int *new_ntmp, int stmts)
 {
     struct LModule *l = lmod_get();
-    struct Lower *w = &g_lower;
+    struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
 
-    if (!l->enabled || g_lower.mode == 2) return 0;
+    if (!w || !l->enabled || g_lir_config.mode == 2) return 0;
     /* the SH-111 negative probes inject an AST fault and expect the emitter's
        verifier to reject it; the seam must not print the body first */
     if (getenv("CT_EMIT_INVARIANT_FAULT")) return 0;
@@ -6946,7 +6747,7 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
     return 0;
 }
 
-static int lw_pw_params(struct Lower *w, struct ct_lfunc *f, int names)
+static int lw_pw_params(struct LowerSession *w, struct ct_lfunc *f, int names)
 {
     int i;
 
@@ -6969,11 +6770,11 @@ static int lw_pw_params(struct Lower *w, struct ct_lfunc *f, int names)
 
 pub int ct_lir_emit(FILE *out)
 {
-    struct Lower *w = &g_lower;
     struct LModule *l = lmod_get();
+    struct LowerSession *w = (struct LowerSession *)l->lower;
     int i;
 
-    if (!out) return 1;
+    if (!out || !w) return 1;
     g_lir_out = out;
     w->l = l;
     l->emitting = 1;
@@ -7001,8 +6802,8 @@ pub int ct_lir_emit(FILE *out)
 
 pub void ct_lir_free(void)
 {
-    if (g_lower.loops) free(g_lower.loops);
-    g_lower.loops = 0;
-    g_lower.nloops = 0;
-    g_lower.loopcap = 0;
+    struct LModule *l = lmod_get();
+
+    backend::lir::lw_session_free((struct LowerSession *)l->lower);
+    l->lower = 0;
 }

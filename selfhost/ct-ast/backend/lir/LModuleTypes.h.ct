@@ -234,6 +234,10 @@ pub struct LModule {
     int stat_cleanups;
     int stat_fallback;
     int stat_printed;    /* bodies the seam actually printed from LIR */
+    /* SH-126 B4: the lowering session that produced this module's rows. The
+       lowerer allocates it and the body seam reads it back here, so a run
+       owns its session instead of sharing a file-scope `g_lower`. */
+    void *lower;
 }
 
 pub struct LMapRow {

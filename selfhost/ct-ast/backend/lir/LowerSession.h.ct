@@ -1,0 +1,465 @@
+/*
+ * LowerSession.h.ct - one lowering run's state and row tables (SH-126 B4 / D0 §1).
+ *
+ * `Lower` used to be a process-wide `static struct Lower g_lower` holding eight
+ * parallel fixed-length arrays. That had two observable defects (D0 §1):
+ *
+ *   1. past the last slot (64 rows, 256 for the TExpr map) the append helper
+ *      returned -1 and the lowering fell back to the AST writer, so a large
+ *      function was never lowered even though the AST could print it;
+ *   2. two logical lowering sessions shared the one object, so a second run
+ *      could read the first run's rows.
+ *
+ * This unit owns the per-run state and the six row tables. Every table is a
+ * `Vec` of one row record, and the tables sit behind private pointers so two
+ * sessions own independent buffers (a `Vec` field inside a `pub struct` would
+ * also force the generic instantiation into the generated header). The lowering
+ * unit reaches them only through the narrow accessors below; the append
+ * helpers no longer answer a fixed-bound refusal.
+ *
+ * The process-wide switch (`--ir=` / `CT_LIR`) is not session state: it stays
+ * in the lowering unit as `LowerConfig`.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+import runtime::text::Intern;
+import backend::tir::TModule;
+import backend::lir::LModule;
+
+namespace backend::lir;
+
+/* One record per former parallel-array row. `ct_`-prefixed records are the
+   auxiliary types `unit-name-lint` allows next to the unit's main type. */
+pub struct ct_hoist_ref {
+    int te;             /* TExpr id that a hoist names */
+    int tmp;
+}
+
+pub struct ct_hoist_slot {
+    int temp;           /* statement-head hoists, in emission order */
+    int init;
+    int kind;           /* 1 optional temp, 2 receiver temp, 3 into */
+    int type;
+    int cat;
+    int blk;
+}
+
+pub struct ct_into_slot {
+    int ast;            /* AST `into` node index */
+    int tmp;            /* its promoted temp */
+    int cat;            /* the receiver category (2 = addressed in place) */
+}
+
+pub struct ct_own_local {
+    const char *name;   /* SH-102 owning locals, declaration order */
+    int block;
+    int kind;
+    const char *prefix;
+    int own;            /* 0 = a borrowed view: no scope release */
+    int notail;         /* 1 = an impl-method parameter: the emitter releases it */
+    int param;          /* LANG-42: 1 = a by-value owning parameter */
+}
+
+pub struct ct_param_own {
+    const char *name;
+    const char *prefix;
+    int kind;
+}
+
+pub struct ct_closure_binding {
+    int ci;
+    const char *name;
+}
+
+/* The private row tables. Only this unit sees their layout; the public
+   accessors hand out borrowed row pointers for the duration of one read. */
+struct ct_hoist_ref_table {
+    Vec<struct ct_hoist_ref> rows;
+}
+
+struct ct_hoist_slot_table {
+    Vec<struct ct_hoist_slot> rows;
+}
+
+struct ct_into_table {
+    Vec<struct ct_into_slot> rows;
+}
+
+struct ct_own_table {
+    Vec<struct ct_own_local> rows;
+}
+
+struct ct_param_table {
+    Vec<struct ct_param_own> rows;
+}
+
+struct ct_closure_table {
+    Vec<struct ct_closure_binding> rows;
+}
+
+/* One lowering run. The stable dependencies are the TIR / LIR modules; the
+   counters and row tables are this run's own state. Two instances own disjoint
+   tables, which is the D5 "two sessions can coexist" property the old
+   `g_lower` singleton could not provide. */
+pub struct LowerSession {
+    struct TModule *m;
+    struct LModule *l;
+    int unit;
+    int file;
+    int func;           /* LFunc id being lowered */
+    int ret_type;       /* LType id of the current function's result */
+    int root;           /* root LBlock id of the current function */
+    int aborted;        /* the current function hit an unsupported row */
+    int drop_seen;      /* an AutoDrop entry materialised (printing is S8) */
+    int hard;           /* a pool refused a row: never a silent truncation */
+    int *loops;         /* LBlock ids of the enclosing loop bodies */
+    int nloops;
+    int loopcap;
+    int *breaks;        /* loop and switch bodies a `break` may target */
+    int nbreaks;
+    int breakcap;
+    int tmp_delta;      /* emitter counter minus the lowering's counter
+                           (generated products move one and not the other) */
+    int func_scope;     /* TScope id of the function being lowered */
+    int func_has_self;  /* an impl method: the C spelling of `self` is `_self` */
+    int no_bodies;      /* the unit uses a construct this stage must not lower */
+    int stmt_is_last;   /* the statement being lowered ends its block */
+    int hoist_temps;    /* 1 = a statement head (hoist_rvalue), 0 = a condition
+                           (hoist_expr disables the receiver-temp chain) */
+    int tmp_start_temps; /* LTemp count at function entry (rollback on abort) */
+    int bypass_te;      /* the hoisted root whose own initialiser is lowering */
+    int hoist_block;    /* the block the current statement-head hoists live in */
+    int expr_depth;     /* lw_expr recursion guard (a malformed/cyclic row) */
+    int hoist_depth;    /* lw_hoist_scan recursion guard */
+    struct ct_hoist_ref_table *hrefs;    /* TExpr id -> its temp (whole function) */
+    struct ct_hoist_slot_table *hoist;   /* the current statement's entry list */
+    struct ct_into_table *into;          /* AST `into` node -> promoted temp */
+    struct ct_own_table *own;            /* SH-102 owning locals */
+    struct ct_param_table *params;       /* D-013 by-value owning parameters */
+    struct ct_closure_table *closure;    /* D21-14 closure bindings in scope */
+}
+
+pub struct LowerSession *lw_session_new(void);
+pub void lw_session_free(struct LowerSession *w);
+pub void lw_rows_clear(struct LowerSession *w);
+
+pub int lw_hoist_clear(struct LowerSession *w);
+pub int lw_hoist_into_lookup(struct LowerSession *w, int ast);
+pub int lw_hoist_into_add(struct LowerSession *w, int ast, int temp, int cat);
+pub int lw_hoist_into_cat(struct LowerSession *w, int ast);
+pub int lw_hoist_lookup(struct LowerSession *w, int teid);
+pub int lw_hoist_add(struct LowerSession *w, int teid, int temp);
+pub int lw_hoist_entry(struct LowerSession *w, int kind, int temp, int init,
+                       int type, int cat, int blk);
+pub int lw_hoist_count(struct LowerSession *w);
+pub struct ct_hoist_slot *lw_hoist_at(struct LowerSession *w, int i);
+
+pub int lw_closure_var(struct LowerSession *w, const char *name);
+pub int lw_closure_register(struct LowerSession *w, const char *name, int ci);
+
+pub int lw_sb_add2(struct LowerSession *w, const char *name, int block,
+                   int kind, const char *prefix, int own, int notail);
+pub int lw_sb_add(struct LowerSession *w, const char *name, int block,
+                  int kind, const char *prefix, int own);
+pub int lw_sb_find(struct LowerSession *w, const char *name);
+pub int lw_own_count(struct LowerSession *w);
+pub struct ct_own_local *lw_own_at(struct LowerSession *w, int i);
+pub void lw_own_set_borrow(struct LowerSession *w, int i);
+pub void lw_own_set_param(struct LowerSession *w, int i);
+
+pub int lw_param_add(struct LowerSession *w, const char *name,
+                     const char *prefix, int kind);
+pub int lw_param_count(struct LowerSession *w);
+pub struct ct_param_own *lw_param_at(struct LowerSession *w, int i);
+
+/* ------------------------------------------------------------------------- */
+/* Lifecycle                                                                  */
+/* ------------------------------------------------------------------------- */
+static struct ct_hoist_ref_table *href_table_new(void)
+{
+    return (struct ct_hoist_ref_table *)calloc(1, sizeof(struct ct_hoist_ref_table));
+}
+
+static struct ct_hoist_slot_table *slot_table_new(void)
+{
+    return (struct ct_hoist_slot_table *)calloc(1, sizeof(struct ct_hoist_slot_table));
+}
+
+static struct ct_into_table *into_table_new(void)
+{
+    return (struct ct_into_table *)calloc(1, sizeof(struct ct_into_table));
+}
+
+static struct ct_own_table *own_table_new(void)
+{
+    return (struct ct_own_table *)calloc(1, sizeof(struct ct_own_table));
+}
+
+static struct ct_param_table *param_table_new(void)
+{
+    return (struct ct_param_table *)calloc(1, sizeof(struct ct_param_table));
+}
+
+static struct ct_closure_table *closure_table_new(void)
+{
+    return (struct ct_closure_table *)calloc(1, sizeof(struct ct_closure_table));
+}
+
+pub struct LowerSession *lw_session_new(void)
+{
+    struct LowerSession *w;
+
+    w = (struct LowerSession *)calloc(1, sizeof(struct LowerSession));
+    if (!w) return 0;
+    w->hrefs = href_table_new();
+    w->hoist = slot_table_new();
+    w->into = into_table_new();
+    w->own = own_table_new();
+    w->params = param_table_new();
+    w->closure = closure_table_new();
+    if (!w->hrefs || !w->hoist || !w->into || !w->own || !w->params
+        || !w->closure) {
+        lw_session_free(w);
+        return 0;
+    }
+    return w;
+}
+
+pub void lw_session_free(struct LowerSession *w)
+{
+    if (!w) return;
+    if (w->hrefs) {
+        if (w->hrefs->rows.len() > 0) w->hrefs->rows.release();
+        free(w->hrefs);
+    }
+    if (w->hoist) {
+        if (w->hoist->rows.len() > 0) w->hoist->rows.release();
+        free(w->hoist);
+    }
+    if (w->into) {
+        if (w->into->rows.len() > 0) w->into->rows.release();
+        free(w->into);
+    }
+    if (w->own) {
+        if (w->own->rows.len() > 0) w->own->rows.release();
+        free(w->own);
+    }
+    if (w->params) {
+        if (w->params->rows.len() > 0) w->params->rows.release();
+        free(w->params);
+    }
+    if (w->closure) {
+        if (w->closure->rows.len() > 0) w->closure->rows.release();
+        free(w->closure);
+    }
+    free(w->loops);
+    free(w->breaks);
+    free(w);
+}
+
+pub void lw_rows_clear(struct LowerSession *w)
+{
+    w->closure->rows.clear();
+    w->own->rows.clear();
+    w->params->rows.clear();
+    w->hrefs->rows.clear();
+    w->into->rows.clear();
+    w->hoist->rows.clear();
+}
+
+/* ------------------------------------------------------------------------- */
+/* Statement-head hoists                                                      */
+/* ------------------------------------------------------------------------- */
+pub int lw_hoist_clear(struct LowerSession *w)
+{
+    w->hoist->rows.clear();
+    w->bypass_te = 0;
+    return 0;
+}
+
+pub int lw_hoist_into_lookup(struct LowerSession *w, int ast)
+{
+    int i;
+
+    for (i = 0; i < w->into->rows.len(); i++)
+        if (w->into->rows.at(i)->ast == ast) return w->into->rows.at(i)->tmp;
+    return 0;
+}
+
+pub int lw_hoist_into_add(struct LowerSession *w, int ast, int temp, int cat)
+{
+    struct ct_into_slot r;
+
+    r.ast = ast;
+    r.tmp = temp;
+    r.cat = cat;
+    if (w->into->rows.push(r) == 0) return -1;
+    return 0;
+}
+
+pub int lw_hoist_into_cat(struct LowerSession *w, int ast)
+{
+    int i;
+
+    for (i = 0; i < w->into->rows.len(); i++)
+        if (w->into->rows.at(i)->ast == ast) return w->into->rows.at(i)->cat;
+    return 0;
+}
+
+pub int lw_hoist_lookup(struct LowerSession *w, int teid)
+{
+    int i;
+
+    for (i = 0; i < w->hrefs->rows.len(); i++)
+        if (w->hrefs->rows.at(i)->te == teid) return w->hrefs->rows.at(i)->tmp;
+    return 0;
+}
+
+pub int lw_hoist_add(struct LowerSession *w, int teid, int temp)
+{
+    struct ct_hoist_ref r;
+
+    r.te = teid;
+    r.tmp = temp;
+    if (w->hrefs->rows.push(r) == 0) return -1;
+    return 0;
+}
+
+pub int lw_hoist_entry(struct LowerSession *w, int kind, int temp, int init,
+                       int type, int cat, int blk)
+{
+    struct ct_hoist_slot r;
+
+    r.temp = temp;
+    r.init = init;
+    r.kind = kind;
+    r.type = type;
+    r.cat = cat;
+    r.blk = blk;
+    if (w->hoist->rows.push(r) == 0) return -1;
+    return 0;
+}
+
+pub int lw_hoist_count(struct LowerSession *w)
+{
+    return w->hoist->rows.len();
+}
+
+pub struct ct_hoist_slot *lw_hoist_at(struct LowerSession *w, int i)
+{
+    return w->hoist->rows.at(i);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Closure bindings                                                           */
+/* ------------------------------------------------------------------------- */
+pub int lw_closure_var(struct LowerSession *w, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return -1;
+    for (i = w->closure->rows.len() - 1; i >= 0; i--)
+        if (w->closure->rows.at(i)->name
+            && strcmp(w->closure->rows.at(i)->name, name) == 0)
+            return w->closure->rows.at(i)->ci;
+    return -1;
+}
+
+pub int lw_closure_register(struct LowerSession *w, const char *name, int ci)
+{
+    struct ct_closure_binding r;
+
+    r.ci = ci;
+    r.name = runtime::text::ct_intern(name ? name : "");
+    if (w->closure->rows.push(r) == 0) return -1;
+    return 0;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Owning locals (SH-102) and by-value owning parameters (D-013)              */
+/* ------------------------------------------------------------------------- */
+pub int lw_sb_add2(struct LowerSession *w, const char *name, int block,
+                   int kind, const char *prefix, int own, int notail)
+{
+    struct ct_own_local r;
+
+    r.name = runtime::text::ct_intern(name ? name : "");
+    r.block = block;
+    r.kind = kind;
+    r.prefix = runtime::text::ct_intern(prefix ? prefix : "String");
+    r.own = own;
+    r.notail = notail;
+    r.param = 0;
+    if (w->own->rows.push(r) == 0) return -1;
+    return 0;
+}
+
+pub int lw_sb_add(struct LowerSession *w, const char *name, int block,
+                  int kind, const char *prefix, int own)
+{
+    return lw_sb_add2(w, name, block, kind, prefix, own, 0);
+}
+
+pub int lw_sb_find(struct LowerSession *w, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return -1;
+    for (i = 0; i < w->own->rows.len(); i++)
+        if (w->own->rows.at(i)->name
+            && strcmp(w->own->rows.at(i)->name, name) == 0)
+            return i;
+    return -1;
+}
+
+pub int lw_own_count(struct LowerSession *w)
+{
+    return w->own->rows.len();
+}
+
+pub struct ct_own_local *lw_own_at(struct LowerSession *w, int i)
+{
+    return w->own->rows.at(i);
+}
+
+pub void lw_own_set_borrow(struct LowerSession *w, int i)
+{
+    struct ct_own_local r = *w->own->rows.at(i);
+
+    r.own = 0;
+    w->own->rows.set(i, r);
+}
+
+pub void lw_own_set_param(struct LowerSession *w, int i)
+{
+    struct ct_own_local r = *w->own->rows.at(i);
+
+    r.param = 1;
+    w->own->rows.set(i, r);
+}
+
+pub int lw_param_add(struct LowerSession *w, const char *name,
+                     const char *prefix, int kind)
+{
+    struct ct_param_own r;
+
+    r.name = name;
+    r.prefix = prefix;
+    r.kind = kind;
+    if (w->params->rows.push(r) == 0) return 0;
+    return 1;
+}
+
+pub int lw_param_count(struct LowerSession *w)
+{
+    return w->params->rows.len();
+}
+
+pub struct ct_param_own *lw_param_at(struct LowerSession *w, int i)
+{
+    return w->params->rows.at(i);
+}
