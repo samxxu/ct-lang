@@ -60,6 +60,17 @@ SCOPES = {
         },
         "s10": None,
     },
+    "parse": {
+        "dir": PARSE_DIR,
+        "units": {
+            "ParseSupport.h.ct": ("ParseSupport", []),
+            "StdTable.h.ct": ("StdTable", ["ParseSupport"]),
+        },
+        "owner": {
+            "map_std_typedef": "StdTable.h.ct",
+        },
+        "s10": None,
+    },
 }
 
 
