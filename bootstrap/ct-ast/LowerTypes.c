@@ -189,6 +189,8 @@ struct backend_lir_ct_closure_table;
 struct Vec_backend__lir__ct__closure__binding;
 struct backend_lir_LowerSession;
 struct backend_lir_LowerTypes;
+struct backend_lir_ct_lw_container_prefix;
+struct backend_lir_ct_lw_own_type;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
@@ -232,6 +234,15 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+struct backend_lir_ct_lw_container_prefix {
+    const char * prefix;
+};
+struct backend_lir_ct_lw_own_type {
+    const char * type;
+    const char * prefix;
+};
+static int lw_container_prefix(const char *);
+static int lw_own_type_index(const char *, int);
 void backend_lir_lw_abort(struct backend_lir_LowerSession *, const char *);
 int backend_lir_lw_scope_kind(struct backend_lir_LowerSession *, int);
 int backend_lir_lw_scope_parent(struct backend_lir_LowerSession *, int);
@@ -280,6 +291,19 @@ int backend_lir_lw_owning_struct_place(struct backend_lir_LowerSession *, const 
 int backend_lir_lw_internal_name(const char *);
 static int lw_container_body(struct backend_lir_LowerSession *);
 int backend_lir_lw_ret_unsafe_place(struct backend_lir_LowerSession *, int);
+static const struct backend_lir_ct_lw_container_prefix backend_lir_g_lw_container_prefixes[] = {
+    { "Vec_" },
+    { "Map_" },
+    { "Box_" },
+    { "Option_" },
+    { "Result_" },
+    { 0 }
+};
+static const struct backend_lir_ct_lw_own_type backend_lir_g_lw_own_types[] = {
+    { "String", "String" },
+    { "U16String", "U16String" },
+    { 0, 0 }
+};
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -290,6 +314,28 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+static int lw_container_prefix(const char * sp) {
+    int i;
+    if ((!sp)) {
+        return 0;
+    }
+    for (i = 0; backend_lir_g_lw_container_prefixes[i].prefix; i++) {
+        if (strstr(sp, backend_lir_g_lw_container_prefixes[i].prefix)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static int lw_own_type_index(const char * b, int n) {
+    int i;
+    for (i = 0; backend_lir_g_lw_own_types[i].type; i++) {
+        int len = (int)(strlen(backend_lir_g_lw_own_types[i].type));
+        if (((n == len) && (strncmp(b, backend_lir_g_lw_own_types[i].type, (size_t)(n)) == 0))) {
+            return (i + 1);
+        }
+    }
+    return 0;
+}
 int backend_lir_lw_scope_kind(struct backend_lir_LowerSession * w, int scope) {
     if (((scope <= 0) || (scope > w->m->nscopes))) {
         return 0;
@@ -812,13 +858,7 @@ int backend_lir_lw_is_string_value(const char * sp) {
     if (((n == 0) || (b[(n - 1)] == '*'))) {
         return 0;
     }
-    if (((n == 6) && (strncmp(b, "String", 6) == 0))) {
-        return 1;
-    }
-    if (((n == 9) && (strncmp(b, "U16String", 9) == 0))) {
-        return 2;
-    }
-    return 0;
+    return lw_own_type_index(b, (int)(n));
 }
 int backend_lir_lw_adt_owns(struct backend_lir_LowerSession * w, const char * tag, int depth) {
     struct backend_tir_ct_tadt * a = backend_lir_lw_adt_row(w, tag);
@@ -833,7 +873,7 @@ int backend_lir_lw_adt_owns(struct backend_lir_LowerSession * w, const char * ta
             if (backend_lir_lw_is_string_value(ft)) {
                 return 1;
             }
-            if ((ft && ((((strstr(ft, "Vec_") || strstr(ft, "Map_")) || strstr(ft, "Option_")) || strstr(ft, "Result_")) || strstr(ft, "Box_")))) {
+            if (lw_container_prefix(ft)) {
                 return 1;
             }
             if ((ft && backend_lir_lw_adt_owns(w, ft, (depth + 1)))) {
@@ -939,11 +979,8 @@ int backend_lir_lw_assign_brace(struct backend_lir_LowerSession * w, int lhs_te)
     return 1;
 }
 const char * backend_lir_lw_own_prefix(struct backend_lir_LowerSession * w, const char * sp, int kind) {
-    if (kind == 1) {
-        return "String";
-    }
-    if (kind == 2) {
-        return "U16String";
+    if (((kind > 0) && backend_lir_g_lw_own_types[(kind - 1)].prefix)) {
+        return backend_lir_g_lw_own_types[(kind - 1)].prefix;
     }
 {
         static char buf[256];
@@ -1377,7 +1414,7 @@ int backend_lir_lw_spelling_glue(struct backend_lir_LowerSession * w, const char
     return 0;
 }
 int backend_lir_lw_spelling_container(const char * sp) {
-    return (sp && ((((strstr(sp, "Vec_") || strstr(sp, "Map_")) || strstr(sp, "Box_")) || strstr(sp, "Option_")) || strstr(sp, "Result_")));
+    return lw_container_prefix(sp);
 }
 int backend_lir_lw_value_autodrop_local(const char * sp) {
     if (((!sp) || strchr(sp, '*'))) {
