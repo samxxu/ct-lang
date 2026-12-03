@@ -163,6 +163,7 @@ struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
+struct frontend_module_UnitGraph;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;

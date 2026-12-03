@@ -20,6 +20,7 @@
 #include "Memory.h"
 #include "Lexer.h"
 #include "Unit.h"
+#include "UnitGraph.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -174,6 +175,7 @@ struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
+struct frontend_module_UnitGraph;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -217,7 +219,6 @@ struct frontend_module_ModuleOps_vtbl {
     int (*ensure_unit_capacity)(void *, int);
     int (*ensure_incdir_capacity)(void *, int);
     int (*ensure_unit_dep_capacity)(void *, int, int);
-    int (*ensure_reach)(void *, int);
     int (*scan_imports)(void *, const char *);
     int (*resolve_import)(void *, const char *, const char *, char * *, int *, int *, int);
     int (*load_unit)(void *, const char *);
@@ -233,14 +234,12 @@ struct frontend_module_ModuleOps_vtbl {
     int (*io_call_count)(void *);
     const char * (*io_first_name)(void *, int);
     int (*io_first_line)(void *, int);
-    int (*unit_reaches)(void *, int, int);
     int (*register_visible_type_aliases)(void *, int);
     int (*scan_forward_type_aliases)(void *, const char *, int);
     int (*check_ns_dir)(void *, int);
     int (*check_drop_visibility)(void *);
     int (*module_src_wants_Box)(void *, const char *);
     int (*module_inputs_want_Box)(void *, const char * *, int);
-    int (*cache_order)(void *, int, int *, int *, int *);
     int (*cache_key_of)(void *, int, char * *);
     int (*lib_scan)(void *, int);
     int (*build_main)(void *, int, char * *);
@@ -276,8 +275,6 @@ struct frontend_module_Module {
     int ninc;
     int inccap;
     const char * nsroot;
-    char * reach;
-    int reachcap;
     int line_mode;
     int builtin_units[9];
     int nbuiltin;

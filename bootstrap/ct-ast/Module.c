@@ -10,6 +10,7 @@
 #include "Memory.h"
 #include "Lexer.h"
 #include "Unit.h"
+#include "UnitGraph.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -255,6 +256,7 @@ struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
+struct frontend_module_UnitGraph;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -553,34 +555,6 @@ static int frontend_module_Module_frontend_module_ModuleOps_ensure_unit_dep_capa
     _self->units[u].dep = deps;
     _self->units[u].depu = ids;
     _self->units[u].depcap = cap;
-    return 0;
-}
-
-static int frontend_module_Module_frontend_module_ModuleOps_ensure_reach(void *self, int need) {
-    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    int cap;
-    char * grown;
-    (void)(_self);
-    if (need <= _self->reachcap) {
-        return 0;
-    }
-    cap = ((_self->reachcap > 0) ? _self->reachcap : MAX_UNITS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
-        return _self->__frontend_module_moduleops_vptr->fail(_self, "out of memory");
-    }
-    grown = (char *)(realloc(_self->reach, (size_t)(cap)));
-    if ((!grown)) {
-        return _self->__frontend_module_moduleops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->reachcap), 0, (size_t)((cap - _self->reachcap)));
-    _self->reach = grown;
-    _self->reachcap = cap;
     return 0;
 }
 
@@ -1342,46 +1316,6 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
     return u;
 }
 
-static int frontend_module_Module_frontend_module_ModuleOps_unit_reaches(void *self, int from, int to) {
-    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    char * reach;
-    int d;
-    int k;
-    int changed;
-    (void)(_self);
-    if (from == to) {
-        return 1;
-    }
-    if (((to < 0) || (to >= _self->nunits))) {
-        return 0;
-    }
-    if (_self->__frontend_module_moduleops_vptr->ensure_reach(_self, _self->nunits) != 0) {
-        return 0;
-    }
-    reach = _self->reach;
-    for (d = 0; d < _self->nunits; d++) {
-        reach[d] = 0;
-    }
-    reach[from] = 1;
-    changed = 1;
-    while (changed) {
-        changed = 0;
-        for (d = 0; d < _self->nunits; d++) {
-            if ((!reach[d])) {
-                continue;
-            }
-            for (k = 0; k < _self->units[d].ndep; k++) {
-                int dep = _self->units[d].depu[k];
-                if ((((dep >= 0) && (dep < _self->nunits)) && (!reach[dep]))) {
-                    reach[dep] = 1;
-                    changed = 1;
-                }
-            }
-        }
-    }
-    return reach[to];
-}
-
 static int frontend_module_Module_frontend_module_ModuleOps_register_visible_type_aliases(void *self, int u) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     int i;
@@ -1394,7 +1328,10 @@ static int frontend_module_Module_frontend_module_ModuleOps_register_visible_typ
         if ((!_self->sym->gtaliases[i].is_pub)) {
             continue;
         }
-        if ((!_self->__frontend_module_moduleops_vptr->unit_reaches(_self, u, owner))) {
+        struct frontend_module_UnitGraph g;
+        g.units = _self->units;
+        g.n = _self->nunits;
+        if ((!frontend_module_unitgraph_reaches((&g), u, owner))) {
             continue;
         }
         if (_self->sym->__frontend_sym_typealiasops_vptr->add_visible_type_alias(_self->sym, _self->sym->gtaliases[i].name, _self->sym->gtaliases[i].target, _self->sym->gtaliases[i].path, _self->sym->gtaliases[i].line, owner) != 0) {
@@ -1632,25 +1569,6 @@ static int frontend_module_Module_frontend_module_ModuleOps_check_ns_dir(void *s
         msg = tool_sh_ct_scratch_fmt("namespace '%s' does not match the directory '%s'", _self->units[u].ns, dir);
         return _self->__frontend_module_moduleops_vptr->fail(_self, msg);
     }
-    return 0;
-}
-
-static int frontend_module_Module_frontend_module_ModuleOps_cache_order(void *self, int u, int * state, int * order, int * n) {
-    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    int k;
-    (void)(_self);
-    if (state[u] != 0) {
-        return 0;
-    }
-    state[u] = 1;
-    for (k = 0; k < _self->units[u].ndep; k++) {
-        if (_self->__frontend_module_moduleops_vptr->cache_order(_self, _self->units[u].depu[k], state, order, n) != 0) {
-            return (-1);
-        }
-    }
-    state[u] = 2;
-    order[(*n)] = u;
-    (*n)++;
     return 0;
 }
 
@@ -2801,9 +2719,14 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         cstate[u] = 0;
     }
     cn = 0;
-    for (u = 0; u < _self->nunits; u++) {
-        if (_self->__frontend_module_moduleops_vptr->cache_order(_self, u, cstate, corder, (&cn)) != 0) {
-            return frontend_parse_ct_parse_report();
+{
+        struct frontend_module_UnitGraph g;
+        g.units = _self->units;
+        g.n = _self->nunits;
+        for (u = 0; u < _self->nunits; u++) {
+            if (frontend_module_unitgraph_cache_order((&g), u, cstate, corder, (&cn)) != 0) {
+                return frontend_parse_ct_parse_report();
+            }
         }
     }
     for (o = 0; o < cn; o++) {
@@ -3612,18 +3535,15 @@ const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_modu
     .ensure_unit_capacity = frontend_module_Module_frontend_module_ModuleOps_ensure_unit_capacity,
     .ensure_incdir_capacity = frontend_module_Module_frontend_module_ModuleOps_ensure_incdir_capacity,
     .ensure_unit_dep_capacity = frontend_module_Module_frontend_module_ModuleOps_ensure_unit_dep_capacity,
-    .ensure_reach = frontend_module_Module_frontend_module_ModuleOps_ensure_reach,
     .scan_imports = frontend_module_Module_frontend_module_ModuleOps_scan_imports,
     .resolve_import = frontend_module_Module_frontend_module_ModuleOps_resolve_import,
     .find_builtin = frontend_module_Module_frontend_module_ModuleOps_find_builtin,
     .is_builtin_unit = frontend_module_Module_frontend_module_ModuleOps_is_builtin_unit,
     .load_unit = frontend_module_Module_frontend_module_ModuleOps_load_unit,
-    .unit_reaches = frontend_module_Module_frontend_module_ModuleOps_unit_reaches,
     .register_visible_type_aliases = frontend_module_Module_frontend_module_ModuleOps_register_visible_type_aliases,
     .scan_forward_type_aliases = frontend_module_Module_frontend_module_ModuleOps_scan_forward_type_aliases,
     .check_drop_visibility = frontend_module_Module_frontend_module_ModuleOps_check_drop_visibility,
     .check_ns_dir = frontend_module_Module_frontend_module_ModuleOps_check_ns_dir,
-    .cache_order = frontend_module_Module_frontend_module_ModuleOps_cache_order,
     .cache_key_of = frontend_module_Module_frontend_module_ModuleOps_cache_key_of,
     .lib_scan = frontend_module_Module_frontend_module_ModuleOps_lib_scan,
     .module_src_wants_Box = frontend_module_Module_frontend_module_ModuleOps_module_src_wants_Box,
