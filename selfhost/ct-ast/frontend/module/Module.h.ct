@@ -247,6 +247,8 @@ pub trait ModuleOps {
     int  br_cache(struct BuildRun *r);
     int  br_emit(struct BuildRun *r);
     int  br_finish(struct BuildRun *r);
+    int  br_copy_shim(int u, int keep_dead_builtin);
+    int  br_ar_objects(char **cmd, int *cap);
     int  build_main(int argc, char **argv);
     int  emit_program(int prog);
     int  emit_unit(int u);
@@ -2223,6 +2225,14 @@ static int src_validate(const char *b, int n, const char *path)
         return tool::diag::ct_sem_error(lit_line, lit_col,
             "an unterminated string or character literal reaches the end of the file", path);
     return 0;
+}
+
+/* SH-126 B4 S10: one child-status decoder. Three call sites (object compile,
+   `ar` deterministic/fallback, link) spelled `128 + (st & 0x7f)` inline. */
+static int br_status_code(int st)
+{
+    if (st & 0x7f) return 128 + (st & 0x7f);
+    return (st >> 8) & 0xff;
 }
 
 impl ModuleOps for Module {
@@ -4471,39 +4481,9 @@ impl ModuleOps for Module {
                    shims those headers include: copy every `<base>.shim.h` next
                    to the object files (the normal build does the same after
                    its emit loop). */
-                for (r->u = 0; r->u < self->nunits; r->u++) {
-                    FILE *sf;
-                    FILE *df;
-                    char *dst;
-                    char sbuf[4096];
-                    size_t got;
-                    if (!self->units[r->u].has_shim || !self->units[r->u].shim_h) continue;
-                    /* D-036 D4.6: same rule as the build path -- a fully
-                       shadowed mapping unit publishes no shim unless a
-                       qualified call used it. */
-                    if (ct_unit_shadow_skip(self, r->u)) continue;
-                    /* A dead built-in unit has no `.c`/`.h` in the product, so
-                       its shim is not part of the product either. */
-                    if (self->is_builtin_unit(r->u) && !self->builtin_live_for(r->u)) continue;
-                    sf = fopen(self->units[r->u].shim_h, "rb");
-                    if (!sf) continue;
-                    dst = tool::sh::ct_scratch_fmt("%s/%s.shim.h", self->outdir,
-                                                   self->units[r->u].base);
-                    df = fopen(dst, "wb");
-                    if (!df) {
-                        fclose(sf);
+                for (r->u = 0; r->u < self->nunits; r->u++)
+                    if (self->br_copy_shim(r->u, 0) != 0)
                         { r->rc = 1; return 1; }
-                    }
-                    while ((got = fread(sbuf, 1, sizeof sbuf, sf)) > 0) {
-                        if (fwrite(sbuf, 1, got, df) != got) {
-                            fclose(sf);
-                            fclose(df);
-                            { r->rc = 1; return 1; }
-                        }
-                    }
-                    fclose(sf);
-                    if (fclose(df) != 0) { r->rc = 1; return 1; }
-                }
                 for (r->u = 0; r->u < self->nunits; r->u++) {
                     char *src, *obj;
                     /* S1a-0 C2f: one composed cc line per object, grown from
@@ -4567,8 +4547,7 @@ impl ModuleOps for Module {
                         fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
                         { r->rc = 1; return 1; }
                     }
-                    if (st2 & 0x7f) code2 = 128 + (st2 & 0x7f);
-                    else code2 = (st2 >> 8) & 0xff;
+                    code2 = br_status_code(st2);
                     if (code2 != 0) { r->rc = 1; return 1; }
                 }
                 /* R5: archive every object of this build. `ar rcsD` is the
@@ -4595,16 +4574,9 @@ impl ModuleOps for Module {
                         tool::sh::ct_text_free(&cmd, &cmdcap);
                         { r->rc = 1; return 1; }
                     }
-                    for (r->u = 0; r->u < self->nunits; r->u++) {
-                        char *obj;
-                        if (self->units[r->u].is_map) continue;
-                        obj = tool::sh::ct_scratch_fmt("%s/%s.o", self->outdir,
-                                                       self->units[r->u].base);
-                        if (ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
-                            fprintf(stderr, "ctc: the ar command line is too long\n");
-                            tool::sh::ct_text_free(&cmd, &cmdcap);
-                            { r->rc = 1; return 1; }
-                        }
+                    if (self->br_ar_objects(&cmd, &cmdcap) != 0) {
+                        tool::sh::ct_text_free(&cmd, &cmdcap);
+                        { r->rc = 1; return 1; }
                     }
                     {
                         char *qcmd;
@@ -4619,7 +4591,7 @@ impl ModuleOps for Module {
                         st2 = system(qcmd);
                         tool::sh::ct_text_free(&qcmd, &qcap);
                     }
-                    if (st2 < 0 || ((st2 & 0x7f) ? 128 + (st2 & 0x7f) : ((st2 >> 8) & 0xff)) != 0) {
+                    if (st2 < 0 || br_status_code(st2) != 0) {
                         /* fallback: non-deterministic ar, fixed timestamp via
                            the shell's environment assignment (C99 has no setenv) */
                         tool::sh::ct_text_reset(&cmd, &cmdcap, MAX_CMD);
@@ -4630,16 +4602,9 @@ impl ModuleOps for Module {
                             tool::sh::ct_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
-                        for (r->u = 0; r->u < self->nunits; r->u++) {
-                            char *obj;
-                            if (self->units[r->u].is_map) continue;
-                            obj = tool::sh::ct_scratch_fmt("%s/%s.o", self->outdir,
-                                                          self->units[r->u].base);
-                            if (ct_cmd_token(&cmd, &cmdcap, obj) != 0) {
-                                fprintf(stderr, "ctc: the ar command line is too long\n");
-                                tool::sh::ct_text_free(&cmd, &cmdcap);
-                                { r->rc = 1; return 1; }
-                            }
+                        if (self->br_ar_objects(&cmd, &cmdcap) != 0) {
+                            tool::sh::ct_text_free(&cmd, &cmdcap);
+                            { r->rc = 1; return 1; }
                         }
                         {
                             char *envcmd;
@@ -4659,8 +4624,7 @@ impl ModuleOps for Module {
                             tool::sh::ct_text_free(&cmd, &cmdcap);
                             { r->rc = 1; return 1; }
                         }
-                        if (st2 & 0x7f) code2 = 128 + (st2 & 0x7f);
-                        else code2 = (st2 >> 8) & 0xff;
+                        code2 = br_status_code(st2);
                         if (code2 != 0) {
                             fprintf(stderr, "ctc: ar failed\n");
                             tool::sh::ct_text_free(&cmd, &cmdcap);
@@ -4896,41 +4860,9 @@ impl ModuleOps for Module {
                 if (self->units[bu].is_map && self->units[bu].builtin_map_used)
                     bmap_active = 1;
             }
-        for (r->u = 0; r->u < self->nunits; r->u++) {
-            FILE *sf;
-            FILE *df;
-            char *dst;
-            char sbuf[4096];
-            size_t got;
-            if (!self->units[r->u].has_shim || !self->units[r->u].shim_h) continue;
-            /* D-036 D4.6: a mapping unit every row of which is shadowed has no
-               prologue and no `-I` root, so its shim is not part of the product
-               either -- unless a qualified call used it (D4.4). */
-            if (ct_unit_shadow_skip(self, r->u)) continue;
-            /* A dead built-in unit has no `.c`/`.h` in the product, so its
-               shim is not part of the product either -- unless a built-in
-               mapping's prologue names it. */
-            if (self->is_builtin_unit(r->u) && !self->builtin_live_for(r->u)
-                && !bmap_active) continue;
-            sf = fopen(self->units[r->u].shim_h, "rb");
-            if (!sf) continue;              /* discovery already stat()ed it */
-            dst = tool::sh::ct_scratch_fmt("%s/%s.shim.h", self->outdir,
-                                           self->units[r->u].base);
-            df = fopen(dst, "wb");
-            if (!df) {
-                fclose(sf);
+        for (r->u = 0; r->u < self->nunits; r->u++)
+            if (self->br_copy_shim(r->u, bmap_active) != 0)
                 { r->rc = 1; return 1; }
-            }
-            while ((got = fread(sbuf, 1, sizeof sbuf, sf)) > 0) {
-                if (fwrite(sbuf, 1, got, df) != got) {
-                    fclose(sf);
-                    fclose(df);
-                    { r->rc = 1; return 1; }
-                }
-            }
-            fclose(sf);
-            if (fclose(df) != 0) { r->rc = 1; return 1; }
-        }
         }
         {
             /* SH-79: the model/map describe the entry unit, not whatever unit
@@ -5016,15 +4948,75 @@ impl ModuleOps for Module {
             fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
             return 1;
         }
-        if (r->st & 0x7f) r->code = 128 + (r->st & 0x7f);
-        else r->code = (r->st >> 8) & 0xff;
+        r->code = br_status_code(r->st);
         if (r->code == 127) fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return r->code;
 cmd_too_long:
         tool::sh::ct_text_free(&r->cmd, &r->cmdcap);
         fprintf(stderr, "ctc: the cc command line is too long\n");
         return 1;
-    
+    }
+
+    /* SH-126 B4 S10: the `--lib` and normal-build paths copied every
+       `<base>.shim.h` with the same fopen/fread/fwrite block. `keep_dead_builtin`
+       is the only difference: a built-in mapping's prologue may still name a
+       dead layer unit's shim, so the build path keeps it. */
+    int br_copy_shim(int u, int keep_dead_builtin)
+    {
+        FILE *sf;
+        FILE *df;
+        char *dst;
+        char sbuf[4096];
+        size_t got;
+
+        if (!self->units[u].has_shim || !self->units[u].shim_h) return 0;
+        /* D-036 D4.6: a fully shadowed mapping unit publishes no shim unless a
+           qualified call used it. */
+        if (ct_unit_shadow_skip(self, u)) return 0;
+        /* A dead built-in unit has no `.c`/`.h` in the product, so its shim is
+           not part of the product either -- unless a built-in mapping's
+           prologue names it. */
+        if (self->is_builtin_unit(u) && !self->builtin_live_for(u)
+            && !keep_dead_builtin)
+            return 0;
+        sf = fopen(self->units[u].shim_h, "rb");
+        if (!sf) return 0;              /* discovery already stat()ed it */
+        dst = tool::sh::ct_scratch_fmt("%s/%s.shim.h", self->outdir,
+                                       self->units[u].base);
+        df = fopen(dst, "wb");
+        if (!df) {
+            fclose(sf);
+            return 1;
+        }
+        while ((got = fread(sbuf, 1, sizeof sbuf, sf)) > 0) {
+            if (fwrite(sbuf, 1, got, df) != got) {
+                fclose(sf);
+                fclose(df);
+                return 1;
+            }
+        }
+        fclose(sf);
+        if (fclose(df) != 0) return 1;
+        return 0;
+    }
+
+    /* SH-126 B4 S10: the deterministic and fallback `ar` lines appended the
+       same object list twice. */
+    int br_ar_objects(char **cmd, int *cap)
+    {
+        int u;
+
+        for (u = 0; u < self->nunits; u++) {
+            char *obj;
+            if (self->units[u].is_map) continue;
+            obj = tool::sh::ct_scratch_fmt("%s/%s.o", self->outdir,
+                                           self->units[u].base);
+            if (ct_cmd_token(cmd, cap, obj) != 0) {
+                fprintf(stderr, "ctc: the ar command line is too long\n");
+                return 1;
+            }
+        }
+        return 0;
     }
 
 
