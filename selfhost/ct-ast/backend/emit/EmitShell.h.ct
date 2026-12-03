@@ -52,8 +52,8 @@ import backend::emit::EmitHeader;
 import backend::emit::EmitDecl;
 import backend::emit::EmitExpr;
 import backend::lir::LModule;
-import backend::lir::LModule::LModulePlan as LModulePlan;
-import backend::lir::LModule::LSpellRow as LSpellRow;
+import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
+import backend::lir::LModuleTypes::LSpellRow as LSpellRow;
 
 /* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct). */
 #define LPS_PP          1

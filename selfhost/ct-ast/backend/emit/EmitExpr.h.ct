@@ -52,7 +52,7 @@ import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
 import tool::sh::Sh;
 import backend::lir::LModule;
-import backend::lir::LModule::LModulePlan as LModulePlan;
+import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
 #define TEXT_LIMIT 65536

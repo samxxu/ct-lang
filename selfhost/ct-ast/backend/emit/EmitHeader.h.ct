@@ -41,9 +41,9 @@ import backend::emit::EmitterMapText;
 import backend::emit::EmitterCore;
 import tool::sh::Sh;
 import backend::lir::LModule;
-import backend::lir::LModule::LModulePlan as LModulePlan;
-import backend::lir::LModule::LMapRow as LMapRow;
-import backend::lir::LModule::LSpellRow as LSpellRow;
+import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
+import backend::lir::LModuleTypes::LMapRow as LMapRow;
+import backend::lir::LModuleTypes::LSpellRow as LSpellRow;
 
 /* the node kinds these writers filter on (mirror of Emitter.h.ct / Arena) */
 #define N_NUM     8

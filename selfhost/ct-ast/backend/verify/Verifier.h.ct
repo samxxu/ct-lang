@@ -27,20 +27,20 @@ import runtime::arena::Arena::ArgTemp as ArgTemp;
 
 import backend::tir::TModule;
 import backend::tir::TGraph;
-import backend::tir::TModule::ct_tdecl as ct_tdecl;
-import backend::tir::TModule::ct_ttype as ct_ttype;
-import backend::tir::TModule::ct_texpr as ct_texpr;
-import backend::tir::TModule::ct_tmark as ct_tmark;
-import backend::tir::TModule::TModule as TModule;
+import backend::tir::TModuleTypes::ct_tdecl as ct_tdecl;
+import backend::tir::TModuleTypes::ct_ttype as ct_ttype;
+import backend::tir::TModuleTypes::ct_texpr as ct_texpr;
+import backend::tir::TModuleTypes::ct_tmark as ct_tmark;
+import backend::tir::TModuleTypes::TModule as TModule;
 import backend::lir::LModule;
-import backend::lir::LModule::ct_lblock as ct_lblock;
-import backend::lir::LModule::ct_lstmt as ct_lstmt;
-import backend::lir::LModule::ct_lfunc as ct_lfunc;
-import backend::lir::LModule::ct_ltemp as ct_ltemp;
-import backend::lir::LModule::ct_lcleanup as ct_lcleanup;
-import backend::lir::LModule::ct_lscope as ct_lscope;
-import backend::lir::LModule::ct_lexpr as ct_lexpr;
-import backend::lir::LModule::LModule as LModule;
+import backend::lir::LModuleTypes::ct_lblock as ct_lblock;
+import backend::lir::LModuleTypes::ct_lstmt as ct_lstmt;
+import backend::lir::LModuleTypes::ct_lfunc as ct_lfunc;
+import backend::lir::LModuleTypes::ct_ltemp as ct_ltemp;
+import backend::lir::LModuleTypes::ct_lcleanup as ct_lcleanup;
+import backend::lir::LModuleTypes::ct_lscope as ct_lscope;
+import backend::lir::LModuleTypes::ct_lexpr as ct_lexpr;
+import backend::lir::LModuleTypes::LModule as LModule;
 
 /* mirrors of TModule.h.ct; test/ir/run.sh compares both unit blocks */
 #define TK_ADDR              7

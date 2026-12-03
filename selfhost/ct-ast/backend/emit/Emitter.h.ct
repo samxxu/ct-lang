@@ -55,7 +55,7 @@ import backend::emit::EmitDecl;
 import backend::emit::EmitExpr;
 import backend::emit::EmitShell;
 import backend::lir::LModule;
-import backend::lir::LModule::LModulePlan as LModulePlan;
+import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
 
 /* S8 shell plan row kinds (mirror of backend/lir/LModule.h.ct; a macro does
    not cross a unit, tools/limits_sync.py does not check these). */
