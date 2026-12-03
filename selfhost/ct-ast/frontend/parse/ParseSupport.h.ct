@@ -19,6 +19,8 @@ import backend::mem::Memory;
 import frontend::lex::Lexer;
 import frontend::sym::Symbols;
 import frontend::type::TypeCheck;
+import frontend::type::TypeInfer;
+import frontend::type::TypeInitRewrite;
 import runtime::arena::Arena;
 import runtime::text::Intern;
 import tool::diag::Diag;
