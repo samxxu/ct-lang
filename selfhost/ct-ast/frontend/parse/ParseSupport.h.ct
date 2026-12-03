@@ -881,13 +881,18 @@ impl SupportOps for ParseSupport {
             fn->bound = runtime::text::ct_intern("");
             if (!fn->bound) return self->fail("out of memory");
             fn->is_pub = 0;
+            fn->is_extern = 0;
             fn->ret_owned = 0;   /* fresh row: no ownership fact yet */
             fn->attr = -1;       /* fresh row: no attribute yet */
             fn->body = -1;       /* Phase 26: no definition node yet */
         }
         if (pub_now) fn->is_pub = 1;
+        fn->is_extern = is_extern;
         if (!(pub_now && self->sym->ns && self->sym->ns[0])) {
-            /* A static helper keeps its plain name even inside a namespace. */
+            /* A static helper keeps its plain name even inside a namespace.
+               SH-131 prefixes the *emitted* C spelling (ct_export_name); the
+               lookup key stays the source spelling so resolve_func keeps
+               working. An extern symbol is never mangled. */
             cname = runtime::text::ct_intern(name);
             if (!cname) return self->fail("out of memory");
         }

@@ -61,18 +61,18 @@ fi
 
 # --- E53-3: m["k"]?.c, get once ------------------------------------------
 if run_pos p53_map_value; then
-    n=$(grep -o 'Map_char_p_B_get(' "$tmp/p53_map_value.c" | wc -l | tr -d ' ')
+    n=$(grep -o 'ct_Map_char_p_B_get(' "$tmp/p53_map_value.c" | wc -l | tr -d ' ')
     if [ "$n" -eq 3 ]; then       # one definition + one call per lookup
         ok_msg "E53-3 map value optional (get once per lookup)"
     else
-        fail_msg "E53-3: expected 3 Map_char_p_B_get occurrences, got $n"
+        fail_msg "E53-3: expected 3 ct_Map_char_p_B_get occurrences, got $n"
     fi
 fi
 
 # --- E53-4: m?["k"] -------------------------------------------------------
 if run_pos p53_map_ptr_sub; then
-    if grep -Fq 'Map_char_p_int_get(mp, "k")' "$tmp/p53_map_ptr_sub.c" \
-       && grep -Fq 'np ? Map_char_p_int_get(np, "k") : 0' "$tmp/p53_map_ptr_sub.c"; then
+    if grep -Fq 'ct_Map_char_p_int_get(mp, "k")' "$tmp/p53_map_ptr_sub.c" \
+       && grep -Fq 'np ? ct_Map_char_p_int_get(np, "k") : 0' "$tmp/p53_map_ptr_sub.c"; then
         ok_msg "E53-4 map pointer subscript"
     else
         fail_msg "E53-4: the map-pointer conditional is missing"

@@ -224,17 +224,17 @@ struct frontend_module_BuiltinLayer {
     int live[9];
     int n;
 };
-void frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, int);
-void frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
-int * frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
-int * frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_slot_count(void);
-const char * frontend_module_builtin_layer_file(int);
-int frontend_module_builtin_layer_is_box(int);
+void ct_frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, int);
+void ct_frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
+int * ct_frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
+int * ct_frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_slot_count(void);
+const char * ct_frontend_module_builtin_layer_file(int);
+int ct_frontend_module_builtin_layer_is_box(int);
 
 #endif

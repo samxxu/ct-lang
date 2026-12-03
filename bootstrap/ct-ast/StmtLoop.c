@@ -305,30 +305,30 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_StmtLoop_vtbl frontend_parse_Stmt_frontend_parse_StmtLoop_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_StmtLoop_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_parse_jump_push(struct frontend_parse_Stmt *, int, int);
-void frontend_parse_jump_pop(struct frontend_parse_Stmt *, int);
-int frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
-int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
-int frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
-int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
+int ct_frontend_parse_jump_push(struct frontend_parse_Stmt *, int, int);
+void ct_frontend_parse_jump_pop(struct frontend_parse_Stmt *, int);
+int ct_frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
+int ct_frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
+int ct_frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
+int ct_frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:246 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
-    return frontend_parse_kw_paren_ahead(_self, "loop");
+    return ct_frontend_parse_kw_paren_ahead(_self, "loop");
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:251 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_foreach_ahead(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_foreach_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
-    return frontend_parse_kw_paren_ahead(_self, "foreach");
+    return ct_frontend_parse_kw_paren_ahead(_self, "foreach");
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:412 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
     int cnt;
@@ -348,114 +348,114 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
     line = _self->lex->tokline;
     col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_LOOP);
-    if (s < 0) {
+    if (s < 0)     {
         return (-1);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".."))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a loop range needs both bounds", _self->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..")))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a loop range needs both bounds", _self->mem->path);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop needs a count expression", _self->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop needs a count expression", _self->mem->path);
     }
     _self->ex->assign_ok = 1;
     cnt = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
     _self->ex->assign_ok = 0;
-    if (cnt < 0) {
+    if (cnt < 0)     {
         return (-1);
     }
     hi = (-1);
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".."))) {
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..")))     {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))) {
-            return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a loop range needs both bounds", _self->mem->path);
+        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))         {
+            return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a loop range needs both bounds", _self->mem->path);
         }
         _self->ex->assign_ok = 1;
         hi = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
         _self->ex->assign_ok = 0;
-        if (hi < 0) {
+        if (hi < 0)         {
             return (-1);
         }
-        if (((_self->arena->nodes[cnt].kind == N_NUM) && (_self->arena->nodes[cnt].num == 0))) {
+        if (((_self->arena->nodes[cnt].kind == N_NUM) && (_self->arena->nodes[cnt].num == 0)))         {
             cnt = hi;
             hi = (-1);
         }
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop takes exactly one count; use a native for to name the counter", _self->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop takes exactly one count; use a native for to name the counter", _self->mem->path);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop body must be a block", _self->mem->path);
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "loop body must be a block", _self->mem->path);
     }
     bounds[0] = cnt;
     bounds[1] = hi;
     nb = ((hi == (-1)) ? 1 : 2);
-    for (bi = 0; bi < nb; bi++) {
+    for (bi = 0; bi < nb; bi++)     {
         int e = bounds[bi];
         vi = (-1);
-        if (_self->arena->nodes[e].kind == N_VAR) {
-            vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
+        if (_self->arena->nodes[e].kind == N_VAR)         {
+            vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
         }
-        if (((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_array)) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a loop bound must be an integer (got the array '%s')", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_array))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got the array '%s')", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
-        if (((_self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(_self->sup, e, (&ct)) == 0) && strchr(ct, '['))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", ct), _self->mem->path);
+        if (((_self->sup->__frontend_parse_supportops_vptr->expr_ctype_text(_self->sup, e, (&ct)) == 0) && strchr(ct, '[')))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", ct), _self->mem->path);
         }
-        if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&t)) != 0) {
+        if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&t)) != 0)         {
             continue;
         }
         bare = 1;
-        for (p = t; (*p); p++) {
-            if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        for (p = t; (*p); p++)         {
+            if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))             {
                 bare = 0;
             }
         }
-        if (bare) {
+        if (bare)         {
             const char * ex;
-            if (_self->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->sym, t, (&ex)) == 0) {
+            if (_self->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->sym, t, (&ex)) == 0)             {
                 t = ex;
             }
         }
-        if (((((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')) || (strncmp(t, "struct ", 7) == 0)) || (strncmp(t, "union ", 6) == 0))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", t), _self->mem->path);
+        if (((((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')) || (strncmp(t, "struct ", 7) == 0)) || (strncmp(t, "union ", 6) == 0)))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a loop bound must be an integer (got '%s')", t), _self->mem->path);
         }
-        cls = frontend_parse_loop_count_class(t);
-        if (cls == 0) {
-            if (tool_diag_ct_type_warn(line, col, "loop", tool_sh_ct_scratch_fmt("count must be an integer (got '%s'); the value is converted to int", t), _self->mem->path) != 0) {
+        cls = ct_frontend_parse_loop_count_class(t);
+        if (cls == 0)         {
+            if (ct_tool_diag_ct_type_warn(line, col, "loop", ct_tool_sh_ct_scratch_fmt("count must be an integer (got '%s'); the value is converted to int", t), _self->mem->path) != 0)             {
                 return (-1);
             }
         }
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "i", "int") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "i", "int") != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->loop_depth > 0) {
-        if (tool_diag_ct_loop_warn(line, col, "loop shadows the outer 'i'; use a native for to name the inner counter", _self->mem->path) != 0) {
+    if (_self->loop_depth > 0)     {
+        if (ct_tool_diag_ct_loop_warn(line, col, "loop shadows the outer 'i'; use a native for to name the inner counter", _self->mem->path) != 0)         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
     }
     _self->loop_depth = (_self->loop_depth + 1);
-    if (frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0) {
+    if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
         _self->loop_depth = (_self->loop_depth - 1);
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
-    frontend_parse_jump_pop(_self, 1);
+    ct_frontend_parse_jump_pop(_self, 1);
     _self->loop_depth = (_self->loop_depth - 1);
-    if (body < 0) {
+    if (body < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -467,7 +467,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:684 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
     int c;
@@ -492,196 +492,196 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self)
     line = _self->lex->tokline;
     col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
     s = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_FOREACH);
-    if (s < 0) {
+    if (s < 0)     {
         return (-1);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach needs a collection expression", _self->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach needs a collection expression", _self->mem->path);
     }
     _self->ex->assign_ok = 1;
     c = _self->ex->__frontend_parse_exprops_vptr->parse_expr(_self->ex);
     _self->ex->assign_ok = 0;
-    if (c < 0) {
+    if (c < 0)     {
         return (-1);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach takes exactly one collection", _self->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach takes exactly one collection", _self->mem->path);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
-        return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach body must be a block", _self->mem->path);
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+        return ct_tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "foreach body must be a block", _self->mem->path);
     }
-    if (_self->arena->nodes[c].kind != N_VAR) {
-        return tool_diag_ct_sem_error(line, col, "foreach needs a plain array variable", _self->mem->path);
+    if (_self->arena->nodes[c].kind != N_VAR)     {
+        return ct_tool_diag_ct_sem_error(line, col, "foreach needs a plain array variable", _self->mem->path);
     }
-    vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[c].text2);
-    if (vi < 0) {
-        return tool_diag_ct_sem_error(line, col, "foreach needs a declared array", _self->mem->path);
+    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[c].text2);
+    if (vi < 0)     {
+        return ct_tool_diag_ct_sem_error(line, col, "foreach needs a declared array", _self->mem->path);
     }
     aux = 0;
-    iname = frontend_sym_sym_scope_var_at(_self->sym, vi)->type;
-    if (strncmp(iname, "struct ", 7) == 0) {
+    iname = ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->type;
+    if (strncmp(iname, "struct ", 7) == 0)     {
         iname += 7;
     }
-    if (frontend_sym_sym_scope_var_at(_self->sym, vi)->is_slice) {
+    if (ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_slice)     {
         aux = 3;
-        elem = frontend_sym_sym_scope_var_at(_self->sym, vi)->slice_elem;
+        elem = ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->slice_elem;
     }
-    inst = frontend_sym_ct_inst_find(iname);
-    if (inst >= 0) {
-        struct frontend_sym_StructInst * ins = frontend_sym_ct_insts((&nargs));
-        if (strcmp(ins[inst].tmpl, "Vec") == 0) {
+    inst = ct_frontend_sym_ct_inst_find(iname);
+    if (inst >= 0)     {
+        struct frontend_sym_StructInst * ins = ct_frontend_sym_ct_insts((&nargs));
+        if (strcmp(ins[inst].tmpl, "Vec") == 0)         {
             aux = 1;
             elem = ins[inst].ctype[0];
         }
-        else {
-            if (strcmp(ins[inst].tmpl, "Map") == 0) {
+        else         {
+            if (strcmp(ins[inst].tmpl, "Map") == 0)             {
                 aux = 2;
             }
         }
     }
-    if (((aux == 1) || (aux == 2))) {
+    if (((aux == 1) || (aux == 2)))     {
         int kk;
-{
-            struct frontend_sym_StructInst * ins = frontend_sym_ct_insts((&nargs));
-            for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++) {
+        {
+            struct frontend_sym_StructInst * ins = ct_frontend_sym_ct_insts((&nargs));
+            for (kk = 0; kk < ((aux == 1) ? 1 : 2); kk++)             {
                 const char * tag = ins[inst].ctype[kk];
                 int mt = (-1);
-                if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0))) {
+                if (((strncmp(tag, "struct ", 7) == 0) && (strchr(tag, '*') == 0)))                 {
                     tag += 7;
-                    mt = frontend_sym_ct_inst_find(tag);
+                    mt = ct_frontend_sym_ct_inst_find(tag);
                 }
-                if (((mt >= 0) && (strcmp(frontend_sym_ct_insts((&nd))[mt].tmpl, "MapEntry") == 0))) {
-                    return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), _self->mem->path);
+                if (((mt >= 0) && (strcmp(ct_frontend_sym_ct_insts((&nd))[mt].tmpl, "MapEntry") == 0)))                 {
+                    return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach cannot iterate a container of '%s' (interface, vptr-bearing or container element)", ins[inst].ctype[kk]), _self->mem->path);
                 }
             }
-            if (aux == 2) {
-                if (_self->ex->__frontend_parse_exprinstantiate_vptr->inst_make(_self->ex, "MapEntry", 2, ins[inst].carg, ins[inst].ctype, (&enc), 0, 0, 0) != 0) {
+            if (aux == 2)             {
+                if (_self->ex->__frontend_parse_exprinstantiate_vptr->inst_make(_self->ex, "MapEntry", 2, ins[inst].carg, ins[inst].ctype, (&enc), 0, 0, 0) != 0)                 {
                     return (-1);
                 }
-                elem = runtime_text_ct_internf("struct %s", enc);
-                if ((!elem)) {
+                elem = ct_runtime_text_ct_internf("struct %s", enc);
+                if ((!elem))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
         }
     }
-    if (aux == 0) {
-        if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->is_param || frontend_sym_sym_scope_var_at(_self->sym, vi)->is_fnparam)) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach cannot iterate the array parameter '%s' (its length is lost)", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+    if (aux == 0)     {
+        if ((ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_param || ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_fnparam))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach cannot iterate the array parameter '%s' (its length is lost)", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
-        if ((!frontend_sym_sym_scope_var_at(_self->sym, vi)->dims[0])) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach needs an array or a Vec/Map; '%s' is not iterable", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if ((!ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims[0]))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach needs an array or a Vec/Map; '%s' is not iterable", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
-        elem = frontend_sym_sym_scope_var_at(_self->sym, vi)->type;
-        if (((frontend_sym_sym_scope_var_at(_self->sym, vi)->dims[0] != '[') || strchr(elem, '('))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach cannot iterate '%s'; its declarator is not a plain array", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        elem = ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->type;
+        if (((ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims[0] != '[') || strchr(elem, '(')))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach cannot iterate '%s'; its declarator is not a plain array", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
         nd = 0;
-        for (p = frontend_sym_sym_scope_var_at(_self->sym, vi)->dims; (*p); p++) {
-            if ((*p) == '[') {
+        for (p = ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims; (*p); p++)         {
+            if ((*p) == '[')             {
                 nd++;
             }
         }
-        if (nd > 1) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if (nd > 1)         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
-        if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global && strstr(frontend_sym_sym_scope_var_at(_self->sym, vi)->dims, "[]"))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach needs an array with a known length ('%s')", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if ((ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global && strstr(ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->dims, "[]")))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach needs an array with a known length ('%s')", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
         bare = 1;
-        for (q = elem; (*q); q++) {
-            if ((!((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))) {
+        for (q = elem; (*q); q++)         {
+            if ((!((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))))             {
                 bare = 0;
             }
         }
-        if (((bare && (_self->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->sym, elem, (&ex)) == 0)) && strchr(ex, '['))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if (((bare && (_self->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->sym, elem, (&ex)) == 0)) && strchr(ex, '[')))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach does not support multidimensional arrays ('%s')", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
-        if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, elem, (&tr), (&ip)) && (!ip))) {
-            return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("foreach cannot copy interface values ('%s')", frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
+        if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, elem, (&tr), (&ip)) && (!ip)))         {
+            return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("foreach cannot copy interface values ('%s')", ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->name), _self->mem->path);
         }
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->push_scope(_self->sup) != 0)     {
         return (-1);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "item", elem) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "item", elem) != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (aux != 0) {
-        int ivi = frontend_sym_sym_scope_find_var(_self->sym, "item");
-        if (ivi >= 0) {
-            frontend_sym_sym_scope_var_at(_self->sym, ivi)->cview = 1;
+    if (aux != 0)     {
+        int ivi = ct_frontend_sym_sym_scope_find_var(_self->sym, "item");
+        if (ivi >= 0)         {
+            ct_frontend_sym_sym_scope_var_at(_self->sym, ivi)->cview = 1;
         }
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "i", "int") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->declare_var(_self->sup, "i", "int") != 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if (_self->foreach_depth > 0) {
-        if (tool_diag_ct_loop_warn(line, col, "foreach shadows the outer 'item'; use a native for to name the binding", _self->mem->path) != 0) {
+    if (_self->foreach_depth > 0)     {
+        if (ct_tool_diag_ct_loop_warn(line, col, "foreach shadows the outer 'item'; use a native for to name the binding", _self->mem->path) != 0)         {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
     }
     _self->foreach_depth = (_self->foreach_depth + 1);
-    if (frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0) {
+    if (ct_frontend_parse_jump_push(_self, _self->mem->nowner, _self->mem->nowner) != 0)     {
         _self->foreach_depth = (_self->foreach_depth - 1);
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    frontend_parse_expr_iter_push(_self->ex, _self->arena->nodes[c].text2);
+    ct_frontend_parse_expr_iter_push(_self->ex, _self->arena->nodes[c].text2);
     body = _self->__frontend_parse_stmtops_vptr->parse_block(_self);
-    frontend_parse_expr_iter_pop(_self->ex);
-    frontend_parse_jump_pop(_self, 1);
+    ct_frontend_parse_expr_iter_pop(_self->ex);
+    ct_frontend_parse_jump_pop(_self, 1);
     _self->foreach_depth = (_self->foreach_depth - 1);
-    if (body < 0) {
+    if (body < 0)     {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    for (nd = body; nd < _self->arena->nnode; nd++) {
+    for (nd = body; nd < _self->arena->nnode; nd++)     {
         int k0 = _self->arena->nodes[nd].kind;
-        if (((k0 == N_DECL) && ((strcmp(_self->arena->nodes[nd].text2, "item") == 0) || (strcmp(_self->arena->nodes[nd].text2, "i") == 0)))) {
-            msg = tool_sh_ct_scratch_fmt("cannot redeclare the foreach binding '%s'", _self->arena->nodes[nd].text2);
+        if (((k0 == N_DECL) && ((strcmp(_self->arena->nodes[nd].text2, "item") == 0) || (strcmp(_self->arena->nodes[nd].text2, "i") == 0))))         {
+            msg = ct_tool_sh_ct_scratch_fmt("cannot redeclare the foreach binding '%s'", _self->arena->nodes[nd].text2);
         }
-        else {
-            if ((((aux == 2) && (k0 == N_VAR)) && (strcmp(_self->arena->nodes[nd].text2, "i") == 0))) {
+        else         {
+            if ((((aux == 2) && (k0 == N_VAR)) && (strcmp(_self->arena->nodes[nd].text2, "i") == 0)))             {
                 msg = "'i' has no meaning in a Map foreach; use item.key / item.value";
             }
-            else {
-                if ((((((aux != 2) && ((((k0 == N_ASSIGN) || (k0 == N_POST)) || (k0 == N_PRE)) || (k0 == N_ADDR))) && (_self->arena->nodes[nd].a >= 0)) && (_self->arena->nodes[_self->arena->nodes[nd].a].kind == N_VAR)) && (strcmp(_self->arena->nodes[_self->arena->nodes[nd].a].text2, "i") == 0))) {
+            else             {
+                if ((((((aux != 2) && ((((k0 == N_ASSIGN) || (k0 == N_POST)) || (k0 == N_PRE)) || (k0 == N_ADDR))) && (_self->arena->nodes[nd].a >= 0)) && (_self->arena->nodes[_self->arena->nodes[nd].a].kind == N_VAR)) && (strcmp(_self->arena->nodes[_self->arena->nodes[nd].a].text2, "i") == 0)))                 {
                     msg = "the foreach index 'i' is read-only";
                 }
-                else {
+                else                 {
                     continue;
                 }
             }
         }
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
-        return tool_diag_ct_sem_error(_self->arena->nodes[nd].line, 1, msg, _self->mem->path);
+        return ct_tool_diag_ct_sem_error(_self->arena->nodes[nd].line, 1, msg, _self->mem->path);
     }
     _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
     _self->arena->nodes[s].text = elem;
-    if ((!_self->arena->nodes[s].text)) {
+    if ((!_self->arena->nodes[s].text))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->arena->nodes[s].aux = aux;
-    if (aux == 3) {
-        _self->arena->nodes[s].text2 = runtime_text_ct_intern(frontend_sym_sym_scope_var_at(_self->sym, vi)->cname);
-        if ((!_self->arena->nodes[s].text2)) {
+    if (aux == 3)     {
+        _self->arena->nodes[s].text2 = ct_runtime_text_ct_intern(ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->cname);
+        if ((!_self->arena->nodes[s].text2))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
-    else {
-        _self->arena->nodes[s].text2 = runtime_text_ct_intern((aux ? iname : ""));
-        if ((!_self->arena->nodes[s].text2)) {
+    else     {
+        _self->arena->nodes[s].text2 = ct_runtime_text_ct_intern((aux ? iname : ""));
+        if ((!_self->arena->nodes[s].text2))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
@@ -691,7 +691,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self)
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:738 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int sp;
     int sbol;
@@ -724,26 +724,26 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *se
     ssuf_ptr = _self->lex->toksuffix.ptr;
     ssuf_len = _self->lex->toksuffix.len;
     r = 0;
-    while (_self->lex->tok != T_EOF) {
-        if (_self->lex->tok == T_PUNCT) {
-            if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
+    while (_self->lex->tok != T_EOF)     {
+        if (_self->lex->tok == T_PUNCT)         {
+            if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))             {
                 depth++;
             }
-            else {
-                if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "]")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}"))) {
-                    if (depth > 0) {
+            else             {
+                if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "]")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))                 {
+                    if (depth > 0)                     {
                         depth--;
                     }
                 }
-                else {
-                    if (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..")) {
-                        if (depth == 0) {
+                else                 {
+                    if (_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".."))                     {
+                        if (depth == 0)                         {
                             r = 1;
                             break;
                         }
                     }
-                    else {
-                        if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ";")) && (depth == 0))) {
+                    else                     {
+                        if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ";")) && (depth == 0)))                         {
                             break;
                         }
                     }
@@ -770,7 +770,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *se
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:834 */
-static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void *self, int n, const char * type) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     long start;
     long stop;
@@ -789,49 +789,49 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void *se
     line = _self->lex->tokline;
     col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
     is_vec = 0;
-    if ((!_self->arena->nodes[n].text3[0])) {
-        is_vec = frontend_parse_range_vec_target_text(type, (&elemtype), (&iname));
-        if ((!is_vec)) {
-            return tool_diag_ct_sem_error(line, col, "a range initializer declares an array", _self->mem->path);
+    if ((!_self->arena->nodes[n].text3[0]))     {
+        is_vec = ct_frontend_parse_range_vec_target_text(type, (&elemtype), (&iname));
+        if ((!is_vec))         {
+            return ct_tool_diag_ct_sem_error(line, col, "a range initializer declares an array", _self->mem->path);
         }
     }
-    if (frontend_parse_range_bound(_self, (&start)) != 0) {
+    if (ct_frontend_parse_range_bound(_self, (&start)) != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..")))) {
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".."))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unexpected token");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (frontend_parse_range_bound(_self, (&stop)) != 0) {
+    if (ct_frontend_parse_range_bound(_self, (&stop)) != 0)     {
         return (-1);
     }
-    if (stop <= start) {
-        return tool_diag_ct_sem_error(line, col, "an empty range has no elements", _self->mem->path);
+    if (stop <= start)     {
+        return ct_tool_diag_ct_sem_error(line, col, "an empty range has no elements", _self->mem->path);
     }
     cnt = ((unsigned long)(stop) - (unsigned long)(start));
-    if (cnt > 1024) {
-        return tool_diag_ct_sem_error(line, col, "too many range elements (limit 1024)", _self->mem->path);
+    if (cnt > 1024)     {
+        return ct_tool_diag_ct_sem_error(line, col, "too many range elements (limit 1024)", _self->mem->path);
     }
-    if ((((!is_vec) && frontend_parse_range_dim_value(_self->arena->nodes[n].text3, (&dim))) && (dim != (long)(cnt)))) {
-        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("the array size '%ld' does not match the range (%ld elements)", dim, (long)(cnt)), _self->mem->path);
+    if ((((!is_vec) && ct_frontend_parse_range_dim_value(_self->arena->nodes[n].text3, (&dim))) && (dim != (long)(cnt))))     {
+        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("the array size '%ld' does not match the range (%ld elements)", dim, (long)(cnt)), _self->mem->path);
     }
-    if (frontend_parse_range_element_bad_text(_self, (is_vec ? elemtype : type), (is_vec ? "" : _self->arena->nodes[n].text3), (&why))) {
-        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), _self->mem->path);
+    if (ct_frontend_parse_range_element_bad_text(_self, (is_vec ? elemtype : type), (is_vec ? "" : _self->arena->nodes[n].text3), (&why)))     {
+        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a range initializer cannot initialize '%s' elements", why), _self->mem->path);
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))) {
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(")))     {
         close = ")";
     }
-    else {
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
+    else     {
+        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))         {
             close = "}";
         }
-        else {
+        else         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '(' or '{' after the range bound");
         }
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     save_dollar = _self->ex->dollar_ok;
-{
+    {
         int save_range = _self->ex->range_ctx;
         _self->ex->dollar_ok = 1;
         _self->ex->range_ctx = 1;
@@ -839,62 +839,62 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void *se
         _self->ex->range_ctx = save_range;
     }
     _self->ex->dollar_ok = save_dollar;
-    if (elem < 0) {
+    if (elem < 0)     {
         return (-1);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, close) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, close) != 0)     {
         return (-1);
     }
     e = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_INIT_RANGE);
-    if (e < 0) {
+    if (e < 0)     {
         return (-1);
     }
     _self->arena->nodes[e].a = elem;
     _self->arena->nodes[e].num = start;
     _self->arena->nodes[e].aux = (int)(cnt);
     _self->arena->nodes[e].line = line;
-    if (is_vec) {
-        _self->arena->nodes[e].text = runtime_text_ct_intern(elemtype);
-        if ((!_self->arena->nodes[e].text)) {
+    if (is_vec)     {
+        _self->arena->nodes[e].text = ct_runtime_text_ct_intern(elemtype);
+        if ((!_self->arena->nodes[e].text))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        _self->arena->nodes[e].text2 = runtime_text_ct_intern(iname);
-        if ((!_self->arena->nodes[e].text2)) {
+        _self->arena->nodes[e].text2 = ct_runtime_text_ct_intern(iname);
+        if ((!_self->arena->nodes[e].text2))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
     return e;
 }
 
-const struct frontend_parse_StmtLoop_vtbl frontend_parse_Stmt_frontend_parse_StmtLoop_vtable = {
-    .loop_ahead = frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead,
-    .foreach_ahead = frontend_parse_Stmt_frontend_parse_StmtLoop_foreach_ahead,
-    .parse_loop = frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop,
-    .parse_foreach = frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach,
-    .range_init_ahead = frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead,
-    .parse_range_init = frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init
+const struct frontend_parse_StmtLoop_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable = {
+    .loop_ahead = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead,
+    .foreach_ahead = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_foreach_ahead,
+    .parse_loop = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop,
+    .parse_foreach = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach,
+    .range_init_ahead = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead,
+    .parse_range_init = ct_frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:115 */
-int frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int cont) {
-    if (((self->nbreak >= 256) || ((cont >= 0) && (self->ncont >= 256)))) {
+int ct_frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int cont) {
+    if (((self->nbreak >= 256) || ((cont >= 0) && (self->ncont >= 256))))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "loops are nested too deeply");
     }
     self->break_base[self->nbreak] = brk;
     self->break_is_switch[self->nbreak] = (cont < 0);
     self->defer_break_base[self->nbreak] = self->ndefer_blocks;
     self->nbreak = (self->nbreak + 1);
-    if (cont < 0) {
+    if (cont < 0)     {
         return 0;
     }
     self->cont_base[self->ncont] = cont;
@@ -903,16 +903,16 @@ int frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int con
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:130 */
-void frontend_parse_jump_pop(struct frontend_parse_Stmt * self, int with_cont) {
-    if (self->nbreak > 0) {
+void ct_frontend_parse_jump_pop(struct frontend_parse_Stmt * self, int with_cont) {
+    if (self->nbreak > 0)     {
         self->nbreak = (self->nbreak - 1);
     }
-    if ((with_cont && (self->ncont > 0))) {
+    if ((with_cont && (self->ncont > 0)))     {
         self->ncont = (self->ncont - 1);
     }
 }
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:136 */
-int frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out) {
+int ct_frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out) {
     const char * spell;
     int neg = 0;
     int rc;
@@ -921,72 +921,72 @@ int frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out) {
     long v = 0;
     line = self->lex->tokline;
     col = ((self->lex->tokstart - self->lex->lstart) + 1);
-    if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "-"))) {
+    if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "-")))     {
         neg = 1;
         self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
         line = self->lex->tokline;
         col = ((self->lex->tokstart - self->lex->lstart) + 1);
     }
-    if ((((!neg) && (self->lex->tok == T_PUNCT)) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "("))) {
-        return tool_diag_ct_sem_error(line, col, "a range initializer needs both bounds", self->mem->path);
+    if ((((!neg) && (self->lex->tok == T_PUNCT)) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "(")))     {
+        return ct_tool_diag_ct_sem_error(line, col, "a range initializer needs both bounds", self->mem->path);
     }
-    rc = frontend_parse_range_bound_value_text(self->lex, (&v), (&spell));
-    if (rc == 2) {
-        return tool_diag_ct_sem_error(line, col, "a range bound is out of range", self->mem->path);
+    rc = ct_frontend_parse_range_bound_value_text(self->lex, (&v), (&spell));
+    if (rc == 2)     {
+        return ct_tool_diag_ct_sem_error(line, col, "a range bound is out of range", self->mem->path);
     }
-    if (rc == 1) {
-        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a range bound must be an integer literal (got '%s')", spell), self->mem->path);
+    if (rc == 1)     {
+        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a range bound must be an integer literal (got '%s')", spell), self->mem->path);
     }
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     (*out) = (neg ? (-v) : v);
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:170 */
-int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt * self, const char * type, const char * dims, const char * * why) {
+int ct_frontend_parse_range_element_bad_text(struct frontend_parse_Stmt * self, const char * type, const char * dims, const char * * why) {
     const char * tr;
     const char * first;
     int ip = 0;
     size_t n;
-    if (why) {
+    if (why)     {
         (*why) = "";
     }
     first = strchr(dims, '[');
-    if ((first && strchr((first + 1), '['))) {
-        if (why) {
-            (*why) = tool_sh_ct_scratch_fmt("%s%s", frontend_parse_range_element_spelling_text(type), (first + 1));
+    if ((first && strchr((first + 1), '[')))     {
+        if (why)         {
+            (*why) = ct_tool_sh_ct_scratch_fmt("%s%s", ct_frontend_parse_range_element_spelling_text(type), (first + 1));
         }
         return 1;
     }
-    if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, type, (&tr), (&ip)) && (!ip))) {
-        if (why) {
-            (*why) = frontend_parse_range_element_spelling_text(type);
+    if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, type, (&tr), (&ip)) && (!ip)))     {
+        if (why)         {
+            (*why) = ct_frontend_parse_range_element_spelling_text(type);
         }
         return 1;
     }
     n = strlen(type);
-    while (((n > 0) && ((type[(n - 1)] == ' ') || (type[(n - 1)] == '\t')))) {
+    while (((n > 0) && ((type[(n - 1)] == ' ') || (type[(n - 1)] == '\t'))))     {
         n--;
     }
-    if (((n > 0) && (type[(n - 1)] == '*'))) {
+    if (((n > 0) && (type[(n - 1)] == '*')))     {
         return 0;
     }
-    if ((strstr(type, "struct ") || strstr(type, "union "))) {
-        if (why) {
-            (*why) = frontend_parse_range_element_spelling_text(type);
+    if ((strstr(type, "struct ") || strstr(type, "union ")))     {
+        if (why)         {
+            (*why) = ct_frontend_parse_range_element_spelling_text(type);
         }
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:198 */
-int frontend_parse_range_element_bad(struct frontend_parse_Stmt * self, const char * type, const char * dims, char * why, int cap) {
+int ct_frontend_parse_range_element_bad(struct frontend_parse_Stmt * self, const char * type, const char * dims, char * why, int cap) {
     const char * w = "";
-    int r = frontend_parse_range_element_bad_text(self, type, dims, (&w));
+    int r = ct_frontend_parse_range_element_bad_text(self, type, dims, (&w));
     snprintf(why, (size_t)(cap), "%s", w);
     return r;
 }
 /* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:206 */
-int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const char * kw) {
+int ct_frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const char * kw) {
     int sp;
     int sbol;
     int stok;
@@ -998,10 +998,10 @@ int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const char 
     long snum;
     const char * stext_ptr;
     int stext_len;
-    if (self->lex->tok != T_ID) {
+    if (self->lex->tok != T_ID)     {
         return 0;
     }
-    if ((!self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, kw))) {
+    if ((!self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, kw)))     {
         return 0;
     }
     sp = self->lex->pos;
@@ -1016,7 +1016,7 @@ int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const char 
     stext_len = self->lex->tokstr.len;
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     r = 0;
-    if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "("))) {
+    if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "(")))     {
         r = 1;
     }
     self->lex->pos = sp;

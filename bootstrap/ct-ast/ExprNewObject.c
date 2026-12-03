@@ -233,12 +233,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprNew_vtbl frontend_parse_Expr_frontend_parse_ExprNew_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprNew_vtbl ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:106 */
-static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, int line, int col, int * out) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, int line, int col, int * out) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * ty = "";
     const char * p;
@@ -249,63 +249,63 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *sel
     int mn;
     int in_layer;
     (void)(arrow);
-    if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, recv, (&ty)) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, recv, (&ty)) != 0)     {
         return 0;
     }
     p = ty;
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
     bl = strlen(p);
-    while (((bl > 0) && ((p[(bl - 1)] == ' ') || (p[(bl - 1)] == '\t')))) {
+    while (((bl > 0) && ((p[(bl - 1)] == ' ') || (p[(bl - 1)] == '\t'))))     {
         bl--;
     }
     stars = 0;
-    while (((bl > 0) && (p[(bl - 1)] == '*'))) {
+    while (((bl > 0) && (p[(bl - 1)] == '*')))     {
         stars++;
         bl--;
-        while (((bl > 0) && ((p[(bl - 1)] == ' ') || (p[(bl - 1)] == '\t')))) {
+        while (((bl > 0) && ((p[(bl - 1)] == ' ') || (p[(bl - 1)] == '\t'))))         {
             bl--;
         }
     }
-    trimmed = runtime_text_ct_intern_len(p, (int)(bl));
-    if ((!trimmed)) {
+    trimmed = ct_runtime_text_ct_intern_len(p, (int)(bl));
+    if ((!trimmed))     {
         return 0;
     }
     p = trimmed;
-    if (((strncmp(p, "struct Box_", 11) != 0) || (strchr(p, '<') != 0))) {
+    if (((strncmp(p, "struct Box_", 11) != 0) || (strchr(p, '<') != 0)))     {
         return 0;
     }
-    if ((!frontend_parse_expr_is_builtin_Box_type(p))) {
+    if ((!ct_frontend_parse_expr_is_builtin_Box_type(p)))     {
         return 0;
     }
     in_layer = _self->sup->mem->__backend_mem_memoryops_vptr->in_layer_file(_self->sup->mem, "Vec.h.ct");
-    if (((strcmp(fname, "h") == 0) || (strcmp(fname, "ptr") == 0))) {
-        if (in_layer) {
+    if (((strcmp(fname, "h") == 0) || (strcmp(fname, "ptr") == 0)))     {
+        if (in_layer)         {
             return 0;
         }
-        return tool_diag_ct_sem_error(line, col, "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()", _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(line, col, "'.h' / '.ptr' are raw implementation fields; use the Box's methods or at()", _self->sup->mem->path);
     }
     pn = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, ((stars > 0) ? N_ARROW : N_MEMBER));
-    if (pn < 0) {
+    if (pn < 0)     {
         return (-1);
     }
     _self->arena->nodes[pn].a = recv;
-    _self->arena->nodes[pn].text2 = runtime_text_ct_internf("ptr");
-    if ((!_self->arena->nodes[pn].text2)) {
+    _self->arena->nodes[pn].text2 = ct_runtime_text_ct_internf("ptr");
+    if ((!_self->arena->nodes[pn].text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->arena->nodes[pn].text = trimmed;
-    if ((!_self->arena->nodes[pn].text)) {
+    if ((!_self->arena->nodes[pn].text))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     mn = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_ARROW);
-    if (mn < 0) {
+    if (mn < 0)     {
         return (-1);
     }
     _self->arena->nodes[mn].a = pn;
-    _self->arena->nodes[mn].text2 = runtime_text_ct_intern(fname);
-    if ((!_self->arena->nodes[mn].text2)) {
+    _self->arena->nodes[mn].text2 = ct_runtime_text_ct_intern(fname);
+    if ((!_self->arena->nodes[mn].text2))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->arena->nodes[mn].line = line;
@@ -315,7 +315,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *sel
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:165 */
-static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int save_tok;
     int save_line;
@@ -329,7 +329,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     const char * save_text_ptr;
     int save_text_len;
     (void)(_self);
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "new")))) {
+    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "new"))))     {
         return 0;
     }
     save_tok = _self->lex->tok;
@@ -344,36 +344,36 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     save_text_len = _self->lex->tokstr.len;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     res = 0;
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))     {
         res = 1;
     }
-    else {
-        if (_self->lex->tok != T_ID) {
+    else     {
+        if (_self->lex->tok != T_ID)         {
             res = 0;
         }
-        else {
-            if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "struct") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "union")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum"))) {
+        else         {
+            if (((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "struct") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "union")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum")))             {
                 res = 1;
             }
-            else {
-                if (_self->__frontend_parse_exprtypeparse_vptr->is_type_word(_self, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex))) {
+            else             {
+                if (_self->__frontend_parse_exprtypeparse_vptr->is_type_word(_self, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)))                 {
                     res = 1;
                 }
-                else {
-                    if ((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "Box") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "box"))) {
+                else                 {
+                    if ((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "Box") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "box")))                     {
                         res = 1;
                     }
-                    else {
-                        if (frontend_sym_ct_tmpl_find(_self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex), _self->cur_unit) >= 0) {
+                    else                     {
+                        if (ct_frontend_sym_ct_tmpl_find(_self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex), _self->cur_unit) >= 0)                         {
                             res = 1;
                         }
-                        else {
-                            if (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
+                        else                         {
+                            if (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0)                             {
                                 res = 1;
                             }
-                            else {
-                                const char * rn = frontend_sym_sym_type_resolve_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
-                                if ((rn && (frontend_sym_sym_type_find(_self->sym, rn) >= 0))) {
+                            else                             {
+                                const char * rn = ct_frontend_sym_sym_type_resolve_text(_self->sym, ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
+                                if ((rn && (ct_frontend_sym_sym_type_find(_self->sym, rn) >= 0)))                                 {
                                     res = 1;
                                 }
                             }
@@ -397,7 +397,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:291 */
-static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * tbuf;
     const char * base;
@@ -412,91 +412,91 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self)
     int si;
     nline = _self->lex->tokline;
     ncol = ((_self->lex->tokstart - _self->lex->lstart) + 1);
-    if (_self->static_init) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body", _self->sup->mem->path);
+    if (_self->static_init)     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' cannot initialize a static object; it allocates at run time, so assign it in the function body", _self->sup->mem->path);
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'", _self->sup->mem->path);
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' needs a named struct type before its initializer, as in 'new Point { 1, 2 }'", _self->sup->mem->path);
     }
-    if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0) {
+    if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&tbuf)) != 0)     {
         return (-1);
     }
-    if (strncmp(tbuf, "struct ", 7) != 0) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed", _self->sup->mem->path);
+    if (strncmp(tbuf, "struct ", 7) != 0)     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named struct type; scalars, pointers, arrays, unions, enums and built-in handles are not boxed", _self->sup->mem->path);
     }
     base = (tbuf + 7);
-    if (((strchr(base, '*') || strchr(base, '[')) || strchr(base, '<'))) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed", _self->sup->mem->path);
+    if (((strchr(base, '*') || strchr(base, '[')) || strchr(base, '<')))     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed", _self->sup->mem->path);
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
-    if (si < 0) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named struct type declared in this program", _self->sup->mem->path);
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
+    if (si < 0)     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named struct type declared in this program", _self->sup->mem->path);
     }
-    if ((frontend_sym_sym_adt_struct_at(_self->sym, si)->is_template || frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst)) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value", _self->sup->mem->path);
+    if ((ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->is_template || ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst))     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value", _self->sup->mem->path);
     }
-    if ((((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "MapEntry_", 9) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || (strncmp(base, "U16String", 9) == 0)) || (strncmp(base, "U16Str", 6) == 0))) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new' does not box built-in handles, containers or borrowed views", _self->sup->mem->path);
+    if ((((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "MapEntry_", 9) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || (strncmp(base, "U16String", 9) == 0)) || (strncmp(base, "U16Str", 6) == 0)))     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new' does not box built-in handles, containers or borrowed views", _self->sup->mem->path);
     }
-    if (((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0))) {
-        return tool_diag_ct_sem_error(nline, ncol, "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", _self->sup->mem->path);
+    if (((strcmp(base, "String") == 0) || (strcmp(base, "Str") == 0)))     {
+        return ct_tool_diag_ct_sem_error(nline, ncol, "'new String' / 'new Str' is not supported; use the literal, 'to_string()' or 'as_str()'", _self->sup->mem->path);
     }
-    if (frontend_sym_ct_tmpl_find("Box", _self->cur_unit) < 0) {
+    if (ct_frontend_sym_ct_tmpl_find("Box", _self->cur_unit) < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the built-in `Box` layer is missing (set CT_CORE_DIR, or the legacy CT_STD_DIR)");
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
-        const char * nmsg = runtime_text_ct_internf("'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
-        if ((!nmsg)) {
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
+        const char * nmsg = ct_runtime_text_ct_internf("'new %s' needs a brace initializer; only 'new T { ... }' is supported", base);
+        if ((!nmsg))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        return tool_diag_ct_sem_error(nline, ncol, nmsg, _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(nline, ncol, nmsg, _self->sup->mem->path);
     }
-{
+    {
         int bl = _self->lex->tokline;
         int bc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
-        if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0) {
+        if (_self->sup->__frontend_parse_supportops_vptr->init_raw(_self->sup, (&raw)) != 0)         {
             return (-1);
         }
-        if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw)) {
-            return tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", _self->sup->mem->path);
+        if (_self->sup->__frontend_parse_supportops_vptr->raw_method_call(_self->sup, raw))         {
+            return ct_tool_diag_ct_sem_error(bl, bc, "an aggregate initializer with a method call is not supported yet in `new`; build the value in an automatic local first", _self->sup->mem->path);
         }
-        if (_self->__frontend_parse_exprtypes_vptr->chk_brace_init(_self, tbuf, raw, bl, bc) != 0) {
+        if (_self->__frontend_parse_exprtypes_vptr->chk_brace_init(_self, tbuf, raw, bl, bc) != 0)         {
             return (-1);
         }
     }
     fixed = (char *)(0);
     fixedcap = 0;
-    if (_self->sup->__frontend_parse_supportops_vptr->rewrite_init_text(_self->sup, tbuf, raw, (&fixed), (&fixedcap)) != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->rewrite_init_text(_self->sup, tbuf, raw, (&fixed), (&fixedcap)) != 0)     {
         free(fixed);
         return (-1);
     }
-{
+    {
         char * aa[1];
         char * cc[1];
         aa[0] = (char *)(tbuf);
         cc[0] = (char *)(tbuf);
-        if (_self->__frontend_parse_exprinstantiate_vptr->inst_make(_self, "Box", 1, aa, cc, (&enc), 0, nline, ncol) != 0) {
+        if (_self->__frontend_parse_exprinstantiate_vptr->inst_make(_self, "Box", 1, aa, cc, (&enc), 0, nline, ncol) != 0)         {
             free(fixed);
             return (-1);
         }
     }
-{
+    {
         int n;
         int r;
         n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_NEWOBJ);
-        if (n < 0) {
+        if (n < 0)         {
             free(fixed);
             return (-1);
         }
         r = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_RAW);
-        if (r < 0) {
+        if (r < 0)         {
             free(fixed);
             return (-1);
         }
         off = _self->arena->__runtime_arena_arenaops_vptr->str_begin(_self->arena);
-        for (k = 0; fixed[k]; k++) {
-            if (_self->arena->__runtime_arena_arenaops_vptr->str_put(_self->arena, fixed[k]) != 0) {
+        for (k = 0; fixed[k]; k++)         {
+            if (_self->arena->__runtime_arena_arenaops_vptr->str_put(_self->arena, fixed[k]) != 0)             {
                 free(fixed);
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "initializer is too long");
             }
@@ -508,8 +508,8 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self)
         _self->arena->nodes[n].a = r;
         _self->arena->nodes[n].text = tbuf;
         _self->arena->nodes[n].text2 = enc;
-        _self->arena->nodes[n].text3 = runtime_text_ct_internf("struct %s", enc);
-        if ((!_self->arena->nodes[n].text3)) {
+        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("struct %s", enc);
+        if ((!_self->arena->nodes[n].text3))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         _self->arena->nodes[n].line = nline;
@@ -518,18 +518,18 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self)
     }
 }
 
-const struct frontend_parse_ExprNew_vtbl frontend_parse_Expr_frontend_parse_ExprNew_vtable = {
-    .Box_member_deref = frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref,
-    .new_ahead = frontend_parse_Expr_frontend_parse_ExprNew_new_ahead,
-    .parse_new_expr = frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr
+const struct frontend_parse_ExprNew_vtbl ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable = {
+    .Box_member_deref = ct_frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref,
+    .new_ahead = ct_frontend_parse_Expr_frontend_parse_ExprNew_new_ahead,
+    .parse_new_expr = ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

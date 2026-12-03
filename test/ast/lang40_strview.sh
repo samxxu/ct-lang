@@ -341,10 +341,10 @@ printf 'Jerry\n' >"$work/variadic/expected.out"
 if build_run "variadic (named slot only)" "$work/variadic/expected.out" "$work/variadic" \
    && emit variadic "$work/variadic"; then
     c="$work/variadic-c/prog.c"
-    if grep -Fq 'log(String_as_str(&jerry), "Tail")' "$c"; then
+    if grep -Fq 'ct_log(ct_String_as_str(&jerry), "Tail")' "$c"; then
         ok "N5: the named Str slot is viewed and the variadic tail is untouched"
     else
-        bad "N5 variadic" "$(grep -n 'log(' "$c" | tail -2 | tr '\n' ' ')"
+        bad "N5 variadic" "$(grep -n 'ct_log(' "$c" | tail -2 | tr '\n' ' ')"
     fi
     if grep -Fq 'struct Str){ (char *)"Tail"' "$c"; then
         bad "N5 variadic tail" "the variadic tail literal was coerced to Str"

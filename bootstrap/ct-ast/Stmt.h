@@ -246,9 +246,9 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_StmtOps_vtbl frontend_parse_Stmt_frontend_parse_StmtOps_vtable;
+extern const struct frontend_parse_StmtOps_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtOps_vtable;
 
-void frontend_parse_ct_stmt_bind(void *, void *, void *, void *, void *, void *);
-struct frontend_parse_Stmt * frontend_parse_stmt_get(void);
+void ct_frontend_parse_ct_stmt_bind(void *, void *, void *, void *, void *, void *);
+struct frontend_parse_Stmt * ct_frontend_parse_stmt_get(void);
 
 #endif

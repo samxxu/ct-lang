@@ -227,10 +227,10 @@ struct tool_driver_Driver;
 struct runtime_text_Intern {
     int unused;
 };
-const char * runtime_text_ct_intern(const char *);
-const char * runtime_text_ct_intern_len(const char *, int);
-const char * runtime_text_ct_intern_join(const char *, const char *);
-const char * runtime_text_ct_internf(const char *, ...);
-void runtime_text_ct_intern_reset(void);
+const char * ct_runtime_text_ct_intern(const char *);
+const char * ct_runtime_text_ct_intern_len(const char *, int);
+const char * ct_runtime_text_ct_intern_join(const char *, const char *);
+const char * ct_runtime_text_ct_internf(const char *, ...);
+void ct_runtime_text_ct_intern_reset(void);
 
 #endif

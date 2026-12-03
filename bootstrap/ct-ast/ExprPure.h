@@ -232,16 +232,16 @@ struct tool_driver_Driver;
 struct frontend_parse_ExprPure {
     int unused;
 };
-int frontend_parse_arg_count(struct runtime_arena_Arena *, int);
-int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer *);
-int frontend_parse_is_range_index(struct runtime_arena_Arena *, int);
-int frontend_parse_closure_capture_index(struct frontend_sym_Closure *, const char *);
-void frontend_parse_bind_conv_key(const char *, char *, int);
-const char * frontend_parse_bind_conv_key_text(const char *);
-int frontend_parse_bind_conv_on(void);
-int frontend_parse_expr_is_builtin_Box_type(const char *);
-int frontend_parse_bplus_space(int);
-int frontend_parse_bplus_id(int);
-const char * frontend_parse_bplus_lit_type_text(const char *, int, int *);
+int ct_frontend_parse_arg_count(struct runtime_arena_Arena *, int);
+int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer *);
+int ct_frontend_parse_is_range_index(struct runtime_arena_Arena *, int);
+int ct_frontend_parse_closure_capture_index(struct frontend_sym_Closure *, const char *);
+void ct_frontend_parse_bind_conv_key(const char *, char *, int);
+const char * ct_frontend_parse_bind_conv_key_text(const char *);
+int ct_frontend_parse_bind_conv_on(void);
+int ct_frontend_parse_expr_is_builtin_Box_type(const char *);
+int ct_frontend_parse_bplus_space(int);
+int ct_frontend_parse_bplus_id(int);
+const char * ct_frontend_parse_bplus_lit_type_text(const char *, int, int *);
 
 #endif

@@ -251,339 +251,339 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static int tc_expr_adtctor(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_var(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_index(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_addr(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_mcall(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_call(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_box(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_newobj(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_num(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_fnum(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_str(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_cast(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_expr_sizeof(struct frontend_type_TypeCheck *, int, char *, int);
-static int tc_template_carrier(struct frontend_type_TypeCheck *, int);
-static int tc_format_value(struct frontend_type_TypeCheck *, int);
-static int tc_expr_into(struct frontend_type_TypeCheck *, int, char *, int);
-static int ctype_member(struct frontend_type_TypeCheck *, int, char *, int, int);
-static int tc_expr_match(struct frontend_type_TypeCheck *, int, char *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) int ct_tc_expr_adtctor(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_var(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_index(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_addr(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_mcall(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_call(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_member_or_arrow(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_box(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_newobj(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_num(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_fnum(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_str(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_cast(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_expr_sizeof(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_tc_template_carrier(struct frontend_type_TypeCheck *, int);
+static __attribute__((unused)) int ct_tc_format_value(struct frontend_type_TypeCheck *, int);
+static __attribute__((unused)) int ct_tc_expr_into(struct frontend_type_TypeCheck *, int, char *, int);
+static __attribute__((unused)) int ct_ctype_member(struct frontend_type_TypeCheck *, int, char *, int, int);
+static __attribute__((unused)) int ct_tc_expr_match(struct frontend_type_TypeCheck *, int, char *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:101 */
-int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap) {
+int ct_frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap) {
     const char * t;
-    if ((!frontend_type_tc_is_iface_type_text(self, type, (&t)))) {
+    if ((!ct_frontend_type_tc_is_iface_type_text(self, type, (&t))))     {
         return 0;
     }
-    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap) {
+    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap)     {
         return 0;
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:110 */
-int frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap, int * is_ptr) {
+int ct_frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap, int * is_ptr) {
     const char * t;
-    if ((!frontend_type_tc_iface_ref_type_text(self, type, (&t), is_ptr))) {
+    if ((!ct_frontend_type_tc_iface_ref_type_text(self, type, (&t), is_ptr)))     {
         return 0;
     }
-    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap) {
+    if (snprintf(tout, (size_t)(tcap), "%s", t) >= tcap)     {
         return 0;
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:120 */
-int frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout) {
+int ct_frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout) {
     const char * base;
     size_t n;
     (void)(self);
     (*tout) = "";
-    if ((!type)) {
+    if ((!type))     {
         return 0;
     }
     base = type;
-    if (strncmp(base, "struct ", 7) != 0) {
+    if (strncmp(base, "struct ", 7) != 0)     {
         return 0;
     }
     base += 7;
     n = strlen(base);
-    if (((n <= 6) || (strcmp(((base + n) - 6), "_iface") != 0))) {
+    if (((n <= 6) || (strcmp(((base + n) - 6), "_iface") != 0)))     {
         return 0;
     }
-    (*tout) = runtime_text_ct_intern_len(base, (int)((n - 6)));
+    (*tout) = ct_runtime_text_ct_intern_len(base, (int)((n - 6)));
     return ((*tout) ? 1 : 0);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:139 */
-int frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout, int * is_ptr) {
+int ct_frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout, int * is_ptr) {
     const char * b;
     size_t n;
     (void)(self);
     (*tout) = "";
     (*is_ptr) = 0;
-    if (((!type) || (!type[0]))) {
+    if (((!type) || (!type[0])))     {
         return 0;
     }
     b = type;
     n = strlen(b);
-    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*')))) {
-        if (b[(n - 1)] == '*') {
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*'))))     {
+        if (b[(n - 1)] == '*')         {
             (*is_ptr) = 1;
         }
         n--;
     }
-    while (((n > 0) && (b[(n - 1)] == ' '))) {
+    while (((n > 0) && (b[(n - 1)] == ' ')))     {
         n--;
     }
-    b = runtime_text_ct_intern_len(b, (int)(n));
-    if ((!b)) {
+    b = ct_runtime_text_ct_intern_len(b, (int)(n));
+    if ((!b))     {
         return 0;
     }
-    return frontend_type_tc_is_iface_type_text(self, b, tout);
+    return ct_frontend_type_tc_is_iface_type_text(self, b, tout);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:162 */
-int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck * self, const char * type, const char * * sout, int * is_ptr) {
+int ct_frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck * self, const char * type, const char * * sout, int * is_ptr) {
     const char * base;
     const char * b;
     size_t n;
     (void)(self);
     (*sout) = "";
     (*is_ptr) = 0;
-    if ((!type)) {
+    if ((!type))     {
         return 0;
     }
     b = type;
-    if (strncmp(b, "struct ", 7) == 0) {
+    if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    while ((*b) == ' ') {
+    while ((*b) == ' ')     {
         b++;
     }
     n = strlen(b);
-    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*')))) {
-        if (b[(n - 1)] == '*') {
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '*'))))     {
+        if (b[(n - 1)] == '*')         {
             (*is_ptr) = 1;
         }
         n--;
     }
-    while (((n > 0) && (b[(n - 1)] == ' '))) {
+    while (((n > 0) && (b[(n - 1)] == ' ')))     {
         n--;
     }
-    base = runtime_text_ct_intern_len(b, (int)(n));
-    if ((!base)) {
+    base = ct_runtime_text_ct_intern_len(b, (int)(n));
+    if ((!base))     {
         return 0;
     }
-    if (frontend_sym_sym_adt_find_struct(self->sym, base) < 0) {
+    if (ct_frontend_sym_sym_adt_find_struct(self->sym, base) < 0)     {
         return 0;
     }
     (*sout) = base;
     return 1;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:189 */
-int frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+int ct_frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = self->arena->nodes[n].kind;
-    if (tc_format_value(self, n)) {
-        if (snprintf(out, (size_t)(cap), "%s", "struct String") >= cap) {
+    if (ct_tc_format_value(self, n))     {
+        if (snprintf(out, (size_t)(cap), "%s", "struct String") >= cap)         {
             return (-1);
         }
         return 0;
     }
-    if (tc_template_carrier(self, n)) {
-        if ((self->arena->nodes[n].sflags & 16) == 0) {
+    if (ct_tc_template_carrier(self, n))     {
+        if ((self->arena->nodes[n].sflags & 16) == 0)         {
             self->arena->nodes[n].sflags |= 16;
-            tool_diag_ct_sem_error(self->arena->nodes[n].line, self->arena->nodes[n].num, "a template print is a statement and does not produce a value", self->sym->path);
+            ct_tool_diag_ct_sem_error(self->arena->nodes[n].line, self->arena->nodes[n].num, "a template print is a statement and does not produce a value", self->sym->path);
         }
-        return frontend_type_tc_fail(self, "a template print is a statement and does not produce a value");
+        return ct_frontend_type_tc_fail(self, "a template print is a statement and does not produce a value");
     }
     struct runtime_arena_NodeKind __ct_match25 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match25.tag == 81) {
-        return tc_expr_adtctor(self, n, out, cap);
+    if (__ct_match25.tag == 81)     {
+        return ct_tc_expr_adtctor(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 10) {
-        return tc_expr_var(self, n, out, cap);
+    else if (__ct_match25.tag == 10)     {
+        return ct_tc_expr_var(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 26) {
-        return tc_expr_index(self, n, out, cap);
+    else if (__ct_match25.tag == 26)     {
+        return ct_tc_expr_index(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 27) {
-        return tc_expr_addr(self, n, out, cap);
+    else if (__ct_match25.tag == 27)     {
+        return ct_tc_expr_addr(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 30) {
-        return tc_expr_mcall(self, n, out, cap);
+    else if (__ct_match25.tag == 30)     {
+        return ct_tc_expr_mcall(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 7) {
-        return tc_expr_call(self, n, out, cap);
+    else if (__ct_match25.tag == 7)     {
+        return ct_tc_expr_call(self, n, out, cap);
     }
-    else if (1 && (((__ct_match25.tag == 24)) || ((__ct_match25.tag == 25)))) {
-        return tc_expr_member_or_arrow(self, n, out, cap);
+    else if (1 && (((__ct_match25.tag == 24)) || ((__ct_match25.tag == 25))))     {
+        return ct_tc_expr_member_or_arrow(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 34) {
-        return tc_expr_box(self, n, out, cap);
+    else if (__ct_match25.tag == 34)     {
+        return ct_tc_expr_box(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 77) {
-        return tc_expr_newobj(self, n, out, cap);
+    else if (__ct_match25.tag == 77)     {
+        return ct_tc_expr_newobj(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 8) {
-        return tc_expr_num(self, n, out, cap);
+    else if (__ct_match25.tag == 8)     {
+        return ct_tc_expr_num(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 54) {
-        return tc_expr_fnum(self, n, out, cap);
+    else if (__ct_match25.tag == 54)     {
+        return ct_tc_expr_fnum(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 9) {
-        return tc_expr_str(self, n, out, cap);
+    else if (__ct_match25.tag == 9)     {
+        return ct_tc_expr_str(self, n, out, cap);
     }
-    else if (1 && (((__ct_match25.tag == 35)) || ((__ct_match25.tag == 51)) || ((__ct_match25.tag == 53)))) {
-        return tc_expr_cast(self, n, out, cap);
+    else if (1 && (((__ct_match25.tag == 35)) || ((__ct_match25.tag == 51)) || ((__ct_match25.tag == 53))))     {
+        return ct_tc_expr_cast(self, n, out, cap);
     }
-    else if (1 && (((__ct_match25.tag == 36)) || ((__ct_match25.tag == 47)))) {
-        return tc_expr_sizeof(self, n, out, cap);
+    else if (1 && (((__ct_match25.tag == 36)) || ((__ct_match25.tag == 47))))     {
+        return ct_tc_expr_sizeof(self, n, out, cap);
     }
-    else if (1 && (((__ct_match25.tag == 63)) || ((__ct_match25.tag == 64)))) {
-        return tc_expr_into(self, n, out, cap);
+    else if (1 && (((__ct_match25.tag == 63)) || ((__ct_match25.tag == 64))))     {
+        return ct_tc_expr_into(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 78) {
-        return tc_expr_match(self, n, out, cap);
+    else if (__ct_match25.tag == 78)     {
+        return ct_tc_expr_match(self, n, out, cap);
     }
-    else {
+    else     {
         return (-1);
     }
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:244 */
-int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+int ct_frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = self->arena->nodes[n].kind;
     struct runtime_arena_NodeKind __ct_match26 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match26.tag == 0) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    if (__ct_match26.tag == 0)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 1) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 1)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 2) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 2)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 3) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 3)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 4) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 4)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 5) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 5)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 6) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 6)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 7) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 7)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 8) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 8)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 9) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 9)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 10) {
-        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+    else if (__ct_match26.tag == 10)     {
+        int vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         int w;
-        if (vi < 0) {
+        if (vi < 0)         {
             return (-1);
         }
-        w = snprintf(out, (size_t)(cap), "%s%s%s", frontend_sym_sym_scope_var_at(self->sym, vi)->type, ((((strcmp(self->arena->nodes[n].text2, "self") == 0) && (strncmp(frontend_sym_sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0)) && (!strchr(frontend_sym_sym_scope_var_at(self->sym, vi)->type, '*'))) ? " *" : ""), (frontend_sym_sym_scope_var_at(self->sym, vi)->is_array ? "[]" : ""));
-        if (((w < 0) || (w >= cap))) {
+        w = snprintf(out, (size_t)(cap), "%s%s%s", ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, ((((strcmp(self->arena->nodes[n].text2, "self") == 0) && (strncmp(ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0)) && (!strchr(ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, '*'))) ? " *" : ""), (ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_array ? "[]" : ""));
+        if (((w < 0) || (w >= cap)))         {
             return (-1);
         }
         return 0;
     }
-    else if (__ct_match26.tag == 11) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 11)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 12) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 12)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 13) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 13)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 14) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 14)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 15) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 15)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 16) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 16)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 17) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 17)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 18) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 18)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 19) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 19)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 20) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 20)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 21) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 21)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 22) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 22)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 23) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 23)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 24) {
-        return ctype_member(self, n, out, cap, 0);
+    else if (__ct_match26.tag == 24)     {
+        return ct_ctype_member(self, n, out, cap, 0);
     }
-    else if (__ct_match26.tag == 25) {
-        return ctype_member(self, n, out, cap, 1);
+    else if (__ct_match26.tag == 25)     {
+        return ct_ctype_member(self, n, out, cap, 1);
     }
-    else if (__ct_match26.tag == 26) {
+    else if (__ct_match26.tag == 26)     {
         char * br;
         char * close;
-        if (frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) {
+        if (ct_frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0)         {
             return (-1);
         }
         br = strchr(out, '[');
-        if (br) {
-            if (br[1] == ']') {
+        if (br)         {
+            if (br[1] == ']')             {
                 return 0;
             }
             close = strchr(br, ']');
-            if (close) {
+            if (close)             {
                 memmove(br, (close + 1), (strlen((close + 1)) + 1));
             }
             return 0;
         }
         br = strrchr(out, '*');
-        if ((!br)) {
+        if ((!br))         {
             return (-1);
         }
         memmove(br, (br + 1), (strlen((br + 1)) + 1));
         return 0;
     }
-    else if (__ct_match26.tag == 27) {
+    else if (__ct_match26.tag == 27)     {
         int n2;
-        if (frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) {
+        if (ct_frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0)         {
             return (-1);
         }
         n2 = (int)(strlen(out));
-        if ((n2 + 3) >= cap) {
+        if ((n2 + 3) >= cap)         {
             return (-1);
         }
         out[n2] = ' ';
@@ -591,229 +591,229 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         out[(n2 + 2)] = 0;
         return 0;
     }
-    else if (__ct_match26.tag == 28) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 28)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 29) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 29)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 30) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 30)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 31) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 31)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 32) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 32)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 33) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 33)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 34) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 34)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 35) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 35)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 36) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 36)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 37) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 37)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 38) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 38)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 39) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 39)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 40) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 40)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 41) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 41)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 42) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 42)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 43) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 43)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 44) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 44)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 45) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 45)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 46) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 46)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 47) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 47)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 48) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 48)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 49) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 49)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 50) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 50)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 51) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 51)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 52) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 52)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 53) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 53)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 54) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 54)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 55) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 55)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 56) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 56)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 57) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 57)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 58) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 58)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 59) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 59)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 60) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 60)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 61) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 61)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 62) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 62)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 63) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 63)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 64) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 64)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 65) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 65)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 66) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 66)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 67) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 67)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 68) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 68)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 69) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 69)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 70) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 70)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 71) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 71)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 72) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 72)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 73) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 73)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 74) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 74)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 75) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 75)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 76) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 76)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 77) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 77)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 78) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 78)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 79) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 79)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 80) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 80)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 81) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 81)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match26.tag == 82) {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else if (__ct_match26.tag == 82)     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else {
-        return frontend_type_tc_expr_type(self, n, out, cap);
+    else     {
+        return ct_frontend_type_tc_expr_type(self, n, out, cap);
     }
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:378 */
-int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
+int ct_frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
     char * buf;
     const char * pooled;
     int rc;
-    if ((!out)) {
-        return frontend_type_tc_fail(self, "internal: expr_type_text without an output");
+    if ((!out))     {
+        return ct_frontend_type_tc_fail(self, "internal: expr_type_text without an output");
     }
     (*out) = "";
     buf = (char *)(malloc(TEXT_LIMIT));
-    if ((!buf)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    if ((!buf))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
-    rc = frontend_type_tc_expr_type(self, n, buf, TEXT_LIMIT);
-    if (rc != 0) {
+    rc = ct_frontend_type_tc_expr_type(self, n, buf, TEXT_LIMIT);
+    if (rc != 0)     {
         free(buf);
         return rc;
     }
-    pooled = runtime_text_ct_intern(buf);
+    pooled = ct_runtime_text_ct_intern(buf);
     free(buf);
-    if ((!pooled)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    if ((!pooled))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     (*out) = pooled;
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:401 */
-int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
+int ct_frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
     char * buf;
     const char * pooled;
     int rc;
-    if ((!out)) {
-        return frontend_type_tc_fail(self, "internal: expr_ctype_text without an output");
+    if ((!out))     {
+        return ct_frontend_type_tc_fail(self, "internal: expr_ctype_text without an output");
     }
     (*out) = "";
     buf = (char *)(malloc(TEXT_LIMIT));
-    if ((!buf)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    if ((!buf))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
-    rc = frontend_type_tc_expr_ctype(self, n, buf, TEXT_LIMIT);
-    if (rc != 0) {
+    rc = ct_frontend_type_tc_expr_ctype(self, n, buf, TEXT_LIMIT);
+    if (rc != 0)     {
         free(buf);
         return rc;
     }
-    pooled = runtime_text_ct_intern(buf);
+    pooled = ct_runtime_text_ct_intern(buf);
     free(buf);
-    if ((!pooled)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    if ((!pooled))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     (*out) = pooled;
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:423 */
-int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, const char * trait, int addr) {
+int ct_frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, const char * trait, int addr) {
     const char * t;
     const char * tname;
     const char * sname;
@@ -828,716 +828,716 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
     int ip;
     int nk;
     (void)(self);
-{
-        int st = frontend_sym_sym_adt_find_trait(self->sym, trait);
-        if (((st >= 0) && self->sym->traits[st].is_static)) {
-            return frontend_type_tc_fail(self, "a static trait has no interface value");
+    {
+        int st = ct_frontend_sym_sym_adt_find_trait(self->sym, trait);
+        if (((st >= 0) && self->sym->traits[st].is_static))         {
+            return ct_frontend_type_tc_fail(self, "a static trait has no interface value");
         }
     }
     nk = self->arena->nodes[n].kind;
     mptr = 0;
     iname = "";
     struct runtime_arena_NodeKind __ct_match27 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match27.tag == 34) {
-        if (strcmp(self->arena->nodes[n].text, trait) != 0) {
-            return frontend_type_tc_fail(self, "interface type mismatch");
+    if (__ct_match27.tag == 34)     {
+        if (strcmp(self->arena->nodes[n].text, trait) != 0)         {
+            return ct_frontend_type_tc_fail(self, "interface type mismatch");
         }
         self->arena->nodes[n].aux |= 8;
-        if ((!addr)) {
+        if ((!addr))         {
             return n;
         }
-        bnode = frontend_type_tc_new_node(self, N_ADDR);
-        if (bnode < 0) {
+        bnode = ct_frontend_type_tc_new_node(self, N_ADDR);
+        if (bnode < 0)         {
             return (-1);
         }
         self->arena->nodes[bnode].a = n;
         return bnode;
     }
-    else if (__ct_match27.tag == 10) {
+    else if (__ct_match27.tag == 10)     {
         iname = self->arena->nodes[n].text2;
     }
-    else if (__ct_match27.tag == 27) {
-        if (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
+    else if (__ct_match27.tag == 27)     {
+        if (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR)         {
             iname = self->arena->nodes[self->arena->nodes[n].a].text2;
             mptr = 1;
         }
     }
-    else if (__ct_match27.tag == 0) {
+    else if (__ct_match27.tag == 0)     {
     }
-    else if (__ct_match27.tag == 1) {
+    else if (__ct_match27.tag == 1)     {
     }
-    else if (__ct_match27.tag == 2) {
+    else if (__ct_match27.tag == 2)     {
     }
-    else if (__ct_match27.tag == 3) {
+    else if (__ct_match27.tag == 3)     {
     }
-    else if (__ct_match27.tag == 4) {
+    else if (__ct_match27.tag == 4)     {
     }
-    else if (__ct_match27.tag == 5) {
+    else if (__ct_match27.tag == 5)     {
     }
-    else if (__ct_match27.tag == 6) {
+    else if (__ct_match27.tag == 6)     {
     }
-    else if (__ct_match27.tag == 7) {
+    else if (__ct_match27.tag == 7)     {
     }
-    else if (__ct_match27.tag == 8) {
+    else if (__ct_match27.tag == 8)     {
     }
-    else if (__ct_match27.tag == 9) {
+    else if (__ct_match27.tag == 9)     {
     }
-    else if (__ct_match27.tag == 11) {
+    else if (__ct_match27.tag == 11)     {
     }
-    else if (__ct_match27.tag == 12) {
+    else if (__ct_match27.tag == 12)     {
     }
-    else if (__ct_match27.tag == 13) {
+    else if (__ct_match27.tag == 13)     {
     }
-    else if (__ct_match27.tag == 14) {
+    else if (__ct_match27.tag == 14)     {
     }
-    else if (__ct_match27.tag == 15) {
+    else if (__ct_match27.tag == 15)     {
     }
-    else if (__ct_match27.tag == 16) {
+    else if (__ct_match27.tag == 16)     {
     }
-    else if (__ct_match27.tag == 17) {
+    else if (__ct_match27.tag == 17)     {
     }
-    else if (__ct_match27.tag == 18) {
+    else if (__ct_match27.tag == 18)     {
     }
-    else if (__ct_match27.tag == 19) {
+    else if (__ct_match27.tag == 19)     {
     }
-    else if (__ct_match27.tag == 20) {
+    else if (__ct_match27.tag == 20)     {
     }
-    else if (__ct_match27.tag == 21) {
+    else if (__ct_match27.tag == 21)     {
     }
-    else if (__ct_match27.tag == 22) {
+    else if (__ct_match27.tag == 22)     {
     }
-    else if (__ct_match27.tag == 23) {
+    else if (__ct_match27.tag == 23)     {
     }
-    else if (__ct_match27.tag == 24) {
+    else if (__ct_match27.tag == 24)     {
     }
-    else if (__ct_match27.tag == 25) {
+    else if (__ct_match27.tag == 25)     {
     }
-    else if (__ct_match27.tag == 26) {
+    else if (__ct_match27.tag == 26)     {
     }
-    else if (__ct_match27.tag == 28) {
+    else if (__ct_match27.tag == 28)     {
     }
-    else if (__ct_match27.tag == 29) {
+    else if (__ct_match27.tag == 29)     {
     }
-    else if (__ct_match27.tag == 30) {
+    else if (__ct_match27.tag == 30)     {
     }
-    else if (__ct_match27.tag == 31) {
+    else if (__ct_match27.tag == 31)     {
     }
-    else if (__ct_match27.tag == 32) {
+    else if (__ct_match27.tag == 32)     {
     }
-    else if (__ct_match27.tag == 33) {
+    else if (__ct_match27.tag == 33)     {
     }
-    else if (__ct_match27.tag == 35) {
+    else if (__ct_match27.tag == 35)     {
     }
-    else if (__ct_match27.tag == 36) {
+    else if (__ct_match27.tag == 36)     {
     }
-    else if (__ct_match27.tag == 37) {
+    else if (__ct_match27.tag == 37)     {
     }
-    else if (__ct_match27.tag == 38) {
+    else if (__ct_match27.tag == 38)     {
     }
-    else if (__ct_match27.tag == 39) {
+    else if (__ct_match27.tag == 39)     {
     }
-    else if (__ct_match27.tag == 40) {
+    else if (__ct_match27.tag == 40)     {
     }
-    else if (__ct_match27.tag == 41) {
+    else if (__ct_match27.tag == 41)     {
     }
-    else if (__ct_match27.tag == 42) {
+    else if (__ct_match27.tag == 42)     {
     }
-    else if (__ct_match27.tag == 43) {
+    else if (__ct_match27.tag == 43)     {
     }
-    else if (__ct_match27.tag == 44) {
+    else if (__ct_match27.tag == 44)     {
     }
-    else if (__ct_match27.tag == 45) {
+    else if (__ct_match27.tag == 45)     {
     }
-    else if (__ct_match27.tag == 46) {
+    else if (__ct_match27.tag == 46)     {
     }
-    else if (__ct_match27.tag == 47) {
+    else if (__ct_match27.tag == 47)     {
     }
-    else if (__ct_match27.tag == 48) {
+    else if (__ct_match27.tag == 48)     {
     }
-    else if (__ct_match27.tag == 49) {
+    else if (__ct_match27.tag == 49)     {
     }
-    else if (__ct_match27.tag == 50) {
+    else if (__ct_match27.tag == 50)     {
     }
-    else if (__ct_match27.tag == 51) {
+    else if (__ct_match27.tag == 51)     {
     }
-    else if (__ct_match27.tag == 52) {
+    else if (__ct_match27.tag == 52)     {
     }
-    else if (__ct_match27.tag == 53) {
+    else if (__ct_match27.tag == 53)     {
     }
-    else if (__ct_match27.tag == 54) {
+    else if (__ct_match27.tag == 54)     {
     }
-    else if (__ct_match27.tag == 55) {
+    else if (__ct_match27.tag == 55)     {
     }
-    else if (__ct_match27.tag == 56) {
+    else if (__ct_match27.tag == 56)     {
     }
-    else if (__ct_match27.tag == 57) {
+    else if (__ct_match27.tag == 57)     {
     }
-    else if (__ct_match27.tag == 58) {
+    else if (__ct_match27.tag == 58)     {
     }
-    else if (__ct_match27.tag == 59) {
+    else if (__ct_match27.tag == 59)     {
     }
-    else if (__ct_match27.tag == 60) {
+    else if (__ct_match27.tag == 60)     {
     }
-    else if (__ct_match27.tag == 61) {
+    else if (__ct_match27.tag == 61)     {
     }
-    else if (__ct_match27.tag == 62) {
+    else if (__ct_match27.tag == 62)     {
     }
-    else if (__ct_match27.tag == 63) {
+    else if (__ct_match27.tag == 63)     {
     }
-    else if (__ct_match27.tag == 64) {
+    else if (__ct_match27.tag == 64)     {
     }
-    else if (__ct_match27.tag == 65) {
+    else if (__ct_match27.tag == 65)     {
     }
-    else if (__ct_match27.tag == 66) {
+    else if (__ct_match27.tag == 66)     {
     }
-    else if (__ct_match27.tag == 67) {
+    else if (__ct_match27.tag == 67)     {
     }
-    else if (__ct_match27.tag == 68) {
+    else if (__ct_match27.tag == 68)     {
     }
-    else if (__ct_match27.tag == 69) {
+    else if (__ct_match27.tag == 69)     {
     }
-    else if (__ct_match27.tag == 70) {
+    else if (__ct_match27.tag == 70)     {
     }
-    else if (__ct_match27.tag == 71) {
+    else if (__ct_match27.tag == 71)     {
     }
-    else if (__ct_match27.tag == 72) {
+    else if (__ct_match27.tag == 72)     {
     }
-    else if (__ct_match27.tag == 73) {
+    else if (__ct_match27.tag == 73)     {
     }
-    else if (__ct_match27.tag == 74) {
+    else if (__ct_match27.tag == 74)     {
     }
-    else if (__ct_match27.tag == 75) {
+    else if (__ct_match27.tag == 75)     {
     }
-    else if (__ct_match27.tag == 76) {
+    else if (__ct_match27.tag == 76)     {
     }
-    else if (__ct_match27.tag == 77) {
+    else if (__ct_match27.tag == 77)     {
     }
-    else if (__ct_match27.tag == 78) {
+    else if (__ct_match27.tag == 78)     {
     }
-    else if (__ct_match27.tag == 79) {
+    else if (__ct_match27.tag == 79)     {
     }
-    else if (__ct_match27.tag == 80) {
+    else if (__ct_match27.tag == 80)     {
     }
-    else if (__ct_match27.tag == 81) {
+    else if (__ct_match27.tag == 81)     {
     }
-    else if (__ct_match27.tag == 82) {
+    else if (__ct_match27.tag == 82)     {
     }
-    else {
+    else     {
     }
-    if (iname[0]) {
-        for (i = 0; i < (*self->nmaps); i++) {
-            if ((((!(*self->maps)[i].is_binding) && (strcmp((*self->maps)[i].inst, iname) == 0)) && (strcmp((*self->maps)[i].trait, trait) == 0))) {
-                bnode = frontend_type_tc_new_node(self, N_BOX);
-                if (bnode < 0) {
+    if (iname[0])     {
+        for (i = 0; i < (*self->nmaps); i++)         {
+            if ((((!(*self->maps)[i].is_binding) && (strcmp((*self->maps)[i].inst, iname) == 0)) && (strcmp((*self->maps)[i].trait, trait) == 0)))             {
+                bnode = ct_frontend_type_tc_new_node(self, N_BOX);
+                if (bnode < 0)                 {
                     return (-1);
                 }
                 self->arena->nodes[bnode].a = n;
                 self->arena->nodes[bnode].aux = (mptr + (addr ? 2 : 0));
-                self->arena->nodes[bnode].text = runtime_text_ct_intern(trait);
-                if ((!self->arena->nodes[bnode].text)) {
-                    return frontend_type_tc_fail(self, "out of memory");
+                self->arena->nodes[bnode].text = ct_runtime_text_ct_intern(trait);
+                if ((!self->arena->nodes[bnode].text))                 {
+                    return ct_frontend_type_tc_fail(self, "out of memory");
                 }
-                self->arena->nodes[bnode].text2 = runtime_text_ct_intern((*self->maps)[i].cname);
-                if ((!self->arena->nodes[bnode].text2)) {
-                    return frontend_type_tc_fail(self, "out of memory");
+                self->arena->nodes[bnode].text2 = ct_runtime_text_ct_intern((*self->maps)[i].cname);
+                if ((!self->arena->nodes[bnode].text2))                 {
+                    return ct_frontend_type_tc_fail(self, "out of memory");
                 }
                 return bnode;
             }
         }
     }
-    if (frontend_type_tc_expr_type_text(self, n, (&t)) != 0) {
-        return frontend_type_tc_fail(self, "cannot infer the type to box");
+    if (ct_frontend_type_tc_expr_type_text(self, n, (&t)) != 0)     {
+        return ct_frontend_type_tc_fail(self, "cannot infer the type to box");
     }
     ip = 0;
-    if (frontend_type_tc_iface_ref_type_text(self, t, (&tname), (&ip))) {
-        if (strcmp(tname, trait) == 0) {
-            if (ip == addr) {
+    if (ct_frontend_type_tc_iface_ref_type_text(self, t, (&tname), (&ip)))     {
+        if (strcmp(tname, trait) == 0)         {
+            if (ip == addr)             {
                 return n;
             }
-            if (((!ip) && addr)) {
+            if (((!ip) && addr))             {
                 struct runtime_arena_NodeKind __ct_match28 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-                if (__ct_match28.tag == 10) {
-                    int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-                    if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_array)) {
+                if (__ct_match28.tag == 10)                 {
+                    int vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                    if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_array))                     {
                         return n;
                     }
                 }
-                else if (__ct_match28.tag == 0) {
+                else if (__ct_match28.tag == 0)                 {
                 }
-                else if (__ct_match28.tag == 1) {
+                else if (__ct_match28.tag == 1)                 {
                 }
-                else if (__ct_match28.tag == 2) {
+                else if (__ct_match28.tag == 2)                 {
                 }
-                else if (__ct_match28.tag == 3) {
+                else if (__ct_match28.tag == 3)                 {
                 }
-                else if (__ct_match28.tag == 4) {
+                else if (__ct_match28.tag == 4)                 {
                 }
-                else if (__ct_match28.tag == 5) {
+                else if (__ct_match28.tag == 5)                 {
                 }
-                else if (__ct_match28.tag == 6) {
+                else if (__ct_match28.tag == 6)                 {
                 }
-                else if (__ct_match28.tag == 7) {
+                else if (__ct_match28.tag == 7)                 {
                 }
-                else if (__ct_match28.tag == 8) {
+                else if (__ct_match28.tag == 8)                 {
                 }
-                else if (__ct_match28.tag == 9) {
+                else if (__ct_match28.tag == 9)                 {
                 }
-                else if (__ct_match28.tag == 11) {
+                else if (__ct_match28.tag == 11)                 {
                 }
-                else if (__ct_match28.tag == 12) {
+                else if (__ct_match28.tag == 12)                 {
                 }
-                else if (__ct_match28.tag == 13) {
+                else if (__ct_match28.tag == 13)                 {
                 }
-                else if (__ct_match28.tag == 14) {
+                else if (__ct_match28.tag == 14)                 {
                 }
-                else if (__ct_match28.tag == 15) {
+                else if (__ct_match28.tag == 15)                 {
                 }
-                else if (__ct_match28.tag == 16) {
+                else if (__ct_match28.tag == 16)                 {
                 }
-                else if (__ct_match28.tag == 17) {
+                else if (__ct_match28.tag == 17)                 {
                 }
-                else if (__ct_match28.tag == 18) {
+                else if (__ct_match28.tag == 18)                 {
                 }
-                else if (__ct_match28.tag == 19) {
+                else if (__ct_match28.tag == 19)                 {
                 }
-                else if (__ct_match28.tag == 20) {
+                else if (__ct_match28.tag == 20)                 {
                 }
-                else if (__ct_match28.tag == 21) {
+                else if (__ct_match28.tag == 21)                 {
                 }
-                else if (__ct_match28.tag == 22) {
+                else if (__ct_match28.tag == 22)                 {
                 }
-                else if (__ct_match28.tag == 23) {
+                else if (__ct_match28.tag == 23)                 {
                 }
-                else if (__ct_match28.tag == 24) {
+                else if (__ct_match28.tag == 24)                 {
                 }
-                else if (__ct_match28.tag == 25) {
+                else if (__ct_match28.tag == 25)                 {
                 }
-                else if (__ct_match28.tag == 26) {
+                else if (__ct_match28.tag == 26)                 {
                 }
-                else if (__ct_match28.tag == 27) {
+                else if (__ct_match28.tag == 27)                 {
                 }
-                else if (__ct_match28.tag == 28) {
+                else if (__ct_match28.tag == 28)                 {
                 }
-                else if (__ct_match28.tag == 29) {
+                else if (__ct_match28.tag == 29)                 {
                 }
-                else if (__ct_match28.tag == 30) {
+                else if (__ct_match28.tag == 30)                 {
                 }
-                else if (__ct_match28.tag == 31) {
+                else if (__ct_match28.tag == 31)                 {
                 }
-                else if (__ct_match28.tag == 32) {
+                else if (__ct_match28.tag == 32)                 {
                 }
-                else if (__ct_match28.tag == 33) {
+                else if (__ct_match28.tag == 33)                 {
                 }
-                else if (__ct_match28.tag == 34) {
+                else if (__ct_match28.tag == 34)                 {
                 }
-                else if (__ct_match28.tag == 35) {
+                else if (__ct_match28.tag == 35)                 {
                 }
-                else if (__ct_match28.tag == 36) {
+                else if (__ct_match28.tag == 36)                 {
                 }
-                else if (__ct_match28.tag == 37) {
+                else if (__ct_match28.tag == 37)                 {
                 }
-                else if (__ct_match28.tag == 38) {
+                else if (__ct_match28.tag == 38)                 {
                 }
-                else if (__ct_match28.tag == 39) {
+                else if (__ct_match28.tag == 39)                 {
                 }
-                else if (__ct_match28.tag == 40) {
+                else if (__ct_match28.tag == 40)                 {
                 }
-                else if (__ct_match28.tag == 41) {
+                else if (__ct_match28.tag == 41)                 {
                 }
-                else if (__ct_match28.tag == 42) {
+                else if (__ct_match28.tag == 42)                 {
                 }
-                else if (__ct_match28.tag == 43) {
+                else if (__ct_match28.tag == 43)                 {
                 }
-                else if (__ct_match28.tag == 44) {
+                else if (__ct_match28.tag == 44)                 {
                 }
-                else if (__ct_match28.tag == 45) {
+                else if (__ct_match28.tag == 45)                 {
                 }
-                else if (__ct_match28.tag == 46) {
+                else if (__ct_match28.tag == 46)                 {
                 }
-                else if (__ct_match28.tag == 47) {
+                else if (__ct_match28.tag == 47)                 {
                 }
-                else if (__ct_match28.tag == 48) {
+                else if (__ct_match28.tag == 48)                 {
                 }
-                else if (__ct_match28.tag == 49) {
+                else if (__ct_match28.tag == 49)                 {
                 }
-                else if (__ct_match28.tag == 50) {
+                else if (__ct_match28.tag == 50)                 {
                 }
-                else if (__ct_match28.tag == 51) {
+                else if (__ct_match28.tag == 51)                 {
                 }
-                else if (__ct_match28.tag == 52) {
+                else if (__ct_match28.tag == 52)                 {
                 }
-                else if (__ct_match28.tag == 53) {
+                else if (__ct_match28.tag == 53)                 {
                 }
-                else if (__ct_match28.tag == 54) {
+                else if (__ct_match28.tag == 54)                 {
                 }
-                else if (__ct_match28.tag == 55) {
+                else if (__ct_match28.tag == 55)                 {
                 }
-                else if (__ct_match28.tag == 56) {
+                else if (__ct_match28.tag == 56)                 {
                 }
-                else if (__ct_match28.tag == 57) {
+                else if (__ct_match28.tag == 57)                 {
                 }
-                else if (__ct_match28.tag == 58) {
+                else if (__ct_match28.tag == 58)                 {
                 }
-                else if (__ct_match28.tag == 59) {
+                else if (__ct_match28.tag == 59)                 {
                 }
-                else if (__ct_match28.tag == 60) {
+                else if (__ct_match28.tag == 60)                 {
                 }
-                else if (__ct_match28.tag == 61) {
+                else if (__ct_match28.tag == 61)                 {
                 }
-                else if (__ct_match28.tag == 62) {
+                else if (__ct_match28.tag == 62)                 {
                 }
-                else if (__ct_match28.tag == 63) {
+                else if (__ct_match28.tag == 63)                 {
                 }
-                else if (__ct_match28.tag == 64) {
+                else if (__ct_match28.tag == 64)                 {
                 }
-                else if (__ct_match28.tag == 65) {
+                else if (__ct_match28.tag == 65)                 {
                 }
-                else if (__ct_match28.tag == 66) {
+                else if (__ct_match28.tag == 66)                 {
                 }
-                else if (__ct_match28.tag == 67) {
+                else if (__ct_match28.tag == 67)                 {
                 }
-                else if (__ct_match28.tag == 68) {
+                else if (__ct_match28.tag == 68)                 {
                 }
-                else if (__ct_match28.tag == 69) {
+                else if (__ct_match28.tag == 69)                 {
                 }
-                else if (__ct_match28.tag == 70) {
+                else if (__ct_match28.tag == 70)                 {
                 }
-                else if (__ct_match28.tag == 71) {
+                else if (__ct_match28.tag == 71)                 {
                 }
-                else if (__ct_match28.tag == 72) {
+                else if (__ct_match28.tag == 72)                 {
                 }
-                else if (__ct_match28.tag == 73) {
+                else if (__ct_match28.tag == 73)                 {
                 }
-                else if (__ct_match28.tag == 74) {
+                else if (__ct_match28.tag == 74)                 {
                 }
-                else if (__ct_match28.tag == 75) {
+                else if (__ct_match28.tag == 75)                 {
                 }
-                else if (__ct_match28.tag == 76) {
+                else if (__ct_match28.tag == 76)                 {
                 }
-                else if (__ct_match28.tag == 77) {
+                else if (__ct_match28.tag == 77)                 {
                 }
-                else if (__ct_match28.tag == 78) {
+                else if (__ct_match28.tag == 78)                 {
                 }
-                else if (__ct_match28.tag == 79) {
+                else if (__ct_match28.tag == 79)                 {
                 }
-                else if (__ct_match28.tag == 80) {
+                else if (__ct_match28.tag == 80)                 {
                 }
-                else if (__ct_match28.tag == 81) {
+                else if (__ct_match28.tag == 81)                 {
                 }
-                else if (__ct_match28.tag == 82) {
+                else if (__ct_match28.tag == 82)                 {
                 }
-                else {
+                else                 {
                 }
             }
         }
-        return frontend_type_tc_fail(self, "interface type mismatch");
+        return ct_frontend_type_tc_fail(self, "interface type mismatch");
     }
-{
+    {
         const char * base = t;
         size_t bn;
-        if (strncmp(base, "struct ", 7) == 0) {
+        if (strncmp(base, "struct ", 7) == 0)         {
             base += 7;
         }
-        while ((*base) == ' ') {
+        while ((*base) == ' ')         {
             base++;
         }
         bn = strlen(base);
         is_ptr = 0;
-        while (((bn > 0) && ((base[(bn - 1)] == ' ') || (base[(bn - 1)] == '*')))) {
-            if (base[(bn - 1)] == '*') {
+        while (((bn > 0) && ((base[(bn - 1)] == ' ') || (base[(bn - 1)] == '*'))))         {
+            if (base[(bn - 1)] == '*')             {
                 is_ptr = 1;
             }
             bn--;
         }
-        sname = runtime_text_ct_intern_len(base, (int)(bn));
-        if ((!sname)) {
-            return frontend_type_tc_fail(self, "out of memory");
+        sname = ct_runtime_text_ct_intern_len(base, (int)(bn));
+        if ((!sname))         {
+            return ct_frontend_type_tc_fail(self, "out of memory");
         }
     }
-    if (frontend_sym_sym_adt_find_struct(self->sym, sname) < 0) {
-        return frontend_type_tc_fail(self, "cannot box this expression");
+    if (ct_frontend_sym_sym_adt_find_struct(self->sym, sname) < 0)     {
+        return ct_frontend_type_tc_fail(self, "cannot box this expression");
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
-    if (si < 0) {
-        return frontend_type_tc_fail(self, "cannot box an unknown struct");
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, sname);
+    if (si < 0)     {
+        return ct_frontend_type_tc_fail(self, "cannot box an unknown struct");
     }
     found = 0;
-    for (u = 0; u < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; u++) {
-        if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], trait) == 0) {
+    for (u = 0; u < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; u++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], trait) == 0)         {
             found = 1;
         }
     }
-    if ((!found)) {
-        return frontend_type_tc_fail(self, "the struct does not use this trait");
+    if ((!found))     {
+        return ct_frontend_type_tc_fail(self, "the struct does not use this trait");
     }
-    if ((!is_ptr)) {
+    if ((!is_ptr))     {
         struct runtime_arena_NodeKind __ct_match29 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-        if (__ct_match29.tag == 10) {
+        if (__ct_match29.tag == 10)         {
         }
-        else if (__ct_match29.tag == 24) {
+        else if (__ct_match29.tag == 24)         {
         }
-        else if (__ct_match29.tag == 25) {
+        else if (__ct_match29.tag == 25)         {
         }
-        else if (__ct_match29.tag == 26) {
+        else if (__ct_match29.tag == 26)         {
         }
-        else if (__ct_match29.tag == 28) {
+        else if (__ct_match29.tag == 28)         {
         }
-        else if (__ct_match29.tag == 0) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 0)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 1) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 1)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 2) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 2)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 3) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 3)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 4) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 4)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 5) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 5)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 6) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 6)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 7) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 7)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 8) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 8)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 9) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 9)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 11) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 11)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 12) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 12)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 13) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 13)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 14) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 14)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 15) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 15)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 16) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 16)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 17) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 17)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 18) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 18)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 19) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 19)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 20) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 20)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 21) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 21)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 22) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 22)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 23) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 23)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 27) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 27)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 29) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 29)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 30) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 30)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 31) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 31)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 32) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 32)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 33) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 33)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 34) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 34)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 35) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 35)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 36) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 36)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 37) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 37)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 38) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 38)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 39) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 39)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 40) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 40)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 41) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 41)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 42) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 42)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 43) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 43)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 44) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 44)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 45) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 45)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 46) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 46)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 47) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 47)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 48) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 48)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 49) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 49)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 50) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 50)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 51) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 51)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 52) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 52)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 53) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 53)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 54) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 54)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 55) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 55)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 56) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 56)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 57) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 57)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 58) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 58)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 59) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 59)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 60) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 60)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 61) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 61)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 62) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 62)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 63) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 63)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 64) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 64)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 65) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 65)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 66) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 66)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 67) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 67)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 68) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 68)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 69) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 69)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 70) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 70)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 71) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 71)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 72) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 72)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 73) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 73)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 74) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 74)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 75) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 75)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 76) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 76)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 77) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 77)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 78) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 78)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 79) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 79)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 80) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 80)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 81) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 81)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match29.tag == 82) {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else if (__ct_match29.tag == 82)         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else {
-            return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
+        else         {
+            return ct_frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
     }
-    bnode = frontend_type_tc_new_node(self, N_BOX);
-    if (bnode < 0) {
+    bnode = ct_frontend_type_tc_new_node(self, N_BOX);
+    if (bnode < 0)     {
         return (-1);
     }
     self->arena->nodes[bnode].a = n;
     self->arena->nodes[bnode].aux = (is_ptr + (addr ? 2 : 0));
-    self->arena->nodes[bnode].text = runtime_text_ct_intern(trait);
-    if ((!self->arena->nodes[bnode].text)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    self->arena->nodes[bnode].text = ct_runtime_text_ct_intern(trait);
+    if ((!self->arena->nodes[bnode].text))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
-    self->arena->nodes[bnode].text2 = runtime_text_ct_intern(sname);
-    if ((!self->arena->nodes[bnode].text2)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    self->arena->nodes[bnode].text2 = ct_runtime_text_ct_intern(sname);
+    if ((!self->arena->nodes[bnode].text2))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     return bnode;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:796 */
-const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck * self, const char * ibase, const char * fname) {
+const char * ct_frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck * self, const char * ibase, const char * fname) {
     const char * base;
     const char * ret;
     int m;
@@ -1552,132 +1552,132 @@ const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeChec
     struct frontend_sym_StructImpl * im;
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tp;
-    if (strncmp(ibase, "struct ", 7) != 0) {
+    if (strncmp(ibase, "struct ", 7) != 0)     {
         return (const char *)(0);
     }
     base = (ibase + 7);
-    inst = frontend_sym_ct_inst_find(base);
-    if (inst < 0) {
+    inst = ct_frontend_sym_ct_inst_find(base);
+    if (inst < 0)     {
         int ni2;
         int mi2;
-        for (ni2 = 0; ni2 < self->arena->nnode; ni2++) {
-            if (self->arena->nodes[ni2].kind != N_IMPL) {
+        for (ni2 = 0; ni2 < self->arena->nnode; ni2++)         {
+            if (self->arena->nodes[ni2].kind != N_IMPL)             {
                 continue;
             }
-            if (self->arena->nodes[ni2].text2[0]) {
+            if (self->arena->nodes[ni2].text2[0])             {
                 continue;
             }
-            if (self->arena->nodes[ni2].aux == (-1)) {
+            if (self->arena->nodes[ni2].aux == (-1))             {
                 continue;
             }
-            if (strcmp(self->arena->nodes[ni2].text, ibase) != 0) {
+            if (strcmp(self->arena->nodes[ni2].text, ibase) != 0)             {
                 continue;
             }
-            for (mi2 = self->arena->nodes[ni2].a; mi2 >= 0; mi2 = self->arena->nodes[mi2].next) {
-                if (strcmp(self->arena->nodes[mi2].text2, fname) == 0) {
+            for (mi2 = self->arena->nodes[ni2].a; mi2 >= 0; mi2 = self->arena->nodes[mi2].next)             {
+                if (strcmp(self->arena->nodes[mi2].text2, fname) == 0)                 {
                     break;
                 }
             }
-            if (mi2 < 0) {
+            if (mi2 < 0)             {
                 continue;
             }
-            if ((!self->arena->nodes[mi2].text[0])) {
+            if ((!self->arena->nodes[mi2].text[0]))             {
                 return (const char *)(0);
             }
             ret = self->arena->nodes[mi2].text;
-            if (strcmp(ret, "void") == 0) {
+            if (strcmp(ret, "void") == 0)             {
                 return (const char *)(0);
             }
-            if ((((!strchr(ret, ' ')) && (!strchr(ret, '*'))) && (frontend_sym_sym_adt_find_struct(self->sym, ret) >= 0))) {
-                return runtime_text_ct_internf("struct %s", ret);
+            if ((((!strchr(ret, ' ')) && (!strchr(ret, '*'))) && (ct_frontend_sym_sym_adt_find_struct(self->sym, ret) >= 0)))             {
+                return ct_runtime_text_ct_internf("struct %s", ret);
             }
             return ret;
         }
         return (const char *)(0);
     }
     m = (-1);
-    im = frontend_sym_ct_impls((&nimpls));
-    for (ii = 0; ((im && (ii < nimpls)) && (m < 0)); ii++) {
-        if (im[ii].use[0]) {
+    im = ct_frontend_sym_ct_impls((&nimpls));
+    for (ii = 0; ((im && (ii < nimpls)) && (m < 0)); ii++)     {
+        if (im[ii].use[0])         {
             continue;
         }
-        if ((!frontend_sym_ct_impl_matches(ii, inst))) {
+        if ((!ct_frontend_sym_ct_impl_matches(ii, inst)))         {
             continue;
         }
-        for (ni = self->arena->nodes[im[ii].node].a; ni >= 0; ni = self->arena->nodes[ni].next) {
-            if (strcmp(self->arena->nodes[ni].text2, fname) == 0) {
+        for (ni = self->arena->nodes[im[ii].node].a; ni >= 0; ni = self->arena->nodes[ni].next)         {
+            if (strcmp(self->arena->nodes[ni].text2, fname) == 0)             {
                 m = ni;
                 break;
             }
         }
     }
-    if (((m < 0) || (!self->arena->nodes[m].text[0]))) {
+    if (((m < 0) || (!self->arena->nodes[m].text[0])))     {
         return (const char *)(0);
     }
     ret = self->arena->nodes[m].text;
-    ins = frontend_sym_ct_insts((&k));
+    ins = ct_frontend_sym_ct_insts((&k));
     ti = ins[inst].tmpl_row;
-    tp = frontend_sym_ct_tmpls((&tn));
-    if (((ti >= 0) && tp)) {
-        for (j = 0; j < tp[ti].ntparams; j++) {
-            if (j >= ins[inst].nargs) {
+    tp = ct_frontend_sym_ct_tmpls((&tn));
+    if (((ti >= 0) && tp))     {
+        for (j = 0; j < tp[ti].ntparams; j++)         {
+            if (j >= ins[inst].nargs)             {
                 break;
             }
-            if (((!tp[ti].tparam[j]) || (!ins[inst].ctype[j]))) {
+            if (((!tp[ti].tparam[j]) || (!ins[inst].ctype[j])))             {
                 continue;
             }
-            ret = frontend_sym_ct_generic_subst_text(ret, tp[ti].tparam[j], ins[inst].ctype[j]);
-            if ((!ret)) {
+            ret = ct_frontend_sym_ct_generic_subst_text(ret, tp[ti].tparam[j], ins[inst].ctype[j]);
+            if ((!ret))             {
                 return (const char *)(0);
             }
         }
     }
-    if (strcmp(ret, "void") == 0) {
+    if (strcmp(ret, "void") == 0)     {
         return (const char *)(0);
     }
     return ret;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:862 */
-static int tc_expr_adtctor(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "struct %s", self->arena->nodes[n].text) >= cap) {
+static __attribute__((unused)) int ct_tc_expr_adtctor(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (snprintf(out, (size_t)(cap), "struct %s", self->arena->nodes[n].text) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:871 */
-static int tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
     const char * why;
     self->sym->errmsg = "";
-    i = frontend_sym_sym_scope_var_type(self->sym, self->arena->nodes[n].text2, out, cap);
-    if (i < 0) {
-        why = frontend_sym_sym_scope_last_error(self->sym);
-        if (why[0]) {
-            return frontend_type_tc_fail(self, why);
+    i = ct_frontend_sym_sym_scope_var_type(self->sym, self->arena->nodes[n].text2, out, cap);
+    if (i < 0)     {
+        why = ct_frontend_sym_sym_scope_last_error(self->sym);
+        if (why[0])         {
+            return ct_frontend_type_tc_fail(self, why);
         }
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:887 */
-static int tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     size_t ln;
-    if (frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) {
+    if (ct_frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0)     {
         return (-1);
     }
-    if (((self->arena->nodes[n].a >= 0) && (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR))) {
-        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
-        if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_array)) {
+    if (((self->arena->nodes[n].a >= 0) && (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR)))     {
+        int vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
+        if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_array))         {
             return 0;
         }
     }
     ln = strlen(out);
-    while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+    while (((ln > 0) && (out[(ln - 1)] == ' ')))     {
         ln--;
     }
-    if (((ln > 0) && (out[(ln - 1)] == '*'))) {
+    if (((ln > 0) && (out[(ln - 1)] == '*')))     {
         ln--;
-        while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+        while (((ln > 0) && (out[(ln - 1)] == ' ')))         {
             ln--;
         }
         out[ln] = 0;
@@ -1685,27 +1685,27 @@ static int tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * ou
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:910 */
-static int tc_expr_addr(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) {
+static __attribute__((unused)) int ct_tc_expr_addr(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (ct_frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0)     {
         return (-1);
     }
-    if ((strlen(out) + 2) >= (size_t)(cap)) {
+    if ((strlen(out) + 2) >= (size_t)(cap))     {
         return (-1);
     }
     strcat(out, " *");
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:920 */
-static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (self->arena->nodes[n].aux == 5) {
-        int ti = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
+static __attribute__((unused)) int ct_tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (self->arena->nodes[n].aux == 5)     {
+        int ti = ct_frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
         int mi;
-        if (ti < 0) {
+        if (ti < 0)         {
             return (-1);
         }
-        for (mi = 0; mi < self->sym->traits[ti].nm; mi++) {
-            if (strcmp(self->sym->traits[ti].m[mi].name, self->arena->nodes[n].text2) == 0) {
-                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap) {
+        for (mi = 0; mi < self->sym->traits[ti].nm; mi++)         {
+            if (strcmp(self->sym->traits[ti].m[mi].name, self->arena->nodes[n].text2) == 0)             {
+                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;
@@ -1713,52 +1713,52 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
         }
         return (-1);
     }
-    if (self->arena->nodes[n].aux == 12) {
-        if ((!self->arena->nodes[n].text4[0])) {
+    if (self->arena->nodes[n].aux == 12)     {
+        if ((!self->arena->nodes[n].text4[0]))         {
             return (-1);
         }
-        if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text4) >= cap) {
+        if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text4) >= cap)         {
             return (-1);
         }
         return 0;
     }
-    if (self->arena->nodes[n].aux == 6) {
+    if (self->arena->nodes[n].aux == 6)     {
         const char * rt;
         const char * rk;
         const char * tk;
         int i;
         int j;
         rt = self->arena->nodes[n].text;
-        if (((!rt) || (!rt[0]))) {
+        if (((!rt) || (!rt[0])))         {
             return (-1);
         }
-        rk = frontend_type_type_key_text(rt);
-        if ((!rk)) {
+        rk = ct_frontend_type_type_key_text(rt);
+        if ((!rk))         {
             return (-1);
         }
-        for (i = 0; i < (*self->nmaps); i++) {
-            if ((*self->maps)[i].is_binding) {
+        for (i = 0; i < (*self->nmaps); i++)         {
+            if ((*self->maps)[i].is_binding)             {
                 continue;
             }
-            if (((!(*self->maps)[i].is_static) || (!(*self->maps)[i].type_host))) {
+            if (((!(*self->maps)[i].is_static) || (!(*self->maps)[i].type_host)))             {
                 continue;
             }
-            if ((self->arena->nodes[n].text3[0] && (strcmp((*self->maps)[i].trait, self->arena->nodes[n].text3) != 0))) {
+            if ((self->arena->nodes[n].text3[0] && (strcmp((*self->maps)[i].trait, self->arena->nodes[n].text3) != 0)))             {
                 continue;
             }
-            tk = frontend_type_type_key_text((*self->maps)[i].host_type);
-            if ((!tk)) {
+            tk = ct_frontend_type_type_key_text((*self->maps)[i].host_type);
+            if ((!tk))             {
                 return (-1);
             }
-            if (strcmp(tk, rk) != 0) {
+            if (strcmp(tk, rk) != 0)             {
                 continue;
             }
-            for (j = 0; j < (*self->maps)[i].nb; j++) {
-                if (strcmp((*self->maps)[i].b[j].method, self->arena->nodes[n].text2) == 0) {
-                    if (((!self->arena->nodes[n].text3[0]) && (*self->maps)[i].b[j].shadowed)) {
+            for (j = 0; j < (*self->maps)[i].nb; j++)             {
+                if (strcmp((*self->maps)[i].b[j].method, self->arena->nodes[n].text2) == 0)                 {
+                    if (((!self->arena->nodes[n].text3[0]) && (*self->maps)[i].b[j].shadowed))                     {
                         break;
                     }
-                    if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[(*self->maps)[i].b[j].ti].m[(*self->maps)[i].b[j].mi].ret) >= cap) {
+                    if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[(*self->maps)[i].b[j].ti].m[(*self->maps)[i].b[j].mi].ret) >= cap)                     {
                         return (-1);
                     }
                     return 0;
@@ -1767,15 +1767,15 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
         }
         return (-1);
     }
-    if (((self->arena->nodes[n].aux == 3) || (self->arena->nodes[n].aux == 4))) {
-        int ti = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
+    if (((self->arena->nodes[n].aux == 3) || (self->arena->nodes[n].aux == 4)))     {
+        int ti = ct_frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
         int mi;
-        if (ti < 0) {
+        if (ti < 0)         {
             return (-1);
         }
-        for (mi = 0; mi < self->sym->traits[ti].nm; mi++) {
-            if (strcmp(self->sym->traits[ti].m[mi].name, self->arena->nodes[n].text2) == 0) {
-                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap) {
+        for (mi = 0; mi < self->sym->traits[ti].nm; mi++)         {
+            if (strcmp(self->sym->traits[ti].m[mi].name, self->arena->nodes[n].text2) == 0)             {
+                if (snprintf(out, (size_t)(cap), "%s", self->sym->traits[ti].m[mi].ret) >= cap)                 {
                     return (-1);
                 }
                 return 0;
@@ -1783,13 +1783,13 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
         }
         return (-1);
     }
-    if (((self->arena->nodes[n].aux == 9) || (self->arena->nodes[n].aux == 10))) {
-{
-            const char * mret = frontend_type_tc_inst_method_ret_text(self, self->arena->nodes[n].text, self->arena->nodes[n].text2);
-            if ((!mret)) {
+    if (((self->arena->nodes[n].aux == 9) || (self->arena->nodes[n].aux == 10)))     {
+        {
+            const char * mret = ct_frontend_type_tc_inst_method_ret_text(self, self->arena->nodes[n].text, self->arena->nodes[n].text2);
+            if ((!mret))             {
                 return (-1);
             }
-            if (snprintf(out, (size_t)(cap), "%s", mret) >= cap) {
+            if (snprintf(out, (size_t)(cap), "%s", mret) >= cap)             {
                 return (-1);
             }
             return 0;
@@ -1798,49 +1798,49 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
     return (-1);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1017 */
-static int tc_expr_call(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_call(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
-    i = frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
-    if (i < 0) {
+    i = ct_frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
+    if (i < 0)     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", frontend_sym_sym_fn_at(self->sym, i)->ret) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", ct_frontend_sym_sym_fn_at(self->sym, i)->ret) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1028 */
-static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * rt = "";
     const char * sname;
     int is_ptr;
     int si;
     int fi;
-    if (frontend_type_tc_expr_type_text(self, self->arena->nodes[n].a, (&rt)) != 0) {
+    if (ct_frontend_type_tc_expr_type_text(self, self->arena->nodes[n].a, (&rt)) != 0)     {
         return (-1);
     }
     is_ptr = (self->arena->nodes[n].kind == N_ARROW);
-    if ((!frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr)))) {
+    if ((!ct_frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr))))     {
         return (-1);
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, sname);
+    if (si < 0)     {
         return (-1);
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
-            const char * dims = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims;
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0)         {
+            const char * dims = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims;
             int nb = 0;
             const char * dp;
-            for (dp = dims; (*dp); dp++) {
-                if ((*dp) == '[') {
+            for (dp = dims; (*dp); dp++)             {
+                if ((*dp) == '[')                 {
                     nb++;
                 }
             }
-            if (nb > 1) {
+            if (nb > 1)             {
                 return (-1);
             }
-            if (snprintf(out, (size_t)(cap), "%s%s", frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, ((nb == 1) ? " *" : "")) >= cap) {
+            if (snprintf(out, (size_t)(cap), "%s%s", ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, ((nb == 1) ? " *" : "")) >= cap)             {
                 return (-1);
             }
             return 0;
@@ -1849,154 +1849,154 @@ static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n,
     return (-1);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1063 */
-static int tc_expr_box(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "struct %s_iface%s", self->arena->nodes[n].text, ((self->arena->nodes[n].aux & 2) ? " *" : "")) >= cap) {
+static __attribute__((unused)) int ct_tc_expr_box(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (snprintf(out, (size_t)(cap), "struct %s_iface%s", self->arena->nodes[n].text, ((self->arena->nodes[n].aux & 2) ? " *" : "")) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1072 */
-static int tc_expr_newobj(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text3) >= cap) {
+static __attribute__((unused)) int ct_tc_expr_newobj(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text3) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1080 */
-static int tc_expr_num(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_num(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * sfx = self->arena->nodes[n].text;
     const char * t = "int";
-    if (strcmp(sfx, "U") == 0) {
+    if (strcmp(sfx, "U") == 0)     {
         t = "unsigned";
     }
-    else {
-        if (strcmp(sfx, "L") == 0) {
+    else     {
+        if (strcmp(sfx, "L") == 0)         {
             t = "long";
         }
-        else {
-            if (((strcmp(sfx, "UL") == 0) || (strcmp(sfx, "LU") == 0))) {
+        else         {
+            if (((strcmp(sfx, "UL") == 0) || (strcmp(sfx, "LU") == 0)))             {
                 t = "unsigned long";
             }
-            else {
-                if (strcmp(sfx, "LL") == 0) {
+            else             {
+                if (strcmp(sfx, "LL") == 0)                 {
                     t = "long long";
                 }
-                else {
-                    if (((strcmp(sfx, "ULL") == 0) || (strcmp(sfx, "LLU") == 0))) {
+                else                 {
+                    if (((strcmp(sfx, "ULL") == 0) || (strcmp(sfx, "LLU") == 0)))                     {
                         t = "unsigned long long";
                     }
                 }
             }
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1097 */
-static int tc_expr_fnum(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_fnum(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     size_t ln = strlen(self->arena->nodes[n].text);
     const char * t = "double";
-    if (((ln > 0) && ((self->arena->nodes[n].text[(ln - 1)] == 'f') || (self->arena->nodes[n].text[(ln - 1)] == 'F')))) {
+    if (((ln > 0) && ((self->arena->nodes[n].text[(ln - 1)] == 'f') || (self->arena->nodes[n].text[(ln - 1)] == 'F'))))     {
         t = "float";
     }
-    else {
-        if (((ln > 0) && ((self->arena->nodes[n].text[(ln - 1)] == 'l') || (self->arena->nodes[n].text[(ln - 1)] == 'L')))) {
+    else     {
+        if (((ln > 0) && ((self->arena->nodes[n].text[(ln - 1)] == 'l') || (self->arena->nodes[n].text[(ln - 1)] == 'L'))))         {
             t = "long double";
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1111 */
-static int tc_expr_str(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_str(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * t;
-    if (self->arena->nodes[n].aux == 1) {
+    if (self->arena->nodes[n].aux == 1)     {
         t = "String";
     }
-    else {
-        if (self->arena->nodes[n].aux == 2) {
+    else     {
+        if (self->arena->nodes[n].aux == 2)         {
             t = "Str";
         }
-        else {
+        else         {
             t = ((self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[n].num))[0] == '\'') ? "int" : "char *");
         }
     }
-    if (snprintf(out, (size_t)(cap), "%s", t) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", t) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1127 */
-static int tc_expr_cast(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text) >= cap) {
+static __attribute__((unused)) int ct_tc_expr_cast(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1137 */
-static int tc_expr_sizeof(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+static __attribute__((unused)) int ct_tc_expr_sizeof(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     (void)(self);
     (void)(n);
-    if (snprintf(out, (size_t)(cap), "%s", "int") >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", "int") >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1148 */
-static int tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
-    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
+static __attribute__((unused)) int ct_tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK)))     {
         return 0;
     }
-    if ((!self->arena->nodes[n].text4)) {
+    if ((!self->arena->nodes[n].text4))     {
         return 0;
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1156 */
-static int tc_format_value(struct frontend_type_TypeCheck * self, int n) {
-    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
+static __attribute__((unused)) int ct_tc_format_value(struct frontend_type_TypeCheck * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK)))     {
         return 0;
     }
-    if ((!self->arena->nodes[n].text4)) {
+    if ((!self->arena->nodes[n].text4))     {
         return 0;
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1165 */
-static int tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if (self->arena->nodes[n].text[0] == 0) {
+static __attribute__((unused)) int ct_tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if (self->arena->nodes[n].text[0] == 0)     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1175 */
-static int ctype_member(struct frontend_type_TypeCheck * self, int n, char * out, int cap, int is_ptr) {
+static __attribute__((unused)) int ct_ctype_member(struct frontend_type_TypeCheck * self, int n, char * out, int cap, int is_ptr) {
     const char * rt = "";
     const char * sname;
     int si;
     int fi;
     int w;
-    if (frontend_type_tc_expr_type_text(self, self->arena->nodes[n].a, (&rt)) != 0) {
+    if (ct_frontend_type_tc_expr_type_text(self, self->arena->nodes[n].a, (&rt)) != 0)     {
         return (-1);
     }
-    if ((!frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr)))) {
+    if ((!ct_frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr))))     {
         return (-1);
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, sname);
+    if (si < 0)     {
         return (-1);
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
-            w = snprintf(out, (size_t)(cap), "%s%s", frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims);
-            if (((w < 0) || (w >= cap))) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0)         {
+            w = snprintf(out, (size_t)(cap), "%s%s", ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims);
+            if (((w < 0) || (w >= cap)))             {
                 return (-1);
             }
             return 0;
@@ -2005,14 +2005,14 @@ static int ctype_member(struct frontend_type_TypeCheck * self, int n, char * out
     return (-1);
 }
 /* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1198 */
-static int tc_expr_match(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
-    if ((self->arena->nodes[n].sflags & 8) == 0) {
+static __attribute__((unused)) int ct_tc_expr_match(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
+    if ((self->arena->nodes[n].sflags & 8) == 0)     {
         return (-1);
     }
-    if ((!self->arena->nodes[n].text2[0])) {
+    if ((!self->arena->nodes[n].text2[0]))     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text2) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text2) >= cap)     {
         return (-1);
     }
     return 0;

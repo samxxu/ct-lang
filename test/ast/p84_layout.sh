@@ -125,12 +125,12 @@ if [ -f "$tmp/adt.c" ]; then
         bad "the layout does not carry one tag and one member per payload variant"
     fi
     # ABI assertions: tag at offset 0 plus the union relationship
-    if has "$c" '_Static_assert(offsetof(struct Shape, tag) == 0' \
-       && [ "$(grep -c '^_Static_assert(' "$c")" -eq 4 ]; then
+    if has "$c" 'offsetof(struct Shape, tag) == 0' \
+       && [ "$(grep -c '__ct_sassert' "$c")" -eq 4 ]; then
         ok
     else
         bad "the layout does not publish its four _Static_asserts"
-        grep '_Static_assert' "$c" | sed 's/^/    /' >&2
+        grep '__ct_sassert' "$c" | sed 's/^/    /' >&2
     fi
     # construction is a compound literal: no helper function, no vtable
     if has "$c" '((struct Shape){ .tag = 0, .u = { .Circle = { .r = ('; then
@@ -259,7 +259,7 @@ elif [ ! -f "$tmp/x/out/lib.h" ] || [ ! -f "$tmp/x/out/prog.c" ]; then
 else
     ok
     h="$tmp/x/out/lib.h"
-    if has "$h" "struct lib_Shape {" && has "$h" "_Static_assert(offsetof(struct lib_Shape, tag) == 0" \
+    if has "$h" "struct lib_Shape {" && has "$h" "offsetof(struct lib_Shape, tag) == 0" \
        && has "$h" "} u;" && no "$h" "vtable" \
        && no "$tmp/x/out/lib.c" "struct lib_Shape {"; then
         ok

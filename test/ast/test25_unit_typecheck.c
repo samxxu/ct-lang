@@ -75,45 +75,45 @@ int main(void)
     memset(&tc, 0, sizeof tc);
     tc.arena = &arena;
 
-    /* ---- tc_expr_num: the normalised suffix picks the C type ---- */
+    /* ---- ct_tc_expr_num: the normalised suffix picks the C type ---- */
     nodes[0].text = "";
-    tc_expr_num(&tc, 0, out, sizeof out);
-    eq_str("tc_expr_num no suffix", out, "int");
+    ct_tc_expr_num(&tc, 0, out, sizeof out);
+    eq_str("ct_tc_expr_num no suffix", out, "int");
     nodes[1].text = "U";
-    tc_expr_num(&tc, 1, out, sizeof out);
-    eq_str("tc_expr_num U", out, "unsigned");
+    ct_tc_expr_num(&tc, 1, out, sizeof out);
+    eq_str("ct_tc_expr_num U", out, "unsigned");
     nodes[2].text = "L";
-    tc_expr_num(&tc, 2, out, sizeof out);
-    eq_str("tc_expr_num L", out, "long");
+    ct_tc_expr_num(&tc, 2, out, sizeof out);
+    eq_str("ct_tc_expr_num L", out, "long");
     nodes[3].text = "UL";
-    tc_expr_num(&tc, 3, out, sizeof out);
-    eq_str("tc_expr_num UL", out, "unsigned long");
+    ct_tc_expr_num(&tc, 3, out, sizeof out);
+    eq_str("ct_tc_expr_num UL", out, "unsigned long");
     nodes[4].text = "LL";
-    tc_expr_num(&tc, 4, out, sizeof out);
-    eq_str("tc_expr_num LL", out, "long long");
+    ct_tc_expr_num(&tc, 4, out, sizeof out);
+    eq_str("ct_tc_expr_num LL", out, "long long");
     nodes[5].text = "ULL";
-    tc_expr_num(&tc, 5, out, sizeof out);
-    eq_str("tc_expr_num ULL", out, "unsigned long long");
+    ct_tc_expr_num(&tc, 5, out, sizeof out);
+    eq_str("ct_tc_expr_num ULL", out, "unsigned long long");
     /* the buffer is bounded: a cap that cannot hold "unsigned long" refuses */
-    eq_int("tc_expr_num cap", tc_expr_num(&tc, 3, out, 4), -1);
+    eq_int("ct_tc_expr_num cap", ct_tc_expr_num(&tc, 3, out, 4), -1);
 
     /* ---- tc_expr_fnum: the literal's suffix picks the float type ---- */
     nodes[0].text = "1.5";
-    tc_expr_fnum(&tc, 0, out, sizeof out);
+    ct_tc_expr_fnum(&tc, 0, out, sizeof out);
     eq_str("tc_expr_fnum plain", out, "double");
     nodes[1].text = "1.5f";
-    tc_expr_fnum(&tc, 1, out, sizeof out);
+    ct_tc_expr_fnum(&tc, 1, out, sizeof out);
     eq_str("tc_expr_fnum f", out, "float");
     nodes[2].text = "1.5L";
-    tc_expr_fnum(&tc, 2, out, sizeof out);
+    ct_tc_expr_fnum(&tc, 2, out, sizeof out);
     eq_str("tc_expr_fnum L", out, "long double");
 
     /* ---- type_key_text: one canonical spelling for the type-host lookup ---- */
-    eq_str("type_key const char *", frontend_type_type_key_text("const char *"), "char*");
-    eq_str("type_key unsigned int", frontend_type_type_key_text("unsigned int"), "unsigned");
-    eq_str("type_key long int", frontend_type_type_key_text("long int"), "long");
-    eq_str("type_key const volatile", frontend_type_type_key_text("const volatile int"), "int");
-    eq_str("type_key collapses whitespace", frontend_type_type_key_text("struct  Foo *"), "structFoo*");
+    eq_str("type_key const char *", ct_frontend_type_type_key_text("const char *"), "char*");
+    eq_str("type_key unsigned int", ct_frontend_type_type_key_text("unsigned int"), "unsigned");
+    eq_str("type_key long int", ct_frontend_type_type_key_text("long int"), "long");
+    eq_str("type_key const volatile", ct_frontend_type_type_key_text("const volatile int"), "int");
+    eq_str("type_key collapses whitespace", ct_frontend_type_type_key_text("struct  Foo *"), "structFoo*");
 
     printf("unit-typecheck: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

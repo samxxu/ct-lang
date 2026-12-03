@@ -305,13 +305,13 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprTraitInst_vtbl frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprTraitInst_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static const char * trait_inst_spell(const char *, int, char * *);
+static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
 /* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:279 */
-static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * tname;
     char * * carg = 0;
@@ -328,183 +328,183 @@ static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_typ
     int ni;
     int nargs;
     n = (int)(strlen(out));
-{
-        const char * tok = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-        if ((!tok)) {
+    {
+        const char * tok = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        if ((!tok))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        tname = frontend_sym_sym_type_resolve_text(_self->sym, tok);
+        tname = ct_frontend_sym_sym_type_resolve_text(_self->sym, tok);
     }
-    if ((!tname)) {
+    if ((!tname))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    sti = frontend_sym_sym_adt_find_trait(_self->sym, tname);
-    if (((sti < 0) || (_self->sym->traits[sti].ntparams == 0))) {
+    sti = ct_frontend_sym_sym_adt_find_trait(_self->sym, tname);
+    if (((sti < 0) || (_self->sym->traits[sti].ntparams == 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "internal: generic trait row vanished");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "<")))) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, runtime_text_ct_internf("generic trait '%s' needs type arguments in a type position", tname));
+    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "<"))))     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_runtime_text_ct_internf("generic trait '%s' needs type arguments in a type position", tname));
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     nargs = 0;
-    for (; ; ) {
-        carg = frontend_sym_ct_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
-        ctype = frontend_sym_ct_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
-        if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1)))) {
+    for (; ; )     {
+        carg = ct_frontend_sym_ct_rows_reserve(carg, ccap, (nargs + 1), (&ccap));
+        ctype = ct_frontend_sym_ct_rows_reserve(ctype, tccap, (nargs + 1), (&tccap));
+        if (((((!carg) || (ccap < (nargs + 1))) || (!ctype)) || (tccap < (nargs + 1))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a generic trait has too many type arguments");
         }
         _self->inst_canon = "";
         _self->type_depth++;
-        if (_self->type_depth > 4) {
+        if (_self->type_depth > 4)         {
             _self->type_depth--;
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "generic type arguments nest deeper than 4");
         }
-        if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&abuf)) != 0) {
+        if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&abuf)) != 0)         {
             _self->type_depth--;
             return (-1);
         }
         _self->type_depth--;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "["))) {
+        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")))         {
             int gl = _self->lex->tokline;
             int gc = ((_self->lex->tokstart - _self->lex->lstart) + 1);
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "]"))) {
-                return tool_diag_ct_sem_error(gl, gc, "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", _self->sup->mem->path);
+            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "]")))             {
+                return ct_tool_diag_ct_sem_error(gl, gc, "a slice 'T[]' cannot be a generic type argument; it is a non-owning view", _self->sup->mem->path);
             }
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '>' after the type arguments");
         }
-        if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0))) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, runtime_text_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
+        if ((((((((!abuf[0]) || (strcmp(abuf, "void") == 0)) || strchr(abuf, '[')) || strchr(abuf, '(')) || strchr(abuf, ')')) || (strncmp(abuf, "const ", 6) == 0)) || (strncmp(abuf, "volatile ", 9) == 0)))         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_runtime_text_ct_internf("type argument '%s' cannot instantiate a generic trait", abuf));
         }
-        for (gpi = 0; gpi < _self->in_generic_ntparam; gpi++) {
+        for (gpi = 0; gpi < _self->in_generic_ntparam; gpi++)         {
             const char * sym;
-            if ((!_self->in_generic_tparam[gpi])) {
+            if ((!_self->in_generic_tparam[gpi]))             {
                 continue;
             }
-            sym = frontend_sym_ct_generic_subst_text(abuf, _self->in_generic_tparam[gpi], "");
-            if ((!sym)) {
+            sym = ct_frontend_sym_ct_generic_subst_text(abuf, _self->in_generic_tparam[gpi], "");
+            if ((!sym))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            if (strcmp(sym, abuf) != 0) {
+            if (strcmp(sym, abuf) != 0)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "symbolic trait type arguments are not supported yet");
             }
         }
-        if (frontend_sym_ct_row_set(ctype, nargs, abuf) != 0) {
+        if (ct_frontend_sym_ct_row_set(ctype, nargs, abuf) != 0)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if ((_self->inst_canon && _self->inst_canon[0])) {
+        if ((_self->inst_canon && _self->inst_canon[0]))         {
             const char * tailt = "";
             base_len = strlen((_self->last_bare_tag ? _self->last_bare_tag : ""));
-            if (((base_len > 0) && (strncmp(abuf, _self->last_bare_tag, base_len) == 0))) {
-                tailt = frontend_sym_ct_type_canon_text((abuf + base_len));
-                if ((!tailt)) {
+            if (((base_len > 0) && (strncmp(abuf, _self->last_bare_tag, base_len) == 0)))             {
+                tailt = ct_frontend_sym_ct_type_canon_text((abuf + base_len));
+                if ((!tailt))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-{
-                const char * ct = runtime_text_ct_internf("%s%s", _self->inst_canon, tailt);
-                if ((!ct)) {
+            {
+                const char * ct = ct_runtime_text_ct_internf("%s%s", _self->inst_canon, tailt);
+                if ((!ct))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                if (frontend_sym_ct_row_set(carg, nargs, ct) != 0) {
+                if (ct_frontend_sym_ct_row_set(carg, nargs, ct) != 0)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
         }
-        else {
-            const char * cn = frontend_sym_ct_type_canon_text(abuf);
-            if ((!cn)) {
+        else         {
+            const char * cn = ct_frontend_sym_ct_type_canon_text(abuf);
+            if ((!cn))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            if (frontend_sym_ct_row_set(carg, nargs, cn) != 0) {
+            if (ct_frontend_sym_ct_row_set(carg, nargs, cn) != 0)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
         }
         nargs++;
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
+        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             continue;
         }
         break;
     }
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">>"))) {
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">>")))     {
         _self->lex->tokstr.ptr = ((_self->lex->src + _self->lex->tokstart) + 1);
         _self->lex->tokstr.len = 1;
         _self->lex->pos = (_self->lex->pos - 1);
         _self->lex->tokstart = (_self->lex->tokstart + 1);
     }
-    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">")))) {
+    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ">"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '>' after the type arguments");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    ni = frontend_sym_sym_adt_trait_inst(_self->sym, tname, nargs, carg, ctype, _self->cur_unit);
-    if (ni < 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
+    ni = ct_frontend_sym_sym_adt_trait_inst(_self->sym, tname, nargs, carg, ctype, _self->cur_unit);
+    if (ni < 0)     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    canon = trait_inst_spell(tname, nargs, carg);
-    if ((!canon)) {
+    canon = ct_trait_inst_spell(tname, nargs, carg);
+    if ((!canon))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    iface = runtime_text_ct_internf("%s_iface", _self->sym->traits[ni].name);
-    if ((!iface)) {
+    iface = ct_runtime_text_ct_internf("%s_iface", _self->sym->traits[ni].name);
+    if ((!iface))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->inst_canon = canon;
-    _self->last_bare_tag = runtime_text_ct_internf("struct %s", iface);
-    if ((!_self->last_bare_tag)) {
+    _self->last_bare_tag = ct_runtime_text_ct_internf("struct %s", iface);
+    if ((!_self->last_bare_tag))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->saw_trait = 1;
-    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0) {
+    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)     {
         return (-1);
     }
-    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), iface) != 0) {
+    if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), iface) != 0)     {
         return (-1);
     }
     return 0;
 }
 
-const struct frontend_parse_ExprTraitInst_vtbl frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable = {
-    .parse_trait_inst_type = frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type
+const struct frontend_parse_ExprTraitInst_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable = {
+    .parse_trait_inst_type = ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:122 */
-static const char * trait_inst_spell(const char * tname, int nargs, char * * args) {
+static __attribute__((unused)) const char * ct_trait_inst_spell(const char * tname, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
     int i;
     const char * pooled;
-    if (tool_sh_ct_text_init((&buf), (&cap), 64) != 0) {
+    if (ct_tool_sh_ct_text_init((&buf), (&cap), 64) != 0)     {
         return (const char *)(0);
     }
-    if (((tool_sh_ct_text_cat((&buf), (&cap), tname) != 0) || (tool_sh_ct_text_cat((&buf), (&cap), "<") != 0))) {
-        tool_sh_ct_text_free((&buf), (&cap));
+    if (((ct_tool_sh_ct_text_cat((&buf), (&cap), tname) != 0) || (ct_tool_sh_ct_text_cat((&buf), (&cap), "<") != 0)))     {
+        ct_tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
     }
-    for (i = 0; i < nargs; i++) {
-        if (((i > 0) && (tool_sh_ct_text_cat((&buf), (&cap), ",") != 0))) {
+    for (i = 0; i < nargs; i++)     {
+        if (((i > 0) && (ct_tool_sh_ct_text_cat((&buf), (&cap), ",") != 0)))         {
             break;
         }
-        if (tool_sh_ct_text_cat((&buf), (&cap), ((args && args[i]) ? args[i] : "")) != 0) {
+        if (ct_tool_sh_ct_text_cat((&buf), (&cap), ((args && args[i]) ? args[i] : "")) != 0)         {
             break;
         }
     }
-    if (((i < nargs) || (tool_sh_ct_text_cat((&buf), (&cap), ">") != 0))) {
-        tool_sh_ct_text_free((&buf), (&cap));
+    if (((i < nargs) || (ct_tool_sh_ct_text_cat((&buf), (&cap), ">") != 0)))     {
+        ct_tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
     }
-    pooled = runtime_text_ct_intern(buf);
-    tool_sh_ct_text_free((&buf), (&cap));
+    pooled = ct_runtime_text_ct_intern(buf);
+    ct_tool_sh_ct_text_free((&buf), (&cap));
     return pooled;
 }

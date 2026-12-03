@@ -223,66 +223,66 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_sh_ct_text_init(char * *, int *, int);
-int tool_sh_ct_text_reset(char * *, int *, int);
-int tool_sh_ct_text_cat(char * *, int *, const char *);
-int tool_sh_ct_text_printf(char * *, int *, const char *, ...);
-int tool_sh_ct_text_fmt(char * *, int, const char *, ...);
-int tool_sh_ct_text_dup(const char *, char * *);
-char * tool_sh_ct_scratch_fmt(const char *, ...);
-char * tool_sh_ct_scratch_dup(const char *);
-char * tool_sh_ct_scratch_alloc(int);
-void tool_sh_ct_scratch_free_all(void);
-int tool_sh_ct_text_quote(char * *, int *, const char *);
-void tool_sh_ct_text_free(char * *, int *);
-int tool_sh_ct_sh_quote(const char *, char * *, int *);
-void tool_sh_ct_comment_text(const char *, char *, size_t);
-const char * tool_sh_ct_stable_path(const char *);
-FILE * tool_sh_ct_product_open(const char *, const char *);
-static int ct_text_need(char * *, int *, int, int);
-static void ct_scratch_die(const char *);
-static void ct_scratch_keep(char *);
-static const char * strstr_c(const char *, const char *);
+int ct_tool_sh_ct_text_init(char * *, int *, int);
+int ct_tool_sh_ct_text_reset(char * *, int *, int);
+int ct_tool_sh_ct_text_cat(char * *, int *, const char *);
+int ct_tool_sh_ct_text_printf(char * *, int *, const char *, ...);
+int ct_tool_sh_ct_text_fmt(char * *, int, const char *, ...);
+int ct_tool_sh_ct_text_dup(const char *, char * *);
+char * ct_tool_sh_ct_scratch_fmt(const char *, ...);
+char * ct_tool_sh_ct_scratch_dup(const char *);
+char * ct_tool_sh_ct_scratch_alloc(int);
+void ct_tool_sh_ct_scratch_free_all(void);
+int ct_tool_sh_ct_text_quote(char * *, int *, const char *);
+void ct_tool_sh_ct_text_free(char * *, int *);
+int ct_tool_sh_ct_sh_quote(const char *, char * *, int *);
+void ct_tool_sh_ct_comment_text(const char *, char *, size_t);
+const char * ct_tool_sh_ct_stable_path(const char *);
+FILE * ct_tool_sh_ct_product_open(const char *, const char *);
+static __attribute__((unused)) int ct_text_need(char * *, int *, int, int);
+static __attribute__((unused)) void ct_scratch_die(const char *);
+static __attribute__((unused)) void ct_scratch_keep(char *);
+static __attribute__((unused)) const char * ct_strstr_c(const char *, const char *);
 static struct Vec_char_p tool_sh_g_scratch;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:80 */
-static int ct_text_need(char * * buf, int * cap, int need, int init) {
+static __attribute__((unused)) int ct_text_need(char * * buf, int * cap, int need, int init) {
     int ncap;
     char * np;
-    if (((need < 0) || (need > TEXT_LIMIT))) {
+    if (((need < 0) || (need > TEXT_LIMIT)))     {
         return (-1);
     }
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     ncap = (((*cap) > 0) ? (*cap) : ((init > 0) ? init : 1));
-    while (ncap < need) {
-        if (ncap > (TEXT_LIMIT / 2)) {
+    while (ncap < need)     {
+        if (ncap > (TEXT_LIMIT / 2))         {
             ncap = TEXT_LIMIT;
             break;
         }
         ncap = (ncap * 2);
     }
-    if (ncap > TEXT_LIMIT) {
+    if (ncap > TEXT_LIMIT)     {
         ncap = TEXT_LIMIT;
     }
-    if (ncap < need) {
+    if (ncap < need)     {
         return (-1);
     }
     np = (char *)(realloc((*buf), (size_t)(ncap)));
-    if ((!np)) {
+    if ((!np))     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
@@ -291,9 +291,9 @@ static int ct_text_need(char * * buf, int * cap, int need, int init) {
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:107 */
-int tool_sh_ct_text_init(char * * buf, int * cap, int init) {
-    if ((*buf) == 0) {
-        if (ct_text_need(buf, cap, 1, init) != 0) {
+int ct_tool_sh_ct_text_init(char * * buf, int * cap, int init) {
+    if ((*buf) == 0)     {
+        if (ct_text_need(buf, cap, 1, init) != 0)         {
             return (-1);
         }
     }
@@ -301,35 +301,35 @@ int tool_sh_ct_text_init(char * * buf, int * cap, int init) {
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:116 */
-int tool_sh_ct_text_reset(char * * buf, int * cap, int init) {
-    return tool_sh_ct_text_init(buf, cap, init);
+int ct_tool_sh_ct_text_reset(char * * buf, int * cap, int init) {
+    return ct_tool_sh_ct_text_init(buf, cap, init);
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:121 */
-int tool_sh_ct_text_cat(char * * buf, int * cap, const char * s) {
+int ct_tool_sh_ct_text_cat(char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
-    if ((!s)) {
+    if ((!s))     {
         return 0;
     }
     l = ((*buf) ? strlen((*buf)) : 0);
     sl = strlen(s);
-    if (((l + sl) + 1) > (size_t)(TEXT_LIMIT)) {
+    if (((l + sl) + 1) > (size_t)(TEXT_LIMIT))     {
         return (-1);
     }
-    if (ct_text_need(buf, cap, (int)(((l + sl) + 1)), 1) != 0) {
+    if (ct_text_need(buf, cap, (int)(((l + sl) + 1)), 1) != 0)     {
         return (-1);
     }
     memcpy(((*buf) + l), s, (sl + 1));
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:134 */
-int tool_sh_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
+int ct_tool_sh_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
     va_list ap;
     size_t l;
     int n;
-    for (; ; ) {
-        if ((*buf) == 0) {
-            if (ct_text_need(buf, cap, 1, 1) != 0) {
+    for (; ; )     {
+        if ((*buf) == 0)         {
+            if (ct_text_need(buf, cap, 1, 1) != 0)             {
                 return (-1);
             }
             (*buf)[0] = 0;
@@ -338,20 +338,20 @@ int tool_sh_ct_text_printf(char * * buf, int * cap, const char * fmt, ...) {
         va_start(ap, fmt);
         n = vsnprintf(((*buf) + l), (size_t)(((*cap) - (int)(l))), fmt, ap);
         va_end(ap);
-        if (n < 0) {
+        if (n < 0)         {
             return (-1);
         }
-        if ((size_t)(n) < (size_t)(((*cap) - (int)(l)))) {
+        if ((size_t)(n) < (size_t)(((*cap) - (int)(l))))         {
             return 0;
         }
         (*buf)[l] = 0;
-        if (ct_text_need(buf, cap, (int)(((l + (size_t)(n)) + 1)), 1) != 0) {
+        if (ct_text_need(buf, cap, (int)(((l + (size_t)(n)) + 1)), 1) != 0)         {
             return (-1);
         }
     }
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:158 */
-int tool_sh_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
+int ct_tool_sh_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
     va_list ap;
     char * buf;
     char * grown;
@@ -360,34 +360,34 @@ int tool_sh_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
     int ncap;
     (*out) = (char *)(0);
     cap = ((init > 0) ? init : 1);
-    if (cap > TEXT_LIMIT) {
+    if (cap > TEXT_LIMIT)     {
         cap = TEXT_LIMIT;
     }
     buf = (char *)(malloc((size_t)(cap)));
-    if ((!buf)) {
+    if ((!buf))     {
         return (-1);
     }
-    for (; ; ) {
+    for (; ; )     {
         va_start(ap, fmt);
         n = vsnprintf(buf, (size_t)(cap), fmt, ap);
         va_end(ap);
-        if (n < 0) {
+        if (n < 0)         {
             free(buf);
             return (-1);
         }
-        if (n < cap) {
+        if (n < cap)         {
             break;
         }
-        if (cap >= TEXT_LIMIT) {
+        if (cap >= TEXT_LIMIT)         {
             free(buf);
             return (-3);
         }
         ncap = (cap * 2);
-        if (ncap > TEXT_LIMIT) {
+        if (ncap > TEXT_LIMIT)         {
             ncap = TEXT_LIMIT;
         }
         grown = (char *)(realloc(buf, (size_t)(ncap)));
-        if ((!grown)) {
+        if ((!grown))         {
             free(buf);
             return (-1);
         }
@@ -398,19 +398,19 @@ int tool_sh_ct_text_fmt(char * * out, int init, const char * fmt, ...) {
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:187 */
-int tool_sh_ct_text_dup(const char * s, char * * out) {
+int ct_tool_sh_ct_text_dup(const char * s, char * * out) {
     size_t n;
     char * buf;
     (*out) = (char *)(0);
-    if ((!s)) {
+    if ((!s))     {
         return (-1);
     }
     n = strlen(s);
-    if (n > (size_t)(TEXT_LIMIT)) {
+    if (n > (size_t)(TEXT_LIMIT))     {
         return (-3);
     }
     buf = (char *)(malloc((n + 1)));
-    if ((!buf)) {
+    if ((!buf))     {
         return (-1);
     }
     memcpy(buf, s, (n + 1));
@@ -418,18 +418,18 @@ int tool_sh_ct_text_dup(const char * s, char * * out) {
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:210 */
-static void ct_scratch_die(const char * what) {
+static __attribute__((unused)) void ct_scratch_die(const char * what) {
     fprintf(stderr, "ctc: %s\n", what);
     exit(1);
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:216 */
-static void ct_scratch_keep(char * p) {
-    if (Vec_char_p_push(&tool_sh_g_scratch, p) == 0) {
+static __attribute__((unused)) void ct_scratch_keep(char * p) {
+    if (ct_Vec_char_p_push(&tool_sh_g_scratch, p) == 0)     {
         ct_scratch_die("out of memory");
     }
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:221 */
-char * tool_sh_ct_scratch_fmt(const char * fmt, ...) {
+char * ct_tool_sh_ct_scratch_fmt(const char * fmt, ...) {
     va_list ap;
     char * buf;
     char * grown;
@@ -438,30 +438,30 @@ char * tool_sh_ct_scratch_fmt(const char * fmt, ...) {
     int ncap;
     cap = 1024;
     buf = (char *)(malloc((size_t)(cap)));
-    if ((!buf)) {
+    if ((!buf))     {
         ct_scratch_die("out of memory");
     }
-    for (; ; ) {
+    for (; ; )     {
         va_start(ap, fmt);
         n = vsnprintf(buf, (size_t)(cap), fmt, ap);
         va_end(ap);
-        if (n < 0) {
+        if (n < 0)         {
             free(buf);
             ct_scratch_die("bad formatted path");
         }
-        if (n < cap) {
+        if (n < cap)         {
             break;
         }
-        if (cap >= TEXT_LIMIT) {
+        if (cap >= TEXT_LIMIT)         {
             free(buf);
             ct_scratch_die("text exceeds 65536 bytes");
         }
         ncap = (cap * 2);
-        if (ncap > TEXT_LIMIT) {
+        if (ncap > TEXT_LIMIT)         {
             ncap = TEXT_LIMIT;
         }
         grown = (char *)(realloc(buf, (size_t)(ncap)));
-        if ((!grown)) {
+        if ((!grown))         {
             free(buf);
             ct_scratch_die("out of memory");
         }
@@ -472,18 +472,18 @@ char * tool_sh_ct_scratch_fmt(const char * fmt, ...) {
     return buf;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:257 */
-char * tool_sh_ct_scratch_dup(const char * s) {
+char * ct_tool_sh_ct_scratch_dup(const char * s) {
     size_t n;
     char * p;
-    if ((!s)) {
+    if ((!s))     {
         s = "";
     }
     n = strlen(s);
-    if (n > (size_t)(TEXT_LIMIT)) {
+    if (n > (size_t)(TEXT_LIMIT))     {
         ct_scratch_die("text exceeds 65536 bytes");
     }
     p = (char *)(malloc((n + 1)));
-    if ((!p)) {
+    if ((!p))     {
         ct_scratch_die("out of memory");
     }
     memcpy(p, s, (n + 1));
@@ -491,16 +491,16 @@ char * tool_sh_ct_scratch_dup(const char * s) {
     return p;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:272 */
-char * tool_sh_ct_scratch_alloc(int size) {
+char * ct_tool_sh_ct_scratch_alloc(int size) {
     char * p;
-    if (size < 1) {
+    if (size < 1)     {
         size = 1;
     }
-    if (size > TEXT_LIMIT) {
+    if (size > TEXT_LIMIT)     {
         ct_scratch_die("text exceeds 65536 bytes");
     }
     p = (char *)(malloc((size_t)(size)));
-    if ((!p)) {
+    if ((!p))     {
         ct_scratch_die("out of memory");
     }
     p[0] = 0;
@@ -508,46 +508,46 @@ char * tool_sh_ct_scratch_alloc(int size) {
     return p;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:285 */
-void tool_sh_ct_scratch_free_all(void) {
+void ct_tool_sh_ct_scratch_free_all(void) {
     int i;
     int n;
-    n = Vec_char_p_len(&tool_sh_g_scratch);
-    for (i = 0; i < n; i++) {
-        free(Vec_char_p_get(&tool_sh_g_scratch, i));
+    n = ct_Vec_char_p_len(&tool_sh_g_scratch);
+    for (i = 0; i < n; i++)     {
+        free(ct_Vec_char_p_get(&tool_sh_g_scratch, i));
     }
-    if (n > 0) {
-        Vec_char_p_release(&tool_sh_g_scratch);
+    if (n > 0)     {
+        ct_Vec_char_p_release(&tool_sh_g_scratch);
     }
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:298 */
-int tool_sh_ct_text_quote(char * * buf, int * cap, const char * s) {
+int ct_tool_sh_ct_text_quote(char * * buf, int * cap, const char * s) {
     size_t l;
     size_t sl;
     size_t i;
     size_t o;
-    if ((!s)) {
+    if ((!s))     {
         return (-1);
     }
     sl = strlen(s);
-    if (sl > ((size_t)((TEXT_LIMIT - 3)) / 4)) {
+    if (sl > ((size_t)((TEXT_LIMIT - 3)) / 4))     {
         return (-1);
     }
     l = ((*buf) ? strlen((*buf)) : 0);
-    if (ct_text_need(buf, cap, (int)(((l + (4 * sl)) + 3)), 1) != 0) {
+    if (ct_text_need(buf, cap, (int)(((l + (4 * sl)) + 3)), 1) != 0)     {
         return (-1);
     }
     o = l;
     (*buf)[o] = '\'';
     o++;
-    for (i = 0; i < sl; i++) {
-        if (s[i] == '\'') {
+    for (i = 0; i < sl; i++)     {
+        if (s[i] == '\'')         {
             (*buf)[o] = '\'';
             (*buf)[(o + 1)] = '\\';
             (*buf)[(o + 2)] = '\'';
             (*buf)[(o + 3)] = '\'';
             o += 4;
         }
-        else {
+        else         {
             (*buf)[o] = s[i];
             o++;
         }
@@ -558,39 +558,39 @@ int tool_sh_ct_text_quote(char * * buf, int * cap, const char * s) {
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:328 */
-void tool_sh_ct_text_free(char * * buf, int * cap) {
+void ct_tool_sh_ct_text_free(char * * buf, int * cap) {
     free((*buf));
     (*buf) = 0;
     (*cap) = 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:335 */
-int tool_sh_ct_sh_quote(const char * s, char * * out, int * cap) {
-    if ((*out) == 0) {
-        if (ct_text_need(out, cap, 1, 1) != 0) {
+int ct_tool_sh_ct_sh_quote(const char * s, char * * out, int * cap) {
+    if ((*out) == 0)     {
+        if (ct_text_need(out, cap, 1, 1) != 0)         {
             return (-1);
         }
     }
     (*out)[0] = 0;
-    return tool_sh_ct_text_quote(out, cap, s);
+    return ct_tool_sh_ct_text_quote(out, cap, s);
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:344 */
-FILE * tool_sh_ct_product_open(const char * path, const char * mode) {
+FILE * ct_tool_sh_ct_product_open(const char * path, const char * mode) {
     struct stat st;
-    if (((lstat(path, (&st)) == 0) && (!S_ISREG(st.st_mode)))) {
+    if (((lstat(path, (&st)) == 0) && (!S_ISREG(st.st_mode))))     {
         return 0;
     }
     return fopen(path, mode);
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:352 */
-void tool_sh_ct_comment_text(const char * s, char * out, size_t cap) {
+void ct_tool_sh_ct_comment_text(const char * s, char * out, size_t cap) {
     size_t o;
     o = 0;
-    if ((!s)) {
+    if ((!s))     {
         s = "";
     }
-    while ((*s)) {
-        if (((s[0] == '*') && (s[1] == '/'))) {
-            if ((o + 4) >= cap) {
+    while ((*s))     {
+        if (((s[0] == '*') && (s[1] == '/')))         {
+            if ((o + 4) >= cap)             {
                 break;
             }
             out[o++] = '*';
@@ -598,16 +598,16 @@ void tool_sh_ct_comment_text(const char * s, char * out, size_t cap) {
             out[o++] = '/';
             s += 2;
         }
-        else {
-            if ((((*s) == '\n') || ((*s) == '\r'))) {
-                if ((o + 2) >= cap) {
+        else         {
+            if ((((*s) == '\n') || ((*s) == '\r')))             {
+                if ((o + 2) >= cap)                 {
                     break;
                 }
                 out[o++] = ' ';
                 s++;
             }
-            else {
-                if ((o + 2) >= cap) {
+            else             {
+                if ((o + 2) >= cap)                 {
                     break;
                 }
                 out[o++] = (*s++);
@@ -617,51 +617,51 @@ void tool_sh_ct_comment_text(const char * s, char * out, size_t cap) {
     out[o] = 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:378 */
-static const char * strstr_c(const char * hay, const char * needle) {
+static __attribute__((unused)) const char * ct_strstr_c(const char * hay, const char * needle) {
     size_t hn;
     size_t nn;
     size_t i;
     hn = strlen(hay);
     nn = strlen(needle);
-    if (((nn == 0) || (nn > hn))) {
+    if (((nn == 0) || (nn > hn)))     {
         return 0;
     }
-    for (i = 0; (i + nn) <= hn; i++) {
-        if (strncmp((hay + i), needle, nn) == 0) {
+    for (i = 0; (i + nn) <= hn; i++)     {
+        if (strncmp((hay + i), needle, nn) == 0)         {
             return (hay + i);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/sh/Sh.h.ct:392 */
-const char * tool_sh_ct_stable_path(const char * path) {
+const char * ct_tool_sh_ct_stable_path(const char * path) {
     static char * g_cwd = 0;
     static int cwd_state = (-1);
     const char * p;
-    if ((!path)) {
+    if ((!path))     {
         return "";
     }
-    if (path[0] != '/') {
+    if (path[0] != '/')     {
         return path;
     }
     p = path;
-{
-        const char * core = strstr_c(p, "/lib/core/");
-        const char * std = strstr_c(p, "/lib/std/");
-        if (core) {
+    {
+        const char * core = ct_strstr_c(p, "/lib/core/");
+        const char * std = ct_strstr_c(p, "/lib/std/");
+        if (core)         {
             return (core + 1);
         }
-        if (std) {
+        if (std)         {
             return (std + 1);
         }
     }
-    if (cwd_state < 0) {
+    if (cwd_state < 0)     {
         g_cwd = (char *)(malloc(4096));
         cwd_state = ((g_cwd && getcwd(g_cwd, 4096)) ? 1 : 0);
     }
-    if (cwd_state == 1) {
+    if (cwd_state == 1)     {
         size_t n = strlen(g_cwd);
-        if (((((n > 0) && (n < 4095)) && (strncmp(path, g_cwd, n) == 0)) && (path[n] == '/'))) {
+        if (((((n > 0) && (n < 4095)) && (strncmp(path, g_cwd, n) == 0)) && (path[n] == '/')))         {
             return ((path + n) + 1);
         }
     }

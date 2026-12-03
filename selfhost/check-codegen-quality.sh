@@ -445,6 +445,25 @@ EOF
     exit 0
 fi
 
+# ------------------------------------------------------------------- SH-131
+# Portability and symbol hygiene are a separate contract over the same 15
+# corpora (CQ-2/CQ-5/CQ-6): c99-pedantic, no GNU statement expression, no
+# sret scaffolding, no column-0 block, only `main` + `ct_*` global text
+# symbols, `-g` local symbols, and the two emit shapes running identically.
+echo
+echo "== SH-131: portability and symbol hygiene =="
+if [ -f test/ast/sh131_portability.sh ]; then
+    if sh test/ast/sh131_portability.sh "$ct" >"$work/sh131.log" 2>&1; then
+        tail -n 1 "$work/sh131.log"
+    else
+        sed 's/^/    /' "$work/sh131.log" | grep -E 'FAIL|sh131-portability' | head -n 20
+        soft_note "SH-131 portability"
+    fi
+else
+    echo "FAIL SH-131: test/ast/sh131_portability.sh is missing"
+    soft_note "SH-131 portability"
+fi
+
 # ------------------------------------------------------------------ verdict
 echo
 if [ "$fail" -eq 0 ] && [ "$softfail" -eq 0 ]; then

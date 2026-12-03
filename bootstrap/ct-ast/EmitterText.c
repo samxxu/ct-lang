@@ -231,61 +231,61 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int backend_emit_dims_depth(const char *);
-int backend_emit_hoist_ctype(int, char *, int, int *);
-const char * backend_emit_sb_prefix(int);
-int backend_emit_sb_text_has_word(const char *, const char *);
-int backend_emit_sb_text_place_p(const char *);
-int backend_emit_sb_view_ret(const char *);
-int backend_emit_unit_has_adt(int, int);
-int backend_emit_init_has_elem_groups(const char *);
-const char * backend_emit_elem_ret_ctype(int, const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_backend_emit_dims_depth(const char *);
+int ct_backend_emit_hoist_ctype(int, char *, int, int *);
+const char * ct_backend_emit_sb_prefix(int);
+int ct_backend_emit_sb_text_has_word(const char *, const char *);
+int ct_backend_emit_sb_text_place_p(const char *);
+int ct_backend_emit_sb_view_ret(const char *);
+int ct_backend_emit_unit_has_adt(int, int);
+int ct_backend_emit_init_has_elem_groups(const char *);
+const char * ct_backend_emit_elem_ret_ctype(int, const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:57 */
-int backend_emit_dims_depth(const char * dims) {
+int ct_backend_emit_dims_depth(const char * dims) {
     int i;
     int n;
     n = 0;
-    for (i = 0; dims[i]; i++) {
-        if (dims[i] == '[') {
+    for (i = 0; dims[i]; i++)     {
+        if (dims[i] == '[')         {
             n++;
         }
     }
     return n;
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:69 */
-int backend_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
+int ct_backend_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
     struct frontend_parse_Expr * ex;
-    ex = frontend_parse_expr_get();
+    ex = ct_frontend_parse_expr_get();
     return ex->__frontend_parse_exprstatictype_vptr->static_ctype(ex, n, out, cap, depth, 0);
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:77 */
-const char * backend_emit_sb_prefix(int kind) {
+const char * ct_backend_emit_sb_prefix(int kind) {
     return ((kind == 2) ? "U16String" : "String");
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:83 */
-int backend_emit_sb_text_has_word(const char * txt, const char * w) {
+int ct_backend_emit_sb_text_has_word(const char * txt, const char * w) {
     size_t n = strlen(w);
     const char * p = txt;
-    if (n == 0) {
+    if (n == 0)     {
         return 0;
     }
-    while ((p = strstr(p, w)) != 0) {
+    while ((p = strstr(p, w)) != 0)     {
         int left = ((p == txt) || (!(isalnum((unsigned char)(p[(-1)])) || (p[(-1)] == '_'))));
         int right = (!(isalnum((unsigned char)(p[n])) || (p[n] == '_')));
-        if ((left && right)) {
+        if ((left && right))         {
             return 1;
         }
         p++;
@@ -293,103 +293,103 @@ int backend_emit_sb_text_has_word(const char * txt, const char * w) {
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:99 */
-int backend_emit_sb_text_place_p(const char * e) {
+int ct_backend_emit_sb_text_place_p(const char * e) {
     const char * p = e;
     int n;
-    if ((!p)) {
+    if ((!p))     {
         return 0;
     }
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
-    if ((*p) == '*') {
+    if ((*p) == '*')     {
         p++;
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
     }
-    if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_')))) {
+    if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_'))))     {
         return 0;
     }
-    while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))) {
+    while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))     {
         p++;
     }
-    for (; ; ) {
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+    for (; ; )     {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
-        if ((*p) == '.') {
+        if ((*p) == '.')         {
             p++;
-            if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_')))) {
+            if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_'))))             {
                 return 0;
             }
-            while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))) {
+            while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))             {
                 p++;
             }
             continue;
         }
-        if ((((*p) == '-') && (p[1] == '>'))) {
+        if ((((*p) == '-') && (p[1] == '>')))         {
             p += 2;
-            if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_')))) {
+            if ((!(((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || ((*p) == '_'))))             {
                 return 0;
             }
-            while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))) {
+            while (((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))             {
                 p++;
             }
             continue;
         }
-        if ((*p) == '[') {
+        if ((*p) == '[')         {
             n = 1;
             p++;
-            while (((*p) && (n > 0))) {
-                if ((*p) == '[') {
+            while (((*p) && (n > 0)))             {
+                if ((*p) == '[')                 {
                     n++;
                 }
-                else {
-                    if ((*p) == ']') {
+                else                 {
+                    if ((*p) == ']')                     {
                         n--;
                     }
                 }
                 p++;
             }
-            if (n != 0) {
+            if (n != 0)             {
                 return 0;
             }
             continue;
         }
         break;
     }
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
     return ((*p) == 0);
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:149 */
-int backend_emit_sb_view_ret(const char * t) {
-    if (t == 0) {
+int ct_backend_emit_sb_view_ret(const char * t) {
+    if (t == 0)     {
         return 0;
     }
-    if (strncmp(t, "struct ", 7) == 0) {
+    if (strncmp(t, "struct ", 7) == 0)     {
         t += 7;
     }
-    if ((((strcmp(t, "Str") == 0) || (strcmp(t, "U16Str") == 0)) || (strcmp(t, "__ct_slice") == 0))) {
+    if ((((strcmp(t, "Str") == 0) || (strcmp(t, "U16Str") == 0)) || (strcmp(t, "__ct_slice") == 0)))     {
         return 1;
     }
-    if (strchr(t, '*')) {
+    if (strchr(t, '*'))     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:168 */
-int backend_emit_unit_has_adt(int u, int pub_only) {
+int ct_backend_emit_unit_has_adt(int u, int pub_only) {
     int i;
     int n;
-    struct frontend_sym_Adt * adts = frontend_sym_ct_adts((&n));
-    for (i = 0; (adts && (i < n)); i++) {
-        if (adts[i].owner != u) {
+    struct frontend_sym_Adt * adts = ct_frontend_sym_ct_adts((&n));
+    for (i = 0; (adts && (i < n)); i++)     {
+        if (adts[i].owner != u)         {
             continue;
         }
-        if ((pub_only && (!adts[i].is_pub))) {
+        if ((pub_only && (!adts[i].is_pub)))         {
             continue;
         }
         return 1;
@@ -397,30 +397,30 @@ int backend_emit_unit_has_adt(int u, int pub_only) {
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:184 */
-int backend_emit_init_has_elem_groups(const char * t) {
+int ct_backend_emit_init_has_elem_groups(const char * t) {
     int i;
     int depth;
     depth = 0;
-    for (i = 0; t[i]; i++) {
-        if (((t[i] == '"') || (t[i] == '\''))) {
+    for (i = 0; t[i]; i++)     {
+        if (((t[i] == '"') || (t[i] == '\'')))         {
             char q = t[i];
             i++;
-            while ((t[i] && (t[i] != q))) {
-                if (((t[i] == '\\') && t[(i + 1)])) {
+            while ((t[i] && (t[i] != q)))             {
+                if (((t[i] == '\\') && t[(i + 1)]))                 {
                     i++;
                 }
                 i++;
             }
             continue;
         }
-        if (t[i] == '{') {
+        if (t[i] == '{')         {
             depth++;
-            if (depth == 2) {
+            if (depth == 2)             {
                 return 1;
             }
         }
-        else {
-            if (t[i] == '}') {
+        else         {
+            if (t[i] == '}')             {
                 depth--;
             }
         }
@@ -428,7 +428,7 @@ int backend_emit_init_has_elem_groups(const char * t) {
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitterText.h.ct:215 */
-const char * backend_emit_elem_ret_ctype(int inst, const char * text) {
+const char * ct_backend_emit_elem_ret_ctype(int inst, const char * text) {
     const char * cur;
     int ti;
     int tn;
@@ -436,39 +436,39 @@ const char * backend_emit_elem_ret_ctype(int inst, const char * text) {
     int j;
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
-    ins = frontend_sym_ct_insts((&k));
-    if ((((!ins) || (inst < 0)) || (inst >= k))) {
+    ins = ct_frontend_sym_ct_insts((&k));
+    if ((((!ins) || (inst < 0)) || (inst >= k)))     {
         return (const char *)(0);
     }
     ti = ins[inst].tmpl_row;
-    tps = frontend_sym_ct_tmpls((&tn));
+    tps = ct_frontend_sym_ct_tmpls((&tn));
     cur = (text ? text : "");
-    if (((ti >= 0) && tps)) {
-        for (j = 0; j < tps[ti].ntparams; j++) {
-            if (j >= ins[inst].nargs) {
+    if (((ti >= 0) && tps))     {
+        for (j = 0; j < tps[ti].ntparams; j++)         {
+            if (j >= ins[inst].nargs)             {
                 break;
             }
-            if ((tps[ti].tparam[j] && ins[inst].ctype[j])) {
-                cur = frontend_sym_ct_generic_subst_text(cur, tps[ti].tparam[j], ins[inst].ctype[j]);
-                if ((!cur)) {
+            if ((tps[ti].tparam[j] && ins[inst].ctype[j]))             {
+                cur = ct_frontend_sym_ct_generic_subst_text(cur, tps[ti].tparam[j], ins[inst].ctype[j]);
+                if ((!cur))                 {
                     return (const char *)(0);
                 }
             }
         }
     }
-    if (strchr(cur, '<')) {
+    if (strchr(cur, '<'))     {
         char * res = (char *)(malloc(TEXT_LIMIT));
         const char * pooled;
-        if ((!res)) {
+        if ((!res))         {
             return (const char *)(0);
         }
-        if (frontend_sym_ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+        if (ct_frontend_sym_ct_inst_resolve(cur, res, TEXT_LIMIT) != 0)         {
             free(res);
             return (const char *)(0);
         }
-        pooled = runtime_text_ct_intern(res);
+        pooled = ct_runtime_text_ct_intern(res);
         free(res);
         return pooled;
     }
-    return runtime_text_ct_intern(cur);
+    return ct_runtime_text_ct_intern(cur);
 }

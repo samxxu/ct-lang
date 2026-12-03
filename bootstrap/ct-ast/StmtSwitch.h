@@ -242,13 +242,13 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_StmtSwitch_vtbl frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable;
+extern const struct frontend_parse_StmtSwitch_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable;
 
 struct frontend_parse_StmtSwitch {
     int unused;
 };
-int frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
-int frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
-int frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
+int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
+int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
+int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
 
 #endif

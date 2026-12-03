@@ -303,12 +303,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprOptional_vtbl frontend_parse_Expr_frontend_parse_ExprOptional_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprOptional_vtbl ct_frontend_parse_Expr_frontend_parse_ExprOptional_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:169 */
-static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void *self) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int sp;
     int sbol;
@@ -340,18 +340,18 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void 
     ssuf_ptr = _self->lex->toksuffix.ptr;
     ssuf_len = _self->lex->toksuffix.len;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_NUM) && (_self->lex->__frontend_lex_lexops_vptr->tok_first(_self->lex) == '.'))) {
+    if (((_self->lex->tok == T_NUM) && (_self->lex->__frontend_lex_lexops_vptr->tok_first(_self->lex) == '.')))     {
         kind = 0;
     }
-    else {
-        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "."))) {
+    else     {
+        if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ".")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (_self->lex->tok == T_ID) {
+            if (_self->lex->tok == T_ID)             {
                 kind = 1;
             }
         }
-        else {
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "["))) {
+        else         {
+            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")))             {
                 kind = 2;
             }
         }
@@ -374,28 +374,28 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void 
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:190 */
-static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, int line, int col) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * label;
     (void)(_self);
-    if (strchr(ty, '*') != 0) {
+    if (strchr(ty, '*') != 0)     {
         return 0;
     }
-    if (((strncmp(ty, "struct ", 7) != 0) && (strncmp(ty, "union ", 6) != 0))) {
+    if (((strncmp(ty, "struct ", 7) != 0) && (strncmp(ty, "union ", 6) != 0)))     {
         return 0;
     }
     label = _self->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self, ty);
-    if ((!label)) {
+    if ((!label))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    if (subscript) {
-        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), _self->sup->mem->path);
+    if (subscript)     {
+        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("optional subscript result must be a pointer or scalar; '%s' has no NULL representation", label), _self->sup->mem->path);
     }
-    return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), _self->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), _self->sup->mem->path);
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:264 */
-static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self, int recv, const char * fname, int line, int col) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self, int recv, const char * fname, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * rty;
     const char * base;
@@ -409,73 +409,73 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self,
     int inst;
     int nins;
     struct frontend_sym_StructInst * ins;
-    if (((((_self->arena->nodes[recv].kind == N_MCALL) && (_self->arena->nodes[recv].aux == 9)) && (strcmp(_self->arena->nodes[recv].text2, "get") == 0)) && (strncmp(_self->arena->nodes[recv].text, "struct Map_", 11) == 0))) {
-        inst = frontend_sym_ct_inst_find((_self->arena->nodes[recv].text + 7));
-        ins = frontend_sym_ct_insts((&nins));
-        if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0))) {
-            return tool_diag_ct_sem_error(line, col, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", _self->sup->mem->path);
+    if (((((_self->arena->nodes[recv].kind == N_MCALL) && (_self->arena->nodes[recv].aux == 9)) && (strcmp(_self->arena->nodes[recv].text2, "get") == 0)) && (strncmp(_self->arena->nodes[recv].text, "struct Map_", 11) == 0)))     {
+        inst = ct_frontend_sym_ct_inst_find((_self->arena->nodes[recv].text + 7));
+        ins = ct_frontend_sym_ct_insts((&nins));
+        if ((((((inst >= 0) && ins) && (inst < nins)) && (ins[inst].nargs == 2)) && (strchr(ins[inst].ctype[1], '*') != 0)))         {
+            return ct_tool_diag_ct_sem_error(line, col, "optional chain on a map lookup requires a value-typed V; got pointer value type; use a map of values or guard the inner pointer", _self->sup->mem->path);
         }
     }
     rty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, recv, (&ad), 0);
-    if (((!rty) || (ad != 0))) {
+    if (((!rty) || (ad != 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the receiver type of '?.'");
     }
-    if (strchr(rty, '*') == 0) {
-        return tool_diag_ct_sem_error(line, col, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
+    if (strchr(rty, '*') == 0)     {
+        return ct_tool_diag_ct_sem_error(line, col, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
     }
     base = rty;
     n = strlen(base);
-    while (((n > 0) && (base[(n - 1)] == ' '))) {
+    while (((n > 0) && (base[(n - 1)] == ' ')))     {
         n--;
     }
-    if (((n == 0) || (base[(n - 1)] != '*'))) {
-        return tool_diag_ct_sem_error(line, col, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
+    if (((n == 0) || (base[(n - 1)] != '*')))     {
+        return ct_tool_diag_ct_sem_error(line, col, "optional chain '?.' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
     }
     n--;
-    while (((n > 0) && (base[(n - 1)] == ' '))) {
+    while (((n > 0) && (base[(n - 1)] == ' ')))     {
         n--;
     }
-    base = runtime_text_ct_intern_len(base, (int)(n));
-    if ((!base)) {
+    base = ct_runtime_text_ct_intern_len(base, (int)(n));
+    if ((!base))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    if (strncmp(base, "struct ", 7) == 0) {
-        base = runtime_text_ct_intern((base + 7));
-        if ((!base)) {
+    if (strncmp(base, "struct ", 7) == 0)     {
+        base = ct_runtime_text_ct_intern((base + 7));
+        if ((!base))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
+    if (si < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the '?.' receiver is not a struct pointer");
     }
     fi = (-1);
-    for (i = 0; i < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; i++) {
-        if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, si, i)->name, fname) == 0) {
+    for (i = 0; i < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; i++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, i)->name, fname) == 0)         {
             fi = i;
             break;
         }
     }
-    if (fi < 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
+    if (fi < 0)     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
     }
-    fty = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, 0);
-    if ((!fty)) {
+    fty = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, 0);
+    if ((!fty))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the optional field type");
     }
-    if (_self->__frontend_parse_exproptional_vptr->opt_result_ok(_self, fty, 0, line, col) != 0) {
+    if (_self->__frontend_parse_exproptional_vptr->opt_result_ok(_self, fty, 0, line, col) != 0)     {
         return (-1);
     }
     m = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_OPT);
-    if (m < 0) {
+    if (m < 0)     {
         return (-1);
     }
     _self->arena->nodes[m].a = recv;
     _self->arena->nodes[m].aux = 1;
     _self->arena->nodes[m].line = line;
     _self->arena->nodes[m].num = col;
-    _self->arena->nodes[m].text = runtime_text_ct_intern(fname);
-    if ((!_self->arena->nodes[m].text)) {
+    _self->arena->nodes[m].text = ct_runtime_text_ct_intern(fname);
+    if ((!_self->arena->nodes[m].text))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->arena->nodes[m].text2 = fty;
@@ -484,7 +484,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self,
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:315 */
-static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *self, int recv, int idx, int line, int col) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *self, int recv, int idx, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * rty;
     const char * base;
@@ -496,27 +496,27 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *s
     int nins;
     struct frontend_sym_StructInst * ins;
     rty = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, recv, (&ad), 0);
-    if (((!rty) || (ad != 0))) {
+    if (((!rty) || (ad != 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the receiver type of '?['");
     }
-    if (strchr(rty, '*') == 0) {
-        return tool_diag_ct_sem_error(line, col, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
+    if (strchr(rty, '*') == 0)     {
+        return ct_tool_diag_ct_sem_error(line, col, "optional subscript '?[' requires a pointer receiver; a struct value has no empty state", _self->sup->mem->path);
     }
     base = rty;
     n = strlen(base);
-    while (((n > 0) && (base[(n - 1)] == ' '))) {
+    while (((n > 0) && (base[(n - 1)] == ' ')))     {
         n--;
     }
     n--;
-    while (((n > 0) && (base[(n - 1)] == ' '))) {
+    while (((n > 0) && (base[(n - 1)] == ' ')))     {
         n--;
     }
-    base = runtime_text_ct_intern_len(base, (int)(n));
-    if ((!base)) {
+    base = ct_runtime_text_ct_intern_len(base, (int)(n));
+    if ((!base))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     m = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_OPT);
-    if (m < 0) {
+    if (m < 0)     {
         return (-1);
     }
     _self->arena->nodes[m].a = recv;
@@ -524,24 +524,24 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *s
     _self->arena->nodes[m].line = line;
     _self->arena->nodes[m].num = col;
     _self->arena->nodes[m].text4 = rty;
-    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = frontend_sym_ct_inst_find((base + 7))) >= 0))) {
-        ins = frontend_sym_ct_insts((&nins));
-        if ((((!ins) || (inst >= nins)) || (ins[inst].nargs != 2))) {
+    if (((strncmp(base, "struct Map_", 11) == 0) && ((inst = ct_frontend_sym_ct_inst_find((base + 7))) >= 0)))     {
+        ins = ct_frontend_sym_ct_insts((&nins));
+        if ((((!ins) || (inst >= nins)) || (ins[inst].nargs != 2)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the Map value type");
         }
-        rty2 = runtime_text_ct_internf("%s *", ins[inst].ctype[1]);
-        if ((!rty2)) {
+        rty2 = ct_runtime_text_ct_internf("%s *", ins[inst].ctype[1]);
+        if ((!rty2))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         _self->arena->nodes[m].aux = 3;
-        _self->arena->nodes[m].text = runtime_text_ct_intern((base + 7));
-        if ((!_self->arena->nodes[m].text)) {
+        _self->arena->nodes[m].text = ct_runtime_text_ct_intern((base + 7));
+        if ((!_self->arena->nodes[m].text))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         _self->arena->nodes[m].text2 = rty2;
         return m;
     }
-    if (_self->__frontend_parse_exproptional_vptr->opt_result_ok(_self, base, 1, line, col) != 0) {
+    if (_self->__frontend_parse_exproptional_vptr->opt_result_ok(_self, base, 1, line, col) != 0)     {
         return (-1);
     }
     _self->arena->nodes[m].aux = 2;
@@ -550,32 +550,32 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *s
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:327 */
-static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check(void *self, int n, int line, int col) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check(void *self, int n, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int at = n;
-    while (((at >= 0) && ((_self->arena->nodes[at].kind == N_MEMBER) || (_self->arena->nodes[at].kind == N_ARROW)))) {
+    while (((at >= 0) && ((_self->arena->nodes[at].kind == N_MEMBER) || (_self->arena->nodes[at].kind == N_ARROW))))     {
         at = _self->arena->nodes[at].a;
     }
-    if (((at < 0) || (_self->arena->nodes[at].kind != N_OPT))) {
+    if (((at < 0) || (_self->arena->nodes[at].kind != N_OPT)))     {
         return 0;
     }
-    return tool_diag_ct_sem_error(line, col, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", _self->sup->mem->path);
+    return ct_tool_diag_ct_sem_error(line, col, "optional chain/subscript is not an lvalue; it cannot be assigned or address-taken", _self->sup->mem->path);
 }
 
-const struct frontend_parse_ExprOptional_vtbl frontend_parse_Expr_frontend_parse_ExprOptional_vtable = {
-    .opt_suffix_kind = frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind,
-    .opt_result_ok = frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok,
-    .opt_field = frontend_parse_Expr_frontend_parse_ExprOptional_opt_field,
-    .opt_subscript = frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript,
-    .opt_lvalue_check = frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check
+const struct frontend_parse_ExprOptional_vtbl ct_frontend_parse_Expr_frontend_parse_ExprOptional_vtable = {
+    .opt_suffix_kind = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind,
+    .opt_result_ok = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok,
+    .opt_field = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field,
+    .opt_subscript = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript,
+    .opt_lvalue_check = ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

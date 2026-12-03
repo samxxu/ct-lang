@@ -243,7 +243,7 @@ struct frontend_parse_MapBuildOps_iface {
     const struct frontend_parse_MapBuildOps_vtbl *vt;
 };
 
-extern const struct frontend_parse_MapBuildOps_vtbl frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
+extern const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
 
 struct frontend_parse_MapBuild {
     struct frontend_lex_Lexer * lex;
@@ -256,7 +256,7 @@ struct frontend_parse_MapBuild {
     int * unit_is_map;
     const struct frontend_parse_MapBuildOps_vtbl *__frontend_parse_mapbuildops_vptr;
 };
-void frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
-struct frontend_parse_MapBuild * frontend_parse_mapbuild_get(void);
+void ct_frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
+struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
 
 #endif

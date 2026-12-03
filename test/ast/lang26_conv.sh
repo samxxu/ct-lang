@@ -407,10 +407,10 @@ CT
 mkdir -p "$work/decode"
 if ! "$CT" build --emit-c "$work/decode.ct" -o "$work/decode" >"$work/decode.log" 2>&1; then
     bad "decode: the fixture did not compile" "$(cat "$work/decode.log")"
-elif ! grep -qF "return Node_as(&n)" "$work/decode/decode.c" \
-     || grep -qF "Node_decode(&n)" "$work/decode/decode.c"; then
+elif ! grep -qF "return ct_Node_as(&n)" "$work/decode/decode.c" \
+     || grep -qF "ct_Node_decode(&n)" "$work/decode/decode.c"; then
     bad "decode: a binding site called decode" \
-        "$(grep -n 'Node_as\|Node_decode' "$work/decode/decode.c" | head -3)"
+        "$(grep -n 'ct_Node_as\|ct_Node_decode' "$work/decode/decode.c" | head -3)"
 else
     ok "decode: a bare binding site calls as, never decode"
 fi

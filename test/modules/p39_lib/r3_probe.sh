@@ -21,9 +21,9 @@ if [ -f "$hdr" ]; then
     grep -q '^#define LIB_ABI_VERSION 1$' "$hdr" || { echo "FAIL r3: version macro" >&2; fail=1; }
     grep -Eq '^#define LIB_ABI_HASH 0x[0-9a-f]{8}$' "$hdr" || { echo "FAIL r3: hash macro" >&2; fail=1; }
     grep -q '^struct Point;$' "$hdr" || { echo "FAIL r3: struct forward" >&2; fail=1; }
-    grep -q '^int add(int, int);$' "$hdr" || { echo "FAIL r3: add prototype" >&2; fail=1; }
-    grep -q '^const char \* name(void);$' "$hdr" || { echo "FAIL r3: name prototype" >&2; fail=1; }
-    grep -q '^int point_x(struct Point \*);$' "$hdr" || { echo "FAIL r3: point_x prototype" >&2; fail=1; }
+    grep -q '^int ct_add(int, int);$' "$hdr" || { echo "FAIL r3: add prototype" >&2; fail=1; }
+    grep -q '^const char \* ct_name(void);$' "$hdr" || { echo "FAIL r3: name prototype" >&2; fail=1; }
+    grep -q '^int ct_point_x(struct Point \*);$' "$hdr" || { echo "FAIL r3: point_x prototype" >&2; fail=1; }
     if grep -Eq '_iface|_vtbl|Vec_|Map_|Str_' "$hdr"; then
         echo "FAIL r3: forbidden ABI spelling" >&2
         fail=1

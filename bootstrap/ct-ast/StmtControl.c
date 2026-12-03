@@ -307,35 +307,35 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_StmtControl_vtbl frontend_parse_Stmt_frontend_parse_StmtControl_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
-static int frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
     int m;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = _self->arena->nodes[n].kind;
-    if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT))) {
+    if ((((k == N_RET) || (k == N_BREAK)) || (k == N_CONT)))     {
         return 1;
     }
-    if (k == N_BLOCK) {
+    if (k == N_BLOCK)     {
         m = _self->arena->nodes[n].a;
-        if (m < 0) {
+        if (m < 0)         {
             return 0;
         }
-        while (_self->arena->nodes[m].next >= 0) {
+        while (_self->arena->nodes[m].next >= 0)         {
             m = _self->arena->nodes[m].next;
         }
         return _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, m);
     }
-    if (k == N_IF) {
+    if (k == N_IF)     {
         int e = _self->arena->nodes[n].c;
-        if (e < 0) {
+        if (e < 0)         {
             return 0;
         }
         return (_self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, _self->arena->nodes[n].b) && _self->__frontend_parse_stmtcontrol_vptr->stmt_terminates(_self, e));
@@ -344,49 +344,49 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
-static int frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
-{
+    {
         int k = _self->arena->nodes[n].kind;
-        if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE))) {
+        if (((((k == N_RET) || (k == N_WHILE)) || (k == N_FOR)) || (k == N_DOWHILE)))         {
             return 1;
         }
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].a)) {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].a))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].b)) {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].b))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].c)) {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].c))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].d)) {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].d))     {
         return 1;
     }
     return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].next);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
-static int frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
-    if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2))) {
+    if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
         return 0;
     }
-    if (((((!ret) || (!ret[0])) || (strcmp(ret, "void") == 0)) || (body < 0))) {
+    if (((((!ret) || (!ret[0])) || (strcmp(ret, "void") == 0)) || (body < 0)))     {
         return 0;
     }
-    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, body)) {
+    if (_self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, body))     {
         return 0;
     }
-    return tool_diag_ct_sem_error(line, 0, "non-void function may not return a value", _self->mem->path);
+    return ct_tool_diag_ct_sem_error(line, 0, "non-void function may not return a value", _self->mem->path);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
-static int frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     (void)(_self);
     _self->nlabels = 0;
@@ -404,7 +404,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self)
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:230 */
-static int frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
     int j;
@@ -412,38 +412,38 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
     int gd;
     int ld;
     (void)(_self);
-    if ((_self->f_string_local && (_self->ngotos > 0))) {
+    if ((_self->f_string_local && (_self->ngotos > 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[0].line, "a goto cannot cross an owning String scope; restructure the code or release() explicitly");
     }
-    for (i = 0; i < _self->ngotos; i++) {
+    for (i = 0; i < _self->ngotos; i++)     {
         int li = _self->__frontend_parse_stmtswitch_vptr->label_find(_self, _self->gotos[i].name);
-        if (li < 0) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->gotos[i].name));
+        if (li < 0)         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, ct_tool_sh_ct_scratch_fmt("label '%s' is not defined", _self->gotos[i].name));
         }
         gd = _self->gotos[i].depth;
         ld = _self->labels[li].depth;
         k = 0;
-        while ((((k < gd) && (k < ld)) && (_self->gotos[i].path[k] == _self->labels[li].path[k]))) {
+        while ((((k < gd) && (k < ld)) && (_self->gotos[i].path[k] == _self->labels[li].path[k])))         {
             k++;
         }
-        for (j = k; j < gd; j++) {
-            if (_self->gotos[i].has[j]) {
+        for (j = k; j < gd; j++)         {
+            if (_self->gotos[i].has[j])             {
                 int b;
                 int has_err = 0;
-                for (b = 0; b < 256; b++) {
-                    if (_self->defer_ids[b] == _self->gotos[i].path[j]) {
+                for (b = 0; b < 256; b++)                 {
+                    if (_self->defer_ids[b] == _self->gotos[i].path[j])                     {
                         has_err = _self->defer_block_err[b];
                     }
                 }
                 return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->gotos[i].line, (has_err ? "a goto cannot cross a block with errdefer" : "a goto cannot cross a block with defer"));
             }
         }
-        for (j = k; j < ld; j++) {
-            if (_self->labels[li].has[j]) {
+        for (j = k; j < ld; j++)         {
+            if (_self->labels[li].has[j])             {
                 int b;
                 int has_err = 0;
-                for (b = 0; b < 256; b++) {
-                    if (_self->defer_ids[b] == _self->labels[li].path[j]) {
+                for (b = 0; b < 256; b++)                 {
+                    if (_self->defer_ids[b] == _self->labels[li].path[j])                     {
                         has_err = _self->defer_block_err[b];
                     }
                 }
@@ -454,20 +454,20 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
     return 0;
 }
 
-const struct frontend_parse_StmtControl_vtbl frontend_parse_Stmt_frontend_parse_StmtControl_vtable = {
-    .stmt_terminates = frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates,
-    .body_has_jump = frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump,
-    .missing_return_check = frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check,
-    .func_begin = frontend_parse_Stmt_frontend_parse_StmtControl_func_begin,
-    .func_end = frontend_parse_Stmt_frontend_parse_StmtControl_func_end
+const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtControl_vtable = {
+    .stmt_terminates = ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates,
+    .body_has_jump = ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump,
+    .missing_return_check = ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check,
+    .func_begin = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin,
+    .func_end = ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

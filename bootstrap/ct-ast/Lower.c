@@ -437,8 +437,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct backend_lir_LowerConfig {
     int mode;
@@ -446,229 +446,232 @@ struct backend_lir_LowerConfig {
     int defaulted;
     int global_no_bodies;
 };
-int backend_lir_ct_lir_on(void);
-int backend_lir_ct_lir_emit_on(void);
-void backend_lir_ct_lir_set_switch(int);
-void backend_lir_ct_lir_default_build(void);
-void backend_lir_ct_lir_default_compile(void);
-void backend_lir_ct_lir_disable_bodies(void);
-int backend_lir_ct_lir_forced(void);
-int backend_lir_ct_lir_quiet_fallback(void);
-int backend_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int);
-int backend_lir_ct_lir_build_unit(void *, int, int);
-int backend_lir_ct_lir_ready(void);
-int backend_lir_ct_lir_emit(FILE *);
-int backend_lir_ct_lir_try_body(const char *, void *, int, int, int *, int);
-void backend_lir_ct_lir_report_printed(void);
-void backend_lir_ct_lir_free(void);
-static int lw_env_switch(void);
-static int lw_tables_have_into(struct backend_lir_LowerSession *, struct backend_tir_ct_tmark *);
-static int lw_tables_have_long_text(struct backend_lir_LowerSession *, struct backend_tir_ct_tmark *);
-static int lw_lower_func(struct backend_lir_LowerSession *, int);
-static int lw_copy_scopes(struct backend_lir_LowerSession *);
-static int lw_lower_slice(struct backend_lir_LowerSession *, int, int);
-static int lw_cb_expr(struct backend_lir_LowerSession *, int);
-static int lw_cb_block_stmt(struct backend_lir_LowerSession *, int, int, int);
-static int lw_cb_match_arm(struct backend_lir_LowerSession *, int, int, int, int, int, int);
-static struct backend_lir_LowerSession * lw_session_take(struct backend_lir_LModule *);
-static int lw_cond_group(const char *, int, const char * *, const char * *);
-static int lw_pw_cond_row(const char *, const char *, const char *, int);
-static int lw_pw_cond_rows(const char *, const char *, const char *);
-static int lw_pw_or_bind(const char *, const char *, const char *);
-static int lw_pw_conds(const char *, const char *);
-static void lw_ind(int);
-static const char * lw_bin_op(int);
-static const char * lw_assign_op(int);
-static int lw_pw_expr(struct backend_lir_LowerSession *, int, int);
-static int lw_pw_kid(struct backend_lir_LowerSession *, struct backend_lir_ct_lexpr *, int, int);
-static int lw_pw_block(struct backend_lir_LowerSession *, int, int);
-static int lw_pw_stmt(struct backend_lir_LowerSession *, int, int);
-static int lw_pw_cleanups(struct backend_lir_LowerSession *, int *, int, int);
-static int lw_pw_decl(struct backend_lir_LowerSession *, struct backend_lir_ct_lstmt *, int, int);
-static int lw_pw_return(struct backend_lir_LowerSession *, struct backend_lir_ct_lblock *, int);
-static int lw_pw_stmts_only(struct backend_lir_LowerSession *, int, int);
-static int lw_pw_params(struct backend_lir_LowerSession *, struct backend_lir_ct_lfunc *, int);
+int ct_backend_lir_ct_lir_on(void);
+int ct_backend_lir_ct_lir_emit_on(void);
+void ct_backend_lir_ct_lir_set_switch(int);
+void ct_backend_lir_ct_lir_default_build(void);
+void ct_backend_lir_ct_lir_default_compile(void);
+void ct_backend_lir_ct_lir_disable_bodies(void);
+int ct_backend_lir_ct_lir_forced(void);
+int ct_backend_lir_ct_lir_quiet_fallback(void);
+int ct_backend_lir_ct_lir_build_program(int, const char *, const char *, const char *, int, int);
+int ct_backend_lir_ct_lir_build_unit(void *, int, int);
+int ct_backend_lir_ct_lir_ready(void);
+int ct_backend_lir_ct_lir_emit(FILE *);
+int ct_backend_lir_ct_lir_try_body(const char *, void *, int, int, int *, int);
+void ct_backend_lir_ct_lir_report_printed(void);
+void ct_backend_lir_ct_lir_free(void);
+static __attribute__((unused)) int ct_lw_env_switch(void);
+static __attribute__((unused)) int ct_lw_tables_have_into(struct backend_lir_LowerSession *, struct backend_tir_ct_tmark *);
+static __attribute__((unused)) int ct_lw_tables_have_long_text(struct backend_lir_LowerSession *, struct backend_tir_ct_tmark *);
+static __attribute__((unused)) int ct_lw_lower_func(struct backend_lir_LowerSession *, int);
+static __attribute__((unused)) int ct_lw_copy_scopes(struct backend_lir_LowerSession *);
+static __attribute__((unused)) int ct_lw_lower_slice(struct backend_lir_LowerSession *, int, int);
+static __attribute__((unused)) int ct_lw_cb_expr(struct backend_lir_LowerSession *, int);
+static __attribute__((unused)) int ct_lw_cb_block_stmt(struct backend_lir_LowerSession *, int, int, int);
+static __attribute__((unused)) int ct_lw_cb_match_arm(struct backend_lir_LowerSession *, int, int, int, int, int, int);
+static __attribute__((unused)) struct backend_lir_LowerSession * ct_lw_session_take(struct backend_lir_LModule *);
+static __attribute__((unused)) int ct_lw_cond_group(const char *, int, const char * *, const char * *);
+static __attribute__((unused)) int ct_lw_pw_cond_row(const char *, const char *, const char *, int);
+static __attribute__((unused)) int ct_lw_pw_cond_rows(const char *, const char *, const char *);
+static __attribute__((unused)) int ct_lw_pw_or_bind(const char *, const char *, const char *);
+static __attribute__((unused)) int ct_lw_pw_conds(const char *, const char *);
+static __attribute__((unused)) void ct_lw_ind(int);
+static __attribute__((unused)) const char * ct_lw_bin_op(int);
+static __attribute__((unused)) const char * ct_lw_assign_op(int);
+static __attribute__((unused)) int ct_lw_pw_expr(struct backend_lir_LowerSession *, int, int);
+static __attribute__((unused)) int ct_lw_pw_kid(struct backend_lir_LowerSession *, struct backend_lir_ct_lexpr *, int, int);
+static __attribute__((unused)) int ct_lw_pw_match_ternary(struct backend_lir_LowerSession *, struct backend_lir_ct_lexpr *);
+static __attribute__((unused)) int ct_lw_pw_block(struct backend_lir_LowerSession *, int, int);
+static __attribute__((unused)) int ct_lw_pw_stmt(struct backend_lir_LowerSession *, int, int);
+static __attribute__((unused)) int ct_lw_pw_cleanups(struct backend_lir_LowerSession *, int *, int, int);
+static __attribute__((unused)) int ct_lw_pw_match_stmts(struct backend_lir_LowerSession *, int, int, char *, int);
+static __attribute__((unused)) int ct_lw_pw_try_stmts(struct backend_lir_LowerSession *, int, int, char *, int);
+static __attribute__((unused)) int ct_lw_pw_decl(struct backend_lir_LowerSession *, struct backend_lir_ct_lstmt *, int, int);
+static __attribute__((unused)) int ct_lw_pw_return(struct backend_lir_LowerSession *, struct backend_lir_ct_lblock *, int);
+static __attribute__((unused)) int ct_lw_pw_stmts_only(struct backend_lir_LowerSession *, int, int);
+static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSession *, struct backend_lir_ct_lfunc *, int);
 static struct backend_lir_LowerConfig backend_lir_g_lir_config;
 static FILE * backend_lir_g_lir_out;
 static int backend_lir_g_lir_range_k;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:326 */
-void backend_lir_ct_lir_report_printed(void) {
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
+void ct_backend_lir_ct_lir_report_printed(void) {
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     const char * e;
     e = getenv("CT_LIR_REPORT");
-    if (((!e) || (!e[0]))) {
+    if (((!e) || (!e[0])))     {
         return;
     }
     fprintf(stderr, "lir: bodies printed=%d skipped=%d\n", l->stat_printed, l->stat_fallback);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:343 */
-void backend_lir_ct_lir_set_switch(int mode) {
-    if (mode < 0) {
+void ct_backend_lir_ct_lir_set_switch(int mode) {
+    if (mode < 0)     {
         mode = 0;
     }
-    if (mode > 2) {
+    if (mode > 2)     {
         mode = 2;
     }
     backend_lir_g_lir_config.mode = mode;
     backend_lir_g_lir_config.forced = 1;
-    backend_lir_lmod_get()->enabled = (mode != 0);
+    ct_backend_lir_lmod_get()->enabled = (mode != 0);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:352 */
-static int lw_env_switch(void) {
+static __attribute__((unused)) int ct_lw_env_switch(void) {
     const char * e;
     e = getenv("CT_LIR");
-    if (((!e) || (!e[0]))) {
+    if (((!e) || (!e[0])))     {
         return 0;
     }
-    if (((strcmp(e, "0") == 0) || (strcmp(e, "off") == 0))) {
+    if (((strcmp(e, "0") == 0) || (strcmp(e, "off") == 0)))     {
         return 0;
     }
-    if (strcmp(e, "shadow") == 0) {
+    if (strcmp(e, "shadow") == 0)     {
         return 2;
     }
     return 1;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:367 */
-void backend_lir_ct_lir_default_build(void) {
+void ct_backend_lir_ct_lir_default_build(void) {
     const char * e;
-    if (backend_lir_g_lir_config.forced) {
+    if (backend_lir_g_lir_config.forced)     {
         return;
     }
     e = getenv("CT_LIR");
-    if ((e && e[0])) {
+    if ((e && e[0]))     {
         return;
     }
     backend_lir_g_lir_config.mode = 1;
     backend_lir_g_lir_config.defaulted = 1;
-    backend_lir_lmod_get()->enabled = 1;
+    ct_backend_lir_lmod_get()->enabled = 1;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:385 */
-void backend_lir_ct_lir_default_compile(void) {
+void ct_backend_lir_ct_lir_default_compile(void) {
     const char * e;
-    if (backend_lir_g_lir_config.forced) {
+    if (backend_lir_g_lir_config.forced)     {
         return;
     }
     e = getenv("CT_LIR");
-    if ((e && e[0])) {
+    if ((e && e[0]))     {
         return;
     }
     backend_lir_g_lir_config.mode = 1;
     backend_lir_g_lir_config.defaulted = 1;
-    backend_lir_lmod_get()->enabled = 1;
+    ct_backend_lir_lmod_get()->enabled = 1;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:399 */
-int backend_lir_ct_lir_quiet_fallback(void) {
+int ct_backend_lir_ct_lir_quiet_fallback(void) {
     return ((backend_lir_g_lir_config.defaulted && (!backend_lir_g_lir_config.forced)) && (!getenv("CT_LIR_STRICT")));
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:408 */
-void backend_lir_ct_lir_disable_bodies(void) {
+void ct_backend_lir_ct_lir_disable_bodies(void) {
     backend_lir_g_lir_config.global_no_bodies = 1;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:413 */
-int backend_lir_ct_lir_forced(void) {
+int ct_backend_lir_ct_lir_forced(void) {
     return backend_lir_g_lir_config.forced;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:418 */
-int backend_lir_ct_lir_on(void) {
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
-    if (((!backend_lir_g_lir_config.forced) && (!backend_lir_g_lir_config.defaulted))) {
-        backend_lir_g_lir_config.mode = lw_env_switch();
+int ct_backend_lir_ct_lir_on(void) {
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
+    if (((!backend_lir_g_lir_config.forced) && (!backend_lir_g_lir_config.defaulted)))     {
+        backend_lir_g_lir_config.mode = ct_lw_env_switch();
     }
     l->enabled = (backend_lir_g_lir_config.mode != 0);
     return l->enabled;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:427 */
-int backend_lir_ct_lir_emit_on(void) {
-    if ((!backend_lir_ct_lir_on())) {
+int ct_backend_lir_ct_lir_emit_on(void) {
+    if ((!ct_backend_lir_ct_lir_on()))     {
         return 0;
     }
     return (backend_lir_g_lir_config.mode != 2);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:433 */
-int backend_lir_ct_lir_ready(void) {
-    return backend_lir_lmod_get()->ready;
+int ct_backend_lir_ct_lir_ready(void) {
+    return ct_backend_lir_lmod_get()->ready;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:585 */
-static int lw_tables_have_into(struct backend_lir_LowerSession * w, struct backend_tir_ct_tmark * mark) {
+static __attribute__((unused)) int ct_lw_tables_have_into(struct backend_lir_LowerSession * w, struct backend_tir_ct_tmark * mark) {
     int i;
-    for (i = mark->nexprs; i < w->m->nexprs; i++) {
-        if (((w->m->exprs[i].kind == TK_INTO_TARGET) || (w->m->exprs[i].kind == TK_INTO_SELF))) {
+    for (i = mark->nexprs; i < w->m->nexprs; i++)     {
+        if (((w->m->exprs[i].kind == TK_INTO_TARGET) || (w->m->exprs[i].kind == TK_INTO_SELF)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:595 */
-static int lw_tables_have_long_text(struct backend_lir_LowerSession * w, struct backend_tir_ct_tmark * mark) {
+static __attribute__((unused)) int ct_lw_tables_have_long_text(struct backend_lir_LowerSession * w, struct backend_tir_ct_tmark * mark) {
     struct backend_tir_TModule * m = w->m;
     int i;
     int j;
     int k;
-    for (i = mark->ndecls; i < m->ndecls; i++) {
-        if ((backend_lir_lw_text_long(m->decls[i].name) || backend_lir_lw_text_long(m->decls[i].cname))) {
+    for (i = mark->ndecls; i < m->ndecls; i++)     {
+        if ((ct_backend_lir_lw_text_long(m->decls[i].name) || ct_backend_lir_lw_text_long(m->decls[i].cname)))         {
             return 1;
         }
     }
-    for (i = mark->nexprs; i < m->nexprs; i++) {
-        if (((m->exprs[i].kind == TK_STRING_LIT) || (m->exprs[i].kind == TK_RAW))) {
+    for (i = mark->nexprs; i < m->nexprs; i++)     {
+        if (((m->exprs[i].kind == TK_STRING_LIT) || (m->exprs[i].kind == TK_RAW)))         {
             continue;
         }
-        if (((backend_lir_lw_text_long(m->exprs[i].text) || backend_lir_lw_text_long(m->exprs[i].member)) || backend_lir_lw_text_long(m->exprs[i].target_key))) {
+        if (((ct_backend_lir_lw_text_long(m->exprs[i].text) || ct_backend_lir_lw_text_long(m->exprs[i].member)) || ct_backend_lir_lw_text_long(m->exprs[i].target_key)))         {
             return 1;
         }
     }
-    for (i = mark->nstmts; i < m->nstmts; i++) {
-        if ((backend_lir_lw_text_long(m->stmts[i].text) || backend_lir_lw_text_long(m->stmts[i].text2))) {
+    for (i = mark->nstmts; i < m->nstmts; i++)     {
+        if ((ct_backend_lir_lw_text_long(m->stmts[i].text) || ct_backend_lir_lw_text_long(m->stmts[i].text2)))         {
             return 1;
         }
     }
-    for (i = mark->nvars; i < m->nvars; i++) {
-        if (((backend_lir_lw_text_long(m->vars[i].name) || backend_lir_lw_text_long(m->vars[i].spelling)) || backend_lir_lw_text_long(m->vars[i].dims))) {
+    for (i = mark->nvars; i < m->nvars; i++)     {
+        if (((ct_backend_lir_lw_text_long(m->vars[i].name) || ct_backend_lir_lw_text_long(m->vars[i].spelling)) || ct_backend_lir_lw_text_long(m->vars[i].dims)))         {
             return 1;
         }
     }
-    for (i = mark->ntypes; i < m->ntypes; i++) {
-        if ((backend_lir_lw_text_long(m->types[i].key) || backend_lir_lw_text_long(m->types[i].cspell))) {
+    for (i = mark->ntypes; i < m->ntypes; i++)     {
+        if ((ct_backend_lir_lw_text_long(m->types[i].key) || ct_backend_lir_lw_text_long(m->types[i].cspell)))         {
             return 1;
         }
     }
-    for (i = 0; i < m->nstructs; i++) {
+    for (i = 0; i < m->nstructs; i++)     {
         struct backend_tir_ct_tstruct * s = (&m->structs[i]);
-        if (backend_lir_lw_text_long(s->name)) {
+        if (ct_backend_lir_lw_text_long(s->name))         {
             return 1;
         }
-        for (j = 0; j < s->nuses; j++) {
-            if (backend_lir_lw_text_long(s->uses[j])) {
+        for (j = 0; j < s->nuses; j++)         {
+            if (ct_backend_lir_lw_text_long(s->uses[j]))             {
                 return 1;
             }
         }
-        for (j = 0; j < s->nfields; j++) {
-            if (((backend_lir_lw_text_long(s->fields[j].name) || backend_lir_lw_text_long(s->fields[j].type)) || backend_lir_lw_text_long(s->fields[j].dims))) {
+        for (j = 0; j < s->nfields; j++)         {
+            if (((ct_backend_lir_lw_text_long(s->fields[j].name) || ct_backend_lir_lw_text_long(s->fields[j].type)) || ct_backend_lir_lw_text_long(s->fields[j].dims)))             {
                 return 1;
             }
         }
     }
-    for (i = 0; i < m->nadts; i++) {
+    for (i = 0; i < m->nadts; i++)     {
         struct backend_tir_ct_tadt * a = (&m->adts[i]);
-        if ((backend_lir_lw_text_long(a->name) || backend_lir_lw_text_long(a->full))) {
+        if ((ct_backend_lir_lw_text_long(a->name) || ct_backend_lir_lw_text_long(a->full)))         {
             return 1;
         }
-        for (j = 0; j < a->nvariants; j++) {
-            if ((backend_lir_lw_text_long(a->variants[j].name) || backend_lir_lw_text_long(a->variants[j].cname))) {
+        for (j = 0; j < a->nvariants; j++)         {
+            if ((ct_backend_lir_lw_text_long(a->variants[j].name) || ct_backend_lir_lw_text_long(a->variants[j].cname)))             {
                 return 1;
             }
-            for (k = 0; k < a->variants[j].nfields; k++) {
-                if ((backend_lir_lw_text_long(a->variants[j].fields[k].name) || backend_lir_lw_text_long(a->variants[j].fields[k].type))) {
+            for (k = 0; k < a->variants[j].nfields; k++)             {
+                if ((ct_backend_lir_lw_text_long(a->variants[j].fields[k].name) || ct_backend_lir_lw_text_long(a->variants[j].fields[k].type)))                 {
                     return 1;
                 }
             }
@@ -677,52 +680,52 @@ static int lw_tables_have_long_text(struct backend_lir_LowerSession * w, struct 
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:789 */
-static int lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
+static __attribute__((unused)) int ct_lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
     struct backend_tir_ct_tdecl * d = (&w->m->decls[(decl - 1)]);
     int f;
     int start_blocks;
     int i;
     int root;
     const char * rs;
-    if (d->body <= 0) {
+    if (d->body <= 0)     {
         return 0;
     }
-    if (backend_lir_lw_decl_is_template(w, d)) {
+    if (ct_backend_lir_lw_decl_is_template(w, d))     {
         return 0;
     }
     w->l->stat_funcs++;
-    rs = backend_tir_tmod_cspell(w->m, d->type);
-    if ((!rs)) {
+    rs = ct_backend_tir_tmod_cspell(w->m, d->type);
+    if ((!rs))     {
         rs = "void";
     }
-    if (((!strchr(rs, '*')) && (strstr(rs, "Option_") || strstr(rs, "Result_")))) {
-        backend_lir_lw_abort(w, "Loptret");
+    if (((!strchr(rs, '*')) && (strstr(rs, "Option_") || strstr(rs, "Result_"))))     {
+        ct_backend_lir_lw_abort(w, "Loptret");
         return 0;
     }
-    f = backend_lir_lmod_new_func(w->l, d->name, backend_lir_lw_type_text(w, rs), decl);
-    if (f <= 0) {
+    f = ct_backend_lir_lmod_new_func(w->l, d->name, ct_backend_lir_lw_type_text(w, rs), decl);
+    if (f <= 0)     {
         w->hard = 1;
         return 0;
     }
     w->l->funcs[(f - 1)].is_static = d->is_static;
-    if ((d->cname && d->cname[0])) {
-        w->l->funcs[(f - 1)].cname = runtime_text_ct_intern(d->cname);
+    if ((d->cname && d->cname[0]))     {
+        w->l->funcs[(f - 1)].cname = ct_runtime_text_ct_intern(d->cname);
     }
-    w->l->funcs[(f - 1)].seam = (((d->is_method && d->cname) && d->cname[0]) ? w->l->funcs[(f - 1)].cname : runtime_text_ct_intern(d->name));
+    w->l->funcs[(f - 1)].seam = (((d->is_method && d->cname) && d->cname[0]) ? w->l->funcs[(f - 1)].cname : ct_runtime_text_ct_intern(d->name));
     w->func = f;
     w->func_scope = d->scope;
     w->func_has_self = 0;
-    backend_lir_lw_rows_clear(w);
+    ct_backend_lir_lw_rows_clear(w);
     w->ret_type = w->l->funcs[(f - 1)].ret;
-    if (((strstr(rs, "_iface") != 0) || (backend_lir_lw_spelling_by_value(rs) && (backend_lir_lw_own_kind(w, rs) != 0)))) {
-        if (getenv("CT_LIR_DEBUG")) {
+    if (((strstr(rs, "_iface") != 0) || (ct_backend_lir_lw_spelling_by_value(rs) && (ct_backend_lir_lw_own_kind(w, rs) != 0))))     {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: return type '%s' needs owning glue\n", rs);
         }
         w->aborted = 1;
     }
     w->l->tmp_next = 0;
     w->l->funcs[(f - 1)].temp_start = w->l->tmp_next;
-{
+    {
         int start_temps = w->l->ntemps;
         w->tmp_start_temps = start_temps;
     }
@@ -732,87 +735,87 @@ static int lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
     w->hoist_depth = 0;
     w->nloops = 0;
     start_blocks = w->l->nblocks;
-    if (((d->scope > 0) && (d->scope <= w->m->nscopes))) {
+    if (((d->scope > 0) && (d->scope <= w->m->nscopes)))     {
         struct backend_tir_ct_tscope * sc = (&w->m->scopes[(d->scope - 1)]);
-        for (i = 0; i < sc->nvars; i++) {
+        for (i = 0; i < sc->nvars; i++)         {
             struct backend_tir_ct_tvar * v;
             int vi = sc->vars[i];
-            if (((vi <= 0) || (vi > w->m->nvars))) {
+            if (((vi <= 0) || (vi > w->m->nvars)))             {
                 continue;
             }
             v = (&w->m->vars[(vi - 1)]);
-            if ((!v->is_param)) {
+            if ((!v->is_param))             {
                 continue;
             }
-            if (backend_tir_tmod_has_free_param(w->m, v->type)) {
+            if (ct_backend_tir_tmod_has_free_param(w->m, v->type))             {
                 w->aborted = 1;
                 break;
             }
-{
-                const char * psp = backend_tir_tmod_cspell(w->m, v->type);
+            {
+                const char * psp = ct_backend_tir_tmod_cspell(w->m, v->type);
                 int pk;
-                if (((v->is_ref && backend_lir_lw_spelling_by_value(psp)) && (backend_lir_lw_own_kind(w, psp) != 0))) {
+                if (((v->is_ref && ct_backend_lir_lw_spelling_by_value(psp)) && (ct_backend_lir_lw_own_kind(w, psp) != 0)))                 {
                     w->aborted = 1;
                     break;
                 }
-                pk = (((!v->is_ref) && backend_lir_lw_spelling_by_value(psp)) ? backend_lir_lw_own_kind(w, psp) : 0);
-                if (pk) {
-                    if (backend_lir_lw_param_add(w, v->name, backend_lir_lw_own_prefix(w, psp, pk), pk) == 0) {
+                pk = (((!v->is_ref) && ct_backend_lir_lw_spelling_by_value(psp)) ? ct_backend_lir_lw_own_kind(w, psp) : 0);
+                if (pk)                 {
+                    if (ct_backend_lir_lw_param_add(w, v->name, ct_backend_lir_lw_own_prefix(w, psp, pk), pk) == 0)                     {
                         w->hard = 1;
                         return 0;
                     }
                 }
             }
-            if (backend_lir_lmod_func_add_param(w->l, f, v->name, backend_lir_lw_type(w, v->type), 0) != 0) {
+            if (ct_backend_lir_lmod_func_add_param(w->l, f, v->name, ct_backend_lir_lw_type(w, v->type), 0) != 0)             {
                 w->hard = 1;
                 return 0;
             }
-            if (((d->is_method && v->name) && (strcmp(v->name, "self") == 0))) {
+            if (((d->is_method && v->name) && (strcmp(v->name, "self") == 0)))             {
                 w->func_has_self = 1;
             }
         }
     }
-    if ((!w->aborted)) {
+    if ((!w->aborted))     {
         int rloop = 0;
-        root = backend_lir_lw_block_new(w, d->body, LB_ROOT, 0, (&rloop));
-        if (root <= 0) {
+        root = ct_backend_lir_lw_block_new(w, d->body, LB_ROOT, 0, (&rloop));
+        if (root <= 0)         {
             w->hard = 1;
             return 0;
         }
         w->root = root;
         w->l->funcs[(f - 1)].root = root;
-        for (i = 0; i < backend_lir_lw_param_count(w); i++) {
-            int rsid = backend_lir_lmod_new_stmt(w->l, LS_RETAINPARAM, w->l->blocks[(root - 1)].span.file, w->l->blocks[(root - 1)].span.line, w->l->blocks[(root - 1)].span.col);
-            if (rsid <= 0) {
+        for (i = 0; i < ct_backend_lir_lw_param_count(w); i++)         {
+            int rsid = ct_backend_lir_lmod_new_stmt(w->l, LS_RETAINPARAM, w->l->blocks[(root - 1)].span.file, w->l->blocks[(root - 1)].span.line, w->l->blocks[(root - 1)].span.col);
+            if (rsid <= 0)             {
                 w->hard = 1;
                 return 0;
             }
-            if (backend_lir_lw_sb_add2(w, backend_lir_lw_param_at(w, i)->name, root, backend_lir_lw_param_at(w, i)->kind, backend_lir_lw_param_at(w, i)->prefix, 1, (d->is_method ? 1 : 0)) != 0) {
+            if (ct_backend_lir_lw_sb_add2(w, ct_backend_lir_lw_param_at(w, i)->name, root, ct_backend_lir_lw_param_at(w, i)->kind, ct_backend_lir_lw_param_at(w, i)->prefix, 1, (d->is_method ? 1 : 0)) != 0)             {
                 w->hard = 1;
                 return 0;
             }
-            backend_lir_lw_own_set_param(w, (backend_lir_lw_own_count(w) - 1));
-            w->l->stmts[(rsid - 1)].name = backend_lir_lw_own_at(w, (backend_lir_lw_own_count(w) - 1))->name;
-            w->l->stmts[(rsid - 1)].retain_pfx = backend_lir_lw_param_at(w, i)->prefix;
-            if (((!d->is_method) && (backend_lir_lmod_block_add_stmt(w->l, root, rsid) != 0))) {
+            ct_backend_lir_lw_own_set_param(w, (ct_backend_lir_lw_own_count(w) - 1));
+            w->l->stmts[(rsid - 1)].name = ct_backend_lir_lw_own_at(w, (ct_backend_lir_lw_own_count(w) - 1))->name;
+            w->l->stmts[(rsid - 1)].retain_pfx = ct_backend_lir_lw_param_at(w, i)->prefix;
+            if (((!d->is_method) && (ct_backend_lir_lmod_block_add_stmt(w->l, root, rsid) != 0)))             {
                 w->hard = 1;
                 return 0;
             }
         }
-        if (backend_lir_lw_block_finish(w, d->body, root, LB_ROOT) <= 0) {
+        if (ct_backend_lir_lw_block_finish(w, d->body, root, LB_ROOT) <= 0)         {
             w->hard = 1;
             return 0;
         }
     }
-    for (i = start_blocks; i < w->l->nblocks; i++) {
-        if (backend_lir_lmod_func_add_block(w->l, f, (i + 1)) != 0) {
+    for (i = start_blocks; i < w->l->nblocks; i++)     {
+        if (ct_backend_lir_lmod_func_add_block(w->l, f, (i + 1)) != 0)         {
             w->hard = 1;
             return 0;
         }
     }
     w->l->funcs[(f - 1)].temp_end = w->l->tmp_next;
-    if ((((w->aborted || w->hard) || w->drop_seen) || w->no_bodies)) {
-        if (getenv("CT_LIR_DEBUG")) {
+    if ((((w->aborted || w->hard) || w->drop_seen) || w->no_bodies))     {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: function '%s' not lowered\n", (d->name ? d->name : ""));
         }
         w->l->funcs[(f - 1)].ok = 0;
@@ -820,17 +823,17 @@ static int lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
         w->l->tmp_next = w->l->funcs[(f - 1)].temp_start;
         w->l->ntemps = w->tmp_start_temps;
         w->l->funcs[(f - 1)].temp_end = w->l->tmp_next;
-        if (w->hard) {
+        if (w->hard)         {
             return (-1);
         }
     }
-    else {
+    else     {
         w->l->funcs[(f - 1)].ok = 1;
         w->l->stat_funcs_ok++;
-        if (getenv("CT_LIR_DEBUG")) {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: lowered '%s' seam='%s'\n", (d->name ? d->name : ""), (w->l->funcs[(f - 1)].seam ? w->l->funcs[(f - 1)].seam : ""));
         }
-        if (backend_lir_lmod_add_decl(w->l, f) != 0) {
+        if (ct_backend_lir_lmod_add_decl(w->l, f) != 0)         {
             w->hard = 1;
             return (-1);
         }
@@ -838,26 +841,26 @@ static int lw_lower_func(struct backend_lir_LowerSession * w, int decl) {
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:960 */
-static int lw_copy_scopes(struct backend_lir_LowerSession * w) {
+static __attribute__((unused)) int ct_lw_copy_scopes(struct backend_lir_LowerSession * w) {
     int i;
     int k;
-    for (i = 0; i < w->m->nscopes; i++) {
+    for (i = 0; i < w->m->nscopes; i++)     {
         struct backend_tir_ct_tscope * s = (&w->m->scopes[i]);
-        int ls = backend_lir_lmod_new_scope(w->l, s->parent, s->kind);
-        if (ls <= 0) {
+        int ls = ct_backend_lir_lmod_new_scope(w->l, s->parent, s->kind);
+        if (ls <= 0)         {
             return (-1);
         }
-        if (getenv("CT_LIR_DEBUG")) {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: scope %d kind=%d parent=%d ncleanups=%d\n", s->id, s->kind, s->parent, s->ncleanups);
         }
-        for (k = 0; k < s->ncleanups; k++) {
+        for (k = 0; k < s->ncleanups; k++)         {
             int cid = s->cleanups[k];
             struct backend_tir_ct_tcleanup * c;
-            if (((cid <= 0) || (cid > w->m->ncleanups))) {
+            if (((cid <= 0) || (cid > w->m->ncleanups)))             {
                 return (-1);
             }
             c = (&w->m->cleanups[(cid - 1)]);
-            if (backend_lir_lmod_scope_add_cleanup(w->l, ls, c->kind, c->body, c->on_error, c->span.file, c->span.line, c->span.col) <= 0) {
+            if (ct_backend_lir_lmod_scope_add_cleanup(w->l, ls, c->kind, c->body, c->on_error, c->span.file, c->span.line, c->span.col) <= 0)             {
                 return (-1);
             }
         }
@@ -865,29 +868,29 @@ static int lw_copy_scopes(struct backend_lir_LowerSession * w) {
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:986 */
-static int lw_lower_slice(struct backend_lir_LowerSession * w, int unit, int start) {
+static __attribute__((unused)) int ct_lw_lower_slice(struct backend_lir_LowerSession * w, int unit, int start) {
     struct backend_tir_TModule * m = w->m;
     int i;
-    for (i = start; i < m->ndecls; i++) {
+    for (i = start; i < m->ndecls; i++)     {
         struct backend_tir_ct_tdecl * d = (&m->decls[i]);
-        if (d->unit != unit) {
+        if (d->unit != unit)         {
             continue;
         }
-        if (d->kind != TD_FUNC) {
-            if (getenv("CT_LIR_DEBUG")) {
+        if (d->kind != TD_FUNC)         {
+            if (getenv("CT_LIR_DEBUG"))             {
                 fprintf(stderr, "lir: top-level decl kind=%d name=%s\n", d->kind, (d->name ? d->name : ""));
             }
             continue;
         }
-        if (getenv("CT_LIR_DEBUG")) {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: func decl '%s' body=%d template=%d unit=%d/%d\n", (d->name ? d->name : ""), d->body, d->is_template, d->unit, unit);
         }
-        if (lw_lower_func(w, d->id) != 0) {
+        if (ct_lw_lower_func(w, d->id) != 0)         {
             fprintf(stderr, "lir: a LIR pool refused a row\n");
             return 1;
         }
     }
-    if (w->hard) {
+    if (w->hard)     {
         fprintf(stderr, "lir: a LIR pool refused a row\n");
         return 1;
     }
@@ -895,53 +898,53 @@ static int lw_lower_slice(struct backend_lir_LowerSession * w, int unit, int sta
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1022 */
-static int lw_cb_expr(struct backend_lir_LowerSession * w, int teid) {
-    return backend_lir_lw_expr(w, teid);
+static __attribute__((unused)) int ct_lw_cb_expr(struct backend_lir_LowerSession * w, int teid) {
+    return ct_backend_lir_lw_expr(w, teid);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1027 */
-static int lw_cb_block_stmt(struct backend_lir_LowerSession * w, int tsid, int kind, int parent) {
-    return backend_lir_lw_block_stmt(w, tsid, kind, parent);
+static __attribute__((unused)) int ct_lw_cb_block_stmt(struct backend_lir_LowerSession * w, int tsid, int kind, int parent) {
+    return ct_backend_lir_lw_block_stmt(w, tsid, kind, parent);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1033 */
-static int lw_cb_match_arm(struct backend_lir_LowerSession * w, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched) {
-    return backend_lir_lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext, set_matched);
+static __attribute__((unused)) int ct_lw_cb_match_arm(struct backend_lir_LowerSession * w, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched) {
+    return ct_backend_lir_lw_match_arm_block(w, arm_tsid, match_temp, is_expr, parent, ext, set_matched);
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1043 */
-static struct backend_lir_LowerSession * lw_session_take(struct backend_lir_LModule * l) {
+static __attribute__((unused)) struct backend_lir_LowerSession * ct_lw_session_take(struct backend_lir_LModule * l) {
     struct backend_lir_LowerSession * w = (struct backend_lir_LowerSession *)(l->lower);
-    if (w) {
+    if (w)     {
         return w;
     }
-    w = backend_lir_lw_session_new();
-    if ((!w)) {
+    w = ct_backend_lir_lw_session_new();
+    if ((!w))     {
         return 0;
     }
-    w->cb_expr = lw_cb_expr;
-    w->cb_block_stmt = lw_cb_block_stmt;
-    w->cb_match_arm = lw_cb_match_arm;
+    w->cb_expr = ct_lw_cb_expr;
+    w->cb_block_stmt = ct_lw_cb_block_stmt;
+    w->cb_match_arm = ct_lw_cb_match_arm;
     l->lower = (void *)(w);
     return w;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1057 */
-int backend_lir_ct_lir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
+int ct_backend_lir_ct_lir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
     struct backend_lir_LowerSession * w;
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_tir_TModule * m;
     struct backend_tir_ct_tmark mark;
     int unit;
     int start;
-    if ((!backend_lir_ct_lir_on())) {
+    if ((!ct_backend_lir_ct_lir_on()))     {
         return 0;
     }
-    backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
-    backend_lir_lmod_reset(l);
-    w = lw_session_take(l);
-    if ((!w)) {
+    ct_backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
+    ct_backend_lir_lmod_reset(l);
+    w = ct_lw_session_take(l);
+    if ((!w))     {
         return 1;
     }
     l->enabled = 1;
     w->l = l;
-    w->m = backend_tir_tmod_get();
+    w->m = ct_backend_tir_tmod_get();
     m = w->m;
     w->hard = 0;
     w->drop_seen = 0;
@@ -952,59 +955,59 @@ int backend_lir_ct_lir_build_program(int prog, const char * path, const char * b
     w->loops = 0;
     w->nloops = 0;
     w->loopcap = 0;
-    backend_tir_tmod_mark(m, (&mark));
+    ct_backend_tir_tmod_mark(m, (&mark));
     start = mark.ndecls;
-{
-        int quiet = backend_lir_ct_lir_quiet_fallback();
+    {
+        int quiet = ct_backend_lir_ct_lir_quiet_fallback();
         int trc;
-        backend_verify_ct_verifier_set_quiet(quiet);
-        trc = backend_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
-        backend_verify_ct_verifier_set_quiet(0);
-        if (trc != 0) {
+        ct_backend_verify_ct_verifier_set_quiet(quiet);
+        trc = ct_backend_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
+        ct_backend_verify_ct_verifier_set_quiet(0);
+        if (trc != 0)         {
             return (quiet ? 2 : 1);
         }
     }
     unit = m->nunits;
     w->unit = unit;
     l->path = path;
-    if (lw_tables_have_into(w, (&mark))) {
-        backend_lir_ct_lir_set_switch(0);
+    if (ct_lw_tables_have_into(w, (&mark)))     {
+        ct_backend_lir_ct_lir_set_switch(0);
         return 0;
     }
-    if (((runtime_arena_arena_get()->noutconv > 0) || (runtime_arena_arena_get()->nargtemp > 0))) {
+    if (((ct_runtime_arena_arena_get()->noutconv > 0) || (ct_runtime_arena_arena_get()->nargtemp > 0)))     {
         w->no_bodies = 1;
     }
-    if (lw_tables_have_long_text(w, (&mark))) {
-        if (getenv("CT_LIR_DEBUG")) {
+    if (ct_lw_tables_have_long_text(w, (&mark)))     {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: a >%d-byte name keeps this unit on AST\n", LW_NAME_MAX);
         }
         w->no_bodies = 1;
     }
     l->ready = 1;
-    if (lw_copy_scopes(w) != 0) {
+    if (ct_lw_copy_scopes(w) != 0)     {
         fprintf(stderr, "lir: cannot copy the scope table\n");
         return 1;
     }
-    if (getenv("CT_LIR_DEBUG")) {
+    if (getenv("CT_LIR_DEBUG"))     {
         int di;
-        for (di = 0; di < m->nstmts; di++) {
+        for (di = 0; di < m->nstmts; di++)         {
             fprintf(stderr, "lir: tir stmt %d kind=%d kids=%d scope=%d\n", (di + 1), m->stmts[di].kind, m->stmts[di].nkids, m->stmts[di].scope);
         }
     }
-    if (lw_lower_slice(w, unit, start) != 0) {
+    if (ct_lw_lower_slice(w, unit, start) != 0)     {
         return 1;
     }
-{
-        int quiet = backend_lir_ct_lir_quiet_fallback();
+    {
+        int quiet = ct_backend_lir_ct_lir_quiet_fallback();
         int vrc;
-        backend_verify_ct_lir_verify_set_quiet(quiet);
-        vrc = backend_verify_ct_lir_verify(l);
-        backend_verify_ct_lir_verify_set_quiet(0);
-        if (vrc != 0) {
+        ct_backend_verify_ct_lir_verify_set_quiet(quiet);
+        vrc = ct_backend_verify_ct_lir_verify(l);
+        ct_backend_verify_ct_lir_verify_set_quiet(0);
+        if (vrc != 0)         {
             return (quiet ? 2 : 1);
         }
     }
-    backend_lir_lmod_report(l, (base ? base : path));
+    ct_backend_lir_lmod_report(l, (base ? base : path));
     free(w->loops);
     w->loops = 0;
     w->nloops = 0;
@@ -1016,25 +1019,25 @@ int backend_lir_ct_lir_build_program(int prog, const char * path, const char * b
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1156 */
-int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
+int ct_backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     struct backend_lir_LowerSession * w;
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_tir_TModule * m;
     struct backend_tir_ct_tmark mark;
     int unit;
     int start;
-    if ((!backend_lir_ct_lir_on())) {
+    if ((!ct_backend_lir_ct_lir_on()))     {
         return 0;
     }
-    backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
-    backend_lir_lmod_reset(l);
-    w = lw_session_take(l);
-    if ((!w)) {
+    ct_backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
+    ct_backend_lir_lmod_reset(l);
+    w = ct_lw_session_take(l);
+    if ((!w))     {
         return 1;
     }
     l->enabled = 1;
     w->l = l;
-    w->m = backend_tir_tmod_get();
+    w->m = ct_backend_tir_tmod_get();
     m = w->m;
     w->hard = 0;
     w->drop_seen = 0;
@@ -1044,45 +1047,45 @@ int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     w->loops = 0;
     w->nloops = 0;
     w->loopcap = 0;
-    backend_tir_tmod_mark(m, (&mark));
+    ct_backend_tir_tmod_mark(m, (&mark));
     start = mark.ndecls;
-    if (backend_tir_ct_tir_build_unit(up, mod_unit) != 0) {
+    if (ct_backend_tir_ct_tir_build_unit(up, mod_unit) != 0)     {
         return 1;
     }
     unit = m->nunits;
     w->unit = unit;
-{
+    {
         struct frontend_module_Unit * uu = (struct frontend_module_Unit *)(up);
-        if (uu) {
+        if (uu)         {
             l->path = uu->path;
         }
     }
     (void)(tmp_base);
-    if (lw_tables_have_into(w, (&mark))) {
+    if (ct_lw_tables_have_into(w, (&mark)))     {
         l->ready = 0;
         return 0;
     }
-{
+    {
         struct frontend_module_Unit * uu = (struct frontend_module_Unit *)(up);
-        if ((uu && ((((uu->has_outconv || uu->has_argtemp) || uu->has_agginit) || uu->has_anon_typedef) || uu->has_stmt_expr))) {
+        if ((uu && ((((uu->has_outconv || uu->has_argtemp) || uu->has_agginit) || uu->has_anon_typedef) || uu->has_stmt_expr)))         {
             w->no_bodies = 1;
         }
     }
-    if (lw_tables_have_long_text(w, (&mark))) {
+    if (ct_lw_tables_have_long_text(w, (&mark)))     {
         w->no_bodies = 1;
     }
     l->ready = 1;
-    if (lw_copy_scopes(w) != 0) {
+    if (ct_lw_copy_scopes(w) != 0)     {
         fprintf(stderr, "lir: cannot copy the scope table\n");
         return 1;
     }
-    if (lw_lower_slice(w, unit, start) != 0) {
+    if (ct_lw_lower_slice(w, unit, start) != 0)     {
         return 1;
     }
-    if (backend_verify_ct_lir_verify(l) != 0) {
+    if (ct_backend_verify_ct_lir_verify(l) != 0)     {
         return 1;
     }
-    backend_lir_lmod_report(l, "build-unit");
+    ct_backend_lir_lmod_report(l, "build-unit");
     free(w->loops);
     w->loops = 0;
     w->nloops = 0;
@@ -1094,40 +1097,40 @@ int backend_lir_ct_lir_build_unit(void * up, int mod_unit, int tmp_base) {
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1234 */
-static int lw_cond_group(const char * enc, int gi, const char * * start, const char * * end) {
+static __attribute__((unused)) int ct_lw_cond_group(const char * enc, int gi, const char * * start, const char * * end) {
     const char * p = enc;
     int i;
-    for (i = 0; ; i++) {
+    for (i = 0; ; i++)     {
         const char * bar = strchr(p, '|');
-        if (i == gi) {
+        if (i == gi)         {
             (*start) = p;
             (*end) = (bar ? bar : (p + strlen(p)));
             return 0;
         }
-        if ((!bar)) {
+        if ((!bar))         {
             return (-1);
         }
         p = (bar + 1);
     }
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1253 */
-static int lw_pw_cond_row(const char * m, const char * p, const char * end, int leading_and) {
+static __attribute__((unused)) int ct_lw_pw_cond_row(const char * m, const char * p, const char * end, int leading_and) {
     const char * eq = 0;
     const char * semi = 0;
     const char * q;
-    for (q = p; q < end; q++) {
-        if ((((*q) == '=') && (!eq))) {
+    for (q = p; q < end; q++)     {
+        if ((((*q) == '=') && (!eq)))         {
             eq = q;
         }
-        if ((*q) == ';') {
+        if ((*q) == ';')         {
             semi = q;
             break;
         }
     }
-    if ((((!eq) || (!semi)) || (eq > semi))) {
+    if ((((!eq) || (!semi)) || (eq > semi)))     {
         return (-1);
     }
-    if (leading_and) {
+    if (leading_and)     {
         fputs(" && ", backend_lir_g_lir_out);
     }
     fputs("(", backend_lir_g_lir_out);
@@ -1139,20 +1142,20 @@ static int lw_pw_cond_row(const char * m, const char * p, const char * end, int 
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1274 */
-static int lw_pw_cond_rows(const char * m, const char * p, const char * end) {
+static __attribute__((unused)) int ct_lw_pw_cond_rows(const char * m, const char * p, const char * end) {
     int first = 1;
-    if (p >= end) {
+    if (p >= end)     {
         fputs("1", backend_lir_g_lir_out);
         return 0;
     }
-    while (p < end) {
+    while (p < end)     {
         const char * semi;
-        if (lw_pw_cond_row(m, p, end, (!first)) != 0) {
+        if (ct_lw_pw_cond_row(m, p, end, (!first)) != 0)         {
             return (-1);
         }
         first = 0;
         semi = p;
-        while (((semi < end) && ((*semi) != ';'))) {
+        while (((semi < end) && ((*semi) != ';')))         {
             semi++;
         }
         p = (semi + 1);
@@ -1160,81 +1163,81 @@ static int lw_pw_cond_rows(const char * m, const char * p, const char * end) {
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1293 */
-static int lw_pw_or_bind(const char * m, const char * enc, const char * conds) {
+static __attribute__((unused)) int ct_lw_pw_or_bind(const char * m, const char * enc, const char * conds) {
     const char * p = enc;
     int nentry = 1;
     int i;
-    for (i = 0; p[i]; i++) {
-        if (p[i] == ',') {
+    for (i = 0; p[i]; i++)     {
+        if (p[i] == ',')         {
             nentry++;
         }
     }
-    for (i = 0; i < nentry; i++) {
+    for (i = 0; i < nentry; i++)     {
         const char * colon = strchr(p, ':');
         const char * comma = strchr(p, ',');
         int gi = 0;
         const char * q;
         const char * gs;
         const char * ge;
-        if ((!colon)) {
+        if ((!colon))         {
             return (-1);
         }
-        for (q = p; q < colon; q++) {
-            if ((((*q) < '0') || ((*q) > '9'))) {
+        for (q = p; q < colon; q++)         {
+            if ((((*q) < '0') || ((*q) > '9')))             {
                 return (-1);
             }
             gi = ((gi * 10) + ((*q) - '0'));
         }
-        if (lw_cond_group(conds, gi, (&gs), (&ge)) != 0) {
+        if (ct_lw_cond_group(conds, gi, (&gs), (&ge)) != 0)         {
             return (-1);
         }
         fputs("(", backend_lir_g_lir_out);
-        if (lw_pw_cond_rows(m, gs, ge) != 0) {
+        if (ct_lw_pw_cond_rows(m, gs, ge) != 0)         {
             return (-1);
         }
         fputs(" ? ", backend_lir_g_lir_out);
         fputs(m, backend_lir_g_lir_out);
-        if (comma) {
+        if (comma)         {
             fwrite((colon + 1), 1, (size_t)(((comma - colon) - 1)), backend_lir_g_lir_out);
         }
-        else {
+        else         {
             fputs((colon + 1), backend_lir_g_lir_out);
         }
         fputs(" : ", backend_lir_g_lir_out);
         p = (comma ? (comma + 1) : ((colon + 1) + strlen((colon + 1))));
     }
-{
+    {
         const char * colon = strrchr(enc, ':');
-        if ((!colon)) {
+        if ((!colon))         {
             return (-1);
         }
         fputs(m, backend_lir_g_lir_out);
         fputs((colon + 1), backend_lir_g_lir_out);
     }
-    for (i = 0; i < nentry; i++) {
+    for (i = 0; i < nentry; i++)     {
         fputs(")", backend_lir_g_lir_out);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1332 */
-static int lw_pw_conds(const char * m, const char * seg) {
-    if ((!seg)) {
+static __attribute__((unused)) int ct_lw_pw_conds(const char * m, const char * seg) {
+    if ((!seg))     {
         return 0;
     }
-    if (strchr(seg, '|')) {
+    if (strchr(seg, '|'))     {
         int gi = 0;
         fputs(" && (", backend_lir_g_lir_out);
-        for (; ; ) {
+        for (; ; )         {
             const char * gs;
             const char * ge;
-            if (lw_cond_group(seg, gi, (&gs), (&ge)) != 0) {
+            if (ct_lw_cond_group(seg, gi, (&gs), (&ge)) != 0)             {
                 break;
             }
-            if (gi > 0) {
+            if (gi > 0)             {
                 fputs(" || ", backend_lir_g_lir_out);
             }
             fputs("(", backend_lir_g_lir_out);
-            if (lw_pw_cond_rows(m, gs, ge) != 0) {
+            if (ct_lw_pw_cond_rows(m, gs, ge) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
@@ -1243,12 +1246,12 @@ static int lw_pw_conds(const char * m, const char * seg) {
         fputs(")", backend_lir_g_lir_out);
         return 0;
     }
-    while ((*seg)) {
+    while ((*seg))     {
         const char * eq;
         const char * semi;
         eq = strchr(seg, '=');
         semi = strchr(seg, ';');
-        if ((((!eq) || (!semi)) || (eq > semi))) {
+        if ((((!eq) || (!semi)) || (eq > semi)))         {
             return (-1);
         }
         fputs(" && (", backend_lir_g_lir_out);
@@ -1262,120 +1265,245 @@ static int lw_pw_conds(const char * m, const char * seg) {
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1369 */
-static void lw_ind(int ind) {
+static __attribute__((unused)) void ct_lw_ind(int ind) {
     int i;
-    for (i = 0; i < ind; i++) {
+    for (i = 0; i < ind; i++)     {
         fputs("    ", backend_lir_g_lir_out);
     }
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1375 */
-static const char * lw_bin_op(int op) {
-    switch (op) {
+static __attribute__((unused)) const char * ct_lw_bin_op(int op) {
+    switch (op)     {
         case LB_SUB:
+            ;
             return "-";
         case LB_MUL:
+            ;
             return "*";
         case LB_DIV:
+            ;
             return "/";
         case LB_MOD:
+            ;
             return "%";
         case LB_LT:
+            ;
             return "<";
         case LB_GT:
+            ;
             return ">";
         case LB_LE:
+            ;
             return "<=";
         case LB_GE:
+            ;
             return ">=";
         case LB_EQ:
+            ;
             return "==";
         case LB_NE:
+            ;
             return "!=";
         case LB_AND:
+            ;
             return "&&";
         case LB_OR:
+            ;
             return "||";
         case LB_XOR:
+            ;
             return "^";
         case LB_BAND:
+            ;
             return "&";
         case LB_BOR:
+            ;
             return "|";
         case LB_SHL:
+            ;
             return "<<";
         case LB_SHR:
+            ;
             return ">>";
         case LB_COMMA:
+            ;
             return ",";
         default:
+            ;
             return "+";
     }
 }
 /* selfhost/ct-ast/backend/lir/Lower.h.ct:1400 */
-static const char * lw_assign_op(int op) {
-    switch (op) {
+static __attribute__((unused)) const char * ct_lw_assign_op(int op) {
+    switch (op)     {
         case 1:
+            ;
             return " += ";
         case 2:
+            ;
             return " -= ";
         case 3:
+            ;
             return " *= ";
         case 4:
+            ;
             return " /= ";
         case 5:
+            ;
             return " %= ";
         case 6:
+            ;
             return " &= ";
         case 7:
+            ;
             return " |= ";
         case 8:
+            ;
             return " ^= ";
         case 9:
+            ;
             return " <<= ";
         case 10:
+            ;
             return " >>= ";
         default:
+            ;
             return " = ";
     }
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:1419 */
-static int lw_pw_kid(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int i, int ctx) {
-    if (((i < 0) || (i >= e->nkids))) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:1421 */
+static __attribute__((unused)) int ct_lw_pw_kid(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e, int i, int ctx) {
+    if (((i < 0) || (i >= e->nkids)))     {
         return (-1);
     }
-    return lw_pw_expr(w, e->kids[i], ctx);
+    return ct_lw_pw_expr(w, e->kids[i], ctx);
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:1425 */
-static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:1431 */
+static __attribute__((unused)) int ct_lw_pw_match_ternary(struct backend_lir_LowerSession * w, struct backend_lir_ct_lexpr * e) {
+    int narm;
+    int j;
+    int last = (-1);
+    struct backend_lir_ct_lexpr * op;
+    if ((((!e) || (e->nkids < 3)) || ((e->op & 2) != 0)))     {
+        if (getenv("CT_SH131_DEBUG"))         {
+            fprintf(stderr, "mt: nkids=%d op=%d\n", (e ? e->nkids : (-1)), (e ? e->op : (-1)));
+        }
+        return 0;
+    }
+    if (((e->kids[0] <= 0) || (e->kids[0] > w->l->nexprs)))     {
+        return 0;
+    }
+    op = (&w->l->exprs[(e->kids[0] - 1)]);
+    if (op->kind != LE_NAME)     {
+        if (getenv("CT_SH131_DEBUG"))         {
+            fprintf(stderr, "mt: op kind=%d\n", op->kind);
+        }
+        return 0;
+    }
+    narm = ((e->nkids - 1) / 2);
+    for (j = 0; j < narm; j++)     {
+        int blk = e->kids[(2 + (2 * j))];
+        struct backend_lir_ct_lblock * b;
+        struct backend_lir_ct_lstmt * st;
+        if (((blk <= 0) || (blk > w->l->nblocks)))         {
+            return 0;
+        }
+        b = (&w->l->blocks[(blk - 1)]);
+        if (b->nstmts != 1)         {
+            return 0;
+        }
+        st = (&w->l->stmts[(b->stmts[0] - 1)]);
+        if (st->kind == LS_MATCHYIELD)         {
+            if (st->expr <= 0)             {
+                return 0;
+            }
+        }
+        else         {
+            if (((st->kind == LS_ASSIGN) && (st->rhs > 0)))             {
+                if ((((!w->l->exprs[(st->rhs - 1)].text) && (w->l->exprs[(st->rhs - 1)].kind != LE_NUM)) && (w->l->exprs[(st->rhs - 1)].kind != LE_FNUM)))                 {
+                    return 0;
+                }
+            }
+            else             {
+                return 0;
+            }
+        }
+        if (e->kids[(1 + (2 * j))] < 0)         {
+            last = j;
+        }
+    }
+    if (((last >= 0) && (last != (narm - 1))))     {
+        return 0;
+    }
+    fputs("(", backend_lir_g_lir_out);
+    for (j = 0; j < narm; j++)     {
+        int variant = e->kids[(1 + (2 * j))];
+        int blk = e->kids[(2 + (2 * j))];
+        struct backend_lir_ct_lstmt * st = (&w->l->stmts[(w->l->blocks[(blk - 1)].stmts[0] - 1)]);
+        int stexpr = ((st->kind == LS_MATCHYIELD) ? st->expr : st->rhs);
+        if (variant >= 0)         {
+            if (j > 0)             {
+                fputs(" : ", backend_lir_g_lir_out);
+            }
+            if (ct_lw_pw_expr(w, e->kids[0], PW_EXPR) != 0)             {
+                return (-1);
+            }
+            fprintf(backend_lir_g_lir_out, "%stag == %d ? ", ((e->op & 1) ? "->" : "."), variant);
+            if (ct_lw_pw_expr(w, stexpr, PW_EXPR) != 0)             {
+                return (-1);
+            }
+        }
+        else         {
+            if (j > 0)             {
+                fputs(" : ", backend_lir_g_lir_out);
+            }
+            if (ct_lw_pw_expr(w, stexpr, PW_EXPR) != 0)             {
+                return (-1);
+            }
+        }
+    }
+    if (last < 0)     {
+        fputs(" : 0", backend_lir_g_lir_out);
+    }
+    fputs(")", backend_lir_g_lir_out);
+    return 1;
+}
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:1488 */
+static __attribute__((unused)) int ct_lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
     struct backend_lir_ct_lexpr * e;
     int i;
-    if (((eid <= 0) || (eid > w->l->nexprs))) {
+    if (((eid <= 0) || (eid > w->l->nexprs)))     {
         return (-1);
     }
     e = (&w->l->exprs[(eid - 1)]);
-    switch (e->kind) {
+    switch (e->kind)     {
         case LE_NUM:
+            ;
             fprintf(backend_lir_g_lir_out, "%ld%s", e->num, (e->text ? e->text : ""));
             return 0;
         case LE_FNUM:
+            ;
         case LE_STR:
+            ;
         case LE_NAME:
+            ;
             fputs((e->text ? e->text : ""), backend_lir_g_lir_out);
             return 0;
         case LE_SLICE:
-{
+            ;
+            {
                 const char * et = (e->text ? e->text : "");
                 int sub = e->op;
                 int aux = (int)(e->num);
-                if (sub == 0) {
+                if (sub == 0)                 {
                     fputs("(*(", backend_lir_g_lir_out);
                     fputs(et, backend_lir_g_lir_out);
                     fputs(" *)__ct_slice_at(&(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs("), ", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(", sizeof(", backend_lir_g_lir_out);
@@ -1383,15 +1511,15 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                     fputs(")))", backend_lir_g_lir_out);
                     return 0;
                 }
-                if (sub == 2) {
+                if (sub == 2)                 {
                     fputs("((", backend_lir_g_lir_out);
                     fputs(et, backend_lir_g_lir_out);
                     fputs(" *)__ct_slice_get(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(", ", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(", sizeof(", backend_lir_g_lir_out);
@@ -1399,70 +1527,70 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                     fputs(")))", backend_lir_g_lir_out);
                     return 0;
                 }
-                if (aux == 3) {
+                if (aux == 3)                 {
                     fputs("(struct __ct_slice){ (void *)(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs("), (int)(sizeof(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(") / sizeof((", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(")[0])) }", backend_lir_g_lir_out);
                     return 0;
                 }
                 fputs("__ct_slice_range((void *)(", backend_lir_g_lir_out);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs(((aux == 1) ? "), " : ").ptr, "), backend_lir_g_lir_out);
-                if (aux == 1) {
+                if (aux == 1)                 {
                     fputs("(int)(sizeof(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(") / sizeof((", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(")[0]))", backend_lir_g_lir_out);
                 }
-                else {
+                else                 {
                     fputs("(", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(").len", backend_lir_g_lir_out);
                 }
                 fputs(", ", backend_lir_g_lir_out);
-                if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs(", ", backend_lir_g_lir_out);
-                if (e->nkids > 2) {
-                    if (lw_pw_kid(w, e, 2, PW_EXPR) != 0) {
+                if (e->nkids > 2)                 {
+                    if (ct_lw_pw_kid(w, e, 2, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
-                else {
-                    if (aux == 1) {
+                else                 {
+                    if (aux == 1)                     {
                         fputs("(int)(sizeof(", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(") / sizeof((", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(")[0]))", backend_lir_g_lir_out);
                     }
-                    else {
+                    else                     {
                         fputs("(", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(").len", backend_lir_g_lir_out);
@@ -1472,7 +1600,8 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_COMPOUND:
-{
+            ;
+            {
                 const char * sp = (e->text ? e->text : "");
                 const char * tag = sp;
                 char base[512];
@@ -1480,45 +1609,45 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 int bl;
                 int nuses = 0;
                 int iused = 0;
-                if (strncmp(tag, "struct ", 7) == 0) {
+                if (strncmp(tag, "struct ", 7) == 0)                 {
                     tag += 7;
                 }
-                else {
-                    if (strncmp(tag, "union ", 6) == 0) {
+                else                 {
+                    if (strncmp(tag, "union ", 6) == 0)                     {
                         tag += 6;
                     }
                 }
                 bl = (int)(strlen(tag));
-                while (((bl > 0) && ((tag[(bl - 1)] == '*') || (tag[(bl - 1)] == ' ')))) {
+                while (((bl > 0) && ((tag[(bl - 1)] == '*') || (tag[(bl - 1)] == ' '))))                 {
                     bl--;
                 }
-                if (((bl > 0) && (bl < (int)(sizeof(base))))) {
+                if (((bl > 0) && (bl < (int)(sizeof(base)))))                 {
                     struct backend_tir_ct_tstruct * row;
                     memcpy(base, tag, (size_t)(bl));
                     base[bl] = 0;
-                    row = backend_lir_lw_struct_row(w, base);
-                    if ((row && (row->nuses > 0))) {
+                    row = ct_backend_lir_lw_struct_row(w, base);
+                    if ((row && (row->nuses > 0)))                     {
                         nuses = 1;
-                        if (backend_lir_lw_vptr_items(w, base, "", items, (int)(sizeof(items)), (&iused), 0) != 0) {
+                        if (ct_backend_lir_lw_vptr_items(w, base, "", items, (int)(sizeof(items)), (&iused), 0) != 0)                         {
                             return (-1);
                         }
                     }
                 }
                 fprintf(backend_lir_g_lir_out, "(%s)", sp);
-                if ((nuses && (e->nkids == 1))) {
+                if ((nuses && (e->nkids == 1)))                 {
                     struct backend_lir_ct_lexpr * k = (&w->l->exprs[(e->kids[0] - 1)]);
-                    if (((k->kind == LE_RAW) && k->text)) {
+                    if (((k->kind == LE_RAW) && k->text))                     {
                         const char * r = k->text;
                         int len = (int)(strlen(r));
                         int only = 1;
                         int q;
-                        if (((len >= 2) && (r[(len - 1)] == '}'))) {
-                            for (q = 1; q < (len - 1); q++) {
-                                if (((((r[q] != ' ') && (r[q] != '\t')) && (r[q] != '\n')) && (r[q] != '\r'))) {
+                        if (((len >= 2) && (r[(len - 1)] == '}')))                         {
+                            for (q = 1; q < (len - 1); q++)                             {
+                                if (((((r[q] != ' ') && (r[q] != '\t')) && (r[q] != '\n')) && (r[q] != '\r')))                                 {
                                     only = 0;
                                 }
                             }
-                            if (only) {
+                            if (only)                             {
                                 fprintf(backend_lir_g_lir_out, "{ %s }", items);
                                 return 0;
                             }
@@ -1528,72 +1657,78 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                         }
                     }
                 }
-                for (i = 0; i < e->nkids; i++) {
-                    if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
+                for (i = 0; i < e->nkids; i++)                 {
+                    if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
                 return 0;
             }
         case LE_STRLIT:
-            if (e->op == 1) {
+            ;
+            if (e->op == 1)             {
                 fprintf(backend_lir_g_lir_out, "((struct String){ (char *)ct_str_lit_%ld.d,"" (int)(sizeof(ct_str_lit_%ld.d) - 1) })", e->num, e->num);
             }
-            else {
-                if (e->op == 2) {
+            else             {
+                if (e->op == 2)                 {
                     fprintf(backend_lir_g_lir_out, "((struct Str){ (char *)%s, (int)(sizeof(%s) - 1) })", (e->text ? e->text : ""), (e->text ? e->text : ""));
                 }
-                else {
+                else                 {
                     fputs((e->text ? e->text : ""), backend_lir_g_lir_out);
                 }
             }
             return 0;
         case LE_TEMP:
-{
-                const char * nm = backend_lir_lmod_temp_name(w->l, (int)(e->num), w->tmp_delta);
-                if (e->op == 1) {
+            ;
+            {
+                const char * nm = ct_backend_lir_lmod_temp_name(w->l, (int)(e->num), w->tmp_delta);
+                if (e->op == 1)                 {
                     fputs("(*", backend_lir_g_lir_out);
                 }
                 fputs(nm, backend_lir_g_lir_out);
-                if (e->op == 1) {
+                if (e->op == 1)                 {
                     fputs(")", backend_lir_g_lir_out);
                 }
                 return 0;
             }
         case LE_CLOSURE_ARG:
+            ;
             fprintf(backend_lir_g_lir_out, "__ct_cl_tramp_%ld, &(struct __ct_cl_env_%ld){ %s }", e->num, e->num, (e->text ? e->text : "0"));
             return 0;
         case LE_CLOSURE_PAIR:
+            ;
             fprintf(backend_lir_g_lir_out, "__ct_cl_tramp_%ld, &__ct_cl_env_v_%ld", e->num, e->num);
             return 0;
         case LE_CLOSURE_CALL:
+            ;
             fprintf(backend_lir_g_lir_out, "__ct_cl_tramp_%ld(&__ct_cl_env_v_%ld", e->num, e->num);
-            for (i = 0; i < e->nkids; i++) {
+            for (i = 0; i < e->nkids; i++)             {
                 fputs(", ", backend_lir_g_lir_out);
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                 {
                     return (-1);
                 }
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_ADTCTOR:
-{
-                struct backend_tir_ct_tadt * a = backend_lir_lw_adt_row(w, e->text);
+            ;
+            {
+                struct backend_tir_ct_tadt * a = ct_backend_lir_lw_adt_row(w, e->text);
                 struct backend_tir_ct_tadvariant * v;
                 int j;
-                if ((((!a) || (e->num < 0)) || (e->num >= a->nvariants))) {
+                if ((((!a) || (e->num < 0)) || (e->num >= a->nvariants)))                 {
                     return (-1);
                 }
                 v = (&a->variants[(int)(e->num)]);
                 fprintf(backend_lir_g_lir_out, "((struct %s){ .tag = %d", a->full, (int)(e->num));
-                if (v->nfields > 0) {
+                if (v->nfields > 0)                 {
                     fprintf(backend_lir_g_lir_out, ", .u = { .%s = { ", v->cname);
-                    for (j = 0; ((j < e->nkids) && (j < v->nfields)); j++) {
-                        if (j > 0) {
+                    for (j = 0; ((j < e->nkids) && (j < v->nfields)); j++)                     {
+                        if (j > 0)                         {
                             fputs(", ", backend_lir_g_lir_out);
                         }
                         fprintf(backend_lir_g_lir_out, ".%s = (", v->fields[j].name);
-                        if (lw_pw_kid(w, e, j, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, j, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(")", backend_lir_g_lir_out);
@@ -1604,33 +1739,37 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_MATCHEXPR:
-{
+            ;
+            {
+                if (ct_lw_pw_match_ternary(w, e) > 0)                 {
+                    return 0;
+                }
                 int kn = (int)(e->num);
-                int k = backend_lir_lmod_temp_num(w->l, kn, w->tmp_delta);
+                int k = ct_backend_lir_lmod_temp_num(w->l, kn, w->tmp_delta);
                 char mbuf[64];
                 const char * m = mbuf;
                 int narm = ((e->nkids - 1) / 2);
                 int j;
-                snprintf(mbuf, sizeof(mbuf), "%s", backend_lir_lmod_temp_name(w->l, kn, w->tmp_delta));
+                snprintf(mbuf, sizeof(mbuf), "%s", ct_backend_lir_lmod_temp_name(w->l, kn, w->tmp_delta));
                 int ext = ((e->op & 2) != 0);
                 const char * cs = (e->extra ? e->extra : "");
                 fprintf(backend_lir_g_lir_out, "({ struct %s %s = (", (e->text ? e->text : ""), m);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fprintf(backend_lir_g_lir_out, "); %s __ct_mres%d = (%s){0}; ", (e->member ? e->member : "int"), k, (e->member ? e->member : "int"));
-                if (ext) {
+                if (ext)                 {
                     fprintf(backend_lir_g_lir_out, "int __ct_matched%d __attribute__((unused)) = 0; ", k);
                 }
-                for (j = 0; j < narm; j++) {
+                for (j = 0; j < narm; j++)                 {
                     int variant = e->kids[(1 + (2 * j))];
                     int blk = e->kids[(2 + (2 * j))];
                     const char * line_end;
                     line_end = strchr(cs, '\n');
-                    if (ext) {
-                        if (narm == 1) {
+                    if (ext)                     {
+                        if (narm == 1)                         {
                             fputs("{\n", backend_lir_g_lir_out);
-                            if (lw_pw_block(w, blk, 1) != 0) {
+                            if (ct_lw_pw_block(w, blk, 1) != 0)                             {
                                 return (-1);
                             }
                             cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
@@ -1638,58 +1777,58 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                         }
                         fputs("if (", backend_lir_g_lir_out);
                         fprintf(backend_lir_g_lir_out, "!__ct_matched%d && (", k);
-                        if (variant < 0) {
+                        if (variant < 0)                         {
                             fputs("1", backend_lir_g_lir_out);
                         }
-                        else {
+                        else                         {
                             fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, ((e->op & 1) ? "->" : "."), variant);
                         }
-{
+                        {
                             char seg[4096];
                             const char * line = cs;
                             int sn = 0;
-                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1)))) {
+                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))                             {
                                 seg[sn++] = (*line++);
                             }
                             seg[sn] = 0;
-                            if (lw_pw_conds(m, seg) != 0) {
+                            if (ct_lw_pw_conds(m, seg) != 0)                             {
                                 return (-1);
                             }
                         }
                         fputs(")) ", backend_lir_g_lir_out);
-                        if (lw_pw_block(w, blk, 0) != 0) {
+                        if (ct_lw_pw_block(w, blk, 0) != 0)                         {
                             return (-1);
                         }
                         cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
                         continue;
                     }
-                    if (j == (narm - 1)) {
-                        if (narm > 1) {
+                    if (j == (narm - 1))                     {
+                        if (narm > 1)                         {
                             fputs("else ", backend_lir_g_lir_out);
                         }
                     }
-                    else {
+                    else                     {
                         char seg[4096];
                         const char * line = cs;
                         int sn;
                         fputs(((j == 0) ? "if (" : "else if ("), backend_lir_g_lir_out);
-                        if (variant < 0) {
+                        if (variant < 0)                         {
                             fputs("1", backend_lir_g_lir_out);
                         }
-                        else {
+                        else                         {
                             fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, ((e->op & 1) ? "->" : "."), variant);
                         }
                         sn = 0;
-                        while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1)))) {
+                        while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))                         {
                             seg[sn++] = (*line++);
                         }
                         seg[sn] = 0;
-                        if (lw_pw_conds(m, seg) != 0) {
+                        if (ct_lw_pw_conds(m, seg) != 0)                         {
                             return (-1);
                         }
                         fputs(") ", backend_lir_g_lir_out);
                     }
-                    if (lw_pw_block(w, blk, 0) != 0) {
+                    if (ct_lw_pw_block(w, blk, 0) != 0)                     {
                         return (-1);
                     }
                     cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
@@ -1698,103 +1837,105 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_TRY:
-{
+            ;
+            {
                 char qbuf[64];
                 const char * q = qbuf;
-                snprintf(qbuf, sizeof(qbuf), "%s", backend_lir_lmod_temp_name(w->l, (int)(e->num), w->tmp_delta));
-                int qn = backend_lir_lmod_temp_num(w->l, (int)(e->num), w->tmp_delta);
+                snprintf(qbuf, sizeof(qbuf), "%s", ct_backend_lir_lmod_temp_name(w->l, (int)(e->num), w->tmp_delta));
+                int qn = ct_backend_lir_lmod_temp_num(w->l, (int)(e->num), w->tmp_delta);
                 char vty[512];
                 char ety[512];
                 const char * sep;
                 int k;
                 snprintf(vty, sizeof(vty), "%s", (e->extra ? e->extra : ""));
                 sep = strchr(vty, '\n');
-                if (sep) {
+                if (sep)                 {
                     k = (int)((sep - vty));
                     snprintf(ety, sizeof(ety), "%s", (sep + 1));
                     vty[k] = 0;
                 }
-                else {
+                else                 {
                     ety[0] = 0;
                 }
                 fprintf(backend_lir_g_lir_out, "({ %s %s = ", (e->text ? e->text : ""), q);
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fprintf(backend_lir_g_lir_out, ";\nif (!%s.ok) {\n", q);
-                lw_ind(1);
+                ct_lw_ind(1);
                 fprintf(backend_lir_g_lir_out, "%s __ct_e%d = %s.err;\n", ety, qn, q);
-                lw_ind(1);
+                ct_lw_ind(1);
                 fprintf(backend_lir_g_lir_out, "%s = (%s){0};\n", q, (e->text ? e->text : ""));
-                lw_ind(1);
-                fprintf(backend_lir_g_lir_out, "return %s_err(__ct_e%d);\n", (e->member ? e->member : ""), qn);
+                ct_lw_ind(1);
+                fprintf(backend_lir_g_lir_out, "return ct_%s_err(__ct_e%d);\n", (e->member ? e->member : ""), qn);
                 fputs("}\n", backend_lir_g_lir_out);
-                lw_ind(1);
+                ct_lw_ind(1);
                 fprintf(backend_lir_g_lir_out, "%s __ct_v%d = %s.value;\n", vty, qn, q);
-                lw_ind(1);
+                ct_lw_ind(1);
                 fprintf(backend_lir_g_lir_out, "%s = (%s){0};\n", q, (e->text ? e->text : ""));
-                lw_ind(1);
+                ct_lw_ind(1);
                 fprintf(backend_lir_g_lir_out, "__ct_v%d;\n})", qn);
                 return 0;
             }
         case LE_OPT:
-{
+            ;
+            {
                 int temp = (int)(e->num);
                 char obuf[64];
-                snprintf(obuf, sizeof(obuf), "%s", ((temp > 0) ? backend_lir_lmod_temp_name(w->l, temp, w->tmp_delta) : ""));
+                snprintf(obuf, sizeof(obuf), "%s", ((temp > 0) ? ct_backend_lir_lmod_temp_name(w->l, temp, w->tmp_delta) : ""));
                 fputs("(", backend_lir_g_lir_out);
-                if (temp > 0) {
+                if (temp > 0)                 {
                     fprintf(backend_lir_g_lir_out, "(%s = ", obuf);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(")", backend_lir_g_lir_out);
                 }
-                else {
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                else                 {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
                 fputs(" ? ", backend_lir_g_lir_out);
-                if (e->op == 1) {
-                    if (temp > 0) {
+                if (e->op == 1)                 {
+                    if (temp > 0)                     {
                         fputs(obuf, backend_lir_g_lir_out);
                     }
-                    else {
-                        if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    else                     {
+                        if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                     }
                     fprintf(backend_lir_g_lir_out, "->%s", (e->text ? e->text : ""));
                 }
-                else {
-                    if (e->op == 2) {
-                        if (temp > 0) {
+                else                 {
+                    if (e->op == 2)                     {
+                        if (temp > 0)                         {
                             fputs(obuf, backend_lir_g_lir_out);
                         }
-                        else {
-                            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        else                         {
+                            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                             {
                                 return (-1);
                             }
                         }
                         fputs("[", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs("]", backend_lir_g_lir_out);
                     }
-                    else {
+                    else                     {
                         fprintf(backend_lir_g_lir_out, "%s_get(", (e->text ? e->text : ""));
-                        if (temp > 0) {
+                        if (temp > 0)                         {
                             fputs(obuf, backend_lir_g_lir_out);
                         }
-                        else {
-                            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        else                         {
+                            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                             {
                                 return (-1);
                             }
                         }
                         fputs(", ", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(")", backend_lir_g_lir_out);
@@ -1804,159 +1945,172 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_FIELD:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            ;
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fprintf(backend_lir_g_lir_out, ".%s", (e->text ? e->text : ""));
             return 0;
         case LE_ARROW:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            ;
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fprintf(backend_lir_g_lir_out, "->%s", (e->text ? e->text : ""));
             return 0;
         case LE_INDEX:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            ;
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs("[", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs("]", backend_lir_g_lir_out);
             return 0;
         case LE_DEREF:
+            ;
             fputs("(*", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_ADDR:
+            ;
             fputs("(&", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_CAST:
+            ;
             fprintf(backend_lir_g_lir_out, "(%s)(", (e->text ? e->text : ""));
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_UNARY:
+            ;
             fputs(((e->op == LU_NEG) ? "(-" : ((e->op == LU_BNOT) ? "(~" : "(!")), backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_POST:
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            ;
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(((e->op == LP_INC) ? "++" : "--"), backend_lir_g_lir_out);
             return 0;
         case LE_PRE:
+            ;
             fputs(((e->op == LP_INC) ? "++" : "--"), backend_lir_g_lir_out);
-            return lw_pw_kid(w, e, 0, PW_EXPR);
+            return ct_lw_pw_kid(w, e, 0, PW_EXPR);
         case LE_BINARY:
-            if (e->op == LB_COMMA) {
+            ;
+            if (e->op == LB_COMMA)             {
                 int kctx = ((ctx == PW_INLINE) ? PW_INLINE : PW_EXPR);
                 fputs("(", backend_lir_g_lir_out);
-                if (lw_pw_kid(w, e, 0, kctx) != 0) {
+                if (ct_lw_pw_kid(w, e, 0, kctx) != 0)                 {
                     return (-1);
                 }
                 fputs(", ", backend_lir_g_lir_out);
-                if (lw_pw_kid(w, e, 1, kctx) != 0) {
+                if (ct_lw_pw_kid(w, e, 1, kctx) != 0)                 {
                     return (-1);
                 }
                 fputs(")", backend_lir_g_lir_out);
                 return 0;
             }
-            if ((((ctx == PW_COND) && (e->op >= LB_LT)) && (e->op <= LB_NE))) {
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if ((((ctx == PW_COND) && (e->op >= LB_LT)) && (e->op <= LB_NE)))             {
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
-                fprintf(backend_lir_g_lir_out, " %s ", lw_bin_op(e->op));
-                return lw_pw_kid(w, e, 1, PW_EXPR);
+                fprintf(backend_lir_g_lir_out, " %s ", ct_lw_bin_op(e->op));
+                return ct_lw_pw_kid(w, e, 1, PW_EXPR);
             }
             fputs("(", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
-            fprintf(backend_lir_g_lir_out, " %s ", lw_bin_op(e->op));
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+            fprintf(backend_lir_g_lir_out, " %s ", ct_lw_bin_op(e->op));
+            if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_ASSIGN:
-            if (ctx != PW_INLINE) {
+            ;
+            if (ctx != PW_INLINE)             {
                 fputs("(", backend_lir_g_lir_out);
             }
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
-            fputs(lw_assign_op(e->op), backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+            fputs(ct_lw_assign_op(e->op), backend_lir_g_lir_out);
+            if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)             {
                 return (-1);
             }
-            if (ctx != PW_INLINE) {
+            if (ctx != PW_INLINE)             {
                 fputs(")", backend_lir_g_lir_out);
             }
             return 0;
         case LE_TERN:
+            ;
             fputs("(", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(" ? ", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 1, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(" : ", backend_lir_g_lir_out);
-            if (lw_pw_kid(w, e, 2, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 2, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_MCALL:
-{
+            ;
+            {
                 int j;
                 fputs((e->text ? e->text : ""), backend_lir_g_lir_out);
                 fputs("(", backend_lir_g_lir_out);
-                if (e->op == 11) {
-                    for (j = 0; j < e->nkids; j++) {
-                        if (j > 0) {
+                if (e->op == 11)                 {
+                    for (j = 0; j < e->nkids; j++)                     {
+                        if (j > 0)                         {
                             fputs(", ", backend_lir_g_lir_out);
                         }
-                        if (lw_pw_kid(w, e, j, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, j, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                     }
                 }
-                else {
-                    if (e->op == 9) {
+                else                 {
+                    if (e->op == 9)                     {
                         int no_amp = 0;
-                        if (e->nkids > 0) {
+                        if (e->nkids > 0)                         {
                             struct backend_lir_ct_lexpr * r = (&w->l->exprs[(e->kids[0] - 1)]);
-                            if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0))) {
+                            if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0)))                             {
                                 no_amp = 1;
                             }
                         }
-                        if ((!no_amp)) {
+                        if ((!no_amp))                         {
                             fputs("&", backend_lir_g_lir_out);
                         }
                     }
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
-                    for (j = 1; j < e->nkids; j++) {
+                    for (j = 1; j < e->nkids; j++)                     {
                         fputs(", ", backend_lir_g_lir_out);
-                        if (lw_pw_kid(w, e, j, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, j, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                     }
@@ -1965,54 +2119,57 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_RANGEK:
+            ;
             fprintf(backend_lir_g_lir_out, "((int)%d)", backend_lir_g_lir_range_k);
             return 0;
         case LE_INIT_RANGE:
-{
+            ;
+            {
                 int k;
                 int start = (int)(e->num);
                 int cnt = e->op;
                 int has_name = (e->member && e->member[0]);
-                if (cnt <= 0) {
+                if (cnt <= 0)                 {
                     return (-1);
                 }
-                if (has_name) {
+                if (has_name)                 {
                     fprintf(backend_lir_g_lir_out, " = %s_from((%s[%d]){ ", e->member, (e->text ? e->text : ""), cnt);
                 }
-                else {
+                else                 {
                     fputs(" = { ", backend_lir_g_lir_out);
                 }
-                for (k = start; k < (start + cnt); k++) {
-                    if (k != start) {
+                for (k = start; k < (start + cnt); k++)                 {
+                    if (k != start)                     {
                         fputs(", ", backend_lir_g_lir_out);
                     }
                     backend_lir_g_lir_range_k = k;
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
-                if (has_name) {
+                if (has_name)                 {
                     fprintf(backend_lir_g_lir_out, " }, %d)", cnt);
                 }
-                else {
+                else                 {
                     fputs(" }", backend_lir_g_lir_out);
                 }
                 return 0;
             }
         case LE_INIT_BRACE:
-{
+            ;
+            {
                 int cnt = e->op;
                 int j;
-                if (cnt <= 0) {
+                if (cnt <= 0)                 {
                     fprintf(backend_lir_g_lir_out, " = %s_from(0, 0)", (e->member ? e->member : ""));
                     return 0;
                 }
                 fprintf(backend_lir_g_lir_out, " = %s_from((%s[%d]){ ", (e->member ? e->member : ""), (e->text ? e->text : ""), cnt);
-                for (j = 0; j < e->nkids; j++) {
-                    if (j > 0) {
+                for (j = 0; j < e->nkids; j++)                 {
+                    if (j > 0)                     {
                         fputs(", ", backend_lir_g_lir_out);
                     }
-                    if (lw_pw_kid(w, e, j, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, j, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
@@ -2020,24 +2177,25 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_INIT_MBRACE:
-{
+            ;
+            {
                 int cnt = e->op;
                 int j;
-                if (cnt <= 0) {
+                if (cnt <= 0)                 {
                     fprintf(backend_lir_g_lir_out, " = %s_from(0, 0)", (e->member ? e->member : ""));
                     return 0;
                 }
                 fprintf(backend_lir_g_lir_out, " = %s_from((%s[%d]){ ", (e->member ? e->member : ""), (e->text ? e->text : ""), cnt);
-                for (j = 0; (j + 1) < e->nkids; j += 2) {
-                    if (j > 0) {
+                for (j = 0; (j + 1) < e->nkids; j += 2)                 {
+                    if (j > 0)                     {
                         fputs(", ", backend_lir_g_lir_out);
                     }
                     fputs("{", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, j, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, j, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(", ", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, (j + 1), PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, (j + 1), PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs("}", backend_lir_g_lir_out);
@@ -2046,88 +2204,90 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_BOX:
-{
-                if ((e->op & 2)) {
+            ;
+            {
+                if ((e->op & 2))                 {
                     fputs("&", backend_lir_g_lir_out);
                 }
-                if ((e->op & 4)) {
-                    fprintf(backend_lir_g_lir_out, "(struct %s_iface){ (void *)0, &%s_vtable }", (e->text ? e->text : ""), (e->member ? e->member : ""));
+                if ((e->op & 4))                 {
+                    fprintf(backend_lir_g_lir_out, "(struct %s_iface){ (void *)0, &ct_%s_vtable }", (e->text ? e->text : ""), (e->member ? e->member : ""));
                     return 0;
                 }
                 fprintf(backend_lir_g_lir_out, "(struct %s_iface){ (void *)", (e->text ? e->text : ""));
-{
+                {
                     int no_amp = (e->op & 1);
-                    if (((!no_amp) && (e->nkids > 0))) {
+                    if (((!no_amp) && (e->nkids > 0)))                     {
                         struct backend_lir_ct_lexpr * r = (&w->l->exprs[(e->kids[0] - 1)]);
-                        if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0))) {
+                        if ((((r->kind == LE_NAME) && r->text) && (strcmp(r->text, "_self") == 0)))                         {
                             no_amp = 1;
                         }
                     }
-                    if ((!no_amp)) {
+                    if ((!no_amp))                     {
                         fputs("&", backend_lir_g_lir_out);
                     }
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
-                fprintf(backend_lir_g_lir_out, ", &%s_%s_vtable }", (e->member ? e->member : ""), (e->text ? e->text : ""));
+                fprintf(backend_lir_g_lir_out, ", &ct_%s_%s_vtable }", (e->member ? e->member : ""), (e->text ? e->text : ""));
                 return 0;
             }
         case LE_NEWOBJ:
-{
-                int kn = (e->op + w->tmp_delta);
-                fprintf(backend_lir_g_lir_out, "({ struct %s __ct_new%d = %s__new(&(%s)", (e->text ? e->text : ""), kn, (e->text ? e->text : ""), (e->member ? e->member : ""));
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            ;
+            {
+                fprintf(backend_lir_g_lir_out, "%s__new(&(%s)", (e->text ? e->text : ""), (e->member ? e->member : ""));
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
-                fprintf(backend_lir_g_lir_out, "); __ct_new%d; })", kn);
+                fputs(")", backend_lir_g_lir_out);
                 return 0;
             }
         case LE_VMCALL:
-{
+            ;
+            {
                 char low[256];
-                backend_lir_lw_low_text(e->member, low, (int)(sizeof(low)));
-                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                ct_backend_lir_lw_low_text(e->member, low, (int)(sizeof(low)));
+                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                 {
                     return (-1);
                 }
-                if (((e->op == 0) || (e->op == 1))) {
+                if (((e->op == 0) || (e->op == 1)))                 {
                     fprintf(backend_lir_g_lir_out, ".__%s_vptr->%s(&", low, (e->text ? e->text : ""));
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
-                else {
-                    if (e->op == 2) {
+                else                 {
+                    if (e->op == 2)                     {
                         fprintf(backend_lir_g_lir_out, "->__%s_vptr->%s(", low, (e->text ? e->text : ""));
-                        if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                        if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                     }
-                    else {
-                        if (e->op == 3) {
+                    else                     {
+                        if (e->op == 3)                         {
                             fprintf(backend_lir_g_lir_out, ".vt->%s(", (e->text ? e->text : ""));
-                            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                             {
                                 return (-1);
                             }
                             fputs(".self", backend_lir_g_lir_out);
                         }
-                        else {
-                            if (e->op == 4) {
+                        else                         {
+                            if (e->op == 4)                             {
                                 fprintf(backend_lir_g_lir_out, "->vt->%s(", (e->text ? e->text : ""));
-                                if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                                if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                                 {
                                     return (-1);
                                 }
                                 fputs("->self", backend_lir_g_lir_out);
                             }
-                            else {
+                            else                             {
                                 return (-1);
                             }
                         }
                     }
                 }
-                for (i = 1; i < e->nkids; i++) {
+                for (i = 1; i < e->nkids; i++)                 {
                     fputs(", ", backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
@@ -2135,48 +2295,52 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_FNCALL:
+            ;
             fprintf(backend_lir_g_lir_out, "(*%s)(", (e->text ? e->text : ""));
-            for (i = 0; i < e->nkids; i++) {
-                if (i > 0) {
+            for (i = 0; i < e->nkids; i++)             {
+                if (i > 0)                 {
                     fputs(", ", backend_lir_g_lir_out);
                 }
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                 {
                     return (-1);
                 }
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_CALLEXPR:
-            if (e->nkids < 1) {
+            ;
+            if (e->nkids < 1)             {
                 return (-1);
             }
-            if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+            if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs("(", backend_lir_g_lir_out);
-            for (i = 1; i < e->nkids; i++) {
-                if (i > 1) {
+            for (i = 1; i < e->nkids; i++)             {
+                if (i > 1)                 {
                     fputs(", ", backend_lir_g_lir_out);
                 }
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
+                if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                 {
                     return (-1);
                 }
             }
             fputs(")", backend_lir_g_lir_out);
             return 0;
         case LE_RAW:
-            fputs((e->text ? e->text : ""), backend_lir_g_lir_out);
+            ;
+            fputs(ct_backend_lir_lw_rewrite_raw(w, (e->text ? e->text : "")), backend_lir_g_lir_out);
             return 0;
         case LE_SIZEOF:
-{
+            ;
+            {
                 static const char * const kw[5] = {"sizeof", "sizeof", "_Alignof",
                                               "alignof", "alignof"};
-                if (e->nkids == 0) {
+                if (e->nkids == 0)                 {
                     fprintf(backend_lir_g_lir_out, "%s(%s)", kw[(((e->op < 0) || (e->op > 4)) ? 1 : e->op)], (e->text ? e->text : ""));
                 }
-                else {
+                else                 {
                     fputs(((e->op == 3) ? "alignof(" : "sizeof("), backend_lir_g_lir_out);
-                    if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) {
+                    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(")", backend_lir_g_lir_out);
@@ -2184,132 +2348,326 @@ static int lw_pw_expr(struct backend_lir_LowerSession * w, int eid, int ctx) {
                 return 0;
             }
         case LE_REF:
+            ;
             fputs("&", backend_lir_g_lir_out);
-            return lw_pw_kid(w, e, 0, PW_EXPR);
+            return ct_lw_pw_kid(w, e, 0, PW_EXPR);
         case LE_OFFSETOF:
+            ;
             fprintf(backend_lir_g_lir_out, "offsetof(%s, %s)", (e->text ? e->text : ""), (e->member ? e->member : ""));
             return 0;
         case LE_CALL:
+            ;
         case LE_INTRINSIC:
-            fprintf(backend_lir_g_lir_out, "%s(", (e->text ? e->text : ""));
-            for (i = 0; i < e->nkids; i++) {
-                if (i > 0) {
-                    fputs(", ", backend_lir_g_lir_out);
+            ;
+            {
+                const char * cn = (e->text ? e->text : "");
+                if (e->kind == LE_CALL)                 {
+                    int fi;
+                    for (fi = 0; fi < w->l->nfuncs; fi++)                     {
+                        if ((w->l->funcs[fi].cname && (strcmp(w->l->funcs[fi].cname, cn) == 0)))                         {
+                            cn = ct_backend_lir_lw_export_c_name(cn);
+                            break;
+                        }
+                    }
                 }
-                if (lw_pw_kid(w, e, i, PW_EXPR) != 0) {
-                    return (-1);
+                fprintf(backend_lir_g_lir_out, "%s(", cn);
+                for (i = 0; i < e->nkids; i++)                 {
+                    if (i > 0)                     {
+                        fputs(", ", backend_lir_g_lir_out);
+                    }
+                    if (ct_lw_pw_kid(w, e, i, PW_EXPR) != 0)                     {
+                        return (-1);
+                    }
                 }
+                fputs(")", backend_lir_g_lir_out);
+                return 0;
             }
-            fputs(")", backend_lir_g_lir_out);
-            return 0;
         default:
-            if (getenv("CT_LIR_DEBUG")) {
+            ;
+            if (getenv("CT_LIR_DEBUG"))             {
                 fprintf(stderr, "lir: cannot print LE kind=%d\n", e->kind);
             }
             return (-1);
     }
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2054 */
-static int lw_pw_cleanups(struct backend_lir_LowerSession * w, int * ids, int n, int ind) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2130 */
+static __attribute__((unused)) int ct_lw_pw_cleanups(struct backend_lir_LowerSession * w, int * ids, int n, int ind) {
     int i;
-    for (i = 0; i < n; i++) {
-        if (lw_pw_stmt(w, ids[i], ind) != 0) {
+    for (i = 0; i < n; i++)     {
+        if (ct_lw_pw_stmt(w, ids[i], ind) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2062 */
-static int lw_pw_decl(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind, int inline_form) {
-    if ((!inline_form)) {
-        lw_ind(ind);
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2140 */
+static __attribute__((unused)) int ct_lw_pw_match_stmts(struct backend_lir_LowerSession * w, int eid, int ind, char * out, int cap) {
+    struct backend_lir_ct_lexpr * e;
+    int kn;
+    int k;
+    int narm;
+    int j;
+    int ext;
+    const char * m;
+    const char * cs;
+    if (((eid <= 0) || (eid > w->l->nexprs)))     {
+        return (-1);
     }
-    if (((!inline_form) && (s->aux == 1))) {
+    e = (&w->l->exprs[(eid - 1)]);
+    kn = (int)(e->num);
+    k = ct_backend_lir_lmod_temp_num(w->l, kn, w->tmp_delta);
+    m = ct_backend_lir_lmod_temp_name(w->l, kn, w->tmp_delta);
+    narm = ((e->nkids - 1) / 2);
+    ext = ((e->op & 2) != 0);
+    cs = (e->extra ? e->extra : "");
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "struct %s %s = (", (e->text ? e->text : ""), m);
+    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)     {
+        return (-1);
+    }
+    fputs(");\n", backend_lir_g_lir_out);
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "%s __ct_mres%d = (%s){0};\n", (e->member ? e->member : "int"), k, (e->member ? e->member : "int"));
+    if (ext)     {
+        ct_lw_ind(ind);
+        fprintf(backend_lir_g_lir_out, "int __ct_matched%d __attribute__((unused)) = 0;\n", k);
+    }
+    for (j = 0; j < narm; j++)     {
+        int variant = e->kids[(1 + (2 * j))];
+        int blk = e->kids[(2 + (2 * j))];
+        const char * line_end = strchr(cs, '\n');
+        if (ext)         {
+            if (narm == 1)             {
+                if (ct_lw_pw_block(w, blk, ind) != 0)                 {
+                    return (-1);
+                }
+                cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
+                continue;
+            }
+            ct_lw_ind(ind);
+            fputs("if (", backend_lir_g_lir_out);
+            fprintf(backend_lir_g_lir_out, "!__ct_matched%d && (", k);
+            if (variant < 0)             {
+                fputs("1", backend_lir_g_lir_out);
+            }
+            else             {
+                fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, ((e->op & 1) ? "->" : "."), variant);
+            }
+            {
+                char seg[4096];
+                const char * line = cs;
+                int sn = 0;
+                while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))                 {
+                    seg[sn++] = (*line++);
+                }
+                seg[sn] = 0;
+                if (ct_lw_pw_conds(m, seg) != 0)                 {
+                    return (-1);
+                }
+            }
+            fputs(")) ", backend_lir_g_lir_out);
+            if (ct_lw_pw_block(w, blk, ind) != 0)             {
+                return (-1);
+            }
+            cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
+            continue;
+        }
+        ct_lw_ind(ind);
+        if (j == (narm - 1))         {
+            if (narm > 1)             {
+                fputs("else ", backend_lir_g_lir_out);
+            }
+        }
+        else         {
+            char seg[4096];
+            const char * line = cs;
+            int sn;
+            fputs(((j == 0) ? "if (" : "else if ("), backend_lir_g_lir_out);
+            if (variant < 0)             {
+                fputs("1", backend_lir_g_lir_out);
+            }
+            else             {
+                fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, ((e->op & 1) ? "->" : "."), variant);
+            }
+            sn = 0;
+            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))             {
+                seg[sn++] = (*line++);
+            }
+            seg[sn] = 0;
+            if (ct_lw_pw_conds(m, seg) != 0)             {
+                return (-1);
+            }
+            fputs(") ", backend_lir_g_lir_out);
+        }
+        if (ct_lw_pw_block(w, blk, ind) != 0)         {
+            return (-1);
+        }
+        cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
+    }
+    snprintf(out, (size_t)(cap), "__ct_mres%d", k);
+    return 0;
+}
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2230 */
+static __attribute__((unused)) int ct_lw_pw_try_stmts(struct backend_lir_LowerSession * w, int eid, int ind, char * out, int cap) {
+    struct backend_lir_ct_lexpr * e;
+    char qbuf[64];
+    const char * q = qbuf;
+    int qn;
+    char vty[512];
+    char ety[512];
+    const char * sep;
+    int k;
+    if (((eid <= 0) || (eid > w->l->nexprs)))     {
+        return (-1);
+    }
+    e = (&w->l->exprs[(eid - 1)]);
+    snprintf(qbuf, sizeof(qbuf), "%s", ct_backend_lir_lmod_temp_name(w->l, (int)(e->num), w->tmp_delta));
+    qn = ct_backend_lir_lmod_temp_num(w->l, (int)(e->num), w->tmp_delta);
+    snprintf(vty, sizeof(vty), "%s", (e->extra ? e->extra : ""));
+    sep = strchr(vty, '\n');
+    if (sep)     {
+        k = (int)((sep - vty));
+        snprintf(ety, sizeof(ety), "%s", (sep + 1));
+        vty[k] = 0;
+    }
+    else     {
+        ety[0] = 0;
+    }
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "%s %s = ", (e->text ? e->text : ""), q);
+    if (ct_lw_pw_kid(w, e, 0, PW_EXPR) != 0)     {
+        return (-1);
+    }
+    fputs(";\n", backend_lir_g_lir_out);
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "if (!%s.ok) {\n", q);
+    ct_lw_ind((ind + 1));
+    fprintf(backend_lir_g_lir_out, "%s __ct_e%d = %s.err;\n", ety, qn, q);
+    ct_lw_ind((ind + 1));
+    fprintf(backend_lir_g_lir_out, "%s = (%s){0};\n", q, (e->text ? e->text : ""));
+    ct_lw_ind((ind + 1));
+    fprintf(backend_lir_g_lir_out, "return ct_%s_err(__ct_e%d);\n", (e->member ? e->member : ""), qn);
+    ct_lw_ind(ind);
+    fputs("}\n", backend_lir_g_lir_out);
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "%s __ct_v%d = %s.value;\n", vty, qn, q);
+    ct_lw_ind(ind);
+    fprintf(backend_lir_g_lir_out, "%s = (%s){0};\n", q, (e->text ? e->text : ""));
+    snprintf(out, (size_t)(cap), "__ct_v%d", qn);
+    return 0;
+}
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2278 */
+static __attribute__((unused)) int ct_lw_pw_decl(struct backend_lir_LowerSession * w, struct backend_lir_ct_lstmt * s, int ind, int inline_form) {
+    char pre[64];
+    int pre_ok = 0;
+    pre[0] = 0;
+    if ((((!inline_form) && (s->expr > 0)) && (!s->retain_rhs)))     {
+        struct backend_lir_ct_lexpr * pe = (&w->l->exprs[(s->expr - 1)]);
+        if (((pe->kind == LE_TRY) || (pe->kind == LE_MATCHEXPR)))         {
+            int prc = ((pe->kind == LE_TRY) ? ct_lw_pw_try_stmts(w, s->expr, ind, pre, (int)(sizeof(pre))) : ct_lw_pw_match_stmts(w, s->expr, ind, pre, (int)(sizeof(pre))));
+            if (prc != 0)             {
+                return (-1);
+            }
+            pre_ok = 1;
+        }
+    }
+    if ((!inline_form))     {
+        ct_lw_ind(ind);
+    }
+    if (((!inline_form) && (s->aux == 1)))     {
         fputs("static ", backend_lir_g_lir_out);
     }
-{
-        const char * sp = ((s->spelling && s->spelling[0]) ? s->spelling : backend_lir_lmod_cspell(w->l, s->type));
+    {
+        const char * sp = ((s->spelling && s->spelling[0]) ? s->spelling : ct_backend_lir_lmod_cspell(w->l, s->type));
         const char * star = (sp ? strstr(sp, "(*)") : 0);
-        if (star) {
+        if (star)         {
             fprintf(backend_lir_g_lir_out, "%.*s(*%s%s)%s", (int)((star - sp)), sp, (s->name ? s->name : ""), (s->dims ? s->dims : ""), (star + 3));
         }
-        else {
+        else         {
             fprintf(backend_lir_g_lir_out, "%s %s%s", sp, (s->name ? s->name : ""), (s->dims ? s->dims : ""));
         }
     }
-    if (((!inline_form) && s->err_edge)) {
+    if (((!inline_form) && s->err_edge))     {
         fputs(" __attribute__((unused))", backend_lir_g_lir_out);
     }
-    if ((s->attr && s->attr[0])) {
+    if ((s->attr && s->attr[0]))     {
         fprintf(backend_lir_g_lir_out, " %s", s->attr);
     }
-    if ((s->zero_init && (s->expr <= 0))) {
+    if ((s->zero_init && (s->expr <= 0)))     {
         fputs(" = { 0 }", backend_lir_g_lir_out);
     }
-    if (s->expr > 0) {
+    if (s->expr > 0)     {
         struct backend_lir_ct_lexpr * ie = (&w->l->exprs[(s->expr - 1)]);
         int self_assign = (((ie->kind == LE_INIT_RANGE) || (ie->kind == LE_INIT_BRACE)) || (ie->kind == LE_INIT_MBRACE));
-        if ((!self_assign)) {
+        int trye = pre_ok;
+        if (((!self_assign) && (!trye)))         {
             fputs(" = ", backend_lir_g_lir_out);
         }
-        if (s->retain_rhs) {
-            fprintf(backend_lir_g_lir_out, "%s_retain(&(", (s->retain_pfx ? s->retain_pfx : "String"));
+        if (trye)         {
+            fprintf(backend_lir_g_lir_out, " = %s", pre);
         }
-        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
-            return (-1);
-        }
-        if (s->retain_rhs) {
-            fputs("))", backend_lir_g_lir_out);
+        else         {
+            if (s->retain_rhs)             {
+                fprintf(backend_lir_g_lir_out, "ct_%s_retain(&(", (s->retain_pfx ? s->retain_pfx : "String"));
+            }
+            if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)             {
+                return (-1);
+            }
+            if (s->retain_rhs)             {
+                fputs("))", backend_lir_g_lir_out);
+            }
         }
     }
-    if ((!inline_form)) {
+    if ((!inline_form))     {
         fputs(";\n", backend_lir_g_lir_out);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2102 */
-static int lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2340 */
+static __attribute__((unused)) int ct_lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
     struct backend_lir_ct_lstmt * s;
-    if (((sid <= 0) || (sid > w->l->nstmts))) {
+    if (((sid <= 0) || (sid > w->l->nstmts)))     {
         return (-1);
     }
     s = (&w->l->stmts[(sid - 1)]);
-    switch (s->kind) {
+    switch (s->kind)     {
         case LS_EMPTY:
+            ;
             return 0;
         case LS_DECL:
-            if (lw_pw_decl(w, s, ind, 0) != 0) {
+            ;
+            if (ct_lw_pw_decl(w, s, ind, 0) != 0)             {
                 return (-1);
             }
-            if ((s->vptr && s->vptr_loop)) {
+            if ((s->vptr && s->vptr_loop))             {
                 const char * p = s->vptr;
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fprintf(backend_lir_g_lir_out, "for (unsigned long __ct_i = 0; __ct_i < %s; __ct_i++) {\n", (s->count ? s->count : ""));
-                lw_ind((ind + 1));
-                while ((*p)) {
-                    if ((*p) == '\n') {
+                ct_lw_ind((ind + 1));
+                while ((*p))                 {
+                    if ((*p) == '\n')                     {
                         fputs("\n", backend_lir_g_lir_out);
-                        lw_ind((ind + 1));
+                        ct_lw_ind((ind + 1));
                     }
-                    else {
+                    else                     {
                         fputc((*p), backend_lir_g_lir_out);
                     }
                     p++;
                 }
                 fputs("\n", backend_lir_g_lir_out);
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("}\n", backend_lir_g_lir_out);
             }
-            else {
-                if (s->vptr) {
+            else             {
+                if (s->vptr)                 {
                     const char * p = s->vptr;
-                    lw_ind(ind);
-                    while ((*p)) {
-                        if ((*p) == '\n') {
+                    ct_lw_ind(ind);
+                    while ((*p))                     {
+                        if ((*p) == '\n')                         {
                             fputs("\n", backend_lir_g_lir_out);
-                            lw_ind(ind);
+                            ct_lw_ind(ind);
                         }
-                        else {
+                        else                         {
                             fputc((*p), backend_lir_g_lir_out);
                         }
                         p++;
@@ -2319,234 +2677,244 @@ static int lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
             }
             return 0;
         case LS_DECLS:
-{
+            ;
+            {
                 int i;
-                for (i = 0; i < s->nkids; i++) {
+                for (i = 0; i < s->nkids; i++)                 {
                     struct backend_lir_ct_lstmt * sub;
-                    if (((s->kids[i] <= 0) || (s->kids[i] > w->l->nstmts))) {
+                    if (((s->kids[i] <= 0) || (s->kids[i] > w->l->nstmts)))                     {
                         return (-1);
                     }
                     sub = (&w->l->stmts[(s->kids[i] - 1)]);
-                    if (sub->kind != LS_DECL) {
+                    if (sub->kind != LS_DECL)                     {
                         return (-1);
                     }
-                    if (lw_pw_decl(w, sub, ind, 0) != 0) {
+                    if (ct_lw_pw_decl(w, sub, ind, 0) != 0)                     {
                         return (-1);
                     }
                 }
                 return 0;
             }
         case LS_ASSIGN:
-            if (((s->sold_temp > 0) || s->retain_rhs)) {
+            ;
+            if (((s->sold_temp > 0) || s->retain_rhs))             {
                 char soldbuf[64];
                 const char * sold = soldbuf;
                 soldbuf[0] = 0;
-                if (s->sold_temp > 0) {
-                    snprintf(soldbuf, sizeof(soldbuf), "%s", backend_lir_lmod_temp_name(w->l, s->sold_temp, w->tmp_delta));
+                if (s->sold_temp > 0)                 {
+                    snprintf(soldbuf, sizeof(soldbuf), "%s", ct_backend_lir_lmod_temp_name(w->l, s->sold_temp, w->tmp_delta));
                 }
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("{ ", backend_lir_g_lir_out);
-                if (s->sold_temp > 0) {
+                if (s->sold_temp > 0)                 {
                     fprintf(backend_lir_g_lir_out, "%s %s = ", (s->value_type ? s->value_type : "void"), sold);
                 }
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs("; ", backend_lir_g_lir_out);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
                     return (-1);
                 }
-                fputs(lw_assign_op(s->aux), backend_lir_g_lir_out);
-                if (s->retain_rhs) {
-                    fprintf(backend_lir_g_lir_out, "%s_retain(&(", (s->retain_pfx ? s->retain_pfx : "String"));
+                fputs(ct_lw_assign_op(s->aux), backend_lir_g_lir_out);
+                if (s->retain_rhs)                 {
+                    fprintf(backend_lir_g_lir_out, "ct_%s_retain(&(", (s->retain_pfx ? s->retain_pfx : "String"));
                 }
-                if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->rhs, PW_EXPR) != 0)                 {
                     return (-1);
                 }
-                if (s->retain_rhs) {
+                if (s->retain_rhs)                 {
                     fputs("))", backend_lir_g_lir_out);
                 }
                 fputs("; ", backend_lir_g_lir_out);
-                if (s->sold_temp > 0) {
-                    fprintf(backend_lir_g_lir_out, "%s_release(&%s); ", (s->retain_pfx ? s->retain_pfx : "String"), sold);
+                if (s->sold_temp > 0)                 {
+                    fprintf(backend_lir_g_lir_out, "ct_%s_release(&%s); ", (s->retain_pfx ? s->retain_pfx : "String"), sold);
                 }
                 fputs("}\n", backend_lir_g_lir_out);
                 return 0;
             }
-            lw_ind(ind);
-            if (s->brace) {
+            ct_lw_ind(ind);
+            if (s->brace)             {
                 fputs("{ ", backend_lir_g_lir_out);
             }
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+            if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)             {
                 return (-1);
             }
-            fputs(lw_assign_op(s->aux), backend_lir_g_lir_out);
-            if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) {
+            fputs(ct_lw_assign_op(s->aux), backend_lir_g_lir_out);
+            if (ct_lw_pw_expr(w, s->rhs, PW_EXPR) != 0)             {
                 return (-1);
             }
-            if (s->brace) {
+            if (s->brace)             {
                 fputs("; }\n", backend_lir_g_lir_out);
             }
-            else {
+            else             {
                 fputs(";\n", backend_lir_g_lir_out);
             }
             return 0;
         case LS_EXPR:
-            lw_ind(ind);
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+            ;
+            ct_lw_ind(ind);
+            if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(";\n", backend_lir_g_lir_out);
             return 0;
         case LS_CLOSURE_DECL:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fprintf(backend_lir_g_lir_out, "struct __ct_cl_env_%d __attribute__((unused)) ""__ct_cl_env_v_%d = { %s };\n", s->origin, s->origin, (s->name ? s->name : "0"));
             return 0;
         case LS_SWITCH:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fputs("switch (", backend_lir_g_lir_out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) {
+            if (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)             {
                 return (-1);
             }
             fputs(") ", backend_lir_g_lir_out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return ct_lw_pw_block(w, s->body_blk, ind);
         case LS_CASE:
-            lw_ind(ind);
-            if (s->aux) {
+            ;
+            ct_lw_ind(ind);
+            if (s->aux)             {
                 fputs("default:", backend_lir_g_lir_out);
             }
-            else {
+            else             {
                 fputs("case ", backend_lir_g_lir_out);
-                if (((s->expr > 0) && (lw_pw_expr(w, s->expr, PW_EXPR) != 0))) {
+                if (((s->expr > 0) && (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)))                 {
                     return (-1);
                 }
-                if (s->rhs > 0) {
+                if (s->rhs > 0)                 {
                     fputs(" ... ", backend_lir_g_lir_out);
-                    if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->rhs, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                 }
                 fputs(":", backend_lir_g_lir_out);
             }
             fputs("\n", backend_lir_g_lir_out);
-            if (s->body_blk > 0) {
-                return lw_pw_stmts_only(w, s->body_blk, (ind + 1));
+            ct_lw_ind((ind + 1));
+            fputs(";\n", backend_lir_g_lir_out);
+            if (s->body_blk > 0)             {
+                return ct_lw_pw_stmts_only(w, s->body_blk, (ind + 1));
             }
             return 0;
         case LS_DO:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fputs("do {\n", backend_lir_g_lir_out);
-            if (lw_pw_stmts_only(w, s->body_blk, (ind + 1)) != 0) {
+            if (ct_lw_pw_stmts_only(w, s->body_blk, (ind + 1)) != 0)             {
                 return (-1);
             }
-            lw_ind(ind);
+            ct_lw_ind(ind);
             fputs("} while (", backend_lir_g_lir_out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) {
+            if (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)             {
                 return (-1);
             }
             fputs(");\n", backend_lir_g_lir_out);
             return 0;
         case LS_MATCH:
-{
+            ;
+            {
                 char mbuf[64];
                 const char * m = mbuf;
-                int kn = backend_lir_lmod_temp_num(w->l, s->origin, w->tmp_delta);
-                snprintf(mbuf, sizeof(mbuf), "%s", backend_lir_lmod_temp_name(w->l, s->origin, w->tmp_delta));
+                int kn = ct_backend_lir_lmod_temp_num(w->l, s->origin, w->tmp_delta);
+                snprintf(mbuf, sizeof(mbuf), "%s", ct_backend_lir_lmod_temp_name(w->l, s->origin, w->tmp_delta));
                 int narm = (s->nkids / 2);
                 int j;
                 int nonadt = (s->aux & 4);
                 int ptr = (s->aux & 1);
                 int ext = (s->aux & 8);
                 const char * cs = (s->spelling ? s->spelling : "");
-                lw_ind(ind);
-                if (nonadt) {
+                ct_lw_ind(ind);
+                if (nonadt)                 {
                     fprintf(backend_lir_g_lir_out, "%s%s%s __attribute__((unused)) = (", (s->name ? s->name : ""), (ptr ? " *" : " "), m);
                 }
-                else {
+                else                 {
                     fprintf(backend_lir_g_lir_out, "struct %s%s%s __attribute__((unused)) = (", (s->name ? s->name : ""), (ptr ? " *" : " "), m);
                 }
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs(");\n", backend_lir_g_lir_out);
-                if (ext) {
-                    lw_ind(ind);
+                if (ext)                 {
+                    ct_lw_ind(ind);
                     fprintf(backend_lir_g_lir_out, "int __ct_matched%d __attribute__((unused)) = 0;\n", kn);
                 }
-                for (j = 0; j < narm; j++) {
+                for (j = 0; j < narm; j++)                 {
                     int variant = s->kids[(2 * j)];
                     int blk = s->kids[((2 * j) + 1)];
                     const char * line;
                     const char * line_end;
                     line = cs;
                     line_end = strchr(cs, '\n');
-                    if (ext) {
-                        if (narm == 1) {
-                            lw_ind(ind);
+                    if (ext)                     {
+                        if (narm == 1)                         {
+                            ct_lw_ind(ind);
                             fputs("{\n", backend_lir_g_lir_out);
-                            if (lw_pw_block(w, blk, (ind + 1)) != 0) {
+                            if (ct_lw_pw_block(w, blk, (ind + 1)) != 0)                             {
                                 return (-1);
                             }
-                            lw_ind(ind);
+                            ct_lw_ind(ind);
                             fputs("}\n", backend_lir_g_lir_out);
                             cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
                             continue;
                         }
-                        lw_ind(ind);
+                        ct_lw_ind(ind);
                         fprintf(backend_lir_g_lir_out, "if (!__ct_matched%d && (", kn);
-                        if ((nonadt || (variant < 0))) {
+                        if ((nonadt || (variant < 0)))                         {
                             fputs("1", backend_lir_g_lir_out);
                         }
-                        else {
+                        else                         {
                             fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, (ptr ? "->" : "."), variant);
                         }
-{
+                        {
                             char seg[4096];
                             int sn = 0;
-                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1)))) {
+                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))                             {
                                 seg[sn++] = (*line++);
                             }
                             seg[sn] = 0;
-                            if (lw_pw_conds(m, seg) != 0) {
+                            if (ct_lw_pw_conds(m, seg) != 0)                             {
                                 return (-1);
                             }
                         }
                         fputs(")) ", backend_lir_g_lir_out);
-                        if (lw_pw_block(w, blk, ind) != 0) {
+                        if (ct_lw_pw_block(w, blk, ind) != 0)                         {
                             return (-1);
                         }
                         cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
                         continue;
                     }
-                    lw_ind(ind);
-                    if (j == (narm - 1)) {
-                        if (narm > 1) {
+                    ct_lw_ind(ind);
+                    if (j == (narm - 1))                     {
+                        if (narm > 1)                         {
                             fputs("else ", backend_lir_g_lir_out);
                         }
                     }
-                    else {
+                    else                     {
                         fputs(((j == 0) ? "if (" : "else if ("), backend_lir_g_lir_out);
-                        if ((nonadt || (variant < 0))) {
+                        if ((nonadt || (variant < 0)))                         {
                             fputs("1", backend_lir_g_lir_out);
                         }
-                        else {
+                        else                         {
                             fprintf(backend_lir_g_lir_out, "%s%stag == %d", m, (ptr ? "->" : "."), variant);
                         }
-{
+                        {
                             char seg[4096];
                             int sn;
                             sn = 0;
-                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1)))) {
+                            while (((line < (line_end ? line_end : (cs + strlen(cs)))) && (sn < ((int)(sizeof(seg)) - 1))))                             {
                                 seg[sn++] = (*line++);
                             }
                             seg[sn] = 0;
-                            if (lw_pw_conds(m, seg) != 0) {
+                            if (ct_lw_pw_conds(m, seg) != 0)                             {
                                 return (-1);
                             }
                         }
                         fputs(") ", backend_lir_g_lir_out);
                     }
-                    if (lw_pw_block(w, blk, ind) != 0) {
+                    if (ct_lw_pw_block(w, blk, ind) != 0)                     {
                         return (-1);
                     }
                     cs = (line_end ? (line_end + 1) : (cs + strlen(cs)));
@@ -2554,148 +2922,156 @@ static int lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
                 return 0;
             }
         case LS_MATCHBIND:
-{
-                const char * m = backend_lir_lmod_temp_name(w->l, s->target, w->tmp_delta);
+            ;
+            {
+                const char * m = ct_backend_lir_lmod_temp_name(w->l, s->target, w->tmp_delta);
                 const char * path = (s->member ? s->member : "");
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fprintf(backend_lir_g_lir_out, "%s %s __attribute__((unused)) = ", (s->spelling ? s->spelling : "int"), (s->name ? s->name : ""));
-                if (s->aux >= 1) {
-                    fprintf(backend_lir_g_lir_out, "%s_retain(&(", ((s->fname && s->fname[0]) ? s->fname : ((s->aux == 2) ? "U16String" : "String")));
+                if (s->aux >= 1)                 {
+                    fprintf(backend_lir_g_lir_out, "ct_%s_retain(&(", ((s->fname && s->fname[0]) ? s->fname : ((s->aux == 2) ? "U16String" : "String")));
                 }
-                if (path[0] == '?') {
-                    if (lw_pw_or_bind(m, (path + 1), s->text) != 0) {
+                if (path[0] == '?')                 {
+                    if (ct_lw_pw_or_bind(m, (path + 1), s->text) != 0)                     {
                         return (-1);
                     }
                 }
-                else {
-                    if (strcmp(path, "*") == 0) {
+                else                 {
+                    if (strcmp(path, "*") == 0)                     {
                         fprintf(backend_lir_g_lir_out, "(*%s)", m);
                     }
-                    else {
+                    else                     {
                         fprintf(backend_lir_g_lir_out, "%s%s", m, path);
                     }
                 }
-                if (s->aux >= 1) {
+                if (s->aux >= 1)                 {
                     fputs("))", backend_lir_g_lir_out);
                 }
                 fputs(";\n", backend_lir_g_lir_out);
                 return 0;
             }
         case LS_MATCHWRAP:
-{
-                int kn = backend_lir_lmod_temp_num(w->l, s->target, w->tmp_delta);
+            ;
+            {
+                int kn = ct_backend_lir_lmod_temp_num(w->l, s->target, w->tmp_delta);
                 int level = ind;
-                if (s->expr > 0) {
-                    lw_ind(ind);
+                if (s->expr > 0)                 {
+                    ct_lw_ind(ind);
                     fputs("if (", backend_lir_g_lir_out);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(") {\n", backend_lir_g_lir_out);
                     level = (ind + 1);
                 }
-                if (s->aux) {
-                    lw_ind(level);
+                if (s->aux)                 {
+                    ct_lw_ind(level);
                     fprintf(backend_lir_g_lir_out, "__ct_matched%d = 1;\n", kn);
                 }
-                lw_ind(level);
-                if (lw_pw_block(w, s->body_blk, level) != 0) {
+                ct_lw_ind(level);
+                if (ct_lw_pw_block(w, s->body_blk, level) != 0)                 {
                     return (-1);
                 }
-                if (s->expr > 0) {
-                    lw_ind(ind);
+                if (s->expr > 0)                 {
+                    ct_lw_ind(ind);
                     fputs("}\n", backend_lir_g_lir_out);
                 }
                 return 0;
             }
         case LS_MATCHYIELD:
-{
-                int k = backend_lir_lmod_temp_num(w->l, s->target, w->tmp_delta);
-                lw_ind(ind);
+            ;
+            {
+                int k = ct_backend_lir_lmod_temp_num(w->l, s->target, w->tmp_delta);
+                ct_lw_ind(ind);
                 fprintf(backend_lir_g_lir_out, "__ct_mres%d = ", k);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs(";\n", backend_lir_g_lir_out);
                 return 0;
             }
         case LS_RETBLOCK:
-            if (((s->body_blk <= 0) || (s->body_blk > w->l->nblocks))) {
+            ;
+            if (((s->body_blk <= 0) || (s->body_blk > w->l->nblocks)))             {
                 return (-1);
             }
-            return lw_pw_return(w, (&w->l->blocks[(s->body_blk - 1)]), ind);
+            return ct_lw_pw_return(w, (&w->l->blocks[(s->body_blk - 1)]), ind);
         case LS_RELEASE:
-            lw_ind(ind);
-            fprintf(backend_lir_g_lir_out, "%s_release(&", (s->name ? s->name : "String"));
-            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+            ;
+            ct_lw_ind(ind);
+            fprintf(backend_lir_g_lir_out, "ct_%s_release(&", (s->name ? s->name : "String"));
+            if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)             {
                 return (-1);
             }
             fputs(");\n", backend_lir_g_lir_out);
             return 0;
         case LS_RETAINPARAM:
-            lw_ind(ind);
-            fprintf(backend_lir_g_lir_out, "%s = %s_retain(&%s);\n", (s->name ? s->name : ""), (s->retain_pfx ? s->retain_pfx : "String"), (s->name ? s->name : ""));
+            ;
+            ct_lw_ind(ind);
+            fprintf(backend_lir_g_lir_out, "%s = ct_%s_retain(&%s);\n", (s->name ? s->name : ""), (s->retain_pfx ? s->retain_pfx : "String"), (s->name ? s->name : ""));
             return 0;
         case LS_TEMPDECL:
-{
-                const char * nm = backend_lir_lmod_temp_name(w->l, s->origin, w->tmp_delta);
-                lw_ind(ind);
-                if (s->aux == 2) {
-                    fprintf(backend_lir_g_lir_out, "%s * %s = &(", backend_lir_lmod_cspell(w->l, s->type), nm);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+            ;
+            {
+                const char * nm = ct_backend_lir_lmod_temp_name(w->l, s->origin, w->tmp_delta);
+                ct_lw_ind(ind);
+                if (s->aux == 2)                 {
+                    fprintf(backend_lir_g_lir_out, "%s * %s = &(", ct_backend_lir_lmod_cspell(w->l, s->type), nm);
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(");\n", backend_lir_g_lir_out);
                 }
-                else {
-                    fprintf(backend_lir_g_lir_out, "%s %s", backend_lir_lmod_cspell(w->l, s->type), nm);
-                    if (s->expr > 0) {
+                else                 {
+                    fprintf(backend_lir_g_lir_out, "%s %s", ct_backend_lir_lmod_cspell(w->l, s->type), nm);
+                    if (s->expr > 0)                     {
                         fputs(" = ", backend_lir_g_lir_out);
-                        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                        if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                     }
                     fputs(";\n", backend_lir_g_lir_out);
                 }
-                if (s->body_blk > 0) {
-                    if (lw_pw_stmts_only(w, s->body_blk, ind) != 0) {
+                if (s->body_blk > 0)                 {
+                    if (ct_lw_pw_stmts_only(w, s->body_blk, ind) != 0)                     {
                         return (-1);
                     }
                 }
                 return 0;
             }
         case LS_DROP:
-{
-                struct backend_tir_ct_tstruct * row = backend_lir_lw_struct_row(w, s->name);
-                lw_ind(ind);
+            ;
+            {
+                struct backend_tir_ct_tstruct * row = ct_backend_lir_lw_struct_row(w, s->name);
+                ct_lw_ind(ind);
                 fputs("if (", backend_lir_g_lir_out);
-                if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                 {
                     return (-1);
                 }
                 fputs(") { ", backend_lir_g_lir_out);
-                if (s->aux == 1) {
-                    fprintf(backend_lir_g_lir_out, "%s_Handback_handback(", (s->name ? s->name : ""));
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (s->aux == 1)                 {
+                    fprintf(backend_lir_g_lir_out, "ct_%s_Handback_handback(", (s->name ? s->name : ""));
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs("); ", backend_lir_g_lir_out);
                 }
-                else {
-                    if ((row && row->uses_drop)) {
-                        fprintf(backend_lir_g_lir_out, "%s_Drop_drop(", (s->name ? s->name : ""));
-                        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                else                 {
+                    if ((row && row->uses_drop))                     {
+                        fprintf(backend_lir_g_lir_out, "ct_%s_Drop_drop(", (s->name ? s->name : ""));
+                        if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs("); ", backend_lir_g_lir_out);
                     }
                     fprintf(backend_lir_g_lir_out, "%s(", (w->l->free_sym ? w->l->free_sym : "free"));
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs("); ", backend_lir_g_lir_out);
                 }
-                if (s->assignable) {
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                if (s->assignable)                 {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(" = 0; ", backend_lir_g_lir_out);
@@ -2704,471 +3080,486 @@ static int lw_pw_stmt(struct backend_lir_LowerSession * w, int sid, int ind) {
                 return 0;
             }
         case LS_DEFER_RUN:
+            ;
         case LS_ERRDEFER_RUN:
-            return lw_pw_block(w, s->body_blk, ind);
+            ;
+            return ct_lw_pw_block(w, s->body_blk, ind);
         case LS_BLOCK:
-            return lw_pw_block(w, s->body_blk, ind);
+            ;
+            return ct_lw_pw_block(w, s->body_blk, ind);
         case LS_IF:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fputs("if (", backend_lir_g_lir_out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) {
+            if (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)             {
                 return (-1);
             }
             fputs(") ", backend_lir_g_lir_out);
-            if (((s->then_blk > 0) && (lw_pw_block(w, s->then_blk, ind) != 0))) {
+            if (((s->then_blk > 0) && (ct_lw_pw_block(w, s->then_blk, ind) != 0)))             {
                 return (-1);
             }
-            if (s->else_blk > 0) {
-                lw_ind(ind);
+            if (s->else_blk > 0)             {
+                ct_lw_ind(ind);
                 fputs("else ", backend_lir_g_lir_out);
-                if (lw_pw_block(w, s->else_blk, ind) != 0) {
+                if (ct_lw_pw_block(w, s->else_blk, ind) != 0)                 {
                     return (-1);
                 }
             }
             return 0;
         case LS_WHILE:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fputs("while (", backend_lir_g_lir_out);
-            if (lw_pw_expr(w, s->cond, PW_COND) != 0) {
+            if (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)             {
                 return (-1);
             }
             fputs(") ", backend_lir_g_lir_out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return ct_lw_pw_block(w, s->body_blk, ind);
         case LS_FOR:
-            if (s->aux == 1) {
+            ;
+            if (s->aux == 1)             {
                 struct backend_lir_ct_lstmt * is;
-                if (((s->init_stmt <= 0) || (s->init_stmt > w->l->nstmts))) {
+                if (((s->init_stmt <= 0) || (s->init_stmt > w->l->nstmts)))                 {
                     return (-1);
                 }
                 is = (&w->l->stmts[(s->init_stmt - 1)]);
-                if (is->kind != LS_DECL) {
+                if (is->kind != LS_DECL)                 {
                     return (-1);
                 }
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("{\n", backend_lir_g_lir_out);
-                if (lw_pw_decl(w, is, (ind + 1), 0) != 0) {
+                if (ct_lw_pw_decl(w, is, (ind + 1), 0) != 0)                 {
                     return (-1);
                 }
-                lw_ind((ind + 1));
+                ct_lw_ind((ind + 1));
                 fputs("for (; ", backend_lir_g_lir_out);
-                if (((s->cond > 0) && (lw_pw_expr(w, s->cond, PW_COND) != 0))) {
+                if (((s->cond > 0) && (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)))                 {
                     return (-1);
                 }
                 fputs("; ", backend_lir_g_lir_out);
-                if (((s->step > 0) && (lw_pw_expr(w, s->step, PW_INLINE) != 0))) {
+                if (((s->step > 0) && (ct_lw_pw_expr(w, s->step, PW_INLINE) != 0)))                 {
                     return (-1);
                 }
                 fputs(") ", backend_lir_g_lir_out);
-                if (lw_pw_block(w, s->body_blk, (ind + 1)) != 0) {
+                if (ct_lw_pw_block(w, s->body_blk, (ind + 1)) != 0)                 {
                     return (-1);
                 }
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("}\n", backend_lir_g_lir_out);
                 return 0;
             }
-            lw_ind(ind);
+            ct_lw_ind(ind);
             fputs("for (", backend_lir_g_lir_out);
-            if (s->init_stmt > 0) {
+            if (s->init_stmt > 0)             {
                 struct backend_lir_ct_lstmt * is = (&w->l->stmts[(s->init_stmt - 1)]);
-                if (is->kind == LS_DECL) {
-                    if (lw_pw_decl(w, is, ind, 1) != 0) {
+                if (is->kind == LS_DECL)                 {
+                    if (ct_lw_pw_decl(w, is, ind, 1) != 0)                     {
                         return (-1);
                     }
                 }
-                else {
-                    if (is->kind == LS_ASSIGN) {
-                        if (lw_pw_expr(w, is->expr, PW_INLINE) != 0) {
+                else                 {
+                    if (is->kind == LS_ASSIGN)                     {
+                        if (ct_lw_pw_expr(w, is->expr, PW_INLINE) != 0)                         {
                             return (-1);
                         }
-                        fputs(lw_assign_op(is->aux), backend_lir_g_lir_out);
-                        if (lw_pw_expr(w, is->rhs, PW_INLINE) != 0) {
+                        fputs(ct_lw_assign_op(is->aux), backend_lir_g_lir_out);
+                        if (ct_lw_pw_expr(w, is->rhs, PW_INLINE) != 0)                         {
                             return (-1);
                         }
                     }
-                    else {
-                        if (lw_pw_expr(w, is->expr, PW_INLINE) != 0) {
+                    else                     {
+                        if (ct_lw_pw_expr(w, is->expr, PW_INLINE) != 0)                         {
                             return (-1);
                         }
                     }
                 }
             }
             fputs("; ", backend_lir_g_lir_out);
-            if (((s->cond > 0) && (lw_pw_expr(w, s->cond, PW_COND) != 0))) {
+            if (((s->cond > 0) && (ct_lw_pw_expr(w, s->cond, PW_COND) != 0)))             {
                 return (-1);
             }
             fputs("; ", backend_lir_g_lir_out);
-            if (((s->step > 0) && (lw_pw_expr(w, s->step, PW_INLINE) != 0))) {
+            if (((s->step > 0) && (ct_lw_pw_expr(w, s->step, PW_INLINE) != 0)))             {
                 return (-1);
             }
             fputs(") ", backend_lir_g_lir_out);
-            return lw_pw_block(w, s->body_blk, ind);
+            return ct_lw_pw_block(w, s->body_blk, ind);
         case LS_FOREACH:
-{
+            ;
+            {
                 int k = (s->loop_k + w->tmp_delta);
                 const char * it = (s->item_type ? s->item_type : "int");
                 const char * fn = (s->fname ? s->fname : "");
                 int k2;
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("{\n", backend_lir_g_lir_out);
-                if (s->aux == 3) {
-                    lw_ind((ind + 1));
+                if (s->aux == 3)                 {
+                    ct_lw_ind((ind + 1));
                     fprintf(backend_lir_g_lir_out, "struct __ct_slice *__ct_foreach_c_%d = &(", k);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fputs(");\n", backend_lir_g_lir_out);
-                    lw_ind((ind + 1));
+                    ct_lw_ind((ind + 1));
                     fprintf(backend_lir_g_lir_out, "int __ct_foreach_n_%d = __ct_foreach_c_%d->len;\n", k, k);
                 }
-                else {
-                    if (((s->aux == 1) || (s->aux == 2))) {
-                        lw_ind((ind + 1));
+                else                 {
+                    if (((s->aux == 1) || (s->aux == 2)))                     {
+                        ct_lw_ind((ind + 1));
                         fprintf(backend_lir_g_lir_out, "struct %s *__ct_foreach_c_%d = &(", fn, k);
-                        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                        if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(");\n", backend_lir_g_lir_out);
-                        lw_ind((ind + 1));
+                        ct_lw_ind((ind + 1));
                         fprintf(backend_lir_g_lir_out, "int __ct_foreach_n_%d = %s_len(__ct_foreach_c_%d);\n", k, fn, k);
                     }
-                    else {
-                        lw_ind((ind + 1));
+                    else                     {
+                        ct_lw_ind((ind + 1));
                         fprintf(backend_lir_g_lir_out, "int __ct_foreach_n_%d = (int)(sizeof(", k);
-                        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                        if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(") / sizeof((", backend_lir_g_lir_out);
-                        if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                        if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                         {
                             return (-1);
                         }
                         fputs(")[0]));\n", backend_lir_g_lir_out);
                     }
                 }
-                lw_ind((ind + 1));
+                ct_lw_ind((ind + 1));
                 fprintf(backend_lir_g_lir_out, "for (int __ct_foreach_i_%d = 0; __ct_foreach_i_%d < __ct_foreach_n_%d; __ct_foreach_i_%d++) {\n", k, k, k, k);
-                if (s->aux != 2) {
-                    lw_ind((ind + 2));
+                if (s->aux != 2)                 {
+                    ct_lw_ind((ind + 2));
                     fprintf(backend_lir_g_lir_out, "int i = __ct_foreach_i_%d;\n", k);
                 }
-                lw_ind((ind + 2));
-                if (s->aux == 1) {
+                ct_lw_ind((ind + 2));
+                if (s->aux == 1)                 {
                     fprintf(backend_lir_g_lir_out, "%s item = %s_get(__ct_foreach_c_%d, __ct_foreach_i_%d);\n", it, fn, k, k);
                 }
-                else {
-                    if (s->aux == 2) {
+                else                 {
+                    if (s->aux == 2)                     {
                         fprintf(backend_lir_g_lir_out, "%s item = %s_entry(__ct_foreach_c_%d, __ct_foreach_i_%d);\n", it, fn, k, k);
                     }
-                    else {
-                        if (s->aux == 3) {
+                    else                     {
+                        if (s->aux == 3)                         {
                             fprintf(backend_lir_g_lir_out, "%s item = (*(%s *)__ct_slice_at(__ct_foreach_c_%d, __ct_foreach_i_%d, sizeof(%s)));\n", it, it, k, k, it);
                         }
-                        else {
+                        else                         {
                             fprintf(backend_lir_g_lir_out, "%s item = (", it);
-                            if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                            if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                             {
                                 return (-1);
                             }
                             fprintf(backend_lir_g_lir_out, ")[__ct_foreach_i_%d];\n", k);
                         }
                     }
                 }
-                lw_ind((ind + 2));
+                ct_lw_ind((ind + 2));
                 fputs("(void)item;\n", backend_lir_g_lir_out);
-                if (s->aux != 2) {
-                    lw_ind((ind + 2));
+                if (s->aux != 2)                 {
+                    ct_lw_ind((ind + 2));
                     fputs("(void)i;\n", backend_lir_g_lir_out);
                 }
-                if (((s->body_blk > 0) && (s->body_blk <= w->l->nblocks))) {
+                if (((s->body_blk > 0) && (s->body_blk <= w->l->nblocks)))                 {
                     struct backend_lir_ct_lblock * b = (&w->l->blocks[(s->body_blk - 1)]);
-                    for (k2 = 0; k2 < b->nstmts; k2++) {
-                        if (lw_pw_stmt(w, b->stmts[k2], (ind + 2)) != 0) {
+                    for (k2 = 0; k2 < b->nstmts; k2++)                     {
+                        if (ct_lw_pw_stmt(w, b->stmts[k2], (ind + 2)) != 0)                         {
                             return (-1);
                         }
                     }
-                    if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, (ind + 2)) != 0) {
+                    if (ct_lw_pw_cleanups(w, b->tail_cleanups, b->ntail, (ind + 2)) != 0)                     {
                         return (-1);
                     }
                 }
-                lw_ind((ind + 1));
+                ct_lw_ind((ind + 1));
                 fputs("}\n", backend_lir_g_lir_out);
-                lw_ind(ind);
+                ct_lw_ind(ind);
                 fputs("}\n", backend_lir_g_lir_out);
                 return 0;
             }
         case LS_LOOP:
-{
+            ;
+            {
                 int k = (s->loop_k + w->tmp_delta);
-                lw_ind(ind);
-                if ((!s->aux)) {
+                ct_lw_ind(ind);
+                if ((!s->aux))                 {
                     fprintf(backend_lir_g_lir_out, "for (int i = 0, __ct_loop_n_%d = (", k);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fprintf(backend_lir_g_lir_out, "); i < __ct_loop_n_%d; i++) ", k);
                 }
-                else {
+                else                 {
                     fprintf(backend_lir_g_lir_out, "for (int __ct_loop_n_%d, __ct_loop_hi_%d, i = ((__ct_loop_n_%d = (", k, k, k);
-                    if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->expr, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fprintf(backend_lir_g_lir_out, ")), (__ct_loop_hi_%d = (", k);
-                    if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) {
+                    if (ct_lw_pw_expr(w, s->rhs, PW_EXPR) != 0)                     {
                         return (-1);
                     }
                     fprintf(backend_lir_g_lir_out, ")), __ct_loop_n_%d); i < __ct_loop_hi_%d; i++) ", k, k);
                 }
-                return lw_pw_block(w, s->body_blk, ind);
+                return ct_lw_pw_block(w, s->body_blk, ind);
             }
         case LS_JUMP:
-            if (lw_pw_cleanups(w, s->cleanups, s->ncleanups, ind) != 0) {
+            ;
+            if (ct_lw_pw_cleanups(w, s->cleanups, s->ncleanups, ind) != 0)             {
                 return (-1);
             }
-            lw_ind(ind);
+            ct_lw_ind(ind);
             fputs(((s->aux == LJ_BREAK) ? "break;\n" : "continue;\n"), backend_lir_g_lir_out);
             return 0;
         case LS_GOTO:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fprintf(backend_lir_g_lir_out, "goto %s;\n", (s->name ? s->name : ""));
             return 0;
         case LS_LABEL:
-            lw_ind(ind);
+            ;
+            ct_lw_ind(ind);
             fprintf(backend_lir_g_lir_out, "%s:\n", (s->name ? s->name : ""));
-            lw_ind((ind + 1));
+            ct_lw_ind((ind + 1));
             fputs(";\n", backend_lir_g_lir_out);
-            if (s->body_blk > 0) {
-                return lw_pw_stmts_only(w, s->body_blk, (ind + 1));
+            if (s->body_blk > 0)             {
+                return ct_lw_pw_stmts_only(w, s->body_blk, (ind + 1));
             }
             return 0;
         default:
-            if (getenv("CT_LIR_DEBUG")) {
+            ;
+            if (getenv("CT_LIR_DEBUG"))             {
                 fprintf(stderr, "lir: cannot print LS kind=%d\n", s->kind);
             }
             return (-1);
     }
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2642 */
-static int lw_pw_return(struct backend_lir_LowerSession * w, struct backend_lir_ct_lblock * b, int ind) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2882 */
+static __attribute__((unused)) int ct_lw_pw_return(struct backend_lir_LowerSession * w, struct backend_lir_ct_lblock * b, int ind) {
     int wrap = (b->ret_temp > 0);
     struct backend_lir_ct_ltemp * t = 0;
     const char * tname = "";
-    if (wrap) {
-        if (((b->ret_temp <= 0) || (b->ret_temp > w->l->ntemps))) {
+    if (((((!wrap) && (b->ret_expr > 0)) && (b->ret_expr <= w->l->nexprs)) && (w->l->exprs[(b->ret_expr - 1)].kind == LE_MATCHEXPR)))     {
+        char mretval[64];
+        if (ct_lw_pw_match_stmts(w, b->ret_expr, ind, mretval, (int)(sizeof(mretval))) != 0)         {
+            return (-1);
+        }
+        if (ct_lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0)         {
+            return (-1);
+        }
+        ct_lw_ind(ind);
+        fprintf(backend_lir_g_lir_out, "return %s;\n", mretval);
+        return 0;
+    }
+    if (wrap)     {
+        if (((b->ret_temp <= 0) || (b->ret_temp > w->l->ntemps)))         {
             return (-1);
         }
         t = (&w->l->temps[(b->ret_temp - 1)]);
-        tname = backend_lir_lmod_temp_name(w->l, b->ret_temp, w->tmp_delta);
-        fputs("{\n", backend_lir_g_lir_out);
-        ind++;
-        lw_ind(ind);
-        fprintf(backend_lir_g_lir_out, "%s %s = ", backend_lir_lmod_cspell(w->l, t->type), tname);
-        if (lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0) {
+        tname = ct_backend_lir_lmod_temp_name(w->l, b->ret_temp, w->tmp_delta);
+        ct_lw_ind(ind);
+        fprintf(backend_lir_g_lir_out, "%s %s = ", ct_backend_lir_lmod_cspell(w->l, t->type), tname);
+        if (ct_lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0)         {
             return (-1);
         }
         fputs(";\n", backend_lir_g_lir_out);
-        if (b->ret_retain) {
-            lw_ind(ind);
-            fprintf(backend_lir_g_lir_out, "%s = %s_retain(&%s);\n", tname, (b->ret_pfx ? b->ret_pfx : "String"), tname);
+        if (b->ret_retain)         {
+            ct_lw_ind(ind);
+            fprintf(backend_lir_g_lir_out, "%s = ct_%s_retain(&%s);\n", tname, (b->ret_pfx ? b->ret_pfx : "String"), tname);
         }
     }
-    else {
-        if (lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0) {
-            return (-1);
-        }
+    if (ct_lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0)     {
+        return (-1);
     }
-    if (wrap) {
-        if (lw_pw_cleanups(w, b->term_cleanups, b->ntermc, ind) != 0) {
-            return (-1);
-        }
-        lw_ind(ind);
+    if (wrap)     {
+        ct_lw_ind(ind);
         fprintf(backend_lir_g_lir_out, "return %s;\n", tname);
-        ind--;
-        lw_ind(ind);
-        fputs("}\n", backend_lir_g_lir_out);
         return 0;
     }
-    lw_ind(ind);
-    if (b->ret_expr <= 0) {
+    ct_lw_ind(ind);
+    if (b->ret_expr <= 0)     {
         fputs("return;\n", backend_lir_g_lir_out);
         return 0;
     }
     fputs("return ", backend_lir_g_lir_out);
-    if (lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0) {
+    if (ct_lw_pw_expr(w, b->ret_expr, PW_EXPR) != 0)     {
         return (-1);
     }
     fputs(";\n", backend_lir_g_lir_out);
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2687 */
-static int lw_pw_block(struct backend_lir_LowerSession * w, int blk, int ind) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2931 */
+static __attribute__((unused)) int ct_lw_pw_block(struct backend_lir_LowerSession * w, int blk, int ind) {
     struct backend_lir_ct_lblock * b;
     int i;
-    if (((blk <= 0) || (blk > w->l->nblocks))) {
+    if (((blk <= 0) || (blk > w->l->nblocks)))     {
         return (-1);
     }
     b = (&w->l->blocks[(blk - 1)]);
+    ct_lw_ind(ind);
     fputs("{\n", backend_lir_g_lir_out);
-    for (i = 0; i < b->nstmts; i++) {
-        if (lw_pw_stmt(w, b->stmts[i], (ind + 1)) != 0) {
+    for (i = 0; i < b->nstmts; i++)     {
+        if (ct_lw_pw_stmt(w, b->stmts[i], (ind + 1)) != 0)         {
             return (-1);
         }
     }
-    if (b->term == LT_RETURN) {
-        if (lw_pw_return(w, b, (ind + 1)) != 0) {
+    if (b->term == LT_RETURN)     {
+        if (ct_lw_pw_return(w, b, (ind + 1)) != 0)         {
             return (-1);
         }
     }
-    else {
-        if (b->term == LT_GOTO) {
-            lw_ind((ind + 1));
+    else     {
+        if (b->term == LT_GOTO)         {
+            ct_lw_ind((ind + 1));
             fputs("goto;\n", backend_lir_g_lir_out);
             return (-1);
         }
     }
-    if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, (ind + 1)) != 0) {
+    if (ct_lw_pw_cleanups(w, b->tail_cleanups, b->ntail, (ind + 1)) != 0)     {
         return (-1);
     }
-    lw_ind(ind);
+    ct_lw_ind(ind);
     fputs("}\n", backend_lir_g_lir_out);
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2718 */
-static int lw_pw_stmts_only(struct backend_lir_LowerSession * w, int blk, int ind) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2963 */
+static __attribute__((unused)) int ct_lw_pw_stmts_only(struct backend_lir_LowerSession * w, int blk, int ind) {
     struct backend_lir_ct_lblock * b;
     int i;
-    if (((blk <= 0) || (blk > w->l->nblocks))) {
+    if (((blk <= 0) || (blk > w->l->nblocks)))     {
         return (-1);
     }
     b = (&w->l->blocks[(blk - 1)]);
-    for (i = 0; i < b->nstmts; i++) {
-        if (lw_pw_stmt(w, b->stmts[i], ind) != 0) {
+    for (i = 0; i < b->nstmts; i++)     {
+        if (ct_lw_pw_stmt(w, b->stmts[i], ind) != 0)         {
             return (-1);
         }
     }
-    if (b->term == LT_RETURN) {
-        if (lw_pw_return(w, b, ind) != 0) {
+    if (b->term == LT_RETURN)     {
+        if (ct_lw_pw_return(w, b, ind) != 0)         {
             return (-1);
         }
     }
-    else {
-        if (b->term == LT_GOTO) {
+    else     {
+        if (b->term == LT_GOTO)         {
             return (-1);
         }
     }
-    if (lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind) != 0) {
+    if (ct_lw_pw_cleanups(w, b->tail_cleanups, b->ntail, ind) != 0)     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2736 */
-int backend_lir_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:2981 */
+int ct_backend_lir_ct_lir_try_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_lir_LowerSession * w = (struct backend_lir_LowerSession *)(l->lower);
     int i;
-    if ((((!w) || (!l->enabled)) || (backend_lir_g_lir_config.mode == 2))) {
+    if ((((!w) || (!l->enabled)) || (backend_lir_g_lir_config.mode == 2)))     {
         return 0;
     }
-    if (getenv("CT_EMIT_INVARIANT_FAULT")) {
+    if (getenv("CT_EMIT_INVARIANT_FAULT"))     {
         return 0;
     }
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return 0;
     }
-    for (i = 0; i < l->nfuncs; i++) {
+    for (i = 0; i < l->nfuncs; i++)     {
         struct backend_lir_ct_lfunc * f = (&l->funcs[i]);
-        if ((!f->ok)) {
+        if ((!f->ok))         {
             continue;
         }
-        if (((!f->seam) || (strcmp(f->seam, name) != 0))) {
+        if (((!f->seam) || (strcmp(f->seam, name) != 0)))         {
             continue;
         }
         w->tmp_delta = ntmp;
         w->l = l;
         backend_lir_g_lir_out = (FILE *)(out);
-        if (stmts) {
-            if (lw_pw_stmts_only(w, f->root, ind) != 0) {
+        if (stmts)         {
+            if (ct_lw_pw_stmts_only(w, f->root, ind) != 0)             {
                 return (-1);
             }
         }
-        else {
-            if (lw_pw_block(w, f->root, ind) != 0) {
+        else         {
+            if (ct_lw_pw_block(w, f->root, ind) != 0)             {
                 return (-1);
             }
         }
         l->stat_printed++;
-        if (getenv("CT_LIR_DEBUG")) {
+        if (getenv("CT_LIR_DEBUG"))         {
             fprintf(stderr, "lir: body '%s' printed ntmp=%d start=%d end=%d\n", name, ntmp, f->temp_start, f->temp_end);
         }
-        if (new_ntmp) {
+        if (new_ntmp)         {
             (*new_ntmp) = (ntmp + f->temp_end);
         }
         return 1;
     }
-    if (getenv("CT_LIR_DEBUG")) {
+    if (getenv("CT_LIR_DEBUG"))     {
         fprintf(stderr, "lir: body '%s' not in this unit's lowered set\n", name);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2783 */
-static int lw_pw_params(struct backend_lir_LowerSession * w, struct backend_lir_ct_lfunc * f, int names) {
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:3028 */
+static __attribute__((unused)) int ct_lw_pw_params(struct backend_lir_LowerSession * w, struct backend_lir_ct_lfunc * f, int names) {
     int i;
-    if (f->nparams == 0) {
+    if (f->nparams == 0)     {
         fputs((names ? "void) " : "void)"), backend_lir_g_lir_out);
         return 0;
     }
-    for (i = 0; i < f->nparams; i++) {
-        if (i > 0) {
+    for (i = 0; i < f->nparams; i++)     {
+        if (i > 0)         {
             fputs(", ", backend_lir_g_lir_out);
         }
-        if (names) {
-            fprintf(backend_lir_g_lir_out, "%s %s", backend_lir_lmod_cspell(w->l, f->params[i].type), (f->params[i].name ? f->params[i].name : ""));
+        if (names)         {
+            fprintf(backend_lir_g_lir_out, "%s %s", ct_backend_lir_lmod_cspell(w->l, f->params[i].type), (f->params[i].name ? f->params[i].name : ""));
         }
-        else {
-            fputs(backend_lir_lmod_cspell(w->l, f->params[i].type), backend_lir_g_lir_out);
+        else         {
+            fputs(ct_backend_lir_lmod_cspell(w->l, f->params[i].type), backend_lir_g_lir_out);
         }
     }
     fputs((names ? ") " : ")"), backend_lir_g_lir_out);
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2804 */
-int backend_lir_ct_lir_emit(FILE * out) {
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:3049 */
+int ct_backend_lir_ct_lir_emit(FILE * out) {
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
     struct backend_lir_LowerSession * w = (struct backend_lir_LowerSession *)(l->lower);
     int i;
-    if (((!out) || (!w))) {
+    if (((!out) || (!w)))     {
         return 1;
     }
     backend_lir_g_lir_out = out;
     w->l = l;
     l->emitting = 1;
-    for (i = 0; i < l->ndecls; i++) {
+    for (i = 0; i < l->ndecls; i++)     {
         struct backend_lir_ct_lfunc * f = (&l->funcs[(l->decls[i] - 1)]);
-        if (f->is_static) {
+        if (f->is_static)         {
             fputs("static ", out);
         }
-        fprintf(out, "%s %s(", backend_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
-        if (lw_pw_params(w, f, 0) != 0) {
+        fprintf(out, "%s %s(", ct_backend_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
+        if (ct_lw_pw_params(w, f, 0) != 0)         {
             return 1;
         }
         fputs(";\n", out);
     }
-    for (i = 0; i < l->ndecls; i++) {
+    for (i = 0; i < l->ndecls; i++)     {
         struct backend_lir_ct_lfunc * f = (&l->funcs[(l->decls[i] - 1)]);
-        if (f->is_static) {
+        if (f->is_static)         {
             fputs("static ", out);
         }
-        fprintf(out, "%s %s(", backend_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
-        if (lw_pw_params(w, f, 1) != 0) {
+        fprintf(out, "%s %s(", ct_backend_lir_lmod_cspell(l, f->ret), (f->name ? f->name : ""));
+        if (ct_lw_pw_params(w, f, 1) != 0)         {
             return 1;
         }
-        if (lw_pw_block(w, f->root, 0) != 0) {
+        if (ct_lw_pw_block(w, f->root, 0) != 0)         {
             return 1;
         }
     }
     l->emitting = 0;
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/Lower.h.ct:2836 */
-void backend_lir_ct_lir_free(void) {
-    struct backend_lir_LModule * l = backend_lir_lmod_get();
-    backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
+/* selfhost/ct-ast/backend/lir/Lower.h.ct:3081 */
+void ct_backend_lir_ct_lir_free(void) {
+    struct backend_lir_LModule * l = ct_backend_lir_lmod_get();
+    ct_backend_lir_lw_session_free((struct backend_lir_LowerSession *)(l->lower));
     l->lower = 0;
 }

@@ -60,7 +60,7 @@ run_mode() {
 # --- E49-1: factory initializer, one allocation and one Drop ----------------
 if run_mode factory test/ast/245_own_factory/prog.ct \
         test/ast/245_own_factory/prog.expected.out compile; then
-    if grep -Fq 'if (p) { P_Drop_drop(p); free(p); p = 0; }' "$tmp/factory/prog.c"; then
+    if grep -Fq 'if (p) { ct_P_Drop_drop(p); free(p); p = 0; }' "$tmp/factory/prog.c"; then
         ok_msg "E49-1 factory initializer (allocs=1 drops=1, guarded release)"
     else
         fail_msg "E49-1: the factory release is not the guarded AutoDrop shape"
@@ -70,8 +70,8 @@ fi
 # --- E49-1 cross-unit: the owner's Drop body is reached ---------------------
 if run_mode factory_cross test/ast/248_own_factory_cross/prog.ct \
         test/ast/248_own_factory_cross/prog.expected.out build; then
-    if grep -Fq 'if (p) { P_Drop_drop(p); free(p); p = 0; }' "$tmp/factory_cross/prog.c" \
-       && grep -Fq 'void P_Drop_drop(void *self) {' "$tmp/factory_cross/p.c"; then
+    if grep -Fq 'if (p) { ct_P_Drop_drop(p); free(p); p = 0; }' "$tmp/factory_cross/prog.c" \
+       && grep -Fq 'void ct_P_Drop_drop(void *self) {' "$tmp/factory_cross/p.c"; then
         ok_msg "E49-1 cross-unit factory (consumer release, owner Drop body)"
     else
         fail_msg "E49-1 cross-unit: missing guarded release or owner Drop body"
@@ -81,10 +81,10 @@ fi
 # --- E49-2: zero owns nothing ----------------------------------------------
 if run_mode null test/ast/246_own_null/prog.ct \
         test/ast/246_own_null/prog.expected.out compile; then
-    n=$(grep -c 'if (p) { P_Drop_drop(p); free(p); p = 0; }' "$tmp/null/prog.c")
+    n=$(grep -c 'if (p) { ct_P_Drop_drop(p); free(p); p = 0; }' "$tmp/null/prog.c")
     if [ "$n" -ne 1 ]; then
         fail_msg "E49-2: expected exactly one guarded release, found $n"
-    elif grep -Fq 'if (q) { P_Drop_drop' "$tmp/null/prog.c"; then
+    elif grep -Fq 'if (q) { ct_P_Drop_drop' "$tmp/null/prog.c"; then
         fail_msg "E49-2: the zero initializer was registered and released"
     else
         ok_msg "E49-2 zero initializer (not registered, guarded factory null)"

@@ -240,11 +240,13 @@ struct backend_lir_ct_cond_text {
     int len;
     int cap;
 };
-int backend_lir_lw_expr(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_hoist_scan(struct backend_lir_LowerSession *, int, int);
-void backend_lir_lw_conds_init(struct backend_lir_ct_cond_text *);
-int backend_lir_lw_conds_append(struct backend_lir_ct_cond_text *, const char *);
-const char * backend_lir_lw_conds_take(struct backend_lir_ct_cond_text *);
-void backend_lir_lw_conds_free(struct backend_lir_ct_cond_text *);
+int ct_backend_lir_lw_expr(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_hoist_scan(struct backend_lir_LowerSession *, int, int);
+void ct_backend_lir_lw_conds_init(struct backend_lir_ct_cond_text *);
+int ct_backend_lir_lw_conds_append(struct backend_lir_ct_cond_text *, const char *);
+const char * ct_backend_lir_lw_conds_take(struct backend_lir_ct_cond_text *);
+void ct_backend_lir_lw_conds_free(struct backend_lir_ct_cond_text *);
+const char * ct_backend_lir_lw_export_c_name(const char *);
+const char * ct_backend_lir_lw_rewrite_raw(struct backend_lir_LowerSession *, const char *);
 
 #endif

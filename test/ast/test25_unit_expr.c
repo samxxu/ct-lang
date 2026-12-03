@@ -68,30 +68,30 @@ int main(void)
        reads the pointer instead of a caller-owned `char[256]` row. */
     /* ---- ctype_adtctor: an ADT constructor spells the struct tag ---- */
     nodes[0].text = "Shape";
-    t = frontend_parse_ctype_adtctor(&ex, 0, &depth, 0);
+    t = ct_frontend_parse_ctype_adtctor(&ex, 0, &depth, 0);
     eq_int("ctype_adtctor returns a text", t != 0 ? 1 : 0, 1);
     eq_str("ctype_adtctor spelling", t, "struct Shape");
 
     /* ---- ctype_opt: the parse-time optional result is passed through ---- */
     nodes[1].text2 = "int";
-    t = frontend_parse_ctype_opt(&ex, 1, &depth, 0);
+    t = ct_frontend_parse_ctype_opt(&ex, 1, &depth, 0);
     eq_int("ctype_opt returns a text", t != 0 ? 1 : 0, 1);
     eq_str("ctype_opt spelling", t, "int");
     nodes[2].text2 = "";
-    t = frontend_parse_ctype_opt(&ex, 2, &depth, 0);
+    t = ct_frontend_parse_ctype_opt(&ex, 2, &depth, 0);
     eq_int("ctype_opt absent", t != 0 ? 1 : 0, 0);
 
     /* ---- ctype_slice_get: the element spelling plus a pointer star ---- */
     nodes[3].text = "char";
-    t = frontend_parse_ctype_slice_get(&ex, 3, &depth, 0);
+    t = ct_frontend_parse_ctype_slice_get(&ex, 3, &depth, 0);
     eq_int("ctype_slice_get returns a text", t != 0 ? 1 : 0, 1);
     eq_str("ctype_slice_get spelling", t, "char *");
     nodes[4].text = "";
-    t = frontend_parse_ctype_slice_get(&ex, 4, &depth, 0);
+    t = ct_frontend_parse_ctype_slice_get(&ex, 4, &depth, 0);
     eq_int("ctype_slice_get absent", t != 0 ? 1 : 0, 0);
 
     /* ---- ctype_slice_range: every subslice erases to the slice struct ---- */
-    t = frontend_parse_ctype_slice_range(&ex, 5, &depth, 0);
+    t = ct_frontend_parse_ctype_slice_range(&ex, 5, &depth, 0);
     eq_int("ctype_slice_range returns a text", t != 0 ? 1 : 0, 1);
     eq_str("ctype_slice_range spelling", t, "struct __ct_slice");
 

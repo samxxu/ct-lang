@@ -1439,14 +1439,14 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
         if (frontend::sym::sym_adt_find_struct(self->sym, "String") >= 0
             && backend::lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 0, 0,
-                   "struct String String_retain(struct String *);\n"
-                   "void String_release(struct String *);\n") != 0)
+                   "struct String ct_String_retain(struct String *);\n"
+                   "void ct_String_release(struct String *);\n") != 0)
             return 1;
         if (frontend::sym::sym_adt_find_struct(self->sym, "U16String") >= 0
             && backend::lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 0, 0,
-                   "struct U16String U16String_retain(struct U16String *);\n"
-                   "void U16String_release(struct U16String *);\n") != 0)
+                   "struct U16String ct_U16String_retain(struct U16String *);\n"
+                   "void ct_U16String_release(struct U16String *);\n") != 0)
             return 1;
         /* the instance-glue writer repeats the four declarations adjacent to
            the merged program's container impls (same text, harmless C) */
@@ -1454,10 +1454,10 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
             && frontend::sym::sym_adt_find_struct(self->sym, "U16String") >= 0
             && backend::lir::lmod_plan_shell_add_stage(
                    LPS_STRPROTO, -1, 0, 1, 0,
-                   "struct String String_retain(struct String *);\n"
-                   "void String_release(struct String *);\n"
-                   "struct U16String U16String_retain(struct U16String *);\n"
-                   "void U16String_release(struct U16String *);\n") != 0)
+                   "struct String ct_String_retain(struct String *);\n"
+                   "void ct_String_release(struct String *);\n"
+                   "struct U16String ct_U16String_retain(struct U16String *);\n"
+                   "void ct_U16String_release(struct U16String *);\n") != 0)
             return 1;
     }
     /* the surface rows exist for every product; the `.h`-only rows below are

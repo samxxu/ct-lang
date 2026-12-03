@@ -246,22 +246,22 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprBinding_vtbl frontend_parse_Expr_frontend_parse_ExprBinding_vtable;
+extern const struct frontend_parse_ExprBinding_vtbl ct_frontend_parse_Expr_frontend_parse_ExprBinding_vtable;
 
 struct frontend_parse_ExprBinding {
     int unused;
 };
-int frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr *, const char *);
-const char * frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr *, const char *, int *);
-int frontend_parse_bind_conv_ibase(struct frontend_parse_Expr *, const char *, char *, int, int *);
-int frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr *, const char *, const char *, const char * *, int *);
-int frontend_parse_bind_conv_inherent(struct frontend_parse_Expr *, const char *, const char *, char *, int, int *);
-int frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr *, const char *, const char *, const char * *);
-int frontend_parse_bind_conv_maps(struct frontend_parse_Expr *, const char *, const char *, char *, int);
-int frontend_parse_bind_conv_binding(struct frontend_parse_Expr *, const char *, const char *);
-int frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, const char *, const char *, int, int);
-int frontend_parse_bind_conv_any(struct frontend_parse_Expr *, const char *, const char *);
-int frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, int, int);
-int frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, int, int);
+int ct_frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr *, const char *);
+const char * ct_frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr *, const char *, int *);
+int ct_frontend_parse_bind_conv_ibase(struct frontend_parse_Expr *, const char *, char *, int, int *);
+int ct_frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr *, const char *, const char *, const char * *, int *);
+int ct_frontend_parse_bind_conv_inherent(struct frontend_parse_Expr *, const char *, const char *, char *, int, int *);
+int ct_frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr *, const char *, const char *, const char * *);
+int ct_frontend_parse_bind_conv_maps(struct frontend_parse_Expr *, const char *, const char *, char *, int);
+int ct_frontend_parse_bind_conv_binding(struct frontend_parse_Expr *, const char *, const char *);
+int ct_frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, const char *, const char *, int, int);
+int ct_frontend_parse_bind_conv_any(struct frontend_parse_Expr *, const char *, const char *);
+int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, int, int);
+int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, int, int);
 
 #endif

@@ -15,118 +15,118 @@ struct String;
 struct U16Str;
 struct U16String;
 struct Vec_U16String;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 static struct { struct ct_str_hdr h; char d[sizeof("golden")]; } ct_str_lit_8587 __attribute__((unused)) = { { -1, 0 }, "golden" };
 int ct_str_seq_len(const char *, int, int);
 int ct_str_cp_off(const char *, int, int);
 int ct_str_cp_count(const char *, int);
 int ct_str_decode(const char *, int, int);
 struct Str ct_str_view(char *, int);
-struct Str str_slice(struct Str, int, int);
-int str_compare(struct Str, struct Str);
-int Str_len(struct Str *);
-int Str_char_len(struct Str *);
-int Str_byte_at(struct Str *, int i);
-int Str_codepoint_at(struct Str *, int i);
-struct Str Str_get(struct Str *, int i);
-struct Str Str_as_str(struct Str *);
-char * Str_cstr(struct Str *);
-void Str_print(struct Str *, ...);
-void Str_println(struct Str *, ...);
-void Str_print_to(struct Str *, void * out);
-void Str_println_to(struct Str *, void * out);
-void Str_write(struct Str *);
-void Str_puts(struct Str *);
-struct Str Str_slice(struct Str *, int start, int n);
-struct Str Str_char_at(struct Str *, int i);
-struct Str Str_byte_slice(struct Str *, int start, int n);
-int Str_byte_index_of_from(struct Str *, struct Str needle, int from);
-int Str_byte_index_of(struct Str *, struct Str needle);
+struct Str ct_str_slice(struct Str, int, int);
+int ct_str_compare(struct Str, struct Str);
+int ct_Str_len(struct Str *);
+int ct_Str_char_len(struct Str *);
+int ct_Str_byte_at(struct Str *, int i);
+int ct_Str_codepoint_at(struct Str *, int i);
+struct Str ct_Str_get(struct Str *, int i);
+struct Str ct_Str_as_str(struct Str *);
+char * ct_Str_cstr(struct Str *);
+void ct_Str_print(struct Str *, ...);
+void ct_Str_println(struct Str *, ...);
+void ct_Str_print_to(struct Str *, void * out);
+void ct_Str_println_to(struct Str *, void * out);
+void ct_Str_write(struct Str *);
+void ct_Str_puts(struct Str *);
+struct Str ct_Str_slice(struct Str *, int start, int n);
+struct Str ct_Str_char_at(struct Str *, int i);
+struct Str ct_Str_byte_slice(struct Str *, int start, int n);
+int ct_Str_byte_index_of_from(struct Str *, struct Str needle, int from);
+int ct_Str_byte_index_of(struct Str *, struct Str needle);
 int ct_str_live_count(void);
 struct String ct_str_alloc(const char *, int);
-struct String Str_concat(struct Str *, struct Str b);
-int String_len(struct String *);
-int String_char_len(struct String *);
-int String_byte_at(struct String *, int i);
-int String_codepoint_at(struct String *, int i);
-struct Str String_get(struct String *, int i);
-struct Str String_as_str(struct String *);
-char * String_cstr(struct String *);
-void String_print(struct String *, ...);
-void String_println(struct String *, ...);
-void String_write(struct String *);
-void String_puts(struct String *);
-void String_print_to(struct String *, void * out);
-void String_println_to(struct String *, void * out);
-struct String String_to_string(struct String *);
-struct String String_concat(struct String *, struct Str b);
-struct String String_slice(struct String *, int start, int n);
-struct String String_copy(struct String *);
-int String_refs(struct String *);
-struct String String_retain(struct String *);
-void String_release(struct String *);
-void String_drop(struct String *);
-struct String Str_to_string(struct Str *);
-struct Str String_char_at(struct String *, int i);
-struct Str String_byte_slice(struct String *, int start, int n);
-int String_byte_index_of_from(struct String *, struct Str needle, int from);
-int String_byte_index_of(struct String *, struct Str needle);
-int Str_len(struct Str *self) {
+struct String ct_Str_concat(struct Str *, struct Str b);
+int ct_String_len(struct String *);
+int ct_String_char_len(struct String *);
+int ct_String_byte_at(struct String *, int i);
+int ct_String_codepoint_at(struct String *, int i);
+struct Str ct_String_get(struct String *, int i);
+struct Str ct_String_as_str(struct String *);
+char * ct_String_cstr(struct String *);
+void ct_String_print(struct String *, ...);
+void ct_String_println(struct String *, ...);
+void ct_String_write(struct String *);
+void ct_String_puts(struct String *);
+void ct_String_print_to(struct String *, void * out);
+void ct_String_println_to(struct String *, void * out);
+struct String ct_String_to_string(struct String *);
+struct String ct_String_concat(struct String *, struct Str b);
+struct String ct_String_slice(struct String *, int start, int n);
+struct String ct_String_copy(struct String *);
+int ct_String_refs(struct String *);
+struct String ct_String_retain(struct String *);
+void ct_String_release(struct String *);
+void ct_String_drop(struct String *);
+struct String ct_Str_to_string(struct Str *);
+struct Str ct_String_char_at(struct String *, int i);
+struct Str ct_String_byte_slice(struct String *, int start, int n);
+int ct_String_byte_index_of_from(struct String *, struct Str needle, int from);
+int ct_String_byte_index_of(struct String *, struct Str needle);
+int ct_Str_len(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return _self->len;
 }
-int Str_char_len(struct Str *self) {
+int ct_Str_char_len(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_cp_count(_self->ptr, _self->len);
 }
-int Str_byte_at(struct Str *self, int i) {
+int ct_Str_byte_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
-    if (((i < 0) || (i >= _self->len))) {
+    if (((i < 0) || (i >= _self->len)))     {
         return 0;
     }
     return (unsigned char)(_self->ptr[i]);
 }
-int Str_codepoint_at(struct Str *self, int i) {
+int ct_Str_codepoint_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
-    if (off < 0) {
+    if (off < 0)     {
         return (-1);
     }
     return ct_str_decode(_self->ptr, off, _self->len);
 }
-struct Str Str_get(struct Str *self, int i) {
+struct Str ct_Str_get(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
     int n;
-    if (off < 0) {
+    if (off < 0)     {
         return ct_str_view(_self->ptr, 0);
     }
     n = ct_str_seq_len(_self->ptr, off, _self->len);
-    if ((off + n) > _self->len) {
+    if ((off + n) > _self->len)     {
         n = (_self->len - off);
     }
     return ct_str_view((_self->ptr + off), n);
 }
-struct Str Str_as_str(struct Str *self) {
+struct Str ct_Str_as_str(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_view(_self->ptr, _self->len);
 }
-char * Str_cstr(struct Str *self) {
+char * ct_Str_cstr(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     char * p;
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0) {
+    if (p == 0)     {
         return 0;
     }
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
     }
     p[_self->len] = 0;
     return p;
 }
-void Str_print(struct Str *self, ...) {
+void ct_Str_print(struct Str *self, ...) {
     struct Str *_self = (struct Str *)self;
     (void)_self;
     va_list ap;
@@ -134,7 +134,7 @@ void Str_print(struct Str *self, ...) {
     ct_str_emit(_self->ptr, _self->len, ap, 0);
     va_end(ap);
 }
-void Str_println(struct Str *self, ...) {
+void ct_Str_println(struct Str *self, ...) {
     struct Str *_self = (struct Str *)self;
     (void)_self;
     va_list ap;
@@ -142,85 +142,85 @@ void Str_println(struct Str *self, ...) {
     ct_str_emit(_self->ptr, _self->len, ap, 1);
     va_end(ap);
 }
-void Str_print_to(struct Str *self, void * out) {
+void ct_Str_print_to(struct Str *self, void * out) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(out, _self->ptr, _self->len, 0);
 }
-void Str_println_to(struct Str *self, void * out) {
+void ct_Str_println_to(struct Str *self, void * out) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(out, _self->ptr, _self->len, 1);
 }
-void Str_write(struct Str *self) {
+void ct_Str_write(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(ct_str_stdout(), _self->ptr, _self->len, 0);
 }
-void Str_puts(struct Str *self) {
+void ct_Str_puts(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(ct_str_stdout(), _self->ptr, _self->len, 1);
 }
-struct Str Str_slice(struct Str *self, int start, int n) {
+struct Str ct_Str_slice(struct Str *self, int start, int n) {
     struct Str *_self = (struct Str *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
-struct Str Str_char_at(struct Str *self, int i) {
+struct Str ct_Str_char_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
-    return Str_get(_self, i);
+    return ct_Str_get(_self, i);
 }
-struct Str Str_byte_slice(struct Str *self, int start, int n) {
+struct Str ct_Str_byte_slice(struct Str *self, int start, int n) {
     struct Str *_self = (struct Str *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
-int Str_byte_index_of_from(struct Str *self, struct Str needle, int from) {
+int ct_Str_byte_index_of_from(struct Str *self, struct Str needle, int from) {
     struct Str *_self = (struct Str *)self;
-    if (from < 0) {
+    if (from < 0)     {
         from = 0;
     }
     return ct_str_find_n(_self->ptr, _self->len, needle.ptr, needle.len, from);
 }
-int Str_byte_index_of(struct Str *self, struct Str needle) {
+int ct_Str_byte_index_of(struct Str *self, struct Str needle) {
     struct Str *_self = (struct Str *)self;
-    return Str_byte_index_of_from(_self, needle, 0);
+    return ct_Str_byte_index_of_from(_self, needle, 0);
 }
 int ct_str_seq_len(const char * p, int off, int len) {
     unsigned char c;
-    if (((off < 0) || (off >= len))) {
+    if (((off < 0) || (off >= len)))     {
         return 1;
     }
     c = (unsigned char)(p[off]);
-    if (c < 128) {
+    if (c < 128)     {
         return 1;
     }
-    if ((c & 224) == 192) {
+    if ((c & 224) == 192)     {
         return 2;
     }
-    if ((c & 240) == 224) {
+    if ((c & 240) == 224)     {
         return 3;
     }
-    if ((c & 248) == 240) {
+    if ((c & 248) == 240)     {
         return 4;
     }
     return 1;
@@ -228,11 +228,11 @@ int ct_str_seq_len(const char * p, int off, int len) {
 int ct_str_cp_off(const char * p, int len, int i) {
     int off = 0;
     int n = 0;
-    if (i < 0) {
+    if (i < 0)     {
         return (-1);
     }
-    while (off < len) {
-        if (n == i) {
+    while (off < len)     {
+        if (n == i)         {
             return off;
         }
         off += ct_str_seq_len(p, off, len);
@@ -243,7 +243,7 @@ int ct_str_cp_off(const char * p, int len, int i) {
 int ct_str_cp_count(const char * p, int len) {
     int off = 0;
     int n = 0;
-    while (off < len) {
+    while (off < len)     {
         off += ct_str_seq_len(p, off, len);
         n++;
     }
@@ -254,17 +254,17 @@ int ct_str_decode(const char * p, int off, int len) {
     int n;
     int k;
     int v;
-    if (((off < 0) || (off >= len))) {
+    if (((off < 0) || (off >= len)))     {
         return (-1);
     }
     c = (unsigned char)(p[off]);
     n = ct_str_seq_len(p, off, len);
-    if (n == 1) {
+    if (n == 1)     {
         return c;
     }
     v = (c & (255 >> (n + 1)));
-    for (k = 1; k < n; k++) {
-        if ((off + k) >= len) {
+    for (k = 1; k < n; k++)     {
+        if ((off + k) >= len)         {
             return v;
         }
         v = ((v << 6) | ((unsigned char)(p[(off + k)]) & 63));
@@ -277,317 +277,307 @@ struct Str ct_str_view(char * p, int len) {
     v.len = len;
     return v;
 }
-struct Str str_slice(struct Str s, int start, int n) {
-    if (start < 0) {
+struct Str ct_str_slice(struct Str s, int start, int n) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > s.len) {
+    if (start > s.len)     {
         start = s.len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (s.len - start)) {
+    if (n > (s.len - start))     {
         n = (s.len - start);
     }
     return ct_str_view((s.ptr + start), n);
 }
-int str_compare(struct Str a, struct Str b) {
+int ct_str_compare(struct Str a, struct Str b) {
     return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
 static int ct_str_live = 0;
-void String_Drop_drop(void *self) {
+void ct_String_Drop_drop(void *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs < 0) {
+    if (h->refs < 0)     {
         return;
     }
     h->refs = (h->refs - 1);
-    if (h->refs == 0) {
+    if (h->refs == 0)     {
         ct_str_live = (ct_str_live - 1);
         free(h);
     }
     _self->ptr = 0;
     _self->len = 0;
 }
-struct String Str_concat(struct Str *self, struct Str b) {
+struct String ct_Str_concat(struct Str *self, struct Str b) {
     struct Str *_self = (struct Str *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     int i;
     h = (struct ct_str_hdr *)(malloc((((sizeof(struct ct_str_hdr) + (size_t)(_self->len)) + (size_t)(b.len)) + 1)));
-    if (h == 0) {
+    if (h == 0)     {
         r.ptr = 0;
         r.len = 0;
-{
-            struct String __ct_sret0 = r;
-            return __ct_sret0;
-        }
+        struct String __ct_retval0 = r;
+        return __ct_retval0;
     }
     h->refs = 1;
     h->aux = 0;
     ct_str_live = (ct_str_live + 1);
     r.ptr = (char *)((h + 1));
     r.len = (_self->len + b.len);
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         r.ptr[i] = _self->ptr[i];
     }
-    for (i = 0; i < b.len; i++) {
+    for (i = 0; i < b.len; i++)     {
         r.ptr[(_self->len + i)] = b.ptr[i];
     }
     r.ptr[r.len] = 0;
-{
-        struct String __ct_sret1 = r;
-        return __ct_sret1;
-    }
+    struct String __ct_retval1 = r;
+    return __ct_retval1;
 }
-int String_len(struct String *self) {
+int ct_String_len(struct String *self) {
     struct String *_self = (struct String *)self;
     return _self->len;
 }
-int String_char_len(struct String *self) {
+int ct_String_char_len(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_cp_count(_self->ptr, _self->len);
 }
-int String_byte_at(struct String *self, int i) {
+int ct_String_byte_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
-    if (((i < 0) || (i >= _self->len))) {
+    if (((i < 0) || (i >= _self->len)))     {
         return 0;
     }
     return (unsigned char)(_self->ptr[i]);
 }
-int String_codepoint_at(struct String *self, int i) {
+int ct_String_codepoint_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
-    if (off < 0) {
+    if (off < 0)     {
         return (-1);
     }
     return ct_str_decode(_self->ptr, off, _self->len);
 }
-struct Str String_get(struct String *self, int i) {
+struct Str ct_String_get(struct String *self, int i) {
     struct String *_self = (struct String *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
     int n;
-    if (off < 0) {
+    if (off < 0)     {
         return ct_str_view(_self->ptr, 0);
     }
     n = ct_str_seq_len(_self->ptr, off, _self->len);
-    if ((off + n) > _self->len) {
+    if ((off + n) > _self->len)     {
         n = (_self->len - off);
     }
     return ct_str_view((_self->ptr + off), n);
 }
-struct Str String_as_str(struct String *self) {
+struct Str ct_String_as_str(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_view(_self->ptr, _self->len);
 }
-char * String_cstr(struct String *self) {
+char * ct_String_cstr(struct String *self) {
     struct String *_self = (struct String *)self;
     char * p;
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0) {
+    if (p == 0)     {
         return 0;
     }
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
     }
     p[_self->len] = 0;
     return p;
 }
-void String_print(struct String *self, ...) {
+void ct_String_print(struct String *self, ...) {
     struct String *_self = (struct String *)self;
     (void)_self;
     struct Str v;
     va_list ap;
-    v = String_as_str(_self);
+    v = ct_String_as_str(_self);
     va_start(ap, self);
     ct_str_emit(v.ptr, v.len, ap, 0);
     va_end(ap);
 }
-void String_println(struct String *self, ...) {
+void ct_String_println(struct String *self, ...) {
     struct String *_self = (struct String *)self;
     (void)_self;
     struct Str v;
     va_list ap;
-    v = String_as_str(_self);
+    v = ct_String_as_str(_self);
     va_start(ap, self);
     ct_str_emit(v.ptr, v.len, ap, 1);
     va_end(ap);
 }
-void String_write(struct String *self) {
+void ct_String_write(struct String *self) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_write(&v);
+    v = ct_String_as_str(_self);
+    ct_Str_write(&v);
 }
-void String_puts(struct String *self) {
+void ct_String_puts(struct String *self) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_puts(&v);
+    v = ct_String_as_str(_self);
+    ct_Str_puts(&v);
 }
-void String_print_to(struct String *self, void * out) {
+void ct_String_print_to(struct String *self, void * out) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_print_to(&v, out);
+    v = ct_String_as_str(_self);
+    ct_Str_print_to(&v, out);
 }
-void String_println_to(struct String *self, void * out) {
+void ct_String_println_to(struct String *self, void * out) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_println_to(&v, out);
+    v = ct_String_as_str(_self);
+    ct_Str_println_to(&v, out);
 }
-struct String String_to_string(struct String *self) {
+struct String ct_String_to_string(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_alloc(_self->ptr, _self->len);
 }
-struct String String_concat(struct String *self, struct Str b) {
+struct String ct_String_concat(struct String *self, struct Str b) {
     struct String *_self = (struct String *)self;
     struct Str a;
-    a = String_as_str(_self);
-    return Str_concat(&a, b);
+    a = ct_String_as_str(_self);
+    return ct_Str_concat(&a, b);
 }
-struct String String_slice(struct String *self, int start, int n) {
+struct String ct_String_slice(struct String *self, int start, int n) {
     struct String *_self = (struct String *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_alloc((_self->ptr + start), n);
 }
-struct String String_copy(struct String *self) {
+struct String ct_String_copy(struct String *self) {
     struct String *_self = (struct String *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     r.ptr = _self->ptr;
     r.len = _self->len;
-    if (r.ptr != 0) {
+    if (r.ptr != 0)     {
         h = (struct ct_str_hdr *)(((char *)(r.ptr) - sizeof(struct ct_str_hdr)));
-        if (h->refs >= 0) {
+        if (h->refs >= 0)         {
             h->refs = (h->refs + 1);
         }
     }
-{
-        struct String __ct_sret2 = r;
-        return __ct_sret2;
-    }
+    struct String __ct_retval2 = r;
+    return __ct_retval2;
 }
-int String_refs(struct String *self) {
+int ct_String_refs(struct String *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return 0;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
     return h->refs;
 }
-struct String String_retain(struct String *self) {
+struct String ct_String_retain(struct String *self) {
     struct String *_self = (struct String *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     r.ptr = _self->ptr;
     r.len = _self->len;
-    if (r.ptr == 0) {
-{
-            struct String __ct_sret3 = r;
-            return __ct_sret3;
-        }
+    if (r.ptr == 0)     {
+        struct String __ct_retval3 = r;
+        return __ct_retval3;
     }
     h = (struct ct_str_hdr *)(((char *)(r.ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs >= 0) {
+    if (h->refs >= 0)     {
         h->refs = (h->refs + 1);
     }
-{
-        struct String __ct_sret4 = r;
-        return __ct_sret4;
-    }
+    struct String __ct_retval4 = r;
+    return __ct_retval4;
 }
-void String_release(struct String *self) {
+void ct_String_release(struct String *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs < 0) {
+    if (h->refs < 0)     {
         return;
     }
     h->refs = (h->refs - 1);
-    if (h->refs == 0) {
+    if (h->refs == 0)     {
         ct_str_live = (ct_str_live - 1);
         free(h);
     }
     _self->ptr = 0;
     _self->len = 0;
 }
-void String_drop(struct String *self) {
+void ct_String_drop(struct String *self) {
     struct String *_self = (struct String *)self;
-    String_release(_self);
+    ct_String_release(_self);
 }
-struct String Str_to_string(struct Str *self) {
+struct String ct_Str_to_string(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_alloc(_self->ptr, _self->len);
 }
-struct Str String_char_at(struct String *self, int i) {
+struct Str ct_String_char_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
-    return String_get(_self, i);
+    return ct_String_get(_self, i);
 }
-struct Str String_byte_slice(struct String *self, int start, int n) {
+struct Str ct_String_byte_slice(struct String *self, int start, int n) {
     struct String *_self = (struct String *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
-int String_byte_index_of_from(struct String *self, struct Str needle, int from) {
+int ct_String_byte_index_of_from(struct String *self, struct Str needle, int from) {
     struct String *_self = (struct String *)self;
     int i;
     int j;
-    if (from < 0) {
+    if (from < 0)     {
         from = 0;
     }
-    if (needle.len == 0) {
+    if (needle.len == 0)     {
         return ((from <= _self->len) ? from : (-1));
     }
     i = from;
-    while ((i + needle.len) <= _self->len) {
+    while ((i + needle.len) <= _self->len)     {
         j = 0;
-        while (((j < needle.len) && (_self->ptr[(i + j)] == needle.ptr[j]))) {
+        while (((j < needle.len) && (_self->ptr[(i + j)] == needle.ptr[j])))         {
             j++;
         }
-        if (j == needle.len) {
+        if (j == needle.len)         {
             return i;
         }
         i++;
     }
     return (-1);
 }
-int String_byte_index_of(struct String *self, struct Str needle) {
+int ct_String_byte_index_of(struct String *self, struct Str needle) {
     struct String *_self = (struct String *)self;
-    return String_byte_index_of_from(_self, needle, 0);
+    return ct_String_byte_index_of_from(_self, needle, 0);
 }
 int ct_str_live_count(void) {
     return ct_str_live;
@@ -596,29 +586,25 @@ struct String ct_str_alloc(const char * p, int len) {
     struct String s = { 0 };
     struct ct_str_hdr * h;
     int i;
-    if (len < 0) {
+    if (len < 0)     {
         len = 0;
     }
     h = (struct ct_str_hdr *)(malloc(((sizeof(struct ct_str_hdr) + (size_t)(len)) + 1)));
-    if (h == 0) {
+    if (h == 0)     {
         s.ptr = 0;
         s.len = 0;
-{
-            struct String __ct_sret5 = s;
-            return __ct_sret5;
-        }
+        struct String __ct_retval5 = s;
+        return __ct_retval5;
     }
     h->refs = 1;
     h->aux = 0;
     ct_str_live = (ct_str_live + 1);
     s.ptr = (char *)((h + 1));
     s.len = len;
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i++)     {
         s.ptr[i] = (p ? p[i] : 0);
     }
     s.ptr[len] = 0;
-{
-        struct String __ct_sret6 = s;
-        return __ct_sret6;
-    }
+    struct String __ct_retval6 = s;
+    return __ct_retval6;
 }

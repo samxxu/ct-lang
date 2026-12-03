@@ -11,26 +11,24 @@ struct String;
 struct U16Str;
 struct U16String;
 struct Vec_U16String;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 
 /* PH-80: immortal String literal headers */
 static struct { struct ct_str_hdr h; char d[sizeof("golden")]; } ct_str_lit_8587 __attribute__((unused)) = { { -1, 0 }, "golden" };
 
-int twice(int);
+static __attribute__((unused)) int ct_twice(int);
 int main(void);
 /* test/goldens/ast/sh130/emit.ct:3 */
-int twice(int n) {
+static __attribute__((unused)) int ct_twice(int n) {
     return (n * 2);
 }
 /* test/goldens/ast/sh130/emit.ct:8 */
 int main(void) {
     struct String s = ((struct String){ (char *)ct_str_lit_8587.d, (int)(sizeof(ct_str_lit_8587.d) - 1) });
-    printf("%d %d\n", twice(21), String_len(&s));
-{
-        int __ct_sret7 = 0;
-        String_release(&s);
-        return __ct_sret7;
-    }
+    printf("%d %d\n", ct_twice(21), ct_String_len(&s));
+    int __ct_retval7 = 0;
+    ct_String_release(&s);
+    return __ct_retval7;
 }

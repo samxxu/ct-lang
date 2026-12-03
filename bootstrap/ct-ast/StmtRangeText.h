@@ -235,15 +235,15 @@ struct tool_driver_Driver;
 struct frontend_parse_StmtRangeText {
     int unused;
 };
-int frontend_parse_loop_count_class(const char *);
-int frontend_parse_map_brace_target(const char *, char *, int, char *, int, char *, int, char *, int);
-int frontend_parse_map_brace_target_text(const char *, const char * *, const char * *, const char * *, const char * *);
-int frontend_parse_range_digit(int, int);
-int frontend_parse_range_dim_value(const char *, long *);
-void frontend_parse_range_element_spelling(const char *, char *, int);
-const char * frontend_parse_range_element_spelling_text(const char *);
-int frontend_parse_range_vec_target(const char *, char *, int, char *, int);
-int frontend_parse_range_vec_target_text(const char *, const char * *, const char * *);
-int frontend_parse_vbrace_type_same(const char *, const char *);
+int ct_frontend_parse_loop_count_class(const char *);
+int ct_frontend_parse_map_brace_target(const char *, char *, int, char *, int, char *, int, char *, int);
+int ct_frontend_parse_map_brace_target_text(const char *, const char * *, const char * *, const char * *, const char * *);
+int ct_frontend_parse_range_digit(int, int);
+int ct_frontend_parse_range_dim_value(const char *, long *);
+void ct_frontend_parse_range_element_spelling(const char *, char *, int);
+const char * ct_frontend_parse_range_element_spelling_text(const char *);
+int ct_frontend_parse_range_vec_target(const char *, char *, int, char *, int);
+int ct_frontend_parse_range_vec_target_text(const char *, const char * *, const char * *);
+int ct_frontend_parse_vbrace_type_same(const char *, const char *);
 
 #endif

@@ -9,6 +9,7 @@
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
+#include "Intern.h"
 #include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterCore.h.ct"
@@ -225,42 +226,170 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+const char * ct_backend_emit_ct_export_name(const char *);
+const char * ct_backend_emit_ct_export_join(const char *, const char *, const char *);
+const char * ct_backend_emit_ct_export_join3(const char *, const char *, const char *);
+int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
+void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter *, const char *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:389 */
-int backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:39 */
+const char * ct_backend_emit_ct_export_name(const char * name) {
+    if (((!name) || (!name[0])))     {
+        return name;
+    }
+    if (strcmp(name, "main") == 0)     {
+        return name;
+    }
+    if (((!strncmp(name, "ct_", 3)) || (!strncmp(name, "__ct_", 5))))     {
+        return name;
+    }
+    {
+        const char * m = strstr(name, "__ct");
+        while (m)         {
+            const char * p = (m + 4);
+            if ((((*p) >= '0') && ((*p) <= '9')))             {
+                while ((((*p) >= '0') && ((*p) <= '9')))                 {
+                    p++;
+                }
+                if ((*p) == '_')                 {
+                    p++;
+                    while ((((*p) >= '0') && ((*p) <= '9')))                     {
+                        p++;
+                    }
+                }
+                if ((!(*p)))                 {
+                    return name;
+                }
+            }
+            m = strstr((m + 4), "__ct");
+        }
+    }
+    return ct_runtime_text_ct_internf("ct_%s", name);
+}
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:68 */
+const char * ct_backend_emit_ct_export_join(const char * a, const char * b, const char * c) {
+    return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+}
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:75 */
+const char * ct_backend_emit_ct_export_join3(const char * a, const char * b, const char * c) {
+    return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
+}
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:436 */
+int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
     int bi;
     int isb;
-    if (((!self->emit_layout) || (!(*self->emit_layout)))) {
+    if (((!self->emit_layout) || (!(*self->emit_layout))))     {
         return 0;
     }
-    if (self->cur_unit < 0) {
+    if (self->cur_unit < 0)     {
         return 0;
     }
     isb = 0;
-    for (bi = 0; bi < self->nbuiltin; bi++) {
-        if (self->builtins[bi] == self->cur_unit) {
+    for (bi = 0; bi < self->nbuiltin; bi++)     {
+        if (self->builtins[bi] == self->cur_unit)         {
             isb = 1;
         }
     }
-    if (isb) {
+    if (isb)     {
         return 0;
     }
-    if (((n < self->units[self->cur_unit].node_start) || (n >= self->units[self->cur_unit].node_end))) {
+    if (((n < self->units[self->cur_unit].node_start) || (n >= self->units[self->cur_unit].node_end)))     {
         return 0;
     }
-    fprintf(self->out, "/* %s:%d */\n", tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
+    fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
     return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:459 */
+void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const char * t, int len) {
+    int i = 0;
+    while (i < len)     {
+        char c = t[i];
+        if (((c == '"') || (c == '\'')))         {
+            char q = c;
+            fputc(c, self->out);
+            i++;
+            while (i < len)             {
+                fputc(t[i], self->out);
+                if (((t[i] == '\\') && ((i + 1) < len)))                 {
+                    i++;
+                    fputc(t[i], self->out);
+                }
+                else                 {
+                    if (t[i] == q)                     {
+                        i++;
+                        break;
+                    }
+                }
+                i++;
+            }
+            continue;
+        }
+        if ((((c == '/') && ((i + 1) < len)) && ((t[(i + 1)] == '/') || (t[(i + 1)] == '*'))))         {
+            if (t[(i + 1)] == '/')             {
+                while (i < len)                 {
+                    fputc(t[i], self->out);
+                    if (t[i] == '\n')                     {
+                        i++;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            else             {
+                fputc('/', self->out);
+                fputc('*', self->out);
+                i += 2;
+                while (i < len)                 {
+                    fputc(t[i], self->out);
+                    if ((((t[i] == '*') && ((i + 1) < len)) && (t[(i + 1)] == '/')))                     {
+                        fputc('/', self->out);
+                        i += 2;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            continue;
+        }
+        if (((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_')))         {
+            int j = (i + 1);
+            int k = (i - 1);
+            int member = 0;
+            int fi;
+            const char * name;
+            while (((j < len) && (((((t[j] >= 'A') && (t[j] <= 'Z')) || ((t[j] >= 'a') && (t[j] <= 'z'))) || ((t[j] >= '0') && (t[j] <= '9'))) || (t[j] == '_'))))             {
+                j++;
+            }
+            while (((k >= 0) && ((((t[k] == ' ') || (t[k] == '\t')) || (t[k] == '\n')) || (t[k] == '\r'))))             {
+                k--;
+            }
+            if (((k >= 0) && ((t[k] == '.') || (((t[k] == '>') && (k >= 1)) && (t[(k - 1)] == '-')))))             {
+                member = 1;
+            }
+            name = ct_runtime_text_ct_intern_len((t + i), (j - i));
+            fi = (name ? ct_frontend_sym_sym_fn_find(self->sym, name) : (-1));
+            if (((((!member) && (fi >= 0)) && (!ct_frontend_sym_sym_fn_at(self->sym, fi)->is_extern)) && (strcmp(ct_frontend_sym_sym_fn_at(self->sym, fi)->cname, "main") != 0)))             {
+                fputs(ct_backend_emit_ct_export_name(name), self->out);
+            }
+            else             {
+                fwrite((t + i), 1, (size_t)((j - i)), self->out);
+            }
+            i = j;
+            continue;
+        }
+        fputc(c, self->out);
+        i++;
+    }
 }

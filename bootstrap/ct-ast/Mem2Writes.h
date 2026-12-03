@@ -231,7 +231,7 @@ struct tool_driver_Driver;
 struct frontend_parse_Mem2Writes {
     int unused;
 };
-int frontend_parse_mem2_scan_function(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int);
-int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int, const char *);
+int ct_frontend_parse_mem2_scan_function(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int);
+int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int, const char *);
 
 #endif

@@ -250,17 +250,17 @@ struct tool_pkg_LockParsedRow {
     char * nsr;
     char dig[80];
 };
-int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
-int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
-int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
-int tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
-int tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
-int tool_pkg_pkg_lock_keep(char *, size_t);
-int tool_pkg_pkg_update(const char *);
-int tool_pkg_pkg_update_v2(const char *);
-int tool_pkg_pkg_verify(const char *, int);
-int tool_pkg_pkg_verify_strict(void);
-int tool_pkg_manifest_strict_default(void);
+int ct_tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
+int ct_tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
+int ct_tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
+int ct_tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
+int ct_tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
+int ct_tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
+int ct_tool_pkg_pkg_lock_keep(char *, size_t);
+int ct_tool_pkg_pkg_update(const char *);
+int ct_tool_pkg_pkg_update_v2(const char *);
+int ct_tool_pkg_pkg_verify(const char *, int);
+int ct_tool_pkg_pkg_verify_strict(void);
+int ct_tool_pkg_manifest_strict_default(void);
 
 #endif

@@ -228,7 +228,7 @@ struct frontend_module_UnitGraph {
     struct frontend_module_Unit * units;
     int n;
 };
-int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph *, int, int);
-int frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph *, int, int *, int *, int *);
+int ct_frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph *, int, int);
+int ct_frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph *, int, int *, int *, int *);
 
 #endif

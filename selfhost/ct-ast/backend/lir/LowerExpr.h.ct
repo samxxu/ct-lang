@@ -352,6 +352,128 @@ static int lw_expr_kid(struct LowerSession *w, int parent, int kid)
     if (e <= 0) return -1;
     return lmod_expr_add_kid(w->l, parent, e);
 }
+/* SH-131: the LIR side of the `ct_` export spelling. A monomorphised instance
+   (`id__ct1`, `id__ct1_2`) is a static copy and keeps its generated name. */
+pub const char *lw_export_c_name(const char *name)
+{
+    const char *m;
+
+    if (!name || !name[0]) return name;
+    if (strcmp(name, "main") == 0) return name;
+    if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "__ct_", 5) == 0) return name;
+    m = strstr(name, "__ct");
+    while (m) {
+        const char *p = m + 4;
+        if (*p >= '0' && *p <= '9') {
+            while (*p >= '0' && *p <= '9') p++;
+            if (*p == '_') {
+                p++;
+                while (*p >= '0' && *p <= '9') p++;
+            }
+            if (!*p) return name;
+        }
+        m = strstr(m + 4, "__ct");
+    }
+    return runtime::text::ct_internf("ct_%s", name);
+}
+
+/* SH-131: a raw initialiser keeps the source spelling of a function used as
+   a value. Rewrite its identifier tokens with the same `ct_` spelling the
+   definition and call sites use. Strings, char constants, comments and member
+   names pass through. */
+pub const char *lw_rewrite_raw(struct LowerSession *w, const char *t)
+{
+    int len, i = 0, o = 0;
+    char *b;
+
+    if (!t || !t[0]) return t;
+    len = (int)strlen(t);
+    b = (char *)malloc((size_t)len * 2 + 1);
+    if (!b) return t;
+    while (i < len) {
+        char c = t[i];
+        if (c == '"' || c == '\'') {
+            char q = c;
+            b[o++] = c;
+            i++;
+            while (i < len) {
+                b[o++] = t[i];
+                if (t[i] == '\\' && i + 1 < len) {
+                    i++;
+                    b[o++] = t[i];
+                } else if (t[i] == q) {
+                    i++;
+                    break;
+                }
+                i++;
+            }
+            continue;
+        }
+        if (c == '/' && i + 1 < len && (t[i + 1] == '/' || t[i + 1] == '*')) {
+            if (t[i + 1] == '/') {
+                while (i < len) {
+                    b[o++] = t[i];
+                    if (t[i] == '\n') { i++; break; }
+                    i++;
+                }
+            } else {
+                b[o++] = '/'; b[o++] = '*';
+                i += 2;
+                while (i < len) {
+                    b[o++] = t[i];
+                    if (t[i] == '*' && i + 1 < len && t[i + 1] == '/') {
+                        b[o++] = '/';
+                        i += 2;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            continue;
+        }
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_') {
+            int j = i + 1, k = i - 1, member = 0, di, hit = 0;
+            while (j < len
+                   && ((t[j] >= 'A' && t[j] <= 'Z') || (t[j] >= 'a' && t[j] <= 'z')
+                       || (t[j] >= '0' && t[j] <= '9') || t[j] == '_'))
+                j++;
+            while (k >= 0 && (t[k] == ' ' || t[k] == '\t' || t[k] == '\n'
+                              || t[k] == '\r'))
+                k--;
+            if (k >= 0 && (t[k] == '.' || (t[k] == '>' && k >= 1 && t[k - 1] == '-')))
+                member = 1;
+            if (!member) {
+                for (di = 0; di < w->m->ndecls; di++)
+                    if (w->m->decls[di].body > 0
+                        && w->m->decls[di].name
+                        && (int)strlen(w->m->decls[di].name) == j - i
+                        && strncmp(w->m->decls[di].name, t + i, (size_t)(j - i)) == 0) {
+                        const char *nm = w->m->decls[di].name;
+                        if (strcmp(nm, "main") != 0 && strncmp(nm, "ct_", 3) != 0
+                            && strncmp(nm, "__ct_", 5) != 0) {
+                            b[o++] = 'c'; b[o++] = 't'; b[o++] = '_';
+                        }
+                        hit = 1;
+                        break;
+                    }
+            }
+            memcpy(b + o, t + i, (size_t)(j - i));
+            o += j - i;
+            i = j;
+            (void)hit;
+            continue;
+        }
+        b[o++] = c;
+        i++;
+    }
+    b[o] = 0;
+    {
+        const char *r = runtime::text::ct_intern(b);
+        free(b);
+        return r ? r : t;
+    }
+}
+
 static int lw_call_name(struct LowerSession *w, struct ct_texpr *t)
 {
     if (t->target_kind == RT_DIRECT && t->target_a > 0
@@ -428,9 +550,23 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             return e;
         }
         TExprKind.TK_NAME_LOCAL() | TExprKind.TK_NAME_GLOBAL() => {
+            const char *ntext = t->text;
             e = lmod_new_expr(w->l, LE_NAME, t->span.file, t->span.line, t->span.col);
             if (e <= 0) { w->hard = 1; return 0; }
-            w->l->exprs[e - 1].text = t->text;
+            /* SH-131: a global name that is a program function (a function
+               used as a value, e.g. a function-pointer field) spells the
+               prefixed C symbol. A local variable keeps its own name. */
+            if (t->kind == TK_NAME_GLOBAL && ntext && ntext[0]) {
+                int di;
+                for (di = 0; di < w->m->ndecls; di++)
+                    if (w->m->decls[di].body > 0
+                        && w->m->decls[di].name
+                        && strcmp(w->m->decls[di].name, ntext) == 0) {
+                        ntext = lw_export_c_name(ntext);
+                        break;
+                    }
+            }
+            w->l->exprs[e - 1].text = ntext;
             if (t->member && t->member[0])
                 w->l->exprs[e - 1].text = t->member;
             if (t->kind == TK_NAME_LOCAL && t->text
@@ -688,7 +824,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 e = lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line,
                                   t->span.col);
                 if (e <= 0) { w->hard = 1; return 0; }
-                w->l->exprs[e - 1].text = runtime::text::ct_intern(nm);
+                w->l->exprs[e - 1].text = runtime::text::ct_internf("ct_%s", nm);
                 w->l->exprs[e - 1].op = t->aux;
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
                 for (i = 0; i < t->nkids; i++) {
@@ -723,7 +859,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 e = lmod_new_expr(w->l, LE_MCALL, t->span.file, t->span.line,
                                   t->span.col);
                 if (e <= 0) { w->hard = 1; return 0; }
-                w->l->exprs[e - 1].text = runtime::text::ct_intern(nm);
+                w->l->exprs[e - 1].text = runtime::text::ct_internf("ct_%s", nm);
                 w->l->exprs[e - 1].op = t->aux;
                 w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
                 for (i = 0; i < t->nkids; i++) {
@@ -752,8 +888,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 if (d <= 0) { backend::lir::lw_abort(w, "L459"); return 0; }
                 {
                     struct ct_tdecl *cd = &w->m->decls[d - 1];
-                    w->l->exprs[e - 1].text = runtime::text::ct_intern(
-                        (cd->cname && cd->cname[0]) ? cd->cname : cd->name);
+                    const char *cn = (cd->cname && cd->cname[0]) ? cd->cname : cd->name;
+                    w->l->exprs[e - 1].text = lw_export_c_name(cn);
                 }
             } else if (t->target_kind == RT_INTRINSIC || t->target_kind == RT_BUILTIN) {
                 /* BI_EXTERNAL / BI_IO / BI_ALLOC print as their own name; the
@@ -933,7 +1069,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             }
             e = lmod_new_expr(w->l, LE_RAW, t->span.file, t->span.line, t->span.col);
             if (e <= 0) { w->hard = 1; return 0; }
-            w->l->exprs[e - 1].text = t->text;
+            w->l->exprs[e - 1].text = lw_rewrite_raw(w, t->text);
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
         }
@@ -1027,6 +1163,14 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         }
         }
         TExprKind.TK_MATCH_ARM() => {
+            {
+            /* SH-131: an expression `match` in argument position needs a
+               statement head the LIR printer does not own; the AST body
+               writer emits it as ordinary statements instead of a GNU
+               statement expression. Keep this unit on the AST oracle. */
+            backend::lir::lw_abort(w, "Lmatchport");
+            return 0;
+            }
             {
             struct ct_tadt *a = backend::lir::lw_adt_row(w, t->text);
             int temp, j, ext;

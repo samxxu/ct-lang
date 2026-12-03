@@ -230,11 +230,11 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_StmtDeferOps_vtbl frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable;
+extern const struct frontend_parse_StmtDeferOps_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable;
 
 struct frontend_parse_StmtDefer {
     int unused;
 };
-int frontend_parse_autodrop_append(struct frontend_parse_Stmt *, int, int, int *);
+int ct_frontend_parse_autodrop_append(struct frontend_parse_Stmt *, int, int, int *);
 
 #endif

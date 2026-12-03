@@ -238,7 +238,7 @@ struct frontend_lex_LexOps_iface {
     const struct frontend_lex_LexOps_vtbl *vt;
 };
 
-extern const struct frontend_lex_LexOps_vtbl frontend_lex_Lexer_frontend_lex_LexOps_vtable;
+extern const struct frontend_lex_LexOps_vtbl ct_frontend_lex_Lexer_frontend_lex_LexOps_vtable;
 
 struct frontend_lex_TokView {
     const char * ptr;
@@ -264,6 +264,6 @@ struct frontend_lex_Lexer {
     int tokfloat;
     const struct frontend_lex_LexOps_vtbl *__frontend_lex_lexops_vptr;
 };
-struct frontend_lex_Lexer * frontend_lex_lexer_get(void);
+struct frontend_lex_Lexer * ct_frontend_lex_lexer_get(void);
 
 #endif

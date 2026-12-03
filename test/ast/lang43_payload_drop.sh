@@ -225,16 +225,16 @@ def body(name):
                 break
         return "\n".join(out)
     return None
-explicit = body("Host_Drop_drop")
-glue = body("GlueHost_Drop_drop")
+explicit = body("ct_Host_Drop_drop")
+glue = body("ct_GlueHost_Drop_drop")
 print("explicit_missing" if explicit is None else
       "explicit_rel=%d explicit_cascade=%d" % (
-          explicit.count("Option_String_release(&_self->o)"),
-          explicit.count("Option_String_Drop_drop(&_self->o)")))
+          explicit.count("ct_Option_String_release(&_self->o)"),
+          explicit.count("ct_Option_String_Drop_drop(&_self->o)")))
 print("glue_missing" if glue is None else
       "glue_cascade=%d glue_rel=%d" % (
-          glue.count("Option_String_Drop_drop(&_self->o)"),
-          glue.count("Option_String_release(&_self->o)")))
+          glue.count("ct_Option_String_Drop_drop(&_self->o)"),
+          glue.count("ct_Option_String_release(&_self->o)")))
 PY
 )
     printf '%s\n' "$body" >"$work/j3.shape"
@@ -260,7 +260,7 @@ body = None
 for n, line in enumerate(lines):
     if not re.match(r"^[A-Za-z_]", line):
         continue
-    if not re.search(r"\bOption_String_unwrap\s*\(", line):
+    if not re.search(r"\bct_Option_String_unwrap\s*\(", line):
         continue
     if "{" not in line or line.rstrip().endswith(";"):
         continue
@@ -274,8 +274,8 @@ for n, line in enumerate(lines):
     body = "\n".join(out)
     break
 if body is None:
-    sys.exit("no Option_String_unwrap definition")
-if "String_retain(" not in body:
+    sys.exit("no ct_Option_String_unwrap definition")
+if "ct_String_retain(" not in body:
     sys.exit("unwrap body has no String_retain")
 if "self->value" not in body:
     sys.exit("unwrap body does not answer the payload")
@@ -283,7 +283,7 @@ PY
     then
         ok "J4 unwrap returns a retained copy"
     else
-        bad "J4 C shape" "Option_String_unwrap does not retain its payload"
+        bad "J4 C shape" "ct_Option_String_unwrap does not retain its payload"
     fi
 else
     bad "J4 emit" "$(head -3 "$work/j4_off.emit" | tr '\n' ' ')"

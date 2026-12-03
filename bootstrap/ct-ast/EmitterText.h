@@ -238,14 +238,14 @@ struct tool_driver_Driver;
 struct backend_emit_EmitterText {
     int unused;
 };
-int backend_emit_dims_depth(const char *);
-int backend_emit_hoist_ctype(int, char *, int, int *);
-const char * backend_emit_sb_prefix(int);
-int backend_emit_sb_text_has_word(const char *, const char *);
-int backend_emit_sb_text_place_p(const char *);
-int backend_emit_sb_view_ret(const char *);
-int backend_emit_unit_has_adt(int, int);
-int backend_emit_init_has_elem_groups(const char *);
-const char * backend_emit_elem_ret_ctype(int, const char *);
+int ct_backend_emit_dims_depth(const char *);
+int ct_backend_emit_hoist_ctype(int, char *, int, int *);
+const char * ct_backend_emit_sb_prefix(int);
+int ct_backend_emit_sb_text_has_word(const char *, const char *);
+int ct_backend_emit_sb_text_place_p(const char *);
+int ct_backend_emit_sb_view_ret(const char *);
+int ct_backend_emit_unit_has_adt(int, int);
+int ct_backend_emit_init_has_elem_groups(const char *);
+const char * ct_backend_emit_elem_ret_ctype(int, const char *);
 
 #endif

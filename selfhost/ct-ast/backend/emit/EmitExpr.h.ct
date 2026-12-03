@@ -212,6 +212,7 @@ pub int em_expr_slice_range(struct Emitter *self, int n, int nk);
 pub int em_expr_str(struct Emitter *self, int n, int nk);
 pub int em_expr_tern(struct Emitter *self, int n, int nk);
 pub int em_expr_try(struct Emitter *self, int n, int nk);
+pub int em_try_stmts(struct Emitter *self, int n, int ind, char *out, int cap);
 pub int em_expr_unary(struct Emitter *self, int n, int nk);
 pub int em_expr_vaarg(struct Emitter *self, int n, int nk);
 pub int em_expr_var(struct Emitter *self, int n, int nk);
@@ -277,6 +278,8 @@ pub int match_bind_emit(struct Emitter *self, int arm, int ind, int k);
 pub int match_bind_one(struct Emitter *self, int arm, int bind, int ind, int k);
 pub int match_bind_text(struct Emitter *self, int arm, int bind, int k);
 pub int match_expr_emit(struct Emitter *self, int n);
+pub int match_expr_emit_at(struct Emitter *self, int n, int ind, char *out, int cap);
+pub int em_hoist_matches(struct Emitter *self, int n, int ind);
 pub int match_extended(struct Emitter *self, int n);
 pub const char *path_base_ptr(const char *p);
 
@@ -1106,9 +1109,9 @@ impl EmitExpr for Emitter {
             name = self->arena->nodes[self->arena->argtemp[i].temp].text2;
             if (sb_life_needs_handle_guard(pfx))
                 fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s); ",
-                        name, pfx, name);
+                        name, ct_export_name(pfx), name);
             else
-                fprintf(self->out, "%s_release(&%s); ", pfx, name);
+                fprintf(self->out, "%s_release(&%s); ", ct_export_name(pfx), name);
         }
         return 0;
     }
@@ -1382,7 +1385,7 @@ pub int em_expr_adtctor(struct Emitter *self, int n, int nk)
                      && (sb_is_place(self, a2)
                          || self->arena->nodes[a2].kind == N_RAW);
             fprintf(self->out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
-            if (retain) fprintf(self->out, "%s_retain(&(", pfx);
+            if (retain) fprintf(self->out, "%s_retain(&(", ct_export_name(pfx));
             if (self->emit_expr(a2) != 0) return -1;
             if (retain) fputs("))", self->out);
             fputs(")", self->out);
@@ -1536,8 +1539,10 @@ pub int em_expr_box(struct Emitter *self, int n, int nk)
                          self->arena->nodes[n].text3);
             return self->fail_from(n, dmsg);
         }
-        fprintf(self->out, "(struct %s_iface){ (void *)0, &%s_vtable }",
-                self->arena->nodes[n].text, self->arena->nodes[n].text2);
+        fprintf(self->out, "(struct %s_iface){ (void *)0, &%s }",
+                self->arena->nodes[n].text,
+                ct_export_name(tool::sh::ct_scratch_fmt("%s_vtable",
+                    self->arena->nodes[n].text2)));
         return 0;
     }
     if (a & 2) fputs("&", self->out);
@@ -1548,7 +1553,8 @@ pub int em_expr_box(struct Emitter *self, int n, int nk)
         fputs("&", self->out);
         if (self->emit_expr(src) != 0) return -1;
     }
-    fprintf(self->out, ", &%s_%s_vtable }", self->arena->nodes[n].text2, self->arena->nodes[n].text);
+    fprintf(self->out, ", &%s }",
+            ct_export_join(self->arena->nodes[n].text2, self->arena->nodes[n].text, "_vtable"));
     return 0;
 }
 
@@ -1629,7 +1635,13 @@ pub int em_expr_call(struct Emitter *self, int n, int nk)
                && strcmp(self->arena->nodes[n].text2, "free") == 0) {
         fprintf(self->out, "%s(", self->alloc_f);
     } else {
-        fprintf(self->out, "%s(", self->arena->nodes[n].text2);
+        const char *callee = self->arena->nodes[n].text2;
+        int cfi = frontend::sym::sym_fn_find(self->sym, callee);
+        if (cfi >= 0
+            && !frontend::sym::sym_fn_at(self->sym, cfi)->is_extern
+            && strcmp(frontend::sym::sym_fn_at(self->sym, cfi)->cname, "main") != 0)
+            callee = ct_export_name(callee);
+        fprintf(self->out, "%s(", callee);
     }
     c = self->arena->nodes[n].a;
     fi = self->arena->nodes[n].aux == 0
@@ -2055,8 +2067,10 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 "type argument '%s' cannot satisfy trait '%s' (not a struct)",
                 self->gtarg[0], self->arena->nodes[n].text));
         }
-        fprintf(self->out, "%s_%s_vtable.%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
-                self->arena->nodes[n].text, self->arena->nodes[n].text2);
+        fprintf(self->out, "%s.%s(", ct_export_join(
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                    self->arena->nodes[n].text, "_vtable"),
+                self->arena->nodes[n].text2);
         /* SH-98: inside an impl body `self` is already the receiver
            pointer (`_self`), so a method call on it must not take the
            address of the local slot (`&_self` would be `T **`). */
@@ -2128,13 +2142,14 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             adts = frontend::sym::ct_adts(&nadts);
             if (!adts || adi >= nadts)
                 return self->fail_from(n, "the ADT row is missing");
-            fprintf(self->out, "%s_%s%s(", adts[adi].full,
+            fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
                     self->arena->nodes[n].text2,
-                    self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : "");
+                    self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : ""));
         } else {
-            fprintf(self->out, "%s_%s%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+            fprintf(self->out, "%s(", ct_export_join(
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                     self->arena->nodes[n].text2,
-                    self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : "");
+                    self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : ""));
         }
         if (self->arena->nodes[n].aux == 9
             && !(self->sym->self_mode
@@ -2192,11 +2207,12 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             adts = frontend::sym::ct_adts(&nadts);
             if (!adts || adi >= nadts)
                 return self->fail_from(n, "the ADT row is missing");
-            fprintf(self->out, "%s_%s(", adts[adi].full,
-                    self->arena->nodes[n].text2);
+            fprintf(self->out, "%s(", ct_export_join(adts[adi].full,
+                    self->arena->nodes[n].text2, ""));
         } else {
-            fprintf(self->out, "%s_%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
-                    self->arena->nodes[n].text2);
+            fprintf(self->out, "%s(", ct_export_join(
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                    self->arena->nodes[n].text2, ""));
         }
         {
             int *pann = 0, pai = 0, has, nargs = 0;
@@ -2441,23 +2457,18 @@ pub int em_expr_newobj(struct Emitter *self, int n, int nk)
        calls the instance constructor with the compound literal. The
        payload is copied by move; the literal's owning place
        initialisers were already retained by `emit_raw_init`. */
-    const char *tmp;
-    const char *ctype;
-    int k;
     if (!self->cur_ret[0])
         return self->fail_from(n,
             "'new' is only supported in a local initializer; a file-scope or static object cannot allocate at run time");
-    k = self->ntmp;
-    self->ntmp++;
-    tmp = tool::sh::ct_scratch_fmt("__ct_new%d", k);
-    ctype = runtime::text::ct_internf("struct %s", self->arena->nodes[n].text2);
-    if (!ctype) return self->fail_from(n, "out of memory");
-    fprintf(self->out, "({ %s %s = %s__new(&(%s)", ctype, tmp,
-            self->arena->nodes[n].text2, self->arena->nodes[n].text);
+    /* SH-131: the constructor already returns the instance by value, so the
+       call is a plain C expression; the old GNU statement expression only
+       copied it into a temporary. */
+    fprintf(self->out, "%s__new(&(%s)", self->arena->nodes[n].text2,
+            self->arena->nodes[n].text);
     if (self->emit_raw_init(self->arena->nodes[n].a, self->arena->nodes[n].text,
                             "", 0) != 0)
         return -1;
-    fprintf(self->out, "); %s; })", tmp);
+    fputs(")", self->out);
     return 0;
 }
 
@@ -2517,7 +2528,7 @@ pub int em_expr_opt(struct Emitter *self, int n, int nk)
         if (self->emit_expr(self->arena->nodes[n].b) != 0) return -1;
         fputs("]", self->out);
     } else {
-        fprintf(self->out, "%s_get(", self->arena->nodes[n].text);
+        fprintf(self->out, "%s_get(", ct_export_name(self->arena->nodes[n].text));
         if (use_temp) fputs(self->arena->nodes[n].text3, self->out);
         else if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         fputs(", ", self->out);
@@ -2555,10 +2566,14 @@ pub int em_expr_raw(struct Emitter *self, int n, int nk)
     (void)nk;
 
 
-    /* a pooled initialiser (`aux = 1`) or a bare spelling in `text` */
-    fputs(self->arena->nodes[n].aux
-              ? self->arena->str_at((int)self->arena->nodes[n].num)
-              : self->arena->nodes[n].text, self->out);
+    /* a pooled initialiser (`aux = 1`) or a bare spelling in `text`; a
+       captured function name is prefixed like its definition (SH-131). */
+    {
+        const char *rt = self->arena->nodes[n].aux
+                             ? self->arena->str_at((int)self->arena->nodes[n].num)
+                             : self->arena->nodes[n].text;
+        emit_raw_c_text(self, rt, (int)strlen(rt));
+    }
     return 0;
 }
 
@@ -2827,10 +2842,10 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
         self->emit_indent(1);
         fprintf(self->out, "%s = (%s){0};\n", qt, opty);
         self->emit_indent(1);
-        fprintf(self->out, "return %s_err(__ct_e%d);\n", rtag, q);
+        fprintf(self->out, "return ct_%s_err(__ct_e%d);\n", rtag, q);
     } else {
         self->emit_indent(1);
-        fprintf(self->out, "return %s_err(%s.err);\n", rtag, qt);
+        fprintf(self->out, "return ct_%s_err(%s.err);\n", rtag, qt);
     }
     fputs("}\n", self->out);
     if (self->try_discard) {
@@ -2855,6 +2870,123 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
         fprintf(self->out, "%s.value;\n", qt);
     }
     fputs("})", self->out);
+    return 0;
+}
+
+/* SH-131: the `?` unwrap as plain statements at a declaration head. It is the
+   body `em_expr_try` used to wrap in a GNU statement expression, now emitted
+   in statement position; `out` is the temp that carries the success value. */
+pub int em_try_stmts(struct Emitter *self, int n, int ind,
+                     char *out, int cap)
+{
+    const char *opty;
+    const char *otag;
+    char *oval;
+    char *oerr;
+    const char *rtag = "";
+    char *rval;
+    char *rerr;
+    const char *vty;
+    const char *ety;
+    const char *qt;
+    int od = 0;
+    int q, si, fi, h, save_disc;
+
+    if (self->arena->nodes[n].text[0]) {
+        opty = self->arena->nodes[n].text;
+    } else {
+        char *tb = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
+        if (!hoist_ctype(self->arena->nodes[n].a, tb, TEXT_LIMIT, &od) || od != 0)
+            return self->fail_from(n, "'?' needs a Result operand");
+        opty = tb;
+    }
+    otag = self->try_result_tag(opty);
+    oval = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
+    oerr = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
+    if (!otag
+        || !self->try_result_cols(frontend::sym::ct_inst_find(otag),
+                                  oval, TEXT_LIMIT, oerr, TEXT_LIMIT))
+        return self->fail_from(n, "'?' needs a Result operand");
+    if (!self->cur_ret[0])
+        return self->fail_from(n, "'?' is not allowed here");
+    vty = "";
+    ety = "";
+    si = frontend::sym::sym_adt_find_struct(self->sym, otag);
+    for (fi = 0; si >= 0 && fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, "value") == 0)
+            vty = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        else if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, "err") == 0)
+            ety = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+    }
+    if (strcmp(self->cur_ret, "void") != 0) {
+        rtag = self->try_result_tag(self->cur_ret);
+        rval = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
+        rerr = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
+        if (!rtag
+            || !self->try_result_cols(frontend::sym::ct_inst_find(rtag),
+                                      rval, TEXT_LIMIT, rerr, TEXT_LIMIT))
+            return self->fail_from(n,
+                "postfix '?' needs a function returning Result");
+        if (strcmp(oerr, rerr) != 0)
+            return self->fail_from(n, tool::sh::ct_scratch_fmt(
+                "'?': expected error type '%s', got '%s'", rerr, oerr));
+    }
+    q = self->ntmp;
+    self->ntmp++;
+    qt = tool::sh::ct_scratch_fmt("__ct_q%d", q);
+    self->emit_indent(ind);
+    fprintf(self->out, "%s %s = ", opty, qt);
+    save_disc = self->try_discard;
+    self->try_discard = 0;
+    if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
+    self->try_discard = save_disc;
+    fputs(";\n", self->out);
+    self->emit_indent(ind);
+    fprintf(self->out, "if (!%s.ok) {\n", qt);
+    h = self->try_cleanup(n);
+    while (h >= 0) {
+        if (self->arena->nodes[h].kind == N_DEFER_RUN)
+            self->emit_indent(ind + 1);
+        if (self->emit_node(h, ind + 1) != 0) return -1;
+        h = self->arena->nodes[h].next;
+    }
+    if (strcmp(self->cur_ret, "void") == 0) {
+        self->emit_indent(ind + 1);
+        if (self->try_release_payload(ety, qt, "err") != 0) return -1;
+        fputs("\n", self->out);
+        self->emit_indent(ind + 1);
+        fprintf(self->out, "%s = (%s){0};\n", qt, opty);
+        self->emit_indent(ind + 1);
+        fputs("return;\n", self->out);
+    } else if (ety[0]) {
+        self->emit_indent(ind + 1);
+        fprintf(self->out, "%s __ct_e%d = %s.err;\n", ety, q, qt);
+        self->emit_indent(ind + 1);
+        fprintf(self->out, "%s = (%s){0};\n", qt, opty);
+        self->emit_indent(ind + 1);
+        fprintf(self->out, "return ct_%s_err(__ct_e%d);\n", rtag, q);
+    } else {
+        self->emit_indent(ind + 1);
+        fprintf(self->out, "return ct_%s_err(%s.err);\n", rtag, qt);
+    }
+    self->emit_indent(ind);
+    fputs("}\n", self->out);
+    if (self->try_discard || !vty[0]) {
+        if (vty[0]) {
+            self->emit_indent(ind);
+            if (self->try_release_payload(vty, qt, "value") != 0) return -1;
+            fputs("\n", self->out);
+        }
+        self->emit_indent(ind);
+        fprintf(self->out, "%s = (%s){0};\n", qt, opty);
+        if (out[0]) out[0] = 0;
+        return 0;
+    }
+    self->emit_indent(ind);
+    fprintf(self->out, "%s __ct_v%d = %s.value;\n", vty, q, qt);
+    self->emit_indent(ind);
+    fprintf(self->out, "%s = (%s){0};\n", qt, opty);
+    snprintf(out, (size_t)cap, "__ct_v%d", q);
     return 0;
 }
 
@@ -2926,7 +3058,18 @@ pub int em_expr_var(struct Emitter *self, int n, int nk)
         /* a namespaced global: `text3` carries the mangled C spelling */
         fputs(self->arena->nodes[n].text3, self->out);
     } else {
-        fputs(self->arena->nodes[n].text2, self->out);
+        const char *vn = self->arena->nodes[n].text2;
+        int vfi = frontend::sym::sym_fn_find(self->sym, vn);
+        /* a bare function name in value position (a function pointer
+           initialiser, an argument) must spell the same prefixed symbol the
+           call and the definition use. A local/global variable that shadows
+           the name is not the function. */
+        if (vfi >= 0
+            && !frontend::sym::sym_fn_at(self->sym, vfi)->is_extern
+            && strcmp(frontend::sym::sym_fn_at(self->sym, vfi)->cname, "main") != 0
+            && frontend::sym::sym_scope_var_type_text(self->sym, vn) == 0)
+            vn = ct_export_name(vn);
+        fputs(vn, self->out);
     }
     return 0;
 }
@@ -3222,6 +3365,7 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
     save_sb = funcbody ? 0 : sb_mark_n(self);
     save_l = sb_mark_ln(self);
     sb_block_push_pending(self, save_sb, save_l);
+    self->emit_indent(ind);
     fputs("{\n", self->out);
     if (funcbody) sb_retain_params(self, ind + 1);
     {
@@ -3287,6 +3431,11 @@ pub int em_node_case(struct Emitter *self, int n, int ind, int nk)
         fputs(":", self->out);
     }
     fputs("\n", self->out);
+    /* C99 forbids a declaration directly after a label. A null statement
+       after the label keeps a materialised return temporary legal even when
+       the return is the first statement of the case. */
+    self->emit_indent(ind + 1);
+    fputs(";\n", self->out);
     /* SH-102: a case body has no N_BLOCK of its own; a `break` here must
        not release the enclosing scope's handles. */
     {
@@ -3381,6 +3530,36 @@ pub int em_node_decl(struct Emitter *self, int n, int ind, int nk)
         if (!recv) return self->fail_from(n, "out of memory");
         return self->init->emit_vptr_stmts(recv, tp, ind);
     }
+    /* SH-131: a single-declarator `?` initialiser is unwrapped here, before
+       the ordinary declaration line. */
+    {
+        int iv = self->arena->nodes[n].a;
+        if (iv >= 0 && self->arena->nodes[iv].kind == N_MATCH
+            && (self->arena->nodes[iv].sflags & 8) != 0) {
+            char mval[64];
+            mval[0] = 0;
+            if (match_expr_emit_at(self, iv, ind, mval, (int)sizeof mval) != 0)
+                return -1;
+            if (mval[0]) {
+                self->arena->nodes[iv].kind = N_VAR;
+                self->arena->nodes[iv].text2 = runtime::text::ct_intern(mval);
+                self->arena->nodes[iv].text3 = runtime::text::ct_intern("");
+                self->arena->nodes[iv].aux = 0;
+            }
+        }
+        if (iv >= 0 && self->arena->nodes[iv].kind == N_TRY) {
+            char tval[64];
+            tval[0] = 0;
+            if (em_try_stmts(self, iv, ind, tval, (int)sizeof tval) != 0)
+                return -1;
+            if (tval[0]) {
+                self->arena->nodes[iv].kind = N_VAR;
+                self->arena->nodes[iv].text2 = runtime::text::ct_intern(tval);
+                self->arena->nodes[iv].text3 = runtime::text::ct_intern("");
+                self->arena->nodes[iv].aux = 0;
+            }
+        }
+    }
     return 2;
 }
 
@@ -3412,6 +3591,35 @@ pub int em_node_decls(struct Emitter *self, int n, int ind, int nk)
         int sh = sb_decl(self, c, ind);
         if (sh < 0) return -1;
         if (sh == 0) {
+            /* SH-131: a top-level `?` initialiser is unwrapped into ordinary
+               statements before the declaration; the declaration then copies
+               the success temp. */
+            int iv = self->arena->nodes[c].a;
+            if (iv >= 0 && self->arena->nodes[iv].kind == N_MATCH
+                && (self->arena->nodes[iv].sflags & 8) != 0) {
+                char mval[64];
+                mval[0] = 0;
+                if (match_expr_emit_at(self, iv, ind, mval, (int)sizeof mval) != 0)
+                    return -1;
+                if (mval[0]) {
+                    self->arena->nodes[iv].kind = N_VAR;
+                    self->arena->nodes[iv].text2 = runtime::text::ct_intern(mval);
+                    self->arena->nodes[iv].text3 = runtime::text::ct_intern("");
+                    self->arena->nodes[iv].aux = 0;
+                }
+            }
+            if (iv >= 0 && self->arena->nodes[iv].kind == N_TRY) {
+                char tval[64];
+                tval[0] = 0;
+                if (em_try_stmts(self, iv, ind, tval, (int)sizeof tval) != 0)
+                    return -1;
+                if (tval[0]) {
+                    self->arena->nodes[iv].kind = N_VAR;
+                    self->arena->nodes[iv].text2 = runtime::text::ct_intern(tval);
+                    self->arena->nodes[iv].text3 = runtime::text::ct_intern("");
+                    self->arena->nodes[iv].aux = 0;
+                }
+            }
             /* PH-53: each declarator's initialiser may carry an optional
                chain; its temporary declaration goes before that line. */
             if (self->hoist_rvalue(c) != 0) return -1;
@@ -3479,7 +3687,7 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
         self->emit_indent(ind);
         fputs("if (", self->out);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
-        fprintf(self->out, ") { %s_Handback_handback(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+        fprintf(self->out, ") { ct_%s_Handback_handback(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         fputs("); ", self->out);
         if (asg) {
@@ -3505,7 +3713,7 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
         /* a Drop struct runs its drop before the memory goes away */
         fputs("if (", self->out);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
-        fprintf(self->out, ") { %s_Drop_drop(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
+        fprintf(self->out, ") { ct_%s_Drop_drop(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         if (self->freestanding && *self->freestanding
             && strcmp(self->alloc_f, "free") == 0)
@@ -3588,6 +3796,42 @@ pub int em_node_expr_matseq(struct Emitter *self, int n, int ind, int nk)
     return self->emit_node(self->arena->nodes[n].a, ind);
 }
 
+/* SH-131: a match expression nested in a statement expression (a call
+   argument, an initialiser) is materialised into ordinary statements before
+   the statement and replaced by its result temporary. Post-order, so a nested
+   match in the subject is emitted first. */
+pub int em_hoist_matches(struct Emitter *self, int n, int ind)
+{
+    int a;
+    if (n < 0) return 0;
+    if (self->arena->nodes[n].kind == N_MATCH
+        && (self->arena->nodes[n].sflags & 8) != 0) {
+        char mval[64];
+        mval[0] = 0;
+        if (em_hoist_matches(self, self->arena->nodes[n].a, ind) != 0) return -1;
+        if (match_expr_emit_at(self, n, ind, mval, (int)sizeof mval) != 0)
+            return -1;
+        if (mval[0]) {
+            self->arena->nodes[n].kind = N_VAR;
+            self->arena->nodes[n].text2 = runtime::text::ct_intern(mval);
+            self->arena->nodes[n].text3 = runtime::text::ct_intern("");
+            self->arena->nodes[n].aux = 0;
+        }
+        return 0;
+    }
+    for (a = 0; a < 4; a++) {
+        int kid = a == 0 ? self->arena->nodes[n].a
+                  : a == 1 ? self->arena->nodes[n].b
+                  : a == 2 ? self->arena->nodes[n].c
+                           : self->arena->nodes[n].d;
+        if (kid >= 0 && em_hoist_matches(self, kid, ind) != 0) return -1;
+    }
+    if (self->arena->nodes[n].next >= 0
+        && em_hoist_matches(self, self->arena->nodes[n].next, ind) != 0)
+        return -1;
+    return 0;
+}
+
 /* PH-88: one node kind; the dispatcher read `kind` once. */
 pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int nk)
 {
@@ -3607,6 +3851,7 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
         if (sh < 0) return -1;
         if (sh > 0) return 0;
     }
+    if (em_hoist_matches(self, self->arena->nodes[n].a, ind) != 0) return -1;
     if (self->hoist_rvalue(n) != 0) return -1;
     if (self->emit_hoists(ind) != 0) return -1;
     /* a bare `expr into { … };` statement is the block alone: the
@@ -3716,7 +3961,7 @@ pub int em_node_foreach(struct Emitter *self, int n, int ind, int nk)
         fputs(");\n", self->out);
         self->emit_indent(ind + 1);
         fprintf(self->out, "int __ct_foreach_n_%d = %s_len(__ct_foreach_c_%d);\n",
-                k, fname, k);
+                k, ct_export_name(fname), k);
     } else {
         self->emit_indent(ind + 1);
         fprintf(self->out, "int __ct_foreach_n_%d = (int)(sizeof(", k);
@@ -3739,11 +3984,11 @@ pub int em_node_foreach(struct Emitter *self, int n, int ind, int nk)
     if (faux == 1)
         fprintf(self->out,
                 "%s item = %s_get(__ct_foreach_c_%d, __ct_foreach_i_%d);\n",
-                self->arena->nodes[n].text, fname, k, k);
+                self->arena->nodes[n].text, ct_export_name(fname), k, k);
     else if (faux == 2)
         fprintf(self->out,
                 "%s item = %s_entry(__ct_foreach_c_%d, __ct_foreach_i_%d);\n",
-                self->arena->nodes[n].text, fname, k, k);
+                self->arena->nodes[n].text, ct_export_name(fname), k, k);
     else if (faux == 3)
         fprintf(self->out,
                 "%s item = (*(%s *)__ct_slice_at(__ct_foreach_c_%d, __ct_foreach_i_%d, sizeof(%s)));\n",
@@ -3799,10 +4044,25 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     /* a new body starts with no closure variable bound (Phase 21 S3) */
     self->nclvar = 0;
     self->closure_ci = 0;
-    if (self->arena->nodes[n].aux
-        || (self->abi_mode && *self->abi_mode
-            && self->arena->nodes[n].d == 0))
-        fputs("static ", self->out);
+    /* SH-131: a non-pub definition is TU-local, including when the unit is
+       a plain `ct build` (the old rule only applied in ABI mode). `pub` sticks
+       to the symbol row, so a prototype carrying it and a definition that
+       repeats only the signature must both stay external; read the row, not
+       the definition node. `main` stays external. */
+    {
+        int dfi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2);
+        int dstatic = self->arena->nodes[n].aux;
+        if (dfi >= 0) {
+            if (!frontend::sym::sym_fn_at(self->sym, dfi)->is_pub
+                && !frontend::sym::sym_fn_at(self->sym, dfi)->is_extern
+                && strcmp(self->arena->nodes[n].text2, "main") != 0)
+                dstatic = 1;
+        } else if (self->arena->nodes[n].d == 0
+                   && strcmp(self->arena->nodes[n].text2, "main") != 0) {
+            dstatic = 1;
+        }
+        if (dstatic) fputs("static __attribute__((unused)) ", self->out);
+    }
     /* Phase 39 R4: exactly one visibility attribute on each root
        export definition; non-exports stay hidden by the compiler flag. */
     if (self->abi_mode && *self->abi_mode
@@ -3829,7 +4089,8 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     rnamesub = emit_gsub_type_text(self, rname);
     if (rnamesub) rname = rnamesub;
     fprintf(self->out, "%s %s(", rname,
-            self->gtname[0] ? self->gtname : self->arena->nodes[n].text2);
+            self->gtname[0] ? self->gtname
+                            : ct_export_name(self->arena->nodes[n].text2));
     c = self->arena->nodes[n].a;
     if (c == 0) {
         fputs("void) ", self->out);
@@ -4126,8 +4387,27 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        The AST writer owns the diagnostic, so the LIR seam aborts into this
        path; a local return is still a move and is not diagnosed. */
     if (sb_struct_return_check(self, n) != 0) return -1;
+    /* SH-131: a match expression in return position becomes ordinary
+       statements plus `return <result temp>`. Only a non-owning result takes
+       this path; an owning one keeps the established materialisation. */
+    if (self->arena->nodes[n].a >= 0
+        && self->arena->nodes[self->arena->nodes[n].a].kind == N_MATCH
+        && (self->arena->nodes[self->arena->nodes[n].a].sflags & 8) != 0
+        && !sb_value_type_owns(self, self->cur_ret)) {
+        char mval[64];
+        int mv = self->arena->nodes[n].a;
+        mval[0] = 0;
+        if (match_expr_emit_at(self, mv, ind, mval, (int)sizeof mval) != 0)
+            return -1;
+        if (mval[0]) {
+            self->arena->nodes[mv].kind = N_VAR;
+            self->arena->nodes[mv].text2 = runtime::text::ct_intern(mval);
+            self->arena->nodes[mv].text3 = runtime::text::ct_intern("");
+            self->arena->nodes[mv].aux = 0;
+        }
+    }
     const char *rpfx;
-    int r, rtv, wrap;
+    int r, rtv;
     /* SH-102 (D-013 §3): the owning handle this return hands back. A
        local / parameter handle is moved (its scope release is skipped);
        a place (a field, a global, a deref) is retained so the caller
@@ -4196,21 +4476,8 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
         sret = self->ntmp;
     if (sret >= 0) self->ntmp++;
     rtv = -1;
-    wrap = (self->arena->nodes[n].aux == 1 && self->arena->nodes[n].a >= 0
-            && self->arena->nodes[n].text[0]);
-    if (sret >= 0 && !wrap) {
-        wrap = 1;
-    }
     if (self->hoist_rvalue(n) != 0) return -1;
     if (self->emit_hoists(ind) != 0) return -1;
-    /* A label (case/default) may not be followed by a declaration.
-       Wrapping the temp, releases and return in a block keeps the
-       product valid C99 even when the return is the first statement
-       after a label. */
-    if (wrap) {
-        fputs("{\n", self->out);
-        ind++;
-    }
     /* SH-45: the expression reads a value the releases below would
        free, so materialise it first and return the temporary */
     if (self->arena->nodes[n].aux == 1 && self->arena->nodes[n].a >= 0
@@ -4218,7 +4485,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
         rtv = self->ntmp;
         self->ntmp++;
         self->emit_indent(ind);
-        fprintf(self->out, "%s __ct_ret%d = ", self->arena->nodes[n].text, rtv);
+        fprintf(self->out, "%s __ct_retval%d = ", self->arena->nodes[n].text, rtv);
         if (self->emit_value_for(self->arena->nodes[n].text,
                                  self->arena->nodes[n].a) != 0) return -1;
         fputs(";\n", self->out);
@@ -4228,19 +4495,19 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        read the value above, so only its retain is left. */
     if (sret >= 0 && rtv < 0) {
         self->emit_indent(ind);
-        fprintf(self->out, "%s __ct_sret%d = ", self->cur_ret, sret);
+        fprintf(self->out, "%s __ct_retval%d = ", self->cur_ret, sret);
         if (self->emit_value_for(self->cur_ret, self->arena->nodes[n].a) != 0)
             return -1;
         fputs(";\n", self->out);
         if (sretain) {
             self->emit_indent(ind);
-            fprintf(self->out, "__ct_sret%d = %s_retain(&__ct_sret%d);\n",
-                    sret, rpfx, sret);
+            fprintf(self->out, "__ct_retval%d = %s_retain(&__ct_retval%d);\n",
+                    sret, ct_export_name(rpfx), sret);
         }
     } else if (sretain && rtv >= 0) {
         self->emit_indent(ind);
-        fprintf(self->out, "__ct_ret%d = %s_retain(&__ct_ret%d);\n",
-                rtv, rpfx, rtv);
+        fprintf(self->out, "__ct_retval%d = %s_retain(&__ct_retval%d);\n",
+                rtv, ct_export_name(rpfx), rtv);
     }
     /* the parser hangs the scope's releases off `b`; they run at the
        return's own indentation, before the value leaves (SH-33) */
@@ -4257,8 +4524,6 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
             && self->arena->nodes[b].aux == 8
             && self->arena->nodes[b].text2[0]) {
             int v = self->arena->nodes[b].a;
-            fputs("{\n", self->out);
-            ind++;
             if (self->freestanding && *self->freestanding
                 && strcmp(self->alloc_m, "malloc") == 0)
                 return self->fail_from(n,
@@ -4275,19 +4540,17 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
             if (self->emit_expr(v) != 0) return -1;
             fputs(";\n", self->out);
             self->emit_indent(ind);
-            fprintf(self->out, "return (struct %s_iface){ (void *)__ct_box, &%s_%s_vtable };\n",
-                    self->arena->nodes[b].text, self->arena->nodes[b].text2,
-                    self->arena->nodes[b].text);
-            ind--;
-            self->emit_indent(ind);
-            fputs("}\n", self->out);
+            fprintf(self->out, "return (struct %s_iface){ (void *)__ct_box, &%s };\n",
+                    self->arena->nodes[b].text,
+                    ct_export_join(self->arena->nodes[b].text2,
+                                   self->arena->nodes[b].text, "_vtable"));
             return 0;
         }
     }
     /* SH-102: every other owning string handle in scope is released
        before the frame dies. LANG-42 (D34-8 档2): the release now runs *before*
-       the `return`, after the value was materialised into `__ct_sretN` /
-       `__ct_retN`; previously it sat after the return (unreachable). A view
+       the `return`, after the value was materialised into `__ct_retvalN`;
+       previously it sat after the return (unreachable). A view
        return releases its owner too -- a local owner's lifetime ends with the
        frame (that escape is exactly what SH-106 lints), and a by-value
        parameter keeps its caller's reference alive, so the view stays valid. */
@@ -4300,56 +4563,39 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
         return 0;
     }
     if (rtv >= 0) {
-        fprintf(self->out, "return __ct_ret%d;\n", rtv);
-        if (wrap) {
-            ind--;
-            self->emit_indent(ind);
-            fputs("}\n", self->out);
-        }
+        fprintf(self->out, "return __ct_retval%d;\n", rtv);
         return 0;
     }
     if (sret >= 0) {
-        fprintf(self->out, "return __ct_sret%d;\n", sret);
-        if (wrap) {
-            ind--;
-            self->emit_indent(ind);
-            fputs("}\n", self->out);
-        }
-        return 0;
-    }
-    if (rtv >= 0) {
-        fprintf(self->out, "return __ct_ret%d;\n", rtv);
-        if (wrap) {
-            ind--;
-            self->emit_indent(ind);
-            fputs("}\n", self->out);
-        }
+        fprintf(self->out, "return __ct_retval%d;\n", sret);
         return 0;
     }
     fputs("return ", self->out);
     if (self->emit_value_for(self->cur_ret, self->arena->nodes[n].a) != 0)
         return -1;
     fputs(";\n", self->out);
-    if (wrap) {
-        ind--;
-        self->emit_indent(ind);
-        fputs("}\n", self->out);
-    }
     return 0;
 }
 
 /* PH-88: one node kind; the dispatcher read `kind` once. */
 pub int em_node_sassert(struct Emitter *self, int n, int ind, int nk)
 {
+    static int sassert_n = 0;
+    int k;
     (void)nk;
 
-
+    /* SH-131: `_Static_assert` is C11. A negative array bound is the C99
+       spelling of the same compile-time check: the translation unit fails to
+       compile with a negative size, and no run-time code is produced. The
+       user's message is kept as a comment so the source still says why. */
+    k = sassert_n++;
     self->emit_indent(ind);
-    fputs("_Static_assert(", self->out);
+    fprintf(self->out, "typedef char __ct_sassert%d[(", k);
     if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
+    fputs(") ? 1 : -1] __attribute__((unused));", self->out);
     if (self->arena->nodes[n].text[0])
-        fprintf(self->out, ", %s", self->arena->nodes[n].text);
-    fputs(");\n", self->out);
+        fprintf(self->out, " /* %s */", self->arena->nodes[n].text);
+    fputs("\n", self->out);
     return 0;
 }
 
@@ -4628,6 +4874,9 @@ pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k,
     if (match_bind_emit(self, arm, ind, k) != 0) return -1;
     level = ind;
     if (guard >= 0) {
+        /* SH-131: a guard match is materialised inside this arm's tag check,
+           so it is still evaluated only when the outer pattern matches. */
+        if (em_hoist_matches(self, guard, ind) != 0) return -1;
         self->emit_indent(ind);
         fputs("if (", self->out);
         if (self->emit_expr(guard) != 0) return -1;
@@ -4717,7 +4966,7 @@ pub int emit_recipe_impl(struct Emitter *e, struct MapTable *m, struct MapBind *
             n++;
             p++;
         }
-        fprintf(e->out, "%.*s", n, cal);
+        emit_raw_c_text(e, cal, n);
     }
     while (*p == ' ' || *p == '\t') p++;
     if (*p != '(') return e->fail_from(at, "a map recipe must be a single call");
@@ -5242,6 +5491,20 @@ pub int match_bind_text(struct Emitter *self, int arm, int bind, int k)
 
 pub int match_expr_emit(struct Emitter *self, int n)
 {
+    /* SH-131: a match hoisted out of an expression prints its result temp. */
+    if (self->arena->nodes[n].text3[0]) {
+        fputs(self->arena->nodes[n].text3, self->out);
+        return 0;
+    }
+    return match_expr_emit_at(self, n, -1, (char *)0, 0);
+}
+
+/* SH-131: the same match as ordinary statements. `ind` is the statement
+   indentation; `out` receives the result temporary (`__ct_mresK`). A negative
+   `ind` keeps the old expression form. */
+pub int match_expr_emit_at(struct Emitter *self, int n, int ind,
+                           char *out, int cap)
+{
     int k, arm, narm, idx, ptr, tagi, self_deref, ext;
     const char *rtype;
     const char *rnorm;
@@ -5269,25 +5532,47 @@ pub int match_expr_emit(struct Emitter *self, int n)
     }
     rnorm = sb_norm_own_type_text(self, rtype);
     if (!rnorm) rnorm = rtype;
-    fputs("({ ", self->out);
-    fprintf(self->out, "struct %s%s__ct_match%d = (", adts[tagi].full,
-            ptr ? " *" : " ", k);
+    if (ind >= 0) {
+        self->emit_indent(ind);
+        fprintf(self->out, "struct %s%s__ct_match%d = (", adts[tagi].full,
+                ptr ? " *" : " ", k);
+    } else {
+        fputs("({ ", self->out);
+        fprintf(self->out, "struct %s%s__ct_match%d = (", adts[tagi].full,
+                ptr ? " *" : " ", k);
+    }
     self_deref = self->sym->self_mode
         && self->arena->nodes[n].a >= 0
         && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR
         && strcmp(self->arena->nodes[self->arena->nodes[n].a].text2, "self") == 0;
     if (self_deref) fputs("*(_self)", self->out);
     else if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
-    fputs("); ", self->out);
-    if (rnorm[0] && strcmp(rnorm, "void") != 0)
-        fprintf(self->out, "%s __ct_mres%d = (%s){0}; ", rnorm, k, rnorm);
+    if (ind >= 0) {
+        fputs(");\n", self->out);
+        if (rnorm[0] && strcmp(rnorm, "void") != 0) {
+            self->emit_indent(ind);
+            fprintf(self->out, "%s __ct_mres%d = (%s){0};\n", rnorm, k, rnorm);
+        }
+    } else {
+        fputs("); ", self->out);
+        if (rnorm[0] && strcmp(rnorm, "void") != 0)
+            fprintf(self->out, "%s __ct_mres%d = (%s){0}; ", rnorm, k, rnorm);
+    }
     narm = 0;
     for (arm = self->arena->nodes[n].b; arm >= 0; arm = self->arena->nodes[arm].next)
         narm++;
     idx = 0;
     ext = match_extended(self, n);
-    if (ext)
-        fprintf(self->out, "int __ct_matched%d __attribute__((unused)) = 0; ", k);
+    if (ext) {
+        if (ind >= 0) {
+            self->emit_indent(ind);
+            fprintf(self->out,
+                    "int __ct_matched%d __attribute__((unused)) = 0;\n", k);
+        } else {
+            fprintf(self->out,
+                    "int __ct_matched%d __attribute__((unused)) = 0; ", k);
+        }
+    }
     for (arm = self->arena->nodes[n].b; arm >= 0;
          arm = self->arena->nodes[arm].next, idx++) {
         /* the parser's placeholder name -> this match's result temporary */
@@ -5302,10 +5587,19 @@ pub int match_expr_emit(struct Emitter *self, int n)
         if (ext) {
             int exncond;
             if (narm == 1) {
-                fputs("{\n", self->out);
-                if (emit_match_arm_ext(self, arm, 1, k, 0) != 0) return -1;
+                if (ind >= 0) {
+                    self->emit_indent(ind);
+                    fputs("{\n", self->out);
+                    if (emit_match_arm_ext(self, arm, ind + 1, k, 0) != 0) return -1;
+                    self->emit_indent(ind);
+                    fputs("}\n", self->out);
+                } else {
+                    fputs("{\n", self->out);
+                    if (emit_match_arm_ext(self, arm, 1, k, 0) != 0) return -1;
+                }
                 continue;
             }
+            if (ind >= 0) self->emit_indent(ind);
             fputs("if (", self->out);
             fprintf(self->out, "!__ct_matched%d && (", k);
             if ((int)self->arena->nodes[arm].num >= 0)
@@ -5315,13 +5609,14 @@ pub int match_expr_emit(struct Emitter *self, int n)
                 fputs("1", self->out);
             if (emit_arm_conds(self, arm, k, &exncond) != 0) return -1;
             fputs(")) {\n", self->out);
-            if (emit_match_arm_ext(self, arm, 1, k, 1) != 0) return -1;
+            if (emit_match_arm_ext(self, arm, ind >= 0 ? ind + 1 : 1, k, 1) != 0) return -1;
             continue;
         }
         if (idx < narm - 1) {
             if (self->arena->nodes[arm].aux & 1)
                 return self->fail_from(arm, "a wildcard match arm must be the last arm");
             int exncond;
+            if (ind >= 0) self->emit_indent(ind);
             fputs(idx == 0 ? "if (" : "else if (", self->out);
             if ((int)self->arena->nodes[arm].num >= 0)
                 fprintf(self->out, "__ct_match%d%stag == %d",
@@ -5331,9 +5626,14 @@ pub int match_expr_emit(struct Emitter *self, int n)
             if (emit_arm_conds(self, arm, k, &exncond) != 0) return -1;
             fputs(") ", self->out);
         } else if (narm > 1) {
+            if (ind >= 0) self->emit_indent(ind);
             fputs("else ", self->out);
         }
-        if (emit_match_arm(self, arm, 0, k, ptr) != 0) return -1;
+        if (emit_match_arm(self, arm, ind >= 0 ? ind : 0, k, ptr) != 0) return -1;
+    }
+    if (ind >= 0) {
+        if (out && cap > 0) snprintf(out, (size_t)cap, "__ct_mres%d", k);
+        return 0;
     }
     if (rnorm[0] && strcmp(rnorm, "void") != 0)
         fprintf(self->out, "__ct_mres%d; ", k);

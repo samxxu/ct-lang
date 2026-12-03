@@ -251,11 +251,11 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprTypeParse_vtbl frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable;
+extern const struct frontend_parse_ExprTypeParse_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable;
 
 struct frontend_parse_ExprTypeParse {
     int unused;
 };
-int frontend_parse_type_only_qualifiers(const char *);
+int ct_frontend_parse_type_only_qualifiers(const char *);
 
 #endif

@@ -232,7 +232,7 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprNew_vtbl frontend_parse_Expr_frontend_parse_ExprNew_vtable;
+extern const struct frontend_parse_ExprNew_vtbl ct_frontend_parse_Expr_frontend_parse_ExprNew_vtable;
 
 struct frontend_parse_ExprNewObject {
     int unused;

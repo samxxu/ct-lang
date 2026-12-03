@@ -222,67 +222,67 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-const char * frontend_type_type_key_text(const char *);
-struct frontend_type_TypeCheck * frontend_type_type_get(void);
-int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck *, const char *, char *, int);
-int frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck *, const char *, char *, int, int *);
-int frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck *, const char *, const char * *);
-int frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
-int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
-int frontend_type_tc_expr_type(struct frontend_type_TypeCheck *, int, char *, int);
-int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck *, int, char *, int);
-int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck *, int, const char * *);
-int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck *, int, const char * *);
-int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck *, int, const char *, int);
-const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck *, const char *, const char *);
-int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck *, const char *);
-int frontend_type_tc_needs_init(struct frontend_type_TypeCheck *, const char *);
-int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck *, const char *, const char *, char *, int);
-int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck *, const char *, const char *, char * *, int *);
-int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck *, const char *, char *, int);
-int frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
-int frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
-const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
+const char * ct_frontend_type_type_key_text(const char *);
+struct frontend_type_TypeCheck * ct_frontend_type_type_get(void);
+int ct_frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck *, const char *, char *, int);
+int ct_frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck *, const char *, char *, int, int *);
+int ct_frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck *, const char *, const char * *);
+int ct_frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
+int ct_frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
+int ct_frontend_type_tc_expr_type(struct frontend_type_TypeCheck *, int, char *, int);
+int ct_frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck *, int, char *, int);
+int ct_frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck *, int, const char * *);
+int ct_frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck *, int, const char * *);
+int ct_frontend_type_tc_maybe_box(struct frontend_type_TypeCheck *, int, const char *, int);
+const char * ct_frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck *, const char *, const char *);
+int ct_frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck *, const char *);
+int ct_frontend_type_tc_needs_init(struct frontend_type_TypeCheck *, const char *);
+int ct_frontend_type_tc_init_item_text(struct frontend_type_TypeCheck *, const char *, const char *, char *, int);
+int ct_frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck *, const char *, const char *, char * *, int *);
+int ct_frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck *, const char *, char *, int);
+int ct_frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
+int ct_frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
+const char * ct_frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
 static struct frontend_type_TypeCheck frontend_type_g_type;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:75 */
-const char * frontend_type_type_key_text(const char * in) {
-    return frontend_sym_type_key_text_low(in);
+const char * ct_frontend_type_type_key_text(const char * in) {
+    return ct_frontend_sym_type_key_text_low(in);
 }
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:80 */
-int frontend_type_tc_new_node(struct frontend_type_TypeCheck * self, int kind) {
+int ct_frontend_type_tc_new_node(struct frontend_type_TypeCheck * self, int kind) {
     int n = self->arena->__runtime_arena_arenaops_vptr->alloc(self->arena, kind, self->lex->tokline);
-    if (n < 0) {
-        return frontend_type_tc_fail(self, "too many AST nodes");
+    if (n < 0)     {
+        return ct_frontend_type_tc_fail(self, "too many AST nodes");
     }
     return n;
 }
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:88 */
-int frontend_type_tc_fail(struct frontend_type_TypeCheck * self, const char * msg) {
+int ct_frontend_type_tc_fail(struct frontend_type_TypeCheck * self, const char * msg) {
     (void)(self);
-    if (((!self->errmsg) || (!self->errmsg[0]))) {
-        self->errmsg = runtime_text_ct_internf("%s", msg);
+    if (((!self->errmsg) || (!self->errmsg[0])))     {
+        self->errmsg = ct_runtime_text_ct_internf("%s", msg);
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:97 */
-const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck * self) {
+const char * ct_frontend_type_tc_last_error(struct frontend_type_TypeCheck * self) {
     (void)(self);
     return (self->errmsg ? self->errmsg : "");
 }
 /* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:106 */
-struct frontend_type_TypeCheck * frontend_type_type_get(void) {
+struct frontend_type_TypeCheck * ct_frontend_type_type_get(void) {
     return (&frontend_type_g_type);
 }

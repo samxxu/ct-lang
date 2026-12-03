@@ -712,7 +712,7 @@ else
         ok "p0_trait_array_init (initialised arrays carry no constructor)"
     fi
     # five trait-carrying objects: ps[0], ps[1], lone, cs[0], deduced[0]
-    n_vptr=$(grep -o '\.__greeter_vptr = &Person_Greeter_vtable' "$work/p0arr.c" | wc -l | tr -d ' ')
+    n_vptr=$(grep -o '\.__greeter_vptr = &ct_Person_Greeter_vtable' "$work/p0arr.c" | wc -l | tr -d ' ')
     if [ "$n_vptr" = "5" ]; then
         ok "p0_trait_array_static_vptr (5 initialiser designators, one per object)"
     else
@@ -732,9 +732,9 @@ fi
 # PH-64 T1: the vtable and every vptr pointing at it are `const` (so a bare-metal
 # link can place them in .rodata); `sizeof` must not move.
 if bash test/ast/p64_const_vtable.sh "$work/ct-ast" >"$work/p64cv.out" 2>"$work/p64cv.err"; then
-    ok "p64_const_vtable"
+    ok "ct_p64_const_vtable"
 else
-    bad "p64_const_vtable" "$(cat "$work/p64cv.out" "$work/p64cv.err")"
+    bad "ct_p64_const_vtable" "$(cat "$work/p64cv.out" "$work/p64cv.err")"
 fi
 
 # PH-64 T5: `--freestanding` emits no constructor, so a file-scope trait array
@@ -2279,7 +2279,7 @@ rm -rf "$work/bind"
 mkdir -p "$work/bind"
 if ! "$work/ct-ast" build --emit-c "$bd/demo.ct" -o "$work/bind" >"$work/bind.out" 2>"$work/bind.err"; then
     bad "test/bindings/mock-hal" "ct-ast failed: $(cat "$work/bind.err")"
-elif ! grep -q "uart1_Controller_vtable" "$work/bind/uart.c"; then
+elif ! grep -q "ct_uart1_Controller_vtable" "$work/bind/uart.c"; then
     bad "test/bindings/mock-hal" "the map vtable was not emitted into the declaring unit"
 elif ! "$CC" -Wall -Wextra -std=c99 -I "$bd" "$work/bind"/*.c "$bd/mock_hal_impl.c" \
         -o "$work/bind.bin" 2>"$work/bind.cc"; then
@@ -2420,7 +2420,7 @@ else
 fi
 
 # E34-4 (P34 S5b): a `pub struct` with a non-generic inherent impl. The owner
-# defines `Counter_get` once with external linkage; the consumer carries only
+# defines `ct_Counter_get` once with external linkage; the consumer carries only
 # an undefined reference and takes the prototype from the owner's header.
 rm -rf "$mod-inh"
 mkdir -p "$mod-inh"
@@ -2435,15 +2435,15 @@ else
 fi
 if "$CC" -std=c99 -I "$mod-inh" -c "$mod-inh/lib.c" -o "$work/minh-lib.o" 2>"$work/minh-lib.cc" \
    && "$CC" -std=c99 -I "$mod-inh" -c "$mod-inh/main.c" -o "$work/minh-main.o" 2>>"$work/minh-lib.cc"; then
-    n="$(nm "$work/minh-lib.o" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ T _?Counter_get$/ { c++ } END { print c + 0 }')"
-    [ "$n" = 1 ] && ok "p34_inherent_nm_owner (Counter_get defined once, external)" \
+    n="$(nm "$work/minh-lib.o" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ T _?ct_Counter_get$/ { c++ } END { print c + 0 }')"
+    [ "$n" = 1 ] && ok "p34_inherent_nm_owner (ct_Counter_get defined once, external)" \
         || bad "p34_inherent_nm_owner" "$(nm "$work/minh-lib.o" 2>/dev/null | grep -i counter | head -3)"
-    n="$(nm "$work/minh-main.o" 2>/dev/null | awk '$0 ~ /^[[:space:]]+U _?Counter_get$/ { c++ } END { print c + 0 }')"
+    n="$(nm "$work/minh-main.o" 2>/dev/null | awk '$0 ~ /^[[:space:]]+U _?ct_Counter_get$/ { c++ } END { print c + 0 }')"
     [ "$n" = 1 ] && ok "p34_inherent_nm_consumer (the consumer calls by symbol)" \
         || bad "p34_inherent_nm_consumer" "$(nm "$work/minh-main.o" 2>/dev/null | grep -i counter | head -3)"
-    n="$(grep -c '^int Counter_get(struct Counter \*);$' "$mod-inh/lib.h" 2>/dev/null)"
+    n="$(grep -c '^int ct_Counter_get(struct Counter \*);$' "$mod-inh/lib.h" 2>/dev/null)"
     [ "$n" = 1 ] && ok "p34_inherent_proto (the header spells struct Counter *)" \
-        || bad "p34_inherent_proto" "$(grep 'Counter_get' "$mod-inh/lib.h" 2>/dev/null | head -2)"
+        || bad "p34_inherent_proto" "$(grep 'ct_Counter_get' "$mod-inh/lib.h" 2>/dev/null | head -2)"
 else
     bad "p34_inherent_objects" "$(head -3 "$work/minh-lib.cc")"
 fi
@@ -2732,7 +2732,7 @@ mkdir -p "$mod-htc"
 if "$work/ct-ast" build --emit-c -I test/modules/map_unit_type \
         test/modules/p20_type_host_call_arg/ok.ct -o "$mod-htc" \
         >"$work/mhtc.out" 2>"$work/mhtc.err" \
-   && grep -qF "atoi((mkname()))" "$mod-htc"/*.c \
+   && grep -qF "atoi((ct_mkname()))" "$mod-htc"/*.c \
    && ! grep -qF "__ct_tmp" "$mod-htc"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I test/modules/map_unit_type/ctypes \
         "$mod-htc"/*.c -o "$work/mhtc.bin" 2>"$work/mhtc.cc" \
@@ -3142,11 +3142,11 @@ if "$work/ct-ast" test/ast/123_generic_identity/prog.ct -o "$work/p26g123/prog.c
    && cmp -s "$work/p26g123.run" test/ast/123_generic_identity/prog.expected.out \
    && [ "$(grep -cE '^static .*__ct[0-9]+\(.*\);$' "$work/p26g123/prog.c")" -eq 2 ] \
    && ! grep -qE '\bT\b' "$work/p26g123/prog.c" \
-   && grep -qF 'static int id__ct1(int);' "$work/p26g123/prog.c" \
-   && grep -qF 'static char * id__ct2(char *);' "$work/p26g123/prog.c" \
+   && grep -qF 'static __attribute__((unused)) int id__ct1(int);' "$work/p26g123/prog.c" \
+   && grep -qF 'static __attribute__((unused)) char * id__ct2(char *);' "$work/p26g123/prog.c" \
    && grep -qF 'a = id__ct1(42);' "$work/p26g123/prog.c" \
    && grep -qF 'b = id__ct1(7);' "$work/p26g123/prog.c" \
-   && [ "$(grep -cE '^static int id__ct1\(int x\) \{' "$work/p26g123/prog.c")" -eq 1 ] \
+   && [ "$(grep -cE '^static .*int id__ct1\(int x\) \{' "$work/p26g123/prog.c")" -eq 1 ] \
    && grep -qF 'q = id__ct2(p);' "$work/p26g123/prog.c" \
    && ! grep -qF 'id(' "$work/p26g123/prog.c"; then
     ok "p26_generic_identity (two instances, dedup, no template symbol, no residual T)"
@@ -3164,7 +3164,7 @@ if "$work/ct-ast" test/ast/124_generic_struct/prog.ct -o "$work/p26g124/prog.c" 
         >"$work/p26g124.cc" 2>&1 \
    && "$work/p26g124/prog" > "$work/p26g124.run" \
    && cmp -s "$work/p26g124.run" test/ast/124_generic_struct/prog.expected.out \
-   && grep -qF 'static struct Point pass__ct1(struct Point);' "$work/p26g124/prog.c" \
+   && grep -qF 'static __attribute__((unused)) struct Point pass__ct1(struct Point);' "$work/p26g124/prog.c" \
    && grep -qF 'b = pass__ct1(a);' "$work/p26g124/prog.c"; then
     ok "p26_generic_struct (a struct type argument is substituted)"
 else
@@ -3182,7 +3182,7 @@ if "$work/ct-ast" test/ast/125_generic_type_positions/prog.ct -o "$work/p26g125/
         >"$work/p26g125.cc" 2>&1 \
    && "$work/p26g125/prog" > "$work/p26g125.run" \
    && cmp -s "$work/p26g125.run" test/ast/125_generic_type_positions/prog.expected.out \
-   && grep -qF 'if (sizeof(int) > _Alignof(int)) {' "$work/p26g125/prog.c" \
+   && grep -qF 'if (sizeof(int) > _Alignof(int))' "$work/p26g125/prog.c" \
    && grep -qF 'offsetof(struct Pair, y)' "$work/p26g125/prog.c" \
    && grep -qF 'va_arg(ap, int)' "$work/p26g125/prog.c" \
    && grep -qF 'v = (int)(a);' "$work/p26g125/prog.c" \
@@ -3205,7 +3205,7 @@ if "$work/ct-ast" test/ast/126_generic_struct_tag/prog.ct -o "$work/p26g126/prog
         >"$work/p26g126.cc" 2>&1 \
    && "$work/p26g126/prog" > "$work/p26g126.run" \
    && cmp -s "$work/p26g126.run" test/ast/126_generic_struct_tag/prog.expected.out \
-   && grep -qF 'static int getv__ct1(struct T *);' "$work/p26g126/prog.c" \
+   && grep -qF 'static __attribute__((unused)) int getv__ct1(struct T *);' "$work/p26g126/prog.c" \
    && grep -qF '_Generic ( x , struct T : 1' "$work/p26g126/prog.c" \
    && ! grep -qF 'struct int' "$work/p26g126/prog.c"; then
     ok "p26_generic_struct_tag (tag T survives, bare T is the parameter)"
@@ -3222,7 +3222,7 @@ if "$work/ct-ast" test/ast/127_generic_name_retry/prog.ct -o "$work/p26g127/prog
         >"$work/p26g127.cc" 2>&1 \
    && "$work/p26g127/prog" > "$work/p26g127.run" \
    && cmp -s "$work/p26g127.run" test/ast/127_generic_name_retry/prog.expected.out \
-   && grep -qF 'static int id__ct1_1(int);' "$work/p26g127/prog.c" \
+   && grep -qF 'static __attribute__((unused)) int id__ct1_1(int);' "$work/p26g127/prog.c" \
    && grep -qF 'id__ct1_1(2)' "$work/p26g127/prog.c"; then
     ok "p26_generic_name_retry (R6 collision falls back to id__ct1_1)"
 else
@@ -3389,10 +3389,10 @@ rm -rf "$work/p28g136" "$work/p28g137"
 mkdir -p "$work/p28g136" "$work/p28g137"
 if "$work/ct-ast" test/ast/136_generic_bound/prog.ct -o "$work/p28g136/prog.c" \
         >"$work/p28g136.out" 2>"$work/p28g136.err" \
-   && grep -qF 'static struct Point max2__ct1(struct Point, struct Point);' "$work/p28g136/prog.c" \
-   && grep -qF 'static struct Range max2__ct2(struct Range, struct Range);' "$work/p28g136/prog.c" \
-   && grep -qF 'Point_Compare_vtable.cmp(&a, (&b))' "$work/p28g136/prog.c" \
-   && grep -qF 'Range_Compare_vtable.cmp(&a, (&b))' "$work/p28g136/prog.c" \
+   && grep -qF 'static __attribute__((unused)) struct Point max2__ct1(struct Point, struct Point);' "$work/p28g136/prog.c" \
+   && grep -qF 'static __attribute__((unused)) struct Range max2__ct2(struct Range, struct Range);' "$work/p28g136/prog.c" \
+   && grep -qF 'ct_Point_Compare_vtable.cmp(&a, (&b))' "$work/p28g136/prog.c" \
+   && grep -qF 'ct_Range_Compare_vtable.cmp(&a, (&b))' "$work/p28g136/prog.c" \
    && ! grep -qF '__ord_vptr' "$work/p28g136/prog.c" \
    && ! sed -n '/^static struct Point max2__ct1(struct Point a/,/^}/p' "$work/p28g136/prog.c" \
         | grep -qE '__[a-z]+_vptr'; then
@@ -3405,10 +3405,10 @@ rm -rf "$work/p28g137"
 mkdir -p "$work/p28g137"
 if "$work/ct-ast" test/ast/137_generic_bound_ptr/prog.ct -o "$work/p28g137/prog.c" \
         >"$work/p28g137.out" 2>"$work/p28g137.err" \
-   && grep -qF 'Point_Compare_vtable.cmp(a, b)' "$work/p28g137/prog.c" \
-   && grep -qF 'Point_Compare_vtable.cmp(&xs[i], (&xs[j]))' "$work/p28g137/prog.c" \
-   && grep -qF 'Point_Compare_vtable.label(&xs[i])' "$work/p28g137/prog.c" \
-   && ! sed -n '/^static struct Point \* maxp__ct1/,/^}/p' "$work/p28g137/prog.c" \
+   && grep -qF 'ct_Point_Compare_vtable.cmp(a, b)' "$work/p28g137/prog.c" \
+   && grep -qF 'ct_Point_Compare_vtable.cmp(&xs[i], (&xs[j]))' "$work/p28g137/prog.c" \
+   && grep -qF 'ct_Point_Compare_vtable.label(&xs[i])' "$work/p28g137/prog.c" \
+   && ! sed -n '/^static .*struct Point \* maxp__ct1/,/^}/p' "$work/p28g137/prog.c" \
         | grep -qE '__[a-z]+_vptr'; then
     ok "p28_bound_ptr (pointer receiver, array element, default method)"
 else
@@ -3425,8 +3425,8 @@ if "$work/ct-ast" build --emit-c test/modules/p28_bound_cross_unit/prog.ct \
         >"$work/p28xu.cc" 2>&1 \
    && "$work/p28xu/prog" > "$work/p28xu.run" \
    && cmp -s "$work/p28xu.run" test/modules/p28_bound_cross_unit/expected.out \
-   && grep -qF 'extern const struct Compare_vtbl Point_Compare_vtable;' "$work/p28xu/lib.h" \
-   && grep -qF 'Point_Compare_vtable.cmp(&a, (&b))' "$work/p28xu/prog.c"; then
+   && grep -qF 'extern const struct Compare_vtbl ct_Point_Compare_vtable;' "$work/p28xu/lib.h" \
+   && grep -qF 'ct_Point_Compare_vtable.cmp(&a, (&b))' "$work/p28xu/prog.c"; then
     ok "p28_bound_cross_unit (impl in the dependency, instance in the entry)"
 else
     bad "p28_bound_cross_unit" "$(cat "$work/p28xu.err" "$work/p28xu.cc" 2>/dev/null | head -5)"
@@ -4095,8 +4095,8 @@ rm -rf "$mod-xb"
 mkdir -p "$mod-xb"
 if "$work/ct-ast" build --emit-c test/modules/xunit_box/main.ct -o "$mod-xb" \
         >"$work/mxb.out" 2>"$work/mxb.err" \
-   && grep -q '^extern const struct Stream_vtbl Conn_Stream_vtable;$' "$mod-xb/net.h" \
-   && grep -q '^const struct Stream_vtbl Conn_Stream_vtable = {$' "$mod-xb/net.c" \
+   && grep -q '^extern const struct Stream_vtbl ct_Conn_Stream_vtable;$' "$mod-xb/net.h" \
+   && grep -q '^const struct Stream_vtbl ct_Conn_Stream_vtable = {$' "$mod-xb/net.c" \
    && [ "$(grep -c '#include "net.h"' "$mod-xb/main.c")" = "1" ] \
    && "$CC" -Wall -Wextra -std=c99 "$mod-xb"/*.c -o "$work/mxb.bin" 2>"$work/mxb.cc" \
    && "$work/mxb.bin" >"$work/mxb.stdout" 2>&1 \
@@ -4132,7 +4132,7 @@ rm -rf "$mod-mn"
 mkdir -p "$mod-mn"
 if "$work/ct-ast" build --emit-c test/modules/map_ns/main.ct -o "$mod-mn" \
         >"$work/mmn.out" 2>"$work/mmn.err" \
-   && grep -q 'hal_uart1_hal_Writer_vtable' "$mod-mn/uart.c" \
+   && grep -q 'ct_hal_uart1_hal_Writer_vtable' "$mod-mn/uart.c" \
    && "$CC" -Wall -Wextra -std=c99 "$mod-mn"/*.c -o "$work/mmn.bin" 2>"$work/mmn.cc" \
    && "$work/mmn.bin" >"$work/mmn.stdout" 2>&1 \
    && cmp -s "$work/mmn.stdout" test/modules/map_ns/expected.out; then
@@ -4148,10 +4148,10 @@ rm -rf "$mod-nh"
 mkdir -p "$mod-nh"
 if "$work/ct-ast" build --emit-c test/modules/ns_host/main.ct -o "$mod-nh" \
         >"$work/mnh4.out" 2>"$work/mnh4.err" \
-   && grep -q '^extern const struct hal_Writer_vtbl hal_Writer_vtable;$' "$mod-nh/writer.h" \
-   && grep -q '^const struct hal_Writer_vtbl hal_Writer_vtable = {' "$mod-nh/writer.c" \
-   && grep -q '^static int hal_Writer_write(void \*self' "$mod-nh/writer.c" \
-   && grep -q '(void \*)0, &hal_Writer_vtable' "$mod-nh/main.c" \
+   && grep -q '^extern const struct hal_Writer_vtbl ct_hal_Writer_vtable;$' "$mod-nh/writer.h" \
+   && grep -q '^const struct hal_Writer_vtbl ct_hal_Writer_vtable = {' "$mod-nh/writer.c" \
+   && grep -q '^static int ct_hal_Writer_write(void \*self' "$mod-nh/writer.c" \
+   && grep -q '(void \*)0, &ct_hal_Writer_vtable' "$mod-nh/main.c" \
    && "$CC" -Wall -Wextra -std=c99 "$mod-nh"/*.c -o "$work/mnh4.bin" 2>"$work/mnh4.cc" \
    && "$work/mnh4.bin" >"$work/mnh4.stdout" 2>&1 \
    && cmp -s "$work/mnh4.stdout" test/modules/ns_host/expected.out; then
@@ -4296,8 +4296,8 @@ rm -rf "$work/cu-out"
 mkdir -p "$work/cu-out"
 if "$work/ct-ast" build --emit-c test/modules/cross_unit_elem/main.ct -o "$work/cu-out" \
         >"$work/cu.out" 2>"$work/cu.err" \
-   && ! grep -q 'Vec_Point_push\|Vec_Show__iface_push\|__elem_retain' "$work/cu-out/ct_runtime.h" \
-   && grep -q 'static .*Vec_Point_push' "$work/cu-out/main.c" \
+   && ! grep -q 'ct_Vec_Point_push\|ct_Vec_Show__iface_push\|__elem_retain' "$work/cu-out/ct_runtime.h" \
+   && grep -q 'static .*ct_Vec_Point_push' "$work/cu-out/main.c" \
    && "$CC" -Wall -Wextra -std=c99 "$work/cu-out"/*.c -o "$work/cu.bin" 2>"$work/cu.cc" \
    && "$work/cu.bin" >"$work/cu.stdout" 2>&1 \
    && cmp -s "$work/cu.stdout" test/modules/cross_unit_elem/expected.out; then
@@ -4317,7 +4317,7 @@ for cu_c in "$work/cu-out"/*.c; do
 done
 if [ "$cu_obj_ok" -eq 1 ] \
    && ! nm "$work/cu-obj"/*.o 2>/dev/null | grep -Eq '^[0-9a-fA-F]+ T _?Vec_(Point|Show__iface)_' \
-   && nm "$work/cu-obj/main.o" 2>/dev/null | grep -Eq ' t _?Vec_Point_push$'; then
+   && nm "$work/cu-obj/main.o" 2>/dev/null | grep -Eq ' t _?ct_Vec_Point_push$'; then
     ok "p33_nm (the consumer copies are local symbols, no duplicate global)"
 else
     bad "p33_nm" "a copied method is not a local symbol, or a global duplicate appeared"
@@ -4423,7 +4423,7 @@ if "$work/ct-ast" --emit-map - test/ast/11_map/prog.ct -o "$work/m11.c" \
    && grep -q '"name":"Greeter"' "$work/m11.map" \
    && grep -q '"callee":"add"' "$work/m11.map" \
    && grep -q '"line":11' "$work/m11.map" \
-   && grep -q '"symbol":"Person_Greeter_greet"' "$work/m11.map"; then
+   && grep -q '"symbol":"ct_Person_Greeter_greet"' "$work/m11.map"; then
     ok "--emit-map - (traits/structs/functions/impls/calls)"
 else
     bad "map stdout" "$(cat "$work/m11.err")"
@@ -4485,18 +4485,18 @@ echo "== map construct (11.1-11.2) =="
 # `maps` field of the map JSON; 11.2 boxes the bound instance with that vtable.
 if "$work/ct-ast" test/ast/13_map_instance/prog.ct -o "$work/mmap.c" \
         >"$work/mmap.out" 2>"$work/mmap.err" \
-   && grep -q 'static int uart1_Controller_send(void \*self' "$work/mmap.c" \
-   && grep -q 'static const struct Controller_vtbl uart1_Controller_vtable __attribute__((unused)) = {' "$work/mmap.c"; then
+   && grep -q 'static int ct_uart1_Controller_send(void \*self' "$work/mmap.c" \
+   && grep -q 'static const struct Controller_vtbl ct_uart1_Controller_vtable __attribute__((unused)) = {' "$work/mmap.c"; then
     ok "map (wrapper + vtable emitted)"
 else
     bad "map emit" "$(cat "$work/mmap.err")"
 fi
-# `Controller c; c = uart1;` boxes the instance with `&uart1_Controller_vtable`,
-# not the struct-level `&Uart_Controller_vtable` (which does not exist).
+# `Controller c; c = uart1;` boxes the instance with `&ct_uart1_Controller_vtable`,
+# not the struct-level `&ct_Uart_Controller_vtable` (which does not exist).
 if "$work/ct-ast" test/ast/14_map_dispatch/prog.ct -o "$work/mmap2.c" \
         >"$work/mmap2.out" 2>"$work/mmap2.err" \
-   && grep -q '(void \*)&uart1, &uart1_Controller_vtable }' "$work/mmap2.c" \
-   && ! grep -q 'Uart_Controller_vtable' "$work/mmap2.c"; then
+   && grep -q '(void \*)&uart1, &ct_uart1_Controller_vtable }' "$work/mmap2.c" \
+   && ! grep -q 'ct_Uart_Controller_vtable' "$work/mmap2.c"; then
     ok "map (dispatch: the instance-level vtable boxes the instance)"
 else
     bad "map dispatch" "$(cat "$work/mmap2.err")"
@@ -4505,7 +4505,7 @@ if "$work/ct-ast" --emit-map - test/ast/13_map_instance/prog.ct -o "$work/mmapm.
         >"$work/mmap.map" 2>"$work/mmapm.err" \
    && grep -Eq '"maps": *\[' "$work/mmap.map" \
    && grep -q '"instance":"uart1"' "$work/mmap.map" \
-   && grep -q '"symbol":"uart1_Controller_send"' "$work/mmap.map"; then
+   && grep -q '"symbol":"ct_uart1_Controller_send"' "$work/mmap.map"; then
     ok "map (maps field in the map JSON)"
 else
     bad "map JSON" "$(cat "$work/mmapm.err")"
@@ -4531,7 +4531,7 @@ mi=0
 } > "$work/map-many.ct"
 if "$work/ct-ast" "$work/map-many.ct" -o "$work/map-many.c" \
         >"$work/map-many.out" 2>"$work/map-many.err" \
-   && grep -q 'u69_Controller_vtable' "$work/map-many.c"; then
+   && grep -q 'ct_u69_Controller_vtable' "$work/map-many.c"; then
     ok "map (table grows past MAX_MAPS)"
 else
     bad "map cap" "$(cat "$work/map-many.err")"
@@ -4550,7 +4550,7 @@ fi
 # instance. `15_map_args` also runs the boxed instance end to end.
 if "$work/ct-ast" test/ast/15_map_args/prog.ct -o "$work/mmap4.c" \
         >"$work/mmap4.out" 2>"$work/mmap4.err" \
-   && grep -q 'return pick(&box_b, box_a.base);' "$work/mmap4.c"; then
+   && grep -q 'return ct_pick(&box_b, box_a.base);' "$work/mmap4.c"; then
     ok "map (CALL args: &other-global and instance member path)"
 else
     bad "map args" "$(cat "$work/mmap4.err")"
@@ -4560,7 +4560,7 @@ fi
 if "$work/ct-ast" test/ast/22_map_direct/prog.ct -o "$work/mmd.c" \
         >"$work/mmd.out" 2>"$work/mmd.err" \
    && ! grep -q 'buf1_Sink_put' "$work/mmd.c" \
-   && grep -q '^    \.put = real_put$' "$work/mmd.c" \
+   && grep -q '^    \.put = ct_real_put$' "$work/mmd.c" \
    && "$work/ct-ast" --emit-map - test/ast/22_map_direct/prog.ct -o "$work/mmd2.c" \
         >"$work/mmd.map" 2>/dev/null \
    && grep -q '"symbol":"real_put","wrapper":false' "$work/mmd.map"; then
@@ -4571,7 +4571,7 @@ fi
 # A parenthesised CALL keeps its wrapper, and the JSON says so.
 if "$work/ct-ast" --emit-map - test/ast/15_map_args/prog.ct -o "$work/mmd3.c" \
         >"$work/mmd3.map" 2>"$work/mmd3.err" \
-   && grep -q '"symbol":"box_a_Reader_read","wrapper":true' "$work/mmd3.map"; then
+   && grep -q '"symbol":"ct_box_a_Reader_read","wrapper":true' "$work/mmd3.map"; then
     ok "map (expression argument keeps the wrapper; JSON says wrapper:true)"
 else
     bad "map wrapper flag" "$(cat "$work/mmd3.err")"
@@ -4580,9 +4580,9 @@ fi
 # (no object exists), and the map JSON says `"host":"namespace"`.
 if "$work/ct-ast" --emit-map - test/ast/26_ns_host/prog.ct -o "$work/mnh.c" \
         >"$work/mnh.map" 2>"$work/mnh.err" \
-   && grep -q '(void \*)0, &hal_Writer_vtable' "$work/mnh.c" \
-   && grep -q '^static int hal_Writer_write(void \*self' "$work/mnh.c" \
-   && grep -q '^const struct hal_Writer_vtbl hal_Writer_vtable = {' "$work/mnh.c" \
+   && grep -q '(void \*)0, &ct_hal_Writer_vtable' "$work/mnh.c" \
+   && grep -q '^static int ct_hal_Writer_write(void \*self' "$work/mnh.c" \
+   && grep -q '^const struct hal_Writer_vtbl ct_hal_Writer_vtable = {' "$work/mnh.c" \
    && grep -q '"host":"namespace"' "$work/mnh.map"; then
     ok "map (namespace host: NULL self, exported vtable, JSON host)"
 else
@@ -7363,13 +7363,13 @@ else
     for fn in pick pick2; do
         # the definition, not the prototype: the prototype line ends with `;`
         awk -v fn="$fn" '
-            !inb && $0 ~ ("^int " fn "\\(") && index($0, "{") { inb = 1 }
+            !inb && $0 ~ ("^.*int ct_" fn "\\(") && index($0, "{") { inb = 1 }
             inb { print }
             inb && /^}/ { exit }
         ' "$work/sh33.c" >"$work/sh33-$fn.body"
         if [ ! -s "$work/sh33-$fn.body" ]; then
             bad "sh33 $fn" "could not extract the function body"
-        elif ! awk 'prev !~ /Box_Drop_drop/ && /^ *return/ { bad = 1 } { prev = $0 } END { exit bad }' \
+        elif ! awk 'prev !~ /ct_Box_Drop_drop/ && /^ *return/ { bad = 1 } { prev = $0 } END { exit bad }' \
                 "$work/sh33-$fn.body"; then
             bad "sh33 $fn" "a return is not preceded by its release"
         elif ! grep -q 'b = 0;' "$work/sh33-$fn.body"; then
@@ -7550,9 +7550,9 @@ int main(void) { return 0; }
     >"$work/bh62.out" 2>"$work/bh62.err"
 if [ $? -ne 0 ]; then
     bad "borrow handback" "ct-ast failed: $(cat "$work/bh62.err")"
-elif ! grep -q 'if (a) { Conn_Handback_handback(a); a = 0; }' "$work/bh62.c"; then
+elif ! grep -q 'if (a) { ct_Conn_Handback_handback(a); a = 0; }' "$work/bh62.c"; then
     bad "borrow handback" "the exit does not hand back and null"
-elif ! grep -q 'if (b) { Conn_Handback_handback(b); b = 0; }' "$work/bh62.c"; then
+elif ! grep -q 'if (b) { ct_Conn_Handback_handback(b); b = 0; }' "$work/bh62.c"; then
     bad "borrow handback" "the second exit does not hand back and null"
 elif grep -q 'free(a)' "$work/bh62.c" || grep -q 'free(b)' "$work/bh62.c"; then
     bad "borrow handback" "a borrow is freed instead of handed back"
@@ -7743,7 +7743,7 @@ int main(void)
 BWEOF
 if "$work/ct-ast" "$work/bw_copy.ct" -o "$work/bw_copy.c" \
         >"$work/bw_copy.out" 2>"$work/bw_copy.err" \
-   && grep -q 'if (c) { Conn_Handback_handback(c); c = 0; }' "$work/bw_copy.c"; then
+   && grep -q 'if (c) { ct_Conn_Handback_handback(c); c = 0; }' "$work/bw_copy.c"; then
     ok "borrow same-scope copy keeps the handback"
 else
     bad "borrow same-scope copy" "$(cat "$work/bw_copy.err")"
@@ -7774,8 +7774,8 @@ int main(void) { return from_field() + drop_field(); }
 BWEOF
 if "$work/ct-ast" "$work/bw_ret.ct" -o "$work/bw_ret.c" \
         >"$work/bw_ret.out" 2>"$work/bw_ret.err" \
-   && grep -q 'if (c) { Conn_Handback_handback(c); c = 0; }' "$work/bw_ret.c" \
-   && grep -q 'if (b) { Box_Drop_drop(b); free(b); b = 0; }' "$work/bw_ret.c" \
+   && grep -q 'if (c) { ct_Conn_Handback_handback(c); c = 0; }' "$work/bw_ret.c" \
+   && grep -q 'if (b) { ct_Box_Drop_drop(b); free(b); b = 0; }' "$work/bw_ret.c" \
    && "$CC" -Wall -Wextra -std=c99 -c "$work/bw_ret.c" -o "$work/bw_ret.o" 2>"$work/bw_ret.cc"; then
     ok "return of a member still releases the borrow / own object"
 else
@@ -8781,7 +8781,7 @@ if ! "$work/ct-ast" test/ast/202_bound_inherit/prog.ct -o "$work/p33o4/prog.c" \
 else
     awk '/Box_Circle_show\(void \*self\)/ { inb = 1 } inb { print } inb && /^\}/ { exit }' \
         "$work/p33o4/prog.c" >"$work/p33o4/body"
-    if ! grep -qF "Circle_Show_vtable" "$work/p33o4/body"; then
+    if ! grep -qF "ct_Circle_Show_vtable" "$work/p33o4/body"; then
         bad "p33: E33-4 body" "no static dispatch in: $(cat "$work/p33o4/body")"
     elif grep -v '\.__show_vptr =' "$work/p33o4/body" | grep -q '__show_vptr'; then
         bad "p33: E33-4 body" "a vptr is read: $(cat "$work/p33o4/body")"
@@ -8906,7 +8906,7 @@ elif ! grep -q 'Pair_int_int_second(' "$work/p29i.c"; then
     bad "p29: generic impl" "no Pair_int_int_second"
 elif ! grep -q 'Stack_int_Show_show(' "$work/p29i.c"; then
     bad "p29: generic impl" "no Stack_int_Show_show"
-elif ! grep -q 'Stack_int_Show_vtable' "$work/p29i.c"; then
+elif ! grep -q 'ct_Stack_int_Show_vtable' "$work/p29i.c"; then
     bad "p29: generic impl" "the use block published no vtable"
 else
     ok "p29 (impl pattern narrows, use keeps the vtable)"
@@ -9702,13 +9702,13 @@ else
     if ! "$CC" -o "$work/p36s1a.bin" "$work/p36s1a.c" 2>"$work/p36s1a.cc"; then
         bad "p36 E36-1 (build)" "$(cat "$work/p36s1a.cc")"
     else
-        n="$(nm "$work/p36s1a.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?Box_int_Drop_drop$/ { c++ } END { print c + 0 }')"
+        n="$(nm "$work/p36s1a.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?ct_Box_int_Drop_drop$/ { c++ } END { print c + 0 }')"
         if [ "$n" = "1" ]; then
             ok "p36 E36-1 (Box_int_Drop_drop: one definition)"
         else
             bad "p36 E36-1 (Box_int_Drop_drop count)" "got $n"
         fi
-        n="$(nm "$work/p36s1a.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?Box_String_Drop_drop$/ { c++ } END { print c + 0 }')"
+        n="$(nm "$work/p36s1a.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?ct_Box_String_Drop_drop$/ { c++ } END { print c + 0 }')"
         if [ "$n" = "1" ]; then
             ok "p36 E36-1 (Box_String_Drop_drop: one definition)"
         else
@@ -9739,13 +9739,13 @@ else
     if ! "$CC" -o "$work/p36s1a2.bin" "$work/p36s1a2.c" 2>"$work/p36s1a2.cc"; then
         bad "p36 E36-2 (build)" "$(cat "$work/p36s1a2.cc")"
     else
-        n="$(nm "$work/p36s1a2.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?Box_int_Drop_drop$/ { c++ } END { print c + 0 }')"
+        n="$(nm "$work/p36s1a2.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?ct_Box_int_Drop_drop$/ { c++ } END { print c + 0 }')"
         if [ "$n" = "1" ]; then
             ok "p36 E36-2 (Box_int drop: one definition, impl-after-use binds)"
         else
             bad "p36 E36-2 (Box_int drop count)" "got $n"
         fi
-        n="$(nm "$work/p36s1a2.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?Pair_Probe_Drop_drop$/ { c++ } END { print c + 0 }')"
+        n="$(nm "$work/p36s1a2.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?ct_Pair_Probe_Drop_drop$/ { c++ } END { print c + 0 }')"
         if [ "$n" = "1" ]; then
             ok "p36 E36-2 (Pair_Probe glue: one definition)"
         else
@@ -9783,17 +9783,17 @@ else
     if ! "$CC" -o "$work/p36s4c.bin" "$work/p36s4c.c" 2>"$work/p36s4c.cc"; then
         bad "p36 E36-4 (build)" "$(cat "$work/p36s4c.cc")"
     else
-        n="$(nm "$work/p36s4c.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?Option_Probe_Drop_drop$/ { c++ } END { print c + 0 }')"
+        n="$(nm "$work/p36s4c.bin" 2>/dev/null | awk '$0 ~ /^[0-9a-fA-F]+ [Tt] _?ct_Option_Probe_Drop_drop$/ { c++ } END { print c + 0 }')"
         if [ "$n" = "1" ]; then
             ok "p36 E36-4 (Option_Probe_Drop_drop: one definition)"
         else
             bad "p36 E36-4 (Option_Probe_Drop_drop count)" "got $n"
         fi
-        if grep -q 'Probe_Drop_drop(&_self->value)' "$work/p36s4c.c"; then
+        if grep -q 'ct_Probe_Drop_drop(&_self->value)' "$work/p36s4c.c"; then
             ok "p36 E36-4 (Option glue drops the payload field)"
         else
             bad "p36 E36-4 (Option glue shape)" \
-                "$(grep 'Option_Probe_Drop_drop' "$work/p36s4c.c" | head -3)"
+                "$(grep 'ct_Option_Probe_Drop_drop' "$work/p36s4c.c" | head -3)"
         fi
     fi
 fi

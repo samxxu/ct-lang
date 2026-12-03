@@ -315,7 +315,7 @@ struct frontend_module_ModuleOps_iface {
     const struct frontend_module_ModuleOps_vtbl *vt;
 };
 
-extern const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_module_ModuleOps_vtable;
+extern const struct frontend_module_ModuleOps_vtbl ct_frontend_module_Module_frontend_module_ModuleOps_vtable;
 
 struct frontend_module_BuildRun {
     const char * * inputs;
@@ -397,9 +397,9 @@ struct frontend_module_Module {
     int ldflagscap;
     const struct frontend_module_ModuleOps_vtbl *__frontend_module_moduleops_vptr;
 };
-struct frontend_module_Module * frontend_module_module_get(void);
-void frontend_module_ct_module_free_flags(void);
-void frontend_module_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
-int frontend_module_ct_module_io_mask(int);
+struct frontend_module_Module * ct_frontend_module_module_get(void);
+void ct_frontend_module_ct_module_free_flags(void);
+void ct_frontend_module_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
+int ct_frontend_module_ct_module_io_mask(int);
 
 #endif

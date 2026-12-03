@@ -147,6 +147,10 @@ pub struct Fn {
     int  nparams;
     int  is_static;
     int  is_pub;
+    /* SH-131: an `extern` declaration names a foreign C symbol. It is never
+       mangled, never prefixed and never made static; the emitter reads this
+       instead of guessing from the symbol shape. */
+    int  is_extern;
     int  variadic;      /* `int f(int n, ...)`: the prototype needs the `...` */
     /* Phase 26: a generic function carries exactly one type parameter. The
        template itself is never emitted; every call site that names a concrete

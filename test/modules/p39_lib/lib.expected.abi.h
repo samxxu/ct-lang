@@ -8,8 +8,8 @@
 
 struct Point;
 
-int add(int, int);
-const char * name(void);
-int point_x(struct Point *);
+int ct_add(int, int);
+const char * ct_name(void);
+int ct_point_x(struct Point *);
 
 #endif

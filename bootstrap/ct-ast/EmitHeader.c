@@ -267,143 +267,143 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct backend_emit_EmitHeader_vtbl backend_emit_Emitter_backend_emit_EmitHeader_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct backend_emit_EmitHeader_vtbl ct_backend_emit_Emitter_backend_emit_EmitHeader_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int backend_emit_adoption_default_only(struct backend_emit_Emitter *, int, const char *);
-static struct backend_lir_LSpellRow * abi_param_row(int, int);
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:154 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self, int i) {
+int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter *, int, const char *);
+static __attribute__((unused)) struct backend_lir_LSpellRow * ct_abi_param_row(int, int);
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:162 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self, int i) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int k;
     (void)(_self);
-    if (frontend_sym_sym_fn_at(_self->sym, i)->ntparams > 0) {
+    if (ct_frontend_sym_sym_fn_at(_self->sym, i)->ntparams > 0)     {
         return 0;
     }
-    if ((frontend_sym_sym_fn_at(_self->sym, i)->is_static || ((_self->abi_mode && (*_self->abi_mode)) && (!frontend_sym_sym_fn_at(_self->sym, i)->is_pub)))) {
-        fputs("static ", _self->out);
+    if ((ct_frontend_sym_sym_fn_at(_self->sym, i)->is_static || (((!ct_frontend_sym_sym_fn_at(_self->sym, i)->is_pub) && (!ct_frontend_sym_sym_fn_at(_self->sym, i)->is_extern)) && (strcmp(ct_frontend_sym_sym_fn_at(_self->sym, i)->cname, "main") != 0))))     {
+        fputs("static __attribute__((unused)) ", _self->out);
     }
-    fprintf(_self->out, "%s %s(", frontend_sym_sym_fn_at(_self->sym, i)->ret, frontend_sym_sym_fn_at(_self->sym, i)->cname);
-    if (frontend_sym_sym_fn_at(_self->sym, i)->nparams == 0) {
+    fprintf(_self->out, "%s %s(", ct_frontend_sym_sym_fn_at(_self->sym, i)->ret, (ct_frontend_sym_sym_fn_at(_self->sym, i)->is_extern ? ct_frontend_sym_sym_fn_at(_self->sym, i)->cname : ct_backend_emit_ct_export_name(ct_frontend_sym_sym_fn_at(_self->sym, i)->cname)));
+    if (ct_frontend_sym_sym_fn_at(_self->sym, i)->nparams == 0)     {
         fputs("void", _self->out);
     }
-    else {
-        for (k = 0; k < frontend_sym_sym_fn_at(_self->sym, i)->nparams; k++) {
-            if (k > 0) {
+    else     {
+        for (k = 0; k < ct_frontend_sym_sym_fn_at(_self->sym, i)->nparams; k++)         {
+            if (k > 0)             {
                 fputs(", ", _self->out);
             }
-            fputs(frontend_sym_sym_fn_ptype(_self->sym, i, k), _self->out);
-            if (((frontend_sym_sym_fn_pann(_self->sym, i, k) == 2) || (frontend_sym_sym_fn_pann(_self->sym, i, k) == 3))) {
+            fputs(ct_frontend_sym_sym_fn_ptype(_self->sym, i, k), _self->out);
+            if (((ct_frontend_sym_sym_fn_pann(_self->sym, i, k) == 2) || (ct_frontend_sym_sym_fn_pann(_self->sym, i, k) == 3)))             {
                 fputs(" *", _self->out);
             }
-            fputs(frontend_sym_sym_fn_pdim(_self->sym, i, k), _self->out);
+            fputs(ct_frontend_sym_sym_fn_pdim(_self->sym, i, k), _self->out);
         }
-        if (frontend_sym_sym_fn_at(_self->sym, i)->variadic) {
+        if (ct_frontend_sym_sym_fn_at(_self->sym, i)->variadic)         {
             fputs(", ...", _self->out);
         }
     }
     fputs(")", _self->out);
-    if (frontend_sym_sym_fn_at(_self->sym, i)->attr >= 0) {
-        fprintf(_self->out, " %s", _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, frontend_sym_sym_fn_at(_self->sym, i)->attr));
+    if (ct_frontend_sym_sym_fn_at(_self->sym, i)->attr >= 0)     {
+        fprintf(_self->out, " %s", _self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, ct_frontend_sym_sym_fn_at(_self->sym, i)->attr));
     }
     fputs(";\n", _self->out);
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:199 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *self, int prog) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:209 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *self, int prog) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
-    int nr = backend_lir_lmod_plan_row_count();
+    int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
-    int u = backend_lir_lmod_plan_shell_u();
+    int u = ct_backend_lir_lmod_plan_shell_u();
     (void)(prog);
     (void)(_self);
-    for (r = 0; r < nr; r++) {
+    for (r = 0; r < nr; r++)     {
         int kind;
         int si;
         const char * tname;
-        if (backend_lir_lmod_plan_row_unit(r) != u) {
+        if (ct_backend_lir_lmod_plan_row_unit(r) != u)         {
             continue;
         }
-        kind = backend_lir_lmod_plan_row_kind(r);
-        si = backend_lir_lmod_plan_row_node(r);
-        if (kind == LPS_VTBLFWD) {
-            if (((si < 0) || (si >= _self->sym->nstructs))) {
+        kind = ct_backend_lir_lmod_plan_row_kind(r);
+        si = ct_backend_lir_lmod_plan_row_node(r);
+        if (kind == LPS_VTBLFWD)         {
+            if (((si < 0) || (si >= _self->sym->nstructs)))             {
                 continue;
             }
-            tname = backend_lir_lmod_plan_row_text(r);
-            if (backend_lir_lmod_plan_row_aux(r)) {
-                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable;\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
+            tname = ct_backend_lir_lmod_plan_row_text(r);
+            if (ct_backend_lir_lmod_plan_row_aux(r))             {
+                fprintf(_self->out, "const struct %s_vtbl %s;\n", tname, ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, "_vtable"));
             }
-            else {
-                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused));\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
+            else             {
+                fprintf(_self->out, "static const struct %s_vtbl %s __attribute__((unused));\n", tname, ct_backend_emit_ct_export_join(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, "_vtable"));
             }
         }
-        else {
-            if (kind == LPS_DROPPROTO) {
-                if (((si < 0) || (si >= _self->sym->nstructs))) {
+        else         {
+            if (kind == LPS_DROPPROTO)             {
+                if (((si < 0) || (si >= _self->sym->nstructs)))                 {
                     continue;
                 }
-                if (backend_lir_lmod_plan_row_aux(r) == 2) {
-                    fprintf(_self->out, "void %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+                if (ct_backend_lir_lmod_plan_row_aux(r) == 2)                 {
+                    fprintf(_self->out, "void ct_%s_Drop_drop(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 }
-                else {
-                    if (backend_lir_lmod_plan_row_aux(r) == 3) {
-                        fprintf(_self->out, "extern void %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+                else                 {
+                    if (ct_backend_lir_lmod_plan_row_aux(r) == 3)                     {
+                        fprintf(_self->out, "extern void ct_%s_Drop_drop(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     }
-                    else {
-                        fprintf(_self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+                    else                     {
+                        fprintf(_self->out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     }
                 }
             }
-            else {
-                if (kind == LPS_HANDBAK) {
-                    if (((si < 0) || (si >= _self->sym->nstructs))) {
+            else             {
+                if (kind == LPS_HANDBAK)                 {
+                    if (((si < 0) || (si >= _self->sym->nstructs)))                     {
                         continue;
                     }
-                    fprintf(_self->out, "static void __attribute__((unused)) %s_Handback_handback(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+                    fprintf(_self->out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 }
             }
         }
     }
-    if (_self->sym->nstructs) {
+    if (_self->sym->nstructs)     {
         fputs("\n", _self->out);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:220 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void *self) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:230 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void *self) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
-    int nr = backend_lir_lmod_plan_row_count();
+    int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
-    int u = backend_lir_lmod_plan_shell_u();
+    int u = ct_backend_lir_lmod_plan_shell_u();
     (void)(_self);
-    for (r = 0; r < nr; r++) {
+    for (r = 0; r < nr; r++)     {
         int si;
-        if (backend_lir_lmod_plan_row_kind(r) != LPS_STRUCTFWD) {
+        if (ct_backend_lir_lmod_plan_row_kind(r) != LPS_STRUCTFWD)         {
             continue;
         }
-        if (backend_lir_lmod_plan_row_unit(r) != u) {
+        if (ct_backend_lir_lmod_plan_row_unit(r) != u)         {
             continue;
         }
-        si = backend_lir_lmod_plan_row_node(r);
-        if (((si < 0) || (si >= _self->sym->nstructs))) {
+        si = ct_backend_lir_lmod_plan_row_node(r);
+        if (((si < 0) || (si >= _self->sym->nstructs)))         {
             continue;
         }
-        if (backend_lir_lmod_plan_row_aux(r)) {
-            fprintf(_self->out, "union %s;\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+        if (ct_backend_lir_lmod_plan_row_aux(r))         {
+            fprintf(_self->out, "union %s;\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
         }
-        else {
-            fprintf(_self->out, "struct %s;\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
+        else         {
+            fprintf(_self->out, "struct %s;\n", ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:247 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self, const char * base, char * * out) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:257 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self, const char * base, char * * out) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     size_t n;
     size_t i;
@@ -411,19 +411,19 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self,
     char * buf;
     (void)(_self);
     n = strlen(base);
-    buf = tool_sh_ct_scratch_alloc(((int)(n) + 6));
+    buf = ct_tool_sh_ct_scratch_alloc(((int)(n) + 6));
     m = 0;
-    if ((((n > 0) && (base[0] >= '0')) && (base[0] <= '9'))) {
+    if ((((n > 0) && (base[0] >= '0')) && (base[0] <= '9')))     {
         buf[m] = '_';
         m++;
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         char c = base[i];
-        if (((c >= 'a') && (c <= 'z'))) {
+        if (((c >= 'a') && (c <= 'z')))         {
             c = (char)(((c - 'a') + 'A'));
         }
-        else {
-            if ((!(((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))))) {
+        else         {
+            if ((!(((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9')))))             {
                 c = '_';
             }
         }
@@ -437,28 +437,28 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:267 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *self, FILE * f, const char * s) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:277 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *self, FILE * f, const char * s) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     (void)(_self);
-    for (; (*s); s++) {
-        if ((((*s) == '"') || ((*s) == '\\'))) {
+    for (; (*s); s++)     {
+        if ((((*s) == '"') || ((*s) == '\\')))         {
             fputc('\\', f);
             fputc((*s), f);
         }
-        else {
-            if ((*s) == '\n') {
+        else         {
+            if ((*s) == '\n')             {
                 fputs("\\n", f);
             }
-            else {
-                if ((*s) == '\t') {
+            else             {
+                if ((*s) == '\t')                 {
                     fputs("\\t", f);
                 }
-                else {
-                    if ((unsigned char)((*s)) < 32) {
+                else                 {
+                    if ((unsigned char)((*s)) < 32)                     {
                         fputc('?', f);
                     }
-                    else {
+                    else                     {
                         fputc((*s), f);
                     }
                 }
@@ -468,10 +468,10 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:377 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, const char * dest, int prog) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:387 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, const char * dest, int prog) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
-    if (_self->no_write) {
+    if (_self->no_write)     {
         return 0;
     }
     FILE * f;
@@ -482,17 +482,17 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
     int first;
     (void)(_self);
     (void)(prog);
-    if (strcmp(dest, "-") == 0) {
+    if (strcmp(dest, "-") == 0)     {
         f = stdout;
     }
-    else {
-        f = tool_sh_ct_product_open(dest, "w");
-        if ((!f)) {
+    else     {
+        f = ct_tool_sh_ct_product_open(dest, "w");
+        if ((!f))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the model");
         }
     }
     path = _self->path;
-    nrows = backend_lir_lmod_map_plan_count();
+    nrows = ct_backend_lir_lmod_map_plan_count();
     fputs("{\n  \"schema\": \"ct.model\",\n  \"schema_version\": 1,\n", f);
     fputs("  \"compiler\": \"ct v", f);
     _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, _self->version);
@@ -500,13 +500,13 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
     _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
     fputs("\",\n  \"structs\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int ffirst = 1;
-        if (((!r) || (r->kind != LMP_MSTRUCT))) {
+        if (((!r) || (r->kind != LMP_MSTRUCT)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"kind\":\"", f);
@@ -516,12 +516,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
         fputs("\",\"file\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"fields\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_MSTRUCT_FIELD)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_MSTRUCT_FIELD)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!ffirst)) {
+            if ((!ffirst))             {
                 fputc(',', f);
             }
             ffirst = 0;
@@ -538,13 +538,13 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
     }
     fputs("],\n  \"enums\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int ffirst = 1;
-        if (((!r) || (r->kind != LMP_MENUM))) {
+        if (((!r) || (r->kind != LMP_MENUM)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"kind\":\"enum\",\"name\":\"", f);
@@ -552,12 +552,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
         fputs("\",\"file\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"members\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_MENUM_M)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_MENUM_M)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!ffirst)) {
+            if ((!ffirst))             {
                 fputc(',', f);
             }
             ffirst = 0;
@@ -570,13 +570,13 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
     }
     fputs("],\n  \"functions\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int ffirst = 1;
-        if (((!r) || (r->kind != LMP_MFUNC))) {
+        if (((!r) || (r->kind != LMP_MFUNC)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"name\":\"", f);
@@ -586,12 +586,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
         fputs("\",\"visibility\":\"unknown\",\"returns\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t3);
         fprintf(f, "\",\"line\":%d,\"params\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_MFUNC_PARAM)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_MFUNC_PARAM)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!ffirst)) {
+            if ((!ffirst))             {
                 fputc(',', f);
             }
             ffirst = 0;
@@ -603,16 +603,16 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, 
         first = 0;
     }
     fputs("]\n}\n", f);
-    if (((f != stdout) && (fclose(f) != 0))) {
+    if (((f != stdout) && (fclose(f) != 0)))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the model");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:581 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, const char * dest, int prog, int u) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:591 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, const char * dest, int prog, int u) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
-    if (_self->no_write) {
+    if (_self->no_write)     {
         return 0;
     }
     FILE * f;
@@ -623,17 +623,17 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     int first;
     (void)(_self);
     (void)(prog);
-    if (strcmp(dest, "-") == 0) {
+    if (strcmp(dest, "-") == 0)     {
         f = stdout;
     }
-    else {
-        f = tool_sh_ct_product_open(dest, "w");
-        if ((!f)) {
+    else     {
+        f = ct_tool_sh_ct_product_open(dest, "w");
+        if ((!f))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the map");
         }
     }
     path = _self->path;
-    nrows = backend_lir_lmod_map_plan_count();
+    nrows = ct_backend_lir_lmod_map_plan_count();
     fputs("{\n", f);
     fprintf(f, "  \"compiler\": \"ct v%s\",\n", _self->version);
     fputs("  \"file\": \"", f);
@@ -641,13 +641,13 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("\",\n", f);
     fputs("  \"traits\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int mfirst = 1;
-        if ((((!r) || (r->kind != LMP_TRAIT)) || (r->unit != u))) {
+        if ((((!r) || (r->kind != LMP_TRAIT)) || (r->unit != u)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"name\":\"", f);
@@ -657,12 +657,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
         fputs("\",\"file\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"methods\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_TRAIT_M)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_TRAIT_M)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!mfirst)) {
+            if ((!mfirst))             {
                 fputc(',', f);
             }
             mfirst = 0;
@@ -678,13 +678,13 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("],\n", f);
     fputs("  \"structs\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int ufirst = 1;
-        if ((((!r) || (r->kind != LMP_STRUCT)) || (r->unit != u))) {
+        if ((((!r) || (r->kind != LMP_STRUCT)) || (r->unit != u)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"name\":\"", f);
@@ -694,12 +694,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
         fputs("\",\"file\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"uses\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_STRUCT_USE)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_STRUCT_USE)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!ufirst)) {
+            if ((!ufirst))             {
                 fputc(',', f);
             }
             ufirst = 0;
@@ -713,12 +713,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("],\n", f);
     fputs("  \"functions\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
-        if ((((!r) || (r->kind != LMP_FUNC)) || (r->unit != u))) {
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
+        if ((((!r) || (r->kind != LMP_FUNC)) || (r->unit != u)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"name\":\"", f);
@@ -733,12 +733,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("],\n", f);
     fputs("  \"impls\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
-        if ((((!r) || (r->kind != LMP_IMPL)) || (r->unit != u))) {
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
+        if ((((!r) || (r->kind != LMP_IMPL)) || (r->unit != u)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"struct\":\"", f);
@@ -748,7 +748,7 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
         fputs("\",\"method\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t3);
         fputs("\",\"symbol\":\"", f);
-        fprintf(f, "%s_%s_%s", r->t1, r->t2, r->t3);
+        fprintf(f, "ct_%s_%s_%s", r->t1, r->t2, r->t3);
         fputs("\",\"ret\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t4);
         fprintf(f, "\",\"params\":%d,\"file\":\"", r->a);
@@ -759,12 +759,12 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("],\n", f);
     fputs("  \"calls\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
-        if ((((!r) || (r->kind != LMP_CALL)) || (r->unit != u))) {
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
+        if ((((!r) || (r->kind != LMP_CALL)) || (r->unit != u)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"caller\":\"", f);
@@ -779,23 +779,23 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     fputs("],\n", f);
     fputs("  \"maps\": [", f);
     first = 1;
-    for (i = 0; i < nrows; i++) {
-        struct backend_lir_LMapRow * r = backend_lir_lmod_map_plan_row(i);
+    for (i = 0; i < nrows; i++)     {
+        struct backend_lir_LMapRow * r = ct_backend_lir_lmod_map_plan_row(i);
         int bfirst = 1;
-        if (((!r) || (r->kind != LMP_MAP))) {
+        if (((!r) || (r->kind != LMP_MAP)))         {
             continue;
         }
-        if ((!first)) {
+        if ((!first))         {
             fputc(',', f);
         }
         fputs("{\"trait\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t1);
-        if ((r->b & LMP_MAP_STATIC)) {
+        if ((r->b & LMP_MAP_STATIC))         {
             fputs("\",\"static\":true", f);
-            if ((r->b & LMP_MAP_SHIM)) {
+            if ((r->b & LMP_MAP_SHIM))             {
                 fputs(",\"shim\":{\"header\":\"", f);
                 _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t4);
-                if ((r->b & LMP_MAP_SHIM_SRC)) {
+                if ((r->b & LMP_MAP_SHIM_SRC))                 {
                     fputs("\",\"source\":\"", f);
                     _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t5);
                 }
@@ -803,35 +803,35 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
             }
             fputs(",\"instance\":\"", f);
         }
-        else {
+        else         {
             fputs("\",\"instance\":\"", f);
         }
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t2);
         fputs("\",\"host\":\"", f);
-        if ((r->b & LMP_MAP_TYPE_HOST)) {
+        if ((r->b & LMP_MAP_TYPE_HOST))         {
             fputs("type", f);
         }
-        else {
-            if ((r->b & LMP_MAP_NS_HOST)) {
+        else         {
+            if ((r->b & LMP_MAP_NS_HOST))             {
                 fputs("namespace", f);
             }
-            else {
+            else             {
                 fputs("instance", f);
             }
         }
-        if ((r->b & LMP_MAP_TYPE_HOST)) {
+        if ((r->b & LMP_MAP_TYPE_HOST))         {
             fputs("\",\"type\":\"", f);
             _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, r->t3);
         }
         fputs("\",\"file\":\"", f);
         _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, path);
         fprintf(f, "\",\"line\":%d,\"bindings\":[", r->line);
-        for (j = 0; j < nrows; j++) {
-            struct backend_lir_LMapRow * c = backend_lir_lmod_map_plan_row(j);
-            if ((((!c) || (c->kind != LMP_MAP_BIND)) || (c->parent != i))) {
+        for (j = 0; j < nrows; j++)         {
+            struct backend_lir_LMapRow * c = ct_backend_lir_lmod_map_plan_row(j);
+            if ((((!c) || (c->kind != LMP_MAP_BIND)) || (c->parent != i)))             {
                 continue;
             }
-            if ((!bfirst)) {
+            if ((!bfirst))             {
                 fputc(',', f);
             }
             bfirst = 0;
@@ -839,10 +839,10 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
             _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, c->t1);
             fputs("\",\"symbol\":\"", f);
             _self->__backend_emit_emitheader_vptr->emit_json_str(_self, f, c->t2);
-            if ((r->b & LMP_MAP_STATIC)) {
+            if ((r->b & LMP_MAP_STATIC))             {
                 fputs("\",\"wrapper\":false,\"inline\":true}", f);
             }
-            else {
+            else             {
                 fprintf(f, "\",\"wrapper\":%s}", (c->b ? "false" : "true"));
             }
         }
@@ -851,16 +851,16 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, co
     }
     fputs("]\n", f);
     fputs("}\n", f);
-    if (f != stdout) {
-        if (fclose(f) != 0) {
+    if (f != stdout)     {
+        if (fclose(f) != 0)         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the map");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:712 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *self, const char * path) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:722 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *self, const char * path) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int i;
     int j;
@@ -877,35 +877,35 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
     FILE * f;
     struct backend_lir_LSpellRow * fr;
     (void)(_self);
-    root = backend_lir_lmod_plan_abi_root();
-    nr = backend_lir_lmod_spell_count();
+    root = ct_backend_lir_lmod_plan_abi_root();
+    nr = ct_backend_lir_lmod_spell_count();
     n = 0;
-    for (i = 0; i < nr; i++) {
-        struct backend_lir_LSpellRow * r = backend_lir_lmod_spell_row(i);
-        if ((((!r) || (r->kind != LSP_FUNC)) || (r->unit != root))) {
+    for (i = 0; i < nr; i++)     {
+        struct backend_lir_LSpellRow * r = ct_backend_lir_lmod_spell_row(i);
+        if ((((!r) || (r->kind != LSP_FUNC)) || (r->unit != root)))         {
             continue;
         }
-        if (n < 256) {
+        if (n < 256)         {
             order[n++] = i;
         }
     }
-    if (((root < 0) || (n <= 0))) {
+    if (((root < 0) || (n <= 0)))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
     }
-    if (root >= (*_self->nunits)) {
+    if (root >= (*_self->nunits))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "bad ABI root unit");
     }
-    upper = tool_sh_ct_scratch_alloc(((int)(strlen(_self->units[root].base)) + 1));
-{
+    upper = ct_tool_sh_ct_scratch_alloc(((int)(strlen(_self->units[root].base)) + 1));
+    {
         const char * ub = _self->units[root].base;
         size_t ul = strlen(ub);
-        for (i = 0; i < (int)(ul); i++) {
+        for (i = 0; i < (int)(ul); i++)         {
             char c = ub[i];
-            if (((c >= 'a') && (c <= 'z'))) {
+            if (((c >= 'a') && (c <= 'z')))             {
                 c = (char)(((c - 'a') + 'A'));
             }
-            else {
-                if ((!(((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))))) {
+            else             {
+                if ((!(((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9')))))                 {
                     c = '_';
                 }
             }
@@ -913,9 +913,9 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
         }
         upper[ul] = 0;
     }
-    for (i = 0; i < n; i++) {
-        for (j = (i + 1); j < n; j++) {
-            if (strcmp(backend_lir_lmod_spell_row(order[i])->t1, backend_lir_lmod_spell_row(order[j])->t1) > 0) {
+    for (i = 0; i < n; i++)     {
+        for (j = (i + 1); j < n; j++)         {
+            if (strcmp(ct_backend_lir_lmod_spell_row(order[i])->t1, ct_backend_lir_lmod_spell_row(order[j])->t1) > 0)             {
                 k = order[i];
                 order[i] = order[j];
                 order[j] = k;
@@ -923,21 +923,21 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
         }
     }
     h = 2166136261UL;
-    for (i = 0; i < n; i++) {
-        const char * s = backend_lir_lmod_spell_row(order[i])->t1;
-        while ((*s)) {
+    for (i = 0; i < n; i++)     {
+        const char * s = ct_backend_lir_lmod_spell_row(order[i])->t1;
+        while ((*s))         {
             h = ((h ^ (unsigned char)((*s))) * 16777619UL);
             h = (h & 4294967295UL);
             s++;
         }
     }
-    f = tool_sh_ct_product_open(path, "wb");
-    if ((!f)) {
+    f = ct_tool_sh_ct_product_open(path, "wb");
+    if ((!f))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the ABI header");
     }
-{
+    {
         char banner_path[4096];
-        tool_sh_ct_comment_text(tool_sh_ct_stable_path(_self->path), banner_path, sizeof(banner_path));
+        ct_tool_sh_ct_comment_text(ct_tool_sh_ct_stable_path(_self->path), banner_path, sizeof(banner_path));
         fprintf(f, "/* Generated by ct v%s from %s -- ABI surface; do not edit. */\n", _self->version, banner_path);
     }
     fputs("/* Only the declarations in this file are ABI; the archive nm surface may be larger. */\n", f);
@@ -945,113 +945,113 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *s
     fprintf(f, "#define %s_ABI_VERSION 1\n", upper);
     fprintf(f, "#define %s_ABI_HASH 0x%08lx\n\n", upper, h);
     ns = 0;
-    for (i = 0; i < n; i++) {
-        fr = backend_lir_lmod_spell_row(order[i]);
-        for (p = (-1); p < fr->a; p++) {
+    for (i = 0; i < n; i++)     {
+        fr = ct_backend_lir_lmod_spell_row(order[i]);
+        for (p = (-1); p < fr->a; p++)         {
             const char * tp;
             const char * nm;
             int q = 0;
-            if (p < 0) {
+            if (p < 0)             {
                 tp = fr->t2;
             }
-            else {
-                struct backend_lir_LSpellRow * pr = abi_param_row(order[i], p);
-                if ((!pr)) {
+            else             {
+                struct backend_lir_LSpellRow * pr = ct_abi_param_row(order[i], p);
+                if ((!pr))                 {
                     return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
                 }
                 tp = pr->t1;
             }
-            if (strncmp(tp, "struct ", 7) == 0) {
-                nm = runtime_text_ct_internf("struct %s", (tp + 7));
+            if (strncmp(tp, "struct ", 7) == 0)             {
+                nm = ct_runtime_text_ct_internf("struct %s", (tp + 7));
             }
-            else {
-                if (strncmp(tp, "union ", 6) == 0) {
-                    nm = runtime_text_ct_internf("union %s", (tp + 6));
+            else             {
+                if (strncmp(tp, "union ", 6) == 0)                 {
+                    nm = ct_runtime_text_ct_internf("union %s", (tp + 6));
                 }
-                else {
-                    if (strncmp(tp, "enum ", 5) == 0) {
-                        nm = runtime_text_ct_internf("enum %s", (tp + 5));
+                else                 {
+                    if (strncmp(tp, "enum ", 5) == 0)                     {
+                        nm = ct_runtime_text_ct_internf("enum %s", (tp + 5));
                     }
-                    else {
+                    else                     {
                         continue;
                     }
                 }
             }
-            if ((!nm)) {
+            if ((!nm))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
             q = (int)(strlen(nm));
-            while (((q > 0) && (!(isalnum((unsigned char)(nm[(q - 1)])) || (nm[(q - 1)] == '_'))))) {
+            while (((q > 0) && (!(isalnum((unsigned char)(nm[(q - 1)])) || (nm[(q - 1)] == '_')))))             {
                 q--;
             }
-            if ((!q)) {
+            if ((!q))             {
                 continue;
             }
-            nm = runtime_text_ct_intern_len(nm, q);
-            if ((!nm)) {
+            nm = ct_runtime_text_ct_intern_len(nm, q);
+            if ((!nm))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
-            for (j = 0; j < ns; j++) {
-                if (strcmp(fwd[j], nm) == 0) {
+            for (j = 0; j < ns; j++)             {
+                if (strcmp(fwd[j], nm) == 0)                 {
                     break;
                 }
             }
-            if (((j == ns) && (ns < 64))) {
+            if (((j == ns) && (ns < 64)))             {
                 fwd[ns++] = nm;
             }
         }
     }
-    for (i = 0; i < ns; i++) {
-        for (j = (i + 1); j < ns; j++) {
-            if (strcmp(fwd[i], fwd[j]) > 0) {
+    for (i = 0; i < ns; i++)     {
+        for (j = (i + 1); j < ns; j++)         {
+            if (strcmp(fwd[i], fwd[j]) > 0)             {
                 const char * tmp = fwd[i];
                 fwd[i] = fwd[j];
                 fwd[j] = tmp;
             }
         }
     }
-    for (i = 0; i < ns; i++) {
+    for (i = 0; i < ns; i++)     {
         fprintf(f, "%s;\n", fwd[i]);
     }
-    if (ns > 0) {
+    if (ns > 0)     {
         fputs("\n", f);
     }
-    for (i = 0; i < n; i++) {
-        fr = backend_lir_lmod_spell_row(order[i]);
-        fprintf(f, "%s %s(", fr->t2, fr->t1);
-        if (fr->a == 0) {
+    for (i = 0; i < n; i++)     {
+        fr = ct_backend_lir_lmod_spell_row(order[i]);
+        fprintf(f, "%s %s(", fr->t2, ct_backend_emit_ct_export_name(fr->t1));
+        if (fr->a == 0)         {
             fputs("void", f);
         }
-        for (j = 0; j < fr->a; j++) {
-            struct backend_lir_LSpellRow * pr = abi_param_row(order[i], j);
-            if ((!pr)) {
+        for (j = 0; j < fr->a; j++)         {
+            struct backend_lir_LSpellRow * pr = ct_abi_param_row(order[i], j);
+            if ((!pr))             {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "cannot spell the ABI header");
             }
-            if (j > 0) {
+            if (j > 0)             {
                 fputs(", ", f);
             }
             fputs(pr->t1, f);
-            if (((pr->a == 2) || (pr->a == 3))) {
+            if (((pr->a == 2) || (pr->a == 3)))             {
                 fputs(" *", f);
             }
         }
         fputs(");\n", f);
     }
     fputs("\n#endif\n", f);
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot close the ABI header");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:758 */
-static int backend_emit_Emitter_backend_emit_EmitHeader_write_header(void *self, const char * outc) {
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:768 */
+static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_header(void *self, const char * outc) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
-    if (_self->no_write) {
+    if (_self->no_write)     {
         return 0;
     }
     char * path;
-    if ((_self->abi_mode && (*_self->abi_mode))) {
+    if ((_self->abi_mode && (*_self->abi_mode)))     {
         return _self->__backend_emit_emitheader_vptr->write_abi_header(_self, outc);
     }
     char * base;
@@ -1060,95 +1060,95 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_write_header(void *self,
     FILE * f;
     size_t n;
     (void)(_self);
-    path = tool_sh_ct_scratch_dup(outc);
+    path = ct_tool_sh_ct_scratch_dup(outc);
     n = strlen(path);
-    if ((((n < 3) || (path[(n - 1)] != 'c')) || (path[(n - 2)] != '.'))) {
+    if ((((n < 3) || (path[(n - 1)] != 'c')) || (path[(n - 2)] != '.')))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "output must end in .c");
     }
     path[(n - 1)] = 'h';
     name = strrchr(path, '/');
     name = (name ? (name + 1) : path);
-    base = tool_sh_ct_scratch_dup(name);
+    base = ct_tool_sh_ct_scratch_dup(name);
     n = strlen(base);
-    if (n < 3) {
+    if (n < 3)     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "output name too short");
     }
     base[(n - 2)] = 0;
-    if (_self->__backend_emit_emitheader_vptr->header_guard(_self, base, (&guard)) != 0) {
+    if (_self->__backend_emit_emitheader_vptr->header_guard(_self, base, (&guard)) != 0)     {
         return (-1);
     }
-    f = tool_sh_ct_product_open(path, "w");
-    if ((!f)) {
+    f = ct_tool_sh_ct_product_open(path, "w");
+    if ((!f))     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the header");
     }
     fprintf(f, "#ifndef %s\n", guard);
     fprintf(f, "#define %s\n\n", guard);
-{
+    {
         char banner_path[4096];
-        tool_sh_ct_comment_text(tool_sh_ct_stable_path(_self->path), banner_path, sizeof(banner_path));
+        ct_tool_sh_ct_comment_text(ct_tool_sh_ct_stable_path(_self->path), banner_path, sizeof(banner_path));
         fprintf(f, "/* Generated by ct v%s from %s (Phase 0: types only, the\n""   generated .c is self-contained).\n""   Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */\n\n", _self->version, banner_path);
     }
     fputs("#endif\n", f);
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         return _self->__backend_emit_emitops_vptr->fail(_self, "cannot write the header");
     }
     return 0;
 }
 
-const struct backend_emit_EmitHeader_vtbl backend_emit_Emitter_backend_emit_EmitHeader_vtable = {
-    .emit_proto = backend_emit_Emitter_backend_emit_EmitHeader_emit_proto,
-    .emit_vtable_fwd = backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd,
-    .emit_struct_fwd = backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd,
-    .header_guard = backend_emit_Emitter_backend_emit_EmitHeader_header_guard,
-    .emit_json_str = backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str,
-    .write_model = backend_emit_Emitter_backend_emit_EmitHeader_write_model,
-    .write_map = backend_emit_Emitter_backend_emit_EmitHeader_write_map,
-    .write_abi_header = backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header,
-    .write_header = backend_emit_Emitter_backend_emit_EmitHeader_write_header
+const struct backend_emit_EmitHeader_vtbl ct_backend_emit_Emitter_backend_emit_EmitHeader_vtable = {
+    .emit_proto = ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto,
+    .emit_vtable_fwd = ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd,
+    .emit_struct_fwd = ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd,
+    .header_guard = ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard,
+    .emit_json_str = ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str,
+    .write_model = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model,
+    .write_map = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map,
+    .write_abi_header = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header,
+    .write_header = ct_backend_emit_Emitter_backend_emit_EmitHeader_write_header
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:93 */
-int backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int si, const char * tname) {
+int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int si, const char * tname) {
     int ti;
     int mi;
-    ti = frontend_sym_sym_adt_find_trait(e->sym, tname);
-    if (ti < 0) {
+    ti = ct_frontend_sym_sym_adt_find_trait(e->sym, tname);
+    if (ti < 0)     {
         return 0;
     }
-    if (backend_emit_impl_exists_anywhere(e->arena, si, tname)) {
+    if (ct_backend_emit_impl_exists_anywhere(e->arena, si, tname))     {
         return 0;
     }
-    if (e->sym->traits[ti].nm == 0) {
+    if (e->sym->traits[ti].nm == 0)     {
         return 0;
     }
-    for (mi = 0; mi < e->sym->traits[ti].nm; mi++) {
-        if (e->sym->traits[ti].m[mi].body < 0) {
+    for (mi = 0; mi < e->sym->traits[ti].nm; mi++)     {
+        if (e->sym->traits[ti].m[mi].body < 0)         {
             return 0;
         }
     }
     return 1;
 }
 /* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:108 */
-static struct backend_lir_LSpellRow * abi_param_row(int funrow, int k) {
-    int nr = backend_lir_lmod_spell_count();
+static __attribute__((unused)) struct backend_lir_LSpellRow * ct_abi_param_row(int funrow, int k) {
+    int nr = ct_backend_lir_lmod_spell_count();
     int i;
     int got = 0;
-    for (i = 0; i < nr; i++) {
-        struct backend_lir_LSpellRow * r = backend_lir_lmod_spell_row(i);
-        if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow))) {
+    for (i = 0; i < nr; i++)     {
+        struct backend_lir_LSpellRow * r = ct_backend_lir_lmod_spell_row(i);
+        if ((((!r) || (r->kind != LSP_PARAM)) || (r->parent != funrow)))         {
             continue;
         }
-        if (got == k) {
+        if (got == k)         {
             return r;
         }
         got++;

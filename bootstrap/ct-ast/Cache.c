@@ -223,21 +223,21 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct tool_cache_CacheOps_vtbl tool_cache_Cache_tool_cache_CacheOps_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-struct tool_cache_Cache * tool_cache_cache_get(void);
-static struct tool_cache_Cache tool_cache_g_cache = { .__tool_cache_cacheops_vptr = &tool_cache_Cache_tool_cache_CacheOps_vtable };
+struct tool_cache_Cache * ct_tool_cache_cache_get(void);
+static struct tool_cache_Cache tool_cache_g_cache = { .__tool_cache_cacheops_vptr = &ct_tool_cache_Cache_tool_cache_CacheOps_vtable };
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:73 */
-static unsigned long tool_cache_Cache_tool_cache_CacheOps_digest(void *self, const char * s) {
+static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_digest(void *self, const char * s) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     unsigned long h;
     size_t i;
     (void)(_self);
     h = (unsigned long)(2166136261);
     i = 0;
-    while (s[i]) {
+    while (s[i])     {
         h = (h ^ (unsigned long)((unsigned char)(s[i])));
         h = (h * (unsigned long)(16777619));
         i++;
@@ -246,7 +246,7 @@ static unsigned long tool_cache_Cache_tool_cache_CacheOps_digest(void *self, con
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:129 */
-static int tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, char * * out, int * ocap) {
+static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, char * * out, int * ocap) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     char stamp[64];
     struct stat st;
@@ -258,39 +258,39 @@ static int tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * pat
     (void)(_self);
     (*out) = (char *)(0);
     (*ocap) = 0;
-    if (stat(path, (&st)) != 0) {
+    if (stat(path, (&st)) != 0)     {
         return (-1);
     }
     snprintf(stamp, sizeof(stamp), "%lu.%lu", (unsigned long)(st.st_mtime), (unsigned long)(st.st_size));
     cap = MAX_KEY;
     buf = (char *)(malloc((size_t)(cap)));
-    if ((!buf)) {
+    if ((!buf))     {
         return (-2);
     }
-    for (; ; ) {
-        if (runtime_checks) {
+    for (; ; )     {
+        if (runtime_checks)         {
             w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu", _self->version, line_force, diag_json, runtime_checks, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep);
         }
-        else {
+        else         {
             w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d N%s P%s S%s I%lu K%lu", _self->version, line_force, diag_json, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep);
         }
-        if (w < 0) {
+        if (w < 0)         {
             free(buf);
             return (-1);
         }
-        if (w < cap) {
+        if (w < cap)         {
             break;
         }
-        if (cap >= CAP_LIMIT) {
+        if (cap >= CAP_LIMIT)         {
             free(buf);
             return (-3);
         }
         ncap = (cap * 2);
-        if (ncap > CAP_LIMIT) {
+        if (ncap > CAP_LIMIT)         {
             ncap = CAP_LIMIT;
         }
         grown = (char *)(realloc(buf, (size_t)(ncap)));
-        if ((!grown)) {
+        if ((!grown))         {
             free(buf);
             return (-2);
         }
@@ -303,7 +303,7 @@ static int tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * pat
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:158 */
-static int tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
+static int ct_tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     const char * slash;
     const char * base;
@@ -313,17 +313,17 @@ static int tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * o
     (*kf) = (char *)(0);
     slash = strrchr(outc, '/');
     base = (slash ? (slash + 1) : outc);
-    if (slash) {
-        rc = tool_sh_ct_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
+    if (slash)     {
+        rc = ct_tool_sh_ct_text_fmt(dir, CAP_LIMIT, "%.*s/.ctcache", (int)((slash - outc)), outc);
     }
-    else {
-        rc = tool_sh_ct_text_fmt(dir, CAP_LIMIT, ".ctcache");
+    else     {
+        rc = ct_tool_sh_ct_text_fmt(dir, CAP_LIMIT, ".ctcache");
     }
-    if (rc != 0) {
+    if (rc != 0)     {
         return rc;
     }
-    rc = tool_sh_ct_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
-    if (rc != 0) {
+    rc = ct_tool_sh_ct_text_fmt(kf, CAP_LIMIT, "%s/%s.key", (*dir), base);
+    if (rc != 0)     {
         free((*dir));
         (*dir) = (char *)(0);
         return rc;
@@ -332,7 +332,7 @@ static int tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * o
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:202 */
-static int tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
+static int ct_tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     char * dir = (char *)(0);
     char * kf = (char *)(0);
@@ -346,40 +346,40 @@ static int tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * out
     size_t hl;
     int ok = 0;
     (void)(_self);
-    if (_self->__tool_cache_cacheops_vptr->paths(_self, outc, (&dir), (&kf)) != 0) {
+    if (_self->__tool_cache_cacheops_vptr->paths(_self, outc, (&dir), (&kf)) != 0)     {
         goto done;
     }
     kl = strlen(key);
     buf = (char *)(malloc((kl + 64)));
-    if ((!buf)) {
+    if ((!buf))     {
         goto done;
     }
     f = fopen(kf, "r");
-    if ((!f)) {
+    if ((!f))     {
         goto done;
     }
     n = fread(buf, 1, (kl + 63), f);
     fclose(f);
     buf[n] = 0;
-    if ((((n <= kl) || (memcmp(buf, key, kl) != 0)) || (buf[kl] != '\n'))) {
+    if ((((n <= kl) || (memcmp(buf, key, kl) != 0)) || (buf[kl] != '\n')))     {
         goto done;
     }
-    if (sscanf(((buf + kl) + 1), "%lu\n%lu", (&want_c), (&want_h)) != 2) {
+    if (sscanf(((buf + kl) + 1), "%lu\n%lu", (&want_c), (&want_h)) != 2)     {
         goto done;
     }
-    if (_self->__tool_cache_cacheops_vptr->file_digest(_self, outc) != want_c) {
+    if (_self->__tool_cache_cacheops_vptr->file_digest(_self, outc) != want_c)     {
         goto done;
     }
-    if (need_h) {
-        if (tool_sh_ct_text_dup(outc, (&hp)) != 0) {
+    if (need_h)     {
+        if (ct_tool_sh_ct_text_dup(outc, (&hp)) != 0)         {
             goto done;
         }
         hl = strlen(hp);
-        if ((((hl < 3) || (hp[(hl - 1)] != 'c')) || (hp[(hl - 2)] != '.'))) {
+        if ((((hl < 3) || (hp[(hl - 1)] != 'c')) || (hp[(hl - 2)] != '.')))         {
             goto done;
         }
         hp[(hl - 1)] = 'h';
-        if (_self->__tool_cache_cacheops_vptr->file_digest(_self, hp) != want_h) {
+        if (_self->__tool_cache_cacheops_vptr->file_digest(_self, hp) != want_h)         {
             goto done;
         }
     }
@@ -394,7 +394,7 @@ static int tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * out
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:235 */
-static void tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * outc, const char * key) {
+static void ct_tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * outc, const char * key) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     char * dir = (char *)(0);
     char * kf = (char *)(0);
@@ -404,21 +404,21 @@ static void tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * 
     size_t hl;
     FILE * f;
     (void)(_self);
-    if (_self->__tool_cache_cacheops_vptr->paths(_self, outc, (&dir), (&kf)) != 0) {
+    if (_self->__tool_cache_cacheops_vptr->paths(_self, outc, (&dir), (&kf)) != 0)     {
         return;
     }
     dc = _self->__tool_cache_cacheops_vptr->file_digest(_self, outc);
     dh = 0;
-    if (tool_sh_ct_text_dup(outc, (&hp)) == 0) {
+    if (ct_tool_sh_ct_text_dup(outc, (&hp)) == 0)     {
         hl = strlen(hp);
-        if ((((hl >= 3) && (hp[(hl - 1)] == 'c')) && (hp[(hl - 2)] == '.'))) {
+        if ((((hl >= 3) && (hp[(hl - 1)] == 'c')) && (hp[(hl - 2)] == '.')))         {
             hp[(hl - 1)] = 'h';
             dh = _self->__tool_cache_cacheops_vptr->file_digest(_self, hp);
         }
     }
     mkdir(dir, 493);
     f = fopen(kf, "w");
-    if (f) {
+    if (f)     {
         fprintf(f, "%s\n%lu\n%lu", key, dc, dh);
         fclose(f);
     }
@@ -428,7 +428,7 @@ static void tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * 
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:254 */
-static unsigned long tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self, const char * path) {
+static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self, const char * path) {
     struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
     (void)_self;
     unsigned char b[4096];
@@ -438,11 +438,11 @@ static unsigned long tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self
     FILE * f;
     h = 2166136261UL;
     f = fopen(path, "rb");
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
-    while ((n = fread(b, 1, sizeof(b), f)) > 0) {
-        for (i = 0; i < n; i++) {
+    while ((n = fread(b, 1, sizeof(b), f)) > 0)     {
+        for (i = 0; i < n; i++)         {
             h ^= (unsigned long)(b[i]);
             h = ((h * 16777619UL) & 4294967295UL);
         }
@@ -451,26 +451,26 @@ static unsigned long tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self
     return (h ? h : 1);
 }
 
-const struct tool_cache_CacheOps_vtbl tool_cache_Cache_tool_cache_CacheOps_vtable = {
-    .digest = tool_cache_Cache_tool_cache_CacheOps_digest,
-    .key = tool_cache_Cache_tool_cache_CacheOps_key,
-    .paths = tool_cache_Cache_tool_cache_CacheOps_paths,
-    .hit = tool_cache_Cache_tool_cache_CacheOps_hit,
-    .store = tool_cache_Cache_tool_cache_CacheOps_store,
-    .file_digest = tool_cache_Cache_tool_cache_CacheOps_file_digest
+const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vtable = {
+    .digest = ct_tool_cache_Cache_tool_cache_CacheOps_digest,
+    .key = ct_tool_cache_Cache_tool_cache_CacheOps_key,
+    .paths = ct_tool_cache_Cache_tool_cache_CacheOps_paths,
+    .hit = ct_tool_cache_Cache_tool_cache_CacheOps_hit,
+    .store = ct_tool_cache_Cache_tool_cache_CacheOps_store,
+    .file_digest = ct_tool_cache_Cache_tool_cache_CacheOps_file_digest
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:260 */
-struct tool_cache_Cache * tool_cache_cache_get(void) {
+struct tool_cache_Cache * ct_tool_cache_cache_get(void) {
     return (&tool_cache_g_cache);
 }

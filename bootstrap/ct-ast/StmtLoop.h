@@ -241,16 +241,16 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_StmtLoop_vtbl frontend_parse_Stmt_frontend_parse_StmtLoop_vtable;
+extern const struct frontend_parse_StmtLoop_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtLoop_vtable;
 
 struct frontend_parse_StmtLoop {
     int unused;
 };
-int frontend_parse_jump_push(struct frontend_parse_Stmt *, int, int);
-void frontend_parse_jump_pop(struct frontend_parse_Stmt *, int);
-int frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
-int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
-int frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
-int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
+int ct_frontend_parse_jump_push(struct frontend_parse_Stmt *, int, int);
+void ct_frontend_parse_jump_pop(struct frontend_parse_Stmt *, int);
+int ct_frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
+int ct_frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
+int ct_frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
+int ct_frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
 
 #endif

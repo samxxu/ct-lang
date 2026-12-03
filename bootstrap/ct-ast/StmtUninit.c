@@ -308,40 +308,40 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_StmtUninit_vtbl frontend_parse_Stmt_frontend_parse_StmtUninit_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtUninit_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:138 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return (-1);
     }
     k = _self->arena->nodes[n].kind;
-    if (k == N_VAR) {
+    if (k == N_VAR)     {
         snprintf(out, (size_t)(cap), "%s", _self->arena->nodes[n].text2);
         return 0;
     }
-    if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF))) {
+    if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
         return _self->__frontend_parse_stmtuninit_vptr->del_base(_self, _self->arena->nodes[n].a, out, cap);
     }
     return (-1);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:152 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, const char * name) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, const char * name) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
-    for (i = 0; i < _self->ndel; i++) {
-        if (strcmp(_self->del_names[i], name) == 0) {
+    for (i = 0; i < _self->ndel; i++)     {
+        if (strcmp(_self->del_names[i], name) == 0)         {
             return 1;
         }
     }
-    if (_self->ndel < 64) {
-        _self->del_names[_self->ndel] = runtime_text_ct_intern(name);
-        if ((!_self->del_names[_self->ndel])) {
+    if (_self->ndel < 64)     {
+        _self->del_names[_self->ndel] = ct_runtime_text_ct_intern(name);
+        if ((!_self->del_names[_self->ndel]))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         _self->ndel = (_self->ndel + 1);
@@ -350,7 +350,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, co
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:164 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     _self->nu = 0;
     _self->na = 0;
@@ -360,42 +360,42 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:185 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int which, const char * s) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int which, const char * s) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * * names;
     int * count;
     int i;
-    if (which == 0) {
+    if (which == 0)     {
         names = _self->u_decl;
         count = (&_self->nu);
     }
-    else {
-        if (which == 1) {
+    else     {
+        if (which == 1)         {
             names = _self->u_asg;
             count = (&_self->na);
         }
-        else {
-            if (which == 2) {
+        else         {
+            if (which == 2)             {
                 names = _self->u_rd;
                 count = (&_self->nr);
             }
-            else {
+            else             {
                 names = _self->u_addr;
                 count = (&_self->nx);
             }
         }
     }
-    if (((!s) || (!s[0]))) {
+    if (((!s) || (!s[0])))     {
         return 0;
     }
-    for (i = 0; i < (*count); i++) {
-        if (strcmp(names[i], s) == 0) {
+    for (i = 0; i < (*count); i++)     {
+        if (strcmp(names[i], s) == 0)         {
             return 0;
         }
     }
-    if ((*count) < 48) {
-        names[(*count)] = runtime_text_ct_intern(s);
-        if ((!names[(*count)])) {
+    if ((*count) < 48)     {
+        names[(*count)] = ct_runtime_text_ct_intern(s);
+        if ((!names[(*count)]))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         (*count) = ((*count) + 1);
@@ -404,142 +404,142 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int w
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:202 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *self, int n) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
-    if (_self->arena->nodes[n].kind == N_VAR) {
+    if (_self->arena->nodes[n].kind == N_VAR)     {
         _self->__frontend_parse_stmtuninit_vptr->u_add(_self, 1, _self->arena->nodes[n].text2);
         return 0;
     }
-    if (_self->arena->nodes[n].kind == N_ADDR) {
+    if (_self->arena->nodes[n].kind == N_ADDR)     {
         return _self->__frontend_parse_stmtuninit_vptr->u_mark_lvalue(_self, _self->arena->nodes[n].a);
     }
-    if (((((_self->arena->nodes[n].kind == N_MEMBER) || (_self->arena->nodes[n].kind == N_ARROW)) || (_self->arena->nodes[n].kind == N_INDEX)) || (_self->arena->nodes[n].kind == N_DEREF))) {
+    if (((((_self->arena->nodes[n].kind == N_MEMBER) || (_self->arena->nodes[n].kind == N_ARROW)) || (_self->arena->nodes[n].kind == N_INDEX)) || (_self->arena->nodes[n].kind == N_DEREF)))     {
         return _self->__frontend_parse_stmtuninit_vptr->u_mark_lvalue(_self, _self->arena->nodes[n].a);
     }
     return 0;
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:251 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int n) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = _self->arena->nodes[n].kind;
-    if (k == N_DECL) {
-        if (_self->arena->nodes[n].a < 0) {
+    if (k == N_DECL)     {
+        if (_self->arena->nodes[n].a < 0)         {
             _self->__frontend_parse_stmtuninit_vptr->u_add(_self, 0, _self->arena->nodes[n].text2);
             _self->u_dline[(_self->nu - 1)] = _self->arena->nodes[n].line;
         }
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].a);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (k == N_ASSIGN) {
+    if (k == N_ASSIGN)     {
         _self->__frontend_parse_stmtuninit_vptr->u_mark_lvalue(_self, _self->arena->nodes[n].a);
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].b);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (k == N_POST) {
+    if (k == N_POST)     {
         _self->__frontend_parse_stmtuninit_vptr->u_mark_lvalue(_self, _self->arena->nodes[n].a);
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].b);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (k == N_ADDR) {
-        if (_self->arena->nodes[_self->arena->nodes[n].a].kind == N_VAR) {
+    if (k == N_ADDR)     {
+        if (_self->arena->nodes[_self->arena->nodes[n].a].kind == N_VAR)         {
             _self->__frontend_parse_stmtuninit_vptr->u_add(_self, 3, _self->arena->nodes[_self->arena->nodes[n].a].text2);
         }
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].a);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (k == N_VAR) {
+    if (k == N_VAR)     {
         _self->__frontend_parse_stmtuninit_vptr->u_add(_self, 2, _self->arena->nodes[n].text2);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF))) {
+    if (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)))     {
         _self->__frontend_parse_stmtuninit_vptr->u_mark_lvalue(_self, _self->arena->nodes[n].a);
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].b);
         _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].c);
         return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
     }
-    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].a)) {
+    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].a))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].b)) {
+    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].b))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].c)) {
+    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].c))     {
         return 1;
     }
-    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].d)) {
+    if (_self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].d))     {
         return 1;
     }
     return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:273 */
-static int frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check(void *self, int body, int line) {
+static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check(void *self, int body, int line) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
-    if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2))) {
+    if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
         return 0;
     }
-    if (body < 0) {
+    if (body < 0)     {
         return 0;
     }
     _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, body);
-    for (i = 0; i < _self->nu; i++) {
+    for (i = 0; i < _self->nu; i++)     {
         int j;
         int seen = 0;
         int defd = 0;
-        for (j = 0; j < _self->nr; j++) {
-            if (strcmp(_self->u_rd[j], _self->u_decl[i]) == 0) {
+        for (j = 0; j < _self->nr; j++)         {
+            if (strcmp(_self->u_rd[j], _self->u_decl[i]) == 0)             {
                 seen = 1;
                 break;
             }
         }
-        if ((!seen)) {
+        if ((!seen))         {
             continue;
         }
-        for (j = 0; j < _self->na; j++) {
-            if (strcmp(_self->u_asg[j], _self->u_decl[i]) == 0) {
+        for (j = 0; j < _self->na; j++)         {
+            if (strcmp(_self->u_asg[j], _self->u_decl[i]) == 0)             {
                 defd = 1;
                 break;
             }
         }
-        for (j = 0; j < _self->nx; j++) {
-            if (strcmp(_self->u_addr[j], _self->u_decl[i]) == 0) {
+        for (j = 0; j < _self->nx; j++)         {
+            if (strcmp(_self->u_addr[j], _self->u_decl[i]) == 0)             {
                 defd = 1;
                 break;
             }
         }
-        if (defd) {
+        if (defd)         {
             continue;
         }
-        return tool_diag_ct_sem_error(line, 0, "read of uninitialized variable", _self->mem->path);
+        return ct_tool_diag_ct_sem_error(line, 0, "read of uninitialized variable", _self->mem->path);
     }
     return 0;
 }
 
-const struct frontend_parse_StmtUninit_vtbl frontend_parse_Stmt_frontend_parse_StmtUninit_vtable = {
-    .del_base = frontend_parse_Stmt_frontend_parse_StmtUninit_del_base,
-    .del_take = frontend_parse_Stmt_frontend_parse_StmtUninit_del_take,
-    .u_reset = frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset,
-    .u_add = frontend_parse_Stmt_frontend_parse_StmtUninit_u_add,
-    .u_mark_lvalue = frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue,
-    .u_scan = frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan,
-    .uninit_check = frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check
+const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_parse_StmtUninit_vtable = {
+    .del_base = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base,
+    .del_take = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take,
+    .u_reset = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset,
+    .u_add = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add,
+    .u_mark_lvalue = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue,
+    .u_scan = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan,
+    .uninit_check = ct_frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

@@ -265,9 +265,12 @@ impl EmitDecl for Emitter {
                 fputs(") {\n", self->out);
                 fputs("    (void)self;\n", self->out);
                 if (strcmp(sig->ret, "void") != 0)
-                    fprintf(self->out, "    return %s;\n", b->call);
+                    fputs("    return ", self->out);
                 else
-                    fprintf(self->out, "    %s;\n", b->call);
+                    fputs("    ", self->out);
+                emit_raw_c_text(self, b->call ? b->call : "",
+                                (int)strlen(b->call ? b->call : ""));
+                fputs(";\n", self->out);
                 fputs("}\n", self->out);
             }
             if ((*self->maps)[i].nb > 0) {
@@ -281,10 +284,14 @@ impl EmitDecl for Emitter {
                             (*self->maps)[i].trait, (*self->maps)[i].vtable);
                 for (j = 0; j < (*self->maps)[i].nb; j++) {
                     if (j > 0) fputs(",\n", self->out);
-                    fprintf(self->out, "    .%s = %s", (*self->maps)[i].b[j].method,
-                            (*self->maps)[i].b[j].direct
-                                ? (*self->maps)[i].b[j].call
-                                : (*self->maps)[i].b[j].wrapper);
+                    fprintf(self->out, "    .%s = ", (*self->maps)[i].b[j].method);
+                    if ((*self->maps)[i].b[j].direct) {
+                        const char *rc = (*self->maps)[i].b[j].call;
+                        emit_raw_c_text(self, rc ? rc : "",
+                                        (int)strlen(rc ? rc : ""));
+                    } else {
+                        fputs((*self->maps)[i].b[j].wrapper, self->out);
+                    }
                 }
                 fputs("\n};\n\n", self->out);
             }
@@ -313,8 +320,10 @@ impl EmitDecl for Emitter {
             } else {
                 const char *tname = backend::lir::lmod_plan_row_text(r);
                 if (node < 0 || node >= self->sym->nstructs) continue;
-                fprintf(self->out, "extern const struct %s_vtbl %s_%s_vtable;\n",
-                        tname, frontend::sym::sym_adt_struct_at(self->sym, node)->name, tname);
+                fprintf(self->out, "extern const struct %s_vtbl %s;\n",
+                        tname, ct_export_join(
+                            frontend::sym::sym_adt_struct_at(self->sym, node)->name,
+                            tname, "_vtable"));
             }
             any = 1;
         }
@@ -629,8 +638,9 @@ impl EmitDecl for Emitter {
                     if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0)
                         fputs("__attribute__((unused)) ", self->out);
                 }
-                fprintf(self->out, "%s_%s_%s(void *self",
-                        frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname, mslot);
+                fprintf(self->out, "%s(void *self",
+                        ct_export_join3(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                        tname, mslot));
                 k = self->arena->nodes[m].a;
                 while (k > 0) {
                     fputs(", ", self->out);
@@ -727,11 +737,13 @@ impl EmitDecl for Emitter {
                 /* a trait nothing dispatches leaves the table unreferenced; an
                    exported one is reachable from the consumer unit instead */
                 if (self->vtable_exported(si, tname))
-                    fprintf(self->out, "const struct %s_vtbl %s_%s_vtable = {\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "const struct %s_vtbl %s = {\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
                 else
-                    fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
                 u = 0;
                 for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
                     const char *vsl = ti >= 0
@@ -739,8 +751,9 @@ impl EmitDecl for Emitter {
                         : self->arena->nodes[m].text2;
                     if (!vsl) return self->fail("out of memory");
                     if (u > 0) fputs(",\n", self->out);
-                    fprintf(self->out, "    .%s = %s_%s_%s", vsl,
-                            frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname, vsl);
+                    fprintf(self->out, "    .%s = %s", vsl,
+                            ct_export_join3(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                            tname, vsl));
                     u++;
                 }
                 /* inherited defaults fill the remaining slots */
@@ -751,8 +764,9 @@ impl EmitDecl for Emitter {
                         const char *dsl = frontend::parse::ct_trait_slot_text(ti, dm);
                         if (!dsl) return self->fail("out of memory");
                         if (u > 0) fputs(",\n", self->out);
-                        fprintf(self->out, "    .%s = %s_%s_%s", dsl,
-                                frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname, dsl);
+                        fprintf(self->out, "    .%s = %s", dsl,
+                                ct_export_join3(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                tname, dsl));
                         u++;
                     }
                 fputs("\n};\n\n", self->out);
@@ -815,8 +829,8 @@ impl EmitDecl for Emitter {
                 if (!type_pub
                     || self->arena->nodes[m].d != 1)
                     fputs("static __attribute__((unused)) ", self->out);
-                fprintf(self->out, "%s %s_%s%s(", mret, tag,
-                        self->arena->nodes[m].text2, suf);
+                fprintf(self->out, "%s %s(", mret,
+                        ct_export_join(tag, self->arena->nodes[m].text2, suf));
                 if (!is_static)
                     fprintf(self->out, "struct %s *self", tag);
                 k = self->arena->nodes[m].a;
@@ -931,17 +945,20 @@ impl EmitDecl for Emitter {
                 for (dm = 0; dm < self->sym->traits[ti].nm; dm++)
                     if (emit_default_method(self, si, stype, ti, dm, n) != 0) return -1;
                 if (self->vtable_exported(si, tname))
-                    fprintf(self->out, "const struct %s_vtbl %s_%s_vtable = {\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "const struct %s_vtbl %s = {\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
                 else
-                    fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
                 for (dm = 0; dm < self->sym->traits[ti].nm; dm++) {
                     const char *asl = frontend::parse::ct_trait_slot_text(ti, dm);
                     if (!asl) return self->fail("out of memory");
                     if (dm > 0) fputs(",\n", self->out);
-                    fprintf(self->out, "    .%s = %s_%s_%s", asl,
-                            frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname, asl);
+                    fprintf(self->out, "    .%s = %s", asl,
+                            ct_export_join3(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                            tname, asl));
                 }
                 fputs("\n};\n\n", self->out);
             }
@@ -994,10 +1011,10 @@ impl EmitDecl for Emitter {
             sname = frontend::sym::sym_adt_struct_at(self->sym, si)->name;
             if (legacy)
                 fprintf(self->out,
-                        "static void __attribute__((unused)) %s_Drop_drop(void *self) {\n",
+                        "static void __attribute__((unused)) ct_%s_Drop_drop(void *self) {\n",
                         sname);
             else
-                fprintf(self->out, "void %s_Drop_drop(void *self) {\n", sname);
+                fprintf(self->out, "void ct_%s_Drop_drop(void *self) {\n", sname);
             fprintf(self->out, "    struct %s *_self = (struct %s *)self;\n", sname, sname);
             if (host_hidden) {
                 fputs("    (void)_self;\n}\n\n", self->out);
@@ -1043,7 +1060,8 @@ impl EmitDecl for Emitter {
                     if (ci < 0 || !inst_visible_in_unit(self, ci)) continue;
                     fprintf(self->out,
                             "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n",
-                            frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, base,
+                            frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
+                            ct_export_name(base),
                             frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name);
                     used = 1;
                     continue;
@@ -1056,13 +1074,13 @@ impl EmitDecl for Emitter {
                 ci = frontend::sym::sym_adt_find_struct(self->sym, base);
                 if (ci < 0 || !frontend::sym::sym_adt_struct_at(self->sym, ci)->uses_drop) continue;
                 if (stars == 1) {
-                    fprintf(self->out, "    if (_self->%s) %s_Drop_drop(_self->%s);\n",
+                    fprintf(self->out, "    if (_self->%s) ct_%s_Drop_drop(_self->%s);\n",
                             frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
                             frontend::sym::sym_adt_struct_at(self->sym, ci)->name,
                             frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name);
                     used = 1;
                 } else if (stars == 0) {
-                    fprintf(self->out, "    %s_Drop_drop(&_self->%s);\n",
+                    fprintf(self->out, "    ct_%s_Drop_drop(&_self->%s);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, ci)->name, frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name);
                     used = 1;
                 }
@@ -1441,13 +1459,16 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
                                 const char *tag, const char *alias,
                                 int is_typedef, int ind)
 {
-    int v, f;
+    int v, f, has_payload;
     struct Adt *adts;
     int nadts;
 
     adts = frontend::sym::ct_adts(&nadts);
     if (!adts || adi < 0 || adi >= nadts)
         return self->fail("the ADT row is missing");
+    has_payload = 0;
+    for (v = 0; v < adts[adi].nvariants; v++)
+        if (adts[adi].variants[v].nfields > 0) has_payload = 1;
     if (is_typedef) {
         fprintf(self->out, "typedef struct %s {\n", tag);
     } else {
@@ -1455,22 +1476,26 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     }
     self->emit_indent(ind + 1);
     fputs("int tag;\n", self->out);
-    self->emit_indent(ind + 1);
-    fputs("union {\n", self->out);
-    for (v = 0; v < adts[adi].nvariants; v++) {
-        if (adts[adi].variants[v].nfields == 0) continue;
-        self->emit_indent(ind + 2);
-        fputs("struct {\n", self->out);
-        for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-            self->emit_indent(ind + 3);
-            fprintf(self->out, "%s %s;\n", adts[adi].variants[v].fields[f].type,
-                    adts[adi].variants[v].fields[f].name);
+    /* SH-131: C99 has no empty union. An ADT whose variants all carry no
+       payload omits the union entirely; its layout is already only `tag`. */
+    if (has_payload) {
+        self->emit_indent(ind + 1);
+        fputs("union {\n", self->out);
+        for (v = 0; v < adts[adi].nvariants; v++) {
+            if (adts[adi].variants[v].nfields == 0) continue;
+            self->emit_indent(ind + 2);
+            fputs("struct {\n", self->out);
+            for (f = 0; f < adts[adi].variants[v].nfields; f++) {
+                self->emit_indent(ind + 3);
+                fprintf(self->out, "%s %s;\n", adts[adi].variants[v].fields[f].type,
+                        adts[adi].variants[v].fields[f].name);
+            }
+            self->emit_indent(ind + 2);
+            fprintf(self->out, "} %s;\n", adts[adi].variants[v].cname);
         }
-        self->emit_indent(ind + 2);
-        fprintf(self->out, "} %s;\n", adts[adi].variants[v].cname);
+        self->emit_indent(ind + 1);
+        fputs("} u;\n", self->out);
     }
-    self->emit_indent(ind + 1);
-    fputs("} u;\n", self->out);
     self->emit_indent(ind);
     fputs("}", self->out);
     if (is_typedef) fprintf(self->out, " %s", alias);
@@ -1478,28 +1503,40 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
         fprintf(self->out, " %s", self->arena->str_at(self->arena->nodes[n].attr));
     fputs(";\n", self->out);
     /* E84-5: the ABI promises exactly two facts about the layout, and both are
-       assertable without naming a platform number. */
-    fprintf(self->out,
-            "_Static_assert(offsetof(struct %s, tag) == 0, \"%s: the tag must come first\");\n",
-            tag, tag);
-    fprintf(self->out,
-            "_Static_assert(offsetof(struct %s, u) >= sizeof(int), \"%s: the payload union must follow the tag\");\n",
-            tag, tag);
-    fprintf(self->out,
-            "_Static_assert(offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int), \"%s: the tag must end before the payload union\");\n",
-            tag, tag, tag);
-    fprintf(self->out,
-            "_Static_assert(sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u), \"%s: the payload must fit\");\n",
-            tag, tag, tag, tag);
+       assertable without naming a platform number. SH-131: the C99 negative
+       array bound replaces `_Static_assert`; the translation unit still fails
+       to compile when the layout drifts. */
+    {
+        static int sassert_n = 0;
+        fprintf(self->out,
+                "typedef char __ct_sassert%d[(offsetof(struct %s, tag) == 0) ? 1 : -1] __attribute__((unused));"
+                " /* %s: the tag must come first */\n",
+                sassert_n++, tag, tag);
+        if (has_payload) {
+            fprintf(self->out,
+                    "typedef char __ct_sassert%d[(offsetof(struct %s, u) >= sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    " /* %s: the payload union must follow the tag */\n",
+                    sassert_n++, tag, tag);
+            fprintf(self->out,
+                    "typedef char __ct_sassert%d[(offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    " /* %s: the tag must end before the payload union */\n",
+                    sassert_n++, tag, tag, tag);
+            fprintf(self->out,
+                    "typedef char __ct_sassert%d[(sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"
+                    " /* %s: the payload must fit */\n",
+                    sassert_n++, tag, tag, tag, tag);
+        }
+    }
     /* LANG-29 S2 / B3: the owning-value protocol is declared with the layout so
        the element glue and every copy site see it before its definition. A pub
        ADT publishes it from the header; a private one keeps it static. */
     if (adt_owns(self, adi, 0)) {
         int link = adts[adi].is_pub && !backend::lir::lmod_plan_shell_header() ? 0 : 1;
         fputs(link ? "static " : "", self->out);
-        fprintf(self->out, "struct %s %s_retain(struct %s *);\n", tag, tag, tag);
+        fprintf(self->out, "struct %s %s_retain(struct %s *);\n", tag,
+                ct_export_name(tag), tag);
         fputs(link ? "static " : "", self->out);
-        fprintf(self->out, "void %s_release(struct %s *);\n", tag, tag);
+        fprintf(self->out, "void %s_release(struct %s *);\n", ct_export_name(tag), tag);
     }
     return 0;
 }
@@ -1544,7 +1581,7 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
                     c->ret, ci);
             for (k = 0; k < c->nparams; k++)
                 fprintf(self->out, ", %s %s", c->ptype[k], c->pname[k]);
-            fputs(")\n{\n", self->out);
+            fputs(") {\n", self->out);
             if (c->ncap > 0)
                 fprintf(self->out, "    struct __ct_cl_env_%d *__ct_cl_e = self;\n", ci);
             else
@@ -1610,8 +1647,9 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
         const char *dslot = frontend::parse::ct_trait_slot_text(ti, mi);
         if (!dslot) return e->fail("out of memory");
         fprintf(e->out, "static %s ", sig->ret);
-        fprintf(e->out, "%s_%s_%s(void *self",
-                frontend::sym::sym_adt_struct_at(e->sym, si)->name, e->sym->traits[ti].name, dslot);
+        fprintf(e->out, "%s(void *self",
+                ct_export_join3(frontend::sym::sym_adt_struct_at(e->sym, si)->name,
+                                e->sym->traits[ti].name, dslot));
     }
     ai = 0;
     for (p = sig->pnode; p >= 0; p = e->arena->nodes[p].next) {
@@ -2076,9 +2114,9 @@ static int emit_inherent_proto_one(struct Emitter *self, int n)
         is_static = self->arena->nodes[m].c;
         suf = emit_overload_suffix(self, n, m);
         if (!suf) return self->fail("out of memory");
-        fprintf(self->out, "%s %s_%s%s(",
+        fprintf(self->out, "%s %s(",
                 self->arena->nodes[m].text[0] ? self->arena->nodes[m].text : "void",
-                tagp, self->arena->nodes[m].text2, suf);
+                ct_export_join(tagp, self->arena->nodes[m].text2, suf));
         if (!is_static) fprintf(self->out, "struct %s *", tagp);
         for (k = self->arena->nodes[m].a; k > 0; k = self->arena->nodes[k].next) {
             if (!is_static || k != self->arena->nodes[m].a) fputs(", ", self->out);

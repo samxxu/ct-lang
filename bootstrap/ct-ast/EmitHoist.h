@@ -242,12 +242,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct backend_emit_EmitHoist_vtbl backend_emit_Emitter_backend_emit_EmitHoist_vtable;
+extern const struct backend_emit_EmitHoist_vtbl ct_backend_emit_Emitter_backend_emit_EmitHoist_vtable;
 
 struct backend_emit_EmitHoist {
     int unused;
 };
-int backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
-int backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
+int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
+int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
 
 #endif

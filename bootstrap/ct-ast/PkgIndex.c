@@ -225,33 +225,33 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
-void tool_pkg_index_json_str(const char *);
-void tool_pkg_index_json_err_list(const char *, int);
-int tool_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
-int tool_pkg_index_name_ok(const char *);
-int tool_pkg_index_version_ok(const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_tool_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
+void ct_tool_pkg_index_json_str(const char *);
+void ct_tool_pkg_index_json_err_list(const char *, int);
+int ct_tool_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
+int ct_tool_pkg_index_name_ok(const char *);
+int ct_tool_pkg_index_version_ok(const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:35 */
-int tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
+int ct_tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
     char * p;
     int nc;
-    if ((*nerr) >= (*cerr)) {
+    if ((*nerr) >= (*cerr))     {
         nc = ((*cerr) ? ((*cerr) * 2) : 16);
         p = (char *)(realloc((*errs), ((size_t)(nc) * (size_t)(INDEX_ERR_STRIDE))));
-        if (p == NULL) {
+        if (p == NULL)         {
             return (-1);
         }
         (*errs) = p;
@@ -265,32 +265,32 @@ int tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, cons
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:56 */
-void tool_pkg_index_json_str(const char * s) {
+void ct_tool_pkg_index_json_str(const char * s) {
     const unsigned char * p = (const unsigned char *)(s);
     putchar('"');
-    while ((*p)) {
+    while ((*p))     {
         unsigned char c = (*p++);
-        if (((c == '"') || (c == '\\'))) {
+        if (((c == '"') || (c == '\\')))         {
             putchar('\\');
             putchar((int)(c));
         }
-        else {
-            if (c == '\n') {
+        else         {
+            if (c == '\n')             {
                 printf("\\n");
             }
-            else {
-                if (c == '\r') {
+            else             {
+                if (c == '\r')                 {
                     printf("\\r");
                 }
-                else {
-                    if (c == '\t') {
+                else                 {
+                    if (c == '\t')                     {
                         printf("\\t");
                     }
-                    else {
-                        if (c < 32) {
+                    else                     {
+                        if (c < 32)                         {
                             printf("\\u%04x", (int)(c));
                         }
-                        else {
+                        else                         {
                             putchar((int)(c));
                         }
                     }
@@ -301,49 +301,49 @@ void tool_pkg_index_json_str(const char * s) {
     putchar('"');
 }
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:82 */
-void tool_pkg_index_json_err_list(const char * errs, int nerr) {
+void ct_tool_pkg_index_json_err_list(const char * errs, int nerr) {
     int i;
-    for (i = 0; i < nerr; i++) {
+    for (i = 0; i < nerr; i++)     {
         const char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
         int eline;
         memcpy((&eline), rec, sizeof(eline));
-        if (i) {
+        if (i)         {
             putchar(',');
         }
         printf("{\"line\":%d,\"kind\":", eline);
-        tool_pkg_index_json_str((rec + INDEX_ERR_KIND_OFF));
+        ct_tool_pkg_index_json_str((rec + INDEX_ERR_KIND_OFF));
         printf(",\"message\":");
-        tool_pkg_index_json_str((rec + INDEX_ERR_MSG_OFF));
+        ct_tool_pkg_index_json_str((rec + INDEX_ERR_MSG_OFF));
         putchar('}');
     }
 }
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:102 */
-int tool_pkg_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
-    if (json) {
+int ct_tool_pkg_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
+    if (json)     {
         printf("{\"index\":");
-        tool_pkg_index_json_str(path);
+        ct_tool_pkg_index_json_str(path);
         printf(",\"ok\":false,\"rows\":0,\"valid\":0,\"invalid\":1,""\"errors\":[{\"line\":0,\"kind\":");
-        tool_pkg_index_json_str(kind);
+        ct_tool_pkg_index_json_str(kind);
         printf(",\"message\":");
-        tool_pkg_index_json_str(msg);
+        ct_tool_pkg_index_json_str(msg);
         printf("}]}\n");
     }
-    else {
+    else     {
         fprintf(stderr, "%s: %s\n", prog, msg);
     }
     return 2;
 }
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:120 */
-int tool_pkg_index_name_ok(const char * s) {
+int ct_tool_pkg_index_name_ok(const char * s) {
     const char * p;
-    if ((!s[0])) {
+    if ((!s[0]))     {
         return 0;
     }
-    if ((!(((s[0] >= 'a') && (s[0] <= 'z')) || ((s[0] >= '0') && (s[0] <= '9'))))) {
+    if ((!(((s[0] >= 'a') && (s[0] <= 'z')) || ((s[0] >= '0') && (s[0] <= '9')))))     {
         return 0;
     }
-    for (p = (s + 1); (*p); p++) {
-        if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '-'))) {
+    for (p = (s + 1); (*p); p++)     {
+        if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '-')))         {
             continue;
         }
         return 0;
@@ -351,24 +351,24 @@ int tool_pkg_index_name_ok(const char * s) {
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:136 */
-int tool_pkg_index_version_ok(const char * s) {
+int ct_tool_pkg_index_version_ok(const char * s) {
     const char * p;
     int parts;
     int digits;
     p = s;
     parts = 0;
     digits = 0;
-    while ((*p)) {
-        if ((((*p) >= '0') && ((*p) <= '9'))) {
+    while ((*p))     {
+        if ((((*p) >= '0') && ((*p) <= '9')))         {
             digits++;
-            if (digits > 9) {
+            if (digits > 9)             {
                 return 0;
             }
             p++;
             continue;
         }
-        if ((*p) == '.') {
-            if (((digits == 0) || (parts >= 2))) {
+        if ((*p) == '.')         {
+            if (((digits == 0) || (parts >= 2)))             {
                 return 0;
             }
             parts++;

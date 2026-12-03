@@ -221,43 +221,43 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-const char * runtime_text_ct_intern(const char *);
-const char * runtime_text_ct_intern_len(const char *, int);
-const char * runtime_text_ct_intern_join(const char *, const char *);
-const char * runtime_text_ct_internf(const char *, ...);
-void runtime_text_ct_intern_reset(void);
-static unsigned long ct_intern_hash(const char *, int);
-static struct Result_int_int ct_intern_grow(void);
-static struct Result_char_p_int ct_intern_put(const char *, int);
+const char * ct_runtime_text_ct_intern(const char *);
+const char * ct_runtime_text_ct_intern_len(const char *, int);
+const char * ct_runtime_text_ct_intern_join(const char *, const char *);
+const char * ct_runtime_text_ct_internf(const char *, ...);
+void ct_runtime_text_ct_intern_reset(void);
+static __attribute__((unused)) unsigned long ct_intern_hash(const char *, int);
+static __attribute__((unused)) struct Result_int_int ct_intern_grow(void);
+static __attribute__((unused)) struct Result_char_p_int ct_intern_put(const char *, int);
 static char * * runtime_text_g_iset;
 static int * runtime_text_g_ilen;
 static int runtime_text_g_icap;
 static int runtime_text_g_icount;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:76 */
-static unsigned long ct_intern_hash(const char * s, int len) {
+static __attribute__((unused)) unsigned long ct_intern_hash(const char * s, int len) {
     unsigned long h = 2166136261UL;
     int i;
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i++)     {
         h = ((h ^ (unsigned long)((unsigned char)(s[i]))) & 4294967295UL);
         h = ((h * 16777619UL) & 4294967295UL);
     }
     return h;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:93 */
-static struct Result_int_int ct_intern_grow(void) {
+static __attribute__((unused)) struct Result_int_int ct_intern_grow(void) {
     int ncap;
     int i;
     char * * nset = 0;
@@ -265,26 +265,24 @@ static struct Result_int_int ct_intern_grow(void) {
     ncap = ((runtime_text_g_icap > 0) ? (runtime_text_g_icap * 2) : 64);
     nset = (char * *)(calloc((size_t)(ncap), sizeof((*nset))));
     nlen = (int *)(calloc((size_t)(ncap), sizeof((*nlen))));
-    if (((!nset) || (!nlen))) {
-{
-            struct Result_int_int __ct_ret7 = (struct Result_int_int){ 0, 0, -1 };
-            __ct_ret7 = Result_int_int_retain(&__ct_ret7);
-{
-                free(nset);
-                free(nlen);
-            }
-            return __ct_ret7;
+    if (((!nset) || (!nlen)))     {
+        struct Result_int_int __ct_retval7 = (struct Result_int_int){ 0, 0, -1 };
+        __ct_retval7 = ct_Result_int_int_retain(&__ct_retval7);
+        {
+            free(nset);
+            free(nlen);
         }
+        return __ct_retval7;
     }
-    for (i = 0; i < runtime_text_g_icap; i++) {
+    for (i = 0; i < runtime_text_g_icap; i++)     {
         unsigned long h;
         int idx;
-        if ((!runtime_text_g_iset[i])) {
+        if ((!runtime_text_g_iset[i]))         {
             continue;
         }
         h = ct_intern_hash(runtime_text_g_iset[i], runtime_text_g_ilen[i]);
         idx = (int)((h & (unsigned long)((ncap - 1))));
-        while (nset[idx]) {
+        while (nset[idx])         {
             idx = ((idx + 1) & (ncap - 1));
         }
         nset[idx] = runtime_text_g_iset[i];
@@ -295,180 +293,160 @@ static struct Result_int_int ct_intern_grow(void) {
     runtime_text_g_iset = nset;
     runtime_text_g_ilen = nlen;
     runtime_text_g_icap = ncap;
-{
-        struct Result_int_int __ct_ret9 = (struct Result_int_int){ 1, ncap, 0 };
-        __ct_ret9 = Result_int_int_retain(&__ct_ret9);
-        return __ct_ret9;
-    }
+    struct Result_int_int __ct_retval9 = (struct Result_int_int){ 1, ncap, 0 };
+    __ct_retval9 = ct_Result_int_int_retain(&__ct_retval9);
+    return __ct_retval9;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:132 */
-static struct Result_char_p_int ct_intern_put(const char * s, int len) {
+static __attribute__((unused)) struct Result_char_p_int ct_intern_put(const char * s, int len) {
     unsigned long h;
     int idx;
     int cap;
     char * buf;
-    if ((((!s) || (len < 0)) || (len > TEXT_LIMIT))) {
-{
-            struct Result_char_p_int __ct_sret10 = (struct Result_char_p_int){ 0, 0, -1 };
-            __ct_sret10 = Result_char_p_int_retain(&__ct_sret10);
-            return __ct_sret10;
-        }
+    if ((((!s) || (len < 0)) || (len > TEXT_LIMIT)))     {
+        struct Result_char_p_int __ct_retval10 = (struct Result_char_p_int){ 0, 0, -1 };
+        __ct_retval10 = ct_Result_char_p_int_retain(&__ct_retval10);
+        return __ct_retval10;
     }
     h = ct_intern_hash(s, len);
-    if (runtime_text_g_icap > 0) {
+    if (runtime_text_g_icap > 0)     {
         idx = (int)((h & (unsigned long)((runtime_text_g_icap - 1))));
-        while (runtime_text_g_iset[idx]) {
-            if (((runtime_text_g_ilen[idx] == len) && (memcmp(runtime_text_g_iset[idx], s, (size_t)(len)) == 0))) {
+        while (runtime_text_g_iset[idx])         {
+            if (((runtime_text_g_ilen[idx] == len) && (memcmp(runtime_text_g_iset[idx], s, (size_t)(len)) == 0)))             {
                 buf = runtime_text_g_iset[idx];
-{
-                    struct Result_char_p_int __ct_sret11 = (struct Result_char_p_int){ 1, buf, 0 };
-                    __ct_sret11 = Result_char_p_int_retain(&__ct_sret11);
-                    return __ct_sret11;
-                }
+                struct Result_char_p_int __ct_retval11 = (struct Result_char_p_int){ 1, buf, 0 };
+                __ct_retval11 = ct_Result_char_p_int_retain(&__ct_retval11);
+                return __ct_retval11;
             }
             idx = ((idx + 1) & (runtime_text_g_icap - 1));
         }
     }
-    if (((runtime_text_g_icap == 0) || (((runtime_text_g_icount + 1) * 10) > (runtime_text_g_icap * 7)))) {
+    if (((runtime_text_g_icap == 0) || (((runtime_text_g_icount + 1) * 10) > (runtime_text_g_icap * 7))))     {
         cap = ({ struct Result_int_int __ct_q12 = ct_intern_grow();
 if (!__ct_q12.ok) {
     int __ct_e12 = __ct_q12.err;
     __ct_q12 = (struct Result_int_int){0};
-    return Result_char_p_int_err(__ct_e12);
+    return ct_Result_char_p_int_err(__ct_e12);
 }
     int __ct_v12 = __ct_q12.value;
     __ct_q12 = (struct Result_int_int){0};
     __ct_v12;
 });
     }
-    else {
+    else     {
         cap = runtime_text_g_icap;
     }
     idx = (int)((h & (unsigned long)((cap - 1))));
-    while (runtime_text_g_iset[idx]) {
+    while (runtime_text_g_iset[idx])     {
         idx = ((idx + 1) & (cap - 1));
     }
     buf = (char *)(malloc(((size_t)(len) + 1)));
-    if ((!buf)) {
-{
-            struct Result_char_p_int __ct_sret13 = (struct Result_char_p_int){ 0, 0, -1 };
-            __ct_sret13 = Result_char_p_int_retain(&__ct_sret13);
-            return __ct_sret13;
-        }
+    if ((!buf))     {
+        struct Result_char_p_int __ct_retval13 = (struct Result_char_p_int){ 0, 0, -1 };
+        __ct_retval13 = ct_Result_char_p_int_retain(&__ct_retval13);
+        return __ct_retval13;
     }
-    if (len > 0) {
+    if (len > 0)     {
         memcpy(buf, s, (size_t)(len));
     }
     buf[len] = 0;
     runtime_text_g_iset[idx] = buf;
     runtime_text_g_ilen[idx] = len;
     runtime_text_g_icount++;
-{
-        struct Result_char_p_int __ct_sret14 = (struct Result_char_p_int){ 1, buf, 0 };
-        __ct_sret14 = Result_char_p_int_retain(&__ct_sret14);
-        return __ct_sret14;
-    }
+    struct Result_char_p_int __ct_retval14 = (struct Result_char_p_int){ 1, buf, 0 };
+    __ct_retval14 = ct_Result_char_p_int_retain(&__ct_retval14);
+    return __ct_retval14;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:172 */
-const char * runtime_text_ct_intern(const char * s) {
+const char * ct_runtime_text_ct_intern(const char * s) {
     struct Result_char_p_int r = { 0 };
-    if ((!s)) {
-{
-            const char * __ct_sret15 = (const char *)(0);
-            Result_char_p_int_release(&r);
-            return __ct_sret15;
-        }
+    if ((!s))     {
+        const char * __ct_retval15 = (const char *)(0);
+        ct_Result_char_p_int_release(&r);
+        return __ct_retval15;
     }
     r = ct_intern_put(s, (int)(strlen(s)));
-    if ((!r.ok)) {
-{
-            const char * __ct_sret16 = (const char *)(0);
-            return __ct_sret16;
-        }
+    if ((!r.ok))     {
+        const char * __ct_retval16 = (const char *)(0);
+        return __ct_retval16;
     }
-{
-        const char * __ct_sret17 = r.value;
-        return __ct_sret17;
-    }
+    const char * __ct_retval17 = r.value;
+    return __ct_retval17;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:181 */
-const char * runtime_text_ct_intern_len(const char * s, int len) {
+const char * ct_runtime_text_ct_intern_len(const char * s, int len) {
     struct Result_char_p_int r = { 0 };
     r = ct_intern_put(s, len);
-    if ((!r.ok)) {
-{
-            const char * __ct_sret18 = (const char *)(0);
-            return __ct_sret18;
-        }
+    if ((!r.ok))     {
+        const char * __ct_retval18 = (const char *)(0);
+        return __ct_retval18;
     }
-{
-        const char * __ct_sret19 = r.value;
-        return __ct_sret19;
-    }
+    const char * __ct_retval19 = r.value;
+    return __ct_retval19;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:189 */
-const char * runtime_text_ct_intern_join(const char * a, const char * b) {
+const char * ct_runtime_text_ct_intern_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
     char * buf;
     const char * v;
-    if ((!a)) {
+    if ((!a))     {
         a = "";
     }
-    if ((!b)) {
+    if ((!b))     {
         b = "";
     }
     la = strlen(a);
     lb = strlen(b);
-    if ((la + lb) > (size_t)(TEXT_LIMIT)) {
+    if ((la + lb) > (size_t)(TEXT_LIMIT))     {
         return (const char *)(0);
     }
     buf = (char *)(malloc(((la + lb) + 1)));
-    if ((!buf)) {
+    if ((!buf))     {
         return (const char *)(0);
     }
-    if (la > 0) {
+    if (la > 0)     {
         memcpy(buf, a, la);
     }
-    if (lb > 0) {
+    if (lb > 0)     {
         memcpy((buf + la), b, lb);
     }
     buf[(la + lb)] = 0;
-    v = runtime_text_ct_intern_len(buf, (int)((la + lb)));
+    v = ct_runtime_text_ct_intern_len(buf, (int)((la + lb)));
     free(buf);
     return v;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:210 */
-const char * runtime_text_ct_internf(const char * fmt, ...) {
+const char * ct_runtime_text_ct_internf(const char * fmt, ...) {
     va_list ap;
     int n;
     char * buf;
     const char * v;
-    if ((!fmt)) {
+    if ((!fmt))     {
         return (const char *)(0);
     }
     va_start(ap, fmt);
     n = vsnprintf(0, 0, fmt, ap);
     va_end(ap);
-    if (((n < 0) || (n > TEXT_LIMIT))) {
+    if (((n < 0) || (n > TEXT_LIMIT)))     {
         return (const char *)(0);
     }
     buf = (char *)(malloc(((size_t)(n) + 1)));
-    if ((!buf)) {
+    if ((!buf))     {
         return (const char *)(0);
     }
     va_start(ap, fmt);
     vsnprintf(buf, ((size_t)(n) + 1), fmt, ap);
     va_end(ap);
-    v = runtime_text_ct_intern_len(buf, n);
+    v = ct_runtime_text_ct_intern_len(buf, n);
     free(buf);
     return v;
 }
 /* selfhost/ct-ast/runtime/text/Intern.h.ct:232 */
-void runtime_text_ct_intern_reset(void) {
+void ct_runtime_text_ct_intern_reset(void) {
     int i;
-    if (runtime_text_g_iset) {
-        for (i = 0; i < runtime_text_g_icap; i++) {
+    if (runtime_text_g_iset)     {
+        for (i = 0; i < runtime_text_g_icap; i++)         {
             free(runtime_text_g_iset[i]);
         }
     }

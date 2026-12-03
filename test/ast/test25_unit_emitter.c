@@ -6,7 +6,7 @@
  * are the pool-text helpers the static-map path uses (SH-94 S1 moved them to
  * EmitterMapText; S1a-0 C2p-8 removed their fixed 160-byte output rows);
  * v1-PH-2 S8 tail moved `em_expr_num` to `EmitExpr.h.ct`; it is now a `pub`
- * free function (`backend_emit_em_expr_num` in the emitted C), so the harness
+ * free function (`ct_backend_emit_em_expr_num` in the emitted C), so the harness
  * calls the exported symbol and links `EmitExpr.o` instead of including it.
  * `Emitter.c` is still included for `backend_emit_g_emit` (the L0 test/unit
  * recipe). The harness only touches the two fields each helper reads
@@ -70,7 +70,7 @@ int main(void)
     /* ---- em_expr_num: value followed by the normalised suffix ---- */
     nodes[0].num = 42;
     nodes[0].text = "UL";
-    if (backend_emit_em_expr_num(&em, 0, 0) != 0) {
+    if (ct_backend_emit_em_expr_num(&em, 0, 0) != 0) {
         printf("  FAIL em_expr_num returned non-zero\n");
         g_failed++;
     } else {
@@ -82,14 +82,14 @@ int main(void)
 
     /* ---- map_clean_type: drop the array dimensions and trailing blanks ---- */
     /* S1a-0 C2p-8: the helper answers a pool text instead of filling a row. */
-    eq_str("map_clean_type array", backend_emit_map_clean_type_text("char a[32]"), "char a");
-    eq_str("map_clean_type trailing blanks", backend_emit_map_clean_type_text("int  [3]"), "int");
-    eq_str("map_clean_type plain", backend_emit_map_clean_type_text("struct Point"), "struct Point");
+    eq_str("map_clean_type array", ct_backend_emit_map_clean_type_text("char a[32]"), "char a");
+    eq_str("map_clean_type trailing blanks", ct_backend_emit_map_clean_type_text("int  [3]"), "int");
+    eq_str("map_clean_type plain", ct_backend_emit_map_clean_type_text("struct Point"), "struct Point");
 
     /* ---- map_recipe_callee: the leading identifier of a recipe ---- */
-    eq_str("map_recipe_callee leading space", backend_emit_map_recipe_callee_text("  atoi(s)"), "atoi");
-    eq_str("map_recipe_callee underscores", backend_emit_map_recipe_callee_text("snprintf(dst, n)"), "snprintf");
-    eq_str("map_recipe_callee non-identifier", backend_emit_map_recipe_callee_text("(nan)"), "");
+    eq_str("map_recipe_callee leading space", ct_backend_emit_map_recipe_callee_text("  atoi(s)"), "atoi");
+    eq_str("map_recipe_callee underscores", ct_backend_emit_map_recipe_callee_text("snprintf(dst, n)"), "snprintf");
+    eq_str("map_recipe_callee non-identifier", ct_backend_emit_map_recipe_callee_text("(nan)"), "");
 
     fclose(em.out);
     printf("unit-emitter: %d checks, %d failed\n", g_checks, g_failed);

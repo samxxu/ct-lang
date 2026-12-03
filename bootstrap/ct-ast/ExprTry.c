@@ -304,12 +304,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprTry_vtbl frontend_parse_Expr_frontend_parse_ExprTry_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:172 */
-static int frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int sp;
     int sbol;
@@ -342,12 +342,12 @@ static int frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self)
     ssuf_len = _self->lex->toksuffix.len;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     r = 1;
-    if ((((_self->lex->tok == T_ID) || (_self->lex->tok == T_NUM)) || (_self->lex->tok == T_STR))) {
+    if ((((_self->lex->tok == T_ID) || (_self->lex->tok == T_NUM)) || (_self->lex->tok == T_STR)))     {
         r = 0;
     }
-    else {
-        if (_self->lex->tok == T_PUNCT) {
-            if ((((((((((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "-")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "!")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "~")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "*")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "++")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "--")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "||"))) {
+    else     {
+        if (_self->lex->tok == T_PUNCT)         {
+            if ((((((((((_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "(") || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "-")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "!")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "~")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "*")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "++")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "--")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "&&")) || _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "||")))             {
                 r = 0;
             }
         }
@@ -370,7 +370,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self)
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:210 */
-static const char * frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(void *self, const char * ctype) {
+static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * buf;
     size_t n;
@@ -378,120 +378,120 @@ static const char * frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(v
     int ninst;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
-    if (((!ctype) || (!ctype[0]))) {
+    if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
     n = strlen(ctype);
-    while (((n > 0) && ((ctype[(n - 1)] == ' ') || (ctype[(n - 1)] == '*')))) {
-        if (ctype[(n - 1)] == '*') {
+    while (((n > 0) && ((ctype[(n - 1)] == ' ') || (ctype[(n - 1)] == '*'))))     {
+        if (ctype[(n - 1)] == '*')         {
             return (const char *)(0);
         }
         n--;
     }
-    if (n == 0) {
+    if (n == 0)     {
         return (const char *)(0);
     }
     buf = ctype;
-    if (strncmp(buf, "struct ", 7) == 0) {
+    if (strncmp(buf, "struct ", 7) == 0)     {
         buf += 7;
         n -= 7;
     }
-    else {
-        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0))) {
+    else     {
+        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
             return (const char *)(0);
         }
     }
-    buf = runtime_text_ct_intern_len(buf, (int)(n));
-    if ((!buf)) {
+    buf = ct_runtime_text_ct_intern_len(buf, (int)(n));
+    if ((!buf))     {
         return (const char *)(0);
     }
-    inst = frontend_sym_ct_inst_find(buf);
-    if (inst < 0) {
+    inst = ct_frontend_sym_ct_inst_find(buf);
+    if (inst < 0)     {
         return (const char *)(0);
     }
-    ins = frontend_sym_ct_insts((&ninst));
-    if (((!ins) || (inst >= ninst))) {
+    ins = ct_frontend_sym_ct_insts((&ninst));
+    if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2))) {
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi))) {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
     return buf;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:219 */
-static int frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * t = _self->__frontend_parse_exprtry_vptr->result_tag_text(_self, ctype);
-    if ((!t)) {
+    if ((!t))     {
         return 0;
     }
-    if (snprintf(tag, (size_t)(cap), "%s", t) >= cap) {
+    if (snprintf(tag, (size_t)(cap), "%s", t) >= cap)     {
         return 0;
     }
     return 1;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:237 */
-static const char * frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
+static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int ninst;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
-    if (err) {
+    if (err)     {
         (*err) = "";
     }
-    ins = frontend_sym_ct_insts((&ninst));
-    if ((((!ins) || (inst < 0)) || (inst >= ninst))) {
+    ins = ct_frontend_sym_ct_insts((&ninst));
+    if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return (const char *)(0);
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2))) {
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi))) {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
-    if (err) {
+    if (err)     {
         (*err) = ins[inst].carg[1];
     }
     return ins[inst].ctype[0];
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:247 */
-static int frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * v;
     const char * e;
     v = _self->__frontend_parse_exprtry_vptr->result_cols_text(_self, inst, (&e));
-    if ((!v)) {
+    if ((!v))     {
         return 0;
     }
-    if (snprintf(val, (size_t)(vcap), "%s", v) >= vcap) {
+    if (snprintf(val, (size_t)(vcap), "%s", v) >= vcap)     {
         return 0;
     }
-    if (snprintf(err, (size_t)(ecap), "%s", e) >= ecap) {
+    if (snprintf(err, (size_t)(ecap), "%s", e) >= ecap)     {
         return 0;
     }
     return 1;
 }
 
-const struct frontend_parse_ExprTry_vtbl frontend_parse_Expr_frontend_parse_ExprTry_vtable = {
-    .q_suffix_ahead = frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead,
-    .result_tag_text = frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text,
-    .result_tag = frontend_parse_Expr_frontend_parse_ExprTry_result_tag,
-    .result_cols_text = frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text,
-    .result_cols = frontend_parse_Expr_frontend_parse_ExprTry_result_cols
+const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable = {
+    .q_suffix_ahead = ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead,
+    .result_tag_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text,
+    .result_tag = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag,
+    .result_cols_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text,
+    .result_cols = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

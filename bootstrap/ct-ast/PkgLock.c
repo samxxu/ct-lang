@@ -230,50 +230,50 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
-int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
-int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
-int tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
-int tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
-int tool_pkg_pkg_lock_keep(char *, size_t);
-int tool_pkg_pkg_update(const char *);
-int tool_pkg_pkg_update_v2(const char *);
-int tool_pkg_pkg_verify(const char *, int);
-int tool_pkg_pkg_verify_strict(void);
-int tool_pkg_manifest_strict_default(void);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
+int ct_tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
+int ct_tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
+int ct_tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
+int ct_tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
+int ct_tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
+int ct_tool_pkg_pkg_lock_keep(char *, size_t);
+int ct_tool_pkg_pkg_update(const char *);
+int ct_tool_pkg_pkg_update_v2(const char *);
+int ct_tool_pkg_pkg_verify(const char *, int);
+int ct_tool_pkg_pkg_verify_strict(void);
+int ct_tool_pkg_manifest_strict_default(void);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:70 */
-int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {
+int ct_tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {
     int cap;
     char * grown;
-    if (need <= self->lockcap) {
+    if (need <= self->lockcap)     {
         return 0;
     }
     cap = ((self->lockcap > 0) ? self->lockcap : MAX_LOCK);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return (-1);
     }
     grown = (char *)(realloc(self->lock, (size_t)(cap)));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     self->lock = grown;
@@ -281,24 +281,24 @@ int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:86 */
-int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * * rows, int * cap, int need) {
+int ct_tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * * rows, int * cap, int need) {
     int c;
     struct tool_pkg_LockRow * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     c = (((*cap) > 0) ? (*cap) : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT))) {
+    while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
-    if (c > CAP_LIMIT) {
+    if (c > CAP_LIMIT)     {
         c = CAP_LIMIT;
     }
-    if (need > c) {
+    if (need > c)     {
         return (-1);
     }
     grown = (struct tool_pkg_LockRow *)(realloc((*rows), ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + (*cap)), 0, ((size_t)((c - (*cap))) * sizeof((*grown))));
@@ -307,24 +307,24 @@ int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * * rows, int * cap, in
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:102 */
-int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int * cap, int need) {
+int ct_tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int * cap, int need) {
     int c;
     struct tool_pkg_LockParsedRow * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     c = (((*cap) > 0) ? (*cap) : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT))) {
+    while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
-    if (c > CAP_LIMIT) {
+    if (c > CAP_LIMIT)     {
         c = CAP_LIMIT;
     }
-    if (need > c) {
+    if (need > c)     {
         return (-1);
     }
     grown = (struct tool_pkg_LockParsedRow *)(realloc((*rows), ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + (*cap)), 0, ((size_t)((c - (*cap))) * sizeof((*grown))));
@@ -333,24 +333,24 @@ int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int *
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:118 */
-int tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
+int ct_tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     int c;
     char * * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     c = (((*cap) > 0) ? (*cap) : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT))) {
+    while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
-    if (c > CAP_LIMIT) {
+    if (c > CAP_LIMIT)     {
         c = CAP_LIMIT;
     }
-    if (need > c) {
+    if (need > c)     {
         return (-1);
     }
     grown = (char * *)(realloc((*rows), ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + (*cap)), 0, ((size_t)((c - (*cap))) * sizeof((*grown))));
@@ -359,24 +359,24 @@ int tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:134 */
-int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
+int ct_tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
     int c;
     struct tool_pkg_PkgRec * grown;
-    if (need <= self->reccap) {
+    if (need <= self->reccap)     {
         return 0;
     }
     c = ((self->reccap > 0) ? self->reccap : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT))) {
+    while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
-    if (c > CAP_LIMIT) {
+    if (c > CAP_LIMIT)     {
         c = CAP_LIMIT;
     }
-    if (need > c) {
+    if (need > c)     {
         return (-1);
     }
     grown = (struct tool_pkg_PkgRec *)(realloc(self->recs, ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + self->reccap), 0, ((size_t)((c - self->reccap)) * sizeof((*grown))));
@@ -385,7 +385,7 @@ int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:150 */
-int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows, int * nlock, int * cap) {
+int ct_tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows, int * nlock, int * cap) {
     FILE * f;
     char * line;
     int linecap;
@@ -401,21 +401,21 @@ int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows
     (*nlock) = 0;
     rc = 0;
     f = fopen("./ct.lock", "r");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: no './ct.lock'; run `%s get` first\n", prog);
         return 1;
     }
-    if (fgets(head, sizeof(head), f) == NULL) {
+    if (fgets(head, sizeof(head), f) == NULL)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock is empty\n");
         return 1;
     }
-    if ((!((strncmp(head, "# ct-lock 2", 11) == 0) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0))))) {
+    if ((!((strncmp(head, "# ct-lock 2", 11) == 0) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0)))))     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
         return 1;
     }
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -423,74 +423,74 @@ int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows
         ntok = 0;
         p = line;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
-        while ((*p)) {
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((*p))         {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
-            if ((!(*p))) {
+            if ((!(*p)))             {
                 break;
             }
-            if (ntok < 12) {
+            if (ntok < 12)             {
                 tok[ntok] = p;
                 ntok++;
             }
-            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 (*p) = 0;
                 p++;
             }
         }
-        if (((ntok == 0) || (tok[0][0] == '#'))) {
+        if (((ntok == 0) || (tok[0][0] == '#')))         {
             continue;
         }
-        if (ntok < 7) {
+        if (ntok < 7)         {
             fprintf(stderr, "ctc: ct.lock row '%s' is not v2; run 'ct migrate'\n", tok[0]);
             rc = 1;
             continue;
         }
-        if (tool_pkg_pkg_lockrows_ensure(rows, cap, ((*nlock) + 1)) != 0) {
+        if (ct_tool_pkg_pkg_lockrows_ensure(rows, cap, ((*nlock) + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
-        (*rows)[(*nlock)].name = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
-        if ((!(*rows)[(*nlock)].name)) {
+        (*rows)[(*nlock)].name = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
+        if ((!(*rows)[(*nlock)].name))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         snprintf((*rows)[(*nlock)].ver, 32, "%s", tok[1]);
-        (*rows)[(*nlock)].ns = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[5]);
-        if ((!(*rows)[(*nlock)].ns)) {
+        (*rows)[(*nlock)].ns = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[5]);
+        if ((!(*rows)[(*nlock)].ns))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         snprintf((*rows)[(*nlock)].dig, 80, "%s", tok[6]);
-        if (strcmp(tok[0], "std/std") == 0) {
+        if (strcmp(tok[0], "std/std") == 0)         {
             fprintf(stderr, "ctc: warning: ct.lock uses the legacy publisher 'std' ""('std/std'); remove the row or re-add the dependency ""with an explicit source\n");
         }
-        if ((!tool_pkg_sha_hex_ok(tok[6]))) {
+        if ((!ct_tool_pkg_sha_hex_ok(tok[6])))         {
             fprintf(stderr, "ctc: '%s' has an unsupported digest '%s' in ct.lock; re-run '%s get' to regenerate\n", tok[0], tok[6], prog);
             rc = 1;
         }
-        else {
-            if ((vdir = tool_pkg_pkg_store_pkgdir(tok[0], tok[1])) == 0) {
+        else         {
+            if ((vdir = ct_tool_pkg_pkg_store_pkgdir(tok[0], tok[1])) == 0)             {
                 rc = 1;
             }
-            else {
-                if (tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0) {
+            else             {
+                if (ct_tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), vdir, vdig, sizeof(vdig)) != 0)                 {
                     fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", tok[0], vdir);
                     rc = 1;
                 }
-                else {
-                    if (strcmp(vdig, tok[6]) != 0) {
+                else                 {
+                    if (strcmp(vdig, tok[6]) != 0)                     {
                         fprintf(stderr, "ctc: '%s' does not match ct.lock (store %s, lock %s)\n", tok[0], vdig, tok[6]);
                         rc = 1;
                     }
@@ -499,22 +499,22 @@ int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows
         }
         (*nlock) = ((*nlock) + 1);
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
         return 1;
     }
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.lock'\n");
         return 1;
     }
-    if ((*nlock) == 0) {
+    if ((*nlock) == 0)     {
         fprintf(stderr, "ctc: ct.lock is empty\n");
         return 1;
     }
-    for (i = 0; i < (*nlock); i++) {
-        for (j = (i + 1); j < (*nlock); j++) {
-            if (strcmp((*rows)[i].name, (*rows)[j].name) == 0) {
+    for (i = 0; i < (*nlock); i++)     {
+        for (j = (i + 1); j < (*nlock); j++)         {
+            if (strcmp((*rows)[i].name, (*rows)[j].name) == 0)             {
                 const char * bi = strrchr((*rows)[i].name, '/');
                 fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n", (bi ? (bi + 1) : (*rows)[i].name), (*rows)[i].name, (*rows)[j].name);
                 return 1;
@@ -524,7 +524,7 @@ int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows
     return rc;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:274 */
-int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
+int ct_tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
     FILE * f;
     char * line;
     int linecap;
@@ -538,35 +538,35 @@ int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
     len = 0;
     dst[0] = 0;
     f = fopen("./ct.lock", "r");
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * p;
         p = line;
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
         nl = 0;
-        while (((((p[nl] && (p[nl] != ' ')) && (p[nl] != '\t')) && (p[nl] != '\n')) && (p[nl] != '\r'))) {
+        while (((((p[nl] && (p[nl] != ' ')) && (p[nl] != '\t')) && (p[nl] != '\n')) && (p[nl] != '\r')))         {
             nl++;
         }
-        if (nl == 0) {
+        if (nl == 0)         {
             continue;
         }
-        if ((*p) == '#') {
+        if ((*p) == '#')         {
             continue;
         }
-        for (i = 0; i < Vec_char_p_len(&tool_pkg_g_pkg.seen); i++) {
-            if (((strlen(Vec_char_p_get(&tool_pkg_g_pkg.seen, i)) == nl) && (memcmp(Vec_char_p_get(&tool_pkg_g_pkg.seen, i), p, nl) == 0))) {
+        for (i = 0; i < ct_Vec_char_p_len(&tool_pkg_g_pkg.seen); i++)         {
+            if (((strlen(ct_Vec_char_p_get(&tool_pkg_g_pkg.seen, i)) == nl) && (memcmp(ct_Vec_char_p_get(&tool_pkg_g_pkg.seen, i), p, nl) == 0)))             {
                 break;
             }
         }
-        if (i < Vec_char_p_len(&tool_pkg_g_pkg.seen)) {
+        if (i < ct_Vec_char_p_len(&tool_pkg_g_pkg.seen))         {
             continue;
         }
         ll = strlen(line);
-        if (((len + ll) + 1) > cap) {
+        if (((len + ll) + 1) > cap)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             fclose(f);
             return (-1);
@@ -575,14 +575,14 @@ int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
         len += ll;
         dst[len] = 0;
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
         return (-1);
     }
     fclose(f);
-    if (((len > 0) && (dst[(len - 1)] != '\n'))) {
-        if ((len + 2) > cap) {
+    if (((len > 0) && (dst[(len - 1)] != '\n')))     {
+        if ((len + 2) > cap)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
@@ -592,12 +592,12 @@ int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:332 */
-int tool_pkg_pkg_update(const char * prog) {
+int ct_tool_pkg_pkg_update(const char * prog) {
     (void)(prog);
-    return tool_pkg_pkg_update_v2(prog);
+    return ct_tool_pkg_pkg_update_v2(prog);
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:337 */
-int tool_pkg_pkg_update_v2(const char * prog) {
+int ct_tool_pkg_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
     size_t n;
@@ -622,68 +622,68 @@ int tool_pkg_pkg_update_v2(const char * prog) {
     lockcap = 0;
     buf = (char *)(0);
     f = fopen("./ct.pkg", "r");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
         return 1;
     }
     fclose(f);
-    if (tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0) {
+    if (ct_tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0) {
+    if (ct_tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
     rc = 0;
-    for (i = 0; i < pdeps.n; i++) {
+    for (i = 0; i < pdeps.n; i++)     {
         char * path;
         char * range;
-        char * dname = tool_pkg_pkgo_row((&tool_pkg_g_pkg));
+        char * dname = ct_tool_pkg_pkgo_row((&tool_pkg_g_pkg));
         char * spec;
-        if ((!dname)) {
+        if ((!dname))         {
             return 1;
         }
         spec = pdeps.spec[i];
-        if (((tool_pkg_pkgo_split_spec((&tool_pkg_g_pkg), spec, (&path), (&range)) != 0) || (tool_pkg_pkgo_dep_name((&tool_pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0))) {
+        if (((ct_tool_pkg_pkgo_split_spec((&tool_pkg_g_pkg), spec, (&path), (&range)) != 0) || (ct_tool_pkg_pkgo_dep_name((&tool_pkg_g_pkg), spec, dname, TEXT_LIMIT) != 0)))         {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
             continue;
         }
         seen = 0;
-        for (j = 0; j < nlock; j++) {
+        for (j = 0; j < nlock; j++)         {
             const char * ls = strrchr(lrows[j].name, '/');
-            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), range, lrows[j].ver))) {
+            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), range, lrows[j].ver)))             {
                 seen = 1;
             }
         }
-        if ((!seen)) {
+        if ((!seen))         {
             fprintf(stderr, "ctc: dependency '%s' is not satisfied by ct.lock\n", spec);
             rc = 1;
         }
     }
-    tool_pkg_pkg_deps_free((&pdeps));
-    if (rc != 0) {
+    ct_tool_pkg_pkg_deps_free((&pdeps));
+    if (rc != 0)     {
         return 1;
     }
     f = fopen("./ct.lock", "r");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: no './ct.lock'; run `%s get` first\n", prog);
         return 1;
     }
-    if (((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || ((size_t)(sz) >= CAP_LIMIT)) || (fseek(f, 0, SEEK_SET) != 0))) {
+    if (((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || ((size_t)(sz) >= CAP_LIMIT)) || (fseek(f, 0, SEEK_SET) != 0)))     {
         fprintf(stderr, "ctc: ct.lock is too large to update\n");
         fclose(f);
         return 1;
     }
     buf = (char *)(malloc(((size_t)(sz) + 1)));
-    if ((!buf)) {
+    if ((!buf))     {
         fprintf(stderr, "ctc: out of memory\n");
         fclose(f);
         return 1;
     }
     n = fread(buf, 1, (size_t)(sz), f);
     fclose(f);
-    if (n != (size_t)(sz)) {
+    if (n != (size_t)(sz))     {
         free(buf);
         fprintf(stderr, "ctc: cannot read './ct.lock'\n");
         return 1;
@@ -691,34 +691,34 @@ int tool_pkg_pkg_update_v2(const char * prog) {
     buf[n] = 0;
     legacy = 0;
     official = 0;
-{
+    {
         char * p = buf;
-        while ((*p)) {
-            if (strncmp(p, "std/std ", 8) == 0) {
+        while ((*p))         {
+            if (strncmp(p, "std/std ", 8) == 0)             {
                 legacy = 1;
             }
-            else {
-                if (strncmp(p, "ct/std ", 7) == 0) {
+            else             {
+                if (strncmp(p, "ct/std ", 7) == 0)                 {
                     official = 1;
                 }
             }
-            while (((*p) && ((*p) != '\n'))) {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
-            if ((*p) == '\n') {
+            if ((*p) == '\n')             {
                 p++;
             }
         }
     }
-    if ((!legacy)) {
+    if ((!legacy))     {
         f = fopen("./ct.lock", "w");
-        if ((!f)) {
+        if ((!f))         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
             return 1;
         }
         fputs(buf, f);
-        if (fclose(f) != 0) {
+        if (fclose(f) != 0)         {
             free(buf);
             fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
             return 1;
@@ -728,7 +728,7 @@ int tool_pkg_pkg_update_v2(const char * prog) {
         return 0;
     }
     free(buf);
-    if (official) {
+    if (official)     {
         fprintf(stderr, "ctc: ct.lock pins both 'std/std' and 'ct/std'; ""remove the legacy row\n");
         return 1;
     }
@@ -736,24 +736,24 @@ int tool_pkg_pkg_update_v2(const char * prog) {
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:459 */
-int tool_pkg_pkg_verify(const char * prog, int strict) {
+int ct_tool_pkg_pkg_verify(const char * prog, int strict) {
     struct tool_pkg_LockRow * lrows;
     int nlock;
     int lockcap;
     lrows = NULL;
     nlock = 0;
     lockcap = 0;
-    if ((strict && (tool_pkg_pkg_verify_strict() != 0))) {
+    if ((strict && (ct_tool_pkg_pkg_verify_strict() != 0)))     {
         return 1;
     }
-    if (tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0) {
+    if (ct_tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
     printf("verified %d package(s)\n", nlock);
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:472 */
-int tool_pkg_pkg_verify_strict(void) {
+int ct_tool_pkg_pkg_verify_strict(void) {
     FILE * f;
     char * line;
     int linecap;
@@ -763,22 +763,22 @@ int tool_pkg_pkg_verify_strict(void) {
     line = 0;
     linecap = 0;
     f = fopen("./ct.lock", "r");
-    if (f == NULL) {
+    if (f == NULL)     {
         return 0;
     }
     fmt = 1;
-    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0)))) {
+    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0))))     {
         fmt = 2;
     }
-    else {
+    else     {
         rewind(f);
     }
-    if (fmt == 1) {
+    if (fmt == 1)     {
         fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
         fclose(f);
         return 1;
     }
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -786,36 +786,36 @@ int tool_pkg_pkg_verify_strict(void) {
         ntok = 0;
         p = line;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
-        while ((*p)) {
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((*p))         {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
-            if ((!(*p))) {
+            if ((!(*p)))             {
                 break;
             }
-            if (ntok < 12) {
+            if (ntok < 12)             {
                 tok[ntok] = p;
                 ntok++;
             }
-            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 (*p) = 0;
                 p++;
             }
         }
-        if (((ntok >= 7) && (strcmp(tok[2], "dir") == 0))) {
+        if (((ntok >= 7) && (strcmp(tok[2], "dir") == 0)))         {
             fprintf(stderr, "ctc: '%s' is a dev override (dir row); --strict requires a store-backed lock\n", tok[0]);
             fclose(f);
             return 1;
         }
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
         return 1;
@@ -824,7 +824,7 @@ int tool_pkg_pkg_verify_strict(void) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:530 */
-int tool_pkg_manifest_strict_default(void) {
+int ct_tool_pkg_manifest_strict_default(void) {
     FILE * f;
     char * line;
     int linecap;
@@ -832,38 +832,38 @@ int tool_pkg_manifest_strict_default(void) {
     line = 0;
     linecap = 0;
     f = fopen("./ct.pkg", "r");
-    if (f == NULL) {
+    if (f == NULL)     {
         return 0;
     }
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * p = line;
         char * eq;
         size_t kl;
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
-        if ((((*p) == 0) || ((*p) == '#'))) {
+        if ((((*p) == 0) || ((*p) == '#')))         {
             continue;
         }
         eq = strchr(p, '=');
-        if (eq == NULL) {
+        if (eq == NULL)         {
             continue;
         }
         kl = (size_t)((eq - p));
-        while (((kl > 0) && ((p[(kl - 1)] == ' ') || (p[(kl - 1)] == '\t')))) {
+        while (((kl > 0) && ((p[(kl - 1)] == ' ') || (p[(kl - 1)] == '\t'))))         {
             kl--;
         }
-        if (((kl != 6) || (strncmp(p, "strict", 6) != 0))) {
+        if (((kl != 6) || (strncmp(p, "strict", 6) != 0)))         {
             continue;
         }
         p = (eq + 1);
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
         fclose(f);
         return ((((strncmp(p, "on", 2) == 0) || (strncmp(p, "true", 4) == 0)) || (strncmp(p, "1", 1) == 0)) ? 1 : 0);
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.pkg line is over 65536 bytes\n");
         return 0;

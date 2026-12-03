@@ -240,7 +240,7 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct backend_emit_EmitInvariant_vtbl backend_emit_Emitter_backend_emit_EmitInvariant_vtable;
+extern const struct backend_emit_EmitInvariant_vtbl ct_backend_emit_Emitter_backend_emit_EmitInvariant_vtable;
 
 struct backend_emit_EmitInvariant {
     int unused;

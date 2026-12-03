@@ -233,13 +233,13 @@ struct tool_driver_Driver;
 struct tool_pkg_PkgGit {
     int unused;
 };
-int tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg *, const char *, const char *, const char *);
-int tool_pkg_pkgo_scrub(struct tool_pkg_Pkg *, const char *, char * *, int *);
-int tool_pkg_pkgo_git_avail(struct tool_pkg_Pkg *);
-int tool_pkg_pkgo_sh_quote(struct tool_pkg_Pkg *, const char *, char * *, int *);
-int tool_pkg_pkgo_sh_quote_flags(struct tool_pkg_Pkg *, const char *, char * *, int *);
-int tool_pkg_pkgo_git_run(struct tool_pkg_Pkg *, const char *, const char *);
-int tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg *, const char *, char * *, int *);
-int tool_pkg_pkgo_git_pick_tag(struct tool_pkg_Pkg *, const char *, const char *, char *, size_t);
+int ct_tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg *, const char *, const char *, const char *);
+int ct_tool_pkg_pkgo_scrub(struct tool_pkg_Pkg *, const char *, char * *, int *);
+int ct_tool_pkg_pkgo_git_avail(struct tool_pkg_Pkg *);
+int ct_tool_pkg_pkgo_sh_quote(struct tool_pkg_Pkg *, const char *, char * *, int *);
+int ct_tool_pkg_pkgo_sh_quote_flags(struct tool_pkg_Pkg *, const char *, char * *, int *);
+int ct_tool_pkg_pkgo_git_run(struct tool_pkg_Pkg *, const char *, const char *);
+int ct_tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg *, const char *, char * *, int *);
+int ct_tool_pkg_pkgo_git_pick_tag(struct tool_pkg_Pkg *, const char *, const char *, char *, size_t);
 
 #endif

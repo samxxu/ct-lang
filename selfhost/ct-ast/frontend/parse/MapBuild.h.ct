@@ -928,7 +928,7 @@ impl MapBuildOps for MapBuild {
             if (!prefix) return self->sup->fail("map symbol name is too long");
         }
         if (!is_static) {
-            vt = runtime::text::ct_internf("%s_vtable", prefix);
+            vt = runtime::text::ct_internf("ct_%s_vtable", prefix);
             if (!vt) return self->sup->fail("map symbol name is too long");
         }
         /* One map per prefix, across units: two declarations would emit the same
@@ -1088,7 +1088,7 @@ impl MapBuildOps for MapBuild {
                 b->wrapper = runtime::text::ct_intern("");
                 if (!b->wrapper) return self->sup->fail("out of memory");
             } else {
-                wname = tool::sh::ct_scratch_fmt("%s_%s", m->prefix, b->method);
+                wname = tool::sh::ct_scratch_fmt("ct_%s_%s", m->prefix, b->method);
                 b->wrapper = runtime::text::ct_intern(wname);
                 if (!b->wrapper) return self->sup->fail("out of memory");
             }

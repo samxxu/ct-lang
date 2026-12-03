@@ -227,7 +227,7 @@ struct tool_driver_Driver;
 struct frontend_parse_StmtScope {
     int unused;
 };
-int frontend_parse_var_scope(struct frontend_sym_Symbols *, int);
-int frontend_parse_outlives(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_parse_var_scope(struct frontend_sym_Symbols *, int);
+int ct_frontend_parse_outlives(struct frontend_sym_Symbols *, int, int);
 
 #endif

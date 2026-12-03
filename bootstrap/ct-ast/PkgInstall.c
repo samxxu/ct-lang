@@ -232,31 +232,31 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
-int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg *, const char *);
-int tool_pkg_pkgo_get(struct tool_pkg_Pkg *, const char *, const char *);
-int tool_pkg_pkgo_install(struct tool_pkg_Pkg *, const char *);
-int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
-int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
-int tool_pkg_pkg_migrate(const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_git(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_one(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg *, const char *);
+int ct_tool_pkg_pkgo_get(struct tool_pkg_Pkg *, const char *, const char *);
+int ct_tool_pkg_pkgo_install(struct tool_pkg_Pkg *, const char *);
+int ct_tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
+int ct_tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
+int ct_tool_pkg_pkg_migrate(const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:44 */
-int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
+int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
     char * hdir;
     char * root;
     char * cache;
@@ -326,155 +326,155 @@ int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const 
     commitcap = 0;
     lock_url = 0;
     lock_urlcap = 0;
-    if (self->giterr != 0) {
+    if (self->giterr != 0)     {
         self->giterr[0] = 0;
     }
-    if (tool_pkg_pkg_url_validate(url) != 0) {
+    if (ct_tool_pkg_pkg_url_validate(url) != 0)     {
         return (-1);
     }
-    if (tool_pkg_pkgo_scrub(self, url, (&surl), (&surlcap)) != 0) {
+    if (ct_tool_pkg_pkgo_scrub(self, url, (&surl), (&surlcap)) != 0)     {
         return (-1);
     }
     deps.spec = 0;
     deps.n = 0;
     deps.cap = 0;
-    if (depth > MAX_PKG_DEPTH) {
+    if (depth > MAX_PKG_DEPTH)     {
         fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", name);
         return (-1);
     }
-    if ((!tool_pkg_pkgo_git_avail(self))) {
+    if ((!ct_tool_pkg_pkgo_git_avail(self)))     {
         fprintf(stderr, "ctc: git is required for '%s' but was not found; ""install git or use a local directory source\n", name);
         return (-1);
     }
     home = getenv("HOME");
-    if (((!home) || (!home[0]))) {
+    if (((!home) || (!home[0])))     {
         fprintf(stderr, "ctc: cannot locate the package cache (HOME is unset)\n");
         return (-1);
     }
-    if (tool_pkg_pkg_text_printf(self, (&hdir), (&hdircap), "%s/.cache", home) != 0) {
+    if (ct_tool_pkg_pkg_text_printf(self, (&hdir), (&hdircap), "%s/.cache", home) != 0)     {
         return (-1);
     }
-    if (tool_pkg_pkg_text_printf(self, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0) {
+    if (ct_tool_pkg_pkg_text_printf(self, (&root), (&rootcap), "%s/.cache/ct-pkg", home) != 0)     {
         return (-1);
     }
-    if ((cache_pub && cache_pub[0])) {
+    if ((cache_pub && cache_pub[0]))     {
         char * pdir;
         int pdircap;
         pdir = 0;
         pdircap = 0;
-        if (((tool_pkg_pkgo_ensure_dir(self, hdir) != 0) || (tool_pkg_pkgo_ensure_dir(self, root) != 0))) {
+        if (((ct_tool_pkg_pkgo_ensure_dir(self, hdir) != 0) || (ct_tool_pkg_pkgo_ensure_dir(self, root) != 0)))         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
             return (-1);
         }
-        if (tool_pkg_pkg_text_printf(self, (&pdir), (&pdircap), "%s/%s", root, cache_pub) != 0) {
+        if (ct_tool_pkg_pkg_text_printf(self, (&pdir), (&pdircap), "%s/%s", root, cache_pub) != 0)         {
             return (-1);
         }
-        if (tool_pkg_pkgo_ensure_dir(self, pdir) != 0) {
+        if (ct_tool_pkg_pkgo_ensure_dir(self, pdir) != 0)         {
             fprintf(stderr, "ctc: cannot create the package cache '%s'\n", pdir);
             return (-1);
         }
-        if (tool_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", pdir, name) != 0) {
+        if (ct_tool_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", pdir, name) != 0)         {
             return (-1);
         }
     }
-    else {
-        if (tool_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", root, name) != 0) {
+    else     {
+        if (ct_tool_pkg_pkg_text_printf(self, (&cache), (&cachecap), "%s/%s", root, name) != 0)         {
             return (-1);
         }
     }
-    if (tool_pkg_pkg_text_printf(self, (&gitdir), (&gitdircap), "%s/.git", cache) != 0) {
+    if (ct_tool_pkg_pkg_text_printf(self, (&gitdir), (&gitdircap), "%s/.git", cache) != 0)     {
         return (-1);
     }
-    if (tool_pkg_pkg_text_printf(self, (&out), (&outcap), "%s/.ct-pkg.out", root) != 0) {
+    if (ct_tool_pkg_pkg_text_printf(self, (&out), (&outcap), "%s/.ct-pkg.out", root) != 0)     {
         return (-1);
     }
-    if (((tool_pkg_pkgo_ensure_dir(self, hdir) != 0) || (tool_pkg_pkgo_ensure_dir(self, root) != 0))) {
+    if (((ct_tool_pkg_pkgo_ensure_dir(self, hdir) != 0) || (ct_tool_pkg_pkgo_ensure_dir(self, root) != 0)))     {
         fprintf(stderr, "ctc: cannot create the package cache '%s'\n", root);
         return (-1);
     }
-    if (tool_pkg_pkg_text_printf(self, (&self->giterr), (&self->giterrcap), "%s/.ct-pkg.err", root) != 0) {
+    if (ct_tool_pkg_pkg_text_printf(self, (&self->giterr), (&self->giterrcap), "%s/.ct-pkg.err", root) != 0)     {
         return (-1);
     }
-    if ((cache_pub && cache_pub[0])) {
+    if ((cache_pub && cache_pub[0]))     {
         const char * vt;
         vt = ((pin_tag && pin_tag[0]) ? pin_tag : "");
-        if (vt[0] == 'v') {
+        if (vt[0] == 'v')         {
             vt = (vt + 1);
         }
-        if (vt[0] != 0) {
-            if (tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s@%s", cache_pub, name, vt) != 0) {
+        if (vt[0] != 0)         {
+            if (ct_tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s@%s", cache_pub, name, vt) != 0)             {
                 return (-1);
             }
         }
-        else {
-            if (tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s", cache_pub, name) != 0) {
+        else         {
+            if (ct_tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s/%s", cache_pub, name) != 0)             {
                 return (-1);
             }
         }
     }
-    else {
-        if (tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s", url) != 0) {
+    else     {
+        if (ct_tool_pkg_pkg_text_printf(self, (&diag_spec), (&diag_speccap), "%s", url) != 0)         {
             return (-1);
         }
     }
-    if (tool_pkg_pkgo_scrub(self, diag_spec, (&sdiag), (&sdiagcap)) != 0) {
+    if (ct_tool_pkg_pkgo_scrub(self, diag_spec, (&sdiag), (&sdiagcap)) != 0)     {
         return (-1);
     }
     fresh = 0;
-    if (stat(gitdir, (&st)) != 0) {
+    if (stat(gitdir, (&st)) != 0)     {
         fresh = 1;
     }
-    else {
-        if ((!S_ISDIR(st.st_mode))) {
+    else     {
+        if ((!S_ISDIR(st.st_mode)))         {
             fresh = 1;
         }
     }
-    if (self->refresh) {
-        if (stat(cache, (&st)) == 0) {
-            if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+    if (self->refresh)     {
+        if (stat(cache, (&st)) == 0)         {
+            if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)             {
                 return (-1);
             }
-            if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0))) {
+            if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "rm -rf %s", q2) != 0)))             {
                 return (-1);
             }
-            if (system(cmd) != 0) {
+            if (system(cmd) != 0)             {
                 fprintf(stderr, "ctc: cannot refresh the package cache '%s'\n", cache);
                 return (-1);
             }
         }
         fresh = 1;
     }
-    if ((!fresh)) {
+    if ((!fresh))     {
         char * origin;
         int origincap;
         origin = 0;
         origincap = 0;
-        if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+        if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)         {
             return (-1);
         }
-        if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0))) {
+        if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s config --get remote.origin.url", q2) != 0)))         {
             return (-1);
         }
-        orc = tool_pkg_pkgo_git_run(self, cmd, out);
-        if (orc != 0) {
+        orc = ct_tool_pkg_pkgo_git_run(self, cmd, out);
+        if (orc != 0)         {
             fprintf(stderr, "ctc: cannot inspect the package cache '%s' ""(its .git is unreadable)\n", cache);
-            tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+            ct_tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
             return (-1);
         }
         remove(self->giterr);
-        if (tool_pkg_pkgo_read_line_of(self, out, (&origin), (&origincap)) != 0) {
+        if (ct_tool_pkg_pkgo_read_line_of(self, out, (&origin), (&origincap)) != 0)         {
             fprintf(stderr, "ctc: the package cache '%s' has no origin\n", cache);
             fprintf(stderr, "  cause: the package cache is incomplete\n");
             fprintf(stderr, "  cache: %s\n", cache);
             fprintf(stderr, "  next: rm -rf '%s' and retry, ""or run 'ct get --refresh %s'\n", cache, sdiag);
             return (-1);
         }
-        if (strcmp(origin, url) != 0) {
+        if (strcmp(origin, url) != 0)         {
             char * os;
             int oscap;
             os = 0;
             oscap = 0;
-            if (tool_pkg_pkgo_scrub(self, origin, (&os), (&oscap)) != 0) {
+            if (ct_tool_pkg_pkgo_scrub(self, origin, (&os), (&oscap)) != 0)             {
                 return (-1);
             }
             fprintf(stderr, "ctc: cache for '%s/%s' has a different origin\n", ((cache_pub && cache_pub[0]) ? cache_pub : "?"), name);
@@ -485,229 +485,229 @@ int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const 
             return (-1);
         }
     }
-    if (tool_pkg_pkgo_sh_quote(self, url, (&q1), (&q1cap)) != 0) {
+    if (ct_tool_pkg_pkgo_sh_quote(self, url, (&q1), (&q1cap)) != 0)     {
         return (-1);
     }
-    if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+    if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)     {
         return (-1);
     }
-    if (fresh) {
-        if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0))) {
+    if (fresh)     {
+        if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git clone --quiet -- %s %s", q1, q2) != 0)))         {
             return (-1);
         }
-        if (tool_pkg_pkgo_git_run(self, cmd, NULL) != 0) {
+        if (ct_tool_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
             fprintf(stderr, "ctc: git clone of '%s' failed\n", surl);
-            tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+            ct_tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
             return (-1);
         }
     }
-    else {
-        if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0))) {
+    else     {
+        if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s fetch --quiet --tags --force", q2) != 0)))         {
             return (-1);
         }
-        if (tool_pkg_pkgo_git_run(self, cmd, NULL) != 0) {
+        if (ct_tool_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
             fprintf(stderr, "ctc: git fetch of '%s' failed\n", surl);
-            tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+            ct_tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
             return (-1);
         }
     }
     remove(self->giterr);
     tag = "";
-    if ((pin_tag && pin_tag[0])) {
+    if ((pin_tag && pin_tag[0]))     {
         tag = pin_tag;
         rc = 0;
     }
-    else {
-        char * picked = tool_pkg_pkgo_row(self);
-        if ((!picked)) {
+    else     {
+        char * picked = ct_tool_pkg_pkgo_row(self);
+        if ((!picked))         {
             return (-1);
         }
-        rc = tool_pkg_pkgo_git_pick_tag(self, cache, range, picked, TEXT_LIMIT);
+        rc = ct_tool_pkg_pkgo_git_pick_tag(self, cache, range, picked, TEXT_LIMIT);
         tag = picked;
     }
-    if (rc == 0) {
-        if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+    if (rc == 0)     {
+        if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)         {
             return (-1);
         }
-        if (tool_pkg_pkgo_sh_quote(self, tag, (&q1), (&q1cap)) != 0) {
+        if (ct_tool_pkg_pkgo_sh_quote(self, tag, (&q1), (&q1cap)) != 0)         {
             return (-1);
         }
-        if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0))) {
+        if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s checkout --quiet --detach %s", q2, q1) != 0)))         {
             return (-1);
         }
-        if (tool_pkg_pkgo_git_run(self, cmd, NULL) != 0) {
+        if (ct_tool_pkg_pkgo_git_run(self, cmd, NULL) != 0)         {
             fprintf(stderr, "ctc: git checkout of '%s' failed\n", tag);
-            tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+            ct_tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
             return (-1);
         }
         remove(self->giterr);
     }
-    else {
-        if (rc == (-2)) {
-            if ((!fresh)) {
-                if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+    else     {
+        if (rc == (-2))         {
+            if ((!fresh))             {
+                if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)                 {
                     return (-1);
                 }
-                if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0))) {
+                if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s reset --hard --quiet origin/HEAD", q2) != 0)))                 {
                     return (-1);
                 }
-                tool_pkg_pkgo_git_run(self, cmd, NULL);
+                ct_tool_pkg_pkgo_git_run(self, cmd, NULL);
                 remove(self->giterr);
             }
         }
-        else {
+        else         {
             remove(self->giterr);
             fprintf(stderr, "ctc: no tag of '%s' satisfies '%s'\n", name, range);
             return (-1);
         }
     }
-    if (tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0) {
+    if (ct_tool_pkg_pkgo_sh_quote(self, cache, (&q2), (&q2cap)) != 0)     {
         return (-1);
     }
-    if (((tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0))) {
+    if (((ct_tool_pkg_pkgo_text_begin(self, (&cmd), (&cmdcap)) != 0) || (ct_tool_pkg_pkg_text_printf(self, (&cmd), (&cmdcap), "git -C %s rev-parse --verify HEAD", q2) != 0)))     {
         return (-1);
     }
-    if (tool_pkg_pkgo_git_run(self, cmd, out) != 0) {
+    if (ct_tool_pkg_pkgo_git_run(self, cmd, out) != 0)     {
         fprintf(stderr, "ctc: git cannot resolve a commit for '%s'\n", name);
-        tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
+        ct_tool_pkg_pkgo_git_diag(self, self->giterr, cache, sdiag);
         return (-1);
     }
     remove(self->giterr);
-    if ((((tool_pkg_pkgo_read_line_of(self, out, (&commit), (&commitcap)) != 0) || (commit == 0)) || (commit[0] == 0))) {
+    if ((((ct_tool_pkg_pkgo_read_line_of(self, out, (&commit), (&commitcap)) != 0) || (commit == 0)) || (commit[0] == 0)))     {
         fprintf(stderr, "ctc: git returned no commit for '%s'\n", name);
         return (-1);
     }
-    if (tool_pkg_pkgo_read_manifest(self, cache, (&mname), (&mver), (&deps)) != 0) {
+    if (ct_tool_pkg_pkgo_read_manifest(self, cache, (&mname), (&mver), (&deps)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
         return (-1);
     }
-    if (strcmp(mname, name) != 0) {
+    if (strcmp(mname, name) != 0)     {
         fprintf(stderr, "ctc: '%s/ct.pkg' names '%s', but the source is '%s'\n", cache, mname, name);
         return (-1);
     }
-    if ((!tool_pkg_pkgo_range_match(self, range, mver))) {
+    if ((!ct_tool_pkg_pkgo_range_match(self, range, mver)))     {
         fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", mname, mver, range);
         return (-1);
     }
-    if (tool_pkg_pkg_read_identity(cache, (&publisher), (&nsroot)) != 0) {
+    if (ct_tool_pkg_pkg_read_identity(cache, (&publisher), (&nsroot)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", cache);
         return (-1);
     }
-    if (tool_pkg_pkg_identity_check(cache, publisher, mname, nsroot) != 0) {
+    if (ct_tool_pkg_pkg_identity_check(cache, publisher, mname, nsroot) != 0)     {
         return (-1);
     }
-    if (((cache_pub && (strcmp(cache_pub, "ct") == 0)) && (strcmp(publisher, "ct") != 0))) {
+    if (((cache_pub && (strcmp(cache_pub, "ct") == 0)) && (strcmp(publisher, "ct") != 0)))     {
         fprintf(stderr, "ctc: '%s/ct.pkg' declares publisher '%s', but the ""official identity is 'ct'\n", cache, publisher);
         return (-1);
     }
-{
-        char * ident = tool_pkg_pkg_pathf(self, "%s/%s", publisher, mname);
-        if ((!ident)) {
+    {
+        char * ident = ct_tool_pkg_pkg_pathf(self, "%s/%s", publisher, mname);
+        if ((!ident))         {
             return (-1);
         }
-        for (i = 0; i < Vec_char_p_len(&self->seen); i++) {
-            if (strcmp(Vec_char_p_get(&self->seen, i), ident) == 0) {
+        for (i = 0; i < ct_Vec_char_p_len(&self->seen); i++)         {
+            if (strcmp(ct_Vec_char_p_get(&self->seen, i), ident) == 0)             {
                 return 0;
             }
         }
-        if ((!Vec_char_p_push(&self->seen, ident))) {
+        if ((!ct_Vec_char_p_push(&self->seen, ident)))         {
             fprintf(stderr, "ctc: out of memory\n");
             return (-1);
         }
     }
-    if (self->check_requires) {
+    if (self->check_requires)     {
         const char * mreq;
         const char * mcf;
         const char * mlf;
-        if (tool_pkg_pkg_read_meta(cache, (&mcf), (&mlf), (&mreq)) != 0) {
+        if (ct_tool_pkg_pkg_read_meta(cache, (&mcf), (&mlf), (&mreq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", mname);
             return (-1);
         }
-        if (tool_pkg_pkg_check_requires(mname, mreq) != 0) {
-            if ((!self->force)) {
+        if (ct_tool_pkg_pkg_check_requires(mname, mreq) != 0)         {
+            if ((!self->force))             {
                 fprintf(stderr, "ctc: use --force to get anyway\n");
                 return (-1);
             }
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
     }
-    for (i = 0; i < deps.n; i++) {
-        if (tool_pkg_pkgo_get_spec(self, deps.spec[i], cache, (depth + 1)) != 0) {
+    for (i = 0; i < deps.n; i++)     {
+        if (ct_tool_pkg_pkgo_get_spec(self, deps.spec[i], cache, (depth + 1)) != 0)         {
             return (-1);
         }
     }
-    tool_pkg_pkg_deps_free((&deps));
-    if (tool_pkg_pkgo_dir_digest(self, cache, dig, sizeof(dig)) != 0) {
+    ct_tool_pkg_pkg_deps_free((&deps));
+    if (ct_tool_pkg_pkgo_dir_digest(self, cache, dig, sizeof(dig)) != 0)     {
         fprintf(stderr, "ctc: cannot hash '%s'\n", cache);
         return (-1);
     }
-    if (((expect_sha && expect_sha[0]) && (strcmp(dig, expect_sha) != 0))) {
+    if (((expect_sha && expect_sha[0]) && (strcmp(dig, expect_sha) != 0)))     {
         fprintf(stderr, "ctc: '%s' does not match the pinned digest ""(source %s, expected %s)\n", mname, dig, expect_sha);
         return (-1);
     }
     existed = 0;
-    store = tool_pkg_pkg_store_dir(publisher, mname, mver);
-    if ((!store)) {
+    store = ct_tool_pkg_pkg_store_dir(publisher, mname, mver);
+    if ((!store))     {
         return (-1);
     }
-    if (stat(store, (&st)) == 0) {
+    if (stat(store, (&st)) == 0)     {
         existed = 1;
     }
-    store = tool_pkg_pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
-    if ((!store)) {
+    store = ct_tool_pkg_pkg_store_commit(cache, publisher, mname, mver, nsroot, dig);
+    if ((!store))     {
         return (-1);
     }
-    if (tool_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0) {
+    if (ct_tool_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
-    if (tool_pkg_pkgo_scrub(self, url, (&lock_url), (&lock_urlcap)) != 0) {
+    if (ct_tool_pkg_pkgo_scrub(self, url, (&lock_url), (&lock_urlcap)) != 0)     {
         fprintf(stderr, "ctc: cannot redact the git url for ct.lock\n");
         return (-1);
     }
-    for (; ; ) {
+    for (; ; )     {
         w = snprintf((self->lock + self->locklen), (size_t)((self->lockcap - self->locklen)), "%s/%s %s git %s %s %s %s\n", publisher, mname, mver, lock_url, commit, nsroot, dig);
-        if (w < 0) {
+        if (w < 0)         {
             return (-1);
         }
-        if (w < (self->lockcap - self->locklen)) {
+        if (w < (self->lockcap - self->locklen))         {
             break;
         }
-        if (tool_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0) {
+        if (ct_tool_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
     }
     self->locklen += w;
     self->nlocks++;
-    if (tool_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0) {
+    if (ct_tool_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
-{
+    {
         rec = (&self->recs[self->nrecs++]);
-        rec->name = tool_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), mname);
-        if ((!rec->name)) {
+        rec->name = ct_tool_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), mname);
+        if ((!rec->name))         {
             return (-1);
         }
         rec->version = mver;
         rec->publisher = publisher;
         rec->kind = "git";
-        rec->url = tool_pkg_pkgo_text_dup(self, url);
-        if (rec->url == 0) {
+        rec->url = ct_tool_pkg_pkgo_text_dup(self, url);
+        if (rec->url == 0)         {
             return (-1);
         }
-        rec->store = tool_pkg_pkgo_text_dup(self, store);
-        if (rec->store == 0) {
+        rec->store = ct_tool_pkg_pkgo_text_dup(self, store);
+        if (rec->store == 0)         {
             return (-1);
         }
         rec->tag = (tag[0] ? tag : "-");
-        rec->commit = tool_pkg_pkgo_text_dup(self, commit);
-        if (rec->commit == 0) {
+        rec->commit = ct_tool_pkg_pkgo_text_dup(self, commit);
+        if (rec->commit == 0)         {
             return (-1);
         }
-        rec->digest = tool_pkg_pkgo_text_dup(self, dig);
-        if (rec->digest == 0) {
+        rec->digest = ct_tool_pkg_pkgo_text_dup(self, dig);
+        if (rec->digest == 0)         {
             return (-1);
         }
         rec->action = (existed ? "reused" : "installed");
@@ -715,19 +715,19 @@ int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const 
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:443 */
-int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg * self, const char * spec, const char * range, int depth) {
+int ct_tool_pkg_pkgo_get_git(struct tool_pkg_Pkg * self, const char * spec, const char * range, int depth) {
     char * url;
     int urlcap;
-    char * name = tool_pkg_pkgo_row(self);
-    char * publisher = tool_pkg_pkgo_row(self);
+    char * name = ct_tool_pkg_pkgo_row(self);
+    char * publisher = ct_tool_pkg_pkgo_row(self);
     const char * slash;
-    if (((!name) || (!publisher))) {
+    if (((!name) || (!publisher)))     {
         return (-1);
     }
     slash = strchr(spec, '/');
-    if (((slash && (!strstr(spec, "://"))) && (!strstr(spec, "@")))) {
+    if (((slash && (!strstr(spec, "://"))) && (!strstr(spec, "@"))))     {
         size_t pl = (size_t)((slash - spec));
-        if (pl == 0) {
+        if (pl == 0)         {
             return (-1);
         }
         memcpy(publisher, spec, pl);
@@ -735,51 +735,51 @@ int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg * self, const char * spec, const c
     }
     url = 0;
     urlcap = 0;
-    if (tool_pkg_pkgo_git_url(self, spec, (&url), (&urlcap)) != 0) {
+    if (ct_tool_pkg_pkgo_git_url(self, spec, (&url), (&urlcap)) != 0)     {
         fprintf(stderr, "ctc: cannot resolve a git url for '%s'\n", spec);
         return (-1);
     }
-    if (tool_pkg_pkgo_git_name(self, spec, name, TEXT_LIMIT) != 0) {
+    if (ct_tool_pkg_pkgo_git_name(self, spec, name, TEXT_LIMIT) != 0)     {
         fprintf(stderr, "ctc: cannot derive a package name from '%s'\n", spec);
         return (-1);
     }
-    return tool_pkg_pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
+    return ct_tool_pkg_pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:471 */
-int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg * self, const char * spec, const char * base, int depth) {
+int ct_tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg * self, const char * spec, const char * base, int depth) {
     char * path;
     char * range;
     char * full;
     char * url;
     int urlcap;
-    char * tag = tool_pkg_pkgo_row(self);
+    char * tag = ct_tool_pkg_pkgo_row(self);
     char sha[80];
-    char * pub = tool_pkg_pkgo_row(self);
+    char * pub = ct_tool_pkg_pkgo_row(self);
     const char * ix;
     int rc;
     (void)(self);
     url = 0;
     urlcap = 0;
-    if (((!tag) || (!pub))) {
+    if (((!tag) || (!pub)))     {
         return (-1);
     }
-    if (tool_pkg_pkgo_split_spec(self, spec, (&path), (&range)) != 0) {
+    if (ct_tool_pkg_pkgo_split_spec(self, spec, (&path), (&range)) != 0)     {
         return (-1);
     }
     ix = (self->have_index ? self->index : getenv("CT_INDEX"));
-    if (tool_pkg_pkgo_is_git_ref(self, path)) {
-        if (((strchr(path, '/') == NULL) && (strstr(path, "://") == NULL))) {
+    if (ct_tool_pkg_pkgo_is_git_ref(self, path))     {
+        if (((strchr(path, '/') == NULL) && (strstr(path, "://") == NULL)))         {
             fprintf(stderr, "ctc: cannot resolve package '%s'\n""  this build does not resolve external packages by name;\n""  name a git URL, a local directory, or a publisher-qualified\n""  package with an explicit index:\n""       ct get https://<host>/<publisher>/%s\n""       ct get ./path-to-%s\n""       ct get --index <file> <publisher>/%s\n", path, path, path, path);
             return (-1);
         }
-        if (((strchr(path, '/') != NULL) && (strstr(path, "://") == NULL))) {
+        if (((strchr(path, '/') != NULL) && (strstr(path, "://") == NULL)))         {
             const char * leaf = (strrchr(path, '/') + 1);
-            if ((ix && ix[0])) {
-                rc = tool_pkg_pkg_index_lookup(path, range, (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha), pub, TEXT_LIMIT);
-                if (rc == 0) {
-                    return tool_pkg_pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
+            if ((ix && ix[0]))             {
+                rc = ct_tool_pkg_pkg_index_lookup(path, range, (&url), (&urlcap), tag, TEXT_LIMIT, sha, sizeof(sha), pub, TEXT_LIMIT);
+                if (rc == 0)                 {
+                    return ct_tool_pkg_pkgo_fetch_git(self, url, leaf, pub, range, tag, sha, depth);
                 }
-                if (rc == (-1)) {
+                if (rc == (-1))                 {
                     return (-1);
                 }
                 fprintf(stderr, "ctc: package '%s' is not in the index\n", path);
@@ -788,26 +788,26 @@ int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg * self, const char * spec, const 
             fprintf(stderr, "ctc: cannot resolve package '%s'\n""  this build has no built-in official pins; a publisher-qualified\n""  package needs an explicit index:\n""       ct get --index <file> %s\n""       CT_INDEX=<file> ct get %s\n""  or name a git URL / a local directory.\n", path, path, path);
             return (-1);
         }
-        return tool_pkg_pkgo_get_git(self, path, range, depth);
+        return ct_tool_pkg_pkgo_get_git(self, path, range, depth);
     }
-    if (strncmp(path, "file://", 7) == 0) {
-        full = tool_pkg_pkgo_text_dup(self, (path + 7));
+    if (strncmp(path, "file://", 7) == 0)     {
+        full = ct_tool_pkg_pkgo_text_dup(self, (path + 7));
     }
-    else {
-        if (path[0] == '/') {
-            full = tool_pkg_pkgo_text_dup(self, path);
+    else     {
+        if (path[0] == '/')         {
+            full = ct_tool_pkg_pkgo_text_dup(self, path);
         }
-        else {
-            full = tool_pkg_pkg_pathf(self, "%s/%s", base, path);
+        else         {
+            full = ct_tool_pkg_pkg_pathf(self, "%s/%s", base, path);
         }
     }
-    if ((!full)) {
+    if ((!full))     {
         return (-1);
     }
-    return tool_pkg_pkgo_get_one(self, full, range, depth);
+    return ct_tool_pkg_pkgo_get_one(self, full, range, depth);
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:537 */
-int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const char * range, int depth) {
+int ct_tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const char * range, int depth) {
     const char * name;
     const char * ver;
     struct tool_pkg_DepList deps;
@@ -823,122 +823,122 @@ int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const ch
     deps.spec = 0;
     deps.n = 0;
     deps.cap = 0;
-    if (depth > MAX_PKG_DEPTH) {
+    if (depth > MAX_PKG_DEPTH)     {
         fprintf(stderr, "ctc: dependency chain is too deep at '%s'\n", dir);
         return (-1);
     }
-    if (tool_pkg_pkgo_read_manifest(self, dir, (&name), (&ver), (&deps)) != 0) {
+    if (ct_tool_pkg_pkgo_read_manifest(self, dir, (&name), (&ver), (&deps)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
-    if (tool_pkg_pkg_read_identity(dir, (&publisher), (&nsroot)) != 0) {
+    if (ct_tool_pkg_pkg_read_identity(dir, (&publisher), (&nsroot)) != 0)     {
         fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", dir);
         return (-1);
     }
-    if (tool_pkg_pkg_identity_check(dir, publisher, name, nsroot) != 0) {
+    if (ct_tool_pkg_pkg_identity_check(dir, publisher, name, nsroot) != 0)     {
         return (-1);
     }
-    if ((!tool_pkg_pkgo_range_match(self, range, ver))) {
+    if ((!ct_tool_pkg_pkgo_range_match(self, range, ver)))     {
         fprintf(stderr, "ctc: %s %s does not satisfy '%s'\n", name, ver, range);
         return (-1);
     }
-{
-        char * ident = tool_pkg_pkg_pathf(self, "%s/%s", publisher, name);
-        if ((!ident)) {
+    {
+        char * ident = ct_tool_pkg_pkg_pathf(self, "%s/%s", publisher, name);
+        if ((!ident))         {
             return (-1);
         }
-        for (i = 0; i < Vec_char_p_len(&self->seen); i++) {
-            if (strcmp(Vec_char_p_get(&self->seen, i), ident) == 0) {
+        for (i = 0; i < ct_Vec_char_p_len(&self->seen); i++)         {
+            if (strcmp(ct_Vec_char_p_get(&self->seen, i), ident) == 0)             {
                 return 0;
             }
         }
-        if ((!Vec_char_p_push(&self->seen, ident))) {
+        if ((!ct_Vec_char_p_push(&self->seen, ident)))         {
             fprintf(stderr, "ctc: out of memory\n");
             return (-1);
         }
     }
-    if (self->check_requires) {
+    if (self->check_requires)     {
         const char * mreq;
         const char * mcf;
         const char * mlf;
-        if (tool_pkg_pkg_read_meta(dir, (&mcf), (&mlf), (&mreq)) != 0) {
+        if (ct_tool_pkg_pkg_read_meta(dir, (&mcf), (&mlf), (&mreq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", name);
             return (-1);
         }
-        if (tool_pkg_pkg_check_requires(name, mreq) != 0) {
-            if ((!self->force)) {
+        if (ct_tool_pkg_pkg_check_requires(name, mreq) != 0)         {
+            if ((!self->force))             {
                 fprintf(stderr, "ctc: use --force to get anyway\n");
                 return (-1);
             }
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
     }
-    for (i = 0; i < deps.n; i++) {
-        if (tool_pkg_pkgo_get_spec(self, deps.spec[i], dir, (depth + 1)) != 0) {
+    for (i = 0; i < deps.n; i++)     {
+        if (ct_tool_pkg_pkgo_get_spec(self, deps.spec[i], dir, (depth + 1)) != 0)         {
             return (-1);
         }
     }
-    tool_pkg_pkg_deps_free((&deps));
-    if (tool_pkg_pkgo_dir_digest(self, dir, dig, sizeof(dig)) != 0) {
+    ct_tool_pkg_pkg_deps_free((&deps));
+    if (ct_tool_pkg_pkgo_dir_digest(self, dir, dig, sizeof(dig)) != 0)     {
         fprintf(stderr, "ctc: cannot hash '%s'\n", dir);
         return (-1);
     }
     existed = 0;
-    store = tool_pkg_pkg_store_dir(publisher, name, ver);
-    if ((!store)) {
+    store = ct_tool_pkg_pkg_store_dir(publisher, name, ver);
+    if ((!store))     {
         return (-1);
     }
-    if (stat(store, (&st)) == 0) {
+    if (stat(store, (&st)) == 0)     {
         existed = 1;
     }
-    store = tool_pkg_pkg_store_commit(dir, publisher, name, ver, nsroot, dig);
-    if ((!store)) {
+    store = ct_tool_pkg_pkg_store_commit(dir, publisher, name, ver, nsroot, dig);
+    if ((!store))     {
         return (-1);
     }
-    if (tool_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0) {
+    if (ct_tool_pkg_pkgo_lock_reserve(self, (self->locklen + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         return (-1);
     }
-    for (; ; ) {
+    for (; ; )     {
         w = snprintf((self->lock + self->locklen), (size_t)((self->lockcap - self->locklen)), "%s/%s %s dir %s - %s %s\n", publisher, name, ver, dir, nsroot, dig);
-        if (w < 0) {
+        if (w < 0)         {
             return (-1);
         }
-        if (w < (self->lockcap - self->locklen)) {
+        if (w < (self->lockcap - self->locklen))         {
             break;
         }
-        if (tool_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0) {
+        if (ct_tool_pkg_pkgo_lock_reserve(self, ((self->locklen + w) + 1)) != 0)         {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");
             return (-1);
         }
     }
     self->locklen += w;
     self->nlocks++;
-    if (tool_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0) {
+    if (ct_tool_pkg_pkgo_recs_ensure(self, (self->nrecs + 1)) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
-{
+    {
         rec = (&self->recs[self->nrecs++]);
-        rec->name = tool_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), name);
-        if ((!rec->name)) {
+        rec->name = ct_tool_pkg_pkg_pathf(self, "%s/%s", (publisher[0] ? publisher : "?"), name);
+        if ((!rec->name))         {
             return (-1);
         }
         rec->version = ver;
         rec->publisher = publisher;
         rec->kind = "dir";
-        rec->url = tool_pkg_pkgo_text_dup(self, dir);
-        if (rec->url == 0) {
+        rec->url = ct_tool_pkg_pkgo_text_dup(self, dir);
+        if (rec->url == 0)         {
             return (-1);
         }
-        rec->store = tool_pkg_pkgo_text_dup(self, store);
-        if (rec->store == 0) {
+        rec->store = ct_tool_pkg_pkgo_text_dup(self, store);
+        if (rec->store == 0)         {
             return (-1);
         }
         rec->tag = "-";
         rec->commit = "-";
-        rec->digest = tool_pkg_pkgo_text_dup(self, dig);
-        if (rec->digest == 0) {
+        rec->digest = ct_tool_pkg_pkgo_text_dup(self, dig);
+        if (rec->digest == 0)         {
             return (-1);
         }
         rec->action = (existed ? "reused" : "installed");
@@ -946,10 +946,10 @@ int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const ch
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:661 */
-int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
+int ct_tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
     char * buf;
-    char * newname = tool_pkg_pkgo_row(self);
-    char * cn = tool_pkg_pkgo_row(self);
+    char * newname = ct_tool_pkg_pkgo_row(self);
+    char * cn = ct_tool_pkg_pkgo_row(self);
     char * cur;
     char * p;
     char * end;
@@ -960,46 +960,46 @@ int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
     int have_name;
     FILE * f;
     (void)(self);
-    if (((!newname) || (!cn))) {
+    if (((!newname) || (!cn)))     {
         return (-1);
     }
     f = fopen("./ct.pkg", "r");
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
-    if ((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || (fseek(f, 0, SEEK_SET) != 0))) {
+    if ((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || (fseek(f, 0, SEEK_SET) != 0)))     {
         fclose(f);
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return (-1);
     }
-    if ((size_t)(sz) >= CAP_LIMIT) {
+    if ((size_t)(sz) >= CAP_LIMIT)     {
         fclose(f);
         fprintf(stderr, "ctc: './ct.pkg' is too large\n");
         return (-1);
     }
     buf = (char *)(malloc(((size_t)(sz) + 1)));
-    if ((!buf)) {
+    if ((!buf))     {
         fclose(f);
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
     n = 0;
-    if (sz > 0) {
+    if (sz > 0)     {
         n = fread(buf, 1, (size_t)(sz), f);
     }
     fclose(f);
-    if (n != (size_t)(sz)) {
+    if (n != (size_t)(sz))     {
         free(buf);
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return (-1);
     }
     buf[n] = 0;
     sl = strlen(spec);
-    have_name = (tool_pkg_pkgo_dep_name(self, spec, newname, TEXT_LIMIT) == 0);
+    have_name = (ct_tool_pkg_pkgo_dep_name(self, spec, newname, TEXT_LIMIT) == 0);
     found = 0;
     p = buf;
     end = (buf + n);
-    while (p < end) {
+    while (p < end)     {
         char * ls;
         char * le;
         char * v;
@@ -1007,61 +1007,61 @@ int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
         size_t vl;
         ls = p;
         le = p;
-        while (((le < end) && ((*le) != '\n'))) {
+        while (((le < end) && ((*le) != '\n')))         {
             le = (le + 1);
         }
         p = ((le < end) ? (le + 1) : end);
-        while (((ls < le) && (((*ls) == ' ') || ((*ls) == '\t')))) {
+        while (((ls < le) && (((*ls) == ' ') || ((*ls) == '\t'))))         {
             ls = (ls + 1);
         }
-        if ((((size_t)((le - ls)) < 4) || (strncmp(ls, "dep", 3) != 0))) {
+        if ((((size_t)((le - ls)) < 4) || (strncmp(ls, "dep", 3) != 0)))         {
             continue;
         }
         v = (ls + 3);
-        while (((v < le) && (((*v) == ' ') || ((*v) == '\t')))) {
+        while (((v < le) && (((*v) == ' ') || ((*v) == '\t'))))         {
             v = (v + 1);
         }
-        if (((v >= le) || ((*v) != '='))) {
+        if (((v >= le) || ((*v) != '=')))         {
             continue;
         }
         v = (v + 1);
-        while (((v < le) && (((*v) == ' ') || ((*v) == '\t')))) {
+        while (((v < le) && (((*v) == ' ') || ((*v) == '\t'))))         {
             v = (v + 1);
         }
         ve = le;
-        while (((ve > v) && (((ve[(-1)] == ' ') || (ve[(-1)] == '\t')) || (ve[(-1)] == '\r')))) {
+        while (((ve > v) && (((ve[(-1)] == ' ') || (ve[(-1)] == '\t')) || (ve[(-1)] == '\r'))))         {
             ve = (ve - 1);
         }
         vl = (size_t)((ve - v));
-        if (((sl == vl) && (strncmp(v, spec, vl) == 0))) {
+        if (((sl == vl) && (strncmp(v, spec, vl) == 0)))         {
             found = 1;
             break;
         }
-        if (have_name) {
-            cur = tool_pkg_pkgo_text_dupn(self, v, vl);
-            if ((!cur)) {
+        if (have_name)         {
+            cur = ct_tool_pkg_pkgo_text_dupn(self, v, vl);
+            if ((!cur))             {
                 free(buf);
                 fprintf(stderr, "ctc: out of memory\n");
                 return (-1);
             }
-            if (((tool_pkg_pkgo_dep_name(self, cur, cn, TEXT_LIMIT) == 0) && (strcmp(cn, newname) == 0))) {
+            if (((ct_tool_pkg_pkgo_dep_name(self, cur, cn, TEXT_LIMIT) == 0) && (strcmp(cn, newname) == 0)))             {
                 found = 1;
                 break;
             }
         }
     }
-    if ((!found)) {
+    if ((!found))     {
         f = fopen("./ct.pkg", "a");
-        if ((!f)) {
+        if ((!f))         {
             free(buf);
             fprintf(stderr, "ctc: cannot write './ct.pkg'\n");
             return (-1);
         }
-        if (((n > 0) && (buf[(n - 1)] != '\n'))) {
+        if (((n > 0) && (buf[(n - 1)] != '\n')))         {
             fputc('\n', f);
         }
         fprintf(f, "dep = %s\n", spec);
-        if (fclose(f) != 0) {
+        if (fclose(f) != 0)         {
             free(buf);
             fprintf(stderr, "ctc: cannot write './ct.pkg'\n");
             return (-1);
@@ -1071,7 +1071,7 @@ int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:765 */
-int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char * root) {
+int ct_tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char * root) {
     FILE * f;
     char * kept;
     size_t keptcap;
@@ -1082,11 +1082,11 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     int nreuse;
     (void)(self);
     self->locklen = 0;
-    Vec_char_p_clear(&self->seen);
+    ct_Vec_char_p_clear(&self->seen);
     self->nrecs = 0;
     self->nlocks = 0;
     self->check_requires = 1;
-    if (tool_pkg_pkgo_lock_reserve(self, 1) != 0) {
+    if (ct_tool_pkg_pkgo_lock_reserve(self, 1) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
@@ -1094,71 +1094,71 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     kept = (char *)(0);
     keptcap = 0;
     f = fopen("./ct.lock", "r");
-    if (f != NULL) {
-        if (((fgets(head, sizeof(head), f) != NULL) && (!((strncmp(head, "# ct-lock 2", 11) == 0) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0)))))) {
+    if (f != NULL)     {
+        if (((fgets(head, sizeof(head), f) != NULL) && (!((strncmp(head, "# ct-lock 2", 11) == 0) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0))))))         {
             fclose(f);
             fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
             return 1;
         }
         fclose(f);
     }
-    if (tool_pkg_pkgo_get_spec(self, spec, root, 0) != 0) {
+    if (ct_tool_pkg_pkgo_get_spec(self, spec, root, 0) != 0)     {
         return 1;
     }
-{
+    {
         int legacy = 0;
         int official = 0;
-        for (i = 0; i < self->nrecs; i++) {
-            if (strcmp(self->recs[i].name, "ct/std") == 0) {
+        for (i = 0; i < self->nrecs; i++)         {
+            if (strcmp(self->recs[i].name, "ct/std") == 0)             {
                 official = 1;
             }
         }
         f = fopen("./ct.lock", "r");
-        if (f != NULL) {
+        if (f != NULL)         {
             char * line;
             int linecap;
             int fr;
             line = 0;
             linecap = 0;
-            while ((fr = tool_pkg_pkgo_text_fgets(self, (&line), (&linecap), f)) == 1) {
-                if (strncmp(line, "std/std ", 8) == 0) {
+            while ((fr = ct_tool_pkg_pkgo_text_fgets(self, (&line), (&linecap), f)) == 1)             {
+                if (strncmp(line, "std/std ", 8) == 0)                 {
                     legacy = 1;
                 }
             }
             fclose(f);
         }
-        if ((legacy && official)) {
+        if ((legacy && official))         {
             fprintf(stderr, "ctc: ct.lock still pins the legacy 'std/std' identity; ""remove that row before adding 'ct/std'\n");
             return 1;
         }
     }
-{
+    {
         FILE * lf;
         long lsz;
         lf = fopen("./ct.lock", "r");
         lsz = 0;
-        if (lf != NULL) {
-            if (fseek(lf, 0, SEEK_END) == 0) {
+        if (lf != NULL)         {
+            if (fseek(lf, 0, SEEK_END) == 0)             {
                 lsz = ftell(lf);
             }
             fclose(lf);
         }
-        if (lsz < 0) {
+        if (lsz < 0)         {
             lsz = 0;
         }
         keptcap = ((size_t)(lsz) + 2);
         kept = (char *)(malloc(keptcap));
-        if ((!kept)) {
+        if ((!kept))         {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
     }
-    if (tool_pkg_pkg_lock_keep(kept, keptcap) != 0) {
+    if (ct_tool_pkg_pkg_lock_keep(kept, keptcap) != 0)     {
         free(kept);
         return 1;
     }
     klen = strlen(kept);
-    if (tool_pkg_pkgo_lock_reserve(self, ((self->locklen + (int)(klen)) + 1)) != 0) {
+    if (ct_tool_pkg_pkgo_lock_reserve(self, ((self->locklen + (int)(klen)) + 1)) != 0)     {
         fprintf(stderr, "ctc: ct.lock is too large to merge\n");
         free(kept);
         return 1;
@@ -1167,53 +1167,53 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     self->locklen += (int)(klen);
     free(kept);
     f = fopen("./ct.lock", "w");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
         return 1;
     }
     fputs("# ct-lock 2\n", f);
     fputs(self->lock, f);
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
         return 1;
     }
-    if (tool_pkg_pkgo_remember_dep(self, spec) != 0) {
+    if (ct_tool_pkg_pkgo_remember_dep(self, spec) != 0)     {
         return 1;
     }
     ninst = 0;
     nreuse = 0;
-    for (i = 0; i < self->nrecs; i++) {
-        if (strcmp(self->recs[i].action, "reused") == 0) {
+    for (i = 0; i < self->nrecs; i++)     {
+        if (strcmp(self->recs[i].action, "reused") == 0)         {
             nreuse++;
         }
-        else {
+        else         {
             ninst++;
         }
     }
-    if (self->json) {
+    if (self->json)     {
         printf("{\"requested\":\"%s\",\"packages\":[", spec);
-        for (i = 0; i < self->nrecs; i++) {
+        for (i = 0; i < self->nrecs; i++)         {
             struct tool_pkg_PkgRec * r = (&self->recs[i]);
             printf("%s{\"name\":\"%s\",\"version\":\"%s\",\"publisher\":\"%s\",""\"source\":\"%s\",\"url\":\"%s\",\"spec\":\"%s@%s\",""\"tag\":\"%s\",""\"commit\":\"%s\",\"store\":\"%s\",\"digest\":\"%s\",""\"action\":\"%s\"}", (i ? "," : ""), r->name, r->version, r->publisher, r->kind, r->url, r->url, r->version, r->tag, r->commit, r->store, r->digest, r->action);
         }
         printf("],\"summary\":{\"packages\":%d,\"installed\":%d,\"reused\":%d}}\n", self->nrecs, ninst, nreuse);
     }
-    else {
-        if (self->quiet) {
-            for (i = 0; i < self->nrecs; i++) {
+    else     {
+        if (self->quiet)         {
+            for (i = 0; i < self->nrecs; i++)             {
                 printf("%s %s %s@%s\n", self->recs[i].name, self->recs[i].version, self->recs[i].url, self->recs[i].version);
             }
         }
-        else {
+        else         {
             printf("requested  %s\n", spec);
-            for (i = 0; i < self->nrecs; i++) {
+            for (i = 0; i < self->nrecs; i++)             {
                 struct tool_pkg_PkgRec * r = (&self->recs[i]);
                 printf("resolved   %s %s\n", r->name, r->version);
                 printf("  source   %s@%s\n", r->url, r->version);
-                if (strcmp(r->tag, "-") != 0) {
+                if (strcmp(r->tag, "-") != 0)                 {
                     printf("  tag      %s\n", r->tag);
                 }
-                if (strcmp(r->commit, "-") != 0) {
+                if (strcmp(r->commit, "-") != 0)                 {
                     printf("  commit   %s\n", r->commit);
                 }
                 printf("  store    %s\n", r->store);
@@ -1226,7 +1226,7 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:915 */
-int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
+int ct_tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     FILE * f;
     DIR * d;
     struct dirent * e;
@@ -1249,10 +1249,10 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     int qlfcap;
     char * dpath;
     char * drange;
-    char * dname = tool_pkg_pkgo_row(self);
+    char * dname = ct_tool_pkg_pkgo_row(self);
     char * iline;
     int ilinecap;
-    char * imp = tool_pkg_pkgo_row(self);
+    char * imp = ct_tool_pkg_pkgo_row(self);
     char * rel;
     char * cand;
     int nlock;
@@ -1266,7 +1266,7 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     (void)(self);
     iline = 0;
     ilinecap = 0;
-    if (((!dname) || (!imp))) {
+    if (((!dname) || (!imp)))     {
         return 1;
     }
     pdeps.spec = 0;
@@ -1286,155 +1286,155 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     qlf = 0;
     qlfcap = 0;
     f = fopen("./ct.pkg", "r");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: cannot open './ct.pkg'\n");
         return 1;
     }
     fclose(f);
-    if (tool_pkg_pkgo_read_manifest(self, ".", (&pname), (&pver), (&pdeps)) != 0) {
+    if (ct_tool_pkg_pkgo_read_manifest(self, ".", (&pname), (&pver), (&pdeps)) != 0)     {
         fprintf(stderr, "ctc: cannot read './ct.pkg'\n");
         return 1;
     }
-    if (tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0) {
+    if (ct_tool_pkg_pkg_verify_lock(prog, (&lrows), (&nlock), (&lockcap)) != 0)     {
         return 1;
     }
-    for (i = 0; i < pdeps.n; i++) {
+    for (i = 0; i < pdeps.n; i++)     {
         char * spec;
         spec = pdeps.spec[i];
-        if (((tool_pkg_pkgo_split_spec(self, spec, (&dpath), (&drange)) != 0) || (tool_pkg_pkgo_dep_name(self, spec, dname, TEXT_LIMIT) != 0))) {
+        if (((ct_tool_pkg_pkgo_split_spec(self, spec, (&dpath), (&drange)) != 0) || (ct_tool_pkg_pkgo_dep_name(self, spec, dname, TEXT_LIMIT) != 0)))         {
             fprintf(stderr, "ctc: bad dependency '%s'\n", spec);
             rc = 1;
             continue;
         }
         seen = 0;
-        for (j = 0; j < nlock; j++) {
+        for (j = 0; j < nlock; j++)         {
             const char * ls = strrchr(lrows[j].name, '/');
-            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && tool_pkg_pkgo_range_match(self, drange, lrows[j].ver))) {
+            if ((((strcmp(lrows[j].name, dname) == 0) || ((ls != NULL) && (strcmp((ls + 1), dname) == 0))) && ct_tool_pkg_pkgo_range_match(self, drange, lrows[j].ver)))             {
                 seen = 1;
             }
         }
-        if ((!seen)) {
+        if ((!seen))         {
             fprintf(stderr, "ctc: dependency '%s' is not satisfied by ct.lock\n", spec);
             rc = 1;
         }
     }
-    tool_pkg_pkg_deps_free((&pdeps));
-    if (rc != 0) {
+    ct_tool_pkg_pkg_deps_free((&pdeps));
+    if (rc != 0)     {
         return 1;
     }
-    for (i = 0; i < nlock; i++) {
-        vdir = tool_pkg_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
-        if ((!vdir)) {
+    for (i = 0; i < nlock; i++)     {
+        vdir = ct_tool_pkg_pkg_store_pkgdir(lrows[i].name, lrows[i].ver);
+        if ((!vdir))         {
             return 1;
         }
-        if (strcmp(lrows[i].ns, ".") == 0) {
-            lrows[i].ipath = tool_pkg_pkgo_text_dup(self, vdir);
+        if (strcmp(lrows[i].ns, ".") == 0)         {
+            lrows[i].ipath = ct_tool_pkg_pkgo_text_dup(self, vdir);
         }
-        else {
-            lrows[i].ipath = tool_pkg_pkg_pathf(self, "%s/%s", vdir, lrows[i].ns);
+        else         {
+            lrows[i].ipath = ct_tool_pkg_pkg_pathf(self, "%s/%s", vdir, lrows[i].ns);
         }
-        if ((!lrows[i].ipath)) {
+        if ((!lrows[i].ipath))         {
             return 1;
         }
-        if (tool_pkg_pkg_read_meta(vdir, (&cf), (&lf), (&rq)) != 0) {
+        if (ct_tool_pkg_pkg_read_meta(vdir, (&cf), (&lf), (&rq)) != 0)         {
             fprintf(stderr, "ctc: package '%s' has metadata that does not fit\n", lrows[i].name);
             return 1;
         }
-        if (tool_pkg_pkg_check_requires(lrows[i].name, rq) != 0) {
-            if ((!self->force)) {
+        if (ct_tool_pkg_pkg_check_requires(lrows[i].name, rq) != 0)         {
+            if ((!self->force))             {
                 fprintf(stderr, "ctc: use --force to install anyway\n");
                 return 1;
             }
             fprintf(stderr, "ctc: continuing despite the requires mismatch (--force)\n");
         }
-        if (((tool_pkg_pkgo_append_words(self, (&allcf), (&allcfcap), cf) != 0) || (tool_pkg_pkgo_append_words(self, (&alldf), (&alldfcap), lf) != 0))) {
+        if (((ct_tool_pkg_pkgo_append_words(self, (&allcf), (&allcfcap), cf) != 0) || (ct_tool_pkg_pkgo_append_words(self, (&alldf), (&alldfcap), lf) != 0)))         {
             fprintf(stderr, "ctc: package flags are too long\n");
             return 1;
         }
     }
     d = opendir(".");
-    if (d) {
-        for (; ; ) {
+    if (d)     {
+        for (; ; )         {
             e = readdir(d);
-            if (e == NULL) {
+            if (e == NULL)             {
                 break;
             }
             nl = strlen(e->d_name);
-            if (((nl <= 3) || (strcmp(((e->d_name + nl) - 3), ".ct") != 0))) {
+            if (((nl <= 3) || (strcmp(((e->d_name + nl) - 3), ".ct") != 0)))             {
                 continue;
             }
             f = fopen(e->d_name, "r");
-            if (f == NULL) {
+            if (f == NULL)             {
                 continue;
             }
-            while (tool_pkg_pkgo_text_fgets(self, (&iline), (&ilinecap), f) == 1) {
+            while (ct_tool_pkg_pkgo_text_fgets(self, (&iline), (&ilinecap), f) == 1)             {
                 char * p = iline;
                 char * q = imp;
-                while ((((*p) == ' ') || ((*p) == '\t'))) {
+                while ((((*p) == ' ') || ((*p) == '\t')))                 {
                     p++;
                 }
-                if (strncmp(p, "import", 6) != 0) {
+                if (strncmp(p, "import", 6) != 0)                 {
                     continue;
                 }
                 p += 6;
-                if ((((*p) != ' ') && ((*p) != '\t'))) {
+                if ((((*p) != ' ') && ((*p) != '\t')))                 {
                     continue;
                 }
-                while ((((*p) == ' ') || ((*p) == '\t'))) {
+                while ((((*p) == ' ') || ((*p) == '\t')))                 {
                     p++;
                 }
-                while (((((((*p) && ((*p) != ';')) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r'))) {
-                    if (((q - imp) + 1) >= TEXT_LIMIT) {
+                while (((((((*p) && ((*p) != ';')) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r')))                 {
+                    if (((q - imp) + 1) >= TEXT_LIMIT)                     {
                         break;
                     }
                     (*q++) = (*p++);
                 }
                 (*q) = 0;
-                if ((!imp[0])) {
+                if ((!imp[0]))                 {
                     continue;
                 }
-                rel = tool_pkg_pkgo_text_dup(self, imp);
-                if ((!rel)) {
+                rel = ct_tool_pkg_pkgo_text_dup(self, imp);
+                if ((!rel))                 {
                     rc = 1;
                     continue;
                 }
-{
+                {
                     char * r = rel;
-                    for (p = rel; (*p); p++) {
-                        if ((((*p) == ':') && (p[1] == ':'))) {
+                    for (p = rel; (*p); p++)                     {
+                        if ((((*p) == ':') && (p[1] == ':')))                         {
                             (*r++) = '/';
                             p++;
                         }
-                        else {
+                        else                         {
                             (*r++) = (*p);
                         }
                     }
                     (*r) = 0;
                 }
                 seen = 0;
-                cand = tool_pkg_pkg_pathf(self, "%s.h.ct", rel);
-                if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode))) {
+                cand = ct_tool_pkg_pkg_pathf(self, "%s.h.ct", rel);
+                if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode)))                 {
                     seen = 1;
                 }
-                if ((!seen)) {
-                    cand = tool_pkg_pkg_pathf(self, "%s.ct", rel);
-                    if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode))) {
+                if ((!seen))                 {
+                    cand = ct_tool_pkg_pkg_pathf(self, "%s.ct", rel);
+                    if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode)))                     {
                         seen = 1;
                     }
                 }
-                for (j = 0; ((!seen) && (j < nlock)); j++) {
-                    cand = tool_pkg_pkg_pathf(self, "%s/%s.h.ct", lrows[j].ipath, rel);
-                    if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode))) {
+                for (j = 0; ((!seen) && (j < nlock)); j++)                 {
+                    cand = ct_tool_pkg_pkg_pathf(self, "%s/%s.h.ct", lrows[j].ipath, rel);
+                    if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode)))                     {
                         seen = 1;
                     }
-                    if ((!seen)) {
-                        cand = tool_pkg_pkg_pathf(self, "%s/%s.ct", lrows[j].ipath, rel);
-                        if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode))) {
+                    if ((!seen))                     {
+                        cand = ct_tool_pkg_pkg_pathf(self, "%s/%s.ct", lrows[j].ipath, rel);
+                        if (((cand && (stat(cand, (&st)) == 0)) && S_ISREG(st.st_mode)))                         {
                             seen = 1;
                         }
                     }
                 }
-                if ((!seen)) {
+                if ((!seen))                 {
                     fprintf(stderr, "ctc: '%s' cannot resolve import '%s'\n", e->d_name, rel);
                     rc = 1;
                 }
@@ -1443,48 +1443,48 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
         }
         closedir(d);
     }
-    if (rc != 0) {
+    if (rc != 0)     {
         return 1;
     }
-    if (((allcf != 0) && allcf[0])) {
-        rc = tool_pkg_pkgo_sh_quote_flags(self, allcf, (&qcf), (&qcfcap));
-        if (rc == (-2)) {
+    if (((allcf != 0) && allcf[0]))     {
+        rc = ct_tool_pkg_pkgo_sh_quote_flags(self, allcf, (&qcf), (&qcfcap));
+        if (rc == (-2))         {
             fprintf(stderr, "ctc: package cflags contain a shell metacharacter; refusing to print a build command\n");
             return 1;
         }
-        if (rc != 0) {
+        if (rc != 0)         {
             return 1;
         }
     }
-    if (((alldf != 0) && alldf[0])) {
-        rc = tool_pkg_pkgo_sh_quote_flags(self, alldf, (&qlf), (&qlfcap));
-        if (rc == (-2)) {
+    if (((alldf != 0) && alldf[0]))     {
+        rc = ct_tool_pkg_pkgo_sh_quote_flags(self, alldf, (&qlf), (&qlfcap));
+        if (rc == (-2))         {
             fprintf(stderr, "ctc: package ldflags contain a shell metacharacter; refusing to print a build command\n");
             return 1;
         }
-        if (rc != 0) {
+        if (rc != 0)         {
             return 1;
         }
     }
     printf("%s build", prog);
-    if (((qcf != 0) && qcf[0])) {
+    if (((qcf != 0) && qcf[0]))     {
         printf(" --cflags %s", qcf);
     }
-    if (((qlf != 0) && qlf[0])) {
+    if (((qlf != 0) && qlf[0]))     {
         printf(" --ldflags %s", qlf);
     }
     d = opendir(".");
-    if (d) {
-        for (; ; ) {
+    if (d)     {
+        for (; ; )         {
             e = readdir(d);
-            if (e == NULL) {
+            if (e == NULL)             {
                 break;
             }
             nl = strlen(e->d_name);
-            if (((nl <= 3) || (strcmp(((e->d_name + nl) - 3), ".ct") != 0))) {
+            if (((nl <= 3) || (strcmp(((e->d_name + nl) - 3), ".ct") != 0)))             {
                 continue;
             }
-            if (((stat(e->d_name, (&st)) != 0) || (!S_ISREG(st.st_mode)))) {
+            if (((stat(e->d_name, (&st)) != 0) || (!S_ISREG(st.st_mode))))             {
                 continue;
             }
             printf(" %s", e->d_name);
@@ -1492,7 +1492,7 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
         }
         closedir(d);
     }
-    if (units == 0) {
+    if (units == 0)     {
         printf(" <unit>.ct");
     }
     printf(" -o build\n");
@@ -1500,13 +1500,13 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1139 */
-int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
+int ct_tool_pkg_pkgo_get_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
     const char * spec;
     int i;
     (void)(self);
     spec = NULL;
-    for (i = 0; i < argc; i++) {
-        if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0))) {
+    for (i = 0; i < argc; i++)     {
+        if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0)))         {
             printf("usage: %s get [--index <path>] [--force] [--refresh] [-q|--quiet] [--json] <spec>[@<range>]\n", self->prog);
             printf("  spec: a local directory (. or / or file://) or a git package\n""        (a <publisher>/<name> via CT_INDEX, or an https URL;\n""        a bare name has no resolver in this build)\n");
             printf("  --force  get even when a package 'requires' this compiler version\n");
@@ -1515,64 +1515,64 @@ int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg * self, int argc, char * * argv) 
             printf("  --json       machine-readable result on stdout\n");
             return 0;
         }
-        if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0))) {
+        if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0)))         {
             printf("%s v%s\n", self->prog, self->version);
             return 0;
         }
-        if (strcmp(argv[i], "--index") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[i], "--index") == 0)         {
+            if ((i + 1) >= argc)             {
                 fprintf(stderr, "ctc: --index needs an argument\n");
                 return 1;
             }
             i++;
-            self->index = tool_pkg_pkgo_text_dup(self, argv[i]);
-            if ((!self->index)) {
+            self->index = ct_tool_pkg_pkgo_text_dup(self, argv[i]);
+            if ((!self->index))             {
                 return 1;
             }
             self->have_index = 1;
             continue;
         }
-        if (strcmp(argv[i], "--force") == 0) {
+        if (strcmp(argv[i], "--force") == 0)         {
             self->force = 1;
             continue;
         }
-        if (strcmp(argv[i], "--refresh") == 0) {
+        if (strcmp(argv[i], "--refresh") == 0)         {
             self->refresh = 1;
             continue;
         }
-        if (((strcmp(argv[i], "-q") == 0) || (strcmp(argv[i], "--quiet") == 0))) {
+        if (((strcmp(argv[i], "-q") == 0) || (strcmp(argv[i], "--quiet") == 0)))         {
             self->quiet = 1;
             continue;
         }
-        if (strcmp(argv[i], "--json") == 0) {
+        if (strcmp(argv[i], "--json") == 0)         {
             self->json = 1;
             continue;
         }
-        if (((argv[i][0] == '-') && argv[i][1])) {
+        if (((argv[i][0] == '-') && argv[i][1]))         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
             return 1;
         }
         spec = argv[i];
     }
-    if ((!spec)) {
+    if ((!spec))     {
         fprintf(stderr, "usage: %s get [--index <path>] [--force] <spec>[@<range>]\n", self->prog);
         return 1;
     }
-    return tool_pkg_pkgo_get(self, spec, ".");
+    return ct_tool_pkg_pkgo_get(self, spec, ".");
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1201 */
-int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
+int ct_tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
     int ai;
     char * cdir;
     char * cpath;
     char * cline;
     int clinecap;
-    char * cname = tool_pkg_pkgo_row(self);
-    char * cpub = tool_pkg_pkgo_row(self);
-    char * cver = tool_pkg_pkgo_row(self);
-    char * cns = tool_pkg_pkgo_row(self);
-    char * ckey = tool_pkg_pkgo_row(self);
-    char * cval = tool_pkg_pkgo_row(self);
+    char * cname = ct_tool_pkg_pkgo_row(self);
+    char * cpub = ct_tool_pkg_pkgo_row(self);
+    char * cver = ct_tool_pkg_pkgo_row(self);
+    char * cns = ct_tool_pkg_pkgo_row(self);
+    char * ckey = ct_tool_pkg_pkgo_row(self);
+    char * cval = ct_tool_pkg_pkgo_row(self);
     char * cp;
     char * ck;
     char * cv;
@@ -1592,36 +1592,36 @@ int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * ar
     clinecap = 0;
     cqueue = 0;
     cqcap = 0;
-    if (((((((!cname) || (!cpub)) || (!cver)) || (!cns)) || (!ckey)) || (!cval))) {
+    if (((((((!cname) || (!cpub)) || (!cver)) || (!cns)) || (!ckey)) || (!cval)))     {
         return 1;
     }
-    if (((argc > 1) && (strcmp(argv[0], "check") == 0))) {
-        for (ai = 2; ai < argc; ai++) {
-            if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    if (((argc > 1) && (strcmp(argv[0], "check") == 0)))     {
+        for (ai = 2; ai < argc; ai++)         {
+            if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))             {
                 printf("usage: %s pkg check <dir>\n", self->prog);
                 printf("  read-only: PK-1 ct.pkg, PK-2 name/publisher/version/ns-root,\n");
                 printf("  PK-5 ns-root shape, PK-8 no absolute -I in the package tree\n");
                 return 0;
             }
-            if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+            if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))             {
                 printf("%s v%s\n", self->prog, self->version);
                 return 0;
             }
-            if (argv[ai][0] == '-') {
+            if (argv[ai][0] == '-')             {
                 fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
                 return 1;
             }
         }
-        if (argc != 2) {
+        if (argc != 2)         {
             fprintf(stderr, "usage: %s pkg check <dir>\n", self->prog);
             return 1;
         }
-        cpath = tool_pkg_pkg_pathf(self, "%s/ct.pkg", argv[1]);
-        if ((!cpath)) {
+        cpath = ct_tool_pkg_pkg_pathf(self, "%s/ct.pkg", argv[1]);
+        if ((!cpath))         {
             return 1;
         }
         cf = fopen(cpath, "r");
-        if (cf == NULL) {
+        if (cf == NULL)         {
             fprintf(stderr, "ctc: cannot read '%s'\n", cpath);
             return 1;
         }
@@ -1629,50 +1629,50 @@ int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * ar
         cpub[0] = 0;
         cver[0] = 0;
         cns[0] = 0;
-        while (tool_pkg_pkgo_text_fgets(self, (&cline), (&clinecap), cf) == 1) {
+        while (ct_tool_pkg_pkgo_text_fgets(self, (&cline), (&clinecap), cf) == 1)         {
             cp = cline;
-            while ((((*cp) == ' ') || ((*cp) == '\t'))) {
+            while ((((*cp) == ' ') || ((*cp) == '\t')))             {
                 cp++;
             }
-            if ((((((*cp) == '#') || ((*cp) == '\n')) || ((*cp) == '\r')) || ((*cp) == 0))) {
+            if ((((((*cp) == '#') || ((*cp) == '\n')) || ((*cp) == '\r')) || ((*cp) == 0)))             {
                 continue;
             }
             ck = ckey;
-            while (((((((*cp) != 0) && ((*cp) != '=')) && ((*cp) != ' ')) && ((*cp) != '\t')) && ((*cp) != '\n'))) {
+            while (((((((*cp) != 0) && ((*cp) != '=')) && ((*cp) != ' ')) && ((*cp) != '\t')) && ((*cp) != '\n')))             {
                 (*ck++) = (*cp++);
             }
             (*ck) = 0;
-            while ((((*cp) == ' ') || ((*cp) == '\t'))) {
+            while ((((*cp) == ' ') || ((*cp) == '\t')))             {
                 cp++;
             }
-            if ((*cp) != '=') {
+            if ((*cp) != '=')             {
                 continue;
             }
             cp++;
-            while ((((*cp) == ' ') || ((*cp) == '\t'))) {
+            while ((((*cp) == ' ') || ((*cp) == '\t')))             {
                 cp++;
             }
             cv = cval;
-            while ((((((((*cp) != 0) && ((*cp) != '\n')) && ((*cp) != '\r')) && ((*cp) != ' ')) && ((*cp) != '\t')) && ((*cp) != '#'))) {
+            while ((((((((*cp) != 0) && ((*cp) != '\n')) && ((*cp) != '\r')) && ((*cp) != ' ')) && ((*cp) != '\t')) && ((*cp) != '#')))             {
                 (*cv++) = (*cp++);
             }
             (*cv) = 0;
-            if (cval[0] == 0) {
+            if (cval[0] == 0)             {
                 continue;
             }
-            if (strcmp(ckey, "name") == 0) {
+            if (strcmp(ckey, "name") == 0)             {
                 snprintf(cname, TEXT_LIMIT, "%s", cval);
             }
-            else {
-                if (strcmp(ckey, "publisher") == 0) {
+            else             {
+                if (strcmp(ckey, "publisher") == 0)                 {
                     snprintf(cpub, TEXT_LIMIT, "%s", cval);
                 }
-                else {
-                    if (strcmp(ckey, "version") == 0) {
+                else                 {
+                    if (strcmp(ckey, "version") == 0)                     {
                         snprintf(cver, TEXT_LIMIT, "%s", cval);
                     }
-                    else {
-                        if (strcmp(ckey, "ns-root") == 0) {
+                    else                     {
+                        if (strcmp(ckey, "ns-root") == 0)                         {
                             snprintf(cns, TEXT_LIMIT, "%s", cval);
                         }
                     }
@@ -1681,108 +1681,108 @@ int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * ar
         }
         fclose(cf);
         cbads = 0;
-        if (cname[0] == 0) {
+        if (cname[0] == 0)         {
             fprintf(stderr, "ctc: '%s' is missing 'name'\n", cpath);
             cbads = 1;
         }
-        if (((cpub[0] == 0) || (strcmp(cpub, "local") == 0))) {
+        if (((cpub[0] == 0) || (strcmp(cpub, "local") == 0)))         {
             fprintf(stderr, "ctc: '%s' is missing 'publisher'%s\n", cpath, (cpub[0] ? " (local is a placeholder)" : ""));
             cbads = 1;
         }
-        if (cver[0] == 0) {
+        if (cver[0] == 0)         {
             fprintf(stderr, "ctc: '%s' is missing 'version'\n", cpath);
             cbads = 1;
         }
-        if (cns[0] == 0) {
+        if (cns[0] == 0)         {
             fprintf(stderr, "ctc: '%s' is missing 'ns-root'\n", cpath);
             cbads = 1;
         }
-        if (cbads) {
+        if (cbads)         {
             return 1;
         }
-        if (((cns[0] == '/') || (strstr(cns, "..") != NULL))) {
+        if (((cns[0] == '/') || (strstr(cns, "..") != NULL)))         {
             fprintf(stderr, "ctc: ns-root '%s' must be a relative path without '..'\n", cns);
             return 1;
         }
-        cdir = tool_pkg_pkg_pathf(self, "%s/%s", argv[1], cns);
-        if ((!cdir)) {
+        cdir = ct_tool_pkg_pkg_pathf(self, "%s/%s", argv[1], cns);
+        if ((!cdir))         {
             return 1;
         }
-        if (((stat(cdir, (&cst)) != 0) || (!S_ISDIR(cst.st_mode)))) {
+        if (((stat(cdir, (&cst)) != 0) || (!S_ISDIR(cst.st_mode))))         {
             fprintf(stderr, "ctc: ns-root '%s' of '%s/%s' is not a directory\n", cdir, cpub, cname);
             return 1;
         }
         cfound = 0;
         cqh = 0;
         cqt = 0;
-        if (tool_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0) {
+        if (ct_tool_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             return 1;
         }
-        cqueue[cqt] = tool_pkg_pkgo_text_dup(self, argv[1]);
-        if ((!cqueue[cqt])) {
+        cqueue[cqt] = ct_tool_pkg_pkgo_text_dup(self, argv[1]);
+        if ((!cqueue[cqt]))         {
             return 1;
         }
         cqt++;
-        while (((cqh < cqt) && (!cfound))) {
+        while (((cqh < cqt) && (!cfound)))         {
             cd = opendir(cqueue[cqh]);
-            if (cd != NULL) {
-                while ((ce = readdir(cd)) != NULL) {
-                    if (((strcmp(ce->d_name, ".") == 0) || (strcmp(ce->d_name, "..") == 0))) {
+            if (cd != NULL)             {
+                while ((ce = readdir(cd)) != NULL)                 {
+                    if (((strcmp(ce->d_name, ".") == 0) || (strcmp(ce->d_name, "..") == 0)))                     {
                         continue;
                     }
-                    if ((((((strcmp(ce->d_name, ".git") == 0) || (strcmp(ce->d_name, "docs") == 0)) || (strcmp(ce->d_name, "issues") == 0)) || (strcmp(ce->d_name, "battle") == 0)) || (strcmp(ce->d_name, "test") == 0))) {
+                    if ((((((strcmp(ce->d_name, ".git") == 0) || (strcmp(ce->d_name, "docs") == 0)) || (strcmp(ce->d_name, "issues") == 0)) || (strcmp(ce->d_name, "battle") == 0)) || (strcmp(ce->d_name, "test") == 0)))                     {
                         continue;
                     }
-                    cpath = tool_pkg_pkg_pathf(self, "%s/%s", cqueue[cqh], ce->d_name);
-                    if ((!cpath)) {
+                    cpath = ct_tool_pkg_pkg_pathf(self, "%s/%s", cqueue[cqh], ce->d_name);
+                    if ((!cpath))                     {
                         continue;
                     }
-                    if (stat(cpath, (&cst)) != 0) {
+                    if (stat(cpath, (&cst)) != 0)                     {
                         continue;
                     }
-                    if (S_ISDIR(cst.st_mode)) {
-                        if (tool_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0) {
+                    if (S_ISDIR(cst.st_mode))                     {
+                        if (ct_tool_pkg_pkg_ptrrows_ensure((&cqueue), (&cqcap), (cqt + 1)) != 0)                         {
                             fprintf(stderr, "ctc: out of memory\n");
                             return 1;
                         }
-                        cqueue[cqt] = tool_pkg_pkgo_text_dup(self, cpath);
-                        if ((!cqueue[cqt])) {
+                        cqueue[cqt] = ct_tool_pkg_pkgo_text_dup(self, cpath);
+                        if ((!cqueue[cqt]))                         {
                             return 1;
                         }
                         cqt++;
                         continue;
                     }
-                    if (((!S_ISREG(cst.st_mode)) || (cst.st_size > 262144))) {
+                    if (((!S_ISREG(cst.st_mode)) || (cst.st_size > 262144)))                     {
                         continue;
                     }
-                    if (((strlen(cpath) > 3) && (strcmp(((cpath + strlen(cpath)) - 3), ".md") == 0))) {
+                    if (((strlen(cpath) > 3) && (strcmp(((cpath + strlen(cpath)) - 3), ".md") == 0)))                     {
                         continue;
                     }
                     cf = fopen(cpath, "r");
-                    if (cf == NULL) {
+                    if (cf == NULL)                     {
                         continue;
                     }
-                    while (tool_pkg_pkgo_text_fgets(self, (&cline), (&clinecap), cf) == 1) {
-                        for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2) {
-                            if ((((((cp != cline) && (cp[(-1)] != ' ')) && (cp[(-1)] != '\t')) && (cp[(-1)] != '"')) && (cp[(-1)] != '\''))) {
+                    while (ct_tool_pkg_pkgo_text_fgets(self, (&cline), (&clinecap), cf) == 1)                     {
+                        for (cp = cline; (cp = strstr(cp, "-I")) != NULL; cp += 2)                         {
+                            if ((((((cp != cline) && (cp[(-1)] != ' ')) && (cp[(-1)] != '\t')) && (cp[(-1)] != '"')) && (cp[(-1)] != '\'')))                             {
                                 continue;
                             }
                             cq = (cp + 2);
-                            while ((((*cq) == ' ') || ((*cq) == '\t'))) {
+                            while ((((*cq) == ' ') || ((*cq) == '\t')))                             {
                                 cq++;
                             }
-                            if ((*cq) == '/') {
+                            if ((*cq) == '/')                             {
                                 cfound = 1;
                                 break;
                             }
                         }
-                        if (cfound) {
+                        if (cfound)                         {
                             break;
                         }
                     }
                     fclose(cf);
-                    if (cfound) {
+                    if (cfound)                     {
                         break;
                     }
                 }
@@ -1790,39 +1790,39 @@ int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * ar
             }
             cqh++;
         }
-        if (cfound) {
+        if (cfound)         {
             fprintf(stderr, "ctc: '%s' contains an absolute -I\n", cpath);
             return 1;
         }
         printf("ok: 4 criteria\n");
         return 0;
     }
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s install [--force]\n", self->prog);
             printf("  verify the store against ct.lock and print the suggested build command\n");
             printf("  --force  install even when a package 'requires' this compiler version\n");
             return 0;
         }
-        if (strcmp(argv[ai], "--force") == 0) {
+        if (strcmp(argv[ai], "--force") == 0)         {
             self->force = 1;
             continue;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", self->prog, self->version);
             return 0;
         }
-        if (argv[ai][0] == '-') {
+        if (argv[ai][0] == '-')         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
             return 1;
         }
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    return tool_pkg_pkgo_install(self, self->prog);
+    return ct_tool_pkg_pkgo_install(self, self->prog);
 }
 /* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1398 */
-int tool_pkg_pkg_migrate(const char * prog) {
+int ct_tool_pkg_pkg_migrate(const char * prog) {
     FILE * f;
     char * line;
     int linecap;
@@ -1844,7 +1844,7 @@ int tool_pkg_pkg_migrate(const char * prog) {
     char * store;
     char dig[80];
     char cdig[80];
-    char * name = tool_pkg_pkgo_row((&tool_pkg_g_pkg));
+    char * name = ct_tool_pkg_pkgo_row((&tool_pkg_g_pkg));
     char ver[32];
     char typ[16];
     char commit[64];
@@ -1852,7 +1852,7 @@ int tool_pkg_pkg_migrate(const char * prog) {
     line = 0;
     linecap = 0;
     fr = 0;
-    if ((!name)) {
+    if ((!name))     {
         return 1;
     }
     deps.spec = 0;
@@ -1861,25 +1861,25 @@ int tool_pkg_pkg_migrate(const char * prog) {
     outlen = 0;
     outcap = MAX_LOCK;
     out = (char *)(malloc((size_t)(outcap)));
-    if ((!out)) {
+    if ((!out))     {
         fprintf(stderr, "ctc: out of memory\n");
         return 1;
     }
     out[0] = 0;
     f = fopen("./ct.lock", "r");
-    if (f == NULL) {
+    if (f == NULL)     {
         free(out);
         fprintf(stderr, "ctc: no './ct.lock'; nothing to migrate\n");
         return 1;
     }
     fmt = 1;
-    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0)))) {
+    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0))))     {
         fmt = 2;
     }
-    else {
+    else     {
         rewind(f);
     }
-    if (fmt == 2) {
+    if (fmt == 2)     {
         free(out);
         fprintf(stderr, "ctc: ct.lock is already v2; nothing to migrate\n");
         fclose(f);
@@ -1887,7 +1887,7 @@ int tool_pkg_pkg_migrate(const char * prog) {
     }
     nrow = 0;
     rc = 0;
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         int ntok;
@@ -1896,100 +1896,100 @@ int tool_pkg_pkg_migrate(const char * prog) {
         ntok = 0;
         p = line;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
-        while ((*p)) {
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((*p))         {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
-            if ((!(*p))) {
+            if ((!(*p)))             {
                 break;
             }
-            if (ntok < 12) {
+            if (ntok < 12)             {
                 tok[ntok] = p;
                 ntok++;
             }
-            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 (*p) = 0;
                 p++;
             }
         }
-        if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 5))) {
+        if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 5)))         {
             continue;
         }
         snprintf(name, TEXT_LIMIT, "%s", tok[0]);
         snprintf(ver, sizeof(ver), "%s", tok[1]);
         snprintf(typ, sizeof(typ), "%s", tok[2]);
         commit[0] = 0;
-        if (strcmp(typ, "git") == 0) {
+        if (strcmp(typ, "git") == 0)         {
             snprintf(commit, sizeof(commit), "%s", tok[3]);
         }
         snprintf(dig, sizeof(dig), "%s", tok[(ntok - 1)]);
-        src = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "./vendor/%s", name);
-        if ((!src)) {
+        src = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "./vendor/%s", name);
+        if ((!src))         {
             rc = 1;
             continue;
         }
-        if (((stat(src, (&st)) != 0) || (!S_ISDIR(st.st_mode)))) {
+        if (((stat(src, (&st)) != 0) || (!S_ISDIR(st.st_mode))))         {
             fprintf(stderr, "ctc: '%s' is locked but not vendored at '%s'\n", name, src);
             rc = 1;
             continue;
         }
-        if (tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), src, (&mname), (&mver), (&deps)) != 0) {
-            tool_pkg_pkg_deps_free((&deps));
+        if (ct_tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), src, (&mname), (&mver), (&deps)) != 0)         {
+            ct_tool_pkg_pkg_deps_free((&deps));
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;
         }
-        tool_pkg_pkg_deps_free((&deps));
-        if (((strcmp(mname, name) != 0) || (strcmp(mver, ver) != 0))) {
+        ct_tool_pkg_pkg_deps_free((&deps));
+        if (((strcmp(mname, name) != 0) || (strcmp(mver, ver) != 0)))         {
             fprintf(stderr, "ctc: '%s/ct.pkg' names '%s %s', lock says '%s %s'\n", src, mname, mver, name, ver);
             rc = 1;
             continue;
         }
-        if (tool_pkg_pkg_read_identity(src, (&publisher), (&nsroot)) != 0) {
+        if (ct_tool_pkg_pkg_read_identity(src, (&publisher), (&nsroot)) != 0)         {
             fprintf(stderr, "ctc: cannot read '%s/ct.pkg'\n", src);
             rc = 1;
             continue;
         }
-        if (((tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0))) {
+        if (((ct_tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), src, cdig, sizeof(cdig)) != 0) || (strcmp(cdig, dig) != 0)))         {
             fprintf(stderr, "ctc: '%s' does not match ct.lock\n", name);
             rc = 1;
             continue;
         }
-        store = tool_pkg_pkg_store_commit(src, publisher, name, ver, nsroot, dig);
-        if ((!store)) {
+        store = ct_tool_pkg_pkg_store_commit(src, publisher, name, ver, nsroot, dig);
+        if ((!store))         {
             rc = 1;
             continue;
         }
-        for (; ; ) {
+        for (; ; )         {
             w = snprintf((out + outlen), (size_t)((outcap - outlen)), "%s/%s %s git - %s %s %s\n", publisher, name, ver, (commit[0] ? commit : "-"), nsroot, dig);
-            if (w < 0) {
+            if (w < 0)             {
                 free(out);
                 fclose(f);
                 return 1;
             }
-            if (w < (outcap - outlen)) {
+            if (w < (outcap - outlen))             {
                 break;
             }
-            if (((outcap >= CAP_LIMIT) || (((outlen + w) + 1) > CAP_LIMIT))) {
+            if (((outcap >= CAP_LIMIT) || (((outlen + w) + 1) > CAP_LIMIT)))             {
                 fprintf(stderr, "ctc: ct.lock is too large to migrate\n");
                 free(out);
                 fclose(f);
                 return 1;
             }
             outcap *= 2;
-            if (outcap > CAP_LIMIT) {
+            if (outcap > CAP_LIMIT)             {
                 outcap = CAP_LIMIT;
             }
-{
+            {
                 char * grown = (char *)(realloc(out, (size_t)(outcap)));
-                if ((!grown)) {
+                if ((!grown))                 {
                     free(out);
                     fclose(f);
                     fprintf(stderr, "ctc: out of memory\n");
@@ -2001,37 +2001,37 @@ int tool_pkg_pkg_migrate(const char * prog) {
         outlen += w;
         nrow++;
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         free(out);
         fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
         return 1;
     }
     fclose(f);
-    if (rc != 0) {
+    if (rc != 0)     {
         free(out);
         return 1;
     }
-    if (nrow == 0) {
+    if (nrow == 0)     {
         free(out);
         fprintf(stderr, "ctc: ct.lock is empty\n");
         return 1;
     }
     f = fopen("./ct.lock", "w");
-    if ((!f)) {
+    if ((!f))     {
         free(out);
         fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
         return 1;
     }
     fputs("# ct-lock 2\n", f);
     fputs(out, f);
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         free(out);
         fprintf(stderr, "ctc: cannot write 'ct.lock'\n");
         return 1;
     }
     free(out);
-{
+    {
         FILE * mf;
         char mline[512];
         int has_pkg = 0;
@@ -2039,33 +2039,33 @@ int tool_pkg_pkg_migrate(const char * prog) {
         int need_nl = 0;
         int mc;
         mf = fopen("./ct.pkg", "r");
-        if (mf) {
+        if (mf)         {
             has_pkg = 1;
-            while (fgets(mline, sizeof(mline), mf)) {
+            while (fgets(mline, sizeof(mline), mf))             {
                 char * q = mline;
-                while ((((*q) == ' ') || ((*q) == '\t'))) {
+                while ((((*q) == ' ') || ((*q) == '\t')))                 {
                     q++;
                 }
-                if (((strncmp(q, "c-boundary", 10) == 0) && (((((q[10] == ' ') || (q[10] == '\t')) || (q[10] == '\n')) || (q[10] == '\r')) || (q[10] == 0)))) {
+                if (((strncmp(q, "c-boundary", 10) == 0) && (((((q[10] == ' ') || (q[10] == '\t')) || (q[10] == '\n')) || (q[10] == '\r')) || (q[10] == 0))))                 {
                     have_key = 1;
                     break;
                 }
             }
             fclose(mf);
         }
-        if ((has_pkg && (!have_key))) {
+        if ((has_pkg && (!have_key)))         {
             mf = fopen("./ct.pkg", "rb");
-            if (mf) {
+            if (mf)             {
                 int last = 0;
-                while ((mc = fgetc(mf)) != EOF) {
+                while ((mc = fgetc(mf)) != EOF)                 {
                     last = mc;
                 }
                 need_nl = ((last != 0) && (last != '\n'));
                 fclose(mf);
             }
             mf = fopen("./ct.pkg", "a");
-            if (mf) {
-                if (need_nl) {
+            if (mf)             {
+                if (need_nl)                 {
                     fputc('\n', mf);
                 }
                 fputs("c-boundary = allow\n", mf);

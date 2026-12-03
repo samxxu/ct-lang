@@ -260,9 +260,9 @@ struct tool_diag_DiagStore_iface {
     const struct tool_diag_DiagStore_vtbl *vt;
 };
 
-static const struct tool_diag_DiagStore_vtbl tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused));
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+static const struct tool_diag_DiagStore_vtbl ct_tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused));
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct tool_diag_Warn {
     int kind;
@@ -289,60 +289,60 @@ struct tool_diag_Diag {
     int codes;
     const struct tool_diag_DiagStore_vtbl *__tool_diag_diagstore_vptr;
 };
-static const char * diag_intern(const char *);
-static char * diag_dup(const char *);
-static void diag_loc(FILE *, const struct tool_diag_Warn *, int);
-int tool_diag_ct_sem_error(int, int, const char *, const char *);
-int tool_diag_ct_sem_note(int, int, const char *, const char *);
-int tool_diag_ct_sig_warn(int, int, const char *, const char *, const char *, const char *, const char *);
-int tool_diag_ct_arity_warn(int, int, const char *, const char *, const char *);
-int tool_diag_ct_type_warn(int, int, const char *, const char *, const char *);
-int tool_diag_ct_amb_warn(int, int, const char *, const char *, const char *);
-int tool_diag_ct_recv_warn(int, int, const char *, const char *, const char *);
-int tool_diag_ct_loop_warn(int, int, const char *, const char *);
-int tool_diag_ct_slice_warn(int, int, const char *, const char *);
-int tool_diag_ct_name_warn(int, int, const char *, const char *);
-int tool_diag_ct_str_warn(int, int, const char *, const char *);
-int tool_diag_ct_iface_warn(int, int, const char *, const char *);
-int tool_diag_ct_deprecated_warn(int, int, const char *, const char *);
-int tool_diag_ct_std_shadow_warn(int, int, const char *, const char *);
-int tool_diag_ct_leak_warn(int, int, int, const char *, const char *, const char *);
-int tool_diag_ct_borrow_warn(int, const char *, const char *);
-int tool_diag_ct_diag_emit(int, int);
-int tool_diag_ct_diag_nsem(void);
-int tool_diag_ct_diag_nwarn(void);
-void tool_diag_ct_diag_set_leaks_error(int);
-int tool_diag_ct_diag_leaks_failed(void);
-int tool_diag_ct_cycle_warn(int, int, const char *, const char *);
-int tool_diag_ct_cycle_limit_warn(int, int, const char *, const char *);
-void tool_diag_ct_diag_set_strict(int);
-void tool_diag_ct_diag_set_types_level(int);
-void tool_diag_ct_diag_set_types_class(int, int);
-int tool_diag_ct_type_class_assign(void);
-int tool_diag_ct_type_class_return(void);
-int tool_diag_ct_type_class_container(void);
-int tool_diag_ct_type_class_warn(int, int, const char *, const char *, const char *);
-void tool_diag_ct_diag_set_codes(int);
-int tool_diag_ct_type_fail(int, int, const char *, const char *);
-void tool_diag_ct_diag_reset(void);
-static struct tool_diag_Diag tool_diag_g_diag = { .__tool_diag_diagstore_vptr = &tool_diag_Diag_tool_diag_DiagStore_vtable };
+static __attribute__((unused)) const char * ct_diag_intern(const char *);
+static __attribute__((unused)) char * ct_diag_dup(const char *);
+static __attribute__((unused)) void ct_diag_loc(FILE *, const struct tool_diag_Warn *, int);
+int ct_tool_diag_ct_sem_error(int, int, const char *, const char *);
+int ct_tool_diag_ct_sem_note(int, int, const char *, const char *);
+int ct_tool_diag_ct_sig_warn(int, int, const char *, const char *, const char *, const char *, const char *);
+int ct_tool_diag_ct_arity_warn(int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_type_warn(int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_amb_warn(int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_recv_warn(int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_loop_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_slice_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_name_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_str_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_iface_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_deprecated_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_std_shadow_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_leak_warn(int, int, int, const char *, const char *, const char *);
+int ct_tool_diag_ct_borrow_warn(int, const char *, const char *);
+int ct_tool_diag_ct_diag_emit(int, int);
+int ct_tool_diag_ct_diag_nsem(void);
+int ct_tool_diag_ct_diag_nwarn(void);
+void ct_tool_diag_ct_diag_set_leaks_error(int);
+int ct_tool_diag_ct_diag_leaks_failed(void);
+int ct_tool_diag_ct_cycle_warn(int, int, const char *, const char *);
+int ct_tool_diag_ct_cycle_limit_warn(int, int, const char *, const char *);
+void ct_tool_diag_ct_diag_set_strict(int);
+void ct_tool_diag_ct_diag_set_types_level(int);
+void ct_tool_diag_ct_diag_set_types_class(int, int);
+int ct_tool_diag_ct_type_class_assign(void);
+int ct_tool_diag_ct_type_class_return(void);
+int ct_tool_diag_ct_type_class_container(void);
+int ct_tool_diag_ct_type_class_warn(int, int, const char *, const char *, const char *);
+void ct_tool_diag_ct_diag_set_codes(int);
+int ct_tool_diag_ct_type_fail(int, int, const char *, const char *);
+void ct_tool_diag_ct_diag_reset(void);
+static struct tool_diag_Diag tool_diag_g_diag = { .__tool_diag_diagstore_vptr = &ct_tool_diag_Diag_tool_diag_DiagStore_vtable };
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:231 */
-static int tool_diag_Diag_tool_diag_DiagStore_grow_warns(void *self) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_grow_warns(void *self) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     int cap;
     struct tool_diag_Warn * grown;
-    if ((_self->warns && (_self->nwarns < _self->wcap))) {
+    if ((_self->warns && (_self->nwarns < _self->wcap)))     {
         return 0;
     }
     cap = ((_self->wcap > 0) ? (_self->wcap * 2) : MAX_WARNINGS);
-    if (cap > WARN_LIMIT) {
-        if (_self->wcap >= WARN_LIMIT) {
+    if (cap > WARN_LIMIT)     {
+        if (_self->wcap >= WARN_LIMIT)         {
             return (-1);
         }
         cap = WARN_LIMIT;
     }
     grown = (struct tool_diag_Warn *)(realloc(_self->warns, ((size_t)(cap) * sizeof((*_self->warns)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     _self->warns = grown;
@@ -351,18 +351,18 @@ static int tool_diag_Diag_tool_diag_DiagStore_grow_warns(void *self) {
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:251 */
-static int tool_diag_Diag_tool_diag_DiagStore_sem_error(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_sem_error(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     const char * code;
-    code = tool_diag_ct_diag_code_for_error(msg);
-    if ((_self->codes && code[0])) {
+    code = ct_tool_diag_ct_diag_code_for_error(msg);
+    if ((_self->codes && code[0]))     {
         fprintf(stderr, "%s:%d:%d: error: %s [%s]\n", path, line, col, msg, code);
     }
-    else {
+    else     {
         fprintf(stderr, "%s:%d:%d: error: %s\n", path, line, col, msg);
     }
     _self->nsem++;
-    if (_self->nsem > MAX_ERRORS) {
+    if (_self->nsem > MAX_ERRORS)     {
         fprintf(stderr, "ctc: too many errors, stopping\n");
         exit(1);
     }
@@ -370,14 +370,14 @@ static int tool_diag_Diag_tool_diag_DiagStore_sem_error(void *self, int line, in
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:264 */
-static int tool_diag_Diag_tool_diag_DiagStore_type_fail(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_type_fail(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
-    if (_self->types_level == 1) {
-        const char * code = tool_diag_ct_diag_code_for_error(msg);
-        if ((_self->codes && code[0])) {
+    if (_self->types_level == 1)     {
+        const char * code = ct_tool_diag_ct_diag_code_for_error(msg);
+        if ((_self->codes && code[0]))         {
             fprintf(stderr, "%s:%d:%d: warning: %s [%s]\n", path, line, col, msg, code);
         }
-        else {
+        else         {
             fprintf(stderr, "%s:%d:%d: warning: %s\n", path, line, col, msg);
         }
         return 0;
@@ -386,11 +386,11 @@ static int tool_diag_Diag_tool_diag_DiagStore_type_fail(void *self, int line, in
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:290 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_sig_warn(void *self, int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_sig_warn(void *self, int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -398,27 +398,27 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_sig_warn(void *self, int li
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(method);
-    w->tname = diag_intern(trait);
-    w->stype = diag_intern(stype);
-    w->msg = diag_intern(msg);
+    w->var = ct_diag_intern(method);
+    w->tname = ct_diag_intern(trait);
+    w->stype = ct_diag_intern(stype);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
-    if (_self->strict == 2) {
+    if (_self->strict == 2)     {
         _self->sig_errs++;
     }
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:324 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
-    if (_self->types_level == 2) {
-        const char * full = runtime_text_ct_internf("arity mismatch: '%s' %s", callee, msg);
-        if ((!full)) {
+    if (_self->types_level == 2)     {
+        const char * full = ct_runtime_text_ct_internf("arity mismatch: '%s' %s", callee, msg);
+        if ((!full))         {
             return (-1);
         }
         (void)(_self->__tool_diag_diagstore_vptr->sem_error(_self, line, col, full, path));
@@ -426,7 +426,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, int 
     }
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -434,30 +434,30 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, int 
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(callee);
+    w->var = ct_diag_intern(callee);
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:359 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
-    if (_self->types_level == 2) {
+    if (_self->types_level == 2)     {
         const char * full;
-        if (callee[0]) {
-            full = runtime_text_ct_internf("type mismatch: '%s' %s", callee, msg);
+        if (callee[0])         {
+            full = ct_runtime_text_ct_internf("type mismatch: '%s' %s", callee, msg);
         }
-        else {
-            full = runtime_text_ct_internf("%s", msg);
+        else         {
+            full = ct_runtime_text_ct_internf("%s", msg);
         }
-        if ((!full)) {
+        if ((!full))         {
             return (-1);
         }
         (void)(_self->__tool_diag_diagstore_vptr->sem_error(_self, line, col, full, path));
@@ -465,7 +465,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, int l
     }
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -473,24 +473,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, int l
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(callee);
+    w->var = ct_diag_intern(callee);
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:383 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_amb_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_amb_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -498,24 +498,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_amb_warn(void *self, int li
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(method);
+    w->var = ct_diag_intern(method);
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:408 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_recv_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_recv_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -523,24 +523,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_recv_warn(void *self, int l
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(method);
+    w->var = ct_diag_intern(method);
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:431 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_loop_warn(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_loop_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -548,24 +548,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_loop_warn(void *self, int l
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:454 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_slice_warn(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_slice_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -573,24 +573,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_slice_warn(void *self, int 
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:477 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_deprecated(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_deprecated(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -598,24 +598,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_deprecated(void *self, int 
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:499 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_str_warn(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_str_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -623,24 +623,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_str_warn(void *self, int li
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:522 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -648,24 +648,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, int 
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:543 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -673,24 +673,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, int l
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:562 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -698,24 +698,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, int 
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:586 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -723,12 +723,12 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kind, 
     w->line = line;
     w->col = 0;
     w->path_line = path_line;
-    w->file = diag_dup(file);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(file);
+    if ((!w->file))     {
         return (-1);
     }
-    w->var = diag_intern(var);
-    w->tname = diag_intern(tname);
+    w->var = ct_diag_intern(var);
+    w->tname = ct_diag_intern(tname);
     w->stype = "";
     w->msg = "";
     _self->nwarns++;
@@ -736,11 +736,11 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kind, 
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:610 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -748,24 +748,24 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int line,
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:633 */
-static int tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int line, int col, const char * msg, const char * path) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     struct tool_diag_Warn * w;
     (void)(_self);
-    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0) {
+    if (_self->__tool_diag_diagstore_vptr->grow_warns(_self) != 0)     {
         return (-1);
     }
     w = (&_self->warns[_self->nwarns]);
@@ -773,40 +773,40 @@ static int tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int
     w->line = line;
     w->col = col;
     w->path_line = 0;
-    w->file = diag_dup(path);
-    if ((!w->file)) {
+    w->file = ct_diag_dup(path);
+    if ((!w->file))     {
         return (-1);
     }
     w->var = "";
     w->tname = "";
     w->stype = "";
-    w->msg = diag_intern(msg);
+    w->msg = ct_diag_intern(msg);
     _self->nwarns++;
     return 0;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:655 */
-static void tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, const char * s) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, const char * s) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
-    for (; (*s); s++) {
-        if ((((*s) == '"') || ((*s) == '\\'))) {
+    for (; (*s); s++)     {
+        if ((((*s) == '"') || ((*s) == '\\')))         {
             fputc('\\', f);
             fputc((*s), f);
         }
-        else {
-            if ((*s) == '\n') {
+        else         {
+            if ((*s) == '\n')             {
                 fputs("\\n", f);
             }
-            else {
-                if ((*s) == '\t') {
+            else             {
+                if ((*s) == '\t')                 {
                     fputs("\\t", f);
                 }
-                else {
-                    if ((unsigned char)((*s)) < 32) {
+                else                 {
+                    if ((unsigned char)((*s)) < 32)                     {
                         fputc('?', f);
                     }
-                    else {
+                    else                     {
                         fputc((*s), f);
                     }
                 }
@@ -816,7 +816,7 @@ static void tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, co
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:966 */
-static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_stderr) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_stderr) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     int i;
     FILE * jf;
@@ -828,39 +828,39 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
     (void)(_self);
     jf = (to_stderr ? stderr : stdout);
     tf = stderr;
-    if (_self->nwarns == 0) {
+    if (_self->nwarns == 0)     {
         return 0;
     }
-    if (_self->leaks_error) {
-        for (i = 0; i < _self->nwarns; i++) {
+    if (_self->leaks_error)     {
+        for (i = 0; i < _self->nwarns; i++)         {
             int k = _self->warns[i].kind;
-            if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16))) {
+            if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16)))             {
                 leak_errs++;
             }
         }
     }
-    if (json) {
+    if (json)     {
         fputs("{\"warnings\":[", jf);
-        for (i = 0; i < _self->nwarns; i++) {
+        for (i = 0; i < _self->nwarns; i++)         {
             struct tool_diag_Warn * w = (&_self->warns[i]);
             int wk;
-            if (i) {
+            if (i)             {
                 fputc(',', jf);
             }
             fputc('{', jf);
             fputs("\"code\":\"", jf);
-            _self->__tool_diag_diagstore_vptr->put_json(_self, jf, tool_diag_ct_diag_warn_code(w->kind));
+            _self->__tool_diag_diagstore_vptr->put_json(_self, jf, ct_tool_diag_ct_diag_warn_code(w->kind));
             fputs("\",", jf);
-            if ((((_self->strict == 1) || ((w->kind == 1) && (_self->strict == 2))) || (_self->leaks_error && ((((w->kind == 0) || (w->kind == 2)) || (w->kind == 10)) || (w->kind == 16))))) {
+            if ((((_self->strict == 1) || ((w->kind == 1) && (_self->strict == 2))) || (_self->leaks_error && ((((w->kind == 0) || (w->kind == 2)) || (w->kind == 10)) || (w->kind == 16)))))             {
                 fputs("\"severity\":\"error\",", jf);
             }
             wk = w->kind;
             int __ct_match20 __attribute__((unused)) = (wk);
-            if (1 && (__ct_match20 == 1)) {
+            if (1 && (__ct_match20 == 1))             {
                 fputs("\"type\":\"signature_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"method\":\"", jf);
@@ -873,7 +873,7 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 2)) {
+            else if (1 && (__ct_match20 == 2))             {
                 fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
@@ -882,18 +882,18 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->tname);
                 fprintf(jf, "*\",\"message\":\"may leak on a return path\",""\"path_line\":%d}", w->path_line);
             }
-            else if (1 && (__ct_match20 == 3)) {
+            else if (1 && (__ct_match20 == 3))             {
                 fputs("\"type\":\"borrow_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->var);
                 fputs("\",\"message\":\"a borrowed pointer escapes through 'return'\"}", jf);
             }
-            else if (1 && (__ct_match20 == 4)) {
+            else if (1 && (__ct_match20 == 4))             {
                 fputs("\"type\":\"arity_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"callee\":\"", jf);
@@ -902,11 +902,11 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 5)) {
+            else if (1 && (__ct_match20 == 5))             {
                 fputs("\"type\":\"type_mismatch\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"callee\":\"", jf);
@@ -915,11 +915,11 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 6)) {
+            else if (1 && (__ct_match20 == 6))             {
                 fputs("\"type\":\"ambiguous_method\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"method\":\"", jf);
@@ -928,88 +928,88 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 7)) {
+            else if (1 && (__ct_match20 == 7))             {
                 fputs("\"type\":\"loop_shadow\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 8)) {
+            else if (1 && (__ct_match20 == 8))             {
                 fputs("\"type\":\"std_shadow\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 9)) {
+            else if (1 && (__ct_match20 == 9))             {
                 fputs("\"type\":\"slice_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 14)) {
+            else if (1 && (__ct_match20 == 14))             {
                 fputs("\"type\":\"iface_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 15)) {
+            else if (1 && (__ct_match20 == 15))             {
                 fputs("\"type\":\"reserved_name\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 11)) {
+            else if (1 && (__ct_match20 == 11))             {
                 fputs("\"type\":\"str_escape\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 12)) {
+            else if (1 && (__ct_match20 == 12))             {
                 fputs("\"type\":\"deprecated_alias\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 13)) {
+            else if (1 && (__ct_match20 == 13))             {
                 fputs("\"type\":\"receiver_mutability\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"method\":\"", jf);
@@ -1018,29 +1018,29 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 10)) {
+            else if (1 && (__ct_match20 == 10))             {
                 fputs("\"type\":\"potential_cycle\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else if (1 && (__ct_match20 == 16)) {
+            else if (1 && (__ct_match20 == 16))             {
                 fputs("\"type\":\"cycle_analysis_limit\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,", w->line);
-                if ((_self->strict && (w->col > 0))) {
+                if ((_self->strict && (w->col > 0)))                 {
                     fprintf(jf, "\"col\":%d,", w->col);
                 }
                 fputs("\"message\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->msg);
                 fputs("\"}", jf);
             }
-            else {
+            else             {
                 fputs("\"type\":\"potential_leak\",\"file\":\"", jf);
                 _self->__tool_diag_diagstore_vptr->put_json(_self, jf, w->file);
                 fprintf(jf, "\",\"line\":%d,\"variable\":\"", w->line);
@@ -1052,137 +1052,137 @@ static int tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_
         }
         fputs("]}\n", jf);
     }
-    else {
-        for (i = 0; i < _self->nwarns; i++) {
+    else     {
+        for (i = 0; i < _self->nwarns; i++)         {
             struct tool_diag_Warn * w = (&_self->warns[i]);
             char csuf[64];
-            const char * wcode = tool_diag_ct_diag_warn_code(w->kind);
-            if ((_self->codes && wcode[0])) {
+            const char * wcode = ct_tool_diag_ct_diag_warn_code(w->kind);
+            if ((_self->codes && wcode[0]))             {
                 snprintf(csuf, sizeof(csuf), " [%s]", wcode);
             }
-            else {
+            else             {
                 csuf[0] = 0;
             }
-            diag_loc(tf, w, _self->strict);
+            ct_diag_loc(tf, w, _self->strict);
             int wk = w->kind;
             int __ct_match21 __attribute__((unused)) = (wk);
-            if (1 && (__ct_match21 == 1)) {
+            if (1 && (__ct_match21 == 1))             {
                 fprintf(tf, " %s: signature mismatch: '%s' in impl of '%s' for '%s': %s%s\n", sigsev, w->var, w->tname, w->stype, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 2)) {
+            else if (1 && (__ct_match21 == 2))             {
                 fprintf(tf, " %s: potential leak: '%s' (%s*) may leak on a return path (line %d)%s\n", leaksev, w->var, w->tname, w->path_line, csuf);
             }
-            else if (1 && (__ct_match21 == 3)) {
+            else if (1 && (__ct_match21 == 3))             {
                 fprintf(tf, " %s: a borrowed pointer escapes through 'return'%s\n", sev, csuf);
             }
-            else if (1 && (__ct_match21 == 4)) {
+            else if (1 && (__ct_match21 == 4))             {
                 fprintf(tf, " %s: arity mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 5)) {
-                if (w->var[0]) {
+            else if (1 && (__ct_match21 == 5))             {
+                if (w->var[0])                 {
                     fprintf(tf, " %s: type mismatch: '%s' %s%s\n", sev, w->var, w->msg, csuf);
                 }
-                else {
+                else                 {
                     fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
                 }
             }
-            else if (1 && (__ct_match21 == 6)) {
+            else if (1 && (__ct_match21 == 6))             {
                 fprintf(tf, " %s: ambiguous method: '%s' %s%s\n", sev, w->var, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 7)) {
+            else if (1 && (__ct_match21 == 7))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 8)) {
+            else if (1 && (__ct_match21 == 8))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 9)) {
+            else if (1 && (__ct_match21 == 9))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 11)) {
+            else if (1 && (__ct_match21 == 11))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 12)) {
+            else if (1 && (__ct_match21 == 12))             {
                 fprintf(tf, " warning: %s%s\n", w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 13)) {
+            else if (1 && (__ct_match21 == 13))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 14)) {
+            else if (1 && (__ct_match21 == 14))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 15)) {
+            else if (1 && (__ct_match21 == 15))             {
                 fprintf(tf, " %s: %s%s\n", sev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 10)) {
+            else if (1 && (__ct_match21 == 10))             {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
-            else if (1 && (__ct_match21 == 16)) {
+            else if (1 && (__ct_match21 == 16))             {
                 fprintf(tf, " %s: %s%s\n", leaksev, w->msg, csuf);
             }
-            else {
+            else             {
                 fprintf(tf, " %s: potential leak: '%s' (%s*) allocated but never deleted%s\n", leaksev, w->var, w->tname, csuf);
             }
         }
     }
-    if (leak_errs > 0) {
+    if (leak_errs > 0)     {
         return leak_errs;
     }
     return ((_self->strict == 2) ? _self->sig_errs : 0);
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:972 */
-static int tool_diag_Diag_tool_diag_DiagStore_nsem(void *self) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_nsem(void *self) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
     return _self->nsem;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:978 */
-static int tool_diag_Diag_tool_diag_DiagStore_nwarn(void *self) {
+static int ct_tool_diag_Diag_tool_diag_DiagStore_nwarn(void *self) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
     return _self->nwarns;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:985 */
-static void tool_diag_Diag_tool_diag_DiagStore_set_types_level(void *self, int on) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_level(void *self, int on) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     _self->types_level = on;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:991 */
-static void tool_diag_Diag_tool_diag_DiagStore_set_types_class(void *self, int mask, int level) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_class(void *self, int mask, int level) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     _self->types_class_mask = mask;
     _self->types_class_level = level;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:996 */
-static void tool_diag_Diag_tool_diag_DiagStore_set_codes(void *self, int on) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_set_codes(void *self, int on) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     _self->codes = (on ? 1 : 0);
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1002 */
-static void tool_diag_Diag_tool_diag_DiagStore_set_strict(void *self, int on) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_set_strict(void *self, int on) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
     _self->strict = on;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1008 */
-static void tool_diag_Diag_tool_diag_DiagStore_set_leaks_error(void *self, int on) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_set_leaks_error(void *self, int on) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     (void)(_self);
     _self->leaks_error = (on ? 1 : 0);
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1023 */
-static void tool_diag_Diag_tool_diag_DiagStore_reset(void *self) {
+static void ct_tool_diag_Diag_tool_diag_DiagStore_reset(void *self) {
     struct tool_diag_Diag *_self = (struct tool_diag_Diag *)self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->nwarns; i++) {
+    for (i = 0; i < _self->nwarns; i++)     {
         free(_self->warns[i].file);
         _self->warns[i].file = (char *)(0);
     }
@@ -1192,63 +1192,63 @@ static void tool_diag_Diag_tool_diag_DiagStore_reset(void *self) {
     _self->leaks_error = 0;
 }
 
-static const struct tool_diag_DiagStore_vtbl tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused)) = {
-    .grow_warns = tool_diag_Diag_tool_diag_DiagStore_grow_warns,
-    .sem_error = tool_diag_Diag_tool_diag_DiagStore_sem_error,
-    .type_fail = tool_diag_Diag_tool_diag_DiagStore_type_fail,
-    .record_sig_warn = tool_diag_Diag_tool_diag_DiagStore_record_sig_warn,
-    .record_arity_warn = tool_diag_Diag_tool_diag_DiagStore_record_arity_warn,
-    .record_type_warn = tool_diag_Diag_tool_diag_DiagStore_record_type_warn,
-    .record_amb_warn = tool_diag_Diag_tool_diag_DiagStore_record_amb_warn,
-    .record_recv_warn = tool_diag_Diag_tool_diag_DiagStore_record_recv_warn,
-    .record_loop_warn = tool_diag_Diag_tool_diag_DiagStore_record_loop_warn,
-    .record_slice_warn = tool_diag_Diag_tool_diag_DiagStore_record_slice_warn,
-    .record_deprecated = tool_diag_Diag_tool_diag_DiagStore_record_deprecated,
-    .record_str_warn = tool_diag_Diag_tool_diag_DiagStore_record_str_warn,
-    .record_iface_warn = tool_diag_Diag_tool_diag_DiagStore_record_iface_warn,
-    .record_name_warn = tool_diag_Diag_tool_diag_DiagStore_record_name_warn,
-    .record_std_shadow = tool_diag_Diag_tool_diag_DiagStore_record_std_shadow,
-    .record_leak = tool_diag_Diag_tool_diag_DiagStore_record_leak,
-    .record_cycle = tool_diag_Diag_tool_diag_DiagStore_record_cycle,
-    .record_cycle_limit = tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit,
-    .put_json = tool_diag_Diag_tool_diag_DiagStore_put_json,
-    .emit = tool_diag_Diag_tool_diag_DiagStore_emit,
-    .nsem = tool_diag_Diag_tool_diag_DiagStore_nsem,
-    .nwarn = tool_diag_Diag_tool_diag_DiagStore_nwarn,
-    .set_types_level = tool_diag_Diag_tool_diag_DiagStore_set_types_level,
-    .set_types_class = tool_diag_Diag_tool_diag_DiagStore_set_types_class,
-    .set_codes = tool_diag_Diag_tool_diag_DiagStore_set_codes,
-    .set_strict = tool_diag_Diag_tool_diag_DiagStore_set_strict,
-    .set_leaks_error = tool_diag_Diag_tool_diag_DiagStore_set_leaks_error,
-    .reset = tool_diag_Diag_tool_diag_DiagStore_reset
+static const struct tool_diag_DiagStore_vtbl ct_tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused)) = {
+    .grow_warns = ct_tool_diag_Diag_tool_diag_DiagStore_grow_warns,
+    .sem_error = ct_tool_diag_Diag_tool_diag_DiagStore_sem_error,
+    .type_fail = ct_tool_diag_Diag_tool_diag_DiagStore_type_fail,
+    .record_sig_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_sig_warn,
+    .record_arity_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_arity_warn,
+    .record_type_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_type_warn,
+    .record_amb_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_amb_warn,
+    .record_recv_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_recv_warn,
+    .record_loop_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_loop_warn,
+    .record_slice_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_slice_warn,
+    .record_deprecated = ct_tool_diag_Diag_tool_diag_DiagStore_record_deprecated,
+    .record_str_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_str_warn,
+    .record_iface_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_iface_warn,
+    .record_name_warn = ct_tool_diag_Diag_tool_diag_DiagStore_record_name_warn,
+    .record_std_shadow = ct_tool_diag_Diag_tool_diag_DiagStore_record_std_shadow,
+    .record_leak = ct_tool_diag_Diag_tool_diag_DiagStore_record_leak,
+    .record_cycle = ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle,
+    .record_cycle_limit = ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit,
+    .put_json = ct_tool_diag_Diag_tool_diag_DiagStore_put_json,
+    .emit = ct_tool_diag_Diag_tool_diag_DiagStore_emit,
+    .nsem = ct_tool_diag_Diag_tool_diag_DiagStore_nsem,
+    .nwarn = ct_tool_diag_Diag_tool_diag_DiagStore_nwarn,
+    .set_types_level = ct_tool_diag_Diag_tool_diag_DiagStore_set_types_level,
+    .set_types_class = ct_tool_diag_Diag_tool_diag_DiagStore_set_types_class,
+    .set_codes = ct_tool_diag_Diag_tool_diag_DiagStore_set_codes,
+    .set_strict = ct_tool_diag_Diag_tool_diag_DiagStore_set_strict,
+    .set_leaks_error = ct_tool_diag_Diag_tool_diag_DiagStore_set_leaks_error,
+    .reset = ct_tool_diag_Diag_tool_diag_DiagStore_reset
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:174 */
-static const char * diag_intern(const char * s) {
-    const char * p = runtime_text_ct_intern((s ? s : ""));
+static __attribute__((unused)) const char * ct_diag_intern(const char * s) {
+    const char * p = ct_runtime_text_ct_intern((s ? s : ""));
     return (p ? p : "");
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:182 */
-static char * diag_dup(const char * s) {
+static __attribute__((unused)) char * ct_diag_dup(const char * s) {
     size_t n;
     char * p;
     n = strlen(s);
-    if (n > (size_t)(TEXT_LIMIT)) {
+    if (n > (size_t)(TEXT_LIMIT))     {
         fprintf(stderr, "ctc: diagnostic path exceeds %d bytes\n", TEXT_LIMIT);
         return (char *)(0);
     }
     p = (char *)(malloc((n + 1)));
-    if ((!p)) {
+    if ((!p))     {
         fprintf(stderr, "ctc: out of memory\n");
         return (char *)(0);
     }
@@ -1256,157 +1256,157 @@ static char * diag_dup(const char * s) {
     return p;
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:203 */
-static void diag_loc(FILE * f, const struct tool_diag_Warn * w, int strict) {
-    if ((strict && (w->col > 0))) {
+static __attribute__((unused)) void ct_diag_loc(FILE * f, const struct tool_diag_Warn * w, int strict) {
+    if ((strict && (w->col > 0)))     {
         fprintf(f, "%s:%d:%d:", w->file, w->line, w->col);
     }
-    else {
+    else     {
         fprintf(f, "%s:%d:", w->file, w->line);
     }
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1032 */
-int tool_diag_ct_sem_error(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_sem_error(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->sem_error(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1041 */
-int tool_diag_ct_sem_note(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_sem_note(int line, int col, const char * msg, const char * path) {
     fprintf(stderr, "%s:%d:%d: note: %s\n", path, line, col, msg);
     return 0;
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1048 */
-int tool_diag_ct_sig_warn(int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
+int ct_tool_diag_ct_sig_warn(int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_sig_warn(&tool_diag_g_diag, line, col, method, trait, stype, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1055 */
-int tool_diag_ct_arity_warn(int line, int col, const char * callee, const char * msg, const char * path) {
+int ct_tool_diag_ct_arity_warn(int line, int col, const char * callee, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_arity_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1061 */
-int tool_diag_ct_type_warn(int line, int col, const char * callee, const char * msg, const char * path) {
+int ct_tool_diag_ct_type_warn(int line, int col, const char * callee, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_type_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1067 */
-int tool_diag_ct_amb_warn(int line, int col, const char * method, const char * msg, const char * path) {
+int ct_tool_diag_ct_amb_warn(int line, int col, const char * method, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_amb_warn(&tool_diag_g_diag, line, col, method, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1074 */
-int tool_diag_ct_recv_warn(int line, int col, const char * method, const char * msg, const char * path) {
+int ct_tool_diag_ct_recv_warn(int line, int col, const char * method, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_recv_warn(&tool_diag_g_diag, line, col, method, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1081 */
-int tool_diag_ct_loop_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_loop_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_loop_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1088 */
-int tool_diag_ct_slice_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_slice_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_slice_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1096 */
-int tool_diag_ct_name_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_name_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_name_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1102 */
-int tool_diag_ct_str_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_str_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_str_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1110 */
-int tool_diag_ct_iface_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_iface_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_iface_warn(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1117 */
-int tool_diag_ct_deprecated_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_deprecated_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_deprecated(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1123 */
-int tool_diag_ct_std_shadow_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_std_shadow_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_std_shadow(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1129 */
-int tool_diag_ct_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
+int ct_tool_diag_ct_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_leak(&tool_diag_g_diag, kind, line, path_line, file, var, tname);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1138 */
-int tool_diag_ct_borrow_warn(int line, const char * var, const char * path) {
+int ct_tool_diag_ct_borrow_warn(int line, const char * var, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_leak(&tool_diag_g_diag, 3, line, 0, path, var, "");
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1144 */
-int tool_diag_ct_diag_emit(int json, int to_stderr) {
+int ct_tool_diag_ct_diag_emit(int json, int to_stderr) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->emit(&tool_diag_g_diag, json, to_stderr);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1150 */
-int tool_diag_ct_diag_nsem(void) {
+int ct_tool_diag_ct_diag_nsem(void) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->nsem(&tool_diag_g_diag);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1158 */
-int tool_diag_ct_diag_nwarn(void) {
+int ct_tool_diag_ct_diag_nwarn(void) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->nwarn(&tool_diag_g_diag);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1166 */
-void tool_diag_ct_diag_set_leaks_error(int on) {
+void ct_tool_diag_ct_diag_set_leaks_error(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_leaks_error(&tool_diag_g_diag, on);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1174 */
-int tool_diag_ct_diag_leaks_failed(void) {
+int ct_tool_diag_ct_diag_leaks_failed(void) {
     int i;
-    if ((!tool_diag_g_diag.leaks_error)) {
+    if ((!tool_diag_g_diag.leaks_error))     {
         return 0;
     }
-    for (i = 0; i < tool_diag_g_diag.nwarns; i++) {
+    for (i = 0; i < tool_diag_g_diag.nwarns; i++)     {
         int k = tool_diag_g_diag.warns[i].kind;
-        if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16))) {
+        if (((((k == 0) || (k == 2)) || (k == 10)) || (k == 16)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1188 */
-int tool_diag_ct_cycle_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_cycle_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1196 */
-int tool_diag_ct_cycle_limit_warn(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_cycle_limit_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle_limit(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1202 */
-void tool_diag_ct_diag_set_strict(int on) {
+void ct_tool_diag_ct_diag_set_strict(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_strict(&tool_diag_g_diag, on);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1210 */
-void tool_diag_ct_diag_set_types_level(int on) {
+void ct_tool_diag_ct_diag_set_types_level(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_types_level(&tool_diag_g_diag, on);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1220 */
-void tool_diag_ct_diag_set_types_class(int mask, int level) {
+void ct_tool_diag_ct_diag_set_types_class(int mask, int level) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_types_class(&tool_diag_g_diag, mask, level);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1226 */
-int tool_diag_ct_type_class_assign(void) {
+int ct_tool_diag_ct_type_class_assign(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 1) != 0));
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1232 */
-int tool_diag_ct_type_class_return(void) {
+int ct_tool_diag_ct_type_class_return(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 2) != 0));
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1238 */
-int tool_diag_ct_type_class_container(void) {
+int ct_tool_diag_ct_type_class_container(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 4) != 0));
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1250 */
-int tool_diag_ct_type_class_warn(int line, int col, const char * callee, const char * msg, const char * path) {
-    if (tool_diag_g_diag.types_class_level == 2) {
+int ct_tool_diag_ct_type_class_warn(int line, int col, const char * callee, const char * msg, const char * path) {
+    if (tool_diag_g_diag.types_class_level == 2)     {
         return tool_diag_g_diag.__tool_diag_diagstore_vptr->sem_error(&tool_diag_g_diag, line, col, msg, path);
     }
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_type_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1259 */
-void tool_diag_ct_diag_set_codes(int on) {
+void ct_tool_diag_ct_diag_set_codes(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_codes(&tool_diag_g_diag, on);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1265 */
-int tool_diag_ct_type_fail(int line, int col, const char * msg, const char * path) {
+int ct_tool_diag_ct_type_fail(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->type_fail(&tool_diag_g_diag, line, col, msg, path);
 }
 /* selfhost/ct-ast/tool/diag/Diag.h.ct:1271 */
-void tool_diag_ct_diag_reset(void) {
+void ct_tool_diag_ct_diag_reset(void) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->reset(&tool_diag_g_diag);
 }

@@ -257,8 +257,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct backend_emit_sb_live_row {
     const char * name;
@@ -320,38 +320,38 @@ static void Vec_backend__emit__sb__field__row__elem_retain(struct backend_emit_s
 static void Vec_backend__emit__sb__field__row__elem_release(struct backend_emit_sb_field_row *e);
 static void Vec_backend__emit__sb__local__row__elem_retain(struct backend_emit_sb_local_row *e);
 static void Vec_backend__emit__sb__local__row__elem_release(struct backend_emit_sb_local_row *e);
-static __attribute__((unused)) struct Vec_backend__emit__sb__live__row Vec_backend__emit__sb__live__row_from(struct backend_emit_sb_live_row * items, int n) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_from(struct backend_emit_sb_live_row * items, int n) {
     struct Vec_backend__emit__sb__live__row v;
     void * raw;
     struct backend_emit_sb_live_row * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__emit__sb__live__row__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -359,58 +359,58 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__live__row Vec_backe
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__live__row_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_len(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row Vec_backend__emit__sb__live__row_get(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct backend_emit_sb_live_row z;
     struct backend_emit_sb_live_row * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__live__row_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row * Vec_backend__emit__sb__live__row_at(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_live_row * ct_Vec_backend__emit__sb__live__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct backend_emit_sb_live_row * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__live__row_set(void *self, int i, struct backend_emit_sb_live_row v) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_set(void *self, int i, struct backend_emit_sb_live_row v) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct backend_emit_sb_live_row * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -418,23 +418,23 @@ static __attribute__((unused)) void Vec_backend__emit__sb__live__row_set(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -443,12 +443,12 @@ static __attribute__((unused)) void Vec_backend__emit__sb__live__row_set(void *s
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__live__row_push(void *self, struct backend_emit_sb_live_row v) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_push(void *self, struct backend_emit_sb_live_row v) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct backend_emit_sb_live_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -456,12 +456,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__live__row_push(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -474,12 +474,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__live__row_push(void *s
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row Vec_backend__emit__sb__live__row_pop(void *self) {
+static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_pop(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct backend_emit_sb_live_row z;
     struct backend_emit_sb_live_row * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -490,44 +490,44 @@ static __attribute__((unused)) struct backend_emit_sb_live_row Vec_backend__emit
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__live__row_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_clear(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     int i;
     struct backend_emit_sb_live_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__emit__sb__live__row__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__live__row Vec_backend__emit__sb__live__row_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_retain(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     struct Vec_backend__emit__sb__live__row r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__live__row_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_release(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = (struct Vec_backend__emit__sb__live__row *)self;
     int left;
     int i;
     struct backend_emit_sb_live_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__emit__sb__live__row__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -537,38 +537,38 @@ static __attribute__((unused)) int Vec_backend__emit__sb__live__row_release(void
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__block__row Vec_backend__emit__sb__block__row_from(struct backend_emit_sb_block_row * items, int n) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_from(struct backend_emit_sb_block_row * items, int n) {
     struct Vec_backend__emit__sb__block__row v;
     void * raw;
     struct backend_emit_sb_block_row * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__emit__sb__block__row__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -576,58 +576,58 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__block__row Vec_back
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__block__row_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_len(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row Vec_backend__emit__sb__block__row_get(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct backend_emit_sb_block_row z;
     struct backend_emit_sb_block_row * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__block__row_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row * Vec_backend__emit__sb__block__row_at(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_block_row * ct_Vec_backend__emit__sb__block__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct backend_emit_sb_block_row * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__block__row_set(void *self, int i, struct backend_emit_sb_block_row v) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_set(void *self, int i, struct backend_emit_sb_block_row v) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct backend_emit_sb_block_row * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -635,23 +635,23 @@ static __attribute__((unused)) void Vec_backend__emit__sb__block__row_set(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -660,12 +660,12 @@ static __attribute__((unused)) void Vec_backend__emit__sb__block__row_set(void *
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__block__row_push(void *self, struct backend_emit_sb_block_row v) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_push(void *self, struct backend_emit_sb_block_row v) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct backend_emit_sb_block_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -673,12 +673,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__block__row_push(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -691,12 +691,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__block__row_push(void *
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row Vec_backend__emit__sb__block__row_pop(void *self) {
+static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_pop(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct backend_emit_sb_block_row z;
     struct backend_emit_sb_block_row * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -707,44 +707,44 @@ static __attribute__((unused)) struct backend_emit_sb_block_row Vec_backend__emi
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__block__row_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_clear(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     int i;
     struct backend_emit_sb_block_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__emit__sb__block__row__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__block__row Vec_backend__emit__sb__block__row_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_retain(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     struct Vec_backend__emit__sb__block__row r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__block__row_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_release(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = (struct Vec_backend__emit__sb__block__row *)self;
     int left;
     int i;
     struct backend_emit_sb_block_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__emit__sb__block__row__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -754,38 +754,38 @@ static __attribute__((unused)) int Vec_backend__emit__sb__block__row_release(voi
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__field__row Vec_backend__emit__sb__field__row_from(struct backend_emit_sb_field_row * items, int n) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_from(struct backend_emit_sb_field_row * items, int n) {
     struct Vec_backend__emit__sb__field__row v;
     void * raw;
     struct backend_emit_sb_field_row * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__emit__sb__field__row__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -793,58 +793,58 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__field__row Vec_back
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__field__row_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_len(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row Vec_backend__emit__sb__field__row_get(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct backend_emit_sb_field_row z;
     struct backend_emit_sb_field_row * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__field__row_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row * Vec_backend__emit__sb__field__row_at(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_field_row * ct_Vec_backend__emit__sb__field__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct backend_emit_sb_field_row * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__field__row_set(void *self, int i, struct backend_emit_sb_field_row v) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_set(void *self, int i, struct backend_emit_sb_field_row v) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct backend_emit_sb_field_row * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -852,23 +852,23 @@ static __attribute__((unused)) void Vec_backend__emit__sb__field__row_set(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -877,12 +877,12 @@ static __attribute__((unused)) void Vec_backend__emit__sb__field__row_set(void *
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__field__row_push(void *self, struct backend_emit_sb_field_row v) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_push(void *self, struct backend_emit_sb_field_row v) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct backend_emit_sb_field_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -890,12 +890,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__field__row_push(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -908,12 +908,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__field__row_push(void *
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row Vec_backend__emit__sb__field__row_pop(void *self) {
+static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_pop(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct backend_emit_sb_field_row z;
     struct backend_emit_sb_field_row * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -924,44 +924,44 @@ static __attribute__((unused)) struct backend_emit_sb_field_row Vec_backend__emi
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__field__row_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_clear(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     int i;
     struct backend_emit_sb_field_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__emit__sb__field__row__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__field__row Vec_backend__emit__sb__field__row_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_retain(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     struct Vec_backend__emit__sb__field__row r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__field__row_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_release(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = (struct Vec_backend__emit__sb__field__row *)self;
     int left;
     int i;
     struct backend_emit_sb_field_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__emit__sb__field__row__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -971,38 +971,38 @@ static __attribute__((unused)) int Vec_backend__emit__sb__field__row_release(voi
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__local__row Vec_backend__emit__sb__local__row_from(struct backend_emit_sb_local_row * items, int n) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_from(struct backend_emit_sb_local_row * items, int n) {
     struct Vec_backend__emit__sb__local__row v;
     void * raw;
     struct backend_emit_sb_local_row * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__emit__sb__local__row__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1010,58 +1010,58 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__local__row Vec_back
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__local__row_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_len(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row Vec_backend__emit__sb__local__row_get(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct backend_emit_sb_local_row z;
     struct backend_emit_sb_local_row * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__local__row_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row * Vec_backend__emit__sb__local__row_at(void *self, int i) {
+static __attribute__((unused)) struct backend_emit_sb_local_row * ct_Vec_backend__emit__sb__local__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct backend_emit_sb_local_row * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__local__row_set(void *self, int i, struct backend_emit_sb_local_row v) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_set(void *self, int i, struct backend_emit_sb_local_row v) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct backend_emit_sb_local_row * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1069,23 +1069,23 @@ static __attribute__((unused)) void Vec_backend__emit__sb__local__row_set(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1094,12 +1094,12 @@ static __attribute__((unused)) void Vec_backend__emit__sb__local__row_set(void *
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__local__row_push(void *self, struct backend_emit_sb_local_row v) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_push(void *self, struct backend_emit_sb_local_row v) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct backend_emit_sb_local_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1107,12 +1107,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__local__row_push(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1125,12 +1125,12 @@ static __attribute__((unused)) int Vec_backend__emit__sb__local__row_push(void *
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row Vec_backend__emit__sb__local__row_pop(void *self) {
+static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_pop(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct backend_emit_sb_local_row z;
     struct backend_emit_sb_local_row * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1141,44 +1141,44 @@ static __attribute__((unused)) struct backend_emit_sb_local_row Vec_backend__emi
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__emit__sb__local__row_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_clear(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     int i;
     struct backend_emit_sb_local_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__emit__sb__local__row__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__local__row Vec_backend__emit__sb__local__row_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_retain(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     struct Vec_backend__emit__sb__local__row r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__emit__sb__local__row_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_release(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = (struct Vec_backend__emit__sb__local__row *)self;
     int left;
     int i;
     struct backend_emit_sb_local_row * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__emit__sb__local__row__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1188,149 +1188,141 @@ static __attribute__((unused)) int Vec_backend__emit__sb__local__row_release(voi
     return ((left < 0) ? 0 : left);
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__live__row__elem_retain(struct backend_emit_sb_live_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__live__row__elem_retain(struct backend_emit_sb_live_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__live__row__elem_release(struct backend_emit_sb_live_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__live__row__elem_release(struct backend_emit_sb_live_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__block__row__elem_retain(struct backend_emit_sb_block_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__block__row__elem_retain(struct backend_emit_sb_block_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__block__row__elem_release(struct backend_emit_sb_block_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__block__row__elem_release(struct backend_emit_sb_block_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__field__row__elem_retain(struct backend_emit_sb_field_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__field__row__elem_retain(struct backend_emit_sb_field_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__field__row__elem_release(struct backend_emit_sb_field_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__field__row__elem_release(struct backend_emit_sb_field_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__local__row__elem_retain(struct backend_emit_sb_local_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__local__row__elem_retain(struct backend_emit_sb_local_row *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__emit__sb__local__row__elem_release(struct backend_emit_sb_local_row *e)
-{
+static void __attribute__((unused)) Vec_backend__emit__sb__local__row__elem_release(struct backend_emit_sb_local_row *e) {
     (void)e;
 }
 
-static struct backend_emit_OwnershipPlanner * own_obj(void);
-static struct backend_emit_StrRetain * own_state(void);
-struct backend_emit_OwnershipPlanner * backend_emit_own_planner(void);
-static struct backend_emit_sb_live_row * sb_live_at(int);
-static struct backend_emit_sb_block_row * sb_block_at(int);
-static struct backend_emit_sb_field_row * sb_field_at(int);
-static struct backend_emit_sb_local_row * sb_local_at(int);
-static int sb_live_len(void);
-static int sb_block_len(void);
-static int sb_field_len(void);
-static int sb_local_len(void);
-static void sb_rows_clear(void);
-static void sb_fields_clear(void);
-static void sb_block_push_row(int, int, int);
-static void sb_live_truncate(int);
-static void sb_local_truncate(int);
-static void sb_block_pop(void);
-static void sb_field_truncate(int);
-static void sb_field_push(const char *, int, int, int);
-static void sb_live_push(const char *, const char *, int, int);
-static void sb_local_push(const char *, const char *);
-int backend_emit_own_decide(struct backend_emit_OwnershipPlanner *, int, int);
-int backend_emit_own_move_index(struct backend_emit_OwnershipPlanner *);
-static int sb_scalar_text(const char *);
-int backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
-void backend_emit_sb_clear(struct backend_emit_Emitter *);
-void backend_emit_sb_reset(struct backend_emit_Emitter *);
-int backend_emit_sb_funcbody_take(struct backend_emit_Emitter *);
-int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter *);
-int backend_emit_sb_mark_n(struct backend_emit_Emitter *);
-int backend_emit_sb_mark_ln(struct backend_emit_Emitter *);
-void backend_emit_sb_block_push_pending(struct backend_emit_Emitter *, int, int);
-void backend_emit_sb_block_push_kind(struct backend_emit_Emitter *, int, int, int);
-void backend_emit_sb_block_leave(struct backend_emit_Emitter *, int, int, int);
-void backend_emit_sb_block_leave_plain(struct backend_emit_Emitter *, int, int);
-void backend_emit_sb_loop_pending(struct backend_emit_Emitter *, int);
-void backend_emit_sb_switch_pending(struct backend_emit_Emitter *, int);
-int backend_emit_sb_branch_hold_next(struct backend_emit_Emitter *);
-void backend_emit_sb_branch_hold(struct backend_emit_Emitter *, int);
-int backend_emit_sb_method_begin(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_live_count(struct backend_emit_Emitter *);
-int backend_emit_sb_own_row(struct backend_emit_Emitter *, int);
-void backend_emit_sb_own_row_set(struct backend_emit_Emitter *, int, int);
-int backend_emit_sb_adrop_row(struct backend_emit_Emitter *, int);
-const char * backend_emit_sb_ltype_row(struct backend_emit_Emitter *, int);
-static int sb_expr_is_zero(struct backend_emit_Emitter *, int);
-int backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
-int backend_emit_sb_container_view(const char *);
-static int sb_raw_zero_init(struct backend_emit_Emitter *, int);
-int backend_emit_sb_decl(struct backend_emit_Emitter *, int, int);
-const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter *, int);
-int backend_emit_sb_field_find(struct backend_emit_Emitter *, int, const char *, const char *);
-void backend_emit_sb_field_if_merge(struct backend_emit_Emitter *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *);
-int backend_emit_sb_field_key(struct backend_emit_Emitter *, int, const char * *, const char * *, int *);
-int backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter *, int);
-void backend_emit_sb_field_mark(struct backend_emit_Emitter *, const char *, const char *, int);
-void backend_emit_sb_field_merge(struct backend_emit_Emitter *, int, int);
-void backend_emit_sb_field_restore(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
-void backend_emit_sb_field_snap(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
-int backend_emit_sb_field_state(struct backend_emit_Emitter *, int, const char *, const char *, int *);
-int backend_emit_sb_find(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_is_place(struct backend_emit_Emitter *, int);
-int backend_emit_sb_is_tparam(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_jump_base(struct backend_emit_Emitter *, int);
-int backend_emit_sb_jump_release(struct backend_emit_Emitter *, int, int);
-int backend_emit_sb_lfind(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_own_clear_name(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter *, int);
-void backend_emit_sb_autodrop_arg(struct backend_emit_Emitter *, int);
-void backend_emit_sb_lpush(struct backend_emit_Emitter *, const char *, const char *);
-void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter *, int);
-const char * backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_sb_norm_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_path_is(const char *, const char *, const char *);
-void backend_emit_sb_push(struct backend_emit_Emitter *, const char *, const char *, int);
-int backend_emit_sb_push_params(struct backend_emit_Emitter *, int, int);
-const char * backend_emit_sb_raw_text(struct backend_emit_Emitter *, int);
-int backend_emit_sb_release_from(struct backend_emit_Emitter *, int, int, int);
-int backend_emit_sb_ret_mentions(struct backend_emit_Emitter *, int, const char *);
-int backend_emit_sb_ret_move(struct backend_emit_Emitter *, int);
-int backend_emit_sb_ret_release(struct backend_emit_Emitter *, int, int, int, int);
-int backend_emit_sb_retain_params(struct backend_emit_Emitter *, int);
-int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter *, int);
-int backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
-int backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
-static int sb_rhs_place(struct backend_emit_Emitter *, int);
-int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
-int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter *, int);
-static int sb_ret_place_unsafe(struct backend_emit_Emitter *, int);
-int backend_emit_sb_struct_return_check(struct backend_emit_Emitter *, int);
-int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_adt_own_kind(struct backend_emit_Emitter *, const char *, int);
-int backend_emit_adt_owns(struct backend_emit_Emitter *, int, int);
-const char * backend_emit_base_type_text(const char *);
-const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
-static int sb_life_prefix_base(const char *);
+static __attribute__((unused)) struct backend_emit_OwnershipPlanner * ct_own_obj(void);
+static __attribute__((unused)) struct backend_emit_StrRetain * ct_own_state(void);
+struct backend_emit_OwnershipPlanner * ct_backend_emit_own_planner(void);
+static __attribute__((unused)) struct backend_emit_sb_live_row * ct_sb_live_at(int);
+static __attribute__((unused)) struct backend_emit_sb_block_row * ct_sb_block_at(int);
+static __attribute__((unused)) struct backend_emit_sb_field_row * ct_sb_field_at(int);
+static __attribute__((unused)) struct backend_emit_sb_local_row * ct_sb_local_at(int);
+static __attribute__((unused)) int ct_sb_live_len(void);
+static __attribute__((unused)) int ct_sb_block_len(void);
+static __attribute__((unused)) int ct_sb_field_len(void);
+static __attribute__((unused)) int ct_sb_local_len(void);
+static __attribute__((unused)) void ct_sb_rows_clear(void);
+static __attribute__((unused)) void ct_sb_fields_clear(void);
+static __attribute__((unused)) void ct_sb_block_push_row(int, int, int);
+static __attribute__((unused)) void ct_sb_live_truncate(int);
+static __attribute__((unused)) void ct_sb_local_truncate(int);
+static __attribute__((unused)) void ct_sb_block_pop(void);
+static __attribute__((unused)) void ct_sb_field_truncate(int);
+static __attribute__((unused)) void ct_sb_field_push(const char *, int, int, int);
+static __attribute__((unused)) void ct_sb_live_push(const char *, const char *, int, int);
+static __attribute__((unused)) void ct_sb_local_push(const char *, const char *);
+int ct_backend_emit_own_decide(struct backend_emit_OwnershipPlanner *, int, int);
+int ct_backend_emit_own_move_index(struct backend_emit_OwnershipPlanner *);
+static __attribute__((unused)) int ct_sb_scalar_text(const char *);
+int ct_backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
+void ct_backend_emit_sb_clear(struct backend_emit_Emitter *);
+void ct_backend_emit_sb_reset(struct backend_emit_Emitter *);
+int ct_backend_emit_sb_funcbody_take(struct backend_emit_Emitter *);
+int ct_backend_emit_sb_branch_hold_take(struct backend_emit_Emitter *);
+int ct_backend_emit_sb_mark_n(struct backend_emit_Emitter *);
+int ct_backend_emit_sb_mark_ln(struct backend_emit_Emitter *);
+void ct_backend_emit_sb_block_push_pending(struct backend_emit_Emitter *, int, int);
+void ct_backend_emit_sb_block_push_kind(struct backend_emit_Emitter *, int, int, int);
+void ct_backend_emit_sb_block_leave(struct backend_emit_Emitter *, int, int, int);
+void ct_backend_emit_sb_block_leave_plain(struct backend_emit_Emitter *, int, int);
+void ct_backend_emit_sb_loop_pending(struct backend_emit_Emitter *, int);
+void ct_backend_emit_sb_switch_pending(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_branch_hold_next(struct backend_emit_Emitter *);
+void ct_backend_emit_sb_branch_hold(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_method_begin(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_live_count(struct backend_emit_Emitter *);
+int ct_backend_emit_sb_own_row(struct backend_emit_Emitter *, int);
+void ct_backend_emit_sb_own_row_set(struct backend_emit_Emitter *, int, int);
+int ct_backend_emit_sb_adrop_row(struct backend_emit_Emitter *, int);
+const char * ct_backend_emit_sb_ltype_row(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_sb_expr_is_zero(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
+int ct_backend_emit_sb_container_view(const char *);
+static __attribute__((unused)) int ct_sb_raw_zero_init(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_decl(struct backend_emit_Emitter *, int, int);
+const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_field_find(struct backend_emit_Emitter *, int, const char *, const char *);
+void ct_backend_emit_sb_field_if_merge(struct backend_emit_Emitter *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *);
+int ct_backend_emit_sb_field_key(struct backend_emit_Emitter *, int, const char * *, const char * *, int *);
+int ct_backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter *, int);
+void ct_backend_emit_sb_field_mark(struct backend_emit_Emitter *, const char *, const char *, int);
+void ct_backend_emit_sb_field_merge(struct backend_emit_Emitter *, int, int);
+void ct_backend_emit_sb_field_restore(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
+void ct_backend_emit_sb_field_snap(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
+int ct_backend_emit_sb_field_state(struct backend_emit_Emitter *, int, const char *, const char *, int *);
+int ct_backend_emit_sb_find(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_is_place(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_is_tparam(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_jump_base(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_jump_release(struct backend_emit_Emitter *, int, int);
+int ct_backend_emit_sb_lfind(struct backend_emit_Emitter *, const char *);
+const char * ct_backend_emit_sb_life_prefix_text(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter *, const char *);
+void ct_backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter *, const char *);
+void ct_backend_emit_sb_own_clear_name(struct backend_emit_Emitter *, const char *);
+void ct_backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter *, int);
+void ct_backend_emit_sb_autodrop_arg(struct backend_emit_Emitter *, int);
+void ct_backend_emit_sb_lpush(struct backend_emit_Emitter *, const char *, const char *);
+void ct_backend_emit_sb_mark_aggregate(struct backend_emit_Emitter *, int);
+const char * ct_backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter *, const char *);
+const char * ct_backend_emit_sb_norm_text(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_owning_struct_type(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_sb_path_is(const char *, const char *, const char *);
+void ct_backend_emit_sb_push(struct backend_emit_Emitter *, const char *, const char *, int);
+int ct_backend_emit_sb_push_params(struct backend_emit_Emitter *, int, int);
+const char * ct_backend_emit_sb_raw_text(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_release_from(struct backend_emit_Emitter *, int, int, int);
+int ct_backend_emit_sb_ret_mentions(struct backend_emit_Emitter *, int, const char *);
+int ct_backend_emit_sb_ret_move(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_ret_release(struct backend_emit_Emitter *, int, int, int, int);
+int ct_backend_emit_sb_retain_params(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_rhs_fresh(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
+int ct_backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
+static __attribute__((unused)) int ct_sb_rhs_place(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_struct_decl_check(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_struct_return_check(struct backend_emit_Emitter *, int);
+int ct_backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
+const char * ct_backend_emit_adt_base_type_text(struct backend_emit_Emitter *, const char *);
+int ct_backend_emit_adt_own_kind(struct backend_emit_Emitter *, const char *, int);
+int ct_backend_emit_adt_owns(struct backend_emit_Emitter *, int, int);
+const char * ct_backend_emit_base_type_text(const char *);
+const char * ct_backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
+static __attribute__((unused)) int ct_sb_life_prefix_base(const char *);
 static struct backend_emit_StrRetain backend_emit_g_own_rows;
 static struct backend_emit_OwnershipPlanner backend_emit_g_own;
 static const char * backend_emit_g_scalar_types[] = {
@@ -1340,223 +1332,223 @@ static const char * backend_emit_g_scalar_types[] = {
 static const char * backend_emit_g_life_prefixes[] = {
     "Vec_", "Map_", "Option_", "Result_", 0
 };
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:109 */
-static struct backend_emit_OwnershipPlanner * own_obj(void) {
-    if ((!backend_emit_g_own.rows)) {
+static __attribute__((unused)) struct backend_emit_OwnershipPlanner * ct_own_obj(void) {
+    if ((!backend_emit_g_own.rows))     {
         backend_emit_g_own.rows = (&backend_emit_g_own_rows);
     }
     return (&backend_emit_g_own);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:115 */
-static struct backend_emit_StrRetain * own_state(void) {
-    return (struct backend_emit_StrRetain *)(own_obj()->rows);
+static __attribute__((unused)) struct backend_emit_StrRetain * ct_own_state(void) {
+    return (struct backend_emit_StrRetain *)(ct_own_obj()->rows);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:120 */
-struct backend_emit_OwnershipPlanner * backend_emit_own_planner(void) {
-    return own_obj();
+struct backend_emit_OwnershipPlanner * ct_backend_emit_own_planner(void) {
+    return ct_own_obj();
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:125 */
-static struct backend_emit_sb_live_row * sb_live_at(int i) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__live__row_at(&st->live, i);
+static __attribute__((unused)) struct backend_emit_sb_live_row * ct_sb_live_at(int i) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__live__row_at(&st->live, i);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:131 */
-static struct backend_emit_sb_block_row * sb_block_at(int i) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__block__row_at(&st->blocks, i);
+static __attribute__((unused)) struct backend_emit_sb_block_row * ct_sb_block_at(int i) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__block__row_at(&st->blocks, i);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:137 */
-static struct backend_emit_sb_field_row * sb_field_at(int i) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__field__row_at(&st->fields, i);
+static __attribute__((unused)) struct backend_emit_sb_field_row * ct_sb_field_at(int i) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__field__row_at(&st->fields, i);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:143 */
-static struct backend_emit_sb_local_row * sb_local_at(int i) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__local__row_at(&st->locals, i);
+static __attribute__((unused)) struct backend_emit_sb_local_row * ct_sb_local_at(int i) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__local__row_at(&st->locals, i);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:149 */
-static int sb_live_len(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__live__row_len(&st->live);
+static __attribute__((unused)) int ct_sb_live_len(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__live__row_len(&st->live);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:155 */
-static int sb_block_len(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__block__row_len(&st->blocks);
+static __attribute__((unused)) int ct_sb_block_len(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__block__row_len(&st->blocks);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:161 */
-static int sb_field_len(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__field__row_len(&st->fields);
+static __attribute__((unused)) int ct_sb_field_len(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__field__row_len(&st->fields);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:167 */
-static int sb_local_len(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    return Vec_backend__emit__sb__local__row_len(&st->locals);
+static __attribute__((unused)) int ct_sb_local_len(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    return ct_Vec_backend__emit__sb__local__row_len(&st->locals);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:173 */
-static void sb_rows_clear(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    Vec_backend__emit__sb__live__row_clear(&st->live);
-    Vec_backend__emit__sb__local__row_clear(&st->locals);
-    Vec_backend__emit__sb__block__row_clear(&st->blocks);
+static __attribute__((unused)) void ct_sb_rows_clear(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    ct_Vec_backend__emit__sb__live__row_clear(&st->live);
+    ct_Vec_backend__emit__sb__local__row_clear(&st->locals);
+    ct_Vec_backend__emit__sb__block__row_clear(&st->blocks);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:181 */
-static void sb_fields_clear(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    Vec_backend__emit__sb__field__row_clear(&st->fields);
+static __attribute__((unused)) void ct_sb_fields_clear(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    ct_Vec_backend__emit__sb__field__row_clear(&st->fields);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:187 */
-static void sb_block_push_row(int blk, int lblk, int kind) {
-    struct backend_emit_StrRetain * st = own_state();
+static __attribute__((unused)) void ct_sb_block_push_row(int blk, int lblk, int kind) {
+    struct backend_emit_StrRetain * st = ct_own_state();
     struct backend_emit_sb_block_row r;
     r.blk = blk;
     r.lblk = lblk;
     r.kind = kind;
-    Vec_backend__emit__sb__block__row_push(&st->blocks, r);
+    ct_Vec_backend__emit__sb__block__row_push(&st->blocks, r);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:197 */
-static void sb_live_truncate(int n) {
-    struct backend_emit_StrRetain * st = own_state();
-    while (Vec_backend__emit__sb__live__row_len(&st->live) > n) {
-        Vec_backend__emit__sb__live__row_pop(&st->live);
+static __attribute__((unused)) void ct_sb_live_truncate(int n) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    while (ct_Vec_backend__emit__sb__live__row_len(&st->live) > n)     {
+        ct_Vec_backend__emit__sb__live__row_pop(&st->live);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:203 */
-static void sb_local_truncate(int n) {
-    struct backend_emit_StrRetain * st = own_state();
-    while (Vec_backend__emit__sb__local__row_len(&st->locals) > n) {
-        Vec_backend__emit__sb__local__row_pop(&st->locals);
+static __attribute__((unused)) void ct_sb_local_truncate(int n) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    while (ct_Vec_backend__emit__sb__local__row_len(&st->locals) > n)     {
+        ct_Vec_backend__emit__sb__local__row_pop(&st->locals);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:209 */
-static void sb_block_pop(void) {
-    struct backend_emit_StrRetain * st = own_state();
-    if (Vec_backend__emit__sb__block__row_len(&st->blocks) > 0) {
-        Vec_backend__emit__sb__block__row_pop(&st->blocks);
+static __attribute__((unused)) void ct_sb_block_pop(void) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    if (ct_Vec_backend__emit__sb__block__row_len(&st->blocks) > 0)     {
+        ct_Vec_backend__emit__sb__block__row_pop(&st->blocks);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:215 */
-static void sb_field_truncate(int n) {
-    struct backend_emit_StrRetain * st = own_state();
-    while (Vec_backend__emit__sb__field__row_len(&st->fields) > n) {
-        Vec_backend__emit__sb__field__row_pop(&st->fields);
+static __attribute__((unused)) void ct_sb_field_truncate(int n) {
+    struct backend_emit_StrRetain * st = ct_own_state();
+    while (ct_Vec_backend__emit__sb__field__row_len(&st->fields) > n)     {
+        ct_Vec_backend__emit__sb__field__row_pop(&st->fields);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:220 */
-static void sb_field_push(const char * path, int owner, int depth, int maybe) {
+static __attribute__((unused)) void ct_sb_field_push(const char * path, int owner, int depth, int maybe) {
     struct backend_emit_sb_field_row r;
     r.path = path;
     r.owner = owner;
     r.depth = depth;
     r.maybe = maybe;
-{
-        struct backend_emit_StrRetain * st = own_state();
-        Vec_backend__emit__sb__field__row_push(&st->fields, r);
+    {
+        struct backend_emit_StrRetain * st = ct_own_state();
+        ct_Vec_backend__emit__sb__field__row_push(&st->fields, r);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:233 */
-static void sb_live_push(const char * name, const char * type, int own, int adrop) {
+static __attribute__((unused)) void ct_sb_live_push(const char * name, const char * type, int own, int adrop) {
     struct backend_emit_sb_live_row r;
     r.name = name;
     r.type = type;
     r.own = own;
     r.adrop = adrop;
-{
-        struct backend_emit_StrRetain * st = own_state();
-        Vec_backend__emit__sb__live__row_push(&st->live, r);
+    {
+        struct backend_emit_StrRetain * st = ct_own_state();
+        ct_Vec_backend__emit__sb__live__row_push(&st->live, r);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:246 */
-static void sb_local_push(const char * name, const char * type) {
+static __attribute__((unused)) void ct_sb_local_push(const char * name, const char * type) {
     struct backend_emit_sb_local_row r;
     r.name = name;
     r.type = type;
     r.param = 0;
     r.is_static = 0;
-{
-        struct backend_emit_StrRetain * st = own_state();
-        Vec_backend__emit__sb__local__row_push(&st->locals, r);
+    {
+        struct backend_emit_StrRetain * st = ct_own_state();
+        ct_Vec_backend__emit__sb__local__row_push(&st->locals, r);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:397 */
-static int sb_scalar_text(const char * t) {
+static __attribute__((unused)) int ct_sb_scalar_text(const char * t) {
     const char * b;
     size_t n;
     int i;
-    if (((!t) || (!t[0]))) {
+    if (((!t) || (!t[0])))     {
         return 0;
     }
-    if ((strchr(t, '*') || strchr(t, '['))) {
+    if ((strchr(t, '*') || strchr(t, '[')))     {
         return 0;
     }
     b = t;
-    if (strncmp(b, "struct ", 7) == 0) {
+    if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    else {
-        if (strncmp(b, "union ", 6) == 0) {
+    else     {
+        if (strncmp(b, "union ", 6) == 0)         {
             b += 6;
         }
     }
     n = strlen(b);
-    for (i = 0; backend_emit_g_scalar_types[i]; i++) {
-        if (((strlen(backend_emit_g_scalar_types[i]) == n) && (strncmp(backend_emit_g_scalar_types[i], b, n) == 0))) {
+    for (i = 0; backend_emit_g_scalar_types[i]; i++)     {
+        if (((strlen(backend_emit_g_scalar_types[i]) == n) && (strncmp(backend_emit_g_scalar_types[i], b, n) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:415 */
-int backend_emit_sb_begin(struct backend_emit_Emitter * self, const char * method, const char * recv) {
-    own_obj()->emitter = self;
-    own_state()->method = runtime_text_ct_intern((method ? method : ""));
-    own_state()->recv = runtime_text_ct_intern((recv ? recv : ""));
-    return (own_state()->method && own_state()->recv);
+int ct_backend_emit_sb_begin(struct backend_emit_Emitter * self, const char * method, const char * recv) {
+    ct_own_obj()->emitter = self;
+    ct_own_state()->method = ct_runtime_text_ct_intern((method ? method : ""));
+    ct_own_state()->recv = ct_runtime_text_ct_intern((recv ? recv : ""));
+    return (ct_own_state()->method && ct_own_state()->recv);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:422 */
-void backend_emit_sb_clear(struct backend_emit_Emitter * self) {
-    own_obj()->emitter = self;
-    own_state()->method = "";
-    own_state()->recv = "";
+void ct_backend_emit_sb_clear(struct backend_emit_Emitter * self) {
+    ct_own_obj()->emitter = self;
+    ct_own_state()->method = "";
+    ct_own_state()->recv = "";
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:428 */
-void backend_emit_sb_reset(struct backend_emit_Emitter * self) {
+void ct_backend_emit_sb_reset(struct backend_emit_Emitter * self) {
     (void)(self);
-    sb_rows_clear();
+    ct_sb_rows_clear();
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:438 */
-int backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node, int ctx) {
+int ct_backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node, int ctx) {
     struct backend_emit_Emitter * self = op->emitter;
     int srk;
     int smove;
     int sretain;
     op->decision = 0;
     op->ret_move = (-1);
-    if ((!self)) {
+    if ((!self))     {
         return 0;
     }
-    if (ctx != OWN_CTX_RETURN) {
+    if (ctx != OWN_CTX_RETURN)     {
         return 0;
     }
-    srk = ((backend_emit_sb_value_type_owns(self, self->cur_ret) && backend_emit_sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0);
-    smove = (srk ? backend_emit_sb_ret_move(self, self->arena->nodes[node].a) : (-1));
-    if (((smove >= 0) && (!sb_live_at(smove)->own))) {
+    srk = ((ct_backend_emit_sb_value_type_owns(self, self->cur_ret) && ct_backend_emit_sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0);
+    smove = (srk ? ct_backend_emit_sb_ret_move(self, self->arena->nodes[node].a) : (-1));
+    if (((smove >= 0) && (!ct_sb_live_at(smove)->own)))     {
         smove = (-1);
     }
-    sretain = (((srk && (self->arena->nodes[node].a >= 0)) && (smove < 0)) && (((self->arena->nodes[node].sflags & 2) != 0) || (!backend_emit_sb_rhs_fresh(self, self->arena->nodes[node].a))));
-    if ((sretain && ((backend_emit_sb_container_view("get") || backend_emit_sb_container_view("entry")) || backend_emit_sb_container_view("pop")))) {
+    sretain = (((srk && (self->arena->nodes[node].a >= 0)) && (smove < 0)) && (((self->arena->nodes[node].sflags & 2) != 0) || (!ct_backend_emit_sb_rhs_fresh(self, self->arena->nodes[node].a))));
+    if ((sretain && ((ct_backend_emit_sb_container_view("get") || ct_backend_emit_sb_container_view("entry")) || ct_backend_emit_sb_container_view("pop"))))     {
         sretain = 0;
     }
     op->ret_move = smove;
@@ -1564,197 +1556,197 @@ int backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node,
     return op->decision;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:463 */
-int backend_emit_own_move_index(struct backend_emit_OwnershipPlanner * op) {
+int ct_backend_emit_own_move_index(struct backend_emit_OwnershipPlanner * op) {
     return op->ret_move;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:470 */
-int backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
-    v = own_state()->pending;
-    own_state()->pending = 0;
+    v = ct_own_state()->pending;
+    ct_own_state()->pending = 0;
     return v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:478 */
-int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
-    v = (own_state()->branch_hold == (sb_block_len() + 1));
-    if (v) {
-        own_state()->branch_hold = 0;
+    v = (ct_own_state()->branch_hold == (ct_sb_block_len() + 1));
+    if (v)     {
+        ct_own_state()->branch_hold = 0;
     }
     return v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:486 */
-int backend_emit_sb_mark_n(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_mark_n(struct backend_emit_Emitter * self) {
     (void)(self);
-    return sb_live_len();
+    return ct_sb_live_len();
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:491 */
-int backend_emit_sb_mark_ln(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_mark_ln(struct backend_emit_Emitter * self) {
     (void)(self);
-    return sb_local_len();
+    return ct_sb_local_len();
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:496 */
-void backend_emit_sb_block_push_kind(struct backend_emit_Emitter * self, int save_sb, int save_l, int bk) {
+void ct_backend_emit_sb_block_push_kind(struct backend_emit_Emitter * self, int save_sb, int save_l, int bk) {
     (void)(self);
-    sb_block_push_row(save_sb, save_l, bk);
+    ct_sb_block_push_row(save_sb, save_l, bk);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:502 */
-void backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int save_sb, int save_l) {
+void ct_backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int save_sb, int save_l) {
     int bk = 0;
-    if (own_state()->loop_pending) {
+    if (ct_own_state()->loop_pending)     {
         bk = 1;
-        own_state()->loop_pending = 0;
+        ct_own_state()->loop_pending = 0;
     }
-    else {
-        if (own_state()->switch_pending) {
+    else     {
+        if (ct_own_state()->switch_pending)         {
             bk = 2;
-            own_state()->switch_pending = 0;
+            ct_own_state()->switch_pending = 0;
         }
     }
-    backend_emit_sb_block_push_kind(self, save_sb, save_l, bk);
+    ct_backend_emit_sb_block_push_kind(self, save_sb, save_l, bk);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:509 */
-void backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb, int save_l, int holdblk) {
-    sb_block_pop();
-    sb_live_truncate(save_sb);
-    sb_local_truncate(save_l);
-    if (holdblk) {
+void ct_backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb, int save_l, int holdblk) {
+    ct_sb_block_pop();
+    ct_sb_live_truncate(save_sb);
+    ct_sb_local_truncate(save_l);
+    if (holdblk)     {
         int i2;
         int j2 = 0;
-        for (i2 = 0; i2 < sb_field_len(); i2++) {
-            if (((sb_field_at(i2)->owner >= save_l) && (sb_field_at(i2)->owner >= 0))) {
+        for (i2 = 0; i2 < ct_sb_field_len(); i2++)         {
+            if (((ct_sb_field_at(i2)->owner >= save_l) && (ct_sb_field_at(i2)->owner >= 0)))             {
                 continue;
             }
-            sb_field_at(j2)->path = sb_field_at(i2)->path;
-            sb_field_at(j2)->owner = sb_field_at(i2)->owner;
-            sb_field_at(j2)->depth = sb_field_at(i2)->depth;
-            sb_field_at(j2)->maybe = sb_field_at(i2)->maybe;
+            ct_sb_field_at(j2)->path = ct_sb_field_at(i2)->path;
+            ct_sb_field_at(j2)->owner = ct_sb_field_at(i2)->owner;
+            ct_sb_field_at(j2)->depth = ct_sb_field_at(i2)->depth;
+            ct_sb_field_at(j2)->maybe = ct_sb_field_at(i2)->maybe;
             j2++;
         }
-        sb_field_truncate(j2);
+        ct_sb_field_truncate(j2);
     }
-    else {
-        backend_emit_sb_field_merge(self, sb_block_len(), save_l);
+    else     {
+        ct_backend_emit_sb_field_merge(self, ct_sb_block_len(), save_l);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:532 */
-void backend_emit_sb_block_leave_plain(struct backend_emit_Emitter * self, int save_sb, int save_l) {
-    sb_live_truncate(save_sb);
-    sb_local_truncate(save_l);
-    sb_block_pop();
-    backend_emit_sb_field_merge(self, sb_block_len(), save_l);
+void ct_backend_emit_sb_block_leave_plain(struct backend_emit_Emitter * self, int save_sb, int save_l) {
+    ct_sb_live_truncate(save_sb);
+    ct_sb_local_truncate(save_l);
+    ct_sb_block_pop();
+    ct_backend_emit_sb_field_merge(self, ct_sb_block_len(), save_l);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:539 */
-void backend_emit_sb_loop_pending(struct backend_emit_Emitter * self, int v) {
+void ct_backend_emit_sb_loop_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
-    own_state()->loop_pending = v;
+    ct_own_state()->loop_pending = v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:544 */
-void backend_emit_sb_switch_pending(struct backend_emit_Emitter * self, int v) {
+void ct_backend_emit_sb_switch_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
-    own_state()->switch_pending = v;
+    ct_own_state()->switch_pending = v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:549 */
-int backend_emit_sb_branch_hold_next(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_branch_hold_next(struct backend_emit_Emitter * self) {
     (void)(self);
-    own_state()->branch_hold = (sb_block_len() + 1);
-    return own_state()->branch_hold;
+    ct_own_state()->branch_hold = (ct_sb_block_len() + 1);
+    return ct_own_state()->branch_hold;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:555 */
-void backend_emit_sb_branch_hold(struct backend_emit_Emitter * self, int v) {
+void ct_backend_emit_sb_branch_hold(struct backend_emit_Emitter * self, int v) {
     (void)(self);
-    own_state()->branch_hold = v;
+    ct_own_state()->branch_hold = v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:560 */
-int backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char * text) {
+int ct_backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char * text) {
     const char * m;
     (void)(self);
-    m = runtime_text_ct_intern((text ? text : ""));
-    if ((!m)) {
+    m = ct_runtime_text_ct_intern((text ? text : ""));
+    if ((!m))     {
         return 0;
     }
-    own_state()->method = m;
-    own_state()->recv = "";
-    own_state()->pending = 1;
+    ct_own_state()->method = m;
+    ct_own_state()->recv = "";
+    ct_own_state()->pending = 1;
     return 1;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:571 */
-int backend_emit_sb_live_count(struct backend_emit_Emitter * self) {
+int ct_backend_emit_sb_live_count(struct backend_emit_Emitter * self) {
     (void)(self);
-    return sb_live_len();
+    return ct_sb_live_len();
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:576 */
-int backend_emit_sb_own_row(struct backend_emit_Emitter * self, int i) {
+int ct_backend_emit_sb_own_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
-    return sb_live_at(i)->own;
+    return ct_sb_live_at(i)->own;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:581 */
-void backend_emit_sb_own_row_set(struct backend_emit_Emitter * self, int i, int v) {
+void ct_backend_emit_sb_own_row_set(struct backend_emit_Emitter * self, int i, int v) {
     (void)(self);
-    sb_live_at(i)->own = v;
+    ct_sb_live_at(i)->own = v;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:586 */
-int backend_emit_sb_adrop_row(struct backend_emit_Emitter * self, int i) {
+int ct_backend_emit_sb_adrop_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
-    return sb_live_at(i)->adrop;
+    return ct_sb_live_at(i)->adrop;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:591 */
-const char * backend_emit_sb_ltype_row(struct backend_emit_Emitter * self, int i) {
+const char * ct_backend_emit_sb_ltype_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
-    return sb_local_at(i)->type;
+    return ct_sb_local_at(i)->type;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:596 */
-const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
-    const char * t = backend_emit_sb_norm_text(self, type);
-    if ((!t)) {
+const char * ct_backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
+    const char * t = ct_backend_emit_sb_norm_text(self, type);
+    if ((!t))     {
         return (const char *)(0);
     }
-    return backend_emit_base_type_text(t);
+    return ct_backend_emit_base_type_text(t);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:604 */
-int backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char * type, int depth) {
+int ct_backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char * type, int depth) {
     const char * base;
     int ai;
-    if ((((!type) || (!type[0])) || (depth > 16))) {
+    if ((((!type) || (!type[0])) || (depth > 16)))     {
         return 0;
     }
-    if ((strchr(type, '*') || strchr(type, '['))) {
+    if ((strchr(type, '*') || strchr(type, '[')))     {
         return 0;
     }
-    if (frontend_sym_ct_is_string_value_type(type)) {
+    if (ct_frontend_sym_ct_is_string_value_type(type))     {
         return 1;
     }
-    base = backend_emit_adt_base_type_text(self, type);
-    if ((base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)))) {
+    base = ct_backend_emit_adt_base_type_text(self, type);
+    if ((base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0))))     {
         return 1;
     }
-    if ((base && backend_emit_inst_is_builtin_Box(base))) {
+    if ((base && ct_backend_emit_inst_is_builtin_Box(base)))     {
         return 1;
     }
-    ai = frontend_sym_ct_adt_from_type(type);
-    if (((ai >= 0) && backend_emit_adt_owns(self, ai, (depth + 1)))) {
+    ai = ct_frontend_sym_ct_adt_from_type(type);
+    if (((ai >= 0) && ct_backend_emit_adt_owns(self, ai, (depth + 1))))     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:619 */
-int backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth) {
+int ct_backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth) {
     int v;
     int f;
     int n;
     struct frontend_sym_Adt * adts;
-    adts = frontend_sym_ct_adts((&n));
-    if (((((!adts) || (adi < 0)) || (adi >= n)) || (depth > 16))) {
+    adts = ct_frontend_sym_ct_adts((&n));
+    if (((((!adts) || (adi < 0)) || (adi >= n)) || (depth > 16)))     {
         return 0;
     }
-    if (adts[adi].is_template) {
+    if (adts[adi].is_template)     {
         return 0;
     }
-    for (v = 0; v < adts[adi].nvariants; v++) {
-        for (f = 0; f < adts[adi].variants[v].nfields; f++) {
-            if (backend_emit_adt_own_kind(self, adts[adi].variants[v].fields[f].type, depth)) {
+    for (v = 0; v < adts[adi].nvariants; v++)     {
+        for (f = 0; f < adts[adi].variants[v].nfields; f++)         {
+            if (ct_backend_emit_adt_own_kind(self, adts[adi].variants[v].fields[f].type, depth))             {
                 return 1;
             }
         }
@@ -1762,59 +1754,59 @@ int backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:634 */
-const char * backend_emit_base_type_text(const char * type) {
+const char * ct_backend_emit_base_type_text(const char * type) {
     const char * b;
     size_t n;
     b = (type ? type : "");
-    if (strncmp(b, "struct ", 7) == 0) {
+    if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    else {
-        if (strncmp(b, "union ", 6) == 0) {
+    else     {
+        if (strncmp(b, "union ", 6) == 0)         {
             b += 6;
         }
-        else {
-            if (strncmp(b, "enum ", 5) == 0) {
+        else         {
+            if (strncmp(b, "enum ", 5) == 0)             {
                 b += 5;
             }
         }
     }
-    while ((((*b) == ' ') || ((*b) == '\t'))) {
+    while ((((*b) == ' ') || ((*b) == '\t')))     {
         b++;
     }
     n = strlen(b);
-    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t')))) {
+    while (((n > 0) && ((b[(n - 1)] == ' ') || (b[(n - 1)] == '\t'))))     {
         n--;
     }
-    return runtime_text_ct_intern_len(b, (int)(n));
+    return ct_runtime_text_ct_intern_len(b, (int)(n));
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:648 */
-static int sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
+static __attribute__((unused)) int ct_sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
     int k;
-    if (e < 0) {
+    if (e < 0)     {
         return 0;
     }
     k = self->arena->nodes[e].kind;
-    if (k == N_NUM) {
+    if (k == N_NUM)     {
         return (self->arena->nodes[e].num == 0);
     }
-    if (k == N_CAST) {
-        return sb_expr_is_zero(self, self->arena->nodes[e].a);
+    if (k == N_CAST)     {
+        return ct_sb_expr_is_zero(self, self->arena->nodes[e].a);
     }
-    if (k == N_RAW) {
-        const char * t = backend_emit_sb_raw_text(self, e);
-        if ((!t)) {
+    if (k == N_RAW)     {
+        const char * t = ct_backend_emit_sb_raw_text(self, e);
+        if ((!t))         {
             return 0;
         }
-        while ((((*t) == ' ') || ((*t) == '\t'))) {
+        while ((((*t) == ' ') || ((*t) == '\t')))         {
             t++;
         }
-        if ((*t) == '(') {
+        if ((*t) == '(')         {
             return 0;
         }
-        if ((*t) == '0') {
+        if ((*t) == '0')         {
             t++;
-            while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == 'U')) || ((*t) == 'L'))) {
+            while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == 'U')) || ((*t) == 'L')))             {
                 t++;
             }
             return ((*t) == 0);
@@ -1824,7 +1816,7 @@ static int sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:673 */
-int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
+int ct_backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     const char * t;
     const char * fbase;
     const char * ffield;
@@ -1841,184 +1833,184 @@ int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     int param_own;
     int ai;
     const char * pfx;
-    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0))) {
+    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0)))     {
         return 0;
     }
     lhs = self->arena->nodes[n].a;
     rhs = self->arena->nodes[n].b;
-    if (((lhs < 0) || (rhs < 0))) {
+    if (((lhs < 0) || (rhs < 0)))     {
         return 0;
     }
-    if (((((((self->arena->nodes[lhs].kind == N_MEMBER) && (self->arena->nodes[lhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR)) && self->arena->nodes[lhs].text2) && ((strcmp(self->arena->nodes[lhs].text2, "h") == 0) || (strcmp(self->arena->nodes[lhs].text2, "ptr") == 0))) && (!sb_expr_is_zero(self, rhs)))) {
-        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[lhs].a].text2);
+    if (((((((self->arena->nodes[lhs].kind == N_MEMBER) && (self->arena->nodes[lhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[lhs].a].kind == N_VAR)) && self->arena->nodes[lhs].text2) && ((strcmp(self->arena->nodes[lhs].text2, "h") == 0) || (strcmp(self->arena->nodes[lhs].text2, "ptr") == 0))) && (!ct_sb_expr_is_zero(self, rhs))))     {
+        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[lhs].a].text2);
     }
-    if (self->arena->nodes[lhs].kind == N_VAR) {
-        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
+    if (self->arena->nodes[lhs].kind == N_VAR)     {
+        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[lhs].text2);
     }
-    if (self->arena->nodes[rhs].kind == N_VAR) {
-        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[rhs].text2);
+    if (self->arena->nodes[rhs].kind == N_VAR)     {
+        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[rhs].text2);
     }
-    else {
-        if ((((self->arena->nodes[rhs].kind == N_ADDR) && (self->arena->nodes[rhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR))) {
-            backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[rhs].a].text2);
+    else     {
+        if ((((self->arena->nodes[rhs].kind == N_ADDR) && (self->arena->nodes[rhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR)))         {
+            ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[rhs].a].text2);
         }
-        else {
-            const char * lt = backend_emit_sb_expr_type_text(self, lhs);
-            const char * rt = backend_emit_sb_expr_type_text(self, rhs);
-            int view = ((rt && (!sb_scalar_text(rt))) && backend_emit_sb_view_ret(rt));
-            int tracked = (lt && backend_emit_sb_value_autodrop_type(self, lt));
-            if (((view || tracked) || (self->arena->nodes[rhs].kind == N_CLOSURE))) {
-                backend_emit_sb_autodrop_mark_expr(self, rhs);
+        else         {
+            const char * lt = ct_backend_emit_sb_expr_type_text(self, lhs);
+            const char * rt = ct_backend_emit_sb_expr_type_text(self, rhs);
+            int view = ((rt && (!ct_sb_scalar_text(rt))) && ct_backend_emit_sb_view_ret(rt));
+            int tracked = (lt && ct_backend_emit_sb_value_autodrop_type(self, lt));
+            if (((view || tracked) || (self->arena->nodes[rhs].kind == N_CLOSURE)))             {
+                ct_backend_emit_sb_autodrop_mark_expr(self, rhs);
             }
         }
     }
     k = self->arena->nodes[lhs].kind;
-    if (((((((k != N_VAR) && (k != N_MEMBER)) && (k != N_ARROW)) && (k != N_INDEX)) && (k != N_DEREF)) && (k != N_SLICE_INDEX))) {
+    if (((((((k != N_VAR) && (k != N_MEMBER)) && (k != N_ARROW)) && (k != N_INDEX)) && (k != N_DEREF)) && (k != N_SLICE_INDEX)))     {
         return 0;
     }
-    own_state()->hitparam = 0;
-    t = backend_emit_sb_expr_type_text(self, lhs);
-    if ((!t)) {
-        if ((!((k == N_VAR) && self->arena->nodes[n].text[0]))) {
+    ct_own_state()->hitparam = 0;
+    t = ct_backend_emit_sb_expr_type_text(self, lhs);
+    if ((!t))     {
+        if ((!((k == N_VAR) && self->arena->nodes[n].text[0])))         {
             return 0;
         }
         t = self->arena->nodes[n].text;
     }
-    kind = frontend_sym_ct_is_string_value_type(t);
-    if ((!kind)) {
-        ai = frontend_sym_ct_adt_from_type(t);
-        if (((ai < 0) || (!backend_emit_adt_owns(self, ai, 0)))) {
+    kind = ct_frontend_sym_ct_is_string_value_type(t);
+    if ((!kind))     {
+        ai = ct_frontend_sym_ct_adt_from_type(t);
+        if (((ai < 0) || (!ct_backend_emit_adt_owns(self, ai, 0))))         {
             return 0;
         }
     }
-    if (own_state()->hitparam) {
+    if (ct_own_state()->hitparam)     {
         return 0;
     }
-    pfx = backend_emit_sb_life_prefix_text(self, t);
-    if ((!pfx)) {
+    pfx = ct_backend_emit_sb_life_prefix_text(self, t);
+    if ((!pfx))     {
         return 0;
     }
-    t = backend_emit_sb_norm_own_type_text(self, t);
-    if ((!t)) {
+    t = ct_backend_emit_sb_norm_own_type_text(self, t);
+    if ((!t))     {
         return (-1);
     }
-    if (self->__backend_emit_emithoist_vptr->hoist_rvalue(self, n) != 0) {
+    if (self->__backend_emit_emithoist_vptr->hoist_rvalue(self, n) != 0)     {
         return (-1);
     }
-    if (self->__backend_emit_emithoist_vptr->emit_hoists(self, ind) != 0) {
+    if (self->__backend_emit_emithoist_vptr->emit_hoists(self, ind) != 0)     {
         return (-1);
     }
-    idx = ((k == N_VAR) ? backend_emit_sb_find(self, self->arena->nodes[lhs].text2) : (-1));
+    idx = ((k == N_VAR) ? ct_backend_emit_sb_find(self, self->arena->nodes[lhs].text2) : (-1));
     param_own = ((k == N_VAR) && ((self->arena->nodes[lhs].aux == 2) || (self->arena->nodes[lhs].aux == 3)));
     borrowed = ((self->arena->nodes[n].sflags & 2) ? 1 : 0);
-    if (k != N_VAR) {
-        wrap = (borrowed || backend_emit_sb_is_place(self, rhs));
+    if (k != N_VAR)     {
+        wrap = (borrowed || ct_backend_emit_sb_is_place(self, rhs));
     }
-    else {
-        wrap = ((!borrowed) && backend_emit_sb_is_place(self, rhs));
+    else     {
+        wrap = ((!borrowed) && ct_backend_emit_sb_is_place(self, rhs));
     }
-    needsrc = (wrap && (!backend_emit_sb_is_place(self, rhs)));
-    release_old = ((((idx >= 0) && sb_live_at(idx)->own) && (!borrowed)) || param_own);
+    needsrc = (wrap && (!ct_backend_emit_sb_is_place(self, rhs)));
+    release_old = ((((idx >= 0) && ct_sb_live_at(idx)->own) && (!borrowed)) || param_own);
     fbase = "";
     ffield = "";
     fowner = (-1);
-    if ((((!borrowed) && (k == N_MEMBER)) && backend_emit_sb_field_key(self, lhs, (&fbase), (&ffield), (&fowner)))) {
+    if ((((!borrowed) && (k == N_MEMBER)) && ct_backend_emit_sb_field_key(self, lhs, (&fbase), (&ffield), (&fowner))))     {
         int maybe = 0;
-        int st = backend_emit_sb_field_state(self, fowner, fbase, ffield, (&maybe));
-        if (((fowner >= 0) && (maybe || ((st < 0) && backend_emit_sb_field_loop_unsafe(self, fowner))))) {
+        int st = ct_backend_emit_sb_field_state(self, fowner, fbase, ffield, (&maybe));
+        if (((fowner >= 0) && (maybe || ((st < 0) && ct_backend_emit_sb_field_loop_unsafe(self, fowner)))))         {
             const char * fmsg;
-            fmsg = tool_sh_ct_scratch_fmt("field '%s.%s' may be undefined before this assignment;"" the compiler cannot release the old owning value safely"" (initialise the struct with '{ 0 }', or release it explicitly)", fbase, ffield);
+            fmsg = ct_tool_sh_ct_scratch_fmt("field '%s.%s' may be undefined before this assignment;"" the compiler cannot release the old owning value safely"" (initialise the struct with '{ 0 }', or release it explicitly)", fbase, ffield);
             return self->__backend_emit_emitops_vptr->fail_from(self, n, fmsg);
         }
-        if (((st >= 0) && (!maybe))) {
+        if (((st >= 0) && (!maybe)))         {
             release_old = 1;
         }
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
     fputs("{ ", self->out);
-    if (release_old) {
+    if (release_old)     {
         fprintf(self->out, "%s __ct_sold%d = ", t, self->ntmp);
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, lhs) != 0) {
+        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, lhs) != 0)         {
             return (-1);
         }
         fputs("; ", self->out);
         self->ntmp++;
     }
-    if (needsrc) {
+    if (needsrc)     {
         fprintf(self->out, "%s __ct_src%d = ", t, self->ntmp);
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, rhs) != 0) {
+        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, rhs) != 0)         {
             return (-1);
         }
         fputs("; ", self->out);
         self->ntmp++;
     }
-    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, lhs) != 0) {
+    if (self->__backend_emit_emitexpr_vptr->emit_expr(self, lhs) != 0)     {
         return (-1);
     }
     fputs(" = ", self->out);
-    if (wrap) {
-        fprintf(self->out, "%s_retain(&(", pfx);
+    if (wrap)     {
+        fprintf(self->out, "%s_retain(&(", ct_backend_emit_ct_export_name(pfx));
     }
-    if (needsrc) {
+    if (needsrc)     {
         fprintf(self->out, "__ct_src%d", (self->ntmp - 1));
     }
-    else {
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, rhs) != 0) {
+    else     {
+        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, rhs) != 0)         {
             return (-1);
         }
     }
-    if (wrap) {
+    if (wrap)     {
         fputs("))", self->out);
     }
     fputs("; ", self->out);
-    if (release_old) {
-        fprintf(self->out, "%s_release(&__ct_sold%d); ", pfx, (self->ntmp - 1));
+    if (release_old)     {
+        fprintf(self->out, "%s_release(&__ct_sold%d); ", ct_backend_emit_ct_export_name(pfx), (self->ntmp - 1));
     }
     fputs("}\n", self->out);
-    if (idx >= 0) {
-        sb_live_at(idx)->own = (borrowed ? 0 : 1);
+    if (idx >= 0)     {
+        ct_sb_live_at(idx)->own = (borrowed ? 0 : 1);
     }
-    if ((((k == N_MEMBER) || (k == N_ARROW)) && fbase[0])) {
-        backend_emit_sb_field_mark(self, fbase, ffield, fowner);
+    if ((((k == N_MEMBER) || (k == N_ARROW)) && fbase[0]))     {
+        ct_backend_emit_sb_field_mark(self, fbase, ffield, fowner);
     }
     return 1;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:820 */
-int backend_emit_sb_container_view(const char * method) {
-    if ((!own_state()->recv[0])) {
+int ct_backend_emit_sb_container_view(const char * method) {
+    if ((!ct_own_state()->recv[0]))     {
         return 0;
     }
-    if (((strncmp(own_state()->recv, "Vec_", 4) != 0) && (strncmp(own_state()->recv, "Map_", 4) != 0))) {
+    if (((strncmp(ct_own_state()->recv, "Vec_", 4) != 0) && (strncmp(ct_own_state()->recv, "Map_", 4) != 0)))     {
         return 0;
     }
-    return (strcmp(own_state()->method, method) == 0);
+    return (strcmp(ct_own_state()->method, method) == 0);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:829 */
-static int sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
+static __attribute__((unused)) int ct_sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
     const char * t;
-    t = backend_emit_sb_raw_text(self, init);
-    if ((!t)) {
+    t = ct_backend_emit_sb_raw_text(self, init);
+    if ((!t))     {
         return 0;
     }
-    while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r'))) {
+    while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r')))     {
         t++;
     }
-    if ((*t) != '{') {
+    if ((*t) != '{')     {
         return 0;
     }
     t++;
-    for (; ; ) {
-        if (((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r')) || ((*t) == ','))) {
+    for (; ; )     {
+        if (((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r')) || ((*t) == ',')))         {
             t++;
             continue;
         }
-        if ((*t) == '0') {
+        if ((*t) == '0')         {
             t++;
             continue;
         }
-        if ((*t) == '}') {
+        if ((*t) == '}')         {
             t++;
-            while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r'))) {
+            while ((((((*t) == ' ') || ((*t) == '\t')) || ((*t) == '\n')) || ((*t) == '\r')))             {
                 t++;
             }
             return ((*t) == 0);
@@ -2027,7 +2019,7 @@ static int sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:855 */
-int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
+int ct_backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     const char * tp;
     const char * pfx;
     int kind;
@@ -2038,82 +2030,82 @@ int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     int pay;
     int cont;
     int cborrow;
-    if (self->arena->nodes[n].kind != N_DECL) {
+    if (self->arena->nodes[n].kind != N_DECL)     {
         return 0;
     }
-    if (backend_emit_sb_struct_decl_check(self, n) != 0) {
+    if (ct_backend_emit_sb_struct_decl_check(self, n) != 0)     {
         return (-1);
     }
     tp = self->arena->nodes[n].text;
-    kind = frontend_sym_ct_is_string_value_type(tp);
-    adt = (((!strchr(tp, '*')) && (frontend_sym_ct_adt_from_type(tp) >= 0)) && backend_emit_adt_owns(self, frontend_sym_ct_adt_from_type(tp), 0));
-    bind = ((self->arena->nodes[n].aux == 3) && (backend_emit_sb_life_prefix_text(self, tp) != 0));
-    pay = (backend_emit_sb_payload_autodrop_type(self, tp) != 0);
-    cont = (((!pay) && (!self->ginst[0])) && (backend_emit_sb_container_autodrop_type(self, tp) != 0));
+    kind = ct_frontend_sym_ct_is_string_value_type(tp);
+    adt = (((!strchr(tp, '*')) && (ct_frontend_sym_ct_adt_from_type(tp) >= 0)) && ct_backend_emit_adt_owns(self, ct_frontend_sym_ct_adt_from_type(tp), 0));
+    bind = ((self->arena->nodes[n].aux == 3) && (ct_backend_emit_sb_life_prefix_text(self, tp) != 0));
+    pay = (ct_backend_emit_sb_payload_autodrop_type(self, tp) != 0);
+    cont = (((!pay) && (!self->ginst[0])) && (ct_backend_emit_sb_container_autodrop_type(self, tp) != 0));
     cborrow = 0;
-    if (cont) {
-        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-        cborrow = (((self->arena->nodes[n].sflags & 2) != 0) || ((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->cview));
+    if (cont)     {
+        int vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        cborrow = (((self->arena->nodes[n].sflags & 2) != 0) || ((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cview));
     }
-    if (((self->arena->nodes[n].aux == 1) && (self->arena->nodes[n].text3[0] == 0))) {
-        int before = sb_local_len();
-        backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-        if (sb_local_len() > before) {
-            sb_local_at((sb_local_len() - 1))->is_static = 1;
+    if (((self->arena->nodes[n].aux == 1) && (self->arena->nodes[n].text3[0] == 0)))     {
+        int before = ct_sb_local_len();
+        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        if (ct_sb_local_len() > before)         {
+            ct_sb_local_at((ct_sb_local_len() - 1))->is_static = 1;
         }
     }
-    if (((self->arena->nodes[n].text3[0] || (self->arena->nodes[n].aux == 1)) || (self->arena->nodes[n].aux == 2))) {
+    if (((self->arena->nodes[n].text3[0] || (self->arena->nodes[n].aux == 1)) || (self->arena->nodes[n].aux == 2)))     {
         return 0;
     }
     init = self->arena->nodes[n].a;
-    if ((((((!kind) && (!adt)) && (!bind)) && (!pay)) && (!cont))) {
-        backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-        backend_emit_sb_mark_aggregate(self, n);
+    if ((((((!kind) && (!adt)) && (!bind)) && (!pay)) && (!cont)))     {
+        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        ct_backend_emit_sb_mark_aggregate(self, n);
         return 0;
     }
-    if (pay) {
-        if (init >= 0) {
+    if (pay)     {
+        if (init >= 0)         {
             int ik = self->arena->nodes[init].kind;
-            if (ik == N_VAR) {
-                backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
-                backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-                backend_emit_sb_mark_aggregate(self, n);
+            if (ik == N_VAR)             {
+                ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
+                ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+                ct_backend_emit_sb_mark_aggregate(self, n);
                 return 0;
             }
-            if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!sb_raw_zero_init(self, init)))) {
-                backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-                backend_emit_sb_mark_aggregate(self, n);
+            if (((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)) && (!ct_sb_raw_zero_init(self, init))))             {
+                ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+                ct_backend_emit_sb_mark_aggregate(self, n);
                 return 0;
             }
         }
     }
-    if (cont) {
+    if (cont)     {
         int delegate = 0;
-        if (cborrow) {
+        if (cborrow)         {
             delegate = 1;
         }
-        else {
-            if (init >= 0) {
+        else         {
+            if (init >= 0)             {
                 int ik = self->arena->nodes[init].kind;
-                if (ik == N_VAR) {
-                    backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
+                if (ik == N_VAR)                 {
+                    ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[init].text2);
                     delegate = 1;
                 }
-                else {
-                    if ((((((ik == N_MCALL) && self->arena->nodes[init].text2) && ((((strcmp(self->arena->nodes[init].text2, "unwrap") == 0) || (strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0))) && (self->arena->nodes[init].a >= 0)) && (self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR))) {
-                        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[init].a].text2);
+                else                 {
+                    if ((((((ik == N_MCALL) && self->arena->nodes[init].text2) && ((((strcmp(self->arena->nodes[init].text2, "unwrap") == 0) || (strcmp(self->arena->nodes[init].text2, "unwrap_or") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err") == 0)) || (strcmp(self->arena->nodes[init].text2, "unwrap_err_or") == 0))) && (self->arena->nodes[init].a >= 0)) && (self->arena->nodes[self->arena->nodes[init].a].kind == N_VAR)))                     {
+                        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[init].a].text2);
                         delegate = 1;
                     }
-                    else {
-                        if (ik == N_INIT_RANGE) {
+                    else                     {
+                        if (ik == N_INIT_RANGE)                         {
                             delegate = 2;
                         }
-                        else {
-                            if ((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE))) {
-                                if ((!sb_raw_zero_init(self, init))) {
+                        else                         {
+                            if ((((ik == N_RAW) || (ik == N_INIT_BRACE)) || (ik == N_INIT_MBRACE)))                             {
+                                if ((!ct_sb_raw_zero_init(self, init)))                                 {
                                     delegate = 1;
                                 }
-                                else {
+                                else                                 {
                                     delegate = 2;
                                 }
                             }
@@ -2122,137 +2114,137 @@ int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
                 }
             }
         }
-        if (delegate) {
-            backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-            backend_emit_sb_mark_aggregate(self, n);
-            if (((delegate == 2) && (!cborrow))) {
-                backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, 1);
-                if (sb_live_len() > 0) {
-                    sb_live_at((sb_live_len() - 1))->adrop = 1;
+        if (delegate)         {
+            ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+            ct_backend_emit_sb_mark_aggregate(self, n);
+            if (((delegate == 2) && (!cborrow)))             {
+                ct_backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, 1);
+                if (ct_sb_live_len() > 0)                 {
+                    ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
                 }
             }
             return 0;
         }
     }
-    if (((kind && (!bind)) && (init >= 0))) {
+    if (((kind && (!bind)) && (init >= 0)))     {
         int k = self->arena->nodes[init].kind;
-        if ((((((k == N_INIT_RANGE) || (k == N_INIT_BRACE)) || (k == N_INIT_MBRACE)) || (k == N_RAW)) || (k == N_CLOSURE))) {
+        if ((((((k == N_INIT_RANGE) || (k == N_INIT_BRACE)) || (k == N_INIT_MBRACE)) || (k == N_RAW)) || (k == N_CLOSURE)))         {
             return 0;
         }
     }
-    pfx = backend_emit_sb_life_prefix_text(self, tp);
-    if ((!pfx)) {
-        backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-        backend_emit_sb_mark_aggregate(self, n);
+    pfx = ct_backend_emit_sb_life_prefix_text(self, tp);
+    if ((!pfx))     {
+        ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+        ct_backend_emit_sb_mark_aggregate(self, n);
         return 0;
     }
-    if (self->__backend_emit_emithoist_vptr->hoist_rvalue(self, n) != 0) {
+    if (self->__backend_emit_emithoist_vptr->hoist_rvalue(self, n) != 0)     {
         return (-1);
     }
-    if (self->__backend_emit_emithoist_vptr->emit_hoists(self, ind) != 0) {
+    if (self->__backend_emit_emithoist_vptr->emit_hoists(self, ind) != 0)     {
         return (-1);
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
-    if (self->__backend_emit_emitexpr_vptr->emit_type_name_dims(self, tp, self->arena->nodes[n].text2, self->arena->nodes[n].text3) != 0) {
+    if (self->__backend_emit_emitexpr_vptr->emit_type_name_dims(self, tp, self->arena->nodes[n].text2, self->arena->nodes[n].text3) != 0)     {
         return (-1);
     }
-    if (self->arena->nodes[n].aux == 3) {
+    if (self->arena->nodes[n].aux == 3)     {
         fputs(" __attribute__((unused))", self->out);
     }
     borrowed = 0;
-    if (init < 0) {
+    if (init < 0)     {
         fputs(" = { 0 }", self->out);
     }
-    else {
+    else     {
         int wrap;
         int ik;
         ik = self->arena->nodes[init].kind;
         borrowed = ((self->arena->nodes[n].sflags & 2) ? 1 : 0);
-        wrap = (((!borrowed) && (!backend_emit_sb_rhs_fresh(self, init))) && (backend_emit_sb_is_place(self, init) || ((ik == N_RAW) && backend_emit_sb_text_place_p((self->arena->nodes[init].aux ? self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[init].num)) : self->arena->nodes[init].text)))));
+        wrap = (((!borrowed) && (!ct_backend_emit_sb_rhs_fresh(self, init))) && (ct_backend_emit_sb_is_place(self, init) || ((ik == N_RAW) && ct_backend_emit_sb_text_place_p((self->arena->nodes[init].aux ? self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[init].num)) : self->arena->nodes[init].text)))));
         fputs(" = ", self->out);
-        if (wrap) {
-            fprintf(self->out, "%s_retain(&(", pfx);
+        if (wrap)         {
+            fprintf(self->out, "%s_retain(&(", ct_backend_emit_ct_export_name(pfx));
         }
-        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, init) != 0) {
+        if (self->__backend_emit_emitexpr_vptr->emit_expr(self, init) != 0)         {
             return (-1);
         }
-        if (wrap) {
+        if (wrap)         {
             fputs("))", self->out);
         }
     }
     fputs(";\n", self->out);
-    backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
-    backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, (borrowed ? 0 : 1));
-    if (((pay || cont) && (sb_live_len() > 0))) {
-        sb_live_at((sb_live_len() - 1))->adrop = 1;
+    ct_backend_emit_sb_lpush(self, self->arena->nodes[n].text2, tp);
+    ct_backend_emit_sb_push(self, self->arena->nodes[n].text2, tp, (borrowed ? 0 : 1));
+    if (((pay || cont) && (ct_sb_live_len() > 0)))     {
+        ct_sb_live_at((ct_sb_live_len() - 1))->adrop = 1;
     }
     return 1;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1023 */
-const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, int n) {
+const char * ct_backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, int n) {
     const char * t;
     const char * out;
     int k;
     int i;
     size_t ln;
-    if (n < 0) {
+    if (n < 0)     {
         return (const char *)(0);
     }
     k = self->arena->nodes[n].kind;
-    if (k == N_VAR) {
-        i = backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
-        if (i >= 0) {
-            if (backend_emit_sb_is_tparam(self, sb_local_at(i)->type)) {
-                own_state()->hitparam = 1;
+    if (k == N_VAR)     {
+        i = ct_backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
+        if (i >= 0)         {
+            if (ct_backend_emit_sb_is_tparam(self, ct_sb_local_at(i)->type))             {
+                ct_own_state()->hitparam = 1;
             }
-            return backend_emit_sb_norm_text(self, sb_local_at(i)->type);
+            return ct_backend_emit_sb_norm_text(self, ct_sb_local_at(i)->type);
         }
-        i = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-        if (i >= 0) {
-            if (backend_emit_sb_is_tparam(self, frontend_sym_sym_scope_var_at(self->sym, i)->type)) {
-                own_state()->hitparam = 1;
+        i = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if (i >= 0)         {
+            if (ct_backend_emit_sb_is_tparam(self, ct_frontend_sym_sym_scope_var_at(self->sym, i)->type))             {
+                ct_own_state()->hitparam = 1;
             }
-            return backend_emit_sb_norm_text(self, frontend_sym_sym_scope_var_at(self->sym, i)->type);
+            return ct_backend_emit_sb_norm_text(self, ct_frontend_sym_sym_scope_var_at(self->sym, i)->type);
         }
         return (const char *)(0);
     }
-    if (((k == N_MEMBER) || (k == N_ARROW))) {
+    if (((k == N_MEMBER) || (k == N_ARROW)))     {
         const char * sname;
         int is_ptr;
         int si;
         int fi;
-        t = backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
-        if ((!t)) {
+        t = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        if ((!t))         {
             return (const char *)(0);
         }
         is_ptr = (k == N_ARROW);
-        if ((!frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
+        if ((!ct_frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))         {
             return (const char *)(0);
         }
-        si = frontend_sym_sym_adt_find_struct(self->sym, sname);
-        if (si < 0) {
+        si = ct_frontend_sym_sym_adt_find_struct(self->sym, sname);
+        if (si < 0)         {
             return (const char *)(0);
         }
-        for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-            if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
-                if (frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) {
+        for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)         {
+            if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0)             {
+                if (ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])                 {
                     return (const char *)(0);
                 }
-                if (frontend_sym_sym_adt_struct_at(self->sym, si)->is_inst) {
+                if (ct_frontend_sym_sym_adt_struct_at(self->sym, si)->is_inst)                 {
                     int i2;
                     int nt;
-                    struct frontend_sym_StructInst * ins2 = frontend_sym_ct_insts((&nt));
-                    int k2 = (ins2 ? frontend_sym_ct_inst_find(frontend_sym_sym_adt_struct_at(self->sym, si)->name) : (-1));
-                    if (k2 >= 0) {
+                    struct frontend_sym_StructInst * ins2 = ct_frontend_sym_ct_insts((&nt));
+                    int k2 = (ins2 ? ct_frontend_sym_ct_inst_find(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name) : (-1));
+                    if (k2 >= 0)                     {
                         int tm = ins2[k2].tmpl_row;
                         int ntm;
                         int tf;
-                        struct frontend_sym_StructTmpl * tps2 = frontend_sym_ct_tmpls((&ntm));
-                        if (((tm >= 0) && tps2)) {
-                            for (tf = 0; tf < tps2[tm].nfields; tf++) {
-                                if (strcmp(frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->name, self->arena->nodes[n].text2) == 0) {
-                                    if (backend_emit_sb_is_tparam(self, frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->type)) {
-                                        own_state()->hitparam = 1;
+                        struct frontend_sym_StructTmpl * tps2 = ct_frontend_sym_ct_tmpls((&ntm));
+                        if (((tm >= 0) && tps2))                         {
+                            for (tf = 0; tf < tps2[tm].nfields; tf++)                             {
+                                if (strcmp(ct_frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->name, self->arena->nodes[n].text2) == 0)                                 {
+                                    if (ct_backend_emit_sb_is_tparam(self, ct_frontend_sym_StructTmpl_field_at(&tps2[tm], tf)->type))                                     {
+                                        ct_own_state()->hitparam = 1;
                                     }
                                 }
                             }
@@ -2260,551 +2252,557 @@ const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, 
                         (void)(i2);
                     }
                 }
-                return backend_emit_sb_norm_text(self, frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type);
+                return ct_backend_emit_sb_norm_text(self, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type);
             }
         }
         return (const char *)(0);
     }
-    if (k == N_DEREF) {
-        out = backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
-        if ((!out)) {
+    if (k == N_DEREF)     {
+        out = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        if ((!out))         {
             return (const char *)(0);
         }
         ln = strlen(out);
-        while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+        while (((ln > 0) && (out[(ln - 1)] == ' ')))         {
             ln--;
         }
-        if (((ln == 0) || (out[(ln - 1)] != '*'))) {
+        if (((ln == 0) || (out[(ln - 1)] != '*')))         {
             return (const char *)(0);
         }
         ln--;
-        while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+        while (((ln > 0) && (out[(ln - 1)] == ' ')))         {
             ln--;
         }
-        return runtime_text_ct_intern_len(out, (int)(ln));
+        return ct_runtime_text_ct_intern_len(out, (int)(ln));
     }
-    if (k == N_INDEX) {
-        out = backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
-        if ((!out)) {
+    if (k == N_INDEX)     {
+        out = ct_backend_emit_sb_expr_type_text(self, self->arena->nodes[n].a);
+        if ((!out))         {
             return (const char *)(0);
         }
         ln = strlen(out);
-        while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+        while (((ln > 0) && (out[(ln - 1)] == ' ')))         {
             ln--;
         }
-        if (((ln > 0) && (out[(ln - 1)] == '*'))) {
+        if (((ln > 0) && (out[(ln - 1)] == '*')))         {
             ln--;
-            while (((ln > 0) && (out[(ln - 1)] == ' '))) {
+            while (((ln > 0) && (out[(ln - 1)] == ' ')))             {
                 ln--;
             }
-            return runtime_text_ct_intern_len(out, (int)(ln));
+            return ct_runtime_text_ct_intern_len(out, (int)(ln));
         }
         return out;
     }
     return (const char *)(0);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1108 */
-int backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner, const char * base, const char * field) {
+int ct_backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner, const char * base, const char * field) {
     int i;
     (void)(self);
-    for (i = (sb_field_len() - 1); i >= 0; i--) {
-        if (((sb_field_at(i)->owner == owner) && backend_emit_sb_path_is(sb_field_at(i)->path, base, field))) {
+    for (i = (ct_sb_field_len() - 1); i >= 0; i--)     {
+        if (((ct_sb_field_at(i)->owner == owner) && ct_backend_emit_sb_path_is(ct_sb_field_at(i)->path, base, field)))         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1116 */
-void backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * pre, struct backend_emit_FldSnap * thn, struct backend_emit_FldSnap * els) {
+void ct_backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * pre, struct backend_emit_FldSnap * thn, struct backend_emit_FldSnap * els) {
     int i;
     int j;
     (void)(self);
-    sb_fields_clear();
-    for (i = 0; i < pre->n; i++) {
-        int ti = backend_emit_sb_snap_find(thn, pre->owner[i], pre->path[i]);
-        int ei = backend_emit_sb_snap_find(els, pre->owner[i], pre->path[i]);
+    ct_sb_fields_clear();
+    for (i = 0; i < pre->n; i++)     {
+        int ti = ct_backend_emit_sb_snap_find(thn, pre->owner[i], pre->path[i]);
+        int ei = ct_backend_emit_sb_snap_find(els, pre->owner[i], pre->path[i]);
         int def = (pre->defined[i] || (((ti >= 0) && thn->defined[ti]) && ((ei >= 0) && els->defined[ei])));
-        sb_field_push(pre->path[i], pre->owner[i], sb_block_len(), (def ? 0 : 1));
+        ct_sb_field_push(pre->path[i], pre->owner[i], ct_sb_block_len(), (def ? 0 : 1));
     }
-    for (i = 0; i < thn->n; i++) {
-        int pi = backend_emit_sb_snap_find(pre, thn->owner[i], thn->path[i]);
-        int ei = backend_emit_sb_snap_find(els, thn->owner[i], thn->path[i]);
+    for (i = 0; i < thn->n; i++)     {
+        int pi = ct_backend_emit_sb_snap_find(pre, thn->owner[i], thn->path[i]);
+        int ei = ct_backend_emit_sb_snap_find(els, thn->owner[i], thn->path[i]);
         int def;
-        if (pi >= 0) {
+        if (pi >= 0)         {
             continue;
         }
         def = ((thn->defined[i] && (ei >= 0)) && els->defined[ei]);
-        sb_field_push(thn->path[i], thn->owner[i], sb_block_len(), (def ? 0 : 1));
+        ct_sb_field_push(thn->path[i], thn->owner[i], ct_sb_block_len(), (def ? 0 : 1));
     }
-    for (i = 0; i < els->n; i++) {
-        int pi = backend_emit_sb_snap_find(pre, els->owner[i], els->path[i]);
-        int ti = backend_emit_sb_snap_find(thn, els->owner[i], els->path[i]);
-        if (((pi >= 0) || (ti >= 0))) {
+    for (i = 0; i < els->n; i++)     {
+        int pi = ct_backend_emit_sb_snap_find(pre, els->owner[i], els->path[i]);
+        int ti = ct_backend_emit_sb_snap_find(thn, els->owner[i], els->path[i]);
+        if (((pi >= 0) || (ti >= 0)))         {
             continue;
         }
-        sb_field_push(els->path[i], els->owner[i], sb_block_len(), 1);
+        ct_sb_field_push(els->path[i], els->owner[i], ct_sb_block_len(), 1);
     }
     (void)(j);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1145 */
-int backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const char * * base, const char * * field, int * owner) {
+int ct_backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const char * * base, const char * * field, int * owner) {
     int b;
     int vi;
-    if (lhs < 0) {
+    if (lhs < 0)     {
         return 0;
     }
-    if (((self->arena->nodes[lhs].kind != N_MEMBER) && (self->arena->nodes[lhs].kind != N_ARROW))) {
+    if (((self->arena->nodes[lhs].kind != N_MEMBER) && (self->arena->nodes[lhs].kind != N_ARROW)))     {
         return 0;
     }
     b = self->arena->nodes[lhs].a;
-    if (((b < 0) || (self->arena->nodes[b].kind != N_VAR))) {
+    if (((b < 0) || (self->arena->nodes[b].kind != N_VAR)))     {
         return 0;
     }
     (*base) = self->arena->nodes[b].text2;
     (*field) = self->arena->nodes[lhs].text2;
-    vi = backend_emit_sb_lfind(self, (*base));
-    if (vi >= 0) {
+    vi = ct_backend_emit_sb_lfind(self, (*base));
+    if (vi >= 0)     {
         (*owner) = vi;
         return 1;
     }
-    vi = frontend_sym_sym_scope_find_var(self->sym, (*base));
-    if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) {
+    vi = ct_frontend_sym_sym_scope_find_var(self->sym, (*base));
+    if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_global))     {
         (*owner) = (-1);
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1170 */
-int backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int owner) {
+int ct_backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int owner) {
     int i;
     (void)(self);
-    if (owner < 0) {
+    if (owner < 0)     {
         return 0;
     }
-    for (i = (sb_block_len() - 1); i >= 0; i--) {
-        if (sb_block_at(i)->kind != 1) {
+    for (i = (ct_sb_block_len() - 1); i >= 0; i--)     {
+        if (ct_sb_block_at(i)->kind != 1)         {
             continue;
         }
-        if (owner < sb_block_at(i)->lblk) {
+        if (owner < ct_sb_block_at(i)->lblk)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1181 */
-void backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const char * base, const char * field, int owner) {
+void ct_backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const char * base, const char * field, int owner) {
     int i;
     const char * want;
-    i = backend_emit_sb_field_find(self, owner, base, field);
-    if (i >= 0) {
-        if ((sb_field_at(i)->maybe || (sb_field_at(i)->depth > sb_block_len()))) {
-            sb_field_at(i)->depth = sb_block_len();
-            sb_field_at(i)->maybe = 0;
+    i = ct_backend_emit_sb_field_find(self, owner, base, field);
+    if (i >= 0)     {
+        if ((ct_sb_field_at(i)->maybe || (ct_sb_field_at(i)->depth > ct_sb_block_len())))         {
+            ct_sb_field_at(i)->depth = ct_sb_block_len();
+            ct_sb_field_at(i)->maybe = 0;
         }
         return;
     }
-    want = runtime_text_ct_intern_join(base, ".");
-    want = (want ? runtime_text_ct_intern_join(want, field) : (const char *)(0));
-    if ((!want)) {
+    want = ct_runtime_text_ct_intern_join(base, ".");
+    want = (want ? ct_runtime_text_ct_intern_join(want, field) : (const char *)(0));
+    if ((!want))     {
         return;
     }
-    sb_field_push(want, owner, sb_block_len(), 0);
+    ct_sb_field_push(want, owner, ct_sb_block_len(), 0);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1200 */
-void backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep_depth, int keep_ln) {
+void ct_backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep_depth, int keep_ln) {
     int i;
     int j = 0;
     (void)(self);
-    for (i = 0; i < sb_field_len(); i++) {
-        if (((sb_field_at(i)->owner >= keep_ln) && (sb_field_at(i)->owner >= 0))) {
+    for (i = 0; i < ct_sb_field_len(); i++)     {
+        if (((ct_sb_field_at(i)->owner >= keep_ln) && (ct_sb_field_at(i)->owner >= 0)))         {
             continue;
         }
-        if (sb_field_at(i)->depth > keep_depth) {
-            sb_field_at(i)->depth = keep_depth;
-            sb_field_at(i)->maybe = 1;
+        if (ct_sb_field_at(i)->depth > keep_depth)         {
+            ct_sb_field_at(i)->depth = keep_depth;
+            ct_sb_field_at(i)->maybe = 1;
         }
-        sb_field_at(j)->path = sb_field_at(i)->path;
-        sb_field_at(j)->owner = sb_field_at(i)->owner;
-        sb_field_at(j)->depth = sb_field_at(i)->depth;
-        sb_field_at(j)->maybe = sb_field_at(i)->maybe;
+        ct_sb_field_at(j)->path = ct_sb_field_at(i)->path;
+        ct_sb_field_at(j)->owner = ct_sb_field_at(i)->owner;
+        ct_sb_field_at(j)->depth = ct_sb_field_at(i)->depth;
+        ct_sb_field_at(j)->maybe = ct_sb_field_at(i)->maybe;
         j++;
     }
-    sb_field_truncate(j);
+    ct_sb_field_truncate(j);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1219 */
-void backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
+void ct_backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
-    sb_fields_clear();
-    for (i = 0; ((i < s->n) && (i < 128)); i++) {
-        sb_field_push(s->path[i], s->owner[i], sb_block_len(), (s->defined[i] ? 0 : 1));
+    ct_sb_fields_clear();
+    for (i = 0; ((i < s->n) && (i < 128)); i++)     {
+        ct_sb_field_push(s->path[i], s->owner[i], ct_sb_block_len(), (s->defined[i] ? 0 : 1));
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1229 */
-void backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
+void ct_backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
-    s->n = sb_field_len();
-    if (s->n > 128) {
+    s->n = ct_sb_field_len();
+    if (s->n > 128)     {
         s->n = 128;
     }
-    for (i = 0; i < s->n; i++) {
-        s->path[i] = sb_field_at(i)->path;
-        s->owner[i] = sb_field_at(i)->owner;
-        s->defined[i] = (sb_field_at(i)->maybe ? 0 : 1);
+    for (i = 0; i < s->n; i++)     {
+        s->path[i] = ct_sb_field_at(i)->path;
+        s->owner[i] = ct_sb_field_at(i)->owner;
+        s->defined[i] = (ct_sb_field_at(i)->maybe ? 0 : 1);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1241 */
-int backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner, const char * base, const char * field, int * maybe) {
-    int i = backend_emit_sb_field_find(self, owner, base, field);
+int ct_backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner, const char * base, const char * field, int * maybe) {
+    int i = ct_backend_emit_sb_field_find(self, owner, base, field);
     (*maybe) = 0;
-    if (i < 0) {
+    if (i < 0)     {
         return (-1);
     }
-    (*maybe) = (sb_field_at(i)->maybe || (sb_field_at(i)->depth > sb_block_len()));
+    (*maybe) = (ct_sb_field_at(i)->maybe || (ct_sb_field_at(i)->depth > ct_sb_block_len()));
     return i;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1250 */
-int backend_emit_sb_find(struct backend_emit_Emitter * self, const char * name) {
+int ct_backend_emit_sb_find(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
-    for (i = (sb_live_len() - 1); i >= 0; i--) {
-        if (strcmp(sb_live_at(i)->name, name) == 0) {
+    for (i = (ct_sb_live_len() - 1); i >= 0; i--)     {
+        if (strcmp(ct_sb_live_at(i)->name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1258 */
-int backend_emit_sb_is_place(struct backend_emit_Emitter * self, int n) {
+int ct_backend_emit_sb_is_place(struct backend_emit_Emitter * self, int n) {
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = self->arena->nodes[n].kind;
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1266 */
-int backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char * raw) {
+int ct_backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char * raw) {
     size_t n;
     int i;
-    if ((!raw)) {
+    if ((!raw))     {
         return 0;
     }
     n = strlen(raw);
-    while (((n > 0) && (((raw[(n - 1)] == ' ') || (raw[(n - 1)] == '\t')) || (raw[(n - 1)] == '*')))) {
+    while (((n > 0) && (((raw[(n - 1)] == ' ') || (raw[(n - 1)] == '\t')) || (raw[(n - 1)] == '*'))))     {
         n--;
     }
-    if (n == 0) {
+    if (n == 0)     {
         return 0;
     }
-    for (i = 0; i < self->gtntparam; i++) {
-        if ((((self->gtparam[i] && self->gtparam[i][0]) && (strlen(self->gtparam[i]) == n)) && (strncmp(raw, self->gtparam[i], n) == 0))) {
+    for (i = 0; i < self->gtntparam; i++)     {
+        if ((((self->gtparam[i] && self->gtparam[i][0]) && (strlen(self->gtparam[i]) == n)) && (strncmp(raw, self->gtparam[i], n) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1280 */
-int backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont) {
+int ct_backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont) {
     int i;
     (void)(self);
-    for (i = (sb_block_len() - 1); i >= 0; i--) {
-        if (is_cont) {
-            if (sb_block_at(i)->kind == 1) {
-                return sb_block_at(i)->blk;
+    for (i = (ct_sb_block_len() - 1); i >= 0; i--)     {
+        if (is_cont)         {
+            if (ct_sb_block_at(i)->kind == 1)             {
+                return ct_sb_block_at(i)->blk;
             }
         }
-        else {
-            if (((sb_block_at(i)->kind == 1) || (sb_block_at(i)->kind == 2))) {
-                return sb_block_at(i)->blk;
+        else         {
+            if (((ct_sb_block_at(i)->kind == 1) || (ct_sb_block_at(i)->kind == 2)))             {
+                return ct_sb_block_at(i)->blk;
             }
         }
     }
-    if (sb_block_len() > 0) {
-        return sb_block_at((sb_block_len() - 1))->blk;
+    if (ct_sb_block_len() > 0)     {
+        return ct_sb_block_at((ct_sb_block_len() - 1))->blk;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1294 */
-int backend_emit_sb_jump_release(struct backend_emit_Emitter * self, int ind, int is_cont) {
-    return backend_emit_sb_release_from(self, backend_emit_sb_jump_base(self, is_cont), (-1), ind);
+int ct_backend_emit_sb_jump_release(struct backend_emit_Emitter * self, int ind, int is_cont) {
+    return ct_backend_emit_sb_release_from(self, ct_backend_emit_sb_jump_base(self, is_cont), (-1), ind);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1299 */
-int backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name) {
+int ct_backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
-    for (i = (sb_local_len() - 1); i >= 0; i--) {
-        if (strcmp(sb_local_at(i)->name, name) == 0) {
+    for (i = (ct_sb_local_len() - 1); i >= 0; i--)     {
+        if (strcmp(ct_sb_local_at(i)->name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1311 */
-static int sb_life_prefix_base(const char * base) {
+static __attribute__((unused)) int ct_sb_life_prefix_base(const char * base) {
     int i;
-    if ((!base)) {
+    if ((!base))     {
         return 0;
     }
-    for (i = 0; backend_emit_g_life_prefixes[i]; i++) {
-        if (strncmp(base, backend_emit_g_life_prefixes[i], strlen(backend_emit_g_life_prefixes[i])) == 0) {
+    for (i = 0; backend_emit_g_life_prefixes[i]; i++)     {
+        if (strncmp(base, backend_emit_g_life_prefixes[i], strlen(backend_emit_g_life_prefixes[i])) == 0)         {
             return 1;
         }
     }
-    return backend_emit_inst_is_builtin_Box(base);
+    return ct_backend_emit_inst_is_builtin_Box(base);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1323 */
-const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self, const char * type) {
+const char * ct_backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     int k;
     int ai;
     int n;
     struct frontend_sym_Adt * adts;
-    if ((((!type) || (!type[0])) || strchr(type, '*'))) {
+    if ((((!type) || (!type[0])) || strchr(type, '*')))     {
         return 0;
     }
-    k = frontend_sym_ct_is_string_value_type(type);
-    if (k) {
-        return backend_emit_sb_prefix(k);
+    k = ct_frontend_sym_ct_is_string_value_type(type);
+    if (k)     {
+        return ct_backend_emit_sb_prefix(k);
     }
-    base = backend_emit_adt_base_type_text(self, type);
-    if (sb_life_prefix_base(base)) {
+    base = ct_backend_emit_adt_base_type_text(self, type);
+    if (ct_sb_life_prefix_base(base))     {
         return base;
     }
-    ai = frontend_sym_ct_adt_from_type(type);
-    if (((ai < 0) || (!backend_emit_adt_owns(self, ai, 0)))) {
+    ai = ct_frontend_sym_ct_adt_from_type(type);
+    if (((ai < 0) || (!ct_backend_emit_adt_owns(self, ai, 0))))     {
         return 0;
     }
-    adts = frontend_sym_ct_adts((&n));
-    if (((!adts) || (ai >= n))) {
+    adts = ct_frontend_sym_ct_adts((&n));
+    if (((!adts) || (ai >= n)))     {
         return 0;
     }
     return adts[ai].full;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1339 */
-int backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
+int ct_backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
-    if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '['))) {
+    if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '[')))     {
         return 0;
     }
-    if (((strncmp(type, "Option<", 7) == 0) || (strncmp(type, "Result<", 7) == 0))) {
+    if (((strncmp(type, "Option<", 7) == 0) || (strncmp(type, "Result<", 7) == 0)))     {
         return 1;
     }
-    if (((strncmp(type, "struct Option<", 14) == 0) || (strncmp(type, "struct Result<", 14) == 0))) {
+    if (((strncmp(type, "struct Option<", 14) == 0) || (strncmp(type, "struct Result<", 14) == 0)))     {
         return 1;
     }
-    base = backend_emit_adt_base_type_text(self, type);
-    if ((!base)) {
+    base = ct_backend_emit_adt_base_type_text(self, type);
+    if ((!base))     {
         return 0;
     }
-    if (strncmp(base, "Option_", 7) == 0) {
+    if (strncmp(base, "Option_", 7) == 0)     {
         return 1;
     }
-    if (strncmp(base, "Result_", 7) == 0) {
+    if (strncmp(base, "Result_", 7) == 0)     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1356 */
-int backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
+int ct_backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
-    if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '['))) {
+    if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '[')))     {
         return 0;
     }
-    if ((((strncmp(type, "Vec<", 4) == 0) || (strncmp(type, "Map<", 4) == 0)) || (strncmp(type, "Box<", 4) == 0))) {
+    if ((((strncmp(type, "Vec<", 4) == 0) || (strncmp(type, "Map<", 4) == 0)) || (strncmp(type, "Box<", 4) == 0)))     {
         return 1;
     }
-    if ((((strncmp(type, "struct Vec<", 11) == 0) || (strncmp(type, "struct Map<", 11) == 0)) || (strncmp(type, "struct Box<", 11) == 0))) {
+    if ((((strncmp(type, "struct Vec<", 11) == 0) || (strncmp(type, "struct Map<", 11) == 0)) || (strncmp(type, "struct Box<", 11) == 0)))     {
         return 1;
     }
-    base = backend_emit_adt_base_type_text(self, type);
-    if ((!base)) {
+    base = ct_backend_emit_adt_base_type_text(self, type);
+    if ((!base))     {
         return 0;
     }
-    if (((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0))) {
+    if (((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)))     {
         return 1;
     }
-    if (backend_emit_inst_is_builtin_Box(base)) {
+    if (ct_backend_emit_inst_is_builtin_Box(base))     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1375 */
-int backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
-    return (backend_emit_sb_payload_autodrop_type(self, type) || backend_emit_sb_container_autodrop_type(self, type));
+int ct_backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
+    return (ct_backend_emit_sb_payload_autodrop_type(self, type) || ct_backend_emit_sb_container_autodrop_type(self, type));
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1380 */
-void backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, const char * name) {
+void ct_backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return;
     }
-    i = backend_emit_sb_find(self, name);
-    if (((i >= 0) && sb_live_at(i)->adrop)) {
-        sb_live_at(i)->own = 0;
+    i = ct_backend_emit_sb_find(self, name);
+    if (((i >= 0) && ct_sb_live_at(i)->adrop))     {
+        ct_sb_live_at(i)->own = 0;
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1388 */
-void backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const char * name) {
+void ct_backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
     (void)(self);
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return;
     }
-    for (i = (sb_live_len() - 1); i >= 0; i--) {
-        if ((sb_live_at(i)->name && (strcmp(sb_live_at(i)->name, name) == 0))) {
-            sb_live_at(i)->own = 0;
+    for (i = (ct_sb_live_len() - 1); i >= 0; i--)     {
+        if ((ct_sb_live_at(i)->name && (strcmp(ct_sb_live_at(i)->name, name) == 0)))         {
+            ct_sb_live_at(i)->own = 0;
             return;
         }
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1400 */
-void backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, int expr) {
+void ct_backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, int expr) {
     int i;
-    if (expr < 0) {
+    if (expr < 0)     {
         return;
     }
-    for (i = (sb_live_len() - 1); i >= 0; i--) {
-        if (((!sb_live_at(i)->adrop) || (!sb_live_at(i)->own))) {
+    for (i = (ct_sb_live_len() - 1); i >= 0; i--)     {
+        if (((!ct_sb_live_at(i)->adrop) || (!ct_sb_live_at(i)->own)))         {
             continue;
         }
-        if (self->__backend_emit_emitdecl_vptr->node_mentions(self, expr, sb_live_at(i)->name)) {
-            sb_live_at(i)->own = 0;
+        if (self->__backend_emit_emitdecl_vptr->node_mentions(self, expr, ct_sb_live_at(i)->name))         {
+            ct_sb_live_at(i)->own = 0;
         }
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1410 */
-void backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int expr) {
+void ct_backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int expr) {
     int k;
     const char * t;
-    if (expr < 0) {
+    if (expr < 0)     {
         return;
     }
     k = self->arena->nodes[expr].kind;
-    if (k == N_VAR) {
-        backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[expr].text2);
+    if (k == N_VAR)     {
+        ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[expr].text2);
         return;
     }
-    if (k == N_ADDR) {
-        if (((self->arena->nodes[expr].a >= 0) && (self->arena->nodes[self->arena->nodes[expr].a].kind == N_VAR))) {
-            backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[expr].a].text2);
+    if (k == N_ADDR)     {
+        if (((self->arena->nodes[expr].a >= 0) && (self->arena->nodes[self->arena->nodes[expr].a].kind == N_VAR)))         {
+            ct_backend_emit_sb_autodrop_clear_name(self, self->arena->nodes[self->arena->nodes[expr].a].text2);
         }
         return;
     }
-    t = backend_emit_sb_expr_type_text(self, expr);
-    if (t) {
-        if ((!sb_scalar_text(t))) {
-            backend_emit_sb_autodrop_mark_expr(self, expr);
+    t = ct_backend_emit_sb_expr_type_text(self, expr);
+    if (t)     {
+        if ((!ct_sb_scalar_text(t)))         {
+            ct_backend_emit_sb_autodrop_mark_expr(self, expr);
         }
         return;
     }
-    switch (k) {
+    switch (k)     {
         case N_TERN:
+            ;
         case N_CAST:
+            ;
         case N_COMPOUND:
+            ;
         case N_BIN:
+            ;
         case N_CLOSURE:
-            backend_emit_sb_autodrop_mark_expr(self, expr);
+            ;
+            ct_backend_emit_sb_autodrop_mark_expr(self, expr);
             break;
         default:
+            ;
             break;
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1451 */
-void backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * name, const char * type) {
+void ct_backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * name, const char * type) {
     (void)(self);
     const char * pname;
     const char * ptype;
-    pname = runtime_text_ct_intern(name);
-    ptype = runtime_text_ct_intern(type);
-    if (((!pname) || (!ptype))) {
+    pname = ct_runtime_text_ct_intern(name);
+    ptype = ct_runtime_text_ct_intern(type);
+    if (((!pname) || (!ptype)))     {
         return;
     }
-    sb_local_push(pname, ptype);
+    ct_sb_local_push(pname, ptype);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1460 */
-void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl) {
+void ct_backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl) {
     const char * tp = self->arena->nodes[decl].text;
     const char * txt;
     int si;
     int fi;
     int owner;
-    if (self->arena->nodes[decl].a < 0) {
+    if (self->arena->nodes[decl].a < 0)     {
         return;
     }
-    if (self->arena->nodes[decl].b >= 0) {
+    if (self->arena->nodes[decl].b >= 0)     {
         return;
     }
-    txt = backend_emit_sb_raw_text(self, self->arena->nodes[decl].a);
-    if ((!txt)) {
+    txt = ct_backend_emit_sb_raw_text(self, self->arena->nodes[decl].a);
+    if ((!txt))     {
         return;
     }
-    while ((((((*txt) == ' ') || ((*txt) == '\t')) || ((*txt) == '\n')) || ((*txt) == '\r'))) {
+    while ((((((*txt) == ' ') || ((*txt) == '\t')) || ((*txt) == '\n')) || ((*txt) == '\r')))     {
         txt++;
     }
-    if ((*txt) != '{') {
+    if ((*txt) != '{')     {
         return;
     }
     txt = tp;
-    if (strncmp(txt, "struct ", 7) == 0) {
+    if (strncmp(txt, "struct ", 7) == 0)     {
         txt += 7;
     }
-    while ((*txt) == ' ') {
+    while ((*txt) == ' ')     {
         txt++;
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, txt);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, txt);
+    if (si < 0)     {
         return;
     }
-    owner = (sb_local_len() - 1);
-    if (owner < 0) {
+    owner = (ct_sb_local_len() - 1);
+    if (owner < 0)     {
         return;
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        if (frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
+        if (ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])         {
             continue;
         }
-        if ((!frontend_sym_ct_is_string_value_type(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type))) {
+        if ((!ct_frontend_sym_ct_is_string_value_type(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type)))         {
             continue;
         }
-        backend_emit_sb_field_mark(self, sb_local_at(owner)->name, frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
+        ct_backend_emit_sb_field_mark(self, ct_sb_local_at(owner)->name, ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1491 */
-const char * backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter * self, const char * t) {
+const char * ct_backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter * self, const char * t) {
     int ai;
     int n;
     struct frontend_sym_Adt * adts;
     (void)(self);
-    if (strncmp(t, "struct ", 7) == 0) {
+    if (strncmp(t, "struct ", 7) == 0)     {
         return t;
     }
-    ai = frontend_sym_ct_adt_from_type(t);
-    if (ai < 0) {
+    ai = ct_frontend_sym_ct_adt_from_type(t);
+    if (ai < 0)     {
         return t;
     }
-    adts = frontend_sym_ct_adts((&n));
-    if (((!adts) || (ai >= n))) {
+    adts = ct_frontend_sym_ct_adts((&n));
+    if (((!adts) || (ai >= n)))     {
         return t;
     }
-    return runtime_text_ct_internf("struct %s", adts[ai].full);
+    return ct_runtime_text_ct_internf("struct %s", adts[ai].full);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1503 */
-const char * backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const char * in) {
+const char * ct_backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const char * in) {
     const char * t = in;
-    const char * sub = backend_emit_emit_gsub_type_text(self, in);
-    if (sub) {
+    const char * sub = ct_backend_emit_emit_gsub_type_text(self, in);
+    if (sub)     {
         t = sub;
     }
-    if (strchr(t, '<')) {
+    if (strchr(t, '<'))     {
         char * res = (char *)(malloc(TEXT_LIMIT));
         const char * pooled;
-        if ((!res)) {
+        if ((!res))         {
             return (const char *)(0);
         }
-        if (frontend_sym_ct_inst_resolve(t, res, TEXT_LIMIT) == 0) {
-            pooled = runtime_text_ct_intern(res);
+        if (ct_frontend_sym_ct_inst_resolve(t, res, TEXT_LIMIT) == 0)         {
+            pooled = ct_runtime_text_ct_intern(res);
             free(res);
             return pooled;
         }
@@ -2813,44 +2811,44 @@ const char * backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const
     return t;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1522 */
-int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const char * type) {
+int ct_backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const char * type) {
     const char * t;
     const char * sname;
     int is_ptr;
     int si;
     int fi;
-    if (((!type) || (!type[0]))) {
+    if (((!type) || (!type[0])))     {
         return 0;
     }
-    if ((strchr(type, '*') || strchr(type, '['))) {
+    if ((strchr(type, '*') || strchr(type, '[')))     {
         return 0;
     }
-    t = backend_emit_sb_norm_text(self, type);
-    if ((!t)) {
+    t = ct_backend_emit_sb_norm_text(self, type);
+    if ((!t))     {
         return 0;
     }
-    if ((!frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
+    if ((!ct_frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr))))     {
         return 0;
     }
-    if (is_ptr) {
+    if (is_ptr)     {
         return 0;
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, sname);
+    if (si < 0)     {
         return 0;
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        if (((!frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) && frontend_sym_ct_is_string_value_type(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type))) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
+        if (((!ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) && ct_frontend_sym_ct_is_string_value_type(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1540 */
-int backend_emit_sb_path_is(const char * path, const char * base, const char * field) {
+int ct_backend_emit_sb_path_is(const char * path, const char * base, const char * field) {
     size_t lb;
     size_t lf;
-    if ((!path)) {
+    if ((!path))     {
         return 0;
     }
     lb = strlen(base);
@@ -2858,43 +2856,43 @@ int backend_emit_sb_path_is(const char * path, const char * base, const char * f
     return ((((strlen(path) == ((lb + 1) + lf)) && (strncmp(path, base, lb) == 0)) && (path[lb] == '.')) && (strcmp(((path + lb) + 1), field) == 0));
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1551 */
-void backend_emit_sb_push(struct backend_emit_Emitter * self, const char * name, const char * type, int own) {
+void ct_backend_emit_sb_push(struct backend_emit_Emitter * self, const char * name, const char * type, int own) {
     (void)(self);
     const char * pname;
     const char * ptype;
-    pname = runtime_text_ct_intern(name);
-    ptype = runtime_text_ct_intern(type);
-    if (((!pname) || (!ptype))) {
+    pname = ct_runtime_text_ct_intern(name);
+    ptype = ct_runtime_text_ct_intern(type);
+    if (((!pname) || (!ptype)))     {
         return;
     }
-    sb_live_push(pname, ptype, own, 0);
+    ct_sb_live_push(pname, ptype, own, 0);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1560 */
-int backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, int anon) {
+int ct_backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, int anon) {
     int p;
     int ai;
     int ai2;
     const char * uname;
-    sb_rows_clear();
+    ct_sb_rows_clear();
     ai = 0;
-    for (p = first; p >= 0; p = self->arena->nodes[p].next) {
+    for (p = first; p >= 0; p = self->arena->nodes[p].next)     {
         const char * nm = self->arena->nodes[p].text2;
-        if (((!nm[0]) && anon)) {
-            uname = tool_sh_ct_scratch_fmt("__arg%d", ai);
+        if (((!nm[0]) && anon))         {
+            uname = ct_tool_sh_ct_scratch_fmt("__arg%d", ai);
             nm = uname;
         }
-        if ((nm[0] && (self->arena->nodes[p].text3[0] == 0))) {
-{
-                int before = sb_local_len();
-                backend_emit_sb_lpush(self, nm, self->arena->nodes[p].text);
-                if (sb_local_len() > before) {
-                    sb_local_at((sb_local_len() - 1))->param = 1;
+        if ((nm[0] && (self->arena->nodes[p].text3[0] == 0)))         {
+            {
+                int before = ct_sb_local_len();
+                ct_backend_emit_sb_lpush(self, nm, self->arena->nodes[p].text);
+                if (ct_sb_local_len() > before)                 {
+                    ct_sb_local_at((ct_sb_local_len() - 1))->param = 1;
                 }
             }
-            if (((self->arena->nodes[p].aux != 2) && (self->arena->nodes[p].aux != 3))) {
-                ai2 = (strchr(self->arena->nodes[p].text, '*') ? (-1) : frontend_sym_ct_adt_from_type(self->arena->nodes[p].text));
-                if ((frontend_sym_ct_is_string_value_type(self->arena->nodes[p].text) || ((ai2 >= 0) && backend_emit_adt_owns(self, ai2, 0)))) {
-                    backend_emit_sb_push(self, nm, self->arena->nodes[p].text, 1);
+            if (((self->arena->nodes[p].aux != 2) && (self->arena->nodes[p].aux != 3)))             {
+                ai2 = (strchr(self->arena->nodes[p].text, '*') ? (-1) : ct_frontend_sym_ct_adt_from_type(self->arena->nodes[p].text));
+                if ((ct_frontend_sym_ct_is_string_value_type(self->arena->nodes[p].text) || ((ai2 >= 0) && ct_backend_emit_adt_owns(self, ai2, 0))))                 {
+                    ct_backend_emit_sb_push(self, nm, self->arena->nodes[p].text, 1);
                 }
             }
         }
@@ -2903,361 +2901,361 @@ int backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, i
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1597 */
-const char * backend_emit_sb_raw_text(struct backend_emit_Emitter * self, int n) {
-    if (((n < 0) || (self->arena->nodes[n].kind != N_RAW))) {
+const char * ct_backend_emit_sb_raw_text(struct backend_emit_Emitter * self, int n) {
+    if (((n < 0) || (self->arena->nodes[n].kind != N_RAW)))     {
         return 0;
     }
-    if (self->arena->nodes[n].aux) {
+    if (self->arena->nodes[n].aux)     {
         return self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[n].num));
     }
     return self->arena->nodes[n].text;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1603 */
-int backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base, int skip, int ind) {
+int ct_backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base, int skip, int ind) {
     int i;
     const char * pfx;
-    if (base < 0) {
+    if (base < 0)     {
         base = 0;
     }
-    for (i = (sb_live_len() - 1); i >= base; i--) {
-        if (((i == skip) || (!sb_live_at(i)->own))) {
+    for (i = (ct_sb_live_len() - 1); i >= base; i--)     {
+        if (((i == skip) || (!ct_sb_live_at(i)->own)))         {
             continue;
         }
-        pfx = backend_emit_sb_life_prefix_text(self, sb_live_at(i)->type);
-        if ((!pfx)) {
+        pfx = ct_backend_emit_sb_life_prefix_text(self, ct_sb_live_at(i)->type);
+        if ((!pfx))         {
             continue;
         }
         self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
-        if (backend_emit_sb_life_needs_handle_guard(pfx)) {
-            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n", sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+        if (ct_backend_emit_sb_life_needs_handle_guard(pfx))         {
+            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n", ct_sb_live_at(i)->name, ct_backend_emit_ct_export_name(pfx), ct_sb_live_at(i)->name);
         }
-        else {
-            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
+        else         {
+            fprintf(self->out, "%s_release(&%s);\n", ct_backend_emit_ct_export_name(pfx), ct_sb_live_at(i)->name);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1622 */
-int backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr, const char * name) {
+int ct_backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr, const char * name) {
     int r;
-    if (expr < 0) {
+    if (expr < 0)     {
         return 0;
     }
-    if (self->__backend_emit_emitdecl_vptr->node_mentions(self, expr, name)) {
+    if (self->__backend_emit_emitdecl_vptr->node_mentions(self, expr, name))     {
         return 1;
     }
     r = expr;
-    if (self->arena->nodes[r].kind == N_COMPOUND) {
+    if (self->arena->nodes[r].kind == N_COMPOUND)     {
         r = self->arena->nodes[r].a;
     }
-    if (((r >= 0) && (self->arena->nodes[r].kind == N_RAW))) {
+    if (((r >= 0) && (self->arena->nodes[r].kind == N_RAW)))     {
         const char * txt = self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[r].num));
-        if ((txt && backend_emit_sb_text_has_word(txt, name))) {
+        if ((txt && ct_backend_emit_sb_text_has_word(txt, name)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1635 */
-int backend_emit_sb_ret_move(struct backend_emit_Emitter * self, int e) {
-    if (e < 0) {
+int ct_backend_emit_sb_ret_move(struct backend_emit_Emitter * self, int e) {
+    if (e < 0)     {
         return (-1);
     }
-    if (self->arena->nodes[e].kind != N_VAR) {
+    if (self->arena->nodes[e].kind != N_VAR)     {
         return (-1);
     }
-    return backend_emit_sb_find(self, self->arena->nodes[e].text2);
+    return ct_backend_emit_sb_find(self, self->arena->nodes[e].text2);
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1641 */
-int backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr, int view, int skip, int ind) {
+int ct_backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr, int view, int skip, int ind) {
     int i;
     const char * pfx;
-    for (i = (sb_live_len() - 1); i >= 0; i--) {
-        if (((i == skip) || (!sb_live_at(i)->own))) {
+    for (i = (ct_sb_live_len() - 1); i >= 0; i--)     {
+        if (((i == skip) || (!ct_sb_live_at(i)->own)))         {
             continue;
         }
-        if (((view && (!sb_local_at(i)->param)) && backend_emit_sb_ret_mentions(self, expr, sb_live_at(i)->name))) {
+        if (((view && (!ct_sb_local_at(i)->param)) && ct_backend_emit_sb_ret_mentions(self, expr, ct_sb_live_at(i)->name)))         {
             continue;
         }
-        pfx = backend_emit_sb_life_prefix_text(self, sb_live_at(i)->type);
-        if ((!pfx)) {
+        pfx = ct_backend_emit_sb_life_prefix_text(self, ct_sb_live_at(i)->type);
+        if ((!pfx))         {
             continue;
         }
         self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
-        if (backend_emit_sb_life_needs_handle_guard(pfx)) {
-            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n", sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+        if (ct_backend_emit_sb_life_needs_handle_guard(pfx))         {
+            fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n", ct_sb_live_at(i)->name, ct_backend_emit_ct_export_name(pfx), ct_sb_live_at(i)->name);
         }
-        else {
-            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
+        else         {
+            fprintf(self->out, "%s_release(&%s);\n", ct_backend_emit_ct_export_name(pfx), ct_sb_live_at(i)->name);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1668 */
-int backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind) {
+int ct_backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind) {
     int i;
     const char * pfx;
-    for (i = 0; i < sb_live_len(); i++) {
-        if ((!sb_live_at(i)->own)) {
+    for (i = 0; i < ct_sb_live_len(); i++)     {
+        if ((!ct_sb_live_at(i)->own))         {
             continue;
         }
-        pfx = backend_emit_sb_life_prefix_text(self, sb_live_at(i)->type);
-        if ((!pfx)) {
+        pfx = ct_backend_emit_sb_life_prefix_text(self, ct_sb_live_at(i)->type);
+        if ((!pfx))         {
             continue;
         }
         self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
-        fprintf(self->out, "%s = %s_retain(&%s);\n", sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+        fprintf(self->out, "%s = %s_retain(&%s);\n", ct_sb_live_at(i)->name, ct_backend_emit_ct_export_name(pfx), ct_sb_live_at(i)->name);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1681 */
-int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1682 */
+int ct_backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 1;
     }
     k = self->arena->nodes[n].kind;
-    if (((((k == N_CALL) || (k == N_MCALL)) || (k == N_STR)) || (k == N_NUM))) {
+    if (((((k == N_CALL) || (k == N_MCALL)) || (k == N_STR)) || (k == N_NUM)))     {
         return 1;
     }
-    if (k == N_ADTCTOR) {
+    if (k == N_ADTCTOR)     {
         return 1;
     }
-    if (k == N_TRY) {
+    if (k == N_TRY)     {
         return 1;
     }
-    if (k == N_MATCH) {
+    if (k == N_MATCH)     {
         return 1;
     }
-    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0))) {
+    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0)))     {
         return 1;
     }
-    if (k == N_CAST) {
-        return backend_emit_sb_rhs_fresh(self, self->arena->nodes[n].a);
+    if (k == N_CAST)     {
+        return ct_backend_emit_sb_rhs_fresh(self, self->arena->nodes[n].a);
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1704 */
-int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const char * path) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1705 */
+int ct_backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const char * path) {
     int i;
-    for (i = 0; i < s->n; i++) {
-        if (((s->owner[i] == owner) && (strcmp(s->path[i], path) == 0))) {
+    for (i = 0; i < s->n; i++)     {
+        if (((s->owner[i] == owner) && (strcmp(s->path[i], path) == 0)))         {
             return i;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1711 */
-int backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1712 */
+int ct_backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
     return (self->cbody != 0);
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1715 */
-static int sb_rhs_place(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1716 */
+static __attribute__((unused)) int ct_sb_rhs_place(struct backend_emit_Emitter * self, int n) {
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = self->arena->nodes[n].kind;
-    if (k == N_CAST) {
-        return sb_rhs_place(self, self->arena->nodes[n].a);
+    if (k == N_CAST)     {
+        return ct_sb_rhs_place(self, self->arena->nodes[n].a);
     }
-    if (k == N_TERN) {
-        return (sb_rhs_place(self, self->arena->nodes[n].b) || sb_rhs_place(self, self->arena->nodes[n].c));
+    if (k == N_TERN)     {
+        return (ct_sb_rhs_place(self, self->arena->nodes[n].b) || ct_sb_rhs_place(self, self->arena->nodes[n].c));
     }
-    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA))) {
-        return sb_rhs_place(self, self->arena->nodes[n].b);
+    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA)))     {
+        return ct_sb_rhs_place(self, self->arena->nodes[n].b);
     }
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1729 */
-int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1730 */
+int ct_backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int lhs;
     int rhs;
-    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0))) {
+    if (((self->arena->nodes[n].kind != N_ASSIGN) || (self->arena->nodes[n].aux != 0)))     {
         return 0;
     }
-    if (backend_emit_sb_container_glue_body(self)) {
+    if (ct_backend_emit_sb_container_glue_body(self))     {
         return 0;
     }
     lhs = self->arena->nodes[n].a;
-    if (lhs < 0) {
+    if (lhs < 0)     {
         return 0;
     }
-{
+    {
         int lk = self->arena->nodes[lhs].kind;
-        if (lk == N_VAR) {
+        if (lk == N_VAR)         {
             const char * ln = self->arena->nodes[lhs].text2;
-            if ((ln && (strncmp(ln, "__ct_", 5) == 0))) {
+            if ((ln && (strncmp(ln, "__ct_", 5) == 0)))             {
                 return 0;
             }
         }
-        else {
-            if ((((((lk != N_MEMBER) && (lk != N_ARROW)) && (lk != N_DEREF)) && (lk != N_INDEX)) && (lk != N_SLICE_INDEX))) {
+        else         {
+            if ((((((lk != N_MEMBER) && (lk != N_ARROW)) && (lk != N_DEREF)) && (lk != N_INDEX)) && (lk != N_SLICE_INDEX)))             {
                 return 0;
             }
         }
     }
-    own_state()->hitparam = 0;
-    t = backend_emit_sb_expr_type_text(self, lhs);
-    if ((!t)) {
+    ct_own_state()->hitparam = 0;
+    t = ct_backend_emit_sb_expr_type_text(self, lhs);
+    if ((!t))     {
         return 0;
     }
-    if ((own_state()->hitparam && backend_emit_sb_container_glue_body(self))) {
+    if ((ct_own_state()->hitparam && ct_backend_emit_sb_container_glue_body(self)))     {
         return 0;
     }
-    if ((!backend_emit_sb_owning_struct_type(self, t))) {
+    if ((!ct_backend_emit_sb_owning_struct_type(self, t)))     {
         return 0;
     }
     rhs = self->arena->nodes[n].b;
-    if (rhs < 0) {
+    if (rhs < 0)     {
         return 0;
     }
-    if ((!sb_rhs_place(self, rhs))) {
+    if ((!ct_sb_rhs_place(self, rhs)))     {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct assignment would shallow-copy its owning String field;"" copy each owning field explicitly (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1777 */
-int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1778 */
+int ct_backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int init;
-    if (self->arena->nodes[n].kind != N_DECL) {
+    if (self->arena->nodes[n].kind != N_DECL)     {
         return 0;
     }
-    if (backend_emit_sb_container_glue_body(self)) {
+    if (ct_backend_emit_sb_container_glue_body(self))     {
         return 0;
     }
-    if (self->arena->nodes[n].aux == 1) {
+    if (self->arena->nodes[n].aux == 1)     {
         return 0;
     }
-    if (self->arena->nodes[n].text3[0]) {
+    if (self->arena->nodes[n].text3[0])     {
         return 0;
     }
     t = self->arena->nodes[n].text;
-    if (((!t) || (!t[0]))) {
+    if (((!t) || (!t[0])))     {
         return 0;
     }
-    if ((backend_emit_sb_is_tparam(self, t) && backend_emit_sb_container_glue_body(self))) {
+    if ((ct_backend_emit_sb_is_tparam(self, t) && ct_backend_emit_sb_container_glue_body(self)))     {
         return 0;
     }
-    if ((!backend_emit_sb_owning_struct_type(self, t))) {
+    if ((!ct_backend_emit_sb_owning_struct_type(self, t)))     {
         return 0;
     }
     init = self->arena->nodes[n].a;
-    if (init < 0) {
+    if (init < 0)     {
         return 0;
     }
-    if ((!sb_rhs_place(self, init))) {
+    if ((!ct_sb_rhs_place(self, init)))     {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct declaration initialiser would shallow-copy its owning String field;"" initialise it from a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1801 */
-static int sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1802 */
+static __attribute__((unused)) int ct_sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
     int k;
     int vi;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = self->arena->nodes[n].kind;
-    if (k == N_CAST) {
-        return sb_ret_place_unsafe(self, self->arena->nodes[n].a);
+    if (k == N_CAST)     {
+        return ct_sb_ret_place_unsafe(self, self->arena->nodes[n].a);
     }
-    if (k == N_TERN) {
-        return (sb_rhs_place(self, self->arena->nodes[n].b) || sb_rhs_place(self, self->arena->nodes[n].c));
+    if (k == N_TERN)     {
+        return (ct_sb_rhs_place(self, self->arena->nodes[n].b) || ct_sb_rhs_place(self, self->arena->nodes[n].c));
     }
-    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA))) {
-        return sb_rhs_place(self, self->arena->nodes[n].b);
+    if (((k == N_BIN) && (self->arena->nodes[n].aux == B_COMMA)))     {
+        return ct_sb_rhs_place(self, self->arena->nodes[n].b);
     }
-    if (k == N_VAR) {
-        vi = backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
-        if (vi >= 0) {
-            if (((!sb_local_at(vi)->param) && (!sb_local_at(vi)->is_static))) {
+    if (k == N_VAR)     {
+        vi = ct_backend_emit_sb_lfind(self, self->arena->nodes[n].text2);
+        if (vi >= 0)         {
+            if (((!ct_sb_local_at(vi)->param) && (!ct_sb_local_at(vi)->is_static)))             {
                 return 0;
             }
             return 1;
         }
-        vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
-        if (vi < 0) {
+        vi = ct_frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if (vi < 0)         {
             return 0;
         }
-        if (((((!frontend_sym_sym_scope_var_at(self->sym, vi)->is_fnparam) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_param)) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_static))) {
+        if (((((!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_fnparam) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_param)) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_static)))         {
             return 0;
         }
         return 1;
     }
     return (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_DEREF)) || (k == N_INDEX)) || (k == N_SLICE_INDEX));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1833 */
-int backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int n) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1834 */
+int ct_backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int rhs;
-    if (self->arena->nodes[n].kind != N_RET) {
+    if (self->arena->nodes[n].kind != N_RET)     {
         return 0;
     }
-    if (self->arena->nodes[n].a < 0) {
+    if (self->arena->nodes[n].a < 0)     {
         return 0;
     }
-    if (backend_emit_sb_container_glue_body(self)) {
+    if (ct_backend_emit_sb_container_glue_body(self))     {
         return 0;
     }
     t = self->cur_ret;
-    if ((((!t) || (!t[0])) || (!backend_emit_sb_owning_struct_type(self, t)))) {
+    if ((((!t) || (!t[0])) || (!ct_backend_emit_sb_owning_struct_type(self, t))))     {
         return 0;
     }
     rhs = self->arena->nodes[n].a;
-    if ((!sb_ret_place_unsafe(self, rhs))) {
+    if ((!ct_sb_ret_place_unsafe(self, rhs)))     {
         return 0;
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct return would shallow-copy its owning String field;"" return a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1852 */
-int backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const char * type) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1853 */
+int ct_backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const char * type) {
     int ai;
-    if ((((!type) || (!type[0])) || strchr(type, '*'))) {
+    if ((((!type) || (!type[0])) || strchr(type, '*')))     {
         return 0;
     }
-    if (frontend_sym_ct_is_string_value_type(type)) {
+    if (ct_frontend_sym_ct_is_string_value_type(type))     {
         return 1;
     }
-    if (backend_emit_sb_payload_autodrop_type(self, type)) {
+    if (ct_backend_emit_sb_payload_autodrop_type(self, type))     {
         return 1;
     }
-    ai = frontend_sym_ct_adt_from_type(type);
-    return ((ai >= 0) && backend_emit_adt_owns(self, ai, 0));
+    ai = ct_frontend_sym_ct_adt_from_type(type);
+    return ((ai >= 0) && ct_backend_emit_adt_owns(self, ai, 0));
 }
-/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1864 */
-const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter * self, const char * type) {
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1865 */
+const char * ct_backend_emit_emit_gsub_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * cur;
     int i;
-    if (self->gtntparam <= 0) {
+    if (self->gtntparam <= 0)     {
         return (const char *)(0);
     }
     cur = (type ? type : "");
-    for (i = 0; i < self->gtntparam; i++) {
-        if (((!self->gtparam[i]) || (!self->gtparam[i][0]))) {
+    for (i = 0; i < self->gtntparam; i++)     {
+        if (((!self->gtparam[i]) || (!self->gtparam[i][0])))         {
             continue;
         }
-        if ((!self->gtarg[i])) {
+        if ((!self->gtarg[i]))         {
             continue;
         }
-        cur = frontend_sym_ct_generic_subst_text(cur, self->gtparam[i], self->gtarg[i]);
-        if ((!cur)) {
+        cur = ct_frontend_sym_ct_generic_subst_text(cur, self->gtparam[i], self->gtarg[i]);
+        if ((!cur))         {
             return (const char *)(0);
         }
     }
-    if (strchr(cur, '<')) {
+    if (strchr(cur, '<'))     {
         char * res = (char *)(malloc(TEXT_LIMIT));
         const char * pooled;
-        if ((!res)) {
+        if ((!res))         {
             return (const char *)(0);
         }
-        if (frontend_sym_ct_inst_resolve(cur, res, TEXT_LIMIT) != 0) {
+        if (ct_frontend_sym_ct_inst_resolve(cur, res, TEXT_LIMIT) != 0)         {
             free(res);
             return (const char *)(0);
         }
-        pooled = runtime_text_ct_intern(res);
+        pooled = ct_runtime_text_ct_intern(res);
         free(res);
         return pooled;
     }

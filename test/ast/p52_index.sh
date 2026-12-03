@@ -59,19 +59,19 @@ run_bin() {
 
 # --- positive shape: key-type dispatch, not declaration order -------------
 if compile jsaccess_overload_both test/ast/jsaccess_overload_both/prog.ct; then
-    if grep -Fq 'J_get(&j, "a")' "$tmp/jsaccess_overload_both.c" \
-       && grep -Fq 'J_get$int(&j, 0)' "$tmp/jsaccess_overload_both.c"; then
-        ok_msg "INDEX_shape  jsaccess: j[\"a\"] -> J_get, j[0] -> J_get\$int"
+    if grep -Fq 'ct_J_get(&j, "a")' "$tmp/jsaccess_overload_both.c" \
+       && grep -Fq 'ct_J_get$int(&j, 0)' "$tmp/jsaccess_overload_both.c"; then
+        ok_msg "INDEX_shape  jsaccess: j[\"a\"] -> ct_J_get, j[0] -> ct_J_get\$int"
     else
         fail_msg "INDEX_shape: the two key types did not select two versions"
     fi
     run_bin jsaccess_overload_both || true
 fi
 if compile index_overload_both test/ast/index_overload_both/prog.ct; then
-    if grep -Fq 'Vault_get(&b, 2)' "$tmp/index_overload_both.c" \
-       && grep -Fq 'Vault_get$char_2a(&b, "new")' "$tmp/index_overload_both.c" \
-       && grep -Fq 'Vault_set(&b, 0, 5)' "$tmp/index_overload_both.c" \
-       && grep -Fq 'Vault_set$char_2a$int(&b, "x", 9)' "$tmp/index_overload_both.c"; then
+    if grep -Fq 'ct_Vault_get(&b, 2)' "$tmp/index_overload_both.c" \
+       && grep -Fq 'ct_Vault_get$char_2a(&b, "new")' "$tmp/index_overload_both.c" \
+       && grep -Fq 'ct_Vault_set(&b, 0, 5)' "$tmp/index_overload_both.c" \
+       && grep -Fq 'ct_Vault_set$char_2a$int(&b, "x", 9)' "$tmp/index_overload_both.c"; then
         ok_msg "INDEX_shape  overload: read and write both dispatch by key type"
     else
         fail_msg "INDEX_shape: read/write overload naming is wrong"
@@ -79,7 +79,7 @@ if compile index_overload_both test/ast/index_overload_both/prog.ct; then
     run_bin index_overload_both || true
 fi
 if compile index_borrow_write test/ast/index_borrow_write/prog.ct; then
-    if grep -Fq '(*Buf_get(&b, 0)) = 7;' "$tmp/index_borrow_write.c"; then
+    if grep -Fq '(*ct_Buf_get(&b, 0)) = 7;' "$tmp/index_borrow_write.c"; then
         ok_msg "INDEX_shape  borrow: *x[0] = 7 writes through the returned pointer"
     else
         fail_msg "INDEX_shape: the borrow write shape changed"
@@ -87,7 +87,7 @@ if compile index_borrow_write test/ast/index_borrow_write/prog.ct; then
     run_bin index_borrow_write || true
 fi
 if compile index_borrow_assign test/ast/index_borrow_assign/prog.ct; then
-    if grep -Fq '(*Buf_get(&b, 1)) = 5;' "$tmp/index_borrow_assign.c"; then
+    if grep -Fq '(*ct_Buf_get(&b, 1)) = 5;' "$tmp/index_borrow_assign.c"; then
         ok_msg "INDEX_shape  borrow write: x[k] = v becomes *get(k) = v without set"
     else
         fail_msg "INDEX_shape: x[k] = v did not become a borrow write"

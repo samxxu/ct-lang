@@ -236,15 +236,15 @@ struct tool_driver_Driver;
 struct tool_pkg_PkgInstall {
     int unused;
 };
-int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
-int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg *, const char *, const char *, int);
-int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg *, const char *);
-int tool_pkg_pkgo_get(struct tool_pkg_Pkg *, const char *, const char *);
-int tool_pkg_pkgo_install(struct tool_pkg_Pkg *, const char *);
-int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
-int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
-int tool_pkg_pkg_migrate(const char *);
+int ct_tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg *, const char *, const char *, const char *, const char *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_git(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_get_one(struct tool_pkg_Pkg *, const char *, const char *, int);
+int ct_tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg *, const char *);
+int ct_tool_pkg_pkgo_get(struct tool_pkg_Pkg *, const char *, const char *);
+int ct_tool_pkg_pkgo_install(struct tool_pkg_Pkg *, const char *);
+int ct_tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
+int ct_tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
+int ct_tool_pkg_pkg_migrate(const char *);
 
 #endif

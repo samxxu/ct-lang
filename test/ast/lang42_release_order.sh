@@ -120,15 +120,15 @@ body = lines[start:end + 1]
 sret = None
 ret = None
 for i, line in enumerate(body):
-    if sret is None and "__ct_sret" in line and "=" in line and "release" not in line:
+    if sret is None and "__ct_retval" in line and "=" in line and "release" not in line:
         sret = i
-    if ret is None and re.match(r"\s*return __ct_sret", line):
+    if ret is None and re.match(r"\s*return __ct_retval", line):
         ret = i
 if sret is None or ret is None:
-    sys.exit("no sret materialisation/return in " + fn)
+    sys.exit("no return-temp materialisation/return in " + fn)
 for owner in owners:
     rel = [i for i, line in enumerate(body)
-           if "String_release(&" + owner + ")" in line]
+           if "ct_String_release(&" + owner + ")" in line]
     if len(rel) != 1:
         sys.exit("%s: expected one release, found %d" % (owner, len(rel)))
     if not (sret < rel[0] < ret):
@@ -146,8 +146,8 @@ PY
 for mode in off on; do
     tag="emit_$mode"
     if emit "$tag" "--ir=$mode"; then
-        order "$tag" name_of scratch
-        order "$tag" param_of scratch s
+        order "$tag" ct_name_of scratch
+        order "$tag" ct_param_of scratch s
     else
         bad "emit $mode" "$(head -3 "$work/$tag.emit" | tr '\n' ' ')"
     fi

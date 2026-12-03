@@ -256,10 +256,10 @@ struct backend_tir_TBuilder {
     int stackcap;
     int failed;
 };
-int backend_tir_ct_tir_shadow_on(void);
-int backend_tir_ct_tir_shadow_unit(void *, int);
-int backend_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int);
-int backend_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int);
-int backend_tir_ct_tir_build_unit(void *, int);
+int ct_backend_tir_ct_tir_shadow_on(void);
+int ct_backend_tir_ct_tir_shadow_unit(void *, int);
+int ct_backend_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int);
+int ct_backend_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int);
+int ct_backend_tir_ct_tir_build_unit(void *, int);
 
 #endif

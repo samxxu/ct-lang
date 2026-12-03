@@ -218,8 +218,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 static void Vec_char_p__elem_retain(char * *e);
 static void Vec_char_p__elem_release(char * *e);
 static void Vec_int__elem_retain(int *e);
@@ -232,92 +232,92 @@ static void Result_char_p_int__elem_retain(char * *e);
 static void Result_char_p_int__elem_release(char * *e);
 static void Result_char_p_int__elem2_retain(int *e);
 static void Result_char_p_int__elem2_release(int *e);
-struct Vec_char_p Vec_char_p_from(char * * items, int n) {
+struct Vec_char_p ct_Vec_char_p_from(char * * items, int n) {
     struct Vec_char_p v;
     void * raw;
     char * * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_char_p__elem_retain((&nd[i]));
     }
     v.h->len = n;
     v.h->cap = n;
     return v;
 }
-int Vec_char_p_len(void *self) {
+int ct_Vec_char_p_len(void *self) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
-char * Vec_char_p_get(void *self, int i) {
+char * ct_Vec_char_p_get(void *self, int i) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     char * z;
     char * * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
-int Vec_char_p_has(void *self, int i) {
+int ct_Vec_char_p_has(void *self, int i) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
-char * * Vec_char_p_at(void *self, int i) {
+char * * ct_Vec_char_p_at(void *self, int i) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     char * * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
-void Vec_char_p_set(void *self, int i, char * v) {
+void ct_Vec_char_p_set(void *self, int i, char * v) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     char * * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -325,23 +325,23 @@ void Vec_char_p_set(void *self, int i, char * v) {
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -349,12 +349,12 @@ void Vec_char_p_set(void *self, int i, char * v) {
     Vec_char_p__elem_release((&d[i]));
     d[i] = v;
 }
-int Vec_char_p_push(void *self, char * v) {
+int ct_Vec_char_p_push(void *self, char * v) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     char * * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -362,12 +362,12 @@ int Vec_char_p_push(void *self, char * v) {
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -379,12 +379,12 @@ int Vec_char_p_push(void *self, char * v) {
     _self->h->len = (_self->h->len + 1);
     return 1;
 }
-char * Vec_char_p_pop(void *self) {
+char * ct_Vec_char_p_pop(void *self) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     char * z;
     char * * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -394,42 +394,42 @@ char * Vec_char_p_pop(void *self) {
     Vec_char_p__elem_release((&d[_self->h->len]));
     return z;
 }
-void Vec_char_p_clear(void *self) {
+void ct_Vec_char_p_clear(void *self) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     int i;
     char * * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_char_p__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
-struct Vec_char_p Vec_char_p_retain(void *self) {
+struct Vec_char_p ct_Vec_char_p_retain(void *self) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     struct Vec_char_p r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
-int Vec_char_p_release(void *self) {
+int ct_Vec_char_p_release(void *self) {
     struct Vec_char_p *_self = (struct Vec_char_p *)self;
     int left;
     int i;
     char * * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_char_p__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -438,92 +438,92 @@ int Vec_char_p_release(void *self) {
     _self->h = 0;
     return ((left < 0) ? 0 : left);
 }
-struct Vec_int Vec_int_from(int * items, int n) {
+struct Vec_int ct_Vec_int_from(int * items, int n) {
     struct Vec_int v;
     void * raw;
     int * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_int__elem_retain((&nd[i]));
     }
     v.h->len = n;
     v.h->cap = n;
     return v;
 }
-int Vec_int_len(void *self) {
+int ct_Vec_int_len(void *self) {
     struct Vec_int *_self = (struct Vec_int *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
-int Vec_int_get(void *self, int i) {
+int ct_Vec_int_get(void *self, int i) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int z;
     int * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
-int Vec_int_has(void *self, int i) {
+int ct_Vec_int_has(void *self, int i) {
     struct Vec_int *_self = (struct Vec_int *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
-int * Vec_int_at(void *self, int i) {
+int * ct_Vec_int_at(void *self, int i) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
-void Vec_int_set(void *self, int i, int v) {
+void ct_Vec_int_set(void *self, int i, int v) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -531,23 +531,23 @@ void Vec_int_set(void *self, int i, int v) {
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -555,12 +555,12 @@ void Vec_int_set(void *self, int i, int v) {
     Vec_int__elem_release((&d[i]));
     d[i] = v;
 }
-int Vec_int_push(void *self, int v) {
+int ct_Vec_int_push(void *self, int v) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -568,12 +568,12 @@ int Vec_int_push(void *self, int v) {
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -585,12 +585,12 @@ int Vec_int_push(void *self, int v) {
     _self->h->len = (_self->h->len + 1);
     return 1;
 }
-int Vec_int_pop(void *self) {
+int ct_Vec_int_pop(void *self) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int z;
     int * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -600,42 +600,42 @@ int Vec_int_pop(void *self) {
     Vec_int__elem_release((&d[_self->h->len]));
     return z;
 }
-void Vec_int_clear(void *self) {
+void ct_Vec_int_clear(void *self) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int i;
     int * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_int__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
-struct Vec_int Vec_int_retain(void *self) {
+struct Vec_int ct_Vec_int_retain(void *self) {
     struct Vec_int *_self = (struct Vec_int *)self;
     struct Vec_int r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
-int Vec_int_release(void *self) {
+int ct_Vec_int_release(void *self) {
     struct Vec_int *_self = (struct Vec_int *)self;
     int left;
     int i;
     int * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_int__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -644,94 +644,86 @@ int Vec_int_release(void *self) {
     _self->h = 0;
     return ((left < 0) ? 0 : left);
 }
-static void __attribute__((unused)) Vec_char_p__elem_retain(char * *e)
-{
+static void __attribute__((unused)) Vec_char_p__elem_retain(char * *e) {
     (void)e;
 }
-static void __attribute__((unused)) Vec_char_p__elem_release(char * *e)
-{
+static void __attribute__((unused)) Vec_char_p__elem_release(char * *e) {
     (void)e;
 }
-static void __attribute__((unused)) Vec_int__elem_retain(int *e)
-{
+static void __attribute__((unused)) Vec_int__elem_retain(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Vec_int__elem_release(int *e)
-{
+static void __attribute__((unused)) Vec_int__elem_release(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
-struct Result_int_int Result_int_int_ok(int v) {
+struct Result_int_int ct_Result_int_int_ok(int v) {
     struct Result_int_int r = { 0 };
     r.ok = 1;
     Result_int_int__elem_retain((&v));
     r.value = v;
-{
-        struct Result_int_int __ct_sret0 = r;
-        return __ct_sret0;
-    }
+    struct Result_int_int __ct_retval0 = r;
+    return __ct_retval0;
 }
-struct Result_int_int Result_int_int_err(int e) {
+struct Result_int_int ct_Result_int_int_err(int e) {
     struct Result_int_int r = { 0 };
     r.ok = 0;
     Result_int_int__elem2_retain((&e));
     r.err = e;
-{
-        struct Result_int_int __ct_sret1 = r;
-        return __ct_sret1;
-    }
+    struct Result_int_int __ct_retval1 = r;
+    return __ct_retval1;
 }
-int Result_int_int_is_ok(void *self) {
+int ct_Result_int_int_is_ok(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     return _self->ok;
 }
-int Result_int_int_is_err(void *self) {
+int ct_Result_int_int_is_err(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     return (!_self->ok);
 }
-int Result_int_int_unwrap_or(void *self, int dflt) {
+int ct_Result_int_int_unwrap_or(void *self, int dflt) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         return _self->value;
     }
     return dflt;
 }
-int Result_int_int_unwrap_err_or(void *self, int dflt) {
+int ct_Result_int_int_unwrap_err_or(void *self, int dflt) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if ((!_self->ok)) {
+    if ((!_self->ok))     {
         return _self->err;
     }
     return dflt;
 }
-int Result_int_int_unwrap(void *self) {
+int ct_Result_int_int_unwrap(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if ((!_self->ok)) {
+    if ((!_self->ok))     {
         fprintf(stderr, "Result: unwrap on an error value\n");
         abort();
     }
     return _self->value;
 }
-int Result_int_int_unwrap_err(void *self) {
+int ct_Result_int_int_unwrap_err(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         fprintf(stderr, "Result: unwrap_err on an ok value\n");
         abort();
     }
     return _self->err;
 }
-void Result_int_int_set_ok(void *self, int v) {
+void ct_Result_int_int_set_ok(void *self, int v) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_int_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_int_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
@@ -739,12 +731,12 @@ void Result_int_int_set_ok(void *self, int v) {
     _self->value = v;
     _self->ok = 1;
 }
-void Result_int_int_set_err(void *self, int e) {
+void ct_Result_int_int_set_err(void *self, int e) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_int_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_int_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
@@ -752,99 +744,93 @@ void Result_int_int_set_err(void *self, int e) {
     _self->err = e;
     _self->ok = 0;
 }
-void Result_int_int_release(void *self) {
+void ct_Result_int_int_release(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_int_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_int_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
     memset((&_self->err), 0, sizeof(_self->err));
     _self->ok = 0;
 }
-struct Result_int_int Result_int_int_retain(void *self) {
+struct Result_int_int ct_Result_int_int_retain(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     struct Result_int_int r = { 0 };
     r.ok = _self->ok;
     r.value = _self->value;
     r.err = _self->err;
-    if (r.ok) {
+    if (r.ok)     {
         Result_int_int__elem_retain((&r.value));
     }
-    else {
+    else     {
         Result_int_int__elem2_retain((&r.err));
     }
-{
-        struct Result_int_int __ct_sret2 = r;
-        return __ct_sret2;
-    }
+    struct Result_int_int __ct_retval2 = r;
+    return __ct_retval2;
 }
-struct Result_char_p_int Result_char_p_int_ok(char * v) {
+struct Result_char_p_int ct_Result_char_p_int_ok(char * v) {
     struct Result_char_p_int r = { 0 };
     r.ok = 1;
     Result_char_p_int__elem_retain((&v));
     r.value = v;
-{
-        struct Result_char_p_int __ct_sret3 = r;
-        return __ct_sret3;
-    }
+    struct Result_char_p_int __ct_retval3 = r;
+    return __ct_retval3;
 }
-struct Result_char_p_int Result_char_p_int_err(int e) {
+struct Result_char_p_int ct_Result_char_p_int_err(int e) {
     struct Result_char_p_int r = { 0 };
     r.ok = 0;
     Result_char_p_int__elem2_retain((&e));
     r.err = e;
-{
-        struct Result_char_p_int __ct_sret4 = r;
-        return __ct_sret4;
-    }
+    struct Result_char_p_int __ct_retval4 = r;
+    return __ct_retval4;
 }
-int Result_char_p_int_is_ok(void *self) {
+int ct_Result_char_p_int_is_ok(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     return _self->ok;
 }
-int Result_char_p_int_is_err(void *self) {
+int ct_Result_char_p_int_is_err(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     return (!_self->ok);
 }
-char * Result_char_p_int_unwrap_or(void *self, char * dflt) {
+char * ct_Result_char_p_int_unwrap_or(void *self, char * dflt) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         return _self->value;
     }
     return dflt;
 }
-int Result_char_p_int_unwrap_err_or(void *self, int dflt) {
+int ct_Result_char_p_int_unwrap_err_or(void *self, int dflt) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if ((!_self->ok)) {
+    if ((!_self->ok))     {
         return _self->err;
     }
     return dflt;
 }
-char * Result_char_p_int_unwrap(void *self) {
+char * ct_Result_char_p_int_unwrap(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if ((!_self->ok)) {
+    if ((!_self->ok))     {
         fprintf(stderr, "Result: unwrap on an error value\n");
         abort();
     }
     return _self->value;
 }
-int Result_char_p_int_unwrap_err(void *self) {
+int ct_Result_char_p_int_unwrap_err(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         fprintf(stderr, "Result: unwrap_err on an ok value\n");
         abort();
     }
     return _self->err;
 }
-void Result_char_p_int_set_ok(void *self, char * v) {
+void ct_Result_char_p_int_set_ok(void *self, char * v) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_char_p_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_char_p_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
@@ -852,12 +838,12 @@ void Result_char_p_int_set_ok(void *self, char * v) {
     _self->value = v;
     _self->ok = 1;
 }
-void Result_char_p_int_set_err(void *self, int e) {
+void ct_Result_char_p_int_set_err(void *self, int e) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_char_p_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_char_p_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
@@ -865,64 +851,54 @@ void Result_char_p_int_set_err(void *self, int e) {
     _self->err = e;
     _self->ok = 0;
 }
-void Result_char_p_int_release(void *self) {
+void ct_Result_char_p_int_release(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
-    if (_self->ok) {
+    if (_self->ok)     {
         Result_char_p_int__elem_release((&_self->value));
     }
-    else {
+    else     {
         Result_char_p_int__elem2_release((&_self->err));
     }
     memset((&_self->value), 0, sizeof(_self->value));
     memset((&_self->err), 0, sizeof(_self->err));
     _self->ok = 0;
 }
-struct Result_char_p_int Result_char_p_int_retain(void *self) {
+struct Result_char_p_int ct_Result_char_p_int_retain(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     struct Result_char_p_int r = { 0 };
     r.ok = _self->ok;
     r.value = _self->value;
     r.err = _self->err;
-    if (r.ok) {
+    if (r.ok)     {
         Result_char_p_int__elem_retain((&r.value));
     }
-    else {
+    else     {
         Result_char_p_int__elem2_retain((&r.err));
     }
-{
-        struct Result_char_p_int __ct_sret5 = r;
-        return __ct_sret5;
-    }
+    struct Result_char_p_int __ct_retval5 = r;
+    return __ct_retval5;
 }
-static void __attribute__((unused)) Result_int_int__elem_retain(int *e)
-{
+static void __attribute__((unused)) Result_int_int__elem_retain(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_int_int__elem_release(int *e)
-{
+static void __attribute__((unused)) Result_int_int__elem_release(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_int_int__elem2_retain(int *e)
-{
+static void __attribute__((unused)) Result_int_int__elem2_retain(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_int_int__elem2_release(int *e)
-{
+static void __attribute__((unused)) Result_int_int__elem2_release(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_char_p_int__elem_retain(char * *e)
-{
+static void __attribute__((unused)) Result_char_p_int__elem_retain(char * *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_char_p_int__elem_release(char * *e)
-{
+static void __attribute__((unused)) Result_char_p_int__elem_release(char * *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_char_p_int__elem2_retain(int *e)
-{
+static void __attribute__((unused)) Result_char_p_int__elem2_retain(int *e) {
     (void)e;
 }
-static void __attribute__((unused)) Result_char_p_int__elem2_release(int *e)
-{
+static void __attribute__((unused)) Result_char_p_int__elem2_release(int *e) {
     (void)e;
 }

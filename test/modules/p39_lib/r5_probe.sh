@@ -24,7 +24,7 @@ fi
 "${NM:-nm}" -g --defined-only "$tmp/libtest.a" 2>"$tmp/nm.err" \
     | awk 'NF >= 3 && $2 ~ /^[TDBR]$/ { print $3 }' \
     | sed 's/^_//' | sort -u > "$tmp/actual"
-{ printf 'add\nname\npoint_x\n'; printf '%s\n' 'String_Drop_drop' 'U16String_Drop_drop'; cat "$root/test/modules/p39_lib/expected.internal"; } | sort -u > "$tmp/want"
+{ printf 'ct_add\nct_name\nct_point_x\n'; printf '%s\n' 'ct_String_Drop_drop' 'ct_U16String_Drop_drop'; cat "$root/test/modules/p39_lib/expected.internal"; } | sort -u > "$tmp/want"
 if ! diff -u "$tmp/want" "$tmp/actual" > "$tmp/diff"; then
     echo "FAIL r5: symbol surface differs" >&2
     head -30 "$tmp/diff" >&2

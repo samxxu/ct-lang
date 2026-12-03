@@ -236,31 +236,31 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static int pkg_index_verify(int, char * *, const char *, const char *);
-int tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
-int tool_pkg_ct_pkg_get(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_install(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_update(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
-int tool_pkg_ct_index_verify(int, char * *, const char *, const char *);
-int tool_pkg_ct_index_refresh(int, char * *, const char *, const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) int ct_pkg_index_verify(int, char * *, const char *, const char *);
+int ct_tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
+int ct_tool_pkg_ct_pkg_get(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_install(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_update(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_index_verify(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_index_refresh(int, char * *, const char *, const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:208 */
-static int pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
+static __attribute__((unused)) int ct_pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     const char * path;
     char * line;
     char * key;
@@ -291,79 +291,79 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
     positional = NULL;
     json = 0;
     quiet = 0;
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s index verify [<file>] [--json] [-q]\n", prog);
             printf("  read-only: check field count, identity, tag, digest and duplicates\n");
             printf("  file: <file> > CT_INDEX > $CT_HOME/index/index (single index)\n");
             printf("  exit: 0 valid, 1 bad rows (with line numbers), 2 usage/unreadable\n");
             return 0;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
             return 0;
         }
-        if (strcmp(argv[ai], "--json") == 0) {
+        if (strcmp(argv[ai], "--json") == 0)         {
             json = 1;
             continue;
         }
-        if (((strcmp(argv[ai], "-q") == 0) || (strcmp(argv[ai], "--quiet") == 0))) {
+        if (((strcmp(argv[ai], "-q") == 0) || (strcmp(argv[ai], "--quiet") == 0)))         {
             quiet = 1;
             continue;
         }
-        if (((argv[ai][0] == '-') && argv[ai][1])) {
+        if (((argv[ai][0] == '-') && argv[ai][1]))         {
             fprintf(stderr, "%s: unknown option '%s'\n", prog, argv[ai]);
             return 2;
         }
-        if (positional != NULL) {
+        if (positional != NULL)         {
             fprintf(stderr, "usage: %s index verify [<file>] [--json] [-q]\n", prog);
             return 2;
         }
         positional = argv[ai];
     }
-    if (positional != NULL) {
+    if (positional != NULL)     {
         path = positional;
     }
-    else {
+    else     {
         path = getenv("CT_INDEX");
-        if (((path == NULL) || (!path[0]))) {
+        if (((path == NULL) || (!path[0])))         {
             home = getenv("CT_HOME");
-            if (((home == NULL) || (!home[0]))) {
+            if (((home == NULL) || (!home[0])))             {
                 home = getenv("HOME");
             }
-            if (((home == NULL) || (!home[0]))) {
+            if (((home == NULL) || (!home[0])))             {
                 fprintf(stderr, "%s: no index file and no CT_INDEX/CT_HOME/HOME\n", prog);
                 return 2;
             }
-            path = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/index/index", home);
-            if ((!path)) {
+            path = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/index/index", home);
+            if ((!path))             {
                 return 2;
             }
         }
     }
-{
+    {
         struct stat st;
         char * msg;
         int msgcap;
         msg = 0;
         msgcap = 0;
-        if (stat(path, (&st)) != 0) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
-            return tool_pkg_index_io_fail(prog, path, json, "io", msg);
+        if (stat(path, (&st)) != 0)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
+            return ct_tool_pkg_index_io_fail(prog, path, json, "io", msg);
         }
-        if ((!S_ISREG(st.st_mode))) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "not a regular file: '%s'", path);
-            return tool_pkg_index_io_fail(prog, path, json, "io", msg);
+        if ((!S_ISREG(st.st_mode)))         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "not a regular file: '%s'", path);
+            return ct_tool_pkg_index_io_fail(prog, path, json, "io", msg);
         }
     }
     f = fopen(path, "r");
-    if (f == NULL) {
+    if (f == NULL)     {
         char * msg;
         int msgcap;
         msg = 0;
         msgcap = 0;
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
-        return tool_pkg_index_io_fail(prog, path, json, "io", msg);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read the package index '%s'", path);
+        return ct_tool_pkg_index_io_fail(prog, path, json, "io", msg);
     }
     errs = NULL;
     seen = NULL;
@@ -374,7 +374,7 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
     rows = 0;
     valid = 0;
     lineno = 0;
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[8];
         const char * kind;
         char * msg;
@@ -386,70 +386,70 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
         msg = 0;
         msgcap = 0;
         lineno++;
-        ntok = tool_pkg_index_row_parse(line, tok);
-        if (ntok == 0) {
+        ntok = ct_tool_pkg_index_row_parse(line, tok);
+        if (ntok == 0)         {
             continue;
         }
         rows++;
-        st = tool_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
-        if (st != 0) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0) {
+        st = ct_tool_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap));
+        if (st != 0)         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto oom;
             }
             continue;
         }
-        if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&key), (&keycap), "%s/%s %s", tok[2], tok[0], tok[1]) != 0) {
+        if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&key), (&keycap), "%s/%s %s", tok[2], tok[0], tok[1]) != 0)         {
             goto oom;
         }
         dup = 0;
-        for (i = 0; i < nseen; i++) {
-            if (strcmp(seen[i], key) == 0) {
+        for (i = 0; i < nseen; i++)         {
+            if (strcmp(seen[i], key) == 0)             {
                 dup = 1;
                 break;
             }
         }
-        if (dup) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0) {
+        if (dup)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
                 goto oom;
             }
             continue;
         }
-        if (nseen >= cseen) {
+        if (nseen >= cseen)         {
             int nc = (cseen ? (cseen * 2) : 16);
             char * * np = (char * *)(realloc(seen, ((size_t)(nc) * sizeof((*np)))));
-            if (np == NULL) {
+            if (np == NULL)             {
                 goto oom;
             }
             seen = np;
             cseen = nc;
         }
-        seen[nseen] = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), key);
-        if (seen[nseen] == 0) {
+        seen[nseen] = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), key);
+        if (seen[nseen] == 0)         {
             goto oom;
         }
         nseen++;
         valid++;
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fprintf(stderr, "%s: index line is over 65536 bytes\n", prog);
         free(errs);
         free(seen);
         return 2;
     }
-    if (ferror(f)) {
+    if (ferror(f))     {
         fclose(f);
-        if (json) {
+        if (json)         {
             printf("{\"index\":");
-            tool_pkg_index_json_str(path);
+            ct_tool_pkg_index_json_str(path);
             printf(",\"ok\":false,\"rows\":%d,\"valid\":%d,\"invalid\":%d,""\"errors\":[", rows, valid, (nerr + 1));
-            tool_pkg_index_json_err_list(errs, nerr);
-            if (nerr) {
+            ct_tool_pkg_index_json_err_list(errs, nerr);
+            if (nerr)             {
                 putchar(',');
             }
             printf("{\"line\":0,\"kind\":\"io\",""\"message\":\"error reading the package index\"}]}\n");
         }
-        else {
+        else         {
             fprintf(stderr, "%s: error reading the package index '%s'\n", prog, path);
         }
         free(errs);
@@ -457,29 +457,29 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
         return 2;
     }
     fclose(f);
-    if (json) {
+    if (json)     {
         printf("{\"index\":");
-        tool_pkg_index_json_str(path);
+        ct_tool_pkg_index_json_str(path);
         printf(",\"ok\":%s,\"rows\":%d,\"valid\":%d,\"invalid\":%d,\"errors\":[", (nerr ? "false" : "true"), rows, valid, nerr);
-        tool_pkg_index_json_err_list(errs, nerr);
+        ct_tool_pkg_index_json_err_list(errs, nerr);
         printf("]}\n");
     }
-    else {
-        if ((!quiet)) {
+    else     {
+        if ((!quiet))         {
             printf("index: %s\n", path);
         }
-        for (i = 0; i < nerr; i++) {
+        for (i = 0; i < nerr; i++)         {
             char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
             int eline;
             memcpy((&eline), rec, sizeof(eline));
             printf("line %d: %s: %s\n", eline, (rec + INDEX_ERR_KIND_OFF), (rec + INDEX_ERR_MSG_OFF));
         }
-        if (nerr == 0) {
-            if ((!quiet)) {
+        if (nerr == 0)         {
+            if ((!quiet))             {
                 printf("index verify: OK (%d rows)\n", rows);
             }
         }
-        else {
+        else         {
             printf("index verify: FAIL (%d invalid of %d rows)\n", nerr, rows);
         }
     }
@@ -496,7 +496,7 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
         return 2;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:425 */
-int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     char * list_path;
     char * out_path;
     char * list_dir;
@@ -572,8 +572,8 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     check = 0;
     have_list = 0;
     have_out = 0;
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", prog);
             printf("  --packages <list>  one '<dir> <git-url> <tag>' row per line; '#' comments\n");
             printf("  --out <index>      six-field output, replaced atomically\n");
@@ -581,79 +581,79 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
             printf("  exit: 0 written/up to date, 1 bad package/list/row or stale, 2 usage/I/O\n");
             return 0;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
             return 0;
         }
-        if (strcmp(argv[ai], "--check") == 0) {
+        if (strcmp(argv[ai], "--check") == 0)         {
             check = 1;
             continue;
         }
-        if (strcmp(argv[ai], "--packages") == 0) {
+        if (strcmp(argv[ai], "--packages") == 0)         {
             ai++;
-            if (ai >= argc) {
+            if (ai >= argc)             {
                 fprintf(stderr, "%s: --packages needs a file\n", prog);
                 return 2;
             }
-            list_path = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), argv[ai]);
-            if ((!list_path)) {
+            list_path = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), argv[ai]);
+            if ((!list_path))             {
                 return 2;
             }
             have_list = 1;
             continue;
         }
-        if (strcmp(argv[ai], "--out") == 0) {
+        if (strcmp(argv[ai], "--out") == 0)         {
             ai++;
-            if (ai >= argc) {
+            if (ai >= argc)             {
                 fprintf(stderr, "%s: --out needs a file\n", prog);
                 return 2;
             }
-            out_path = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), argv[ai]);
-            if ((!out_path)) {
+            out_path = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), argv[ai]);
+            if ((!out_path))             {
                 return 2;
             }
             have_out = 1;
             continue;
         }
-        if (((argv[ai][0] == '-') && argv[ai][1])) {
+        if (((argv[ai][0] == '-') && argv[ai][1]))         {
             fprintf(stderr, "%s: unknown option '%s'\n", prog, argv[ai]);
             return 2;
         }
         fprintf(stderr, "%s: unexpected argument '%s'\n", prog, argv[ai]);
         return 2;
     }
-    if (((!have_list) || (!have_out))) {
+    if (((!have_list) || (!have_out)))     {
         fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", prog);
         return 2;
     }
     slash = strrchr(list_path, '/');
-    if (slash != NULL) {
+    if (slash != NULL)     {
         int dl = (int)((slash - list_path));
-        if (dl == 0) {
-            if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%s", "/") != 0) {
+        if (dl == 0)         {
+            if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%s", "/") != 0)             {
                 return 2;
             }
         }
-        else {
-            if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%.*s", dl, list_path) != 0) {
+        else         {
+            if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%.*s", dl, list_path) != 0)             {
                 return 2;
             }
         }
     }
-    else {
-        if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%s", ".") != 0) {
+    else     {
+        if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&list_dir), (&list_dircap), "%s", ".") != 0)         {
             return 2;
         }
     }
     lf = fopen(list_path, "r");
-    if (lf == NULL) {
+    if (lf == NULL)     {
         fprintf(stderr, "%s: cannot read the package list '%s'\n", prog, list_path);
         return 2;
     }
-{
+    {
         int rowcap = MAX_INDEX_ROWS;
         rows = calloc((size_t)(rowcap), sizeof((*rows)));
-        if (rows == NULL) {
+        if (rows == NULL)         {
             fclose(lf);
             fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
             return 2;
@@ -666,39 +666,39 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     nrows = 0;
     seen = 0;
     lineno = 0;
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), lf)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), lf)) == 1)     {
         char * tok[8];
         struct tool_pkg_IndexRow * r;
         lineno++;
-        ntok = tool_pkg_index_row_parse(line, tok);
-        if (ntok == 0) {
+        ntok = ct_tool_pkg_index_row_parse(line, tok);
+        if (ntok == 0)         {
             continue;
         }
         seen++;
-        if (ntok != 3) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list row needs 3 fields: <dir> <git-url> <tag>") != 0) {
+        if (ntok != 3)         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list row needs 3 fields: <dir> <git-url> <tag>") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (nrows >= rows_cap) {
+        if (nrows >= rows_cap)         {
             int ncap;
             struct tool_pkg_IndexRow * grown;
             ncap = ((rows_cap > 0) ? rows_cap : MAX_INDEX_ROWS);
-            while (((ncap <= nrows) && (ncap < CAP_LIMIT))) {
+            while (((ncap <= nrows) && (ncap < CAP_LIMIT)))             {
                 ncap *= 2;
             }
-            if (ncap > CAP_LIMIT) {
+            if (ncap > CAP_LIMIT)             {
                 ncap = CAP_LIMIT;
             }
-            if (nrows >= CAP_LIMIT) {
-                if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list has more than 65536 rows") != 0) {
+            if (nrows >= CAP_LIMIT)             {
+                if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "package list has more than 65536 rows") != 0)                 {
                     goto refresh_oom;
                 }
                 break;
             }
             grown = (struct tool_pkg_IndexRow *)(realloc(rows, ((size_t)(ncap) * sizeof((*grown)))));
-            if (grown == NULL) {
+            if (grown == NULL)             {
                 goto refresh_oom;
             }
             memset((grown + rows_cap), 0, ((size_t)((ncap - rows_cap)) * sizeof((*grown))));
@@ -707,98 +707,98 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         }
         r = (&rows[nrows]);
         r->line = lineno;
-        if (tok[0][0] == '/') {
-            r->dir = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
+        if (tok[0][0] == '/')         {
+            r->dir = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
         }
-        else {
-            r->dir = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", list_dir, tok[0]);
+        else         {
+            r->dir = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", list_dir, tok[0]);
         }
-        if ((!r->dir)) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or package path over 65536 bytes") != 0) {
+        if ((!r->dir))         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or package path over 65536 bytes") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        r->url = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[1]);
-        if ((!r->url)) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or git-url over 65536 bytes") != 0) {
+        r->url = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[1]);
+        if ((!r->url))         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "out of memory or git-url over 65536 bytes") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (snprintf(r->tag, sizeof(r->tag), "%s", tok[2]) >= (int)(sizeof(r->tag))) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "tag is too long") != 0) {
+        if (snprintf(r->tag, sizeof(r->tag), "%s", tok[2]) >= (int)(sizeof(r->tag)))         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "list", "tag is too long") != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), r->dir, (&r->name), (&r->ver), (&deps)) != 0) {
-            tool_pkg_pkg_deps_free((&deps));
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0) {
+        if (ct_tool_pkg_pkgo_read_manifest((&tool_pkg_g_pkg), r->dir, (&r->name), (&r->ver), (&deps)) != 0)         {
+            ct_tool_pkg_pkg_deps_free((&deps));
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg' or it lacks 'name'/'version'", r->dir);
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        tool_pkg_pkg_deps_free((&deps));
-        if (tool_pkg_pkg_read_identity(r->dir, (&r->pub), (&nsroot)) != 0) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg'", r->dir);
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0) {
+        ct_tool_pkg_pkg_deps_free((&deps));
+        if (ct_tool_pkg_pkg_read_identity(r->dir, (&r->pub), (&nsroot)) != 0)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot read '%s/ct.pkg'", r->dir);
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (tool_pkg_pkg_identity_msg(r->dir, r->pub, r->name, nsroot, (&imsg), (&imsgcap)) != 0) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "identity", imsg) != 0) {
+        if (ct_tool_pkg_pkg_identity_msg(r->dir, r->pub, r->name, nsroot, (&imsg), (&imsgcap)) != 0)         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "identity", imsg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), r->dir, r->dig, sizeof(r->dig)) != 0) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot compute the tree digest of '%s'", r->dir);
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0) {
+        if (ct_tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), r->dir, r->dig, sizeof(r->dig)) != 0)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "cannot compute the tree digest of '%s'", r->dir);
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "package", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&rowbuf), (&rowbufcap), "%s %s %s %s %s %s", r->name, r->ver, r->pub, r->url, r->tag, r->dig) != 0) {
+        if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&rowbuf), (&rowbufcap), "%s %s %s %s %s %s", r->name, r->ver, r->pub, r->url, r->tag, r->dig) != 0)         {
             goto refresh_oom;
         }
-        ntok = tool_pkg_index_row_parse(rowbuf, tok);
-        if (tool_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0) {
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0) {
+        ntok = ct_tool_pkg_index_row_parse(rowbuf, tok);
+        if (ct_tool_pkg_index_row_check(tok, ntok, tok[0], (&kind), (&msg), (&msgcap)) != 0)         {
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, kind, msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
-        if (tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&key), (&keycap), "%s/%s %s", r->pub, r->name, r->ver) != 0) {
+        if (ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&key), (&keycap), "%s/%s %s", r->pub, r->name, r->ver) != 0)         {
             goto refresh_oom;
         }
         j = 0;
-        for (i = 0; i < nrows; i++) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&prev), (&prevcap), "%s/%s %s", rows[i].pub, rows[i].name, rows[i].ver);
-            if (strcmp(prev, key) == 0) {
+        for (i = 0; i < nrows; i++)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&prev), (&prevcap), "%s/%s %s", rows[i].pub, rows[i].name, rows[i].ver);
+            if (strcmp(prev, key) == 0)             {
                 j = 1;
                 break;
             }
         }
-        if (j) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
-            if (tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0) {
+        if (j)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), (&msg), (&msgcap), "index row '%s' appears more than once", key);
+            if (ct_tool_pkg_index_err_add((&errs), (&nerr), (&cerr), lineno, "duplicate", msg) != 0)             {
                 goto refresh_oom;
             }
             continue;
         }
         nrows++;
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(lf);
         free(errs);
         free(rows);
         fprintf(stderr, "%s: package list line is over 65536 bytes\n", prog);
         return 2;
     }
-    if (ferror(lf)) {
+    if (ferror(lf))     {
         fclose(lf);
         free(errs);
         free(rows);
@@ -808,8 +808,8 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     fclose(lf);
     lf = NULL;
     printf("index: %s\n", out_path);
-    if (nerr > 0) {
-        for (i = 0; i < nerr; i++) {
+    if (nerr > 0)     {
+        for (i = 0; i < nerr; i++)         {
             char * rec = (errs + ((size_t)(i) * (size_t)(INDEX_ERR_STRIDE)));
             int eline;
             memcpy((&eline), rec, sizeof(eline));
@@ -820,31 +820,31 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         free(rows);
         return 1;
     }
-    for (i = 1; i < nrows; i++) {
+    for (i = 1; i < nrows; i++)     {
         memcpy((&tmp), (&rows[i]), sizeof(tmp));
         j = (i - 1);
-        while (j >= 0) {
+        while (j >= 0)         {
             c = strcmp(tmp.name, rows[j].name);
-            if (c == 0) {
-                if (tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), tmp.ver, av) != 0) {
+            if (c == 0)             {
+                if (ct_tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), tmp.ver, av) != 0)                 {
                     av[0] = 0;
                     av[1] = 0;
                     av[2] = 0;
                 }
-                if (tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), rows[j].ver, bv) != 0) {
+                if (ct_tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), rows[j].ver, bv) != 0)                 {
                     bv[0] = 0;
                     bv[1] = 0;
                     bv[2] = 0;
                 }
-                c = tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), av, bv);
+                c = ct_tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), av, bv);
             }
-            if (c == 0) {
+            if (c == 0)             {
                 c = strcmp(tmp.pub, rows[j].pub);
             }
-            if (c == 0) {
+            if (c == 0)             {
                 c = strcmp(tmp.dir, rows[j].dir);
             }
-            if (c >= 0) {
+            if (c >= 0)             {
                 break;
             }
             memcpy((&rows[(j + 1)]), (&rows[j]), sizeof(tmp));
@@ -853,20 +853,20 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         memcpy((&rows[(j + 1)]), (&tmp), sizeof(tmp));
     }
     total = 1;
-    for (i = 0; i < nrows; i++) {
+    for (i = 0; i < nrows; i++)     {
         total += ((((((strlen(rows[i].name) + strlen(rows[i].ver)) + strlen(rows[i].pub)) + strlen(rows[i].url)) + strlen(rows[i].tag)) + strlen(rows[i].dig)) + 6);
     }
     buf = (char *)(malloc(total));
-    if (buf == NULL) {
+    if (buf == NULL)     {
         free(errs);
         free(rows);
         fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
         return 2;
     }
     off = 0;
-    for (i = 0; i < nrows; i++) {
+    for (i = 0; i < nrows; i++)     {
         w = snprintf((buf + off), (total - off), "%s %s %s %s %s %s\n", rows[i].name, rows[i].ver, rows[i].pub, rows[i].url, rows[i].tag, rows[i].dig);
-        if (((w < 0) || ((size_t)(w) >= (total - off)))) {
+        if (((w < 0) || ((size_t)(w) >= (total - off))))         {
             free(buf);
             free(errs);
             free(rows);
@@ -878,39 +878,39 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     buf[off] = 0;
     free(errs);
     free(rows);
-    if (check) {
-        if (stat(out_path, (&st)) != 0) {
+    if (check)     {
+        if (stat(out_path, (&st)) != 0)         {
             fprintf(stderr, "%s: index '%s' does not exist; run without --check\n", prog, out_path);
             free(buf);
             return 1;
         }
-        if ((!S_ISREG(st.st_mode))) {
+        if ((!S_ISREG(st.st_mode)))         {
             fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
             free(buf);
             return 2;
         }
         f = fopen(out_path, "rb");
-        if (f == NULL) {
+        if (f == NULL)         {
             fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
             free(buf);
             return 2;
         }
         n = (size_t)(st.st_size);
         old = (char *)(malloc((n + 1)));
-        if (old == NULL) {
+        if (old == NULL)         {
             fclose(f);
             free(buf);
             fprintf(stderr, "%s: out of memory while checking '%s'\n", prog, out_path);
             return 2;
         }
-        if (((n > 0) && (fread(old, 1, n, f) != n))) {
+        if (((n > 0) && (fread(old, 1, n, f) != n)))         {
             fclose(f);
             free(old);
             free(buf);
             fprintf(stderr, "%s: cannot read the package index '%s'\n", prog, out_path);
             return 2;
         }
-        if (ferror(f)) {
+        if (ferror(f))         {
             fclose(f);
             free(old);
             free(buf);
@@ -919,7 +919,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         }
         fclose(f);
         old[n] = 0;
-        if (((n == off) && ((off == 0) || (memcmp(old, buf, off) == 0)))) {
+        if (((n == off) && ((off == 0) || (memcmp(old, buf, off) == 0))))         {
             free(old);
             free(buf);
             printf("index refresh: OK (%d rows, up to date)\n", nrows);
@@ -927,11 +927,11 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         }
         m = ((off < n) ? off : n);
         diffline = 1;
-        for (i = 0; (size_t)(i) < m; i++) {
-            if (buf[i] != old[i]) {
+        for (i = 0; (size_t)(i) < m; i++)         {
+            if (buf[i] != old[i])             {
                 break;
             }
-            if (buf[i] == '\n') {
+            if (buf[i] == '\n')             {
                 diffline++;
             }
         }
@@ -941,37 +941,37 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         printf("index refresh: FAIL (index differs)\n");
         return 1;
     }
-    if (((stat(out_path, (&st)) == 0) && (!S_ISREG(st.st_mode)))) {
+    if (((stat(out_path, (&st)) == 0) && (!S_ISREG(st.st_mode))))     {
         fprintf(stderr, "%s: not a regular file: '%s'\n", prog, out_path);
         free(buf);
         return 2;
     }
-    tmpname = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s.tmp.%ld", out_path, (long)(getpid()));
-    if ((!tmpname)) {
+    tmpname = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s.tmp.%ld", out_path, (long)(getpid()));
+    if ((!tmpname))     {
         fprintf(stderr, "%s: cannot name the temporary index for '%s'\n", prog, out_path);
         free(buf);
         return 2;
     }
     f = fopen(tmpname, "wb");
-    if (f == NULL) {
+    if (f == NULL)     {
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
         free(buf);
         return 2;
     }
-    if (((off > 0) && (fwrite(buf, 1, off, f) != off))) {
+    if (((off > 0) && (fwrite(buf, 1, off, f) != off)))     {
         fclose(f);
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
         free(buf);
         return 2;
     }
-    if (((fflush(f) != 0) || (fclose(f) != 0))) {
+    if (((fflush(f) != 0) || (fclose(f) != 0)))     {
         remove(tmpname);
         fprintf(stderr, "%s: cannot write the temporary index '%s'\n", prog, tmpname);
         free(buf);
         return 2;
     }
-    if (rename(tmpname, out_path) != 0) {
+    if (rename(tmpname, out_path) != 0)     {
         remove(tmpname);
         fprintf(stderr, "%s: cannot replace the index '%s'\n", prog, out_path);
         free(buf);
@@ -982,7 +982,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
     return 0;
     refresh_oom:
         ;
-        if (lf != NULL) {
+        if (lf != NULL)         {
             fclose(lf);
         }
         free(errs);
@@ -991,7 +991,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         return 2;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:895 */
-int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
+int ct_tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
     FILE * f;
     char * line;
     int linecap;
@@ -1010,21 +1010,21 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
     (*nroots) = 0;
     (*nnotes) = 0;
     f = fopen("./ct.lock", "r");
-    if (f == NULL) {
-        if (locked) {
+    if (f == NULL)     {
+        if (locked)         {
             fprintf(stderr, "ctc: no './ct.lock'; --locked needs a lock\n");
             return 1;
         }
         return 0;
     }
     fmt = 1;
-    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0)))) {
+    if ((((fgets(head, sizeof(head), f) != NULL) && (strncmp(head, "# ct-lock 2", 11) == 0)) && (((head[11] == '\n') || (head[11] == '\r')) || (head[11] == 0))))     {
         fmt = 2;
     }
-    else {
+    else     {
         rewind(f);
     }
-    if (fmt == 1) {
+    if (fmt == 1)     {
         fprintf(stderr, "ctc: ct.lock is v1 (no '# ct-lock 2' header); run 'ct migrate'\n");
         fclose(f);
         return 1;
@@ -1032,7 +1032,7 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
     nrow = 0;
     rowcap = 0;
     lrows = NULL;
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[12];
         char * p;
         struct tool_pkg_LockParsedRow * row;
@@ -1041,43 +1041,43 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
         ntok = 0;
         p = line;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
-        while ((*p)) {
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((*p))         {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
-            if ((!(*p))) {
+            if ((!(*p)))             {
                 break;
             }
-            if (ntok < 12) {
+            if (ntok < 12)             {
                 tok[ntok] = p;
                 ntok++;
             }
-            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+            while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 (*p) = 0;
                 p++;
             }
         }
-        if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 4))) {
+        if ((((ntok == 0) || (tok[0][0] == '#')) || (ntok < 4)))         {
             continue;
         }
-        if (tool_pkg_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0) {
+        if (ct_tool_pkg_pkg_lockparsed_ensure((&lrows), (&rowcap), (nrow + 1)) != 0)         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         row = (&lrows[nrow]);
-        row->full = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
-{
+        row->full = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[0]);
+        {
             const char * ls = strrchr(tok[0], '/');
-            row->bare = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), (ls ? (ls + 1) : tok[0]));
-            if ((!row->bare)) {
+            row->bare = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), (ls ? (ls + 1) : tok[0]));
+            if ((!row->bare))             {
                 fprintf(stderr, "ctc: out of memory\n");
                 fclose(f);
                 return 1;
@@ -1085,99 +1085,99 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
         }
         snprintf(row->ver, 32, "%s", tok[1]);
         row->typ[0] = 0;
-        row->loc = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
-        row->nsr = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
+        row->loc = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
+        row->nsr = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
         row->dig[0] = 0;
-        if (ntok >= 7) {
+        if (ntok >= 7)         {
             snprintf(row->typ, 16, "%s", tok[2]);
-            row->loc = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[3]);
-            row->nsr = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[5]);
+            row->loc = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[3]);
+            row->nsr = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), tok[5]);
             snprintf(row->dig, 80, "%s", tok[6]);
         }
-        if ((((!row->full) || (!row->loc)) || (!row->nsr))) {
+        if ((((!row->full) || (!row->loc)) || (!row->nsr)))         {
             fprintf(stderr, "ctc: out of memory\n");
             fclose(f);
             return 1;
         }
         nrow++;
     }
-    if (fr < 0) {
+    if (fr < 0)     {
         fclose(f);
         fprintf(stderr, "ctc: ct.lock line is over 65536 bytes\n");
         return 1;
     }
     fclose(f);
-    if (nrow == 0) {
+    if (nrow == 0)     {
         fprintf(stderr, "ctc: ct.lock is empty\n");
         return 1;
     }
-    for (i = 0; i < nrow; i++) {
-        for (j = (i + 1); j < nrow; j++) {
-            if (strcmp(lrows[i].bare, lrows[j].bare) == 0) {
+    for (i = 0; i < nrow; i++)     {
+        for (j = (i + 1); j < nrow; j++)         {
+            if (strcmp(lrows[i].bare, lrows[j].bare) == 0)             {
                 fprintf(stderr, "ctc: package '%s' is required twice: %s and %s\n", lrows[i].bare, lrows[i].full, lrows[j].full);
                 return 1;
             }
         }
     }
-    for (i = 0; i < nrow; i++) {
-        if (lrows[i].typ[0] == 0) {
+    for (i = 0; i < nrow; i++)     {
+        if (lrows[i].typ[0] == 0)         {
             fprintf(stderr, "ctc: ct.lock row '%s' has no source type; run 'ct migrate'\n", lrows[i].full);
             return 1;
         }
-        if (strcmp(lrows[i].typ, "dir") == 0) {
-            if (((tool_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (tool_pkg_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0))) {
+        if (strcmp(lrows[i].typ, "dir") == 0)         {
+            if (((ct_tool_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) || (ct_tool_pkg_pkg_ptrrows_ensure(notes, notecap, ((*nnotes) + 1)) != 0)))             {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
-            if (strcmp(lrows[i].nsr, ".") == 0) {
-                (*roots)[(*nroots)] = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), lrows[i].loc);
+            if (strcmp(lrows[i].nsr, ".") == 0)             {
+                (*roots)[(*nroots)] = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), lrows[i].loc);
             }
-            else {
-                (*roots)[(*nroots)] = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", lrows[i].loc, lrows[i].nsr);
+            else             {
+                (*roots)[(*nroots)] = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", lrows[i].loc, lrows[i].nsr);
             }
-            (*notes)[(*nnotes)] = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "'%s' resolves to the local directory (dev override): %s", lrows[i].full, lrows[i].loc);
-            if (((!(*roots)[(*nroots)]) || (!(*notes)[(*nnotes)]))) {
+            (*notes)[(*nnotes)] = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "'%s' resolves to the local directory (dev override): %s", lrows[i].full, lrows[i].loc);
+            if (((!(*roots)[(*nroots)]) || (!(*notes)[(*nnotes)])))             {
                 fprintf(stderr, "ctc: out of memory\n");
                 return 1;
             }
             (*nnotes)++;
             (*nroots)++;
         }
-        else {
-            if (strcmp(lrows[i].typ, "git") == 0) {
+        else         {
+            if (strcmp(lrows[i].typ, "git") == 0)             {
                 char * sdir;
                 char sdig[80];
-                sdir = tool_pkg_pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
-                if ((!sdir)) {
+                sdir = ct_tool_pkg_pkg_store_pkgdir(lrows[i].full, lrows[i].ver);
+                if ((!sdir))                 {
                     return 1;
                 }
-                if (((stat(sdir, (&st)) != 0) || (!S_ISDIR(st.st_mode)))) {
+                if (((stat(sdir, (&st)) != 0) || (!S_ISDIR(st.st_mode))))                 {
                     fprintf(stderr, "ctc: '%s' is not installed at '%s'\n", lrows[i].full, sdir);
                     return 1;
                 }
-                if (locked) {
-                    if (((tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), sdir, sdig, sizeof(sdig)) != 0) || (strcmp(sdig, lrows[i].dig) != 0))) {
+                if (locked)                 {
+                    if (((ct_tool_pkg_pkgo_dir_digest((&tool_pkg_g_pkg), sdir, sdig, sizeof(sdig)) != 0) || (strcmp(sdig, lrows[i].dig) != 0)))                     {
                         fprintf(stderr, "ctc: '%s' does not match ct.lock\n", lrows[i].full);
                         return 1;
                     }
                 }
-                if (tool_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0) {
+                if (ct_tool_pkg_pkg_ptrrows_ensure(roots, rootcap, ((*nroots) + 1)) != 0)                 {
                     fprintf(stderr, "ctc: out of memory\n");
                     return 1;
                 }
-                if (strcmp(lrows[i].nsr, ".") == 0) {
-                    (*roots)[(*nroots)] = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), sdir);
+                if (strcmp(lrows[i].nsr, ".") == 0)                 {
+                    (*roots)[(*nroots)] = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), sdir);
                 }
-                else {
-                    (*roots)[(*nroots)] = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", sdir, lrows[i].nsr);
+                else                 {
+                    (*roots)[(*nroots)] = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", sdir, lrows[i].nsr);
                 }
-                if ((!(*roots)[(*nroots)])) {
+                if ((!(*roots)[(*nroots)]))                 {
                     fprintf(stderr, "ctc: out of memory\n");
                     return 1;
                 }
                 (*nroots)++;
             }
-            else {
+            else             {
                 fprintf(stderr, "ctc: ct.lock row '%s' has an unknown source type '%s'\n", lrows[i].full, lrows[i].typ);
                 return 1;
             }
@@ -1187,124 +1187,124 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1084 */
-int tool_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     tool_pkg_g_pkg.prog = prog;
     tool_pkg_g_pkg.version = version;
     tool_pkg_g_pkg.index = 0;
     tool_pkg_g_pkg.have_index = 0;
-    rc = tool_pkg_pkgo_get_main((&tool_pkg_g_pkg), argc, argv);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    rc = ct_tool_pkg_pkgo_get_main((&tool_pkg_g_pkg), argc, argv);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1101 */
-int tool_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     tool_pkg_g_pkg.prog = prog;
     tool_pkg_g_pkg.version = version;
-    rc = tool_pkg_pkgo_install_main((&tool_pkg_g_pkg), argc, argv);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    rc = ct_tool_pkg_pkgo_install_main((&tool_pkg_g_pkg), argc, argv);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1113 */
-int tool_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     tool_pkg_g_pkg.prog = prog;
     tool_pkg_g_pkg.version = version;
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s update\n", prog);
             printf("  verify the store and every ct.pkg dependency against ct.lock;\n");
             printf("  reject a legacy 'std/std' pin (no automatic migration)\n");
             return 0;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
             return 0;
         }
-        if (argv[ai][0] == '-') {
+        if (argv[ai][0] == '-')         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
             return 1;
         }
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = tool_pkg_pkg_update(prog);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    ai = ct_tool_pkg_pkg_update(prog);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1143 */
-int tool_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     int strict = 0;
     tool_pkg_g_pkg.prog = prog;
     tool_pkg_g_pkg.version = version;
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s verify [--strict]\n", prog);
             printf("  check the store against ct.lock (offline); a legacy 'std/std' pin only warns\n");
             printf("  --strict  reject dir rows\n");
             return 0;
         }
-        if (strcmp(argv[ai], "--strict") == 0) {
+        if (strcmp(argv[ai], "--strict") == 0)         {
             strict = 1;
             continue;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
             return 0;
         }
-        if (argv[ai][0] == '-') {
+        if (argv[ai][0] == '-')         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
             return 1;
         }
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    if (((!strict) && tool_pkg_manifest_strict_default())) {
+    if (((!strict) && ct_tool_pkg_manifest_strict_default()))     {
         strict = 1;
     }
-    ai = tool_pkg_pkg_verify(prog, strict);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    ai = ct_tool_pkg_pkg_verify(prog, strict);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1178 */
-int tool_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     tool_pkg_g_pkg.prog = prog;
     tool_pkg_g_pkg.version = version;
-    for (ai = 0; ai < argc; ai++) {
-        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0))) {
+    for (ai = 0; ai < argc; ai++)     {
+        if (((strcmp(argv[ai], "-h") == 0) || (strcmp(argv[ai], "--help") == 0)))         {
             printf("usage: %s migrate\n", prog);
             printf("  move vendor/ packages into the shared store and rewrite ct.lock as v2\n");
             return 0;
         }
-        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0))) {
+        if (((strcmp(argv[ai], "-v") == 0) || (strcmp(argv[ai], "--version") == 0)))         {
             printf("%s v%s\n", prog, version);
             return 0;
         }
-        if (argv[ai][0] == '-') {
+        if (argv[ai][0] == '-')         {
             fprintf(stderr, "ctc: unknown option '%s'\n", argv[ai]);
             return 1;
         }
         fprintf(stderr, "ctc: unexpected argument '%s'\n", argv[ai]);
         return 1;
     }
-    ai = tool_pkg_pkg_migrate(prog);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    ai = ct_tool_pkg_pkg_migrate(prog);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1207 */
-int tool_pkg_ct_index_verify(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
-    rc = pkg_index_verify(argc, argv, prog, version);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    rc = ct_pkg_index_verify(argc, argv, prog, version);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
 /* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1219 */
-int tool_pkg_ct_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
+int ct_tool_pkg_ct_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
-    rc = tool_pkg_pkg_index_refresh(argc, argv, prog, version);
-    tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
+    rc = ct_tool_pkg_pkg_index_refresh(argc, argv, prog, version);
+    ct_tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }

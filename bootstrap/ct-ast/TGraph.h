@@ -265,11 +265,11 @@ struct backend_tir_ct_layers {
     int s_u16str;
     int s_u16string;
 };
-void backend_tir_tgraph_reset(struct backend_tir_TGraph *);
-void backend_tir_tgraph_free(struct backend_tir_TGraph *);
-int backend_tir_tgraph_node(struct backend_tir_TGraph *, int, int);
-int backend_tir_tgraph_edge(struct backend_tir_TGraph *, int, int, int, const char *, int);
-int backend_tir_tgraph_has_cycle(struct backend_tir_TGraph *, int);
-int backend_tir_tgraph_builtin_live(struct frontend_module_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
+void ct_backend_tir_tgraph_reset(struct backend_tir_TGraph *);
+void ct_backend_tir_tgraph_free(struct backend_tir_TGraph *);
+int ct_backend_tir_tgraph_node(struct backend_tir_TGraph *, int, int);
+int ct_backend_tir_tgraph_edge(struct backend_tir_TGraph *, int, int, int, const char *, int);
+int ct_backend_tir_tgraph_has_cycle(struct backend_tir_TGraph *, int);
+int ct_backend_tir_tgraph_builtin_live(struct frontend_module_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
 
 #endif

@@ -236,9 +236,9 @@ struct tool_driver_Driver;
 struct backend_lir_LowerStmt {
     int unused;
 };
-int backend_lir_lw_block_stmt(struct backend_lir_LowerSession *, int, int, int);
-int backend_lir_lw_block_new(struct backend_lir_LowerSession *, int, int, int, int *);
-int backend_lir_lw_block_finish(struct backend_lir_LowerSession *, int, int, int);
-int backend_lir_lw_match_arm_block(struct backend_lir_LowerSession *, int, int, int, int, int, int);
+int ct_backend_lir_lw_block_stmt(struct backend_lir_LowerSession *, int, int, int);
+int ct_backend_lir_lw_block_new(struct backend_lir_LowerSession *, int, int, int, int *);
+int ct_backend_lir_lw_block_finish(struct backend_lir_LowerSession *, int, int, int);
+int ct_backend_lir_lw_match_arm_block(struct backend_lir_LowerSession *, int, int, int, int, int, int);
 
 #endif

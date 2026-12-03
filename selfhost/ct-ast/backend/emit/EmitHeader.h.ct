@@ -126,10 +126,18 @@ impl EmitHeader for Emitter {
 
         /* a generic template is never a C symbol of its own (Phase 26) */
         if (frontend::sym::sym_fn_at(self->sym, i)->ntparams > 0) return 0;
+        /* SH-131: every non-pub generated function is TU-local. `main` is the
+           executable entry point and an `extern` declaration names a foreign
+           symbol, so both keep external linkage. */
         if (frontend::sym::sym_fn_at(self->sym, i)->is_static
-            || (self->abi_mode && *self->abi_mode && !frontend::sym::sym_fn_at(self->sym, i)->is_pub))
-            fputs("static ", self->out);
-        fprintf(self->out, "%s %s(", frontend::sym::sym_fn_at(self->sym, i)->ret, frontend::sym::sym_fn_at(self->sym, i)->cname);
+            || (!frontend::sym::sym_fn_at(self->sym, i)->is_pub
+                && !frontend::sym::sym_fn_at(self->sym, i)->is_extern
+                && strcmp(frontend::sym::sym_fn_at(self->sym, i)->cname, "main") != 0))
+            fputs("static __attribute__((unused)) ", self->out);
+        fprintf(self->out, "%s %s(", frontend::sym::sym_fn_at(self->sym, i)->ret,
+                frontend::sym::sym_fn_at(self->sym, i)->is_extern
+                    ? frontend::sym::sym_fn_at(self->sym, i)->cname
+                    : ct_export_name(frontend::sym::sym_fn_at(self->sym, i)->cname));
         if (frontend::sym::sym_fn_at(self->sym, i)->nparams == 0) {
             fputs("void", self->out);
         } else {
@@ -170,25 +178,27 @@ impl EmitHeader for Emitter {
                 if (si < 0 || si >= self->sym->nstructs) continue;
                 tname = backend::lir::lmod_plan_row_text(r);
                 if (backend::lir::lmod_plan_row_aux(r))
-                    fprintf(self->out, "const struct %s_vtbl %s_%s_vtable;\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "const struct %s_vtbl %s;\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
                 else
-                    fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused));\n",
-                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
+                    fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused));\n",
+                            tname, ct_export_join(frontend::sym::sym_adt_struct_at(self->sym, si)->name,
+                                                  tname, "_vtable"));
             } else if (kind == LPS_DROPPROTO) {
                 if (si < 0 || si >= self->sym->nstructs) continue;
                 if (backend::lir::lmod_plan_row_aux(r) == 2)
-                    fprintf(self->out, "void %s_Drop_drop(void *self);\n",
+                    fprintf(self->out, "void ct_%s_Drop_drop(void *self);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                 else if (backend::lir::lmod_plan_row_aux(r) == 3)
-                    fprintf(self->out, "extern void %s_Drop_drop(void *self);\n",
+                    fprintf(self->out, "extern void ct_%s_Drop_drop(void *self);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                 else
-                    fprintf(self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self);\n",
+                    fprintf(self->out, "static void __attribute__((unused)) ct_%s_Drop_drop(void *self);\n",
                             frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             } else if (kind == LPS_HANDBAK) {
                 if (si < 0 || si >= self->sym->nstructs) continue;
-                fprintf(self->out, "static void __attribute__((unused)) %s_Handback_handback(void *self);\n",
+                fprintf(self->out, "static void __attribute__((unused)) ct_%s_Handback_handback(void *self);\n",
                         frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             }
         }
@@ -487,7 +497,7 @@ impl EmitHeader for Emitter {
             fputs("\",\"method\":\"", f);
             self->emit_json_str(f, r->t3);
             fputs("\",\"symbol\":\"", f);
-            fprintf(f, "%s_%s_%s", r->t1, r->t2, r->t3);
+            fprintf(f, "ct_%s_%s_%s", r->t1, r->t2, r->t3);
             fputs("\",\"ret\":\"", f);
             self->emit_json_str(f, r->t4);
             fprintf(f, "\",\"params\":%d,\"file\":\"", r->a);
@@ -691,7 +701,7 @@ impl EmitHeader for Emitter {
         if (ns > 0) fputs("\n", f);
         for (i = 0; i < n; i++) {
             fr = backend::lir::lmod_spell_row(order[i]);
-            fprintf(f, "%s %s(", fr->t2, fr->t1);
+            fprintf(f, "%s %s(", fr->t2, ct_export_name(fr->t1));
             if (fr->a == 0) fputs("void", f);
             for (j = 0; j < fr->a; j++) {
                 struct LSpellRow *pr = abi_param_row(order[i], j);

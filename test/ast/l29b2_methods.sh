@@ -55,8 +55,8 @@ fi
 c="$tmp/p.c"
 if [ -f "$c" ]; then
     # the inherent definitions carry the ADT tag, no vtable
-    if has "$c" "Cell_get(struct Cell *self, int i)" \
-       && has "$c" "Cell_set(struct Cell *self, int i, struct Slot v)" \
+    if has "$c" "ct_Cell_get(struct Cell *self, int i)" \
+       && has "$c" "ct_Cell_set(struct Cell *self, int i, struct Slot v)" \
        && has "$c" "Cell_value(struct Cell *self)" \
        && has "$c" "Cell_rebuilt(struct Cell *self)"; then
         ok
@@ -84,19 +84,19 @@ if [ -f "$c" ]; then
     fi
 
     # E-l29b2-3: subscript -> field -> field; call result -> field -> field
-    if has "$c" "Cell_get(&c, 0).at.x" && has "$c" "make_slot(5).at.x"; then
+    if has "$c" "ct_Cell_get(&c, 0).at.x" && has "$c" "ct_make_slot(5).at.x"; then
         ok
     else
         bad "a multi-level field chain rooted at a subscript / call result is missing"
     fi
     # the subscript call is never turned into C pointer arithmetic
-    if no "$c" "Cell_get(&c, 0)[" && no "$c" "(&c)[" && no "$c" "Cell_get(&c, 0)->"; then
+    if no "$c" "ct_Cell_get(&c, 0)[" && no "$c" "(&c)[" && no "$c" "ct_Cell_get(&c, 0)->"; then
         ok
     else
         bad "a custom subscript was lowered to C pointer arithmetic"
     fi
     # method on a temporary: one hoisted receiver, addressed in place
-    if has "$c" "Slot_twice(&__ct_tmp" && has "$c" "Cell_get(&c, index())"; then
+    if has "$c" "ct_Slot_twice(&__ct_tmp" && has "$c" "ct_Cell_get(&c, ct_index())"; then
         ok
     else
         bad "a method call on a subscript result was not materialised once"
@@ -107,7 +107,7 @@ if [ -f "$c" ]; then
         bad "the index expression was evaluated $(grep -c 'index()' "$c") times, expected 1"
     fi
     # write form: the statement lowers to set(key, value)
-    if has "$c" "Cell_set(&c, 0, n);"; then
+    if has "$c" "ct_Cell_set(&c, 0, n);"; then
         ok
     else
         bad "the custom-subscript write form did not lower to set(k, v)"

@@ -20,8 +20,8 @@ fi
 if [ -f "$tmp/lib.c" ]; then
     n=$(grep -c '__attribute__((visibility("default")))' "$tmp/lib.c")
     [ "$n" -eq 3 ] || { echo "FAIL r4: visibility count $n, expected 3" >&2; fail=1; }
-    grep -q '^static int helper(int);$' "$tmp/lib.c" || { echo "FAIL r4: helper prototype not static" >&2; fail=1; }
-    grep -q '^static int helper(int x) {' "$tmp/lib.c" || { echo "FAIL r4: helper definition not static" >&2; fail=1; }
+    grep -q '^static .*int ct_helper(int);$' "$tmp/lib.c" || { echo "FAIL r4: helper prototype not static" >&2; fail=1; }
+    grep -q '^static .*int ct_helper(int x) {' "$tmp/lib.c" || { echo "FAIL r4: helper definition not static" >&2; fail=1; }
 fi
 grep -Fq -- '-fvisibility=hidden' "$tmp/out" || { echo "FAIL r4: cc line lacks -fvisibility=hidden" >&2; fail=1; }
 if [ "$fail" -eq 0 ]; then echo "p39_r4: OK"; fi

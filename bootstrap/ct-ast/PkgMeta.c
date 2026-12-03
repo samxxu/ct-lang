@@ -228,44 +228,44 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_pkg_pkg_read_meta(const char *, const char * *, const char * *, const char * *);
-int tool_pkg_pkg_read_identity(const char *, const char * *, char * *);
-int tool_pkg_pkg_identity_msg(const char *, const char *, const char *, const char *, char * *, int *);
-int tool_pkg_pkg_version_component_ok(const char *);
-int tool_pkg_pkg_check_requires(const char *, const char *);
-int tool_pkg_pkg_deps_ensure(struct tool_pkg_DepList *, int);
-void tool_pkg_pkg_deps_free(struct tool_pkg_DepList *);
-int tool_pkg_pkg_url_msg(const char *, char * *, int *);
-int tool_pkg_pkg_url_validate(const char *);
-int tool_pkg_index_row_parse(char *, char *[8]);
-int tool_pkg_index_row_check(char *[8], int, const char *, const char * *, char * *, int *);
-int tool_pkg_index_legacy_msg(char * *, int *, const char *, const char *);
-int tool_pkg_pkg_index_lookup(const char *, const char *, char * *, int *, char *, size_t, char *, size_t, char *, size_t);
-int tool_pkg_sha_hex_ok(const char *);
-int tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg *, const char *, const char * *, const char * *, struct tool_pkg_DepList *);
-int tool_pkg_pkgo_version_parse(struct tool_pkg_Pkg *, const char *, int[3]);
-int tool_pkg_pkgo_version_cmp(struct tool_pkg_Pkg *, const int[3], const int[3]);
-int tool_pkg_pkgo_range_match(struct tool_pkg_Pkg *, const char *, const char *);
-int tool_pkg_pkgo_split_spec(struct tool_pkg_Pkg *, const char *, char * *, char * *);
-int tool_pkg_pkgo_is_git_ref(struct tool_pkg_Pkg *, const char *);
-int tool_pkg_pkgo_git_url(struct tool_pkg_Pkg *, const char *, char * *, int *);
-int tool_pkg_pkgo_git_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
-int tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_tool_pkg_pkg_read_meta(const char *, const char * *, const char * *, const char * *);
+int ct_tool_pkg_pkg_read_identity(const char *, const char * *, char * *);
+int ct_tool_pkg_pkg_identity_msg(const char *, const char *, const char *, const char *, char * *, int *);
+int ct_tool_pkg_pkg_version_component_ok(const char *);
+int ct_tool_pkg_pkg_check_requires(const char *, const char *);
+int ct_tool_pkg_pkg_deps_ensure(struct tool_pkg_DepList *, int);
+void ct_tool_pkg_pkg_deps_free(struct tool_pkg_DepList *);
+int ct_tool_pkg_pkg_url_msg(const char *, char * *, int *);
+int ct_tool_pkg_pkg_url_validate(const char *);
+int ct_tool_pkg_index_row_parse(char *, char *[8]);
+int ct_tool_pkg_index_row_check(char *[8], int, const char *, const char * *, char * *, int *);
+int ct_tool_pkg_index_legacy_msg(char * *, int *, const char *, const char *);
+int ct_tool_pkg_pkg_index_lookup(const char *, const char *, char * *, int *, char *, size_t, char *, size_t, char *, size_t);
+int ct_tool_pkg_sha_hex_ok(const char *);
+int ct_tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg *, const char *, const char * *, const char * *, struct tool_pkg_DepList *);
+int ct_tool_pkg_pkgo_version_parse(struct tool_pkg_Pkg *, const char *, int[3]);
+int ct_tool_pkg_pkgo_version_cmp(struct tool_pkg_Pkg *, const int[3], const int[3]);
+int ct_tool_pkg_pkgo_range_match(struct tool_pkg_Pkg *, const char *, const char *);
+int ct_tool_pkg_pkgo_split_spec(struct tool_pkg_Pkg *, const char *, char * *, char * *);
+int ct_tool_pkg_pkgo_is_git_ref(struct tool_pkg_Pkg *, const char *);
+int ct_tool_pkg_pkgo_git_url(struct tool_pkg_Pkg *, const char *, char * *, int *);
+int ct_tool_pkg_pkgo_git_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
+int ct_tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg *, const char *, char *, size_t);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:78 */
-int tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req) {
+int ct_tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char * * ldflags, const char * * req) {
     char * path;
     char * line;
     int linecap;
@@ -276,16 +276,16 @@ int tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char *
     (*req) = "";
     line = 0;
     linecap = 0;
-    path = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/ct.pkg", dir);
-    if ((!path)) {
+    path = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/ct.pkg", dir);
+    if ((!path))     {
         return (-1);
     }
     f = fopen(path, "r");
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
     ok = 1;
-    while (tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f) == 1) {
+    while (ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f) == 1)     {
         char * ls;
         char * le;
         char * eq;
@@ -296,58 +296,58 @@ int tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char *
         size_t vl;
         size_t ll;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
         ls = line;
-        while ((((*ls) == ' ') || ((*ls) == '\t'))) {
+        while ((((*ls) == ' ') || ((*ls) == '\t')))         {
             ls++;
         }
-        if ((((*ls) == 0) || ((*ls) == '#'))) {
+        if ((((*ls) == 0) || ((*ls) == '#')))         {
             continue;
         }
         le = (ls + strlen(ls));
         eq = ls;
-        while (((eq < le) && ((*eq) != '='))) {
+        while (((eq < le) && ((*eq) != '=')))         {
             eq++;
         }
-        if (eq == le) {
+        if (eq == le)         {
             continue;
         }
         k = eq;
-        while (((k > ls) && ((k[(-1)] == ' ') || (k[(-1)] == '\t')))) {
+        while (((k > ls) && ((k[(-1)] == ' ') || (k[(-1)] == '\t'))))         {
             k = (k - 1);
         }
         v = (eq + 1);
-        while ((((*v) == ' ') || ((*v) == '\t'))) {
+        while ((((*v) == ' ') || ((*v) == '\t')))         {
             v++;
         }
         ve = (v + strlen(v));
-        while (((ve > v) && ((ve[(-1)] == ' ') || (ve[(-1)] == '\t')))) {
+        while (((ve > v) && ((ve[(-1)] == ' ') || (ve[(-1)] == '\t'))))         {
             ve = (ve - 1);
         }
         kl = (size_t)((k - ls));
         vl = (size_t)((ve - v));
-        if (((kl == 6) && (strncmp(ls, "cflags", 6) == 0))) {
-            (*cflags) = tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
-            if ((!(*cflags))) {
+        if (((kl == 6) && (strncmp(ls, "cflags", 6) == 0)))         {
+            (*cflags) = ct_tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
+            if ((!(*cflags)))             {
                 ok = 0;
                 break;
             }
         }
-        else {
-            if (((kl == 7) && (strncmp(ls, "ldflags", 7) == 0))) {
-                (*ldflags) = tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
-                if ((!(*ldflags))) {
+        else         {
+            if (((kl == 7) && (strncmp(ls, "ldflags", 7) == 0)))             {
+                (*ldflags) = ct_tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
+                if ((!(*ldflags)))                 {
                     ok = 0;
                     break;
                 }
             }
-            else {
-                if (((kl == 8) && (strncmp(ls, "requires", 8) == 0))) {
-                    (*req) = tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
-                    if ((!(*req))) {
+            else             {
+                if (((kl == 8) && (strncmp(ls, "requires", 8) == 0)))                 {
+                    (*req) = ct_tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
+                    if ((!(*req)))                     {
                         ok = 0;
                         break;
                     }
@@ -359,7 +359,7 @@ int tool_pkg_pkg_read_meta(const char * dir, const char * * cflags, const char *
     return (ok ? 0 : (-1));
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:134 */
-int tool_pkg_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot) {
+int ct_tool_pkg_pkg_read_identity(const char * dir, const char * * publisher, char * * nsroot) {
     char * path;
     char * line;
     int linecap;
@@ -368,15 +368,15 @@ int tool_pkg_pkg_read_identity(const char * dir, const char * * publisher, char 
     (*nsroot) = 0;
     line = 0;
     linecap = 0;
-    path = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/ct.pkg", dir);
-    if ((!path)) {
+    path = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/ct.pkg", dir);
+    if ((!path))     {
         return (-1);
     }
     f = fopen(path, "r");
-    if ((!f)) {
+    if ((!f))     {
         return (-1);
     }
-    while (tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f) == 1) {
+    while (ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f) == 1)     {
         char * ls;
         char * eq;
         char * v;
@@ -384,40 +384,40 @@ int tool_pkg_pkg_read_identity(const char * dir, const char * * publisher, char 
         size_t kl;
         size_t vl;
         ls = line;
-        while ((((*ls) == ' ') || ((*ls) == '\t'))) {
+        while ((((*ls) == ' ') || ((*ls) == '\t')))         {
             ls++;
         }
-        if ((((((*ls) == 0) || ((*ls) == '#')) || ((*ls) == '\n')) || ((*ls) == '\r'))) {
+        if ((((((*ls) == 0) || ((*ls) == '#')) || ((*ls) == '\n')) || ((*ls) == '\r')))         {
             continue;
         }
         eq = strchr(ls, '=');
-        if ((!eq)) {
+        if ((!eq))         {
             continue;
         }
         v = (eq + 1);
-        while ((((*v) == ' ') || ((*v) == '\t'))) {
+        while ((((*v) == ' ') || ((*v) == '\t')))         {
             v++;
         }
         ve = (v + strlen(v));
-        while (((ve > v) && ((((ve[(-1)] == ' ') || (ve[(-1)] == '\t')) || (ve[(-1)] == '\n')) || (ve[(-1)] == '\r')))) {
+        while (((ve > v) && ((((ve[(-1)] == ' ') || (ve[(-1)] == '\t')) || (ve[(-1)] == '\n')) || (ve[(-1)] == '\r'))))         {
             ve--;
         }
         vl = (size_t)((ve - v));
-        while (((eq > ls) && ((eq[(-1)] == ' ') || (eq[(-1)] == '\t')))) {
+        while (((eq > ls) && ((eq[(-1)] == ' ') || (eq[(-1)] == '\t'))))         {
             eq--;
         }
         kl = (size_t)((eq - ls));
-        if (((kl == 9) && (strncmp(ls, "publisher", 9) == 0))) {
-            (*publisher) = tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
-            if ((!(*publisher))) {
+        if (((kl == 9) && (strncmp(ls, "publisher", 9) == 0)))         {
+            (*publisher) = ct_tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
+            if ((!(*publisher)))             {
                 fclose(f);
                 return (-1);
             }
         }
-        else {
-            if (((kl == 7) && (strncmp(ls, "ns-root", 7) == 0))) {
-                (*nsroot) = tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
-                if ((!(*nsroot))) {
+        else         {
+            if (((kl == 7) && (strncmp(ls, "ns-root", 7) == 0)))             {
+                (*nsroot) = ct_tool_pkg_pkgo_text_dupn((&tool_pkg_g_pkg), v, vl);
+                if ((!(*nsroot)))                 {
                     fclose(f);
                     return (-1);
                 }
@@ -425,57 +425,57 @@ int tool_pkg_pkg_read_identity(const char * dir, const char * * publisher, char 
         }
     }
     fclose(f);
-    if ((!(*nsroot))) {
-        (*nsroot) = tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
+    if ((!(*nsroot)))     {
+        (*nsroot) = ct_tool_pkg_pkgo_text_dup((&tool_pkg_g_pkg), "");
     }
     return ((*nsroot) ? 0 : (-1));
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:178 */
-int tool_pkg_pkg_identity_msg(const char * src, const char * publisher, const char * name, const char * nsroot, char * * msg, int * msgcap) {
+int ct_tool_pkg_pkg_identity_msg(const char * src, const char * publisher, const char * name, const char * nsroot, char * * msg, int * msgcap) {
     char * nspath;
     struct stat st;
-    if ((!publisher[0])) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'publisher'", src);
+    if ((!publisher[0]))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'publisher'", src);
         return (-1);
     }
-    if (strcmp(publisher, "local") == 0) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'publisher' (local is a placeholder)", src);
+    if (strcmp(publisher, "local") == 0)     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'publisher' (local is a placeholder)", src);
         return (-1);
     }
-    if ((((strchr(publisher, '/') || strstr(publisher, "..")) || strchr(name, '/')) || strstr(name, ".."))) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "invalid package identity '%s/%s'", publisher, name);
+    if ((((strchr(publisher, '/') || strstr(publisher, "..")) || strchr(name, '/')) || strstr(name, "..")))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "invalid package identity '%s/%s'", publisher, name);
         return (-1);
     }
-    if ((!nsroot[0])) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'ns-root'", src);
+    if ((!nsroot[0]))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "'%s/ct.pkg' is missing 'ns-root'", src);
         return (-1);
     }
-    if (((nsroot[0] == '/') || (strstr(nsroot, "..") != NULL))) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root '%s' must be a relative path without '..'", nsroot);
+    if (((nsroot[0] == '/') || (strstr(nsroot, "..") != NULL)))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root '%s' must be a relative path without '..'", nsroot);
         return (-1);
     }
-    nspath = tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", src, nsroot);
-    if ((!nspath)) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root path is too long under '%s'", src);
+    nspath = ct_tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/%s", src, nsroot);
+    if ((!nspath))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root path is too long under '%s'", src);
         return (-1);
     }
-    if (((stat(nspath, (&st)) != 0) || (!S_ISDIR(st.st_mode)))) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root '%s' of '%s/%s' is not a directory", nspath, publisher, name);
+    if (((stat(nspath, (&st)) != 0) || (!S_ISDIR(st.st_mode))))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "ns-root '%s' of '%s/%s' is not a directory", nspath, publisher, name);
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:217 */
-int tool_pkg_pkg_version_component_ok(const char * v) {
+int ct_tool_pkg_pkg_version_component_ok(const char * v) {
     const char * p;
-    if (((!v) || (!v[0]))) {
+    if (((!v) || (!v[0])))     {
         return 0;
     }
-    if (((strcmp(v, ".") == 0) || (strcmp(v, "..") == 0))) {
+    if (((strcmp(v, ".") == 0) || (strcmp(v, "..") == 0)))     {
         return 0;
     }
-    for (p = v; (*p); p++) {
-        if ((((((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '.')) || ((*p) == '_')) || ((*p) == '+')) || ((*p) == '-'))) {
+    for (p = v; (*p); p++)     {
+        if ((((((((((*p) >= 'A') && ((*p) <= 'Z')) || (((*p) >= 'a') && ((*p) <= 'z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '.')) || ((*p) == '_')) || ((*p) == '+')) || ((*p) == '-')))         {
             continue;
         }
         return 0;
@@ -483,53 +483,53 @@ int tool_pkg_pkg_version_component_ok(const char * v) {
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:232 */
-int tool_pkg_pkg_check_requires(const char * pkg, const char * req) {
+int ct_tool_pkg_pkg_check_requires(const char * pkg, const char * req) {
     const char * p;
     size_t n;
     p = req;
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
-    if ((*p) == 0) {
+    if ((*p) == 0)     {
         return 0;
     }
-    if ((!((strncmp(p, "ct", 2) == 0) && (((((((((p[2] == 0) || (p[2] == ' ')) || (p[2] == '\t')) || (p[2] == '>')) || (p[2] == '<')) || (p[2] == '=')) || (p[2] == '^')) || (p[2] == '~')) || (p[2] == '*'))))) {
+    if ((!((strncmp(p, "ct", 2) == 0) && (((((((((p[2] == 0) || (p[2] == ' ')) || (p[2] == '\t')) || (p[2] == '>')) || (p[2] == '<')) || (p[2] == '=')) || (p[2] == '^')) || (p[2] == '~')) || (p[2] == '*')))))     {
         fprintf(stderr, "ctc: package '%s' has an unsupported requires '%s';"" use dep = pkg@range for package dependencies\n", pkg, req);
         return 0;
     }
     p = (p + 2);
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
     n = strlen(p);
-    if (n == 0) {
+    if (n == 0)     {
         return 0;
     }
-    if ((!tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), p, tool_pkg_g_pkg.version))) {
+    if ((!ct_tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), p, tool_pkg_g_pkg.version)))     {
         fprintf(stderr, "ctc: package '%s' requires '%s', but this is v%s\n", pkg, req, tool_pkg_g_pkg.version);
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:263 */
-int tool_pkg_pkg_deps_ensure(struct tool_pkg_DepList * deps, int need) {
+int ct_tool_pkg_pkg_deps_ensure(struct tool_pkg_DepList * deps, int need) {
     int c;
     char * * grown;
-    if (need <= deps->cap) {
+    if (need <= deps->cap)     {
         return 0;
     }
     c = ((deps->cap > 0) ? deps->cap : MAX_PKG_DEPS);
-    while (((c < need) && (c < CAP_LIMIT))) {
+    while (((c < need) && (c < CAP_LIMIT)))     {
         c *= 2;
     }
-    if (c > CAP_LIMIT) {
+    if (c > CAP_LIMIT)     {
         c = CAP_LIMIT;
     }
-    if (need > c) {
+    if (need > c)     {
         return (-1);
     }
     grown = (char * *)(realloc(deps->spec, ((size_t)(c) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     deps->spec = grown;
@@ -537,9 +537,9 @@ int tool_pkg_pkg_deps_ensure(struct tool_pkg_DepList * deps, int need) {
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:279 */
-void tool_pkg_pkg_deps_free(struct tool_pkg_DepList * deps) {
+void ct_tool_pkg_pkg_deps_free(struct tool_pkg_DepList * deps) {
     int i;
-    for (i = 0; i < deps->n; i++) {
+    for (i = 0; i < deps->n; i++)     {
         free(deps->spec[i]);
     }
     free(deps->spec);
@@ -548,31 +548,31 @@ void tool_pkg_pkg_deps_free(struct tool_pkg_DepList * deps) {
     deps->cap = 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:289 */
-int tool_pkg_pkg_url_msg(const char * url, char * * msg, int * msgcap) {
+int ct_tool_pkg_pkg_url_msg(const char * url, char * * msg, int * msgcap) {
     const char * p;
     const char * sep;
     const char * insecure;
     size_t slen;
     int allow_insecure;
-    if (((!url) || (!url[0]))) {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "the url is empty");
+    if (((!url) || (!url[0])))     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "the url is empty");
         return (-1);
     }
-    if (url[0] == '-') {
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' starts with '-'; a url is never an option", url);
+    if (url[0] == '-')     {
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' starts with '-'; a url is never an option", url);
         return (-1);
     }
-    for (p = url; (*p); p++) {
+    for (p = url; (*p); p++)     {
         unsigned char c = (unsigned char)((*p));
-        if (((c <= 32) || (c == 127))) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' contains whitespace or a control character", url);
+        if (((c <= 32) || (c == 127)))         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' contains whitespace or a control character", url);
             return (-1);
         }
     }
     sep = strstr(url, "://");
-    if ((!sep)) {
-        if (strchr(url, ':') != NULL) {
-            tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' is scp-like; use ssh://<user>@<host>/<path>", url);
+    if ((!sep))     {
+        if (strchr(url, ':') != NULL)         {
+            ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "url '%s' is scp-like; use ssh://<user>@<host>/<path>", url);
             return (-1);
         }
         return 0;
@@ -580,64 +580,64 @@ int tool_pkg_pkg_url_msg(const char * url, char * * msg, int * msgcap) {
     slen = (size_t)((sep - url));
     insecure = getenv("CT_ALLOW_INSECURE_GIT");
     allow_insecure = (((insecure != NULL) && (insecure[0] != 0)) && (strcmp(insecure, "0") != 0));
-    if (((((slen == 5) && (strncmp(url, "https", 5) == 0)) || ((slen == 3) && (strncmp(url, "ssh", 3) == 0))) || ((slen == 4) && (strncmp(url, "file", 4) == 0)))) {
+    if (((((slen == 5) && (strncmp(url, "https", 5) == 0)) || ((slen == 3) && (strncmp(url, "ssh", 3) == 0))) || ((slen == 4) && (strncmp(url, "file", 4) == 0))))     {
         return 0;
     }
-    if ((((slen == 4) && (strncmp(url, "http", 4) == 0)) || ((slen == 3) && (strncmp(url, "git", 3) == 0)))) {
-        if (allow_insecure) {
+    if ((((slen == 4) && (strncmp(url, "http", 4) == 0)) || ((slen == 3) && (strncmp(url, "git", 3) == 0))))     {
+        if (allow_insecure)         {
             return 0;
         }
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "scheme '%.*s' needs CT_ALLOW_INSECURE_GIT=1; prefer https:// or ssh://", (int)(slen), url);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "scheme '%.*s' needs CT_ALLOW_INSECURE_GIT=1; prefer https:// or ssh://", (int)(slen), url);
         return (-1);
     }
-    tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "scheme '%.*s' is not allowed; use https://, ssh:// or file://", (int)(slen), url);
+    ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "scheme '%.*s' is not allowed; use https://, ssh:// or file://", (int)(slen), url);
     return (-1);
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:346 */
-int tool_pkg_pkg_url_validate(const char * url) {
+int ct_tool_pkg_pkg_url_validate(const char * url) {
     char * msg;
     int msgcap;
     msg = 0;
     msgcap = 0;
-    if (tool_pkg_pkg_url_msg(url, (&msg), (&msgcap)) != 0) {
+    if (ct_tool_pkg_pkg_url_msg(url, (&msg), (&msgcap)) != 0)     {
         fprintf(stderr, "ctc: %s\n", msg);
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:359 */
-int tool_pkg_index_row_parse(char * line, char * tok[8]) {
+int ct_tool_pkg_index_row_parse(char * line, char * tok[8]) {
     char * p;
     int ntok;
     size_t ll;
     ll = strlen(line);
-    while (((ll > 0) && ((((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')) || (line[(ll - 1)] == ' ')) || (line[(ll - 1)] == '\t')))) {
+    while (((ll > 0) && ((((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')) || (line[(ll - 1)] == ' ')) || (line[(ll - 1)] == '\t'))))     {
         ll = (ll - 1);
         line[ll] = 0;
     }
     p = line;
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
-    if ((((*p) == 0) || ((*p) == '#'))) {
+    if ((((*p) == 0) || ((*p) == '#')))     {
         return 0;
     }
     ntok = 0;
-    while ((*p)) {
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((*p))     {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
-        if ((!(*p))) {
+        if ((!(*p)))         {
             break;
         }
-        if (ntok < 8) {
+        if (ntok < 8)         {
             tok[ntok] = p;
             ntok++;
         }
-        while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+        while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))         {
             p++;
         }
-        if ((*p)) {
+        if ((*p))         {
             (*p) = 0;
             p++;
         }
@@ -645,62 +645,62 @@ int tool_pkg_index_row_parse(char * line, char * tok[8]) {
     return ntok;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:390 */
-int tool_pkg_index_row_check(char * tok[8], int ntok, const char * legacy_spec, const char * * kind, char * * msg, int * msgcap) {
-    if (ntok == 5) {
+int ct_tool_pkg_index_row_check(char * tok[8], int ntok, const char * legacy_spec, const char * * kind, char * * msg, int * msgcap) {
+    if (ntok == 5)     {
         (*kind) = "legacy-five-field";
-        tool_pkg_index_legacy_msg(msg, msgcap, legacy_spec, tok[1]);
+        ct_tool_pkg_index_legacy_msg(msg, msgcap, legacy_spec, tok[1]);
         return 1;
     }
-    if (ntok != 6) {
+    if (ntok != 6)     {
         (*kind) = "field-count";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index row has %d fields; six are required", ntok);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index row has %d fields; six are required", ntok);
         return 2;
     }
-    if ((!tool_pkg_index_name_ok(tok[0]))) {
+    if ((!ct_tool_pkg_index_name_ok(tok[0])))     {
         (*kind) = "identity";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index package name '%s' must match [a-z0-9][a-z0-9-]*", tok[0]);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index package name '%s' must match [a-z0-9][a-z0-9-]*", tok[0]);
         return 2;
     }
-    if ((((!tok[2][0]) || (strcmp(tok[2], "local") == 0)) || (strchr(tok[2], '/') != NULL))) {
+    if ((((!tok[2][0]) || (strcmp(tok[2], "local") == 0)) || (strchr(tok[2], '/') != NULL)))     {
         (*kind) = "identity";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index publisher '%s' must be non-empty, not 'local', without '/'", tok[2]);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index publisher '%s' must be non-empty, not 'local', without '/'", tok[2]);
         return 2;
     }
-    if ((!tool_pkg_index_version_ok(tok[1]))) {
+    if ((!ct_tool_pkg_index_version_ok(tok[1])))     {
         (*kind) = "identity";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index version '%s' must be x.y.z", tok[1]);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index version '%s' must be x.y.z", tok[1]);
         return 2;
     }
-    if (((tok[4][0] != 'v') || (strcmp((tok[4] + 1), tok[1]) != 0))) {
+    if (((tok[4][0] != 'v') || (strcmp((tok[4] + 1), tok[1]) != 0)))     {
         (*kind) = "tag-version";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index tag '%s' must be 'v%s'", tok[4], tok[1]);
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index tag '%s' must be 'v%s'", tok[4], tok[1]);
         return 2;
     }
-    if ((!tool_pkg_sha_hex_ok(tok[5]))) {
+    if ((!ct_tool_pkg_sha_hex_ok(tok[5])))     {
         (*kind) = "digest";
-        tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index digest must be sha256:<64 lowercase hex>");
+        ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), msg, msgcap, "index digest must be sha256:<64 lowercase hex>");
         return 2;
     }
-    if (tool_pkg_pkg_url_msg(tok[3], msg, msgcap) != 0) {
+    if (ct_tool_pkg_pkg_url_msg(tok[3], msg, msgcap) != 0)     {
         (*kind) = "url";
         return 2;
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:437 */
-int tool_pkg_index_legacy_msg(char * * out, int * outcap, const char * spec, const char * ver) {
-    return tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), out, outcap, "index row for '%s %s' is legacy (five fields); ""a six-field row is required", spec, ver);
+int ct_tool_pkg_index_legacy_msg(char * * out, int * outcap, const char * spec, const char * ver) {
+    return ct_tool_pkg_pkg_text_setf((&tool_pkg_g_pkg), out, outcap, "index row for '%s %s' is legacy (five fields); ""a six-field row is required", spec, ver);
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:443 */
-int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap) {
+int ct_tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * url, int * ucap, char * tag, size_t tcap, char * sha, size_t scap, char * pub, size_t pcap) {
     const char * path;
     char * line;
     char * bestmsg;
     int linecap;
     int bestmsgcap;
-    char * ambb = tool_pkg_pkgo_row((&tool_pkg_g_pkg));
-    char * bestpub = tool_pkg_pkgo_row((&tool_pkg_g_pkg));
-    char * bestver = tool_pkg_pkgo_row((&tool_pkg_g_pkg));
+    char * ambb = ct_tool_pkg_pkgo_row((&tool_pkg_g_pkg));
+    char * bestpub = ct_tool_pkg_pkgo_row((&tool_pkg_g_pkg));
+    char * bestver = ct_tool_pkg_pkgo_row((&tool_pkg_g_pkg));
     const char * bestkind;
     const char * ip;
     const char * slash;
@@ -717,7 +717,7 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
     int best_bad;
     int fr;
     size_t plen;
-    if ((((!ambb) || (!bestpub)) || (!bestver))) {
+    if ((((!ambb) || (!bestpub)) || (!bestver)))     {
         return (-1);
     }
     line = 0;
@@ -725,12 +725,12 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
     bestmsg = 0;
     bestmsgcap = 0;
     ip = (tool_pkg_g_pkg.have_index ? tool_pkg_g_pkg.index : getenv("CT_INDEX"));
-    if (((!ip) || (!ip[0]))) {
+    if (((!ip) || (!ip[0])))     {
         return 1;
     }
     path = ip;
     f = fopen(path, "r");
-    if ((!f)) {
+    if ((!f))     {
         fprintf(stderr, "ctc: cannot read the package index '%s'\n", path);
         return (-1);
     }
@@ -749,7 +749,7 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
     bad = 0;
     amb = 0;
     ambb[0] = 0;
-    while ((fr = tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1) {
+    while ((fr = ct_tool_pkg_pkgo_text_fgets((&tool_pkg_g_pkg), (&line), (&linecap), f)) == 1)     {
         char * tok[8];
         const char * publisher;
         const char * rurl;
@@ -759,60 +759,60 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
         int match;
         int legacy;
         lineno++;
-        ntok = tool_pkg_index_row_parse(line, tok);
-        if (ntok == 0) {
+        ntok = ct_tool_pkg_index_row_parse(line, tok);
+        if (ntok == 0)         {
             continue;
         }
-        if (ntok < 5) {
+        if (ntok < 5)         {
             continue;
         }
         legacy = (ntok == 5);
-        if ((!legacy)) {
+        if ((!legacy))         {
             publisher = tok[2];
             rurl = tok[3];
             rtag = tok[4];
             rsha = tok[5];
         }
-        else {
+        else         {
             publisher = "";
             rurl = tok[2];
             rtag = tok[3];
             rsha = tok[4];
         }
-        if (slash) {
+        if (slash)         {
             match = (((strcmp(tok[0], name) == 0) || ((!publisher[0]) && (strcmp(tok[0], (slash + 1)) == 0))) || (((publisher[0] && (strlen(publisher) == plen)) && (strncmp(publisher, name, plen) == 0)) && (strcmp(tok[0], (slash + 1)) == 0)));
         }
-        else {
+        else         {
             match = (strcmp(tok[0], name) == 0);
         }
-        if ((!match)) {
+        if ((!match))         {
             continue;
         }
-        if (((!slash) && publisher[0])) {
-            if ((amb && (strcmp(ambb, publisher) != 0))) {
+        if (((!slash) && publisher[0]))         {
+            if ((amb && (strcmp(ambb, publisher) != 0)))             {
                 fprintf(stderr, "ctc: '%s' is ambiguous; write %s/%s or %s/%s\n", name, ambb, name, publisher, name);
                 fclose(f);
                 return (-1);
             }
-            if ((!amb)) {
+            if ((!amb))             {
                 snprintf(ambb, TEXT_LIMIT, "%s", publisher);
                 amb = 1;
             }
         }
-        if (((!legacy) && (!tool_pkg_sha_hex_ok(rsha)))) {
+        if (((!legacy) && (!ct_tool_pkg_sha_hex_ok(rsha))))         {
             bad = 1;
             continue;
         }
-        if (((range && range[0]) && (!tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), range, tok[1])))) {
+        if (((range && range[0]) && (!ct_tool_pkg_pkgo_range_match((&tool_pkg_g_pkg), range, tok[1]))))         {
             continue;
         }
-{
+        {
             int v[3];
-            if (tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), tok[1], v) != 0) {
+            if (ct_tool_pkg_pkgo_version_parse((&tool_pkg_g_pkg), tok[1], v) != 0)             {
                 continue;
             }
-            if (((!bestset) || (want_latest ? (tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), v, best) > 0) : (tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), v, best) < 0)))) {
-                if (((!legacy) && ((strlen(rtag) >= tcap) || (strlen(rsha) >= scap)))) {
+            if (((!bestset) || (want_latest ? (ct_tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), v, best) > 0) : (ct_tool_pkg_pkgo_version_cmp((&tool_pkg_g_pkg), v, best) < 0))))             {
+                if (((!legacy) && ((strlen(rtag) >= tcap) || (strlen(rsha) >= scap))))                 {
                     bad = 1;
                     continue;
                 }
@@ -825,40 +825,40 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
                 found = 1;
                 best_legacy = legacy;
                 best_line = lineno;
-                if ((!legacy)) {
-                    if (((tool_pkg_pkgo_text_begin((&tool_pkg_g_pkg), url, ucap) != 0) || (tool_pkg_pkgo_text_cat((&tool_pkg_g_pkg), url, ucap, rurl) != 0))) {
+                if ((!legacy))                 {
+                    if (((ct_tool_pkg_pkgo_text_begin((&tool_pkg_g_pkg), url, ucap) != 0) || (ct_tool_pkg_pkgo_text_cat((&tool_pkg_g_pkg), url, ucap, rurl) != 0)))                     {
                         return (-1);
                     }
                     snprintf(tag, tcap, "%s", rtag);
                     snprintf(sha, scap, "%s", rsha);
-                    best_bad = (tool_pkg_index_row_check(tok, ntok, name, (&bestkind), (&bestmsg), (&bestmsgcap)) == 2);
+                    best_bad = (ct_tool_pkg_index_row_check(tok, ntok, name, (&bestkind), (&bestmsg), (&bestmsgcap)) == 2);
                 }
-                else {
+                else                 {
                     best_bad = 0;
                 }
             }
         }
     }
     fclose(f);
-    if (fr < 0) {
+    if (fr < 0)     {
         fprintf(stderr, "ctc: the package index line is over 65536 bytes\n");
         return (-1);
     }
-    if (found) {
-        if (best_legacy) {
+    if (found)     {
+        if (best_legacy)         {
             char * msg;
             int msgcap;
             msg = 0;
             msgcap = 0;
-            tool_pkg_index_legacy_msg((&msg), (&msgcap), name, bestver);
+            ct_tool_pkg_index_legacy_msg((&msg), (&msgcap), name, bestver);
             fprintf(stderr, "ctc: %s\n", msg);
             return (-1);
         }
-        if (best_bad) {
+        if (best_bad)         {
             fprintf(stderr, "ctc: line %d: %s: %s\n", best_line, bestkind, bestmsg);
             return (-1);
         }
-        if ((pub && pcap)) {
+        if ((pub && pcap))         {
             snprintf(pub, pcap, "%s", bestpub);
         }
         return 0;
@@ -866,16 +866,16 @@ int tool_pkg_pkg_index_lookup(const char * name, const char * range, char * * ur
     return (bad ? (-1) : 2);
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:607 */
-int tool_pkg_sha_hex_ok(const char * s) {
+int ct_tool_pkg_sha_hex_ok(const char * s) {
     int i;
-    if (strncmp(s, "sha256:", 7) != 0) {
+    if (strncmp(s, "sha256:", 7) != 0)     {
         return 0;
     }
-    if (strlen(s) != 71) {
+    if (strlen(s) != 71)     {
         return 0;
     }
-    for (i = 7; i < 71; i++) {
-        if ((((s[i] >= '0') && (s[i] <= '9')) || ((s[i] >= 'a') && (s[i] <= 'f')))) {
+    for (i = 7; i < 71; i++)     {
+        if ((((s[i] >= '0') && (s[i] <= '9')) || ((s[i] >= 'a') && (s[i] <= 'f'))))         {
             continue;
         }
         return 0;
@@ -883,31 +883,31 @@ int tool_pkg_sha_hex_ok(const char * s) {
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:618 */
-int tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg * self, const char * dir, const char * * name, const char * * ver, struct tool_pkg_DepList * deps) {
+int ct_tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg * self, const char * dir, const char * * name, const char * * ver, struct tool_pkg_DepList * deps) {
     char * path;
     char * line;
     int linecap;
     FILE * f;
     int ok;
     int i;
-    path = tool_pkg_pkg_pathf(self, "%s/ct.pkg", dir);
-    if ((!path)) {
+    path = ct_tool_pkg_pkg_pathf(self, "%s/ct.pkg", dir);
+    if ((!path))     {
         return (-1);
     }
     f = fopen(path, "r");
-    if ((!f)) {
+    if ((!f))     {
         return (-1);
     }
     line = 0;
     linecap = 0;
     (*name) = "";
     (*ver) = "";
-    for (i = 0; i < deps->n; i++) {
+    for (i = 0; i < deps->n; i++)     {
         free(deps->spec[i]);
     }
     deps->n = 0;
     ok = 1;
-    while (tool_pkg_pkgo_text_fgets(self, (&line), (&linecap), f) == 1) {
+    while (ct_tool_pkg_pkgo_text_fgets(self, (&line), (&linecap), f) == 1)     {
         char * ls;
         char * le;
         char * eq;
@@ -918,68 +918,68 @@ int tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg * self, const char * dir, co
         size_t vl;
         size_t ll;
         ll = strlen(line);
-        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r')))) {
+        while (((ll > 0) && ((line[(ll - 1)] == '\n') || (line[(ll - 1)] == '\r'))))         {
             ll = (ll - 1);
             line[ll] = 0;
         }
         ls = line;
-        while ((((*ls) == ' ') || ((*ls) == '\t'))) {
+        while ((((*ls) == ' ') || ((*ls) == '\t')))         {
             ls++;
         }
-        if ((((*ls) == 0) || ((*ls) == '#'))) {
+        if ((((*ls) == 0) || ((*ls) == '#')))         {
             continue;
         }
         le = (ls + strlen(ls));
         eq = ls;
-        while (((eq < le) && ((*eq) != '='))) {
+        while (((eq < le) && ((*eq) != '=')))         {
             eq++;
         }
-        if (eq == le) {
+        if (eq == le)         {
             continue;
         }
         k = eq;
-        while (((k > ls) && ((k[(-1)] == ' ') || (k[(-1)] == '\t')))) {
+        while (((k > ls) && ((k[(-1)] == ' ') || (k[(-1)] == '\t'))))         {
             k = (k - 1);
         }
         v = (eq + 1);
-        while ((((*v) == ' ') || ((*v) == '\t'))) {
+        while ((((*v) == ' ') || ((*v) == '\t')))         {
             v++;
         }
         ve = (v + strlen(v));
-        while (((ve > v) && ((ve[(-1)] == ' ') || (ve[(-1)] == '\t')))) {
+        while (((ve > v) && ((ve[(-1)] == ' ') || (ve[(-1)] == '\t'))))         {
             ve = (ve - 1);
         }
         kl = (size_t)((k - ls));
         vl = (size_t)((ve - v));
-        if (((kl == 4) && (strncmp(ls, "name", 4) == 0))) {
-            (*name) = tool_pkg_pkgo_text_dupn(self, v, vl);
-            if ((!(*name))) {
+        if (((kl == 4) && (strncmp(ls, "name", 4) == 0)))         {
+            (*name) = ct_tool_pkg_pkgo_text_dupn(self, v, vl);
+            if ((!(*name)))             {
                 ok = 0;
                 break;
             }
         }
-        else {
-            if (((kl == 7) && (strncmp(ls, "version", 7) == 0))) {
-                (*ver) = tool_pkg_pkgo_text_dupn(self, v, vl);
-                if ((!(*ver))) {
+        else         {
+            if (((kl == 7) && (strncmp(ls, "version", 7) == 0)))             {
+                (*ver) = ct_tool_pkg_pkgo_text_dupn(self, v, vl);
+                if ((!(*ver)))                 {
                     ok = 0;
                     break;
                 }
             }
-            else {
-                if (((kl == 3) && (strncmp(ls, "dep", 3) == 0))) {
+            else             {
+                if (((kl == 3) && (strncmp(ls, "dep", 3) == 0)))                 {
                     char * spec;
-                    if (vl >= TEXT_LIMIT) {
+                    if (vl >= TEXT_LIMIT)                     {
                         ok = 0;
                         break;
                     }
-                    if (tool_pkg_pkg_deps_ensure(deps, (deps->n + 1)) != 0) {
+                    if (ct_tool_pkg_pkg_deps_ensure(deps, (deps->n + 1)) != 0)                     {
                         fprintf(stderr, "ctc: out of memory\n");
                         ok = 0;
                         break;
                     }
                     spec = (char *)(malloc((vl + 1)));
-                    if ((!spec)) {
+                    if ((!spec))                     {
                         fprintf(stderr, "ctc: out of memory\n");
                         ok = 0;
                         break;
@@ -989,8 +989,8 @@ int tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg * self, const char * dir, co
                     deps->spec[deps->n] = spec;
                     deps->n = (deps->n + 1);
                 }
-                else {
-                    if ((!(((((((((((((kl == 9) && (strncmp(ls, "publisher", 9) == 0)) || ((kl == 7) && (strncmp(ls, "ns-root", 7) == 0))) || ((kl == 6) && (strncmp(ls, "cflags", 6) == 0))) || ((kl == 7) && (strncmp(ls, "ldflags", 7) == 0))) || ((kl == 8) && (strncmp(ls, "requires", 8) == 0))) || ((kl == 7) && ((strncmp(ls, "licence", 7) == 0) || (strncmp(ls, "license", 7) == 0)))) || ((kl == 5) && (strncmp(ls, "leaks", 5) == 0))) || ((kl == 9) && (strncmp(ls, "namespace", 9) == 0))) || ((kl == 6) && (strncmp(ls, "source", 6) == 0))) || ((kl == 7) && (strncmp(ls, "website", 7) == 0))) || ((kl == 4) && (strncmp(ls, "type", 4) == 0))) || ((kl == 6) && (strncmp(ls, "strict", 6) == 0))))) {
+                else                 {
+                    if ((!(((((((((((((kl == 9) && (strncmp(ls, "publisher", 9) == 0)) || ((kl == 7) && (strncmp(ls, "ns-root", 7) == 0))) || ((kl == 6) && (strncmp(ls, "cflags", 6) == 0))) || ((kl == 7) && (strncmp(ls, "ldflags", 7) == 0))) || ((kl == 8) && (strncmp(ls, "requires", 8) == 0))) || ((kl == 7) && ((strncmp(ls, "licence", 7) == 0) || (strncmp(ls, "license", 7) == 0)))) || ((kl == 5) && (strncmp(ls, "leaks", 5) == 0))) || ((kl == 9) && (strncmp(ls, "namespace", 9) == 0))) || ((kl == 6) && (strncmp(ls, "source", 6) == 0))) || ((kl == 7) && (strncmp(ls, "website", 7) == 0))) || ((kl == 4) && (strncmp(ls, "type", 4) == 0))) || ((kl == 6) && (strncmp(ls, "strict", 6) == 0)))))                     {
                         fprintf(stderr, "ctc: warning: '%s/ct.pkg' has unknown key '%.*s'\n", dir, (int)(kl), ls);
                     }
                 }
@@ -998,13 +998,13 @@ int tool_pkg_pkgo_read_manifest(struct tool_pkg_Pkg * self, const char * dir, co
         }
     }
     fclose(f);
-    if ((!ok)) {
+    if ((!ok))     {
         return (-1);
     }
     return (((*name)[0] && (*ver)[0]) ? 0 : (-1));
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:706 */
-int tool_pkg_pkgo_version_parse(struct tool_pkg_Pkg * self, const char * s, int v[3]) {
+int ct_tool_pkg_pkgo_version_parse(struct tool_pkg_Pkg * self, const char * s, int v[3]) {
     int n;
     (void)(self);
     v[0] = 0;
@@ -1014,76 +1014,76 @@ int tool_pkg_pkgo_version_parse(struct tool_pkg_Pkg * self, const char * s, int 
     return ((n >= 1) ? 0 : (-1));
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:716 */
-int tool_pkg_pkgo_version_cmp(struct tool_pkg_Pkg * self, const int a[3], const int b[3]) {
+int ct_tool_pkg_pkgo_version_cmp(struct tool_pkg_Pkg * self, const int a[3], const int b[3]) {
     int i;
     (void)(self);
-    for (i = 0; i < 3; i++) {
-        if (a[i] < b[i]) {
+    for (i = 0; i < 3; i++)     {
+        if (a[i] < b[i])         {
             return (-1);
         }
-        if (a[i] > b[i]) {
+        if (a[i] > b[i])         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:726 */
-int tool_pkg_pkgo_range_match(struct tool_pkg_Pkg * self, const char * range, const char * ver) {
+int ct_tool_pkg_pkgo_range_match(struct tool_pkg_Pkg * self, const char * range, const char * ver) {
     int v[3];
     const char * p;
     (void)(self);
-    if ((((!range) || (!range[0])) || (strcmp(range, "*") == 0))) {
+    if ((((!range) || (!range[0])) || (strcmp(range, "*") == 0)))     {
         return 1;
     }
-    if (tool_pkg_pkgo_version_parse(self, ver, v) != 0) {
+    if (ct_tool_pkg_pkgo_version_parse(self, ver, v) != 0)     {
         return 0;
     }
     p = range;
-    while ((*p)) {
+    while ((*p))     {
         char opc;
         const char * q;
         const char * verstr;
         int lo[3];
         int rc;
         size_t vl;
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
-        if ((!(*p))) {
+        if ((!(*p)))         {
             break;
         }
         opc = 0;
-        if (((p[0] == '>') && (p[1] == '='))) {
+        if (((p[0] == '>') && (p[1] == '=')))         {
             opc = 'G';
             p += 2;
         }
-        else {
-            if (((p[0] == '<') && (p[1] == '='))) {
+        else         {
+            if (((p[0] == '<') && (p[1] == '=')))             {
                 opc = 'L';
                 p += 2;
             }
-            else {
-                if (p[0] == '>') {
+            else             {
+                if (p[0] == '>')                 {
                     opc = 'g';
                     p++;
                 }
-                else {
-                    if (p[0] == '<') {
+                else                 {
+                    if (p[0] == '<')                     {
                         opc = 'l';
                         p++;
                     }
-                    else {
-                        if (p[0] == '=') {
+                    else                     {
+                        if (p[0] == '=')                         {
                             opc = 'e';
                             p++;
                         }
-                        else {
-                            if (p[0] == '^') {
+                        else                         {
+                            if (p[0] == '^')                             {
                                 opc = '^';
                                 p++;
                             }
-                            else {
-                                if (p[0] == '~') {
+                            else                             {
+                                if (p[0] == '~')                                 {
                                     opc = '~';
                                     p++;
                                 }
@@ -1093,66 +1093,66 @@ int tool_pkg_pkgo_range_match(struct tool_pkg_Pkg * self, const char * range, co
                 }
             }
         }
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
         q = (char *)(p);
-        while ((((*p) && ((*p) != ' ')) && ((*p) != '\t'))) {
+        while ((((*p) && ((*p) != ' ')) && ((*p) != '\t')))         {
             p++;
         }
         vl = (size_t)((p - q));
-        if (vl == 0) {
+        if (vl == 0)         {
             return 0;
         }
-        if (((vl == 1) && (q[0] == '*'))) {
+        if (((vl == 1) && (q[0] == '*')))         {
             continue;
         }
-        verstr = tool_pkg_pkgo_text_dupn(self, q, vl);
-        if ((!verstr)) {
+        verstr = ct_tool_pkg_pkgo_text_dupn(self, q, vl);
+        if ((!verstr))         {
             return 0;
         }
-        if (tool_pkg_pkgo_version_parse(self, verstr, lo) != 0) {
+        if (ct_tool_pkg_pkgo_version_parse(self, verstr, lo) != 0)         {
             return 0;
         }
-        rc = tool_pkg_pkgo_version_cmp(self, v, lo);
-        if (((opc == 0) || (opc == 'e'))) {
-            if (rc != 0) {
+        rc = ct_tool_pkg_pkgo_version_cmp(self, v, lo);
+        if (((opc == 0) || (opc == 'e')))         {
+            if (rc != 0)             {
                 return 0;
             }
         }
-        else {
-            if (opc == '^') {
-                if (((v[0] != lo[0]) || (rc < 0))) {
+        else         {
+            if (opc == '^')             {
+                if (((v[0] != lo[0]) || (rc < 0)))                 {
                     return 0;
                 }
             }
-            else {
-                if (opc == '~') {
-                    if ((((v[0] != lo[0]) || (v[1] != lo[1])) || (rc < 0))) {
+            else             {
+                if (opc == '~')                 {
+                    if ((((v[0] != lo[0]) || (v[1] != lo[1])) || (rc < 0)))                     {
                         return 0;
                     }
                 }
-                else {
-                    if (opc == 'G') {
-                        if (rc < 0) {
+                else                 {
+                    if (opc == 'G')                     {
+                        if (rc < 0)                         {
                             return 0;
                         }
                     }
-                    else {
-                        if (opc == 'g') {
-                            if (rc <= 0) {
+                    else                     {
+                        if (opc == 'g')                         {
+                            if (rc <= 0)                             {
                                 return 0;
                             }
                         }
-                        else {
-                            if (opc == 'L') {
-                                if (rc > 0) {
+                        else                         {
+                            if (opc == 'L')                             {
+                                if (rc > 0)                                 {
                                     return 0;
                                 }
                             }
-                            else {
-                                if (opc == 'l') {
-                                    if (rc >= 0) {
+                            else                             {
+                                if (opc == 'l')                                 {
+                                    if (rc >= 0)                                     {
                                         return 0;
                                     }
                                 }
@@ -1166,78 +1166,78 @@ int tool_pkg_pkgo_range_match(struct tool_pkg_Pkg * self, const char * range, co
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:781 */
-int tool_pkg_pkgo_split_spec(struct tool_pkg_Pkg * self, const char * spec, char * * path, char * * range) {
+int ct_tool_pkg_pkgo_split_spec(struct tool_pkg_Pkg * self, const char * spec, char * * path, char * * range) {
     const char * at;
     const char * q;
     size_t n;
     at = NULL;
-    for (q = spec; (*q); q++) {
-        if ((*q) == '@') {
+    for (q = spec; (*q); q++)     {
+        if ((*q) == '@')         {
             at = q;
         }
     }
-    if ((!at)) {
-        (*path) = tool_pkg_pkgo_text_dup(self, spec);
-        (*range) = tool_pkg_pkgo_text_dup(self, "");
+    if ((!at))     {
+        (*path) = ct_tool_pkg_pkgo_text_dup(self, spec);
+        (*range) = ct_tool_pkg_pkgo_text_dup(self, "");
         return (((*path) && (*range)) ? 0 : (-1));
     }
     n = (size_t)((at - spec));
-    (*path) = tool_pkg_pkgo_text_dupn(self, spec, n);
-    (*range) = tool_pkg_pkgo_text_dup(self, (at + 1));
+    (*path) = ct_tool_pkg_pkgo_text_dupn(self, spec, n);
+    (*range) = ct_tool_pkg_pkgo_text_dup(self, (at + 1));
     return (((*path) && (*range)) ? 0 : (-1));
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:801 */
-int tool_pkg_pkgo_is_git_ref(struct tool_pkg_Pkg * self, const char * spec) {
+int ct_tool_pkg_pkgo_is_git_ref(struct tool_pkg_Pkg * self, const char * spec) {
     (void)(self);
-    if (((spec[0] == '.') || (spec[0] == '/'))) {
+    if (((spec[0] == '.') || (spec[0] == '/')))     {
         return 0;
     }
-    if (strncmp(spec, "file://", 7) == 0) {
+    if (strncmp(spec, "file://", 7) == 0)     {
         return 0;
     }
     return 1;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:808 */
-int tool_pkg_pkgo_git_url(struct tool_pkg_Pkg * self, const char * spec, char * * url, int * ucap) {
+int ct_tool_pkg_pkgo_git_url(struct tool_pkg_Pkg * self, const char * spec, char * * url, int * ucap) {
     const char * reg;
     (void)(self);
-    if (strstr(spec, "://")) {
-        if (tool_pkg_pkgo_text_begin(self, url, ucap) != 0) {
+    if (strstr(spec, "://"))     {
+        if (ct_tool_pkg_pkgo_text_begin(self, url, ucap) != 0)         {
             return (-1);
         }
-        return tool_pkg_pkgo_text_cat(self, url, ucap, spec);
+        return ct_tool_pkg_pkgo_text_cat(self, url, ucap, spec);
     }
-    if (strchr(spec, '/')) {
-        if (tool_pkg_pkgo_text_begin(self, url, ucap) != 0) {
+    if (strchr(spec, '/'))     {
+        if (ct_tool_pkg_pkgo_text_begin(self, url, ucap) != 0)         {
             return (-1);
         }
-        return tool_pkg_pkg_text_printf(self, url, ucap, "https://%s", spec);
+        return ct_tool_pkg_pkg_text_printf(self, url, ucap, "https://%s", spec);
     }
     reg = getenv("CT_REGISTRY");
-    if (((!reg) || (!reg[0]))) {
+    if (((!reg) || (!reg[0])))     {
         reg = "https://github.com/ct-pkg";
     }
-    if (tool_pkg_pkgo_text_begin(self, url, ucap) != 0) {
+    if (ct_tool_pkg_pkgo_text_begin(self, url, ucap) != 0)     {
         return (-1);
     }
-    return tool_pkg_pkg_text_printf(self, url, ucap, "%s/%s", reg, spec);
+    return ct_tool_pkg_pkg_text_printf(self, url, ucap, "%s/%s", reg, spec);
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:826 */
-int tool_pkg_pkgo_git_name(struct tool_pkg_Pkg * self, const char * spec, char * name, size_t cap) {
+int ct_tool_pkg_pkgo_git_name(struct tool_pkg_Pkg * self, const char * spec, char * name, size_t cap) {
     const char * b;
     const char * e;
     size_t l;
     (void)(self);
     e = (spec + strlen(spec));
-    while (((e > spec) && (e[(-1)] == '/'))) {
+    while (((e > spec) && (e[(-1)] == '/')))     {
         e = (e - 1);
     }
     b = e;
-    while (((b > spec) && (b[(-1)] != '/'))) {
+    while (((b > spec) && (b[(-1)] != '/')))     {
         b = (b - 1);
     }
     l = (size_t)((e - b));
-    if (((l == 0) || (l >= cap))) {
+    if (((l == 0) || (l >= cap)))     {
         return (-1);
     }
     memcpy(name, b, l);
@@ -1245,7 +1245,7 @@ int tool_pkg_pkgo_git_name(struct tool_pkg_Pkg * self, const char * spec, char *
     return 0;
 }
 /* selfhost/ct-ast/tool/pkg/PkgMeta.h.ct:842 */
-int tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg * self, const char * spec, char * name, size_t cap) {
+int ct_tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg * self, const char * spec, char * name, size_t cap) {
     char * path;
     char * range;
     char * full;
@@ -1258,41 +1258,41 @@ int tool_pkg_pkgo_dep_name(struct tool_pkg_Pkg * self, const char * spec, char *
     deps.spec = 0;
     deps.n = 0;
     deps.cap = 0;
-    if (tool_pkg_pkgo_split_spec(self, spec, (&path), (&range)) != 0) {
+    if (ct_tool_pkg_pkgo_split_spec(self, spec, (&path), (&range)) != 0)     {
         return (-1);
     }
-    if (tool_pkg_pkgo_is_git_ref(self, path)) {
-        return tool_pkg_pkgo_git_name(self, path, name, cap);
+    if (ct_tool_pkg_pkgo_is_git_ref(self, path))     {
+        return ct_tool_pkg_pkgo_git_name(self, path, name, cap);
     }
-    if (strncmp(path, "file://", 7) == 0) {
-        full = tool_pkg_pkgo_text_dup(self, (path + 7));
+    if (strncmp(path, "file://", 7) == 0)     {
+        full = ct_tool_pkg_pkgo_text_dup(self, (path + 7));
     }
-    else {
-        if (path[0] == '/') {
-            full = tool_pkg_pkgo_text_dup(self, path);
+    else     {
+        if (path[0] == '/')         {
+            full = ct_tool_pkg_pkgo_text_dup(self, path);
         }
-        else {
-            full = tool_pkg_pkg_pathf(self, "./%s", path);
+        else         {
+            full = ct_tool_pkg_pkg_pathf(self, "./%s", path);
         }
     }
-    if ((!full)) {
+    if ((!full))     {
         return (-1);
     }
-    mp = tool_pkg_pkg_pathf(self, "%s/ct.pkg", full);
-    if ((!mp)) {
+    mp = ct_tool_pkg_pkg_pathf(self, "%s/ct.pkg", full);
+    if ((!mp))     {
         return (-1);
     }
     f = fopen(mp, "r");
-    if ((!f)) {
-        return tool_pkg_pkgo_git_name(self, path, name, cap);
+    if ((!f))     {
+        return ct_tool_pkg_pkgo_git_name(self, path, name, cap);
     }
     fclose(f);
-    if (tool_pkg_pkgo_read_manifest(self, full, (&sname), (&sver), (&deps)) != 0) {
-        tool_pkg_pkg_deps_free((&deps));
-        return tool_pkg_pkgo_git_name(self, path, name, cap);
+    if (ct_tool_pkg_pkgo_read_manifest(self, full, (&sname), (&sver), (&deps)) != 0)     {
+        ct_tool_pkg_pkg_deps_free((&deps));
+        return ct_tool_pkg_pkgo_git_name(self, path, name, cap);
     }
-    tool_pkg_pkg_deps_free((&deps));
-    if (snprintf(name, cap, "%s", sname) >= (int)(cap)) {
+    ct_tool_pkg_pkg_deps_free((&deps));
+    if (snprintf(name, cap, "%s", sname) >= (int)(cap))     {
         return (-1);
     }
     return 0;

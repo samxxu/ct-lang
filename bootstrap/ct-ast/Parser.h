@@ -288,8 +288,8 @@ struct frontend_parse_ParseDeclOps_iface {
     const struct frontend_parse_ParseDeclOps_vtbl *vt;
 };
 
-extern const struct frontend_parse_ParseDeclOps_vtbl frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable;
-extern const struct frontend_parse_ParseOps_vtbl frontend_parse_Parser_frontend_parse_ParseOps_vtable;
+extern const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable;
+extern const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable;
 
 struct frontend_parse_Parser {
     struct runtime_arena_Arena * arena;
@@ -338,23 +338,23 @@ struct frontend_parse_Parser {
     const struct frontend_parse_ParseOps_vtbl *__frontend_parse_parseops_vptr;
     const struct frontend_parse_ParseDeclOps_vtbl *__frontend_parse_parsedeclops_vptr;
 };
-void frontend_parse_ct_parse_bind(void *, void *, void *, void *, void *, void *, void *);
-struct frontend_parse_Parser * frontend_parse_parse_get(void);
-int frontend_parse_ct_parse_program(void);
-int frontend_parse_ct_parse_skip_import(void);
-int frontend_parse_ct_parse_fail(const char *);
-int frontend_parse_ct_parse_fail_at(int, const char *);
-int frontend_parse_ct_parse_fail_at_col(int, int, const char *);
-int frontend_parse_ct_parse_fail_driver(const char *);
-int frontend_parse_ct_parse_report(void);
-void frontend_parse_ct_parse_set_json(int, int, int);
-void frontend_parse_ct_parse_lex_next(void);
-const char * frontend_parse_ct_parse_last_error(void);
-void frontend_parse_ct_parse_clear_error(void);
-int frontend_parse_ct_parse_io_call_count(void);
-const char * frontend_parse_ct_parse_io_call_name(int);
-int frontend_parse_ct_parse_io_call_unit(int);
-int frontend_parse_ct_parse_io_call_known(int);
-int frontend_parse_ct_parse_io_call_line(int);
+void ct_frontend_parse_ct_parse_bind(void *, void *, void *, void *, void *, void *, void *);
+struct frontend_parse_Parser * ct_frontend_parse_parse_get(void);
+int ct_frontend_parse_ct_parse_program(void);
+int ct_frontend_parse_ct_parse_skip_import(void);
+int ct_frontend_parse_ct_parse_fail(const char *);
+int ct_frontend_parse_ct_parse_fail_at(int, const char *);
+int ct_frontend_parse_ct_parse_fail_at_col(int, int, const char *);
+int ct_frontend_parse_ct_parse_fail_driver(const char *);
+int ct_frontend_parse_ct_parse_report(void);
+void ct_frontend_parse_ct_parse_set_json(int, int, int);
+void ct_frontend_parse_ct_parse_lex_next(void);
+const char * ct_frontend_parse_ct_parse_last_error(void);
+void ct_frontend_parse_ct_parse_clear_error(void);
+int ct_frontend_parse_ct_parse_io_call_count(void);
+const char * ct_frontend_parse_ct_parse_io_call_name(int);
+int ct_frontend_parse_ct_parse_io_call_unit(int);
+int ct_frontend_parse_ct_parse_io_call_known(int);
+int ct_frontend_parse_ct_parse_io_call_line(int);
 
 #endif

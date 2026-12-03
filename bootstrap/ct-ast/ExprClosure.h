@@ -247,16 +247,16 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprClosure_vtbl frontend_parse_Expr_frontend_parse_ExprClosure_vtable;
+extern const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable;
 
 struct frontend_parse_ExprClosure {
     int unused;
 };
-int frontend_parse_closure_walk(struct frontend_parse_Expr *, int, int, int);
-int frontend_parse_closure_walk_shadow(struct frontend_parse_Expr *, int, int);
-int frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int);
-int frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
-int frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
-int frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
+int ct_frontend_parse_closure_walk(struct frontend_parse_Expr *, int, int, int);
+int ct_frontend_parse_closure_walk_shadow(struct frontend_parse_Expr *, int, int);
+int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int);
+int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
+int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
+int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
 
 #endif

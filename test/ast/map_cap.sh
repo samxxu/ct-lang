@@ -105,10 +105,10 @@ else
     else
         bad mapjson "the map JSON lists $n instances, want 70"
     fi
-    if grep -q '"symbol":"u69_Controller_send"' "$w/maps70.json"; then
+    if grep -q '"symbol":"ct_u69_Controller_send"' "$w/maps70.json"; then
         echo "ok   mapjson (last map's binding)"
     else
-        bad mapjson "no u69_Controller_send in the map JSON"
+        bad mapjson "no ct_u69_Controller_send in the map JSON"
     fi
 fi
 

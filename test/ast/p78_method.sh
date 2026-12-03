@@ -66,7 +66,7 @@ CT
 run_ok methods "E78-6 trait method ref/out (dispatch, run)"
 if ( cd "$work" && "$ctast" methods.ct -o methods.c ) >"$work/methods.c.log" 2>&1; then
     if grep -Fq 'void (*bump)(void *, int *, int *);' "$work/methods.c" \
-       && grep -Fq 'void Box_Touch_bump(void *self, int * x, int * y)' "$work/methods.c" \
+       && grep -Fq 'void ct_Box_Touch_bump(void *self, int * x, int * y)' "$work/methods.c" \
        && grep -Fq '(*x) = ((*x) + _self->v);' "$work/methods.c" \
        && grep -Fq 'bump(&b, &n, &r);' "$work/methods.c"; then
         ok "E78-6 vtable slot, definition, body and call site"

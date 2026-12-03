@@ -218,44 +218,44 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int tool_driver_file_has_import(const char *);
-int tool_driver_src_has_word(const char *, const char *);
-int tool_driver_src_has_prefix(const char *, const char *);
-int tool_driver_src_id0(int);
-int tool_driver_src_idc(int);
-const char * tool_driver_src_skip_ws_com(const char *);
-int tool_driver_src_recv_after(const char *);
-int tool_driver_src_has_str_recv(const char *);
-int tool_driver_src_has_new_expr(const char *);
-int tool_driver_src_has_Box_type(const char *);
-int tool_driver_src_declares_Box(const char *);
-int tool_driver_layer_wanted(const char *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_tool_driver_file_has_import(const char *);
+int ct_tool_driver_src_has_word(const char *, const char *);
+int ct_tool_driver_src_has_prefix(const char *, const char *);
+int ct_tool_driver_src_id0(int);
+int ct_tool_driver_src_idc(int);
+const char * ct_tool_driver_src_skip_ws_com(const char *);
+int ct_tool_driver_src_recv_after(const char *);
+int ct_tool_driver_src_has_str_recv(const char *);
+int ct_tool_driver_src_has_new_expr(const char *);
+int ct_tool_driver_src_has_Box_type(const char *);
+int ct_tool_driver_src_declares_Box(const char *);
+int ct_tool_driver_layer_wanted(const char *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:26 */
-int tool_driver_file_has_import(const char * path) {
+int ct_tool_driver_file_has_import(const char * path) {
     FILE * f = fopen(path, "r");
     char line[1024];
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
-    while (fgets(line, sizeof(line), f)) {
+    while (fgets(line, sizeof(line), f))     {
         char * p = line;
-        while ((((*p) == ' ') || ((*p) == '\t'))) {
+        while ((((*p) == ' ') || ((*p) == '\t')))         {
             p++;
         }
-        if (((strncmp(p, "import ", 7) == 0) || (strncmp(p, "import::", 8) == 0))) {
+        if (((strncmp(p, "import ", 7) == 0) || (strncmp(p, "import::", 8) == 0)))         {
             fclose(f);
             return 1;
         }
@@ -264,20 +264,20 @@ int tool_driver_file_has_import(const char * path) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:44 */
-int tool_driver_src_has_word(const char * s, const char * w) {
+int ct_tool_driver_src_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
-    while ((*p)) {
+    while ((*p))     {
         const char * q;
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             p++;
             continue;
         }
         q = p;
-        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))         {
             q++;
         }
-        if ((((size_t)((q - p)) == wn) && (strncmp(p, w, wn) == 0))) {
+        if ((((size_t)((q - p)) == wn) && (strncmp(p, w, wn) == 0)))         {
             return 1;
         }
         p = q;
@@ -285,20 +285,20 @@ int tool_driver_src_has_word(const char * s, const char * w) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:65 */
-int tool_driver_src_has_prefix(const char * s, const char * pre) {
+int ct_tool_driver_src_has_prefix(const char * s, const char * pre) {
     size_t pn = strlen(pre);
     const char * p = s;
-    while ((*p)) {
+    while ((*p))     {
         const char * q;
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             p++;
             continue;
         }
         q = p;
-        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))         {
             q++;
         }
-        if ((((size_t)((q - p)) >= pn) && (strncmp(p, pre, pn) == 0))) {
+        if ((((size_t)((q - p)) >= pn) && (strncmp(p, pre, pn) == 0)))         {
             return 1;
         }
         p = q;
@@ -306,31 +306,31 @@ int tool_driver_src_has_prefix(const char * s, const char * pre) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:86 */
-int tool_driver_src_id0(int c) {
+int ct_tool_driver_src_id0(int c) {
     return ((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || (c == '_'));
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:91 */
-int tool_driver_src_idc(int c) {
-    return (tool_driver_src_id0(c) || ((c >= '0') && (c <= '9')));
+int ct_tool_driver_src_idc(int c) {
+    return (ct_tool_driver_src_id0(c) || ((c >= '0') && (c <= '9')));
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:96 */
-const char * tool_driver_src_skip_ws_com(const char * p) {
-    for (; ; ) {
-        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+const char * ct_tool_driver_src_skip_ws_com(const char * p) {
+    for (; ; )     {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
         }
-        if (((p[0] == '/') && (p[1] == '/'))) {
-            while (((*p) && ((*p) != '\n'))) {
+        if (((p[0] == '/') && (p[1] == '/')))         {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
             continue;
         }
-        if (((p[0] == '/') && (p[1] == '*'))) {
+        if (((p[0] == '/') && (p[1] == '*')))         {
             p += 2;
-            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/')))))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p += 2;
             }
             continue;
@@ -339,33 +339,33 @@ const char * tool_driver_src_skip_ws_com(const char * p) {
     }
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:111 */
-int tool_driver_src_recv_after(const char * p) {
+int ct_tool_driver_src_recv_after(const char * p) {
     const char * w;
     size_t wn;
-    p = tool_driver_src_skip_ws_com(p);
-    if ((*p) != '.') {
+    p = ct_tool_driver_src_skip_ws_com(p);
+    if ((*p) != '.')     {
         return 0;
     }
-    p = tool_driver_src_skip_ws_com((p + 1));
-    if ((!tool_driver_src_id0((*p)))) {
+    p = ct_tool_driver_src_skip_ws_com((p + 1));
+    if ((!ct_tool_driver_src_id0((*p))))     {
         return 0;
     }
     w = p;
-    while (tool_driver_src_idc((*p))) {
+    while (ct_tool_driver_src_idc((*p)))     {
         p++;
     }
     wn = (size_t)((p - w));
-    p = tool_driver_src_skip_ws_com(p);
-    if ((*p) != '(') {
+    p = ct_tool_driver_src_skip_ws_com(p);
+    if ((*p) != '(')     {
         return 0;
     }
-    if (((wn == 6) && (strncmp(w, "format", 6) == 0))) {
+    if (((wn == 6) && (strncmp(w, "format", 6) == 0)))     {
         return 3;
     }
     return 1;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:129 */
-int tool_driver_src_has_str_recv(const char * s) {
+int ct_tool_driver_src_has_str_recv(const char * s) {
     const char * p = s;
     int last = 0;
     int hit = 0;
@@ -373,88 +373,88 @@ int tool_driver_src_has_str_recv(const char * s) {
     int ssig[16];
     int slit[16];
     int sp = 0;
-    while ((*p)) {
-        if (((p[0] == '/') && (p[1] == '/'))) {
-            while (((*p) && ((*p) != '\n'))) {
+    while ((*p))     {
+        if (((p[0] == '/') && (p[1] == '/')))         {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
             continue;
         }
-        if (((p[0] == '/') && (p[1] == '*'))) {
+        if (((p[0] == '/') && (p[1] == '*')))         {
             p += 2;
-            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/')))))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p += 2;
             }
             continue;
         }
-        if ((*p) == '\'') {
+        if ((*p) == '\'')         {
             p++;
-            while (((*p) && ((*p) != '\''))) {
-                if ((((*p) == '\\') && p[1])) {
+            while (((*p) && ((*p) != '\'')))             {
+                if ((((*p) == '\\') && p[1]))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
-            if (sp) {
+            if (sp)             {
                 slit[(sp - 1)] = ((++ssig[(sp - 1)] == 1) ? 1 : 0);
             }
             last = 1;
             continue;
         }
-        if ((*p) == '"') {
+        if ((*p) == '"')         {
             p++;
-            while (((*p) && ((*p) != '"'))) {
-                if ((((*p) == '\\') && p[1])) {
+            while (((*p) && ((*p) != '"')))             {
+                if ((((*p) == '\\') && p[1]))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
-            if (sp) {
+            if (sp)             {
                 slit[(sp - 1)] = ((++ssig[(sp - 1)] == 1) ? 1 : 0);
             }
-            hit |= tool_driver_src_recv_after(p);
+            hit |= ct_tool_driver_src_recv_after(p);
             last = 1;
             continue;
         }
-        if (tool_driver_src_id0((*p))) {
+        if (ct_tool_driver_src_id0((*p)))         {
             const char * w = p;
             size_t wn;
-            while (tool_driver_src_idc((*p))) {
+            while (ct_tool_driver_src_idc((*p)))             {
                 p++;
             }
             wn = (size_t)((p - w));
-            if ((((((((((wn == 6) && (strncmp(w, "return", 6) == 0)) || ((wn == 2) && (strncmp(w, "if", 2) == 0))) || ((wn == 5) && (strncmp(w, "while", 5) == 0))) || ((wn == 3) && (strncmp(w, "for", 3) == 0))) || ((wn == 6) && (strncmp(w, "switch", 6) == 0))) || ((wn == 6) && (strncmp(w, "sizeof", 6) == 0))) || ((wn == 4) && (strncmp(w, "case", 4) == 0))) || ((wn == 4) && (strncmp(w, "else", 4) == 0)))) {
+            if ((((((((((wn == 6) && (strncmp(w, "return", 6) == 0)) || ((wn == 2) && (strncmp(w, "if", 2) == 0))) || ((wn == 5) && (strncmp(w, "while", 5) == 0))) || ((wn == 3) && (strncmp(w, "for", 3) == 0))) || ((wn == 6) && (strncmp(w, "switch", 6) == 0))) || ((wn == 6) && (strncmp(w, "sizeof", 6) == 0))) || ((wn == 4) && (strncmp(w, "case", 4) == 0))) || ((wn == 4) && (strncmp(w, "else", 4) == 0))))             {
                 last = 3;
             }
-            else {
+            else             {
                 last = 1;
             }
-            if ((sp && (++ssig[(sp - 1)] > 1))) {
+            if ((sp && (++ssig[(sp - 1)] > 1)))             {
                 slit[(sp - 1)] = 0;
             }
             continue;
         }
-        if ((((*p) >= '0') && ((*p) <= '9'))) {
-            while ((tool_driver_src_idc((*p)) || ((*p) == '.'))) {
+        if ((((*p) >= '0') && ((*p) <= '9')))         {
+            while ((ct_tool_driver_src_idc((*p)) || ((*p) == '.')))             {
                 p++;
             }
-            if ((sp && (++ssig[(sp - 1)] > 1))) {
+            if ((sp && (++ssig[(sp - 1)] > 1)))             {
                 slit[(sp - 1)] = 0;
             }
             last = 1;
             continue;
         }
-        if ((*p) == '(') {
-            if (sp < 16) {
+        if ((*p) == '(')         {
+            if (sp < 16)             {
                 scall[sp] = ((last == 1) || (last == 2));
                 ssig[sp] = 0;
                 slit[sp] = 0;
@@ -464,22 +464,22 @@ int tool_driver_src_has_str_recv(const char * s) {
             last = 0;
             continue;
         }
-        if ((*p) == ')') {
+        if ((*p) == ')')         {
             int call = 0;
             int lit = 0;
             int sig = 0;
             int ok = 0;
             p++;
-            if (sp > 0) {
+            if (sp > 0)             {
                 call = scall[(sp - 1)];
                 lit = slit[(sp - 1)];
                 sig = ssig[(sp - 1)];
                 sp--;
                 ok = (((!call) && lit) && (sig == 1));
-                if (ok) {
-                    hit |= tool_driver_src_recv_after(p);
+                if (ok)                 {
+                    hit |= ct_tool_driver_src_recv_after(p);
                 }
-                if (sp > 0) {
+                if (sp > 0)                 {
                     ssig[(sp - 1)]++;
                     slit[(sp - 1)] = (ok ? 1 : 0);
                 }
@@ -487,10 +487,10 @@ int tool_driver_src_has_str_recv(const char * s) {
             last = 2;
             continue;
         }
-        if ((((*p) == ',') || ((*p) == ']'))) {
+        if ((((*p) == ',') || ((*p) == ']')))         {
             int close = ((*p) == ']');
             p++;
-            if (sp) {
+            if (sp)             {
                 ssig[(sp - 1)]++;
                 slit[(sp - 1)] = 0;
             }
@@ -503,54 +503,54 @@ int tool_driver_src_has_str_recv(const char * s) {
     return hit;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:232 */
-int tool_driver_src_has_new_expr(const char * s) {
+int ct_tool_driver_src_has_new_expr(const char * s) {
     const char * p = s;
-    while ((*p)) {
-        if (((p[0] == '/') && (p[1] == '/'))) {
-            while (((*p) && ((*p) != '\n'))) {
+    while ((*p))     {
+        if (((p[0] == '/') && (p[1] == '/')))         {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
             continue;
         }
-        if (((p[0] == '/') && (p[1] == '*'))) {
+        if (((p[0] == '/') && (p[1] == '*')))         {
             p += 2;
-            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/')))))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p += 2;
             }
             continue;
         }
-        if ((((*p) == '"') || ((*p) == '\''))) {
+        if ((((*p) == '"') || ((*p) == '\'')))         {
             char q = (*p);
             p++;
-            while (((*p) && ((*p) != q))) {
-                if ((((*p) == '\\') && p[1])) {
+            while (((*p) && ((*p) != q)))             {
+                if ((((*p) == '\\') && p[1]))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
             continue;
         }
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             p++;
             continue;
         }
-{
+        {
             const char * q = p;
-            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))             {
                 q++;
             }
-            if ((((size_t)((q - p)) == 3) && (strncmp(p, "new", 3) == 0))) {
+            if ((((size_t)((q - p)) == 3) && (strncmp(p, "new", 3) == 0)))             {
                 const char * t = q;
-                while ((((*t) == ' ') || ((*t) == '\t'))) {
+                while ((((*t) == ' ') || ((*t) == '\t')))                 {
                     t++;
                 }
-                if (((((((*t) >= 'a') && ((*t) <= 'z')) || (((*t) >= 'A') && ((*t) <= 'Z'))) || ((*t) == '_')) || ((*t) == '{'))) {
+                if (((((((*t) >= 'a') && ((*t) <= 'z')) || (((*t) >= 'A') && ((*t) <= 'Z'))) || ((*t) == '_')) || ((*t) == '{')))                 {
                     return 1;
                 }
             }
@@ -560,54 +560,54 @@ int tool_driver_src_has_new_expr(const char * s) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:279 */
-int tool_driver_src_has_Box_type(const char * s) {
+int ct_tool_driver_src_has_Box_type(const char * s) {
     const char * p = s;
-    while ((*p)) {
-        if (((p[0] == '/') && (p[1] == '/'))) {
-            while (((*p) && ((*p) != '\n'))) {
+    while ((*p))     {
+        if (((p[0] == '/') && (p[1] == '/')))         {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
             continue;
         }
-        if (((p[0] == '/') && (p[1] == '*'))) {
+        if (((p[0] == '/') && (p[1] == '*')))         {
             p += 2;
-            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/')))))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p += 2;
             }
             continue;
         }
-        if ((((*p) == '"') || ((*p) == '\''))) {
+        if ((((*p) == '"') || ((*p) == '\'')))         {
             char q = (*p);
             p++;
-            while (((*p) && ((*p) != q))) {
-                if ((((*p) == '\\') && p[1])) {
+            while (((*p) && ((*p) != q)))             {
+                if ((((*p) == '\\') && p[1]))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
             continue;
         }
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             p++;
             continue;
         }
-{
+        {
             const char * q = p;
-            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))             {
                 q++;
             }
-            if ((((size_t)((q - p)) == 3) && ((strncmp(p, "Box", 3) == 0) || (strncmp(p, "box", 3) == 0)))) {
+            if ((((size_t)((q - p)) == 3) && ((strncmp(p, "Box", 3) == 0) || (strncmp(p, "box", 3) == 0))))             {
                 const char * t = q;
-                while ((((*t) == ' ') || ((*t) == '\t'))) {
+                while ((((*t) == ' ') || ((*t) == '\t')))                 {
                     t++;
                 }
-                if ((*t) == '<') {
+                if ((*t) == '<')                 {
                     return 1;
                 }
             }
@@ -617,65 +617,65 @@ int tool_driver_src_has_Box_type(const char * s) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:316 */
-int tool_driver_src_declares_Box(const char * s) {
+int ct_tool_driver_src_declares_Box(const char * s) {
     const char * p = s;
     int after_tag = 0;
-    while ((*p)) {
-        if (((p[0] == '/') && (p[1] == '/'))) {
-            while (((*p) && ((*p) != '\n'))) {
+    while ((*p))     {
+        if (((p[0] == '/') && (p[1] == '/')))         {
+            while (((*p) && ((*p) != '\n')))             {
                 p++;
             }
             continue;
         }
-        if (((p[0] == '/') && (p[1] == '*'))) {
+        if (((p[0] == '/') && (p[1] == '*')))         {
             p += 2;
-            while (((*p) && (!((p[0] == '*') && (p[1] == '/'))))) {
+            while (((*p) && (!((p[0] == '*') && (p[1] == '/')))))             {
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p += 2;
             }
             continue;
         }
-        if ((((*p) == '"') || ((*p) == '\''))) {
+        if ((((*p) == '"') || ((*p) == '\'')))         {
             char q = (*p);
             p++;
-            while (((*p) && ((*p) != q))) {
-                if ((((*p) == '\\') && p[1])) {
+            while (((*p) && ((*p) != q)))             {
+                if ((((*p) == '\\') && p[1]))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
             continue;
         }
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
-            if ((((((*p) != ' ') && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r'))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
+            if ((((((*p) != ' ') && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r')))             {
                 after_tag = 0;
             }
             p++;
             continue;
         }
-{
+        {
             const char * q = p;
-            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+            while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))             {
                 q++;
             }
-            if ((((size_t)((q - p)) == 6) && (strncmp(p, "struct", 6) == 0))) {
+            if ((((size_t)((q - p)) == 6) && (strncmp(p, "struct", 6) == 0)))             {
                 after_tag = 1;
             }
-            else {
-                if ((((size_t)((q - p)) == 5) && (strncmp(p, "union", 5) == 0))) {
+            else             {
+                if ((((size_t)((q - p)) == 5) && (strncmp(p, "union", 5) == 0)))                 {
                     after_tag = 1;
                 }
-                else {
-                    if ((((size_t)((q - p)) == 4) && (strncmp(p, "enum", 4) == 0))) {
+                else                 {
+                    if ((((size_t)((q - p)) == 4) && (strncmp(p, "enum", 4) == 0)))                     {
                         after_tag = 1;
                     }
-                    else {
-                        if (((after_tag && ((size_t)((q - p)) == 3)) && (strncmp(p, "Box", 3) == 0))) {
+                    else                     {
+                        if (((after_tag && ((size_t)((q - p)) == 3)) && (strncmp(p, "Box", 3) == 0)))                         {
                             return 1;
                         }
                         after_tag = 0;
@@ -688,30 +688,30 @@ int tool_driver_src_declares_Box(const char * s) {
     return 0;
 }
 /* selfhost/ct-ast/tool/driver/SourceScan.h.ct:365 */
-int tool_driver_layer_wanted(const char * src, int bi) {
-    if (src == 0) {
+int ct_tool_driver_layer_wanted(const char * src, int bi) {
+    if (src == 0)     {
         return 1;
     }
     int __ct_match84 __attribute__((unused)) = (bi);
-    if (1 && (__ct_match84 == 0)) {
-        return (((((((((tool_driver_src_has_word(src, "Vec") || tool_driver_src_has_word(src, "Map")) || tool_driver_src_has_word(src, "Str")) || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
+    if (1 && (__ct_match84 == 0))     {
+        return (((((((((ct_tool_driver_src_has_word(src, "Vec") || ct_tool_driver_src_has_word(src, "Map")) || ct_tool_driver_src_has_word(src, "Str")) || ct_tool_driver_src_has_word(src, "String")) || ct_tool_driver_src_has_word(src, "U16String")) || ct_tool_driver_src_has_word(src, "U16Str")) || ct_tool_driver_src_has_prefix(src, "str_")) || ct_tool_driver_src_has_prefix(src, "ct_str_")) || ct_tool_driver_src_has_prefix(src, "u16_")) || ((ct_tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (__ct_match84 == 1)) {
-        return tool_driver_src_has_word(src, "Option");
+    else if (1 && (__ct_match84 == 1))     {
+        return ct_tool_driver_src_has_word(src, "Option");
     }
-    else if (1 && (__ct_match84 == 2)) {
-        return tool_driver_src_has_word(src, "Result");
+    else if (1 && (__ct_match84 == 2))     {
+        return ct_tool_driver_src_has_word(src, "Result");
     }
-    else if (1 && (__ct_match84 == 3)) {
-        return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || (tool_driver_src_has_str_recv(src) != 0));
+    else if (1 && (__ct_match84 == 3))     {
+        return (((((((ct_tool_driver_src_has_word(src, "Str") || ct_tool_driver_src_has_word(src, "String")) || ct_tool_driver_src_has_word(src, "U16String")) || ct_tool_driver_src_has_word(src, "U16Str")) || ct_tool_driver_src_has_prefix(src, "str_")) || ct_tool_driver_src_has_prefix(src, "ct_str_")) || ct_tool_driver_src_has_prefix(src, "u16_")) || (ct_tool_driver_src_has_str_recv(src) != 0));
     }
-    else if (1 && (__ct_match84 == 4)) {
-        return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
+    else if (1 && (__ct_match84 == 4))     {
+        return (((((((ct_tool_driver_src_has_word(src, "Str") || ct_tool_driver_src_has_word(src, "String")) || ct_tool_driver_src_has_word(src, "U16String")) || ct_tool_driver_src_has_word(src, "U16Str")) || ct_tool_driver_src_has_prefix(src, "str_")) || ct_tool_driver_src_has_prefix(src, "ct_str_")) || ct_tool_driver_src_has_prefix(src, "u16_")) || ((ct_tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((__ct_match84 == 5)) || ((__ct_match84 == 6)))) {
-        return ((tool_driver_src_has_word(src, "U16String") || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "u16_"));
+    else if (1 && (((__ct_match84 == 5)) || ((__ct_match84 == 6))))     {
+        return ((ct_tool_driver_src_has_word(src, "U16String") || ct_tool_driver_src_has_word(src, "U16Str")) || ct_tool_driver_src_has_prefix(src, "u16_"));
     }
-    else {
-        return ((!tool_driver_src_declares_Box(src)) && (tool_driver_src_has_Box_type(src) || tool_driver_src_has_new_expr(src)));
+    else     {
+        return ((!ct_tool_driver_src_declares_Box(src)) && (ct_tool_driver_src_has_Box_type(src) || ct_tool_driver_src_has_new_expr(src)));
     }
 }

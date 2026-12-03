@@ -244,14 +244,14 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprTypes_vtbl frontend_parse_Expr_frontend_parse_ExprTypes_vtable;
+extern const struct frontend_parse_ExprTypes_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTypes_vtable;
 
 struct frontend_parse_ExprTypes {
     int unused;
 };
-int frontend_parse_closure_match(struct frontend_parse_Expr *, int, const char *, int, int);
-const char * frontend_parse_str_handle_value_text(struct frontend_parse_Expr *, int);
-int frontend_parse_str_handle_value(struct frontend_parse_Expr *, int, char *, int);
-const char * frontend_parse_chk_type_static_text(struct frontend_parse_Expr *, int);
+int ct_frontend_parse_closure_match(struct frontend_parse_Expr *, int, const char *, int, int);
+const char * ct_frontend_parse_str_handle_value_text(struct frontend_parse_Expr *, int);
+int ct_frontend_parse_str_handle_value(struct frontend_parse_Expr *, int, char *, int);
+const char * ct_frontend_parse_chk_type_static_text(struct frontend_parse_Expr *, int);
 
 #endif

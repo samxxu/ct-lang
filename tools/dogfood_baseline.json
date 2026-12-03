@@ -1,24 +1,24 @@
 {
   "backend/emit": {
-    "array_field": 13,
+    "array_field": 19,
     "errdefer": 5,
-    "fixed_buf": 7,
+    "fixed_buf": 13,
     "global_state": 0,
-    "intern": 78,
+    "intern": 90,
     "match": 9,
-    "snprintf": 11,
+    "snprintf": 13,
     "switch": 2,
-    "vec": 18,
+    "vec": 20,
     "vec_op": 22
   },
   "backend/lir": {
-    "array_field": 39,
+    "array_field": 44,
     "errdefer": 3,
-    "fixed_buf": 42,
+    "fixed_buf": 48,
     "global_state": 0,
-    "intern": 46,
+    "intern": 47,
     "match": 2,
-    "snprintf": 19,
+    "snprintf": 24,
     "switch": 11,
     "vec": 30,
     "vec_op": 70

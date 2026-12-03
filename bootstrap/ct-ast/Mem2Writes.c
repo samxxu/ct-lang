@@ -233,8 +233,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 typedef struct frontend_parse_ct_mem2_arg {
     int caller;
@@ -248,47 +248,47 @@ typedef struct frontend_parse_ct_mem2_call {
     int callee;
     int line;
 } frontend_parse_ct_mem2_call;
-static int mem2_add_arg(int, int, int, int, int);
-static int mem2_add_call(int, int, int);
-static int mem2_param_node(struct runtime_arena_Arena *, int, int);
-static int mem2_fn_params(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
-static int mem2_param_index(struct runtime_arena_Arena *, int, const char *);
-static int mem2_lhs_escapes(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
-static int mem2_container_method(const char *);
-static int mem2_receiver_is_container(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
-static void mem2_mark_direct(struct runtime_arena_Arena *, int, int);
-int frontend_parse_mem2_scan_function(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int);
-int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int, const char *);
+static __attribute__((unused)) int ct_mem2_add_arg(int, int, int, int, int);
+static __attribute__((unused)) int ct_mem2_add_call(int, int, int);
+static __attribute__((unused)) int ct_mem2_param_node(struct runtime_arena_Arena *, int, int);
+static __attribute__((unused)) int ct_mem2_fn_params(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
+static __attribute__((unused)) int ct_mem2_param_index(struct runtime_arena_Arena *, int, const char *);
+static __attribute__((unused)) int ct_mem2_lhs_escapes(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
+static __attribute__((unused)) int ct_mem2_container_method(const char *);
+static __attribute__((unused)) int ct_mem2_receiver_is_container(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int);
+static __attribute__((unused)) void ct_mem2_mark_direct(struct runtime_arena_Arena *, int, int);
+int ct_frontend_parse_mem2_scan_function(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int);
+int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int, int, int, int, const char *);
 static struct frontend_parse_ct_mem2_arg * frontend_parse_mem2_args;
 static int frontend_parse_mem2_nargs;
 static int frontend_parse_mem2_acap;
 static struct frontend_parse_ct_mem2_call * frontend_parse_mem2_calls;
 static int frontend_parse_mem2_ncalls;
 static int frontend_parse_mem2_ccap;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:79 */
-static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
+static __attribute__((unused)) int ct_mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
     struct frontend_parse_ct_mem2_arg * grown;
     int cap;
-    if (frontend_parse_mem2_nargs >= frontend_parse_mem2_acap) {
+    if (frontend_parse_mem2_nargs >= frontend_parse_mem2_acap)     {
         cap = ((frontend_parse_mem2_acap > 0) ? (frontend_parse_mem2_acap * 2) : 64);
-        if (cap > CAP_LIMIT) {
+        if (cap > CAP_LIMIT)         {
             cap = CAP_LIMIT;
         }
-        if (frontend_parse_mem2_nargs >= cap) {
+        if (frontend_parse_mem2_nargs >= cap)         {
             return (-1);
         }
         grown = (struct frontend_parse_ct_mem2_arg *)(realloc(frontend_parse_mem2_args, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown)) {
+        if ((!grown))         {
             return (-1);
         }
         frontend_parse_mem2_args = grown;
@@ -303,19 +303,19 @@ static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:102 */
-static int mem2_add_call(int caller, int callee, int line) {
+static __attribute__((unused)) int ct_mem2_add_call(int caller, int callee, int line) {
     struct frontend_parse_ct_mem2_call * grown;
     int cap;
-    if (frontend_parse_mem2_ncalls >= frontend_parse_mem2_ccap) {
+    if (frontend_parse_mem2_ncalls >= frontend_parse_mem2_ccap)     {
         cap = ((frontend_parse_mem2_ccap > 0) ? (frontend_parse_mem2_ccap * 2) : 64);
-        if (cap > CAP_LIMIT) {
+        if (cap > CAP_LIMIT)         {
             cap = CAP_LIMIT;
         }
-        if (frontend_parse_mem2_ncalls >= cap) {
+        if (frontend_parse_mem2_ncalls >= cap)         {
             return (-1);
         }
         grown = (struct frontend_parse_ct_mem2_call *)(realloc(frontend_parse_mem2_calls, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown)) {
+        if ((!grown))         {
             return (-1);
         }
         frontend_parse_mem2_calls = grown;
@@ -328,40 +328,40 @@ static int mem2_add_call(int caller, int callee, int line) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:124 */
-static int mem2_param_node(struct runtime_arena_Arena * ar, int params, int idx) {
+static __attribute__((unused)) int ct_mem2_param_node(struct runtime_arena_Arena * ar, int params, int idx) {
     int p;
     int i;
     p = params;
     i = 0;
-    while (((p > 0) && (i < idx))) {
+    while (((p > 0) && (i < idx)))     {
         p = ar->nodes[p].next;
         i++;
     }
     return ((p > 0) ? p : (-1));
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:139 */
-static int mem2_fn_params(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi) {
+static __attribute__((unused)) int ct_mem2_fn_params(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi) {
     int body;
-    if (((fi < 0) || (fi >= sym->nfunc))) {
+    if (((fi < 0) || (fi >= sym->nfunc)))     {
         return (-1);
     }
-    body = frontend_sym_sym_fn_at(sym, fi)->body;
-    if (((body < 0) || (body >= ar->nnode))) {
+    body = ct_frontend_sym_sym_fn_at(sym, fi)->body;
+    if (((body < 0) || (body >= ar->nnode)))     {
         return (-1);
     }
-    if (ar->nodes[body].kind != 3) {
+    if (ar->nodes[body].kind != 3)     {
         return (-1);
     }
     return ar->nodes[body].a;
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:150 */
-static int mem2_param_index(struct runtime_arena_Arena * ar, int params, const char * name) {
+static __attribute__((unused)) int ct_mem2_param_index(struct runtime_arena_Arena * ar, int params, const char * name) {
     int p;
     int i;
     p = params;
     i = 0;
-    while (p > 0) {
-        if (strcmp(ar->nodes[p].text2, name) == 0) {
+    while (p > 0)     {
+        if (strcmp(ar->nodes[p].text2, name) == 0)         {
             return i;
         }
         p = ar->nodes[p].next;
@@ -370,52 +370,52 @@ static int mem2_param_index(struct runtime_arena_Arena * ar, int params, const c
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:167 */
-static int mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int lhs) {
+static __attribute__((unused)) int ct_mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int lhs) {
     int k;
     int vi;
-    if (((lhs < 0) || (lhs >= ar->nnode))) {
+    if (((lhs < 0) || (lhs >= ar->nnode)))     {
         return 0;
     }
     k = ar->nodes[lhs].kind;
-    if (k == N_VAR) {
-        vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[lhs].text2);
-        if (vi < 0) {
+    if (k == N_VAR)     {
+        vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[lhs].text2);
+        if (vi < 0)         {
             return 0;
         }
-        return (frontend_sym_sym_scope_var_at(sym, vi)->is_global || frontend_sym_sym_scope_var_at(sym, vi)->is_static);
+        return (ct_frontend_sym_sym_scope_var_at(sym, vi)->is_global || ct_frontend_sym_sym_scope_var_at(sym, vi)->is_static);
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:183 */
-static int mem2_container_method(const char * name) {
+static __attribute__((unused)) int ct_mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:190 */
-static int mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int recv) {
+static __attribute__((unused)) int ct_mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int recv) {
     int vi;
-    if (((recv < 0) || (recv >= ar->nnode))) {
+    if (((recv < 0) || (recv >= ar->nnode)))     {
         return 0;
     }
-    if (ar->nodes[recv].kind != N_VAR) {
+    if (ar->nodes[recv].kind != N_VAR)     {
         return 0;
     }
-    vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[recv].text2);
-    if (vi < 0) {
+    vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[recv].text2);
+    if (vi < 0)     {
         return 0;
     }
-    return frontend_sym_ct_is_container_type(frontend_sym_sym_scope_var_at(sym, vi)->type);
+    return ct_frontend_sym_ct_is_container_type(ct_frontend_sym_sym_scope_var_at(sym, vi)->type);
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:202 */
-static void mem2_mark_direct(struct runtime_arena_Arena * ar, int pnode, int line) {
-    if (pnode < 0) {
+static __attribute__((unused)) void ct_mem2_mark_direct(struct runtime_arena_Arena * ar, int pnode, int line) {
+    if (pnode < 0)     {
         return;
     }
-    if (ar->nodes[pnode].num == 0) {
+    if (ar->nodes[pnode].num == 0)     {
         ar->nodes[pnode].num = (long)(line);
     }
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:211 */
-int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi, int params, int nstart, int nend) {
+int ct_frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
     int k;
@@ -425,80 +425,80 @@ int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct fr
     int arg;
     int pos;
     int callee;
-    if ((((!ar) || (!sym)) || (params < 0))) {
+    if ((((!ar) || (!sym)) || (params < 0)))     {
         return 0;
     }
-    if (nstart < 0) {
+    if (nstart < 0)     {
         nstart = 0;
     }
-    if (nend > ar->nnode) {
+    if (nend > ar->nnode)     {
         nend = ar->nnode;
     }
-    for (n = nstart; n < nend; n++) {
+    for (n = nstart; n < nend; n++)     {
         k = ar->nodes[n].kind;
-        if (k == N_ASSIGN) {
-            if (ar->nodes[n].aux != 0) {
+        if (k == N_ASSIGN)         {
+            if (ar->nodes[n].aux != 0)             {
                 continue;
             }
             rhs = ar->nodes[n].b;
-            if (((rhs < 0) || (rhs >= ar->nnode))) {
+            if (((rhs < 0) || (rhs >= ar->nnode)))             {
                 continue;
             }
-            if (ar->nodes[rhs].kind != N_VAR) {
+            if (ar->nodes[rhs].kind != N_VAR)             {
                 continue;
             }
-            cparam = mem2_param_index(ar, params, ar->nodes[rhs].text2);
-            if (cparam < 0) {
+            cparam = ct_mem2_param_index(ar, params, ar->nodes[rhs].text2);
+            if (cparam < 0)             {
                 continue;
             }
-            if ((!mem2_lhs_escapes(ar, sym, ar->nodes[n].a))) {
+            if ((!ct_mem2_lhs_escapes(ar, sym, ar->nodes[n].a)))             {
                 continue;
             }
-            p = mem2_param_node(ar, params, cparam);
-            mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
+            p = ct_mem2_param_node(ar, params, cparam);
+            ct_mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
             continue;
         }
-        if (k == N_MCALL) {
-            if ((!mem2_container_method(ar->nodes[n].text2))) {
+        if (k == N_MCALL)         {
+            if ((!ct_mem2_container_method(ar->nodes[n].text2)))             {
                 continue;
             }
             recv = ar->nodes[n].a;
-            if ((!mem2_receiver_is_container(ar, sym, recv))) {
+            if ((!ct_mem2_receiver_is_container(ar, sym, recv)))             {
                 continue;
             }
-            for (arg = ar->nodes[n].b; arg > 0; arg = ar->nodes[arg].next) {
-                if (ar->nodes[arg].kind != N_VAR) {
+            for (arg = ar->nodes[n].b; arg > 0; arg = ar->nodes[arg].next)             {
+                if (ar->nodes[arg].kind != N_VAR)                 {
                     continue;
                 }
-                cparam = mem2_param_index(ar, params, ar->nodes[arg].text2);
-                if (cparam < 0) {
+                cparam = ct_mem2_param_index(ar, params, ar->nodes[arg].text2);
+                if (cparam < 0)                 {
                     continue;
                 }
-                p = mem2_param_node(ar, params, cparam);
-                mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
+                p = ct_mem2_param_node(ar, params, cparam);
+                ct_mem2_mark_direct(ar, p, (int)(ar->nodes[n].line));
             }
             continue;
         }
-        if (k == N_CALL) {
-            if (ar->nodes[n].aux != 0) {
+        if (k == N_CALL)         {
+            if (ar->nodes[n].aux != 0)             {
                 continue;
             }
-            callee = frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
-            if (callee < 0) {
+            callee = ct_frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
+            if (callee < 0)             {
                 continue;
             }
-            if (mem2_add_call(fi, callee, (int)(ar->nodes[n].line)) != 0) {
+            if (ct_mem2_add_call(fi, callee, (int)(ar->nodes[n].line)) != 0)             {
                 return (-1);
             }
             pos = 0;
-            for (arg = ar->nodes[n].a; arg > 0; arg = ar->nodes[arg].next) {
-                if (ar->nodes[arg].kind == N_CLOSURE) {
+            for (arg = ar->nodes[n].a; arg > 0; arg = ar->nodes[arg].next)             {
+                if (ar->nodes[arg].kind == N_CLOSURE)                 {
                     pos += 2;
                     continue;
                 }
-                if (ar->nodes[arg].kind == N_VAR) {
-                    cparam = mem2_param_index(ar, params, ar->nodes[arg].text2);
-                    if (((cparam >= 0) && (mem2_add_arg(fi, cparam, callee, pos, (int)(ar->nodes[n].line)) != 0))) {
+                if (ar->nodes[arg].kind == N_VAR)                 {
+                    cparam = ct_mem2_param_index(ar, params, ar->nodes[arg].text2);
+                    if (((cparam >= 0) && (ct_mem2_add_arg(fi, cparam, callee, pos, (int)(ar->nodes[n].line)) != 0)))                     {
                         return (-1);
                     }
                 }
@@ -510,7 +510,7 @@ int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct fr
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:287 */
-int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
+int ct_frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;
     int j;
@@ -523,100 +523,100 @@ int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct fron
     const char * pname;
     long wline;
     char msg[512];
-    if (((!ar) || (!sym))) {
+    if (((!ar) || (!sym)))     {
         return 0;
     }
-    if (((fn_start < 0) || (fn_end < fn_start))) {
+    if (((fn_start < 0) || (fn_end < fn_start)))     {
         return 0;
     }
-    for (e = 0; e < frontend_parse_mem2_nargs; e++) {
-        if (((frontend_parse_mem2_args[e].callee < fn_start) || (frontend_parse_mem2_args[e].callee >= fn_end))) {
+    for (e = 0; e < frontend_parse_mem2_nargs; e++)     {
+        if (((frontend_parse_mem2_args[e].callee < fn_start) || (frontend_parse_mem2_args[e].callee >= fn_end)))         {
             continue;
         }
-        if (((frontend_parse_mem2_args[e].caller < fn_start) || (frontend_parse_mem2_args[e].caller >= fn_end))) {
+        if (((frontend_parse_mem2_args[e].caller < fn_start) || (frontend_parse_mem2_args[e].caller >= fn_end)))         {
             continue;
         }
-        if (frontend_parse_mem2_args[e].caller == frontend_parse_mem2_args[e].callee) {
+        if (frontend_parse_mem2_args[e].caller == frontend_parse_mem2_args[e].callee)         {
             continue;
         }
-        cparams = mem2_fn_params(ar, sym, frontend_parse_mem2_args[e].callee);
-        p = mem2_param_node(ar, cparams, frontend_parse_mem2_args[e].argpos);
-        if (p < 0) {
+        cparams = ct_mem2_fn_params(ar, sym, frontend_parse_mem2_args[e].callee);
+        p = ct_mem2_param_node(ar, cparams, frontend_parse_mem2_args[e].argpos);
+        if (p < 0)         {
             continue;
         }
         wline = ar->nodes[p].num;
-        if (wline == 0) {
+        if (wline == 0)         {
             continue;
         }
-        cparams = mem2_fn_params(ar, sym, frontend_parse_mem2_args[e].caller);
-        p = mem2_param_node(ar, cparams, frontend_parse_mem2_args[e].cparam);
-        if (p < 0) {
+        cparams = ct_mem2_fn_params(ar, sym, frontend_parse_mem2_args[e].caller);
+        p = ct_mem2_param_node(ar, cparams, frontend_parse_mem2_args[e].cparam);
+        if (p < 0)         {
             continue;
         }
-        if (ar->nodes[p].sflags == 0) {
+        if (ar->nodes[p].sflags == 0)         {
             ar->nodes[p].sflags = (int)(wline);
         }
     }
     errors = 0;
-    for (c = 0; c < frontend_parse_mem2_ncalls; c++) {
+    for (c = 0; c < frontend_parse_mem2_ncalls; c++)     {
         callee = frontend_parse_mem2_calls[c].callee;
         caller = frontend_parse_mem2_calls[c].caller;
-        if (((callee < fn_start) || (callee >= fn_end))) {
+        if (((callee < fn_start) || (callee >= fn_end)))         {
             continue;
         }
-        if (((caller < fn_start) || (caller >= fn_end))) {
+        if (((caller < fn_start) || (caller >= fn_end)))         {
             continue;
         }
-        if (caller == callee) {
+        if (caller == callee)         {
             continue;
         }
-        if (frontend_sym_sym_fn_at(sym, callee)->ntparams > 0) {
+        if (ct_frontend_sym_sym_fn_at(sym, callee)->ntparams > 0)         {
             continue;
         }
-        cparams = mem2_fn_params(ar, sym, callee);
-        if (cparams < 0) {
+        cparams = ct_mem2_fn_params(ar, sym, callee);
+        if (cparams < 0)         {
             continue;
         }
-        for (j = 0; j < frontend_sym_sym_fn_at(sym, callee)->nparams; j++) {
-            p = mem2_param_node(ar, cparams, j);
-            if (p < 0) {
+        for (j = 0; j < ct_frontend_sym_sym_fn_at(sym, callee)->nparams; j++)         {
+            p = ct_mem2_param_node(ar, cparams, j);
+            if (p < 0)             {
                 continue;
             }
-            if (((ar->nodes[p].num == 0) && (ar->nodes[p].sflags == 0))) {
+            if (((ar->nodes[p].num == 0) && (ar->nodes[p].sflags == 0)))             {
                 continue;
             }
-            if ((int)((unsigned char)(frontend_sym_sym_fn_pann(sym, callee, j))) == 1) {
+            if ((int)((unsigned char)(ct_frontend_sym_sym_fn_pann(sym, callee, j))) == 1)             {
                 continue;
             }
-            ptype = frontend_sym_sym_fn_ptype(sym, callee, j);
-            if (((!ptype) || (strchr(ptype, '*') == 0))) {
+            ptype = ct_frontend_sym_sym_fn_ptype(sym, callee, j);
+            if (((!ptype) || (strchr(ptype, '*') == 0)))             {
                 continue;
             }
-            if (strstr(ptype, "(*)") != 0) {
+            if (strstr(ptype, "(*)") != 0)             {
                 continue;
             }
-            if (strcmp(ptype, "void *") == 0) {
+            if (strcmp(ptype, "void *") == 0)             {
                 continue;
             }
-            if (strcmp(ptype, "char *") == 0) {
+            if (strcmp(ptype, "char *") == 0)             {
                 continue;
             }
-            if (strcmp(ptype, "const char *") == 0) {
+            if (strcmp(ptype, "const char *") == 0)             {
                 continue;
             }
             pname = ar->nodes[p].text2;
             wline = ar->nodes[p].num;
-            if (wline == 0) {
+            if (wline == 0)             {
                 wline = ar->nodes[p].sflags;
             }
-            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", frontend_sym_sym_fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
-            if (check_mode) {
-                tool_diag_ct_sem_error(frontend_parse_mem2_calls[c].line, 1, msg, path);
+            snprintf(msg, sizeof(msg), "call to '%s': parameter '%s' is stored outside the call (write at line %ld); declare the parameter 'borrow'", ct_frontend_sym_sym_fn_at(sym, callee)->name, (pname ? pname : "?"), wline);
+            if (check_mode)             {
+                ct_tool_diag_ct_sem_error(frontend_parse_mem2_calls[c].line, 1, msg, path);
                 errors++;
             }
-            else {
-                if (types_level > 0) {
-                    if (tool_diag_ct_type_fail(frontend_parse_mem2_calls[c].line, 1, msg, path) != 0) {
+            else             {
+                if (types_level > 0)                 {
+                    if (ct_tool_diag_ct_type_fail(frontend_parse_mem2_calls[c].line, 1, msg, path) != 0)                     {
                         errors++;
                     }
                 }

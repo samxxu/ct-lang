@@ -225,12 +225,12 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct backend_emit_EmitterTryOps_vtbl backend_emit_Emitter_backend_emit_EmitterTryOps_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct backend_emit_EmitterTryOps_vtbl ct_backend_emit_Emitter_backend_emit_EmitterTryOps_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:72 */
-static const char * backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
+static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     char * buf;
     size_t n;
@@ -238,76 +238,76 @@ static const char * backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_t
     int ninst;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
-    if (((!ctype) || (!ctype[0]))) {
+    if (((!ctype) || (!ctype[0])))     {
         return (const char *)(0);
     }
-    buf = tool_sh_ct_scratch_dup(ctype);
+    buf = ct_tool_sh_ct_scratch_dup(ctype);
     n = strlen(buf);
-    while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*')))) {
-        if (buf[(n - 1)] == '*') {
+    while (((n > 0) && ((buf[(n - 1)] == ' ') || (buf[(n - 1)] == '*'))))     {
+        if (buf[(n - 1)] == '*')         {
             return (const char *)(0);
         }
         buf[--n] = 0;
     }
-    if (strncmp(buf, "struct ", 7) == 0) {
+    if (strncmp(buf, "struct ", 7) == 0)     {
         memmove(buf, (buf + 7), (strlen((buf + 7)) + 1));
     }
-    else {
-        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0))) {
+    else     {
+        if (((strncmp(buf, "union ", 6) == 0) || (strncmp(buf, "enum ", 5) == 0)))         {
             return (const char *)(0);
         }
     }
-    inst = frontend_sym_ct_inst_find(buf);
-    if (inst < 0) {
+    inst = ct_frontend_sym_ct_inst_find(buf);
+    if (inst < 0)     {
         return (const char *)(0);
     }
-    ins = frontend_sym_ct_insts((&ninst));
-    if (((!ins) || (inst >= ninst))) {
+    ins = ct_frontend_sym_ct_insts((&ninst));
+    if (((!ins) || (inst >= ninst)))     {
         return (const char *)(0);
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2))) {
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return (const char *)(0);
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi))) {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
         return (const char *)(0);
     }
-    return runtime_text_ct_intern(buf);
+    return ct_runtime_text_ct_intern(buf);
 }
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:90 */
-static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
+static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int ninst;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
-    ins = frontend_sym_ct_insts((&ninst));
-    if ((((!ins) || (inst < 0)) || (inst >= ninst))) {
+    ins = ct_frontend_sym_ct_insts((&ninst));
+    if ((((!ins) || (inst < 0)) || (inst >= ninst)))     {
         return 0;
     }
-    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2))) {
+    if (((strcmp(ins[inst].tmpl, "Result") != 0) || (ins[inst].nargs != 2)))     {
         return 0;
     }
-    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi))) {
+    if (((ins[inst].tmpl_row < 0) || (ins[inst].tmpl_row >= _self->sym->builtin_tmpl_hi)))     {
         return 0;
     }
-    if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap) {
+    if (snprintf(val, (size_t)(vcap), "%s", ins[inst].ctype[0]) >= vcap)     {
         return 0;
     }
-    if (snprintf(err, (size_t)(ecap), "%s", ins[inst].carg[1]) >= ecap) {
+    if (snprintf(err, (size_t)(ecap), "%s", ins[inst].carg[1]) >= ecap)     {
         return 0;
     }
     return 1;
 }
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:107 */
-static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *self, int n) {
+static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     struct frontend_parse_Expr * ex;
     int i;
     (void)(_self);
-    ex = frontend_parse_expr_get();
-    for (i = 0; i < ex->ntry_cleanup; i++) {
-        if (ex->try_cleanup_node[i] == n) {
+    ex = ct_frontend_parse_expr_get();
+    for (i = 0; i < ex->ntry_cleanup; i++)     {
+        if (ex->try_cleanup_node[i] == n)         {
             return ex->try_cleanup_head[i];
         }
     }
@@ -315,7 +315,7 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *sel
 }
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:159 */
-static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
+static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     char * base;
     int si;
@@ -325,75 +325,75 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(v
     int m;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
-    if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0))) {
+    if (((!ctype) || (strncmp(ctype, "struct ", 7) != 0)))     {
         return 0;
     }
-    base = tool_sh_ct_scratch_dup((ctype + 7));
-{
+    base = ct_tool_sh_ct_scratch_dup((ctype + 7));
+    {
         size_t bl = strlen(base);
-        while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*')))) {
-            if (base[(bl - 1)] == '*') {
+        while (((bl > 0) && ((base[(bl - 1)] == ' ') || (base[(bl - 1)] == '*'))))         {
+            if (base[(bl - 1)] == '*')             {
                 return 0;
             }
             bl--;
             base[bl] = 0;
         }
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
+    if (si < 0)     {
         return 0;
     }
-    inst = frontend_sym_ct_inst_find(base);
-    ins = frontend_sym_ct_insts((&ninst));
-    for (n = 0; n < _self->arena->nnode; n++) {
-        if (_self->arena->nodes[n].kind != N_IMPL) {
+    inst = ct_frontend_sym_ct_inst_find(base);
+    ins = ct_frontend_sym_ct_insts((&ninst));
+    for (n = 0; n < _self->arena->nnode; n++)     {
+        if (_self->arena->nodes[n].kind != N_IMPL)         {
             continue;
         }
-        if (_self->arena->nodes[n].text2[0]) {
+        if (_self->arena->nodes[n].text2[0])         {
             continue;
         }
-        if (_self->arena->nodes[n].aux == si) {
+        if (_self->arena->nodes[n].aux == si)         {
         }
-        else {
-            if (((((_self->arena->nodes[n].aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp(_self->arena->nodes[n].text, ins[inst].tmpl) == 0))) {
+        else         {
+            if (((((_self->arena->nodes[n].aux == (-1)) && (inst >= 0)) && (inst < ninst)) && (strcmp(_self->arena->nodes[n].text, ins[inst].tmpl) == 0)))             {
             }
-            else {
+            else             {
                 continue;
             }
         }
-        for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next) {
-            if (strcmp(_self->arena->nodes[m].text2, "release") != 0) {
+        for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next)         {
+            if (strcmp(_self->arena->nodes[m].text2, "release") != 0)             {
                 continue;
             }
-            if (((_self->arena->nodes[m].a > 0) || _self->arena->nodes[m].c)) {
+            if (((_self->arena->nodes[m].a > 0) || _self->arena->nodes[m].c))             {
                 continue;
             }
-            if ((!(((_self->arena->nodes[m].d == 1) || (_self->cur_unit == (-1))) || (frontend_sym_sym_adt_struct_at(_self->sym, si)->owner == _self->cur_unit)))) {
+            if ((!(((_self->arena->nodes[m].d == 1) || (_self->cur_unit == (-1))) || (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->owner == _self->cur_unit))))             {
                 continue;
             }
-            fprintf(_self->out, "%s_release(&%s.%s); ", base, tmp, field);
+            fprintf(_self->out, "%s_release(&%s.%s); ", ct_backend_emit_ct_export_name(base), tmp, field);
             return 0;
         }
     }
-    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop) {
-        fprintf(_self->out, "%s_Drop_drop(&%s.%s); ", base, tmp, field);
+    if (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)     {
+        fprintf(_self->out, "ct_%s_Drop_drop(&%s.%s); ", base, tmp, field);
     }
     return 0;
 }
 
-const struct backend_emit_EmitterTryOps_vtbl backend_emit_Emitter_backend_emit_EmitterTryOps_vtable = {
-    .try_result_tag = backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag,
-    .try_result_cols = backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols,
-    .try_cleanup = backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup,
-    .try_release_payload = backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload
+const struct backend_emit_EmitterTryOps_vtbl ct_backend_emit_Emitter_backend_emit_EmitterTryOps_vtable = {
+    .try_result_tag = ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag,
+    .try_result_cols = ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols,
+    .try_cleanup = ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup,
+    .try_release_payload = ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

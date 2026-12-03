@@ -235,7 +235,7 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         || strncmp(base, "Option_", 7) == 0
         || strncmp(base, "Result_", 7) == 0
         || inst_is_builtin_Box(base)) {
-        fprintf(self->out, "    *(%s) = %s_retain(%s);\n", dst, base, src);
+        fprintf(self->out, "    *(%s) = %s_retain(%s);\n", dst, ct_export_name(base), src);
         return 0;
     }
     si = frontend::sym::sym_adt_find_struct(self->sym, base);
@@ -293,20 +293,20 @@ pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char 
     base = base_type_text(b);
     if (!base) return 0;
     if (strcmp(base, "String") == 0 || strcmp(base, "U16String") == 0) {
-        fprintf(self->out, "    %s_Drop_drop(%s);\n", base, expr);
+        fprintf(self->out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
     if (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
         || strncmp(base, "Option_", 7) == 0
         || strncmp(base, "Result_", 7) == 0
         || inst_is_builtin_Box(base)) {
-        fprintf(self->out, "    %s_release(%s);\n", base, expr);
+        fprintf(self->out, "    %s_release(%s);\n", ct_export_name(base), expr);
         return 0;
     }
     si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
     if (!frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst && frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl) {
-        fprintf(self->out, "    %s_Drop_drop(%s);\n", base, expr);
+        fprintf(self->out, "    ct_%s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
     /* S1a-0 C2p-8: the nested field expression is generated text whose depth
@@ -535,16 +535,16 @@ static int elem_emit_life_at(struct Emitter *self, const char *ctype, const char
     if (pfx) {
         if (!retain && (strncmp(pfx, "Vec_", 4) == 0 || strncmp(pfx, "Map_", 4) == 0))
             fprintf(self->out, "    if ((%s)->h != 0) (void)%s_release(%s);\n",
-                    expr, pfx, expr);
+                    expr, ct_export_name(pfx), expr);
         else
-            fprintf(self->out, "    (void)%s_%s(%s);\n", pfx,
+            fprintf(self->out, "    (void)%s_%s(%s);\n", ct_export_name(pfx),
                     retain ? "retain" : "release", expr);
         return 0;
     }
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     if (elem_has_protocol(self, ctype)) {
-        fprintf(self->out, "    (void)%s_%s(%s);\n", base,
+        fprintf(self->out, "    (void)%s_%s(%s);\n", ct_export_name(base),
                 retain ? "retain" : "release", expr);
         return 0;
     }
@@ -588,7 +588,7 @@ pub int emit_Box_helpers(struct Emitter *self, int u)
         if (i < 0 || i >= n) continue;
         ctype = ins[i].ctype[0];
         fprintf(self->out,
-                "static void __attribute__((unused)) %s__payload_release(%s *p)\n{\n",
+                "static void __attribute__((unused)) %s__payload_release(%s *p) {\n",
                 ins[i].name, ctype);
         if (!Box_type_owns(self, ctype, 0)) {
             fputs("    (void)p;\n", self->out);
@@ -597,7 +597,7 @@ pub int emit_Box_helpers(struct Emitter *self, int u)
         }
         fputs("}\n\n", self->out);
         fprintf(self->out,
-                "static __attribute__((unused)) struct %s %s__new(%s *v)\n{\n",
+                "static __attribute__((unused)) struct %s %s__new(%s *v) {\n",
                 ins[i].name, ins[i].name, ctype);
         fputs("    struct ct_Box_hdr *h;\n", self->out);
         fprintf(self->out, "    struct %s b;\n", ins[i].name);
@@ -615,7 +615,7 @@ pub int emit_Box_helpers(struct Emitter *self, int u)
               "    return b;\n"
               "}\n\n", self->out);
         fprintf(self->out,
-                "static __attribute__((unused)) struct %s %s__copy(%s *v)\n{\n",
+                "static __attribute__((unused)) struct %s %s__copy(%s *v) {\n",
                 ins[i].name, ins[i].name, ctype);
         fputs("    struct ct_Box_hdr *h;\n", self->out);
         fprintf(self->out, "    struct %s b;\n", ins[i].name);
@@ -689,11 +689,11 @@ pub int emit_adt_life_defs(struct Emitter *self, int u)
         d = backend::lir::lmod_spell_row(def);
         r = def;
         if (d->a)
-            fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self)\n{\n",
-                    d->t1, d->t1, d->t1);
+            fprintf(self->out, "static __attribute__((unused)) struct %s %s_retain(struct %s *self) {\n",
+                    d->t1, ct_export_name(d->t1), d->t1);
         else
-            fprintf(self->out, "struct %s %s_retain(struct %s *self)\n{\n",
-                    d->t1, d->t1, d->t1);
+            fprintf(self->out, "struct %s %s_retain(struct %s *self) {\n",
+                    d->t1, ct_export_name(d->t1), d->t1);
         for (j = 0; j < nr; j++) {
             struct LSpellRow *vr = backend::lir::lmod_spell_row(j);
             if (!vr || vr->kind != LSP_ADTVAR || vr->parent != r) continue;
@@ -702,17 +702,17 @@ pub int emit_adt_life_defs(struct Emitter *self, int u)
                 struct LSpellRow *fr = backend::lir::lmod_spell_row(f);
                 if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                 fprintf(self->out, "        self->u.%s.%s = %s_retain(&self->u.%s.%s);\n",
-                        vr->t1, fr->t1, fr->t2, vr->t1, fr->t1);
+                        vr->t1, fr->t1, ct_export_name(fr->t2), vr->t1, fr->t1);
             }
             fputs("    }\n", self->out);
         }
         fputs("    return *self;\n}\n\n", self->out);
         if (d->a)
-            fprintf(self->out, "static __attribute__((unused)) void %s_release(struct %s *self)\n{\n",
-                    d->t1, d->t1);
+            fprintf(self->out, "static __attribute__((unused)) void %s_release(struct %s *self) {\n",
+                    ct_export_name(d->t1), d->t1);
         else
-            fprintf(self->out, "void %s_release(struct %s *self)\n{\n",
-                    d->t1, d->t1);
+            fprintf(self->out, "void %s_release(struct %s *self) {\n",
+                    ct_export_name(d->t1), d->t1);
         fputs("    if (self == 0) return;\n", self->out);
         for (j = 0; j < nr; j++) {
             struct LSpellRow *vr = backend::lir::lmod_spell_row(j);
@@ -723,10 +723,10 @@ pub int emit_adt_life_defs(struct Emitter *self, int u)
                 if (!fr || fr->kind != LSP_ADTFIELD || fr->parent != j) continue;
                 if (fr->b)
                     fprintf(self->out, "        if ((self->u.%s.%s).h != 0) (void)%s_release(&self->u.%s.%s);\n",
-                            vr->t1, fr->t1, fr->t2, vr->t1, fr->t1);
+                            vr->t1, fr->t1, ct_export_name(fr->t2), vr->t1, fr->t1);
                 else
                     fprintf(self->out, "        %s_release(&self->u.%s.%s);\n",
-                            fr->t2, vr->t1, fr->t1);
+                            ct_export_name(fr->t2), vr->t1, fr->t1);
             }
             fputs("    }\n", self->out);
         }
@@ -808,25 +808,21 @@ pub void emit_slice_helpers(struct Emitter *self)
 {
     fputs("#include <stdio.h>\n#include <stdlib.h>\n", self->out);
     fputs("struct __ct_slice { void *ptr; int len; };\n", self->out);
-    fputs("static void __attribute__((unused)) __ct_slice_check(struct __ct_slice *s, int i)\n"
-          "{\n"
+    fputs("static void __attribute__((unused)) __ct_slice_check(struct __ct_slice *s, int i) {\n"
           "    if (i < 0 || i >= s->len) {\n"
           "        fprintf(stderr, \"ct: slice index %d out of bounds (length %d)\\n\", i, s->len);\n"
           "        exit(1);\n"
           "    }\n"
           "}\n"
-          "__attribute__((unused)) static void *__ct_slice_at(struct __ct_slice *s, int i, unsigned long esz)\n"
-          "{\n"
+          "__attribute__((unused)) static void *__ct_slice_at(struct __ct_slice *s, int i, unsigned long esz) {\n"
           "    __ct_slice_check(s, i);\n"
           "    return (char *)s->ptr + (unsigned long)i * esz;\n"
           "}\n"
-          "__attribute__((unused)) static void *__ct_slice_get(struct __ct_slice s, int i, unsigned long esz)\n"
-          "{\n"
+          "__attribute__((unused)) static void *__ct_slice_get(struct __ct_slice s, int i, unsigned long esz) {\n"
           "    if (i < 0 || i >= s.len) return 0;\n"
           "    return (char *)s.ptr + (unsigned long)i * esz;\n"
           "}\n"
-          "__attribute__((unused)) static struct __ct_slice __ct_slice_range(void *p, int len, int lo, int hi, unsigned long esz, const char *where)\n"
-          "{\n"
+          "__attribute__((unused)) static struct __ct_slice __ct_slice_range(void *p, int len, int lo, int hi, unsigned long esz, const char *where) {\n"
           "    struct __ct_slice s;\n"
           "    if (lo < 0 || hi < lo || hi > len) {\n"
           "        fprintf(stderr, \"%s: slice construction out of bounds: [%d,%d) for length %d\\n\", where, lo, hi, len);\n"
@@ -966,8 +962,7 @@ pub int emit_unit_body(struct Emitter *self, int u)
     }
     if (self->runtime_checks && *self->runtime_checks) {
         fputs("#include <stdio.h>\n#include <stdlib.h>\n", self->out);
-        fputs("static void *__attribute__((unused)) __ct_vt_guard(void *vt, const char *file, int line, const char *method)\n"
-              "{\n"
+        fputs("static void *__attribute__((unused)) __ct_vt_guard(void *vt, const char *file, int line, const char *method) {\n"
               "    if (!vt) {\n"
               "        fprintf(stderr, \"%s:%d: runtime check: null vtable in call to '%s'\\n\", file, line, method);\n"
               "        abort();\n"
@@ -1004,55 +999,45 @@ pub int emit_unit_body(struct Emitter *self, int u)
     }
     if (self->sym->atomic_used) {
         fputs(
-"static inline __attribute__((unused)) int __ct_atomic_load_int(_Atomic(int) *p)\n"
-"{\n"
+"/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
+"#define _Atomic(T) T\n"
+"static inline __attribute__((unused)) int __ct_atomic_load_int(_Atomic(int) *p) {\n"
 "    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_int(_Atomic(int) *p, int v)\n"
-"{\n"
+"static inline __attribute__((unused)) void __ct_atomic_store_int(_Atomic(int) *p, int v) {\n"
 "    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_int(_Atomic(int) *p, int *e, int v)\n"
-"{\n"
+"static inline __attribute__((unused)) _Bool __ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n"
 "    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) long __ct_atomic_load_long(_Atomic(long) *p)\n"
-"{\n"
+"static inline __attribute__((unused)) long __ct_atomic_load_long(_Atomic(long) *p) {\n"
 "    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_long(_Atomic(long) *p, long v)\n"
-"{\n"
+"static inline __attribute__((unused)) void __ct_atomic_store_long(_Atomic(long) *p, long v) {\n"
 "    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_long(_Atomic(long) *p, long *e, long v)\n"
-"{\n"
+"static inline __attribute__((unused)) _Bool __ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n"
 "    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_load_bool(_Atomic(_Bool) *p)\n"
-"{\n"
+"static inline __attribute__((unused)) _Bool __ct_atomic_load_bool(_Atomic(_Bool) *p) {\n"
 "    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v)\n"
-"{\n"
+"static inline __attribute__((unused)) void __ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n"
 "    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v)\n"
-"{\n"
+"static inline __attribute__((unused)) _Bool __ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n"
 "    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void *__ct_atomic_load_ptr(_Atomic(void *) *p)\n"
-"{\n"
+"static inline __attribute__((unused)) void *__ct_atomic_load_ptr(_Atomic(void *) *p) {\n"
 "    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_ptr(_Atomic(void *) *p, void *v)\n"
-"{\n"
+"static inline __attribute__((unused)) void __ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n"
 "    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v)\n"
-"{\n"
+"static inline __attribute__((unused)) _Bool __ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n"
 "    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n"
 "                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
@@ -1210,12 +1195,12 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
             if (!sl) return self->fail("out of memory");
             tslot = sl;
         }
-        cname = runtime::text::ct_internf("%s_%s_%s", iname, tname, tslot);
+        cname = ct_export_name(runtime::text::ct_internf("%s_%s_%s",
+                                                         iname, tname, tslot));
     } else {
         const char *suf = emit_overload_suffix(self, im[ki].node, m);
         if (!suf) return self->fail("out of memory");
-        cname = runtime::text::ct_internf("%s_%s%s", iname,
-                                          self->arena->nodes[m].text2, suf);
+        cname = ct_export_join(iname, self->arena->nodes[m].text2, suf);
     }
     if (!cname) return self->fail("out of memory");
     if (!sb_begin(self, self->arena->nodes[m].text2, iname))
@@ -1358,8 +1343,8 @@ pub int impl_emit_one(struct Emitter *self, int ki, int ii)
                                      ins[ii].carg, ins[ii].ctype, -1,
                                      (char *)cuse, TEXT_LIMIT) != 0)
                 return -1;
-            fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n",
-                    cuse, ins[ii].name, cuse);
+            fprintf(self->out, "static const struct %s_vtbl %s __attribute__((unused)) = {\n",
+                    cuse, ct_export_join(ins[ii].name, cuse, "_vtable"));
             for (m = self->arena->nodes[im[ki].node].a; m >= 0; m = self->arena->nodes[m].next) {
                 int ti_e = frontend::sym::sym_adt_find_trait(self->sym, cuse);
                 const char *vsl = self->arena->nodes[m].text2;
@@ -1370,8 +1355,9 @@ pub int impl_emit_one(struct Emitter *self, int ki, int ii)
                     vsl = sl;
                 }
                 if (!first) fputs(",\n", self->out);
-                fprintf(self->out, "    .%s = %s_%s_%s", vsl,
-                        ins[ii].name, cuse, vsl);
+                fprintf(self->out, "    .%s = %s", vsl,
+                        ct_export_name(tool::sh::ct_scratch_fmt("%s_%s_%s",
+                                      ins[ii].name, cuse, vsl)));
                 first = 0;
             }
             fputs("\n};\n\n", self->out);
@@ -1464,21 +1450,21 @@ static int emit_elem_pair(struct Emitter *self, const char *iname,
     ename = elem;
     if (strncmp(ename, "struct ", 7) == 0) ename += 7;
     fprintf(self->out,
-            "static void __attribute__((unused)) %s%s_retain(%s *e)\n{\n",
+            "static void __attribute__((unused)) %s%s_retain(%s *e) {\n",
             iname, suffix, elem);
-    if (protocol) fprintf(self->out, "    *e = %s_retain(e);\n}\n\n", ename);
+    if (protocol) fprintf(self->out, "    *e = %s_retain(e);\n}\n\n", ct_export_name(ename));
     else if (fieldwise) {
         if (elem_emit_life_at(self, elem, "e", 1, 0) != 0) return -1;
         fputs("}\n\n", self->out);
     } else fputs("    (void)e;\n}\n\n", self->out);
     fprintf(self->out,
-            "static void __attribute__((unused)) %s%s_release(%s *e)\n{\n",
+            "static void __attribute__((unused)) %s%s_release(%s *e) {\n",
             iname, suffix, elem);
     if (protocol && handle)
         fprintf(self->out, "    if (e->h == 0) return;\n    (void)%s_release(e);\n}\n\n",
-                ename);
+                ct_export_name(ename));
     else if (protocol)
-        fprintf(self->out, "    (void)%s_release(e);\n}\n\n", ename);
+        fprintf(self->out, "    (void)%s_release(e);\n}\n\n", ct_export_name(ename));
     else if (fieldwise) {
         if (elem_emit_life_at(self, elem, "e", 0, 0) != 0) return -1;
         fputs("}\n\n", self->out);
@@ -1539,7 +1525,8 @@ pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
             if (!self->decl_is_pub(N_STRUCT, base)
                 || self->arena->nodes[m].d != 1)
                 fputs("static ", self->out);
-            fprintf(self->out, "%s %s_%s(%s *);\n", rtype, base, mname, want);
+            fprintf(self->out, "%s %s(%s *);\n", rtype,
+                    ct_export_join(base, mname, ""), want);
         }
     }
     return 0;
@@ -1803,7 +1790,7 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
         int nr = backend::lir::lmod_plan_row_count(), r;
         for (r = 0; r < nr; r++) {
             if (backend::lir::lmod_plan_row_kind(r) != LPS_DROP || backend::lir::lmod_plan_row_unit(r) != u) continue;
-            fprintf(self->out, "void %s_Drop_drop(void *);\n",
+            fprintf(self->out, "void ct_%s_Drop_drop(void *);\n",
                     frontend::sym::sym_adt_struct_at(self->sym, backend::lir::lmod_plan_row_node(r))->name);
         }
     }

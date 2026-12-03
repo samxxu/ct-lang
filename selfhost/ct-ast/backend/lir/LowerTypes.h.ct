@@ -229,7 +229,7 @@ pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefi
             char lead[512];
             snprintf(lead, sizeof(lead), ".%s", prefix);
             n = snprintf(buf + u, (size_t)(cap - u),
-                         "%s%s__%s_vptr = &%s_%s_vtable",
+                         "%s%s__%s_vptr = &ct_%s_%s_vtable",
                          u > 0 ? ", " : "", lead, low, tag, d->uses[i]);
         }
         if (n < 0 || u + n >= cap) return -1;
@@ -276,7 +276,7 @@ pub int lw_vptr_stmts(struct LowerSession *w, const char *tag, const char *recv,
         int n;
         lw_low_text(d->uses[i], low, (int)sizeof(low));
         n = snprintf(buf + u, (size_t)(cap - u),
-                     "%s%s.__%s_vptr = &%s_%s_vtable;\n", u > 0 ? "" : "",
+                     "%s%s.__%s_vptr = &ct_%s_%s_vtable;\n", u > 0 ? "" : "",
                      recv, low, tag, d->uses[i]);
         if (n < 0 || u + n >= cap) return -1;
         u += n;
@@ -913,7 +913,7 @@ pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
         } else if (retmode[i] && kind) {
             size_t pl = strlen(lw_own_prefix(w, s->fields[fi].type, kind)) + 10;
             if (used + pl + (size_t)(e0 - fs) + 3 >= cap) { free(buf); return 0; }
-            used += (size_t)snprintf(buf + used, cap - used, "%s_retain(&(",
+            used += (size_t)snprintf(buf + used, cap - used, "ct_%s_retain(&(",
                                      lw_own_prefix(w, s->fields[fi].type, kind));
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);

@@ -227,76 +227,76 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_parse_loop_count_class(const char *);
-int frontend_parse_map_brace_target(const char *, char *, int, char *, int, char *, int, char *, int);
-int frontend_parse_map_brace_target_text(const char *, const char * *, const char * *, const char * *, const char * *);
-int frontend_parse_range_digit(int, int);
-int frontend_parse_range_dim_value(const char *, long *);
-void frontend_parse_range_element_spelling(const char *, char *, int);
-const char * frontend_parse_range_element_spelling_text(const char *);
-int frontend_parse_range_vec_target(const char *, char *, int, char *, int);
-int frontend_parse_range_vec_target_text(const char *, const char * *, const char * *);
-int frontend_parse_vbrace_type_same(const char *, const char *);
-static int range_word_is(const char *, int, const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_parse_loop_count_class(const char *);
+int ct_frontend_parse_map_brace_target(const char *, char *, int, char *, int, char *, int, char *, int);
+int ct_frontend_parse_map_brace_target_text(const char *, const char * *, const char * *, const char * *, const char * *);
+int ct_frontend_parse_range_digit(int, int);
+int ct_frontend_parse_range_dim_value(const char *, long *);
+void ct_frontend_parse_range_element_spelling(const char *, char *, int);
+const char * ct_frontend_parse_range_element_spelling_text(const char *);
+int ct_frontend_parse_range_vec_target(const char *, char *, int, char *, int);
+int ct_frontend_parse_range_vec_target_text(const char *, const char * *, const char * *);
+int ct_frontend_parse_vbrace_type_same(const char *, const char *);
+static __attribute__((unused)) int ct_range_word_is(const char *, int, const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:55 */
-static int range_word_is(const char * w, int n, const char * kw) {
+static __attribute__((unused)) int ct_range_word_is(const char * w, int n, const char * kw) {
     int i;
-    for (i = 0; i < n; i++) {
-        if (((!kw[i]) || (w[i] != kw[i]))) {
+    for (i = 0; i < n; i++)     {
+        if (((!kw[i]) || (w[i] != kw[i])))         {
             return 0;
         }
     }
     return (kw[n] == 0);
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:64 */
-int frontend_parse_loop_count_class(const char * t) {
+int ct_frontend_parse_loop_count_class(const char * t) {
     int n;
     int words;
-    if (((strchr(t, '*') || strchr(t, '[')) || strchr(t, '('))) {
+    if (((strchr(t, '*') || strchr(t, '[')) || strchr(t, '(')))     {
         return 0;
     }
-    if (((strncmp(t, "struct ", 7) == 0) || (strncmp(t, "union ", 6) == 0))) {
+    if (((strncmp(t, "struct ", 7) == 0) || (strncmp(t, "union ", 6) == 0)))     {
         return 0;
     }
-    if (strncmp(t, "enum ", 5) == 0) {
+    if (strncmp(t, "enum ", 5) == 0)     {
         return 1;
     }
     words = 0;
-    while ((*t)) {
+    while ((*t))     {
         const char * w;
-        while ((((*t) == ' ') || ((*t) == '\t'))) {
+        while ((((*t) == ' ') || ((*t) == '\t')))         {
             t++;
         }
-        if ((!(*t))) {
+        if ((!(*t)))         {
             break;
         }
         w = t;
         n = 0;
-        while ((((*t) && ((*t) != ' ')) && ((*t) != '\t'))) {
+        while ((((*t) && ((*t) != ' ')) && ((*t) != '\t')))         {
             t++;
             n++;
         }
-        if ((range_word_is(w, n, "const") || range_word_is(w, n, "volatile"))) {
+        if ((ct_range_word_is(w, n, "const") || ct_range_word_is(w, n, "volatile")))         {
             continue;
         }
         words = 1;
-        if (((((((range_word_is(w, n, "char") || range_word_is(w, n, "short")) || range_word_is(w, n, "int")) || range_word_is(w, n, "long")) || range_word_is(w, n, "signed")) || range_word_is(w, n, "unsigned")) || range_word_is(w, n, "_Bool"))) {
+        if (((((((ct_range_word_is(w, n, "char") || ct_range_word_is(w, n, "short")) || ct_range_word_is(w, n, "int")) || ct_range_word_is(w, n, "long")) || ct_range_word_is(w, n, "signed")) || ct_range_word_is(w, n, "unsigned")) || ct_range_word_is(w, n, "_Bool")))         {
             continue;
         }
-        if (((range_word_is(w, n, "float") || range_word_is(w, n, "double")) || range_word_is(w, n, "void"))) {
+        if (((ct_range_word_is(w, n, "float") || ct_range_word_is(w, n, "double")) || ct_range_word_is(w, n, "void")))         {
             return 0;
         }
         return (-1);
@@ -304,75 +304,75 @@ int frontend_parse_loop_count_class(const char * t) {
     return (words ? 1 : (-1));
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:97 */
-int frontend_parse_map_brace_target_text(const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
+int ct_frontend_parse_map_brace_target_text(const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
     const char * base;
     int ii;
     struct frontend_sym_StructInst * ins;
-    if (entry) {
+    if (entry)     {
         (*entry) = "";
     }
-    if (iname) {
+    if (iname)     {
         (*iname) = "";
     }
-    if (ktype) {
+    if (ktype)     {
         (*ktype) = "";
     }
-    if (vtype) {
+    if (vtype)     {
         (*vtype) = "";
     }
-    if (strncmp(type, "struct ", 7) != 0) {
+    if (strncmp(type, "struct ", 7) != 0)     {
         return 0;
     }
     base = (type + 7);
-    if (strpbrk(base, " *[(")) {
+    if (strpbrk(base, " *[("))     {
         return 0;
     }
-    ins = frontend_sym_ct_insts(0);
-    ii = frontend_sym_ct_inst_find(base);
-    if (((!ins) || (ii < 0))) {
+    ins = ct_frontend_sym_ct_insts(0);
+    ii = ct_frontend_sym_ct_inst_find(base);
+    if (((!ins) || (ii < 0)))     {
         return 0;
     }
-    if (((strcmp(ins[ii].tmpl, "Map") != 0) || (ins[ii].nargs != 2))) {
+    if (((strcmp(ins[ii].tmpl, "Map") != 0) || (ins[ii].nargs != 2)))     {
         return 0;
     }
-    if (strncmp(ins[ii].name, "Map_", 4) != 0) {
+    if (strncmp(ins[ii].name, "Map_", 4) != 0)     {
         return 0;
     }
-    if (entry) {
-        (*entry) = runtime_text_ct_internf("struct MapEntry_%s", (ins[ii].name + 4));
+    if (entry)     {
+        (*entry) = ct_runtime_text_ct_internf("struct MapEntry_%s", (ins[ii].name + 4));
     }
-    if (iname) {
+    if (iname)     {
         (*iname) = ins[ii].name;
     }
-    if (ktype) {
+    if (ktype)     {
         (*ktype) = ins[ii].ctype[0];
     }
-    if (vtype) {
+    if (vtype)     {
         (*vtype) = ins[ii].ctype[1];
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:124 */
-int frontend_parse_map_brace_target(const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
+int ct_frontend_parse_map_brace_target(const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
     const char * base;
     int ii;
     struct frontend_sym_StructInst * ins;
-    if (strncmp(type, "struct ", 7) != 0) {
+    if (strncmp(type, "struct ", 7) != 0)     {
         return 0;
     }
     base = (type + 7);
-    if (strpbrk(base, " *[(")) {
+    if (strpbrk(base, " *[("))     {
         return 0;
     }
-    ins = frontend_sym_ct_insts(0);
-    ii = frontend_sym_ct_inst_find(base);
-    if (((!ins) || (ii < 0))) {
+    ins = ct_frontend_sym_ct_insts(0);
+    ii = ct_frontend_sym_ct_inst_find(base);
+    if (((!ins) || (ii < 0)))     {
         return 0;
     }
-    if (((strcmp(ins[ii].tmpl, "Map") != 0) || (ins[ii].nargs != 2))) {
+    if (((strcmp(ins[ii].tmpl, "Map") != 0) || (ins[ii].nargs != 2)))     {
         return 0;
     }
-    if (strncmp(ins[ii].name, "Map_", 4) != 0) {
+    if (strncmp(ins[ii].name, "Map_", 4) != 0)     {
         return 0;
     }
     snprintf(entry, (size_t)(ecap), "struct MapEntry_%s", (ins[ii].name + 4));
@@ -382,70 +382,70 @@ int frontend_parse_map_brace_target(const char * type, char * entry, int ecap, c
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:145 */
-int frontend_parse_range_digit(int c, int base) {
-    if (((c >= '0') && (c <= '9'))) {
+int ct_frontend_parse_range_digit(int c, int base) {
+    if (((c >= '0') && (c <= '9')))     {
         return (((c - '0') < base) ? (c - '0') : (-1));
     }
-    if (base == 16) {
-        if (((c >= 'a') && (c <= 'f'))) {
+    if (base == 16)     {
+        if (((c >= 'a') && (c <= 'f')))         {
             return ((c - 'a') + 10);
         }
-        if (((c >= 'A') && (c <= 'F'))) {
+        if (((c >= 'A') && (c <= 'F')))         {
             return ((c - 'A') + 10);
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:157 */
-int frontend_parse_range_dim_value(const char * dims, long * out) {
+int ct_frontend_parse_range_dim_value(const char * dims, long * out) {
     long v = 0;
     int i = 1;
     int nd = 0;
-    if (dims[0] != '[') {
+    if (dims[0] != '[')     {
         return 0;
     }
-    while (((dims[i] >= '0') && (dims[i] <= '9'))) {
-        if (v > 1000000) {
+    while (((dims[i] >= '0') && (dims[i] <= '9')))     {
+        if (v > 1000000)         {
             return 0;
         }
         v = ((v * 10) + (dims[i] - '0'));
         i++;
         nd++;
     }
-    if (((!nd) || (dims[i] != ']'))) {
+    if (((!nd) || (dims[i] != ']')))     {
         return 0;
     }
     (*out) = v;
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:175 */
-void frontend_parse_range_element_spelling(const char * type, char * out, int cap) {
-    snprintf(out, (size_t)(cap), "%s", frontend_parse_range_element_spelling_text(type));
+void ct_frontend_parse_range_element_spelling(const char * type, char * out, int cap) {
+    snprintf(out, (size_t)(cap), "%s", ct_frontend_parse_range_element_spelling_text(type));
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:182 */
-const char * frontend_parse_range_element_spelling_text(const char * type) {
+const char * ct_frontend_parse_range_element_spelling_text(const char * type) {
     const char * p = type;
-    for (; ; ) {
-        if (strncmp(p, "static ", 7) == 0) {
+    for (; ; )     {
+        if (strncmp(p, "static ", 7) == 0)         {
             p += 7;
         }
-        else {
-            if (strncmp(p, "const ", 6) == 0) {
+        else         {
+            if (strncmp(p, "const ", 6) == 0)             {
                 p += 6;
             }
-            else {
-                if (strncmp(p, "extern ", 7) == 0) {
+            else             {
+                if (strncmp(p, "extern ", 7) == 0)                 {
                     p += 7;
                 }
-                else {
-                    if (strncmp(p, "volatile ", 9) == 0) {
+                else                 {
+                    if (strncmp(p, "volatile ", 9) == 0)                     {
                         p += 9;
                     }
-                    else {
-                        if (strncmp(p, "register ", 9) == 0) {
+                    else                     {
+                        if (strncmp(p, "register ", 9) == 0)                         {
                             p += 9;
                         }
-                        else {
+                        else                         {
                             break;
                         }
                     }
@@ -453,70 +453,70 @@ const char * frontend_parse_range_element_spelling_text(const char * type) {
             }
         }
     }
-    return runtime_text_ct_intern(p);
+    return ct_runtime_text_ct_intern(p);
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:202 */
-int frontend_parse_range_vec_target_text(const char * type, const char * * elem, const char * * iname) {
+int ct_frontend_parse_range_vec_target_text(const char * type, const char * * elem, const char * * iname) {
     const char * base;
     int ii;
     struct frontend_sym_StructInst * ins;
-    if (elem) {
+    if (elem)     {
         (*elem) = "";
     }
-    if (iname) {
+    if (iname)     {
         (*iname) = "";
     }
-    if (strncmp(type, "struct ", 7) != 0) {
+    if (strncmp(type, "struct ", 7) != 0)     {
         return 0;
     }
     base = (type + 7);
-    if (strpbrk(base, " *[(")) {
+    if (strpbrk(base, " *[("))     {
         return 0;
     }
-    ins = frontend_sym_ct_insts(0);
-    ii = frontend_sym_ct_inst_find(base);
-    if (((!ins) || (ii < 0))) {
+    ins = ct_frontend_sym_ct_insts(0);
+    ii = ct_frontend_sym_ct_inst_find(base);
+    if (((!ins) || (ii < 0)))     {
         return 0;
     }
-    if (((strcmp(ins[ii].tmpl, "Vec") != 0) || (ins[ii].nargs != 1))) {
+    if (((strcmp(ins[ii].tmpl, "Vec") != 0) || (ins[ii].nargs != 1)))     {
         return 0;
     }
-    if (elem) {
+    if (elem)     {
         (*elem) = ins[ii].ctype[0];
     }
-    if (iname) {
+    if (iname)     {
         (*iname) = ins[ii].name;
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:222 */
-int frontend_parse_range_vec_target(const char * type, char * elem, int ecap, char * iname, int icap) {
+int ct_frontend_parse_range_vec_target(const char * type, char * elem, int ecap, char * iname, int icap) {
     const char * e;
     const char * n;
-    if ((!frontend_parse_range_vec_target_text(type, (&e), (&n)))) {
+    if ((!ct_frontend_parse_range_vec_target_text(type, (&e), (&n))))     {
         return 0;
     }
-    if (snprintf(elem, (size_t)(ecap), "%s", e) >= ecap) {
+    if (snprintf(elem, (size_t)(ecap), "%s", e) >= ecap)     {
         return 0;
     }
-    if (snprintf(iname, (size_t)(icap), "%s", n) >= icap) {
+    if (snprintf(iname, (size_t)(icap), "%s", n) >= icap)     {
         return 0;
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:236 */
-int frontend_parse_vbrace_type_same(const char * a, const char * b) {
-    for (; ; ) {
-        while ((((*a) == ' ') || ((*a) == '\t'))) {
+int ct_frontend_parse_vbrace_type_same(const char * a, const char * b) {
+    for (; ; )     {
+        while ((((*a) == ' ') || ((*a) == '\t')))         {
             a++;
         }
-        while ((((*b) == ' ') || ((*b) == '\t'))) {
+        while ((((*b) == ' ') || ((*b) == '\t')))         {
             b++;
         }
-        if ((*a) != (*b)) {
+        if ((*a) != (*b))         {
             return 0;
         }
-        if ((!(*a))) {
+        if ((!(*a)))         {
             return 1;
         }
         a++;

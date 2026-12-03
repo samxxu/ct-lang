@@ -233,80 +233,80 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_module_c_manifest_boundary(const char *);
-int frontend_module_ct_append_flags(char * *, int *, int, const char *);
-int frontend_module_ct_cmd_raw(char * *, int *, const char *);
-int frontend_module_ct_cmd_token(char * *, int *, const char *);
-int frontend_module_ct_cmd_flags(char * *, int *, const char *);
-int frontend_module_ct_ensure_dir(const char *);
-int frontend_module_ct_norm_path(const char *, char * *);
-int frontend_module_ct_pkg_key(const char *, const char *, const char * *);
-int frontend_module_ct_rel_cands(const char *, const char *, char * *, char * *);
-int frontend_module_ct_root_find(const char *, const char *, char * *, int *, int *, char * *);
-int frontend_module_has_word(const char *, const char *);
-const char * frontend_module_io_header_for(const char *);
-int frontend_module_word_is(const char *, const char *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_module_c_manifest_boundary(const char *);
+int ct_frontend_module_ct_append_flags(char * *, int *, int, const char *);
+int ct_frontend_module_ct_cmd_raw(char * *, int *, const char *);
+int ct_frontend_module_ct_cmd_token(char * *, int *, const char *);
+int ct_frontend_module_ct_cmd_flags(char * *, int *, const char *);
+int ct_frontend_module_ct_ensure_dir(const char *);
+int ct_frontend_module_ct_norm_path(const char *, char * *);
+int ct_frontend_module_ct_pkg_key(const char *, const char *, const char * *);
+int ct_frontend_module_ct_rel_cands(const char *, const char *, char * *, char * *);
+int ct_frontend_module_ct_root_find(const char *, const char *, char * *, int *, int *, char * *);
+int ct_frontend_module_has_word(const char *, const char *);
+const char * ct_frontend_module_io_header_for(const char *);
+int ct_frontend_module_word_is(const char *, const char *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:56 */
-int frontend_module_c_manifest_boundary(const char * dir) {
+int ct_frontend_module_c_manifest_boundary(const char * dir) {
     char * p;
     char line[512];
     FILE * f;
     int r = (-1);
-    if (((dir == 0) || (dir[0] == 0))) {
+    if (((dir == 0) || (dir[0] == 0)))     {
         return (-1);
     }
-    p = tool_sh_ct_scratch_fmt("%s/ct.pkg", dir);
+    p = ct_tool_sh_ct_scratch_fmt("%s/ct.pkg", dir);
     f = fopen(p, "r");
-    if ((!f)) {
+    if ((!f))     {
         return (-1);
     }
-    while (fgets(line, sizeof(line), f)) {
+    while (fgets(line, sizeof(line), f))     {
         char * k = line;
         char * eq;
         char * v;
         int n;
-        while ((((*k) == ' ') || ((*k) == '\t'))) {
+        while ((((*k) == ' ') || ((*k) == '\t')))         {
             k++;
         }
-        if (((((*k) == '#') || ((*k) == 0)) || ((*k) == '\n'))) {
+        if (((((*k) == '#') || ((*k) == 0)) || ((*k) == '\n')))         {
             continue;
         }
         eq = strchr(k, '=');
-        if ((!eq)) {
+        if ((!eq))         {
             continue;
         }
         (*eq) = 0;
         v = (eq + 1);
-        while ((((*v) == ' ') || ((*v) == '\t'))) {
+        while ((((*v) == ' ') || ((*v) == '\t')))         {
             v++;
         }
         n = (int)(strlen(v));
-        while (((n > 0) && ((((v[(n - 1)] == ' ') || (v[(n - 1)] == '\t')) || (v[(n - 1)] == '\n')) || (v[(n - 1)] == '\r')))) {
+        while (((n > 0) && ((((v[(n - 1)] == ' ') || (v[(n - 1)] == '\t')) || (v[(n - 1)] == '\n')) || (v[(n - 1)] == '\r'))))         {
             v[--n] = 0;
         }
         n = (int)(strlen(k));
-        while (((n > 0) && ((k[(n - 1)] == ' ') || (k[(n - 1)] == '\t')))) {
+        while (((n > 0) && ((k[(n - 1)] == ' ') || (k[(n - 1)] == '\t'))))         {
             k[--n] = 0;
         }
-        if (strcmp(k, "c-boundary") == 0) {
-            if (strcmp(v, "allow") == 0) {
+        if (strcmp(k, "c-boundary") == 0)         {
+            if (strcmp(v, "allow") == 0)             {
                 r = 0;
             }
-            else {
-                if (strcmp(v, "strict") == 0) {
+            else             {
+                if (strcmp(v, "strict") == 0)                 {
                     r = 1;
                 }
             }
@@ -316,94 +316,94 @@ int frontend_module_c_manifest_boundary(const char * dir) {
     return r;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:96 */
-int frontend_module_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
-    if (((!val) || (!val[0]))) {
+int ct_frontend_module_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
+    if (((!val) || (!val[0])))     {
         return 0;
     }
-    if ((((*buf) == 0) && (tool_sh_ct_text_init(buf, cap, init) != 0))) {
+    if ((((*buf) == 0) && (ct_tool_sh_ct_text_init(buf, cap, init) != 0)))     {
         return (-1);
     }
-    if ((((*buf)[0] != 0) && (tool_sh_ct_text_cat(buf, cap, " ") != 0))) {
+    if ((((*buf)[0] != 0) && (ct_tool_sh_ct_text_cat(buf, cap, " ") != 0)))     {
         return (-1);
     }
-    return tool_sh_ct_text_cat(buf, cap, val);
+    return ct_tool_sh_ct_text_cat(buf, cap, val);
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:107 */
-int frontend_module_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
-    if (((!frag) || (!frag[0]))) {
+int ct_frontend_module_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
+    if (((!frag) || (!frag[0])))     {
         return 0;
     }
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (tool_sh_ct_text_cat(cmd, cap, " ") != 0))) {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_tool_sh_ct_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return tool_sh_ct_text_cat(cmd, cap, frag);
+    return ct_tool_sh_ct_text_cat(cmd, cap, frag);
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:118 */
-int frontend_module_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
-    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (tool_sh_ct_text_cat(cmd, cap, " ") != 0))) {
+int ct_frontend_module_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
+    if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (ct_tool_sh_ct_text_cat(cmd, cap, " ") != 0)))     {
         return (-1);
     }
-    return tool_sh_ct_text_quote(cmd, cap, tok);
+    return ct_tool_sh_ct_text_quote(cmd, cap, tok);
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:132 */
-int frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
+int ct_frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
     char tok[65536];
     int n;
-    if (((!flags) || (!flags[0]))) {
+    if (((!flags) || (!flags[0])))     {
         return 0;
     }
     p = flags;
-    while ((*p)) {
-        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    while ((*p))     {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
         }
-        if ((!(*p))) {
+        if ((!(*p)))         {
             break;
         }
         start = p;
-        while ((((((*p) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r'))) {
+        while ((((((*p) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '\n')) && ((*p) != '\r')))         {
             p++;
         }
         n = (int)((p - start));
-        if (n >= (int)(sizeof(tok))) {
+        if (n >= (int)(sizeof(tok)))         {
             fprintf(stderr, "ctc: compiler flags contain a token that is too long\n");
             return (-2);
         }
         memcpy(tok, start, (size_t)(n));
         tok[n] = 0;
-        if (strpbrk(tok, ";|&$`<>\\\"'") != 0) {
+        if (strpbrk(tok, ";|&$`<>\\\"'") != 0)         {
             fprintf(stderr, "ctc: compiler flags contain a shell metacharacter\n");
             return (-2);
         }
-        if (frontend_module_ct_cmd_token(cmd, cap, tok) != 0) {
+        if (ct_frontend_module_ct_cmd_token(cmd, cap, tok) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:163 */
-int frontend_module_ct_ensure_dir(const char * path) {
+int ct_frontend_module_ct_ensure_dir(const char * path) {
     struct stat st;
-    if (stat(path, (&st)) == 0) {
+    if (stat(path, (&st)) == 0)     {
         return (S_ISDIR(st.st_mode) ? 0 : (-1));
     }
     return ((mkdir(path, 493) == 0) ? 0 : (-1));
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:175 */
-int frontend_module_ct_norm_path(const char * in, char * * out) {
+int ct_frontend_module_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
-    if (realpath(in, buf)) {
-        (*out) = tool_sh_ct_scratch_dup(buf);
+    if (realpath(in, buf))     {
+        (*out) = ct_tool_sh_ct_scratch_dup(buf);
     }
-    else {
-        (*out) = tool_sh_ct_scratch_dup(in);
+    else     {
+        (*out) = ct_tool_sh_ct_scratch_dup(in);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:189 */
-int frontend_module_ct_pkg_key(const char * root, const char * key, const char * * out) {
+int ct_frontend_module_ct_pkg_key(const char * root, const char * key, const char * * out) {
     char * path;
     char * buf;
     FILE * f;
@@ -412,58 +412,58 @@ int frontend_module_ct_pkg_key(const char * root, const char * key, const char *
     size_t got;
     int found;
     (*out) = "";
-    path = tool_sh_ct_scratch_fmt("%s/ct.pkg", root);
+    path = ct_tool_sh_ct_scratch_fmt("%s/ct.pkg", root);
     f = fopen(path, "rb");
-    if ((!f)) {
+    if ((!f))     {
         return 0;
     }
-    if ((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || (sz >= 65536))) {
+    if ((((fseek(f, 0, SEEK_END) != 0) || ((sz = ftell(f)) < 0)) || (sz >= 65536)))     {
         fclose(f);
         return 0;
     }
     rewind(f);
-    buf = tool_sh_ct_scratch_alloc(((int)(sz) + 1));
+    buf = ct_tool_sh_ct_scratch_alloc(((int)(sz) + 1));
     got = fread(buf, 1, (size_t)(sz), f);
     buf[got] = 0;
     fclose(f);
     kl = strlen(key);
     found = 0;
-{
+    {
         char * line = buf;
-        while ((*line)) {
+        while ((*line))         {
             char * end = strchr(line, '\n');
             char * p;
             char * v;
-            if (end) {
+            if (end)             {
                 (*end) = 0;
             }
             p = line;
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
-            if (strncmp(p, key, kl) == 0) {
+            if (strncmp(p, key, kl) == 0)             {
                 p += kl;
-                while ((((*p) == ' ') || ((*p) == '\t'))) {
+                while ((((*p) == ' ') || ((*p) == '\t')))                 {
                     p++;
                 }
-                if ((*p) == '=') {
+                if ((*p) == '=')                 {
                     p++;
-                    while ((((*p) == ' ') || ((*p) == '\t'))) {
+                    while ((((*p) == ' ') || ((*p) == '\t')))                     {
                         p++;
                     }
                     v = p;
-                    while ((((((*p) && ((*p) != '\r')) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '#'))) {
+                    while ((((((*p) && ((*p) != '\r')) && ((*p) != ' ')) && ((*p) != '\t')) && ((*p) != '#')))                     {
                         p++;
                     }
                     (*p) = 0;
-                    if (v[0]) {
-                        (*out) = runtime_text_ct_intern(v);
+                    if (v[0])                     {
+                        (*out) = ct_runtime_text_ct_intern(v);
                         found = 1;
                     }
                     break;
                 }
             }
-            if ((!end)) {
+            if ((!end))             {
                 break;
             }
             line = (end + 1);
@@ -472,24 +472,24 @@ int frontend_module_ct_pkg_key(const char * root, const char * key, const char *
     return found;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:252 */
-int frontend_module_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
+int ct_frontend_module_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
-    (*first) = tool_sh_ct_scratch_dup(rel);
+    (*first) = ct_tool_sh_ct_scratch_dup(rel);
     (*fallback) = (char *)(0);
-    if ((!frontend_module_ct_pkg_key(root, "namespace", (&ns)))) {
+    if ((!ct_frontend_module_ct_pkg_key(root, "namespace", (&ns))))     {
         return 1;
     }
     nl = strlen(ns);
-    if (((((nl == 0) || (strncmp(rel, ns, nl) != 0)) || (rel[nl] != '/')) || (rel[(nl + 1)] == 0))) {
+    if (((((nl == 0) || (strncmp(rel, ns, nl) != 0)) || (rel[nl] != '/')) || (rel[(nl + 1)] == 0)))     {
         return 1;
     }
-    (*first) = tool_sh_ct_scratch_dup(((rel + nl) + 1));
-    (*fallback) = tool_sh_ct_scratch_dup(rel);
+    (*first) = ct_tool_sh_ct_scratch_dup(((rel + nl) + 1));
+    (*fallback) = ct_tool_sh_ct_scratch_dup(rel);
     return 2;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:273 */
-int frontend_module_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
+int ct_frontend_module_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
     char * hdr;
@@ -510,44 +510,44 @@ int frontend_module_ct_root_find(const char * root, const char * rel, char * * o
     first_hdr = 0;
     first_map = 0;
     nhit = 0;
-    nc = frontend_module_ct_rel_cands(root, rel, (&flat), (&doubled));
-    for (ci = 0; ci < nc; ci++) {
+    nc = ct_frontend_module_ct_rel_cands(root, rel, (&flat), (&doubled));
+    for (ci = 0; ci < nc; ci++)     {
         const char * c;
-        if (ci == 0) {
+        if (ci == 0)         {
             c = flat;
         }
-        else {
+        else         {
             c = doubled;
         }
-        hdr = tool_sh_ct_scratch_fmt("%s/%s.h.ct", root, c);
-        map = tool_sh_ct_scratch_fmt("%s/%s.m.ct", root, c);
+        hdr = ct_tool_sh_ct_scratch_fmt("%s/%s.h.ct", root, c);
+        map = ct_tool_sh_ct_scratch_fmt("%s/%s.m.ct", root, c);
         f = fopen(hdr, "rb");
         has_h = (f != NULL);
-        if (f) {
+        if (f)         {
             fclose(f);
         }
         f = fopen(map, "rb");
         has_m = (f != NULL);
-        if (f) {
+        if (f)         {
             fclose(f);
         }
-        if ((has_h && has_m)) {
-            (*err) = tool_sh_ct_scratch_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
+        if ((has_h && has_m))         {
+            (*err) = ct_tool_sh_ct_scratch_fmt("import '%s' is ambiguous: both %s and %s exist", rel, hdr, map);
             return (-1);
         }
-        if (((!has_h) && (!has_m))) {
+        if (((!has_h) && (!has_m)))         {
             continue;
         }
-        if (nhit > 0) {
-            (*err) = tool_sh_ct_scratch_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
+        if (nhit > 0)         {
+            (*err) = ct_tool_sh_ct_scratch_fmt("import '%s' is ambiguous: both %s and %s exist", rel, first_hit, (has_h ? hdr : map));
             return (-1);
         }
-        first_hit = tool_sh_ct_scratch_dup((has_h ? hdr : map));
+        first_hit = ct_tool_sh_ct_scratch_dup((has_h ? hdr : map));
         first_hdr = has_h;
         first_map = has_m;
         nhit = 1;
     }
-    if (nhit == 1) {
+    if (nhit == 1)     {
         (*is_hdr) = first_hdr;
         (*is_map) = first_map;
         (*out) = first_hit;
@@ -556,20 +556,20 @@ int frontend_module_ct_root_find(const char * root, const char * rel, char * * o
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:333 */
-int frontend_module_has_word(const char * s, const char * w) {
+int ct_frontend_module_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
-    while ((*p)) {
+    while ((*p))     {
         const char * q;
-        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             p++;
             continue;
         }
         q = p;
-        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_'))) {
+        while (((((((*q) >= 'a') && ((*q) <= 'z')) || (((*q) >= 'A') && ((*q) <= 'Z'))) || (((*q) >= '0') && ((*q) <= '9'))) || ((*q) == '_')))         {
             q++;
         }
-        if ((((size_t)((q - p)) == wn) && (strncmp(p, w, wn) == 0))) {
+        if ((((size_t)((q - p)) == wn) && (strncmp(p, w, wn) == 0)))         {
             return 1;
         }
         p = q;
@@ -577,7 +577,7 @@ int frontend_module_has_word(const char * s, const char * w) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:357 */
-const char * frontend_module_io_header_for(const char * name) {
+const char * ct_frontend_module_io_header_for(const char * name) {
     static const char * const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
         "scanf", "fscanf", "sscanf",
@@ -587,25 +587,25 @@ const char * frontend_module_io_header_for(const char * name) {
         "wprintf", "fwprintf", "swprintf", "wscanf", "fwscanf", "swscanf",
     };
     int i;
-    for (i = 0; i < 13; i++) {
-        if (strcmp(name, stdio_fns[i]) == 0) {
+    for (i = 0; i < 13; i++)     {
+        if (strcmp(name, stdio_fns[i]) == 0)         {
             return "stdio.h";
         }
     }
-    for (i = 0; i < 6; i++) {
-        if (strcmp(name, wchar_fns[i]) == 0) {
+    for (i = 0; i < 6; i++)     {
+        if (strcmp(name, wchar_fns[i]) == 0)         {
             return "wchar.h";
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:372 */
-int frontend_module_word_is(const char * s, const char * w) {
+int ct_frontend_module_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
-    if (strncmp(s, w, n) != 0) {
+    if (strncmp(s, w, n) != 0)     {
         return 0;
     }
-    if (s[n] != 0) {
+    if (s[n] != 0)     {
         return 0;
     }
     return 1;

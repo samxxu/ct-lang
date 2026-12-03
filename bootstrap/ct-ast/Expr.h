@@ -253,13 +253,13 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct frontend_parse_ExprOps_vtbl frontend_parse_Expr_frontend_parse_ExprOps_vtable;
+extern const struct frontend_parse_ExprOps_vtbl ct_frontend_parse_Expr_frontend_parse_ExprOps_vtable;
 
-int frontend_parse_expr_borrow_root(struct frontend_parse_Expr *, int);
-void frontend_parse_expr_view_bind(struct frontend_parse_Expr *, const char *, int);
-void frontend_parse_expr_iter_push(struct frontend_parse_Expr *, const char *);
-void frontend_parse_expr_iter_pop(struct frontend_parse_Expr *);
-void frontend_parse_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-struct frontend_parse_Expr * frontend_parse_expr_get(void);
+int ct_frontend_parse_expr_borrow_root(struct frontend_parse_Expr *, int);
+void ct_frontend_parse_expr_view_bind(struct frontend_parse_Expr *, const char *, int);
+void ct_frontend_parse_expr_iter_push(struct frontend_parse_Expr *, const char *);
+void ct_frontend_parse_expr_iter_pop(struct frontend_parse_Expr *);
+void ct_frontend_parse_ct_expr_bind(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+struct frontend_parse_Expr * ct_frontend_parse_expr_get(void);
 
 #endif

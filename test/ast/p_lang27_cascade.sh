@@ -72,15 +72,15 @@ if emit_one cascade test/ast/295_container_cascade/prog.ct; then
     shape() { # expected-line label
         if have "$1" "$c"; then ok "shape: $2"; else bad "shape: $2" "missing: $1"; fi
     }
-    shape 'if (_self->items.h != 0) (void)Vec_Probe_release(&_self->items);' \
+    shape 'if (_self->items.h != 0) (void)ct_Vec_Probe_release(&_self->items);' \
         'Vec<T> field'
-    shape 'if (_self->by_id.h != 0) (void)Map_int_Probe_release(&_self->by_id);' \
+    shape 'if (_self->by_id.h != 0) (void)ct_Map_int_Probe_release(&_self->by_id);' \
         'Map<K,V> field'
-    shape 'if (_self->vv.h != 0) (void)Vec_Vec__int_release(&_self->vv);' \
+    shape 'if (_self->vv.h != 0) (void)ct_Vec_Vec__int_release(&_self->vv);' \
         'nested Vec<Vec<int>> field'
-    shape 'if (_self->tree.h != 0) (void)Map_String_Vec__int_release(&_self->tree);' \
+    shape 'if (_self->tree.h != 0) (void)ct_Map_String_Vec__int_release(&_self->tree);' \
         'Map<String, Vec<int>> field'
-    shape 'if (_self->picked.h != 0) (void)Vec_int_release(&_self->picked);' \
+    shape 'if (_self->picked.h != 0) (void)ct_Vec_int_release(&_self->picked);' \
         'out-of-range get zero value field'
     n=$(grep -c 'if (_self->.*\.h != 0) (void).*_release(&_self->' "$c")
     if [ "$n" = 10 ]; then
@@ -88,20 +88,20 @@ if emit_one cascade test/ast/295_container_cascade/prog.ct; then
     else
         bad "shape: guarded field release count" "expected 10, got $n"
     fi
-    if grep -q 'if (_self->v.h != 0) (void)Vec_int_release' "$c"; then
+    if grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$c"; then
         bad 'shape: explicit impl suppresses field glue' \
             'Manual.v got an automatic guarded release'
     else
         ok 'negative shape: explicit impl Drop generates no field glue'
     fi
-    if grep -q 'Manual_Drop_drop(void \*self) {' "$c" \
-       && grep -q 'Vec_int_release(&_self->v);' "$c"; then
+    if grep -q 'ct_Manual_Drop_drop(void \*self) {' "$c" \
+       && grep -q 'ct_Vec_int_release(&_self->v);' "$c"; then
         ok 'shape: explicit impl body still releases the field by hand'
     else
         bad 'shape: explicit impl body' 'the author body is missing'
     fi
-    if grep -q 'Option_Vec__int_Drop_drop' "$c" \
-       && grep -q 'if (_self->value.h != 0) (void)Vec_int_release(&_self->value);' "$c"; then
+    if grep -q 'ct_Option_Vec__int_Drop_drop' "$c" \
+       && grep -q 'if (_self->value.h != 0) (void)ct_Vec_int_release(&_self->value);' "$c"; then
         ok 'shape: Option<Vec<int>> instance glue cascades'
     else
         bad 'shape: Option<Vec<int>> instance glue' 'instance field release missing'
@@ -126,13 +126,13 @@ int main(void)
 CT
 if emit_one legacy "$work/legacy.ct"; then
     l=$work/legacy.c
-    if have 'String_Drop_drop(&_self->s);' "$l" \
-       && have 'Box_Probe_Drop_drop(&_self->b);' "$l"; then
+    if have 'ct_String_Drop_drop(&_self->s);' "$l" \
+       && have 'ct_Box_Probe_Drop_drop(&_self->b);' "$l"; then
         ok 'regression: String / Box field glue unchanged'
     else
         bad 'regression: String / Box field glue' 'the old field glue is missing'
     fi
-    if have 'if (_self->vs.h != 0) (void)Vec_String_release(&_self->vs);' "$l"; then
+    if have 'if (_self->vs.h != 0) (void)ct_Vec_String_release(&_self->vs);' "$l"; then
         ok 'regression: Vec<String> field joins the cascade'
     else
         bad 'regression: Vec<String> field' 'guarded release missing'
@@ -191,9 +191,9 @@ elif ! "$cc" -Wall -Wextra -std=c99 -I "$work/vis/out" "$work/vis/out"/*.c \
         -o "$work/vis/prog" >"$work/vis.cc.log" 2>&1; then
     bad 'negative: foreign instance glue visibility' "$(sed -n '1,6p' "$work/vis.cc.log")"
 else
-    if grep -q 'Vec_int_release' "$work/vis/out/lib.c"; then
+    if grep -q 'ct_Vec_int_release' "$work/vis/out/lib.c"; then
         bad 'negative: foreign instance glue stays empty' 'lib.c named an invisible instance'
-    elif grep -q 'if (_self->value.h != 0) (void)Vec_int_release' "$work/vis/out/main.c"; then
+    elif grep -q 'if (_self->value.h != 0) (void)ct_Vec_int_release' "$work/vis/out/main.c"; then
         ok 'negative: foreign instance glue stays empty in a unit that cannot see it'
     else
         bad 'negative: owner unit still cascades' 'main.c lost the Option<Vec<int>> release'
@@ -241,11 +241,11 @@ elif ! "$cc" -Wall -Wextra -std=c99 -I "$work/vis2/out" "$work/vis2/out"/*.c \
         -o "$work/vis2/prog" >"$work/vis2.cc.log" 2>&1; then
     bad 'negative: user template glue visibility' "$(sed -n '1,6p' "$work/vis2.cc.log")"
 else
-    if grep -q 'if (_self->v.h != 0) (void)Vec_int_release' "$work/vis2/out/lib.c"; then
+    if grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/lib.c"; then
         bad 'negative: user template glue stays empty outside its import closure' \
             'lib.c named Pair_int fields'
-    elif grep -q 'if (_self->v.h != 0) (void)Vec_int_release' "$work/vis2/out/main.c" \
-         && grep -q 'if (_self->v.h != 0) (void)Vec_int_release' "$work/vis2/out/user.c"; then
+    elif grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/main.c" \
+         && grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/user.c"; then
         ok 'negative: user template glue stays empty outside its import closure'
     else
         bad 'negative: user template owner/consumer still cascades' \

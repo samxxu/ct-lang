@@ -578,6 +578,7 @@ static int lver_tmp_prefix_ok(const char *nm)
     if (strncmp(p, "tmp", 3) == 0) p += 3;
     else if (strncmp(p, "recv", 4) == 0) p += 4;
     else if (strncmp(p, "opt", 3) == 0) p += 3;
+    else if (strncmp(p, "retval", 6) == 0) p += 6;
     else if (strncmp(p, "ret", 3) == 0) p += 3;
     else if (strncmp(p, "sret", 4) == 0) p += 4;
     else if (strncmp(p, "new", 3) == 0) p += 3;

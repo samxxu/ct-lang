@@ -228,50 +228,50 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static int init_text_reserve(char * *, int *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) int ct_init_text_reserve(char * *, int *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:49 */
-int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck * self, const char * type) {
+int ct_frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck * self, const char * type) {
     const char * base;
     int si;
     int fi;
     (void)(self);
     base = type;
-    if (strncmp(base, "struct ", 7) == 0) {
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    while ((*base) == ' ') {
+    while ((*base) == ' ')     {
         base++;
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, base);
-    for (fi = 0; ((si >= 0) && (fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); fi++) {
-        const char * ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
-        if ((!frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, base);
+    for (fi = 0; ((si >= 0) && (fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); fi++)     {
+        const char * ft = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
+        if ((!ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]))         {
             continue;
         }
-        if (strchr(ft, '*') != 0) {
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (frontend_type_tc_needs_init(self, ft)) {
+        if (ct_frontend_type_tc_needs_init(self, ft))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:69 */
-int frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const char * type) {
+int ct_frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const char * type) {
     const char * base;
     const char * tb;
     size_t tl;
@@ -279,43 +279,43 @@ int frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const cha
     int fi;
     (void)(self);
     base = type;
-    if (strncmp(base, "struct ", 7) == 0) {
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    while ((*base) == ' ') {
+    while ((*base) == ' ')     {
         base++;
     }
     tl = strlen(base);
-    while (((tl > 0) && (base[(tl - 1)] == ' '))) {
+    while (((tl > 0) && (base[(tl - 1)] == ' ')))     {
         tl--;
     }
-    tb = runtime_text_ct_intern_len(base, (int)(tl));
-    if ((!tb)) {
+    tb = ct_runtime_text_ct_intern_len(base, (int)(tl));
+    if ((!tb))     {
         return 0;
     }
-    if (strchr(tb, '*') != 0) {
+    if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = frontend_sym_sym_adt_find_struct(self->sym, tb);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, tb);
+    if (si < 0)     {
         return 0;
     }
-    if (frontend_sym_sym_adt_struct_at(self->sym, si)->nuse > 0) {
+    if (ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nuse > 0)     {
         return 1;
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-        const char * ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++)     {
+        const char * ft = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (frontend_type_tc_needs_init(self, ft)) {
+        if (ct_frontend_type_tc_needs_init(self, ft))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:97 */
-int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const char * stype, const char * item, char * out, int cap) {
+int ct_frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
     const char * base;
@@ -344,130 +344,130 @@ int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const
     rhs = item;
     base = stype;
     p = item;
-    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))     {
         p++;
     }
     ok = ((*p) == '.');
-    if (ok) {
+    if (ok)     {
         p++;
     }
     idstart = p;
     k = 0;
-    while ((ok && ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+    while ((ok && ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))     {
         k++;
         p++;
     }
-    if (ok) {
-        fname = tool_sh_ct_scratch_fmt("%.*s", (int)(k), idstart);
+    if (ok)     {
+        fname = ct_tool_sh_ct_scratch_fmt("%.*s", (int)(k), idstart);
     }
-    if ((!k)) {
+    if ((!k))     {
         ok = 0;
     }
-    while ((ok && (((*p) == ' ') || ((*p) == '\t')))) {
+    while ((ok && (((*p) == ' ') || ((*p) == '\t'))))     {
         p++;
     }
-    if ((ok && ((*p) != '='))) {
+    if ((ok && ((*p) != '=')))     {
         ok = 0;
     }
-    if (ok) {
+    if (ok)     {
         p++;
         rhs = p;
     }
-    if ((ok && (strncmp(base, "struct ", 7) == 0))) {
+    if ((ok && (strncmp(base, "struct ", 7) == 0)))     {
         base += 7;
     }
-    while ((ok && ((*base) == ' '))) {
+    while ((ok && ((*base) == ' ')))     {
         base++;
     }
-    si = (ok ? frontend_sym_sym_adt_find_struct(self->sym, base) : (-1));
-    if (si < 0) {
+    si = (ok ? ct_frontend_sym_sym_adt_find_struct(self->sym, base) : (-1));
+    if (si < 0)     {
         ok = 0;
     }
     fi = (-1);
-    for (u = 0; (ok && (u < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); u++) {
-        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0) {
+    for (u = 0; (ok && (u < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); u++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0)         {
             fi = u;
         }
     }
-    if ((ok && ((fi < 0) || frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]))) {
+    if ((ok && ((fi < 0) || ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])))     {
         ok = 0;
     }
     is_ptr = 0;
-    if (ok) {
-        ftype = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
-        if ((!frontend_type_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr)))) {
+    if (ok)     {
+        ftype = ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
+        if ((!ct_frontend_type_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr))))         {
             ok = 0;
         }
     }
     srcptr = 0;
-    if (ok) {
+    if (ok)     {
         p = rhs;
-        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
         }
-        if ((*p) == '&') {
+        if ((*p) == '&')         {
             srcptr = 1;
             p++;
-            while ((((*p) == ' ') || ((*p) == '\t'))) {
+            while ((((*p) == ' ') || ((*p) == '\t')))             {
                 p++;
             }
         }
         idstart = p;
         k = 0;
-        while ((ok && ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))) {
+        while ((ok && ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))))         {
             k++;
             p++;
         }
-        if (ok) {
-            vname = tool_sh_ct_scratch_fmt("%.*s", (int)(k), idstart);
+        if (ok)         {
+            vname = ct_tool_sh_ct_scratch_fmt("%.*s", (int)(k), idstart);
         }
-        if ((!k)) {
+        if ((!k))         {
             ok = 0;
         }
-        while ((ok && (((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))) {
+        while ((ok && (((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))))         {
             p++;
         }
-        if ((ok && (*p))) {
+        if ((ok && (*p)))         {
             ok = 0;
         }
     }
     vptr = 0;
-    if (ok) {
+    if (ok)     {
         self->sym->errmsg = "";
-        vtype = frontend_sym_sym_scope_var_type_text(self->sym, vname);
-        if ((!vtype)) {
+        vtype = ct_frontend_sym_sym_scope_var_type_text(self->sym, vname);
+        if ((!vtype))         {
             ok = 0;
         }
     }
-    if ((ok && (!frontend_type_tc_concrete_struct_text(self, vtype, (&sname), (&vptr))))) {
+    if ((ok && (!ct_frontend_type_tc_concrete_struct_text(self, vtype, (&sname), (&vptr)))))     {
         ok = 0;
     }
-    if (((ok && srcptr) && vptr)) {
+    if (((ok && srcptr) && vptr))     {
         ok = 0;
     }
     found = 0;
-    si = (ok ? frontend_sym_sym_adt_find_struct(self->sym, sname) : (-1));
-    for (u = 0; ((ok && (si >= 0)) && (u < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); u++) {
-        if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], tname) == 0) {
+    si = (ok ? ct_frontend_sym_sym_adt_find_struct(self->sym, sname) : (-1));
+    for (u = 0; ((ok && (si >= 0)) && (u < ct_frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); u++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], tname) == 0)         {
             found = 1;
         }
     }
-    if ((ok && (!found))) {
+    if ((ok && (!found)))     {
         ok = 0;
     }
-    if ((!ok)) {
-        if (snprintf(out, (size_t)(cap), "%s", item) >= cap) {
+    if ((!ok))     {
+        if (snprintf(out, (size_t)(cap), "%s", item) >= cap)         {
             return (-1);
         }
         return 0;
     }
-    if (snprintf(out, (size_t)(cap), ".%s = %s(struct %s_iface){ (void *)%s%s, &%s_%s_vtable }", fname, (is_ptr ? "&" : ""), tname, ((srcptr || (!vptr)) ? "&" : ""), vname, sname, tname) >= cap) {
+    if (snprintf(out, (size_t)(cap), ".%s = %s(struct %s_iface){ (void *)%s%s, &ct_%s_%s_vtable }", fname, (is_ptr ? "&" : ""), tname, ((srcptr || (!vptr)) ? "&" : ""), vname, sname, tname) >= cap)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:196 */
-int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, const char * stype, const char * raw, char * * out, int * ocap) {
+int ct_frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
     int depth;
@@ -489,13 +489,13 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     buf = (char *)(0);
     cap = 0;
     len = (int)(strlen(raw));
-    if (((len < 2) || (raw[(len - 1)] != '}'))) {
+    if (((len < 2) || (raw[(len - 1)] != '}')))     {
         need = (len + 1);
-        if (need > CAP_LIMIT) {
-            return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+        if (need > CAP_LIMIT)         {
+            return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
         }
-        if (init_text_reserve((&buf), (&cap), need) != 0) {
-            return frontend_type_tc_fail(self, "out of memory");
+        if (ct_init_text_reserve((&buf), (&cap), need) != 0)         {
+            return ct_frontend_type_tc_fail(self, "out of memory");
         }
         snprintf(buf, (size_t)(cap), "%s", raw);
         (*out) = buf;
@@ -503,72 +503,72 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
         return 0;
     }
     item = (char *)(malloc(((size_t)(len) + 1)));
-    if ((!item)) {
-        return frontend_type_tc_fail(self, "out of memory");
+    if ((!item))     {
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     fixedcap = CAP_LIMIT;
     fixed = (char *)(malloc((size_t)(fixedcap)));
-    if ((!fixed)) {
+    if ((!fixed))     {
         free(item);
-        return frontend_type_tc_fail(self, "out of memory");
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
-    if (init_text_reserve((&buf), (&cap), 3) != 0) {
+    if (ct_init_text_reserve((&buf), (&cap), 3) != 0)     {
         free(item);
         free(fixed);
-        return frontend_type_tc_fail(self, "out of memory");
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     buf[0] = '{';
     buf[1] = 0;
     start = 1;
     depth = 0;
     in_str = 0;
-    for (i = 1; i < (len - 1); i++) {
+    for (i = 1; i < (len - 1); i++)     {
         char c = raw[i];
-        if (in_str) {
-            if (((c == '\\') && raw[(i + 1)])) {
+        if (in_str)         {
+            if (((c == '\\') && raw[(i + 1)]))             {
                 i++;
             }
-            else {
-                if (c == '"') {
+            else             {
+                if (c == '"')                 {
                     in_str = 0;
                 }
             }
             continue;
         }
-        if (c == '"') {
+        if (c == '"')         {
             in_str = 1;
             continue;
         }
-        if ((((c == '{') || (c == '[')) || (c == '('))) {
+        if ((((c == '{') || (c == '[')) || (c == '(')))         {
             depth++;
         }
-        else {
-            if ((((c == '}') || (c == ']')) || (c == ')'))) {
+        else         {
+            if ((((c == '}') || (c == ']')) || (c == ')')))             {
                 depth--;
             }
-            else {
-                if (((c == ',') && (depth == 0))) {
+            else             {
+                if (((c == ',') && (depth == 0)))                 {
                     seg = (i - start);
                     memcpy(item, (raw + start), (size_t)(seg));
                     item[seg] = 0;
-                    if (frontend_type_tc_init_item_text(self, stype, item, fixed, fixedcap) != 0) {
+                    if (ct_frontend_type_tc_init_item_text(self, stype, item, fixed, fixedcap) != 0)                     {
                         free(item);
                         free(fixed);
                         free(buf);
-                        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+                        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
                     }
                     need = (((int)(strlen(buf)) + (int)(strlen(fixed))) + 3);
-                    if (need > CAP_LIMIT) {
+                    if (need > CAP_LIMIT)                     {
                         free(item);
                         free(fixed);
                         free(buf);
-                        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+                        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
                     }
-                    if (init_text_reserve((&buf), (&cap), need) != 0) {
+                    if (ct_init_text_reserve((&buf), (&cap), need) != 0)                     {
                         free(item);
                         free(fixed);
                         free(buf);
-                        return frontend_type_tc_fail(self, "out of memory");
+                        return ct_frontend_type_tc_fail(self, "out of memory");
                     }
                     strcat(buf, fixed);
                     strcat(buf, ",");
@@ -578,66 +578,66 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
         }
     }
     seg = ((len - 1) - start);
-    if (seg < 0) {
+    if (seg < 0)     {
         seg = 0;
     }
     memcpy(item, (raw + start), (size_t)(seg));
     item[seg] = 0;
-    if (frontend_type_tc_init_item_text(self, stype, item, fixed, fixedcap) != 0) {
+    if (ct_frontend_type_tc_init_item_text(self, stype, item, fixed, fixedcap) != 0)     {
         free(item);
         free(fixed);
         free(buf);
-        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
     need = (((int)(strlen(buf)) + (int)(strlen(fixed))) + 3);
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         free(item);
         free(fixed);
         free(buf);
-        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
-    if (init_text_reserve((&buf), (&cap), need) != 0) {
+    if (ct_init_text_reserve((&buf), (&cap), need) != 0)     {
         free(item);
         free(fixed);
         free(buf);
-        return frontend_type_tc_fail(self, "out of memory");
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     strcat(buf, fixed);
     strcat(buf, "}");
     namedcap = CAP_LIMIT;
     named = (char *)(malloc((size_t)(namedcap)));
-    if ((!named)) {
+    if ((!named))     {
         free(item);
         free(fixed);
         free(buf);
-        return frontend_type_tc_fail(self, "out of memory");
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     self->errmsg = "";
-    if (frontend_type_tc_rewrite_init_names(self, buf, named, namedcap) != 0) {
+    if (ct_frontend_type_tc_rewrite_init_names(self, buf, named, namedcap) != 0)     {
         had = (self->errmsg[0] != 0);
         free(item);
         free(fixed);
         free(named);
         free(buf);
-        if (had) {
+        if (had)         {
             return (-1);
         }
-        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
     need = ((int)(strlen(named)) + 1);
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         free(item);
         free(fixed);
         free(named);
         free(buf);
-        return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
+        return ct_frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
-    if (init_text_reserve((&buf), (&cap), need) != 0) {
+    if (ct_init_text_reserve((&buf), (&cap), need) != 0)     {
         free(item);
         free(fixed);
         free(named);
         free(buf);
-        return frontend_type_tc_fail(self, "out of memory");
+        return ct_frontend_type_tc_fail(self, "out of memory");
     }
     snprintf(buf, (size_t)(cap), "%s", named);
     free(item);
@@ -648,7 +648,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:357 */
-int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, const char * in, char * out, int cap) {
+int ct_frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
     const char * fn_cn;
@@ -666,18 +666,18 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
     i = 0;
     w = 0;
     last = "";
-    while (in[i]) {
+    while (in[i])     {
         c = in[i];
-        if (((c == '"') || (c == '\''))) {
-            if ((w + 1) >= cap) {
+        if (((c == '"') || (c == '\'')))         {
+            if ((w + 1) >= cap)             {
                 return (-1);
             }
             out[w] = c;
             w++;
             i++;
-            while (in[i]) {
-                if (((in[i] == '\\') && in[(i + 1)])) {
-                    if ((w + 2) >= cap) {
+            while (in[i])             {
+                if (((in[i] == '\\') && in[(i + 1)]))                 {
+                    if ((w + 2) >= cap)                     {
                         return (-1);
                     }
                     out[w] = in[i];
@@ -688,12 +688,12 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
                     i++;
                     continue;
                 }
-                if ((w + 1) >= cap) {
+                if ((w + 1) >= cap)                 {
                     return (-1);
                 }
                 out[w] = in[i];
                 w++;
-                if (in[i] == c) {
+                if (in[i] == c)                 {
                     i++;
                     break;
                 }
@@ -702,34 +702,34 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
             last = "";
             continue;
         }
-        if ((!(((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_')))) {
-            if ((w + 1) >= cap) {
+        if ((!(((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'))))         {
+            if ((w + 1) >= cap)             {
                 return (-1);
             }
             out[w] = c;
             w++;
             i++;
-            if (((c == '.') || (c == '>'))) {
+            if (((c == '.') || (c == '>')))             {
                 last = ((c == '.') ? "." : ">");
             }
-            else {
-                if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r'))) {
+            else             {
+                if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r')))                 {
                     last = "";
                 }
             }
             continue;
         }
         i0 = i;
-        while ((((((in[i] >= 'a') && (in[i] <= 'z')) || ((in[i] >= 'A') && (in[i] <= 'Z'))) || ((in[i] >= '0') && (in[i] <= '9'))) || (in[i] == '_'))) {
+        while ((((((in[i] >= 'a') && (in[i] <= 'z')) || ((in[i] >= 'A') && (in[i] <= 'Z'))) || ((in[i] >= '0') && (in[i] <= '9'))) || (in[i] == '_')))         {
             i++;
         }
         n = (i - i0);
-        id = runtime_text_ct_intern_len((in + i0), n);
-        if ((!id)) {
-            return frontend_type_tc_fail(self, "out of memory");
+        id = ct_runtime_text_ct_intern_len((in + i0), n);
+        if ((!id))         {
+            return ct_frontend_type_tc_fail(self, "out of memory");
         }
-        if ((((((last[0] == '.') || (last[0] == '>')) || (strcmp(last, "struct") == 0)) || (strcmp(last, "enum") == 0)) || (strcmp(last, "union") == 0))) {
-            if ((w + n) >= cap) {
+        if ((((((last[0] == '.') || (last[0] == '>')) || (strcmp(last, "struct") == 0)) || (strcmp(last, "enum") == 0)) || (strcmp(last, "union") == 0)))         {
+            if ((w + n) >= cap)             {
                 return (-1);
             }
             snprintf((out + w), (size_t)((cap - w)), "%s", id);
@@ -737,44 +737,44 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
             last = id;
             continue;
         }
-        vi = frontend_sym_sym_scope_find_var(self->sym, id);
-        if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->ambiguous)) {
-            msg = tool_sh_ct_scratch_fmt("global '%s' is declared by more than one import and"" cannot be named in a static initializer", id);
-            return frontend_type_tc_fail(self, msg);
+        vi = ct_frontend_sym_sym_scope_find_var(self->sym, id);
+        if (((vi >= 0) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->ambiguous))         {
+            msg = ct_tool_sh_ct_scratch_fmt("global '%s' is declared by more than one import and"" cannot be named in a static initializer", id);
+            return ct_frontend_type_tc_fail(self, msg);
         }
-        if (((vi >= 0) && (strcmp(frontend_sym_sym_scope_var_at(self->sym, vi)->cname, id) != 0))) {
-            snprintf((out + w), (size_t)((cap - w)), "%s", frontend_sym_sym_scope_var_at(self->sym, vi)->cname);
-            w += (int)(strlen(frontend_sym_sym_scope_var_at(self->sym, vi)->cname));
+        if (((vi >= 0) && (strcmp(ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cname, id) != 0)))         {
+            snprintf((out + w), (size_t)((cap - w)), "%s", ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cname);
+            w += (int)(strlen(ct_frontend_sym_sym_scope_var_at(self->sym, vi)->cname));
             last = id;
             continue;
         }
         fn_hits = 0;
         fn_bad = 0;
         fn_cn = "";
-        for (fi = 0; fi < self->sym->nfunc; fi++) {
-            if (strcmp(frontend_sym_sym_fn_at(self->sym, fi)->name, id) != 0) {
+        for (fi = 0; fi < self->sym->nfunc; fi++)         {
+            if (strcmp(ct_frontend_sym_sym_fn_at(self->sym, fi)->name, id) != 0)             {
                 continue;
             }
-            if (fn_hits == 0) {
-                fn_cn = frontend_sym_sym_fn_at(self->sym, fi)->cname;
+            if (fn_hits == 0)             {
+                fn_cn = ct_frontend_sym_sym_fn_at(self->sym, fi)->cname;
             }
-            else {
-                if (strcmp(fn_cn, frontend_sym_sym_fn_at(self->sym, fi)->cname) != 0) {
+            else             {
+                if (strcmp(fn_cn, ct_frontend_sym_sym_fn_at(self->sym, fi)->cname) != 0)                 {
                     fn_bad = 1;
                 }
             }
             fn_hits++;
         }
-        if (fn_bad) {
-            msg = tool_sh_ct_scratch_fmt("function '%s' is declared by more than one namespace and"" cannot be named in a static initializer", id);
-            return frontend_type_tc_fail(self, msg);
+        if (fn_bad)         {
+            msg = ct_tool_sh_ct_scratch_fmt("function '%s' is declared by more than one namespace and"" cannot be named in a static initializer", id);
+            return ct_frontend_type_tc_fail(self, msg);
         }
-        if (((fn_hits > 0) && (strcmp(fn_cn, id) != 0))) {
+        if (((fn_hits > 0) && (strcmp(fn_cn, id) != 0)))         {
             snprintf((out + w), (size_t)((cap - w)), "%s", fn_cn);
             w += (int)(strlen(fn_cn));
         }
-        else {
-            if ((w + n) >= cap) {
+        else         {
+            if ((w + n) >= cap)             {
                 return (-1);
             }
             snprintf((out + w), (size_t)((cap - w)), "%s", id);
@@ -782,31 +782,31 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
         }
         last = id;
     }
-    if (w >= cap) {
+    if (w >= cap)     {
         return (-1);
     }
     out[w] = 0;
     return 0;
 }
 /* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:480 */
-static int init_text_reserve(char * * buf, int * cap, int need) {
+static __attribute__((unused)) int ct_init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     ncap = (((*cap) > 0) ? (*cap) : MAX_INIT_TEXT);
-    while (((ncap < need) && (ncap < CAP_LIMIT))) {
+    while (((ncap < need) && (ncap < CAP_LIMIT)))     {
         ncap *= 2;
     }
-    if (ncap > CAP_LIMIT) {
+    if (ncap > CAP_LIMIT)     {
         ncap = CAP_LIMIT;
     }
-    if (need > ncap) {
+    if (need > ncap)     {
         return (-1);
     }
     grown = (char *)(realloc((*buf), (size_t)(ncap)));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     (*buf) = grown;

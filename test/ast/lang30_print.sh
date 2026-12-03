@@ -9,7 +9,7 @@
 #      and the format view truncates at the first NUL exactly like `char *`
 #      (`"a\0b"` prints `a`, not three bytes) -- LANG-35 supersedes the
 #      pre-format byte-range rule;
-#   3. the emitted `Str_print` / `Str_println` body calls the shared
+#   3. the emitted `ct_Str_print` / `ct_Str_println` body calls the shared
 #      `ct_str_emit` kernel with `va_start(ap, self)` and the newline bit;
 #      neither body names `fwrite`, `fputc`, `malloc`, `free` or `cstr` (the
 #      kernel's view is a stack VLA, so the print path stays heap-free);
@@ -37,7 +37,7 @@ bad() { fail=$((fail + 1)); printf 'FAIL lang30: %s%s\n' "$1" "${2:+: $2}" >&2; 
 
 # no-allocation <file> <c-function>: the definition body names no allocator.
 extract_fn() { # file function -> body on stdout
-    sed -n -E "/^void $2\(struct [A-Za-z_]+ \*self[,)].*\{$/,/^\}$/p" "$1"
+    sed -n -E "/^[a-z].*[[:space:]]$2\(struct [A-Za-z_]+ \*self[,)].*\{$/,/^\}$/p" "$1"
 }
 
 no_alloc() {
@@ -75,25 +75,25 @@ fi
 # D-036 D6 / LANG-35 S1: the `Str` bodies forward the va_list to the shared
 # `ct_str_emit` kernel; its format view is a stack VLA, so the print path keeps
 # the zero-heap-allocation claim and there is exactly one `vfprintf`.
-if no_alloc "$tmp/prog.c" Str_print \
-        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/Str_print.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/Str_print.body" \
-        && ! grep -q 'fwrite' "$tmp/Str_print.body"; then
-    ok "Str_print: ct_str_emit(..., 0) with va_start(ap, self), no allocator"
+if no_alloc "$tmp/prog.c" ct_Str_print \
+        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 0)' "$tmp/ct_Str_print.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_print.body" \
+        && ! grep -q 'fwrite' "$tmp/ct_Str_print.body"; then
+    ok "ct_Str_print: ct_str_emit(..., 0) with va_start(ap, self), no allocator"
 else
-    bad "Str_print body" "expected ct_str_emit(..., 0) and no fwrite/allocator"
+    bad "ct_Str_print body" "expected ct_str_emit(..., 0) and no fwrite/allocator"
 fi
-if no_alloc "$tmp/prog.c" Str_println \
-        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 1)' "$tmp/Str_println.body" \
-        && grep -q 'va_start(ap, self)' "$tmp/Str_println.body" \
-        && ! grep -q 'fputc' "$tmp/Str_println.body"; then
-    ok "Str_println: ct_str_emit(..., 1) with va_start(ap, self), no allocator"
+if no_alloc "$tmp/prog.c" ct_Str_println \
+        && grep -q 'ct_str_emit(_self->ptr, _self->len, ap, 1)' "$tmp/ct_Str_println.body" \
+        && grep -q 'va_start(ap, self)' "$tmp/ct_Str_println.body" \
+        && ! grep -q 'fputc' "$tmp/ct_Str_println.body"; then
+    ok "ct_Str_println: ct_str_emit(..., 1) with va_start(ap, self), no allocator"
 else
-    bad "Str_println body" "expected ct_str_emit(..., 1) and no fputc/allocator"
+    bad "ct_Str_println body" "expected ct_str_emit(..., 1) and no fputc/allocator"
 fi
-if sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
+if sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -q 'vfprintf(stdout' \
    && [ "$(grep -c 'vfprintf(stdout' "$tmp/prog.c")" = "1" ] \
-   && ! sed -n '/^static inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\('; then
+   && ! sed -n '/^static .*inline void ct_str_emit(/,/^\}$/p' "$tmp/prog.c" | grep -Eq 'malloc[[:space:]]*\(|free[[:space:]]*\('; then
     ok "shared kernel: one vfprintf, stack view, no heap allocator"
 else
     bad "shared kernel definitions" "expected one vfprintf and no heap allocator in ct_str_emit (fwrite is the long-string path)"
@@ -109,7 +109,7 @@ fi
 
 # The forwarding pair forwards to the borrowed view (the compiler renders the
 # `Str *` view as a call to `String_as_str`) and adds no allocation.
-for fn in String_print String_println; do
+for fn in ct_String_print ct_String_println; do
     if no_alloc "$tmp/prog.c" "$fn" && grep -q 'String_as_str' "$tmp/$fn.body" \
        && grep -q 'ct_str_emit(v.ptr, v.len, ap' "$tmp/$fn.body"; then
         ok "$fn: forwards to as_str(), no allocation"

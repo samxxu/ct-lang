@@ -297,13 +297,13 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
                 et = tool::sh::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
             }
             if (sb_text_place_p(et))
-                fprintf(self->out, "%s_retain(&(", sb_prefix(kind));
+                fprintf(self->out, "%s_retain(&(", ct_export_name(sb_prefix(kind)));
             else
                 kind = 0;
         } else {
             kind = 0;
         }
-        fwrite(t + fs, 1, (size_t)(e0 - fs), self->out);
+        emit_raw_c_text(self, t + fs, e0 - fs);
         if (kind) fputs("))", self->out);
     }
     fputs(" ", self->out);
@@ -332,7 +332,7 @@ impl EmitInit for Emitter {
         si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (assign) fputs(" = ", self->out);
         if (len < 2 || t[len - 1] != '}') {
-            fputs(t, self->out);
+            emit_raw_c_text(self, t, len);
             return 0;
         }
         only_space = 1;
@@ -343,7 +343,7 @@ impl EmitInit for Emitter {
            written -- an array needs an element to attach to. */
         if (dims && dims[0]) {
             if (only_space || !self->init->type_has_vptr(type)) {
-                fputs(t, self->out);
+                emit_raw_c_text(self, t, len);
                 return 0;
             }
             return self->init->emit_elem_vptrs(t, type);
@@ -358,7 +358,7 @@ impl EmitInit for Emitter {
             return 0;
         }
         if (!(si >= 0 && sb_rewrite_init(self, t, len, si)))
-            fwrite(t, 1, (size_t)(len - 1), self->out);
+            emit_raw_c_text(self, t, len - 1);
         if (self->init->type_has_vptr(type)) {
             fputs(", ", self->out);
             if (self->init->emit_vptr_items("", type) != 0) return -1;
@@ -381,7 +381,7 @@ impl EmitInit for Emitter {
         elem = self->arena->nodes[n].text;
         iname = self->arena->nodes[n].text2;
         if (iname[0])
-            fprintf(self->out, " = %s_from((%s[%d]){ ", iname, elem, count);
+            fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
         else
             fputs(" = { ", self->out);
         save_k = self->range_k;
@@ -409,10 +409,10 @@ impl EmitInit for Emitter {
         iname = self->arena->nodes[n].text2;
         count = self->arena->nodes[n].aux;
         if (count <= 0) {
-            fprintf(self->out, " = %s_from(0, 0)", iname);
+            fprintf(self->out, " = %s_from(0, 0)", ct_export_name(iname));
             return 0;
         }
-        fprintf(self->out, " = %s_from((%s[%d]){ ", iname, elem, count);
+        fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), elem, count);
         for (e = self->arena->nodes[n].a; e >= 0; e = self->arena->nodes[e].next) {
             if (e != self->arena->nodes[n].a) fputs(", ", self->out);
             if (self->emit_expr(e) != 0) return -1;
@@ -431,10 +431,10 @@ impl EmitInit for Emitter {
         iname = self->arena->nodes[n].text2;
         count = self->arena->nodes[n].aux;
         if (count <= 0) {
-            fprintf(self->out, " = %s_from(0, 0)", iname);
+            fprintf(self->out, " = %s_from(0, 0)", ct_export_name(iname));
             return 0;
         }
-        fprintf(self->out, " = %s_from((%s[%d]){ ", iname, entry, count);
+        fprintf(self->out, " = %s_from((%s[%d]){ ", ct_export_name(iname), entry, count);
         for (it = self->arena->nodes[n].a; it >= 0; it = self->arena->nodes[it].next) {
             if (it != self->arena->nodes[n].a) fputs(", ", self->out);
             fputc('{', self->out);

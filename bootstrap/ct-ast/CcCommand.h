@@ -241,6 +241,6 @@ struct frontend_module_CcOptions {
     const char * ldflags;
     const char * out;
 };
-int frontend_module_cc_compose(struct frontend_module_CcOptions *, char * *, int *);
+int ct_frontend_module_cc_compose(struct frontend_module_CcOptions *, char * *, int *);
 
 #endif

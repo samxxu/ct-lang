@@ -300,13 +300,8 @@ struct backend_tir_ct_texpr {
 };
 struct backend_tir_TExprKind {
     int tag;
-    union {
-    } u;
 };
-_Static_assert(offsetof(struct backend_tir_TExprKind, tag) == 0, "backend_tir_TExprKind: the tag must come first");
-_Static_assert(offsetof(struct backend_tir_TExprKind, u) >= sizeof(int), "backend_tir_TExprKind: the payload union must follow the tag");
-_Static_assert(offsetof(struct backend_tir_TExprKind, u) >= offsetof(struct backend_tir_TExprKind, tag) + sizeof(int), "backend_tir_TExprKind: the tag must end before the payload union");
-_Static_assert(sizeof(struct backend_tir_TExprKind) >= offsetof(struct backend_tir_TExprKind, u) + sizeof(((struct backend_tir_TExprKind *)0)->u), "backend_tir_TExprKind: the payload must fit");
+typedef char __ct_sassert2[(offsetof(struct backend_tir_TExprKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* backend_tir_TExprKind: the tag must come first */
 struct backend_tir_ct_tstmt {
     int id;
     int kind;
@@ -326,13 +321,8 @@ struct backend_tir_ct_tstmt {
 };
 struct backend_tir_TStmtKind {
     int tag;
-    union {
-    } u;
 };
-_Static_assert(offsetof(struct backend_tir_TStmtKind, tag) == 0, "backend_tir_TStmtKind: the tag must come first");
-_Static_assert(offsetof(struct backend_tir_TStmtKind, u) >= sizeof(int), "backend_tir_TStmtKind: the payload union must follow the tag");
-_Static_assert(offsetof(struct backend_tir_TStmtKind, u) >= offsetof(struct backend_tir_TStmtKind, tag) + sizeof(int), "backend_tir_TStmtKind: the tag must end before the payload union");
-_Static_assert(sizeof(struct backend_tir_TStmtKind) >= offsetof(struct backend_tir_TStmtKind, u) + sizeof(((struct backend_tir_TStmtKind *)0)->u), "backend_tir_TStmtKind: the payload must fit");
+typedef char __ct_sassert3[(offsetof(struct backend_tir_TStmtKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* backend_tir_TStmtKind: the tag must come first */
 struct backend_tir_ct_tscope {
     int id;
     int parent;

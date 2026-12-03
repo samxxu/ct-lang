@@ -305,59 +305,59 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprRecvMut_vtbl frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:147 */
-static int frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     char msg[MAX_TEXT * 2];
     const char * t;
     int k;
     int why;
     int vi;
-    if ((!is_mut)) {
+    if ((!is_mut))     {
         return 0;
     }
     why = 0;
     k = ((recv >= 0) ? _self->arena->nodes[recv].kind : (-1));
-    if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM))) {
+    if ((((k == N_STR) || (k == N_NUM)) || (k == N_FNUM)))     {
         why = 1;
     }
     t = (rtype ? rtype : "");
-    while ((((*t) == ' ') || ((*t) == '\t'))) {
+    while ((((*t) == ' ') || ((*t) == '\t')))     {
         t++;
     }
-    if (((!why) && (strncmp(t, "const ", 6) == 0))) {
+    if (((!why) && (strncmp(t, "const ", 6) == 0)))     {
         why = 2;
     }
-    if (((!why) && (k == N_VAR))) {
-        vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[recv].text2);
-        if (((vi >= 0) && (strncmp(frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "const ", 6) == 0))) {
+    if (((!why) && (k == N_VAR)))     {
+        vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[recv].text2);
+        if (((vi >= 0) && (strncmp(ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "const ", 6) == 0)))         {
             why = 2;
         }
     }
-    if ((!why)) {
+    if ((!why))     {
         return 0;
     }
     snprintf(msg, sizeof(msg), "'%s' writes its receiver, but the receiver is %s", method, ((why == 1) ? "a literal" : "a top-level const value"));
-    if (tool_diag_ct_recv_warn(line, col, method, msg, _self->sup->mem->path) != 0) {
+    if (ct_tool_diag_ct_recv_warn(line, col, method, msg, _self->sup->mem->path) != 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many warnings");
     }
     return 0;
 }
 
-const struct frontend_parse_ExprRecvMut_vtbl frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable = {
-    .recv_mut_check = frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check
+const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable = {
+    .recv_mut_check = ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }

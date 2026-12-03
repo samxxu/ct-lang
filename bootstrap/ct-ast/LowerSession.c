@@ -222,8 +222,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct Vec_backend__lir__ct__hoist__ref {
     struct ct_buf * h;
@@ -279,38 +279,38 @@ static void Vec_backend__lir__ct__param__own__elem_retain(struct backend_lir_ct_
 static void Vec_backend__lir__ct__param__own__elem_release(struct backend_lir_ct_param_own *e);
 static void Vec_backend__lir__ct__closure__binding__elem_retain(struct backend_lir_ct_closure_binding *e);
 static void Vec_backend__lir__ct__closure__binding__elem_release(struct backend_lir_ct_closure_binding *e);
-static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__ref Vec_backend__lir__ct__hoist__ref_from(struct backend_lir_ct_hoist_ref * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__ref ct_Vec_backend__lir__ct__hoist__ref_from(struct backend_lir_ct_hoist_ref * items, int n) {
     struct Vec_backend__lir__ct__hoist__ref v;
     void * raw;
     struct backend_lir_ct_hoist_ref * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__hoist__ref__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -318,58 +318,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__ref Vec_backe
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__ref_len(void *self) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_ref Vec_backend__lir__ct__hoist__ref_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_ref ct_Vec_backend__lir__ct__hoist__ref_get(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct backend_lir_ct_hoist_ref z;
     struct backend_lir_ct_hoist_ref * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__ref_has(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_ref * Vec_backend__lir__ct__hoist__ref_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_ref * ct_Vec_backend__lir__ct__hoist__ref_at(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct backend_lir_ct_hoist_ref * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__hoist__ref_set(void *self, int i, struct backend_lir_ct_hoist_ref v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__hoist__ref_set(void *self, int i, struct backend_lir_ct_hoist_ref v) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct backend_lir_ct_hoist_ref * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -377,23 +377,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__hoist__ref_set(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -402,12 +402,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__hoist__ref_set(void *s
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_push(void *self, struct backend_lir_ct_hoist_ref v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__ref_push(void *self, struct backend_lir_ct_hoist_ref v) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct backend_lir_ct_hoist_ref * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -415,12 +415,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_push(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -433,12 +433,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_push(void *s
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_ref Vec_backend__lir__ct__hoist__ref_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_ref ct_Vec_backend__lir__ct__hoist__ref_pop(void *self) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct backend_lir_ct_hoist_ref z;
     struct backend_lir_ct_hoist_ref * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -449,44 +449,44 @@ static __attribute__((unused)) struct backend_lir_ct_hoist_ref Vec_backend__lir_
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__hoist__ref_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__hoist__ref_clear(void *self) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     int i;
     struct backend_lir_ct_hoist_ref * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__hoist__ref__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__ref Vec_backend__lir__ct__hoist__ref_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__ref ct_Vec_backend__lir__ct__hoist__ref_retain(void *self) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     struct Vec_backend__lir__ct__hoist__ref r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__ref_release(void *self) {
     struct Vec_backend__lir__ct__hoist__ref *_self = (struct Vec_backend__lir__ct__hoist__ref *)self;
     int left;
     int i;
     struct backend_lir_ct_hoist_ref * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__hoist__ref__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -496,38 +496,38 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__ref_release(void
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__slot Vec_backend__lir__ct__hoist__slot_from(struct backend_lir_ct_hoist_slot * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__slot ct_Vec_backend__lir__ct__hoist__slot_from(struct backend_lir_ct_hoist_slot * items, int n) {
     struct Vec_backend__lir__ct__hoist__slot v;
     void * raw;
     struct backend_lir_ct_hoist_slot * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__hoist__slot__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -535,58 +535,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__slot Vec_back
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__slot_len(void *self) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_slot Vec_backend__lir__ct__hoist__slot_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_slot ct_Vec_backend__lir__ct__hoist__slot_get(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct backend_lir_ct_hoist_slot z;
     struct backend_lir_ct_hoist_slot * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__slot_has(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_slot * Vec_backend__lir__ct__hoist__slot_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_slot * ct_Vec_backend__lir__ct__hoist__slot_at(void *self, int i) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct backend_lir_ct_hoist_slot * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__hoist__slot_set(void *self, int i, struct backend_lir_ct_hoist_slot v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__hoist__slot_set(void *self, int i, struct backend_lir_ct_hoist_slot v) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct backend_lir_ct_hoist_slot * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -594,23 +594,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__hoist__slot_set(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -619,12 +619,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__hoist__slot_set(void *
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_push(void *self, struct backend_lir_ct_hoist_slot v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__slot_push(void *self, struct backend_lir_ct_hoist_slot v) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct backend_lir_ct_hoist_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -632,12 +632,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_push(void *
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -650,12 +650,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_push(void *
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_hoist_slot Vec_backend__lir__ct__hoist__slot_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_slot ct_Vec_backend__lir__ct__hoist__slot_pop(void *self) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct backend_lir_ct_hoist_slot z;
     struct backend_lir_ct_hoist_slot * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -666,44 +666,44 @@ static __attribute__((unused)) struct backend_lir_ct_hoist_slot Vec_backend__lir
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__hoist__slot_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__hoist__slot_clear(void *self) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     int i;
     struct backend_lir_ct_hoist_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__hoist__slot__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__slot Vec_backend__lir__ct__hoist__slot_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__hoist__slot ct_Vec_backend__lir__ct__hoist__slot_retain(void *self) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     struct Vec_backend__lir__ct__hoist__slot r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__hoist__slot_release(void *self) {
     struct Vec_backend__lir__ct__hoist__slot *_self = (struct Vec_backend__lir__ct__hoist__slot *)self;
     int left;
     int i;
     struct backend_lir_ct_hoist_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__hoist__slot__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -713,38 +713,38 @@ static __attribute__((unused)) int Vec_backend__lir__ct__hoist__slot_release(voi
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__into__slot Vec_backend__lir__ct__into__slot_from(struct backend_lir_ct_into_slot * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__into__slot ct_Vec_backend__lir__ct__into__slot_from(struct backend_lir_ct_into_slot * items, int n) {
     struct Vec_backend__lir__ct__into__slot v;
     void * raw;
     struct backend_lir_ct_into_slot * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__into__slot__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -752,58 +752,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__into__slot Vec_backe
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__into__slot_len(void *self) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_into_slot Vec_backend__lir__ct__into__slot_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_into_slot ct_Vec_backend__lir__ct__into__slot_get(void *self, int i) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct backend_lir_ct_into_slot z;
     struct backend_lir_ct_into_slot * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__into__slot_has(void *self, int i) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_into_slot * Vec_backend__lir__ct__into__slot_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_into_slot * ct_Vec_backend__lir__ct__into__slot_at(void *self, int i) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct backend_lir_ct_into_slot * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__into__slot_set(void *self, int i, struct backend_lir_ct_into_slot v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__into__slot_set(void *self, int i, struct backend_lir_ct_into_slot v) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct backend_lir_ct_into_slot * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -811,23 +811,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__into__slot_set(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -836,12 +836,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__into__slot_set(void *s
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_push(void *self, struct backend_lir_ct_into_slot v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__into__slot_push(void *self, struct backend_lir_ct_into_slot v) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct backend_lir_ct_into_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -849,12 +849,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_push(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -867,12 +867,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_push(void *s
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_into_slot Vec_backend__lir__ct__into__slot_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_into_slot ct_Vec_backend__lir__ct__into__slot_pop(void *self) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct backend_lir_ct_into_slot z;
     struct backend_lir_ct_into_slot * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -883,44 +883,44 @@ static __attribute__((unused)) struct backend_lir_ct_into_slot Vec_backend__lir_
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__into__slot_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__into__slot_clear(void *self) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     int i;
     struct backend_lir_ct_into_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__into__slot__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__into__slot Vec_backend__lir__ct__into__slot_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__into__slot ct_Vec_backend__lir__ct__into__slot_retain(void *self) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     struct Vec_backend__lir__ct__into__slot r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__into__slot_release(void *self) {
     struct Vec_backend__lir__ct__into__slot *_self = (struct Vec_backend__lir__ct__into__slot *)self;
     int left;
     int i;
     struct backend_lir_ct_into_slot * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__into__slot__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -930,38 +930,38 @@ static __attribute__((unused)) int Vec_backend__lir__ct__into__slot_release(void
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__own__local Vec_backend__lir__ct__own__local_from(struct backend_lir_ct_own_local * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__own__local ct_Vec_backend__lir__ct__own__local_from(struct backend_lir_ct_own_local * items, int n) {
     struct Vec_backend__lir__ct__own__local v;
     void * raw;
     struct backend_lir_ct_own_local * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__own__local__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -969,58 +969,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__own__local Vec_backe
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__own__local_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__own__local_len(void *self) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_own_local Vec_backend__lir__ct__own__local_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_own_local ct_Vec_backend__lir__ct__own__local_get(void *self, int i) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct backend_lir_ct_own_local z;
     struct backend_lir_ct_own_local * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__own__local_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__own__local_has(void *self, int i) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_own_local * Vec_backend__lir__ct__own__local_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_own_local * ct_Vec_backend__lir__ct__own__local_at(void *self, int i) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct backend_lir_ct_own_local * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__own__local_set(void *self, int i, struct backend_lir_ct_own_local v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__own__local_set(void *self, int i, struct backend_lir_ct_own_local v) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct backend_lir_ct_own_local * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1028,23 +1028,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__own__local_set(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1053,12 +1053,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__own__local_set(void *s
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__own__local_push(void *self, struct backend_lir_ct_own_local v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__own__local_push(void *self, struct backend_lir_ct_own_local v) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct backend_lir_ct_own_local * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1066,12 +1066,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__own__local_push(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1084,12 +1084,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__own__local_push(void *s
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_own_local Vec_backend__lir__ct__own__local_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_own_local ct_Vec_backend__lir__ct__own__local_pop(void *self) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct backend_lir_ct_own_local z;
     struct backend_lir_ct_own_local * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1100,44 +1100,44 @@ static __attribute__((unused)) struct backend_lir_ct_own_local Vec_backend__lir_
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__own__local_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__own__local_clear(void *self) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     int i;
     struct backend_lir_ct_own_local * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__own__local__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__own__local Vec_backend__lir__ct__own__local_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__own__local ct_Vec_backend__lir__ct__own__local_retain(void *self) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     struct Vec_backend__lir__ct__own__local r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__own__local_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__own__local_release(void *self) {
     struct Vec_backend__lir__ct__own__local *_self = (struct Vec_backend__lir__ct__own__local *)self;
     int left;
     int i;
     struct backend_lir_ct_own_local * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__own__local__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1147,38 +1147,38 @@ static __attribute__((unused)) int Vec_backend__lir__ct__own__local_release(void
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__param__own Vec_backend__lir__ct__param__own_from(struct backend_lir_ct_param_own * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__param__own ct_Vec_backend__lir__ct__param__own_from(struct backend_lir_ct_param_own * items, int n) {
     struct Vec_backend__lir__ct__param__own v;
     void * raw;
     struct backend_lir_ct_param_own * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__param__own__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1186,58 +1186,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__param__own Vec_backe
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__param__own_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__param__own_len(void *self) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_param_own Vec_backend__lir__ct__param__own_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_param_own ct_Vec_backend__lir__ct__param__own_get(void *self, int i) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct backend_lir_ct_param_own z;
     struct backend_lir_ct_param_own * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__param__own_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__param__own_has(void *self, int i) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_param_own * Vec_backend__lir__ct__param__own_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_param_own * ct_Vec_backend__lir__ct__param__own_at(void *self, int i) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct backend_lir_ct_param_own * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__param__own_set(void *self, int i, struct backend_lir_ct_param_own v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__param__own_set(void *self, int i, struct backend_lir_ct_param_own v) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct backend_lir_ct_param_own * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1245,23 +1245,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__param__own_set(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1270,12 +1270,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__param__own_set(void *s
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__param__own_push(void *self, struct backend_lir_ct_param_own v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__param__own_push(void *self, struct backend_lir_ct_param_own v) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct backend_lir_ct_param_own * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1283,12 +1283,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__param__own_push(void *s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1301,12 +1301,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__param__own_push(void *s
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_param_own Vec_backend__lir__ct__param__own_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_param_own ct_Vec_backend__lir__ct__param__own_pop(void *self) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct backend_lir_ct_param_own z;
     struct backend_lir_ct_param_own * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1317,44 +1317,44 @@ static __attribute__((unused)) struct backend_lir_ct_param_own Vec_backend__lir_
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__param__own_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__param__own_clear(void *self) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     int i;
     struct backend_lir_ct_param_own * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__param__own__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__param__own Vec_backend__lir__ct__param__own_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__param__own ct_Vec_backend__lir__ct__param__own_retain(void *self) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     struct Vec_backend__lir__ct__param__own r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__param__own_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__param__own_release(void *self) {
     struct Vec_backend__lir__ct__param__own *_self = (struct Vec_backend__lir__ct__param__own *)self;
     int left;
     int i;
     struct backend_lir_ct_param_own * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__param__own__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1364,38 +1364,38 @@ static __attribute__((unused)) int Vec_backend__lir__ct__param__own_release(void
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__closure__binding Vec_backend__lir__ct__closure__binding_from(struct backend_lir_ct_closure_binding * items, int n) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__closure__binding ct_Vec_backend__lir__ct__closure__binding_from(struct backend_lir_ct_closure_binding * items, int n) {
     struct Vec_backend__lir__ct__closure__binding v;
     void * raw;
     struct backend_lir_ct_closure_binding * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_backend__lir__ct__closure__binding__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1403,58 +1403,58 @@ static __attribute__((unused)) struct Vec_backend__lir__ct__closure__binding Vec
     return v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_len(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__closure__binding_len(void *self) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_closure_binding Vec_backend__lir__ct__closure__binding_get(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_closure_binding ct_Vec_backend__lir__ct__closure__binding_get(void *self, int i) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct backend_lir_ct_closure_binding z;
     struct backend_lir_ct_closure_binding * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__closure__binding_has(void *self, int i) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_lir_ct_closure_binding * Vec_backend__lir__ct__closure__binding_at(void *self, int i) {
+static __attribute__((unused)) struct backend_lir_ct_closure_binding * ct_Vec_backend__lir__ct__closure__binding_at(void *self, int i) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct backend_lir_ct_closure_binding * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__closure__binding_set(void *self, int i, struct backend_lir_ct_closure_binding v) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__closure__binding_set(void *self, int i, struct backend_lir_ct_closure_binding v) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct backend_lir_ct_closure_binding * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1462,23 +1462,23 @@ static __attribute__((unused)) void Vec_backend__lir__ct__closure__binding_set(v
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1487,12 +1487,12 @@ static __attribute__((unused)) void Vec_backend__lir__ct__closure__binding_set(v
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_push(void *self, struct backend_lir_ct_closure_binding v) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__closure__binding_push(void *self, struct backend_lir_ct_closure_binding v) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct backend_lir_ct_closure_binding * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1500,12 +1500,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_push(v
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1518,12 +1518,12 @@ static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_push(v
     return 1;
 }
 
-static __attribute__((unused)) struct backend_lir_ct_closure_binding Vec_backend__lir__ct__closure__binding_pop(void *self) {
+static __attribute__((unused)) struct backend_lir_ct_closure_binding ct_Vec_backend__lir__ct__closure__binding_pop(void *self) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct backend_lir_ct_closure_binding z;
     struct backend_lir_ct_closure_binding * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1534,44 +1534,44 @@ static __attribute__((unused)) struct backend_lir_ct_closure_binding Vec_backend
     return z;
 }
 
-static __attribute__((unused)) void Vec_backend__lir__ct__closure__binding_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_backend__lir__ct__closure__binding_clear(void *self) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     int i;
     struct backend_lir_ct_closure_binding * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_backend__lir__ct__closure__binding__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__lir__ct__closure__binding Vec_backend__lir__ct__closure__binding_retain(void *self) {
+static __attribute__((unused)) struct Vec_backend__lir__ct__closure__binding ct_Vec_backend__lir__ct__closure__binding_retain(void *self) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     struct Vec_backend__lir__ct__closure__binding r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_release(void *self) {
+static __attribute__((unused)) int ct_Vec_backend__lir__ct__closure__binding_release(void *self) {
     struct Vec_backend__lir__ct__closure__binding *_self = (struct Vec_backend__lir__ct__closure__binding *)self;
     int left;
     int i;
     struct backend_lir_ct_closure_binding * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_backend__lir__ct__closure__binding__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1581,187 +1581,175 @@ static __attribute__((unused)) int Vec_backend__lir__ct__closure__binding_releas
     return ((left < 0) ? 0 : left);
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__hoist__ref__elem_retain(struct backend_lir_ct_hoist_ref *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__hoist__ref__elem_retain(struct backend_lir_ct_hoist_ref *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__hoist__ref__elem_release(struct backend_lir_ct_hoist_ref *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__hoist__ref__elem_release(struct backend_lir_ct_hoist_ref *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__hoist__slot__elem_retain(struct backend_lir_ct_hoist_slot *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__hoist__slot__elem_retain(struct backend_lir_ct_hoist_slot *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__hoist__slot__elem_release(struct backend_lir_ct_hoist_slot *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__hoist__slot__elem_release(struct backend_lir_ct_hoist_slot *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__into__slot__elem_retain(struct backend_lir_ct_into_slot *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__into__slot__elem_retain(struct backend_lir_ct_into_slot *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__into__slot__elem_release(struct backend_lir_ct_into_slot *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__into__slot__elem_release(struct backend_lir_ct_into_slot *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__own__local__elem_retain(struct backend_lir_ct_own_local *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__own__local__elem_retain(struct backend_lir_ct_own_local *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__own__local__elem_release(struct backend_lir_ct_own_local *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__own__local__elem_release(struct backend_lir_ct_own_local *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__param__own__elem_retain(struct backend_lir_ct_param_own *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__param__own__elem_retain(struct backend_lir_ct_param_own *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__param__own__elem_release(struct backend_lir_ct_param_own *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__param__own__elem_release(struct backend_lir_ct_param_own *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__closure__binding__elem_retain(struct backend_lir_ct_closure_binding *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__closure__binding__elem_retain(struct backend_lir_ct_closure_binding *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_backend__lir__ct__closure__binding__elem_release(struct backend_lir_ct_closure_binding *e)
-{
+static void __attribute__((unused)) Vec_backend__lir__ct__closure__binding__elem_release(struct backend_lir_ct_closure_binding *e) {
     (void)e;
 }
 
-struct backend_lir_LowerSession * backend_lir_lw_session_new(void);
-void backend_lir_lw_session_free(struct backend_lir_LowerSession *);
-void backend_lir_lw_rows_clear(struct backend_lir_LowerSession *);
-int backend_lir_lw_hoist_clear(struct backend_lir_LowerSession *);
-int backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession *, int, int, int);
-int backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_hoist_add(struct backend_lir_LowerSession *, int, int);
-int backend_lir_lw_hoist_entry(struct backend_lir_LowerSession *, int, int, int, int, int, int);
-int backend_lir_lw_hoist_count(struct backend_lir_LowerSession *);
-struct backend_lir_ct_hoist_slot * backend_lir_lw_hoist_at(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_closure_var(struct backend_lir_LowerSession *, const char *);
-int backend_lir_lw_closure_register(struct backend_lir_LowerSession *, const char *, int);
-int backend_lir_lw_sb_add2(struct backend_lir_LowerSession *, const char *, int, int, const char *, int, int);
-int backend_lir_lw_sb_add(struct backend_lir_LowerSession *, const char *, int, int, const char *, int);
-int backend_lir_lw_sb_find(struct backend_lir_LowerSession *, const char *);
-int backend_lir_lw_own_count(struct backend_lir_LowerSession *);
-struct backend_lir_ct_own_local * backend_lir_lw_own_at(struct backend_lir_LowerSession *, int);
-void backend_lir_lw_own_set_borrow(struct backend_lir_LowerSession *, int);
-void backend_lir_lw_own_set_param(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_param_add(struct backend_lir_LowerSession *, const char *, const char *, int);
-int backend_lir_lw_param_count(struct backend_lir_LowerSession *);
-struct backend_lir_ct_param_own * backend_lir_lw_param_at(struct backend_lir_LowerSession *, int);
-static struct backend_lir_ct_hoist_ref_table * href_table_new(void);
-static struct backend_lir_ct_hoist_slot_table * slot_table_new(void);
-static struct backend_lir_ct_into_table * into_table_new(void);
-static struct backend_lir_ct_own_table * own_table_new(void);
-static struct backend_lir_ct_param_table * param_table_new(void);
-static struct backend_lir_ct_closure_table * closure_table_new(void);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+struct backend_lir_LowerSession * ct_backend_lir_lw_session_new(void);
+void ct_backend_lir_lw_session_free(struct backend_lir_LowerSession *);
+void ct_backend_lir_lw_rows_clear(struct backend_lir_LowerSession *);
+int ct_backend_lir_lw_hoist_clear(struct backend_lir_LowerSession *);
+int ct_backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession *, int, int, int);
+int ct_backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_hoist_add(struct backend_lir_LowerSession *, int, int);
+int ct_backend_lir_lw_hoist_entry(struct backend_lir_LowerSession *, int, int, int, int, int, int);
+int ct_backend_lir_lw_hoist_count(struct backend_lir_LowerSession *);
+struct backend_lir_ct_hoist_slot * ct_backend_lir_lw_hoist_at(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_closure_var(struct backend_lir_LowerSession *, const char *);
+int ct_backend_lir_lw_closure_register(struct backend_lir_LowerSession *, const char *, int);
+int ct_backend_lir_lw_sb_add2(struct backend_lir_LowerSession *, const char *, int, int, const char *, int, int);
+int ct_backend_lir_lw_sb_add(struct backend_lir_LowerSession *, const char *, int, int, const char *, int);
+int ct_backend_lir_lw_sb_find(struct backend_lir_LowerSession *, const char *);
+int ct_backend_lir_lw_own_count(struct backend_lir_LowerSession *);
+struct backend_lir_ct_own_local * ct_backend_lir_lw_own_at(struct backend_lir_LowerSession *, int);
+void ct_backend_lir_lw_own_set_borrow(struct backend_lir_LowerSession *, int);
+void ct_backend_lir_lw_own_set_param(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_param_add(struct backend_lir_LowerSession *, const char *, const char *, int);
+int ct_backend_lir_lw_param_count(struct backend_lir_LowerSession *);
+struct backend_lir_ct_param_own * ct_backend_lir_lw_param_at(struct backend_lir_LowerSession *, int);
+static __attribute__((unused)) struct backend_lir_ct_hoist_ref_table * ct_href_table_new(void);
+static __attribute__((unused)) struct backend_lir_ct_hoist_slot_table * ct_slot_table_new(void);
+static __attribute__((unused)) struct backend_lir_ct_into_table * ct_into_table_new(void);
+static __attribute__((unused)) struct backend_lir_ct_own_table * ct_own_table_new(void);
+static __attribute__((unused)) struct backend_lir_ct_param_table * ct_param_table_new(void);
+static __attribute__((unused)) struct backend_lir_ct_closure_table * ct_closure_table_new(void);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:192 */
-static struct backend_lir_ct_hoist_ref_table * href_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_ref_table * ct_href_table_new(void) {
     return (struct backend_lir_ct_hoist_ref_table *)(calloc(1, sizeof(struct backend_lir_ct_hoist_ref_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:197 */
-static struct backend_lir_ct_hoist_slot_table * slot_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_hoist_slot_table * ct_slot_table_new(void) {
     return (struct backend_lir_ct_hoist_slot_table *)(calloc(1, sizeof(struct backend_lir_ct_hoist_slot_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:202 */
-static struct backend_lir_ct_into_table * into_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_into_table * ct_into_table_new(void) {
     return (struct backend_lir_ct_into_table *)(calloc(1, sizeof(struct backend_lir_ct_into_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:207 */
-static struct backend_lir_ct_own_table * own_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_own_table * ct_own_table_new(void) {
     return (struct backend_lir_ct_own_table *)(calloc(1, sizeof(struct backend_lir_ct_own_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:212 */
-static struct backend_lir_ct_param_table * param_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_param_table * ct_param_table_new(void) {
     return (struct backend_lir_ct_param_table *)(calloc(1, sizeof(struct backend_lir_ct_param_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:217 */
-static struct backend_lir_ct_closure_table * closure_table_new(void) {
+static __attribute__((unused)) struct backend_lir_ct_closure_table * ct_closure_table_new(void) {
     return (struct backend_lir_ct_closure_table *)(calloc(1, sizeof(struct backend_lir_ct_closure_table)));
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:222 */
-struct backend_lir_LowerSession * backend_lir_lw_session_new(void) {
+struct backend_lir_LowerSession * ct_backend_lir_lw_session_new(void) {
     struct backend_lir_LowerSession * w;
     w = (struct backend_lir_LowerSession *)(calloc(1, sizeof(struct backend_lir_LowerSession)));
-    if ((!w)) {
+    if ((!w))     {
         return 0;
     }
-    w->hrefs = href_table_new();
-    w->hoist = slot_table_new();
-    w->into = into_table_new();
-    w->own = own_table_new();
-    w->params = param_table_new();
-    w->closure = closure_table_new();
-    if (((((((!w->hrefs) || (!w->hoist)) || (!w->into)) || (!w->own)) || (!w->params)) || (!w->closure))) {
-        backend_lir_lw_session_free(w);
+    w->hrefs = ct_href_table_new();
+    w->hoist = ct_slot_table_new();
+    w->into = ct_into_table_new();
+    w->own = ct_own_table_new();
+    w->params = ct_param_table_new();
+    w->closure = ct_closure_table_new();
+    if (((((((!w->hrefs) || (!w->hoist)) || (!w->into)) || (!w->own)) || (!w->params)) || (!w->closure)))     {
+        ct_backend_lir_lw_session_free(w);
         return 0;
     }
     return w;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:242 */
-void backend_lir_lw_session_free(struct backend_lir_LowerSession * w) {
-    if ((!w)) {
+void ct_backend_lir_lw_session_free(struct backend_lir_LowerSession * w) {
+    if ((!w))     {
         return;
     }
-    if (w->hrefs) {
-        if (Vec_backend__lir__ct__hoist__ref_len(&w->hrefs->rows) > 0) {
-            Vec_backend__lir__ct__hoist__ref_release(&w->hrefs->rows);
+    if (w->hrefs)     {
+        if (ct_Vec_backend__lir__ct__hoist__ref_len(&w->hrefs->rows) > 0)         {
+            ct_Vec_backend__lir__ct__hoist__ref_release(&w->hrefs->rows);
         }
         free(w->hrefs);
     }
-    if (w->hoist) {
-        if (Vec_backend__lir__ct__hoist__slot_len(&w->hoist->rows) > 0) {
-            Vec_backend__lir__ct__hoist__slot_release(&w->hoist->rows);
+    if (w->hoist)     {
+        if (ct_Vec_backend__lir__ct__hoist__slot_len(&w->hoist->rows) > 0)         {
+            ct_Vec_backend__lir__ct__hoist__slot_release(&w->hoist->rows);
         }
         free(w->hoist);
     }
-    if (w->into) {
-        if (Vec_backend__lir__ct__into__slot_len(&w->into->rows) > 0) {
-            Vec_backend__lir__ct__into__slot_release(&w->into->rows);
+    if (w->into)     {
+        if (ct_Vec_backend__lir__ct__into__slot_len(&w->into->rows) > 0)         {
+            ct_Vec_backend__lir__ct__into__slot_release(&w->into->rows);
         }
         free(w->into);
     }
-    if (w->own) {
-        if (Vec_backend__lir__ct__own__local_len(&w->own->rows) > 0) {
-            Vec_backend__lir__ct__own__local_release(&w->own->rows);
+    if (w->own)     {
+        if (ct_Vec_backend__lir__ct__own__local_len(&w->own->rows) > 0)         {
+            ct_Vec_backend__lir__ct__own__local_release(&w->own->rows);
         }
         free(w->own);
     }
-    if (w->params) {
-        if (Vec_backend__lir__ct__param__own_len(&w->params->rows) > 0) {
-            Vec_backend__lir__ct__param__own_release(&w->params->rows);
+    if (w->params)     {
+        if (ct_Vec_backend__lir__ct__param__own_len(&w->params->rows) > 0)         {
+            ct_Vec_backend__lir__ct__param__own_release(&w->params->rows);
         }
         free(w->params);
     }
-    if (w->closure) {
-        if (Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) > 0) {
-            Vec_backend__lir__ct__closure__binding_release(&w->closure->rows);
+    if (w->closure)     {
+        if (ct_Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) > 0)         {
+            ct_Vec_backend__lir__ct__closure__binding_release(&w->closure->rows);
         }
         free(w->closure);
     }
@@ -1770,73 +1758,73 @@ void backend_lir_lw_session_free(struct backend_lir_LowerSession * w) {
     free(w);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:274 */
-void backend_lir_lw_rows_clear(struct backend_lir_LowerSession * w) {
-    Vec_backend__lir__ct__closure__binding_clear(&w->closure->rows);
-    Vec_backend__lir__ct__own__local_clear(&w->own->rows);
-    Vec_backend__lir__ct__param__own_clear(&w->params->rows);
-    Vec_backend__lir__ct__hoist__ref_clear(&w->hrefs->rows);
-    Vec_backend__lir__ct__into__slot_clear(&w->into->rows);
-    Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
+void ct_backend_lir_lw_rows_clear(struct backend_lir_LowerSession * w) {
+    ct_Vec_backend__lir__ct__closure__binding_clear(&w->closure->rows);
+    ct_Vec_backend__lir__ct__own__local_clear(&w->own->rows);
+    ct_Vec_backend__lir__ct__param__own_clear(&w->params->rows);
+    ct_Vec_backend__lir__ct__hoist__ref_clear(&w->hrefs->rows);
+    ct_Vec_backend__lir__ct__into__slot_clear(&w->into->rows);
+    ct_Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:287 */
-int backend_lir_lw_hoist_clear(struct backend_lir_LowerSession * w) {
-    Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
+int ct_backend_lir_lw_hoist_clear(struct backend_lir_LowerSession * w) {
+    ct_Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
     w->bypass_te = 0;
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:294 */
-int backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession * w, int ast) {
+int ct_backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession * w, int ast) {
     int i;
-    for (i = 0; i < Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++) {
-        if (Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->ast == ast) {
-            return Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->tmp;
+    for (i = 0; i < ct_Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++)     {
+        if (ct_Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->ast == ast)         {
+            return ct_Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->tmp;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:303 */
-int backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession * w, int ast, int temp, int cat) {
+int ct_backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession * w, int ast, int temp, int cat) {
     struct backend_lir_ct_into_slot r;
     r.ast = ast;
     r.tmp = temp;
     r.cat = cat;
-    if (Vec_backend__lir__ct__into__slot_push(&w->into->rows, r) == 0) {
+    if (ct_Vec_backend__lir__ct__into__slot_push(&w->into->rows, r) == 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:314 */
-int backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession * w, int ast) {
+int ct_backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession * w, int ast) {
     int i;
-    for (i = 0; i < Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++) {
-        if (Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->ast == ast) {
-            return Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->cat;
+    for (i = 0; i < ct_Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++)     {
+        if (ct_Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->ast == ast)         {
+            return ct_Vec_backend__lir__ct__into__slot_at(&w->into->rows, i)->cat;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:323 */
-int backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession * w, int teid) {
+int ct_backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession * w, int teid) {
     int i;
-    for (i = 0; i < Vec_backend__lir__ct__hoist__ref_len(&w->hrefs->rows); i++) {
-        if (Vec_backend__lir__ct__hoist__ref_at(&w->hrefs->rows, i)->te == teid) {
-            return Vec_backend__lir__ct__hoist__ref_at(&w->hrefs->rows, i)->tmp;
+    for (i = 0; i < ct_Vec_backend__lir__ct__hoist__ref_len(&w->hrefs->rows); i++)     {
+        if (ct_Vec_backend__lir__ct__hoist__ref_at(&w->hrefs->rows, i)->te == teid)         {
+            return ct_Vec_backend__lir__ct__hoist__ref_at(&w->hrefs->rows, i)->tmp;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:332 */
-int backend_lir_lw_hoist_add(struct backend_lir_LowerSession * w, int teid, int temp) {
+int ct_backend_lir_lw_hoist_add(struct backend_lir_LowerSession * w, int teid, int temp) {
     struct backend_lir_ct_hoist_ref r;
     r.te = teid;
     r.tmp = temp;
-    if (Vec_backend__lir__ct__hoist__ref_push(&w->hrefs->rows, r) == 0) {
+    if (ct_Vec_backend__lir__ct__hoist__ref_push(&w->hrefs->rows, r) == 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:342 */
-int backend_lir_lw_hoist_entry(struct backend_lir_LowerSession * w, int kind, int temp, int init, int type, int cat, int blk) {
+int ct_backend_lir_lw_hoist_entry(struct backend_lir_LowerSession * w, int kind, int temp, int init, int type, int cat, int blk) {
     struct backend_lir_ct_hoist_slot r;
     r.temp = temp;
     r.init = init;
@@ -1844,113 +1832,113 @@ int backend_lir_lw_hoist_entry(struct backend_lir_LowerSession * w, int kind, in
     r.type = type;
     r.cat = cat;
     r.blk = blk;
-    if (Vec_backend__lir__ct__hoist__slot_push(&w->hoist->rows, r) == 0) {
+    if (ct_Vec_backend__lir__ct__hoist__slot_push(&w->hoist->rows, r) == 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:357 */
-int backend_lir_lw_hoist_count(struct backend_lir_LowerSession * w) {
-    return Vec_backend__lir__ct__hoist__slot_len(&w->hoist->rows);
+int ct_backend_lir_lw_hoist_count(struct backend_lir_LowerSession * w) {
+    return ct_Vec_backend__lir__ct__hoist__slot_len(&w->hoist->rows);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:362 */
-struct backend_lir_ct_hoist_slot * backend_lir_lw_hoist_at(struct backend_lir_LowerSession * w, int i) {
-    return Vec_backend__lir__ct__hoist__slot_at(&w->hoist->rows, i);
+struct backend_lir_ct_hoist_slot * ct_backend_lir_lw_hoist_at(struct backend_lir_LowerSession * w, int i) {
+    return ct_Vec_backend__lir__ct__hoist__slot_at(&w->hoist->rows, i);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:370 */
-int backend_lir_lw_closure_var(struct backend_lir_LowerSession * w, const char * name) {
+int ct_backend_lir_lw_closure_var(struct backend_lir_LowerSession * w, const char * name) {
     int i;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return (-1);
     }
-    for (i = (Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) - 1); i >= 0; i--) {
-        if ((Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->name && (strcmp(Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->name, name) == 0))) {
-            return Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->ci;
+    for (i = (ct_Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) - 1); i >= 0; i--)     {
+        if ((ct_Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->name && (strcmp(ct_Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->name, name) == 0)))         {
+            return ct_Vec_backend__lir__ct__closure__binding_at(&w->closure->rows, i)->ci;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:388 */
-int backend_lir_lw_closure_register(struct backend_lir_LowerSession * w, const char * name, int ci) {
+int ct_backend_lir_lw_closure_register(struct backend_lir_LowerSession * w, const char * name, int ci) {
     struct backend_lir_ct_closure_binding r;
-    if (Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) >= 64) {
+    if (ct_Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) >= 64)     {
         return (-1);
     }
     r.ci = ci;
-    r.name = runtime_text_ct_intern((name ? name : ""));
-    if (Vec_backend__lir__ct__closure__binding_push(&w->closure->rows, r) == 0) {
+    r.name = ct_runtime_text_ct_intern((name ? name : ""));
+    if (ct_Vec_backend__lir__ct__closure__binding_push(&w->closure->rows, r) == 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:402 */
-int backend_lir_lw_sb_add2(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own, int notail) {
+int ct_backend_lir_lw_sb_add2(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own, int notail) {
     struct backend_lir_ct_own_local r;
-    r.name = runtime_text_ct_intern((name ? name : ""));
+    r.name = ct_runtime_text_ct_intern((name ? name : ""));
     r.block = block;
     r.kind = kind;
-    r.prefix = runtime_text_ct_intern((prefix ? prefix : "String"));
+    r.prefix = ct_runtime_text_ct_intern((prefix ? prefix : "String"));
     r.own = own;
     r.notail = notail;
     r.param = 0;
-    if (Vec_backend__lir__ct__own__local_push(&w->own->rows, r) == 0) {
+    if (ct_Vec_backend__lir__ct__own__local_push(&w->own->rows, r) == 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:418 */
-int backend_lir_lw_sb_add(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own) {
-    return backend_lir_lw_sb_add2(w, name, block, kind, prefix, own, 0);
+int ct_backend_lir_lw_sb_add(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own) {
+    return ct_backend_lir_lw_sb_add2(w, name, block, kind, prefix, own, 0);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:424 */
-int backend_lir_lw_sb_find(struct backend_lir_LowerSession * w, const char * name) {
+int ct_backend_lir_lw_sb_find(struct backend_lir_LowerSession * w, const char * name) {
     int i;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return (-1);
     }
-    for (i = 0; i < Vec_backend__lir__ct__own__local_len(&w->own->rows); i++) {
-        if ((Vec_backend__lir__ct__own__local_at(&w->own->rows, i)->name && (strcmp(Vec_backend__lir__ct__own__local_at(&w->own->rows, i)->name, name) == 0))) {
+    for (i = 0; i < ct_Vec_backend__lir__ct__own__local_len(&w->own->rows); i++)     {
+        if ((ct_Vec_backend__lir__ct__own__local_at(&w->own->rows, i)->name && (strcmp(ct_Vec_backend__lir__ct__own__local_at(&w->own->rows, i)->name, name) == 0)))         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:436 */
-int backend_lir_lw_own_count(struct backend_lir_LowerSession * w) {
-    return Vec_backend__lir__ct__own__local_len(&w->own->rows);
+int ct_backend_lir_lw_own_count(struct backend_lir_LowerSession * w) {
+    return ct_Vec_backend__lir__ct__own__local_len(&w->own->rows);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:441 */
-struct backend_lir_ct_own_local * backend_lir_lw_own_at(struct backend_lir_LowerSession * w, int i) {
-    return Vec_backend__lir__ct__own__local_at(&w->own->rows, i);
+struct backend_lir_ct_own_local * ct_backend_lir_lw_own_at(struct backend_lir_LowerSession * w, int i) {
+    return ct_Vec_backend__lir__ct__own__local_at(&w->own->rows, i);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:446 */
-void backend_lir_lw_own_set_borrow(struct backend_lir_LowerSession * w, int i) {
-    struct backend_lir_ct_own_local r = (*Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
+void ct_backend_lir_lw_own_set_borrow(struct backend_lir_LowerSession * w, int i) {
+    struct backend_lir_ct_own_local r = (*ct_Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
     r.own = 0;
-    Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
+    ct_Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:454 */
-void backend_lir_lw_own_set_param(struct backend_lir_LowerSession * w, int i) {
-    struct backend_lir_ct_own_local r = (*Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
+void ct_backend_lir_lw_own_set_param(struct backend_lir_LowerSession * w, int i) {
+    struct backend_lir_ct_own_local r = (*ct_Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
     r.param = 1;
-    Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
+    ct_Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:462 */
-int backend_lir_lw_param_add(struct backend_lir_LowerSession * w, const char * name, const char * prefix, int kind) {
+int ct_backend_lir_lw_param_add(struct backend_lir_LowerSession * w, const char * name, const char * prefix, int kind) {
     struct backend_lir_ct_param_own r;
     r.name = name;
     r.prefix = prefix;
     r.kind = kind;
-    if (Vec_backend__lir__ct__param__own_push(&w->params->rows, r) == 0) {
+    if (ct_Vec_backend__lir__ct__param__own_push(&w->params->rows, r) == 0)     {
         return 0;
     }
     return 1;
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:474 */
-int backend_lir_lw_param_count(struct backend_lir_LowerSession * w) {
-    return Vec_backend__lir__ct__param__own_len(&w->params->rows);
+int ct_backend_lir_lw_param_count(struct backend_lir_LowerSession * w) {
+    return ct_Vec_backend__lir__ct__param__own_len(&w->params->rows);
 }
 /* selfhost/ct-ast/backend/lir/LowerSession.h.ct:479 */
-struct backend_lir_ct_param_own * backend_lir_lw_param_at(struct backend_lir_LowerSession * w, int i) {
-    return Vec_backend__lir__ct__param__own_at(&w->params->rows, i);
+struct backend_lir_ct_param_own * ct_backend_lir_lw_param_at(struct backend_lir_LowerSession * w, int i) {
+    return ct_Vec_backend__lir__ct__param__own_at(&w->params->rows, i);
 }

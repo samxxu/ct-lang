@@ -218,14 +218,14 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct frontend_parse_StdRow {
     const char * name;
     const char * header;
 };
-int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
+int ct_frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
 static const struct frontend_parse_StdRow frontend_parse_g_std_rows[] = {
     { "size_t", "stddef.h" },
     { "size_t", "stdio.h" },
@@ -311,26 +311,26 @@ static const struct frontend_parse_StdRow frontend_parse_g_std_rows[] = {
     { "locale_t", "locale.h" },
     { 0, 0 }
 };
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/StdTable.h.ct:45 */
-int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport * self, const char * name) {
+int ct_frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport * self, const char * name) {
     int i;
     int h;
-    for (i = 0; frontend_parse_g_std_rows[i].name; i++) {
-        if (strcmp(frontend_parse_g_std_rows[i].name, name) != 0) {
+    for (i = 0; frontend_parse_g_std_rows[i].name; i++)     {
+        if (strcmp(frontend_parse_g_std_rows[i].name, name) != 0)         {
             continue;
         }
-        for (h = 0; h < Vec_char_p_len(&self->map_headers); h++) {
-            if (strcmp(Vec_char_p_get(&self->map_headers, h), frontend_parse_g_std_rows[i].header) == 0) {
+        for (h = 0; h < ct_Vec_char_p_len(&self->map_headers); h++)         {
+            if (strcmp(ct_Vec_char_p_get(&self->map_headers, h), frontend_parse_g_std_rows[i].header) == 0)             {
                 return 1;
             }
         }

@@ -230,11 +230,11 @@ struct tool_driver_Driver;
 struct tool_pkg_PkgIndex {
     int unused;
 };
-int tool_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
-void tool_pkg_index_json_str(const char *);
-void tool_pkg_index_json_err_list(const char *, int);
-int tool_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
-int tool_pkg_index_name_ok(const char *);
-int tool_pkg_index_version_ok(const char *);
+int ct_tool_pkg_index_err_add(char * *, int *, int *, int, const char *, const char *);
+void ct_tool_pkg_index_json_str(const char *);
+void ct_tool_pkg_index_json_err_list(const char *, int);
+int ct_tool_pkg_index_io_fail(const char *, const char *, int, const char *, const char *);
+int ct_tool_pkg_index_name_ok(const char *);
+int ct_tool_pkg_index_version_ok(const char *);
 
 #endif

@@ -372,80 +372,80 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static int tir_reserve(void * *, int *, int, int);
-static int tir_free_param(const char *);
-static int tir_type_kind(const char *, int);
-struct backend_tir_TModule * backend_tir_tmod_get(void);
-void backend_tir_tmod_mark(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
-int backend_tir_tmod_file(struct backend_tir_TModule *, const char *);
-int backend_tir_tmod_type(struct backend_tir_TModule *, const char *, int);
-int backend_tir_tmod_type_void(struct backend_tir_TModule *);
-const char * backend_tir_tmod_cspell(struct backend_tir_TModule *, int);
-int backend_tir_tmod_new_unit(struct backend_tir_TModule *, const char *, const char *, int, int);
-int backend_tir_tmod_unit_add_import(struct backend_tir_TModule *, int, const char *);
-int backend_tir_tmod_unit_add_decl(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_new_decl(struct backend_tir_TModule *, int, const char *, int, int, int, int);
-int backend_tir_tmod_decl_add_param(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_decl_add_trait(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_new_expr(struct backend_tir_TModule *, int, int, int, int);
-int backend_tir_tmod_expr_add_kid(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_new_stmt(struct backend_tir_TModule *, int, int, int, int, int);
-int backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_new_scope(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_scope_add_var(struct backend_tir_TModule *, int, const char *, int, int, int, int);
-int backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule *, int, int, int, int, int, int, int);
-int backend_tir_tmod_new_inst(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_inst_add_arg(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_inst_add_member(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_new_member(struct backend_tir_TModule *, int, const char *, int, int, int);
-int backend_tir_tmod_member_count(struct backend_tir_TModule *, int);
-int backend_tir_tmod_new_struct(struct backend_tir_TModule *, const char *, int);
-int backend_tir_tmod_struct_add_use(struct backend_tir_TModule *, int, const char *);
-int backend_tir_tmod_struct_add_field(struct backend_tir_TModule *, int, const char *, const char *, const char *);
-int backend_tir_tmod_find_struct(struct backend_tir_TModule *, const char *);
-int backend_tir_tmod_new_adt(struct backend_tir_TModule *, const char *, const char *);
-int backend_tir_tmod_adt_add_variant(struct backend_tir_TModule *, int, const char *, const char *);
-int backend_tir_tmod_adt_add_field(struct backend_tir_TModule *, int, int, const char *, const char *);
-int backend_tir_tmod_find_adt(struct backend_tir_TModule *, const char *);
-int backend_tir_tmod_add_root(struct backend_tir_TModule *, int, int, const char *);
-int backend_tir_tmod_graph_node(struct backend_tir_TModule *, int, int);
-int backend_tir_tmod_graph_edge(struct backend_tir_TModule *, int, int, int, const char *, int);
-void backend_tir_tmod_report(struct backend_tir_TModule *, const char *, double);
-int backend_tir_tmod_has_free_param(struct backend_tir_TModule *, int);
-int backend_tir_tmod_spelling_free(const char *);
+static __attribute__((unused)) int ct_tir_reserve(void * *, int *, int, int);
+static __attribute__((unused)) int ct_tir_free_param(const char *);
+static __attribute__((unused)) int ct_tir_type_kind(const char *, int);
+struct backend_tir_TModule * ct_backend_tir_tmod_get(void);
+void ct_backend_tir_tmod_mark(struct backend_tir_TModule *, struct backend_tir_ct_tmark *);
+int ct_backend_tir_tmod_file(struct backend_tir_TModule *, const char *);
+int ct_backend_tir_tmod_type(struct backend_tir_TModule *, const char *, int);
+int ct_backend_tir_tmod_type_void(struct backend_tir_TModule *);
+const char * ct_backend_tir_tmod_cspell(struct backend_tir_TModule *, int);
+int ct_backend_tir_tmod_new_unit(struct backend_tir_TModule *, const char *, const char *, int, int);
+int ct_backend_tir_tmod_unit_add_import(struct backend_tir_TModule *, int, const char *);
+int ct_backend_tir_tmod_unit_add_decl(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_new_decl(struct backend_tir_TModule *, int, const char *, int, int, int, int);
+int ct_backend_tir_tmod_decl_add_param(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_decl_add_trait(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_new_expr(struct backend_tir_TModule *, int, int, int, int);
+int ct_backend_tir_tmod_expr_add_kid(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_new_stmt(struct backend_tir_TModule *, int, int, int, int, int);
+int ct_backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_new_scope(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_scope_add_var(struct backend_tir_TModule *, int, const char *, int, int, int, int);
+int ct_backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule *, int, int, int, int, int, int, int);
+int ct_backend_tir_tmod_new_inst(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_inst_add_arg(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_inst_add_member(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_new_member(struct backend_tir_TModule *, int, const char *, int, int, int);
+int ct_backend_tir_tmod_member_count(struct backend_tir_TModule *, int);
+int ct_backend_tir_tmod_new_struct(struct backend_tir_TModule *, const char *, int);
+int ct_backend_tir_tmod_struct_add_use(struct backend_tir_TModule *, int, const char *);
+int ct_backend_tir_tmod_struct_add_field(struct backend_tir_TModule *, int, const char *, const char *, const char *);
+int ct_backend_tir_tmod_find_struct(struct backend_tir_TModule *, const char *);
+int ct_backend_tir_tmod_new_adt(struct backend_tir_TModule *, const char *, const char *);
+int ct_backend_tir_tmod_adt_add_variant(struct backend_tir_TModule *, int, const char *, const char *);
+int ct_backend_tir_tmod_adt_add_field(struct backend_tir_TModule *, int, int, const char *, const char *);
+int ct_backend_tir_tmod_find_adt(struct backend_tir_TModule *, const char *);
+int ct_backend_tir_tmod_add_root(struct backend_tir_TModule *, int, int, const char *);
+int ct_backend_tir_tmod_graph_node(struct backend_tir_TModule *, int, int);
+int ct_backend_tir_tmod_graph_edge(struct backend_tir_TModule *, int, int, int, const char *, int);
+void ct_backend_tir_tmod_report(struct backend_tir_TModule *, const char *, double);
+int ct_backend_tir_tmod_has_free_param(struct backend_tir_TModule *, int);
+int ct_backend_tir_tmod_spelling_free(const char *);
 static struct backend_tir_TModule backend_tir_g_tir;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:248 */
-static int tir_reserve(void * * slot, int * cap, int need, int row) {
+static __attribute__((unused)) int ct_tir_reserve(void * * slot, int * cap, int need, int row) {
     int ncap;
     void * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     ncap = (((*cap) > 0) ? ((*cap) * 2) : 32);
-    while (((ncap < need) && (ncap < NODE_LIMIT))) {
+    while (((ncap < need) && (ncap < NODE_LIMIT)))     {
         ncap *= 2;
     }
-    if (ncap > NODE_LIMIT) {
+    if (ncap > NODE_LIMIT)     {
         ncap = NODE_LIMIT;
     }
-    if (need > ncap) {
+    if (need > ncap)     {
         return (-1);
     }
     grown = realloc((*slot), ((size_t)(ncap) * (size_t)(row)));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset(((char *)(grown) + ((size_t)((*cap)) * (size_t)(row))), 0, ((size_t)((ncap - (*cap))) * (size_t)(row)));
@@ -454,49 +454,49 @@ static int tir_reserve(void * * slot, int * cap, int need, int row) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:270 */
-static int tir_free_param(const char * s) {
+static __attribute__((unused)) int ct_tir_free_param(const char * s) {
     int i;
     int prev_word;
     char c;
     char prev;
-    if ((!s)) {
+    if ((!s))     {
         return 0;
     }
     prev_word = 0;
-    for (i = 0; s[i]; i++) {
+    for (i = 0; s[i]; i++)     {
         c = s[i];
-        if (((c == ' ') || (c == '*'))) {
+        if (((c == ' ') || (c == '*')))         {
             prev_word = 0;
             continue;
         }
-        if ((((c == '<') || (c == ',')) || (c == '('))) {
+        if ((((c == '<') || (c == ',')) || (c == '(')))         {
             prev_word = 0;
             continue;
         }
-        if (((c < 'A') || (c > 'Z'))) {
+        if (((c < 'A') || (c > 'Z')))         {
             prev_word = 0;
             continue;
         }
         prev = ((i > 0) ? s[(i - 1)] : ' ');
-        if (((((prev == '_') || ((prev >= 'a') && (prev <= 'z'))) || ((prev >= 'A') && (prev <= 'Z'))) || ((prev >= '0') && (prev <= '9')))) {
+        if (((((prev == '_') || ((prev >= 'a') && (prev <= 'z'))) || ((prev >= 'A') && (prev <= 'Z'))) || ((prev >= '0') && (prev <= '9'))))         {
             continue;
         }
-        if (((((s[(i + 1)] >= 'a') && (s[(i + 1)] <= 'z')) || ((s[(i + 1)] >= '0') && (s[(i + 1)] <= '9'))) || (s[(i + 1)] == '_'))) {
+        if (((((s[(i + 1)] >= 'a') && (s[(i + 1)] <= 'z')) || ((s[(i + 1)] >= '0') && (s[(i + 1)] <= '9'))) || (s[(i + 1)] == '_')))         {
             continue;
         }
-        if (((s[(i + 1)] >= 'A') && (s[(i + 1)] <= 'Z'))) {
+        if (((s[(i + 1)] >= 'A') && (s[(i + 1)] <= 'Z')))         {
             continue;
         }
-        if (((i >= 7) && (strncmp(((s + i) - 7), "struct ", 7) == 0))) {
+        if (((i >= 7) && (strncmp(((s + i) - 7), "struct ", 7) == 0)))         {
             continue;
         }
-        if (((i >= 6) && (strncmp(((s + i) - 6), "union ", 6) == 0))) {
+        if (((i >= 6) && (strncmp(((s + i) - 6), "union ", 6) == 0)))         {
             continue;
         }
-        if (((i >= 5) && (strncmp(((s + i) - 5), "enum ", 5) == 0))) {
+        if (((i >= 5) && (strncmp(((s + i) - 5), "enum ", 5) == 0)))         {
             continue;
         }
-        if (prev_word) {
+        if (prev_word)         {
             continue;
         }
         (void)(prev);
@@ -505,42 +505,42 @@ static int tir_free_param(const char * s) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:311 */
-static int tir_type_kind(const char * s, int free_param) {
+static __attribute__((unused)) int ct_tir_type_kind(const char * s, int free_param) {
     size_t n;
-    if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0))) {
+    if ((((!s) || (!s[0])) || (strcmp(s, "void") == 0)))     {
         return TY_VOID;
     }
-    if (free_param) {
+    if (free_param)     {
         return TY_TPARAM;
     }
-    if (strstr(s, "(*)")) {
+    if (strstr(s, "(*)"))     {
         return TY_FN;
     }
-    if (strncmp(s, "struct ", 7) == 0) {
+    if (strncmp(s, "struct ", 7) == 0)     {
         return TY_STRUCT;
     }
-    if (strncmp(s, "union ", 6) == 0) {
+    if (strncmp(s, "union ", 6) == 0)     {
         return TY_UNION;
     }
-    if (strncmp(s, "enum ", 5) == 0) {
+    if (strncmp(s, "enum ", 5) == 0)     {
         return TY_ENUM;
     }
-    if (strchr(s, '<')) {
+    if (strchr(s, '<'))     {
         return TY_INST;
     }
     n = strlen(s);
-    if (((n > 0) && (s[(n - 1)] == '*'))) {
+    if (((n > 0) && (s[(n - 1)] == '*')))     {
         return TY_PTR;
     }
     return TY_PRIM;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:376 */
-struct backend_tir_TModule * backend_tir_tmod_get(void) {
+struct backend_tir_TModule * ct_backend_tir_tmod_get(void) {
     return (&backend_tir_g_tir);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:381 */
-void backend_tir_tmod_mark(struct backend_tir_TModule * self, struct backend_tir_ct_tmark * out) {
-    if ((!out)) {
+void ct_backend_tir_tmod_mark(struct backend_tir_TModule * self, struct backend_tir_ct_tmark * out) {
+    if ((!out))     {
         return;
     }
     out->ndecls = self->ndecls;
@@ -556,22 +556,22 @@ void backend_tir_tmod_mark(struct backend_tir_TModule * self, struct backend_tir
     out->ngraph = self->graph.nnodes;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:399 */
-int backend_tir_tmod_file(struct backend_tir_TModule * self, const char * path) {
+int ct_backend_tir_tmod_file(struct backend_tir_TModule * self, const char * path) {
     int i;
     const char * pooled;
-    if ((!path)) {
+    if ((!path))     {
         path = "";
     }
-    for (i = 0; i < self->nfiles; i++) {
-        if (strcmp(self->files[i], path) == 0) {
+    for (i = 0; i < self->nfiles; i++)     {
+        if (strcmp(self->files[i], path) == 0)         {
             return (i + 1);
         }
     }
-    if (tir_reserve((void * *)((&self->files)), (&self->fcap), (self->nfiles + 1), (int)(sizeof((*self->files)))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->files)), (&self->fcap), (self->nfiles + 1), (int)(sizeof((*self->files)))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern(path);
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern(path);
+    if ((!pooled))     {
         return (-1);
     }
     self->files[self->nfiles] = pooled;
@@ -579,7 +579,7 @@ int backend_tir_tmod_file(struct backend_tir_TModule * self, const char * path) 
     return self->nfiles;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:418 */
-int backend_tir_tmod_type(struct backend_tir_TModule * self, const char * spelling, int in_template) {
+int ct_backend_tir_tmod_type(struct backend_tir_TModule * self, const char * spelling, int in_template) {
     int i;
     int id;
     int slot;
@@ -587,36 +587,36 @@ int backend_tir_tmod_type(struct backend_tir_TModule * self, const char * spelli
     int kind;
     const char * key;
     const char * cs;
-    if (((!spelling) || (!spelling[0]))) {
+    if (((!spelling) || (!spelling[0])))     {
         return 0;
     }
-    key = frontend_type_type_key_text(spelling);
-    if (((!key) || (!key[0]))) {
+    key = ct_frontend_type_type_key_text(spelling);
+    if (((!key) || (!key[0])))     {
         return 0;
     }
-    for (i = 0; i < self->ntypes; i++) {
-        if (strcmp(self->types[i].key, key) != 0) {
+    for (i = 0; i < self->ntypes; i++)     {
+        if (strcmp(self->types[i].key, key) != 0)         {
             continue;
         }
-        if (((!in_template) && self->types[i].free_param)) {
+        if (((!in_template) && self->types[i].free_param))         {
             self->types[i].used_concrete = 1;
         }
         return self->types[i].id;
     }
-    if (self->ntypes >= CAP_LIMIT) {
+    if (self->ntypes >= CAP_LIMIT)     {
         return (-1);
     }
-    if (tir_reserve((void * *)((&self->types)), (&self->tcap), (self->ntypes + 1), (int)(sizeof(struct backend_tir_ct_ttype))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->types)), (&self->tcap), (self->ntypes + 1), (int)(sizeof(struct backend_tir_ct_ttype))) != 0)     {
         return (-1);
     }
-    free_param = tir_free_param(spelling);
-    kind = tir_type_kind(spelling, free_param);
-    cs = runtime_text_ct_intern(spelling);
-    if ((!cs)) {
+    free_param = ct_tir_free_param(spelling);
+    kind = ct_tir_type_kind(spelling, free_param);
+    cs = ct_runtime_text_ct_intern(spelling);
+    if ((!cs))     {
         return (-1);
     }
-    key = runtime_text_ct_intern(key);
-    if ((!key)) {
+    key = ct_runtime_text_ct_intern(key);
+    if ((!key))     {
         return (-1);
     }
     slot = self->ntypes;
@@ -628,30 +628,30 @@ int backend_tir_tmod_type(struct backend_tir_TModule * self, const char * spelli
     self->types[slot].free_param = free_param;
     self->types[slot].used_concrete = (free_param ? (in_template ? 0 : 1) : 0);
     self->ntypes++;
-    if (free_param) {
+    if (free_param)     {
         const char * tname = 0;
-        for (i = 0; (spelling[i] && (!tname)); i++) {
-            if (((spelling[i] < 'A') || (spelling[i] > 'Z'))) {
+        for (i = 0; (spelling[i] && (!tname)); i++)         {
+            if (((spelling[i] < 'A') || (spelling[i] > 'Z')))             {
                 continue;
             }
-            if (((spelling[(i + 1)] >= 'a') && (spelling[(i + 1)] <= 'z'))) {
+            if (((spelling[(i + 1)] >= 'a') && (spelling[(i + 1)] <= 'z')))             {
                 continue;
             }
-            if (((spelling[(i + 1)] >= '0') && (spelling[(i + 1)] <= '9'))) {
+            if (((spelling[(i + 1)] >= '0') && (spelling[(i + 1)] <= '9')))             {
                 continue;
             }
-            if (((i > 0) && ((spelling[(i - 1)] >= 'a') && (spelling[(i - 1)] <= 'z')))) {
+            if (((i > 0) && ((spelling[(i - 1)] >= 'a') && (spelling[(i - 1)] <= 'z'))))             {
                 continue;
             }
-            tname = runtime_text_ct_intern_len((spelling + i), 1);
+            tname = ct_runtime_text_ct_intern_len((spelling + i), 1);
         }
-        if ((tname && (strcmp(tname, spelling) != 0))) {
+        if ((tname && (strcmp(tname, spelling) != 0)))         {
             int pt;
-            pt = backend_tir_tmod_type(self, tname, 1);
-            if (pt <= 0) {
+            pt = ct_backend_tir_tmod_type(self, tname, 1);
+            if (pt <= 0)             {
                 return (-1);
             }
-            if (tir_reserve((void * *)((&self->types[slot].tparams)), (&self->types[slot].pcap), 1, (int)(sizeof(int))) != 0) {
+            if (ct_tir_reserve((void * *)((&self->types[slot].tparams)), (&self->types[slot].pcap), 1, (int)(sizeof(int))) != 0)             {
                 return (-1);
             }
             self->types[slot].tparams[0] = pt;
@@ -661,32 +661,32 @@ int backend_tir_tmod_type(struct backend_tir_TModule * self, const char * spelli
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:477 */
-int backend_tir_tmod_type_void(struct backend_tir_TModule * self) {
-    return backend_tir_tmod_type(self, "void", 0);
+int ct_backend_tir_tmod_type_void(struct backend_tir_TModule * self) {
+    return ct_backend_tir_tmod_type(self, "void", 0);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:482 */
-const char * backend_tir_tmod_cspell(struct backend_tir_TModule * self, int tid) {
-    if (((tid <= 0) || (tid > self->ntypes))) {
+const char * ct_backend_tir_tmod_cspell(struct backend_tir_TModule * self, int tid) {
+    if (((tid <= 0) || (tid > self->ntypes)))     {
         return "";
     }
     return self->types[(tid - 1)].cspell;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:488 */
-int backend_tir_tmod_has_free_param(struct backend_tir_TModule * self, int tid) {
-    if (((tid <= 0) || (tid > self->ntypes))) {
+int ct_backend_tir_tmod_has_free_param(struct backend_tir_TModule * self, int tid) {
+    if (((tid <= 0) || (tid > self->ntypes)))     {
         return 0;
     }
     return self->types[(tid - 1)].free_param;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:495 */
-int backend_tir_tmod_spelling_free(const char * s) {
-    return tir_free_param(s);
+int ct_backend_tir_tmod_spelling_free(const char * s) {
+    return ct_tir_free_param(s);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:500 */
-int backend_tir_tmod_new_unit(struct backend_tir_TModule * self, const char * name, const char * ns, int kind, int prog) {
+int ct_backend_tir_tmod_new_unit(struct backend_tir_TModule * self, const char * name, const char * ns, int kind, int prog) {
     int slot;
     int id;
-    if (tir_reserve((void * *)((&self->units)), (&self->ucap), (self->nunits + 1), (int)(sizeof(struct backend_tir_ct_tunit))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->units)), (&self->ucap), (self->nunits + 1), (int)(sizeof(struct backend_tir_ct_tunit))) != 0)     {
         return (-1);
     }
     slot = self->nunits;
@@ -699,30 +699,30 @@ int backend_tir_tmod_new_unit(struct backend_tir_TModule * self, const char * na
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:517 */
-int backend_tir_tmod_unit_add_import(struct backend_tir_TModule * self, int unit, const char * name) {
+int ct_backend_tir_tmod_unit_add_import(struct backend_tir_TModule * self, int unit, const char * name) {
     struct backend_tir_ct_tunit * u;
-    if (((unit <= 0) || (unit > self->nunits))) {
+    if (((unit <= 0) || (unit > self->nunits)))     {
         return (-1);
     }
     u = (&self->units[(unit - 1)]);
-    if (tir_reserve((void * *)((&u->imports)), (&u->icap), (u->nimports + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&u->imports)), (&u->icap), (u->nimports + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
-    u->imports[u->nimports] = backend_tir_tmod_file(self, name);
-    if (u->imports[u->nimports] < 0) {
+    u->imports[u->nimports] = ct_backend_tir_tmod_file(self, name);
+    if (u->imports[u->nimports] < 0)     {
         return (-1);
     }
     u->nimports++;
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:531 */
-int backend_tir_tmod_unit_add_decl(struct backend_tir_TModule * self, int unit, int decl) {
+int ct_backend_tir_tmod_unit_add_decl(struct backend_tir_TModule * self, int unit, int decl) {
     struct backend_tir_ct_tunit * u;
-    if (((unit <= 0) || (unit > self->nunits))) {
+    if (((unit <= 0) || (unit > self->nunits)))     {
         return (-1);
     }
     u = (&self->units[(unit - 1)]);
-    if (tir_reserve((void * *)((&u->decls)), (&u->dcap), (u->ndecls + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&u->decls)), (&u->dcap), (u->ndecls + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     u->decls[u->ndecls] = decl;
@@ -730,10 +730,10 @@ int backend_tir_tmod_unit_add_decl(struct backend_tir_TModule * self, int unit, 
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:544 */
-int backend_tir_tmod_new_decl(struct backend_tir_TModule * self, int kind, const char * name, int file, int line, int col, int unit) {
+int ct_backend_tir_tmod_new_decl(struct backend_tir_TModule * self, int kind, const char * name, int file, int line, int col, int unit) {
     int slot;
     int id;
-    if (tir_reserve((void * *)((&self->decls)), (&self->dcap), (self->ndecls + 1), (int)(sizeof(struct backend_tir_ct_tdecl))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->decls)), (&self->dcap), (self->ndecls + 1), (int)(sizeof(struct backend_tir_ct_tdecl))) != 0)     {
         return (-1);
     }
     slot = self->ndecls;
@@ -749,13 +749,13 @@ int backend_tir_tmod_new_decl(struct backend_tir_TModule * self, int kind, const
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:564 */
-int backend_tir_tmod_decl_add_param(struct backend_tir_TModule * self, int decl, int type) {
+int ct_backend_tir_tmod_decl_add_param(struct backend_tir_TModule * self, int decl, int type) {
     struct backend_tir_ct_tdecl * d;
-    if (((decl <= 0) || (decl > self->ndecls))) {
+    if (((decl <= 0) || (decl > self->ndecls)))     {
         return (-1);
     }
     d = (&self->decls[(decl - 1)]);
-    if (tir_reserve((void * *)((&d->params)), (&d->pcap), (d->nparams + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&d->params)), (&d->pcap), (d->nparams + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     d->params[d->nparams] = type;
@@ -763,13 +763,13 @@ int backend_tir_tmod_decl_add_param(struct backend_tir_TModule * self, int decl,
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:577 */
-int backend_tir_tmod_decl_add_trait(struct backend_tir_TModule * self, int decl, int trait) {
+int ct_backend_tir_tmod_decl_add_trait(struct backend_tir_TModule * self, int decl, int trait) {
     struct backend_tir_ct_tdecl * d;
-    if (((decl <= 0) || (decl > self->ndecls))) {
+    if (((decl <= 0) || (decl > self->ndecls)))     {
         return (-1);
     }
     d = (&self->decls[(decl - 1)]);
-    if (tir_reserve((void * *)((&d->traits)), (&d->tcap), (d->ntraits + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&d->traits)), (&d->tcap), (d->ntraits + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     d->traits[d->ntraits] = trait;
@@ -777,10 +777,10 @@ int backend_tir_tmod_decl_add_trait(struct backend_tir_TModule * self, int decl,
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:590 */
-int backend_tir_tmod_new_expr(struct backend_tir_TModule * self, int kind, int file, int line, int col) {
+int ct_backend_tir_tmod_new_expr(struct backend_tir_TModule * self, int kind, int file, int line, int col) {
     int slot;
     int id;
-    if (tir_reserve((void * *)((&self->exprs)), (&self->ecap), (self->nexprs + 1), (int)(sizeof(struct backend_tir_ct_texpr))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->exprs)), (&self->ecap), (self->nexprs + 1), (int)(sizeof(struct backend_tir_ct_texpr))) != 0)     {
         return (-1);
     }
     slot = self->nexprs;
@@ -794,13 +794,13 @@ int backend_tir_tmod_new_expr(struct backend_tir_TModule * self, int kind, int f
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:607 */
-int backend_tir_tmod_expr_add_kid(struct backend_tir_TModule * self, int expr, int kid) {
+int ct_backend_tir_tmod_expr_add_kid(struct backend_tir_TModule * self, int expr, int kid) {
     struct backend_tir_ct_texpr * e;
-    if (((expr <= 0) || (expr > self->nexprs))) {
+    if (((expr <= 0) || (expr > self->nexprs)))     {
         return (-1);
     }
     e = (&self->exprs[(expr - 1)]);
-    if (tir_reserve((void * *)((&e->kids)), (&e->kcap), (e->nkids + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&e->kids)), (&e->kcap), (e->nkids + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     e->kids[e->nkids] = kid;
@@ -808,10 +808,10 @@ int backend_tir_tmod_expr_add_kid(struct backend_tir_TModule * self, int expr, i
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:620 */
-int backend_tir_tmod_new_stmt(struct backend_tir_TModule * self, int kind, int file, int line, int col, int scope) {
+int ct_backend_tir_tmod_new_stmt(struct backend_tir_TModule * self, int kind, int file, int line, int col, int scope) {
     int slot;
     int id;
-    if (tir_reserve((void * *)((&self->stmts)), (&self->scap), (self->nstmts + 1), (int)(sizeof(struct backend_tir_ct_tstmt))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->stmts)), (&self->scap), (self->nstmts + 1), (int)(sizeof(struct backend_tir_ct_tstmt))) != 0)     {
         return (-1);
     }
     slot = self->nstmts;
@@ -826,13 +826,13 @@ int backend_tir_tmod_new_stmt(struct backend_tir_TModule * self, int kind, int f
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:639 */
-int backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule * self, int stmt, int kid) {
+int ct_backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule * self, int stmt, int kid) {
     struct backend_tir_ct_tstmt * s;
-    if (((stmt <= 0) || (stmt > self->nstmts))) {
+    if (((stmt <= 0) || (stmt > self->nstmts)))     {
         return (-1);
     }
     s = (&self->stmts[(stmt - 1)]);
-    if (tir_reserve((void * *)((&s->kids)), (&s->kcap), (s->nkids + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&s->kids)), (&s->kcap), (s->nkids + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     s->kids[s->nkids] = kid;
@@ -840,10 +840,10 @@ int backend_tir_tmod_stmt_add_kid(struct backend_tir_TModule * self, int stmt, i
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:652 */
-int backend_tir_tmod_new_scope(struct backend_tir_TModule * self, int parent, int kind) {
+int ct_backend_tir_tmod_new_scope(struct backend_tir_TModule * self, int parent, int kind) {
     int slot;
     int id;
-    if (tir_reserve((void * *)((&self->scopes)), (&self->sccap), (self->nscopes + 1), (int)(sizeof(struct backend_tir_ct_tscope))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->scopes)), (&self->sccap), (self->nscopes + 1), (int)(sizeof(struct backend_tir_ct_tscope))) != 0)     {
         return (-1);
     }
     slot = self->nscopes;
@@ -855,26 +855,26 @@ int backend_tir_tmod_new_scope(struct backend_tir_TModule * self, int parent, in
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:667 */
-int backend_tir_tmod_scope_add_var(struct backend_tir_TModule * self, int scope, const char * name, int type, int ownkind, int decl, int is_param) {
+int ct_backend_tir_tmod_scope_add_var(struct backend_tir_TModule * self, int scope, const char * name, int type, int ownkind, int decl, int is_param) {
     struct backend_tir_ct_tscope * s;
     int slot;
     int id;
     const char * pooled;
-    if (((scope <= 0) || (scope > self->nscopes))) {
+    if (((scope <= 0) || (scope > self->nscopes)))     {
         return (-1);
     }
-    if (self->nvars >= CAP_LIMIT) {
+    if (self->nvars >= CAP_LIMIT)     {
         return (-1);
     }
-    if (tir_reserve((void * *)((&self->vars)), (&self->vcap), (self->nvars + 1), (int)(sizeof(struct backend_tir_ct_tvar))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->vars)), (&self->vcap), (self->nvars + 1), (int)(sizeof(struct backend_tir_ct_tvar))) != 0)     {
         return (-1);
     }
     s = (&self->scopes[(scope - 1)]);
-    if (tir_reserve((void * *)((&s->vars)), (&s->vcap), (s->nvars + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&s->vars)), (&s->vcap), (s->nvars + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((name ? name : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!pooled))     {
         return (-1);
     }
     slot = self->nvars;
@@ -892,18 +892,18 @@ int backend_tir_tmod_scope_add_var(struct backend_tir_TModule * self, int scope,
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:698 */
-int backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule * self, int scope, int kind, int body, int on_error, int file, int line, int col) {
+int ct_backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule * self, int scope, int kind, int body, int on_error, int file, int line, int col) {
     struct backend_tir_ct_tscope * s;
     int slot;
     int id;
-    if (((scope <= 0) || (scope > self->nscopes))) {
+    if (((scope <= 0) || (scope > self->nscopes)))     {
         return (-1);
     }
-    if (tir_reserve((void * *)((&self->cleanups)), (&self->ccap), (self->ncleanups + 1), (int)(sizeof(struct backend_tir_ct_tcleanup))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->cleanups)), (&self->ccap), (self->ncleanups + 1), (int)(sizeof(struct backend_tir_ct_tcleanup))) != 0)     {
         return (-1);
     }
     s = (&self->scopes[(scope - 1)]);
-    if (tir_reserve((void * *)((&s->cleanups)), (&s->ccap), (s->ncleanups + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&s->cleanups)), (&s->ccap), (s->ncleanups + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     slot = self->ncleanups;
@@ -922,13 +922,13 @@ int backend_tir_tmod_scope_add_cleanup(struct backend_tir_TModule * self, int sc
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:726 */
-int backend_tir_tmod_new_inst(struct backend_tir_TModule * self, int tmpl, int unit) {
+int ct_backend_tir_tmod_new_inst(struct backend_tir_TModule * self, int tmpl, int unit) {
     int slot;
     int id;
-    if (self->ninsts >= CAP_LIMIT) {
+    if (self->ninsts >= CAP_LIMIT)     {
         return (-1);
     }
-    if (tir_reserve((void * *)((&self->insts)), (&self->icap), (self->ninsts + 1), (int)(sizeof(struct backend_tir_ct_tinst))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->insts)), (&self->icap), (self->ninsts + 1), (int)(sizeof(struct backend_tir_ct_tinst))) != 0)     {
         return (-1);
     }
     slot = self->ninsts;
@@ -940,13 +940,13 @@ int backend_tir_tmod_new_inst(struct backend_tir_TModule * self, int tmpl, int u
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:742 */
-int backend_tir_tmod_inst_add_arg(struct backend_tir_TModule * self, int inst, int type) {
+int ct_backend_tir_tmod_inst_add_arg(struct backend_tir_TModule * self, int inst, int type) {
     struct backend_tir_ct_tinst * r;
-    if (((inst <= 0) || (inst > self->ninsts))) {
+    if (((inst <= 0) || (inst > self->ninsts)))     {
         return (-1);
     }
     r = (&self->insts[(inst - 1)]);
-    if (tir_reserve((void * *)((&r->args)), (&r->acap), (r->nargs + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&r->args)), (&r->acap), (r->nargs + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     r->args[r->nargs] = type;
@@ -954,13 +954,13 @@ int backend_tir_tmod_inst_add_arg(struct backend_tir_TModule * self, int inst, i
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:755 */
-int backend_tir_tmod_inst_add_member(struct backend_tir_TModule * self, int inst, int member) {
+int ct_backend_tir_tmod_inst_add_member(struct backend_tir_TModule * self, int inst, int member) {
     struct backend_tir_ct_tinst * r;
-    if (((inst <= 0) || (inst > self->ninsts))) {
+    if (((inst <= 0) || (inst > self->ninsts)))     {
         return (-1);
     }
     r = (&self->insts[(inst - 1)]);
-    if (tir_reserve((void * *)((&r->members)), (&r->mcap), (r->nmembers + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tir_reserve((void * *)((&r->members)), (&r->mcap), (r->nmembers + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     r->members[r->nmembers] = member;
@@ -968,14 +968,14 @@ int backend_tir_tmod_inst_add_member(struct backend_tir_TModule * self, int inst
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:768 */
-int backend_tir_tmod_new_member(struct backend_tir_TModule * self, int owner, const char * name, int type, int value, int line) {
+int ct_backend_tir_tmod_new_member(struct backend_tir_TModule * self, int owner, const char * name, int type, int value, int line) {
     int slot;
     const char * pooled;
-    if (tir_reserve((void * *)((&self->members)), (&self->mcap), (self->nmembers + 1), (int)(sizeof(struct backend_tir_ct_tmember))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->members)), (&self->mcap), (self->nmembers + 1), (int)(sizeof(struct backend_tir_ct_tmember))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((name ? name : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!pooled))     {
         return (-1);
     }
     slot = self->nmembers;
@@ -988,27 +988,27 @@ int backend_tir_tmod_new_member(struct backend_tir_TModule * self, int owner, co
     return (slot + 1);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:788 */
-int backend_tir_tmod_member_count(struct backend_tir_TModule * self, int owner) {
+int ct_backend_tir_tmod_member_count(struct backend_tir_TModule * self, int owner) {
     int i;
     int n;
     n = 0;
-    for (i = 0; i < self->nmembers; i++) {
-        if (self->members[i].owner == owner) {
+    for (i = 0; i < self->nmembers; i++)     {
+        if (self->members[i].owner == owner)         {
             n++;
         }
     }
     return n;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:798 */
-int backend_tir_tmod_new_struct(struct backend_tir_TModule * self, const char * name, int is_inst) {
+int ct_backend_tir_tmod_new_struct(struct backend_tir_TModule * self, const char * name, int is_inst) {
     int slot;
     int id;
     const char * pooled;
-    if (tir_reserve((void * *)((&self->structs)), (&self->stcap), (self->nstructs + 1), (int)(sizeof(struct backend_tir_ct_tstruct))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->structs)), (&self->stcap), (self->nstructs + 1), (int)(sizeof(struct backend_tir_ct_tstruct))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((name ? name : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!pooled))     {
         return (-1);
     }
     slot = self->nstructs;
@@ -1020,18 +1020,18 @@ int backend_tir_tmod_new_struct(struct backend_tir_TModule * self, const char * 
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:816 */
-int backend_tir_tmod_struct_add_use(struct backend_tir_TModule * self, int srow, const char * use) {
+int ct_backend_tir_tmod_struct_add_use(struct backend_tir_TModule * self, int srow, const char * use) {
     struct backend_tir_ct_tstruct * s;
     const char * pooled;
-    if (((srow <= 0) || (srow > self->nstructs))) {
+    if (((srow <= 0) || (srow > self->nstructs)))     {
         return (-1);
     }
     s = (&self->structs[(srow - 1)]);
-    if (tir_reserve((void * *)((&s->uses)), (&s->ucap), (s->nuses + 1), (int)(sizeof(const char *))) != 0) {
+    if (ct_tir_reserve((void * *)((&s->uses)), (&s->ucap), (s->nuses + 1), (int)(sizeof(const char *))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((use ? use : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((use ? use : ""));
+    if ((!pooled))     {
         return (-1);
     }
     s->uses[s->nuses] = pooled;
@@ -1039,22 +1039,22 @@ int backend_tir_tmod_struct_add_use(struct backend_tir_TModule * self, int srow,
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:832 */
-int backend_tir_tmod_struct_add_field(struct backend_tir_TModule * self, int srow, const char * name, const char * type, const char * dims) {
+int ct_backend_tir_tmod_struct_add_field(struct backend_tir_TModule * self, int srow, const char * name, const char * type, const char * dims) {
     struct backend_tir_ct_tstruct * s;
     const char * pn;
     const char * pt;
     const char * pd;
-    if (((srow <= 0) || (srow > self->nstructs))) {
+    if (((srow <= 0) || (srow > self->nstructs)))     {
         return (-1);
     }
     s = (&self->structs[(srow - 1)]);
-    if (tir_reserve((void * *)((&s->fields)), (&s->fcap), (s->nfields + 1), (int)(sizeof(struct backend_tir_ct_tfieldinfo))) != 0) {
+    if (ct_tir_reserve((void * *)((&s->fields)), (&s->fcap), (s->nfields + 1), (int)(sizeof(struct backend_tir_ct_tfieldinfo))) != 0)     {
         return (-1);
     }
-    pn = runtime_text_ct_intern((name ? name : ""));
-    pt = runtime_text_ct_intern((type ? type : ""));
-    pd = runtime_text_ct_intern((dims ? dims : ""));
-    if ((((!pn) || (!pt)) || (!pd))) {
+    pn = ct_runtime_text_ct_intern((name ? name : ""));
+    pt = ct_runtime_text_ct_intern((type ? type : ""));
+    pd = ct_runtime_text_ct_intern((dims ? dims : ""));
+    if ((((!pn) || (!pt)) || (!pd)))     {
         return (-1);
     }
     s->fields[s->nfields].name = pn;
@@ -1064,30 +1064,30 @@ int backend_tir_tmod_struct_add_field(struct backend_tir_TModule * self, int sro
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:853 */
-int backend_tir_tmod_find_struct(struct backend_tir_TModule * self, const char * name) {
+int ct_backend_tir_tmod_find_struct(struct backend_tir_TModule * self, const char * name) {
     int i;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return 0;
     }
-    for (i = 0; i < self->nstructs; i++) {
-        if (strcmp(self->structs[i].name, name) == 0) {
+    for (i = 0; i < self->nstructs; i++)     {
+        if (strcmp(self->structs[i].name, name) == 0)         {
             return self->structs[i].id;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:863 */
-int backend_tir_tmod_new_adt(struct backend_tir_TModule * self, const char * name, const char * full) {
+int ct_backend_tir_tmod_new_adt(struct backend_tir_TModule * self, const char * name, const char * full) {
     int slot;
     int id;
     const char * pn;
     const char * pf;
-    if (tir_reserve((void * *)((&self->adts)), (&self->adcap), (self->nadts + 1), (int)(sizeof(struct backend_tir_ct_tadt))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->adts)), (&self->adcap), (self->nadts + 1), (int)(sizeof(struct backend_tir_ct_tadt))) != 0)     {
         return (-1);
     }
-    pn = runtime_text_ct_intern((name ? name : ""));
-    pf = runtime_text_ct_intern((full ? full : ""));
-    if (((!pn) || (!pf))) {
+    pn = ct_runtime_text_ct_intern((name ? name : ""));
+    pf = ct_runtime_text_ct_intern((full ? full : ""));
+    if (((!pn) || (!pf)))     {
         return (-1);
     }
     slot = self->nadts;
@@ -1099,20 +1099,20 @@ int backend_tir_tmod_new_adt(struct backend_tir_TModule * self, const char * nam
     return id;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:882 */
-int backend_tir_tmod_adt_add_variant(struct backend_tir_TModule * self, int adt, const char * name, const char * cname) {
+int ct_backend_tir_tmod_adt_add_variant(struct backend_tir_TModule * self, int adt, const char * name, const char * cname) {
     struct backend_tir_ct_tadt * a;
     const char * pn;
     const char * pc;
-    if (((adt <= 0) || (adt > self->nadts))) {
+    if (((adt <= 0) || (adt > self->nadts)))     {
         return (-1);
     }
     a = (&self->adts[(adt - 1)]);
-    if (tir_reserve((void * *)((&a->variants)), (&a->vcap), (a->nvariants + 1), (int)(sizeof(struct backend_tir_ct_tadvariant))) != 0) {
+    if (ct_tir_reserve((void * *)((&a->variants)), (&a->vcap), (a->nvariants + 1), (int)(sizeof(struct backend_tir_ct_tadvariant))) != 0)     {
         return (-1);
     }
-    pn = runtime_text_ct_intern((name ? name : ""));
-    pc = runtime_text_ct_intern((cname ? cname : ""));
-    if (((!pn) || (!pc))) {
+    pn = ct_runtime_text_ct_intern((name ? name : ""));
+    pc = ct_runtime_text_ct_intern((cname ? cname : ""));
+    if (((!pn) || (!pc)))     {
         return (-1);
     }
     a->variants[a->nvariants].name = pn;
@@ -1121,25 +1121,25 @@ int backend_tir_tmod_adt_add_variant(struct backend_tir_TModule * self, int adt,
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:901 */
-int backend_tir_tmod_adt_add_field(struct backend_tir_TModule * self, int adt, int variant, const char * name, const char * type) {
+int ct_backend_tir_tmod_adt_add_field(struct backend_tir_TModule * self, int adt, int variant, const char * name, const char * type) {
     struct backend_tir_ct_tadt * a;
     struct backend_tir_ct_tadvariant * v;
     const char * pn;
     const char * pt;
-    if (((adt <= 0) || (adt > self->nadts))) {
+    if (((adt <= 0) || (adt > self->nadts)))     {
         return (-1);
     }
     a = (&self->adts[(adt - 1)]);
-    if (((variant < 0) || (variant >= a->nvariants))) {
+    if (((variant < 0) || (variant >= a->nvariants)))     {
         return (-1);
     }
     v = (&a->variants[variant]);
-    if (tir_reserve((void * *)((&v->fields)), (&v->fcap), (v->nfields + 1), (int)(sizeof(struct backend_tir_ct_tadtfield))) != 0) {
+    if (ct_tir_reserve((void * *)((&v->fields)), (&v->fcap), (v->nfields + 1), (int)(sizeof(struct backend_tir_ct_tadtfield))) != 0)     {
         return (-1);
     }
-    pn = runtime_text_ct_intern((name ? name : ""));
-    pt = runtime_text_ct_intern((type ? type : ""));
-    if (((!pn) || (!pt))) {
+    pn = ct_runtime_text_ct_intern((name ? name : ""));
+    pt = ct_runtime_text_ct_intern((type ? type : ""));
+    if (((!pn) || (!pt)))     {
         return (-1);
     }
     v->fields[v->nfields].name = pn;
@@ -1148,27 +1148,27 @@ int backend_tir_tmod_adt_add_field(struct backend_tir_TModule * self, int adt, i
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:923 */
-int backend_tir_tmod_find_adt(struct backend_tir_TModule * self, const char * name) {
+int ct_backend_tir_tmod_find_adt(struct backend_tir_TModule * self, const char * name) {
     int i;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return 0;
     }
-    for (i = 0; i < self->nadts; i++) {
-        if (((self->adts[i].name && (strcmp(self->adts[i].name, name) == 0)) || (self->adts[i].full && (strcmp(self->adts[i].full, name) == 0)))) {
+    for (i = 0; i < self->nadts; i++)     {
+        if (((self->adts[i].name && (strcmp(self->adts[i].name, name) == 0)) || (self->adts[i].full && (strcmp(self->adts[i].full, name) == 0))))         {
             return self->adts[i].id;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:935 */
-int backend_tir_tmod_add_root(struct backend_tir_TModule * self, int kind, int unit, const char * name) {
+int ct_backend_tir_tmod_add_root(struct backend_tir_TModule * self, int kind, int unit, const char * name) {
     int slot;
     const char * pooled;
-    if (tir_reserve((void * *)((&self->roots)), (&self->rcap), (self->nroots + 1), (int)(sizeof(struct backend_tir_ct_troot))) != 0) {
+    if (ct_tir_reserve((void * *)((&self->roots)), (&self->rcap), (self->nroots + 1), (int)(sizeof(struct backend_tir_ct_troot))) != 0)     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((name ? name : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!pooled))     {
         return (-1);
     }
     slot = self->nroots;
@@ -1179,15 +1179,15 @@ int backend_tir_tmod_add_root(struct backend_tir_TModule * self, int kind, int u
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:952 */
-int backend_tir_tmod_graph_node(struct backend_tir_TModule * self, int kind, int id) {
-    return backend_tir_tgraph_node((&self->graph), kind, id);
+int ct_backend_tir_tmod_graph_node(struct backend_tir_TModule * self, int kind, int id) {
+    return ct_backend_tir_tgraph_node((&self->graph), kind, id);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:957 */
-int backend_tir_tmod_graph_edge(struct backend_tir_TModule * self, int from, int to, int kind, const char * key, int approximate) {
-    return backend_tir_tgraph_edge((&self->graph), from, to, kind, key, approximate);
+int ct_backend_tir_tmod_graph_edge(struct backend_tir_TModule * self, int from, int to, int kind, const char * key, int approximate) {
+    return ct_backend_tir_tgraph_edge((&self->graph), from, to, kind, key, approximate);
 }
 /* selfhost/ct-ast/backend/tir/TModule.h.ct:965 */
-void backend_tir_tmod_report(struct backend_tir_TModule * self, const char * unit, double ms) {
+void ct_backend_tir_tmod_report(struct backend_tir_TModule * self, const char * unit, double ms) {
     const char * e;
     int i;
     int td;
@@ -1200,7 +1200,7 @@ void backend_tir_tmod_report(struct backend_tir_TModule * self, const char * uni
     int tvar;
     int tun;
     e = getenv("CT_TIR_REPORT");
-    if (((!e) || (!e[0]))) {
+    if (((!e) || (!e[0])))     {
         return;
     }
     td = 0;
@@ -1212,33 +1212,42 @@ void backend_tir_tmod_report(struct backend_tir_TModule * self, const char * uni
     tb = 0;
     tvar = 0;
     tun = 0;
-    for (i = 0; i < self->nexprs; i++) {
-        switch (self->exprs[i].target_kind) {
+    for (i = 0; i < self->nexprs; i++)     {
+        switch (self->exprs[i].target_kind)         {
             case RT_DIRECT:
+                ;
                 td++;
                 break;
             case RT_INDIRECT:
+                ;
                 ti++;
                 break;
             case RT_VIRTUAL:
+                ;
                 tv++;
                 break;
             case RT_INTRINSIC:
+                ;
                 tx++;
                 break;
             case RT_RECIPE:
+                ;
                 tr++;
                 break;
             case RT_CLOSURE:
+                ;
                 tc++;
                 break;
             case RT_BUILTIN:
+                ;
                 tb++;
                 break;
             case RT_VAR:
+                ;
                 tvar++;
                 break;
             case RT_NONE:
+                ;
                 tun++;
                 break;
         }

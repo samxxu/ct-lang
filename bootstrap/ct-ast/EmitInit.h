@@ -242,11 +242,11 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern const struct backend_emit_EmitInit_vtbl backend_emit_Emitter_backend_emit_EmitInit_vtable;
+extern const struct backend_emit_EmitInit_vtbl ct_backend_emit_Emitter_backend_emit_EmitInit_vtable;
 
 struct backend_emit_EmitInit {
     int unused;
 };
-int backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
+int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
 
 #endif

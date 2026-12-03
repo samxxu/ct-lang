@@ -8,24 +8,24 @@ struct Calc {
     Bin op;
     int seed;
 };
-static int add(int, int);
-static int mul(int, int);
-static int apply(Bin, int, int);
+static __attribute__((unused)) int ct_add(int, int);
+static __attribute__((unused)) int ct_mul(int, int);
+static __attribute__((unused)) int ct_apply(Bin, int, int);
 int main(void);
-static int add(int a, int b) {
+static __attribute__((unused)) int ct_add(int a, int b) {
     return (a + b);
 }
-static int mul(int a, int b) {
+static __attribute__((unused)) int ct_mul(int a, int b) {
     return (a * b);
 }
-static int apply(Bin f, int a, int b) {
+static __attribute__((unused)) int ct_apply(Bin f, int a, int b) {
     return f(a, b);
 }
 int main(void) {
-    struct Calc c = { add, 0 };
+    struct Calc c = { ct_add, 0 };
     int (*plain)(int, int) = c.op;
     Bin back = plain;
-    Bin tbl[2] = { add, mul };
-    printf("%d %d %d\n", apply(c.op, 2, 3), back(4, 5), tbl[1](6, 7));
+    Bin tbl[2] = { ct_add, ct_mul };
+    printf("%d %d %d\n", ct_apply(c.op, 2, 3), back(4, 5), tbl[1](6, 7));
     return 0;
 }

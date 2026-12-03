@@ -262,20 +262,20 @@ struct tool_pkg_Pkg {
     const char * version;
 };
 extern struct tool_pkg_Pkg tool_pkg_g_pkg;
-int tool_pkg_pkg_text_printf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
-int tool_pkg_pkg_text_setf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
-char * tool_pkg_pkg_pathf(struct tool_pkg_Pkg *, const char *, ...);
-int tool_pkg_pkgo_append_words(struct tool_pkg_Pkg *, char * *, int *, const char *);
-void * tool_pkg_pkgo_owned_alloc(struct tool_pkg_Pkg *, size_t);
-void * tool_pkg_pkgo_owned_grow(struct tool_pkg_Pkg *, void *, size_t);
-void tool_pkg_pkgo_owned_free(struct tool_pkg_Pkg *);
-int tool_pkg_pkgo_text_grow(struct tool_pkg_Pkg *, char * *, int *, int);
-int tool_pkg_pkgo_text_begin(struct tool_pkg_Pkg *, char * *, int *);
-int tool_pkg_pkgo_text_cat(struct tool_pkg_Pkg *, char * *, int *, const char *);
-int tool_pkg_pkgo_text_quote(struct tool_pkg_Pkg *, char * *, int *, const char *);
-char * tool_pkg_pkgo_text_dupn(struct tool_pkg_Pkg *, const char *, size_t);
-char * tool_pkg_pkgo_text_dup(struct tool_pkg_Pkg *, const char *);
-char * tool_pkg_pkgo_row(struct tool_pkg_Pkg *);
-int tool_pkg_pkgo_text_fgets(struct tool_pkg_Pkg *, char * *, int *, FILE *);
+int ct_tool_pkg_pkg_text_printf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
+int ct_tool_pkg_pkg_text_setf(struct tool_pkg_Pkg *, char * *, int *, const char *, ...);
+char * ct_tool_pkg_pkg_pathf(struct tool_pkg_Pkg *, const char *, ...);
+int ct_tool_pkg_pkgo_append_words(struct tool_pkg_Pkg *, char * *, int *, const char *);
+void * ct_tool_pkg_pkgo_owned_alloc(struct tool_pkg_Pkg *, size_t);
+void * ct_tool_pkg_pkgo_owned_grow(struct tool_pkg_Pkg *, void *, size_t);
+void ct_tool_pkg_pkgo_owned_free(struct tool_pkg_Pkg *);
+int ct_tool_pkg_pkgo_text_grow(struct tool_pkg_Pkg *, char * *, int *, int);
+int ct_tool_pkg_pkgo_text_begin(struct tool_pkg_Pkg *, char * *, int *);
+int ct_tool_pkg_pkgo_text_cat(struct tool_pkg_Pkg *, char * *, int *, const char *);
+int ct_tool_pkg_pkgo_text_quote(struct tool_pkg_Pkg *, char * *, int *, const char *);
+char * ct_tool_pkg_pkgo_text_dupn(struct tool_pkg_Pkg *, const char *, size_t);
+char * ct_tool_pkg_pkgo_text_dup(struct tool_pkg_Pkg *, const char *);
+char * ct_tool_pkg_pkgo_row(struct tool_pkg_Pkg *);
+int ct_tool_pkg_pkgo_text_fgets(struct tool_pkg_Pkg *, char * *, int *, FILE *);
 
 #endif

@@ -15,6 +15,7 @@
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
+#include "Intern.h"
 
 #include "ct_runtime.h"
 
@@ -439,6 +440,10 @@ struct backend_emit_Emitter {
     const struct backend_emit_EmitHoist_vtbl *__backend_emit_emithoist_vptr;
     const struct backend_emit_EmitInit_vtbl *__backend_emit_emitinit_vptr;
 };
-int backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
+const char * ct_backend_emit_ct_export_name(const char *);
+const char * ct_backend_emit_ct_export_join(const char *, const char *, const char *);
+const char * ct_backend_emit_ct_export_join3(const char *, const char *, const char *);
+int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
+void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter *, const char *, int);
 
 #endif

@@ -239,12 +239,12 @@ struct tool_cache_CacheOps_iface {
     const struct tool_cache_CacheOps_vtbl *vt;
 };
 
-extern const struct tool_cache_CacheOps_vtbl tool_cache_Cache_tool_cache_CacheOps_vtable;
+extern const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vtable;
 
 struct tool_cache_Cache {
     const char * version;
     const struct tool_cache_CacheOps_vtbl *__tool_cache_cacheops_vptr;
 };
-struct tool_cache_Cache * tool_cache_cache_get(void);
+struct tool_cache_Cache * ct_tool_cache_cache_get(void);
 
 #endif

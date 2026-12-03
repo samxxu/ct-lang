@@ -310,32 +310,32 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_ExprClosure_vtbl frontend_parse_Expr_frontend_parse_ExprClosure_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_parse_closure_walk(struct frontend_parse_Expr *, int, int, int);
-int frontend_parse_closure_walk_shadow(struct frontend_parse_Expr *, int, int);
-int frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int);
-int frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
-int frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
-int frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
+int ct_frontend_parse_closure_walk(struct frontend_parse_Expr *, int, int, int);
+int ct_frontend_parse_closure_walk_shadow(struct frontend_parse_Expr *, int, int);
+int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int);
+int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
+int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
+int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:309 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr(void *self, const char * t) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr(void *self, const char * t) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     (void)(_self);
     return ((t != 0) && (strstr(t, "(*") != 0));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:315 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr(void *self, const char * t) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr(void *self, const char * t) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     (void)(_self);
     return ((t != 0) && (strncmp(t, "void *", 6) == 0));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:340 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(void *self, const char * t) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(void *self, const char * t) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * plist;
     const char * item;
@@ -344,68 +344,68 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(void 
     int pos;
     size_t n;
     size_t hn;
-    if ((!_self->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self, t))) {
+    if ((!_self->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self, t)))     {
         return 0;
     }
     hn = strlen(t);
     lp = (-1);
     rp = (-1);
-    for (n = 0; n < hn; n++) {
-        if (t[n] == '(') {
+    for (n = 0; n < hn; n++)     {
+        if (t[n] == '(')         {
             lp = (int)(n);
         }
-        else {
-            if (t[n] == ')') {
+        else         {
+            if (t[n] == ')')             {
                 rp = (int)(n);
             }
         }
     }
-    if (((lp < 0) || (rp <= (lp + 1)))) {
+    if (((lp < 0) || (rp <= (lp + 1))))     {
         return 0;
     }
-    plist = runtime_text_ct_intern_len(((t + lp) + 1), ((rp - lp) - 1));
-    if ((!plist)) {
+    plist = ct_runtime_text_ct_intern_len(((t + lp) + 1), ((rp - lp) - 1));
+    if ((!plist))     {
         return 0;
     }
     pos = 0;
-    item = frontend_parse_plist_next_text(plist, (&pos));
-    if ((!item)) {
+    item = ct_frontend_parse_plist_next_text(plist, (&pos));
+    if ((!item))     {
         return 0;
     }
-    if (strncmp(item, "void *", 6) != 0) {
+    if (strncmp(item, "void *", 6) != 0)     {
         return 0;
     }
     return (item[6] != '*');
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:353 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void *self, int a) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void *self, int a) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * name;
     int vi;
-    if (a < 0) {
+    if (a < 0)     {
         return 0;
     }
-    if (_self->arena->nodes[a].kind == N_CLOSURE) {
+    if (_self->arena->nodes[a].kind == N_CLOSURE)     {
         return 1;
     }
-    if (_self->arena->nodes[a].kind != N_VAR) {
+    if (_self->arena->nodes[a].kind != N_VAR)     {
         return 0;
     }
     name = _self->arena->nodes[a].text2;
-    vi = frontend_sym_sym_scope_find_var(_self->sym, name);
-    return ((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure);
+    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, name);
+    return ((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure);
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:366 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(void *self, int args) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(void *self, int args) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int cur;
     int n;
     cur = args;
     n = 0;
-    while (cur > 0) {
-        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur)) {
+    while (cur > 0)     {
+        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur))         {
             n++;
         }
         cur = _self->arena->nodes[cur].next;
@@ -414,7 +414,7 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(void
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:424 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void *self, int line, int col, const char * callee, int args, int fi) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void *self, int line, int col, const char * callee, int args, int fi) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * e8;
     int cur;
@@ -423,50 +423,50 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void
     int np;
     const char * ft;
     e8 = "the compiler cannot see whether the callee keeps the environment; the environment dies with this frame";
-    if (fi >= 0) {
-        np = frontend_sym_sym_fn_at(_self->sym, fi)->nparams;
+    if (fi >= 0)     {
+        np = ct_frontend_sym_sym_fn_at(_self->sym, fi)->nparams;
     }
-    else {
+    else     {
         np = 0;
     }
     cur = args;
     pos = 0;
-    while (cur > 0) {
-        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur)) {
+    while (cur > 0)     {
+        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur))         {
             ok = 0;
             ft = "";
-            if (((fi >= 0) && (pos < np))) {
-                ft = frontend_sym_sym_fn_ptype(_self->sym, fi, pos);
+            if (((fi >= 0) && (pos < np)))             {
+                ft = ct_frontend_sym_sym_fn_ptype(_self->sym, fi, pos);
             }
-            if (((fi >= 0) && ((pos + 1) < np))) {
-                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, frontend_sym_sym_fn_ptype(_self->sym, fi, (pos + 1))));
+            if (((fi >= 0) && ((pos + 1) < np)))             {
+                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, ct_frontend_sym_sym_fn_ptype(_self->sym, fi, (pos + 1))));
             }
-            if ((!ok)) {
-                if ((_self->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self, ft) && (!_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft)))) {
-                    tool_diag_ct_sem_error(line, col, "a closure cannot be used where a plain function pointer is expected", _self->sup->mem->path);
-                    tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
+            if ((!ok))             {
+                if ((_self->__frontend_parse_exprclosure_vptr->type_is_fnptr(_self, ft) && (!_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft))))                 {
+                    ct_tool_diag_ct_sem_error(line, col, "a closure cannot be used where a plain function pointer is expected", _self->sup->mem->path);
+                    ct_tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
                 }
-                else {
-                    tool_diag_ct_sem_error(line, col, "a closure argument must fill a '(fn, env)' parameter pair", _self->sup->mem->path);
-                    tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
-                    tool_diag_ct_sem_note(line, col, e8, _self->sup->mem->path);
+                else                 {
+                    ct_tool_diag_ct_sem_error(line, col, "a closure argument must fill a '(fn, env)' parameter pair", _self->sup->mem->path);
+                    ct_tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
+                    ct_tool_diag_ct_sem_note(line, col, e8, _self->sup->mem->path);
                 }
                 return (-1);
             }
-            if (_self->arena->nodes[cur].kind == N_CLOSURE) {
-                if (_self->__frontend_parse_exprclosure_vptr->closure_arg_bind(_self, _self->arena->nodes[cur].num, ft) != 0) {
+            if (_self->arena->nodes[cur].kind == N_CLOSURE)             {
+                if (_self->__frontend_parse_exprclosure_vptr->closure_arg_bind(_self, _self->arena->nodes[cur].num, ft) != 0)                 {
                     return (-1);
                 }
             }
-            else {
-                int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[cur].text2);
-                if ((((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure) && (frontend_parse_closure_match(_self, frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id, ft, 1, 0) != 0))) {
+            else             {
+                int vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[cur].text2);
+                if ((((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure) && (ct_frontend_parse_closure_match(_self, ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
                 }
             }
             pos += 2;
         }
-        else {
+        else         {
             pos++;
         }
         cur = _self->arena->nodes[cur].next;
@@ -476,7 +476,7 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:480 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void *self, int line, int col, int args, int ti, int mi) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void *self, int line, int col, int args, int ti, int mi) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * ft;
     int cur;
@@ -486,40 +486,40 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void
     np = _self->sym->traits[ti].m[mi].nparams;
     cur = args;
     pos = 0;
-    while (cur > 0) {
-        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur)) {
+    while (cur > 0)     {
+        if (_self->__frontend_parse_exprclosure_vptr->arg_is_closure(_self, cur))         {
             ok = 0;
             ft = "";
-            if (pos < np) {
-                ft = frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], pos);
+            if (pos < np)             {
+                ft = ct_frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], pos);
             }
-            if ((_self->sym->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np)))) {
-                tool_diag_ct_sem_error(line, col, "a map recipe cannot pass a closure through '...'", _self->sup->mem->path);
-                tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
+            if ((_self->sym->traits[ti].m[mi].variadic && ((pos >= np) || ((pos + 1) >= np))))             {
+                ct_tool_diag_ct_sem_error(line, col, "a map recipe cannot pass a closure through '...'", _self->sup->mem->path);
+                ct_tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
                 return (-1);
             }
-            if ((pos + 1) < np) {
-                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], (pos + 1))));
+            if ((pos + 1) < np)             {
+                ok = (_self->__frontend_parse_exprclosure_vptr->formal_is_env_fn(_self, ft) && _self->__frontend_parse_exprclosure_vptr->type_is_void_ptr(_self, ct_frontend_sym_MethodSig_type_at(&_self->sym->traits[ti].m[mi], (pos + 1))));
             }
-            if ((!ok)) {
-                tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), _self->sup->mem->path);
-                tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
+            if ((!ok))             {
+                ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("a closure argument must fill a '(fn, env)' parameter pair (got '%s')", ft), _self->sup->mem->path);
+                ct_tool_diag_ct_sem_note(line, col, CT_EXPR_CLOSURE_HINT, _self->sup->mem->path);
                 return (-1);
             }
-            if (_self->arena->nodes[cur].kind == N_CLOSURE) {
-                if (_self->__frontend_parse_exprclosure_vptr->closure_arg_bind(_self, _self->arena->nodes[cur].num, ft) != 0) {
+            if (_self->arena->nodes[cur].kind == N_CLOSURE)             {
+                if (_self->__frontend_parse_exprclosure_vptr->closure_arg_bind(_self, _self->arena->nodes[cur].num, ft) != 0)                 {
                     return (-1);
                 }
             }
-            else {
-                int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[cur].text2);
-                if ((((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure) && (frontend_parse_closure_match(_self, frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id, ft, 1, 0) != 0))) {
+            else             {
+                int vi = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[cur].text2);
+                if ((((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure) && (ct_frontend_parse_closure_match(_self, ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id, ft, 1, 0) != 0)))                 {
                     return (-1);
                 }
             }
             pos += 2;
         }
-        else {
+        else         {
             pos++;
         }
         cur = _self->arena->nodes[cur].next;
@@ -528,46 +528,46 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:493 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * fb;
     const char * ab;
-    int r = frontend_parse_arg_class_text(formal, actual, (&fb), (&ab));
-    if (r == 2) {
-        int fs = frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
-        int as = frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
+    int r = ct_frontend_parse_arg_class_text(formal, actual, (&fb), (&ab));
+    if (r == 2)     {
+        int fs = ct_frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
+        int as = ct_frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
         r = (((fs < 0) || (as < 0)) ? (-1) : (fs != as));
     }
     return r;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:509 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int vi;
-    if (frontend_parse_closure_match(_self, ci, host, 0, 1) != 0) {
+    if (ct_frontend_parse_closure_match(_self, ci, host, 0, 1) != 0)     {
         return (-1);
     }
-    vi = frontend_sym_sym_scope_find_var(_self->sym, vname);
-    if (vi < 0) {
+    vi = ct_frontend_sym_sym_scope_find_var(_self->sym, vname);
+    if (vi < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a closure cannot be used where a plain function pointer is expected");
     }
-    if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global || frontend_sym_sym_scope_var_at(_self->sym, vi)->is_static)) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
+    if ((ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global || ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_static))     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", vname));
     }
-    frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure = 1;
-    frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id = ci;
+    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure = 1;
+    ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->closure_id = ci;
     return 0;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:514 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
-    return frontend_parse_closure_match(_self, ci, ftype, 1, 1);
+    return ct_frontend_parse_closure_match(_self, ci, ftype, 1, 1);
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:602 */
-static int frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *self) {
+static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * typebuf;
     const char * owner;
@@ -581,104 +581,104 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *se
     line = _self->lex->tokline;
     col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
     owner = ((_self->cur_func && (*_self->cur_func)) ? (*_self->cur_func) : "");
-    ci = frontend_sym_sym_scope_closure_new(_self->sym, owner);
-    if (ci < 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
+    ci = ct_frontend_sym_sym_scope_closure_new(_self->sym, owner);
+    if (ci < 0)     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     _self->sym->closures[ci].line = line;
     _self->sym->closures[ci].col = col;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     pstart = _self->sym->nvar;
-    if (frontend_sym_sym_scope_push(_self->sym) != 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
+    if (ct_frontend_sym_sym_scope_push(_self->sym) != 0)     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))) {
-        for (; ; ) {
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))     {
+        for (; ; )         {
             const char * pname_t;
-            if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&typebuf)) != 0) {
+            if (_self->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self, (&typebuf)) != 0)             {
                 return (-1);
             }
-            if (_self->fnptr_state) {
-                if ((!_self->fnptr_name[0])) {
+            if (_self->fnptr_state)             {
+                if ((!_self->fnptr_name[0]))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a parameter name");
                 }
-                pname_t = runtime_text_ct_intern(_self->fnptr_name);
+                pname_t = ct_runtime_text_ct_intern(_self->fnptr_name);
             }
-            else {
-                if (_self->lex->tok != T_ID) {
+            else             {
+                if (_self->lex->tok != T_ID)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a parameter name");
                 }
-                pname_t = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+                pname_t = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             }
-            if ((!pname_t)) {
+            if ((!pname_t))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            if (frontend_sym_sym_scope_declare_var(_self->sym, pname_t, typebuf) != 0) {
-                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
+            if (ct_frontend_sym_sym_scope_declare_var(_self->sym, pname_t, typebuf) != 0)             {
+                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
             }
-            if (_self->sym->closures[ci].nparams >= 16) {
+            if (_self->sym->closures[ci].nparams >= 16)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a closure takes too many parameters (limit 16)");
             }
             _self->sym->closures[ci].ptype[_self->sym->closures[ci].nparams] = typebuf;
             _self->sym->closures[ci].pname[_self->sym->closures[ci].nparams] = pname_t;
             _self->sym->closures[ci].nparams++;
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
+            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))             {
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                 continue;
             }
             break;
         }
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)     {
         return (-1);
     }
-    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "=>")))) {
+    if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "=>"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '=>' after a closure's parameter list");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->ncl_stack >= 16) {
+    if (_self->ncl_stack >= 16)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a closure is nested too deeply (limit 16)");
     }
     _self->cl_stack[_self->ncl_stack] = ci;
     _self->cl_pstart[_self->ncl_stack] = pstart;
     _self->ncl_stack++;
     _self->try_ban++;
-    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
-        if ((!_self->st_hook)) {
+    if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))     {
+        if ((!_self->st_hook))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a block-bodied closure needs the statement parser");
         }
         body = _self->st_hook(0, 0);
         _self->sym->closures[ci].is_block = 1;
     }
-    else {
+    else     {
         save_assign = _self->assign_ok;
         _self->assign_ok = 1;
         body = _self->__frontend_parse_exprops_vptr->parse_expr(_self);
         _self->assign_ok = save_assign;
     }
     _self->try_ban--;
-    if (body < 0) {
+    if (body < 0)     {
         return (-1);
     }
     _self->sym->closures[ci].body = body;
-    if (frontend_parse_closure_walk(_self, ci, body, pstart) != 0) {
+    if (ct_frontend_parse_closure_walk(_self, ci, body, pstart) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_shadow(_self, ci, body) != 0) {
+    if (ct_frontend_parse_closure_walk_shadow(_self, ci, body) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_mutate(_self, ci, body) != 0) {
+    if (ct_frontend_parse_closure_walk_mutate(_self, ci, body) != 0)     {
         return (-1);
     }
-    if (((_self->ncl_stack > 0) && (_self->cl_stack[(_self->ncl_stack - 1)] == ci))) {
+    if (((_self->ncl_stack > 0) && (_self->cl_stack[(_self->ncl_stack - 1)] == ci)))     {
         _self->ncl_stack--;
     }
-    if (frontend_sym_sym_scope_pop(_self->sym) != 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
+    if (ct_frontend_sym_sym_scope_pop(_self->sym) != 0)     {
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_frontend_sym_sym_scope_last_error(_self->sym));
     }
     n = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_CLOSURE);
-    if (n < 0) {
+    if (n < 0)     {
         return (-1);
     }
     _self->arena->nodes[n].num = ci;
@@ -686,103 +686,103 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *se
     return n;
 }
 
-const struct frontend_parse_ExprClosure_vtbl frontend_parse_Expr_frontend_parse_ExprClosure_vtable = {
-    .type_is_fnptr = frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr,
-    .type_is_void_ptr = frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr,
-    .formal_is_env_fn = frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn,
-    .arg_is_closure = frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure,
-    .closure_arg_count = frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count,
-    .closure_arg_check = frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check,
-    .map_closure_check = frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check,
-    .decl_type_compat = frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat,
-    .closure_bind = frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind,
-    .closure_arg_bind = frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind,
-    .parse_closure = frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure
+const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_parse_ExprClosure_vtable = {
+    .type_is_fnptr = ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr,
+    .type_is_void_ptr = ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr,
+    .formal_is_env_fn = ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn,
+    .arg_is_closure = ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure,
+    .closure_arg_count = ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count,
+    .closure_arg_check = ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check,
+    .map_closure_check = ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check,
+    .decl_type_compat = ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat,
+    .closure_bind = ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind,
+    .closure_arg_bind = ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind,
+    .parse_closure = ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:129 */
-int frontend_parse_closure_capture_error(struct frontend_parse_Expr * self, int line, const char * msg) {
-    tool_diag_ct_sem_error(line, 1, msg, self->sup->mem->path);
-    tool_diag_ct_sem_note(line, 1, CT_EXPR_CLOSURE_HINT, self->sup->mem->path);
+int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr * self, int line, const char * msg) {
+    ct_tool_diag_ct_sem_error(line, 1, msg, self->sup->mem->path);
+    ct_tool_diag_ct_sem_note(line, 1, CT_EXPR_CLOSURE_HINT, self->sup->mem->path);
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:136 */
-int frontend_parse_closure_copy(struct frontend_parse_Expr * self, const char * * dst, const char * src, const char * what) {
+int ct_frontend_parse_closure_copy(struct frontend_parse_Expr * self, const char * * dst, const char * src, const char * what) {
     char msg[512];
-    (*dst) = runtime_text_ct_intern(src);
-    if ((!(*dst))) {
+    (*dst) = ct_runtime_text_ct_intern(src);
+    if ((!(*dst)))     {
         snprintf(msg, sizeof(msg), "out of memory while recording a %s", what);
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, msg);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:148 */
-int frontend_parse_closure_capture_add(struct frontend_parse_Expr * self, int ci, int vi, int line) {
+int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr * self, int ci, int vi, int line) {
     struct frontend_sym_Closure * c = (&self->sym->closures[ci]);
-    const char * name = frontend_sym_sym_scope_var_at(self->sym, vi)->name;
+    const char * name = ct_frontend_sym_sym_scope_var_at(self->sym, vi)->name;
     char msg[512];
     int k;
-    if ((frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop || frontend_sym_sym_scope_var_at(self->sym, vi)->borrowed)) {
+    if ((ct_frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop || ct_frontend_sym_sym_scope_var_at(self->sym, vi)->borrowed))     {
         snprintf(msg, sizeof(msg), "a closure cannot capture '%s' (it is 'own' or 'borrow')", name);
-        return frontend_parse_closure_capture_error(self, line, msg);
+        return ct_frontend_parse_closure_capture_error(self, line, msg);
     }
-    if (frontend_sym_sym_scope_var_at(self->sym, vi)->is_closure) {
-        return frontend_parse_closure_capture_error(self, line, "a closure cannot capture another closure");
+    if (ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_closure)     {
+        return ct_frontend_parse_closure_capture_error(self, line, "a closure cannot capture another closure");
     }
-    if (frontend_sym_sym_scope_var_at(self->sym, vi)->is_array) {
+    if (ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_array)     {
         snprintf(msg, sizeof(msg), "a closure cannot capture the array '%s' (capture a pointer to it instead)", name);
-        return frontend_parse_closure_capture_error(self, line, msg);
+        return ct_frontend_parse_closure_capture_error(self, line, msg);
     }
-    if (frontend_sym_sym_scope_var_at(self->sym, vi)->is_slice) {
+    if (ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_slice)     {
         snprintf(msg, sizeof(msg), "a closure cannot capture the slice '%s' (a view cannot outlive its array)", name);
-        return frontend_parse_closure_capture_error(self, line, msg);
+        return ct_frontend_parse_closure_capture_error(self, line, msg);
     }
-    if (frontend_parse_closure_capture_index(c, name) >= 0) {
+    if (ct_frontend_parse_closure_capture_index(c, name) >= 0)     {
         return 0;
     }
-    if (c->ncap >= 16) {
+    if (c->ncap >= 16)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a closure takes too many captures (limit 16)");
     }
-    if (frontend_parse_closure_copy(self, (&c->cap_name[c->ncap]), name, "a captured name") != 0) {
+    if (ct_frontend_parse_closure_copy(self, (&c->cap_name[c->ncap]), name, "a captured name") != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_copy(self, (&c->cap_type[c->ncap]), frontend_sym_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0) {
+    if (ct_frontend_parse_closure_copy(self, (&c->cap_type[c->ncap]), ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0)     {
         return (-1);
     }
     c->ncap++;
-    for (k = (self->ncl_stack - 2); k >= 0; k--) {
+    for (k = (self->ncl_stack - 2); k >= 0; k--)     {
         int oi = self->cl_stack[k];
         struct frontend_sym_Closure * oc = (&self->sym->closures[oi]);
         int j;
         int dup = 0;
-        if (vi >= self->cl_pstart[k]) {
+        if (vi >= self->cl_pstart[k])         {
             continue;
         }
-        for (j = 0; j < oc->ncap; j++) {
-            if (strcmp(oc->cap_name[j], name) == 0) {
+        for (j = 0; j < oc->ncap; j++)         {
+            if (strcmp(oc->cap_name[j], name) == 0)             {
                 dup = 1;
             }
         }
-        if (dup) {
+        if (dup)         {
             continue;
         }
-        if (oc->ncap >= 16) {
+        if (oc->ncap >= 16)         {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a closure takes too many captures (limit 16)");
         }
-        if (frontend_parse_closure_copy(self, (&oc->cap_name[oc->ncap]), name, "a captured name") != 0) {
+        if (ct_frontend_parse_closure_copy(self, (&oc->cap_name[oc->ncap]), name, "a captured name") != 0)         {
             return (-1);
         }
-        if (frontend_parse_closure_copy(self, (&oc->cap_type[oc->ncap]), frontend_sym_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0) {
+        if (ct_frontend_parse_closure_copy(self, (&oc->cap_type[oc->ncap]), ct_frontend_sym_sym_scope_var_at(self->sym, vi)->type, "a captured type") != 0)         {
             return (-1);
         }
         oc->ncap++;
@@ -790,112 +790,112 @@ int frontend_parse_closure_capture_add(struct frontend_parse_Expr * self, int ci
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:214 */
-int frontend_parse_closure_walk(struct frontend_parse_Expr * self, int ci, int n, int pstart) {
+int ct_frontend_parse_closure_walk(struct frontend_parse_Expr * self, int ci, int n, int pstart) {
     struct runtime_arena_Node * nd;
     int vi;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     nd = (&self->arena->nodes[n]);
-    if (nd->kind == N_CLOSURE) {
+    if (nd->kind == N_CLOSURE)     {
         return 0;
     }
-    if (nd->kind == N_CALL) {
-        vi = frontend_sym_sym_scope_find_var(self->sym, nd->text2);
-        if (((((vi >= 0) && (vi < pstart)) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_closure)) {
-            return frontend_parse_closure_capture_error(self, nd->line, "a closure cannot capture another closure");
+    if (nd->kind == N_CALL)     {
+        vi = ct_frontend_sym_sym_scope_find_var(self->sym, nd->text2);
+        if (((((vi >= 0) && (vi < pstart)) && (!ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) && ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_closure))         {
+            return ct_frontend_parse_closure_capture_error(self, nd->line, "a closure cannot capture another closure");
         }
     }
-    if (nd->kind == N_VAR) {
-        vi = frontend_sym_sym_scope_find_var(self->sym, nd->text2);
-        if (((vi < 0) || (vi >= pstart))) {
+    if (nd->kind == N_VAR)     {
+        vi = ct_frontend_sym_sym_scope_find_var(self->sym, nd->text2);
+        if (((vi < 0) || (vi >= pstart)))         {
             return 0;
         }
-        if (frontend_sym_sym_scope_var_at(self->sym, vi)->is_global) {
+        if (ct_frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)         {
             return 0;
         }
-        return frontend_parse_closure_capture_add(self, ci, vi, nd->line);
+        return ct_frontend_parse_closure_capture_add(self, ci, vi, nd->line);
     }
-    if (frontend_parse_closure_walk(self, ci, nd->a, pstart) != 0) {
+    if (ct_frontend_parse_closure_walk(self, ci, nd->a, pstart) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk(self, ci, nd->b, pstart) != 0) {
+    if (ct_frontend_parse_closure_walk(self, ci, nd->b, pstart) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk(self, ci, nd->c, pstart) != 0) {
+    if (ct_frontend_parse_closure_walk(self, ci, nd->c, pstart) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk(self, ci, nd->d, pstart) != 0) {
+    if (ct_frontend_parse_closure_walk(self, ci, nd->d, pstart) != 0)     {
         return (-1);
     }
-    return frontend_parse_closure_walk(self, ci, nd->next, pstart);
+    return ct_frontend_parse_closure_walk(self, ci, nd->next, pstart);
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:246 */
-int frontend_parse_closure_walk_shadow(struct frontend_parse_Expr * self, int ci, int n) {
+int ct_frontend_parse_closure_walk_shadow(struct frontend_parse_Expr * self, int ci, int n) {
     struct runtime_arena_Node * nd;
     struct frontend_sym_Closure * c = (&self->sym->closures[ci]);
     char msg[512];
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     nd = (&self->arena->nodes[n]);
-    if (nd->kind == N_CLOSURE) {
+    if (nd->kind == N_CLOSURE)     {
         return 0;
     }
-    if (nd->kind == N_DECL) {
-        for (k = 0; k < c->ncap; k++) {
-            if (strcmp(c->cap_name[k], nd->text2) == 0) {
+    if (nd->kind == N_DECL)     {
+        for (k = 0; k < c->ncap; k++)         {
+            if (strcmp(c->cap_name[k], nd->text2) == 0)             {
                 snprintf(msg, sizeof(msg), "a local cannot shadow the captured '%s'", nd->text2);
-                return frontend_parse_closure_capture_error(self, nd->line, msg);
+                return ct_frontend_parse_closure_capture_error(self, nd->line, msg);
             }
         }
     }
-    if (frontend_parse_closure_walk_shadow(self, ci, nd->a) != 0) {
+    if (ct_frontend_parse_closure_walk_shadow(self, ci, nd->a) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_shadow(self, ci, nd->b) != 0) {
+    if (ct_frontend_parse_closure_walk_shadow(self, ci, nd->b) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_shadow(self, ci, nd->c) != 0) {
+    if (ct_frontend_parse_closure_walk_shadow(self, ci, nd->c) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_shadow(self, ci, nd->d) != 0) {
+    if (ct_frontend_parse_closure_walk_shadow(self, ci, nd->d) != 0)     {
         return (-1);
     }
-    return frontend_parse_closure_walk_shadow(self, ci, nd->next);
+    return ct_frontend_parse_closure_walk_shadow(self, ci, nd->next);
 }
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:272 */
-int frontend_parse_closure_walk_mutate(struct frontend_parse_Expr * self, int ci, int n) {
+int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr * self, int ci, int n) {
     struct runtime_arena_Node * nd;
     struct frontend_sym_Closure * c = (&self->sym->closures[ci]);
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     nd = (&self->arena->nodes[n]);
-    if (nd->kind == N_CLOSURE) {
+    if (nd->kind == N_CLOSURE)     {
         return 0;
     }
-    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0))) {
-        return frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "a captured variable cannot be reassigned inside a closure");
+    if (((((nd->kind == N_ASSIGN) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (ct_frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)))     {
+        return ct_frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "a captured variable cannot be reassigned inside a closure");
     }
-    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0))) {
-        return frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "a captured variable cannot be reassigned inside a closure");
+    if ((((((nd->kind == N_PRE) || (nd->kind == N_POST)) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (ct_frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)))     {
+        return ct_frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "a captured variable cannot be reassigned inside a closure");
     }
-    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0))) {
-        return frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "the address of a captured variable cannot be taken inside a closure");
+    if (((((nd->kind == N_ADDR) && (nd->a >= 0)) && (self->arena->nodes[nd->a].kind == N_VAR)) && (ct_frontend_parse_closure_capture_index(c, self->arena->nodes[nd->a].text2) >= 0)))     {
+        return ct_frontend_parse_closure_capture_error(self, self->arena->nodes[nd->a].line, "the address of a captured variable cannot be taken inside a closure");
     }
-    if (frontend_parse_closure_walk_mutate(self, ci, nd->a) != 0) {
+    if (ct_frontend_parse_closure_walk_mutate(self, ci, nd->a) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_mutate(self, ci, nd->b) != 0) {
+    if (ct_frontend_parse_closure_walk_mutate(self, ci, nd->b) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_mutate(self, ci, nd->c) != 0) {
+    if (ct_frontend_parse_closure_walk_mutate(self, ci, nd->c) != 0)     {
         return (-1);
     }
-    if (frontend_parse_closure_walk_mutate(self, ci, nd->d) != 0) {
+    if (ct_frontend_parse_closure_walk_mutate(self, ci, nd->d) != 0)     {
         return (-1);
     }
-    return frontend_parse_closure_walk_mutate(self, ci, nd->next);
+    return ct_frontend_parse_closure_walk_mutate(self, ci, nd->next);
 }

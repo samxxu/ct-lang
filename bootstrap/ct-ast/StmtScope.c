@@ -219,38 +219,38 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_parse_var_scope(struct frontend_sym_Symbols *, int);
-int frontend_parse_outlives(struct frontend_sym_Symbols *, int, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_parse_var_scope(struct frontend_sym_Symbols *, int);
+int ct_frontend_parse_outlives(struct frontend_sym_Symbols *, int, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtScope.h.ct:27 */
-int frontend_parse_var_scope(struct frontend_sym_Symbols * sym, int vi) {
+int ct_frontend_parse_var_scope(struct frontend_sym_Symbols * sym, int vi) {
     int s;
-    for (s = (sym->nscope - 1); s >= 0; s--) {
-        if (frontend_sym_sym_scope_at(sym, s) <= vi) {
+    for (s = (sym->nscope - 1); s >= 0; s--)     {
+        if (ct_frontend_sym_sym_scope_at(sym, s) <= vi)         {
             return s;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/StmtScope.h.ct:36 */
-int frontend_parse_outlives(struct frontend_sym_Symbols * sym, int target, int source) {
-    if (((target < 0) || (source < 0))) {
+int ct_frontend_parse_outlives(struct frontend_sym_Symbols * sym, int target, int source) {
+    if (((target < 0) || (source < 0)))     {
         return 0;
     }
-    if ((frontend_sym_sym_scope_var_at(sym, target)->is_global || frontend_sym_sym_scope_var_at(sym, target)->is_static)) {
+    if ((ct_frontend_sym_sym_scope_var_at(sym, target)->is_global || ct_frontend_sym_sym_scope_var_at(sym, target)->is_static))     {
         return 1;
     }
-    return (frontend_parse_var_scope(sym, target) < frontend_parse_var_scope(sym, source));
+    return (ct_frontend_parse_var_scope(sym, target) < ct_frontend_parse_var_scope(sym, source));
 }

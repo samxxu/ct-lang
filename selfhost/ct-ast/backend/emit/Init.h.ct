@@ -136,7 +136,8 @@ impl InitOps for Init {
             }
             low[i] = 0;
             if (u > 0) fputs(", ", f);
-            fprintf(f, "%s.__%s_vptr = &%s_%s_vtable", prefix, low, base, frontend::sym::sym_adt_struct_at(self->sym, si)->use[u]);
+            fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base,
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->use[u]);
         }
         return 0;
     }
@@ -165,7 +166,8 @@ impl InitOps for Init {
             }
             low[i] = 0;
             put_indent(f, ind);
-            fprintf(f, "%s.__%s_vptr = &%s_%s_vtable;\n", recv, low, tb, frontend::sym::sym_adt_struct_at(self->sym, si)->use[u]);
+            fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable;\n", recv, low, tb,
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->use[u]);
         }
         for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
             const char *ft;

@@ -225,99 +225,99 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_parse_arg_count(struct runtime_arena_Arena *, int);
-int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer *);
-int frontend_parse_is_range_index(struct runtime_arena_Arena *, int);
-int frontend_parse_closure_capture_index(struct frontend_sym_Closure *, const char *);
-void frontend_parse_bind_conv_key(const char *, char *, int);
-const char * frontend_parse_bind_conv_key_text(const char *);
-int frontend_parse_bind_conv_on(void);
-int frontend_parse_expr_is_builtin_Box_type(const char *);
-int frontend_parse_bplus_space(int);
-int frontend_parse_bplus_id(int);
-const char * frontend_parse_bplus_lit_type_text(const char *, int, int *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_parse_arg_count(struct runtime_arena_Arena *, int);
+int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer *);
+int ct_frontend_parse_is_range_index(struct runtime_arena_Arena *, int);
+int ct_frontend_parse_closure_capture_index(struct frontend_sym_Closure *, const char *);
+void ct_frontend_parse_bind_conv_key(const char *, char *, int);
+const char * ct_frontend_parse_bind_conv_key_text(const char *);
+int ct_frontend_parse_bind_conv_on(void);
+int ct_frontend_parse_expr_is_builtin_Box_type(const char *);
+int ct_frontend_parse_bplus_space(int);
+int ct_frontend_parse_bplus_id(int);
+const char * ct_frontend_parse_bplus_lit_type_text(const char *, int, int *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:51 */
-int frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {
+int ct_frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {
     int c = 0;
-    while (first > 0) {
+    while (first > 0)     {
         c++;
         first = a->nodes[first].next;
     }
     return c;
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:61 */
-int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
+int ct_frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
     int p = (lex->tokstart + 1);
     int depth = 0;
-    while (lex->src[p]) {
+    while (lex->src[p])     {
         char c = lex->src[p];
-        if (((c == '"') || (c == '\''))) {
+        if (((c == '"') || (c == '\'')))         {
             char q = c;
             p++;
-            while ((lex->src[p] && (lex->src[p] != q))) {
-                if (((lex->src[p] == '\\') && lex->src[(p + 1)])) {
+            while ((lex->src[p] && (lex->src[p] != q)))             {
+                if (((lex->src[p] == '\\') && lex->src[(p + 1)]))                 {
                     p++;
                 }
                 p++;
             }
-            if (lex->src[p]) {
+            if (lex->src[p])             {
                 p++;
             }
         }
-        else {
-            if (((c == '/') && (lex->src[(p + 1)] == '*'))) {
+        else         {
+            if (((c == '/') && (lex->src[(p + 1)] == '*')))             {
                 p += 2;
-                while ((lex->src[p] && (!((lex->src[p] == '*') && (lex->src[(p + 1)] == '/'))))) {
+                while ((lex->src[p] && (!((lex->src[p] == '*') && (lex->src[(p + 1)] == '/')))))                 {
                     p++;
                 }
-                if (lex->src[p]) {
+                if (lex->src[p])                 {
                     p += 2;
                 }
             }
-            else {
-                if (((c == '/') && (lex->src[(p + 1)] == '/'))) {
-                    while ((lex->src[p] && (lex->src[p] != '\n'))) {
+            else             {
+                if (((c == '/') && (lex->src[(p + 1)] == '/')))                 {
+                    while ((lex->src[p] && (lex->src[p] != '\n')))                     {
                         p++;
                     }
                 }
-                else {
-                    if ((((c == '(') || (c == '[')) || (c == '{'))) {
+                else                 {
+                    if ((((c == '(') || (c == '[')) || (c == '{')))                     {
                         depth++;
                         p++;
                     }
-                    else {
-                        if (((c == ')') || (c == '}'))) {
-                            if (depth > 0) {
+                    else                     {
+                        if (((c == ')') || (c == '}')))                         {
+                            if (depth > 0)                             {
                                 depth--;
                             }
                             p++;
                         }
-                        else {
-                            if (c == ']') {
-                                if (depth == 0) {
+                        else                         {
+                            if (c == ']')                             {
+                                if (depth == 0)                                 {
                                     return 0;
                                 }
                                 depth--;
                                 p++;
                             }
-                            else {
-                                if ((((c == '.') && (lex->src[(p + 1)] == '.')) && (depth == 0))) {
+                            else                             {
+                                if ((((c == '.') && (lex->src[(p + 1)] == '.')) && (depth == 0)))                                 {
                                     return 1;
                                 }
-                                else {
+                                else                                 {
                                     p++;
                                 }
                             }
@@ -330,24 +330,24 @@ int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:100 */
-int frontend_parse_is_range_index(struct runtime_arena_Arena * a, int n) {
+int ct_frontend_parse_is_range_index(struct runtime_arena_Arena * a, int n) {
     return (((n >= 0) && (a->nodes[n].kind == N_VAR)) && (strcmp(a->nodes[n].text2, "$") == 0));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:105 */
-int frontend_parse_closure_capture_index(struct frontend_sym_Closure * c, const char * name) {
+int ct_frontend_parse_closure_capture_index(struct frontend_sym_Closure * c, const char * name) {
     int i;
-    for (i = 0; i < c->ncap; i++) {
-        if (strcmp(c->cap_name[i], name) == 0) {
+    for (i = 0; i < c->ncap; i++)     {
+        if (strcmp(c->cap_name[i], name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:114 */
-void frontend_parse_bind_conv_key(const char * in, char * out, int cap) {
-    const char * k = frontend_parse_bind_conv_key_text(in);
-    if ((!k)) {
-        if (cap > 0) {
+void ct_frontend_parse_bind_conv_key(const char * in, char * out, int cap) {
+    const char * k = ct_frontend_parse_bind_conv_key_text(in);
+    if ((!k))     {
+        if (cap > 0)         {
             out[0] = 0;
         }
         return;
@@ -355,29 +355,29 @@ void frontend_parse_bind_conv_key(const char * in, char * out, int cap) {
     snprintf(out, (size_t)(cap), "%s", k);
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:125 */
-const char * frontend_parse_bind_conv_key_text(const char * in) {
-    const char * k = frontend_type_type_key_text(in);
-    if ((!k)) {
+const char * ct_frontend_parse_bind_conv_key_text(const char * in) {
+    const char * k = ct_frontend_type_type_key_text(in);
+    if ((!k))     {
         return (const char *)(0);
     }
-    if (strncmp(k, "struct", 6) == 0) {
-        return runtime_text_ct_intern((k + 6));
+    if (strncmp(k, "struct", 6) == 0)     {
+        return ct_runtime_text_ct_intern((k + 6));
     }
-    if (strncmp(k, "union", 5) == 0) {
-        return runtime_text_ct_intern((k + 5));
+    if (strncmp(k, "union", 5) == 0)     {
+        return ct_runtime_text_ct_intern((k + 5));
     }
-    if (strncmp(k, "enum", 4) == 0) {
-        return runtime_text_ct_intern((k + 4));
+    if (strncmp(k, "enum", 4) == 0)     {
+        return ct_runtime_text_ct_intern((k + 4));
     }
     return k;
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:136 */
-int frontend_parse_bind_conv_on(void) {
+int ct_frontend_parse_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:142 */
-int frontend_parse_expr_is_builtin_Box_type(const char * type) {
+int ct_frontend_parse_expr_is_builtin_Box_type(const char * type) {
     const char * base;
     int inst;
     int ti;
@@ -385,39 +385,39 @@ int frontend_parse_expr_is_builtin_Box_type(const char * type) {
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
     struct frontend_sym_Symbols * sym;
-    if (((!type) || (!type[0]))) {
+    if (((!type) || (!type[0])))     {
         return 0;
     }
     base = type;
-    if (strncmp(base, "struct ", 7) == 0) {
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    inst = frontend_sym_ct_inst_find(base);
-    if (inst < 0) {
+    inst = ct_frontend_sym_ct_inst_find(base);
+    if (inst < 0)     {
         return 0;
     }
-    ins = frontend_sym_ct_insts((&tn));
-    if ((!ins)) {
+    ins = ct_frontend_sym_ct_insts((&tn));
+    if ((!ins))     {
         return 0;
     }
     ti = ins[inst].tmpl_row;
-    tps = frontend_sym_ct_tmpls((&tn));
-    if (((ti < 0) || (!tps))) {
+    tps = ct_frontend_sym_ct_tmpls((&tn));
+    if (((ti < 0) || (!tps)))     {
         return 0;
     }
-    sym = frontend_sym_symbols_get();
+    sym = ct_frontend_sym_symbols_get();
     return ((((sym != 0) && (ti < sym->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:170 */
-int frontend_parse_bplus_space(int c) {
+int ct_frontend_parse_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:175 */
-int frontend_parse_bplus_id(int c) {
+int ct_frontend_parse_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 /* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:181 */
-const char * frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_zero) {
+const char * ct_frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;
     int digits;
@@ -431,57 +431,57 @@ const char * frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_
     int lcount;
     char suf[8];
     (*is_zero) = 0;
-    if (n <= 0) {
+    if (n <= 0)     {
         return (const char *)(0);
     }
-    if ((((s[0] == '"') && (n >= 2)) && (s[(n - 1)] == '"'))) {
+    if ((((s[0] == '"') && (n >= 2)) && (s[(n - 1)] == '"')))     {
         return "char *";
     }
-    if ((((s[0] == '\'') && (n >= 2)) && (s[(n - 1)] == '\''))) {
+    if ((((s[0] == '\'') && (n >= 2)) && (s[(n - 1)] == '\'')))     {
         return "int";
     }
     i = 0;
-    if (((i < n) && ((s[i] == '-') || (s[i] == '+')))) {
+    if (((i < n) && ((s[i] == '-') || (s[i] == '+'))))     {
         i++;
     }
     j = i;
     digits = 0;
     dots = 0;
     exps = 0;
-    while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9'))) {
+    while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9')))     {
         i++;
         digits++;
     }
-    if (((i < n) && (s[i] == '.'))) {
+    if (((i < n) && (s[i] == '.')))     {
         dots = 1;
         i++;
-        while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9'))) {
+        while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9')))         {
             i++;
             digits++;
         }
     }
-    if (digits == 0) {
+    if (digits == 0)     {
         return (const char *)(0);
     }
-    if (((i < n) && ((s[i] == 'e') || (s[i] == 'E')))) {
+    if (((i < n) && ((s[i] == 'e') || (s[i] == 'E'))))     {
         int ed = 0;
         exps = 1;
         i++;
-        if (((i < n) && ((s[i] == '+') || (s[i] == '-')))) {
+        if (((i < n) && ((s[i] == '+') || (s[i] == '-'))))         {
             i++;
         }
-        while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9'))) {
+        while ((((i < n) && (s[i] >= '0')) && (s[i] <= '9')))         {
             i++;
             ed++;
         }
-        if (ed == 0) {
+        if (ed == 0)         {
             return (const char *)(0);
         }
     }
     suf_at = i;
     sn = 0;
-    while (((i < n) && ((((((s[i] == 'u') || (s[i] == 'U')) || (s[i] == 'l')) || (s[i] == 'L')) || (s[i] == 'f')) || (s[i] == 'F')))) {
-        if ((sn + 1) >= (int)(sizeof(suf))) {
+    while (((i < n) && ((((((s[i] == 'u') || (s[i] == 'U')) || (s[i] == 'l')) || (s[i] == 'L')) || (s[i] == 'f')) || (s[i] == 'F'))))     {
+        if ((sn + 1) >= (int)(sizeof(suf)))         {
             return (const char *)(0);
         }
         suf[sn] = s[i];
@@ -489,21 +489,21 @@ const char * frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_
         i++;
     }
     suf[sn] = 0;
-    if (i != n) {
+    if (i != n)     {
         return (const char *)(0);
     }
-    if ((((dots || exps) || (strchr(suf, 'f') != 0)) || (strchr(suf, 'F') != 0))) {
-        if (((strchr(suf, 'u') != 0) || (strchr(suf, 'U') != 0))) {
+    if ((((dots || exps) || (strchr(suf, 'f') != 0)) || (strchr(suf, 'F') != 0)))     {
+        if (((strchr(suf, 'u') != 0) || (strchr(suf, 'U') != 0)))         {
             return (const char *)(0);
         }
-        if (sn == 0) {
+        if (sn == 0)         {
             return "double";
         }
-        if (((sn == 1) && ((suf[0] == 'f') || (suf[0] == 'F')))) {
+        if (((sn == 1) && ((suf[0] == 'f') || (suf[0] == 'F'))))         {
             return "float";
         }
-        for (k = 0; k < sn; k++) {
-            if (((suf[k] != 'l') && (suf[k] != 'L'))) {
+        for (k = 0; k < sn; k++)         {
+            if (((suf[k] != 'l') && (suf[k] != 'L')))             {
                 return (const char *)(0);
             }
         }
@@ -511,45 +511,45 @@ const char * frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_
     }
     ucount = 0;
     lcount = 0;
-    for (k = 0; k < sn; k++) {
-        if (((suf[k] == 'u') || (suf[k] == 'U'))) {
+    for (k = 0; k < sn; k++)     {
+        if (((suf[k] == 'u') || (suf[k] == 'U')))         {
             ucount++;
         }
-        else {
-            if (((suf[k] == 'l') || (suf[k] == 'L'))) {
+        else         {
+            if (((suf[k] == 'l') || (suf[k] == 'L')))             {
                 lcount++;
             }
-            else {
+            else             {
                 return (const char *)(0);
             }
         }
     }
     all_zero = 1;
-    for (k = j; k < suf_at; k++) {
-        if (((s[k] != '.') && (s[k] != '0'))) {
+    for (k = j; k < suf_at; k++)     {
+        if (((s[k] != '.') && (s[k] != '0')))         {
             all_zero = 0;
             break;
         }
     }
-    if ((all_zero && (digits > 0))) {
+    if ((all_zero && (digits > 0)))     {
         (*is_zero) = 1;
     }
-    if (sn == 0) {
+    if (sn == 0)     {
         return "int";
     }
-    if ((ucount && (!lcount))) {
+    if ((ucount && (!lcount)))     {
         return "unsigned";
     }
-    if (((!ucount) && (lcount == 1))) {
+    if (((!ucount) && (lcount == 1)))     {
         return "long";
     }
-    if (((!ucount) && (lcount >= 2))) {
+    if (((!ucount) && (lcount >= 2)))     {
         return "long long";
     }
-    if (((ucount == 1) && (lcount == 1))) {
+    if (((ucount == 1) && (lcount == 1)))     {
         return "unsigned long";
     }
-    if (((ucount == 1) && (lcount >= 2))) {
+    if (((ucount == 1) && (lcount >= 2)))     {
         return "unsigned long long";
     }
     return (const char *)(0);

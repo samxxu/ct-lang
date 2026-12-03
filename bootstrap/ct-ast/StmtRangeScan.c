@@ -223,109 +223,109 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-void frontend_parse_range_spelling(struct frontend_lex_Lexer *, char *, int);
-const char * frontend_parse_range_spelling_text(struct frontend_lex_Lexer *);
-int frontend_parse_range_bound_value(struct frontend_lex_Lexer *, long *, char *, int);
-int frontend_parse_range_bound_value_text(struct frontend_lex_Lexer *, long *, const char * *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer *, char *, int);
+const char * ct_frontend_parse_range_spelling_text(struct frontend_lex_Lexer *);
+int ct_frontend_parse_range_bound_value(struct frontend_lex_Lexer *, long *, char *, int);
+int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer *, long *, const char * *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:34 */
-void frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, int cap) {
+void ct_frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, int cap) {
     int i = 0;
-    if (lx->tok == T_NUM) {
+    if (lx->tok == T_NUM)     {
         int s = lx->tokstart;
-        while ((((s + i) < lx->pos) && (i < (cap - 1)))) {
+        while ((((s + i) < lx->pos) && (i < (cap - 1))))         {
             out[i] = lx->src[(s + i)];
             i++;
         }
     }
-    else {
-        while (((i < lx->tokstr.len) && (i < (cap - 1)))) {
+    else     {
+        while (((i < lx->tokstr.len) && (i < (cap - 1))))         {
             out[i] = lx->tokstr.ptr[i];
             i++;
         }
     }
     out[i] = 0;
-    if ((!out[0])) {
+    if ((!out[0]))     {
         snprintf(out, (size_t)(cap), "%s", "end of file");
     }
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:57 */
-const char * frontend_parse_range_spelling_text(struct frontend_lex_Lexer * lx) {
+const char * ct_frontend_parse_range_spelling_text(struct frontend_lex_Lexer * lx) {
     const char * t;
-    if (lx->tok == T_NUM) {
+    if (lx->tok == T_NUM)     {
         int n = (lx->pos - lx->tokstart);
-        if (n > 0) {
-            t = runtime_text_ct_intern_len((lx->src + lx->tokstart), n);
+        if (n > 0)         {
+            t = ct_runtime_text_ct_intern_len((lx->src + lx->tokstart), n);
         }
-        else {
+        else         {
             t = (const char *)(0);
         }
     }
-    else {
-        t = runtime_text_ct_intern_len(lx->tokstr.ptr, lx->tokstr.len);
+    else     {
+        t = ct_runtime_text_ct_intern_len(lx->tokstr.ptr, lx->tokstr.len);
     }
-    if ((!t)) {
+    if ((!t))     {
         return (const char *)(0);
     }
-    if ((!t[0])) {
-        t = runtime_text_ct_intern("end of file");
+    if ((!t[0]))     {
+        t = ct_runtime_text_ct_intern("end of file");
     }
     return t;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:73 */
-int frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, long * out, const char * * spell) {
+int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, long * out, const char * * spell) {
     const char * text;
     const char * p;
     long v = 0;
     int base = 10;
     int d;
     int nd = 0;
-    text = frontend_parse_range_spelling_text(lx);
-    if ((!text)) {
+    text = ct_frontend_parse_range_spelling_text(lx);
+    if ((!text))     {
         return 1;
     }
-    if (spell) {
+    if (spell)     {
         (*spell) = text;
     }
-    if (((lx->tok != T_NUM) || lx->tokfloat)) {
+    if (((lx->tok != T_NUM) || lx->tokfloat))     {
         return 1;
     }
     p = text;
-    if (((p[0] == '0') && ((p[1] == 'x') || (p[1] == 'X')))) {
+    if (((p[0] == '0') && ((p[1] == 'x') || (p[1] == 'X'))))     {
         base = 16;
         p += 2;
     }
-    else {
-        if ((((p[0] == '0') && (p[1] >= '0')) && (p[1] <= '7'))) {
+    else     {
+        if ((((p[0] == '0') && (p[1] >= '0')) && (p[1] <= '7')))         {
             base = 8;
             p += 1;
         }
     }
-    while ((d = frontend_parse_range_digit((*p), base)) >= 0) {
-        if (v > ((LONG_MAX - d) / base)) {
+    while ((d = ct_frontend_parse_range_digit((*p), base)) >= 0)     {
+        if (v > ((LONG_MAX - d) / base))         {
             return 2;
         }
         v = ((v * base) + d);
         p++;
         nd++;
     }
-    if ((!nd)) {
+    if ((!nd))     {
         return 1;
     }
-    while ((*p)) {
-        if ((((((*p) != 'u') && ((*p) != 'U')) && ((*p) != 'l')) && ((*p) != 'L'))) {
+    while ((*p))     {
+        if ((((((*p) != 'u') && ((*p) != 'U')) && ((*p) != 'l')) && ((*p) != 'L')))         {
             return 1;
         }
         p++;
@@ -334,9 +334,9 @@ int frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, long *
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:107 */
-int frontend_parse_range_bound_value(struct frontend_lex_Lexer * lx, long * out, char * spell, int cap) {
+int ct_frontend_parse_range_bound_value(struct frontend_lex_Lexer * lx, long * out, char * spell, int cap) {
     const char * t = "";
-    int rc = frontend_parse_range_bound_value_text(lx, out, (&t));
+    int rc = ct_frontend_parse_range_bound_value_text(lx, out, (&t));
     snprintf(spell, (size_t)(cap), "%s", t);
     return rc;
 }

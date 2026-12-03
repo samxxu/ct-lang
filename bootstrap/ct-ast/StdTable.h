@@ -226,6 +226,6 @@ struct tool_driver_Driver;
 struct frontend_parse_StdTable {
     int unused;
 };
-int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
+int ct_frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
 
 #endif

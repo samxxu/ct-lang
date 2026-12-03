@@ -240,17 +240,12 @@ struct runtime_arena_ArenaOps_iface {
     const struct runtime_arena_ArenaOps_vtbl *vt;
 };
 
-extern const struct runtime_arena_ArenaOps_vtbl runtime_arena_Arena_runtime_arena_ArenaOps_vtable;
+extern const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable;
 
 struct runtime_arena_NodeKind {
     int tag;
-    union {
-    } u;
 };
-_Static_assert(offsetof(struct runtime_arena_NodeKind, tag) == 0, "runtime_arena_NodeKind: the tag must come first");
-_Static_assert(offsetof(struct runtime_arena_NodeKind, u) >= sizeof(int), "runtime_arena_NodeKind: the payload union must follow the tag");
-_Static_assert(offsetof(struct runtime_arena_NodeKind, u) >= offsetof(struct runtime_arena_NodeKind, tag) + sizeof(int), "runtime_arena_NodeKind: the tag must end before the payload union");
-_Static_assert(sizeof(struct runtime_arena_NodeKind) >= offsetof(struct runtime_arena_NodeKind, u) + sizeof(((struct runtime_arena_NodeKind *)0)->u), "runtime_arena_NodeKind: the payload must fit");
+typedef char __ct_sassert0[(offsetof(struct runtime_arena_NodeKind, tag) == 0) ? 1 : -1] __attribute__((unused)); /* runtime_arena_NodeKind: the tag must come first */
 struct runtime_arena_Node {
     int kind;
     int a;
@@ -297,6 +292,6 @@ struct runtime_arena_Arena {
     int nargtemp;
     const struct runtime_arena_ArenaOps_vtbl *__runtime_arena_arenaops_vptr;
 };
-struct runtime_arena_Arena * runtime_arena_arena_get(void);
+struct runtime_arena_Arena * ct_runtime_arena_arena_get(void);
 
 #endif

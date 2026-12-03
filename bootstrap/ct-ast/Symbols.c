@@ -337,10 +337,10 @@ struct frontend_sym_SymbolOps_iface {
     const struct frontend_sym_SymbolOps_vtbl *vt;
 };
 
-static const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused));
-const struct frontend_sym_TypeAliasOps_vtbl frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+static const struct frontend_sym_SymbolOps_vtbl ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused));
+const struct frontend_sym_TypeAliasOps_vtbl ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct frontend_sym_FnParam {
     const char * type;
@@ -408,38 +408,38 @@ static void Vec_frontend__sym__Field__elem_retain(struct frontend_sym_Field *e);
 static void Vec_frontend__sym__Field__elem_release(struct frontend_sym_Field *e);
 static void Vec_frontend__sym__StructDef__elem_retain(struct frontend_sym_StructDef *e);
 static void Vec_frontend__sym__StructDef__elem_release(struct frontend_sym_StructDef *e);
-static __attribute__((unused)) struct Vec_frontend__sym__FnParam Vec_frontend__sym__FnParam_from(struct frontend_sym_FnParam * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__FnParam ct_Vec_frontend__sym__FnParam_from(struct frontend_sym_FnParam * items, int n) {
     struct Vec_frontend__sym__FnParam v;
     void * raw;
     struct frontend_sym_FnParam * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__FnParam__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -447,58 +447,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__FnParam Vec_frontend__s
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__FnParam_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_len(void *self) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_FnParam Vec_frontend__sym__FnParam_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym__FnParam_get(void *self, int i) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct frontend_sym_FnParam z;
     struct frontend_sym_FnParam * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__FnParam_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_has(void *self, int i) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_FnParam * Vec_frontend__sym__FnParam_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_FnParam * ct_Vec_frontend__sym__FnParam_at(void *self, int i) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct frontend_sym_FnParam * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, int i, struct frontend_sym_FnParam v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_set(void *self, int i, struct frontend_sym_FnParam v) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct frontend_sym_FnParam * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -506,23 +506,23 @@ static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, i
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -531,12 +531,12 @@ static __attribute__((unused)) void Vec_frontend__sym__FnParam_set(void *self, i
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__FnParam_push(void *self, struct frontend_sym_FnParam v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_push(void *self, struct frontend_sym_FnParam v) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct frontend_sym_FnParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -544,12 +544,12 @@ static __attribute__((unused)) int Vec_frontend__sym__FnParam_push(void *self, s
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -562,12 +562,12 @@ static __attribute__((unused)) int Vec_frontend__sym__FnParam_push(void *self, s
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_FnParam Vec_frontend__sym__FnParam_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym__FnParam_pop(void *self) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct frontend_sym_FnParam z;
     struct frontend_sym_FnParam * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -578,44 +578,44 @@ static __attribute__((unused)) struct frontend_sym_FnParam Vec_frontend__sym__Fn
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__FnParam_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_clear(void *self) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     int i;
     struct frontend_sym_FnParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__FnParam__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__FnParam Vec_frontend__sym__FnParam_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__FnParam ct_Vec_frontend__sym__FnParam_retain(void *self) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     struct Vec_frontend__sym__FnParam r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__FnParam_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_release(void *self) {
     struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
     int left;
     int i;
     struct frontend_sym_FnParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__FnParam__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -625,38 +625,38 @@ static __attribute__((unused)) int Vec_frontend__sym__FnParam_release(void *self
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Fn Vec_frontend__sym__Fn_from(struct frontend_sym_Fn * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__Fn ct_Vec_frontend__sym__Fn_from(struct frontend_sym_Fn * items, int n) {
     struct Vec_frontend__sym__Fn v;
     void * raw;
     struct frontend_sym_Fn * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__Fn__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -664,58 +664,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__Fn Vec_frontend__sym__F
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Fn_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_len(void *self) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_Fn Vec_frontend__sym__Fn_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_get(void *self, int i) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct frontend_sym_Fn z;
     struct frontend_sym_Fn * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Fn_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_has(void *self, int i) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_Fn * Vec_frontend__sym__Fn_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Fn * ct_Vec_frontend__sym__Fn_at(void *self, int i) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct frontend_sym_Fn * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i, struct frontend_sym_Fn v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_set(void *self, int i, struct frontend_sym_Fn v) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct frontend_sym_Fn * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -723,23 +723,23 @@ static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i,
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -748,12 +748,12 @@ static __attribute__((unused)) void Vec_frontend__sym__Fn_set(void *self, int i,
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Fn_push(void *self, struct frontend_sym_Fn v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_push(void *self, struct frontend_sym_Fn v) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct frontend_sym_Fn * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -761,12 +761,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Fn_push(void *self, struct
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -779,12 +779,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Fn_push(void *self, struct
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_Fn Vec_frontend__sym__Fn_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_pop(void *self) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct frontend_sym_Fn z;
     struct frontend_sym_Fn * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -795,44 +795,44 @@ static __attribute__((unused)) struct frontend_sym_Fn Vec_frontend__sym__Fn_pop(
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Fn_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_clear(void *self) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     int i;
     struct frontend_sym_Fn * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__Fn__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Fn Vec_frontend__sym__Fn_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__Fn ct_Vec_frontend__sym__Fn_retain(void *self) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     struct Vec_frontend__sym__Fn r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Fn_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_release(void *self) {
     struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
     int left;
     int i;
     struct frontend_sym_Fn * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__Fn__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -842,38 +842,38 @@ static __attribute__((unused)) int Vec_frontend__sym__Fn_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Var Vec_frontend__sym__Var_from(struct frontend_sym_Var * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__Var ct_Vec_frontend__sym__Var_from(struct frontend_sym_Var * items, int n) {
     struct Vec_frontend__sym__Var v;
     void * raw;
     struct frontend_sym_Var * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__Var__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -881,58 +881,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__Var Vec_frontend__sym__
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Var_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Var_len(void *self) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_Var Vec_frontend__sym__Var_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var_get(void *self, int i) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct frontend_sym_Var z;
     struct frontend_sym_Var * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Var_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Var_has(void *self, int i) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_Var * Vec_frontend__sym__Var_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Var * ct_Vec_frontend__sym__Var_at(void *self, int i) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct frontend_sym_Var * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i, struct frontend_sym_Var v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Var_set(void *self, int i, struct frontend_sym_Var v) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct frontend_sym_Var * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -940,23 +940,23 @@ static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -965,12 +965,12 @@ static __attribute__((unused)) void Vec_frontend__sym__Var_set(void *self, int i
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Var_push(void *self, struct frontend_sym_Var v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Var_push(void *self, struct frontend_sym_Var v) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct frontend_sym_Var * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -978,12 +978,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Var_push(void *self, struc
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -996,12 +996,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Var_push(void *self, struc
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_Var Vec_frontend__sym__Var_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var_pop(void *self) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct frontend_sym_Var z;
     struct frontend_sym_Var * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1012,44 +1012,44 @@ static __attribute__((unused)) struct frontend_sym_Var Vec_frontend__sym__Var_po
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Var_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Var_clear(void *self) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     int i;
     struct frontend_sym_Var * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__Var__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Var Vec_frontend__sym__Var_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__Var ct_Vec_frontend__sym__Var_retain(void *self) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     struct Vec_frontend__sym__Var r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Var_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Var_release(void *self) {
     struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
     int left;
     int i;
     struct frontend_sym_Var * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__Var__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1059,38 +1059,38 @@ static __attribute__((unused)) int Vec_frontend__sym__Var_release(void *self) {
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend__sym__MethParam_from(struct frontend_sym_MethParam * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__MethParam ct_Vec_frontend__sym__MethParam_from(struct frontend_sym_MethParam * items, int n) {
     struct Vec_frontend__sym__MethParam v;
     void * raw;
     struct frontend_sym_MethParam * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__MethParam__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1098,58 +1098,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend_
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__MethParam_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_len(void *self) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_MethParam Vec_frontend__sym__MethParam_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sym__MethParam_get(void *self, int i) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct frontend_sym_MethParam z;
     struct frontend_sym_MethParam * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__MethParam_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_has(void *self, int i) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_MethParam * Vec_frontend__sym__MethParam_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_MethParam * ct_Vec_frontend__sym__MethParam_at(void *self, int i) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct frontend_sym_MethParam * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self, int i, struct frontend_sym_MethParam v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_set(void *self, int i, struct frontend_sym_MethParam v) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct frontend_sym_MethParam * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1157,23 +1157,23 @@ static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self,
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1182,12 +1182,12 @@ static __attribute__((unused)) void Vec_frontend__sym__MethParam_set(void *self,
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__MethParam_push(void *self, struct frontend_sym_MethParam v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_push(void *self, struct frontend_sym_MethParam v) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct frontend_sym_MethParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1195,12 +1195,12 @@ static __attribute__((unused)) int Vec_frontend__sym__MethParam_push(void *self,
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1213,12 +1213,12 @@ static __attribute__((unused)) int Vec_frontend__sym__MethParam_push(void *self,
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_MethParam Vec_frontend__sym__MethParam_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sym__MethParam_pop(void *self) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct frontend_sym_MethParam z;
     struct frontend_sym_MethParam * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1229,44 +1229,44 @@ static __attribute__((unused)) struct frontend_sym_MethParam Vec_frontend__sym__
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__MethParam_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_clear(void *self) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     int i;
     struct frontend_sym_MethParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__MethParam__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__MethParam Vec_frontend__sym__MethParam_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__MethParam ct_Vec_frontend__sym__MethParam_retain(void *self) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     struct Vec_frontend__sym__MethParam r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__MethParam_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_release(void *self) {
     struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
     int left;
     int i;
     struct frontend_sym_MethParam * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__MethParam__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1276,38 +1276,38 @@ static __attribute__((unused)) int Vec_frontend__sym__MethParam_release(void *se
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym__Field_from(struct frontend_sym_Field * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__Field ct_Vec_frontend__sym__Field_from(struct frontend_sym_Field * items, int n) {
     struct Vec_frontend__sym__Field v;
     void * raw;
     struct frontend_sym_Field * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__Field__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1315,58 +1315,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Field_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Field_len(void *self) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_Field Vec_frontend__sym__Field_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__Field_get(void *self, int i) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct frontend_sym_Field z;
     struct frontend_sym_Field * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Field_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Field_has(void *self, int i) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_Field * Vec_frontend__sym__Field_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_Field * ct_Vec_frontend__sym__Field_at(void *self, int i) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct frontend_sym_Field * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int i, struct frontend_sym_Field v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Field_set(void *self, int i, struct frontend_sym_Field v) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct frontend_sym_Field * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1374,23 +1374,23 @@ static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1399,12 +1399,12 @@ static __attribute__((unused)) void Vec_frontend__sym__Field_set(void *self, int
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Field_push(void *self, struct frontend_sym_Field v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Field_push(void *self, struct frontend_sym_Field v) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct frontend_sym_Field * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1412,12 +1412,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Field_push(void *self, str
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1430,12 +1430,12 @@ static __attribute__((unused)) int Vec_frontend__sym__Field_push(void *self, str
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_Field Vec_frontend__sym__Field_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__Field_pop(void *self) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct frontend_sym_Field z;
     struct frontend_sym_Field * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1446,44 +1446,44 @@ static __attribute__((unused)) struct frontend_sym_Field Vec_frontend__sym__Fiel
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__Field_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__Field_clear(void *self) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     int i;
     struct frontend_sym_Field * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__Field__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__Field Vec_frontend__sym__Field_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__Field ct_Vec_frontend__sym__Field_retain(void *self) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     struct Vec_frontend__sym__Field r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__Field_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__Field_release(void *self) {
     struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
     int left;
     int i;
     struct frontend_sym_Field * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__Field__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1493,38 +1493,38 @@ static __attribute__((unused)) int Vec_frontend__sym__Field_release(void *self) 
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__StructDef Vec_frontend__sym__StructDef_from(struct frontend_sym_StructDef * items, int n) {
+static __attribute__((unused)) struct Vec_frontend__sym__StructDef ct_Vec_frontend__sym__StructDef_from(struct frontend_sym_StructDef * items, int n) {
     struct Vec_frontend__sym__StructDef v;
     void * raw;
     struct frontend_sym_StructDef * nd;
     size_t bytes;
     int i;
     v.h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-    if (v.h == 0) {
+    if (v.h == 0)     {
         abort();
     }
     v.h->refs = 1;
     v.h->len = 0;
     v.h->cap = 0;
     v.h->data = 0;
-    if (((items == 0) || (n <= 0))) {
+    if (((items == 0) || (n <= 0)))     {
         return v;
     }
-    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0]))) {
+    if ((size_t)(n) > ((size_t)((-1)) / sizeof(items[0])))     {
         abort();
     }
-    if ((size_t)(n) > ((size_t)(1) << 30)) {
+    if ((size_t)(n) > ((size_t)(1) << 30))     {
         abort();
     }
     bytes = ((size_t)(n) * sizeof(items[0]));
     raw = malloc(bytes);
-    if (raw == 0) {
+    if (raw == 0)     {
         abort();
     }
     nd = raw;
     v.h->data = nd;
     memcpy(v.h->data, items, bytes);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         Vec_frontend__sym__StructDef__elem_retain((&nd[i]));
     }
     v.h->len = n;
@@ -1532,58 +1532,58 @@ static __attribute__((unused)) struct Vec_frontend__sym__StructDef Vec_frontend_
     return v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__StructDef_len(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_len(void *self) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct frontend_sym_StructDef Vec_frontend__sym__StructDef_get(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sym__StructDef_get(void *self, int i) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct frontend_sym_StructDef z;
     struct frontend_sym_StructDef * d;
     memset((&z), 0, sizeof(z));
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return z;
     }
     d = _self->h->data;
     return d[i];
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__StructDef_has(void *self, int i) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_has(void *self, int i) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return 0;
     }
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct frontend_sym_StructDef * Vec_frontend__sym__StructDef_at(void *self, int i) {
+static __attribute__((unused)) struct frontend_sym_StructDef * ct_Vec_frontend__sym__StructDef_at(void *self, int i) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct frontend_sym_StructDef * d;
-    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len))) {
+    if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
     }
     d = _self->h->data;
     return (&d[i]);
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self, int i, struct frontend_sym_StructDef v) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_set(void *self, int i, struct frontend_sym_StructDef v) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct frontend_sym_StructDef * d;
     void * raw;
     int nc;
-    if (i < 0) {
+    if (i < 0)     {
         abort();
     }
-    if (i > 1073741823) {
+    if (i > 1073741823)     {
         abort();
     }
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1591,23 +1591,23 @@ static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self,
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024))) {
+    if (((i >= _self->h->len) && ((i - _self->h->len) > 1024)))     {
         fprintf(stderr, "ctc: warning: Vec growth span %d exceeds CT_VEC_GROW_WARN_SPAN (1024)\n", (i - _self->h->len));
     }
-    if (i >= _self->h->cap) {
+    if (i >= _self->h->cap)     {
         nc = ((_self->h->cap == 0) ? 4 : _self->h->cap);
-        while (nc <= i) {
+        while (nc <= i)         {
             nc = (nc * 2);
         }
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             abort();
         }
         _self->h->data = raw;
         _self->h->cap = nc;
     }
     d = _self->h->data;
-    if (i >= _self->h->len) {
+    if (i >= _self->h->len)     {
         memset((&d[_self->h->len]), 0, ((size_t)(((i + 1) - _self->h->len)) * sizeof(v)));
         _self->h->len = (i + 1);
     }
@@ -1616,12 +1616,12 @@ static __attribute__((unused)) void Vec_frontend__sym__StructDef_set(void *self,
     d[i] = v;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__StructDef_push(void *self, struct frontend_sym_StructDef v) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_push(void *self, struct frontend_sym_StructDef v) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct frontend_sym_StructDef * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
-        if (_self->h == 0) {
+        if (_self->h == 0)         {
             abort();
         }
         _self->h->refs = 1;
@@ -1629,12 +1629,12 @@ static __attribute__((unused)) int Vec_frontend__sym__StructDef_push(void *self,
         _self->h->cap = 0;
         _self->h->data = 0;
     }
-    if (_self->h->len == _self->h->cap) {
+    if (_self->h->len == _self->h->cap)     {
         int nc;
         void * raw;
         nc = ((_self->h->cap == 0) ? 4 : (_self->h->cap * 2));
         raw = realloc(_self->h->data, ((size_t)(nc) * sizeof(v)));
-        if (raw == 0) {
+        if (raw == 0)         {
             return 0;
         }
         _self->h->data = raw;
@@ -1647,12 +1647,12 @@ static __attribute__((unused)) int Vec_frontend__sym__StructDef_push(void *self,
     return 1;
 }
 
-static __attribute__((unused)) struct frontend_sym_StructDef Vec_frontend__sym__StructDef_pop(void *self) {
+static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sym__StructDef_pop(void *self) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct frontend_sym_StructDef z;
     struct frontend_sym_StructDef * d;
     memset((&z), 0, sizeof(z));
-    if (((_self->h == 0) || (_self->h->len == 0))) {
+    if (((_self->h == 0) || (_self->h->len == 0)))     {
         return z;
     }
     _self->h->len = (_self->h->len - 1);
@@ -1663,44 +1663,44 @@ static __attribute__((unused)) struct frontend_sym_StructDef Vec_frontend__sym__
     return z;
 }
 
-static __attribute__((unused)) void Vec_frontend__sym__StructDef_clear(void *self) {
+static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_clear(void *self) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     int i;
     struct frontend_sym_StructDef * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         return;
     }
     d = _self->h->data;
-    for (i = 0; i < _self->h->len; i++) {
+    for (i = 0; i < _self->h->len; i++)     {
         Vec_frontend__sym__StructDef__elem_release((&d[i]));
     }
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_frontend__sym__StructDef Vec_frontend__sym__StructDef_retain(void *self) {
+static __attribute__((unused)) struct Vec_frontend__sym__StructDef ct_Vec_frontend__sym__StructDef_retain(void *self) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     struct Vec_frontend__sym__StructDef r;
     r.h = _self->h;
-    if (r.h != 0) {
+    if (r.h != 0)     {
         r.h->refs = (r.h->refs + 1);
     }
     return r;
 }
 
-static __attribute__((unused)) int Vec_frontend__sym__StructDef_release(void *self) {
+static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_release(void *self) {
     struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
     int left;
     int i;
     struct frontend_sym_StructDef * d;
-    if (_self->h == 0) {
+    if (_self->h == 0)     {
         fprintf(stderr, "Vec: release on a released handle\n");
         abort();
     }
     _self->h->refs = (_self->h->refs - 1);
     left = _self->h->refs;
-    if (left <= 0) {
+    if (left <= 0)     {
         d = _self->h->data;
-        for (i = 0; i < _self->h->len; i++) {
+        for (i = 0; i < _self->h->len; i++)         {
             Vec_frontend__sym__StructDef__elem_release((&d[i]));
         }
         free(_self->h->data);
@@ -1710,197 +1710,185 @@ static __attribute__((unused)) int Vec_frontend__sym__StructDef_release(void *se
     return ((left < 0) ? 0 : left);
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__FnParam__elem_retain(struct frontend_sym_FnParam *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__FnParam__elem_retain(struct frontend_sym_FnParam *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__FnParam__elem_release(struct frontend_sym_FnParam *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__FnParam__elem_release(struct frontend_sym_FnParam *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Fn__elem_retain(struct frontend_sym_Fn *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Fn__elem_retain(struct frontend_sym_Fn *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Fn__elem_release(struct frontend_sym_Fn *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Fn__elem_release(struct frontend_sym_Fn *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Var__elem_retain(struct frontend_sym_Var *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Var__elem_retain(struct frontend_sym_Var *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Var__elem_release(struct frontend_sym_Var *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Var__elem_release(struct frontend_sym_Var *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_retain(struct frontend_sym_MethParam *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_retain(struct frontend_sym_MethParam *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_release(struct frontend_sym_MethParam *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__MethParam__elem_release(struct frontend_sym_MethParam *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Field__elem_retain(struct frontend_sym_Field *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Field__elem_retain(struct frontend_sym_Field *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__Field__elem_release(struct frontend_sym_Field *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__Field__elem_release(struct frontend_sym_Field *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__StructDef__elem_retain(struct frontend_sym_StructDef *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__StructDef__elem_retain(struct frontend_sym_StructDef *e) {
     (void)e;
 }
 
-static void __attribute__((unused)) Vec_frontend__sym__StructDef__elem_release(struct frontend_sym_StructDef *e)
-{
+static void __attribute__((unused)) Vec_frontend__sym__StructDef__elem_release(struct frontend_sym_StructDef *e) {
     (void)e;
 }
 
-static unsigned type_index_hash(const char *);
-struct frontend_sym_StructTmpl * frontend_sym_ct_tmpls(int *);
-struct frontend_sym_StructInst * frontend_sym_ct_insts(int *);
-struct frontend_sym_StructImpl * frontend_sym_ct_impls(int *);
-int frontend_sym_ct_impl_find(const char *, int, int, char * *, const char *);
-int frontend_sym_ct_impl_add(const char *, int, char * *, int, char * *, const char *, int, int, int);
-int frontend_sym_ct_impl_matches(int, int);
-int frontend_sym_ct_method_bind(int, int, char * *, char * *, int);
-int frontend_sym_ct_tmpl_find(const char *, int);
-int frontend_sym_ct_tmpl_add(const char *, const char *, int, char * *, char * *, int, int, const char *, int);
-int frontend_sym_ct_inst_find(const char *);
-int frontend_sym_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, int, int);
-int frontend_sym_ct_inst_resolve(const char *, char *, int);
-struct frontend_sym_Adt * frontend_sym_ct_adts(int *);
-int frontend_sym_ct_adt_find(const char *);
-int frontend_sym_ct_adt_from_type(const char *);
-int frontend_sym_ct_adt_add(const char *, const char *, int, int, const char *, int);
-int frontend_sym_ct_adt_add_variant(int, const char *, const char *, int, int);
-int frontend_sym_ct_adt_add_field(int, int, const char *, const char *);
-int frontend_sym_ct_adt_variant(int, const char *);
-int frontend_sym_ct_adt_has_variant(int, const char *);
-int frontend_sym_ct_adt_set_template(int, int);
-int frontend_sym_ct_adt_add_tparam(int, const char *);
-int frontend_sym_ct_adt_inst_add(int, const char *, int, char * *);
-struct frontend_sym_Symbols * frontend_sym_symbols_get(void);
-int frontend_sym_sym_fn_find(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols *, int);
-struct frontend_sym_Fn * frontend_sym_sym_fn_at(struct frontend_sym_Symbols *, int);
-const char * frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols *, int, int);
-const char * frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_fn_pann(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols *, int, int, const char *, const char *, int);
-int frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_find(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_type_index_build(struct frontend_sym_Symbols *);
-void frontend_sym_sym_type_index_put(struct frontend_sym_Symbols *, int);
-void frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols *);
-int frontend_sym_sym_type_add(struct frontend_sym_Symbols *, const char *, int);
-int frontend_sym_sym_type_set_target(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_type_target_of(struct frontend_sym_Symbols *, const char *, char *, int);
-const char * frontend_sym_sym_type_target_text(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols *, const char *, char *, int);
-const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
-const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_scope_grow(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols *, const char *, const char *, const char *, const char *, int);
-int frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols *, const char *, const char *, const char *, int);
-int frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols *, const char *, char *, int);
-const char * frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols *, const char *);
-const char * frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols *, const char *, char *, int);
-const char * frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols *, const char *);
-struct frontend_sym_Var * frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_at(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_push(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_pop(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols *, const char *);
-const char * frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols *, const char *);
-const char * frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols *, int);
-void frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols *, const char *, const char *, const char *, int, int, int);
-void frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols *);
-int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols *, const char *);
-const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols *);
-int frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, const int *, int, int);
-int frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, int *, int);
-int frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols *);
-void frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols *, int);
-void frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols *);
-int frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols *, const char *);
-struct frontend_sym_StructDef * frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols *, int);
-struct frontend_sym_Field * frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols *, const char *);
-int frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols *, int, int, int);
-int frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols *, int);
-int frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols *, int, int);
-int frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int);
-int frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int, char *, int);
-int frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols *, const char *, const char *, char *, int);
-const char * frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols *, const char *, const char *);
-int frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols *, const char *, const char *, const char *, char *, int);
-const char * frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols *, const char *, const char *, const char *);
-static int sym_rows_ensure(void * *, int *, int, int, int);
-static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
-static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols *, const char *);
-static const char * sym_adt_recv_key(struct frontend_sym_Symbols *, const char *);
-static int tmpls_grow(int);
-static int insts_grow(int);
-static int impls_grow(int);
-static int impl_tparam(struct frontend_sym_StructImpl *, const char *);
-static int impl_match(int, const char *, const char *, const char *, char * *, int *, int);
-static int adt_ensure(int);
-static int adt_ensure_variants(int, int);
-static int adt_ensure_fields(int, int, int);
-const char * frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *, int k);
-int frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *, int k);
-int frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *);
-void frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *, int k, const char * type, int ann);
-struct frontend_sym_Field * frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *, int i);
-struct frontend_sym_Field * frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *, int i);
-static struct frontend_sym_Symbols frontend_sym_g_symbols = { .__frontend_sym_symbolops_vptr = &frontend_sym_Symbols_frontend_sym_SymbolOps_vtable, .__frontend_sym_typealiasops_vptr = &frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable };
+static __attribute__((unused)) unsigned ct_type_index_hash(const char *);
+struct frontend_sym_StructTmpl * ct_frontend_sym_ct_tmpls(int *);
+struct frontend_sym_StructInst * ct_frontend_sym_ct_insts(int *);
+struct frontend_sym_StructImpl * ct_frontend_sym_ct_impls(int *);
+int ct_frontend_sym_ct_impl_find(const char *, int, int, char * *, const char *);
+int ct_frontend_sym_ct_impl_add(const char *, int, char * *, int, char * *, const char *, int, int, int);
+int ct_frontend_sym_ct_impl_matches(int, int);
+int ct_frontend_sym_ct_method_bind(int, int, char * *, char * *, int);
+int ct_frontend_sym_ct_tmpl_find(const char *, int);
+int ct_frontend_sym_ct_tmpl_add(const char *, const char *, int, char * *, char * *, int, int, const char *, int);
+int ct_frontend_sym_ct_inst_find(const char *);
+int ct_frontend_sym_ct_inst_add(const char *, const char *, int, char * *, char * *, int, int, int, int);
+int ct_frontend_sym_ct_inst_resolve(const char *, char *, int);
+struct frontend_sym_Adt * ct_frontend_sym_ct_adts(int *);
+int ct_frontend_sym_ct_adt_find(const char *);
+int ct_frontend_sym_ct_adt_from_type(const char *);
+int ct_frontend_sym_ct_adt_add(const char *, const char *, int, int, const char *, int);
+int ct_frontend_sym_ct_adt_add_variant(int, const char *, const char *, int, int);
+int ct_frontend_sym_ct_adt_add_field(int, int, const char *, const char *);
+int ct_frontend_sym_ct_adt_variant(int, const char *);
+int ct_frontend_sym_ct_adt_has_variant(int, const char *);
+int ct_frontend_sym_ct_adt_set_template(int, int);
+int ct_frontend_sym_ct_adt_add_tparam(int, const char *);
+int ct_frontend_sym_ct_adt_inst_add(int, const char *, int, char * *);
+struct frontend_sym_Symbols * ct_frontend_sym_symbols_get(void);
+int ct_frontend_sym_sym_fn_find(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols *, int);
+struct frontend_sym_Fn * ct_frontend_sym_sym_fn_at(struct frontend_sym_Symbols *, int);
+const char * ct_frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols *, int, int);
+const char * ct_frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_fn_pann(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols *, int, int, const char *, const char *, int);
+int ct_frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_find(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_type_index_build(struct frontend_sym_Symbols *);
+void ct_frontend_sym_sym_type_index_put(struct frontend_sym_Symbols *, int);
+void ct_frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_type_add(struct frontend_sym_Symbols *, const char *, int);
+int ct_frontend_sym_sym_type_set_target(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_type_target_of(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * ct_frontend_sym_sym_type_target_text(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * ct_frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * ct_frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_scope_grow(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols *, const char *, const char *, const char *, const char *, int);
+int ct_frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols *, const char *, const char *, const char *, int);
+int ct_frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * ct_frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols *, const char *);
+const char * ct_frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * ct_frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols *, const char *);
+struct frontend_sym_Var * ct_frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_at(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_push(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_pop(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols *, const char *);
+const char * ct_frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols *, const char *);
+const char * ct_frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols *, int);
+void ct_frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols *, const char *, const char *, const char *, int, int, int);
+void ct_frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_scope_fail(struct frontend_sym_Symbols *, const char *);
+const char * ct_frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, const int *, int, int);
+int ct_frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, int *, int);
+int ct_frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols *);
+void ct_frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols *, int);
+void ct_frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols *);
+int ct_frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols *, const char *);
+struct frontend_sym_StructDef * ct_frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols *, int);
+struct frontend_sym_Field * ct_frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols *, const char *);
+int ct_frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols *, int, int, int);
+int ct_frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols *, int);
+int ct_frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols *, int, int);
+int ct_frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int);
+int ct_frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int, char *, int);
+int ct_frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols *, const char *, const char *, char *, int);
+const char * ct_frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols *, const char *, const char *);
+int ct_frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols *, const char *, const char *, const char *, char *, int);
+const char * ct_frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols *, const char *, const char *, const char *);
+static __attribute__((unused)) int ct_sym_rows_ensure(void * *, int *, int, int, int);
+static __attribute__((unused)) struct frontend_sym_FnParam * ct_sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
+static __attribute__((unused)) struct frontend_sym_Var * ct_sym_scope_var_row(struct frontend_sym_Symbols *, const char *);
+static __attribute__((unused)) const char * ct_sym_adt_recv_key(struct frontend_sym_Symbols *, const char *);
+static __attribute__((unused)) int ct_tmpls_grow(int);
+static __attribute__((unused)) int ct_insts_grow(int);
+static __attribute__((unused)) int ct_impls_grow(int);
+static __attribute__((unused)) int ct_impl_tparam(struct frontend_sym_StructImpl *, const char *);
+static __attribute__((unused)) int ct_impl_match(int, const char *, const char *, const char *, char * *, int *, int);
+static __attribute__((unused)) int ct_adt_ensure(int);
+static __attribute__((unused)) int ct_adt_ensure_variants(int, int);
+static __attribute__((unused)) int ct_adt_ensure_fields(int, int, int);
+const char * ct_frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *, int k);
+int ct_frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *, int k);
+int ct_frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *);
+void ct_frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *, int k, const char * type, int ann);
+struct frontend_sym_Field * ct_frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *, int i);
+struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *, int i);
+static struct frontend_sym_Symbols frontend_sym_g_symbols = { .__frontend_sym_symbolops_vptr = &ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable, .__frontend_sym_typealiasops_vptr = &ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable };
 static struct frontend_sym_StructTmpl * frontend_sym_g_tmpls;
 static int frontend_sym_g_ntmpls;
 static int frontend_sym_g_tmplscap;
@@ -1913,71 +1901,71 @@ static int frontend_sym_g_implscap;
 static struct frontend_sym_Adt * frontend_sym_g_adts;
 static int frontend_sym_g_nadts;
 static int frontend_sym_g_adtcap;
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1405 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_grow(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1409 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_grow(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if ((!_self->ftab)) {
+    if ((!_self->ftab))     {
         _self->ftab = (struct frontend_sym_FnTable *)(calloc(1, sizeof(struct frontend_sym_FnTable)));
-        if ((!_self->ftab)) {
+        if ((!_self->ftab))         {
             return (-1);
         }
     }
-    if ((!_self->vtab)) {
+    if ((!_self->vtab))     {
         _self->vtab = (struct frontend_sym_VarTable *)(calloc(1, sizeof(struct frontend_sym_VarTable)));
-        if ((!_self->vtab)) {
+        if ((!_self->vtab))         {
             return (-1);
         }
     }
-    if ((!_self->sstack)) {
+    if ((!_self->sstack))     {
         _self->sstack = (struct frontend_sym_ScopeStack *)(calloc(1, sizeof(struct frontend_sym_ScopeStack)));
-        if ((!_self->sstack)) {
+        if ((!_self->sstack))         {
             return (-1);
         }
     }
-    if ((!_self->ginsts)) {
+    if ((!_self->ginsts))     {
         _self->ginsts = calloc(MAX_GENERIC_INSTS, sizeof((*_self->ginsts)));
-        if ((!_self->ginsts)) {
+        if ((!_self->ginsts))         {
             return (-1);
         }
         _self->ginstcap = MAX_GENERIC_INSTS;
     }
-    if ((!_self->traits)) {
+    if ((!_self->traits))     {
         _self->traits = calloc(MAX_TRAITS, sizeof((*_self->traits)));
-        if ((!_self->traits)) {
+        if ((!_self->traits))         {
             return (-1);
         }
         _self->traitscap = MAX_TRAITS;
     }
-    if ((!_self->stab)) {
+    if ((!_self->stab))     {
         _self->stab = (struct frontend_sym_StructTable *)(calloc(1, sizeof(struct frontend_sym_StructTable)));
-        if ((!_self->stab)) {
+        if ((!_self->stab))         {
             return (-1);
         }
     }
-    if ((!_self->closures)) {
+    if ((!_self->closures))     {
         _self->closures = calloc(MAX_CLOSURES, sizeof((*_self->closures)));
-        if ((!_self->closures)) {
+        if ((!_self->closures))         {
             return (-1);
         }
         _self->closurecap = MAX_CLOSURES;
     }
-    if ((!_self->taliases)) {
+    if ((!_self->taliases))     {
         _self->taliases = calloc(MAX_TYPE_ALIASES, sizeof((*_self->taliases)));
-        if ((!_self->taliases)) {
+        if ((!_self->taliases))         {
             return (-1);
         }
         _self->taliascap = MAX_TYPE_ALIASES;
     }
-    if ((!_self->gtaliases)) {
+    if ((!_self->gtaliases))     {
         _self->gtaliases = calloc(MAX_GLOBAL_TYPE_ALIASES, sizeof((*_self->gtaliases)));
-        if ((!_self->gtaliases)) {
+        if ((!_self->gtaliases))         {
             return (-1);
         }
         _self->gtaliascap = MAX_GLOBAL_TYPE_ALIASES;
     }
-    if ((!_self->types)) {
+    if ((!_self->types))     {
         _self->types = (struct frontend_sym_TypeRow *)(calloc(MAX_TYPES, sizeof((*_self->types))));
-        if ((!_self->types)) {
+        if ((!_self->types))         {
             return (-1);
         }
         _self->typecap = MAX_TYPES;
@@ -1985,95 +1973,95 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_grow(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1412 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_fail(void *self, const char * msg) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1416 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fail(void *self, const char * msg) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     (void)(_self);
-    _self->errmsg = runtime_text_ct_internf("%s", msg);
+    _self->errmsg = ct_runtime_text_ct_internf("%s", msg);
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1428 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_last_error(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1432 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_last_error(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     (void)(_self);
     return (_self->errmsg ? _self->errmsg : "");
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1447 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1451 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Fn z;
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return (-1);
     }
-    if ((!_self->ftab)) {
+    if ((!_self->ftab))     {
         _self->ftab = (struct frontend_sym_FnTable *)(calloc(1, sizeof(struct frontend_sym_FnTable)));
-        if ((!_self->ftab)) {
+        if ((!_self->ftab))         {
             return (-1);
         }
     }
-    while (Vec_frontend__sym__Fn_len(&_self->ftab->rows) < need) {
+    while (ct_Vec_frontend__sym__Fn_len(&_self->ftab->rows) < need)     {
         memset((&z), 0, sizeof(z));
         z.body = (-1);
         z.attr = (-1);
-        if (Vec_frontend__sym__Fn_push(&_self->ftab->rows, z) == 0) {
+        if (ct_Vec_frontend__sym__Fn_push(&_self->ftab->rows, z) == 0)         {
             return (-1);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1455 */
-static struct frontend_sym_Fn * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_at(void *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1459 */
+static struct frontend_sym_Fn * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_at(void *self, int i) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (((!_self->ftab) || (i < 0))) {
+    if (((!_self->ftab) || (i < 0)))     {
         return (struct frontend_sym_Fn *)(0);
     }
-    return Vec_frontend__sym__Fn_at(&_self->ftab->rows, i);
+    return ct_Vec_frontend__sym__Fn_at(&_self->ftab->rows, i);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1462 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype(void *self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1466 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_FnParam * p;
-    p = sym_fn_param_row(_self, fi, k);
+    p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? p->type : "");
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1469 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim(void *self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1473 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_FnParam * p;
-    p = sym_fn_param_row(_self, fi, k);
+    p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? p->dim : "");
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1478 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann(void *self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1482 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann(void *self, int fi, int k) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_FnParam * p;
-    p = sym_fn_param_row(_self, fi, k);
+    p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? (int)((unsigned char)(p->ann)) : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1497 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param(void *self, int fi, int k, const char * type, const char * dim, int ann) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1501 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param(void *self, int fi, int k, const char * type, const char * dim, int ann) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam * p;
-    if (_self->__frontend_sym_symbolops_vptr->ensure_fn_param_capacity(_self, fi, (k + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_fn_param_capacity(_self, fi, (k + 1)) != 0)     {
         return (-1);
     }
     r = _self->__frontend_sym_symbolops_vptr->fn_at(_self, fi);
-    if (((!r) || (!r->pset))) {
+    if (((!r) || (!r->pset)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "function table out of range");
     }
-    p = Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
-    if ((!p)) {
+    p = ct_Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+    if ((!p))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "function table out of range");
     }
     p->type = type;
@@ -2082,23 +2070,23 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1517 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row(void *self, int dst, int src) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1521 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row(void *self, int dst, int src) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Fn * s;
     struct frontend_sym_Fn * d;
     struct frontend_sym_FnParamSet * keep;
-    if (_self->__frontend_sym_symbolops_vptr->ensure_fn_capacity(_self, (dst + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_fn_capacity(_self, (dst + 1)) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     s = _self->__frontend_sym_symbolops_vptr->fn_at(_self, src);
     d = _self->__frontend_sym_symbolops_vptr->fn_at(_self, dst);
-    if (((!s) || (!d))) {
+    if (((!s) || (!d)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "function table out of range");
     }
     keep = d->pset;
-    if (keep) {
-        Vec_frontend__sym__FnParam_clear(&keep->rows);
+    if (keep)     {
+        ct_Vec_frontend__sym__FnParam_clear(&keep->rows);
     }
     memcpy(d, s, sizeof((*d)));
     d->pset = keep;
@@ -2106,137 +2094,137 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1542 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capacity(void *self, int fi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1546 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capacity(void *self, int fi, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam p;
-    if (((fi < 0) || (fi >= _self->nfunc))) {
+    if (((fi < 0) || (fi >= _self->nfunc)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "function table out of range");
     }
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r = _self->__frontend_sym_symbolops_vptr->fn_at(_self, fi);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "function table out of range");
     }
-    if ((!r->pset)) {
+    if ((!r->pset))     {
         r->pset = (struct frontend_sym_FnParamSet *)(calloc(1, sizeof(struct frontend_sym_FnParamSet)));
-        if ((!r->pset)) {
+        if ((!r->pset))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_frontend__sym__FnParam_len(&r->pset->rows) < need) {
+    while (ct_Vec_frontend__sym__FnParam_len(&r->pset->rows) < need)     {
         memset((&p), 0, sizeof(p));
-        if (Vec_frontend__sym__FnParam_push(&r->pset->rows, p) == 0) {
+        if (ct_Vec_frontend__sym__FnParam_push(&r->pset->rows, p) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1558 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1562 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var z;
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    if ((!_self->vtab)) {
+    if ((!_self->vtab))     {
         _self->vtab = (struct frontend_sym_VarTable *)(calloc(1, sizeof(struct frontend_sym_VarTable)));
-        if ((!_self->vtab)) {
+        if ((!_self->vtab))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_frontend__sym__Var_len(&_self->vtab->rows) < need) {
+    while (ct_Vec_frontend__sym__Var_len(&_self->vtab->rows) < need)     {
         memset((&z), 0, sizeof(z));
-        if (Vec_frontend__sym__Var_push(&_self->vtab->rows, z) == 0) {
+        if (ct_Vec_frontend__sym__Var_push(&_self->vtab->rows, z) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1573 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1577 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    if ((!_self->sstack)) {
+    if ((!_self->sstack))     {
         _self->sstack = (struct frontend_sym_ScopeStack *)(calloc(1, sizeof(struct frontend_sym_ScopeStack)));
-        if ((!_self->sstack)) {
+        if ((!_self->sstack))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_int_len(&_self->sstack->rows) < need) {
-        if (Vec_int_push(&_self->sstack->rows, 0) == 0) {
+    while (ct_Vec_int_len(&_self->sstack->rows) < need)     {
+        if (ct_Vec_int_push(&_self->sstack->rows, 0) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1581 */
-static struct frontend_sym_Var * frontend_sym_Symbols_frontend_sym_SymbolOps_var_at(void *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1585 */
+static struct frontend_sym_Var * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_at(void *self, int i) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (((!_self->vtab) || (i < 0))) {
+    if (((!_self->vtab) || (i < 0)))     {
         return (struct frontend_sym_Var *)(0);
     }
-    return Vec_frontend__sym__Var_at(&_self->vtab->rows, i);
+    return ct_Vec_frontend__sym__Var_at(&_self->vtab->rows, i);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1592 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at(void *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1596 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at(void *self, int i) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int * p;
-    if (((!_self->sstack) || (i < 0))) {
+    if (((!_self->sstack) || (i < 0)))     {
         return 0;
     }
-    p = Vec_int_at(&_self->sstack->rows, i);
+    p = ct_Vec_int_at(&_self->sstack->rows, i);
     return (p ? (*p) : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1603 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1607 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (sym_rows_ensure((void * *)((&_self->types)), (&_self->typecap), need, (int)(sizeof((*_self->types))), MAX_TYPES) != 0) {
+    if (ct_sym_rows_ensure((void * *)((&_self->types)), (&_self->typecap), need, (int)(sizeof((*_self->types))), MAX_TYPES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1622 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1626 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_GenericInst * grown;
     (void)(_self);
-    if (need <= _self->ginstcap) {
+    if (need <= _self->ginstcap)     {
         return 0;
     }
     cap = ((_self->ginstcap > 0) ? _self->ginstcap : MAX_GENERIC_INSTS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_GenericInst *)(realloc(_self->ginsts, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->ginstcap), 0, ((size_t)((cap - _self->ginstcap)) * sizeof((*grown))));
@@ -2245,27 +2233,27 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity(voi
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1641 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1645 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_Closure * grown;
     (void)(_self);
-    if (need <= _self->closurecap) {
+    if (need <= _self->closurecap)     {
         return 0;
     }
     cap = ((_self->closurecap > 0) ? _self->closurecap : MAX_CLOSURES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_Closure *)(realloc(_self->closures, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->closurecap), 0, ((size_t)((cap - _self->closurecap)) * sizeof((*grown))));
@@ -2274,60 +2262,60 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity(v
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1649 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1653 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (sym_rows_ensure((void * *)((&_self->taliases)), (&_self->taliascap), need, (int)(sizeof((*_self->taliases))), MAX_TYPE_ALIASES) != 0) {
+    if (ct_sym_rows_ensure((void * *)((&_self->taliases)), (&_self->taliascap), need, (int)(sizeof((*_self->taliases))), MAX_TYPE_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1657 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1661 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (sym_rows_ensure((void * *)((&_self->gtaliases)), (&_self->gtaliascap), need, (int)(sizeof((*_self->gtaliases))), MAX_GLOBAL_TYPE_ALIASES) != 0) {
+    if (ct_sym_rows_ensure((void * *)((&_self->gtaliases)), (&_self->gtaliascap), need, (int)(sizeof((*_self->gtaliases))), MAX_GLOBAL_TYPE_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1666 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_reserved_name(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1670 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_reserved_name(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     (void)(_self);
     return (name && (!strncmp(name, "__ct_", 5)));
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1675 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1679 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * slash;
     (void)(_self);
-    if (((!_self->path) || (!_self->path[0]))) {
+    if (((!_self->path) || (!_self->path[0])))     {
         return "this unit";
     }
     slash = strrchr(_self->path, '/');
     return (slash ? (slash + 1) : _self->path);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1684 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1688 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     (void)(_self);
-    if (_self->__frontend_sym_symbolops_vptr->ensure_scope_capacity(_self, (_self->nscope + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_scope_capacity(_self, (_self->nscope + 1)) != 0)     {
         return (-1);
     }
-    Vec_int_set(&_self->sstack->rows, _self->nscope, _self->nvar);
+    ct_Vec_int_set(&_self->sstack->rows, _self->nscope, _self->nvar);
     _self->nscope++;
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1693 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1697 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     (void)(_self);
-    if (_self->nscope <= 0) {
+    if (_self->nscope <= 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "scope stack underflow");
     }
     _self->nscope--;
@@ -2335,22 +2323,22 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1722 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new(void *self, const char * owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1726 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new(void *self, const char * owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Closure * c;
     int i;
     (void)(_self);
-    if (_self->__frontend_sym_symbolops_vptr->ensure_closure_capacity(_self, (_self->nclosure + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_closure_capacity(_self, (_self->nclosure + 1)) != 0)     {
         return (-1);
     }
     c = (&_self->closures[_self->nclosure]);
-    c->owner = runtime_text_ct_intern((owner ? owner : ""));
-    if ((!c->owner)) {
+    c->owner = ct_runtime_text_ct_intern((owner ? owner : ""));
+    if ((!c->owner))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     c->ret = "";
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)     {
         c->ptype[i] = "";
         c->pname[i] = "";
         c->cap_name[i] = "";
@@ -2365,37 +2353,37 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new(void *self, c
     return _self->nclosure++;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1783 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, const char * name, const char * type) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1787 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, const char * name, const char * type) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     struct frontend_sym_Var * r;
     (void)(_self);
-    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name)) {
+    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_var_capacity(_self, (_self->nvar + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_var_capacity(_self, (_self->nvar + 1)) != 0)     {
         return (-1);
     }
     i = _self->nvar;
     r = _self->__frontend_sym_symbolops_vptr->var_at(_self, i);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "variable table out of range");
     }
-    r->name = runtime_text_ct_intern(name);
-    if ((!r->name)) {
+    r->name = ct_runtime_text_ct_intern(name);
+    if ((!r->name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->type = runtime_text_ct_intern(type);
-    if ((!r->type)) {
+    r->type = ct_runtime_text_ct_intern(type);
+    if ((!r->type))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->cname = runtime_text_ct_intern(name);
-    if ((!r->cname)) {
+    r->cname = ct_runtime_text_ct_intern(name);
+    if ((!r->cname))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->ns = runtime_text_ct_intern("");
-    if ((!r->ns)) {
+    r->ns = ct_runtime_text_ct_intern("");
+    if ((!r->ns))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->is_global = 0;
@@ -2403,8 +2391,8 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, c
     r->imported = 0;
     r->ambiguous = 0;
     r->is_array = 0;
-    r->dims = runtime_text_ct_intern("");
-    if ((!r->dims)) {
+    r->dims = ct_runtime_text_ct_intern("");
+    if ((!r->dims))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->st = (-1);
@@ -2423,8 +2411,8 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, c
     r->is_closure = 0;
     r->closure_id = (-1);
     r->is_slice = 0;
-    r->slice_elem = runtime_text_ct_intern("");
-    if ((!r->slice_elem)) {
+    r->slice_elem = ct_runtime_text_ct_intern("");
+    if ((!r->slice_elem))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->slice_const = 0;
@@ -2435,39 +2423,39 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1848 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1852 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     int k;
     struct frontend_sym_Var * r;
     (void)(_self);
-    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name)) {
+    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_var_capacity(_self, (_self->nvar + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_var_capacity(_self, (_self->nvar + 1)) != 0)     {
         return (-1);
     }
     i = _self->nvar;
     _self->nvar++;
     r = _self->__frontend_sym_symbolops_vptr->var_at(_self, i);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "variable table out of range");
     }
-    r->name = runtime_text_ct_intern(name);
-    if ((!r->name)) {
+    r->name = ct_runtime_text_ct_intern(name);
+    if ((!r->name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->type = runtime_text_ct_intern(type);
-    if ((!r->type)) {
+    r->type = ct_runtime_text_ct_intern(type);
+    if ((!r->type))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->cname = runtime_text_ct_intern(cname);
-    if ((!r->cname)) {
+    r->cname = ct_runtime_text_ct_intern(cname);
+    if ((!r->cname))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->ns = runtime_text_ct_intern(ns);
-    if ((!r->ns)) {
+    r->ns = ct_runtime_text_ct_intern(ns);
+    if ((!r->ns))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->is_global = 1;
@@ -2475,8 +2463,8 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self
     r->imported = imported;
     r->ambiguous = 0;
     r->is_array = 0;
-    r->dims = runtime_text_ct_intern("");
-    if ((!r->dims)) {
+    r->dims = ct_runtime_text_ct_intern("");
+    if ((!r->dims))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->st = (-1);
@@ -2493,17 +2481,17 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self
     r->is_fnparam = 0;
     r->is_const = 0;
     r->is_slice = 0;
-    r->slice_elem = runtime_text_ct_intern("");
-    if ((!r->slice_elem)) {
+    r->slice_elem = ct_runtime_text_ct_intern("");
+    if ((!r->slice_elem))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->slice_const = 0;
     r->slice_escape = 0;
     r->str_escape = 0;
     r->str_immortal = 0;
-    if (imported) {
-        for (k = 0; k < i; k++) {
-            if ((((_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->is_global && _self->__frontend_sym_symbolops_vptr->var_at(_self, k)->imported) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->name, name) == 0)) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->cname, cname) != 0))) {
+    if (imported)     {
+        for (k = 0; k < i; k++)         {
+            if ((((_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->is_global && _self->__frontend_sym_symbolops_vptr->var_at(_self, k)->imported) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->name, name) == 0)) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, k)->cname, cname) != 0)))             {
                 _self->__frontend_sym_symbolops_vptr->var_at(_self, k)->ambiguous = 1;
                 r->ambiguous = 1;
             }
@@ -2512,180 +2500,180 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self
     return i;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1858 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const(void *self, const char * name, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1862 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const(void *self, const char * name, const char * cname, const char * ns, int imported) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
     i = _self->__frontend_sym_symbolops_vptr->declare_global(_self, name, "int", cname, ns, imported);
-    if (i < 0) {
+    if (i < 0)     {
         return (-1);
     }
     _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->is_const = 1;
     return i;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1865 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1869 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
-    v = sym_scope_var_row(_self, name);
+    v = ct_sym_scope_var_row(_self, name);
     return (v ? v->is_const : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1876 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1880 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
-    v = sym_scope_var_row(_self, name);
-    if ((!v)) {
+    v = ct_sym_scope_var_row(_self, name);
+    if ((!v))     {
         return (-1);
     }
     return ((snprintf(out, (size_t)(cap), "%s", v->cname) >= cap) ? (-1) : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1884 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1888 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
-    v = sym_scope_var_row(_self, name);
-    if ((!v)) {
+    v = ct_sym_scope_var_row(_self, name);
+    if ((!v))     {
         return (const char *)(0);
     }
     return v->cname;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1893 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1897 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
-    v = sym_scope_var_row(_self, name);
+    v = ct_sym_scope_var_row(_self, name);
     return (v ? v->ambiguous : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1904 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global(void *self, const char * qual, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1908 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global(void *self, const char * qual, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = (_self->nvar - 1); i >= 0; i--) {
-        if (((_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->is_global && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->name, name) == 0)) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->ns, qual) == 0))) {
+    for (i = (_self->nvar - 1); i >= 0; i--)     {
+        if (((_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->is_global && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->name, name) == 0)) && (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->ns, qual) == 0)))         {
             return _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->cname;
         }
     }
     return (const char *)(0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1913 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_var(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1917 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_var(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = (_self->nvar - 1); i >= 0; i--) {
-        if (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->name, name) == 0) {
+    for (i = (_self->nvar - 1); i >= 0; i--)     {
+        if (strcmp(_self->__frontend_sym_symbolops_vptr->var_at(_self, i)->name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1924 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1928 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
     int w;
-    v = sym_scope_var_row(_self, name);
-    if ((!v)) {
+    v = ct_sym_scope_var_row(_self, name);
+    if ((!v))     {
         return (-1);
     }
     w = snprintf(out, (size_t)(cap), "%s", v->type);
-    if (((w < 0) || (w >= cap))) {
+    if (((w < 0) || (w >= cap)))     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1934 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1938 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_Var * v;
-    v = sym_scope_var_row(_self, name);
-    if ((!v)) {
+    v = ct_sym_scope_var_row(_self, name);
+    if ((!v))     {
         return (const char *)(0);
     }
     return v->type;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1946 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, const char * cname) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1950 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, const char * cname) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->nfunc; i++) {
-        if (strcmp(_self->__frontend_sym_symbolops_vptr->fn_at(_self, i)->cname, cname) == 0) {
+    for (i = 0; i < _self->nfunc; i++)     {
+        if (strcmp(_self->__frontend_sym_symbolops_vptr->fn_at(_self, i)->cname, cname) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1983 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1987 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     char key[160];
     int i;
     int k;
     (void)(_self);
-    frontend_sym_meth_host_key(host, key, sizeof(key));
-    if (((!key[0]) || (!name[0]))) {
+    ct_frontend_sym_meth_host_key(host, key, sizeof(key));
+    if (((!key[0]) || (!name[0])))     {
         return 0;
     }
     i = (-1);
-    for (k = 0; k < _self->nmeth; k++) {
-        if (((strcmp(_self->meth[k].host, key) == 0) && (strcmp(_self->meth[k].name, name) == 0))) {
+    for (k = 0; k < _self->nmeth; k++)     {
+        if (((strcmp(_self->meth[k].host, key) == 0) && (strcmp(_self->meth[k].name, name) == 0)))         {
             i = k;
             break;
         }
     }
-    if (i < 0) {
-        if (_self->__frontend_sym_symbolops_vptr->ensure_meth_ann_capacity(_self, (_self->nmeth + 1)) != 0) {
+    if (i < 0)     {
+        if (_self->__frontend_sym_symbolops_vptr->ensure_meth_ann_capacity(_self, (_self->nmeth + 1)) != 0)         {
             return (-1);
         }
         i = _self->nmeth;
         _self->nmeth++;
     }
-    _self->meth[i].host = runtime_text_ct_intern(key);
-    if ((!_self->meth[i].host)) {
+    _self->meth[i].host = ct_runtime_text_ct_intern(key);
+    if ((!_self->meth[i].host))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->meth[i].name = runtime_text_ct_intern(name);
-    if ((!_self->meth[i].name)) {
+    _self->meth[i].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->meth[i].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    if (((nparams > 0) && (_self->__frontend_sym_symbolops_vptr->ensure_meth_ann_param_capacity(_self, i, nparams) != 0))) {
+    if (((nparams > 0) && (_self->__frontend_sym_symbolops_vptr->ensure_meth_ann_param_capacity(_self, i, nparams) != 0)))     {
         return (-1);
     }
     _self->meth[i].nparams = nparams;
     _self->meth[i].variadic = (variadic ? 1 : 0);
-    for (k = 0; k < nparams; k++) {
+    for (k = 0; k < nparams; k++)     {
         _self->meth[i].pann[k] = (((k < nparams) && pann) ? (char)(pann[k]) : 0);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2003 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *self, const char * host, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2007 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *self, const char * host, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     char key[160];
     int i;
-    frontend_sym_meth_host_key(host, key, sizeof(key));
-    for (i = 0; i < _self->nmeth; i++) {
+    ct_frontend_sym_meth_host_key(host, key, sizeof(key));
+    for (i = 0; i < _self->nmeth; i++)     {
         size_t hl = strlen(_self->meth[i].host);
         int hit = (strcmp(_self->meth[i].host, key) == 0);
-        if (((((!hit) && (hl > 0)) && (strncmp(key, _self->meth[i].host, hl) == 0)) && (key[hl] == '_'))) {
+        if (((((!hit) && (hl > 0)) && (strncmp(key, _self->meth[i].host, hl) == 0)) && (key[hl] == '_')))         {
             hit = 1;
         }
-        if (((!hit) || (strcmp(_self->meth[i].name, name) != 0))) {
+        if (((!hit) || (strcmp(_self->meth[i].name, name) != 0)))         {
             continue;
         }
         return (_self->meth[i].variadic ? 1 : 0);
@@ -2693,24 +2681,24 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2033 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann(void *self, const char * host, const char * name, int * pann, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2037 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann(void *self, const char * host, const char * name, int * pann, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     char key[160];
     int i;
     int k;
     (void)(_self);
-    frontend_sym_meth_host_key(host, key, sizeof(key));
-    for (i = 0; i < _self->nmeth; i++) {
+    ct_frontend_sym_meth_host_key(host, key, sizeof(key));
+    for (i = 0; i < _self->nmeth; i++)     {
         size_t hl = strlen(_self->meth[i].host);
         int hit = (strcmp(_self->meth[i].host, key) == 0);
-        if (((((!hit) && (hl > 0)) && (strncmp(key, _self->meth[i].host, hl) == 0)) && (key[hl] == '_'))) {
+        if (((((!hit) && (hl > 0)) && (strncmp(key, _self->meth[i].host, hl) == 0)) && (key[hl] == '_')))         {
             hit = 1;
         }
-        if (((!hit) || (strcmp(_self->meth[i].name, name) != 0))) {
+        if (((!hit) || (strcmp(_self->meth[i].name, name) != 0)))         {
             continue;
         }
-        for (k = 0; k < cap; k++) {
+        for (k = 0; k < cap; k++)         {
             pann[k] = ((k < _self->meth[i].nparams) ? (int)((unsigned char)(_self->meth[i].pann[k])) : 0);
         }
         return 0;
@@ -2718,160 +2706,160 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann(void *self,
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2057 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2061 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * full;
     int i;
     int hits;
     (void)(_self);
-    if ((_self->ns && _self->ns[0])) {
-        full = runtime_text_ct_intern_join(_self->ns, name);
-        if ((!full)) {
+    if ((_self->ns && _self->ns[0]))     {
+        full = ct_runtime_text_ct_intern_join(_self->ns, name);
+        if ((!full))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         i = _self->__frontend_sym_symbolops_vptr->find_func(_self, full);
-        if (i >= 0) {
+        if (i >= 0)         {
             return i;
         }
     }
     i = _self->__frontend_sym_symbolops_vptr->find_func(_self, name);
-    if (i >= 0) {
+    if (i >= 0)     {
         return i;
     }
     hits = 0;
-    for (i = 0; i < _self->nfunc; i++) {
-        if (strcmp(_self->__frontend_sym_symbolops_vptr->fn_at(_self, i)->name, name) == 0) {
+    for (i = 0; i < _self->nfunc; i++)     {
+        if (strcmp(_self->__frontend_sym_symbolops_vptr->fn_at(_self, i)->name, name) == 0)         {
             hits++;
         }
     }
-    if (hits > 1) {
+    if (hits > 1)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "that function is exported by more than one namespace");
     }
-    if (hits == 1) {
+    if (hits == 1)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "that function lives in another namespace and needs a qualified call");
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2080 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_type(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2084 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_type(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
     unsigned k;
     int i;
-    if ((!name)) {
+    if ((!name))     {
         return (-1);
     }
-    if (((!_self->tindex) && (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0))) {
-        for (i = 0; i < _self->ntype; i++) {
-            if ((_self->types[i].name && (strcmp(_self->types[i].name, name) == 0))) {
+    if (((!_self->tindex) && (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0)))     {
+        for (i = 0; i < _self->ntype; i++)         {
+            if ((_self->types[i].name && (strcmp(_self->types[i].name, name) == 0)))             {
                 return i;
             }
         }
         return (-1);
     }
     mask = ((unsigned)(_self->tindexcap) - 1);
-    h = (type_index_hash(name) & mask);
-    for (k = 0; k < (unsigned)(_self->tindexcap); k++) {
+    h = (ct_type_index_hash(name) & mask);
+    for (k = 0; k < (unsigned)(_self->tindexcap); k++)     {
         int e = _self->tindex[((h + k) & mask)];
-        if (e == 0) {
+        if (e == 0)         {
             return (-1);
         }
-        if ((_self->types[(e - 1)].name && (strcmp(_self->types[(e - 1)].name, name) == 0))) {
+        if ((_self->types[(e - 1)].name && (strcmp(_self->types[(e - 1)].name, name) == 0)))         {
             return (e - 1);
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2096 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2100 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     int i;
     cap = 16;
-    while (cap < (_self->ntype * 2)) {
+    while (cap < (_self->ntype * 2))     {
         cap = (cap * 2);
     }
     free(_self->tindex);
     _self->tindex = (int *)(calloc((size_t)(cap), sizeof(int)));
-    if ((!_self->tindex)) {
+    if ((!_self->tindex))     {
         _self->tindexcap = 0;
         return (-1);
     }
     _self->tindexcap = cap;
-    for (i = 0; i < _self->ntype; i++) {
+    for (i = 0; i < _self->ntype; i++)     {
         _self->__frontend_sym_symbolops_vptr->tindex_put(_self, i);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2113 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put(void *self, int ti) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2117 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put(void *self, int ti) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
     unsigned k;
     const char * n;
-    if ((((!_self->tindex) || (ti < 0)) || (ti >= _self->ntype))) {
+    if ((((!_self->tindex) || (ti < 0)) || (ti >= _self->ntype)))     {
         return;
     }
     n = _self->types[ti].name;
-    if ((!n)) {
+    if ((!n))     {
         return;
     }
     mask = ((unsigned)(_self->tindexcap) - 1);
-    h = (type_index_hash(n) & mask);
-    for (k = 0; k < (unsigned)(_self->tindexcap); k++) {
-        if (_self->tindex[((h + k) & mask)] == 0) {
+    h = (ct_type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->tindexcap); k++)     {
+        if (_self->tindex[((h + k) & mask)] == 0)         {
             _self->tindex[((h + k) & mask)] = (ti + 1);
             return;
         }
     }
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2123 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2127 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     free(_self->tindex);
     _self->tindex = 0;
     _self->tindexcap = 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2130 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2134 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if ((!name)) {
+    if ((!name))     {
         name = "";
     }
-    if (((!_self->ns_src) || (!_self->ns_src[0]))) {
-        return runtime_text_ct_intern(name);
+    if (((!_self->ns_src) || (!_self->ns_src[0])))     {
+        return ct_runtime_text_ct_intern(name);
     }
-    return runtime_text_ct_internf("%s::%s", _self->ns_src, name);
+    return ct_runtime_text_ct_internf("%s::%s", _self->ns_src, name);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2151 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2155 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_CNameRow * grown;
-    if (need <= _self->cnamecap) {
+    if (need <= _self->cnamecap)     {
         return 0;
     }
     cap = ((_self->cnamecap > 0) ? _self->cnamecap : 16);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_CNameRow *)(realloc(_self->cnames, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->cnamecap), 0, ((size_t)((cap - _self->cnamecap)) * sizeof((*grown))));
@@ -2880,54 +2868,54 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(voi
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2168 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put(void *self, int ci) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2172 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put(void *self, int ci) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
     unsigned k;
     const char * n;
-    if ((((!_self->cindex) || (ci < 0)) || (ci >= _self->ncname))) {
+    if ((((!_self->cindex) || (ci < 0)) || (ci >= _self->ncname)))     {
         return;
     }
     n = _self->cnames[ci].cname;
-    if ((!n)) {
+    if ((!n))     {
         return;
     }
     mask = ((unsigned)(_self->cindexcap) - 1);
-    h = (type_index_hash(n) & mask);
-    for (k = 0; k < (unsigned)(_self->cindexcap); k++) {
-        if (_self->cindex[((h + k) & mask)] == 0) {
+    h = (ct_type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->cindexcap); k++)     {
+        if (_self->cindex[((h + k) & mask)] == 0)         {
             _self->cindex[((h + k) & mask)] = (ci + 1);
             return;
         }
     }
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2189 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2193 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     int i;
     cap = 16;
-    while (cap < (_self->ncname * 2)) {
+    while (cap < (_self->ncname * 2))     {
         cap = (cap * 2);
     }
     free(_self->cindex);
     _self->cindex = (int *)(calloc((size_t)(cap), sizeof(int)));
-    if ((!_self->cindex)) {
+    if ((!_self->cindex))     {
         _self->cindexcap = 0;
         return (-1);
     }
     _self->cindexcap = cap;
-    for (i = 0; i < _self->ncname; i++) {
+    for (i = 0; i < _self->ncname; i++)     {
         _self->__frontend_sym_symbolops_vptr->cname_index_put(_self, i);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2237 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2241 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
@@ -2935,56 +2923,56 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, c
     const char * base;
     struct frontend_sym_CNameRow * r;
     int ci;
-    if (((!cname) || (!cname[0]))) {
+    if (((!cname) || (!cname[0])))     {
         return 0;
     }
-    if ((!src)) {
+    if ((!src))     {
         src = "";
     }
-    if (((_self->cindexcap == 0) || ((_self->ncname * 2) >= _self->cindexcap))) {
-        if (_self->__frontend_sym_symbolops_vptr->cname_reindex(_self) != 0) {
+    if (((_self->cindexcap == 0) || ((_self->ncname * 2) >= _self->cindexcap)))     {
+        if (_self->__frontend_sym_symbolops_vptr->cname_reindex(_self) != 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     mask = ((unsigned)(_self->cindexcap) - 1);
-    h = (type_index_hash(cname) & mask);
-    for (k = 0; k < (unsigned)(_self->cindexcap); k++) {
+    h = (ct_type_index_hash(cname) & mask);
+    for (k = 0; k < (unsigned)(_self->cindexcap); k++)     {
         int e = _self->cindex[((h + k) & mask)];
-        if (e == 0) {
+        if (e == 0)         {
             break;
         }
         r = (&_self->cnames[(e - 1)]);
-        if (((strcmp(r->cname, cname) != 0) || (r->space != space))) {
+        if (((strcmp(r->cname, cname) != 0) || (r->space != space)))         {
             continue;
         }
-        if (r->unit == _self->cur_unit) {
-            if (strcmp(r->src, src) == 0) {
+        if (r->unit == _self->cur_unit)         {
+            if (strcmp(r->src, src) == 0)             {
                 return 0;
             }
         }
-        else {
-            if (((r->linkage == 0) && (linkage == 0))) {
-                if (strcmp(r->src, src) == 0) {
+        else         {
+            if (((r->linkage == 0) && (linkage == 0)))             {
+                if (strcmp(r->src, src) == 0)                 {
                     return 0;
                 }
             }
-            else {
+            else             {
                 continue;
             }
         }
         base = strrchr(r->file, '/');
         base = (base ? (base + 1) : r->file);
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("'%s' and '%s' both generate the C name '%s' (first at %s:%d); rename one", r->src, src, cname, (base ? base : "?"), r->line));
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("'%s' and '%s' both generate the C name '%s' (first at %s:%d); rename one", r->src, src, cname, (base ? base : "?"), r->line));
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_cname_capacity(_self, (_self->ncname + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_cname_capacity(_self, (_self->ncname + 1)) != 0)     {
         return (-1);
     }
     ci = _self->ncname;
     r = (&_self->cnames[ci]);
-    r->cname = runtime_text_ct_intern(cname);
-    r->src = runtime_text_ct_intern(src);
-    r->file = runtime_text_ct_intern((file ? file : ""));
-    if ((((!r->cname) || (!r->src)) || (!r->file))) {
+    r->cname = ct_runtime_text_ct_intern(cname);
+    r->src = ct_runtime_text_ct_intern(src);
+    r->file = ct_runtime_text_ct_intern((file ? file : ""));
+    if ((((!r->cname) || (!r->src)) || (!r->file)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->line = line;
@@ -2996,8 +2984,8 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, c
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2248 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2252 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     free(_self->cindex);
     _self->cindex = 0;
@@ -3008,311 +2996,311 @@ static void frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *self) 
     _self->cnamecap = 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2290 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, const char * name, int kind) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2294 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, const char * name, int kind) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name)) {
+    if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
-    if (i >= 0) {
-        if (_self->types[i].kind == 0) {
+    if (i >= 0)     {
+        if (_self->types[i].kind == 0)         {
             _self->types[i].kind = kind;
         }
         return 0;
     }
     i = _self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name);
-    if ((((i < 0) && _self->ns) && _self->ns[0])) {
+    if ((((i < 0) && _self->ns) && _self->ns[0]))     {
         size_t nl = strlen(_self->ns);
-        if (strncmp(name, _self->ns, nl) == 0) {
+        if (strncmp(name, _self->ns, nl) == 0)         {
             i = _self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, (name + nl));
         }
     }
-    if (((i >= 0) && (!_self->taliases[i].forward))) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type '%s' conflicts with an existing type alias", name));
+    if (((i >= 0) && (!_self->taliases[i].forward)))     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type '%s' conflicts with an existing type alias", name));
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_type_capacity(_self, (_self->ntype + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_type_capacity(_self, (_self->ntype + 1)) != 0)     {
         return (-1);
     }
-    _self->types[_self->ntype].name = runtime_text_ct_intern(name);
-    if ((!_self->types[_self->ntype].name)) {
+    _self->types[_self->ntype].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->types[_self->ntype].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->types[_self->ntype].kind = kind;
     _self->ntype++;
-    if (_self->tindex) {
-        if ((_self->ntype * 2) >= _self->tindexcap) {
-            if (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0) {
+    if (_self->tindex)     {
+        if ((_self->ntype * 2) >= _self->tindexcap)         {
+            if (_self->__frontend_sym_symbolops_vptr->tindex_build(_self) != 0)             {
                 _self->__frontend_sym_symbolops_vptr->tindex_drop(_self);
             }
         }
-        else {
+        else         {
             _self->__frontend_sym_symbolops_vptr->tindex_put(_self, (_self->ntype - 1));
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2300 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target(void *self, const char * name, const char * target) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2304 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target(void *self, const char * name, const char * target) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
-    if (i < 0) {
+    if (i < 0)     {
         return 0;
     }
-    _self->types[i].target = runtime_text_ct_intern(target);
-    if ((!_self->types[i].target)) {
+    _self->types[i].target = ct_runtime_text_ct_intern(target);
+    if ((!_self->types[i].target))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2309 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2313 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
-    if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0]))) {
+    if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0])))     {
         return 0;
     }
     snprintf(out, (size_t)(cap), "%s", _self->types[i].target);
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2324 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_text(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2328 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
-    if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0]))) {
+    if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0])))     {
         return (const char *)(0);
     }
     return _self->types[i].target;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2341 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2345 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_StructDef z;
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > (CAP_LIMIT + CAP_LIMIT)) {
+    if (need > (CAP_LIMIT + CAP_LIMIT))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    if ((!_self->stab)) {
+    if ((!_self->stab))     {
         _self->stab = (struct frontend_sym_StructTable *)(calloc(1, sizeof(struct frontend_sym_StructTable)));
-        if ((!_self->stab)) {
+        if ((!_self->stab))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_frontend__sym__StructDef_len(&_self->stab->rows) < need) {
+    while (ct_Vec_frontend__sym__StructDef_len(&_self->stab->rows) < need)     {
         memset((&z), 0, sizeof(z));
-        if (Vec_frontend__sym__StructDef_push(&_self->stab->rows, z) == 0) {
+        if (ct_Vec_frontend__sym__StructDef_push(&_self->stab->rows, z) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2349 */
-static struct frontend_sym_StructDef * frontend_sym_Symbols_frontend_sym_SymbolOps_struct_at(void *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2353 */
+static struct frontend_sym_StructDef * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_at(void *self, int i) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (((!_self->stab) || (i < 0))) {
+    if (((!_self->stab) || (i < 0)))     {
         return (struct frontend_sym_StructDef *)(0);
     }
-    return Vec_frontend__sym__StructDef_at(&_self->stab->rows, i);
+    return ct_Vec_frontend__sym__StructDef_at(&_self->stab->rows, i);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2361 */
-static struct frontend_sym_Field * frontend_sym_Symbols_frontend_sym_SymbolOps_struct_field_at(void *self, int si, int fi) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2365 */
+static struct frontend_sym_Field * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_field_at(void *self, int si, int fi) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_StructDef * r;
-    if (((si < 0) || (si >= _self->nstructs))) {
+    if (((si < 0) || (si >= _self->nstructs)))     {
         return (struct frontend_sym_Field *)(0);
     }
     r = _self->__frontend_sym_symbolops_vptr->struct_at(_self, si);
-    if (((!r) || (!r->fset))) {
+    if (((!r) || (!r->fset)))     {
         return (struct frontend_sym_Field *)(0);
     }
-    return Vec_frontend__sym__Field_at(&r->fset->rows, fi);
+    return ct_Vec_frontend__sym__Field_at(&r->fset->rows, fi);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2382 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity(void *self, int si, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2386 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity(void *self, int si, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_StructDef * r;
     struct frontend_sym_Field z;
-    if (((si < 0) || (si >= _self->nstructs))) {
+    if (((si < 0) || (si >= _self->nstructs)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "struct table out of range");
     }
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r = _self->__frontend_sym_symbolops_vptr->struct_at(_self, si);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "struct table out of range");
     }
-    if ((!r->fset)) {
+    if ((!r->fset))     {
         r->fset = (struct frontend_sym_FieldSet *)(calloc(1, sizeof(struct frontend_sym_FieldSet)));
-        if ((!r->fset)) {
+        if ((!r->fset))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_frontend__sym__Field_len(&r->fset->rows) < need) {
+    while (ct_Vec_frontend__sym__Field_len(&r->fset->rows) < need)     {
         memset((&z), 0, sizeof(z));
-        if (Vec_frontend__sym__Field_push(&r->fset->rows, z) == 0) {
+        if (ct_Vec_frontend__sym__Field_push(&r->fset->rows, z) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2403 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity(void *self, int ti, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2407 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity(void *self, int ti, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int n;
     struct frontend_sym_StructTmpl * t;
     struct frontend_sym_Field z;
     (void)(_self);
-    t = frontend_sym_ct_tmpls((&n));
-    if ((((!t) || (ti < 0)) || (ti >= n))) {
+    t = ct_frontend_sym_ct_tmpls((&n));
+    if ((((!t) || (ti < 0)) || (ti >= n)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "template table out of range");
     }
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    if ((!t[ti].fset)) {
+    if ((!t[ti].fset))     {
         t[ti].fset = (struct frontend_sym_FieldSet *)(calloc(1, sizeof(struct frontend_sym_FieldSet)));
-        if ((!t[ti].fset)) {
+        if ((!t[ti].fset))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    while (Vec_frontend__sym__Field_len(&t[ti].fset->rows) < need) {
+    while (ct_Vec_frontend__sym__Field_len(&t[ti].fset->rows) < need)     {
         memset((&z), 0, sizeof(z));
-        if (Vec_frontend__sym__Field_push(&t[ti].fset->rows, z) == 0) {
+        if (ct_Vec_frontend__sym__Field_push(&t[ti].fset->rows, z) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2426 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2430 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
     unsigned k;
     int i;
-    if ((!name)) {
+    if ((!name))     {
         return (-1);
     }
-    if (((!_self->sindex) && (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0))) {
-        for (i = 0; i < _self->nstructs; i++) {
-            if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, i) && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, i)->name, name) == 0))) {
+    if (((!_self->sindex) && (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0)))     {
+        for (i = 0; i < _self->nstructs; i++)         {
+            if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, i) && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, i)->name, name) == 0)))             {
                 return i;
             }
         }
         return (-1);
     }
     mask = ((unsigned)(_self->sindexcap) - 1);
-    h = (type_index_hash(name) & mask);
-    for (k = 0; k < (unsigned)(_self->sindexcap); k++) {
+    h = (ct_type_index_hash(name) & mask);
+    for (k = 0; k < (unsigned)(_self->sindexcap); k++)     {
         int e = _self->sindex[((h + k) & mask)];
-        if (e == 0) {
+        if (e == 0)         {
             return (-1);
         }
-        if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name, name) == 0))) {
+        if ((_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name && (strcmp(_self->__frontend_sym_symbolops_vptr->struct_at(_self, (e - 1))->name, name) == 0)))         {
             return (e - 1);
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2442 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2446 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     int i;
     cap = 16;
-    while (cap < (_self->nstructs * 2)) {
+    while (cap < (_self->nstructs * 2))     {
         cap = (cap * 2);
     }
     free(_self->sindex);
     _self->sindex = (int *)(calloc((size_t)(cap), sizeof(int)));
-    if ((!_self->sindex)) {
+    if ((!_self->sindex))     {
         _self->sindexcap = 0;
         return (-1);
     }
     _self->sindexcap = cap;
-    for (i = 0; i < _self->nstructs; i++) {
+    for (i = 0; i < _self->nstructs; i++)     {
         _self->__frontend_sym_symbolops_vptr->sindex_put(_self, i);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2459 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put(void *self, int si) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2463 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put(void *self, int si) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     unsigned mask;
     unsigned h;
     unsigned k;
     const char * n;
-    if ((((!_self->sindex) || (si < 0)) || (si >= _self->nstructs))) {
+    if ((((!_self->sindex) || (si < 0)) || (si >= _self->nstructs)))     {
         return;
     }
     n = _self->__frontend_sym_symbolops_vptr->struct_at(_self, si)->name;
-    if ((!n)) {
+    if ((!n))     {
         return;
     }
     mask = ((unsigned)(_self->sindexcap) - 1);
-    h = (type_index_hash(n) & mask);
-    for (k = 0; k < (unsigned)(_self->sindexcap); k++) {
-        if (_self->sindex[((h + k) & mask)] == 0) {
+    h = (ct_type_index_hash(n) & mask);
+    for (k = 0; k < (unsigned)(_self->sindexcap); k++)     {
+        if (_self->sindex[((h + k) & mask)] == 0)         {
             _self->sindex[((h + k) & mask)] = (si + 1);
             return;
         }
     }
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2466 */
-static void frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2470 */
+static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     free(_self->sindex);
     _self->sindex = 0;
     _self->sindexcap = 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2505 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2509 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     struct frontend_sym_StructDef * r;
-    if ((!name[0])) {
+    if ((!name[0]))     {
         return (-1);
     }
     i = _self->__frontend_sym_symbolops_vptr->find_struct(_self, name);
-    if (i >= 0) {
+    if (i >= 0)     {
         return i;
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_struct_capacity(_self, (_self->nstructs + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_struct_capacity(_self, (_self->nstructs + 1)) != 0)     {
         return (-1);
     }
     r = _self->__frontend_sym_symbolops_vptr->struct_at(_self, _self->nstructs);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    r->name = runtime_text_ct_intern(name);
-    if ((!r->name)) {
+    r->name = ct_runtime_text_ct_intern(name);
+    if ((!r->name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->nuse = 0;
@@ -3332,37 +3320,37 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, co
     r->declared_here = 0;
     r->owner = (-1);
     _self->nstructs++;
-    if (_self->sindex) {
-        if ((_self->nstructs * 2) >= _self->sindexcap) {
-            if (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0) {
+    if (_self->sindex)     {
+        if ((_self->nstructs * 2) >= _self->sindexcap)         {
+            if (_self->__frontend_sym_symbolops_vptr->sindex_build(_self) != 0)             {
                 _self->__frontend_sym_symbolops_vptr->sindex_drop(_self);
             }
         }
-        else {
+        else         {
             _self->__frontend_sym_symbolops_vptr->sindex_put(_self, (_self->nstructs - 1));
         }
     }
     return (_self->nstructs - 1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2521 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2525 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     struct frontend_sym_StructDef * r;
     i = _self->__frontend_sym_symbolops_vptr->find_struct(_self, name);
-    if (i >= 0) {
+    if (i >= 0)     {
         return i;
     }
-    if (_self->nstruct_inst >= CAP_LIMIT) {
+    if (_self->nstruct_inst >= CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     i = _self->__frontend_sym_symbolops_vptr->add_struct(_self, name);
-    if (i < 0) {
+    if (i < 0)     {
         return (-1);
     }
     r = _self->__frontend_sym_symbolops_vptr->struct_at(_self, i);
-    if ((!r)) {
+    if ((!r))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     r->is_inst = 1;
@@ -3370,40 +3358,40 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst(void *sel
     return i;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2533 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2537 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->ntraits; i++) {
-        if (strcmp(_self->traits[i].name, name) == 0) {
+    for (i = 0; i < _self->ntraits; i++)     {
+        if (strcmp(_self->traits[i].name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2556 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2560 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_Trait * grown;
     (void)(_self);
-    if (need <= _self->traitscap) {
+    if (need <= _self->traitscap)     {
         return 0;
     }
     cap = ((_self->traitscap > 0) ? _self->traitscap : MAX_TRAITS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_Trait *)(realloc(_self->traits, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->traitscap), 0, ((size_t)((cap - _self->traitscap)) * sizeof((*grown))));
@@ -3412,30 +3400,30 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capaci
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2583 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(void *self, int ti, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2587 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(void *self, int ti, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_MethodSig * grown;
     (void)(_self);
-    if (((ti < 0) || (ti >= _self->ntraits))) {
+    if (((ti < 0) || (ti >= _self->ntraits)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "trait table out of range");
     }
-    if (need <= _self->traits[ti].mcap) {
+    if (need <= _self->traits[ti].mcap)     {
         return 0;
     }
     cap = ((_self->traits[ti].mcap > 0) ? _self->traits[ti].mcap : MAX_METHODS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_MethodSig *)(realloc(_self->traits[ti].m, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->traits[ti].mcap), 0, ((size_t)((cap - _self->traits[ti].mcap)) * sizeof((*grown))));
@@ -3444,60 +3432,60 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(voi
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2607 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2611 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     struct frontend_sym_MethParam p;
     struct frontend_sym_MethParamSet * set;
-    if (((ti < 0) || (ti >= _self->ntraits))) {
+    if (((ti < 0) || (ti >= _self->ntraits)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "trait table out of range");
     }
-    if (((mi < 0) || (mi > _self->traits[ti].nm))) {
+    if (((mi < 0) || (mi > _self->traits[ti].nm)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "method table out of range");
     }
-    if (need <= 0) {
+    if (need <= 0)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     set = _self->traits[ti].m[mi].pset;
-    if ((!set)) {
+    if ((!set))     {
         set = (struct frontend_sym_MethParamSet *)(calloc(1, sizeof(struct frontend_sym_MethParamSet)));
-        if ((!set)) {
+        if ((!set))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         _self->traits[ti].m[mi].pset = set;
     }
-    while (Vec_frontend__sym__MethParam_len(&set->rows) < need) {
+    while (ct_Vec_frontend__sym__MethParam_len(&set->rows) < need)     {
         memset((&p), 0, sizeof(p));
-        if (Vec_frontend__sym__MethParam_push(&set->rows, p) == 0) {
+        if (ct_Vec_frontend__sym__MethParam_push(&set->rows, p) == 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2626 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2630 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     struct frontend_sym_MethAnn * grown;
-    if (need <= _self->methcap) {
+    if (need <= _self->methcap)     {
         return 0;
     }
     cap = ((_self->methcap > 0) ? _self->methcap : MAX_METH_ANN);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     grown = (struct frontend_sym_MethAnn *)(realloc(_self->meth, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((grown + _self->methcap), 0, ((size_t)((cap - _self->methcap)) * sizeof((*grown))));
@@ -3506,29 +3494,29 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity(
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2644 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_capacity(void *self, int mi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2648 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_capacity(void *self, int mi, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int cap;
     char * anns;
-    if (((mi < 0) || (mi >= _self->nmeth))) {
+    if (((mi < 0) || (mi >= _self->nmeth)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "annotation table out of range");
     }
-    if (need <= _self->meth[mi].pcap) {
+    if (need <= _self->meth[mi].pcap)     {
         return 0;
     }
     cap = ((_self->meth[mi].pcap > 0) ? _self->meth[mi].pcap : MAX_PARAMS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     anns = (char *)(realloc(_self->meth[mi].pann, (size_t)(cap)));
-    if ((!anns)) {
+    if ((!anns))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     memset((anns + _self->meth[mi].pcap), 0, (size_t)((cap - _self->meth[mi].pcap)));
@@ -3537,28 +3525,28 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_cap
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2668 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2672 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
     i = _self->__frontend_sym_symbolops_vptr->find_trait(_self, name);
-    if (i >= 0) {
+    if (i >= 0)     {
         return i;
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_trait_table_capacity(_self, (_self->ntraits + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_trait_table_capacity(_self, (_self->ntraits + 1)) != 0)     {
         return (-1);
     }
-    _self->traits[_self->ntraits].name = runtime_text_ct_intern(name);
-    if ((!_self->traits[_self->ntraits].name)) {
+    _self->traits[_self->ntraits].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->traits[_self->ntraits].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->traits[_self->ntraits].path = runtime_text_ct_intern("");
-    if ((!_self->traits[_self->ntraits].path)) {
+    _self->traits[_self->ntraits].path = ct_runtime_text_ct_intern("");
+    if ((!_self->traits[_self->ntraits].path))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->traits[_self->ntraits].ns = runtime_text_ct_intern("");
-    if ((!_self->traits[_self->ntraits].ns)) {
+    _self->traits[_self->ntraits].ns = ct_runtime_text_ct_intern("");
+    if ((!_self->traits[_self->ntraits].ns))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->traits[_self->ntraits].nm = 0;
@@ -3568,8 +3556,8 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait(void *self, con
     return (_self->ntraits - 1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2820 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2824 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * enc;
     int ti;
@@ -3580,134 +3568,134 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, co
     int pi;
     int pk;
     ti = _self->__frontend_sym_symbolops_vptr->find_trait(_self, tname);
-    if (ti < 0) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("unknown trait '%s'", tname));
+    if (ti < 0)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("unknown trait '%s'", tname));
     }
-    if (_self->traits[ti].ntparams == 0) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("trait '%s' is not generic", tname));
+    if (_self->traits[ti].ntparams == 0)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("trait '%s' is not generic", tname));
     }
-    if (_self->traits[ti].ntparams != nargs) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("generic trait '%s' takes %d type arguments, %d given", tname, _self->traits[ti].ntparams, nargs));
+    if (_self->traits[ti].ntparams != nargs)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("generic trait '%s' takes %d type arguments, %d given", tname, _self->traits[ti].ntparams, nargs));
     }
-    if ((((owner >= 0) && (_self->traits[ti].owner >= 0)) && (_self->traits[ti].owner != owner))) {
+    if ((((owner >= 0) && (_self->traits[ti].owner >= 0)) && (_self->traits[ti].owner != owner)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "a generic trait instance must be created in its owner unit");
     }
-    enc = frontend_sym_ct_inst_encode_text(tname, nargs, args);
-    if ((!enc)) {
+    enc = ct_frontend_sym_ct_inst_encode_text(tname, nargs, args);
+    if ((!enc))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     ni = _self->__frontend_sym_symbolops_vptr->find_trait(_self, enc);
-    if (ni >= 0) {
-        if (_self->traits[ni].tmpl < 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
+    if (ni >= 0)     {
+        if (_self->traits[ni].tmpl < 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
         }
         return ni;
     }
-{
+    {
         const char * gname;
-        gname = runtime_text_ct_internf("%s_vtbl", enc);
-        if ((!gname)) {
+        gname = ct_runtime_text_ct_internf("%s_vtbl", enc);
+        if ((!gname))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
-        if (_self->__frontend_sym_symbolops_vptr->find_struct(_self, gname) >= 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
+        if (_self->__frontend_sym_symbolops_vptr->find_struct(_self, gname) >= 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
         }
-        gname = runtime_text_ct_internf("%s_iface", enc);
-        if ((!gname)) {
+        gname = ct_runtime_text_ct_internf("%s_iface", enc);
+        if ((!gname))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
-        if (_self->__frontend_sym_symbolops_vptr->find_struct(_self, gname) >= 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
+        if (_self->__frontend_sym_symbolops_vptr->find_struct(_self, gname) >= 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("trait instance name '%s' collides with a declared type", enc));
         }
     }
     ni = _self->__frontend_sym_symbolops_vptr->add_trait(_self, enc);
-    if (ni < 0) {
+    if (ni < 0)     {
         return (-1);
     }
     _self->traits[ni].tmpl = ti;
     _self->traits[ni].ntparams = 0;
     _self->traits[ni].nargs = nargs;
-    _self->traits[ni].carg = frontend_sym_ct_rows_reserve(_self->traits[ni].carg, _self->traits[ni].cacap, nargs, (&_self->traits[ni].cacap));
-    if ((((nargs > 0) && (!_self->traits[ni].carg)) || (_self->traits[ni].cacap < nargs))) {
+    _self->traits[ni].carg = ct_frontend_sym_ct_rows_reserve(_self->traits[ni].carg, _self->traits[ni].cacap, nargs, (&_self->traits[ni].cacap));
+    if ((((nargs > 0) && (!_self->traits[ni].carg)) || (_self->traits[ni].cacap < nargs)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    for (pi = 0; pi < nargs; pi++) {
-        if (frontend_sym_ct_row_set(_self->traits[ni].carg, pi, ((args && args[pi]) ? args[pi] : "")) != 0) {
+    for (pi = 0; pi < nargs; pi++)     {
+        if (ct_frontend_sym_ct_row_set(_self->traits[ni].carg, pi, ((args && args[pi]) ? args[pi] : "")) != 0)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_trait_capacity(_self, ni, _self->traits[ti].nm) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_trait_capacity(_self, ni, _self->traits[ti].nm) != 0)     {
         return (-1);
     }
     _self->traits[ni].nm = _self->traits[ti].nm;
-    for (mi = 0; mi < _self->traits[ti].nm; mi++) {
+    for (mi = 0; mi < _self->traits[ti].nm; mi++)     {
         struct frontend_sym_MethParamSet * keep;
         keep = _self->traits[ni].m[mi].pset;
-        if (keep) {
-            Vec_frontend__sym__MethParam_clear(&keep->rows);
+        if (keep)         {
+            ct_Vec_frontend__sym__MethParam_clear(&keep->rows);
         }
         _self->traits[ni].m[mi] = _self->traits[ti].m[mi];
         _self->traits[ni].m[mi].pset = keep;
-        if (_self->traits[ti].m[mi].nparams > 0) {
+        if (_self->traits[ti].m[mi].nparams > 0)         {
             int np = _self->traits[ti].m[mi].nparams;
-            if (_self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self, ni, mi, np) != 0) {
+            if (_self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self, ni, mi, np) != 0)             {
                 return (-1);
             }
-            for (pk = 0; pk < np; pk++) {
-                const char * pt = frontend_sym_MethodSig_type_at(&_self->traits[ti].m[mi], pk);
-                int ann = frontend_sym_MethodSig_ann_at(&_self->traits[ti].m[mi], pk);
-                frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, pt, ann);
+            for (pk = 0; pk < np; pk++)             {
+                const char * pt = ct_frontend_sym_MethodSig_type_at(&_self->traits[ti].m[mi], pk);
+                int ann = ct_frontend_sym_MethodSig_ann_at(&_self->traits[ti].m[mi], pk);
+                ct_frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, pt, ann);
             }
         }
-        for (pi = 0; pi < nargs; pi++) {
+        for (pi = 0; pi < nargs; pi++)         {
             const char * sub = ((cargs && cargs[pi]) ? cargs[pi] : "");
-            const char * nret = frontend_sym_ct_generic_subst_text(_self->traits[ni].m[mi].ret, _self->traits[ti].tparam[pi], sub);
-            if ((!nret)) {
+            const char * nret = ct_frontend_sym_ct_generic_subst_text(_self->traits[ni].m[mi].ret, _self->traits[ti].tparam[pi], sub);
+            if ((!nret))             {
                 return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
             }
             _self->traits[ni].m[mi].ret = nret;
-            for (pk = 0; pk < _self->traits[ni].m[mi].nparams; pk++) {
-                const char * pt = frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], pk);
-                int ann = frontend_sym_MethodSig_ann_at(&_self->traits[ni].m[mi], pk);
-                const char * ntype = frontend_sym_ct_generic_subst_text(pt, _self->traits[ti].tparam[pi], sub);
-                if ((!ntype)) {
+            for (pk = 0; pk < _self->traits[ni].m[mi].nparams; pk++)             {
+                const char * pt = ct_frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], pk);
+                int ann = ct_frontend_sym_MethodSig_ann_at(&_self->traits[ni].m[mi], pk);
+                const char * ntype = ct_frontend_sym_ct_generic_subst_text(pt, _self->traits[ti].tparam[pi], sub);
+                if ((!ntype))                 {
                     return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
                 }
-                frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, ntype, ann);
+                ct_frontend_sym_MethodSig_set_param(&_self->traits[ni].m[mi], pk, ntype, ann);
             }
         }
     }
-    for (mi = 0; mi < _self->traits[ni].nm; mi++) {
-        for (mj = 0; mj < mi; mj++) {
+    for (mi = 0; mi < _self->traits[ni].nm; mi++)     {
+        for (mj = 0; mj < mi; mj++)         {
             int same = 1;
-            if (strcmp(_self->traits[ni].m[mi].name, _self->traits[ni].m[mj].name) != 0) {
+            if (strcmp(_self->traits[ni].m[mi].name, _self->traits[ni].m[mj].name) != 0)             {
                 continue;
             }
-            if (_self->traits[ni].m[mi].nparams != _self->traits[ni].m[mj].nparams) {
+            if (_self->traits[ni].m[mi].nparams != _self->traits[ni].m[mj].nparams)             {
                 continue;
             }
-            for (mk = 0; mk < _self->traits[ni].m[mi].nparams; mk++) {
+            for (mk = 0; mk < _self->traits[ni].m[mi].nparams; mk++)             {
                 const char * a;
                 const char * b;
-                if (((!_self->traits[ni].m[mi].pset) || (!_self->traits[ni].m[mj].pset))) {
+                if (((!_self->traits[ni].m[mi].pset) || (!_self->traits[ni].m[mj].pset)))                 {
                     same = 0;
                     break;
                 }
-                a = frontend_sym_type_key_text_low(frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], mk));
-                b = frontend_sym_type_key_text_low(frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mj], mk));
-                if (((!a) || (!b))) {
+                a = ct_frontend_sym_type_key_text_low(ct_frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mi], mk));
+                b = ct_frontend_sym_type_key_text_low(ct_frontend_sym_MethodSig_type_at(&_self->traits[ni].m[mj], mk));
+                if (((!a) || (!b)))                 {
                     same = 0;
                     break;
                 }
-                if (strcmp(a, b) != 0) {
+                if (strcmp(a, b) != 0)                 {
                     same = 0;
                     break;
                 }
             }
-            if ((!same)) {
+            if ((!same))             {
                 continue;
             }
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("trait '%s' declares duplicate method '%s' with the same parameter types", _self->traits[ni].name, _self->traits[ni].m[mi].name));
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("trait '%s' declares duplicate method '%s' with the same parameter types", _self->traits[ni].name, _self->traits[ni].m[mi].name));
         }
     }
     _self->traits[ni].is_pub = _self->traits[ti].is_pub;
@@ -3716,14 +3704,14 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, co
     _self->traits[ni].path = _self->traits[ti].path;
     _self->traits[ni].ns = _self->traits[ti].ns;
     _self->traits[ni].owner = owner;
-    if (_self->__frontend_sym_symbolops_vptr->add_type(_self, enc, 3) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->add_type(_self, enc, 3) != 0)     {
         return (-1);
     }
     return ni;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2856 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void *self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2860 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void *self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * tname;
     const char * enc;
@@ -3731,42 +3719,42 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void *s
     size_t nl;
     int ni;
     lt = strchr(use, '<');
-    if ((!lt)) {
-        if (snprintf(out, (size_t)(cap), "%s", use) >= cap) {
+    if ((!lt))     {
+        if (snprintf(out, (size_t)(cap), "%s", use) >= cap)         {
             return (-1);
         }
         return 0;
     }
     nl = (size_t)((lt - use));
-    if (nl == 0) {
+    if (nl == 0)     {
         return (-1);
     }
-    tname = runtime_text_ct_intern_len(use, (int)(nl));
-    if ((!tname)) {
+    tname = ct_runtime_text_ct_intern_len(use, (int)(nl));
+    if ((!tname))     {
         return (-1);
     }
-    if (nargs < 1) {
+    if (nargs < 1)     {
         return (-1);
     }
-    enc = frontend_sym_ct_inst_encode_text(tname, nargs, args);
-    if ((!enc)) {
+    enc = ct_frontend_sym_ct_inst_encode_text(tname, nargs, args);
+    if ((!enc))     {
         return (-1);
     }
     ni = _self->__frontend_sym_symbolops_vptr->find_trait(_self, enc);
-    if (((ni < 0) && (owner >= 0))) {
+    if (((ni < 0) && (owner >= 0)))     {
         ni = _self->__frontend_sym_symbolops_vptr->trait_inst(_self, tname, nargs, args, cargs, owner);
     }
-    if (ni < 0) {
+    if (ni < 0)     {
         return (-1);
     }
-    if (snprintf(out, (size_t)(cap), "%s", _self->traits[ni].name) >= cap) {
+    if (snprintf(out, (size_t)(cap), "%s", _self->traits[ni].name) >= cap)     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2883 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2887 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * key;
     int s;
@@ -3774,23 +3762,23 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, 
     int mi;
     int w;
     (void)(_self);
-    key = sym_adt_recv_key(_self, stype);
-    if ((!key)) {
+    key = ct_sym_adt_recv_key(_self, stype);
+    if ((!key))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     s = _self->__frontend_sym_symbolops_vptr->find_struct(_self, key);
-    if (s < 0) {
+    if (s < 0)     {
         return (-1);
     }
-    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++) {
+    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++)     {
         int t = _self->__frontend_sym_symbolops_vptr->find_trait(_self, _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->use[ti]);
-        if (t < 0) {
+        if (t < 0)         {
             continue;
         }
-        for (mi = 0; mi < _self->traits[t].nm; mi++) {
-            if (strcmp(_self->traits[t].m[mi].name, method) == 0) {
+        for (mi = 0; mi < _self->traits[t].nm; mi++)         {
+            if (strcmp(_self->traits[t].m[mi].name, method) == 0)             {
                 w = snprintf(tout, (size_t)(tcap), "%s", _self->traits[t].name);
-                if (((w < 0) || (w >= tcap))) {
+                if (((w < 0) || (w >= tcap)))                 {
                     return (-1);
                 }
                 return 0;
@@ -3800,29 +3788,29 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, 
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2909 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text(void *self, const char * stype, const char * method) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2913 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text(void *self, const char * stype, const char * method) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * key;
     int s;
     int ti;
     int mi;
     (void)(_self);
-    key = sym_adt_recv_key(_self, stype);
-    if ((!key)) {
+    key = ct_sym_adt_recv_key(_self, stype);
+    if ((!key))     {
         return (const char *)(0);
     }
     s = _self->__frontend_sym_symbolops_vptr->find_struct(_self, key);
-    if (s < 0) {
+    if (s < 0)     {
         return (const char *)(0);
     }
-    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++) {
+    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++)     {
         int t = _self->__frontend_sym_symbolops_vptr->find_trait(_self, _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->use[ti]);
-        if (t < 0) {
+        if (t < 0)         {
             continue;
         }
-        for (mi = 0; mi < _self->traits[t].nm; mi++) {
-            if (strcmp(_self->traits[t].m[mi].name, method) == 0) {
+        for (mi = 0; mi < _self->traits[t].nm; mi++)         {
+            if (strcmp(_self->traits[t].m[mi].name, method) == 0)             {
                 return _self->traits[t].name;
             }
         }
@@ -3830,32 +3818,32 @@ static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_tex
     return (const char *)(0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2931 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2935 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * key;
     int s;
     int ti;
     int mi;
     (void)(_self);
-    key = sym_adt_recv_key(_self, stype);
-    if ((!key)) {
+    key = ct_sym_adt_recv_key(_self, stype);
+    if ((!key))     {
         return (const char *)(0);
     }
     s = _self->__frontend_sym_symbolops_vptr->find_struct(_self, key);
-    if (s < 0) {
+    if (s < 0)     {
         return (const char *)(0);
     }
-    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++) {
+    for (ti = 0; ti < _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->nuse; ti++)     {
         int t = _self->__frontend_sym_symbolops_vptr->find_trait(_self, _self->__frontend_sym_symbolops_vptr->struct_at(_self, s)->use[ti]);
-        if (t < 0) {
+        if (t < 0)         {
             continue;
         }
-        if (strcmp(_self->traits[t].name, first) == 0) {
+        if (strcmp(_self->traits[t].name, first) == 0)         {
             continue;
         }
-        for (mi = 0; mi < _self->traits[t].nm; mi++) {
-            if (strcmp(_self->traits[t].m[mi].name, method) == 0) {
+        for (mi = 0; mi < _self->traits[t].nm; mi++)         {
+            if (strcmp(_self->traits[t].m[mi].name, method) == 0)             {
                 return _self->traits[t].name;
             }
         }
@@ -3863,117 +3851,117 @@ static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb
     return (const char *)(0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2945 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2949 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     const char * o;
     int w;
     o = _self->__frontend_sym_symbolops_vptr->method_trait_amb_text(_self, stype, method, first);
-    if ((!o)) {
+    if ((!o))     {
         return (-1);
     }
     w = snprintf(other, (size_t)(ocap), "%s", o);
-    if (((w < 0) || (w >= ocap))) {
+    if (((w < 0) || (w >= ocap)))     {
         return (-1);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2954 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2958 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int w;
     (void)(_self);
     w = snprintf(out, (size_t)(cap), "%s%s", _self->ns, name);
-    if (((w < 0) || (w >= cap))) {
+    if (((w < 0) || (w >= cap)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "name is too long");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2964 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2968 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if ((!name)) {
+    if ((!name))     {
         name = "";
     }
-    if (((!_self->ns) || (!_self->ns[0]))) {
-        return runtime_text_ct_intern(name);
+    if (((!_self->ns) || (!_self->ns[0])))     {
+        return ct_runtime_text_ct_intern(name);
     }
-    return runtime_text_ct_intern_join(_self->ns, name);
+    return ct_runtime_text_ct_intern_join(_self->ns, name);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2975 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2979 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (sym_rows_ensure((void * *)((&_self->aliases)), (&_self->aliascap), need, (int)(sizeof((*_self->aliases))), MAX_IMPORT_ALIASES) != 0) {
+    if (ct_sym_rows_ensure((void * *)((&_self->aliases)), (&_self->aliascap), need, (int)(sizeof((*_self->aliases))), MAX_IMPORT_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2996 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias(void *self, const char * name, const char * full) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3000 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias(void *self, const char * name, const char * full) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->nalias; i++) {
-        if (strcmp(_self->aliases[i].name, name) != 0) {
+    for (i = 0; i < _self->nalias; i++)     {
+        if (strcmp(_self->aliases[i].name, name) != 0)         {
             continue;
         }
-        if (strcmp(_self->aliases[i].full, full) == 0) {
+        if (strcmp(_self->aliases[i].full, full) == 0)         {
             return 0;
         }
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "one alias names two imports");
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_alias_capacity(_self, (_self->nalias + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_alias_capacity(_self, (_self->nalias + 1)) != 0)     {
         return (-1);
     }
-    _self->aliases[_self->nalias].name = runtime_text_ct_intern(name);
-    if ((!_self->aliases[_self->nalias].name)) {
+    _self->aliases[_self->nalias].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->aliases[_self->nalias].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->aliases[_self->nalias].full = runtime_text_ct_intern(full);
-    if ((!_self->aliases[_self->nalias].full)) {
+    _self->aliases[_self->nalias].full = ct_runtime_text_ct_intern(full);
+    if ((!_self->aliases[_self->nalias].full))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->nalias++;
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3007 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity(void *self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3011 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (sym_rows_ensure((void * *)((&_self->bares)), (&_self->tbcap), need, (int)(sizeof((*_self->bares))), MAX_EXPORTED_TYPES) != 0) {
+    if (ct_sym_rows_ensure((void * *)((&_self->bares)), (&_self->tbcap), need, (int)(sizeof((*_self->bares))), MAX_EXPORTED_TYPES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3030 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type(void *self, const char * name, const char * full) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3034 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type(void *self, const char * name, const char * full) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->ntb; i++) {
-        if (strcmp(_self->bares[i].name, name) != 0) {
+    for (i = 0; i < _self->ntb; i++)     {
+        if (strcmp(_self->bares[i].name, name) != 0)         {
             continue;
         }
-        if (strcmp(_self->bares[i].full, full) == 0) {
+        if (strcmp(_self->bares[i].full, full) == 0)         {
             return 0;
         }
         _self->bares[i].ambiguous = 1;
         return 0;
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_bare_capacity(_self, (_self->ntb + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_bare_capacity(_self, (_self->ntb + 1)) != 0)     {
         return (-1);
     }
-    _self->bares[_self->ntb].name = runtime_text_ct_intern(name);
-    if ((!_self->bares[_self->ntb].name)) {
+    _self->bares[_self->ntb].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->bares[_self->ntb].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->bares[_self->ntb].full = runtime_text_ct_intern(full);
-    if ((!_self->bares[_self->ntb].full)) {
+    _self->bares[_self->ntb].full = ct_runtime_text_ct_intern(full);
+    if ((!_self->bares[_self->ntb].full))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->bares[_self->ntb].ambiguous = 0;
@@ -3981,312 +3969,312 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3071 */
-static int frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type(void *self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3075 */
+static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int w;
     int i;
     (void)(_self);
-    for (i = 0; i < _self->nalias; i++) {
-        if (strcmp(_self->aliases[i].name, name) != 0) {
+    for (i = 0; i < _self->nalias; i++)     {
+        if (strcmp(_self->aliases[i].name, name) != 0)         {
             continue;
         }
         w = snprintf(out, (size_t)(cap), "%s", _self->aliases[i].full);
-        if (((w < 0) || (w >= cap))) {
+        if (((w < 0) || (w >= cap)))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "name is too long");
         }
         return 0;
     }
-    if ((_self->ns && _self->ns[0])) {
-        const char * qn = runtime_text_ct_intern_join(_self->ns, name);
-        if ((!qn)) {
+    if ((_self->ns && _self->ns[0]))     {
+        const char * qn = ct_runtime_text_ct_intern_join(_self->ns, name);
+        if ((!qn))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
-        if ((((_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0) || (_self->__frontend_sym_symbolops_vptr->find_trait(_self, qn) >= 0)) || (_self->__frontend_sym_symbolops_vptr->find_struct(_self, qn) >= 0))) {
+        if ((((_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0) || (_self->__frontend_sym_symbolops_vptr->find_trait(_self, qn) >= 0)) || (_self->__frontend_sym_symbolops_vptr->find_struct(_self, qn) >= 0)))         {
             w = snprintf(out, (size_t)(cap), "%s", qn);
-            if (((w < 0) || (w >= cap))) {
+            if (((w < 0) || (w >= cap)))             {
                 return _self->__frontend_sym_symbolops_vptr->fail(_self, "name is too long");
             }
             return 0;
         }
     }
-    for (i = 0; i < _self->ntb; i++) {
-        if (strcmp(_self->bares[i].name, name) != 0) {
+    for (i = 0; i < _self->ntb; i++)     {
+        if (strcmp(_self->bares[i].name, name) != 0)         {
             continue;
         }
-        if (_self->bares[i].ambiguous) {
+        if (_self->bares[i].ambiguous)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "that type is exported by more than one namespace; import it as an alias");
         }
         w = snprintf(out, (size_t)(cap), "%s", _self->bares[i].full);
-        if (((w < 0) || (w >= cap))) {
+        if (((w < 0) || (w >= cap)))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "name is too long");
         }
         return 0;
     }
     w = snprintf(out, (size_t)(cap), "%s", name);
-    if (((w < 0) || (w >= cap))) {
+    if (((w < 0) || (w >= cap)))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "name is too long");
     }
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3096 */
-static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type_text(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3100 */
+static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     (void)(_self);
-    if ((!name)) {
+    if ((!name))     {
         name = "";
     }
-    for (i = 0; i < _self->nalias; i++) {
-        if (strcmp(_self->aliases[i].name, name) == 0) {
+    for (i = 0; i < _self->nalias; i++)     {
+        if (strcmp(_self->aliases[i].name, name) == 0)         {
             return _self->aliases[i].full;
         }
     }
-    if ((_self->ns && _self->ns[0])) {
-        const char * qn = runtime_text_ct_intern_join(_self->ns, name);
-        if ((!qn)) {
+    if ((_self->ns && _self->ns[0]))     {
+        const char * qn = ct_runtime_text_ct_intern_join(_self->ns, name);
+        if ((!qn))         {
             return (const char *)(0);
         }
-        if ((((_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0) || (_self->__frontend_sym_symbolops_vptr->find_trait(_self, qn) >= 0)) || (_self->__frontend_sym_symbolops_vptr->find_struct(_self, qn) >= 0))) {
+        if ((((_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0) || (_self->__frontend_sym_symbolops_vptr->find_trait(_self, qn) >= 0)) || (_self->__frontend_sym_symbolops_vptr->find_struct(_self, qn) >= 0)))         {
             return qn;
         }
     }
-    for (i = 0; i < _self->ntb; i++) {
-        if (strcmp(_self->bares[i].name, name) != 0) {
+    for (i = 0; i < _self->ntb; i++)     {
+        if (strcmp(_self->bares[i].name, name) != 0)         {
             continue;
         }
-        if (_self->bares[i].ambiguous) {
-            return runtime_text_ct_intern(name);
+        if (_self->bares[i].ambiguous)         {
+            return ct_runtime_text_ct_intern(name);
         }
         return _self->bares[i].full;
     }
-    return runtime_text_ct_intern(name);
+    return ct_runtime_text_ct_intern(name);
 }
 
-static const struct frontend_sym_SymbolOps_vtbl frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused)) = {
-    .grow = frontend_sym_Symbols_frontend_sym_SymbolOps_grow,
-    .fail = frontend_sym_Symbols_frontend_sym_SymbolOps_fail,
-    .last_error = frontend_sym_Symbols_frontend_sym_SymbolOps_last_error,
-    .ensure_fn_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity,
-    .fn_at = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_at,
-    .fn_ptype = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype,
-    .fn_pdim = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim,
-    .fn_pann = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann,
-    .fn_set_param = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param,
-    .fn_copy_row = frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row,
-    .ensure_fn_param_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capacity,
-    .ensure_var_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity,
-    .ensure_scope_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity,
-    .var_at = frontend_sym_Symbols_frontend_sym_SymbolOps_var_at,
-    .scope_at = frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at,
-    .ensure_type_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity,
-    .ensure_ginst_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity,
-    .ensure_closure_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity,
-    .ensure_type_alias_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity,
-    .ensure_global_type_alias_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity,
-    .reserved_name = frontend_sym_Symbols_frontend_sym_SymbolOps_reserved_name,
-    .unit_name = frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name,
-    .push_scope = frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope,
-    .pop_scope = frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope,
-    .closure_new = frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new,
-    .declare_var = frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var,
-    .declare_global = frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global,
-    .declare_const = frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const,
-    .is_const_name = frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name,
-    .var_cname = frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname,
-    .var_cname_text = frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text,
-    .var_ambiguous = frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous,
-    .find_qualified_global = frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global,
-    .find_var = frontend_sym_Symbols_frontend_sym_SymbolOps_find_var,
-    .var_type = frontend_sym_Symbols_frontend_sym_SymbolOps_var_type,
-    .var_type_text = frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text,
-    .find_func = frontend_sym_Symbols_frontend_sym_SymbolOps_find_func,
-    .add_meth_ann = frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann,
-    .meth_variadic = frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic,
-    .find_meth_ann = frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann,
-    .resolve_func = frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func,
-    .find_type = frontend_sym_Symbols_frontend_sym_SymbolOps_find_type,
-    .tindex_build = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build,
-    .tindex_put = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put,
-    .tindex_drop = frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop,
-    .cname_src = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src,
-    .ensure_cname_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity,
-    .cname_index_put = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put,
-    .cname_reindex = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex,
-    .cname_claim = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim,
-    .cname_reset = frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset,
-    .add_type = frontend_sym_Symbols_frontend_sym_SymbolOps_add_type,
-    .set_type_target = frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target,
-    .type_target_of = frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of,
-    .type_target_text = frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_text,
-    .ensure_struct_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity,
-    .struct_at = frontend_sym_Symbols_frontend_sym_SymbolOps_struct_at,
-    .struct_field_at = frontend_sym_Symbols_frontend_sym_SymbolOps_struct_field_at,
-    .ensure_struct_field_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity,
-    .ensure_tmpl_field_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity,
-    .find_struct = frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct,
-    .sindex_build = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build,
-    .sindex_put = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put,
-    .sindex_drop = frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop,
-    .add_struct = frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct,
-    .add_struct_inst = frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst,
-    .find_trait = frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait,
-    .ensure_trait_table_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capacity,
-    .ensure_trait_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity,
-    .ensure_meth_param_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity,
-    .ensure_meth_ann_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity,
-    .ensure_meth_ann_param_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_capacity,
-    .add_trait = frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait,
-    .trait_inst = frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst,
-    .impl_use_concrete = frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete,
-    .method_trait = frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait,
-    .method_trait_text = frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text,
-    .method_trait_amb_text = frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text,
-    .method_trait_amb = frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb,
-    .ns_decl_name = frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name,
-    .ns_decl_text = frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text,
-    .ensure_alias_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity,
-    .add_alias = frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias,
-    .ensure_bare_capacity = frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity,
-    .add_bare_type = frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type,
-    .resolve_type = frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type,
-    .resolve_type_text = frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type_text
+static const struct frontend_sym_SymbolOps_vtbl ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused)) = {
+    .grow = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_grow,
+    .fail = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fail,
+    .last_error = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_last_error,
+    .ensure_fn_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity,
+    .fn_at = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_at,
+    .fn_ptype = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype,
+    .fn_pdim = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim,
+    .fn_pann = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann,
+    .fn_set_param = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param,
+    .fn_copy_row = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row,
+    .ensure_fn_param_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capacity,
+    .ensure_var_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity,
+    .ensure_scope_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity,
+    .var_at = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_at,
+    .scope_at = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at,
+    .ensure_type_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity,
+    .ensure_ginst_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity,
+    .ensure_closure_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity,
+    .ensure_type_alias_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity,
+    .ensure_global_type_alias_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity,
+    .reserved_name = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_reserved_name,
+    .unit_name = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name,
+    .push_scope = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope,
+    .pop_scope = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope,
+    .closure_new = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new,
+    .declare_var = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var,
+    .declare_global = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global,
+    .declare_const = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const,
+    .is_const_name = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name,
+    .var_cname = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname,
+    .var_cname_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text,
+    .var_ambiguous = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous,
+    .find_qualified_global = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global,
+    .find_var = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_var,
+    .var_type = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type,
+    .var_type_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text,
+    .find_func = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_func,
+    .add_meth_ann = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann,
+    .meth_variadic = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic,
+    .find_meth_ann = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann,
+    .resolve_func = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func,
+    .find_type = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_type,
+    .tindex_build = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build,
+    .tindex_put = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put,
+    .tindex_drop = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop,
+    .cname_src = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src,
+    .ensure_cname_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity,
+    .cname_index_put = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put,
+    .cname_reindex = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex,
+    .cname_claim = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim,
+    .cname_reset = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset,
+    .add_type = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_type,
+    .set_type_target = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target,
+    .type_target_of = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of,
+    .type_target_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_text,
+    .ensure_struct_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity,
+    .struct_at = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_at,
+    .struct_field_at = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_field_at,
+    .ensure_struct_field_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity,
+    .ensure_tmpl_field_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity,
+    .find_struct = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct,
+    .sindex_build = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build,
+    .sindex_put = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put,
+    .sindex_drop = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop,
+    .add_struct = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct,
+    .add_struct_inst = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst,
+    .find_trait = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait,
+    .ensure_trait_table_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capacity,
+    .ensure_trait_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity,
+    .ensure_meth_param_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity,
+    .ensure_meth_ann_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity,
+    .ensure_meth_ann_param_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_capacity,
+    .add_trait = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait,
+    .trait_inst = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst,
+    .impl_use_concrete = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete,
+    .method_trait = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait,
+    .method_trait_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text,
+    .method_trait_amb_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text,
+    .method_trait_amb = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb,
+    .ns_decl_name = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name,
+    .ns_decl_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text,
+    .ensure_alias_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity,
+    .add_alias = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias,
+    .ensure_bare_capacity = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity,
+    .add_bare_type = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type,
+    .resolve_type = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type,
+    .resolve_type_text = ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type_text
 };
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3110 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias(void *self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3114 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
-    for (i = 0; i < _self->ntalias; i++) {
-        if (strcmp(_self->taliases[i].name, name) == 0) {
+    for (i = 0; i < _self->ntalias; i++)     {
+        if (strcmp(_self->taliases[i].name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3195 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias(void *self, const char * name, const char * path, int line, int is_pub, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3199 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias(void *self, const char * name, const char * path, int line, int is_pub, int owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
-    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
     }
-    if ((_self->ns && _self->ns[0])) {
-        const char * qn = runtime_text_ct_intern_join(_self->ns, name);
-        if ((!qn)) {
+    if ((_self->ns && _self->ns[0]))     {
+        const char * qn = ct_runtime_text_ct_intern_join(_self->ns, name);
+        if ((!qn))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
-        if (_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+        if (_self->__frontend_sym_symbolops_vptr->find_type(_self, qn) >= 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
         }
     }
     i = _self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name);
-    if (i >= 0) {
-        if (_self->taliases[i].owner == owner) {
-            if ((!_self->taliases[i].forward)) {
-                return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("duplicate type alias '%s' (first at %s:%d)", name, _self->taliases[i].path, _self->taliases[i].line));
+    if (i >= 0)     {
+        if (_self->taliases[i].owner == owner)         {
+            if ((!_self->taliases[i].forward))             {
+                return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("duplicate type alias '%s' (first at %s:%d)", name, _self->taliases[i].path, _self->taliases[i].line));
             }
             _self->taliases[i].line = line;
             _self->taliases[i].is_pub = is_pub;
-            _self->taliases[i].path = runtime_text_ct_intern(path);
-            if ((!_self->taliases[i].path)) {
+            _self->taliases[i].path = ct_runtime_text_ct_intern(path);
+            if ((!_self->taliases[i].path))             {
                 return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
             }
             _self->taliases[i].forward = 0;
             _self->taliases[i].resolving = 1;
-            if (_self->ntachain >= MAX_ALIAS_CHAIN) {
+            if (_self->ntachain >= MAX_ALIAS_CHAIN)             {
                 return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias expansion is too deep");
             }
-            _self->tachain[_self->ntachain] = runtime_text_ct_intern(name);
-            if ((!_self->tachain[_self->ntachain])) {
+            _self->tachain[_self->ntachain] = ct_runtime_text_ct_intern(name);
+            if ((!_self->tachain[_self->ntachain]))             {
                 return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
             }
             _self->ntachain++;
             return 0;
         }
         memset((&_self->taliases[i]), 0, sizeof(_self->taliases[i]));
-        _self->taliases[i].name = runtime_text_ct_intern(name);
-        if ((!_self->taliases[i].name)) {
+        _self->taliases[i].name = ct_runtime_text_ct_intern(name);
+        if ((!_self->taliases[i].name))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
-        _self->taliases[i].path = runtime_text_ct_intern(path);
-        if ((!_self->taliases[i].path)) {
+        _self->taliases[i].path = ct_runtime_text_ct_intern(path);
+        if ((!_self->taliases[i].path))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         _self->taliases[i].line = line;
         _self->taliases[i].is_pub = is_pub;
         _self->taliases[i].owner = owner;
         _self->taliases[i].resolving = 1;
-        if (_self->ntachain >= MAX_ALIAS_CHAIN) {
+        if (_self->ntachain >= MAX_ALIAS_CHAIN)         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias expansion is too deep");
         }
-        _self->tachain[_self->ntachain] = runtime_text_ct_intern(name);
-        if ((!_self->tachain[_self->ntachain])) {
+        _self->tachain[_self->ntachain] = ct_runtime_text_ct_intern(name);
+        if ((!_self->tachain[_self->ntachain]))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         _self->ntachain++;
         return 0;
     }
-    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
     }
-    for (i = 0; i < _self->nalias; i++) {
-        if (strcmp(_self->aliases[i].name, name) == 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+    for (i = 0; i < _self->nalias; i++)     {
+        if (strcmp(_self->aliases[i].name, name) == 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
         }
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0)     {
         return (-1);
     }
     i = _self->ntalias;
     _self->ntalias++;
     memset((&_self->taliases[i]), 0, sizeof(_self->taliases[i]));
-    _self->taliases[i].name = runtime_text_ct_intern(name);
-    if ((!_self->taliases[i].name)) {
+    _self->taliases[i].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->taliases[i].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->taliases[i].path = runtime_text_ct_intern(path);
-    if ((!_self->taliases[i].path)) {
+    _self->taliases[i].path = ct_runtime_text_ct_intern(path);
+    if ((!_self->taliases[i].path))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->taliases[i].line = line;
     _self->taliases[i].is_pub = is_pub;
     _self->taliases[i].owner = owner;
     _self->taliases[i].resolving = 1;
-    if (_self->ntachain >= MAX_ALIAS_CHAIN) {
+    if (_self->ntachain >= MAX_ALIAS_CHAIN)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias expansion is too deep");
     }
-    _self->tachain[_self->ntachain] = runtime_text_ct_intern(name);
-    if ((!_self->tachain[_self->ntachain])) {
+    _self->tachain[_self->ntachain] = ct_runtime_text_ct_intern(name);
+    if ((!_self->tachain[_self->ntachain]))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->ntachain++;
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3217 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias(void *self, const char * target) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3221 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias(void *self, const char * target) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     int g;
     const char * tgt;
-    if (_self->ntachain <= 0) {
+    if (_self->ntachain <= 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "internal: type alias declaration is not open");
     }
     i = _self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, _self->tachain[(_self->ntachain - 1)]);
-    if (i < 0) {
+    if (i < 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "internal: type alias declaration is not open");
     }
-    tgt = runtime_text_ct_intern(target);
-    if ((!tgt)) {
+    tgt = ct_runtime_text_ct_intern(target);
+    if ((!tgt))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->taliases[i].target = tgt;
     _self->taliases[i].forward = 0;
     _self->taliases[i].resolving = 0;
-    if (_self->__frontend_sym_symbolops_vptr->ensure_global_type_alias_capacity(_self, (_self->ngtalias + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_global_type_alias_capacity(_self, (_self->ngtalias + 1)) != 0)     {
         return (-1);
     }
     g = _self->ngtalias;
@@ -4298,36 +4286,36 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias(void
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3225 */
-static void frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias(void *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3229 */
+static void ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias(void *self) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    if (_self->ntachain > 0) {
+    if (_self->ntachain > 0)     {
         _self->ntachain--;
     }
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3248 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias(void *self, const char * name, const char * path, int line, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3252 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias(void *self, const char * name, const char * path, int line, int owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
-    if (_self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name) >= 0) {
+    if (_self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name) >= 0)     {
         return 0;
     }
-    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0) {
+    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0)     {
         return 0;
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0)     {
         return (-1);
     }
     i = _self->ntalias;
     _self->ntalias++;
     memset((&_self->taliases[i]), 0, sizeof(_self->taliases[i]));
-    _self->taliases[i].name = runtime_text_ct_intern(name);
-    if ((!_self->taliases[i].name)) {
+    _self->taliases[i].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->taliases[i].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->taliases[i].path = runtime_text_ct_intern(path);
-    if ((!_self->taliases[i].path)) {
+    _self->taliases[i].path = ct_runtime_text_ct_intern(path);
+    if ((!_self->taliases[i].path))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->taliases[i].line = line;
@@ -4336,43 +4324,43 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3282 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias(void *self, const char * name, const char * target, const char * path, int line, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3286 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias(void *self, const char * name, const char * target, const char * path, int line, int owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
-    for (i = 0; i < _self->ntalias; i++) {
-        if (strcmp(_self->taliases[i].name, name) != 0) {
+    for (i = 0; i < _self->ntalias; i++)     {
+        if (strcmp(_self->taliases[i].name, name) != 0)         {
             continue;
         }
-        if ((_self->taliases[i].target && (strcmp(_self->taliases[i].target, target) == 0))) {
+        if ((_self->taliases[i].target && (strcmp(_self->taliases[i].target, target) == 0)))         {
             return 0;
         }
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' is exported by both %s and %s", name, _self->taliases[i].path, path));
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' is exported by both %s and %s", name, _self->taliases[i].path, path));
     }
-    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+    if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0)     {
+        return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
     }
-    for (i = 0; i < _self->nalias; i++) {
-        if (strcmp(_self->aliases[i].name, name) == 0) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
+    for (i = 0; i < _self->nalias; i++)     {
+        if (strcmp(_self->aliases[i].name, name) == 0)         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
         }
     }
-    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0) {
+    if (_self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(_self, (_self->ntalias + 1)) != 0)     {
         return (-1);
     }
     i = _self->ntalias;
     _self->ntalias++;
     memset((&_self->taliases[i]), 0, sizeof(_self->taliases[i]));
-    _self->taliases[i].name = runtime_text_ct_intern(name);
-    if ((!_self->taliases[i].name)) {
+    _self->taliases[i].name = ct_runtime_text_ct_intern(name);
+    if ((!_self->taliases[i].name))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->taliases[i].target = runtime_text_ct_intern(target);
-    if ((!_self->taliases[i].target)) {
+    _self->taliases[i].target = ct_runtime_text_ct_intern(target);
+    if ((!_self->taliases[i].target))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    _self->taliases[i].path = runtime_text_ct_intern(path);
-    if ((!_self->taliases[i].path)) {
+    _self->taliases[i].path = ct_runtime_text_ct_intern(path);
+    if ((!_self->taliases[i].path))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->taliases[i].line = line;
@@ -4380,15 +4368,15 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3302 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias(void *self, const char * name, char * path, int cap, int * line) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3306 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias(void *self, const char * name, char * path, int cap, int * line) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
-    for (i = 0; i < _self->ngtalias; i++) {
-        if (strcmp(_self->gtaliases[i].name, name) != 0) {
+    for (i = 0; i < _self->ngtalias; i++)     {
+        if (strcmp(_self->gtaliases[i].name, name) != 0)         {
             continue;
         }
-        if ((!_self->gtaliases[i].is_pub)) {
+        if ((!_self->gtaliases[i].is_pub))         {
             continue;
         }
         snprintf(path, (size_t)(cap), "%s", _self->gtaliases[i].path);
@@ -4398,62 +4386,62 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3355 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text(void *self, const char * name, const char * * out) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3359 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text(void *self, const char * name, const char * * out) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     int k;
     const char * pooled;
     i = _self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name);
-    if (i < 0) {
-        pooled = runtime_text_ct_intern(name);
-        if ((!pooled)) {
+    if (i < 0)     {
+        pooled = ct_runtime_text_ct_intern(name);
+        if ((!pooled))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         (*out) = pooled;
         return 0;
     }
-    if (_self->taliases[i].forward) {
-        if ((!_self->alias_decl)) {
-            return _self->__frontend_sym_symbolops_vptr->fail(_self, runtime_text_ct_internf("type alias '%s' must be declared before it is used", name));
+    if (_self->taliases[i].forward)     {
+        if ((!_self->alias_decl))         {
+            return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' must be declared before it is used", name));
         }
-        pooled = runtime_text_ct_intern(name);
-        if ((!pooled)) {
+        pooled = ct_runtime_text_ct_intern(name);
+        if ((!pooled))         {
             return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
         }
         (*out) = pooled;
         return 0;
     }
-    for (k = 0; k < _self->ntachain; k++) {
+    for (k = 0; k < _self->ntachain; k++)     {
         const char * cyc;
-        if (strcmp(_self->tachain[k], name) != 0) {
+        if (strcmp(_self->tachain[k], name) != 0)         {
             continue;
         }
-        cyc = tool_sh_ct_scratch_fmt("type alias cycle: ");
-        if ((!cyc)) {
+        cyc = ct_tool_sh_ct_scratch_fmt("type alias cycle: ");
+        if ((!cyc))         {
             return (-1);
         }
-        for (; k < _self->ntachain; k++) {
-            cyc = tool_sh_ct_scratch_fmt("%s'%s' -> ", cyc, _self->tachain[k]);
-            if ((!cyc)) {
+        for (; k < _self->ntachain; k++)         {
+            cyc = ct_tool_sh_ct_scratch_fmt("%s'%s' -> ", cyc, _self->tachain[k]);
+            if ((!cyc))             {
                 return (-1);
             }
         }
-        cyc = tool_sh_ct_scratch_fmt("%s'%s'", cyc, name);
-        if ((!cyc)) {
+        cyc = ct_tool_sh_ct_scratch_fmt("%s'%s'", cyc, name);
+        if ((!cyc))         {
             return (-1);
         }
         return _self->__frontend_sym_symbolops_vptr->fail(_self, cyc);
     }
-    if (_self->ntachain >= MAX_ALIAS_CHAIN) {
+    if (_self->ntachain >= MAX_ALIAS_CHAIN)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias expansion is too deep");
     }
-    _self->tachain[_self->ntachain] = runtime_text_ct_intern(name);
-    if ((!_self->tachain[_self->ntachain])) {
+    _self->tachain[_self->ntachain] = ct_runtime_text_ct_intern(name);
+    if ((!_self->tachain[_self->ntachain]))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     _self->ntachain++;
-    if (((!_self->taliases[i].target) || (!_self->taliases[i].target[0]))) {
+    if (((!_self->taliases[i].target) || (!_self->taliases[i].target[0])))     {
         _self->ntachain--;
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias has no target");
     }
@@ -4462,110 +4450,110 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text
     return k;
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3412 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text(void *self, const char * text, const char * * out) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3416 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text(void *self, const char * text, const char * * out) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i = 0;
     int after_tag = 0;
     char * buf = 0;
     int cap = 0;
     const char * pooled;
-    if (tool_sh_ct_text_init((&buf), (&cap), 64) != 0) {
+    if (ct_tool_sh_ct_text_init((&buf), (&cap), 64) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    while (text[i]) {
+    while (text[i])     {
         unsigned char c = (unsigned char)(text[i]);
-        if ((isalpha(c) || (c == '_'))) {
+        if ((isalpha(c) || (c == '_')))         {
             int start = i;
             const char * tok;
             const char * rep;
-            while ((text[i] && (isalnum((unsigned char)(text[i])) || (text[i] == '_')))) {
+            while ((text[i] && (isalnum((unsigned char)(text[i])) || (text[i] == '_'))))             {
                 i++;
             }
-            tok = runtime_text_ct_intern_len((text + start), (i - start));
-            if ((!tok)) {
+            tok = ct_runtime_text_ct_intern_len((text + start), (i - start));
+            if ((!tok))             {
                 goto oom;
             }
-            if (after_tag) {
+            if (after_tag)             {
                 after_tag = 0;
-                if (tool_sh_ct_text_cat((&buf), (&cap), tok) != 0) {
+                if (ct_tool_sh_ct_text_cat((&buf), (&cap), tok) != 0)                 {
                     goto toolong;
                 }
             }
-            else {
-                if ((((strcmp(tok, "struct") == 0) || (strcmp(tok, "enum") == 0)) || (strcmp(tok, "union") == 0))) {
+            else             {
+                if ((((strcmp(tok, "struct") == 0) || (strcmp(tok, "enum") == 0)) || (strcmp(tok, "union") == 0)))                 {
                     after_tag = 1;
-                    if (tool_sh_ct_text_cat((&buf), (&cap), tok) != 0) {
+                    if (ct_tool_sh_ct_text_cat((&buf), (&cap), tok) != 0)                     {
                         goto toolong;
                     }
                 }
-                else {
-                    if (_self->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self, tok, (&rep)) != 0) {
-                        tool_sh_ct_text_free((&buf), (&cap));
+                else                 {
+                    if (_self->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self, tok, (&rep)) != 0)                     {
+                        ct_tool_sh_ct_text_free((&buf), (&cap));
                         return (-1);
                     }
-                    if (tool_sh_ct_text_cat((&buf), (&cap), rep) != 0) {
+                    if (ct_tool_sh_ct_text_cat((&buf), (&cap), rep) != 0)                     {
                         goto toolong;
                     }
                 }
             }
             continue;
         }
-{
+        {
             char one[2];
             one[0] = text[i];
             one[1] = 0;
-            if (tool_sh_ct_text_cat((&buf), (&cap), one) != 0) {
+            if (ct_tool_sh_ct_text_cat((&buf), (&cap), one) != 0)             {
                 goto toolong;
             }
             i++;
-            if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r'))) {
+            if (((((c != ' ') && (c != '\t')) && (c != '\n')) && (c != '\r')))             {
                 after_tag = 0;
             }
         }
     }
-    pooled = runtime_text_ct_intern(buf);
-    tool_sh_ct_text_free((&buf), (&cap));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern(buf);
+    ct_tool_sh_ct_text_free((&buf), (&cap));
+    if ((!pooled))     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
     (*out) = pooled;
     return 0;
     toolong:
         ;
-        tool_sh_ct_text_free((&buf), (&cap));
+        ct_tool_sh_ct_text_free((&buf), (&cap));
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "type alias is too long");
     oom:
         ;
-        tool_sh_ct_text_free((&buf), (&cap));
+        ct_tool_sh_ct_text_free((&buf), (&cap));
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3432 */
-static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases(void *self, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3436 */
+static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases(void *self, int owner) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
     int i;
     const char * out;
-    for (i = 0; i < _self->ngtalias; i++) {
-        if (_self->gtaliases[i].owner != owner) {
+    for (i = 0; i < _self->ngtalias; i++)     {
+        if (_self->gtaliases[i].owner != owner)         {
             continue;
         }
-        if ((!_self->gtaliases[i].target)) {
+        if ((!_self->gtaliases[i].target))         {
             continue;
         }
-        if (_self->__frontend_sym_typealiasops_vptr->expand_type_text_text(_self, _self->gtaliases[i].target, (&out)) != 0) {
+        if (_self->__frontend_sym_typealiasops_vptr->expand_type_text_text(_self, _self->gtaliases[i].target, (&out)) != 0)         {
             return (-1);
         }
         _self->gtaliases[i].target = out;
     }
-    for (i = 0; i < _self->ntalias; i++) {
-        if (_self->taliases[i].owner != owner) {
+    for (i = 0; i < _self->ntalias; i++)     {
+        if (_self->taliases[i].owner != owner)         {
             continue;
         }
-        if ((!_self->taliases[i].target)) {
+        if ((!_self->taliases[i].target))         {
             continue;
         }
-        if (_self->__frontend_sym_typealiasops_vptr->expand_type_text_text(_self, _self->taliases[i].target, (&out)) != 0) {
+        if (_self->__frontend_sym_typealiasops_vptr->expand_type_text_text(_self, _self->taliases[i].target, (&out)) != 0)         {
             return (-1);
         }
         _self->taliases[i].target = out;
@@ -4573,119 +4561,119 @@ static int frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_
     return 0;
 }
 
-const struct frontend_sym_TypeAliasOps_vtbl frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable = {
-    .find_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias,
-    .begin_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias,
-    .finish_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias,
-    .abort_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias,
-    .add_forward_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias,
-    .add_visible_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias,
-    .find_global_type_alias = frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias,
-    .expand_type_alias_text = frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text,
-    .expand_type_text_text = frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text,
-    .resolve_exported_type_aliases = frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases
+const struct frontend_sym_TypeAliasOps_vtbl ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable = {
+    .find_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias,
+    .begin_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias,
+    .finish_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias,
+    .abort_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias,
+    .add_forward_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias,
+    .add_visible_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias,
+    .find_global_type_alias = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias,
+    .expand_type_alias_text = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text,
+    .expand_type_text_text = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text,
+    .resolve_exported_type_aliases = ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases
 };
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:381 */
-const char * frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *self, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:385 */
+const char * ct_frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *self, int k) {
     struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
     struct frontend_sym_MethParam * p;
-    if (((!_self->pset) || (k < 0))) {
+    if (((!_self->pset) || (k < 0)))     {
         return "";
     }
-    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    p = ct_Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
     return (p ? p->type : "");
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:393 */
-int frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *self, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:397 */
+int ct_frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *self, int k) {
     struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
     struct frontend_sym_MethParam * p;
-    if (((!_self->pset) || (k < 0))) {
+    if (((!_self->pset) || (k < 0)))     {
         return 0;
     }
-    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    p = ct_Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
     return (p ? (int)((unsigned char)(p->ann)) : 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:402 */
-int frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:406 */
+int ct_frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *self) {
     struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
     return (_self->pset != 0);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:411 */
-void frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *self, int k, const char * type, int ann) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:415 */
+void ct_frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *self, int k, const char * type, int ann) {
     struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
     struct frontend_sym_MethParam * p;
-    if (((!_self->pset) || (k < 0))) {
+    if (((!_self->pset) || (k < 0)))     {
         return;
     }
-    p = Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
-    if ((!p)) {
+    p = ct_Vec_frontend__sym__MethParam_at(&_self->pset->rows, k);
+    if ((!p))     {
         return;
     }
     p->type = type;
     p->ann = (char)(ann);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:525 */
-struct frontend_sym_Field * frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:529 */
+struct frontend_sym_Field * ct_frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *self, int i) {
     struct frontend_sym_StructDef *_self = (struct frontend_sym_StructDef *)self;
-    if (((!_self->fset) || (i < 0))) {
+    if (((!_self->fset) || (i < 0)))     {
         return (struct frontend_sym_Field *)(0);
     }
-    return Vec_frontend__sym__Field_at(&_self->fset->rows, i);
+    return ct_Vec_frontend__sym__Field_at(&_self->fset->rows, i);
 }
 
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:798 */
-struct frontend_sym_Field * frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:802 */
+struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *self, int i) {
     struct frontend_sym_StructTmpl *_self = (struct frontend_sym_StructTmpl *)self;
-    if (((!_self->fset) || (i < 0))) {
+    if (((!_self->fset) || (i < 0)))     {
         return (struct frontend_sym_Field *)(0);
     }
-    return Vec_frontend__sym__Field_at(&_self->fset->rows, i);
+    return ct_Vec_frontend__sym__Field_at(&_self->fset->rows, i);
 }
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:28 */
-static unsigned type_index_hash(const char * s) {
+static __attribute__((unused)) unsigned ct_type_index_hash(const char * s) {
     unsigned h;
     h = 2166136261U;
-    while ((s && (*s))) {
+    while ((s && (*s)))     {
         h ^= (unsigned char)((*s++));
         h *= 16777619U;
     }
     return h;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1279 */
-static int sym_rows_ensure(void * * rows, int * cap, int need, int size, int initial) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1283 */
+static __attribute__((unused)) int ct_sym_rows_ensure(void * * rows, int * cap, int need, int size, int initial) {
     int next;
     void * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     next = (((*cap) > 0) ? (*cap) : initial);
-    while (((next < need) && (next < CAP_LIMIT))) {
+    while (((next < need) && (next < CAP_LIMIT)))     {
         next *= 2;
     }
-    if (next > CAP_LIMIT) {
+    if (next > CAP_LIMIT)     {
         next = CAP_LIMIT;
     }
-    if (need > next) {
+    if (need > next)     {
         return (-1);
     }
     grown = realloc((*rows), ((size_t)(next) * (size_t)(size)));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset(((char *)(grown) + ((size_t)((*cap)) * (size_t)(size))), 0, ((size_t)((next - (*cap))) * (size_t)(size)));
@@ -4693,75 +4681,75 @@ static int sym_rows_ensure(void * * rows, int * cap, int need, int size, int ini
     (*cap) = next;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1302 */
-static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols * self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1306 */
+static __attribute__((unused)) struct frontend_sym_FnParam * ct_sym_fn_param_row(struct frontend_sym_Symbols * self, int fi, int k) {
     struct frontend_sym_Fn * r;
     r = self->__frontend_sym_symbolops_vptr->fn_at(self, fi);
-    if (((!r) || (!r->pset))) {
+    if (((!r) || (!r->pset)))     {
         return (struct frontend_sym_FnParam *)(0);
     }
-    return Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+    return ct_Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1314 */
-static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1318 */
+static __attribute__((unused)) struct frontend_sym_Var * ct_sym_scope_var_row(struct frontend_sym_Symbols * self, const char * name) {
     int i;
     i = self->__frontend_sym_symbolops_vptr->find_var(self, name);
     return ((i >= 0) ? self->__frontend_sym_symbolops_vptr->var_at(self, i) : (struct frontend_sym_Var *)(0));
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1326 */
-static const char * sym_adt_recv_key(struct frontend_sym_Symbols * self, const char * stype) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1330 */
+static __attribute__((unused)) const char * ct_sym_adt_recv_key(struct frontend_sym_Symbols * self, const char * stype) {
     const char * base;
     size_t n;
     (void)(self);
     base = stype;
-    if (strncmp(base, "struct ", 7) == 0) {
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    while ((*base) == ' ') {
+    while ((*base) == ' ')     {
         base++;
     }
     n = strlen(base);
-    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*')))) {
+    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*'))))     {
         n--;
     }
-    return runtime_text_ct_intern_len(base, (int)(n));
+    return ct_runtime_text_ct_intern_len(base, (int)(n));
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3438 */
-struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
-    if ((!frontend_sym_g_symbols.ret_type)) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3442 */
+struct frontend_sym_Symbols * ct_frontend_sym_symbols_get(void) {
+    if ((!frontend_sym_g_symbols.ret_type))     {
         frontend_sym_g_symbols.ret_type = "";
     }
-    if ((!frontend_sym_g_symbols.trait_default)) {
+    if ((!frontend_sym_g_symbols.trait_default))     {
         frontend_sym_g_symbols.trait_default = "";
     }
-    if ((!frontend_sym_g_symbols.ns_src)) {
+    if ((!frontend_sym_g_symbols.ns_src))     {
         frontend_sym_g_symbols.ns_src = "";
     }
-    if (frontend_sym_g_symbols.__frontend_sym_symbolops_vptr->grow(&frontend_sym_g_symbols) != 0) {
+    if (frontend_sym_g_symbols.__frontend_sym_symbolops_vptr->grow(&frontend_sym_g_symbols) != 0)     {
         fprintf(stderr, "ctc: out of memory\n");
         exit(1);
     }
     return (&frontend_sym_g_symbols);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3467 */
-static int tmpls_grow(int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3471 */
+static __attribute__((unused)) int ct_tmpls_grow(int need) {
     int cap;
     struct frontend_sym_StructTmpl * grown;
-    if (need <= frontend_sym_g_tmplscap) {
+    if (need <= frontend_sym_g_tmplscap)     {
         return 0;
     }
     cap = ((frontend_sym_g_tmplscap > 0) ? frontend_sym_g_tmplscap : MAX_STRUCT_TPLS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return (-1);
     }
     grown = (struct frontend_sym_StructTmpl *)(realloc(frontend_sym_g_tmpls, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + frontend_sym_g_tmplscap), 0, ((size_t)((cap - frontend_sym_g_tmplscap)) * sizeof((*grown))));
@@ -4769,25 +4757,25 @@ static int tmpls_grow(int need) {
     frontend_sym_g_tmplscap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3485 */
-static int insts_grow(int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3489 */
+static __attribute__((unused)) int ct_insts_grow(int need) {
     int cap;
     struct frontend_sym_StructInst * grown;
-    if (need <= frontend_sym_g_instscap) {
+    if (need <= frontend_sym_g_instscap)     {
         return 0;
     }
     cap = ((frontend_sym_g_instscap > 0) ? frontend_sym_g_instscap : MAX_STRUCT_INSTS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return (-1);
     }
     grown = (struct frontend_sym_StructInst *)(realloc(frontend_sym_g_insts, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + frontend_sym_g_instscap), 0, ((size_t)((cap - frontend_sym_g_instscap)) * sizeof((*grown))));
@@ -4795,151 +4783,151 @@ static int insts_grow(int need) {
     frontend_sym_g_instscap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3503 */
-struct frontend_sym_StructTmpl * frontend_sym_ct_tmpls(int * n) {
-    if ((!frontend_sym_g_tmpls)) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3507 */
+struct frontend_sym_StructTmpl * ct_frontend_sym_ct_tmpls(int * n) {
+    if ((!frontend_sym_g_tmpls))     {
         frontend_sym_g_tmpls = calloc(MAX_STRUCT_TPLS, sizeof((*frontend_sym_g_tmpls)));
-        if (frontend_sym_g_tmpls) {
+        if (frontend_sym_g_tmpls)         {
             frontend_sym_g_tmplscap = MAX_STRUCT_TPLS;
         }
     }
-    if ((!frontend_sym_g_tmpls)) {
-        if (n) {
+    if ((!frontend_sym_g_tmpls))     {
+        if (n)         {
             (*n) = 0;
         }
         return frontend_sym_g_tmpls;
     }
-    if (n) {
+    if (n)     {
         (*n) = frontend_sym_g_ntmpls;
     }
     return frontend_sym_g_tmpls;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3517 */
-struct frontend_sym_StructInst * frontend_sym_ct_insts(int * n) {
-    if ((!frontend_sym_g_insts)) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3521 */
+struct frontend_sym_StructInst * ct_frontend_sym_ct_insts(int * n) {
+    if ((!frontend_sym_g_insts))     {
         frontend_sym_g_insts = calloc(MAX_STRUCT_INSTS, sizeof((*frontend_sym_g_insts)));
-        if (frontend_sym_g_insts) {
+        if (frontend_sym_g_insts)         {
             frontend_sym_g_instscap = MAX_STRUCT_INSTS;
         }
     }
-    if ((!frontend_sym_g_insts)) {
-        if (n) {
+    if ((!frontend_sym_g_insts))     {
+        if (n)         {
             (*n) = 0;
         }
         return frontend_sym_g_insts;
     }
-    if (n) {
+    if (n)     {
         (*n) = frontend_sym_g_ninsts;
     }
     return frontend_sym_g_insts;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3531 */
-int frontend_sym_ct_tmpl_find(const char * name, int unit) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3535 */
+int ct_frontend_sym_ct_tmpl_find(const char * name, int unit) {
     int i;
     int n;
     int b;
     int ntb;
     struct frontend_sym_Symbols * sym;
     struct frontend_sym_StructTmpl * t;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return (-1);
     }
-    t = frontend_sym_ct_tmpls((&n));
-    sym = frontend_sym_symbols_get();
-    if (((!t) || (!sym))) {
+    t = ct_frontend_sym_ct_tmpls((&n));
+    sym = ct_frontend_sym_symbols_get();
+    if (((!t) || (!sym)))     {
         return (-1);
     }
-    for (i = (n - 1); i >= 0; i--) {
-        if ((((t[i].owner == unit) && (i >= sym->builtin_tmpl_hi)) && (strcmp(t[i].name, name) == 0))) {
+    for (i = (n - 1); i >= 0; i--)     {
+        if ((((t[i].owner == unit) && (i >= sym->builtin_tmpl_hi)) && (strcmp(t[i].name, name) == 0)))         {
             return i;
         }
     }
-    if (unit >= 0) {
+    if (unit >= 0)     {
         ntb = sym->ntb;
-        for (b = (ntb - 1); b >= 0; b--) {
-            if (((!sym->bares[b].name) || (strcmp(sym->bares[b].name, name) != 0))) {
+        for (b = (ntb - 1); b >= 0; b--)         {
+            if (((!sym->bares[b].name) || (strcmp(sym->bares[b].name, name) != 0)))             {
                 continue;
             }
-            for (i = (n - 1); i >= 0; i--) {
-                if (((t[i].full && sym->bares[b].full) && (strcmp(t[i].full, sym->bares[b].full) == 0))) {
+            for (i = (n - 1); i >= 0; i--)             {
+                if (((t[i].full && sym->bares[b].full) && (strcmp(t[i].full, sym->bares[b].full) == 0)))                 {
                     return i;
                 }
             }
         }
     }
-    for (i = (n - 1); i >= 0; i--) {
-        if (((i < sym->builtin_tmpl_hi) && (strcmp(t[i].name, name) == 0))) {
+    for (i = (n - 1); i >= 0; i--)     {
+        if (((i < sym->builtin_tmpl_hi) && (strcmp(t[i].name, name) == 0)))         {
             return i;
         }
     }
-    if (unit < 0) {
-        for (i = (n - 1); i >= 0; i--) {
-            if (strcmp(t[i].name, name) == 0) {
+    if (unit < 0)     {
+        for (i = (n - 1); i >= 0; i--)         {
+            if (strcmp(t[i].name, name) == 0)             {
                 return i;
             }
         }
     }
-    for (i = (n - 1); i >= 0; i--) {
-        if (((!t[i].shadow) && (strcmp(t[i].name, name) == 0))) {
+    for (i = (n - 1); i >= 0; i--)     {
+        if (((!t[i].shadow) && (strcmp(t[i].name, name) == 0)))         {
             return i;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3577 */
-int frontend_sym_ct_tmpl_add(const char * name, const char * full, int ntprm, char * * tparams, char * * bounds, int is_pub, int owner, const char * path, int line) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3581 */
+int ct_frontend_sym_ct_tmpl_add(const char * name, const char * full, int ntprm, char * * tparams, char * * bounds, int is_pub, int owner, const char * path, int line) {
     int i;
     int n;
     int k;
     int shadow;
     struct frontend_sym_Symbols * sym;
     struct frontend_sym_StructTmpl * t;
-    sym = frontend_sym_symbols_get();
-    t = frontend_sym_ct_tmpls((&n));
-    for (i = (n - 1); (t && (i >= 0)); i--) {
-        if ((((t[i].owner == owner) && (i >= (sym ? sym->builtin_tmpl_hi : 0))) && (strcmp(t[i].name, name) == 0))) {
+    sym = ct_frontend_sym_symbols_get();
+    t = ct_frontend_sym_ct_tmpls((&n));
+    for (i = (n - 1); (t && (i >= 0)); i--)     {
+        if ((((t[i].owner == owner) && (i >= (sym ? sym->builtin_tmpl_hi : 0))) && (strcmp(t[i].name, name) == 0)))         {
             return i;
         }
     }
-    i = frontend_sym_ct_tmpl_find(name, owner);
+    i = ct_frontend_sym_ct_tmpl_find(name, owner);
     shadow = 0;
-    if (i >= 0) {
-        if (((sym && (i < sym->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0)))) {
+    if (i >= 0)     {
+        if (((sym && (i < sym->builtin_tmpl_hi)) && ((strcmp(name, "Option") == 0) || (strcmp(name, "Result") == 0))))         {
             shadow = 1;
         }
-        else {
+        else         {
             return i;
         }
     }
-    if (((ntprm < 0) || (ntprm > CAP_LIMIT))) {
+    if (((ntprm < 0) || (ntprm > CAP_LIMIT)))     {
         return (-1);
     }
-    if (tmpls_grow((frontend_sym_g_ntmpls + 1)) != 0) {
+    if (ct_tmpls_grow((frontend_sym_g_ntmpls + 1)) != 0)     {
         return (-1);
     }
-    t = frontend_sym_ct_tmpls((&n));
-    if ((!t)) {
+    t = ct_frontend_sym_ct_tmpls((&n));
+    if ((!t))     {
         return (-1);
     }
     n = frontend_sym_g_ntmpls;
-    t[n].name = runtime_text_ct_intern(name);
-    if ((!t[n].name)) {
+    t[n].name = ct_runtime_text_ct_intern(name);
+    if ((!t[n].name))     {
         return (-1);
     }
-    t[n].full = runtime_text_ct_intern(full);
-    if ((!t[n].full)) {
+    t[n].full = ct_runtime_text_ct_intern(full);
+    if ((!t[n].full))     {
         return (-1);
     }
     t[n].ntparams = ntprm;
-    t[n].tparam = frontend_sym_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
-    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm)))) {
+    t[n].tparam = ct_frontend_sym_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
         return (-1);
     }
-    t[n].bound = frontend_sym_ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
-    if (((ntprm > 0) && ((!t[n].bound) || (t[n].bcap < ntprm)))) {
+    t[n].bound = ct_frontend_sym_ct_rows_reserve(t[n].bound, t[n].bcap, ntprm, (&t[n].bcap));
+    if (((ntprm > 0) && ((!t[n].bound) || (t[n].bcap < ntprm))))     {
         return (-1);
     }
-    for (k = 0; k < ntprm; k++) {
+    for (k = 0; k < ntprm; k++)     {
         snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
         snprintf(t[n].bound[k], MAX_TEXT, "%s", ((bounds && bounds[k]) ? bounds[k] : ""));
     }
@@ -4953,9 +4941,9 @@ int frontend_sym_ct_tmpl_add(const char * name, const char * full, int ntprm, ch
     t[n].adt = (-1);
     t[n].shadow = shadow;
     t[n].cbase = t[n].name;
-    if (shadow) {
-        t[n].cbase = runtime_text_ct_internf("ct_adt_%s", ((full && full[0]) ? full : name));
-        if ((!t[n].cbase)) {
+    if (shadow)     {
+        t[n].cbase = ct_runtime_text_ct_internf("ct_adt_%s", ((full && full[0]) ? full : name));
+        if ((!t[n].cbase))         {
             return (-1);
         }
     }
@@ -4964,79 +4952,79 @@ int frontend_sym_ct_tmpl_add(const char * name, const char * full, int ntprm, ch
     frontend_sym_g_ntmpls++;
     return n;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3650 */
-int frontend_sym_ct_inst_find(const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3654 */
+int ct_frontend_sym_ct_inst_find(const char * name) {
     int i;
     int n;
-    struct frontend_sym_StructInst * t = frontend_sym_ct_insts((&n));
-    for (i = 0; i < n; i++) {
-        if (strcmp(t[i].name, name) == 0) {
+    struct frontend_sym_StructInst * t = ct_frontend_sym_ct_insts((&n));
+    for (i = 0; i < n; i++)     {
+        if (strcmp(t[i].name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3660 */
-int frontend_sym_ct_inst_add(const char * name, const char * tmpl, int nargs, char * * args, char * * cargs, int owner, int carried, int line, int col) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3664 */
+int ct_frontend_sym_ct_inst_add(const char * name, const char * tmpl, int nargs, char * * args, char * * cargs, int owner, int carried, int line, int col) {
     int i;
     int n;
     int k;
     int row;
     struct frontend_sym_StructInst * t;
-    if (((nargs < 0) || (nargs > CAP_LIMIT))) {
+    if (((nargs < 0) || (nargs > CAP_LIMIT)))     {
         return (-1);
     }
-    row = frontend_sym_ct_tmpl_find(tmpl, owner);
-    i = frontend_sym_ct_inst_find(name);
-    t = frontend_sym_ct_insts((&n));
-    if (i >= 0) {
-        if (t[i].nargs != nargs) {
+    row = ct_frontend_sym_ct_tmpl_find(tmpl, owner);
+    i = ct_frontend_sym_ct_inst_find(name);
+    t = ct_frontend_sym_ct_insts((&n));
+    if (i >= 0)     {
+        if (t[i].nargs != nargs)         {
             return (-2);
         }
-        for (k = 0; k < nargs; k++) {
-            if (((((!t[i].carg[k]) || (!args)) || (!args[k])) || (strcmp(t[i].carg[k], args[k]) != 0))) {
+        for (k = 0; k < nargs; k++)         {
+            if (((((!t[i].carg[k]) || (!args)) || (!args[k])) || (strcmp(t[i].carg[k], args[k]) != 0)))             {
                 return (-2);
             }
         }
-        if (((t[i].tmpl_row < 0) && (row >= 0))) {
+        if (((t[i].tmpl_row < 0) && (row >= 0)))         {
             t[i].tmpl_row = row;
         }
-        if ((carried && (!t[i].carried))) {
+        if ((carried && (!t[i].carried)))         {
             t[i].carried = 1;
         }
         return i;
     }
-    if (insts_grow((frontend_sym_g_ninsts + 1)) != 0) {
+    if (ct_insts_grow((frontend_sym_g_ninsts + 1)) != 0)     {
         return (-1);
     }
-    t = frontend_sym_ct_insts((&n));
-    if ((!t)) {
+    t = ct_frontend_sym_ct_insts((&n));
+    if ((!t))     {
         return (-1);
     }
     n = frontend_sym_g_ninsts;
-    t[n].name = runtime_text_ct_intern(name);
-    if ((!t[n].name)) {
+    t[n].name = ct_runtime_text_ct_intern(name);
+    if ((!t[n].name))     {
         return (-1);
     }
-    t[n].tmpl = runtime_text_ct_intern(tmpl);
-    if ((!t[n].tmpl)) {
+    t[n].tmpl = ct_runtime_text_ct_intern(tmpl);
+    if ((!t[n].tmpl))     {
         return (-1);
     }
     t[n].tmpl_row = row;
     t[n].nargs = nargs;
-    t[n].carg = frontend_sym_ct_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
-    if (((nargs > 0) && ((!t[n].carg) || (t[n].acap < nargs)))) {
+    t[n].carg = ct_frontend_sym_ct_rows_reserve(t[n].carg, t[n].acap, nargs, (&t[n].acap));
+    if (((nargs > 0) && ((!t[n].carg) || (t[n].acap < nargs))))     {
         return (-1);
     }
-    t[n].ctype = frontend_sym_ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
-    if (((nargs > 0) && ((!t[n].ctype) || (t[n].ccap < nargs)))) {
+    t[n].ctype = ct_frontend_sym_ct_rows_reserve(t[n].ctype, t[n].ccap, nargs, (&t[n].ccap));
+    if (((nargs > 0) && ((!t[n].ctype) || (t[n].ccap < nargs))))     {
         return (-1);
     }
-    for (k = 0; k < nargs; k++) {
-        if (frontend_sym_ct_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0) {
+    for (k = 0; k < nargs; k++)     {
+        if (ct_frontend_sym_ct_row_set(t[n].carg, k, ((args && args[k]) ? args[k] : "")) != 0)         {
             return (-1);
         }
-        if (frontend_sym_ct_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0) {
+        if (ct_frontend_sym_ct_row_set(t[n].ctype, k, ((cargs && cargs[k]) ? cargs[k] : "")) != 0)         {
             return (-1);
         }
     }
@@ -5047,25 +5035,25 @@ int frontend_sym_ct_inst_add(const char * name, const char * tmpl, int nargs, ch
     frontend_sym_g_ninsts++;
     return n;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3716 */
-static int impls_grow(int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3720 */
+static __attribute__((unused)) int ct_impls_grow(int need) {
     int cap;
     struct frontend_sym_StructImpl * grown;
-    if (need <= frontend_sym_g_implscap) {
+    if (need <= frontend_sym_g_implscap)     {
         return 0;
     }
     cap = ((frontend_sym_g_implscap > 0) ? frontend_sym_g_implscap : MAX_STRUCT_IMPLS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return (-1);
     }
     grown = (struct frontend_sym_StructImpl *)(realloc(frontend_sym_g_impls, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset((grown + frontend_sym_g_implscap), 0, ((size_t)((cap - frontend_sym_g_implscap)) * sizeof((*grown))));
@@ -5073,105 +5061,105 @@ static int impls_grow(int need) {
     frontend_sym_g_implscap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3734 */
-struct frontend_sym_StructImpl * frontend_sym_ct_impls(int * n) {
-    if ((!frontend_sym_g_impls)) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3738 */
+struct frontend_sym_StructImpl * ct_frontend_sym_ct_impls(int * n) {
+    if ((!frontend_sym_g_impls))     {
         frontend_sym_g_impls = calloc(MAX_STRUCT_IMPLS, sizeof((*frontend_sym_g_impls)));
-        if (frontend_sym_g_impls) {
+        if (frontend_sym_g_impls)         {
             frontend_sym_g_implscap = MAX_STRUCT_IMPLS;
         }
     }
-    if ((!frontend_sym_g_impls)) {
-        if (n) {
+    if ((!frontend_sym_g_impls))     {
+        if (n)         {
             (*n) = 0;
         }
         return frontend_sym_g_impls;
     }
-    if (n) {
+    if (n)     {
         (*n) = frontend_sym_g_nimpls;
     }
     return frontend_sym_g_impls;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3748 */
-int frontend_sym_ct_impl_find(const char * tmpl, int tmpl_row, int nargs, char * * pats, const char * use) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3752 */
+int ct_frontend_sym_ct_impl_find(const char * tmpl, int tmpl_row, int nargs, char * * pats, const char * use) {
     int i;
     int n;
     int k;
     int ok;
-    struct frontend_sym_StructImpl * t = frontend_sym_ct_impls((&n));
-    for (i = 0; i < n; i++) {
-        if (strcmp(t[i].tmpl, tmpl) != 0) {
+    struct frontend_sym_StructImpl * t = ct_frontend_sym_ct_impls((&n));
+    for (i = 0; i < n; i++)     {
+        if (strcmp(t[i].tmpl, tmpl) != 0)         {
             continue;
         }
-        if (t[i].tmpl_row != tmpl_row) {
+        if (t[i].tmpl_row != tmpl_row)         {
             continue;
         }
-        if (t[i].nargs != nargs) {
+        if (t[i].nargs != nargs)         {
             continue;
         }
         ok = 1;
-        for (k = 0; k < nargs; k++) {
-            if (((((!t[i].pat[k]) || (!pats)) || (!pats[k])) || (strcmp(t[i].pat[k], pats[k]) != 0))) {
+        for (k = 0; k < nargs; k++)         {
+            if (((((!t[i].pat[k]) || (!pats)) || (!pats[k])) || (strcmp(t[i].pat[k], pats[k]) != 0)))             {
                 ok = 0;
                 break;
             }
         }
-        if ((!ok)) {
+        if ((!ok))         {
             continue;
         }
-        if (strcmp(t[i].use, use) != 0) {
+        if (strcmp(t[i].use, use) != 0)         {
             continue;
         }
         return i;
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3771 */
-int frontend_sym_ct_impl_add(const char * tmpl, int ntprm, char * * tparams, int nargs, char * * pats, const char * use, int node, int owner, int line) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3775 */
+int ct_frontend_sym_ct_impl_add(const char * tmpl, int ntprm, char * * tparams, int nargs, char * * pats, const char * use, int node, int owner, int line) {
     int i;
     int n;
     int k;
     int row;
-    struct frontend_sym_StructImpl * t = frontend_sym_ct_impls((&n));
-    if (((((ntprm < 0) || (ntprm > CAP_LIMIT)) || (nargs < 0)) || (nargs > CAP_LIMIT))) {
+    struct frontend_sym_StructImpl * t = ct_frontend_sym_ct_impls((&n));
+    if (((((ntprm < 0) || (ntprm > CAP_LIMIT)) || (nargs < 0)) || (nargs > CAP_LIMIT)))     {
         return (-1);
     }
-    row = frontend_sym_ct_tmpl_find(tmpl, owner);
-    i = frontend_sym_ct_impl_find(tmpl, row, nargs, pats, use);
-    if (i >= 0) {
+    row = ct_frontend_sym_ct_tmpl_find(tmpl, owner);
+    i = ct_frontend_sym_ct_impl_find(tmpl, row, nargs, pats, use);
+    if (i >= 0)     {
         return i;
     }
-    if (impls_grow((frontend_sym_g_nimpls + 1)) != 0) {
+    if (ct_impls_grow((frontend_sym_g_nimpls + 1)) != 0)     {
         return (-1);
     }
-    t = frontend_sym_ct_impls((&n));
-    if ((!t)) {
+    t = ct_frontend_sym_ct_impls((&n));
+    if ((!t))     {
         return (-1);
     }
     n = frontend_sym_g_nimpls;
-    t[n].tmpl = runtime_text_ct_intern(tmpl);
-    if ((!t[n].tmpl)) {
+    t[n].tmpl = ct_runtime_text_ct_intern(tmpl);
+    if ((!t[n].tmpl))     {
         return (-1);
     }
     t[n].tmpl_row = row;
     t[n].ntparams = ntprm;
-    t[n].tparam = frontend_sym_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
-    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm)))) {
+    t[n].tparam = ct_frontend_sym_ct_rows_reserve(t[n].tparam, t[n].tcap, ntprm, (&t[n].tcap));
+    if (((ntprm > 0) && ((!t[n].tparam) || (t[n].tcap < ntprm))))     {
         return (-1);
     }
     t[n].nargs = nargs;
-    t[n].pat = frontend_sym_ct_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
-    if (((nargs > 0) && ((!t[n].pat) || (t[n].pcap < nargs)))) {
+    t[n].pat = ct_frontend_sym_ct_rows_reserve(t[n].pat, t[n].pcap, nargs, (&t[n].pcap));
+    if (((nargs > 0) && ((!t[n].pat) || (t[n].pcap < nargs))))     {
         return (-1);
     }
-    for (k = 0; k < ntprm; k++) {
+    for (k = 0; k < ntprm; k++)     {
         snprintf(t[n].tparam[k], MAX_TEXT, "%s", ((tparams && tparams[k]) ? tparams[k] : ""));
     }
-    for (k = 0; k < nargs; k++) {
+    for (k = 0; k < nargs; k++)     {
         snprintf(t[n].pat[k], MAX_TEXT, "%s", ((pats && pats[k]) ? pats[k] : ""));
     }
-    t[n].use = runtime_text_ct_intern(use);
-    if ((!t[n].use)) {
+    t[n].use = ct_runtime_text_ct_intern(use);
+    if ((!t[n].use))     {
         return (-1);
     }
     t[n].node = node;
@@ -5180,18 +5168,18 @@ int frontend_sym_ct_impl_add(const char * tmpl, int ntprm, char * * tparams, int
     frontend_sym_g_nimpls++;
     return n;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3816 */
-static int impl_tparam(struct frontend_sym_StructImpl * t, const char * pat) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3820 */
+static __attribute__((unused)) int ct_impl_tparam(struct frontend_sym_StructImpl * t, const char * pat) {
     int i;
-    for (i = 0; i < t->ntparams; i++) {
-        if ((t->tparam[i] && (strcmp(pat, t->tparam[i]) == 0))) {
+    for (i = 0; i < t->ntparams; i++)     {
+        if ((t->tparam[i] && (strcmp(pat, t->tparam[i]) == 0)))         {
             return i;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3827 */
-static int impl_match(int ii, const char * pat, const char * arg, const char * cspell, char * * vals, int * set, int depth) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3831 */
+static __attribute__((unused)) int ct_impl_match(int ii, const char * pat, const char * arg, const char * cspell, char * * vals, int * set, int depth) {
     const char * name;
     const char * base;
     const char * cbase;
@@ -5203,61 +5191,61 @@ static int impl_match(int ii, const char * pat, const char * arg, const char * c
     int k;
     int n;
     int ai;
-    struct frontend_sym_StructImpl * t = frontend_sym_ct_impls((&n));
-    if (((((!t) || (ii < 0)) || (ii >= n)) || (depth > 8))) {
+    struct frontend_sym_StructImpl * t = ct_frontend_sym_ct_impls((&n));
+    if (((((!t) || (ii < 0)) || (ii >= n)) || (depth > 8)))     {
         return 0;
     }
-    pi = impl_tparam((&t[ii]), pat);
-    if (pi >= 0) {
-        if (set[pi]) {
+    pi = ct_impl_tparam((&t[ii]), pat);
+    if (pi >= 0)     {
+        if (set[pi])         {
             return (strcmp(vals[pi], cspell) == 0);
         }
         set[pi] = 1;
         snprintf(vals[pi], MAX_TEXT, "%s", cspell);
         return 1;
     }
-    need = frontend_sym_ct_inst_arg_count(pat);
-    if (need <= 0) {
-        base = frontend_sym_impl_arg_canon_text(pat);
-        cbase = frontend_sym_impl_arg_canon_text(arg);
-        if (((!base) || (!cbase))) {
+    need = ct_frontend_sym_ct_inst_arg_count(pat);
+    if (need <= 0)     {
+        base = ct_frontend_sym_impl_arg_canon_text(pat);
+        cbase = ct_frontend_sym_impl_arg_canon_text(arg);
+        if (((!base) || (!cbase)))         {
             return 0;
         }
         return (strcmp(base, cbase) == 0);
     }
-    pargs = frontend_sym_ct_rows_reserve(0, 0, need, (&pcap));
-    if (((!pargs) || (pcap < need))) {
+    pargs = ct_frontend_sym_ct_rows_reserve(0, 0, need, (&pcap));
+    if (((!pargs) || (pcap < need)))     {
         return 0;
     }
-    if ((!frontend_sym_impl_pat_split(pat, (&name), pargs, pcap, (&na)))) {
+    if ((!ct_frontend_sym_impl_pat_split(pat, (&name), pargs, pcap, (&na))))     {
         return 0;
     }
-    cbase = frontend_sym_impl_arg_canon_text(arg);
-    if ((!cbase)) {
+    cbase = ct_frontend_sym_impl_arg_canon_text(arg);
+    if ((!cbase))     {
         return 0;
     }
-    ai = frontend_sym_ct_inst_find(cbase);
-    if (ai < 0) {
+    ai = ct_frontend_sym_ct_inst_find(cbase);
+    if (ai < 0)     {
         return 0;
     }
-{
-        struct frontend_sym_StructInst * ins = frontend_sym_ct_insts((&k));
-        if (((!ins) || (k <= ai))) {
+    {
+        struct frontend_sym_StructInst * ins = ct_frontend_sym_ct_insts((&k));
+        if (((!ins) || (k <= ai)))         {
             return 0;
         }
-        if (((strcmp(ins[ai].tmpl, name) != 0) || (ins[ai].nargs != na))) {
+        if (((strcmp(ins[ai].tmpl, name) != 0) || (ins[ai].nargs != na)))         {
             return 0;
         }
-        for (k = 0; k < na; k++) {
-            if ((!impl_match(ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k], vals, set, (depth + 1)))) {
+        for (k = 0; k < na; k++)         {
+            if ((!ct_impl_match(ii, pargs[k], ins[ai].carg[k], ins[ai].ctype[k], vals, set, (depth + 1))))             {
                 return 0;
             }
         }
     }
     return 1;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3872 */
-int frontend_sym_ct_impl_matches(int ii, int inst) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3876 */
+int ct_frontend_sym_ct_impl_matches(int ii, int inst) {
     int k;
     int n;
     int nins;
@@ -5265,43 +5253,43 @@ int frontend_sym_ct_impl_matches(int ii, int inst) {
     int * set;
     char * * vals = 0;
     int vcap = 0;
-    struct frontend_sym_StructImpl * t = frontend_sym_ct_impls((&n));
-    struct frontend_sym_StructInst * ins = frontend_sym_ct_insts((&nins));
-    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins))) {
+    struct frontend_sym_StructImpl * t = ct_frontend_sym_ct_impls((&n));
+    struct frontend_sym_StructInst * ins = ct_frontend_sym_ct_insts((&nins));
+    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
         return 0;
     }
-    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0) {
+    if (strcmp(t[ii].tmpl, ins[inst].tmpl) != 0)     {
         return 0;
     }
-    if (t[ii].tmpl_row != ins[inst].tmpl_row) {
+    if (t[ii].tmpl_row != ins[inst].tmpl_row)     {
         return 0;
     }
-    if (t[ii].nargs != ins[inst].nargs) {
+    if (t[ii].nargs != ins[inst].nargs)     {
         return 0;
     }
     nt = t[ii].ntparams;
     set = 0;
-    if (nt > 0) {
-        vals = frontend_sym_ct_rows_reserve(0, 0, nt, (&vcap));
+    if (nt > 0)     {
+        vals = ct_frontend_sym_ct_rows_reserve(0, 0, nt, (&vcap));
         set = (int *)(calloc((size_t)(nt), sizeof((*set))));
-        if ((((!vals) || (vcap < nt)) || (!set))) {
+        if ((((!vals) || (vcap < nt)) || (!set)))         {
             return 0;
         }
     }
-    for (k = 0; k < ins[inst].nargs; k++) {
-        if ((!impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0))) {
+    for (k = 0; k < ins[inst].nargs; k++)     {
+        if ((!ct_impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0)))         {
             return 0;
         }
     }
-    for (k = 0; k < nt; k++) {
-        if ((!set[k])) {
+    for (k = 0; k < nt; k++)     {
+        if ((!set[k]))         {
             return 0;
         }
     }
     return 1;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3907 */
-int frontend_sym_ct_method_bind(int ii, int inst, char * * names, char * * values, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3911 */
+int ct_frontend_sym_ct_method_bind(int ii, int inst, char * * names, char * * values, int cap) {
     int k;
     int n;
     int nins;
@@ -5310,37 +5298,37 @@ int frontend_sym_ct_method_bind(int ii, int inst, char * * names, char * * value
     int * set;
     char * * vals = 0;
     int vcap = 0;
-    struct frontend_sym_StructImpl * t = frontend_sym_ct_impls((&n));
-    struct frontend_sym_StructInst * ins = frontend_sym_ct_insts((&nins));
-    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins))) {
+    struct frontend_sym_StructImpl * t = ct_frontend_sym_ct_impls((&n));
+    struct frontend_sym_StructInst * ins = ct_frontend_sym_ct_insts((&nins));
+    if (((((((!t) || (!ins)) || (ii < 0)) || (ii >= n)) || (inst < 0)) || (inst >= nins)))     {
         return (-1);
     }
-    if (cap < 0) {
+    if (cap < 0)     {
         return (-1);
     }
-    if ((!frontend_sym_ct_impl_matches(ii, inst))) {
+    if ((!ct_frontend_sym_ct_impl_matches(ii, inst)))     {
         return (-1);
     }
     nt = t[ii].ntparams;
-    if (nt > cap) {
+    if (nt > cap)     {
         return (-1);
     }
-    if (nt > 0) {
-        vals = frontend_sym_ct_rows_reserve(0, 0, nt, (&vcap));
+    if (nt > 0)     {
+        vals = ct_frontend_sym_ct_rows_reserve(0, 0, nt, (&vcap));
         set = (int *)(calloc((size_t)(nt), sizeof((*set))));
-        if ((((!vals) || (vcap < nt)) || (!set))) {
+        if ((((!vals) || (vcap < nt)) || (!set)))         {
             return (-1);
         }
     }
-    for (k = 0; k < ins[inst].nargs; k++) {
-        impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0);
+    for (k = 0; k < ins[inst].nargs; k++)     {
+        ct_impl_match(ii, t[ii].pat[k], ins[inst].carg[k], ins[inst].ctype[k], vals, set, 0);
     }
     bound = 0;
-    for (k = 0; k < nt; k++) {
-        if ((!set[k])) {
+    for (k = 0; k < nt; k++)     {
+        if ((!set[k]))         {
             continue;
         }
-        if (((((!names) || (!names[k])) || (!values)) || (!values[k]))) {
+        if (((((!names) || (!names[k])) || (!values)) || (!values[k])))         {
             continue;
         }
         snprintf(names[k], MAX_TEXT, "%s", t[ii].tparam[k]);
@@ -5349,8 +5337,8 @@ int frontend_sym_ct_method_bind(int ii, int inst, char * * names, char * * value
     }
     return bound;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3942 */
-int frontend_sym_ct_inst_resolve(const char * in, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3946 */
+int ct_frontend_sym_ct_inst_resolve(const char * in, char * out, int cap) {
     const char * name;
     const char * tail;
     const char * enc;
@@ -5365,221 +5353,221 @@ int frontend_sym_ct_inst_resolve(const char * in, char * out, int cap) {
     int nins;
     int ok;
     struct frontend_sym_StructInst * ins;
-    need = frontend_sym_ct_inst_arg_count(in);
-    if (need <= 0) {
+    need = ct_frontend_sym_ct_inst_arg_count(in);
+    if (need <= 0)     {
         return (-1);
     }
-    args = frontend_sym_ct_rows_reserve(0, 0, need, (&acap));
-    if (((!args) || (acap < need))) {
+    args = ct_frontend_sym_ct_rows_reserve(0, 0, need, (&acap));
+    if (((!args) || (acap < need)))     {
         return (-1);
     }
-    if (frontend_sym_ct_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0) {
+    if (ct_frontend_sym_ct_inst_split(in, (&name), (&nargs), args, acap, (&tail)) != 0)     {
         return (-1);
     }
-    if (nargs <= 0) {
+    if (nargs <= 0)     {
         return (-1);
     }
-    enc = frontend_sym_ct_inst_encode_text(name, nargs, args);
-    if ((!enc)) {
+    enc = ct_frontend_sym_ct_inst_encode_text(name, nargs, args);
+    if ((!enc))     {
         return (-1);
     }
-    found = frontend_sym_ct_inst_find(enc);
-    if (found < 0) {
+    found = ct_frontend_sym_ct_inst_find(enc);
+    if (found < 0)     {
         int sti;
         int stn;
-        struct frontend_sym_StructTmpl * stps = frontend_sym_ct_tmpls((&stn));
-        for (sti = (stn - 1); (stps && (sti >= 0)); sti--) {
+        struct frontend_sym_StructTmpl * stps = ct_frontend_sym_ct_tmpls((&stn));
+        for (sti = (stn - 1); (stps && (sti >= 0)); sti--)         {
             const char * senc;
-            if ((((!stps[sti].shadow) || (!stps[sti].cbase)) || (strcmp(stps[sti].name, name) != 0))) {
+            if ((((!stps[sti].shadow) || (!stps[sti].cbase)) || (strcmp(stps[sti].name, name) != 0)))             {
                 continue;
             }
-            senc = frontend_sym_ct_inst_encode_text(stps[sti].cbase, nargs, args);
-            if ((!senc)) {
+            senc = ct_frontend_sym_ct_inst_encode_text(stps[sti].cbase, nargs, args);
+            if ((!senc))             {
                 continue;
             }
-            found = frontend_sym_ct_inst_find(senc);
-            if (found >= 0) {
+            found = ct_frontend_sym_ct_inst_find(senc);
+            if (found >= 0)             {
                 enc = senc;
                 break;
             }
         }
     }
-    if (found < 0) {
-        ins = frontend_sym_ct_insts((&nins));
-        for (k = 0; (ins && (k < nins)); k++) {
-            if (((strcmp(ins[k].tmpl, name) != 0) || (ins[k].nargs != nargs))) {
+    if (found < 0)     {
+        ins = ct_frontend_sym_ct_insts((&nins));
+        for (k = 0; (ins && (k < nins)); k++)         {
+            if (((strcmp(ins[k].tmpl, name) != 0) || (ins[k].nargs != nargs)))             {
                 continue;
             }
             ok = 1;
-            for (j = 0; j < nargs; j++) {
-                cc = (ins[k].ctype[j] ? frontend_sym_ct_type_canon_text(ins[k].ctype[j]) : 0);
-                if (((((!ins[k].ctype[j]) || (!args[j])) || (!cc)) || (strcmp(cc, args[j]) != 0))) {
+            for (j = 0; j < nargs; j++)             {
+                cc = (ins[k].ctype[j] ? ct_frontend_sym_ct_type_canon_text(ins[k].ctype[j]) : 0);
+                if (((((!ins[k].ctype[j]) || (!args[j])) || (!cc)) || (strcmp(cc, args[j]) != 0)))                 {
                     ok = 0;
                     break;
                 }
             }
-            if ((!ok)) {
+            if ((!ok))             {
                 continue;
             }
             found = k;
             break;
         }
-        if (found >= 0) {
+        if (found >= 0)         {
             k = snprintf(out, (size_t)(cap), "struct %s%s", ins[found].name, tail);
-            if (((k < 0) || (k >= cap))) {
+            if (((k < 0) || (k >= cap)))             {
                 return (-1);
             }
             return 0;
         }
     }
-    if (found < 0) {
+    if (found < 0)     {
         return (-1);
     }
     k = snprintf(out, (size_t)(cap), "struct %s%s", enc, tail);
-    if (((k < 0) || (k >= cap))) {
+    if (((k < 0) || (k >= cap)))     {
         return (-1);
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4027 */
-static int adt_ensure(int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4031 */
+static __attribute__((unused)) int ct_adt_ensure(int need) {
     int cap;
     struct frontend_sym_Adt * p;
-    if (need <= frontend_sym_g_adtcap) {
+    if (need <= frontend_sym_g_adtcap)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return (-1);
     }
     cap = ((frontend_sym_g_adtcap > 0) ? frontend_sym_g_adtcap : MAX_ADTS);
-    while (cap < need) {
-        if (cap > (CAP_LIMIT / 2)) {
+    while (cap < need)     {
+        if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
             break;
         }
         cap *= 2;
     }
     p = realloc(frontend_sym_g_adts, ((size_t)(cap) * sizeof((*frontend_sym_g_adts))));
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     frontend_sym_g_adts = p;
     frontend_sym_g_adtcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4049 */
-struct frontend_sym_Adt * frontend_sym_ct_adts(int * n) {
-    if (((!frontend_sym_g_adts) && (adt_ensure(MAX_ADTS) != 0))) {
-        if (n) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4053 */
+struct frontend_sym_Adt * ct_frontend_sym_ct_adts(int * n) {
+    if (((!frontend_sym_g_adts) && (ct_adt_ensure(MAX_ADTS) != 0)))     {
+        if (n)         {
             (*n) = 0;
         }
         return 0;
     }
-    if (n) {
+    if (n)     {
         (*n) = frontend_sym_g_nadts;
     }
     return frontend_sym_g_adts;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4061 */
-static int adt_ensure_variants(int adt, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4065 */
+static __attribute__((unused)) int ct_adt_ensure_variants(int adt, int need) {
     int cap;
     struct frontend_sym_AdtVariant * p;
-    if ((((!frontend_sym_g_adts) || (adt < 0)) || (adt >= frontend_sym_g_nadts))) {
+    if ((((!frontend_sym_g_adts) || (adt < 0)) || (adt >= frontend_sym_g_nadts)))     {
         return (-1);
     }
-    if (need <= frontend_sym_g_adts[adt].vcap) {
+    if (need <= frontend_sym_g_adts[adt].vcap)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return (-1);
     }
     cap = ((frontend_sym_g_adts[adt].vcap > 0) ? frontend_sym_g_adts[adt].vcap : MAX_ADT_VARIANTS);
-    while (cap < need) {
-        if (cap > (CAP_LIMIT / 2)) {
+    while (cap < need)     {
+        if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
             break;
         }
         cap *= 2;
     }
     p = realloc(frontend_sym_g_adts[adt].variants, ((size_t)(cap) * sizeof((*p))));
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     frontend_sym_g_adts[adt].variants = p;
     frontend_sym_g_adts[adt].vcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4085 */
-static int adt_ensure_fields(int adt, int v, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4089 */
+static __attribute__((unused)) int ct_adt_ensure_fields(int adt, int v, int need) {
     int cap;
     struct frontend_sym_AdtField * p;
-    if ((((!frontend_sym_g_adts) || (adt < 0)) || (adt >= frontend_sym_g_nadts))) {
+    if ((((!frontend_sym_g_adts) || (adt < 0)) || (adt >= frontend_sym_g_nadts)))     {
         return (-1);
     }
-    if (((v < 0) || (v >= frontend_sym_g_adts[adt].nvariants))) {
+    if (((v < 0) || (v >= frontend_sym_g_adts[adt].nvariants)))     {
         return (-1);
     }
-    if (need <= frontend_sym_g_adts[adt].variants[v].fcap) {
+    if (need <= frontend_sym_g_adts[adt].variants[v].fcap)     {
         return 0;
     }
-    if (need > CAP_LIMIT) {
+    if (need > CAP_LIMIT)     {
         return (-1);
     }
     cap = ((frontend_sym_g_adts[adt].variants[v].fcap > 0) ? frontend_sym_g_adts[adt].variants[v].fcap : MAX_ADT_FIELDS);
-    while (cap < need) {
-        if (cap > (CAP_LIMIT / 2)) {
+    while (cap < need)     {
+        if (cap > (CAP_LIMIT / 2))         {
             cap = CAP_LIMIT;
             break;
         }
         cap *= 2;
     }
     p = realloc(frontend_sym_g_adts[adt].variants[v].fields, ((size_t)(cap) * sizeof((*p))));
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     frontend_sym_g_adts[adt].variants[v].fields = p;
     frontend_sym_g_adts[adt].variants[v].fcap = cap;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4112 */
-int frontend_sym_ct_adt_find(const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4116 */
+int ct_frontend_sym_ct_adt_find(const char * name) {
     int i;
     int n;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if (((!name) || (!name[0]))) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if (((!name) || (!name[0])))     {
         return (-1);
     }
-    for (i = 0; (a && (i < n)); i++) {
-        if (strcmp(a[i].full, name) == 0) {
+    for (i = 0; (a && (i < n)); i++)     {
+        if (strcmp(a[i].full, name) == 0)         {
             return i;
         }
     }
-    for (i = 0; (a && (i < n)); i++) {
-        if (strcmp(a[i].name, name) == 0) {
+    for (i = 0; (a && (i < n)); i++)     {
+        if (strcmp(a[i].name, name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4125 */
-int frontend_sym_ct_adt_add(const char * name, const char * full, int is_pub, int owner, const char * path, int line) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4129 */
+int ct_frontend_sym_ct_adt_add(const char * name, const char * full, int is_pub, int owner, const char * path, int line) {
     int i;
     int n;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if (frontend_sym_ct_adt_find(full) >= 0) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if (ct_frontend_sym_ct_adt_find(full) >= 0)     {
         return (-2);
     }
-    if (((!a) || (adt_ensure((n + 1)) != 0))) {
+    if (((!a) || (ct_adt_ensure((n + 1)) != 0)))     {
         return (-1);
     }
     a = frontend_sym_g_adts;
     i = n;
-    a[i].name = runtime_text_ct_intern((name ? name : ""));
-    if ((!a[i].name)) {
+    a[i].name = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!a[i].name))     {
         return (-1);
     }
-    a[i].full = runtime_text_ct_intern((full ? full : ""));
-    if ((!a[i].full)) {
+    a[i].full = ct_runtime_text_ct_intern((full ? full : ""));
+    if ((!a[i].full))     {
         return (-1);
     }
     a[i].nvariants = 0;
@@ -5598,44 +5586,44 @@ int frontend_sym_ct_adt_add(const char * name, const char * full, int is_pub, in
     frontend_sym_g_nadts++;
     return i;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4156 */
-int frontend_sym_ct_adt_variant(int adt, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4160 */
+int ct_frontend_sym_ct_adt_variant(int adt, const char * name) {
     int n;
     int v;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n))) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
         return (-1);
     }
-    for (v = 0; v < a[adt].nvariants; v++) {
-        if (strcmp(a[adt].variants[v].name, name) == 0) {
+    for (v = 0; v < a[adt].nvariants; v++)     {
+        if (strcmp(a[adt].variants[v].name, name) == 0)         {
             return v;
         }
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4167 */
-int frontend_sym_ct_adt_has_variant(int adt, const char * name) {
-    return ((frontend_sym_ct_adt_variant(adt, name) >= 0) ? 1 : 0);
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4171 */
+int ct_frontend_sym_ct_adt_has_variant(int adt, const char * name) {
+    return ((ct_frontend_sym_ct_adt_variant(adt, name) >= 0) ? 1 : 0);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4172 */
-int frontend_sym_ct_adt_add_variant(int adt, const char * name, const char * cname, int line, int col) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4176 */
+int ct_frontend_sym_ct_adt_add_variant(int adt, const char * name, const char * cname, int line, int col) {
     int n;
     int v;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n))) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
         return (-1);
     }
-    if (adt_ensure_variants(adt, (a[adt].nvariants + 1)) != 0) {
+    if (ct_adt_ensure_variants(adt, (a[adt].nvariants + 1)) != 0)     {
         return (-1);
     }
     a = frontend_sym_g_adts;
     v = a[adt].nvariants;
-    a[adt].variants[v].name = runtime_text_ct_intern((name ? name : ""));
-    if ((!a[adt].variants[v].name)) {
+    a[adt].variants[v].name = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!a[adt].variants[v].name))     {
         return (-1);
     }
-    a[adt].variants[v].cname = runtime_text_ct_intern((cname ? cname : ""));
-    if ((!a[adt].variants[v].cname)) {
+    a[adt].variants[v].cname = ct_runtime_text_ct_intern((cname ? cname : ""));
+    if ((!a[adt].variants[v].cname))     {
         return (-1);
     }
     a[adt].variants[v].nfields = 0;
@@ -5646,72 +5634,72 @@ int frontend_sym_ct_adt_add_variant(int adt, const char * name, const char * cna
     a[adt].nvariants++;
     return v;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4194 */
-int frontend_sym_ct_adt_add_field(int adt, int v, const char * name, const char * type) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4198 */
+int ct_frontend_sym_ct_adt_add_field(int adt, int v, const char * name, const char * type) {
     int n;
     int f;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n))) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
         return (-1);
     }
-    if (((v < 0) || (v >= a[adt].nvariants))) {
+    if (((v < 0) || (v >= a[adt].nvariants)))     {
         return (-1);
     }
-    if (adt_ensure_fields(adt, v, (a[adt].variants[v].nfields + 1)) != 0) {
+    if (ct_adt_ensure_fields(adt, v, (a[adt].variants[v].nfields + 1)) != 0)     {
         return (-1);
     }
     a = frontend_sym_g_adts;
     f = a[adt].variants[v].nfields;
-    a[adt].variants[v].fields[f].name = runtime_text_ct_intern((name ? name : ""));
-    if ((!a[adt].variants[v].fields[f].name)) {
+    a[adt].variants[v].fields[f].name = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!a[adt].variants[v].fields[f].name))     {
         return (-1);
     }
-    a[adt].variants[v].fields[f].type = runtime_text_ct_intern((type ? type : ""));
-    if ((!a[adt].variants[v].fields[f].type)) {
+    a[adt].variants[v].fields[f].type = ct_runtime_text_ct_intern((type ? type : ""));
+    if ((!a[adt].variants[v].fields[f].type))     {
         return (-1);
     }
     a[adt].variants[v].nfields++;
     return f;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4216 */
-int frontend_sym_ct_adt_set_template(int adt, int ntparams) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4220 */
+int ct_frontend_sym_ct_adt_set_template(int adt, int ntparams) {
     int n;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
-    if ((((!a) || (adt < 0)) || (adt >= n))) {
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
         return (-1);
     }
-    if (((ntparams < 0) || (ntparams > CAP_LIMIT))) {
+    if (((ntparams < 0) || (ntparams > CAP_LIMIT)))     {
         return (-1);
     }
     a[adt].is_template = 1;
     a[adt].ntparams = ntparams;
     return 0;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4228 */
-int frontend_sym_ct_adt_add_tparam(int adt, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4232 */
+int ct_frontend_sym_ct_adt_add_tparam(int adt, const char * name) {
     int n;
     int k;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
     const char * * grown;
-    if ((((!a) || (adt < 0)) || (adt >= n))) {
+    if ((((!a) || (adt < 0)) || (adt >= n)))     {
         return (-1);
     }
-    if (((a[adt].ntparams < 0) || (a[adt].ntparams >= CAP_LIMIT))) {
+    if (((a[adt].ntparams < 0) || (a[adt].ntparams >= CAP_LIMIT)))     {
         return (-1);
     }
-    if ((a[adt].ntparams + 1) > a[adt].tcap) {
+    if ((a[adt].ntparams + 1) > a[adt].tcap)     {
         int cap = ((a[adt].tcap > 0) ? a[adt].tcap : 2);
-        while (((cap < (a[adt].ntparams + 1)) && (cap < CAP_LIMIT))) {
+        while (((cap < (a[adt].ntparams + 1)) && (cap < CAP_LIMIT)))         {
             cap *= 2;
         }
-        if (cap > CAP_LIMIT) {
+        if (cap > CAP_LIMIT)         {
             cap = CAP_LIMIT;
         }
-        if ((a[adt].ntparams + 1) > cap) {
+        if ((a[adt].ntparams + 1) > cap)         {
             return (-1);
         }
         grown = (const char * *)(realloc(a[adt].tparams, ((size_t)(cap) * sizeof((*grown)))));
-        if ((!grown)) {
+        if ((!grown))         {
             return (-1);
         }
         a = frontend_sym_g_adts;
@@ -5720,68 +5708,68 @@ int frontend_sym_ct_adt_add_tparam(int adt, const char * name) {
     }
     a = frontend_sym_g_adts;
     k = a[adt].ntparams;
-    a[adt].tparams[k] = runtime_text_ct_intern((name ? name : ""));
-    if ((!a[adt].tparams[k])) {
+    a[adt].tparams[k] = ct_runtime_text_ct_intern((name ? name : ""));
+    if ((!a[adt].tparams[k]))     {
         return (-1);
     }
     a[adt].ntparams = (k + 1);
     return k;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4259 */
-int frontend_sym_ct_adt_inst_add(int tmpl, const char * full, int nargs, char * * cargs) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4263 */
+int ct_frontend_sym_ct_adt_inst_add(int tmpl, const char * full, int nargs, char * * cargs) {
     int n;
     int v;
     int f;
     int k;
     int arow;
     int vrow;
-    struct frontend_sym_Adt * a = frontend_sym_ct_adts((&n));
+    struct frontend_sym_Adt * a = ct_frontend_sym_ct_adts((&n));
     int ti;
     const char * sub;
-    if ((((((!a) || (tmpl < 0)) || (tmpl >= n)) || (!full)) || (!full[0]))) {
+    if ((((((!a) || (tmpl < 0)) || (tmpl >= n)) || (!full)) || (!full[0])))     {
         return (-1);
     }
-    ti = frontend_sym_ct_adt_find(full);
-    if (ti >= 0) {
+    ti = ct_frontend_sym_ct_adt_find(full);
+    if (ti >= 0)     {
         return ti;
     }
-    if ((!a[tmpl].is_template)) {
+    if ((!a[tmpl].is_template))     {
         return (-1);
     }
-    if (nargs != a[tmpl].ntparams) {
+    if (nargs != a[tmpl].ntparams)     {
         return (-1);
     }
-    arow = frontend_sym_ct_adt_add(full, full, a[tmpl].is_pub, a[tmpl].owner, a[tmpl].path, a[tmpl].line);
-    if (arow < 0) {
+    arow = ct_frontend_sym_ct_adt_add(full, full, a[tmpl].is_pub, a[tmpl].owner, a[tmpl].path, a[tmpl].line);
+    if (arow < 0)     {
         return arow;
     }
     a = frontend_sym_g_adts;
     a[arow].tmpl = tmpl;
-    for (v = 0; v < a[tmpl].nvariants; v++) {
-        vrow = frontend_sym_ct_adt_add_variant(arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, a[tmpl].variants[v].line, a[tmpl].variants[v].col);
-        if (vrow < 0) {
+    for (v = 0; v < a[tmpl].nvariants; v++)     {
+        vrow = ct_frontend_sym_ct_adt_add_variant(arow, a[tmpl].variants[v].name, a[tmpl].variants[v].cname, a[tmpl].variants[v].line, a[tmpl].variants[v].col);
+        if (vrow < 0)         {
             return (-1);
         }
         a = frontend_sym_g_adts;
-        for (f = 0; f < a[tmpl].variants[v].nfields; f++) {
+        for (f = 0; f < a[tmpl].variants[v].nfields; f++)         {
             sub = a[tmpl].variants[v].fields[f].type;
-            for (k = 0; k < nargs; k++) {
-                sub = frontend_sym_ct_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
-                if ((!sub)) {
+            for (k = 0; k < nargs; k++)             {
+                sub = ct_frontend_sym_ct_generic_subst_text(sub, a[tmpl].tparams[k], ((cargs && cargs[k]) ? cargs[k] : ""));
+                if ((!sub))                 {
                     return (-1);
                 }
             }
-            if ((sub && strchr(sub, '<'))) {
-                char * rbuf = tool_sh_ct_scratch_alloc(CAP_LIMIT);
-                if ((rbuf && (frontend_sym_ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0))) {
-                    const char * pooled = runtime_text_ct_intern(rbuf);
-                    if ((!pooled)) {
+            if ((sub && strchr(sub, '<')))             {
+                char * rbuf = ct_tool_sh_ct_scratch_alloc(CAP_LIMIT);
+                if ((rbuf && (ct_frontend_sym_ct_inst_resolve(sub, rbuf, CAP_LIMIT) == 0)))                 {
+                    const char * pooled = ct_runtime_text_ct_intern(rbuf);
+                    if ((!pooled))                     {
                         return (-1);
                     }
                     sub = pooled;
                 }
             }
-            if (frontend_sym_ct_adt_add_field(arow, vrow, a[tmpl].variants[v].fields[f].name, sub) < 0) {
+            if (ct_frontend_sym_ct_adt_add_field(arow, vrow, a[tmpl].variants[v].fields[f].name, sub) < 0)             {
                 return (-1);
             }
             a = frontend_sym_g_adts;
@@ -5789,53 +5777,53 @@ int frontend_sym_ct_adt_inst_add(int tmpl, const char * full, int nargs, char * 
     }
     return arow;
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4311 */
-int frontend_sym_ct_adt_from_type(const char * spelling) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4315 */
+int ct_frontend_sym_ct_adt_from_type(const char * spelling) {
     const char * raw;
     const char * base;
     const char * tgt;
     const char * rn;
     struct frontend_sym_Symbols * sym;
     int a;
-    if (((!spelling) || (!spelling[0]))) {
+    if (((!spelling) || (!spelling[0])))     {
         return (-1);
     }
-    raw = frontend_sym_adt_strip_type_text(spelling);
-    if (((!raw) || (!raw[0]))) {
+    raw = ct_frontend_sym_adt_strip_type_text(spelling);
+    if (((!raw) || (!raw[0])))     {
         return (-1);
     }
-    a = frontend_sym_ct_adt_find(raw);
-    if (a >= 0) {
+    a = ct_frontend_sym_ct_adt_find(raw);
+    if (a >= 0)     {
         return a;
     }
-    sym = frontend_sym_symbols_get();
+    sym = ct_frontend_sym_symbols_get();
     rn = sym->__frontend_sym_symbolops_vptr->resolve_type_text(sym, raw);
-    if (((rn && rn[0]) && (strcmp(rn, raw) != 0))) {
-        base = frontend_sym_adt_strip_type_text(rn);
-        if (base) {
-            a = frontend_sym_ct_adt_find(base);
-            if (a >= 0) {
+    if (((rn && rn[0]) && (strcmp(rn, raw) != 0)))     {
+        base = ct_frontend_sym_adt_strip_type_text(rn);
+        if (base)         {
+            a = ct_frontend_sym_ct_adt_find(base);
+            if (a >= 0)             {
                 return a;
             }
         }
     }
     tgt = sym->__frontend_sym_symbolops_vptr->type_target_text(sym, raw);
-    if (tgt) {
-        base = frontend_sym_adt_strip_type_text(tgt);
-        if (base) {
-            a = frontend_sym_ct_adt_find(base);
-            if (a >= 0) {
+    if (tgt)     {
+        base = ct_frontend_sym_adt_strip_type_text(tgt);
+        if (base)         {
+            a = ct_frontend_sym_ct_adt_find(base);
+            if (a >= 0)             {
                 return a;
             }
         }
     }
-    if (((rn && rn[0]) && (strcmp(rn, raw) != 0))) {
+    if (((rn && rn[0]) && (strcmp(rn, raw) != 0)))     {
         tgt = sym->__frontend_sym_symbolops_vptr->type_target_text(sym, rn);
-        if (tgt) {
-            base = frontend_sym_adt_strip_type_text(tgt);
-            if (base) {
-                a = frontend_sym_ct_adt_find(base);
-                if (a >= 0) {
+        if (tgt)         {
+            base = ct_frontend_sym_adt_strip_type_text(tgt);
+            if (base)             {
+                a = ct_frontend_sym_ct_adt_find(base);
+                if (a >= 0)                 {
                     return a;
                 }
             }
@@ -5843,351 +5831,351 @@ int frontend_sym_ct_adt_from_type(const char * spelling) {
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4359 */
-int frontend_sym_sym_type_find(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4363 */
+int ct_frontend_sym_sym_type_find(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->find_type(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4364 */
-int frontend_sym_sym_type_index_build(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4368 */
+int ct_frontend_sym_sym_type_index_build(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->tindex_build(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4369 */
-void frontend_sym_sym_type_index_put(struct frontend_sym_Symbols * self, int ti) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4373 */
+void ct_frontend_sym_sym_type_index_put(struct frontend_sym_Symbols * self, int ti) {
     self->__frontend_sym_symbolops_vptr->tindex_put(self, ti);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4374 */
-void frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4378 */
+void ct_frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols * self) {
     self->__frontend_sym_symbolops_vptr->tindex_drop(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4379 */
-int frontend_sym_sym_type_add(struct frontend_sym_Symbols * self, const char * name, int kind) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4383 */
+int ct_frontend_sym_sym_type_add(struct frontend_sym_Symbols * self, const char * name, int kind) {
     return self->__frontend_sym_symbolops_vptr->add_type(self, name, kind);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4384 */
-int frontend_sym_sym_type_set_target(struct frontend_sym_Symbols * self, const char * name, const char * target) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4388 */
+int ct_frontend_sym_sym_type_set_target(struct frontend_sym_Symbols * self, const char * name, const char * target) {
     return self->__frontend_sym_symbolops_vptr->set_type_target(self, name, target);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4389 */
-int frontend_sym_sym_type_target_of(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4393 */
+int ct_frontend_sym_sym_type_target_of(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->type_target_of(self, name, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4394 */
-const char * frontend_sym_sym_type_target_text(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4398 */
+const char * ct_frontend_sym_sym_type_target_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->type_target_text(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4399 */
-int frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols * self, const char * name, const char * full) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4403 */
+int ct_frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols * self, const char * name, const char * full) {
     return self->__frontend_sym_symbolops_vptr->add_bare_type(self, name, full);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4404 */
-int frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4408 */
+int ct_frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_type_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4409 */
-int frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4413 */
+int ct_frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_bare_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4414 */
-int frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4418 */
+int ct_frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_alias_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4419 */
-int frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4423 */
+int ct_frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4424 */
-int frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4428 */
+int ct_frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_global_type_alias_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4429 */
-int frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols * self, const char * name, const char * full) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4433 */
+int ct_frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols * self, const char * name, const char * full) {
     return self->__frontend_sym_symbolops_vptr->add_alias(self, name, full);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4434 */
-int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4438 */
+int ct_frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->ns_decl_name(self, name, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4439 */
-const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4443 */
+const char * ct_frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->ns_decl_text(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4444 */
-int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4448 */
+int ct_frontend_sym_sym_type_resolve(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->resolve_type(self, name, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4449 */
-const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4453 */
+const char * ct_frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->resolve_type_text(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4456 */
-int frontend_sym_sym_fn_find(struct frontend_sym_Symbols * self, const char * cname) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4460 */
+int ct_frontend_sym_sym_fn_find(struct frontend_sym_Symbols * self, const char * cname) {
     return self->__frontend_sym_symbolops_vptr->find_func(self, cname);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4461 */
-int frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4465 */
+int ct_frontend_sym_sym_fn_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_fn_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4466 */
-struct frontend_sym_Fn * frontend_sym_sym_fn_at(struct frontend_sym_Symbols * self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4470 */
+struct frontend_sym_Fn * ct_frontend_sym_sym_fn_at(struct frontend_sym_Symbols * self, int i) {
     return self->__frontend_sym_symbolops_vptr->fn_at(self, i);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4471 */
-const char * frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols * self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4475 */
+const char * ct_frontend_sym_sym_fn_ptype(struct frontend_sym_Symbols * self, int fi, int k) {
     return self->__frontend_sym_symbolops_vptr->fn_ptype(self, fi, k);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4476 */
-const char * frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols * self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4480 */
+const char * ct_frontend_sym_sym_fn_pdim(struct frontend_sym_Symbols * self, int fi, int k) {
     return self->__frontend_sym_symbolops_vptr->fn_pdim(self, fi, k);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4481 */
-int frontend_sym_sym_fn_pann(struct frontend_sym_Symbols * self, int fi, int k) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4485 */
+int ct_frontend_sym_sym_fn_pann(struct frontend_sym_Symbols * self, int fi, int k) {
     return self->__frontend_sym_symbolops_vptr->fn_pann(self, fi, k);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4486 */
-int frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols * self, int fi, int k, const char * type, const char * dim, int ann) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4490 */
+int ct_frontend_sym_sym_fn_set_param(struct frontend_sym_Symbols * self, int fi, int k, const char * type, const char * dim, int ann) {
     return self->__frontend_sym_symbolops_vptr->fn_set_param(self, fi, k, type, dim, ann);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4491 */
-int frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols * self, int dst, int src) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4495 */
+int ct_frontend_sym_sym_fn_copy_row(struct frontend_sym_Symbols * self, int dst, int src) {
     return self->__frontend_sym_symbolops_vptr->fn_copy_row(self, dst, src);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4496 */
-int frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols * self, int fi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4500 */
+int ct_frontend_sym_sym_fn_ensure_param_capacity(struct frontend_sym_Symbols * self, int fi, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_fn_param_capacity(self, fi, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4501 */
-int frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4505 */
+int ct_frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->resolve_func(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4506 */
-int frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4510 */
+int ct_frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_ginst_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4513 */
-int frontend_sym_sym_scope_grow(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4517 */
+int ct_frontend_sym_sym_scope_grow(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->grow(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4518 */
-int frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols * self, const char * name, const char * type) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4522 */
+int ct_frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols * self, const char * name, const char * type) {
     return self->__frontend_sym_symbolops_vptr->declare_var(self, name, type);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4523 */
-int frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols * self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4527 */
+int ct_frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols * self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
     return self->__frontend_sym_symbolops_vptr->declare_global(self, name, type, cname, ns, imported);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4528 */
-int frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols * self, const char * name, const char * cname, const char * ns, int imported) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4532 */
+int ct_frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols * self, const char * name, const char * cname, const char * ns, int imported) {
     return self->__frontend_sym_symbolops_vptr->declare_const(self, name, cname, ns, imported);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4533 */
-int frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4537 */
+int ct_frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->is_const_name(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4538 */
-int frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4542 */
+int ct_frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->var_cname(self, name, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4543 */
-const char * frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4547 */
+const char * ct_frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->var_cname_text(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4548 */
-int frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4552 */
+int ct_frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->var_ambiguous(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4553 */
-const char * frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols * self, const char * qual, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4557 */
+const char * ct_frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols * self, const char * qual, const char * name) {
     return self->__frontend_sym_symbolops_vptr->find_qualified_global(self, qual, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4558 */
-int frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4562 */
+int ct_frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->find_var(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4563 */
-int frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4567 */
+int ct_frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->var_type(self, name, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4568 */
-const char * frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4572 */
+const char * ct_frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->var_type_text(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4573 */
-struct frontend_sym_Var * frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols * self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4577 */
+struct frontend_sym_Var * ct_frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols * self, int i) {
     return self->__frontend_sym_symbolops_vptr->var_at(self, i);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4578 */
-int frontend_sym_sym_scope_at(struct frontend_sym_Symbols * self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4582 */
+int ct_frontend_sym_sym_scope_at(struct frontend_sym_Symbols * self, int i) {
     return self->__frontend_sym_symbolops_vptr->scope_at(self, i);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4583 */
-int frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4587 */
+int ct_frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_var_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4588 */
-int frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4592 */
+int ct_frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_scope_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4593 */
-int frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4597 */
+int ct_frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_closure_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4598 */
-int frontend_sym_sym_scope_push(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4602 */
+int ct_frontend_sym_sym_scope_push(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->push_scope(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4603 */
-int frontend_sym_sym_scope_pop(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4607 */
+int ct_frontend_sym_sym_scope_pop(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->pop_scope(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4608 */
-int frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols * self, const char * owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4612 */
+int ct_frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols * self, const char * owner) {
     return self->__frontend_sym_symbolops_vptr->closure_new(self, owner);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4613 */
-const char * frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4617 */
+const char * ct_frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->unit_name(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4618 */
-int frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4622 */
+int ct_frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->reserved_name(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4623 */
-const char * frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4627 */
+const char * ct_frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->cname_src(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4628 */
-int frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4632 */
+int ct_frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_cname_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4633 */
-void frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols * self, int ci) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4637 */
+void ct_frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols * self, int ci) {
     self->__frontend_sym_symbolops_vptr->cname_index_put(self, ci);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4638 */
-int frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4642 */
+int ct_frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->cname_reindex(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4643 */
-int frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols * self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4647 */
+int ct_frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols * self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
     return self->__frontend_sym_symbolops_vptr->cname_claim(self, cname, src, file, line, space, linkage);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4648 */
-void frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4652 */
+void ct_frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols * self) {
     self->__frontend_sym_symbolops_vptr->cname_reset(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4653 */
-int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols * self, const char * msg) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4657 */
+int ct_frontend_sym_sym_scope_fail(struct frontend_sym_Symbols * self, const char * msg) {
     return self->__frontend_sym_symbolops_vptr->fail(self, msg);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4658 */
-const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4662 */
+const char * ct_frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->last_error(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4665 */
-int frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4669 */
+int ct_frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
     return self->__frontend_sym_symbolops_vptr->add_meth_ann(self, host, name, pann, nparams, variadic);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4670 */
-int frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols * self, const char * host, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4674 */
+int ct_frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols * self, const char * host, const char * name) {
     return self->__frontend_sym_symbolops_vptr->meth_variadic(self, host, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4675 */
-int frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, int * pann, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4679 */
+int ct_frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, int * pann, int cap) {
     return self->__frontend_sym_symbolops_vptr->find_meth_ann(self, host, name, pann, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4680 */
-int frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4684 */
+int ct_frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->find_struct(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4685 */
-int frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4689 */
+int ct_frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->sindex_build(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4690 */
-void frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols * self, int si) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4694 */
+void ct_frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols * self, int si) {
     self->__frontend_sym_symbolops_vptr->sindex_put(self, si);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4695 */
-void frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols * self) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4699 */
+void ct_frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols * self) {
     self->__frontend_sym_symbolops_vptr->sindex_drop(self);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4700 */
-int frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4704 */
+int ct_frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->add_struct(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4705 */
-struct frontend_sym_StructDef * frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols * self, int i) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4709 */
+struct frontend_sym_StructDef * ct_frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols * self, int i) {
     return self->__frontend_sym_symbolops_vptr->struct_at(self, i);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4710 */
-struct frontend_sym_Field * frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols * self, int si, int fi) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4714 */
+struct frontend_sym_Field * ct_frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols * self, int si, int fi) {
     return self->__frontend_sym_symbolops_vptr->struct_field_at(self, si, fi);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4715 */
-int frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4719 */
+int ct_frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_struct_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4720 */
-int frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols * self, int si, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4724 */
+int ct_frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols * self, int si, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(self, si, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4725 */
-int frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4729 */
+int ct_frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_tmpl_field_capacity(self, ti, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4730 */
-int frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4734 */
+int ct_frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->add_struct_inst(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4735 */
-int frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4739 */
+int ct_frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->find_trait(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4740 */
-int frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols * self, const char * name) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4744 */
+int ct_frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols * self, const char * name) {
     return self->__frontend_sym_symbolops_vptr->add_trait(self, name);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4745 */
-int frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4749 */
+int ct_frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_trait_table_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4750 */
-int frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4754 */
+int ct_frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_trait_capacity(self, ti, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4755 */
-int frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols * self, int ti, int mi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4759 */
+int ct_frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols * self, int ti, int mi, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(self, ti, mi, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4760 */
-int frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols * self, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4764 */
+int ct_frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_meth_ann_capacity(self, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4765 */
-int frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols * self, int mi, int need) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4769 */
+int ct_frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols * self, int mi, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_meth_ann_param_capacity(self, mi, need);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4770 */
-int frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols * self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4774 */
+int ct_frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols * self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
     return self->__frontend_sym_symbolops_vptr->trait_inst(self, tname, nargs, args, cargs, owner);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4775 */
-int frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols * self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4779 */
+int ct_frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols * self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
     return self->__frontend_sym_symbolops_vptr->impl_use_concrete(self, use, nargs, args, cargs, owner, out, cap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4780 */
-int frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols * self, const char * stype, const char * method, char * tout, int tcap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4784 */
+int ct_frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols * self, const char * stype, const char * method, char * tout, int tcap) {
     return self->__frontend_sym_symbolops_vptr->method_trait(self, stype, method, tout, tcap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4785 */
-const char * frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols * self, const char * stype, const char * method) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4789 */
+const char * ct_frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols * self, const char * stype, const char * method) {
     return self->__frontend_sym_symbolops_vptr->method_trait_text(self, stype, method);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4790 */
-int frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first, char * other, int ocap) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4794 */
+int ct_frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     return self->__frontend_sym_symbolops_vptr->method_trait_amb(self, stype, method, first, other, ocap);
 }
-/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4795 */
-const char * frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first) {
+/* selfhost/ct-ast/frontend/sym/Symbols.h.ct:4799 */
+const char * ct_frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first) {
     return self->__frontend_sym_symbolops_vptr->method_trait_amb_text(self, stype, method, first);
 }

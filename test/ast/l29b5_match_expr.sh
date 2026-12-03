@@ -7,8 +7,9 @@
 #            argument, return) and the statement form keeps working beside it.
 # E-l29b5-2: the subject is evaluated exactly once (`next_node` counter).
 # E-l29b5-3: an arm whose block ends in `return` diverges and needs no `yield`.
-# E-l29b5-4: the generated C is a GNU statement expression with one match
-#            temporary and one result temporary; no `yield` spelling survives.
+# E-l29b5-4: the generated C is ordinary statements with one match
+#            temporary and one result temporary; no `yield` spelling and no
+#            GNU statement expression survives.
 # E-l29b5-5: `--types` stays clean on the fixture (the arm type is written
 #            into the type stream).
 # E-l29b5-6: the three `yield` negatives keep their positioned text: a block
@@ -55,10 +56,10 @@ if [ -f "$c" ]; then
     else
         bad "the expression match did not lower to a match + result temporary"
     fi
-    if has "$c" "({ " && grep -qE '__ct_mres[0-9]+;' "$c"; then
+    if no "$c" "({ " && grep -qE '__ct_mres[0-9]+' "$c"; then
         ok
     else
-        bad "the expression match is not a GNU statement expression"
+        bad "the expression match is still a GNU statement expression"
     fi
     if no "$c" "yield"; then
         ok

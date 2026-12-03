@@ -224,7 +224,7 @@ struct tool_driver_Driver;
 struct tool_diag_DiagRegistry {
     int unused;
 };
-const char * tool_diag_ct_diag_code_for_error(const char *);
-const char * tool_diag_ct_diag_warn_code(int);
+const char * ct_tool_diag_ct_diag_code_for_error(const char *);
+const char * ct_tool_diag_ct_diag_warn_code(int);
 
 #endif

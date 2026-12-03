@@ -45,7 +45,7 @@ int main(void)
     enum E e = E_B;
     union U u;
     u.i = 3;
-    return take_enum(e) == 1 && take_union(&u) == 3 ? 0 : 1;
+    return ct_take_enum(e) == 1 && ct_take_union(&u) == 3 ? 0 : 1;
 }
 C
 if cc -std=c99 -Wall -Wextra -Werror -I "$work" "$work/consumer.c" "$work/lib.a" -o "$work/consumer" >"$work/cc.log" 2>&1 \

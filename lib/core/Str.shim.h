@@ -82,11 +82,11 @@ static int ct_str_find_char(const char *s, int c) __attribute__((unused));
 static int ct_str_starts_with(const char *s, const char *prefix) __attribute__((unused));
 static int ct_str_ends_with(const char *s, const char *suffix) __attribute__((unused));
 static int ct_str_copy(const char *s, char *out, int cap) __attribute__((unused));
-static int ct_str_slice(const char *s, int start, int end, char *out, int cap) __attribute__((unused));
+static int ct_str_slice_copy(const char *s, int start, int end, char *out, int cap) __attribute__((unused));
 static int ct_str_concat(const char *a, const char *b, char *out, int cap) __attribute__((unused));
 static int ct_str_lower(const char *s, char *out, int cap) __attribute__((unused));
 static int ct_str_upper(const char *s, char *out, int cap) __attribute__((unused));
-static int ct_str_compare(const char *a, const char *b) __attribute__((unused));
+static int ct_str_compare_cstr(const char *a, const char *b) __attribute__((unused));
 static void ct_str_copy_from(char *dst, const char *src, int n) __attribute__((unused));
 static void ct_str_move_from(char *dst, const char *src, int n) __attribute__((unused));
 static void ct_str_fill(char *dst, int c, int n) __attribute__((unused));
@@ -295,7 +295,7 @@ static inline int ct_str_copy(const char *s, char *out, int cap)
 
 /* Copy the half-open byte range [start, end) of `s` into `out`; -1 when the
    range is out of bounds or the buffer is too small. */
-static inline int ct_str_slice(const char *s, int start, int end, char *out, int cap)
+static inline int ct_str_slice_copy(const char *s, int start, int end, char *out, int cap)
 {
     int n;
     int i;
@@ -368,7 +368,7 @@ static inline int ct_str_upper(const char *s, char *out, int cap)
 
 /* Lexicographic comparison, the `strcmp` shape: negative, zero or positive.
    The byte order is unsigned (D-036 U3). */
-static inline int ct_str_compare(const char *a, const char *b)
+static inline int ct_str_compare_cstr(const char *a, const char *b)
 {
     if (!a) a = "";
     if (!b) b = "";

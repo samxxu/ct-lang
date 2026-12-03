@@ -237,14 +237,14 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-int tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
-int tool_pkg_ct_pkg_get(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_install(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_update(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
-int tool_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
-int tool_pkg_ct_index_verify(int, char * *, const char *, const char *);
-int tool_pkg_ct_index_refresh(int, char * *, const char *, const char *);
+int ct_tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
+int ct_tool_pkg_ct_pkg_get(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_install(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_update(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_verify(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_pkg_migrate(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_index_verify(int, char * *, const char *, const char *);
+int ct_tool_pkg_ct_index_refresh(int, char * *, const char *, const char *);
 
 #endif

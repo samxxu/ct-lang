@@ -225,17 +225,17 @@ struct tool_driver_Driver;
 struct tool_driver_SourceScan {
     int unused;
 };
-int tool_driver_file_has_import(const char *);
-int tool_driver_src_has_word(const char *, const char *);
-int tool_driver_src_has_prefix(const char *, const char *);
-int tool_driver_src_id0(int);
-int tool_driver_src_idc(int);
-const char * tool_driver_src_skip_ws_com(const char *);
-int tool_driver_src_recv_after(const char *);
-int tool_driver_src_has_str_recv(const char *);
-int tool_driver_src_has_new_expr(const char *);
-int tool_driver_src_has_Box_type(const char *);
-int tool_driver_src_declares_Box(const char *);
-int tool_driver_layer_wanted(const char *, int);
+int ct_tool_driver_file_has_import(const char *);
+int ct_tool_driver_src_has_word(const char *, const char *);
+int ct_tool_driver_src_has_prefix(const char *, const char *);
+int ct_tool_driver_src_id0(int);
+int ct_tool_driver_src_idc(int);
+const char * ct_tool_driver_src_skip_ws_com(const char *);
+int ct_tool_driver_src_recv_after(const char *);
+int ct_tool_driver_src_has_str_recv(const char *);
+int ct_tool_driver_src_has_new_expr(const char *);
+int ct_tool_driver_src_has_Box_type(const char *);
+int ct_tool_driver_src_declares_Box(const char *);
+int ct_tool_driver_layer_wanted(const char *, int);
 
 #endif

@@ -48,11 +48,11 @@ if ! "$CT" "$tmp/prog.ct" -o "$tmp/prog.c" >"$tmp/out" 2>"$tmp/err"; then
 fi
 
 # 1) the table definition is const
-if grep -q '^static const struct Greeter_vtbl Person_Greeter_vtable __attribute__((unused)) = {$' "$tmp/prog.c"; then
+if grep -q '^static const struct Greeter_vtbl ct_Person_Greeter_vtable __attribute__((unused)) = {$' "$tmp/prog.c"; then
     :
 else
     echo "FAIL p64cv: the vtable definition is not const" >&2
-    grep -n 'Person_Greeter_vtable' "$tmp/prog.c" | head -3 >&2
+    grep -n 'ct_Person_Greeter_vtable' "$tmp/prog.c" | head -3 >&2
     fail=1
 fi
 

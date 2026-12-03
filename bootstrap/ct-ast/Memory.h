@@ -251,7 +251,7 @@ struct backend_mem_MemoryOps_iface {
     const struct backend_mem_MemoryOps_vtbl *vt;
 };
 
-extern const struct backend_mem_MemoryOps_vtbl backend_mem_Memory_backend_mem_MemoryOps_vtable;
+extern const struct backend_mem_MemoryOps_vtbl ct_backend_mem_Memory_backend_mem_MemoryOps_vtable;
 
 struct backend_mem_Memory {
     struct runtime_arena_Arena * arena;
@@ -271,6 +271,6 @@ struct backend_mem_Memory {
     const char * errmsg;
     const struct backend_mem_MemoryOps_vtbl *__backend_mem_memoryops_vptr;
 };
-struct backend_mem_Memory * backend_mem_memory_get(void);
+struct backend_mem_Memory * ct_backend_mem_memory_get(void);
 
 #endif

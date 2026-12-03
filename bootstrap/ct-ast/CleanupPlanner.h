@@ -233,20 +233,20 @@ struct tool_driver_Driver;
 struct backend_lir_CleanupPlanner {
     int unused;
 };
-int backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, int, int);
-int backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession *, int, struct Vec_int *);
-int backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession *, int, struct Vec_int *);
-int backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession *, int, int, int);
-int backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, int, int, struct Vec_int *);
-int backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, int, int, struct Vec_int *);
-int backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession *, int, int, int);
-int backend_lir_lw_sb_tail(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_block_within(struct backend_lir_LowerSession *, int, int);
-int backend_lir_lw_lir_mentions(struct backend_lir_LowerSession *, int, const char *);
-int backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_push_loop(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_loop_id(struct backend_lir_LowerSession *);
-int backend_lir_lw_push_break(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_break_id(struct backend_lir_LowerSession *);
+int ct_backend_lir_lw_active_for_return(struct backend_lir_LowerSession *, int, int, int, int);
+int ct_backend_lir_lw_add_cleanups_to_stmt(struct backend_lir_LowerSession *, int, struct Vec_int *);
+int ct_backend_lir_lw_add_cleanups_to_block(struct backend_lir_LowerSession *, int, struct Vec_int *);
+int ct_backend_lir_lw_tail_cleanups(struct backend_lir_LowerSession *, int, int, int);
+int ct_backend_lir_lw_jump_cleanups(struct backend_lir_LowerSession *, int, int, int, int, int, struct Vec_int *);
+int ct_backend_lir_lw_return_cleanups(struct backend_lir_LowerSession *, int, int, int, int, struct Vec_int *);
+int ct_backend_lir_lw_sb_release_stmt(struct backend_lir_LowerSession *, int, int, int);
+int ct_backend_lir_lw_sb_tail(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_block_within(struct backend_lir_LowerSession *, int, int);
+int ct_backend_lir_lw_lir_mentions(struct backend_lir_LowerSession *, int, const char *);
+int ct_backend_lir_lw_func_has_cleanup(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_push_loop(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_loop_id(struct backend_lir_LowerSession *);
+int ct_backend_lir_lw_push_break(struct backend_lir_LowerSession *, int);
+int ct_backend_lir_lw_break_id(struct backend_lir_LowerSession *);
 
 #endif

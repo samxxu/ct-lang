@@ -220,8 +220,8 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
 struct frontend_module_ct_amal_buf {
     char * p;
@@ -251,87 +251,87 @@ struct frontend_module_ct_amal_merge {
     char * userrefs;
     int nuserrefs;
 };
-int frontend_module_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
-int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
-void frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
-static int amal_space(int);
-static int amal_ident_start(int);
-static int amal_ident(int);
-static int ab_need(struct frontend_module_ct_amal_buf *, int);
-static int ab_put(struct frontend_module_ct_amal_buf *, const char *, int);
-static int ab_cat(struct frontend_module_ct_amal_buf *, const char *);
-static int ab_line(struct frontend_module_ct_amal_buf *, const char *);
-static void ab_free(struct frontend_module_ct_amal_buf *);
-static char * amal_dup(const char *);
-static int al_add(struct frontend_module_ct_amal_list *, const char *, const char *, int);
-static void al_free(struct frontend_module_ct_amal_list *);
-static int read_all(const char *, char * *, int *);
-static int write_all(const char *, const char *, int);
-static int norm_eq(const char *, const char *);
-static int contains(const char *, const char *);
-static int drop_name(char * *, int, const char *);
-static int include_name(const char *, char *, int);
-static int pp_marker(const char *);
-static int pp_guard(const char *);
-static void strip_attr(const char *, char *, int);
-static int is_keyword(const char *);
-static int item_name(const char *, char *, int);
-static int text_is_forward(const char *);
-static int text_is_type(const char *);
-static int text_is_def(const char *);
-static int seek_nl(const char *, int, int);
-static int next_item(const char *, int, int *, int *, int *);
-static int item_seen(struct frontend_module_ct_amal_list *, const char *);
-static int decl_seen(struct frontend_module_ct_amal_list *, const char *);
-static int pp_seen(struct frontend_module_ct_amal_list *, const char *);
-static int text_seen_norm(struct frontend_module_ct_amal_list *, const char *);
-static int item_copy(const char *, int, int, char * *);
-static int merge_pp(struct frontend_module_ct_amal_merge *, const char *);
-static void put_types(struct frontend_module_ct_amal_buf *, struct frontend_module_ct_amal_list *);
-static int uses_by_value(const char *, const char *);
-static int list_has_tag(struct frontend_module_ct_amal_list *, const char *);
-static int merge_single_header(struct frontend_module_ct_amal_merge *, char * *, int, char * *, int, char * *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_module_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
+int ct_frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
+void ct_frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
+static __attribute__((unused)) int ct_amal_space(int);
+static __attribute__((unused)) int ct_amal_ident_start(int);
+static __attribute__((unused)) int ct_amal_ident(int);
+static __attribute__((unused)) int ct_ab_need(struct frontend_module_ct_amal_buf *, int);
+static __attribute__((unused)) int ct_ab_put(struct frontend_module_ct_amal_buf *, const char *, int);
+static __attribute__((unused)) int ct_ab_cat(struct frontend_module_ct_amal_buf *, const char *);
+static __attribute__((unused)) int ct_ab_line(struct frontend_module_ct_amal_buf *, const char *);
+static __attribute__((unused)) void ct_ab_free(struct frontend_module_ct_amal_buf *);
+static __attribute__((unused)) char * ct_amal_dup(const char *);
+static __attribute__((unused)) int ct_al_add(struct frontend_module_ct_amal_list *, const char *, const char *, int);
+static __attribute__((unused)) void ct_al_free(struct frontend_module_ct_amal_list *);
+static __attribute__((unused)) int ct_read_all(const char *, char * *, int *);
+static __attribute__((unused)) int ct_write_all(const char *, const char *, int);
+static __attribute__((unused)) int ct_norm_eq(const char *, const char *);
+static __attribute__((unused)) int ct_contains(const char *, const char *);
+static __attribute__((unused)) int ct_drop_name(char * *, int, const char *);
+static __attribute__((unused)) int ct_include_name(const char *, char *, int);
+static __attribute__((unused)) int ct_pp_marker(const char *);
+static __attribute__((unused)) int ct_pp_guard(const char *);
+static __attribute__((unused)) void ct_strip_attr(const char *, char *, int);
+static __attribute__((unused)) int ct_is_keyword(const char *);
+static __attribute__((unused)) int ct_item_name(const char *, char *, int);
+static __attribute__((unused)) int ct_text_is_forward(const char *);
+static __attribute__((unused)) int ct_text_is_type(const char *);
+static __attribute__((unused)) int ct_text_is_def(const char *);
+static __attribute__((unused)) int ct_seek_nl(const char *, int, int);
+static __attribute__((unused)) int ct_next_item(const char *, int, int *, int *, int *);
+static __attribute__((unused)) int ct_item_seen(struct frontend_module_ct_amal_list *, const char *);
+static __attribute__((unused)) int ct_decl_seen(struct frontend_module_ct_amal_list *, const char *);
+static __attribute__((unused)) int ct_pp_seen(struct frontend_module_ct_amal_list *, const char *);
+static __attribute__((unused)) int ct_text_seen_norm(struct frontend_module_ct_amal_list *, const char *);
+static __attribute__((unused)) int ct_item_copy(const char *, int, int, char * *);
+static __attribute__((unused)) int ct_merge_pp(struct frontend_module_ct_amal_merge *, const char *);
+static __attribute__((unused)) void ct_put_types(struct frontend_module_ct_amal_buf *, struct frontend_module_ct_amal_list *);
+static __attribute__((unused)) int ct_uses_by_value(const char *, const char *);
+static __attribute__((unused)) int ct_list_has_tag(struct frontend_module_ct_amal_list *, const char *);
+static __attribute__((unused)) int ct_merge_single_header(struct frontend_module_ct_amal_merge *, char * *, int, char * *, int, char * *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:106 */
-static int amal_space(int c) {
+static __attribute__((unused)) int ct_amal_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\r')) || (c == '\n'));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:111 */
-static int amal_ident_start(int c) {
+static __attribute__((unused)) int ct_amal_ident_start(int c) {
     return ((((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z'))) || (c == '_'));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:116 */
-static int amal_ident(int c) {
-    return (amal_ident_start(c) || ((c >= '0') && (c <= '9')));
+static __attribute__((unused)) int ct_amal_ident(int c) {
+    return (ct_amal_ident_start(c) || ((c >= '0') && (c <= '9')));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:121 */
-static int ab_need(struct frontend_module_ct_amal_buf * b, int need) {
+static __attribute__((unused)) int ct_ab_need(struct frontend_module_ct_amal_buf * b, int need) {
     int cap;
     char * np;
-    if (need < 0) {
+    if (need < 0)     {
         return (-1);
     }
-    if (need <= b->cap) {
+    if (need <= b->cap)     {
         return 0;
     }
     cap = ((b->cap > 0) ? b->cap : 4096);
-    while (cap < need) {
+    while (cap < need)     {
         cap = (cap * 2);
     }
     np = (char *)(realloc(b->p, (size_t)(cap)));
-    if ((!np)) {
+    if ((!np))     {
         fprintf(stderr, "ctc: out of memory\n");
         return (-1);
     }
@@ -340,14 +340,14 @@ static int ab_need(struct frontend_module_ct_amal_buf * b, int need) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:140 */
-static int ab_put(struct frontend_module_ct_amal_buf * b, const char * s, int n) {
-    if (n <= 0) {
+static __attribute__((unused)) int ct_ab_put(struct frontend_module_ct_amal_buf * b, const char * s, int n) {
+    if (n <= 0)     {
         return 0;
     }
-    if (ab_need(b, ((b->len + n) + 1)) != 0) {
+    if (ct_ab_need(b, ((b->len + n) + 1)) != 0)     {
         return (-1);
     }
-    if (s) {
+    if (s)     {
         memcpy((b->p + b->len), s, (size_t)(n));
     }
     b->len += n;
@@ -355,70 +355,70 @@ static int ab_put(struct frontend_module_ct_amal_buf * b, const char * s, int n)
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:150 */
-static int ab_cat(struct frontend_module_ct_amal_buf * b, const char * s) {
-    if ((!s)) {
+static __attribute__((unused)) int ct_ab_cat(struct frontend_module_ct_amal_buf * b, const char * s) {
+    if ((!s))     {
         return 0;
     }
-    return ab_put(b, s, (int)(strlen(s)));
+    return ct_ab_put(b, s, (int)(strlen(s)));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:156 */
-static int ab_line(struct frontend_module_ct_amal_buf * b, const char * s) {
-    if (ab_cat(b, s) != 0) {
+static __attribute__((unused)) int ct_ab_line(struct frontend_module_ct_amal_buf * b, const char * s) {
+    if (ct_ab_cat(b, s) != 0)     {
         return (-1);
     }
-    return ab_put(b, "\n", 1);
+    return ct_ab_put(b, "\n", 1);
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:162 */
-static void ab_free(struct frontend_module_ct_amal_buf * b) {
+static __attribute__((unused)) void ct_ab_free(struct frontend_module_ct_amal_buf * b) {
     free(b->p);
     b->p = 0;
     b->len = 0;
     b->cap = 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:170 */
-static char * amal_dup(const char * s) {
+static __attribute__((unused)) char * ct_amal_dup(const char * s) {
     size_t n;
     char * p;
-    if ((!s)) {
+    if ((!s))     {
         s = "";
     }
     n = (strlen(s) + 1);
     p = (char *)(malloc(n));
-    if ((!p)) {
+    if ((!p))     {
         return 0;
     }
     memcpy(p, s, n);
     return p;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:183 */
-static int al_add(struct frontend_module_ct_amal_list * l, const char * text, const char * name, int kind) {
+static __attribute__((unused)) int ct_al_add(struct frontend_module_ct_amal_list * l, const char * text, const char * name, int kind) {
     struct frontend_module_ct_amal_item * nv;
     int cap;
-    if (l->n >= l->cap) {
+    if (l->n >= l->cap)     {
         cap = ((l->cap > 0) ? (l->cap * 2) : 64);
         nv = (struct frontend_module_ct_amal_item *)(realloc(l->v, ((size_t)(cap) * sizeof((*nv)))));
-        if ((!nv)) {
+        if ((!nv))         {
             fprintf(stderr, "ctc: out of memory\n");
             return (-1);
         }
         l->v = nv;
         l->cap = cap;
     }
-    l->v[l->n].text = amal_dup(text);
-    l->v[l->n].name = amal_dup((name ? name : ""));
+    l->v[l->n].text = ct_amal_dup(text);
+    l->v[l->n].name = ct_amal_dup((name ? name : ""));
     l->v[l->n].kind = kind;
     l->v[l->n].is_inst = 0;
     l->v[l->n].is_rt = 0;
-    if (((!l->v[l->n].text) || (!l->v[l->n].name))) {
+    if (((!l->v[l->n].text) || (!l->v[l->n].name)))     {
         return (-1);
     }
     l->n++;
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:209 */
-static void al_free(struct frontend_module_ct_amal_list * l) {
+static __attribute__((unused)) void ct_al_free(struct frontend_module_ct_amal_list * l) {
     int i;
-    for (i = 0; i < l->n; i++) {
+    for (i = 0; i < l->n; i++)     {
         free(l->v[i].text);
         free(l->v[i].name);
     }
@@ -428,7 +428,7 @@ static void al_free(struct frontend_module_ct_amal_list * l) {
     l->cap = 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:223 */
-static int read_all(const char * path, char * * out, int * outlen) {
+static __attribute__((unused)) int ct_read_all(const char * path, char * * out, int * outlen) {
     FILE * f;
     long n;
     char * p;
@@ -436,30 +436,30 @@ static int read_all(const char * path, char * * out, int * outlen) {
     (*out) = 0;
     (*outlen) = 0;
     f = fopen(path, "rb");
-    if ((!f)) {
+    if ((!f))     {
         return (-1);
     }
-    if (fseek(f, 0, SEEK_END) != 0) {
+    if (fseek(f, 0, SEEK_END) != 0)     {
         fclose(f);
         return (-1);
     }
     n = ftell(f);
-    if (((n < 0) || (n > 268435456L))) {
+    if (((n < 0) || (n > 268435456L)))     {
         fclose(f);
         return (-1);
     }
-    if (fseek(f, 0, SEEK_SET) != 0) {
+    if (fseek(f, 0, SEEK_SET) != 0)     {
         fclose(f);
         return (-1);
     }
     p = (char *)(malloc(((size_t)(n) + 1)));
-    if ((!p)) {
+    if ((!p))     {
         fclose(f);
         return (-1);
     }
     got = fread(p, 1, (size_t)(n), f);
     fclose(f);
-    if (got != (size_t)(n)) {
+    if (got != (size_t)(n))     {
         free(p);
         return (-1);
     }
@@ -469,35 +469,35 @@ static int read_all(const char * path, char * * out, int * outlen) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:264 */
-static int write_all(const char * path, const char * p, int n) {
+static __attribute__((unused)) int ct_write_all(const char * path, const char * p, int n) {
     FILE * f;
     size_t put;
     f = fopen(path, "wb");
-    if ((!f)) {
+    if ((!f))     {
         return (-1);
     }
     put = ((n > 0) ? fwrite(p, 1, (size_t)(n), f) : 0);
-    if (fclose(f) != 0) {
+    if (fclose(f) != 0)     {
         return (-1);
     }
-    if (put != (size_t)(n)) {
+    if (put != (size_t)(n))     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:279 */
-static int norm_eq(const char * a, const char * b) {
-    for (; ; ) {
-        while (((*a) && amal_space((unsigned char)((*a))))) {
+static __attribute__((unused)) int ct_norm_eq(const char * a, const char * b) {
+    for (; ; )     {
+        while (((*a) && ct_amal_space((unsigned char)((*a)))))         {
             a++;
         }
-        while (((*b) && amal_space((unsigned char)((*b))))) {
+        while (((*b) && ct_amal_space((unsigned char)((*b)))))         {
             b++;
         }
-        if ((*a) != (*b)) {
+        if ((*a) != (*b))         {
             return 0;
         }
-        if ((!(*a))) {
+        if ((!(*a)))         {
             return 1;
         }
         a++;
@@ -505,63 +505,63 @@ static int norm_eq(const char * a, const char * b) {
     }
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:291 */
-static int contains(const char * hay, const char * needle) {
+static __attribute__((unused)) int ct_contains(const char * hay, const char * needle) {
     size_t hn;
     size_t nn;
     size_t i;
-    if ((((!hay) || (!needle)) || (!needle[0]))) {
+    if ((((!hay) || (!needle)) || (!needle[0])))     {
         return 0;
     }
     hn = strlen(hay);
     nn = strlen(needle);
-    if (nn > hn) {
+    if (nn > hn)     {
         return 0;
     }
-    for (i = 0; (i + nn) <= hn; i++) {
-        if (strncmp((hay + i), needle, nn) == 0) {
+    for (i = 0; (i + nn) <= hn; i++)     {
+        if (strncmp((hay + i), needle, nn) == 0)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:304 */
-static int drop_name(char * * dropnames, int ndrop, const char * name) {
+static __attribute__((unused)) int ct_drop_name(char * * dropnames, int ndrop, const char * name) {
     int i;
-    for (i = 0; i < ndrop; i++) {
-        if ((dropnames[i] && (strcmp(dropnames[i], name) == 0))) {
+    for (i = 0; i < ndrop; i++)     {
+        if ((dropnames[i] && (strcmp(dropnames[i], name) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:314 */
-static int include_name(const char * line, char * name, int cap) {
+static __attribute__((unused)) int ct_include_name(const char * line, char * name, int cap) {
     const char * q;
     const char * e;
     int n;
-    while (((*line) && amal_space((unsigned char)((*line))))) {
+    while (((*line) && ct_amal_space((unsigned char)((*line)))))     {
         line++;
     }
-    if (strncmp(line, "#include", 8) != 0) {
+    if (strncmp(line, "#include", 8) != 0)     {
         return 0;
     }
     line += 8;
-    while (((*line) && amal_space((unsigned char)((*line))))) {
+    while (((*line) && ct_amal_space((unsigned char)((*line)))))     {
         line++;
     }
-    if ((*line) != '"') {
+    if ((*line) != '"')     {
         return 0;
     }
     line++;
     q = line;
-    while (((*q) && ((*q) != '"'))) {
+    while (((*q) && ((*q) != '"')))     {
         q++;
     }
-    if ((*q) != '"') {
+    if ((*q) != '"')     {
         return 0;
     }
     n = (int)((q - line));
-    if (n >= cap) {
+    if (n >= cap)     {
         n = (cap - 1);
     }
     e = line;
@@ -570,74 +570,74 @@ static int include_name(const char * line, char * name, int cap) {
     return 1;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:339 */
-static int pp_marker(const char * line) {
+static __attribute__((unused)) int ct_pp_marker(const char * line) {
     const char * p;
     int digits = 0;
     p = line;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
-    if (((p[0] != '/') || (p[1] != '*'))) {
+    if (((p[0] != '/') || (p[1] != '*')))     {
         return 0;
     }
     p += 2;
-    while ((((*p) && ((*p) != '\n')) && (!((p[0] == '*') && (p[1] == '/'))))) {
+    while ((((*p) && ((*p) != '\n')) && (!((p[0] == '*') && (p[1] == '/')))))     {
         p++;
     }
-    if ((!((p[0] == '*') && (p[1] == '/')))) {
+    if ((!((p[0] == '*') && (p[1] == '/'))))     {
         return 0;
     }
     p--;
-    while (((p > line) && amal_space((unsigned char)((*p))))) {
+    while (((p > line) && ct_amal_space((unsigned char)((*p)))))     {
         p--;
     }
-    while ((((p > line) && ((*p) >= '0')) && ((*p) <= '9'))) {
+    while ((((p > line) && ((*p) >= '0')) && ((*p) <= '9')))     {
         digits = 1;
         p--;
     }
     return (digits && ((*p) == ':'));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:356 */
-static int pp_guard(const char * line) {
+static __attribute__((unused)) int ct_pp_guard(const char * line) {
     const char * p;
     p = line;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
-    if (((strncmp(p, "#ifndef", 7) == 0) || (strncmp(p, "#define", 7) == 0))) {
-        if (contains(p, "_H")) {
+    if (((strncmp(p, "#ifndef", 7) == 0) || (strncmp(p, "#define", 7) == 0)))     {
+        if (ct_contains(p, "_H"))         {
             return 1;
         }
     }
-    if (strcmp(p, "#endif") == 0) {
+    if (strcmp(p, "#endif") == 0)     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:370 */
-static void strip_attr(const char * s, char * out, int cap) {
+static __attribute__((unused)) void ct_strip_attr(const char * s, char * out, int cap) {
     int o;
     int i;
     int depth;
     o = 0;
     i = 0;
-    while ((s[i] && (o < (cap - 1)))) {
-        if (strncmp((s + i), "__attribute__", 13) == 0) {
+    while ((s[i] && (o < (cap - 1))))     {
+        if (strncmp((s + i), "__attribute__", 13) == 0)         {
             int j;
             j = (i + 13);
-            while ((s[j] && amal_space((unsigned char)(s[j])))) {
+            while ((s[j] && ct_amal_space((unsigned char)(s[j]))))             {
                 j++;
             }
-            if (s[j] == '(') {
+            if (s[j] == '(')             {
                 depth = 0;
-                while (s[j]) {
-                    if (s[j] == '(') {
+                while (s[j])                 {
+                    if (s[j] == '(')                     {
                         depth++;
                     }
-                    else {
-                        if (s[j] == ')') {
+                    else                     {
+                        if (s[j] == ')')                         {
                             depth--;
-                            if (depth == 0) {
+                            if (depth == 0)                             {
                                 j++;
                                 break;
                             }
@@ -654,24 +654,24 @@ static void strip_attr(const char * s, char * out, int cap) {
     out[o] = 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:403 */
-static int is_keyword(const char * s) {
+static __attribute__((unused)) int ct_is_keyword(const char * s) {
     static const char * const kw[] = {
         "static", "void", "int", "char", "long", "short", "unsigned",
         "signed", "const", "struct", "union", "enum", "inline", "extern",
         "double", "float", "_Bool", "register", "volatile"
     };
     int i;
-    for (i = 0; i < (int)((sizeof(kw) / sizeof(kw[0]))); i++) {
-        if (strcmp(s, kw[i]) == 0) {
+    for (i = 0; i < (int)((sizeof(kw) / sizeof(kw[0]))); i++)     {
+        if (strcmp(s, kw[i]) == 0)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:414 */
-static int item_name(const char * text, char * out, int cap) {
-    char * line = tool_sh_ct_scratch_alloc(4096);
-    char * clean = tool_sh_ct_scratch_alloc(4096);
+static __attribute__((unused)) int ct_item_name(const char * text, char * out, int cap) {
+    char * line = ct_tool_sh_ct_scratch_alloc(4096);
+    char * clean = ct_tool_sh_ct_scratch_alloc(4096);
     const char * p;
     const char * lp;
     const char * paren;
@@ -682,90 +682,90 @@ static int item_name(const char * text, char * out, int cap) {
     int n;
     int i;
     int o;
-    char * tok = tool_sh_ct_scratch_alloc(256);
+    char * tok = ct_tool_sh_ct_scratch_alloc(256);
     int tokcap;
     out[0] = 0;
-    if ((((!line) || (!clean)) || (!tok))) {
+    if ((((!line) || (!clean)) || (!tok)))     {
         return 0;
     }
     p = text;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
-    if (((((strncmp(p, "static struct {", 15) == 0) || (strncmp(p, "static const struct {", 21) == 0)) || (strncmp(p, "struct {", 8) == 0)) || (strncmp(p, "union {", 7) == 0))) {
+    if (((((strncmp(p, "static struct {", 15) == 0) || (strncmp(p, "static const struct {", 21) == 0)) || (strncmp(p, "struct {", 8) == 0)) || (strncmp(p, "union {", 7) == 0)))     {
         int depth = 0;
         int seen = 0;
         int end = (-1);
-        for (i = 0; (p[i] && (p[i] != '\n')); i++) {
-            if (p[i] == '{') {
+        for (i = 0; (p[i] && (p[i] != '\n')); i++)         {
+            if (p[i] == '{')             {
                 depth++;
                 seen = 1;
             }
-            else {
-                if (p[i] == '}') {
+            else             {
+                if (p[i] == '}')                 {
                     depth--;
-                    if ((seen && (depth == 0))) {
+                    if ((seen && (depth == 0)))                     {
                         end = (i + 1);
                         break;
                     }
                 }
             }
         }
-        if (end > 0) {
+        if (end > 0)         {
             lp = (p + end);
-            while (((*lp) && amal_space((unsigned char)((*lp))))) {
+            while (((*lp) && ct_amal_space((unsigned char)((*lp)))))             {
                 lp++;
             }
             o = 0;
-            while ((amal_ident((unsigned char)((*lp))) && (o < (cap - 1)))) {
+            while ((ct_amal_ident((unsigned char)((*lp))) && (o < (cap - 1))))             {
                 out[o++] = (*lp++);
             }
             out[o] = 0;
-            if (o > 0) {
+            if (o > 0)             {
                 return 0;
             }
         }
     }
     n = 0;
-    while (((p[n] && (p[n] != '\n')) && (n < (4096 - 1)))) {
+    while (((p[n] && (p[n] != '\n')) && (n < (4096 - 1))))     {
         line[n] = p[n];
         n++;
     }
     line[n] = 0;
-    strip_attr(line, clean, 4096);
+    ct_strip_attr(line, clean, 4096);
     p = clean;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     paren = strchr(p, '(');
     eq = strchr(p, '=');
     semi = strchr(p, ';');
-    if (((paren && ((!eq) || (paren < eq))) && ((!semi) || (paren < semi)))) {
+    if (((paren && ((!eq) || (paren < eq))) && ((!semi) || (paren < semi))))     {
         const char * head_end = paren;
         last = 0;
         b = p;
-        while (b < head_end) {
-            while (((b < head_end) && (!amal_ident_start((unsigned char)((*b)))))) {
+        while (b < head_end)         {
+            while (((b < head_end) && (!ct_amal_ident_start((unsigned char)((*b))))))             {
                 b++;
             }
-            if (b >= head_end) {
+            if (b >= head_end)             {
                 break;
             }
             i = 0;
-            while ((((b < head_end) && amal_ident((unsigned char)((*b)))) && (i < (256 - 1)))) {
+            while ((((b < head_end) && ct_amal_ident((unsigned char)((*b)))) && (i < (256 - 1))))             {
                 tok[i++] = (*b++);
             }
             tok[i] = 0;
             tokcap = i;
             (void)(tokcap);
-            if ((!is_keyword(tok))) {
+            if ((!ct_is_keyword(tok)))             {
                 last = (b - i);
             }
         }
-        if (last) {
+        if (last)         {
             o = 0;
             b = last;
-            while ((amal_ident((unsigned char)((*b))) && (o < (cap - 1)))) {
+            while ((ct_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
                 out[o++] = (*b++);
             }
             out[o] = 0;
@@ -773,27 +773,27 @@ static int item_name(const char * text, char * out, int cap) {
         }
         return 0;
     }
-{
+    {
         int end = (int)(strlen(p));
-        if ((eq && ((int)((eq - p)) < end))) {
+        if ((eq && ((int)((eq - p)) < end)))         {
             end = (int)((eq - p));
         }
-        if ((semi && ((int)((semi - p)) < end))) {
+        if ((semi && ((int)((semi - p)) < end)))         {
             end = (int)((semi - p));
         }
         last = 0;
         i = 0;
-        while (i < end) {
-            if (p[i] == '[') {
-                while (((i < end) && (p[i] != ']'))) {
+        while (i < end)         {
+            if (p[i] == '[')             {
+                while (((i < end) && (p[i] != ']')))                 {
                     i++;
                 }
                 i++;
                 continue;
             }
-            if (amal_ident_start((unsigned char)(p[i]))) {
+            if (ct_amal_ident_start((unsigned char)(p[i])))             {
                 int j = i;
-                while (((j < end) && amal_ident((unsigned char)(p[j])))) {
+                while (((j < end) && ct_amal_ident((unsigned char)(p[j]))))                 {
                     j++;
                 }
                 last = (p + i);
@@ -802,10 +802,10 @@ static int item_name(const char * text, char * out, int cap) {
             }
             i++;
         }
-        if (last) {
+        if (last)         {
             o = 0;
             b = last;
-            while ((amal_ident((unsigned char)((*b))) && (o < (cap - 1)))) {
+            while ((ct_amal_ident((unsigned char)((*b))) && (o < (cap - 1))))             {
                 out[o++] = (*b++);
             }
             out[o] = 0;
@@ -814,75 +814,75 @@ static int item_name(const char * text, char * out, int cap) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:527 */
-static int text_is_forward(const char * text) {
-    char * clean = tool_sh_ct_scratch_alloc(4096);
+static __attribute__((unused)) int ct_text_is_forward(const char * text) {
+    char * clean = ct_tool_sh_ct_scratch_alloc(4096);
     const char * p;
     int n;
-    if ((!clean)) {
+    if ((!clean))     {
         return 0;
     }
-    strip_attr(text, clean, 4096);
+    ct_strip_attr(text, clean, 4096);
     p = clean;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
-    if ((!(((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0)))) {
+    if ((!(((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0))))     {
         return 0;
     }
-    if (((((!strchr(p, ';')) || strchr(p, '{')) || strchr(p, '(')) || strchr(p, ','))) {
+    if (((((!strchr(p, ';')) || strchr(p, '{')) || strchr(p, '(')) || strchr(p, ',')))     {
         return 0;
     }
     n = (int)(strlen(p));
-    while (((n > 0) && amal_space((unsigned char)(p[(n - 1)])))) {
+    while (((n > 0) && ct_amal_space((unsigned char)(p[(n - 1)]))))     {
         n--;
     }
     return ((n > 0) && (p[(n - 1)] == ';'));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:548 */
-static int text_is_type(const char * text) {
-    char * clean = tool_sh_ct_scratch_alloc(4096);
+static __attribute__((unused)) int ct_text_is_type(const char * text) {
+    char * clean = ct_tool_sh_ct_scratch_alloc(4096);
     const char * p;
     int n;
-    if ((!clean)) {
+    if ((!clean))     {
         return 0;
     }
-    strip_attr(text, clean, 4096);
+    ct_strip_attr(text, clean, 4096);
     p = clean;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
-    if ((!((((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0)) || (strncmp(p, "typedef ", 8) == 0)))) {
+    if ((!((((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0)) || (strncmp(p, "typedef ", 8) == 0))))     {
         return 0;
     }
-    if ((!strchr(p, '{'))) {
+    if ((!strchr(p, '{')))     {
         return 0;
     }
     n = (int)(strlen(p));
-    while (((n > 0) && amal_space((unsigned char)(p[(n - 1)])))) {
+    while (((n > 0) && ct_amal_space((unsigned char)(p[(n - 1)]))))     {
         n--;
     }
     return (((n >= 2) && (p[(n - 1)] == ';')) && (p[(n - 2)] == '}'));
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:567 */
-static int text_is_def(const char * text) {
-    char * clean = tool_sh_ct_scratch_alloc(4096);
+static __attribute__((unused)) int ct_text_is_def(const char * text) {
+    char * clean = ct_tool_sh_ct_scratch_alloc(4096);
     const char * p;
     const char * eq;
     const char * semi;
     int n;
-    if ((!clean)) {
+    if ((!clean))     {
         return 0;
     }
-    strip_attr(text, clean, 4096);
+    ct_strip_attr(text, clean, 4096);
     p = clean;
-    while (((*p) && amal_space((unsigned char)((*p))))) {
+    while (((*p) && ct_amal_space((unsigned char)((*p)))))     {
         p++;
     }
     n = (int)(strlen(p));
-    while (((n > 0) && amal_space((unsigned char)(p[(n - 1)])))) {
+    while (((n > 0) && ct_amal_space((unsigned char)(p[(n - 1)]))))     {
         n--;
     }
-    if (((n > 0) && (p[(n - 1)] == ';'))) {
+    if (((n > 0) && (p[(n - 1)] == ';')))     {
         eq = strchr(p, '=');
         semi = strchr(p, ';');
         return (eq && ((!semi) || (eq < semi)));
@@ -890,17 +890,17 @@ static int text_is_def(const char * text) {
     return (strchr(p, '{') != 0);
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:590 */
-static int seek_nl(const char * t, int len, int pos) {
-    while (((pos < len) && (t[pos] != '\n'))) {
+static __attribute__((unused)) int ct_seek_nl(const char * t, int len, int pos) {
+    while (((pos < len) && (t[pos] != '\n')))     {
         pos++;
     }
-    if (pos < len) {
+    if (pos < len)     {
         pos++;
     }
     return pos;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:601 */
-static int next_item(const char * t, int len, int * pos, int * start, int * nlen) {
+static __attribute__((unused)) int ct_next_item(const char * t, int len, int * pos, int * start, int * nlen) {
     int p;
     int s;
     int depth;
@@ -909,44 +909,44 @@ static int next_item(const char * t, int len, int * pos, int * start, int * nlen
     int c;
     int lastcode;
     p = (*pos);
-    for (; ; ) {
-        while (((p < len) && ((((t[p] == ' ') || (t[p] == '\t')) || (t[p] == '\r')) || (t[p] == '\n')))) {
+    for (; ; )     {
+        while (((p < len) && ((((t[p] == ' ') || (t[p] == '\t')) || (t[p] == '\r')) || (t[p] == '\n'))))         {
             p++;
         }
-        if (p >= len) {
+        if (p >= len)         {
             (*pos) = p;
             return 0;
         }
-        if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/'))) {
-            p = seek_nl(t, len, p);
+        if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/')))         {
+            p = ct_seek_nl(t, len, p);
             continue;
         }
-        if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '*'))) {
+        if ((((t[p] == '/') && ((p + 1) < len)) && (t[(p + 1)] == '*')))         {
             int cs = p;
             p += 2;
-            while ((((p + 1) < len) && (!((t[p] == '*') && (t[(p + 1)] == '/'))))) {
+            while ((((p + 1) < len) && (!((t[p] == '*') && (t[(p + 1)] == '/')))))             {
                 p++;
             }
             p += 2;
-            if (p > len) {
+            if (p > len)             {
                 p = len;
             }
-{
+            {
                 int k;
                 int digits = 0;
                 int colon = 0;
                 k = (p - 3);
-                while (((k > cs) && amal_space((unsigned char)(t[k])))) {
+                while (((k > cs) && ct_amal_space((unsigned char)(t[k]))))                 {
                     k--;
                 }
-                while ((((k > cs) && (t[k] >= '0')) && (t[k] <= '9'))) {
+                while ((((k > cs) && (t[k] >= '0')) && (t[k] <= '9')))                 {
                     digits = 1;
                     k--;
                 }
-                if (t[k] == ':') {
+                if (t[k] == ':')                 {
                     colon = 1;
                 }
-                if ((digits && colon)) {
+                if ((digits && colon))                 {
                     (*pos) = p;
                     (*start) = cs;
                     (*nlen) = (p - cs);
@@ -958,8 +958,8 @@ static int next_item(const char * t, int len, int * pos, int * start, int * nlen
         break;
     }
     s = p;
-    if (t[p] == '#') {
-        p = seek_nl(t, len, p);
+    if (t[p] == '#')     {
+        p = ct_seek_nl(t, len, p);
         (*pos) = p;
         (*start) = s;
         (*nlen) = (p - s);
@@ -969,59 +969,59 @@ static int next_item(const char * t, int len, int * pos, int * start, int * nlen
     instr = 0;
     incom = 0;
     lastcode = 0;
-    while (p < len) {
+    while (p < len)     {
         c = (unsigned char)(t[p]);
-        if (incom) {
-            if ((((c == '*') && ((p + 1) < len)) && (t[(p + 1)] == '/'))) {
+        if (incom)         {
+            if ((((c == '*') && ((p + 1) < len)) && (t[(p + 1)] == '/')))             {
                 incom = 0;
                 p++;
             }
         }
-        else {
-            if (instr) {
-                if (c == '\\') {
+        else         {
+            if (instr)             {
+                if (c == '\\')                 {
                     p++;
                 }
-                else {
-                    if (c == instr) {
+                else                 {
+                    if (c == instr)                     {
                         instr = 0;
                     }
-                    else {
+                    else                     {
                         lastcode = c;
                     }
                 }
             }
-            else {
-                if ((((c == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/'))) {
-                    p = seek_nl(t, len, p);
-                    if (((depth == 0) && ((lastcode == ';') || (lastcode == '}')))) {
+            else             {
+                if ((((c == '/') && ((p + 1) < len)) && (t[(p + 1)] == '/')))                 {
+                    p = ct_seek_nl(t, len, p);
+                    if (((depth == 0) && ((lastcode == ';') || (lastcode == '}'))))                     {
                         break;
                     }
                     continue;
                 }
-                else {
-                    if ((((c == '/') && ((p + 1) < len)) && (t[(p + 1)] == '*'))) {
+                else                 {
+                    if ((((c == '/') && ((p + 1) < len)) && (t[(p + 1)] == '*')))                     {
                         incom = 1;
                         p++;
                     }
-                    else {
-                        if (((c == '"') || (c == '\''))) {
+                    else                     {
+                        if (((c == '"') || (c == '\'')))                         {
                             instr = c;
                             lastcode = c;
                         }
-                        else {
-                            if ((!amal_space(c))) {
+                        else                         {
+                            if ((!ct_amal_space(c)))                             {
                                 lastcode = c;
                             }
-                            if (c == '{') {
+                            if (c == '{')                             {
                                 depth++;
                             }
-                            else {
-                                if (c == '}') {
+                            else                             {
+                                if (c == '}')                                 {
                                     depth--;
                                 }
-                                else {
-                                    if ((((c == '\n') && (depth == 0)) && ((lastcode == ';') || (lastcode == '}')))) {
+                                else                                 {
+                                    if ((((c == '\n') && (depth == 0)) && ((lastcode == ';') || (lastcode == '}'))))                                     {
                                         break;
                                     }
                                 }
@@ -1039,61 +1039,61 @@ static int next_item(const char * t, int len, int * pos, int * start, int * nlen
     return 2;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:696 */
-static int item_seen(struct frontend_module_ct_amal_list * l, const char * name) {
+static __attribute__((unused)) int ct_item_seen(struct frontend_module_ct_amal_list * l, const char * name) {
     int i;
-    for (i = 0; i < l->n; i++) {
-        if (strcmp(l->v[i].name, name) == 0) {
+    for (i = 0; i < l->n; i++)     {
+        if (strcmp(l->v[i].name, name) == 0)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:705 */
-static int decl_seen(struct frontend_module_ct_amal_list * l, const char * text) {
+static __attribute__((unused)) int ct_decl_seen(struct frontend_module_ct_amal_list * l, const char * text) {
     int i;
-    char * name = tool_sh_ct_scratch_alloc(4096);
+    char * name = ct_tool_sh_ct_scratch_alloc(4096);
     name[0] = 0;
-    item_name(text, name, 4096);
-    for (i = 0; i < l->n; i++) {
-        if (norm_eq(l->v[i].text, text)) {
+    ct_item_name(text, name, 4096);
+    for (i = 0; i < l->n; i++)     {
+        if (ct_norm_eq(l->v[i].text, text))         {
             return 1;
         }
-        if (((name[0] && l->v[i].name[0]) && (strcmp(l->v[i].name, name) == 0))) {
+        if (((name[0] && l->v[i].name[0]) && (strcmp(l->v[i].name, name) == 0)))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:720 */
-static int pp_seen(struct frontend_module_ct_amal_list * l, const char * text) {
+static __attribute__((unused)) int ct_pp_seen(struct frontend_module_ct_amal_list * l, const char * text) {
     int i;
-    for (i = 0; i < l->n; i++) {
-        if (norm_eq(l->v[i].text, text)) {
+    for (i = 0; i < l->n; i++)     {
+        if (ct_norm_eq(l->v[i].text, text))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:729 */
-static int text_seen_norm(struct frontend_module_ct_amal_list * l, const char * text) {
+static __attribute__((unused)) int ct_text_seen_norm(struct frontend_module_ct_amal_list * l, const char * text) {
     int i;
-    for (i = 0; i < l->n; i++) {
-        if (norm_eq(l->v[i].text, text)) {
+    for (i = 0; i < l->n; i++)     {
+        if (ct_norm_eq(l->v[i].text, text))         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:739 */
-static int item_copy(const char * t, int start, int nlen, char * * out) {
+static __attribute__((unused)) int ct_item_copy(const char * t, int start, int nlen, char * * out) {
     int n;
     char * p;
     n = nlen;
-    while (((n > 0) && amal_space((unsigned char)(t[((start + n) - 1)])))) {
+    while (((n > 0) && ct_amal_space((unsigned char)(t[((start + n) - 1)]))))     {
         n--;
     }
     p = (char *)(malloc(((size_t)(n) + 1)));
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     memcpy(p, (t + start), (size_t)(n));
@@ -1102,7 +1102,7 @@ static int item_copy(const char * t, int start, int nlen, char * * out) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:758 */
-int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf * out, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop, int guard) {
+int ct_frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf * out, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop, int guard) {
     struct frontend_module_ct_amal_list pp;
     struct frontend_module_ct_amal_list fwd;
     struct frontend_module_ct_amal_list plain;
@@ -1119,57 +1119,57 @@ int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_bu
     char * text;
     char * src;
     int srclen;
-    char * name = tool_sh_ct_scratch_alloc(4096);
-    char * inc = tool_sh_ct_scratch_alloc(1024);
+    char * name = ct_tool_sh_ct_scratch_alloc(4096);
+    char * inc = ct_tool_sh_ct_scratch_alloc(1024);
     memset((&pp), 0, sizeof(pp));
     memset((&fwd), 0, sizeof(fwd));
     memset((&plain), 0, sizeof(plain));
     memset((&inst), 0, sizeof(inst));
     memset((&decls), 0, sizeof(decls));
     rc = (-1);
-    if (((!name) || (!inc))) {
+    if (((!name) || (!inc)))     {
         goto done;
     }
-    if ((banner && banner[0])) {
-        if (ab_line(out, banner) != 0) {
+    if ((banner && banner[0]))     {
+        if (ct_ab_line(out, banner) != 0)         {
             goto done;
         }
     }
-    if (guard) {
-        if (ab_line(out, "#ifndef CT_RUNTIME_H") != 0) {
+    if (guard)     {
+        if (ct_ab_line(out, "#ifndef CT_RUNTIME_H") != 0)         {
             goto done;
         }
-        if (ab_line(out, "#define CT_RUNTIME_H") != 0) {
+        if (ct_ab_line(out, "#define CT_RUNTIME_H") != 0)         {
             goto done;
         }
-        if (ab_line(out, "") != 0) {
+        if (ct_ab_line(out, "") != 0)         {
             goto done;
         }
     }
-    for (fi = 0; fi < nfiles; fi++) {
-        if ((!files[fi])) {
+    for (fi = 0; fi < nfiles; fi++)     {
+        if ((!files[fi]))         {
             continue;
         }
-        if (read_all(files[fi], (&src), (&srclen)) != 0) {
+        if (ct_read_all(files[fi], (&src), (&srclen)) != 0)         {
             continue;
         }
         pos = 0;
-        while ((kind = next_item(src, srclen, (&pos), (&start), (&nlen))) != 0) {
-            if (item_copy(src, start, nlen, (&text)) != 0) {
+        while ((kind = ct_next_item(src, srclen, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_item_copy(src, start, nlen, (&text)) != 0)             {
                 free(src);
                 goto done;
             }
-            if (kind == 1) {
-                if (pp_guard(text)) {
+            if (kind == 1)             {
+                if (ct_pp_guard(text))                 {
                     free(text);
                     continue;
                 }
-                if ((include_name(text, inc, 1024) && drop_name(dropnames, ndrop, inc))) {
+                if ((ct_include_name(text, inc, 1024) && ct_drop_name(dropnames, ndrop, inc)))                 {
                     free(text);
                     continue;
                 }
-                if ((!pp_seen((&pp), text))) {
-                    if (al_add((&pp), text, "", 0) != 0) {
+                if ((!ct_pp_seen((&pp), text)))                 {
+                    if (ct_al_add((&pp), text, "", 0) != 0)                     {
                         free(text);
                         free(src);
                         goto done;
@@ -1178,25 +1178,25 @@ int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_bu
                 free(text);
                 continue;
             }
-            if (text_is_forward(text)) {
-                if ((!decl_seen((&fwd), text))) {
+            if (ct_text_is_forward(text))             {
+                if ((!ct_decl_seen((&fwd), text)))                 {
                     name[0] = 0;
-                    item_name(text, name, 4096);
-                    if (al_add((&fwd), text, name, 2) != 0) {
+                    ct_item_name(text, name, 4096);
+                    if (ct_al_add((&fwd), text, name, 2) != 0)                     {
                         free(text);
                         free(src);
                         goto done;
                     }
                 }
             }
-            else {
-                if (text_is_type(text)) {
+            else             {
+                if (ct_text_is_type(text))                 {
                     name[0] = 0;
-                    item_name(text, name, 4096);
-{
+                    ct_item_name(text, name, 4096);
+                    {
                         struct frontend_module_ct_amal_list * dst = (strchr(name, '_') ? (&inst) : (&plain));
-                        if ((((!item_seen(dst, name)) && (!item_seen((&plain), name))) && (!item_seen((&inst), name)))) {
-                            if (al_add(dst, text, name, 3) != 0) {
+                        if ((((!ct_item_seen(dst, name)) && (!ct_item_seen((&plain), name))) && (!ct_item_seen((&inst), name))))                         {
+                            if (ct_al_add(dst, text, name, 3) != 0)                             {
                                 free(text);
                                 free(src);
                                 goto done;
@@ -1204,11 +1204,11 @@ int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_bu
                         }
                     }
                 }
-                else {
-                    if ((!decl_seen((&decls), text))) {
+                else                 {
+                    if ((!ct_decl_seen((&decls), text)))                     {
                         name[0] = 0;
-                        item_name(text, name, 4096);
-                        if (al_add((&decls), text, name, 0) != 0) {
+                        ct_item_name(text, name, 4096);
+                        if (ct_al_add((&decls), text, name, 0) != 0)                         {
                             free(text);
                             free(src);
                             goto done;
@@ -1220,79 +1220,79 @@ int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_bu
         }
         free(src);
     }
-    for (i = 0; i < pp.n; i++) {
-        if (ab_line(out, pp.v[i].text) != 0) {
+    for (i = 0; i < pp.n; i++)     {
+        if (ct_ab_line(out, pp.v[i].text) != 0)         {
             goto done;
         }
     }
-    if (((fwd.n > 0) && (ab_line(out, "") != 0))) {
+    if (((fwd.n > 0) && (ct_ab_line(out, "") != 0)))     {
         goto done;
     }
-    for (i = 0; i < fwd.n; i++) {
-        if (ab_line(out, fwd.v[i].text) != 0) {
+    for (i = 0; i < fwd.n; i++)     {
+        if (ct_ab_line(out, fwd.v[i].text) != 0)         {
             goto done;
         }
     }
-    for (i = 0; i < plain.n; i++) {
-        if (ab_line(out, plain.v[i].text) != 0) {
+    for (i = 0; i < plain.n; i++)     {
+        if (ct_ab_line(out, plain.v[i].text) != 0)         {
             goto done;
         }
     }
-    for (i = 0; i < inst.n; i++) {
-        if (ab_line(out, inst.v[i].text) != 0) {
+    for (i = 0; i < inst.n; i++)     {
+        if (ct_ab_line(out, inst.v[i].text) != 0)         {
             goto done;
         }
     }
-    for (i = 0; i < decls.n; i++) {
-        if (ab_line(out, decls.v[i].text) != 0) {
+    for (i = 0; i < decls.n; i++)     {
+        if (ct_ab_line(out, decls.v[i].text) != 0)         {
             goto done;
         }
     }
-    if (guard) {
-        if (ab_line(out, "") != 0) {
+    if (guard)     {
+        if (ct_ab_line(out, "") != 0)         {
             goto done;
         }
-        if (ab_line(out, "#endif") != 0) {
+        if (ct_ab_line(out, "#endif") != 0)         {
             goto done;
         }
     }
     rc = 0;
     done:
         ;
-        al_free((&pp));
-        al_free((&fwd));
-        al_free((&plain));
-        al_free((&inst));
-        al_free((&decls));
+        ct_al_free((&pp));
+        ct_al_free((&fwd));
+        ct_al_free((&plain));
+        ct_al_free((&inst));
+        ct_al_free((&decls));
         (void)(k);
         return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:883 */
-int frontend_module_ct_amalgam_header(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
+int ct_frontend_module_ct_amalgam_header(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct frontend_module_ct_amal_buf out;
     int rc;
     memset((&out), 0, sizeof(out));
-    rc = frontend_module_ct_amalgam_merge_header_to((&out), banner, files, nfiles, dropnames, ndrop, 1);
-    if (rc == 0) {
-        rc = write_all(outpath, (out.p ? out.p : ""), out.len);
+    rc = ct_frontend_module_ct_amalgam_merge_header_to((&out), banner, files, nfiles, dropnames, ndrop, 1);
+    if (rc == 0)     {
+        rc = ct_write_all(outpath, (out.p ? out.p : ""), out.len);
     }
-    ab_free((&out));
+    ct_ab_free((&out));
     return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:904 */
-static int merge_pp(struct frontend_module_ct_amal_merge * m, const char * text) {
-    if ((!pp_seen((&m->pp), text))) {
-        if (al_add((&m->pp), text, "", 0) != 0) {
+static __attribute__((unused)) int ct_merge_pp(struct frontend_module_ct_amal_merge * m, const char * text) {
+    if ((!ct_pp_seen((&m->pp), text)))     {
+        if (ct_al_add((&m->pp), text, "", 0) != 0)         {
             return (-1);
         }
-        if (ab_line((&m->head), text) != 0) {
+        if (ct_ab_line((&m->head), text) != 0)         {
             return (-1);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:913 */
-int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge * m, int runtime, char * * files, int nfiles, char * * dropnames, int ndrop, int keep_line) {
+int ct_frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge * m, int runtime, char * * files, int nfiles, char * * dropnames, int ndrop, int keep_line) {
     int fi;
     int pos;
     int start;
@@ -1301,56 +1301,37 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
     char * src;
     int srclen;
     char * text;
-    char * name = tool_sh_ct_scratch_alloc(4096);
-    char * inc = tool_sh_ct_scratch_alloc(1024);
+    char * name = ct_tool_sh_ct_scratch_alloc(4096);
+    char * inc = ct_tool_sh_ct_scratch_alloc(1024);
     int rc;
     rc = (-1);
-    if (((!name) || (!inc))) {
+    if (((!name) || (!inc)))     {
         goto done;
     }
-    for (fi = 0; fi < nfiles; fi++) {
-        if ((!files[fi])) {
+    for (fi = 0; fi < nfiles; fi++)     {
+        if ((!files[fi]))         {
             continue;
         }
-        if (read_all(files[fi], (&src), (&srclen)) != 0) {
+        if (ct_read_all(files[fi], (&src), (&srclen)) != 0)         {
             continue;
         }
         pos = 0;
-        while ((kind = next_item(src, srclen, (&pos), (&start), (&nlen))) != 0) {
-            if (item_copy(src, start, nlen, (&text)) != 0) {
+        while ((kind = ct_next_item(src, srclen, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_item_copy(src, start, nlen, (&text)) != 0)             {
                 free(src);
                 goto done;
             }
-            if (kind == 1) {
-                if (pp_marker(text)) {
-                    if (runtime) {
-                        if (ab_line((&m->rt), text) != 0) {
+            if (kind == 1)             {
+                if (ct_pp_marker(text))                 {
+                    if (runtime)                     {
+                        if (ct_ab_line((&m->rt), text) != 0)                         {
                             free(text);
                             free(src);
                             goto done;
                         }
                     }
-                    else {
-                        if (ab_line((&m->user), text) != 0) {
-                            free(text);
-                            free(src);
-                            goto done;
-                        }
-                    }
-                    free(text);
-                    continue;
-                }
-                if (pp_guard(text)) {
-                    free(text);
-                    continue;
-                }
-                if ((include_name(text, inc, 1024) && drop_name(dropnames, ndrop, inc))) {
-                    free(text);
-                    continue;
-                }
-                if (strncmp(text, "#line", 5) == 0) {
-                    if ((runtime && keep_line)) {
-                        if (ab_line((&m->head), text) != 0) {
+                    else                     {
+                        if (ct_ab_line((&m->user), text) != 0)                         {
                             free(text);
                             free(src);
                             goto done;
@@ -1359,7 +1340,26 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
                     free(text);
                     continue;
                 }
-                if (merge_pp(m, text) != 0) {
+                if (ct_pp_guard(text))                 {
+                    free(text);
+                    continue;
+                }
+                if ((ct_include_name(text, inc, 1024) && ct_drop_name(dropnames, ndrop, inc)))                 {
+                    free(text);
+                    continue;
+                }
+                if (strncmp(text, "#line", 5) == 0)                 {
+                    if ((runtime && keep_line))                     {
+                        if (ct_ab_line((&m->head), text) != 0)                         {
+                            free(text);
+                            free(src);
+                            goto done;
+                        }
+                    }
+                    free(text);
+                    continue;
+                }
+                if (ct_merge_pp(m, text) != 0)                 {
                     free(text);
                     free(src);
                     goto done;
@@ -1367,17 +1367,17 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
                 free(text);
                 continue;
             }
-            if (text_is_type(text)) {
-                if (runtime) {
-                    if (ab_line((&m->head), text) != 0) {
+            if (ct_text_is_type(text))             {
+                if (runtime)                 {
+                    if (ct_ab_line((&m->head), text) != 0)                     {
                         free(text);
                         free(src);
                         goto done;
                     }
                 }
-                else {
-                    if ((!text_seen_norm((&m->decls), text))) {
-                        if (((al_add((&m->decls), text, "", 0) != 0) || (ab_line((&m->head), text) != 0))) {
+                else                 {
+                    if ((!ct_text_seen_norm((&m->decls), text)))                     {
+                        if (((ct_al_add((&m->decls), text, "", 0) != 0) || (ct_ab_line((&m->head), text) != 0)))                         {
                             free(text);
                             free(src);
                             goto done;
@@ -1387,21 +1387,21 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
                 free(text);
                 continue;
             }
-            if ((!text_is_def(text))) {
+            if ((!ct_text_is_def(text)))             {
                 name[0] = 0;
-                item_name(text, name, 4096);
-                if ((runtime && (!contains(m->userrefs, name)))) {
-                    if ((!decl_seen((&m->decls), text))) {
-                        if (((al_add((&m->decls), text, name, 0) != 0) || (ab_line((&m->prelude), text) != 0))) {
+                ct_item_name(text, name, 4096);
+                if ((runtime && (!ct_contains(m->userrefs, name))))                 {
+                    if ((!ct_decl_seen((&m->decls), text)))                     {
+                        if (((ct_al_add((&m->decls), text, name, 0) != 0) || (ct_ab_line((&m->prelude), text) != 0)))                         {
                             free(text);
                             free(src);
                             goto done;
                         }
                     }
                 }
-                else {
-                    if ((!decl_seen((&m->decls), text))) {
-                        if (((al_add((&m->decls), text, name, 0) != 0) || (ab_line((&m->head), text) != 0))) {
+                else                 {
+                    if ((!ct_decl_seen((&m->decls), text)))                     {
+                        if (((ct_al_add((&m->decls), text, name, 0) != 0) || (ct_ab_line((&m->head), text) != 0)))                         {
                             free(text);
                             free(src);
                             goto done;
@@ -1412,25 +1412,25 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
                 continue;
             }
             name[0] = 0;
-            item_name(text, name, 4096);
-            if ((name[0] && item_seen((&m->defs), name))) {
+            ct_item_name(text, name, 4096);
+            if ((name[0] && ct_item_seen((&m->defs), name)))             {
                 free(text);
                 continue;
             }
-            if ((name[0] && (al_add((&m->defs), text, name, 1) != 0))) {
+            if ((name[0] && (ct_al_add((&m->defs), text, name, 1) != 0)))             {
                 free(text);
                 free(src);
                 goto done;
             }
-            if (runtime) {
-                if (ab_line((&m->rt), text) != 0) {
+            if (runtime)             {
+                if (ct_ab_line((&m->rt), text) != 0)                 {
                     free(text);
                     free(src);
                     goto done;
                 }
             }
-            else {
-                if (ab_line((&m->user), text) != 0) {
+            else             {
+                if (ct_ab_line((&m->user), text) != 0)                 {
                     free(text);
                     free(src);
                     goto done;
@@ -1446,96 +1446,96 @@ int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_me
         return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1064 */
-int frontend_module_ct_amalgam_source(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
+int ct_frontend_module_ct_amalgam_source(const char * outpath, const char * banner, char * * files, int nfiles, char * * dropnames, int ndrop) {
     struct frontend_module_ct_amal_merge m;
     struct frontend_module_ct_amal_buf out;
     int rc;
     memset((&m), 0, sizeof(m));
     memset((&out), 0, sizeof(out));
-    if ((banner && banner[0])) {
-        if (ab_line((&out), banner) != 0) {
-            ab_free((&out));
+    if ((banner && banner[0]))     {
+        if (ct_ab_line((&out), banner) != 0)         {
+            ct_ab_free((&out));
             return (-1);
         }
     }
-    rc = frontend_module_ct_amalgam_merge_source_to((&m), 1, files, nfiles, dropnames, ndrop, 1);
-    if (rc == 0) {
-        if ((((ab_put((&out), (m.head.p ? m.head.p : ""), m.head.len) != 0) || (ab_put((&out), (m.prelude.p ? m.prelude.p : ""), m.prelude.len) != 0)) || (ab_put((&out), (m.rt.p ? m.rt.p : ""), m.rt.len) != 0))) {
+    rc = ct_frontend_module_ct_amalgam_merge_source_to((&m), 1, files, nfiles, dropnames, ndrop, 1);
+    if (rc == 0)     {
+        if ((((ct_ab_put((&out), (m.head.p ? m.head.p : ""), m.head.len) != 0) || (ct_ab_put((&out), (m.prelude.p ? m.prelude.p : ""), m.prelude.len) != 0)) || (ct_ab_put((&out), (m.rt.p ? m.rt.p : ""), m.rt.len) != 0)))         {
             rc = (-1);
         }
     }
-    if (rc == 0) {
-        rc = write_all(outpath, (out.p ? out.p : ""), out.len);
+    if (rc == 0)     {
+        rc = ct_write_all(outpath, (out.p ? out.p : ""), out.len);
     }
-    ab_free((&out));
-    frontend_module_ct_amalgam_free((&m));
+    ct_ab_free((&out));
+    ct_frontend_module_ct_amalgam_free((&m));
     return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1098 */
-static void put_types(struct frontend_module_ct_amal_buf * out, struct frontend_module_ct_amal_list * l) {
+static __attribute__((unused)) void ct_put_types(struct frontend_module_ct_amal_buf * out, struct frontend_module_ct_amal_list * l) {
     int i;
-    for (i = 0; i < l->n; i++) {
-        ab_line(out, l->v[i].text);
+    for (i = 0; i < l->n; i++)     {
+        ct_ab_line(out, l->v[i].text);
     }
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1107 */
-static int uses_by_value(const char * text, const char * tag) {
+static __attribute__((unused)) int ct_uses_by_value(const char * text, const char * tag) {
     int i;
     int n;
     int o;
-    char * tok = tool_sh_ct_scratch_alloc(256);
-    if ((!tok)) {
+    char * tok = ct_tool_sh_ct_scratch_alloc(256);
+    if ((!tok))     {
         return 0;
     }
     n = (int)(strlen(text));
-    for (i = 0; (i + 7) < n; i++) {
+    for (i = 0; (i + 7) < n; i++)     {
         const char * p = (text + i);
-        if ((!(((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0)))) {
+        if ((!(((strncmp(p, "struct ", 7) == 0) || (strncmp(p, "union ", 6) == 0)) || (strncmp(p, "enum ", 5) == 0))))         {
             continue;
         }
-        if (strncmp(p, "struct ", 7) == 0) {
+        if (strncmp(p, "struct ", 7) == 0)         {
             p += 7;
         }
-        else {
-            if (strncmp(p, "union ", 6) == 0) {
+        else         {
+            if (strncmp(p, "union ", 6) == 0)             {
                 p += 6;
             }
-            else {
+            else             {
                 p += 5;
             }
         }
-        while (((*p) && amal_space((unsigned char)((*p))))) {
+        while (((*p) && ct_amal_space((unsigned char)((*p)))))         {
             p++;
         }
         o = 0;
-        while ((amal_ident((unsigned char)((*p))) && (o < (256 - 1)))) {
+        while ((ct_amal_ident((unsigned char)((*p))) && (o < (256 - 1))))         {
             tok[o++] = (*p++);
         }
         tok[o] = 0;
-        if (strcmp(tok, tag) != 0) {
+        if (strcmp(tok, tag) != 0)         {
             continue;
         }
-        while (((*p) && amal_space((unsigned char)((*p))))) {
+        while (((*p) && ct_amal_space((unsigned char)((*p)))))         {
             p++;
         }
-        if ((*p) != '*') {
+        if ((*p) != '*')         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1134 */
-static int list_has_tag(struct frontend_module_ct_amal_list * l, const char * tag) {
+static __attribute__((unused)) int ct_list_has_tag(struct frontend_module_ct_amal_list * l, const char * tag) {
     int i;
-    for (i = 0; i < l->n; i++) {
-        if (strcmp(l->v[i].name, tag) == 0) {
+    for (i = 0; i < l->n; i++)     {
+        if (strcmp(l->v[i].name, tag) == 0)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1148 */
-static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * * runtime_headers, int nrheaders, char * * headers, int nheaders, char * * dropnames, int ndrop) {
+static __attribute__((unused)) int ct_merge_single_header(struct frontend_module_ct_amal_merge * m, char * * runtime_headers, int nrheaders, char * * headers, int nheaders, char * * dropnames, int ndrop) {
     struct frontend_module_ct_amal_list pp;
     struct frontend_module_ct_amal_list fwd;
     struct frontend_module_ct_amal_list rt_plain;
@@ -1554,8 +1554,8 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
     char * src;
     char * text;
     int srclen;
-    char * name = tool_sh_ct_scratch_alloc(4096);
-    char * inc = tool_sh_ct_scratch_alloc(1024);
+    char * name = ct_tool_sh_ct_scratch_alloc(4096);
+    char * inc = ct_tool_sh_ct_scratch_alloc(1024);
     memset((&pp), 0, sizeof(pp));
     memset((&fwd), 0, sizeof(fwd));
     memset((&rt_plain), 0, sizeof(rt_plain));
@@ -1565,35 +1565,35 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
     memset((&decls), 0, sizeof(decls));
     memset((&tail), 0, sizeof(tail));
     rc = (-1);
-    if (((!name) || (!inc))) {
+    if (((!name) || (!inc)))     {
         goto done;
     }
-    for (fi = 0; fi < (nrheaders + nheaders); fi++) {
+    for (fi = 0; fi < (nrheaders + nheaders); fi++)     {
         int isrt = (fi < nrheaders);
         const char * path = (isrt ? runtime_headers[fi] : headers[(fi - nrheaders)]);
-        if ((!path)) {
+        if ((!path))         {
             continue;
         }
-        if (read_all(path, (&src), (&srclen)) != 0) {
+        if (ct_read_all(path, (&src), (&srclen)) != 0)         {
             continue;
         }
         pos = 0;
-        while ((kind = next_item(src, srclen, (&pos), (&start), (&nlen))) != 0) {
-            if (item_copy(src, start, nlen, (&text)) != 0) {
+        while ((kind = ct_next_item(src, srclen, (&pos), (&start), (&nlen))) != 0)         {
+            if (ct_item_copy(src, start, nlen, (&text)) != 0)             {
                 free(src);
                 goto done;
             }
-            if (kind == 1) {
-                if (pp_guard(text)) {
+            if (kind == 1)             {
+                if (ct_pp_guard(text))                 {
                     free(text);
                     continue;
                 }
-                if ((include_name(text, inc, 1024) && drop_name(dropnames, ndrop, inc))) {
+                if ((ct_include_name(text, inc, 1024) && ct_drop_name(dropnames, ndrop, inc)))                 {
                     free(text);
                     continue;
                 }
-                if ((!pp_seen((&pp), text))) {
-                    if (al_add((&pp), text, "", 0) != 0) {
+                if ((!ct_pp_seen((&pp), text)))                 {
+                    if (ct_al_add((&pp), text, "", 0) != 0)                     {
                         free(text);
                         free(src);
                         goto done;
@@ -1602,49 +1602,49 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
                 free(text);
                 continue;
             }
-            if (text_is_forward(text)) {
-                if ((!decl_seen((&fwd), text))) {
-                    item_name(text, name, 4096);
-                    if (al_add((&fwd), text, name, 2) != 0) {
+            if (ct_text_is_forward(text))             {
+                if ((!ct_decl_seen((&fwd), text)))                 {
+                    ct_item_name(text, name, 4096);
+                    if (ct_al_add((&fwd), text, name, 2) != 0)                     {
                         free(text);
                         free(src);
                         goto done;
                     }
                 }
             }
-            else {
-                if (text_is_type(text)) {
+            else             {
+                if (ct_text_is_type(text))                 {
                     struct frontend_module_ct_amal_list * dst;
                     name[0] = 0;
-                    item_name(text, name, 4096);
-                    if (isrt) {
+                    ct_item_name(text, name, 4096);
+                    if (isrt)                     {
                         dst = (strchr(name, '_') ? (&rt_inst) : (&rt_plain));
                     }
-                    else {
+                    else                     {
                         dst = (strchr(name, '_') ? (&u_inst) : (&u_plain));
                     }
-                    if (((((!list_has_tag((&rt_plain), name)) && (!list_has_tag((&rt_inst), name))) && (!list_has_tag((&u_plain), name))) && (!list_has_tag((&u_inst), name)))) {
-                        if (al_add(dst, text, name, 3) != 0) {
+                    if (((((!ct_list_has_tag((&rt_plain), name)) && (!ct_list_has_tag((&rt_inst), name))) && (!ct_list_has_tag((&u_plain), name))) && (!ct_list_has_tag((&u_inst), name))))                     {
+                        if (ct_al_add(dst, text, name, 3) != 0)                         {
                             free(text);
                             free(src);
                             goto done;
                         }
                     }
                 }
-                else {
-                    item_name(text, name, 4096);
-                    if (((isrt && name[0]) && (!contains(m->userrefs, name)))) {
-                        if ((!decl_seen((&tail), text))) {
-                            if (al_add((&tail), text, name, 0) != 0) {
+                else                 {
+                    ct_item_name(text, name, 4096);
+                    if (((isrt && name[0]) && (!ct_contains(m->userrefs, name))))                     {
+                        if ((!ct_decl_seen((&tail), text)))                         {
+                            if (ct_al_add((&tail), text, name, 0) != 0)                             {
                                 free(text);
                                 free(src);
                                 goto done;
                             }
                         }
                     }
-                    else {
-                        if ((!decl_seen((&decls), text))) {
-                            if (al_add((&decls), text, name, 0) != 0) {
+                    else                     {
+                        if ((!ct_decl_seen((&decls), text)))                         {
+                            if (ct_al_add((&decls), text, name, 0) != 0)                             {
                                 free(text);
                                 free(src);
                                 goto done;
@@ -1657,7 +1657,7 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
         }
         free(src);
     }
-{
+    {
         struct frontend_module_ct_amal_list keep;
         struct frontend_module_ct_amal_list kept_plain;
         struct frontend_module_ct_amal_list kept_inst;
@@ -1665,46 +1665,46 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
         memset((&keep), 0, sizeof(keep));
         memset((&kept_plain), 0, sizeof(kept_plain));
         memset((&kept_inst), 0, sizeof(kept_inst));
-        for (i = 0; i < rt_plain.n; i++) {
-            if (contains(m->userrefs, rt_plain.v[i].name)) {
-                if (al_add((&keep), "", rt_plain.v[i].name, 3) != 0) {
+        for (i = 0; i < rt_plain.n; i++)         {
+            if (ct_contains(m->userrefs, rt_plain.v[i].name))             {
+                if (ct_al_add((&keep), "", rt_plain.v[i].name, 3) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        for (i = 0; i < rt_inst.n; i++) {
-            if (contains(m->userrefs, rt_inst.v[i].name)) {
-                if (al_add((&keep), "", rt_inst.v[i].name, 3) != 0) {
+        for (i = 0; i < rt_inst.n; i++)         {
+            if (ct_contains(m->userrefs, rt_inst.v[i].name))             {
+                if (ct_al_add((&keep), "", rt_inst.v[i].name, 3) != 0)                 {
                     goto keepfail;
                 }
             }
         }
         changed = 1;
-        while (changed) {
+        while (changed)         {
             changed = 0;
-            for (i = 0; i < (rt_plain.n + rt_inst.n); i++) {
+            for (i = 0; i < (rt_plain.n + rt_inst.n); i++)             {
                 struct frontend_module_ct_amal_item * it;
                 int k;
                 it = ((i < rt_plain.n) ? (&rt_plain.v[i]) : (&rt_inst.v[(i - rt_plain.n)]));
-                if (list_has_tag((&keep), it->name)) {
+                if (ct_list_has_tag((&keep), it->name))                 {
                     continue;
                 }
-                for (k = 0; k < keep.n; k++) {
+                for (k = 0; k < keep.n; k++)                 {
                     struct frontend_module_ct_amal_item * kj;
                     int j;
                     kj = 0;
-                    for (j = 0; j < rt_plain.n; j++) {
-                        if (strcmp(rt_plain.v[j].name, keep.v[k].name) == 0) {
+                    for (j = 0; j < rt_plain.n; j++)                     {
+                        if (strcmp(rt_plain.v[j].name, keep.v[k].name) == 0)                         {
                             kj = (&rt_plain.v[j]);
                         }
                     }
-                    for (j = 0; ((j < rt_inst.n) && (!kj)); j++) {
-                        if (strcmp(rt_inst.v[j].name, keep.v[k].name) == 0) {
+                    for (j = 0; ((j < rt_inst.n) && (!kj)); j++)                     {
+                        if (strcmp(rt_inst.v[j].name, keep.v[k].name) == 0)                         {
                             kj = (&rt_inst.v[j]);
                         }
                     }
-                    if ((kj && uses_by_value(kj->text, it->name))) {
-                        if (al_add((&keep), "", it->name, 3) != 0) {
+                    if ((kj && ct_uses_by_value(kj->text, it->name)))                     {
+                        if (ct_al_add((&keep), "", it->name, 3) != 0)                         {
                             goto keepfail;
                         }
                         changed = 1;
@@ -1713,85 +1713,85 @@ static int merge_single_header(struct frontend_module_ct_amal_merge * m, char * 
                 }
             }
         }
-        for (i = 0; i < rt_plain.n; i++) {
-            struct frontend_module_ct_amal_list * dst = (list_has_tag((&keep), rt_plain.v[i].name) ? (&kept_plain) : (&tail));
-            if (al_add(dst, rt_plain.v[i].text, rt_plain.v[i].name, 3) != 0) {
+        for (i = 0; i < rt_plain.n; i++)         {
+            struct frontend_module_ct_amal_list * dst = (ct_list_has_tag((&keep), rt_plain.v[i].name) ? (&kept_plain) : (&tail));
+            if (ct_al_add(dst, rt_plain.v[i].text, rt_plain.v[i].name, 3) != 0)             {
                 goto keepfail;
             }
         }
-        for (i = 0; i < rt_inst.n; i++) {
-            struct frontend_module_ct_amal_list * dst = (list_has_tag((&keep), rt_inst.v[i].name) ? (&kept_inst) : (&tail));
-            if (al_add(dst, rt_inst.v[i].text, rt_inst.v[i].name, 3) != 0) {
+        for (i = 0; i < rt_inst.n; i++)         {
+            struct frontend_module_ct_amal_list * dst = (ct_list_has_tag((&keep), rt_inst.v[i].name) ? (&kept_inst) : (&tail));
+            if (ct_al_add(dst, rt_inst.v[i].text, rt_inst.v[i].name, 3) != 0)             {
                 goto keepfail;
             }
         }
-        for (i = 0; i < pp.n; i++) {
-            if (pp_seen((&m->pp), pp.v[i].text) == 0) {
-                if (al_add((&m->pp), pp.v[i].text, "", 0) != 0) {
+        for (i = 0; i < pp.n; i++)         {
+            if (ct_pp_seen((&m->pp), pp.v[i].text) == 0)             {
+                if (ct_al_add((&m->pp), pp.v[i].text, "", 0) != 0)                 {
                     goto keepfail;
                 }
-                if (ab_line((&m->head), pp.v[i].text) != 0) {
-                    goto keepfail;
-                }
-            }
-        }
-        if (fwd.n > 0) {
-            ab_line((&m->head), "");
-        }
-        for (i = 0; i < fwd.n; i++) {
-            ab_line((&m->head), fwd.v[i].text);
-            if ((!decl_seen((&m->decls), fwd.v[i].text))) {
-                if (al_add((&m->decls), fwd.v[i].text, fwd.v[i].name, 0) != 0) {
+                if (ct_ab_line((&m->head), pp.v[i].text) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        put_types((&m->head), (&kept_plain));
-        put_types((&m->head), (&kept_inst));
-        put_types((&m->head), (&u_plain));
-        put_types((&m->head), (&u_inst));
-        for (i = 0; i < decls.n; i++) {
-            ab_line((&m->head), decls.v[i].text);
-            if ((!decl_seen((&m->decls), decls.v[i].text))) {
-                if (al_add((&m->decls), decls.v[i].text, decls.v[i].name, 0) != 0) {
+        if (fwd.n > 0)         {
+            ct_ab_line((&m->head), "");
+        }
+        for (i = 0; i < fwd.n; i++)         {
+            ct_ab_line((&m->head), fwd.v[i].text);
+            if ((!ct_decl_seen((&m->decls), fwd.v[i].text)))             {
+                if (ct_al_add((&m->decls), fwd.v[i].text, fwd.v[i].name, 0) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        put_types((&m->prelude), (&tail));
-        for (i = 0; i < tail.n; i++) {
-            if ((!decl_seen((&m->decls), tail.v[i].text))) {
-                if (al_add((&m->decls), tail.v[i].text, tail.v[i].name, 0) != 0) {
+        ct_put_types((&m->head), (&kept_plain));
+        ct_put_types((&m->head), (&kept_inst));
+        ct_put_types((&m->head), (&u_plain));
+        ct_put_types((&m->head), (&u_inst));
+        for (i = 0; i < decls.n; i++)         {
+            ct_ab_line((&m->head), decls.v[i].text);
+            if ((!ct_decl_seen((&m->decls), decls.v[i].text)))             {
+                if (ct_al_add((&m->decls), decls.v[i].text, decls.v[i].name, 0) != 0)                 {
                     goto keepfail;
                 }
             }
         }
-        al_free((&keep));
-        al_free((&kept_plain));
-        al_free((&kept_inst));
+        ct_put_types((&m->prelude), (&tail));
+        for (i = 0; i < tail.n; i++)         {
+            if ((!ct_decl_seen((&m->decls), tail.v[i].text)))             {
+                if (ct_al_add((&m->decls), tail.v[i].text, tail.v[i].name, 0) != 0)                 {
+                    goto keepfail;
+                }
+            }
+        }
+        ct_al_free((&keep));
+        ct_al_free((&kept_plain));
+        ct_al_free((&kept_inst));
         rc = 0;
         goto done;
         keepfail:
             ;
-            al_free((&keep));
-            al_free((&kept_plain));
-            al_free((&kept_inst));
+            ct_al_free((&keep));
+            ct_al_free((&kept_plain));
+            ct_al_free((&kept_inst));
             goto done;
     }
     done:
         ;
-        al_free((&pp));
-        al_free((&fwd));
-        al_free((&rt_plain));
-        al_free((&rt_inst));
-        al_free((&u_plain));
-        al_free((&u_inst));
-        al_free((&decls));
-        al_free((&tail));
+        ct_al_free((&pp));
+        ct_al_free((&fwd));
+        ct_al_free((&rt_plain));
+        ct_al_free((&rt_inst));
+        ct_al_free((&u_plain));
+        ct_al_free((&u_inst));
+        ct_al_free((&decls));
+        ct_al_free((&tail));
         return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1355 */
-int frontend_module_ct_amalgam_single(const char * outpath, const char * banner, char * * headers, int nheaders, char * * sources, int nsources, char * * runtime_headers, int nrheaders, char * * runtime_sources, int nrsources, char * * dropnames, int ndrop) {
+int ct_frontend_module_ct_amalgam_single(const char * outpath, const char * banner, char * * headers, int nheaders, char * * sources, int nsources, char * * runtime_headers, int nrheaders, char * * runtime_sources, int nrsources, char * * dropnames, int ndrop) {
     struct frontend_module_ct_amal_merge m;
     struct frontend_module_ct_amal_buf out;
     struct frontend_module_ct_amal_buf refs;
@@ -1802,33 +1802,33 @@ int frontend_module_ct_amalgam_single(const char * outpath, const char * banner,
     memset((&m), 0, sizeof(m));
     memset((&out), 0, sizeof(out));
     memset((&refs), 0, sizeof(refs));
-    if ((banner && banner[0])) {
-        if (ab_line((&out), banner) != 0) {
-            ab_free((&out));
+    if ((banner && banner[0]))     {
+        if (ct_ab_line((&out), banner) != 0)         {
+            ct_ab_free((&out));
             return (-1);
         }
     }
-    for (i = 0; i < nheaders; i++) {
-        if ((!headers[i])) {
+    for (i = 0; i < nheaders; i++)     {
+        if ((!headers[i]))         {
             continue;
         }
-        if (read_all(headers[i], (&src), (&srclen)) == 0) {
-            if (ab_put((&refs), src, srclen) != 0) {
+        if (ct_read_all(headers[i], (&src), (&srclen)) == 0)         {
+            if (ct_ab_put((&refs), src, srclen) != 0)             {
                 free(src);
-                ab_free((&out));
+                ct_ab_free((&out));
                 return (-1);
             }
             free(src);
         }
     }
-    for (i = 0; i < nsources; i++) {
-        if ((!sources[i])) {
+    for (i = 0; i < nsources; i++)     {
+        if ((!sources[i]))         {
             continue;
         }
-        if (read_all(sources[i], (&src), (&srclen)) == 0) {
-            if (ab_put((&refs), src, srclen) != 0) {
+        if (ct_read_all(sources[i], (&src), (&srclen)) == 0)         {
+            if (ct_ab_put((&refs), src, srclen) != 0)             {
                 free(src);
-                ab_free((&out));
+                ct_ab_free((&out));
                 return (-1);
             }
             free(src);
@@ -1837,34 +1837,34 @@ int frontend_module_ct_amalgam_single(const char * outpath, const char * banner,
     m.userrefs = refs.p;
     m.nuserrefs = refs.len;
     refs.p = 0;
-    rc = merge_single_header((&m), runtime_headers, nrheaders, headers, nheaders, dropnames, ndrop);
-    if (rc == 0) {
-        rc = frontend_module_ct_amalgam_merge_source_to((&m), 0, sources, nsources, dropnames, ndrop, 0);
+    rc = ct_merge_single_header((&m), runtime_headers, nrheaders, headers, nheaders, dropnames, ndrop);
+    if (rc == 0)     {
+        rc = ct_frontend_module_ct_amalgam_merge_source_to((&m), 0, sources, nsources, dropnames, ndrop, 0);
     }
-    if (rc == 0) {
-        rc = frontend_module_ct_amalgam_merge_source_to((&m), 1, runtime_sources, nrsources, dropnames, ndrop, 0);
+    if (rc == 0)     {
+        rc = ct_frontend_module_ct_amalgam_merge_source_to((&m), 1, runtime_sources, nrsources, dropnames, ndrop, 0);
     }
-    if (rc == 0) {
-        if (((((((ab_put((&out), (m.head.p ? m.head.p : ""), m.head.len) != 0) || (ab_put((&out), (m.user.p ? m.user.p : ""), m.user.len) != 0)) || (ab_line((&out), "") != 0)) || (ab_line((&out), "/* ---- ct runtime (lib/core) ---- */") != 0)) || (ab_put((&out), (m.prelude.p ? m.prelude.p : ""), m.prelude.len) != 0)) || (ab_put((&out), (m.rt.p ? m.rt.p : ""), m.rt.len) != 0))) {
+    if (rc == 0)     {
+        if (((((((ct_ab_put((&out), (m.head.p ? m.head.p : ""), m.head.len) != 0) || (ct_ab_put((&out), (m.user.p ? m.user.p : ""), m.user.len) != 0)) || (ct_ab_line((&out), "") != 0)) || (ct_ab_line((&out), "/* ---- ct runtime (lib/core) ---- */") != 0)) || (ct_ab_put((&out), (m.prelude.p ? m.prelude.p : ""), m.prelude.len) != 0)) || (ct_ab_put((&out), (m.rt.p ? m.rt.p : ""), m.rt.len) != 0)))         {
             rc = (-1);
         }
     }
-    if (rc == 0) {
-        rc = write_all(outpath, (out.p ? out.p : ""), out.len);
+    if (rc == 0)     {
+        rc = ct_write_all(outpath, (out.p ? out.p : ""), out.len);
     }
-    ab_free((&out));
-    frontend_module_ct_amalgam_free((&m));
+    ct_ab_free((&out));
+    ct_frontend_module_ct_amalgam_free((&m));
     return rc;
 }
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:1421 */
-void frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge * m) {
-    ab_free((&m->head));
-    ab_free((&m->user));
-    ab_free((&m->prelude));
-    ab_free((&m->rt));
-    al_free((&m->defs));
-    al_free((&m->decls));
-    al_free((&m->pp));
+void ct_frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge * m) {
+    ct_ab_free((&m->head));
+    ct_ab_free((&m->user));
+    ct_ab_free((&m->prelude));
+    ct_ab_free((&m->rt));
+    ct_al_free((&m->defs));
+    ct_al_free((&m->decls));
+    ct_al_free((&m->pp));
     free(m->userrefs);
     m->userrefs = 0;
     m->nuserrefs = 0;

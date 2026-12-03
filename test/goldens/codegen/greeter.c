@@ -37,8 +37,8 @@ struct Greeter_iface {
     const struct Greeter_vtbl *vt;
 };
 
-static const struct Greeter_vtbl Person_Greeter_vtable __attribute__((unused));
-static void __attribute__((unused)) String_Drop_drop(void *self);
+static const struct Greeter_vtbl ct_Person_Greeter_vtable __attribute__((unused));
+static void __attribute__((unused)) ct_String_Drop_drop(void *self);
 
 struct ct_buf {
     int refs;
@@ -71,127 +71,127 @@ struct Person {
     int age;
     const struct Greeter_vtbl *__greeter_vptr;
 };
-struct String String_retain(struct String *);
-void String_release(struct String *);
+struct String ct_String_retain(struct String *);
+void ct_String_release(struct String *);
 
 /* PH-80: immortal String literal headers */
 static struct { struct ct_str_hdr h; char d[sizeof("Tom")]; } ct_str_lit_7721 __attribute__((unused)) = { { -1, 0 }, "Tom" };
 static struct { struct ct_str_hdr h; char d[sizeof("Jerry")]; } ct_str_lit_7724 __attribute__((unused)) = { { -1, 0 }, "Jerry" };
 
-static int ct_str_len(const char *) __attribute__ ( ( unused ) );
-static void ct_str_emit(const char *, int, va_list, int) __attribute__ ( ( unused ) );
-static void ct_str_emit_cstr(const char *, int, ...) __attribute__ ( ( unused ) );
-static void ct_str_emit_raw(int, ...) __attribute__ ( ( unused ) );
-static int ct_str_append(void *, const char *, int) __attribute__ ( ( unused ) );
-static int ct_str_append_int(void *, long) __attribute__ ( ( unused ) );
-static int ct_str_append_bool(void *, int) __attribute__ ( ( unused ) );
-static void ct_str_write(void *, const char *, int, int) __attribute__ ( ( unused ) );
-static void ct_str_write_cstr(void *, const char *, int) __attribute__ ( ( unused ) );
-static void * ct_str_stdout(void) __attribute__ ( ( unused ) );
-static void * ct_str_stderr(void) __attribute__ ( ( unused ) );
-static int ct_str_find_n(const char *, int, const char *, int, int) __attribute__ ( ( unused ) );
-static int ct_str_compare_n(const char *, int, const char *, int) __attribute__ ( ( unused ) );
-static int ct_str_find(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_find_char(const char *, int) __attribute__ ( ( unused ) );
-static int ct_str_starts_with(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_ends_with(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_copy(const char *, char *, int) __attribute__ ( ( unused ) );
-static int ct_str_slice(const char *, int, int, char *, int) __attribute__ ( ( unused ) );
-static int ct_str_concat(const char *, const char *, char *, int) __attribute__ ( ( unused ) );
-static int ct_str_lower(const char *, char *, int) __attribute__ ( ( unused ) );
-static int ct_str_upper(const char *, char *, int) __attribute__ ( ( unused ) );
-static int ct_str_compare(const char *, const char *) __attribute__ ( ( unused ) );
-static void ct_str_copy_from(char *, const char *, int) __attribute__ ( ( unused ) );
-static void ct_str_move_from(char *, const char *, int) __attribute__ ( ( unused ) );
-static void ct_str_fill(char *, int, int) __attribute__ ( ( unused ) );
-static int ct_str_compare_with(const char *, const char *, int) __attribute__ ( ( unused ) );
-static char * ct_str_find_byte(const char *, int, int) __attribute__ ( ( unused ) );
-static int ct_str_compare_prefix(const char *, const char *, int) __attribute__ ( ( unused ) );
-static int ct_str_split_into(const char *, const char *, char *, int, int) __attribute__ ( ( unused ) );
-static int ct_str_to_int(const char *) __attribute__ ( ( unused ) );
-static double ct_str_to_double(const char *) __attribute__ ( ( unused ) );
-static int ct_str_only_blank_after(const char *) __attribute__ ( ( unused ) );
-static int ct_str_has_leading_minus(const char *) __attribute__ ( ( unused ) );
-static int ct_str_parse_long(const char *, long *) __attribute__ ( ( unused ) );
-static int ct_str_parse_long_long(const char *, long long *) __attribute__ ( ( unused ) );
-static int ct_str_parse_unsigned_long(const char *, unsigned long *) __attribute__ ( ( unused ) );
-static int ct_str_parse_real(const char *, double *) __attribute__ ( ( unused ) );
-static int ct_str_reverse_find_char(const char *, int) __attribute__ ( ( unused ) );
-static int ct_str_compare_ignore_case(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_span_of(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_span_not_of(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_find_any(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_compare_locale(const char *, const char *) __attribute__ ( ( unused ) );
-static int ct_str_transform_locale(const char *, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_len(const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_emit(const char *, int, va_list, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_emit_cstr(const char *, int, ...) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_emit_raw(int, ...) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_append(void *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_append_int(void *, long) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_append_bool(void *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_write(void *, const char *, int, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_write_cstr(void *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void * ct_str_stdout(void) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void * ct_str_stderr(void) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_find_n(const char *, int, const char *, int, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_n(const char *, int, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_find(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_find_char(const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_starts_with(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_ends_with(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_copy(const char *, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_slice_copy(const char *, int, int, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_concat(const char *, const char *, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_lower(const char *, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_upper(const char *, char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_cstr(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_copy_from(char *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_move_from(char *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) void ct_str_fill(char *, int, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_with(const char *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) char * ct_str_find_byte(const char *, int, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_prefix(const char *, const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_split_into(const char *, const char *, char *, int, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_to_int(const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) double ct_str_to_double(const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_only_blank_after(const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_has_leading_minus(const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_parse_long(const char *, long *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_parse_long_long(const char *, long long *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_parse_unsigned_long(const char *, unsigned long *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_parse_real(const char *, double *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_reverse_find_char(const char *, int) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_ignore_case(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_span_of(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_span_not_of(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_find_any(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_compare_locale(const char *, const char *) __attribute__ ( ( unused ) );
+static __attribute__((unused)) int ct_str_transform_locale(const char *, char *, int) __attribute__ ( ( unused ) );
 int ct_str_seq_len(const char *, int, int);
 int ct_str_cp_off(const char *, int, int);
 int ct_str_cp_count(const char *, int);
 int ct_str_decode(const char *, int, int);
 struct Str ct_str_view(char *, int);
-struct Str str_slice(struct Str, int, int);
-int str_compare(struct Str, struct Str);
+struct Str ct_str_slice(struct Str, int, int);
+int ct_str_compare(struct Str, struct Str);
 int ct_str_live_count(void);
 struct String ct_str_alloc(const char *, int);
-static struct Person person(struct String, int);
+static __attribute__((unused)) struct Person ct_person(struct String, int);
 int main(void);
-int Str_len(struct Str *);
-int Str_char_len(struct Str *);
-int Str_byte_at(struct Str *, int i);
-int Str_codepoint_at(struct Str *, int i);
-struct Str Str_get(struct Str *, int i);
-struct Str Str_as_str(struct Str *);
-char * Str_cstr(struct Str *);
-void Str_print(struct Str *, ...);
-void Str_println(struct Str *, ...);
-void Str_print_to(struct Str *, void * out);
-void Str_println_to(struct Str *, void * out);
-void Str_write(struct Str *);
-void Str_puts(struct Str *);
-struct Str Str_slice(struct Str *, int start, int n);
-struct Str Str_char_at(struct Str *, int i);
-struct Str Str_byte_slice(struct Str *, int start, int n);
-int Str_byte_index_of_from(struct Str *, struct Str needle, int from);
-int Str_byte_index_of(struct Str *, struct Str needle);
-struct String Str_concat(struct Str *, struct Str b);
-int String_len(struct String *);
-int String_char_len(struct String *);
-int String_byte_at(struct String *, int i);
-int String_codepoint_at(struct String *, int i);
-struct Str String_get(struct String *, int i);
-struct Str String_as_str(struct String *);
-char * String_cstr(struct String *);
-void String_print(struct String *, ...);
-void String_println(struct String *, ...);
-void String_write(struct String *);
-void String_puts(struct String *);
-void String_print_to(struct String *, void * out);
-void String_println_to(struct String *, void * out);
-struct String String_to_string(struct String *);
-struct String String_concat(struct String *, struct Str b);
-struct String String_slice(struct String *, int start, int n);
-struct String String_copy(struct String *);
-int String_refs(struct String *);
-struct String String_retain(struct String *);
-void String_release(struct String *);
-void String_drop(struct String *);
-struct String Str_to_string(struct Str *);
-struct Str String_char_at(struct String *, int i);
-struct Str String_byte_slice(struct String *, int start, int n);
-int String_byte_index_of_from(struct String *, struct Str needle, int from);
-int String_byte_index_of(struct String *, struct Str needle);
+int ct_Str_len(struct Str *);
+int ct_Str_char_len(struct Str *);
+int ct_Str_byte_at(struct Str *, int i);
+int ct_Str_codepoint_at(struct Str *, int i);
+struct Str ct_Str_get(struct Str *, int i);
+struct Str ct_Str_as_str(struct Str *);
+char * ct_Str_cstr(struct Str *);
+void ct_Str_print(struct Str *, ...);
+void ct_Str_println(struct Str *, ...);
+void ct_Str_print_to(struct Str *, void * out);
+void ct_Str_println_to(struct Str *, void * out);
+void ct_Str_write(struct Str *);
+void ct_Str_puts(struct Str *);
+struct Str ct_Str_slice(struct Str *, int start, int n);
+struct Str ct_Str_char_at(struct Str *, int i);
+struct Str ct_Str_byte_slice(struct Str *, int start, int n);
+int ct_Str_byte_index_of_from(struct Str *, struct Str needle, int from);
+int ct_Str_byte_index_of(struct Str *, struct Str needle);
+struct String ct_Str_concat(struct Str *, struct Str b);
+int ct_String_len(struct String *);
+int ct_String_char_len(struct String *);
+int ct_String_byte_at(struct String *, int i);
+int ct_String_codepoint_at(struct String *, int i);
+struct Str ct_String_get(struct String *, int i);
+struct Str ct_String_as_str(struct String *);
+char * ct_String_cstr(struct String *);
+void ct_String_print(struct String *, ...);
+void ct_String_println(struct String *, ...);
+void ct_String_write(struct String *);
+void ct_String_puts(struct String *);
+void ct_String_print_to(struct String *, void * out);
+void ct_String_println_to(struct String *, void * out);
+struct String ct_String_to_string(struct String *);
+struct String ct_String_concat(struct String *, struct Str b);
+struct String ct_String_slice(struct String *, int start, int n);
+struct String ct_String_copy(struct String *);
+int ct_String_refs(struct String *);
+struct String ct_String_retain(struct String *);
+void ct_String_release(struct String *);
+void ct_String_drop(struct String *);
+struct String ct_Str_to_string(struct Str *);
+struct Str ct_String_char_at(struct String *, int i);
+struct Str ct_String_byte_slice(struct String *, int start, int n);
+int ct_String_byte_index_of_from(struct String *, struct Str needle, int from);
+int ct_String_byte_index_of(struct String *, struct Str needle);
 static int ct_str_live = 0;
-static void __attribute__((unused)) String_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_String_Drop_drop(void *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs < 0) {
+    if (h->refs < 0)     {
         return;
     }
     h->refs = (h->refs - 1);
-    if (h->refs == 0) {
+    if (h->refs == 0)     {
         ct_str_live = (ct_str_live - 1);
         free(h);
     }
@@ -199,91 +199,91 @@ static void __attribute__((unused)) String_Drop_drop(void *self) {
     _self->len = 0;
 }
 
-static void Person_Greeter_greet(void *self) {
+static void ct_Person_Greeter_greet(void *self) {
     struct Person *_self = (struct Person *)self;
     printf("Hello, I'm ");
-    String_print(&_self->name);
+    ct_String_print(&_self->name);
     printf(", age %d\n", _self->age);
 }
 
-static void Person_Greeter_greet_name(void *self, struct String name) {
+static void ct_Person_Greeter_greet_name(void *self, struct String name) {
     struct Person *_self = (struct Person *)self;
-    name = String_retain(&name);
+    name = ct_String_retain(&name);
     printf("Hello ");
-    String_print(&name);
+    ct_String_print(&name);
     printf(", I'm ");
-    String_print(&_self->name);
+    ct_String_print(&_self->name);
     printf("\n");
-    String_release(&name);
+    ct_String_release(&name);
 }
 
-static const struct Greeter_vtbl Person_Greeter_vtable __attribute__((unused)) = {
-    .greet = Person_Greeter_greet,
-    .greet_name = Person_Greeter_greet_name
+static const struct Greeter_vtbl ct_Person_Greeter_vtable __attribute__((unused)) = {
+    .greet = ct_Person_Greeter_greet,
+    .greet_name = ct_Person_Greeter_greet_name
 };
 
-int Str_len(struct Str *self) {
+int ct_Str_len(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return _self->len;
 }
 
-int Str_char_len(struct Str *self) {
+int ct_Str_char_len(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_cp_count(_self->ptr, _self->len);
 }
 
-int Str_byte_at(struct Str *self, int i) {
+int ct_Str_byte_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
-    if (((i < 0) || (i >= _self->len))) {
+    if (((i < 0) || (i >= _self->len)))     {
         return 0;
     }
     return (unsigned char)(_self->ptr[i]);
 }
 
-int Str_codepoint_at(struct Str *self, int i) {
+int ct_Str_codepoint_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
-    if (off < 0) {
+    if (off < 0)     {
         return (-1);
     }
     return ct_str_decode(_self->ptr, off, _self->len);
 }
 
-struct Str Str_get(struct Str *self, int i) {
+struct Str ct_Str_get(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
     int n;
-    if (off < 0) {
+    if (off < 0)     {
         return ct_str_view(_self->ptr, 0);
     }
     n = ct_str_seq_len(_self->ptr, off, _self->len);
-    if ((off + n) > _self->len) {
+    if ((off + n) > _self->len)     {
         n = (_self->len - off);
     }
     return ct_str_view((_self->ptr + off), n);
 }
 
-struct Str Str_as_str(struct Str *self) {
+struct Str ct_Str_as_str(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_view(_self->ptr, _self->len);
 }
 
-char * Str_cstr(struct Str *self) {
+char * ct_Str_cstr(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     char * p;
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0) {
+    if (p == 0)     {
         return 0;
     }
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
     }
     p[_self->len] = 0;
     return p;
 }
 
-void Str_print(struct Str *self, ...) {
+void ct_Str_print(struct Str *self, ...) {
     struct Str *_self = (struct Str *)self;
     (void)_self;
     va_list ap;
@@ -292,7 +292,7 @@ void Str_print(struct Str *self, ...) {
     va_end(ap);
 }
 
-void Str_println(struct Str *self, ...) {
+void ct_Str_println(struct Str *self, ...) {
     struct Str *_self = (struct Str *)self;
     (void)_self;
     va_list ap;
@@ -301,312 +301,302 @@ void Str_println(struct Str *self, ...) {
     va_end(ap);
 }
 
-void Str_print_to(struct Str *self, void * out) {
+void ct_Str_print_to(struct Str *self, void * out) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(out, _self->ptr, _self->len, 0);
 }
 
-void Str_println_to(struct Str *self, void * out) {
+void ct_Str_println_to(struct Str *self, void * out) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(out, _self->ptr, _self->len, 1);
 }
 
-void Str_write(struct Str *self) {
+void ct_Str_write(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(ct_str_stdout(), _self->ptr, _self->len, 0);
 }
 
-void Str_puts(struct Str *self) {
+void ct_Str_puts(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     ct_str_write(ct_str_stdout(), _self->ptr, _self->len, 1);
 }
 
-struct Str Str_slice(struct Str *self, int start, int n) {
+struct Str ct_Str_slice(struct Str *self, int start, int n) {
     struct Str *_self = (struct Str *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
 
-struct Str Str_char_at(struct Str *self, int i) {
+struct Str ct_Str_char_at(struct Str *self, int i) {
     struct Str *_self = (struct Str *)self;
-    return Str_get(_self, i);
+    return ct_Str_get(_self, i);
 }
 
-struct Str Str_byte_slice(struct Str *self, int start, int n) {
+struct Str ct_Str_byte_slice(struct Str *self, int start, int n) {
     struct Str *_self = (struct Str *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
 
-int Str_byte_index_of_from(struct Str *self, struct Str needle, int from) {
+int ct_Str_byte_index_of_from(struct Str *self, struct Str needle, int from) {
     struct Str *_self = (struct Str *)self;
-    if (from < 0) {
+    if (from < 0)     {
         from = 0;
     }
     return ct_str_find_n(_self->ptr, _self->len, needle.ptr, needle.len, from);
 }
 
-int Str_byte_index_of(struct Str *self, struct Str needle) {
+int ct_Str_byte_index_of(struct Str *self, struct Str needle) {
     struct Str *_self = (struct Str *)self;
-    return Str_byte_index_of_from(_self, needle, 0);
+    return ct_Str_byte_index_of_from(_self, needle, 0);
 }
 
-struct String Str_concat(struct Str *self, struct Str b) {
+struct String ct_Str_concat(struct Str *self, struct Str b) {
     struct Str *_self = (struct Str *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     int i;
     h = (struct ct_str_hdr *)(malloc((((sizeof(struct ct_str_hdr) + (size_t)(_self->len)) + (size_t)(b.len)) + 1)));
-    if (h == 0) {
+    if (h == 0)     {
         r.ptr = 0;
         r.len = 0;
-{
-            struct String __ct_sret0 = r;
-            return __ct_sret0;
-        }
+        struct String __ct_retval0 = r;
+        return __ct_retval0;
     }
     h->refs = 1;
     h->aux = 0;
     ct_str_live = (ct_str_live + 1);
     r.ptr = (char *)((h + 1));
     r.len = (_self->len + b.len);
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         r.ptr[i] = _self->ptr[i];
     }
-    for (i = 0; i < b.len; i++) {
+    for (i = 0; i < b.len; i++)     {
         r.ptr[(_self->len + i)] = b.ptr[i];
     }
     r.ptr[r.len] = 0;
-{
-        struct String __ct_sret1 = r;
-        return __ct_sret1;
-    }
+    struct String __ct_retval1 = r;
+    return __ct_retval1;
 }
 
-int String_len(struct String *self) {
+int ct_String_len(struct String *self) {
     struct String *_self = (struct String *)self;
     return _self->len;
 }
 
-int String_char_len(struct String *self) {
+int ct_String_char_len(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_cp_count(_self->ptr, _self->len);
 }
 
-int String_byte_at(struct String *self, int i) {
+int ct_String_byte_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
-    if (((i < 0) || (i >= _self->len))) {
+    if (((i < 0) || (i >= _self->len)))     {
         return 0;
     }
     return (unsigned char)(_self->ptr[i]);
 }
 
-int String_codepoint_at(struct String *self, int i) {
+int ct_String_codepoint_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
-    if (off < 0) {
+    if (off < 0)     {
         return (-1);
     }
     return ct_str_decode(_self->ptr, off, _self->len);
 }
 
-struct Str String_get(struct String *self, int i) {
+struct Str ct_String_get(struct String *self, int i) {
     struct String *_self = (struct String *)self;
     int off = ct_str_cp_off(_self->ptr, _self->len, i);
     int n;
-    if (off < 0) {
+    if (off < 0)     {
         return ct_str_view(_self->ptr, 0);
     }
     n = ct_str_seq_len(_self->ptr, off, _self->len);
-    if ((off + n) > _self->len) {
+    if ((off + n) > _self->len)     {
         n = (_self->len - off);
     }
     return ct_str_view((_self->ptr + off), n);
 }
 
-struct Str String_as_str(struct String *self) {
+struct Str ct_String_as_str(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_view(_self->ptr, _self->len);
 }
 
-char * String_cstr(struct String *self) {
+char * ct_String_cstr(struct String *self) {
     struct String *_self = (struct String *)self;
     char * p;
     int i;
     p = (char *)(malloc(((size_t)(_self->len) + 1)));
-    if (p == 0) {
+    if (p == 0)     {
         return 0;
     }
-    for (i = 0; i < _self->len; i++) {
+    for (i = 0; i < _self->len; i++)     {
         p[i] = _self->ptr[i];
     }
     p[_self->len] = 0;
     return p;
 }
 
-void String_print(struct String *self, ...) {
+void ct_String_print(struct String *self, ...) {
     struct String *_self = (struct String *)self;
     (void)_self;
     struct Str v;
     va_list ap;
-    v = String_as_str(_self);
+    v = ct_String_as_str(_self);
     va_start(ap, self);
     ct_str_emit(v.ptr, v.len, ap, 0);
     va_end(ap);
 }
 
-void String_println(struct String *self, ...) {
+void ct_String_println(struct String *self, ...) {
     struct String *_self = (struct String *)self;
     (void)_self;
     struct Str v;
     va_list ap;
-    v = String_as_str(_self);
+    v = ct_String_as_str(_self);
     va_start(ap, self);
     ct_str_emit(v.ptr, v.len, ap, 1);
     va_end(ap);
 }
 
-void String_write(struct String *self) {
+void ct_String_write(struct String *self) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_write(&v);
+    v = ct_String_as_str(_self);
+    ct_Str_write(&v);
 }
 
-void String_puts(struct String *self) {
+void ct_String_puts(struct String *self) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_puts(&v);
+    v = ct_String_as_str(_self);
+    ct_Str_puts(&v);
 }
 
-void String_print_to(struct String *self, void * out) {
+void ct_String_print_to(struct String *self, void * out) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_print_to(&v, out);
+    v = ct_String_as_str(_self);
+    ct_Str_print_to(&v, out);
 }
 
-void String_println_to(struct String *self, void * out) {
+void ct_String_println_to(struct String *self, void * out) {
     struct String *_self = (struct String *)self;
     struct Str v;
-    v = String_as_str(_self);
-    Str_println_to(&v, out);
+    v = ct_String_as_str(_self);
+    ct_Str_println_to(&v, out);
 }
 
-struct String String_to_string(struct String *self) {
+struct String ct_String_to_string(struct String *self) {
     struct String *_self = (struct String *)self;
     return ct_str_alloc(_self->ptr, _self->len);
 }
 
-struct String String_concat(struct String *self, struct Str b) {
+struct String ct_String_concat(struct String *self, struct Str b) {
     struct String *_self = (struct String *)self;
     struct Str a;
-    a = String_as_str(_self);
-    return Str_concat(&a, b);
+    a = ct_String_as_str(_self);
+    return ct_Str_concat(&a, b);
 }
 
-struct String String_slice(struct String *self, int start, int n) {
+struct String ct_String_slice(struct String *self, int start, int n) {
     struct String *_self = (struct String *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_alloc((_self->ptr + start), n);
 }
 
-struct String String_copy(struct String *self) {
+struct String ct_String_copy(struct String *self) {
     struct String *_self = (struct String *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     r.ptr = _self->ptr;
     r.len = _self->len;
-    if (r.ptr != 0) {
+    if (r.ptr != 0)     {
         h = (struct ct_str_hdr *)(((char *)(r.ptr) - sizeof(struct ct_str_hdr)));
-        if (h->refs >= 0) {
+        if (h->refs >= 0)         {
             h->refs = (h->refs + 1);
         }
     }
-{
-        struct String __ct_sret2 = r;
-        return __ct_sret2;
-    }
+    struct String __ct_retval2 = r;
+    return __ct_retval2;
 }
 
-int String_refs(struct String *self) {
+int ct_String_refs(struct String *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return 0;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
     return h->refs;
 }
 
-struct String String_retain(struct String *self) {
+struct String ct_String_retain(struct String *self) {
     struct String *_self = (struct String *)self;
     struct String r = { 0 };
     struct ct_str_hdr * h;
     r.ptr = _self->ptr;
     r.len = _self->len;
-    if (r.ptr == 0) {
-{
-            struct String __ct_sret3 = r;
-            return __ct_sret3;
-        }
+    if (r.ptr == 0)     {
+        struct String __ct_retval3 = r;
+        return __ct_retval3;
     }
     h = (struct ct_str_hdr *)(((char *)(r.ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs >= 0) {
+    if (h->refs >= 0)     {
         h->refs = (h->refs + 1);
     }
-{
-        struct String __ct_sret4 = r;
-        return __ct_sret4;
-    }
+    struct String __ct_retval4 = r;
+    return __ct_retval4;
 }
 
-void String_release(struct String *self) {
+void ct_String_release(struct String *self) {
     struct String *_self = (struct String *)self;
     struct ct_str_hdr * h;
-    if (_self->ptr == 0) {
+    if (_self->ptr == 0)     {
         return;
     }
     h = (struct ct_str_hdr *)(((char *)(_self->ptr) - sizeof(struct ct_str_hdr)));
-    if (h->refs < 0) {
+    if (h->refs < 0)     {
         return;
     }
     h->refs = (h->refs - 1);
-    if (h->refs == 0) {
+    if (h->refs == 0)     {
         ct_str_live = (ct_str_live - 1);
         free(h);
     }
@@ -614,55 +604,55 @@ void String_release(struct String *self) {
     _self->len = 0;
 }
 
-void String_drop(struct String *self) {
+void ct_String_drop(struct String *self) {
     struct String *_self = (struct String *)self;
-    String_release(_self);
+    ct_String_release(_self);
 }
 
-struct String Str_to_string(struct Str *self) {
+struct String ct_Str_to_string(struct Str *self) {
     struct Str *_self = (struct Str *)self;
     return ct_str_alloc(_self->ptr, _self->len);
 }
 
-struct Str String_char_at(struct String *self, int i) {
+struct Str ct_String_char_at(struct String *self, int i) {
     struct String *_self = (struct String *)self;
-    return String_get(_self, i);
+    return ct_String_get(_self, i);
 }
 
-struct Str String_byte_slice(struct String *self, int start, int n) {
+struct Str ct_String_byte_slice(struct String *self, int start, int n) {
     struct String *_self = (struct String *)self;
-    if (start < 0) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > _self->len) {
+    if (start > _self->len)     {
         start = _self->len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (_self->len - start)) {
+    if (n > (_self->len - start))     {
         n = (_self->len - start);
     }
     return ct_str_view((_self->ptr + start), n);
 }
 
-int String_byte_index_of_from(struct String *self, struct Str needle, int from) {
+int ct_String_byte_index_of_from(struct String *self, struct Str needle, int from) {
     struct String *_self = (struct String *)self;
     int i;
     int j;
-    if (from < 0) {
+    if (from < 0)     {
         from = 0;
     }
-    if (needle.len == 0) {
+    if (needle.len == 0)     {
         return ((from <= _self->len) ? from : (-1));
     }
     i = from;
-    while ((i + needle.len) <= _self->len) {
+    while ((i + needle.len) <= _self->len)     {
         j = 0;
-        while (((j < needle.len) && (_self->ptr[(i + j)] == needle.ptr[j]))) {
+        while (((j < needle.len) && (_self->ptr[(i + j)] == needle.ptr[j])))         {
             j++;
         }
-        if (j == needle.len) {
+        if (j == needle.len)         {
             return i;
         }
         i++;
@@ -670,303 +660,303 @@ int String_byte_index_of_from(struct String *self, struct Str needle, int from) 
     return (-1);
 }
 
-int String_byte_index_of(struct String *self, struct Str needle) {
+int ct_String_byte_index_of(struct String *self, struct Str needle) {
     struct String *_self = (struct String *)self;
-    return String_byte_index_of_from(_self, needle, 0);
+    return ct_String_byte_index_of_from(_self, needle, 0);
 }
 
-static inline int ct_str_len(const char * s) {
+static __attribute__((unused)) inline int ct_str_len(const char * s) {
     int n;
-    if ((!s)) {
+    if ((!s))     {
         return 0;
     }
-    for (n = 0; s[n]; n++) {
+    for (n = 0; s[n]; n++)     {
     }
     return n;
 }
-static inline void ct_str_emit(const char * fmt, int n, va_list ap, int newline) {
+static __attribute__((unused)) inline void ct_str_emit(const char * fmt, int n, va_list ap, int newline) {
     int i;
-    if ((!fmt)) {
+    if ((!fmt))     {
         fmt = "";
         n = 0;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n >= CT_STR_EMIT_STACK_CAP) {
+    if (n >= CT_STR_EMIT_STACK_CAP)     {
         (void)(fwrite(fmt, 1, (size_t)(n), stdout));
     }
-    else {
+    else     {
         char view[n + 1];
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < n; i++)         {
             view[i] = fmt[i];
         }
         view[n] = 0;
         (void)(vfprintf(stdout, view, ap));
     }
-    if (newline) {
+    if (newline)     {
         (void)(fputc('\n', stdout));
     }
 }
-static inline void ct_str_emit_cstr(const char * s, int newline, ...) {
+static __attribute__((unused)) inline void ct_str_emit_cstr(const char * s, int newline, ...) {
     va_list ap;
     va_start(ap, newline);
     ct_str_emit(s, ct_str_len(s), ap, newline);
     va_end(ap);
 }
-static inline void ct_str_emit_raw(int newline, ...) {
+static __attribute__((unused)) inline void ct_str_emit_raw(int newline, ...) {
     va_list ap;
     va_start(ap, newline);
     ct_str_emit("%.*s", (int)((sizeof("%.*s") - 1)), ap, newline);
     va_end(ap);
 }
-static inline int ct_str_find_n(const char * s, int slen, const char * needle, int nlen, int from) {
+static __attribute__((unused)) inline int ct_str_find_n(const char * s, int slen, const char * needle, int nlen, int from) {
     int i;
     int j;
-    if (((!s) || (!needle))) {
+    if (((!s) || (!needle)))     {
         return (-1);
     }
-    if (slen < 0) {
+    if (slen < 0)     {
         slen = 0;
     }
-    if (nlen < 0) {
+    if (nlen < 0)     {
         nlen = 0;
     }
-    if (nlen == 0) {
+    if (nlen == 0)     {
         return (((from >= 0) && (from <= slen)) ? from : (-1));
     }
-    if (from < 0) {
+    if (from < 0)     {
         from = 0;
     }
-    for (i = from; (i + nlen) <= slen; i++) {
+    for (i = from; (i + nlen) <= slen; i++)     {
         j = 0;
-        while (((j < nlen) && (s[(i + j)] == needle[j]))) {
+        while (((j < nlen) && (s[(i + j)] == needle[j])))         {
             j++;
         }
-        if (j == nlen) {
+        if (j == nlen)         {
             return i;
         }
     }
     return (-1);
 }
-static inline int ct_str_compare_n(const char * a, int alen, const char * b, int blen) {
+static __attribute__((unused)) inline int ct_str_compare_n(const char * a, int alen, const char * b, int blen) {
     int i;
     int n;
-    if ((!a)) {
+    if ((!a))     {
         a = "";
         alen = 0;
     }
-    if ((!b)) {
+    if ((!b))     {
         b = "";
         blen = 0;
     }
-    if (alen < 0) {
+    if (alen < 0)     {
         alen = 0;
     }
-    if (blen < 0) {
+    if (blen < 0)     {
         blen = 0;
     }
     n = ((alen < blen) ? alen : blen);
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         unsigned char x = (unsigned char)(a[i]);
         unsigned char y = (unsigned char)(b[i]);
-        if (x < y) {
+        if (x < y)         {
             return (-1);
         }
-        if (x > y) {
+        if (x > y)         {
             return 1;
         }
     }
-    if (alen < blen) {
+    if (alen < blen)     {
         return (-1);
     }
-    if (alen > blen) {
+    if (alen > blen)     {
         return 1;
     }
     return 0;
 }
-static inline int ct_str_find(const char * s, const char * needle) {
-    if (((!s) || (!needle))) {
+static __attribute__((unused)) inline int ct_str_find(const char * s, const char * needle) {
+    if (((!s) || (!needle)))     {
         return (-1);
     }
     return ct_str_find_n(s, ct_str_len(s), needle, ct_str_len(needle), 0);
 }
-static inline int ct_str_find_char(const char * s, int c) {
+static __attribute__((unused)) inline int ct_str_find_char(const char * s, int c) {
     const char * p;
-    if ((!s)) {
+    if ((!s))     {
         return (-1);
     }
     p = strchr(s, (char)(c));
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     return (int)((p - s));
 }
-static inline int ct_str_starts_with(const char * s, const char * prefix) {
+static __attribute__((unused)) inline int ct_str_starts_with(const char * s, const char * prefix) {
     int i;
-    if (((!s) || (!prefix))) {
+    if (((!s) || (!prefix)))     {
         return 0;
     }
-    for (i = 0; prefix[i]; i++) {
-        if (s[i] != prefix[i]) {
+    for (i = 0; prefix[i]; i++)     {
+        if (s[i] != prefix[i])         {
             return 0;
         }
     }
     return 1;
 }
-static inline int ct_str_ends_with(const char * s, const char * suffix) {
+static __attribute__((unused)) inline int ct_str_ends_with(const char * s, const char * suffix) {
     int n;
     int m;
     int i;
-    if (((!s) || (!suffix))) {
+    if (((!s) || (!suffix)))     {
         return 0;
     }
     n = ct_str_len(s);
     m = ct_str_len(suffix);
-    if (m > n) {
+    if (m > n)     {
         return 0;
     }
-    for (i = 0; i < m; i++) {
-        if (s[((n - m) + i)] != suffix[i]) {
+    for (i = 0; i < m; i++)     {
+        if (s[((n - m) + i)] != suffix[i])         {
             return 0;
         }
     }
     return 1;
 }
-static inline int ct_str_copy(const char * s, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_copy(const char * s, char * out, int cap) {
     int n;
     int i;
-    if ((((!s) || (!out)) || (cap <= 0))) {
+    if ((((!s) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     n = ct_str_len(s);
-    if ((n + 1) > cap) {
+    if ((n + 1) > cap)     {
         return (-1);
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         out[i] = s[i];
     }
     out[n] = 0;
     return 0;
 }
-static inline int ct_str_slice(const char * s, int start, int end, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_slice_copy(const char * s, int start, int end, char * out, int cap) {
     int n;
     int i;
-    if ((((!s) || (!out)) || (cap <= 0))) {
+    if ((((!s) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     n = ct_str_len(s);
-    if ((((start < 0) || (end < start)) || (end > n))) {
+    if ((((start < 0) || (end < start)) || (end > n)))     {
         return (-1);
     }
-    if (((end - start) + 1) > cap) {
+    if (((end - start) + 1) > cap)     {
         return (-1);
     }
-    for (i = start; i < end; i++) {
+    for (i = start; i < end; i++)     {
         out[(i - start)] = s[i];
     }
     out[(end - start)] = 0;
     return 0;
 }
-static inline int ct_str_concat(const char * a, const char * b, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_concat(const char * a, const char * b, char * out, int cap) {
     int na;
     int nb;
     int i;
-    if (((((!a) || (!b)) || (!out)) || (cap <= 0))) {
+    if (((((!a) || (!b)) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     na = ct_str_len(a);
     nb = ct_str_len(b);
-    if (((na + nb) + 1) > cap) {
+    if (((na + nb) + 1) > cap)     {
         return (-1);
     }
-    for (i = 0; i < na; i++) {
+    for (i = 0; i < na; i++)     {
         out[i] = a[i];
     }
-    for (i = 0; i < nb; i++) {
+    for (i = 0; i < nb; i++)     {
         out[(na + i)] = b[i];
     }
     out[(na + nb)] = 0;
     return 0;
 }
-static inline int ct_str_lower(const char * s, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_lower(const char * s, char * out, int cap) {
     int n;
     int i;
-    if ((((!s) || (!out)) || (cap <= 0))) {
+    if ((((!s) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     n = ct_str_len(s);
-    if ((n + 1) > cap) {
+    if ((n + 1) > cap)     {
         return (-1);
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         out[i] = (((s[i] >= 'A') && (s[i] <= 'Z')) ? (char)(((s[i] - 'A') + 'a')) : s[i]);
     }
     out[n] = 0;
     return 0;
 }
-static inline int ct_str_upper(const char * s, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_upper(const char * s, char * out, int cap) {
     int n;
     int i;
-    if ((((!s) || (!out)) || (cap <= 0))) {
+    if ((((!s) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     n = ct_str_len(s);
-    if ((n + 1) > cap) {
+    if ((n + 1) > cap)     {
         return (-1);
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)     {
         out[i] = (((s[i] >= 'a') && (s[i] <= 'z')) ? (char)(((s[i] - 'a') + 'A')) : s[i]);
     }
     out[n] = 0;
     return 0;
 }
-static inline int ct_str_compare(const char * a, const char * b) {
-    if ((!a)) {
+static __attribute__((unused)) inline int ct_str_compare_cstr(const char * a, const char * b) {
+    if ((!a))     {
         a = "";
     }
-    if ((!b)) {
+    if ((!b))     {
         b = "";
     }
     return ct_str_compare_n(a, ct_str_len(a), b, ct_str_len(b));
 }
-static inline void ct_str_copy_from(char * dst, const char * src, int n) {
-    if ((((!src) || (!dst)) || (n <= 0))) {
+static __attribute__((unused)) inline void ct_str_copy_from(char * dst, const char * src, int n) {
+    if ((((!src) || (!dst)) || (n <= 0)))     {
         return;
     }
     memcpy(dst, src, (size_t)(n));
 }
-static inline void ct_str_move_from(char * dst, const char * src, int n) {
-    if ((((!src) || (!dst)) || (n <= 0))) {
+static __attribute__((unused)) inline void ct_str_move_from(char * dst, const char * src, int n) {
+    if ((((!src) || (!dst)) || (n <= 0)))     {
         return;
     }
     memmove(dst, src, (size_t)(n));
 }
-static inline void ct_str_fill(char * dst, int c, int n) {
-    if (((!dst) || (n <= 0))) {
+static __attribute__((unused)) inline void ct_str_fill(char * dst, int c, int n) {
+    if (((!dst) || (n <= 0)))     {
         return;
     }
     memset(dst, c, (size_t)(n));
 }
-static inline int ct_str_compare_with(const char * a, const char * b, int n) {
-    if ((((!a) || (!b)) || (n <= 0))) {
+static __attribute__((unused)) inline int ct_str_compare_with(const char * a, const char * b, int n) {
+    if ((((!a) || (!b)) || (n <= 0)))     {
         return 0;
     }
     return memcmp(a, b, (size_t)(n));
 }
-static inline char * ct_str_find_byte(const char * s, int c, int n) {
-    if (((!s) || (n <= 0))) {
+static __attribute__((unused)) inline char * ct_str_find_byte(const char * s, int c, int n) {
+    if (((!s) || (n <= 0)))     {
         return 0;
     }
     return (char *)(memchr(s, c, (size_t)(n)));
 }
-static inline int ct_str_compare_prefix(const char * a, const char * b, int n) {
-    if ((((!a) || (!b)) || (n <= 0))) {
+static __attribute__((unused)) inline int ct_str_compare_prefix(const char * a, const char * b, int n) {
+    if ((((!a) || (!b)) || (n <= 0)))     {
         return 0;
     }
     return strncmp(a, b, (size_t)(n));
 }
-static inline int ct_str_split_into(const char * s, const char * sep, char * out, int cap, int slot_size) {
+static __attribute__((unused)) inline int ct_str_split_into(const char * s, const char * sep, char * out, int cap, int slot_size) {
     int n;
     int fields = 1;
     int maxlen = 0;
@@ -974,35 +964,35 @@ static inline int ct_str_split_into(const char * s, const char * sep, char * out
     int i;
     int f = 0;
     int pos = 0;
-    if ((!s)) {
+    if ((!s))     {
         return 0;
     }
     n = ct_str_len(s);
-    for (i = 0; i < n; i++) {
-        if (((sep && sep[0]) && strchr(sep, s[i]))) {
-            if (curlen > maxlen) {
+    for (i = 0; i < n; i++)     {
+        if (((sep && sep[0]) && strchr(sep, s[i])))         {
+            if (curlen > maxlen)             {
                 maxlen = curlen;
             }
             curlen = 0;
             fields++;
         }
-        else {
+        else         {
             curlen++;
         }
     }
-    if (curlen > maxlen) {
+    if (curlen > maxlen)     {
         maxlen = curlen;
     }
-    if (((((!out) || (slot_size <= 0)) || (cap < fields)) || ((maxlen + 1) > slot_size))) {
+    if (((((!out) || (slot_size <= 0)) || (cap < fields)) || ((maxlen + 1) > slot_size)))     {
         return fields;
     }
-    for (i = 0; i < n; i++) {
-        if (((sep && sep[0]) && strchr(sep, s[i]))) {
+    for (i = 0; i < n; i++)     {
+        if (((sep && sep[0]) && strchr(sep, s[i])))         {
             out[((f * slot_size) + pos)] = 0;
             f++;
             pos = 0;
         }
-        else {
+        else         {
             out[((f * slot_size) + pos)] = s[i];
             pos++;
         }
@@ -1010,185 +1000,185 @@ static inline int ct_str_split_into(const char * s, const char * sep, char * out
     out[((f * slot_size) + pos)] = 0;
     return fields;
 }
-static inline int ct_str_to_int(const char * s) {
-    if ((!s)) {
+static __attribute__((unused)) inline int ct_str_to_int(const char * s) {
+    if ((!s))     {
         return 0;
     }
     return atoi(s);
 }
-static inline double ct_str_to_double(const char * s) {
-    if ((!s)) {
+static __attribute__((unused)) inline double ct_str_to_double(const char * s) {
+    if ((!s))     {
         return 0.0;
     }
     return atof(s);
 }
-static inline int ct_str_only_blank_after(const char * end) {
-    if ((!end)) {
+static __attribute__((unused)) inline int ct_str_only_blank_after(const char * end) {
+    if ((!end))     {
         return 0;
     }
-    while ((((((((*end) == ' ') || ((*end) == '\t')) || ((*end) == '\n')) || ((*end) == '\r')) || ((*end) == '\f')) || ((*end) == '\v'))) {
+    while ((((((((*end) == ' ') || ((*end) == '\t')) || ((*end) == '\n')) || ((*end) == '\r')) || ((*end) == '\f')) || ((*end) == '\v')))     {
         end++;
     }
     return ((*end) == 0);
 }
-static inline int ct_str_has_leading_minus(const char * s) {
-    while ((((((((*s) == ' ') || ((*s) == '\t')) || ((*s) == '\n')) || ((*s) == '\r')) || ((*s) == '\f')) || ((*s) == '\v'))) {
+static __attribute__((unused)) inline int ct_str_has_leading_minus(const char * s) {
+    while ((((((((*s) == ' ') || ((*s) == '\t')) || ((*s) == '\n')) || ((*s) == '\r')) || ((*s) == '\f')) || ((*s) == '\v')))     {
         s++;
     }
     return ((*s) == '-');
 }
-static inline int ct_str_parse_long(const char * s, long * out) {
+static __attribute__((unused)) inline int ct_str_parse_long(const char * s, long * out) {
     char * end;
     long value;
-    if ((((!s) || (!(*s))) || (!out))) {
+    if ((((!s) || (!(*s))) || (!out)))     {
         return (-1);
     }
     CT_STR_ERRNO_CLEAR();
     value = strtol(s, (&end), 10);
-    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end)))) {
+    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end))))     {
         return (-1);
     }
     (*out) = value;
     return 0;
 }
-static inline int ct_str_parse_long_long(const char * s, long long * out) {
+static __attribute__((unused)) inline int ct_str_parse_long_long(const char * s, long long * out) {
     char * end;
     long long value;
-    if ((((!s) || (!(*s))) || (!out))) {
+    if ((((!s) || (!(*s))) || (!out)))     {
         return (-1);
     }
     CT_STR_ERRNO_CLEAR();
     value = strtoll(s, (&end), 10);
-    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end)))) {
+    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end))))     {
         return (-1);
     }
     (*out) = value;
     return 0;
 }
-static inline int ct_str_parse_unsigned_long(const char * s, unsigned long * out) {
+static __attribute__((unused)) inline int ct_str_parse_unsigned_long(const char * s, unsigned long * out) {
     char * end;
     unsigned long value;
-    if (((((!s) || (!(*s))) || (!out)) || ct_str_has_leading_minus(s))) {
+    if (((((!s) || (!(*s))) || (!out)) || ct_str_has_leading_minus(s)))     {
         return (-1);
     }
     CT_STR_ERRNO_CLEAR();
     value = strtoul(s, (&end), 10);
-    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end)))) {
+    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end))))     {
         return (-1);
     }
     (*out) = value;
     return 0;
 }
-static inline int ct_str_parse_real(const char * s, double * out) {
+static __attribute__((unused)) inline int ct_str_parse_real(const char * s, double * out) {
     char * end;
     double value;
-    if ((((!s) || (!(*s))) || (!out))) {
+    if ((((!s) || (!(*s))) || (!out)))     {
         return (-1);
     }
     CT_STR_ERRNO_CLEAR();
     value = strtod(s, (&end));
-    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end)))) {
+    if ((((CT_STR_ERRNO == ERANGE) || (end == s)) || (!ct_str_only_blank_after(end))))     {
         return (-1);
     }
     (*out) = value;
     return 0;
 }
-static inline int ct_str_reverse_find_char(const char * s, int c) {
+static __attribute__((unused)) inline int ct_str_reverse_find_char(const char * s, int c) {
     const char * p;
-    if ((!s)) {
+    if ((!s))     {
         return (-1);
     }
     p = strrchr(s, c);
-    if ((!p)) {
+    if ((!p))     {
         return (-1);
     }
     return (int)((p - s));
 }
-static inline int ct_str_compare_ignore_case(const char * a, const char * b) {
+static __attribute__((unused)) inline int ct_str_compare_ignore_case(const char * a, const char * b) {
     int i;
-    if ((!a)) {
+    if ((!a))     {
         a = "";
     }
-    if ((!b)) {
+    if ((!b))     {
         b = "";
     }
-    for (i = 0; ; i++) {
+    for (i = 0; ; i++)     {
         unsigned char x = (unsigned char)(a[i]);
         unsigned char y = (unsigned char)(b[i]);
-        if (((x >= 'A') && (x <= 'Z'))) {
+        if (((x >= 'A') && (x <= 'Z')))         {
             x = (unsigned char)(((x - 'A') + 'a'));
         }
-        if (((y >= 'A') && (y <= 'Z'))) {
+        if (((y >= 'A') && (y <= 'Z')))         {
             y = (unsigned char)(((y - 'A') + 'a'));
         }
-        if (x != y) {
+        if (x != y)         {
             return ((x < y) ? (-1) : 1);
         }
-        if (x == 0) {
+        if (x == 0)         {
             return 0;
         }
     }
 }
-static inline int ct_str_span_of(const char * s, const char * accept) {
-    if (((!s) || (!accept))) {
+static __attribute__((unused)) inline int ct_str_span_of(const char * s, const char * accept) {
+    if (((!s) || (!accept)))     {
         return (-1);
     }
     return (int)(strspn(s, accept));
 }
-static inline int ct_str_span_not_of(const char * s, const char * reject) {
-    if (((!s) || (!reject))) {
+static __attribute__((unused)) inline int ct_str_span_not_of(const char * s, const char * reject) {
+    if (((!s) || (!reject)))     {
         return (-1);
     }
     return (int)(strcspn(s, reject));
 }
-static inline int ct_str_find_any(const char * s, const char * accept) {
+static __attribute__((unused)) inline int ct_str_find_any(const char * s, const char * accept) {
     const char * p;
-    if (((!s) || (!accept))) {
+    if (((!s) || (!accept)))     {
         return (-1);
     }
     p = strpbrk(s, accept);
     return (p ? (int)((p - s)) : (-1));
 }
-static inline int ct_str_compare_locale(const char * a, const char * b) {
-    if ((!a)) {
+static __attribute__((unused)) inline int ct_str_compare_locale(const char * a, const char * b) {
+    if ((!a))     {
         a = "";
     }
-    if ((!b)) {
+    if ((!b))     {
         b = "";
     }
     return strcoll(a, b);
 }
-static inline int ct_str_transform_locale(const char * s, char * out, int cap) {
+static __attribute__((unused)) inline int ct_str_transform_locale(const char * s, char * out, int cap) {
     size_t n;
-    if ((((!s) || (!out)) || (cap <= 0))) {
+    if ((((!s) || (!out)) || (cap <= 0)))     {
         return (-1);
     }
     n = strxfrm(out, s, (size_t)(cap));
     return ((n >= (size_t)(cap)) ? (-1) : (int)(n));
 }
-static inline int ct_str_append(void * dst, const char * p, int n) {
+static __attribute__((unused)) inline int ct_str_append(void * dst, const char * p, int n) {
     struct ct_str_append_view d;
     struct ct_str_append_hdr * h;
     struct ct_str_append_hdr * nh;
     size_t need;
-    if ((!dst)) {
+    if ((!dst))     {
         return (-1);
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
     memcpy((&d), dst, sizeof(d));
-    if ((!d.ptr)) {
+    if ((!d.ptr))     {
         return (-1);
     }
     h = (struct ct_str_append_hdr *)(((char *)(d.ptr) - sizeof((*h))));
     need = (((sizeof((*h)) + (size_t)(d.len)) + (size_t)(n)) + 1);
     nh = (struct ct_str_append_hdr *)(realloc(h, need));
-    if ((!nh)) {
+    if ((!nh))     {
         return (-1);
     }
     d.ptr = (char *)((nh + 1));
-    if (((n > 0) && p)) {
+    if (((n > 0) && p))     {
         memcpy((d.ptr + d.len), p, (size_t)(n));
     }
     d.len += n;
@@ -1196,62 +1186,62 @@ static inline int ct_str_append(void * dst, const char * p, int n) {
     memcpy(dst, (&d), sizeof(d));
     return 0;
 }
-static inline int ct_str_append_int(void * dst, long v) {
+static __attribute__((unused)) inline int ct_str_append_int(void * dst, long v) {
     char buf[32];
     int n;
     n = snprintf(buf, sizeof(buf), "%ld", v);
-    if (((n < 0) || ((size_t)(n) >= sizeof(buf)))) {
+    if (((n < 0) || ((size_t)(n) >= sizeof(buf))))     {
         return (-1);
     }
     return ct_str_append(dst, buf, n);
 }
-static inline int ct_str_append_bool(void * dst, int v) {
-    if (v) {
+static __attribute__((unused)) inline int ct_str_append_bool(void * dst, int v) {
+    if (v)     {
         return ct_str_append(dst, "true", 4);
     }
     return ct_str_append(dst, "false", 5);
 }
-static inline void ct_str_write(void * out, const char * p, int n, int newline) {
+static __attribute__((unused)) inline void ct_str_write(void * out, const char * p, int n, int newline) {
     FILE * f;
-    if ((!out)) {
+    if ((!out))     {
         return;
     }
     f = (FILE *)(out);
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if ((p && (n > 0))) {
+    if ((p && (n > 0)))     {
         (void)(fwrite(p, 1, (size_t)(n), f));
     }
-    if (newline) {
+    if (newline)     {
         (void)(fputc('\n', f));
     }
 }
-static inline void * ct_str_stdout(void) {
+static __attribute__((unused)) inline void * ct_str_stdout(void) {
     return (void *)(stdout);
 }
-static inline void * ct_str_stderr(void) {
+static __attribute__((unused)) inline void * ct_str_stderr(void) {
     return (void *)(stderr);
 }
-static inline void ct_str_write_cstr(void * out, const char * s, int newline) {
+static __attribute__((unused)) inline void ct_str_write_cstr(void * out, const char * s, int newline) {
     ct_str_write(out, s, ct_str_len(s), newline);
 }
 int ct_str_seq_len(const char * p, int off, int len) {
     unsigned char c;
-    if (((off < 0) || (off >= len))) {
+    if (((off < 0) || (off >= len)))     {
         return 1;
     }
     c = (unsigned char)(p[off]);
-    if (c < 128) {
+    if (c < 128)     {
         return 1;
     }
-    if ((c & 224) == 192) {
+    if ((c & 224) == 192)     {
         return 2;
     }
-    if ((c & 240) == 224) {
+    if ((c & 240) == 224)     {
         return 3;
     }
-    if ((c & 248) == 240) {
+    if ((c & 248) == 240)     {
         return 4;
     }
     return 1;
@@ -1259,11 +1249,11 @@ int ct_str_seq_len(const char * p, int off, int len) {
 int ct_str_cp_off(const char * p, int len, int i) {
     int off = 0;
     int n = 0;
-    if (i < 0) {
+    if (i < 0)     {
         return (-1);
     }
-    while (off < len) {
-        if (n == i) {
+    while (off < len)     {
+        if (n == i)         {
             return off;
         }
         off += ct_str_seq_len(p, off, len);
@@ -1274,7 +1264,7 @@ int ct_str_cp_off(const char * p, int len, int i) {
 int ct_str_cp_count(const char * p, int len) {
     int off = 0;
     int n = 0;
-    while (off < len) {
+    while (off < len)     {
         off += ct_str_seq_len(p, off, len);
         n++;
     }
@@ -1285,17 +1275,17 @@ int ct_str_decode(const char * p, int off, int len) {
     int n;
     int k;
     int v;
-    if (((off < 0) || (off >= len))) {
+    if (((off < 0) || (off >= len)))     {
         return (-1);
     }
     c = (unsigned char)(p[off]);
     n = ct_str_seq_len(p, off, len);
-    if (n == 1) {
+    if (n == 1)     {
         return c;
     }
     v = (c & (255 >> (n + 1)));
-    for (k = 1; k < n; k++) {
-        if ((off + k) >= len) {
+    for (k = 1; k < n; k++)     {
+        if ((off + k) >= len)         {
             return v;
         }
         v = ((v << 6) | ((unsigned char)(p[(off + k)]) & 63));
@@ -1308,22 +1298,22 @@ struct Str ct_str_view(char * p, int len) {
     v.len = len;
     return v;
 }
-struct Str str_slice(struct Str s, int start, int n) {
-    if (start < 0) {
+struct Str ct_str_slice(struct Str s, int start, int n) {
+    if (start < 0)     {
         start = 0;
     }
-    if (start > s.len) {
+    if (start > s.len)     {
         start = s.len;
     }
-    if (n < 0) {
+    if (n < 0)     {
         n = 0;
     }
-    if (n > (s.len - start)) {
+    if (n > (s.len - start))     {
         n = (s.len - start);
     }
     return ct_str_view((s.ptr + start), n);
 }
-int str_compare(struct Str a, struct Str b) {
+int ct_str_compare(struct Str a, struct Str b) {
     return ct_str_compare_n(a.ptr, a.len, b.ptr, b.len);
 }
 int ct_str_live_count(void) {
@@ -1333,49 +1323,41 @@ struct String ct_str_alloc(const char * p, int len) {
     struct String s = { 0 };
     struct ct_str_hdr * h;
     int i;
-    if (len < 0) {
+    if (len < 0)     {
         len = 0;
     }
     h = (struct ct_str_hdr *)(malloc(((sizeof(struct ct_str_hdr) + (size_t)(len)) + 1)));
-    if (h == 0) {
+    if (h == 0)     {
         s.ptr = 0;
         s.len = 0;
-{
-            struct String __ct_sret5 = s;
-            return __ct_sret5;
-        }
+        struct String __ct_retval5 = s;
+        return __ct_retval5;
     }
     h->refs = 1;
     h->aux = 0;
     ct_str_live = (ct_str_live + 1);
     s.ptr = (char *)((h + 1));
     s.len = len;
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i++)     {
         s.ptr[i] = (p ? p[i] : 0);
     }
     s.ptr[len] = 0;
-{
-        struct String __ct_sret6 = s;
-        return __ct_sret6;
-    }
+    struct String __ct_retval6 = s;
+    return __ct_retval6;
 }
-static struct Person person(struct String name, int age) {
-    name = String_retain(&name);
-    struct Person p = { .name = String_retain(&(name)),  .age = age  , .__greeter_vptr = &Person_Greeter_vtable};
-{
-        struct Person __ct_sret7 = p;
-        String_release(&name);
-        return __ct_sret7;
-    }
+static __attribute__((unused)) struct Person ct_person(struct String name, int age) {
+    name = ct_String_retain(&name);
+    struct Person p = { .name = ct_String_retain(&(name)),  .age = age  , .__greeter_vptr = &ct_Person_Greeter_vtable};
+    struct Person __ct_retval7 = p;
+    ct_String_release(&name);
+    return __ct_retval7;
 }
 int main(void) {
-    struct Person p = person(((struct String){ (char *)ct_str_lit_7721.d, (int)(sizeof(ct_str_lit_7721.d) - 1) }), 36);
+    struct Person p = ct_person(((struct String){ (char *)ct_str_lit_7721.d, (int)(sizeof(ct_str_lit_7721.d) - 1) }), 36);
     struct String jerry = ((struct String){ (char *)ct_str_lit_7724.d, (int)(sizeof(ct_str_lit_7724.d) - 1) });
     p.__greeter_vptr->greet(&p);
     p.__greeter_vptr->greet_name(&p, jerry);
-{
-        int __ct_sret8 = 0;
-        String_release(&jerry);
-        return __ct_sret8;
-    }
+    int __ct_retval8 = 0;
+    ct_String_release(&jerry);
+    return __ct_retval8;
 }

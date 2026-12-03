@@ -219,58 +219,58 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph *, int, int);
-int frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph *, int, int *, int *, int *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph *, int, int);
+int ct_frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph *, int, int *, int *, int *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/module/UnitGraph.h.ct:37 */
-int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph * g, int from, int to) {
+int ct_frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph * g, int from, int to) {
     char * reach;
     int d;
     int k;
     int changed;
     int seen;
-    if (from == to) {
+    if (from == to)     {
         return 1;
     }
-    if (((!g) || (!g->units))) {
+    if (((!g) || (!g->units)))     {
         return 0;
     }
-    if (((to < 0) || (to >= g->n))) {
+    if (((to < 0) || (to >= g->n)))     {
         return 0;
     }
-    if (((from < 0) || (from >= g->n))) {
+    if (((from < 0) || (from >= g->n)))     {
         return 0;
     }
     reach = (char *)(malloc((size_t)(g->n)));
-    if ((!reach)) {
+    if ((!reach))     {
         return 0;
     }
-    for (d = 0; d < g->n; d++) {
+    for (d = 0; d < g->n; d++)     {
         reach[d] = 0;
     }
     reach[from] = 1;
     changed = 1;
-    while (changed) {
+    while (changed)     {
         changed = 0;
-        for (d = 0; d < g->n; d++) {
-            if ((!reach[d])) {
+        for (d = 0; d < g->n; d++)         {
+            if ((!reach[d]))             {
                 continue;
             }
-            for (k = 0; k < g->units[d].ndep; k++) {
+            for (k = 0; k < g->units[d].ndep; k++)             {
                 int dep = g->units[d].depu[k];
-                if ((((dep >= 0) && (dep < g->n)) && (!reach[dep]))) {
+                if ((((dep >= 0) && (dep < g->n)) && (!reach[dep])))                 {
                     reach[dep] = 1;
                     changed = 1;
                 }
@@ -282,17 +282,17 @@ int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph * g, int 
     return seen;
 }
 /* selfhost/ct-ast/frontend/module/UnitGraph.h.ct:73 */
-int frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph * g, int u, int * state, int * order, int * n) {
+int ct_frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph * g, int u, int * state, int * order, int * n) {
     int k;
-    if ((((!g) || (u < 0)) || (u >= g->n))) {
+    if ((((!g) || (u < 0)) || (u >= g->n)))     {
         return (-1);
     }
-    if (state[u] != 0) {
+    if (state[u] != 0)     {
         return 0;
     }
     state[u] = 1;
-    for (k = 0; k < g->units[u].ndep; k++) {
-        if (frontend_module_unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0) {
+    for (k = 0; k < g->units[u].ndep; k++)     {
+        if (ct_frontend_module_unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)         {
             return (-1);
         }
     }

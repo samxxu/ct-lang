@@ -236,24 +236,24 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct frontend_parse_MapBuildOps_vtbl frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static int mapb_ensure_maps(struct frontend_parse_MapBuild *, int);
-static int mapb_ensure_binds(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, int);
-static int mapb_ensure_params(struct frontend_parse_MapBuild *, struct frontend_module_MapBind *, int);
-static int mapb_ident(int);
-static int mapb_type_word(const char *);
-static int mapb_all_caps(const char *);
-static int mapb_param_index(struct frontend_module_MapBind *, const char *);
-static int check_static_call(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, struct frontend_module_MapBind *);
-static char * mapb_capture(struct frontend_parse_MapBuild *, int *);
-void frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
-struct frontend_parse_MapBuild * frontend_parse_mapbuild_get(void);
-static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
+static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild *, int);
+static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, int);
+static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild *, struct frontend_module_MapBind *, int);
+static __attribute__((unused)) int ct_mapb_ident(int);
+static __attribute__((unused)) int ct_mapb_type_word(const char *);
+static __attribute__((unused)) int ct_mapb_all_caps(const char *);
+static __attribute__((unused)) int ct_mapb_param_index(struct frontend_module_MapBind *, const char *);
+static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, struct frontend_module_MapBind *);
+static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapBuild *, int *);
+void ct_frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
+struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
+static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
-static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
+static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     char * arg;
     char * root;
@@ -274,60 +274,60 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
     (void)(_self);
     bb = (struct frontend_module_MapBind *)(b);
     argcap = ((int)(strlen(bb->call)) + 2);
-    if (argcap < 2) {
+    if (argcap < 2)     {
         argcap = 2;
     }
-    arg = tool_sh_ct_scratch_alloc(argcap);
-    root = tool_sh_ct_scratch_alloc(argcap);
+    arg = ct_tool_sh_ct_scratch_alloc(argcap);
+    root = ct_tool_sh_ct_scratch_alloc(argcap);
     p = bb->call;
-    for (; ; ) {
-        if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    for (; ; )     {
+        if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
             continue;
         }
         break;
     }
-    if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))) {
+    if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_'))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map call must name a function");
     }
-    while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_'))) {
+    while (((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || (((*p) >= '0') && ((*p) <= '9'))) || ((*p) == '_')))     {
         p++;
     }
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
-    if ((*p) != '(') {
+    if ((*p) != '(')     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map call must be a single call");
     }
     p++;
-    for (; ; ) {
-        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    for (; ; )     {
+        while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
         }
-        if ((*p) == ')') {
+        if ((*p) == ')')         {
             p++;
             break;
         }
-        if ((!(*p))) {
+        if ((!(*p)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map call");
         }
         n = 0;
         depth = 0;
-        while ((*p)) {
-            if (((depth == 0) && (((*p) == ',') || ((*p) == ')')))) {
+        while ((*p))         {
+            if (((depth == 0) && (((*p) == ',') || ((*p) == ')'))))             {
                 break;
             }
-            if ((((*p) == '"') || ((*p) == '\''))) {
+            if ((((*p) == '"') || ((*p) == '\'')))             {
                 q = (*p);
-                if ((n + 1) >= argcap) {
+                if ((n + 1) >= argcap)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map argument is too long");
                 }
                 arg[n] = (char)(q);
                 n++;
                 p++;
-                while (((*p) && ((*p) != (char)(q)))) {
-                    if ((((*p) == '\\') && (*(p + 1)))) {
-                        if ((n + 2) >= argcap) {
+                while (((*p) && ((*p) != (char)(q))))                 {
+                    if ((((*p) == '\\') && (*(p + 1))))                     {
+                        if ((n + 2) >= argcap)                         {
                             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map argument is too long");
                         }
                         arg[n] = (*p);
@@ -338,17 +338,17 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
                         p++;
                         continue;
                     }
-                    if ((n + 1) >= argcap) {
+                    if ((n + 1) >= argcap)                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map argument is too long");
                     }
                     arg[n] = (*p);
                     n++;
                     p++;
                 }
-                if ((*p) != (char)(q)) {
+                if ((*p) != (char)(q))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated literal in a map call");
                 }
-                if ((n + 1) >= argcap) {
+                if ((n + 1) >= argcap)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map argument is too long");
                 }
                 arg[n] = (*p);
@@ -356,15 +356,15 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
                 p++;
                 continue;
             }
-            if ((*p) == '(') {
+            if ((*p) == '(')             {
                 depth++;
             }
-            else {
-                if ((*p) == ')') {
+            else             {
+                if ((*p) == ')')                 {
                     depth--;
                 }
             }
-            if ((n + 1) >= argcap) {
+            if ((n + 1) >= argcap)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map argument is too long");
             }
             arg[n] = (*p);
@@ -372,118 +372,118 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
             p++;
         }
         arg[n] = 0;
-        while (((n > 0) && ((((arg[(n - 1)] == ' ') || (arg[(n - 1)] == '\t')) || (arg[(n - 1)] == '\n')) || (arg[(n - 1)] == '\r')))) {
+        while (((n > 0) && ((((arg[(n - 1)] == ' ') || (arg[(n - 1)] == '\t')) || (arg[(n - 1)] == '\n')) || (arg[(n - 1)] == '\r'))))         {
             n--;
             arg[n] = 0;
         }
         ai = 0;
-        while (((arg[ai] == ' ') || (arg[ai] == '\t'))) {
+        while (((arg[ai] == ' ') || (arg[ai] == '\t')))         {
             ai++;
         }
         w = (arg + ai);
         ok = 1;
-        while (((*w) && ok)) {
-            if ((((*w) == '"') || ((*w) == '\''))) {
+        while (((*w) && ok))         {
+            if ((((*w) == '"') || ((*w) == '\'')))             {
                 qq = (*w);
                 w++;
-                while (((*w) && ((*w) != qq))) {
-                    if ((((*w) == '\\') && (*(w + 1)))) {
+                while (((*w) && ((*w) != qq)))                 {
+                    if ((((*w) == '\\') && (*(w + 1))))                     {
                         w++;
                     }
                     w++;
                 }
-                if ((*w) != qq) {
+                if ((*w) != qq)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated literal in a map call");
                 }
                 w++;
                 continue;
             }
-            if ((((*w) >= '0') && ((*w) <= '9'))) {
-                while (((((((*w) >= '0') && ((*w) <= '9')) || (((*w) >= 'a') && ((*w) <= 'z'))) || (((*w) >= 'A') && ((*w) <= 'Z'))) || ((*w) == '.'))) {
+            if ((((*w) >= '0') && ((*w) <= '9')))             {
+                while (((((((*w) >= '0') && ((*w) <= '9')) || (((*w) >= 'a') && ((*w) <= 'z'))) || (((*w) >= 'A') && ((*w) <= 'Z'))) || ((*w) == '.')))                 {
                     w++;
                 }
                 continue;
             }
-            if ((!(((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || ((*w) == '_')))) {
+            if ((!(((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || ((*w) == '_'))))             {
                 w++;
                 continue;
             }
             b4 = w;
-            while (((b4 > (arg + ai)) && (((*(b4 - 1)) == ' ') || ((*(b4 - 1)) == '\t')))) {
+            while (((b4 > (arg + ai)) && (((*(b4 - 1)) == ' ') || ((*(b4 - 1)) == '\t'))))             {
                 b4--;
             }
-            if (((b4 > (arg + ai)) && (((*(b4 - 1)) == '.') || ((((*(b4 - 1)) == '>') && ((b4 - 1) > (arg + ai))) && ((*(b4 - 2)) == '-'))))) {
-                while (((((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_'))) {
+            if (((b4 > (arg + ai)) && (((*(b4 - 1)) == '.') || ((((*(b4 - 1)) == '>') && ((b4 - 1) > (arg + ai))) && ((*(b4 - 2)) == '-')))))             {
+                while (((((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_')))                 {
                     w++;
                 }
                 continue;
             }
             rl = 0;
-            while (((((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_'))) {
-                if ((rl + 1) < argcap) {
+            while (((((((*w) >= 'a') && ((*w) <= 'z')) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_')))             {
+                if ((rl + 1) < argcap)                 {
                     root[rl] = (*w);
                     rl++;
                 }
                 w++;
             }
             root[rl] = 0;
-            if ((((*w) == ':') && ((*(w + 1)) == ':'))) {
-                while (((((((*w) == ':') || (((*w) >= 'a') && ((*w) <= 'z'))) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_'))) {
+            if ((((*w) == ':') && ((*(w + 1)) == ':')))             {
+                while (((((((*w) == ':') || (((*w) >= 'a') && ((*w) <= 'z'))) || (((*w) >= 'A') && ((*w) <= 'Z'))) || (((*w) >= '0') && ((*w) <= '9'))) || ((*w) == '_')))                 {
                     w++;
                 }
                 continue;
             }
             ok = 0;
-            if (strcmp(root, inst) == 0) {
+            if (strcmp(root, inst) == 0)             {
                 ok = 1;
             }
-            for (k = 0; ((!ok) && (k < bb->nparams)); k++) {
-                if (strcmp(root, bb->params[k]) == 0) {
+            for (k = 0; ((!ok) && (k < bb->nparams)); k++)             {
+                if (strcmp(root, bb->params[k]) == 0)                 {
                     ok = 1;
                 }
             }
-            if (((!ok) && (frontend_sym_sym_scope_find_var(_self->sym, root) >= 0))) {
+            if (((!ok) && (ct_frontend_sym_sym_scope_find_var(_self->sym, root) >= 0)))             {
                 ok = 1;
             }
-            if ((!ok)) {
+            if ((!ok))             {
                 ci = (root[0] != 0);
-                for (k = 0; root[k]; k++) {
+                for (k = 0; root[k]; k++)                 {
                     char rc = root[k];
-                    if ((!((((rc >= 'A') && (rc <= 'Z')) || ((rc >= '0') && (rc <= '9'))) || (rc == '_')))) {
+                    if ((!((((rc >= 'A') && (rc <= 'Z')) || ((rc >= '0') && (rc <= '9'))) || (rc == '_'))))                     {
                         ci = 0;
                         break;
                     }
                 }
-                if (ci) {
+                if (ci)                 {
                     ok = 1;
                 }
             }
         }
-        if ((!ok)) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("map argument '%s' is not allowed", (arg + ai)));
+        if ((!ok))         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("map argument '%s' is not allowed", (arg + ai)));
         }
-        if ((*p) == ',') {
+        if ((*p) == ',')         {
             p++;
             continue;
         }
-        if ((*p) == ')') {
+        if ((*p) == ')')         {
             continue;
         }
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map call");
     }
-    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))     {
         p++;
     }
-    if ((*p)) {
+    if ((*p))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "trailing text after the map call");
     }
     return 0;
 }
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
-static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
+static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
-    char * o = tool_sh_ct_scratch_alloc(TEXT_LIMIT);
+    char * o = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
     int i = 0;
     int n = 0;
     int prev;
@@ -491,28 +491,28 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
     int q;
     (void)(_self);
     (*out) = "";
-    while (s[i]) {
-        if (((s[i] == '"') || (s[i] == '\''))) {
+    while (s[i])     {
+        if (((s[i] == '"') || (s[i] == '\'')))         {
             q = (unsigned char)(s[i]);
-            if ((n + 2) >= TEXT_LIMIT) {
+            if ((n + 2) >= TEXT_LIMIT)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the bound call is too long");
             }
             o[n] = s[i];
             n++;
             i++;
-            while (s[i]) {
-                if ((n + 2) >= TEXT_LIMIT) {
+            while (s[i])             {
+                if ((n + 2) >= TEXT_LIMIT)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the bound call is too long");
                 }
                 o[n] = s[i];
                 n++;
-                if (((s[i] == '\\') && s[(i + 1)])) {
+                if (((s[i] == '\\') && s[(i + 1)]))                 {
                     o[n] = s[(i + 1)];
                     n++;
                     i += 2;
                     continue;
                 }
-                if ((unsigned char)(s[i]) == q) {
+                if ((unsigned char)(s[i]) == q)                 {
                     i++;
                     break;
                 }
@@ -521,8 +521,8 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
             o[n] = 0;
             continue;
         }
-        if ((!((((s[i] >= 'a') && (s[i] <= 'z')) || ((s[i] >= 'A') && (s[i] <= 'Z'))) || (s[i] == '_')))) {
-            if ((n + 2) >= TEXT_LIMIT) {
+        if ((!((((s[i] >= 'a') && (s[i] <= 'z')) || ((s[i] >= 'A') && (s[i] <= 'Z'))) || (s[i] == '_'))))         {
+            if ((n + 2) >= TEXT_LIMIT)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the bound call is too long");
             }
             o[n] = s[i];
@@ -532,37 +532,37 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
             continue;
         }
         prev = (n - 1);
-        while (((prev >= 0) && ((o[prev] == ' ') || (o[prev] == '\t')))) {
+        while (((prev >= 0) && ((o[prev] == ' ') || (o[prev] == '\t'))))         {
             prev--;
         }
         member = 0;
-        if (((prev >= 0) && (o[prev] == '.'))) {
+        if (((prev >= 0) && (o[prev] == '.')))         {
             member = 1;
         }
-        if ((((prev > 0) && (o[prev] == '>')) && (o[(prev - 1)] == '-'))) {
+        if ((((prev > 0) && (o[prev] == '>')) && (o[(prev - 1)] == '-')))         {
             member = 1;
         }
-{
+        {
             const char * start = (s + i);
             const char * cn;
             char * tok;
             size_t l;
-            while ((((((s[i] >= 'a') && (s[i] <= 'z')) || ((s[i] >= 'A') && (s[i] <= 'Z'))) || ((s[i] >= '0') && (s[i] <= '9'))) || (s[i] == '_'))) {
+            while ((((((s[i] >= 'a') && (s[i] <= 'z')) || ((s[i] >= 'A') && (s[i] <= 'Z'))) || ((s[i] >= '0') && (s[i] <= '9'))) || (s[i] == '_')))             {
                 i++;
             }
-            tok = tool_sh_ct_scratch_fmt("%.*s", (int)(((s + i) - start)), start);
-            cn = (member ? (const char *)(0) : frontend_sym_sym_scope_var_cname_text(_self->sym, tok));
-            if (cn) {
+            tok = ct_tool_sh_ct_scratch_fmt("%.*s", (int)(((s + i) - start)), start);
+            cn = (member ? (const char *)(0) : ct_frontend_sym_sym_scope_var_cname_text(_self->sym, tok));
+            if (cn)             {
                 l = strlen(cn);
-                if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT)) {
+                if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the bound call is too long");
                 }
                 memcpy((o + n), cn, l);
                 n += (int)(l);
             }
-            else {
+            else             {
                 l = (size_t)(((s + i) - start));
-                if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT)) {
+                if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the bound call is too long");
                 }
                 memcpy((o + n), start, l);
@@ -571,15 +571,15 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
             o[n] = 0;
         }
     }
-    (*out) = runtime_text_ct_intern(o);
-    if ((!(*out))) {
+    (*out) = ct_runtime_text_ct_intern(o);
+    if ((!(*out)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     return 0;
 }
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
-static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
+static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     const char * src;
     const char * dst;
@@ -592,74 +592,74 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     (void)(line);
     (void)(col);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if ((!(*_self->unit_is_map))) {
+    if ((!(*_self->unit_is_map)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a map binding is only allowed in a .m.ct unit");
     }
-    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
+    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a source type after 'binding'");
     }
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&src)) != 0) {
+    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&src)) != 0)     {
         return (-1);
     }
-    if (((!src[0]) || (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->"))))) {
+    if (((!src[0]) || (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->")))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->' after a map binding's source type");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
+    if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a target type after '->'");
     }
-    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&dst)) != 0) {
+    if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&dst)) != 0)     {
         return (-1);
     }
-    if ((!dst[0])) {
+    if ((!dst[0]))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a target type after '->'");
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "from")))) {
+    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "from"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'from' in a map binding");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)     {
         return (-1);
     }
-    if (_self->lex->tok != T_ID) {
+    if (_self->lex->tok != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a binding parameter name");
     }
-    param = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-    if ((!param)) {
+    param = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+    if ((!param))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)     {
         return (-1);
     }
-    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->")))) {
+    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->' in a map binding");
     }
-    if (mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0) {
+    if (ct_mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
-    m->trait = runtime_text_ct_intern("");
-    if ((!m->trait)) {
+    m->trait = ct_runtime_text_ct_intern("");
+    if ((!m->trait))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->inst = runtime_text_ct_intern("");
-    if ((!m->inst)) {
+    m->inst = ct_runtime_text_ct_intern("");
+    if ((!m->inst))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->cname = runtime_text_ct_intern("");
-    if ((!m->cname)) {
+    m->cname = ct_runtime_text_ct_intern("");
+    if ((!m->cname))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->prefix = runtime_text_ct_intern("");
-    if ((!m->prefix)) {
+    m->prefix = ct_runtime_text_ct_intern("");
+    if ((!m->prefix))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->vtable = runtime_text_ct_intern("");
-    if ((!m->vtable)) {
+    m->vtable = ct_runtime_text_ct_intern("");
+    if ((!m->vtable))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     m->host_type = src;
@@ -671,22 +671,22 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->path = runtime_text_ct_intern(_self->sup->mem->path);
-    if ((!m->path)) {
+    m->path = ct_runtime_text_ct_intern(_self->sup->mem->path);
+    if ((!m->path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     m->line = line;
     m->unit = unit;
-    if (mapb_ensure_binds(_self, m, 1) != 0) {
+    if (ct_mapb_ensure_binds(_self, m, 1) != 0)     {
         return (-1);
     }
     m->nb = 1;
     b = (&m->b[0]);
-    if (mapb_ensure_params(_self, b, 1) != 0) {
+    if (ct_mapb_ensure_params(_self, b, 1) != 0)     {
         return (-1);
     }
-    b->method = runtime_text_ct_intern("from");
-    if ((!b->method)) {
+    b->method = ct_runtime_text_ct_intern("from");
+    if ((!b->method))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     b->params[0] = param;
@@ -697,52 +697,52 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     b->recv = 1;
     b->variadic = 0;
     b->shadowed = 0;
-    b->wrapper = runtime_text_ct_intern("");
-    if ((!b->wrapper)) {
+    b->wrapper = ct_runtime_text_ct_intern("");
+    if ((!b->wrapper))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     b->line = line;
-    callbuf = mapb_capture(_self, (&i));
-    if ((!callbuf)) {
+    callbuf = ct_mapb_capture(_self, (&i));
+    if ((!callbuf))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map binding recipe");
     }
     _self->lex->pos = i;
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)     {
         return (-1);
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0)     {
         return (-1);
     }
     b->call = callbuf;
-    if (check_static_call(_self, m, b) != 0) {
+    if (ct_check_static_call(_self, m, b) != 0)     {
         return (-1);
     }
-    b->call = runtime_text_ct_intern(callbuf);
-    if ((!b->call)) {
+    b->call = ct_runtime_text_ct_intern(callbuf);
+    if ((!b->call))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    for (k = 0; k < (*_self->nmaps); k++) {
-        if ((!(*_self->maps)[k].is_binding)) {
+    for (k = 0; k < (*_self->nmaps); k++)     {
+        if ((!(*_self->maps)[k].is_binding))         {
             continue;
         }
-        if ((*_self->maps)[k].unit != unit) {
+        if ((*_self->maps)[k].unit != unit)         {
             continue;
         }
-        if (strcmp((*_self->maps)[k].host_type, src) != 0) {
+        if (strcmp((*_self->maps)[k].host_type, src) != 0)         {
             continue;
         }
-        if (strcmp((*_self->maps)[k].bind_dst, dst) != 0) {
+        if (strcmp((*_self->maps)[k].bind_dst, dst) != 0)         {
             continue;
         }
-        return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), _self->sup->mem->path);
+        return ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("duplicate map binding for '%s' -> '%s' (first at %s:%d)", src, dst, (*_self->maps)[k].path, (*_self->maps)[k].line), _self->sup->mem->path);
     }
     (*_self->nmaps)++;
     return NO_NODE;
 }
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1123 */
-static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
+static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     const char * tname;
     const char * rtrait;
@@ -777,30 +777,30 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
     line = _self->lex->tokline;
     col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "binding"))) {
+    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "binding")))     {
         return _self->__frontend_parse_mapbuildops_vptr->parse_binding(_self, line, col, unit);
     }
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "trait")))) {
+    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "trait"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'trait' or 'binding'");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if (_self->lex->tok != T_ID) {
+    if (_self->lex->tok != T_ID)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a trait name");
     }
-{
+    {
         const char * rtrait_t;
-        tname = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-        if ((!tname)) {
+        tname = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        if ((!tname))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        rtrait_t = frontend_sym_sym_type_resolve_text(_self->sym, tname);
-        if ((!rtrait_t)) {
+        rtrait_t = ct_frontend_sym_sym_type_resolve_text(_self->sym, tname);
+        if ((!rtrait_t))         {
             return (-1);
         }
         rtrait = rtrait_t;
     }
-    ti = frontend_sym_sym_adt_find_trait(_self->sym, rtrait);
-    if (ti < 0) {
+    ti = ct_frontend_sym_sym_adt_find_trait(_self->sym, rtrait);
+    if (ti < 0)     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "map of an unknown trait");
     }
     is_static = (*_self->unit_is_map);
@@ -813,74 +813,74 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
     hostpath = "";
     hostcn = "";
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "for")))) {
+    if ((!((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "for"))))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'for'");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     ns_host = 0;
-    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "instance"))) {
-        if (is_static) {
+    if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "instance")))     {
+        if (is_static)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a .m.ct unit cannot bind a trait to an instance");
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (_self->lex->tok != T_ID) {
+        if (_self->lex->tok != T_ID)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected an instance name");
         }
-        for (; ; ) {
-            inst = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-            if ((!inst)) {
+        for (; ; )         {
+            inst = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+            if ((!inst))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::"))) {
+            if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::")))             {
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (_self->lex->tok != T_ID) {
+                if (_self->lex->tok != T_ID)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a name after '::'");
                 }
                 continue;
             }
             break;
         }
-        k = frontend_sym_sym_scope_find_var(_self->sym, inst);
-        if (k < 0) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
+        k = ct_frontend_sym_sym_scope_find_var(_self->sym, inst);
+        if (k < 0)         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
         }
-        icn = frontend_sym_sym_scope_var_at(_self->sym, k)->cname;
+        icn = ct_frontend_sym_sym_scope_var_at(_self->sym, k)->cname;
     }
-    else {
-        if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "namespace"))) {
+    else     {
+        if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "namespace")))         {
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            if (_self->lex->tok != T_ID) {
+            if (_self->lex->tok != T_ID)             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a namespace name");
             }
             ns_host = 1;
-            for (; ; ) {
-                const char * seg = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-                if ((!seg)) {
+            for (; ; )             {
+                const char * seg = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+                if ((!seg))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                if (hostpath[0]) {
-                    hostpath = runtime_text_ct_intern_join(hostpath, "::");
-                    if ((!hostpath)) {
+                if (hostpath[0])                 {
+                    hostpath = ct_runtime_text_ct_intern_join(hostpath, "::");
+                    if ((!hostpath))                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
-                    hostcn = runtime_text_ct_intern_join(hostcn, "_");
-                    if ((!hostcn)) {
+                    hostcn = ct_runtime_text_ct_intern_join(hostcn, "_");
+                    if ((!hostcn))                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                     }
                 }
-                hostpath = runtime_text_ct_intern_join(hostpath, seg);
-                if ((!hostpath)) {
+                hostpath = ct_runtime_text_ct_intern_join(hostpath, seg);
+                if ((!hostpath))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                hostcn = runtime_text_ct_intern_join(hostcn, seg);
-                if ((!hostcn)) {
+                hostcn = ct_runtime_text_ct_intern_join(hostcn, seg);
+                if ((!hostcn))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::"))) {
+                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "::")))                 {
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                    if (_self->lex->tok != T_ID) {
+                    if (_self->lex->tok != T_ID)                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a name after '::'");
                     }
                     continue;
@@ -889,91 +889,91 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
             }
             inst = hostpath;
             icn = hostcn;
-            if ((is_static && (strcmp(_self->sym->traits[ti].ns, icn) != 0))) {
-                return tool_diag_ct_sem_error(line, col, "a static trait for a namespace host must be declared in that namespace", _self->sup->mem->path);
+            if ((is_static && (strcmp(_self->sym->traits[ti].ns, icn) != 0)))             {
+                return ct_tool_diag_ct_sem_error(line, col, "a static trait for a namespace host must be declared in that namespace", _self->sup->mem->path);
             }
         }
-        else {
-            if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "type"))) {
-                if ((!is_static)) {
+        else         {
+            if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "type")))             {
+                if ((!is_static))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a type host is only allowed in a .m.ct unit");
                 }
                 type_host = 1;
                 is_static = 1;
                 ns_host = 0;
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{")))) {
+                if (((_self->lex->tok == T_EOF) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a type after 'for type'");
                 }
-                if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&host_type)) != 0) {
+                if (_self->ex->__frontend_parse_exprtypeparse_vptr->parse_type_text(_self->ex, (&host_type)) != 0)                 {
                     return (-1);
                 }
-                if (((!host_type[0]) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "[")))) {
+                if (((!host_type[0]) || ((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "["))))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a type after 'for type'");
                 }
                 inst = host_type;
                 icn = host_type;
             }
-            else {
+            else             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected 'instance', 'namespace' or 'type'");
             }
         }
     }
-    if (is_static) {
+    if (is_static)     {
         prefix = "";
         vt = "";
     }
-    else {
-        if (((ns_host && (strncmp(rtrait, icn, strlen(icn)) == 0)) && (rtrait[strlen(icn)] == '_'))) {
+    else     {
+        if (((ns_host && (strncmp(rtrait, icn, strlen(icn)) == 0)) && (rtrait[strlen(icn)] == '_')))         {
             prefix = rtrait;
         }
-        else {
-            prefix = runtime_text_ct_internf("%s_%s", icn, rtrait);
-            if ((!prefix)) {
+        else         {
+            prefix = ct_runtime_text_ct_internf("%s_%s", icn, rtrait);
+            if ((!prefix))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "map symbol name is too long");
             }
         }
     }
-    if ((!is_static)) {
-        vt = runtime_text_ct_internf("%s_vtable", prefix);
-        if ((!vt)) {
+    if ((!is_static))     {
+        vt = ct_runtime_text_ct_internf("ct_%s_vtable", prefix);
+        if ((!vt))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "map symbol name is too long");
         }
     }
-    for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++) {
-        if (strcmp((*_self->maps)[k2].prefix, prefix) == 0) {
-            tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), _self->sup->mem->path);
-            if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0) {
+    for (k2 = 0; ((!is_static) && (k2 < (*_self->nmaps))); k2++)     {
+        if (strcmp((*_self->maps)[k2].prefix, prefix) == 0)         {
+            ct_tool_diag_ct_sem_error(line, col, ct_tool_sh_ct_scratch_fmt("duplicate map of trait '%s' for instance '%s' (first at %s:%d)", tname, inst, (*_self->maps)[k2].path, (*_self->maps)[k2].line), _self->sup->mem->path);
+            if (_self->sup->__frontend_parse_supportops_vptr->skip_body(_self->sup) != 0)             {
                 return (-1);
             }
             return NO_NODE;
         }
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0)     {
         return (-1);
     }
-    if (mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0) {
+    if (ct_mapb_ensure_maps(_self, ((*_self->nmaps) + 1)) != 0)     {
         return (-1);
     }
     m = (&(*_self->maps)[(*_self->nmaps)]);
-    m->trait = runtime_text_ct_intern(rtrait);
-    if ((!m->trait)) {
+    m->trait = ct_runtime_text_ct_intern(rtrait);
+    if ((!m->trait))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->inst = runtime_text_ct_intern(inst);
-    if ((!m->inst)) {
+    m->inst = ct_runtime_text_ct_intern(inst);
+    if ((!m->inst))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->cname = runtime_text_ct_intern(icn);
-    if ((!m->cname)) {
+    m->cname = ct_runtime_text_ct_intern(icn);
+    if ((!m->cname))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->prefix = runtime_text_ct_intern(prefix);
-    if ((!m->prefix)) {
+    m->prefix = ct_runtime_text_ct_intern(prefix);
+    if ((!m->prefix))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->vtable = runtime_text_ct_intern(vt);
-    if ((!m->vtable)) {
+    m->vtable = ct_runtime_text_ct_intern(vt);
+    if ((!m->vtable))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     m->ns_host = ns_host;
@@ -982,155 +982,155 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
     m->is_builtin = 0;
     m->shadowed = 0;
     m->used = 0;
-    m->host_type = runtime_text_ct_intern(host_type);
-    if ((!m->host_type)) {
+    m->host_type = ct_runtime_text_ct_intern(host_type);
+    if ((!m->host_type))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    m->path = runtime_text_ct_intern(_self->sup->mem->path);
-    if ((!m->path)) {
+    m->path = ct_runtime_text_ct_intern(_self->sup->mem->path);
+    if ((!m->path))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     m->nb = 0;
     m->line = line;
     m->unit = unit;
-    while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}"))))) {
-        if (mapb_ensure_binds(_self, m, (m->nb + 1)) != 0) {
+    while (((_self->lex->tok != T_EOF) && (!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "}")))))     {
+        if (ct_mapb_ensure_binds(_self, m, (m->nb + 1)) != 0)         {
             return (-1);
         }
         b = (&m->b[m->nb]);
         b->line = _self->lex->tokline;
         b->shadowed = 0;
-        if (_self->lex->tok != T_ID) {
+        if (_self->lex->tok != T_ID)         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a method name");
         }
-        b->method = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-        if ((!b->method)) {
+        b->method = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+        if ((!b->method))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         mi = (-1);
-        for (k = 0; k < _self->sym->traits[ti].nm; k++) {
-            if (strcmp(_self->sym->traits[ti].m[k].name, b->method) == 0) {
+        for (k = 0; k < _self->sym->traits[ti].nm; k++)         {
+            if (strcmp(_self->sym->traits[ti].m[k].name, b->method) == 0)             {
                 mi = k;
                 break;
             }
         }
-        if (mi < 0) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("'%s' is not a method of trait '%s'", b->method, rtrait));
+        if (mi < 0)         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("'%s' is not a method of trait '%s'", b->method, rtrait));
         }
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0) {
+        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "(") != 0)         {
             return (-1);
         }
         np = 0;
         b->variadic = 0;
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))) {
-            for (; ; ) {
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "..."))) {
+        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))         {
+            for (; ; )             {
+                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "...")))                 {
                     b->variadic = 1;
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")")))) {
+                    if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ")"))))                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "'...' must be the last binding parameter");
                     }
                     break;
                 }
-                if (_self->lex->tok != T_ID) {
+                if (_self->lex->tok != T_ID)                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a parameter name");
                 }
-                if (mapb_ensure_params(_self, b, (np + 1)) != 0) {
+                if (ct_mapb_ensure_params(_self, b, (np + 1)) != 0)                 {
                     return (-1);
                 }
-                b->params[np] = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-                if ((!b->params[np])) {
+                b->params[np] = ct_runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
+                if ((!b->params[np]))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 np++;
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
+                if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ",")))                 {
                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                     continue;
                 }
                 break;
             }
         }
-        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0) {
+        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ")") != 0)         {
             return (-1);
         }
         b->nparams = np;
         b->recv = (type_host ? 1 : 0);
-        if ((type_host && (np == 0))) {
+        if ((type_host && (np == 0)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a type host needs at least one binding parameter");
         }
         want = (_self->sym->traits[ti].m[mi].nparams + (type_host ? 1 : 0));
-        if (np != want) {
-            if (type_host) {
-                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, _self->sym->traits[ti].m[mi].nparams));
+        if (np != want)         {
+            if (type_host)             {
+                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("a type host binding has %d parameters but method '%s' takes %d", np, b->method, _self->sym->traits[ti].m[mi].nparams));
             }
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, _self->sym->traits[ti].m[mi].nparams));
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("map binding for '%s' takes %d parameter(s), the trait declares %d", b->method, np, _self->sym->traits[ti].m[mi].nparams));
         }
-        if ((b->variadic && (!_self->sym->traits[ti].m[mi].variadic))) {
+        if ((b->variadic && (!_self->sym->traits[ti].m[mi].variadic)))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "this binding forwards '...' but the trait method is not variadic");
         }
-        if (((!b->variadic) && _self->sym->traits[ti].m[mi].variadic)) {
+        if (((!b->variadic) && _self->sym->traits[ti].m[mi].variadic))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a variadic trait method must forward '...' in its binding");
         }
-        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->")))) {
+        if ((!((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "->"))))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '->'");
         }
-        callbuf = mapb_capture(_self, (&i));
-        if ((!callbuf)) {
+        callbuf = ct_mapb_capture(_self, (&i));
+        if ((!callbuf))         {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unterminated map call");
         }
         _self->lex->pos = i;
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
         b->direct = 0;
         b->call = callbuf;
-        if (is_static) {
-            if (check_static_call(_self, m, b) != 0) {
+        if (is_static)         {
+            if (ct_check_static_call(_self, m, b) != 0)             {
                 return (-1);
             }
         }
-        else {
+        else         {
             ident = ((callbuf[0] != 0) && (!((callbuf[0] >= '0') && (callbuf[0] <= '9'))));
-            for (j2 = 0; (ident && callbuf[j2]); j2++) {
+            for (j2 = 0; (ident && callbuf[j2]); j2++)             {
                 char cc = callbuf[j2];
-                if ((!(((((cc >= 'a') && (cc <= 'z')) || ((cc >= 'A') && (cc <= 'Z'))) || ((cc >= '0') && (cc <= '9'))) || (cc == '_')))) {
+                if ((!(((((cc >= 'a') && (cc <= 'z')) || ((cc >= 'A') && (cc <= 'Z'))) || ((cc >= '0') && (cc <= '9'))) || (cc == '_'))))                 {
                     ident = 0;
                 }
             }
-            if (ident) {
+            if (ident)             {
                 b->direct = 1;
             }
-            if ((b->direct && m->ns_host)) {
+            if ((b->direct && m->ns_host))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a namespace host has no self: bind with a wrapper call");
             }
-            if (((!b->direct) && (_self->__frontend_parse_mapbuildops_vptr->check_call(_self, (char *)(b), inst) != 0))) {
+            if (((!b->direct) && (_self->__frontend_parse_mapbuildops_vptr->check_call(_self, (char *)(b), inst) != 0)))             {
                 return (-1);
             }
-            if ((!b->direct)) {
-                if (_self->__frontend_parse_mapbuildops_vptr->rewrite_globals(_self, callbuf, (&b->call)) != 0) {
+            if ((!b->direct))             {
+                if (_self->__frontend_parse_mapbuildops_vptr->rewrite_globals(_self, callbuf, (&b->call)) != 0)                 {
                     return (-1);
                 }
             }
         }
-        if ((is_static || b->direct)) {
-            b->call = runtime_text_ct_intern(callbuf);
-            if ((!b->call)) {
+        if ((is_static || b->direct))         {
+            b->call = ct_runtime_text_ct_intern(callbuf);
+            if ((!b->call))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
         }
-        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0) {
+        if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, ";") != 0)         {
             return (-1);
         }
-        if (is_static) {
-            b->wrapper = runtime_text_ct_intern("");
-            if ((!b->wrapper)) {
+        if (is_static)         {
+            b->wrapper = ct_runtime_text_ct_intern("");
+            if ((!b->wrapper))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
         }
-        else {
-            wname = tool_sh_ct_scratch_fmt("%s_%s", m->prefix, b->method);
-            b->wrapper = runtime_text_ct_intern(wname);
-            if ((!b->wrapper)) {
+        else         {
+            wname = ct_tool_sh_ct_scratch_fmt("ct_%s_%s", m->prefix, b->method);
+            b->wrapper = ct_runtime_text_ct_intern(wname);
+            if ((!b->wrapper))             {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
         }
@@ -1138,68 +1138,68 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
         b->mi = mi;
         m->nb++;
     }
-    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0) {
+    if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "}") != 0)     {
         return (-1);
     }
-    for (i = 0; i < m->nb; i++) {
-        for (j = (i + 1); j < m->nb; j++) {
-            if (strcmp(m->b[i].method, m->b[j].method) == 0) {
-                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
+    for (i = 0; i < m->nb; i++)     {
+        for (j = (i + 1); j < m->nb; j++)         {
+            if (strcmp(m->b[i].method, m->b[j].method) == 0)             {
+                return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("duplicate binding for method '%s'", m->b[i].method));
             }
         }
     }
-    for (k = 0; k < _self->sym->traits[ti].nm; k++) {
+    for (k = 0; k < _self->sym->traits[ti].nm; k++)     {
         bound = 0;
-        for (i = 0; i < m->nb; i++) {
-            if (strcmp(m->b[i].method, _self->sym->traits[ti].m[k].name) == 0) {
+        for (i = 0; i < m->nb; i++)         {
+            if (strcmp(m->b[i].method, _self->sym->traits[ti].m[k].name) == 0)             {
                 bound = 1;
                 break;
             }
         }
-        if ((!bound)) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("trait method '%s' is not bound by the map", _self->sym->traits[ti].m[k].name));
+        if ((!bound))         {
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, ct_tool_sh_ct_scratch_fmt("trait method '%s' is not bound by the map", _self->sym->traits[ti].m[k].name));
         }
     }
     (*_self->nmaps)++;
     return NO_NODE;
 }
 
-const struct frontend_parse_MapBuildOps_vtbl frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable = {
-    .check_call = frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call,
-    .rewrite_globals = frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals,
-    .parse_binding = frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding,
-    .parse = frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse
+const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable = {
+    .check_call = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call,
+    .rewrite_globals = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals,
+    .parse_binding = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding,
+    .parse = ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:76 */
-static int mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
+static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     int cap;
     struct frontend_module_MapTable * grown;
-    if (need <= (*self->mapcap)) {
+    if (need <= (*self->mapcap))     {
         return 0;
     }
     cap = (((*self->mapcap) > 0) ? (*self->mapcap) : MAX_MAPS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     grown = (struct frontend_module_MapTable *)(realloc((*self->maps), ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     memset((grown + (*self->mapcap)), 0, ((size_t)((cap - (*self->mapcap))) * sizeof((*grown))));
@@ -1208,24 +1208,24 @@ static int mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:97 */
-static int mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, int need) {
+static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, int need) {
     int cap;
     struct frontend_module_MapBind * grown;
-    if (need <= m->bcap) {
+    if (need <= m->bcap)     {
         return 0;
     }
     cap = ((m->bcap > 0) ? m->bcap : MAX_METHODS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     grown = (struct frontend_module_MapBind *)(realloc(m->b, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
+    if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     memset((grown + m->bcap), 0, ((size_t)((cap - m->bcap)) * sizeof((*grown))));
@@ -1234,39 +1234,39 @@ static int mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct front
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:117 */
-static int mapb_ensure_params(struct frontend_parse_MapBuild * self, struct frontend_module_MapBind * b, int need) {
+static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild * self, struct frontend_module_MapBind * b, int need) {
     int cap;
     int i;
     const char * * params;
     int * uses;
     int * sizes;
-    if (need <= b->pcap) {
+    if (need <= b->pcap)     {
         return 0;
     }
     cap = ((b->pcap > 0) ? b->pcap : MAX_PARAMS);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
         cap *= 2;
     }
-    if (cap > CAP_LIMIT) {
+    if (cap > CAP_LIMIT)     {
         cap = CAP_LIMIT;
     }
-    if (need > cap) {
+    if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     params = (const char * *)(realloc((void *)(b->params), ((size_t)(cap) * sizeof((*params)))));
-    if ((!params)) {
+    if ((!params))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    for (i = b->pcap; i < cap; i++) {
+    for (i = b->pcap; i < cap; i++)     {
         params[i] = "";
     }
     uses = (int *)(realloc(b->uses, ((size_t)(cap) * sizeof((*uses)))));
-    if ((!uses)) {
+    if ((!uses))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     memset((uses + b->pcap), 0, ((size_t)((cap - b->pcap)) * sizeof((*uses))));
     sizes = (int *)(realloc(b->sizeofs, ((size_t)(cap) * sizeof((*sizes)))));
-    if ((!sizes)) {
+    if ((!sizes))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
     memset((sizes + b->pcap), 0, ((size_t)((cap - b->pcap)) * sizeof((*sizes))));
@@ -1277,49 +1277,49 @@ static int mapb_ensure_params(struct frontend_parse_MapBuild * self, struct fron
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:144 */
-static int mapb_ident(int c) {
+static __attribute__((unused)) int ct_mapb_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:150 */
-static int mapb_type_word(const char * s) {
+static __attribute__((unused)) int ct_mapb_type_word(const char * s) {
     static const char * words[] = {
         "int", "char", "short", "long", "unsigned", "signed", "float", "double",
         "void", "const", "struct", "union", "enum", "size_t", "_Bool"
     };
     int i;
-    for (i = 0; i < 15; i++) {
-        if (strcmp(s, words[i]) == 0) {
+    for (i = 0; i < 15; i++)     {
+        if (strcmp(s, words[i]) == 0)         {
             return 1;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:159 */
-static int mapb_all_caps(const char * s) {
+static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
     int i;
-    if ((!s[0])) {
+    if ((!s[0]))     {
         return 0;
     }
-    for (i = 0; s[i]; i++) {
+    for (i = 0; s[i]; i++)     {
         char c = s[i];
-        if ((!((((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) || (c == '_')))) {
+        if ((!((((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9'))) || (c == '_'))))         {
             return 0;
         }
     }
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:170 */
-static int mapb_param_index(struct frontend_module_MapBind * b, const char * name) {
+static __attribute__((unused)) int ct_mapb_param_index(struct frontend_module_MapBind * b, const char * name) {
     int i;
-    for (i = 0; i < b->nparams; i++) {
-        if (strcmp(b->params[i], name) == 0) {
+    for (i = 0; i < b->nparams; i++)     {
+        if (strcmp(b->params[i], name) == 0)         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:182 */
-static int check_static_call(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b) {
+static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b) {
     char * tok;
     char prevbuf[2];
     const char * prev;
@@ -1337,48 +1337,48 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
     int seen_ellipsis;
     (void)(m);
     p = b->call;
-    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))     {
         p++;
     }
-    if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))) {
+    if ((!(((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_'))))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe must be a single call");
     }
-    while (mapb_ident((unsigned char)((*p)))) {
+    while (ct_mapb_ident((unsigned char)((*p))))     {
         p++;
     }
-    while ((((*p) == ' ') || ((*p) == '\t'))) {
+    while ((((*p) == ' ') || ((*p) == '\t')))     {
         p++;
     }
-    if ((*p) != '(') {
+    if ((*p) != '(')     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe must be a single call");
     }
     depth = 0;
-    for (; ; ) {
-        if ((*p) == 0) {
+    for (; ; )     {
+        if ((*p) == 0)         {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe must be a single call");
         }
-        if ((((*p) == '"') || ((*p) == '\''))) {
+        if ((((*p) == '"') || ((*p) == '\'')))         {
             int q = (unsigned char)((*p));
             p++;
-            while (((*p) && ((unsigned char)((*p)) != q))) {
-                if ((((*p) == '\\') && (*(p + 1)))) {
+            while (((*p) && ((unsigned char)((*p)) != q)))             {
+                if ((((*p) == '\\') && (*(p + 1))))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
             continue;
         }
-        if ((*p) == '(') {
+        if ((*p) == '(')         {
             depth++;
         }
-        else {
-            if ((*p) == ')') {
+        else         {
+            if ((*p) == ')')             {
                 depth--;
                 p++;
-                if (depth == 0) {
+                if (depth == 0)                 {
                     break;
                 }
                 continue;
@@ -1386,13 +1386,13 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
         }
         p++;
     }
-    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+    while ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))     {
         p++;
     }
-    if ((*p)) {
+    if ((*p))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe must be a single call");
     }
-    for (i = 0; i < b->nparams; i++) {
+    for (i = 0; i < b->nparams; i++)     {
         b->uses[i] = 0;
         b->sizeofs[i] = 0;
     }
@@ -1402,17 +1402,17 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
     seen_callee = 0;
     seen_ellipsis = 0;
     p = b->call;
-    while ((*p)) {
-        if ((((*p) == '"') || ((*p) == '\''))) {
+    while ((*p))     {
+        if ((((*p) == '"') || ((*p) == '\'')))         {
             int q = (unsigned char)((*p));
             p++;
-            while (((*p) && ((unsigned char)((*p)) != q))) {
-                if ((((*p) == '\\') && (*(p + 1)))) {
+            while (((*p) && ((unsigned char)((*p)) != q)))             {
+                if ((((*p) == '\\') && (*(p + 1))))                 {
                     p++;
                 }
                 p++;
             }
-            if ((*p)) {
+            if ((*p))             {
                 p++;
             }
             prevbuf[0] = '?';
@@ -1420,18 +1420,18 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
             prev = prevbuf;
             continue;
         }
-        if (((((*p) == '.') && ((*(p + 1)) == '.')) && ((*(p + 2)) == '.'))) {
+        if (((((*p) == '.') && ((*(p + 1)) == '.')) && ((*(p + 2)) == '.')))         {
             const char * r = (p + 3);
-            if ((!b->variadic)) {
+            if ((!b->variadic))             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe uses '...' but the binding has no variadic tail");
             }
-            if (seen_ellipsis) {
+            if (seen_ellipsis)             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "a map recipe forwards '...' once");
             }
-            while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r'))) {
+            while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))             {
                 r++;
             }
-            if ((*r) != ')') {
+            if ((*r) != ')')             {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "'...' must be the last recipe argument");
             }
             seen_ellipsis = 1;
@@ -1439,91 +1439,91 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
             p += 3;
             continue;
         }
-        if ((((*p) == '+') && ((*(p + 1)) == '+'))) {
+        if ((((*p) == '+') && ((*(p + 1)) == '+')))         {
             prev = "++";
             p += 2;
             continue;
         }
-        if ((((*p) == '-') && ((*(p + 1)) == '-'))) {
+        if ((((*p) == '-') && ((*(p + 1)) == '-')))         {
             prev = "--";
             p += 2;
             continue;
         }
-        if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_'))) {
+        if ((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')))         {
             const char * tstart = p;
-            while (mapb_ident((unsigned char)((*p)))) {
+            while (ct_mapb_ident((unsigned char)((*p))))             {
                 p++;
             }
-            tok = tool_sh_ct_scratch_fmt("%.*s", (int)((p - tstart)), tstart);
+            tok = ct_tool_sh_ct_scratch_fmt("%.*s", (int)((p - tstart)), tstart);
             member = ((strcmp(prev, ".") == 0) || (strcmp(prev, "->") == 0));
-            after_type = mapb_type_word(prev);
+            after_type = ct_mapb_type_word(prev);
             after_sizeof = (strcmp(prev, "sizeof") == 0);
             after_inc = ((strcmp(prev, "++") == 0) || (strcmp(prev, "--") == 0));
-            i = mapb_param_index(b, tok);
-            if (i >= 0) {
-                if ((after_inc || after_sizeof)) {
-                    if (after_inc) {
-                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, tool_sh_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+            i = ct_mapb_param_index(b, tok);
+            if (i >= 0)             {
+                if ((after_inc || after_sizeof))                 {
+                    if (after_inc)                     {
+                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, ct_tool_sh_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
                     }
                     b->sizeofs[i]++;
                 }
-                else {
+                else                 {
                     const char * q = p;
-                    while ((((*q) == ' ') || ((*q) == '\t'))) {
+                    while ((((*q) == ' ') || ((*q) == '\t')))                     {
                         q++;
                     }
                     inc = 0;
-                    if ((((*q) == '=') && ((*(q + 1)) != '='))) {
+                    if ((((*q) == '=') && ((*(q + 1)) != '=')))                     {
                         inc = 1;
                     }
-                    if (((((*q) == '+') || ((*q) == '-')) && (((*(q + 1)) == '=') || ((*(q + 1)) == (*q))))) {
+                    if (((((*q) == '+') || ((*q) == '-')) && (((*(q + 1)) == '=') || ((*(q + 1)) == (*q)))))                     {
                         inc = 1;
                     }
-                    if (((((((((*q) == '*') || ((*q) == '/')) || ((*q) == '%')) || ((*q) == '&')) || ((*q) == '|')) || ((*q) == '^')) && ((*(q + 1)) == '='))) {
+                    if (((((((((*q) == '*') || ((*q) == '/')) || ((*q) == '%')) || ((*q) == '&')) || ((*q) == '|')) || ((*q) == '^')) && ((*(q + 1)) == '=')))                     {
                         inc = 1;
                     }
-                    if (((((*q) == '<') && ((*(q + 1)) == '<')) && ((*(q + 2)) == '='))) {
+                    if (((((*q) == '<') && ((*(q + 1)) == '<')) && ((*(q + 2)) == '=')))                     {
                         inc = 1;
                     }
-                    if (((((*q) == '>') && ((*(q + 1)) == '>')) && ((*(q + 2)) == '='))) {
+                    if (((((*q) == '>') && ((*(q + 1)) == '>')) && ((*(q + 2)) == '=')))                     {
                         inc = 1;
                     }
-                    if (inc) {
-                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, tool_sh_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
+                    if (inc)                     {
+                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, ct_tool_sh_ct_scratch_fmt("map recipe modifies binding parameter '%s'", tok));
                     }
                     b->uses[i]++;
                 }
             }
-            else {
-                if (((strcmp(tok, "sizeof") == 0) || mapb_type_word(tok))) {
-                    if (strcmp(tok, "sizeof") == 0) {
+            else             {
+                if (((strcmp(tok, "sizeof") == 0) || ct_mapb_type_word(tok)))                 {
+                    if (strcmp(tok, "sizeof") == 0)                     {
                         const char * r = p;
-                        while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r'))) {
+                        while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                         {
                             r++;
                         }
-                        if ((*r) == '(') {
+                        if ((*r) == '(')                         {
                             r++;
-                            while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r'))) {
+                            while ((((((*r) == ' ') || ((*r) == '\t')) || ((*r) == '\n')) || ((*r) == '\r')))                             {
                                 r++;
                             }
                             n = 0;
-                            while (mapb_ident((unsigned char)(r[n]))) {
+                            while (ct_mapb_ident((unsigned char)(r[n])))                             {
                                 n++;
                             }
-                            if (n > 0) {
-                                pn = tool_sh_ct_scratch_fmt("%.*s", n, r);
-                                if (mapb_param_index(b, pn) >= 0) {
-                                    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, tool_sh_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
+                            if (n > 0)                             {
+                                pn = ct_tool_sh_ct_scratch_fmt("%.*s", n, r);
+                                if (ct_mapb_param_index(b, pn) >= 0)                                 {
+                                    return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, ct_tool_sh_ct_scratch_fmt("map recipe takes 'sizeof %s', not 'sizeof(%s)'", pn, pn));
                                 }
                             }
                         }
                     }
                 }
-                else {
-                    if (((((!seen_callee) || member) || after_type) || mapb_all_caps(tok))) {
+                else                 {
+                    if (((((!seen_callee) || member) || after_type) || ct_mapb_all_caps(tok)))                     {
                     }
-                    else {
-                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, tool_sh_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
+                    else                     {
+                        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, ct_tool_sh_ct_scratch_fmt("map recipe names '%s' but it is not a binding parameter", tok));
                     }
                 }
             }
@@ -1531,11 +1531,11 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
             prev = tok;
             continue;
         }
-        if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r'))) {
+        if ((((((*p) == ' ') || ((*p) == '\t')) || ((*p) == '\n')) || ((*p) == '\r')))         {
             p++;
             continue;
         }
-        if ((((*p) == '-') && ((*(p + 1)) == '>'))) {
+        if ((((*p) == '-') && ((*(p + 1)) == '>')))         {
             prev = "->";
             p += 2;
             continue;
@@ -1548,7 +1548,7 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:369 */
-static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) {
+static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) {
     const char * src = self->lex->src;
     int i = self->lex->pos;
     int start;
@@ -1557,35 +1557,35 @@ static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) 
     int depth = 0;
     int c;
     char * buf;
-    while (((((src[i] == ' ') || (src[i] == '\t')) || (src[i] == '\n')) || (src[i] == '\r'))) {
+    while (((((src[i] == ' ') || (src[i] == '\t')) || (src[i] == '\n')) || (src[i] == '\r')))     {
         i++;
     }
     start = i;
-    for (; ; ) {
+    for (; ; )     {
         c = (unsigned char)(src[i]);
-        if (c == 0) {
+        if (c == 0)         {
             return (char *)(0);
         }
-        if ((((q == 0) && (depth == 0)) && (c == ';'))) {
+        if ((((q == 0) && (depth == 0)) && (c == ';')))         {
             break;
         }
-        if (((q == 0) && ((c == '"') || (c == '\'')))) {
+        if (((q == 0) && ((c == '"') || (c == '\''))))         {
             q = c;
         }
-        else {
-            if (((q != 0) && (c == q))) {
+        else         {
+            if (((q != 0) && (c == q)))             {
                 q = 0;
             }
-            else {
-                if ((((q != 0) && (c == '\\')) && src[(i + 1)])) {
+            else             {
+                if ((((q != 0) && (c == '\\')) && src[(i + 1)]))                 {
                     i++;
                 }
-                else {
-                    if (((q == 0) && (c == '('))) {
+                else                 {
+                    if (((q == 0) && (c == '(')))                     {
                         depth++;
                     }
-                    else {
-                        if (((q == 0) && (c == ')'))) {
+                    else                     {
+                        if (((q == 0) && (c == ')')))                         {
                             depth--;
                         }
                     }
@@ -1595,11 +1595,11 @@ static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) 
         i++;
     }
     end = i;
-    while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r')))) {
+    while (((end > start) && ((((src[(end - 1)] == ' ') || (src[(end - 1)] == '\t')) || (src[(end - 1)] == '\n')) || (src[(end - 1)] == '\r'))))     {
         end--;
     }
-    buf = tool_sh_ct_scratch_alloc(((end - start) + 1));
-    if (end > start) {
+    buf = ct_tool_sh_ct_scratch_alloc(((end - start) + 1));
+    if (end > start)     {
         memcpy(buf, (src + start), (size_t)((end - start)));
     }
     buf[(end - start)] = 0;
@@ -1607,10 +1607,10 @@ static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) 
     return buf;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1132 */
-void frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
+void ct_frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     frontend_parse_g_mapbuild.lex = (struct frontend_lex_Lexer *)(lex);
     frontend_parse_g_mapbuild.sup = (struct frontend_parse_ParseSupport *)(sup);
-    frontend_parse_g_mapbuild.ex = frontend_parse_expr_get();
+    frontend_parse_g_mapbuild.ex = ct_frontend_parse_expr_get();
     frontend_parse_g_mapbuild.sym = (struct frontend_sym_Symbols *)(sym);
     frontend_parse_g_mapbuild.maps = (struct frontend_module_MapTable * *)(maps);
     frontend_parse_g_mapbuild.nmaps = nmaps;
@@ -1618,6 +1618,6 @@ void frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * 
     frontend_parse_g_mapbuild.unit_is_map = unit_is_map;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1145 */
-struct frontend_parse_MapBuild * frontend_parse_mapbuild_get(void) {
+struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void) {
     return (&frontend_parse_g_mapbuild);
 }

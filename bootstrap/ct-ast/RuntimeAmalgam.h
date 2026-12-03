@@ -228,11 +228,11 @@ struct tool_driver_Driver;
 struct frontend_module_RuntimeAmalgam {
     int unused;
 };
-int frontend_module_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
-int frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
-int frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
-void frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
+int ct_frontend_module_ct_amalgam_header(const char *, const char *, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_source(const char *, const char *, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_single(const char *, const char *, char * *, int, char * *, int, char * *, int, char * *, int, char * *, int);
+int ct_frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
+int ct_frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
+void ct_frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
 
 #endif

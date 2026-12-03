@@ -220,75 +220,75 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int frontend_module_cc_compose(struct frontend_module_CcOptions *, char * *, int *);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+int ct_frontend_module_cc_compose(struct frontend_module_CcOptions *, char * *, int *);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/module/CcCommand.h.ct:61 */
-int frontend_module_cc_compose(struct frontend_module_CcOptions * o, char * * cmd, int * cap) {
+int ct_frontend_module_cc_compose(struct frontend_module_CcOptions * o, char * * cmd, int * cap) {
     int i;
     int rc;
-    if (tool_sh_ct_text_init(cmd, cap, MAX_CMD) != 0) {
+    if (ct_tool_sh_ct_text_init(cmd, cap, MAX_CMD) != 0)     {
         return 1;
     }
-    if (frontend_module_ct_cmd_token(cmd, cap, o->cc) != 0) {
+    if (ct_frontend_module_ct_cmd_token(cmd, cap, o->cc) != 0)     {
         return 1;
     }
-    if (frontend_module_ct_cmd_raw(cmd, cap, o->std_flag) != 0) {
+    if (ct_frontend_module_ct_cmd_raw(cmd, cap, o->std_flag) != 0)     {
         return 1;
     }
-    rc = frontend_module_ct_cmd_flags(cmd, cap, o->cflags);
-    if (rc == (-2)) {
+    rc = ct_frontend_module_ct_cmd_flags(cmd, cap, o->cflags);
+    if (rc == (-2))     {
         return 2;
     }
-    if (rc != 0) {
+    if (rc != 0)     {
         return 1;
     }
-    for (i = 0; i < o->nincdirs; i++) {
-        if (frontend_module_ct_cmd_raw(cmd, cap, "-I") != 0) {
+    for (i = 0; i < o->nincdirs; i++)     {
+        if (ct_frontend_module_ct_cmd_raw(cmd, cap, "-I") != 0)         {
             return 1;
         }
-        if (frontend_module_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0) {
+        if (ct_frontend_module_ct_cmd_token(cmd, cap, o->incdirs[i]) != 0)         {
             return 1;
         }
     }
-    if (frontend_module_ct_cmd_raw(cmd, cap, "-I") != 0) {
+    if (ct_frontend_module_ct_cmd_raw(cmd, cap, "-I") != 0)     {
         return 1;
     }
-    if (frontend_module_ct_cmd_token(cmd, cap, o->outdir) != 0) {
+    if (ct_frontend_module_ct_cmd_token(cmd, cap, o->outdir) != 0)     {
         return 1;
     }
-    for (i = 0; i < o->nsrcs; i++) {
-        if (frontend_module_ct_cmd_token(cmd, cap, o->srcs[i]) != 0) {
+    for (i = 0; i < o->nsrcs; i++)     {
+        if (ct_frontend_module_ct_cmd_token(cmd, cap, o->srcs[i]) != 0)         {
             return 1;
         }
     }
-    for (i = 0; i < o->nshims; i++) {
-        if (frontend_module_ct_cmd_token(cmd, cap, o->shims[i]) != 0) {
+    for (i = 0; i < o->nshims; i++)     {
+        if (ct_frontend_module_ct_cmd_token(cmd, cap, o->shims[i]) != 0)         {
             return 1;
         }
     }
-    rc = frontend_module_ct_cmd_flags(cmd, cap, o->ldflags);
-    if (rc == (-2)) {
+    rc = ct_frontend_module_ct_cmd_flags(cmd, cap, o->ldflags);
+    if (rc == (-2))     {
         return 2;
     }
-    if (rc != 0) {
+    if (rc != 0)     {
         return 1;
     }
-    if (frontend_module_ct_cmd_token(cmd, cap, "-o") != 0) {
+    if (ct_frontend_module_ct_cmd_token(cmd, cap, "-o") != 0)     {
         return 1;
     }
-    if (frontend_module_ct_cmd_token(cmd, cap, o->out) != 0) {
+    if (ct_frontend_module_ct_cmd_token(cmd, cap, o->out) != 0)     {
         return 1;
     }
     return 0;

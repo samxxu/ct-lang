@@ -308,7 +308,7 @@ struct frontend_parse_SupportOps_iface {
     const struct frontend_parse_SupportOps_vtbl *vt;
 };
 
-extern const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable;
+extern const struct frontend_parse_SupportOps_vtbl ct_frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable;
 
 struct frontend_parse_ParseSupport {
     struct runtime_arena_Arena * arena;
@@ -334,7 +334,7 @@ struct frontend_parse_ParseSupport {
     int has_agginit;
     const struct frontend_parse_SupportOps_vtbl *__frontend_parse_supportops_vptr;
 };
-struct frontend_parse_ParseSupport * frontend_parse_parse_support_get(void);
-int frontend_parse_name_c_reserved(const char *);
+struct frontend_parse_ParseSupport * ct_frontend_parse_parse_support_get(void);
+int ct_frontend_parse_name_c_reserved(const char *);
 
 #endif

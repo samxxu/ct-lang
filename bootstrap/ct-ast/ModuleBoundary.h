@@ -241,18 +241,18 @@ struct tool_driver_Driver;
 struct frontend_module_ModuleBoundary {
     int unused;
 };
-int frontend_module_c_manifest_boundary(const char *);
-int frontend_module_ct_append_flags(char * *, int *, int, const char *);
-int frontend_module_ct_cmd_raw(char * *, int *, const char *);
-int frontend_module_ct_cmd_token(char * *, int *, const char *);
-int frontend_module_ct_cmd_flags(char * *, int *, const char *);
-int frontend_module_ct_ensure_dir(const char *);
-int frontend_module_ct_norm_path(const char *, char * *);
-int frontend_module_ct_pkg_key(const char *, const char *, const char * *);
-int frontend_module_ct_rel_cands(const char *, const char *, char * *, char * *);
-int frontend_module_ct_root_find(const char *, const char *, char * *, int *, int *, char * *);
-int frontend_module_has_word(const char *, const char *);
-const char * frontend_module_io_header_for(const char *);
-int frontend_module_word_is(const char *, const char *);
+int ct_frontend_module_c_manifest_boundary(const char *);
+int ct_frontend_module_ct_append_flags(char * *, int *, int, const char *);
+int ct_frontend_module_ct_cmd_raw(char * *, int *, const char *);
+int ct_frontend_module_ct_cmd_token(char * *, int *, const char *);
+int ct_frontend_module_ct_cmd_flags(char * *, int *, const char *);
+int ct_frontend_module_ct_ensure_dir(const char *);
+int ct_frontend_module_ct_norm_path(const char *, char * *);
+int ct_frontend_module_ct_pkg_key(const char *, const char *, const char * *);
+int ct_frontend_module_ct_rel_cands(const char *, const char *, char * *, char * *);
+int ct_frontend_module_ct_root_find(const char *, const char *, char * *, int *, int *, char * *);
+int ct_frontend_module_has_word(const char *, const char *);
+const char * ct_frontend_module_io_header_for(const char *);
+int ct_frontend_module_word_is(const char *, const char *);
 
 #endif

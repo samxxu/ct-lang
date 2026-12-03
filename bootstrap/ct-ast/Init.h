@@ -242,14 +242,14 @@ struct backend_emit_InitOps_iface {
     const struct backend_emit_InitOps_vtbl *vt;
 };
 
-extern const struct backend_emit_InitOps_vtbl backend_emit_Init_backend_emit_InitOps_vtable;
+extern const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps_vtable;
 
 struct backend_emit_Init {
     struct frontend_sym_Symbols * sym;
     void * * out;
     const struct backend_emit_InitOps_vtbl *__backend_emit_initops_vptr;
 };
-void backend_emit_ct_init_bind(void *, void * *);
-struct backend_emit_Init * backend_emit_init_get(void);
+void ct_backend_emit_ct_init_bind(void *, void * *);
+struct backend_emit_Init * ct_backend_emit_init_get(void);
 
 #endif

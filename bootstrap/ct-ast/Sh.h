@@ -229,21 +229,21 @@ struct tool_driver_Driver;
 struct tool_sh_Sh {
     int unused;
 };
-int tool_sh_ct_text_init(char * *, int *, int);
-int tool_sh_ct_text_reset(char * *, int *, int);
-int tool_sh_ct_text_cat(char * *, int *, const char *);
-int tool_sh_ct_text_printf(char * *, int *, const char *, ...);
-int tool_sh_ct_text_fmt(char * *, int, const char *, ...);
-int tool_sh_ct_text_dup(const char *, char * *);
-char * tool_sh_ct_scratch_fmt(const char *, ...);
-char * tool_sh_ct_scratch_dup(const char *);
-char * tool_sh_ct_scratch_alloc(int);
-void tool_sh_ct_scratch_free_all(void);
-int tool_sh_ct_text_quote(char * *, int *, const char *);
-void tool_sh_ct_text_free(char * *, int *);
-int tool_sh_ct_sh_quote(const char *, char * *, int *);
-void tool_sh_ct_comment_text(const char *, char *, size_t);
-const char * tool_sh_ct_stable_path(const char *);
-FILE * tool_sh_ct_product_open(const char *, const char *);
+int ct_tool_sh_ct_text_init(char * *, int *, int);
+int ct_tool_sh_ct_text_reset(char * *, int *, int);
+int ct_tool_sh_ct_text_cat(char * *, int *, const char *);
+int ct_tool_sh_ct_text_printf(char * *, int *, const char *, ...);
+int ct_tool_sh_ct_text_fmt(char * *, int, const char *, ...);
+int ct_tool_sh_ct_text_dup(const char *, char * *);
+char * ct_tool_sh_ct_scratch_fmt(const char *, ...);
+char * ct_tool_sh_ct_scratch_dup(const char *);
+char * ct_tool_sh_ct_scratch_alloc(int);
+void ct_tool_sh_ct_scratch_free_all(void);
+int ct_tool_sh_ct_text_quote(char * *, int *, const char *);
+void ct_tool_sh_ct_text_free(char * *, int *);
+int ct_tool_sh_ct_sh_quote(const char *, char * *, int *);
+void ct_tool_sh_ct_comment_text(const char *, char *, size_t);
+const char * ct_tool_sh_ct_stable_path(const char *);
+FILE * ct_tool_sh_ct_product_open(const char *, const char *);
 
 #endif

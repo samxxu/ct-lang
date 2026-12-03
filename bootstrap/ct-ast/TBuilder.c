@@ -469,99 +469,99 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-int backend_tir_ct_tir_shadow_on(void);
-int backend_tir_ct_tir_shadow_unit(void *, int);
-int backend_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int);
-int backend_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int);
-static int tb_reserve(void * *, int *, int, int);
-static int tb_line(struct backend_tir_TBuilder *, int);
-static int tb_col(struct backend_tir_TBuilder *, int);
-static int tb_find_decl(struct backend_tir_TModule *, int, const char *);
-static int tb_find_unit(struct backend_tir_TModule *, const char *);
-static int tb_push_scope(struct backend_tir_TBuilder *, int);
-static void tb_pop_scope(struct backend_tir_TBuilder *);
-static int tb_find_var(struct backend_tir_TBuilder *, const char *);
-static int tb_place_kind(int);
-static int tb_owns(const char *);
-static const char * tb_peel_star(const char *);
-static const char * tb_tag_of(const char *);
-static int tb_intrinsic_class(const char *);
-static int tb_type_of(struct backend_tir_TBuilder *, int, int);
-static const char * tb_member_type(struct backend_tir_TBuilder *, const char *, const char *, int);
-static const char * tb_call_ret(struct backend_tir_TBuilder *, const char *);
-static const char * tb_trait_canon(struct backend_tir_TBuilder *, const char *);
-static const char * tb_trait_ret(struct backend_tir_TBuilder *, const char *, const char *, int *);
-static int tb_vclass(int);
-static int tb_expr_kind(int);
-static int tb_own_of(struct backend_tir_TBuilder *, int);
-static int tb_set_target(struct backend_tir_TModule *, int, int, int, int, const char *);
-static int tb_target_call(struct backend_tir_TBuilder *, int, int);
-static int tb_target_mcall(struct backend_tir_TBuilder *, int, int);
-static int tb_target_var(struct backend_tir_TBuilder *, int, int);
-static int tb_target(struct backend_tir_TBuilder *, int, int);
-static int tb_expr(struct backend_tir_TBuilder *, int, int);
-static int tb_expr_kid(struct backend_tir_TBuilder *, int, int);
-static int tb_stmt(struct backend_tir_TBuilder *, int);
-static int tb_expr_children(struct backend_tir_TBuilder *, int, int);
-static int tb_block(struct backend_tir_TBuilder *, int, int);
-static int tb_declare(struct backend_tir_TBuilder *, int, int, int);
-static int tb_attr_delete(struct backend_tir_TBuilder *, int, int *);
-static int tb_stmt_decl(struct backend_tir_TBuilder *, int);
-static int tb_stmt_decls(struct backend_tir_TBuilder *, int);
-static int tb_stmt_defer(struct backend_tir_TBuilder *, int);
-static int tb_arm_bindings(struct backend_tir_TBuilder *, int);
-static int tb_stmt_match_arm(struct backend_tir_TBuilder *, int);
-static int tb_func_decl(struct backend_tir_TBuilder *, int, const char *, int, int);
-static int tb_struct(struct backend_tir_TBuilder *, int, int);
-static int tb_enum(struct backend_tir_TBuilder *, int);
-static int tb_typedef(struct backend_tir_TBuilder *, int);
-static int tb_global(struct backend_tir_TBuilder *, int);
-static int tb_trait(struct backend_tir_TBuilder *, int);
-static int tb_ensure_trait(struct backend_tir_TBuilder *, const char *);
-static const char * tb_overload_suffix(struct backend_tir_TBuilder *, int, int);
-static int tb_impl(struct backend_tir_TBuilder *, int);
-static int tb_top_decl(struct backend_tir_TBuilder *, int);
-static int tb_find_inst(struct backend_tir_TModule *, int, int *, int);
-static int tb_add_inst(struct backend_tir_TBuilder *, int, int *, int);
-static int tb_instances(struct backend_tir_TBuilder *);
-static int tb_fault(struct backend_tir_TBuilder *);
-static int tb_record_structs(struct backend_tir_TBuilder *);
-static int tb_record_adts(struct backend_tir_TBuilder *);
-static int tb_build(int, const char *, const char *, const char *, int, int, int, int, const char *);
-int backend_tir_ct_tir_build_unit(void *, int);
+int ct_backend_tir_ct_tir_shadow_on(void);
+int ct_backend_tir_ct_tir_shadow_unit(void *, int);
+int ct_backend_tir_ct_tir_shadow_program(int, const char *, const char *, const char *, int, int);
+int ct_backend_tir_ct_tir_build_program(int, const char *, const char *, const char *, int, int);
+static __attribute__((unused)) int ct_tb_reserve(void * *, int *, int, int);
+static __attribute__((unused)) int ct_tb_line(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_col(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_find_decl(struct backend_tir_TModule *, int, const char *);
+static __attribute__((unused)) int ct_tb_find_unit(struct backend_tir_TModule *, const char *);
+static __attribute__((unused)) int ct_tb_push_scope(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) void ct_tb_pop_scope(struct backend_tir_TBuilder *);
+static __attribute__((unused)) int ct_tb_find_var(struct backend_tir_TBuilder *, const char *);
+static __attribute__((unused)) int ct_tb_place_kind(int);
+static __attribute__((unused)) int ct_tb_owns(const char *);
+static __attribute__((unused)) const char * ct_tb_peel_star(const char *);
+static __attribute__((unused)) const char * ct_tb_tag_of(const char *);
+static __attribute__((unused)) int ct_tb_intrinsic_class(const char *);
+static __attribute__((unused)) int ct_tb_type_of(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) const char * ct_tb_member_type(struct backend_tir_TBuilder *, const char *, const char *, int);
+static __attribute__((unused)) const char * ct_tb_call_ret(struct backend_tir_TBuilder *, const char *);
+static __attribute__((unused)) const char * ct_tb_trait_canon(struct backend_tir_TBuilder *, const char *);
+static __attribute__((unused)) const char * ct_tb_trait_ret(struct backend_tir_TBuilder *, const char *, const char *, int *);
+static __attribute__((unused)) int ct_tb_vclass(int);
+static __attribute__((unused)) int ct_tb_expr_kind(int);
+static __attribute__((unused)) int ct_tb_own_of(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_set_target(struct backend_tir_TModule *, int, int, int, int, const char *);
+static __attribute__((unused)) int ct_tb_target_call(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_target_mcall(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_target_var(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_target(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_expr(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_expr_kid(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_stmt(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_expr_children(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_block(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_declare(struct backend_tir_TBuilder *, int, int, int);
+static __attribute__((unused)) int ct_tb_attr_delete(struct backend_tir_TBuilder *, int, int *);
+static __attribute__((unused)) int ct_tb_stmt_decl(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_stmt_decls(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_stmt_defer(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_arm_bindings(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_stmt_match_arm(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_func_decl(struct backend_tir_TBuilder *, int, const char *, int, int);
+static __attribute__((unused)) int ct_tb_struct(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_enum(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_typedef(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_global(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_trait(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_ensure_trait(struct backend_tir_TBuilder *, const char *);
+static __attribute__((unused)) const char * ct_tb_overload_suffix(struct backend_tir_TBuilder *, int, int);
+static __attribute__((unused)) int ct_tb_impl(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_top_decl(struct backend_tir_TBuilder *, int);
+static __attribute__((unused)) int ct_tb_find_inst(struct backend_tir_TModule *, int, int *, int);
+static __attribute__((unused)) int ct_tb_add_inst(struct backend_tir_TBuilder *, int, int *, int);
+static __attribute__((unused)) int ct_tb_instances(struct backend_tir_TBuilder *);
+static __attribute__((unused)) int ct_tb_fault(struct backend_tir_TBuilder *);
+static __attribute__((unused)) int ct_tb_record_structs(struct backend_tir_TBuilder *);
+static __attribute__((unused)) int ct_tb_record_adts(struct backend_tir_TBuilder *);
+static __attribute__((unused)) int ct_tb_build(int, const char *, const char *, const char *, int, int, int, int, const char *);
+int ct_backend_tir_ct_tir_build_unit(void *, int);
 static struct backend_tir_TBuilder backend_tir_g_tb;
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:371 */
-static int tb_reserve(void * * slot, int * cap, int need, int row) {
+static __attribute__((unused)) int ct_tb_reserve(void * * slot, int * cap, int need, int row) {
     int ncap;
     void * grown;
-    if (need <= (*cap)) {
+    if (need <= (*cap))     {
         return 0;
     }
     ncap = (((*cap) > 0) ? ((*cap) * 2) : 32);
-    while (((ncap < need) && (ncap < CAP_LIMIT))) {
+    while (((ncap < need) && (ncap < CAP_LIMIT)))     {
         ncap *= 2;
     }
-    if (ncap > CAP_LIMIT) {
+    if (ncap > CAP_LIMIT)     {
         ncap = CAP_LIMIT;
     }
-    if (need > ncap) {
+    if (need > ncap)     {
         return (-1);
     }
     grown = realloc((*slot), ((size_t)(ncap) * (size_t)(row)));
-    if ((!grown)) {
+    if ((!grown))     {
         return (-1);
     }
     memset(((char *)(grown) + ((size_t)((*cap)) * (size_t)(row))), 0, ((size_t)((ncap - (*cap))) * (size_t)(row)));
@@ -570,56 +570,56 @@ static int tb_reserve(void * * slot, int * cap, int need, int row) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:390 */
-static int tb_line(struct backend_tir_TBuilder * tb, int n) {
-    if (n < 0) {
+static __attribute__((unused)) int ct_tb_line(struct backend_tir_TBuilder * tb, int n) {
+    if (n < 0)     {
         return 0;
     }
     return tb->ctx.arena->nodes[n].line;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:396 */
-static int tb_col(struct backend_tir_TBuilder * tb, int n) {
-    if (n < 0) {
+static __attribute__((unused)) int ct_tb_col(struct backend_tir_TBuilder * tb, int n) {
+    if (n < 0)     {
         return 0;
     }
     return tb->ctx.arena->nodes[n].num;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:405 */
-static int tb_find_decl(struct backend_tir_TModule * m, int kind, const char * name) {
+static __attribute__((unused)) int ct_tb_find_decl(struct backend_tir_TModule * m, int kind, const char * name) {
     int i;
-    if ((!name)) {
+    if ((!name))     {
         return 0;
     }
-    for (i = (m->ndecls - 1); i >= 0; i--) {
-        if (m->decls[i].kind != kind) {
+    for (i = (m->ndecls - 1); i >= 0; i--)     {
+        if (m->decls[i].kind != kind)         {
             continue;
         }
-        if (strcmp(m->decls[i].name, name) == 0) {
+        if (strcmp(m->decls[i].name, name) == 0)         {
             return m->decls[i].id;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:417 */
-static int tb_find_unit(struct backend_tir_TModule * m, const char * name) {
+static __attribute__((unused)) int ct_tb_find_unit(struct backend_tir_TModule * m, const char * name) {
     int i;
-    if ((!name)) {
+    if ((!name))     {
         return (-1);
     }
-    for (i = 0; i < m->nunits; i++) {
-        if (strcmp(m->units[i].name, name) == 0) {
+    for (i = 0; i < m->nunits; i++)     {
+        if (strcmp(m->units[i].name, name) == 0)         {
             return (i + 1);
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:427 */
-static int tb_push_scope(struct backend_tir_TBuilder * tb, int kind) {
+static __attribute__((unused)) int ct_tb_push_scope(struct backend_tir_TBuilder * tb, int kind) {
     int sc;
-    sc = backend_tir_tmod_new_scope(tb->m, tb->scope, kind);
-    if (sc < 0) {
+    sc = ct_backend_tir_tmod_new_scope(tb->m, tb->scope, kind);
+    if (sc < 0)     {
         return (-1);
     }
-    if (tb_reserve((void * *)((&tb->stack)), (&tb->stackcap), (tb->nstack + 1), (int)(sizeof(int))) != 0) {
+    if (ct_tb_reserve((void * *)((&tb->stack)), (&tb->stackcap), (tb->nstack + 1), (int)(sizeof(int))) != 0)     {
         return (-1);
     }
     tb->stack[tb->nstack] = sc;
@@ -628,8 +628,8 @@ static int tb_push_scope(struct backend_tir_TBuilder * tb, int kind) {
     return sc;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:441 */
-static void tb_pop_scope(struct backend_tir_TBuilder * tb) {
-    if (tb->nstack <= 0) {
+static __attribute__((unused)) void ct_tb_pop_scope(struct backend_tir_TBuilder * tb) {
+    if (tb->nstack <= 0)     {
         tb->scope = 0;
         return;
     }
@@ -637,24 +637,24 @@ static void tb_pop_scope(struct backend_tir_TBuilder * tb) {
     tb->scope = ((tb->nstack > 0) ? tb->stack[(tb->nstack - 1)] : 0);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:452 */
-static int tb_find_var(struct backend_tir_TBuilder * tb, const char * name) {
+static __attribute__((unused)) int ct_tb_find_var(struct backend_tir_TBuilder * tb, const char * name) {
     struct backend_tir_TModule * m;
     int s;
     int i;
     int j;
     int vid;
     m = tb->m;
-    for (s = (tb->nstack - 1); s >= 0; s--) {
+    for (s = (tb->nstack - 1); s >= 0; s--)     {
         i = (tb->stack[s] - 1);
-        if (((i < 0) || (i >= m->nscopes))) {
+        if (((i < 0) || (i >= m->nscopes)))         {
             continue;
         }
-        for (j = (m->scopes[i].nvars - 1); j >= 0; j--) {
+        for (j = (m->scopes[i].nvars - 1); j >= 0; j--)         {
             vid = m->scopes[i].vars[j];
-            if (((vid <= 0) || (vid > m->nvars))) {
+            if (((vid <= 0) || (vid > m->nvars)))             {
                 continue;
             }
-            if (strcmp(m->vars[(vid - 1)].name, name) == 0) {
+            if (strcmp(m->vars[(vid - 1)].name, name) == 0)             {
                 return vid;
             }
         }
@@ -662,153 +662,153 @@ static int tb_find_var(struct backend_tir_TBuilder * tb, const char * name) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:473 */
-static int tb_place_kind(int k) {
+static __attribute__((unused)) int ct_tb_place_kind(int k) {
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:479 */
-static int tb_owns(const char * t) {
+static __attribute__((unused)) int ct_tb_owns(const char * t) {
     size_t n;
-    if ((!t)) {
+    if ((!t))     {
         return 0;
     }
-    if ((strstr(t, "String") || strstr(t, "Box<"))) {
+    if ((strstr(t, "String") || strstr(t, "Box<")))     {
         return 1;
     }
     n = strlen(t);
-    if (((n > 0) && (t[(n - 1)] == '*'))) {
+    if (((n > 0) && (t[(n - 1)] == '*')))     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:491 */
-static const char * tb_peel_star(const char * s) {
+static __attribute__((unused)) const char * ct_tb_peel_star(const char * s) {
     size_t n;
-    if ((!s)) {
+    if ((!s))     {
         return "";
     }
     n = strlen(s);
-    while (((n > 0) && (((s[(n - 1)] == '*') || (s[(n - 1)] == ' ')) || (s[(n - 1)] == '\t')))) {
+    while (((n > 0) && (((s[(n - 1)] == '*') || (s[(n - 1)] == ' ')) || (s[(n - 1)] == '\t'))))     {
         n--;
     }
-    return runtime_text_ct_intern_len(s, (int)(n));
+    return ct_runtime_text_ct_intern_len(s, (int)(n));
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:502 */
-static const char * tb_tag_of(const char * s) {
-    if ((!s)) {
+static __attribute__((unused)) const char * ct_tb_tag_of(const char * s) {
+    if ((!s))     {
         return "";
     }
-    if (strncmp(s, "struct ", 7) == 0) {
+    if (strncmp(s, "struct ", 7) == 0)     {
         return (s + 7);
     }
-    if (strncmp(s, "union ", 6) == 0) {
+    if (strncmp(s, "union ", 6) == 0)     {
         return (s + 6);
     }
-    if (strncmp(s, "enum ", 5) == 0) {
+    if (strncmp(s, "enum ", 5) == 0)     {
         return (s + 5);
     }
     return s;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:511 */
-static int tb_intrinsic_class(const char * name) {
-    if (((!name) || (!name[0]))) {
+static __attribute__((unused)) int ct_tb_intrinsic_class(const char * name) {
+    if (((!name) || (!name[0])))     {
         return BI_NONE;
     }
-    if (((((strcmp(name, "malloc") == 0) || (strcmp(name, "calloc") == 0)) || (strcmp(name, "realloc") == 0)) || (strcmp(name, "free") == 0))) {
+    if (((((strcmp(name, "malloc") == 0) || (strcmp(name, "calloc") == 0)) || (strcmp(name, "realloc") == 0)) || (strcmp(name, "free") == 0)))     {
         return BI_ALLOC;
     }
-    if (((((((((((((((((((((((((strcmp(name, "printf") == 0) || (strcmp(name, "fprintf") == 0)) || (strcmp(name, "fputs") == 0)) || (strcmp(name, "fputc") == 0)) || (strcmp(name, "puts") == 0)) || (strcmp(name, "putchar") == 0)) || (strcmp(name, "snprintf") == 0)) || (strcmp(name, "vsnprintf") == 0)) || (strcmp(name, "fopen") == 0)) || (strcmp(name, "fclose") == 0)) || (strcmp(name, "fread") == 0)) || (strcmp(name, "fwrite") == 0)) || (strcmp(name, "fgets") == 0)) || (strcmp(name, "getline") == 0)) || (strcmp(name, "fflush") == 0)) || (strcmp(name, "perror") == 0)) || (strcmp(name, "scanf") == 0)) || (strcmp(name, "sscanf") == 0)) || (strcmp(name, "fseek") == 0)) || (strcmp(name, "ftell") == 0)) || (strcmp(name, "feof") == 0)) || (strcmp(name, "ferror") == 0)) || (strcmp(name, "remove") == 0)) || (strcmp(name, "rename") == 0))) {
+    if (((((((((((((((((((((((((strcmp(name, "printf") == 0) || (strcmp(name, "fprintf") == 0)) || (strcmp(name, "fputs") == 0)) || (strcmp(name, "fputc") == 0)) || (strcmp(name, "puts") == 0)) || (strcmp(name, "putchar") == 0)) || (strcmp(name, "snprintf") == 0)) || (strcmp(name, "vsnprintf") == 0)) || (strcmp(name, "fopen") == 0)) || (strcmp(name, "fclose") == 0)) || (strcmp(name, "fread") == 0)) || (strcmp(name, "fwrite") == 0)) || (strcmp(name, "fgets") == 0)) || (strcmp(name, "getline") == 0)) || (strcmp(name, "fflush") == 0)) || (strcmp(name, "perror") == 0)) || (strcmp(name, "scanf") == 0)) || (strcmp(name, "sscanf") == 0)) || (strcmp(name, "fseek") == 0)) || (strcmp(name, "ftell") == 0)) || (strcmp(name, "feof") == 0)) || (strcmp(name, "ferror") == 0)) || (strcmp(name, "remove") == 0)) || (strcmp(name, "rename") == 0)))     {
         return BI_IO;
     }
-    if ((((((strncmp(name, "str_", 4) == 0) || (strncmp(name, "vec_", 4) == 0)) || (strncmp(name, "map_", 4) == 0)) || (strncmp(name, "option_", 7) == 0)) || (strncmp(name, "result_", 7) == 0))) {
+    if ((((((strncmp(name, "str_", 4) == 0) || (strncmp(name, "vec_", 4) == 0)) || (strncmp(name, "map_", 4) == 0)) || (strncmp(name, "option_", 7) == 0)) || (strncmp(name, "result_", 7) == 0)))     {
         return BI_CONTAINER;
     }
-    if (((((((((((((strcmp(name, "strlen") == 0) || (strcmp(name, "strcmp") == 0)) || (strcmp(name, "strncmp") == 0)) || (strcmp(name, "strcpy") == 0)) || (strcmp(name, "strncpy") == 0)) || (strcmp(name, "strchr") == 0)) || (strcmp(name, "strrchr") == 0)) || (strcmp(name, "strstr") == 0)) || (strcmp(name, "memcpy") == 0)) || (strcmp(name, "memset") == 0)) || (strcmp(name, "memmove") == 0)) || (strcmp(name, "memcmp") == 0))) {
+    if (((((((((((((strcmp(name, "strlen") == 0) || (strcmp(name, "strcmp") == 0)) || (strcmp(name, "strncmp") == 0)) || (strcmp(name, "strcpy") == 0)) || (strcmp(name, "strncpy") == 0)) || (strcmp(name, "strchr") == 0)) || (strcmp(name, "strrchr") == 0)) || (strcmp(name, "strstr") == 0)) || (strcmp(name, "memcpy") == 0)) || (strcmp(name, "memset") == 0)) || (strcmp(name, "memmove") == 0)) || (strcmp(name, "memcmp") == 0)))     {
         return BI_STRING;
     }
-    if (strstr(name, "_retain")) {
+    if (strstr(name, "_retain"))     {
         return BI_RETAIN;
     }
-    if (strstr(name, "_release")) {
+    if (strstr(name, "_release"))     {
         return BI_RELEASE;
     }
     return BI_EXTERNAL;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:552 */
-static const char * tb_member_type(struct backend_tir_TBuilder * tb, const char * base, const char * field, int arrow) {
+static __attribute__((unused)) const char * ct_tb_member_type(struct backend_tir_TBuilder * tb, const char * base, const char * field, int arrow) {
     (void)(arrow);
     struct frontend_sym_Symbols * sym;
     const char * tag;
     int si;
     int fi;
-    if (((!base) || (!field))) {
+    if (((!base) || (!field)))     {
         return (const char *)(0);
     }
     sym = tb->ctx.sym;
-    base = tb_peel_star(base);
-    tag = tb_tag_of(base);
-    si = frontend_sym_sym_adt_find_struct(sym, tag);
-    if (si < 0) {
+    base = ct_tb_peel_star(base);
+    tag = ct_tb_tag_of(base);
+    si = ct_frontend_sym_sym_adt_find_struct(sym, tag);
+    if (si < 0)     {
         return (const char *)(0);
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(sym, si)->nfields; fi++) {
-        if (strcmp(frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, field) != 0) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(sym, si)->nfields; fi++)     {
+        if (strcmp(ct_frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, field) != 0)         {
             continue;
         }
-        return frontend_sym_sym_adt_struct_field_at(sym, si, fi)->type;
+        return ct_frontend_sym_sym_adt_struct_field_at(sym, si, fi)->type;
     }
     return (const char *)(0);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:575 */
-static const char * tb_call_ret(struct backend_tir_TBuilder * tb, const char * name) {
+static __attribute__((unused)) const char * ct_tb_call_ret(struct backend_tir_TBuilder * tb, const char * name) {
     struct frontend_sym_Symbols * sym;
     int fi;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return (const char *)(0);
     }
     sym = tb->ctx.sym;
-    fi = frontend_sym_sym_fn_find(sym, name);
-    if (fi < 0) {
+    fi = ct_frontend_sym_sym_fn_find(sym, name);
+    if (fi < 0)     {
         return (const char *)(0);
     }
-    return frontend_sym_sym_fn_at(sym, fi)->ret;
+    return ct_frontend_sym_sym_fn_at(sym, fi)->ret;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:589 */
-static const char * tb_trait_canon(struct backend_tir_TBuilder * tb, const char * name) {
+static __attribute__((unused)) const char * ct_tb_trait_canon(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return name;
     }
-    ti = frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
-    if (ti < 0) {
+    ti = ct_frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
+    if (ti < 0)     {
         return name;
     }
     return tb->ctx.sym->traits[ti].name;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:600 */
-static const char * tb_trait_ret(struct backend_tir_TBuilder * tb, const char * trait, const char * method, int * slot) {
+static __attribute__((unused)) const char * ct_tb_trait_ret(struct backend_tir_TBuilder * tb, const char * trait, const char * method, int * slot) {
     struct frontend_sym_Symbols * sym;
     int ti;
     int mi;
-    if (slot) {
+    if (slot)     {
         (*slot) = (-1);
     }
-    if (((!trait) || (!method))) {
+    if (((!trait) || (!method)))     {
         return (const char *)(0);
     }
     sym = tb->ctx.sym;
-    ti = frontend_sym_sym_adt_find_trait(sym, trait);
-    if (ti < 0) {
+    ti = ct_frontend_sym_sym_adt_find_trait(sym, trait);
+    if (ti < 0)     {
         return (const char *)(0);
     }
-    for (mi = 0; mi < sym->traits[ti].nm; mi++) {
-        const char * sl = frontend_parse_ct_trait_slot_text(ti, mi);
-        if ((!sl)) {
+    for (mi = 0; mi < sym->traits[ti].nm; mi++)     {
+        const char * sl = ct_frontend_parse_ct_trait_slot_text(ti, mi);
+        if ((!sl))         {
             continue;
         }
-        if (strcmp(sl, method) != 0) {
+        if (strcmp(sl, method) != 0)         {
             continue;
         }
-        if (slot) {
+        if (slot)         {
             (*slot) = mi;
         }
         return sym->traits[ti].m[mi].ret;
@@ -816,7 +816,7 @@ static const char * tb_trait_ret(struct backend_tir_TBuilder * tb, const char * 
     return (const char *)(0);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:623 */
-static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
+static __attribute__((unused)) int ct_tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct frontend_type_TypeCheck * ty;
@@ -825,7 +825,7 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
     int k;
     int t;
     int aux;
-    if (n < 0) {
+    if (n < 0)     {
         return ((hint > 0) ? hint : 0);
     }
     ar = tb->ctx.arena;
@@ -833,218 +833,246 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
     ty = tb->ctx.ty;
     k = ar->nodes[n].kind;
     aux = ar->nodes[n].aux;
-    if (k == N_VAR) {
+    if (k == N_VAR)     {
         int vi;
-        vi = tb_find_var(tb, ar->nodes[n].text2);
-        if (vi > 0) {
+        vi = ct_tb_find_var(tb, ar->nodes[n].text2);
+        if (vi > 0)         {
             return tb->m->vars[(vi - 1)].type;
         }
-        vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
-        if (vi >= 0) {
-            sp = frontend_sym_sym_scope_var_at(sym, vi)->type;
-            return backend_tir_tmod_type(tb->m, sp, (tb->in_template || backend_tir_tmod_spelling_free(sp)));
+        vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
+        if (vi >= 0)         {
+            sp = ct_frontend_sym_sym_scope_var_at(sym, vi)->type;
+            return ct_backend_tir_tmod_type(tb->m, sp, (tb->in_template || ct_backend_tir_tmod_spelling_free(sp)));
         }
-        if (hint > 0) {
+        if (hint > 0)         {
             return hint;
         }
         tb->m->stat_void_expr++;
-        return backend_tir_tmod_type_void(tb->m);
+        return ct_backend_tir_tmod_type_void(tb->m);
     }
     s = "";
-    if ((((frontend_type_tc_expr_type_text(ty, n, (&s)) == 0) && s) && s[0])) {
-        return backend_tir_tmod_type(tb->m, s, tb->in_template);
+    if ((((ct_frontend_type_tc_expr_type_text(ty, n, (&s)) == 0) && s) && s[0]))     {
+        return ct_backend_tir_tmod_type(tb->m, s, tb->in_template);
     }
-    switch (k) {
+    switch (k)     {
         case N_NUM:
-            if ((strchr(ar->nodes[n].text, 'L') || strchr(ar->nodes[n].text, 'l'))) {
-                return backend_tir_tmod_type(tb->m, (strchr(ar->nodes[n].text, 'U') ? "unsigned long" : "long"), 0);
+            ;
+            if ((strchr(ar->nodes[n].text, 'L') || strchr(ar->nodes[n].text, 'l')))             {
+                return ct_backend_tir_tmod_type(tb->m, (strchr(ar->nodes[n].text, 'U') ? "unsigned long" : "long"), 0);
             }
-            if (strchr(ar->nodes[n].text, 'U')) {
-                return backend_tir_tmod_type(tb->m, "unsigned int", 0);
+            if (strchr(ar->nodes[n].text, 'U'))             {
+                return ct_backend_tir_tmod_type(tb->m, "unsigned int", 0);
             }
-            return backend_tir_tmod_type(tb->m, "int", 0);
+            return ct_backend_tir_tmod_type(tb->m, "int", 0);
         case N_FNUM:
+            ;
             sp = ar->nodes[n].text;
-            if ((sp[0] && ((sp[(strlen(sp) - 1)] == 'f') || (sp[(strlen(sp) - 1)] == 'F')))) {
-                return backend_tir_tmod_type(tb->m, "float", 0);
+            if ((sp[0] && ((sp[(strlen(sp) - 1)] == 'f') || (sp[(strlen(sp) - 1)] == 'F'))))             {
+                return ct_backend_tir_tmod_type(tb->m, "float", 0);
             }
-            if ((sp[0] && ((sp[(strlen(sp) - 1)] == 'l') || (sp[(strlen(sp) - 1)] == 'L')))) {
-                return backend_tir_tmod_type(tb->m, "long double", 0);
+            if ((sp[0] && ((sp[(strlen(sp) - 1)] == 'l') || (sp[(strlen(sp) - 1)] == 'L'))))             {
+                return ct_backend_tir_tmod_type(tb->m, "long double", 0);
             }
-            return backend_tir_tmod_type(tb->m, "double", 0);
+            return ct_backend_tir_tmod_type(tb->m, "double", 0);
         case N_STR:
-            if (aux == 1) {
-                return backend_tir_tmod_type(tb->m, "String", 0);
+            ;
+            if (aux == 1)             {
+                return ct_backend_tir_tmod_type(tb->m, "String", 0);
             }
-            if (aux == 2) {
-                return backend_tir_tmod_type(tb->m, "Str", 0);
+            if (aux == 2)             {
+                return ct_backend_tir_tmod_type(tb->m, "Str", 0);
             }
-            return backend_tir_tmod_type(tb->m, "char *", 0);
+            return ct_backend_tir_tmod_type(tb->m, "char *", 0);
         case N_BIN:
-            if (((aux >= B_LT) && (aux <= B_NE))) {
-                return backend_tir_tmod_type(tb->m, "int", 0);
+            ;
+            if (((aux >= B_LT) && (aux <= B_NE)))             {
+                return ct_backend_tir_tmod_type(tb->m, "int", 0);
             }
-            if (((aux == B_AND) || (aux == B_OR))) {
-                return backend_tir_tmod_type(tb->m, "int", 0);
+            if (((aux == B_AND) || (aux == B_OR)))             {
+                return ct_backend_tir_tmod_type(tb->m, "int", 0);
             }
-            if (aux == B_COMMA) {
-                return tb_type_of(tb, ar->nodes[n].b, hint);
+            if (aux == B_COMMA)             {
+                return ct_tb_type_of(tb, ar->nodes[n].b, hint);
             }
-            t = tb_type_of(tb, ar->nodes[n].a, 0);
-            if (t > 0) {
+            t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+            if (t > 0)             {
                 return t;
             }
-            return tb_type_of(tb, ar->nodes[n].b, hint);
+            return ct_tb_type_of(tb, ar->nodes[n].b, hint);
         case N_ASSIGN:
+            ;
         case N_POST:
+            ;
         case N_PRE:
-            return tb_type_of(tb, ar->nodes[n].a, hint);
+            ;
+            return ct_tb_type_of(tb, ar->nodes[n].a, hint);
         case N_UNARY:
-            if (aux == U_NOT) {
-                return backend_tir_tmod_type(tb->m, "int", 0);
+            ;
+            if (aux == U_NOT)             {
+                return ct_backend_tir_tmod_type(tb->m, "int", 0);
             }
-            return tb_type_of(tb, ar->nodes[n].a, hint);
+            return ct_tb_type_of(tb, ar->nodes[n].a, hint);
         case N_TERN:
-            return tb_type_of(tb, ar->nodes[n].b, hint);
+            ;
+            return ct_tb_type_of(tb, ar->nodes[n].b, hint);
         case N_ADDR:
-{
+            ;
+            {
                 const char * bt;
-                t = tb_type_of(tb, ar->nodes[n].a, 0);
-                if (t <= 0) {
+                t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+                if (t <= 0)                 {
                     break;
                 }
-                bt = backend_tir_tmod_cspell(tb->m, t);
-                return backend_tir_tmod_type(tb->m, runtime_text_ct_internf("%s%s*", bt, ((bt[0] && (bt[(strlen(bt) - 1)] == '*')) ? "" : " ")), tb->in_template);
+                bt = ct_backend_tir_tmod_cspell(tb->m, t);
+                return ct_backend_tir_tmod_type(tb->m, ct_runtime_text_ct_internf("%s%s*", bt, ((bt[0] && (bt[(strlen(bt) - 1)] == '*')) ? "" : " ")), tb->in_template);
             }
         case N_INDEX:
-{
+            ;
+            {
                 const char * bt;
-                t = tb_type_of(tb, ar->nodes[n].a, 0);
-                if (t <= 0) {
+                t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+                if (t <= 0)                 {
                     break;
                 }
-                bt = backend_tir_tmod_cspell(tb->m, t);
-                if (((tb->m->types[(t - 1)].kind == TY_PTR) || strchr(bt, '*'))) {
-                    return backend_tir_tmod_type(tb->m, tb_peel_star(bt), tb->in_template);
+                bt = ct_backend_tir_tmod_cspell(tb->m, t);
+                if (((tb->m->types[(t - 1)].kind == TY_PTR) || strchr(bt, '*')))                 {
+                    return ct_backend_tir_tmod_type(tb->m, ct_tb_peel_star(bt), tb->in_template);
                 }
                 return t;
             }
         case N_DEREF:
-{
+            ;
+            {
                 const char * bt;
-                if (ar->nodes[n].text[0]) {
-                    return backend_tir_tmod_type(tb->m, ar->nodes[n].text, tb->in_template);
+                if (ar->nodes[n].text[0])                 {
+                    return ct_backend_tir_tmod_type(tb->m, ar->nodes[n].text, tb->in_template);
                 }
-                t = tb_type_of(tb, ar->nodes[n].a, 0);
-                if (t <= 0) {
+                t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+                if (t <= 0)                 {
                     break;
                 }
-                bt = backend_tir_tmod_cspell(tb->m, t);
-                if (tb->m->types[(t - 1)].free_param) {
+                bt = ct_backend_tir_tmod_cspell(tb->m, t);
+                if (tb->m->types[(t - 1)].free_param)                 {
                     return t;
                 }
-                return backend_tir_tmod_type(tb->m, tb_peel_star(bt), tb->in_template);
+                return ct_backend_tir_tmod_type(tb->m, ct_tb_peel_star(bt), tb->in_template);
             }
         case N_MEMBER:
+            ;
         case N_ARROW:
-{
+            ;
+            {
                 const char * bt;
-                t = tb_type_of(tb, ar->nodes[n].a, 0);
-                if (t <= 0) {
+                t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+                if (t <= 0)                 {
                     break;
                 }
-                if (tb->m->types[(t - 1)].free_param) {
+                if (tb->m->types[(t - 1)].free_param)                 {
                     return t;
                 }
-                bt = backend_tir_tmod_cspell(tb->m, t);
-                sp = tb_member_type(tb, bt, ar->nodes[n].text2, (k == N_ARROW));
-                if ((sp && sp[0])) {
-                    return backend_tir_tmod_type(tb->m, sp, tb->in_template);
+                bt = ct_backend_tir_tmod_cspell(tb->m, t);
+                sp = ct_tb_member_type(tb, bt, ar->nodes[n].text2, (k == N_ARROW));
+                if ((sp && sp[0]))                 {
+                    return ct_backend_tir_tmod_type(tb->m, sp, tb->in_template);
                 }
                 break;
             }
         case N_CALL:
-            sp = tb_call_ret(tb, ar->nodes[n].text2);
-            if ((sp && sp[0])) {
-                return backend_tir_tmod_type(tb->m, sp, tb->in_template);
+            ;
+            sp = ct_tb_call_ret(tb, ar->nodes[n].text2);
+            if ((sp && sp[0]))             {
+                return ct_backend_tir_tmod_type(tb->m, sp, tb->in_template);
             }
-            if (aux == 2) {
-                return tb_type_of(tb, ar->nodes[n].b, hint);
+            if (aux == 2)             {
+                return ct_tb_type_of(tb, ar->nodes[n].b, hint);
             }
             sp = ar->nodes[n].text;
-            if ((sp && sp[0])) {
-                return backend_tir_tmod_type(tb->m, sp, tb->in_template);
+            if ((sp && sp[0]))             {
+                return ct_backend_tir_tmod_type(tb->m, sp, tb->in_template);
             }
-            return ((hint > 0) ? hint : backend_tir_tmod_type(tb->m, "void", 0));
+            return ((hint > 0) ? hint : ct_backend_tir_tmod_type(tb->m, "void", 0));
         case N_MCALL:
-{
+            ;
+            {
                 const char * tr;
                 int slot;
                 sp = ar->nodes[n].text;
-                tr = tb_trait_ret(tb, sp, ar->nodes[n].text2, (&slot));
-                if ((tr && tr[0])) {
-                    return backend_tir_tmod_type(tb->m, tr, tb->in_template);
+                tr = ct_tb_trait_ret(tb, sp, ar->nodes[n].text2, (&slot));
+                if ((tr && tr[0]))                 {
+                    return ct_backend_tir_tmod_type(tb->m, tr, tb->in_template);
                 }
-                if (((aux >= 9) && (aux <= 11))) {
+                if (((aux >= 9) && (aux <= 11)))                 {
                     const char * base;
                     const char * mr;
                     base = ar->nodes[n].text;
-                    if (strncmp(base, "struct ", 7) == 0) {
+                    if (strncmp(base, "struct ", 7) == 0)                     {
                         base += 7;
                     }
-                    mr = frontend_type_tc_inst_method_ret_text(ty, base, ar->nodes[n].text2);
-                    if ((mr && mr[0])) {
-                        return backend_tir_tmod_type(tb->m, mr, tb->in_template);
+                    mr = ct_frontend_type_tc_inst_method_ret_text(ty, base, ar->nodes[n].text2);
+                    if ((mr && mr[0]))                     {
+                        return ct_backend_tir_tmod_type(tb->m, mr, tb->in_template);
                     }
                 }
-                return ((hint > 0) ? hint : backend_tir_tmod_type(tb->m, "void", 0));
+                return ((hint > 0) ? hint : ct_backend_tir_tmod_type(tb->m, "void", 0));
             }
         case N_OPT:
+            ;
             sp = ar->nodes[n].text2;
-            if ((sp && sp[0])) {
-                return backend_tir_tmod_type(tb->m, sp, tb->in_template);
+            if ((sp && sp[0]))             {
+                return ct_backend_tir_tmod_type(tb->m, sp, tb->in_template);
             }
             break;
         case N_CAST:
+            ;
         case N_COMPOUND:
+            ;
         case N_VAARG:
+            ;
         case N_SLICE_INDEX:
+            ;
         case N_SLICE_RANGE:
+            ;
         case N_SLICE_GET:
+            ;
         case N_INTO:
+            ;
         case N_INTO_SELF:
+            ;
             sp = ar->nodes[n].text;
-            if ((sp && sp[0])) {
-                return backend_tir_tmod_type(tb->m, sp, tb->in_template);
+            if ((sp && sp[0]))             {
+                return ct_backend_tir_tmod_type(tb->m, sp, tb->in_template);
             }
             break;
         case N_SIZEOF:
+            ;
         case N_OFFSETOF:
-            return backend_tir_tmod_type(tb->m, "unsigned long", 0);
+            ;
+            return ct_backend_tir_tmod_type(tb->m, "unsigned long", 0);
         case N_CLOSURE:
-{
+            ;
+            {
                 struct frontend_sym_Closure * c;
                 int ci;
                 const char * params;
                 ci = (int)(ar->nodes[n].num);
-                if (((ci < 0) || (ci >= sym->nclosure))) {
+                if (((ci < 0) || (ci >= sym->nclosure)))                 {
                     break;
                 }
                 c = (&sym->closures[ci]);
                 params = "";
-{
+                {
                     int pi;
                     char buf[MAX_TEXT];
                     size_t used;
                     used = 0;
                     buf[0] = 0;
-                    for (pi = 0; ((pi < c->nparams) && (pi < 16)); pi++) {
+                    for (pi = 0; ((pi < c->nparams) && (pi < 16)); pi++)                     {
                         size_t pl;
                         pl = strlen(c->ptype[pi]);
-                        if (((used + pl) + 3) >= sizeof(buf)) {
+                        if (((used + pl) + 3) >= sizeof(buf))                         {
                             break;
                         }
-                        if (pi > 0) {
+                        if (pi > 0)                         {
                             buf[used] = ',';
                             used++;
                             buf[used] = ' ';
@@ -1054,148 +1082,208 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
                         used += pl;
                         buf[used] = 0;
                     }
-                    params = runtime_text_ct_intern(buf);
-                    if ((!params)) {
+                    params = ct_runtime_text_ct_intern(buf);
+                    if ((!params))                     {
                         break;
                     }
                 }
-                return backend_tir_tmod_type(tb->m, runtime_text_ct_internf("%s (*)(%s)", (c->ret[0] ? c->ret : "void"), params), tb->in_template);
+                return ct_backend_tir_tmod_type(tb->m, ct_runtime_text_ct_internf("%s (*)(%s)", (c->ret[0] ? c->ret : "void"), params), tb->in_template);
             }
         case N_NEWOBJ:
-            return backend_tir_tmod_type(tb->m, runtime_text_ct_internf("struct %s *", ar->nodes[n].text2), tb->in_template);
+            ;
+            return ct_backend_tir_tmod_type(tb->m, ct_runtime_text_ct_internf("struct %s *", ar->nodes[n].text2), tb->in_template);
         case N_MATSEQ:
-            return tb_type_of(tb, ar->nodes[n].b, hint);
+            ;
+            return ct_tb_type_of(tb, ar->nodes[n].b, hint);
         case N_RAW:
+            ;
         case N_RAW_TEXT:
+            ;
         case N_INIT_RANGE:
+            ;
         case N_INIT_BRACE:
+            ;
         case N_INIT_ITEM:
+            ;
         case N_INIT_MBRACE:
-            if (hint > 0) {
+            ;
+            if (hint > 0)             {
                 return hint;
             }
             break;
         default:
+            ;
             break;
     }
-    if (((k == N_RAW) || (k == N_RAW_TEXT))) {
-        if (hint > 0) {
+    if (((k == N_RAW) || (k == N_RAW_TEXT)))     {
+        if (hint > 0)         {
             return hint;
         }
         tb->m->stat_raw_expr++;
-        return backend_tir_tmod_type_void(tb->m);
+        return ct_backend_tir_tmod_type_void(tb->m);
     }
     tb->m->stat_fallback_type++;
-    if (getenv("CT_TIR_DEBUG")) {
-        fprintf(stderr, "tir-debug: no type for node kind %d line %d\n", k, tb_line(tb, n));
+    if (getenv("CT_TIR_DEBUG"))     {
+        fprintf(stderr, "tir-debug: no type for node kind %d line %d\n", k, ct_tb_line(tb, n));
     }
-    if (hint > 0) {
+    if (hint > 0)     {
         return hint;
     }
     tb->m->stat_void_expr++;
-    return backend_tir_tmod_type_void(tb->m);
+    return ct_backend_tir_tmod_type_void(tb->m);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:838 */
-static int tb_vclass(int k) {
-    switch (k) {
+static __attribute__((unused)) int ct_tb_vclass(int k) {
+    switch (k)     {
         case N_VAR:
+            ;
         case N_MEMBER:
+            ;
         case N_ARROW:
+            ;
         case N_INDEX:
+            ;
         case N_DEREF:
+            ;
         case N_SLICE_INDEX:
+            ;
         case N_INTO:
+            ;
         case N_INTO_SELF:
+            ;
             return VC_PLACE;
         case N_OPT:
+            ;
             return VC_OPTIONAL;
         default:
+            ;
             return VC_RVALUE;
     }
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:857 */
-static int tb_expr_kind(int k) {
-    switch (k) {
+static __attribute__((unused)) int ct_tb_expr_kind(int k) {
+    switch (k)     {
         case N_NUM:
+            ;
         case N_FNUM:
+            ;
             return TK_LITERAL;
         case N_STR:
+            ;
             return TK_STRING_LIT;
         case N_VAR:
+            ;
             return TK_NAME_LOCAL;
         case N_MEMBER:
+            ;
         case N_ARROW:
+            ;
             return TK_FIELD;
         case N_INDEX:
+            ;
             return TK_INDEX;
         case N_DEREF:
+            ;
             return TK_DEREF;
         case N_ADDR:
+            ;
             return TK_ADDR;
         case N_CAST:
+            ;
             return TK_CAST;
         case N_UNARY:
+            ;
             return TK_UNARY;
         case N_BIN:
+            ;
             return TK_BINARY;
         case N_CALL:
+            ;
             return TK_CALL;
         case N_MCALL:
+            ;
             return TK_CALL;
         case N_CLOSURE:
+            ;
             return TK_CLOSURE;
         case N_OPT:
+            ;
             return TK_OPTIONAL_CHAIN;
         case N_INTO:
+            ;
             return TK_INTO_TARGET;
         case N_INTO_SELF:
+            ;
             return TK_INTO_SELF;
         case N_TRY:
+            ;
             return TK_TRY_EXPR;
         case N_MATCH:
+            ;
             return TK_MATCH_ARM;
         case N_ADTCTOR:
+            ;
             return TK_ADT_CTOR;
         case N_RAW:
+            ;
         case N_RAW_TEXT:
+            ;
             return TK_RAW;
         case N_BOX:
+            ;
             return TK_BOX;
         case N_NEWOBJ:
+            ;
             return TK_NEWOBJ;
         case N_COMPOUND:
+            ;
             return TK_COMPOUND;
         case N_SIZEOF:
+            ;
         case N_OFFSETOF:
+            ;
             return TK_SIZEOF;
         case N_TERN:
+            ;
             return TK_TERNARY;
         case N_ASSIGN:
+            ;
             return TK_ASSIGN;
         case N_POST:
+            ;
             return TK_POSTFIX;
         case N_PRE:
+            ;
             return TK_PREFIX;
         case N_VAARG:
+            ;
             return TK_VAARG;
         case N_SLICE_INDEX:
+            ;
         case N_SLICE_RANGE:
+            ;
         case N_SLICE_GET:
+            ;
             return TK_SLICE;
         case N_MATSEQ:
+            ;
             return TK_MATSEQ;
         case N_INIT_RANGE:
+            ;
             return TK_INIT_RANGE;
         case N_INIT_BRACE:
+            ;
             return TK_INIT_BRACE;
         case N_INIT_MBRACE:
+            ;
             return TK_INIT_MBRACE;
         default:
+            ;
             return TK_OTHER;
     }
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:941 */
-static int tb_own_of(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_own_of(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     const char * name;
     int k;
@@ -1204,66 +1292,66 @@ static int tb_own_of(struct backend_tir_TBuilder * tb, int n) {
     ar = tb->ctx.arena;
     k = ar->nodes[n].kind;
     aux = ar->nodes[n].aux;
-    if (((k == N_ASSIGN) && (ar->nodes[n].a >= 0))) {
-        t = tb_type_of(tb, ar->nodes[n].a, 0);
-        if (((t > 0) && tb_owns(backend_tir_tmod_cspell(tb->m, t)))) {
-            if (tb_place_kind(ar->nodes[ar->nodes[n].b].kind)) {
+    if (((k == N_ASSIGN) && (ar->nodes[n].a >= 0)))     {
+        t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+        if (((t > 0) && ct_tb_owns(ct_backend_tir_tmod_cspell(tb->m, t))))         {
+            if (ct_tb_place_kind(ar->nodes[ar->nodes[n].b].kind))             {
                 return OA_MOVE;
             }
-            if ((backend_tir_tmod_cspell(tb->m, t) && strstr(backend_tir_tmod_cspell(tb->m, t), "String"))) {
+            if ((ct_backend_tir_tmod_cspell(tb->m, t) && strstr(ct_backend_tir_tmod_cspell(tb->m, t), "String")))             {
                 return OA_RETAIN;
             }
             return OA_MOVE;
         }
         return OA_COPY;
     }
-    if (k == N_DELETE) {
-        if (aux == 1) {
+    if (k == N_DELETE)     {
+        if (aux == 1)         {
             return OA_HANDBACK_AT_EXIT;
         }
         return OA_RELEASE;
     }
-    if ((((k == N_RET) && (tb->ret_type > 0)) && tb_owns(backend_tir_tmod_cspell(tb->m, tb->ret_type)))) {
+    if ((((k == N_RET) && (tb->ret_type > 0)) && ct_tb_owns(ct_backend_tir_tmod_cspell(tb->m, tb->ret_type))))     {
         return OA_TRANSFER;
     }
-    if (k == N_CALL) {
+    if (k == N_CALL)     {
         name = ar->nodes[n].text2;
-        if ((name && strstr(name, "_retain"))) {
+        if ((name && strstr(name, "_retain")))         {
             return OA_RETAIN;
         }
-        if ((name && strstr(name, "_release"))) {
+        if ((name && strstr(name, "_release")))         {
             return OA_RELEASE;
         }
     }
-    if (((k == N_DECL) && (ar->nodes[n].a >= 0))) {
-        t = tb_type_of(tb, ar->nodes[n].a, 0);
-        if (((t > 0) && tb_owns(backend_tir_tmod_cspell(tb->m, t)))) {
+    if (((k == N_DECL) && (ar->nodes[n].a >= 0)))     {
+        t = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+        if (((t > 0) && ct_tb_owns(ct_backend_tir_tmod_cspell(tb->m, t))))         {
             return OA_MOVE;
         }
     }
     return OA_NONE;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:983 */
-static int tb_set_target(struct backend_tir_TModule * m, int eid, int kind, int a, int b, const char * key) {
+static __attribute__((unused)) int ct_tb_set_target(struct backend_tir_TModule * m, int eid, int kind, int a, int b, const char * key) {
     const char * pooled;
-    if (((eid <= 0) || (eid > m->nexprs))) {
+    if (((eid <= 0) || (eid > m->nexprs)))     {
         return (-1);
     }
-    pooled = runtime_text_ct_intern((key ? key : ""));
-    if ((!pooled)) {
+    pooled = ct_runtime_text_ct_intern((key ? key : ""));
+    if ((!pooled))     {
         return (-1);
     }
     m->exprs[(eid - 1)].target_kind = kind;
     m->exprs[(eid - 1)].target_a = a;
     m->exprs[(eid - 1)].target_b = b;
     m->exprs[(eid - 1)].target_key = pooled;
-    if (kind == RT_NONE) {
+    if (kind == RT_NONE)     {
         m->stat_unknown_target++;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1003 */
-static int tb_target_call(struct backend_tir_TBuilder * tb, int eid, int n) {
+static __attribute__((unused)) int ct_tb_target_call(struct backend_tir_TBuilder * tb, int eid, int n) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -1277,50 +1365,50 @@ static int tb_target_call(struct backend_tir_TBuilder * tb, int eid, int n) {
     m = tb->m;
     aux = ar->nodes[n].aux;
     name = ar->nodes[n].text2;
-    if (aux == 1) {
-        return tb_set_target(m, eid, RT_INDIRECT, tb_type_of(tb, n, 0), BI_NONE, name);
+    if (aux == 1)     {
+        return ct_tb_set_target(m, eid, RT_INDIRECT, ct_tb_type_of(tb, n, 0), BI_NONE, name);
     }
-    if (aux == 2) {
-        return tb_set_target(m, eid, RT_INDIRECT, tb_type_of(tb, ar->nodes[n].b, 0), BI_NONE, name);
+    if (aux == 2)     {
+        return ct_tb_set_target(m, eid, RT_INDIRECT, ct_tb_type_of(tb, ar->nodes[n].b, 0), BI_NONE, name);
     }
-    if (((!name) || (!name[0]))) {
-        return tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
+    if (((!name) || (!name[0])))     {
+        return ct_tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
     }
-    fi = frontend_sym_sym_fn_find(sym, name);
-    if (fi >= 0) {
+    fi = ct_frontend_sym_sym_fn_find(sym, name);
+    if (fi >= 0)     {
         const char * fn;
-        fn = frontend_sym_sym_fn_at(sym, fi)->name;
-        decl = tb_find_decl(m, TD_FUNC, fn);
-        if (decl <= 0) {
-            fn = frontend_sym_sym_fn_at(sym, fi)->cname;
-            decl = tb_find_decl(m, TD_FUNC, fn);
+        fn = ct_frontend_sym_sym_fn_at(sym, fi)->name;
+        decl = ct_tb_find_decl(m, TD_FUNC, fn);
+        if (decl <= 0)         {
+            fn = ct_frontend_sym_sym_fn_at(sym, fi)->cname;
+            decl = ct_tb_find_decl(m, TD_FUNC, fn);
         }
-        if (decl > 0) {
-            return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, name);
+        if (decl > 0)         {
+            return ct_tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, name);
         }
     }
-{
+    {
         int vi;
-        vi = tb_find_var(tb, name);
-        if (vi > 0) {
+        vi = ct_tb_find_var(tb, name);
+        if (vi > 0)         {
             const char * vt;
-            vt = backend_tir_tmod_cspell(m, m->vars[(vi - 1)].type);
-            if ((vt && strstr(vt, "(*)"))) {
-                return tb_set_target(m, eid, RT_INDIRECT, m->vars[(vi - 1)].type, BI_NONE, name);
+            vt = ct_backend_tir_tmod_cspell(m, m->vars[(vi - 1)].type);
+            if ((vt && strstr(vt, "(*)")))             {
+                return ct_tb_set_target(m, eid, RT_INDIRECT, m->vars[(vi - 1)].type, BI_NONE, name);
             }
         }
     }
-    bi = tb_intrinsic_class(name);
-    if (((bi == BI_EXTERNAL) && (strncmp(name, "__ct_", 5) == 0))) {
-        return tb_set_target(m, eid, RT_BUILTIN, bi, BI_NONE, name);
+    bi = ct_tb_intrinsic_class(name);
+    if (((bi == BI_EXTERNAL) && (strncmp(name, "__ct_", 5) == 0)))     {
+        return ct_tb_set_target(m, eid, RT_BUILTIN, bi, BI_NONE, name);
     }
-    if (((((((bi == BI_ALLOC) || (bi == BI_IO)) || (bi == BI_STRING)) || (bi == BI_CONTAINER)) || (bi == BI_RETAIN)) || (bi == BI_RELEASE))) {
-        return tb_set_target(m, eid, RT_INTRINSIC, 0, bi, name);
+    if (((((((bi == BI_ALLOC) || (bi == BI_IO)) || (bi == BI_STRING)) || (bi == BI_CONTAINER)) || (bi == BI_RETAIN)) || (bi == BI_RELEASE)))     {
+        return ct_tb_set_target(m, eid, RT_INTRINSIC, 0, bi, name);
     }
-    return tb_set_target(m, eid, RT_BUILTIN, 0, bi, name);
+    return ct_tb_set_target(m, eid, RT_BUILTIN, 0, bi, name);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1062 */
-static int tb_target_mcall(struct backend_tir_TBuilder * tb, int eid, int n) {
+static __attribute__((unused)) int ct_tb_target_mcall(struct backend_tir_TBuilder * tb, int eid, int n) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -1340,68 +1428,68 @@ static int tb_target_mcall(struct backend_tir_TBuilder * tb, int eid, int n) {
     aux = ar->nodes[n].aux;
     method = ar->nodes[n].text2;
     trait = ar->nodes[n].text;
-    if ((((aux == 5) || (aux == 6)) || (aux == 12))) {
-        trait = tb_trait_canon(tb, trait);
-        key = runtime_text_ct_internf("%s.%s", (trait ? trait : ""), (method ? method : ""));
-        if ((!key)) {
+    if ((((aux == 5) || (aux == 6)) || (aux == 12)))     {
+        trait = ct_tb_trait_canon(tb, trait);
+        key = ct_runtime_text_ct_internf("%s.%s", (trait ? trait : ""), (method ? method : ""));
+        if ((!key))         {
             return (-1);
         }
-        tdecl = tb_ensure_trait(tb, trait);
-        return tb_set_target(m, eid, RT_RECIPE, tdecl, BI_NONE, key);
+        tdecl = ct_tb_ensure_trait(tb, trait);
+        return ct_tb_set_target(m, eid, RT_RECIPE, tdecl, BI_NONE, key);
     }
-    if ((((aux == 9) || (aux == 10)) || (aux == 11))) {
+    if ((((aux == 9) || (aux == 10)) || (aux == 11)))     {
         base = trait;
-        if ((!base)) {
+        if ((!base))         {
             base = "";
         }
-        if (strncmp(base, "struct ", 7) == 0) {
+        if (strncmp(base, "struct ", 7) == 0)         {
             base += 7;
         }
-        key = runtime_text_ct_internf("%s.%s%s", base, (method ? method : ""), (ar->nodes[n].suffix ? ar->nodes[n].suffix : ""));
-        if ((!key)) {
+        key = ct_runtime_text_ct_internf("%s.%s%s", base, (method ? method : ""), (ar->nodes[n].suffix ? ar->nodes[n].suffix : ""));
+        if ((!key))         {
             return (-1);
         }
-        decl = tb_find_decl(m, TD_FUNC, key);
-        if (decl > 0) {
-            return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, key);
+        decl = ct_tb_find_decl(m, TD_FUNC, key);
+        if (decl > 0)         {
+            return ct_tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, key);
         }
-        fid = frontend_sym_sym_fn_find(sym, key);
-        if (fid >= 0) {
-            return tb_set_target(m, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
+        fid = ct_frontend_sym_sym_fn_find(sym, key);
+        if (fid >= 0)         {
+            return ct_tb_set_target(m, eid, RT_BUILTIN, 0, BI_CONTAINER, key);
         }
-        return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
+        return ct_tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
     }
-    ti = (trait ? frontend_sym_sym_adt_find_trait(sym, trait) : (-1));
-    if (ti >= 0) {
+    ti = (trait ? ct_frontend_sym_sym_adt_find_trait(sym, trait) : (-1));
+    if (ti >= 0)     {
         const char * vslot = method;
         slot = (-1);
-        if ((ar->nodes[n].suffix && ar->nodes[n].suffix[0])) {
-            vslot = runtime_text_ct_internf("%s%s", (method ? method : ""), ar->nodes[n].suffix);
-            if ((!vslot)) {
+        if ((ar->nodes[n].suffix && ar->nodes[n].suffix[0]))         {
+            vslot = ct_runtime_text_ct_internf("%s%s", (method ? method : ""), ar->nodes[n].suffix);
+            if ((!vslot))             {
                 return (-1);
             }
         }
-        if (((tb_trait_ret(tb, trait, vslot, (&slot)) != (const char *)(0)) || (slot >= 0))) {
+        if (((ct_tb_trait_ret(tb, trait, vslot, (&slot)) != (const char *)(0)) || (slot >= 0)))         {
             const char * canon;
-            canon = tb_trait_canon(tb, trait);
-            tdecl = tb_ensure_trait(tb, trait);
-            return tb_set_target(m, eid, RT_VIRTUAL, tdecl, slot, runtime_text_ct_internf("%s.%s", canon, vslot));
+            canon = ct_tb_trait_canon(tb, trait);
+            tdecl = ct_tb_ensure_trait(tb, trait);
+            return ct_tb_set_target(m, eid, RT_VIRTUAL, tdecl, slot, ct_runtime_text_ct_internf("%s.%s", canon, vslot));
         }
     }
-    if ((((ti < 0) && trait) && trait[0])) {
+    if ((((ti < 0) && trait) && trait[0]))     {
         const char * canon;
-        canon = tb_trait_canon(tb, trait);
-        key = runtime_text_ct_internf("%s.%s", canon, (method ? method : ""));
-        if ((!key)) {
+        canon = ct_tb_trait_canon(tb, trait);
+        key = ct_runtime_text_ct_internf("%s.%s", canon, (method ? method : ""));
+        if ((!key))         {
             return (-1);
         }
-        decl = tb_ensure_trait(tb, trait);
-        return tb_set_target(m, eid, RT_RECIPE, decl, BI_NONE, key);
+        decl = ct_tb_ensure_trait(tb, trait);
+        return ct_tb_set_target(m, eid, RT_RECIPE, decl, BI_NONE, key);
     }
-    return tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
+    return ct_tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1136 */
-static int tb_target_var(struct backend_tir_TBuilder * tb, int eid, int n) {
+static __attribute__((unused)) int ct_tb_target_var(struct backend_tir_TBuilder * tb, int eid, int n) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -1410,25 +1498,25 @@ static int tb_target_var(struct backend_tir_TBuilder * tb, int eid, int n) {
     ar = tb->ctx.arena;
     sym = tb->ctx.sym;
     m = tb->m;
-    vi = tb_find_var(tb, ar->nodes[n].text2);
-    if (vi > 0) {
-        return tb_set_target(m, eid, RT_VAR, vi, BI_NONE, "");
+    vi = ct_tb_find_var(tb, ar->nodes[n].text2);
+    if (vi > 0)     {
+        return ct_tb_set_target(m, eid, RT_VAR, vi, BI_NONE, "");
     }
-    vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
-    if (vi >= 0) {
-        decl = tb_find_decl(m, TD_GLOBAL, frontend_sym_sym_scope_var_at(sym, vi)->name);
-        if (decl <= 0) {
-            decl = tb_find_decl(m, TD_GLOBAL, frontend_sym_sym_scope_var_at(sym, vi)->cname);
+    vi = ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
+    if (vi >= 0)     {
+        decl = ct_tb_find_decl(m, TD_GLOBAL, ct_frontend_sym_sym_scope_var_at(sym, vi)->name);
+        if (decl <= 0)         {
+            decl = ct_tb_find_decl(m, TD_GLOBAL, ct_frontend_sym_sym_scope_var_at(sym, vi)->cname);
         }
-        if (decl > 0) {
-            return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
+        if (decl > 0)         {
+            return ct_tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
         }
-        return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, ar->nodes[n].text2);
+        return ct_tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, ar->nodes[n].text2);
     }
-    return tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
+    return ct_tb_set_target(m, eid, RT_NONE, 0, BI_NONE, "");
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1159 */
-static int tb_target(struct backend_tir_TBuilder * tb, int eid, int n) {
+static __attribute__((unused)) int ct_tb_target(struct backend_tir_TBuilder * tb, int eid, int n) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int k;
@@ -1437,77 +1525,83 @@ static int tb_target(struct backend_tir_TBuilder * tb, int eid, int n) {
     ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
-    switch (k) {
+    switch (k)     {
         case N_CALL:
-            return tb_target_call(tb, eid, n);
+            ;
+            return ct_tb_target_call(tb, eid, n);
         case N_MCALL:
-            return tb_target_mcall(tb, eid, n);
+            ;
+            return ct_tb_target_mcall(tb, eid, n);
         case N_VAR:
-            return tb_target_var(tb, eid, n);
+            ;
+            return ct_tb_target_var(tb, eid, n);
         case N_ADTCTOR:
+            ;
             sp = ar->nodes[n].text;
-            return tb_set_target(m, eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
+            return ct_tb_set_target(m, eid, RT_BUILTIN, 0, BI_ADT_CTOR, sp);
         case N_NEWOBJ:
-            decl = tb_find_decl(m, TD_STRUCT, ar->nodes[n].text2);
-            if (decl > 0) {
-                return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
+            ;
+            decl = ct_tb_find_decl(m, TD_STRUCT, ar->nodes[n].text2);
+            if (decl > 0)             {
+                return ct_tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
             }
-            return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, ar->nodes[n].text2);
+            return ct_tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, ar->nodes[n].text2);
         default:
+            ;
             return 0;
     }
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1196 */
-static int tb_expr_kid(struct backend_tir_TBuilder * tb, int parent, int kid) {
-    if (kid <= 0) {
+static __attribute__((unused)) int ct_tb_expr_kid(struct backend_tir_TBuilder * tb, int parent, int kid) {
+    if (kid <= 0)     {
         return 0;
     }
-    return backend_tir_tmod_expr_add_kid(tb->m, parent, kid);
+    return ct_backend_tir_tmod_expr_add_kid(tb->m, parent, kid);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1207 */
-static int tb_expr_children(struct backend_tir_TBuilder * tb, int eid, int n) {
+static __attribute__((unused)) int ct_tb_expr_children(struct backend_tir_TBuilder * tb, int eid, int n) {
     struct runtime_arena_Arena * ar0 = tb->ctx.arena;
-    if (ar0->nodes[n].kind == N_SIZEOF) {
-        if ((((ar0->nodes[n].aux != 0) && ar0->nodes[n].text) && ar0->nodes[n].text[0])) {
+    if (ar0->nodes[n].kind == N_SIZEOF)     {
+        if ((((ar0->nodes[n].aux != 0) && ar0->nodes[n].text) && ar0->nodes[n].text[0]))         {
             return 0;
         }
-        tb_expr_kid(tb, eid, tb_expr(tb, ar0->nodes[n].a, 0));
+        ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar0->nodes[n].a, 0));
         return 0;
     }
-    if (ar0->nodes[n].kind == N_OFFSETOF) {
+    if (ar0->nodes[n].kind == N_OFFSETOF)     {
         return 0;
     }
-    if (ar0->nodes[n].kind == N_INIT_RANGE) {
-        tb_expr_kid(tb, eid, tb_expr(tb, ar0->nodes[n].a, 0));
+    if (ar0->nodes[n].kind == N_INIT_RANGE)     {
+        ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar0->nodes[n].a, 0));
         return 0;
     }
-    if (ar0->nodes[n].kind == N_INIT_BRACE) {
+    if (ar0->nodes[n].kind == N_INIT_BRACE)     {
         int c1;
-        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next) {
-            tb_expr_kid(tb, eid, tb_expr(tb, c1, 0));
+        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next)         {
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, c1, 0));
         }
         return 0;
     }
-    if (ar0->nodes[n].kind == N_INIT_MBRACE) {
+    if (ar0->nodes[n].kind == N_INIT_MBRACE)     {
         int c1;
-        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next) {
-            tb_expr_kid(tb, eid, tb_expr(tb, ar0->nodes[c1].a, 0));
-            tb_expr_kid(tb, eid, tb_expr(tb, ar0->nodes[c1].b, 0));
+        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next)         {
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar0->nodes[c1].a, 0));
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar0->nodes[c1].b, 0));
         }
         return 0;
     }
-    if (ar0->nodes[n].kind == N_ADTCTOR) {
+    if (ar0->nodes[n].kind == N_ADTCTOR)     {
         int c1;
-        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next) {
-            tb_expr_kid(tb, eid, tb_expr(tb, c1, 0));
+        for (c1 = ar0->nodes[n].a; c1 >= 0; c1 = ar0->nodes[c1].next)         {
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, c1, 0));
         }
         return 0;
     }
-    if (ar0->nodes[n].kind == N_MCALL) {
+    if (ar0->nodes[n].kind == N_MCALL)     {
         int c0;
-        tb_expr_kid(tb, eid, tb_expr(tb, ar0->nodes[n].a, 0));
-        for (c0 = ar0->nodes[n].b; c0 >= 0; c0 = ar0->nodes[c0].next) {
-            tb_expr_kid(tb, eid, tb_expr(tb, c0, 0));
+        ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar0->nodes[n].a, 0));
+        for (c0 = ar0->nodes[n].b; c0 >= 0; c0 = ar0->nodes[c0].next)         {
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, c0, 0));
         }
         return 0;
     }
@@ -1517,253 +1611,300 @@ static int tb_expr_children(struct backend_tir_TBuilder * tb, int eid, int n) {
     int t;
     ar = tb->ctx.arena;
     k = ar->nodes[n].kind;
-    switch (k) {
+    switch (k)     {
         case N_RAW:
+            ;
         case N_RAW_TEXT:
+            ;
         case N_NUM:
+            ;
         case N_STR:
+            ;
         case N_FNUM:
+            ;
         case N_VAARG:
+            ;
         case N_SIZEOF:
+            ;
         case N_OFFSETOF:
+            ;
             return 0;
         case N_INTO:
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].a, 0));
-            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next) {
-                t = tb_stmt(tb, c);
-                if (t > 0) {
-                    backend_tir_tmod_expr_add_kid(tb->m, eid, t);
+            ;
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next)             {
+                t = ct_tb_stmt(tb, c);
+                if (t > 0)                 {
+                    ct_backend_tir_tmod_expr_add_kid(tb->m, eid, t);
                 }
             }
             return 0;
         case N_INTO_SELF:
+            ;
             return 0;
         case N_CLOSURE:
-            t = tb_stmt(tb, ar->nodes[n].a);
-            if (t > 0) {
-                backend_tir_tmod_expr_add_kid(tb->m, eid, t);
+            ;
+            t = ct_tb_stmt(tb, ar->nodes[n].a);
+            if (t > 0)             {
+                ct_backend_tir_tmod_expr_add_kid(tb->m, eid, t);
             }
             return 0;
         case N_MATCH:
-{
-                tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].a, 0));
-                for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next) {
-                    backend_tir_tmod_expr_add_kid(tb->m, eid, tb_stmt(tb, c));
+            ;
+            {
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+                for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next)                 {
+                    ct_backend_tir_tmod_expr_add_kid(tb->m, eid, ct_tb_stmt(tb, c));
                 }
                 return 0;
             }
         case N_OPT:
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].a, 0));
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].b, 0));
+            ;
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             return 0;
         case N_MATSEQ:
-            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-                tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[c].b, 0));
-                tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[c].a, 0));
+            ;
+            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)             {
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[c].b, 0));
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[c].a, 0));
             }
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].b, 0));
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             return 0;
         case N_INIT_RANGE:
+            ;
         case N_INIT_BRACE:
+            ;
         case N_INIT_MBRACE:
-            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-                tb_expr_kid(tb, eid, tb_expr(tb, c, 0));
+            ;
+            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)             {
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, c, 0));
             }
             return 0;
         case N_CALL:
-            if (((ar->nodes[n].aux == 2) && (ar->nodes[n].b >= 0))) {
-                tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].b, 0));
+            ;
+            if (((ar->nodes[n].aux == 2) && (ar->nodes[n].b >= 0)))             {
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             }
-            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-                tb_expr_kid(tb, eid, tb_expr(tb, c, 0));
+            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)             {
+                ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, c, 0));
             }
             return 0;
         case N_INIT_ITEM:
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].a, 0));
-            tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].b, 0));
+            ;
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             return 0;
         default:
+            ;
             break;
     }
-    tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].a, 0));
-    tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].b, 0));
-    tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].c, 0));
-    tb_expr_kid(tb, eid, tb_expr(tb, ar->nodes[n].d, 0));
+    ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+    ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].b, 0));
+    ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].c, 0));
+    ct_tb_expr_kid(tb, eid, ct_tb_expr(tb, ar->nodes[n].d, 0));
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1333 */
-static int tb_expr(struct backend_tir_TBuilder * tb, int n, int hint) {
+static __attribute__((unused)) int ct_tb_expr(struct backend_tir_TBuilder * tb, int n, int hint) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int k;
     int tk;
     int eid;
     int t;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
-    if ((getenv("CT_TIR_DEBUG") && (k == 36))) {
+    if ((getenv("CT_TIR_DEBUG") && (k == 36)))     {
         fprintf(stderr, "tir: raw sizeof node=%d a=%d aux=%d text='%s' text2='%s'\n", n, ar->nodes[n].a, ar->nodes[n].aux, (ar->nodes[n].text ? ar->nodes[n].text : ""), (ar->nodes[n].text2 ? ar->nodes[n].text2 : ""));
     }
-    tk = tb_expr_kind(k);
-    if (k == N_VAR) {
+    tk = ct_tb_expr_kind(k);
+    if (k == N_VAR)     {
         struct frontend_sym_Symbols * sym;
         sym = tb->ctx.sym;
-        if (((tb_find_var(tb, ar->nodes[n].text2) <= 0) && (frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2) >= 0))) {
+        if (((ct_tb_find_var(tb, ar->nodes[n].text2) <= 0) && (ct_frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2) >= 0)))         {
             tk = TK_NAME_GLOBAL;
         }
     }
-    if (((k == N_CALL) && (ar->nodes[n].a >= 0))) {
+    if (((k == N_CALL) && (ar->nodes[n].a >= 0)))     {
         const char * nm;
         nm = ar->nodes[n].text2;
-        if ((((nm && nm[0]) && (frontend_sym_sym_fn_find(tb->ctx.sym, nm) < 0)) && (tb_intrinsic_class(nm) != BI_EXTERNAL))) {
+        if ((((nm && nm[0]) && (ct_frontend_sym_sym_fn_find(tb->ctx.sym, nm) < 0)) && (ct_tb_intrinsic_class(nm) != BI_EXTERNAL)))         {
             tk = TK_INTRINSIC;
         }
     }
-    eid = backend_tir_tmod_new_expr(m, tk, tb->file, tb_line(tb, n), tb_col(tb, n));
-    if (eid < 0) {
+    eid = ct_backend_tir_tmod_new_expr(m, tk, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n));
+    if (eid < 0)     {
         tb->failed = 1;
         return (-1);
     }
-    if (tk == TK_OTHER) {
+    if (tk == TK_OTHER)     {
         m->exprs[(eid - 1)].num = k;
     }
-    t = tb_type_of(tb, n, hint);
-    if (t <= 0) {
-        t = ((hint > 0) ? hint : backend_tir_tmod_type_void(m));
+    t = ct_tb_type_of(tb, n, hint);
+    if (t <= 0)     {
+        t = ((hint > 0) ? hint : ct_backend_tir_tmod_type_void(m));
     }
     m->exprs[(eid - 1)].type = t;
-    m->exprs[(eid - 1)].vclass = tb_vclass(k);
-    m->exprs[(eid - 1)].own = tb_own_of(tb, n);
-    switch (k) {
+    m->exprs[(eid - 1)].vclass = ct_tb_vclass(k);
+    m->exprs[(eid - 1)].own = ct_tb_own_of(tb, n);
+    switch (k)     {
         case N_NUM:
+            ;
             m->exprs[(eid - 1)].num = ar->nodes[n].num;
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].op = 1;
             break;
         case N_FNUM:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].op = 2;
             break;
         case N_STR:
+            ;
             m->exprs[(eid - 1)].text = ar->__runtime_arena_arenaops_vptr->str_at(ar, ar->nodes[n].num);
             m->exprs[(eid - 1)].op = ar->nodes[n].aux;
             m->exprs[(eid - 1)].num = n;
             break;
         case N_VAR:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
-            m->exprs[(eid - 1)].member = runtime_text_ct_intern((ar->nodes[n].text3 ? ar->nodes[n].text3 : ""));
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
+            m->exprs[(eid - 1)].member = ct_runtime_text_ct_intern((ar->nodes[n].text3 ? ar->nodes[n].text3 : ""));
             break;
         case N_MEMBER:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].op = 1;
             break;
         case N_ARROW:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].op = 2;
             break;
         case N_CAST:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             break;
         case N_SIZEOF:
+            ;
         case N_VAARG:
+            ;
         case N_COMPOUND:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].op = ar->nodes[n].aux;
             break;
         case N_RAW:
+            ;
         case N_RAW_TEXT:
-            m->exprs[(eid - 1)].text = (ar->nodes[n].aux ? runtime_text_ct_intern(ar->__runtime_arena_arenaops_vptr->str_at(ar, (int)(ar->nodes[n].num))) : runtime_text_ct_intern(ar->nodes[n].text));
+            ;
+            m->exprs[(eid - 1)].text = (ar->nodes[n].aux ? ct_runtime_text_ct_intern(ar->__runtime_arena_arenaops_vptr->str_at(ar, (int)(ar->nodes[n].num))) : ct_runtime_text_ct_intern(ar->nodes[n].text));
             break;
         case N_OFFSETOF:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-            m->exprs[(eid - 1)].target_key = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+            m->exprs[(eid - 1)].target_key = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].op = 5;
             break;
         case N_CALL:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].op = ((ar->nodes[n].aux == 0) ? 1 : ((ar->nodes[n].aux == 1) ? 2 : ((ar->nodes[n].aux == 2) ? 3 : 4)));
             break;
         case N_MCALL:
-            if ((ar->nodes[n].suffix && ar->nodes[n].suffix[0])) {
-                m->exprs[(eid - 1)].text = runtime_text_ct_internf("%s%s", (ar->nodes[n].text2 ? ar->nodes[n].text2 : ""), ar->nodes[n].suffix);
+            ;
+            if ((ar->nodes[n].suffix && ar->nodes[n].suffix[0]))             {
+                m->exprs[(eid - 1)].text = ct_runtime_text_ct_internf("%s%s", (ar->nodes[n].text2 ? ar->nodes[n].text2 : ""), ar->nodes[n].suffix);
             }
-            else {
-                m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
+            else             {
+                m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             }
             m->exprs[(eid - 1)].op = 2;
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_ADTCTOR:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].num = ar->nodes[n].num;
             break;
         case N_SLICE_INDEX:
+            ;
         case N_SLICE_RANGE:
+            ;
         case N_SLICE_GET:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].op = ((k == N_SLICE_INDEX) ? 0 : ((k == N_SLICE_RANGE) ? 1 : 2));
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_INIT_RANGE:
+            ;
         case N_INIT_BRACE:
+            ;
         case N_INIT_MBRACE:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-            m->exprs[(eid - 1)].target_key = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+            m->exprs[(eid - 1)].target_key = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].num = ar->nodes[n].num;
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_BOX:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-            m->exprs[(eid - 1)].member = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+            m->exprs[(eid - 1)].member = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_NEWOBJ:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
-            m->exprs[(eid - 1)].member = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
+            m->exprs[(eid - 1)].member = ct_runtime_text_ct_intern(ar->nodes[n].text);
             break;
         case N_INTO:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             m->exprs[(eid - 1)].num = n;
             break;
         case N_INTO_SELF:
+            ;
             m->exprs[(eid - 1)].num = ar->nodes[n].num;
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_CLOSURE:
-{
+            ;
+            {
                 struct frontend_sym_Closure * cl;
                 struct frontend_sym_Symbols * csym = tb->ctx.sym;
                 int ci = (int)(ar->nodes[n].num);
                 char buf[2048];
                 int bn = 0;
                 int q;
-                if (((ci >= 0) && (ci < csym->nclosure))) {
+                if (((ci >= 0) && (ci < csym->nclosure)))                 {
                     cl = (&csym->closures[ci]);
-                    if (cl->ncap == 0) {
+                    if (cl->ncap == 0)                     {
                         buf[bn++] = '0';
                     }
-                    else {
-                        for (q = 0; ((q < cl->ncap) && (q < 16)); q++) {
+                    else                     {
+                        for (q = 0; ((q < cl->ncap) && (q < 16)); q++)                         {
                             const char * cn = cl->cap_name[q];
-                            if (q > 0) {
+                            if (q > 0)                             {
                                 buf[bn++] = ',';
                                 buf[bn++] = ' ';
                             }
-                            if ((cn && (strcmp(cn, "self") == 0))) {
-                                if (bn < ((int)(sizeof(buf)) - 6)) {
+                            if ((cn && (strcmp(cn, "self") == 0)))                             {
+                                if (bn < ((int)(sizeof(buf)) - 6))                                 {
                                     memcpy((buf + bn), "_self", 5);
                                     bn += 5;
                                 }
                             }
-                            else {
-                                if (cn) {
+                            else                             {
+                                if (cn)                                 {
                                     int cl2 = (int)(strlen(cn));
-                                    if ((bn + cl2) < (int)(sizeof(buf))) {
+                                    if ((bn + cl2) < (int)(sizeof(buf)))                                     {
                                         memcpy((buf + bn), cn, (size_t)(cl2));
                                         bn += cl2;
                                     }
@@ -1775,48 +1916,57 @@ static int tb_expr(struct backend_tir_TBuilder * tb, int n, int hint) {
                 buf[bn] = 0;
                 m->exprs[(eid - 1)].num = ci;
                 m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
-                m->exprs[(eid - 1)].text = runtime_text_ct_intern(buf);
+                m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(buf);
                 break;
             }
         case N_MATCH:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-            m->exprs[(eid - 1)].member = runtime_text_ct_intern(ar->nodes[n].text2);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+            m->exprs[(eid - 1)].member = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_TRY:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].num = n;
             break;
         case N_OPT:
-            m->exprs[(eid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
+            ;
+            m->exprs[(eid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
             m->exprs[(eid - 1)].aux = ar->nodes[n].aux;
             break;
         case N_BIN:
+            ;
         case N_UNARY:
+            ;
         case N_ASSIGN:
+            ;
         case N_POST:
+            ;
         case N_PRE:
+            ;
             m->exprs[(eid - 1)].op = ar->nodes[n].aux;
             break;
         default:
+            ;
             break;
     }
-    if (tb_target(tb, eid, n) != 0) {
+    if (ct_tb_target(tb, eid, n) != 0)     {
         return (-1);
     }
-    if (((((tk == TK_NAME_GLOBAL) && (m->exprs[(eid - 1)].target_kind == RT_DIRECT)) && (m->exprs[(eid - 1)].target_a > 0)) && (m->exprs[(eid - 1)].target_a <= m->ndecls))) {
+    if (((((tk == TK_NAME_GLOBAL) && (m->exprs[(eid - 1)].target_kind == RT_DIRECT)) && (m->exprs[(eid - 1)].target_a > 0)) && (m->exprs[(eid - 1)].target_a <= m->ndecls)))     {
         struct backend_tir_ct_tdecl * gd = (&m->decls[(m->exprs[(eid - 1)].target_a - 1)]);
-        if ((gd->cname && gd->cname[0])) {
+        if ((gd->cname && gd->cname[0]))         {
             m->exprs[(eid - 1)].text = gd->cname;
         }
     }
-    if (tb_expr_children(tb, eid, n) != 0) {
+    if (ct_tb_expr_children(tb, eid, n) != 0)     {
         return (-1);
     }
     return eid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1585 */
-static int tb_declare(struct backend_tir_TBuilder * tb, int n, int is_param, int is_self) {
+static __attribute__((unused)) int ct_tb_declare(struct backend_tir_TBuilder * tb, int n, int is_param, int is_self) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     const char * name;
@@ -1827,36 +1977,36 @@ static int tb_declare(struct backend_tir_TBuilder * tb, int n, int is_param, int
     ar = tb->ctx.arena;
     m = tb->m;
     name = ar->nodes[n].text2;
-    if (((!name) || (!name[0]))) {
+    if (((!name) || (!name[0])))     {
         return 0;
     }
-    if (is_self) {
-        spelling = backend_tir_tmod_cspell(m, tb->self_type);
+    if (is_self)     {
+        spelling = ct_backend_tir_tmod_cspell(m, tb->self_type);
     }
-    else {
+    else     {
         spelling = ar->nodes[n].text;
     }
-    tyid = backend_tir_tmod_type(m, spelling, tb->in_template);
+    tyid = ct_backend_tir_tmod_type(m, spelling, tb->in_template);
     ownk = OA_NONE;
-    vid = backend_tir_tmod_scope_add_var(m, tb->scope, name, tyid, ownk, 0, is_param);
-    if (vid < 0) {
+    vid = ct_backend_tir_tmod_scope_add_var(m, tb->scope, name, tyid, ownk, 0, is_param);
+    if (vid < 0)     {
         return (-1);
     }
     m->vars[(vid - 1)].is_ref = (is_param ? (((ar->nodes[n].aux == 2) || (ar->nodes[n].aux == 3)) ? 1 : 0) : ((ar->nodes[n].aux == 2) ? 1 : 0));
-    m->vars[(vid - 1)].dims = runtime_text_ct_intern(ar->nodes[n].text3);
-    m->vars[(vid - 1)].spelling = runtime_text_ct_intern(spelling);
+    m->vars[(vid - 1)].dims = ct_runtime_text_ct_intern(ar->nodes[n].text3);
+    m->vars[(vid - 1)].spelling = ct_runtime_text_ct_intern(spelling);
     m->vars[(vid - 1)].is_static = ((ar->nodes[n].aux == 1) ? 1 : 0);
     m->vars[(vid - 1)].is_unused = (((!is_param) && (ar->nodes[n].aux == 3)) ? 1 : 0);
     m->vars[(vid - 1)].is_borrow = ((ar->nodes[n].sflags & 2) ? 1 : 0);
     m->vars[(vid - 1)].has_attr = ((ar->nodes[n].attr >= 0) ? 1 : 0);
-    m->vars[(vid - 1)].attr = ((ar->nodes[n].attr >= 0) ? runtime_text_ct_intern(ar->__runtime_arena_arenaops_vptr->str_at(ar, ar->nodes[n].attr)) : "");
-    if (((tb->func_decl > 0) && (tb->scope > 0))) {
+    m->vars[(vid - 1)].attr = ((ar->nodes[n].attr >= 0) ? ct_runtime_text_ct_intern(ar->__runtime_arena_arenaops_vptr->str_at(ar, ar->nodes[n].attr)) : "");
+    if (((tb->func_decl > 0) && (tb->scope > 0)))     {
         m->vars[(vid - 1)].decl_stmt = 0;
     }
     return vid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1632 */
-static int tb_attr_delete(struct backend_tir_TBuilder * tb, int n, int * outvid) {
+static __attribute__((unused)) int ct_tb_attr_delete(struct backend_tir_TBuilder * tb, int n, int * outvid) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int target;
@@ -1864,38 +2014,38 @@ static int tb_attr_delete(struct backend_tir_TBuilder * tb, int n, int * outvid)
     int vi;
     int ds;
     const char * name;
-    if (outvid) {
+    if (outvid)     {
         (*outvid) = 0;
     }
     ar = tb->ctx.arena;
     m = tb->m;
-    if (ar->nodes[n].kind != N_DELETE) {
+    if (ar->nodes[n].kind != N_DELETE)     {
         return 0;
     }
     target = ar->nodes[n].a;
-    if (((target < 0) || (ar->nodes[target].kind != N_VAR))) {
+    if (((target < 0) || (ar->nodes[target].kind != N_VAR)))     {
         return 0;
     }
     name = ar->nodes[target].text2;
-    vid = tb_find_var(tb, name);
-    if (vid <= 0) {
+    vid = ct_tb_find_var(tb, name);
+    if (vid <= 0)     {
         return 0;
     }
     vi = (vid - 1);
     ds = m->vars[vi].decl_stmt;
-    if (((ds <= 0) || (ds > m->nstmts))) {
+    if (((ds <= 0) || (ds > m->nstmts)))     {
         return 0;
     }
-    if (m->stmts[(ds - 1)].span.line != ar->nodes[n].line) {
+    if (m->stmts[(ds - 1)].span.line != ar->nodes[n].line)     {
         return 0;
     }
-    if (outvid) {
+    if (outvid)     {
         (*outvid) = vid;
     }
     return ((ar->nodes[n].aux == 1) ? CL_HANDBACK : CL_DROP);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1659 */
-static int tb_stmt_decl(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_stmt_decl(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int sid;
@@ -1904,68 +2054,68 @@ static int tb_stmt_decl(struct backend_tir_TBuilder * tb, int n) {
     int t;
     ar = tb->ctx.arena;
     m = tb->m;
-    sid = backend_tir_tmod_new_stmt(m, TS_DECL, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-    if (sid < 0) {
+    sid = ct_backend_tir_tmod_new_stmt(m, TS_DECL, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+    if (sid < 0)     {
         return (-1);
     }
-    vid = tb_declare(tb, n, 0, 0);
-    if (vid < 0) {
+    vid = ct_tb_declare(tb, n, 0, 0);
+    if (vid < 0)     {
         return (-1);
     }
     m->stmts[(sid - 1)].aux = vid;
-    if (vid > 0) {
+    if (vid > 0)     {
         m->vars[(vid - 1)].decl_stmt = sid;
     }
     init = ar->nodes[n].a;
-    if (init >= 0) {
-        t = backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
-        if (t <= 0) {
+    if (init >= 0)     {
+        t = ct_backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
+        if (t <= 0)         {
             t = 0;
         }
-        backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, init, t));
+        ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, init, t));
     }
     return sid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1682 */
-static int tb_stmt_decls(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_stmt_decls(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     int sid;
     int c;
     int sub;
     ar = tb->ctx.arena;
-    sid = backend_tir_tmod_new_stmt(tb->m, TS_DECLS, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-    if (sid < 0) {
+    sid = ct_backend_tir_tmod_new_stmt(tb->m, TS_DECLS, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+    if (sid < 0)     {
         return (-1);
     }
-    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-        sub = tb_stmt_decl(tb, c);
-        if (sub < 0) {
+    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)     {
+        sub = ct_tb_stmt_decl(tb, c);
+        if (sub < 0)         {
             return (-1);
         }
-        if (sub > 0) {
-            backend_tir_tmod_stmt_add_kid(tb->m, sid, sub);
+        if (sub > 0)         {
+            ct_backend_tir_tmod_stmt_add_kid(tb->m, sid, sub);
         }
     }
     return sid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1699 */
-static int tb_stmt_defer(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_stmt_defer(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     int kind;
     int body;
     ar = tb->ctx.arena;
     kind = ((ar->nodes[n].aux == 1) ? CL_ERRDEFER : CL_DEFER);
-    body = tb_stmt(tb, ar->nodes[n].a);
-    if (body < 0) {
+    body = ct_tb_stmt(tb, ar->nodes[n].a);
+    if (body < 0)     {
         return (-1);
     }
-    if (backend_tir_tmod_scope_add_cleanup(tb->m, tb->scope, kind, body, ((kind == CL_ERRDEFER) ? 1 : 0), tb->file, tb_line(tb, n), tb_col(tb, n)) < 0) {
+    if (ct_backend_tir_tmod_scope_add_cleanup(tb->m, tb->scope, kind, body, ((kind == CL_ERRDEFER) ? 1 : 0), tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n)) < 0)     {
         return (-1);
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1716 */
-static int tb_arm_bindings(struct backend_tir_TBuilder * tb, int arm) {
+static __attribute__((unused)) int ct_tb_arm_bindings(struct backend_tir_TBuilder * tb, int arm) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int c;
@@ -1974,55 +2124,55 @@ static int tb_arm_bindings(struct backend_tir_TBuilder * tb, int arm) {
     int t;
     ar = tb->ctx.arena;
     m = tb->m;
-    for (c = ar->nodes[arm].a; c >= 0; c = ar->nodes[c].next) {
+    for (c = ar->nodes[arm].a; c >= 0; c = ar->nodes[c].next)     {
         decl = ar->nodes[c].a;
-        if (decl < 0) {
+        if (decl < 0)         {
             continue;
         }
-        vid = tb_declare(tb, decl, 0, 0);
-        if (vid < 0) {
+        vid = ct_tb_declare(tb, decl, 0, 0);
+        if (vid < 0)         {
             return (-1);
         }
-        if (ar->nodes[c].b >= 0) {
-            t = backend_tir_tmod_type(m, ar->nodes[decl].text, tb->in_template);
-            tb_expr(tb, ar->nodes[c].b, t);
+        if (ar->nodes[c].b >= 0)         {
+            t = ct_backend_tir_tmod_type(m, ar->nodes[decl].text, tb->in_template);
+            ct_tb_expr(tb, ar->nodes[c].b, t);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1737 */
-static int tb_stmt_match_arm(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_stmt_match_arm(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     int sid;
     int saved;
     ar = tb->ctx.arena;
-    sid = backend_tir_tmod_new_stmt(tb->m, TS_ARM, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-    if (sid < 0) {
+    sid = ct_backend_tir_tmod_new_stmt(tb->m, TS_ARM, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+    if (sid < 0)     {
         return (-1);
     }
     tb->m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
     tb->m->stmts[(sid - 1)].num = ar->nodes[n].num;
-    tb->m->stmts[(sid - 1)].text2 = runtime_text_ct_intern((ar->nodes[n].text4 ? ar->nodes[n].text4 : ""));
+    tb->m->stmts[(sid - 1)].text2 = ct_runtime_text_ct_intern((ar->nodes[n].text4 ? ar->nodes[n].text4 : ""));
     tb->m->stmts[(sid - 1)].guard = ar->nodes[n].d;
-{
+    {
         char bbuf[4096];
         int bn = 0;
         int bc;
-        for (bc = ar->nodes[n].a; bc >= 0; bc = ar->nodes[bc].next) {
+        for (bc = ar->nodes[n].a; bc >= 0; bc = ar->nodes[bc].next)         {
             int bd = ar->nodes[bc].a;
             const char * fld;
             const char * bnm;
             const char * bty;
-            if (bd < 0) {
+            if (bd < 0)             {
                 continue;
             }
             fld = (ar->nodes[bc].text4 ? ar->nodes[bc].text4 : "");
             bnm = (ar->nodes[bd].text2 ? ar->nodes[bd].text2 : "");
             bty = (ar->nodes[bd].text ? ar->nodes[bd].text : "");
-            if (bn > 0) {
+            if (bn > 0)             {
                 bbuf[bn++] = ';';
             }
-            if (((((bn + (int)(strlen(fld))) + (int)(strlen(bnm))) + (int)(strlen(bty))) + 6) >= (int)(sizeof(bbuf))) {
+            if (((((bn + (int)(strlen(fld))) + (int)(strlen(bnm))) + (int)(strlen(bty))) + 6) >= (int)(sizeof(bbuf)))             {
                 break;
             }
             memcpy((bbuf + bn), fld, strlen(fld));
@@ -2035,55 +2185,55 @@ static int tb_stmt_match_arm(struct backend_tir_TBuilder * tb, int n) {
             bn += (int)(strlen(bty));
         }
         bbuf[bn] = 0;
-        tb->m->stmts[(sid - 1)].text = runtime_text_ct_intern(bbuf);
+        tb->m->stmts[(sid - 1)].text = ct_runtime_text_ct_intern(bbuf);
     }
-    if (getenv("CT_TIR_DEBUG")) {
+    if (getenv("CT_TIR_DEBUG"))     {
         fprintf(stderr, "tir: arm node=%d num=%d aux=%d c=%d b=%d text2=%s text3=%s\n", n, (int)(ar->nodes[n].num), ar->nodes[n].aux, ar->nodes[n].c, ar->nodes[n].b, (ar->nodes[n].text2 ? ar->nodes[n].text2 : ""), (ar->nodes[n].text3 ? ar->nodes[n].text3 : ""));
     }
-    if (getenv("CT_TIR_DEBUG")) {
+    if (getenv("CT_TIR_DEBUG"))     {
         int q;
         fprintf(stderr, "tir:   c.kind=%d b.kind=%d", ((ar->nodes[n].c >= 0) ? ar->nodes[ar->nodes[n].c].kind : (-1)), ((ar->nodes[n].b >= 0) ? ar->nodes[ar->nodes[n].b].kind : (-1)));
-        for (q = ar->nodes[ar->nodes[n].b].a; q >= 0; q = ar->nodes[q].next) {
+        for (q = ar->nodes[ar->nodes[n].b].a; q >= 0; q = ar->nodes[q].next)         {
             fprintf(stderr, " bkid=%d(k%d)", q, ar->nodes[q].kind);
         }
         fprintf(stderr, "\n");
     }
     saved = tb->scope;
-    if (tb_push_scope(tb, SC_ARM) < 0) {
+    if (ct_tb_push_scope(tb, SC_ARM) < 0)     {
         return (-1);
     }
-    if (tb_arm_bindings(tb, n) != 0) {
+    if (ct_tb_arm_bindings(tb, n) != 0)     {
         return (-1);
     }
-    if (ar->nodes[n].d >= 0) {
-        int g = tb_expr(tb, ar->nodes[n].d, 0);
-        if (g <= 0) {
+    if (ar->nodes[n].d >= 0)     {
+        int g = ct_tb_expr(tb, ar->nodes[n].d, 0);
+        if (g <= 0)         {
             return (-1);
         }
         tb->m->stmts[(sid - 1)].guard = g;
     }
-    if (ar->nodes[n].c >= 0) {
-        int ye = tb_expr(tb, ar->nodes[n].c, 0);
-        if (ye > 0) {
-            backend_tir_tmod_stmt_add_kid(tb->m, sid, ye);
+    if (ar->nodes[n].c >= 0)     {
+        int ye = ct_tb_expr(tb, ar->nodes[n].c, 0);
+        if (ye > 0)         {
+            ct_backend_tir_tmod_stmt_add_kid(tb->m, sid, ye);
         }
     }
-    if (ar->nodes[n].b >= 0) {
+    if (ar->nodes[n].b >= 0)     {
         int b;
-        b = tb_stmt(tb, ar->nodes[n].b);
-        if (b > 0) {
-            backend_tir_tmod_stmt_add_kid(tb->m, sid, b);
+        b = ct_tb_stmt(tb, ar->nodes[n].b);
+        if (b > 0)         {
+            ct_backend_tir_tmod_stmt_add_kid(tb->m, sid, b);
         }
     }
-    if (getenv("CT_TIR_DEBUG")) {
+    if (getenv("CT_TIR_DEBUG"))     {
         fprintf(stderr, "tir: arm sid=%d nkids=%d k0=%d k1=%d\n", sid, tb->m->stmts[(sid - 1)].nkids, ((tb->m->stmts[(sid - 1)].nkids > 0) ? tb->m->stmts[(sid - 1)].kids[0] : 0), ((tb->m->stmts[(sid - 1)].nkids > 1) ? tb->m->stmts[(sid - 1)].kids[1] : 0));
     }
-    tb_pop_scope(tb);
+    ct_tb_pop_scope(tb);
     tb->scope = saved;
     return sid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:1824 */
-static int tb_stmt(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_stmt(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int k;
@@ -2092,289 +2242,314 @@ static int tb_stmt(struct backend_tir_TBuilder * tb, int n) {
     int t;
     int saved;
     int kind;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
-    switch (k) {
+    switch (k)     {
         case N_DEFER:
-            return tb_stmt_defer(tb, n);
+            ;
+            return ct_tb_stmt_defer(tb, n);
         case N_DEFER_RUN:
+            ;
             return 0;
         case N_DECL:
-            return tb_stmt_decl(tb, n);
+            ;
+            return ct_tb_stmt_decl(tb, n);
         case N_DECLS:
-            return tb_stmt_decls(tb, n);
+            ;
+            return ct_tb_stmt_decls(tb, n);
         case N_BLOCK:
-            return tb_block(tb, n, TS_BLOCK);
+            ;
+            return ct_tb_block(tb, n, TS_BLOCK);
         case N_EXPR:
-            sid = backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            if (ar->nodes[n].a >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].a >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
             }
             return sid;
         case N_ASSIGN:
+            ;
         case N_POST:
+            ;
         case N_PRE:
-            sid = backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].is_borrow = ((ar->nodes[n].sflags & 2) ? 1 : 0);
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, n, 0));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, n, 0));
             return sid;
         case N_RET:
-            sid = backend_tir_tmod_new_stmt(m, TS_RET, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_RET, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
             m->stmts[(sid - 1)].err_edge = (ar->nodes[n].text2[0] ? 1 : 0);
             m->stmts[(sid - 1)].is_borrow = ((ar->nodes[n].sflags & 2) ? 1 : 0);
-            if (ar->nodes[n].b >= 0) {
-                for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next) {
-                    t = tb_stmt(tb, c);
-                    if (t > 0) {
-                        backend_tir_tmod_stmt_add_kid(m, sid, t);
+            if (ar->nodes[n].b >= 0)             {
+                for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next)                 {
+                    t = ct_tb_stmt(tb, c);
+                    if (t > 0)                     {
+                        ct_backend_tir_tmod_stmt_add_kid(m, sid, t);
                     }
                 }
             }
-            if (ar->nodes[n].a >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, tb->ret_type));
+            if (ar->nodes[n].a >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, tb->ret_type));
             }
             return sid;
         case N_IF:
-            sid = backend_tir_tmod_new_stmt(m, TS_IF, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_IF, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
-            if (ar->nodes[n].b >= 0) {
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].b >= 0)             {
                 m->stmts[(sid - 1)].flags |= 1;
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].b));
             }
-            if (ar->nodes[n].c >= 0) {
+            if (ar->nodes[n].c >= 0)             {
                 m->stmts[(sid - 1)].flags |= 2;
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].c));
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].c));
             }
             return sid;
         case N_WHILE:
-            sid = backend_tir_tmod_new_stmt(m, TS_WHILE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_WHILE, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
-            if (ar->nodes[n].b >= 0) {
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].b >= 0)             {
                 m->stmts[(sid - 1)].flags |= 1;
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].b));
             }
             return sid;
         case N_DOWHILE:
-            sid = backend_tir_tmod_new_stmt(m, TS_DO, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_DO, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            if (ar->nodes[n].b >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
+            if (ar->nodes[n].b >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].b));
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
             return sid;
         case N_FOR:
-{
-                sid = backend_tir_tmod_new_stmt(m, TS_FOR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-                if (sid < 0) {
+            ;
+            {
+                sid = ct_backend_tir_tmod_new_stmt(m, TS_FOR, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+                if (sid < 0)                 {
                     return (-1);
                 }
                 saved = tb->scope;
-                if (tb_push_scope(tb, SC_FOR) < 0) {
+                if (ct_tb_push_scope(tb, SC_FOR) < 0)                 {
                     return (-1);
                 }
-                if (ar->nodes[n].a >= 0) {
+                if (ar->nodes[n].a >= 0)                 {
                     m->stmts[(sid - 1)].flags |= 1;
-                    if (((ar->nodes[ar->nodes[n].a].kind == N_DECL) || (ar->nodes[ar->nodes[n].a].kind == N_DECLS))) {
-                        backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].a));
+                    if (((ar->nodes[ar->nodes[n].a].kind == N_DECL) || (ar->nodes[ar->nodes[n].a].kind == N_DECLS)))                     {
+                        ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].a));
                     }
-                    else {
+                    else                     {
                         int isid;
-                        isid = backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, ar->nodes[n].a), tb_col(tb, ar->nodes[n].a), tb->scope);
-                        if (isid < 0) {
+                        isid = ct_backend_tir_tmod_new_stmt(m, TS_EXPR, tb->file, ct_tb_line(tb, ar->nodes[n].a), ct_tb_col(tb, ar->nodes[n].a), tb->scope);
+                        if (isid < 0)                         {
                             return (-1);
                         }
-                        backend_tir_tmod_stmt_add_kid(m, isid, tb_expr(tb, ar->nodes[n].a, 0));
-                        backend_tir_tmod_stmt_add_kid(m, sid, isid);
+                        ct_backend_tir_tmod_stmt_add_kid(m, isid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+                        ct_backend_tir_tmod_stmt_add_kid(m, sid, isid);
                     }
                 }
-                if (ar->nodes[n].b >= 0) {
+                if (ar->nodes[n].b >= 0)                 {
                     m->stmts[(sid - 1)].flags |= 2;
-                    backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].b, 0));
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].b, 0));
                 }
-                if (ar->nodes[n].c >= 0) {
+                if (ar->nodes[n].c >= 0)                 {
                     m->stmts[(sid - 1)].flags |= 4;
-                    backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].c, 0));
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].c, 0));
                 }
-                if (ar->nodes[n].d >= 0) {
+                if (ar->nodes[n].d >= 0)                 {
                     m->stmts[(sid - 1)].flags |= 8;
-                    backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].d));
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].d));
                 }
-                tb_pop_scope(tb);
+                ct_tb_pop_scope(tb);
                 tb->scope = saved;
                 return sid;
             }
         case N_LOOP:
-            sid = backend_tir_tmod_new_stmt(m, TS_LOOP, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_LOOP, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
-            if (ar->nodes[n].b >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].b, 0));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].b >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             }
-            if (ar->nodes[n].d >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].d));
+            if (ar->nodes[n].d >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].d));
             }
             return sid;
         case N_FOREACH:
-{
+            ;
+            {
                 int item_type;
-                sid = backend_tir_tmod_new_stmt(m, TS_FOREACH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-                if (sid < 0) {
+                sid = ct_backend_tir_tmod_new_stmt(m, TS_FOREACH, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+                if (sid < 0)                 {
                     return (-1);
                 }
                 m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
-                m->stmts[(sid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-                m->stmts[(sid - 1)].text2 = runtime_text_ct_intern(ar->nodes[n].text2);
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
+                m->stmts[(sid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+                m->stmts[(sid - 1)].text2 = ct_runtime_text_ct_intern(ar->nodes[n].text2);
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
                 saved = tb->scope;
-                if (tb_push_scope(tb, SC_BLOCK) < 0) {
+                if (ct_tb_push_scope(tb, SC_BLOCK) < 0)                 {
                     return (-1);
                 }
-                item_type = backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
-                if (backend_tir_tmod_scope_add_var(m, tb->scope, "item", item_type, OA_NONE, 0, 0) < 0) {
+                item_type = ct_backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
+                if (ct_backend_tir_tmod_scope_add_var(m, tb->scope, "item", item_type, OA_NONE, 0, 0) < 0)                 {
                     return (-1);
                 }
-                if (((ar->nodes[n].aux != 2) && (backend_tir_tmod_scope_add_var(m, tb->scope, "i", backend_tir_tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0))) {
+                if (((ar->nodes[n].aux != 2) && (ct_backend_tir_tmod_scope_add_var(m, tb->scope, "i", ct_backend_tir_tmod_type(m, "int", 0), OA_NONE, 0, 0) < 0)))                 {
                     return (-1);
                 }
-                if (ar->nodes[n].d >= 0) {
-                    backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].d));
+                if (ar->nodes[n].d >= 0)                 {
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].d));
                 }
-                tb_pop_scope(tb);
+                ct_tb_pop_scope(tb);
                 tb->scope = saved;
                 return sid;
             }
         case N_SWITCH:
-            sid = backend_tir_tmod_new_stmt(m, TS_SWITCH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_SWITCH, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
-            if (ar->nodes[n].b >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].b >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_stmt(tb, ar->nodes[n].b));
             }
             return sid;
         case N_CASE:
-            sid = backend_tir_tmod_new_stmt(m, TS_CASE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_CASE, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
-            if (ar->nodes[n].b >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].b, 0));
+            if (ar->nodes[n].b >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].b, 0));
             }
-            if (ar->nodes[n].c >= 0) {
+            if (ar->nodes[n].c >= 0)             {
                 m->stmts[(sid - 1)].flags |= 1;
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].c, 0));
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].c, 0));
             }
-            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-                t = tb_stmt(tb, c);
-                if (t > 0) {
-                    backend_tir_tmod_stmt_add_kid(m, sid, t);
+            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)             {
+                t = ct_tb_stmt(tb, c);
+                if (t > 0)                 {
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, t);
                 }
             }
             return sid;
         case N_BREAK:
+            ;
         case N_CONT:
-            sid = backend_tir_tmod_new_stmt(m, ((k == N_BREAK) ? TS_BREAK : TS_CONT), tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, ((k == N_BREAK) ? TS_BREAK : TS_CONT), tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].aux = (ar->nodes[n].text2[0] ? 1 : 0);
             m->stmts[(sid - 1)].err_edge = (ar->nodes[n].text2[0] ? 1 : 0);
-            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next) {
-                t = tb_stmt(tb, c);
-                if (t > 0) {
-                    backend_tir_tmod_stmt_add_kid(m, sid, t);
+            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next)             {
+                t = ct_tb_stmt(tb, c);
+                if (t > 0)                 {
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, t);
                 }
             }
             return sid;
         case N_GOTO:
-            sid = backend_tir_tmod_new_stmt(m, TS_GOTO, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_GOTO, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].aux = 1;
-            m->stmts[(sid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
+            m->stmts[(sid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
             return sid;
         case N_LABEL:
-            sid = backend_tir_tmod_new_stmt(m, TS_LABEL, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_LABEL, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            m->stmts[(sid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text2);
-            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-                t = tb_stmt(tb, c);
-                if (t > 0) {
-                    backend_tir_tmod_stmt_add_kid(m, sid, t);
+            m->stmts[(sid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text2);
+            for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)             {
+                t = ct_tb_stmt(tb, c);
+                if (t > 0)                 {
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, t);
                 }
             }
             return sid;
         case N_MATCH:
-            sid = backend_tir_tmod_new_stmt(m, TS_MATCH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_MATCH, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
-            m->stmts[(sid - 1)].text = runtime_text_ct_intern(ar->nodes[n].text);
-            m->stmts[(sid - 1)].text2 = runtime_text_ct_intern((ar->nodes[n].text2 ? ar->nodes[n].text2 : ""));
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
-            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next) {
-                t = tb_stmt_match_arm(tb, c);
-                if (t > 0) {
-                    backend_tir_tmod_stmt_add_kid(m, sid, t);
+            m->stmts[(sid - 1)].text = ct_runtime_text_ct_intern(ar->nodes[n].text);
+            m->stmts[(sid - 1)].text2 = ct_runtime_text_ct_intern((ar->nodes[n].text2 ? ar->nodes[n].text2 : ""));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
+            for (c = ar->nodes[n].b; c >= 0; c = ar->nodes[c].next)             {
+                t = ct_tb_stmt_match_arm(tb, c);
+                if (t > 0)                 {
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, t);
                 }
             }
             return sid;
         case N_ARM:
-            return tb_stmt_match_arm(tb, n);
+            ;
+            return ct_tb_stmt_match_arm(tb, n);
         case N_DELETE:
-{
+            ;
+            {
                 int attr;
                 int dvid;
-                attr = tb_attr_delete(tb, n, (&dvid));
-                if (attr > 0) {
-                    if (((((dvid > 0) && (dvid <= m->nvars)) && (m->vars[(dvid - 1)].scope == tb->scope)) && (m->vars[(dvid - 1)].own_kind == OA_NONE))) {
+                attr = ct_tb_attr_delete(tb, n, (&dvid));
+                if (attr > 0)                 {
+                    if (((((dvid > 0) && (dvid <= m->nvars)) && (m->vars[(dvid - 1)].scope == tb->scope)) && (m->vars[(dvid - 1)].own_kind == OA_NONE)))                     {
                         int cid;
                         int init;
-                        init = ((ar->nodes[n].a >= 0) ? tb_expr(tb, ar->nodes[n].a, m->vars[(dvid - 1)].type) : 0);
-                        cid = backend_tir_tmod_scope_add_cleanup(m, tb->scope, attr, init, 0, tb->file, tb_line(tb, n), tb_col(tb, n));
-                        if (cid < 0) {
+                        init = ((ar->nodes[n].a >= 0) ? ct_tb_expr(tb, ar->nodes[n].a, m->vars[(dvid - 1)].type) : 0);
+                        cid = ct_backend_tir_tmod_scope_add_cleanup(m, tb->scope, attr, init, 0, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n));
+                        if (cid < 0)                         {
                             return (-1);
                         }
                         m->vars[(dvid - 1)].own_kind = ((attr == CL_HANDBACK) ? OA_HANDBACK_AT_EXIT : OA_DROP_AT_EXIT);
-                        if (((init > 0) && (m->exprs[(init - 1)].own == OA_NONE))) {
+                        if (((init > 0) && (m->exprs[(init - 1)].own == OA_NONE)))                         {
                             m->exprs[(init - 1)].own = m->vars[(dvid - 1)].own_kind;
                         }
-                        if (attr == CL_HANDBACK) {
+                        if (attr == CL_HANDBACK)                         {
                             int ds2;
                             ds2 = m->vars[(dvid - 1)].decl_stmt;
-                            if ((((ds2 > 0) && (ds2 <= m->nstmts)) && (m->stmts[(ds2 - 1)].nkids > 0))) {
+                            if ((((ds2 > 0) && (ds2 <= m->nstmts)) && (m->stmts[(ds2 - 1)].nkids > 0)))                             {
                                 int ik = m->stmts[(ds2 - 1)].kids[0];
-                                if (((ik > 0) && (ik <= m->nexprs))) {
+                                if (((ik > 0) && (ik <= m->nexprs)))                                 {
                                     m->exprs[(ik - 1)].own = OA_HANDBACK_AT_EXIT;
                                 }
                             }
@@ -2382,96 +2557,101 @@ static int tb_stmt(struct backend_tir_TBuilder * tb, int n) {
                     }
                     return 0;
                 }
-                sid = backend_tir_tmod_new_stmt(m, TS_DELETE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-                if (sid < 0) {
+                sid = ct_backend_tir_tmod_new_stmt(m, TS_DELETE, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+                if (sid < 0)                 {
                     return (-1);
                 }
                 m->stmts[(sid - 1)].aux = ar->nodes[n].aux;
-                if (ar->nodes[n].a >= 0) {
+                if (ar->nodes[n].a >= 0)                 {
                     int vt;
-                    vt = tb_type_of(tb, ar->nodes[n].a, 0);
-                    backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, vt));
+                    vt = ct_tb_type_of(tb, ar->nodes[n].a, 0);
+                    ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, vt));
                 }
                 return sid;
             }
         case N_SASSERT:
-            sid = backend_tir_tmod_new_stmt(m, TS_SASSERT, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_SASSERT, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
             return sid;
         case N_EMPTY:
-            return backend_tir_tmod_new_stmt(m, TS_EMPTY, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
+            ;
+            return ct_backend_tir_tmod_new_stmt(m, TS_EMPTY, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
         case N_INTO:
+            ;
         case N_MATSEQ:
-            sid = backend_tir_tmod_new_stmt(m, ((k == N_INTO) ? TS_INTO : TS_MATSEQ), tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, ((k == N_INTO) ? TS_INTO : TS_MATSEQ), tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
-            backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, n, 0));
+            ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, n, 0));
             return sid;
         default:
-            sid = backend_tir_tmod_new_stmt(m, TS_OTHER, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-            if (sid < 0) {
+            ;
+            sid = ct_backend_tir_tmod_new_stmt(m, TS_OTHER, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+            if (sid < 0)             {
                 return (-1);
             }
             kind = k;
             (void)(kind);
-            if (ar->nodes[n].a >= 0) {
-                backend_tir_tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
+            if (ar->nodes[n].a >= 0)             {
+                ct_backend_tir_tmod_stmt_add_kid(m, sid, ct_tb_expr(tb, ar->nodes[n].a, 0));
             }
             return sid;
     }
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2119 */
-static int tb_block(struct backend_tir_TBuilder * tb, int n, int kind) {
+static __attribute__((unused)) int ct_tb_block(struct backend_tir_TBuilder * tb, int n, int kind) {
     struct runtime_arena_Arena * ar;
     int sid;
     int c;
     int t;
     int saved;
     ar = tb->ctx.arena;
-    sid = backend_tir_tmod_new_stmt(tb->m, kind, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
-    if (sid < 0) {
+    sid = ct_backend_tir_tmod_new_stmt(tb->m, kind, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->scope);
+    if (sid < 0)     {
         return (-1);
     }
     saved = tb->scope;
-    if (tb_push_scope(tb, SC_BLOCK) < 0) {
+    if (ct_tb_push_scope(tb, SC_BLOCK) < 0)     {
         return (-1);
     }
     tb->m->stmts[(sid - 1)].scope = tb->scope;
-    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-        if (ar->nodes[c].kind == N_DEFER_RUN) {
+    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)     {
+        if (ar->nodes[c].kind == N_DEFER_RUN)         {
             int ck;
             int cbody;
-            if (ar->nodes[c].aux < 3) {
+            if (ar->nodes[c].aux < 3)             {
                 continue;
             }
             ck = ((ar->nodes[c].aux == 4) ? CL_ERRDEFER : CL_DEFER);
-            cbody = tb_stmt(tb, ar->nodes[c].a);
-            if (cbody < 0) {
+            cbody = ct_tb_stmt(tb, ar->nodes[c].a);
+            if (cbody < 0)             {
                 return (-1);
             }
-            if (backend_tir_tmod_scope_add_cleanup(tb->m, tb->scope, ck, cbody, ((ck == CL_ERRDEFER) ? 1 : 0), tb->file, ar->nodes[c].line, ar->nodes[c].num) < 0) {
+            if (ct_backend_tir_tmod_scope_add_cleanup(tb->m, tb->scope, ck, cbody, ((ck == CL_ERRDEFER) ? 1 : 0), tb->file, ar->nodes[c].line, ar->nodes[c].num) < 0)             {
                 return (-1);
             }
             continue;
         }
-        t = tb_stmt(tb, c);
-        if (t < 0) {
+        t = ct_tb_stmt(tb, c);
+        if (t < 0)         {
             return (-1);
         }
-        if (t > 0) {
-            backend_tir_tmod_stmt_add_kid(tb->m, sid, t);
+        if (t > 0)         {
+            ct_backend_tir_tmod_stmt_add_kid(tb->m, sid, t);
         }
     }
-    tb_pop_scope(tb);
+    ct_tb_pop_scope(tb);
     tb->scope = saved;
     return sid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2164 */
-static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * name, int recv_type, int impl_decl) {
+static __attribute__((unused)) int ct_tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * name, int recv_type, int impl_decl) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -2489,26 +2669,26 @@ static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * na
     ar = tb->ctx.arena;
     sym = tb->ctx.sym;
     m = tb->m;
-    decl = backend_tir_tmod_new_decl(m, TD_FUNC, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, TD_FUNC, name, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    fi = frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
-    tmpl = (((fi >= 0) && (frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)) ? 1 : 0);
-    if (backend_tir_tmod_spelling_free(ar->nodes[n].text)) {
+    fi = ct_frontend_sym_sym_fn_find(sym, ar->nodes[n].text2);
+    tmpl = (((fi >= 0) && (ct_frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)) ? 1 : 0);
+    if (ct_backend_tir_tmod_spelling_free(ar->nodes[n].text))     {
         tmpl = 1;
     }
-    if (((recv_type > 0) && backend_tir_tmod_spelling_free(backend_tir_tmod_cspell(m, recv_type)))) {
+    if (((recv_type > 0) && ct_backend_tir_tmod_spelling_free(ct_backend_tir_tmod_cspell(m, recv_type))))     {
         tmpl = 1;
     }
-    for (c = ar->nodes[n].a; c > 0; c = ar->nodes[c].next) {
-        if (backend_tir_tmod_spelling_free(ar->nodes[c].text)) {
+    for (c = ar->nodes[n].a; c > 0; c = ar->nodes[c].next)     {
+        if (ct_backend_tir_tmod_spelling_free(ar->nodes[c].text))         {
             tmpl = 1;
         }
     }
     saved_tmpl = tb->in_template;
     tb->in_template += tmpl;
-    ret = backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
+    ret = ct_backend_tir_tmod_type(m, ar->nodes[n].text, tb->in_template);
     m->decls[(decl - 1)].type = ret;
     (void)(impl_decl);
     saved_scope = tb->scope;
@@ -2516,43 +2696,43 @@ static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * na
     saved_ret = tb->ret_type;
     saved_self = tb->self_type;
     tb->scope = 0;
-    if (tb_push_scope(tb, SC_FUNC) < 0) {
+    if (ct_tb_push_scope(tb, SC_FUNC) < 0)     {
         return (-1);
     }
     fscope = tb->scope;
     m->decls[(decl - 1)].scope = fscope;
     tb->func_decl = decl;
     tb->ret_type = ret;
-    if (recv_type > 0) {
+    if (recv_type > 0)     {
         tb->self_type = recv_type;
-        if (backend_tir_tmod_scope_add_var(m, fscope, "self", recv_type, OA_NONE, 0, 1) < 0) {
+        if (ct_backend_tir_tmod_scope_add_var(m, fscope, "self", recv_type, OA_NONE, 0, 1) < 0)         {
             return (-1);
         }
     }
-    for (c = ar->nodes[n].a; c > 0; c = ar->nodes[c].next) {
+    for (c = ar->nodes[n].a; c > 0; c = ar->nodes[c].next)     {
         int pt;
-        pt = backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template);
-        if (backend_tir_tmod_decl_add_param(m, decl, pt) != 0) {
+        pt = ct_backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template);
+        if (ct_backend_tir_tmod_decl_add_param(m, decl, pt) != 0)         {
             return (-1);
         }
-        if (tb_declare(tb, c, 1, 0) < 0) {
+        if (ct_tb_declare(tb, c, 1, 0) < 0)         {
             return (-1);
         }
     }
-    m->decls[(decl - 1)].cname = (((fi >= 0) && frontend_sym_sym_fn_at(sym, fi)->cname[0]) ? runtime_text_ct_intern(frontend_sym_sym_fn_at(sym, fi)->cname) : runtime_text_ct_intern(name));
-    m->decls[(decl - 1)].is_template = (tmpl || ((fi >= 0) && (frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)));
+    m->decls[(decl - 1)].cname = (((fi >= 0) && ct_frontend_sym_sym_fn_at(sym, fi)->cname[0]) ? ct_runtime_text_ct_intern(ct_frontend_sym_sym_fn_at(sym, fi)->cname) : ct_runtime_text_ct_intern(name));
+    m->decls[(decl - 1)].is_template = (tmpl || ((fi >= 0) && (ct_frontend_sym_sym_fn_at(sym, fi)->ntparams > 0)));
     m->decls[(decl - 1)].is_static = (ar->nodes[n].aux ? 1 : 0);
     m->decls[(decl - 1)].is_inline = (ar->nodes[n].num ? 1 : 0);
     m->decls[(decl - 1)].is_vararg = (ar->nodes[n].c ? 1 : 0);
-    if (ar->nodes[n].b >= 0) {
+    if (ar->nodes[n].b >= 0)     {
         int body;
-        body = tb_stmt(tb, ar->nodes[n].b);
-        if (body < 0) {
+        body = ct_tb_stmt(tb, ar->nodes[n].b);
+        if (body < 0)         {
             return (-1);
         }
         m->decls[(decl - 1)].body = body;
     }
-    tb_pop_scope(tb);
+    ct_tb_pop_scope(tb);
     tb->scope = saved_scope;
     tb->func_decl = saved_func;
     tb->ret_type = saved_ret;
@@ -2561,7 +2741,7 @@ static int tb_func_decl(struct backend_tir_TBuilder * tb, int n, const char * na
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2234 */
-static int tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
+static __attribute__((unused)) int ct_tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -2577,40 +2757,40 @@ static int tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
     sym = tb->ctx.sym;
     m = tb->m;
     name = ar->nodes[n].text2;
-    decl = backend_tir_tmod_new_decl(m, kind, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, kind, name, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    si = frontend_sym_sym_adt_find_struct(sym, name);
-    tmpl = (((si >= 0) && frontend_sym_sym_adt_struct_at(sym, si)->is_template) ? 1 : 0);
-    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
-        if (((ar->nodes[c].kind == N_FIELD) && backend_tir_tmod_spelling_free(ar->nodes[c].text))) {
+    si = ct_frontend_sym_sym_adt_find_struct(sym, name);
+    tmpl = (((si >= 0) && ct_frontend_sym_sym_adt_struct_at(sym, si)->is_template) ? 1 : 0);
+    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)     {
+        if (((ar->nodes[c].kind == N_FIELD) && ct_backend_tir_tmod_spelling_free(ar->nodes[c].text)))         {
             tmpl = 1;
         }
     }
     tb->in_template += tmpl;
-    sp = runtime_text_ct_internf("struct %s", name);
-    tyid = backend_tir_tmod_type(m, sp, tb->in_template);
+    sp = ct_runtime_text_ct_internf("struct %s", name);
+    tyid = ct_backend_tir_tmod_type(m, sp, tb->in_template);
     m->decls[(decl - 1)].type = tyid;
-    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
+    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)     {
         int ft;
-        if (ar->nodes[c].kind != N_FIELD) {
+        if (ar->nodes[c].kind != N_FIELD)         {
             continue;
         }
-        ft = backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template);
-        if (backend_tir_tmod_decl_add_param(m, decl, ft) != 0) {
+        ft = ct_backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template);
+        if (ct_backend_tir_tmod_decl_add_param(m, decl, ft) != 0)         {
             return (-1);
         }
-        if (backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, ft, 0, ar->nodes[c].line) < 0) {
+        if (ct_backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, ft, 0, ar->nodes[c].line) < 0)         {
             return (-1);
         }
     }
-    if (si >= 0) {
-        for (u = 0; u < frontend_sym_sym_adt_struct_at(sym, si)->nuse; u++) {
+    if (si >= 0)     {
+        for (u = 0; u < ct_frontend_sym_sym_adt_struct_at(sym, si)->nuse; u++)         {
             int td;
-            td = tb_ensure_trait(tb, frontend_sym_sym_adt_struct_at(sym, si)->use[u]);
-            if (td > 0) {
-                backend_tir_tmod_decl_add_trait(m, decl, td);
+            td = ct_tb_ensure_trait(tb, ct_frontend_sym_sym_adt_struct_at(sym, si)->use[u]);
+            if (td > 0)             {
+                ct_backend_tir_tmod_decl_add_trait(m, decl, td);
             }
         }
     }
@@ -2618,7 +2798,7 @@ static int tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2277 */
-static int tb_enum(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_enum(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -2634,40 +2814,40 @@ static int tb_enum(struct backend_tir_TBuilder * tb, int n) {
     name = ar->nodes[n].text2;
     adt = ((ar->nodes[n].aux & 2) ? 1 : 0);
     kind = (adt ? TD_ADT : TD_ENUM);
-    decl = backend_tir_tmod_new_decl(m, kind, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, kind, name, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    if (adt) {
-        tyid = backend_tir_tmod_type(m, runtime_text_ct_internf("struct %s", name), 0);
+    if (adt)     {
+        tyid = ct_backend_tir_tmod_type(m, ct_runtime_text_ct_internf("struct %s", name), 0);
     }
-    else {
-        tyid = backend_tir_tmod_type(m, runtime_text_ct_internf("enum %s", name), 0);
+    else     {
+        tyid = ct_backend_tir_tmod_type(m, ct_runtime_text_ct_internf("enum %s", name), 0);
     }
     m->decls[(decl - 1)].type = tyid;
-    if (adt) {
+    if (adt)     {
         int adi;
         int nad;
         int v;
         struct frontend_sym_Adt * adts;
-        adts = frontend_sym_ct_adts((&nad));
-        adi = frontend_sym_ct_adt_find(name);
-        for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++) {
-            if (backend_tir_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, ar->nodes[n].line) < 0) {
+        adts = ct_frontend_sym_ct_adts((&nad));
+        adi = ct_frontend_sym_ct_adt_find(name);
+        for (v = 0; ((adts && (adi >= 0)) && (v < adts[adi].nvariants)); v++)         {
+            if (ct_backend_tir_tmod_new_member(m, decl, adts[adi].variants[v].name, tyid, v, ar->nodes[n].line) < 0)             {
                 return (-1);
             }
         }
     }
-    else {
+    else     {
         int it;
-        it = backend_tir_tmod_type(m, "int", 0);
-        for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
+        it = ct_backend_tir_tmod_type(m, "int", 0);
+        for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)         {
             int val;
             val = 0;
-            if (((ar->nodes[c].a >= 0) && (ar->nodes[ar->nodes[c].a].kind == N_NUM))) {
+            if (((ar->nodes[c].a >= 0) && (ar->nodes[ar->nodes[c].a].kind == N_NUM)))             {
                 val = (int)(ar->nodes[ar->nodes[c].a].num);
             }
-            if (backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, it, val, ar->nodes[c].line) < 0) {
+            if (ct_backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, it, val, ar->nodes[c].line) < 0)             {
                 return (-1);
             }
         }
@@ -2676,40 +2856,40 @@ static int tb_enum(struct backend_tir_TBuilder * tb, int n) {
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2322 */
-static int tb_typedef(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_typedef(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int decl;
     ar = tb->ctx.arena;
     m = tb->m;
-    decl = backend_tir_tmod_new_decl(m, TD_TYPEDEF, ar->nodes[n].text2, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, TD_TYPEDEF, ar->nodes[n].text2, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    m->decls[(decl - 1)].type = backend_tir_tmod_type(m, ar->nodes[n].text, 0);
+    m->decls[(decl - 1)].type = ct_backend_tir_tmod_type(m, ar->nodes[n].text, 0);
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2337 */
-static int tb_global(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_global(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct backend_tir_TModule * m;
     int decl;
     int tyid;
     ar = tb->ctx.arena;
     m = tb->m;
-    decl = backend_tir_tmod_new_decl(m, TD_GLOBAL, ar->nodes[n].text2, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, TD_GLOBAL, ar->nodes[n].text2, tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    tyid = backend_tir_tmod_type(m, ar->nodes[n].text, (tb->in_template || backend_tir_tmod_spelling_free(ar->nodes[n].text)));
+    tyid = ct_backend_tir_tmod_type(m, ar->nodes[n].text, (tb->in_template || ct_backend_tir_tmod_spelling_free(ar->nodes[n].text)));
     m->decls[(decl - 1)].type = tyid;
-    if (ar->nodes[n].a >= 0) {
-        tb_expr(tb, ar->nodes[n].a, tyid);
+    if (ar->nodes[n].a >= 0)     {
+        ct_tb_expr(tb, ar->nodes[n].a, tyid);
     }
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2356 */
-static int tb_trait(struct backend_tir_TBuilder * tb, int ti) {
+static __attribute__((unused)) int ct_tb_trait(struct backend_tir_TBuilder * tb, int ti) {
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
     struct frontend_sym_Trait * tr;
@@ -2718,38 +2898,38 @@ static int tb_trait(struct backend_tir_TBuilder * tb, int ti) {
     sym = tb->ctx.sym;
     m = tb->m;
     tr = (&sym->traits[ti]);
-    decl = backend_tir_tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, tr->line, 0, tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, tr->line, 0, tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    for (mi = 0; mi < tr->nm; mi++) {
+    for (mi = 0; mi < tr->nm; mi++)     {
         int mt;
-        mt = backend_tir_tmod_type(m, tr->m[mi].ret, 1);
-        if (backend_tir_tmod_decl_add_param(m, decl, mt) != 0) {
+        mt = ct_backend_tir_tmod_type(m, tr->m[mi].ret, 1);
+        if (ct_backend_tir_tmod_decl_add_param(m, decl, mt) != 0)         {
             return (-1);
         }
-        if (backend_tir_tmod_new_member(m, decl, tr->m[mi].name, mt, mi, tr->m[mi].line) < 0) {
+        if (ct_backend_tir_tmod_new_member(m, decl, tr->m[mi].name, mt, mi, tr->m[mi].line) < 0)         {
             return (-1);
         }
     }
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2382 */
-static int tb_ensure_trait(struct backend_tir_TBuilder * tb, const char * name) {
+static __attribute__((unused)) int ct_tb_ensure_trait(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
     int decl;
-    ti = frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
-    if (ti < 0) {
+    ti = ct_frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
+    if (ti < 0)     {
         return 0;
     }
-    decl = tb_find_decl(tb->m, TD_TRAIT, tb->ctx.sym->traits[ti].name);
-    if (decl > 0) {
+    decl = ct_tb_find_decl(tb->m, TD_TRAIT, tb->ctx.sym->traits[ti].name);
+    if (decl > 0)     {
         return decl;
     }
-    return tb_trait(tb, ti);
+    return ct_tb_trait(tb, ti);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2397 */
-static const char * tb_overload_suffix(struct backend_tir_TBuilder * tb, int impl_node, int m) {
+static __attribute__((unused)) const char * ct_tb_overload_suffix(struct backend_tir_TBuilder * tb, int impl_node, int m) {
     struct runtime_arena_Arena * ar;
     char * buf = 0;
     int cap = 0;
@@ -2759,42 +2939,42 @@ static const char * tb_overload_suffix(struct backend_tir_TBuilder * tb, int imp
     const char * out;
     (void)(tb);
     ar = tb->ctx.arena;
-    if (((((!ar) || (impl_node < 0)) || (m < 0)) || (m >= ar->nnode))) {
+    if (((((!ar) || (impl_node < 0)) || (m < 0)) || (m >= ar->nnode)))     {
         return "";
     }
-    n = frontend_parse_ct_overload_count(impl_node, ar->nodes[m].text2);
-    if (n <= 1) {
+    n = ct_frontend_parse_ct_overload_count(impl_node, ar->nodes[m].text2);
+    if (n <= 1)     {
         return "";
     }
-    pos = frontend_parse_ct_overload_pos(impl_node, m);
-    if (pos <= 0) {
+    pos = ct_frontend_parse_ct_overload_pos(impl_node, m);
+    if (pos <= 0)     {
         return "";
     }
-    if (tool_sh_ct_text_init((&buf), (&cap), 32) != 0) {
+    if (ct_tool_sh_ct_text_init((&buf), (&cap), 32) != 0)     {
         return (const char *)(0);
     }
-    for (p = ar->nodes[m].a; p > 0; p = ar->nodes[p].next) {
-        const char * ek = frontend_parse_ct_overload_key_text(ar->nodes[p].text);
-        if ((!ek)) {
+    for (p = ar->nodes[m].a; p > 0; p = ar->nodes[p].next)     {
+        const char * ek = ct_frontend_parse_ct_overload_key_text(ar->nodes[p].text);
+        if ((!ek))         {
             goto fail;
         }
-        if (tool_sh_ct_text_cat((&buf), (&cap), "$") != 0) {
+        if (ct_tool_sh_ct_text_cat((&buf), (&cap), "$") != 0)         {
             goto fail;
         }
-        if (tool_sh_ct_text_cat((&buf), (&cap), ek) != 0) {
+        if (ct_tool_sh_ct_text_cat((&buf), (&cap), ek) != 0)         {
             goto fail;
         }
     }
-    out = runtime_text_ct_intern(buf);
-    tool_sh_ct_text_free((&buf), (&cap));
+    out = ct_runtime_text_ct_intern(buf);
+    ct_tool_sh_ct_text_free((&buf), (&cap));
     return (out ? out : "");
     fail:
         ;
-        tool_sh_ct_text_free((&buf), (&cap));
+        ct_tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2426 */
-static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_impl(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
@@ -2814,75 +2994,75 @@ static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
     si = ar->nodes[n].aux;
     trait = ar->nodes[n].text2;
     recv = ar->nodes[n].text;
-    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < sym->nstructs))) {
-        recv = runtime_text_ct_internf("struct %s", frontend_sym_sym_adt_struct_at(sym, si)->name);
+    if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < sym->nstructs)))     {
+        recv = ct_runtime_text_ct_internf("struct %s", ct_frontend_sym_sym_adt_struct_at(sym, si)->name);
     }
-    if ((!recv)) {
+    if ((!recv))     {
         recv = "";
     }
-    decl = backend_tir_tmod_new_decl(m, TD_IMPL, runtime_text_ct_internf("impl %s for %s", (trait ? trait : ""), recv), tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
-    if (decl < 0) {
+    decl = ct_backend_tir_tmod_new_decl(m, TD_IMPL, ct_runtime_text_ct_internf("impl %s for %s", (trait ? trait : ""), recv), tb->file, ct_tb_line(tb, n), ct_tb_col(tb, n), tb->unit);
+    if (decl < 0)     {
         return (-1);
     }
-    tyid = backend_tir_tmod_type(m, recv, tb->in_template);
+    tyid = ct_backend_tir_tmod_type(m, recv, tb->in_template);
     m->decls[(decl - 1)].type = tyid;
-    if ((trait && trait[0])) {
-        td = tb_ensure_trait(tb, trait);
-        if (td > 0) {
-            backend_tir_tmod_decl_add_trait(m, decl, td);
+    if ((trait && trait[0]))     {
+        td = ct_tb_ensure_trait(tb, trait);
+        if (td > 0)         {
+            ct_backend_tir_tmod_decl_add_trait(m, decl, td);
         }
     }
     saved_self = tb->self_type;
     impl_tmpl = 0;
-    if (si < 0) {
+    if (si < 0)     {
         impl_tmpl = 1;
     }
-    if (backend_tir_tmod_spelling_free(recv)) {
+    if (ct_backend_tir_tmod_spelling_free(recv))     {
         impl_tmpl = 1;
     }
     tb->in_template += impl_tmpl;
-    tb->self_type = backend_tir_tmod_type(m, runtime_text_ct_internf("%s *", recv), tb->in_template);
-    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
+    tb->self_type = ct_backend_tir_tmod_type(m, ct_runtime_text_ct_internf("%s *", recv), tb->in_template);
+    for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next)     {
         int mdecl;
         const char * base;
         base = recv;
-        if (strncmp(base, "struct ", 7) == 0) {
+        if (strncmp(base, "struct ", 7) == 0)         {
             base += 7;
         }
-        key = runtime_text_ct_internf("%s.%s", base, ar->nodes[c].text2);
-        if ((!key)) {
+        key = ct_runtime_text_ct_internf("%s.%s", base, ar->nodes[c].text2);
+        if ((!key))         {
             return (-1);
         }
-        mdecl = tb_func_decl(tb, c, key, tb->self_type, decl);
-        if (mdecl < 0) {
+        mdecl = ct_tb_func_decl(tb, c, key, tb->self_type, decl);
+        if (mdecl < 0)         {
             return (-1);
         }
-        if (impl_tmpl) {
+        if (impl_tmpl)         {
             m->decls[(mdecl - 1)].is_template = 1;
         }
-        if (((si >= 0) && (si < sym->nstructs))) {
-            const char * msuf = ((trait && trait[0]) ? "" : tb_overload_suffix(tb, n, c));
+        if (((si >= 0) && (si < sym->nstructs)))         {
+            const char * msuf = ((trait && trait[0]) ? "" : ct_tb_overload_suffix(tb, n, c));
             const char * mname2 = (ar->nodes[c].text2 ? ar->nodes[c].text2 : "");
-            if ((trait && trait[0])) {
-                int ti_l = frontend_sym_sym_adt_find_trait(sym, trait);
-                if (ti_l >= 0) {
-                    const char * sl = frontend_parse_ct_trait_impl_slot_text(ti_l, ar, c);
-                    if ((!sl)) {
+            if ((trait && trait[0]))             {
+                int ti_l = ct_frontend_sym_sym_adt_find_trait(sym, trait);
+                if (ti_l >= 0)                 {
+                    const char * sl = ct_frontend_parse_ct_trait_impl_slot_text(ti_l, ar, c);
+                    if ((!sl))                     {
                         return (-1);
                     }
                     mname2 = sl;
                 }
             }
             m->decls[(mdecl - 1)].is_method = 1;
-            m->decls[(mdecl - 1)].cname = runtime_text_ct_internf("%s_%s%s%s%s", frontend_sym_sym_adt_struct_at(sym, si)->name, ((trait && trait[0]) ? trait : ""), ((trait && trait[0]) ? "_" : ""), mname2, (msuf ? msuf : ""));
-            if ((!m->decls[(mdecl - 1)].cname)) {
+            m->decls[(mdecl - 1)].cname = ct_runtime_text_ct_internf("%s_%s%s%s%s", ct_frontend_sym_sym_adt_struct_at(sym, si)->name, ((trait && trait[0]) ? trait : ""), ((trait && trait[0]) ? "_" : ""), mname2, (msuf ? msuf : ""));
+            if ((!m->decls[(mdecl - 1)].cname))             {
                 return (-1);
             }
         }
-        if (backend_tir_tmod_decl_add_param(m, decl, mdecl) != 0) {
+        if (ct_backend_tir_tmod_decl_add_param(m, decl, mdecl) != 0)         {
             return (-1);
         }
-        if (backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template), mdecl, ar->nodes[c].line) < 0) {
+        if (ct_backend_tir_tmod_new_member(m, decl, ar->nodes[c].text2, ct_backend_tir_tmod_type(m, ar->nodes[c].text, tb->in_template), mdecl, ar->nodes[c].line) < 0)         {
             return (-1);
         }
     }
@@ -2891,85 +3071,93 @@ static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
     return decl;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2512 */
-static int tb_top_decl(struct backend_tir_TBuilder * tb, int n) {
+static __attribute__((unused)) int ct_tb_top_decl(struct backend_tir_TBuilder * tb, int n) {
     struct runtime_arena_Arena * ar;
     ar = tb->ctx.arena;
-    switch (ar->nodes[n].kind) {
+    switch (ar->nodes[n].kind)     {
         case N_FUNC:
-            return tb_func_decl(tb, n, ar->nodes[n].text2, 0, 0);
+            ;
+            return ct_tb_func_decl(tb, n, ar->nodes[n].text2, 0, 0);
         case N_GLOBAL:
-            return tb_global(tb, n);
+            ;
+            return ct_tb_global(tb, n);
         case N_STRUCT:
-            return tb_struct(tb, n, TD_STRUCT);
+            ;
+            return ct_tb_struct(tb, n, TD_STRUCT);
         case N_UNION:
-            return tb_struct(tb, n, TD_UNION);
+            ;
+            return ct_tb_struct(tb, n, TD_UNION);
         case N_ENUM:
-            return tb_enum(tb, n);
+            ;
+            return ct_tb_enum(tb, n);
         case N_TYPEDEF:
-            return tb_typedef(tb, n);
+            ;
+            return ct_tb_typedef(tb, n);
         case N_IMPL:
-            return tb_impl(tb, n);
+            ;
+            return ct_tb_impl(tb, n);
         default:
+            ;
             return 0;
     }
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2540 */
-static int tb_find_inst(struct backend_tir_TModule * m, int tmpl, int * args, int nargs) {
+static __attribute__((unused)) int ct_tb_find_inst(struct backend_tir_TModule * m, int tmpl, int * args, int nargs) {
     int i;
     int j;
-    for (i = 0; i < m->ninsts; i++) {
-        if (m->insts[i].tmpl != tmpl) {
+    for (i = 0; i < m->ninsts; i++)     {
+        if (m->insts[i].tmpl != tmpl)         {
             continue;
         }
-        if (m->insts[i].nargs != nargs) {
+        if (m->insts[i].nargs != nargs)         {
             continue;
         }
-        for (j = 0; j < nargs; j++) {
-            if (m->insts[i].args[j] != args[j]) {
+        for (j = 0; j < nargs; j++)         {
+            if (m->insts[i].args[j] != args[j])             {
                 break;
             }
         }
-        if (j == nargs) {
+        if (j == nargs)         {
             return m->insts[i].id;
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2554 */
-static int tb_add_inst(struct backend_tir_TBuilder * tb, int tmpl, int * args, int nargs) {
+static __attribute__((unused)) int ct_tb_add_inst(struct backend_tir_TBuilder * tb, int tmpl, int * args, int nargs) {
     struct backend_tir_TModule * m;
     int iid;
     int from;
     int to;
     int i;
     m = tb->m;
-    if (tmpl <= 0) {
+    if (tmpl <= 0)     {
         return 0;
     }
-    if (tb_find_inst(m, tmpl, args, nargs) > 0) {
+    if (ct_tb_find_inst(m, tmpl, args, nargs) > 0)     {
         return 0;
     }
-    iid = backend_tir_tmod_new_inst(m, tmpl, tb->unit);
-    if (iid < 0) {
+    iid = ct_backend_tir_tmod_new_inst(m, tmpl, tb->unit);
+    if (iid < 0)     {
         return (-1);
     }
-    for (i = 0; i < nargs; i++) {
-        if (backend_tir_tmod_inst_add_arg(m, iid, args[i]) != 0) {
+    for (i = 0; i < nargs; i++)     {
+        if (ct_backend_tir_tmod_inst_add_arg(m, iid, args[i]) != 0)         {
             return (-1);
         }
     }
-    from = backend_tir_tmod_graph_node(m, GN_INST, iid);
-    to = backend_tir_tmod_graph_node(m, GN_TMPL, tmpl);
-    if (((from < 0) || (to < 0))) {
+    from = ct_backend_tir_tmod_graph_node(m, GN_INST, iid);
+    to = ct_backend_tir_tmod_graph_node(m, GN_TMPL, tmpl);
+    if (((from < 0) || (to < 0)))     {
         return (-1);
     }
-    if (backend_tir_tmod_graph_edge(m, from, to, TE_INSTANTIATE, "", 0) != 0) {
+    if (ct_backend_tir_tmod_graph_edge(m, from, to, TE_INSTANTIATE, "", 0) != 0)     {
         return (-1);
     }
     return iid;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2573 */
-static int tb_instances(struct backend_tir_TBuilder * tb) {
+static __attribute__((unused)) int ct_tb_instances(struct backend_tir_TBuilder * tb) {
     struct frontend_sym_Symbols * sym;
     struct backend_tir_TModule * m;
     struct frontend_sym_StructInst * sins;
@@ -2981,48 +3169,48 @@ static int tb_instances(struct backend_tir_TBuilder * tb) {
     int args[16];
     sym = tb->ctx.sym;
     m = tb->m;
-    for (i = 0; i < sym->nginsts; i++) {
+    for (i = 0; i < sym->nginsts; i++)     {
         struct frontend_sym_GenericInst * g;
         g = (&sym->ginsts[i]);
-        if (((g->func < 0) || (g->func >= sym->nfunc))) {
+        if (((g->func < 0) || (g->func >= sym->nfunc)))         {
             continue;
         }
-        tmpl = tb_find_decl(m, TD_FUNC, frontend_sym_sym_fn_at(sym, g->func)->name);
-        if (tmpl <= 0) {
-            tmpl = tb_find_decl(m, TD_FUNC, frontend_sym_sym_fn_at(sym, g->func)->cname);
+        tmpl = ct_tb_find_decl(m, TD_FUNC, ct_frontend_sym_sym_fn_at(sym, g->func)->name);
+        if (tmpl <= 0)         {
+            tmpl = ct_tb_find_decl(m, TD_FUNC, ct_frontend_sym_sym_fn_at(sym, g->func)->cname);
         }
-        if (tmpl <= 0) {
+        if (tmpl <= 0)         {
             continue;
         }
-        args[0] = backend_tir_tmod_type(m, g->targ, 1);
-        if (args[0] <= 0) {
+        args[0] = ct_backend_tir_tmod_type(m, g->targ, 1);
+        if (args[0] <= 0)         {
             continue;
         }
-        if (tb_add_inst(tb, tmpl, args, 1) < 0) {
+        if (ct_tb_add_inst(tb, tmpl, args, 1) < 0)         {
             return (-1);
         }
     }
-    sins = frontend_sym_ct_insts((&nins));
-    for (i = 0; i < nins; i++) {
-        tmpl = tb_find_decl(m, TD_STRUCT, sins[i].tmpl);
-        if (tmpl <= 0) {
+    sins = ct_frontend_sym_ct_insts((&nins));
+    for (i = 0; i < nins; i++)     {
+        tmpl = ct_tb_find_decl(m, TD_STRUCT, sins[i].tmpl);
+        if (tmpl <= 0)         {
             continue;
         }
         n = sins[i].nargs;
-        if (n > 16) {
+        if (n > 16)         {
             n = 16;
         }
-        for (j = 0; j < n; j++) {
-            args[j] = backend_tir_tmod_type(m, sins[i].carg[j], 1);
+        for (j = 0; j < n; j++)         {
+            args[j] = ct_backend_tir_tmod_type(m, sins[i].carg[j], 1);
         }
-        if (tb_add_inst(tb, tmpl, args, n) < 0) {
+        if (ct_tb_add_inst(tb, tmpl, args, n) < 0)         {
             return (-1);
         }
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2608 */
-static int tb_fault(struct backend_tir_TBuilder * tb) {
+static __attribute__((unused)) int ct_tb_fault(struct backend_tir_TBuilder * tb) {
     struct backend_tir_TModule * m;
     const char * f;
     int eid;
@@ -3030,45 +3218,45 @@ static int tb_fault(struct backend_tir_TBuilder * tb) {
     int rhs;
     m = tb->m;
     f = getenv("CT_TIR_FAULT");
-    if (((!f) || (!f[0]))) {
+    if (((!f) || (!f[0])))     {
         return 0;
     }
-    if (strcmp(f, "ir-v1-missing-type") == 0) {
-        eid = backend_tir_tmod_new_expr(m, TK_LITERAL, tb->file, 0, 0);
-        if (eid < 0) {
+    if (strcmp(f, "ir-v1-missing-type") == 0)     {
+        eid = ct_backend_tir_tmod_new_expr(m, TK_LITERAL, tb->file, 0, 0);
+        if (eid < 0)         {
             return (-1);
         }
         return 0;
     }
-    if (strcmp(f, "ir-v2-rvalue-assign") == 0) {
-        lhs = backend_tir_tmod_new_expr(m, TK_NAME_LOCAL, tb->file, 0, 0);
-        rhs = backend_tir_tmod_new_expr(m, TK_LITERAL, tb->file, 0, 0);
-        eid = backend_tir_tmod_new_expr(m, TK_ASSIGN, tb->file, 0, 0);
-        if ((((lhs < 0) || (rhs < 0)) || (eid < 0))) {
+    if (strcmp(f, "ir-v2-rvalue-assign") == 0)     {
+        lhs = ct_backend_tir_tmod_new_expr(m, TK_NAME_LOCAL, tb->file, 0, 0);
+        rhs = ct_backend_tir_tmod_new_expr(m, TK_LITERAL, tb->file, 0, 0);
+        eid = ct_backend_tir_tmod_new_expr(m, TK_ASSIGN, tb->file, 0, 0);
+        if ((((lhs < 0) || (rhs < 0)) || (eid < 0)))         {
             return (-1);
         }
         m->exprs[(lhs - 1)].vclass = VC_RVALUE;
-        m->exprs[(lhs - 1)].type = backend_tir_tmod_type_void(m);
-        m->exprs[(rhs - 1)].type = backend_tir_tmod_type_void(m);
-        m->exprs[(eid - 1)].type = backend_tir_tmod_type_void(m);
-        if (backend_tir_tmod_expr_add_kid(m, eid, lhs) != 0) {
+        m->exprs[(lhs - 1)].type = ct_backend_tir_tmod_type_void(m);
+        m->exprs[(rhs - 1)].type = ct_backend_tir_tmod_type_void(m);
+        m->exprs[(eid - 1)].type = ct_backend_tir_tmod_type_void(m);
+        if (ct_backend_tir_tmod_expr_add_kid(m, eid, lhs) != 0)         {
             return (-1);
         }
-        if (backend_tir_tmod_expr_add_kid(m, eid, rhs) != 0) {
+        if (ct_backend_tir_tmod_expr_add_kid(m, eid, rhs) != 0)         {
             return (-1);
         }
         return 0;
     }
-    if (strcmp(f, "ir-v3-unresolved-call") == 0) {
-        eid = backend_tir_tmod_new_expr(m, TK_CALL, tb->file, 0, 0);
-        if (eid < 0) {
+    if (strcmp(f, "ir-v3-unresolved-call") == 0)     {
+        eid = ct_backend_tir_tmod_new_expr(m, TK_CALL, tb->file, 0, 0);
+        if (eid < 0)         {
             return (-1);
         }
-        m->exprs[(eid - 1)].type = backend_tir_tmod_type_void(m);
+        m->exprs[(eid - 1)].type = ct_backend_tir_tmod_type_void(m);
         return 0;
     }
-    if (((strcmp(f, "ir-v4-open-instance") == 0) || (strcmp(f, "ir-v4-instance-cycle") == 0))) {
-        if (backend_tir_tmod_new_inst(m, 0, tb->unit) < 0) {
+    if (((strcmp(f, "ir-v4-open-instance") == 0) || (strcmp(f, "ir-v4-instance-cycle") == 0)))     {
+        if (ct_backend_tir_tmod_new_inst(m, 0, tb->unit) < 0)         {
             return (-1);
         }
         return 0;
@@ -3077,35 +3265,35 @@ static int tb_fault(struct backend_tir_TBuilder * tb) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2660 */
-static int tb_record_structs(struct backend_tir_TBuilder * tb) {
+static __attribute__((unused)) int ct_tb_record_structs(struct backend_tir_TBuilder * tb) {
     struct frontend_sym_Symbols * sym;
     struct frontend_sym_StructDef * sd;
     int i;
     int j;
     int srow;
     sym = tb->ctx.sym;
-    for (i = 0; i < sym->nstructs; i++) {
-        sd = frontend_sym_sym_adt_struct_at(sym, i);
-        if (((!sd->name) || (!sd->name[0]))) {
+    for (i = 0; i < sym->nstructs; i++)     {
+        sd = ct_frontend_sym_sym_adt_struct_at(sym, i);
+        if (((!sd->name) || (!sd->name[0])))         {
             continue;
         }
-        if (backend_tir_tmod_find_struct(tb->m, sd->name) > 0) {
+        if (ct_backend_tir_tmod_find_struct(tb->m, sd->name) > 0)         {
             continue;
         }
-        srow = backend_tir_tmod_new_struct(tb->m, sd->name, sd->is_inst);
-        if (srow <= 0) {
+        srow = ct_backend_tir_tmod_new_struct(tb->m, sd->name, sd->is_inst);
+        if (srow <= 0)         {
             return (-1);
         }
         tb->m->structs[(srow - 1)].uses_drop = sd->uses_drop;
         tb->m->structs[(srow - 1)].uses_handback = sd->uses_handback;
         tb->m->structs[(srow - 1)].has_drop_impl = sd->has_drop_impl;
-        for (j = 0; ((j < sd->nuse) && (j < 64)); j++) {
-            if (backend_tir_tmod_struct_add_use(tb->m, srow, sd->use[j]) != 0) {
+        for (j = 0; ((j < sd->nuse) && (j < 64)); j++)         {
+            if (ct_backend_tir_tmod_struct_add_use(tb->m, srow, sd->use[j]) != 0)             {
                 return (-1);
             }
         }
-        for (j = 0; j < sd->nfields; j++) {
-            if (backend_tir_tmod_struct_add_field(tb->m, srow, frontend_sym_StructDef_field_at(sd, j)->name, frontend_sym_StructDef_field_at(sd, j)->type, frontend_sym_StructDef_field_at(sd, j)->dims) != 0) {
+        for (j = 0; j < sd->nfields; j++)         {
+            if (ct_backend_tir_tmod_struct_add_field(tb->m, srow, ct_frontend_sym_StructDef_field_at(sd, j)->name, ct_frontend_sym_StructDef_field_at(sd, j)->type, ct_frontend_sym_StructDef_field_at(sd, j)->dims) != 0)             {
                 return (-1);
             }
         }
@@ -3113,31 +3301,31 @@ static int tb_record_structs(struct backend_tir_TBuilder * tb) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2688 */
-static int tb_record_adts(struct backend_tir_TBuilder * tb) {
+static __attribute__((unused)) int ct_tb_record_adts(struct backend_tir_TBuilder * tb) {
     struct frontend_sym_Adt * adts;
     int n;
     int i;
     int j;
     int arow;
     int vrow;
-    adts = frontend_sym_ct_adts((&n));
-    for (i = 0; (adts && (i < n)); i++) {
-        if (((!adts[i].name) || (!adts[i].name[0]))) {
+    adts = ct_frontend_sym_ct_adts((&n));
+    for (i = 0; (adts && (i < n)); i++)     {
+        if (((!adts[i].name) || (!adts[i].name[0])))         {
             continue;
         }
-        if (backend_tir_tmod_find_adt(tb->m, adts[i].name) > 0) {
+        if (ct_backend_tir_tmod_find_adt(tb->m, adts[i].name) > 0)         {
             continue;
         }
-        arow = backend_tir_tmod_new_adt(tb->m, adts[i].name, adts[i].full);
-        if (arow <= 0) {
+        arow = ct_backend_tir_tmod_new_adt(tb->m, adts[i].name, adts[i].full);
+        if (arow <= 0)         {
             return (-1);
         }
-        for (j = 0; j < adts[i].nvariants; j++) {
-            if (backend_tir_tmod_adt_add_variant(tb->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0) {
+        for (j = 0; j < adts[i].nvariants; j++)         {
+            if (ct_backend_tir_tmod_adt_add_variant(tb->m, arow, adts[i].variants[j].name, adts[i].variants[j].cname) != 0)             {
                 return (-1);
             }
-            for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++) {
-                if (backend_tir_tmod_adt_add_field(tb->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0) {
+            for (vrow = 0; vrow < adts[i].variants[j].nfields; vrow++)             {
+                if (ct_backend_tir_tmod_adt_add_field(tb->m, arow, j, adts[i].variants[j].fields[vrow].name, adts[i].variants[j].fields[vrow].type) != 0)                 {
                     return (-1);
                 }
             }
@@ -3146,7 +3334,7 @@ static int tb_record_adts(struct backend_tir_TBuilder * tb) {
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2713 */
-static int tb_build(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, int mod_unit, int ndep, const char * dep) {
+static __attribute__((unused)) int ct_tb_build(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map, int mod_unit, int ndep, const char * dep) {
     struct backend_tir_TBuilder * tb;
     struct backend_tir_TModule * m;
     struct backend_tir_ct_tmark mark;
@@ -3161,126 +3349,126 @@ static int tb_build(int prog, const char * path, const char * base, const char *
     int to;
     int decl;
     t0 = clock();
-    m = backend_tir_tmod_get();
+    m = ct_backend_tir_tmod_get();
     tb = (&backend_tir_g_tb);
     memset(tb, 0, sizeof(struct backend_tir_TBuilder));
-    tb->ctx.arena = runtime_arena_arena_get();
-    tb->ctx.sym = frontend_sym_symbols_get();
-    tb->ctx.ty = frontend_type_type_get();
+    tb->ctx.arena = ct_runtime_arena_arena_get();
+    tb->ctx.sym = ct_frontend_sym_symbols_get();
+    tb->ctx.ty = ct_frontend_type_type_get();
     tb->m = m;
     tb->mod_unit = mod_unit;
-    tb->file = backend_tir_tmod_file(m, path);
-    if (tb->file < 0) {
+    tb->file = ct_backend_tir_tmod_file(m, path);
+    if (tb->file < 0)     {
         return 1;
     }
     kind = (is_map ? TU_MAP : (is_hdr ? TU_HDR : TU_CT));
-    u = backend_tir_tmod_new_unit(m, (base ? base : ""), (ns ? ns : ""), kind, prog);
-    if (u < 0) {
+    u = ct_backend_tir_tmod_new_unit(m, (base ? base : ""), (ns ? ns : ""), kind, prog);
+    if (u < 0)     {
         return 1;
     }
     tb->unit = u;
-    if (backend_tir_tmod_add_root(m, TR_ENTRY, u, base) != 0) {
+    if (ct_backend_tir_tmod_add_root(m, TR_ENTRY, u, base) != 0)     {
         return 1;
     }
-    from = backend_tir_tmod_graph_node(m, GN_UNIT, u);
-    for (i = 0; (dep && (i < ndep)); i++) {
+    from = ct_backend_tir_tmod_graph_node(m, GN_UNIT, u);
+    for (i = 0; (dep && (i < ndep)); i++)     {
         const char * dn;
         int du;
         dn = (dep + ((size_t)(i) * MAX_TEXT));
-        du = tb_find_unit(m, dn);
-        if (backend_tir_tmod_unit_add_import(m, u, dn) != 0) {
+        du = ct_tb_find_unit(m, dn);
+        if (ct_backend_tir_tmod_unit_add_import(m, u, dn) != 0)         {
             return 1;
         }
-        if (backend_tir_tmod_add_root(m, TR_IMPORT, du, dn) != 0) {
+        if (ct_backend_tir_tmod_add_root(m, TR_IMPORT, du, dn) != 0)         {
             return 1;
         }
     }
-    backend_tir_tmod_mark(m, (&mark));
+    ct_backend_tir_tmod_mark(m, (&mark));
     ar = tb->ctx.arena;
-    for (n = ar->nodes[prog].a; n >= 0; n = ar->nodes[n].next) {
-        decl = tb_top_decl(tb, n);
-        if (decl < 0) {
+    for (n = ar->nodes[prog].a; n >= 0; n = ar->nodes[n].next)     {
+        decl = ct_tb_top_decl(tb, n);
+        if (decl < 0)         {
             return 1;
         }
-        if (decl <= 0) {
+        if (decl <= 0)         {
             continue;
         }
-        if (backend_tir_tmod_unit_add_decl(m, u, decl) != 0) {
+        if (ct_backend_tir_tmod_unit_add_decl(m, u, decl) != 0)         {
             return 1;
         }
-        if (from < 0) {
+        if (from < 0)         {
             continue;
         }
-        to = backend_tir_tmod_graph_node(m, GN_DECL, decl);
-        if (((to >= 0) && (backend_tir_tmod_graph_edge(m, from, to, TE_CONTAINS, "", 0) != 0))) {
+        to = ct_backend_tir_tmod_graph_node(m, GN_DECL, decl);
+        if (((to >= 0) && (ct_backend_tir_tmod_graph_edge(m, from, to, TE_CONTAINS, "", 0) != 0)))         {
             return 1;
         }
     }
-    if (tb_instances(tb) != 0) {
+    if (ct_tb_instances(tb) != 0)     {
         return 1;
     }
-    if (tb_record_structs(tb) != 0) {
+    if (ct_tb_record_structs(tb) != 0)     {
         return 1;
     }
-    if (tb_record_adts(tb) != 0) {
+    if (ct_tb_record_adts(tb) != 0)     {
         return 1;
     }
-    if (tb->failed) {
+    if (tb->failed)     {
         fprintf(stderr, "tir: a TIR pool refused a row (capacity or OOM)\n");
         return 1;
     }
-    if (tb_fault(tb) != 0) {
+    if (ct_tb_fault(tb) != 0)     {
         return 1;
     }
-    if (backend_verify_ct_verifier_run(m, u, (&mark)) != 0) {
+    if (ct_backend_verify_ct_verifier_run(m, u, (&mark)) != 0)     {
         return 1;
     }
     t1 = clock();
-    backend_tir_tmod_report(m, base, (((double)((t1 - t0)) * 1000.0) / (double)(CLOCKS_PER_SEC)));
+    ct_backend_tir_tmod_report(m, base, (((double)((t1 - t0)) * 1000.0) / (double)(CLOCKS_PER_SEC)));
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2777 */
-int backend_tir_ct_tir_shadow_on(void) {
+int ct_backend_tir_ct_tir_shadow_on(void) {
     const char * e;
     e = getenv("CT_TIR");
-    if ((((e && e[0]) && (strcmp(e, "0") != 0)) && (strcmp(e, "off") != 0))) {
+    if ((((e && e[0]) && (strcmp(e, "0") != 0)) && (strcmp(e, "off") != 0)))     {
         return 1;
     }
     e = getenv("CT_TIR_FAULT");
-    if ((e && e[0])) {
+    if ((e && e[0]))     {
         return 1;
     }
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2789 */
-int backend_tir_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
-    return tb_build(prog, path, base, ns, is_hdr, is_map, (-1), 0, (const char *)(0));
+int ct_backend_tir_ct_tir_build_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
+    return ct_tb_build(prog, path, base, ns, is_hdr, is_map, (-1), 0, (const char *)(0));
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2796 */
-int backend_tir_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
-    if ((!backend_tir_ct_tir_shadow_on())) {
+int ct_backend_tir_ct_tir_shadow_program(int prog, const char * path, const char * base, const char * ns, int is_hdr, int is_map) {
+    if ((!ct_backend_tir_ct_tir_shadow_on()))     {
         return 0;
     }
-    return backend_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
+    return ct_backend_tir_ct_tir_build_program(prog, path, base, ns, is_hdr, is_map);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2807 */
-int backend_tir_ct_tir_build_unit(void * up, int mod_unit) {
+int ct_backend_tir_ct_tir_build_unit(void * up, int mod_unit) {
     struct frontend_module_Unit * u;
     u = (struct frontend_module_Unit *)(up);
-    if ((!u)) {
+    if ((!u))     {
         return 0;
     }
-    return tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep);
+    return ct_tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep);
 }
 /* selfhost/ct-ast/backend/tir/TBuilder.h.ct:2817 */
-int backend_tir_ct_tir_shadow_unit(void * up, int mod_unit) {
+int ct_backend_tir_ct_tir_shadow_unit(void * up, int mod_unit) {
     struct frontend_module_Unit * u;
-    if ((!backend_tir_ct_tir_shadow_on())) {
+    if ((!ct_backend_tir_ct_tir_shadow_on()))     {
         return 0;
     }
     u = (struct frontend_module_Unit *)(up);
-    if ((!u)) {
+    if ((!u))     {
         return 0;
     }
-    return tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep);
+    return ct_tb_build(u->prog, u->path, u->base, u->ns, u->is_hdr, u->is_map, mod_unit, u->ndep, u->dep);
 }

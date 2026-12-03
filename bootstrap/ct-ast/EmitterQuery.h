@@ -230,16 +230,16 @@ struct tool_driver_Driver;
 struct backend_emit_EmitterQuery {
     int unused;
 };
-int backend_emit_sb_life_needs_handle_guard(const char *);
-int backend_emit_impl_writes(struct runtime_arena_Arena *, int, const char *);
-int backend_emit_impl_exists_anywhere(struct runtime_arena_Arena *, int, const char *);
-const char * backend_emit_default_missing_field_text(struct runtime_arena_Arena *, int, struct frontend_sym_Symbols *, int);
-int backend_emit_map_param_index(struct frontend_module_MapBind *, const char *);
-void backend_emit_trait_qual_name(struct frontend_sym_Symbols *, int, char *, int);
-int backend_emit_inst_is_builtin_Box(const char *);
-int backend_emit_emit_impl_score(struct frontend_sym_StructImpl *, int);
-int backend_emit_type_needs_layout(const char *, const char *);
-int backend_emit_type_inst_index(const char *);
-int backend_emit_materializable_ctype(const char *);
+int ct_backend_emit_sb_life_needs_handle_guard(const char *);
+int ct_backend_emit_impl_writes(struct runtime_arena_Arena *, int, const char *);
+int ct_backend_emit_impl_exists_anywhere(struct runtime_arena_Arena *, int, const char *);
+const char * ct_backend_emit_default_missing_field_text(struct runtime_arena_Arena *, int, struct frontend_sym_Symbols *, int);
+int ct_backend_emit_map_param_index(struct frontend_module_MapBind *, const char *);
+void ct_backend_emit_trait_qual_name(struct frontend_sym_Symbols *, int, char *, int);
+int ct_backend_emit_inst_is_builtin_Box(const char *);
+int ct_backend_emit_emit_impl_score(struct frontend_sym_StructImpl *, int);
+int ct_backend_emit_type_needs_layout(const char *, const char *);
+int ct_backend_emit_type_inst_index(const char *);
+int ct_backend_emit_materializable_ctype(const char *);
 
 #endif

@@ -3,7 +3,7 @@
 # (E48-1 / E48-2 / E48-5 / E48-6).
 #
 # E48-1: an automatic glue body passes a pointer field's child object, once:
-#        `if (_self->leaf) Leaf_Drop_drop(_self->leaf);`.
+#        `if (_self->leaf) ct_Leaf_Drop_drop(_self->leaf);`.
 # E48-2: a `pub struct ... use Drop` exports its body from the unit that
 #        declares it; the owner's header carries the non-static prototype and
 #        the consumer only declares `extern`.
@@ -34,7 +34,7 @@ elif ! "$tmp/ptr.bin" >"$tmp/ptr.txt" 2>&1; then
     fail_msg "the pointer-field product exited non-zero"
 elif ! cmp -s "$root/test/ast/243_ptr_field_glue/prog.expected.out" "$tmp/ptr.txt"; then
     fail_msg "pointer-field output drifted: $(cat "$tmp/ptr.txt")"
-elif ! grep -Fq 'if (_self->leaf) Leaf_Drop_drop(_self->leaf);' "$tmp/ptr.c"; then
+elif ! grep -Fq 'if (_self->leaf) ct_Leaf_Drop_drop(_self->leaf);' "$tmp/ptr.c"; then
     fail_msg "the pointer field glue is not the null-checked child call"
 elif grep -Fq '&_self->leaf' "$tmp/ptr.c"; then
     fail_msg "the pointer field glue still takes the field's address"
@@ -72,7 +72,7 @@ VALUE
 if ! ( cd "$root" && CT_CORE_DIR="$root/lib/core" "$ctast" "$tmp/value.ct" -o "$tmp/value.c" ) \
         >"$tmp/value.out" 2>"$tmp/value.err"; then
     fail_msg "the value-field fixture did not compile:"; sed 's/^/  /' "$tmp/value.err" >&2
-elif ! grep -Fq 'Inner_Drop_drop(&_self->inner);' "$tmp/value.c"; then
+elif ! grep -Fq 'ct_Inner_Drop_drop(&_self->inner);' "$tmp/value.c"; then
     fail_msg "value-field glue changed shape"
 elif ! "$cc" -std=c99 "$tmp/value.c" -o "$tmp/value.bin" 2>"$tmp/value.cc" \
       || ! "$tmp/value.bin" >"$tmp/value.txt" 2>&1; then
@@ -96,15 +96,15 @@ elif ! "$tmp/x.bin" >"$tmp/x.txt" 2>&1; then
     fail_msg "the cross-unit product exited non-zero"
 elif ! cmp -s "$root/test/ast/244_cross_unit_drop/prog.expected.out" "$tmp/x.txt"; then
     fail_msg "cross-unit Drop output drifted: $(cat "$tmp/x.txt")"
-elif ! grep -Fq 'void lib_Res_Drop_drop(void *);' "$tmp/out/res.h"; then
+elif ! grep -Fq 'void ct_lib_Res_Drop_drop(void *);' "$tmp/out/res.h"; then
     fail_msg "the owner header does not publish the Drop prototype"
-elif ! grep -Fq 'void lib_Res_Drop_drop(void *self);' "$tmp/out/res.c"; then
+elif ! grep -Fq 'void ct_lib_Res_Drop_drop(void *self);' "$tmp/out/res.c"; then
     fail_msg "the owner .c does not declare the exported Drop body"
-elif grep -Fq 'static void __attribute__((unused)) lib_Res_Drop_drop' "$tmp/out/res.c"; then
+elif grep -Fq 'static void __attribute__((unused)) ct_lib_Res_Drop_drop' "$tmp/out/res.c"; then
     fail_msg "the owner Drop body is still static"
-elif ! grep -Fq 'void lib_Res_Drop_drop(void *self) {' "$tmp/out/res.c"; then
+elif ! grep -Fq 'void ct_lib_Res_Drop_drop(void *self) {' "$tmp/out/res.c"; then
     fail_msg "the owner Drop body is not a non-static definition"
-elif ! grep -Fq 'extern void lib_Res_Drop_drop(void *self);' "$tmp/out/prog.c"; then
+elif ! grep -Fq 'extern void ct_lib_Res_Drop_drop(void *self);' "$tmp/out/prog.c"; then
     fail_msg "the consumer does not declare the body extern"
 else
     ok_msg "E48-2 cross-unit Drop body (header prototype, extern consumer)"

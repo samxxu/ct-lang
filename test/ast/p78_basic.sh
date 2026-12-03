@@ -111,12 +111,12 @@ int main(void)
 CT
 run_ok prog "E78-2 ref/out free function (run)"
 if ( cd "$work" && "$ctast" prog.ct -o prog.c ) >"$work/prog.c.log" 2>&1; then
-    if grep -Fq 'void inc(int *);' "$work/prog.c" \
-       && grep -Fq 'int read(int *);' "$work/prog.c" \
-       && grep -Fq 'void inc(int * x)' "$work/prog.c" \
+    if grep -Fq 'void ct_inc(int *);' "$work/prog.c" \
+       && grep -Fq 'int ct_read(int *);' "$work/prog.c" \
+       && grep -Fq 'void ct_inc(int * x)' "$work/prog.c" \
        && grep -Fq '(*x) = ((*x) + 1);' "$work/prog.c" \
-       && grep -Fq 'inc(&v);' "$work/prog.c" \
-       && grep -Fq 'r = read(&n);' "$work/prog.c"; then
+       && grep -Fq 'ct_inc(&v);' "$work/prog.c" \
+       && grep -Fq 'r = ct_read(&n);' "$work/prog.c"; then
         ok "E78-2 signature T *, body (*name), call &"
     else
         bad "E78-2 emission shape" "$(sed -n '4,22p' "$work/prog.c")"
@@ -148,7 +148,7 @@ CT
 rm -rf "$work/.ctbuild" "$work/abiout"
 mkdir -p "$work/abiout"
 if ( cd "$work" && "$ctast" build --lib abi.h.ct --outdir abiout ) >"$work/abi.log" 2>&1 \
-   && grep -Eq '^int bump\(int \*\);$' "$work/abiout/abi.abi.h"; then
+   && grep -Eq '^int ct_bump\(int \*\);$' "$work/abiout/abi.abi.h"; then
     ok "E78-2 ABI header spells T *"
 else
     bad "E78-2 ABI header" "$(sed -n '1,4p' "$work/abi.log"; sed -n '1,8p' "$work/abiout/abi.abi.h")"

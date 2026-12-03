@@ -216,21 +216,21 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-void frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer *, int);
-int frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, int);
-void frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
-int * frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
-int * frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
-int frontend_module_builtin_layer_slot_count(void);
-const char * frontend_module_builtin_layer_file(int);
-int frontend_module_builtin_layer_is_box(int);
+void ct_frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer *, int);
+int ct_frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, int);
+void ct_frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
+int * ct_frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
+int * ct_frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
+int ct_frontend_module_builtin_layer_slot_count(void);
+const char * ct_frontend_module_builtin_layer_file(int);
+int ct_frontend_module_builtin_layer_is_box(int);
 static const char * const frontend_module_g_layer_files[9] = {
     "Vec.h.ct",
     "Option.h.ct",
@@ -242,43 +242,43 @@ static const char * const frontend_module_g_layer_files[9] = {
     "Box.h.ct",
     "CharStr.m.ct"
 };
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:50 */
-int frontend_module_builtin_layer_slot_count(void) {
+int ct_frontend_module_builtin_layer_slot_count(void) {
     return 9;
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:55 */
-const char * frontend_module_builtin_layer_file(int slot) {
-    if (((slot < 0) || (slot >= 9))) {
+const char * ct_frontend_module_builtin_layer_file(int slot) {
+    if (((slot < 0) || (slot >= 9)))     {
         return "";
     }
     return frontend_module_g_layer_files[slot];
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:62 */
-int frontend_module_builtin_layer_is_box(int slot) {
+int ct_frontend_module_builtin_layer_is_box(int slot) {
     return (slot == 7);
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:67 */
-void frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer * self) {
+void ct_frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer * self) {
     int i;
     self->n = 0;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 9; i++)     {
         self->unit[i] = (-1);
         self->live[i] = 0;
     }
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:80 */
-int frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer * self, int unit) {
-    if (((self->n < 0) || (self->n >= 9))) {
+int ct_frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer * self, int unit) {
+    if (((self->n < 0) || (self->n >= 9)))     {
         return 0;
     }
     self->unit[self->n] = unit;
@@ -287,45 +287,45 @@ int frontend_module_builtin_layer_add(struct frontend_module_BuiltinLayer * self
     return 1;
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:89 */
-int frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer * self) {
+int ct_frontend_module_builtin_layer_count(struct frontend_module_BuiltinLayer * self) {
     return self->n;
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:95 */
-int frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer * self, int i) {
-    if (((i < 0) || (i >= self->n))) {
+int ct_frontend_module_builtin_layer_unit(struct frontend_module_BuiltinLayer * self, int i) {
+    if (((i < 0) || (i >= self->n)))     {
         return (-1);
     }
     return self->unit[i];
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:102 */
-int frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer * self, int unit) {
+int ct_frontend_module_builtin_layer_slot(struct frontend_module_BuiltinLayer * self, int unit) {
     int i;
-    for (i = 0; i < self->n; i++) {
-        if (self->unit[i] == unit) {
+    for (i = 0; i < self->n; i++)     {
+        if (self->unit[i] == unit)         {
             return i;
         }
     }
     return (-1);
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:111 */
-int frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer * self, int i) {
-    if (((i < 0) || (i >= self->n))) {
+int ct_frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer * self, int i) {
+    if (((i < 0) || (i >= self->n)))     {
         return 0;
     }
     return self->live[i];
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:117 */
-void frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer * self, int i, int live) {
-    if (((i < 0) || (i >= self->n))) {
+void ct_frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer * self, int i, int live) {
+    if (((i < 0) || (i >= self->n)))     {
         return;
     }
     self->live[i] = (live ? 1 : 0);
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:125 */
-int * frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer * self) {
+int * ct_frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer * self) {
     return self->unit;
 }
 /* selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct:130 */
-int * frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer * self) {
+int * ct_frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer * self) {
     return self->live;
 }

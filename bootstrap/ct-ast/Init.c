@@ -221,75 +221,75 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const struct backend_emit_InitOps_vtbl backend_emit_Init_backend_emit_InitOps_vtable;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps_vtable;
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-static void put_indent(FILE *, int);
-static const char * unqual(const char *);
-static const char * base_type_key(const char *, int);
-void backend_emit_ct_init_bind(void *, void * *);
-struct backend_emit_Init * backend_emit_init_get(void);
-static struct backend_emit_Init backend_emit_g_init = { .__backend_emit_initops_vptr = &backend_emit_Init_backend_emit_InitOps_vtable };
+static __attribute__((unused)) void ct_put_indent(FILE *, int);
+static __attribute__((unused)) const char * ct_unqual(const char *);
+static __attribute__((unused)) const char * ct_base_type_key(const char *, int);
+void ct_backend_emit_ct_init_bind(void *, void * *);
+struct backend_emit_Init * ct_backend_emit_init_get(void);
+static struct backend_emit_Init backend_emit_g_init = { .__backend_emit_initops_vptr = &ct_backend_emit_Init_backend_emit_InitOps_vtable };
 /* selfhost/ct-ast/backend/emit/Init.h.ct:81 */
-static const char * backend_emit_Init_backend_emit_InitOps_strip_quals(void *self, const char * type) {
+static const char * ct_backend_emit_Init_backend_emit_InitOps_strip_quals(void *self, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     (void)(_self);
-    return unqual(type);
+    return ct_unqual(type);
 }
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:97 */
-static int backend_emit_Init_backend_emit_InitOps_type_has_vptr(void *self, const char * type) {
+static int ct_backend_emit_Init_backend_emit_InitOps_type_has_vptr(void *self, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     const char * base;
     int si;
     (void)(_self);
-    base = unqual(type);
-    if (strncmp(base, "struct ", 7) == 0) {
+    base = ct_unqual(type);
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    while ((*base) == ' ') {
+    while ((*base) == ' ')     {
         base++;
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
-    return (((si >= 0) && (frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse > 0)) ? 1 : 0);
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
+    return (((si >= 0) && (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse > 0)) ? 1 : 0);
 }
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:117 */
-static int backend_emit_Init_backend_emit_InitOps_type_needs_init(void *self, const char * type) {
+static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_init(void *self, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     const char * tb;
     int si;
     int fi;
     (void)(_self);
-    tb = base_type_key(type, 0);
-    if ((!tb)) {
+    tb = ct_base_type_key(type, 0);
+    if ((!tb))     {
         return 0;
     }
-    if (strchr(tb, '*') != 0) {
+    if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, tb);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, tb);
+    if (si < 0)     {
         return 0;
     }
-    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse > 0) {
+    if (ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse > 0)     {
         return 1;
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
-        const char * ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
+        const char * ft = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (_self->__backend_emit_initops_vptr->type_needs_init(_self, ft)) {
+        if (_self->__backend_emit_initops_vptr->type_needs_init(_self, ft))         {
             return 1;
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:147 */
-static int backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self, const char * prefix, const char * type) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:148 */
+static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self, const char * prefix, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     const char * base;
     FILE * f = (FILE *)((*_self->out));
@@ -297,37 +297,37 @@ static int backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self, co
     int u;
     int i;
     (void)(_self);
-    base = unqual(type);
-    if (strncmp(base, "struct ", 7) == 0) {
+    base = ct_unqual(type);
+    if (strncmp(base, "struct ", 7) == 0)     {
         base += 7;
     }
-    while ((*base) == ' ') {
+    while ((*base) == ' ')     {
         base++;
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, base);
+    if (si < 0)     {
         return 0;
     }
-    for (u = 0; u < frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; u++) {
-        char * low = tool_sh_ct_scratch_alloc(((int)(strlen(frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
-        for (i = 0; frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++) {
-            char c = frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i];
-            if (((c >= 'A') && (c <= 'Z'))) {
+    for (u = 0; u < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; u++)     {
+        char * low = ct_tool_sh_ct_scratch_alloc(((int)(strlen(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
+        for (i = 0; ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++)         {
+            char c = ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i];
+            if (((c >= 'A') && (c <= 'Z')))             {
                 c = (char)(((c - 'A') + 'a'));
             }
             low[i] = c;
         }
         low[i] = 0;
-        if (u > 0) {
+        if (u > 0)         {
             fputs(", ", f);
         }
-        fprintf(f, "%s.__%s_vptr = &%s_%s_vtable", prefix, low, base, frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u]);
+        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u]);
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:198 */
-static int backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts(void *self, const char * recv, const char * type, int ind) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:200 */
+static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts(void *self, const char * recv, const char * type, int ind) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     const char * tb;
     FILE * f = (FILE *)((*_self->out));
@@ -336,50 +336,50 @@ static int backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts(void *self, co
     int i;
     int fi;
     (void)(_self);
-    tb = base_type_key(type, 1);
-    if ((!tb)) {
+    tb = ct_base_type_key(type, 1);
+    if ((!tb))     {
         return 0;
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, tb);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, tb);
+    if (si < 0)     {
         return 0;
     }
-    for (u = 0; u < frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; u++) {
-        char * low = tool_sh_ct_scratch_alloc(((int)(strlen(frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
-        for (i = 0; frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++) {
-            char c = frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i];
-            if (((c >= 'A') && (c <= 'Z'))) {
+    for (u = 0; u < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; u++)     {
+        char * low = ct_tool_sh_ct_scratch_alloc(((int)(strlen(ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u])) + 1));
+        for (i = 0; ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i]; i++)         {
+            char c = ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u][i];
+            if (((c >= 'A') && (c <= 'Z')))             {
                 c = (char)(((c - 'A') + 'a'));
             }
             low[i] = c;
         }
         low[i] = 0;
-        put_indent(f, ind);
-        fprintf(f, "%s.__%s_vptr = &%s_%s_vtable;\n", recv, low, tb, frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u]);
+        ct_put_indent(f, ind);
+        fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable;\n", recv, low, tb, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u]);
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
         const char * ft;
         const char * sub;
-        ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+        ft = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]) {
+        if (ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
             continue;
         }
-        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft))) {
+        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft)))         {
             continue;
         }
-        sub = tool_sh_ct_scratch_fmt("%s.%s", recv, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
-        if (_self->__backend_emit_initops_vptr->emit_vptr_stmts(_self, sub, ft, ind) != 0) {
+        sub = ct_tool_sh_ct_scratch_fmt("%s.%s", recv, ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
+        if (_self->__backend_emit_initops_vptr->emit_vptr_stmts(_self, sub, ft, ind) != 0)         {
             return (-1);
         }
     }
     return _self->__backend_emit_initops_vptr->emit_array_field_vptrs(_self, si, recv, ind);
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:262 */
-static int backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self, int si, int started, const char * raw) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:264 */
+static int ct_backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self, int si, int started, const char * raw) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     FILE * f = (FILE *)((*_self->out));
     int fi;
@@ -389,81 +389,81 @@ static int backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self, i
     int depth;
     int skip;
     (void)(_self);
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
         const char * ft;
         const char * prefix;
-        ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+        ft = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]) {
+        if (ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
             continue;
         }
-        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft))) {
+        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft)))         {
             continue;
         }
         skip = 0;
         depth = 0;
-        for (i = 0; (raw && raw[i]); i++) {
-            if (((raw[i] == '"') || (raw[i] == '\''))) {
+        for (i = 0; (raw && raw[i]); i++)         {
+            if (((raw[i] == '"') || (raw[i] == '\'')))             {
                 char q = raw[i];
                 i++;
-                while ((raw[i] && (raw[i] != q))) {
-                    if (((raw[i] == '\\') && raw[(i + 1)])) {
+                while ((raw[i] && (raw[i] != q)))                 {
+                    if (((raw[i] == '\\') && raw[(i + 1)]))                     {
                         i++;
                     }
                     i++;
                 }
                 continue;
             }
-            if ((((raw[i] == '{') || (raw[i] == '(')) || (raw[i] == '['))) {
+            if ((((raw[i] == '{') || (raw[i] == '(')) || (raw[i] == '[')))             {
                 depth++;
                 continue;
             }
-            if ((((raw[i] == '}') || (raw[i] == ')')) || (raw[i] == ']'))) {
+            if ((((raw[i] == '}') || (raw[i] == ')')) || (raw[i] == ']')))             {
                 depth--;
                 continue;
             }
-            if (((raw[i] != '.') || (depth != 1))) {
+            if (((raw[i] != '.') || (depth != 1)))             {
                 continue;
             }
             j = (i + 1);
-            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r'))) {
+            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r')))             {
                 j++;
             }
             n = j;
-            while ((((((raw[j] >= 'a') && (raw[j] <= 'z')) || ((raw[j] >= 'A') && (raw[j] <= 'Z'))) || ((raw[j] >= '0') && (raw[j] <= '9'))) || (raw[j] == '_'))) {
+            while ((((((raw[j] >= 'a') && (raw[j] <= 'z')) || ((raw[j] >= 'A') && (raw[j] <= 'Z'))) || ((raw[j] >= '0') && (raw[j] <= '9'))) || (raw[j] == '_')))             {
                 j++;
             }
             i = (j - 1);
-{
-                const char * fname = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name;
+            {
+                const char * fname = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name;
                 size_t nl = (size_t)((j - n));
-                if ((((nl == 0) || (nl != strlen(fname))) || (memcmp((raw + n), fname, nl) != 0))) {
+                if ((((nl == 0) || (nl != strlen(fname))) || (memcmp((raw + n), fname, nl) != 0)))                 {
                     continue;
                 }
             }
-            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r'))) {
+            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r')))             {
                 j++;
             }
-            if (((raw[j] != '=') || (raw[(j + 1)] == '='))) {
+            if (((raw[j] != '=') || (raw[(j + 1)] == '=')))             {
                 continue;
             }
             j++;
-            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r'))) {
+            while (((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r')))             {
                 j++;
             }
             skip = (raw[j] != '{');
             break;
         }
-        if (skip) {
+        if (skip)         {
             continue;
         }
-        prefix = tool_sh_ct_scratch_fmt(".%s", frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
-        if (started) {
+        prefix = ct_tool_sh_ct_scratch_fmt(".%s", ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
+        if (started)         {
             fputs(", ", f);
         }
-        if (_self->__backend_emit_initops_vptr->emit_vptr_items(_self, prefix, ft) != 0) {
+        if (_self->__backend_emit_initops_vptr->emit_vptr_items(_self, prefix, ft) != 0)         {
             return (-1);
         }
         started = 1;
@@ -471,152 +471,152 @@ static int backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:318 */
-static int backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs(void *self, int si, const char * recv, int ind) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:320 */
+static int ct_backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs(void *self, int si, const char * recv, int ind) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     FILE * f = (FILE *)((*_self->out));
     int fi;
     (void)(_self);
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
         const char * ft;
         const char * sub;
         const char * next;
         const char * d;
         int depth;
         int started;
-        if ((!frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])) {
+        if ((!ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]))         {
             continue;
         }
-        ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+        ft = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft))) {
+        if ((!_self->__backend_emit_initops_vptr->type_needs_init(_self, ft)))         {
             continue;
         }
-        sub = tool_sh_ct_scratch_fmt("%s.%s", recv, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
-        d = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims;
+        sub = ct_tool_sh_ct_scratch_fmt("%s.%s", recv, ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
+        d = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims;
         depth = 0;
         started = 0;
-        while ((*d) == '[') {
+        while ((*d) == '[')         {
             const char * close = strchr(d, ']');
             size_t bl;
-            if ((!close)) {
+            if ((!close))             {
                 break;
             }
             bl = (size_t)(((close - d) - 1));
-            if (bl == 0) {
+            if (bl == 0)             {
                 break;
             }
-            put_indent(f, (ind + depth));
+            ct_put_indent(f, (ind + depth));
             fprintf(f, "for (unsigned long __ct_j%d = 0; __ct_j%d < %.*s; __ct_j%d++) {\n", depth, depth, (int)(bl), (d + 1), depth);
-            next = tool_sh_ct_scratch_fmt("%s[__ct_j%d]", sub, depth);
+            next = ct_tool_sh_ct_scratch_fmt("%s[__ct_j%d]", sub, depth);
             sub = next;
             depth++;
             d = (close + 1);
             started = 1;
         }
-        if ((!started)) {
+        if ((!started))         {
             continue;
         }
-        if (_self->__backend_emit_initops_vptr->emit_vptr_stmts(_self, sub, ft, (ind + depth)) != 0) {
+        if (_self->__backend_emit_initops_vptr->emit_vptr_stmts(_self, sub, ft, (ind + depth)) != 0)         {
             return (-1);
         }
-        while (depth > 0) {
+        while (depth > 0)         {
             depth--;
-            put_indent(f, (ind + depth));
+            ct_put_indent(f, (ind + depth));
             fputs("}\n", f);
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:348 */
-static int backend_emit_Init_backend_emit_InitOps_type_needs_nested_init(void *self, const char * type) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:350 */
+static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_nested_init(void *self, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     const char * tb;
     int si;
     int fi;
     (void)(_self);
-    tb = base_type_key(type, 0);
-    if ((!tb)) {
+    tb = ct_base_type_key(type, 0);
+    if ((!tb))     {
         return 0;
     }
-    if (strchr(tb, '*') != 0) {
+    if (strchr(tb, '*') != 0)     {
         return 0;
     }
-    si = frontend_sym_sym_adt_find_struct(_self->sym, tb);
-    if (si < 0) {
+    si = ct_frontend_sym_sym_adt_find_struct(_self->sym, tb);
+    if (si < 0)     {
         return 0;
     }
-    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
+    for (fi = 0; fi < ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++)     {
         const char * ft;
-        if (frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]) {
+        if (ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])         {
             continue;
         }
-        ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
-        if (strchr(ft, '*') != 0) {
+        ft = ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
+        if (strchr(ft, '*') != 0)         {
             continue;
         }
-        if (_self->__backend_emit_initops_vptr->type_needs_init(_self, ft)) {
+        if (_self->__backend_emit_initops_vptr->type_needs_init(_self, ft))         {
             return 1;
         }
     }
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:391 */
-static int backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs(void *self, const char * raw, const char * type) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:393 */
+static int ct_backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs(void *self, const char * raw, const char * type) {
     struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
     FILE * f = (FILE *)((*_self->out));
     int i;
     int depth;
     (void)(_self);
     depth = 0;
-    for (i = 0; raw[i]; i++) {
+    for (i = 0; raw[i]; i++)     {
         char c = raw[i];
-        if (((c == '"') || (c == '\''))) {
+        if (((c == '"') || (c == '\'')))         {
             char q = c;
             fputc(c, f);
             i++;
-            while ((raw[i] && (raw[i] != q))) {
+            while ((raw[i] && (raw[i] != q)))             {
                 fputc(raw[i], f);
-                if (((raw[i] == '\\') && raw[(i + 1)])) {
+                if (((raw[i] == '\\') && raw[(i + 1)]))                 {
                     i++;
                     fputc(raw[i], f);
                 }
                 i++;
             }
-            if (raw[i]) {
+            if (raw[i])             {
                 fputc(raw[i], f);
             }
             continue;
         }
-        if (((c == '(') || (c == '['))) {
+        if (((c == '(') || (c == '[')))         {
             depth++;
             fputc(c, f);
             continue;
         }
-        if (((c == ')') || (c == ']'))) {
+        if (((c == ')') || (c == ']')))         {
             depth--;
             fputc(c, f);
             continue;
         }
-        if (c == '{') {
+        if (c == '{')         {
             depth++;
             fputc(c, f);
             continue;
         }
-        if (c == '}') {
-            if (depth == 2) {
+        if (c == '}')         {
+            if (depth == 2)             {
                 int j = (i - 1);
-                while (((j > 0) && ((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r')))) {
+                while (((j > 0) && ((((raw[j] == ' ') || (raw[j] == '\t')) || (raw[j] == '\n')) || (raw[j] == '\r'))))                 {
                     j--;
                 }
-                if (raw[j] != '{') {
+                if (raw[j] != '{')                 {
                     fputs(", ", f);
                 }
-                if (_self->__backend_emit_initops_vptr->emit_vptr_items(_self, "", type) != 0) {
+                if (_self->__backend_emit_initops_vptr->emit_vptr_items(_self, "", type) != 0)                 {
                     return (-1);
                 }
             }
@@ -629,68 +629,68 @@ static int backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs(void *self, co
     return 0;
 }
 
-const struct backend_emit_InitOps_vtbl backend_emit_Init_backend_emit_InitOps_vtable = {
-    .strip_quals = backend_emit_Init_backend_emit_InitOps_strip_quals,
-    .type_has_vptr = backend_emit_Init_backend_emit_InitOps_type_has_vptr,
-    .type_needs_init = backend_emit_Init_backend_emit_InitOps_type_needs_init,
-    .emit_vptr_items = backend_emit_Init_backend_emit_InitOps_emit_vptr_items,
-    .emit_vptr_stmts = backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts,
-    .emit_field_vptrs = backend_emit_Init_backend_emit_InitOps_emit_field_vptrs,
-    .emit_array_field_vptrs = backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs,
-    .type_needs_nested_init = backend_emit_Init_backend_emit_InitOps_type_needs_nested_init,
-    .emit_elem_vptrs = backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs
+const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps_vtable = {
+    .strip_quals = ct_backend_emit_Init_backend_emit_InitOps_strip_quals,
+    .type_has_vptr = ct_backend_emit_Init_backend_emit_InitOps_type_has_vptr,
+    .type_needs_init = ct_backend_emit_Init_backend_emit_InitOps_type_needs_init,
+    .emit_vptr_items = ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_items,
+    .emit_vptr_stmts = ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts,
+    .emit_field_vptrs = ct_backend_emit_Init_backend_emit_InitOps_emit_field_vptrs,
+    .emit_array_field_vptrs = ct_backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs,
+    .type_needs_nested_init = ct_backend_emit_Init_backend_emit_InitOps_type_needs_nested_init,
+    .emit_elem_vptrs = ct_backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs
 };
 
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:42 */
-static void put_indent(FILE * f, int n) {
+static __attribute__((unused)) void ct_put_indent(FILE * f, int n) {
     int i;
-    for (i = 0; i < (n * 4); i++) {
+    for (i = 0; i < (n * 4); i++)     {
         fputc(' ', f);
     }
 }
 /* selfhost/ct-ast/backend/emit/Init.h.ct:50 */
-static const char * unqual(const char * type) {
-    while (strncmp(type, "const ", 6) == 0) {
+static __attribute__((unused)) const char * ct_unqual(const char * type) {
+    while (strncmp(type, "const ", 6) == 0)     {
         type += 6;
     }
-    while ((*type) == ' ') {
+    while ((*type) == ' ')     {
         type++;
     }
     return type;
 }
 /* selfhost/ct-ast/backend/emit/Init.h.ct:61 */
-static const char * base_type_key(const char * type, int strip_stars) {
+static __attribute__((unused)) const char * ct_base_type_key(const char * type, int strip_stars) {
     const char * b;
     size_t tl;
-    b = unqual(type);
-    if (strncmp(b, "struct ", 7) == 0) {
+    b = ct_unqual(type);
+    if (strncmp(b, "struct ", 7) == 0)     {
         b += 7;
     }
-    while ((*b) == ' ') {
+    while ((*b) == ' ')     {
         b++;
     }
     tl = strlen(b);
-    while (((tl > 0) && ((b[(tl - 1)] == ' ') || (strip_stars && (b[(tl - 1)] == '*'))))) {
+    while (((tl > 0) && ((b[(tl - 1)] == ' ') || (strip_stars && (b[(tl - 1)] == '*')))))     {
         tl--;
     }
-    return runtime_text_ct_intern_len(b, (int)(tl));
+    return ct_runtime_text_ct_intern_len(b, (int)(tl));
 }
-/* selfhost/ct-ast/backend/emit/Init.h.ct:400 */
-void backend_emit_ct_init_bind(void * sym, void * * out) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:402 */
+void ct_backend_emit_ct_init_bind(void * sym, void * * out) {
     backend_emit_g_init.sym = (struct frontend_sym_Symbols *)(sym);
     backend_emit_g_init.out = out;
 }
-/* selfhost/ct-ast/backend/emit/Init.h.ct:407 */
-struct backend_emit_Init * backend_emit_init_get(void) {
+/* selfhost/ct-ast/backend/emit/Init.h.ct:409 */
+struct backend_emit_Init * ct_backend_emit_init_get(void) {
     return (&backend_emit_g_init);
 }

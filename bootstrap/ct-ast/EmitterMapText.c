@@ -230,103 +230,103 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-extern void String_Drop_drop(void *self);
-extern void U16String_Drop_drop(void *self);
+extern void ct_String_Drop_drop(void *self);
+extern void ct_U16String_Drop_drop(void *self);
 
-void backend_emit_map_path_base(const char *, char *, int);
-const char * backend_emit_map_bind_key_text(const char *);
-const char * backend_emit_map_clean_type_text(const char *);
-const char * backend_emit_map_recipe_callee_text(const char *);
-int backend_emit_map_is_ident(int);
-int backend_emit_map_repeatable(struct runtime_arena_Arena *, int);
-static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
+void ct_backend_emit_map_path_base(const char *, char *, int);
+const char * ct_backend_emit_map_bind_key_text(const char *);
+const char * ct_backend_emit_map_clean_type_text(const char *);
+const char * ct_backend_emit_map_recipe_callee_text(const char *);
+int ct_backend_emit_map_is_ident(int);
+int ct_backend_emit_map_repeatable(struct runtime_arena_Arena *, int);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
 }
 
-static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
     (void)_self;
 }
 
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:47 */
-void backend_emit_map_path_base(const char * p, char * out, int cap) {
+void ct_backend_emit_map_path_base(const char * p, char * out, int cap) {
     const char * b = p;
     const char * q;
-    for (q = p; (*q); q++) {
-        if ((((*q) == '/') || ((*q) == '\\'))) {
+    for (q = p; (*q); q++)     {
+        if ((((*q) == '/') || ((*q) == '\\')))         {
             b = (q + 1);
         }
     }
     snprintf(out, (size_t)(cap), "%s", b);
 }
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:56 */
-const char * backend_emit_map_bind_key_text(const char * in) {
-    const char * k = frontend_type_type_key_text(in);
-    if ((!k)) {
+const char * ct_backend_emit_map_bind_key_text(const char * in) {
+    const char * k = ct_frontend_type_type_key_text(in);
+    if ((!k))     {
         return (const char *)(0);
     }
-    if (strncmp(k, "struct", 6) == 0) {
-        return runtime_text_ct_intern((k + 6));
+    if (strncmp(k, "struct", 6) == 0)     {
+        return ct_runtime_text_ct_intern((k + 6));
     }
-    if (strncmp(k, "union", 5) == 0) {
-        return runtime_text_ct_intern((k + 5));
+    if (strncmp(k, "union", 5) == 0)     {
+        return ct_runtime_text_ct_intern((k + 5));
     }
-    if (strncmp(k, "enum", 4) == 0) {
-        return runtime_text_ct_intern((k + 4));
+    if (strncmp(k, "enum", 4) == 0)     {
+        return ct_runtime_text_ct_intern((k + 4));
     }
     return k;
 }
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:67 */
-const char * backend_emit_map_clean_type_text(const char * in) {
+const char * ct_backend_emit_map_clean_type_text(const char * in) {
     size_t n = 0;
-    if ((!in)) {
+    if ((!in))     {
         return (const char *)(0);
     }
-    while ((in[n] && (in[n] != '['))) {
+    while ((in[n] && (in[n] != '[')))     {
         n++;
     }
-    while (((n > 0) && ((in[(n - 1)] == ' ') || (in[(n - 1)] == '\t')))) {
+    while (((n > 0) && ((in[(n - 1)] == ' ') || (in[(n - 1)] == '\t'))))     {
         n--;
     }
-    return runtime_text_ct_intern_len(in, (int)(n));
+    return ct_runtime_text_ct_intern_len(in, (int)(n));
 }
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:77 */
-const char * backend_emit_map_recipe_callee_text(const char * call) {
+const char * ct_backend_emit_map_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
-    while ((((((*call) == ' ') || ((*call) == '\t')) || ((*call) == '\n')) || ((*call) == '\r'))) {
+    while ((((((*call) == ' ') || ((*call) == '\t')) || ((*call) == '\n')) || ((*call) == '\r')))     {
         call++;
     }
     b = call;
-    while (((((((*call) >= 'a') && ((*call) <= 'z')) || (((*call) >= 'A') && ((*call) <= 'Z'))) || (((*call) >= '0') && ((*call) <= '9'))) || ((*call) == '_'))) {
+    while (((((((*call) >= 'a') && ((*call) <= 'z')) || (((*call) >= 'A') && ((*call) <= 'Z'))) || (((*call) >= '0') && ((*call) <= '9'))) || ((*call) == '_')))     {
         n++;
         call++;
     }
-    return runtime_text_ct_intern_len(b, (int)(n));
+    return ct_runtime_text_ct_intern_len(b, (int)(n));
 }
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:92 */
-int backend_emit_map_is_ident(int c) {
+int ct_backend_emit_map_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
 /* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:98 */
-int backend_emit_map_repeatable(struct runtime_arena_Arena * a, int n) {
+int ct_backend_emit_map_repeatable(struct runtime_arena_Arena * a, int n) {
     int k;
-    if (n < 0) {
+    if (n < 0)     {
         return 0;
     }
     k = a->nodes[n].kind;
-    if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR))) {
+    if ((((k == N_VAR) || (k == N_NUM)) || (k == N_STR)))     {
         return 1;
     }
-    if (((k == N_INTO) || (k == N_INTO_SELF))) {
+    if (((k == N_INTO) || (k == N_INTO_SELF)))     {
         return 1;
     }
-    if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR))) {
-        return backend_emit_map_repeatable(a, a->nodes[n].a);
+    if ((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_ADDR)))     {
+        return ct_backend_emit_map_repeatable(a, a->nodes[n].a);
     }
-    if (k == N_INDEX) {
-        return (backend_emit_map_repeatable(a, a->nodes[n].a) && backend_emit_map_repeatable(a, a->nodes[n].b));
+    if (k == N_INDEX)     {
+        return (ct_backend_emit_map_repeatable(a, a->nodes[n].a) && ct_backend_emit_map_repeatable(a, a->nodes[n].b));
     }
     return 0;
 }

@@ -449,7 +449,11 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
             return lw_stmt_do(w, s, tsid, block, out);
         }
         TStmtKind.TS_MATCH() => {
-            return lw_stmt_match(w, s, tsid, block, out);
+            /* SH-131: the AST writer owns the C99 statement shape for every
+               match; keeping the whole unit on that writer also makes
+               `--ir=on` and `--ir=off` byte-identical. */
+            backend::lir::lw_abort(w, "Lmatchport");
+            return 0;
         }
         TStmtKind.TS_GOTO() => {
             return lw_stmt_goto(w, s, tsid, block, out);

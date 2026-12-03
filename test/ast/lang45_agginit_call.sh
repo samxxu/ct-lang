@@ -9,7 +9,7 @@
 #   2. J3 -- the source matrix: a named receiver (`s`), a literal receiver
 #      (`"x"`), a fresh `concat`, an `unwrap` retained once, and a `Pair`
 #      mixing a place and a fresh value. The emitted C shows the declaration as
-#      `{ 0 }` first, a place field as exactly one `String_retain`, a fresh
+#      `{ 0 }` first, a place field as exactly one `ct_String_retain`, a fresh
 #      field with none, and no second retain around `unwrap`;
 #   3. J4 -- the live count returns to its baseline after the block, and does
 #      not grow across four rounds;
@@ -275,17 +275,17 @@ build_run multi "$work/multi"
 # A place field keeps exactly one retain, a fresh field none, and `unwrap` is
 # not wrapped a second time.
 if [ -f "$work/pair.d/prog.c" ]; then
-    if [ "$(grep -c 'p\.left = String_retain(&(s));' "$work/pair.d/prog.c")" -eq 1 ] \
-        && grep -q 'p\.right = String_to_string(&s);' "$work/pair.d/prog.c" \
-        && ! grep -q 'String_retain(&(String_to_string' "$work/pair.d/prog.c"; then
+    if [ "$(grep -c 'p\.left = ct_String_retain(&(s));' "$work/pair.d/prog.c")" -eq 1 ] \
+        && grep -q 'p\.right = ct_String_to_string(&s);' "$work/pair.d/prog.c" \
+        && ! grep -q 'ct_String_retain(&(ct_String_to_string' "$work/pair.d/prog.c"; then
         ok "J3 place retains once, fresh moves"
     else
         bad "J3 pair shape" "a place/fresh field lost its retain/move rule"
     fi
 fi
 if [ -f "$work/unwrap.d/prog.c" ]; then
-    if [ "$(grep -c 'o\.value = Option_String_unwrap(&src);' "$work/unwrap.d/prog.c")" -eq 1 ] \
-        && ! grep -Eq 'String_retain\(&\(Option_String_unwrap' "$work/unwrap.d/prog.c"; then
+    if [ "$(grep -c 'o\.value = ct_Option_String_unwrap(&src);' "$work/unwrap.d/prog.c")" -eq 1 ] \
+        && ! grep -Eq 'ct_String_retain\(&\(ct_Option_String_unwrap' "$work/unwrap.d/prog.c"; then
         ok "J3 unwrap retains only inside its own body"
     else
         bad "J3 unwrap shape" "a second retain wraps the unwrap result"
@@ -379,7 +379,7 @@ def body(name):
     out, depth, started = [], 0, False
     for line in src:
         if not started:
-            if re.match(r"^int %s\([^;]*\)\s*\{" % name, line):
+            if re.match(r"^.*int ct_%s\([^;]*\)\s*\{" % name, line):
                 started = True
                 depth = line.count("{") - line.count("}")
             continue
@@ -397,16 +397,16 @@ if not early or not loop:
 for i, line in enumerate(early):
     if re.match(r"\s*return\b", line):
         prev = early[i - 1] if i > 0 else ""
-        if "String_release(&s);" not in prev:
+        if "ct_String_release(&s);" not in prev:
             sys.exit("early(): a return leaves the owner unreleased")
 # one release per control path: two returns, then continue / break / tail
-if sum("Option_String_release(&o);" in l for l in early) != 2:
+if sum("ct_Option_String_release(&o);" in l for l in early) != 2:
     sys.exit("early(): the release count changed")
-if sum("String_release(&s);" in l for l in early) != 2:
+if sum("ct_String_release(&s);" in l for l in early) != 2:
     sys.exit("early(): the string release count changed")
-if sum("Option_String_release(&o);" in l for l in loop) != 3:
+if sum("ct_Option_String_release(&o);" in l for l in loop) != 3:
     sys.exit("loop_once(): the release count changed")
-if sum("String_release(&s);" in l for l in loop) != 3:
+if sum("ct_String_release(&s);" in l for l in loop) != 3:
     sys.exit("loop_once(): the string release count changed")
 PY
     then

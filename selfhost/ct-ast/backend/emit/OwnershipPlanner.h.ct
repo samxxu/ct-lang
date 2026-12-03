@@ -807,13 +807,13 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     }
     if (self->emit_expr(lhs) != 0) return -1;
     fputs(" = ", self->out);
-    if (wrap) fprintf(self->out, "%s_retain(&(", pfx);
+    if (wrap) fprintf(self->out, "%s_retain(&(", ct_export_name(pfx));
     if (needsrc) fprintf(self->out, "__ct_src%d", self->ntmp - 1);
     else if (self->emit_expr(rhs) != 0) return -1;
     if (wrap) fputs("))", self->out);
     fputs("; ", self->out);
     if (release_old)
-        fprintf(self->out, "%s_release(&__ct_sold%d); ", pfx, self->ntmp - 1);
+        fprintf(self->out, "%s_release(&__ct_sold%d); ", ct_export_name(pfx), self->ntmp - 1);
     fputs("}\n", self->out);
     if (idx >= 0) sb_live_at(idx)->own = borrowed ? 0 : 1;
     if ((k == N_MEMBER || k == N_ARROW) && fbase[0])
@@ -1013,7 +1013,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
                               ? self->arena->str_at((int)self->arena->nodes[init].num)
                               : self->arena->nodes[init].text)));
         fputs(" = ", self->out);
-        if (wrap) fprintf(self->out, "%s_retain(&(", pfx);
+        if (wrap) fprintf(self->out, "%s_retain(&(", ct_export_name(pfx));
         if (self->emit_expr(init) != 0) return -1;
         if (wrap) fputs("))", self->out);
     }
@@ -1618,9 +1618,9 @@ pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
         self->emit_indent(ind);
         if (sb_life_needs_handle_guard(pfx))
             fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+                    sb_live_at(i)->name, ct_export_name(pfx), sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
+            fprintf(self->out, "%s_release(&%s);\n", ct_export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }
@@ -1663,9 +1663,9 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
         self->emit_indent(ind);
         if (sb_life_needs_handle_guard(pfx))
             fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+                    sb_live_at(i)->name, ct_export_name(pfx), sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
+            fprintf(self->out, "%s_release(&%s);\n", ct_export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }
@@ -1679,7 +1679,8 @@ pub int sb_retain_params(struct Emitter *self, int ind)
         pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
         self->emit_indent(ind);
-        fprintf(self->out, "%s = %s_retain(&%s);\n", sb_live_at(i)->name, pfx, sb_live_at(i)->name);
+        fprintf(self->out, "%s = %s_retain(&%s);\n", sb_live_at(i)->name,
+                ct_export_name(pfx), sb_live_at(i)->name);
     }
     return 0;
 }

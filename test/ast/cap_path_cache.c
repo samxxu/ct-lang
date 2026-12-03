@@ -28,7 +28,7 @@ int main(void)
     size_t dl;
     int rc;
 
-    c = tool_cache_cache_get();
+    c = ct_tool_cache_cache_get();
     if (!c) return fail("cache_get returned null");
     /* 1400 'd' + "/out.c": the slash makes the cache directory the 1400 bytes. */
     memset(outc, 'd', 1400);
