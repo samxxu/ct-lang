@@ -80,3 +80,37 @@
 1. `test/errors` 按所有者裁定二选一（补驱动 / 删除并订正 README），留证据；
 2. 修复 `perf-sec08` 在 `ct check` 下的 cycle 窗口冲突（与 TEST-29 同一处），nightly 至少成功一次；
 3. FR-09/19 在 v1.2.11 落地后，再按卡整体复核。
+
+## 7 DEV 处置（2026-12-04，基线 `bc9b62c69` / v1.2.6）
+
+> front-matter `status` 不动（维持 `open`；等 REV 复核）。未改版本/tag，未 push。
+
+### 7.1 `test/errors`（已完成）
+
+- 红：`74c63fdd0`（新增 `run.sh` / `retired.tsv` / `README.md`，挂 `check-ast.sh`；
+  在 baseline 的 stale `.expected-err` 上 32 条 FAIL）。
+- 绿：`4cef7f6c7`（35 组 active 对齐当前诊断；26 组 retired 逐条理由；新增
+  `selftest.sh` 证明 accepted / wrong-pin 两个负例会让驱动变红）。
+- 实跑：
+
+```console
+$ sh test/errors/run.sh .temp/tmp/ct-new
+test/errors: 35 active, 26 retired (of 61 pairs)
+test/errors: OK
+$ sh test/errors/selftest.sh .temp/tmp/ct-new
+test/errors selftest: OK
+```
+
+`test/errors` 不再“有夹具无驱动”；26 组 retired 是明确拆分移交（文件保留为
+L0 历史证据，理由在 `retired.tsv`），不是静默跳过。
+
+### 7.2 `perf-sec08` 在 HEAD 必红（已修）
+
+根因是 SH-128 的 256 行 cycle 窗口；修复 `69f488aa8` 后三档绿，
+见 [TEST-29](test29-perf-sec08-threshold.md) §8。nightly 的调用点
+（`.github/workflows/nightly.yml:72-85`）不变；CI 样本仍 pending。
+
+### 7.3 FR-09/19
+
+仍按卡片 §5 归 **v1.2.11**（语言 conformance 子层、扩大静态 golden、TSan
+夹具、`test/gates` 5 个负例进 CI）。本批未做，不把 `open` 提前关闭。

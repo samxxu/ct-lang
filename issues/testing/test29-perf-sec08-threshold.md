@@ -127,3 +127,24 @@ rc=0
    `leaks=error` 时不升级），附红/绿证据；
 2. 修复后连续多轮跑绿，再补 CI 的一组中位与倍率（nightly 首次成功运行）；
 3. 两项都到位后由 REV 转 `verified`；本次不预判。
+
+## 8 修复后复跑（2026-12-04，基线 `bc9b62c69`，DEV）
+
+> 不改阈值（仍 2.2×）、不改三档输入与 tail 断言；本轮只记录修复后的实跑。
+> 根因与修复见 [SH-128](../../issues/selfhost/sh128-full-review-layering-capacity.md) §6。
+
+```console
+$ sh test/security/perf-sec08.sh .temp/tmp/ct-new
+sec08 check 12500: median 0.051s ['0.051', '0.051', '0.052']
+sec08 check 25000: median 0.100s ['0.100', '0.100', '0.102']
+sec08 check 50000: median 0.203s ['0.214', '0.202', '0.203']
+sec08 ratios: t25/t12.5 = 1.96x, t50/t25 = 2.02x
+sec08 tail: .../tail.ct:50002:1: error: unexpected token
+security/sec08: OK    # exit 0
+```
+
+另一轮（三档各 3 次）为 1.85× / 1.93×、50k 0.212s；均在 2.2× 与 5s 内。
+动态 cycle 图（`69f488aa8`）不再让 `ct check` 在大输入上退出 1。
+
+**仍 pending**：CI/nightly 的一组中位与倍率（沙箱无 runner 访问），首次
+nightly 成功后回填 §6；本卡不因此提前标 `verified`。

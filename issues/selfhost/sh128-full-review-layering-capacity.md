@@ -148,3 +148,45 @@ $ cc -std=c99 -Wall bool_allow.c -o bool_allow.bin && ./bool_allow.bin; echo $?
   按“不一次性大改”保留；④ `leaks = error` 的升级是本片有意行为变化，经 REV 复核确认；
   ⑤ 未逐字节对比 CLI 选项组合（沿用 SH-127 口径：语料 + 模块入口 + seed 两轮）。
 - 状态变更：`open` → `verified`（依据上述独立复核；DEV 处置段保留为历史记录）。
+
+## 6 后续：v1.2.6 回归修复（2026-12-04，DEV，基线 `bc9b62c69`）
+
+> §5 的 `fixed` 主张与 `verified` 状态保持不动；本节记录 v1.2.6 暴露的回归与修复。
+> 未改版本/tag，未 push。
+
+### 6.1 问题
+
+v1.2.6 的 `CYCLE_ROWS=256` 窗口把“截断”变成 `ct check` 的 error。合法的大程序
+（300 行无环 struct）因此退出 1；`perf-sec08` 的三档 12.5k/25k/50k 输入全部在
+倍率断言前失败（[TEST-29](../../issues/testing/test29-perf-sec08-threshold.md) §7.2）。
+
+### 6.2 修复
+
+- 红：`148947ea2`（`test/ast/p128_capacity.sh`，baseline 归档运行）。
+- 实现：`69f488aa8`。
+  - 删除 `g_cycle_adj[256][64]` / `g_cycle_nout[256]`，改为按 `nstructs` 精确
+    分配的 `start[]`/`len[]` 段表 + 按需 `realloc` 倍增的边池；无 `Box<X>` 边的
+    程序不分配边池；
+  - 行数不再有窗口；每 struct 64 条出边的窗口保留，W-MEM-007（kind 16）与
+    `ct check` / `leaks = error` 的升级策略不变；
+  - 分配失败报 `cycle_analysis_limit`，不静默截断；
+  - `docs/diagnostics/codes*.md` 的 W-MEM-007 文案同步（行窗口移除）。
+
+### 6.3 绿证
+
+```console
+$ sh test/ast/p128_capacity.sh .temp/tmp/ct-new
+p128_capacity: OK
+
+$ sh test/security/perf-sec08.sh .temp/tmp/ct-new
+sec08 check 12500: median 0.051s
+sec08 check 25000: median 0.100s
+sec08 check 50000: median 0.203s
+sec08 ratios: t25/t12.5 = 1.96x, t50/t25 = 2.02x
+security/sec08: OK
+
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+正常图的环诊断逐字不变；1,715 份语料无回归由 `check-ast` 覆盖。

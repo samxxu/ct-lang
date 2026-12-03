@@ -7,7 +7,7 @@
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（待基线，不占版本）** |
 | 状态 | **open** |
-| 窗口 | **待基线**（评审方小输入基线到位后搭 `v1.2.6` tag，不单占补丁号；先接受现状） |
+| 窗口 | **v1.2.6 内实现**（2026-12-04；基线/复测见 §7，待 REV 复核；不单占补丁号） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-17；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/frontend/sym/Limits.h.ct) |
 | 依据 | `grow_nodes` 首次用 `MAX_NODES`（262144）个 `Node`；`sizeof(struct Node)` 148 B，约 37 MiB，单行输入也分配满 |
@@ -97,3 +97,56 @@
    `check-seed.sh` 两轮一致、`limits_sync.py --check` 绿。
 
 **状态：保持 `open`（blocked-by：小输入基线未到；不占版本）。**
+
+## 7 DEV 基线、实现与复测（2026-12-04，基线 `bc9b62c69` / v1.2.6）
+
+> §6 的“基线未到位”是 2026-12-04 审计时点的事实；本节补基线并实现 §3 方向 1。
+> front-matter `status` 不动（维持 `open`，等 REV 复核）；未改版本/tag，未 push。
+
+### 7.1 基线（实现前，seed 构建，macOS 26/arm64，Apple clang 21）
+
+- `sizeof(struct Node)` = **96 B**（不是旧文档的 148 B）；
+- 首次 `grow_nodes`：`nodecap=0 → cap=262144`，即 **262144 × 96 B = 24 MiB**；
+- `realloc` 次数（`grow_nodes` 调用）：1 行 / 10 行 / 100 行均 **1 次**；
+- 峰值 RSS（`/usr/bin/time -l`，每档 3 次一致）：1 行 27,376 KiB；
+  10 行 27,488 KiB；100 行 27,648 KiB；
+- 50k `ct check` 中位：0.203s（与 `perf-sec08` 同口径）。
+
+采集方法：把 `bootstrap/ct-ast/Arena.c` 的 `grow_nodes` 在 `realloc` 前插一行
+`fprintf`（只用于测量、未入库），seed 编译后跑三档输入；RSS 用
+`/usr/bin/time -l` 的 `maximum resident set size`。
+
+### 7.2 实现（§3 方向 1：降低首次 cap，保留倍增与 `CT_ARENA_INIT`）
+
+`63a87df93`：首次容量改为 `MAX_NODES / 64` = **4096 节点（≈384 KiB）**，
+满后仍 2 倍增长到 `NODE_LIMIT`；`CT_ARENA_INIT` 覆盖不变。`MAX_NODES/64`
+的形式让 `tools/limits_sync.py` 的镜像仍被使用（`52 caps, 121 mirrors, 0 drift`）。
+
+### 7.3 复测（实现后，同一台机器/同一 `CC`）
+
+| 指标 | 改动前 | 改动后 |
+| --- | --- | --- |
+| 首次分配 | 24 MiB | 384 KiB |
+| 1 行 RSS | 27,376 KiB | **3,200 KiB** |
+| 10 行 RSS | 27,488 KiB | **3,296 KiB** |
+| 100 行 RSS | 27,648 KiB | **3,456 KiB** |
+| 小输入 realloc | 1 | 1 |
+| 50k realloc | 1（首块已 262144） | 6（4096→8192→…→131072） |
+| 50k 中位 | 0.211s（交错 10 轮） | 0.211s（交错 10 轮，min 0.209 / max 0.215） |
+
+`perf-sec08` 复跑两次均绿：50k 0.212–0.228s，t25/t12.5 1.82–1.85×，
+t50/t25 1.85–1.93×（阈值 2.2× / 5s）。生成 C 与用户语料逐字节不变由
+`check-ast` / `check-warnings` / `check-seed` 覆盖。
+
+### 7.4 验收对照
+
+| 卡片 §4 判据 | 结果 |
+| --- | --- |
+| 三档小输入 RSS/分配量/`realloc` 次数入卡 | §7.1 |
+| 目标以基线为参照、改动后 RSS 明显下降 | 27.4 MiB → 3.2–3.5 MiB（约 8.5×） |
+| 50k 不慢于改动前、`perf-sec08` 不回归 | 交错 10 轮 0.211s = 0.211s；三档绿 |
+| 生成 C 与语料逐字节不变 | `check-ast` / `check-warnings` |
+| `check-seed.sh` 两轮、`limits_sync --check` 绿 | 均绿 |
+
+红证：`acc377f2b`（`test/ast/p129_arena.sh` 在 baseline 上 3 档全红，27.4 MiB）；
+绿证：上述复测 + `p129_arena: OK`。
