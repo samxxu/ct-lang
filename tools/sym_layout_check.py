@@ -319,7 +319,8 @@ def check_group(root, group, records):
     base = os.path.join(root, SYMBOLS)
     raw = read(base)
     code = inv.blank(raw)
-    funcs = free_functions(root, SYMBOLS)
+    unit_funcs = inv.parse_unit(root, SYMBOLS)["functions"]
+    funcs = [f for f in unit_funcs if f["kind"] == "free"]
     by_name = {}
     for f in funcs:
         by_name.setdefault(f["name"], []).append(f)
@@ -370,7 +371,39 @@ def check_group(root, group, records):
                 errs.append("%s: direct `symbols_get()->%s(`; use `%s(...)`"
                             % (os.path.relpath(path, root), method, entry))
                 moved += 1
+    if group == "type":
+        errs.extend(type_s10(root, unit_funcs))
     return errs, moved
+
+
+# S10 (type group, segment 2): the five per-table growers differ only in the
+# row type and the initial cap. One row-block grower replaces the five copies;
+# the compatibility methods keep only the OOM message.
+S10_GROWERS = ["ensure_type_capacity", "ensure_bare_capacity",
+               "ensure_alias_capacity", "ensure_type_alias_capacity",
+               "ensure_global_type_alias_capacity"]
+
+
+def type_s10(root, funcs):
+    """The type role's row grower is one mechanism, not five copies."""
+    errs = []
+    helper = [f for f in funcs if f["name"] == "sym_rows_ensure"]
+    if len(helper) != 1:
+        errs.append("S10: sym_rows_ensure must have exactly one definition, "
+                    "found %d" % len(helper))
+    for name in S10_GROWERS:
+        hits = [f for f in funcs if f["name"] == name and f["kind"] == "method"]
+        if len(hits) != 1:
+            errs.append("S10: %s must have exactly one method definition, "
+                        "found %d" % (name, len(hits)))
+            continue
+        body = body_of(hits[0])
+        if "sym_rows_ensure(" not in body:
+            errs.append("S10: %s must grow through sym_rows_ensure()" % name)
+        for bad in ("realloc(", "memset("):
+            if bad in body:
+                errs.append("S10: %s still spells %s inline" % (name, bad))
+    return errs
 
 
 def check(root):
@@ -479,6 +512,20 @@ def selftest():
              "pub int sym_type_find(struct Symbols *self, const char *name);\n",
              "")
 
+    def s10_inline_realloc(root):
+        edit(os.path.join(root, SYMBOLS),
+             "    if (sym_rows_ensure((void **)&self->types,",
+             "    realloc(0, 1);\n    if (sym_rows_ensure((void **)&self->types,")
+
+    def s10_no_helper(root):
+        edit(os.path.join(root, SYMBOLS),
+             "static int sym_rows_ensure(", "static int sym_rows_ensure_off(")
+
+    def s10_no_route(root):
+        edit(os.path.join(root, SYMBOLS),
+             "if (sym_rows_ensure((void **)&self->bares, &self->tbcap, need,",
+             "if (realloc(self->bares, (size_t)need),")
+
     def external_entry(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -492,11 +539,14 @@ def selftest():
     fails += negative("stray direct call", stray_direct)
     fails += negative("missing prototype", missing_prototype)
     fails += negative("entry copied into another unit", external_entry)
+    fails += negative("S10 inline realloc", s10_inline_realloc)
+    fails += negative("S10 shared grower missing", s10_no_helper)
+    fails += negative("S10 grower bypassed", s10_no_route)
     if fails:
         print("sym_layout: selftest FAIL (%d negative(s) stayed green)" % fails,
               file=sys.stderr)
         return 1
-    print("sym_layout: selftest OK (6 negative(s) red, clean copy green)")
+    print("sym_layout: selftest OK (9 negative(s) red, clean copy green)")
     return 0
 
 
