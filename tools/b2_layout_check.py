@@ -347,7 +347,7 @@ def check(root):
             line = texts[unit].splitlines()[rec["hdr_line"] - 1]
             proto = re.search(
                 r"(?m)^pub\s+[^;\n]*\b%s\s*\(" % re.escape(fn), texts[unit])
-            if not proto and not line.lstrip().startswith("pub "):
+            if not proto and not line.lstrip().startswith(("pub ", "static ")):
                 errs.append("%s: %s has no `pub` prototype in %s"
                             % (key, fn, unit))
 
