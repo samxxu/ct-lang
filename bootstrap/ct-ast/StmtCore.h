@@ -190,6 +190,23 @@ struct frontend_parse_StmtOps_vtbl {
     int (*string_raw_write_check)(void *, int);
     int (*parse_expr_stmt_node)(void *);
     int (*closure_global_init)(void *, int, const char *, int, int);
+    int (*ps_static_assert)(void *);
+    int (*ps_errdefer)(void *);
+    int (*ps_defer)(void *);
+    int (*ps_return)(void *);
+    int (*ps_delete)(void *);
+    int (*ps_break)(void *);
+    int (*ps_continue)(void *);
+    int (*ps_if)(void *);
+    int (*ps_while)(void *);
+    int (*ps_for)(void *);
+    int (*ps_switch)(void *);
+    int (*ps_do)(void *);
+    int (*ps_borrow)(void *);
+    int (*ps_own)(void *);
+    int (*ps_attribute)(void *);
+    int (*ps_alignas)(void *);
+    int (*ps_static)(void *);
 };
 struct frontend_parse_StmtOps_iface {
     void *self;
