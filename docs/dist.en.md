@@ -19,6 +19,7 @@ Release.
 - [3. Verifying a Linux binary on a non-Linux host](#3-verifying-a-linux-binary-on-a-non-linux-host)
 - [4. Acceptance (E83-6)](#4-acceptance-e83-6)
 - [5. Known boundaries](#5-known-boundaries)
+- [6. Accepted residuals (installer)](#6-accepted-residuals-installer)
 
 ## 1. Artefacts
 
