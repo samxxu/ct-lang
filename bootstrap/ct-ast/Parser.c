@@ -216,7 +216,19 @@ struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
+struct backend_lir_ct_hoist_ref;
+struct backend_lir_ct_hoist_slot;
+struct backend_lir_ct_into_slot;
+struct backend_lir_ct_own_local;
+struct backend_lir_ct_param_own;
+struct backend_lir_ct_closure_binding;
 struct backend_lir_Lower;
+struct Vec_backend__lir__ct__hoist__ref;
+struct Vec_backend__lir__ct__hoist__slot;
+struct Vec_backend__lir__ct__into__slot;
+struct Vec_backend__lir__ct__own__local;
+struct Vec_backend__lir__ct__param__own;
+struct Vec_backend__lir__ct__closure__binding;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
 struct frontend_parse_MapBuild;
@@ -925,8 +937,8 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *self
                 }
                 else {
                     if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "map"))) {
-                        struct frontend_parse_MapBuild * __ct_tmp44 = frontend_parse_mapbuild_get();
-                        n = __ct_tmp44->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp44, _self->cur_unit);
+                        struct frontend_parse_MapBuild * __ct_tmp72 = frontend_parse_mapbuild_get();
+                        n = __ct_tmp72->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp72, _self->cur_unit);
                     }
                     else {
                         if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum"))) {

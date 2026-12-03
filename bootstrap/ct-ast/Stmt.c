@@ -235,7 +235,19 @@ struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
 struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
+struct backend_lir_ct_hoist_ref;
+struct backend_lir_ct_hoist_slot;
+struct backend_lir_ct_into_slot;
+struct backend_lir_ct_own_local;
+struct backend_lir_ct_param_own;
+struct backend_lir_ct_closure_binding;
 struct backend_lir_Lower;
+struct Vec_backend__lir__ct__hoist__ref;
+struct Vec_backend__lir__ct__hoist__slot;
+struct Vec_backend__lir__ct__into__slot;
+struct Vec_backend__lir__ct__own__local;
+struct Vec_backend__lir__ct__param__own;
+struct Vec_backend__lir__ct__closure__binding;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
 struct frontend_parse_MapBuild;
@@ -1007,11 +1019,11 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             }
         }
         ek = _self->arena->nodes[e].kind;
-        struct runtime_arena_NodeKind __ct_match42 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
-        int __ct_matched42 __attribute__((unused)) = 0;
-        if (!__ct_matched42 && (__ct_match42.tag == 10)) {
+        struct runtime_arena_NodeKind __ct_match70 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
+        int __ct_matched70 __attribute__((unused)) = 0;
+        if (!__ct_matched70 && (__ct_match70.tag == 10)) {
             if ((((lvi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_slice) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->slice_escape)) {
-                __ct_matched42 = 1;
+                __ct_matched70 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
                         return (-1);
@@ -1019,9 +1031,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
                 }
             }
         }
-        if (!__ct_matched42 && (__ct_match42.tag == 10)) {
+        if (!__ct_matched70 && (__ct_match70.tag == 10)) {
             if ((((((((lvi >= 0) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "struct __ct_slice") == 0)) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_array) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_fnparam)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
-                __ct_matched42 = 1;
+                __ct_matched70 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
                         return (-1);
@@ -1029,9 +1041,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
                 }
             }
         }
-        if (!__ct_matched42 && (__ct_match42.tag == 75)) {
+        if (!__ct_matched70 && (__ct_match70.tag == 75)) {
             if (((((lvi >= 0) && (_self->arena->nodes[e].aux == 1)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
-                __ct_matched42 = 1;
+                __ct_matched70 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a subslice of a local array", _self->sup->mem->path) != 0) {
                         return (-1);
@@ -1039,8 +1051,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
                 }
             }
         }
-        if (!__ct_matched42 && (1)) {
-            __ct_matched42 = 1;
+        if (!__ct_matched70 && (1)) {
+            __ct_matched70 = 1;
             {
             }
         }
@@ -2017,8 +2029,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                 }
                 sroot = 0;
                 ek = _self->arena->nodes[e].kind;
-                struct runtime_arena_NodeKind __ct_match43 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
-                if (__ct_match43.tag == 10) {
+                struct runtime_arena_NodeKind __ct_match71 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
+                if (__ct_match71.tag == 10) {
                     svi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
                     if (svi < 0) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "slice initializer is not a declared value");
@@ -2062,14 +2074,14 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                         }
                     }
                 }
-                else if (__ct_match43.tag == 7) {
+                else if (__ct_match71.tag == 7) {
                     const char * rt = "";
                     if (((_self->sup->__frontend_parse_supportops_vptr->expr_type_text(_self->sup, e, (&rt)) != 0) || (strcmp(rt, "struct __ct_slice") != 0))) {
                         return tool_diag_ct_sem_error(dline, dcol, "a slice can only be initialized from an array, a slice or a slice-returning call", _self->mem->path);
                     }
                     sroot = 0;
                 }
-                else if (__ct_match43.tag == 75) {
+                else if (__ct_match71.tag == 75) {
                     if (strcmp(_self->arena->nodes[e].text, slice_elem) != 0) {
                         return tool_diag_ct_sem_error(dline, dcol, "subslice element type does not match the declaration", _self->mem->path);
                     }
