@@ -104,6 +104,11 @@ pub struct Pkg {
     const char *version;
 };
 
+/* SH-126 B1: the one package-manager instance. It lives in the base unit so
+   every component reads the same state; `ct_pkg_*` wires `prog`/`version` at
+   start-up, keeping CTC_VERSION defined in exactly one place. */
+pub struct Pkg g_pkg;
+
 pub int pkg_text_printf(struct Pkg *self, char **buf, int *cap, const char *fmt, ...);
 pub int pkg_text_setf(struct Pkg *self, char **buf, int *cap, const char *fmt, ...);
 pub char *pkg_pathf(struct Pkg *self, const char *fmt, ...);
