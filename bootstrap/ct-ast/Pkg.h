@@ -15,7 +15,13 @@
 #include "Pkg.shim.h"
 
 #include "Sh.h"
+#include "PkgMeta.h"
+#include "PkgStore.h"
+#include "PkgLock.h"
+#include "PkgGit.h"
+#include "PkgInstall.h"
 #include "PkgIndex.h"
+#include "PkgText.h"
 
 #include "Vec.h"
 #include "Result.h"
@@ -162,15 +168,21 @@ struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
 struct frontend_module_Module;
-struct tool_pkg_PkgIndex;
-struct tool_pkg_IndexRow;
-struct tool_pkg_DepList;
+struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
-struct tool_pkg_LockRow;
-struct tool_pkg_LockParsedRow;
 struct tool_pkg_Pkg;
+struct tool_pkg_PkgIndex;
+struct tool_pkg_PkgMeta;
+struct tool_pkg_DepList;
+struct tool_pkg_IndexRow;
+struct tool_pkg_PkgStore;
 struct tool_pkg_Sha256;
 struct tool_pkg_ShaPaths;
+struct tool_pkg_PkgLock;
+struct tool_pkg_LockRow;
+struct tool_pkg_LockParsedRow;
+struct tool_pkg_PkgGit;
+struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 int tool_pkg_pkg_index_refresh(int, char * *, const char *, const char *);
 int tool_pkg_ct_pkg_lock_roots(const char *, int, char * * *, int *, int *, char * * *, int *, int *);
