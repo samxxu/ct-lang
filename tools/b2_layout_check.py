@@ -82,6 +82,34 @@ SCOPES = {
         },
         "s10": None,
     },
+    "type": {
+        "dir": TYPE_DIR,
+        "units": {
+            "TypeCheck.h.ct": ("TypeCheck", []),
+        },
+        "owner": {
+            "tc_is_iface_type": "TypeCheck.h.ct",
+            "tc_iface_ref_type": "TypeCheck.h.ct",
+            "tc_is_iface_type_text": "TypeCheck.h.ct",
+            "tc_iface_ref_type_text": "TypeCheck.h.ct",
+            "tc_concrete_struct_text": "TypeCheck.h.ct",
+            "tc_expr_type": "TypeCheck.h.ct",
+            "tc_expr_ctype": "TypeCheck.h.ct",
+            "tc_expr_type_text": "TypeCheck.h.ct",
+            "tc_expr_ctype_text": "TypeCheck.h.ct",
+            "tc_maybe_box": "TypeCheck.h.ct",
+            "tc_inst_method_ret_text": "TypeCheck.h.ct",
+            "tc_type_has_array_init": "TypeCheck.h.ct",
+            "tc_init_item_text": "TypeCheck.h.ct",
+            "tc_rewrite_init_text": "TypeCheck.h.ct",
+            "tc_rewrite_init_names": "TypeCheck.h.ct",
+            "tc_new_node": "TypeCheck.h.ct",
+            "tc_needs_init": "TypeCheck.h.ct",
+            "tc_fail": "TypeCheck.h.ct",
+            "tc_last_error": "TypeCheck.h.ct",
+        },
+        "s10": None,
+    },
     "parse": {
         "dir": PARSE_DIR,
         "units": {
@@ -301,6 +329,11 @@ def check(root):
             if not proto and not line.lstrip().startswith("pub "):
                 errs.append("%s: %s has no `pub` prototype in %s"
                             % (key, fn, unit))
+
+        if key == "type" and re.search(r"(?m)^\s*(?:pub\s+)?trait\s+TypeOps\b",
+                                      texts.get("TypeCheck.h.ct", "")):
+            errs.append("type: trait TypeOps is still declared (single-impl "
+                        "trait must be demoted before the split)")
 
         cyc = find_cycle(edges)
         if cyc:
