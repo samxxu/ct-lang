@@ -289,8 +289,56 @@ import backend::verify::Verifier;
 
 namespace backend::lir;
 
+/* D0 §1: one record per former parallel-array row. The fields of a value
+   always move together, and the capacity is the row vector's rather than a
+   compile-time bound. `HoistRef` is the TExpr -> temp map for the whole
+   function; `HoistSlot` is one statement's own entry list; `IntoSlot` is the
+   `into` receiver map; `OwnLocal` is SH-102's owning-handle table;
+   `ParamOwn` is D-013's by-value owning parameter list; `ClosureBinding` is
+   the D21-14 closure-name table. */
+struct ct_hoist_ref {
+    int te;             /* TExpr id that a hoist names */
+    int tmp;
+}
+
+struct ct_hoist_slot {
+    int temp;           /* statement-head hoists, in emission order */
+    int init;
+    int kind;           /* 1 optional temp, 2 receiver temp, 3 into */
+    int type;
+    int cat;
+    int blk;
+}
+
+struct ct_into_slot {
+    int ast;            /* AST `into` node index */
+    int tmp;            /* its promoted temp */
+    int cat;            /* the receiver category (2 = addressed in place) */
+}
+
+struct ct_own_local {
+    const char *name;   /* SH-102 owning locals, declaration order */
+    int block;
+    int kind;
+    const char *prefix;
+    int own;            /* 0 = a borrowed view: no scope release */
+    int notail;         /* 1 = an impl-method parameter: the emitter releases it */
+    int param;          /* LANG-42: 1 = a by-value owning parameter */
+}
+
+struct ct_param_own {
+    const char *name;
+    const char *prefix;
+    int kind;
+}
+
+struct ct_closure_binding {
+    int ci;
+    const char *name;
+}
+
 /* One lowering run. */
-pub struct Lower {
+struct Lower {
     struct TModule *m;
     struct LModule *l;
     int unit;
@@ -323,38 +371,14 @@ pub struct Lower {
     int tmp_start_temps; /* LTemp count at function entry (rollback on abort) */
     int bypass_te;      /* the hoisted root whose own initialiser is lowering */
     int hoist_block;    /* the block the current statement-head hoists live in */
-    int h_map_te[256];  /* TExpr id that a hoist names -> its temp */
-    int h_map_tmp[256];
-    int h_nmap;
-    int h_into_ast[64]; /* AST `into` node index -> its promoted temp */
-    int h_into_tmp[64];
-    int h_into_cat[64]; /* the receiver category (2 = addressed in place) */
-    int h_into_n;
-    int h_temp[64];     /* statement-head hoists, in emission order */
-    int h_init[64];
-    int h_kind[64];     /* 1 optional temp, 2 receiver temp, 3 into */
-    int h_type[64];
-    int h_cat[64];
-    int h_blk[64];
-    int h_n;
-    const char *sb_name[64]; /* SH-102 owning locals, declaration order */
-    int sb_block[64];
-    int sb_kind[64];
-    const char *sb_prefix[64];
-    int sb_own[64];     /* 0 = a borrowed view: no scope release */
-    int sb_notail[64];  /* 1 = an impl-method parameter: the emitter releases it */
-    int sb_param[64];   /* LANG-42: 1 = a by-value owning parameter */
-    int sb_n;
+    Vec<struct ct_hoist_ref> hrefs;      /* TExpr id -> its temp (whole function) */
+    Vec<struct ct_hoist_slot> hoist;     /* the current statement's entry list */
+    Vec<struct ct_into_slot> into;       /* AST `into` node -> promoted temp */
+    Vec<struct ct_own_local> own;        /* SH-102 owning locals */
+    Vec<struct ct_param_own> params;     /* D-013 by-value owning parameters */
+    Vec<struct ct_closure_binding> closure;  /* D21-14 closure bindings in scope */
     int expr_depth;     /* lw_expr recursion guard (a malformed/cyclic row) */
     int hoist_depth;    /* lw_hoist_scan recursion guard */
-    /* D-013 by-value owning parameters: retained at entry, released at exit */
-    int p_n;
-    const char *p_name[64];
-    const char *p_prefix[64];
-    int p_kind[64];
-    int cv_ci[64];      /* closure bindings in scope: name -> closure id */
-    const char *cv_name[64];
-    int cv_n;
 }
 
 static struct Lower g_lower;
@@ -970,7 +994,7 @@ static int lw_name_is_ref(struct Lower *w, const char *name)
    statement's own entry list (`h_n`) is what resets per statement. */
 static int lw_hoist_clear(struct Lower *w)
 {
-    w->h_n = 0;
+    w->hoist.clear();
     w->bypass_te = 0;
     return 0;
 }
@@ -979,18 +1003,19 @@ static int lw_hoist_into_lookup(struct Lower *w, int ast)
 {
     int i;
 
-    for (i = 0; i < w->h_into_n; i++)
-        if (w->h_into_ast[i] == ast) return w->h_into_tmp[i];
+    for (i = 0; i < w->into.len(); i++)
+        if (w->into.at(i)->ast == ast) return w->into.at(i)->tmp;
     return 0;
 }
 
 static int lw_hoist_into_add(struct Lower *w, int ast, int temp, int cat)
 {
-    if (w->h_into_n >= 64) return -1;
-    w->h_into_ast[w->h_into_n] = ast;
-    w->h_into_tmp[w->h_into_n] = temp;
-    w->h_into_cat[w->h_into_n] = cat;
-    w->h_into_n++;
+    struct ct_into_slot r;
+
+    r.ast = ast;
+    r.tmp = temp;
+    r.cat = cat;
+    if (w->into.push(r) == 0) return -1;
     return 0;
 }
 
@@ -998,8 +1023,8 @@ static int lw_hoist_into_cat(struct Lower *w, int ast)
 {
     int i;
 
-    for (i = 0; i < w->h_into_n; i++)
-        if (w->h_into_ast[i] == ast) return w->h_into_cat[i];
+    for (i = 0; i < w->into.len(); i++)
+        if (w->into.at(i)->ast == ast) return w->into.at(i)->cat;
     return 0;
 }
 
@@ -1007,31 +1032,33 @@ static int lw_hoist_lookup(struct Lower *w, int teid)
 {
     int i;
 
-    for (i = 0; i < w->h_nmap; i++)
-        if (w->h_map_te[i] == teid) return w->h_map_tmp[i];
+    for (i = 0; i < w->hrefs.len(); i++)
+        if (w->hrefs.at(i)->te == teid) return w->hrefs.at(i)->tmp;
     return 0;
 }
 
 static int lw_hoist_add(struct Lower *w, int teid, int temp)
 {
-    if (w->h_nmap >= 256) return -1;
-    w->h_map_te[w->h_nmap] = teid;
-    w->h_map_tmp[w->h_nmap] = temp;
-    w->h_nmap++;
+    struct ct_hoist_ref r;
+
+    r.te = teid;
+    r.tmp = temp;
+    if (w->hrefs.push(r) == 0) return -1;
     return 0;
 }
 
 static int lw_hoist_entry(struct Lower *w, int kind, int temp, int init,
                           int type, int cat, int blk)
 {
-    if (w->h_n >= 64) return -1;
-    w->h_temp[w->h_n] = temp;
-    w->h_init[w->h_n] = init;
-    w->h_kind[w->h_n] = kind;
-    w->h_type[w->h_n] = type;
-    w->h_cat[w->h_n] = cat;
-    w->h_blk[w->h_n] = blk;
-    w->h_n++;
+    struct ct_hoist_slot r;
+
+    r.temp = temp;
+    r.init = init;
+    r.kind = kind;
+    r.type = type;
+    r.cat = cat;
+    r.blk = blk;
+    if (w->hoist.push(r) == 0) return -1;
     return 0;
 }
 
@@ -1204,17 +1231,20 @@ static int lw_closure_var(struct Lower *w, const char *name)
     int i;
 
     if (!name || !name[0]) return -1;
-    for (i = w->cv_n - 1; i >= 0; i--)
-        if (w->cv_name[i] && strcmp(w->cv_name[i], name) == 0) return w->cv_ci[i];
+    for (i = w->closure.len() - 1; i >= 0; i--)
+        if (w->closure.at(i)->name
+            && strcmp(w->closure.at(i)->name, name) == 0)
+            return w->closure.at(i)->ci;
     return -1;
 }
 
 static int lw_closure_register(struct Lower *w, const char *name, int ci)
 {
-    if (w->cv_n >= 64) return -1;
-    w->cv_name[w->cv_n] = runtime::text::ct_intern(name ? name : "");
-    w->cv_ci[w->cv_n] = ci;
-    w->cv_n++;
+    struct ct_closure_binding r;
+
+    r.ci = ci;
+    r.name = runtime::text::ct_intern(name ? name : "");
+    if (w->closure.push(r) == 0) return -1;
     return 0;
 }
 
@@ -2240,9 +2270,9 @@ static int lw_drop_base(struct Lower *w, struct ct_lcleanup *c, const char **bas
    filter). */
 static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
                           int line, int col, int all, int parent_block,
-                          int *out, int *nout)
+                          Vec<int> *out)
 {
-    int n = 0, ci, k;
+    int ci, k;
 
     /* deferred entries first, layers inner -> outer, reverse source order */
     for (ci = 0; ci < nchain; ci++) {
@@ -2253,7 +2283,6 @@ static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
             if (c->kind != CL_DEFER && c->kind != CL_ERRDEFER) continue;
             if (edge == 0 && c->on_error) continue;
             if (lw_active(w, c, line, col, all) == 0) continue;
-            if (n >= 64) { lw_abort(w, "L595"); return -1; }
             body = lw_block_stmt(w, c->body_stmt, LB_DEFER_BODY, parent_block);
             if (body <= 0) return -1;
             sid = lmod_new_stmt(w->l, c->kind == CL_ERRDEFER ? LS_ERRDEFER_RUN
@@ -2263,8 +2292,7 @@ static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
             w->l->stmts[sid - 1].body_blk = body;
             w->l->stmts[sid - 1].aux = c->body_stmt;
             w->l->stmts[sid - 1].origin = c->id;
-            out[n] = sid;
-            n++;
+            if (out->push(sid) == 0) return -1;
         }
     }
     /* owned entries second, same layer order. The parser's `autodrop_append`
@@ -2281,7 +2309,6 @@ static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
             if (lw_active(w, c, line, col, all) == 0) continue;
-            if (n >= 64) { lw_abort(w, "L619"); return -1; }
             ex = lw_expr(w, c->body_stmt);
             if (ex <= 0) return -1;
             if (lw_drop_base(w, c, &base) != 0) { w->aborted = 1; return -1; }
@@ -2296,35 +2323,42 @@ static int lw_materialise(struct Lower *w, int *chain, int nchain, int edge,
             w->l->stmts[sid - 1].origin = c->id;
             w->l->stmts[sid - 1].err_edge = c->on_error;
             w->l->stmts[sid - 1].assignable = 1;
-            out[n] = sid;
-            n++;
+            if (out->push(sid) == 0) return -1;
         }
     }
-    *nout = n;
     return 0;
 }
 
-static int lw_add_cleanups_to_stmt(struct Lower *w, int sid, int *ids, int n)
+static int lw_add_cleanups_to_stmt(struct Lower *w, int sid, Vec<int> *ids)
 {
     int i;
-    for (i = 0; i < n; i++)
-        if (lmod_stmt_add_cleanup(w->l, sid, ids[i]) != 0) { w->hard = 1; return -1; }
+    for (i = 0; i < ids->len(); i++)
+        if (lmod_stmt_add_cleanup(w->l, sid, ids->get(i)) != 0) {
+            w->hard = 1;
+            return -1;
+        }
     return 0;
 }
 
-static int lw_add_cleanups_to_block(struct Lower *w, int blk, int *ids, int n)
+static int lw_add_cleanups_to_block(struct Lower *w, int blk, Vec<int> *ids)
 {
     int i;
-    for (i = 0; i < n; i++)
-        if (lmod_block_add_cleanup(w->l, blk, ids[i]) != 0) { w->hard = 1; return -1; }
+    for (i = 0; i < ids->len(); i++)
+        if (lmod_block_add_cleanup(w->l, blk, ids->get(i)) != 0) {
+            w->hard = 1;
+            return -1;
+        }
     return 0;
 }
 
-static int lw_add_tail_to_block(struct Lower *w, int blk, int *ids, int n)
+static int lw_add_tail_to_block(struct Lower *w, int blk, Vec<int> *ids)
 {
     int i;
-    for (i = 0; i < n; i++)
-        if (lmod_block_add_tail(w->l, blk, ids[i]) != 0) { w->hard = 1; return -1; }
+    for (i = 0; i < ids->len(); i++)
+        if (lmod_block_add_tail(w->l, blk, ids->get(i)) != 0) {
+            w->hard = 1;
+            return -1;
+        }
     return 0;
 }
 
@@ -2337,18 +2371,25 @@ static int lw_add_tail_to_block(struct Lower *w, int blk, int *ids, int n)
 static int lw_tail_cleanups(struct Lower *w, int blk, int scope, int skip_owned)
 {
     int chain[1];
-    int ids[64];
-    int n = 0;
+    Vec<int> ids;
+    Vec<int> keep;
+    int n;
 
     chain[0] = scope;
-    if (lw_materialise(w, chain, 1, 0, 0, 0, 1, blk, ids, &n) != 0) return -1;
+    if (lw_materialise(w, chain, 1, 0, 0, 0, 1, blk, &ids) != 0) return -1;
     if (skip_owned) {
-        int i, k = 0;
-        for (i = 0; i < n; i++)
-            if (w->l->stmts[ids[i] - 1].kind != LS_DROP) ids[k++] = ids[i];
-        n = k;
+        int i;
+        for (i = 0; i < ids.len(); i++)
+            if (w->l->stmts[ids.get(i) - 1].kind != LS_DROP)
+                keep.push(ids.get(i));
+        n = lw_add_tail_to_block(w, blk, &keep);
+        if (keep.len() > 0) keep.release();
+        if (ids.len() > 0) ids.release();
+        return n;
     }
-    return lw_add_tail_to_block(w, blk, ids, n);
+    n = lw_add_tail_to_block(w, blk, &ids);
+    if (ids.len() > 0) ids.release();
+    return n;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -2872,15 +2913,16 @@ static int lw_spelling_glue(struct Lower *w, const char *sp, int depth)
 static int lw_sb_add2(struct Lower *w, const char *name, int block, int kind,
                       const char *prefix, int own, int notail)
 {
-    if (w->sb_n >= 64) return -1;
-    w->sb_name[w->sb_n] = runtime::text::ct_intern(name ? name : "");
-    w->sb_block[w->sb_n] = block;
-    w->sb_kind[w->sb_n] = kind;
-    w->sb_prefix[w->sb_n] = runtime::text::ct_intern(prefix ? prefix : "String");
-    w->sb_own[w->sb_n] = own;
-    w->sb_notail[w->sb_n] = notail;
-    w->sb_param[w->sb_n] = 0;
-    w->sb_n++;
+    struct ct_own_local r;
+
+    r.name = runtime::text::ct_intern(name ? name : "");
+    r.block = block;
+    r.kind = kind;
+    r.prefix = runtime::text::ct_intern(prefix ? prefix : "String");
+    r.own = own;
+    r.notail = notail;
+    r.param = 0;
+    if (w->own.push(r) == 0) return -1;
     return 0;
 }
 
@@ -3094,8 +3136,9 @@ static int lw_sb_find(struct Lower *w, const char *name)
 {
     int i;
     if (!name || !name[0]) return -1;
-    for (i = 0; i < w->sb_n; i++)
-        if (w->sb_name[i] && strcmp(w->sb_name[i], name) == 0) return i;
+    for (i = 0; i < w->own.len(); i++)
+        if (w->own.at(i)->name && strcmp(w->own.at(i)->name, name) == 0)
+            return i;
     return -1;
 }
 
@@ -3255,12 +3298,12 @@ static int lw_sb_release_stmt(struct Lower *w, int i, int kind, int ind_span)
     (void)kind;
     e = lmod_new_expr(w->l, LE_NAME, 0, 0, 0);
     if (e <= 0) { w->hard = 1; return -1; }
-    w->l->exprs[e - 1].text = w->sb_name[i];
+    w->l->exprs[e - 1].text = w->own.at(i)->name;
     w->l->exprs[e - 1].type = lmod_type(w->l, "void");
     sid = lmod_new_stmt(w->l, LS_RELEASE, 0, 0, 0);
     if (sid <= 0) { w->hard = 1; return -1; }
     w->l->stmts[sid - 1].expr = e;
-    w->l->stmts[sid - 1].name = w->sb_prefix[i];
+    w->l->stmts[sid - 1].name = w->own.at(i)->prefix;
     return sid;
 }
 
@@ -3498,7 +3541,7 @@ static int lw_match_arm_block(struct Lower *w, int arm_tsid, int match_temp,
 }
 
 static int lw_jump_cleanups(struct Lower *w, int block, int edge, int is_cont,
-                            int line, int col, int *ids, int *n)
+                            int line, int col, Vec<int> *ids)
 {
     int chain[LX_MAX_CHAIN];
     int nchain = 0;
@@ -3509,18 +3552,18 @@ static int lw_jump_cleanups(struct Lower *w, int block, int edge, int is_cont,
     stop_scope = w->l->blocks[loop - 1].scope;
     if (lw_chain(w, w->l->blocks[block - 1].scope, stop_scope, 0, chain, &nchain) != 0)
         return -1;
-    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids, n);
+    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids);
 }
 
 static int lw_return_cleanups(struct Lower *w, int block, int edge, int line,
-                              int col, int *ids, int *n)
+                              int col, Vec<int> *ids)
 {
     int chain[LX_MAX_CHAIN];
     int nchain = 0;
 
     if (lw_chain(w, w->l->blocks[block - 1].scope, 0, SC_FUNC, chain, &nchain) != 0)
         return -1;
-    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids, n);
+    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids);
 }
 
 /* Does the lowered return value name `name`? The AST rule counts a field
@@ -3602,34 +3645,35 @@ static int lw_emit_hoists(struct Lower *w, int block)
     int i, k;
 
     for (k = 1; k <= 3; k++) {
-        for (i = 0; i < w->h_n; i++) {
+        for (i = 0; i < w->hoist.len(); i++) {
+            struct ct_hoist_slot hs = *w->hoist.at(i);
             int sid, init_le = 0;
-            if (w->h_kind[i] != k) continue;
-            if (k != 1 && w->h_init[i] > 0) {
+            if (hs.kind != k) continue;
+            if (k != 1 && hs.init > 0) {
                 /* the initialiser is the hoisted expression itself (the
                    emitter's `raw_call`); lower it with the map bypassed so
                    it prints the call, not the temp. */
-                w->bypass_te = w->h_init[i];
-                init_le = lw_expr(w, w->h_init[i]);
+                w->bypass_te = hs.init;
+                init_le = lw_expr(w, hs.init);
                 w->bypass_te = 0;
                 if (init_le <= 0) return -1;
             }
             sid = lmod_new_stmt(w->l, LS_TEMPDECL, 0, 0, 0);
             if (sid <= 0) { w->hard = 1; return -1; }
-            w->l->stmts[sid - 1].origin = w->h_temp[i];
+            w->l->stmts[sid - 1].origin = hs.temp;
             w->l->stmts[sid - 1].expr = init_le;
-            w->l->stmts[sid - 1].type = w->h_type[i];
-            w->l->stmts[sid - 1].aux = w->h_cat[i];
+            w->l->stmts[sid - 1].type = hs.type;
+            w->l->stmts[sid - 1].aux = hs.cat;
             w->l->stmts[sid - 1].kind = LS_TEMPDECL;
             if (lmod_block_add_stmt(w->l, block, sid) != 0) {
                 w->hard = 1;
                 return -1;
             }
-            if (k == 3 && w->h_blk[i] > 0) {
+            if (k == 3 && hs.blk > 0) {
                 /* The into block is spliced at the same indentation, one
-                   statement at a time; each runs its own hoist pass. `h_blk`
+                   statement at a time; each runs its own hoist pass. `blk`
                    is the into TExpr id; kids 1.. are its statements. */
-                int j, t = w->h_blk[i];
+                int j, t = hs.blk;
                 if (t <= 0 || t > w->m->nexprs) { w->aborted = 1; return -1; }
                 for (j = 1; j < w->m->exprs[t - 1].nkids; j++) {
                     int ss = 0;
@@ -3654,7 +3698,7 @@ static int lw_hoist_for(struct Lower *w, int block, int teid, int top,
     w->hoist_block = block;
     w->hoist_temps = temps;
     if (lw_hoist_scan(w, teid, top) != 0) return -1;
-    if (w->h_n == 0) return 0;
+    if (w->hoist.len() == 0) return 0;
     return lw_emit_hoists(w, block);
 }
 
@@ -4122,7 +4166,7 @@ static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block
         if (t->op == 0 && t->nkids >= 2
             && w->m->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
             tracked = lw_sb_find(w, w->m->exprs[t->kids[0] - 1].text);
-        if (tracked >= 0 && !s->is_borrow && w->sb_own[tracked]) {
+        if (tracked >= 0 && !s->is_borrow && w->own.at(tracked)->own) {
             /* `struct String __ct_soldN = <lhs>; <lhs> = ...; release */
             int stmp, ta = w->m->exprs[t->kids[0] - 1].target_a;
             if (ta <= 0 || ta > w->m->nvars) {
@@ -4135,12 +4179,14 @@ static int lw_stmt_expr(struct Lower *w, struct ct_tstmt *s, int tsid, int block
             w->l->stmts[sid - 1].sold_temp = stmp;
             w->l->stmts[sid - 1].value_type =
                 lmod_cspell(w->l, lw_type(w, w->m->vars[ta - 1].type));
-            w->l->stmts[sid - 1].retain_pfx = w->sb_prefix[tracked];
+            w->l->stmts[sid - 1].retain_pfx = w->own.at(tracked)->prefix;
             if (lw_tir_is_place(&w->m->exprs[t->kids[1] - 1]))
                 w->l->stmts[sid - 1].retain_rhs = 1;
         } else if (tracked >= 0 && s->is_borrow) {
             /* a borrowed right-hand side: the target owns nothing */
-            w->sb_own[tracked] = 0;
+            struct ct_own_local r = *w->own.at(tracked);
+            r.own = 0;
+            w->own.set(tracked, r);
         }
         e = lw_expr(w, t->kids[0]);
         if (e <= 0) return 0;
@@ -4166,8 +4212,8 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
     int sid;
     int e;
     (void)tsid;
-    int ids[64];
-    int n = 0, bid = block;
+    Vec<int> ids;
+    int bid = block;
     struct ct_lblock *b = &w->l->blocks[bid - 1];
     if (b->term != LT_NONE) { lw_abort(w, "L783"); return 0; }
     if (s->nkids > 1) { lw_abort(w, "L784"); return 0; }
@@ -4213,8 +4259,9 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
         b->ret_expr = e;
     }
     if (lw_return_cleanups(w, block, s->err_edge, s->span.line,
-                           s->span.col, ids, &n) != 0) return 0;
-    if (lw_add_cleanups_to_block(w, block, ids, n) != 0) return 0;
+                           s->span.col, &ids) != 0) return 0;
+    if (lw_add_cleanups_to_block(w, block, &ids) != 0) return 0;
+    if (ids.len() > 0) ids.release();
     {
         /* SH-102 first: a live owning string handle forces the value
            into `__ct_sretN` and releases the other handles first.
@@ -4260,15 +4307,16 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
             lw_abort(w, "Lviewret");
             return 0;
         }
-        for (q = 0; q < w->sb_n; q++)
-            if (lw_block_within(w, block, w->sb_block[q])) active++;
+        for (q = 0; q < w->own.len(); q++)
+            if (lw_block_within(w, block, w->own.at(q)->block)) active++;
         if (s->nkids == 1 && w->m->exprs[s->kids[0] - 1].kind
             == TK_NAME_LOCAL) {
             const char *nm = w->m->exprs[s->kids[0] - 1].text;
-            for (q = w->sb_n - 1; q >= 0; q--)
-                if (w->sb_name[q] && strcmp(w->sb_name[q], nm) == 0
-                    && w->sb_own[q]
-                    && lw_block_within(w, block, w->sb_block[q])) {
+            for (q = w->own.len() - 1; q >= 0; q--)
+                if (w->own.at(q)->name
+                    && strcmp(w->own.at(q)->name, nm) == 0
+                    && w->own.at(q)->own
+                    && lw_block_within(w, block, w->own.at(q)->block)) {
                     moved = q;
                     break;
                 }
@@ -4294,13 +4342,13 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
                and a by-value parameter's caller reference keeps the
                view alive. The old view skip left the release to the
                block tail, i.e. after the return (unreachable). */
-            for (q = w->sb_n - 1; q >= 0; q--) {
+            for (q = w->own.len() - 1; q >= 0; q--) {
                 int rsid;
                 int view_ret = lw_spelling_view(rsp)
                     && b->ret_expr > 0
                     && lw_lir_mentions(w, b->ret_expr,
-                                       w->sb_name[q]);
-                if (q == moved || !w->sb_own[q]) continue;
+                                       w->own.at(q)->name);
+                if (q == moved || !w->own.at(q)->own) continue;
                 /* LANG-42: a local owner the returned view still names
                    is the buffer the view borrows; releasing it here
                    would hand the caller a dangling view. Keep the leak
@@ -4308,8 +4356,8 @@ static int lw_stmt_ret(struct Lower *w, struct ct_tstmt *s, int tsid, int block,
                    this frame's retained reference -- the caller's
                    reference keeps the buffer alive -- so it is
                    released on the return edge like every other owner. */
-                if (view_ret && !w->sb_param[q]) continue;
-                if (!lw_block_within(w, block, w->sb_block[q])) continue;
+                if (view_ret && !w->own.at(q)->param) continue;
+                if (!lw_block_within(w, block, w->own.at(q)->block)) continue;
                 rsid = lw_sb_release_stmt(w, q, 1, 0);
                 if (rsid <= 0) return 0;
                 if (lmod_block_add_cleanup(w->l, block, rsid) != 0) {
@@ -4544,8 +4592,7 @@ static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block
 {
     int sid;
     (void)tsid;
-    int ids[64];
-    int n = 0;
+    Vec<int> ids;
     if (s->nkids != 0) { lw_abort(w, "L885"); return 0; }
     sid = lmod_new_stmt(w->l, LS_JUMP, s->span.file, s->span.line, s->span.col);
     if (sid <= 0) { w->hard = 1; return 0; }
@@ -4556,8 +4603,9 @@ static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block
     w->l->stmts[sid - 1].scope = s->scope;
     if (lw_jump_cleanups(w, block, s->err_edge,
                          s->kind == TS_CONT, s->span.line,
-                         s->span.col, ids, &n) != 0) return 0;
-    if (lw_add_cleanups_to_stmt(w, sid, ids, n) != 0) return 0;
+                         s->span.col, &ids) != 0) return 0;
+    if (lw_add_cleanups_to_stmt(w, sid, &ids) != 0) return 0;
+    if (ids.len() > 0) ids.release();
     /* SH-102: the jump skips the closing brace of every block it
        leaves, so the owning handles declared inside the loop / switch
        body are released here (after the defer cleanups, before the
@@ -4565,14 +4613,14 @@ static int lw_stmt_jump(struct Lower *w, struct ct_tstmt *s, int tsid, int block
     {
         int q;
         int target = w->l->stmts[sid - 1].target;
-        for (q = w->sb_n - 1; q >= 0; q--) {
+        for (q = w->own.len() - 1; q >= 0; q--) {
             int rsid;
-            if (!w->sb_own[q] || w->sb_notail[q]) continue;
+            if (!w->own.at(q)->own || w->own.at(q)->notail) continue;
             /* live at the jump (its block encloses this one) and
                declared inside the construct being left */
-            if (!lw_block_within(w, block, w->sb_block[q])) continue;
-            if (!lw_block_within(w, w->sb_block[q], target)) continue;
-            rsid = lw_sb_release_stmt(w, q, w->sb_kind[q], 0);
+            if (!lw_block_within(w, block, w->own.at(q)->block)) continue;
+            if (!lw_block_within(w, w->own.at(q)->block, target)) continue;
+            rsid = lw_sb_release_stmt(w, q, w->own.at(q)->kind, 0);
             if (rsid <= 0) return 0;
             if (lmod_stmt_add_cleanup(w->l, sid, rsid) != 0) {
                 w->hard = 1;
@@ -4923,10 +4971,11 @@ static int lw_sb_tail(struct Lower *w, int blk)
        return edge (see the TS_RETURN lowering), where they print before the
        return. Adding them to the tail would print dead code after it. */
     if (w->l->blocks[blk - 1].term == LT_RETURN) return 0;
-    for (q = w->sb_n - 1; q >= 0; q--) {
+    for (q = w->own.len() - 1; q >= 0; q--) {
         int rsid;
-        if (w->sb_block[q] != blk || !w->sb_own[q] || w->sb_notail[q]) continue;
-        rsid = lw_sb_release_stmt(w, q, w->sb_kind[q], 0);
+        if (w->own.at(q)->block != blk || !w->own.at(q)->own
+            || w->own.at(q)->notail) continue;
+        rsid = lw_sb_release_stmt(w, q, w->own.at(q)->kind, 0);
         if (rsid <= 0) return -1;
         if (lmod_block_add_tail(w->l, blk, rsid) != 0) {
             w->hard = 1;
@@ -4967,11 +5016,11 @@ static int lw_lower_func(struct Lower *w, int decl)
     w->func = f;
     w->func_scope = d->scope;
     w->func_has_self = 0;
-    w->cv_n = 0;
-    w->sb_n = 0;
-    w->p_n = 0;
-    w->h_nmap = 0;
-    w->h_into_n = 0;
+    w->closure.clear();
+    w->own.clear();
+    w->params.clear();
+    w->hrefs.clear();
+    w->into.clear();
     w->ret_type = w->l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
         || (lw_spelling_by_value(rs) && lw_own_kind(w, rs) != 0)) {
@@ -5024,15 +5073,20 @@ static int lw_lower_func(struct Lower *w, int decl)
                 }
                 pk = (!v->is_ref && lw_spelling_by_value(psp))
                          ? lw_own_kind(w, psp) : 0;
-                if (pk && w->p_n < 64) {
+                if (pk) {
                     /* D-013 §3: a by-value owning parameter is retained at
                        entry (the caller keeps its own reference) and the
                        callee releases it on every exit. Registered before the
                        body so exits see it; the root block is created first. */
-                    w->p_name[w->p_n] = v->name;
-                    w->p_prefix[w->p_n] = lw_own_prefix(w, psp, pk);
-                    w->p_kind[w->p_n] = pk;
-                    w->p_n++;
+                    struct ct_param_own pr;
+
+                    pr.name = v->name;
+                    pr.prefix = lw_own_prefix(w, psp, pk);
+                    pr.kind = pk;
+                    if (w->params.push(pr) == 0) {
+                        w->hard = 1;
+                        return 0;
+                    }
                 }
             }
             if (lmod_func_add_param(w->l, f, v->name, lw_type(w, v->type), 0) != 0) {
@@ -5050,20 +5104,27 @@ static int lw_lower_func(struct Lower *w, int decl)
         w->root = root;
         w->l->funcs[f - 1].root = root;
         /* the parameter retains come before every body statement */
-        for (i = 0; i < w->p_n; i++) {
+        for (i = 0; i < w->params.len(); i++) {
             int rsid = lmod_new_stmt(w->l, LS_RETAINPARAM,
                                      w->l->blocks[root - 1].span.file,
                                      w->l->blocks[root - 1].span.line,
                                      w->l->blocks[root - 1].span.col);
             if (rsid <= 0) { w->hard = 1; return 0; }
-            if (lw_sb_add2(w, w->p_name[i], root, w->p_kind[i],
-                           w->p_prefix[i], 1, d->is_method ? 1 : 0) != 0) {
+            if (lw_sb_add2(w, w->params.at(i)->name, root,
+                           w->params.at(i)->kind,
+                           w->params.at(i)->prefix, 1,
+                           d->is_method ? 1 : 0) != 0) {
                 w->hard = 1;
                 return 0;
             }
-            w->sb_param[w->sb_n - 1] = 1;
-            w->l->stmts[rsid - 1].name = w->sb_name[w->sb_n - 1];
-            w->l->stmts[rsid - 1].retain_pfx = w->p_prefix[i];
+            {
+                struct ct_own_local r = *w->own.at(w->own.len() - 1);
+                r.param = 1;
+                w->own.set(w->own.len() - 1, r);
+            }
+            w->l->stmts[rsid - 1].name =
+                w->own.at(w->own.len() - 1)->name;
+            w->l->stmts[rsid - 1].retain_pfx = w->params.at(i)->prefix;
             /* An impl method's prologue is printed by the emitter, which
                writes its own `sb_retain_params`; only a plain function body
                owes the entry retains. The scope tracking is the same. */
