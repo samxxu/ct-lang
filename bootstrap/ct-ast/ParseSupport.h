@@ -90,6 +90,7 @@ struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
+struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -275,8 +276,7 @@ struct frontend_parse_ParseSupport {
     int diag_codes;
     int * slice_used;
     int map_sig;
-    char map_headers[16][64];
-    int nmap_headers;
+    struct Vec_char_p map_headers;
     char * raw;
     int rawcap;
     int builtin_map_used;

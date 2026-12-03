@@ -77,6 +77,7 @@ struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
+struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -172,55 +173,95 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
-int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
-static const char * frontend_parse_g_map_std_name[] = {
-    "size_t", "size_t", "size_t", "size_t", "size_t", "size_t", "size_t",
-    "ptrdiff_t", "wchar_t", "wchar_t", "wchar_t", "max_align_t",
-    "FILE", "fpos_t",
-    "time_t", "clock_t", "div_t", "ldiv_t", "lldiv_t",
-    "int8_t", "int16_t", "int32_t", "int64_t",
-    "uint8_t", "uint16_t", "uint32_t", "uint64_t",
-    "int_least8_t", "int_least16_t", "int_least32_t", "int_least64_t",
-    "uint_least8_t", "uint_least16_t", "uint_least32_t", "uint_least64_t",
-    "int_fast8_t", "int_fast16_t", "int_fast32_t", "int_fast64_t",
-    "uint_fast8_t", "uint_fast16_t", "uint_fast32_t", "uint_fast64_t",
-    "intptr_t", "uintptr_t", "intmax_t", "uintmax_t", "imaxdiv_t",
-    "bool", "va_list", "char16_t", "char32_t", "wint_t", "mbstate_t",
-    "sig_atomic_t", "fenv_t", "fexcept_t",
-    "off_t", "pid_t", "ssize_t", "uid_t", "gid_t", "mode_t", "dev_t",
-    "ino_t", "nlink_t", "blksize_t", "blkcnt_t", "clockid_t", "timer_t",
-    "key_t",
-    "socklen_t",
-    "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
-    "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
-    "pthread_spinlock_t",
-    "DIR", "locale_t",
-    0
+struct frontend_parse_StdRow {
+    const char * name;
+    const char * header;
 };
-static const char * frontend_parse_g_map_std_header[] = {
-    "stddef.h", "stdio.h", "stdlib.h", "string.h", "time.h", "wchar.h", "uchar.h",
-    "stddef.h", "stddef.h", "stdlib.h", "wchar.h", "stddef.h",
-    "stdio.h", "stdio.h",
-    "time.h", "time.h", "stdlib.h", "stdlib.h", "stdlib.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h", "inttypes.h",
-    "stdbool.h", "stdarg.h", "uchar.h", "uchar.h", "wchar.h", "wchar.h",
-    "signal.h", "fenv.h", "fenv.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h",
-    "sys/types.h",
-    "sys/socket.h",
-    "pthread.h", "pthread.h", "pthread.h", "pthread.h",
-    "pthread.h", "pthread.h", "pthread.h",
-    "pthread.h",
-    "dirent.h", "locale.h"
+int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport *, const char *);
+static const struct frontend_parse_StdRow frontend_parse_g_std_rows[] = {
+    { "size_t", "stddef.h" },
+    { "size_t", "stdio.h" },
+    { "size_t", "stdlib.h" },
+    { "size_t", "string.h" },
+    { "size_t", "time.h" },
+    { "size_t", "wchar.h" },
+    { "size_t", "uchar.h" },
+    { "ptrdiff_t", "stddef.h" },
+    { "wchar_t", "stddef.h" },
+    { "wchar_t", "stdlib.h" },
+    { "wchar_t", "wchar.h" },
+    { "max_align_t", "stddef.h" },
+    { "FILE", "stdio.h" },
+    { "fpos_t", "stdio.h" },
+    { "time_t", "time.h" },
+    { "clock_t", "time.h" },
+    { "div_t", "stdlib.h" },
+    { "ldiv_t", "stdlib.h" },
+    { "lldiv_t", "stdlib.h" },
+    { "int8_t", "stdint.h" },
+    { "int16_t", "stdint.h" },
+    { "int32_t", "stdint.h" },
+    { "int64_t", "stdint.h" },
+    { "uint8_t", "stdint.h" },
+    { "uint16_t", "stdint.h" },
+    { "uint32_t", "stdint.h" },
+    { "uint64_t", "stdint.h" },
+    { "int_least8_t", "stdint.h" },
+    { "int_least16_t", "stdint.h" },
+    { "int_least32_t", "stdint.h" },
+    { "int_least64_t", "stdint.h" },
+    { "uint_least8_t", "stdint.h" },
+    { "uint_least16_t", "stdint.h" },
+    { "uint_least32_t", "stdint.h" },
+    { "uint_least64_t", "stdint.h" },
+    { "int_fast8_t", "stdint.h" },
+    { "int_fast16_t", "stdint.h" },
+    { "int_fast32_t", "stdint.h" },
+    { "int_fast64_t", "stdint.h" },
+    { "uint_fast8_t", "stdint.h" },
+    { "uint_fast16_t", "stdint.h" },
+    { "uint_fast32_t", "stdint.h" },
+    { "uint_fast64_t", "stdint.h" },
+    { "intptr_t", "stdint.h" },
+    { "uintptr_t", "stdint.h" },
+    { "intmax_t", "stdint.h" },
+    { "uintmax_t", "stdint.h" },
+    { "imaxdiv_t", "inttypes.h" },
+    { "bool", "stdbool.h" },
+    { "va_list", "stdarg.h" },
+    { "char16_t", "uchar.h" },
+    { "char32_t", "uchar.h" },
+    { "wint_t", "wchar.h" },
+    { "mbstate_t", "wchar.h" },
+    { "sig_atomic_t", "signal.h" },
+    { "fenv_t", "fenv.h" },
+    { "fexcept_t", "fenv.h" },
+    { "off_t", "sys/types.h" },
+    { "pid_t", "sys/types.h" },
+    { "ssize_t", "sys/types.h" },
+    { "uid_t", "sys/types.h" },
+    { "gid_t", "sys/types.h" },
+    { "mode_t", "sys/types.h" },
+    { "dev_t", "sys/types.h" },
+    { "ino_t", "sys/types.h" },
+    { "nlink_t", "sys/types.h" },
+    { "blksize_t", "sys/types.h" },
+    { "blkcnt_t", "sys/types.h" },
+    { "clockid_t", "sys/types.h" },
+    { "timer_t", "sys/types.h" },
+    { "key_t", "sys/types.h" },
+    { "socklen_t", "sys/socket.h" },
+    { "pthread_t", "pthread.h" },
+    { "pthread_mutex_t", "pthread.h" },
+    { "pthread_cond_t", "pthread.h" },
+    { "pthread_attr_t", "pthread.h" },
+    { "pthread_key_t", "pthread.h" },
+    { "pthread_rwlock_t", "pthread.h" },
+    { "pthread_barrier_t", "pthread.h" },
+    { "pthread_spinlock_t", "pthread.h" },
+    { "DIR", "dirent.h" },
+    { "locale_t", "locale.h" },
+    { 0, 0 }
 };
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
@@ -235,12 +276,12 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
 int frontend_parse_map_std_typedef(struct frontend_parse_ParseSupport * self, const char * name) {
     int i;
     int h;
-    for (i = 0; frontend_parse_g_map_std_name[i]; i++) {
-        if (strcmp(frontend_parse_g_map_std_name[i], name) != 0) {
+    for (i = 0; frontend_parse_g_std_rows[i].name; i++) {
+        if (strcmp(frontend_parse_g_std_rows[i].name, name) != 0) {
             continue;
         }
-        for (h = 0; h < self->nmap_headers; h++) {
-            if (strcmp(self->map_headers[h], frontend_parse_g_map_std_header[i]) == 0) {
+        for (h = 0; h < Vec_char_p_len(&self->map_headers); h++) {
+            if (strcmp(Vec_char_p_get(&self->map_headers, h), frontend_parse_g_std_rows[i].header) == 0) {
                 return 1;
             }
         }

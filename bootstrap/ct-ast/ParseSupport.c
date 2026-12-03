@@ -103,6 +103,7 @@ struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
+struct frontend_parse_StdRow;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -1499,13 +1500,14 @@ static void frontend_parse_ParseSupport_frontend_parse_SupportOps_map_sig_begin(
     (void)(_self);
     (void)(is_map);
     _self->map_sig = 0;
-    _self->nmap_headers = 0;
+    Vec_char_p_clear(&_self->map_headers);
 }
 
 static void frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include(void *self, const char * line) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * p;
     const char * b;
+    const char * h;
     char close;
     char hdr[64];
     int n;
@@ -1536,16 +1538,18 @@ static void frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include(vo
     }
     memcpy(hdr, b, (size_t)(n));
     hdr[n] = 0;
-    for (i = 0; i < _self->nmap_headers; i++) {
-        if (strcmp(_self->map_headers[i], hdr) == 0) {
+    for (i = 0; i < Vec_char_p_len(&_self->map_headers); i++) {
+        if (strcmp(Vec_char_p_get(&_self->map_headers, i), hdr) == 0) {
             return;
         }
     }
-    if (_self->nmap_headers >= 16) {
+    if (Vec_char_p_len(&_self->map_headers) >= 16) {
         return;
     }
-    snprintf(_self->map_headers[_self->nmap_headers], 64, "%s", hdr);
-    _self->nmap_headers++;
+    h = runtime_text_ct_internf("%s", hdr);
+    if (h) {
+        Vec_char_p_push(&_self->map_headers, (char *)(h));
+    }
 }
 
 const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable = {
