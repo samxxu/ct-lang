@@ -3,25 +3,26 @@
 
 The package manager used to keep all 45 helpers in one namespace trait
 (`trait PkgOps` + `impl PkgOps for Pkg`) because the emitter cannot spread one
-struct's impl over several units (`Pkg.h.ct` header comment).  The split into
-`PkgText` / `PkgMeta` / `PkgStore` / `PkgLock` / `PkgGit` / `PkgInstall` needs
-free functions, so B1 removes the trait first and moves the bodies afterwards.
+struct's impl over several units. B1 removes the trait, moves the shared text
+pool/state into the zero-dependency `PkgText` base, then peels the components
+off in dependency order (`PkgMeta <- PkgStore <- PkgLock/PkgGit <- PkgInstall
+<- Pkg` facade).
 
 Checks (`--check`):
 
   * `trait PkgOps` / `impl PkgOps` / `use PkgOps` are gone from `tool/pkg`;
   * every one of the 45 former methods still exists as a `pkgo_<name>` free
-    function (same name, one definition, not a macro), so the de-trait is a
-    rename, not a deletion;
-  * no body still calls `self-><method>(` or `g_pkg.<method>(`;
-  * `PkgText.h.ct` is the zero-dependency base: it imports no `tool::pkg`
-    unit, declares `pub struct Pkg` (the state every other component takes)
-    and `pub struct PkgText`, and owns the 15 text/pool functions;
-  * `Pkg.h.ct` imports `PkgText` and no longer defines the moved bodies;
+    function (one definition), and no body still calls `self-><method>(`;
+  * each `EXPECT` unit exists, declares `pub struct <unit>`, owns exactly its
+    listed functions and record types (`pub struct`), and imports only units
+    its layer may depend on;
+  * `PkgText` imports no `tool::pkg` unit (zero-dependency base);
+  * the single `pub struct Pkg g_pkg;` lives in `PkgText`; no other unit
+    defines it;
   * the `tool/pkg` import graph has no cycle.
 
-`--selftest` builds a throwaway tree and requires each violation to turn
-`--check` red while a clean split stays green.
+`--selftest` builds a throwaway tree and requires seven negatives to turn
+`--check` red while the clean split stays green.
 
 Usage: python3 tools/pkg_layout_check.py --check [--root R]
        python3 tools/pkg_layout_check.py --selftest
@@ -36,10 +37,8 @@ import sys
 import tempfile
 
 PKG_DIR = os.path.join("selfhost", "ct-ast", "tool", "pkg")
-TEXT_UNIT = "PkgText.h.ct"
 HOST_UNIT = "Pkg.h.ct"
 
-# The 45 methods `trait PkgOps` declared, in source order.
 METHODS = [
     "append_words", "lock_reserve", "owned_alloc", "owned_grow", "owned_free",
     "text_grow", "text_begin", "text_cat", "text_quote", "text_dupn",
@@ -52,8 +51,6 @@ METHODS = [
     "dep_name", "get", "install", "get_main", "install_main",
 ]
 
-# PkgText owns the text builders and the owned pool; everything else is a
-# later component (or still in the host unit while B1 is in flight).
 TEXT_FUNCS = [
     "pkg_text_printf", "pkg_text_setf", "pkg_pathf",
     "pkgo_append_words", "pkgo_owned_alloc", "pkgo_owned_grow",
@@ -61,6 +58,51 @@ TEXT_FUNCS = [
     "pkgo_text_quote", "pkgo_text_dupn", "pkgo_text_dup", "pkgo_row",
     "pkgo_text_fgets",
 ]
+META_FUNCS = [
+    "pkg_read_meta", "pkg_read_identity", "pkg_identity_msg",
+    "pkg_version_component_ok", "pkg_check_requires", "pkg_deps_ensure",
+    "pkg_deps_free", "pkg_url_msg", "pkg_url_validate", "index_row_parse",
+    "index_row_check", "index_legacy_msg", "pkg_index_lookup", "sha_hex_ok",
+    "pkgo_read_manifest", "pkgo_version_parse", "pkgo_version_cmp",
+    "pkgo_range_match", "pkgo_split_spec", "pkgo_is_git_ref", "pkgo_git_url",
+    "pkgo_git_name", "pkgo_dep_name",
+]
+STORE_FUNCS = [
+    "sha256_init", "sha256_block", "sha256_update", "sha256_final",
+    "sha256_hex", "sha256_file", "sha_join", "sha_copy", "sha_paths_add",
+    "sha_paths_free", "sha_collect", "sha_sort", "pkgo_copy_file",
+    "pkgo_copy_tree", "pkgo_dir_digest", "pkgo_ensure_dir", "pkg_store_root",
+    "pkg_store_dir", "pkg_store_pkgdir", "pkg_mkdirs", "pkg_identity_check",
+    "pkg_store_commit",
+]
+LOCK_FUNCS = [
+    "pkgo_lock_reserve", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
+    "pkg_ptrrows_ensure", "pkgo_seen_ensure", "pkgo_recs_ensure",
+    "pkg_verify_lock", "pkg_lock_keep", "pkg_update", "pkg_update_v2",
+    "pkg_verify", "pkg_verify_strict", "manifest_strict_default",
+]
+GIT_FUNCS = [
+    "pkgo_git_diag", "pkgo_scrub", "pkgo_git_avail", "pkgo_sh_quote",
+    "pkgo_sh_quote_flags", "pkgo_git_run", "pkgo_read_line_of",
+    "pkgo_git_pick_tag",
+]
+INSTALL_FUNCS = [
+    "pkgo_fetch_git", "pkgo_get_git", "pkgo_get_spec", "pkgo_get_one",
+    "pkgo_remember_dep", "pkgo_get", "pkgo_install", "pkgo_get_main",
+    "pkgo_install_main", "pkg_migrate",
+]
+FACADE_FUNCS = [
+    "pkg_index_verify", "pkg_index_refresh", "ct_pkg_lock_roots",
+    "ct_pkg_get", "ct_pkg_install", "ct_pkg_update", "ct_pkg_verify",
+    "ct_pkg_migrate", "ct_index_verify", "ct_index_refresh",
+]
+
+# unit -> (own functions, own record types, allowed tool::pkg imports)
+EXPECT = {
+    "PkgText.h.ct": (TEXT_FUNCS, ["PkgText", "Pkg", "PkgRec"], []),
+    "PkgMeta.h.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
+                     ["PkgText", "PkgIndex"]),
+}
 
 TRAIT_DECL = re.compile(r"(?m)^\s*trait\s+PkgOps\b")
 IMPL_DECL = re.compile(r"(?m)^\s*impl\s+PkgOps\b")
@@ -91,13 +133,6 @@ def functions_by_unit(root):
     return out
 
 
-def pkg_imports(texts):
-    edges = {}
-    for name, text in texts.items():
-        edges[name] = sorted(set(IMPORT_RX.findall(text)))
-    return edges
-
-
 def find_cycle(edges):
     state = {}
     stack = []
@@ -106,13 +141,12 @@ def find_cycle(edges):
         state[node] = 1
         stack.append(node)
         for nxt in edges.get(node, []):
-            unit = nxt + ".h.ct"
-            if unit not in edges:
+            if nxt not in edges:
                 continue
-            if state.get(unit) == 1:
-                return stack[stack.index(unit):] + [unit]
-            if state.get(unit) is None:
-                got = dfs(unit)
+            if state.get(nxt) == 1:
+                return stack[stack.index(nxt):] + [nxt]
+            if state.get(nxt) is None:
+                got = dfs(nxt)
                 if got:
                     return got
         stack.pop()
@@ -132,7 +166,9 @@ def check(root):
     errs = []
     if not texts:
         return ["%s: no .ct units found" % PKG_DIR]
+    edges = {name: sorted(set(IMPORT_RX.findall(text))) for name, text in texts.items()}
     joined = "\n".join(texts.values())
+
     for rx, what in ((TRAIT_DECL, "trait PkgOps"),
                      (IMPL_DECL, "impl PkgOps"),
                      (USE_DECL, "use PkgOps")):
@@ -140,8 +176,7 @@ def check(root):
             errs.append("%s is still declared in %s" % (what, PKG_DIR))
 
     units = functions_by_unit(root)
-    seen = {}
-    where = {}
+    seen, where = {}, {}
     for unit, info in units.items():
         for f in info["functions"]:
             seen[f["name"]] = seen.get(f["name"], 0) + 1
@@ -152,39 +187,51 @@ def check(root):
             errs.append("method %s: expected exactly one pkgo_%s definition, found %d"
                         % (name, name, n))
     for name in METHODS:
-        rx = re.compile(r"\b(?:self->|g_pkg\.)%s\s*\(" % re.escape(name))
-        if rx.search(joined):
+        if re.search(r"\b(?:self->|g_pkg\.)%s\s*\(" % re.escape(name), joined):
             errs.append("a body still calls the removed method %s via self/g_pkg" % name)
 
-    # --- component placement (stage 1 slice 2: PkgText) ---
-    if TEXT_UNIT not in texts:
-        errs.append("%s is missing: the component split needs its base unit" % TEXT_UNIT)
-    else:
-        edges = pkg_imports(texts)
-        if edges.get(TEXT_UNIT):
-            errs.append("%s must not import a tool::pkg unit (zero-dependency base)"
-                        % TEXT_UNIT)
-        if not re.search(r"(?m)^pub\s+struct\s+PkgText\b", texts[TEXT_UNIT]):
-            errs.append("%s declares no `pub struct PkgText`" % TEXT_UNIT)
-        if not re.search(r"(?m)^pub\s+struct\s+Pkg\b", texts[TEXT_UNIT]):
-            errs.append("%s must define `pub struct Pkg` exactly once" % TEXT_UNIT)
-        for name in TEXT_FUNCS:
-            got = where.get(name, [])
-            if got != [TEXT_UNIT]:
-                errs.append("%s: expected a single definition in %s, found %s"
-                            % (name, TEXT_UNIT, got or "none"))
-    for unit, text in texts.items():
-        if unit == TEXT_UNIT:
+    # --- component placement ---
+    for unit, (funcs, types, allowed) in EXPECT.items():
+        if unit not in texts:
+            errs.append("%s is missing: the component split needs this unit" % unit)
             continue
-        if re.search(r"(?m)^pub\s+struct\s+Pkg\b", text):
-            errs.append("%s defines a second `struct Pkg` (only %s may)"
-                        % (unit, TEXT_UNIT))
+        text = texts[unit]
+        if not re.search(r"(?m)^pub\s+struct\s+%s\s*\{" % re.escape(unit[:-5]), text):
+            errs.append("%s declares no `pub struct %s`" % (unit, unit[:-5]))
+        for t in types:
+            if not re.search(r"(?m)^pub\s+struct\s+%s\s*\{" % re.escape(t), text):
+                errs.append("%s: `pub struct %s` is missing" % (unit, t))
+            for other, ot in texts.items():
+                if other == unit:
+                    continue
+                if re.search(r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{" % re.escape(t), ot):
+                    errs.append("%s also defines struct %s (only %s may)" % (other, t, unit))
+        for f in funcs:
+            got = where.get(f, [])
+            if got != [unit]:
+                errs.append("%s: expected a single definition in %s, found %s"
+                            % (f, unit, got or "none"))
+        for dep in edges.get(unit, []):
+            if dep not in allowed:
+                errs.append("%s imports tool::pkg::%s; allowed: %s"
+                            % (unit, dep, ", ".join(allowed) or "none"))
+
+    # g_pkg: one shared instance, in the base unit
+    gpkg = [u for u, t in texts.items()
+            if re.search(r"(?m)^\s*(?:pub\s+)?struct\s+Pkg\s+g_pkg\s*;", t)]
+    if gpkg != ["PkgText.h.ct"]:
+        errs.append("g_pkg must be defined once in PkgText.h.ct, found %s" % (gpkg or "none"))
+    if re.search(r"(?m)^\s*static\s+struct\s+Pkg\s+g_pkg\s*;", joined):
+        errs.append("a static g_pkg still shadows the shared instance")
+
     if HOST_UNIT not in texts:
         errs.append("%s is missing" % HOST_UNIT)
-    elif TEXT_UNIT in texts and "PkgText" not in pkg_imports(texts).get(HOST_UNIT, []):
-        errs.append("%s does not import tool::pkg::PkgText" % HOST_UNIT)
+    else:
+        for unit in EXPECT:
+            if unit in texts and unit[:-5] not in edges.get(HOST_UNIT, []):
+                errs.append("%s does not import tool::pkg::%s" % (HOST_UNIT, unit[:-5]))
 
-    cyc = find_cycle(pkg_imports(texts))
+    cyc = find_cycle(edges)
     if cyc:
         errs.append("tool/pkg import cycle: %s" % " -> ".join(cyc))
     return errs
@@ -193,23 +240,30 @@ def check(root):
 def make_tree(root):
     base = os.path.join(root, PKG_DIR)
     os.makedirs(base)
-    rest = [m for m in METHODS if "pkgo_" + m not in TEXT_FUNCS]
-    host = (
-        "namespace tool::pkg;\n"
-        "import tool::pkg::PkgText;\n"
-        + "".join("static int pkgo_%s(struct Pkg *self);\n" % m for m in rest)
-        + "".join("static int pkgo_%s(struct Pkg *self) { return 0; }\n" % m
-                  for m in rest)
-    )
-    text = (
-        "namespace tool::pkg;\n"
-        "pub struct PkgText { int unused; }\n"
-        "pub struct Pkg { int x; }\n"
-        + "".join("pub int %s(struct Pkg *self);\n" % f for f in TEXT_FUNCS)
-        + "".join("int %s(struct Pkg *self) { return 0; }\n" % f for f in TEXT_FUNCS)
-    )
-    open(os.path.join(base, HOST_UNIT), "w", encoding="utf-8").write(host)
-    open(os.path.join(base, TEXT_UNIT), "w", encoding="utf-8").write(text)
+    owned = set()
+    for unit, (funcs, _types, _allowed) in EXPECT.items():
+        owned.update(funcs)
+    rest = ["pkgo_" + m for m in METHODS if "pkgo_" + m not in owned]
+    host = ["namespace tool::pkg;"]
+    for unit in EXPECT:
+        host.append("import tool::pkg::%s;" % unit[:-5])
+    host.append("import tool::pkg::PkgIndex;")
+    host += ["static int %s(struct Pkg *self);" % f for f in rest]
+    host += ["static int %s(struct Pkg *self) { return 0; }" % f for f in rest]
+    open(os.path.join(base, HOST_UNIT), "w", encoding="utf-8").write("\n".join(host) + "\n")
+
+    for unit, (funcs, types, allowed) in EXPECT.items():
+        out = ["namespace tool::pkg;"]
+        out += ["import tool::pkg::%s;" % d for d in allowed]
+        out.append("pub struct %s { int unused; }" % unit[:-5])
+        for t in types:
+            if t != unit[:-5]:
+                out.append("pub struct %s { int x; }" % t)
+        if unit == "PkgText.h.ct":
+            out.append("pub struct Pkg g_pkg;")
+        out += ["pub int %s(struct Pkg *self);" % f for f in funcs]
+        out += ["int %s(struct Pkg *self) { return 0; }" % f for f in funcs]
+        open(os.path.join(base, unit), "w", encoding="utf-8").write("\n".join(out) + "\n")
     return base
 
 
@@ -222,53 +276,68 @@ def selftest():
             print("selftest: clean split failed: %s" % check(root)[0])
             return 1
 
+        def read(name):
+            return open(os.path.join(base, name), encoding="utf-8").read()
+
         def write(name, text):
             open(os.path.join(base, name), "w", encoding="utf-8").write(text)
 
-        host = open(os.path.join(base, HOST_UNIT), encoding="utf-8").read()
-        text = open(os.path.join(base, TEXT_UNIT), encoding="utf-8").read()
+        host = read(HOST_UNIT)
+        text = read("PkgText.h.ct")
+        meta = read("PkgMeta.h.ct")
 
+        def noop():
+            pass
+
+        cases = []
         # 1: the namespace trait is back
-        write(HOST_UNIT, host.replace("namespace tool::pkg;",
-                                      "namespace tool::pkg;\ntrait PkgOps { int f(); }"))
-        if not check(root):
-            print("selftest: a trait declaration was accepted")
-            return 1
-        write(HOST_UNIT, host)
-        # 2: the trait is gone but one body still dispatches through it
-        write(HOST_UNIT, host.replace("{ return 0; }", "{ return self->append_words(); }", 1))
-        if not check(root):
-            print("selftest: a leftover self->method call was accepted")
-            return 1
-        write(HOST_UNIT, host)
+        cases.append(("a trait declaration", noop,
+                      lambda: write(HOST_UNIT, host.replace(
+                          "namespace tool::pkg;",
+                          "namespace tool::pkg;\ntrait PkgOps { int f(); }")), noop))
+        # 2: a body still dispatches through the removed method
+        cases.append(("a leftover self->method call", noop,
+                      lambda: write(HOST_UNIT, host.replace(
+                          "{ return 0; }", "{ return self->lock_reserve(); }", 1)), noop))
         # 3: a moved method silently dropped
-        write(HOST_UNIT, host.replace("static int pkgo_lock_reserve(struct Pkg *self) { return 0; }\n", ""))
-        if not check(root):
-            print("selftest: a dropped method was accepted")
-            return 1
+        cases.append(("a dropped method", noop,
+                      lambda: write(HOST_UNIT, host.replace(
+                          "static int pkgo_lock_reserve(struct Pkg *self) { return 0; }\n", "")),
+                      noop))
+        # 4: a component unit deleted
+        cases.append(("a missing component unit", noop,
+                      lambda: os.unlink(os.path.join(base, "PkgMeta.h.ct")),
+                      lambda: write("PkgMeta.h.ct", meta)))
+        # 5: a text body duplicated in the host
+        cases.append(("a duplicated text body", noop,
+                      lambda: write(HOST_UNIT, host + "int pkg_pathf(struct Pkg *self) { return 0; }\n"),
+                      noop))
+        # 6: the zero-dependency base imports a component (cycle)
+        cases.append(("a tool/pkg import cycle", noop,
+                      lambda: write("PkgText.h.ct", "import tool::pkg::PkgMeta;\n" + text),
+                      lambda: write("PkgText.h.ct", text)))
+        # 7: g_pkg re-inlined as a static in the host
+        cases.append(("a static g_pkg shadow", noop,
+                      lambda: write(HOST_UNIT, host + "static struct Pkg g_pkg;\n"), noop))
+
+        for label, _before, mutate, restore in cases:
+            # always start from the clean tree
+            write(HOST_UNIT, host)
+            write("PkgText.h.ct", text)
+            if os.path.exists(os.path.join(base, "PkgMeta.h.ct")):
+                write("PkgMeta.h.ct", meta)
+            mutate()
+            if not check(root):
+                print("selftest: %s was accepted" % label)
+                return 1
+            restore()
         write(HOST_UNIT, host)
-        # 4: the base unit deleted
-        os.unlink(os.path.join(base, TEXT_UNIT))
-        if not check(root):
-            print("selftest: a missing PkgText unit was accepted")
-            return 1
-        write(TEXT_UNIT, text)
-        # 5: a text body left in the host as well (duplicate definition)
-        write(HOST_UNIT, host + "int pkg_pathf(struct Pkg *self) { return 0; }\n")
-        if not check(root):
-            print("selftest: a duplicated text body was accepted")
-            return 1
-        write(HOST_UNIT, host)
-        # 6: the zero-dependency base imports the host (cycle)
-        write(TEXT_UNIT, "import tool::pkg::Pkg;\n" + text)
-        if not check(root):
-            print("selftest: a tool/pkg import cycle was accepted")
-            return 1
-        write(TEXT_UNIT, text)
+        write("PkgText.h.ct", text)
+        write("PkgMeta.h.ct", meta)
         if check(root):
             print("selftest: restored tree still red: %s" % check(root)[0])
             return 1
-        print("selftest: 6 negatives red, clean split green")
+        print("selftest: 7 negatives red, clean split green")
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -291,7 +360,8 @@ def main(argv):
         for e in errs:
             print("pkg_layout: FAIL %s" % e)
         return 1
-    print("pkg_layout: OK (PkgOps removed; 45 pkgo_*; PkgText base has 15 text bodies)")
+    print("pkg_layout: OK (%d components; PkgOps removed; 45 pkgo_* free functions)"
+          % len(EXPECT))
     return 0
 
 
