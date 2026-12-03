@@ -258,6 +258,8 @@ struct frontend_module_ModuleOps_vtbl {
     int (*br_cache)(void *, struct frontend_module_BuildRun *);
     int (*br_emit)(void *, struct frontend_module_BuildRun *);
     int (*br_finish)(void *, struct frontend_module_BuildRun *);
+    int (*br_copy_shim)(void *, int, int);
+    int (*br_ar_objects)(void *, char * *, int *);
     int (*build_main)(void *, int, char * *);
     int (*emit_program)(void *, int);
     int (*emit_unit)(void *, int);

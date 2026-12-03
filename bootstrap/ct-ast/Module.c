@@ -351,6 +351,7 @@ static const char * pkgroot_core(void);
 static const char * builtin_provenance_root(void);
 static int pkgroot_for(const char * *, int, const char *, char * *);
 static int src_validate(const char *, int, const char *);
+static int br_status_code(int);
 struct frontend_module_Module * frontend_module_module_get(void);
 void frontend_module_ct_module_free_flags(void);
 void frontend_module_ct_module_bind(void *, void *, void *, void *, void *, void *, void *);
@@ -2731,45 +2732,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
             }
         }
         for (r->u = 0; r->u < _self->nunits; r->u++) {
-            FILE * sf;
-            FILE * df;
-            char * dst;
-            char sbuf[4096];
-            size_t got;
-            if (((!_self->units[r->u].has_shim) || (!_self->units[r->u].shim_h))) {
-                continue;
-            }
-            if (ct_unit_shadow_skip(_self, r->u)) {
-                continue;
-            }
-            if ((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, r->u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, r->u)))) {
-                continue;
-            }
-            sf = fopen(_self->units[r->u].shim_h, "rb");
-            if ((!sf)) {
-                continue;
-            }
-            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[r->u].base);
-            df = fopen(dst, "wb");
-            if ((!df)) {
-                fclose(sf);
-{
-                    r->rc = 1;
-                    return 1;
-                }
-            }
-            while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
-                if (fwrite(sbuf, 1, got, df) != got) {
-                    fclose(sf);
-                    fclose(df);
-{
-                        r->rc = 1;
-                        return 1;
-                    }
-                }
-            }
-            fclose(sf);
-            if (fclose(df) != 0) {
+            if (_self->__frontend_module_moduleops_vptr->br_copy_shim(_self, r->u, 0) != 0) {
                 r->rc = 1;
                 return 1;
             }
@@ -2847,12 +2810,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
                     return 1;
                 }
             }
-            if ((st2 & 127)) {
-                code2 = (128 + (st2 & 127));
-            }
-            else {
-                code2 = ((st2 >> 8) & 255);
-            }
+            code2 = br_status_code(st2);
             if (code2 != 0) {
                 r->rc = 1;
                 return 1;
@@ -2889,19 +2847,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
                     return 1;
                 }
             }
-            for (r->u = 0; r->u < _self->nunits; r->u++) {
-                char * obj;
-                if (_self->units[r->u].is_map) {
-                    continue;
-                }
-                obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[r->u].base);
-                if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
-                    fprintf(stderr, "ctc: the ar command line is too long\n");
-                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+            if (_self->__frontend_module_moduleops_vptr->br_ar_objects(_self, (&cmd), (&cmdcap)) != 0) {
+                tool_sh_ct_text_free((&cmd), (&cmdcap));
 {
-                        r->rc = 1;
-                        return 1;
-                    }
+                    r->rc = 1;
+                    return 1;
                 }
             }
 {
@@ -2920,7 +2870,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
                 st2 = system(qcmd);
                 tool_sh_ct_text_free((&qcmd), (&qcap));
             }
-            if (((st2 < 0) || (((st2 & 127) ? (128 + (st2 & 127)) : ((st2 >> 8) & 255)) != 0))) {
+            if (((st2 < 0) || (br_status_code(st2) != 0))) {
                 tool_sh_ct_text_reset((&cmd), (&cmdcap), MAX_CMD);
                 if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), archive) != 0))) {
                     fprintf(stderr, "ctc: the ar command line is too long\n");
@@ -2930,19 +2880,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
                         return 1;
                     }
                 }
-                for (r->u = 0; r->u < _self->nunits; r->u++) {
-                    char * obj;
-                    if (_self->units[r->u].is_map) {
-                        continue;
-                    }
-                    obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[r->u].base);
-                    if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
-                        fprintf(stderr, "ctc: the ar command line is too long\n");
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
+                if (_self->__frontend_module_moduleops_vptr->br_ar_objects(_self, (&cmd), (&cmdcap)) != 0) {
+                    tool_sh_ct_text_free((&cmd), (&cmdcap));
 {
-                            r->rc = 1;
-                            return 1;
-                        }
+                        r->rc = 1;
+                        return 1;
                     }
                 }
 {
@@ -2968,12 +2910,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, s
                         return 1;
                     }
                 }
-                if ((st2 & 127)) {
-                    code2 = (128 + (st2 & 127));
-                }
-                else {
-                    code2 = ((st2 >> 8) & 255);
-                }
+                code2 = br_status_code(st2);
                 if (code2 != 0) {
                     fprintf(stderr, "ctc: ar failed\n");
                     tool_sh_ct_text_free((&cmd), (&cmdcap));
@@ -3219,45 +3156,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_emit(void *self, 
             }
         }
         for (r->u = 0; r->u < _self->nunits; r->u++) {
-            FILE * sf;
-            FILE * df;
-            char * dst;
-            char sbuf[4096];
-            size_t got;
-            if (((!_self->units[r->u].has_shim) || (!_self->units[r->u].shim_h))) {
-                continue;
-            }
-            if (ct_unit_shadow_skip(_self, r->u)) {
-                continue;
-            }
-            if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, r->u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, r->u))) && (!bmap_active))) {
-                continue;
-            }
-            sf = fopen(_self->units[r->u].shim_h, "rb");
-            if ((!sf)) {
-                continue;
-            }
-            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[r->u].base);
-            df = fopen(dst, "wb");
-            if ((!df)) {
-                fclose(sf);
-{
-                    r->rc = 1;
-                    return 1;
-                }
-            }
-            while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
-                if (fwrite(sbuf, 1, got, df) != got) {
-                    fclose(sf);
-                    fclose(df);
-{
-                        r->rc = 1;
-                        return 1;
-                    }
-                }
-            }
-            fclose(sf);
-            if (fclose(df) != 0) {
+            if (_self->__frontend_module_moduleops_vptr->br_copy_shim(_self, r->u, bmap_active) != 0) {
                 r->rc = 1;
                 return 1;
             }
@@ -3354,12 +3253,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_finish(void *self
         fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return 1;
     }
-    if ((r->st & 127)) {
-        r->code = (128 + (r->st & 127));
-    }
-    else {
-        r->code = ((r->st >> 8) & 255);
-    }
+    r->code = br_status_code(r->st);
     if (r->code == 127) {
         fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
     }
@@ -3369,6 +3263,63 @@ static int frontend_module_Module_frontend_module_ModuleOps_br_finish(void *self
         tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
         fprintf(stderr, "ctc: the cc command line is too long\n");
         return 1;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_copy_shim(void *self, int u, int keep_dead_builtin) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    FILE * sf;
+    FILE * df;
+    char * dst;
+    char sbuf[4096];
+    size_t got;
+    if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
+        return 0;
+    }
+    if (ct_unit_shadow_skip(_self, u)) {
+        return 0;
+    }
+    if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u))) && (!keep_dead_builtin))) {
+        return 0;
+    }
+    sf = fopen(_self->units[u].shim_h, "rb");
+    if ((!sf)) {
+        return 0;
+    }
+    dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[u].base);
+    df = fopen(dst, "wb");
+    if ((!df)) {
+        fclose(sf);
+        return 1;
+    }
+    while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
+        if (fwrite(sbuf, 1, got, df) != got) {
+            fclose(sf);
+            fclose(df);
+            return 1;
+        }
+    }
+    fclose(sf);
+    if (fclose(df) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_ar_objects(void *self, char * * cmd, int * cap) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    int u;
+    for (u = 0; u < _self->nunits; u++) {
+        char * obj;
+        if (_self->units[u].is_map) {
+            continue;
+        }
+        obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[u].base);
+        if (frontend_module_ct_cmd_token(cmd, cap, obj) != 0) {
+            fprintf(stderr, "ctc: the ar command line is too long\n");
+            return 1;
+        }
+    }
+    return 0;
 }
 
 static int frontend_module_Module_frontend_module_ModuleOps_emit_program(void *self, int prog) {
@@ -3796,6 +3747,8 @@ const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_modu
     .br_cache = frontend_module_Module_frontend_module_ModuleOps_br_cache,
     .br_emit = frontend_module_Module_frontend_module_ModuleOps_br_emit,
     .br_finish = frontend_module_Module_frontend_module_ModuleOps_br_finish,
+    .br_copy_shim = frontend_module_Module_frontend_module_ModuleOps_br_copy_shim,
+    .br_ar_objects = frontend_module_Module_frontend_module_ModuleOps_br_ar_objects,
     .emit_program = frontend_module_Module_frontend_module_ModuleOps_emit_program,
     .builtin_live_for = frontend_module_Module_frontend_module_ModuleOps_builtin_live_for,
     .c_boundary_for = frontend_module_Module_frontend_module_ModuleOps_c_boundary_for,
@@ -5913,6 +5866,12 @@ static int src_validate(const char * b, int n, const char * path) {
         return tool_diag_ct_sem_error(lit_line, lit_col, "an unterminated string or character literal reaches the end of the file", path);
     }
     return 0;
+}
+static int br_status_code(int st) {
+    if ((st & 127)) {
+        return (128 + (st & 127));
+    }
+    return ((st >> 8) & 255);
 }
 static int ct_pkg_ns_clash(struct frontend_module_Module * m, char * * msg, char * * file) {
     const char * ns;
