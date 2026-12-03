@@ -75,7 +75,7 @@ def diag_s10(texts):
         errs.append("DiagRegistry must declare `struct DiagWarnCodeRow`")
     if not re.search(r"(?m)^static\s+const\s+struct\s+DiagWarnCodeRow\s+g_diag_warn_codes\s*\[\]", reg):
         errs.append("DiagRegistry must hold the warning codes in `g_diag_warn_codes[]`")
-    if len(re.findall(r"strstr\s*\(\s*msg\s*,", reg)) > 1:
+    if re.search(r'if\s*\(\s*strstr\s*\(\s*\w+\s*,\s*"', reg):
         errs.append("DiagRegistry still matches messages one `if (strstr(...))` at a time")
     return errs
 
