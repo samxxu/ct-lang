@@ -211,6 +211,20 @@ def driver_s10(texts):
 
 SCOPES["driver"]["s10"] = driver_s10
 
+
+def type_s10(texts):
+    """Inference dispatches on one subject (`k`) in one `match`."""
+    errs = []
+    infer = blank(texts.get("TypeInfer.h.ct", ""))
+    if not re.search(r"match\s*\(\s*k\s*\)", infer):
+        errs.append("tc_expr_type must dispatch with `match (k)`")
+    if re.search(r"if\s*\(\s*k\s*==", infer):
+        errs.append("tc_expr_type still branches with `if (k == ...)`")
+    return errs
+
+
+SCOPES["type"]["s10"] = type_s10
+
 IMPORT_RX = r"^\s*import\s+([A-Za-z0-9_:]+)\s*;"
 MAIN_RX = r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{"
 
