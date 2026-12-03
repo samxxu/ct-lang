@@ -403,6 +403,8 @@ def check_group(root, group, records, external):
         errs.extend(fn_s10(root, unit_funcs))
     if group == "scope":
         errs.extend(scope_s10(root, unit_funcs))
+    if group == "adt":
+        errs.extend(adt_s10(root, unit_funcs))
     return errs, moved
 
 
@@ -484,6 +486,33 @@ def scope_s10(root, funcs):
             errs.append("S10: %s must read through sym_scope_var_row()" % name)
         if "self->find_var(" in body:
             errs.append("S10: %s still spells the row lookup inline" % name)
+    return errs
+
+
+# S10 (adt group, segment 2): the three trait-dispatch readers normalise the
+# receiver spelling the same way; one key builder serves all three.
+S10_ADT_RECV = ["method_trait", "method_trait_text", "method_trait_amb_text"]
+
+
+def adt_s10(root, funcs):
+    errs = []
+    helper = [f for f in funcs if f["name"] == "sym_adt_recv_key"]
+    if len(helper) != 1:
+        errs.append("S10: sym_adt_recv_key must have exactly one definition, "
+                    "found %d" % len(helper))
+    for name in S10_ADT_RECV:
+        hits = [f for f in funcs if f["name"] == name and f["kind"] == "method"]
+        if len(hits) != 1:
+            errs.append("S10: %s must have exactly one method definition, "
+                        "found %d" % (name, len(hits)))
+            continue
+        body = body_of(hits[0])
+        if "sym_adt_recv_key(" not in body:
+            errs.append("S10: %s must normalise through sym_adt_recv_key()"
+                        % name)
+        if 'strncmp(base, "struct ", 7)' in body:
+            errs.append("S10: %s still spells the receiver normalisation "
+                        "inline" % name)
     return errs
 
 
@@ -655,6 +684,16 @@ def selftest():
             fh.write("\nstatic int sym_layout_probe_adt(struct Symbols *sym)\n"
                      "{\n    return sym->find_struct(\"x\");\n}\n")
 
+    def s10_adt_helper_gone(root):
+        edit(os.path.join(root, SYMBOLS),
+             "static const char *sym_adt_recv_key(",
+             "static const char *sym_adt_recv_key_off(")
+
+    def s10_adt_inline_normalise(root):
+        edit(os.path.join(root, SYMBOLS),
+             "    key = sym_adt_recv_key(self, stype);",
+             '    key = stype; if (strncmp(base, "struct ", 7) == 0) base += 7;')
+
     def scope_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -679,6 +718,8 @@ def selftest():
         ("S10 fn row lookup inline", s10_fn_inline_lookup),
         ("S10 scope row helper missing", s10_scope_helper_gone),
         ("S10 scope row lookup inline", s10_scope_inline_lookup),
+        ("S10 adt receiver helper missing", s10_adt_helper_gone),
+        ("S10 adt receiver normalised inline", s10_adt_inline_normalise),
     ]
     fails = 0
     for name, mutate in checks:
