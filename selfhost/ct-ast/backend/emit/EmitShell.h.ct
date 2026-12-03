@@ -1977,6 +1977,26 @@ static int header_layout_check(struct Emitter *self, int u)
                 }
                 return self->fail(msg);
             }
+            /* LANG-51 F2b: a non-recursive forward reference keeps the bare
+               element spelling in the instance row (`Vec_B` instead of
+               `Vec_lib__B`). Its owner falls back to the template unit, which
+               cannot publish the element, so the failure would only surface
+               in cc. If the canonical spelling differs from the row's own
+               name, the instance was created before its struct existed --
+               refuse it here with the LANG-50 diagnostic. */
+            {
+                const char *iname = header_inst_display(self, ii);
+                if (iname && iname[0] && strcmp(iname, ins[ii].name) != 0) {
+                    msg = tool::sh::ct_scratch_fmt(
+                        "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
+                        f->name, iname);
+                    if (!self->errmsg[0]) {
+                        self->failline = f->line;
+                        self->failcol = f->col;
+                    }
+                    return self->fail(msg);
+                }
+            }
             lo = ins[ii].layout_owner;
             if (lo == u) continue;
             if (lo >= 0 && header_unit_reachable(self, u, lo)) continue;
