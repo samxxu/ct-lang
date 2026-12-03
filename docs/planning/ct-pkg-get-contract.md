@@ -18,7 +18,7 @@
 
 | 项 | 当前事实 |
 | --- | --- |
-| `ct pkg` 是什么 | `ct install` 的别名（[main.ct:121-122](../../selfhost/ct-ast/main.ct#L121-L122)）；`ct pkg check <dir>` 是原生只读检查（[Pkg.h.ct:1742-1765](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1742-L1765)） |
+| `ct pkg` 是什么 | `ct install` 的别名（[main.ct:121-122](../../selfhost/ct-ast/main.ct#L121-L122)）；`ct pkg check <dir>` 是原生只读检查（[PkgGit.h.ct:336-355](../../selfhost/ct-ast/tool/pkg/PkgGit.h.ct#L336-L355)） |
 | `ct pkg` 是否透传 `package.sh` | **否**。`ct` 不执行 index 仓脚本；包管理路径只有 `git` 一个子进程调用点 |
 | 已有裁决 | [battle index-pkg-1](../../battle/index-pkg-1/verdict.md)（closed）：`ct pkg` 保持 `install` 别名 + 原生 `check`，**不**把参数透传给 `package.sh`；发布留在 index 仓 |
 | `package.sh` 在哪 | `ct-pkg/index` 仓 `tools/package.sh`（`check` / `publish` / `release`），需要 `GITHUB_TOKEN` 或 `GH_TOKEN` |

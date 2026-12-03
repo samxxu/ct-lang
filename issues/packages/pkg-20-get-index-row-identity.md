@@ -34,9 +34,9 @@ ctc: git clone of 'file:///tmp/nope' failed       # 没有先报 publisher 错
 ## 根因
 
 `pkg_index_lookup` 只做 `name` / `publisher` 匹配与 digest 拼写检查
-（[Pkg.h.ct:2441-2471](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L2441-L2471)）；
+（[PkgInstall.h.ct:612-642](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L612-L642)）；
 `pkg_index_verify` 才做 name / publisher / version / tag / digest 全套校验
-（[Pkg.h.ct:2680-2715](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L2680-L2715)）。
+（[PkgInstall.h.ct:809-844](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L809-L844)）。
 
 `index_name_ok` / `index_version_ok` 已是 `PkgIndex.h.ct` 的 `pub` 函数
 （[PkgIndex.h.ct:32-33](../../selfhost/ct-ast/tool/pkg/PkgIndex.h.ct#L32-L33)），可直接复用。

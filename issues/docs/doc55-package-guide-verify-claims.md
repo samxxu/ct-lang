@@ -23,7 +23,7 @@ L81:   `ct get` 可用 git（唯一的子进程调用点）；`ct update` / `ct 
 
 **一、「依赖覆盖」不在 `ct verify` 里。**
 
-[`pkg_verify`](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1748-L1758) 只做摘要校验：
+[`pkg_verify`](../../selfhost/ct-ast/tool/pkg/PkgGit.h.ct#L341-L348) 只做摘要校验：
 
 ```ct
 /* `ct verify`: the offline half of install -- no manifest, no command. */
@@ -36,7 +36,7 @@ static int pkg_verify(const char *prog)
 }
 ```
 
-清单依赖与 `ct.lock` 的覆盖比对只在 `install` 里做（[Pkg.h.ct:1241-1255](../../selfhost/ct-ast/tool/pkg/Pkg.h.ct#L1241-L1255)）：
+清单依赖与 `ct.lock` 的覆盖比对只在 `install` 里做（[PkgMeta.h.ct:626-640](../../selfhost/ct-ast/tool/pkg/PkgMeta.h.ct#L626-L640)）：
 
 ```ct
 for (i = 0; i < ndeps; i++) {
