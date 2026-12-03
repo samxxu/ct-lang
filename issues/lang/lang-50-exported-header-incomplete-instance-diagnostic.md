@@ -42,8 +42,11 @@
 
 - 触发点：导出头类型规划 / 按值使用判定阶段；错误带文件、行、列、字段名、实例名。
 - 判据：D-037 的 C 规则——按值使用要求完整布局可见；布局不可见时只能改指针。
-- 固定文本（草案，实现时定稿）：
-  `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037) or wait for LANG-51`
+- 固定文本（**定稿**，2026-12-03 DEV）：
+  `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`
+  - `'<field>'` 是字段名；`'<inst>'` 是编码后的实例名（如 `Vec_String` / `Map_String_lib__User`），与生成头里的 tag 一致。
+  - 去掉草案里的 `or wait for LANG-51`：编译器诊断不引用内部后续卡；改用指针是当前唯一可执行出口。
+  - 位置：字段名（`file:line:col`），不指向 `struct` 关键字。
 - 退出码非 0；不产出可被 cc 消费的 `.h`/`.c` 组合（至少保证 `ct build` 在 cc 前失败）。
 - 负例进 `test/ast`，断言错误文本与退出码；正例断言既有形态不变。
 
@@ -64,3 +67,112 @@
 - LANG-51 按 D-037 的 C 规则落地：完整布局类继续按值，混合可见性类改不透明句柄。本卡的负例在 LANG-51 完成后按 C 分类处理：完整布局形态转正例，不透明形态保留为“按值使用”负例。
 - LANG-51 随 `1.3.0`（破坏性 MINOR，非 patch）发布；本卡留在 `v1.2.6` 作为诊断先行。
 - 本卡不依赖 LANG-28 的 B1/B3；LANG-51 也不再依赖——B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 于 2026-11-24 交付并 `verified`（见 LANG-51 §2.1）。
+
+## 7 DEV 处置（分支 `issue/lang50`；未 push / 未改版本 / 未打 tag）
+
+### 7.1 实现
+
+- **固定诊断**：`exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`；位置取字段名（`file:line:col`）。
+- `selfhost/ct-ast/backend/emit/EmitShell.h.ct`：`write_unit_header_body` 在写任何头内容之前调用
+  `header_layout_check`。它遍历本单元导出 `LPS_TYPE` 行里的 `pub struct`，对每个按值字段取
+  `type_inst_index`；`header_inst_available` 按 `ct_shell_plan_add_glue` 的 header 规则判断布局是否
+  可见——`pub` 模板、属主是 `.h.ct`、元素非 foreign，且属主头是本头 / 内置层 / 直接或传递依赖头。
+  不可见即用 `Field.line` / `Field.col` 报错并返回非零。
+- `frontend/module/Module.h.ct`：`write_unit_header` 的失败改走 `fail_emit`，把 emitter 记下的行/列
+  带回 driver（原 `fail` 会退化成 `ctc:` 无位置）。只影响头写入失败的定位，不改任何诊断文本。
+- **不做**：不实现完整布局、不生成不透明 API、不删除 `#ifdef CT_UNIT_PRIVATE`、不改 ABI、不把
+  混合可见性类型改成指针构造；这些属于 LANG-51 / `1.3.0`。指针字段因 `type_needs_layout` 对 `*`
+  直接返回 0 而跳过；普通 `.ct` 不经过 header writer。
+
+### 7.2 红证（baseline `ce0e6a55`）
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang50_export_layout.sh <baseline ct-ast>
+FAIL lang50: lang50_vec_string: fixed diagnostic
+  .ctbuild/x.h:24:23: error: field has incomplete type 'struct Vec_String'
+FAIL lang50: lang50_vec_user: fixed diagnostic
+  .ctbuild/x.h:24:26: error: field has incomplete type 'struct Vec_lib__User'
+FAIL lang50: lang50_map_string_user: fixed diagnostic
+  .ctbuild/x.h:25:33: error: field has incomplete type 'struct Map_String_lib__User'
+FAIL lang50: lang50_map_string_user_p: fixed diagnostic
+  .ctbuild/x.h:25:35: error: field has incomplete type 'struct Map_String_lib__User_p'
+FAIL lang50: lang50_use_drop: fixed diagnostic
+  .ctbuild/x.h:24:23: error: field has incomplete type 'struct Vec_String'
+...
+lang50: 15 failure(s)
+$ echo $?
+1
+```
+
+红证的 15 项 = 5 个失败形态 × 3 条断言（固定诊断 / 无 cc incomplete type / 无残留头）。同时
+`Vec<int>` / `Map<int,int>` / `Vec<User *>` / `Map<char *, User *>`、两个指针字段、`String` /
+`Option<int>` 与普通 `.ct` 在 baseline 全绿，证明夹具只测本卡目标。
+
+### 7.3 绿证（最终树）
+
+```console
+$ TMPDIR=<tmp> bash test/ast/lang50_export_layout.sh <final ct-ast>
+ok   lang50_vec_string: Vec_String refused at the field's line and column
+ok   lang50_vec_string: no cc incomplete-type failure
+ok   lang50_vec_string: no consumable header product
+...（5 个失败形态 × 3 条断言）
+ok   lang50_vec_int: Vec<int> builds and runs
+ok   lang50_map_int_int: Map<int, int> builds and runs
+ok   lang50_vec_user_p: Vec<User *> builds and runs
+ok   lang50_map_char_user_p: Map<char *, User *> builds and runs
+ok   lang50_ptr_vec_user: pointer field Vec<User> * builds
+ok   lang50_ptr_map_user: pointer field Map<String, User> * builds
+ok   lang50_string: core type String builds
+ok   lang50_option_int: core type Option<int> builds
+ok   lang50_plain: ordinary .ct passes ct check
+ok   lang50_plain: ordinary .ct emits complete C
+lang50: 0 failure(s)
+```
+
+实际诊断样例（`ct build`，cc 之前）：
+
+```console
+$ ct build -I . prog.ct -o out/prog
+./lib/x.h.ct:4:17: error: exported field 'held' uses generic instance 'Vec_String' whose layout is not available in this header; use a pointer field (D-037)
+$ echo $?
+1
+```
+
+### 7.4 规范同步
+
+- [§4.11.2](../../docs/language-spec.md#4112-字段级可见性lang-9--v0-ph-73)：新增「诊断先行（LANG-50 / v1.2.6）」条，写死固定文本、位置、指针字段/普通 `.ct` 不受影响，以及 `1.3.0` 前不得声称 `Vec<UserStruct>` / `Map<String,UserStruct>` 已支持。
+- [§4.51](../../docs/language-spec.md#451-泛型-struct固有方法与内置容器phase-29)：在实例化条补 Ct 阶段硬错与 LANG-51 边界。
+- `docs/history/p88_metrics.md`：发射 C 118778 → 118917（+139，只来自编译器自身源码），pin 与叙述同步。
+
+### 7.5 门禁
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-ast` | `summary: 1833 passed, 0 failed, 6 skipped`；`self-compile (fixpoint: 2 rounds byte-identical)`；`ok lang50/export-layout (lang50: 0 failure(s))` |
+| `check-all` | `check-all: OK (9 hard gates green)` |
+| `check-seed`（两轮） | `check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| `check-goldens-ast` | `check-goldens-ast: 25/25`；`archive-manifest: OK (46 files)` |
+| `check-warnings` | `check-warnings: 655 ok, 0 failed` |
+| `check-semantics` | `check-semantics: OK (24 assertions)` |
+| `check-docs` | `check-docs: OK (4807 relative links in 551 files, …, v1.2.5, 9 hard gates, …)` |
+| `g1` / `g6` / `g8` | `g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))`；`g6: OK (400 issues; …)`；`g8: OK (PN-2 version coherence; 9 legacy offsets)` |
+| 版本 | 仍 `1.2.5`（本卡不 bump；`v1.2.6` 批次收口时统一移动） |
+
+### 7.6 提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `08978730` | `test(ast): LANG-50 红（导出头按值泛型实例）`（父 `ce0e6a55`；夹具 + check-ast 接线） |
+| `d544e7a8` | `fix(selfhost): LANG-50 导出头按值泛型实例在 Ct 阶段硬错` |
+| `fdafc281` | `chore(seed): LANG-50 重钉 bootstrap/MANIFEST`（gen-seed 重出 95 .c + 97 .h；未手改） |
+| 本提交 | `docs(spec): LANG-50 §4.11.2/§4.51 诊断口径 + 处置与证据` |
+
+### 7.7 边界与观察
+
+- `ct check` 是单单元、不支持 `import`；多单元导出头的布局不可见只出现在 `ct build` 的 header
+  writer。本卡在 `ct build` 写头前失败（cc 之前），未声称 `ct check` 覆盖多单元。
+- 指针字段不触发本诊断：`type_needs_layout` 对含 `*` 的拼写直接返回 0。最小夹具里
+  `Vec<String> *` / `Map<String,User> *` 仍可能在更晚的 `cc` 阶段因 `String.h` 未进 include 闭包而
+  失败（既有依赖头问题，与本卡诊断无关）；夹具用 `Vec<User> *` 与带 `String` 字段的
+  `Map<String,User> *` 证明指针形态不被本卡误伤。
+- 本卡不实现完整布局；`Vec<UserStruct>` / `Map<String,UserStruct>` 仍未支持，完整支持见 LANG-51。

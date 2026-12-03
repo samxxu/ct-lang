@@ -8,7 +8,10 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=118778 io_cap=2048
+     emitted_before=48223 emitted_after=118917 io_cap=2048
+     (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
+      为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
+      用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -1041,3 +1044,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   决定）；`em_node_block` 的字段收尾压缩改在行表上过滤。只改编译器
   自身源码，发射 C 116925 → 118778（+1853）；用户语料 1,254 文件
   逐字节、25 goldens、自举两轮与 seed 两轮（95 .c + 97 .h）不变。
+
+- **LANG-50（导出头按值泛型实例诊断）后的 live 校准**：`EmitShell`
+  新增 `header_layout_check` / `header_inst_available`，`Module` 的
+  `write_unit_header` 失败改走 `fail_emit` 以保留字段行/列。只改编译器
+  自身源码，发射 C 118778 → 118917（+139）；用户语料 1,254 文件逐字节、
+  25 goldens、自举两轮与 seed 两轮（95 .c + 97 .h）不变。

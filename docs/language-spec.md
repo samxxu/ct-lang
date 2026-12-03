@@ -1033,6 +1033,13 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
 - 分类由**声明**静态决定，是类型属性，不是使用点属性：同一类型在定义单元、消费单元与单单元构建里
   都走同一形态。混用可见性的类型即使在其定义单元内也**不得按值穿过导出面**（构造改为返回指针）；
   全私有但布局完整可见的核心类型不受影响，继续按值。
+- **诊断先行（LANG-50 / `v1.2.6`）**：导出 `.h.ct` 的 `pub struct` 若含**按值**泛型实例字段
+  （`Vec<String>` / `Vec<UserStruct>` / `Map<String,UserStruct>` / `Map<String,UserStruct *>`，
+  含 `use Drop`），而该实例的完整布局不在本头内，`ct build` 在写头前硬错并非零退出，固定文本
+  `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`，
+  位置在字段名（文件:行:列）。指针字段只需前向声明，不受影响；普通 `.ct` 单元不受影响。
+  这是 D-037 的 fail-closed 先行：完整布局与不透明 API 由 `1.3.0` 的 LANG-51 落地；在此之前
+  不得把 `Vec<UserStruct>` / `Map<String,UserStruct>` 写成已支持。
 - `pub` 只决定字段是否可写，不决定 ABI 形态；判据是「头里能否给出完整布局」。`use Trait` 不再
   豁免：整份布局可见则完整布局，否则不透明。
 - 不再使用 `#ifdef CT_UNIT_PRIVATE` 双视图；公开头与实现视图不得出现同一 tag 的两种尺寸
@@ -2620,7 +2627,9 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `generic struct '<Name>' takes <n> type arguments, <m> given`。类型位里的 `>>` 自动拆成两个闭合
   （`Box<Box<int>>` 合法）。只发射**可达**实例：源文件里出现过的实例才落码；同一实例在整个
   构建里只有一份定义，由**能给出完整布局的属主单元**发布；某个头无法给出完整布局时，该头只能放
-  `struct X;`（tag），不得放字段不全的定义（D-037）。
+  `struct X;`（tag），不得放字段不全的定义（D-037）。`v1.2.6` 起，导出头的按值字段命中这类实例
+  时在 Ct 阶段硬错（固定文本见 §4.11.2），不再落到 `cc`；指针字段只需前向声明，不受影响。
+  完整布局与不透明 API 见 `1.3.0` 的 LANG-51。
 - **固有方法**：`impl<T> Name<Args> { … }` 给实例加方法，落码 `<Instance>_<method>`，调用点
   **静态派发**（`v.push(3)` → `Vec_int_push(&v, 3)`），不生成 vtable、不装箱；同一实例可同时有
   多个 `impl` 块。实参元数始终检查；类型判定（L32-6）在 `ct check --types`、`ct build` 与
