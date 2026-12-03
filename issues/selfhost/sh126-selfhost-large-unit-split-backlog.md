@@ -266,3 +266,122 @@ S11 的 `tools/dogfood_metrics.py` 仍未建（B0 已说明留到 B1 起）。
   - gate 14 security → 10 PASS / 0 EXPECTED-FAIL
   - `p88/metrics` ok（emitted C 107508）；`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4
   - `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）
+
+## 9 B2 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `23a933d4`（B0/B1 已合入）；`CTC_VERSION` 仍 1.2.4。B2 四单元各自走
+**两段提交**：①只搬移（J1），②S10 范式换血（goldens 25/25 + seed 两轮 +
+p88 live pin）。全部提交在本 worktree，未 push、未 tag、未手改 bootstrap。
+
+### 9.1 段① 搬移（J1：函数体多重集 / 生成 C 逐字节）
+
+| 单元 | 红（test） | 绿（impl） | seed（J3） | p88（J5） | 结果 |
+| --- | --- | --- | --- | --- | --- |
+| Diag | `bafc4e36` | `1c428400` | `8a8c3276` | `dea7fe44` | `Diag` 1349 → 1274 + `DiagRegistry` 122 |
+| ParseSupport | `60f893c6` | `732bbf06` | `32d144c3` | `7abd0c85` | `ParseSupport` 1542 → 1479 + `StdTable` 139（S10 后） |
+| Driver | `ef83f645` | `23deba6f` | `1cc8274b` | `f549d9f1` | `Driver` 1616 → 1257 + `SourceScan` 420（S10 后） |
+| TypeCheck（去 trait） | `6e96fbd6` | `e29e6314` | — | — | `trait TypeOps` + 单 impl → 19 个 `tc_*` 自由函数 |
+| TypeCheck（拆分） | `ee80eca7` | `52fb81eb`（+`3755d04e`） | `12b73f5a` | `8377dc04` | `TypeCheck` 109 + `TypeInfer` 1206 + `TypeInitRewrite` 498（整理后） |
+
+- **Diag**：码表（`ct_diag_code_for_error` / `ct_diag_warn_code`）搬入
+  `DiagRegistry`；store（`Warn`/`DiagStore`/`Diag`/`g_diag`）留在 `Diag`。
+  宿主保留两个 `pub` 原型，消费者（`ParseSupport`）仍只 import `Diag`。
+- **ParseSupport**：SH-60 的两张并行数组 + `map_std_typedef` 搬入 `StdTable`；
+  这是单方法搬移（trait 仍是 `SupportOps` 私有角色接口，其余 54 方法不动）。
+  `StdTable` import `ParseSupport`，不反向。
+- **Driver**：12 个无状态源码探针（`file_has_import` / `src_*` / `layer_wanted`）
+  搬入 `SourceScan`；`Driver` 保留 command 对象、`run` 分派、`load_builtin`
+  与组合根绑定。
+- **TypeCheck**：先按 OO §3.1/§5.7 去 `trait TypeOps`（impl 不能跨单元，是
+  拆分前置），再拆 `TypeCheck`（session + 共享 `tc_new_node/tc_fail/tc_last_error`
+  + 只声明不实现的窄 facade）← `TypeInfer`（推断/装箱，含 19 个
+  `static` kind helper）← `TypeInitRewrite`（初始化器/聚合重写 + 私有
+  `init_text_reserve`）。上限用仓库既有的局部镜像（`TEXT_LIMIT` 在
+  TypeInfer、`CAP_LIMIT`/`MAX_INIT_TEXT` 在 TypeInitRewrite，权威仍是
+  `Limits.h.ct`）；backend 消费者沿用已 import 的 `TypeCheck` facade，
+  SH-128 的 backend→frontend 计数保持 178/178。
+
+**中途修正（`bd7617c3`）**：拆分初版把上限做成 `TypeCheck` 上的无参查询，
+`--ir=on` 的自举树因此在 `TypeInfer.c` 差两行（LIR 打印直调 decl 的
+`cname`，跨单元无参调用的 `cname` 未带 `frontend_type_` 前缀；AST 打印调用点
+拼写）。改为局部 cap 镜像后，AST 与 LIR 两条路径文本一致，自举树恢复逐字节；
+同时被搬的四个函数体与拆分前完全一致（不再需要“宏→查询”归一化）。
+
+**实测布局**（行数含注释；`wc -l`）：
+
+```text
+tool/diag:    Diag 1274 <- DiagRegistry 122
+tool/driver:  Driver 1257 <- SourceScan 420（S10 后）
+frontend/parse: ParseSupport 1479（S10 后） <- StdTable 139（S10 后）
+frontend/type: TypeCheck 109 <- TypeInfer 1206 <- TypeInitRewrite 498
+```
+
+### 9.2 段② S10（每单元一片，独立红/绿 + seed + p88）
+
+| 片 | 红 | 绿 | seed | p88 | 内容 |
+| --- | --- | --- | --- | --- | --- |
+| Diag 码表 | `44009332` | `135a2857`（+`f42443a2`） | `1c6b81b0` | `22e5f36a` | 40 + 16 条 `if (strstr…)` → 两张 C 透传行表 + 一次线性查询 |
+| ParseSupport | `31a01633` | `7d73651a` | `edf4876e` | `21c06d08` | 两张并行数组 → `StdRow` 行表；`char[16][64]` + 计数 → `Vec<char *>`（intern 池持有文本，`snprintf` 拷贝消失） |
+| Driver | `6791c426` | `d6a953d8` | `d059cb54` | `c55b7535` | `layer_wanted` 改 `match (bi)`；8 个层文件名 → `g_layer_files[]` 表；shim 名 `snprintf` → `ct_internf` |
+| TypeCheck | `67922991` | `7ee59455`（+`21fca5df`） | `523eccb1` | `543b872b` | `tc_expr_type` 的 16 段 `if (k == N_*)` → `match ((NodeKind){…})`，或臂保留成组 |
+
+行为保持证据：每个 S10 片都跑 goldens 25/25、seed 两轮、p88 同批；Diag 片
+另用 365 个 `test/ast/errors` 夹具对比 seed 与 S10 后编译器的
+`--diag-codes` 输出（标准输出 + 退出码逐字节，0 处不同）；ParseSupport 片
+重复同一对比（0 处不同）；Driver 片跑内建层拼接探针
+`p66_io_detect/emit/empty/boundary` 与 `p65_hdr_shim`（全 exit 0）。
+
+**保留 C 形态并写明理由**：
+
+- `Diag` 的 `record_*` 15 个收集器不合并：它们写入不同字段组（kind/leak/
+  cycle/iface），合并会重排诊断记录顺序，超出“行为等价”的可证范围；
+  S10 落在本单元真正“以代码形式存在的数据”（码表）上。
+- 源码探针保持无状态自由函数（S1：无状态、无多态，不造空对象）。
+- `--alloc` 的 `snprintf` 写入固定 CLI 字段（`alloc_map` 是命令行值对象，
+  不是构造出来的名字），保留。
+- `match` 模式不能写 `#define N_*`（实测报 “wildcard match arm must be the
+  last arm”），所以 kind 分派用 `NodeKind` 枚举构造子，而不是裸数字。
+
+### 9.3 判据对照（命令均在本 worktree 实跑，终验见 9.5）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 函数体多重集 | Diag/Driver 纯搬移：`sh94_split_check` → 1883 bodies, multiset identical。ParseSupport：1883 → 1883，2 个调用点函数体只改调用拼写，归一后 1883/1883 相同。TypeCheck 去 trait：归一（`tc_m(self,…)` → `self->m(…)`、`frontend::type::tc_m(recv,…)` → `recv->m(…)`）后 1883/1883 相同；拆分后 1883 个函数体逐哈希不变（上限改局部镜像后无需归一化），仅段②S10 的 `tc_expr_type` 一片按范式提交改动 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift（新单元无 cap 镜像） |
+| J3 seed | `check-seed` → 86 `.c` + 88 `.h`，两轮逐字节，hand-edit 负例红 |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 见 9.5；`check-goldens-ast` 25/25；`check-warnings` 见 9.5 |
+| J5 p88 | 发射 C 107508 → 109090；`p88_metrics` 9/0；用户语料 25/25、切片 76 不变 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178 OK；`check-docs` OK；`g1`/`g6`/`g8` 绿 |
+| J7 单元 | 6 个新单元各 1 个命名 main type；import 环 0；`MAX_METHODS` 未顶格；依赖单向 |
+| J8 记录 | 本节；版本仍 1.2.4，未 tag/push；回滚点见 9.6 |
+| S10 | 四片见 9.2；`tools/b2_layout_check.py` 的 S10 判据与负例在 `--selftest` 内 |
+
+### 9.4 棘轮工具
+
+`tools/b2_layout_check.py`（挂进 `check-ast` 的 SH-126 B2 段）：
+
+- 每个声明单元必须存在并声明自己的 main type；
+- 每个被钉住的函数只有一处顶层定义、落在声明的单元；
+- host 不再定义被搬走的函数；scope 内 import 单向、无环；
+- S10 判据：Diag 行表 / StdTable 行表 + `Vec<char *>` / `SourceScan` 的
+  `match` + `g_layer_files[]` + 无 `snprintf(shimname` / TypeInfer 的
+  NodeKind `match`；
+- `--selftest` 6 个负例全红：缺单元、搬回宿主、反向 import、回插
+  `strstr` 链、回插 `nmap_headers`、S10 链回插。
+
+### 9.5 终验与回滚点
+
+- 终验（本机 macOS，`bash selfhost/check-all.sh`）：
+  见本节末尾“终验结果”（check-all 日志摘要）。
+- 回滚点（每片独立可回退）：
+  - Diag：`git revert 1c428400` 回单文件；`8a8c3276`/`dea7fe44` 各自可退。
+    S10：`git revert 135a2857` 回 if 链；`1c6b81b0`/`22e5f36a` 各自可退。
+  - ParseSupport：`git revert 732bbf06` 回单文件；S10 `7d73651a` 回并行数组。
+  - Driver：`git revert 23deba6f`；S10 `d6a953d8` 回 if 链/三目/snprintf。
+  - TypeCheck：`git revert e29e6314` 回 trait；`52fb81eb` 回单文件；
+    S10 `7ee59455` 回 if 链。
+- **B2 未做项**：`Driver` 的完整 Command 拆分（`Options` 值对象 +
+  `CompileCmd`/`BuildCmd`/`CheckCmd`/`ShowCmd` 独立单元）未落，本片只完成
+  “源码探针拆出 + 编译命令仍由 `run` 承担”；`TypeCheck` 的 `maps **` 槽位
+  指针对象化（`TypeSession`）未做。两项都按“不半搬”停在完整可编译片，
+  留给 B3/B4 或 B2 续片。B3/B4 未开工。
