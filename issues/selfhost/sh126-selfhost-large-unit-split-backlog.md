@@ -748,3 +748,77 @@ S10 共享增长器改名、S10 绕开增长器。红提交本身只含 `tools/s
 - **收尾**：四组全部落地后，把 `pub trait SymbolOps` 降为单元内 trait，删除消费者的
   `use SymbolOps`，棘轮 `ENABLED` 改全集。
 - **B4**：未开工。
+
+## 12 B3 Symbols 函数组 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `8c08fe76`（类型组已落）；`CTC_VERSION` 仍 1.2.4。本窗口完成
+**B3 Symbols 第二组 `sym_fn_*`** 两段：①11 个窄入口 + 200 个直接调用点；
+②S10 参数行查找收成 `sym_fn_param_row`。先红后绿、独立提交；**`sym_scope_*` /
+`sym_adt_*` 与 trait 私有化收尾仍未开工**，B4 未开工。未 push、未 tag、未手改
+bootstrap。
+
+**seed/p88 口径说明**：函数组两段连续落地，seed 与 p88 各**合并一次**
+（`6d9f14a4` / `e5aa6bb6`），不按段再拆；类型组是逐段独立 seed/p88（§11）。
+两组的口径差异在此登记，供 REV 判断是否要求补拆。
+
+### 12.1 提交链（自下而上）
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| fn ① 窄入口 | `58763200` | `1e25d7c4` | `e5aa6bb6`（两段合并） | `6d9f14a4`（两段合并） |
+| fn ② S10 参数行 | `7d3b8f45` | `9a7e3a60` | 同上 | 同上 |
+
+### 12.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| fn ① | `8c08fe76` | `python3 tools/sym_layout_check.py --check` | 1 | 11 个入口各缺原型/定义（22 条）+ 199 条直接调用点；`sym_layout: FAIL (221 finding(s))` |
+| fn ② | `1e25d7c4` | 同上 | 1 | `S10: sym_fn_param_row must have exactly one definition, found 0`；`fn_ptype`/`fn_pdim`/`fn_pann` 各 2 条（未走 helper + 仍内联 `rows.at(`）；`sym_layout: FAIL (7 finding(s))` |
+
+`--selftest` 末版 **11 个负例全红 + 干净副本绿**（类型组 9 + 函数组 2）。
+
+### 12.3 J1 / S10
+
+- **fn ①（窄入口）**：`Symbols.h.ct` 加 11 个 `pub` 原型 + 11 个转发定义；
+  200 个直接调用点改 `frontend::sym::sym_fn_*(sym, ...)`；`ParseSupport` 的
+  `find_func` / `ensure_fn_capacity` / `fn_at` / `fn_pann` / `fn_set_param`
+  五个 facade 只换体内转发。`TBuilder` 的 `tb->ctx.sym->find_func` 按完整接收者
+  改写为 `sym_fn_find(tb->ctx.sym, ...)`；`Emitter.h.ct` 注释里的旧拼写恢复，
+  不把注释当代码改。11 个原方法体不变。
+- **fn ②（S10 参数行）**：`fn_ptype`/`fn_pdim`/`fn_pann` 三份逐行相同的
+  `fn_at -> pset->rows.at(k)` 查找抽成
+  `static struct FnParam *sym_fn_param_row(struct Symbols *self, int fi, int k)`；
+  三个读取器只保留字段投影，缺失位置仍回答 `""` / `0`。
+- 每段：1,254 用户语料逐文件退出码/stderr/生成 C 全同（`differences 0`）、
+  goldens 25/25、两轮自举 fixpoint 无差异；seed 两轮逐字节 + hand-edit 负例红。
+
+### 12.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126sym`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 1,254 文件，`differences 0`；goldens 25/25；fixpoint 两轮逐字节 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 末版 `check-seed` → **89 .c + 91 .h**，两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 1,828 passed / 0 failed / 6 skipped；`check-warnings` 649 ok / 0 failed；L0 4/0；pkg 165/0；semantics 20/0 |
+| J5 p88 | `emitted_after` 110276 → 110314（+38：11 入口 +44，参数行 helper 净 −6）；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿；security 10 PASS / 0 EXPECTED-FAIL |
+| J7 单元 | 11 个入口只在 `Symbols.h.ct`；无新增 import/环；`sym_layout --check` type+fn 两组绿，pending scope/adt |
+| J8 记录 | 本节；`Symbols.h.ct` 4,368 → 4,441（+73：11 原型/11 定义 + helper − 三份查找）；版本仍 1.2.4，未 push/tag |
+| S10 | 见 12.3；`--selftest` 两个函数组 S10 负例可独立变红 |
+
+### 12.5 回滚点
+
+- fn ①：`git revert 1e25d7c4` 回 200 个调用点 + 删 11 入口。
+- fn ②：`git revert 9a7e3a60` 回三份参数行查找。
+- seed `e5aa6bb6` 与 p88 `6d9f14a4` 各自独立可退（注意 seed 同时覆盖两段）。
+- 类型组回滚点见 §11.5，不受本组影响。
+
+### 12.6 仍未开工
+
+- `sym_scope_*`：30 方法 / 500 直接调用点 / 25 单元（`var_at` 297、`find_var` 111、
+  `last_error` 42、cname 注册表）。
+- `sym_adt_*`：27 方法 / 687 调用点 / 33 单元（`struct_at` 321、
+  `struct_field_at` 146、`find_struct` 125、`find_trait` 66）。
+- 收尾：四组落地后把 `pub trait SymbolOps` 降为单元内 trait、删除消费者的
+  `use SymbolOps`；`ENABLED` 改全集。
+- B4 未开工。

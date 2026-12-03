@@ -193,7 +193,7 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 | 组 | 段① | 段② | 说明 |
 | --- | --- | --- | --- |
 | `sym_type_*` | **完成** `2446869f` | **完成** `a75a8f4a` | 红 `4ac64495` / `4ec89122`；seed `ed25baca` / `232583cc`；p88 `5b41ef47` / `7c3c0e43` |
-| `sym_fn_*` | 未开工 | 未开工 | 11 方法 / 200 调用点 / 21 单元 |
+| `sym_fn_*` | **完成** `1e25d7c4` | **完成** `9a7e3a60` | 红 `58763200` / `7d3b8f45`；seed/p88 两段合并：`e5aa6bb6` / `6d9f14a4` |
 | `sym_scope_*` | 未开工 | 未开工 | 30 方法 / 500 调用点 / 25 单元 |
 | `sym_adt_*` | 未开工 | 未开工 | 27 方法 / 687 调用点 / 33 单元 |
 | 收尾（trait 私有化） | 未开工 | — | 四组全部落地后再做 |
@@ -204,3 +204,8 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 逐字节；`p88_metrics` 9/0（emitted_after 110276）；`sym_layout --check` 1 组绿 +
 `--selftest` 9 负例红；`layering_check` 178/178。`Symbols.h.ct` 4,276 → 4,368 行。
 详见 [issue §11](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)。
+
+函数组（HEAD `e5aa6bb6`）终验：同一套门禁全绿；`check-ast` 1,828 / 0 / 6；
+`check-warnings` 649 ok；seed 89 .c + 91 .h；`p88_metrics` 9/0
+（emitted_after 110314）；`sym_layout --check` type+fn 两组绿、`--selftest`
+11 负例红；`Symbols.h.ct` 4,441 行。seed/p88 两段合并，口径见 issue §12。
