@@ -373,6 +373,72 @@ else
     bad "lang51_abi: --lib failed" "$(sed -n '1,6p' "$d/abi.log")"
 fi
 
+# --- F5: the ABI surface is pointer-only; the complete layout is pinned ---
+# where it is published (the owner header). `--lib` refuses a by-value
+# struct parameter in Ct (L39-3), so l.abi.h never needs a layout and only
+# forwards tags; the layout field lines are asserted in the owner .h.
+d=$work/lang51_abi_fields
+mkdir -p "$d/lib"
+cat >"$d/lib/l.h.ct" <<'CT'
+namespace lib;
+pub struct User { pub int k; }
+pub struct Holder { Vec<User> v; }
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::l;
+int main(void) { return 0; }
+CT
+field_is() { # file struct field type label
+    f=$1
+    st=$2
+    fld=$3
+    ty=$4
+    label=$5
+    if awk -v s="struct $st {" -v e="struct $ty $fld;" '
+        { line=$0; sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
+          gsub(/[ \t]+/, " ", line) }
+        line == s { inb = 1; next }
+        inb && line == e { found = 1 }
+        inb && line == "};" { inb = 0 }
+        END { exit(found ? 0 : 1) }' "$f"; then
+        ok "$label: $st.$fld is '$ty'"
+    else
+        bad "$label: $st.$fld" "$(grep -A3 "struct $st {" "$f" | head -4 | tr '\n' ' ')"
+    fi
+}
+if build_case "$d" prog.ct -o out/prog; then
+    hdr=$d/.ctbuild/l.h
+    if [ -f "$hdr" ]; then
+        field_is "$hdr" lib_Holder v 'Vec_lib__User' "lang51_abi_fields"
+        field_is "$hdr" Vec_lib__User h 'ct_buf *' "lang51_abi_fields"
+    else
+        bad "lang51_abi_fields: header missing"
+    fi
+else
+    bad "lang51_abi_fields: build failed" "$(sed -n '1,6p' "$d/build.log")"
+fi
+d=$work/lang51_abi_byval
+mkdir -p "$d/lib"
+cat >"$d/lib/l.h.ct" <<'CT'
+namespace lib;
+pub struct User { pub int k; }
+pub struct Holder { Vec<User> v; }
+pub int holder_len(Holder *h) { return h->v.len(); }
+pub int holder_k(Holder h) { return h.v.len(); }
+CT
+if ( cd "$d" && "$ctast" build --lib -I . lib/l.h.ct --outdir abiout ) >"$d/abi.log" 2>&1; then
+    bad "lang51_abi_byval: by-value struct export accepted"
+elif grep -qF "'holder_k' cannot be exported: by-value struct" "$d/abi.log"; then
+    ok "lang51_abi_byval: by-value struct export refused in Ct"
+else
+    bad "lang51_abi_byval: fixed diagnostic" "$(sed -n '1,4p' "$d/abi.log")"
+fi
+if grep -q 'incomplete type' "$d/abi.log" 2>/dev/null; then
+    bad "lang51_abi_byval: the failure reached cc"
+else
+    ok "lang51_abi_byval: no cc failure"
+fi
+
 # --- ASan drop round trip (all four field shapes at once) ------------------
 if sh "$root/test/ast/sanitizer_ok.sh" "$cc" >/dev/null 2>&1; then
     d=$work/lang51_drop
