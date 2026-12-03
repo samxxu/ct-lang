@@ -962,7 +962,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, ch
     _self->mem->leak_impl = 0;
     _self->mem->ret_owned = 0;
     _self->sym->ntype = 0;
-    _self->sym->__frontend_sym_symbolops_vptr->tindex_drop(_self->sym);
+    frontend_sym_sym_type_index_drop(_self->sym);
     _self->sym->__frontend_sym_symbolops_vptr->sindex_drop(_self->sym);
     _self->sym->ntraits = 0;
     _self->sym->nstructs = 0;

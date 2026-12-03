@@ -292,7 +292,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_typ
         if ((!tok)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        tname = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, tok);
+        tname = frontend_sym_sym_type_resolve_text(_self->sym, tok);
     }
     if ((!tname)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");

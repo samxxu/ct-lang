@@ -2163,7 +2163,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
             if (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, sres2) < 0) {
-                sqn2 = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, sres2);
+                sqn2 = frontend_sym_sym_type_resolve_text(_self->sym, sres2);
                 if ((!sqn2)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -2171,7 +2171,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                     sres2 = sqn2;
                 }
                 else {
-                    if ((((_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, sqn2) >= 0) || (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, sqn2) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, sqn2) >= 0))) {
+                    if ((((frontend_sym_sym_type_find(_self->sym, sqn2) >= 0) || (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, sqn2) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, sqn2) >= 0))) {
                         sres2_is_type = 1;
                     }
                 }
@@ -2697,8 +2697,8 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                 if ((!qc)) {
                     const char * etn;
                     int eti;
-                    etn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, qv);
-                    if (((etn && ((eti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, etn)) >= 0)) && (_self->sym->types[eti].kind == 5))) {
+                    etn = frontend_sym_sym_type_resolve_text(_self->sym, qv);
+                    if (((etn && ((eti = frontend_sym_sym_type_find(_self->sym, etn)) >= 0)) && (_self->sym->types[eti].kind == 5))) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, runtime_text_ct_internf("'%s' has no member '%s'", qv, _self->arena->nodes[n].text2));
                     }
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "no variable of that name in that namespace"" (qualified type names are not supported;"" use the bare name or an alias import)");
@@ -3267,7 +3267,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
                                             if ((!gtp)) {
                                                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                                             }
-                                            if ((((((((((((((((((gtp1 > gtp0) && ((gtp1 - gtp0) == (int)(strlen(gtp)))) && (strncmp((gsrc + gtp0), gtp, (size_t)((gtp1 - gtp0))) == 0)) || (strcmp(gtp, "void") == 0)) || (strcmp(gtp, "char") == 0)) || (strcmp(gtp, "short") == 0)) || (strcmp(gtp, "int") == 0)) || (strcmp(gtp, "long") == 0)) || (strcmp(gtp, "float") == 0)) || (strcmp(gtp, "double") == 0)) || (strcmp(gtp, "signed") == 0)) || (strcmp(gtp, "unsigned") == 0)) || (strcmp(gtp, "_Bool") == 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, gtp) >= 0))) {
+                                            if ((((((((((((((((((gtp1 > gtp0) && ((gtp1 - gtp0) == (int)(strlen(gtp)))) && (strncmp((gsrc + gtp0), gtp, (size_t)((gtp1 - gtp0))) == 0)) || (strcmp(gtp, "void") == 0)) || (strcmp(gtp, "char") == 0)) || (strcmp(gtp, "short") == 0)) || (strcmp(gtp, "int") == 0)) || (strcmp(gtp, "long") == 0)) || (strcmp(gtp, "float") == 0)) || (strcmp(gtp, "double") == 0)) || (strcmp(gtp, "signed") == 0)) || (strcmp(gtp, "unsigned") == 0)) || (strcmp(gtp, "_Bool") == 0)) || (frontend_sym_sym_type_find(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, gtp) >= 0)) || (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, gtp) >= 0))) {
                                                 ghint = 1;
                                             }
                                         }
@@ -3513,7 +3513,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
         }
         fi = _self->sym->__frontend_sym_symbolops_vptr->find_func(_self->sym, cand);
         if (((fi < 0) && (nseg == 2))) {
-            const char * tn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, seg[0]);
+            const char * tn = frontend_sym_sym_type_resolve_text(_self->sym, seg[0]);
             const char * us = (tn ? strrchr(tn, '_') : (const char *)(0));
             int plen = (us ? (int)(((us - tn) + 1)) : 0);
             if (((tool_sh_ct_text_reset((&cand), (&ccap), 160) != 0) || (tool_sh_ct_text_printf((&cand), (&ccap), "%.*s%s", plen, (tn ? tn : ""), seg[1]) != 0))) {
@@ -3527,7 +3527,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
             int tqcap = 0;
             int st = (-1);
             if (nseg == 2) {
-                const char * tn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, seg[0]);
+                const char * tn = frontend_sym_sym_type_resolve_text(_self->sym, seg[0]);
                 if (tn) {
                     st = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tn);
                 }
@@ -3629,7 +3629,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
         goto done;
     }
 {
-        const char * tn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, seg[0]);
+        const char * tn = frontend_sym_sym_type_resolve_text(_self->sym, seg[0]);
         if ((((nseg >= 2) && tn) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tn) >= 0))) {
             int st = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tn);
             if (((st >= 0) && _self->sym->traits[st].is_static)) {
@@ -5527,7 +5527,7 @@ static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t
                 return 0;
             }
         }
-        ti = self->sym->__frontend_sym_symbolops_vptr->find_type(self->sym, core);
+        ti = frontend_sym_sym_type_find(self->sym, core);
         if (ti >= 0) {
             kind = self->sym->types[ti].kind;
             if (((kind == 4) || (kind == 5))) {
@@ -5537,7 +5537,7 @@ static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t
                 return 1;
             }
             if (kind == 2) {
-                target = self->sym->__frontend_sym_symbolops_vptr->type_target_text(self->sym, core);
+                target = frontend_sym_sym_type_target_text(self->sym, core);
                 if ((target && target[0])) {
                     cur = target;
                     continue;

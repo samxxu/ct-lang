@@ -1172,7 +1172,7 @@ static int ckf_is_adt(struct frontend_parse_Expr * self, const char * base) {
     int tr;
     struct frontend_sym_StructInst * ins;
     struct frontend_sym_StructTmpl * tps;
-    ti = self->sym->__frontend_sym_symbolops_vptr->find_type(self->sym, base);
+    ti = frontend_sym_sym_type_find(self->sym, base);
     if (((ti >= 0) && (self->sym->types[ti].kind == 7))) {
         return 1;
     }

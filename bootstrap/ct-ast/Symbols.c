@@ -1661,6 +1661,25 @@ int frontend_sym_ct_adt_set_template(int, int);
 int frontend_sym_ct_adt_add_tparam(int, const char *);
 int frontend_sym_ct_adt_inst_add(int, const char *, int, char * *);
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void);
+int frontend_sym_sym_type_find(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_type_index_build(struct frontend_sym_Symbols *);
+void frontend_sym_sym_type_index_put(struct frontend_sym_Symbols *, int);
+void frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols *);
+int frontend_sym_sym_type_add(struct frontend_sym_Symbols *, const char *, int);
+int frontend_sym_sym_type_set_target(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_type_target_of(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * frontend_sym_sym_type_target_text(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
 static int tmpls_grow(int);
 static int insts_grow(int);
 static int impls_grow(int);
@@ -5582,4 +5601,61 @@ int frontend_sym_ct_adt_from_type(const char * spelling) {
         }
     }
     return (-1);
+}
+int frontend_sym_sym_type_find(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->find_type(self, name);
+}
+int frontend_sym_sym_type_index_build(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->tindex_build(self);
+}
+void frontend_sym_sym_type_index_put(struct frontend_sym_Symbols * self, int ti) {
+    self->__frontend_sym_symbolops_vptr->tindex_put(self, ti);
+}
+void frontend_sym_sym_type_index_drop(struct frontend_sym_Symbols * self) {
+    self->__frontend_sym_symbolops_vptr->tindex_drop(self);
+}
+int frontend_sym_sym_type_add(struct frontend_sym_Symbols * self, const char * name, int kind) {
+    return self->__frontend_sym_symbolops_vptr->add_type(self, name, kind);
+}
+int frontend_sym_sym_type_set_target(struct frontend_sym_Symbols * self, const char * name, const char * target) {
+    return self->__frontend_sym_symbolops_vptr->set_type_target(self, name, target);
+}
+int frontend_sym_sym_type_target_of(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->type_target_of(self, name, out, cap);
+}
+const char * frontend_sym_sym_type_target_text(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->type_target_text(self, name);
+}
+int frontend_sym_sym_type_add_bare(struct frontend_sym_Symbols * self, const char * name, const char * full) {
+    return self->__frontend_sym_symbolops_vptr->add_bare_type(self, name, full);
+}
+int frontend_sym_sym_type_ensure_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_type_capacity(self, need);
+}
+int frontend_sym_sym_type_ensure_bare_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_bare_capacity(self, need);
+}
+int frontend_sym_sym_type_ensure_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_alias_capacity(self, need);
+}
+int frontend_sym_sym_type_ensure_type_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_type_alias_capacity(self, need);
+}
+int frontend_sym_sym_type_ensure_global_alias_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_global_type_alias_capacity(self, need);
+}
+int frontend_sym_sym_type_add_alias(struct frontend_sym_Symbols * self, const char * name, const char * full) {
+    return self->__frontend_sym_symbolops_vptr->add_alias(self, name, full);
+}
+int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->ns_decl_name(self, name, out, cap);
+}
+const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->ns_decl_text(self, name);
+}
+int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->resolve_type(self, name, out, cap);
+}
+const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->resolve_type_text(self, name);
 }

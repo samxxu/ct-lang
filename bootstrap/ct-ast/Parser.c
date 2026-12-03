@@ -694,14 +694,14 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_skip_import(void *s
             rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             goto done;
         }
-        if ((((_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, cn) < 0) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, cn) < 0)) && (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, cn) < 0))) {
+        if ((((frontend_sym_sym_type_find(_self->sym, cn) < 0) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, cn) < 0)) && (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, cn) < 0))) {
             if (has_as) {
                 rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the imported unit does not export that name");
                 goto done;
             }
             goto done;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->add_alias(_self->sym, alias, cn) != 0) {
+        if (frontend_sym_sym_type_add_alias(_self->sym, alias, cn) != 0) {
             rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
             goto done;
         }
@@ -1524,7 +1524,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-            bound = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, raw);
+            bound = frontend_sym_sym_type_resolve_text(_self->sym, raw);
             if ((!bound)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
@@ -3071,7 +3071,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
         if (_self->sup->__frontend_parse_supportops_vptr->claim_type_name(_self->sup, name, qname, 1) != 0) {
             return (-1);
         }
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, qname);
+        ti = frontend_sym_sym_type_find(_self->sym, qname);
         if (((ti >= 0) && (_self->sym->types[ti].kind == 5))) {
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), tool_sh_ct_scratch_fmt("duplicate enum '%s'", name), _self->mem->path);
         }
@@ -3317,7 +3317,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
     }
     _self->arena->nodes[s].d = is_pub;
     if (name[0]) {
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, qname);
+        ti = frontend_sym_sym_type_find(_self->sym, qname);
         if (((ti >= 0) && (_self->sym->types[ti].kind != (is_adt ? 7 : 5)))) {
             _self->sym->types[ti].kind = (is_adt ? 7 : 5);
         }
@@ -3566,7 +3566,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
                 if ((!tgt)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                _self->sym->__frontend_sym_symbolops_vptr->set_type_target(_self->sym, qname, tgt);
+                frontend_sym_sym_type_set_target(_self->sym, qname, tgt);
             }
         }
         return t;
@@ -3734,7 +3734,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
     if (_self->sup->__frontend_parse_supportops_vptr->add_type(_self->sup, qname, (strstr(typebuf, "(*") ? 4 : 2)) != 0) {
         return (-1);
     }
-    _self->sym->__frontend_sym_symbolops_vptr->set_type_target(_self->sym, qname, typebuf);
+    frontend_sym_sym_type_set_target(_self->sym, qname, typebuf);
     return t;
 }
 
@@ -3750,7 +3750,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void *se
         if (_self->lex->tok != T_ID) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected a trait name");
         }
-        tname = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
+        tname = frontend_sym_sym_type_resolve_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
         if ((!tname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -4293,7 +4293,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "<"))) {
-        rtrait = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, tname);
+        rtrait = frontend_sym_sym_type_resolve_text(_self->sym, tname);
         if ((!rtrait)) {
             return (-1);
         }
@@ -4318,7 +4318,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         }
     }
     else {
-        rtrait = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, tname);
+        rtrait = frontend_sym_sym_type_resolve_text(_self->sym, tname);
         if ((!rtrait)) {
             return (-1);
         }
@@ -4327,7 +4327,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
     if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
         const char * rinh;
         int si_inh;
-        rinh = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, tname);
+        rinh = frontend_sym_sym_type_resolve_text(_self->sym, tname);
         if ((!rinh)) {
             return (-1);
         }
@@ -4368,7 +4368,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
     if ((!sname)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    rstruct = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, sname);
+    rstruct = frontend_sym_sym_type_resolve_text(_self->sym, sname);
     if ((!rstruct)) {
         return (-1);
     }
@@ -4387,7 +4387,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         }
         return NO_NODE;
     }
-    type_index = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rstruct);
+    type_index = frontend_sym_sym_type_find(_self->sym, rstruct);
     if (((type_index >= 0) && (_self->sym->types[type_index].kind == 1))) {
         stype = runtime_text_ct_internf("struct %s", rstruct);
         if ((!stype)) {
@@ -4698,7 +4698,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
         type_is_pub = adts[adt].is_pub;
     }
     else {
-        type_index = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rname);
+        type_index = frontend_sym_sym_type_find(_self->sym, rname);
         if (((type_index >= 0) && (_self->sym->types[type_index].kind == 1))) {
             stype = runtime_text_ct_internf("struct %s", rname);
             if ((!stype)) {
@@ -5046,7 +5046,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
         if ((!use)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        ruse = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, use);
+        ruse = frontend_sym_sym_type_resolve_text(_self->sym, use);
         if ((!ruse)) {
             return (-1);
         }

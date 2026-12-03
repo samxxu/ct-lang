@@ -408,13 +408,13 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) 
             if ((!((((((*p) >= 'a') && ((*p) <= 'z')) || (((*p) >= 'A') && ((*p) <= 'Z'))) || ((*p) == '_')) || ((*p) == '*')))) {
                 return 0;
             }
-            if ((((rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, qn)) != 0) && (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rn) >= 0))) {
+            if ((((rn = frontend_sym_sym_type_resolve_text(_self->sym, qn)) != 0) && (frontend_sym_sym_type_find(_self->sym, rn) >= 0))) {
                 return 1;
             }
-            if ((((strncmp(qn, "core_", 5) == 0) && ((rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, (qn + 5))) != 0)) && ((_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rn) >= 0) || (frontend_sym_ct_tmpl_find((qn + 5), (-1)) >= 0)))) {
+            if ((((strncmp(qn, "core_", 5) == 0) && ((rn = frontend_sym_sym_type_resolve_text(_self->sym, (qn + 5))) != 0)) && ((frontend_sym_sym_type_find(_self->sym, rn) >= 0) || (frontend_sym_ct_tmpl_find((qn + 5), (-1)) >= 0)))) {
                 return 1;
             }
-            if ((((strncmp(qn, "core_utf16_", 11) == 0) && ((rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, (qn + 11))) != 0)) && (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rn) >= 0))) {
+            if ((((strncmp(qn, "core_utf16_", 11) == 0) && ((rn = frontend_sym_sym_type_resolve_text(_self->sym, (qn + 11))) != 0)) && (frontend_sym_sym_type_find(_self->sym, rn) >= 0))) {
                 return 1;
             }
         }
@@ -422,11 +422,11 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) 
     if (_self->ex->__frontend_parse_exprtypeparse_vptr->is_type_word(_self->ex, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex))) {
         return 1;
     }
-    rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
+    rn = frontend_sym_sym_type_resolve_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
     if ((!rn)) {
         return 0;
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rn) >= 0) {
+    if (frontend_sym_sym_type_find(_self->sym, rn) >= 0) {
         return 1;
     }
     for (i = 0; kw[i]; i++) {

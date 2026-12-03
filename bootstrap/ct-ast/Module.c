@@ -1169,7 +1169,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
             if (((pl > 0) && (strncmp(full, _self->units[dn].nsprefix, pl) == 0))) {
                 bare = (full + pl);
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_bare_type(_self->sym, bare, full) != 0) {
+            if (frontend_sym_sym_type_add_bare(_self->sym, bare, full) != 0) {
                 return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
             }
             if ((((_self->arena->nodes[gn].kind == N_ENUM) && ((_self->arena->nodes[gn].aux & 3) == 3)) && (_self->arena->nodes[gn].num > 0))) {
@@ -1178,7 +1178,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 int adi;
                 adts = frontend_sym_ct_adts((&nadts));
                 adi = ((int)(_self->arena->nodes[gn].num) - 1);
-                if ((((adts && (adi >= 0)) && (adi < nadts)) && (_self->sym->__frontend_sym_symbolops_vptr->add_bare_type(_self->sym, adts[adi].name, adts[adi].full) != 0))) {
+                if ((((adts && (adi >= 0)) && (adi < nadts)) && (frontend_sym_sym_type_add_bare(_self->sym, adts[adi].name, adts[adi].full) != 0))) {
                     return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
                 }
             }
@@ -1196,7 +1196,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
             if (((pl > 0) && (strncmp(full, _self->units[dn].nsprefix, pl) == 0))) {
                 bare = (full + pl);
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_bare_type(_self->sym, bare, full) != 0) {
+            if (frontend_sym_sym_type_add_bare(_self->sym, bare, full) != 0) {
                 return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
             }
         }
@@ -2345,7 +2345,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     _self->mem->leak_impl = 0;
     _self->mem->ret_owned = 0;
     _self->sym->ntype = 0;
-    _self->sym->__frontend_sym_symbolops_vptr->tindex_drop(_self->sym);
+    frontend_sym_sym_type_index_drop(_self->sym);
     _self->sym->__frontend_sym_symbolops_vptr->sindex_drop(_self->sym);
     _self->sym->ntraits = 0;
     _self->sym->nstructs = 0;
@@ -4466,7 +4466,7 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
         if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, i)->is_template) {
             continue;
         }
-        ti = self->sym->__frontend_sym_symbolops_vptr->find_type(self->sym, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, i)->name);
+        ti = frontend_sym_sym_type_find(self->sym, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, i)->name);
         if (ti < 0) {
             continue;
         }

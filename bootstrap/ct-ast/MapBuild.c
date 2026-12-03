@@ -749,7 +749,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
         if ((!tname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        rtrait_t = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, tname);
+        rtrait_t = frontend_sym_sym_type_resolve_text(_self->sym, tname);
         if ((!rtrait_t)) {
             return (-1);
         }

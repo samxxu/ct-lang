@@ -585,7 +585,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unknown qualified type name");
                         }
                     }
-                    qti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rname);
+                    qti = frontend_sym_sym_type_find(_self->sym, rname);
                     if (qti < 0) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unknown qualified type name");
                     }
@@ -714,7 +714,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
             if ((!rname)) {
                 return (-1);
             }
-            ti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rname);
+            ti = frontend_sym_sym_type_find(_self->sym, rname);
             if (ti < 0) {
 {
                     char apath[1024];
@@ -1267,7 +1267,7 @@ static const char * type_resolve_name(struct frontend_parse_Expr * self, const c
         }
         return runtime_text_ct_intern(buf);
     }
-    return self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(self->sym, name);
+    return frontend_sym_sym_type_resolve_text(self->sym, name);
 }
 static const char * type_resolve_token(struct frontend_parse_Expr * self) {
     const char * tok = runtime_text_ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len);

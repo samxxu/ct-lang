@@ -1041,7 +1041,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_attr_pool(void 
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_type(void *self, const char * name, int kind) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    if (_self->sym->__frontend_sym_symbolops_vptr->add_type(_self->sym, name, kind) != 0) {
+    if (frontend_sym_sym_type_add(_self->sym, name, kind) != 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
     }
     return 0;
@@ -1129,7 +1129,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_amb_warn(void *
 
 static const char * frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_decl_text(void *self, const char * name) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    const char * q = _self->sym->__frontend_sym_symbolops_vptr->ns_decl_text(_self->sym, name);
+    const char * q = frontend_sym_sym_type_ns_decl_text(_self->sym, name);
     if ((!q)) {
         _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
@@ -1138,7 +1138,7 @@ static const char * frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_dec
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    if (_self->sym->__frontend_sym_symbolops_vptr->ns_decl_name(_self->sym, name, out, (int)(cap)) != 0) {
+    if (frontend_sym_sym_type_ns_decl_name(_self->sym, name, out, (int)(cap)) != 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
     }
     return 0;
@@ -1146,7 +1146,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_decl_name(vo
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_resolve_type(void *self, const char * name, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    if (_self->sym->__frontend_sym_symbolops_vptr->resolve_type(_self->sym, name, out, (int)(cap)) != 0) {
+    if (frontend_sym_sym_type_resolve(_self->sym, name, out, (int)(cap)) != 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
     }
     return 0;

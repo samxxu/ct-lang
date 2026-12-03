@@ -1283,7 +1283,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     return _self->__backend_emit_emitops_vptr->fail_from(_self, n, emsg);
                 }
             }
-            type_index = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+            type_index = frontend_sym_sym_type_find(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
             if (((type_index >= 0) && (_self->sym->types[type_index].kind == 1))) {
                 stype = tool_sh_ct_scratch_fmt("struct %s", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
             }

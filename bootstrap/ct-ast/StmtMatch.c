@@ -428,7 +428,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self,
     result = PAT_K_OTHER;
     adt = frontend_sym_ct_adt_from_type(b);
     if (adt < 0) {
-        res = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, b);
+        res = frontend_sym_sym_type_resolve_text(_self->sym, b);
         if ((res && res[0])) {
             const char * r = res;
             if (strncmp(r, "struct ", 7) == 0) {
@@ -455,7 +455,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self,
             const char * base = (b + 7);
             si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
             if (si < 0) {
-                const char * rr = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, base);
+                const char * rr = frontend_sym_sym_type_resolve_text(_self->sym, base);
                 if ((rr && (strncmp(rr, "struct ", 7) == 0))) {
                     si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (rr + 7));
                 }
@@ -782,7 +782,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *sel
 {
             const char * rn;
             int other;
-            rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, bname);
+            rn = frontend_sym_sym_type_resolve_text(_self->sym, bname);
             if ((!rn)) {
                 rn = bname;
             }
@@ -929,7 +929,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *sel
         sd = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si);
         if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, frontend_parse_g_pat.cbase) != 0))) {
             const char * rr;
-            rr = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, bname);
+            rr = frontend_sym_sym_type_resolve_text(_self->sym, bname);
             if ((!rr)) {
                 rr = bname;
             }
@@ -2477,7 +2477,7 @@ static int pat_cond_bind_ok(struct frontend_sym_Symbols * sym, const char * type
     if (pat_int_base(type)) {
         return 1;
     }
-    r = sym->__frontend_sym_symbolops_vptr->resolve_type_text(sym, type);
+    r = frontend_sym_sym_type_resolve_text(sym, type);
     if ((r && pat_int_base(r))) {
         return 1;
     }

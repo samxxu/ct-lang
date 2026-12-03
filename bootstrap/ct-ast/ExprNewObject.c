@@ -330,8 +330,8 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
                                 res = 1;
                             }
                             else {
-                                const char * rn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
-                                if ((rn && (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rn) >= 0))) {
+                                const char * rn = frontend_sym_sym_type_resolve_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len));
+                                if ((rn && (frontend_sym_sym_type_find(_self->sym, rn) >= 0))) {
                                     res = 1;
                                 }
                             }

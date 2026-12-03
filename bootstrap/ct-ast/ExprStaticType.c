@@ -588,7 +588,7 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_tok_is_type_name(vo
                         res = 1;
                     }
                     else {
-                        if ((((rtn = _self->sym->__frontend_sym_symbolops_vptr->resolve_type_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len))) != 0) && (_self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, rtn) >= 0))) {
+                        if ((((rtn = frontend_sym_sym_type_resolve_text(_self->sym, runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len))) != 0) && (frontend_sym_sym_type_find(_self->sym, rtn) >= 0))) {
                             res = 1;
                         }
                         else {
@@ -737,7 +737,7 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field(void *s
         if (strstr(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->type, "(*")) {
             return 1;
         }
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_type(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->type);
+        ti = frontend_sym_sym_type_find(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->type);
         return ((ti >= 0) && (_self->sym->types[ti].kind == 4));
     }
     return 0;
@@ -810,7 +810,7 @@ static const char * frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expa
             }
         }
     }
-    if ((bare && ((target = _self->sym->__frontend_sym_symbolops_vptr->type_target_text(_self->sym, name)) != 0))) {
+    if ((bare && ((target = frontend_sym_sym_type_target_text(_self->sym, name)) != 0))) {
         return _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, target, (depth + 1));
     }
     return name;
