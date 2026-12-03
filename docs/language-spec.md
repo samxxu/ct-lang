@@ -1034,17 +1034,27 @@ ct-ast／v1 线解除 SH-73 的连跳限制（方法结果逐 hop 物化），�
 - 分类由**声明**静态决定，是类型属性，不是使用点属性：同一类型在定义单元、消费单元与单单元构建里
   都走同一形态。混用可见性的类型即使在其定义单元内也**不得按值穿过导出面**（构造改为返回指针）；
   全私有但布局完整可见的核心类型不受影响，继续按值。
-- **诊断先行（LANG-50 / `v1.2.6`）**：导出 `.h.ct` 的 `pub struct` 若含**按值**泛型实例字段
-  （`Vec<String>` / `Vec<UserStruct>` / `Map<String,UserStruct>` / `Map<String,UserStruct *>`，
-  含 `use Drop`），而该实例的完整布局不在本头内，`ct build` 在写头前硬错并非零退出，固定文本
-  `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`，
-  位置在字段名（文件:行:列）。指针字段只需前向声明，不受影响；普通 `.ct` 单元不受影响。
-  这是 D-037 的 fail-closed 先行：完整布局与不透明 API 由 `1.3.0` 的 LANG-51 落地；在此之前
-  不得把 `Vec<UserStruct>` / `Map<String,UserStruct>` 写成已支持。
+- **完整布局实例的头发射（LANG-51 / `1.3.0`）**：导出 `.h.ct` 的完整布局类型若含**按值**泛型
+  实例字段（`Vec<String>` / `Vec<User>` / `Map<String,User>` / `Map<String,User *>` / `MapEntry` /
+  `Option<User>` / 嵌套 `Vec<Vec<User>>`，含 `use Drop`），该实例的完整布局由其**唯一属主头**在
+  引用它的导出 struct 之前发出；`MapEntry` 在 `Map` 之前、内层实例在外层之前。属主规则：按值实参里
+  唯一的非内建 plain-struct 单元优先；否则按值 `String` / `U16String` 实参的层单元（`Vec.h` 会在
+  `String` 定义前包含 `String_.h`，不能承载 `String` 按值布局）；否则唯一内建实参单元；否则模板
+  属主单元。实例的布局、元素胶体与方法定义都只在属主单元落一份，方法原型由属主头发布，消费方
+  按外部链接调用；被死内建单元实例化的实例不发射。指针字段只需前向声明。
+- **固定诊断（LANG-51）**：
+  - 属主不可闭合、同一实例跨两个不同非内建实参单元等形态：
+    `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`；
+  - 递归 / 不可闭合元素形态（`Foo { Vec<Foo> v; }`、互递归）：
+    `exported field '<field>' uses generic instance '<inst>' that is recursive by value; store a pointer instead (D-037)`；
+  - 不透明类型的任何按值使用（局部变量、全局、字段、参数、返回、数组、`sizeof`，含定义单元内）：
+    `opaque type '<tag>' cannot be used by value; use a pointer (D-037)`。
+  三者在 Ct 阶段硬错并非零退出，不落到 `cc`。
 - `pub` 只决定字段是否可写，不决定 ABI 形态；判据是「头里能否给出完整布局」。`use Trait` 不再
   豁免：整份布局可见则完整布局，否则不透明。
 - 不再使用 `#ifdef CT_UNIT_PRIVATE` 双视图；公开头与实现视图不得出现同一 tag 的两种尺寸
-  （D-037，**破坏性变更，`1.3.0` 起**）。
+  （D-037，**破坏性变更，`1.3.0` 起**）。不透明类型的完整布局只出现在其定义单元的 `.c` 中；
+  头里只有 `struct X;` 与指针 API。
 - ABI：完整布局类型的字段增删 / 改序是破坏性变更；不透明类型的布局不在公开面，私有字段可自由
   调整。`ct build --lib` 的 `.abi.h` 只反映公开面。
 - 历史定性更正：LANG-9 原文把“不透明句柄”记为能力缺口、不算缺陷；D-037 推翻该判断。不透明句柄
@@ -2628,9 +2638,10 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `generic struct '<Name>' takes <n> type arguments, <m> given`。类型位里的 `>>` 自动拆成两个闭合
   （`Box<Box<int>>` 合法）。只发射**可达**实例：源文件里出现过的实例才落码；同一实例在整个
   构建里只有一份定义，由**能给出完整布局的属主单元**发布；某个头无法给出完整布局时，该头只能放
-  `struct X;`（tag），不得放字段不全的定义（D-037）。`v1.2.6` 起，导出头的按值字段命中这类实例
-  时在 Ct 阶段硬错（固定文本见 §4.11.2），不再落到 `cc`；指针字段只需前向声明，不受影响。
-  完整布局与不透明 API 见 `1.3.0` 的 LANG-51。
+  `struct X;`（tag），不得放字段不全的定义（D-037）。`1.3.0`（LANG-51）起，属主头在导出 struct
+  之前发出完整布局（`MapEntry` 先于 `Map`、内层实例先于外层），实例的布局、元素胶体与方法定义
+  只在属主单元落一份，方法原型由属主头发布；不可闭合与递归形态在 Ct 阶段硬错（固定文本见
+  §4.11.2），不再落到 `cc`；指针字段只需前向声明，不受影响。
 - **固有方法**：`impl<T> Name<Args> { … }` 给实例加方法，落码 `<Instance>_<method>`，调用点
   **静态派发**（`v.push(3)` → `Vec_int_push(&v, 3)`），不生成 vtable、不装箱；同一实例可同时有
   多个 `impl` 块。实参元数始终检查；类型判定（L32-6）在 `ct check --types`、`ct build` 与
@@ -2684,10 +2695,11 @@ max2<struct Point>(p, q);     /* → Point_Compare_vtable.cmp(&a, (&b)) */
   `Result` 是 `is_ok` / `is_err` / `unwrap_or` / `unwrap_err_or` / `unwrap` / `unwrap_err` /
   `set_ok` / `set_err` / `release`。`unwrap` / `unwrap_err` 在错误一侧 `abort`，不返回零值；
   成功读取按值返回载荷的 retain 副本，调用方的值在本 `Option` / `Result` 释放后仍有效。
-  当实参是消费方单元里的 struct 时，`Option<X>` / `Result<X, …>` 的布局与方法都在**消费方（属主）
-  单元**完整发射；层头对该实例只能放 `struct X;`（tag），不得放字段不全的定义（D-037）。需要按值
-  使用该实例的单元必须从属主头拿到完整布局；拿不到时只能按指针，按值在 Ct 阶段硬错。标量实参的
-  实例仍完整定义在层头文件里。
+  当实参是消费方单元里的 struct 时，`Option<X>` / `Result<X, …>` 的布局与方法都由**能给出完整
+  布局的属主单元**（唯一非内建 plain-struct 实参的单元）完整发射，属主头发布布局与原型；层头对该
+  实例只放 tag，不得放字段不全的定义（D-037）。需要按值使用该实例的单元从属主头拿到完整布局；
+  拿不到时只能按指针，按值在 Ct 阶段硬错。全部实参是标量 / 指针 / 内建核心类型的实例仍完整定义
+  在层头文件里（所有权规则见 §4.11.2）。
   **值载荷自动释放（LANG-43 / D34-8 档3）**：`Option` / `Result` 的载荷按元素协议
   （`T` 的 retain/release 对；`String`、用户 ADT、容器实例均适用）持有自己的引用。一个
   `Option` / `Result` **值**局部在其作用域出口自动调用自身的 `release()`：释放载荷并把载荷置零，

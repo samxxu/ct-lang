@@ -129,3 +129,173 @@ S1–S3 同一批次收口，S4 与实现同批。该变更会改头文件与 AB
 | 6 | 诊断契约：LANG-50 的临时诊断在哪些形态下转为正例、哪些永久保留为负例。 | **已定（D-037）**：按值使用完整布局不可见 → 永久负例；完整布局形态转正例。 |
 | 7 | 测试矩阵与门禁：正负例、golden/seed 更新范围、`.abi.h` 断言、ASan/UBSan 用例。 | 实现细节，仍开放。 |
 | 8 | 与既有卡的依赖：LANG-29 B1/B3、LANG-36 owning 聚合体路径、LANG-28 历史依据。 | **已定**：LANG-29 已 `verified`；LANG-36 路径复用；LANG-28 仅历史依据。 |
+
+## 8 DEV 处置（分支 `issue/lang51`；未 push / 未改版本 / 未打 tag）
+
+> 实现基线 `d4e7b5990`（v1.2.6，`CTC_VERSION` 仍 1.2.6）。S1–S4 同批落地，按
+> D-037 的 C 规则；每个 stage 都有独立红/绿证据（见 §8.2、§8.3）。
+
+### 8.1 实现
+
+| stage | 内容 | 落点 |
+| --- | --- | --- |
+| S1 | 可见性分类器：混用 `pub` / 非 `pub` → 不透明；全 `pub` 与全私有（`Box`/`Option`/`String` 形态）→ 完整布局；声明处静态判定，定义/消费/单单元一致 | `Symbols::ct_struct_mixed_vis`；`ParseSupport::opaque_value_check` 在局部/全局/字段/参数/返回/`sizeof` 处硬错 |
+| S2 | 完整布局实例的头内发射：唯一属主头（非内建 plain/ADT 实参单元 → 按值 String 单元 → 内建实参单元 → 模板单元）；`MapEntry` 先于 `Map`、内层先于外层；布局/胶体/方法只在属主单元落一份，原型由属主头发布、外部链接 | `Module::assign_layout_owners` / `ct_plan_hdr_insts` / `ct_shell_plan_add_glue`；`Emitter` 的 `inst_visible_in_unit` / `emit_struct_insts` |
+| S3 | 不透明类头只有 tag + 指针 API；`.c` 唯一完整布局；删除 `#ifdef CT_UNIT_PRIVATE`；胶体可见性随属主头可达性（不再退化为空） | `EmitShell::write_unit_header_body` / `emit_unit_body`；`EmitDecl::em_decl_struct` |
+| S4 | 规范 §4.11.2 / §4.51 按实现定稿；`--emit-model` 不变（声明模型仍列字段）；`.abi.h` 仍只有函数声明与 tag 前向 | `docs/language-spec.md`；`docs/history/p88_metrics.md` 复测 |
+
+固定诊断（Ct 阶段，非零退出，不落 `cc`）：
+
+- 不透明类型按值：`opaque type '<tag>' cannot be used by value; use a pointer (D-037)`
+  （局部/全局/字段/参数/返回/数组/`sizeof`，含定义单元）。
+- 递归/不可闭合元素：`exported field '<field>' uses generic instance '<inst>' that is recursive by value; store a pointer instead (D-037)`
+  （`Foo { Vec<Foo> }`、互递归）。
+- 仍无法在单一头部闭合的形态保留 LANG-50 的
+  `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`。
+
+关键边界：
+
+- 属主规则避开 `Vec.h` 承载 `String` 按值布局（`String_.h -> Vec.h -> String_ 定义`
+  的包含方向会先看到不完整 `String`）：`Map<String, User *>` 归 `String_` 单元，
+  `Map<String, User>` 归 `User` 的单元，`Vec<String>` 归 `String_` 单元。
+- 接口元素（`Vec<Show>`）保留 Phase-33 的消费方静态副本：`Show_iface` 由消费方生成，
+  没有可发布的头。
+- plain `.ct` 里的 ADT / 模板（`Foo{Vec<Foo>}`、`Opt<T>`）不进入属主头，保留旧的
+  按命名单元发射。
+- 只被死内建单元实例化的实例（`Vec<U16String>`）不发射；类型只用的层依赖
+  （`Vec<String>`、`Map<String,User>` 的 `Str`）在计划前对补 live。
+- `--lib` 保持“发射全部已加载层单元”的历史形状；实例方法随属主变为归档的全局符号
+  （`p39 r5` 内部面更新），`.abi.h` 公开声明不变。
+
+### 8.2 红证
+
+`baseline: d4e7b5990`，ct-ast 由冻结 seed 构建，未用当前产物复跑：
+
+```console
+$ sh test/ast/lang51_export_layout.sh .temp/dev/ct-ast
+FAIL lang51: lang51_vec_string: Vec<String> did not build
+  ./lib/x.h.ct:4:17: error: exported field 'v' uses generic instance 'Vec_String' whose layout is not available in this header; use a pointer field (D-037)
+...（四个 LANG-50 形态 + MapEntry/Option/嵌套）
+FAIL lang51: lang51_opaque: header still defines the layout
+FAIL lang51: lang51_opaque: private field leaked into the public header
+FAIL lang51: lang51_opaque: the unit .c lacks the full layout
+FAIL lang51: lang51_opaque_field: by-value use accepted
+FAIL lang51: lang51_opaque_param: by-value use accepted
+FAIL lang51: lang51_opaque_local: by-value use accepted
+FAIL lang51: lang51_opaque_sizeof: by-value use accepted
+FAIL lang51: lang51_opaque_consumer: sizeof accepted
+FAIL lang51: lang51_recursive: fixed diagnostic
+  ./lib/x.h.ct:3:14: error: exported field 'v' uses generic instance 'Vec_lib__Foo' whose layout is not available in this header; use a pointer field (D-037)
+FAIL lang51: lang51_abi: --lib failed
+FAIL lang51: lang51_drop: build failed
+lang51: 2 passed, 20 failure(s)
+$ echo $?
+1
+
+$ sh test/ast/lang50_export_layout.sh .temp/dev/ct-ast
+lang50: 5 failure(s)        # 五个旧负例转正后失败
+$ echo $?
+1
+
+$ sh test/ast/p73_export.sh .temp/dev/ct-ast
+FAIL p73/export: the dual view survived in the header
+FAIL p73/export: the public header still carries a layout
+FAIL p73/export: a field leaked into the public header
+FAIL p73/export: the unit .c lacks the full layout
+FAIL p73/export: by-value use of the opaque type was accepted
+FAIL p73/export: sizeof(Conn) built
+$ echo $?
+1
+```
+
+红证提交：`d33239715 test(ast): LANG-51 红（导出头完整布局 / 不透明分类）`。
+
+### 8.3 绿证（最终树，ct-ast 由新 seed 构建）
+
+```console
+$ sh test/ast/lang51_export_layout.sh .temp/dev/seedbin
+...
+lang51: 25 passed, 0 failure(s)
+$ sh test/ast/lang50_export_layout.sh .temp/dev/seedbin
+lang50: 0 failure(s)
+$ sh test/ast/p73_export.sh .temp/dev/seedbin
+OK p73/export (opaque tag + pointer surface, Ct by-value refusal)
+$ bash test/ast/p46_map.sh .temp/dev/seedbin
+p46/map-user-struct: 0 failure(s)
+$ bash test/modules/p39_lib/r3_probe.sh .temp/dev/seedbin
+p39_r3: OK
+$ bash test/modules/p39_lib/r5_probe.sh .temp/dev/seedbin
+p39_r5: OK
+$ bash selfhost/check-ast.sh
+== summary: 1836 passed, 0 failed, 6 skipped ==
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+`lang51` 的 25 项覆盖：四个 LANG-50 形态 + `MapEntry` + `Option<User>` +
+`Vec<Vec<User>>` 的端到端构建/运行与头内布局；`MapEntry` 先于 `Map`；两个头共用
+`Vec<User>` 时只有一个属主头；不透明类的 tag/无布局/无字段泄漏/`.c` 全量；字段、
+参数、定义单元局部、`sizeof`、消费方 `sizeof` 五个按值负例；`Foo{Vec<Foo>}` 固定
+诊断且无 `cc`；`.abi.h` 只有 tag 前向且 `-Werror` 可编译；`use Drop` 全字段删除
+路径 ASan 干净（本机 clang 不支持 LeakSanitizer，未设 `detect_leaks`）。
+
+### 8.4 门禁
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-all` | `check-all: OK (9 hard gates green)`（`CT_C_BOUNDARY=allow`，gate 12 在本机需要） |
+| `check-ast` | `1836 passed, 0 failed, 6 skipped`；含 `lang51: 25 passed, 0 failure(s)`、`lang50: 0 failure(s)`、`p33/p31/p39/p46` 更新项 |
+| `check-warnings` | `710 ok, 0 failed` |
+| `check-semantics` | `OK (24 assertions)` |
+| `check-goldens-ast` | `25/25`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
+| `check-seed`（两轮） | `OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| `check-docs` | `OK (4835 relative links in 553 files, …, v1.2.6, 9 hard gates, …)` |
+| `g0` / `g1` / `g6` / `g8` | `g0 OK`；`g1 OK (77 cards/77 rows)`；`g6 OK (400 issues)`；`g8 OK (PN-2)` |
+| `test/pkg/run.sh` | `165 passed, 0 failed` |
+| `test/security/run.sh` | `10 PASS, 0 EXPECTED-FAIL` |
+| `check-codegen-quality --soft` | `OK (15 corpus, clang 21.0.0)` |
+| 自举 | 两轮 `diff -r` byte-identical；seed 两轮 byte-identical |
+| 版本 | 仍 `1.2.6`（`CTC_VERSION` 未动；不 bump `1.3.0`，不 tag） |
+
+### 8.5 提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `d33239715` | `test(ast): LANG-51 红（导出头完整布局 / 不透明分类）`（父 `d4e7b5990`） |
+| `d8e356699` | `fix(selfhost): LANG-51 导出头按 D-037 C 分类并发布完整布局` |
+| `725d225e8` | `chore(seed): LANG-51 重钉 bootstrap/MANIFEST`（gen-seed，未手改） |
+| 本次 docs 提交 | `docs(spec): LANG-51 §4.11.2/§4.51 定稿、度量复测与处置` |
+
+### 8.6 破坏性迁移清单（随 `1.3.0`，不以 patch 混入）
+
+1. **混合可见性导出类型降为 tag**：`.h.ct` 的 `pub struct` 只要含任一非 `pub`
+   字段且不是全私有核心形态，头里不再有字段；消费方改为 `X *` + 指针 API。
+2. **按值使用在 Ct 硬错**，定义单元同样：`X v;`、`X a[n]`、`X f(X)`、返回 `X`、
+   字段 `X`、`sizeof(X)`（以及含 `X` 按值的泛型实参）都报
+   `opaque type '<tag>' cannot be used by value; use a pointer (D-037)`。
+   构造改为返回指针（`new`/`Box` 或 shim 分配）；私有字段只能在定义单元经
+   `X *` 访问。
+3. **`#ifdef CT_UNIT_PRIVATE` 删除**：生成物不再出现该宏；依赖“公开视图只有
+   `pub` 字段”的外部工具/头解析器必须改读 tag。
+4. **实例布局/方法随唯一属主头/单元落码**：如 `Vec<String>` 的布局/方法进入
+   `String_.h`/`String.c`，`Vec<User>` 进入 `User` 的单元；手工 C 集成必须包含
+   属主头并链接全部 `ct build` 产物（`ct build` 自动完成），不能只拿单个 `.c`。
+5. **实例方法变为属主单元的外部符号**：`nm` 面变大（如 `ct_Vec_U16String_*` 进入
+   p39 内部面）；`.abi.h` 公开声明不变，仍只有函数声明与 tag 前向。
+6. **递归/不可闭合元素形态新增硬错**：`Foo { Vec<Foo> }`、互递归（按值）改为指针
+   或去掉自引用。
+7. **层活集补洞**：类型只用的 `Vec<String>` / `Map<String,User>` 会强制
+   `String`/`Str`/`Vec` 等层单元进入产物与头包含；产物文件集可能比 v1.2.6 大。
+8. **`Foo { Vec<Foo*> }` / 指针字段不变**；`Vec<int>` / `Map<int,int>` /
+   `Vec<Foo *>` / `Map<char *, Foo *>` 不回归。
+
+### 8.7 未覆盖 / 观察
+
+- 本机 clang 的 LeakSanitizer 不可用（`detect_leaks` 报 unsupported），ASan/UBSan
+  的 use-after-free/UB 覆盖有效，泄漏检查以 `check-warnings`/p27 的 `leaks` 段为准。
+- `--lib` 的归档全局面因实例方法外部化而变大；这是 C 规则下单属主的直接结果，
+  公开 `.abi.h` 未变。
+- `--emit-model` 仍是声明模型（列出字段、`visibility: "unknown"`）；未把 ABI
+  形态写进 JSON，因为模型描述声明而非导出面。
+- 用户自定义泛型模板 + 两个不同非内建按值实参单元（如 `Pair<A,B>`）仍无法由单一
+  头闭合，保留 LANG-50 的按值诊断；需要时改用指针或把两类型放进同一单元。
