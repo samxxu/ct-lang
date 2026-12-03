@@ -58,19 +58,18 @@ pub struct CleanupPlanner {
 #define LS_ERRDEFER_RUN     6
 #define LS_RELEASE         23
 #define LT_RETURN           1
-#define LX_MAX_CHAIN 256
 #define SC_FUNC              1
 #define TK_NAME_LOCAL        2
 
 /* exported / forward prototypes: a callee may be defined after its caller */
 static int lw_chain(struct LowerSession *w, int scope, int stop_scope, int stop_kind,
-                    int *out, int *nout);
+                    Vec<int> *out);
 static int lw_drop_base(struct LowerSession *w, struct ct_lcleanup *c, const char **base);
 static int lw_active(struct LowerSession *w, struct ct_lcleanup *c, int line, int col,
                      int all);
 pub int lw_active_for_return(struct LowerSession *w, int block, int ret_expr,
                                 int line, int col);
-static int lw_materialise(struct LowerSession *w, int *chain, int nchain, int edge,
+static int lw_materialise(struct LowerSession *w, Vec<int> *chain, int edge,
                           int line, int col, int all, int parent_block,
                           Vec<int> *out);
 pub int lw_add_cleanups_to_stmt(struct LowerSession *w, int sid, Vec<int> *ids);
@@ -158,25 +157,18 @@ pub int lw_break_id(struct LowerSession *w)
     return w->breaks[w->nbreaks - 1];
 }
 static int lw_chain(struct LowerSession *w, int scope, int stop_scope, int stop_kind,
-                    int *out, int *nout)
+                    Vec<int> *out)
 {
-    int n = 0;
-
     while (scope > 0) {
         if (stop_scope > 0 && scope == stop_scope) {
-            if (n >= LX_MAX_CHAIN) { w->aborted = 1; return -1; }
-            out[n] = scope;
-            n++;
+            if (out->push(scope) == 0) { w->hard = 1; return -1; }
             break;
         }
         if (stop_kind > 0 && backend::lir::lw_scope_kind(w, scope) == stop_kind) break;
-        if (n >= LX_MAX_CHAIN) { w->aborted = 1; return -1; }
-        out[n] = scope;
-        n++;
+        if (out->push(scope) == 0) { w->hard = 1; return -1; }
         if (stop_scope == 0 && stop_kind == 0) break;
         scope = backend::lir::lw_scope_parent(w, scope);
     }
-    *nout = n;
     return 0;
 }
 static int lw_drop_base(struct LowerSession *w, struct ct_lcleanup *c, const char **base)
@@ -197,15 +189,15 @@ static int lw_drop_base(struct LowerSession *w, struct ct_lcleanup *c, const cha
         return 0;
     }
 }
-static int lw_materialise(struct LowerSession *w, int *chain, int nchain, int edge,
+static int lw_materialise(struct LowerSession *w, Vec<int> *chain, int edge,
                           int line, int col, int all, int parent_block,
                           Vec<int> *out)
 {
     int ci, k;
 
     /* deferred entries first, layers inner -> outer, reverse source order */
-    for (ci = 0; ci < nchain; ci++) {
-        struct ct_lscope *s = &w->l->scopes[chain[ci] - 1];
+    for (ci = 0; ci < chain->len(); ci++) {
+        struct ct_lscope *s = &w->l->scopes[chain->get(ci) - 1];
         for (k = s->ncleanups - 1; k >= 0; k--) {
             struct ct_lcleanup *c = &w->l->cleanups[s->cleanups[k] - 1];
             int body, sid;
@@ -230,8 +222,8 @@ static int lw_materialise(struct LowerSession *w, int *chain, int nchain, int ed
        order (the order they must run), and an explicit `delete` sits at its
        source position, so this table is walked forward -- reversing here would
        release the first-declared handle first. */
-    for (ci = 0; ci < nchain; ci++) {
-        struct ct_lscope *s = &w->l->scopes[chain[ci] - 1];
+    for (ci = 0; ci < chain->len(); ci++) {
+        struct ct_lscope *s = &w->l->scopes[chain->get(ci) - 1];
         for (k = 0; k < s->ncleanups; k++) {
             struct ct_lcleanup *c = &w->l->cleanups[s->cleanups[k] - 1];
             const char *base;
@@ -290,13 +282,15 @@ static int lw_add_tail_to_block(struct LowerSession *w, int blk, Vec<int> *ids)
 }
 pub int lw_tail_cleanups(struct LowerSession *w, int blk, int scope, int skip_owned)
 {
-    int chain[1];
+    Vec<int> chain;
     Vec<int> ids;
     Vec<int> keep;
     int n;
 
-    chain[0] = scope;
-    if (lw_materialise(w, chain, 1, 0, 0, 0, 1, blk, &ids) != 0) return -1;
+    if (chain.push(scope) == 0) { w->hard = 1; return -1; }
+    n = lw_materialise(w, &chain, 0, 0, 0, 1, blk, &ids);
+    if (chain.len() > 0) chain.release();
+    if (n != 0) return -1;
     if (skip_owned) {
         int i;
         for (i = 0; i < ids.len(); i++)
@@ -339,26 +333,29 @@ pub int lw_sb_release_stmt(struct LowerSession *w, int i, int kind, int ind_span
 pub int lw_jump_cleanups(struct LowerSession *w, int block, int edge, int is_cont,
                             int line, int col, Vec<int> *ids)
 {
-    int chain[LX_MAX_CHAIN];
-    int nchain = 0;
+    Vec<int> chain;
     int loop = is_cont ? lw_loop_id(w) : lw_break_id(w);
-    int stop_scope;
+    int stop_scope, n;
 
     if (loop <= 0) return -1;
     stop_scope = w->l->blocks[loop - 1].scope;
-    if (lw_chain(w, w->l->blocks[block - 1].scope, stop_scope, 0, chain, &nchain) != 0)
+    if (lw_chain(w, w->l->blocks[block - 1].scope, stop_scope, 0, &chain) != 0)
         return -1;
-    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids);
+    n = lw_materialise(w, &chain, edge, line, col, 0, block, ids);
+    if (chain.len() > 0) chain.release();
+    return n;
 }
 pub int lw_return_cleanups(struct LowerSession *w, int block, int edge, int line,
                               int col, Vec<int> *ids)
 {
-    int chain[LX_MAX_CHAIN];
-    int nchain = 0;
+    Vec<int> chain;
+    int n;
 
-    if (lw_chain(w, w->l->blocks[block - 1].scope, 0, SC_FUNC, chain, &nchain) != 0)
+    if (lw_chain(w, w->l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
         return -1;
-    return lw_materialise(w, chain, nchain, edge, line, col, 0, block, ids);
+    n = lw_materialise(w, &chain, edge, line, col, 0, block, ids);
+    if (chain.len() > 0) chain.release();
+    return n;
 }
 /* Does the lowered return value name `name`? The AST rule counts a field
    spelling too, because L2 scans words. */
@@ -400,18 +397,18 @@ static int lw_lir_returns(struct LowerSession *w, int eid, const char *name)
 pub int lw_active_for_return(struct LowerSession *w, int block, int ret_expr,
                                 int line, int col)
 {
-    int chain[LX_MAX_CHAIN];
-    int nchain = 0, ci, k;
+    Vec<int> chain;
+    int ci, k, hit = 0;
 
-    if (lw_chain(w, w->l->blocks[block - 1].scope, 0, SC_FUNC, chain, &nchain) != 0)
+    if (lw_chain(w, w->l->blocks[block - 1].scope, 0, SC_FUNC, &chain) != 0)
         return 0;
-    for (ci = 0; ci < nchain; ci++) {
-        struct ct_lscope *sc = &w->l->scopes[chain[ci] - 1];
+    for (ci = 0; ci < chain.len(); ci++) {
+        struct ct_lscope *sc = &w->l->scopes[chain.get(ci) - 1];
         for (k = 0; k < sc->ncleanups; k++) {
             struct ct_lcleanup *c = &w->l->cleanups[sc->cleanups[k] - 1];
             const char *nm;
             if (lw_active(w, c, line, col, 0) == 0) continue;
-            if (c->kind == CL_DEFER || c->kind == CL_ERRDEFER) return 1;
+            if (c->kind == CL_DEFER || c->kind == CL_ERRDEFER) { hit = 1; break; }
             if (c->kind != CL_DROP && c->kind != CL_RELEASE
                 && c->kind != CL_HANDBACK) continue;
             if (ret_expr <= 0 || c->body_stmt <= 0
@@ -419,11 +416,15 @@ pub int lw_active_for_return(struct LowerSession *w, int block, int ret_expr,
             if (w->m->exprs[c->body_stmt - 1].kind != TK_NAME_LOCAL) continue;
             nm = w->m->exprs[c->body_stmt - 1].text;
             if (lw_lir_mentions(w, ret_expr, nm)
-                && !lw_lir_returns(w, ret_expr, nm))
-                return 1;
+                && !lw_lir_returns(w, ret_expr, nm)) {
+                hit = 1;
+                break;
+            }
         }
+        if (hit) break;
     }
-    return 0;
+    if (chain.len() > 0) chain.release();
+    return hit;
 }
 /* The owning locals declared in `blk` are released at its closing brace, in
    reverse declaration order. */
