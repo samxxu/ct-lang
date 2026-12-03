@@ -137,11 +137,27 @@ LOWER_EXPR_PRIVATE = [
 ]
 LOWER_EXPR_ALL = LOWER_EXPR_PUB + LOWER_EXPR_PRIVATE
 
+LOWER_STMT = os.path.join("selfhost", "ct-ast", "backend", "lir",
+                       "LowerStmt.h.ct")
+LOWER_STMT_PUB = [
+    "lw_match_arm_block", "lw_block_new", "lw_block_finish", "lw_block_stmt",
+]
+LOWER_STMT_PRIVATE = [
+    "lw_match_bind_stmt", "lw_is_match_yield", "lw_emit_hoists",
+    "lw_hoist_for", "lw_one_stmt", "lw_fill_block", "lw_stmt_decl",
+    "lw_stmt_decls", "lw_stmt_expr", "lw_stmt_ret", "lw_stmt_if",
+    "lw_stmt_while", "lw_stmt_for", "lw_stmt_loop", "lw_stmt_foreach",
+    "lw_stmt_jump", "lw_stmt_delete", "lw_stmt_switch", "lw_stmt_case",
+    "lw_stmt_do", "lw_stmt_match", "lw_stmt_goto", "lw_stmt_label",
+]
+LOWER_STMT_ALL = LOWER_STMT_PUB + LOWER_STMT_PRIVATE
+
 # (unit file, main type, exported entries, unit-private helpers)
 UNITS = [
     (LOWER_TYPES, "LowerTypes", LOWER_TYPES_PUB, LOWER_TYPES_PRIVATE),
     (CLEANUP, "CleanupPlanner", CLEANUP_PUB, CLEANUP_PRIVATE),
     (LOWER_EXPR, "LowerExpr", LOWER_EXPR_PUB, LOWER_EXPR_PRIVATE),
+    (LOWER_STMT, "LowerStmt", LOWER_STMT_PUB, LOWER_STMT_PRIVATE),
 ]
 
 
@@ -572,6 +588,10 @@ def s10_errors(root):
             errs.append("s10: `lw_expr_body` must take the condition text"
                         " through `lw_conds_take`")
         body = find_function(host, "lw_stmt_match")
+        if body is None:
+            spath = os.path.join(root, LOWER_STMT)
+            if os.path.isfile(spath):
+                body = find_function(read(spath), "lw_stmt_match")
         if body is not None and "lw_conds_take(" not in body:
             errs.append("s10: `lw_stmt_match` must take the condition text"
                         " through `lw_conds_take`")
@@ -710,6 +730,7 @@ pub void lw_session_free(struct LowerSession *w)
 import backend::lir::LowerTypes;
 import backend::lir::CleanupPlanner;
 import backend::lir::LowerExpr;
+import backend::lir::LowerStmt;
 
 struct LowerConfig {
     int mode;
@@ -734,14 +755,6 @@ pub int ct_lir_try_body(void)
     struct LModule *l = lmod_get();
     struct LowerSession *w = (struct LowerSession *)l->lower;
     return w == 0;
-}
-
-static int lw_stmt_match(struct LowerSession *w, int tsid)
-{
-    struct ct_cond_text cacc;
-    (void)w; (void)tsid;
-    (void)lw_conds_take(&cacc);
-    return 0;
 }
 
 pub void ct_lir_free(void)
@@ -865,8 +878,22 @@ pub void ct_lir_free(void)
             "    int cap;\n}\n\n")
     expr = ("pub struct LowerExpr {\n    int unused;\n}\n\n" + cond
             + "\n".join(estubs))
+    sstubs = []
+    for fn in LOWER_STMT_ALL:
+        if fn == "lw_stmt_match":
+            sstubs.append(
+                "static int lw_stmt_match(struct LowerSession *w, int tsid)\n"
+                "{\n    struct ct_cond_text cacc;\n    (void)w; (void)tsid;\n"
+                "    (void)lw_conds_take(&cacc);\n    return 0;\n}\n")
+            continue
+        kind = "pub" if fn in LOWER_STMT_PUB else "static"
+        sstubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
+                      "    return 0;\n}\n" % (kind, fn))
+    stmt = ("pub struct LowerStmt {\n    int unused;\n}\n\n"
+            + "\n".join(sstubs))
     return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
-            LOWER_TYPES: unit, CLEANUP: cleanup, LOWER_EXPR: expr}
+            LOWER_TYPES: unit, CLEANUP: cleanup, LOWER_EXPR: expr,
+            LOWER_STMT: stmt}
 
 
 def selftest():
