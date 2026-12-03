@@ -5333,7 +5333,7 @@ cmd_too_long:
         const char *why;
         if (backend::emit::ct_emit_unit_header(u) != 0) {
             why = backend::emit::ct_emit_last_error();
-            if (why[0]) return self->fail(why);
+            if (why[0]) return self->fail_emit(why);
             return -1;
         }
         return 0;

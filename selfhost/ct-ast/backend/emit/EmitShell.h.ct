@@ -1645,6 +1645,100 @@ pub void sync_alloc(struct Emitter *e)
     }
 }
 
+/* LANG-50: a by-value generic instance in an exported struct needs its
+   complete layout in this header. The module plan writes a `pub` template's
+   instance into the template owner's header only when the element is not
+   foreign (see `ct_shell_plan_add_glue`); a foreign element (`Vec<String>`,
+   `Vec<User>`, ...) is written into the unit that named the instance, so the
+   exported header would keep just a forward declaration. D-037's C rule makes
+   that use a hard error; a pointer field is the only legal spelling until
+   LANG-51 gives the instance a complete header layout. */
+static int header_inst_available(struct Emitter *self, int u, int ii)
+{
+    char *reach;
+    int n, tn, tmpl, owner, bi, d, k, changed;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+
+    if (u < 0) return 0;
+    ins = frontend::sym::ct_insts(&n);
+    tps = frontend::sym::ct_tmpls(&tn);
+    if (!ins || !tps || ii < 0 || ii >= n) return 0;
+    tmpl = ins[ii].tmpl_row;
+    if (tmpl < 0 || tmpl >= tn) return 0;
+    if (!tps[tmpl].is_pub || tps[tmpl].owner < 0) return 0;
+    if (!self->units[tps[tmpl].owner].is_hdr) return 0;
+    if (inst_elem_foreign(self, ii)) return 0;
+    owner = tps[tmpl].owner;
+    if (owner == u) return 1;
+    for (bi = 0; bi < self->nbuiltin; bi++)
+        if (self->builtins[bi] == owner) return 1;
+    if (ensure_reach(self, *self->nunits) != 0) return -1;
+    reach = self->reach;
+    for (d = 0; d < *self->nunits; d++) reach[d] = 0;
+    reach[u] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < (*self->nunits); d++) {
+            if (!reach[d]) continue;
+            for (k = 0; k < self->units[d].ndep; k++) {
+                int dep = self->units[d].depu[k];
+                if (dep >= 0 && dep < *self->nunits && !reach[dep]) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    return reach[owner];
+}
+
+/* Refuse an exported by-value field whose instance layout is not in this
+   header. The field row carries the declaration position, so the diagnostic
+   points at the field name (not at the struct's `struct` keyword). */
+static int header_layout_check(struct Emitter *self, int u)
+{
+    int nr = backend::lir::lmod_plan_row_count(), r;
+
+    for (r = 0; r < nr; r++) {
+        int n, si, fi;
+        const char *msg;
+        if (backend::lir::lmod_plan_row_kind(r) != LPS_TYPE) continue;
+        if (backend::lir::lmod_plan_row_unit(r) != u) continue;
+        if (!(backend::lir::lmod_plan_row_aux(r) & 1)) continue;
+        n = backend::lir::lmod_plan_row_node(r);
+        if (n < 0 || n >= self->arena->nnode) continue;
+        if (self->arena->nodes[n].kind != N_STRUCT) continue;
+        si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        if (si < 0) continue;
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) continue;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            struct Field *f;
+            struct StructInst *ins;
+            int ii, av, ninst;
+            f = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi);
+            if (!f || !f->type || !f->type[0]) continue;
+            ii = type_inst_index(f->type);
+            if (ii < 0) continue;
+            av = header_inst_available(self, u, ii);
+            if (av < 0) return -1;
+            if (av) continue;
+            ins = frontend::sym::ct_insts(&ninst);
+            if (!ins || ii >= ninst) return self->fail("out of memory");
+            msg = tool::sh::ct_scratch_fmt(
+                "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
+                f->name, ins[ii].name);
+            if (!self->errmsg[0]) {
+                self->failline = f->line;
+                self->failcol = f->col;
+            }
+            return self->fail(msg);
+        }
+    }
+    return 0;
+}
+
 /* The header writer's body, likewise with the sink already open. */
 pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
 {
@@ -1652,6 +1746,9 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
     /* LANG-29 S1 / B1: this is the header writer; the instance shells a pub
        ADT needs may have to land in this header rather than the matching .c. */
     backend::lir::lmod_plan_set_shell(u, 1);
+    /* LANG-50: refuse an exported by-value instance whose layout this header
+       cannot carry, before any product line is written. */
+    if (header_layout_check(self, u) != 0) return -1;
 
     fprintf(self->out, "#ifndef %s\n", guard);
     fprintf(self->out, "#define %s\n", guard);
