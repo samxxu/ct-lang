@@ -595,6 +595,24 @@ def s10_errors(root):
         if body is not None and "lw_conds_take(" not in body:
             errs.append("s10: `lw_stmt_match` must take the condition text"
                         " through `lw_conds_take`")
+    # LowerStmt S10: the generated vptr name/type spellings are interned
+    # strings, not fixed buffers filled by `snprintf`.
+    spath = os.path.join(root, LOWER_STMT)
+    if os.path.isfile(spath):
+        st = read(spath)
+        for bad in ("snprintf(base", "snprintf(recv"):
+            if bad in st:
+                errs.append("s10: LowerStmt still builds a name into a fixed"
+                            " buffer (`%s`)" % bad)
+        if 'ct_internf("(*%s)"' not in st:
+            errs.append("s10: the receiver spelling must be"
+                        " `ct_internf(\"(*%s)\", ...)`")
+        if 'ct_internf(\n                        "%s[__ct_i]"' not in st:
+            errs.append("s10: the loop receiver spelling must be"
+                        " `ct_internf(\"%s[__ct_i]\", ...)`")
+        if "ct_intern_len(tag, bl)" not in st:
+            errs.append("s10: the vptr base tag must be"
+                        " `ct_intern_len(tag, bl)`")
     return errs
 
 
@@ -880,6 +898,17 @@ pub void ct_lir_free(void)
             + "\n".join(estubs))
     sstubs = []
     for fn in LOWER_STMT_ALL:
+        if fn == "lw_stmt_decl":
+            sstubs.append(
+                "static int lw_stmt_decl(struct LowerSession *w, int tsid)\n"
+                "{\n    const char *base, *recv;\n    int bl = 0;\n"
+                "    (void)w; (void)tsid;\n"
+                "    base = ct_intern_len(tag, bl);\n"
+                "    recv = ct_internf(\"(*%s)\", \"x\");\n"
+                "    (void)ct_internf(\n                        "
+                "\"%s[__ct_i]\", \"x\");\n"
+                "    (void)base; (void)recv;\n    return 0;\n}\n")
+            continue
         if fn == "lw_stmt_match":
             sstubs.append(
                 "static int lw_stmt_match(struct LowerSession *w, int tsid)\n"
@@ -1063,6 +1092,12 @@ def selftest():
     expect_s10("a dropped condition object is red",
                mutate_file(LOWER_EXPR, "pub struct ct_cond_text {", "x {"),
                True)
+    expect_s10("a re-added fixed-buffer base is red",
+               mutate_file(LOWER_STMT, "ct_intern_len(tag, bl)",
+                           "snprintf(base, 512, \"%s\", tag)"), True)
+    expect_s10("a re-added fixed-buffer receiver is red",
+               mutate_file(LOWER_STMT, 'ct_internf("(*%s)"',
+                           "snprintf(recv, 1024, (*%s)"), True)
     expect_s10("a re-added conds_put helper is red",
                mutate_file(LOWER_EXPR, "pub void lw_conds_init",
                            "pub int lw_conds_put(char **b, int *l);\n"
