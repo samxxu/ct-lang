@@ -66,6 +66,14 @@ jobs:
         run: |
           set -o pipefail
           bash selfhost/check-all.sh 2>&1 | tee /tmp/check-all.log
+      # TEST-30: this is the one GCC host CI provides. `--baseline` only
+      # prints the rows (it never edits the file); a maintainer reviews them
+      # and appends the accepted rows to test/codegen-baseline.tsv, so a
+      # baseline still needs a human sign-off rather than a CI auto-write.
+      - name: generated-C GCC baseline rows (record only, no gate)
+        run: |
+          CC=gcc bash selfhost/check-codegen-quality.sh --baseline \
+            | tee /tmp/codegen-baseline-gcc.tsv
       - name: PKG-17 fixture steps (gate 7)
         run: |
           for s in index get build; do

@@ -169,9 +169,11 @@ CC=gcc bash selfhost/check-codegen-quality.sh --baseline > /tmp/gcc-rows.tsv
 # 追加到 test/codegen-baseline.tsv，再跑一次不带 --soft 的硬门禁确认
 ```
 
-建议由 Linux runner 采集（`.github/workflows/ci.yml` 的 `ubuntu-latest` 已是
-`CC=gcc`），把 `--baseline` 输出作为 artifact 上传、由 REV 签收后再入库；这样
-基线不是 CI 自动生成，仍有“升基线需评审”的口径。
+已把采集点接进 `.github/workflows/ci.yml` 的 `ubuntu-gcc` 作业：hard gates 之后
+运行 `CC=gcc bash selfhost/check-codegen-quality.sh --baseline | tee
+/tmp/codegen-baseline-gcc.tsv`（**只打印、不写文件、不提交**）。维护者从 job 日志
+取行、人工核对后追加到 `test/codegen-baseline.tsv`，再由 REV 签收；这样基线不是
+CI 自动生成，仍有“升基线需评审”的口径。本沙箱无法运行该 job，未声称它已跑过。
 
 ### 7.3 `check-all` 的 soft → hard 是否可
 
