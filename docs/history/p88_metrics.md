@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=114960 io_cap=2048
+     emitted_before=48223 emitted_after=115177 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -950,3 +950,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   114625 → 114960（+335：新单元的函数体与前向声明；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
   （91 .c + 93 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍为 76。
+
+- **SH-126 B4 LowerTypes S10（行表化）后的 live 校准**：容器前缀与
+  String/U16String owning 类型改为 C 透传行表 + 查询函数，去掉两组重复
+  拼写。发射 C 114960 → 115177（+217：两张行表与两个查询函数；只改
+  编译器自身源码）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与
+  seed 两轮（91 .c + 93 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
