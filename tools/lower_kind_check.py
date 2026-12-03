@@ -14,6 +14,8 @@ number (the same rule p88_emit.sh applies to `NodeKind` against `N_*`).
 
   * `TStmtKind` / `TExprKind` live in `TModuleTypes.h.ct` (the TIR row unit);
   * the variant list equals the macro numbering, one per value;
+  * `lw_one_stmt` matches `(TStmtKind){ .tag = s->kind }` and `lw_expr_body`
+    matches `(TExprKind){ .tag = t->kind }`, with no `switch` / `case` left;
 
 Usage: python3 tools/lower_kind_check.py --check [--root R]
        python3 tools/lower_kind_check.py --selftest
@@ -82,6 +84,25 @@ def expected_variants(nums, prefix):
     return out
 
 
+def dispatcher_errors(root, rel, enum, var, fn):
+    """One match over the enum view, kind read once, no switch left."""
+    errs = []
+    info = inv.parse_unit(root, rel)
+    matches = [f for f in info["functions"] if f["name"] == fn]
+    if not matches:
+        return ["%s: `%s` is missing" % (rel, fn)]
+    body = matches[0]["body"]
+    unit = rel
+    want = "match ((%s){ .tag = %s })" % (enum, var)
+    if want not in body:
+        errs.append("%s: `%s` must match `%s`" % (unit, fn, want))
+    if "switch (" in body:
+        errs.append("%s: `%s` still dispatches through a `switch`" % (unit, fn))
+    if re.search(r"(?m)^\s*case\s+[A-Z_]", body):
+        errs.append("%s: `%s` still carries `case` labels" % (unit, fn))
+    return errs
+
+
 def check(root):
     tpath = os.path.join(root, TYPES)
     spath = os.path.join(root, STMT)
@@ -106,7 +127,10 @@ def check(root):
             errs.append("kind: %s variants drifted from the %s* numbering:"
                         " got %s, want %s"
                         % (enum, prefix, ",".join(variants), ",".join(want)))
-
+    errs.extend(dispatcher_errors(root, STMT, STMT_ENUM, "s->kind",
+                                  "lw_one_stmt"))
+    errs.extend(dispatcher_errors(root, EXPR, EXPR_ENUM, "t->kind",
+                                  "lw_expr_body"))
     return errs
 
 
@@ -187,6 +211,15 @@ def selftest():
            edit(TYPES, "    TS_EMPTY(),", "    TS_EMPTY_RENAMED(),"), True)
     expect("a missing expression enum is red",
            edit(TYPES, "pub enum TExprKind {", "pub struct TExprKind {"), True)
+    expect("a re-added statement switch is red",
+           edit(STMT, "    match ((TStmtKind){ .tag = s->kind }) {",
+                "    switch (s->kind) {"), True)
+    expect("a re-added expression case label is red",
+           edit(EXPR, "        TExprKind.TK_LITERAL() => { return 1; }",
+                "        case TK_LITERAL: return 1;"), True)
+    expect("a missing dispatcher is red",
+           edit(STMT, "static int lw_one_stmt(", "static int lw_one_stmt_gone("),
+           True)
     expect("a macro/number conflict is red",
            edit("selfhost/ct-ast/macros.ct",
                 "#define TS_EMPTY 2", "#define TS_EMPTY 3"), True)
@@ -197,7 +230,7 @@ def selftest():
         print("lower_kind_check: FAIL (%d selftest case(s))" % len(fails),
               file=sys.stderr)
         return 1
-    print("lower_kind_check: selftest OK (5 negatives red, clean copy green)")
+    print("lower_kind_check: selftest OK (8 negatives red, clean copy green)")
     return 0
 
 
