@@ -16,8 +16,11 @@ Enforced (`--check`):
   * `lw_one_stmt` in `backend/lir/Lower.h.ct` <= 500 lines (the SH-127 cap
     for the later functions) and every `lw_stmt_*` slice <= 500.
 
-Reported, not enforced (a later slice lowers the caps):
-  * `parse_primary`, `Module::build_main` sizes.
+  * SH-126 B4: `parse_primary` in `frontend/parse/Expr.h.ct` <= 150 lines and
+    every `pp_*` extraction of that split <= 400 lines.
+
+Reported, not enforced (a later slice lowers the cap):
+  * `Module::build_main` size.
 
 The line count is signature line through closing brace inclusive, so the
 number matches the SH-127 issue's own measurement (`parse_postfix` "~1658
@@ -43,13 +46,15 @@ TRACKED = {
     # SH-126 B3: the Stmt side of the same debt. SH-127 split the Lower
     # statement walker; `parse_stmt` is the parser-side counterpart.
     ("frontend/parse/Stmt.h.ct", "parse_stmt"): 150,
+    # SH-126 B4: the primary side of the same debt. SH-127 split the postfix
+    # forms; the leading-token dispatcher is its counterpart.
+    ("frontend/parse/Expr.h.ct", "parse_primary"): 150,
 }
 # (prefix, cap): the parse_postfix pieces keep the 400-line acceptance cap;
 # the lw_one_stmt slices get the issue's 500-line cap for the later functions;
 # the parse_stmt slices use the same 400-line acceptance cap.
-HELPERS = [("pf_", 400), ("lw_stmt_", 500), ("ps_", 400)]
+HELPERS = [("pf_", 400), ("lw_stmt_", 500), ("ps_", 400), ("pp_", 400)]
 REPORT = [
-    ("frontend/parse/Expr.h.ct", "parse_primary"),
     ("frontend/module/Module.h.ct", "build_main"),
 ]
 CT_ROOT = os.path.join("selfhost", "ct-ast")
@@ -215,6 +220,16 @@ def write_fixture(root, name, body_lines, rel="frontend/parse/Expr.h.ct"):
         if rel.endswith("Lower.h.ct") and name != "lw_one_stmt":
             fh.write("\nstatic int lw_one_stmt(struct Lower *w, int tsid)\n"
                      "{\n    return 0;\n}\n")
+        if rel.endswith("Expr.h.ct"):
+            # Every fixture carries the other tracked function of this file, so
+            # the check measures the fixture it was built for instead of
+            # reporting a missing tracked function.
+            if name != "parse_postfix":
+                fh.write("\nstatic int parse_postfix(void)\n"
+                         "{\n    return 0;\n}\n")
+            if name != "parse_primary":
+                fh.write("\nstatic int parse_primary(void)\n"
+                         "{\n    return 0;\n}\n")
 
 
 def write_expr_stub(root):
@@ -222,6 +237,7 @@ def write_expr_stub(root):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("static int parse_postfix(void)\n{\n    return 0;\n}\n")
+        fh.write("\nstatic int parse_primary(void)\n{\n    return 0;\n}\n")
 
 
 def write_stmt_helper_fixture(root, name, body_lines):
@@ -271,6 +287,14 @@ def selftest():
            lambda r: write_fixture(r, "parse_postfix", 399), False)
     expect("a 401-line pf_helper is red",
            lambda r: write_fixture(r, "pf_giant", 401), True)
+    expect("a 151-line parse_primary is red",
+           lambda r: write_fixture(r, "parse_primary", 151), True)
+    expect("a 149-line parse_primary is green",
+           lambda r: write_fixture(r, "parse_primary", 149), False)
+    expect("a 401-line pp helper is red",
+           lambda r: write_fixture(r, "pp_giant", 401), True)
+    expect("a 399-line pp helper is green",
+           lambda r: write_fixture(r, "pp_ok", 399), False)
     expect("a 501-line lw_stmt helper is red",
            lambda r: write_fixture(r, "lw_stmt_giant", 501,
                                    "backend/lir/Lower.h.ct"), True)
@@ -304,8 +328,8 @@ def selftest():
         for f in fails:
             print("fn_size selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("fn_size: selftest ok (oversized parse_postfix/parse_stmt/helper red, "
-          "split tree green)")
+    print("fn_size: selftest ok (oversized parse_postfix/parse_primary/"
+          "parse_stmt/helper red, split tree green)")
     return 0
 
 
