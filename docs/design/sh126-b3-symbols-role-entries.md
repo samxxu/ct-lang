@@ -150,11 +150,17 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 
 ### 6.2 S10：类型组第②段的选择
 
-类型组有三对“缓冲区实现 + 池文本实现”的重复（`ns_decl_name`/`ns_decl_text`、
-`resolve_type`/`resolve_type_text`、`type_target_of`/`type_target_text`）。第②段把缓冲区版本
-改成“取池文本 + 一次有界拷贝”，删除重复的整段查表逻辑；`resolve_type`/`ns_decl_name` 的
-“name is too long” 语义与诊断保持不变，`type_target_of` 保持 `snprintf` 的截断而不报错。
-这是 S10 的“旧 buffer 出口 → 池文本单一机制”，不是搬文件。
+类型组有五个 `ensure_*_capacity`（`types` / `bares` / `aliases` / `taliases` / `gtaliases`）：
+它们只差行类型与初始容量，增长/清零/上限判定逐行重复。第②段抽一个
+`static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial)`，
+五处只保留“调用 + OOM 消息”。同形实现在 `TModule.h.ct` 的 `tir_reserve` 已有先例
+（行块增长、`CAP_LIMIT`/`NODE_LIMIT` 上限、零初始化）；这是“一个机制替代五份拷贝”的 S10，
+不是搬文件。
+
+曾考虑把 `ns_decl_name`/`resolve_type`/`type_target_of` 的缓冲区版本合并到池文本版本，
+但 `resolve_type_text` 对“ambiguous bare export”返回裸名、而 `resolve_type` 失败并给
+`that type is exported by more than one namespace...` 诊断；两者不等价，合并会改诊断。
+按“S10 必须先证行为等价”的口径，不在本组做这一对，保留双形态并在此写明理由。
 
 保留 C 形态并写理由的：`add_alias`/`add_bare_type` 的线性去重循环保留（表小、顺序敏感，
 换成哈希会改变“先到先得”的判定顺序，超出行为等价的可证范围）；`tindex` 的开放寻址保留
