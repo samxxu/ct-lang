@@ -160,5 +160,29 @@ else
     bad "CQ-9 no '\$' identifier in any TU" "$dollar occurrence(s)"
 fi
 
+# -------------------------------------------------------------- CQ-12
+reserved=0
+selfcast=0
+for spec in $corpora; do
+    slug="${spec%%|*}"
+    f="$emit/$slug.c"
+    [ -f "$f" ] || continue
+    n=$(grep -o '__ct_[A-Za-z0-9_]*' "$f" | wc -l | tr -d ' ')
+    reserved=$((reserved + n))
+    n=$(grep -cE '\([A-Za-z_][A-Za-z0-9_ ]*\*\)self;' "$f" || true)
+    selfcast=$((selfcast + n))
+done
+if [ "$reserved" -eq 0 ]; then
+    ok "CQ-12 generated internals use the single-underscore _ct_* spelling"
+else
+    bad "CQ-12 generated internals use the single-underscore _ct_* spelling" \
+        "$reserved __ct_* occurrence(s)"
+fi
+if [ "$selfcast" -eq 0 ]; then
+    ok "CQ-12 no (struct X *)self self-cast"
+else
+    bad "CQ-12 no (struct X *)self self-cast" "$selfcast cast(s)"
+fi
+
 printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
