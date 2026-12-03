@@ -23,7 +23,9 @@ the tree:
   * no consumer calls an enabled group's method through the struct
     (`sym->method(` / `csym->method(`), except the `ParseSupport` facade
     (`sup->...`), which is itself checked to delegate through the entry;
-  * entries are defined only in `Symbols.h.ct` (no copy in another unit).
+  * entries are defined only in `Symbols.h.ct` (no copy in another unit);
+  * once all four groups are narrowed, `SymbolOps` itself is unit-internal
+    (no `pub`): the only cross-unit surface left is the entry families.
 
 `--selftest` copies the tree to a throwaway root and requires each negative to
 turn `--check` red.  A group that is not enabled yet is reported as pending,
@@ -272,7 +274,7 @@ FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type",
 # name is unique enough to keep the strict any-receiver check.
 AMBIGUOUS = {"fail", "last_error"}
 
-TRAIT_RX = re.compile(r"pub trait SymbolOps \{(.*?)\n\}", re.S)
+TRAIT_RX = re.compile(r"(?:pub\s+)?trait SymbolOps \{(.*?)\n\}", re.S)
 CALL_RX = r"\b([A-Za-z_][A-Za-z0-9_]*)\s*->\s*%s\s*\("
 
 
@@ -533,6 +535,10 @@ def check(root):
             if not rec[1].startswith("sym_%s_" % group):
                 errs.append("%s: entry %s does not start with sym_%s_"
                             % (group, rec[1], group))
+    if set(ENABLED) == set(GROUPS) and re.search(
+            r"\bpub\s+trait\s+SymbolOps\b", inv.blank(text)):
+        errs.append("SymbolOps must be unit-internal once all four groups are "
+                    "narrowed: drop `pub` from the trait")
     if declared != mapped:
         extra = sorted(declared - mapped)
         missing = sorted(mapped - declared)
@@ -694,6 +700,10 @@ def selftest():
              "    key = sym_adt_recv_key(self, stype);",
              '    key = stype; if (strncmp(base, "struct ", 7) == 0) base += 7;')
 
+    def trait_public(root):
+        edit(os.path.join(root, SYMBOLS),
+             "trait SymbolOps {", "pub trait SymbolOps {")
+
     def scope_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -716,6 +726,7 @@ def selftest():
         ("S10 grower bypassed", s10_no_route),
         ("S10 fn row helper missing", s10_fn_helper_gone),
         ("S10 fn row lookup inline", s10_fn_inline_lookup),
+        ("SymbolOps trait public after narrowing", trait_public),
         ("S10 scope row helper missing", s10_scope_helper_gone),
         ("S10 scope row lookup inline", s10_scope_inline_lookup),
         ("S10 adt receiver helper missing", s10_adt_helper_gone),
