@@ -130,5 +130,88 @@ else
     bad "a --emit-c shape does not emit"
 fi
 
+
+# --- O2: `.format()` and owning argument temporaries are plain C99 ---------
+# A format sink in declaration / return / argument position and an owning
+# argument temporary in the same positions must expand to named temporaries
+# and ordinary statements, never a GNU statement expression. The AST and LIR
+# paths must keep producing the same bytes.
+cat >"$work/fmt.ct" <<'CT'
+String make(int n) {
+    String s = "n={n}".format();
+    return s;
+}
+
+int take(String s) {
+    int n = s.len();
+    s.release();
+    return n;
+}
+
+int ret_temp(void) {
+    return take("r".format());
+}
+
+String pass(String s) {
+    return s;
+}
+
+int main(void) {
+    int k = 1;
+    String a = "a={k}".format();
+    String b = make(2);
+    int t = take("c={k}".format());
+    int u = take(a.concat("!".as_str()));
+    String v = pass("d={k}".format());
+    printf("%d %d %d %d\n", a.len(), b.len(), t, u);
+    printf("%d %d\n", v.len(), ret_temp());
+    printf("%d\n", take("p".format()));
+    a.release();
+    b.release();
+    v.release();
+    return 0;
+}
+CT
+cat >"$work/fmt.exp" <<'OUT'
+3 3 3 4
+3 1
+1
+OUT
+for irmode in off on; do
+    fdir="$work/fmt-$irmode"
+    mkdir -p "$fdir"
+    if ! TMPDIR="$work" "$CT" build --c-boundary=allow "--ir=$irmode" --emit-c --no-line \
+            "$work/fmt.ct" -o "$fdir" >"$work/fmt-$irmode.log" 2>&1; then
+        bad "fmt/argtemp emit --ir=$irmode" "$(tail -n 2 "$work/fmt-$irmode.log" | tr '\n' ' ')"
+        continue
+    fi
+    if grep -q '({' "$fdir/fmt.c"; then
+        bad "fmt/argtemp statement expression --ir=$irmode"
+    else
+        ok "fmt/argtemp emits no statement expression --ir=$irmode"
+    fi
+    if cc -std=c99 -pedantic-errors -I "$fdir" -c "$fdir/fmt.c" -o "$work/fmt-$irmode.o" \
+            >"$work/fmt-$irmode.cc" 2>&1; then
+        ok "fmt/argtemp compiles under c99-pedantic --ir=$irmode"
+    else
+        bad "fmt/argtemp c99-pedantic --ir=$irmode" "$(head -n 2 "$work/fmt-$irmode.cc" | tr '\n' ' ')"
+    fi
+    if cc -std=c99 -pedantic-errors -I "$fdir" "$fdir/fmt.c" "$fdir/ct_runtime.c" \
+            -o "$work/fmt-$irmode.bin" >"$work/fmt-$irmode.link" 2>&1 &&
+       "$work/fmt-$irmode.bin" >"$work/fmt-$irmode.out" 2>&1 &&
+       cmp -s "$work/fmt-$irmode.out" "$work/fmt.exp"; then
+        ok "fmt/argtemp runs like the expected output --ir=$irmode"
+    else
+        bad "fmt/argtemp run --ir=$irmode" \
+            "$(head -n 2 "$work/fmt-$irmode.link" 2>/dev/null | tr '\n' ' ') $(cat "$work/fmt-$irmode.out" 2>/dev/null | tr '\n' ' ')"
+    fi
+done
+if diff -r -q "$work/fmt-off" "$work/fmt-on" >/dev/null 2>&1; then
+    ok "fmt/argtemp AST and LIR C identical"
+else
+    bad "fmt/argtemp AST/LIR parity" \
+        "$(diff -r -q "$work/fmt-off" "$work/fmt-on" 2>&1 | head -n 2 | tr '\n' ' ')"
+fi
+
 printf '\nsh131-portability: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
