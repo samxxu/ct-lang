@@ -42,7 +42,7 @@ HOST_UNIT = "Pkg.h.ct"
 METHODS = [
     "append_words", "lock_reserve", "owned_alloc", "owned_grow", "owned_free",
     "text_grow", "text_begin", "text_cat", "text_quote", "text_dupn",
-    "text_dup", "row", "text_fgets", "scrub", "git_diag", "seen_ensure",
+    "text_dup", "row", "text_fgets", "scrub", "git_diag",
     "recs_ensure", "read_manifest", "version_parse", "version_cmp",
     "range_match", "copy_file", "copy_tree", "dir_digest", "ensure_dir",
     "split_spec", "is_git_ref", "git_url", "git_name", "git_avail",
@@ -77,7 +77,7 @@ STORE_FUNCS = [
 ]
 LOCK_FUNCS = [
     "pkgo_lock_reserve", "pkg_lockrows_ensure", "pkg_lockparsed_ensure",
-    "pkg_ptrrows_ensure", "pkgo_seen_ensure", "pkgo_recs_ensure",
+    "pkg_ptrrows_ensure", "pkgo_recs_ensure",
     "pkg_verify_lock", "pkg_lock_keep", "pkg_update", "pkg_update_v2",
     "pkg_verify", "pkg_verify_strict", "manifest_strict_default",
 ]
@@ -170,6 +170,12 @@ def find_cycle(edges):
     return None
 
 
+def inv_blank(text):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import p85_inventory as inv
+    return inv.blank(text)
+
+
 def check(root):
     texts = unit_texts(root)
     errs = []
@@ -240,6 +246,24 @@ def check(root):
             if unit in texts and unit[:-5] not in edges.get(HOST_UNIT, []):
                 errs.append("%s does not import tool::pkg::%s" % (HOST_UNIT, unit[:-5]))
 
+    # --- S10 (first slice): `seen` is a Vec, not a pointer/capacity triple ---
+    ptext = texts.get("PkgText.h.ct", "")
+    if not re.search(r"(?m)^\s*Vec<(?:const )?char\s*\*>\s+seen\s*;", ptext):
+        errs.append("S10: PkgText must declare `Vec<char *> seen;`")
+    pcode = inv_blank(ptext)
+    for bad in (r"char\s*\*\*\s*seen\s*;", r"\bseencap\b", r"\bnseen\b"):
+        if re.search(r"(?m)^\s*%s" % bad, pcode) or re.search(bad, pcode):
+            errs.append("S10: PkgText still has a hand-written `seen` field (%s)" % bad)
+    for unit in ("PkgLock.h.ct", "PkgInstall.h.ct", "PkgText.h.ct"):
+        code = inv_blank(texts.get(unit, ""))
+        for bad in (r"\bnseen\b", r"\bseencap\b"):
+            if re.search(bad, code):
+                errs.append("S10: %s still uses %s" % (unit, bad))
+        if re.search(r"\.seen\s*\[", code):
+            errs.append("S10: %s still indexes `seen[...]` instead of .get()" % unit)
+    if "pkgo_seen_ensure" in seen:
+        errs.append("S10: pkgo_seen_ensure must be replaced by Vec::push")
+
     cyc = find_cycle(edges)
     if cyc:
         errs.append("tool/pkg import cycle: %s" % " -> ".join(cyc))
@@ -269,6 +293,8 @@ def make_tree(root):
             if t != unit[:-5]:
                 out.append("pub struct %s { int x; }" % t)
         if unit == "PkgText.h.ct":
+            out = ["pub struct Pkg {\n    int x;\n    Vec<char *> seen;\n}"
+                   if x == "pub struct Pkg { int x; }" else x for x in out]
             out.append("pub struct Pkg g_pkg;")
         out += ["pub int %s(struct Pkg *self);" % f for f in funcs]
         out += ["int %s(struct Pkg *self) { return 0; }" % f for f in funcs]
@@ -313,6 +339,11 @@ def selftest():
             ("a tool/pkg import cycle",
              lambda: write("PkgText.h.ct", "import tool::pkg::PkgMeta;\n" +
                            files["PkgText.h.ct"])),
+            ("a hand-written seen triple",
+             lambda: write("PkgText.h.ct",
+                           files["PkgText.h.ct"].replace(
+                               "Vec<char *> seen;",
+                               "char **seen; int seencap; int nseen;"))),
             ("a static g_pkg shadow",
              lambda: write(HOST_UNIT, files[HOST_UNIT] +
                            "static struct Pkg g_pkg;\n")),
@@ -327,7 +358,7 @@ def selftest():
         if check(root):
             print("selftest: restored tree still red: %s" % check(root)[0])
             return 1
-        print("selftest: 7 negatives red, clean split green")
+        print("selftest: 8 negatives red, clean split green")
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
