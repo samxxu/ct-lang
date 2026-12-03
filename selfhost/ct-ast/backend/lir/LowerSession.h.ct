@@ -141,6 +141,16 @@ pub struct LowerSession {
     struct ct_own_table *own;            /* SH-102 owning locals */
     struct ct_param_table *params;       /* D-013 by-value owning parameters */
     struct ct_closure_table *closure;    /* D21-14 closure bindings in scope */
+    /* SH-126 B4: the unit-split recursion seam. The units layer
+       `Session <- Types <- CleanupPlanner <- Expr <- Stmt <- Lower`, so the
+       two genuine recursion edges (a cleanup's defer/delete body and a match
+       expression's arm block) cannot be direct calls: they would close an
+       import cycle. The host installs these hooks right after
+       `lw_session_new`; the lower units call them indirectly. Signatures
+       match `lw_expr`, `lw_block_stmt`, `lw_match_arm_block`. */
+    int (*cb_expr)(struct LowerSession *, int);
+    int (*cb_block_stmt)(struct LowerSession *, int, int, int);
+    int (*cb_match_arm)(struct LowerSession *, int, int, int, int, int, int);
 }
 
 pub struct LowerSession *lw_session_new(void);
