@@ -4114,21 +4114,15 @@ impl ModuleOps for Module {
         {
             char *bpath;
             int bi;
-            for (bi = 0; bi < 9; bi++) {
+            for (bi = 0; bi < builtin_layer_slot_count(); bi++) {
                 const char *base;
                 /* D-036 D7 / SH-90: a freestanding build loads no layer unit.
                    `ct compile` already returns before its splice loop. */
                 if (self->freestanding) break;
-                if (bi == 7 && !self->module_inputs_want_Box(inputs, ninput))
+                if (builtin_layer_is_box(bi)
+                    && !self->module_inputs_want_Box(inputs, ninput))
                     continue;
-                base = bi == 0 ? "Vec.h.ct"
-                     : (bi == 1 ? "Option.h.ct"
-                     : (bi == 2 ? "Result.h.ct"
-                     : (bi == 3 ? "Str.h.ct"
-                     : (bi == 4 ? "String.h.ct"
-                     : (bi == 5 ? "utf16/U16Str.h.ct"
-                     : (bi == 6 ? "utf16/U16String.h.ct"
-                     : (bi == 7 ? "Box.h.ct" : "CharStr.m.ct")))))));
+                base = builtin_layer_file(bi);
                 {
                     int br = self->find_builtin(inputs[0], base, &bpath);
                     if (br == -2) return frontend::parse::ct_parse_report();

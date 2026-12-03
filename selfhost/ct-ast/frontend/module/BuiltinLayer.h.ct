@@ -29,6 +29,20 @@ pub struct BuiltinLayer {
 };
 
 /* Start a run: no unit found, every slot dead until the graph answers. */
+/* S10: the file names are data in load order. Slot 7 (Box) is the only
+   conditional one; the mapping unit closes the table in slot 8. */
+static const char *const g_layer_files[9] = {
+    "Vec.h.ct",
+    "Option.h.ct",
+    "Result.h.ct",
+    "Str.h.ct",
+    "String.h.ct",
+    "utf16/U16Str.h.ct",
+    "utf16/U16String.h.ct",
+    "Box.h.ct",
+    "CharStr.m.ct"
+};
+
 pub void builtin_layer_init(struct BuiltinLayer *self);
 pub int  builtin_layer_add(struct BuiltinLayer *self, int unit);
 pub int  builtin_layer_count(struct BuiltinLayer *self);
@@ -38,6 +52,27 @@ pub int  builtin_layer_live(struct BuiltinLayer *self, int i);
 pub void builtin_layer_set_live(struct BuiltinLayer *self, int i, int live);
 pub int *builtin_layer_units(struct BuiltinLayer *self);
 pub int *builtin_layer_lives(struct BuiltinLayer *self);
+/* S10: the slot questions Module used to spell as a ternary ladder. */
+pub int  builtin_layer_slot_count(void);
+pub const char *builtin_layer_file(int slot);
+pub int  builtin_layer_is_box(int slot);
+
+pub int builtin_layer_slot_count(void)
+{
+    return 9;
+}
+
+pub const char *builtin_layer_file(int slot)
+{
+    if (slot < 0 || slot >= 9) return "";
+    return g_layer_files[slot];
+}
+
+/* Only Box is conditional: a build that never names it loads no Box unit. */
+pub int builtin_layer_is_box(int slot)
+{
+    return slot == 7;
+}
 
 pub void builtin_layer_init(struct BuiltinLayer *self)
 {
