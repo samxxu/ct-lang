@@ -1680,6 +1680,7 @@ int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols *, const char
 const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, const char *);
 int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
 const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
+static int sym_rows_ensure(void * *, int *, int, int, int);
 static int tmpls_grow(int);
 static int insts_grow(int);
 static int impls_grow(int);
@@ -2003,29 +2004,9 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at(void *self, int 
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    struct frontend_sym_TypeRow * grown;
-    (void)(_self);
-    if (need <= _self->typecap) {
-        return 0;
-    }
-    cap = ((_self->typecap > 0) ? _self->typecap : MAX_TYPES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (sym_rows_ensure((void * *)((&_self->types)), (&_self->typecap), need, (int)(sizeof((*_self->types))), MAX_TYPES) != 0) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    grown = (struct frontend_sym_TypeRow *)(realloc(_self->types, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->typecap), 0, ((size_t)((cap - _self->typecap)) * sizeof((*grown))));
-    _self->types = grown;
-    _self->typecap = cap;
     return 0;
 }
 
@@ -2087,57 +2068,17 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity(v
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    struct frontend_sym_TypeAlias * grown;
-    (void)(_self);
-    if (need <= _self->taliascap) {
-        return 0;
-    }
-    cap = ((_self->taliascap > 0) ? _self->taliascap : MAX_TYPE_ALIASES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (sym_rows_ensure((void * *)((&_self->taliases)), (&_self->taliascap), need, (int)(sizeof((*_self->taliases))), MAX_TYPE_ALIASES) != 0) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    grown = (struct frontend_sym_TypeAlias *)(realloc(_self->taliases, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->taliascap), 0, ((size_t)((cap - _self->taliascap)) * sizeof((*grown))));
-    _self->taliases = grown;
-    _self->taliascap = cap;
     return 0;
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    struct frontend_sym_TypeAlias * grown;
-    (void)(_self);
-    if (need <= _self->gtaliascap) {
-        return 0;
-    }
-    cap = ((_self->gtaliascap > 0) ? _self->gtaliascap : MAX_GLOBAL_TYPE_ALIASES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (sym_rows_ensure((void * *)((&_self->gtaliases)), (&_self->gtaliascap), need, (int)(sizeof((*_self->gtaliases))), MAX_GLOBAL_TYPE_ALIASES) != 0) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    grown = (struct frontend_sym_TypeAlias *)(realloc(_self->gtaliases, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->gtaliascap), 0, ((size_t)((cap - _self->gtaliascap)) * sizeof((*grown))));
-    _self->gtaliases = grown;
-    _self->gtaliascap = cap;
     return 0;
 }
 
@@ -3738,29 +3679,9 @@ static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text(voi
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    struct frontend_sym_AliasRow * grown;
-    (void)(_self);
-    if (need <= _self->aliascap) {
-        return 0;
-    }
-    cap = ((_self->aliascap > 0) ? _self->aliascap : MAX_IMPORT_ALIASES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (sym_rows_ensure((void * *)((&_self->aliases)), (&_self->aliascap), need, (int)(sizeof((*_self->aliases))), MAX_IMPORT_ALIASES) != 0) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    grown = (struct frontend_sym_AliasRow *)(realloc(_self->aliases, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->aliascap), 0, ((size_t)((cap - _self->aliascap)) * sizeof((*grown))));
-    _self->aliases = grown;
-    _self->aliascap = cap;
     return 0;
 }
 
@@ -3794,29 +3715,9 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias(void *self, con
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity(void *self, int need) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int cap;
-    struct frontend_sym_BareTypeRow * grown;
-    (void)(_self);
-    if (need <= _self->tbcap) {
-        return 0;
-    }
-    cap = ((_self->tbcap > 0) ? _self->tbcap : MAX_EXPORTED_TYPES);
-    while (((cap < need) && (cap < CAP_LIMIT))) {
-        cap *= 2;
-    }
-    if (cap > CAP_LIMIT) {
-        cap = CAP_LIMIT;
-    }
-    if (need > cap) {
+    if (sym_rows_ensure((void * *)((&_self->bares)), (&_self->tbcap), need, (int)(sizeof((*_self->bares))), MAX_EXPORTED_TYPES) != 0) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
-    grown = (struct frontend_sym_BareTypeRow *)(realloc(_self->bares, ((size_t)(cap) * sizeof((*grown)))));
-    if ((!grown)) {
-        return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
-    }
-    memset((grown + _self->tbcap), 0, ((size_t)((cap - _self->tbcap)) * sizeof((*grown))));
-    _self->bares = grown;
-    _self->tbcap = cap;
     return 0;
 }
 
@@ -4516,6 +4417,31 @@ static unsigned type_index_hash(const char * s) {
         h *= 16777619U;
     }
     return h;
+}
+static int sym_rows_ensure(void * * rows, int * cap, int need, int size, int initial) {
+    int next;
+    void * grown;
+    if (need <= (*cap)) {
+        return 0;
+    }
+    next = (((*cap) > 0) ? (*cap) : initial);
+    while (((next < need) && (next < CAP_LIMIT))) {
+        next *= 2;
+    }
+    if (next > CAP_LIMIT) {
+        next = CAP_LIMIT;
+    }
+    if (need > next) {
+        return (-1);
+    }
+    grown = realloc((*rows), ((size_t)(next) * (size_t)(size)));
+    if ((!grown)) {
+        return (-1);
+    }
+    memset(((char *)(grown) + ((size_t)((*cap)) * (size_t)(size))), 0, ((size_t)((next - (*cap))) * (size_t)(size)));
+    (*rows) = grown;
+    (*cap) = next;
+    return 0;
 }
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     if ((!frontend_sym_g_symbols.ret_type)) {
