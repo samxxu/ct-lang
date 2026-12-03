@@ -1951,13 +1951,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_cc_options(void *sel
         }
         o->srcs[o->nsrcs++] = src;
     }
-    if ((!emit_only)) {
-        for (u = 0; u < _self->nunits; u++) {
-            if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
-                continue;
-            }
-            o->shims[o->nshims++] = _self->units[u].shim_c;
+    for (u = 0; u < _self->nunits; u++) {
+        if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
+            continue;
         }
+        o->shims[o->nshims++] = _self->units[u].shim_c;
     }
     return 0;
 }
