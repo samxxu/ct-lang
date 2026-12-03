@@ -211,6 +211,95 @@ else
     bad "both shapes agree" "multi=$(cat "$work/multi.run") single=$(cat "$work/single.run")"
 fi
 
+
+# --- method backtrace lines (O1) --------------------------------------------
+# SH-130 O1: a method node must carry the line of its declaration, not the
+# line of the token after its body. The fixture covers the three method
+# creation sites (inherent impl, trait impl, generic impl) plus a free
+# function and `main`, which must not regress.
+cat >"$work/src/methods.ct" <<'CT'
+struct Pt {
+    int x;
+}
+
+impl Pt {
+    int get() {
+        return self->x;
+    }
+}
+
+trait Shape {
+    int area();
+}
+
+struct Sq {
+    int s;
+} use Shape;
+
+impl Shape for Sq {
+    int area() {
+        return self->s * self->s;
+    }
+}
+
+struct Gen<T> {
+    T v;
+}
+
+impl<T> Gen<T> {
+    T getg() {
+        return self->v;
+    }
+}
+
+int helper(int n) {
+    return n + 1;
+}
+
+int main(void)
+{
+    struct Pt p;
+    struct Sq q;
+    Gen<int> g;
+    p.x = 3;
+    q.s = 4;
+    g.v = 5;
+    printf("%d %d %d %d\n", p.get(), q.area(), g.getg(), helper(0));
+    return 0;
+}
+CT
+line_of() { grep -n "$1" "$work/src/methods.ct" | head -n 1 | cut -d: -f1; }
+m_get="$(line_of 'int get()')"
+m_area="$(line_of 'int area() {')"
+m_getg="$(line_of 'T getg()')"
+m_helper="$(line_of 'int helper(int n)')"
+m_main="$(line_of 'int main(void)')"
+mout="$work/methods-single"
+mkdir -p "$mout"
+if ! TMPDIR="$work" "$CT" build --c-boundary=allow --emit-c=single \
+        "$work/src/methods.ct" -o "$mout" >"$work/methods.emit" 2>&1; then
+    bad "method fixture emits" "$(tail -n 2 "$work/methods.emit" | tr '\n' ' ')"
+elif [ ! -f "$mout/methods.c" ]; then
+    bad "method fixture product" "methods.c missing"
+else
+    grep -o '^/\* [^ ]*methods\.ct:[0-9][0-9]* \*/$' "$mout/methods.c" \
+        | sed 's/.*methods\.ct:\([0-9][0-9]*\) \*\/$/\1/' | sort -n | uniq \
+        >"$work/methods.got"
+    printf '%s\n%s\n%s\n%s\n%s\n' "$m_get" "$m_area" "$m_getg" "$m_helper" "$m_main" \
+        | sort -n | uniq >"$work/methods.want"
+    if cmp -s "$work/methods.want" "$work/methods.got"; then
+        ok "method/free/main trace markers carry the declaration line"
+    else
+        bad "method trace lines" \
+            "want $(tr '\n' ',' <"$work/methods.want") got $(tr '\n' ',' <"$work/methods.got")"
+    fi
+    if [ "$(wc -l <"$work/methods.got" | tr -d ' ')" -eq 5 ]; then
+        ok "method fixture marks every user function once (5)"
+    else
+        bad "method marker count" "$(wc -l <"$work/methods.got" | tr -d ' ')"
+    fi
+fi
+
 if [ "$fail" -eq 0 ]; then
     printf 'sh130-emit-modes: %d passed\n' "$pass"
 else
