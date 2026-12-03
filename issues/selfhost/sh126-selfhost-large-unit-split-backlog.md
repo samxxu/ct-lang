@@ -554,10 +554,13 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 | 测试适配 | — | — | `4246bb1f` | — | — |
 | CcCommand | ① 搬移/值对象 | `b7550bcf` | `f5c79e3d` | `7c3201f6` | `66ba3caf` |
 | CcCommand | ② S10 | （同上红证） | `4e8e9bcd` | `8b8ad0a3` | `108cca61` |
+| CcCommand | ② 补漏 | — | `37b89624` | `043d93ac` | `94df4952` |
 
 `4246bb1f` 是 `test/ast/sh120_split.sh` 的静态落点适配（槽位行与装载表从
 `Module` 搬到 `BuiltinLayer`）；行为判据未变（九槽位、Str 在 String 前、
-四个 UTF-16 单元、Driver 八槽位）。
+四个 UTF-16 单元、Driver 八槽位）。`37b89624` 是段②的补漏：`check-all` 的
+`map_unit_shim` 抓到 `--emit-c` 建议行漏了 `<base>.shim.c`（batch 39 契约是
+“建议行即执行行前缀”），`cc_options()` 恢复两种形态都收集 shim 源。
 
 ### 10.7.2 红证（T-7 格式，均为实现前首跑）
 
@@ -585,11 +588,12 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 - **CcCommand**：`--emit-c` 建议行与默认链接行共用 `struct CcOptions` +
   `cc_compose()`；选择（层 liveness、shim 根去重、产品源、shim 源）留在
   `Module.cc_options()`，顺序与转义只在 CcCommand 一份。
-- **驱动 stdout 夹具**：`test/ast/sh126_cc_stdout.sh` 四条样本（plain /
-  `--std=gnu99` / 层 `Vec` / 层 `Str`+`String`），把临时输出目录归一为
-  `@OUT@` 后逐 token 比对，并断言只打一行、不运行 cc；基线实跑
-  5 passed / 0 failed，挂进 `check-ast.sh` 的 CLI 段。`--cflags "-O1; touch /tmp/x"`
-  仍 exit 2 且诊断 `compiler flags contain a shell metacharacter` 不变。
+- **驱动 stdout 夹具**：`test/ast/sh126_cc_stdout.sh` 五条样本（plain /
+  `--std=gnu99` / 层 `Vec` / 层 `Str`+`String` / `map_unit_shim` 的 shim 根
+  与 shim 源），把临时目录归一为 `@OUT@` / `@SRC@` 后逐 token 比对，并断言
+  只打一行、不运行 cc；基线实跑 6 passed / 0 failed，挂进 `check-ast.sh` 的
+  CLI 段。`--cflags "-O1; touch /tmp/x"` 仍 exit 2 且诊断
+  `compiler flags contain a shell metacharacter` 不变。
 
 ### 10.7.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b3b`）
 
@@ -599,7 +603,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 | J2 上限镜像 | `limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift |
 | J3 seed | 每段 `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红；末版 **89 .c + 91 .h** |
 | J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 见 §10.7.5；`check-warnings` 见 §10.7.5 |
-| J5 p88 | `emitted_after` 109511 → 109827 → 109853 → 110347 → 110276，每段同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J5 p88 | `emitted_after` 109511 → 109827 → 109853 → 110347 → 110276 → 110274，每段同批回填；`p88_metrics` 9/0；切片仍 76 |
 | J6 其他 | `unit-name-lint` 绿；`layering_check` 见 §10.7.5；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿 |
 | J7 单元 | `BuiltinLayer` / `CcCommand` 各一个命名 main type；import 单向无环；`b3_layout_check` 4 scope 绿 |
 | J8 记录 | 本节；版本仍 1.2.4；未 push、未 tag；回滚点见 §10.7.5 |
@@ -607,7 +611,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 
 ### 10.7.5 终验与回滚点
 
-终验（HEAD `108cca61`，即本节文档提交前的代码状态；本机 macOS arm64，
+终验（代码 HEAD `94df4952`，即本节文档提交前的代码状态；本机 macOS arm64，
 `TMPDIR=/tmp/ct-sh126b3b`）：
 
 - `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
@@ -621,7 +625,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 - `bash selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿；
   `python3 tools/layering_check.py --check` 见终验原始输出
 - `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
-  `emitted_after=110276`
+  `emitted_after=110274`
 - `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
 - `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）
 
@@ -633,8 +637,9 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
   各自可退；`4246bb1f` 只动测试。
 - CcCommand ①：`git revert f5c79e3d` 回 `--emit-c` 内联拼写；`7c3201f6` /
   `66ba3caf` 各自可退。
-- CcCommand ②：`git revert 4e8e9bcd` 回默认链接行内联；`8b8ad0a3` /
-  `108cca61` 各自可退。
+- CcCommand ②：`git revert 37b89624` 回缺 shim 源的建议行（再退
+  `4e8e9bcd` 回默认链接行内联）；`8b8ad0a3` / `108cca61` / `043d93ac` /
+  `94df4952` 各自可退。
 
 ### 10.7.6 仍未开工
 
