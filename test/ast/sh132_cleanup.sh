@@ -85,5 +85,18 @@ else
     bad "CQ-3 defer sample did not emit"
 fi
 
+# ------------------------------------------------------------------ CQ-4
+if [ -f "$emit/match_adt.c" ]; then
+    nrel=$(grep -c 'ct_String_release(&body);' "$emit/match_adt.c" || true)
+    if [ "$nrel" -eq 1 ]; then
+        ok "CQ-4 explicit release suppresses the automatic release"
+    else
+        bad "CQ-4 explicit release suppresses the automatic release" \
+            "$nrel release(s) of body (expected 1)"
+    fi
+else
+    bad "CQ-4 match_adt sample did not emit"
+fi
+
 printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
