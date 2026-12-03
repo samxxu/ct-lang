@@ -194,9 +194,6 @@ struct frontend_type_TypeCheck {
     int * nmaps;
     const char * errmsg;
 };
-int tc_text_limit(void);
-int tc_cap_limit(void);
-int tc_max_init_text(void);
 const char * frontend_type_type_key_text(const char *);
 struct frontend_type_TypeCheck * frontend_type_type_get(void);
 int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck *, const char *, char *, int);
@@ -218,8 +215,5 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck *, const 
 int frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
 int frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
 const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
-int frontend_type_tc_text_limit(void);
-int frontend_type_tc_cap_limit(void);
-int frontend_type_tc_max_init_text(void);
 
 #endif

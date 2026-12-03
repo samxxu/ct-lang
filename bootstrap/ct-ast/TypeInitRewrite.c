@@ -15,6 +15,8 @@
 #line 1 "selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct"
 #include <stdio.h>
 #include <string.h>
+#define CAP_LIMIT 65536
+#define MAX_INIT_TEXT 16384
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -440,7 +442,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     len = (int)(strlen(raw));
     if (((len < 2) || (raw[(len - 1)] != '}'))) {
         need = (len + 1);
-        if (need > tc_cap_limit()) {
+        if (need > CAP_LIMIT) {
             return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
         }
         if (init_text_reserve((&buf), (&cap), need) != 0) {
@@ -455,7 +457,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     if ((!item)) {
         return frontend_type_tc_fail(self, "out of memory");
     }
-    fixedcap = tc_cap_limit();
+    fixedcap = CAP_LIMIT;
     fixed = (char *)(malloc((size_t)(fixedcap)));
     if ((!fixed)) {
         free(item);
@@ -507,7 +509,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
                         return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
                     }
                     need = (((int)(strlen(buf)) + (int)(strlen(fixed))) + 3);
-                    if (need > tc_cap_limit()) {
+                    if (need > CAP_LIMIT) {
                         free(item);
                         free(fixed);
                         free(buf);
@@ -539,7 +541,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
         return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
     need = (((int)(strlen(buf)) + (int)(strlen(fixed))) + 3);
-    if (need > tc_cap_limit()) {
+    if (need > CAP_LIMIT) {
         free(item);
         free(fixed);
         free(buf);
@@ -553,7 +555,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     }
     strcat(buf, fixed);
     strcat(buf, "}");
-    namedcap = tc_cap_limit();
+    namedcap = CAP_LIMIT;
     named = (char *)(malloc((size_t)(namedcap)));
     if ((!named)) {
         free(item);
@@ -574,7 +576,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
         return frontend_type_tc_fail(self, "initializer text exceeds 65536 bytes");
     }
     need = ((int)(strlen(named)) + 1);
-    if (need > tc_cap_limit()) {
+    if (need > CAP_LIMIT) {
         free(item);
         free(fixed);
         free(named);
@@ -742,12 +744,12 @@ static int init_text_reserve(char * * buf, int * cap, int need) {
     if (need <= (*cap)) {
         return 0;
     }
-    ncap = (((*cap) > 0) ? (*cap) : tc_max_init_text());
-    while (((ncap < need) && (ncap < tc_cap_limit()))) {
+    ncap = (((*cap) > 0) ? (*cap) : MAX_INIT_TEXT);
+    while (((ncap < need) && (ncap < CAP_LIMIT))) {
         ncap *= 2;
     }
-    if (ncap > tc_cap_limit()) {
-        ncap = tc_cap_limit();
+    if (ncap > CAP_LIMIT) {
+        ncap = CAP_LIMIT;
     }
     if (need > ncap) {
         return (-1);

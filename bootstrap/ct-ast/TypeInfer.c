@@ -38,6 +38,7 @@
 #define N_INTO 63
 #define N_INTO_SELF 64
 #define N_IMPL 33
+#define TEXT_LIMIT 65536
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;
@@ -714,11 +715,11 @@ int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck * self, int n
         return frontend_type_tc_fail(self, "internal: expr_type_text without an output");
     }
     (*out) = "";
-    buf = (char *)(malloc(tc_text_limit()));
+    buf = (char *)(malloc(TEXT_LIMIT));
     if ((!buf)) {
         return frontend_type_tc_fail(self, "out of memory");
     }
-    rc = frontend_type_tc_expr_type(self, n, buf, tc_text_limit());
+    rc = frontend_type_tc_expr_type(self, n, buf, TEXT_LIMIT);
     if (rc != 0) {
         free(buf);
         return rc;
@@ -739,11 +740,11 @@ int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck * self, int 
         return frontend_type_tc_fail(self, "internal: expr_ctype_text without an output");
     }
     (*out) = "";
-    buf = (char *)(malloc(tc_text_limit()));
+    buf = (char *)(malloc(TEXT_LIMIT));
     if ((!buf)) {
         return frontend_type_tc_fail(self, "out of memory");
     }
-    rc = frontend_type_tc_expr_ctype(self, n, buf, tc_text_limit());
+    rc = frontend_type_tc_expr_ctype(self, n, buf, TEXT_LIMIT);
     if (rc != 0) {
         free(buf);
         return rc;

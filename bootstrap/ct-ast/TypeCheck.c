@@ -15,9 +15,6 @@
 #line 1 "selfhost/ct-ast/frontend/type/TypeCheck.h.ct"
 #include <stdio.h>
 #include <string.h>
-#define TEXT_LIMIT 65536
-#define CAP_LIMIT 65536
-#define MAX_INIT_TEXT 16384
 #define N_BLOCK  4
 #define N_CALL   7
 #define N_VAR    10
@@ -211,9 +208,6 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
-int tc_text_limit(void);
-int tc_cap_limit(void);
-int tc_max_init_text(void);
 const char * frontend_type_type_key_text(const char *);
 struct frontend_type_TypeCheck * frontend_type_type_get(void);
 int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck *, const char *, char *, int);
@@ -235,9 +229,6 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck *, const 
 int frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
 int frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
 const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
-int frontend_type_tc_text_limit(void);
-int frontend_type_tc_cap_limit(void);
-int frontend_type_tc_max_init_text(void);
 static struct frontend_type_TypeCheck frontend_type_g_type;
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
@@ -249,15 +240,6 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
-int tc_text_limit(void) {
-    return TEXT_LIMIT;
-}
-int tc_cap_limit(void) {
-    return CAP_LIMIT;
-}
-int tc_max_init_text(void) {
-    return MAX_INIT_TEXT;
-}
 const char * frontend_type_type_key_text(const char * in) {
     return frontend_sym_type_key_text_low(in);
 }
