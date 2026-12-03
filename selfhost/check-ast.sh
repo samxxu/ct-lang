@@ -7987,6 +7987,20 @@ else
 fi
 
 echo
+echo "== SH-126 B1 Pkg de-trait (component-split prerequisite) =="
+# `trait PkgOps`/`impl PkgOps` cannot be spread over units (the emitter keeps
+# each impl's vtable static), so B1 removes the trait before moving the bodies.
+# `tools/pkg_layout_check.py` re-derives the removal and the 45 renamed free
+# functions; its selftest proves a re-added trait, a leftover `self->method`
+# call and a dropped method each turn it red.
+if python3 tools/pkg_layout_check.py --check >"$work/pkglayout.out" 2>"$work/pkglayout.err" \
+   && python3 tools/pkg_layout_check.py --selftest >"$work/pkglayout.st" 2>&1; then
+    ok "SH-126 Pkg de-trait ($(cat "$work/pkglayout.out"))"
+else
+    bad "SH-126 Pkg de-trait" "$(cat "$work/pkglayout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a
