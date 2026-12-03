@@ -512,6 +512,17 @@ if ! sh "$root/selfhost/seed-ct.sh" astsrc "$work/astsrc" >"$work/ast.out" 2>&1;
     echo "  could not materialise the seed tree (white-box probes):"; sed 's/^/    /' "$work/ast.out"; exit 1
 fi
 
+# TEST-28 FR-03: the `test/errors` corpus (61 pairs from the retired L0 suite)
+# lost its driver with SH-119 S3. `test/errors/run.sh` drives the pairs that
+# still pin a current rejection and reports the explicitly retired ones.
+echo
+echo "== negative corpus (test/errors) =="
+if sh test/errors/run.sh "$work/ct-ast" >"$work/errors.out" 2>&1; then
+    ok "negative corpus: $(grep 'active,' "$work/errors.out" | tail -1)"
+else
+    bad "test/errors" "$(grep -m3 'FAIL test/errors' "$work/errors.out" | tr '\n' ' ')"
+fi
+
 # Phase 26 (SH-62 / SH-64): the systemic defence. A type parameter must be gone
 # from an emitted instance -- an instance substitutes it -- so a residual `T`
 # there is by definition an undeclared identifier that only `cc` would report.

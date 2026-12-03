@@ -1,0 +1,34 @@
+# test/errors/retired.tsv - fixtures the current ct-ast no longer rejects.
+#
+# One `name<TAB>reason` row per retired fixture. `run.sh` reads the first
+# column and counts these rows instead of driving them. The `.ct` and
+# `.expected-err` files stay in tree: they are the historical L0 evidence
+# (SH-119 S3 retired L0), not live assertions. Do not add an active fixture
+# here to make the driver green; retire only when the construct is accepted or
+# the current diagnostic no longer concerns the original rule.
+array_with_init	L0 拒绝带初始化式的 struct 数组；当前编译器接受（设计化初始化已有实现）。
+box_not_struct	L0 拒绝该接口/指针赋值形态；当前编译器接受。
+decl_ident_too_long	L0 的标识符长度上限已移除；当前编译器接受。
+extra_method	L0 拒绝 impl 中的多余方法；当前编译器接受。
+ident_too_long	L0 的 127 字节标识符上限已移除；当前编译器接受。
+ident_too_long_var	L0 的标识符长度上限已移除；当前编译器接受。
+iface_array	L0 拒绝接口数组；当前编译器接受。
+impl_too_many_methods	L0 的 impl 方法数上限已移除；当前编译器接受。
+method_chain_result	仍被拒，但当前诊断是返回类型不匹配，与“方法链结果”原规则无关（级联错误）；已由 test/ast 的表达式负例覆盖。
+nested_field_path_too_long	仍被拒，但当前诊断是 trait 方法未实现，与“嵌套字段路径过长”原规则无关（级联错误）。
+nesting_too_deep	L0 的嵌套深度上限已移除/动态化；当前编译器接受。
+removed_pub	L0 拒绝文件级 `pub`；多文件语义落地后当前单文件编译接受。
+too_many_fields	L0 的 MAX_FIELDS 固定上限已动态化；当前编译器接受。
+too_many_funcs	L0 的 MAX_FUNCS 固定上限已动态化；当前编译器接受。
+too_many_iface_fields	L0 的接口字段上限已移除；当前编译器接受。
+too_many_methods	L0 的 MAX_METHODS 固定上限已动态化；当前编译器接受。
+too_many_params	L0 的 MAX_PARAMS 固定上限已动态化；当前编译器接受。
+too_many_params_func	L0 的 MAX_PARAM 固定上限已动态化；当前编译器接受。
+too_many_ptr_fields	L0 的指针字段上限已移除；当前编译器接受。
+too_many_ptr_iface_fields	L0 的接口指针字段上限已移除；当前编译器接受。
+too_many_structs	L0 的 MAX_STRUCT 固定上限已动态化；当前编译器接受。
+too_many_traits	L0 的 MAX_TRAITS 固定上限已动态化；当前编译器接受。
+too_many_vars	L0 的 MAX_VARS 固定上限已动态化；当前编译器接受。
+trait_not_used	L0 拒绝声明但未使用的 trait；当前编译器接受。
+use_clause_overflow	仍被拒，但当前诊断是 trait 方法未实现，与“use 子句 trait 过多”原规则无关（级联错误）。
+use_no_semi	仍被拒，但当前诊断是 trait 方法未实现，与“use 子句缺分号”原规则无关（级联错误）。
