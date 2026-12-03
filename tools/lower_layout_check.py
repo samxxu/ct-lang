@@ -110,6 +110,27 @@ LOWER_TYPES_PRIVATE = [
 ]
 LOWER_TYPES_ALL = LOWER_TYPES_PUB + LOWER_TYPES_PRIVATE
 
+CLEANUP = os.path.join("selfhost", "ct-ast", "backend", "lir",
+                       "CleanupPlanner.h.ct")
+CLEANUP_PUB = [
+    "lw_active_for_return", "lw_add_cleanups_to_stmt",
+    "lw_add_cleanups_to_block", "lw_tail_cleanups", "lw_jump_cleanups",
+    "lw_return_cleanups", "lw_sb_release_stmt", "lw_sb_tail",
+    "lw_block_within", "lw_lir_mentions", "lw_func_has_cleanup",
+    "lw_push_loop", "lw_loop_id", "lw_push_break", "lw_break_id",
+]
+CLEANUP_PRIVATE = [
+    "lw_chain", "lw_drop_base", "lw_active", "lw_materialise",
+    "lw_add_tail_to_block", "lw_lir_returns",
+]
+CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
+
+# (unit file, main type, exported entries, unit-private helpers)
+UNITS = [
+    (LOWER_TYPES, "LowerTypes", LOWER_TYPES_PUB, LOWER_TYPES_PRIVATE),
+    (CLEANUP, "CleanupPlanner", CLEANUP_PUB, CLEANUP_PRIVATE),
+]
+
 
 def read(path):
     with open(path, encoding="utf-8") as fh:
@@ -268,11 +289,19 @@ def row_errors(root):
             errs.append("rows: `%s` must keep the emitter's 64-binding"
                         " refusal (loud AST fallback), not drop it" % name)
 
-    mat = find_function(ltext2, "lw_materialise")
+    mat_text = ltext2
+    mat = find_function(mat_text, "lw_materialise")
+    if mat is None:
+        # B4 step 4 moves the cleanup planner into its own unit; the capacity
+        # claim follows the function.
+        cpath = os.path.join(root, CLEANUP)
+        if os.path.isfile(cpath):
+            mat_text = read(cpath)
+            mat = find_function(mat_text, "lw_materialise")
     if mat is None:
         errs.append("capacity: `lw_materialise` is missing")
     else:
-        sig = ltext2[ltext2.index("lw_materialise"):]
+        sig = mat_text[mat_text.index("lw_materialise") + len("lw_materialise"):]
         sig = sig[:sig.index("{")]
         if "Vec<int> *out" not in sig.replace("\n", " "):
             errs.append("capacity: `lw_materialise` must materialise into a"
@@ -356,32 +385,89 @@ def session_errors(root):
 
 
 def unit_errors(root):
-    """SH-126 B4 step 4: `Lower`'s responsibility units and their import."""
+    """SH-126 B4 step 4: `Lower`'s responsibility units and their imports."""
     host_path = os.path.join(root, LOWER)
-    ut_path = os.path.join(root, LOWER_TYPES)
-    if not os.path.isfile(ut_path):
-        return ["units: %s is missing" % LOWER_TYPES]
     host = read(host_path)
-    ut = read(ut_path)
     errs = []
-    if not re.search(r"(?m)^pub struct LowerTypes\s*\{", ut):
-        errs.append("units: LowerTypes.h.ct must declare its main type"
-                    " `pub struct LowerTypes`")
-    for fn in LOWER_TYPES_ALL:
-        body = find_function(ut, fn)
-        if body is None:
-            errs.append("units: `%s` must be defined in LowerTypes.h.ct" % fn)
+    for rel, main, exports, privates in UNITS:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            # The first unit is the floor: without it nothing else is testable.
+            if rel == LOWER_TYPES:
+                errs.append("units: %s is missing" % rel)
+            else:
+                errs.append("units: %s is missing" % rel)
             continue
-        if fn in LOWER_TYPES_PUB:
-            if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn), ut):
-                errs.append("units: `%s` has an outside caller and must be"
-                            " exported (`pub`)" % fn)
-        elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn), ut):
-            errs.append("units: `%s` is unit-private and must stay `static`" % fn)
-        if find_function(host, fn) is not None:
-            errs.append("units: the host still defines `%s`" % fn)
-    if not re.search(r"import\s+backend::lir::LowerTypes\s*;", host):
-        errs.append("units: Lower.h.ct must import `backend::lir::LowerTypes`")
+        ut = read(path)
+        if not re.search(r"(?m)^pub struct %s\s*\{" % main, ut):
+            errs.append("units: %s must declare its main type `pub struct %s`"
+                        % (rel, main))
+        for fn in exports + privates:
+            if find_function(ut, fn) is None:
+                errs.append("units: `%s` must be defined in %s" % (fn, rel))
+                continue
+            if fn in exports:
+                if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn),
+                                 ut):
+                    errs.append("units: `%s` has an outside caller and must be"
+                                " exported (`pub`)" % fn)
+            elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn),
+                               ut):
+                errs.append("units: `%s` is unit-private and must stay"
+                            " `static`" % fn)
+            if find_function(host, fn) is not None:
+                errs.append("units: the host still defines `%s`" % fn)
+        if not re.search(r"import\s+backend::lir::%s\s*;" % main, host):
+            errs.append("units: Lower.h.ct must import `backend::lir::%s`"
+                        % main)
+    return errs
+
+
+def seam_errors(root):
+    """SH-126 B4: the lowering units' recursion seam lives on the session.
+
+    `CleanupPlanner` / `LowerExpr` sit below the statement walker, so the two
+    recursion edges (a cleanup's defer/delete body, a match expression's arm
+    block) go through `LowerSession` callbacks the host installs. A direct
+    call would close an import cycle; deleting the indirection compiles only
+    if the cycle is re-introduced, so the shape is read from the tree.
+    """
+    host = read(os.path.join(root, LOWER))
+    spath = os.path.join(root, SESSION)
+    if not os.path.isfile(spath):
+        return ["seam: %s is missing" % SESSION]
+    sess = struct_body(read(spath), "LowerSession")
+    errs = []
+    if sess is None:
+        return ["seam: `LowerSession` is missing"]
+    for field in ("cb_expr", "cb_block_stmt", "cb_match_arm"):
+        if not re.search(r"\(\s*\*\s*%s\s*\)" % field, sess):
+            errs.append("seam: LowerSession must carry the `%s` callback"
+                        % field)
+    mat = find_function(host, "lw_materialise")
+    if mat is None:
+        cpath = os.path.join(root, CLEANUP)
+        if os.path.isfile(cpath):
+            mat = find_function(read(cpath), "lw_materialise")
+    if mat is None:
+        errs.append("seam: `lw_materialise` is missing")
+    else:
+        for field in ("cb_expr", "cb_block_stmt"):
+            if "(*w->%s)" % field not in mat:
+                errs.append("seam: `lw_materialise` must reach the %s edge"
+                            " through `(*w->%s)`" % (field, field))
+    body = find_function(host, "lw_expr_body")
+    if body is not None:
+        if "(*w->cb_match_arm)" not in body:
+            errs.append("seam: `lw_expr_body` must reach the match-arm block"
+                        " through `(*w->cb_match_arm)`")
+        if "lw_match_arm_block(" in body.replace("(*w->cb_match_arm)", ""):
+            errs.append("seam: `lw_expr_body` still calls `lw_match_arm_block`"
+                        " directly")
+    for field in ("cb_expr", "cb_block_stmt", "cb_match_arm"):
+        if "w->%s = " % field not in host:
+            errs.append("seam: the host must install `%s` after"
+                        " `lw_session_new`" % field)
     return errs
 
 
@@ -431,8 +517,8 @@ def s10_errors(root):
 
 
 def check(root):
-    return (row_errors(root) + session_errors(root)
-            + unit_errors(root) + s10_errors(root))
+    return (row_errors(root) + session_errors(root) + unit_errors(root)
+            + seam_errors(root) + s10_errors(root))
 
 
 def fixture_text():
@@ -540,7 +626,11 @@ def session_fixture_files():
               "    struct ct_into_table *into;\n"
               "    struct ct_own_table *own;\n"
               "    struct ct_param_table *params;\n"
-              "    struct ct_closure_table *closure;\n")
+              "    struct ct_closure_table *closure;\n"
+              "    int (*cb_expr)(struct LowerSession *, int);\n"
+              "    int (*cb_block_stmt)(struct LowerSession *, int, int, int);\n"
+              "    int (*cb_match_arm)(struct LowerSession *, int, int, int,"
+              " int, int, int);\n")
     session = ("pub struct LowerSession {\n" + fields + "};\n\n" + rows +
                "\n" + tables + """
 pub struct LowerSession *lw_session_new(void)
@@ -556,6 +646,7 @@ pub void lw_session_free(struct LowerSession *w)
 """)
     lower = """import backend::lir::LowerSession;
 import backend::lir::LowerTypes;
+import backend::lir::CleanupPlanner;
 
 struct LowerConfig {
     int mode;
@@ -585,7 +676,16 @@ pub int ct_lir_try_body(void)
 pub void ct_lir_free(void)
 {
     struct LModule *l = lmod_get();
+    w->cb_expr = lw_cb_expr;
+    w->cb_block_stmt = lw_cb_block_stmt;
+    w->cb_match_arm = lw_cb_match_arm;
     l->lower = 0;
+}
+
+static int lw_expr_body(struct LowerSession *w, int teid)
+{
+    (void)teid;
+    return (*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0);
 }
 """
     lmodule = "pub struct LModule {\n    void *lower;\n}\n"
@@ -637,8 +737,26 @@ pub void ct_lir_free(void)
         " (size_t)n) == 0) return i + 1;\n    }\n    return 0;\n}\n")
     unit = ("pub struct LowerTypes {\n    int unused;\n}\n\n" + tables + "\n"
             + "\n".join(stubs))
+    cstubs = []
+    for fn in CLEANUP_ALL:
+        if fn == "lw_materialise":
+            cstubs.append(
+                "static int lw_materialise(struct LowerSession *w, int *chain,"
+                " int nchain,\n                          int edge, int line,"
+                " int col, int all,\n                          int parent_block,"
+                " Vec<int> *out)\n{\n    (void)chain; (void)nchain;"
+                " (void)edge; (void)line;\n    (void)col; (void)all;"
+                " (void)parent_block;\n    (void)(*w->cb_expr)(w, 0);\n"
+                "    (void)(*w->cb_block_stmt)(w, 0, 0, 0);\n"
+                "    (void)out;\n    return 0;\n}\n")
+            continue
+        kind = "pub" if fn in CLEANUP_PUB else "static"
+        cstubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
+                      "    return 0;\n}\n" % (kind, fn))
+    cleanup = ("pub struct CleanupPlanner {\n    int unused;\n}\n\n"
+               + "\n".join(cstubs))
     return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
-            LOWER_TYPES: unit}
+            LOWER_TYPES: unit, CLEANUP: cleanup}
 
 
 def selftest():
@@ -770,6 +888,27 @@ def selftest():
             if not want_errors and errs:
                 fails.append("%s: expected green, got %s" % (name, errs[0]))
 
+    def expect_seam(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            write_tree(root, sess)
+            if make:
+                make(root)
+            errs = seam_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    expect_seam("a clean recursion seam is green", None, False)
+    expect_seam("a session without the expr hook is red",
+                mutate_file(SESSION, "    int (*cb_expr)(struct LowerSession *,"
+                            " int);\n", ""), True)
+    expect_seam("a direct match-arm call is red",
+                mutate_file(LOWER, "(*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0)",
+                            "lw_match_arm_block(w, 0, 0, 1, 0, 0, 0)"), True)
+    expect_seam("an uninstalled seam is red",
+                mutate_file(LOWER, "    w->cb_expr = lw_cb_expr;\n", ""), True)
+
     expect_s10("a clean S10 row split is green", None, False)
     expect_s10("a dropped container row block is red",
                mutate_file(LOWER_TYPES, "g_lw_container_prefixes[]", "x"), True)
@@ -786,7 +925,7 @@ def selftest():
               file=sys.stderr)
         return 1
     print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
-          " + 3 s10 negatives red, clean copies green)")
+          " + 4 seam + 3 s10 negatives red, clean copies green)")
     return 0
 
 
