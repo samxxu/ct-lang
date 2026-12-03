@@ -1,0 +1,13 @@
+/* LANG-47: a `Str` literal is a borrowed view with a `const char *` payload.
+ * The emitted `struct Str` field is `const char *`, so the literal needs no
+ * `(char *)` cast (which `-Wcast-qual` + `-Wwrite-strings` would flag) and the
+ * 16-byte LP64 layout is unchanged. */
+int main(void)
+{
+    Str a = "hello";
+    Str b = "wor";
+    _Static_assert(sizeof(Str) == 16, "Str is 16 bytes on LP64");
+    _Static_assert(sizeof(String) == 16, "String is 16 bytes on LP64");
+    printf("%d %d\n", a.len() + b.len(), (int)sizeof(Str));
+    return 0;
+}

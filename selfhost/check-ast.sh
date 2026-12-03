@@ -1842,6 +1842,15 @@ p80_probe docs "PH-80-S5b-2 docs (E80-8: spec 4.70, README, roadmap, card 7)" \
 p80_probe retain "PH-80-SH-102 retain (D-013 §3 automatic retain trace, ASan/UBSan, escapes)" \
     test/ast/p80_retain.sh "$work/ct-ast"
 
+# LANG-47: `Str.ptr` is `const char *` (CQ-11). The borrowed view must not keep
+# a writable alias: the emitted struct, the `ct_str_view` prototype and a `Str`
+# literal's cast are all checked, plus the unchanged 16-byte layout.
+if sh test/ast/lang47_str_const.sh "$work/ct-ast" >"$work/lang47.out" 2>&1; then
+    ok "LANG-47 Str.ptr const ABI (String.ptr mutable, 16-byte layout)"
+else
+    bad "LANG-47 Str.ptr const ABI" "$(sed -n '1,10p' "$work/lang47.out")"
+fi
+
 # SH-120: the four-unit string split, the eight-slot built-in layer, on-demand
 # liveness, the canonical `core::utf16::U16String` spelling and the
 # one-main-type lint (including its two-main-type negative).

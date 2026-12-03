@@ -278,7 +278,7 @@ int main(void) {
 }
 CT
 if modes_agree paren "$work/paren.ct" "b"; then
-    if grep -q 'Str_println(&((struct Str){ (char \*)"b"' "$work/paren.c" \
+    if grep -q 'Str_println(&((struct Str){ "b"' "$work/paren.c" \
        && cc_run "$work/paren.c" "$work/paren.bin" "$work/paren.out" \
        && printf 'b\n' | cmp -s - "$work/paren.out"; then
         ok "F1 paren: the parenthesised literal materialises the Str view and runs"
@@ -314,7 +314,7 @@ int main(void) {
 }
 CT
 if modes_agree t_cmt "$work/t_cmt.ct" "a"; then
-    if grep -q 'Str_println(&((struct Str){ (char \*)"a"' "$work/t_cmt.c" \
+    if grep -q 'Str_println(&((struct Str){ "a"' "$work/t_cmt.c" \
        && cc_run "$work/t_cmt.c" "$work/t_cmt.bin" "$work/t_cmt.out" \
        && printf 'a\n' | cmp -s - "$work/t_cmt.out"; then
         ok "F1 comment: a comment before the method name loads the receiver host and runs"

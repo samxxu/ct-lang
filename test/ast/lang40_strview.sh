@@ -219,7 +219,7 @@ if build_run "live (J3: heap count unchanged)" "$work/live/expected.out" "$work/
     else
         bad "J3 view" "$(grep -n 'greet(' "$c" | tail -2 | tr '\n' ' ')"
     fi
-    if grep -Fq '(struct Str){ (char *)"B", (int)(sizeof("B") - 1) }' "$c"; then
+    if grep -Fq '(struct Str){ "B", (int)(sizeof("B") - 1) }' "$c"; then
         ok "J3: a literal emits the compile-time ptr/len"
     else
         bad "J3 literal" "$(grep -n 'greet(' "$c" | tail -2 | tr '\n' ' ')"
@@ -346,7 +346,7 @@ if build_run "variadic (named slot only)" "$work/variadic/expected.out" "$work/v
     else
         bad "N5 variadic" "$(grep -n 'ct_log(' "$c" | tail -2 | tr '\n' ' ')"
     fi
-    if grep -Fq 'struct Str){ (char *)"Tail"' "$c"; then
+    if grep -Fq 'struct Str){ "Tail"' "$c"; then
         bad "N5 variadic tail" "the variadic tail literal was coerced to Str"
     else
         ok "N5: no view is inserted into the variadic tail"

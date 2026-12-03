@@ -50,3 +50,29 @@
 - 这是**源码级破坏性变更**：用户代码若通过 `Str` 写字节会编译失败；必须在发布说明与迁移指南中明确。
 - 与 SH-131 的 `ct_` 前缀、SH-130 的运行时拆文件同改 ABI 头，需按 `SH-130 → SH-131 → LANG-47` 顺序，避免三套头文件并存。
 - 若发现大量写入路径依赖 `Str`，先停下来评估是否引入显式可变视图，不在本卡硬塞。
+
+## 6 DEV 处置（进行中）
+
+### 6.1 红证（实现前）
+
+```
+baseline: a319f6dc8b166e671f209c0f398a69c7907b5ed6
+命令: TMPDIR=$PWD/.temp/tmp sh test/ast/lang47_str_const.sh .temp/bin/ct
+退出码: 1（测试脚本内部 4 个失败）
+```
+
+```console
+FAIL struct Str.ptr is not const char *: struct Str {
+    char * ptr;
+    int len;
+};
+ok   struct String.ptr stays char * (owner)
+FAIL ct_str_view prototype is not const: struct Str ct_str_view(char *, int);
+FAIL a Str literal still carries the writable (char *) cast
+FAIL generated C warns under -Wcast-qual/-Wwrite-strings: .../str_lit.c:1296:43: warning: cast from 'const char *' to 'char *' drops const qualifier [-Wcast-qual]
+     struct Str a = ((struct Str){ (char *)"hello", (int)(sizeof("hello") - 1) });
+ok   layout is still 16 bytes (sizeof(Str)=16, sizeof(String)=16)
+```
+
+`struct String.ptr` 与 16 字节布局在基线上已正确，红的是 `Str.ptr` 的可写类型、
+`ct_str_view` 的形参、字面量的 `(char *)` 写后门，以及由此产生的 `cast-qual`。
