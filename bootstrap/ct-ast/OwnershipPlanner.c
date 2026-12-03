@@ -309,7 +309,15 @@ int backend_emit_adt_own_kind(struct backend_emit_Emitter *, const char *, int);
 int backend_emit_adt_owns(struct backend_emit_Emitter *, int, int);
 const char * backend_emit_base_type_text(const char *);
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
+static int sb_life_prefix_base(const char *);
 struct backend_emit_StrRetain backend_emit_g_sb;
+static const char * backend_emit_g_scalar_types[] = {
+    "void", "char", "short", "int", "long", "float", "double",
+    "bool", "unsigned", "signed", "size_t", "ssize_t", 0
+};
+static const char * backend_emit_g_life_prefixes[] = {
+    "Vec_", "Map_", "Option_", "Result_", 0
+};
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -323,6 +331,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
 static int sb_scalar_text(const char * t) {
     const char * b;
     size_t n;
+    int i;
     if (((!t) || (!t[0]))) {
         return 0;
     }
@@ -339,41 +348,10 @@ static int sb_scalar_text(const char * t) {
         }
     }
     n = strlen(b);
-    if (((n == 4) && (strncmp(b, "void", 4) == 0))) {
-        return 1;
-    }
-    if (((n == 4) && (strncmp(b, "char", 4) == 0))) {
-        return 1;
-    }
-    if (((n == 5) && (strncmp(b, "short", 5) == 0))) {
-        return 1;
-    }
-    if (((n == 3) && (strncmp(b, "int", 3) == 0))) {
-        return 1;
-    }
-    if (((n == 4) && (strncmp(b, "long", 4) == 0))) {
-        return 1;
-    }
-    if (((n == 5) && (strncmp(b, "float", 5) == 0))) {
-        return 1;
-    }
-    if (((n == 6) && (strncmp(b, "double", 6) == 0))) {
-        return 1;
-    }
-    if (((n == 4) && (strncmp(b, "bool", 4) == 0))) {
-        return 1;
-    }
-    if (((n == 8) && (strncmp(b, "unsigned", 8) == 0))) {
-        return 1;
-    }
-    if (((n == 6) && (strncmp(b, "signed", 6) == 0))) {
-        return 1;
-    }
-    if (((n == 6) && (strncmp(b, "size_t", 6) == 0))) {
-        return 1;
-    }
-    if (((n == 7) && (strncmp(b, "ssize_t", 7) == 0))) {
-        return 1;
+    for (i = 0; backend_emit_g_scalar_types[i]; i++) {
+        if (((strlen(backend_emit_g_scalar_types[i]) == n) && (strncmp(backend_emit_g_scalar_types[i], b, n) == 0))) {
+            return 1;
+        }
     }
     return 0;
 }
@@ -1230,6 +1208,18 @@ int backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name)
     }
     return (-1);
 }
+static int sb_life_prefix_base(const char * base) {
+    int i;
+    if ((!base)) {
+        return 0;
+    }
+    for (i = 0; backend_emit_g_life_prefixes[i]; i++) {
+        if (strncmp(base, backend_emit_g_life_prefixes[i], strlen(backend_emit_g_life_prefixes[i])) == 0) {
+            return 1;
+        }
+    }
+    return backend_emit_inst_is_builtin_Box(base);
+}
 const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     int k;
@@ -1244,7 +1234,7 @@ const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self
         return backend_emit_sb_prefix(k);
     }
     base = backend_emit_adt_base_type_text(self, type);
-    if ((base && (((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || backend_emit_inst_is_builtin_Box(base)))) {
+    if (sb_life_prefix_base(base)) {
         return base;
     }
     ai = frontend_sym_ct_adt_from_type(type);
