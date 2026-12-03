@@ -127,5 +127,38 @@ else
         "$dup_proto duplicate(s) over $checked corpus"
 fi
 
+# ----------------------------------------------------------- CQ-9/10
+bad_attr=0
+bad_space=0
+dollar=0
+for spec in $corpora; do
+    slug="${spec%%|*}"
+    f="$emit/$slug.c"
+    [ -f "$f" ] || continue
+    n=$(grep -c '__attribute__ ( ' "$f" || true)
+    bad_attr=$((bad_attr + n))
+    n=$(grep -c ',  \|  ,' "$f" || true)
+    bad_space=$((bad_space + n))
+    n=$(grep -o '\$' "$f" | wc -l | tr -d ' ')
+    dollar=$((dollar + n))
+done
+if [ "$bad_attr" -eq 0 ]; then
+    ok "CQ-9 attributes keep the canonical __attribute__((...)) spelling"
+else
+    bad "CQ-9 attributes keep the canonical __attribute__((...)) spelling" \
+        "$bad_attr token-spaced attribute group(s)"
+fi
+if [ "$bad_space" -eq 0 ]; then
+    ok "CQ-10 aggregate initialisers have no doubled spaces"
+else
+    bad "CQ-10 aggregate initialisers have no doubled spaces" \
+        "$bad_space doubled-space line(s)"
+fi
+if [ "$dollar" -eq 0 ]; then
+    ok "CQ-9 no '\$' identifier in any TU"
+else
+    bad "CQ-9 no '\$' identifier in any TU" "$dollar occurrence(s)"
+fi
+
 printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
