@@ -170,6 +170,7 @@ struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
 struct frontend_module_Module;
+struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
 struct tool_pkg_Pkg;
