@@ -1336,7 +1336,7 @@ else
 fi
 
 # LANG-42 (D34-8 档2): a "returns a borrowed view" function releases its local
-# owners on the return edge -- after the `__ct_sretN` write, before the
+# owners on the return edge -- after the `_ct_sretN` write, before the
 # `return` -- on every exit and in both paths. The old placement printed the
 # release after the return (unreachable).
 if bash test/ast/lang42_release_order.sh "$work/ct-ast" >"$work/lang42.out" 2>"$work/lang42.err"; then
@@ -2725,7 +2725,7 @@ fi
 
 # A type-host recipe expands as a straight textual substitution and names its
 # receiver once, so a call result in an argument position is legal and must not
-# be materialised into `__ct_tmpN`: `hoist_scan` used to reject it as a temporary
+# be materialised into `_ct_tmpN`: `hoist_scan` used to reject it as a temporary
 # receiver, although only dynamic dispatch needs a temporary there.
 rm -rf "$mod-htc"
 mkdir -p "$mod-htc"
@@ -2733,12 +2733,12 @@ if "$work/ct-ast" build --emit-c -I test/modules/map_unit_type \
         test/modules/p20_type_host_call_arg/ok.ct -o "$mod-htc" \
         >"$work/mhtc.out" 2>"$work/mhtc.err" \
    && grep -qF "atoi((ct_mkname()))" "$mod-htc"/*.c \
-   && ! grep -qF "__ct_tmp" "$mod-htc"/*.c \
+   && ! grep -qF "_ct_tmp" "$mod-htc"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I test/modules/map_unit_type/ctypes \
         "$mod-htc"/*.c -o "$work/mhtc.bin" 2>"$work/mhtc.cc" \
    && "$work/mhtc.bin" >"$work/mhtc.stdout" 2>&1 \
    && cmp -s "$work/mhtc.stdout" test/modules/p20_type_host_call_arg/ok.expected.out; then
-    ok "p20_type_host_call_arg (a call result as receiver, no __ct_tmp)"
+    ok "p20_type_host_call_arg (a call result as receiver, no _ct_tmp)"
 else
     bad "p20_type_host_call_arg" "$(cat "$work/mhtc.err" "$work/mhtc.cc" "$work/mhtc.stdout" 2>/dev/null | head -5)"
 fi
@@ -2991,8 +2991,8 @@ mkdir -p "$work/p25c_a6"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/aux6.ct" -o "$work/p25c_a6" \
         >"$work/p25c_a6.out" 2>"$work/p25c_a6.err" \
    && ! grep -qF "fewer arguments" "$work/p25c_a6.err" \
-   && grep -qF 'ct_probe_walk(("abc"), (__ct_cl_tramp_' "$work/p25c_a6"/*.c \
-   && grep -qF '&(struct __ct_cl_env_' "$work/p25c_a6"/*.c \
+   && grep -qF 'ct_probe_walk(("abc"), (_ct_cl_tramp_' "$work/p25c_a6"/*.c \
+   && grep -qF '&(struct _ct_cl_env_' "$work/p25c_a6"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_a6"/*.c \
         -o "$work/p25c_a6.bin" 2>"$work/p25c_a6.cc" \
    && [ "$("$work/p25c_a6.bin")" = "297" ]; then
@@ -3007,8 +3007,8 @@ mkdir -p "$work/p25c_q5"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/q5.ct" -o "$work/p25c_q5" \
         >"$work/p25c_q5.out" 2>"$work/p25c_q5.err" \
    && ! grep -qF "fewer arguments" "$work/p25c_q5.err" \
-   && grep -qF 'ct_probe_walk(("abc"), (__ct_cl_tramp_' "$work/p25c_q5"/*.c \
-   && grep -qF '&(struct __ct_cl_env_' "$work/p25c_q5"/*.c \
+   && grep -qF 'ct_probe_walk(("abc"), (_ct_cl_tramp_' "$work/p25c_q5"/*.c \
+   && grep -qF '&(struct _ct_cl_env_' "$work/p25c_q5"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_q5"/*.c \
         -o "$work/p25c_q5.bin" 2>"$work/p25c_q5.cc" \
    && [ "$("$work/p25c_q5.bin")" = "294" ]; then
@@ -3023,8 +3023,8 @@ mkdir -p "$work/p25c_q3"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/q3.ct" -o "$work/p25c_q3" \
         >"$work/p25c_q3.out" 2>"$work/p25c_q3.err" \
    && ! grep -qF "fewer arguments" "$work/p25c_q3.err" \
-   && grep -qF 'ct_probe_apply((3), (__ct_cl_tramp_' "$work/p25c_q3"/*.c \
-   && grep -qF '&(struct __ct_cl_env_' "$work/p25c_q3"/*.c \
+   && grep -qF 'ct_probe_apply((3), (_ct_cl_tramp_' "$work/p25c_q3"/*.c \
+   && grep -qF '&(struct _ct_cl_env_' "$work/p25c_q3"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_q3"/*.c \
         -o "$work/p25c_q3.bin" 2>"$work/p25c_q3.cc" \
    && [ "$("$work/p25c_q3.bin")" = "6" ]; then
@@ -3039,8 +3039,8 @@ mkdir -p "$work/p25c_q4"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/q4.ct" -o "$work/p25c_q4" \
         >"$work/p25c_q4.out" 2>"$work/p25c_q4.err" \
    && ! grep -qF "fewer arguments" "$work/p25c_q4.err" \
-   && grep -qF 'ct_probe_apply((3), (__ct_cl_tramp_' "$work/p25c_q4"/*.c \
-   && grep -qF '&(struct __ct_cl_env_' "$work/p25c_q4"/*.c \
+   && grep -qF 'ct_probe_apply((3), (_ct_cl_tramp_' "$work/p25c_q4"/*.c \
+   && grep -qF '&(struct _ct_cl_env_' "$work/p25c_q4"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_q4"/*.c \
         -o "$work/p25c_q4.bin" 2>"$work/p25c_q4.cc" \
    && [ "$("$work/p25c_q4.bin")" = "18" ]; then
@@ -3055,8 +3055,8 @@ mkdir -p "$work/p25c_var"
 if "$work/ct-ast" build --emit-c -I "$p25c" "$p25c/var.ct" -o "$work/p25c_var" \
         >"$work/p25c_var.out" 2>"$work/p25c_var.err" \
    && ! grep -qF "fewer arguments" "$work/p25c_var.err" \
-   && grep -qF 'ct_probe_walk(("abc"), (__ct_cl_tramp_' "$work/p25c_var"/*.c \
-   && grep -qF '(&__ct_cl_env_v_' "$work/p25c_var"/*.c \
+   && grep -qF 'ct_probe_walk(("abc"), (_ct_cl_tramp_' "$work/p25c_var"/*.c \
+   && grep -qF '(&_ct_cl_env_v_' "$work/p25c_var"/*.c \
    && "$CC" -Wall -Wextra -std=c99 -I "$p25ci" "$work/p25c_var"/*.c \
         -o "$work/p25c_var.bin" 2>"$work/p25c_var.cc" \
    && [ "$("$work/p25c_var.bin")" = "300" ]; then
@@ -3112,7 +3112,7 @@ mkdir -p "$work/p25p120"
 if "$work/ct-ast" build --emit-c "$p25pos/prog.ct" -o "$work/p25p120" \
         >"$work/p25p120.out" 2>"$work/p25p120.err" \
    && [ "$(sed -n 's/^[[:space:]]*int r = \(.*\);$/\1/p' "$work/p25p120"/*.c)" \
-        = 'ct_each_int((a), (4), (__ct_cl_tramp_0), (&(struct __ct_cl_env_0){ base }))' ]; then
+        = 'ct_each_int((a), (4), (_ct_cl_tramp_0), (&(struct _ct_cl_env_0){ base }))' ]; then
     ok "p25_map_each_closure_120 (the pair is placed as if hand-written)"
 else
     bad "p25_map_each_closure_120" "$(sed -n 's/^[[:space:]]*int r = \(.*\);$/\1/p' "$work/p25p120"/*.c 2>/dev/null | head -2)"
@@ -3122,8 +3122,8 @@ rm -rf "$work/p25p121"
 mkdir -p "$work/p25p121"
 if "$work/ct-ast" build --emit-c "test/ast/121_map_each_closure_var/prog.ct" -o "$work/p25p121" \
         >"$work/p25p121.out" 2>"$work/p25p121.err" \
-   && grep -qF '(&__ct_cl_env_v_' "$work/p25p121"/*.c \
-   && ! grep -qF '&(struct __ct_cl_env_' "$work/p25p121"/*.c; then
+   && grep -qF '(&_ct_cl_env_v_' "$work/p25p121"/*.c \
+   && ! grep -qF '&(struct _ct_cl_env_' "$work/p25p121"/*.c; then
     ok "p25_map_each_closure_121 (a declared binding passes its own instance)"
 else
     bad "p25_map_each_closure_121" "$(cat "$work/p25p121.err" 2>/dev/null | head -5)"
@@ -5883,8 +5883,8 @@ mkdir -p "$work/cl79"
 if ! "$work/ct-ast" build --emit-c test/ast/79_closure_two_units/main.ct -o "$work/cl79" \
         >"$work/cl79.out" 2>"$work/cl79.err"; then
     bad "p21-s5: two units" "build failed: $(cat "$work/cl79.err")"
-elif ! grep -Fq '__ct_cl_tramp_' "$work/cl79/main.c" \
-        || ! grep -Fq '__ct_cl_tramp_' "$work/cl79/dep.c"; then
+elif ! grep -Fq '_ct_cl_tramp_' "$work/cl79/main.c" \
+        || ! grep -Fq '_ct_cl_tramp_' "$work/cl79/dep.c"; then
     bad "p21-s5: two units" "a unit lost its static trampoline"
 elif ! "$CC" -Wall -Wextra -std=c99 "$work/cl79"/*.c -o "$work/cl79.bin" 2>"$work/cl79.cc"; then
     bad "p21-s5: two units" "generated C did not build: $(cat "$work/cl79.cc")"
@@ -5908,19 +5908,19 @@ cl_shape() {
     clwant="$3"
     # P36 S4a1: `Str` is a concrete built-in unit, so compile mode splices its
     # `free`-bearing drop in front of every program. The predicate is unchanged;
-    # the scan starts at the closure lowering output (`__ct_cl_env_*`), which is
+    # the scan starts at the closure lowering output (`_ct_cl_env_*`), which is
     # what "no heap allocation, no vtable" is about.
-    if sed -n '/^struct __ct_cl_env_[0-9][0-9]* {/,$p' "$clf" | grep -Eq 'malloc\(|free\(|vtable'; then
+    if sed -n '/^struct _ct_cl_env_[0-9][0-9]* {/,$p' "$clf" | grep -Eq 'malloc\(|free\(|vtable'; then
         bad "$cltag" "heap allocation or vtable in the generated C"
         return
     fi
-    env="$(grep -o '^struct __ct_cl_env_[0-9][0-9]* {' "$clf" | grep -o '[0-9][0-9]*' | sort -n | uniq | tr '\n' ' ')"
-    trm="$(grep -o '__ct_cl_tramp_[0-9][0-9]*' "$clf" | grep -o '[0-9][0-9]*' | sort -n | uniq | tr '\n' ' ')"
-    # an instance is either a named local (`__ct_cl_env_v_N`) or, for an inline
-    # actual, a compound literal (`&(struct __ct_cl_env_N){ … }`)
+    env="$(grep -o '^struct _ct_cl_env_[0-9][0-9]* {' "$clf" | grep -o '[0-9][0-9]*' | sort -n | uniq | tr '\n' ' ')"
+    trm="$(grep -o '_ct_cl_tramp_[0-9][0-9]*' "$clf" | grep -o '[0-9][0-9]*' | sort -n | uniq | tr '\n' ' ')"
+    # an instance is either a named local (`_ct_cl_env_v_N`) or, for an inline
+    # actual, a compound literal (`&(struct _ct_cl_env_N){ … }`)
     ins="$({
-        grep -o '__ct_cl_env_v_[0-9][0-9]*' "$clf" | grep -o '[0-9][0-9]*'
-        grep -o '&(struct __ct_cl_env_[0-9][0-9]*){' "$clf" | grep -o '[0-9][0-9]*'
+        grep -o '_ct_cl_env_v_[0-9][0-9]*' "$clf" | grep -o '[0-9][0-9]*'
+        grep -o '&(struct _ct_cl_env_[0-9][0-9]*){' "$clf" | grep -o '[0-9][0-9]*'
     } | sort -n | uniq | tr '\n' ' ')"
     if [ -z "$env" ] || [ "$env" != "$trm" ] || [ "$env" != "$ins" ]; then
         bad "$cltag" "env/tramp/instance ids differ: '$env' / '$trm' / '$ins'"
@@ -5934,8 +5934,8 @@ cl_shape() {
     # is also the outer-before-inner order.
     if ! awk '
         BEGIN { last = -1 }
-        /^struct __ct_cl_env_[0-9]+ \{/ {
-            s = $0; sub(/^struct __ct_cl_env_/, "", s); sub(/ .*/, "", s)
+        /^struct _ct_cl_env_[0-9]+ \{/ {
+            s = $0; sub(/^struct _ct_cl_env_/, "", s); sub(/ .*/, "", s)
             if (s + 0 <= last) { print "not ascending: " s; exit 1 }
             last = s + 0
         }' "$clf" >"$work/clorder.txt" 2>&1; then
@@ -5945,20 +5945,20 @@ cl_shape() {
     # Every instance and trampoline follows a complete struct, and each id is
     # used exactly once (no reuse).
     if ! awk '
-        /^struct __ct_cl_env_[0-9]+ \{/ {
-            s = $0; sub(/^struct __ct_cl_env_/, "", s); sub(/ .*/, "", s)
+        /^struct _ct_cl_env_[0-9]+ \{/ {
+            s = $0; sub(/^struct _ct_cl_env_/, "", s); sub(/ .*/, "", s)
             env[s] = NR; nenv++
         }
-        /^static .*__ct_cl_tramp_[0-9]+\(void \*self/ && $0 !~ /\);/ {
-            s = $0; sub(/.*__ct_cl_tramp_/, "", s); sub(/\(.*/, "", s)
+        /^static .*_ct_cl_tramp_[0-9]+\(void \*self/ && $0 !~ /\);/ {
+            s = $0; sub(/.*_ct_cl_tramp_/, "", s); sub(/\(.*/, "", s)
             trm[s] = NR; ntrm++
         }
-        /__ct_cl_env_v_[0-9]+ =/ {
-            s = $0; sub(/.*__ct_cl_env_v_/, "", s); sub(/[^0-9].*/, "", s)
+        /_ct_cl_env_v_[0-9]+ =/ {
+            s = $0; sub(/.*_ct_cl_env_v_/, "", s); sub(/[^0-9].*/, "", s)
             ins[s] = NR; nins++
         }
-        /&\(struct __ct_cl_env_[0-9]+\)\{/ {
-            s = $0; sub(/.*&\(struct __ct_cl_env_/, "", s); sub(/\).*/, "", s)
+        /&\(struct _ct_cl_env_[0-9]+\)\{/ {
+            s = $0; sub(/.*&\(struct _ct_cl_env_/, "", s); sub(/\).*/, "", s)
             ins[s] = NR; nins++
         }
         END {
@@ -8172,7 +8172,7 @@ fi
 if "$work/ct-ast" test/ast/loop_count_type/prog.ct -o "$work/lct.c" \
         >"$work/lct.out" 2>"$work/lct.err"; then
     if grep -Fq "warning: type mismatch: 'loop' count must be an integer (got 'double'); the value is converted to int" "$work/lct.err" \
-       && grep -Fq '__ct_loop_n_' "$work/lct.c"; then
+       && grep -Fq '_ct_loop_n_' "$work/lct.c"; then
         ok "loop (L22-5 warns in compile mode and still emits a for)"
     else
         bad "loop: L22-5 compile" "$(cat "$work/lct.err")"
@@ -8243,7 +8243,7 @@ fi
 #    formatting is its own and is covered by the behavioural cases.)
 if "$work/ct-ast" test/ast/92_loop_basic/prog.ct -o "$work/l92c.c" \
         >"$work/l92c.out" 2>"$work/l92c.err" \
-   && grep -Fq 'for (int i = 0, __ct_loop_n_' "$work/l92c.c" \
+   && grep -Fq 'for (int i = 0, _ct_loop_n_' "$work/l92c.c" \
    && ! grep -Fq 'i < (' "$work/l92c.c"; then
     ok "loop (lowers to one for with a once-evaluated bound)"
 else
@@ -8351,11 +8351,11 @@ fi
 #    print as `i < (<expr>)`, which would re-evaluate the bound every round.
 if "$work/ct-ast" test/ast/102_loop_range_basic/prog.ct -o "$work/l102c.c" \
         >"$work/l102c.out" 2>"$work/l102c.err" \
-   && grep -Fq 'for (int __ct_loop_n_' "$work/l102c.c" \
-   && grep -Fq ', i = ((__ct_loop_n_' "$work/l102c.c" \
-   && grep -Fq ')), (__ct_loop_hi_' "$work/l102c.c" \
-   && grep -Fq ')), __ct_loop_n_' "$work/l102c.c" \
-   && grep -Fq '; i < __ct_loop_hi_' "$work/l102c.c" \
+   && grep -Fq 'for (int _ct_loop_n_' "$work/l102c.c" \
+   && grep -Fq ', i = ((_ct_loop_n_' "$work/l102c.c" \
+   && grep -Fq ')), (_ct_loop_hi_' "$work/l102c.c" \
+   && grep -Fq ')), _ct_loop_n_' "$work/l102c.c" \
+   && grep -Fq '; i < _ct_loop_hi_' "$work/l102c.c" \
    && ! grep -Fq 'i < (' "$work/l102c.c"; then
     ok "range (one for, both bounds assigned left to right by a comma expression)"
 else
@@ -8507,12 +8507,12 @@ p27_diag foreach_fnptr_array "its declarator is not a plain array"
 # `sizeof`, so `T a[] = {…}` works without parsing the initialiser.
 if "$work/ct-ast" test/ast/132_foreach_array_values/prog.ct -o "$work/p27c.c" \
         >"$work/p27c.out" 2>"$work/p27c.err"; then
-    if grep -Fq 'int __ct_foreach_n_0 = (int)(sizeof(nums) / sizeof((nums)[0]));' "$work/p27c.c" \
-       && grep -Fq 'for (int __ct_foreach_i_0 = 0; __ct_foreach_i_0 < __ct_foreach_n_0; __ct_foreach_i_0++) {' "$work/p27c.c" \
-       && grep -Fq 'int item = (nums)[__ct_foreach_i_0];' "$work/p27c.c"; then
+    if grep -Fq 'int _ct_foreach_n_0 = (int)(sizeof(nums) / sizeof((nums)[0]));' "$work/p27c.c" \
+       && grep -Fq 'for (int _ct_foreach_i_0 = 0; _ct_foreach_i_0 < _ct_foreach_n_0; _ct_foreach_i_0++) {' "$work/p27c.c" \
+       && grep -Fq 'int item = (nums)[_ct_foreach_i_0];' "$work/p27c.c"; then
         ok "foreach (expands to one plain for over sizeof)"
     else
-        bad "foreach: expansion" "$(grep -n '__ct_foreach' "$work/p27c.c" | head -4)"
+        bad "foreach: expansion" "$(grep -n '_ct_foreach' "$work/p27c.c" | head -4)"
     fi
 else
     bad "foreach: expansion" "expected exit 0; $(cat "$work/p27c.err")"
@@ -8918,11 +8918,11 @@ fi
     >"$work/p29v.out" 2>"$work/p29v.err"
 if [ $? -ne 0 ]; then
     bad "p29: foreach Vec" "ct-ast failed: $(head -3 "$work/p29v.err")"
-elif ! grep -q 'Vec_int_get(__ct_foreach_c_' "$work/p29v.c"; then
+elif ! grep -q 'Vec_int_get(_ct_foreach_c_' "$work/p29v.c"; then
     bad "p29: foreach Vec" "the loop does not call Vec_int_get"
-elif ! grep -q 'int i = __ct_foreach_i_' "$work/p29v.c"; then
+elif ! grep -q 'int i = _ct_foreach_i_' "$work/p29v.c"; then
     bad "p29: foreach Vec" "no i binding"
-elif ! grep -q '__ct_foreach_n_' "$work/p29v.c"; then
+elif ! grep -q '_ct_foreach_n_' "$work/p29v.c"; then
     bad "p29: foreach Vec" "the length is not snapshotted before the loop"
 elif ! grep -q '(void)i;' "$work/p29v.c"; then
     bad "p29: foreach Vec" "i is not voided"
@@ -8933,9 +8933,9 @@ fi
     >"$work/p29m.out" 2>"$work/p29m.err"
 if [ $? -ne 0 ]; then
     bad "p29: foreach Map" "ct-ast failed: $(head -3 "$work/p29m.err")"
-elif ! grep -q 'Map_char_p_int_entry(__ct_foreach_c_' "$work/p29m.c"; then
+elif ! grep -q 'Map_char_p_int_entry(_ct_foreach_c_' "$work/p29m.c"; then
     bad "p29: foreach Map" "the loop does not call Map_char_p_int_entry"
-elif grep -q 'int i = __ct_foreach_i_' "$work/p29m.c"; then
+elif grep -q 'int i = _ct_foreach_i_' "$work/p29m.c"; then
     bad "p29: foreach Map" "a Map body must not bind i"
 else
     ok "p29 (foreach Map walks entry without an index)"
@@ -9423,8 +9423,8 @@ fi
 # E30-9: the comparison groups of §3.1. A group is two sources -- the `into`
 # version (`prog.ct`) and the hand-written one (`hand.ct`) -- that must compile,
 # run to the same output, and emit byte-identical C after the frozen
-# normalisation: drop the banner, drop `#line`, fold `__ct_recv<N>` to
-# `__ct_recvN`.
+# normalisation: drop the banner, drop `#line`, fold `_ct_recv<N>` to
+# `_ct_recvN`.
 p30_cmp() {
     d="test/ast/$1"
     # A group whose sources import a mapping or a header unit cannot use
@@ -9482,11 +9482,11 @@ p30_cmp() {
         || ! cmp -s "$work/p30$1.hr" "$d/prog.expected.out"; then
         bad "p30 E30-9 ($1)" "output mismatch: into '$(cat "$work/p30$1.pr")', hand '$(cat "$work/p30$1.hr")'"
     elif ! sed -E -e '/^\/\* Generated by /d' -e '/^#line /d' -e '/^\/\* .*:[0-9][0-9]* \*\/$/d' \
-            -e 's/__ct_recv[0-9]+/__ct_recvN/g' \
-            -e 's/recv_demo[0-9]+/__ct_recvN/g' "$pc" >"$work/p30$1.prog.n" \
+            -e 's/_ct_recv[0-9]+/_ct_recvN/g' \
+            -e 's/recv_demo[0-9]+/_ct_recvN/g' "$pc" >"$work/p30$1.prog.n" \
         || ! sed -E -e '/^\/\* Generated by /d' -e '/^#line /d' -e '/^\/\* .*:[0-9][0-9]* \*\/$/d' \
-            -e 's/__ct_recv[0-9]+/__ct_recvN/g' \
-            -e 's/recv_demo[0-9]+/__ct_recvN/g' "$hc" >"$work/p30$1.hand.n" \
+            -e 's/_ct_recv[0-9]+/_ct_recvN/g' \
+            -e 's/recv_demo[0-9]+/_ct_recvN/g' "$hc" >"$work/p30$1.hand.n" \
         || ! cmp -s "$work/p30$1.prog.n" "$work/p30$1.hand.n"; then
         bad "p30 E30-9 ($1)" "the normalised products differ: $(diff "$work/p30$1.hand.n" "$work/p30$1.prog.n" | head -4)"
     else
@@ -9503,7 +9503,7 @@ if ! "$work/ct-ast" test/ast/190_chain_access/prog.ct -o "$work/p31chain.c" \
     bad "p31 E31-24 (chain product)" "ct-ast failed: $(head -3 "$work/p31chain.log")"
 elif grep -Eq '&(Vec|Map)_[A-Za-z0-9_]*_get\(' "$work/p31chain.c"; then
     bad "p31 E31-24 (chain product)" "a product still takes the address of a get call"
-elif ! grep -q "__ct_tmp" "$work/p31chain.c"; then
+elif ! grep -q "_ct_tmp" "$work/p31chain.c"; then
     bad "p31 E31-24 (chain product)" "no receiver temporary appears in the product"
 else
     ok "p31 E31-24 (chain product: receivers named, no address of a call)"

@@ -379,17 +379,27 @@ impl EmitInit for Emitter {
         }
         {
             int rewrote = 0;
-            if (si >= 0 && sb_rewrite_init(self, t, len, si))
+            if (si >= 0 && sb_rewrite_init(self, t, len, si)) {
                 rewrote = 1;
-            else
-                emit_raw_c_text(self, t, len - 1);
+            } else {
+                int n = len - 1;
+                /* SH-132: when the vptr items are appended, the source's
+                   space before the removed `}` would print `v , .__vptr`.
+                   The LIR writer trims the same space, so both seams agree. */
+                if (self->init->type_has_vptr(type) || self->init->type_needs_init(type))
+                    while (n > 1 && (t[n - 1] == ' ' || t[n - 1] == '\t'
+                                     || t[n - 1] == '\n' || t[n - 1] == '\r'))
+                        n--;
+                emit_raw_c_text(self, t, n);
+            }
             if (self->init->type_has_vptr(type)) {
                 fputs(", ", self->out);
                 if (self->init->emit_vptr_items("", type) != 0) return -1;
             }
             /* the captured text already has members, so a nested item needs
                its comma */
-            if (si >= 0 && self->init->emit_field_vptrs(si, 1, t) != 0) return -1;
+            if (si >= 0 && self->init->emit_field_vptrs(
+                    si, self->init->type_has_vptr(type) ? 1 : 2, t) != 0) return -1;
             if (rewrote && !self->init->type_has_vptr(type)) fputs(" ", self->out);
             fputs("}", self->out);
         }

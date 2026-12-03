@@ -88,6 +88,8 @@ pub struct LowerStmt {
 #define LT_CONDJUMP         3
 #define LT_NONE             0
 #define LT_RETURN           1
+#define LT_JUMP             2
+#define LT_GOTO             5
 #define TK_ASSIGN           26
 #define TK_BOX              21
 #define TK_CALL             11
@@ -1314,6 +1316,16 @@ static int lw_stmt_jump(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                          s->span.col, &ids) != 0) return 0;
     if (backend::lir::lw_add_cleanups_to_stmt(w, sid, &ids) != 0) return 0;
     if (ids.len() > 0) ids.release();
+    /* SH-132 CQ-3: a block that ends in break/continue runs every scope
+       cleanup on the jump edge (added above), so the closing-brace tail is
+       unreachable and must not be materialised. */
+    {
+        struct ct_lblock *b = &w->l->blocks[block - 1];
+        if (b->term == LT_NONE) {
+            b->term = LT_JUMP;
+            b->term_target = w->l->stmts[sid - 1].target;
+        }
+    }
     /* SH-102: the jump skips the closing brace of every block it
        leaves, so the owning handles declared inside the loop / switch
        body are released here (after the defer cleanups, before the
@@ -1625,6 +1637,8 @@ pub int lw_block_finish(struct LowerSession *w, int tsid, int blk, int kind)
            label after the `return` makes the return its own RETBLOCK, so
            this block's terminator stays LT_NONE and the tail is kept. */
         if (w->l->blocks[blk - 1].term != LT_RETURN
+            && w->l->blocks[blk - 1].term != LT_JUMP
+            && w->l->blocks[blk - 1].term != LT_GOTO
             && backend::lir::lw_tail_cleanups(w, blk, s->scope, 0) != 0)
             return 0;
         /* SH-102: the block's own owning handles are released at its closing

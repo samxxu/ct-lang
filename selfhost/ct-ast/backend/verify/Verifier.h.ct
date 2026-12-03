@@ -867,7 +867,8 @@ static void lver_block(struct LModule *l, struct ct_lfunc *f, int bid)
        the return edge (CQ-3, SH-132), so its closing-brace tail is empty. */
     chain[0] = b->scope;
     if (lver_expect(l, chain, 1, 0, 1, 0, 0, exp, &nexp) == 0) {
-        if (b->term == LT_RETURN) nexp = 0;
+        if (b->term == LT_RETURN || b->term == LT_JUMP || b->term == LT_GOTO)
+            nexp = 0;
         lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail,
                  b->span.file, b->span.line, b->span.col);
         lver_v7_set(l, b->tail_cleanups, b->ntail, 0,

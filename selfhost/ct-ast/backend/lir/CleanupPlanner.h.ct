@@ -58,6 +58,8 @@ pub struct CleanupPlanner {
 #define LS_ERRDEFER_RUN     6
 #define LS_RELEASE         23
 #define LT_RETURN           1
+#define LT_JUMP             2
+#define LT_GOTO             5
 #define SC_FUNC              1
 #define TK_NAME_LOCAL        2
 
@@ -435,7 +437,9 @@ pub int lw_sb_tail(struct LowerSession *w, int blk)
     /* LANG-42: a block that ends in `return` already added its releases to the
        return edge (see the TS_RETURN lowering), where they print before the
        return. Adding them to the tail would print dead code after it. */
-    if (w->l->blocks[blk - 1].term == LT_RETURN) return 0;
+    if (w->l->blocks[blk - 1].term == LT_RETURN
+        || w->l->blocks[blk - 1].term == LT_JUMP
+        || w->l->blocks[blk - 1].term == LT_GOTO) return 0;
     for (q = backend::lir::lw_own_count(w) - 1; q >= 0; q--) {
         int rsid;
         if (backend::lir::lw_own_at(w, q)->block != blk || !backend::lir::lw_own_at(w, q)->own

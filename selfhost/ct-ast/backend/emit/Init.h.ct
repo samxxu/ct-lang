@@ -251,7 +251,8 @@ impl InitOps for Init {
             if (skip) continue;
             /* `.field` is generated text (`1 + 159` exceeds the old row). */
             prefix = tool::sh::ct_scratch_fmt(".%s", frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name);
-            if (started) fputs(", ", f);
+            if (started == 2) fputs(", ", f);
+            else if (started) fputs(",\n        ", f);
             if (self->emit_vptr_items(prefix, ft) != 0) return -1;
             started = 1;
         }
