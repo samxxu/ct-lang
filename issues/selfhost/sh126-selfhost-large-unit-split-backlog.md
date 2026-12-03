@@ -1667,7 +1667,7 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 修正 O1/O2/O4 的记录口径（§20.3–§20.5）。全部提交在本 worktree，未 push、
 未 tag、未改 ABI/命名/诊断、未手改 bootstrap。
 
-### 20.1 提交链（自下而上，共 20 个提交：11 代码/工具 + 9 seed/p88/基线）
+### 20.1 提交链（自下而上，共 21 个提交：12 代码/工具 + 4 seed + 4 p88 + 1 docs）
 
 | 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
 | --- | --- | --- | --- | --- | --- |
@@ -1677,6 +1677,7 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 | O3 | ① `EmitExpr` 的 `g_sb` 走窄入口 | `b9c6f864` | `89f4441d` | `d70917c5` | `f6fa26f6` |
 | O3 | ② 有状态对象 + Vec 行记录 + `own_decide` | `ddf30eb9` | `6fd1976d` | `16b0acab` | `7afa116b` |
 | S11 | 基线随 O3 回填 | — | `9696cd59` | — | — |
+| 记录 | O4 计数修正 / O1–O4 文档 | — | `b74fd5e9` / `4eded040` | — | — |
 
 O3 段①的红提交只改 `tools/b4_layout_check.py`；段②的红提交改
 `tools/b4_layout_check.py` 与 `tools/lower_layout_check.py`。两段红提交都不含
@@ -1687,11 +1688,15 @@ O3 段①的红提交只改 `tools/b4_layout_check.py`；段②的红提交改
 | 片/段 | baseline | 命令 | 退出码 | 原始输出（节选） |
 | --- | --- | --- | ---: | --- |
 | Lower ① | `92e1ccb8` | `python3 tools/lower_kind_check.py --check` | 1 | `FAIL: kind: TStmtKind must be declared in TModuleTypes.h.ct`；`FAIL: kind: TExprKind must be declared ...`（2 findings） |
-| Lower ② | `a59a1983` | 同上 | 1 | `FAIL: lw_one_stmt must match 'match ((TStmtKind){ .tag = s->kind })'`；`still dispatches through a switch`；`still carries case labels`；`lw_expr_body` 同形（6 findings） |
-| S11 | `8f094874` | `python3 tools/dogfood_metrics.py --check` | 1 | `dogfood_metrics: FAIL (tools/dogfood_baseline.json is missing; run --write-baseline)` |
-| O3 ① | `92e1ccb8`（红提交 `b9c6f864`） | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: EmitExpr still names g_sb; ...` + 17 条 `sb_* must have exactly one file-scope definition ... found 0`（18 findings） |
+| Lower ② | `6182a21d` | 同上 | 1 | `FAIL: lw_one_stmt must match 'match ((TStmtKind){ .tag = s->kind })'`；`still dispatches through a switch`；`still carries case labels`；`lw_expr_body` 同形（6 findings） |
+| S11 | `d5880315` | `python3 tools/dogfood_metrics.py --check` | 1 | `dogfood_metrics: FAIL (tools/dogfood_baseline.json is missing; run --write-baseline)` |
+| O3 ① | `7ca5e1fe`（红提交 `b9c6f864`） | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: EmitExpr still names g_sb; ...` + 17 条 `sb_* must have exactly one file-scope definition ... found 0`（18 findings） |
 | O3 ② | `f6fa26f6`（红提交 `ddf30eb9`） | `python3 tools/lower_layout_check.py --check` | 1 | `FAIL: own: StrRetain ... must live in the planner unit`；`StrRetain is ... private`；`g_sb must be gone`；`own_decide must be the single decision entry`；15 × `fixed row array ... is back`；`OwnDecision`/`Vec<row>` 缺失（29 findings） |
 | O3 ② | 同上 | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: struct StrRetain must be the planner's private state`；`OwnershipPlanner must hold ... void *rows`；15 × `fixed StrRetain row ...`；`EmitExpr must consume own_decide`（42 findings） |
+
+> S11 红提交 `8f094874` 的正文把 baseline 误写为 `4c233a51`；该提交的实际
+> 父提交是 `d5880315`（上表的 baseline 为准）。其余红提交正文的 baseline
+> 与父提交一致。
 
 `--selftest` 在绿提交后实跑：`lower_kind_check` 8 负例红；`dogfood_metrics`
 4 负例红 + 2 改进绿；`lower_layout_check` 32 负例红（5 row + 4 session +
