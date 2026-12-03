@@ -8016,6 +8016,20 @@ else
 fi
 
 echo
+echo "== SH-126 B3 BuildContext / responsibility split =="
+# B3 injects TBuilder's collaborator bundle as a field and (later in the
+# batch) splits Module/Symbols by responsibility. A re-added zero-argument
+# global accessor or a dropped context compiles and changes no output, so
+# `tools/b3_layout_check.py` re-derives the shape from the tree; its selftest
+# proves each violation turns it red.
+if python3 tools/b3_layout_check.py --check >"$work/b3layout.out" 2>"$work/b3layout.err" \
+   && python3 tools/b3_layout_check.py --selftest >"$work/b3layout.st" 2>&1; then
+    ok "SH-126 B3 split ($(cat "$work/b3layout.out"))"
+else
+    bad "SH-126 B3 split" "$(cat "$work/b3layout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a
