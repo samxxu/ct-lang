@@ -102,6 +102,15 @@ EXPECT = {
     "PkgText.h.ct": (TEXT_FUNCS, ["PkgText", "Pkg", "PkgRec"], []),
     "PkgMeta.h.ct": (META_FUNCS, ["PkgMeta", "DepList", "IndexRow"],
                      ["PkgText", "PkgIndex"]),
+    "PkgStore.h.ct": (STORE_FUNCS, ["PkgStore", "Sha256", "ShaPaths"],
+                      ["PkgText", "PkgMeta"]),
+    "PkgLock.h.ct": (LOCK_FUNCS, ["PkgLock", "LockRow", "LockParsedRow"],
+                     ["PkgText", "PkgMeta", "PkgStore"]),
+    "PkgGit.h.ct": (GIT_FUNCS, ["PkgGit"],
+                    ["PkgText", "PkgMeta", "PkgStore"]),
+    "PkgInstall.h.ct": (INSTALL_FUNCS, ["PkgInstall"],
+                        ["PkgText", "PkgMeta", "PkgStore", "PkgLock",
+                         "PkgGit", "PkgIndex"]),
 }
 
 TRAIT_DECL = re.compile(r"(?m)^\s*trait\s+PkgOps\b")
