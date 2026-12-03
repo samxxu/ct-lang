@@ -73,7 +73,42 @@ APPENDERS = ["lw_hoist_add", "lw_hoist_entry", "lw_hoist_into_add",
 # loud (fallback), not the silent truncation B4 removes.
 MIRRORED = ["lw_closure_register"]
 
+
 CAP_RX = re.compile(r">=\s*(?:64|256)\b")
+
+# SH-126 B4 step 4: the unit split. `Lower` is host + four responsibility
+# units layered `Session <- Types <- CleanupPlanner <- Expr <- Stmt <- Lower`,
+# so every cross-unit call points one way and the import graph stays acyclic.
+LOWER_TYPES = os.path.join("selfhost", "ct-ast", "backend", "lir",
+                           "LowerTypes.h.ct")
+
+# Functions whose owning unit is `LowerTypes`, split by the export the call
+# graph requires: the `pub` ones have a caller outside the unit (the host or a
+# later unit), the private ones are only called by the unit's own bodies. The
+# lists are the ratchet: a helper that drifts back into `Lower` compiles and
+# prints the same program, so only a tree read catches it.
+LOWER_TYPES_PUB = [
+    "lw_scope_kind", "lw_scope_parent", "lw_abort", "lw_type",
+    "lw_low_text", "lw_struct_row", "lw_vptr_items", "lw_vptr_stmts",
+    "lw_result_tag", "lw_struct_field_type", "lw_adt_row",
+    "lw_type_needs_init", "lw_type_text", "lw_decl_is_template",
+    "lw_decl_param_ref", "lw_method_param_ref", "lw_actual_ref",
+    "lw_name_is_ref", "lw_is_name_kind", "lw_is_string_value",
+    "lw_adt_owns", "lw_own_kind", "lw_assign_brace", "lw_own_prefix",
+    "lw_spelling_tag", "lw_spelling_by_value", "lw_text_long",
+    "lw_rewrite_struct_init", "lw_spelling_glue", "lw_spelling_container",
+    "lw_value_autodrop_local", "lw_struct_has_vptr_array_field",
+    "lw_struct_has_owning_field", "lw_raw_has_place_item",
+    "lw_raw_adt_place_p", "lw_spelling_is_trait",
+    "lw_struct_has_any_owning_field", "lw_spelling_view", "lw_ret_is_fresh",
+    "lw_tir_is_place", "lw_owning_struct_place", "lw_internal_name",
+    "lw_ret_unsafe_place",
+]
+LOWER_TYPES_PRIVATE = [
+    "lw_struct_needs_init", "lw_spelling_struct_row", "lw_text_place",
+    "lw_tir_rhs_place", "lw_container_body",
+]
+LOWER_TYPES_ALL = LOWER_TYPES_PUB + LOWER_TYPES_PRIVATE
 
 
 def read(path):
@@ -81,20 +116,67 @@ def read(path):
         return fh.read()
 
 
+def mask(text):
+    """Blank comments and string/char literals, preserving offsets.
+
+    A body may carry a brace inside a literal (`t[0] != '{'`), which a naive
+    brace counter reads as a block; every structural read goes through this
+    view and then returns the same span from the original text.
+    """
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j
+            seg = text[i:j + 2]
+            out.append("".join("\n" if ch == "\n" else " " for ch in seg))
+            i = j + 2
+            continue
+        if c in "\"'":
+            q = c
+            out.append(" ")
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    out.append("  ")
+                    i += 2
+                    continue
+                if text[i] == q:
+                    out.append(" ")
+                    i += 1
+                    break
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def find_function(text, name):
     """Return the body of the first top-level `name(...)` definition."""
+    view = mask(text)
     for m in re.finditer(r"(?m)^(?:static|pub)\s+[^\n(]*\b%s\s*\("
-                         % re.escape(name), text):
-        brace = text.find("{", m.end())
-        semi = text.find(";", m.end())
+                         % re.escape(name), view):
+        brace = view.find("{", m.end())
+        semi = view.find(";", m.end())
         if brace < 0:
             return None
         if semi >= 0 and semi < brace:
             continue            # a prototype, not the definition
         depth = 0
         i = brace
-        while i < len(text):
-            c = text[i]
+        while i < len(view):
+            c = view[i]
             if c == "{":
                 depth += 1
             elif c == "}":
@@ -273,8 +355,38 @@ def session_errors(root):
     return errs
 
 
+def unit_errors(root):
+    """SH-126 B4 step 4: `Lower`'s responsibility units and their import."""
+    host_path = os.path.join(root, LOWER)
+    ut_path = os.path.join(root, LOWER_TYPES)
+    if not os.path.isfile(ut_path):
+        return ["units: %s is missing" % LOWER_TYPES]
+    host = read(host_path)
+    ut = read(ut_path)
+    errs = []
+    if not re.search(r"(?m)^pub struct LowerTypes\s*\{", ut):
+        errs.append("units: LowerTypes.h.ct must declare its main type"
+                    " `pub struct LowerTypes`")
+    for fn in LOWER_TYPES_ALL:
+        body = find_function(ut, fn)
+        if body is None:
+            errs.append("units: `%s` must be defined in LowerTypes.h.ct" % fn)
+            continue
+        if fn in LOWER_TYPES_PUB:
+            if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn), ut):
+                errs.append("units: `%s` has an outside caller and must be"
+                            " exported (`pub`)" % fn)
+        elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn), ut):
+            errs.append("units: `%s` is unit-private and must stay `static`" % fn)
+        if find_function(host, fn) is not None:
+            errs.append("units: the host still defines `%s`" % fn)
+    if not re.search(r"import\s+backend::lir::LowerTypes\s*;", host):
+        errs.append("units: Lower.h.ct must import `backend::lir::LowerTypes`")
+    return errs
+
+
 def check(root):
-    return row_errors(root) + session_errors(root)
+    return row_errors(root) + session_errors(root) + unit_errors(root)
 
 
 def fixture_text():
@@ -397,6 +509,7 @@ pub void lw_session_free(struct LowerSession *w)
 }
 """)
     lower = """import backend::lir::LowerSession;
+import backend::lir::LowerTypes;
 
 struct LowerConfig {
     int mode;
@@ -430,7 +543,15 @@ pub void ct_lir_free(void)
 }
 """
     lmodule = "pub struct LModule {\n    void *lower;\n}\n"
-    return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule}
+    stubs = []
+    for fn in LOWER_TYPES_ALL:
+        kind = "pub" if fn in LOWER_TYPES_PUB else "static"
+        stubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
+                     "    return 0;\n}\n" % (kind, fn))
+    unit = ("pub struct LowerTypes {\n    int unused;\n}\n\n"
+            + "\n".join(stubs))
+    return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
+            LOWER_TYPES: unit}
 
 
 def selftest():
@@ -468,6 +589,29 @@ def selftest():
                 fails.append("%s: expected a failure, got green" % name)
             if not want_errors and errs:
                 fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    def expect_unit(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            write_tree(root, sess)
+            if make:
+                make(root)
+            errs = unit_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    def append_file(rel, text):
+        def make(root):
+            path = os.path.join(root, rel)
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(text)
+        return make
+
+    def drop_file(rel):
+        def make(root):
+            os.remove(os.path.join(root, rel))
+        return make
 
     def restore(old, new):
         def mutate(text):
@@ -515,14 +659,27 @@ def selftest():
                                "import backend::lir::LowerSession;\n", ""),
                    True)
 
+    expect_unit("a clean unit split is green", None, False)
+    expect_unit("a missing responsibility unit is red",
+                drop_file(LOWER_TYPES), True)
+    expect_unit("a helper left in the host is red",
+                append_file(LOWER, "\npub int lw_type(struct LowerSession *w,"
+                                   " int t)\n{\n    return 0;\n}\n"), True)
+    expect_unit("an unexported outside entry is red",
+                mutate_file(LOWER_TYPES, "pub int lw_type(",
+                            "static int lw_type("), True)
+    expect_unit("a missing unit import is red",
+                mutate_file(LOWER, "import backend::lir::LowerTypes;\n", ""),
+                True)
+
     if fails:
         for f in fails:
             print("FAIL: %s" % f, file=sys.stderr)
         print("lower_layout_check: FAIL (%d selftest case(s))" % len(fails),
               file=sys.stderr)
         return 1
-    print("lower_layout_check: selftest OK (5 row + 4 session negatives red,"
-          " clean copies green)")
+    print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
+          " negatives red, clean copies green)")
     return 0
 
 
@@ -542,7 +699,8 @@ def main():
             print("lower_layout_check: FAIL (%d finding(s))" % len(errs),
                   file=sys.stderr)
             return 1
-        print("lower_layout_check: OK (6 row tables, no fixed-bound refusal)")
+        print("lower_layout_check: OK (6 row tables, LowerTypes unit,"
+              " no fixed-bound refusal)")
         return 0
     ap.print_usage()
     return 2
