@@ -3029,7 +3029,7 @@ elements) remain documented in their own subsections.
 | --- | --- | --- | --- | --- |
 | Count tables (functions, variables, types, structs, traits, methods, parameters, ADTs, maps, imports, units, labels, calls, …) | Each `MAX_*` initial value (e.g. `MAX_FUNCS` 512, `MAX_PARAMS` 16, `MAX_ADTS` 64) | 2× when full | `CAP_LIMIT` = 65536 rows | OOM / resource-protection error |
 | Single text / path / command / key | 0 (on demand) | Exact length or 2× | `TEXT_LIMIT` = 65536 bytes | Resource-protection error |
-| AST node pool | `MAX_NODES` = 262144 | 2× | `NODE_LIMIT` = 16777216 | OOM error |
+| AST node pool | `MAX_NODES / 64` = 4096 (SH-129) | 2× | `NODE_LIMIT` = 16777216 | OOM error |
 | Recursion depth (alias chains, layout, package deps, block nesting, closure nesting) | Fixed | No growth | e.g. `MAX_ALIAS_CHAIN` 32, `MAX_LAYOUT_DEPTH` 32, `MAX_PKG_DEPTH` 8 | Error |
 | Error recovery | Fixed | No growth | `MAX_ERRORS` = 20 | Reports `too many errors` |
 

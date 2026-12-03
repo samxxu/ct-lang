@@ -241,7 +241,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) 
     }
     else     {
         const char * e = getenv("CT_ARENA_INIT");
-        cap = ((e && (atoi(e) > 0)) ? atoi(e) : MAX_NODES);
+        cap = ((e && (atoi(e) > 0)) ? atoi(e) : (MAX_NODES / 64));
     }
     if (cap < 8)     {
         cap = 8;
@@ -262,7 +262,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) 
     return 0;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:262 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:268 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self) {
     struct runtime_arena_Arena *_self = self;
     if (_self->strpool)     {
@@ -272,7 +272,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self
     return (_self->strpool ? 0 : (-1));
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:275 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:281 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int kind, int line) {
     struct runtime_arena_Arena *_self = self;
     int n;
@@ -307,13 +307,13 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int k
     return n;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:307 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:313 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_begin(void *self) {
     struct runtime_arena_Arena *_self = self;
     return _self->nstrpool;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:312 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:318 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int c) {
     struct runtime_arena_Arena *_self = self;
     if ((_self->nstrpool + 2) >= 262144)     {
@@ -327,7 +327,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:321 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:327 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     struct runtime_arena_Arena *_self = self;
     if (_self->__runtime_arena_arenaops_vptr->grow_strpool(_self) != 0)     {
@@ -337,7 +337,7 @@ static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     _self->nstrpool++;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:328 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:334 */
 static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *self, int off) {
     struct runtime_arena_Arena *_self = self;
     if ((!_self->strpool))     {
@@ -346,7 +346,7 @@ static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *s
     return (_self->strpool + off);
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:337 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:343 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
     struct runtime_arena_Arena *_self = self;
     _self->nnode = 0;
@@ -375,7 +375,7 @@ static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
-/* selfhost/ct-ast/runtime/arena/Arena.h.ct:350 */
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:356 */
 struct runtime_arena_Arena * ct_runtime_arena_arena_get(void) {
     return (&runtime_arena_g_arena);
 }

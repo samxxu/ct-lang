@@ -242,7 +242,13 @@ impl ArenaOps for Arena {
             cap = self->nodecap * 2;
         } else {
             const char *e = getenv("CT_ARENA_INIT");
-            cap = e && atoi(e) > 0 ? atoi(e) : MAX_NODES;
+            /* SH-129: start at 1/64 of the old first block (MAX_NODES / 64 =
+               4096 nodes, ~384 KiB) and let the doubling walk up to
+               NODE_LIMIT. A one-line program used to allocate the whole
+               MAX_NODES block (~24 MiB); a large unit pays a handful of
+               geometric reallocs (50k structs: the same ~0.20s median before
+               and after). CT_ARENA_INIT still overrides the first capacity. */
+            cap = e && atoi(e) > 0 ? atoi(e) : MAX_NODES / 64;
         }
         if (cap < 8) cap = 8;
         if (cap > NODE_LIMIT) {

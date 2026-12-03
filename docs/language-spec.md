@@ -2475,7 +2475,7 @@ ct-ast 不再有“语言上限”表。计数表从初始容量开始、按需�
 | --- | --- | --- | --- | --- |
 | 计数表（函数、变量、类型、struct、trait、方法、参数、ADT、map、import、unit、label、call…） | 各自的 `MAX_*` 初始值（如 `MAX_FUNCS` 512、`MAX_PARAMS` 16、`MAX_ADTS` 64） | 满时 2 倍 | `CAP_LIMIT` = 65536 行 | OOM / 资源保护报错 |
 | 单条文本 / 路径 / 命令 / 键 | 0（按需） | 精确长度或 2 倍 | `TEXT_LIMIT` = 65536 字节 | 资源保护报错 |
-| AST 节点池 | `MAX_NODES` = 262144 | 2 倍 | `NODE_LIMIT` = 16777216 | OOM 报错 |
+| AST 节点池 | `MAX_NODES / 64` = 4096（SH-129） | 2 倍 | `NODE_LIMIT` = 16777216 | OOM 报错 |
 | 递归深度（别名链、布局、包依赖、块嵌套、闭包嵌套） | 固定 | 不增长 | 如 `MAX_ALIAS_CHAIN` 32、`MAX_LAYOUT_DEPTH` 32、`MAX_PKG_DEPTH` 8 | 报错 |
 | 错误恢复 | 固定 | 不增长 | `MAX_ERRORS` = 20 | 报 `too many errors` |
 

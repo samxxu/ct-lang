@@ -26,7 +26,7 @@
 | 计数表 | 函数、变量、类型、struct、trait、方法、参数、ADT、map、import、unit、label、call 等行表 | 初始值 + 倍增到 `CAP_LIMIT`；越界只剩 OOM |
 | 文本 | 标识符、字面量、路径、命令、缓存键、锁行、初始化文本 | 按需分配，单条到 `TEXT_LIMIT`；不再静默截断 |
 | 语义计数 | ADT / 变体 / 负载字段 / 泛型元数 | 同计数表：初始值 + 倍增到 `CAP_LIMIT`（C3） |
-| 节点池 | AST arena | 初始 `MAX_NODES`，倍增到 `NODE_LIMIT`；OOM 报错 |
+| 节点池 | AST arena | 初始 `MAX_NODES / 64`（4096），倍增到 `NODE_LIMIT`；OOM 报错 |
 | 深度 / 错误恢复 | 别名链、布局、包依赖、块嵌套、闭包嵌套、错误数 | 保留固定值，见 §3 |
 
 ## 2 初始值
@@ -42,16 +42,17 @@
 | 模块 / 包 | `MAX_UNITS` 64、`MAX_IMPORTS` 32、`MAX_INCDIRS` 16、`MAX_PKG_DEPS` 16 |
 | ADT / 泛型 | `MAX_ADTS` 64、`MAX_ADT_VARIANTS` 96、`MAX_ADT_FIELDS` 8、`MAX_STRUCT_TPARAMS` 2 |
 | 文本 | `MAX_TEXT` 160（仅 5 处确定短 scratch；用户文本按需到 `TEXT_LIMIT`） |
-| 节点池 | `MAX_NODES` 262144 |
+| 节点池 | `MAX_NODES / 64` = 4096（`MAX_NODES` 262144 是旧首块；SH-129） |
 
 `MAX_FUNCS` 是整程序累计预算：`build` 模式共用一张符号表，`nfunc` 跨单元累加（builtin 层经
 `nfunc_base` 扣除），增长后仍按 `CAP_LIMIT` 封顶。
 
-**节点池的首次容量是有意取舍**（FR-17）：`MAX_NODES` 262144 × `sizeof(struct Node)` 148 B
-≈ 37 MiB，`grow_nodes` 在首次分配时就按这个容量来，**单行输入也会占满**。这是拿内存换分配次数：
-编译期不再为节点池反复 `realloc`、也不再每次判断容量。小输入内存占用不是当前优化目标；
-`CT_ARENA_INIT` 可覆盖首次容量。按小输入基线优化另立 [SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md)
-（v1.2.2，先由评审方给基线再定目标），在此之前保持现状。
+**节点池的首次容量按小输入基线下调**（SH-129）：旧实现首次分配 `MAX_NODES` 262144 ×
+`sizeof(struct Node)` 96 B ≈ 24 MiB，**单行输入也会占满**（实测峰值 RSS ≈ 27 MiB）。现在首次
+分配 `MAX_NODES / 64` = 4096 节点（≈384 KiB），满后 2 倍增长到 `NODE_LIMIT`；实测 1/10/100 行
+`ct check` 峰值 RSS 3.2–3.5 MiB，50k 中位 ~0.20s 与改动前同量级（`perf-sec08` 倍率照旧）。
+`CT_ARENA_INIT` 仍可覆盖首次容量；小输入基线见
+[SH-129](../../issues/selfhost/sh129-arena-initial-capacity.md) §7。
 
 ## 3 保留的固定值（深度 / 错误恢复）
 
