@@ -413,3 +413,123 @@ TypeCheck 去 trait 红/绿（2）→ 拆分红/fix/绿/seed/p88（5）→
 TypeCheck S10 红/fix/绿/seed/p88（5）→ 上限镜像修复 + 探针适配 + seed/p88（4）→
 session 整理 + seed/p88（3）→ 文档/锚点/测试补链（4，含本节）。
 回滚点见 §9.5。
+
+## 10 B3 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `0b3b6179`；`CTC_VERSION` 仍 1.2.4。B3 四单元中本窗口完成三片：
+**Stmt 收尾**（`parse_stmt` 按语句形态拆 17 片）、**TBuilder 的 `BuildContext`**、
+**Module 的 `UnitGraph`**。每片先红后绿、独立提交；Module 的
+`BuiltinLayer` / `CcCommand` 与 `Symbols` 四组窄入口未开工，按“不半搬”停在
+完整可编译片。全部提交在本 worktree，未 push、未 tag、未手改 bootstrap。
+
+### 10.1 提交链（自下而上，每片四提交）
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） | 交付 |
+| --- | --- | --- | --- | --- | --- |
+| Stmt | `7cae2460` | `03af31f0` | `66c752aa` | `0a260de9` | `parse_stmt` 859 → 128 行 + 17 个 `ps_*` 方法 |
+| TBuilder | `56beff9c` | `247005cf` | `08e89bf8` | `7cd4648b` | `struct BuildContext ctx`，删 3 个零参全局访问器 |
+| UnitGraph | `a98fca98` | `1f52f173` | `b0f8ebef` | `19601756` | 新单元 `UnitGraph.h.ct`，两张单元图查询搬离 `Module` |
+
+### 10.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| Stmt | `0b3b6179` | `python3 tools/fn_size.py --check` | 1 | `fn_size: FAIL: parse_stmt in frontend/parse/Stmt.h.ct is 859 lines (cap 150), at line 1640` |
+| TBuilder | `0a260de9` | `python3 tools/b3_layout_check.py --check` | 1 | `FAIL: tbuilder: S10: TBuilder must declare \`pub struct BuildContext\``；`still reads a global through zero-argument \`tb_arena(void)\``（`tb_sym` / `tb_ty` 同形）；`must carry a \`struct BuildContext\` field`；`no longer reads its context through \`->ctx.\`` |
+| UnitGraph | `7cd4648b` | 同上 | 1 | `FAIL: module: UnitGraph.h.ct is missing`；`unitgraph_reaches must have exactly one definition, found 0`；`unitgraph_cache_order ... found 0`；`Module still walks the unit table through \`self->unit_reaches\``（`self->cache_order` 同形）；`Module must call \`unitgraph_reaches()\`` |
+
+三片的棘轮 selftest 均在绿提交后实跑通过：
+
+- `fn_size --selftest`：151 红 / 149 绿 / 400 红 / 399 绿，原有 parse_postfix /
+  lw_stmt 负例不变。
+- `b3_layout_check --selftest`：7 个负例全红——缺 `BuildContext`、零参访问器
+  回插、上下文未初始化、缺 `UnitGraph`、图函数搬回 `Module`、反向 import、
+  回插 `self->unit_reaches`。
+
+### 10.3 J1 / S10
+
+**Stmt（段①搬移）**。17 个分支体逐行搬入 `StmtOps` 方法（只去一层缩进），
+分支条件留在 128 行的分派体。等价判据是生成 C 而非函数体多重集：
+
+- 基线编译器（冻结 seed）与本片编译器逐文件比对 `test/cases + test/ast +
+  examples + lib` 的 1,254 个 `.ct`：退出码、stderr、`-o` 生成 C
+  全部相同（`compared 1254 identical 1254 differences 0`）。
+- `check-goldens-ast` 25/25；`--fixpoint-only` 两轮逐字节。
+- 函数体条数 1,883 → 1,896（+17 `ps_*`，−3 零参访问器，−1 `ensure_reach`）。
+  **单函数拆分必然改变多重集**，所以本片不用 `sh94_split_check` 的
+  “1,883 多重集不变”判据（与 SH-127 的 `lw_one_stmt` 同口径），改用上条
+  “同一输入生成 C 逐字节”。S10 适用性：分支体是 17 种语句形态，主语各异，
+  不构成同主语 `else if` 链；无并行数组、无手工回滚点；对象化由“方法落点”
+  本身体现，保留 C 形态的只有各分支原有的 token 判定。
+
+**TBuilder（段② S10）**。`arena` / `sym` / `ty` 三个协作者由零参全局访问器
+改为 `struct TBuilder` 内的 `struct BuildContext`，`tb_build` 从组合根一次
+注入；`tb_line`/`tb_col` 与四个原本无接收者的查询 helper 改为显式接收
+builder。同 1,254 语料逐字节、goldens 25/25、fixpoint 两轮。
+
+**UnitGraph（段①搬移 + 对象化）**。`unitgraph_reaches` 与
+`unitgraph_cache_order` 原样搬入新单元，以 `struct UnitGraph` 非拥有视图
+为接收者；`Module` 删除 `ensure_reach` / `unit_reaches` / `cache_order` 与
+`reach`/`reachcap`，两处调用点构造视图后调用自由函数。同 1,254 语料逐字节、
+goldens 25/25、fixpoint 两轮。
+
+### 10.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b3`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 1,254 文件 × 3 片，`differences 0`；`check-goldens-ast` 25/25 |
+| J1 函数体 | 条数 1,883 → 1,896（见 10.3 的口径说明；被搬函数体逐字节保留） |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift |
+| J3 seed | `check-seed` → `OK (87 .c + 89 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 1,826 passed / 0 failed / 6 skipped；`check-warnings` 647 ok / 0 failed |
+| J5 p88 | `p88_metrics` 9/0；`emitted_after` 109048 → 109173 → 109248 → 109511，每片同批回填 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178 OK；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿；`b3_layout_check` 2 scope 绿 + selftest 7 负例红 |
+| J7 单元 | `UnitGraph` 1 个命名 main type；`b3_layout_check` 校验归属/单向/无环；`MAX_METHODS` 未顶格（Stmt 26/64） |
+| J8 记录 | 本节；版本仍 1.2.4；未 push |
+| S10 | TBuilder 见 10.3；Stmt/UnitGraph 的保留形态与理由见 10.3 |
+
+### 10.5 终验与回滚点
+
+终验（HEAD `19601756`，即本节文档提交前的代码状态；本机 macOS arm64，
+`TMPDIR=/tmp/ct-sh126b3`）：
+
+- `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
+  - gate 1 L0：`4 passed, 0 failed`
+  - gate 7 package manager：`165 passed, 0 failed`
+  - gate 8 `check-ast`：`1826 passed, 0 failed, 6 skipped`（含 SH-126
+    B0/B1/B2/B3 四段棘轮、`--ir=on` 自举逐字节）
+  - gate 9 `check-warnings`：`647 ok, 0 failed`
+  - gate 10 semantics：`OK (24 assertions)`
+  - gate 11 `check-docs`：OK（4761 links / 2359 fragments / 0 dead anchor）
+  - gate 12 `check-goldens-ast`：`25/25`
+  - gate 13 `check-seed`：`OK (87 .c + 89 .h, two rebuild rounds byte-identical, hand-edit negative red)`
+  - gate 14 security：`10 PASS, 0 EXPECTED-FAIL`
+  - codegen quality（soft）：G1-T1 0 warnings / G2 56 / G3 逐字节，全 PASS
+- `python3 tools/b3_layout_check.py --check` → `2 scope(s) split by responsibility`；
+  `--selftest` 7 负例红
+- `python3 tools/fn_size.py --check` → `parse_stmt 128/150`；17 个 `ps_*` ≤400
+- `python3 tools/limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift
+- `bash selfhost/unit-name-lint.sh` → 绿；`python3 tools/layering_check.py
+  --check` → 178/178 OK
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
+  `emitted_after=109511`
+- `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
+- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）
+
+回滚点（每片独立可退）：
+
+- Stmt：`git revert 03af31f0` 回 859 行单函数；`66c752aa` / `0a260de9` 各自可退。
+- TBuilder：`git revert 247005cf` 回三个零参访问器；`08e89bf8` / `7cd4648b` 各自可退。
+- UnitGraph：`git revert 1f52f173` 回 `Module` 内的两张图；`b0f8ebef` / `19601756` 各自可退。
+- 三条 seed 提交与三条 p88 提交只动 `bootstrap/` 与 `docs/history/p88_metrics.md`，可独立回退。
+
+### 10.6 未做（下一窗口的完整片）
+
+- **Module → `BuiltinLayer`**：`builtin_units[9]` / `builtin_live[9]` 的命名槽位
+  替换会改 `builtin_slot` 的索引契约，牵动 emit/plan 两处循环；本窗口未动。
+- **Module → `CcCommand`**：`--emit-c` 建议行与默认链接行的逐 token 组合
+  尚未抽成 `struct CcOptions` + 纯函数；需先补驱动夹具（stdout 逐字节）。
+- **Symbols 四组窄入口**：`SymbolOps` 54 方法 → `sym_type_*` / `sym_fn_*` /
+  `sym_scope_*` / `sym_adt_*`；调用点面大，需独立设计与逐组红证。
+- **B4**：未开工（`Expr` 大函数 / `Lower` 拆 5 单元 / `EmitExpr` 抽
+  `OwnershipPlanner`）。
