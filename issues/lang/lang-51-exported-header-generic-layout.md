@@ -299,3 +299,166 @@ check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit nega
   形态写进 JSON，因为模型描述声明而非导出面。
 - 用户自定义泛型模板 + 两个不同非内建按值实参单元（如 `Pair<A,B>`）仍无法由单一
   头闭合，保留 LANG-50 的按值诊断；需要时改用指针或把两类型放进同一单元。
+
+## 9 REV F1–F5 处置（分支 `issue/lang51fix`，baseline `7cfdb2a3a`）
+
+> 只在本 worktree 改动；未 push、未改版本（`CTC_VERSION` 仍 `1.2.6`）、未 tag；
+> 每项先红后绿、独立提交；TMPDIR 独立（`/tmp/dev-lang51fix-tmp`）。
+
+### 9.1 F1 p88 发射 C pin 陈旧
+
+- 现象：合并后 `docs/history/p88_metrics.md` 的 `emitted_after` 仍为 `126228`，
+  当前树实为 `126250`。
+- 原因：LANG-51 分支的 `126228` 以老主线 `124979` 为基；合并 main 的
+  SH-128/SH-129 后老主线先到 `125001`（+22，`Module.c` 6989 -> 7011），
+  LANG-51 自身的 `+1249` 不变。用同一 seed 发射 `d8e356699` 树 = `126228`，
+  HEAD 树 = `126250`。
+- 处置：按当前树回填；之后每次实现提交（F2/F2b/F3/F3b/F3c）复测并同步 pin，
+  终值 `126387`（`EmitShell` +103、`EmitExpr` +23、`Expr` +11）。
+- 红证（baseline `7cfdb2a3a`）：
+
+  ```console
+  $ bash test/ast/p88_metrics.sh .temp/dev/ct-ast-src
+  FAIL p88metrics: emitted C is 49169 -> 126250, doc says 49169 -> 126228
+  p88metrics: 8 passed, 1 failed
+  ```
+
+- 绿证：`p88metrics: 9 passed, 0 failed`（`emitted C 49169 -> 126387`）。
+
+### 9.2 F2 互递归 / 前向引用
+
+- 红证（`03399ac84`，baseline `7cfdb2a3a`）：
+
+  ```console
+  FAIL lang51: lang51_mutual: fixed diagnostic
+    .ctbuild/Vec.h:34:28: error: unknown type name 'B'
+       34 | struct Vec_B ct_Vec_B_from(B * items, int n);
+  FAIL lang51: lang51_mutual: the failure reached cc
+  lang51: 27 passed, 2 failure(s)
+  ```
+
+  非递归前向引用同样只在 cc 失败（`79973bc2d`）：
+
+  ```console
+  FAIL lang51: lang51_forward: fixed diagnostic
+  FAIL lang51: lang51_forward: the failure reached cc
+  ```
+
+- 处置（`4611980ca` / `d037e8fa8`）：
+  - `header_elem_struct`：头写出时所有单元已解析，前向元素名按实例声明单元的
+    `nsprefix`（`lib_`）补限定再查 struct 行；
+  - `header_inst_display`：诊断里的实例名按解析后的元素重编码
+    (`Vec` + `struct lib_B` -> `Vec_lib__B`)；
+  - `header_elem_cycle` 走解析后的 struct 行，互递归得到固定递归诊断；
+  - 非递归前向引用：`header_inst_display` 与实例行名不同即说明实例创建早于
+    声明，按 LANG-50 固定文案拒绝，不把裸 `B` 留给 cc。
+- 绿证：
+
+  ```console
+  ok   lang51_mutual: fixed recursive diagnostic    # Vec_lib__B
+  ok   lang51_mutual_fwd: fixed recursive diagnostic
+  ok   lang51_forward: fixed layout diagnostic      # Vec_lib__B
+  lang51: 36 passed, 0 failure(s)
+  ```
+
+### 9.3 F3 macOS `leaks` 3 leaks / 96 B
+
+- 红证（`1df4e7ffb`，baseline `7cfdb2a3a`）：
+
+  ```console
+  FAIL lang51: lang51_leak: leaks reported
+    Process ...: 3 leaks for 96 total leaked bytes.
+    ROOT LEAK: <malloc in ct_Vec_lib__User_push> ... 64 bytes
+    ROOT LEAK: <malloc in ct_str_alloc> ... 32 bytes
+  ```
+
+- 归属判定：两处都是生成胶体漏放，不是夹具少 release。
+  - 32 B：`h.names.push("alpha".to_string())` 的 owning 形参在内建实例方法里
+    仍是模板 `T`，`argtemp_formal_owns("T")` 为假，临时量没有承接；
+  - 64 B：`h.nested.push(inner)` 的 `inner` 是调用方持有的容器局部，push 的
+    元素 glue 是 retain，但 mcall 的通用“转手”清掉了作用域释放。
+- 处置：
+  - `2c7d0ec8a`（F3）：kind 2 形参按 `ibase` 替换；容器 push/set/put 保留
+    调用方句柄（字段接收者回退到节点 `text` 上的 `ibase`）；
+  - `3c298ef27`（F3b）：语句根的 argtemp 调用不再绑定未使用结果
+    （gate 9 `-Wunused-variable`，299/p50 三个夹具）；
+  - `9c69e9c16`（F3c）：`Option.set` / `Result.set_ok/set_err` 是 move，
+    不建 owning 实参临时量（否则 `vec_opt_str` 提前释放 payload 段错误）。
+- 绿证：`ok lang51_leak: macOS leaks reports no leak`；`lang51: 36 passed`。
+  Linux 腿：夹具带 ASan/LSan 分支（`ASAN_OPTIONS=detect_leaks=1`），CI 装
+  sanitizer runtime 后执行；本机 Apple clang 的 LSan 不可用，skip 分支如实
+  打印，未声称本机跑过 Linux 腿。
+
+### 9.4 F4 英文 §4.11.2 镜像
+
+- `07638bca7`：把中文 §4.11.2 已定稿的「完整布局实例的唯一属主头/顺序/
+  属主规则/单次落码」与三条固定诊断补进 `docs/language-spec.en.md`；
+  中文仍是 normative，英文仅供参考。
+- 绿证：`test/docs/check-docs.py` -> `check-docs: OK (... 679 EN link(s) in
+  24 English mirror(s))`。
+
+### 9.5 F5 `.abi.h` 完整布局字段机械断言
+
+- scope 结论：`.abi.h` 按 L39-3 只发布指针面；`--lib` 在 Ct 阶段拒绝按值
+  struct 导出，因此 ABI 头不需要、也不允许出现完整布局。F5 的机械断言落在
+  两处：
+  - 完整布局字段在真正发布的属主头里逐字段精确匹配
+    (`struct lib_Holder { struct Vec_lib__User v; }`、
+    `struct Vec_lib__User { struct ct_buf * h; }`，空白归一)；
+  - ABI 面边界：按值 `Holder h` 的导出函数由 Ct 固定诊断拒绝且不落 cc，
+    `.abi.h` 仍只有 tag 前向 + 函数声明。
+- 绿证（`03cf6ee99`）：
+
+  ```console
+  ok   lang51_abi_fields: lib_Holder.v is 'Vec_lib__User'
+  ok   lang51_abi_fields: Vec_lib__User.h is 'ct_buf *'
+  ok   lang51_abi_byval: by-value struct export refused in Ct
+  ok   lang51_abi_byval: no cc failure
+  lang51: 36 passed, 0 failure(s)
+  ```
+
+### 9.6 提交（`7cfdb2a3a..HEAD`）
+
+| sha | 内容 |
+| --- | --- |
+| `686982b37` | F1 p88 pin 126228 -> 126250（合并后复测） |
+| `03399ac84` | F2 红（互递归夹具） |
+| `4611980ca` | F2 修复（前向元素解析 + 归一化诊断） |
+| `1df4e7ffb` | F3 红（宿主泄漏检查） |
+| `2c7d0ec8a` | F3 修复（argtemp 形参替换 + 容器保留调用方句柄） |
+| `07638bca7` | F4 英文 §4.11.2 镜像 |
+| `03cf6ee99` | F5 完整布局字段 / ABI 面断言 |
+| `79973bc2d` | F2b 红（非递归前向引用） |
+| `d037e8fa8` | F2b 修复（Ct 拒绝，不落模板属主） |
+| `66e836d1f` / `8b91f8f4d` / `47d632840` | seed 重钉（gen-seed，未手改） |
+| `d0149ec73` / `1d822d2cd` / `3932853ec` / `09ed598b3` | p88 pin 随实现复测 |
+| `3c298ef27` / `9c69e9c16` | F3b / F3c 修复 |
+
+### 9.7 门禁（最终树 `09ed598b3` 后，TMPDIR `/tmp/dev-lang51fix-tmp`）
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-all` | `check-all: OK (9 hard gates green)`（G0/G8 前置也绿） |
+| gate 1 L0 | `test/run: 4 passed, 0 failed` |
+| gate 7 pkg | `165 passed, 0 failed` |
+| gate 8 check-ast | `1839 passed, 0 failed, 6 skipped`；含 `lang51: 36 passed, 0 failure(s)`、`lang36_s1: 13 passed` |
+| gate 9 warnings | `check-warnings: 710 ok, 0 failed` |
+| gate 10 semantics | `check-semantics: OK (24 assertions)` |
+| gate 11 docs | `check-docs: OK (... v1.2.6, 9 hard gates ...)` |
+| gate 12 goldens | `check-goldens-ast: 25/25`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
+| gate 13 seed | `check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| gate 14 security | `security probes: 10 PASS, 0 EXPECTED-FAIL` |
+| codegen quality | `check-codegen-quality: OK (15 corpus, clang 21.0.0)`（soft） |
+| sanitizer | `selfhost/check-sanitizers.sh`：见下方原样输出（ASan/UBSan；本夹具的泄漏腿见 §9.3） |
+| 自举 / seed | 自举两轮逐字节、seed 两轮逐字节（均由 gate 8/13 覆盖） |
+| 版本 | 仍 `1.2.6`（`CTC_VERSION` 未动；未 bump `1.3.0`，未 tag） |
+
+```console
+$ bash selfhost/check-sanitizers.sh
+...
+check-sanitizers: OK (709 checks, no sanitizer report)
+```
+
+ASan/UBSan 覆盖有效；该脚本按设计 `detect_leaks=0`（编译器 arena 长活），
+生成程序的泄漏由 §9.3 的 `leaks`/LSan 腿负责。本机 Apple clang 的 LSan
+不可用，Linux LSan 腿在 CI 执行，未在本机声称跑过。
