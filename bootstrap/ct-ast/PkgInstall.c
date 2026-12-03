@@ -6,8 +6,7 @@
 #include "PkgStore.h"
 #include "PkgLock.h"
 #include "PkgGit.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/PkgInstall.h.ct"
 #include <stdio.h>
@@ -191,6 +190,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -251,6 +255,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:44 */
 int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const char * name, const char * cache_pub, const char * range, const char * pin_tag, const char * expect_sha, int depth) {
     char * hdir;
     char * root;
@@ -709,6 +714,7 @@ int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const 
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:443 */
 int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg * self, const char * spec, const char * range, int depth) {
     char * url;
     int urlcap;
@@ -739,6 +745,7 @@ int tool_pkg_pkgo_get_git(struct tool_pkg_Pkg * self, const char * spec, const c
     }
     return tool_pkg_pkgo_fetch_git(self, url, name, publisher, range, NULL, NULL, depth);
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:471 */
 int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg * self, const char * spec, const char * base, int depth) {
     char * path;
     char * range;
@@ -799,6 +806,7 @@ int tool_pkg_pkgo_get_spec(struct tool_pkg_Pkg * self, const char * spec, const 
     }
     return tool_pkg_pkgo_get_one(self, full, range, depth);
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:537 */
 int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const char * range, int depth) {
     const char * name;
     const char * ver;
@@ -937,6 +945,7 @@ int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const ch
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:661 */
 int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
     char * buf;
     char * newname = tool_pkg_pkgo_row(self);
@@ -1061,6 +1070,7 @@ int tool_pkg_pkgo_remember_dep(struct tool_pkg_Pkg * self, const char * spec) {
     free(buf);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:765 */
 int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char * root) {
     FILE * f;
     char * kept;
@@ -1215,6 +1225,7 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:915 */
 int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     FILE * f;
     DIR * d;
@@ -1488,6 +1499,7 @@ int tool_pkg_pkgo_install(struct tool_pkg_Pkg * self, const char * prog) {
     printf("# lock-format: v2\n");
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1139 */
 int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
     const char * spec;
     int i;
@@ -1548,6 +1560,7 @@ int tool_pkg_pkgo_get_main(struct tool_pkg_Pkg * self, int argc, char * * argv) 
     }
     return tool_pkg_pkgo_get(self, spec, ".");
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1201 */
 int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * argv) {
     int ai;
     char * cdir;
@@ -1808,6 +1821,7 @@ int tool_pkg_pkgo_install_main(struct tool_pkg_Pkg * self, int argc, char * * ar
     }
     return tool_pkg_pkgo_install(self, self->prog);
 }
+/* selfhost/ct-ast/tool/pkg/PkgInstall.h.ct:1398 */
 int tool_pkg_pkg_migrate(const char * prog) {
     FILE * f;
     char * line;

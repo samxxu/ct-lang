@@ -17,8 +17,7 @@
 #include "StmtDefer.h"
 #include "TypeCheck.h"
 #include "StmtMatch.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtLoop.h.ct"
 #include <limits.h>
@@ -264,6 +263,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -311,16 +315,19 @@ int frontend_parse_range_bound(struct frontend_parse_Stmt *, long *);
 int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt *, const char *, const char *, const char * *);
 int frontend_parse_range_element_bad(struct frontend_parse_Stmt *, const char *, const char *, char *, int);
 int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt *, const char *);
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:246 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_loop_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     return frontend_parse_kw_paren_ahead(_self, "loop");
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:251 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_foreach_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     return frontend_parse_kw_paren_ahead(_self, "foreach");
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:412 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -459,6 +466,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_loop(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:684 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -682,6 +690,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_foreach(void *self)
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:738 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int sp;
@@ -760,6 +769,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtLoop_range_init_ahead(void *se
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:834 */
 static int frontend_parse_Stmt_frontend_parse_StmtLoop_parse_range_init(void *self, int n, const char * type) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     long start;
@@ -875,6 +885,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:115 */
 int frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int cont) {
     if (((self->nbreak >= 256) || ((cont >= 0) && (self->ncont >= 256)))) {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "loops are nested too deeply");
@@ -891,6 +902,7 @@ int frontend_parse_jump_push(struct frontend_parse_Stmt * self, int brk, int con
     self->ncont = (self->ncont + 1);
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:130 */
 void frontend_parse_jump_pop(struct frontend_parse_Stmt * self, int with_cont) {
     if (self->nbreak > 0) {
         self->nbreak = (self->nbreak - 1);
@@ -899,6 +911,7 @@ void frontend_parse_jump_pop(struct frontend_parse_Stmt * self, int with_cont) {
         self->ncont = (self->ncont - 1);
     }
 }
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:136 */
 int frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out) {
     const char * spell;
     int neg = 0;
@@ -928,6 +941,7 @@ int frontend_parse_range_bound(struct frontend_parse_Stmt * self, long * out) {
     (*out) = (neg ? (-v) : v);
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:170 */
 int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt * self, const char * type, const char * dims, const char * * why) {
     const char * tr;
     const char * first;
@@ -964,12 +978,14 @@ int frontend_parse_range_element_bad_text(struct frontend_parse_Stmt * self, con
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:198 */
 int frontend_parse_range_element_bad(struct frontend_parse_Stmt * self, const char * type, const char * dims, char * why, int cap) {
     const char * w = "";
     int r = frontend_parse_range_element_bad_text(self, type, dims, (&w));
     snprintf(why, (size_t)(cap), "%s", w);
     return r;
 }
+/* selfhost/ct-ast/frontend/parse/StmtLoop.h.ct:206 */
 int frontend_parse_kw_paren_ahead(struct frontend_parse_Stmt * self, const char * kw) {
     int sp;
     int sbol;

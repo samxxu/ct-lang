@@ -4,8 +4,7 @@
 #include "Intern.h"
 #include "TModule.h"
 #include "LModule.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/lir/LowerSession.h.ct"
 #include <stdio.h>
@@ -181,6 +180,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -1677,24 +1681,31 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:192 */
 static struct backend_lir_ct_hoist_ref_table * href_table_new(void) {
     return (struct backend_lir_ct_hoist_ref_table *)(calloc(1, sizeof(struct backend_lir_ct_hoist_ref_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:197 */
 static struct backend_lir_ct_hoist_slot_table * slot_table_new(void) {
     return (struct backend_lir_ct_hoist_slot_table *)(calloc(1, sizeof(struct backend_lir_ct_hoist_slot_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:202 */
 static struct backend_lir_ct_into_table * into_table_new(void) {
     return (struct backend_lir_ct_into_table *)(calloc(1, sizeof(struct backend_lir_ct_into_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:207 */
 static struct backend_lir_ct_own_table * own_table_new(void) {
     return (struct backend_lir_ct_own_table *)(calloc(1, sizeof(struct backend_lir_ct_own_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:212 */
 static struct backend_lir_ct_param_table * param_table_new(void) {
     return (struct backend_lir_ct_param_table *)(calloc(1, sizeof(struct backend_lir_ct_param_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:217 */
 static struct backend_lir_ct_closure_table * closure_table_new(void) {
     return (struct backend_lir_ct_closure_table *)(calloc(1, sizeof(struct backend_lir_ct_closure_table)));
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:222 */
 struct backend_lir_LowerSession * backend_lir_lw_session_new(void) {
     struct backend_lir_LowerSession * w;
     w = (struct backend_lir_LowerSession *)(calloc(1, sizeof(struct backend_lir_LowerSession)));
@@ -1713,6 +1724,7 @@ struct backend_lir_LowerSession * backend_lir_lw_session_new(void) {
     }
     return w;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:242 */
 void backend_lir_lw_session_free(struct backend_lir_LowerSession * w) {
     if ((!w)) {
         return;
@@ -1757,6 +1769,7 @@ void backend_lir_lw_session_free(struct backend_lir_LowerSession * w) {
     free(w->breaks);
     free(w);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:274 */
 void backend_lir_lw_rows_clear(struct backend_lir_LowerSession * w) {
     Vec_backend__lir__ct__closure__binding_clear(&w->closure->rows);
     Vec_backend__lir__ct__own__local_clear(&w->own->rows);
@@ -1765,11 +1778,13 @@ void backend_lir_lw_rows_clear(struct backend_lir_LowerSession * w) {
     Vec_backend__lir__ct__into__slot_clear(&w->into->rows);
     Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:287 */
 int backend_lir_lw_hoist_clear(struct backend_lir_LowerSession * w) {
     Vec_backend__lir__ct__hoist__slot_clear(&w->hoist->rows);
     w->bypass_te = 0;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:294 */
 int backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession * w, int ast) {
     int i;
     for (i = 0; i < Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++) {
@@ -1779,6 +1794,7 @@ int backend_lir_lw_hoist_into_lookup(struct backend_lir_LowerSession * w, int as
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:303 */
 int backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession * w, int ast, int temp, int cat) {
     struct backend_lir_ct_into_slot r;
     r.ast = ast;
@@ -1789,6 +1805,7 @@ int backend_lir_lw_hoist_into_add(struct backend_lir_LowerSession * w, int ast, 
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:314 */
 int backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession * w, int ast) {
     int i;
     for (i = 0; i < Vec_backend__lir__ct__into__slot_len(&w->into->rows); i++) {
@@ -1798,6 +1815,7 @@ int backend_lir_lw_hoist_into_cat(struct backend_lir_LowerSession * w, int ast) 
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:323 */
 int backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession * w, int teid) {
     int i;
     for (i = 0; i < Vec_backend__lir__ct__hoist__ref_len(&w->hrefs->rows); i++) {
@@ -1807,6 +1825,7 @@ int backend_lir_lw_hoist_lookup(struct backend_lir_LowerSession * w, int teid) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:332 */
 int backend_lir_lw_hoist_add(struct backend_lir_LowerSession * w, int teid, int temp) {
     struct backend_lir_ct_hoist_ref r;
     r.te = teid;
@@ -1816,6 +1835,7 @@ int backend_lir_lw_hoist_add(struct backend_lir_LowerSession * w, int teid, int 
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:342 */
 int backend_lir_lw_hoist_entry(struct backend_lir_LowerSession * w, int kind, int temp, int init, int type, int cat, int blk) {
     struct backend_lir_ct_hoist_slot r;
     r.temp = temp;
@@ -1829,12 +1849,15 @@ int backend_lir_lw_hoist_entry(struct backend_lir_LowerSession * w, int kind, in
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:357 */
 int backend_lir_lw_hoist_count(struct backend_lir_LowerSession * w) {
     return Vec_backend__lir__ct__hoist__slot_len(&w->hoist->rows);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:362 */
 struct backend_lir_ct_hoist_slot * backend_lir_lw_hoist_at(struct backend_lir_LowerSession * w, int i) {
     return Vec_backend__lir__ct__hoist__slot_at(&w->hoist->rows, i);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:370 */
 int backend_lir_lw_closure_var(struct backend_lir_LowerSession * w, const char * name) {
     int i;
     if (((!name) || (!name[0]))) {
@@ -1847,6 +1870,7 @@ int backend_lir_lw_closure_var(struct backend_lir_LowerSession * w, const char *
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:388 */
 int backend_lir_lw_closure_register(struct backend_lir_LowerSession * w, const char * name, int ci) {
     struct backend_lir_ct_closure_binding r;
     if (Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) >= 64) {
@@ -1859,6 +1883,7 @@ int backend_lir_lw_closure_register(struct backend_lir_LowerSession * w, const c
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:402 */
 int backend_lir_lw_sb_add2(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own, int notail) {
     struct backend_lir_ct_own_local r;
     r.name = runtime_text_ct_intern((name ? name : ""));
@@ -1873,9 +1898,11 @@ int backend_lir_lw_sb_add2(struct backend_lir_LowerSession * w, const char * nam
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:418 */
 int backend_lir_lw_sb_add(struct backend_lir_LowerSession * w, const char * name, int block, int kind, const char * prefix, int own) {
     return backend_lir_lw_sb_add2(w, name, block, kind, prefix, own, 0);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:424 */
 int backend_lir_lw_sb_find(struct backend_lir_LowerSession * w, const char * name) {
     int i;
     if (((!name) || (!name[0]))) {
@@ -1888,22 +1915,27 @@ int backend_lir_lw_sb_find(struct backend_lir_LowerSession * w, const char * nam
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:436 */
 int backend_lir_lw_own_count(struct backend_lir_LowerSession * w) {
     return Vec_backend__lir__ct__own__local_len(&w->own->rows);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:441 */
 struct backend_lir_ct_own_local * backend_lir_lw_own_at(struct backend_lir_LowerSession * w, int i) {
     return Vec_backend__lir__ct__own__local_at(&w->own->rows, i);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:446 */
 void backend_lir_lw_own_set_borrow(struct backend_lir_LowerSession * w, int i) {
     struct backend_lir_ct_own_local r = (*Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
     r.own = 0;
     Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:454 */
 void backend_lir_lw_own_set_param(struct backend_lir_LowerSession * w, int i) {
     struct backend_lir_ct_own_local r = (*Vec_backend__lir__ct__own__local_at(&w->own->rows, i));
     r.param = 1;
     Vec_backend__lir__ct__own__local_set(&w->own->rows, i, r);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:462 */
 int backend_lir_lw_param_add(struct backend_lir_LowerSession * w, const char * name, const char * prefix, int kind) {
     struct backend_lir_ct_param_own r;
     r.name = name;
@@ -1914,9 +1946,11 @@ int backend_lir_lw_param_add(struct backend_lir_LowerSession * w, const char * n
     }
     return 1;
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:474 */
 int backend_lir_lw_param_count(struct backend_lir_LowerSession * w) {
     return Vec_backend__lir__ct__param__own_len(&w->params->rows);
 }
+/* selfhost/ct-ast/backend/lir/LowerSession.h.ct:479 */
 struct backend_lir_ct_param_own * backend_lir_lw_param_at(struct backend_lir_LowerSession * w, int i) {
     return Vec_backend__lir__ct__param__own_at(&w->params->rows, i);
 }

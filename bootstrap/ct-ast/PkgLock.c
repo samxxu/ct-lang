@@ -4,8 +4,7 @@
 #include "PkgText.h"
 #include "PkgMeta.h"
 #include "PkgStore.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/PkgLock.h.ct"
 #include <stdio.h>
@@ -189,6 +188,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -251,6 +255,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:70 */
 int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {
     int cap;
     char * grown;
@@ -275,6 +280,7 @@ int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg * self, int need) {
     self->lockcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:86 */
 int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * * rows, int * cap, int need) {
     int c;
     struct tool_pkg_LockRow * grown;
@@ -300,6 +306,7 @@ int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * * rows, int * cap, in
     (*cap) = c;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:102 */
 int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int * cap, int need) {
     int c;
     struct tool_pkg_LockParsedRow * grown;
@@ -325,6 +332,7 @@ int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * * rows, int *
     (*cap) = c;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:118 */
 int tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     int c;
     char * * grown;
@@ -350,6 +358,7 @@ int tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     (*cap) = c;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:134 */
 int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
     int c;
     struct tool_pkg_PkgRec * grown;
@@ -375,6 +384,7 @@ int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
     self->reccap = c;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:150 */
 int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows, int * nlock, int * cap) {
     FILE * f;
     char * line;
@@ -513,6 +523,7 @@ int tool_pkg_pkg_verify_lock(const char * prog, struct tool_pkg_LockRow * * rows
     }
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:274 */
 int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
     FILE * f;
     char * line;
@@ -580,10 +591,12 @@ int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:332 */
 int tool_pkg_pkg_update(const char * prog) {
     (void)(prog);
     return tool_pkg_pkg_update_v2(prog);
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:337 */
 int tool_pkg_pkg_update_v2(const char * prog) {
     FILE * f;
     char * buf;
@@ -722,6 +735,7 @@ int tool_pkg_pkg_update_v2(const char * prog) {
     fprintf(stderr, "ctc: ct.lock has a legacy 'std/std' row\n""  this build has no built-in official pin to migrate it from;\n""  remove the row and re-add the dependency with an explicit source\n""  (a git URL, a local directory, or an index-resolved publisher/name)\n");
     return 1;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:459 */
 int tool_pkg_pkg_verify(const char * prog, int strict) {
     struct tool_pkg_LockRow * lrows;
     int nlock;
@@ -738,6 +752,7 @@ int tool_pkg_pkg_verify(const char * prog, int strict) {
     printf("verified %d package(s)\n", nlock);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:472 */
 int tool_pkg_pkg_verify_strict(void) {
     FILE * f;
     char * line;
@@ -808,6 +823,7 @@ int tool_pkg_pkg_verify_strict(void) {
     fclose(f);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgLock.h.ct:530 */
 int tool_pkg_manifest_strict_default(void) {
     FILE * f;
     char * line;

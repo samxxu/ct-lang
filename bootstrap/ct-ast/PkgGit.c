@@ -3,8 +3,7 @@
 #include "PkgGit.h"
 #include "PkgText.h"
 #include "PkgMeta.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/PkgGit.h.ct"
 #include <stdio.h>
@@ -185,6 +184,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -243,6 +247,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:36 */
 int tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg * self, const char * errfile, const char * cache, const char * spec) {
     FILE * f;
     char * line;
@@ -358,6 +363,7 @@ int tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg * self, const char * errfile, con
     remove(errfile);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:195 */
 int tool_pkg_pkgo_scrub(struct tool_pkg_Pkg * self, const char * in, char * * out, int * cap) {
     const char * p;
     const char * q;
@@ -393,10 +399,12 @@ int tool_pkg_pkgo_scrub(struct tool_pkg_Pkg * self, const char * in, char * * ou
     (*out)[o] = 0;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:226 */
 int tool_pkg_pkgo_git_avail(struct tool_pkg_Pkg * self) {
     (void)(self);
     return (system("git --version >/dev/null 2>&1") == 0);
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:231 */
 int tool_pkg_pkgo_sh_quote(struct tool_pkg_Pkg * self, const char * s, char * * out, int * cap) {
     if ((((*out) == 0) && (tool_pkg_pkgo_text_grow(self, out, cap, 1) != 0))) {
         return (-1);
@@ -404,6 +412,7 @@ int tool_pkg_pkgo_sh_quote(struct tool_pkg_Pkg * self, const char * s, char * * 
     (*out)[0] = 0;
     return tool_pkg_pkgo_text_quote(self, out, cap, s);
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:237 */
 int tool_pkg_pkgo_sh_quote_flags(struct tool_pkg_Pkg * self, const char * s, char * * out, int * cap) {
     const char * p;
     const char * start;
@@ -446,6 +455,7 @@ int tool_pkg_pkgo_sh_quote_flags(struct tool_pkg_Pkg * self, const char * s, cha
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:262 */
 int tool_pkg_pkgo_git_run(struct tool_pkg_Pkg * self, const char * cmd, const char * outfile) {
     char * full;
     char * qo;
@@ -529,6 +539,7 @@ int tool_pkg_pkgo_git_run(struct tool_pkg_Pkg * self, const char * cmd, const ch
     }
     return system(full);
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:341 */
 int tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg * self, const char * path, char * * buf, int * cap) {
     FILE * f;
     size_t n;
@@ -558,6 +569,7 @@ int tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg * self, const char * path, ch
     (*buf)[n] = 0;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgGit.h.ct:367 */
 int tool_pkg_pkgo_git_pick_tag(struct tool_pkg_Pkg * self, const char * cache, const char * range, char * tag, size_t tcap) {
     char * q1;
     char * cmd;

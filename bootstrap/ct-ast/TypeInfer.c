@@ -9,8 +9,7 @@
 #include "Symbols.h"
 #include "Arena.h"
 #include "TypeCheck.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/type/TypeInfer.h.ct"
 #include <stdio.h>
@@ -210,6 +209,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -279,6 +283,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:101 */
 int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap) {
     const char * t;
     if ((!frontend_type_tc_is_iface_type_text(self, type, (&t)))) {
@@ -289,6 +294,7 @@ int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck * self, const 
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:110 */
 int frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck * self, const char * type, char * tout, int tcap, int * is_ptr) {
     const char * t;
     if ((!frontend_type_tc_iface_ref_type_text(self, type, (&t), is_ptr))) {
@@ -299,6 +305,7 @@ int frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck * self, const
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:120 */
 int frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout) {
     const char * base;
     size_t n;
@@ -319,6 +326,7 @@ int frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck * self, c
     (*tout) = runtime_text_ct_intern_len(base, (int)((n - 6)));
     return ((*tout) ? 1 : 0);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:139 */
 int frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck * self, const char * type, const char * * tout, int * is_ptr) {
     const char * b;
     size_t n;
@@ -345,6 +353,7 @@ int frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck * self, 
     }
     return frontend_type_tc_is_iface_type_text(self, b, tout);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:162 */
 int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck * self, const char * type, const char * * sout, int * is_ptr) {
     const char * base;
     const char * b;
@@ -382,6 +391,7 @@ int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck * self,
     (*sout) = base;
     return 1;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:189 */
 int frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = self->arena->nodes[n].kind;
@@ -451,6 +461,7 @@ int frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, cha
         return (-1);
     }
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:244 */
 int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = self->arena->nodes[n].kind;
@@ -749,6 +760,7 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:378 */
 int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
     char * buf;
     const char * pooled;
@@ -774,6 +786,7 @@ int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck * self, int n
     (*out) = pooled;
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:401 */
 int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck * self, int n, const char * * out) {
     char * buf;
     const char * pooled;
@@ -799,6 +812,7 @@ int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck * self, int 
     (*out) = pooled;
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:423 */
 int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, const char * trait, int addr) {
     const char * t;
     const char * tname;
@@ -1522,6 +1536,7 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
     }
     return bnode;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:796 */
 const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck * self, const char * ibase, const char * fname) {
     const char * base;
     const char * ret;
@@ -1622,12 +1637,14 @@ const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeChec
     }
     return ret;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:862 */
 static int tc_expr_adtctor(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s", self->arena->nodes[n].text) >= cap) {
         return (-1);
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:871 */
 static int tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
     const char * why;
@@ -1642,6 +1659,7 @@ static int tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out,
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:887 */
 static int tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     size_t ln;
     if (frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) {
@@ -1666,6 +1684,7 @@ static int tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * ou
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:910 */
 static int tc_expr_addr(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (frontend_type_tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) {
         return (-1);
@@ -1676,6 +1695,7 @@ static int tc_expr_addr(struct frontend_type_TypeCheck * self, int n, char * out
     strcat(out, " *");
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:920 */
 static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (self->arena->nodes[n].aux == 5) {
         int ti = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
@@ -1777,6 +1797,7 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1017 */
 static int tc_expr_call(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int i;
     i = frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
@@ -1788,6 +1809,7 @@ static int tc_expr_call(struct frontend_type_TypeCheck * self, int n, char * out
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1028 */
 static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * rt = "";
     const char * sname;
@@ -1826,18 +1848,21 @@ static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n,
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1063 */
 static int tc_expr_box(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "struct %s_iface%s", self->arena->nodes[n].text, ((self->arena->nodes[n].aux & 2) ? " *" : "")) >= cap) {
         return (-1);
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1072 */
 static int tc_expr_newobj(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text3) >= cap) {
         return (-1);
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1080 */
 static int tc_expr_num(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * sfx = self->arena->nodes[n].text;
     const char * t = "int";
@@ -1869,6 +1894,7 @@ static int tc_expr_num(struct frontend_type_TypeCheck * self, int n, char * out,
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1097 */
 static int tc_expr_fnum(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     size_t ln = strlen(self->arena->nodes[n].text);
     const char * t = "double";
@@ -1885,6 +1911,7 @@ static int tc_expr_fnum(struct frontend_type_TypeCheck * self, int n, char * out
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1111 */
 static int tc_expr_str(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     const char * t;
     if (self->arena->nodes[n].aux == 1) {
@@ -1903,12 +1930,14 @@ static int tc_expr_str(struct frontend_type_TypeCheck * self, int n, char * out,
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1127 */
 static int tc_expr_cast(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (snprintf(out, (size_t)(cap), "%s", self->arena->nodes[n].text) >= cap) {
         return (-1);
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1137 */
 static int tc_expr_sizeof(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     (void)(self);
     (void)(n);
@@ -1917,6 +1946,7 @@ static int tc_expr_sizeof(struct frontend_type_TypeCheck * self, int n, char * o
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1148 */
 static int tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
     if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
         return 0;
@@ -1926,6 +1956,7 @@ static int tc_template_carrier(struct frontend_type_TypeCheck * self, int n) {
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1156 */
 static int tc_format_value(struct frontend_type_TypeCheck * self, int n) {
     if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
         return 0;
@@ -1935,6 +1966,7 @@ static int tc_format_value(struct frontend_type_TypeCheck * self, int n) {
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1165 */
 static int tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (self->arena->nodes[n].text[0] == 0) {
         return (-1);
@@ -1944,6 +1976,7 @@ static int tc_expr_into(struct frontend_type_TypeCheck * self, int n, char * out
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1175 */
 static int ctype_member(struct frontend_type_TypeCheck * self, int n, char * out, int cap, int is_ptr) {
     const char * rt = "";
     const char * sname;
@@ -1971,6 +2004,7 @@ static int ctype_member(struct frontend_type_TypeCheck * self, int n, char * out
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/type/TypeInfer.h.ct:1198 */
 static int tc_expr_match(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if ((self->arena->nodes[n].sflags & 8) == 0) {
         return (-1);

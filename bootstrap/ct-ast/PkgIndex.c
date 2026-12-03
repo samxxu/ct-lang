@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include "PkgIndex.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/PkgIndex.h.ct"
 #include <stdlib.h>
@@ -184,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -240,6 +244,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:35 */
 int tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, const char * kind, const char * msg) {
     char * p;
     int nc;
@@ -259,6 +264,7 @@ int tool_pkg_index_err_add(char * * errs, int * nerr, int * cerr, int line, cons
     (*nerr) = ((*nerr) + 1);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:56 */
 void tool_pkg_index_json_str(const char * s) {
     const unsigned char * p = (const unsigned char *)(s);
     putchar('"');
@@ -294,6 +300,7 @@ void tool_pkg_index_json_str(const char * s) {
     }
     putchar('"');
 }
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:82 */
 void tool_pkg_index_json_err_list(const char * errs, int nerr) {
     int i;
     for (i = 0; i < nerr; i++) {
@@ -310,6 +317,7 @@ void tool_pkg_index_json_err_list(const char * errs, int nerr) {
         putchar('}');
     }
 }
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:102 */
 int tool_pkg_index_io_fail(const char * prog, const char * path, int json, const char * kind, const char * msg) {
     if (json) {
         printf("{\"index\":");
@@ -325,6 +333,7 @@ int tool_pkg_index_io_fail(const char * prog, const char * path, int json, const
     }
     return 2;
 }
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:120 */
 int tool_pkg_index_name_ok(const char * s) {
     const char * p;
     if ((!s[0])) {
@@ -341,6 +350,7 @@ int tool_pkg_index_name_ok(const char * s) {
     }
     return 1;
 }
+/* selfhost/ct-ast/tool/pkg/PkgIndex.h.ct:136 */
 int tool_pkg_index_version_ok(const char * s) {
     const char * p;
     int parts;

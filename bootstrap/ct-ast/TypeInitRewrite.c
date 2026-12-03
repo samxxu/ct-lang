@@ -9,8 +9,7 @@
 #include "Arena.h"
 #include "TypeCheck.h"
 #include "TypeInfer.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct"
 #include <stdio.h>
@@ -187,6 +186,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -238,6 +242,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:49 */
 int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck * self, const char * type) {
     const char * base;
     int si;
@@ -265,6 +270,7 @@ int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck * self, 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:69 */
 int frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const char * type) {
     const char * base;
     const char * tb;
@@ -308,6 +314,7 @@ int frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const cha
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:97 */
 int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const char * stype, const char * item, char * out, int cap) {
     const char * p;
     const char * rhs;
@@ -459,6 +466,7 @@ int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:196 */
 int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, const char * stype, const char * raw, char * * out, int * ocap) {
     int len;
     int i;
@@ -639,6 +647,7 @@ int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck * self, co
     (*ocap) = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:357 */
 int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, const char * in, char * out, int cap) {
     const char * id;
     const char * last;
@@ -779,6 +788,7 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
     out[w] = 0;
     return 0;
 }
+/* selfhost/ct-ast/frontend/type/TypeInitRewrite.h.ct:480 */
 static int init_text_reserve(char * * buf, int * cap, int need) {
     int ncap;
     char * grown;

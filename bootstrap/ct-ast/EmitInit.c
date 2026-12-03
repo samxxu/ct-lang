@@ -18,8 +18,7 @@
 #include "EmitterTry.h"
 #include "EmitInvariant.h"
 #include "EmitHoist.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitInit.h.ct"
 #include <stdio.h>
@@ -294,6 +293,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -336,6 +340,7 @@ extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
 int backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:372 */
 static int backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     const char * t;
@@ -404,6 +409,7 @@ static int backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *self, 
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:402 */
 static int backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     long k;
@@ -447,6 +453,7 @@ static int backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *self
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:424 */
 static int backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int e;
@@ -474,6 +481,7 @@ static int backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *self
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:449 */
 static int backend_emit_Emitter_backend_emit_EmitInit_emit_map_brace_init(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int it;
@@ -524,6 +532,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:151 */
 int backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const char * t, int len, int si) {
     int starts[64];
     int ends[64];

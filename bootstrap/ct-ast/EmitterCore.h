@@ -9,14 +9,14 @@
 
 #include "Init.h"
 #include "Lexer.h"
+#include "Sh.h"
 #include "MapTable.h"
 #include "Unit.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
 
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 struct ct_buf;
 struct Str;
@@ -188,6 +188,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -370,6 +375,7 @@ struct backend_emit_Emitter {
     int * ncalls;
     int * build_mode;
     int * line_mode;
+    int * emit_layout;
     int * runtime_checks;
     int * freestanding;
     char * alloc_map;
@@ -433,5 +439,6 @@ struct backend_emit_Emitter {
     const struct backend_emit_EmitHoist_vtbl *__backend_emit_emithoist_vptr;
     const struct backend_emit_EmitInit_vtbl *__backend_emit_emitinit_vptr;
 };
+int backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
 
 #endif

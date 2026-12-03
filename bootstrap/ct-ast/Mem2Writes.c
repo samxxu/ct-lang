@@ -5,8 +5,7 @@
 #include "SymbolsTypeText.h"
 #include "Arena.h"
 #include "Diag.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct"
 #include <stdio.h>
@@ -192,6 +191,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -271,6 +275,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:79 */
 static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line) {
     struct frontend_parse_ct_mem2_arg * grown;
     int cap;
@@ -297,6 +302,7 @@ static int mem2_add_arg(int caller, int cparam, int callee, int argpos, int line
     frontend_parse_mem2_nargs++;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:102 */
 static int mem2_add_call(int caller, int callee, int line) {
     struct frontend_parse_ct_mem2_call * grown;
     int cap;
@@ -321,6 +327,7 @@ static int mem2_add_call(int caller, int callee, int line) {
     frontend_parse_mem2_ncalls++;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:124 */
 static int mem2_param_node(struct runtime_arena_Arena * ar, int params, int idx) {
     int p;
     int i;
@@ -332,6 +339,7 @@ static int mem2_param_node(struct runtime_arena_Arena * ar, int params, int idx)
     }
     return ((p > 0) ? p : (-1));
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:139 */
 static int mem2_fn_params(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi) {
     int body;
     if (((fi < 0) || (fi >= sym->nfunc))) {
@@ -346,6 +354,7 @@ static int mem2_fn_params(struct runtime_arena_Arena * ar, struct frontend_sym_S
     }
     return ar->nodes[body].a;
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:150 */
 static int mem2_param_index(struct runtime_arena_Arena * ar, int params, const char * name) {
     int p;
     int i;
@@ -360,6 +369,7 @@ static int mem2_param_index(struct runtime_arena_Arena * ar, int params, const c
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:167 */
 static int mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int lhs) {
     int k;
     int vi;
@@ -376,9 +386,11 @@ static int mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:183 */
 static int mem2_container_method(const char * name) {
     return ((((((strcmp(name, "push") == 0) || (strcmp(name, "set") == 0)) || (strcmp(name, "put") == 0)) || (strcmp(name, "insert") == 0)) || (strcmp(name, "append") == 0)) || (strcmp(name, "add") == 0));
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:190 */
 static int mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int recv) {
     int vi;
     if (((recv < 0) || (recv >= ar->nnode))) {
@@ -393,6 +405,7 @@ static int mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct fr
     }
     return frontend_sym_ct_is_container_type(frontend_sym_sym_scope_var_at(sym, vi)->type);
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:202 */
 static void mem2_mark_direct(struct runtime_arena_Arena * ar, int pnode, int line) {
     if (pnode < 0) {
         return;
@@ -401,6 +414,7 @@ static void mem2_mark_direct(struct runtime_arena_Arena * ar, int pnode, int lin
         ar->nodes[pnode].num = (long)(line);
     }
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:211 */
 int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fi, int params, int nstart, int nend) {
     int n;
     int p;
@@ -495,6 +509,7 @@ int frontend_parse_mem2_scan_function(struct runtime_arena_Arena * ar, struct fr
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Mem2Writes.h.ct:287 */
 int frontend_parse_mem2_finish_unit(struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, int fn_start, int fn_end, int check_mode, int types_level, const char * path) {
     int e;
     int c;

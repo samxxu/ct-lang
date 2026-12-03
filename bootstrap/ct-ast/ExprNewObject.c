@@ -9,8 +9,7 @@
 #include "Symbols.h"
 #include "Arena.h"
 #include "Diag.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct"
 #include <stdio.h>
@@ -192,6 +191,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -233,6 +237,7 @@ const struct frontend_parse_ExprNew_vtbl frontend_parse_Expr_frontend_parse_Expr
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:106 */
 static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, int line, int col, int * out) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * ty = "";
@@ -309,6 +314,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *sel
     return 1;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:165 */
 static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int save_tok;
@@ -390,6 +396,7 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     return res;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:291 */
 static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * tbuf;

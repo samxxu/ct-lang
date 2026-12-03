@@ -16,8 +16,7 @@
 #include "SourceScan.h"
 #include "Pkg.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/driver/Driver.h.ct"
 #include <stdio.h>
@@ -194,6 +193,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -271,12 +275,14 @@ static const char * tool_driver_g_layer_files[] = {
     "Box.h.ct"
 };
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &tool_driver_Driver_tool_driver_DriverOps_vtable };
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:161 */
 static int tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = (struct tool_driver_Driver *)self;
     (void)(_self);
     return frontend_parse_ct_parse_fail(msg);
 }
 
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:181 */
 static int tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, const char * in, char * * out) {
     struct tool_driver_Driver *_self = (struct tool_driver_Driver *)self;
     size_t n;
@@ -291,6 +297,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, c
     return 0;
 }
 
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:410 */
 static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, const char * in) {
     struct tool_driver_Driver *_self = (struct tool_driver_Driver *)self;
     char * cand;
@@ -509,6 +516,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, con
     return head;
 }
 
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1243 */
 static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = (struct tool_driver_Driver *)self;
     const char * in;
@@ -706,7 +714,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, ch
     _self->m->have_map = 0;
     for (i = 1; i < argc; i++) {
         if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0))) {
-            printf("usage: %s <input.ct> [-o <output.c>] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--emit-c] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog);
+            printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n""              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""              [--check-level=off|warn|error]\n""       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n""                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--show-io-headers]\n""       %s get <spec>[@<range>]\n""       %s install\n""       %s verify [--strict]\n""       %s migrate\n""       %s update\n""       %s pkg check <dir>\n", _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog, _self->m->prog);
             return 0;
         }
         if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0))) {
@@ -749,7 +757,24 @@ static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, ch
         }
         if (strcmp(argv[i], "--emit-c") == 0) {
             _self->m->emit_c = 1;
+            _self->m->emit_layout = 2;
             continue;
+        }
+        if (strncmp(argv[i], "--emit-c=", 9) == 0) {
+            const char * v = (argv[i] + 9);
+            if (strcmp(v, "single") == 0) {
+                _self->m->emit_c = 1;
+                _self->m->emit_layout = 2;
+                continue;
+            }
+            if (strcmp(v, "multi") == 0) {
+                fprintf(stderr, "ctc: compile mode writes one .c; ""use 'ct build --emit-c' for multi-file output\n");
+                return 1;
+            }
+            fprintf(stderr, "ctc: --emit-c takes single in compile mode, not '%s'\n", v);
+            fprintf(stderr, "ctc:   ct <input.ct> --emit-c[=single] -o <output.c>\n");
+            fprintf(stderr, "ctc:   ct build --emit-c[=multi|single] ... -o <dir>\n");
+            return 1;
         }
         if (strncmp(argv[i], "--ir=", 5) == 0) {
             const char * v = (argv[i] + 5);
@@ -1203,7 +1228,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, ch
         }
     }
     if (_self->m->line_mode) {
-        fprintf(_self->out, "#line 1 \"%s\"\n", _self->m->path);
+        fprintf(_self->out, "#line 1 \"%s\"\n", tool_sh_ct_stable_path(_self->m->path));
     }
     if ((((((((backend_lir_ct_lir_on() && backend_lir_ct_lir_emit_on()) && (!_self->m->line_mode)) && (!_self->m->have_map)) && (!_self->m->have_model)) && (!_self->m->abi_mode)) && (!_self->p->unit_is_hdr)) && (!_self->p->unit_is_map))) {
         backend_emit_ct_emit_set_body_hook(drv_lir_body);
@@ -1250,9 +1275,11 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:84 */
 static int drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return backend_lir_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1252 */
 void tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
@@ -1262,6 +1289,7 @@ void tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;
 }
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1264 */
 int tool_driver_ct_driver_run(int argc, char * * argv) {
     return tool_driver_g_driver.__tool_driver_driverops_vptr->run(&tool_driver_g_driver, argc, argv);
 }

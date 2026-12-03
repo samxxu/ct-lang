@@ -6,8 +6,7 @@
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprPure.h.ct"
 #include <stdio.h>
@@ -184,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -245,6 +249,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:51 */
 int frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {
     int c = 0;
     while (first > 0) {
@@ -253,6 +258,7 @@ int frontend_parse_arg_count(struct runtime_arena_Arena * a, int first) {
     }
     return c;
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:61 */
 int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
     int p = (lex->tokstart + 1);
     int depth = 0;
@@ -323,9 +329,11 @@ int frontend_parse_slice_range_ahead(struct frontend_lex_Lexer * lex) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:100 */
 int frontend_parse_is_range_index(struct runtime_arena_Arena * a, int n) {
     return (((n >= 0) && (a->nodes[n].kind == N_VAR)) && (strcmp(a->nodes[n].text2, "$") == 0));
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:105 */
 int frontend_parse_closure_capture_index(struct frontend_sym_Closure * c, const char * name) {
     int i;
     for (i = 0; i < c->ncap; i++) {
@@ -335,6 +343,7 @@ int frontend_parse_closure_capture_index(struct frontend_sym_Closure * c, const 
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:114 */
 void frontend_parse_bind_conv_key(const char * in, char * out, int cap) {
     const char * k = frontend_parse_bind_conv_key_text(in);
     if ((!k)) {
@@ -345,6 +354,7 @@ void frontend_parse_bind_conv_key(const char * in, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", k);
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:125 */
 const char * frontend_parse_bind_conv_key_text(const char * in) {
     const char * k = frontend_type_type_key_text(in);
     if ((!k)) {
@@ -361,10 +371,12 @@ const char * frontend_parse_bind_conv_key_text(const char * in) {
     }
     return k;
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:136 */
 int frontend_parse_bind_conv_on(void) {
     const char * v = getenv("CT_BINDING_CONVERSION");
     return (!(v && (strcmp(v, "0") == 0)));
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:142 */
 int frontend_parse_expr_is_builtin_Box_type(const char * type) {
     const char * base;
     int inst;
@@ -396,12 +408,15 @@ int frontend_parse_expr_is_builtin_Box_type(const char * type) {
     sym = frontend_sym_symbols_get();
     return ((((sym != 0) && (ti < sym->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:170 */
 int frontend_parse_bplus_space(int c) {
     return ((((c == ' ') || (c == '\t')) || (c == '\n')) || (c == '\r'));
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:175 */
 int frontend_parse_bplus_id(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
+/* selfhost/ct-ast/frontend/parse/ExprPure.h.ct:181 */
 const char * frontend_parse_bplus_lit_type_text(const char * s, int n, int * is_zero) {
     int i;
     int j;

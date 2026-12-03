@@ -4,8 +4,7 @@
 #include "TypeCheck.h"
 #include "Arena.h"
 #include "Intern.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterMapText.h.ct"
 #include <stdio.h>
@@ -189,6 +188,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -245,6 +249,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:47 */
 void backend_emit_map_path_base(const char * p, char * out, int cap) {
     const char * b = p;
     const char * q;
@@ -255,6 +260,7 @@ void backend_emit_map_path_base(const char * p, char * out, int cap) {
     }
     snprintf(out, (size_t)(cap), "%s", b);
 }
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:56 */
 const char * backend_emit_map_bind_key_text(const char * in) {
     const char * k = frontend_type_type_key_text(in);
     if ((!k)) {
@@ -271,6 +277,7 @@ const char * backend_emit_map_bind_key_text(const char * in) {
     }
     return k;
 }
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:67 */
 const char * backend_emit_map_clean_type_text(const char * in) {
     size_t n = 0;
     if ((!in)) {
@@ -284,6 +291,7 @@ const char * backend_emit_map_clean_type_text(const char * in) {
     }
     return runtime_text_ct_intern_len(in, (int)(n));
 }
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:77 */
 const char * backend_emit_map_recipe_callee_text(const char * call) {
     const char * b;
     size_t n = 0;
@@ -297,9 +305,11 @@ const char * backend_emit_map_recipe_callee_text(const char * call) {
     }
     return runtime_text_ct_intern_len(b, (int)(n));
 }
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:92 */
 int backend_emit_map_is_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
+/* selfhost/ct-ast/backend/emit/EmitterMapText.h.ct:98 */
 int backend_emit_map_repeatable(struct runtime_arena_Arena * a, int n) {
     int k;
     if (n < 0) {

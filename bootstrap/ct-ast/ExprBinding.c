@@ -23,8 +23,7 @@
 #include "ExprRecvMut.h"
 #include "ExprTry.h"
 #include "ExprTypes.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprBinding.h.ct"
 #include <stdio.h>
@@ -268,6 +267,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -321,6 +325,7 @@ int frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, con
 int frontend_parse_bind_conv_any(struct frontend_parse_Expr *, const char *, const char *);
 int frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, int, int);
 int frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, int, int);
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:440 */
 static int frontend_parse_Expr_frontend_parse_ExprBinding_binding_convert(void *self, int expr, const char * target, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     return frontend_parse_bind_conv_site(_self, expr, target, line, col);
@@ -340,6 +345,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:124 */
 int frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr * self, const char * t) {
     const char * p = t;
     while ((((*p) == ' ') || ((*p) == '\t'))) {
@@ -353,6 +359,7 @@ int frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr * self, cons
     }
     return (frontend_sym_sym_adt_find_struct(self->sym, t) >= 0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:141 */
 const char * frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr * self, const char * stype, int * is_ptr) {
     const char * b = (stype ? stype : "");
     const char * base;
@@ -383,6 +390,7 @@ const char * frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr * se
     }
     return base;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:167 */
 int frontend_parse_bind_conv_ibase(struct frontend_parse_Expr * self, const char * stype, char * out, int cap, int * is_ptr) {
     const char * t = frontend_parse_bind_conv_ibase_text(self, stype, is_ptr);
     if ((!t)) {
@@ -393,6 +401,7 @@ int frontend_parse_bind_conv_ibase(struct frontend_parse_Expr * self, const char
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:175 */
 int frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr * self, const char * stype, const char * method, const char * * ret, int * is_ptr) {
     const char * ibase;
     int m;
@@ -434,6 +443,7 @@ int frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr * self, co
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:200 */
 int frontend_parse_bind_conv_inherent(struct frontend_parse_Expr * self, const char * stype, const char * method, char * ret, int cap, int * is_ptr) {
     const char * t;
     int m = frontend_parse_bind_conv_inherent_text(self, stype, method, (&t), is_ptr);
@@ -446,6 +456,7 @@ int frontend_parse_bind_conv_inherent(struct frontend_parse_Expr * self, const c
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:210 */
 int frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr * self, const char * stype, const char * method, const char * * ret) {
     const char * sk;
     const char * hk;
@@ -500,6 +511,7 @@ int frontend_parse_bind_conv_maps_text(struct frontend_parse_Expr * self, const 
     }
     return seen;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:243 */
 int frontend_parse_bind_conv_maps(struct frontend_parse_Expr * self, const char * stype, const char * method, char * ret, int cap) {
     const char * t;
     int seen = frontend_parse_bind_conv_maps_text(self, stype, method, (&t));
@@ -512,6 +524,7 @@ int frontend_parse_bind_conv_maps(struct frontend_parse_Expr * self, const char 
     }
     return seen;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:253 */
 int frontend_parse_bind_conv_binding(struct frontend_parse_Expr * self, const char * stype, const char * target) {
     const char * sk;
     const char * tk;
@@ -546,6 +559,7 @@ int frontend_parse_bind_conv_binding(struct frontend_parse_Expr * self, const ch
     }
     return seen;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:277 */
 int frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr * self, int recv, const char * stype, const char * target, int line, int col) {
     int n = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MCALL);
     if (n < 0) {
@@ -567,6 +581,7 @@ int frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr * self, int
     self->arena->nodes[n].num = col;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:296 */
 int frontend_parse_bind_conv_any(struct frontend_parse_Expr * self, const char * stype, const char * method) {
     const char * ret;
     int ptr = 0;
@@ -578,6 +593,7 @@ int frontend_parse_bind_conv_any(struct frontend_parse_Expr * self, const char *
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:306 */
 int frontend_parse_bind_conv_call(struct frontend_parse_Expr * self, int recv, const char * stype, const char * method, const char * target, int line, int col) {
     int n;
     int ptr = 0;
@@ -643,6 +659,7 @@ int frontend_parse_bind_conv_call(struct frontend_parse_Expr * self, int recv, c
     self->arena->nodes[n].num = col;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:355 */
 int frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr, const char * target, int line, int col) {
     const char * st;
     const char * sk;

@@ -9,8 +9,7 @@
 #include "Expr.h"
 #include "Diag.h"
 #include "Intern.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct"
 #include <limits.h>
@@ -186,6 +185,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -247,6 +251,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:55 */
 static int range_word_is(const char * w, int n, const char * kw) {
     int i;
     for (i = 0; i < n; i++) {
@@ -256,6 +261,7 @@ static int range_word_is(const char * w, int n, const char * kw) {
     }
     return (kw[n] == 0);
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:64 */
 int frontend_parse_loop_count_class(const char * t) {
     int n;
     int words;
@@ -297,6 +303,7 @@ int frontend_parse_loop_count_class(const char * t) {
     }
     return (words ? 1 : (-1));
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:97 */
 int frontend_parse_map_brace_target_text(const char * type, const char * * entry, const char * * iname, const char * * ktype, const char * * vtype) {
     const char * base;
     int ii;
@@ -345,6 +352,7 @@ int frontend_parse_map_brace_target_text(const char * type, const char * * entry
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:124 */
 int frontend_parse_map_brace_target(const char * type, char * entry, int ecap, char * iname, int icap, char * ktype, int kcap, char * vtype, int vcap) {
     const char * base;
     int ii;
@@ -373,6 +381,7 @@ int frontend_parse_map_brace_target(const char * type, char * entry, int ecap, c
     snprintf(vtype, (size_t)(vcap), "%s", ins[ii].ctype[1]);
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:145 */
 int frontend_parse_range_digit(int c, int base) {
     if (((c >= '0') && (c <= '9'))) {
         return (((c - '0') < base) ? (c - '0') : (-1));
@@ -387,6 +396,7 @@ int frontend_parse_range_digit(int c, int base) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:157 */
 int frontend_parse_range_dim_value(const char * dims, long * out) {
     long v = 0;
     int i = 1;
@@ -408,9 +418,11 @@ int frontend_parse_range_dim_value(const char * dims, long * out) {
     (*out) = v;
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:175 */
 void frontend_parse_range_element_spelling(const char * type, char * out, int cap) {
     snprintf(out, (size_t)(cap), "%s", frontend_parse_range_element_spelling_text(type));
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:182 */
 const char * frontend_parse_range_element_spelling_text(const char * type) {
     const char * p = type;
     for (; ; ) {
@@ -443,6 +455,7 @@ const char * frontend_parse_range_element_spelling_text(const char * type) {
     }
     return runtime_text_ct_intern(p);
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:202 */
 int frontend_parse_range_vec_target_text(const char * type, const char * * elem, const char * * iname) {
     const char * base;
     int ii;
@@ -476,6 +489,7 @@ int frontend_parse_range_vec_target_text(const char * type, const char * * elem,
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:222 */
 int frontend_parse_range_vec_target(const char * type, char * elem, int ecap, char * iname, int icap) {
     const char * e;
     const char * n;
@@ -490,6 +504,7 @@ int frontend_parse_range_vec_target(const char * type, char * elem, int ecap, ch
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeText.h.ct:236 */
 int frontend_parse_vbrace_type_same(const char * a, const char * b) {
     for (; ; ) {
         while ((((*a) == ' ') || ((*a) == '\t'))) {

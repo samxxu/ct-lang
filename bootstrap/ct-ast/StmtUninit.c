@@ -20,8 +20,7 @@
 #include "StmtLoop.h"
 #include "StmtSwitch.h"
 #include "StmtControl.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtUninit.h.ct"
 #include <limits.h>
@@ -267,6 +266,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -308,6 +312,7 @@ const struct frontend_parse_StmtUninit_vtbl frontend_parse_Stmt_frontend_parse_S
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:138 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
@@ -325,6 +330,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, in
     return (-1);
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:152 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, const char * name) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -343,6 +349,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, co
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:164 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     _self->nu = 0;
@@ -352,6 +359,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:185 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int which, const char * s) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * * names;
@@ -395,6 +403,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int w
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:202 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     if (n < 0) {
@@ -413,6 +422,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *sel
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:251 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
@@ -470,6 +480,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int 
     return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:273 */
 static int frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check(void *self, int body, int line) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;

@@ -2,8 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "StmtScope.h"
 #include "Symbols.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtScope.h.ct"
 #include <stdio.h>
@@ -178,6 +177,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -230,6 +234,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtScope.h.ct:27 */
 int frontend_parse_var_scope(struct frontend_sym_Symbols * sym, int vi) {
     int s;
     for (s = (sym->nscope - 1); s >= 0; s--) {
@@ -239,6 +244,7 @@ int frontend_parse_var_scope(struct frontend_sym_Symbols * sym, int vi) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/StmtScope.h.ct:36 */
 int frontend_parse_outlives(struct frontend_sym_Symbols * sym, int target, int source) {
     if (((target < 0) || (source < 0))) {
         return 0;

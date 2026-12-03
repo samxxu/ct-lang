@@ -22,8 +22,7 @@
 #include "StmtSwitch.h"
 #include "StmtControl.h"
 #include "StmtUninit.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/Stmt.h.ct"
 #include <limits.h>
@@ -273,6 +272,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -340,6 +344,7 @@ static int stmt_owning_struct(struct frontend_parse_Stmt *, const char *);
 void frontend_parse_ct_stmt_bind(void *, void *, void *, void *, void *, void *);
 struct frontend_parse_Stmt * frontend_parse_stmt_get(void);
 static struct frontend_parse_Stmt frontend_parse_g_stmt = { .__frontend_parse_stmtops_vptr = &frontend_parse_Stmt_frontend_parse_StmtOps_vtable, .__frontend_parse_stmtdeferops_vptr = &frontend_parse_Stmt_frontend_parse_StmtDeferOps_vtable, .__frontend_parse_stmtmatch_vptr = &frontend_parse_Stmt_frontend_parse_StmtMatch_vtable, .__frontend_parse_stmtloop_vptr = &frontend_parse_Stmt_frontend_parse_StmtLoop_vtable, .__frontend_parse_stmtswitch_vptr = &frontend_parse_Stmt_frontend_parse_StmtSwitch_vtable, .__frontend_parse_stmtcontrol_vptr = &frontend_parse_Stmt_frontend_parse_StmtControl_vtable, .__frontend_parse_stmtuninit_vptr = &frontend_parse_Stmt_frontend_parse_StmtUninit_vtable };
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1437 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * rn;
@@ -506,6 +511,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) 
     return look;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1635 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int blk;
@@ -692,6 +698,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self) {
     return blk;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1765 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -808,6 +815,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_stmt(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1790 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_static_assert(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -847,6 +855,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_static_assert(void *sel
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1827 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -894,6 +903,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_errdefer(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1863 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_defer(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -937,6 +947,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_defer(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2113 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1185,6 +1196,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2163 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1249,6 +1261,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2201 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1297,6 +1310,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_break(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2236 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1342,6 +1356,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_continue(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2265 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_if(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1383,6 +1398,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_if(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2288 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_while(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1420,6 +1436,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_while(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2396 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_for(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1537,6 +1554,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_for(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2419 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_switch(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1572,6 +1590,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_switch(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2446 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_do(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1615,6 +1634,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_do(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2462 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_borrow(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1637,6 +1657,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_borrow(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2479 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_own(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1661,6 +1682,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_own(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2495 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_attribute(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int a;
@@ -1683,6 +1705,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_attribute(void *self) {
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2562 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int r;
@@ -1756,6 +1779,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_alignas(void *self) {
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2579 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_static(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1781,6 +1805,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_static(void *self) {
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:2724 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int b;
@@ -1835,6 +1860,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self) {
     return b;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3288 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int n;
@@ -2353,6 +2379,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
     return head;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3339 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_string_raw_write_check(void *self, int e) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int b;
@@ -2420,6 +2447,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_string_raw_write_check(voi
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3750 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int e;
@@ -2835,6 +2863,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
     return n;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3756 */
 static int frontend_parse_Stmt_frontend_parse_StmtOps_closure_global_init(void *self, int e, const char * name, int line, int col) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     if (((e < 0) || (_self->arena->nodes[e].kind != N_CLOSURE))) {
@@ -2881,6 +2910,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:155 */
 static const char * agg_span_end(const char * p) {
     int depth;
     int quote;
@@ -2932,6 +2962,7 @@ static const char * agg_span_end(const char * p) {
     }
     return p;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:192 */
 static int agg_lookahead_has_method(struct frontend_parse_Stmt * self) {
     const char * p;
     const char * end;
@@ -2942,6 +2973,7 @@ static int agg_lookahead_has_method(struct frontend_parse_Stmt * self) {
     end = agg_span_end(p);
     return self->sup->__frontend_parse_supportops_vptr->raw_method_call_n(self->sup, p, (int)((end - p)));
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:206 */
 static int agg_struct_index(struct frontend_parse_Stmt * self, const char * typebuf) {
     const char * bt;
     const char * base;
@@ -3007,6 +3039,7 @@ static int agg_struct_index(struct frontend_parse_Stmt * self, const char * type
     }
     return si;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:257 */
 static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int si) {
     int count;
     int first;
@@ -3148,6 +3181,7 @@ static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int s
     self->arena->nodes[e].attr = bc;
     return e;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:411 */
 static int retire_before_return(struct frontend_parse_Stmt * self, int ret, int permanent) {
     int blk;
     int tail;
@@ -3179,6 +3213,7 @@ static int retire_before_return(struct frontend_parse_Stmt * self, int ret, int 
     }
     return ret;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:439 */
 static int retire_before_jump(struct frontend_parse_Stmt * self, int jump, int base) {
     int blk;
     int tail;
@@ -3198,6 +3233,7 @@ static int retire_before_jump(struct frontend_parse_Stmt * self, int jump, int b
     }
     return jump;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:461 */
 static int return_reads_autodrop(struct frontend_parse_Stmt * self, int e) {
     int i;
     for (i = 0; i < self->sym->nvar; i++) {
@@ -3214,11 +3250,13 @@ static int return_reads_autodrop(struct frontend_parse_Stmt * self, int e) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:491 */
 static int closure_error(struct frontend_parse_Stmt * self, int line, int col, const char * msg) {
     tool_diag_ct_sem_error(line, col, msg, self->mem->path);
     tool_diag_ct_sem_note(line, col, CT_CLOSURE_HINT, self->mem->path);
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:501 */
 static int closure_var_index(struct frontend_parse_Stmt * self, int e) {
     int vi;
     if (((e < 0) || (self->arena->nodes[e].kind != N_VAR))) {
@@ -3230,6 +3268,7 @@ static int closure_var_index(struct frontend_parse_Stmt * self, int e) {
     }
     return vi;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:514 */
 static int closure_is_returned(struct frontend_parse_Stmt * self, int e) {
     if (e < 0) {
         return 0;
@@ -3239,6 +3278,7 @@ static int closure_is_returned(struct frontend_parse_Stmt * self, int e) {
     }
     return (closure_var_index(self, e) >= 0);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:526 */
 static int check_closure_assign(struct frontend_parse_Stmt * self, int n, int col) {
     int lhs;
     int rhs;
@@ -3280,6 +3320,7 @@ static int check_closure_assign(struct frontend_parse_Stmt * self, int n, int co
     }
     return closure_error(self, self->arena->nodes[n].line, col, "this closure is a binding, not a value (inline it or use a struct + trait)");
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:565 */
 static int check_closure_decl_init(struct frontend_parse_Stmt * self, int n, const char * name, int col) {
     int rhs;
     int bv;
@@ -3298,6 +3339,7 @@ static int check_closure_decl_init(struct frontend_parse_Stmt * self, int n, con
     }
     return closure_error(self, self->arena->nodes[n].line, col, "this closure is a binding, not a value (inline it or use a struct + trait)");
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:585 */
 static int check_borrow_delete(struct frontend_parse_Stmt * self, int e) {
     int vi;
     if (((e < 0) || (self->arena->nodes[e].kind != N_VAR))) {
@@ -3309,6 +3351,7 @@ static int check_borrow_delete(struct frontend_parse_Stmt * self, int e) {
     }
     return tool_diag_ct_sem_error(self->arena->nodes[e].line, 1, "a borrowed pointer cannot be deleted", self->mem->path);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:602 */
 static int check_borrow_store(struct frontend_parse_Stmt * self, int n) {
     int lhs;
     int rhs;
@@ -3351,6 +3394,7 @@ static int check_borrow_store(struct frontend_parse_Stmt * self, int n) {
     }
     return tool_diag_ct_sem_error(self->arena->nodes[n].line, 1, tool_sh_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", frontend_sym_sym_scope_var_at(self->sym, lv)->name), self->mem->path);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:642 */
 static int borrow_decl_ahead(struct frontend_parse_Stmt * self) {
     const char * save_text_ptr;
     int save_text_len;
@@ -3390,6 +3434,7 @@ static int borrow_decl_ahead(struct frontend_parse_Stmt * self) {
     self->lex->tokstr.len = save_text_len;
     return look;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:679 */
 static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int col) {
     const char * base;
     const char * et = "";
@@ -3476,6 +3521,7 @@ static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int c
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:769 */
 static int borrow_escape(struct frontend_parse_Stmt * self, int ret, int line) {
     int i;
     if (ret < 0) {
@@ -3497,6 +3543,7 @@ static int borrow_escape(struct frontend_parse_Stmt * self, int ret, int line) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:797 */
 static int str_escape_op(struct frontend_parse_Stmt * self, int op, int e, const char * name, int vk, int line, int col, int stmt_line, int depth) {
     struct runtime_arena_Arena * ar = self->arena;
     int k;
@@ -3585,6 +3632,7 @@ static int str_escape_op(struct frontend_parse_Stmt * self, int op, int e, const
     }
     return self->sup->__frontend_parse_supportops_vptr->str_escape_class_at(self->sup, e, depth);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:921 */
 static int parse_vec_brace_init(struct frontend_parse_Stmt * self, const char * elem, const char * iname) {
     int e;
     int head;
@@ -3669,6 +3717,7 @@ static int parse_vec_brace_init(struct frontend_parse_Stmt * self, const char * 
     }
     return e;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1003 */
 static int map_decode_str_text(struct frontend_parse_Stmt * self, int n, const char * * out) {
     const char * s;
     char * buf = 0;
@@ -3806,6 +3855,7 @@ static int map_decode_str_text(struct frontend_parse_Stmt * self, int n, const c
         tool_sh_ct_text_free((&buf), (&cap));
         return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1080 */
 static int map_dup_key(struct frontend_parse_Stmt * self, int * keys, int count, int n, const char * * disp, int * first) {
     long nv = 0;
     long pv;
@@ -3870,6 +3920,7 @@ static int map_dup_key(struct frontend_parse_Stmt * self, int * keys, int count,
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1137 */
 static int parse_map_brace_init(struct frontend_parse_Stmt * self, const char * entry, const char * iname, const char * ktype, const char * vtype) {
     int e;
     int head;
@@ -3989,6 +4040,7 @@ static int parse_map_brace_init(struct frontend_parse_Stmt * self, const char * 
     }
     return e;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:1244 */
 static int stmt_owning_struct(struct frontend_parse_Stmt * self, const char * typebuf) {
     const char * b;
     int si;
@@ -4017,6 +4069,7 @@ static int stmt_owning_struct(struct frontend_parse_Stmt * self, const char * ty
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3765 */
 void frontend_parse_ct_stmt_bind(void * arena, void * lex, void * sym, void * mem, void * sup, void * ex) {
     frontend_parse_g_stmt.arena = (struct runtime_arena_Arena *)(arena);
     frontend_parse_g_stmt.lex = (struct frontend_lex_Lexer *)(lex);
@@ -4025,6 +4078,7 @@ void frontend_parse_ct_stmt_bind(void * arena, void * lex, void * sym, void * me
     frontend_parse_g_stmt.sup = (struct frontend_parse_ParseSupport *)(sup);
     frontend_parse_g_stmt.ex = (struct frontend_parse_Expr *)(ex);
 }
+/* selfhost/ct-ast/frontend/parse/Stmt.h.ct:3776 */
 struct frontend_parse_Stmt * frontend_parse_stmt_get(void) {
     return (&frontend_parse_g_stmt);
 }

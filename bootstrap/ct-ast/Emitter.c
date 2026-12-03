@@ -28,8 +28,7 @@
 #include "EmitShell.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/Emitter.h.ct"
 #include <stdio.h>
@@ -321,6 +320,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -365,6 +369,7 @@ extern void U16String_Drop_drop(void *self);
 void backend_emit_ct_emit_bind(void *, void *, void *, void *, const char *, char * *, const char *);
 void backend_emit_ct_emit_bind_tables(void *, int *, void *, int *, void *, int *, int *, int *, int *, int *, int *, int *, int *);
 void backend_emit_ct_emit_bind_units(void *);
+void backend_emit_ct_emit_bind_layout(int *);
 void backend_emit_ct_emit_bind_flags(int *, char *, int *);
 void backend_emit_ct_emit_bind_plan(struct backend_lir_LModulePlan *);
 void backend_emit_ct_emit_bind_io_mask(int);
@@ -388,6 +393,7 @@ int backend_emit_ct_emit_error_col(void);
 void backend_emit_ct_emit_set_no_write(int);
 int backend_emit_ct_emit_no_write(void);
 static struct backend_emit_Emitter backend_emit_g_emit = { .__backend_emit_emitops_vptr = &backend_emit_Emitter_backend_emit_EmitOps_vtable, .__backend_emit_emitshell_vptr = &backend_emit_Emitter_backend_emit_EmitShell_vtable, .__backend_emit_emitheader_vptr = &backend_emit_Emitter_backend_emit_EmitHeader_vtable, .__backend_emit_emitdecl_vptr = &backend_emit_Emitter_backend_emit_EmitDecl_vtable, .__backend_emit_emitexpr_vptr = &backend_emit_Emitter_backend_emit_EmitExpr_vtable, .__backend_emit_emittertryops_vptr = &backend_emit_Emitter_backend_emit_EmitterTryOps_vtable, .__backend_emit_emitinvariant_vptr = &backend_emit_Emitter_backend_emit_EmitInvariant_vtable, .__backend_emit_emithoist_vptr = &backend_emit_Emitter_backend_emit_EmitHoist_vtable, .__backend_emit_emitinit_vptr = &backend_emit_Emitter_backend_emit_EmitInit_vtable };
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1283 */
 static int backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self, int prog) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     if (_self->no_write) {
@@ -560,6 +566,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self, in
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1344 */
 static int backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     if (_self->no_write) {
@@ -588,6 +595,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u
     return rc;
 }
 
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1360 */
 static int backend_emit_Emitter_backend_emit_EmitOps_fail(void *self, const char * msg) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     (void)(_self);
@@ -600,6 +608,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_fail(void *self, const char
     return (-1);
 }
 
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1370 */
 static int backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, int n, const char * msg) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     (void)(_self);
@@ -609,6 +618,7 @@ static int backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, int n
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
 
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1379 */
 static int backend_emit_Emitter_backend_emit_EmitOps_fail_from_col(void *self, int n, int col, const char * msg) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     (void)(_self);
@@ -637,6 +647,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1391 */
 void backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, const char * version, char * * outdir, const char * prog) {
     backend_emit_g_emit.arena = (struct runtime_arena_Arena *)(arena);
     backend_emit_g_emit.sym = (struct frontend_sym_Symbols *)(sym);
@@ -652,8 +663,10 @@ void backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, 
     backend_emit_g_emit.gtname = "";
     backend_emit_g_emit.ginst = "";
     backend_emit_g_emit.cbody = 0;
+    backend_emit_g_emit.emit_layout = 0;
     backend_emit_sb_clear((&backend_emit_g_emit));
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1417 */
 void backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
     backend_emit_g_emit.units = (struct frontend_module_Unit *)(units);
     backend_emit_g_emit.nunits = nunits;
@@ -670,31 +683,43 @@ void backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, i
     backend_emit_g_emit.abi_exports = abi_exports;
     backend_emit_g_emit.abi_n = abi_n;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1441 */
 void backend_emit_ct_emit_bind_units(void * units) {
     backend_emit_g_emit.units = (struct frontend_module_Unit *)(units);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1450 */
 void backend_emit_ct_emit_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {
     backend_emit_g_emit.freestanding = freestanding;
     backend_emit_g_emit.alloc_map = alloc_map;
     backend_emit_g_slice_used = slice_used;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1458 */
+void backend_emit_ct_emit_bind_layout(int * emit_layout) {
+    backend_emit_g_emit.emit_layout = emit_layout;
+}
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1463 */
 void backend_emit_ct_emit_bind_plan(struct backend_lir_LModulePlan * plan) {
     backend_emit_g_plan = plan;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1474 */
 void backend_emit_ct_emit_bind_parse(int * nparams, void * pend_fields, int * npend) {
     backend_emit_g_emit.nparams = nparams;
     backend_emit_g_emit.pend_fields = (struct frontend_sym_Field *)(pend_fields);
     backend_emit_g_emit.npend = npend;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1482 */
 int backend_emit_ct_emit_ntmp(void) {
     return backend_emit_g_emit.ntmp;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1488 */
 void backend_emit_ct_emit_set_out(void * out) {
     backend_emit_g_emit.out = (FILE *)(out);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1499 */
 void backend_emit_ct_emit_set_body_hook(int (*fn)(const char *, void *, int, int, int *, int)) {
     backend_emit_g_body_hook = fn;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1506 */
 int backend_emit_ct_emit_body_hook(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
 {
         int (*body_hook)(const char *, void *, int, int, int *, int) = backend_emit_g_body_hook;
@@ -704,53 +729,68 @@ int backend_emit_ct_emit_body_hook(const char * name, void * out, int ind, int n
         return (*body_hook)(name, out, ind, ntmp, new_ntmp, stmts);
     }
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1519 */
 void backend_emit_ct_emit_clear_builtins(void) {
     backend_emit_g_emit.nbuiltin = 0;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1525 */
 void backend_emit_ct_emit_add_builtin(int u) {
     if (backend_emit_g_emit.nbuiltin < 9) {
         backend_emit_g_emit.builtins[backend_emit_g_emit.nbuiltin] = u;
         backend_emit_g_emit.nbuiltin += 1;
     }
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1539 */
 void backend_emit_ct_emit_set_path(const char * path) {
     backend_emit_g_emit.path = path;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1545 */
 int backend_emit_ct_emit_program(int prog) {
     backend_emit_sync_alloc((&backend_emit_g_emit));
     return backend_emit_g_emit.__backend_emit_emitops_vptr->emit_program(&backend_emit_g_emit, prog);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1552 */
 int backend_emit_ct_emit_unit(int u) {
     backend_emit_sync_alloc((&backend_emit_g_emit));
     return backend_emit_g_emit.__backend_emit_emitops_vptr->emit_unit(&backend_emit_g_emit, u);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1559 */
 int backend_emit_ct_emit_unit_header(int u) {
     return backend_emit_g_emit.__backend_emit_emitshell_vptr->write_unit_header(&backend_emit_g_emit, u);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1565 */
 int backend_emit_ct_emit_header(const char * outc) {
     return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_header(&backend_emit_g_emit, outc);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1571 */
 int backend_emit_ct_emit_map(const char * dest, int prog, int u) {
     return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_map(&backend_emit_g_emit, dest, prog, u);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1577 */
 int backend_emit_ct_emit_model(const char * dest, int prog) {
     return backend_emit_g_emit.__backend_emit_emitheader_vptr->write_model(&backend_emit_g_emit, dest, prog);
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1583 */
 const char * backend_emit_ct_emit_last_error(void) {
     return backend_emit_g_emit.errmsg;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1590 */
 int backend_emit_ct_emit_error_line(void) {
     return backend_emit_g_emit.failline;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1597 */
 int backend_emit_ct_emit_error_col(void) {
     return backend_emit_g_emit.failcol;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1602 */
 void backend_emit_ct_emit_bind_io_mask(int mask) {
     backend_emit_g_emit.io_mask = mask;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1608 */
 void backend_emit_ct_emit_set_no_write(int on) {
     backend_emit_g_emit.no_write = on;
 }
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1614 */
 int backend_emit_ct_emit_no_write(void) {
     return backend_emit_g_emit.no_write;
 }

@@ -3,8 +3,7 @@
 #include <stddef.h>
 #include "Arena.h"
 #include "Intern.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/runtime/arena/Arena.h.ct"
 #include <stdlib.h>
@@ -181,6 +180,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -224,6 +228,7 @@ extern void U16String_Drop_drop(void *self);
 
 struct runtime_arena_Arena * runtime_arena_arena_get(void);
 static struct runtime_arena_Arena runtime_arena_g_arena = { .__runtime_arena_arenaops_vptr = &runtime_arena_Arena_runtime_arena_ArenaOps_vtable };
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:262 */
 static int runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     int cap;
@@ -257,6 +262,7 @@ static int runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) {
     return 0;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:275 */
 static int runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     if (_self->strpool) {
@@ -266,6 +272,7 @@ static int runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self) {
     return (_self->strpool ? 0 : (-1));
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:307 */
 static int runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int kind, int line) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     int n;
@@ -300,11 +307,13 @@ static int runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int kind
     return n;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:312 */
 static int runtime_arena_Arena_runtime_arena_ArenaOps_str_begin(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     return _self->nstrpool;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:321 */
 static int runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int c) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     if ((_self->nstrpool + 2) >= 262144) {
@@ -318,6 +327,7 @@ static int runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int c)
     return 0;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:328 */
 static void runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     if (_self->__runtime_arena_arenaops_vptr->grow_strpool(_self) != 0) {
@@ -327,6 +337,7 @@ static void runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
     _self->nstrpool++;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:337 */
 static const char * runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *self, int off) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     if ((!_self->strpool)) {
@@ -335,6 +346,7 @@ static const char * runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *self
     return (_self->strpool + off);
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:343 */
 static void runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
     struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
     _self->nnode = 0;
@@ -363,6 +375,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/runtime/arena/Arena.h.ct:350 */
 struct runtime_arena_Arena * runtime_arena_arena_get(void) {
     return (&runtime_arena_g_arena);
 }

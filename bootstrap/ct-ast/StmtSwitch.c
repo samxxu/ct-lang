@@ -18,8 +18,7 @@
 #include "TypeCheck.h"
 #include "StmtMatch.h"
 #include "StmtLoop.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct"
 #include <limits.h>
@@ -267,6 +266,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -311,6 +315,7 @@ extern void U16String_Drop_drop(void *self);
 int frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
 int frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
 int frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:310 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int blk;
@@ -415,6 +420,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(void 
     return blk;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:353 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -470,6 +476,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *self)
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:377 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int e;
@@ -498,6 +505,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(void *
     return e;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:409 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_label_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int sp;
@@ -543,6 +551,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_label_ahead(void *self)
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:419 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_label_find(void *self, const char * name) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -555,6 +564,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_label_find(void *self, 
     return (-1);
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:474 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -624,6 +634,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(void 
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:511 */
 static int frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -693,6 +704,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:120 */
 int frontend_parse_map_fold_num(struct frontend_parse_Stmt * self, int n, long * out) {
     struct runtime_arena_Node * nd;
     long a;
@@ -792,6 +804,7 @@ int frontend_parse_map_fold_num(struct frontend_parse_Stmt * self, int n, long *
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:169 */
 int frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt * self, int need) {
     int cap;
     struct frontend_parse_LabelRow * grown;
@@ -817,6 +830,7 @@ int frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt * self, int 
     self->labelcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:187 */
 int frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt * self, int need) {
     int cap;
     struct frontend_parse_LabelRow * grown;

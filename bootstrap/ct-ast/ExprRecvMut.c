@@ -18,8 +18,7 @@
 #include "ExprSubscript.h"
 #include "ExprOptional.h"
 #include "ExprTraitInst.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct"
 #include <stdio.h>
@@ -264,6 +263,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -305,6 +309,7 @@ const struct frontend_parse_ExprRecvMut_vtbl frontend_parse_Expr_frontend_parse_
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:147 */
 static int frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     char msg[MAX_TEXT * 2];

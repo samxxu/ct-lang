@@ -30,8 +30,7 @@
 #include "ExprInstantiate.h"
 #include "ExprTypeParse.h"
 #include "ExprStaticType.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/Expr.h.ct"
 #include <stdio.h>
@@ -288,6 +287,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -423,6 +427,7 @@ struct frontend_parse_Expr * frontend_parse_expr_get(void);
 static const char * frontend_parse_g_vararg_warned[64];
 static int frontend_parse_g_nvararg_warned;
 static struct frontend_parse_Expr frontend_parse_g_expr = { .__frontend_parse_exprops_vptr = &frontend_parse_Expr_frontend_parse_ExprOps_vtable, .__frontend_parse_exprbinding_vptr = &frontend_parse_Expr_frontend_parse_ExprBinding_vtable, .__frontend_parse_exprtypes_vptr = &frontend_parse_Expr_frontend_parse_ExprTypes_vtable, .__frontend_parse_exprtraitinst_vptr = &frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable, .__frontend_parse_exprsubscript_vptr = &frontend_parse_Expr_frontend_parse_ExprSubscript_vtable, .__frontend_parse_exproptional_vptr = &frontend_parse_Expr_frontend_parse_ExprOptional_vtable, .__frontend_parse_exprtry_vptr = &frontend_parse_Expr_frontend_parse_ExprTry_vtable, .__frontend_parse_exprnew_vptr = &frontend_parse_Expr_frontend_parse_ExprNew_vtable, .__frontend_parse_expradt_vptr = &frontend_parse_Expr_frontend_parse_ExprAdt_vtable, .__frontend_parse_exprrecvmut_vptr = &frontend_parse_Expr_frontend_parse_ExprRecvMut_vtable, .__frontend_parse_exprcallcheck_vptr = &frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable, .__frontend_parse_exprclosure_vptr = &frontend_parse_Expr_frontend_parse_ExprClosure_vtable, .__frontend_parse_exprinstantiate_vptr = &frontend_parse_Expr_frontend_parse_ExprInstantiate_vtable, .__frontend_parse_exprtypeparse_vptr = &frontend_parse_Expr_frontend_parse_ExprTypeParse_vtable, .__frontend_parse_exprstatictype_vptr = &frontend_parse_Expr_frontend_parse_ExprStaticType_vtable };
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2438 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self, int tn) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int lit;
@@ -731,6 +736,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_template_expand(void *self
     return blk;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2454 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int e;
@@ -743,6 +749,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr(void *self) {
     return e;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2651 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -953,6 +960,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_expr_inner(void *sel
     return _self->__frontend_parse_exprops_vptr->into_tail(_self, left, into_allow);
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2739 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_into_tail(void *self, int left, int allow) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int n;
@@ -1024,6 +1032,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_into_tail(void *self, int 
     }
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2784 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_into_block(void *self, int recv, const char * type, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int n;
@@ -1084,6 +1093,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_into_block(void *self, int
     return n;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2816 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_into_member_check(void *self, int base, const char * fname, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int owner;
@@ -1127,6 +1137,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_into_member_check(void *se
     return (-1);
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2837 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bitor(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1155,6 +1166,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bitor(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2858 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bxor(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1183,6 +1195,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bxor(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2879 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bitand(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1211,6 +1224,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_bitand(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2902 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_shift(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1241,6 +1255,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_shift(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2931 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_cmp(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1302,6 +1317,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_cmp(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2957 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_add(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1335,6 +1351,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_add(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:2986 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_mul(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int left;
@@ -1376,6 +1393,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_mul(void *self) {
     return left;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3232 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int n;
@@ -1618,6 +1636,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_unary(void *self) {
     return _self->__frontend_parse_exprops_vptr->parse_postfix(_self);
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3265 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_container_index_check(void *self, int base) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * ty;
@@ -1641,6 +1660,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_container_index_check(void
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3408 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int n;
@@ -1797,6 +1817,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_postfix(void *self) 
     return n;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3460 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     (void)(_self);
@@ -1833,6 +1854,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_primary(void *self) 
     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected an expression");
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3783 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self, const char * first, const char * * name_out, const char * * cname_out, const char * * qpath_out, int * form) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     char * qpath = 0;
@@ -2158,6 +2180,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOps_parse_qual_path(void *self
         return rc;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3827 */
 static int frontend_parse_Expr_frontend_parse_ExprOps_parse_args(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int first;
@@ -2247,6 +2270,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:222 */
 static int closure_ahead(struct frontend_parse_Expr * self) {
     const char * s = self->lex->src;
     int i = self->lex->tokstart;
@@ -2308,6 +2332,7 @@ static int closure_ahead(struct frontend_parse_Expr * self) {
     }
     return ((s[i] == '=') && (s[(i + 1)] == '>'));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:322 */
 static int container_sugar_kind(struct frontend_parse_Expr * self, int n) {
     if (n < 0) {
         return 0;
@@ -2332,6 +2357,7 @@ static int container_sugar_kind(struct frontend_parse_Expr * self, int n) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:342 */
 static int ref_member_flags(struct frontend_parse_Expr * self, int n, int * is_bit, int * is_const) {
     const char * t;
     const char * base;
@@ -2377,6 +2403,7 @@ static int ref_member_flags(struct frontend_parse_Expr * self, int n, int * is_b
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:379 */
 static int ref_arg_place(struct frontend_parse_Expr * self, int n) {
     int k;
     int vi;
@@ -2444,6 +2471,7 @@ static int ref_arg_place(struct frontend_parse_Expr * self, int n) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:434 */
 static int type_is_owning(struct frontend_parse_Expr * self, const char * type) {
     const char * base;
     size_t bl;
@@ -2485,6 +2513,7 @@ static int type_is_owning(struct frontend_parse_Expr * self, const char * type) 
     si = frontend_sym_sym_adt_find_struct(self->sym, base);
     return ((si >= 0) && frontend_sym_sym_adt_struct_at(self->sym, si)->uses_drop);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:467 */
 static int check_refout_arg(struct frontend_parse_Expr * self, int a, int ann, const char * ptype) {
     int vi;
     if (((ann != 2) && (ann != 3))) {
@@ -2501,6 +2530,7 @@ static int check_refout_arg(struct frontend_parse_Expr * self, int a, int ann, c
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:487 */
 static int view_source(struct frontend_parse_Expr * self, int init, int * cvi) {
     int n = init;
     int j;
@@ -2536,6 +2566,7 @@ static int view_source(struct frontend_parse_Expr * self, int init, int * cvi) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:520 */
 void frontend_parse_expr_view_bind(struct frontend_parse_Expr * self, const char * name, int init) {
     int vi = frontend_sym_sym_scope_find_var(self->sym, name);
     int idx = (-1);
@@ -2569,6 +2600,7 @@ void frontend_parse_expr_view_bind(struct frontend_parse_Expr * self, const char
     self->view_cvi[idx] = cvi;
     self->view_bad[idx] = 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:543 */
 void frontend_parse_expr_iter_push(struct frontend_parse_Expr * self, const char * name) {
     if (self->niter >= 8) {
         return;
@@ -2579,11 +2611,13 @@ void frontend_parse_expr_iter_push(struct frontend_parse_Expr * self, const char
     }
     self->niter = (self->niter + 1);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:551 */
 void frontend_parse_expr_iter_pop(struct frontend_parse_Expr * self) {
     if (self->niter > 0) {
         self->niter = (self->niter - 1);
     }
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:558 */
 static void view_mark(struct frontend_parse_Expr * self, const char * cont) {
     int cvi = frontend_sym_sym_scope_find_var(self->sym, cont);
     int j;
@@ -2596,6 +2630,7 @@ static void view_mark(struct frontend_parse_Expr * self, const char * cont) {
         }
     }
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:568 */
 static int view_use(struct frontend_parse_Expr * self, const char * name, int line, int col) {
     int vi = frontend_sym_sym_scope_find_var(self->sym, name);
     int j;
@@ -2609,6 +2644,7 @@ static int view_use(struct frontend_parse_Expr * self, const char * name, int li
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:581 */
 static int iter_hit(struct frontend_parse_Expr * self, const char * name) {
     int i;
     for (i = 0; i < self->niter; i++) {
@@ -2618,6 +2654,7 @@ static int iter_hit(struct frontend_parse_Expr * self, const char * name) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:594 */
 static int record_io_call(struct frontend_parse_Expr * e, const char * callee, int known, int line) {
     int i;
     if (((callee == 0) || (callee[0] == 0))) {
@@ -2640,6 +2677,7 @@ static int record_io_call(struct frontend_parse_Expr * e, const char * callee, i
     e->nio++;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:621 */
 static int r2_plain_literal(struct frontend_parse_Expr * self, int n) {
     if (((n < 0) || (self->arena->nodes[n].kind != N_STR))) {
         return 0;
@@ -2652,6 +2690,7 @@ static int r2_plain_literal(struct frontend_parse_Expr * self, int n) {
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:635 */
 static int r2_charptr_candidate(struct frontend_parse_Expr * self, const char * method) {
     struct frontend_module_MapTable * hm;
     int hn;
@@ -2688,6 +2727,7 @@ static int r2_charptr_candidate(struct frontend_parse_Expr * self, const char * 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:665 */
 static void vararg_warn(struct frontend_parse_Expr * self, const char * callee) {
     int i;
     (void)(self);
@@ -2706,6 +2746,7 @@ static void vararg_warn(struct frontend_parse_Expr * self, const char * callee) 
     frontend_parse_g_nvararg_warned++;
     fprintf(stderr, "ctc: warning: the '...' arguments of '%s' are passed through unchecked; types and count are the caller's responsibility\n", callee);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:681 */
 static int vararg_closure_tail(struct frontend_parse_Expr * self, int args, int nparams, int line, int col) {
     int a = args;
     int i = 0;
@@ -2718,6 +2759,7 @@ static int vararg_closure_tail(struct frontend_parse_Expr * self, int args, int 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:707 */
 static int tmpl_is_carrier(struct frontend_parse_Expr * self, int n) {
     if (((n < 0) || (self->arena->nodes[n].kind != N_BLOCK))) {
         return 0;
@@ -2730,6 +2772,7 @@ static int tmpl_is_carrier(struct frontend_parse_Expr * self, int n) {
     }
     return (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:721 */
 static int member_recv_check(struct frontend_parse_Expr * self, int recv, const char * fname, int line, int col) {
     const char * frty = "";
     const char * ifn;
@@ -2755,16 +2798,19 @@ static int member_recv_check(struct frontend_parse_Expr * self, int recv, const 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:761 */
 static int tmpl_path_dot(char * * path, int * pathcap) {
     if (tool_sh_ct_text_cat(path, pathcap, ".") != 0) {
         return (-1);
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:769 */
 static int tmpl_bad(struct frontend_parse_Expr * self, int line, int col, const char * detail) {
     tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("malformed template placeholder: %s (escape literal braces as '{{' and '}}')", detail), self->sup->mem->path);
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:782 */
 static char * tmpl_flat_text(struct frontend_parse_Expr * self, int lit) {
     const char * raw = self->arena->__runtime_arena_arenaops_vptr->str_at(self->arena, (int)(self->arena->nodes[lit].num));
     char * buf;
@@ -2803,6 +2849,7 @@ static char * tmpl_flat_text(struct frontend_parse_Expr * self, int lit) {
     buf[n] = 0;
     return buf;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:817 */
 static int tmpl_str_node(struct frontend_parse_Expr * self, const char * seg, int aux, int line, int col) {
     int n;
     int k;
@@ -2833,6 +2880,7 @@ static int tmpl_str_node(struct frontend_parse_Expr * self, const char * seg, in
     self->arena->nodes[n].attr = col;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:842 */
 static int tmpl_seg_len(struct frontend_parse_Expr * self, int lit, int line, int col) {
     int sz;
     int one;
@@ -2874,6 +2922,7 @@ static int tmpl_seg_len(struct frontend_parse_Expr * self, int lit, int line, in
     self->arena->nodes[cast].num = col;
     return cast;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:875 */
 static int tmpl_member(struct frontend_parse_Expr * self, int e, const char * field, int line, int col) {
     int m = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_MEMBER);
     if (m < 0) {
@@ -2888,6 +2937,7 @@ static int tmpl_member(struct frontend_parse_Expr * self, int e, const char * fi
     self->arena->nodes[m].num = col;
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:896 */
 static int tmpl_raw_call(struct frontend_parse_Expr * self, int len, int ptr, int newline, int line, int col) {
     int nl;
     int call;
@@ -2915,6 +2965,7 @@ static int tmpl_raw_call(struct frontend_parse_Expr * self, int len, int ptr, in
     self->sup->builtin_map_used = 1;
     return call;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:930 */
 static int tmpl_placeholder_raw(struct frontend_parse_Expr * self, int e, int line, int col) {
     int len;
     int ptr;
@@ -2928,6 +2979,7 @@ static int tmpl_placeholder_raw(struct frontend_parse_Expr * self, int e, int li
     }
     return tmpl_raw_call(self, len, ptr, 0, line, col);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:945 */
 static int tmpl_printf(struct frontend_parse_Expr * self, int e, const char * fmt, const char * ctype, int line, int col) {
     int f;
     int cast;
@@ -2966,6 +3018,7 @@ static int tmpl_printf(struct frontend_parse_Expr * self, int e, const char * fm
     }
     return call;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:974 */
 static int tmpl_append(struct frontend_parse_Expr * self, int blk, int * tail, int e) {
     int s = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_EXPR);
     if (s < 0) {
@@ -2983,6 +3036,7 @@ static int tmpl_append(struct frontend_parse_Expr * self, int blk, int * tail, i
     (*tail) = s;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:988 */
 static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail, char * seg, int line, int col, int fmt) {
     int lit;
     int len;
@@ -3007,6 +3061,7 @@ static int tmpl_flush_seg(struct frontend_parse_Expr * self, int blk, int * tail
     }
     return tmpl_append(self, blk, tail, m);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1006 */
 static int tmpl_flush_newline(struct frontend_parse_Expr * self, int blk, int * tail, int line, int col) {
     int empty;
     int zero;
@@ -3027,6 +3082,7 @@ static int tmpl_flush_newline(struct frontend_parse_Expr * self, int blk, int * 
     }
     return tmpl_append(self, blk, tail, call);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1025 */
 static const char * tmpl_type_key(const char * t) {
     const char * p = t;
     while ((((*p) == ' ') || ((*p) == '\t'))) {
@@ -3042,6 +3098,7 @@ static const char * tmpl_type_key(const char * t) {
     }
     return frontend_type_type_key_text(p);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1046 */
 static int tmpl_fmt_item(struct frontend_parse_Expr * self, int blk, int * tail, int a, int b, int tag, int line, int col) {
     int it = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_EXPR);
     if (it < 0) {
@@ -3062,6 +3119,7 @@ static int tmpl_fmt_item(struct frontend_parse_Expr * self, int blk, int * tail,
     (*tail) = it;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1070 */
 static int tmpl_alloc_call(struct frontend_parse_Expr * self, int lit, int line, int col) {
     int lit2;
     int len;
@@ -3093,6 +3151,7 @@ static int tmpl_alloc_call(struct frontend_parse_Expr * self, int lit, int line,
     self->arena->nodes[call].num = col;
     return call;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1096 */
 static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int * tail, int e, const char * path, int line, int col, int fmt) {
     const char * tp = "";
     const char * key;
@@ -3164,6 +3223,7 @@ static int tmpl_emit_placeholder(struct frontend_parse_Expr * self, int blk, int
     }
     return tmpl_append(self, blk, tail, r);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1197 */
 static int bind_conv_explicit(struct frontend_parse_Expr * self, int recv, const char * target, int line, int col) {
     const char * st = "";
     const char * sk;
@@ -3211,6 +3271,7 @@ static int bind_conv_explicit(struct frontend_parse_Expr * self, int recv, const
     }
     return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("no conversion from '%s' to '%s'; add an inherent 'as' method on '%s', ""import a mapping trait that declares 'as', or import a mapping unit ""with a 'map binding' for this pair", st, target, st), self->sup->mem->path);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1245 */
 static int bind_conv_explicit_to(struct frontend_parse_Expr * self, int recv, const char * target, int line, int col) {
     const char * st = "";
     const char * ret;
@@ -3274,6 +3335,7 @@ static int bind_conv_explicit_to(struct frontend_parse_Expr * self, int recv, co
     }
     return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("no strict conversion from '%s' to '%s'; add an inherent 'to' method returning '%s' or import a mapping trait that declares 'to'", st, target, expect), self->sup->mem->path);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1317 */
 static int argtemp_adt_owns(struct frontend_parse_Expr * self, int ai, int depth) {
     struct frontend_sym_Adt * adts;
     int n;
@@ -3304,6 +3366,7 @@ static int argtemp_adt_owns(struct frontend_parse_Expr * self, int ai, int depth
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1344 */
 static int argtemp_formal_owns(struct frontend_parse_Expr * self, const char * ft) {
     int ai;
     if ((((!ft) || (!ft[0])) || strchr(ft, '*'))) {
@@ -3315,6 +3378,7 @@ static int argtemp_formal_owns(struct frontend_parse_Expr * self, const char * f
     ai = frontend_sym_ct_adt_from_type(ft);
     return ((ai >= 0) && argtemp_adt_owns(self, ai, 0));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1359 */
 static int argtemp_fresh(struct frontend_parse_Expr * self, int n) {
     int k;
     if (n < 0) {
@@ -3347,6 +3411,7 @@ static int argtemp_fresh(struct frontend_parse_Expr * self, int n) {
         return 0;
     }
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1385 */
 static const char * argtemp_c_type(struct frontend_parse_Expr * self, const char * ft) {
     int k;
     int ai;
@@ -3369,6 +3434,7 @@ static const char * argtemp_c_type(struct frontend_parse_Expr * self, const char
     }
     return runtime_text_ct_intern(ft);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1406 */
 static int argtemp_record(struct frontend_parse_Expr * self, int call, int cur, const char * ft, const char * ret, int line, int col) {
     const char * cty;
     const char * name;
@@ -3419,6 +3485,7 @@ static int argtemp_record(struct frontend_parse_Expr * self, int call, int cur, 
     self->arena->nargtemp++;
     return t;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1444 */
 static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int args, int kind, int a, int b, const char * retin, int line, int col) {
     const char * fts[16];
     int anns[16];
@@ -3618,6 +3685,7 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
     }
     return args;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1611 */
 static int strview_type_is(const char * t, const char * want) {
     const char * p;
     size_t n;
@@ -3640,6 +3708,7 @@ static int strview_type_is(const char * t, const char * want) {
     }
     return ((strlen(want) == n) && (strncmp(p, want, n) == 0));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1631 */
 static int str_formal_present(struct frontend_parse_Expr * self, int params) {
     int pi;
     for (pi = params; pi > 0; pi = self->arena->nodes[pi].next) {
@@ -3649,6 +3718,7 @@ static int str_formal_present(struct frontend_parse_Expr * self, int params) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1643 */
 static int strview_place(struct frontend_parse_Expr * self, int n) {
     while (n >= 0) {
         if (self->arena->nodes[n].kind == N_MEMBER) {
@@ -3671,6 +3741,7 @@ static int strview_place(struct frontend_parse_Expr * self, int n) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1663 */
 static int strview_rewrite(struct frontend_parse_Expr * self, int args, int kind, int a, int b, int line, int col) {
     const char * fts[16];
     int anns[16];
@@ -3772,6 +3843,7 @@ static int strview_rewrite(struct frontend_parse_Expr * self, int args, int kind
     (void)(line);
     return head;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1757 */
 static int bind_conv_arith(struct frontend_parse_Expr * self, int left, int right, int line, int col) {
     const char * lt = "";
     const char * rt = "";
@@ -3791,6 +3863,7 @@ static int bind_conv_arith(struct frontend_parse_Expr * self, int left, int righ
     }
     return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("conversion is only allowed at a binding site (declaration/assignment/out/return); '%s' cannot be converted inside an expression", (lc ? lt : rt)), self->sup->mem->path);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1779 */
 static int ensure_arg_capacity(struct frontend_parse_Expr * self, int need) {
     int cap;
     int * lines;
@@ -3823,17 +3896,21 @@ static int ensure_arg_capacity(struct frontend_parse_Expr * self, int need) {
     self->argcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1816 */
 static int cast_qualifier_word(const char * p, int n) {
     return ((((((n == 5) && (strncmp(p, "const", 5) == 0)) || ((n == 8) && (strncmp(p, "volatile", 8) == 0))) || ((n == 8) && (strncmp(p, "restrict", 8) == 0))) || ((n == 10) && (strncmp(p, "__restrict", 10) == 0))) || ((n == 12) && (strncmp(p, "__restrict__", 12) == 0)));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1825 */
 static int cast_word_is(const char * p, int n, const char * w) {
     int wn;
     wn = (int)(strlen(w));
     return ((n == wn) && (strncmp(p, w, (size_t)(n)) == 0));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1833 */
 static int cast_scalar_word(const char * p, int n) {
     return ((((((((((((((((((((((cast_word_is(p, n, "void") || cast_word_is(p, n, "char")) || cast_word_is(p, n, "short")) || cast_word_is(p, n, "int")) || cast_word_is(p, n, "long")) || cast_word_is(p, n, "float")) || cast_word_is(p, n, "double")) || cast_word_is(p, n, "signed")) || cast_word_is(p, n, "unsigned")) || cast_word_is(p, n, "_Bool")) || cast_word_is(p, n, "bool")) || cast_word_is(p, n, "size_t")) || cast_word_is(p, n, "ssize_t")) || cast_word_is(p, n, "ptrdiff_t")) || cast_word_is(p, n, "wchar_t")) || cast_word_is(p, n, "int8_t")) || cast_word_is(p, n, "int16_t")) || cast_word_is(p, n, "int32_t")) || cast_word_is(p, n, "int64_t")) || cast_word_is(p, n, "uint8_t")) || cast_word_is(p, n, "uint16_t")) || cast_word_is(p, n, "uint32_t")) || cast_word_is(p, n, "uint64_t"));
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1861 */
 static int cast_trim_lead(const char * t, int begin, int end) {
     for (; ; ) {
         int s;
@@ -3859,6 +3936,7 @@ static int cast_trim_lead(const char * t, int begin, int end) {
     }
     return begin;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1879 */
 static int cast_trim_tail(const char * t, int begin, int end) {
     for (; ; ) {
         int s;
@@ -3879,6 +3957,7 @@ static int cast_trim_tail(const char * t, int begin, int end) {
     }
     return end;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1899 */
 static int cast_scalar_spelling(const char * t, int begin, int end) {
     int words;
     int i;
@@ -3906,6 +3985,7 @@ static int cast_scalar_spelling(const char * t, int begin, int end) {
     }
     return (words > 0);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1924 */
 static int cast_std_opaque(const char * name) {
     static const char * opaque[] = {
         "FILE", "fpos_t", "max_align_t", "div_t", "ldiv_t", "lldiv_t",
@@ -3922,6 +4002,7 @@ static int cast_std_opaque(const char * name) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:1935 */
 static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t) {
     const char * cur;
     int depth;
@@ -4007,6 +4088,7 @@ static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t
     }
     return 2;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3860 */
 void frontend_parse_ct_expr_bind(void * arena, void * lex, void * sym, void * sup, void * cur_func, void * calls, void * ncalls, void * callcap, void * maps, void * nmaps) {
     frontend_parse_g_expr.arena = (struct runtime_arena_Arena *)(arena);
     frontend_parse_g_expr.lex = (struct frontend_lex_Lexer *)(lex);
@@ -4025,6 +4107,7 @@ void frontend_parse_ct_expr_bind(void * arena, void * lex, void * sym, void * su
     frontend_parse_g_expr.decl_prefix = "";
     frontend_parse_g_expr.in_generic_bound = "";
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3886 */
 static int pp_generic(struct frontend_parse_Expr * self) {
     int n;
     const char * gname = "_Generic";
@@ -4092,6 +4175,7 @@ static int pp_generic(struct frontend_parse_Expr * self) {
     self->arena->nodes[n].aux = 1;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3942 */
 static int pp_number(struct frontend_parse_Expr * self) {
     int n;
     int nu;
@@ -4156,6 +4240,7 @@ static int pp_number(struct frontend_parse_Expr * self) {
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:3983 */
 static int pp_string(struct frontend_parse_Expr * self) {
     int n;
     int off = self->arena->__runtime_arena_arenaops_vptr->str_begin(self->arena);
@@ -4182,6 +4267,7 @@ static int pp_string(struct frontend_parse_Expr * self) {
     self->arena->nodes[n].attr = col0;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4012 */
 static int pp_offsetof(struct frontend_parse_Expr * self) {
     int n;
     const char * tbuf;
@@ -4271,6 +4357,7 @@ static int pp_offsetof(struct frontend_parse_Expr * self) {
     self->arena->nodes[n].text2 = fname;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4076 */
 static int pp_va_arg(struct frontend_parse_Expr * self) {
     int n;
     const char * tbuf;
@@ -4300,6 +4387,7 @@ static int pp_va_arg(struct frontend_parse_Expr * self) {
     self->arena->nodes[n].text = tbuf;
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4095 */
 static int pp_dollar(struct frontend_parse_Expr * self) {
     int n;
     if (self->into_node >= 0) {
@@ -4335,6 +4423,7 @@ static int pp_dollar(struct frontend_parse_Expr * self) {
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4119 */
 static int pp_tmpl_static(struct frontend_parse_Expr * self, int id_line, int id_col) {
     int args;
     if ((((frontend_sym_ct_tmpl_find(self->lex->__frontend_lex_lexops_vptr->tok_cstr(self->lex), self->cur_unit) >= 0) || (self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "box") && (frontend_sym_ct_tmpl_find("Box", self->cur_unit) >= 0))) && self->__frontend_parse_exprinstantiate_vptr->static_call_ahead(self))) {
@@ -4424,6 +4513,7 @@ static int pp_tmpl_static(struct frontend_parse_Expr * self, int id_line, int id
     }
     return (-2);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4209 */
 static int pp_struct_static(struct frontend_parse_Expr * self, int id_line, int id_col) {
     int args;
 {
@@ -4635,6 +4725,7 @@ static int pp_struct_static(struct frontend_parse_Expr * self, int id_line, int 
     }
     return (-2);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4384 */
 static int pp_qual(struct frontend_parse_Expr * self, int n, int id_line, int id_col, const char * * qc_out) {
     const char * qc = "";
     const char * qv = "";
@@ -4940,6 +5031,7 @@ static int pp_qual(struct frontend_parse_Expr * self, int n, int id_line, int id
     }
     return (-2);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4671 */
 static int pp_atomic(struct frontend_parse_Expr * self, int n, int args, int id_line, int id_col) {
     const char * an = self->arena->nodes[n].text2;
     if ((((strcmp(an, "ct_atomic_load") == 0) || (strcmp(an, "ct_atomic_store") == 0)) || (strcmp(an, "ct_atomic_cas") == 0))) {
@@ -5144,6 +5236,7 @@ static int pp_atomic(struct frontend_parse_Expr * self, int n, int args, int id_
     }
     return (-2);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:4829 */
 static int pp_call(struct frontend_parse_Expr * self, int n, const char * qc, int id_line, int id_col) {
     int args;
     int fi;
@@ -5361,6 +5454,7 @@ static int pp_call(struct frontend_parse_Expr * self, int n, const char * qc, in
     self->arena->nodes[n].a = ((args == 0) ? (-1) : args);
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5082 */
 static int pp_name_value(struct frontend_parse_Expr * self, int n, int id_line, int id_col) {
     if (frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2) >= 0) {
         const char * cn;
@@ -5559,6 +5653,7 @@ static int pp_name_value(struct frontend_parse_Expr * self, int n, int id_line, 
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5306 */
 static int pp_paren(struct frontend_parse_Expr * self) {
     int n;
     int save_assign;
@@ -5592,6 +5687,7 @@ static int pp_paren(struct frontend_parse_Expr * self) {
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5336 */
 static int pp_into_self(struct frontend_parse_Expr * self) {
     int owner;
     int base;
@@ -5608,6 +5704,7 @@ static int pp_into_self(struct frontend_parse_Expr * self) {
     }
     return base;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5349 */
 static int pp_ident(struct frontend_parse_Expr * self) {
     int n;
     int id_line;
@@ -5694,6 +5791,7 @@ static int pp_ident(struct frontend_parse_Expr * self) {
     }
     return pp_name_value(self, n, id_line, id_col);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5442 */
 static int pf_dollar(struct frontend_parse_Expr * self, int n) {
     int dl = self->lex->tokline;
     int dc = ((self->lex->tokstart - self->lex->lstart) + 1);
@@ -5780,6 +5878,7 @@ static int pf_dollar(struct frontend_parse_Expr * self, int n) {
     self->sup->__frontend_parse_supportops_vptr->lex_next(self->sup);
     return mv;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5534 */
 static int pf_subscript(struct frontend_parse_Expr * self, int n) {
     int m;
     int idx;
@@ -5927,6 +6026,7 @@ static int pf_subscript(struct frontend_parse_Expr * self, int n) {
     self->arena->nodes[m].b = idx;
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5685 */
 static int pf_subscript_sugar(struct frontend_parse_Expr * self, int n, const char * bty) {
     int m;
     int idx;
@@ -5976,6 +6076,7 @@ static int pf_subscript_sugar(struct frontend_parse_Expr * self, int n, const ch
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5727 */
 static int pf_subscript_nested(struct frontend_parse_Expr * self, int n, const char * bty) {
     int m;
     int idx;
@@ -6048,6 +6149,7 @@ static int pf_subscript_nested(struct frontend_parse_Expr * self, int n, const c
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5786 */
 static int pf_subscript_iface(struct frontend_parse_Expr * self, int n, const char * trname) {
     int m;
     int idx;
@@ -6101,6 +6203,7 @@ static int pf_subscript_iface(struct frontend_parse_Expr * self, int n, const ch
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5855 */
 static int pf_subscript_struct(struct frontend_parse_Expr * self, int n, const char * bty) {
     int m;
     int idx;
@@ -6168,6 +6271,7 @@ static int pf_subscript_struct(struct frontend_parse_Expr * self, int n, const c
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5930 */
 static int pf_member(struct frontend_parse_Expr * self, int n) {
     const char * fname;
     int mline;
@@ -6231,6 +6335,7 @@ static int pf_member(struct frontend_parse_Expr * self, int n) {
     }
     return pf_member_field(self, n, fname, arrow, mline, mcol);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:5988 */
 static int pf_member_call(struct frontend_parse_Expr * self, int n, const char * fname, int mline, int mcol, int arrow) {
     int args;
     int m;
@@ -6488,6 +6593,7 @@ static int pf_member_call(struct frontend_parse_Expr * self, int n, const char *
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6300 */
 static int pf_call_generic(struct frontend_parse_Expr * self, int m, const char * fname, int * args_in, int mline, int mcol, int arrow) {
     int args = (*args_in);
     int bt;
@@ -6556,6 +6662,7 @@ static int pf_call_generic(struct frontend_parse_Expr * self, int m, const char 
     (*args_in) = args;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6375 */
 static int pf_call_inherent(struct frontend_parse_Expr * self, int n, int m, const char * fname, int * args_in, const char * ibase, int inm, int piface, int mline, int mcol, int arrow) {
     int args = (*args_in);
     if (((!arrow) && piface)) {
@@ -6680,6 +6787,7 @@ static int pf_call_inherent(struct frontend_parse_Expr * self, int n, int m, con
     (*args_in) = args;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6581 */
 static int pf_call_trait(struct frontend_parse_Expr * self, int m, const char * fname, const char * rtype, const char * ibase, int piface, int mline, int mcol, int arrow) {
     const char * trname;
     const char * trtext;
@@ -6719,6 +6827,7 @@ static int pf_call_trait(struct frontend_parse_Expr * self, int m, const char * 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6630 */
 static int pf_call_fnptr(struct frontend_parse_Expr * self, int n, int m, const char * fname, int args, int mline, int mcol, int arrow) {
     int mf;
     const char * fpt;
@@ -6742,6 +6851,7 @@ static int pf_call_fnptr(struct frontend_parse_Expr * self, int n, int m, const 
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6656 */
 static int pf_call_static(struct frontend_parse_Expr * self, int n, int m, const char * fname, int args, const char * rtype, int mline, int mcol) {
     const char * it;
     if ((!self->sup->__frontend_parse_supportops_vptr->is_iface_type_text(self->sup, rtype, (&it)))) {
@@ -6905,6 +7015,7 @@ static int pf_call_static(struct frontend_parse_Expr * self, int n, int m, const
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6842 */
 static int pf_member_field(struct frontend_parse_Expr * self, int n, const char * fname, int arrow, int mline, int mcol) {
     int m;
     if (self->__frontend_parse_exprops_vptr->into_member_check(self, n, fname, mline, mcol) != 0) {
@@ -7012,6 +7123,7 @@ static int pf_member_field(struct frontend_parse_Expr * self, int n, const char 
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:6963 */
 static int pf_callptr(struct frontend_parse_Expr * self, int n) {
     int m;
     int args;
@@ -7068,9 +7180,11 @@ static int pf_callptr(struct frontend_parse_Expr * self, int n) {
     }
     return m;
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:7021 */
 struct frontend_parse_Expr * frontend_parse_expr_get(void) {
     return (&frontend_parse_g_expr);
 }
+/* selfhost/ct-ast/frontend/parse/Expr.h.ct:7029 */
 int frontend_parse_expr_borrow_root(struct frontend_parse_Expr * self, int n) {
     while (n >= 0) {
         int k = self->arena->nodes[n].kind;

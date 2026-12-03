@@ -7,8 +7,7 @@
 #include "MapTable.h"
 #include "Symbols.h"
 #include "Arena.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/type/TypeCheck.h.ct"
 struct ct_buf;
@@ -181,6 +180,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -253,9 +257,11 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:75 */
 const char * frontend_type_type_key_text(const char * in) {
     return frontend_sym_type_key_text_low(in);
 }
+/* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:80 */
 int frontend_type_tc_new_node(struct frontend_type_TypeCheck * self, int kind) {
     int n = self->arena->__runtime_arena_arenaops_vptr->alloc(self->arena, kind, self->lex->tokline);
     if (n < 0) {
@@ -263,6 +269,7 @@ int frontend_type_tc_new_node(struct frontend_type_TypeCheck * self, int kind) {
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:88 */
 int frontend_type_tc_fail(struct frontend_type_TypeCheck * self, const char * msg) {
     (void)(self);
     if (((!self->errmsg) || (!self->errmsg[0]))) {
@@ -270,10 +277,12 @@ int frontend_type_tc_fail(struct frontend_type_TypeCheck * self, const char * ms
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:97 */
 const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck * self) {
     (void)(self);
     return (self->errmsg ? self->errmsg : "");
 }
+/* selfhost/ct-ast/frontend/type/TypeCheck.h.ct:106 */
 struct frontend_type_TypeCheck * frontend_type_type_get(void) {
     return (&frontend_type_g_type);
 }

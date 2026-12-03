@@ -8,8 +8,7 @@
 #include "EmitterCore.h"
 #include "EmitterText.h"
 #include "EmitterQuery.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct"
 #include <stdio.h>
@@ -216,6 +215,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -1346,60 +1350,74 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:109 */
 static struct backend_emit_OwnershipPlanner * own_obj(void) {
     if ((!backend_emit_g_own.rows)) {
         backend_emit_g_own.rows = (&backend_emit_g_own_rows);
     }
     return (&backend_emit_g_own);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:115 */
 static struct backend_emit_StrRetain * own_state(void) {
     return (struct backend_emit_StrRetain *)(own_obj()->rows);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:120 */
 struct backend_emit_OwnershipPlanner * backend_emit_own_planner(void) {
     return own_obj();
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:125 */
 static struct backend_emit_sb_live_row * sb_live_at(int i) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__live__row_at(&st->live, i);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:131 */
 static struct backend_emit_sb_block_row * sb_block_at(int i) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__block__row_at(&st->blocks, i);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:137 */
 static struct backend_emit_sb_field_row * sb_field_at(int i) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__field__row_at(&st->fields, i);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:143 */
 static struct backend_emit_sb_local_row * sb_local_at(int i) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__local__row_at(&st->locals, i);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:149 */
 static int sb_live_len(void) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__live__row_len(&st->live);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:155 */
 static int sb_block_len(void) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__block__row_len(&st->blocks);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:161 */
 static int sb_field_len(void) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__field__row_len(&st->fields);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:167 */
 static int sb_local_len(void) {
     struct backend_emit_StrRetain * st = own_state();
     return Vec_backend__emit__sb__local__row_len(&st->locals);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:173 */
 static void sb_rows_clear(void) {
     struct backend_emit_StrRetain * st = own_state();
     Vec_backend__emit__sb__live__row_clear(&st->live);
     Vec_backend__emit__sb__local__row_clear(&st->locals);
     Vec_backend__emit__sb__block__row_clear(&st->blocks);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:181 */
 static void sb_fields_clear(void) {
     struct backend_emit_StrRetain * st = own_state();
     Vec_backend__emit__sb__field__row_clear(&st->fields);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:187 */
 static void sb_block_push_row(int blk, int lblk, int kind) {
     struct backend_emit_StrRetain * st = own_state();
     struct backend_emit_sb_block_row r;
@@ -1408,30 +1426,35 @@ static void sb_block_push_row(int blk, int lblk, int kind) {
     r.kind = kind;
     Vec_backend__emit__sb__block__row_push(&st->blocks, r);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:197 */
 static void sb_live_truncate(int n) {
     struct backend_emit_StrRetain * st = own_state();
     while (Vec_backend__emit__sb__live__row_len(&st->live) > n) {
         Vec_backend__emit__sb__live__row_pop(&st->live);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:203 */
 static void sb_local_truncate(int n) {
     struct backend_emit_StrRetain * st = own_state();
     while (Vec_backend__emit__sb__local__row_len(&st->locals) > n) {
         Vec_backend__emit__sb__local__row_pop(&st->locals);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:209 */
 static void sb_block_pop(void) {
     struct backend_emit_StrRetain * st = own_state();
     if (Vec_backend__emit__sb__block__row_len(&st->blocks) > 0) {
         Vec_backend__emit__sb__block__row_pop(&st->blocks);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:215 */
 static void sb_field_truncate(int n) {
     struct backend_emit_StrRetain * st = own_state();
     while (Vec_backend__emit__sb__field__row_len(&st->fields) > n) {
         Vec_backend__emit__sb__field__row_pop(&st->fields);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:220 */
 static void sb_field_push(const char * path, int owner, int depth, int maybe) {
     struct backend_emit_sb_field_row r;
     r.path = path;
@@ -1443,6 +1466,7 @@ static void sb_field_push(const char * path, int owner, int depth, int maybe) {
         Vec_backend__emit__sb__field__row_push(&st->fields, r);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:233 */
 static void sb_live_push(const char * name, const char * type, int own, int adrop) {
     struct backend_emit_sb_live_row r;
     r.name = name;
@@ -1454,6 +1478,7 @@ static void sb_live_push(const char * name, const char * type, int own, int adro
         Vec_backend__emit__sb__live__row_push(&st->live, r);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:246 */
 static void sb_local_push(const char * name, const char * type) {
     struct backend_emit_sb_local_row r;
     r.name = name;
@@ -1465,6 +1490,7 @@ static void sb_local_push(const char * name, const char * type) {
         Vec_backend__emit__sb__local__row_push(&st->locals, r);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:397 */
 static int sb_scalar_text(const char * t) {
     const char * b;
     size_t n;
@@ -1492,21 +1518,25 @@ static int sb_scalar_text(const char * t) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:415 */
 int backend_emit_sb_begin(struct backend_emit_Emitter * self, const char * method, const char * recv) {
     own_obj()->emitter = self;
     own_state()->method = runtime_text_ct_intern((method ? method : ""));
     own_state()->recv = runtime_text_ct_intern((recv ? recv : ""));
     return (own_state()->method && own_state()->recv);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:422 */
 void backend_emit_sb_clear(struct backend_emit_Emitter * self) {
     own_obj()->emitter = self;
     own_state()->method = "";
     own_state()->recv = "";
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:428 */
 void backend_emit_sb_reset(struct backend_emit_Emitter * self) {
     (void)(self);
     sb_rows_clear();
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:438 */
 int backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node, int ctx) {
     struct backend_emit_Emitter * self = op->emitter;
     int srk;
@@ -1533,9 +1563,11 @@ int backend_emit_own_decide(struct backend_emit_OwnershipPlanner * op, int node,
     op->decision = ((!srk) ? 0 : ((smove >= 0) ? 2 : (sretain ? 1 : 0)));
     return op->decision;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:463 */
 int backend_emit_own_move_index(struct backend_emit_OwnershipPlanner * op) {
     return op->ret_move;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:470 */
 int backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
@@ -1543,6 +1575,7 @@ int backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
     own_state()->pending = 0;
     return v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:478 */
 int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
     int v;
     (void)(self);
@@ -1552,18 +1585,22 @@ int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
     }
     return v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:486 */
 int backend_emit_sb_mark_n(struct backend_emit_Emitter * self) {
     (void)(self);
     return sb_live_len();
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:491 */
 int backend_emit_sb_mark_ln(struct backend_emit_Emitter * self) {
     (void)(self);
     return sb_local_len();
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:496 */
 void backend_emit_sb_block_push_kind(struct backend_emit_Emitter * self, int save_sb, int save_l, int bk) {
     (void)(self);
     sb_block_push_row(save_sb, save_l, bk);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:502 */
 void backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int save_sb, int save_l) {
     int bk = 0;
     if (own_state()->loop_pending) {
@@ -1578,6 +1615,7 @@ void backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int 
     }
     backend_emit_sb_block_push_kind(self, save_sb, save_l, bk);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:509 */
 void backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb, int save_l, int holdblk) {
     sb_block_pop();
     sb_live_truncate(save_sb);
@@ -1601,29 +1639,35 @@ void backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb
         backend_emit_sb_field_merge(self, sb_block_len(), save_l);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:532 */
 void backend_emit_sb_block_leave_plain(struct backend_emit_Emitter * self, int save_sb, int save_l) {
     sb_live_truncate(save_sb);
     sb_local_truncate(save_l);
     sb_block_pop();
     backend_emit_sb_field_merge(self, sb_block_len(), save_l);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:539 */
 void backend_emit_sb_loop_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     own_state()->loop_pending = v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:544 */
 void backend_emit_sb_switch_pending(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     own_state()->switch_pending = v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:549 */
 int backend_emit_sb_branch_hold_next(struct backend_emit_Emitter * self) {
     (void)(self);
     own_state()->branch_hold = (sb_block_len() + 1);
     return own_state()->branch_hold;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:555 */
 void backend_emit_sb_branch_hold(struct backend_emit_Emitter * self, int v) {
     (void)(self);
     own_state()->branch_hold = v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:560 */
 int backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char * text) {
     const char * m;
     (void)(self);
@@ -1636,26 +1680,32 @@ int backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char 
     own_state()->pending = 1;
     return 1;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:571 */
 int backend_emit_sb_live_count(struct backend_emit_Emitter * self) {
     (void)(self);
     return sb_live_len();
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:576 */
 int backend_emit_sb_own_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return sb_live_at(i)->own;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:581 */
 void backend_emit_sb_own_row_set(struct backend_emit_Emitter * self, int i, int v) {
     (void)(self);
     sb_live_at(i)->own = v;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:586 */
 int backend_emit_sb_adrop_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return sb_live_at(i)->adrop;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:591 */
 const char * backend_emit_sb_ltype_row(struct backend_emit_Emitter * self, int i) {
     (void)(self);
     return sb_local_at(i)->type;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:596 */
 const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * t = backend_emit_sb_norm_text(self, type);
     if ((!t)) {
@@ -1663,6 +1713,7 @@ const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter * self,
     }
     return backend_emit_base_type_text(t);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:604 */
 int backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char * type, int depth) {
     const char * base;
     int ai;
@@ -1688,6 +1739,7 @@ int backend_emit_adt_own_kind(struct backend_emit_Emitter * self, const char * t
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:619 */
 int backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth) {
     int v;
     int f;
@@ -1709,6 +1761,7 @@ int backend_emit_adt_owns(struct backend_emit_Emitter * self, int adi, int depth
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:634 */
 const char * backend_emit_base_type_text(const char * type) {
     const char * b;
     size_t n;
@@ -1735,6 +1788,7 @@ const char * backend_emit_base_type_text(const char * type) {
     }
     return runtime_text_ct_intern_len(b, (int)(n));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:648 */
 static int sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
     int k;
     if (e < 0) {
@@ -1769,6 +1823,7 @@ static int sb_expr_is_zero(struct backend_emit_Emitter * self, int e) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:673 */
 int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     const char * t;
     const char * fbase;
@@ -1928,6 +1983,7 @@ int backend_emit_sb_assign(struct backend_emit_Emitter * self, int n, int ind) {
     }
     return 1;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:820 */
 int backend_emit_sb_container_view(const char * method) {
     if ((!own_state()->recv[0])) {
         return 0;
@@ -1937,6 +1993,7 @@ int backend_emit_sb_container_view(const char * method) {
     }
     return (strcmp(own_state()->method, method) == 0);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:829 */
 static int sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
     const char * t;
     t = backend_emit_sb_raw_text(self, init);
@@ -1969,6 +2026,7 @@ static int sb_raw_zero_init(struct backend_emit_Emitter * self, int init) {
         return 0;
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:855 */
 int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     const char * tp;
     const char * pfx;
@@ -2130,6 +2188,7 @@ int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     }
     return 1;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1023 */
 const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, int n) {
     const char * t;
     const char * out;
@@ -2244,6 +2303,7 @@ const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, 
     }
     return (const char *)(0);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1108 */
 int backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner, const char * base, const char * field) {
     int i;
     (void)(self);
@@ -2254,6 +2314,7 @@ int backend_emit_sb_field_find(struct backend_emit_Emitter * self, int owner, co
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1116 */
 void backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * pre, struct backend_emit_FldSnap * thn, struct backend_emit_FldSnap * els) {
     int i;
     int j;
@@ -2285,6 +2346,7 @@ void backend_emit_sb_field_if_merge(struct backend_emit_Emitter * self, struct b
     }
     (void)(j);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1145 */
 int backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const char * * base, const char * * field, int * owner) {
     int b;
     int vi;
@@ -2312,6 +2374,7 @@ int backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1170 */
 int backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int owner) {
     int i;
     (void)(self);
@@ -2328,6 +2391,7 @@ int backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter * self, int ow
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1181 */
 void backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const char * base, const char * field, int owner) {
     int i;
     const char * want;
@@ -2346,6 +2410,7 @@ void backend_emit_sb_field_mark(struct backend_emit_Emitter * self, const char *
     }
     sb_field_push(want, owner, sb_block_len(), 0);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1200 */
 void backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep_depth, int keep_ln) {
     int i;
     int j = 0;
@@ -2366,6 +2431,7 @@ void backend_emit_sb_field_merge(struct backend_emit_Emitter * self, int keep_de
     }
     sb_field_truncate(j);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1219 */
 void backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
@@ -2374,6 +2440,7 @@ void backend_emit_sb_field_restore(struct backend_emit_Emitter * self, struct ba
         sb_field_push(s->path[i], s->owner[i], sb_block_len(), (s->defined[i] ? 0 : 1));
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1229 */
 void backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct backend_emit_FldSnap * s) {
     int i;
     (void)(self);
@@ -2387,6 +2454,7 @@ void backend_emit_sb_field_snap(struct backend_emit_Emitter * self, struct backe
         s->defined[i] = (sb_field_at(i)->maybe ? 0 : 1);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1241 */
 int backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner, const char * base, const char * field, int * maybe) {
     int i = backend_emit_sb_field_find(self, owner, base, field);
     (*maybe) = 0;
@@ -2396,6 +2464,7 @@ int backend_emit_sb_field_state(struct backend_emit_Emitter * self, int owner, c
     (*maybe) = (sb_field_at(i)->maybe || (sb_field_at(i)->depth > sb_block_len()));
     return i;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1250 */
 int backend_emit_sb_find(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
@@ -2406,6 +2475,7 @@ int backend_emit_sb_find(struct backend_emit_Emitter * self, const char * name) 
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1258 */
 int backend_emit_sb_is_place(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0) {
@@ -2414,6 +2484,7 @@ int backend_emit_sb_is_place(struct backend_emit_Emitter * self, int n) {
     k = self->arena->nodes[n].kind;
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1266 */
 int backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char * raw) {
     size_t n;
     int i;
@@ -2434,6 +2505,7 @@ int backend_emit_sb_is_tparam(struct backend_emit_Emitter * self, const char * r
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1280 */
 int backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont) {
     int i;
     (void)(self);
@@ -2454,9 +2526,11 @@ int backend_emit_sb_jump_base(struct backend_emit_Emitter * self, int is_cont) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1294 */
 int backend_emit_sb_jump_release(struct backend_emit_Emitter * self, int ind, int is_cont) {
     return backend_emit_sb_release_from(self, backend_emit_sb_jump_base(self, is_cont), (-1), ind);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1299 */
 int backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name) {
     (void)(self);
     int i;
@@ -2467,6 +2541,7 @@ int backend_emit_sb_lfind(struct backend_emit_Emitter * self, const char * name)
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1311 */
 static int sb_life_prefix_base(const char * base) {
     int i;
     if ((!base)) {
@@ -2479,6 +2554,7 @@ static int sb_life_prefix_base(const char * base) {
     }
     return backend_emit_inst_is_builtin_Box(base);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1323 */
 const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     int k;
@@ -2506,6 +2582,7 @@ const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter * self
     }
     return adts[ai].full;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1339 */
 int backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '['))) {
@@ -2529,6 +2606,7 @@ int backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter * self, co
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1356 */
 int backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     const char * base;
     if (((((!type) || (!type[0])) || strchr(type, '*')) || strchr(type, '['))) {
@@ -2552,9 +2630,11 @@ int backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter * self, 
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1375 */
 int backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter * self, const char * type) {
     return (backend_emit_sb_payload_autodrop_type(self, type) || backend_emit_sb_container_autodrop_type(self, type));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1380 */
 void backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
     if (((!name) || (!name[0]))) {
@@ -2565,6 +2645,7 @@ void backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter * self, con
         sb_live_at(i)->own = 0;
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1388 */
 void backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const char * name) {
     int i;
     (void)(self);
@@ -2578,6 +2659,7 @@ void backend_emit_sb_own_clear_name(struct backend_emit_Emitter * self, const ch
         }
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1400 */
 void backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, int expr) {
     int i;
     if (expr < 0) {
@@ -2592,6 +2674,7 @@ void backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter * self, int 
         }
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1410 */
 void backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int expr) {
     int k;
     const char * t;
@@ -2628,6 +2711,7 @@ void backend_emit_sb_autodrop_arg(struct backend_emit_Emitter * self, int expr) 
             break;
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1451 */
 void backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * name, const char * type) {
     (void)(self);
     const char * pname;
@@ -2639,6 +2723,7 @@ void backend_emit_sb_lpush(struct backend_emit_Emitter * self, const char * name
     }
     sb_local_push(pname, ptype);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1460 */
 void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl) {
     const char * tp = self->arena->nodes[decl].text;
     const char * txt;
@@ -2686,6 +2771,7 @@ void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter * self, int decl
         backend_emit_sb_field_mark(self, sb_local_at(owner)->name, frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1491 */
 const char * backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter * self, const char * t) {
     int ai;
     int n;
@@ -2704,6 +2790,7 @@ const char * backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter * se
     }
     return runtime_text_ct_internf("struct %s", adts[ai].full);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1503 */
 const char * backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const char * in) {
     const char * t = in;
     const char * sub = backend_emit_emit_gsub_type_text(self, in);
@@ -2725,6 +2812,7 @@ const char * backend_emit_sb_norm_text(struct backend_emit_Emitter * self, const
     }
     return t;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1522 */
 int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const char * type) {
     const char * t;
     const char * sname;
@@ -2758,6 +2846,7 @@ int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1540 */
 int backend_emit_sb_path_is(const char * path, const char * base, const char * field) {
     size_t lb;
     size_t lf;
@@ -2768,6 +2857,7 @@ int backend_emit_sb_path_is(const char * path, const char * base, const char * f
     lf = strlen(field);
     return ((((strlen(path) == ((lb + 1) + lf)) && (strncmp(path, base, lb) == 0)) && (path[lb] == '.')) && (strcmp(((path + lb) + 1), field) == 0));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1551 */
 void backend_emit_sb_push(struct backend_emit_Emitter * self, const char * name, const char * type, int own) {
     (void)(self);
     const char * pname;
@@ -2779,6 +2869,7 @@ void backend_emit_sb_push(struct backend_emit_Emitter * self, const char * name,
     }
     sb_live_push(pname, ptype, own, 0);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1560 */
 int backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, int anon) {
     int p;
     int ai;
@@ -2811,6 +2902,7 @@ int backend_emit_sb_push_params(struct backend_emit_Emitter * self, int first, i
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1597 */
 const char * backend_emit_sb_raw_text(struct backend_emit_Emitter * self, int n) {
     if (((n < 0) || (self->arena->nodes[n].kind != N_RAW))) {
         return 0;
@@ -2820,6 +2912,7 @@ const char * backend_emit_sb_raw_text(struct backend_emit_Emitter * self, int n)
     }
     return self->arena->nodes[n].text;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1603 */
 int backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base, int skip, int ind) {
     int i;
     const char * pfx;
@@ -2844,6 +2937,7 @@ int backend_emit_sb_release_from(struct backend_emit_Emitter * self, int base, i
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1622 */
 int backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr, const char * name) {
     int r;
     if (expr < 0) {
@@ -2864,6 +2958,7 @@ int backend_emit_sb_ret_mentions(struct backend_emit_Emitter * self, int expr, c
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1635 */
 int backend_emit_sb_ret_move(struct backend_emit_Emitter * self, int e) {
     if (e < 0) {
         return (-1);
@@ -2873,6 +2968,7 @@ int backend_emit_sb_ret_move(struct backend_emit_Emitter * self, int e) {
     }
     return backend_emit_sb_find(self, self->arena->nodes[e].text2);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1641 */
 int backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr, int view, int skip, int ind) {
     int i;
     const char * pfx;
@@ -2897,6 +2993,7 @@ int backend_emit_sb_ret_release(struct backend_emit_Emitter * self, int expr, in
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1668 */
 int backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind) {
     int i;
     const char * pfx;
@@ -2913,6 +3010,7 @@ int backend_emit_sb_retain_params(struct backend_emit_Emitter * self, int ind) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1681 */
 int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0) {
@@ -2939,6 +3037,7 @@ int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter * self, int n) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1704 */
 int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const char * path) {
     int i;
     for (i = 0; i < s->n; i++) {
@@ -2948,9 +3047,11 @@ int backend_emit_sb_snap_find(struct backend_emit_FldSnap * s, int owner, const 
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1711 */
 int backend_emit_sb_container_glue_body(struct backend_emit_Emitter * self) {
     return (self->cbody != 0);
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1715 */
 static int sb_rhs_place(struct backend_emit_Emitter * self, int n) {
     int k;
     if (n < 0) {
@@ -2968,6 +3069,7 @@ static int sb_rhs_place(struct backend_emit_Emitter * self, int n) {
     }
     return ((((((k == N_VAR) || (k == N_MEMBER)) || (k == N_ARROW)) || (k == N_INDEX)) || (k == N_DEREF)) || (k == N_SLICE_INDEX));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1729 */
 int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int lhs;
@@ -3016,6 +3118,7 @@ int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter * self, int 
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct assignment would shallow-copy its owning String field;"" copy each owning field explicitly (for example dst.s = src.s.copy())");
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1777 */
 int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int init;
@@ -3050,6 +3153,7 @@ int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter * self, int n)
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct declaration initialiser would shallow-copy its owning String field;"" initialise it from a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1801 */
 static int sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
     int k;
     int vi;
@@ -3085,6 +3189,7 @@ static int sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
     }
     return (((((k == N_MEMBER) || (k == N_ARROW)) || (k == N_DEREF)) || (k == N_INDEX)) || (k == N_SLICE_INDEX));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1833 */
 int backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int n) {
     const char * t;
     int rhs;
@@ -3107,6 +3212,7 @@ int backend_emit_sb_struct_return_check(struct backend_emit_Emitter * self, int 
     }
     return self->__backend_emit_emitops_vptr->fail_from(self, n, "whole-struct return would shallow-copy its owning String field;"" return a call result or copy each owning field explicitly"" (for example dst.s = src.s.copy())");
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1852 */
 int backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const char * type) {
     int ai;
     if ((((!type) || (!type[0])) || strchr(type, '*'))) {
@@ -3121,6 +3227,7 @@ int backend_emit_sb_value_type_owns(struct backend_emit_Emitter * self, const ch
     ai = frontend_sym_ct_adt_from_type(type);
     return ((ai >= 0) && backend_emit_adt_owns(self, ai, 0));
 }
+/* selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct:1864 */
 const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * cur;
     int i;

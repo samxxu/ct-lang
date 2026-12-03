@@ -16,8 +16,7 @@
 #include "ExprCore.h"
 #include "ExprAdtCtor.h"
 #include "ExprNewObject.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct"
 #include <stdio.h>
@@ -271,6 +270,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -325,6 +329,7 @@ static int ckf_builtin_base(const char *);
 static int ckf_is_adt(struct frontend_parse_Expr *, const char *);
 static int ckf_receiver_ok(struct frontend_parse_Expr *, int);
 static const char * ckf_candidates_text(struct frontend_parse_Expr *, int);
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:596 */
 static const char * frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * base;
@@ -346,6 +351,7 @@ static const char * frontend_parse_Expr_frontend_parse_ExprSubscript_custom_inde
     return runtime_text_ct_intern(base);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:611 */
 static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label(void *self, const char * bty, char * out, int cap) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * t = _self->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self, bty);
@@ -360,6 +366,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label(v
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:648 */
 static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_method(void *self, const char * bty, const char * name, int want, int line, int col, int writable, int idx_node, int call_node, int defer) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int m;
@@ -386,6 +393,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_method(
     return ci_emit_failure(_self, code, bty, name, want, writable, idx_node, line, col);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:766 */
 static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(void *self, const char * trname, const char * name, int want, int idx_node, int line, int col, int writable, int call_node) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int ti;
@@ -517,6 +525,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:801 */
 static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_write_form(void *self, int e, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * bty;
@@ -555,6 +564,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_write_f
     return ci_emit_failure(_self, code, bty, "set", 2, 1, idx, line, col);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:837 */
 static const char * frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_suffix(void *self, const char * bty, int m, int row, int node) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     char * buf = 0;
@@ -601,6 +611,7 @@ static const char * frontend_parse_Expr_frontend_parse_ExprSubscript_custom_inde
         return (const char *)(0);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:919 */
 static int frontend_parse_Expr_frontend_parse_ExprSubscript_const_key_fold(void *self, const char * bty, int recv, int idx, int line, int col, int writable) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * lit;
@@ -743,6 +754,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:131 */
 static int ci_param_count(struct frontend_parse_Expr * self, int m) {
     int p;
     int n = 0;
@@ -751,6 +763,7 @@ static int ci_param_count(struct frontend_parse_Expr * self, int m) {
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:142 */
 static const char * ci_subst_type(struct frontend_parse_Expr * self, const char * bty, int row, const char * type) {
     const char * base;
     const char * pt;
@@ -798,6 +811,7 @@ static const char * ci_subst_type(struct frontend_parse_Expr * self, const char 
     }
     return pt;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:178 */
 static const char * ci_param_type(struct frontend_parse_Expr * self, const char * bty, int m, int row, int pi) {
     int p;
     int k;
@@ -812,6 +826,7 @@ static const char * ci_param_type(struct frontend_parse_Expr * self, const char 
     }
     return ci_subst_type(self, bty, row, self->arena->nodes[p].text);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:193 */
 static int ci_is_private(struct frontend_parse_Expr * self, int m, int inode) {
     const char * owner;
     if (self->arena->nodes[m].d == 1) {
@@ -823,6 +838,7 @@ static int ci_is_private(struct frontend_parse_Expr * self, int m, int inode) {
     }
     return (strcmp(owner, self->sup->mem->path) != 0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:207 */
 static int ci_collect(struct frontend_parse_Expr * self, const char * bty, const char * name, int * om, int * orow, int * onode, int cap) {
     const char * base;
     int inst;
@@ -915,6 +931,7 @@ static int ci_collect(struct frontend_parse_Expr * self, const char * bty, const
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:280 */
 static int ci_probe(struct frontend_parse_Expr * self, const char * bty, const char * name, int want, int idx_node, int writable, int * out_m, int * out_row, int * out_node) {
     int om[CI_MAX_CAND];
     int orow[CI_MAX_CAND];
@@ -1004,6 +1021,7 @@ static int ci_probe(struct frontend_parse_Expr * self, const char * bty, const c
     }
     return CI_OK;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:337 */
 static const char * ci_signature_text(struct frontend_parse_Expr * self, const char * bty, int m, int row) {
     const char * ret;
     const char * pt;
@@ -1047,6 +1065,7 @@ static const char * ci_signature_text(struct frontend_parse_Expr * self, const c
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:373 */
 static const char * ci_candidates_text(struct frontend_parse_Expr * self, const char * bty, const char * name, int want, int only_matching, int idx_node) {
     int om[CI_MAX_CAND];
     int orow[CI_MAX_CAND];
@@ -1119,6 +1138,7 @@ static const char * ci_candidates_text(struct frontend_parse_Expr * self, const 
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:417 */
 static int ci_emit_failure(struct frontend_parse_Expr * self, int code, const char * bty, const char * name, int want, int writable, int idx_node, int line, int col) {
     const char * label;
     const char * msg;
@@ -1191,6 +1211,7 @@ static int ci_emit_failure(struct frontend_parse_Expr * self, int code, const ch
     }
     return tool_diag_ct_sem_error(line, col, msg, path);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:492 */
 static int ckf_builtin_base(const char * base) {
     if (((((((strcmp(base, "Str") == 0) || (strcmp(base, "String") == 0)) || (strcmp(base, "U16Str") == 0)) || (strcmp(base, "U16String") == 0)) || (strcmp(base, "ct_buf") == 0)) || (strcmp(base, "ct_Box_hdr") == 0))) {
         return 1;
@@ -1200,6 +1221,7 @@ static int ckf_builtin_base(const char * base) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:508 */
 static int ckf_is_adt(struct frontend_parse_Expr * self, const char * base) {
     int ti;
     int ii;
@@ -1227,6 +1249,7 @@ static int ckf_is_adt(struct frontend_parse_Expr * self, const char * base) {
     tps = frontend_sym_ct_tmpls((&nti));
     return (((tps && (tr >= 0)) && (tr < nti)) && tps[tr].is_adt);
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:530 */
 static int ckf_receiver_ok(struct frontend_parse_Expr * self, int n) {
     int k;
     int guard = 0;
@@ -1240,6 +1263,7 @@ static int ckf_receiver_ok(struct frontend_parse_Expr * self, int n) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:547 */
 static const char * ckf_candidates_text(struct frontend_parse_Expr * self, int si) {
     char * buf = 0;
     int cap = 0;

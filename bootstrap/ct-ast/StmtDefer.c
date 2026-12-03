@@ -8,8 +8,7 @@
 #include "Symbols.h"
 #include "Arena.h"
 #include "Diag.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtDefer.h.ct"
 #include <stdio.h>
@@ -193,6 +192,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -235,6 +239,7 @@ extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
 int frontend_parse_autodrop_append(struct frontend_parse_Stmt *, int, int, int *);
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:117 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * p;
@@ -252,6 +257,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_ahead(void *sel
     return ((*p) == '{');
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:130 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_err_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * p;
@@ -269,6 +275,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_err_ahead(void *self)
     return (((*p) == ':') && (p[1] != ':'));
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:144 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_errdefer_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * p;
@@ -286,6 +293,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_errdefer_ahead(void *
     return ((*p) == '{');
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:166 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_errdefer_own_refs(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int d;
@@ -314,6 +322,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_errdefer_own_refs(voi
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:196 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_trailing_alias(void *self, int n, const char * name) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     for (; n >= 0; n = _self->arena->nodes[n].next) {
@@ -345,6 +354,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_trailing_alias(void *
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:286 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_defer(void *self, int decl) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int d;
@@ -437,6 +447,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_defer(
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:296 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_active_depth(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -451,6 +462,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_active_depth(vo
     return n;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:312 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_mark_block(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int b;
@@ -480,6 +492,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_mark_block(void
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:326 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_add(void *self, int node) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int b;
@@ -501,6 +514,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_add(void *self,
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:337 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_run_node(void *self, int body, int line) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int r;
@@ -514,6 +528,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_run_node(void *
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:371 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_prepend(void *self, int node, int base, int on_error) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -559,6 +574,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_prepend(void *s
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:399 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_try_attach(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int blk;
@@ -590,6 +606,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_try_attach(void *self
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:436 */
 static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_defer_flush_block(void *self, int blk, int * tail) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -669,6 +686,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtDefer.h.ct:51 */
 int frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk, int base, int * tail) {
     int d;
     for (d = (self->mem->nowner - 1); d >= base; d--) {

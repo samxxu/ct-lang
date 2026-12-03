@@ -24,8 +24,7 @@
 #include "ExprTry.h"
 #include "ExprTypes.h"
 #include "ExprBinding.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct"
 #include <stdio.h>
@@ -271,6 +270,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -313,6 +317,7 @@ extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
 int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr *, int, int, int, int, const char * *);
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:218 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *self, int line, int col, const char * callee, int got, int want) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     if (got == want) {
@@ -324,6 +329,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *se
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:231 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self, int line, int col, const char * trait, const char * method, int got) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int ti;
@@ -348,6 +354,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self
     return _self->__frontend_parse_exprcallcheck_vptr->arity_check(_self, line, col, method, got, want);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:239 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(void *self, int args, int fi, int ti, int mi, char * msg, int cap) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * m = "";
@@ -358,6 +365,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(voi
     return r;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:262 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *self, int line, int col, const char * callee, int args, int fi, int ti, int mi) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * msg = "";
@@ -374,6 +382,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:275 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static(void *self, int line, int col, const char * callee, int args, int ti, int mi) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * msg = "";
@@ -383,6 +392,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static
     return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("type mismatch: '%s' %s", callee, msg), _self->sup->mem->path);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:304 */
 static int frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call(void *self, const char * callee, int line) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     (void)(_self);
@@ -442,6 +452,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:132 */
 int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int args, int fi, int ti, int mi, const char * * out) {
     const char * at = "";
     const char * fb;

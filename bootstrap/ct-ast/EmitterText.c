@@ -11,8 +11,7 @@
 #include "Arena.h"
 #include "Intern.h"
 #include "SymbolsTypeText.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterText.h.ct"
 #include <stdio.h>
@@ -190,6 +189,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -249,6 +253,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:57 */
 int backend_emit_dims_depth(const char * dims) {
     int i;
     int n;
@@ -260,14 +265,17 @@ int backend_emit_dims_depth(const char * dims) {
     }
     return n;
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:69 */
 int backend_emit_hoist_ctype(int n, char * out, int cap, int * depth) {
     struct frontend_parse_Expr * ex;
     ex = frontend_parse_expr_get();
     return ex->__frontend_parse_exprstatictype_vptr->static_ctype(ex, n, out, cap, depth, 0);
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:77 */
 const char * backend_emit_sb_prefix(int kind) {
     return ((kind == 2) ? "U16String" : "String");
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:83 */
 int backend_emit_sb_text_has_word(const char * txt, const char * w) {
     size_t n = strlen(w);
     const char * p = txt;
@@ -284,6 +292,7 @@ int backend_emit_sb_text_has_word(const char * txt, const char * w) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:99 */
 int backend_emit_sb_text_place_p(const char * e) {
     const char * p = e;
     int n;
@@ -355,6 +364,7 @@ int backend_emit_sb_text_place_p(const char * e) {
     }
     return ((*p) == 0);
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:149 */
 int backend_emit_sb_view_ret(const char * t) {
     if (t == 0) {
         return 0;
@@ -370,6 +380,7 @@ int backend_emit_sb_view_ret(const char * t) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:168 */
 int backend_emit_unit_has_adt(int u, int pub_only) {
     int i;
     int n;
@@ -385,6 +396,7 @@ int backend_emit_unit_has_adt(int u, int pub_only) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:184 */
 int backend_emit_init_has_elem_groups(const char * t) {
     int i;
     int depth;
@@ -415,6 +427,7 @@ int backend_emit_init_has_elem_groups(const char * t) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterText.h.ct:215 */
 const char * backend_emit_elem_ret_ctype(int inst, const char * text) {
     const char * cur;
     int ti;

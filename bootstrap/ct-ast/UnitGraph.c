@@ -2,8 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "UnitGraph.h"
 #include "Unit.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/module/UnitGraph.h.ct"
 #include <stdlib.h>
@@ -178,6 +177,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -230,6 +234,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/module/UnitGraph.h.ct:37 */
 int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph * g, int from, int to) {
     char * reach;
     int d;
@@ -276,6 +281,7 @@ int frontend_module_unitgraph_reaches(struct frontend_module_UnitGraph * g, int 
     free(reach);
     return seen;
 }
+/* selfhost/ct-ast/frontend/module/UnitGraph.h.ct:73 */
 int frontend_module_unitgraph_cache_order(struct frontend_module_UnitGraph * g, int u, int * state, int * order, int * n) {
     int k;
     if ((((!g) || (u < 0)) || (u >= g->n))) {

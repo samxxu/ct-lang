@@ -5,8 +5,7 @@
 #include "Arena.h"
 #include "Unit.h"
 #include "Symbols.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/tir/TGraph.h.ct"
 #include <stdio.h>
@@ -204,6 +203,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -270,6 +274,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:99 */
 static int tg_reserve(void * * slot, int * cap, int need, int row) {
     int ncap;
     void * grown;
@@ -295,6 +300,7 @@ static int tg_reserve(void * * slot, int * cap, int need, int row) {
     (*cap) = ncap;
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:118 */
 void backend_tir_tgraph_reset(struct backend_tir_TGraph * self) {
     int i;
     for (i = 0; i < self->nedges; i++) {
@@ -302,6 +308,7 @@ void backend_tir_tgraph_reset(struct backend_tir_TGraph * self) {
     self->nnodes = 0;
     self->nedges = 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:129 */
 void backend_tir_tgraph_free(struct backend_tir_TGraph * self) {
     free(self->nodes);
     free(self->edges);
@@ -312,6 +319,7 @@ void backend_tir_tgraph_free(struct backend_tir_TGraph * self) {
     self->ncap = 0;
     self->ecap = 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:142 */
 int backend_tir_tgraph_node(struct backend_tir_TGraph * self, int kind, int id) {
     int i;
     int slot;
@@ -329,6 +337,7 @@ int backend_tir_tgraph_node(struct backend_tir_TGraph * self, int kind, int id) 
     self->nnodes++;
     return slot;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:159 */
 int backend_tir_tgraph_edge(struct backend_tir_TGraph * self, int from, int to, int kind, const char * key, int approximate) {
     int slot;
     const char * pooled;
@@ -363,6 +372,7 @@ int backend_tir_tgraph_edge(struct backend_tir_TGraph * self, int from, int to, 
     self->nedges++;
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:189 */
 static int tg_dfs(struct backend_tir_TGraph * self, int node, int kind, int * mark) {
     int e;
     mark[node] = 1;
@@ -388,6 +398,7 @@ static int tg_dfs(struct backend_tir_TGraph * self, int node, int kind, int * ma
     mark[node] = 2;
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:209 */
 int backend_tir_tgraph_has_cycle(struct backend_tir_TGraph * self, int kind) {
     int * mark;
     int i;
@@ -408,6 +419,7 @@ int backend_tir_tgraph_has_cycle(struct backend_tir_TGraph * self, int kind) {
     free(mark);
     return rc;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:226 */
 static int tg_word(const char * text, const char * name) {
     size_t nl;
     const char * p;
@@ -433,6 +445,7 @@ static int tg_word(const char * text, const char * name) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:269 */
 static void tg_layers_init(struct backend_tir_ct_layers * l, struct frontend_module_Unit * units, int * bunit, int nbuiltin) {
     int i;
     l->n = ((nbuiltin > 16) ? 16 : nbuiltin);
@@ -489,12 +502,14 @@ static void tg_layers_init(struct backend_tir_ct_layers * l, struct frontend_mod
         }
     }
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:301 */
 static int tg_slot_type(struct backend_tir_ct_layers * l, int slot, const char * word) {
     if (slot == l->s_vec) {
         return (tg_word(word, "Vec") || tg_word(word, "Map"));
     }
     return tg_word(word, l->base[slot]);
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:309 */
 static int tg_slot_fn(struct frontend_sym_Symbols * sym, struct frontend_module_Unit * units, int unit, const char * word) {
     int i;
     struct frontend_module_Unit * u;
@@ -512,6 +527,7 @@ static int tg_slot_fn(struct frontend_sym_Symbols * sym, struct frontend_module_
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:325 */
 static int tg_scan_node(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g, struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, struct frontend_module_Unit * units, int u, int n) {
     int k;
     int i;
@@ -565,6 +581,7 @@ static int tg_scan_node(struct backend_tir_ct_layers * l, struct backend_tir_TGr
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:376 */
 static int tg_layer_needs(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g) {
     struct backend_tir_ct_lneed e[16];
     int n = 0;
@@ -632,6 +649,7 @@ static int tg_layer_needs(struct backend_tir_ct_layers * l, struct backend_tir_T
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:407 */
 static int tg_instances(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g, int * is_builtin, int nunits) {
     struct frontend_sym_StructInst * ins;
     int n;
@@ -698,6 +716,7 @@ static int tg_instances(struct backend_tir_ct_layers * l, struct backend_tir_TGr
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:453 */
 static int tg_reach(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g, int * live) {
     int * seen;
     int * queue;
@@ -761,6 +780,7 @@ static int tg_reach(struct backend_tir_ct_layers * l, struct backend_tir_TGraph 
     free(queue);
     return rc;
 }
+/* selfhost/ct-ast/backend/tir/TGraph.h.ct:509 */
 int backend_tir_tgraph_builtin_live(struct frontend_module_Unit * units, int nunits, int * bunit, int nbuiltin, struct runtime_arena_Arena * arena, struct frontend_sym_Symbols * sym, int * live) {
     struct backend_tir_TGraph g;
     struct backend_tir_ct_layers l;

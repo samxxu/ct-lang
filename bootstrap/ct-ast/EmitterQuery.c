@@ -5,8 +5,7 @@
 #include "Symbols.h"
 #include "Arena.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterQuery.h.ct"
 #include <stdio.h>
@@ -184,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -245,9 +249,11 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:49 */
 int backend_emit_sb_life_needs_handle_guard(const char * prefix) {
     return ((strncmp(prefix, "Vec_", 4) == 0) || (strncmp(prefix, "Map_", 4) == 0));
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:54 */
 int backend_emit_impl_writes(struct runtime_arena_Arena * arena, int node, const char * name) {
     int m;
     for (m = arena->nodes[node].a; m >= 0; m = arena->nodes[m].next) {
@@ -257,6 +263,7 @@ int backend_emit_impl_writes(struct runtime_arena_Arena * arena, int node, const
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:62 */
 int backend_emit_impl_exists_anywhere(struct runtime_arena_Arena * arena, int si, const char * tname) {
     int n;
     for (n = 0; n < arena->nnode; n++) {
@@ -266,6 +273,7 @@ int backend_emit_impl_exists_anywhere(struct runtime_arena_Arena * arena, int si
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:71 */
 const char * backend_emit_default_missing_field_text(struct runtime_arena_Arena * arena, int n, struct frontend_sym_Symbols * sym, int si) {
     for (; n >= 0; n = arena->nodes[n].next) {
         if (((arena->nodes[n].kind == N_ARROW) && (arena->nodes[n].a >= 0))) {
@@ -305,6 +313,7 @@ const char * backend_emit_default_missing_field_text(struct runtime_arena_Arena 
     }
     return (const char *)(0);
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:99 */
 int backend_emit_map_param_index(struct frontend_module_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++) {
@@ -314,9 +323,11 @@ int backend_emit_map_param_index(struct frontend_module_MapBind * b, const char 
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:107 */
 void backend_emit_trait_qual_name(struct frontend_sym_Symbols * sym, int ti, char * out, int cap) {
     snprintf(out, (size_t)(cap), "%s", sym->traits[ti].name);
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:112 */
 int backend_emit_inst_is_builtin_Box(const char * name) {
     int inst;
     int ti;
@@ -347,6 +358,7 @@ int backend_emit_inst_is_builtin_Box(const char * name) {
     sym = frontend_sym_symbols_get();
     return ((((sym != 0) && (ti < sym->builtin_tmpl_hi)) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:137 */
 int backend_emit_emit_impl_score(struct frontend_sym_StructImpl * im, int ki) {
     int i;
     int j;
@@ -366,6 +378,7 @@ int backend_emit_emit_impl_score(struct frontend_sym_StructImpl * im, int ki) {
     }
     return s;
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:150 */
 int backend_emit_type_needs_layout(const char * type, const char * name) {
     const char * pat;
     const char * p;
@@ -391,6 +404,7 @@ int backend_emit_type_needs_layout(const char * type, const char * name) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:171 */
 int backend_emit_type_inst_index(const char * type) {
     int i;
     int n;
@@ -406,6 +420,7 @@ int backend_emit_type_inst_index(const char * type) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/emit/EmitterQuery.h.ct:183 */
 int backend_emit_materializable_ctype(const char * t) {
     if (((!t) || (!t[0]))) {
         return 0;

@@ -15,8 +15,7 @@
 #include "Driver.h"
 #include "Pkg.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/main.ct"
 #define CTC_VERSION "1.2.5"
@@ -190,6 +189,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -243,6 +247,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/main.ct:37 */
 static int main_eq(const char * a, const char * b) {
     if (((a == 0) || (b == 0))) {
         return 0;
@@ -253,6 +258,7 @@ static int main_eq(const char * a, const char * b) {
     }
     return ((*a) == (*b));
 }
+/* selfhost/ct-ast/main.ct:47 */
 static const char * main_last_slash(const char * s) {
     const char * r = 0;
     while ((*s) != 0) {
@@ -263,6 +269,7 @@ static const char * main_last_slash(const char * s) {
     }
     return r;
 }
+/* selfhost/ct-ast/main.ct:63 */
 int main(int argc, char * * argv) {
     const char * base;
     struct runtime_arena_Arena * arena;
@@ -306,6 +313,7 @@ int main(int argc, char * * argv) {
         }
     }
     backend_emit_ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, (&m->outdir), m->prog);
+    backend_emit_ct_emit_bind_layout((&m->emit_layout));
     backend_emit_ct_emit_bind_tables(m->units, (&m->nunits), (&p->maps), (&p->nmaps), (&p->calls), (&p->ncalls), (&m->build_mode), (&m->line_mode), (&m->runtime_checks), (&m->abi_mode), (&m->lib_root), m->abi_exports, (&m->abi_n));
     backend_emit_ct_emit_bind_flags((&m->freestanding), m->alloc_map, (&p->slice_used));
     backend_emit_ct_emit_bind_parse((&p->nparams), p->pend_fields, (&p->npend));

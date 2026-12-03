@@ -3,8 +3,7 @@
 #include "PkgStore.h"
 #include "PkgText.h"
 #include "PkgMeta.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/PkgStore.h.ct"
 #include <stdio.h>
@@ -188,6 +187,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -279,6 +283,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:71 */
 void tool_pkg_sha256_init(struct tool_pkg_Sha256 * s) {
     s->h[0] = 1779033703;
     s->h[1] = 3144134277;
@@ -291,6 +296,7 @@ void tool_pkg_sha256_init(struct tool_pkg_Sha256 * s) {
     s->nbuf = 0;
     s->total = 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:84 */
 void tool_pkg_sha256_block(struct tool_pkg_Sha256 * s, const unsigned char * p) {
     unsigned int w[64];
     unsigned int a;
@@ -345,6 +351,7 @@ void tool_pkg_sha256_block(struct tool_pkg_Sha256 * s, const unsigned char * p) 
     s->h[6] = (s->h[6] + g);
     s->h[7] = (s->h[7] + h);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:132 */
 void tool_pkg_sha256_update(struct tool_pkg_Sha256 * s, const unsigned char * p, size_t n) {
     size_t i;
     for (i = 0; i < n; i++) {
@@ -357,6 +364,7 @@ void tool_pkg_sha256_update(struct tool_pkg_Sha256 * s, const unsigned char * p,
         }
     }
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:145 */
 void tool_pkg_sha256_final(struct tool_pkg_Sha256 * s) {
     unsigned char pad[64];
     unsigned long bits;
@@ -372,6 +380,7 @@ void tool_pkg_sha256_final(struct tool_pkg_Sha256 * s) {
     }
     tool_pkg_sha256_update(s, pad, 8);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:161 */
 void tool_pkg_sha256_hex(const struct tool_pkg_Sha256 * s, char * out) {
     int i;
     int j;
@@ -384,6 +393,7 @@ void tool_pkg_sha256_hex(const struct tool_pkg_Sha256 * s, char * out) {
     }
     out[64] = 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:172 */
 int tool_pkg_sha256_file(struct tool_pkg_Sha256 * s, const char * rel, const char * path, const struct stat * st) {
     FILE * f;
     int c;
@@ -417,6 +427,7 @@ int tool_pkg_sha256_file(struct tool_pkg_Sha256 * s, const char * rel, const cha
     fclose(f);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:211 */
 char * tool_pkg_sha_join(const char * a, const char * b) {
     size_t la;
     size_t lb;
@@ -435,6 +446,7 @@ char * tool_pkg_sha_join(const char * a, const char * b) {
     memcpy(((out + la) + 1), b, (lb + 1));
     return out;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:226 */
 char * tool_pkg_sha_copy(const char * s) {
     size_t l;
     char * out;
@@ -449,6 +461,7 @@ char * tool_pkg_sha_copy(const char * s) {
     memcpy(out, s, (l + 1));
     return out;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:238 */
 int tool_pkg_sha_paths_add(struct tool_pkg_ShaPaths * sp, const char * rel) {
     int c;
     char * * grown;
@@ -479,6 +492,7 @@ int tool_pkg_sha_paths_add(struct tool_pkg_ShaPaths * sp, const char * rel) {
     sp->n++;
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:260 */
 void tool_pkg_sha_paths_free(struct tool_pkg_ShaPaths * sp) {
     int i;
     for (i = 0; i < sp->n; i++) {
@@ -489,6 +503,7 @@ void tool_pkg_sha_paths_free(struct tool_pkg_ShaPaths * sp) {
     sp->n = 0;
     sp->cap = 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:270 */
 int tool_pkg_sha_collect(const char * dir, const char * rel, struct tool_pkg_ShaPaths * sp) {
     DIR * d;
     struct dirent * e;
@@ -566,6 +581,7 @@ int tool_pkg_sha_collect(const char * dir, const char * rel, struct tool_pkg_Sha
     closedir(d);
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:309 */
 void tool_pkg_sha_sort(struct tool_pkg_ShaPaths * sp) {
     char * tmp;
     int i;
@@ -580,6 +596,7 @@ void tool_pkg_sha_sort(struct tool_pkg_ShaPaths * sp) {
         sp->row[(j + 1)] = tmp;
     }
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:324 */
 int tool_pkg_pkgo_copy_file(struct tool_pkg_Pkg * self, const char * src, const char * dst) {
     FILE * in;
     FILE * out;
@@ -619,6 +636,7 @@ int tool_pkg_pkgo_copy_file(struct tool_pkg_Pkg * self, const char * src, const 
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:354 */
 int tool_pkg_pkgo_copy_tree(struct tool_pkg_Pkg * self, const char * src, const char * dst) {
     DIR * d;
     struct dirent * e;
@@ -697,6 +715,7 @@ int tool_pkg_pkgo_copy_tree(struct tool_pkg_Pkg * self, const char * src, const 
     closedir(d);
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:404 */
 int tool_pkg_pkgo_dir_digest(struct tool_pkg_Pkg * self, const char * dir, char * out, size_t cap) {
     struct tool_pkg_Sha256 sha;
     struct stat st;
@@ -745,6 +764,7 @@ int tool_pkg_pkgo_dir_digest(struct tool_pkg_Pkg * self, const char * dir, char 
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:443 */
 int tool_pkg_pkgo_ensure_dir(struct tool_pkg_Pkg * self, const char * path) {
     struct stat st;
     (void)(self);
@@ -756,6 +776,7 @@ int tool_pkg_pkgo_ensure_dir(struct tool_pkg_Pkg * self, const char * path) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:451 */
 char * tool_pkg_pkg_store_root(void) {
     const char * ct;
     const char * home;
@@ -770,6 +791,7 @@ char * tool_pkg_pkg_store_root(void) {
     }
     return tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/.ct", home);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:464 */
 char * tool_pkg_pkg_store_dir(const char * publisher, const char * name, const char * ver) {
     char * root;
     if ((!tool_pkg_pkg_version_component_ok(ver))) {
@@ -782,6 +804,7 @@ char * tool_pkg_pkg_store_dir(const char * publisher, const char * name, const c
     }
     return tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/pkg/%s/%s/%s", root, publisher, name, ver);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:477 */
 char * tool_pkg_pkg_store_pkgdir(const char * full, const char * ver) {
     char * root;
     if ((!tool_pkg_pkg_version_component_ok(ver))) {
@@ -794,6 +817,7 @@ char * tool_pkg_pkg_store_pkgdir(const char * full, const char * ver) {
     }
     return tool_pkg_pkg_pathf((&tool_pkg_g_pkg), "%s/pkg/%s/%s", root, full, ver);
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:490 */
 int tool_pkg_pkg_mkdirs(const char * path) {
     char * tmp;
     size_t i;
@@ -820,6 +844,7 @@ int tool_pkg_pkg_mkdirs(const char * path) {
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:509 */
 int tool_pkg_pkg_identity_check(const char * src, const char * publisher, const char * name, const char * nsroot) {
     char * msg;
     int msgcap;
@@ -831,6 +856,7 @@ int tool_pkg_pkg_identity_check(const char * src, const char * publisher, const 
     }
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/PkgStore.h.ct:523 */
 char * tool_pkg_pkg_store_commit(const char * src, const char * publisher, const char * name, const char * ver, const char * nsroot, const char * dig) {
     char * store;
     char * parent;

@@ -16,8 +16,7 @@
 #include "EmitterCore.h"
 #include "Sh.h"
 #include "EmitterTry.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitInvariant.h.ct"
 #include <stdio.h>
@@ -291,6 +290,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -332,6 +336,7 @@ const struct backend_emit_EmitInvariant_vtbl backend_emit_Emitter_backend_emit_E
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:190 */
 static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_edge(void *self, int head, int err_exit, int at) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int c;
@@ -379,6 +384,7 @@ static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_edge(void *
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:275 */
 static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_scan(void *self, int n, int depth) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int k;
@@ -466,6 +472,7 @@ static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_scan(void *
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:357 */
 static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_check(void *self, int prog) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     const char * fault;
@@ -575,6 +582,7 @@ static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_check(void 
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:403 */
 static int backend_emit_Emitter_backend_emit_EmitInvariant_invariant_temp_check(void *self) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     const char * fault;

@@ -18,8 +18,7 @@
 #include "Sh.h"
 #include "EmitterTry.h"
 #include "EmitInvariant.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitHoist.h.ct"
 #include <stdio.h>
@@ -297,6 +296,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -340,6 +344,7 @@ extern void U16String_Drop_drop(void *self);
 
 int backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
 static int backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int k;
@@ -363,6 +368,7 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *self,
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:223 */
 static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int saved;
@@ -381,6 +387,7 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *self, 
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:361 */
 static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, int n, int top) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int root;
@@ -516,6 +523,7 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, in
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:446 */
 static int backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, int ind) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int i;
@@ -597,6 +605,7 @@ static int backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, i
     return 0;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:459 */
 static int backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr(void *self, int n, int ind) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     if (n < 0) {
@@ -631,6 +640,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:154 */
 int backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter * self, int need) {
     int cap;
     int * grown;
@@ -656,6 +666,7 @@ int backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter * self, int n
     self->hoistcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:171 */
 int backend_emit_ensure_into_capacity(struct backend_emit_Emitter * self, int need) {
     int cap;
     int * grown;

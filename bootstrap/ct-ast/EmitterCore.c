@@ -3,13 +3,13 @@
 #include "EmitterCore.h"
 #include "Init.h"
 #include "Lexer.h"
+#include "Sh.h"
 #include "MapTable.h"
 #include "Unit.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterCore.h.ct"
 #include <stdio.h>
@@ -183,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -223,6 +228,7 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+int backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -233,3 +239,28 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:389 */
+int backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
+    int bi;
+    int isb;
+    if (((!self->emit_layout) || (!(*self->emit_layout)))) {
+        return 0;
+    }
+    if (self->cur_unit < 0) {
+        return 0;
+    }
+    isb = 0;
+    for (bi = 0; bi < self->nbuiltin; bi++) {
+        if (self->builtins[bi] == self->cur_unit) {
+            isb = 1;
+        }
+    }
+    if (isb) {
+        return 0;
+    }
+    if (((n < self->units[self->cur_unit].node_start) || (n >= self->units[self->cur_unit].node_end))) {
+        return 0;
+    }
+    fprintf(self->out, "/* %s:%d */\n", tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
+    return 0;
+}

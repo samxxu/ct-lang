@@ -7,8 +7,7 @@
 #include "Arena.h"
 #include "Intern.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/emit/EmitterTry.h.ct"
 #include <stdio.h>
@@ -184,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -225,6 +229,7 @@ const struct backend_emit_EmitterTryOps_vtbl backend_emit_Emitter_backend_emit_E
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:72 */
 static const char * backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     char * buf;
@@ -269,6 +274,7 @@ static const char * backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_t
     return runtime_text_ct_intern(buf);
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:90 */
 static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int ninst;
@@ -293,6 +299,7 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void 
     return 1;
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:107 */
 static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     struct frontend_parse_Expr * ex;
@@ -307,6 +314,7 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *sel
     return (-1);
 }
 
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:159 */
 static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     char * base;

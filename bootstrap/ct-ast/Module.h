@@ -22,6 +22,7 @@
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
+#include "RuntimeAmalgam.h"
 #include "CcCommand.h"
 #include "MapTable.h"
 #include "Parser.h"
@@ -41,8 +42,7 @@
 #include "Sh.h"
 #include "ModuleBoundary.h"
 
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 struct ct_buf;
 struct Str;
@@ -214,6 +214,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -292,6 +297,8 @@ struct frontend_module_ModuleOps_vtbl {
     int (*br_lib)(void *, struct frontend_module_BuildRun *);
     int (*br_cache)(void *, struct frontend_module_BuildRun *);
     int (*br_emit)(void *, struct frontend_module_BuildRun *);
+    int (*br_file_ok)(void *, const char *);
+    int (*br_amalgam)(void *, struct frontend_module_BuildRun *);
     int (*br_finish)(void *, struct frontend_module_BuildRun *);
     int (*br_copy_shim)(void *, int, int);
     int (*br_ar_objects)(void *, char * *, int *);
@@ -368,6 +375,7 @@ struct frontend_module_Module {
     const char * std_flag;
     const char * version;
     int emit_c;
+    int emit_layout;
     int lib_mode;
     int lib_root;
     int model_unit;

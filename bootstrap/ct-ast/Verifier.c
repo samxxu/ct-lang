@@ -8,8 +8,7 @@
 #include "TModuleTypes.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/verify/Verifier.h.ct"
 #include <stdio.h>
@@ -240,6 +239,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -325,12 +329,15 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:124 */
 void backend_verify_ct_verifier_set_quiet(int quiet) {
     backend_verify_g_verifier_quiet = (quiet ? 1 : 0);
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:129 */
 void backend_verify_ct_lir_verify_set_quiet(int quiet) {
     backend_verify_g_lir_quiet = (quiet ? 1 : 0);
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:134 */
 static void vfail(struct backend_tir_TModule * m, int file, int line, int col, const char * code, const char * msg) {
     const char * path;
     path = "?";
@@ -342,12 +349,14 @@ static void vfail(struct backend_tir_TModule * m, int file, int line, int col, c
     }
     backend_verify_g_verifier.errors++;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:146 */
 static int v_decl_kind(struct backend_tir_TModule * m, int decl) {
     if (((decl <= 0) || (decl > m->ndecls))) {
         return 0;
     }
     return m->decls[(decl - 1)].kind;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:154 */
 static int v_check_types(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < m->nexprs; i++) {
@@ -371,6 +380,7 @@ static int v_check_types(struct backend_tir_TModule * m, struct backend_tir_ct_t
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:192 */
 static int v_check_value_class(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int kid;
@@ -394,6 +404,7 @@ static int v_check_value_class(struct backend_tir_TModule * m, struct backend_ti
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:215 */
 static int v_check_targets(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     for (i = mark->nexprs; i < m->nexprs; i++) {
@@ -444,6 +455,7 @@ static int v_check_targets(struct backend_tir_TModule * m, struct backend_tir_ct
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:263 */
 static int v_check_instances(struct backend_tir_TModule * m, struct backend_tir_ct_tmark * mark) {
     int i;
     int rc;
@@ -470,9 +482,11 @@ static int v_check_instances(struct backend_tir_TModule * m, struct backend_tir_
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:293 */
 int backend_verify_ct_verifier_errors(void) {
     return backend_verify_g_verifier.errors;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:300 */
 int backend_verify_ct_verifier_run(struct backend_tir_TModule * m, int unit, struct backend_tir_ct_tmark * mark) {
     backend_verify_g_verifier.errors = 0;
     (void)(unit);
@@ -495,6 +509,7 @@ int backend_verify_ct_verifier_run(struct backend_tir_TModule * m, int unit, str
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:341 */
 static void lfail(struct backend_lir_LModule * l, int file, int line, int col, const char * code, const char * msg) {
     struct backend_tir_TModule * m;
     const char * path;
@@ -509,18 +524,21 @@ static void lfail(struct backend_lir_LModule * l, int file, int line, int col, c
     }
     backend_verify_g_lir_errors++;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:356 */
 static int lver_scope_kind(struct backend_lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes))) {
         return 0;
     }
     return l->scopes[(scope - 1)].kind;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:362 */
 static int lver_scope_parent(struct backend_lir_LModule * l, int scope) {
     if (((scope <= 0) || (scope > l->nscopes))) {
         return 0;
     }
     return l->scopes[(scope - 1)].parent;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:368 */
 static int lver_active(struct backend_lir_ct_lcleanup * c, int line, int col, int all) {
     if (all) {
         return 1;
@@ -533,6 +551,7 @@ static int lver_active(struct backend_lir_ct_lcleanup * c, int line, int col, in
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:376 */
 static int lver_chain(struct backend_lir_LModule * l, int scope, int stop_scope, int stop_kind, int * out, int * nout) {
     int n = 0;
     while (scope > 0) {
@@ -555,6 +574,7 @@ static int lver_chain(struct backend_lir_LModule * l, int scope, int stop_scope,
     (*nout) = n;
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:401 */
 static int lver_expect(struct backend_lir_LModule * l, int * chain, int nchain, int edge, int all, int line, int col, struct backend_verify_lir_expect * out, int * nout) {
     int n = 0;
     int ci;
@@ -601,6 +621,7 @@ static int lver_expect(struct backend_lir_LModule * l, int * chain, int nchain, 
     (*nout) = n;
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:437 */
 static int lver_cmp(struct backend_lir_LModule * l, struct backend_verify_lir_expect * exp, int nexp, int * ids, int nids, int file, int line, int col) {
     int i;
     int j = 0;
@@ -630,6 +651,7 @@ static int lver_cmp(struct backend_lir_LModule * l, struct backend_verify_lir_ex
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:473 */
 static int lver_v7_set(struct backend_lir_LModule * l, int * ids, int nids, int error_edge, int file, int line, int col) {
     int i;
     int j;
@@ -659,6 +681,7 @@ static int lver_v7_set(struct backend_lir_LModule * l, int * ids, int nids, int 
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:502 */
 static int lver_declared(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, const char * name) {
     int i;
     int j;
@@ -689,6 +712,7 @@ static int lver_declared(struct backend_lir_LModule * l, struct backend_lir_ct_l
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:527 */
 static const char * lver_drop_object(struct backend_lir_LModule * l, struct backend_lir_ct_lstmt * s) {
     struct backend_lir_ct_lexpr * e;
     if (((s->expr <= 0) || (s->expr > l->nexprs))) {
@@ -700,6 +724,7 @@ static const char * lver_drop_object(struct backend_lir_LModule * l, struct back
     }
     return (e->text ? e->text : "");
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:539 */
 static int lver_v8_set(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, int * ids, int nids, int file, int line, int col) {
     int i;
     int j;
@@ -729,6 +754,7 @@ static int lver_v8_set(struct backend_lir_LModule * l, struct backend_lir_ct_lfu
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:571 */
 static int lver_tmp_prefix_ok(const char * nm) {
     const char * p;
     if ((!nm)) {
@@ -795,6 +821,7 @@ static int lver_tmp_prefix_ok(const char * nm) {
     }
     return 1;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:597 */
 static int lver_temp_func(struct backend_lir_LModule * l, int block) {
     int i;
     int j;
@@ -811,6 +838,7 @@ static int lver_temp_func(struct backend_lir_LModule * l, int block) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:610 */
 static int lver_v5(struct backend_lir_LModule * l) {
     int i;
     int j;
@@ -859,9 +887,11 @@ static int lver_v5(struct backend_lir_LModule * l) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:663 */
 static int lver_loop_kind(int kind) {
     return (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:668 */
 static int lver_v9(struct backend_lir_LModule * l) {
     int i;
     int j;
@@ -913,6 +943,7 @@ static int lver_v9(struct backend_lir_LModule * l) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:724 */
 static int lver_v10(struct backend_lir_LModule * l) {
     int i;
     for (i = 0; i < l->nrawcs; i++) {
@@ -931,6 +962,7 @@ static int lver_v10(struct backend_lir_LModule * l) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:751 */
 static void lver_fault(struct backend_lir_LModule * l, const char * key) {
     int i;
     int j;
@@ -1082,6 +1114,7 @@ static void lver_fault(struct backend_lir_LModule * l, const char * key) {
         return;
     }
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:855 */
 static void lver_block(struct backend_lir_LModule * l, struct backend_lir_ct_lfunc * f, int bid) {
     struct backend_lir_ct_lblock * b;
     struct backend_verify_lir_expect exp[LEXP_MAX];
@@ -1150,6 +1183,7 @@ static void lver_block(struct backend_lir_LModule * l, struct backend_lir_ct_lfu
         }
     }
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:931 */
 static int lver_argtemp(void) {
     struct runtime_arena_Arena * ar = runtime_arena_arena_get();
     int i;
@@ -1193,6 +1227,7 @@ static int lver_argtemp(void) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:988 */
 int backend_verify_ct_lir_verify(struct backend_lir_LModule * l) {
     const char * fault;
     int i;

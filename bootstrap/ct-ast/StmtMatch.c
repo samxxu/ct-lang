@@ -16,8 +16,7 @@
 #include "StmtDefer.h"
 #include "TypeCheck.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtMatch.h.ct"
 #include <limits.h>
@@ -277,6 +276,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -376,6 +380,7 @@ static int pat_group_catch(int);
 static int pat_arm_finish(int *);
 static int pat_char_value(const char *, int);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:766 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     (void)_self;
@@ -407,6 +412,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, in
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:845 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     char * buf;
@@ -543,6 +549,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self,
     return result;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:867 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int id;
@@ -562,6 +569,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, int
     return id;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:918 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     struct frontend_parse_PatGroup * base;
@@ -617,6 +625,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *self
     return rc;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1400 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int line;
@@ -1157,6 +1166,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *sel
     return id;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1435 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int rc;
@@ -1194,6 +1204,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *self
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1485 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;
@@ -1255,6 +1266,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1535 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * p;
@@ -1333,6 +1345,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *self) 
     return ((*p) == '{');
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1838 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -1699,6 +1712,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *self) 
     return s;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1888 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     const char * p;
@@ -1777,6 +1791,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void *s
     return ((*p) == '{');
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:2263 */
 static int frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int s;
@@ -2266,6 +2281,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:119 */
 const char * frontend_parse_match_expr_type_key_text(const char * in) {
     const char * k;
     k = frontend_type_type_key_text(in);
@@ -2287,6 +2303,7 @@ const char * frontend_parse_match_expr_type_key_text(const char * in) {
     }
     return runtime_text_ct_intern(k);
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:209 */
 static int pat_buf_put(char * * buf, int * len, int * cap, const char * s) {
     int n;
     int need;
@@ -2314,6 +2331,7 @@ static int pat_buf_put(char * * buf, int * len, int * cap, const char * s) {
     (*buf)[(*len)] = 0;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:231 */
 static void pat_group_clear(struct frontend_parse_PatGroup * g) {
     free(g->conds);
     free(g->sig);
@@ -2330,6 +2348,7 @@ static void pat_group_clear(struct frontend_parse_PatGroup * g) {
     g->root_form = 0;
     g->root_variant = (-1);
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:249 */
 static void pat_groups_clear(struct frontend_parse_PatGroup * grp, int n) {
     int i;
     if ((!grp)) {
@@ -2340,6 +2359,7 @@ static void pat_groups_clear(struct frontend_parse_PatGroup * grp, int n) {
     }
     free(grp);
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:258 */
 static int pat_group_init(struct frontend_parse_PatGroup * g) {
     g->conds = (char *)(0);
     g->condlen = 0;
@@ -2360,6 +2380,7 @@ static int pat_group_init(struct frontend_parse_PatGroup * g) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:277 */
 static int pat_groups_alloc(int n, struct frontend_parse_PatGroup * * out) {
     struct frontend_parse_PatGroup * g;
     int i;
@@ -2379,6 +2400,7 @@ static int pat_groups_alloc(int n, struct frontend_parse_PatGroup * * out) {
     (*out) = g;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:291 */
 static int pat_group_copy(struct frontend_parse_PatGroup * dst, const struct frontend_parse_PatGroup * src) {
     dst->conds = (char *)(0);
     dst->condlen = 0;
@@ -2408,6 +2430,7 @@ static int pat_group_copy(struct frontend_parse_PatGroup * dst, const struct fro
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:321 */
 static int pat_groups_copy(struct frontend_parse_PatGroup * * out, int * nout, const struct frontend_parse_PatGroup * src, int n) {
     struct frontend_parse_PatGroup * g;
     int i;
@@ -2428,6 +2451,7 @@ static int pat_groups_copy(struct frontend_parse_PatGroup * * out, int * nout, c
     (*nout) = n;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:342 */
 static int pat_groups_append(struct frontend_parse_PatGroup * * acc, int * nacc, const struct frontend_parse_PatGroup * src, int n) {
     struct frontend_parse_PatGroup * grown;
     int i;
@@ -2452,6 +2476,7 @@ static int pat_groups_append(struct frontend_parse_PatGroup * * acc, int * nacc,
     (*nacc) = (base + n);
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:367 */
 static int pat_cond_add(const char * row) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++) {
@@ -2461,6 +2486,7 @@ static int pat_cond_add(const char * row) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:378 */
 static int pat_sig_add(const char * s) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++) {
@@ -2470,6 +2496,7 @@ static int pat_sig_add(const char * s) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:389 */
 static void pat_root_set(int form, int variant) {
     int i;
     for (i = 0; i < frontend_parse_g_pat.ngrp; i++) {
@@ -2477,6 +2504,7 @@ static void pat_root_set(int form, int variant) {
         frontend_parse_g_pat.grp[i].root_variant = variant;
     }
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:401 */
 static int pat_group_bind_add(const char * name, const char * type, const char * path) {
     int i;
     int j;
@@ -2508,6 +2536,7 @@ static int pat_group_bind_add(const char * name, const char * type, const char *
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:432 */
 static int pat_cond_bind_ok(struct frontend_sym_Symbols * sym, const char * type) {
     const char * r;
     if (pat_int_base(type)) {
@@ -2519,6 +2548,7 @@ static int pat_cond_bind_ok(struct frontend_sym_Symbols * sym, const char * type
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:447 */
 static int pat_bind_finish(struct frontend_parse_Stmt * self, int line, int col) {
     char msgbuf[3 * MAX_TEXT];
     struct frontend_parse_PatGroup * ref;
@@ -2638,6 +2668,7 @@ static int pat_bind_finish(struct frontend_parse_Stmt * self, int line, int col)
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:562 */
 static int pat_group_variant(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp))) {
@@ -2652,6 +2683,7 @@ static int pat_group_variant(int gi) {
     }
     return g->root_variant;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:574 */
 static int pat_group_mention(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp))) {
@@ -2663,6 +2695,7 @@ static int pat_group_mention(int gi) {
     }
     return g->root_variant;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:585 */
 static int pat_group_catch(int gi) {
     struct frontend_parse_PatGroup * g;
     if (((gi < 0) || (gi >= frontend_parse_g_pat.ngrp))) {
@@ -2677,6 +2710,7 @@ static int pat_group_catch(int gi) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:602 */
 static int pat_arm_finish(int * arm_num) {
     struct frontend_parse_PatGroup * grp;
     char * out;
@@ -2765,6 +2799,7 @@ static int pat_arm_finish(int * arm_num) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:673 */
 static int pat_char_value(const char * p, int len) {
     char c;
     if ((((len < 3) || (p[0] != '\'')) || (p[(len - 1)] != '\''))) {
@@ -2812,6 +2847,7 @@ static int pat_char_value(const char * p, int len) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:699 */
 static int pat_int_base(const char * b) {
     static const char * names[] = {
         "int", "char", "bool", "_Bool", "short", "long", "signed",

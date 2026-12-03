@@ -37,8 +37,7 @@
 #include "LModule.h"
 #include "LModuleTypes.h"
 
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 struct ct_buf;
 struct Str;
@@ -210,6 +209,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;

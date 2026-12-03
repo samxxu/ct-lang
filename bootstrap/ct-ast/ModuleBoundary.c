@@ -12,8 +12,7 @@
 #include "Cache.h"
 #include "Diag.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct"
 #include <stdio.h>
@@ -192,6 +191,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -255,6 +259,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:56 */
 int frontend_module_c_manifest_boundary(const char * dir) {
     char * p;
     char line[512];
@@ -310,6 +315,7 @@ int frontend_module_c_manifest_boundary(const char * dir) {
     fclose(f);
     return r;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:96 */
 int frontend_module_ct_append_flags(char * * buf, int * cap, int init, const char * val) {
     if (((!val) || (!val[0]))) {
         return 0;
@@ -322,6 +328,7 @@ int frontend_module_ct_append_flags(char * * buf, int * cap, int init, const cha
     }
     return tool_sh_ct_text_cat(buf, cap, val);
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:107 */
 int frontend_module_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     if (((!frag) || (!frag[0]))) {
         return 0;
@@ -331,12 +338,14 @@ int frontend_module_ct_cmd_raw(char * * cmd, int * cap, const char * frag) {
     }
     return tool_sh_ct_text_cat(cmd, cap, frag);
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:118 */
 int frontend_module_ct_cmd_token(char * * cmd, int * cap, const char * tok) {
     if (((((*cmd) != 0) && ((*cmd)[0] != 0)) && (tool_sh_ct_text_cat(cmd, cap, " ") != 0))) {
         return (-1);
     }
     return tool_sh_ct_text_quote(cmd, cap, tok);
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:132 */
 int frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     const char * p;
     const char * start;
@@ -374,6 +383,7 @@ int frontend_module_ct_cmd_flags(char * * cmd, int * cap, const char * flags) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:163 */
 int frontend_module_ct_ensure_dir(const char * path) {
     struct stat st;
     if (stat(path, (&st)) == 0) {
@@ -381,6 +391,7 @@ int frontend_module_ct_ensure_dir(const char * path) {
     }
     return ((mkdir(path, 493) == 0) ? 0 : (-1));
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:175 */
 int frontend_module_ct_norm_path(const char * in, char * * out) {
     char buf[4096];
     if (realpath(in, buf)) {
@@ -391,6 +402,7 @@ int frontend_module_ct_norm_path(const char * in, char * * out) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:189 */
 int frontend_module_ct_pkg_key(const char * root, const char * key, const char * * out) {
     char * path;
     char * buf;
@@ -459,6 +471,7 @@ int frontend_module_ct_pkg_key(const char * root, const char * key, const char *
     }
     return found;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:252 */
 int frontend_module_ct_rel_cands(const char * root, const char * rel, char * * first, char * * fallback) {
     const char * ns;
     size_t nl;
@@ -475,6 +488,7 @@ int frontend_module_ct_rel_cands(const char * root, const char * rel, char * * f
     (*fallback) = tool_sh_ct_scratch_dup(rel);
     return 2;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:273 */
 int frontend_module_ct_root_find(const char * root, const char * rel, char * * out, int * is_hdr, int * is_map, char * * err) {
     char * flat;
     char * doubled;
@@ -541,6 +555,7 @@ int frontend_module_ct_root_find(const char * root, const char * rel, char * * o
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:333 */
 int frontend_module_has_word(const char * s, const char * w) {
     size_t wn = strlen(w);
     const char * p = s;
@@ -561,6 +576,7 @@ int frontend_module_has_word(const char * s, const char * w) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:357 */
 const char * frontend_module_io_header_for(const char * name) {
     static const char * const stdio_fns[13] = {
         "printf", "fprintf", "sprintf", "snprintf",
@@ -583,6 +599,7 @@ const char * frontend_module_io_header_for(const char * name) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/module/ModuleBoundary.h.ct:372 */
 int frontend_module_word_is(const char * s, const char * w) {
     size_t n = strlen(w);
     if (strncmp(s, w, n) != 0) {

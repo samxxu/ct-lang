@@ -19,8 +19,7 @@
 #include "StmtMatch.h"
 #include "StmtLoop.h"
 #include "StmtSwitch.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtControl.h.ct"
 #include <limits.h>
@@ -266,6 +265,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -307,6 +311,7 @@ const struct frontend_parse_StmtControl_vtbl frontend_parse_Stmt_frontend_parse_
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
 static int frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int k;
@@ -338,6 +343,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
 static int frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     if (n < 0) {
@@ -364,6 +370,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *se
     return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].next);
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
 static int frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2))) {
@@ -378,6 +385,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(v
     return tool_diag_ct_sem_error(line, 0, "non-void function may not return a value", _self->mem->path);
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
 static int frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     (void)(_self);
@@ -395,6 +403,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self)
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:230 */
 static int frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
     struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
     int i;

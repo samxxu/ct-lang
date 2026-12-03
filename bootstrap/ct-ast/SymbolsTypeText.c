@@ -4,8 +4,7 @@
 #include "SymbolsTypeText.h"
 #include "Intern.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct"
 #include <stdlib.h>
@@ -184,6 +183,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -257,6 +261,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:78 */
 void frontend_sym_adt_strip_type(const char * in, char * out, int cap) {
     const char * b;
     size_t n;
@@ -304,6 +309,7 @@ void frontend_sym_adt_strip_type(const char * in, char * out, int cap) {
         memmove(out, b, (strlen(b) + 1));
     }
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:104 */
 const char * frontend_sym_adt_strip_type_text(const char * in) {
     const char * b;
     size_t n;
@@ -348,6 +354,7 @@ const char * frontend_sym_adt_strip_type_text(const char * in) {
     }
     return runtime_text_ct_intern_len(b, (int)(n));
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:126 */
 int frontend_sym_ct_generic_subst(const char * in, const char * word, const char * repl, char * out, int cap) {
     int n;
     int wl;
@@ -385,6 +392,7 @@ int frontend_sym_ct_generic_subst(const char * in, const char * word, const char
     out[n] = 0;
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:165 */
 char * * frontend_sym_ct_rows_reserve(char * * rows, int have, int need, int * got) {
     char * * grown;
     int cap;
@@ -438,6 +446,7 @@ char * * frontend_sym_ct_rows_reserve(char * * rows, int have, int need, int * g
     }
     return grown;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:205 */
 const char * * frontend_sym_ct_text_rows_reserve(const char * * rows, int have, int need, int * got) {
     const char * * grown;
     int cap;
@@ -485,6 +494,7 @@ const char * * frontend_sym_ct_text_rows_reserve(const char * * rows, int have, 
     }
     return grown;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:239 */
 int frontend_sym_ct_inst_arg_count(const char * in) {
     const char * p;
     const char * lt;
@@ -526,6 +536,7 @@ int frontend_sym_ct_inst_arg_count(const char * in) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:263 */
 static const char * inst_enc_one_text(const char * arg) {
     char * buf = 0;
     int cap = 0;
@@ -606,6 +617,7 @@ static const char * inst_enc_one_text(const char * arg) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:306 */
 const char * frontend_sym_ct_inst_encode_text(const char * tmpl, int nargs, char * * args) {
     char * buf = 0;
     int cap = 0;
@@ -651,6 +663,7 @@ const char * frontend_sym_ct_inst_encode_text(const char * tmpl, int nargs, char
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:340 */
 int frontend_sym_ct_inst_encode(const char * tmpl, int nargs, char * * args, char * out, int cap) {
     const char * enc;
     size_t n;
@@ -665,6 +678,7 @@ int frontend_sym_ct_inst_encode(const char * tmpl, int nargs, char * * args, cha
     memcpy(out, enc, (n + 1));
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:358 */
 int frontend_sym_ct_inst_split(const char * in, const char * * name, int * nargs, char * * args, int argcap, const char * * tail) {
     const char * p;
     const char * lt;
@@ -767,6 +781,7 @@ int frontend_sym_ct_inst_split(const char * in, const char * * name, int * nargs
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:423 */
 int frontend_sym_ct_is_container_type(const char * type) {
     size_t n;
     if (type == 0) {
@@ -787,6 +802,7 @@ int frontend_sym_ct_is_container_type(const char * type) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:439 */
 int frontend_sym_ct_is_string_value_type(const char * type) {
     const char * b;
     size_t n;
@@ -815,6 +831,7 @@ int frontend_sym_ct_is_string_value_type(const char * type) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:459 */
 int frontend_sym_ct_type_canon(const char * in, char * out, int cap) {
     int n = 0;
     int sp = 0;
@@ -856,6 +873,7 @@ int frontend_sym_ct_type_canon(const char * in, char * out, int cap) {
     out[n] = 0;
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:495 */
 const char * frontend_sym_ct_type_canon_text(const char * in) {
     char * buf = 0;
     int cap = 0;
@@ -904,6 +922,7 @@ const char * frontend_sym_ct_type_canon_text(const char * in) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:535 */
 const char * frontend_sym_ct_generic_subst_text(const char * in, const char * word, const char * repl) {
     char * buf = 0;
     int cap = 0;
@@ -945,6 +964,7 @@ const char * frontend_sym_ct_generic_subst_text(const char * in, const char * wo
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:570 */
 int frontend_sym_ct_row_set(char * * rows, int i, const char * s) {
     char * p;
     size_t n;
@@ -964,6 +984,7 @@ int frontend_sym_ct_row_set(char * * rows, int i, const char * s) {
     rows[i] = p;
     return 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:588 */
 int frontend_sym_generic_tag_prefix(const char * in, const char * p) {
     const char * e;
     const char * s;
@@ -979,9 +1000,11 @@ int frontend_sym_generic_tag_prefix(const char * in, const char * p) {
     n = (int)((e - s));
     return ((((n == 6) && (strncmp(s, "struct", 6) == 0)) || ((n == 5) && (strncmp(s, "union", 5) == 0))) || ((n == 4) && (strncmp(s, "enum", 4) == 0)));
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:603 */
 int frontend_sym_generic_word_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:611 */
 const char * frontend_sym_impl_arg_canon_text(const char * arg) {
     const char * s = arg;
     char * out;
@@ -999,6 +1022,7 @@ const char * frontend_sym_impl_arg_canon_text(const char * arg) {
     out[n] = 0;
     return runtime_text_ct_intern(out);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:629 */
 int frontend_sym_impl_pat_split(const char * pat, const char * * name, char * * args, int argcap, int * na) {
     const char * lt = strchr(pat, '<');
     const char * end;
@@ -1060,6 +1084,7 @@ int frontend_sym_impl_pat_split(const char * pat, const char * * name, char * * 
     (*na) = n;
     return (n > 0);
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:670 */
 int frontend_sym_inst_enc_one(const char * arg, char * out, int cap) {
     int n = 0;
     int rl;
@@ -1140,6 +1165,7 @@ int frontend_sym_inst_enc_one(const char * arg, char * out, int cap) {
     out[n] = 0;
     return n;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:718 */
 void frontend_sym_meth_host_key(const char * host, char * out, int cap) {
     const char * p;
     int i;
@@ -1160,6 +1186,7 @@ void frontend_sym_meth_host_key(const char * host, char * out, int cap) {
     }
     out[i] = 0;
 }
+/* selfhost/ct-ast/frontend/sym/SymbolsTypeText.h.ct:739 */
 const char * frontend_sym_type_key_text_low(const char * in) {
     char * raw = 0;
     char * w = 0;

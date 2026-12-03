@@ -10,8 +10,7 @@
 #include "Symbols.h"
 #include "Diag.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/MapBuild.h.ct"
 #include <stdio.h>
@@ -195,6 +194,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -248,6 +252,7 @@ static char * mapb_capture(struct frontend_parse_MapBuild *, int *);
 void frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct frontend_parse_MapBuild * frontend_parse_mapbuild_get(void);
 static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
 static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     char * arg;
@@ -475,6 +480,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
 static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     char * o = tool_sh_ct_scratch_alloc(TEXT_LIMIT);
@@ -572,6 +578,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
     return 0;
 }
 
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
 static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     const char * src;
@@ -734,6 +741,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void
     return NO_NODE;
 }
 
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1123 */
 static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
     struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
     const char * tname;
@@ -1173,6 +1181,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:76 */
 static int mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     int cap;
     struct frontend_module_MapTable * grown;
@@ -1198,6 +1207,7 @@ static int mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     (*self->mapcap) = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:97 */
 static int mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, int need) {
     int cap;
     struct frontend_module_MapBind * grown;
@@ -1223,6 +1233,7 @@ static int mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct front
     m->bcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:117 */
 static int mapb_ensure_params(struct frontend_parse_MapBuild * self, struct frontend_module_MapBind * b, int need) {
     int cap;
     int i;
@@ -1265,9 +1276,11 @@ static int mapb_ensure_params(struct frontend_parse_MapBuild * self, struct fron
     b->pcap = cap;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:144 */
 static int mapb_ident(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:150 */
 static int mapb_type_word(const char * s) {
     static const char * words[] = {
         "int", "char", "short", "long", "unsigned", "signed", "float", "double",
@@ -1281,6 +1294,7 @@ static int mapb_type_word(const char * s) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:159 */
 static int mapb_all_caps(const char * s) {
     int i;
     if ((!s[0])) {
@@ -1294,6 +1308,7 @@ static int mapb_all_caps(const char * s) {
     }
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:170 */
 static int mapb_param_index(struct frontend_module_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++) {
@@ -1303,6 +1318,7 @@ static int mapb_param_index(struct frontend_module_MapBind * b, const char * nam
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:182 */
 static int check_static_call(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b) {
     char * tok;
     char prevbuf[2];
@@ -1531,6 +1547,7 @@ static int check_static_call(struct frontend_parse_MapBuild * self, struct front
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:369 */
 static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) {
     const char * src = self->lex->src;
     int i = self->lex->pos;
@@ -1589,6 +1606,7 @@ static char * mapb_capture(struct frontend_parse_MapBuild * self, int * endpos) 
     (*endpos) = i;
     return buf;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1132 */
 void frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * maps, int * nmaps, int * mapcap, int * unit_is_map) {
     frontend_parse_g_mapbuild.lex = (struct frontend_lex_Lexer *)(lex);
     frontend_parse_g_mapbuild.sup = (struct frontend_parse_ParseSupport *)(sup);
@@ -1599,6 +1617,7 @@ void frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void * 
     frontend_parse_g_mapbuild.mapcap = mapcap;
     frontend_parse_g_mapbuild.unit_is_map = unit_is_map;
 }
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1145 */
 struct frontend_parse_MapBuild * frontend_parse_mapbuild_get(void) {
     return (&frontend_parse_g_mapbuild);
 }

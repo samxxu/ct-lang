@@ -38,8 +38,7 @@
 #include "LModule.h"
 #include "LModuleTypes.h"
 
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 struct ct_buf;
 struct Str;
@@ -211,6 +210,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -253,6 +257,7 @@ extern const struct backend_emit_EmitOps_vtbl backend_emit_Emitter_backend_emit_
 void backend_emit_ct_emit_bind(void *, void *, void *, void *, const char *, char * *, const char *);
 void backend_emit_ct_emit_bind_tables(void *, int *, void *, int *, void *, int *, int *, int *, int *, int *, int *, int *, int *);
 void backend_emit_ct_emit_bind_units(void *);
+void backend_emit_ct_emit_bind_layout(int *);
 void backend_emit_ct_emit_bind_flags(int *, char *, int *);
 void backend_emit_ct_emit_bind_plan(struct backend_lir_LModulePlan *);
 void backend_emit_ct_emit_bind_io_mask(int);

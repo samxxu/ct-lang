@@ -9,8 +9,7 @@
 #include "PkgInstall.h"
 #include "PkgIndex.h"
 #include "PkgText.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/tool/pkg/Pkg.h.ct"
 #include <stdio.h>
@@ -195,6 +194,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -255,6 +259,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:208 */
 static int pkg_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     const char * path;
     char * line;
@@ -490,6 +495,7 @@ static int pkg_index_verify(int argc, char * * argv, const char * prog, const ch
         fprintf(stderr, "%s: out of memory while verifying '%s'\n", prog, path);
         return 2;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:425 */
 int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     char * list_path;
     char * out_path;
@@ -984,6 +990,7 @@ int tool_pkg_pkg_index_refresh(int argc, char * * argv, const char * prog, const
         fprintf(stderr, "%s: out of memory while refreshing '%s'\n", prog, out_path);
         return 2;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:895 */
 int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, int * nroots, int * rootcap, char * * * notes, int * nnotes, int * notecap) {
     FILE * f;
     char * line;
@@ -1179,6 +1186,7 @@ int tool_pkg_ct_pkg_lock_roots(const char * prog, int locked, char * * * roots, 
     (void)(prog);
     return 0;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1084 */
 int tool_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     tool_pkg_g_pkg.prog = prog;
@@ -1189,6 +1197,7 @@ int tool_pkg_ct_pkg_get(int argc, char * * argv, const char * prog, const char *
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1101 */
 int tool_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     tool_pkg_g_pkg.prog = prog;
@@ -1197,6 +1206,7 @@ int tool_pkg_ct_pkg_install(int argc, char * * argv, const char * prog, const ch
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1113 */
 int tool_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     tool_pkg_g_pkg.prog = prog;
@@ -1223,6 +1233,7 @@ int tool_pkg_ct_pkg_update(int argc, char * * argv, const char * prog, const cha
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1143 */
 int tool_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     int strict = 0;
@@ -1257,6 +1268,7 @@ int tool_pkg_ct_pkg_verify(int argc, char * * argv, const char * prog, const cha
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1178 */
 int tool_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const char * version) {
     int ai;
     tool_pkg_g_pkg.prog = prog;
@@ -1282,12 +1294,14 @@ int tool_pkg_ct_pkg_migrate(int argc, char * * argv, const char * prog, const ch
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return ai;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1207 */
 int tool_pkg_ct_index_verify(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     rc = pkg_index_verify(argc, argv, prog, version);
     tool_pkg_pkgo_owned_free((&tool_pkg_g_pkg));
     return rc;
 }
+/* selfhost/ct-ast/tool/pkg/Pkg.h.ct:1219 */
 int tool_pkg_ct_index_refresh(int argc, char * * argv, const char * prog, const char * version) {
     int rc;
     rc = tool_pkg_pkg_index_refresh(argc, argv, prog, version);

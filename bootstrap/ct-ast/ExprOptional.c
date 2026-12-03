@@ -17,8 +17,7 @@
 #include "ExprAdtCtor.h"
 #include "ExprNewObject.h"
 #include "ExprSubscript.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprOptional.h.ct"
 #include <stdio.h>
@@ -262,6 +261,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -303,6 +307,7 @@ const struct frontend_parse_ExprOptional_vtbl frontend_parse_Expr_frontend_parse
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:169 */
 static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void *self) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int sp;
@@ -368,6 +373,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void 
     return kind;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:190 */
 static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * label;
@@ -388,6 +394,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void *s
     return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("optional chain result must be a pointer or scalar; '%s' has no NULL representation", label), _self->sup->mem->path);
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:264 */
 static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self, int recv, const char * fname, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * rty;
@@ -476,6 +483,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self,
     return m;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:315 */
 static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *self, int recv, int idx, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     const char * rty;
@@ -541,6 +549,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *s
     return m;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:327 */
 static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check(void *self, int n, int line, int col) {
     struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
     int at = n;

@@ -10,8 +10,7 @@
 #include "CleanupPlanner.h"
 #include "LowerExpr.h"
 #include "LModuleTypes.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/backend/lir/LowerStmt.h.ct"
 #include <stdio.h>
@@ -261,6 +260,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -338,6 +342,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:157 */
 static int lw_match_bind_stmt(struct backend_lir_LowerSession * w, const char * type, const char * name, const char * path, int match_temp, const char * conds) {
     int sid;
     int k;
@@ -356,6 +361,7 @@ static int lw_match_bind_stmt(struct backend_lir_LowerSession * w, const char * 
     w->l->stmts[(sid - 1)].aux = k;
     return sid;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:178 */
 static int lw_is_match_yield(struct backend_lir_LowerSession * w, int tsid) {
     struct backend_tir_ct_tstmt * st;
     struct backend_tir_ct_texpr * a;
@@ -380,6 +386,7 @@ static int lw_is_match_yield(struct backend_lir_LowerSession * w, int tsid) {
     l = (&w->m->exprs[(a->kids[0] - 1)]);
     return (((l->kind == TK_NAME_LOCAL) && l->text) && (strcmp(l->text, "__ct_mres") == 0));
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:194 */
 int backend_lir_lw_match_arm_block(struct backend_lir_LowerSession * w, int arm_tsid, int match_temp, int is_expr, int parent, int ext, int set_matched) {
     struct backend_tir_ct_tstmt * arm;
     struct backend_tir_ct_tstmt * body;
@@ -569,6 +576,7 @@ int backend_lir_lw_match_arm_block(struct backend_lir_LowerSession * w, int arm_
     }
     return blk;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:331 */
 static int lw_emit_hoists(struct backend_lir_LowerSession * w, int block) {
     int i;
     int k;
@@ -624,6 +632,7 @@ static int lw_emit_hoists(struct backend_lir_LowerSession * w, int block) {
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:380 */
 static int lw_hoist_for(struct backend_lir_LowerSession * w, int block, int teid, int top, int temps) {
     if (teid <= 0) {
         return 0;
@@ -639,6 +648,7 @@ static int lw_hoist_for(struct backend_lir_LowerSession * w, int block, int teid
     }
     return lw_emit_hoists(w, block);
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:391 */
 static int lw_one_stmt(struct backend_lir_LowerSession * w, int tsid, int block, int * out) {
     struct backend_tir_ct_tstmt * s;
     int sid;
@@ -745,6 +755,7 @@ static int lw_one_stmt(struct backend_lir_LowerSession * w, int tsid, int block,
         return 0;
     }
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:485 */
 static int lw_stmt_decl(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1019,6 +1030,7 @@ static int lw_stmt_decl(struct backend_lir_LowerSession * w, struct backend_tir_
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:777 */
 static int lw_stmt_decls(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1045,6 +1057,7 @@ static int lw_stmt_decls(struct backend_lir_LowerSession * w, struct backend_tir
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:801 */
 static int lw_stmt_expr(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1143,6 +1156,7 @@ static int lw_stmt_expr(struct backend_lir_LowerSession * w, struct backend_tir_
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:914 */
 static int lw_stmt_ret(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1387,6 +1401,7 @@ static int lw_stmt_ret(struct backend_lir_LowerSession * w, struct backend_tir_c
         return __ct_sret73;
     }
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1104 */
 static int lw_stmt_if(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1439,6 +1454,7 @@ static int lw_stmt_if(struct backend_lir_LowerSession * w, struct backend_tir_ct
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1136 */
 static int lw_stmt_while(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1473,6 +1489,7 @@ static int lw_stmt_while(struct backend_lir_LowerSession * w, struct backend_tir
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1157 */
 static int lw_stmt_for(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1546,6 +1563,7 @@ static int lw_stmt_for(struct backend_lir_LowerSession * w, struct backend_tir_c
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1213 */
 static int lw_stmt_loop(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1601,6 +1619,7 @@ static int lw_stmt_loop(struct backend_lir_LowerSession * w, struct backend_tir_
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1255 */
 static int lw_stmt_foreach(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1642,6 +1661,7 @@ static int lw_stmt_foreach(struct backend_lir_LowerSession * w, struct backend_t
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1289 */
 static int lw_stmt_jump(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1718,6 +1738,7 @@ static int lw_stmt_jump(struct backend_lir_LowerSession * w, struct backend_tir_
         return __ct_sret80;
     }
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1334 */
 static int lw_stmt_delete(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1772,6 +1793,7 @@ static int lw_stmt_delete(struct backend_lir_LowerSession * w, struct backend_ti
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1376 */
 static int lw_stmt_switch(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1802,6 +1824,7 @@ static int lw_stmt_switch(struct backend_lir_LowerSession * w, struct backend_ti
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1397 */
 static int lw_stmt_case(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1860,6 +1883,7 @@ static int lw_stmt_case(struct backend_lir_LowerSession * w, struct backend_tir_
     (*out) = 0;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1437 */
 static int lw_stmt_do(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1890,6 +1914,7 @@ static int lw_stmt_do(struct backend_lir_LowerSession * w, struct backend_tir_ct
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1458 */
 static int lw_stmt_match(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     int e;
@@ -1955,6 +1980,7 @@ static int lw_stmt_match(struct backend_lir_LowerSession * w, struct backend_tir
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1515 */
 static int lw_stmt_goto(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -1972,6 +1998,7 @@ static int lw_stmt_goto(struct backend_lir_LowerSession * w, struct backend_tir_
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1529 */
 static int lw_stmt_label(struct backend_lir_LowerSession * w, struct backend_tir_ct_tstmt * s, int tsid, int block, int * out) {
     int sid;
     (void)(tsid);
@@ -2007,6 +2034,7 @@ static int lw_stmt_label(struct backend_lir_LowerSession * w, struct backend_tir
     (*out) = sid;
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1560 */
 static int lw_fill_block(struct backend_lir_LowerSession * w, int tsid, int blk) {
     struct backend_tir_ct_tstmt * s;
     int i;
@@ -2033,6 +2061,7 @@ static int lw_fill_block(struct backend_lir_LowerSession * w, int tsid, int blk)
     }
     return 0;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1578 */
 int backend_lir_lw_block_new(struct backend_lir_LowerSession * w, int tsid, int kind, int parent, int * loop) {
     struct backend_tir_ct_tstmt * s;
     int blk;
@@ -2073,6 +2102,7 @@ int backend_lir_lw_block_new(struct backend_lir_LowerSession * w, int tsid, int 
     }
     return blk;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1602 */
 int backend_lir_lw_block_finish(struct backend_lir_LowerSession * w, int tsid, int blk, int kind) {
     struct backend_tir_ct_tstmt * s = (&w->m->stmts[(tsid - 1)]);
     int loop = (((kind == LB_WHILE_BODY) || (kind == LB_FOR_BODY)) || (kind == LB_DO_BODY));
@@ -2102,6 +2132,7 @@ int backend_lir_lw_block_finish(struct backend_lir_LowerSession * w, int tsid, i
     }
     return blk;
 }
+/* selfhost/ct-ast/backend/lir/LowerStmt.h.ct:1631 */
 int backend_lir_lw_block_stmt(struct backend_lir_LowerSession * w, int tsid, int kind, int parent) {
     int blk;
     int loop = 0;

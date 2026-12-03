@@ -4,8 +4,7 @@
 #include "Lexer.h"
 #include "StmtRangeText.h"
 #include "Intern.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct"
 #include <stdio.h>
@@ -182,6 +181,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -236,6 +240,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:34 */
 void frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, int cap) {
     int i = 0;
     if (lx->tok == T_NUM) {
@@ -256,6 +261,7 @@ void frontend_parse_range_spelling(struct frontend_lex_Lexer * lx, char * out, i
         snprintf(out, (size_t)(cap), "%s", "end of file");
     }
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:57 */
 const char * frontend_parse_range_spelling_text(struct frontend_lex_Lexer * lx) {
     const char * t;
     if (lx->tok == T_NUM) {
@@ -278,6 +284,7 @@ const char * frontend_parse_range_spelling_text(struct frontend_lex_Lexer * lx) 
     }
     return t;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:73 */
 int frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, long * out, const char * * spell) {
     const char * text;
     const char * p;
@@ -326,6 +333,7 @@ int frontend_parse_range_bound_value_text(struct frontend_lex_Lexer * lx, long *
     (*out) = v;
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/StmtRangeScan.h.ct:107 */
 int frontend_parse_range_bound_value(struct frontend_lex_Lexer * lx, long * out, char * spell, int cap) {
     const char * t = "";
     int rc = frontend_parse_range_bound_value_text(lx, out, (&t));

@@ -10,8 +10,7 @@
 #include "Intern.h"
 #include "Diag.h"
 #include "Sh.h"
-#include "Vec.h"
-#include "Result.h"
+#include "ct_runtime.h"
 
 #line 1 "selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct"
 #include <stdio.h>
@@ -187,6 +186,11 @@ struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
+struct frontend_module_ct_amal_buf;
+struct frontend_module_ct_amal_item;
+struct frontend_module_ct_amal_list;
+struct frontend_module_ct_amal_merge;
+struct frontend_module_RuntimeAmalgam;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -263,6 +267,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:89 */
 const char * frontend_parse_tnorm_text(const char * in) {
     char * buf = 0;
     int cap = 0;
@@ -298,6 +303,7 @@ const char * frontend_parse_tnorm_text(const char * in) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:120 */
 const char * frontend_parse_tbase_text(const char * k) {
     char * buf = 0;
     int cap = 0;
@@ -324,6 +330,7 @@ const char * frontend_parse_tbase_text(const char * k) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:144 */
 int frontend_parse_arg_class_text(const char * formal, const char * actual, const char * * fb, const char * * ab) {
     const char * fk;
     const char * ak;
@@ -387,6 +394,7 @@ int frontend_parse_arg_class_text(const char * formal, const char * actual, cons
     }
     return 2;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:176 */
 int frontend_parse_arg_class(const char * formal, const char * actual, char * fb, int fcap, char * ab, int acap) {
     const char * f;
     const char * a;
@@ -408,9 +416,11 @@ int frontend_parse_arg_class(const char * formal, const char * actual, char * fb
     }
     return r;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:189 */
 int frontend_parse_id_char(int c) {
     return (((((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z'))) || ((c >= '0') && (c <= '9'))) || (c == '_'));
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:200 */
 int frontend_parse_inst_impl_score(int ii) {
     int i;
     int j;
@@ -436,6 +446,7 @@ int frontend_parse_inst_impl_score(int ii) {
     }
     return s;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:220 */
 int frontend_parse_plist_next(const char * p, int * pos, char * out, int cap) {
     int i;
     int n;
@@ -463,6 +474,7 @@ int frontend_parse_plist_next(const char * p, int * pos, char * out, int cap) {
     (*pos) = i;
     return 1;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:241 */
 int frontend_parse_qual_at(const char * p, int prev_id) {
     if (prev_id) {
         return 0;
@@ -484,12 +496,14 @@ int frontend_parse_qual_at(const char * p, int prev_id) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:255 */
 int frontend_parse_ref_type_is_const_value(const char * t) {
     if (((!t) || (strncmp(t, "const ", 6) != 0))) {
         return 0;
     }
     return (strchr(t, '*') == NULL);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:264 */
 int frontend_parse_slice_array_len(const char * dims) {
     int v = 0;
     int i = 0;
@@ -509,6 +523,7 @@ int frontend_parse_slice_array_len(const char * dims) {
     }
     return v;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:284 */
 int frontend_parse_subst_tparam(const char * spell, char * * names, char * * vals, int n, char * out, int cap) {
     const char * k;
     char * kbuf = 0;
@@ -563,6 +578,7 @@ int frontend_parse_subst_tparam(const char * spell, char * * names, char * * val
     snprintf(out, (size_t)(cap), "%s", spell);
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:326 */
 void frontend_parse_tbase(const char * k, char * out, int cap) {
     int n = 0;
     while ((*k)) {
@@ -578,6 +594,7 @@ void frontend_parse_tbase(const char * k, char * out, int cap) {
     }
     out[n] = 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:347 */
 int frontend_parse_tclass(const char * raw, const char * base) {
     if (strcmp(base, "void") == 0) {
         return 3;
@@ -599,6 +616,7 @@ int frontend_parse_tclass(const char * raw, const char * base) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:361 */
 void frontend_parse_tnorm(const char * in, char * out, int cap) {
     int n;
     int prev;
@@ -624,6 +642,7 @@ void frontend_parse_tnorm(const char * in, char * out, int cap) {
     }
     out[n] = 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:388 */
 int frontend_parse_tnumeric(const char * in) {
     int any = 0;
     for (; ; ) {
@@ -647,9 +666,11 @@ int frontend_parse_tnumeric(const char * in) {
     }
     return any;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:407 */
 int frontend_parse_tscalar(const char * w) {
     return (((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0));
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:427 */
 int frontend_parse_tstars(const char * k) {
     int n = 0;
     while ((*k)) {
@@ -660,6 +681,7 @@ int frontend_parse_tstars(const char * k) {
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:437 */
 const char * frontend_parse_plist_next_text(const char * p, int * pos) {
     int i;
     int n;
@@ -685,6 +707,7 @@ const char * frontend_parse_plist_next_text(const char * p, int * pos) {
     (*pos) = i;
     return runtime_text_ct_intern_len((p + start), (n - start));
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:453 */
 const char * frontend_parse_subst_tparam_text(const char * spell, char * * names, char * * vals, int n) {
     const char * k;
     char * kbuf = 0;
@@ -736,6 +759,7 @@ const char * frontend_parse_subst_tparam_text(const char * spell, char * * names
     }
     return runtime_text_ct_intern(spell);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:493 */
 int frontend_parse_ct_overload_count(int impl_node, const char * name) {
     struct runtime_arena_Arena * ar;
     int m;
@@ -752,6 +776,7 @@ int frontend_parse_ct_overload_count(int impl_node, const char * name) {
     }
     return n;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:508 */
 int frontend_parse_ct_overload_pos(int impl_node, int m) {
     struct runtime_arena_Arena * ar;
     int k;
@@ -778,6 +803,7 @@ int frontend_parse_ct_overload_pos(int impl_node, int m) {
     }
     return (-1);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:535 */
 const char * frontend_parse_ct_overload_key_text(const char * type) {
     const char * key;
     const char * hex = "0123456789abcdef";
@@ -845,6 +871,7 @@ const char * frontend_parse_ct_overload_key_text(const char * type) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:590 */
 static int trait_slot_dup(int ti, int mi) {
     struct frontend_sym_Symbols * sym = frontend_sym_symbols_get();
     const char * name;
@@ -869,6 +896,7 @@ static int trait_slot_dup(int ti, int mi) {
     }
     return 0;
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:609 */
 const char * frontend_parse_ct_trait_slot_suffix(int ti, int mi) {
     struct frontend_sym_Symbols * sym = frontend_sym_symbols_get();
     struct frontend_sym_MethodSig * m;
@@ -903,6 +931,7 @@ const char * frontend_parse_ct_trait_slot_suffix(int ti, int mi) {
         tool_sh_ct_text_free((&buf), (&cap));
         return (const char *)(0);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:634 */
 const char * frontend_parse_ct_trait_slot_text(int ti, int mi) {
     struct frontend_sym_Symbols * sym = frontend_sym_symbols_get();
     const char * suf;
@@ -921,6 +950,7 @@ const char * frontend_parse_ct_trait_slot_text(int ti, int mi) {
     }
     return runtime_text_ct_internf("%s%s", sym->traits[ti].m[mi].name, suf);
 }
+/* selfhost/ct-ast/frontend/parse/ExprTypeText.h.ct:651 */
 const char * frontend_parse_ct_trait_impl_slot_text(int ti, struct runtime_arena_Arena * ar, int mnode) {
     struct frontend_sym_Symbols * sym = frontend_sym_symbols_get();
     const char * name;
