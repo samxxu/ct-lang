@@ -217,6 +217,16 @@ struct tool_driver_Driver {
 static int drv_lir_body(const char *, void *, int, int, int *, int);
 void tool_driver_ct_driver_bind(void *, void *, void *, void *, void *, void *, const char *);
 int tool_driver_ct_driver_run(int, char * *);
+static const char * tool_driver_g_layer_files[] = {
+    "Vec.h.ct",
+    "Option.h.ct",
+    "Result.h.ct",
+    "Str.h.ct",
+    "String.h.ct",
+    "utf16/U16Str.h.ct",
+    "utf16/U16String.h.ct",
+    "Box.h.ct"
+};
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &tool_driver_Driver_tool_driver_DriverOps_vtable };
 static int tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = (struct tool_driver_Driver *)self;
@@ -272,7 +282,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, con
     }
     for (bi = 0; bi < 8; bi++) {
         const char * base;
-        base = ((bi == 0) ? "Vec.h.ct" : ((bi == 1) ? "Option.h.ct" : ((bi == 2) ? "Result.h.ct" : ((bi == 3) ? "Str.h.ct" : ((bi == 4) ? "String.h.ct" : ((bi == 5) ? "utf16/U16Str.h.ct" : ((bi == 6) ? "utf16/U16String.h.ct" : "Box.h.ct")))))));
+        base = tool_driver_g_layer_files[bi];
         if ((insrc && (!tool_driver_layer_wanted(insrc, bi)))) {
             continue;
         }
@@ -293,7 +303,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, con
                 return (-1);
             }
 {
-                char shimname[64];
+                const char * shimname;
                 char * shimpath;
                 FILE * sf;
                 long ssz;
@@ -319,8 +329,11 @@ static int tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, con
                     }
                     bnl = ((strlen(bnf) > 5) ? (strlen(bnf) - 5) : 0);
                 }
-                if (((bnl > 0) && (bnl < sizeof(shimname)))) {
-                    snprintf(shimname, sizeof(shimname), "%.*s", (int)(bnl), bnf);
+                shimname = (const char *)(0);
+                if (((bnl > 0) && (bnl < 64))) {
+                    shimname = runtime_text_ct_internf("%.*s", (int)(bnl), bnf);
+                }
+                if (shimname) {
                     shimpath = tool_sh_ct_scratch_fmt("%.*s/%s.shim.h", (lastslash ? (int)((lastslash - cand)) : 0), cand, shimname);
                     sf = fopen(shimpath, "rb");
                     if (sf) {
