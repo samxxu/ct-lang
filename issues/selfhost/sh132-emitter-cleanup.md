@@ -56,6 +56,7 @@ ct-ast。逐项提交：
 | P3 | `f48d8c69` | `a09d13e0` | 恒等宏 0、`_retain(&(...))` 0、最长行 163、guard 全 `CT_` |
 | 收口 seam | 见检查输出 | `f645b55f` | break 清理边、AST/LIR 逐字节一致 |
 | 派生物 | — | `78b44216` | seed / goldens / baseline / 测试期望 |
+| ASan 容量 | `check-sanitizers` | `98111192` | raw 重写缓冲按最坏 4 倍估算 |
 
 新增门禁 `test/ast/sh132_cleanup.sh`（14 条，`check-codegen-quality.sh`
 不调用，作为本卡逐项验收脚本）：
@@ -80,7 +81,10 @@ sh132-cleanup: 14 passed, 0 failed
 - P3：`header_guard` 加 `CT_`；删除 `ct_str_append_lit`；`retain` 取
   `&place`；ADT 断言 typedef 折行，最长行 295 → 163。
 - ASan：42_defer / 53_match_adt 用 `-fsanitize=address,undefined` 构建
-  运行，无报错、无新增 leak（`detect_leaks=0`，保持既有口径）。
+  运行，无报错、无新增 leak（`detect_leaks=0`，保持既有口径）。全量
+  `check-sanitizers.sh` 发现 `lw_rewrite_raw` / `lw_rewrite_struct_init`
+  的缓冲估算偏小（170/171/175/176 四个夹具），已按最坏情况放大容量，
+  复跑 709 checks 无 sanitizer 报告。
 - 语义/ABI：15 语料 `-std=c11` 编译 0 warning；`--ir=on/off` 逐字节
   一致；`nm` 全局 `T` 仍为 main + `ct_*`。
 
@@ -95,6 +99,7 @@ sh132-cleanup: 14 passed, 0 failed
 | `check-goldens-ast.sh` | 25/25 + emit 4/4 |
 | `check-codegen-quality.sh`（hard） | OK（G1-T1 0、G1-T2 ≤ baseline、G2 56、G3、G4、SH-131 19/19） |
 | `check-seed.sh` | OK（两轮 fixpoint + hand-edit 负例） |
+| `check-sanitizers.sh` | OK（709 checks，no sanitizer report） |
 | `tools/check.sh g0/g1/g4/g6/g8/g9` | 全绿 |
 | 版本 | 仍 `1.2.5`（本卡只清理生成物，不 bump） |
 
