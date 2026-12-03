@@ -256,13 +256,21 @@ ADT = [
 ]
 
 GROUPS = {"type": TYPE, "fn": FN, "scope": SCOPE, "adt": ADT}
-ENABLED = {"type", "fn"}
+ENABLED = {"type", "fn", "scope"}
 
 # The parse layer keeps one facade per symbol-table role; these names may be
 # called through `sup->...`, and the facade body must use the entry.
 FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type",
           "find_func", "ensure_fn_capacity", "fn_at", "fn_pann",
-          "fn_set_param"}
+          "fn_set_param", "declare_var", "push_scope", "pop_scope",
+          "add_struct", "add_trait", "method_trait_amb_text"}
+
+# `Symbols::fail` / `Symbols::last_error` share their name with an unrelated
+# method on other objects (`ParseSupport::fail`, `Memory::last_error`).  For
+# those two names only a receiver that is a symbol table is a direct call; the
+# name alone cannot tell `sym->fail(` from `sup->fail(`.  Every other method
+# name is unique enough to keep the strict any-receiver check.
+AMBIGUOUS = {"fail", "last_error"}
 
 TRAIT_RX = re.compile(r"pub trait SymbolOps \{(.*?)\n\}", re.S)
 CALL_RX = r"\b([A-Za-z_][A-Za-z0-9_]*)\s*->\s*%s\s*\("
@@ -315,7 +323,15 @@ def expected_body(rec):
     return ("return %s;" % call) if ret != "void" else ("%s;" % call)
 
 
-def check_group(root, group, records):
+def is_symbol_receiver(recv):
+    """True when `recv` is a symbol-table expression rather than a lookalike."""
+    recv = "".join(recv.split())
+    if recv == "symbols_get()":
+        return True
+    return re.split(r"->|\.", recv)[-1] in ("sym", "csym")
+
+
+def check_group(root, group, records, external):
     """Return (errors, moved_call_sites)."""
     errs = []
     base = os.path.join(root, SYMBOLS)
@@ -355,11 +371,19 @@ def check_group(root, group, records):
                 errs.append("entry %s: body is `%s`, expected `%s`"
                             % (entry, body, want))
         allow = {"sup"} if method in FACADE else set()
+        if external.get(entry):
+            errs.append("entry %s: defined in another unit (%s); entries live "
+                        "only in %s"
+                        % (entry, ", ".join(sorted(
+                            os.path.relpath(p, root) for p in external[entry])),
+                           SYMBOLS))
         rx = re.compile(CALL_RX % re.escape(method))
         for path, text in others:
             for m in rx.finditer(text):
                 recv = m.group(1)
                 if recv in allow:
+                    continue
+                if method in AMBIGUOUS and not is_symbol_receiver(recv):
                     continue
                 line = text.count("\n", 0, m.start()) + 1
                 errs.append("%s:%d: %s still calls `%s->%s(`; use `%s(...)`"
@@ -462,10 +486,16 @@ def check(root):
                         % ", ".join(missing))
 
     moved = 0
+    external = {}
+    for path in symbol_units(root):
+        if os.path.abspath(path) == os.path.abspath(sym_path):
+            continue
+        for f in free_functions(root, path):
+            external.setdefault(f["name"], []).append(path)
     for group in ("type", "fn", "scope", "adt"):
         if group not in ENABLED:
             continue
-        group_errs, n = check_group(root, group, GROUPS[group])
+        group_errs, n = check_group(root, group, GROUPS[group], external)
         errs.extend(group_errs)
         moved += n
     if not errs:
@@ -571,6 +601,17 @@ def selftest():
             fh.write("\nint sym_type_find(struct Symbols *self, const char *name)\n"
                      "{\n    return self->find_type(name);\n}\n")
 
+    def scope_drop_entry(root):
+        edit(os.path.join(root, SYMBOLS),
+             "struct Var *sym_scope_var_at(struct Symbols *self, int i)\n"
+             "{\n    return self->var_at(i);\n}\n", "")
+
+    def scope_stray_direct(root):
+        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\nstatic int sym_layout_probe_scope(struct Symbols *sym)\n"
+                     "{\n    return sym->var_at(0) ? 1 : 0;\n}\n")
+
     fails = 0
     fails += negative("missing entry definition", drop_entry)
     fails += negative("wrong entry route", wrong_route)
@@ -578,6 +619,8 @@ def selftest():
     fails += negative("stray direct call", stray_direct)
     fails += negative("missing prototype", missing_prototype)
     fails += negative("entry copied into another unit", external_entry)
+    fails += negative("scope entry missing", scope_drop_entry)
+    fails += negative("scope stray direct call", scope_stray_direct)
     fails += negative("S10 inline realloc", s10_inline_realloc)
     fails += negative("S10 shared grower missing", s10_no_helper)
     fails += negative("S10 grower bypassed", s10_no_route)
