@@ -522,6 +522,13 @@ if sh test/errors/run.sh "$work/ct-ast" >"$work/errors.out" 2>&1; then
 else
     bad "test/errors" "$(grep -m3 'FAIL test/errors' "$work/errors.out" | tr '\n' ' ')"
 fi
+# G5: the driver must be able to fail; the selftest feeds it an accepted
+# program and an absent pin.
+if sh test/errors/selftest.sh "$work/ct-ast" >"$work/errors-self.out" 2>&1; then
+    ok "negative corpus driver selftest (accepted/wrong-pin negatives red)"
+else
+    bad "test/errors selftest" "$(grep -m3 'FAIL test/errors' "$work/errors-self.out" | tr '\n' ' ')"
+fi
 
 # Phase 26 (SH-62 / SH-64): the systemic defence. A type parameter must be gone
 # from an emitted instance -- an instance substitutes it -- so a residual `T`

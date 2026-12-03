@@ -1,1 +1,1 @@
-error: expected trait name after 'impl'
+error: expected a trait name

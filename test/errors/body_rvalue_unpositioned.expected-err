@@ -1,1 +1,1 @@
-error: an rvalue receiver must start the statement or an initialiser
+error: a method call on a temporary is only allowed at the start of a statement or of an assignment

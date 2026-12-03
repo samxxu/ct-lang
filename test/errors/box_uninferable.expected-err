@@ -1,1 +1,1 @@
-error: cannot infer the type of 'x'
+error: cannot box this expression

@@ -22,7 +22,10 @@ sh test/errors/run.sh <ct-ast>
 ```
 
 `check-ast.sh` 在 seed 构建出 ct-ast 后调用本驱动（gate 8 的一个断言），
-所以 `bash selfhost/check-all.sh` 会覆盖它。驱动只读夹具、不写产品：
+所以 `bash selfhost/check-all.sh` 会覆盖它。驱动本身也有负例：
+[`selftest.sh`](selftest.sh) 用 `CT_ERRORS_DIR` 建三个临时语料，证明
+「编译器接受的程序」「stderr 里没有的固定行」都会让驱动变红。驱动只读
+夹具、不写产品：
 
 - `CT_C_BOUNDARY=allow`：夹具写于 strict 边界成为默认之前，统一放开，
   让断言只针对语义诊断；

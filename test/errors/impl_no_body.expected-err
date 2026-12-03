@@ -1,1 +1,1 @@
-expected '{' in impl body
+error: unexpected token

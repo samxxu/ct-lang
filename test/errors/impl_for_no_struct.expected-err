@@ -1,1 +1,1 @@
-expected struct name after 'for'
+error: expected a struct name

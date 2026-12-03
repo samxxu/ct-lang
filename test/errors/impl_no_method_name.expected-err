@@ -1,1 +1,1 @@
-error: expected method name inside impl of 'T' for 'S'
+error: expected a type (tok 4 '(')

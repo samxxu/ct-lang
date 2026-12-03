@@ -1,1 +1,1 @@
-error: 'make_wrong' returns an interface value of a different trait
+error: interface type mismatch

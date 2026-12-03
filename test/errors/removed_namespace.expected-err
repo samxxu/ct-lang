@@ -1,1 +1,1 @@
-'namespace' is not supported by this compiler
+error: a namespace is file-scoped: write 'namespace A::B;'

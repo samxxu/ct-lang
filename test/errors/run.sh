@@ -36,11 +36,12 @@ active=0
 retired=0
 fail=0
 bad() { echo "FAIL test/errors: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >&2; fail=1; }
-retired_tsv="$root/test/errors/retired.tsv"
+errdir=${CT_ERRORS_DIR:-"$root/test/errors"}
+retired_tsv="$errdir/retired.tsv"
 
-for src in test/errors/*.ct; do
+for src in "$errdir"/*.ct; do
     name=$(basename "$src" .ct)
-    exp="$root/test/errors/$name.expected-err"
+    exp="$errdir/$name.expected-err"
     if [ ! -f "$exp" ]; then
         bad "$name" "missing $name.expected-err"
         continue
@@ -73,7 +74,7 @@ for src in test/errors/*.ct; do
     active=$((active + 1))
 done
 
-npair=$(ls test/errors/*.ct | wc -l | tr -d ' ')
+npair=$(ls "$errdir"/*.ct | wc -l | tr -d ' ')
 printf 'test/errors: %d active, %d retired (of %d pairs)\n' "$active" "$retired" "$npair"
 if [ "$fail" -eq 0 ]; then
     echo "test/errors: OK"

@@ -1,1 +1,1 @@
-error: expected '{' after trait 'Foo'
+error: unexpected token
