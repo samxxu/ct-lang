@@ -1,6 +1,94 @@
 # 变更日志 / Changelog
 
-> 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
+> 本文件记录已打 tag 的版本；**`v1.3.0（未发布 / 待 bump）` 段是仓库内准备记录**，
+> 尚未 bump 版本号、尚未打 tag。
+> 中文为准，命令与标识符保持原样。
+
+## v1.3.0（未发布 / 待 bump；版本号与 tag 由所有者手工执行）
+
+> **现状：未发布。** `selfhost/ct-ast/main.ct` 的 `CTC_VERSION`、`README.md`、
+> `docs/README.md`、`AGENTS.md` 的当前版本仍为 **`1.2.6`**。本段只说明本树相对
+> `v1.2.6` 已准备了什么；**不表示已 bump `1.3.0`，也不表示已打 tag**。收口时由所有者
+> 把版本落点一起移动到 `1.3.0`、补本段日期并创建 annotated tag。
+
+本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
+[LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`），
+另含 `v1.2.6` tag 之后入树的 fix 与测试台账收口。
+
+### 破坏性变更：LANG-51 导出头 ABI 方向 C
+
+导出 `.h.ct` 的 `pub struct` 及其泛型实例在公开头里只有两种合法形态：
+
+- **完整布局**：全字段 `pub`，或全私有但属核心完整布局类型（`Box` / `Option` / `String` 等）；
+  布局、胶体与方法由**能给出完整布局的唯一属主头/单元**发布一次。
+- **不透明（tag）**：含任一非 `pub` 字段的混合可见性类型，头里只有 `struct X;` 与
+  指针 API；按值使用（含定义单元内）在 Ct 阶段硬错，不再落到 `cc` 的
+  `field has incomplete type`。
+
+同时删除 `#ifdef CT_UNIT_PRIVATE` 双视图：公开头与实现视图必须同尺寸，同一 tag 不得有
+两种字段集合。完整布局实例的所有者、`MapEntry` 先于 `Map`、内层先于外层，以及递归/
+不可闭合形态的固定诊断见
+[语言规范 §4.11.2 / §4.51](docs/language-spec.md#4112-字段级可见性lang-9--v0-ph-73)。
+
+**这会改头文件与 ABI，旧用法需要迁移，不能按 patch 混入。**
+
+### 迁移清单（LANG-51 §8.6 的完整清单保持有效）
+
+1. **混合可见性导出类型降为 tag**：`pub struct` 只要含任一非 `pub` 字段，头里不再有字段；
+   消费方改为 `X *` + 指针 API。
+2. **按值使用在 Ct 硬错**（定义单元同样）：`X v;`、`X a[n]`、`X f(X)`、返回 `X`、
+   字段 `X`、`sizeof(X)` 与含 `X` 按值的泛型实参均报
+   `opaque type '<tag>' cannot be used by value; use a pointer (D-037)`。
+3. **`#ifdef CT_UNIT_PRIVATE` 删除**：生成物不再出现该宏；外部头解析器改读 tag。
+4. **实例布局/方法随唯一属主头/单元落码**：手工 C 集成必须包含属主头并链接全部
+   `ct build` 产物，不能只拿单个 `.c`。
+5. **实例方法变为属主单元的外部符号**：`nm` 面变大；`.abi.h` 公开声明不变。
+6. **递归/不可闭合元素形态新增硬错**：`Foo { Vec<Foo> }`、互递归（按值）改为指针或去掉自引用。
+7. **层活集补洞**：类型只用的 `Vec<String>` / `Map<String,User>` 会强制 `String`/`Str`/`Vec`
+   等层单元进入产物与头包含；产物文件集可能比 `v1.2.6` 大。
+8. **不回归**：`Foo { Vec<Foo*> }` 指针字段、`Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、
+   `Map<char *, Foo *>` 不变。
+
+### 继承自 `v1.2.6` 的 ABI / 源码兼容说明
+
+- **LANG-50（fail-closed 前置）**：布局不可见的导出头按值使用在 Ct 阶段硬错；`1.3.0`
+  不改变该文案，只把「完整布局可见」的形态从诊断转为正例。
+- **LANG-47 / CQ-11**：`Str.ptr` 为 `const char *`、`String.ptr` 保持 `char *`，结构布局与
+  调用约定不变，但函数原型带 `const`，**旧头文件编译的 TU 必须全量重编**。
+  这两项已在 `v1.2.6` 交付，`1.3.0` 只承接其兼容口径。
+
+### `v1.2.6` 之后入树的 fixes
+
+- **SH-128（P0）**：直接成环分析改动态行表/边池（`CYCLE_ROWS=256` 窗口移除），
+  >256 struct 不再误报；`ct check` 在 12.5k/25k/50k 三档恢复 exit 0。
+- **SH-129**：arena 首次容量 `MAX_NODES` → `MAX_NODES/64`（4096 节点，约 384 KiB），
+  小输入 RSS 27.4 MiB → 3.2–3.5 MiB（约 8.5×），50k 不回归；已 `verified`。
+- **LANG-51 F1–F5 / REV P1/P2**：p88 pin 复测、互递归与非递归前向引用改 Ct 固定诊断、
+  完整布局 Drop 的两处漏放与 `Option`/`Result` move 修复、英文 §4.11.2 镜像、
+  属主头字段/ABI 面断言、seed 重钉；`lang51` 41/0。
+- **TEST-28 / TEST-30 台账**：`test/errors` 恢复驱动（35 active / 26 retired + selftest）；
+  TEST-30 修回基线行数、新增跨机记录骨架（Linux 行仍 pending）。
+- **SEC-27 / SH-129**：REV 复核后转 `verified`；安全残余仍按威胁模型接受项保留。
+- **TEST-28 / TEST-29 / TEST-30**：已交付部分有证据，未完成部分（FR-09/19、CI 样本、
+  GCC 基线与跨机 Linux 行）**保留 `deferred` 并写触发条件**，未伪造 `verified`。
+
+### 已知边界（如实登记，不阻断本批准备）
+
+- **指针前向引用**：`Vec<B *>` 写在 `B` 之前仍只在 `cc` 失败；不属本次按值形态，
+  见 [LANG-51 §11.4](issues/lang/lang-51-exported-header-generic-layout.md)。
+- **用户泛型双实参**：`Pair<A,B>` 两个非内建按值实参仍无法由单一头闭合，
+  保留 LANG-50 的指针建议。
+- **Linux LSan**：本机 Apple clang 无 LSan，macOS `leaks` 0/0 不等价于 Linux CI；CI 腿未在本机执行。
+- **GCC / 跨机**：`test/codegen-baseline.tsv` 仍无 `compiler=gcc` 行，跨机记录只有
+  macOS 参考行，见 [TEST-30](issues/testing/test30-codegen-quality-gates.md) §8。
+- **体积批未收口**：SH-133 / SH-134 / SH-135、TEST-31 / TEST-32 仍 `open`，
+  不在本段声称交付。
+
+### 发布动作（所有者手工，本段不作完成声明）
+
+1. 把版本落点（`CTC_VERSION`、`README.md`、`docs/README.md`、`AGENTS.md`）移到 `1.3.0`；
+2. 把本段标题改为已发布日期，并按 D-037 / LANG-51 §8.6 附迁移说明；
+3. 创建 annotated tag `v1.3.0` 并推 tag（按 6.7 V-7，本段不代做）。
 
 ## v1.2.6（2026-12-04，代码生成批）
 
