@@ -1319,7 +1319,7 @@ B4 的两片 Lower 与 EmitExpr 的第一步，每片先红后绿、独立 seed/
 | EmitExpr | `28b749be` | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: g_sb must be unit-private ...`；`sb_begin/sb_clear/sb_reset ... found 0`；EmitShell / EmitDecl / Emitter / EmitHeader `still names g_sb` |
 | closure 镜像（修正） | `ac1fe598` | `bash selfhost/check-all.sh`（gate 8） | 1 | `FAIL cap closure_bind: expected a non-zero exit`（Lower 放开上限后 LIR 路径吞掉了 emitter 的 64 绑定诊断） |
 
-`--selftest` 在绿提交后实跑：`lower_layout_check` 4 行负例 + 4 会话负例全红、
+`--selftest` 在绿提交后实跑：`lower_layout_check` 5 行负例 + 4 会话负例全红、
 干净副本绿；`b4_layout_check` 在原有 11 个负例上新增 5 个 emit 负例
 （pub `g_sb` / 缺 `sb_begin` / decl 回插 `g_sb` / shell 绕开入口）全红。
 红证按 T-7 待 VERIFY/REV 签字，本节不自签。
@@ -1400,10 +1400,39 @@ method/recv 键、局部行、字段重赋值行、block 标记）。它此前�
 | J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 §18.6 |
 | S10 | 段①见 18.3 行表；段②会话/行表窄入口；段③ g_sb 三入口；保留形态理由见 18.3 |
 
-### 18.5 终验与回滚点
+### 18.5 终验
 
-（待终验回填：`check-all` 9 硬门、`check-ast`、`check-warnings`、
-`check-docs`、`p88_metrics`、seed 两轮、`g0`/`g1`/`g6`/`g8`。）
+终验（HEAD `2d03c700`，即本节文档提交前的代码状态；本机 macOS arm64，
+`TMPDIR=/tmp/ct-sh126b4c`）：
+
+- `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
+  - gate 1 L0：`4 passed, 0 failed`
+  - gate 7 package manager：`165 passed, 0 failed`
+  - gate 8 `check-ast`：**1830 passed, 0 failed, 6 skipped**（含 SH-126
+    B0–B4 各段棘轮、`lower_layout_check` + 70-owning-local 探针、emit 窄入口）
+  - gate 9 `check-warnings`：**650 ok, 0 failed**
+  - gate 10 semantics：`OK (24 assertions)`
+  - gate 11 `check-docs`：OK（4775 links / 2359 fragments / 0 dead anchor）
+  - gate 12 `check-goldens-ast`：`25/25`
+  - gate 13 `check-seed`：`OK (90 .c + 92 .h, two rebuild rounds byte-identical, hand-edit negative red)`
+  - gate 14 security：`10 PASS, 0 EXPECTED-FAIL`
+  - codegen quality（soft）：G1-T1 0 warnings / G2 56 / G3 逐字节，全 PASS
+  - acceptance probes：报告项（不阻塞）
+- **首次 check-all 红在 `cap closure_bind`**（gate 8）：Lower 放开 closure
+  上限后 LIR 路径吞掉 emitter 的 64 绑定诊断。修正 `f62f1dde` 保留镜像上限
+  （AST 回退报同一条诊断），并把它从 grow-only 清单拆进 `MIRRORED` 棘轮 +
+  selftest；重跑 check-all 全绿。
+- `python3 tools/lower_layout_check.py --check` → 6 行表绿；`--selftest`
+  → 5 行 + 4 会话负例红
+- `python3 tools/b4_layout_check.py --check` → primary / module / emit 三 scope
+  绿；`--selftest` → 原 11 负例 + 5 emit 负例红
+- `python3 tools/limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift
+- `bash selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿；
+  `python3 tools/layering_check.py --check` → 178/178 OK
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
+  `emitted_after=114625`；切片仍 76
+- `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
+- `check-dist-install` 在本机 skip（Linux x64 专用）
 
 ### 18.6 回滚点（每片独立可退）
 
