@@ -10,7 +10,7 @@
 | 窗口 | **v1.2.6**（代码生成批，2026-12-04 追加；不晚于 `1.3.0`） |
 | 负责人 | DEV（TGraph/emit）；REV（可达性口径与 golden 签收）；VERIFY（体积/符号证据） |
 | 依据 | 3 行 `String` 程序 `--emit-c=single` 产 **636 行**；同程序 `multi` = 用户 28 + `ct_runtime.c` 610 + `ct_runtime.h` 92；`"hello".println()` 仅 20 行。根因是活性只到单元级、发射器整单元输出 |
-| 关联 | [SH-134](sh134-core-unit-split.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md)、[D-038](../../docs/decisions/D-038.md)、[SH-130](sh130-single-file-emit-layout.md)、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
+| 关联 | [SH-134](sh134-core-unit-split.md)、[SH-135](sh135-default-build-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md)、[REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md)、[D-038](../../docs/decisions/D-038.md)、[SH-130](sh130-single-file-emit-layout.md)、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
 
 ## 1 范围
 
@@ -18,7 +18,8 @@
 2. **用户单元完整保留**：`main` 之外的 `pub` 函数、用户 `impl` 方法一律照发，C 宿主仍可直接调用；本卡不裁用户代码。
 3. **声明与定义一起裁**：`ct_runtime.h` / single 文件头段只声明实际保留的运行时符号，避免「有声明、无定义」。
 4. **vtable 槽裁剪**：无任何接口派发的 vtable 整表不发射；有派发时只初始化可达槽（C 指定初始化器缺省槽为 `NULL`，调用点必须保证不命中）。仅对内置层的表生效。
-5. **`--lib` 不裁**：`ct build --lib` 的导出 ABI 面与 `nm` 白名单保持整面（p39 r5）。
+5. **`--lib` 不裁**：契约面全量为所有已加载单元 + 所有 `pub` + 实例/vtable，本项目不读取 keep-set；由 [TEST-32](../testing/test32-lib-contract-full-surface.md) 守卫。
+6. **默认 `ct build` 不在此卡**：自用可执行产物的裁剪见 [SH-135](sh135-default-build-dead-code-elimination.md)；两卡共用同一 keep-set。
 6. **普通 `ct build`（不带 `--emit-c`）的每单元 `.c` 本卡不改**，避免与逐字节口径冲突。
 
 ## 2 现状实测（2026-12-04，`ct v1.2.6`）

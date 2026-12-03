@@ -519,8 +519,9 @@ static int ct_unit_needs_layer(struct Module *self, int unit, int lu)
 }
 
 /* LANG-51: 1 when `u` is a built-in unit the current run's live row marks
-   dead, so it is neither emitted nor compiled (the normal build always had
-   this filter in `emit_unit`; `--lib` plans liveness now and needs it too). */
+   dead, so it is neither emitted nor compiled. The normal build sets the row
+   through setup_builtin_live; `--lib` never does -- computed_live stays 0, so
+   a contract build emits every loaded layer unit (nm surface pinned by p39 r5). */
 static int ct_unit_dead_builtin(struct Module *self, int u)
 {
     int bs = self->builtin_slot(u);

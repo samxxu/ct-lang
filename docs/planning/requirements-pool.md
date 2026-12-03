@@ -616,10 +616,10 @@ v0-PH-52 的 D52-6 指向本条。
 | 字段 | 值 |
 | --- | --- |
 | `id` | `REQ-EMITSIZE-1` |
-| `what` | 用户可见的 `--emit-c` 产物（`multi` 与 `single` 两种形态）不得包含从入口不可达的 Ct 函数、方法与 vtable 槽：运行时（`lib/core`）只发实际被用户代码或其传递调用触达的定义与声明。`--lib` 的导出 ABI 面不在裁剪范围，保持整面。 |
+| `what` | 按产物口径分两类：**自用面**（默认 `ct build` 可执行、`--emit-c=multi/single`、compile 模式）不得包含从入口不可达的 Ct 函数、方法与 vtable 槽，运行时（`lib/core`）只发实际被用户代码或其传递调用触达的定义与声明；**契约面**（`ct build --lib` + `.abi.h`）必须全量——所有已加载单元、所有 `pub`、所有实例/vtable，不得依赖任何 consumer 或本次调用图。 |
 | `why` | 用户 2026-12-04：3 行 `hello.ct` 的 `--emit-c=single` 产物 636 行，用户会据此判断编译器代码质量差。实测根因不是运行时本身必需，而是活性判定只到单元级、发射器整单元输出：`String.h.ct` 629 行在只用 `println()` / `release()` 时也全量进入产物。体积应当反映真实依赖，而不是源文件的组织方式。 |
 | `priority` | **P1（用户可见质量；`v1.2.6` 代码生成批，不晚于 `1.3.0`）** |
-| `status` | `planned`（施工卡 [SH-133](../../issues/selfhost/sh133-emit-c-dead-code-elimination.md)；门禁 [TEST-31](../../issues/testing/test31-emit-size-budget.md)；`--emit-c` 逐字节口径由 [D-038](../decisions/D-038.md) 授权） |
+| `status` | `planned`（施工卡 [SH-133](../../issues/selfhost/sh133-emit-c-dead-code-elimination.md) / [SH-135](../../issues/selfhost/sh135-default-build-dead-code-elimination.md)；门禁 [TEST-31](../../issues/testing/test31-emit-size-budget.md) / [TEST-32](../../issues/testing/test32-lib-contract-full-surface.md)；逐字节口径由 [D-038](../decisions/D-038.md) 授权） |
 | `owner` | REQ（待指派）；DEV；VERIFY（体积/符号证据）；REV（golden 签收） |
 | `last-touched` | 2026-12-04 |
 | `block` | 空（未阻塞；SH-134 的单元拆分是条件项，见该卡） |
@@ -636,14 +636,17 @@ v0-PH-52 的 D52-6 指向本条。
 | A4 | 未触达的运行时符号不得出现：`hello_str` 产物中 `ct_String_len` / `ct_String_slice` / `ct_String_copy` / `ct_String_concat` / `ct_Str_byte_index_of` 的定义数为 0，`ct_String_println` / `ct_String_release` / `ct_String_as_str` 存在 | `grep -cE '^(static )?(struct String|struct Str|int|void|char \*) ct_String_(len|slice|copy|concat)\('` = 0；正向符号存在 |
 | A5 | 无派发的 trait vtable 不发射；部分派发只初始化可达槽（缺失槽为 `NULL`，且调用点保证不命中） | `test/ast/emit_size/trait_vtbl.ct` 的 `grep -c '_vtable = {'` 与槽位断言 |
 | A6 | 程序行为不变：同一夹具在裁剪前后 stdout、stderr、退出码一致；ASan/UBSan 报告为 0 | `diff` 前后输出为空；`ASAN_OPTIONS=...` 运行无报告 |
-| A7 | `--lib` 的 `nm -g --defined-only` 面与 `.abi.h` 不变；SH-131 的白名单门禁通过 | `test/ast/sh131_portability.sh` 全绿 |
+| A7 | **契约面全量**：`--lib` 归档所有已加载层单元，符号族计数与基线一致；两个内部调用图不同的库变体，`nm -g --defined-only` 集合与 `.abi.h` 完全相同；SH-131 白名单通过 | `sh test/ast/lib_contract.sh` 全绿；`diff` 为空 |
 | A8 | 确定性：同输入两次输出到不同目录，路径归一后逐字节一致 | TEST-30 G3 同规则；`cmp` 为空 |
-| A9 | 全量门禁零失败；`--emit-c` golden 更新由 REV 逐条签收；普通 `ct build` 的每单元 `.c` 在 SH-133 内不改 | `bash selfhost/check-all.sh 2>&1 \| tail -3` |
+| A9 | 全量门禁零失败；`--emit-c` golden 更新由 REV 逐条签收 | `bash selfhost/check-all.sh 2>&1 \| tail -3` |
+| A10 | **自用面默认构建**：`hello_str` 的 outdir 运行时无死符号（同 A4 清单），可执行运行输出 `Hello, Ct!`；改 `main` 增删调用后不 clean 重建，内置 `.c` 同步变化且与 clean 构建一致 | `sh test/ast/emit_size.sh` 的 default-build 段；`cmp` 为空 |
+| A11 | 用户单元本条不裁（第二阶段）：`main` 之外的 `pub` 用户函数保留；取地址/raw/shim 引用的函数保留 | `test/ast/emit_size/` 的正/反例 |
 
 ### 范围外
 
-- 不裁剪用户单元（`main` 之外的 `pub` 函数保留，C 宿主仍可直接调用）；本 REQ 只要求运行时按可达性裁剪。
-- 不承诺 `--emit-c` 是稳定 C ABI；直接调用运行时私有函数的 C 宿主应改用 `--lib`（导出面）。
+- 不裁剪用户单元（`main` 之外的 `pub` 函数保留，C 宿主或 raw 文本仍可直接调用）；本 REQ 只要求运行时按可达性裁剪；用户单元裁剪是第二阶段，需先有 keep-set 缓存摘要（见 SH-135 §4）。
+- `--lib` 是契约面，反向要求全量，不在任何裁剪范围内；体积只能由 consumer 链接期处理。
+- 不承诺 `--emit-c` 是稳定 C ABI；直接调用运行时私有函数的 C 宿主应改用 `--lib`（契约面）。
 - 不要求 compile 模式（`ct hello.ct --emit-c=single`）达到同样行数：该路径会把 `*.shim.h` 整段展开，属另一问题。
 - 不改语言语义、诊断码、`.ct` 语法或运行时行为。
 
