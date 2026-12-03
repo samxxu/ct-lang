@@ -1,0 +1,96 @@
+/*
+ * StdTable.h.ct - the standard C / POSIX typedef evidence, one unit of its own.
+ *
+ * SH-126 B2 responsibility split. `ParseSupport` is the parser's mutable
+ * state (error text, scopes, map-signature flags); this unit is the written
+ * evidence a `.m.ct` trait signature may name a C typedef: a name is accepted
+ * only when one of its home headers is in the unit's `#include` set. The
+ * compiler never parses a C header, so the table is the evidence.
+ *
+ * Stage 1 is a pure move: the two parallel arrays and the `map_std_typedef`
+ * body are byte-identical to the ones `ParseSupport.h.ct` held; only the
+ * linkage changed (trait method -> exported free function taking the support
+ * object explicitly). `ParseSupport` does not import this unit, so the edge
+ * points one way and no cycle can form.
+ */
+#include <string.h>
+
+import frontend::parse::ParseSupport;
+
+namespace frontend::parse;
+/* A unit file is named after its main type; the table is data + a query. */
+pub struct StdTable {
+    int unused;
+}
+
+/* SH-60 / D-60-2: the standard C / POSIX typedefs a `.m.ct` signature may
+   name when the unit includes the header that declares them. The compiler
+   never parses a C header, so this table is the written evidence -- a name is
+   accepted only when one of its home headers is in the unit's `#include` set.
+   The type reader already knows `size_t`, `FILE`, `intN_t` and friends, so
+   those never reach this table; a project typedef uses `pub type` instead.
+   One name may appear once per header that is required to declare it. */
+static const char *g_map_std_name[] = {
+    "size_t", "size_t", "size_t", "size_t", "size_t", "size_t", "size_t",
+    "ptrdiff_t", "wchar_t", "wchar_t", "wchar_t", "max_align_t",
+    "FILE", "fpos_t",
+    "time_t", "clock_t", "div_t", "ldiv_t", "lldiv_t",
+    "int8_t", "int16_t", "int32_t", "int64_t",
+    "uint8_t", "uint16_t", "uint32_t", "uint64_t",
+    "int_least8_t", "int_least16_t", "int_least32_t", "int_least64_t",
+    "uint_least8_t", "uint_least16_t", "uint_least32_t", "uint_least64_t",
+    "int_fast8_t", "int_fast16_t", "int_fast32_t", "int_fast64_t",
+    "uint_fast8_t", "uint_fast16_t", "uint_fast32_t", "uint_fast64_t",
+    "intptr_t", "uintptr_t", "intmax_t", "uintmax_t", "imaxdiv_t",
+    "bool", "va_list", "char16_t", "char32_t", "wint_t", "mbstate_t",
+    "sig_atomic_t", "fenv_t", "fexcept_t",
+    "off_t", "pid_t", "ssize_t", "uid_t", "gid_t", "mode_t", "dev_t",
+    "ino_t", "nlink_t", "blksize_t", "blkcnt_t", "clockid_t", "timer_t",
+    "key_t",
+    "socklen_t",
+    "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
+    "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
+    "pthread_spinlock_t",
+    "DIR", "locale_t",
+    0
+};
+static const char *g_map_std_header[] = {
+    "stddef.h", "stdio.h", "stdlib.h", "string.h", "time.h", "wchar.h", "uchar.h",
+    "stddef.h", "stddef.h", "stdlib.h", "wchar.h", "stddef.h",
+    "stdio.h", "stdio.h",
+    "time.h", "time.h", "stdlib.h", "stdlib.h", "stdlib.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
+    "stdint.h", "stdint.h", "stdint.h", "stdint.h", "inttypes.h",
+    "stdbool.h", "stdarg.h", "uchar.h", "uchar.h", "wchar.h", "wchar.h",
+    "signal.h", "fenv.h", "fenv.h",
+    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
+    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
+    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
+    "sys/types.h",
+    "sys/types.h",
+    "sys/socket.h",
+    "pthread.h", "pthread.h", "pthread.h", "pthread.h",
+    "pthread.h", "pthread.h", "pthread.h",
+    "pthread.h",
+    "dirent.h", "locale.h"
+};
+
+/* SH-60 / D-60-2: one unit's signature evidence. `name` is accepted when it
+   appears in `g_map_std_name` and at least one header paired with it is in the
+   unit's `#include` set. */
+pub int map_std_typedef(struct ParseSupport *self, const char *name)
+{
+        int i, h;
+
+        for (i = 0; g_map_std_name[i]; i++) {
+            if (strcmp(g_map_std_name[i], name) != 0) continue;
+            for (h = 0; h < self->nmap_headers; h++)
+                if (strcmp(self->map_headers[h], g_map_std_header[i]) == 0) return 1;
+        }
+        return 0;
+    }

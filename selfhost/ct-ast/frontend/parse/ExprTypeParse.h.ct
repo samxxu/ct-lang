@@ -19,6 +19,7 @@ import frontend::module::MapTable::Call as Call;
 import frontend::module::MapTable;
 import backend::mem::Memory;
 import frontend::parse::ParseSupport;
+import frontend::parse::StdTable;
 import frontend::sym::Symbols;
 import frontend::sym::Symbols::Adt as Adt;
 import frontend::sym::Symbols::Closure as Closure;
@@ -830,7 +831,7 @@ impl ExprTypeParse for Expr {
                        `int Foo` keeps `Foo` as the declaration's name. */
                     if (self->sup->map_sig
                         && (n == 0 || type_only_qualifiers(out))) {
-                        if (!self->sup->map_std_typedef(self->lex->tok_cstr())) {
+                        if (!map_std_typedef(self->sup, self->lex->tok_cstr())) {
                             const char *umsg = runtime::text::ct_internf(
                                      "unknown type '%s' in a .m.ct trait signature; "
                                      "declare 'pub type %s = <C spelling>;' in this unit "
