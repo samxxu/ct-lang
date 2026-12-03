@@ -1212,6 +1212,12 @@ fi
 # SH-113: pin the built-in-unit liveness boundary (text scan + symbol scan);
 # group 6 records the known compile-mode lowercase-export miss rather than
 # hiding it. The liveness algorithm itself is unchanged.
+if bash test/ast/sh130_emit_modes.sh "$work/ct-ast" >"$work/sh130.out" 2>"$work/sh130.err"; then
+    ok "sh130/emit-modes"
+else
+    bad "sh130/emit-modes" "$(cat "$work/sh130.out" "$work/sh130.err" | tail -n 12)"
+fi
+
 if bash test/ast/sh113_builtin_live.sh "$work/ct-ast" >"$work/sh113.out" 2>"$work/sh113.err"; then
     ok "sh113/builtin-live"
 else
@@ -4290,7 +4296,7 @@ rm -rf "$work/cu-out"
 mkdir -p "$work/cu-out"
 if "$work/ct-ast" build --emit-c test/modules/cross_unit_elem/main.ct -o "$work/cu-out" \
         >"$work/cu.out" 2>"$work/cu.err" \
-   && ! grep -q 'Vec_Point_push\|Vec_Show__iface_push\|__elem_retain' "$work/cu-out/Vec.h" \
+   && ! grep -q 'Vec_Point_push\|Vec_Show__iface_push\|__elem_retain' "$work/cu-out/ct_runtime.h" \
    && grep -q 'static .*Vec_Point_push' "$work/cu-out/main.c" \
    && "$CC" -Wall -Wextra -std=c99 "$work/cu-out"/*.c -o "$work/cu.bin" 2>"$work/cu.cc" \
    && "$work/cu.bin" >"$work/cu.stdout" 2>&1 \

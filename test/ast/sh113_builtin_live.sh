@@ -77,26 +77,26 @@ compile_case() { # name, source, must-have|none, needle...
 
 # 1. a comment naming the containers must not pull the layer in (build mode).
 build_case comment '/* Vec String Option Result Str */ int main(void){ return 0; }' \
-    none '#include "String_.h"' '#include "Str.h"' '#include "Vec.h"'
+    none '#include "ct_runtime.h"' 'struct String {'
 
 # 2. a longer identifier is not the built-in name.
 build_case prefix 'int MyVec; int Vecx; int Stringy; int Struct; int main(void){ return 0; }' \
-    none '#include "String_.h"' '#include "Str.h"' '#include "Vec.h"'
+    none '#include "ct_runtime.h"' 'struct String {'
 
 # 3. a `String` struct field is a real use: String + its Str dependency are
 #    live, and Vec rides along (SH-120 keeps the historical liveness edge).
 #    The UTF-16 units stay out: a UTF-8-only program must not emit them.
 build_case field 'struct S { String name; }; int main(void){ return 0; }' \
-    have '#include "String_.h"' '#include "Str.h"' '#include "Vec.h"'
+    have '#include "ct_runtime.h"'
 
 # 4. names inside a string literal are not identifiers.
 build_case literal 'int main(void){ const char *s = "Option Result Vec"; return 0; }' \
-    none '#include "String_.h"' '#include "Str.h"' '#include "Vec.h"'
+    none '#include "ct_runtime.h"' 'struct String {'
 
 # 5. a `str_` layer call is found by the symbol scan even when no `Str` word
 #    appears in the source; compile mode also loads on the `str_` prefix.
 build_case str_prefix 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
-    have '#include "String_.h"' '#include "Str.h"'
+    have '#include "ct_runtime.h"'
 compile_case str_prefix_compile 'int main(void){ return ct_str_alloc("hi", 2).len; }' \
     have 'struct ct_str_hdr {'
 
@@ -106,7 +106,7 @@ compile_case str_prefix_compile 'int main(void){ return ct_str_alloc("hi", 2).le
 compile_case lowercase_miss 'int main(void){ return ct_str_live_count(); }' \
     have 'struct ct_str_hdr {'
 build_case lowercase_build 'int main(void){ return ct_str_live_count(); }' \
-    have '#include "String_.h"' '#include "Str.h"'
+    have '#include "ct_runtime.h"'
 
 printf 'sh113_builtin_live: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

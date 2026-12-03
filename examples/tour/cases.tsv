@@ -65,6 +65,7 @@
 17_cli|noargs|cli|no|1|no args: one-line usage on stderr
 17_cli|emit_map_instance|cli|no|0|--emit-map -: instance hosts
 17_cli|emit_map_namespace|cli|no|0|--emit-map -: namespace host
+17_cli|emit_modes|emit-modes|no|0|--emit-c multi vs =single
 17_cli|ignore_inc_compile|cli|no|0|-I ignored by compile (warning)
 17_cli|ignore_inc_check|cli|no|0|-I ignored by check (warning)
 17_cli|pkg_get_local|pkg|no|0|get file://local, writes ct.lock

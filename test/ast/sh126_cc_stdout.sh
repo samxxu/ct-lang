@@ -38,16 +38,16 @@ case_line() {
 }
 
 case_line "plain" "plain" \
-    "'cc' -std=c99 -I '@OUT@' '@OUT@/prog.c' '-o' 'a.out'" \
+    "'cc' -std=c99 -I '@OUT@' '@OUT@/prog.c' '@OUT@/ct_runtime.c' '-o' 'a.out'" \
     test/ast/02_expr/prog.ct
 case_line "gnu99" "gnu99" \
-    "'cc' -std=gnu99 -I '@OUT@' '@OUT@/prog.c' '-o' 'a.out'" \
+    "'cc' -std=gnu99 -I '@OUT@' '@OUT@/prog.c' '@OUT@/ct_runtime.c' '-o' 'a.out'" \
     --std=gnu99 test/ast/02_expr/prog.ct
 case_line "layer-Vec" "vec" \
-    "'cc' -std=c99 -I '@OUT@' '@OUT@/Vec.c' '@OUT@/prog.c' '-o' 'a.out'" \
+    "'cc' -std=c99 -I '@OUT@' '@OUT@/prog.c' '@OUT@/ct_runtime.c' '-o' 'a.out'" \
     test/ast/142_vec_api/prog.ct
 case_line "layer-Str-String" "str" \
-    "'cc' -std=c99 -I '@OUT@' '@OUT@/Vec.c' '@OUT@/Str.c' '@OUT@/String.c' '@OUT@/prog.c' '-o' 'a.out'" \
+    "'cc' -std=c99 -I '@OUT@' '@OUT@/prog.c' '@OUT@/ct_runtime.c' '-o' 'a.out'" \
     test/ast/230_str_embedded_nul/prog.ct
 
 # A mapping unit's sibling shim is part of the program: its include root comes
@@ -64,7 +64,7 @@ if [ -d "$shim_src" ]; then
         bad "shim" "build failed: $(cat "$tmp/shim.err")"
     else
         got=$(sed -e "s|$shim_out|@OUT@|g" -e "s|$shim_src|@SRC@|g" "$tmp/shim.out")
-        want="'cc' -std=c99 -I '@SRC@/lib' -I '@OUT@' '@OUT@/main.c' '@SRC@/lib/lib.shim.c' '-o' 'a.out'"
+        want="'cc' -std=c99 -I '@SRC@/lib' -I '@OUT@' '@OUT@/main.c' '@OUT@/ct_runtime.c' '@SRC@/lib/lib.shim.c' '-o' 'a.out'"
         if [ "$got" = "$want" ]; then
             ok "shim root and source"
         else

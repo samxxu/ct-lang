@@ -41,7 +41,7 @@ fi
 
 # --- diag: a 1500-byte logical unit path survives in the record and the line.
 if ! $cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$gen" test/ast/cap_path_diag.c "$gen/Diag.c" \
-        "$gen/DiagRegistry.c" "$gen/Intern.c" "$gen/Result.c" -o "$w/diag" 2>"$w/diag.build"; then
+        "$gen/DiagRegistry.c" "$gen/Intern.c" "$gen/ct_runtime.c" -o "$w/diag" 2>"$w/diag.build"; then
     echo "FAIL diag: the probe did not build: $(head -3 "$w/diag.build" | tr '\n' ' ')"
     fail=1
 elif ! "$w/diag" 2>"$w/diag.out"; then
@@ -65,7 +65,7 @@ fi
 
 # --- cache: owned directory / key path for a 1406-byte logical output path.
 if ! $cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE -I "$gen" test/ast/cap_path_cache.c \
-        "$gen/Cache.c" "$gen/Sh.c" "$gen/Vec.c" -o "$w/cache" 2>"$w/cache.build"; then
+        "$gen/Cache.c" "$gen/Sh.c" "$gen/ct_runtime.c" -o "$w/cache" 2>"$w/cache.build"; then
     echo "FAIL cache: the generated Cache unit cannot compose a long logical path:"
     sed 's/^/    /' "$w/cache.build" | head -3
     fail=1

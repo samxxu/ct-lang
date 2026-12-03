@@ -113,6 +113,17 @@ if ! sh "$root/selfhost/check-archive-manifest.sh"; then
     fail=$((fail + 1))
 fi
 
+# SH-130: the two `--emit-c` shapes are their own snapshot set under
+# test/goldens/ast/sh130/. They are not `test/cases` files (a build product is
+# a directory, not one .c), so they get their own checker and the 25/25 count
+# above keeps its old meaning.
+if [ -f "$root/test/goldens/check-emit-goldens.sh" ]; then
+    if ! bash "$root/test/goldens/check-emit-goldens.sh" "$CT"; then
+        echo "FAIL emit-layout goldens (test/goldens/ast/sh130)"
+        fail=$((fail + 1))
+    fi
+fi
+
 if [ "$fail" -eq 0 ]; then
     echo "check-goldens-ast: $pass/$total"
 else

@@ -54,8 +54,10 @@ set -u
 # The pkg cases run in a throwaway copy under $work; their free `#include`s are
 # fixtures, not the compiler's own source, so the C boundary policy is cleared.
 export CT_C_BOUNDARY=allow
-
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+# The tour runs each case from its own directory; the built-in layer lives in
+# the repository, so name it explicitly (otherwise a `String` case finds none).
+export CT_CORE_DIR="${CT_CORE_DIR:-$root/lib/core}"
 here="$(cd "$(dirname "$0")" && pwd)"
 CC="${CC:-cc}"
 filter="${1:-}"
@@ -121,7 +123,7 @@ while IFS='|' read -r feature name mode l0flag want note; do
     case "$mode" in
         compile|pair|compile-warn|compile-json|json-err|check|clean|check-json|asan)
                         need="prog.ct" ;;
-        build)          need="main.ct" ;;
+        build|emit-modes) need="main.ct" ;;
         cli|pkg)        need="args" ;;
         *) audit_err "$label: unknown mode '$mode'" ;;
     esac
@@ -132,7 +134,7 @@ while IFS='|' read -r feature name mode l0flag want note; do
         [ "$want" = 1 ] || audit_err "$label: asan mode expects exit 1 (must die under ASan)"
     elif [ "$want" = 0 ]; then
         case "$mode" in
-            compile|build|compile-warn) need="expected.out" ;;
+            compile|build|compile-warn|emit-modes) need="expected.out" ;;
             compile-json) need="" ;;   # checked together with expected.json below
             clean) need="" ;;
             pair) need="expected.warn" ;;
@@ -140,7 +142,7 @@ while IFS='|' read -r feature name mode l0flag want note; do
         esac
     else
         case "$mode" in
-            check|compile|build|cli|pkg|json-err) need="expected.err" ;;
+            check|compile|build|cli|pkg|json-err|emit-modes) need="expected.err" ;;
             *) need="" ;;
         esac
     fi
@@ -364,6 +366,59 @@ while IFS='|' read -r feature name mode l0flag want note; do
               printf 'BAD|asan diagnostic missing|%s\n' "$(cat "$work/detail")"; exit 0
           fi
           printf 'GOOD|%s (exit %s)|\n' "$mode" "$rc"
+          ;;
+
+        emit-modes)
+          incs="-I ."
+          for h in $(find . -name '*.shim.h'); do incs="$incs -I $(dirname "$h")"; done
+          em="$work/em"
+          rm -rf "$em"; mkdir -p "$em/multi" "$em/single"
+          if ! "$ct" build --emit-c $incs main.ct -o "$em/multi" >"$work/em.out" 2>"$work/em.err"; then
+              printf 'BAD|multi: expected exit 0, got %s|%s\n' "$?" "$(cat "$work/em.err")"; exit 0
+          fi
+          if [ ! -f "$em/multi/main.c" ] || [ ! -f "$em/multi/ct_runtime.c" ] \
+             || [ ! -f "$em/multi/ct_runtime.h" ]; then
+              printf 'BAD|multi: expected main.c + ct_runtime.c/.h|%s\n' "$(ls "$em/multi" | tr '\n' ' ')"; exit 0
+          fi
+          if grep -q '^struct String {' "$em/multi/main.c" \
+             || ! grep -q '^#include "ct_runtime.h"' "$em/multi/main.c"; then
+              printf 'BAD|multi: the user TU must include only ct_runtime.h\n'; exit 0
+          fi
+          if ! "$CC" -Wall -Wextra -std=c99 $incs "$em/multi/main.c" "$em/multi/ct_runtime.c" \
+                  -o "$work/em_prog" 2>"$work/em.cc"; then
+              printf 'BAD|multi cc: expected a binary, got an error|%s\n' "$(cat "$work/em.cc")"; exit 0
+          fi
+          if ! "$work/em_prog" >"$work/run.out" 2>"$work/run.err" \
+             || ! cmp -s "$work/run.out" expected.out; then
+              printf 'BAD|multi run: output differs|%s\n' "$(cat "$work/run.out")"; exit 0
+          fi
+          if ! "$ct" build --emit-c=single $incs main.ct -o "$em/single" >"$work/em2.out" 2>"$work/em2.err"; then
+              printf 'BAD|single: expected exit 0, got %s|%s\n' "$?" "$(cat "$work/em2.err")"; exit 0
+          fi
+          if [ "$(ls "$em/single"/*.c 2>/dev/null | wc -l | tr -d ' ')" != 1 ]; then
+              printf 'BAD|single: expected exactly one .c\n'; exit 0
+          fi
+          mainline="$(grep -n '^int main(void) {' "$em/single/main.c" | head -n 1 | cut -d: -f1)"
+          rtline="$(grep -n '^/\* ---- ct runtime (lib/core) ---- \*/$' "$em/single/main.c" | cut -d: -f1)"
+          if [ -z "$mainline" ] || [ "$mainline" -gt 100 ] || [ -z "$rtline" ] \
+             || [ "$mainline" -ge "$rtline" ]; then
+              printf 'BAD|single: main at %s, runtime at %s\n' "${mainline:-?}" "${rtline:-?}"; exit 0
+          fi
+          if ! "$CC" -Wall -Wextra -std=c99 $incs "$em/single/main.c" -o "$work/em_prog2" \
+                  2>"$work/em2.cc"; then
+              printf 'BAD|single cc: expected a binary, got an error|%s\n' "$(cat "$work/em2.cc")"; exit 0
+          fi
+          if ! "$work/em_prog2" >"$work/run2.out" 2>"$work/run2.err" \
+             || ! cmp -s "$work/run2.out" expected.out; then
+              printf 'BAD|single run: output differs|%s\n' "$(cat "$work/run2.out")"; exit 0
+          fi
+          if "$ct" build --emit-c=bogus main.ct -o "$em/bogus" >"$work/em3.out" 2>"$work/em3.err"; then
+              printf 'BAD|invalid value: expected a non-zero exit\n'; exit 0
+          fi
+          if ! grep -q -- '--emit-c=single' "$work/em3.err"; then
+              printf 'BAD|invalid value: usage does not list both shapes|%s\n' "$(cat "$work/em3.err")"; exit 0
+          fi
+          printf 'GOOD|%s|\n' "$mode"
           ;;
 
         build)

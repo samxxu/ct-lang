@@ -1,0 +1,13 @@
+// SH-130 golden input: a user TU that needs the lib/core runtime (String), one
+// plain function and main. The two `--emit-c` shapes snapshot this file.
+int twice(int n)
+{
+    return n * 2;
+}
+
+int main(void)
+{
+    String s = "golden";
+    printf("%d %d\n", twice(21), s.len());
+    return 0;
+}

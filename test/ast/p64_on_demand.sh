@@ -40,12 +40,10 @@ if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the bare program did not build: $(head -2 "$tmp/min.err")" >&2
     fail=1
 else
-    for u in Vec Option Result Str; do
-        if [ -e "$tmp/min/$u.c" ] || [ -e "$tmp/min/$u.h" ]; then
-            echo "FAIL p64ond: the bare program still emits $u" >&2
-            fail=1
-        fi
-    done
+    if grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/min/ct_runtime.c" 2>/dev/null | grep -q 'String_\|Vec_\|Option_\|Result_\|Str_'; then
+        echo "FAIL p64ond: the bare program still pulls a layer unit" >&2
+        fail=1
+    fi
     [ -e "$tmp/min/m.c" ] || { echo "FAIL p64ond: m.c is missing" >&2; fail=1; }
 fi
 
@@ -54,9 +52,9 @@ if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the Option program did not build: $(head -2 "$tmp/opt.err")" >&2
     fail=1
 else
-    [ -e "$tmp/opt/Option.c" ] || { echo "FAIL p64ond: Option.c is missing" >&2; fail=1; }
-    for u in Vec Result Str; do
-        if [ -e "$tmp/opt/$u.c" ]; then
+    grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/opt/ct_runtime.c" | grep -q 'Option_' || { echo "FAIL p64ond: Option is missing from ct_runtime.c" >&2; fail=1; }
+    for u in Vec_ Result_ Str_; do
+        if grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/opt/ct_runtime.c" | grep -q "$u"; then
             echo "FAIL p64ond: Option<int> also pulled $u" >&2
             fail=1
         fi
@@ -90,8 +88,8 @@ CT
 if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the layer-helper program did not build: $(head -2 "$tmp/strfn.err")" >&2
     fail=1
-elif [ ! -e "$tmp/strfn/String.c" ]; then
-    echo "FAIL p64ond: a String use did not pull String.c" >&2
+elif ! grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/strfn/ct_runtime.c" | grep -q 'String_'; then
+    echo "FAIL p64ond: a String use did not pull String into ct_runtime.c" >&2
     fail=1
 elif ! "$CC" -Wall -Wextra -std=c99 "$tmp/strfn"/*.c -o "$tmp/strfn.bin" 2>"$tmp/strfn.cc"; then
     echo "FAIL p64ond: the layer-helper product did not link: $(head -3 "$tmp/strfn.cc")" >&2
@@ -120,8 +118,8 @@ CT
 if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the struct-Struct program did not build: $(head -2 "$tmp/structname.err")" >&2
     fail=1
-elif [ -e "$tmp/structname/String.c" ]; then
-    echo "FAIL p64ond: a user struct named Struct pulled String.c" >&2
+elif grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/structname/ct_runtime.c" | grep -q 'String_'; then
+    echo "FAIL p64ond: a user struct named Struct pulled String" >&2
     fail=1
 fi
 
@@ -139,7 +137,7 @@ fi
 if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the large-source program did not build: $(head -2 "$tmp/bigs.err")" >&2
     fail=1
-elif [ ! -e "$tmp/bigs/String.c" ]; then
+elif ! grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/bigs/ct_runtime.c" | grep -q 'String_'; then
     echo "FAIL p64ond: a String mention past 262143 bytes was missed" >&2
     fail=1
 fi

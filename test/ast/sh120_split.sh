@@ -147,13 +147,13 @@ if ! "$CT" build --emit-c "$work/all.ct" -o "$work/bld" >"$work/bld.log" 2>&1; t
     bad "build mode: four types did not build: $(head -2 "$work/bld.log")"
 else
     miss=""
-    for c in String.c Str.c U16String.c U16Str.c; do
-        [ -f "$work/bld/$c" ] || miss="$miss $c"
+    for sym in String_ Str_ U16String_ U16Str_; do
+        grep -q "$sym" "$work/bld/ct_runtime.c" 2>/dev/null || miss="$miss $sym"
     done
-    if [ -z "$miss" ]; then
-        ok "build mode: product carries String.c / Str.c / U16String.c / U16Str.c"
+    if [ -z "$miss" ] && [ -f "$work/bld/ct_runtime.h" ]; then
+        ok "build mode: ct_runtime.c carries String/Str/U16String/U16Str"
     else
-        bad "build mode: missing product(s):$miss"
+        bad "build mode: runtime is missing:$miss"
     fi
     if cc -std=c99 -I "$work/bld" "$work/bld"/*.c -o "$work/bld/app" >"$work/bld.cc" 2>&1 \
        && [ "$("$work/bld/app")" = "2 2 2 2" ]; then
@@ -170,8 +170,9 @@ int main(void) { String s = "x"; printf("%d\n", s.len()); s.release(); return 0;
 CT
 mkdir -p "$work/only"
 if "$CT" build --emit-c "$work/onlystr.ct" -o "$work/only" >"$work/only.log" 2>&1; then
-    if [ -f "$work/only/String.c" ] && [ ! -e "$work/only/U16String.c" ] \
-       && [ ! -e "$work/only/U16Str.c" ]; then
+    if grep -v '^extern ' "$work/only/ct_runtime.c" | grep -q 'String_' \
+       && ! grep -v '^extern ' "$work/only/ct_runtime.c" | grep -q 'U16String_' \
+       && ! grep -v '^extern ' "$work/only/ct_runtime.c" | grep -q 'U16Str_'; then
         ok "liveness: a String-only program emits String but not the UTF-16 units"
     else
         bad "liveness: UTF-8-only program emitted the wrong built-in set ($(ls "$work/only"))"
@@ -186,13 +187,13 @@ CT
 mkdir -p "$work/only16"
 if "$CT" build --emit-c "$work/onlyu16.ct" -o "$work/only16" >"$work/only16.log" 2>&1; then
     miss=""
-    for c in String.c Str.c U16String.c U16Str.c Vec.c; do
-        [ -f "$work/only16/$c" ] || miss="$miss $c"
+    for sym in String_ Str_ U16String_ U16Str_ Vec_; do
+        grep -v '^extern ' "$work/only16/ct_runtime.c" 2>/dev/null | grep -q "$sym" || miss="$miss $sym"
     done
     if [ -z "$miss" ]; then
         ok "liveness: a UTF-16 program pulls String/Str/U16Str/U16String/Vec"
     else
-        bad "liveness: UTF-16 program missing:$miss"
+        bad "liveness: UTF-16 runtime missing:$miss"
     fi
     # LANG-49: the literal at `from_utf8` is a real build, not just an emitted
     # file. cc must accept the product, the program must report the code-unit

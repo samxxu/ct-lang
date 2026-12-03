@@ -1,0 +1,15 @@
+// SH-130: the same program emitted as the default multi-file product and as
+// the single-file product. The user code uses the runtime (String), so the
+// default shape must publish ct_runtime.c/.h and the single shape must put the
+// runtime after main.
+int add(int a, int b)
+{
+    return a + b;
+}
+
+int main(void)
+{
+    String s = "hello";
+    printf("%d %d\n", add(2, 3), s.len());
+    return 0;
+}
