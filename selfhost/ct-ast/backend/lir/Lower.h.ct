@@ -2078,8 +2078,7 @@ static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
     (void)tsid;
     struct ct_tadt *a;
     int temp, j, nonadt, ext;
-    char *cacc;
-    int clen, ccap;
+    struct ct_cond_text cacc;
     nonadt = s->aux & 4;
     a = nonadt ? (struct ct_tadt *)0 : backend::lir::lw_adt_row(w, s->text);
     if (!nonadt && !a) { backend::lir::lw_abort(w, "L7830"); return 0; }
@@ -2100,34 +2099,30 @@ static int lw_stmt_match(struct LowerSession *w, struct ct_tstmt *s, int tsid, i
         ? (s->text2 ? s->text2 : "") : a->full;
     w->l->stmts[sid - 1].origin = temp;
     w->l->stmts[sid - 1].aux = s->aux | (ext ? 8 : 0);
-    cacc = (char *)0;
-    clen = 0;
-    ccap = 0;
+    backend::lir::lw_conds_init(&cacc);
     for (j = 1; j < s->nkids; j++) {
         struct ct_tstmt *arm = &w->m->stmts[s->kids[j] - 1];
         int blk;
-        if (backend::lir::lw_conds_put(&cacc, &clen, &ccap, arm->text2) != 0) {
-            free(cacc);
+        if (backend::lir::lw_conds_append(&cacc, arm->text2) != 0) {
+            backend::lir::lw_conds_free(&cacc);
             w->hard = 1;
             return 0;
         }
         blk = lw_match_arm_block(w, s->kids[j], temp, 0, block,
                                  ext, (s->nkids - 1 > 1) ? 1 : 0);
         if (blk <= 0) {
-            free(cacc);
+            backend::lir::lw_conds_free(&cacc);
             backend::lir::lw_abort(w, "L7831");
             return 0;
         }
         if (lmod_stmt_add_kid(w->l, sid, (int)arm->num) != 0
             || lmod_stmt_add_kid(w->l, sid, blk) != 0) {
-            free(cacc);
+            backend::lir::lw_conds_free(&cacc);
             w->hard = 1;
             return 0;
         }
     }
-    w->l->stmts[sid - 1].spelling = runtime::text::ct_intern(
-        cacc ? cacc : "");
-    free(cacc);
+    w->l->stmts[sid - 1].spelling = backend::lir::lw_conds_take(&cacc);
     *out = sid;
     return 0;
 }
