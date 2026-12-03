@@ -2,7 +2,6 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "LowerStmt.h"
 #include "Intern.h"
-#include "Symbols.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "LModule.h"

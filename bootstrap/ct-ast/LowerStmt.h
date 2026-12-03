@@ -10,7 +10,6 @@
 #include <string.h>
 
 #include "Intern.h"
-#include "Symbols.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "LModule.h"

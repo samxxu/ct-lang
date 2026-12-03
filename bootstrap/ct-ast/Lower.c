@@ -2,10 +2,8 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "Lower.h"
 #include "Intern.h"
-#include "Unit.h"
-#include "ExprTypeText.h"
-#include "Symbols.h"
 #include "Arena.h"
+#include "Unit.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "TBuilder.h"

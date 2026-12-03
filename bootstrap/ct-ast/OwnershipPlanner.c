@@ -7,8 +7,6 @@
 #include "EmitterCore.h"
 #include "EmitterText.h"
 #include "EmitterQuery.h"
-#include "Expr.h"
-#include "ExprTypeText.h"
 #include "Vec.h"
 #include "Result.h"
 

@@ -10,10 +10,8 @@
 #include <string.h>
 
 #include "Intern.h"
-#include "Unit.h"
-#include "ExprTypeText.h"
-#include "Symbols.h"
 #include "Arena.h"
+#include "Unit.h"
 #include "TModule.h"
 #include "TModuleTypes.h"
 #include "TBuilder.h"
