@@ -106,11 +106,11 @@ B4 开工时该出口应已可用，需先核对 spec §4.82 的最终形态再�
 
 | 片 | 状态 | 提交（自下而上） | 证据 |
 | --- | --- | --- | --- |
-| D0 | **完成** | `fdad429d` | [设计记录](../../docs/design/sh126-d0-lower-pkg-prototypes.md)：Lower 旧/新对拍、真实 Pkg 树去 trait 原型、`FsOps`/`VcsOps` 原型 |
+| D0 | **完成** | `b64c9670` | [设计记录](../../docs/design/sh126-d0-lower-pkg-prototypes.md)：Lower 旧/新对拍、真实 Pkg 树去 trait 原型、`FsOps`/`VcsOps` 原型 |
 | B0 红 | **完成** | `2687834f` | `tools/unit_layout_check.py` 挂 `check-ast`；基线归档复跑 88 条红（2 缺单元 + 34 落位 + 52 宿主导入），selftest 四态 |
-| B0 绿 | **完成** | `14e75dc6` | 19 + 15 个 `pub struct` 搬入 `TModuleTypes` / `LModuleTypes`；行数 TModule 1291 → 1008、LModule 1361 → 1107（新增 325 / 307）；函数体多重集 1,884 逐哈希不变 |
-| B0 seed | **完成** | `40a8591e` | `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红（75 `.c` + 77 `.h`） |
-| B0 指标 | **完成** | `7bd42ed3` | p88 发射 C 105648 → 106151（+503，仅编译器自身新增单元）；切片仍 76 |
+| B0 绿 | **完成** | `6dc330a4` | 19 + 15 个 `pub struct` 搬入 `TModuleTypes` / `LModuleTypes`；行数 TModule 1291 → 1008、LModule 1361 → 1107（新增 325 / 307）；函数体多重集 1,884 逐哈希不变 |
+| B0 seed | **完成** | `66bb2579` | `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红（75 `.c` + 77 `.h`） |
+| B0 指标 | **完成** | `fef0a372` | p88 发射 C 105648 → 106151（+503，仅编译器自身新增单元）；切片仍 76 |
 | B1 | **未开工**（设计+原型已交） | — | 见 D0 文档 §2/§5：45 方法 / 251 调用点去 trait 原型编译通过、`test/pkg/run.sh` 165/0、生成 C 6323 → 6176（−147）、vtable 246 → 0 |
 
 **B0 判据对照**：
@@ -125,7 +125,7 @@ B4 开工时该出口应已可用，需先核对 spec §4.82 的最终形态再�
 | J5 p88 | 发射 C 105648 → 106151，`p88_metrics` 9/0；用户语料/自举 pin 不变 |
 | J6 其他 | `unit-name-lint` 绿；`check-docs` OK；`g1`/`g6`/`g8` 绿 |
 | J7 单元 | 两个 Types 单元各 1 个命名 main type；import 环 0；`MAX_METHODS` 未变 |
-| J8 记录 | 本节；回滚点：`git revert 14e75dc6` 回到红证状态，`40a8591e` / `7bd42ed3` 可独立回退 |
+| J8 记录 | 本节；回滚点：`git revert 6dc330a4` 回到红证状态，`66bb2579` / `fef0a372` 可独立回退 |
 
 **S10 适用性**：B0 只搬类型声明，**没有搬任何函数**，因此没有“自由函数→方法 / 并行数组→Vec /
 `else if`→`match`”的改写对象；保留 C 形态的两处有语言理由——kind 宏不跨单元
@@ -137,7 +137,7 @@ S11 棘轮（`tools/dogfood_metrics.py`）未在本片新建，留给 B1 起按�
 两段提交：① 去 trait + 组件搬移（J1 + `test/pkg/run.sh` 全绿）；② S10 范式换血
 （goldens 25/25 + seed 两轮 + p88 live pin）。本窗口不启动第 ① 段，避免半搬。
 
-**终验（HEAD `d056fcc7`）**：`bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`；
+**终验（HEAD `0f11aef4`）**：`bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`；
 `check-seed: OK (75 .c + 77 .h, two rebuild rounds byte-identical, hand-edit negative red)`；
 `check-goldens-ast: 25/25`；`check-warnings: 635 ok, 0 failed`；`p88/metrics` ok；
 `g0`/`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4。`check-dist-install` 在本机按设计
