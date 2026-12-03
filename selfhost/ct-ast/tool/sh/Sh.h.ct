@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 /* Mirror of the formal text bound in frontend/sym/Limits.h.ct. */
 #define TEXT_LIMIT 65536
@@ -65,6 +66,12 @@ pub int ct_sh_quote(const char *s, char **out, int *cap);
    pair becomes `*\/` and a line break becomes a space, so a path can never
    close the comment; ordinary paths are byte-identical. */
 pub void ct_comment_text(const char *s, char *out, size_t cap);
+/* SH-130: a source path as a generated product spells it. Relative stays as
+   written; a layer path becomes `lib/core/...`; any other absolute path is
+   made relative to the working directory, or reduced to its base name when it
+   is outside it. The result never starts with '/', so two runs from different
+   directories can produce byte-identical C. The block is run scratch. */
+pub const char *ct_stable_path(const char *path);
 /* F09 / SEC-04: open a build product for writing. An existing path that is a
    symbolic link or not a regular file is refused (NULL), so a product write
    can never follow `.ctbuild/x.c -> /somewhere/victim`. */
@@ -365,4 +372,47 @@ void ct_comment_text(const char *s, char *out, size_t cap)
         }
     }
     out[o] = 0;
+}
+
+
+static const char *strstr_c(const char *hay, const char *needle)
+{
+    size_t hn, nn, i;
+
+    hn = strlen(hay);
+    nn = strlen(needle);
+    if (nn == 0 || nn > hn) return 0;
+    for (i = 0; i + nn <= hn; i++)
+        if (strncmp(hay + i, needle, nn) == 0) return hay + i;
+    return 0;
+}
+
+/* SH-130: see the declaration in the header. `getcwd` is POSIX; the compiler
+   already uses `stat`/`lstat`, and glibc exposes it under -D_DEFAULT_SOURCE. */
+const char *ct_stable_path(const char *path)
+{
+    static char *g_cwd = 0;
+    static int cwd_state = -1;
+    const char *p;
+
+    if (!path) return "";
+    if (path[0] != '/') return path;
+    p = path;
+    {
+        const char *core = strstr_c(p, "/lib/core/");
+        const char *std = strstr_c(p, "/lib/std/");
+        if (core) return core + 1;
+        if (std) return std + 1;
+    }
+    if (cwd_state < 0) {
+        g_cwd = (char *)malloc(4096);
+        cwd_state = (g_cwd && getcwd(g_cwd, 4096)) ? 1 : 0;
+    }
+    if (cwd_state == 1) {
+        size_t n = strlen(g_cwd);
+        if (n > 0 && n < 4095 && strncmp(path, g_cwd, n) == 0 && path[n] == '/')
+            return path + n + 1;
+    }
+    p = strrchr(path, '/');
+    return p ? p + 1 : path;
 }

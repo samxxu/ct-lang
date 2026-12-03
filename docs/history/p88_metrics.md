@@ -6,9 +6,9 @@
 > 探针：`p88_emit`（切片清单 + 变异自测 + 66 语料逐字节）、`p88_fixpoint`（2/3 轮）、
 > `p88_metrics`（本文数字复算）。原始输出见 [test/probes/p88_evidence.txt](../../test/probes/p88_evidence.txt)。
 
-<!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
+<!-- p88-metrics: emitter_before=8876 emitter_after=1617 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=118917 io_cap=2048
+     emitted_before=49131 emitted_after=123312 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -445,7 +445,11 @@
       ExprTypeText.h.ct 不再 import backend::mem::Memory，发射 C 105650 ->
       105648 行（-2，仅这两行 `#include "Memory.h"`；用户程序发射 C 逐字节
       不变），Emitter.h.ct 仍 1611，切片清单仍为 76。)
--->
+     (SH-130 两形态 `--emit-c` 后复测：新编译器发射同一棵基线树时也按
+      用户 TU + ct_runtime.c/.h 输出并带每函数 `/* file.ct:NN */` 标记，
+      故 before 由 48223 变为 49131、after 由 118917 变为 123312；
+      切片清单仍为 76，Emitter.h.ct 1611 -> 1617 是 layout bind 的 6 行)
+     -->
 
 ## 1 切片清单
 

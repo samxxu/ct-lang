@@ -617,12 +617,12 @@ impl DriverOps for Driver {
         self->m->have_map = 0;
         for (i = 1; i < argc; i++) {
             if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
-                printf("usage: %s <input.ct> [-o <output.c>] [--line|--no-line]\n"
+                printf("usage: %s <input.ct> [-o <output.c>] [--emit-c[=single]] [--line|--no-line]\n"
                        "              [--emit-map <file|->] [--emit-model <file|->] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "              [--check-level=off|warn|error]\n"
                        "       %s check <input.ct> [--types] [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
                        "       %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>] [--locked]\n"
-                       "                 [--emit-c] [--outdir <dir>] [--cc <path>]\n"
+                       "                 [--emit-c[=multi|single]] [--outdir <dir>] [--cc <path>]\n"
                        "                 [--cflags <s>] [--ldflags <s>]\n"
                        "                 [--line|--no-line] [--emit-map <file|->]\n"
                        "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
@@ -679,7 +679,25 @@ impl DriverOps for Driver {
             }
             if (strcmp(argv[i], "--emit-c") == 0) {
                 self->m->emit_c = 1;   /* compile mode already emits only C */
+                self->m->emit_layout = 2;
                 continue;
+            }
+            if (strncmp(argv[i], "--emit-c=", 9) == 0) {
+                const char *v = argv[i] + 9;
+                if (strcmp(v, "single") == 0) {
+                    self->m->emit_c = 1;
+                    self->m->emit_layout = 2;
+                    continue;
+                }
+                if (strcmp(v, "multi") == 0) {
+                    fprintf(stderr, "ctc: compile mode writes one .c; "
+                                    "use 'ct build --emit-c' for multi-file output\n");
+                    return 1;
+                }
+                fprintf(stderr, "ctc: --emit-c takes single in compile mode, not '%s'\n", v);
+                fprintf(stderr, "ctc:   ct <input.ct> --emit-c[=single] -o <output.c>\n");
+                fprintf(stderr, "ctc:   ct build --emit-c[=multi|single] ... -o <dir>\n");
+                return 1;
             }
             /* S1b-S2: the LIR switch. `on` prints from LIR when the whole unit
                lowered; `shadow` only builds + verifies; `off` is the default. */
@@ -1193,7 +1211,8 @@ impl DriverOps for Driver {
             frontend::sym::ct_adts(&adn);
             if (adn > 0) fputs("#include <stddef.h>\n", self->out);
         }
-        if (self->m->line_mode) fprintf(self->out, "#line 1 \"%s\"\n", self->m->path);
+        if (self->m->line_mode) fprintf(self->out, "#line 1 \"%s\"\n",
+                                        tool::sh::ct_stable_path(self->m->path));
         /* S1b-S2b: the body seam. The program shell (banner, declarations,
            prototypes, generated glue) stays with the emitter; a function body
            the lowerer covered end to end is printed from LIR inside it. The

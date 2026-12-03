@@ -183,11 +183,17 @@ printf '  audit ok: %d cases, %d features\n' "$(wc -l <"$work/keys" | tr -d ' ')
 
 echo
 echo "== build the frozen L0 seed (selfhost/l0/ctc.c) =="
-if ! "$CC" -Wall -Wextra -std=c99 "$root/selfhost/l0/ctc.c" -o "$work/ctc" 2>"$work/l0.log"; then
+l0=""
+if [ ! -f "$root/selfhost/l0/ctc.c" ]; then
+    # SH-119 retired L0; a historical checkout may still carry it. The
+    # l0=yes rows are then reported as skips, never as silent passes.
+    echo "  L0 is retired (selfhost/l0/ctc.c absent); l0=yes cases will skip"
+elif ! "$CC" -Wall -Wextra -std=c99 "$root/selfhost/l0/ctc.c" -o "$work/ctc" 2>"$work/l0.log"; then
     echo "  L0 did not build:"; show "$work/l0.log"; exit 1
+else
+    l0="$work/ctc"
+    ok "L0 built"
 fi
-l0="$work/ctc"
-ok "L0 built"
 
 echo
 echo "== locate ct-ast =="
@@ -275,6 +281,9 @@ while IFS='|' read -r feature name mode l0flag want note; do
               fi
           fi
           # L0 must accept the same source (the feature is "L0 or ct-ast" tagged)
+          if [ "$l0flag" = yes ] && [ -z "$l0" ]; then
+              printf 'SKIP|L0 is retired\n'; exit 0
+          fi
           if [ "$l0flag" = yes ]; then
               "$l0" prog.ct -o "$work/l0.c" >"$work/l0.out" 2>"$work/l0.err"
               rc=$?

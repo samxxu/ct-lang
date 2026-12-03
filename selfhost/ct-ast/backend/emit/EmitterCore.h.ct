@@ -20,6 +20,7 @@
 
 import backend::emit::Init;
 import frontend::lex::Lexer;
+import tool::sh::Sh;
 import frontend::module::MapTable::Call as Call;
 import frontend::module::MapTable;
 import frontend::module::Unit;
@@ -254,6 +255,10 @@ pub struct Emitter {
     struct Call **calls;  int *ncalls;
     int  *build_mode;
     int  *line_mode;
+    /* SH-130: 0 = not emitting C, 1 = user TUs + ct_runtime, 2 = one file.
+       Non-zero asks the body writer for a `/* file.ct:NN *\/` marker on every
+       function that belongs to a user unit. */
+    int  *emit_layout;
     int  *runtime_checks;  /* Phase 37 O2: guard a null vtable before iface dispatch */
     /* PH-64: the bare-metal contract, bound by `ct_emit_bind_flags`. */
     int  *freestanding;
@@ -375,3 +380,26 @@ pub struct Emitter {
        statement block so a `break` / `continue` can release what the skipped
        closing brace would have. The literals are the documented caps. */
 } use EmitOps, EmitShell, EmitHeader, EmitDecl, EmitExpr, EmitterTryOps, EmitInvariant, EmitHoist, EmitInit;
+
+/* SH-130: a `/* source.ct:NN *\/` line before a function the user wrote. Only
+   an `--emit-c` product asks for it; a node outside the current unit's range
+   (a foreign generic instance copy) and a built-in layer unit are not user
+   code. */
+pub int emit_user_marker(struct Emitter *self, int n);
+int emit_user_marker(struct Emitter *self, int n)
+{
+    int bi, isb;
+
+    if (!self->emit_layout || !*self->emit_layout) return 0;
+    if (self->cur_unit < 0) return 0;
+    isb = 0;
+    for (bi = 0; bi < self->nbuiltin; bi++)
+        if (self->builtins[bi] == self->cur_unit) isb = 1;
+    if (isb) return 0;
+    if (n < self->units[self->cur_unit].node_start
+        || n >= self->units[self->cur_unit].node_end) return 0;
+    fprintf(self->out, "/* %s:%d */\n",
+            tool::sh::ct_stable_path(self->path),
+            self->arena->nodes[n].line);
+    return 0;
+}

@@ -615,6 +615,8 @@ impl EmitDecl for Emitter {
                    (the struct's header carries its prototype) so a consumer's
                    `delete` reaches the real implementation. Handback keeps the
                    old linkage: PH-38 owns its channel. */
+                /* SH-130: a user method carries the trace marker. */
+                emit_user_marker(self, m);
                 if (strcmp(tname, "Drop") == 0 && self->cur_unit >= 0) {
                     fprintf(self->out, "%s ", mret);
                 } else {
@@ -808,6 +810,8 @@ impl EmitDecl for Emitter {
                 self->closure_ci = 0;
                 /* P34 S5b: a `pub` struct publishes its methods, so they carry
                    external linkage for importers; a private one stays static. */
+                /* SH-130: a user inherent method carries the trace marker. */
+                emit_user_marker(self, m);
                 if (!type_pub
                     || self->arena->nodes[m].d != 1)
                     fputs("static __attribute__((unused)) ", self->out);

@@ -34,6 +34,7 @@ import frontend::lex::Lexer;
 import frontend::module::Unit;
 import frontend::module::UnitGraph;
 import frontend::module::BuiltinLayer;
+import frontend::module::RuntimeAmalgam;
 import frontend::module::CcCommand;
 import frontend::module::MapTable;
 import frontend::parse::Parser;
@@ -246,6 +247,8 @@ pub trait ModuleOps {
     int  br_lib(struct BuildRun *r);
     int  br_cache(struct BuildRun *r);
     int  br_emit(struct BuildRun *r);
+    int  br_file_ok(const char *path);
+    int  br_amalgam(struct BuildRun *r);
     int  br_finish(struct BuildRun *r);
     int  br_copy_shim(int u, int keep_dead_builtin);
     int  br_ar_objects(char **cmd, int *cap);
@@ -327,6 +330,9 @@ pub struct Module {
        `outdir` and the binary lands at `exe`. `cc` / `cflags` / `ldflags` are
        pass-through: composed into the line, never parsed or validated. */
     int  emit_c;
+    /* SH-130: 0 = not emitting C, 1 = user TUs + ct_runtime.c/.h,
+       2 = one self-contained .c. */
+    int  emit_layout;
     int  lib_mode;              /* Phase 39: ct build --lib */
     int  lib_root;              /* root unit index for --lib */
     int  model_unit;            /* entry unit for --emit-model/-map */
@@ -464,6 +470,15 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
 {
     int i;
 
+    /* SH-130: in an `--emit-c` product the runtime is one translation unit, so
+       a user unit includes the merged header, never the per-unit layer headers
+       (the module layer still lists those for the runtime pieces, whose .c
+       text is merged with its own header includes dropped). */
+    if (self->emit_layout != 0 && self->builtin_slot(unit) < 0) {
+        /* `--emit-c` always publishes ct_runtime.h (an empty layer still has
+           the guard), so the user TU has one stable include. */
+        return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
+    }
     if (self->computed_live) {
         for (i = 0; i < builtin_layer_count(&self->builtins); i++) {
             const char *base;
@@ -3763,17 +3778,35 @@ impl ModuleOps for Module {
             if (!dupd) o->incdirs[o->nincdirs++] = mdir;
         }
         /* A dead built-in unit has no `.c` in the product, so it contributes no
-           source and no include root. */
-        for (u = 0; u < self->nunits; u++) {
-            int bs;
-            char *src;
-            if (self->units[u].is_map) continue;
-            bs = self->builtin_slot(u);
-            if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
-            src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
-                                           self->units[u].base);
-            if (!src) return 1;
-            o->srcs[o->nsrcs++] = src;
+           source and no include root. SH-130: under `--emit-c` the layer lives
+           in one merged runtime unit; the single shape carries only its one
+           file. */
+        if (self->emit_c && self->emit_layout == 2) {
+            char *one;
+            if (self->model_unit < 0 || self->model_unit >= self->nunits) return 1;
+            one = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
+                                           self->units[self->model_unit].base);
+            if (!one) return 1;
+            o->srcs[o->nsrcs++] = one;
+        } else {
+            for (u = 0; u < self->nunits; u++) {
+                int bs;
+                char *src;
+                if (self->units[u].is_map) continue;
+                bs = self->builtin_slot(u);
+                if (self->emit_c && bs >= 0) continue;
+                if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
+                src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
+                                               self->units[u].base);
+                if (!src) return 1;
+                o->srcs[o->nsrcs++] = src;
+            }
+            if (self->emit_c) {
+                char *rt;
+                rt = tool::sh::ct_scratch_fmt("%s/ct_runtime.c", self->outdir);
+                if (!rt) return 1;
+                o->srcs[o->nsrcs++] = rt;
+            }
         }
         /* The shim implementation is part of the program, not an artefact: it
            is compiled straight from its source next to the mapping unit. Both
@@ -3853,6 +3886,7 @@ impl ModuleOps for Module {
         self->have_map = 0;
         self->have_model = 0;
         self->emit_c = 0;
+        self->emit_layout = 0;
         self->lib_mode = 0;
         self->lib_root = -1;
         self->abi_mode = 0;
@@ -3871,12 +3905,14 @@ impl ModuleOps for Module {
         for (r->i = 1; r->i < argc; r->i++) {
             if (strcmp(argv[r->i], "-h") == 0 || strcmp(argv[r->i], "--help") == 0) {
                 printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n"
-                       "                 [--locked] [--emit-c] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
+                       "                 [--locked] [--emit-c[=multi|single]] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n"
                        "                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n"
                        "                 [--check-level=off|warn|error]\n"
                        "                 [--cflags <s>] [--ldflags <s>]\n"
                        "                 [--line|--no-line] [--emit-map <file|->] [--emit-model <file|->]\n"
-                       "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n",
+                       "                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n"
+                       "       --emit-c          user .c/.h + ct_runtime.c/.h (default)\n"
+                       "       --emit-c=single   one .c, runtime after the user code\n",
                        self->prog);
                 { r->rc = 0; return 1; }
             }
@@ -3886,7 +3922,25 @@ impl ModuleOps for Module {
             }
             if (strcmp(argv[r->i], "--emit-c") == 0) {
                 self->emit_c = 1;
+                self->emit_layout = 1;
                 continue;
+            }
+            if (strncmp(argv[r->i], "--emit-c=", 9) == 0) {
+                const char *v = argv[r->i] + 9;
+                if (strcmp(v, "multi") == 0) {
+                    self->emit_c = 1;
+                    self->emit_layout = 1;
+                    continue;
+                }
+                if (strcmp(v, "single") == 0) {
+                    self->emit_c = 1;
+                    self->emit_layout = 2;
+                    continue;
+                }
+                fprintf(stderr, "ctc: --emit-c takes multi or single, not '%s'\n", v);
+                fprintf(stderr, "ctc:   --emit-c          user .c/.h + ct_runtime.c/.h\n");
+                fprintf(stderr, "ctc:   --emit-c=single   one .c, runtime after the user code\n");
+                { r->rc = 1; return 1; }
             }
             /* S1b-S2b: the LIR switch is the same in build mode as in compile
                mode (on / shadow / off). */
@@ -4895,6 +4949,136 @@ impl ModuleOps for Module {
         return 0;
     }
 
+    int br_file_ok(const char *path)
+    {
+        FILE *f;
+        f = fopen(path, "rb");
+        if (!f) return 0;
+        fclose(f);
+        return 1;
+    }
+
+    /* SH-130: turn the per-unit products into the requested `--emit-c` shape.
+       Multi-file keeps the user units and folds every live layer unit into
+       `ct_runtime.c` / `ct_runtime.h`; single folds all units into one `.c`
+       with the runtime after the user code. The merge reads the products the
+       emitter just wrote, so the default build path never enters here. */
+    int br_amalgam(struct BuildRun *r)
+    {
+        char **rtc, **rth, **usrc, **uhdr, **drop;
+        int nrtc, nrth, nusrc, nuhdr, ndrop;
+        int u, single, rc, cap;
+        char *outc, *outh, *banner, *hbanner;
+        const char *entry, *entrypath;
+
+        single = self->emit_layout == 2;
+        cap = self->nunits + 4;
+        rtc = (char **)calloc((size_t)cap, sizeof(*rtc));
+        rth = (char **)calloc((size_t)cap, sizeof(*rth));
+        usrc = (char **)calloc((size_t)cap, sizeof(*usrc));
+        uhdr = (char **)calloc((size_t)cap, sizeof(*uhdr));
+        drop = (char **)calloc((size_t)(cap * 2 + 4), sizeof(*drop));
+        if (!rtc || !rth || !usrc || !uhdr || !drop) {
+            fprintf(stderr, "ctc: out of memory\n");
+            { r->rc = 1; return 1; }
+        }
+        nrtc = 0;
+        nrth = 0;
+        nusrc = 0;
+        nuhdr = 0;
+        ndrop = 0;
+        /* Both merged shapes carry the runtime header themselves. */
+        drop[ndrop++] = "ct_runtime.h";
+        for (u = 0; u < self->nunits; u++) {
+            int bs, live;
+            const char *base, *hb;
+            char *cpath, *hpath;
+
+            if (self->units[u].is_map) continue;
+            bs = self->builtin_slot(u);
+            base = self->units[u].base;
+            hb = strcmp(base, "String") == 0 ? "String_" : base;
+            cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
+            hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->outdir, hb);
+            drop[ndrop++] = tool::sh::ct_scratch_fmt("%s.h", hb);
+            if (bs >= 0) {
+                live = builtin_layer_live(&self->builtins, bs);
+                if (!live) continue;
+                if (self->br_file_ok(cpath)) rtc[nrtc++] = cpath;
+                if (self->br_file_ok(hpath)) rth[nrth++] = hpath;
+            } else {
+                if (self->br_file_ok(cpath)) usrc[nusrc++] = cpath;
+                if (self->units[u].is_hdr && self->br_file_ok(hpath))
+                    uhdr[nuhdr++] = hpath;
+            }
+        }
+        entry = self->units[self->model_unit].base;
+        entrypath = tool::sh::ct_stable_path(self->units[self->model_unit].path);
+        rc = 0;
+        if (single) {
+            outc = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, entry);
+            banner = tool::sh::ct_scratch_fmt(
+                "/* Generated by ct v%s from %s -- single-file --emit-c product; the user code\n"
+                "   comes first and the lib/core runtime follows at the end. */",
+                self->version, entrypath);
+            rc = ct_amalgam_single(outc, banner,
+                                   uhdr, nuhdr, usrc, nusrc,
+                                   rth, nrth, rtc, nrtc,
+                                   drop, ndrop);
+            if (rc == 0) {
+                for (u = 0; u < self->nunits; u++) {
+                    const char *base, *hb;
+                    char *cpath, *hpath;
+                    if (self->units[u].is_map) continue;
+                    base = self->units[u].base;
+                    hb = strcmp(base, "String") == 0 ? "String_" : base;
+                    cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
+                    hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->outdir, hb);
+                    if (strcmp(cpath, outc) != 0) remove(cpath);
+                    if (strcmp(hpath, outc) != 0) remove(hpath);
+                }
+            }
+        } else {
+            outc = tool::sh::ct_scratch_fmt("%s/ct_runtime.c", self->outdir);
+            outh = tool::sh::ct_scratch_fmt("%s/ct_runtime.h", self->outdir);
+            banner = tool::sh::ct_scratch_fmt(
+                "/* Generated by ct v%s -- ct_runtime.c: the lib/core units this product\n"
+                "   reaches, merged into one translation unit. Do not edit. */\n"
+                "#include \"ct_runtime.h\"", self->version);
+            rc = ct_amalgam_source(outc, banner, rtc, nrtc, drop, ndrop);
+            if (rc == 0) {
+                hbanner = tool::sh::ct_scratch_fmt(
+                    "/* Generated by ct v%s -- ct_runtime.h: the lib/core surface this\n"
+                    "   product reaches. Do not edit. */", self->version);
+                rc = ct_amalgam_header(outh, hbanner, rth, nrth, drop, ndrop);
+            }
+            if (rc == 0) {
+                for (u = 0; u < self->nunits; u++) {
+                    const char *base, *hb;
+                    char *cpath, *hpath;
+                    if (self->units[u].is_map) continue;
+                    if (self->builtin_slot(u) < 0) continue;
+                    base = self->units[u].base;
+                    hb = strcmp(base, "String") == 0 ? "String_" : base;
+                    cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
+                    hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->outdir, hb);
+                    remove(cpath);
+                    remove(hpath);
+                }
+            }
+        }
+        free(rtc);
+        free(rth);
+        free(usrc);
+        free(uhdr);
+        free(drop);
+        if (rc != 0) {
+            fprintf(stderr, "ctc: cannot write the --emit-c product\n");
+            { r->rc = 1; return 1; }
+        }
+        return 0;
+    }
+
     int br_finish(struct BuildRun *r)
     {
         if (!self->diag_emitted && tool::diag::ct_diag_emit(self->diag_json, 1) != 0) return 1;
@@ -4902,6 +5086,9 @@ impl ModuleOps for Module {
             /* PH-69-R1: `ct check` reuses this path only for the unit graph;
                the suggested cc line is not part of check output. */
             if (backend::emit::ct_emit_no_write()) return 0;
+            /* SH-130: fold the per-unit products into the requested shape
+               before the cc line names them. */
+            if (self->br_amalgam(r) != 0) { r->rc = 1; return 1; }
             /* SH-126 B3: the printed line and the executed link line share one
                composition (CcCommand). The emit-only shape carries no flags and
                no shim sources, and writes a.out; the token order and quoting

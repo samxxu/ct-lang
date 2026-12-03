@@ -76,6 +76,14 @@ build() {
 }
 
 has() { grep -Fq -- "$2" "$1"; }
+# SH-130: every user function carries a `/* file.ct:NN */` marker, so an
+# import that adds a source line legitimately moves that line number without
+# changing the product. Compare the products with the markers removed.
+same_product() {
+    sed -E 's|^/\* .*:[0-9][0-9]* \*/$||' "$1" >"$work/.same-a"
+    sed -E 's|^/\* .*:[0-9][0-9]* \*/$||' "$2" >"$work/.same-b"
+    cmp -s "$work/.same-a" "$work/.same-b"
+}
 hasnt() { ! grep -Fq -- "$2" "$1"; }
 
 # ---- S1: zero-import auto-load (B1) ---------------------------------------
@@ -105,7 +113,7 @@ build "$work/b2" "$layer" 'import core::CharStr;
 int main(void) { return "abc".clen(); }'
 if [ $? -ne 0 ]; then
     bad "B2 core:: import" "$(head -3 "$work/b2/stderr" | tr '\n' ' ')"
-elif cmp -s "$work/b1/out/main.c" "$work/b2/out/main.c"; then
+elif same_product "$work/b1/out/main.c" "$work/b2/out/main.c"; then
     ok "B2: import core::CharStr resolves and changes no generated C"
 else
     bad "B2 C" "the imported and zero-import products differ"
@@ -284,7 +292,7 @@ build_real "$work/real2" 'import core::CharStr;
 int main(void){ if ("abc".length() != 3) return 1; if ("abc".len() != 3) return 2; if ("abc".find("bc") != 1) return 3; return 0; }'
 if [ $? -ne 0 ]; then
     bad "S2 core::CharStr" "$(head -3 "$work/real2/stderr" | tr '\n' ' ')"
-elif cmp -s "$work/real1/out/main.c" "$work/real2/out/main.c"; then
+elif same_product "$work/real1/out/main.c" "$work/real2/out/main.c"; then
     ok "S2: import core::CharStr is an idempotent spelling"
 else
     bad "S2 idempotent" "the imported and zero-import products differ"

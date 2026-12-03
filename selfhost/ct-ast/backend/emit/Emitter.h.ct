@@ -1409,6 +1409,7 @@ void ct_emit_bind(void *arena, void *sym, void *ty, void *lex,
     g_emit.gtname = "";
     g_emit.ginst = "";
     g_emit.cbody = 0;
+    g_emit.emit_layout = 0;
     sb_clear(&g_emit);
 }
 
@@ -1444,6 +1445,7 @@ void ct_emit_bind_units(void *units)
 
 /* PH-64: the bare-metal flags live in their own bind, so the long table
    signature above does not grow for two scalars. */
+pub void ct_emit_bind_layout(int *emit_layout);
 pub void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used);
 void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used)
 {
@@ -1453,6 +1455,10 @@ void ct_emit_bind_flags(int *freestanding, char *alloc_map, int *slice_used)
 }
 
 pub void ct_emit_bind_plan(struct LModulePlan *plan);
+void ct_emit_bind_layout(int *emit_layout)
+{
+    g_emit.emit_layout = emit_layout;
+}
 pub void ct_emit_bind_io_mask(int mask);
 void ct_emit_bind_plan(struct LModulePlan *plan)
 {

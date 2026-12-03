@@ -163,7 +163,7 @@
 | ID | 位置 | 推理 | 影响 |
 | --- | --- | --- | --- |
 | SEC-11 | [`PkgStore.h.ct:463-578`](../../selfhost/ct-ast/tool/pkg/PkgStore.h.ct#L463-L578)（`git_url` 原样透传含 `://` 的 spec）、[`PkgInstall.h.ct:159`](../../selfhost/ct-ast/tool/pkg/PkgInstall.h.ct#L159)（`git clone`） | 依赖/索引路径不拦前导 `-`；假 git 已证实 argv 出现 `--upload-pack=…`，但未证明 git 实际执行 | 条件性 RCE（端到端未复现） |
-| SEC-S1 | [`Vec.c:260,294,466,500`](../../bootstrap/ct-ast/Vec.c#L260) | `(size_t)(nc * (int)sizeof(v))` 先按 `int` 相乘；容量倍增可整型溢出 | 超大元素/索引时欠分配 |
+| SEC-S1 | [`Vec.c:260,294,466,500`（SH-130 前的 seed；现并入 `ct_runtime.c`）](../../bootstrap/ct-ast/ct_runtime.c) | `(size_t)(nc * (int)sizeof(v))` 先按 `int` 相乘；容量倍增可整型溢出 | 超大元素/索引时欠分配 |
 | SEC-S2 | [`Module.h.ct:1966`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1966) | `srclen = (int)sz`，>2GB 文件在 32 位 `int` 下转负；仅使 `lex_view_ok` 的断言被跳过 | 调试断言失效（S3，非实质绕过） |
 | SEC-S3 | [`Vec.h.ct:101`](../../lib/core/Vec.h.ct#L101)、[`Vec.h.ct:175-207`](../../lib/core/Vec.h.ct#L175-L207) | `n*sizeof`、`cap*2` 均为 int 运算，无溢出检查 | 欠分配后大块 `memcpy`/`memset` |
 | SEC-S4 | 生成代码 `s.__w_vptr->w(&s)` | 派发前无空 vptr 检查；正常路径编译器强制注入，仅 C 强转可伪造 | 野指针调用 |

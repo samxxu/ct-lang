@@ -3789,6 +3789,10 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     int c;
     (void)c;
 
+    /* SH-130: trace marker for a function the user wrote (no-op for the
+       runtime and for foreign instance copies). */
+    emit_user_marker(self, n);
+
 
     const char *rname;
     const char *rnamesub;

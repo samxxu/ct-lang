@@ -77,11 +77,11 @@ compile_case() { # name, source, must-have|none, needle...
 
 # 1. a comment naming the containers must not pull the layer in (build mode).
 build_case comment '/* Vec String Option Result Str */ int main(void){ return 0; }' \
-    none '#include "ct_runtime.h"' 'struct String {'
+    none 'struct String {' 'String_print'
 
 # 2. a longer identifier is not the built-in name.
 build_case prefix 'int MyVec; int Vecx; int Stringy; int Struct; int main(void){ return 0; }' \
-    none '#include "ct_runtime.h"' 'struct String {'
+    none 'struct String {' 'String_print'
 
 # 3. a `String` struct field is a real use: String + its Str dependency are
 #    live, and Vec rides along (SH-120 keeps the historical liveness edge).
@@ -91,7 +91,7 @@ build_case field 'struct S { String name; }; int main(void){ return 0; }' \
 
 # 4. names inside a string literal are not identifiers.
 build_case literal 'int main(void){ const char *s = "Option Result Vec"; return 0; }' \
-    none '#include "ct_runtime.h"' 'struct String {'
+    none 'struct String {' 'String_print'
 
 # 5. a `str_` layer call is found by the symbol scan even when no `Str` word
 #    appears in the source; compile mode also loads on the `str_` prefix.
