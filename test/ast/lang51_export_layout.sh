@@ -367,6 +367,89 @@ else
     ok "lang51_forward: no cc failure"
 fi
 
+# --- a no-namespace forward reference is the same failure -----------------
+# Without a `namespace` line the parser canonicalizes a declared struct as
+# `struct B`, but a use written above the declaration keeps the bare `B`.
+# The instance row is then `Vec_B` -- the same encoding the canonical spelling
+# would get -- so the F2 name comparison cannot see it; the template header
+# still spells the element `B` and cc rejects it (`must use 'struct' tag`).
+# The LANG-50 diagnostic must come from Ct instead.
+d=$work/lang51_forward_plain
+mkdir -p "$d/lib"
+cat >"$d/lib/x.h.ct" <<'CT'
+pub struct A { Vec<B> b; } use Drop;
+pub struct B { pub int k; }
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { return 0; }
+CT
+if build_case "$d" prog.ct -o out/prog; then
+    bad "lang51_forward_plain: accepted"
+elif grep -qF "$(diag_lay b Vec_B)" "$d/build.log"; then
+    ok "lang51_forward_plain: fixed layout diagnostic"
+else
+    bad "lang51_forward_plain: fixed diagnostic" "$(sed -n '1,4p' "$d/build.log")"
+fi
+if grep -q 'unknown type name\|must use .struct. tag\|incomplete type' "$d/build.log" 2>/dev/null; then
+    bad "lang51_forward_plain: the failure reached cc"
+else
+    ok "lang51_forward_plain: no cc failure"
+fi
+
+# The same order rule must not reject the declared-before-use shape: the
+# instance row carries `struct B`, and the header is valid C.
+d=$work/lang51_forward_plain_ok
+mkdir -p "$d/lib"
+cat >"$d/lib/x.h.ct" <<'CT'
+pub struct B { pub int k; }
+pub struct A { Vec<B> b; } use Drop;
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { return 0; }
+CT
+if build_case "$d" prog.ct -o out/prog; then
+    hdr=$d/.ctbuild/x.h
+    if [ -f "$hdr" ] && grep -qF 'struct B ct_Vec_B_get' "$hdr"; then
+        ok "lang51_forward_plain_ok: declared-before-use stays complete"
+    else
+        bad "lang51_forward_plain_ok: header spells the element wrong" "$(grep -n 'Vec_B_get\|struct Vec_B {' "$hdr" 2>/dev/null | head -4)"
+    fi
+else
+    bad "lang51_forward_plain_ok: build failed" "$(sed -n '1,6p' "$d/build.log")"
+fi
+
+# --- a nested forward reference (`Vec<Vec<B>>`) is refused too -------------
+# The by-value argument of the outer instance is the inner instance, so the
+# bare `B` hides one level down; `header_inst_display` skips an argument with
+# `<`/`>` and the row name `Vec_Vec__B` looked canonical. The diagnostic must
+# name the normalized instance (`Vec_Vec__lib____B`), not leave cc to fail on
+# the inner `Vec_B` prototype.
+d=$work/lang51_forward_nested
+mkdir -p "$d/lib"
+cat >"$d/lib/x.h.ct" <<'CT'
+namespace lib;
+pub struct A { Vec<Vec<B>> v; } use Drop;
+pub struct B { pub int k; }
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { return 0; }
+CT
+if build_case "$d" prog.ct -o out/prog; then
+    bad "lang51_forward_nested: accepted"
+elif grep -qF "$(diag_lay v Vec_Vec__lib____B)" "$d/build.log"; then
+    ok "lang51_forward_nested: fixed layout diagnostic"
+else
+    bad "lang51_forward_nested: fixed diagnostic" "$(sed -n '1,4p' "$d/build.log")"
+fi
+if grep -q 'unknown type name\|must use .struct. tag\|incomplete type' "$d/build.log" 2>/dev/null; then
+    bad "lang51_forward_nested: the failure reached cc"
+else
+    ok "lang51_forward_nested: no cc failure"
+fi
+
 # --- ABI header: complete layouts are public, opaque types stay tag-only --
 d=$work/lang51_abi
 mkdir -p "$d/lib"
