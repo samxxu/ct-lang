@@ -3008,14 +3008,20 @@ impl ExprOps for Expr {
                                        || self->lex->tok_is("alignof"))) {
             const char *tbuf;
             int kind, rc;
+            int sline, scol;
             /* 1 = sizeof, 2 = C11 `_Alignof`, 4 = `alignof` (stdalign.h) */
             kind = self->lex->tok_is("sizeof") ? 1
                    : self->lex->tok_is("_Alignof") ? 2 : 4;
+            sline = self->lex->tokline;
+            scol = self->lex->tokstart - self->lex->lstart + 1;
             self->sup->lex_next();
             if (self->lex->tok == T_PUNCT && self->lex->tok_is("(")
                 && self->next_is_type_name()) {
                 self->sup->lex_next();
                 if (self->parse_type_text(&tbuf) != 0) return -1;
+                /* LANG-51 / D-037: `sizeof(Vis)` on an opaque exported type is
+                   a by-value use (the layout is not in the header). */
+                if (self->sup->opaque_value_check(tbuf, sline, scol) != 0) return -1;
                 if (self->sup->expect(")") != 0) return -1;
                 n = self->sup->new_node(N_SIZEOF);
                 if (n < 0) return -1;
@@ -3033,6 +3039,7 @@ impl ExprOps for Expr {
                 rc = self->parse_type_text(&tbuf);
                 self->type_no_ptr = 0;
                 if (rc != 0) return -1;
+                if (self->sup->opaque_value_check(tbuf, sline, scol) != 0) return -1;
                 n = self->sup->new_node(N_SIZEOF);
                 if (n < 0) return -1;
                 self->arena->nodes[n].text = tbuf;

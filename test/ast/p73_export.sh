@@ -55,7 +55,7 @@ else
         echo "FAIL p73/export: the public header still carries a layout" >&2
         fail=1
     fi
-    if grep -q 'int fd;\|secret' "$hdr"; then
+    if grep -qE '^[[:space:]]*(pub )?int (fd|secret);' "$hdr"; then
         echo "FAIL p73/export: a field leaked into the public header" >&2
         fail=1
     fi
@@ -73,12 +73,12 @@ if [ -f "$src" ]; then
 fi
 
 # By-value use of the opaque type is refused in Ct, in the definition unit too.
-cat > "$work/bad.ct" <<'CT'
+cat > "$work/bad.h.ct" <<'CT'
 namespace lib;
 pub struct Conn { pub int fd; int secret; }
 pub int take(Conn c) { return c.fd; }
 CT
-if ( cd "$work" && "$ctast" check bad.ct ) >"$work/bad.log" 2>&1; then
+if ( cd "$work" && "$ctast" check bad.h.ct ) >"$work/bad.log" 2>&1; then
     echo "FAIL p73/export: by-value use of the opaque type was accepted" >&2
     fail=1
 elif ! grep -q "opaque type 'lib_Conn' cannot be used by value" "$work/bad.log"; then

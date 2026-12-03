@@ -212,6 +212,10 @@ pub trait ModuleOps {
     int  is_builtin_unit(int u);
     int  builtin_slot(int u);
     int  builtin_live_for(int u);
+    /* LANG-51: set the built-in layer's live row (graph answer + the forced
+       closure for type-only instance uses). Shared by the normal build and
+       `--lib`, which plans its products before `br_emit`. */
+    int  setup_builtin_live(void);
     int  c_boundary_for(const char *path);
     /* PH-82: the package's `leaks = warn|error` key (D-012). 0 = warn (also
        the default and every old package), 1 = error. It resolves from the
@@ -232,6 +236,15 @@ pub trait ModuleOps {
        `<S>_Drop_drop` body from the unit that declares it; an impl written in
        another unit has no prototype in the type's header. */
     int  check_drop_visibility(void);
+    /* LANG-51 / D-037: the exported-form classifier and the single instance
+       layout owner. `assign_layout_owners` runs once after every unit is in
+       the symbol table; `header_form` answers 1 = complete layout, 0 = opaque
+       (tag + pointer API) for an exported struct row. */
+    int  assign_layout_owners(void);
+    int  inst_layout_owner(int ii);
+    int  struct_header_form(int si);
+    int  inst_header_form(int ii);
+
     /* PH-81: load the Box unit only when an input names it. */
     int  module_src_wants_Box(const char *path);
     int  module_inputs_want_Box(const char **ins, int n);
@@ -444,22 +457,95 @@ static int ct_unit_has_adt(struct Module *self, int u, int pub_only)
     return 0;
 }
 
-/* 1 when unit `u` defines a struct with both pub and private fields, so its
-   header needs the `CT_UNIT_PRIVATE` guard. */
-static int ct_unit_mixed_private(struct Module *self, int u)
+/* LANG-51: 1 when `type` mentions a type owned by built-in layer unit `lu`.
+   Pointer/array spellings only need a tag, so they do not pull a header; a
+   generic instance pulls its template owner and recurses into its arguments. */
+static int ct_type_uses_layer(struct Module *self, const char *type, int lu, int depth)
 {
-    int si, fi;
+    const char *b;
+    int si, jj, k, n, tn, tmpl;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    struct StructDef *sd;
 
-    for (si = 0; si < self->sym->nstructs; si++) {
-        int hp = 0, hv = 0;
-        if (frontend::sym::sym_adt_struct_at(self->sym, si)->owner != u) continue;
-        if (frontend::sym::sym_adt_struct_at(self->sym, si)->nuse > 0) continue;
-        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
-            if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->is_pub) hp = 1;
-            else hv = 1;
-        }
-        if (hp && hv) return 1;
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = ct_layout_base(type);
+    jj = frontend::sym::ct_inst_find(b);
+    if (jj >= 0) {
+        ins = frontend::sym::ct_insts(&n);
+        tps = frontend::sym::ct_tmpls(&tn);
+        if (!ins || !tps) return 0;
+        tmpl = ins[jj].tmpl_row;
+        if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
+        for (k = 0; k < ins[jj].nargs; k++)
+            if (ct_type_uses_layer(self, ins[jj].ctype[k], lu, depth + 1)) return 1;
+        return 0;
     }
+    si = frontend::sym::sym_adt_find_struct(self->sym, b);
+    if (si < 0) return 0;
+    sd = frontend::sym::sym_adt_struct_at(self->sym, si);
+    return sd && sd->owner == lu;
+}
+
+/* LANG-51: a unit's `.c` now emits the instance methods whose owner it is, so
+   it needs the layer headers those signatures/spellings name even when the
+   text liveness scan did not see them (`Map<String, User>` uses `Str`). */
+static int ct_unit_needs_layer(struct Module *self, int unit, int lu)
+{
+    int n, i, k, tn, tmpl;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+
+    ins = frontend::sym::ct_insts(&n);
+    tps = frontend::sym::ct_tmpls(&tn);
+    if (!ins || !tps) return 0;
+    for (i = 0; i < n; i++) {
+        if (ins[i].layout_owner != unit && ins[i].owner != unit) continue;
+        if (ct_inst_dead_layer(self, i)) continue;
+        /* A consumer that names an instance published by a built-in owner
+           header needs that header even though its own product does not carry
+           the layout (`Vec<String>` in x.h needs `String_.h`). */
+        if (ins[i].owner == unit && ins[i].layout_owner >= 0
+            && ins[i].layout_owner == lu
+            && ct_unit_is_builtin(self, lu))
+            return 1;
+        tmpl = ins[i].tmpl_row;
+        if (tmpl >= 0 && tmpl < tn && tps[tmpl].owner == lu) return 1;
+        for (k = 0; k < ins[i].nargs; k++)
+            if (ct_type_uses_layer(self, ins[i].ctype[k], lu, 0)) return 1;
+    }
+    return 0;
+}
+
+/* LANG-51: 1 when `u` is a built-in unit the current run's live row marks
+   dead, so it is neither emitted nor compiled (the normal build always had
+   this filter in `emit_unit`; `--lib` plans liveness now and needs it too). */
+static int ct_unit_dead_builtin(struct Module *self, int u)
+{
+    int bs = self->builtin_slot(u);
+    if (bs < 0 || !self->computed_live) return 0;
+    return !builtin_layer_live(&self->builtins, bs);
+}
+
+/* LANG-51: an instance named only by a dead built-in layer unit (the layer
+   parse eagerly instantiates `Vec<U16String>` even when the program never uses
+   it) must not publish a layout or methods. Its naming unit is loaded but not
+   emitted, so the old per-naming-unit rule kept it out; the single-owner rule
+   would otherwise move it into the template unit's product and reference dead
+   layer types. */
+static int ct_inst_dead_layer(struct Module *self, int ii)
+{
+    int n, bi;
+    struct StructInst *ins;
+
+    if (!self->computed_live) return 0;
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    if (ins[ii].owner < 0 || !ct_unit_is_builtin(self, ins[ii].owner)) return 0;
+    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
+        if (builtin_layer_unit(&self->builtins, bi) == ins[ii].owner)
+            return !builtin_layer_live(&self->builtins, bi);
     return 0;
 }
 
@@ -480,7 +566,8 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
         return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
     }
     if (self->computed_live) {
-        for (i = 0; i < builtin_layer_count(&self->builtins); i++) {
+        int nlay = builtin_layer_count(&self->builtins);
+        for (i = 0; i < nlay; i++) {
             const char *base;
             if (!builtin_layer_live(&self->builtins, i)) continue;
             if (builtin_layer_unit(&self->builtins, i) == unit) continue;
@@ -488,6 +575,24 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
                contributes a layer header (it is a mapping, not a type unit). */
             if (self->units[builtin_layer_unit(&self->builtins, i)].is_map) continue;
             base = self->units[builtin_layer_unit(&self->builtins, i)].base;
+            if (ct_shell_inc(unit, pos, tool::sh::ct_scratch_fmt(
+                                 "#include \"%s.h\"",
+                                 strcmp(base, "String") == 0 ? "String_" : base)) != 0)
+                return 1;
+        }
+        /* LANG-51: the unit's `.c`/`.h` emit instance layouts and methods whose
+           signatures name a layer type the text liveness scan missed
+           (`Map<String, User>`'s `Str` key). Pull those headers in too. A live
+           layer was already printed above, so only dead ones remain. */
+        for (i = 0; i < nlay; i++) {
+            int bu;
+            const char *base;
+            if (builtin_layer_live(&self->builtins, i)) continue;
+            bu = builtin_layer_unit(&self->builtins, i);
+            if (bu < 0 || bu >= self->nunits || bu == unit) continue;
+            if (self->units[bu].is_map) continue;
+            if (!ct_unit_needs_layer(self, unit, bu)) continue;
+            base = self->units[bu].base;
             if (ct_shell_inc(unit, pos, tool::sh::ct_scratch_fmt(
                                  "#include \"%s.h\"",
                                  strcmp(base, "String") == 0 ? "String_" : base)) != 0)
@@ -528,9 +633,6 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
             return 1;
         if (ct_unit_has_adt(self, unit, 0)
             && ct_shell_inc(unit, LINC_C_PRE, "#include <stddef.h>") != 0)
-            return 1;
-        if (ct_unit_mixed_private(self, unit)
-            && ct_shell_inc(unit, LINC_C_POST, "#define CT_UNIT_PRIVATE 1") != 0)
             return 1;
         if (uu->is_hdr) {
             if (ct_shell_inc(unit, LINC_C_POST, tool::sh::ct_scratch_fmt(
@@ -587,6 +689,312 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
     if (uu->ndep > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
     if (ct_shell_add_layer_headers(self, unit, LINC_H_POST) != 0) return 1;
     if (builtin_layer_count(&self->builtins) > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
+    return 0;
+}
+
+/* LANG-51 / D-037: the exported form classifier and the single instance
+   layout owner. These predicates are the module layer's copy of the ones the
+   emitter reads; both sides use the same symbol rows (`layout_owner` is
+   assigned once by `assign_layout_owners`), so the definition unit and every
+   consumer agree. */
+
+/* 1 when `u` is one of the built-in layer units. Their headers are included in
+   every product, so their plain structs are layout-visible everywhere. */
+static int ct_unit_is_builtin(struct Module *self, int u)
+{
+    int bi;
+    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
+        if (builtin_layer_unit(&self->builtins, bi) == u) return 1;
+    return 0;
+}
+
+/* The bare C tag behind a type spelling (leading `struct` / `union` / `enum`
+   and whitespace dropped). */
+static const char *ct_layout_base(const char *ctype)
+{
+    const char *b = ctype;
+    if (!b) return "";
+    while (*b == ' ' || *b == '\t') b++;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    return b;
+}
+
+/* LANG-51: the unit whose header gives instance `ii` its complete layout.
+   D-037: complete-layout instances have exactly one owner. The rule is:
+     - skip pointer / array / function-pointer arguments (a tag is enough);
+     - recurse into a by-value instance argument (its own owner);
+     - a plain-struct argument contributes its declaring unit;
+     - built-in-layer owners are ignored (their headers are in every closure);
+     - exactly one remaining owner wins; two different owners mean no single
+       header can close the layout, so the answer is -1;
+     - no plain owner at all: the template owner publishes it when the
+       template is `pub` and lives in a header unit.
+   -1 is the "no header can close it" answer (the writer turns it into the
+   LANG-50 by-value diagnostic). */
+/* 1 = `String` is embedded by value under `type`, 2 = `U16String`. The two
+   owning string handles are by-value element types in `MapEntry` / `Vec`
+   methods, and their units are the safe owners: a layer header that embeds a
+   `String` must be the one whose own body defines `String` (or a consumer that
+   includes the layer first), never `Vec.h` (which pulls `String_.h` before
+   `String` exists in the `String_.h -> Vec.h -> ...` direction). */
+static int ct_type_string_value(struct Module *self, const char *type, int depth)
+{
+    const char *b;
+    int jj, k, n, rank, r;
+    struct StructInst *ins;
+
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = ct_layout_base(type);
+    if (strcmp(b, "String") == 0) return 1;
+    if (strcmp(b, "U16String") == 0) return 2;
+    jj = frontend::sym::ct_inst_find(b);
+    if (jj < 0) return 0;
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins) return 0;
+    rank = 0;
+    for (k = 0; k < ins[jj].nargs; k++) {
+        r = ct_type_string_value(self, ins[jj].ctype[k], depth + 1);
+        if (r > rank) rank = r;
+    }
+    return rank;
+}
+
+/* LANG-51: the unit whose header gives instance `ii` its complete layout.
+   D-037: complete-layout instances have exactly one owner. The rule is:
+     - skip pointer / array / function-pointer arguments (a tag is enough);
+     - recurse into a by-value instance argument;
+     - a unique plain-struct owner outside the built-in layer wins (the
+       consumer's unit includes every layer header, so it can close the layout);
+     - otherwise a by-value `String` / `U16String` argument names its own layer
+       unit (never `Vec.h`, which is included before `String_.h`'s body);
+     - otherwise a built-in argument's unit; otherwise the `pub` template owner.
+   -1 is the "no header can close it" answer (the writer turns it into the
+   LANG-50 by-value diagnostic). */
+static int ct_inst_layout_owner_rec(struct Module *self, int ii, int depth)
+{
+    int n, tn, tmpl, k, owner = -2, bowner = -2, stre = 0, blocked = 0, o;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+
+    ins = frontend::sym::ct_insts(&n);
+    tps = frontend::sym::ct_tmpls(&tn);
+    if (!ins || !tps || ii < 0 || ii >= n || depth > 32) return -1;
+    tmpl = ins[ii].tmpl_row;
+    if (tmpl < 0 || tmpl >= tn || tps[tmpl].owner < 0) return -1;
+    /* LANG-51: a template declared in a plain `.ct` unit is not importable, so
+       no header can publish its instance; keep the legacy per-naming-unit
+       emission (the template and its consumers live in that unit). */
+    if (!ct_unit_is_builtin(self, tps[tmpl].owner)
+        && (tps[tmpl].owner >= self->nunits
+            || !self->units[tps[tmpl].owner].is_hdr))
+        return -1;
+    /* Box is documented as not an ABI type (§4.71): its per-instance helpers
+       stay with the unit that named it. */
+    if (backend::emit::inst_is_builtin_Box(ins[ii].name)) return -1;
+    for (k = 0; k < ins[ii].nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *base;
+        int jj, si;
+        int sr;
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
+        sr = ct_type_string_value(self, ct, depth + 1);
+        if (sr > stre) stre = sr;
+        {
+            /* An interface value's `X_iface` struct is generated in the
+               consumer that converts the value, so no layer/owner header can
+               publish the instance; keep the Phase-33 consumer-static path. */
+            const char *itr = "";
+            if (frontend::type::tc_is_iface_type_text(self->ty, ct, &itr)) {
+                blocked = 1;
+                continue;
+            }
+        }
+        base = ct_layout_base(ct);
+        jj = frontend::sym::ct_inst_find(base);
+        if (jj == ii) return -1;
+        if (jj >= 0) {
+            o = ct_inst_layout_owner_rec(self, jj, depth + 1);
+        } else {
+            struct StructDef *sd;
+            int ai, na = 0;
+            struct Adt *adts;
+            /* LANG-36 J7 / LANG-51: an ADT payload (`JsonNode`) is a plain
+               by-value layout too; its declaring unit is the owner candidate
+               when that unit is a header, and a plain `.ct` ADT leaves the
+               instance on the legacy per-naming-unit path. Check the ADT row
+               before the struct table: an ADT may also own a synthetic struct
+               row whose `owner` is not the declaring unit. */
+            ai = frontend::sym::ct_adt_from_type(ct);
+            adts = frontend::sym::ct_adts(&na);
+            if (adts && ai >= 0 && ai < na && adts[ai].tmpl < 0
+                && !adts[ai].is_template && adts[ai].owner >= 0) {
+                o = adts[ai].owner;
+                if (o >= 0 && o < self->nunits && self->units[o].is_hdr) {
+                    if (owner == -2) owner = o;
+                    else if (owner != o) return -1;
+                } else {
+                    /* a plain .ct ADT cannot be an owner header; no header can
+                       close a layout that embeds it by value */
+                    blocked = 1;
+                }
+                continue;
+            }
+            si = frontend::sym::sym_adt_find_struct(self->sym, base);
+            if (si < 0) continue;          /* scalar / typedef / unknown */
+            sd = frontend::sym::sym_adt_struct_at(self->sym, si);
+            /* LANG-51: an opaque (mixed visibility) exported type has no
+               complete layout in any header, so an instance that embeds it by
+               value has no owner. */
+            if (sd && sd->is_pub && frontend::sym::ct_struct_mixed_vis(self->sym, si)
+                && sd->owner >= 0 && sd->owner < self->nunits
+                && self->units[sd->owner].is_hdr)
+                return -1;
+            o = sd ? sd->owner : -1;
+        }
+        if (o < 0) return -1;
+        if (ct_unit_is_builtin(self, o)) {
+            if (bowner < 0) bowner = o;
+            continue;
+        }
+        if (owner == -2) owner = o;
+        else if (owner != o) return -1;
+    }
+    if (blocked) return -1;
+    if (owner >= 0)
+        return (owner < self->nunits && self->units[owner].is_hdr) ? owner : -1;
+    if (stre != 0) {
+        int si_s = frontend::sym::sym_adt_find_struct(
+                       self->sym, stre == 2 ? "U16String" : "String");
+        if (si_s >= 0) {
+            int so = frontend::sym::sym_adt_struct_at(self->sym, si_s)->owner;
+            if (so >= 0 && so < self->nunits && self->units[so].is_hdr) return so;
+        }
+    }
+    if (bowner >= 0)
+        return (bowner < self->nunits && self->units[bowner].is_hdr) ? bowner : -1;
+    if (tps[tmpl].is_pub && tps[tmpl].owner < self->nunits
+        && self->units[tps[tmpl].owner].is_hdr)
+        return tps[tmpl].owner;
+    return -1;
+}
+
+/* Per-header closure state for the interleaved LPS_INST rows. */
+static int *g_plan_hdr_state;
+static int g_plan_hdr_cap;
+static int g_plan_hdr_unit = -1;
+
+static int ct_plan_hdr_state(struct Module *self, int unit, int ninst)
+{
+    int cap;
+    int *grown;
+
+    (void)self;
+
+    if (unit != g_plan_hdr_unit) {
+        g_plan_hdr_unit = unit;
+        if (ninst > g_plan_hdr_cap) {
+            cap = g_plan_hdr_cap > 0 ? g_plan_hdr_cap : 64;
+            while (cap < ninst && cap < CAP_LIMIT) cap *= 2;
+            if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+            if (ninst > cap) return -1;
+            grown = (int *)realloc(g_plan_hdr_state, (size_t)cap * sizeof(*grown));
+            if (!grown) return -1;
+            memset(grown + g_plan_hdr_cap, 0,
+                   (size_t)(cap - g_plan_hdr_cap) * sizeof(*grown));
+            g_plan_hdr_state = grown;
+            g_plan_hdr_cap = cap;
+        }
+    }
+    if (ninst > g_plan_hdr_cap) return -1;
+    {
+        int i;
+        for (i = 0; i < ninst; i++) g_plan_hdr_state[i] = 0;
+    }
+    return 0;
+}
+
+/* Add the complete-layout closure an exported struct's by-value fields need,
+   in dependency order (`MapEntry` before `Map`), as interleaved header rows.
+   Only instances this unit owns are added; the others are published by their
+   own owner header, which every consumer includes. */
+static int ct_plan_hdr_insts(struct Module *self, int unit, int ii, int depth)
+{
+    int n, ti, fi;
+    struct StructInst *ins;
+
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n) return 0;
+    if (depth > 32) return 1;
+    if (g_plan_hdr_state[ii] == 2) return 0;
+    if (g_plan_hdr_state[ii] == 1) return 0;
+    g_plan_hdr_state[ii] = 1;
+    ti = frontend::sym::sym_adt_find_struct(self->sym, ins[ii].name);
+    if (ti >= 0) {
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, ti)->nfields; fi++) {
+            int dep = backend::emit::type_inst_index(
+                frontend::sym::sym_adt_struct_field_at(self->sym, ti, fi)->type);
+            if (dep >= 0 && ct_plan_hdr_insts(self, unit, dep, depth + 1) != 0)
+                return 1;
+        }
+    }
+    /* A by-value element argument's own layout is part of the closure: the
+       consumer's method prototypes return/store it (`Vec<Vec<User>>`'s get
+       returns the inner instance). A plain struct argument only needs the tag
+       here; its definition comes from its own header. */
+    {
+        int k;
+        for (k = 0; k < ins[ii].nargs; k++) {
+            const char *ct = ins[ii].ctype[k];
+            const char *b;
+            int jj;
+            if (!ct || !ct[0]) continue;
+            if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
+            b = ct_layout_base(ct);
+            jj = frontend::sym::ct_inst_find(b);
+            if (jj >= 0 && jj != ii
+                && ct_plan_hdr_insts(self, unit, jj, depth + 1) != 0)
+                return 1;
+        }
+    }
+    /* Map's own argument layout is `MapEntry`; the issue fixes entry before
+       map even though the Map struct itself only holds the buffer handle. */
+    if (strcmp(ins[ii].tmpl, "Map") == 0 && ins[ii].nargs > 1) {
+        const char *enc = frontend::sym::ct_inst_encode_text(
+                              "MapEntry", ins[ii].nargs, ins[ii].carg);
+        int mi = enc ? frontend::sym::ct_inst_find(enc) : -1;
+        if (mi >= 0 && mi != ii && ct_plan_hdr_insts(self, unit, mi, depth + 1) != 0)
+            return 1;
+    }
+    if (ins[ii].layout_owner == unit
+        && backend::lir::lmod_plan_shell_add_stage(LPS_INST, unit, ii, 0, 1, 0) != 0)
+        return 1;
+    g_plan_hdr_state[ii] = 2;
+    return 0;
+}
+
+/* Start the per-unit closure set and add the rows the struct's by-value
+   instance fields need. */
+static int ct_shell_plan_add_header_insts(struct Module *self, int unit, int n)
+{
+    int si, fi, n2;
+    struct StructInst *ins;
+
+    si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+    if (si < 0) return 0;
+    if (self->struct_header_form(si) != 1) return 0;
+    ins = frontend::sym::ct_insts(&n2);
+    if (!ins) return 0;
+    if (ct_plan_hdr_state(self, unit, n2) != 0) return 1;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        int ii = backend::emit::type_inst_index(
+            frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
+        if (ii < 0) continue;
+        if (ct_plan_hdr_insts(self, unit, ii, 0) != 0) return 1;
+    }
     return 0;
 }
 
@@ -769,6 +1177,11 @@ static int ct_inst_writes_helpers(struct Module *self, int u, int ii)
 
     ins = frontend::sym::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
+    /* LANG-51: a complete-layout instance's helpers live with its layout
+       owner, so exactly one `.c` defines them and the owner header can
+       publish the method prototypes. */
+    if (ins[ii].layout_owner >= 0 && u >= 0)
+        return ins[ii].layout_owner == u;
     if (!ct_inst_elem_foreign(self, ii)) return ct_inst_touched(self, u, ii);
     if (u < 0) return 1;
     return ins[ii].owner == u;
@@ -795,12 +1208,20 @@ static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
                   && self->units[tps[tmpl].owner].is_hdr;
         foreign = ct_inst_elem_foreign(self, i);
         if (is_header) {
-            if (via_hdr && tps[tmpl].owner == unit && !foreign)
+            /* LANG-51: the owner header publishes the complete layout. The
+               interleaved closure rows were already added before the exported
+               structs; this loop covers instances no exported struct uses. */
+            if (ct_inst_dead_layer(self, i)) continue;
+            if (ins[i].layout_owner == unit)
                 if (backend::lir::lmod_plan_shell_add_stage(
                         LPS_INST, unit, i, 0, 1, 0) != 0)
                     return 1;
             continue;
         }
+        /* LANG-51: a header-owned instance is emitted (layout, methods and
+           element helpers) by the owner unit only; every consumer includes
+           that header. */
+        if (ins[i].layout_owner >= 0) continue;
         if (foreign) {
             if (unit >= 0 && ins[i].owner != unit) continue;
         } else {
@@ -814,13 +1235,23 @@ static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
         for (ki = 0; ki < n; ki++) {
             tmpl = im[ki].tmpl_row;
             if (is_header) {
-                if (tmpl < 0 || (unit >= 0 && im[ki].owner != unit)) continue;
-                via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
-                          && self->units[tps[tmpl].owner].is_hdr;
-                if (!via_hdr || tps[tmpl].owner != unit) continue;
+                /* LANG-51: the layout owner publishes the instance method
+                   prototypes even though the `impl` block lives in the
+                   template's unit. */
+                if (tmpl < 0) continue;
                 for (i = 0; i < ninst; i++) {
                     if (!frontend::sym::ct_impl_matches(ki, i)) continue;
-                    if (ct_inst_elem_foreign(self, i)) continue;
+                    if (ct_inst_dead_layer(self, i)) continue;
+                    /* LANG-51: the layout owner publishes the method
+                       prototypes for the instances its header carries. */
+                    if (ins[i].layout_owner >= 0) {
+                        if (ins[i].layout_owner != unit) continue;
+                    } else {
+                        via_hdr = tps[tmpl].is_pub && tps[tmpl].owner >= 0
+                                  && self->units[tps[tmpl].owner].is_hdr;
+                        if (!via_hdr || tps[tmpl].owner != unit) continue;
+                        if (ct_inst_elem_foreign(self, i)) continue;
+                    }
                     if (backend::lir::lmod_plan_shell_add_stage(
                             LPS_IMPL, unit, ki, i, 1, 0) != 0)
                         return 1;
@@ -829,7 +1260,10 @@ static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
             }
             for (i = 0; i < ninst; i++) {
                 if (!frontend::sym::ct_impl_matches(ki, i)) continue;
-                if (ct_inst_elem_foreign(self, i)) {
+                if (ct_inst_dead_layer(self, i)) continue;
+                if (ins[i].layout_owner >= 0) {
+                    if (unit >= 0 && ins[i].layout_owner != unit) continue;
+                } else if (ct_inst_elem_foreign(self, i)) {
                     if (unit >= 0 && ins[i].owner != unit) continue;
                 } else if (unit >= 0 && im[ki].owner != unit) {
                     continue;
@@ -843,6 +1277,7 @@ static int ct_shell_plan_add_glue(struct Module *self, int unit, int is_header)
     if (is_header) return 0;
     /* the per-instance element prototypes / helpers (body only) */
     for (i = 0; i < ninst; i++) {
+        if (ct_inst_dead_layer(self, i)) continue;
         if (!ct_inst_writes_helpers(self, unit, i)) continue;
         if (backend::lir::lmod_plan_shell_add_stage(
                 LPS_INSTPROTO, unit, i, 0, 0, 0) != 0)
@@ -1253,8 +1688,11 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
         if (unit < 0) {
             kind = 0;
         } else if (legacy) {
-            if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst) continue;
-            kind = 1;
+            /* LANG-51: an instance's recursive Drop glue is still a static
+               helper, but its prototype must precede the host struct's glue
+               (`Holder { Option<int> v; } use Drop` reads it). The old writer
+               skipped the row and relied on emission order. */
+            kind = frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst ? 0 : 1;
         } else if (owner == unit) {
             if (frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl
                 && !ct_unit_has_drop_impl(self, unit, si)) continue;
@@ -1411,6 +1849,13 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
                 return 1;
         } else if (k == N_STRUCT || k == N_TYPEDEF || k == N_ENUM
                    || k == N_UNION) {
+            /* LANG-51: an exported complete-layout struct's by-value instance
+               fields need their layout before the struct body, so the owner's
+               header gets the interleaved LPS_INST rows here. */
+            if (is_header && unit >= 0 && k == N_STRUCT
+                && ar->nodes[n].d == 1) {
+                if (ct_shell_plan_add_header_insts(self, unit, n) != 0) return 1;
+            }
             if (backend::lir::lmod_plan_shell_add(LPS_TYPE, unit,
                                                   n, ar->nodes[n].d == 1 ? 1 : 0,
                                                   0) != 0)
@@ -3104,6 +3549,7 @@ impl ModuleOps for Module {
         self->units[u].call_start = self->p->ncalls;
         self->p->cur_unit = u;
         self->sym->cur_unit = u;            /* SEC-22: stamp the cname rows */
+        self->sym->cur_unit_is_hdr = self->units[u].is_hdr;
         /* dependencies were parsed recursively and overwrote the flag */
         self->p->unit_is_map = self->units[u].is_map;
         self->p->unit_is_hdr = self->units[u].is_hdr;
@@ -3343,6 +3789,58 @@ impl ModuleOps for Module {
        real prototype, so a consumer could only call an empty stub (the silent
        behaviour this phase removes). Reject the build before any `.c` is
        written, at the struct's own line. */
+    int assign_layout_owners(void)
+    {
+        int n, i;
+        struct StructInst *ins = frontend::sym::ct_insts(&n);
+        if (!ins) return 0;
+        for (i = 0; i < n; i++)
+            ins[i].layout_owner = ct_inst_layout_owner_rec(self, i, 0);
+        return 0;
+    }
+
+    int inst_layout_owner(int ii)
+    {
+        int n;
+        struct StructInst *ins = frontend::sym::ct_insts(&n);
+        if (!ins || ii < 0 || ii >= n) return -1;
+        if (ins[ii].layout_owner >= 0) return ins[ii].layout_owner;
+        return ct_inst_layout_owner_rec(self, ii, 0);
+    }
+
+    /* 1 = complete layout, 0 = opaque tag, 2 = not an exported type. */
+    int struct_header_form(int si)
+    {
+        struct StructDef *sd;
+        int u;
+        if (si < 0 || si >= self->sym->nstructs) return 2;
+        sd = frontend::sym::sym_adt_struct_at(self->sym, si);
+        if (!sd || sd->is_template) return 2;
+        u = sd->owner;
+        if (!sd->is_pub || u < 0 || u >= self->nunits || !self->units[u].is_hdr)
+            return 2;
+        if (frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+        return 1;
+    }
+
+    int inst_header_form(int ii)
+    {
+        int n, tn, tmpl, si;
+        struct StructInst *ins;
+        struct StructTmpl *tps;
+        ins = frontend::sym::ct_insts(&n);
+        tps = frontend::sym::ct_tmpls(&tn);
+        if (!ins || !tps || ii < 0 || ii >= n) return 2;
+        tmpl = ins[ii].tmpl_row;
+        if (tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 2;
+        if (tps[tmpl].owner < 0 || tps[tmpl].owner >= self->nunits
+            || !self->units[tps[tmpl].owner].is_hdr) return 2;
+        si = frontend::sym::sym_adt_find_struct(self->sym, ins[ii].name);
+        if (si < 0) return 2;
+        if (frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+        return 1;
+    }
+
     int check_drop_visibility(void)
     {
         int si, u, n, found, line;
@@ -4244,6 +4742,7 @@ impl ModuleOps for Module {
            parsed even on a cache hit; the cache only skips emission). */
         frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
+        self->sym->cur_unit_is_hdr = self->p ? self->p->unit_is_hdr : 0;
         self->sym->ns_src = "";
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
@@ -4427,6 +4926,11 @@ impl ModuleOps for Module {
                     { r->rc = 1; return 1; }
                 }
             }
+            /* LANG-51 / D-037: with every unit in the table, decide the one
+               owner header of each complete-layout instance before any plan
+               row or product is built. */
+            if (self->assign_layout_owners() != 0)
+                { r->rc = frontend::parse::ct_parse_report(); return 1; }
             /* PH-48 L48-2: reject an exported Drop whose body cannot be reached
                through the type's header before any product is written. */
             if (self->check_drop_visibility() != 0)
@@ -4498,6 +5002,12 @@ impl ModuleOps for Module {
                    shell rows here. Liveness is not computed yet on this path,
                    exactly like the pre-plan fallback (every loaded layer
                    header is listed). */
+                /* `--lib` keeps the historical shape: every loaded layer unit
+                   is emitted and every layer header listed (the archive's nm
+                   surface is pinned by p39 r5). Only the instance filter uses
+                   the semantic graph here (`ct_inst_dead_layer` falls back to
+                   `builtin_live_for`), so a dead layer's eagerly-created
+                   instances do not leak methods into the archive. */
                 backend::lir::lmod_plan_shell_reset();
                 backend::lir::lmod_spell_reset();
                 for (r->u = 0; r->u < self->nunits; r->u++) {
@@ -4531,6 +5041,7 @@ impl ModuleOps for Module {
                    visibility; R5 folds these objects into the archive. */
                 for (r->u = 0; r->u < self->nunits; r->u++) {
                     if (self->units[r->u].is_map) continue;
+                    if (ct_unit_dead_builtin(self, r->u)) continue;
                     if (self->emit_unit(r->u) != 0) { r->rc = 1; return 1; }
                     if (self->units[r->u].is_hdr && self->write_unit_header(r->u) != 0) { r->rc = 1; return 1; }
                 }
@@ -4552,6 +5063,7 @@ impl ModuleOps for Module {
                     cmd = 0;
                     cmdcap = 0;
                     if (self->units[r->u].is_map) continue;
+                    if (ct_unit_dead_builtin(self, r->u)) continue;
                     /* Phase 41: _Atomic needs C11. Keep the user's explicit
                        gnu99/c11 choice; lift the default c99 only when an
                        atomic builtin was actually lowered. */
@@ -4803,10 +5315,7 @@ impl ModuleOps for Module {
         /* PH-64 T2: decide, once per build, which built-in units the program
            can reach. A dead unit is neither emitted nor linked, and the
            products stop including its header. */
-        for (r->o = 0; r->o < builtin_layer_count(&self->builtins); r->o++)
-            builtin_layer_set_live(&self->builtins, r->o, self->builtin_live_for(
-                builtin_layer_unit(&self->builtins, r->o)));
-        self->computed_live = 1;
+        if (self->setup_builtin_live() != 0) { r->rc = 1; return 1; }
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
         backend::lir::lmod_plan_set_live(builtin_layer_lives(&self->builtins),
@@ -5166,9 +5675,12 @@ cmd_too_long:
         /* A dead built-in unit has no `.c`/`.h` in the product, so its shim is
            not part of the product either -- unless a built-in mapping's
            prologue names it. */
-        if (self->is_builtin_unit(u) && !self->builtin_live_for(u)
-            && !keep_dead_builtin)
-            return 0;
+        if (self->is_builtin_unit(u) && !keep_dead_builtin) {
+            int bs = self->builtin_slot(u);
+            int live = self->computed_live ? builtin_layer_live(&self->builtins, bs)
+                                           : self->builtin_live_for(u);
+            if (!live) return 0;
+        }
         sf = fopen(self->units[u].shim_h, "rb");
         if (!sf) return 0;              /* discovery already stat()ed it */
         dst = tool::sh::ct_scratch_fmt("%s/%s.shim.h", self->outdir,
@@ -5199,6 +5711,7 @@ cmd_too_long:
         for (u = 0; u < self->nunits; u++) {
             char *obj;
             if (self->units[u].is_map) continue;
+            if (ct_unit_dead_builtin(self, u)) continue;
             obj = tool::sh::ct_scratch_fmt("%s/%s.o", self->outdir,
                                            self->units[u].base);
             if (ct_cmd_token(cmd, cap, obj) != 0) {
@@ -5240,6 +5753,66 @@ cmd_too_long:
        instance -> layer edges from the instance registry. The old whole-file
        text scan is gone; the SH-113 boundary cases are pinned by
        test/ast/sh113_builtin_live.sh. */
+    int setup_builtin_live(void)
+    {
+        int u;
+        for (u = 0; u < builtin_layer_count(&self->builtins); u++)
+            builtin_layer_set_live(&self->builtins, u, self->builtin_live_for(
+                builtin_layer_unit(&self->builtins, u)));
+        self->computed_live = 1;
+        /* LANG-51: the semantic graph is a call graph, so a type-only use
+           (`Vec<String>` in an exported field, `Map<String, User>`'s `Str`)
+           does not mark the layer unit live. The layout/method owner now emits
+           those spellings, so a unit's product needs the layer headers its
+           instances name: force those units live before the plan is built. */
+        {
+            int changed = 1, fl, fu;
+            while (changed) {
+                changed = 0;
+                for (fu = 0; fu < self->nunits; fu++) {
+                    int own = self->builtin_slot(fu);
+                    if (own >= 0 && !builtin_layer_live(&self->builtins, own))
+                        continue;
+                    for (fl = 0; fl < builtin_layer_count(&self->builtins); fl++) {
+                        int lu = builtin_layer_unit(&self->builtins, fl);
+                        if (lu < 0 || lu == fu) continue;
+                        if (builtin_layer_live(&self->builtins, fl)) continue;
+                        if (!ct_unit_needs_layer(self, fu, lu)) continue;
+                        builtin_layer_set_live(&self->builtins, fl, 1);
+                        changed = 1;
+                    }
+                }
+                /* The string halves are a source-level dependency pair
+                   (`layer_wanted`): forcing `String` live must also pull
+                   `Str` / `Vec`, and the UTF-16 pair pulls both halves.
+                   Slot order is BuiltinLayer's: Vec 0, Option 1, Result 2,
+                   Str 3, String 4, U16Str 5, U16String 6, Box 7, map 8. */
+                if (builtin_layer_live(&self->builtins, 4)
+                    || builtin_layer_live(&self->builtins, 3)) {
+                    if (!builtin_layer_live(&self->builtins, 3)) {
+                        builtin_layer_set_live(&self->builtins, 3, 1); changed = 1;
+                    }
+                    if (!builtin_layer_live(&self->builtins, 4)) {
+                        builtin_layer_set_live(&self->builtins, 4, 1); changed = 1;
+                    }
+                    if (!builtin_layer_live(&self->builtins, 0)) {
+                        builtin_layer_set_live(&self->builtins, 0, 1); changed = 1;
+                    }
+                }
+                if (builtin_layer_live(&self->builtins, 5)
+                    || builtin_layer_live(&self->builtins, 6)) {
+                    if (!builtin_layer_live(&self->builtins, 5)) {
+                        builtin_layer_set_live(&self->builtins, 5, 1); changed = 1;
+                    }
+                    if (!builtin_layer_live(&self->builtins, 6)) {
+                        builtin_layer_set_live(&self->builtins, 6, 1); changed = 1;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
     int builtin_live_for(int u)
     {
         int slot, i, rc;

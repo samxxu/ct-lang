@@ -4315,19 +4315,26 @@ fi
 # type only, and the program runs to its recorded output.
 rm -rf "$work/cu-out"
 mkdir -p "$work/cu-out"
+# LANG-51 / D-037: a foreign plain-struct element (`Point`) moves the
+# instance to its single owner header/unit (elem.h/elem.c) with external
+# linkage and a published prototype; an interface element (`Show`) keeps the
+# Phase-33 consumer static copy because its `X_iface` struct is generated in
+# the consumer. No `Vec_<element>_*` copy is duplicated at link time.
 if "$work/ct-ast" build --emit-c test/modules/cross_unit_elem/main.ct -o "$work/cu-out" \
         >"$work/cu.out" 2>"$work/cu.err" \
    && ! grep -q 'ct_Vec_Point_push\|ct_Vec_Show__iface_push\|__elem_retain' "$work/cu-out/ct_runtime.h" \
-   && grep -q 'static .*ct_Vec_Point_push' "$work/cu-out/main.c" \
+   && grep -q 'int ct_Vec_Point_push(' "$work/cu-out/elem.h" \
+   && grep -q 'int ct_Vec_Point_push(' "$work/cu-out/elem.c" \
+   && ! grep -q 'static .*ct_Vec_Point_push' "$work/cu-out/main.c" \
    && "$CC" -Wall -Wextra -std=c99 "$work/cu-out"/*.c -o "$work/cu.bin" 2>"$work/cu.cc" \
    && "$work/cu.bin" >"$work/cu.stdout" 2>&1 \
    && cmp -s "$work/cu.stdout" test/modules/cross_unit_elem/expected.out; then
-    ok "p33_cross_unit (a foreign element runs; the header keeps the type only)"
+    ok "p33_cross_unit (a foreign element runs; its owner publishes one layout/method set)"
 else
     bad "p33_cross_unit" "$(cat "$work/cu.err" "$work/cu.cc" "$work/cu.stdout" 2>/dev/null)"
 fi
-# ... and every copied method stays a local symbol: no `Vec_<element>_*` method
-# is a duplicate global, so two consumers never collide at link time.
+# ... and the owner method is one global symbol; the interface copy stays a
+# local symbol, so two consumers never collide at link time.
 rm -rf "$work/cu-obj"
 mkdir -p "$work/cu-obj"
 cu_obj_ok=1
@@ -4336,10 +4343,10 @@ for cu_c in "$work/cu-out"/*.c; do
     "$CC" -Wall -Wextra -std=c99 -c "$cu_c" \
         -o "$work/cu-obj/$(basename "$cu_c" .c).o" 2>/dev/null || cu_obj_ok=0
 done
-if [ "$cu_obj_ok" -eq 1 ] \
-   && ! nm "$work/cu-obj"/*.o 2>/dev/null | grep -Eq '^[0-9a-fA-F]+ T _?Vec_(Point|Show__iface)_' \
-   && nm "$work/cu-obj/main.o" 2>/dev/null | grep -Eq ' t _?ct_Vec_Point_push$'; then
-    ok "p33_nm (the consumer copies are local symbols, no duplicate global)"
+cu_point_t=$(nm "$work/cu-obj"/*.o 2>/dev/null | grep -Ec '^[0-9a-fA-F]+ T _?ct_Vec_Point_push$')
+if [ "$cu_obj_ok" -eq 1 ] && [ "$cu_point_t" -eq 1 ] \
+   && nm "$work/cu-obj/main.o" 2>/dev/null | grep -Eq ' t _?ct_Vec_Show__iface_push$'; then
+    ok "p33_nm (one global owner method, consumer interface copy is local)"
 else
     bad "p33_nm" "a copied method is not a local symbol, or a global duplicate appeared"
 fi

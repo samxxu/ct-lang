@@ -1333,35 +1333,15 @@ pub int em_decl_struct(struct Emitter *self, int n, int ind, int with_semi, int 
     } else {
         fprintf(self->out, "struct %s {\n", self->arena->nodes[n].text2);
     }
-    {
-        int si_p = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
-        int privp = 0;
-        int m2;
-        if (si_p >= 0 && frontend::sym::sym_adt_struct_at(self->sym, si_p)->nuse == 0) {
-            int has_pub = 0, has_priv = 0;
-            for (m2 = 0; m2 < frontend::sym::sym_adt_struct_at(self->sym, si_p)->nfields; m2++) {
-                if (frontend::sym::sym_adt_struct_field_at(self->sym, si_p, m2)->is_pub) has_pub = 1;
-                else has_priv = 1;
-            }
-            privp = has_pub && has_priv;
-        }
-        if (privp) fputs("#ifdef CT_UNIT_PRIVATE\n", self->out);
-        for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
-            self->emit_indent(ind + 1);
-            if (self->emit_field(m, ind + 1) != 0) return -1;
-            fputs(";\n", self->out);
-        }
-        if (privp) {
-            fputs("#else\n", self->out);
-            for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
-                if (self->arena->nodes[m].kind == N_FIELD
-                    && !self->arena->nodes[m].d) continue;
-                self->emit_indent(ind + 1);
-                if (self->emit_field(m, ind + 1) != 0) return -1;
-                fputs(";\n", self->out);
-            }
-        }
-        if (privp) fputs("#endif\n", self->out);
+    /* LANG-51 / D-037: the dual `#ifdef CT_UNIT_PRIVATE` view is gone. A
+       mixed-visibility exported type is opaque: the header carries only the
+       tag (the parent writer skips this body there) and the definition unit's
+       `.c` carries the full field list, the single layout every consumer uses
+       through pointers. */
+    for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
+        self->emit_indent(ind + 1);
+        if (self->emit_field(m, ind + 1) != 0) return -1;
+        fputs(";\n", self->out);
     }
     si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
     if (si >= 0) {
@@ -1939,13 +1919,21 @@ pub int inst_visible_in_unit(struct Emitter *self, int ii)
     if (self->cur_unit < 0) return 1;
     ins = frontend::sym::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
-    tmpl = ins[ii].tmpl_row;
-    tps = frontend::sym::ct_tmpls(&tn);
-    if (!(tps && tmpl >= 0 && tps[tmpl].is_pub && tps[tmpl].owner >= 0
-          && self->units[tps[tmpl].owner].is_hdr
-          && !inst_elem_foreign(self, ii)))
-        return ins[ii].owner == self->cur_unit;
-    owner = tps[tmpl].owner;
+    /* LANG-51: a complete-layout instance is visible in every unit that can
+       reach its owner header (the owner's own .c included). The legacy
+       fallback keeps the no-owner cases (compile mode, Box, an unclosable
+       foreign instance) on the old per-naming-unit rule. */
+    if (ins[ii].layout_owner >= 0) {
+        owner = ins[ii].layout_owner;
+    } else {
+        tmpl = ins[ii].tmpl_row;
+        tps = frontend::sym::ct_tmpls(&tn);
+        if (!(tps && tmpl >= 0 && tps[tmpl].is_pub && tps[tmpl].owner >= 0
+              && self->units[tps[tmpl].owner].is_hdr
+              && !inst_elem_foreign(self, ii)))
+            return ins[ii].owner == self->cur_unit;
+        owner = tps[tmpl].owner;
+    }
     if (owner == self->cur_unit) return 1;
     for (bi = 0; bi < self->nbuiltin; bi++)
         if (self->builtins[bi] == owner) return 1;

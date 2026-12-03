@@ -252,7 +252,10 @@ fi
 # J4 C-shape: unwrap returns a retained copy.
 # ---------------------------------------------------------------------------
 if emit j4_off "$work/j4" --ir=off; then
-    if python3 - "$work/j4_off/prog.c" <<'PY'
+    # LANG-51: `Option<String>`'s layout and methods live with their owner
+    # (the String layer unit), so the definition can be in any emitted .c.
+    cat "$work/j4_off"/*.c >"$work/j4_off.all.c"
+    if python3 - "$work/j4_off.all.c" <<'PY'
 import re, sys
 src = open(sys.argv[1], encoding="utf-8").read()
 lines = src.splitlines()

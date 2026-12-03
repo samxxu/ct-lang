@@ -104,3 +104,14 @@ ct_Str_puts
 ct_Str_write
 ct_String_puts
 ct_String_write
+ct_Vec_U16String_at
+ct_Vec_U16String_clear
+ct_Vec_U16String_from
+ct_Vec_U16String_get
+ct_Vec_U16String_has
+ct_Vec_U16String_len
+ct_Vec_U16String_pop
+ct_Vec_U16String_push
+ct_Vec_U16String_release
+ct_Vec_U16String_retain
+ct_Vec_U16String_set

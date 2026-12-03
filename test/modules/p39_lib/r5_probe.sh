@@ -6,7 +6,10 @@
 # SH-120: the four string units share `pub` helpers across C translation units
 # (`ct_str_*` / `ct_u16_*`). They are layer internals, not the archive's public
 # surface, so they join expected.internal; the exported entry points stay `add`
-# / `name` / `point_x` plus the two Drop bodies.
+# / `name` / `point_x` plus the two Drop bodies. LANG-51 moves an instance's
+# methods to its owner unit with external linkage (D-037 complete-layout
+# single owner), so the `Vec_U16String` block joins this internal surface;
+# the public `.abi.h` still declares none of it.
 set -u
 CT=${1:?usage: r5_probe.sh <ct-ast>}
 root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)

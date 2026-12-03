@@ -65,12 +65,21 @@ nowpos() { # name type use_drop instance
     else
         bad "$name: $inst regressed" "$(sed -n '1,4p' "$work/$name/build.log")"
     fi
-    if [ -f "$work/$name/.ctbuild/x.h" ]; then
-        if grep -qF "struct $inst {" "$work/$name/.ctbuild/x.h"; then
-            ok "$name: $inst layout in the header"
-        else
-            bad "$name: $inst layout missing from the header"
+    # LANG-51: the layout lives in its owner header inside the include
+    # closure (the consumer header, Vec.h, or String_.h).
+    found=0
+    for f in "$work/$name/.ctbuild/x.h" "$work/$name/.ctbuild/Vec.h" \
+             "$work/$name/.ctbuild/String_.h"; do
+        [ -f "$f" ] || continue
+        if grep -qF "struct $inst {" "$f"; then
+            found=1
+            break
         fi
+    done
+    if [ "$found" -eq 1 ]; then
+        ok "$name: $inst layout in the owner header"
+    else
+        bad "$name: $inst layout missing from the include closure"
     fi
 }
 

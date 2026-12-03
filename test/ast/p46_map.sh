@@ -23,14 +23,16 @@ mkdir -p "$tmp/out"
 if ! ( cd "$root" && "$ctast" build --emit-c test/ast/240_map_user_struct/prog.ct -o "$tmp/out" ) >"$tmp/build.out" 2>"$tmp/build.err"; then
     fail_msg "build failed:"; sed 's/^/  /' "$tmp/build.err" >&2
 else
-    if grep -Eq '^struct MapEntry_[A-Za-z0-9_]*[ ]*\{' "$tmp/out"/*.h; then
-        fail_msg "a product header still defines a MapEntry body"
-    fi
-    defs=$(grep -hEc '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/out"/*.c | awk '{s+=$1} END {print s+0}')
+    # LANG-51: the entry layout is published once, by its owner header (the
+    # unit that declares `JsonRef`), before the `Map` that embeds it; the
+    # consuming unit includes that header instead of repeating the body.
+    defs=$(grep -hEc '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/out"/*.c "$tmp/out"/*.h | awk '{s+=$1} END {print s+0}')
     if [ "$defs" -ne 1 ]; then
         fail_msg "expected exactly one MapEntry body in the products, found $defs"
-    elif ! grep -Eq '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/out/prog.c"; then
-        fail_msg "the MapEntry body is not in the using unit (prog.c)"
+    elif ! grep -Eq '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/out/types.h"; then
+        fail_msg "the MapEntry body is not in its owner header (types.h)"
+    elif grep -Eq '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/out/prog.c"; then
+        fail_msg "the consuming unit repeated the MapEntry body"
     fi
 fi
 
@@ -134,7 +136,7 @@ else
     elif grep -q 'MapEntry_' "$tmp/libout/root.abi.h"; then
         fail_msg "the ABI header exports the entry struct"
     fi
-    defs=$(grep -hEc '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/libout"/*.c | awk '{s+=$1} END {print s+0}')
+    defs=$(grep -hEc '^struct MapEntry_char_p_JsonRef[ ]*\{' "$tmp/libout"/*.c "$tmp/libout"/*.h | awk '{s+=$1} END {print s+0}')
     if [ "$defs" -ne 1 ]; then
         fail_msg "--lib: expected one MapEntry body in the products, found $defs"
     fi

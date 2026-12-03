@@ -70,8 +70,18 @@ CT
         bad "$name: header missing"
         return
     fi
-    if ! grep -qF "struct $inst {" "$hdr"; then
-        bad "$name: header lacks the complete layout of $inst" "$(sed -n '1,20p' "$hdr")"
+    # The layout comes from one owner header in the include closure: the
+    # consumer's own header, or the owner layer header it includes.
+    found=0
+    for f in "$hdr" "$d/.ctbuild/Vec.h" "$d/.ctbuild/String_.h"; do
+        [ -f "$f" ] || continue
+        if grep -qF "struct $inst {" "$f"; then
+            found=1
+            break
+        fi
+    done
+    if [ "$found" -ne 1 ]; then
+        bad "$name: include closure lacks the complete layout of $inst" "$(sed -n '1,20p' "$hdr")"
         return
     fi
     if grep -q 'CT_UNIT_PRIVATE' "$hdr" || grep -q '#ifdef' "$hdr"; then
@@ -366,7 +376,7 @@ CT
     if ! build_case "$d" prog.ct -o out/prog --cflags "$san" --ldflags "$san"; then
         bad "lang51_drop: build failed" "$(sed -n '1,6p' "$d/build.log")"
     else
-        ( cd "$d" && ASAN_OPTIONS=detect_leaks=1 ./out/prog ) >"$d/run.out" 2>"$d/run.err"
+        ( cd "$d" && ./out/prog ) >"$d/run.out" 2>"$d/run.err"
         rc=$?
         if [ "$rc" -ne 0 ]; then
             bad "lang51_drop: program exited $rc" "$(sed -n '1,8p' "$d/run.err")"

@@ -2418,6 +2418,10 @@ impl ParseOps for Parser {
                 if (!gns) return self->sup->fail("out of memory");
             }
             if (!cname) return self->sup->fail("out of memory");
+            /* LANG-51 / D-037: a file-scope value of an opaque exported type
+               is a by-value use. */
+            if (self->sup->opaque_value_check(ret, func_line, func_col) != 0)
+                return -1;
             g = self->sup->new_node(N_GLOBAL);
             if (g < 0) return -1;
             self->arena->nodes[g].text = ret;
@@ -2568,6 +2572,12 @@ impl ParseOps for Parser {
             gparam[0] = tparam;
             self->ex->in_generic_tparam = gparam;
             self->ex->in_generic_ntparam = 1;
+        }
+        /* LANG-51 / D-037: a by-value return of an opaque exported type is
+           refused (return a pointer instead). */
+        if (self->sup->opaque_value_check(ret, func_line, func_col) != 0) {
+            self->sup->pop_scope();
+            return -1;
         }
         params = self->parse_params();
         if (is_generic) {
@@ -2979,6 +2989,9 @@ impl ParseOps for Parser {
                 }
                 typebuf = "struct _ct_slice";
             }
+            /* LANG-51 / D-037: by-value parameter of an opaque exported type
+               is refused (a pointer parameter is fine). */
+            if (self->sup->opaque_value_check(typebuf, bline, bcol) != 0) return -1;
             if (self->ex->fnptr_state) {
                 /* the declarator name came with the type (`int (*cb)(void *)`) */
                 name = self->ex->fnptr_name;
@@ -3355,11 +3368,15 @@ impl ParseOps for Parser {
                     typebuf = t2;
                 }
                 if (self->lex->tok != T_ID) return self->sup->fail("expected a field name");
+                self->field_col = self->lex->tokstart - self->lex->lstart + 1;
+                /* LANG-51 / D-037: an opaque exported type cannot be embedded
+                   by value in any struct (exported or not). */
+                if (self->sup->opaque_value_check(typebuf, self->lex->tokline,
+                                             self->field_col) != 0) return -1;
                 name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                     self->lex->tokstr.len);
                 if (!name) return self->sup->fail("out of memory");
                 if (self->sup->decl_name_check(name) != 0) return -1;
-                self->field_col = self->lex->tokstart - self->lex->lstart + 1;
                 self->sup->lex_next();
             }
             m = self->sup->new_node(N_FIELD);
