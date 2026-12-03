@@ -1941,6 +1941,15 @@ else
     bad "SH-128 FR-13 capacity" "$(sed -n '1,14p' "$work/p128cap.out")"
 fi
 
+# SH-129: the node pool used to allocate MAX_NODES (~24 MiB) on the first
+# `grow_nodes`, even for a one-line program. The probe pins small-input peak
+# RSS and keeps `CT_ARENA_INIT` as the documented override.
+if sh test/ast/p129_arena.sh "$work/ct-ast" >"$work/p129arena.out" 2>&1; then
+    ok "SH-129 small-input arena RSS ($(grep -c '^ok ' "$work/p129arena.out") readings)"
+else
+    bad "SH-129 small-input arena" "$(sed -n '1,14p' "$work/p129arena.out")"
+fi
+
 # SH-128 FR-12: the frontend/backend direction ledger is a ratchet. The probe
 # re-derives the import graph: parse units may only reach Memory (budget 26
 # after the two dead imports are removed), other frontend->backend lines must
