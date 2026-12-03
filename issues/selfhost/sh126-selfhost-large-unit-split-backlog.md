@@ -1667,7 +1667,7 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 修正 O1/O2/O4 的记录口径（§20.3–§20.5）。全部提交在本 worktree，未 push、
 未 tag、未改 ABI/命名/诊断、未手改 bootstrap。
 
-### 20.1 提交链（自下而上，共 22 个提交：12 代码/工具 + 4 seed + 4 p88 + 2 docs）
+### 20.1 提交链（自下而上；seed / p88 / 文档提交各自独立，按片列在表中）
 
 | 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
 | --- | --- | --- | --- | --- | --- |
