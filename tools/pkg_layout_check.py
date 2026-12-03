@@ -11,8 +11,9 @@ off in dependency order (`PkgMeta <- PkgStore <- PkgLock/PkgGit <- PkgInstall
 Checks (`--check`):
 
   * `trait PkgOps` / `impl PkgOps` / `use PkgOps` are gone from `tool/pkg`;
-  * every one of the 45 former methods still exists as a `pkgo_<name>` free
-    function (one definition), and no body still calls `self-><method>(`;
+  * every former method that still has a function body exists as a
+    `pkgo_<name>` free function (one definition), and no body still calls
+    `self-><method>(`; `seen_ensure` left this set in S10-1 (Vec::push);
   * each `EXPECT` unit exists, declares `pub struct <unit>`, owns exactly its
     listed functions and record types (`pub struct`), and imports only units
     its layer may depend on;
@@ -381,8 +382,8 @@ def main(argv):
         for e in errs:
             print("pkg_layout: FAIL %s" % e)
         return 1
-    print("pkg_layout: OK (%d components; PkgOps removed; 45 pkgo_* free functions)"
-          % len(EXPECT))
+    print("pkg_layout: OK (%d components; PkgOps removed; %d pkgo_* free functions)"
+          % (len(EXPECT), len(METHODS)))
     return 0
 
 
