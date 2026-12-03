@@ -34,6 +34,9 @@ diag_opaque() { printf "opaque type '%s' cannot be used by value; use a pointer 
 diag_rec() {
     printf "exported field '%s' uses generic instance '%s' that is recursive by value; store a pointer instead (D-037)" "$1" "$2"
 }
+diag_lay() {
+    printf "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)" "$1" "$2"
+}
 
 build_case() { # dir extra...
     d=$1
@@ -334,6 +337,35 @@ CT
 }
 mutual_case lang51_mutual 0
 mutual_case lang51_mutual_fwd 1
+
+# --- a non-cyclic forward reference is refused too ------------------------
+# `Vec<B>` written before `struct B` keeps the bare spelling, so the instance
+# row is `Vec_B` and the template unit cannot publish `B`. This used to fall
+# back to the template owner and fail in cc; it must be a Ct diagnostic even
+# when the shape is not recursive.
+d=$work/lang51_forward
+mkdir -p "$d/lib"
+cat >"$d/lib/x.h.ct" <<'CT'
+namespace lib;
+pub struct A { Vec<B> b; } use Drop;
+pub struct B { pub int k; }
+CT
+cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { return 0; }
+CT
+if build_case "$d" prog.ct -o out/prog; then
+    bad "lang51_forward: accepted"
+elif grep -qF "$(diag_lay b Vec_lib__B)" "$d/build.log"; then
+    ok "lang51_forward: fixed layout diagnostic"
+else
+    bad "lang51_forward: fixed diagnostic" "$(sed -n '1,4p' "$d/build.log")"
+fi
+if grep -q 'unknown type name' "$d/build.log" 2>/dev/null; then
+    bad "lang51_forward: the failure reached cc"
+else
+    ok "lang51_forward: no cc failure"
+fi
 
 # --- ABI header: complete layouts are public, opaque types stay tag-only --
 d=$work/lang51_abi
