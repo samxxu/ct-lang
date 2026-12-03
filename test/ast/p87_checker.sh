@@ -25,7 +25,7 @@ fail=0
 ok()  { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL p87checker: $1" >&2; }
 
-tc=selfhost/ct-ast/frontend/type/TypeCheck.h.ct
+tc=selfhost/ct-ast/frontend/type/TypeInfer.h.ct
 if [ ! -f "$tc" ]; then
     echo "FAIL p87checker: $tc is missing" >&2
     exit 1
@@ -36,7 +36,7 @@ import re, sys
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 problems = []
-m = re.search(r'^    int expr_type\(int n, char \*out, int cap\)\n    \{\n(.*?)\n    \}\n', src, re.S | re.M)
+m = re.search(r'^pub int tc_expr_type\(struct TypeCheck \*self, int n, char \*out, int cap\)\n    \{\n(.*?)\n    \}\n', src, re.S | re.M)
 if not m:
     print("the expr_type definition is missing", file=sys.stderr)
     sys.exit(1)
@@ -59,11 +59,11 @@ if helpers != want_helpers:
 calls = sorted(set(re.findall(r'\b(tc_expr_\w+)\(self', body)))
 if calls != helpers:
     problems.append("dispatch calls and helpers differ: calls=%s helpers=%s" % (calls, helpers))
-kinds = sorted(set(re.findall(r'k == (N_\w+)', body)))
-want_kinds = sorted(["N_ADTCTOR", "N_VAR", "N_INDEX", "N_ADDR", "N_MCALL", "N_CALL",
-                     "N_MEMBER", "N_ARROW", "N_BOX", "N_NEWOBJ", "N_NUM", "N_FNUM",
-                     "N_STR", "N_CAST", "N_COMPOUND", "N_VAARG", "N_SIZEOF",
-                     "N_OFFSETOF", "N_INTO", "N_INTO_SELF", "N_MATCH"])
+kinds = sorted(set(re.findall(r'NodeKind\.NK_(\w+)\(\)', body)))
+want_kinds = sorted(["ADTCTOR", "VAR", "INDEX", "ADDR", "MCALL", "CALL",
+                     "MEMBER", "ARROW", "BOX", "NEWOBJ", "NUM", "FNUM",
+                     "STR", "CAST", "COMPOUND", "VAARG", "SIZEOF",
+                     "OFFSETOF", "INTO", "INTO_SELF", "MATCH"])
 if kinds != want_kinds:
     problems.append("covered kinds differ: %s" % ",".join(kinds))
 if problems:
@@ -84,7 +84,7 @@ fi
 python3 - "$tc" "$tmp/mutated.h.ct" <<'PY'
 import sys
 src = open(sys.argv[1], encoding="utf-8").read()
-needle = "        if (k == N_VAR) return tc_expr_var(self, n, out, cap);\n"
+needle = "            NodeKind.NK_VAR() => { return tc_expr_var(self, n, out, cap); }\n"
 if needle not in src:
     print("the mutation target is missing", file=sys.stderr)
     sys.exit(2)

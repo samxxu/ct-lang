@@ -3,9 +3,11 @@
  *
  * ct-ast is Ct source and its slice helpers are `static` inside one emitted
  * unit, so the only way to reach them is the L0 recipe: include the generated
- * translation unit itself. `selfhost/check-ast.sh` builds the C tree first and
- * `test/ast/test25_unit.sh` compiles this file with that tree on `-I`, linking
- * every other unit normally (the included one is omitted from the objects).
+ * translation unit itself. SH-126 B2 moved the `tc_expr_*` helpers into
+ * `TypeInfer.c`, so that is the unit this harness includes. `selfhost/
+ * check-ast.sh` builds the C tree first and `test/ast/test25_unit.sh` compiles
+ * this file with that tree on `-I`, linking every other unit normally (the
+ * included one is omitted from the objects).
  *
  * The three helpers below are the pilot named by TEST-25 (`tc_expr_*` and the
  * shared type key): each is a pure function of one arena node, except
@@ -22,7 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "TypeCheck.c"
+#include "TypeInfer.c"
 
 static int g_checks;
 static int g_failed;

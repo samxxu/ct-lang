@@ -36,9 +36,11 @@ def read(path):
     return open(os.path.join(root, path), encoding="utf-8").read()
 
 # The three functions and the number of NodeKind matches each must carry.
+# SH-126 B2 moved the inference matches into TypeInfer.h.ct and renamed the
+# functions `tc_*`; the shapes are unchanged.
 TARGETS = [
-    ("selfhost/ct-ast/frontend/type/TypeCheck.h.ct", "expr_ctype", 1),
-    ("selfhost/ct-ast/frontend/type/TypeCheck.h.ct", "maybe_box", 3),
+    ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_expr_ctype", 1),
+    ("selfhost/ct-ast/frontend/type/TypeInfer.h.ct", "tc_maybe_box", 3),
     ("selfhost/ct-ast/frontend/parse/ExprTypes.h.ct", "chk_type_text", 1),
 ]
 
@@ -79,7 +81,7 @@ def match_brace(s, i):
     raise SystemExit("unbalanced braces")
 
 def body_of(src, fn):
-    m = re.search(r"^    (?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n    \{", src, re.M)
+    m = re.search(r"^\s*(?:pub\s+)?(?:int\s+|const char \*)" + fn + r"\([^;\n]*\)\n\s*\{", src, re.M)
     if not m:
         return None
     j = src.index("{", m.end() - 1)
