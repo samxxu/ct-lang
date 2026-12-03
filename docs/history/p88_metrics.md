@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=109075 io_cap=2048
+     emitted_before=48223 emitted_after=109048 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -500,6 +500,11 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   session 上的三个无参查询；发射 C 109090 → 109075（−15：三个查询函数体与
   调用点）。用户语料 25/25、自举不动点（含 `--ir=on` 逐字节）与 seed 两轮
   不变。
+- **SH-126 B2 session 单元整理后的 live 校准**：`TypeCheck.h.ct` 去掉已搬
+  函数的注释、无用的 N_* 宏与过期声明（264 → 109 行），注释回填到
+  TypeInfer / TypeInitRewrite 的定义上方；函数体不变。发射 C
+  109075 → 109048（−27：删掉的宏/原型/查询）。用户语料 25/25、自举不动点
+  （含 `--ir=on`）与 seed 两轮不变。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
