@@ -401,6 +401,8 @@ def check_group(root, group, records, external):
         errs.extend(type_s10(root, unit_funcs))
     if group == "fn":
         errs.extend(fn_s10(root, unit_funcs))
+    if group == "scope":
+        errs.extend(scope_s10(root, unit_funcs))
     return errs, moved
 
 
@@ -455,6 +457,32 @@ def fn_s10(root, funcs):
         if "sym_fn_param_row(" not in body:
             errs.append("S10: %s must read through sym_fn_param_row()" % name)
         if "rows.at(" in body:
+            errs.append("S10: %s still spells the row lookup inline" % name)
+    return errs
+
+
+# S10 (scope group, segment 2): the six `name -> var row` readers differ only
+# in the field they project; one lookup replaces the six copies.
+S10_SCOPE_READERS = ["is_const_name", "var_cname", "var_cname_text",
+                     "var_ambiguous", "var_type", "var_type_text"]
+
+
+def scope_s10(root, funcs):
+    errs = []
+    helper = [f for f in funcs if f["name"] == "sym_scope_var_row"]
+    if len(helper) != 1:
+        errs.append("S10: sym_scope_var_row must have exactly one definition, "
+                    "found %d" % len(helper))
+    for name in S10_SCOPE_READERS:
+        hits = [f for f in funcs if f["name"] == name and f["kind"] == "method"]
+        if len(hits) != 1:
+            errs.append("S10: %s must have exactly one method definition, "
+                        "found %d" % (name, len(hits)))
+            continue
+        body = body_of(hits[0])
+        if "sym_scope_var_row(" not in body:
+            errs.append("S10: %s must read through sym_scope_var_row()" % name)
+        if "self->find_var(" in body:
             errs.append("S10: %s still spells the row lookup inline" % name)
     return errs
 
@@ -606,6 +634,16 @@ def selftest():
              "struct Var *sym_scope_var_at(struct Symbols *self, int i)\n"
              "{\n    return self->var_at(i);\n}\n", "")
 
+    def s10_scope_helper_gone(root):
+        edit(os.path.join(root, SYMBOLS),
+             "static struct Var *sym_scope_var_row(",
+             "static struct Var *sym_scope_var_row_off(")
+
+    def s10_scope_inline_lookup(root):
+        edit(os.path.join(root, SYMBOLS),
+             "    v = sym_scope_var_row(self, name);",
+             "    v = self->var_at(self->find_var(name));")
+
     def scope_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -626,6 +664,8 @@ def selftest():
         ("S10 grower bypassed", s10_no_route),
         ("S10 fn row helper missing", s10_fn_helper_gone),
         ("S10 fn row lookup inline", s10_fn_inline_lookup),
+        ("S10 scope row helper missing", s10_scope_helper_gone),
+        ("S10 scope row lookup inline", s10_scope_inline_lookup),
     ]
     fails = 0
     for name, mutate in checks:
