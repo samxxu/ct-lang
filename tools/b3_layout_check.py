@@ -62,6 +62,15 @@ SCOPES = {
         },
         "s10": None,
     },
+    "cc": {
+        "dir": MODULE_DIR,
+        "units": {
+            "Module.h.ct": ("Module", ["CcCommand"]),
+            "CcCommand.h.ct": ("CcCommand", []),
+        },
+        "owner": {"cc_compose": "CcCommand.h.ct"},
+        "s10": None,
+    },
     "builtin": {
         "dir": MODULE_DIR,
         "units": {
@@ -274,6 +283,27 @@ def builtin_s10(texts):
 SCOPES["builtin"]["s10"] = builtin_s10
 
 
+def cc_s10(texts):
+    """One CcOptions composition serves both the printed and executed lines."""
+    errs = []
+    mod = blank(texts.get("Module.h.ct", ""))
+    cmd = blank(texts.get("CcCommand.h.ct", ""))
+    if not re.search(r"struct\s+CcOptions\s+\w+\s*;", mod):
+        errs.append("Module must hold `struct CcOptions` for one invocation")
+    if not re.search(r"\bcc_compose\s*\(", mod):
+        errs.append("Module must compose its cc line through `cc_compose()`")
+    if re.search(r'ct_cmd_token\s*\(\s*&cmd\s*,\s*&cmdcap\s*,\s*"cc"\s*\)', mod):
+        errs.append("Module still spells the cc token inline")
+    if re.search(r"ct_cmd_token\s*\(\s*&cmd\s*,\s*&cmdcap\s*,\s*self->exe\s*\)", mod):
+        errs.append("Module still spells the link output token inline")
+    if not re.search(r"pub struct CcOptions\s*\{", cmd):
+        errs.append("CcCommand must declare `pub struct CcOptions`")
+    return errs
+
+
+SCOPES["cc"]["s10"] = cc_s10
+
+
 def check(root):
     errs = []
     for key in sorted(SCOPES):
@@ -395,6 +425,12 @@ def selftest():
                          '{\n    if (bi == 7) return "Box.h.ct";\n'
                          '    return "utf16/U16Str.h.ct";\n}\n')
             return
+        if kind == "cc_inline":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write('\nstatic int probe_cc(char **cmd, int *cap)\n'
+                         '{\n    return ct_cmd_token(&cmd, &cap, "cc");\n}\n')
+            return
         path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
         code = read(path)
         if kind == "no_context":
@@ -425,6 +461,8 @@ def selftest():
          "a direct builtins.unit[] read is red"),
         ("builtin_ladder", "builtin_ladder", True,
          "a re-inlined file-name ladder is red"),
+        ("cc_inline", "cc_inline", True,
+         "an inline cc token is red"),
     ]
     for label, kind, want_red, desc in cases:
         root = fresh()
@@ -445,8 +483,8 @@ def selftest():
     print("b3_layout: selftest ok (context, unit-graph and builtin splits green; "
           "missing context, zero-argument accessor, uninitialised context, missing "
           "unit, host re-add, reversed import, self->unit_reaches, missing "
-          "BuiltinLayer, re-added builtin_units[], direct builtins.unit[] and a "
-          "re-inlined file-name ladder red)")
+          "BuiltinLayer, re-added builtin_units[], direct builtins.unit[], a "
+          "re-inlined file-name ladder and an inline cc token red)")
     return 0
 
 

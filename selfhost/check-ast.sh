@@ -6563,6 +6563,15 @@ else
     bad "--std=c17" "wrong diagnostic: $(cat "$work/cli-std.err")"
 fi
 
+# SH-126 B3: pin the printed `--emit-c` line token for token. The module layer
+# selects the layer units and include roots; CcCommand owns the order and the
+# quoting, and the executed link line goes through the same composition.
+if bash test/ast/sh126_cc_stdout.sh "$work/ct-ast" >"$work/ccstdout.out" 2>"$work/ccstdout.err"; then
+    ok "SH-126 CcCommand stdout ($(tail -1 "$work/ccstdout.out"))"
+else
+    bad "SH-126 CcCommand stdout" "$(cat "$work/ccstdout.err" | head -3 | tr '\n' ' ')"
+fi
+
 echo
 echo "== capacity limits (generated) =="
 # S1a-0 C4 / TEST-9: counting caps start at their initial value and grow, so the
