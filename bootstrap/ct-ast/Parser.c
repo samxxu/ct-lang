@@ -168,7 +168,15 @@ struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_OwnershipPlanner;
 struct backend_emit_FldSnap;
+struct backend_emit_sb_live_row;
+struct backend_emit_sb_block_row;
+struct backend_emit_sb_field_row;
+struct backend_emit_sb_local_row;
 struct backend_emit_StrRetain;
+struct Vec_backend__emit__sb__live__row;
+struct Vec_backend__emit__sb__block__row;
+struct Vec_backend__emit__sb__field__row;
+struct Vec_backend__emit__sb__local__row;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -952,8 +960,8 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *self
                 }
                 else {
                     if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "map"))) {
-                        struct frontend_parse_MapBuild * __ct_tmp82 = frontend_parse_mapbuild_get();
-                        n = __ct_tmp82->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp82, _self->cur_unit);
+                        struct frontend_parse_MapBuild * __ct_tmp83 = frontend_parse_mapbuild_get();
+                        n = __ct_tmp83->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp83, _self->cur_unit);
                     }
                     else {
                         if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum"))) {

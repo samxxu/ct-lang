@@ -91,7 +91,15 @@ struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_OwnershipPlanner;
 struct backend_emit_FldSnap;
+struct backend_emit_sb_live_row;
+struct backend_emit_sb_block_row;
+struct backend_emit_sb_field_row;
+struct backend_emit_sb_local_row;
 struct backend_emit_StrRetain;
+struct Vec_backend__emit__sb__live__row;
+struct Vec_backend__emit__sb__block__row;
+struct Vec_backend__emit__sb__field__row;
+struct Vec_backend__emit__sb__local__row;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -668,23 +676,23 @@ int tool_driver_layer_wanted(const char * src, int bi) {
     if (src == 0) {
         return 1;
     }
-    int __ct_match83 __attribute__((unused)) = (bi);
-    if (1 && (__ct_match83 == 0)) {
+    int __ct_match84 __attribute__((unused)) = (bi);
+    if (1 && (__ct_match84 == 0)) {
         return (((((((((tool_driver_src_has_word(src, "Vec") || tool_driver_src_has_word(src, "Map")) || tool_driver_src_has_word(src, "Str")) || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (__ct_match83 == 1)) {
+    else if (1 && (__ct_match84 == 1)) {
         return tool_driver_src_has_word(src, "Option");
     }
-    else if (1 && (__ct_match83 == 2)) {
+    else if (1 && (__ct_match84 == 2)) {
         return tool_driver_src_has_word(src, "Result");
     }
-    else if (1 && (__ct_match83 == 3)) {
+    else if (1 && (__ct_match84 == 3)) {
         return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || (tool_driver_src_has_str_recv(src) != 0));
     }
-    else if (1 && (__ct_match83 == 4)) {
+    else if (1 && (__ct_match84 == 4)) {
         return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((__ct_match83 == 5)) || ((__ct_match83 == 6)))) {
+    else if (1 && (((__ct_match84 == 5)) || ((__ct_match84 == 6)))) {
         return ((tool_driver_src_has_word(src, "U16String") || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "u16_"));
     }
     else {

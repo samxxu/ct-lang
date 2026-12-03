@@ -114,6 +114,7 @@
 #define N_UNARY   17
 #define N_VAARG   53
 #define N_WHILE   15
+#define OWN_CTX_RETURN 1
 #define P_INC     1
 #define U_BNOT    3
 #define U_NEG     1
@@ -201,7 +202,15 @@ struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_OwnershipPlanner;
 struct backend_emit_FldSnap;
+struct backend_emit_sb_live_row;
+struct backend_emit_sb_block_row;
+struct backend_emit_sb_field_row;
+struct backend_emit_sb_local_row;
 struct backend_emit_StrRetain;
+struct Vec_backend__emit__sb__live__row;
+struct Vec_backend__emit__sb__block__row;
+struct Vec_backend__emit__sb__field__row;
+struct Vec_backend__emit__sb__local__row;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -5024,9 +5033,11 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
     int smove;
     int sretain;
     int sret;
+    int od;
     rpfx = (backend_emit_sb_value_type_owns(self, self->cur_ret) ? backend_emit_sb_life_prefix_text(self, self->cur_ret) : 0);
     srk = (rpfx ? 1 : 0);
-    smove = (srk ? backend_emit_sb_ret_move(self, self->arena->nodes[n].a) : (-1));
+    od = backend_emit_own_decide(backend_emit_own_planner(), n, OWN_CTX_RETURN);
+    smove = backend_emit_own_move_index(backend_emit_own_planner());
     if (((srk && (self->arena->nodes[n].a >= 0)) && (self->arena->nodes[self->arena->nodes[n].a].kind != N_VAR))) {
         backend_emit_sb_autodrop_mark_expr(self, self->arena->nodes[n].a);
     }
@@ -5057,12 +5068,16 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
             return self->__backend_emit_emitops_vptr->fail_from(self, n, "cannot return a borrowed view as an owning string; call to_string()");
         }
     }
-    if (((smove >= 0) && (!backend_emit_sb_own_row(self, smove)))) {
-        smove = (-1);
+    sretain = 0;
+    struct backend_emit_OwnDecision __ct_match41 __attribute__((unused)) = ((struct backend_emit_OwnDecision){ .tag = od });
+    if (__ct_match41.tag == 1) {
+        sretain = 1;
     }
-    sretain = (((srk && (self->arena->nodes[n].a >= 0)) && (smove < 0)) && (((self->arena->nodes[n].sflags & 2) != 0) || (!backend_emit_sb_rhs_fresh(self, self->arena->nodes[n].a))));
-    if ((sretain && ((backend_emit_sb_container_view("get") || backend_emit_sb_container_view("entry")) || backend_emit_sb_container_view("pop")))) {
-        sretain = 0;
+    else if (__ct_match41.tag == 2) {
+    }
+    else if (__ct_match41.tag == 0) {
+    }
+    else {
     }
     sret = (-1);
     if (((self->arena->nodes[n].a >= 0) && ((sretain || (backend_emit_sb_live_count(self) > 0)) || ((self->arena->nodes[n].aux != 1) && self->arena->nodes[n].text[0])))) {

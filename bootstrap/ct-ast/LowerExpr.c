@@ -187,7 +187,15 @@ struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_OwnershipPlanner;
 struct backend_emit_FldSnap;
+struct backend_emit_sb_live_row;
+struct backend_emit_sb_block_row;
+struct backend_emit_sb_field_row;
+struct backend_emit_sb_local_row;
 struct backend_emit_StrRetain;
+struct Vec_backend__emit__sb__live__row;
+struct Vec_backend__emit__sb__block__row;
+struct Vec_backend__emit__sb__field__row;
+struct Vec_backend__emit__sb__local__row;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -582,8 +590,8 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    struct backend_tir_TExprKind __ct_match53 __attribute__((unused)) = ((struct backend_tir_TExprKind){ .tag = t->kind });
-    if (__ct_match53.tag == 1) {
+    struct backend_tir_TExprKind __ct_match54 __attribute__((unused)) = ((struct backend_tir_TExprKind){ .tag = t->kind });
+    if (__ct_match54.tag == 1) {
         if (t->op == 1) {
             e = backend_lir_lmod_new_expr(w->l, LE_NUM, t->span.file, t->span.line, t->span.col);
         }
@@ -605,7 +613,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         w->l->exprs[(e - 1)].type = backend_lir_lw_type(w, t->type);
         return e;
     }
-    else if (__ct_match53.tag == 13) {
+    else if (__ct_match54.tag == 13) {
         e = backend_lir_lmod_new_expr(w->l, LE_STRLIT, t->span.file, t->span.line, t->span.col);
         if (e <= 0) {
             w->hard = 1;
@@ -617,7 +625,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         w->l->exprs[(e - 1)].type = backend_lir_lw_type(w, t->type);
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 2)) || ((__ct_match53.tag == 3)))) {
+    else if (1 && (((__ct_match54.tag == 2)) || ((__ct_match54.tag == 3)))) {
         e = backend_lir_lmod_new_expr(w->l, LE_NAME, t->span.file, t->span.line, t->span.col);
         if (e <= 0) {
             w->hard = 1;
@@ -650,7 +658,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (__ct_match53.tag == 4) {
+    else if (__ct_match54.tag == 4) {
         if ((((!t->text) || (!t->text[0])) || (t->nkids < 1))) {
             backend_lir_lw_abort(w, "L394");
             return 0;
@@ -673,7 +681,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 5)) || ((__ct_match53.tag == 6)) || ((__ct_match53.tag == 7)) || ((__ct_match53.tag == 9)) || ((__ct_match53.tag == 8)))) {
+    else if (1 && (((__ct_match54.tag == 5)) || ((__ct_match54.tag == 6)) || ((__ct_match54.tag == 7)) || ((__ct_match54.tag == 9)) || ((__ct_match54.tag == 8)))) {
         if (((t->kind == TK_ADDR) && (t->nkids >= 1))) {
             struct backend_tir_ct_texpr * kc = (&w->m->exprs[(t->kids[0] - 1)]);
             if ((((((kc->kind == TK_CALL) && kc->text) && (strcmp(kc->text, "get") == 0)) && kc->target_key) && (strncmp(kc->target_key, "Vec", 3) == 0))) {
@@ -748,7 +756,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 10)) || ((__ct_match53.tag == 26)) || ((__ct_match53.tag == 25)))) {
+    else if (1 && (((__ct_match54.tag == 10)) || ((__ct_match54.tag == 26)) || ((__ct_match54.tag == 25)))) {
         if (t->nkids < 2) {
             backend_lir_lw_abort(w, "L429");
             return 0;
@@ -784,7 +792,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 27)) || ((__ct_match53.tag == 28)))) {
+    else if (1 && (((__ct_match54.tag == 27)) || ((__ct_match54.tag == 28)))) {
         if (t->nkids < 1) {
             backend_lir_lw_abort(w, "L443");
             return 0;
@@ -801,7 +809,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 11)) || ((__ct_match53.tag == 12)))) {
+    else if (1 && (((__ct_match54.tag == 11)) || ((__ct_match54.tag == 12)))) {
         if (((((((t->op == 2) && t->text) && (t->nkids >= 1)) && (((strcmp(t->text, "set") == 0) || (strcmp(t->text, "set_ok") == 0)) || (strcmp(t->text, "set_err") == 0))) && (t->kids[0] > 0)) && (t->kids[0] <= w->m->nexprs))) {
             const char * rt = backend_tir_tmod_cspell(w->m, w->m->exprs[(t->kids[0] - 1)].type);
             if (((rt && (!strchr(rt, '*'))) && (strstr(rt, "Option_") || strstr(rt, "Result_")))) {
@@ -1056,7 +1064,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 34)) || ((__ct_match53.tag == 35)) || ((__ct_match53.tag == 36)))) {
+    else if (1 && (((__ct_match54.tag == 34)) || ((__ct_match54.tag == 35)) || ((__ct_match54.tag == 36)))) {
 {
             int kind = ((t->kind == TK_INIT_RANGE) ? LE_INIT_RANGE : ((t->kind == TK_INIT_BRACE) ? LE_INIT_BRACE : LE_INIT_MBRACE));
             if ((backend_lir_lw_spelling_by_value(backend_tir_tmod_cspell(w->m, t->type)) && backend_lir_lw_spelling_glue(w, backend_tir_tmod_cspell(w->m, t->type), 0))) {
@@ -1081,7 +1089,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 21) {
+    else if (__ct_match54.tag == 21) {
         if ((t->aux & 4)) {
             backend_lir_lw_abort(w, "Lnsmap");
             return 0;
@@ -1107,7 +1115,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (__ct_match53.tag == 22) {
+    else if (__ct_match54.tag == 22) {
 {
             char buf[512];
             int k = w->l->tmp_next;
@@ -1140,7 +1148,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 20) {
+    else if (__ct_match54.tag == 20) {
         if (((!t->text) || (!t->text[0]))) {
             backend_lir_lw_abort(w, "L485");
             return 0;
@@ -1164,7 +1172,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         w->l->exprs[(e - 1)].type = backend_lir_lw_type(w, t->type);
         return e;
     }
-    else if (__ct_match53.tag == 15) {
+    else if (__ct_match54.tag == 15) {
 {
             int temp = ((t->nkids >= 1) ? backend_lir_lw_hoist_lookup(w, t->kids[0]) : 0);
             int saved = w->bypass_te;
@@ -1190,7 +1198,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 16) {
+    else if (__ct_match54.tag == 16) {
 {
             int temp = backend_lir_lw_hoist_into_lookup(w, (int)(t->num));
             if (temp <= 0) {
@@ -1208,7 +1216,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 32) {
+    else if (__ct_match54.tag == 32) {
 {
             int owner = (int)(t->num);
             int temp = backend_lir_lw_hoist_into_lookup(w, owner);
@@ -1237,7 +1245,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 19) {
+    else if (__ct_match54.tag == 19) {
 {
             struct backend_tir_ct_tadt * a = backend_lir_lw_adt_row(w, t->text);
             struct backend_tir_ct_tadvariant * v;
@@ -1271,7 +1279,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 18) {
+    else if (__ct_match54.tag == 18) {
 {
             struct backend_tir_ct_tadt * a = backend_lir_lw_adt_row(w, t->text);
             int temp;
@@ -1340,10 +1348,10 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 14) {
+    else if (__ct_match54.tag == 14) {
         return lw_closure_arg(w, t, 0);
     }
-    else if (__ct_match53.tag == 17) {
+    else if (__ct_match54.tag == 17) {
 {
             const char * otag;
             const char * rtag;
@@ -1398,7 +1406,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 30) {
+    else if (__ct_match54.tag == 30) {
 {
             e = backend_lir_lmod_new_expr(w->l, LE_SLICE, t->span.file, t->span.line, t->span.col);
             if (e <= 0) {
@@ -1417,7 +1425,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return e;
         }
     }
-    else if (__ct_match53.tag == 23) {
+    else if (__ct_match54.tag == 23) {
 {
             const char * csp = backend_tir_tmod_cspell(w->m, t->type);
             if ((backend_lir_lw_spelling_by_value(csp) && backend_lir_lw_spelling_glue(w, csp, 0))) {
@@ -1485,7 +1493,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             }
         }
     }
-    else if (__ct_match53.tag == 24) {
+    else if (__ct_match54.tag == 24) {
         if ((t->target_key && t->target_key[0])) {
             e = backend_lir_lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, t->span.line, t->span.col);
             if (e <= 0) {
@@ -1510,7 +1518,7 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
         }
         return e;
     }
-    else if (1 && (((__ct_match53.tag == 0)) || ((__ct_match53.tag == 29)) || ((__ct_match53.tag == 31)))) {
+    else if (1 && (((__ct_match54.tag == 0)) || ((__ct_match54.tag == 29)) || ((__ct_match54.tag == 31)))) {
         if (getenv("CT_LIR_DEBUG")) {
             fprintf(stderr, "lir: unsupported TExpr kind=%d ast=%ld\n", t->kind, t->num);
         }

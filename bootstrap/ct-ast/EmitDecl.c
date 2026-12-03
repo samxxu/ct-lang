@@ -136,7 +136,15 @@ struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_OwnershipPlanner;
 struct backend_emit_FldSnap;
+struct backend_emit_sb_live_row;
+struct backend_emit_sb_block_row;
+struct backend_emit_sb_field_row;
+struct backend_emit_sb_local_row;
 struct backend_emit_StrRetain;
+struct Vec_backend__emit__sb__live__row;
+struct Vec_backend__emit__sb__block__row;
+struct Vec_backend__emit__sb__field__row;
+struct Vec_backend__emit__sb__local__row;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -677,257 +685,257 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_type_decl(void *self,
     int nk;
     (void)(_self);
     nk = _self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match41 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match41.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match42 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match42.tag == 0) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 1) {
+    else if (__ct_match42.tag == 1) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 2) {
+    else if (__ct_match42.tag == 2) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 3) {
+    else if (__ct_match42.tag == 3) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 4) {
+    else if (__ct_match42.tag == 4) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 5) {
+    else if (__ct_match42.tag == 5) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 6) {
+    else if (__ct_match42.tag == 6) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 7) {
+    else if (__ct_match42.tag == 7) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 8) {
+    else if (__ct_match42.tag == 8) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 9) {
+    else if (__ct_match42.tag == 9) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 10) {
+    else if (__ct_match42.tag == 10) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 11) {
+    else if (__ct_match42.tag == 11) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 12) {
+    else if (__ct_match42.tag == 12) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 13) {
+    else if (__ct_match42.tag == 13) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 14) {
+    else if (__ct_match42.tag == 14) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 15) {
+    else if (__ct_match42.tag == 15) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 16) {
+    else if (__ct_match42.tag == 16) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 17) {
+    else if (__ct_match42.tag == 17) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 18) {
+    else if (__ct_match42.tag == 18) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 19) {
+    else if (__ct_match42.tag == 19) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 20) {
+    else if (__ct_match42.tag == 20) {
         return backend_emit_em_decl_struct(_self, n, ind, with_semi, N_STRUCT);
     }
-    else if (__ct_match41.tag == 21) {
+    else if (__ct_match42.tag == 21) {
         return backend_emit_em_decl_typedef(_self, n, ind, with_semi, N_TYPEDEF);
     }
-    else if (__ct_match41.tag == 22) {
+    else if (__ct_match42.tag == 22) {
         return backend_emit_em_decl_global(_self, n, ind, with_semi, N_GLOBAL);
     }
-    else if (__ct_match41.tag == 23) {
+    else if (__ct_match42.tag == 23) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 24) {
+    else if (__ct_match42.tag == 24) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 25) {
+    else if (__ct_match42.tag == 25) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 26) {
+    else if (__ct_match42.tag == 26) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 27) {
+    else if (__ct_match42.tag == 27) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 28) {
+    else if (__ct_match42.tag == 28) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 29) {
+    else if (__ct_match42.tag == 29) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 30) {
+    else if (__ct_match42.tag == 30) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 31) {
+    else if (__ct_match42.tag == 31) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 32) {
+    else if (__ct_match42.tag == 32) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 33) {
+    else if (__ct_match42.tag == 33) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 34) {
+    else if (__ct_match42.tag == 34) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 35) {
+    else if (__ct_match42.tag == 35) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 36) {
+    else if (__ct_match42.tag == 36) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 37) {
+    else if (__ct_match42.tag == 37) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 38) {
+    else if (__ct_match42.tag == 38) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 39) {
+    else if (__ct_match42.tag == 39) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 40) {
+    else if (__ct_match42.tag == 40) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 41) {
+    else if (__ct_match42.tag == 41) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 42) {
+    else if (__ct_match42.tag == 42) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 43) {
+    else if (__ct_match42.tag == 43) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 44) {
+    else if (__ct_match42.tag == 44) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 45) {
+    else if (__ct_match42.tag == 45) {
         if ((_self->arena->nodes[n].aux & 2)) {
             return backend_emit_em_decl_enum_adt(_self, n, ind, with_semi, N_ENUM);
         }
         return backend_emit_em_decl_enum(_self, n, ind, with_semi, N_ENUM);
     }
-    else if (__ct_match41.tag == 46) {
+    else if (__ct_match42.tag == 46) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 47) {
+    else if (__ct_match42.tag == 47) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 48) {
+    else if (__ct_match42.tag == 48) {
         return backend_emit_em_decl_union(_self, n, ind, with_semi, N_UNION);
     }
-    else if (__ct_match41.tag == 49) {
+    else if (__ct_match42.tag == 49) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 50) {
+    else if (__ct_match42.tag == 50) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 51) {
+    else if (__ct_match42.tag == 51) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 52) {
+    else if (__ct_match42.tag == 52) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 53) {
+    else if (__ct_match42.tag == 53) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 54) {
+    else if (__ct_match42.tag == 54) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 55) {
+    else if (__ct_match42.tag == 55) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 56) {
+    else if (__ct_match42.tag == 56) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 57) {
+    else if (__ct_match42.tag == 57) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 58) {
+    else if (__ct_match42.tag == 58) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 59) {
+    else if (__ct_match42.tag == 59) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 60) {
+    else if (__ct_match42.tag == 60) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 61) {
+    else if (__ct_match42.tag == 61) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 62) {
+    else if (__ct_match42.tag == 62) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 63) {
+    else if (__ct_match42.tag == 63) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 64) {
+    else if (__ct_match42.tag == 64) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 65) {
+    else if (__ct_match42.tag == 65) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 66) {
+    else if (__ct_match42.tag == 66) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 67) {
+    else if (__ct_match42.tag == 67) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 68) {
+    else if (__ct_match42.tag == 68) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 69) {
+    else if (__ct_match42.tag == 69) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 70) {
+    else if (__ct_match42.tag == 70) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 71) {
+    else if (__ct_match42.tag == 71) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 72) {
+    else if (__ct_match42.tag == 72) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 73) {
+    else if (__ct_match42.tag == 73) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 74) {
+    else if (__ct_match42.tag == 74) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 75) {
+    else if (__ct_match42.tag == 75) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 76) {
+    else if (__ct_match42.tag == 76) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 77) {
+    else if (__ct_match42.tag == 77) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 78) {
+    else if (__ct_match42.tag == 78) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 79) {
+    else if (__ct_match42.tag == 79) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 80) {
+    else if (__ct_match42.tag == 80) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 81) {
+    else if (__ct_match42.tag == 81) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
-    else if (__ct_match41.tag == 82) {
+    else if (__ct_match42.tag == 82) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown declaration node");
     }
     else {
