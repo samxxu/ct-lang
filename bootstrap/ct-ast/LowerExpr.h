@@ -179,6 +179,7 @@ struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
 struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
+struct backend_lir_ct_cond_text;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
@@ -222,8 +223,16 @@ struct tool_driver_Driver;
 struct backend_lir_LowerExpr {
     int unused;
 };
+struct backend_lir_ct_cond_text {
+    char * buf;
+    int len;
+    int cap;
+};
 int backend_lir_lw_expr(struct backend_lir_LowerSession *, int);
 int backend_lir_lw_hoist_scan(struct backend_lir_LowerSession *, int, int);
-int backend_lir_lw_conds_put(char * *, int *, int *, const char *);
+void backend_lir_lw_conds_init(struct backend_lir_ct_cond_text *);
+int backend_lir_lw_conds_append(struct backend_lir_ct_cond_text *, const char *);
+const char * backend_lir_lw_conds_take(struct backend_lir_ct_cond_text *);
+void backend_lir_lw_conds_free(struct backend_lir_ct_cond_text *);
 
 #endif

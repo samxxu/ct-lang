@@ -261,6 +261,7 @@ struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
 struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
+struct backend_lir_ct_cond_text;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
@@ -313,7 +314,10 @@ static int lw_closure_arg(struct backend_lir_LowerSession *, struct backend_tir_
 int backend_lir_lw_hoist_scan(struct backend_lir_LowerSession *, int, int);
 static int lw_hoist_scan_body(struct backend_lir_LowerSession *, int, int);
 static int lw_hoist_type(struct backend_lir_LowerSession *, int);
-int backend_lir_lw_conds_put(char * *, int *, int *, const char *);
+void backend_lir_lw_conds_init(struct backend_lir_ct_cond_text *);
+int backend_lir_lw_conds_append(struct backend_lir_ct_cond_text *, const char *);
+const char * backend_lir_lw_conds_take(struct backend_lir_ct_cond_text *);
+void backend_lir_lw_conds_free(struct backend_lir_ct_cond_text *);
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -1304,34 +1308,29 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
                     }
                 }
 {
-                    char * cacc;
-                    int clen;
-                    int ccap;
-                    cacc = (char *)(0);
-                    clen = 0;
-                    ccap = 0;
+                    struct backend_lir_ct_cond_text cacc;
+                    backend_lir_lw_conds_init((&cacc));
                     for (j = 1; j < t->nkids; j++) {
                         struct backend_tir_ct_tstmt * arm = (&w->m->stmts[(t->kids[j] - 1)]);
                         int blk;
-                        if (backend_lir_lw_conds_put((&cacc), (&clen), (&ccap), arm->text2) != 0) {
-                            free(cacc);
+                        if (backend_lir_lw_conds_append((&cacc), arm->text2) != 0) {
+                            backend_lir_lw_conds_free((&cacc));
                             w->hard = 1;
                             return 0;
                         }
                         blk = (*w->cb_match_arm)(w, t->kids[j], temp, 1, 0, ext, (((t->nkids - 1) > 1) ? 1 : 0));
                         if (blk <= 0) {
-                            free(cacc);
+                            backend_lir_lw_conds_free((&cacc));
                             backend_lir_lw_abort(w, "L7821");
                             return 0;
                         }
                         if (((backend_lir_lmod_expr_add_kid(w->l, e, (int)(arm->num)) != 0) || (backend_lir_lmod_expr_add_kid(w->l, e, blk) != 0))) {
-                            free(cacc);
+                            backend_lir_lw_conds_free((&cacc));
                             w->hard = 1;
                             return 0;
                         }
                     }
-                    w->l->exprs[(e - 1)].extra = runtime_text_ct_intern((cacc ? cacc : ""));
-                    free(cacc);
+                    w->l->exprs[(e - 1)].extra = backend_lir_lw_conds_take((&cacc));
                 }
                 return e;
             }
@@ -1508,30 +1507,48 @@ static int lw_expr_body(struct backend_lir_LowerSession * w, int teid) {
             return 0;
     }
 }
-int backend_lir_lw_conds_put(char * * buf, int * len, int * cap, const char * s) {
+void backend_lir_lw_conds_init(struct backend_lir_ct_cond_text * c) {
+    c->buf = (char *)(0);
+    c->len = 0;
+    c->cap = 0;
+}
+int backend_lir_lw_conds_append(struct backend_lir_ct_cond_text * c, const char * s) {
     int n;
     int need;
     int ncap;
     char * grown;
     n = (int)(strlen((s ? s : "")));
-    need = (((*len) + n) + 2);
-    if (need > (*cap)) {
-        ncap = (((*cap) > 0) ? (*cap) : 128);
+    need = ((c->len + n) + 2);
+    if (need > c->cap) {
+        ncap = ((c->cap > 0) ? c->cap : 128);
         while (ncap < need) {
             ncap *= 2;
         }
-        grown = (char *)(realloc((*buf), (size_t)(ncap)));
+        grown = (char *)(realloc(c->buf, (size_t)(ncap)));
         if ((!grown)) {
             return (-1);
         }
-        (*buf) = grown;
-        (*cap) = ncap;
+        c->buf = grown;
+        c->cap = ncap;
     }
     if (n > 0) {
-        memcpy(((*buf) + (*len)), s, (size_t)(n));
+        memcpy((c->buf + c->len), s, (size_t)(n));
     }
-    (*len) += n;
-    (*buf)[(*len)++] = '\n';
-    (*buf)[(*len)] = 0;
+    c->len += n;
+    c->buf[c->len++] = '\n';
+    c->buf[c->len] = 0;
     return 0;
+}
+const char * backend_lir_lw_conds_take(struct backend_lir_ct_cond_text * c) {
+    const char * text = runtime_text_ct_intern((c->buf ? c->buf : ""));
+    backend_lir_lw_conds_free(c);
+    return text;
+}
+void backend_lir_lw_conds_free(struct backend_lir_ct_cond_text * c) {
+    if (c->buf) {
+        free(c->buf);
+    }
+    c->buf = (char *)(0);
+    c->len = 0;
+    c->cap = 0;
 }

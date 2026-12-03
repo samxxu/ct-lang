@@ -383,6 +383,7 @@ struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
 struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
+struct backend_lir_ct_cond_text;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
@@ -2214,9 +2215,7 @@ static int lw_stmt_match(struct backend_lir_LowerSession * w, struct backend_tir
     int j;
     int nonadt;
     int ext;
-    char * cacc;
-    int clen;
-    int ccap;
+    struct backend_lir_ct_cond_text cacc;
     nonadt = (s->aux & 4);
     a = (nonadt ? (struct backend_tir_ct_tadt *)(0) : backend_lir_lw_adt_row(w, s->text));
     if (((!nonadt) && (!a))) {
@@ -2247,31 +2246,28 @@ static int lw_stmt_match(struct backend_lir_LowerSession * w, struct backend_tir
     w->l->stmts[(sid - 1)].name = (nonadt ? (s->text2 ? s->text2 : "") : a->full);
     w->l->stmts[(sid - 1)].origin = temp;
     w->l->stmts[(sid - 1)].aux = (s->aux | (ext ? 8 : 0));
-    cacc = (char *)(0);
-    clen = 0;
-    ccap = 0;
+    backend_lir_lw_conds_init((&cacc));
     for (j = 1; j < s->nkids; j++) {
         struct backend_tir_ct_tstmt * arm = (&w->m->stmts[(s->kids[j] - 1)]);
         int blk;
-        if (backend_lir_lw_conds_put((&cacc), (&clen), (&ccap), arm->text2) != 0) {
-            free(cacc);
+        if (backend_lir_lw_conds_append((&cacc), arm->text2) != 0) {
+            backend_lir_lw_conds_free((&cacc));
             w->hard = 1;
             return 0;
         }
         blk = lw_match_arm_block(w, s->kids[j], temp, 0, block, ext, (((s->nkids - 1) > 1) ? 1 : 0));
         if (blk <= 0) {
-            free(cacc);
+            backend_lir_lw_conds_free((&cacc));
             backend_lir_lw_abort(w, "L7831");
             return 0;
         }
         if (((backend_lir_lmod_stmt_add_kid(w->l, sid, (int)(arm->num)) != 0) || (backend_lir_lmod_stmt_add_kid(w->l, sid, blk) != 0))) {
-            free(cacc);
+            backend_lir_lw_conds_free((&cacc));
             w->hard = 1;
             return 0;
         }
     }
-    w->l->stmts[(sid - 1)].spelling = runtime_text_ct_intern((cacc ? cacc : ""));
-    free(cacc);
+    w->l->stmts[(sid - 1)].spelling = backend_lir_lw_conds_take((&cacc));
     (*out) = sid;
     return 0;
 }
