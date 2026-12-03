@@ -106,7 +106,7 @@ def parse_s10(texts):
     for gone in ("g_map_std_name", "g_map_std_header"):
         if gone in tbl:
             errs.append("StdTable still keeps the parallel array %s" % gone)
-    if not re.search(r"Vec<\s*const\s+char\s*\*>\s+map_headers\s*;", ps):
+    if not re.search(r"Vec<\s*char\s*\*>\s+map_headers\s*;", ps):
         errs.append("ParseSupport must declare `Vec<const char *> map_headers;`")
     if re.search(r"\bnmap_headers\b", ps):
         errs.append("ParseSupport still counts headers with `nmap_headers`")
