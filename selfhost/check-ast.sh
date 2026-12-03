@@ -1154,6 +1154,18 @@ else
     bad "lang50/export-layout" "$(cat "$work/lang50.out" "$work/lang50.err" | head -16)"
 fi
 
+# LANG-51 / D-037 direction C: exported `.h.ct` types are complete layout or
+# opaque. The by-value instance layouts are emitted by one owner header
+# (MapEntry before Map), mixed visibility types become tag + pointer API with a
+# Ct by-value refusal (definition unit included), the recursive element shape
+# gets a fixed diagnostic, the dual view is gone and the ABI header stays
+# layout-free.
+if bash test/ast/lang51_export_layout.sh "$work/ct-ast" >"$work/lang51.out" 2>"$work/lang51.err"; then
+    ok "lang51/export-layout ($(tail -1 "$work/lang51.out"))"
+else
+    bad "lang51/export-layout" "$(cat "$work/lang51.out" "$work/lang51.err" | head -20)"
+fi
+
 # LANG-8: `5.foo()` keeps C's float lexing; the diagnostic names it instead of
 # the generic `unexpected token`, and `5 . foo()` still reaches method lookup.
 if bash test/ast/lang8_float_dot.sh "$work/ct-ast" >"$work/lang8.out" 2>"$work/lang8.err"; then
