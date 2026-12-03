@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "Intern.h"
+#include "DiagRegistry.h"
 
 #include "Vec.h"
 #include "Result.h"
@@ -75,6 +76,7 @@ struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
+struct tool_diag_DiagRegistry;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
@@ -172,8 +174,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-const char * tool_diag_ct_diag_code_for_error(const char *);
-const char * tool_diag_ct_diag_warn_code(int);
 int tool_diag_ct_sem_error(int, int, const char *, const char *);
 int tool_diag_ct_sem_note(int, int, const char *, const char *);
 int tool_diag_ct_sig_warn(int, int, const char *, const char *, const char *, const char *, const char *);

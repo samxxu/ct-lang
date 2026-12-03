@@ -222,6 +222,7 @@ struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
+struct tool_diag_DiagRegistry;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;

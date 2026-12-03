@@ -2,6 +2,7 @@
 /* Generated output is not covered by the GPL and may be used without restriction (LICENSE.EXCEPTION). */
 #include "Diag.h"
 #include "Intern.h"
+#include "DiagRegistry.h"
 #include "Vec.h"
 #include "Result.h"
 
@@ -74,6 +75,7 @@ struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
+struct tool_diag_DiagRegistry;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
@@ -235,8 +237,6 @@ struct tool_diag_Diag {
     int codes;
     const struct tool_diag_DiagStore_vtbl *__tool_diag_diagstore_vptr;
 };
-const char * tool_diag_ct_diag_code_for_error(const char *);
-const char * tool_diag_ct_diag_warn_code(int);
 static const char * diag_intern(const char *);
 static char * diag_dup(const char *);
 static void diag_loc(FILE *, const struct tool_diag_Warn *, int);
@@ -1153,180 +1153,6 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
-const char * tool_diag_ct_diag_code_for_error(const char * msg) {
-    if (strstr(msg, "unexpected token")) {
-        return "E-PARSE-001";
-    }
-    if (strstr(msg, "expected an expression")) {
-        return "E-PARSE-002";
-    }
-    if (strstr(msg, "use of an undeclared variable")) {
-        return "E-PARSE-004";
-    }
-    if (strstr(msg, "a defer block cannot transfer control")) {
-        return "E-PARSE-006";
-    }
-    if (strstr(msg, "an errdefer block cannot transfer control")) {
-        return "E-PARSE-007";
-    }
-    if (strstr(msg, "break is only allowed in a loop or switch")) {
-        return "E-PARSE-008";
-    }
-    if (strstr(msg, "continue is only allowed in a loop")) {
-        return "E-PARSE-009";
-    }
-    if (strstr(msg, "unreachable code after a jump")) {
-        return "E-PARSE-010";
-    }
-    if (strstr(msg, "auto-drop requires the closing")) {
-        return "E-PARSE-011";
-    }
-    if (strstr(msg, "a goto cannot cross a block with defer")) {
-        return "E-PARSE-012";
-    }
-    if (strstr(msg, "an own object cannot be rolled back by errdefer")) {
-        return "E-PARSE-013";
-    }
-    if (strstr(msg, "a closure cannot escape through 'return'")) {
-        return "E-PARSE-014";
-    }
-    if (strstr(msg, "embedded NUL byte")) {
-        return "E-PARSE-015";
-    }
-    if (strstr(msg, "unterminated block comment")) {
-        return "E-PARSE-016";
-    }
-    if (strstr(msg, "literal contains a bare newline")) {
-        return "E-PARSE-017";
-    }
-    if (strstr(msg, "trigraph")) {
-        return "E-PARSE-018";
-    }
-    if (strstr(msg, "unterminated string or character literal")) {
-        return "E-PARSE-019";
-    }
-    if (strstr(msg, "integer literal is too large")) {
-        return "E-PARSE-020";
-    }
-    if (strstr(msg, "a range bound is out of range")) {
-        return "E-PARSE-023";
-    }
-    if (strstr(msg, "C keyword or standard macro")) {
-        return "E-PARSE-021";
-    }
-    if (strstr(msg, "both generate the C name")) {
-        return "E-PARSE-022";
-    }
-    if (strstr(msg, "a handle cannot be initialized by a brace list")) {
-        return "E-TYPE-001";
-    }
-    if (strstr(msg, "aggregate initializer with a method call is not supported yet")) {
-        return "E-TYPE-002";
-    }
-    if (strstr(msg, "cannot resolve import")) {
-        return "E-DRIVER-001";
-    }
-    if (strstr(msg, "cannot open the input file")) {
-        return "E-DRIVER-002";
-    }
-    if (strstr(msg, "a .m.ct unit produces no output")) {
-        return "E-DRIVER-003";
-    }
-    if (strstr(msg, "cannot write the output file")) {
-        return "E-DRIVER-004";
-    }
-    if (strstr(msg, "a method call on a temporary")) {
-        return "E-LOWER-001";
-    }
-    if (strstr(msg, "lowering invariant I1")) {
-        return "E-LOWER-004";
-    }
-    if (strstr(msg, "lowering invariant I2")) {
-        return "E-LOWER-005";
-    }
-    if (strstr(msg, "lowering invariant I3")) {
-        return "E-LOWER-006";
-    }
-    if (strstr(msg, "lowering invariant I4")) {
-        return "E-LOWER-007";
-    }
-    if (strstr(msg, "whole-struct assignment")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "whole-struct declaration initialiser")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "whole-struct return")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "is stored outside the call")) {
-        return "E-MEM-001";
-    }
-    if (strstr(msg, "type mismatch")) {
-        return "W-TYPE-002";
-    }
-    if (strstr(msg, "arity mismatch")) {
-        return "W-TYPE-001";
-    }
-    if (strstr(msg, "ambiguous method")) {
-        return "W-TRAIT-001";
-    }
-    if (strstr(msg, "signature mismatch")) {
-        return "W-TRAIT-002";
-    }
-    return "E-PARSE-999";
-}
-const char * tool_diag_ct_diag_warn_code(int kind) {
-    if (kind == 0) {
-        return "W-MEM-001";
-    }
-    if (kind == 1) {
-        return "W-TRAIT-002";
-    }
-    if (kind == 2) {
-        return "W-MEM-002";
-    }
-    if (kind == 3) {
-        return "W-MEM-003";
-    }
-    if (kind == 4) {
-        return "W-TYPE-001";
-    }
-    if (kind == 5) {
-        return "W-TYPE-002";
-    }
-    if (kind == 6) {
-        return "W-TRAIT-001";
-    }
-    if (kind == 7) {
-        return "W-NAME-001";
-    }
-    if (kind == 8) {
-        return "W-DRIVER-001";
-    }
-    if (kind == 9) {
-        return "W-MEM-004";
-    }
-    if (kind == 10) {
-        return "W-MEM-005";
-    }
-    if (kind == 11) {
-        return "W-MEM-006";
-    }
-    if (kind == 12) {
-        return "W-LANG-001";
-    }
-    if (kind == 14) {
-        return "W-TYPE-003";
-    }
-    if (kind == 15) {
-        return "W-NAME-002";
-    }
-    if (kind == 16) {
-        return "W-MEM-007";
-    }
-    return "";
-}
 static const char * diag_intern(const char * s) {
     const char * p = runtime_text_ct_intern((s ? s : ""));
     return (p ? p : "");
