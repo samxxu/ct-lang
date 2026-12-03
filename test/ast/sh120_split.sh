@@ -72,8 +72,9 @@ if grep -qE 'U16String|U16Str' "$root/lib/core/utf16/U16String.h.ct" \
 else
     bad "U16String does not show its String/Str/U16Str dependency"
 fi
+# SH-126 B3: the load order table moved from Module into BuiltinLayer.
 order=$(grep -nE '"utf16/U16String.h.ct"|"utf16/U16Str.h.ct"|"String.h.ct"|"Str.h.ct"' \
-        "$root/selfhost/ct-ast/frontend/module/Module.h.ct" | head -4)
+        "$root/selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct" | head -4)
 if printf '%s\n' "$order" | grep -q 'Str.h.ct' \
    && printf '%s\n' "$order" | grep -q 'String.h.ct' \
    && [ "$(printf '%s\n' "$order" | grep -c 'Str.h.ct')" -ge 1 ]; then
@@ -83,14 +84,17 @@ else
 fi
 
 # ---- 3. built-in slots (D-036 S1: build/check nine, compile eight) --------
-if grep -q 'builtin_units\[9\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
-   && grep -q 'builtin_live\[9\]' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
+# SH-126 B3: the two rows and the count live in BuiltinLayer; the emitter keeps
+# its own nine-slot array.
+if grep -q 'int unit\[9\]' "$root/selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct" \
+   && grep -q 'int live\[9\]' "$root/selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct" \
    && grep -rq 'builtins\[9\]' "$root/selfhost/ct-ast/backend/emit"; then
-    ok "builtin layer: Module/Emitter use nine slots"
+    ok "builtin layer: BuiltinLayer/Emitter use nine slots"
 else
     bad "a build-mode built-in slot table is not nine entries"
 fi
-if grep -q 'bi < 9' "$root/selfhost/ct-ast/frontend/module/Module.h.ct" \
+if grep -A2 'builtin_layer_slot_count(void)' \
+        "$root/selfhost/ct-ast/frontend/module/BuiltinLayer.h.ct" | grep -q 'return 9;' \
    && grep -q 'bi < 8' "$root/selfhost/ct-ast/tool/driver/Driver.h.ct"; then
     ok "builtin layer: build loads nine units, compile keeps eight"
 else
