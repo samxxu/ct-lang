@@ -155,6 +155,18 @@ else
     fail=1
 fi
 
+# TEST-32: the `--lib` contract surface is full and independent of the
+# library's internal call graph (D-038 §2.5). Missing suite fails closed, like
+# the security probes: deleting it must not turn this gate green.
+if [ -f test/ast/lib_contract.sh ]; then
+    run_gate "15) --lib contract surface (TEST-32)" sh test/ast/lib_contract.sh "${CT_AST_KEEP:?ct-ast binary path not set}"
+else
+    banner "15) --lib contract surface (TEST-32)"
+    printf 'FAIL: test/ast/lib_contract.sh not present\n' >&2
+    fail=1
+    nrun=$((nrun + 1))
+fi
+
 banner "acceptance probes (reported only, never blocking)"
 if [ -f test/acceptance/run.sh ]; then
     bash test/acceptance/run.sh || true

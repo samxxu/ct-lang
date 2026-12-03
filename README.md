@@ -344,11 +344,12 @@ CT_SOURCE_DIR=. ./install.sh        # 装到 ~/.local/bin
 
 开发门禁（仓库根目录；需要 `cc`、`diff`、`git`、`python3`）：
 
-- `bash selfhost/check-all.sh`：一键跑完 9 道硬门禁（先过 G0 规范落地、G8 版本一致性两道治理门禁）：
+- `bash selfhost/check-all.sh`：一键跑完 10 道硬门禁（先过 G0 规范落地、G8 版本一致性两道治理门禁）：
   `test/run.sh`、`test/pkg/run.sh`、`check-ast.sh`、`check-warnings.sh`、`check-semantics.sh`、
-  `test/docs/check-docs.py`、`check-goldens-ast.sh`、`check-seed.sh`、`test/security/run.sh`；
+  `test/docs/check-docs.py`、`check-goldens-ast.sh`、`check-seed.sh`、`test/security/run.sh`、
+  `test/ast/lib_contract.sh`；
   末尾的 acceptance 探针只报告、不阻塞；
-- `python3 tools/check-feature-matrix.py --strict`：特性 × 样例 × 测试矩阵（不在 9 道硬门禁内，
+- `python3 tools/check-feature-matrix.py --strict`：特性 × 样例 × 测试矩阵（不在 10 道硬门禁内，
   由 `tools/check.sh` 的治理门禁调用）。
 
 改动前先读 [AGENTS.md](AGENTS.md)；问题与建议开

@@ -1,0 +1,11 @@
+/* TEST-32 fixture A: the private implementation builds and prints an owning
+ * String, so its internal call graph names the owning handles. */
+namespace lib;
+
+pub int answer(void)
+{
+    String s = "lib-a";
+    s.println();
+    s.release();
+    return 42;
+}

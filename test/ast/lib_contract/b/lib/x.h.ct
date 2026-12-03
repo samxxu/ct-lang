@@ -1,0 +1,11 @@
+/* TEST-32 fixture B: the exported signature is identical to A, but the
+ * private implementation only touches the borrowed `Str` view. The contract
+ * surface must not depend on this difference. */
+namespace lib;
+
+pub int answer(void)
+{
+    Str s = "lib-b";
+    s.println();
+    return 42;
+}

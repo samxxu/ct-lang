@@ -1,0 +1,15 @@
+/* TEST-32 fixture C: the exported type mentions `Vec<String>`, so naming a
+ * layer type by value pulls Vec/String/Str into the contract surface even
+ * though no function body operates on the container. */
+namespace lib;
+
+pub struct Bag {
+    pub Vec<String> items;
+}
+
+pub int answer(void)
+{
+    Bag b;
+    b.items.release();
+    return 42;
+}

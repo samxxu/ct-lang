@@ -74,3 +74,48 @@ $ nm -g --defined-only abiout/libl.a | grep -c ct_U16String_     # 38
 - 不评估归档体积是否合理（契约面全量是决策，不是缺陷）。
 - 不为 `--lib` 提供 consumer 侧裁剪开关；链接期裁剪由 consumer 自己加 `-ffunction-sections` / `--gc-sections`。
 - 不覆盖普通 `ct build` 或 `--emit-c` 的体积（分别由 SH-135 / TEST-31 覆盖）。
+
+## 7 DEV 处置（TEST-32，v1.2.6 现状锁定）
+
+实现与证据：
+
+- `test/ast/lib_contract.sh` + `test/ast/lib_contract/{a,b,c}/lib/x.h.ct`；
+- `test/codegen-baseline.tsv` 新增 7 条 `G6` 行（`ct_Vec_` 11、`ct_Option_` 0、
+  `ct_Result_` 0、`ct_Str_` 20、`ct_String_` 28、`ct_U16Str_` 8、
+  `ct_U16String_` 38；`baseline: 2826ed3b9`）；
+- `selfhost/check-all.sh` 新增硬门禁 15（缺失套件 fail-closed），
+  文档门禁条数同步 9 → 10。
+
+绿证（`baseline: 2826ed3b9`，本卡先绿锁现状）：
+
+```console
+$ sh test/ast/lib_contract.sh ./.temp/ct-dev
+ok   build a
+ok   build b
+ok   build c
+ok   layer unit Vec: .c/.o/header present
+... (7 units)
+ok   archive lists the 7 layer objects + the library object
+ok   symbol family ct_Vec_ = 11 (baseline)
+... (7 families)
+ok   a and b have the same archive symbol set
+ok   a and b have the same .abi.h
+ok   a and b really have different private call graphs
+ok   c archive carries ct_Vec_ (22)
+ok   c archive carries ct_String_ (28)
+ok   c archive carries ct_Str_ (20)
+ok   .abi.h carries no layout body
+ok   lang51 export-layout gate green
+ok   two builds have the same symbol set and .abi.h
+
+lib-contract: OK (27 checks)   # exit 0
+```
+
+负例（门禁可失败，非空转）：
+
+```console
+$ sed 's/...28.../...99.../' test/codegen-baseline.tsv > /tmp/bad.tsv
+$ LIB_CONTRACT_BASELINE=/tmp/bad.tsv sh test/ast/lib_contract.sh ./.temp/ct-dev
+FAIL lib-contract: symbol family ct_String_ = 28 (baseline 99)
+lib-contract: FAIL (26 passed, 1 failed)   # exit 1
+```
