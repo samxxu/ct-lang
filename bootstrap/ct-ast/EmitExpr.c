@@ -615,20 +615,20 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int 
         }
     }
     nk = _self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match34 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match34.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match35 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match35.tag == 0) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 1) {
+    else if (__ct_match35.tag == 1) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 2) {
+    else if (__ct_match35.tag == 2) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 3) {
+    else if (__ct_match35.tag == 3) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 4) {
+    else if (__ct_match35.tag == 4) {
         if ((_self->arena->nodes[n].text4 && (strcmp(_self->arena->nodes[n].text4, "__ct_template_format") == 0))) {
             if ((_self->arena->nodes[n].text3[0] && (n != _self->raw_call))) {
                 fputs(_self->arena->nodes[n].text3, _self->out);
@@ -641,241 +641,241 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int 
         }
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 5) {
+    else if (__ct_match35.tag == 5) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 6) {
+    else if (__ct_match35.tag == 6) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 7) {
+    else if (__ct_match35.tag == 7) {
         return backend_emit_em_expr_call(_self, n, N_CALL);
     }
-    else if (__ct_match34.tag == 8) {
+    else if (__ct_match35.tag == 8) {
         return backend_emit_em_expr_num(_self, n, N_NUM);
     }
-    else if (__ct_match34.tag == 9) {
+    else if (__ct_match35.tag == 9) {
         return backend_emit_em_expr_str(_self, n, N_STR);
     }
-    else if (__ct_match34.tag == 10) {
+    else if (__ct_match35.tag == 10) {
         return backend_emit_em_expr_var(_self, n, N_VAR);
     }
-    else if (__ct_match34.tag == 11) {
+    else if (__ct_match35.tag == 11) {
         if (_self->arena->nodes[n].aux == B_COMMA) {
             return backend_emit_em_expr_bin_comma(_self, n, N_BIN);
         }
         return backend_emit_em_expr_bin(_self, n, N_BIN);
     }
-    else if (__ct_match34.tag == 12) {
+    else if (__ct_match35.tag == 12) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 13) {
+    else if (__ct_match35.tag == 13) {
         return backend_emit_em_expr_assign(_self, n, N_ASSIGN);
     }
-    else if (__ct_match34.tag == 14) {
+    else if (__ct_match35.tag == 14) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 15) {
+    else if (__ct_match35.tag == 15) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 16) {
+    else if (__ct_match35.tag == 16) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 17) {
+    else if (__ct_match35.tag == 17) {
         return backend_emit_em_expr_unary(_self, n, N_UNARY);
     }
-    else if (__ct_match34.tag == 18) {
+    else if (__ct_match35.tag == 18) {
         return backend_emit_em_expr_post(_self, n, N_POST);
     }
-    else if (__ct_match34.tag == 19) {
+    else if (__ct_match35.tag == 19) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 20) {
+    else if (__ct_match35.tag == 20) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 21) {
+    else if (__ct_match35.tag == 21) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 22) {
+    else if (__ct_match35.tag == 22) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 23) {
+    else if (__ct_match35.tag == 23) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 24) {
+    else if (__ct_match35.tag == 24) {
         return backend_emit_em_expr_member(_self, n, N_MEMBER);
     }
-    else if (__ct_match34.tag == 25) {
+    else if (__ct_match35.tag == 25) {
         return backend_emit_em_expr_arrow(_self, n, N_ARROW);
     }
-    else if (__ct_match34.tag == 26) {
+    else if (__ct_match35.tag == 26) {
         return backend_emit_em_expr_index(_self, n, N_INDEX);
     }
-    else if (__ct_match34.tag == 27) {
+    else if (__ct_match35.tag == 27) {
         return backend_emit_em_expr_addr(_self, n, N_ADDR);
     }
-    else if (__ct_match34.tag == 28) {
+    else if (__ct_match35.tag == 28) {
         return backend_emit_em_expr_deref(_self, n, N_DEREF);
     }
-    else if (__ct_match34.tag == 29) {
+    else if (__ct_match35.tag == 29) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 30) {
+    else if (__ct_match35.tag == 30) {
         return backend_emit_em_expr_mcall(_self, n, N_MCALL);
     }
-    else if (__ct_match34.tag == 31) {
+    else if (__ct_match35.tag == 31) {
         return backend_emit_em_expr_raw(_self, n, N_RAW);
     }
-    else if (__ct_match34.tag == 32) {
+    else if (__ct_match35.tag == 32) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 33) {
+    else if (__ct_match35.tag == 33) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 34) {
+    else if (__ct_match35.tag == 34) {
         return backend_emit_em_expr_box(_self, n, N_BOX);
     }
-    else if (__ct_match34.tag == 35) {
+    else if (__ct_match35.tag == 35) {
         return backend_emit_em_expr_cast(_self, n, N_CAST);
     }
-    else if (__ct_match34.tag == 36) {
+    else if (__ct_match35.tag == 36) {
         return backend_emit_em_expr_sizeof(_self, n, N_SIZEOF);
     }
-    else if (__ct_match34.tag == 37) {
+    else if (__ct_match35.tag == 37) {
         return backend_emit_em_expr_tern(_self, n, N_TERN);
     }
-    else if (__ct_match34.tag == 38) {
+    else if (__ct_match35.tag == 38) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 39) {
+    else if (__ct_match35.tag == 39) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 40) {
+    else if (__ct_match35.tag == 40) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 41) {
+    else if (__ct_match35.tag == 41) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 42) {
+    else if (__ct_match35.tag == 42) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 43) {
+    else if (__ct_match35.tag == 43) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 44) {
+    else if (__ct_match35.tag == 44) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 45) {
+    else if (__ct_match35.tag == 45) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 46) {
+    else if (__ct_match35.tag == 46) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 47) {
+    else if (__ct_match35.tag == 47) {
         return backend_emit_em_expr_offsetof(_self, n, N_OFFSETOF);
     }
-    else if (__ct_match34.tag == 48) {
+    else if (__ct_match35.tag == 48) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 49) {
+    else if (__ct_match35.tag == 49) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 50) {
+    else if (__ct_match35.tag == 50) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 51) {
+    else if (__ct_match35.tag == 51) {
         return backend_emit_em_expr_compound(_self, n, N_COMPOUND);
     }
-    else if (__ct_match34.tag == 52) {
+    else if (__ct_match35.tag == 52) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 53) {
+    else if (__ct_match35.tag == 53) {
         return backend_emit_em_expr_vaarg(_self, n, N_VAARG);
     }
-    else if (__ct_match34.tag == 54) {
+    else if (__ct_match35.tag == 54) {
         return backend_emit_em_expr_fnum(_self, n, N_FNUM);
     }
-    else if (__ct_match34.tag == 55) {
+    else if (__ct_match35.tag == 55) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 56) {
+    else if (__ct_match35.tag == 56) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 57) {
+    else if (__ct_match35.tag == 57) {
         return backend_emit_em_expr_pre(_self, n, N_PRE);
     }
-    else if (__ct_match34.tag == 58) {
+    else if (__ct_match35.tag == 58) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 59) {
+    else if (__ct_match35.tag == 59) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 60) {
+    else if (__ct_match35.tag == 60) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 61) {
+    else if (__ct_match35.tag == 61) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 62) {
+    else if (__ct_match35.tag == 62) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 63) {
+    else if (__ct_match35.tag == 63) {
         return backend_emit_em_expr_into(_self, n, N_INTO);
     }
-    else if (__ct_match34.tag == 64) {
+    else if (__ct_match35.tag == 64) {
         return backend_emit_em_expr_into_self(_self, n, N_INTO_SELF);
     }
-    else if (__ct_match34.tag == 65) {
+    else if (__ct_match35.tag == 65) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 66) {
+    else if (__ct_match35.tag == 66) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 67) {
+    else if (__ct_match35.tag == 67) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 68) {
+    else if (__ct_match35.tag == 68) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 69) {
+    else if (__ct_match35.tag == 69) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 70) {
+    else if (__ct_match35.tag == 70) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 71) {
+    else if (__ct_match35.tag == 71) {
         return backend_emit_em_expr_try(_self, n, N_TRY);
     }
-    else if (__ct_match34.tag == 72) {
+    else if (__ct_match35.tag == 72) {
         return backend_emit_em_expr_opt(_self, n, N_OPT);
     }
-    else if (__ct_match34.tag == 73) {
+    else if (__ct_match35.tag == 73) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 74) {
+    else if (__ct_match35.tag == 74) {
         return backend_emit_em_expr_slice_index(_self, n, N_SLICE_INDEX);
     }
-    else if (__ct_match34.tag == 75) {
+    else if (__ct_match35.tag == 75) {
         return backend_emit_em_expr_slice_range(_self, n, N_SLICE_RANGE);
     }
-    else if (__ct_match34.tag == 76) {
+    else if (__ct_match35.tag == 76) {
         return backend_emit_em_expr_slice_get(_self, n, N_SLICE_GET);
     }
-    else if (__ct_match34.tag == 77) {
+    else if (__ct_match35.tag == 77) {
         return backend_emit_em_expr_newobj(_self, n, N_NEWOBJ);
     }
-    else if (__ct_match34.tag == 78) {
+    else if (__ct_match35.tag == 78) {
         return backend_emit_match_expr_emit(_self, n);
     }
-    else if (__ct_match34.tag == 79) {
+    else if (__ct_match35.tag == 79) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 80) {
+    else if (__ct_match35.tag == 80) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
-    else if (__ct_match34.tag == 81) {
+    else if (__ct_match35.tag == 81) {
         return backend_emit_em_expr_adtctor(_self, n, N_ADTCTOR);
     }
-    else if (__ct_match34.tag == 82) {
+    else if (__ct_match35.tag == 82) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "unknown expression node");
     }
     else {
@@ -888,264 +888,264 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_node(void *self, int 
     int nk;
     (void)(_self);
     nk = _self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match35 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match35.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match36 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match36.tag == 0) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 1) {
+    else if (__ct_match36.tag == 1) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 2) {
+    else if (__ct_match36.tag == 2) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 3) {
+    else if (__ct_match36.tag == 3) {
         return backend_emit_em_node_func(_self, n, ind, N_FUNC);
     }
-    else if (__ct_match35.tag == 4) {
+    else if (__ct_match36.tag == 4) {
         return backend_emit_em_node_block(_self, n, ind, N_BLOCK);
     }
-    else if (__ct_match35.tag == 5) {
+    else if (__ct_match36.tag == 5) {
         return backend_emit_em_node_ret(_self, n, ind, N_RET);
     }
-    else if (__ct_match35.tag == 6) {
+    else if (__ct_match36.tag == 6) {
         if (_self->arena->nodes[_self->arena->nodes[n].a].kind == N_MATSEQ) {
             return backend_emit_em_node_expr_matseq(_self, n, ind, N_EXPR);
         }
         return backend_emit_em_node_expression_statement(_self, n, ind, N_EXPR);
     }
-    else if (__ct_match35.tag == 7) {
+    else if (__ct_match36.tag == 7) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 8) {
+    else if (__ct_match36.tag == 8) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 9) {
+    else if (__ct_match36.tag == 9) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 10) {
+    else if (__ct_match36.tag == 10) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 11) {
+    else if (__ct_match36.tag == 11) {
         if (_self->arena->nodes[n].aux == B_COMMA) {
             return backend_emit_em_node_expression_statement(_self, n, ind, N_BIN);
         }
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 12) {
+    else if (__ct_match36.tag == 12) {
         int r = backend_emit_em_node_decl(_self, n, ind, N_DECL);
         if (r != 2) {
             return r;
         }
         return backend_emit_em_node_expression_statement(_self, n, ind, N_DECL);
     }
-    else if (__ct_match35.tag == 13) {
+    else if (__ct_match36.tag == 13) {
         return backend_emit_em_node_expression_statement(_self, n, ind, N_ASSIGN);
     }
-    else if (__ct_match35.tag == 14) {
+    else if (__ct_match36.tag == 14) {
         return backend_emit_em_node_if(_self, n, ind, N_IF);
     }
-    else if (__ct_match35.tag == 15) {
+    else if (__ct_match36.tag == 15) {
         return backend_emit_em_node_while(_self, n, ind, N_WHILE);
     }
-    else if (__ct_match35.tag == 16) {
+    else if (__ct_match36.tag == 16) {
         return backend_emit_em_node_for(_self, n, ind, N_FOR);
     }
-    else if (__ct_match35.tag == 17) {
+    else if (__ct_match36.tag == 17) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 18) {
+    else if (__ct_match36.tag == 18) {
         return backend_emit_em_node_expression_statement(_self, n, ind, N_POST);
     }
-    else if (__ct_match35.tag == 19) {
+    else if (__ct_match36.tag == 19) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 20) {
+    else if (__ct_match36.tag == 20) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 21) {
+    else if (__ct_match36.tag == 21) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 22) {
+    else if (__ct_match36.tag == 22) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 23) {
+    else if (__ct_match36.tag == 23) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 24) {
+    else if (__ct_match36.tag == 24) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 25) {
+    else if (__ct_match36.tag == 25) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 26) {
+    else if (__ct_match36.tag == 26) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 27) {
+    else if (__ct_match36.tag == 27) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 28) {
+    else if (__ct_match36.tag == 28) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 29) {
+    else if (__ct_match36.tag == 29) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 30) {
+    else if (__ct_match36.tag == 30) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 31) {
+    else if (__ct_match36.tag == 31) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 32) {
+    else if (__ct_match36.tag == 32) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 33) {
+    else if (__ct_match36.tag == 33) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 34) {
+    else if (__ct_match36.tag == 34) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 35) {
+    else if (__ct_match36.tag == 35) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 36) {
+    else if (__ct_match36.tag == 36) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 37) {
+    else if (__ct_match36.tag == 37) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 38) {
+    else if (__ct_match36.tag == 38) {
         return backend_emit_em_node_break(_self, n, ind, N_BREAK);
     }
-    else if (__ct_match35.tag == 39) {
+    else if (__ct_match36.tag == 39) {
         return backend_emit_em_node_cont(_self, n, ind, N_CONT);
     }
-    else if (__ct_match35.tag == 40) {
+    else if (__ct_match36.tag == 40) {
         return backend_emit_em_node_decls(_self, n, ind, N_DECLS);
     }
-    else if (__ct_match35.tag == 41) {
+    else if (__ct_match36.tag == 41) {
         return backend_emit_em_node_delete(_self, n, ind, N_DELETE);
     }
-    else if (__ct_match35.tag == 42) {
+    else if (__ct_match36.tag == 42) {
         return backend_emit_em_node_switch(_self, n, ind, N_SWITCH);
     }
-    else if (__ct_match35.tag == 43) {
+    else if (__ct_match36.tag == 43) {
         return backend_emit_em_node_case(_self, n, ind, N_CASE);
     }
-    else if (__ct_match35.tag == 44) {
+    else if (__ct_match36.tag == 44) {
         return backend_emit_em_node_dowhile(_self, n, ind, N_DOWHILE);
     }
-    else if (__ct_match35.tag == 45) {
+    else if (__ct_match36.tag == 45) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 46) {
+    else if (__ct_match36.tag == 46) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 47) {
+    else if (__ct_match36.tag == 47) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 48) {
+    else if (__ct_match36.tag == 48) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 49) {
+    else if (__ct_match36.tag == 49) {
         return backend_emit_em_node_label(_self, n, ind, N_LABEL);
     }
-    else if (__ct_match35.tag == 50) {
+    else if (__ct_match36.tag == 50) {
         return backend_emit_em_node_goto(_self, n, ind, N_GOTO);
     }
-    else if (__ct_match35.tag == 51) {
+    else if (__ct_match36.tag == 51) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 52) {
+    else if (__ct_match36.tag == 52) {
         return backend_emit_em_node_empty(_self, n, ind, N_EMPTY);
     }
-    else if (__ct_match35.tag == 53) {
+    else if (__ct_match36.tag == 53) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 54) {
+    else if (__ct_match36.tag == 54) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 55) {
+    else if (__ct_match36.tag == 55) {
         return backend_emit_em_node_sassert(_self, n, ind, N_SASSERT);
     }
-    else if (__ct_match35.tag == 56) {
+    else if (__ct_match36.tag == 56) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 57) {
+    else if (__ct_match36.tag == 57) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 58) {
+    else if (__ct_match36.tag == 58) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 59) {
+    else if (__ct_match36.tag == 59) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 60) {
+    else if (__ct_match36.tag == 60) {
         return backend_emit_em_node_loop(_self, n, ind, N_LOOP);
     }
-    else if (__ct_match35.tag == 61) {
+    else if (__ct_match36.tag == 61) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 62) {
+    else if (__ct_match36.tag == 62) {
         return backend_emit_em_node_foreach(_self, n, ind, N_FOREACH);
     }
-    else if (__ct_match35.tag == 63) {
+    else if (__ct_match36.tag == 63) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 64) {
+    else if (__ct_match36.tag == 64) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 65) {
+    else if (__ct_match36.tag == 65) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 66) {
+    else if (__ct_match36.tag == 66) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 67) {
+    else if (__ct_match36.tag == 67) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 68) {
+    else if (__ct_match36.tag == 68) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 69) {
+    else if (__ct_match36.tag == 69) {
         return backend_emit_em_node_defer(_self, n, ind, N_DEFER);
     }
-    else if (__ct_match35.tag == 70) {
+    else if (__ct_match36.tag == 70) {
         return backend_emit_em_node_defer_run(_self, n, ind, N_DEFER_RUN);
     }
-    else if (__ct_match35.tag == 71) {
+    else if (__ct_match36.tag == 71) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 72) {
+    else if (__ct_match36.tag == 72) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 73) {
+    else if (__ct_match36.tag == 73) {
         return backend_emit_em_node_matseq(_self, n, ind, N_MATSEQ);
     }
-    else if (__ct_match35.tag == 74) {
+    else if (__ct_match36.tag == 74) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 75) {
+    else if (__ct_match36.tag == 75) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 76) {
+    else if (__ct_match36.tag == 76) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 77) {
+    else if (__ct_match36.tag == 77) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 78) {
+    else if (__ct_match36.tag == 78) {
         return backend_emit_em_node_match(_self, n, ind, N_MATCH);
     }
-    else if (__ct_match35.tag == 79) {
+    else if (__ct_match36.tag == 79) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 80) {
+    else if (__ct_match36.tag == 80) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 81) {
+    else if (__ct_match36.tag == 81) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
-    else if (__ct_match35.tag == 82) {
+    else if (__ct_match36.tag == 82) {
         return backend_emit_fail_unknown_statement(_self, nk);
     }
     else {
@@ -1158,257 +1158,257 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_field(void *self, int
     int nk;
     (void)(_self);
     nk = _self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match36 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match36.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match37 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match37.tag == 0) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 1) {
+    else if (__ct_match37.tag == 1) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 2) {
+    else if (__ct_match37.tag == 2) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 3) {
+    else if (__ct_match37.tag == 3) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 4) {
+    else if (__ct_match37.tag == 4) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 5) {
+    else if (__ct_match37.tag == 5) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 6) {
+    else if (__ct_match37.tag == 6) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 7) {
+    else if (__ct_match37.tag == 7) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 8) {
+    else if (__ct_match37.tag == 8) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 9) {
+    else if (__ct_match37.tag == 9) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 10) {
+    else if (__ct_match37.tag == 10) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 11) {
+    else if (__ct_match37.tag == 11) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 12) {
+    else if (__ct_match37.tag == 12) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 13) {
+    else if (__ct_match37.tag == 13) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 14) {
+    else if (__ct_match37.tag == 14) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 15) {
+    else if (__ct_match37.tag == 15) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 16) {
+    else if (__ct_match37.tag == 16) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 17) {
+    else if (__ct_match37.tag == 17) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 18) {
+    else if (__ct_match37.tag == 18) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 19) {
+    else if (__ct_match37.tag == 19) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 20) {
+    else if (__ct_match37.tag == 20) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 21) {
+    else if (__ct_match37.tag == 21) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 22) {
+    else if (__ct_match37.tag == 22) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 23) {
+    else if (__ct_match37.tag == 23) {
         if (_self->arena->nodes[n].aux == 2) {
             return backend_emit_em_field_field_union(_self, n, ind, N_FIELD);
         }
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 24) {
+    else if (__ct_match37.tag == 24) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 25) {
+    else if (__ct_match37.tag == 25) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 26) {
+    else if (__ct_match37.tag == 26) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 27) {
+    else if (__ct_match37.tag == 27) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 28) {
+    else if (__ct_match37.tag == 28) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 29) {
+    else if (__ct_match37.tag == 29) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 30) {
+    else if (__ct_match37.tag == 30) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 31) {
+    else if (__ct_match37.tag == 31) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 32) {
+    else if (__ct_match37.tag == 32) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 33) {
+    else if (__ct_match37.tag == 33) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 34) {
+    else if (__ct_match37.tag == 34) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 35) {
+    else if (__ct_match37.tag == 35) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 36) {
+    else if (__ct_match37.tag == 36) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 37) {
+    else if (__ct_match37.tag == 37) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 38) {
+    else if (__ct_match37.tag == 38) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 39) {
+    else if (__ct_match37.tag == 39) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 40) {
+    else if (__ct_match37.tag == 40) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 41) {
+    else if (__ct_match37.tag == 41) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 42) {
+    else if (__ct_match37.tag == 42) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 43) {
+    else if (__ct_match37.tag == 43) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 44) {
+    else if (__ct_match37.tag == 44) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 45) {
+    else if (__ct_match37.tag == 45) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 46) {
+    else if (__ct_match37.tag == 46) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 47) {
+    else if (__ct_match37.tag == 47) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 48) {
+    else if (__ct_match37.tag == 48) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 49) {
+    else if (__ct_match37.tag == 49) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 50) {
+    else if (__ct_match37.tag == 50) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 51) {
+    else if (__ct_match37.tag == 51) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 52) {
+    else if (__ct_match37.tag == 52) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 53) {
+    else if (__ct_match37.tag == 53) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 54) {
+    else if (__ct_match37.tag == 54) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 55) {
+    else if (__ct_match37.tag == 55) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 56) {
+    else if (__ct_match37.tag == 56) {
         return backend_emit_em_field_fields(_self, n, ind, N_FIELDS);
     }
-    else if (__ct_match36.tag == 57) {
+    else if (__ct_match37.tag == 57) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 58) {
+    else if (__ct_match37.tag == 58) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 59) {
+    else if (__ct_match37.tag == 59) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 60) {
+    else if (__ct_match37.tag == 60) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 61) {
+    else if (__ct_match37.tag == 61) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 62) {
+    else if (__ct_match37.tag == 62) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 63) {
+    else if (__ct_match37.tag == 63) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 64) {
+    else if (__ct_match37.tag == 64) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 65) {
+    else if (__ct_match37.tag == 65) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 66) {
+    else if (__ct_match37.tag == 66) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 67) {
+    else if (__ct_match37.tag == 67) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 68) {
+    else if (__ct_match37.tag == 68) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 69) {
+    else if (__ct_match37.tag == 69) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 70) {
+    else if (__ct_match37.tag == 70) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 71) {
+    else if (__ct_match37.tag == 71) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 72) {
+    else if (__ct_match37.tag == 72) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 73) {
+    else if (__ct_match37.tag == 73) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 74) {
+    else if (__ct_match37.tag == 74) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 75) {
+    else if (__ct_match37.tag == 75) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 76) {
+    else if (__ct_match37.tag == 76) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 77) {
+    else if (__ct_match37.tag == 77) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 78) {
+    else if (__ct_match37.tag == 78) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 79) {
+    else if (__ct_match37.tag == 79) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 80) {
+    else if (__ct_match37.tag == 80) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 81) {
+    else if (__ct_match37.tag == 81) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
-    else if (__ct_match36.tag == 82) {
+    else if (__ct_match37.tag == 82) {
         return _self->__backend_emit_emitexpr_vptr->emit_inline(_self, n);
     }
     else {
@@ -1421,260 +1421,260 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_inline(void *self, in
     int nk;
     (void)(_self);
     nk = _self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match37 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match37.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match38 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match38.tag == 0) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 1) {
+    else if (__ct_match38.tag == 1) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 2) {
+    else if (__ct_match38.tag == 2) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 3) {
+    else if (__ct_match38.tag == 3) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 4) {
+    else if (__ct_match38.tag == 4) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 5) {
+    else if (__ct_match38.tag == 5) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 6) {
+    else if (__ct_match38.tag == 6) {
         return backend_emit_em_inline_expr(_self, n, N_EXPR);
     }
-    else if (__ct_match37.tag == 7) {
+    else if (__ct_match38.tag == 7) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 8) {
+    else if (__ct_match38.tag == 8) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 9) {
+    else if (__ct_match38.tag == 9) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 10) {
+    else if (__ct_match38.tag == 10) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 11) {
+    else if (__ct_match38.tag == 11) {
         if (_self->arena->nodes[n].aux == B_COMMA) {
             return backend_emit_em_inline_bin_comma(_self, n, N_BIN);
         }
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 12) {
+    else if (__ct_match38.tag == 12) {
         return backend_emit_em_inline_decl_field(_self, n, N_DECL);
     }
-    else if (__ct_match37.tag == 13) {
+    else if (__ct_match38.tag == 13) {
         return backend_emit_em_inline_assign(_self, n, N_ASSIGN);
     }
-    else if (__ct_match37.tag == 14) {
+    else if (__ct_match38.tag == 14) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 15) {
+    else if (__ct_match38.tag == 15) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 16) {
+    else if (__ct_match38.tag == 16) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 17) {
+    else if (__ct_match38.tag == 17) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 18) {
+    else if (__ct_match38.tag == 18) {
         return backend_emit_em_inline_post(_self, n, N_POST);
     }
-    else if (__ct_match37.tag == 19) {
+    else if (__ct_match38.tag == 19) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 20) {
+    else if (__ct_match38.tag == 20) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 21) {
+    else if (__ct_match38.tag == 21) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 22) {
+    else if (__ct_match38.tag == 22) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 23) {
+    else if (__ct_match38.tag == 23) {
         if (_self->arena->nodes[n].aux == 1) {
             return backend_emit_em_inline_field_bitfield(_self, n, N_FIELD);
         }
         return backend_emit_em_inline_decl_field(_self, n, N_FIELD);
     }
-    else if (__ct_match37.tag == 24) {
+    else if (__ct_match38.tag == 24) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 25) {
+    else if (__ct_match38.tag == 25) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 26) {
+    else if (__ct_match38.tag == 26) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 27) {
+    else if (__ct_match38.tag == 27) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 28) {
+    else if (__ct_match38.tag == 28) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 29) {
+    else if (__ct_match38.tag == 29) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 30) {
+    else if (__ct_match38.tag == 30) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 31) {
+    else if (__ct_match38.tag == 31) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 32) {
+    else if (__ct_match38.tag == 32) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 33) {
+    else if (__ct_match38.tag == 33) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 34) {
+    else if (__ct_match38.tag == 34) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 35) {
+    else if (__ct_match38.tag == 35) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 36) {
+    else if (__ct_match38.tag == 36) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 37) {
+    else if (__ct_match38.tag == 37) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 38) {
+    else if (__ct_match38.tag == 38) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 39) {
+    else if (__ct_match38.tag == 39) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 40) {
+    else if (__ct_match38.tag == 40) {
         return backend_emit_em_inline_decls(_self, n, N_DECLS);
     }
-    else if (__ct_match37.tag == 41) {
+    else if (__ct_match38.tag == 41) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 42) {
+    else if (__ct_match38.tag == 42) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 43) {
+    else if (__ct_match38.tag == 43) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 44) {
+    else if (__ct_match38.tag == 44) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 45) {
+    else if (__ct_match38.tag == 45) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 46) {
+    else if (__ct_match38.tag == 46) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 47) {
+    else if (__ct_match38.tag == 47) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 48) {
+    else if (__ct_match38.tag == 48) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 49) {
+    else if (__ct_match38.tag == 49) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 50) {
+    else if (__ct_match38.tag == 50) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 51) {
+    else if (__ct_match38.tag == 51) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 52) {
+    else if (__ct_match38.tag == 52) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 53) {
+    else if (__ct_match38.tag == 53) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 54) {
+    else if (__ct_match38.tag == 54) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 55) {
+    else if (__ct_match38.tag == 55) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 56) {
+    else if (__ct_match38.tag == 56) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 57) {
+    else if (__ct_match38.tag == 57) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 58) {
+    else if (__ct_match38.tag == 58) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 59) {
+    else if (__ct_match38.tag == 59) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 60) {
+    else if (__ct_match38.tag == 60) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 61) {
+    else if (__ct_match38.tag == 61) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 62) {
+    else if (__ct_match38.tag == 62) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 63) {
+    else if (__ct_match38.tag == 63) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 64) {
+    else if (__ct_match38.tag == 64) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 65) {
+    else if (__ct_match38.tag == 65) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 66) {
+    else if (__ct_match38.tag == 66) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 67) {
+    else if (__ct_match38.tag == 67) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 68) {
+    else if (__ct_match38.tag == 68) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 69) {
+    else if (__ct_match38.tag == 69) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 70) {
+    else if (__ct_match38.tag == 70) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 71) {
+    else if (__ct_match38.tag == 71) {
         return backend_emit_em_inline_try(_self, n, N_TRY);
     }
-    else if (__ct_match37.tag == 72) {
+    else if (__ct_match38.tag == 72) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 73) {
+    else if (__ct_match38.tag == 73) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 74) {
+    else if (__ct_match38.tag == 74) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 75) {
+    else if (__ct_match38.tag == 75) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 76) {
+    else if (__ct_match38.tag == 76) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 77) {
+    else if (__ct_match38.tag == 77) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 78) {
+    else if (__ct_match38.tag == 78) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 79) {
+    else if (__ct_match38.tag == 79) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 80) {
+    else if (__ct_match38.tag == 80) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 81) {
+    else if (__ct_match38.tag == 81) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
-    else if (__ct_match37.tag == 82) {
+    else if (__ct_match38.tag == 82) {
         return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "cannot inline this node");
     }
     else {
@@ -4140,23 +4140,23 @@ int backend_emit_em_inline_decl_field(struct backend_emit_Emitter * self, int n,
         int iv = self->arena->nodes[n].a;
         if (iv >= 0) {
             int ik = self->arena->nodes[iv].kind;
-            struct runtime_arena_NodeKind __ct_match38 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ik });
-            if (__ct_match38.tag == 61) {
+            struct runtime_arena_NodeKind __ct_match39 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ik });
+            if (__ct_match39.tag == 61) {
                 if (self->__backend_emit_emitinit_vptr->emit_range_init(self, iv) != 0) {
                     return (-1);
                 }
             }
-            else if (__ct_match38.tag == 65) {
+            else if (__ct_match39.tag == 65) {
                 if (self->__backend_emit_emitinit_vptr->emit_brace_init(self, iv) != 0) {
                     return (-1);
                 }
             }
-            else if (__ct_match38.tag == 67) {
+            else if (__ct_match39.tag == 67) {
                 if (self->__backend_emit_emitinit_vptr->emit_map_brace_init(self, iv) != 0) {
                     return (-1);
                 }
             }
-            else if (__ct_match38.tag == 31) {
+            else if (__ct_match39.tag == 31) {
                 if (self->__backend_emit_emitinit_vptr->emit_raw_init(self, iv, self->arena->nodes[n].text, self->arena->nodes[n].text3, 1) != 0) {
                     return (-1);
                 }
@@ -4213,23 +4213,23 @@ int backend_emit_em_inline_decls(struct backend_emit_Emitter * self, int n, int 
             }
             if (self->arena->nodes[c].a >= 0) {
                 ik = self->arena->nodes[self->arena->nodes[c].a].kind;
-                struct runtime_arena_NodeKind __ct_match39 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ik });
-                if (__ct_match39.tag == 61) {
+                struct runtime_arena_NodeKind __ct_match40 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ik });
+                if (__ct_match40.tag == 61) {
                     if (self->__backend_emit_emitinit_vptr->emit_range_init(self, self->arena->nodes[c].a) != 0) {
                         return (-1);
                     }
                 }
-                else if (__ct_match39.tag == 65) {
+                else if (__ct_match40.tag == 65) {
                     if (self->__backend_emit_emitinit_vptr->emit_brace_init(self, self->arena->nodes[c].a) != 0) {
                         return (-1);
                     }
                 }
-                else if (__ct_match39.tag == 67) {
+                else if (__ct_match40.tag == 67) {
                     if (self->__backend_emit_emitinit_vptr->emit_map_brace_init(self, self->arena->nodes[c].a) != 0) {
                         return (-1);
                     }
                 }
-                else if (__ct_match39.tag == 31) {
+                else if (__ct_match40.tag == 31) {
                     if (self->__backend_emit_emitinit_vptr->emit_raw_init(self, self->arena->nodes[c].a, self->arena->nodes[c].text, self->arena->nodes[c].text3, 1) != 0) {
                         return (-1);
                     }

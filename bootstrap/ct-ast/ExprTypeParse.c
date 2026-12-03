@@ -584,23 +584,23 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     if (qti < 0) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unknown qualified type name");
                     }
-                    int __ct_match30 __attribute__((unused)) = (_self->sym->types[qti].kind);
-                    if (1 && (__ct_match30 == 1)) {
+                    int __ct_match31 __attribute__((unused)) = (_self->sym->types[qti].kind);
+                    if (1 && (__ct_match31 == 1)) {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0) {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match30 == 5)) {
+                    else if (1 && (__ct_match31 == 5)) {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "enum") != 0) {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match30 == 6)) {
+                    else if (1 && (__ct_match31 == 6)) {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "union") != 0) {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match30 == 7)) {
+                    else if (1 && (__ct_match31 == 7)) {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0) {
                             return (-1);
                         }
@@ -741,8 +741,8 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                 }
                 break;
             }
-            int __ct_match31 __attribute__((unused)) = (_self->sym->types[ti].kind);
-            if (1 && (__ct_match31 == 1)) {
+            int __ct_match32 __attribute__((unused)) = (_self->sym->types[ti].kind);
+            if (1 && (__ct_match32 == 1)) {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0) {
                     return (-1);
                 }
@@ -751,7 +751,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match31 == 5)) {
+            else if (1 && (__ct_match32 == 5)) {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "enum") != 0) {
                     return (-1);
                 }
@@ -760,7 +760,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match31 == 6)) {
+            else if (1 && (__ct_match32 == 6)) {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "union") != 0) {
                     return (-1);
                 }
@@ -769,7 +769,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match31 == 7)) {
+            else if (1 && (__ct_match32 == 7)) {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0) {
                     return (-1);
                 }
@@ -778,7 +778,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match31 == 3)) {
+            else if (1 && (__ct_match32 == 3)) {
                 int sti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, rname);
                 _self->saw_trait = 1;
                 if (((sti >= 0) && _self->sym->traits[sti].is_static)) {

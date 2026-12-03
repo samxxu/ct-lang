@@ -635,23 +635,23 @@ int tool_driver_layer_wanted(const char * src, int bi) {
     if (src == 0) {
         return 1;
     }
-    int __ct_match46 __attribute__((unused)) = (bi);
-    if (1 && (__ct_match46 == 0)) {
+    int __ct_match47 __attribute__((unused)) = (bi);
+    if (1 && (__ct_match47 == 0)) {
         return (((((((((tool_driver_src_has_word(src, "Vec") || tool_driver_src_has_word(src, "Map")) || tool_driver_src_has_word(src, "Str")) || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (__ct_match46 == 1)) {
+    else if (1 && (__ct_match47 == 1)) {
         return tool_driver_src_has_word(src, "Option");
     }
-    else if (1 && (__ct_match46 == 2)) {
+    else if (1 && (__ct_match47 == 2)) {
         return tool_driver_src_has_word(src, "Result");
     }
-    else if (1 && (__ct_match46 == 3)) {
+    else if (1 && (__ct_match47 == 3)) {
         return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || (tool_driver_src_has_str_recv(src) != 0));
     }
-    else if (1 && (__ct_match46 == 4)) {
+    else if (1 && (__ct_match47 == 4)) {
         return (((((((tool_driver_src_has_word(src, "Str") || tool_driver_src_has_word(src, "String")) || tool_driver_src_has_word(src, "U16String")) || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "str_")) || tool_driver_src_has_prefix(src, "ct_str_")) || tool_driver_src_has_prefix(src, "u16_")) || ((tool_driver_src_has_str_recv(src) & 2) != 0));
     }
-    else if (1 && (((__ct_match46 == 5)) || ((__ct_match46 == 6)))) {
+    else if (1 && (((__ct_match47 == 5)) || ((__ct_match47 == 6)))) {
         return ((tool_driver_src_has_word(src, "U16String") || tool_driver_src_has_word(src, "U16Str")) || tool_driver_src_has_prefix(src, "u16_"));
     }
     else {

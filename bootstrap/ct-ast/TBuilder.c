@@ -729,8 +729,8 @@ static const char * tb_trait_canon(const char * name) {
     if (((!name) || (!name[0]))) {
         return name;
     }
-    struct frontend_sym_Symbols * __ct_tmp41 = tb_sym();
-    ti = __ct_tmp41->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp41, name);
+    struct frontend_sym_Symbols * __ct_tmp42 = tb_sym();
+    ti = __ct_tmp42->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp42, name);
     if (ti < 0) {
         return name;
     }
@@ -2661,8 +2661,8 @@ static int tb_trait(struct backend_tir_TBuilder * tb, int ti) {
 static int tb_ensure_trait(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
     int decl;
-    struct frontend_sym_Symbols * __ct_tmp42 = tb_sym();
-    ti = __ct_tmp42->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp42, name);
+    struct frontend_sym_Symbols * __ct_tmp43 = tb_sym();
+    ti = __ct_tmp43->__frontend_sym_symbolops_vptr->find_trait(__ct_tmp43, name);
     if (ti < 0) {
         return 0;
     }

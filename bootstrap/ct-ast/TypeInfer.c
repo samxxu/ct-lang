@@ -355,91 +355,94 @@ int frontend_type_tc_expr_type(struct frontend_type_TypeCheck * self, int n, cha
         }
         return frontend_type_tc_fail(self, "a template print is a statement and does not produce a value");
     }
-    if (k == N_ADTCTOR) {
+    struct runtime_arena_NodeKind __ct_match25 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    if (__ct_match25.tag == 81) {
         return tc_expr_adtctor(self, n, out, cap);
     }
-    if (k == N_VAR) {
+    else if (__ct_match25.tag == 10) {
         return tc_expr_var(self, n, out, cap);
     }
-    if (k == N_INDEX) {
+    else if (__ct_match25.tag == 26) {
         return tc_expr_index(self, n, out, cap);
     }
-    if (k == N_ADDR) {
+    else if (__ct_match25.tag == 27) {
         return tc_expr_addr(self, n, out, cap);
     }
-    if (k == N_MCALL) {
+    else if (__ct_match25.tag == 30) {
         return tc_expr_mcall(self, n, out, cap);
     }
-    if (k == N_CALL) {
+    else if (__ct_match25.tag == 7) {
         return tc_expr_call(self, n, out, cap);
     }
-    if (((k == N_MEMBER) || (k == N_ARROW))) {
+    else if (1 && (((__ct_match25.tag == 24)) || ((__ct_match25.tag == 25)))) {
         return tc_expr_member_or_arrow(self, n, out, cap);
     }
-    if (k == N_BOX) {
+    else if (__ct_match25.tag == 34) {
         return tc_expr_box(self, n, out, cap);
     }
-    if (k == N_NEWOBJ) {
+    else if (__ct_match25.tag == 77) {
         return tc_expr_newobj(self, n, out, cap);
     }
-    if (k == N_NUM) {
+    else if (__ct_match25.tag == 8) {
         return tc_expr_num(self, n, out, cap);
     }
-    if (k == N_FNUM) {
+    else if (__ct_match25.tag == 54) {
         return tc_expr_fnum(self, n, out, cap);
     }
-    if (k == N_STR) {
+    else if (__ct_match25.tag == 9) {
         return tc_expr_str(self, n, out, cap);
     }
-    if ((((k == N_CAST) || (k == N_COMPOUND)) || (k == N_VAARG))) {
+    else if (1 && (((__ct_match25.tag == 35)) || ((__ct_match25.tag == 51)) || ((__ct_match25.tag == 53)))) {
         return tc_expr_cast(self, n, out, cap);
     }
-    if (((k == N_SIZEOF) || (k == N_OFFSETOF))) {
+    else if (1 && (((__ct_match25.tag == 36)) || ((__ct_match25.tag == 47)))) {
         return tc_expr_sizeof(self, n, out, cap);
     }
-    if (((k == N_INTO) || (k == N_INTO_SELF))) {
+    else if (1 && (((__ct_match25.tag == 63)) || ((__ct_match25.tag == 64)))) {
         return tc_expr_into(self, n, out, cap);
     }
-    if (k == N_MATCH) {
+    else if (__ct_match25.tag == 78) {
         return tc_expr_match(self, n, out, cap);
     }
-    return (-1);
+    else {
+        return (-1);
+    }
 }
 int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     int k;
     k = self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match25 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match25.tag == 0) {
+    struct runtime_arena_NodeKind __ct_match26 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    if (__ct_match26.tag == 0) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 1) {
+    else if (__ct_match26.tag == 1) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 2) {
+    else if (__ct_match26.tag == 2) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 3) {
+    else if (__ct_match26.tag == 3) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 4) {
+    else if (__ct_match26.tag == 4) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 5) {
+    else if (__ct_match26.tag == 5) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 6) {
+    else if (__ct_match26.tag == 6) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 7) {
+    else if (__ct_match26.tag == 7) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 8) {
+    else if (__ct_match26.tag == 8) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 9) {
+    else if (__ct_match26.tag == 9) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 10) {
+    else if (__ct_match26.tag == 10) {
         int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
         int w;
         if (vi < 0) {
@@ -451,52 +454,52 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         }
         return 0;
     }
-    else if (__ct_match25.tag == 11) {
+    else if (__ct_match26.tag == 11) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 12) {
+    else if (__ct_match26.tag == 12) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 13) {
+    else if (__ct_match26.tag == 13) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 14) {
+    else if (__ct_match26.tag == 14) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 15) {
+    else if (__ct_match26.tag == 15) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 16) {
+    else if (__ct_match26.tag == 16) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 17) {
+    else if (__ct_match26.tag == 17) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 18) {
+    else if (__ct_match26.tag == 18) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 19) {
+    else if (__ct_match26.tag == 19) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 20) {
+    else if (__ct_match26.tag == 20) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 21) {
+    else if (__ct_match26.tag == 21) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 22) {
+    else if (__ct_match26.tag == 22) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 23) {
+    else if (__ct_match26.tag == 23) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 24) {
+    else if (__ct_match26.tag == 24) {
         return ctype_member(self, n, out, cap, 0);
     }
-    else if (__ct_match25.tag == 25) {
+    else if (__ct_match26.tag == 25) {
         return ctype_member(self, n, out, cap, 1);
     }
-    else if (__ct_match25.tag == 26) {
+    else if (__ct_match26.tag == 26) {
         char * br;
         char * close;
         if (frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) {
@@ -520,7 +523,7 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         memmove(br, (br + 1), (strlen((br + 1)) + 1));
         return 0;
     }
-    else if (__ct_match25.tag == 27) {
+    else if (__ct_match26.tag == 27) {
         int n2;
         if (frontend_type_tc_expr_ctype(self, self->arena->nodes[n].a, out, cap) != 0) {
             return (-1);
@@ -534,169 +537,169 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         out[(n2 + 2)] = 0;
         return 0;
     }
-    else if (__ct_match25.tag == 28) {
+    else if (__ct_match26.tag == 28) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 29) {
+    else if (__ct_match26.tag == 29) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 30) {
+    else if (__ct_match26.tag == 30) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 31) {
+    else if (__ct_match26.tag == 31) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 32) {
+    else if (__ct_match26.tag == 32) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 33) {
+    else if (__ct_match26.tag == 33) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 34) {
+    else if (__ct_match26.tag == 34) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 35) {
+    else if (__ct_match26.tag == 35) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 36) {
+    else if (__ct_match26.tag == 36) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 37) {
+    else if (__ct_match26.tag == 37) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 38) {
+    else if (__ct_match26.tag == 38) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 39) {
+    else if (__ct_match26.tag == 39) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 40) {
+    else if (__ct_match26.tag == 40) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 41) {
+    else if (__ct_match26.tag == 41) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 42) {
+    else if (__ct_match26.tag == 42) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 43) {
+    else if (__ct_match26.tag == 43) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 44) {
+    else if (__ct_match26.tag == 44) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 45) {
+    else if (__ct_match26.tag == 45) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 46) {
+    else if (__ct_match26.tag == 46) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 47) {
+    else if (__ct_match26.tag == 47) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 48) {
+    else if (__ct_match26.tag == 48) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 49) {
+    else if (__ct_match26.tag == 49) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 50) {
+    else if (__ct_match26.tag == 50) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 51) {
+    else if (__ct_match26.tag == 51) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 52) {
+    else if (__ct_match26.tag == 52) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 53) {
+    else if (__ct_match26.tag == 53) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 54) {
+    else if (__ct_match26.tag == 54) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 55) {
+    else if (__ct_match26.tag == 55) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 56) {
+    else if (__ct_match26.tag == 56) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 57) {
+    else if (__ct_match26.tag == 57) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 58) {
+    else if (__ct_match26.tag == 58) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 59) {
+    else if (__ct_match26.tag == 59) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 60) {
+    else if (__ct_match26.tag == 60) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 61) {
+    else if (__ct_match26.tag == 61) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 62) {
+    else if (__ct_match26.tag == 62) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 63) {
+    else if (__ct_match26.tag == 63) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 64) {
+    else if (__ct_match26.tag == 64) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 65) {
+    else if (__ct_match26.tag == 65) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 66) {
+    else if (__ct_match26.tag == 66) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 67) {
+    else if (__ct_match26.tag == 67) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 68) {
+    else if (__ct_match26.tag == 68) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 69) {
+    else if (__ct_match26.tag == 69) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 70) {
+    else if (__ct_match26.tag == 70) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 71) {
+    else if (__ct_match26.tag == 71) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 72) {
+    else if (__ct_match26.tag == 72) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 73) {
+    else if (__ct_match26.tag == 73) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 74) {
+    else if (__ct_match26.tag == 74) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 75) {
+    else if (__ct_match26.tag == 75) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 76) {
+    else if (__ct_match26.tag == 76) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 77) {
+    else if (__ct_match26.tag == 77) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 78) {
+    else if (__ct_match26.tag == 78) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 79) {
+    else if (__ct_match26.tag == 79) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 80) {
+    else if (__ct_match26.tag == 80) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 81) {
+    else if (__ct_match26.tag == 81) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
-    else if (__ct_match25.tag == 82) {
+    else if (__ct_match26.tag == 82) {
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
     else {
@@ -777,8 +780,8 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
     nk = self->arena->nodes[n].kind;
     mptr = 0;
     iname = "";
-    struct runtime_arena_NodeKind __ct_match26 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-    if (__ct_match26.tag == 34) {
+    struct runtime_arena_NodeKind __ct_match27 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+    if (__ct_match27.tag == 34) {
         if (strcmp(self->arena->nodes[n].text, trait) != 0) {
             return frontend_type_tc_fail(self, "interface type mismatch");
         }
@@ -793,174 +796,174 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
         self->arena->nodes[bnode].a = n;
         return bnode;
     }
-    else if (__ct_match26.tag == 10) {
+    else if (__ct_match27.tag == 10) {
         iname = self->arena->nodes[n].text2;
     }
-    else if (__ct_match26.tag == 27) {
+    else if (__ct_match27.tag == 27) {
         if (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
             iname = self->arena->nodes[self->arena->nodes[n].a].text2;
             mptr = 1;
         }
     }
-    else if (__ct_match26.tag == 0) {
+    else if (__ct_match27.tag == 0) {
     }
-    else if (__ct_match26.tag == 1) {
+    else if (__ct_match27.tag == 1) {
     }
-    else if (__ct_match26.tag == 2) {
+    else if (__ct_match27.tag == 2) {
     }
-    else if (__ct_match26.tag == 3) {
+    else if (__ct_match27.tag == 3) {
     }
-    else if (__ct_match26.tag == 4) {
+    else if (__ct_match27.tag == 4) {
     }
-    else if (__ct_match26.tag == 5) {
+    else if (__ct_match27.tag == 5) {
     }
-    else if (__ct_match26.tag == 6) {
+    else if (__ct_match27.tag == 6) {
     }
-    else if (__ct_match26.tag == 7) {
+    else if (__ct_match27.tag == 7) {
     }
-    else if (__ct_match26.tag == 8) {
+    else if (__ct_match27.tag == 8) {
     }
-    else if (__ct_match26.tag == 9) {
+    else if (__ct_match27.tag == 9) {
     }
-    else if (__ct_match26.tag == 11) {
+    else if (__ct_match27.tag == 11) {
     }
-    else if (__ct_match26.tag == 12) {
+    else if (__ct_match27.tag == 12) {
     }
-    else if (__ct_match26.tag == 13) {
+    else if (__ct_match27.tag == 13) {
     }
-    else if (__ct_match26.tag == 14) {
+    else if (__ct_match27.tag == 14) {
     }
-    else if (__ct_match26.tag == 15) {
+    else if (__ct_match27.tag == 15) {
     }
-    else if (__ct_match26.tag == 16) {
+    else if (__ct_match27.tag == 16) {
     }
-    else if (__ct_match26.tag == 17) {
+    else if (__ct_match27.tag == 17) {
     }
-    else if (__ct_match26.tag == 18) {
+    else if (__ct_match27.tag == 18) {
     }
-    else if (__ct_match26.tag == 19) {
+    else if (__ct_match27.tag == 19) {
     }
-    else if (__ct_match26.tag == 20) {
+    else if (__ct_match27.tag == 20) {
     }
-    else if (__ct_match26.tag == 21) {
+    else if (__ct_match27.tag == 21) {
     }
-    else if (__ct_match26.tag == 22) {
+    else if (__ct_match27.tag == 22) {
     }
-    else if (__ct_match26.tag == 23) {
+    else if (__ct_match27.tag == 23) {
     }
-    else if (__ct_match26.tag == 24) {
+    else if (__ct_match27.tag == 24) {
     }
-    else if (__ct_match26.tag == 25) {
+    else if (__ct_match27.tag == 25) {
     }
-    else if (__ct_match26.tag == 26) {
+    else if (__ct_match27.tag == 26) {
     }
-    else if (__ct_match26.tag == 28) {
+    else if (__ct_match27.tag == 28) {
     }
-    else if (__ct_match26.tag == 29) {
+    else if (__ct_match27.tag == 29) {
     }
-    else if (__ct_match26.tag == 30) {
+    else if (__ct_match27.tag == 30) {
     }
-    else if (__ct_match26.tag == 31) {
+    else if (__ct_match27.tag == 31) {
     }
-    else if (__ct_match26.tag == 32) {
+    else if (__ct_match27.tag == 32) {
     }
-    else if (__ct_match26.tag == 33) {
+    else if (__ct_match27.tag == 33) {
     }
-    else if (__ct_match26.tag == 35) {
+    else if (__ct_match27.tag == 35) {
     }
-    else if (__ct_match26.tag == 36) {
+    else if (__ct_match27.tag == 36) {
     }
-    else if (__ct_match26.tag == 37) {
+    else if (__ct_match27.tag == 37) {
     }
-    else if (__ct_match26.tag == 38) {
+    else if (__ct_match27.tag == 38) {
     }
-    else if (__ct_match26.tag == 39) {
+    else if (__ct_match27.tag == 39) {
     }
-    else if (__ct_match26.tag == 40) {
+    else if (__ct_match27.tag == 40) {
     }
-    else if (__ct_match26.tag == 41) {
+    else if (__ct_match27.tag == 41) {
     }
-    else if (__ct_match26.tag == 42) {
+    else if (__ct_match27.tag == 42) {
     }
-    else if (__ct_match26.tag == 43) {
+    else if (__ct_match27.tag == 43) {
     }
-    else if (__ct_match26.tag == 44) {
+    else if (__ct_match27.tag == 44) {
     }
-    else if (__ct_match26.tag == 45) {
+    else if (__ct_match27.tag == 45) {
     }
-    else if (__ct_match26.tag == 46) {
+    else if (__ct_match27.tag == 46) {
     }
-    else if (__ct_match26.tag == 47) {
+    else if (__ct_match27.tag == 47) {
     }
-    else if (__ct_match26.tag == 48) {
+    else if (__ct_match27.tag == 48) {
     }
-    else if (__ct_match26.tag == 49) {
+    else if (__ct_match27.tag == 49) {
     }
-    else if (__ct_match26.tag == 50) {
+    else if (__ct_match27.tag == 50) {
     }
-    else if (__ct_match26.tag == 51) {
+    else if (__ct_match27.tag == 51) {
     }
-    else if (__ct_match26.tag == 52) {
+    else if (__ct_match27.tag == 52) {
     }
-    else if (__ct_match26.tag == 53) {
+    else if (__ct_match27.tag == 53) {
     }
-    else if (__ct_match26.tag == 54) {
+    else if (__ct_match27.tag == 54) {
     }
-    else if (__ct_match26.tag == 55) {
+    else if (__ct_match27.tag == 55) {
     }
-    else if (__ct_match26.tag == 56) {
+    else if (__ct_match27.tag == 56) {
     }
-    else if (__ct_match26.tag == 57) {
+    else if (__ct_match27.tag == 57) {
     }
-    else if (__ct_match26.tag == 58) {
+    else if (__ct_match27.tag == 58) {
     }
-    else if (__ct_match26.tag == 59) {
+    else if (__ct_match27.tag == 59) {
     }
-    else if (__ct_match26.tag == 60) {
+    else if (__ct_match27.tag == 60) {
     }
-    else if (__ct_match26.tag == 61) {
+    else if (__ct_match27.tag == 61) {
     }
-    else if (__ct_match26.tag == 62) {
+    else if (__ct_match27.tag == 62) {
     }
-    else if (__ct_match26.tag == 63) {
+    else if (__ct_match27.tag == 63) {
     }
-    else if (__ct_match26.tag == 64) {
+    else if (__ct_match27.tag == 64) {
     }
-    else if (__ct_match26.tag == 65) {
+    else if (__ct_match27.tag == 65) {
     }
-    else if (__ct_match26.tag == 66) {
+    else if (__ct_match27.tag == 66) {
     }
-    else if (__ct_match26.tag == 67) {
+    else if (__ct_match27.tag == 67) {
     }
-    else if (__ct_match26.tag == 68) {
+    else if (__ct_match27.tag == 68) {
     }
-    else if (__ct_match26.tag == 69) {
+    else if (__ct_match27.tag == 69) {
     }
-    else if (__ct_match26.tag == 70) {
+    else if (__ct_match27.tag == 70) {
     }
-    else if (__ct_match26.tag == 71) {
+    else if (__ct_match27.tag == 71) {
     }
-    else if (__ct_match26.tag == 72) {
+    else if (__ct_match27.tag == 72) {
     }
-    else if (__ct_match26.tag == 73) {
+    else if (__ct_match27.tag == 73) {
     }
-    else if (__ct_match26.tag == 74) {
+    else if (__ct_match27.tag == 74) {
     }
-    else if (__ct_match26.tag == 75) {
+    else if (__ct_match27.tag == 75) {
     }
-    else if (__ct_match26.tag == 76) {
+    else if (__ct_match27.tag == 76) {
     }
-    else if (__ct_match26.tag == 77) {
+    else if (__ct_match27.tag == 77) {
     }
-    else if (__ct_match26.tag == 78) {
+    else if (__ct_match27.tag == 78) {
     }
-    else if (__ct_match26.tag == 79) {
+    else if (__ct_match27.tag == 79) {
     }
-    else if (__ct_match26.tag == 80) {
+    else if (__ct_match27.tag == 80) {
     }
-    else if (__ct_match26.tag == 81) {
+    else if (__ct_match27.tag == 81) {
     }
-    else if (__ct_match26.tag == 82) {
+    else if (__ct_match27.tag == 82) {
     }
     else {
     }
@@ -995,176 +998,176 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
                 return n;
             }
             if (((!ip) && addr)) {
-                struct runtime_arena_NodeKind __ct_match27 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-                if (__ct_match27.tag == 10) {
+                struct runtime_arena_NodeKind __ct_match28 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+                if (__ct_match28.tag == 10) {
                     int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
                     if (((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_array)) {
                         return n;
                     }
                 }
-                else if (__ct_match27.tag == 0) {
+                else if (__ct_match28.tag == 0) {
                 }
-                else if (__ct_match27.tag == 1) {
+                else if (__ct_match28.tag == 1) {
                 }
-                else if (__ct_match27.tag == 2) {
+                else if (__ct_match28.tag == 2) {
                 }
-                else if (__ct_match27.tag == 3) {
+                else if (__ct_match28.tag == 3) {
                 }
-                else if (__ct_match27.tag == 4) {
+                else if (__ct_match28.tag == 4) {
                 }
-                else if (__ct_match27.tag == 5) {
+                else if (__ct_match28.tag == 5) {
                 }
-                else if (__ct_match27.tag == 6) {
+                else if (__ct_match28.tag == 6) {
                 }
-                else if (__ct_match27.tag == 7) {
+                else if (__ct_match28.tag == 7) {
                 }
-                else if (__ct_match27.tag == 8) {
+                else if (__ct_match28.tag == 8) {
                 }
-                else if (__ct_match27.tag == 9) {
+                else if (__ct_match28.tag == 9) {
                 }
-                else if (__ct_match27.tag == 11) {
+                else if (__ct_match28.tag == 11) {
                 }
-                else if (__ct_match27.tag == 12) {
+                else if (__ct_match28.tag == 12) {
                 }
-                else if (__ct_match27.tag == 13) {
+                else if (__ct_match28.tag == 13) {
                 }
-                else if (__ct_match27.tag == 14) {
+                else if (__ct_match28.tag == 14) {
                 }
-                else if (__ct_match27.tag == 15) {
+                else if (__ct_match28.tag == 15) {
                 }
-                else if (__ct_match27.tag == 16) {
+                else if (__ct_match28.tag == 16) {
                 }
-                else if (__ct_match27.tag == 17) {
+                else if (__ct_match28.tag == 17) {
                 }
-                else if (__ct_match27.tag == 18) {
+                else if (__ct_match28.tag == 18) {
                 }
-                else if (__ct_match27.tag == 19) {
+                else if (__ct_match28.tag == 19) {
                 }
-                else if (__ct_match27.tag == 20) {
+                else if (__ct_match28.tag == 20) {
                 }
-                else if (__ct_match27.tag == 21) {
+                else if (__ct_match28.tag == 21) {
                 }
-                else if (__ct_match27.tag == 22) {
+                else if (__ct_match28.tag == 22) {
                 }
-                else if (__ct_match27.tag == 23) {
+                else if (__ct_match28.tag == 23) {
                 }
-                else if (__ct_match27.tag == 24) {
+                else if (__ct_match28.tag == 24) {
                 }
-                else if (__ct_match27.tag == 25) {
+                else if (__ct_match28.tag == 25) {
                 }
-                else if (__ct_match27.tag == 26) {
+                else if (__ct_match28.tag == 26) {
                 }
-                else if (__ct_match27.tag == 27) {
+                else if (__ct_match28.tag == 27) {
                 }
-                else if (__ct_match27.tag == 28) {
+                else if (__ct_match28.tag == 28) {
                 }
-                else if (__ct_match27.tag == 29) {
+                else if (__ct_match28.tag == 29) {
                 }
-                else if (__ct_match27.tag == 30) {
+                else if (__ct_match28.tag == 30) {
                 }
-                else if (__ct_match27.tag == 31) {
+                else if (__ct_match28.tag == 31) {
                 }
-                else if (__ct_match27.tag == 32) {
+                else if (__ct_match28.tag == 32) {
                 }
-                else if (__ct_match27.tag == 33) {
+                else if (__ct_match28.tag == 33) {
                 }
-                else if (__ct_match27.tag == 34) {
+                else if (__ct_match28.tag == 34) {
                 }
-                else if (__ct_match27.tag == 35) {
+                else if (__ct_match28.tag == 35) {
                 }
-                else if (__ct_match27.tag == 36) {
+                else if (__ct_match28.tag == 36) {
                 }
-                else if (__ct_match27.tag == 37) {
+                else if (__ct_match28.tag == 37) {
                 }
-                else if (__ct_match27.tag == 38) {
+                else if (__ct_match28.tag == 38) {
                 }
-                else if (__ct_match27.tag == 39) {
+                else if (__ct_match28.tag == 39) {
                 }
-                else if (__ct_match27.tag == 40) {
+                else if (__ct_match28.tag == 40) {
                 }
-                else if (__ct_match27.tag == 41) {
+                else if (__ct_match28.tag == 41) {
                 }
-                else if (__ct_match27.tag == 42) {
+                else if (__ct_match28.tag == 42) {
                 }
-                else if (__ct_match27.tag == 43) {
+                else if (__ct_match28.tag == 43) {
                 }
-                else if (__ct_match27.tag == 44) {
+                else if (__ct_match28.tag == 44) {
                 }
-                else if (__ct_match27.tag == 45) {
+                else if (__ct_match28.tag == 45) {
                 }
-                else if (__ct_match27.tag == 46) {
+                else if (__ct_match28.tag == 46) {
                 }
-                else if (__ct_match27.tag == 47) {
+                else if (__ct_match28.tag == 47) {
                 }
-                else if (__ct_match27.tag == 48) {
+                else if (__ct_match28.tag == 48) {
                 }
-                else if (__ct_match27.tag == 49) {
+                else if (__ct_match28.tag == 49) {
                 }
-                else if (__ct_match27.tag == 50) {
+                else if (__ct_match28.tag == 50) {
                 }
-                else if (__ct_match27.tag == 51) {
+                else if (__ct_match28.tag == 51) {
                 }
-                else if (__ct_match27.tag == 52) {
+                else if (__ct_match28.tag == 52) {
                 }
-                else if (__ct_match27.tag == 53) {
+                else if (__ct_match28.tag == 53) {
                 }
-                else if (__ct_match27.tag == 54) {
+                else if (__ct_match28.tag == 54) {
                 }
-                else if (__ct_match27.tag == 55) {
+                else if (__ct_match28.tag == 55) {
                 }
-                else if (__ct_match27.tag == 56) {
+                else if (__ct_match28.tag == 56) {
                 }
-                else if (__ct_match27.tag == 57) {
+                else if (__ct_match28.tag == 57) {
                 }
-                else if (__ct_match27.tag == 58) {
+                else if (__ct_match28.tag == 58) {
                 }
-                else if (__ct_match27.tag == 59) {
+                else if (__ct_match28.tag == 59) {
                 }
-                else if (__ct_match27.tag == 60) {
+                else if (__ct_match28.tag == 60) {
                 }
-                else if (__ct_match27.tag == 61) {
+                else if (__ct_match28.tag == 61) {
                 }
-                else if (__ct_match27.tag == 62) {
+                else if (__ct_match28.tag == 62) {
                 }
-                else if (__ct_match27.tag == 63) {
+                else if (__ct_match28.tag == 63) {
                 }
-                else if (__ct_match27.tag == 64) {
+                else if (__ct_match28.tag == 64) {
                 }
-                else if (__ct_match27.tag == 65) {
+                else if (__ct_match28.tag == 65) {
                 }
-                else if (__ct_match27.tag == 66) {
+                else if (__ct_match28.tag == 66) {
                 }
-                else if (__ct_match27.tag == 67) {
+                else if (__ct_match28.tag == 67) {
                 }
-                else if (__ct_match27.tag == 68) {
+                else if (__ct_match28.tag == 68) {
                 }
-                else if (__ct_match27.tag == 69) {
+                else if (__ct_match28.tag == 69) {
                 }
-                else if (__ct_match27.tag == 70) {
+                else if (__ct_match28.tag == 70) {
                 }
-                else if (__ct_match27.tag == 71) {
+                else if (__ct_match28.tag == 71) {
                 }
-                else if (__ct_match27.tag == 72) {
+                else if (__ct_match28.tag == 72) {
                 }
-                else if (__ct_match27.tag == 73) {
+                else if (__ct_match28.tag == 73) {
                 }
-                else if (__ct_match27.tag == 74) {
+                else if (__ct_match28.tag == 74) {
                 }
-                else if (__ct_match27.tag == 75) {
+                else if (__ct_match28.tag == 75) {
                 }
-                else if (__ct_match27.tag == 76) {
+                else if (__ct_match28.tag == 76) {
                 }
-                else if (__ct_match27.tag == 77) {
+                else if (__ct_match28.tag == 77) {
                 }
-                else if (__ct_match27.tag == 78) {
+                else if (__ct_match28.tag == 78) {
                 }
-                else if (__ct_match27.tag == 79) {
+                else if (__ct_match28.tag == 79) {
                 }
-                else if (__ct_match27.tag == 80) {
+                else if (__ct_match28.tag == 80) {
                 }
-                else if (__ct_match27.tag == 81) {
+                else if (__ct_match28.tag == 81) {
                 }
-                else if (__ct_match27.tag == 82) {
+                else if (__ct_match28.tag == 82) {
                 }
                 else {
                 }
@@ -1211,249 +1214,249 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
         return frontend_type_tc_fail(self, "the struct does not use this trait");
     }
     if ((!is_ptr)) {
-        struct runtime_arena_NodeKind __ct_match28 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
-        if (__ct_match28.tag == 10) {
+        struct runtime_arena_NodeKind __ct_match29 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
+        if (__ct_match29.tag == 10) {
         }
-        else if (__ct_match28.tag == 24) {
+        else if (__ct_match29.tag == 24) {
         }
-        else if (__ct_match28.tag == 25) {
+        else if (__ct_match29.tag == 25) {
         }
-        else if (__ct_match28.tag == 26) {
+        else if (__ct_match29.tag == 26) {
         }
-        else if (__ct_match28.tag == 28) {
+        else if (__ct_match29.tag == 28) {
         }
-        else if (__ct_match28.tag == 0) {
+        else if (__ct_match29.tag == 0) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 1) {
+        else if (__ct_match29.tag == 1) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 2) {
+        else if (__ct_match29.tag == 2) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 3) {
+        else if (__ct_match29.tag == 3) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 4) {
+        else if (__ct_match29.tag == 4) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 5) {
+        else if (__ct_match29.tag == 5) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 6) {
+        else if (__ct_match29.tag == 6) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 7) {
+        else if (__ct_match29.tag == 7) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 8) {
+        else if (__ct_match29.tag == 8) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 9) {
+        else if (__ct_match29.tag == 9) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 11) {
+        else if (__ct_match29.tag == 11) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 12) {
+        else if (__ct_match29.tag == 12) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 13) {
+        else if (__ct_match29.tag == 13) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 14) {
+        else if (__ct_match29.tag == 14) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 15) {
+        else if (__ct_match29.tag == 15) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 16) {
+        else if (__ct_match29.tag == 16) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 17) {
+        else if (__ct_match29.tag == 17) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 18) {
+        else if (__ct_match29.tag == 18) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 19) {
+        else if (__ct_match29.tag == 19) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 20) {
+        else if (__ct_match29.tag == 20) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 21) {
+        else if (__ct_match29.tag == 21) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 22) {
+        else if (__ct_match29.tag == 22) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 23) {
+        else if (__ct_match29.tag == 23) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 27) {
+        else if (__ct_match29.tag == 27) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 29) {
+        else if (__ct_match29.tag == 29) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 30) {
+        else if (__ct_match29.tag == 30) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 31) {
+        else if (__ct_match29.tag == 31) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 32) {
+        else if (__ct_match29.tag == 32) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 33) {
+        else if (__ct_match29.tag == 33) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 34) {
+        else if (__ct_match29.tag == 34) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 35) {
+        else if (__ct_match29.tag == 35) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 36) {
+        else if (__ct_match29.tag == 36) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 37) {
+        else if (__ct_match29.tag == 37) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 38) {
+        else if (__ct_match29.tag == 38) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 39) {
+        else if (__ct_match29.tag == 39) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 40) {
+        else if (__ct_match29.tag == 40) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 41) {
+        else if (__ct_match29.tag == 41) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 42) {
+        else if (__ct_match29.tag == 42) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 43) {
+        else if (__ct_match29.tag == 43) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 44) {
+        else if (__ct_match29.tag == 44) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 45) {
+        else if (__ct_match29.tag == 45) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 46) {
+        else if (__ct_match29.tag == 46) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 47) {
+        else if (__ct_match29.tag == 47) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 48) {
+        else if (__ct_match29.tag == 48) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 49) {
+        else if (__ct_match29.tag == 49) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 50) {
+        else if (__ct_match29.tag == 50) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 51) {
+        else if (__ct_match29.tag == 51) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 52) {
+        else if (__ct_match29.tag == 52) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 53) {
+        else if (__ct_match29.tag == 53) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 54) {
+        else if (__ct_match29.tag == 54) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 55) {
+        else if (__ct_match29.tag == 55) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 56) {
+        else if (__ct_match29.tag == 56) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 57) {
+        else if (__ct_match29.tag == 57) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 58) {
+        else if (__ct_match29.tag == 58) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 59) {
+        else if (__ct_match29.tag == 59) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 60) {
+        else if (__ct_match29.tag == 60) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 61) {
+        else if (__ct_match29.tag == 61) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 62) {
+        else if (__ct_match29.tag == 62) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 63) {
+        else if (__ct_match29.tag == 63) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 64) {
+        else if (__ct_match29.tag == 64) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 65) {
+        else if (__ct_match29.tag == 65) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 66) {
+        else if (__ct_match29.tag == 66) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 67) {
+        else if (__ct_match29.tag == 67) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 68) {
+        else if (__ct_match29.tag == 68) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 69) {
+        else if (__ct_match29.tag == 69) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 70) {
+        else if (__ct_match29.tag == 70) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 71) {
+        else if (__ct_match29.tag == 71) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 72) {
+        else if (__ct_match29.tag == 72) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 73) {
+        else if (__ct_match29.tag == 73) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 74) {
+        else if (__ct_match29.tag == 74) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 75) {
+        else if (__ct_match29.tag == 75) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 76) {
+        else if (__ct_match29.tag == 76) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 77) {
+        else if (__ct_match29.tag == 77) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 78) {
+        else if (__ct_match29.tag == 78) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 79) {
+        else if (__ct_match29.tag == 79) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 80) {
+        else if (__ct_match29.tag == 80) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 81) {
+        else if (__ct_match29.tag == 81) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
-        else if (__ct_match28.tag == 82) {
+        else if (__ct_match29.tag == 82) {
             return frontend_type_tc_fail(self, "cannot box an rvalue struct; assign it to a variable first");
         }
         else {

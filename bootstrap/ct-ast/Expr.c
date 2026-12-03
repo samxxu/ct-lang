@@ -4868,23 +4868,23 @@ static int argtemp_fresh(struct frontend_parse_Expr * self, int n) {
         return 0;
     }
     k = self->arena->nodes[n].kind;
-    struct runtime_arena_NodeKind __ct_match32 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match32.tag == 7) {
+    struct runtime_arena_NodeKind __ct_match33 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    if (__ct_match33.tag == 7) {
         return 1;
     }
-    else if (__ct_match32.tag == 30) {
+    else if (__ct_match33.tag == 30) {
         return 1;
     }
-    else if (__ct_match32.tag == 4) {
+    else if (__ct_match33.tag == 4) {
         return (self->arena->nodes[n].text4 && (strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0));
     }
-    else if (__ct_match32.tag == 81) {
+    else if (__ct_match33.tag == 81) {
         return 1;
     }
-    else if (__ct_match32.tag == 71) {
+    else if (__ct_match33.tag == 71) {
         return 1;
     }
-    else if (__ct_match32.tag == 35) {
+    else if (__ct_match33.tag == 35) {
         return argtemp_fresh(self, self->arena->nodes[n].a);
     }
     else {
@@ -4977,11 +4977,11 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
     int np;
     int pi;
     np = 0;
-    int __ct_match33 __attribute__((unused)) = (kind);
-    int __ct_matched33 __attribute__((unused)) = 0;
-    if (!__ct_matched33 && (1 && (__ct_match33 == 0))) {
+    int __ct_match34 __attribute__((unused)) = (kind);
+    int __ct_matched34 __attribute__((unused)) = 0;
+    if (!__ct_matched34 && (1 && (__ct_match34 == 0))) {
         if ((a >= 0)) {
-            __ct_matched33 = 1;
+            __ct_matched34 = 1;
             {
                 np = self->sym->__frontend_sym_symbolops_vptr->fn_at(self->sym, a)->nparams;
                 for (k = 0; ((k < np) && (k < 16)); k++) {
@@ -4991,9 +4991,9 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
             }
         }
     }
-    if (!__ct_matched33 && (1 && (__ct_match33 == 1))) {
+    if (!__ct_matched34 && (1 && (__ct_match34 == 1))) {
         if (((a >= 0) && (b >= 0))) {
-            __ct_matched33 = 1;
+            __ct_matched34 = 1;
             {
                 np = self->sym->traits[a].m[b].nparams;
                 for (k = 0; ((k < np) && (k < 16)); k++) {
@@ -5003,8 +5003,8 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
             }
         }
     }
-    if (!__ct_matched33 && (1 && (__ct_match33 == 2))) {
-        __ct_matched33 = 1;
+    if (!__ct_matched34 && (1 && (__ct_match34 == 2))) {
+        __ct_matched34 = 1;
         {
             for (pi = a; ((pi > 0) && (np < 16)); pi = self->arena->nodes[pi].next) {
                 fts[np] = self->arena->nodes[pi].text;
@@ -5013,8 +5013,8 @@ static int bind_outconv_rewrite(struct frontend_parse_Expr * self, int call, int
             }
         }
     }
-    if (!__ct_matched33 && (1)) {
-        __ct_matched33 = 1;
+    if (!__ct_matched34 && (1)) {
+        __ct_matched34 = 1;
         {
             return args;
         }
