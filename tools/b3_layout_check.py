@@ -50,6 +50,18 @@ SCOPES = {
         "owner": {},
         "s10": None,
     },
+    "module": {
+        "dir": MODULE_DIR,
+        "units": {
+            "Module.h.ct": ("Module", ["UnitGraph"]),
+            "UnitGraph.h.ct": ("UnitGraph", []),
+        },
+        "owner": {
+            "unitgraph_reaches": "UnitGraph.h.ct",
+            "unitgraph_cache_order": "UnitGraph.h.ct",
+        },
+        "s10": None,
+    },
 }
 
 
@@ -176,6 +188,23 @@ def tbuilder_s10(texts):
 SCOPES["tbuilder"]["s10"] = tbuilder_s10
 
 
+def module_s10(texts):
+    """Module delegates graph queries to UnitGraph instead of walking units."""
+    errs = []
+    mod = blank(texts.get("Module.h.ct", ""))
+    if re.search(r"\bself->unit_reaches\s*\(", mod):
+        errs.append("Module still walks the unit table through `self->unit_reaches`")
+    if re.search(r"\bself->cache_order\s*\(", mod):
+        errs.append("Module still walks the unit table through `self->cache_order`")
+    for fn in ("unitgraph_reaches", "unitgraph_cache_order"):
+        if not re.search(r"\b%s\s*\(" % fn, mod):
+            errs.append("Module must call `%s()` for the unit graph" % fn)
+    return errs
+
+
+SCOPES["module"]["s10"] = module_s10
+
+
 def check(root):
     errs = []
     for key in sorted(SCOPES):
@@ -233,16 +262,45 @@ def selftest():
         print("b3_layout: selftest skipped until the BuildContext slice lands",
               file=sys.stderr)
         return 0
+    for scope in SCOPES.values():
+        for unit in scope["units"]:
+            if not os.path.isfile(os.path.join(real, scope["dir"], unit)):
+                print("b3_layout: selftest skipped until every declared slice unit "
+                      "lands", file=sys.stderr)
+                return 0
 
     def fresh():
         root = tempfile.mkdtemp(prefix="b3layout.")
-        src = os.path.join(real, TIR_DIR)
-        dst = os.path.join(root, TIR_DIR)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copytree(src, dst)
+        for scope in SCOPES.values():
+            src = os.path.join(real, scope["dir"])
+            dst = os.path.join(root, scope["dir"])
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copytree(src, dst)
         return root
 
     def mutate(root, kind):
+        if kind == "missing_unit":
+            os.unlink(os.path.join(root, MODULE_DIR, "UnitGraph.h.ct"))
+            return
+        if kind == "host_readd":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\npub int unitgraph_reaches(struct UnitGraph *g, int a, int b)\n"
+                         "{\n    (void)g; (void)a; (void)b;\n    return 0;\n}\n")
+            return
+        if kind == "reverse_import":
+            with open(os.path.join(root, MODULE_DIR, "UnitGraph.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\nimport frontend::module::Module;\n")
+            return
+        if kind == "module_walk":
+            with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
+                      encoding="utf-8") as fh:
+                fh.write("\nstatic int probe_unit_reaches(int a, int b)\n"
+                         "{\n    return a;\n}\n"
+                         "static int probe(void)\n"
+                         "{\n    return self->unit_reaches(0, 1);\n}\n")
+            return
         path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
         code = read(path)
         if kind == "no_context":
@@ -261,6 +319,10 @@ def selftest():
         ("no_context", "no_context", True, "a dropped context is red"),
         ("zero_arg", "zero_arg", True, "a zero-argument accessor is red"),
         ("no_init", "no_init", True, "an uninitialised context is red"),
+        ("missing_unit", "missing_unit", True, "a missing UnitGraph unit is red"),
+        ("host_readd", "host_readd", True, "a graph helper re-added to Module is red"),
+        ("reverse_import", "reverse_import", True, "a UnitGraph -> Module import is red"),
+        ("module_walk", "module_walk", True, "a self->unit_reaches call is red"),
     ]
     for label, kind, want_red, desc in cases:
         root = fresh()
@@ -278,8 +340,9 @@ def selftest():
         for f in fails:
             print("b3_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("b3_layout: selftest ok (context green; missing context, zero-argument "
-          "accessor and uninitialised context red)")
+    print("b3_layout: selftest ok (context and unit-graph splits green; missing "
+          "context, zero-argument accessor, uninitialised context, missing unit, "
+          "host re-add, reversed import and self->unit_reaches red)")
     return 0
 
 
