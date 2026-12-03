@@ -12,6 +12,7 @@
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
+#include "CcCommand.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -275,6 +276,8 @@ struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
+struct frontend_module_CcCommand;
+struct frontend_module_CcOptions;
 struct frontend_module_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
@@ -1859,6 +1862,120 @@ static int frontend_module_Module_frontend_module_ModuleOps_module_inputs_want_B
     return 0;
 }
 
+static int frontend_module_Module_frontend_module_ModuleOps_cc_options(void *self, struct frontend_module_CcOptions * o, int emit_only) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    int u;
+    int i;
+    int ncap;
+    const char * ccp;
+    ncap = (_self->nunits + 1);
+    o->incdirs = (const char * *)(calloc((size_t)(ncap), sizeof((*o->incdirs))));
+    o->srcs = (const char * *)(calloc((size_t)(ncap), sizeof((*o->srcs))));
+    o->shims = (const char * *)(calloc((size_t)(ncap), sizeof((*o->shims))));
+    o->nincdirs = 0;
+    o->nsrcs = 0;
+    o->nshims = 0;
+    if ((((!o->incdirs) || (!o->srcs)) || (!o->shims))) {
+        fprintf(stderr, "ctc: out of memory\n");
+        _self->__frontend_module_moduleops_vptr->cc_options_free(_self, o);
+        return 1;
+    }
+    if (emit_only) {
+        o->cc = "cc";
+        o->out = "a.out";
+        o->cflags = "";
+        o->ldflags = "";
+    }
+    else {
+        ccp = _self->cc;
+        if ((!ccp)) {
+            ccp = getenv("CC");
+        }
+        if (((!ccp) || (!ccp[0]))) {
+            ccp = "cc";
+        }
+        o->cc = ccp;
+        o->out = _self->exe;
+        o->cflags = _self->cflags;
+        o->ldflags = _self->ldflags;
+    }
+    o->std_flag = _self->std_flag;
+    o->outdir = _self->outdir;
+    for (u = 0; u < _self->nunits; u++) {
+        int dupd = 0;
+        int bs;
+        char * mdir;
+        if ((!_self->units[u].is_map)) {
+            continue;
+        }
+        bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
+        if (bs >= 0) {
+            if ((!_self->units[u].builtin_map_used)) {
+                continue;
+            }
+            if (_self->__frontend_module_moduleops_vptr->path_dir(_self, _self->units[u].path, (&mdir)) != 0) {
+                return 1;
+            }
+        }
+        else {
+            if (ct_unit_shadow_skip(_self, u)) {
+                continue;
+            }
+            if ((!_self->units[u].has_shim)) {
+                continue;
+            }
+            mdir = _self->units[u].shim_dir;
+        }
+        for (i = 0; i < u; i++) {
+            if (((_self->units[i].is_map && _self->units[i].has_shim) && (strcmp(_self->units[i].shim_dir, mdir) == 0))) {
+                dupd = 1;
+            }
+        }
+        if ((!dupd)) {
+            o->incdirs[o->nincdirs++] = mdir;
+        }
+    }
+    for (u = 0; u < _self->nunits; u++) {
+        int bs;
+        char * src;
+        if (_self->units[u].is_map) {
+            continue;
+        }
+        bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
+        if (((bs >= 0) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
+            continue;
+        }
+        src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
+        if ((!src)) {
+            return 1;
+        }
+        o->srcs[o->nsrcs++] = src;
+    }
+    if ((!emit_only)) {
+        for (u = 0; u < _self->nunits; u++) {
+            if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
+                continue;
+            }
+            o->shims[o->nshims++] = _self->units[u].shim_c;
+        }
+    }
+    return 0;
+}
+
+static void frontend_module_Module_frontend_module_ModuleOps_cc_options_free(void *self, struct frontend_module_CcOptions * o) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    (void)_self;
+    free(o->incdirs);
+    o->incdirs = 0;
+    o->nincdirs = 0;
+    free(o->srcs);
+    o->srcs = 0;
+    o->nsrcs = 0;
+    free(o->shims);
+    o->shims = 0;
+    o->nshims = 0;
+}
+
 static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *self, int argc, char * * argv) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     const char * * inputs;
@@ -2927,74 +3044,21 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         if (backend_emit_ct_emit_no_write()) {
             return 0;
         }
-        if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
-            return 1;
-        }
-        if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "cc") != 0) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->std_flag) != 0))) {
-            goto cmd_too_long;
-        }
-        for (u = 0; u < _self->nunits; u++) {
-            int dupd = 0;
-            int bs;
-            char * mdir;
-            if ((!_self->units[u].is_map)) {
-                continue;
+{
+            struct frontend_module_CcOptions o;
+            int rc;
+            if (_self->__frontend_module_moduleops_vptr->cc_options(_self, (&o), 1) != 0) {
+                return 1;
             }
-            bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-            if (bs >= 0) {
-                if ((!_self->units[u].builtin_map_used)) {
-                    continue;
-                }
-                if (_self->__frontend_module_moduleops_vptr->path_dir(_self, _self->units[u].path, (&mdir)) != 0) {
-                    return 1;
-                }
+            rc = frontend_module_cc_compose((&o), (&cmd), (&cmdcap));
+            _self->__frontend_module_moduleops_vptr->cc_options_free(_self, (&o));
+            if (rc == 2) {
+                tool_sh_ct_text_free((&cmd), (&cmdcap));
+                return 2;
             }
-            else {
-                if (ct_unit_shadow_skip(_self, u)) {
-                    continue;
-                }
-                if ((!_self->units[u].has_shim)) {
-                    continue;
-                }
-                mdir = _self->units[u].shim_dir;
-            }
-            for (i = 0; i < u; i++) {
-                if (((_self->units[i].is_map && _self->units[i].has_shim) && (strcmp(_self->units[i].shim_dir, mdir) == 0))) {
-                    dupd = 1;
-                }
-            }
-            if (((!dupd) && ((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), mdir) != 0)))) {
+            if (rc != 0) {
                 goto cmd_too_long;
             }
-        }
-        if (((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->outdir) != 0))) {
-            goto cmd_too_long;
-        }
-        for (u = 0; u < _self->nunits; u++) {
-            int bs;
-            char * src;
-            if (_self->units[u].is_map) {
-                continue;
-            }
-            bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-            if (((bs >= 0) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
-                continue;
-            }
-            src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
-            if (((!src) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), src) != 0))) {
-                goto cmd_too_long;
-            }
-        }
-        for (u = 0; u < _self->nunits; u++) {
-            if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
-                continue;
-            }
-            if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[u].shim_c) != 0) {
-                goto cmd_too_long;
-            }
-        }
-        if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "a.out") != 0))) {
-            goto cmd_too_long;
         }
         printf("%s\n", cmd);
         tool_sh_ct_text_free((&cmd), (&cmdcap));
@@ -3527,6 +3591,8 @@ const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_modu
     .lib_scan = frontend_module_Module_frontend_module_ModuleOps_lib_scan,
     .module_src_wants_Box = frontend_module_Module_frontend_module_ModuleOps_module_src_wants_Box,
     .module_inputs_want_Box = frontend_module_Module_frontend_module_ModuleOps_module_inputs_want_Box,
+    .cc_options = frontend_module_Module_frontend_module_ModuleOps_cc_options,
+    .cc_options_free = frontend_module_Module_frontend_module_ModuleOps_cc_options_free,
     .build_main = frontend_module_Module_frontend_module_ModuleOps_build_main,
     .emit_program = frontend_module_Module_frontend_module_ModuleOps_emit_program,
     .builtin_live_for = frontend_module_Module_frontend_module_ModuleOps_builtin_live_for,

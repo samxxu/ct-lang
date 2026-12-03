@@ -22,6 +22,7 @@
 #include "Unit.h"
 #include "UnitGraph.h"
 #include "BuiltinLayer.h"
+#include "CcCommand.h"
 #include "MapTable.h"
 #include "Parser.h"
 #include "Expr.h"
@@ -194,6 +195,8 @@ struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
+struct frontend_module_CcCommand;
+struct frontend_module_CcOptions;
 struct frontend_module_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
@@ -244,6 +247,8 @@ struct frontend_module_ModuleOps_vtbl {
     int (*module_inputs_want_Box)(void *, const char * *, int);
     int (*cache_key_of)(void *, int, char * *);
     int (*lib_scan)(void *, int);
+    int (*cc_options)(void *, struct frontend_module_CcOptions *, int);
+    void (*cc_options_free)(void *, struct frontend_module_CcOptions *);
     int (*build_main)(void *, int, char * *);
     int (*emit_program)(void *, int);
     int (*emit_unit)(void *, int);
