@@ -513,6 +513,28 @@ def s10_errors(root):
         errs.append("s10: `lw_own_prefix` is missing")
     elif "g_lw_own_types[" not in body:
         errs.append("s10: `lw_own_prefix` must read the owning-type rows")
+    # CleanupPlanner S10: the scope chain is a `Vec<int>`, not a fixed
+    # `int chain[LX_MAX_CHAIN]` that aborts at the bound.
+    cpath = os.path.join(root, CLEANUP)
+    if os.path.isfile(cpath):
+        ct = read(cpath)
+        if "LX_MAX_CHAIN" in ct:
+            errs.append("s10: CleanupPlanner must not keep the"
+                        " `LX_MAX_CHAIN` row bound")
+        body = find_function(ct, "lw_chain")
+        if body is None:
+            errs.append("s10: `lw_chain` is missing")
+        elif "Vec<int> *out" not in ct[ct.index("lw_chain"):ct.index("lw_chain") + 240]:
+            errs.append("s10: `lw_chain` must fill a `Vec<int> *out`")
+        mat = find_function(ct, "lw_materialise")
+        if mat is None:
+            errs.append("s10: `lw_materialise` is missing")
+        elif "Vec<int> *chain" not in ct[
+                ct.index("lw_materialise"):ct.index("lw_materialise") + 260]:
+            errs.append("s10: `lw_materialise` must take a `Vec<int> *chain`")
+        if "chain.release()" not in ct:
+            errs.append("s10: the chain vectors must be released by their"
+                        " owners (`chain.release()`)")
     return errs
 
 
@@ -741,14 +763,25 @@ static int lw_expr_body(struct LowerSession *w, int teid)
     for fn in CLEANUP_ALL:
         if fn == "lw_materialise":
             cstubs.append(
-                "static int lw_materialise(struct LowerSession *w, int *chain,"
-                " int nchain,\n                          int edge, int line,"
-                " int col, int all,\n                          int parent_block,"
-                " Vec<int> *out)\n{\n    (void)chain; (void)nchain;"
-                " (void)edge; (void)line;\n    (void)col; (void)all;"
-                " (void)parent_block;\n    (void)(*w->cb_expr)(w, 0);\n"
+                "static int lw_materialise(struct LowerSession *w,"
+                " Vec<int> *chain,\n                          int edge,"
+                " int line, int col, int all,\n"
+                "                          int parent_block,"
+                " Vec<int> *out)\n{\n    (void)chain; (void)edge;"
+                " (void)line;\n    (void)col; (void)all; (void)parent_block;\n"
+                "    (void)(*w->cb_expr)(w, 0);\n"
                 "    (void)(*w->cb_block_stmt)(w, 0, 0, 0);\n"
+                "    if (chain.len() > 0) chain.release();\n"
                 "    (void)out;\n    return 0;\n}\n")
+            continue
+        if fn == "lw_chain":
+            cstubs.append(
+                "static int lw_chain(struct LowerSession *w, int scope,"
+                " int stop_scope,\n                    int stop_kind,"
+                " Vec<int> *out)\n{\n    (void)w; (void)scope;"
+                " (void)stop_scope; (void)stop_kind;\n"
+                "    if (out->push(scope) == 0) return -1;\n"
+                "    return 0;\n}\n")
             continue
         kind = "pub" if fn in CLEANUP_PUB else "static"
         cstubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
@@ -917,6 +950,12 @@ def selftest():
                            "return strstr(sp, \"Vec_\") != 0;"), True)
     expect_s10("a dropped owning-type row block is red",
                mutate_file(LOWER_TYPES, "g_lw_own_types[]", "x"), True)
+    expect_s10("a re-added cleanup chain bound is red",
+               mutate_file(CLEANUP, "Vec<int> *out",
+                           "int *out, int LX_MAX_CHAIN"), True)
+    expect_s10("a non-vector materialise is red",
+               mutate_file(CLEANUP, "Vec<int> *chain",
+                           "int *chain, int nchain"), True)
 
     if fails:
         for f in fails:
@@ -925,7 +964,7 @@ def selftest():
               file=sys.stderr)
         return 1
     print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
-          " + 4 seam + 3 s10 negatives red, clean copies green)")
+          " + 4 seam + 5 s10 negatives red, clean copies green)")
     return 0
 
 
