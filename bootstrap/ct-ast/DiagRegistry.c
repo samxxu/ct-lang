@@ -68,6 +68,8 @@ struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
 struct runtime_arena_Arena;
 struct tool_diag_DiagRegistry;
+struct tool_diag_DiagCodeRow;
+struct tool_diag_DiagWarnCodeRow;
 struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
@@ -168,8 +170,78 @@ struct tool_driver_Driver;
 extern void String_Drop_drop(void *self);
 extern void U16String_Drop_drop(void *self);
 
+struct tool_diag_DiagCodeRow {
+    const char * needle;
+    const char * code;
+};
+struct tool_diag_DiagWarnCodeRow {
+    int kind;
+    const char * code;
+};
 const char * tool_diag_ct_diag_code_for_error(const char *);
 const char * tool_diag_ct_diag_warn_code(int);
+static const struct tool_diag_DiagCodeRow tool_diag_g_diag_codes[] = {
+    { "unexpected token", "E-PARSE-001" },
+    { "expected an expression", "E-PARSE-002" },
+    { "use of an undeclared variable", "E-PARSE-004" },
+    { "a defer block cannot transfer control", "E-PARSE-006" },
+    { "an errdefer block cannot transfer control", "E-PARSE-007" },
+    { "break is only allowed in a loop or switch", "E-PARSE-008" },
+    { "continue is only allowed in a loop", "E-PARSE-009" },
+    { "unreachable code after a jump", "E-PARSE-010" },
+    { "auto-drop requires the closing", "E-PARSE-011" },
+    { "a goto cannot cross a block with defer", "E-PARSE-012" },
+    { "an own object cannot be rolled back by errdefer", "E-PARSE-013" },
+    { "a closure cannot escape through 'return'", "E-PARSE-014" },
+    { "embedded NUL byte", "E-PARSE-015" },
+    { "unterminated block comment", "E-PARSE-016" },
+    { "literal contains a bare newline", "E-PARSE-017" },
+    { "trigraph", "E-PARSE-018" },
+    { "unterminated string or character literal", "E-PARSE-019" },
+    { "integer literal is too large", "E-PARSE-020" },
+    { "a range bound is out of range", "E-PARSE-023" },
+    { "C keyword or standard macro", "E-PARSE-021" },
+    { "both generate the C name", "E-PARSE-022" },
+    { "a handle cannot be initialized by a brace list", "E-TYPE-001" },
+    { "aggregate initializer with a method call is not supported yet", "E-TYPE-002" },
+    { "cannot resolve import", "E-DRIVER-001" },
+    { "cannot open the input file", "E-DRIVER-002" },
+    { "a .m.ct unit produces no output", "E-DRIVER-003" },
+    { "cannot write the output file", "E-DRIVER-004" },
+    { "a method call on a temporary", "E-LOWER-001" },
+    { "lowering invariant I1", "E-LOWER-004" },
+    { "lowering invariant I2", "E-LOWER-005" },
+    { "lowering invariant I3", "E-LOWER-006" },
+    { "lowering invariant I4", "E-LOWER-007" },
+    { "whole-struct assignment", "E-LANG-001" },
+    { "whole-struct declaration initialiser", "E-LANG-001" },
+    { "whole-struct return", "E-LANG-001" },
+    { "is stored outside the call", "E-MEM-001" },
+    { "type mismatch", "W-TYPE-002" },
+    { "arity mismatch", "W-TYPE-001" },
+    { "ambiguous method", "W-TRAIT-001" },
+    { "signature mismatch", "W-TRAIT-002" },
+    { 0, 0 }
+};
+static const struct tool_diag_DiagWarnCodeRow tool_diag_g_diag_warn_codes[] = {
+    { 0, "W-MEM-001" },
+    { 1, "W-TRAIT-002" },
+    { 2, "W-MEM-002" },
+    { 3, "W-MEM-003" },
+    { 4, "W-TYPE-001" },
+    { 5, "W-TYPE-002" },
+    { 6, "W-TRAIT-001" },
+    { 7, "W-NAME-001" },
+    { 8, "W-DRIVER-001" },
+    { 9, "W-MEM-004" },
+    { 10, "W-MEM-005" },
+    { 11, "W-MEM-006" },
+    { 12, "W-LANG-001" },
+    { 14, "W-TYPE-003" },
+    { 15, "W-NAME-002" },
+    { 16, "W-MEM-007" },
+    { -1, 0 }
+};
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -181,176 +253,20 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
 }
 
 const char * tool_diag_ct_diag_code_for_error(const char * msg) {
-    if (strstr(msg, "unexpected token")) {
-        return "E-PARSE-001";
-    }
-    if (strstr(msg, "expected an expression")) {
-        return "E-PARSE-002";
-    }
-    if (strstr(msg, "use of an undeclared variable")) {
-        return "E-PARSE-004";
-    }
-    if (strstr(msg, "a defer block cannot transfer control")) {
-        return "E-PARSE-006";
-    }
-    if (strstr(msg, "an errdefer block cannot transfer control")) {
-        return "E-PARSE-007";
-    }
-    if (strstr(msg, "break is only allowed in a loop or switch")) {
-        return "E-PARSE-008";
-    }
-    if (strstr(msg, "continue is only allowed in a loop")) {
-        return "E-PARSE-009";
-    }
-    if (strstr(msg, "unreachable code after a jump")) {
-        return "E-PARSE-010";
-    }
-    if (strstr(msg, "auto-drop requires the closing")) {
-        return "E-PARSE-011";
-    }
-    if (strstr(msg, "a goto cannot cross a block with defer")) {
-        return "E-PARSE-012";
-    }
-    if (strstr(msg, "an own object cannot be rolled back by errdefer")) {
-        return "E-PARSE-013";
-    }
-    if (strstr(msg, "a closure cannot escape through 'return'")) {
-        return "E-PARSE-014";
-    }
-    if (strstr(msg, "embedded NUL byte")) {
-        return "E-PARSE-015";
-    }
-    if (strstr(msg, "unterminated block comment")) {
-        return "E-PARSE-016";
-    }
-    if (strstr(msg, "literal contains a bare newline")) {
-        return "E-PARSE-017";
-    }
-    if (strstr(msg, "trigraph")) {
-        return "E-PARSE-018";
-    }
-    if (strstr(msg, "unterminated string or character literal")) {
-        return "E-PARSE-019";
-    }
-    if (strstr(msg, "integer literal is too large")) {
-        return "E-PARSE-020";
-    }
-    if (strstr(msg, "a range bound is out of range")) {
-        return "E-PARSE-023";
-    }
-    if (strstr(msg, "C keyword or standard macro")) {
-        return "E-PARSE-021";
-    }
-    if (strstr(msg, "both generate the C name")) {
-        return "E-PARSE-022";
-    }
-    if (strstr(msg, "a handle cannot be initialized by a brace list")) {
-        return "E-TYPE-001";
-    }
-    if (strstr(msg, "aggregate initializer with a method call is not supported yet")) {
-        return "E-TYPE-002";
-    }
-    if (strstr(msg, "cannot resolve import")) {
-        return "E-DRIVER-001";
-    }
-    if (strstr(msg, "cannot open the input file")) {
-        return "E-DRIVER-002";
-    }
-    if (strstr(msg, "a .m.ct unit produces no output")) {
-        return "E-DRIVER-003";
-    }
-    if (strstr(msg, "cannot write the output file")) {
-        return "E-DRIVER-004";
-    }
-    if (strstr(msg, "a method call on a temporary")) {
-        return "E-LOWER-001";
-    }
-    if (strstr(msg, "lowering invariant I1")) {
-        return "E-LOWER-004";
-    }
-    if (strstr(msg, "lowering invariant I2")) {
-        return "E-LOWER-005";
-    }
-    if (strstr(msg, "lowering invariant I3")) {
-        return "E-LOWER-006";
-    }
-    if (strstr(msg, "lowering invariant I4")) {
-        return "E-LOWER-007";
-    }
-    if (strstr(msg, "whole-struct assignment")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "whole-struct declaration initialiser")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "whole-struct return")) {
-        return "E-LANG-001";
-    }
-    if (strstr(msg, "is stored outside the call")) {
-        return "E-MEM-001";
-    }
-    if (strstr(msg, "type mismatch")) {
-        return "W-TYPE-002";
-    }
-    if (strstr(msg, "arity mismatch")) {
-        return "W-TYPE-001";
-    }
-    if (strstr(msg, "ambiguous method")) {
-        return "W-TRAIT-001";
-    }
-    if (strstr(msg, "signature mismatch")) {
-        return "W-TRAIT-002";
+    int i;
+    for (i = 0; tool_diag_g_diag_codes[i].needle; i++) {
+        if (strstr(msg, tool_diag_g_diag_codes[i].needle)) {
+            return tool_diag_g_diag_codes[i].code;
+        }
     }
     return "E-PARSE-999";
 }
 const char * tool_diag_ct_diag_warn_code(int kind) {
-    if (kind == 0) {
-        return "W-MEM-001";
-    }
-    if (kind == 1) {
-        return "W-TRAIT-002";
-    }
-    if (kind == 2) {
-        return "W-MEM-002";
-    }
-    if (kind == 3) {
-        return "W-MEM-003";
-    }
-    if (kind == 4) {
-        return "W-TYPE-001";
-    }
-    if (kind == 5) {
-        return "W-TYPE-002";
-    }
-    if (kind == 6) {
-        return "W-TRAIT-001";
-    }
-    if (kind == 7) {
-        return "W-NAME-001";
-    }
-    if (kind == 8) {
-        return "W-DRIVER-001";
-    }
-    if (kind == 9) {
-        return "W-MEM-004";
-    }
-    if (kind == 10) {
-        return "W-MEM-005";
-    }
-    if (kind == 11) {
-        return "W-MEM-006";
-    }
-    if (kind == 12) {
-        return "W-LANG-001";
-    }
-    if (kind == 14) {
-        return "W-TYPE-003";
-    }
-    if (kind == 15) {
-        return "W-NAME-002";
-    }
-    if (kind == 16) {
-        return "W-MEM-007";
+    int i;
+    for (i = 0; tool_diag_g_diag_warn_codes[i].code; i++) {
+        if (tool_diag_g_diag_warn_codes[i].kind == kind) {
+            return tool_diag_g_diag_warn_codes[i].code;
+        }
     }
     return "";
 }
