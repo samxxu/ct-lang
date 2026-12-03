@@ -256,11 +256,13 @@ ADT = [
 ]
 
 GROUPS = {"type": TYPE, "fn": FN, "scope": SCOPE, "adt": ADT}
-ENABLED = {"type"}
+ENABLED = {"type", "fn"}
 
 # The parse layer keeps one facade per symbol-table role; these names may be
 # called through `sup->...`, and the facade body must use the entry.
-FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type"}
+FACADE = {"add_type", "ns_decl_name", "ns_decl_text", "resolve_type",
+          "find_func", "ensure_fn_capacity", "fn_at", "fn_pann",
+          "fn_set_param"}
 
 TRAIT_RX = re.compile(r"pub trait SymbolOps \{(.*?)\n\}", re.S)
 CALL_RX = r"\b([A-Za-z_][A-Za-z0-9_]*)\s*->\s*%s\s*\("
