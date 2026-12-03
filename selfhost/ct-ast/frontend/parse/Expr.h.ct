@@ -6517,9 +6517,22 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                            with an empty result spelling (it was skipped
                            entirely before, leaving the temp unreleased). */
                         {
+                            /* F3c: `Option.set` / `Result.set_ok` / `set_err`
+                               take the payload over (the emitter clears the
+                               caller's owning row), so a by-value owning
+                               actual is a move, not a temporary the caller
+                               must release. Keep the raw formal spelling for
+                               those names: substituting the instance type
+                               would create an argument temporary and release
+                               the payload the setter now owns. */
+                            const char *subbase = ibase;
+                            if (fname && (strcmp(fname, "set") == 0
+                                          || strcmp(fname, "set_ok") == 0
+                                          || strcmp(fname, "set_err") == 0))
+                                subbase = (const char *)0;
                             int na = bind_outconv_rewrite(self, m, args, 2,
                                         self->arena->nodes[inm].a, -1,
-                                        retm ? retm : "", mline, mcol, ibase);
+                                        retm ? retm : "", mline, mcol, subbase);
                             if (na < 0) return -1;
                             args = na;
                             self->arena->nodes[m].b = (args == 0) ? -1 : args;
