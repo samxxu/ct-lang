@@ -1230,6 +1230,18 @@ static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initia
     return 0;
 }
 
+
+/* SH-126 B3 S10: the three parameter-column readers (`fn_ptype` / `fn_pdim` /
+   `fn_pann`) differ only in the field they project; this one row lookup
+   serves all three, with the same zero row a missing position answered. */
+static struct FnParam *sym_fn_param_row(struct Symbols *self, int fi, int k)
+{
+    struct Fn *r;
+    r = self->fn_at(fi);
+    if (!r || !r->pset) return (struct FnParam *)0;
+    return r->pset->rows.at(k);
+}
+
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
    -1 when `out` would not fit. A word is bounded by non-identifier characters,
@@ -1348,31 +1360,22 @@ impl SymbolOps for Symbols {
        old parallel rows answered for a missing position ("" / 0). */
     const char *fn_ptype(int fi, int k)
     {
-        struct Fn *r;
         struct FnParam *p;
-        r = self->fn_at(fi);
-        if (!r || !r->pset) return "";
-        p = r->pset->rows.at(k);
+        p = sym_fn_param_row(self, fi, k);
         return p ? p->type : "";
     }
 
     const char *fn_pdim(int fi, int k)
     {
-        struct Fn *r;
         struct FnParam *p;
-        r = self->fn_at(fi);
-        if (!r || !r->pset) return "";
-        p = r->pset->rows.at(k);
+        p = sym_fn_param_row(self, fi, k);
         return p ? p->dim : "";
     }
 
     int fn_pann(int fi, int k)
     {
-        struct Fn *r;
         struct FnParam *p;
-        r = self->fn_at(fi);
-        if (!r || !r->pset) return 0;
-        p = r->pset->rows.at(k);
+        p = sym_fn_param_row(self, fi, k);
         return p ? (int)(unsigned char)p->ann : 0;
     }
 
