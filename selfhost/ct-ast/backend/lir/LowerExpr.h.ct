@@ -481,6 +481,34 @@ static int lw_call_name(struct LowerSession *w, struct ct_texpr *t)
         return t->target_a;
     return 0;
 }
+/* SH-132 CQ-4: an explicit `release()` / `drop()` ends the handle here.
+   The AST writer clears the scope's auto-drop row at the same call; this
+   printer tracks owning locals in `w->own`, so clear the same row or the
+   closing brace / return edge prints a second release. */
+static int lw_explicit_release(struct LowerSession *w, struct ct_texpr *t)
+{
+    const char *member;
+    const char *dot;
+    int ri, oi;
+
+    if (!t || t->op != 2 || t->nkids < 1) return 0;
+    member = t->text;
+    if (!member || (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0)) {
+        if (!t->target_key) return 0;
+        dot = strrchr(t->target_key, '.');
+        if (!dot) return 0;
+        member = dot + 1;
+        if (strcmp(member, "release") != 0 && strcmp(member, "drop") != 0) return 0;
+    }
+    ri = t->kids[0];
+    if (ri <= 0 || ri > w->m->nexprs) return 0;
+    if (w->m->exprs[ri - 1].kind != TK_NAME_LOCAL) return 0;
+    oi = backend::lir::lw_sb_find(w, w->m->exprs[ri - 1].text);
+    if (oi >= 0 && backend::lir::lw_own_at(w, oi)->own)
+        backend::lir::lw_own_set_borrow(w, oi);
+    return 0;
+}
+
 pub int lw_expr(struct LowerSession *w, int teid)
 {
     int r;
@@ -713,6 +741,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             return e;
         }
         TExprKind.TK_CALL() | TExprKind.TK_INTRINSIC() => {
+            lw_explicit_release(w, t);
             /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
                argument's reference over; the AST writer clears the caller's
                owning row for it. This printer does not model that move, so the

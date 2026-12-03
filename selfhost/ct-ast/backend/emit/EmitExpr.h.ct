@@ -1819,7 +1819,11 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 || strcmp(self->arena->nodes[n].text2, "drop") == 0)
             && self->arena->nodes[n].a >= 0
             && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR)
-            sb_autodrop_clear_name(self,
+            /* CQ-4 (SH-132): clear the owning row even when it is not an
+               auto-drop row. A `match` binding owns its payload but is
+               released by `sb_release_from` at the block tail, and the
+               automatic release must not repeat the explicit one. */
+            sb_own_clear_name(self,
                 self->arena->nodes[self->arena->nodes[n].a].text2);
         /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
            argument's reference over (the payload moves); clear the caller's
