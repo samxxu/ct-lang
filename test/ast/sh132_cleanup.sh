@@ -98,5 +98,34 @@ else
     bad "CQ-4 match_adt sample did not emit"
 fi
 
+# ------------------------------------------------------------- CQ-7/8
+dup_inc=0
+dup_proto=0
+checked=0
+for spec in $corpora; do
+    slug="${spec%%|*}"
+    f="$emit/$slug.c"
+    [ -f "$f" ] || continue
+    checked=$((checked + 1))
+    inc_total=$(grep -c '^#include' "$f" || true)
+    inc_uniq=$(grep '^#include' "$f" | sort -u | wc -l | tr -d ' ')
+    dup_inc=$((dup_inc + inc_total - inc_uniq))
+    proto_total=$(grep -cE '^[A-Za-z_][^=;]*\);[[:space:]]*$' "$f" || true)
+    proto_uniq=$(grep -E '^[A-Za-z_][^=;]*\);[[:space:]]*$' "$f" | sort -u | wc -l | tr -d ' ')
+    dup_proto=$((dup_proto + proto_total - proto_uniq))
+done
+if [ "$checked" -eq 15 ] && [ "$dup_inc" -eq 0 ]; then
+    ok "CQ-8 no duplicate #include in any TU"
+else
+    bad "CQ-8 no duplicate #include in any TU" \
+        "$dup_inc duplicate(s) over $checked corpus"
+fi
+if [ "$checked" -eq 15 ] && [ "$dup_proto" -eq 0 ]; then
+    ok "CQ-7 no duplicate prototype in any TU"
+else
+    bad "CQ-7 no duplicate prototype in any TU" \
+        "$dup_proto duplicate(s) over $checked corpus"
+fi
+
 printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
