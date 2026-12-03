@@ -107,6 +107,51 @@ pub struct ct_texpr {
     int op;
 }
 
+/* S10 (SH-126 B4): the typed view of `ct_texpr.kind`, so `lw_expr_body` can
+   dispatch with the exhaustive `match` instead of a C `switch`. The variant
+   list is pinned to the `TK_*` numbers by `tools/lower_kind_check.py`; an
+   unused number carries a `TK_UNUSED<n>` variant, exactly like `NodeKind`
+   does against `N_*` (p88_emit.sh). */
+pub enum TExprKind {
+    TK_UNUSED0(),
+    TK_LITERAL(),
+    TK_NAME_LOCAL(),
+    TK_NAME_GLOBAL(),
+    TK_FIELD(),
+    TK_INDEX(),
+    TK_DEREF(),
+    TK_ADDR(),
+    TK_CAST(),
+    TK_UNARY(),
+    TK_BINARY(),
+    TK_CALL(),
+    TK_INTRINSIC(),
+    TK_STRING_LIT(),
+    TK_CLOSURE(),
+    TK_OPTIONAL_CHAIN(),
+    TK_INTO_TARGET(),
+    TK_TRY_EXPR(),
+    TK_MATCH_ARM(),
+    TK_ADT_CTOR(),
+    TK_RAW(),
+    TK_BOX(),
+    TK_NEWOBJ(),
+    TK_COMPOUND(),
+    TK_SIZEOF(),
+    TK_TERNARY(),
+    TK_ASSIGN(),
+    TK_POSTFIX(),
+    TK_PREFIX(),
+    TK_VAARG(),
+    TK_SLICE(),
+    TK_MATSEQ(),
+    TK_INTO_SELF(),
+    TK_OTHER(),
+    TK_INIT_RANGE(),
+    TK_INIT_BRACE(),
+    TK_INIT_MBRACE(),
+}
+
 pub struct ct_tstmt {
     int id;
     int kind;
@@ -126,6 +171,37 @@ pub struct ct_tstmt {
        never counts toward exhaustiveness; the S5 LIR slice keeps such a match
        on the AST body seam, so the fact travels only to make that visible. */
     int guard;
+}
+
+/* S10 (SH-126 B4): the typed view of `ct_tstmt.kind`; see `TExprKind`. */
+pub enum TStmtKind {
+    TS_UNUSED0(),
+    TS_BLOCK(),
+    TS_EXPR(),
+    TS_DECL(),
+    TS_DECLS(),
+    TS_RET(),
+    TS_IF(),
+    TS_WHILE(),
+    TS_FOR(),
+    TS_LOOP(),
+    TS_FOREACH(),
+    TS_SWITCH(),
+    TS_CASE(),
+    TS_BREAK(),
+    TS_CONT(),
+    TS_GOTO(),
+    TS_LABEL(),
+    TS_DO(),
+    TS_MATCH(),
+    TS_ARM(),
+    TS_DELETE(),
+    TS_SASSERT(),
+    TS_EMPTY(),
+    TS_INTO(),
+    TS_MATSEQ(),
+    TS_DEFER_BODY(),
+    TS_OTHER(),
 }
 
 pub struct ct_tscope {
