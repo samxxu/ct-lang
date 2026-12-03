@@ -19,6 +19,7 @@
 #include "TBuilder.h"
 #include "LModule.h"
 #include "LowerSession.h"
+#include "CleanupPlanner.h"
 #include "LowerTypes.h"
 #include "LModuleTypes.h"
 #include "Verifier.h"
@@ -180,6 +181,7 @@ struct backend_lir_LowerSession;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
+struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;

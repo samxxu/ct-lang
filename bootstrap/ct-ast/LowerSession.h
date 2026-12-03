@@ -170,6 +170,7 @@ struct backend_lir_LowerSession;
 struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
+struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
@@ -279,6 +280,9 @@ struct backend_lir_LowerSession {
     struct backend_lir_ct_own_table * own;
     struct backend_lir_ct_param_table * params;
     struct backend_lir_ct_closure_table * closure;
+    int (*cb_expr)(struct backend_lir_LowerSession *, int);
+    int (*cb_block_stmt)(struct backend_lir_LowerSession *, int, int, int);
+    int (*cb_match_arm)(struct backend_lir_LowerSession *, int, int, int, int, int, int);
 };
 struct backend_lir_LowerSession * backend_lir_lw_session_new(void);
 void backend_lir_lw_session_free(struct backend_lir_LowerSession *);
