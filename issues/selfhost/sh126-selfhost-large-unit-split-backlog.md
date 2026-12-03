@@ -1108,3 +1108,170 @@ S10 固定缓冲判据，四态 selftest）。红提交本身不含源码改动�
   `LModule` 化），不是单文件内的状态对象化，需先给 shell/decl 一个窄入口。
 - 本窗口未做 `TokenStream` + 优先级表（B4 卡片原估的 `Expr` 形态）；本轮按
   「按职责拆大函数」优先落地 `parse_primary`，优先级表的表驱动改写仍待评估。
+
+## 17 B4 Module::build_main DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `66bf5ac5`；`CTC_VERSION` 仍 1.2.4；worktree `issue/sh126b4b`。本窗口完成
+B4 的**第二片**：`Module::build_main` 1191 行按「run 上下文 + 8 个职责阶段」拆分，
+两段齐全（①搬移 J1、②S10 重复块单一实现），每段先红后绿、独立 seed/p88。
+**`Lower` 拆 5 单元、`EmitExpr` 抽 `OwnershipPlanner`、`Expr` 的
+`TokenStream` + 优先级表未开工**，按「不半搬」停在完整可编译片。全部提交在本
+worktree，未 push、未 tag、未手改 bootstrap。
+
+### 17.1 提交链（自下而上）
+
+| 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| ① build_main 拆分 | `2ddf98d8` | `fe6f77a7` | `48e7dc34` | `21e804bb` |
+| ② S10 重复块 | `821ec25c` | `45455de2` | `8e2a6663`（含 p88） | 同左 |
+
+两段的红提交都只改测试工具：①把 `build_main` 纳入 `tools/fn_size.py` 的受控
+大函数（cap 150）、给 `br_*` 阶段 helper 加 400 行上限，并在
+`tools/b4_layout_check.py` 增加 module scope（`struct BuildRun` 字段 + 8 个阶段
+方法 + 分派）；②在同一工具加 S10 判据（三个重复块必须各有一处实现，阶段体
+不得残留 `sbuf[4096]` / 内联状态解码）。红提交本身不含源码改动。
+
+### 17.2 红证（T-7 格式，均为实现前首跑）
+
+| 段 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| ① | `66bf5ac5` | `python3 tools/fn_size.py --check` | 1 | `fn_size: FAIL: build_main in frontend/module/Module.h.ct is 1191 lines (cap 150), at line 3757` |
+| ① | `66bf5ac5` | `python3 tools/b4_layout_check.py --check` | 1 | `module: build_main is 1191 lines (cap 150)`；8 个 `br_*` 各 `must have exactly one method definition, found 0`；`module: struct BuildRun is missing`（19 findings） |
+| ② | `fe6f77a7` | `python3 tools/b4_layout_check.py --check` | 1 | `S10 br_copy_shim/br_ar_objects/br_status_code` 各缺定义；`br_lib` 未调用三个 helper；`br_lib`/`br_emit` 仍内联拷贝；`br_lib`/`br_finish` 仍内联解码（11 findings） |
+
+`tools/b4_layout_check.py --selftest` 末版：干净拆分绿；缺 `BuildRun` 字段、
+缺阶段、阶段未分派、1191 行单体、缺三个 S10 helper 各自变红
+（module 负例 7 个 + primary 负例 4 个）。`fn_size --selftest` 新增
+151 红 / 149 绿 `build_main`、401 红 / 399 绿 `br_*`。红证按 T-7 待
+VERIFY/REV 签字，本节不自签。
+
+### 17.3 拆分布局（实测，`wc -l`）
+
+```text
+Module.h.ct 5,424 -> 5,498 行（+74）
+  build_main          32 行（8 个阶段的分派）
+  br_options         346  选项解析 + 输出目录 + nsroot + 命名空间冲突
+  br_prepare          78  符号表 / diag / LIR 开关复位
+  br_load_builtin     96  内置层装载 + 模板边界
+  br_load_inputs      75  load_unit + Drop 可见性 + cycle + leaks + mem2 + TIR shadow
+  br_lib             208  --lib：ABI 头 / 对象 / shim / ar
+  br_cache           100  ns 目录检查 + 诊断 flush + shim 歧义 + cache 排序
+  br_emit            153  liveness + plan + shell + 发射 + shim 拷贝 + map/model
+  br_finish           61  诊断 flush + --emit-c 建议行 / 链接并运行
+  br_copy_shim        38  --lib 与普通构建共用一份 shim 拷贝
+  br_ar_objects       16  确定性 / 回退 ar 行共用对象列表
+  br_status_code       5  子进程状态解码（三处共用）
+```
+
+`struct BuildRun` 持有 `inputs` / `ninput` / `dirty` / `cstate` / `corder` /
+`cn` / `cmd` / `cmdcap` / `root_u` / `rc` 及若干标量；原 `build_main` 的
+``(void)self``、函数级局部变量与 `cmd = 0; cmdcap = 0;` 一并移除。
+
+### 17.4 J1 / S10
+
+**段①（搬移）**。选项循环、装载、cache、发射、链接五块按原行序逐行搬入阶段
+方法，唯一的控制流改写是 `return <expr>;` → `{ r->rc = <expr>; return 1; }`
+（带花括号，保证非花括号 `if (x) return …;` 仍是一条语句），由 `build_main`
+逐字返回 `r->rc`；`goto cmd_too_long` 留在 `br_finish`。`root_u` 从
+`br_load_inputs` 的局部块移入上下文，`br_lib` 读同一字段。各阶段的
+`return 0` 表示「继续下一阶段」。
+
+- **J1 用户语料**：`test/cases + test/ast + examples + lib` 共 **1,254** 个
+  `.ct`，基线编译器（`bootstrap/ct-ast` 构建的 seed）与本片编译器逐文件比
+  退出码 / stderr / stdout / `build --emit-c` 生成的 C 树：
+  `compared 1254 differences 0`。
+- **J1 CLI 面**：25 条调用形状（`-h` / `-v` / 无输入 / 未知选项 / 默认链接 /
+  `--no-line` / `--emit-c` / `--emit-map` / `--emit-model` /
+  `--show-c-boundary` / `--show-io-headers` / `--alloc` / `--runtime-checks` /
+  `--freestanding` / `--std` / `--cflags` / `--lib` / `--lib --emit-c` /
+  `.m.ct` 输入 / 非法 `--c-boundary` / 非法 `--std` / 缺参 `--alloc` /
+  `--diagnostics=json` / `--diag-codes` / `--check-level=off`）的
+  rc / stdout / stderr / 产物字节 / `--lib` 归档与可执行输出全同：
+  `cases 25 differences 0`。
+- 自举两轮 `diff -r -x .ctcache` 无差异；`check-goldens-ast` 25/25；
+  `sh126_cc_stdout.sh` 6/6。
+
+**段②（S10）**。段①搬出来的代码里仍有三种逐字重复，S10 各收成一处：
+
+1. `--lib` 与普通构建的 shim 拷贝块完全相同，唯一差异是「内建映射
+   prologue 可以命名一个已死层单元的 shim」——收成
+   `br_copy_shim(u, keep_dead_builtin)`；
+2. `ar` 的确定性行（`rcsD`）与回退行（`ZERO_AR_DATE=1 … rcs`）逐字重复
+   对象列表——收成 `br_ar_objects(&cmd, &cap)`；
+3. 对象编译、`ar` 两处、链接共三处 `128 + (st & 0x7f)` —— 收成
+   `br_status_code(st)`（free 函数：无状态，不造空对象）。
+
+行为等价：每段都重跑 1,254 语料（`differences 0`）、25 条 CLI
+（`differences 0`）、goldens 25/25、自举两轮；seed 两轮逐字节。
+保留 C 形态的只有 `char sbuf[4096]` 分块拷贝本身（二进制头文件的流式拷贝，
+`Vec` 不提供字节缓冲；分块大小不影响输出）与选项解析的字符串分派
+（Ct `match` 不吃字符串字面量，按关键字表改写会改变 `-h`/`--version`
+等早退顺序）。
+
+### 17.5 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b4b`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 1,254 文件，`differences 0`；goldens 25/25；自举两轮逐字节 |
+| J1 CLI | 25 条形状，rc/stdout/stderr/产物/可执行输出全同，`differences 0` |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 每段 `gen-seed.sh`；末版 **89 .c + 91 .h**，`check-seed` 两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | 见 §17.6 终验 |
+| J5 p88 | 发射 C 110699 → 111062（① +363）→ 111021（② −41），每段同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` 见 §17.6；`g0`/`g1`/`g6`/`g8` 绿 |
+| J7 单元 | `BuildRun` 是 Module 单元内的 run 上下文（`pub`，进生成头供 trait 原型）；8 个阶段 + 3 个 S10 helper 各一处；`ModuleOps` 40 → 50 个方法（B4 前 40；8 个阶段 + 2 个 S10 方法；< 64）；无新增 import/环 |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 §17.7 |
+| S10 | 见 §17.4；`b4_layout_check --check` module S10 scope 绿 + 3 个负例可独立变红 |
+
+### 17.6 终验
+
+终验（代码 HEAD `8e2a6663`，即本节文档提交前的代码状态；本机 macOS arm64，
+`TMPDIR=/tmp/ct-sh126b4b`）：
+
+- `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
+  - gate 1 L0：`4 passed, 0 failed`
+  - gate 7 package manager：`165 passed, 0 failed`
+  - gate 8 `check-ast`：`1829 passed, 0 failed, 6 skipped`（含 SH-126
+    B0–B4 各段棘轮、`--ir=on` 自举逐字节）
+  - gate 9 `check-warnings`：`649 ok, 0 failed`
+  - gate 10 semantics：`OK (24 assertions)`
+  - gate 11 `check-docs`：OK（4775 links / 2359 fragments / 0 dead anchor）
+  - gate 12 `check-goldens-ast`：`25/25`
+  - gate 13 `check-seed`：`OK (89 .c + 91 .h, two rebuild rounds byte-identical, hand-edit negative red)`
+  - gate 14 security：`10 PASS, 0 EXPECTED-FAIL`
+  - codegen quality（soft）：G1-T1 0 warnings / G2 56 / G3 逐字节，全 PASS；
+    acceptance probes 20 pass / 0 regression
+- `python3 tools/fn_size.py --check` → `build_main 32/150`；11 个 `br_*` ≤346
+- `python3 tools/b4_layout_check.py --check` → primary 15 helper + module 8 阶段；
+  `--selftest` 11 个负例红 + 干净副本绿
+- `python3 tools/limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift
+- `python3 tools/sym_layout_check.py --check` → 4 组窄入口、0 直接调用点；
+  `b2_layout_check` / `b3_layout_check` 各 4 scope 绿
+- `bash selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿；
+  `python3 tools/layering_check.py --check` → 178/178 OK
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
+  `emitted_after=111021`；切片仍 76
+- `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
+- `check-dist-install` 在本机 skip（无 Linux 产物；Linux x64 专用）
+
+### 17.7 回滚点（每段独立可退）
+
+- 段①：`git revert fe6f77a7` 回 1191 行单函数（`2ddf98d8` 的工具改动可独立
+  回退）；`48e7dc34`（seed）与 `21e804bb`（p88）各自独立。
+- 段②：`git revert 45455de2` 回三份重复块（`821ec25c` 的工具改动可独立
+  回退）；`8e2a6663`（seed + p88）独立可退。
+- 两段的 seed 提交只动 `bootstrap/`，p88 提交只动
+  `docs/history/p88_metrics.md`。
+
+### 17.8 B4 仍未做（下一窗口的完整片）
+
+- **`Lower` 拆 5 单元**：按 D0 §1 先做并行数组 → `Vec<HoistSlot/OwnLocal/
+  ClosureBinding>`、`g_lower` → 显式 `LowerSession`（含两个行为修正点：
+  固定上限静默拒绝、两个会话共享单例；每点单独红绿），再抽
+  `CleanupPlanner` 与 Expr/Stmt/Types 单元。本窗口未动 `Lower` 源码。
+- **`EmitExpr` 抽 `OwnershipPlanner`**：`g_sb` 仍被 `Emitter` / `EmitShell` /
+  `EmitHeader` / `EmitDecl` / `EmitExpr` 跨单元直接读写（232 处），需先给
+  shell/decl 一个窄入口。本窗口未动。
+- **`Expr` 的 `TokenStream` + 优先级表**：卡片原估的形态；`parse_primary`
+  已按 primary 形态拆分（§16），优先级表驱动改写仍待评估。
+- **`Lower`/`EmitExpr` 的 `S10` 与 `S11` 棘轮**：尚未建立。
