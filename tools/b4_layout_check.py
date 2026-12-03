@@ -44,6 +44,14 @@ import p85_inventory as inv
 CT = os.path.join("selfhost", "ct-ast")
 EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
 MODULE = os.path.join(CT, "frontend", "module", "Module.h.ct")
+EMIT_EXPR = os.path.join(CT, "backend", "emit", "EmitExpr.h.ct")
+EMIT_SHELL = os.path.join(CT, "backend", "emit", "EmitShell.h.ct")
+EMIT_DECL = os.path.join(CT, "backend", "emit", "EmitDecl.h.ct")
+EMIT_HOST = os.path.join(CT, "backend", "emit", "Emitter.h.ct")
+EMIT_HEADER = os.path.join(CT, "backend", "emit", "EmitHeader.h.ct")
+# The ownership bookkeeping narrow entry: shell / decl / host call these, and
+# only EmitExpr names `g_sb`.
+SB_ENTRY = ["sb_begin", "sb_clear", "sb_reset"]
 
 # One stage per responsibility of `build`, in the order build_main runs them.
 BR_STAGES = [
@@ -125,6 +133,7 @@ def s10_errors(funcs_by_name):
 
 
 def check(root):
+    errs = []
     info = unit_info(root)
     if info is None:
         return ["primary: %s is missing" % EXPR] + module_errors(root)
@@ -175,6 +184,7 @@ def check(root):
                                 % (name, rel))
     errs.extend(s10_errors(fns))
     errs.extend(module_errors(root))
+    errs.extend(emit_errors(root))
     return errs
 
 
@@ -293,53 +303,43 @@ def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
         fh.write("".join(out))
 
 
-def check(root):
+def emit_errors(root):
+    """The ownership bookkeeping is named only in EmitExpr; the shell / decl /
+    host units go through the `sb_begin` / `sb_clear` / `sb_reset` entry."""
     errs = []
-    info = unit_info(root)
-    if info is None:
-        return ["primary: %s is missing" % EXPR] + module_errors(root)
-    fns = funcs(info)
-
-    prim = fns.get("parse_primary", [])
-    if len(prim) != 1:
-        errs.append("primary: parse_primary must have exactly one definition, "
-                    "found %d" % len(prim))
-    else:
-        body = prim[0]["body"]
-        lines = body.count("\n") + (0 if body.endswith("\n") else 1)
-        # p85's body excludes the signature line; the fn_size cap counts it.
-        lines += 1
-        if lines > PRIMARY_CAP:
-            errs.append("primary: parse_primary is %d lines (cap %d); split the "
-                        "form bodies out" % (lines, PRIMARY_CAP))
-        for name in HELPERS:
-            if not re.search(r"\b%s\s*\(" % name, body):
-                errs.append("primary: the dispatcher never calls `%s`" % name)
-        helper_text = "\n".join(fns[n][0]["body"] for n in ALL if n in fns)
-        for name in SUB_HELPERS:
-            if not re.search(r"\b%s\s*\(" % name, helper_text):
-                errs.append("primary: no form helper calls `%s`" % name)
-    for name in ALL:
-        defs = [f for f in fns.get(name, []) if f["kind"] == "free"]
+    epath = os.path.join(root, EMIT_EXPR)
+    if not os.path.isfile(epath):
+        return ["emit: %s is missing" % EMIT_EXPR]
+    etext = read(epath)
+    if not re.search(r"(?m)^static\s+struct\s+StrRetain\s+g_sb\s*;", etext):
+        errs.append("emit: `g_sb` must be unit-private (`static struct"
+                    " StrRetain g_sb;`); the shell/decl/host units use the"
+                    " narrow entry")
+    efuncs = funcs(inv.parse_unit(root, EMIT_EXPR))
+    for name in SB_ENTRY:
+        defs = [f for f in efuncs.get(name, []) if f["kind"] == "free"]
         if len(defs) != 1:
-            errs.append("primary: %s must have exactly one file-scope "
-                        "definition, found %d" % (name, len(defs)))
-    base = os.path.join(root, CT)
-    for dirpath, _dirnames, filenames in os.walk(base):
-        for fname in sorted(filenames):
-            if not fname.endswith(".h.ct") and not fname.endswith(".ct"):
-                continue
-            path = os.path.join(dirpath, fname)
-            rel = os.path.relpath(path, root)
-            if rel == EXPR:
-                continue
-            text = read(path)
-            for name in ALL:
-                if re.search(r"(?m)^static\s+[^\n(]*\b%s\s*\(" % name, text):
-                    errs.append("primary: %s is also defined in %s"
-                                % (name, rel))
-    errs.extend(s10_errors(fns))
-    errs.extend(module_errors(root))
+            errs.append("emit: `%s` must have exactly one file-scope"
+                        " definition in EmitExpr.h.ct, found %d"
+                        % (name, len(defs)))
+        elif "g_sb" not in defs[0]["body"]:
+            errs.append("emit: `%s` must be the narrow entry over `g_sb`"
+                        % name)
+    for rel in (EMIT_SHELL, EMIT_DECL, EMIT_HOST, EMIT_HEADER):
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            errs.append("emit: %s is missing" % rel)
+            continue
+        text = read(path)
+        if re.search(r"\bg_sb\b", text):
+            errs.append("emit: %s still names `g_sb`; call the EmitExpr"
+                        " narrow entry" % rel)
+        if rel in (EMIT_SHELL, EMIT_DECL, EMIT_HOST):
+            for name in SB_ENTRY:
+                if re.search(r"\b%s\s*\(" % name, text):
+                    break
+            else:
+                errs.append("emit: %s calls none of the narrow entry" % rel)
     return errs
 
 
@@ -396,6 +396,46 @@ def module_fixture(root, missing_field=None, missing_stage=None,
         fh.write(text)
 
 
+def emit_fixture(root, public_sb=False, sb_begin_missing=False,
+                 gsb_in_decl=False, entry_missing=False):
+    """A minimal emit tree: EmitExpr owns `g_sb`, the shell/decl/host call the
+    narrow entry and never name the state."""
+    expr = os.path.join(root, EMIT_EXPR)
+    os.makedirs(os.path.dirname(expr), exist_ok=True)
+    state = "pub" if public_sb else "static"
+    body = ""
+    if not sb_begin_missing:
+        body += ("pub int sb_begin(struct Emitter *self, const char *method,"
+                 " const char *recv)\n{\n    g_sb.method = method;\n"
+                 "    g_sb.recv = recv;\n    return 1;\n}\n\n")
+    body += ("pub void sb_clear(struct Emitter *self)\n{\n"
+             "    g_sb.method = \"\";\n}\n\n")
+    body += ("pub void sb_reset(struct Emitter *self)\n{\n"
+             "    g_sb.n = 0;\n}\n")
+    text = ("struct StrRetain {\n    const char *method;\n"
+            "    const char *recv;\n    int n;\n};\n\n"
+            "%s struct StrRetain g_sb;\n\n%s" % (state, body))
+    with open(expr, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+    def write(rel, text):
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    if entry_missing:
+        write(EMIT_DECL, "int decl_body(void) { return 0; }\n")
+    else:
+        decl = "int decl_body(void) { return sb_begin(0, \"m\", \"r\"); }\n"
+        if gsb_in_decl:
+            decl = "int decl_body(void) { g_sb.method = \"m\"; return 0; }\n"
+        write(EMIT_DECL, decl)
+    write(EMIT_SHELL, "int shell_body(void) { return sb_clear(0); }\n")
+    write(EMIT_HOST, "int host_body(void) { sb_reset(0); return 0; }\n")
+    write(EMIT_HEADER, "/* the header writer only prints; no bookkeeping */\n")
+
+
 def selftest():
     fails = []
 
@@ -403,6 +443,7 @@ def selftest():
         with tempfile.TemporaryDirectory() as root:
             fixture(root)
             module_fixture(root)
+            emit_fixture(root)
             make(root)
             errs = check(root)
             if want_errors and not errs:
@@ -448,12 +489,34 @@ def selftest():
     module_case("a missing S10 status decoder is red",
                 lambda r: module_fixture(r, s10_missing="br_status_code"), True)
 
+    def emit_case(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            fixture(root)
+            module_fixture(root)
+            emit_fixture(root)
+            make(root)
+            errs = emit_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    emit_case("a clean narrow entry is green", lambda r: None, False)
+    emit_case("a public g_sb is red",
+              lambda r: emit_fixture(r, public_sb=True), True)
+    emit_case("a missing sb_begin definition is red",
+              lambda r: emit_fixture(r, sb_begin_missing=True), True)
+    emit_case("a shell/decl that names g_sb is red",
+              lambda r: emit_fixture(r, gsb_in_decl=True), True)
+    emit_case("a shell unit that skips the entry is red",
+              lambda r: emit_fixture(r, entry_missing=True), True)
+
     if fails:
         for f in fails:
             print("b4_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("b4_layout: selftest ok (snprintf / dropped / duplicated / "
-          "BuildRun / stage / S10 red, clean split green)")
+          "BuildRun / stage / S10 / narrow-entry red, clean split green)")
     return 0
 
 
