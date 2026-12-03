@@ -1,0 +1,88 @@
+/*
+ * UnitGraph.h.ct - the module layer's unit dependency graph (SH-126 B3).
+ *
+ * `Module` owns the unit table; this unit owns the two graph queries the
+ * module layer asks of it: transitive reachability (used to decide which
+ * units a type alias or a map can see) and the dependency-first order the
+ * cache stamps (a unit's key folds its dependencies' digests, so they must
+ * be keyed first). The graph is a view over Module's rows -- it owns nothing
+ * and allocates only the reachability scratch.
+ *
+ * Keeping the walk here means a change to the traversal has one cause and one
+ * owner; `Module` passes its table in and never re-implements the walk.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdlib.h>
+#include <string.h>
+
+import frontend::module::Unit;
+
+namespace frontend::module;
+
+/* A non-owning view of the module layer's unit rows. */
+pub struct UnitGraph {
+    struct Unit *units;
+    int n;
+};
+
+pub int unitgraph_reaches(struct UnitGraph *g, int from, int to);
+pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
+                              int *n);
+
+/* Is `to` in `from`'s transitive import closure? Mirrors the reachability the
+   emitter uses for `map_visible`, so a type alias and a map see the same
+   program shape. `from == to` is the reflexive case; the scratch row is one
+   byte per unit and freed before returning. */
+pub int unitgraph_reaches(struct UnitGraph *g, int from, int to)
+{
+    char *reach;
+    int d, k, changed, seen;
+
+    if (from == to) return 1;
+    if (!g || !g->units) return 0;
+    if (to < 0 || to >= g->n) return 0;
+    if (from < 0 || from >= g->n) return 0;
+    reach = (char *)malloc((size_t)g->n);
+    if (!reach) return 0;
+    for (d = 0; d < g->n; d++) reach[d] = 0;
+    reach[from] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < g->n; d++) {
+            if (!reach[d]) continue;
+            for (k = 0; k < g->units[d].ndep; k++) {
+                int dep = g->units[d].depu[k];
+                if (dep >= 0 && dep < g->n && !reach[dep]) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    seen = reach[to] ? 1 : 0;
+    free(reach);
+    return seen;
+}
+
+/* Dependency-first order for the cache. `load_unit` assigns an importer its
+   index before recursing, so unit indices are neither a topological order nor
+   its reverse; this postorder DFS is (same shape as L2's `order[]`). The graph
+   belongs to this layer, not to the cache. */
+pub int unitgraph_cache_order(struct UnitGraph *g, int u, int *state, int *order,
+                              int *n)
+{
+    int k;
+
+    if (!g || u < 0 || u >= g->n) return -1;
+    if (state[u] != 0) return 0;
+    state[u] = 1;
+    for (k = 0; k < g->units[u].ndep; k++)
+        if (unitgraph_cache_order(g, g->units[u].depu[k], state, order, n) != 0)
+            return -1;
+    state[u] = 2;
+    order[*n] = u;
+    (*n)++;
+    return 0;
+}

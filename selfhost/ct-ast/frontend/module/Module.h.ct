@@ -32,6 +32,7 @@ import backend::verify::Verifier;
 import backend::mem::Memory;
 import frontend::lex::Lexer;
 import frontend::module::Unit;
+import frontend::module::UnitGraph;
 import frontend::module::MapTable;
 import frontend::parse::Parser;
 import frontend::parse::Expr;
@@ -170,7 +171,6 @@ pub trait ModuleOps {
     int  ensure_unit_capacity(int need);
     int  ensure_incdir_capacity(int need);
     int  ensure_unit_dep_capacity(int u, int need);
-    int  ensure_reach(int need);
     int  scan_imports(const char *from);
     int  resolve_import(const char *from, const char *rel, char **out,
                         int *is_hdr, int *is_map, int line);
@@ -195,7 +195,6 @@ pub trait ModuleOps {
     int  io_call_count(void);
     const char *io_first_name(int from);
     int  io_first_line(int from);
-    int  unit_reaches(int from, int to);
     int  register_visible_type_aliases(int u);
     int  scan_forward_type_aliases(const char *path, int owner);
     int  check_ns_dir(int u);
@@ -206,7 +205,6 @@ pub trait ModuleOps {
     /* PH-81: load the Box unit only when an input names it. */
     int  module_src_wants_Box(const char *path);
     int  module_inputs_want_Box(const char **ins, int n);
-    int  cache_order(int u, int *state, int *order, int *n);
     int  cache_key_of(int u, char **out);
     int  lib_scan(int root_u);
     int  build_main(int argc, char **argv);
@@ -246,10 +244,6 @@ pub struct Module {
     int  ninc;
     int  inccap;
     const char *nsroot;
-    /* S1a-0 C1: the reachability walk's scratch row (one byte per unit),
-       grown on demand and reused; `unit_reaches` is not re-entrant. */
-    char *reach;
-    int  reachcap;
     /* Run options. `prog` is the entry name `-v` and the usage lines print
        (D44): `ct` when installed under that name, `ctc` for the compatibility
        alias, `ct-ast` for the development binary. Driver diagnostics keep the
@@ -2375,25 +2369,6 @@ impl ModuleOps for Module {
         return 0;
     }
 
-    /* S1a-0 C1: the reachability scratch row used by `unit_reaches`. */
-    int ensure_reach(int need)
-    {
-        int cap;
-        char *grown;
-        (void)self;
-        if (need <= self->reachcap) return 0;
-        cap = self->reachcap > 0 ? self->reachcap : MAX_UNITS;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (char *)realloc(self->reach, (size_t)cap);
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->reachcap, 0, (size_t)(cap - self->reachcap));
-        self->reach = grown;
-        self->reachcap = cap;
-        return 0;
-    }
-
     /* Imports are the leading declarations of a unit, so one pass finds them
        before anything is parsed. The dependencies are not loaded yet, so this
        pass only records the paths (`scan_only` keeps `skip_import` from trying
@@ -3170,38 +3145,6 @@ impl ModuleOps for Module {
         return u;
     }
 
-    /* Is `to` in `from`'s transitive import closure? Mirrors the reachability
-       the emitter uses for `map_visible`, so a type alias and a map see the
-       same program shape. */
-    int unit_reaches(int from, int to)
-    {
-        char *reach;
-        int d, k, changed;
-        (void)self;
-
-        if (from == to) return 1;
-        if (to < 0 || to >= self->nunits) return 0;
-        if (self->ensure_reach(self->nunits) != 0) return 0;
-        reach = self->reach;
-        for (d = 0; d < self->nunits; d++) reach[d] = 0;
-        reach[from] = 1;
-        changed = 1;
-        while (changed) {
-            changed = 0;
-            for (d = 0; d < self->nunits; d++) {
-                if (!reach[d]) continue;
-                for (k = 0; k < self->units[d].ndep; k++) {
-                    int dep = self->units[d].depu[k];
-                    if (dep >= 0 && dep < self->nunits && !reach[dep]) {
-                        reach[dep] = 1;
-                        changed = 1;
-                    }
-                }
-            }
-        }
-        return reach[to];
-    }
-
     /* Register every `pub` alias of a reachable unit into this unit's visible
        table. Dependencies were parsed first, so their exported targets are
        already fully resolved. */
@@ -3214,7 +3157,10 @@ impl ModuleOps for Module {
             int owner = self->sym->gtaliases[i].owner;
             if (owner < 0 || owner == u) continue;
             if (!self->sym->gtaliases[i].is_pub) continue;
-            if (!self->unit_reaches(u, owner)) continue;
+            struct UnitGraph g;
+            g.units = self->units;
+            g.n = self->nunits;
+            if (!unitgraph_reaches(&g, u, owner)) continue;
             if (self->sym->add_visible_type_alias(self->sym->gtaliases[i].name,
                                                   self->sym->gtaliases[i].target,
                                                   self->sym->gtaliases[i].path,
@@ -3434,25 +3380,6 @@ impl ModuleOps for Module {
                 self->units[u].ns, dir);
             return self->fail(msg);
         }
-        return 0;
-    }
-
-    /* Dependency-first order for the cache. `load_unit` assigns an importer its
-       index before recursing, so unit indices are neither a topological order
-       nor its reverse; this postorder DFS is (same shape as L2's `order[]`).
-       The graph belongs to this layer, not to the cache. */
-    int cache_order(int u, int *state, int *order, int *n)
-    {
-        int k;
-        (void)self;
-        if (state[u] != 0) return 0;
-        state[u] = 1;
-        for (k = 0; k < self->units[u].ndep; k++)
-            if (self->cache_order(self->units[u].depu[k], state, order, n) != 0)
-                return -1;
-        state[u] = 2;
-        order[*n] = u;
-        (*n)++;
         return 0;
     }
 
@@ -4644,10 +4571,15 @@ impl ModuleOps for Module {
         }
         for (u = 0; u < self->nunits; u++) cstate[u] = 0;
         cn = 0;
-        for (u = 0; u < self->nunits; u++)
-            if (self->cache_order(u, cstate, corder, &cn) != 0) {
-                return frontend::parse::ct_parse_report();
-            }
+        {
+            struct UnitGraph g;
+            g.units = self->units;
+            g.n = self->nunits;
+            for (u = 0; u < self->nunits; u++)
+                if (unitgraph_cache_order(&g, u, cstate, corder, &cn) != 0) {
+                    return frontend::parse::ct_parse_report();
+                }
+        }
         for (o = 0; o < cn; o++) {
             char *outc;
             char *key;
