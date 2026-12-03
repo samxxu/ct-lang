@@ -647,3 +647,104 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
   只完成设计与调用面盘点，未改代码。
 - **B4**：`Expr` 大函数 / `Lower` 拆 5 单元 / `EmitExpr` 抽
   `OwnershipPlanner`，按批次顺序在 B3 之后。
+
+## 11 B3 Symbols 类型组 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `89cec10e`；`CTC_VERSION` 仍 1.2.4。本窗口只做 **B3 的 Symbols 四组中第一组
+`sym_type_*`**，两段齐全（①窄入口搬移 J1、②S10 行块增长器），每段先红后绿、
+独立 seed/p88。**`sym_fn_*` / `sym_scope_*` / `sym_adt_*` 与 trait 私有化收尾未开工**，
+按“不半搬”停在完整可编译片。全部提交在本 worktree（`issue/sh126sym`），未 push、
+未 tag、未手改 bootstrap、B4 未开工。
+
+设计与调用面盘点见 [sh126-b3-symbols-role-entries](../../docs/design/sh126-b3-symbols-role-entries.md)：
+`Symbols` 状态对象不拆，`SymbolOps` 实测 **87** 方法（卡片写 54 是 SH-123 前的旧数，
+本片按全量分组，不缩范围）；四组直接调用点合计 **1,449 / 41 单元**
+（type 62/15、fn 200/21、scope 500/25、adt 687/33），另有 `ParseSupport` 的 26 个
+facade 在单元内转发。`TypeAliasOps` 的 10 个方法不在本批范围。
+
+### 11.1 提交链（自下而上）
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| 设计 | — | `ab18ae69`（docs） | — | — |
+| type ① 窄入口 | `4ac64495` | `2446869f` | `ed25baca` | `5b41ef47` |
+| 设计（S10 改选） | — | `edc0edba`（docs） | — | — |
+| type ② S10 | `4ec89122` | `a75a8f4a` | `232583cc` | `7c3c0e43` |
+
+### 11.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| type ① | `89cec10e` | `python3 tools/sym_layout_check.py --check` | 1 | 19 个入口各缺 1 条 `pub` 原型 + 1 条定义（38 条）；`FAIL: ...: type still calls `sym->find_type(`; use `sym_type_find(...)` 等 62 条直接调用点；`sym_layout: FAIL (100 finding(s))` |
+| type ② | `edc0edba` | 同上 | 1 | `S10: sym_rows_ensure must have exactly one definition, found 0`；`S10: ensure_type_capacity must grow through sym_rows_ensure()`；五个 `ensure_*_capacity` 各 3 条（未走增长器 + 仍内联 `realloc(`/`memset(`）；`sym_layout: FAIL (16 finding(s))` |
+
+棘轮 selftest 在绿提交后实跑：**9 个负例全红 + 干净副本绿**——删入口定义、错路由、
+重复入口、直接调用回插、删原型、入口复制到别的单元、S10 内联 `realloc`、
+S10 共享增长器改名、S10 绕开增长器。红提交本身只含 `tools/sym_layout_check.py`
+与 `check-ast.sh` 的挂点（S10 红提交只改工具），不含源码。
+
+### 11.3 J1 / S10
+
+**type ①（窄入口搬移）**。`Symbols.h.ct` 增加 19 个 `pub` 原型 + 19 个转发定义
+（每个取 `struct Symbols *self`，体内 `return self->method(...)`；void 同形），
+62 个直接调用点改为 `frontend::sym::sym_type_*(sym, ...)`；`ParseSupport` 的
+`add_type` / `ns_decl_name` / `ns_decl_text` / `resolve_type` 四个 facade 只改
+体内转发，`sup->...` 调用点不变。19 个原方法体一个字未改，入口只做转发。
+
+- 1,254 个用户语料（`test/cases + test/ast + examples + lib`）用冻结 seed 编译器
+  与本片编译器逐文件比退出码、stderr、`-o` 生成 C：`compared 1254 identical 1254
+  differences 0`。
+- `check-goldens-ast` 25/25（`CT_C_BOUNDARY=allow`）；两轮自举 fixpoint
+  `diff -r` 无差异。
+- 函数体口径：本片不是纯搬移，新增 19 个入口体、原方法体不变；与 B3 的
+  Stmt/TBuilder/UnitGraph 同口径，用“同一输入生成 C 逐字节”作 J1，不用
+  `sh94_split_check` 的 1,883 多重集不变（会因新增入口必然变化）。
+
+**type ②（S10 行块增长器）**。五个 `ensure_*_capacity`（`types` / `bares` /
+`aliases` / `taliases` / `gtaliases`）只差行类型与初始容量；抽
+`static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial)`，
+五处只留“调用 + OOM 消息”。与 `TModule` 的 `tir_reserve` 同形：`need <= cap`
+直接返回，从初始容量倍增到 `CAP_LIMIT`，超上限或 `realloc` 失败返回 -1，新行
+`memset` 零，成功后才写回 `*rows`/`*cap`。错误消息、上限、零初始化、容量序列均不变。
+
+**保留 C 形态并写理由**：`add_alias` / `add_bare_type` 的线性去重保留（表小、顺序
+决定“先到先得”，换哈希会改判定顺序）；`tindex` 开放寻址保留（它是查询加速结构，
+不是分派链）。曾考虑把 `ns_decl_name`/`resolve_type`/`type_target_of` 的缓冲区版本
+并入池文本版本，但 `resolve_type_text` 对 ambiguous bare export 返回裸名，而
+`resolve_type` 必须失败并给 “both ... namespaces” 诊断；两者不等价，按 S10 行为
+等价口径放弃，已在设计 §6.2 写明。
+
+### 11.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126sym`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 1,254 文件，`differences 0`；goldens 25/25；自举 fixpoint 两轮逐字节 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 两段各重生成；`check-seed` 两轮逐字节 + hand-edit 负例红；末版 **89 .c + 91 .h** |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` **1,828 passed / 0 failed / 6 skipped**；`check-warnings` **649 ok / 0 failed**；L0 4/0；pkg 165/0；semantics 20/0 |
+| J5 p88 | `emitted_after` 110274 → 110350（① +76）→ 110276（② −74），每段同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿；security 10 PASS / 0 EXPECTED-FAIL |
+| J7 单元 | 19 个入口只在 `Symbols.h.ct`；无新增 import/环；`sym_layout --check` 1 组绿 + 9 负例红 |
+| J8 记录 | 本节；行数 `Symbols.h.ct` 4,276 → 4,368（+92：+19 原型/19 定义 + helper − 五份增长代码）；版本仍 1.2.4，未 push/tag |
+| S10 | 见 11.3；`--selftest` 三条 S10 负例可独立变红 |
+
+### 11.5 回滚点
+
+- type ①：`git revert 2446869f` 回 62 个直接调用点 + 删入口；`ed25baca`（seed）与
+  `5b41ef47`（p88）各自独立可退。
+- type ②：`git revert a75a8f4a` 回五份增长代码；`232583cc`（seed）与 `7c3c0e43`
+  （p88）各自独立可退。
+- 设计文档提交（`ab18ae69` / `edc0edba`）只动文档，可独立回退。
+
+### 11.6 本窗口未做（下一窗口的完整片）
+
+- **`sym_fn_*`**：11 方法 / 200 个直接调用点 / 21 单元；含 `fn_at`(126)、
+  `find_func`(29)、`fn_ptype/pdim/pann`(36)。按同两段做：①入口 + 调用点，
+  ②S10（函数行/参数列的重复读取可再收）。
+- **`sym_scope_*`**：30 方法 / 500 个调用点 / 25 单元；`var_at`(297)、`find_var`(111)
+  为主，`last_error`(42) 与 cname 注册表随组。
+- **`sym_adt_*`**：27 方法 / 687 个调用点 / 33 单元；`struct_at`(321)、
+  `struct_field_at`(146)、`find_struct`(125)、`find_trait`(66)。
+- **收尾**：四组全部落地后，把 `pub trait SymbolOps` 降为单元内 trait，删除消费者的
+  `use SymbolOps`，棘轮 `ENABLED` 改全集。
+- **B4**：未开工。

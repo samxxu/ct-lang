@@ -192,8 +192,15 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 
 | 组 | 段① | 段② | 说明 |
 | --- | --- | --- | --- |
-| `sym_type_*` | 进行中 | 未开工 | 本文 + 棘轮红提交先落，随后绿提交 |
-| `sym_fn_*` | 未开工 | 未开工 | |
-| `sym_scope_*` | 未开工 | 未开工 | |
-| `sym_adt_*` | 未开工 | 未开工 | |
+| `sym_type_*` | **完成** `2446869f` | **完成** `a75a8f4a` | 红 `4ac64495` / `4ec89122`；seed `ed25baca` / `232583cc`；p88 `5b41ef47` / `7c3c0e43` |
+| `sym_fn_*` | 未开工 | 未开工 | 11 方法 / 200 调用点 / 21 单元 |
+| `sym_scope_*` | 未开工 | 未开工 | 30 方法 / 500 调用点 / 25 单元 |
+| `sym_adt_*` | 未开工 | 未开工 | 27 方法 / 687 调用点 / 33 单元 |
 | 收尾（trait 私有化） | 未开工 | — | 四组全部落地后再做 |
+
+类型组终验（HEAD `7c3c0e43`，本机 macOS arm64，`TMPDIR=/tmp/ct-sh126sym`）：
+`check-all: OK (9 hard gates green)`；`check-ast` 1,828 passed / 0 failed / 6 skipped；
+`check-warnings` 649 ok / 0 failed；goldens 25/25；`check-seed` 89 .c + 91 .h 两轮
+逐字节；`p88_metrics` 9/0（emitted_after 110276）；`sym_layout --check` 1 组绿 +
+`--selftest` 9 负例红；`layering_check` 178/178。`Symbols.h.ct` 4,276 → 4,368 行。
+详见 [issue §11](../../issues/selfhost/sh126-selfhost-large-unit-split-backlog.md)。
