@@ -6,7 +6,7 @@
 | 定性 | 产物结构与可读性；不改语言语义与运行时行为 |
 | 严重度 | **High（P1）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-1/CQ-13/CQ-15；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批） |
 | 负责人 | DEV（driver/emit）；REV（可读性复核）；VERIFY（确定性） |
 | 依据 | `--emit-c` greeter 1,381 行，`main` 在 1,371 行（约 3% 用户代码）；单文件 `#line` 0 处；默认 build 主 TU 84 行；CQ-1 口径已由所有者拍板「两步并存」 |
@@ -135,7 +135,9 @@ REV 在 v1.2.6 复核发现：方法回溯 `/* file.ct:NN */` 的行号不是方
 `self->arena->nodes[mnode].line = mline;`。`emit_user_marker` 读取该字段，
 free function / `main` 的节点行号路径不变。
 
-红证：`15d9bb3c4 test(emit): SH-130 O1 红`（baseline `e3ac81c16`）：
+红证：`18c61b240 test(emit): SH-130 O1 红`（baseline `e3ac81c16`；原引
+`15d9bb3c4` 是合入前 `issue/v126fix` 链的 sha，tree 相同、不是 HEAD 祖先，
+按 REV §7.1 改为本分支实际提交）：
 
 ```console
 $ sh test/ast/sh130_emit_modes.sh <seed-ct>
@@ -147,7 +149,7 @@ sh130-emit-modes: FAIL (23 passed, 1 failed)   # exit 1
 `impl<T> Gen<T> { T getg() }`、free `helper` 与 `main`，断言 marker 行号集合
 精确相等且每个用户函数恰好一个 marker。
 
-绿证（`3ebb54131 fix(parse): SH-130 O1 方法回溯行号取声明行`）：
+绿证（`c22ccc0ce fix(parse): SH-130 O1 方法回溯行号取声明行`；原引 `3ebb54131` 同理）：
 
 ```console
 $ sh test/ast/sh130_emit_modes.sh <ct-ast>
@@ -160,3 +162,20 @@ check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit nega
 
 seed 由修复后编译器两阶段重生成；goldens（25/25 + emit 4/4）、
 check-ast（1835 passed, 0 failed）、warnings（710 ok）均绿。版本保持 1.2.5。
+
+
+## 7 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | **verified** |
+| 复核报告 | [2026-12-04-v126-fix-rev.md](../../docs/reviews/2026-12-04-v126-fix-rev.md)：A1（方法回溯声明行）**通过**、A2（两形态 marker 数）**通过**、A7（`sh130-emit-modes: 24 passed`）**通过**；报告 §7 的两项证据链问题已按建议处置（sha 改为本分支实际提交；O7 纯文档插入见 SH-131 收口节） |
+| 交付版本 | `v1.2.6`（`CTC_VERSION` 1.2.6） |
+| 复核边界 | 泛型方法 marker 按**发射实例**计数（`Gen<int>` / `Gen<long>` 各一条 + `main`），不是按源级用户函数计数；§3 B 的数量按“发射实例数”解释（REV §8.1）。 |
+| 未声称 | 不声称默认 `ct build` 与 `--emit-c` 的 `#line` 语义相同——前者未改，后者用 `/* file.ct:NN */` 标记；两形态运行输出与确定性由夹具与 REV 复核覆盖。 |
+
+```console
+$ sh test/ast/sh130_emit_modes.sh .temp/v126/ct-final
+sh130-emit-modes: 24 passed
+```
+

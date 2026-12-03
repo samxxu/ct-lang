@@ -6,7 +6,7 @@
 | 定性 | 类型契约与 ABI 变更；从根上消除 `cast-qual` / `discards-qualifiers` |
 | 严重度 | **High（P1：源码兼容与产物重编）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-11；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批，放在 SH-130/131/132 之后） |
 | 负责人 | LANG/ARCH（类型契约）；DEV（Str/String/emit）；VERIFY（golden/seed/ABI）；REV（迁移清单） |
 | 依据 | `pub struct Str { char *ptr; int len; }`；只读视图却暴露可写 `char *`；语料出现 `cast-qual` 与 `discards-qualifiers` |
@@ -132,8 +132,8 @@ $ grep -rn 'memcpy\|memmove\|memset' lib/core/Str.shim.h
   `const char *`（消除 3 条 `discards-qualifiers`；不是 `Str` 写后门）。
 - 文档：`docs/guide-for-c-programmers.md` §3、`docs/c-shim-contract.md` §1、
   `docs/language-spec.md` §4.70、`docs/tutorial.md`、`docs/glossary.md`、
-  `docs/std-catalog.md`、`lib/core/README.md`、`CHANGELOG.md`（v1.2.5 记录
-  源码级不兼容、需重编、布局不变）。
+  `docs/std-catalog.md`、`lib/core/README.md`、`CHANGELOG.md`（v1.2.6 记录
+  源码级不兼容、需重编、布局不变；本卡随 `v1.2.6` 交付，条目已从 v1.2.5 段移入）。
 - 生成物：`bootstrap/ct-ast`（脚本重建，非手改）、`bootstrap/MANIFEST.sha256`、
   `test/goldens/ast/sh130/{multi,single}`、`test/goldens/codegen/`、
   `test/probes/p85_corpus_sha.tsv`、`test/codegen-baseline.tsv`（删除已归零的
@@ -208,6 +208,30 @@ multi : Hello, I'm Tom, age 36 / Hello Jerry, I'm Tom   (rc=0, 0 warnings)
 single: Hello, I'm Tom, age 36 / Hello Jerry, I'm Tom   (rc=0, 0 warnings)
 ```
 
-**发布说明**：`CHANGELOG.md` v1.2.5 已记录——布局/调用约定不变，函数原型带
+**发布说明**：`CHANGELOG.md` v1.2.6 已记录——布局/调用约定不变，函数原型带
 `const`，属源码/头文件级不兼容；旧 TU、预编译库、dist 产物必须重编，旧 `.o`
 不得直接复用。
+
+
+## 7 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | **verified** |
+| 复核证据 | [2026-12-04-v126-fix-rev.md](../../docs/reviews/2026-12-04-v126-fix-rev.md) §5 的全量门禁在包含本卡的树上全绿（`check-ast 1835 passed` 含 `lang47_str_const: OK`；`check-codegen-quality: OK` 含 15 语料 T2 的 `cast-qual` / `discards-qualifiers` 为 0；`check-seed` 两轮；`check-all: OK (9 hard gates green)`）。**没有独立的 LANG-47 REV 逐条复核报告**；本卡由 REV 门禁 + 本收口节的复跑证据支撑，不冒充逐条签收。 |
+| 交付版本 | `v1.2.6`（`CTC_VERSION` 1.2.6） |
+| **源码级不兼容（必须写进发布说明）** | `struct Str` 的 `ptr` 变为 `const char *`；`sizeof(Str)` / 字段偏移 / 调用约定不变（LP64 16 字节），但函数原型带 `const`，**旧头文件编译的 TU 必须全量重编**。旧 `.o`、预编译库、`dist/` 产物与包索引中的二进制在重编前**不得声称兼容**；没有保留可写后门。 |
+| 审计结论 | 表 §6.2 的 16 行分类（A 只读 / O 所有者 / W 显式可变输出 / R 语言层拒绝）逐行有处置，`Str` 内可写后门为 0；唯一写点是视图构造期 `v.ptr = p`，入参已是 `const char *`。 |
+| 未覆盖 | 审计只覆盖 `lib/core`、`selfhost`、`examples` 与 `test` 的仓内 grep 面；未扫描仓外使用者代码；未验证 dist 产物（`make-dist` / `install.sh` 跨 OS），需发布时重出。 |
+
+```console
+$ sh test/ast/lang47_str_const.sh .temp/v126/ct-final
+ok   struct Str.ptr is const char *
+ok   struct String.ptr stays char * (owner)
+ok   ct_str_view takes const char *
+ok   Str literals carry no (char *) cast
+ok   generated C is clean under -Wcast-qual/-Wwrite-strings
+ok   layout is still 16 bytes (sizeof(Str)=16, sizeof(String)=16)
+lang47_str_const: OK
+```
+

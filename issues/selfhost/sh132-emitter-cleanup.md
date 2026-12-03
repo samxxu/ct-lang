@@ -6,7 +6,7 @@
 | 定性 | 生成 C 的冗余与风格；CQ-4 非 double free |
 | 严重度 | **Medium（P2）；P3 项随本卡收口** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-3/4/7/8/9/10/11/12；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批） |
 | 负责人 | DEV（emit/lower）；REV（逐样本审计） |
 | 依据 | `42_defer` 在 `return` 后重复 flush/close；`53_match_adt` 连写两行 `String_release`；同一原型多次声明；`<stdlib.h>` ×4；`.age = age  ,`；`_self = (struct X *)self` 65 处 |
@@ -48,15 +48,20 @@ ct-ast。逐项提交：
 
 | 项 | 红提交 | 绿提交 | 验收 |
 | --- | --- | --- | --- |
-| CQ-3 | `c520939b` | `6c35b51f` | 42_defer 的 defer 各跑一次，return 后无清理块 |
-| CQ-4 | `87380f17` | `1ac8c01e` | 53_match_adt 的 `body` 只有一次 release |
-| CQ-7/8 | `346b1a78` | `2f9de7f9` | 15 语料重复 include 0、重复原型 0 |
-| CQ-9/10 | `4c1f6147` | `3250fa26` | token 化 attribute 0、双空格 0、`$` 0 |
-| CQ-12 | `c4827173` | `aed695f8` | `__ct_*` 0、`(struct X *)self` 0 |
-| P3 | `f48d8c69` | `a09d13e0` | 恒等宏 0、`_retain(&(...))` 0、最长行 163、guard 全 `CT_` |
-| 收口 seam | 见检查输出 | `f645b55f` | break 清理边、AST/LIR 逐字节一致 |
-| 派生物 | — | `78b44216` | seed / goldens / baseline / 测试期望 |
-| ASan 容量 | `check-sanitizers` | `98111192` | raw 重写缓冲按最坏 4 倍估算 |
+| CQ-3 | `c0e33e428` | `28a796926` | 42_defer 的 defer 各跑一次，return 后无清理块 |
+| CQ-4 | `b0b7ff3af` | `d56cc3897` | 53_match_adt 的 `body` 只有一次 release |
+| CQ-7/8 | `27ced2e96` | `4666aec8c` | 15 语料重复 include 0、重复原型 0 |
+| CQ-9/10 | `d2d72ec2e` | `aa746f944` | token 化 attribute 0、双空格 0、`$` 0 |
+| CQ-12 | `4c2558aef` | `cc0275615` | `__ct_*` 0、`(struct X *)self` 0 |
+| P3 | `2794aa4c2` | `93d56d476` | 恒等宏 0、`_retain(&(...))` 0、最长行 163、guard 全 `CT_` |
+| 收口 seam | 见检查输出 | `7a726c207` | break 清理边、AST/LIR 逐字节一致 |
+| 派生物 | — | `b4bb8b238` | seed / goldens / baseline / 测试期望 |
+| ASan 容量 | `check-sanitizers` | `11e8346b0` | raw 重写缓冲按最坏 4 倍估算 |
+
+> 2026-12-04 收口：上表原引的其它 sha（`c520939b` / `6c35b51f` / … / `98111192`）
+> 是合入前 `issue/sh132` 链的提交，tree 与本分支实际提交相同但不是 HEAD 祖先；
+> 已按实际链改为上表值（与 [REV 报告](../../docs/reviews/2026-12-04-v126-fix-rev.md)
+> §7.1 对同类问题的处置一致）。
 
 新增门禁 `test/ast/sh132_cleanup.sh`（14 条，`check-codegen-quality.sh`
 不调用，作为本卡逐项验收脚本）：
@@ -112,3 +117,21 @@ sh132-cleanup: 14 passed, 0 failed
 - `lib/core` 源级 `__ct_elem_*` / `__ct_Box_*` 标记暂保留（冻结 seed 的
   自举兼容层），它们不出现在生成 C；生成物侧的 `__ct_*` 为 0。
 - 未改 `Str` 结构 / CQ-11（LANG-47 另卡），未改诊断文本与 ABI。
+
+
+## 6 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | **verified** |
+| 复核证据 | [2026-12-04-v126-fix-rev.md](../../docs/reviews/2026-12-04-v126-fix-rev.md) §5 的全量门禁（`check-all: OK (9 hard gates green)`、`check-ast 1835 passed`、`check-warnings 710 ok`、`check-seed` 两轮、`check-sanitizers: OK (709 checks)`、`check-codegen-quality: OK`）在本卡改动落地后的树上全绿；REV 报告未单列本卡逐项复核。 |
+| 本卡脚本 | `test/ast/sh132_cleanup.sh` 不在 `check-all` / `check-codegen-quality` 的调用链内，由 EDITOR 在收口树（seed 编译的 1.2.6 ct-ast）独立复跑：`sh132-cleanup: 14 passed, 0 failed`（原始输出见本节末）。这是收口复跑，不冒充独立 REV 逐项复核。 |
+| 交付版本 | `v1.2.6`（`CTC_VERSION` 1.2.6） |
+| **`const self` 边界（必须保留）** | CQ-12 的只读 `self` 加 `const` **未落地**：跨 vtable/ABI 的只读分析未做，强加会让现存 `retain`/`release`/`len` 调用丢限定符（`-Wdiscarded-qualifiers`）。本卡交付的是去 `(struct X *)self` 自转换与内部名收敛 `_ct_*`；`const self` 是否另立卡由 REQ 定，**不得声称 CQ-12 全部完成**。 |
+| 其它边界 | CQ-4 是“显式 release 后抑制自动 release”的清理，不是修 double free（`String.release` 幂等）；`lib/core` 源级 `__ct_elem_*` / `__ct_Box_*` 标记仍保留（冻结 seed 自举兼容层，不出现在生成 C）；容量表未动态化。 |
+| 容量边界 | 直接成环分析仍只覆盖 256 行 / 每 struct 64 条出边，超出由 W-MEM-007 报告“未分析”；`lw_rewrite_raw` / `lw_rewrite_struct_init` 缓冲按最坏前缀（4 倍）保守放大，不是动态容量。 |
+
+```console
+$ sh test/ast/sh132_cleanup.sh .temp/v126/ct-final
+sh132-cleanup: 14 passed, 0 failed
+```

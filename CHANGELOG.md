@@ -4,8 +4,19 @@
 
 ## v1.2.6（2026-12-04，代码生成批）
 
+本批集中处理生成 C 的质量：`--emit-c` 两形态与回溯、C99 可移植性与符号卫生、
+发射器去冗余，以及两项语言/ABI 契约（LANG-50 导出头诊断、LANG-47 `Str.ptr` const）。
+SH-129（arena 首次容量）未随本批交付，仍 `open` 等评审方基线。
+
 ### 语言 / ABI
 
+- **LANG-50（诊断先行，fail-closed）**：导出 `.h.ct` 的 `pub struct` 按值使用布局不可见的
+  泛型实例（如 `Vec<String>` / `Vec<UserStruct>` / `Map<String,UserStruct>`）时，`ct build`
+  在写头前、cc 之前给出固定 Ct 诊断并非零退出，不再生成不完整 C：
+  `exported field '...' uses generic instance '...' whose layout is not available in this header; use a pointer field (D-037)`。
+  指针字段、`Vec<int>` / `Map<int,int>` 等完整布局形态、`String` / `Option<int>` 与普通 `.ct`
+  不受影响；`ct check` 单单元路径不覆盖多单元导出头。完整布局支持留给
+  [LANG-51](issues/lang/lang-51-exported-header-generic-layout.md) / `1.3.0`。
 - **LANG-47 / CQ-11（源码级不兼容，需重编）**：`Str.ptr` 由 `char *` 改为 `const char *`，
   `String.ptr` 保持 `char *`（所有者写入/`free`）；`String -> Str` 的每个视图经
   `ct_str_view(const char *, int)` 显式收窄；只读 `Str` 参数/返回值在生成 C 中同为 `const`；
@@ -15,6 +26,44 @@
   `-Wdiscarded-qualifiers` 在 15 语料降为 0；goldens（`--emit-c` 多文件与 `=single`）、
   seed、codegen baseline 已重生成。审计与迁移表见
   [LANG-47](issues/lang/lang-47-str-const-ptr-abi.md)。
+
+### 代码生成
+
+- **SH-130（`--emit-c` 两形态）**：默认 `ct build --emit-c` 产用户 `.c`/`.h` + 一份独立
+  `ct_runtime.c`/`ct_runtime.h`（用户 TU 只 `#include "ct_runtime.h"`）；`--emit-c=single`
+  保留单文件形态，运行时段后置、用户代码在前；非法取值非零退出并列出两种取值。
+  两种形态都为每个用户函数补 `/* <稳定路径>:<声明行> */` 回溯标记（含 trait /
+  inherent / generic impl 方法，O1 修正声明行），生成物不写绝对路径，同输入两目录
+  逐字节一致。`--emit-c=bogus` 用法与 `build --help` 同步。见
+  [SH-130](issues/selfhost/sh130-single-file-emit-layout.md)。
+- **SH-131（可移植性与符号卫生）**：`.format()` / owning 实参临时在声明、`return`、
+  调用实参三条路径展开为具名临时与普通 C99 语句，不再发 GNU 语句表达式；sret 改为
+  具名 `__ct_retvalN` + 普通 `return`，删除列 0 裸块；非 `pub` 生成函数与运行时内部
+  辅助一律 `static`，导出统一 `ct_` 前缀，`nm -g` 全局 `T` 只剩 `main` + `ct_*`。
+  15 语料 `cc -std=c99 -pedantic-errors` 全过；`sh131-portability: 26 passed, 0 failed`。
+  见 [SH-131](issues/selfhost/sh131-codegen-portability-symbols.md)。
+- **SH-132（发射器清理）**：`return` 后不再发第二组 defer 清理；显式 `release()` 后抑制
+  同作用域自动 release；按 TU 去重 `#include` 与原型；聚合初始化、attribute 空格与
+  `$` 标识符归一；只读接收者去 `(struct X *)self` 自转换、内部名收敛 `_ct_*`；
+  头文件 guard 统一 `CT_`、`retain(&place)` 括号与最长行收敛。`sh132-cleanup: 14 passed`。
+  顺带按最坏前缀放大 `lw_rewrite_raw` / `lw_rewrite_struct_init` 缓冲，消除
+  sanitizer 容量偏小。见 [SH-132](issues/selfhost/sh132-emitter-cleanup.md)。
+
+### 已知边界（如实登记）
+
+- **A3 条件表达式边界（SH-131）**：`?:` 的值分支、`if` 条件等条件子树整体不提升
+  （保求值次数与语义），其中的 `.format()` 仍发 `({ ... })`；当它出现在声明初值 /
+  `return` / 调用实参时，该语句需要 GNU C，不满足 `-std=c99 -pedantic-errors`。
+  三处直接路径为 0，条件分支不是本修复引入的回归，作为文档化边界保留；`&&` / `||`
+  与 `?:` 分支里的 `format().len()` 仍先被既有临时对象规则拒绝。
+- **`const self` 边界（SH-132）**：只读接收者未加 `const`——跨 vtable/ABI 的只读分析
+  未落地，强加会让现存 `retain`/`release`/`len` 调用丢限定符。本批交付去自转换与
+  `_ct_*` 收敛，`const self` 是否另立卡由 REQ 定。
+- **容量边界**：直接成环分析仍只覆盖固定窗口（256 行 / 每 struct 64 条出边），
+  超出由 W-MEM-007 明确报告“未分析”，不静默；`lw_rewrite_*` 缓冲改按最坏 4 倍
+  估算，是保守放大而非动态容量；`MAX_*` 容量表仍未动态化。
+- **SH-129 未随本批**：arena 首次容量仍按 `MAX_NODES`（约 37 MiB），待评审方小输入
+  基线到位后另开窗口。
 
 ## v1.2.5（2026-12-03，架构批）
 

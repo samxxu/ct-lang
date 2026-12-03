@@ -9,7 +9,7 @@
 #     (owning `Box<Node>` down, raw `Node *parent` up, allow-cycle marker);
 #   - the phase card carries the §7 closeout table with E82-1…8;
 #   - the source CTC_VERSION site, README/docs/README, roadmap and the card
-#     agree on v1.2.5;
+#     agree on v1.2.6;
 #   - `--debug-leaks` is still not implemented and is not renamed as a cycle
 #     detector (D-011 J-4c).
 #
@@ -29,15 +29,15 @@ bad() { echo "FAIL p82/docs: $1" >&2; [ $# -gt 1 ] && printf '  %s\n' "$2" >&2; 
 cd "$root" || exit 1
 
 for f in selfhost/ct-ast/main.ct; do
-    if grep -q '#define CTC_VERSION "1.2.5"' "$f"; then
-        ok "$f CTC_VERSION 1.2.5"
+    if grep -q '#define CTC_VERSION "1.2.6"' "$f"; then
+        ok "$f CTC_VERSION 1.2.6"
     else
-        bad "$f CTC_VERSION is not 1.2.5"
+        bad "$f CTC_VERSION is not 1.2.6"
     fi
 done
 
-if grep -q 'v1\.2\.5' README.md && grep -q 'v1\.2\.5' docs/README.md; then
-    ok "README / docs/README carry v1.2.5"
+if grep -q 'v1\.2\.6' README.md && grep -q 'v1\.2\.6' docs/README.md; then
+    ok "README / docs/README carry v1.2.6"
 else
     bad "README version"
 fi

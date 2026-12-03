@@ -224,7 +224,7 @@ std 0.21.0 删除包内单元。本构建不解析外部 std；即使显式安�
   裸 `Str` 都是硬错；但 `Vec<Str>`、`Option<Str>` 能编译。能编译不等于安全——容器里存的是视图，
   owner 必须先于容器死亡。
 
-**C 侧 const 契约（LANG-47，v1.2.5）**：`Str` 是只读借用视图，生成 C 里
+**C 侧 const 契约（LANG-47，v1.2.6）**：`Str` 是只读借用视图，生成 C 里
 `struct Str` 的 `ptr` 是 `const char *`；`String` 是所有者，`ptr` 仍是 `char *`。
 `String -> Str` 的每个视图（`as_str()` / `get()` / `byte_slice()` / 切片）都经
 `ct_str_view(const char *, int)` 显式收窄，因此拿到的 `Str` 不能再写回原 buffer：

@@ -6,7 +6,7 @@
 | 定性 | **bug（诊断缺陷）**：导出头把泛型实例用于按值字段，布局不可见时仍生成不完整 C，`ct check` 假绿，直到 cc 才失败；诊断判据按 **D-037 的 C 规则**（按值使用要求完整布局可见） |
 | 严重度 | **High（P1：导出接口不可用，且错误暴露在 cc 阶段）** |
 | 锚点 | `2026-12-02` 所有者裁定“是 bug，需要完整修复”；外部复现 `ct v1.2.2` |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6 第一批，本批第一张卡** |
 | 负责人 | DEV（frontend/typecheck + EmitHeader 规划）；ARCH（§4.51 诊断口径）；VERIFY（负例/退出码）；REV（不误伤既有形态） |
 | 依据 | `pub struct Holder { Vec<String> v; } use Drop;` 生成头只有 `struct Vec_String;`，完整定义在 `x.c` 的 `#include "x.h"` 之后，消费方 cc 报 `field has incomplete type` |
@@ -162,10 +162,15 @@ $ echo $?
 
 | 提交 | 内容 |
 | --- | --- |
-| `08978730` | `test(ast): LANG-50 红（导出头按值泛型实例）`（父 `ce0e6a55`；夹具 + check-ast 接线） |
-| `d544e7a8` | `fix(selfhost): LANG-50 导出头按值泛型实例在 Ct 阶段硬错` |
-| `fdafc281` | `chore(seed): LANG-50 重钉 bootstrap/MANIFEST`（gen-seed 重出 95 .c + 97 .h；未手改） |
-| 本提交 | `docs(spec): LANG-50 §4.11.2/§4.51 诊断口径 + 处置与证据` |
+| `79a5f4bfe` | `test(ast): LANG-50 红（导出头按值泛型实例）`（父 `ce0e6a55`；夹具 + check-ast 接线） |
+| `f2dfd2dff` | `fix(selfhost): LANG-50 导出头按值泛型实例在 Ct 阶段硬错` |
+| `802bdad39` | `chore(seed): LANG-50 重钉 bootstrap/MANIFEST`（gen-seed 重出 95 .c + 97 .h；未手改） |
+| `966ebf4e5` | `test(ast): LANG-50 夹具沿用导出的 CC`（REV O1 指出原表漏列） |
+| `84c3c9450` | `docs(spec): LANG-50 §4.11.2/§4.51 诊断口径 + 处置与证据` |
+
+> 2026-12-04 收口：上表原引 `08978730` / `d544e7a8` / `fdafc281` 是合入前
+> `issue/lang50` 链的 sha（tree 与本分支对应提交相同），已改为本分支实际 sha；
+> 与 [REV 报告](../../docs/reviews/2026-12-03-lang50-rev.md) §7 O1 的建议一致。
 
 ### 7.7 边界与观察
 
@@ -176,3 +181,20 @@ $ echo $?
   失败（既有依赖头问题，与本卡诊断无关）；夹具用 `Vec<User> *` 与带 `String` 字段的
   `Map<String,User> *` 证明指针形态不被本卡误伤。
 - 本卡不实现完整布局；`Vec<UserStruct>` / `Map<String,UserStruct>` 仍未支持，完整支持见 LANG-51。
+
+
+## 8 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | **verified** |
+| 复核报告 | [2026-12-03-lang50-rev.md](../../docs/reviews/2026-12-03-lang50-rev.md)：**`REV: 通过`**（5 形态 × 3 断言、正例/不回归、红绿链、`check-all` 9 门、规范一致均独立复现） |
+| 交付版本 | `v1.2.6`（`CTC_VERSION` 1.2.6；本卡在 `v1.2.5` 批次内实现、`v1.2.6` 收口） |
+| 已知边界 | ① `ct check` 单单元路径不覆盖多单元导出头，只有 `ct build` 写头前硬错（REV O4）；② 用户自定义泛型模板的跨单元元素（如 `Pair<User>`）仍落到 cc（REV O2，不属本卡 §5 五种形态，归 LANG-51 收口前推广或另立）；③ `Box<T>` 在 `.h.ct` 解析期仍不接受字段形态（REV O3，既有边界）；④ 失败路径可能留 `.ctbuild/*.c`（无 `.h`），不构成可消费头（REV O5）。 |
+| 未声称 | 不声称 `Vec<UserStruct>` / `Map<String,UserStruct>` 已支持，也不声称“所有按值泛型实例已 fail-closed”（REV O2）；完整布局见 [LANG-51](lang-51-exported-header-generic-layout.md) / `1.3.0`。 |
+
+```console
+$ sh test/ast/lang50_export_layout.sh .temp/v126/ct-final
+lang50: 0 failure(s)
+```
+

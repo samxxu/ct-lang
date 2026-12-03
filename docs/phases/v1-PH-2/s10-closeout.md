@@ -449,3 +449,24 @@ C29/D1/D2 已重开，当前状态见 §13「当前缺口结论」。）
 
 Q-7 原排 `v1-PH-3`（v1.3.0）；v1.3 取消后本批为 hotfix，不占 MINOR / phase。`v1-PH-3`
 卡保留“已取消”历史，Q-7 完成状态见该卡头部与 [roadmap](../../roadmap.md)。
+
+## 16 `v1.2.6` 代码生成批记录（2026-12-04）
+
+> 本节记录 `v1.2.5` 之后的代码生成批；不改本卡的 `v1.2.0` 收口判据，也不把 hotfix
+> 记为 phase。本记录只记事实、证据与边界，不声称已跑全量 `check-all`。
+
+| 项 | 值 |
+| --- | --- |
+| 批次 | `v1.2.6` 代码生成批（LANG-50 → SH-130 → SH-131 → SH-132 → LANG-47） |
+| 版本 | `CTC_VERSION` / README / docs / installer / p39 ABI banner 均为 **1.2.6**；2026-12-04 仓库内收口，tag 由所有者执行 |
+| LANG-50 | 导出 `.h.ct` 按值使用布局不可见的泛型实例时在 Ct 阶段硬错（写头前、cc 之前）；5 个失败形态 × 3 断言绿、既有形态不回归；REV 通过（[报告](../../reviews/2026-12-03-lang50-rev.md)） |
+| SH-130 | 默认 `--emit-c` 拆独立运行时、`=single` 单文件后置；方法/函数回溯标记取声明行；两形态确定性；REV 复核 O1 通过（[报告](../../reviews/2026-12-04-v126-fix-rev.md) §2） |
+| SH-131 | GNU 语句表达式与 sret 脚手架清除、`static` + `ct_` 符号卫生；`sh131-portability: 26 passed, 0 failed`；REV 复核 O2 三路径通过，**A3 条件分支仍为 GNU 表达式边界**（[报告](../../reviews/2026-12-04-v126-fix-rev.md) §3.4） |
+| SH-132 | defer 死代码、重复 release / include / 原型、聚合与空白、内部名与去自转换、P3 收敛；`sh132-cleanup: 14 passed, 0 failed`；**`const self` 未落地**、容量表未动态化 |
+| LANG-47 | `Str.ptr` 改 `const char *`（布局/调用约定不变，**源码级不兼容、需全量重编**）；goldens / seed / codegen baseline 重生成；见 [CHANGELOG](../../../CHANGELOG.md) 与 issue 审计表 |
+| 未覆盖 | SH-129（arena 首次容量）仍 `open`，未随本批；A3 条件内 `.format()`；`const self`；直接成环分析 256 行 / 64 出边窗口；`MAX_*` 容量表 |
+| 门禁 | `check-docs`、`g0/g1/g6/g8/g9`、p39/p80/p81/p82、`check-seed` 两轮见本批收口记录；`check-all` 由父会话跑；本记录不声称已跑全量 |
+
+批次内部顺序：LANG-50 先行（fail-closed 诊断），SH-130 / SH-131 / SH-132 依次改生成 C，
+LANG-47 最后改 `Str` 契约并重生成派生 baseline。`v1.3.0`（LANG-51）仍按 D-037 等本批
+诊断落地后开工。

@@ -6,7 +6,7 @@
 | 定性 | 生成 C 的可移植性与链接边界；不改语言语义 |
 | 严重度 | **High（P1：CQ-5/CQ-6）；P2：CQ-2** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) CQ-2/CQ-5/CQ-6；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批） |
 | 负责人 | DEV（emit）；VERIFY（`-pedantic` + `nm`）；REV（符号清单） |
 | 依据 | `long v = ({ ... });` 1 处；`__ct_sret` 18 处；hello world 默认 build 导出 57 个全局 `T` |
@@ -129,7 +129,9 @@ GNU 语句表达式 `({ ... })`，`cc -std=c99 -pedantic-errors` 失败。涉及
 条件类表达式（`&&` / `||` / `?:` / 循环条件）不提升，保持原表达式形态，
 不改求值次数与语义。接收者位置的 format 提升复用同一套语句。
 
-红证：`45dd71d5e test(emit): SH-131 O2 红`（baseline `3ebb54131`）：
+红证：`05f79be00 test(emit): SH-131 O2 红`（baseline `c22ccc0ce`；原引
+`45dd71d5e` / `3ebb54131` 是合入前 `issue/v126fix` 链的 sha，tree 相同、
+不是 HEAD 祖先，按 REV §7.1 改为本分支实际提交）：
 
 ```console
 $ sh test/ast/sh131_portability.sh <seed-ct>
@@ -142,7 +144,7 @@ FAIL fmt/argtemp run --ir=on
 sh131-portability: 20 passed, 6 failed   # exit 1
 ```
 
-绿证（`76847bc0f fix(emit): SH-131 O2 format/owning 实参临时展开为 C99 语句`）：
+绿证（`ff51c9ed6 fix(emit): SH-131 O2 format/owning 实参临时展开为 C99 语句`；原引 `76847bc0f` 同理）：
 
 ```console
 $ sh test/ast/sh131_portability.sh <ct-ast>
@@ -160,3 +162,22 @@ check-seed: OK (two rebuild rounds, hand-edit negative red)
 夹具同时断言 `--ir=off` / `--ir=on` 逐字节一致；派生基线
 `test/modules/p39_lib/baseline.sha` 与 `docs/history/p88_metrics.md`
 的 `emitted_after`（124657 -> 124979）随生成 C 更新。版本保持 1.2.5。
+
+
+## 6 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 状态 | **verified** |
+| 复核报告 | [2026-12-04-v126-fix-rev.md](../../docs/reviews/2026-12-04-v126-fix-rev.md)：A3 **条件通过**（声明 / `return` / 实参三条直接路径 0 语句表达式）、A4 门禁 `-pedantic-errors` 有条件通过、A5 AST/LIR 逐字节 **通过**、A6 `26/26` **通过**；§3.4 的处置按“文档化边界”（选项 1）落定，不另开后续片 |
+| 交付版本 | `v1.2.6`（`CTC_VERSION` 1.2.6） |
+| **A3 边界（必须保留）** | `?:` 的值分支、`if` 条件等条件子树整体不提升（保求值次数与语义），其中的 `.format()` 仍发 `({ ... })`；当该条件出现在声明初值 / `return` / 调用实参时，整个语句需要 GNU C，**不满足** `-std=c99 -pedantic-errors`。这是本卡 §5 已声明的“条件类表达式不提升”边界，不是 O2 引入的回归。`&&` / `||` 与 `?:` 分支里的 `format().len()` 还会先被既有“临时对象方法调用只允许在语句/赋值开头”规则拒绝。 |
+| 证据链说明 | O2 的两提交不相邻：`05f79be00`（红）与 `ff51c9ed6`（修复）之间插入 `235ae77f5 docs(changelog): O7`（纯文档、只改 `CHANGELOG.md`，与 O2 无代码依赖）。按 §6.6 T-7，红提交不是实现提交的直接父提交；本轮不改写历史，如实登记为证据链偏离（REV §7.2）。O1 的 `18c61b240 → c22ccc0ce` 相邻。 |
+| 未覆盖 | 全局初始化器中的 `.format()` 仍为 `({ ... })`（REV §8.3，基线相同，不在 A3 三路径内）；接收者位置 format 临时不释放（REV §8.2，基线相同）。 |
+| 未声称 | 不声称“所有 `.format()` 位置均 C99 可移植”；条件位置与全局初始化器为已登记边界。 |
+
+```console
+$ sh test/ast/sh131_portability.sh .temp/v126/ct-final
+sh131-portability: 26 passed, 0 failed
+```
+
