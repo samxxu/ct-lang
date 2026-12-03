@@ -207,23 +207,28 @@ pub int tc_expr_type(struct TypeCheck *self, int n, char *out, int cap)
             }
             return tc_fail(self, "a template print is a statement and does not produce a value");
         }
-        if (k == N_ADTCTOR) return tc_expr_adtctor(self, n, out, cap);
-        if (k == N_VAR) return tc_expr_var(self, n, out, cap);
-        if (k == N_INDEX) return tc_expr_index(self, n, out, cap);
-        if (k == N_ADDR) return tc_expr_addr(self, n, out, cap);
-        if (k == N_MCALL) return tc_expr_mcall(self, n, out, cap);
-        if (k == N_CALL) return tc_expr_call(self, n, out, cap);
-        if (k == N_MEMBER || k == N_ARROW) return tc_expr_member_or_arrow(self, n, out, cap);
-        if (k == N_BOX) return tc_expr_box(self, n, out, cap);
-        if (k == N_NEWOBJ) return tc_expr_newobj(self, n, out, cap);
-        if (k == N_NUM) return tc_expr_num(self, n, out, cap);
-        if (k == N_FNUM) return tc_expr_fnum(self, n, out, cap);
-        if (k == N_STR) return tc_expr_str(self, n, out, cap);
-        if (k == N_CAST || k == N_COMPOUND || k == N_VAARG) return tc_expr_cast(self, n, out, cap);
-        if (k == N_SIZEOF || k == N_OFFSETOF) return tc_expr_sizeof(self, n, out, cap);
-        if (k == N_INTO || k == N_INTO_SELF) return tc_expr_into(self, n, out, cap);
-        if (k == N_MATCH) return tc_expr_match(self, n, out, cap);
-        return -1;
+        /* S10 (SH-126 B2): one subject (`k`), one dispatch. The old chain
+           re-spelled `k ==` sixteen times; the enum arms name the same kinds
+           the per-node helpers are named after. */
+        match ((NodeKind){ .tag = k }) {
+            NodeKind.NK_ADTCTOR() => { return tc_expr_adtctor(self, n, out, cap); }
+            NodeKind.NK_VAR() => { return tc_expr_var(self, n, out, cap); }
+            NodeKind.NK_INDEX() => { return tc_expr_index(self, n, out, cap); }
+            NodeKind.NK_ADDR() => { return tc_expr_addr(self, n, out, cap); }
+            NodeKind.NK_MCALL() => { return tc_expr_mcall(self, n, out, cap); }
+            NodeKind.NK_CALL() => { return tc_expr_call(self, n, out, cap); }
+            NodeKind.NK_MEMBER() | NodeKind.NK_ARROW() => { return tc_expr_member_or_arrow(self, n, out, cap); }
+            NodeKind.NK_BOX() => { return tc_expr_box(self, n, out, cap); }
+            NodeKind.NK_NEWOBJ() => { return tc_expr_newobj(self, n, out, cap); }
+            NodeKind.NK_NUM() => { return tc_expr_num(self, n, out, cap); }
+            NodeKind.NK_FNUM() => { return tc_expr_fnum(self, n, out, cap); }
+            NodeKind.NK_STR() => { return tc_expr_str(self, n, out, cap); }
+            NodeKind.NK_CAST() | NodeKind.NK_COMPOUND() | NodeKind.NK_VAARG() => { return tc_expr_cast(self, n, out, cap); }
+            NodeKind.NK_SIZEOF() | NodeKind.NK_OFFSETOF() => { return tc_expr_sizeof(self, n, out, cap); }
+            NodeKind.NK_INTO() | NodeKind.NK_INTO_SELF() => { return tc_expr_into(self, n, out, cap); }
+            NodeKind.NK_MATCH() => { return tc_expr_match(self, n, out, cap); }
+            _ => { return -1; }
+        }
     }
 
 
