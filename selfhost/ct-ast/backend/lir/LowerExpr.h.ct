@@ -389,7 +389,9 @@ pub const char *lw_rewrite_raw(struct LowerSession *w, const char *t)
 
     if (!t || !t[0]) return t;
     len = (int)strlen(t);
-    b = (char *)malloc((size_t)len * 2 + 1);
+    /* SH-132: each identifier may gain a 3-byte `ct_` prefix; a one-character
+       identifier repeated with separators can approach 4x, not 2x. */
+    b = (char *)malloc((size_t)len * 4 + 1);
     if (!b) return t;
     while (i < len) {
         char c = t[i];

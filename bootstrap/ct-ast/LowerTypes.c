@@ -1371,7 +1371,7 @@ const char * ct_backend_lir_lw_rewrite_struct_init(struct backend_lir_LowerSessi
     if ((!changed))     {
         return t;
     }
-    cap = (((size_t)(len) * 2) + 512);
+    cap = (((size_t)(len) * 3) + 4096);
     buf = (char *)(malloc(cap));
     if ((!buf))     {
         return 0;
@@ -1467,7 +1467,7 @@ const char * ct_backend_lir_lw_rewrite_struct_init(struct backend_lir_LowerSessi
         return pooled;
     }
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:943 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:945 */
 int ct_backend_lir_lw_spelling_glue(struct backend_lir_LowerSession * w, const char * sp, int depth) {
     struct backend_tir_ct_tstruct * s;
     int i;
@@ -1487,18 +1487,18 @@ int ct_backend_lir_lw_spelling_glue(struct backend_lir_LowerSession * w, const c
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:955 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:957 */
 int ct_backend_lir_lw_spelling_container(const char * sp) {
     return ct_lw_container_prefix(sp);
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:959 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:961 */
 int ct_backend_lir_lw_value_autodrop_local(const char * sp) {
     if (((!sp) || strchr(sp, '*')))     {
         return 0;
     }
     return (ct_backend_lir_lw_spelling_container(sp) != 0);
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:966 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:968 */
 int ct_backend_lir_lw_struct_has_vptr_array_field(struct backend_lir_LowerSession * w, const char * sp) {
     struct backend_tir_ct_tstruct * s;
     int i;
@@ -1512,7 +1512,7 @@ int ct_backend_lir_lw_struct_has_vptr_array_field(struct backend_lir_LowerSessio
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:979 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:981 */
 int ct_backend_lir_lw_struct_has_owning_field(struct backend_lir_LowerSession * w, const char * sp) {
     struct backend_tir_ct_tstruct * s;
     int i;
@@ -1526,7 +1526,7 @@ int ct_backend_lir_lw_struct_has_owning_field(struct backend_lir_LowerSession * 
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:991 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:993 */
 int ct_backend_lir_lw_raw_has_place_item(const char * t) {
     int p = 1;
     int len;
@@ -1588,7 +1588,7 @@ int ct_backend_lir_lw_raw_has_place_item(const char * t) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1032 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1034 */
 int ct_backend_lir_lw_raw_adt_place_p(const char * t) {
     const char * p = (t ? t : "");
     while ((p = strstr(p, "= (")) != 0)     {
@@ -1611,7 +1611,7 @@ int ct_backend_lir_lw_raw_adt_place_p(const char * t) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1049 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1051 */
 int ct_backend_lir_lw_spelling_is_trait(struct backend_lir_LowerSession * w, const char * sp) {
     char tag[512];
     const char * b = sp;
@@ -1644,7 +1644,7 @@ int ct_backend_lir_lw_spelling_is_trait(struct backend_lir_LowerSession * w, con
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1074 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1076 */
 int ct_backend_lir_lw_struct_has_any_owning_field(struct backend_lir_LowerSession * w, const char * sp) {
     struct backend_tir_ct_tstruct * s;
     int i;
@@ -1659,7 +1659,7 @@ int ct_backend_lir_lw_struct_has_any_owning_field(struct backend_lir_LowerSessio
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1089 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1091 */
 int ct_backend_lir_lw_spelling_view(const char * sp) {
     const char * b = sp;
     if ((!sp))     {
@@ -1670,7 +1670,7 @@ int ct_backend_lir_lw_spelling_view(const char * sp) {
     }
     return ((strcmp(b, "Str") == 0) || (strcmp(b, "U16Str") == 0));
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1096 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1098 */
 int ct_backend_lir_lw_ret_is_fresh(struct backend_lir_LowerSession * w, int teid) {
     struct backend_tir_ct_texpr * t;
     if (((teid <= 0) || (teid > w->m->nexprs)))     {
@@ -1711,7 +1711,7 @@ int ct_backend_lir_lw_ret_is_fresh(struct backend_lir_LowerSession * w, int teid
             return 0;
     }
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1130 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1132 */
 int ct_backend_lir_lw_tir_is_place(struct backend_tir_ct_texpr * t) {
     if ((!t))     {
         return 0;
@@ -1733,7 +1733,7 @@ int ct_backend_lir_lw_tir_is_place(struct backend_tir_ct_texpr * t) {
             return 0;
     }
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1144 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1146 */
 static __attribute__((unused)) int ct_lw_tir_rhs_place(struct backend_lir_LowerSession * w, struct backend_tir_ct_texpr * t) {
     if ((!t))     {
         return 0;
@@ -1762,7 +1762,7 @@ static __attribute__((unused)) int ct_lw_tir_rhs_place(struct backend_lir_LowerS
             return ct_backend_lir_lw_tir_is_place(t);
     }
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1164 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1166 */
 int ct_backend_lir_lw_owning_struct_place(struct backend_lir_LowerSession * w, const char * sp, int te) {
     if (ct_lw_container_body(w))     {
         return 0;
@@ -1775,11 +1775,11 @@ int ct_backend_lir_lw_owning_struct_place(struct backend_lir_LowerSession * w, c
     }
     return ct_lw_tir_rhs_place(w, (&w->m->exprs[(te - 1)]));
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1172 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1174 */
 int ct_backend_lir_lw_internal_name(const char * n) {
     return (n && ((strncmp(n, "_ct_", 4) == 0) || (strncmp(n, "__ct_", 5) == 0)));
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1176 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1178 */
 static __attribute__((unused)) int ct_lw_container_body(struct backend_lir_LowerSession * w) {
     struct backend_lir_ct_lfunc * f;
     struct backend_tir_ct_tdecl * d;
@@ -1801,7 +1801,7 @@ static __attribute__((unused)) int ct_lw_container_body(struct backend_lir_Lower
     }
     return ((strncmp(n, "Vec_", 4) == 0) || (strncmp(n, "Map_", 4) == 0));
 }
-/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1191 */
+/* selfhost/ct-ast/backend/lir/LowerTypes.h.ct:1193 */
 int ct_backend_lir_lw_ret_unsafe_place(struct backend_lir_LowerSession * w, int te) {
     struct backend_tir_ct_texpr * t;
     if (ct_lw_container_body(w))     {

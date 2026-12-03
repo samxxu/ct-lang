@@ -885,7 +885,9 @@ pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
         }
     }
     if (!changed) return t;
-    cap = (size_t)len * 2 + 512;
+    /* SH-132 CQ-10: canonical designators and one newline per vptr item grow
+       the buffer beyond the old 2x+512 estimate. */
+    cap = (size_t)len * 3 + 4096;
     buf = (char *)malloc(cap);
     if (!buf) return 0;
     used = 0;
