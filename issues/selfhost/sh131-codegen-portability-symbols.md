@@ -48,3 +48,67 @@
 
 - `static` 化可能暴露既有跨 TU 隐式依赖；发现后按“该 `pub` 的补 `pub`”处理，不靠保留全局符号兜底。
 - 依赖 v1.2.4 的 G2 baseline；CQ-6 口径已拍板（非 `pub` static + `pub`/运行时 `ct_` 前缀），见评估 §5.2。
+
+## 4 处置（DEV，2026-12-03）
+
+`baseline: 795f14cc`（v1.2.6 工作树）。先红后绿：新增
+`test/ast/sh131_portability.sh`，并接入 `selfhost/check-codegen-quality.sh`
+（硬跑；`check-all.sh` 的 soft 调用仍只报告）。红证由 baseline 归档构建：
+
+```console
+$ git archive 795f14cc | tar -x -C /tmp/sh131-base
+$ sh selfhost/seed-ct.sh build /tmp/sh131-base-ct
+$ sh test/ast/sh131_portability.sh /tmp/sh131-base-ct
+FAIL sret scaffolding greeter
+FAIL column-0 block greeter
+... (atomic / match_adt c99, 57 个非 ct_ 全局 T, 无本地调试符号)
+sh131-portability: 15 passed, 21 failed   # exit 1
+```
+
+绿证（实现后，seed 编译的 ct-ast）：
+
+```console
+$ sh test/ast/sh131_portability.sh <ct-ast>
+sh131-portability: 19 passed, 0 failed
+$ bash selfhost/check-codegen-quality.sh <ct-ast>
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+```
+
+### 4.1 CQ-2 / CQ-5
+
+- sret / 解析器返回值改用 `__ct_retvalN` 具名局部 + 普通 `return`；删除列 0
+  裸块。`case`/`label` 后补空语句，使具名临时声明在 C99 下合法。
+- `new` 直接发射构造调用，不再包 GNU 语句表达式。
+- `?` 在声明位置展开为普通语句（LIR 与 AST 两条路径）；match 表达式在
+  声明/返回位置展开为语句，守卫中的简单 match 降为 C99 三元表达式。
+- 15 语料与 `examples/`、`test/cases/` 的生成 C 中 `({` 为 0；
+  `__ct_sret` / `__ct_ret` 为 0；列 0 裸块为 0。
+
+### 4.2 C99 可移植性
+
+- `atomic` 对象以 C99 下可编译的 `#define _Atomic(T) T` + `__atomic_*`
+  builtin 发射（不引入 `<stdatomic.h>`）。
+- `_Static_assert` 改为负数组 typedef；空 payload 的 ADT 不再发射空 union。
+
+### 4.3 CQ-6 符号卫生
+
+- 非 `pub` 生成函数（含 LIR/AST 两条路径与编译器内部 helper）一律
+  `static`；`main` 与 `extern` 保持外部链接。
+- 生成的函数/方法/ADT 生命周期/生成数据统一 `ct_` 前缀；已带
+  `ct_` 或 `__ct_` 的名字不重复加；monomorphised `__ctN` 实例保持静态原名。
+- 运行时内部 shim 与导出名冲突处改内部拼写：`ct_str_slice` →
+  `ct_str_slice_copy`、`ct_str_compare` → `ct_str_compare_cstr`。
+- `ct_runtime.h` 只发布 `pub`/`ct_*` 表面；`Drop` 等跨 TU 入口显式入头。
+- `-g` 构建保留内部符号（`nm` 小写 `t`）。
+
+### 4.4 门禁与证据
+
+- `cc -std=c99 -pedantic-errors` 15/15 通过；全语料运行输出逐字节对拍。
+- `nm -g --defined-only <exe>` 的全局 `T` 仅为 `main` + `ct_*`
+  （Darwin 额外 `__mh_execute_header`）。
+- 默认多文件与 `=single` 两种 `--emit-c` 形态运行输出一致。
+- `check-ast` / `check-warnings`（710 ok）/ `check-seed`（95 .c + 97 .h，两轮
+  fixpoint）/ `check-goldens-ast`（25/25 + emit 4/4）/ 治理 G0/G1/G6/G8/G9 /
+  `check-docs` 全绿；golden、`test/probes/p85_corpus_sha.tsv`、
+  `test/codegen-baseline.tsv` 与 `bootstrap/` 由新发射器重生成。
+- 版本保持 `1.2.5`。
