@@ -534,7 +534,7 @@ struct StructTable {
     Vec<struct StructDef> rows;
 }
 
-pub trait SymbolOps {
+trait SymbolOps {
     /* S8b D1: the table grower was the unit's last `struct Symbols *self`
        free function; as a method it takes its receiver implicitly. */
     int  grow(void);
