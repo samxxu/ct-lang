@@ -1303,7 +1303,7 @@ B4 的两片 Lower 与 EmitExpr 的第一步，每片先红后绿、独立 seed/
 | Lower 行表 | ① 行记录 + Vec + 容量 | `b5aa6aab` | `38958d9a` | `a9f8a49b` | `4a4cac67` |
 | LowerSession | ② g_lower → 会话 | `6ffb963f` | `33b5e295` | `6fcd51d7` | `28b749be` |
 | EmitExpr | ③ g_sb 窄入口（planner 前置） | `1fb819dc` | `801aecdf` | `dd158bed` | `ac1fe598` |
-| closure 镜像修正 | — | （见上） | `fix`（本片末） | 同批 | 同批 |
+| closure 镜像修正 | — | （见上） | `f62f1dde` | `e2f20f07` | `31c3617f` |
 
 两段 Lower 与 EmitExpr 片各 4 个提交；红提交只含 `tools/lower_layout_check.py`、
 `test/ast/sh126_lower_caps.sh`、`tools/b4_layout_check.py` 与 `check-ast.sh`
