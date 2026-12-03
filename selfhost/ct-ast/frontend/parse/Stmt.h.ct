@@ -1401,7 +1401,7 @@ impl StmtOps for Stmt {
            (`time_t *t`); a name that already resolves to a variable or a
            function is an operand, which keeps `a * b;` an expression. */
         if (self->sym->find_var(self->lex->tok_cstr()) >= 0) return 0;
-        if (self->sym->find_func(self->lex->tok_cstr()) >= 0) return 0;
+        if (frontend::sym::sym_fn_find(self->sym, self->lex->tok_cstr()) >= 0) return 0;
         save_tok = self->lex->tok;
         save_num = self->lex->toknum;
         save_float = self->lex->tokfloat;

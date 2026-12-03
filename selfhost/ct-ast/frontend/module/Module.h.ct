@@ -868,15 +868,15 @@ static int ct_spell_plan_add_abi(struct Module *self)
         int fi = self->abi_exports[i];
         if (fi < 0) continue;
         nrow = backend::lir::lmod_spell_add(LSP_FUNC, self->lib_root, fi, -1,
-                                            self->sym->fn_at(fi)->nparams, 0,
-                                            self->sym->fn_at(fi)->cname,
-                                            self->sym->fn_at(fi)->ret, 0);
+                                            frontend::sym::sym_fn_at(self->sym, fi)->nparams, 0,
+                                            frontend::sym::sym_fn_at(self->sym, fi)->cname,
+                                            frontend::sym::sym_fn_at(self->sym, fi)->ret, 0);
         if (nrow < 0) return 1;
-        for (j = 0; j < self->sym->fn_at(fi)->nparams; j++)
+        for (j = 0; j < frontend::sym::sym_fn_at(self->sym, fi)->nparams; j++)
             if (backend::lir::lmod_spell_add(LSP_PARAM, self->lib_root, fi,
                                              nrow,
-                                             self->sym->fn_pann(fi, j), 0,
-                                             self->sym->fn_ptype(fi, j),
+                                             frontend::sym::sym_fn_pann(self->sym, fi, j), 0,
+                                             frontend::sym::sym_fn_ptype(self->sym, fi, j),
                                              0, 0) < 0)
                 return 1;
     }
@@ -1024,8 +1024,8 @@ static int ct_shell_plan_add_protos(struct Module *self, int unit)
         if (backend::lir::lmod_plan_shell_add_stage(LPS_PROTO, unit, i, 0, 0,
                                                     0) != 0)
             return 1;
-        if (unit >= 0 && self->sym->fn_at(i)->is_pub
-            && !self->sym->fn_at(i)->is_static)
+        if (unit >= 0 && frontend::sym::sym_fn_at(self->sym, i)->is_pub
+            && !frontend::sym::sym_fn_at(self->sym, i)->is_static)
             if (backend::lir::lmod_plan_shell_add_stage(LPS_PROTO, unit, i, 0,
                                                         1, 0) != 0)
                 return 1;
@@ -1292,7 +1292,7 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
     }
     for (i = 0; i < self->sym->nginsts; i++) {
         if (unit >= 0 && self->sym->ginsts[i].owner != unit) continue;
-        if (self->sym->fn_at(self->sym->ginsts[i].func)->body < 0) continue;
+        if (frontend::sym::sym_fn_at(self->sym, self->sym->ginsts[i].func)->body < 0) continue;
         if (backend::lir::lmod_plan_shell_add_stage(LPS_GINIT, unit, i, 0, 0,
                                                     0) != 0)
             return 1;
@@ -1362,8 +1362,8 @@ static int ct_shell_plan_add_program(struct Module *self, int prog, int unit,
                                                   unit, n, 0, 0) != 0)
                 return 1;
         } else if (k == N_FUNC) {
-            int cur = self->sym->find_func(ar->nodes[n].text2);
-            int aux = (cur >= 0 && self->sym->fn_at(cur)->ntparams > 0) ? 1 : 0;
+            int cur = frontend::sym::sym_fn_find(self->sym, ar->nodes[n].text2);
+            int aux = (cur >= 0 && frontend::sym::sym_fn_at(self->sym, cur)->ntparams > 0) ? 1 : 0;
             if (backend::lir::lmod_plan_shell_add(LPS_FUNC, unit,
                                                   n, aux, 0) != 0)
                 return 1;
@@ -1515,10 +1515,10 @@ static int ct_map_plan_build(struct Module *self, int prog, int u)
     }
     /* functions */
     for (i = fns; i < fne; i++)
-        if (ct_map_plan_add(LMP_FUNC, u, -1, self->sym->fn_at(i)->line, 0,
-                            self->sym->fn_at(i)->nparams,
-                            self->sym->fn_at(i)->name,
-                            self->sym->fn_at(i)->ret, 0, 0, 0) != 0)
+        if (ct_map_plan_add(LMP_FUNC, u, -1, frontend::sym::sym_fn_at(self->sym, i)->line, 0,
+                            frontend::sym::sym_fn_at(self->sym, i)->nparams,
+                            frontend::sym::sym_fn_at(self->sym, i)->name,
+                            frontend::sym::sym_fn_at(self->sym, i)->ret, 0, 0, 0) != 0)
             return 1;
     /* impl rows (inherent blocks and template impls have no row) */
     for (n = (prog >= 0) ? self->arena->nodes[prog].a : -1; n >= 0;
@@ -1688,20 +1688,20 @@ static int ct_model_plan_build(struct Module *self, int prog)
         }
     }
     for (i = 0; i < self->sym->nfunc; i++) {
-        if (strncmp(self->sym->fn_at(i)->name, "str_", 4) == 0
-            || strncmp(self->sym->fn_at(i)->name, "vec_", 4) == 0
-            || strncmp(self->sym->fn_at(i)->name, "map_", 4) == 0
-            || strncmp(self->sym->fn_at(i)->name, "option_", 7) == 0
-            || strncmp(self->sym->fn_at(i)->name, "result_", 7) == 0) continue;
+        if (strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "str_", 4) == 0
+            || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "vec_", 4) == 0
+            || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "map_", 4) == 0
+            || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "option_", 7) == 0
+            || strncmp(frontend::sym::sym_fn_at(self->sym, i)->name, "result_", 7) == 0) continue;
         parent = backend::lir::lmod_map_plan_count();
-        if (ct_map_plan_add(LMP_MFUNC, -1, -1, self->sym->fn_at(i)->line,
-                            0, 0, self->sym->fn_at(i)->name,
-                            self->sym->fn_at(i)->cname,
-                            self->sym->fn_at(i)->ret, 0, 0) != 0)
+        if (ct_map_plan_add(LMP_MFUNC, -1, -1, frontend::sym::sym_fn_at(self->sym, i)->line,
+                            0, 0, frontend::sym::sym_fn_at(self->sym, i)->name,
+                            frontend::sym::sym_fn_at(self->sym, i)->cname,
+                            frontend::sym::sym_fn_at(self->sym, i)->ret, 0, 0) != 0)
             return 1;
-        for (j = 0; j < self->sym->fn_at(i)->nparams; j++)
+        for (j = 0; j < frontend::sym::sym_fn_at(self->sym, i)->nparams; j++)
             if (ct_map_plan_add(LMP_MFUNC_PARAM, -1, parent, 0, 0, 0,
-                                self->sym->fn_ptype(i, j), 0, 0, 0, 0) != 0)
+                                frontend::sym::sym_fn_ptype(self->sym, i, j), 0, 0, 0, 0) != 0)
                 return 1;
     }
     return 0;
@@ -3477,9 +3477,9 @@ impl ModuleOps for Module {
                 return tool::diag::ct_sem_error(1, 1, msg, root_path);
             }
             for (fi = self->units[u].fn_start; fi < self->units[u].fn_end; fi++) {
-                if (strcmp(self->sym->fn_at(fi)->name, "main") == 0
-                    && self->sym->fn_at(fi)->body >= 0) {
-                    return tool::diag::ct_sem_error(self->sym->fn_at(fi)->line, 1,
+                if (strcmp(frontend::sym::sym_fn_at(self->sym, fi)->name, "main") == 0
+                    && frontend::sym::sym_fn_at(self->sym, fi)->body >= 0) {
+                    return tool::diag::ct_sem_error(frontend::sym::sym_fn_at(self->sym, fi)->line, 1,
                         "a --lib build cannot contain 'main'", self->units[u].path);
                 }
             }
@@ -3500,31 +3500,31 @@ impl ModuleOps for Module {
             if (self->is_builtin_unit(u)) continue;
             for (fi = self->units[u].fn_start; fi < self->units[u].fn_end; fi++) {
                 int k, is_root_candidate;
-                if (!self->sym->fn_at(fi)->is_pub) continue;
-                is_root_candidate = (u == root_u && self->sym->fn_at(fi)->body >= 0);
+                if (!frontend::sym::sym_fn_at(self->sym, fi)->is_pub) continue;
+                is_root_candidate = (u == root_u && frontend::sym::sym_fn_at(self->sym, fi)->body >= 0);
                 if (!is_root_candidate) {
                     nonroot++;
                     continue;
                 }
                 count++;
-                if (self->sym->fn_at(fi)->ntparams > 0) {
+                if (frontend::sym::sym_fn_at(self->sym, fi)->ntparams > 0) {
                     msg = tool::sh::ct_scratch_fmt(
                         "'%s' not exported: generic template has no external symbol",
-                        self->sym->fn_at(fi)->name);
-                    if (tool::diag::ct_type_warn(self->sym->fn_at(fi)->line, 1, "", msg, root_path) != 0)
+                        frontend::sym::sym_fn_at(self->sym, fi)->name);
+                    if (tool::diag::ct_type_warn(frontend::sym::sym_fn_at(self->sym, fi)->line, 1, "", msg, root_path) != 0)
                         return 1;
                     continue;
                 }
                 bad = 0;
                 msg = tool::sh::ct_scratch_fmt("'%s' cannot be exported: ",
-                                               self->sym->fn_at(fi)->name);
+                                               frontend::sym::sym_fn_at(self->sym, fi)->name);
                 {
                     /* S1a-0 C1: a function may carry more than 16 parameters,
                        so walk the return type and every parameter directly
                        instead of copying them into a 17-row stack buffer. */
-                    for (k = -1; k < self->sym->fn_at(fi)->nparams; k++) {
-                        const char *tp = k < 0 ? self->sym->fn_at(fi)->ret
-                                               : self->sym->fn_ptype(fi, k);
+                    for (k = -1; k < frontend::sym::sym_fn_at(self->sym, fi)->nparams; k++) {
+                        const char *tp = k < 0 ? frontend::sym::sym_fn_at(self->sym, fi)->ret
+                                               : frontend::sym::sym_fn_ptype(self->sym, fi, k);
                         const char *base = tp;
                         if (strncmp(base, "struct ", 7) == 0) base += 7;
                         else if (strncmp(base, "union ", 6) == 0) base += 6;
@@ -3558,7 +3558,7 @@ impl ModuleOps for Module {
                     }
                 }
                 if (bad)
-                    return tool::diag::ct_sem_error(self->sym->fn_at(fi)->line, 1, msg, root_path);
+                    return tool::diag::ct_sem_error(frontend::sym::sym_fn_at(self->sym, fi)->line, 1, msg, root_path);
                 if (self->abi_n < 256) self->abi_exports[self->abi_n++] = fi;
             }
         }

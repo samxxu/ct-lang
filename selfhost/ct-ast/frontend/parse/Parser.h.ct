@@ -1440,7 +1440,7 @@ static int check_generic_bounds(struct Parser *self)
         int ok;
         if (self->sym->ginsts[i].checked) continue;
         self->sym->ginsts[i].checked = 1;
-        if (!self->sym->fn_at(f)->bound[0]) continue;
+        if (!frontend::sym::sym_fn_at(self->sym, f)->bound[0]) continue;
         targ = self->sym->ginsts[i].targ ? self->sym->ginsts[i].targ : "";
         tl = strlen(targ);
         while (tl > 0 && (targ[tl - 1] == ' ' || targ[tl - 1] == '*')) tl--;
@@ -1453,19 +1453,19 @@ static int check_generic_bounds(struct Parser *self)
         if (si < 0) {
             snprintf(msg, sizeof msg,
                      "type argument '%s' cannot satisfy trait '%s' (not a struct)",
-                     self->sym->ginsts[i].targ, self->sym->fn_at(f)->bound);
+                     self->sym->ginsts[i].targ, frontend::sym::sym_fn_at(self->sym, f)->bound);
             tool::diag::ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col,
                                      msg, self->mem->path);
             continue;
         }
-        ok = impl_declares(self, si, self->sym->fn_at(f)->bound);
+        ok = impl_declares(self, si, frontend::sym::sym_fn_at(self->sym, f)->bound);
         for (k = 0; !ok && k < self->sym->struct_at(si)->nuse; k++)
-            if (strcmp(self->sym->struct_at(si)->use[k], self->sym->fn_at(f)->bound) == 0)
+            if (strcmp(self->sym->struct_at(si)->use[k], frontend::sym::sym_fn_at(self->sym, f)->bound) == 0)
                 ok = 1;
         if (!ok) {
             snprintf(msg, sizeof msg,
                      "type argument '%s' does not implement trait '%s'",
-                     self->sym->struct_at(si)->name, self->sym->fn_at(f)->bound);
+                     self->sym->struct_at(si)->name, frontend::sym::sym_fn_at(self->sym, f)->bound);
             tool::diag::ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col,
                                      msg, self->mem->path);
         }
@@ -2607,12 +2607,12 @@ impl ParseOps for Parser {
                 self->sup->pop_scope();
                 return -1;
             }
-            if (attr >= 0) self->sym->fn_at(fi)->attr = attr;
+            if (attr >= 0) frontend::sym::sym_fn_at(self->sym, fi)->attr = attr;
             /* `extern` names a C library symbol: never mangled, even when the
                prototype is exported to the header */
-            if (is_extern && is_pub) self->sym->fn_at(fi)->is_pub = 1;
-            self->sym->fn_at(fi)->variadic = self->variadic;
-            self->sym->fn_at(fi)->line = func_line;
+            if (is_extern && is_pub) frontend::sym::sym_fn_at(self->sym, fi)->is_pub = 1;
+            frontend::sym::sym_fn_at(self->sym, fi)->variadic = self->variadic;
+            frontend::sym::sym_fn_at(self->sym, fi)->line = func_line;
             self->sup->pop_scope();
             return NO_NODE;
         }
@@ -2673,28 +2673,28 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             return -1;
         }
-        if (attr >= 0) self->sym->fn_at(fi)->attr = attr;
-        self->sym->fn_at(fi)->ret_owned = self->mem->ret_owned;
-        self->sym->fn_at(fi)->variadic = self->variadic;
-        self->sym->fn_at(fi)->line = func_line;
+        if (attr >= 0) frontend::sym::sym_fn_at(self->sym, fi)->attr = attr;
+        frontend::sym::sym_fn_at(self->sym, fi)->ret_owned = self->mem->ret_owned;
+        frontend::sym::sym_fn_at(self->sym, fi)->variadic = self->variadic;
+        frontend::sym::sym_fn_at(self->sym, fi)->line = func_line;
         if (is_generic) {
-            self->sym->fn_at(fi)->ntparams = 1;
-            self->sym->fn_at(fi)->is_static = 1;   /* D26-4: instances stay in this unit */
-            self->sym->fn_at(fi)->tparam = runtime::text::ct_intern(tparam);
-            if (!self->sym->fn_at(fi)->tparam) return self->sup->fail("out of memory");
-            self->sym->fn_at(fi)->bound = runtime::text::ct_intern(bound);
-            if (!self->sym->fn_at(fi)->bound) return self->sup->fail("out of memory");
+            frontend::sym::sym_fn_at(self->sym, fi)->ntparams = 1;
+            frontend::sym::sym_fn_at(self->sym, fi)->is_static = 1;   /* D26-4: instances stay in this unit */
+            frontend::sym::sym_fn_at(self->sym, fi)->tparam = runtime::text::ct_intern(tparam);
+            if (!frontend::sym::sym_fn_at(self->sym, fi)->tparam) return self->sup->fail("out of memory");
+            frontend::sym::sym_fn_at(self->sym, fi)->bound = runtime::text::ct_intern(bound);
+            if (!frontend::sym::sym_fn_at(self->sym, fi)->bound) return self->sup->fail("out of memory");
         }
         f = self->sup->new_node(N_FUNC);
         if (f < 0) {
             self->sup->pop_scope();
             return -1;
         }
-        self->sym->fn_at(fi)->body = f;
+        frontend::sym::sym_fn_at(self->sym, fi)->body = f;
         self->arena->nodes[f].text = runtime::text::ct_intern(ret);
         if (!self->arena->nodes[f].text) return self->sup->fail("out of memory");
         /* the C spelling only: `cur_func` and the map keep the short name */
-        self->arena->nodes[f].text2 = runtime::text::ct_intern(self->sym->fn_at(fi)->cname);
+        self->arena->nodes[f].text2 = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, fi)->cname);
         if (!self->arena->nodes[f].text2) return self->sup->fail("out of memory");
         self->arena->nodes[f].aux = is_generic ? 1 : is_static;
         self->arena->nodes[f].d = is_pub;

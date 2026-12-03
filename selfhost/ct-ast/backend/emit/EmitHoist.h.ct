@@ -283,7 +283,7 @@ impl EmitHoist for Emitter {
                     root = self->arena->nodes[root].a;
                 if (root < 0 || self->arena->nodes[root].text3[0]) break;
                 if (self->arena->nodes[root].kind == N_CALL) {
-                    ok = self->sym->find_func(self->arena->nodes[root].text2) >= 0;
+                    ok = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[root].text2) >= 0;
                     /* a call through a function pointer: the parser left the
                        result type on the node, so it can be named */
                     if (!ok && self->arena->nodes[root].text[0]
@@ -382,10 +382,10 @@ impl EmitHoist for Emitter {
         for (i = 0; i < self->nhoist; i++) {
             hd = 0;
             f = (self->arena->nodes[self->hoist_calls[i]].kind == N_CALL)
-                    ? self->sym->find_func(self->arena->nodes[self->hoist_calls[i]].text2)
+                    ? frontend::sym::sym_fn_find(self->sym, self->arena->nodes[self->hoist_calls[i]].text2)
                     : -1;
             if (f >= 0) {
-                hty = runtime::text::ct_intern(self->sym->fn_at(f)->ret);
+                hty = runtime::text::ct_intern(frontend::sym::sym_fn_at(self->sym, f)->ret);
             } else if (self->arena->nodes[self->hoist_calls[i]].kind == N_CALL
                      && self->arena->nodes[self->hoist_calls[i]].text[0]) {
                 hty = runtime::text::ct_intern(self->arena->nodes[self->hoist_calls[i]].text);

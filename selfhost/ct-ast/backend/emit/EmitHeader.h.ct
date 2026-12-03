@@ -125,28 +125,28 @@ impl EmitHeader for Emitter {
         (void)self;
 
         /* a generic template is never a C symbol of its own (Phase 26) */
-        if (self->sym->fn_at(i)->ntparams > 0) return 0;
-        if (self->sym->fn_at(i)->is_static
-            || (self->abi_mode && *self->abi_mode && !self->sym->fn_at(i)->is_pub))
+        if (frontend::sym::sym_fn_at(self->sym, i)->ntparams > 0) return 0;
+        if (frontend::sym::sym_fn_at(self->sym, i)->is_static
+            || (self->abi_mode && *self->abi_mode && !frontend::sym::sym_fn_at(self->sym, i)->is_pub))
             fputs("static ", self->out);
-        fprintf(self->out, "%s %s(", self->sym->fn_at(i)->ret, self->sym->fn_at(i)->cname);
-        if (self->sym->fn_at(i)->nparams == 0) {
+        fprintf(self->out, "%s %s(", frontend::sym::sym_fn_at(self->sym, i)->ret, frontend::sym::sym_fn_at(self->sym, i)->cname);
+        if (frontend::sym::sym_fn_at(self->sym, i)->nparams == 0) {
             fputs("void", self->out);
         } else {
-            for (k = 0; k < self->sym->fn_at(i)->nparams; k++) {
+            for (k = 0; k < frontend::sym::sym_fn_at(self->sym, i)->nparams; k++) {
                 if (k > 0) fputs(", ", self->out);
-                fputs(self->sym->fn_ptype(i, k), self->out);
-                if (self->sym->fn_pann(i, k) == 2
-                    || self->sym->fn_pann(i, k) == 3)
+                fputs(frontend::sym::sym_fn_ptype(self->sym, i, k), self->out);
+                if (frontend::sym::sym_fn_pann(self->sym, i, k) == 2
+                    || frontend::sym::sym_fn_pann(self->sym, i, k) == 3)
                     fputs(" *", self->out);
-                fputs(self->sym->fn_pdim(i, k), self->out);
+                fputs(frontend::sym::sym_fn_pdim(self->sym, i, k), self->out);
             }
-            if (self->sym->fn_at(i)->variadic) fputs(", ...", self->out);
+            if (frontend::sym::sym_fn_at(self->sym, i)->variadic) fputs(", ...", self->out);
         }
         fputs(")", self->out);
         /* a GNU attribute rides after the parameter list, where the source had it */
-        if (self->sym->fn_at(i)->attr >= 0)
-            fprintf(self->out, " %s", self->arena->str_at(self->sym->fn_at(i)->attr));
+        if (frontend::sym::sym_fn_at(self->sym, i)->attr >= 0)
+            fprintf(self->out, " %s", self->arena->str_at(frontend::sym::sym_fn_at(self->sym, i)->attr));
         fputs(";\n", self->out);
         return 0;
     }

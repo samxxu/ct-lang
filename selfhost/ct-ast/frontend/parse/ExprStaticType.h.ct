@@ -303,11 +303,11 @@ pub const char *ctype_call(struct Expr *self, int n, int *array_depth, int depth
         if (!tmp || ad != 0) return (const char *)0;
         return self->fnptr_ret_text(tmp);
     }
-    i = self->sym->resolve_func(self->arena->nodes[n].text2);
+    i = frontend::sym::sym_fn_resolve(self->sym, self->arena->nodes[n].text2);
     if (i >= 0) {
-        if (!self->sym->fn_at(i)->ret[0] || strcmp(self->sym->fn_at(i)->ret, "void") == 0)
+        if (!frontend::sym::sym_fn_at(self->sym, i)->ret[0] || strcmp(frontend::sym::sym_fn_at(self->sym, i)->ret, "void") == 0)
             return (const char *)0;
-        return self->ctype_expand_text(self->sym->fn_at(i)->ret, 0);
+        return self->ctype_expand_text(frontend::sym::sym_fn_at(self->sym, i)->ret, 0);
     }
     /* `fp()` on a function-pointer variable (a plain name). */
     i = self->sym->find_var(self->arena->nodes[n].text2);
@@ -740,7 +740,7 @@ impl ExprStaticType for Expr {
                     }
                 }
                 if (!caps && self->sym->find_var(self->lex->tok_cstr()) < 0
-                    && self->sym->find_func(self->lex->tok_cstr()) < 0) {
+                    && frontend::sym::sym_fn_find(self->sym, self->lex->tok_cstr()) < 0) {
                     self->sup->lex_next();
                     while (self->lex->tok == T_PUNCT && self->lex->tok_is("*"))
                         self->sup->lex_next();
@@ -1150,7 +1150,7 @@ impl ExprStaticType for Expr {
         if (k == N_RAW) {
             /* a bare function name is emitted as an N_RAW carrying its C name */
             name = self->arena->nodes[e].text;
-            fi = self->sym->find_func(name);
+            fi = frontend::sym::sym_fn_find(self->sym, name);
             if (fi < 0) return (const char *)0;
             goto named_func;
         }
@@ -1164,28 +1164,28 @@ impl ExprStaticType for Expr {
                 return self->sym->var_at(vi)->type;
             return (const char *)0;
         }
-        fi = self->sym->find_func(name);
+        fi = frontend::sym::sym_fn_find(self->sym, name);
         if (fi < 0) return (const char *)0;
     named_func:
-        if (self->sym->fn_at(fi)->variadic) return (const char *)0;
-        n = self->sym->fn_at(fi)->nparams;
+        if (frontend::sym::sym_fn_at(self->sym, fi)->variadic) return (const char *)0;
+        n = frontend::sym::sym_fn_at(self->sym, fi)->nparams;
         for (i = 0; i < n; i++) {
             /* pann 1 is `borrow`: it changes no C signature, so the address of
                such a function is still spellable. Only `ref` / `out` add the
                pointer the C function-pointer type cannot express. */
-            if (self->sym->fn_pann(fi, i) == 2
-                || self->sym->fn_pann(fi, i) == 3) return (const char *)0;
-            if (self->sym->fn_pdim(fi, i) && self->sym->fn_pdim(fi, i)[0])
+            if (frontend::sym::sym_fn_pann(self->sym, fi, i) == 2
+                || frontend::sym::sym_fn_pann(self->sym, fi, i) == 3) return (const char *)0;
+            if (frontend::sym::sym_fn_pdim(self->sym, fi, i) && frontend::sym::sym_fn_pdim(self->sym, fi, i)[0])
                 return (const char *)0;
         }
         if (tool::sh::ct_text_init(&buf, &cap, 64) != 0) return (const char *)0;
-        if (tool::sh::ct_text_cat(&buf, &cap, self->sym->fn_at(fi)->ret) != 0)
+        if (tool::sh::ct_text_cat(&buf, &cap, frontend::sym::sym_fn_at(self->sym, fi)->ret) != 0)
             goto fail;
         if (tool::sh::ct_text_cat(&buf, &cap, " (*)(") != 0) goto fail;
         for (i = 0; i < n; i++) {
             if (i > 0 && tool::sh::ct_text_cat(&buf, &cap, ", ") != 0) goto fail;
             if (tool::sh::ct_text_cat(&buf, &cap,
-                                      self->sym->fn_ptype(fi, i)) != 0)
+                                      frontend::sym::sym_fn_ptype(self->sym, fi, i)) != 0)
                 goto fail;
         }
         if (n == 0 && tool::sh::ct_text_cat(&buf, &cap, "void") != 0) goto fail;

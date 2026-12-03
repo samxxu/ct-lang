@@ -1169,6 +1169,19 @@ pub struct Symbols {
 
 pub struct Symbols *symbols_get(void);
 
+/* SH-126 B3: the function-role narrow entries (same shape as sym_type_*). */
+pub int sym_fn_find(struct Symbols *self, const char *cname);
+pub int sym_fn_ensure_capacity(struct Symbols *self, int need);
+pub struct Fn *sym_fn_at(struct Symbols *self, int i);
+pub const char *sym_fn_ptype(struct Symbols *self, int fi, int k);
+pub const char *sym_fn_pdim(struct Symbols *self, int fi, int k);
+pub int sym_fn_pann(struct Symbols *self, int fi, int k);
+pub int sym_fn_set_param(struct Symbols *self, int fi, int k, const char *type, const char *dim, int ann);
+pub int sym_fn_copy_row(struct Symbols *self, int dst, int src);
+pub int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need);
+pub int sym_fn_resolve(struct Symbols *self, const char *name);
+pub int sym_fn_ensure_inst_capacity(struct Symbols *self, int need);
+
 /* SH-126 B3: the type-role narrow entries. A consumer outside this unit asks
    through these functions instead of calling the trait method on the struct;
    the trait method stays the one implementation (see tools/sym_layout_check.py). */
@@ -4365,4 +4378,61 @@ int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap)
 const char *sym_type_resolve_text(struct Symbols *self, const char *name)
 {
     return self->resolve_type_text(name);
+}
+
+/* SH-126 B3: sym_fn_* entry bodies; each forwards to the owning method. */
+
+int sym_fn_find(struct Symbols *self, const char *cname)
+{
+    return self->find_func(cname);
+}
+
+int sym_fn_ensure_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_fn_capacity(need);
+}
+
+struct Fn *sym_fn_at(struct Symbols *self, int i)
+{
+    return self->fn_at(i);
+}
+
+const char *sym_fn_ptype(struct Symbols *self, int fi, int k)
+{
+    return self->fn_ptype(fi, k);
+}
+
+const char *sym_fn_pdim(struct Symbols *self, int fi, int k)
+{
+    return self->fn_pdim(fi, k);
+}
+
+int sym_fn_pann(struct Symbols *self, int fi, int k)
+{
+    return self->fn_pann(fi, k);
+}
+
+int sym_fn_set_param(struct Symbols *self, int fi, int k, const char *type, const char *dim, int ann)
+{
+    return self->fn_set_param(fi, k, type, dim, ann);
+}
+
+int sym_fn_copy_row(struct Symbols *self, int dst, int src)
+{
+    return self->fn_copy_row(dst, src);
+}
+
+int sym_fn_ensure_param_capacity(struct Symbols *self, int fi, int need)
+{
+    return self->ensure_fn_param_capacity(fi, need);
+}
+
+int sym_fn_resolve(struct Symbols *self, const char *name)
+{
+    return self->resolve_func(name);
+}
+
+int sym_fn_ensure_inst_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_ginst_capacity(need);
 }
