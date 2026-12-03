@@ -2443,6 +2443,17 @@ static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Em
                 }
                 return self->__backend_emit_emitops_vptr->fail(self, msg);
             }
+            {
+                const char * iname = ct_header_inst_display(self, ii);
+                if (((iname && iname[0]) && (strcmp(iname, ins[ii].name) != 0)))                 {
+                    msg = ct_tool_sh_ct_scratch_fmt("exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)", f->name, iname);
+                    if ((!self->errmsg[0]))                     {
+                        self->failline = f->line;
+                        self->failcol = f->col;
+                    }
+                    return self->__backend_emit_emitops_vptr->fail(self, msg);
+                }
+            }
             lo = ins[ii].layout_owner;
             if (lo == u)             {
                 continue;
@@ -2498,7 +2509,7 @@ static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Em
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:2031 */
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:2051 */
 int ct_backend_emit_write_unit_header_body(struct backend_emit_Emitter * self, int u, const char * guard) {
     char banner_path[4096];
     ct_backend_lir_lmod_plan_set_shell(u, 1);
