@@ -191,5 +191,8 @@ int frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, in
 void frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
 int * frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
 int * frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
+int frontend_module_builtin_layer_slot_count(void);
+const char * frontend_module_builtin_layer_file(int);
+int frontend_module_builtin_layer_is_box(int);
 
 #endif

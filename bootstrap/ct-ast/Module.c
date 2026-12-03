@@ -2285,15 +2285,15 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
 {
         char * bpath;
         int bi;
-        for (bi = 0; bi < 9; bi++) {
+        for (bi = 0; bi < frontend_module_builtin_layer_slot_count(); bi++) {
             const char * base;
             if (_self->freestanding) {
                 break;
             }
-            if (((bi == 7) && (!_self->__frontend_module_moduleops_vptr->module_inputs_want_Box(_self, inputs, ninput)))) {
+            if ((frontend_module_builtin_layer_is_box(bi) && (!_self->__frontend_module_moduleops_vptr->module_inputs_want_Box(_self, inputs, ninput)))) {
                 continue;
             }
-            base = ((bi == 0) ? "Vec.h.ct" : ((bi == 1) ? "Option.h.ct" : ((bi == 2) ? "Result.h.ct" : ((bi == 3) ? "Str.h.ct" : ((bi == 4) ? "String.h.ct" : ((bi == 5) ? "utf16/U16Str.h.ct" : ((bi == 6) ? "utf16/U16String.h.ct" : ((bi == 7) ? "Box.h.ct" : "CharStr.m.ct"))))))));
+            base = frontend_module_builtin_layer_file(bi);
 {
                 int br = _self->__frontend_module_moduleops_vptr->find_builtin(_self, inputs[0], base, (&bpath));
                 if (br == (-2)) {

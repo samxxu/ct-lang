@@ -186,6 +186,20 @@ int frontend_module_builtin_layer_live(struct frontend_module_BuiltinLayer *, in
 void frontend_module_builtin_layer_set_live(struct frontend_module_BuiltinLayer *, int, int);
 int * frontend_module_builtin_layer_units(struct frontend_module_BuiltinLayer *);
 int * frontend_module_builtin_layer_lives(struct frontend_module_BuiltinLayer *);
+int frontend_module_builtin_layer_slot_count(void);
+const char * frontend_module_builtin_layer_file(int);
+int frontend_module_builtin_layer_is_box(int);
+static const char * const frontend_module_g_layer_files[9] = {
+    "Vec.h.ct",
+    "Option.h.ct",
+    "Result.h.ct",
+    "Str.h.ct",
+    "String.h.ct",
+    "utf16/U16Str.h.ct",
+    "utf16/U16String.h.ct",
+    "Box.h.ct",
+    "CharStr.m.ct"
+};
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = (struct Result_int_int *)self;
     (void)_self;
@@ -196,6 +210,18 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
     (void)_self;
 }
 
+int frontend_module_builtin_layer_slot_count(void) {
+    return 9;
+}
+const char * frontend_module_builtin_layer_file(int slot) {
+    if (((slot < 0) || (slot >= 9))) {
+        return "";
+    }
+    return frontend_module_g_layer_files[slot];
+}
+int frontend_module_builtin_layer_is_box(int slot) {
+    return (slot == 7);
+}
 void frontend_module_builtin_layer_init(struct frontend_module_BuiltinLayer * self) {
     int i;
     self->n = 0;
