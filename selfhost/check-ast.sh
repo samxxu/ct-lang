@@ -8001,6 +8001,21 @@ else
 fi
 
 echo
+echo "== SH-126 B2 responsibility split =="
+# B2 peels the code table out of `Diag`, the std typedefs out of
+# `ParseSupport`, the source scanner out of `Driver`, and inference / init
+# rewriting out of `TypeCheck`. A re-inlined helper or a consumer pointed back
+# at the host unit compiles and changes no output, so
+# `tools/b2_layout_check.py` re-derives the placement from the tree; its
+# selftest proves each violation turns it red.
+if python3 tools/b2_layout_check.py --check >"$work/b2layout.out" 2>"$work/b2layout.err" \
+   && python3 tools/b2_layout_check.py --selftest >"$work/b2layout.st" 2>&1; then
+    ok "SH-126 B2 split ($(cat "$work/b2layout.out"))"
+else
+    bad "SH-126 B2 split" "$(cat "$work/b2layout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a

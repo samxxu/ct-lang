@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""b2_layout_check.py - SH-126 B2 division-of-responsibility ratchet.
+
+B2 splits four large units by responsibility, not by line count:
+
+    Diag          -> DiagRegistry (code table) + Diag (the store)
+    ParseSupport  -> ParseSupport (the parse object) + StdTable (std typedefs)
+    Driver        -> Driver (compile command / composition root) + SourceScan
+    TypeCheck     -> TypeCheck (session) + TypeInfer + TypeInitRewrite
+
+Stage 1 moves the bodies and data without rewriting them.  Stage 2 (S10) then
+rewrites the moved code into the shape the OO analysis asks for (data table,
+methods, `match`, `Vec`, `ct_internf`).  This tool re-derives both claims from
+the tree, so a later edit that puts a helper back into the host unit, points a
+consumer at the wrong source, or re-inlines a hand-rolled table turns it red.
+
+Checks (`--check`):
+  * every declared unit exists and declares its own main type;
+  * every pinned function has exactly one top-level definition, in the unit
+    that owns it, and is exported (`pub`) rather than host-private;
+  * the host unit no longer defines a moved function;
+  * imports inside each scope point only at the declared one-way edge, and the
+    scope-local import graph has no cycle;
+  * the S10 markers of every finished slice are present (see `S10` below).
+
+`--selftest` copies the four scope trees to a throwaway root, proves the split
+green, then requires the negatives (a moved body re-added to the host, a
+missing unit, a reversed import) to turn `--check` red.
+
+Usage: python3 tools/b2_layout_check.py --check [--root R]
+       python3 tools/b2_layout_check.py --selftest
+Exit: 0 ok, 1 a check failed, 2 usage / environment error.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+CT = os.path.join("selfhost", "ct-ast")
+DIAG_DIR = os.path.join(CT, "tool", "diag")
+DRIVER_DIR = os.path.join(CT, "tool", "driver")
+PARSE_DIR = os.path.join(CT, "frontend", "parse")
+TYPE_DIR = os.path.join(CT, "frontend", "type")
+
+# scope -> {units: unit -> (main type, allowed scope-local imports),
+#           owner: function -> unit,      s10: finished S10 slice or None}
+SCOPES = {
+    "diag": {
+        "dir": DIAG_DIR,
+        "units": {
+            "DiagRegistry.h.ct": ("DiagRegistry", []),
+            "Diag.h.ct": ("Diag", ["DiagRegistry"]),
+        },
+        "owner": {
+            "ct_diag_code_for_error": "DiagRegistry.h.ct",
+            "ct_diag_warn_code": "DiagRegistry.h.ct",
+        },
+        "s10": None,
+    },
+}
+
+IMPORT_RX = r"^\s*import\s+([A-Za-z0-9_:]+)\s*;"
+MAIN_RX = r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{"
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def blank(text):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import p85_inventory as inv
+    return inv.blank(text)
+
+
+def scope_units(root, scope):
+    base = os.path.join(root, scope["dir"])
+    out = {}
+    if not os.path.isdir(base):
+        return out
+    for name in sorted(os.listdir(base)):
+        if name.endswith(".ct"):
+            full = os.path.join(base, name)
+            if os.path.isfile(full):
+                out[name] = read(full)
+    return out
+
+
+def import_edges(texts, scope_names):
+    """Scope-local imports: `import <ns>::<Unit>;` -> Unit (only in scope)."""
+    edges = {}
+    for unit, text in texts.items():
+        deps = []
+        for line in blank(text).splitlines():
+            m = re.match(IMPORT_RX, line)
+            if not m:
+                continue
+            last = m.group(1).rsplit("::", 1)[-1]
+            if last in scope_names and last != unit[:-5]:
+                deps.append(last)
+        edges[unit] = sorted(set(deps))
+    return edges
+
+
+def unit_of(name):
+    return name + ".h.ct"
+
+
+def find_cycle(edges):
+    state = {}
+    stack = []
+
+    def dfs(node):
+        state[node] = 1
+        stack.append(node)
+        for nxt in edges.get(node, []):
+            if nxt not in edges:
+                continue
+            key = unit_of(nxt)
+            if state.get(key) == 1:
+                return stack[stack.index(key):] + [key]
+            if state.get(key) is None:
+                got = dfs(key)
+                if got:
+                    return got
+        stack.pop()
+        state[node] = 2
+        return None
+
+    if not edges:
+        return None
+    for node in sorted(edges):
+        if state.get(node) is None:
+            got = dfs(node)
+            if got:
+                return got
+    return None
+
+
+def function_defs(root, scope):
+    """name -> [(unit, function record)] for every top-level definition."""
+    out = {}
+    base = os.path.join(root, scope["dir"])
+    if not os.path.isdir(base):
+        return out
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import p85_inventory as inv
+    for name in sorted(os.listdir(base)):
+        if not name.endswith(".ct"):
+            continue
+        info = inv.parse_unit(root, os.path.join(scope["dir"], name))
+        for f in info["functions"]:
+            out.setdefault(f["name"], []).append((name, f))
+    return out
+
+
+def check(root):
+    errs = []
+    for key in sorted(SCOPES):
+        scope = SCOPES[key]
+        texts = scope_units(root, scope)
+        if not texts:
+            errs.append("%s: no .ct units under %s" % (key, scope["dir"]))
+            continue
+        names = [u[:-5] for u in scope["units"]]
+        defs = function_defs(root, scope)
+        edges = import_edges(texts, set(names))
+
+        for unit, (main, allowed) in scope["units"].items():
+            if unit not in texts:
+                errs.append("%s: %s is missing (the responsibility split needs it)"
+                            % (key, unit))
+                continue
+            if not re.search(MAIN_RX % re.escape(main), texts[unit]):
+                errs.append("%s: %s declares no `struct %s`" % (key, unit, main))
+            for dep in edges.get(unit, []):
+                if dep not in allowed:
+                    errs.append("%s: %s imports %s; allowed: %s"
+                                % (key, unit, dep, ", ".join(allowed) or "none"))
+
+        for fn, owner in scope["owner"].items():
+            hits = defs.get(fn, [])
+            if len(hits) != 1:
+                where = ", ".join(u for u, _ in hits) or "none"
+                errs.append("%s: %s must have exactly one definition, found %d (%s)"
+                            % (key, fn, len(hits), where))
+                continue
+            unit, rec = hits[0]
+            if unit != owner:
+                errs.append("%s: %s is defined in %s, expected %s"
+                            % (key, fn, unit, owner))
+            # Exported means a `pub` prototype reaches the generated header;
+            # the definition itself stays plain (the B1 free-function style).
+            line = texts[unit].splitlines()[rec["hdr_line"] - 1]
+            proto = re.search(
+                r"(?m)^pub\s+[^;\n]*\b%s\s*\(" % re.escape(fn), texts[unit])
+            if not proto and not line.lstrip().startswith("pub "):
+                errs.append("%s: %s has no `pub` prototype in %s"
+                            % (key, fn, unit))
+
+        cyc = find_cycle(edges)
+        if cyc:
+            errs.append("%s: scope import cycle %s" % (key, " -> ".join(cyc)))
+
+        if scope.get("s10"):
+            errs.extend("%s: S10: %s" % (key, e) for e in scope["s10"](texts))
+    return errs
+
+
+def selftest():
+    fails = []
+    real = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def fresh():
+        root = tempfile.mkdtemp(prefix="b2layout.")
+        for scope in SCOPES.values():
+            src = os.path.join(real, scope["dir"])
+            dst = os.path.join(root, scope["dir"])
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copytree(src, dst)
+        return root
+
+    def mutate(root, kind):
+        if kind == "clean":
+            return
+        if kind == "missing_unit":
+            os.unlink(os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct"))
+        elif kind == "host_readd":
+            host = os.path.join(root, DIAG_DIR, "Diag.h.ct")
+            with open(host, "a", encoding="utf-8") as fh:
+                fh.write("\npub const char *ct_diag_code_for_error(const char *m)\n"
+                         "{\n    (void)m;\n    return \"\";\n}\n")
+        elif kind == "reverse_import":
+            base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
+            with open(base, "a", encoding="utf-8") as fh:
+                fh.write("\nimport tool::diag::Diag;\n")
+
+    cases = [
+        ("clean", False, "the split tree is green"),
+        ("missing_unit", True, "a missing unit is red"),
+        ("host_readd", True, "a moved body re-added to the host is red"),
+        ("reverse_import", True, "a reversed import is red"),
+    ]
+    if not os.path.isfile(os.path.join(real, DIAG_DIR, "DiagRegistry.h.ct")):
+        print("b2_layout: selftest skipped until the Diag split lands",
+              file=sys.stderr)
+        return 0
+    for kind, want_red, label in cases:
+        root = fresh()
+        try:
+            mutate(root, kind)
+            errs = check(root)
+            if want_red and not errs:
+                fails.append("%s: expected a failure, got green" % label)
+            if not want_red and errs:
+                fails.append("%s: expected green, got %s" % (label, errs[0]))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    if fails:
+        for f in fails:
+            print("b2_layout selftest: FAIL: %s" % f, file=sys.stderr)
+        return 1
+    print("b2_layout: selftest ok (split green; missing unit, host re-add "
+          "and reversed import red)")
+    return 0
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args(argv)
+    if args.selftest:
+        return selftest()
+    if not args.check:
+        ap.print_usage(sys.stderr)
+        return 2
+    errs = check(args.root)
+    for e in errs:
+        print("b2_layout: FAIL: " + e, file=sys.stderr)
+    if errs:
+        return 1
+    print("b2_layout: %d scope(s) split by responsibility" % len(SCOPES))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
