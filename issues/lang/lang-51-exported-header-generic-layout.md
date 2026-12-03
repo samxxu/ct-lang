@@ -462,3 +462,139 @@ check-sanitizers: OK (709 checks, no sanitizer report)
 ASan/UBSan 覆盖有效；该脚本按设计 `detect_leaks=0`（编译器 arena 长活），
 生成程序的泄漏由 §9.3 的 `leaks`/LSan 腿负责。本机 Apple clang 的 LSan
 不可用，Linux LSan 腿在 CI 执行，未在本机声称跑过。
+
+## 10 REV P1/P2 处置（分支 `issue/lang51fix2`，baseline `4adc4f344`）
+
+> 只在本 worktree 改动；未 push、未改版本（`CTC_VERSION` 仍 `1.2.6`）、未 tag；
+> 先红后绿、独立提交；独立 TMPDIR（`/tmp/dev-lang51fix2-tmp`）。
+
+### 10.1 P1 seed 陈旧（`Module.c` 行号 +1）
+
+- 现象：`check-seed` round 1 报 `Module.c differs from the seed`。
+- 根因：main 的 `327189d55` 把 `Module.h.ct` 的 `ct_unit_dead_builtin` 注释
+  3 行改成 4 行；`Module.c` 的 `/* …Module.h.ct:NNNN */` 行号注释随之整体
+  +1，而上次 seed 重钉 `ec73f58f0` 早于该注释改动。
+- 红证（baseline `4adc4f344`）：
+
+  ```console
+  $ TMPDIR=/tmp/dev-lang51fix2-tmp bash selfhost/check-seed.sh
+  ok   manifest: 95 .c + 97 .h, every digest matches
+  ok   cc builds the seed warning-free (95 .c + 97 .h)
+  ok   the seed binary runs (ct v1.2.6)
+  FAIL round 1: Module.c differs from the seed
+      --- bootstrap/ct-ast/Module.c
+      +++ .../r1/Module.c
+      @@ -417,14 +417,14 @@
+       static struct frontend_module_Unit * frontend_module_g_units;
+  ok   round 2: the rebuild is a fixpoint (both rounds byte-identical)
+  ok   negative: a hand-edited seed copy is rejected
+  check-seed: FAIL (1 failure(s))
+  $ echo $?
+  1
+  ```
+
+- 处置：`bash selfhost/gen-seed.sh` 重出（冻结 seed 作发射器，未手改）；
+  `Module.c` 的 114 行行号注释整体 +1。
+- 绿证：
+
+  ```console
+  $ TMPDIR=/tmp/dev-lang51fix2-tmp bash selfhost/check-seed.sh
+  ok   manifest: 95 .c + 97 .h, every digest matches
+  ok   round 1: the seed rebuilds ct-ast byte-identically
+  ok   round 2: the rebuild is a fixpoint (both rounds byte-identical)
+  ok   negative: a hand-edited seed copy is rejected
+  check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+  ```
+
+### 10.2 P2 两类前向引用仍落 cc
+
+- 现象：
+  - 无 namespace：`pub struct A { Vec<B> b; } use Drop;` 写在 `B` 前，
+    cc 报 `must use 'struct' tag to refer to type 'B'`；
+  - `namespace lib;`：`pub struct A { Vec<Vec<B>> v; } use Drop;` 写在 `B` 前，
+    cc 报 `unknown type name 'B'`。
+- 根因：F2b 以「实例名是否与规范名不同」判断前向引用，这两类都看不出来：
+  - 无 namespace 时 `Vec_B` 与 B 声明后的编码相同，名字比较无差别；
+  - 嵌套时裸 `B` 在内层实例里，外层 ctype 已带 `struct` 前缀，旧逻辑跳过
+    含 `<`/`>` 的实参，`Vec_Vec__B` 被当成规范名。
+- 处置（`753861b2b`）：新增 `header_inst_forward`，按实参的 C 拼写判定——
+  按值实参不带 `struct`/`union`/`enum` 前缀、且能在当前单元/命名空间解析到
+  结构行，即为声明前引用，直接给 LANG-50 固定诊断；嵌套实例递归检查。
+  `header_inst_display_at` 递归归一嵌套实例名。
+- 红证（baseline `4adc4f344`，`a0dc8ca99`）：
+
+  ```console
+  $ TMPDIR=/tmp/dev-lang51fix2-tmp sh test/ast/lang51_export_layout.sh <baseline ct-ast>
+  FAIL lang51: lang51_forward_plain: fixed diagnostic
+    .ctbuild/x.h:31:28: error: must use 'struct' tag to refer to type 'B'
+  FAIL lang51: lang51_forward_plain: the failure reached cc
+  FAIL lang51: lang51_forward_nested: fixed diagnostic
+    .ctbuild/Vec.h:38:28: error: unknown type name 'B'
+  FAIL lang51: lang51_forward_nested: the failure reached cc
+  lang51: 37 passed, 4 failure(s)
+  $ echo $?
+  1
+  ```
+
+- 绿证（新 seed 构建的 ct-ast）：
+
+  ```console
+  ok   lang51_forward_plain: fixed layout diagnostic
+  ok   lang51_forward_plain: no cc failure
+  ok   lang51_forward_plain_ok: declared-before-use stays complete
+  ok   lang51_forward_nested: fixed layout diagnostic
+  ok   lang51_forward_nested: no cc failure
+  lang51: 41 passed, 0 failure(s)
+  ```
+
+- 固定诊断样例：
+
+  ```console
+  $ ct build -I . prog.ct -o out/prog
+  ./lib/x.h.ct:1:23: error: exported field 'b' uses generic instance 'Vec_B' whose layout is not available in this header; use a pointer field (D-037)
+  ./lib/x.h.ct:2:28: error: exported field 'v' uses generic instance 'Vec_Vec__lib____B' whose layout is not available in this header; use a pointer field (D-037)
+  $ echo $?
+  1
+  ```
+
+- 不误伤：`B` 先声明（无 namespace）继续生成 `struct B` 原型；`struct lib_B`
+  规范拼写、标量/`String`/`Str` 实参与 include 的 C typedef 不命中；既有
+  `lang51_mutual`/`lang51_mutual_fwd` 仍报递归诊断。
+
+### 10.3 提交（`4adc4f344..HEAD`）
+
+| sha | 内容 |
+| --- | --- |
+| `a0dc8ca99` | `test(ast): LANG-51 P2 红 — 无 namespace / 嵌套前向引用不得落 cc`（父 `4adc4f344`） |
+| `753861b2b` | `fix(selfhost): LANG-51 P2 前向引用按类型拼写识别，不再落 cc` |
+| `a6d62e456` | `docs(history): LANG-51 P2 后 p88 发射 C pin 126387 -> 126495` |
+| `cdc220c60` | `chore(seed): LANG-51 REV P1/P2 重钉 bootstrap/MANIFEST`（gen-seed，未手改） |
+| 本次 docs 提交 | `docs(issues): LANG-51 REV P1/P2 处置与门禁` |
+
+### 10.4 门禁（最终树，TMPDIR `/tmp/dev-lang51fix2-tmp`）
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-all` | `check-all: OK (9 hard gates green)`（G0/G8 前置也绿） |
+| gate 1 L0 | `test/run: 4 passed, 0 failed` |
+| gate 7 pkg | `== summary: 165 passed, 0 failed ==` |
+| gate 8 check-ast | `== summary: 1839 passed, 0 failed, 6 skipped ==`；`lang51: 41 passed, 0 failure(s)`、`lang50: 0 failure(s)`；`self-compile (fixpoint: 2 rounds byte-identical)`；`p88/metrics` ok |
+| gate 9 warnings | `check-warnings: 710 ok, 0 failed` |
+| gate 10 semantics | `check-semantics: OK (24 assertions)` |
+| gate 11 docs | `check-docs: OK (... v1.2.6, 9 hard gates ...)` |
+| gate 12 goldens | `check-goldens-ast: 25/25`；`check-emit-goldens: 4/4`；`archive-manifest: OK (46 files)` |
+| gate 13 seed | `check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| gate 14 security | `security probes: 10 PASS, 0 EXPECTED-FAIL` |
+| p88 metrics | `emitted C 49169 -> 126495`（pin 已更新，`p88metrics: 9 passed, 0 failed`） |
+| sanitizer | `check-sanitizers: OK (709 checks, no sanitizer report)` |
+| `g0` / `g1` / `g6` / `g8` | `g0: OK (block 1.18.0, session-map present)`；`g1: OK (77 cards/77 rows)`；`g6: OK (405 issues)`；`g8: OK (PN-2 version coherence; 9 legacy offsets)` |
+| 版本 | 仍 `1.2.6`（`CTC_VERSION` 未动；未 bump `1.3.0`，未 tag） |
+
+### 10.5 边界
+
+- 指针实参的声明前引用（`Vec<B *>` 写在 `B` 前）仍只在 cc 失败；不属本次
+  REV P2 的两个按值形态，本次未改，留作后续观察。
+- 红证由 baseline `4adc4f344` 的冻结 seed 构建的 ct-ast 产生，未用工作树
+  当前产物复跑。
+- 生成头在失败路径可能留下 `.ctbuild/Vec.h` 等层头，但不产生可消费的
+  `.h`/`.c` 组合；`ct build` 在 cc 前非零退出。
