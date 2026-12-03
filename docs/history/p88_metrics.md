@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=115528 io_cap=2048
+     emitted_before=48223 emitted_after=115572 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -963,3 +963,9 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   115177 → 115528（+351：新单元函数体 + 两个包装；只改编译器自身源码）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
   （92 .c + 94 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
+
+- **SH-126 B4 CleanupPlanner S10（链向量化）后的 live 校准**：scope 链由
+  调用方 `int chain[LX_MAX_CHAIN]` 换成 `Vec<int>`，删除 256 上限与四个
+  调用方的栈数组。发射 C 115528 → 115572（+44：向量推送/取值与释放；
+  只改编译器自身源码）。用户语料 1,254 文件逐字节、25 goldens、自举两轮
+  与 seed 两轮（92 .c + 94 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍 76。
