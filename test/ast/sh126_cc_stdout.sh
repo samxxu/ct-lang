@@ -50,6 +50,29 @@ case_line "layer-Str-String" "str" \
     "'cc' -std=c99 -I '@OUT@' '@OUT@/Vec.c' '@OUT@/Str.c' '@OUT@/String.c' '@OUT@/prog.c' '-o' 'a.out'" \
     test/ast/230_str_embedded_nul/prog.ct
 
+# A mapping unit's sibling shim is part of the program: its include root comes
+# before the product directory and its `.shim.c` joins the sources (batch 39).
+shim_src="$tmp/shimsrc"
+shim_out="$tmp/shimout"
+mkdir -p "$shim_out"
+cp -r test/modules/map_unit_shim "$shim_src" || {
+    bad "shim" "cannot copy test/modules/map_unit_shim"
+}
+if [ -d "$shim_src" ]; then
+    if ! "$CT" build --emit-c "$shim_src/main.ct" -o "$shim_out" \
+            >"$tmp/shim.out" 2>"$tmp/shim.err"; then
+        bad "shim" "build failed: $(cat "$tmp/shim.err")"
+    else
+        got=$(sed -e "s|$shim_out|@OUT@|g" -e "s|$shim_src|@SRC@|g" "$tmp/shim.out")
+        want="'cc' -std=c99 -I '@SRC@/lib' -I '@OUT@' '@OUT@/main.c' '@SRC@/lib/lib.shim.c' '-o' 'a.out'"
+        if [ "$got" = "$want" ]; then
+            ok "shim root and source"
+        else
+            bad "shim root and source" "want: $want / got: $got"
+        fi
+    fi
+fi
+
 # The printed line must be one line and must not have run the compiler.
 lines=$(wc -l <"$tmp/plain.out" | tr -d ' ')
 if [ "$lines" = "1" ]; then
