@@ -142,3 +142,115 @@ S11 棘轮（`tools/dogfood_metrics.py`）未在本片新建，留给 B1 起按�
 `check-goldens-ast: 25/25`；`check-warnings: 635 ok, 0 failed`；`p88/metrics` ok；
 `g0`/`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4。`check-dist-install` 在本机按设计
 skip（exit 77，Linux x64 专用）。红证按 T-7 待 VERIFY/REV 签字，本节不自签。
+
+## 8 B1 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `0f11aef4`；`CTC_VERSION` 仍 1.2.4。B1 按设计分两段：①搬移（去 trait + 6 组件）、
+②S10 范式换血。**本窗口完成段①全部，段②未开工**；按“不半搬”规则停在完整可编译片，
+不把半截 S10 写进树。提交全部在本 worktree，未 push。
+
+### 8.1 段① 提交链（自下而上，每片先红后绿）
+
+| 片 | 红（test） | 绿（impl） | 内容 |
+| --- | --- | --- | --- |
+| 1 | `e1c4ac8c` | `8e508110` | 去 `trait PkgOps`：45 方法 → `pkgo_*` 自由函数；调用点改显式 `self` |
+| 2 | `87c00a5f` | `d496cce1` | 拆 `PkgText`：owned 池 + grow-retry 文本 + `Pkg`/`PkgRec`（零依赖基座） |
+| 3 | `2e696837` | `7549a6fe` | 拆 `PkgMeta`：清单/版本/range/identity/索引行；`g_pkg` 移入 PkgText |
+| 4 | `9210aac0` | `3472dfa8` | 拆 `PkgStore`/`PkgLock`/`PkgGit`/`PkgInstall`，`Pkg` 收为组合根 |
+| 5 | — | `464aa7c7` | J3：`gen-seed.sh` 重生成 bootstrap（81 `.c` + 83 `.h`） |
+| 6 | — | `01cfec55` | J5：`p88_metrics` live pin 106151 → 107513 |
+
+**红证**（T-7 格式；脚本 `tools/pkg_layout_check.py` 已挂进 `check-ast` 的 SH-126 段）：
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| 1 | `0f11aef4` | `python3 tools/pkg_layout_check.py --check` | 1 | `pkg_layout: FAIL trait PkgOps is still declared in selfhost/ct-ast/tool/pkg`；`FAIL impl PkgOps ...`；`FAIL use PkgOps ...`；45 × `method <m>: expected exactly one pkgo_<m> definition, found 0`；共 93 findings |
+| 2 | `8e508110` | 同上 | 1 | `pkg_layout: FAIL PkgText.h.ct is missing: the component split needs its base unit` |
+| 3 | `d496cce1` | 同上 | 1 | `FAIL PkgMeta.h.ct is missing ...`；`FAIL g_pkg must be defined once in PkgText.h.ct, found none`；`FAIL a static g_pkg still shadows the shared instance` |
+| 4 | `7549a6fe` | 同上 | 1 | `FAIL PkgStore.h.ct is missing ...`；`FAIL PkgLock.h.ct ...`；`FAIL PkgGit.h.ct ...`；`FAIL PkgInstall.h.ct ...` |
+
+每片的 `--selftest` 末版为 **7 个负例全红 + 干净拆分绿**：trait 回来、残留
+`self->method`、方法被删、组件单元缺失、文本函数重复、`tool/pkg` import 环、
+`g_pkg` 回插为 static。B1 未给每个负例单独做“当前代码复跑”的红证；负例本身在
+`--selftest` 内构造并通过，实现前首跑的输出见上表。
+
+### 8.2 组件布局（实测，非照抄设计表）
+
+```text
+PkgText (390)  <- PkgMeta (875) <- PkgStore (578) <- PkgLock (571)
+                                                 <- PkgGit (443)
+                                                 <- PkgInstall (1631) <- Pkg (1226，组合根)
+PkgIndex (161) 仍是既有独立单元；PkgMeta -> PkgIndex 是实测依赖
+（index_name_ok / index_version_ok），PkgIndex 不反向依赖，无环。
+```
+
+| 单元 | 内容 | import |
+| --- | --- | --- |
+| `PkgText` | owned `Vec<char *>`、`pkg_text_*`/`owned_*`/`row`、`pub struct Pkg`、`pub struct PkgRec`、唯一实例 `pub struct Pkg g_pkg` | 无（零依赖） |
+| `PkgMeta` | `read_manifest`、`read_identity`/`read_meta`、`version_*`、`range_match`、`check_requires`、`deps_*`、`split_spec`/`is_git_ref`/`git_url`/`git_name`/`dep_name`、`url_*`、`index_row_*`、`index_legacy_msg`、`pkg_index_lookup`、`sha_hex_ok`；`DepList`/`IndexRow` | Text、PkgIndex |
+| `PkgStore` | `sha256*`/`sha_*`、`copy_file`/`copy_tree`、`dir_digest`、`ensure_dir`、`store_*`、`mkdirs`、`identity_check`；`Sha256`/`ShaPaths`、`g_hexd`/`g_sha_k` | Text、Meta |
+| `PkgLock` | `lock_reserve`、`lockrows/lockparsed/ptrrows ensure`、`seen/recs ensure`、`verify_lock`、`lock_keep`、`update*`、`verify*`、`strict`；`LockRow`/`LockParsedRow` | Text、Meta、Store |
+| `PkgGit` | `git_diag`、`scrub`、`git_avail`、`sh_quote*`、`git_run`、`read_line_of`、`git_pick_tag` | Text、Meta |
+| `PkgInstall` | `fetch_git`、`get_git`、`get_spec`、`get_one`、`remember_dep`、`get`、`install`、`get/install_main`、`migrate` | Text、Meta、Store、Lock、Git |
+| `Pkg` | `ct_pkg_*` / `ct_index_*` 入口、`ct_pkg_lock_roots`、`index_verify/refresh` | 上述全部 + PkgIndex |
+
+**两处设计表修正（按实测调用图）**：
+1. `fetch_git`/`get_git` 落 **PkgInstall** 而非 PkgGit：`fetch_git` 递归调
+   `get_spec`，放 PkgGit 会形成 Git↔Install 环；PkgGit 保留 Vcs 原语。
+2. 索引行解析/lookup 落 **PkgMeta**（只依赖 Text/PkgIndex）；`index_verify/refresh`
+   是命令层，留 facade。`PkgIndex` 本身未改，避免扩大 B1 范围。
+
+`struct Pkg` 与 `g_pkg` 在 PkgText，是“共享状态先对象化”的最小落点：
+每个组件都 import 同一单元、读写同一实例，行为与单文件时逐字节一致。
+`Pkg.h.ct` 不再定义 `struct Pkg`、也不再有 `pub struct Pkg` 标记（facade 是函数组）；
+`unit-name-lint` 只检查 `selfhost/ct-ast/*.h.ct` 顶层，`tool/pkg` 子目录不在其扫描内。
+
+### 8.3 判据对照（HEAD 见 §8.5；命令均在本 worktree 实跑）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 函数体多重集 | `sh94_split_check.py --baseline 7549a6fe` → `1884 bodies, multiset identical`；纯搬移片逐哈希相同。去 trait 片因调用形态改变，做**归一化等价**：基线 `0f11aef4` 的 101 个函数体，把 `pkgo_m(self, …)`/`pkgo_m(&g_pkg, …)` 还原为 `self->m(…)`/`g_pkg.m(…)` 后，101/101 哈希相同 |
+| J1 用户语料逐字节 | `CT_C_BOUNDARY=allow bash selfhost/check-goldens-ast.sh <new ct>` → 25/25 |
+| 包管理回归 | `bash test/pkg/run.sh`（用本批重建的 ct-ast）→ 165 passed / 0 failed |
+| J2 上限镜像 | `python3 tools/limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift |
+| J3 seed | `bash selfhost/check-seed.sh` → `OK (81 .c + 83 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
+| 自举不动点 | seed emit 与“新编译器 emit”`diff -r` 无差异 |
+| J4 硬门 | `bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`；`check-ast` 1824 passed / 0 failed / 6 skipped；`check-warnings` 641 ok / 0 failed |
+| J5 p88 | 发射 C 106151 → 107513；`bash test/ast/p88_metrics.sh .temp/ct-seed2` → 9 passed / 0 failed；用户语料 25/25、切片 76 不变 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178 OK；docs 门禁见 §8.5 |
+| J7 单元 | 6 个新组件各 1 个命名 main type + 工具 `pkg_layout_check.py` 校验；`tool/pkg` import 环 0 |
+| J8 记录 | 本节；版本仍 1.2.4，未 tag/push |
+
+**行数**：`Pkg.h.ct` 5,682 → 1,226；新增 PkgText 390 + PkgMeta 875 + PkgStore 578 +
+PkgLock 571 + PkgGit 443 + PkgInstall 1,631 = 4,488 行；`tool/pkg` 合计 5,875 行
+（含既有 PkgIndex 161），另有生成器工具 300 行。
+
+### 8.4 段②（S10）状态：未开工
+
+**未动**。设计 §5 的 S10 清单（`seen` 的 `char **` → `Vec<const char *>`、`recs` 的
+`struct PkgRec *` → `Vec<struct PkgRec>`、`read_manifest`/`git_diag` 的 `if/else if`
+→ `match`、手工回滚 → `errdefer`/`?`、路径 `snprintf` → `ct_internf`）一项都没落代码。
+理由：段①已用满本窗口的“完整可编译片”额度；S10 是行为等价但生成 C 允许差异的
+第二段，必须单独重钉 goldens 25/25、seed 两轮与 p88 live pin，按 3–4 周估算不是
+一次会话能收口的工作。半改 `seen`/`recs` 会让状态布局处于两套形态之间，违反
+“不半搬”。下一窗口建议顺序：①`seen` → `Vec<const char *>`（PkgText/PkgLock/PkgInstall
+三点）；②`recs` → `Vec<struct PkgRec>`；③`read_manifest`/`git_diag` 的 `match`；
+④回滚点 `errdefer`/`?`；每步独立红绿 + 独立 seed/p88 提交。S11 的
+`tools/dogfood_metrics.py` 仍未建（B0 已说明留到 B1 起），本片也未建。
+
+### 8.5 回滚点与终验
+
+- 段①每片可独立 `git revert`：`8e508110` 回 trait 形态、`d496cce1` 回单文件 de-trait、
+  `7549a6fe` 回 PkgText 两层、`3472dfa8` 回 PkgText+PkgMeta；`464aa7c7`（seed）与
+  `01cfec55`（p88）各自独立可回退。
+- 终验（本机 macOS，`bash selfhost/check-all.sh`）：
+  - `check-all: OK (9 hard gates green)`
+  - gate 7 `test/pkg/run.sh` → 165 passed / 0 failed
+  - gate 8 `check-ast` → 1824 passed / 0 failed / 6 skipped（含新增 B1 布置棘轮）
+  - gate 9 `check-warnings` → 641 ok / 0 failed
+  - gate 11 `check-docs` → OK
+  - gate 12 `check-goldens-ast` → 25/25
+  - gate 13 `check-seed` → OK（81 `.c` + 83 `.h`，两轮逐字节，hand-edit 负例红）
+  - gate 14 security → 10 PASS / 0 EXPECTED-FAIL
+  - `p88/metrics` ok；`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4
+  - `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）

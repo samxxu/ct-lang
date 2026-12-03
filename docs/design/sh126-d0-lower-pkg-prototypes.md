@@ -198,6 +198,12 @@ $ ./strat.bin
 ② 组件拆分可能产生 import 环（需先拆 `PkgText`）；③ `Pkg.h.ct` 头注释明确说
 “单 impl 不能跨单元”，去 trait 是拆分的硬前置；④ 本片不做 B2/B3/B4。
 
+**实施回填（2026-12-03，B1 段①）**：6 组件 + facade 已按本表落盘，两处按实测
+调用图修正——`fetch_git`/`get_git` 落 `PkgInstall`（`fetch_git` 递归调 `get_spec`，
+放 `PkgGit` 会 Git↔Install 成环），索引行解析/`pkg_index_lookup` 落 `PkgMeta`
+（只依赖 Text/PkgIndex）；`struct Pkg` 与唯一实例 `g_pkg` 落 `PkgText` 作为共享状态
+基座。段②（S10）未开工，状态与回滚点见 SH-126 §8。
+
 ## 6 复现
 
 ```console
