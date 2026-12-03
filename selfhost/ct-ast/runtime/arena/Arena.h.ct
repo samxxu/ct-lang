@@ -142,7 +142,7 @@ pub struct Node {
     const char *text2;
     const char *text3;
     /* Phase 53: the receiver type of an optional-chain node, kept beside the
-       result type so the emitter can declare its `__ct_optN` temporary. */
+       result type so the emitter can declare its `_ct_optN` temporary. */
     const char *text4;
     /* D-028: the C-symbol suffix a subscript sugar resolved to for an
        overloaded method (`$<key>`, empty for a unique name). Its own row

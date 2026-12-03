@@ -360,7 +360,8 @@ pub const char *lw_export_c_name(const char *name)
 
     if (!name || !name[0]) return name;
     if (strcmp(name, "main") == 0) return name;
-    if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "__ct_", 5) == 0) return name;
+    if (strncmp(name, "ct_", 3) == 0 || strncmp(name, "_ct_", 4) == 0
+        || strncmp(name, "__ct_", 5) == 0) return name;
     m = strstr(name, "__ct");
     while (m) {
         const char *p = m + 4;
@@ -450,6 +451,7 @@ pub const char *lw_rewrite_raw(struct LowerSession *w, const char *t)
                         && strncmp(w->m->decls[di].name, t + i, (size_t)(j - i)) == 0) {
                         const char *nm = w->m->decls[di].name;
                         if (strcmp(nm, "main") != 0 && strncmp(nm, "ct_", 3) != 0
+                            && strncmp(nm, "_ct_", 4) != 0
                             && strncmp(nm, "__ct_", 5) != 0) {
                             b[o++] = 'c'; b[o++] = 't'; b[o++] = '_';
                         }
@@ -543,7 +545,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                               t->span.col);
             if (e <= 0) { w->hard = 1; return 0; }
             /* an `into` that addressed its receiver in place is read as the
-               value: `(*__ct_recvN)`; every other temp prints as itself. */
+               value: `(*_ct_recvN)`; every other temp prints as itself. */
             w->l->exprs[e - 1].num = ht;
             w->l->exprs[e - 1].op = (t->kind == TK_INTO_TARGET && t->aux == 2)
                                     ? 1 : 0;
@@ -945,8 +947,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 w->l->exprs[e - 1].text = (t->target_key && t->target_key[0])
                                               ? t->target_key : t->text;
                 if (w->l->exprs[e - 1].text
-                    && strncmp(w->l->exprs[e - 1].text, "__ct_", 5) == 0
-                    && strncmp(w->l->exprs[e - 1].text, "__ct_atomic_", 12) != 0) {
+                    && (strncmp(w->l->exprs[e - 1].text, "_ct_", 4) == 0
+                        || strncmp(w->l->exprs[e - 1].text, "__ct_", 5) == 0)
+                    && strncmp(w->l->exprs[e - 1].text + 1, "_ct_atomic_", 11) != 0) {
                     /* an emitter-injected helper / intrinsic prologue: its C
                        is not a row of the program being printed. The atomic
                        family is different: the emitter writes those as
@@ -1205,7 +1208,7 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             int temp, j, ext;
             if (!a) { backend::lir::lw_abort(w, "L7820"); return 0; }
             /* v1-PH-2 S5: a guard turns the match into the flag-arm shape
-               (`__ct_matchedK`); an or-pattern alone keeps the if/else chain
+               (`_ct_matchedK`); an or-pattern alone keeps the if/else chain
                with a grouped condition. */
             ext = 0;
             for (j = 1; j < t->nkids; j++)
@@ -1308,8 +1311,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
         }
         TExprKind.TK_SLICE() => {
             {
-            /* P-7.2 slice forms: index (`__ct_slice_at`), get (`__ct_slice_get`)
-               and range (`__ct_slice_range`, or the plain `{ptr,len}` pair for
+            /* P-7.2 slice forms: index (`_ct_slice_at`), get (`_ct_slice_get`)
+               and range (`_ct_slice_range`, or the plain `{ptr,len}` pair for
                a whole-array view). `op` is the form, `num` the range's view. */
             e = lmod_new_expr(w->l, LE_SLICE, t->span.file, t->span.line,
                               t->span.col);

@@ -189,7 +189,7 @@ static int lw_is_match_yield(struct LowerSession *w, int tsid)
     if (a->kids[0] <= 0 || a->kids[0] > w->m->nexprs) return 0;
     l = &w->m->exprs[a->kids[0] - 1];
     return l->kind == TK_NAME_LOCAL && l->text
-           && strcmp(l->text, "__ct_mres") == 0;
+           && strcmp(l->text, "_ct_mres") == 0;
 }
 pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
                               int is_expr, int parent, int ext, int set_matched)
@@ -270,7 +270,7 @@ pub int lw_match_arm_block(struct LowerSession *w, int arm_tsid, int match_temp,
         if (ext) {
             /* S5 guard shape: the arm's bindings stay in the arm block; the
                guard and the source body move into a nested block the wrapper
-               prints (`if (guard) { __ct_matchedK = 1; { body } }`). */
+               prints (`if (guard) { _ct_matchedK = 1; { body } }`). */
             inner = lmod_new_block(w->l, LB_BLOCK, body->scope, blk);
             if (inner <= 0) { w->hard = 1; return 0; }
             w->l->blocks[inner - 1].span.file = body->span.file;
@@ -659,7 +659,7 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                 if (ci == 0) { backend::lir::lw_abort(w, "L7555"); return 0; }
                 {
                     const char *recv = runtime::text::ct_internf(
-                        "%s[__ct_i]", v->name ? v->name : "");
+                        "%s[_ct_i]", v->name ? v->name : "");
                     if (backend::lir::lw_vptr_stmts(w, tag, recv, stmts,
                                       (int)sizeof(stmts), &cs, 0) != 0
                         || cs == 0) {
@@ -884,7 +884,7 @@ static int lw_stmt_expr(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
             && w->m->exprs[t->kids[0] - 1].kind == TK_NAME_LOCAL)
             tracked = backend::lir::lw_sb_find(w, w->m->exprs[t->kids[0] - 1].text);
         if (tracked >= 0 && !s->is_borrow && backend::lir::lw_own_at(w, tracked)->own) {
-            /* `struct String __ct_soldN = <lhs>; <lhs> = ...; release */
+            /* `struct String _ct_soldN = <lhs>; <lhs> = ...; release */
             int stmp, ta = w->m->exprs[t->kids[0] - 1].target_a;
             if (ta <= 0 || ta > w->m->nvars) {
                 backend::lir::lw_abort(w, "Lownrebind");
@@ -978,10 +978,10 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
     if (ids.len() > 0) ids.release();
     {
         /* SH-102 first: a live owning string handle forces the value
-           into `__ct_sretN` and releases the other handles first.
+           into `_ct_sretN` and releases the other handles first.
            D-013 §3: a return that hands back a *place* of an owning
-           type takes its own reference (`__ct_sretN =
-           <pfx>_retain(&__ct_sretN);`) -- a local handle is moved. */
+           type takes its own reference (`_ct_sretN =
+           <pfx>_retain(&_ct_sretN);`) -- a local handle is moved. */
         int q, moved = -1, active = 0;
         int ret_own, need_retain = 0, void_ret;
         const char *ret_pfx = 0;
@@ -1050,7 +1050,7 @@ static int lw_stmt_ret(struct LowerSession *w, struct ct_tstmt *s, int tsid, int
             }
             /* LANG-42 (D34-8 档2): every owner that is not moved out
                is released here, on the return edge, so the release
-               prints after the `__ct_sretN` write and before the
+               prints after the `_ct_sretN` write and before the
                `return`. A view return releases its owner too: a local
                owner dies with the frame (SH-106 lints that escape),
                and a by-value parameter's caller reference keeps the

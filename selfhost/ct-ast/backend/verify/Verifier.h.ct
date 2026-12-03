@@ -573,8 +573,8 @@ static int lver_tmp_prefix_ok(const char *nm)
     const char *p;
 
     if (!nm) return 0;
-    if (strncmp(nm, "__ct_", 5) != 0) return 0;
-    p = nm + 5;
+    if (strncmp(nm, "_ct_", 4) != 0) return 0;
+    p = nm + 4;
     if (strncmp(p, "tmp", 3) == 0) p += 3;
     else if (strncmp(p, "recv", 4) == 0) p += 4;
     else if (strncmp(p, "opt", 3) == 0) p += 3;
@@ -720,7 +720,7 @@ static int lver_v9(struct LModule *l)
 }
 
 /* V10: the raw boundary. A raw row has a legal origin and non-empty text, and
-   an untrusted row may not name a compiler-local helper (`__ct_*`) that the
+   an untrusted row may not name a compiler-local helper (`_ct_*`) that the
    LIR does not declare -- that is the "raw reaches into the emitter" fault. */
 static int lver_v10(struct LModule *l)
 {
@@ -739,7 +739,7 @@ static int lver_v10(struct LModule *l)
                   "raw C row has an unknown origin");
             continue;
         }
-        if (!r->trusted && strstr(r->text, "__ct_")) {
+        if (!r->trusted && strstr(r->text, "_ct_")) {
             lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110",
                   "untrusted raw C names a compiler-local helper");
         }
@@ -817,7 +817,7 @@ static void lver_fault(struct LModule *l, const char *key)
     }
     if (strcmp(key, "ir-v10-raw-local") == 0) {
         int rid = backend::lir::lmod_new_rawc(l, LR_INTRINSIC, 0,
-                                              "__ct_secret_helper()");
+                                              "_ct_secret_helper()");
         (void)rid;
         return;
     }

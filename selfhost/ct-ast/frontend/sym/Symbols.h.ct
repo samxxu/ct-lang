@@ -239,7 +239,7 @@ pub struct Var {
     int  is_closure;
     int  closure_id;
     /* P-7.2 (S3 slice prototype): a variable whose declared type is `T[]`.
-       The C storage is `struct __ct_slice`; the element spelling and the
+       The C storage is `struct _ct_slice`; the element spelling and the
        `const` flag stay here because the erased C type cannot carry them.
        `slice_escape` is set on a local view built from a local array, so a
        direct `return` of it can be linted (P-4.3). */
@@ -704,7 +704,7 @@ trait SymbolOps {
     /* The unit a capacity message names: the basename of `path`, or
        "this unit" before the driver binds one. */
     const char *unit_name(void);
-    /* R10: `__ct_` names the compiler's own products. Every declaration category
+    /* R10: `_ct_` names the compiler's own products. Every declaration category
        (local / parameter / global / type / field / function) shares this one
        predicate; the callers report the bare message. */
     int  reserved_name(const char *name);
@@ -1419,7 +1419,7 @@ impl SymbolOps for Symbols {
         return self->errmsg ? self->errmsg : "";
     }
 
-    /* R10: `__ct_` names the compiler's own products. The check used to guard
+    /* R10: `_ct_` names the compiler's own products. The check used to guard
        only locals and parameters; every declaration category shares this one
        predicate now, so a global, function, type or field cannot collide with
        the generated C either. */
@@ -1728,7 +1728,7 @@ impl SymbolOps for Symbols {
         int i;
         struct Var *r;
         (void)self;
-        /* `__ct_` names the compiler's own locals and closure products; a user
+        /* `_ct_` names the compiler's own locals and closure products; a user
            declaration could otherwise collide with them in the generated C. */
         if (self->reserved_name(name))
             return self->fail("identifier '__ct_' is reserved for the compiler");

@@ -72,10 +72,10 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
         if (vi >= 0 && frontend::sym::sym_scope_find_var(self->sym, name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
-               alias declared beside it (`aux = 2` prints `, *__ct_own_N = name`)
+               alias declared beside it (`aux = 2` prints `, *_ct_own_N = name`)
                keeps every release on the symbol this entry was declared as. */
             self->arena->nodes[self->mem->own_decl[d]].aux = 2;
-            self->arena->nodes[v].text2 = runtime::text::ct_internf("__ct_own_%d", self->mem->own_decl[d]);
+            self->arena->nodes[v].text2 = runtime::text::ct_internf("_ct_own_%d", self->mem->own_decl[d]);
             if (!self->arena->nodes[v].text2) return self->sup->fail("out of memory");
         } else {
             self->arena->nodes[v].text2 = runtime::text::ct_intern(name);

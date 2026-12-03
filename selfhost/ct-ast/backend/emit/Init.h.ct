@@ -277,7 +277,7 @@ impl InitOps for Init {
             if (strchr(ft, '*') != 0) continue;
             if (!self->type_needs_init(ft)) continue;
             /* S1a-0 C2n-3: the member path is generated text. Keep it in the
-               run-scoped pool so `recv + "." + field + "[__ct_jN]"` of any
+               run-scoped pool so `recv + "." + field + "[_ct_jN]"` of any
                length stays one exact name; the old 160-byte row cut it and the
                emitted statement named a member that does not exist. */
             sub = tool::sh::ct_scratch_fmt("%s.%s", recv,
@@ -294,9 +294,9 @@ impl InitOps for Init {
                 put_indent(f, ind + depth);
                 /* The bound is a slice of the declaration's suffix; print it
                    directly rather than copying it into a 160-byte row. */
-                fprintf(f, "for (unsigned long __ct_j%d = 0; __ct_j%d < %.*s; __ct_j%d++) {\n",
+                fprintf(f, "for (unsigned long _ct_j%d = 0; _ct_j%d < %.*s; _ct_j%d++) {\n",
                         depth, depth, (int)bl, d + 1, depth);
-                next = tool::sh::ct_scratch_fmt("%s[__ct_j%d]", sub, depth);
+                next = tool::sh::ct_scratch_fmt("%s[_ct_j%d]", sub, depth);
                 sub = next;
                 depth++;
                 d = close + 1;

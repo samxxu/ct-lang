@@ -71,8 +71,8 @@ pub struct ct_lstmt {
     int zero_init;      /* LS_DECL: an owning string local starts `= { 0 }` */
     int retain_rhs;     /* LS_DECL/LS_ASSIGN: wrap the value in `<pfx>_retain(&(...))` */
     const char *retain_pfx; /* LS_DECL/LS_ASSIGN: retain/release prefix */
-    int sold_temp;      /* LS_ASSIGN: `__ct_soldN` materialisation, 0 = none */
-    const char *value_type; /* LS_ASSIGN: the owning C type for `__ct_sold` */
+    int sold_temp;      /* LS_ASSIGN: `_ct_soldN` materialisation, 0 = none */
+    const char *value_type; /* LS_ASSIGN: the owning C type for `_ct_sold` */
     int brace;          /* LS_ASSIGN: wrap in `{ … }` like the owning-handle writer */
     int expr;           /* init / lhs / value / condition / subject */
     int rhs;            /* assignment rhs */
@@ -83,7 +83,7 @@ pub struct ct_lstmt {
     int init_stmt;
     int step;
     int target;         /* jump target block id / foreach container kind */
-    int loop_k;         /* LS_LOOP / LS_FOREACH: the `__ct_*_<k>` counter */
+    int loop_k;         /* LS_LOOP / LS_FOREACH: the `_ct_*_<k>` counter */
     const char *item_type; /* LS_FOREACH: the bound item's C spelling */
     const char *fname;  /* LS_FOREACH: container unit (Vec_<T> / Map_…) */
     int *cleanups;      /* explicit cleanup set at an exit */
@@ -151,7 +151,7 @@ pub struct ct_lfunc {
     const char *name;       /* TIR source key (the emitter's find_func key) */
     const char *cname;      /* the emitted C symbol (differs for impl methods) */
     const char *seam;       /* the key the emitter's body hook passes back */
-    int temp_start;         /* module-wide `__ct_*N` counter at entry */
+    int temp_start;         /* module-wide `_ct_*N` counter at entry */
     int temp_end;           /* ... after this body; the seam keeps them in sync */
     int ret;
     struct ct_lparam *params;

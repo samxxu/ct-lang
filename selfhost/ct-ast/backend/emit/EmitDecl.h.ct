@@ -459,9 +459,9 @@ impl EmitDecl for Emitter {
             any = 1;
         }
         if (!any) return 0;
-        fputs("static void __ct_init(void) __attribute__((constructor));\n", self->out);
-        fputs("static void __ct_init(void) {\n", self->out);
-        fputs("    unsigned long __ct_i;\n", self->out);
+        fputs("static void _ct_init(void) __attribute__((constructor));\n", self->out);
+        fputs("static void _ct_init(void) {\n", self->out);
+        fputs("    unsigned long _ct_i;\n", self->out);
         for (r = 0; r < nr; r++) {
             int n;
             const char *cnt;
@@ -482,9 +482,9 @@ impl EmitDecl for Emitter {
             while (self->arena->nodes[n].text3[ci] && self->arena->nodes[n].text3[ci] != ']') ci++;
             cnt = runtime::text::ct_intern_len(self->arena->nodes[n].text3 + 1,
                                               (int)(ci - 1));
-            recv = runtime::text::ct_internf("%s[__ct_i]", self->arena->nodes[n].text2);
+            recv = runtime::text::ct_internf("%s[_ct_i]", self->arena->nodes[n].text2);
             if (!cnt || !recv) return self->fail("out of memory");
-            fprintf(self->out, "    for (__ct_i = 0; __ct_i < %s; __ct_i++) {\n", cnt);
+            fprintf(self->out, "    for (_ct_i = 0; _ct_i < %s; _ct_i++) {\n", cnt);
             if (self->init->emit_vptr_stmts(recv, self->arena->nodes[n].text, 2) != 0) return -1;
             fputs("    }\n", self->out);
         }
@@ -687,7 +687,7 @@ impl EmitDecl for Emitter {
                    trait's slot does (D035-7 keeps them in agreement). */
                 if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
                 fputs(") {\n", self->out);
-                fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
+                fprintf(self->out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!sb_begin(self, self->arena->nodes[m].text2, sname))
                     return self->fail("out of memory");
@@ -879,7 +879,7 @@ impl EmitDecl for Emitter {
                 if ((self->arena->nodes[m].sflags & 1) != 0) fputs(", ...", self->out);
                 fputs(") {\n", self->out);
                 if (!is_static)
-                    fprintf(self->out, "    %s *_self = (%s *)self;\n", sname, sname);
+                    fprintf(self->out, "    %s *_self = self;\n", sname);
                 /* SH-102: retain the by-value string parameters at entry. */
                 if (!sb_begin(self, self->arena->nodes[m].text2, sname))
                     return self->fail("out of memory");
@@ -1041,7 +1041,7 @@ impl EmitDecl for Emitter {
                         sname);
             else
                 fprintf(self->out, "void ct_%s_Drop_drop(void *self) {\n", sname);
-            fprintf(self->out, "    struct %s *_self = (struct %s *)self;\n", sname, sname);
+            fprintf(self->out, "    struct %s *_self = self;\n", sname);
             if (host_hidden) {
                 fputs("    (void)_self;\n}\n\n", self->out);
                 continue;
@@ -1535,20 +1535,20 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     {
         static int sassert_n = 0;
         fprintf(self->out,
-                "typedef char __ct_sassert%d[(offsetof(struct %s, tag) == 0) ? 1 : -1] __attribute__((unused));"
+                "typedef char _ct_sassert%d[(offsetof(struct %s, tag) == 0) ? 1 : -1] __attribute__((unused));"
                 " /* %s: the tag must come first */\n",
                 sassert_n++, tag, tag);
         if (has_payload) {
             fprintf(self->out,
-                    "typedef char __ct_sassert%d[(offsetof(struct %s, u) >= sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[(offsetof(struct %s, u) >= sizeof(int)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the payload union must follow the tag */\n",
                     sassert_n++, tag, tag);
             fprintf(self->out,
-                    "typedef char __ct_sassert%d[(offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[(offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the tag must end before the payload union */\n",
                     sassert_n++, tag, tag, tag);
             fprintf(self->out,
-                    "typedef char __ct_sassert%d[(sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[(sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the payload must fit */\n",
                     sassert_n++, tag, tag, tag, tag);
         }
@@ -1583,9 +1583,9 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
                 if ((*self->line_mode))
                     fprintf(self->out, "#line %d \"%s\"\n", c->line, self->path);
                 fprintf(self->out, "/* closure at %s:%d */\n", self->path, c->line);
-                fprintf(self->out, "struct __ct_cl_env_%d {\n", ci);
+                fprintf(self->out, "struct _ct_cl_env_%d {\n", ci);
                 if (c->ncap == 0)
-                    fputs("    char __ct_cl_pad;\n", self->out);
+                    fputs("    char _ct_cl_pad;\n", self->out);
                 for (k = 0; k < c->ncap; k++)
                     fprintf(self->out, "    %s %s;\n", c->cap_type[k], c->cap_name[k]);
                 fputs("};\n", self->out);
@@ -1594,7 +1594,7 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
             if (pass == 1) {
                 /* An enclosing trampoline may call one defined later, so every
                    product gets a prototype before any definition. */
-                fprintf(self->out, "static %s __attribute__((unused)) __ct_cl_tramp_%d(void *self",
+                fprintf(self->out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self",
                         c->ret, ci);
                 for (k = 0; k < c->nparams; k++)
                     fprintf(self->out, ", %s %s", c->ptype[k], c->pname[k]);
@@ -1603,13 +1603,13 @@ pub int emit_closures(struct Emitter *self, const char *owner, int restore_line)
             }
             if ((*self->line_mode))
                 fprintf(self->out, "#line %d \"%s\"\n", c->line, self->path);
-            fprintf(self->out, "static %s __attribute__((unused)) __ct_cl_tramp_%d(void *self",
+            fprintf(self->out, "static %s __attribute__((unused)) _ct_cl_tramp_%d(void *self",
                     c->ret, ci);
             for (k = 0; k < c->nparams; k++)
                 fprintf(self->out, ", %s %s", c->ptype[k], c->pname[k]);
             fputs(") {\n", self->out);
             if (c->ncap > 0)
-                fprintf(self->out, "    struct __ct_cl_env_%d *__ct_cl_e = self;\n", ci);
+                fprintf(self->out, "    struct _ct_cl_env_%d *_ct_cl_e = self;\n", ci);
             else
                 fputs("    (void)self;\n", self->out);
             /* an ignored parameter would trip -Wextra, the same way an impl casts
@@ -1707,7 +1707,7 @@ pub int emit_default_method(struct Emitter *e, int si, const char *stype, int ti
     /* D-035 D3.4: a variadic default body expands with the same slot type. */
     if (sig->variadic) fputs(", ...", e->out);
     fputs(") {\n", e->out);
-    fprintf(e->out, "    %s *_self = (%s *)self;\n", stype, stype);
+    fprintf(e->out, "    %s *_self = self;\n", stype);
     /* SH-102: retain the method's by-value string parameters at entry. */
     if (!sb_begin(e, sig->name, stype)) return e->fail("out of memory");
     sb_push_params(e, sig->pnode, 1);

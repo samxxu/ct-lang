@@ -1970,7 +1970,7 @@ impl StmtOps for Stmt {
                 }
                 NodeKind.NK_VAR() if lvi >= 0
                     && self->sym->ret_type[0]
-                    && strcmp(self->sym->ret_type, "struct __ct_slice") == 0
+                    && strcmp(self->sym->ret_type, "struct _ct_slice") == 0
                     && frontend::sym::sym_scope_var_at(self->sym, lvi)->is_array
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_fnparam
                     && !frontend::sym::sym_scope_var_at(self->sym, lvi)->is_global
@@ -2010,7 +2010,7 @@ impl StmtOps for Stmt {
            conversion is a node, so the emitter spells the `{ptr,len}`
            compound literal from the array lvalue. */
         if (self->sym->ret_type[0]
-            && strcmp(self->sym->ret_type, "struct __ct_slice") == 0) {
+            && strcmp(self->sym->ret_type, "struct _ct_slice") == 0) {
             e = self->ex->slice_view_from_array(e);
             if (e < 0) return -1;
         }
@@ -2755,7 +2755,7 @@ impl StmtOps for Stmt {
         typebuf = parsed;
         /* P-7.2: `T[] name` declares a slice local. The `[]` sits between the
            element type and the name, so it is consumed here; the C storage is
-           the erased `struct __ct_slice` and the element spelling lives in
+           the erased `struct _ct_slice` and the element spelling lives in
            the symbol row. */
         is_slice = 0;
         slice_const = 0;
@@ -2771,7 +2771,7 @@ impl StmtOps for Stmt {
                 slice_const = 1;
                 slice_elem += 6;
             }
-            typebuf = "struct __ct_slice";
+            typebuf = "struct _ct_slice";
         }
         head = -1;
         tail = -1;
@@ -2947,7 +2947,7 @@ impl StmtOps for Stmt {
                                         self->mem->path);
                                 cname2 = frontend::sym::sym_scope_var_at(self->sym, svi)->cname;
                                 raw2 = runtime::text::ct_internf(
-                                         "(struct __ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
+                                         "(struct _ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }",
                                          cname2, cname2, cname2);
                                 if (!raw2) return self->sup->fail("out of memory");
                                 e = self->sup->new_node(N_RAW);
@@ -2973,7 +2973,7 @@ impl StmtOps for Stmt {
                                follow through a call (P-4.5 pass-through). */
                             const char *rt = "";
                             if (self->sup->expr_type_text(e, &rt) != 0
-                                || strcmp(rt, "struct __ct_slice") != 0)
+                                || strcmp(rt, "struct _ct_slice") != 0)
                                 return tool::diag::ct_sem_error(dline, dcol,
                                     "a slice can only be initialized from an array, a slice or a slice-returning call",
                                     self->mem->path);
@@ -3382,7 +3382,7 @@ impl StmtOps for Stmt {
            the type pass / emitter answer D035-3b instead of emitting a block
            as an expression. */
         if (self->arena->nodes[e].kind == N_BLOCK
-            && strcmp(self->arena->nodes[e].text4, "__ct_template_print") == 0) {
+            && strcmp(self->arena->nodes[e].text4, "_ct_template_print") == 0) {
             int tb;
             /* REV F7: this is the one legal carrier position (a whole
                expression statement). Mark it so the end-of-parse walk in the

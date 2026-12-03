@@ -40,11 +40,12 @@ pub const char *ct_export_name(const char *name)
 {
     if (!name || !name[0]) return name;
     if (strcmp(name, "main") == 0) return name;
-    if (!strncmp(name, "ct_", 3) || !strncmp(name, "__ct_", 5)) return name;
+    if (!strncmp(name, "ct_", 3) || !strncmp(name, "_ct_", 4)
+        || !strncmp(name, "__ct_", 5)) return name;
     /* a monomorphised instance (`larger__ct1`) is a static copy, not an
        exported API; it keeps its generated spelling. Only the `__ct<digits>`
        suffix is the instance marker -- a type argument may itself contain
-       `ct_` (mangled as `__ct__`), which must still be prefixed. */
+       `ct_` (mangled as `_ct__`), which must still be prefixed. */
     {
         const char *m = strstr(name, "__ct");
         while (m) {
@@ -131,7 +132,7 @@ pub trait EmitHeader {
    `EmitDecl.h.ct`. */
 pub trait EmitDecl {
     /* PH-79 fix SH-100: one value against an expected C type. An array where a
-       slice (`struct __ct_slice`) is expected becomes a `{ptr,len}` view. */
+       slice (`struct _ct_slice`) is expected becomes a `{ptr,len}` view. */
     int  emit_type_decl(int n, int ind, int with_semi);
 
     /* PH-48 D48-2: the concrete `impl Drop` unit and the callable check; both
@@ -343,7 +344,7 @@ pub struct Emitter {
        emission scratch, so it lives on the instance (the struct grows). */
     int *shell_emit_state;
     int  shell_emit_cap;
-    /* PH-53: optional-chain nodes whose receiver needs a `__ct_optN`
+    /* PH-53: optional-chain nodes whose receiver needs a `_ct_optN`
        temporary. The declaration is emitted at the statement head; the
        assignment stays in the ternary's condition so evaluation is lazy. */
     int  opt_nodes[8];
@@ -380,7 +381,7 @@ pub struct Emitter {
     /* the unit being written: `-1` in compile mode, which has no map closure */
     int  cur_unit;
     /* Phase 21 S3: the closure whose body is being written (`ci + 1`, 0 = none)
-       so a captured name prints `__ct_cl_e->name`, and the closure variables in
+       so a captured name prints `_ct_cl_e->name`, and the closure variables in
        scope at the current statement (name -> id) for call-site expansion. */
     int  closure_ci;
     const char *clvar[64];
@@ -407,8 +408,8 @@ pub struct Emitter {
     int  gtacap;
     const char *gtname;
     /* Phase 31: the instance whose inherent method is being written. The
-       reserved element-lifecycle calls (`__ct_elem_retain` /
-       `__ct_elem_release`) in a container's body bind to this instance's
+       reserved element-lifecycle calls (`_ct_elem_retain` /
+       `_ct_elem_release`) in a container's body bind to this instance's
        per-instance helper, so no AST copy is needed. Empty outside an instance
        method. */
     const char *ginst;

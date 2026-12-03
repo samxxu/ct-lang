@@ -2167,7 +2167,7 @@ impl StmtMatch for Stmt {
                     return tool::diag::ct_sem_error(arm_line, arm_col, msg,
                                                     self->mem->path);
                 }
-                /* `__ct_mres` is a placeholder: the emitter patches it to the
+                /* `_ct_mres` is a placeholder: the emitter patches it to the
                    result temporary it actually declares. */
                 {
                     int tv, last;
@@ -2177,7 +2177,7 @@ impl StmtMatch for Stmt {
                         if (pushed) self->sup->pop_scope();
                         return -1;
                     }
-                    self->arena->nodes[tv].text2 = runtime::text::ct_intern("__ct_mres");
+                    self->arena->nodes[tv].text2 = runtime::text::ct_intern("_ct_mres");
                     if (!self->arena->nodes[tv].text2) return self->sup->fail("out of memory");
                     self->arena->nodes[tv].line = yline;
                     self->arena->nodes[tv].num = ycol;

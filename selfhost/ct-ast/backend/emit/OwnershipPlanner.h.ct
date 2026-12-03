@@ -794,13 +794,13 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     self->emit_indent(ind);
     fputs("{ ", self->out);
     if (release_old) {
-        fprintf(self->out, "%s __ct_sold%d = ", t, self->ntmp);
+        fprintf(self->out, "%s _ct_sold%d = ", t, self->ntmp);
         if (self->emit_expr(lhs) != 0) return -1;
         fputs("; ", self->out);
         self->ntmp++;
     }
     if (needsrc) {
-        fprintf(self->out, "%s __ct_src%d = ", t, self->ntmp);
+        fprintf(self->out, "%s _ct_src%d = ", t, self->ntmp);
         if (self->emit_expr(rhs) != 0) return -1;
         fputs("; ", self->out);
         self->ntmp++;
@@ -808,12 +808,12 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     if (self->emit_expr(lhs) != 0) return -1;
     fputs(" = ", self->out);
     if (wrap) fprintf(self->out, "%s_retain(&(", ct_export_name(pfx));
-    if (needsrc) fprintf(self->out, "__ct_src%d", self->ntmp - 1);
+    if (needsrc) fprintf(self->out, "_ct_src%d", self->ntmp - 1);
     else if (self->emit_expr(rhs) != 0) return -1;
     if (wrap) fputs("))", self->out);
     fputs("; ", self->out);
     if (release_old)
-        fprintf(self->out, "%s_release(&__ct_sold%d); ", ct_export_name(pfx), self->ntmp - 1);
+        fprintf(self->out, "%s_release(&_ct_sold%d); ", ct_export_name(pfx), self->ntmp - 1);
     fputs("}\n", self->out);
     if (idx >= 0) sb_live_at(idx)->own = borrowed ? 0 : 1;
     if ((k == N_MEMBER || k == N_ARROW) && fbase[0])
@@ -1701,7 +1701,7 @@ pub int sb_rhs_fresh(struct Emitter *self, int n)
     /* LANG-37: the `.format()` sink is a fresh owning String (the statement
        expression's temporary moves out), so a binding must not retain it. */
     if (k == N_BLOCK && self->arena->nodes[n].text4
-        && strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0)
+        && strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0)
         return 1;
     if (k == N_CAST) return sb_rhs_fresh(self, self->arena->nodes[n].a);
     return 0;
@@ -1750,10 +1750,10 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
     {
         int lk = self->arena->nodes[lhs].kind;
         if (lk == N_VAR) {
-            /* a compiler-owned match yield (`__ct_mres`) moves an arm value
+            /* a compiler-owned match yield (`_ct_mres`) moves an arm value
                into an internal result row; it is not a user alias */
             const char *ln = self->arena->nodes[lhs].text2;
-            if (ln && strncmp(ln, "__ct_", 5) == 0) return 0;
+            if (ln && strncmp(ln, "_ct_", 5) == 0) return 0;
         } else if (lk != N_MEMBER && lk != N_ARROW && lk != N_DEREF
                    && lk != N_INDEX && lk != N_SLICE_INDEX) {
             return 0;

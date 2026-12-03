@@ -20,7 +20,7 @@
  * (`DeferRun` / `ErrDeferRun` / `Drop`), materialised by the lowerer and
  * recomputed independently by verifier V6. The temporary numbering mirrors
  * the current emitter exactly: one module-wide counter, prefixes
- * `__ct_tmpN`, `__ct_recvN`, `__ct_optN`, `__ct_retN`, `__ct_sretN`; a
+ * `_ct_tmpN`, `_ct_recvN`, `_ct_optN`, `_ct_retN`, `_ct_sretN`; a
  * function does not restart it (contract §4.2 says "per function", the code
  * says module-wide -- byte-identical output wins, the difference is recorded).
  *
@@ -941,15 +941,15 @@ pub int lmod_func_add_block(struct LModule *self, int func, int block)
 static const char *lir_tmp_prefix(int kind)
 {
     switch (kind) {
-        case LTK_RECV: return "__ct_recv";
-        case LTK_OPT: return "__ct_opt";
-        case LTK_RET: return "__ct_retval";
-        case LTK_SRET: return "__ct_retval";
-        case LTK_NEW: return "__ct_new";
-        case LTK_Q: return "__ct_q";
-        case LTK_MATCH: return "__ct_match";
-        case LTK_SOLD: return "__ct_sold";
-        default: return "__ct_tmp";
+        case LTK_RECV: return "_ct_recv";
+        case LTK_OPT: return "_ct_opt";
+        case LTK_RET: return "_ct_retval";
+        case LTK_SRET: return "_ct_retval";
+        case LTK_NEW: return "_ct_new";
+        case LTK_Q: return "_ct_q";
+        case LTK_MATCH: return "_ct_match";
+        case LTK_SOLD: return "_ct_sold";
+        default: return "_ct_tmp";
     }
 }
 

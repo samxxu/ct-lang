@@ -504,7 +504,7 @@ namespace backend::emit;
    definition that follows. */
 
 /* The initialiser list of a closure environment. A capture that the enclosing
-   trampoline already holds is read from its environment field (`__ct_cl_e->x`);
+   trampoline already holds is read from its environment field (`_ct_cl_e->x`);
    that is how a nested literal copies a value out of the outer environment
    instead of carrying a pointer to it (D21-2). Everything else is a plain name
    in the current frame. */
@@ -522,7 +522,7 @@ namespace backend::emit;
 /* An inline literal as an actual: the `(fn, env)` pair is two C arguments, and
    the environment is a compound literal whose address lives until the end of
    the enclosing block -- long enough for the call and nothing is allocated
-   (D21-14). Nested literals read their captures from `__ct_cl_e`. */
+   (D21-14). Nested literals read their captures from `_ct_cl_e`. */
 
 /* Phase 84: the ADT layout writer, the match-arm writer and the include test. */
 
@@ -706,8 +706,8 @@ namespace backend::emit;
 /* P-7.2: the erased slice representation and its helpers. A slice is
    `{ptr,len}`; the element type is erased here and restored by the cast at
    each use, so one struct serves every `T[]` and no per-element name is
-   registered. `__ct_slice_at` is the checked place (`s[i]`), `__ct_slice_get`
-   the soft access (`s.get(i)`), `__ct_slice_range` the subslice constructor
+   registered. `_ct_slice_at` is the checked place (`s[i]`), `_ct_slice_get`
+   the soft access (`s.get(i)`), `_ct_slice_range` the subslice constructor
    (the bounds a literal array length already proved are checked again here
    for the forms only a length at run time can judge). All three are `static`
    and marked unused, so a program that never calls one stays warning-free. */
@@ -800,7 +800,7 @@ namespace backend::emit;
 
 
 /* S5: the guarded / mixed match shape. Every arm is an independent `if` on a
-   `__ct_matchedK` flag, so an arm whose guard is false can fall through to the
+   `_ct_matchedK` flag, so an arm whose guard is false can fall through to the
    next one. The pattern bindings are declared before the guard (a guard may
    name them) and released when the arm's wrapper block ends, whether the
    guard passed or not. `ind` is the indentation of the statements inside the
@@ -889,7 +889,7 @@ namespace backend::emit;
    release stays the block writer's), but the whole form is a GNU statement
    expression with two temporaries: the subject (evaluated exactly once) and
    the result. Each value arm assigns its `yield` expression to the result;
-   the final `__ct_mresN;` is the value the surrounding expression sees. The
+   the final `_ct_mresN;` is the value the surrounding expression sees. The
    name is patched here because the parser runs before the emitter's
    temporary numbering. */
 /* S5: the flag shape is used only when a guard can make an arm fall through.
@@ -917,7 +917,7 @@ namespace backend::emit;
 
 
 
-/* SH-110: a materialised receiver is written as `TYPE __ct_tmpN = call;`, so
+/* SH-110: a materialised receiver is written as `TYPE _ct_tmpN = call;`, so
    the static type must be a simple declarator. An array spelling (`...[]`) or
    a function-pointer declarator (`... (*)(...)`) cannot be spliced that way;
    those hop shapes stay refused instead of emitting bad C. */
@@ -940,7 +940,7 @@ impl EmitOps for Emitter {
        the hoist would reorder it, so `hoist_scan` reports instead. */
     /* A chain like `f().a.b` as a method receiver has to be materialised: C
        will not take the address of the call result. Root calls are recorded
-       and named `__ct_tmpN`. `top` marks the statement's expression root; an
+       and named `_ct_tmpN`. `top` marks the statement's expression root; an
        rvalue receiver found below it has no defined evaluation point to hoist
        to, so it is an error rather than a silent reordering. */
     /* PH-53: run the optional-temp scan for one condition / for-header
@@ -986,43 +986,43 @@ impl EmitOps for Emitter {
         fputs(
 "/* C99: an atomic object is a plain object driven by the __atomic builtins. */\n"
 "#define _Atomic(T) T\n"
-"static inline __attribute__((unused)) int __ct_atomic_load_int(_Atomic(int) *p) {\n"
+"static inline __attribute__((unused)) int _ct_atomic_load_int(_Atomic(int) *p) {\n"
 "    return __atomic_load_n((int *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_int(_Atomic(int) *p, int v) {\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_int(_Atomic(int) *p, int v) {\n"
 "    __atomic_store_n((int *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_int(_Atomic(int) *p, int *e, int v) {\n"
 "    return __atomic_compare_exchange_n((int *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) long __ct_atomic_load_long(_Atomic(long) *p) {\n"
+"static inline __attribute__((unused)) long _ct_atomic_load_long(_Atomic(long) *p) {\n"
 "    return __atomic_load_n((long *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_long(_Atomic(long) *p, long v) {\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_long(_Atomic(long) *p, long v) {\n"
 "    __atomic_store_n((long *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_long(_Atomic(long) *p, long *e, long v) {\n"
 "    return __atomic_compare_exchange_n((long *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_load_bool(_Atomic(_Bool) *p) {\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_load_bool(_Atomic(_Bool) *p) {\n"
 "    return __atomic_load_n((_Bool *)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_bool(_Atomic(_Bool) *p, _Bool v) {\n"
 "    __atomic_store_n((_Bool *)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_bool(_Atomic(_Bool) *p, _Bool *e, _Bool v) {\n"
 "    return __atomic_compare_exchange_n((_Bool *)p, e, v, 0,\n"
 "                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void *__ct_atomic_load_ptr(_Atomic(void *) *p) {\n"
+"static inline __attribute__((unused)) void *_ct_atomic_load_ptr(_Atomic(void *) *p) {\n"
 "    return __atomic_load_n((void **)p, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) void __ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n"
+"static inline __attribute__((unused)) void _ct_atomic_store_ptr(_Atomic(void *) *p, void *v) {\n"
 "    __atomic_store_n((void **)p, v, __ATOMIC_SEQ_CST);\n"
 "}\n"
-"static inline __attribute__((unused)) _Bool __ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n"
+"static inline __attribute__((unused)) _Bool _ct_atomic_cas_ptr(_Atomic(void *) *p, void **e, void *v) {\n"
 "    return __atomic_compare_exchange_n((void **)p, e, v, 0,\n"
 "                              __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);\n"
 "}\n"
@@ -1266,7 +1266,7 @@ impl EmitOps for Emitter {
        source spelling for a place is `*m[k]`, which goes through N_DEREF.) */
 
     /* PH-79 fix SH-100: an array expression where a `T[]` is expected is a
-       view. The C storage is the erased `struct __ct_slice`, so the element
+       view. The C storage is the erased `struct _ct_slice`, so the element
        type is not in `want`; the array's own `sizeof` still gives the inferred
        length. The lvalue is repeated for the two `sizeof`s exactly as the
        local-declaration conversion does. A parameter written `T a[]` has

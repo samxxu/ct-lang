@@ -81,7 +81,7 @@ pub trait SupportOps {
     int  ns_decl_name(const char *name, char *out, int cap);
     const char *ns_decl_text(const char *name);
     /* SEC-22: one check at every declaration-name introduction point. A name
-       the generated C cannot spell (`__ct_` / a C keyword or standard macro /
+       the generated C cannot spell (`_ct_` / a C keyword or standard macro /
        one of the six GNU spellings) is the bare failure; the wider reserved
        family (`__*`, `_[A-Z]*`) is `W-NAME-002`. */
     int  decl_name_check(const char *name);
@@ -250,7 +250,7 @@ int name_c_reserved(const char *s)
 /* SEC-22: the reserved-family warning. The six GNU spellings above are hard
    errors; every other `__*` / `_[A-Z]*` name is a C implementation reservation
    the compiler cannot see through, so it only warns (a hard list needs an ADR).
-   `__ct_` never reaches here: its callers reject it first. */
+   `_ct_` never reaches here: its callers reject it first. */
 impl SupportOps for ParseSupport {
     int decl_name_check(const char *name)
     {
@@ -322,7 +322,7 @@ impl SupportOps for ParseSupport {
         if (self->arena->nodes[n].kind == N_SLICE_RANGE) return 1;
         if (self->arena->nodes[n].kind == N_CALL) {
             if (frontend::type::tc_expr_type_text(self->ty, n, &rt) == 0
-                && strcmp(rt, "struct __ct_slice") == 0)
+                && strcmp(rt, "struct _ct_slice") == 0)
                 return 1;
         }
         return 0;
@@ -837,7 +837,7 @@ impl SupportOps for ParseSupport {
         struct Fn *fn;
         int i, k, p, pub_now, fresh, prev_nparams;
 
-        /* `__ct_` names the compiler's own locals and closure products; a user
+        /* `_ct_` names the compiler's own locals and closure products; a user
            declaration could otherwise collide with them in the generated C. */
         if (!strncmp(name, "__ct_", 5))
             return self->fail("identifier '__ct_' is reserved for the compiler");

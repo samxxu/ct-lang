@@ -1186,7 +1186,7 @@ pub int lw_owning_struct_place(struct LowerSession *w, const char *sp, int te)
 }
 pub int lw_internal_name(const char *n)
 {
-    return n && strncmp(n, "__ct_", 5) == 0;
+    return n && (strncmp(n, "_ct_", 4) == 0 || strncmp(n, "__ct_", 5) == 0);
 }
 static int lw_container_body(struct LowerSession *w)
 {

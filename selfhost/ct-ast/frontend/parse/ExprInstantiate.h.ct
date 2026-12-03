@@ -443,7 +443,7 @@ impl ExprInstantiate for Expr {
             const char *c0 = cargs && cargs[0] ? cargs[0] : "";
             if (strcmp(c0, "struct Str") == 0 || strcmp(c0, "Str") == 0
                 || strcmp(c0, "struct U16Str") == 0 || strcmp(c0, "U16Str") == 0
-                || strcmp(c0, "struct __ct_slice") == 0
+                || strcmp(c0, "struct _ct_slice") == 0
                 || strstr(c0, "[]") != 0)
                 return self->sup->fail(
                     "a borrowed view cannot be boxed; Box<T> owns its payload (use String for an owning string)");

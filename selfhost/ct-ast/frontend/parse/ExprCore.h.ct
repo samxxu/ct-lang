@@ -33,7 +33,7 @@ pub trait ExprOps {
     int  parse_expr_inner(void);
 
     /* LANG-32 S2 (D-035 D2): rewrite a template carrier (`N_BLOCK` marked with
-       `__ct_template_print`) into the statement block that prints each literal
+       `_ct_template_print`) into the statement block that prints each literal
        segment and each placeholder; the statement layer calls this once per
        expression statement. */
     int  template_expand(int tn);

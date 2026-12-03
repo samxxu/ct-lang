@@ -1827,7 +1827,7 @@ static int check_tmpl_value_positions(struct Parser *self)
     for (i = 0; i < n; i++) {
         int k = self->arena->nodes[i].kind;
         if (k == N_BLOCK && self->arena->nodes[i].text4
-            && strcmp(self->arena->nodes[i].text4, "__ct_template_print") == 0
+            && strcmp(self->arena->nodes[i].text4, "_ct_template_print") == 0
             && (self->arena->nodes[i].sflags & 16) == 0) {
             tool::diag::ct_sem_error(self->arena->nodes[i].line,
                 (int)self->arena->nodes[i].num,
@@ -2282,7 +2282,7 @@ impl ParseOps for Parser {
                 if (self->sup->expect("]") != 0) return -1;
                 ret_slice = 1;
                 self->sup->note_slice();
-                ret = "struct __ct_slice";
+                ret = "struct _ct_slice";
             }
         }
         if (self->ex->fnptr_state) {
@@ -2295,7 +2295,7 @@ impl ParseOps for Parser {
             if (!name) return self->sup->fail("out of memory");
             self->sup->lex_next();
         }
-        /* SEC-22: `__ct_`, C keywords/macros and the six GNU spellings are hard
+        /* SEC-22: `_ct_`, C keywords/macros and the six GNU spellings are hard
            errors here; the wider reserved family is `W-NAME-002`. */
         if (self->sup->decl_name_check(name) != 0) return -1;
         /* Phase 26: one optional type parameter, written C-style after the name:
@@ -2961,7 +2961,7 @@ impl ParseOps for Parser {
             if (self->ex->parse_type_text(&parsed) != 0) return -1;
             typebuf = parsed;
             /* P-7.2: `T[] name` is a slice parameter. Its C storage is the
-               erased `struct __ct_slice`; the element spelling travels in the
+               erased `struct _ct_slice`; the element spelling travels in the
                symbol row. Parameters are allowed placements (A.4). */
             is_slice = 0;
             slice_const = 0;
@@ -2977,7 +2977,7 @@ impl ParseOps for Parser {
                     slice_const = 1;
                     slice_elem += 6;
                 }
-                typebuf = "struct __ct_slice";
+                typebuf = "struct _ct_slice";
             }
             if (self->ex->fnptr_state) {
                 /* the declarator name came with the type (`int (*cb)(void *)`) */

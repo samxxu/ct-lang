@@ -26,7 +26,7 @@
  *                 flush sees every entry of its own scope.
  *
  * A `return` with an active cleanup materialises its value into
- * `__ct_retN` first (SH-45 / D38-3), and the current emitter allocates that
+ * `_ct_retN` first (SH-45 / D38-3), and the current emitter allocates that
  * number from one module-wide counter -- not per function as contract §4.2
  * says. Byte-identical output wins; the difference is recorded in the stage
  * notes. `break` / `continue` become `Jump` statements carrying their own
@@ -494,11 +494,11 @@ pub int ct_lir_ready(void)
 
 /* --- statement-head hoists (the emitter's hoist_scan/emit_hoists) --------
    Three shapes need a name before the statement that uses it:
-   - a `?.` whose receiver is not a variable: `__ct_optN` is declared at the
+   - a `?.` whose receiver is not a variable: `_ct_optN` is declared at the
      statement head, the conditional still assigns it;
    - a method call whose receiver chain is rooted at a call: each level gets
-     `__ct_tmpN`, innermost first, with the call as its initialiser;
-   - an `into` receiver: `__ct_recvN` plus its spliced block. */
+     `_ct_tmpN`, innermost first, with the call as its initialiser;
+   - an `into` receiver: `_ct_recvN` plus its spliced block. */
 /* The expression map lives for the whole function: a TExpr id names one AST
    node, so a stale row can never be reached by another statement. The
    statement's own entry list (`h_n`) is what resets per statement. */
@@ -549,7 +549,7 @@ pub int ct_lir_ready(void)
 /* SH-102 in LIR: the owning string handles (`String` / `U16String` values)
    are tracked per block. A declaration with no initialiser gets `= { 0 }`,
    every exit releases the live handles in reverse declaration order, and a
-   `return` materialises its value into `__ct_sretN` first (SH-45) so the
+   `return` materialises its value into `_ct_sretN` first (SH-45) so the
    release cannot run under the value it feeds. */
 
 
@@ -699,8 +699,8 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
    (`N b = {}`, TK_RAW) and a call result / constructor are not places, so both
    keep their LIR body. */
 
-/* LANG-36 F2: a compiler-generated assignment row (`__ct_mres` and the other
-   `__ct_` temporaries) is not a user alias. The AST guard skips the same
+/* LANG-36 F2: a compiler-generated assignment row (`_ct_mres` and the other
+   `_ct_` temporaries) is not a user alias. The AST guard skips the same
    prefix, so the two seams agree. */
 
 /* LANG-36 S1 / SH-102: the body of a built-in `Vec` / `Map` instance is element
@@ -729,7 +729,7 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
 
 /* A match arm body: bindings first (the emitter injects them into the arm's
    block), then the statements. An expression arm's single yield assignment is
-   replaced by `__ct_mresN = <expr>;`. */
+   replaced by `_ct_mresN = <expr>;`. */
 
 /* v1-PH-2 S4: the arms' serialised pattern tests travel as one newline
    separated string (one line per arm). The printer resolves the match
@@ -737,9 +737,9 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
    writes, so `--ir=on` stays byte-identical. */
 
 
-/* The parser leaves `__ct_mres` (no index) as the placeholder name of a
+/* The parser leaves `_ct_mres` (no index) as the placeholder name of a
    match expression's result assignment; the AST writer rewrites it to
-   `__ct_mres<k>` at print time. TIR captured the placeholder, so the lowerer
+   `_ct_mres<k>` at print time. TIR captured the placeholder, so the lowerer
    must recognise it wherever it appears in the arm (bindings and locals may
    precede it) and turn it into the LS_MATCHYIELD row. */
 
@@ -821,7 +821,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
     w->ret_type = w->l->funcs[f - 1].ret;
     if ((strstr(rs, "_iface") != 0)
         || (backend::lir::lw_spelling_by_value(rs) && backend::lir::lw_own_kind(w, rs) != 0)) {
-        /* D-013: a by-value owning result is materialised into __ct_sretN and
+        /* D-013: a by-value owning result is materialised into _ct_sretN and
            the live handles are released first; an interface of a local value
            is boxed by the AST writer. */
         if (getenv("CT_LIR_DEBUG"))
@@ -936,7 +936,7 @@ static int lw_lower_func(struct LowerSession *w, int decl)
             fprintf(stderr, "lir: function '%s' not lowered\n", d->name ? d->name : "");
         w->l->funcs[f - 1].ok = 0;
         w->l->ready = 0;
-        /* The body stays on the AST path, so its `__ct_*N` allocations never
+        /* The body stays on the AST path, so its `_ct_*N` allocations never
            happen in the product: give the numbers back or every later body
            starts at a counter the emitter never reached. */
         w->l->tmp_next = w->l->funcs[f - 1].temp_start;
@@ -1150,7 +1150,7 @@ pub int ct_lir_build_program(int prog, const char *path, const char *base,
 
 /* Build mode: one unit at a time. The module layer calls this immediately
    before that unit's `.c` is opened, so a verifier failure leaves no product
-   for the failing unit. `tmp_base` is the emitter's module-wide `__ct_*N`
+   for the failing unit. `tmp_base` is the emitter's module-wide `_ct_*N`
    counter at this unit's start; the lowerer resumes from it so a body can be
    printed when both walkers agree on the numbering. */
 pub int ct_lir_build_unit(void *up, int mod_unit, int tmp_base)
@@ -1507,7 +1507,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             if (sub == 0) {
                 fputs("(*(", g_lir_out);
                 fputs(et, g_lir_out);
-                fputs(" *)__ct_slice_at(&(", g_lir_out);
+                fputs(" *)_ct_slice_at(&(", g_lir_out);
                 if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
                 fputs("), ", g_lir_out);
                 if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
@@ -1519,7 +1519,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             if (sub == 2) {
                 fputs("((", g_lir_out);
                 fputs(et, g_lir_out);
-                fputs(" *)__ct_slice_get(", g_lir_out);
+                fputs(" *)_ct_slice_get(", g_lir_out);
                 if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
                 fputs(", ", g_lir_out);
                 if (lw_pw_kid(w, e, 1, PW_EXPR) != 0) return -1;
@@ -1529,7 +1529,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 return 0;
             }
             if (aux == 3) {
-                fputs("(struct __ct_slice){ (void *)(", g_lir_out);
+                fputs("(struct _ct_slice){ (void *)(", g_lir_out);
                 if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
                 fputs("), (int)(sizeof(", g_lir_out);
                 if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
@@ -1538,7 +1538,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 fputs(")[0])) }", g_lir_out);
                 return 0;
             }
-            fputs("__ct_slice_range((void *)(", g_lir_out);
+            fputs("_ct_slice_range((void *)(", g_lir_out);
             if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
             fputs(aux == 1 ? "), " : ").ptr, ", g_lir_out);
             if (aux == 1) {
@@ -1645,15 +1645,15 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             return 0;
         }
         case LE_CLOSURE_ARG:
-            fprintf(g_lir_out, "__ct_cl_tramp_%ld, &(struct __ct_cl_env_%ld){ %s }",
+            fprintf(g_lir_out, "_ct_cl_tramp_%ld, &(struct _ct_cl_env_%ld){ %s }",
                     e->num, e->num, e->text ? e->text : "0");
             return 0;
         case LE_CLOSURE_PAIR:
-            fprintf(g_lir_out, "__ct_cl_tramp_%ld, &__ct_cl_env_v_%ld",
+            fprintf(g_lir_out, "_ct_cl_tramp_%ld, &_ct_cl_env_v_%ld",
                     e->num, e->num);
             return 0;
         case LE_CLOSURE_CALL:
-            fprintf(g_lir_out, "__ct_cl_tramp_%ld(&__ct_cl_env_v_%ld",
+            fprintf(g_lir_out, "_ct_cl_tramp_%ld(&_ct_cl_env_v_%ld",
                     e->num, e->num);
             for (i = 0; i < e->nkids; i++) {
                 fputs(", ", g_lir_out);
@@ -1694,12 +1694,12 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             const char *cs = e->extra ? e->extra : "";
             fprintf(g_lir_out, "({ struct %s %s = (", e->text ? e->text : "", m);
             if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
-            fprintf(g_lir_out, "); %s __ct_mres%d = (%s){0}; ",
+            fprintf(g_lir_out, "); %s _ct_mres%d = (%s){0}; ",
                     e->member ? e->member : "int", k,
                     e->member ? e->member : "int");
             if (ext)
                 fprintf(g_lir_out,
-                        "int __ct_matched%d __attribute__((unused)) = 0; ", k);
+                        "int _ct_matched%d __attribute__((unused)) = 0; ", k);
             for (j = 0; j < narm; j++) {
                 int variant = e->kids[1 + 2 * j];
                 int blk = e->kids[2 + 2 * j];
@@ -1713,7 +1713,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                         continue;
                     }
                     fputs("if (", g_lir_out);
-                    fprintf(g_lir_out, "!__ct_matched%d && (", k);
+                    fprintf(g_lir_out, "!_ct_matched%d && (", k);
                     if (variant < 0) fputs("1", g_lir_out);
                     else fprintf(g_lir_out, "%s%stag == %d", m,
                                  (e->op & 1) ? "->" : ".", variant);
@@ -1753,7 +1753,7 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                 if (lw_pw_block(w, blk, 0) != 0) return -1;
                 cs = line_end ? line_end + 1 : cs + strlen(cs);
             }
-            fprintf(g_lir_out, "__ct_mres%d; })", k);
+            fprintf(g_lir_out, "_ct_mres%d; })", k);
             return 0;
         }
         case LE_TRY: {
@@ -1778,21 +1778,21 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
             if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
             fprintf(g_lir_out, ";\nif (!%s.ok) {\n", q);
             lw_ind(1);
-            fprintf(g_lir_out, "%s __ct_e%d = %s.err;\n", ety, qn, q);
+            fprintf(g_lir_out, "%s _ct_e%d = %s.err;\n", ety, qn, q);
             lw_ind(1);
             fprintf(g_lir_out, "%s = (%s){0};\n", q,
                     e->text ? e->text : "");
             lw_ind(1);
-            fprintf(g_lir_out, "return ct_%s_err(__ct_e%d);\n",
+            fprintf(g_lir_out, "return ct_%s_err(_ct_e%d);\n",
                     e->member ? e->member : "", qn);
             fputs("}\n", g_lir_out);
             lw_ind(1);
-            fprintf(g_lir_out, "%s __ct_v%d = %s.value;\n", vty, qn, q);
+            fprintf(g_lir_out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
             lw_ind(1);
             fprintf(g_lir_out, "%s = (%s){0};\n", q,
                     e->text ? e->text : "");
             lw_ind(1);
-            fprintf(g_lir_out, "__ct_v%d;\n})", qn);
+            fprintf(g_lir_out, "_ct_v%d;\n})", qn);
             return 0;
         }
         case LE_OPT: {
@@ -2143,7 +2143,7 @@ static int lw_pw_cleanups(struct LowerSession *w, int *ids, int n, int ind)
 }
 
 /* SH-131: a match expression as ordinary statements. The arm bodies keep
-   their own blocks; the result is left in `__ct_mresK`, named in `out`. */
+   their own blocks; the result is left in `_ct_mresK`, named in `out`. */
 static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
                              char *out, int cap)
 {
@@ -2165,13 +2165,13 @@ static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
     if (lw_pw_kid(w, e, 0, PW_EXPR) != 0) return -1;
     fputs(");\n", g_lir_out);
     lw_ind(ind);
-    fprintf(g_lir_out, "%s __ct_mres%d = (%s){0};\n",
+    fprintf(g_lir_out, "%s _ct_mres%d = (%s){0};\n",
             e->member ? e->member : "int", k,
             e->member ? e->member : "int");
     if (ext) {
         lw_ind(ind);
         fprintf(g_lir_out,
-                "int __ct_matched%d __attribute__((unused)) = 0;\n", k);
+                "int _ct_matched%d __attribute__((unused)) = 0;\n", k);
     }
     for (j = 0; j < narm; j++) {
         int variant = e->kids[1 + 2 * j];
@@ -2185,7 +2185,7 @@ static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
             }
             lw_ind(ind);
             fputs("if (", g_lir_out);
-            fprintf(g_lir_out, "!__ct_matched%d && (", k);
+            fprintf(g_lir_out, "!_ct_matched%d && (", k);
             if (variant < 0) fputs("1", g_lir_out);
             else fprintf(g_lir_out, "%s%stag == %d", m,
                          (e->op & 1) ? "->" : ".", variant);
@@ -2226,7 +2226,7 @@ static int lw_pw_match_stmts(struct LowerSession *w, int eid, int ind,
         if (lw_pw_block(w, blk, ind) != 0) return -1;
         cs = line_end ? line_end + 1 : cs + strlen(cs);
     }
-    snprintf(out, (size_t)cap, "__ct_mres%d", k);
+    snprintf(out, (size_t)cap, "_ct_mres%d", k);
     return 0;
 }
 
@@ -2266,19 +2266,19 @@ static int lw_pw_try_stmts(struct LowerSession *w, int eid, int ind,
     lw_ind(ind);
     fprintf(g_lir_out, "if (!%s.ok) {\n", q);
     lw_ind(ind + 1);
-    fprintf(g_lir_out, "%s __ct_e%d = %s.err;\n", ety, qn, q);
+    fprintf(g_lir_out, "%s _ct_e%d = %s.err;\n", ety, qn, q);
     lw_ind(ind + 1);
     fprintf(g_lir_out, "%s = (%s){0};\n", q, e->text ? e->text : "");
     lw_ind(ind + 1);
-    fprintf(g_lir_out, "return ct_%s_err(__ct_e%d);\n",
+    fprintf(g_lir_out, "return ct_%s_err(_ct_e%d);\n",
             e->member ? e->member : "", qn);
     lw_ind(ind);
     fputs("}\n", g_lir_out);
     lw_ind(ind);
-    fprintf(g_lir_out, "%s __ct_v%d = %s.value;\n", vty, qn, q);
+    fprintf(g_lir_out, "%s _ct_v%d = %s.value;\n", vty, qn, q);
     lw_ind(ind);
     fprintf(g_lir_out, "%s = (%s){0};\n", q, e->text ? e->text : "");
-    snprintf(out, (size_t)cap, "__ct_v%d", qn);
+    snprintf(out, (size_t)cap, "_ct_v%d", qn);
     return 0;
 }
 
@@ -2359,7 +2359,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                 const char *p = s->vptr;
                 lw_ind(ind);
                 fprintf(g_lir_out,
-                        "for (unsigned long __ct_i = 0; __ct_i < %s; __ct_i++) {\n",
+                        "for (unsigned long _ct_i = 0; _ct_i < %s; _ct_i++) {\n",
                         s->count ? s->count : "");
                 lw_ind(ind + 1);
                 while (*p) {
@@ -2447,8 +2447,8 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
         case LS_CLOSURE_DECL:
             lw_ind(ind);
             fprintf(g_lir_out,
-                    "struct __ct_cl_env_%d __attribute__((unused)) "
-                    "__ct_cl_env_v_%d = { %s };\n", s->origin, s->origin,
+                    "struct _ct_cl_env_%d __attribute__((unused)) "
+                    "_ct_cl_env_v_%d = { %s };\n", s->origin, s->origin,
                     s->name ? s->name : "0");
             return 0;
         case LS_SWITCH:
@@ -2509,7 +2509,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             if (ext) {
                 lw_ind(ind);
                 fprintf(g_lir_out,
-                        "int __ct_matched%d __attribute__((unused)) = 0;\n",
+                        "int _ct_matched%d __attribute__((unused)) = 0;\n",
                         kn);
             }
             for (j = 0; j < narm; j++) {
@@ -2530,7 +2530,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                         continue;
                     }
                     lw_ind(ind);
-                    fprintf(g_lir_out, "if (!__ct_matched%d && (", kn);
+                    fprintf(g_lir_out, "if (!_ct_matched%d && (", kn);
                     if (nonadt || variant < 0) fputs("1", g_lir_out);
                     else fprintf(g_lir_out, "%s%stag == %d", m,
                                  ptr ? "->" : ".", variant);
@@ -2607,7 +2607,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             }
             if (s->aux) {
                 lw_ind(level);
-                fprintf(g_lir_out, "__ct_matched%d = 1;\n", kn);
+                fprintf(g_lir_out, "_ct_matched%d = 1;\n", kn);
             }
             lw_ind(level);
             if (lw_pw_block(w, s->body_blk, level) != 0) return -1;
@@ -2620,7 +2620,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
         case LS_MATCHYIELD: {
             int k = lmod_temp_num(w->l, s->target, w->tmp_delta);
             lw_ind(ind);
-            fprintf(g_lir_out, "__ct_mres%d = ", k);
+            fprintf(g_lir_out, "_ct_mres%d = ", k);
             if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
             fputs(";\n", g_lir_out);
             return 0;
@@ -2775,26 +2775,26 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             if (s->aux == 3) {
                 lw_ind(ind + 1);
                 fprintf(g_lir_out,
-                        "struct __ct_slice *__ct_foreach_c_%d = &(", k);
+                        "struct _ct_slice *_ct_foreach_c_%d = &(", k);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", g_lir_out);
                 lw_ind(ind + 1);
                 fprintf(g_lir_out,
-                        "int __ct_foreach_n_%d = __ct_foreach_c_%d->len;\n", k, k);
+                        "int _ct_foreach_n_%d = _ct_foreach_c_%d->len;\n", k, k);
             } else if (s->aux == 1 || s->aux == 2) {
                 lw_ind(ind + 1);
                 fprintf(g_lir_out,
-                        "struct %s *__ct_foreach_c_%d = &(", fn, k);
+                        "struct %s *_ct_foreach_c_%d = &(", fn, k);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs(");\n", g_lir_out);
                 lw_ind(ind + 1);
                 fprintf(g_lir_out,
-                        "int __ct_foreach_n_%d = %s_len(__ct_foreach_c_%d);\n",
+                        "int _ct_foreach_n_%d = %s_len(_ct_foreach_c_%d);\n",
                         k, fn, k);
             } else {
                 lw_ind(ind + 1);
                 fprintf(g_lir_out,
-                        "int __ct_foreach_n_%d = (int)(sizeof(", k);
+                        "int _ct_foreach_n_%d = (int)(sizeof(", k);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs(") / sizeof((", g_lir_out);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
@@ -2802,27 +2802,27 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             }
             lw_ind(ind + 1);
             fprintf(g_lir_out,
-                    "for (int __ct_foreach_i_%d = 0; __ct_foreach_i_%d < __ct_foreach_n_%d; __ct_foreach_i_%d++) {\n",
+                    "for (int _ct_foreach_i_%d = 0; _ct_foreach_i_%d < _ct_foreach_n_%d; _ct_foreach_i_%d++) {\n",
                     k, k, k, k);
             if (s->aux != 2) {
                 lw_ind(ind + 2);
-                fprintf(g_lir_out, "int i = __ct_foreach_i_%d;\n", k);
+                fprintf(g_lir_out, "int i = _ct_foreach_i_%d;\n", k);
             }
             lw_ind(ind + 2);
             if (s->aux == 1)
-                fprintf(g_lir_out, "%s item = %s_get(__ct_foreach_c_%d, __ct_foreach_i_%d);\n",
+                fprintf(g_lir_out, "%s item = %s_get(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
                         it, fn, k, k);
             else if (s->aux == 2)
-                fprintf(g_lir_out, "%s item = %s_entry(__ct_foreach_c_%d, __ct_foreach_i_%d);\n",
+                fprintf(g_lir_out, "%s item = %s_entry(_ct_foreach_c_%d, _ct_foreach_i_%d);\n",
                         it, fn, k, k);
             else if (s->aux == 3)
                 fprintf(g_lir_out,
-                        "%s item = (*(%s *)__ct_slice_at(__ct_foreach_c_%d, __ct_foreach_i_%d, sizeof(%s)));\n",
+                        "%s item = (*(%s *)_ct_slice_at(_ct_foreach_c_%d, _ct_foreach_i_%d, sizeof(%s)));\n",
                         it, it, k, k, it);
             else {
                 fprintf(g_lir_out, "%s item = (", it);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-                fprintf(g_lir_out, ")[__ct_foreach_i_%d];\n", k);
+                fprintf(g_lir_out, ")[_ct_foreach_i_%d];\n", k);
             }
             lw_ind(ind + 2);
             fputs("(void)item;\n", g_lir_out);
@@ -2847,18 +2847,18 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             int k = s->loop_k + w->tmp_delta;
             lw_ind(ind);
             if (!s->aux) {
-                fprintf(g_lir_out, "for (int i = 0, __ct_loop_n_%d = (", k);
+                fprintf(g_lir_out, "for (int i = 0, _ct_loop_n_%d = (", k);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-                fprintf(g_lir_out, "); i < __ct_loop_n_%d; i++) ", k);
+                fprintf(g_lir_out, "); i < _ct_loop_n_%d; i++) ", k);
             } else {
                 fprintf(g_lir_out,
-                        "for (int __ct_loop_n_%d, __ct_loop_hi_%d, i = ((__ct_loop_n_%d = (",
+                        "for (int _ct_loop_n_%d, _ct_loop_hi_%d, i = ((_ct_loop_n_%d = (",
                         k, k, k);
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-                fprintf(g_lir_out, ")), (__ct_loop_hi_%d = (", k);
+                fprintf(g_lir_out, ")), (_ct_loop_hi_%d = (", k);
                 if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
                 fprintf(g_lir_out,
-                        ")), __ct_loop_n_%d); i < __ct_loop_hi_%d; i++) ", k, k);
+                        ")), _ct_loop_n_%d); i < _ct_loop_hi_%d; i++) ", k, k);
             }
             return lw_pw_block(w, s->body_blk, ind);
         }
@@ -2961,7 +2961,7 @@ static int lw_pw_block(struct LowerSession *w, int blk, int ind)
 
 /* The body seam (contract §4.1, stage S2b): the emitter prints the banner,
    signatures, declarations and prototypes; this prints one body it lowered end
-   to end. `ntmp` is the emitter's module-wide `__ct_*N` counter at body entry;
+   to end. `ntmp` is the emitter's module-wide `_ct_*N` counter at body entry;
    an exact match proves the two walkers allocated the same numbers, and the
    returned `new_ntmp` lets the emitter resume where the unswitched program
    would have been. A mismatch falls back to the AST body: the seam must never
@@ -3001,7 +3001,7 @@ pub int ct_lir_try_body(const char *name, void *out, int ind, int ntmp,
         struct ct_lfunc *f = &l->funcs[i];
         if (!f->ok) continue;
         if (!f->seam || strcmp(f->seam, name) != 0) continue;
-        /* The two walkers number `__ct_*N` from one module-wide counter. A
+        /* The two walkers number `_ct_*N` from one module-wide counter. A
            generated product between two bodies (an instance body, a vtable
            initialiser) moves the emitter's counter and not the lowering's,
            so a body is printed at the emitter's current number, not at the

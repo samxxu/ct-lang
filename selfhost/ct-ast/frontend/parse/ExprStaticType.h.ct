@@ -401,7 +401,7 @@ pub const char *ctype_slice_range(struct Expr *self, int n, int *array_depth, in
     (void)n;
     (void)array_depth;
     (void)depth;
-    return runtime::text::ct_intern("struct __ct_slice");
+    return runtime::text::ct_intern("struct _ct_slice");
 }
 
 
@@ -975,7 +975,7 @@ impl ExprStaticType for Expr {
         /* LANG-37: a `.format()` sink is an owning `String` value. */
         if (k == N_BLOCK && self->arena->nodes[n].text4
             && strcmp(self->arena->nodes[n].text4,
-                      "__ct_template_format") == 0)
+                      "_ct_template_format") == 0)
             return runtime::text::ct_intern("struct String");
         if (k == N_ADTCTOR) return ctype_adtctor(self, n, array_depth, depth);
         if (k == N_VAR) return ctype_var(self, n, array_depth, depth);

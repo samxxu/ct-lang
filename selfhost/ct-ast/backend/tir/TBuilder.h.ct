@@ -1048,7 +1048,8 @@ static int tb_target_call(struct TBuilder *tb, int eid, int n)
         }
     }
     bi = tb_intrinsic_class(name);
-    if (bi == BI_EXTERNAL && strncmp(name, "__ct_", 5) == 0)
+    if (bi == BI_EXTERNAL
+        && (strncmp(name, "_ct_", 4) == 0 || strncmp(name, "__ct_", 5) == 0))
         return tb_set_target(m, eid, RT_BUILTIN, bi, BI_NONE, name);
     if (bi == BI_ALLOC || bi == BI_IO || bi == BI_STRING || bi == BI_CONTAINER
         || bi == BI_RETAIN || bi == BI_RELEASE)
@@ -2026,10 +2027,10 @@ static int tb_stmt(struct TBuilder *tb, int n)
             sid = tmod_new_stmt(m, TS_MATCH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
-            /* the emitted C tag, for `struct <full> __ct_matchN` */
+            /* the emitted C tag, for `struct <full> _ct_matchN` */
             m->stmts[sid - 1].text = runtime::text::ct_intern(ar->nodes[n].text);
             /* v1-PH-2 S4: a non-ADT statement subject carries its C type
-               spelling here; the lowering declares `%s __ct_matchN`. */
+               spelling here; the lowering declares `%s _ct_matchN`. */
             m->stmts[sid - 1].text2 = runtime::text::ct_intern(
                 ar->nodes[n].text2 ? ar->nodes[n].text2 : "");
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));

@@ -1149,7 +1149,7 @@ static int tc_template_carrier(struct TypeCheck *self, int n)
 {
     if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
     if (!self->arena->nodes[n].text4) return 0;
-    return strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0;
+    return strcmp(self->arena->nodes[n].text4, "_ct_template_print") == 0;
 }
 
 
@@ -1157,7 +1157,7 @@ static int tc_format_value(struct TypeCheck *self, int n)
 {
     if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
     if (!self->arena->nodes[n].text4) return 0;
-    return strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0;
+    return strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0;
 }
 
 

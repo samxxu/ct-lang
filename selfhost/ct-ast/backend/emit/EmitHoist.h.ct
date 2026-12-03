@@ -235,7 +235,7 @@ impl EmitHoist for Emitter {
             && self->arena->nodes[self->arena->nodes[n].a].kind != N_VAR) {
             if (self->nopt >= 8)
                 return self->fail_from(n, "too many optional-chain temporaries in one statement");
-            self->arena->nodes[n].text3 = runtime::text::ct_internf("__ct_opt%d", self->ntmp);
+            self->arena->nodes[n].text3 = runtime::text::ct_internf("_ct_opt%d", self->ntmp);
             if (!self->arena->nodes[n].text3) return self->fail("out of memory");
             self->ntmp++;
             self->opt_nodes[self->nopt] = n;
@@ -251,7 +251,7 @@ impl EmitHoist for Emitter {
                inner promotion is recorded (and numbered) first. */
             if (self->arena->nodes[n].a >= 0
                 && self->hoist_scan(self->arena->nodes[n].a, 0) != 0) return -1;
-            self->arena->nodes[n].text3 = runtime::text::ct_internf("__ct_recv%d", self->ntmp);
+            self->arena->nodes[n].text3 = runtime::text::ct_internf("_ct_recv%d", self->ntmp);
             if (!self->arena->nodes[n].text3) return self->fail("out of memory");
             self->ntmp++;
             self->into_nodes[self->ninto] = n;
@@ -301,7 +301,7 @@ impl EmitHoist for Emitter {
                 if (!ok && self->arena->nodes[root].kind == N_BLOCK
                     && self->arena->nodes[root].text4
                     && strcmp(self->arena->nodes[root].text4,
-                              "__ct_template_format") == 0) ok = 1;
+                              "_ct_template_format") == 0) ok = 1;
                 if (!ok && self->arena->nodes[root].kind == N_MCALL
                     && self->arena->nodes[root].aux != 5
                     && self->arena->nodes[root].aux != 6) {
@@ -341,7 +341,7 @@ impl EmitHoist for Emitter {
                         free(chain);
                         return -1;
                     }
-                    self->arena->nodes[chain[i]].text3 = runtime::text::ct_internf("__ct_tmp%d", self->ntmp);
+                    self->arena->nodes[chain[i]].text3 = runtime::text::ct_internf("_ct_tmp%d", self->ntmp);
                     if (!self->arena->nodes[chain[i]].text3) return self->fail("out of memory");
                     self->ntmp++;
                     self->hoist_calls[self->nhoist] = chain[i];
@@ -421,7 +421,7 @@ impl EmitHoist for Emitter {
                         self->arena->nodes[k].text3);
             } else {
                 /* a promoted receiver is spelled exactly like a user
-                   declaration (`struct AppConfig * __ct_recv0`), so E30-9 can
+                   declaration (`struct AppConfig * _ct_recv0`), so E30-9 can
                    compare the two products after normalisation */
                 fprintf(self->out, "%s %s = ", self->arena->nodes[k].text,
                         self->arena->nodes[k].text3);

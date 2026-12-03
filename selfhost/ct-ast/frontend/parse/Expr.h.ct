@@ -146,7 +146,7 @@ import frontend::parse::ExprStaticType;
 /* P-7.2 (S3 slice prototype): `s[i]` (checked place), `s.get(i)` (soft
    access) and `a[lo..hi]` / `a[lo..]` (subslice construction). All three keep
    the element spelling in `text`; the C storage of a slice is the erased
-   `struct __ct_slice`, so the element type only exists here and in the
+   `struct _ct_slice`, so the element type only exists here and in the
    emitted cast. `aux` on N_SLICE_INDEX / N_SLICE_GET is the `const` flag;
    on N_SLICE_RANGE it is 1 for an array base and 2 for a slice base. */
 #define N_SLICE_INDEX 74
@@ -416,7 +416,7 @@ static int ref_arg_place(struct Expr *self, int n)
     if (k == N_INDEX) return ref_arg_place(self, self->arena->nodes[n].a);
     /* PH-79 fix SH-101: `s[i]` is a checked place (spec §4.69), so a slice
        element may be a `ref`/`out` actual exactly like a C array element: the
-       element lives in the underlying array and `__ct_slice_at` keeps the
+       element lives in the underlying array and `_ct_slice_at` keeps the
        run-time bounds check in the emitted C. A `const T[]` view stays
        read-only, so its element is not a writable place. */
     if (k == N_SLICE_INDEX) {
@@ -697,8 +697,8 @@ static int vararg_closure_tail(struct Expr *self, int args, int nparams,
 
 /* LANG-32 S2 (D-035 D2) / LANG-37 (S0): template literals.
  *
- * The carrier is an `N_BLOCK` whose `text4` is `__ct_template_print` (the
- * retired print/println statement form) or `__ct_template_format` (the one
+ * The carrier is an `N_BLOCK` whose `text4` is `_ct_template_print` (the
+ * retired print/println statement form) or `_ct_template_format` (the one
  * remaining entry, a value of type `String`): `a` is the literal node,
  * `text2` the method, and `line` / `num` the literal's position.
  * `parse_stmt` expands a print carrier into statement writes; the expression
@@ -708,8 +708,8 @@ static int tmpl_is_carrier(struct Expr *self, int n)
 {
     if (n < 0 || self->arena->nodes[n].kind != N_BLOCK) return 0;
     if (!self->arena->nodes[n].text4) return 0;
-    if (strcmp(self->arena->nodes[n].text4, "__ct_template_print") == 0) return 1;
-    return strcmp(self->arena->nodes[n].text4, "__ct_template_format") == 0;
+    if (strcmp(self->arena->nodes[n].text4, "_ct_template_print") == 0) return 1;
+    return strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0;
 }
 
 /* LANG-5 / LANG-32 S2 (REV F3): the one receiver rule for `.` field access.
@@ -1369,7 +1369,7 @@ static int argtemp_fresh(struct Expr *self, int n)
         NodeKind.NK_BLOCK() => {
             return self->arena->nodes[n].text4
                    && strcmp(self->arena->nodes[n].text4,
-                             "__ct_template_format") == 0;
+                             "_ct_template_format") == 0;
         }
         NodeKind.NK_ADTCTOR() => { return 1; }
         NodeKind.NK_TRY() => { return 1; }
@@ -1531,7 +1531,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (fwd < 0) return -1;
             if (self->arena->noutconv >= 32)
                 return self->sup->fail("too many 'out' conversion temporaries in one unit");
-            /* a user-visible name is avoided; `__ct_` is reserved for user
+            /* a user-visible name is avoided; `_ct_` is reserved for user
                declarations, so the compiler's own temp uses `_ct_outconvN` */
             seq = self->arena->noutconv;
             for (;;) {
@@ -2083,7 +2083,7 @@ impl ExprOps for Expr {
             self->arena->nodes[blk].aux = 1;
             self->arena->nodes[blk].text = runtime::text::ct_intern("struct String");
             if (!self->arena->nodes[blk].text) { free(flat); return self->sup->fail("out of memory"); }
-            self->arena->nodes[blk].text4 = runtime::text::ct_intern("__ct_template_format");
+            self->arena->nodes[blk].text4 = runtime::text::ct_intern("_ct_template_format");
             if (!self->arena->nodes[blk].text4) { free(flat); return self->sup->fail("out of memory"); }
             self->arena->nodes[blk].b = -1;
             /* The sink uses the shim append kernels and the String unit; mark
@@ -4821,7 +4821,7 @@ static int pp_atomic(struct Expr *self, int n, int args, int id_line, int id_col
                     "pass &expected: a CAS needs the address of 'expected' to write the observed value back",
                     self->sup->mem->path);
         }
-        helper = runtime::text::ct_internf("__ct_atomic_%s_%s", aop, asuf);
+        helper = runtime::text::ct_internf("_ct_atomic_%s_%s", aop, asuf);
         if (!helper) return self->sup->fail("out of memory");
         self->arena->nodes[n].kind = N_CALL;
         self->arena->nodes[n].a = args;
@@ -5068,7 +5068,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
         while (cur > 0 && k < frontend::sym::sym_fn_at(self->sym, fi)->nparams) {
             int is_cl = self->arg_is_closure(cur);
             if (!is_cl
-                && strcmp(frontend::sym::sym_fn_ptype(self->sym, fi, k), "struct __ct_slice") == 0) {
+                && strcmp(frontend::sym::sym_fn_ptype(self->sym, fi, k), "struct _ct_slice") == 0) {
                 int view = self->slice_view_from_array(cur);
                 if (view < 0) return -1;
                 if (view != cur) {
@@ -5584,7 +5584,7 @@ static int pf_subscript(struct Expr *self, int n)
             /* P-4.1/P-7.2: a statically known array length makes
                an out-of-range construction a hard error. An
                inferred `[]` length and a slice base are checked at
-               run time by `__ct_slice_range` instead. */
+               run time by `_ct_slice_range` instead. */
             if (s_array) {
                 int an = slice_array_len(frontend::sym::sym_scope_var_at(self->sym, svi)->dims);
                 if (an >= 0 && self->arena->nodes[idx].kind == N_NUM) {
@@ -6078,7 +6078,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
         self->arena->nodes[tn].aux = 1;
         self->arena->nodes[tn].text2 = runtime::text::ct_intern(fname);
         if (!self->arena->nodes[tn].text2) return self->sup->fail("out of memory");
-        self->arena->nodes[tn].text4 = runtime::text::ct_intern("__ct_template_format");
+        self->arena->nodes[tn].text4 = runtime::text::ct_intern("_ct_template_format");
         if (!self->arena->nodes[tn].text4) return self->sup->fail("out of memory");
         self->arena->nodes[tn].line = tline;
         self->arena->nodes[tn].num = tcol;
