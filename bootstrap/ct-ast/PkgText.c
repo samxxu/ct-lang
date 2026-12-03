@@ -320,6 +320,9 @@ void tool_pkg_pkgo_owned_free(struct tool_pkg_Pkg * self) {
     for (i = 0; i < n; i++) {
         free(Vec_char_p_get(&self->owned, i));
     }
+    if (Vec_char_p_len(&self->seen) > 0) {
+        Vec_char_p_release(&self->seen);
+    }
     if (n > 0) {
         Vec_char_p_release(&self->owned);
     }

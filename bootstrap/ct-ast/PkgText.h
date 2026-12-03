@@ -192,9 +192,7 @@ struct tool_pkg_Pkg {
     int lockcap;
     int locklen;
     int nlocks;
-    char * * seen;
-    int seencap;
-    int nseen;
+    struct Vec_char_p seen;
     struct tool_pkg_PkgRec * recs;
     int reccap;
     int nrecs;

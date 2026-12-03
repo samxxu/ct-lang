@@ -184,7 +184,6 @@ int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
 int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
 int tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int tool_pkg_pkgo_seen_ensure(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
 int tool_pkg_pkg_lock_keep(char *, size_t);
@@ -301,9 +300,6 @@ int tool_pkg_pkg_ptrrows_ensure(char * * * rows, int * cap, int need) {
     (*rows) = grown;
     (*cap) = c;
     return 0;
-}
-int tool_pkg_pkgo_seen_ensure(struct tool_pkg_Pkg * self, int need) {
-    return tool_pkg_pkg_ptrrows_ensure((&self->seen), (&self->seencap), need);
 }
 int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg * self, int need) {
     int c;
@@ -501,12 +497,12 @@ int tool_pkg_pkg_lock_keep(char * dst, size_t cap) {
         if ((*p) == '#') {
             continue;
         }
-        for (i = 0; i < tool_pkg_g_pkg.nseen; i++) {
-            if (((strlen(tool_pkg_g_pkg.seen[i]) == nl) && (memcmp(tool_pkg_g_pkg.seen[i], p, nl) == 0))) {
+        for (i = 0; i < Vec_char_p_len(&tool_pkg_g_pkg.seen); i++) {
+            if (((strlen(Vec_char_p_get(&tool_pkg_g_pkg.seen, i)) == nl) && (memcmp(Vec_char_p_get(&tool_pkg_g_pkg.seen, i), p, nl) == 0))) {
                 break;
             }
         }
-        if (i < tool_pkg_g_pkg.nseen) {
+        if (i < Vec_char_p_len(&tool_pkg_g_pkg.seen)) {
             continue;
         }
         ll = strlen(line);

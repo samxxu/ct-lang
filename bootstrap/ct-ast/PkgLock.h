@@ -201,7 +201,6 @@ int tool_pkg_pkgo_lock_reserve(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkg_lockrows_ensure(struct tool_pkg_LockRow * *, int *, int);
 int tool_pkg_pkg_lockparsed_ensure(struct tool_pkg_LockParsedRow * *, int *, int);
 int tool_pkg_pkg_ptrrows_ensure(char * * *, int *, int);
-int tool_pkg_pkgo_seen_ensure(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkgo_recs_ensure(struct tool_pkg_Pkg *, int);
 int tool_pkg_pkg_verify_lock(const char *, struct tool_pkg_LockRow * *, int *, int *);
 int tool_pkg_pkg_lock_keep(char *, size_t);

@@ -551,17 +551,15 @@ int tool_pkg_pkgo_fetch_git(struct tool_pkg_Pkg * self, const char * url, const 
         if ((!ident)) {
             return (-1);
         }
-        for (i = 0; i < self->nseen; i++) {
-            if (strcmp(self->seen[i], ident) == 0) {
+        for (i = 0; i < Vec_char_p_len(&self->seen); i++) {
+            if (strcmp(Vec_char_p_get(&self->seen, i), ident) == 0) {
                 return 0;
             }
         }
-        if (tool_pkg_pkgo_seen_ensure(self, (self->nseen + 1)) != 0) {
+        if ((!Vec_char_p_push(&self->seen, ident))) {
             fprintf(stderr, "ctc: out of memory\n");
             return (-1);
         }
-        self->seen[self->nseen] = ident;
-        self->nseen++;
     }
     if (self->check_requires) {
         const char * mreq;
@@ -792,17 +790,15 @@ int tool_pkg_pkgo_get_one(struct tool_pkg_Pkg * self, const char * dir, const ch
         if ((!ident)) {
             return (-1);
         }
-        for (i = 0; i < self->nseen; i++) {
-            if (strcmp(self->seen[i], ident) == 0) {
+        for (i = 0; i < Vec_char_p_len(&self->seen); i++) {
+            if (strcmp(Vec_char_p_get(&self->seen, i), ident) == 0) {
                 return 0;
             }
         }
-        if (tool_pkg_pkgo_seen_ensure(self, (self->nseen + 1)) != 0) {
+        if ((!Vec_char_p_push(&self->seen, ident))) {
             fprintf(stderr, "ctc: out of memory\n");
             return (-1);
         }
-        self->seen[self->nseen] = ident;
-        self->nseen++;
     }
     if (self->check_requires) {
         const char * mreq;
@@ -1027,7 +1023,7 @@ int tool_pkg_pkgo_get(struct tool_pkg_Pkg * self, const char * spec, const char 
     int nreuse;
     (void)(self);
     self->locklen = 0;
-    self->nseen = 0;
+    Vec_char_p_clear(&self->seen);
     self->nrecs = 0;
     self->nlocks = 0;
     self->check_requires = 1;
