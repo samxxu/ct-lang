@@ -154,6 +154,7 @@ struct backend_tir_ct_tmark;
 struct backend_tir_TModule;
 struct backend_verify_Verifier;
 struct backend_verify_lir_expect;
+struct backend_tir_BuildContext;
 struct backend_tir_TBuilder;
 struct backend_lir_Lower;
 struct frontend_parse_MapBuild;
@@ -190,7 +191,13 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
+struct backend_tir_BuildContext {
+    struct runtime_arena_Arena * arena;
+    struct frontend_sym_Symbols * sym;
+    struct frontend_type_TypeCheck * ty;
+};
 struct backend_tir_TBuilder {
+    struct backend_tir_BuildContext ctx;
     struct backend_tir_TModule * m;
     int unit;
     int file;
