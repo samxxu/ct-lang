@@ -1832,17 +1832,20 @@ static int header_elem_struct(struct Emitter *self, int owner, const char *name)
 /* LANG-51 F2: the diagnostic spelling of an instance whose arguments include
    a forward reference. Re-encode the template with the resolved element
    spelling (`Vec` + `B` -> `Vec_lib__B`), so the message names the instance a
-   normal declaration order would have created. Returns the row's own name
-   when nothing resolves. */
-static const char *header_inst_display(struct Emitter *self, int ii)
+   normal declaration order would have created. An argument that is itself an
+   instance (`Vec<Vec<B>>`) is rewritten through its own display spelling, so
+   the nested case also names the normalized outer instance
+   (`Vec_Vec__lib____B`). Returns the row's own name when nothing resolves. */
+static const char *header_inst_display_at(struct Emitter *self, int ii, int depth)
 {
     struct StructInst *ins;
     char **args;
-    int n, k, nargs, changed;
+    int n, k, nargs, changed, tagged;
     const char *enc;
 
     ins = frontend::sym::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return (const char *)0;
+    if (depth > 16) return ins[ii].name;
     nargs = ins[ii].nargs;
     if (nargs <= 0) return ins[ii].name;
     args = (char **)malloc(sizeof(char *) * (size_t)nargs);
@@ -1851,15 +1854,32 @@ static const char *header_inst_display(struct Emitter *self, int ii)
     for (k = 0; k < nargs; k++) {
         const char *ct = ins[ii].ctype[k];
         const char *b;
-        int si;
+        int si, jj;
         args[k] = (char *)ct;
         if (!ct || !ct[0]) continue;
         if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')
             || strchr(ct, '<')) continue;
         b = ct;
         while (*b == ' ' || *b == '\t') b++;
-        if (strncmp(b, "struct ", 7) == 0 || strncmp(b, "union ", 6) == 0
-            || strncmp(b, "enum ", 5) == 0) continue;
+        tagged = 0;
+        if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
+        else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
+        else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+        while (*b == ' ' || *b == '\t') b++;
+        /* a by-value instance argument contributes its own display spelling */
+        jj = frontend::sym::ct_inst_find(b);
+        if (jj >= 0 && jj != ii) {
+            const char *iname = header_inst_display_at(self, jj, depth + 1);
+            const char *sp;
+            if (!iname || !iname[0] || strcmp(iname, ins[jj].name) == 0)
+                continue;
+            sp = runtime::text::ct_internf("struct %s", iname);
+            if (!sp) continue;
+            args[k] = (char *)sp;
+            changed = 1;
+            continue;
+        }
+        if (tagged) continue;
         si = header_elem_struct(self, ins[ii].owner, b);
         if (si < 0) continue;
         {
@@ -1879,6 +1899,54 @@ static const char *header_inst_display(struct Emitter *self, int ii)
     enc = frontend::sym::ct_inst_encode_text(ins[ii].tmpl, nargs, args);
     free(args);
     return enc ? enc : ins[ii].name;
+}
+
+static const char *header_inst_display(struct Emitter *self, int ii)
+{
+    return header_inst_display_at(self, ii, 0);
+}
+
+/* LANG-51 P2: 1 when a by-value argument of `ii` (or of a nested instance
+   argument) was written before its struct and kept the bare source spelling
+   (`Vec<B>` above `struct B`). The instance row then stores `B` instead of
+   `struct B`, so the template owner's header emits invalid C. The display
+   comparison above cannot see it: without a namespace both spellings encode
+   to the same instance name (`Vec_B`), and `Vec<Vec<B>>` hides the bare name
+   one level down. A bare name that resolves to a struct row is exactly that
+   forward reference; a tagged spelling or a name with no struct row (scalar /
+   C typedef from an include) is left alone. */
+static int header_inst_forward(struct Emitter *self, int ii, int depth)
+{
+    int n, k;
+    struct StructInst *ins;
+
+    ins = frontend::sym::ct_insts(&n);
+    if (!ins || ii < 0 || ii >= n || depth > 16) return 0;
+    for (k = 0; k < ins[ii].nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *b;
+        int jj, si, tagged;
+
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')
+            || strchr(ct, '<')) continue;
+        b = ct;
+        while (*b == ' ' || *b == '\t') b++;
+        tagged = 0;
+        if (strncmp(b, "struct ", 7) == 0) { b += 7; tagged = 1; }
+        else if (strncmp(b, "union ", 6) == 0) { b += 6; tagged = 1; }
+        else if (strncmp(b, "enum ", 5) == 0) { b += 5; tagged = 1; }
+        while (*b == ' ' || *b == '\t') b++;
+        jj = frontend::sym::ct_inst_find(b);
+        if (jj >= 0) {
+            if (jj != ii && header_inst_forward(self, jj, depth + 1)) return 1;
+            continue;
+        }
+        if (tagged) continue;
+        si = header_elem_struct(self, ins[ii].owner, b);
+        if (si >= 0) return 1;
+    }
+    return 0;
 }
 
 /* LANG-51: 1 when the by-value element walk from `ii` reaches the exported
@@ -1977,19 +2045,21 @@ static int header_layout_check(struct Emitter *self, int u)
                 }
                 return self->fail(msg);
             }
-            /* LANG-51 F2b: a non-recursive forward reference keeps the bare
-               element spelling in the instance row (`Vec_B` instead of
-               `Vec_lib__B`). Its owner falls back to the template unit, which
-               cannot publish the element, so the failure would only surface
-               in cc. If the canonical spelling differs from the row's own
-               name, the instance was created before its struct existed --
-               refuse it here with the LANG-50 diagnostic. */
+            /* LANG-51 F2b / P2: a non-recursive forward reference keeps the
+               bare element spelling in the instance row (`Vec_B` instead of
+               `Vec_lib__B`, or the same encoding without a namespace). Its
+               owner falls back to the template unit, which cannot publish the
+               element, so the failure would only surface in cc. The display
+               spelling catches the renamed case; `header_inst_forward` also
+               catches the same-encoding and nested cases, where the bare name
+               is invisible to the name comparison. */
             {
                 const char *iname = header_inst_display(self, ii);
-                if (iname && iname[0] && strcmp(iname, ins[ii].name) != 0) {
+                if (header_inst_forward(self, ii, 0)
+                    || (iname && iname[0] && strcmp(iname, ins[ii].name) != 0)) {
                     msg = tool::sh::ct_scratch_fmt(
                         "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
-                        f->name, iname);
+                        f->name, iname && iname[0] ? iname : ins[ii].name);
                     if (!self->errmsg[0]) {
                         self->failline = f->line;
                         self->failcol = f->col;
