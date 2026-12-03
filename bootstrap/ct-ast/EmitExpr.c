@@ -4133,33 +4133,11 @@ int backend_emit_em_node_block(struct backend_emit_Emitter * self, int n, int in
     int funcbody;
     int holdblk;
     save_nclvar = self->nclvar;
-    funcbody = backend_emit_g_sb.pending;
-    backend_emit_g_sb.pending = 0;
-    holdblk = (backend_emit_g_sb.branch_hold == (backend_emit_g_sb.nblk + 1));
-    if (holdblk) {
-        backend_emit_g_sb.branch_hold = 0;
-    }
-    save_sb = (funcbody ? 0 : backend_emit_g_sb.n);
-    save_l = backend_emit_g_sb.ln;
-{
-        int bk = 0;
-        if (backend_emit_g_sb.loop_pending) {
-            bk = 1;
-            backend_emit_g_sb.loop_pending = 0;
-        }
-        else {
-            if (backend_emit_g_sb.switch_pending) {
-                bk = 2;
-                backend_emit_g_sb.switch_pending = 0;
-            }
-        }
-        if (backend_emit_g_sb.nblk < 256) {
-            backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = save_sb;
-            backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = save_l;
-            backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = bk;
-            backend_emit_g_sb.nblk++;
-        }
-    }
+    funcbody = backend_emit_sb_funcbody_take(self);
+    holdblk = backend_emit_sb_branch_hold_take(self);
+    save_sb = (funcbody ? 0 : backend_emit_sb_mark_n(self));
+    save_l = backend_emit_sb_mark_ln(self);
+    backend_emit_sb_block_push_pending(self, save_sb, save_l);
     fputs("{\n", self->out);
     if (funcbody) {
         backend_emit_sb_retain_params(self, (ind + 1));
@@ -4176,29 +4154,7 @@ int backend_emit_em_node_block(struct backend_emit_Emitter * self, int n, int in
             backend_emit_sb_release_from(self, save_sb, (-1), (ind + 1));
         }
     }
-    if (backend_emit_g_sb.nblk > 0) {
-        backend_emit_g_sb.nblk--;
-    }
-    backend_emit_g_sb.n = save_sb;
-    backend_emit_g_sb.ln = save_l;
-    if (holdblk) {
-        int i2;
-        int j2 = 0;
-        for (i2 = 0; i2 < backend_emit_g_sb.nfield; i2++) {
-            if (((backend_emit_g_sb.fowner[i2] >= save_l) && (backend_emit_g_sb.fowner[i2] >= 0))) {
-                continue;
-            }
-            backend_emit_g_sb.fpath[j2] = backend_emit_g_sb.fpath[i2];
-            backend_emit_g_sb.fowner[j2] = backend_emit_g_sb.fowner[i2];
-            backend_emit_g_sb.fdepth[j2] = backend_emit_g_sb.fdepth[i2];
-            backend_emit_g_sb.fmaybe[j2] = backend_emit_g_sb.fmaybe[i2];
-            j2++;
-        }
-        backend_emit_g_sb.nfield = j2;
-    }
-    else {
-        backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, save_l);
-    }
+    backend_emit_sb_block_leave(self, save_sb, save_l, holdblk);
     self->nclvar = save_nclvar;
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
     fputs("}\n", self->out);
@@ -4241,26 +4197,16 @@ int backend_emit_em_node_case(struct backend_emit_Emitter * self, int n, int ind
     }
     fputs("\n", self->out);
 {
-        int sbase = backend_emit_g_sb.n;
-        int lbase = backend_emit_g_sb.ln;
-        if (backend_emit_g_sb.nblk < 256) {
-            backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = sbase;
-            backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = lbase;
-            backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = 0;
-            backend_emit_g_sb.nblk++;
-        }
+        int sbase = backend_emit_sb_mark_n(self);
+        int lbase = backend_emit_sb_mark_ln(self);
+        backend_emit_sb_block_push_kind(self, sbase, lbase, 0);
         for (c = self->arena->nodes[n].a; c >= 0; c = self->arena->nodes[c].next) {
             if (self->__backend_emit_emitexpr_vptr->emit_node(self, c, (ind + 1)) != 0) {
                 return (-1);
             }
         }
         backend_emit_sb_release_from(self, sbase, (-1), (ind + 1));
-        backend_emit_g_sb.n = sbase;
-        backend_emit_g_sb.ln = lbase;
-        if (backend_emit_g_sb.nblk > 0) {
-            backend_emit_g_sb.nblk--;
-        }
-        backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, lbase);
+        backend_emit_sb_block_leave_plain(self, sbase, lbase);
     }
     return 0;
 }
@@ -4500,26 +4446,16 @@ int backend_emit_em_node_dowhile(struct backend_emit_Emitter * self, int n, int 
     fputs("do {\n", self->out);
     b = self->arena->nodes[n].b;
 {
-        int sbase = backend_emit_g_sb.n;
-        int lbase = backend_emit_g_sb.ln;
-        if (backend_emit_g_sb.nblk < 256) {
-            backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = sbase;
-            backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = lbase;
-            backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = 1;
-            backend_emit_g_sb.nblk++;
-        }
+        int sbase = backend_emit_sb_mark_n(self);
+        int lbase = backend_emit_sb_mark_ln(self);
+        backend_emit_sb_block_push_kind(self, sbase, lbase, 1);
         for (c = self->arena->nodes[b].a; c >= 0; c = self->arena->nodes[c].next) {
             if (self->__backend_emit_emitexpr_vptr->emit_node(self, c, (ind + 1)) != 0) {
                 return (-1);
             }
         }
         backend_emit_sb_release_from(self, sbase, (-1), (ind + 1));
-        backend_emit_g_sb.n = sbase;
-        backend_emit_g_sb.ln = lbase;
-        if (backend_emit_g_sb.nblk > 0) {
-            backend_emit_g_sb.nblk--;
-        }
-        backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, lbase);
+        backend_emit_sb_block_leave_plain(self, sbase, lbase);
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
     fputs("} while (", self->out);
@@ -4614,10 +4550,10 @@ int backend_emit_em_node_for(struct backend_emit_Emitter * self, int n, int ind,
             return (-1);
         }
         fputs(") ", self->out);
-        backend_emit_g_sb.loop_pending = 1;
+        backend_emit_sb_loop_pending(self, 1);
 {
             int r = self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].d, (ind + 1));
-            backend_emit_g_sb.loop_pending = 0;
+            backend_emit_sb_loop_pending(self, 0);
             if (r != 0) {
                 return (-1);
             }
@@ -4640,10 +4576,10 @@ int backend_emit_em_node_for(struct backend_emit_Emitter * self, int n, int ind,
         return (-1);
     }
     fputs(") ", self->out);
-    backend_emit_g_sb.loop_pending = 1;
+    backend_emit_sb_loop_pending(self, 1);
 {
         int r = self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].d, ind);
-        backend_emit_g_sb.loop_pending = 0;
+        backend_emit_sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -4728,26 +4664,16 @@ int backend_emit_em_node_foreach(struct backend_emit_Emitter * self, int n, int 
         fputs("(void)i;\n", self->out);
     }
 {
-        int sbase = backend_emit_g_sb.n;
-        int lbase = backend_emit_g_sb.ln;
-        if (backend_emit_g_sb.nblk < 256) {
-            backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = sbase;
-            backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = lbase;
-            backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = 1;
-            backend_emit_g_sb.nblk++;
-        }
+        int sbase = backend_emit_sb_mark_n(self);
+        int lbase = backend_emit_sb_mark_ln(self);
+        backend_emit_sb_block_push_kind(self, sbase, lbase, 1);
         for (c = self->arena->nodes[self->arena->nodes[n].d].a; c >= 0; c = self->arena->nodes[c].next) {
             if (self->__backend_emit_emitexpr_vptr->emit_node(self, c, (ind + 2)) != 0) {
                 return (-1);
             }
         }
         backend_emit_sb_release_from(self, sbase, (-1), (ind + 2));
-        backend_emit_g_sb.n = sbase;
-        backend_emit_g_sb.ln = lbase;
-        if (backend_emit_g_sb.nblk > 0) {
-            backend_emit_g_sb.nblk--;
-        }
-        backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, lbase);
+        backend_emit_sb_block_leave_plain(self, sbase, lbase);
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, (ind + 1));
     fputs("}\n", self->out);
@@ -4844,13 +4770,10 @@ int backend_emit_em_node_func(struct backend_emit_Emitter * self, int n, int ind
     if ((!self->cur_ret)) {
         return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
     }
-    backend_emit_g_sb.method = runtime_text_ct_intern(self->arena->nodes[n].text2);
-    if ((!backend_emit_g_sb.method)) {
+    if ((!backend_emit_sb_method_begin(self, self->arena->nodes[n].text2))) {
         return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
     }
-    backend_emit_g_sb.recv = "";
     backend_emit_sb_push_params(self, self->arena->nodes[n].a, 0);
-    backend_emit_g_sb.pending = 1;
     return self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].b, ind);
 }
 int backend_emit_em_node_goto(struct backend_emit_Emitter * self, int n, int ind, int nk) {
@@ -4874,21 +4797,21 @@ int backend_emit_em_node_if(struct backend_emit_Emitter * self, int n, int ind, 
     }
     fputs(") ", self->out);
     backend_emit_sb_field_snap(self, (&pre));
-    backend_emit_g_sb.branch_hold = (backend_emit_g_sb.nblk + 1);
+    backend_emit_sb_branch_hold_next(self);
     if (self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].b, ind) != 0) {
         return (-1);
     }
-    backend_emit_g_sb.branch_hold = 0;
+    backend_emit_sb_branch_hold(self, 0);
     backend_emit_sb_field_snap(self, (&thn));
     if (self->arena->nodes[n].c >= 0) {
         backend_emit_sb_field_restore(self, (&pre));
         self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
         fputs("else ", self->out);
-        backend_emit_g_sb.branch_hold = (backend_emit_g_sb.nblk + 1);
+        backend_emit_sb_branch_hold_next(self);
         if (self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].c, ind) != 0) {
             return (-1);
         }
-        backend_emit_g_sb.branch_hold = 0;
+        backend_emit_sb_branch_hold(self, 0);
         backend_emit_sb_field_snap(self, (&els));
     }
     else {
@@ -4937,10 +4860,10 @@ int backend_emit_em_node_loop(struct backend_emit_Emitter * self, int n, int ind
         }
         fprintf(self->out, ")), __ct_loop_n_%d); i < __ct_loop_hi_%d; i++) ", k, k);
     }
-    backend_emit_g_sb.loop_pending = 1;
+    backend_emit_sb_loop_pending(self, 1);
 {
         int r = self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].d, ind);
-        backend_emit_g_sb.loop_pending = 0;
+        backend_emit_sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -4996,7 +4919,7 @@ int backend_emit_em_node_match(struct backend_emit_Emitter * self, int n, int in
     if (ext) {
         self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
         fprintf(self->out, "int __ct_matched%d __attribute__((unused)) = 0;\n", k);
-        backend_emit_g_sb.branch_hold = 0;
+        backend_emit_sb_branch_hold(self, 0);
     }
     for (arm = self->arena->nodes[n].b; arm >= 0; (arm = self->arena->nodes[arm].next, idx++)) {
         if (ext) {
@@ -5116,8 +5039,8 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
                 int ce = self->arena->nodes[n].a;
                 if (self->arena->nodes[ce].kind == N_VAR) {
                     int ci = backend_emit_sb_find(self, self->arena->nodes[ce].text2);
-                    if (((ci >= 0) && backend_emit_g_sb.adrop[ci])) {
-                        backend_emit_g_sb.own[ci] = 0;
+                    if (((ci >= 0) && backend_emit_sb_adrop_row(self, ci))) {
+                        backend_emit_sb_own_row_set(self, ci, 0);
                     }
                 }
                 else {
@@ -5134,7 +5057,7 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
             return self->__backend_emit_emitops_vptr->fail_from(self, n, "cannot return a borrowed view as an owning string; call to_string()");
         }
     }
-    if (((smove >= 0) && (!backend_emit_g_sb.own[smove]))) {
+    if (((smove >= 0) && (!backend_emit_sb_own_row(self, smove)))) {
         smove = (-1);
     }
     sretain = (((srk && (self->arena->nodes[n].a >= 0)) && (smove < 0)) && (((self->arena->nodes[n].sflags & 2) != 0) || (!backend_emit_sb_rhs_fresh(self, self->arena->nodes[n].a))));
@@ -5142,7 +5065,7 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
         sretain = 0;
     }
     sret = (-1);
-    if (((self->arena->nodes[n].a >= 0) && ((sretain || (backend_emit_g_sb.n > 0)) || ((self->arena->nodes[n].aux != 1) && self->arena->nodes[n].text[0])))) {
+    if (((self->arena->nodes[n].a >= 0) && ((sretain || (backend_emit_sb_live_count(self) > 0)) || ((self->arena->nodes[n].aux != 1) && self->arena->nodes[n].text[0])))) {
         sret = self->ntmp;
     }
     if (sret >= 0) {
@@ -5223,7 +5146,7 @@ int backend_emit_em_node_ret(struct backend_emit_Emitter * self, int n, int ind,
             return 0;
         }
     }
-    if (backend_emit_g_sb.n > 0) {
+    if (backend_emit_sb_live_count(self) > 0) {
         backend_emit_sb_ret_release(self, self->arena->nodes[n].a, ((!srk) && backend_emit_sb_view_ret(self->cur_ret)), smove, ind);
     }
     self->__backend_emit_emitexpr_vptr->emit_indent(self, ind);
@@ -5294,10 +5217,10 @@ int backend_emit_em_node_switch(struct backend_emit_Emitter * self, int n, int i
         return (-1);
     }
     fputs(") ", self->out);
-    backend_emit_g_sb.switch_pending = 1;
+    backend_emit_sb_switch_pending(self, 1);
 {
         int r = self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].b, ind);
-        backend_emit_g_sb.switch_pending = 0;
+        backend_emit_sb_switch_pending(self, 0);
         return r;
     }
 }
@@ -5312,10 +5235,10 @@ int backend_emit_em_node_while(struct backend_emit_Emitter * self, int n, int in
         return (-1);
     }
     fputs(") ", self->out);
-    backend_emit_g_sb.loop_pending = 1;
+    backend_emit_sb_loop_pending(self, 1);
 {
         int r = self->__backend_emit_emitexpr_vptr->emit_node(self, self->arena->nodes[n].b, ind);
-        backend_emit_g_sb.loop_pending = 0;
+        backend_emit_sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -5573,14 +5496,9 @@ int backend_emit_emit_match_arm_ext(struct backend_emit_Emitter * self, int arm,
         return self->__backend_emit_emitops_vptr->fail_from(self, arm, "the match arm has no body");
     }
     guard = self->arena->nodes[arm].d;
-    save_sb = backend_emit_g_sb.n;
-    save_l = backend_emit_g_sb.ln;
-    if (backend_emit_g_sb.nblk < 256) {
-        backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = save_sb;
-        backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = save_l;
-        backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = 0;
-        backend_emit_g_sb.nblk++;
-    }
+    save_sb = backend_emit_sb_mark_n(self);
+    save_l = backend_emit_sb_mark_ln(self);
+    backend_emit_sb_block_push_kind(self, save_sb, save_l, 0);
     if (backend_emit_match_bind_emit(self, arm, ind, k) != 0) {
         return (-1);
     }
@@ -5607,12 +5525,7 @@ int backend_emit_emit_match_arm_ext(struct backend_emit_Emitter * self, int arm,
         fputs("}\n", self->out);
     }
     backend_emit_sb_release_from(self, save_sb, (-1), ind);
-    backend_emit_g_sb.n = save_sb;
-    backend_emit_g_sb.ln = save_l;
-    if (backend_emit_g_sb.nblk > 0) {
-        backend_emit_g_sb.nblk--;
-    }
-    backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, save_l);
+    backend_emit_sb_block_leave_plain(self, save_sb, save_l);
     self->__backend_emit_emitexpr_vptr->emit_indent(self, (ind - 1));
     fputs("}\n", self->out);
     return 0;

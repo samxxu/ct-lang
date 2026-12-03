@@ -250,6 +250,24 @@ static int sb_scalar_text(const char *);
 int backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
 void backend_emit_sb_clear(struct backend_emit_Emitter *);
 void backend_emit_sb_reset(struct backend_emit_Emitter *);
+int backend_emit_sb_funcbody_take(struct backend_emit_Emitter *);
+int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter *);
+int backend_emit_sb_mark_n(struct backend_emit_Emitter *);
+int backend_emit_sb_mark_ln(struct backend_emit_Emitter *);
+void backend_emit_sb_block_push_pending(struct backend_emit_Emitter *, int, int);
+void backend_emit_sb_block_push_kind(struct backend_emit_Emitter *, int, int, int);
+void backend_emit_sb_block_leave(struct backend_emit_Emitter *, int, int, int);
+void backend_emit_sb_block_leave_plain(struct backend_emit_Emitter *, int, int);
+void backend_emit_sb_loop_pending(struct backend_emit_Emitter *, int);
+void backend_emit_sb_switch_pending(struct backend_emit_Emitter *, int);
+int backend_emit_sb_branch_hold_next(struct backend_emit_Emitter *);
+void backend_emit_sb_branch_hold(struct backend_emit_Emitter *, int);
+int backend_emit_sb_method_begin(struct backend_emit_Emitter *, const char *);
+int backend_emit_sb_live_count(struct backend_emit_Emitter *);
+int backend_emit_sb_own_row(struct backend_emit_Emitter *, int);
+void backend_emit_sb_own_row_set(struct backend_emit_Emitter *, int, int);
+int backend_emit_sb_adrop_row(struct backend_emit_Emitter *, int);
+const char * backend_emit_sb_ltype_row(struct backend_emit_Emitter *, int);
 static int sb_expr_is_zero(struct backend_emit_Emitter *, int);
 int backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
 int backend_emit_sb_container_view(const char *);
@@ -369,6 +387,135 @@ void backend_emit_sb_reset(struct backend_emit_Emitter * self) {
     backend_emit_g_sb.n = 0;
     backend_emit_g_sb.ln = 0;
     backend_emit_g_sb.nblk = 0;
+}
+int backend_emit_sb_funcbody_take(struct backend_emit_Emitter * self) {
+    int v;
+    (void)(self);
+    v = backend_emit_g_sb.pending;
+    backend_emit_g_sb.pending = 0;
+    return v;
+}
+int backend_emit_sb_branch_hold_take(struct backend_emit_Emitter * self) {
+    int v;
+    (void)(self);
+    v = (backend_emit_g_sb.branch_hold == (backend_emit_g_sb.nblk + 1));
+    if (v) {
+        backend_emit_g_sb.branch_hold = 0;
+    }
+    return v;
+}
+int backend_emit_sb_mark_n(struct backend_emit_Emitter * self) {
+    (void)(self);
+    return backend_emit_g_sb.n;
+}
+int backend_emit_sb_mark_ln(struct backend_emit_Emitter * self) {
+    (void)(self);
+    return backend_emit_g_sb.ln;
+}
+void backend_emit_sb_block_push_kind(struct backend_emit_Emitter * self, int save_sb, int save_l, int bk) {
+    (void)(self);
+    if (backend_emit_g_sb.nblk < 256) {
+        backend_emit_g_sb.blk[backend_emit_g_sb.nblk] = save_sb;
+        backend_emit_g_sb.lblk[backend_emit_g_sb.nblk] = save_l;
+        backend_emit_g_sb.bkind[backend_emit_g_sb.nblk] = bk;
+        backend_emit_g_sb.nblk++;
+    }
+}
+void backend_emit_sb_block_push_pending(struct backend_emit_Emitter * self, int save_sb, int save_l) {
+    int bk = 0;
+    if (backend_emit_g_sb.loop_pending) {
+        bk = 1;
+        backend_emit_g_sb.loop_pending = 0;
+    }
+    else {
+        if (backend_emit_g_sb.switch_pending) {
+            bk = 2;
+            backend_emit_g_sb.switch_pending = 0;
+        }
+    }
+    backend_emit_sb_block_push_kind(self, save_sb, save_l, bk);
+}
+void backend_emit_sb_block_leave(struct backend_emit_Emitter * self, int save_sb, int save_l, int holdblk) {
+    if (backend_emit_g_sb.nblk > 0) {
+        backend_emit_g_sb.nblk--;
+    }
+    backend_emit_g_sb.n = save_sb;
+    backend_emit_g_sb.ln = save_l;
+    if (holdblk) {
+        int i2;
+        int j2 = 0;
+        for (i2 = 0; i2 < backend_emit_g_sb.nfield; i2++) {
+            if (((backend_emit_g_sb.fowner[i2] >= save_l) && (backend_emit_g_sb.fowner[i2] >= 0))) {
+                continue;
+            }
+            backend_emit_g_sb.fpath[j2] = backend_emit_g_sb.fpath[i2];
+            backend_emit_g_sb.fowner[j2] = backend_emit_g_sb.fowner[i2];
+            backend_emit_g_sb.fdepth[j2] = backend_emit_g_sb.fdepth[i2];
+            backend_emit_g_sb.fmaybe[j2] = backend_emit_g_sb.fmaybe[i2];
+            j2++;
+        }
+        backend_emit_g_sb.nfield = j2;
+    }
+    else {
+        backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, save_l);
+    }
+}
+void backend_emit_sb_block_leave_plain(struct backend_emit_Emitter * self, int save_sb, int save_l) {
+    backend_emit_g_sb.n = save_sb;
+    backend_emit_g_sb.ln = save_l;
+    if (backend_emit_g_sb.nblk > 0) {
+        backend_emit_g_sb.nblk--;
+    }
+    backend_emit_sb_field_merge(self, backend_emit_g_sb.nblk, save_l);
+}
+void backend_emit_sb_loop_pending(struct backend_emit_Emitter * self, int v) {
+    (void)(self);
+    backend_emit_g_sb.loop_pending = v;
+}
+void backend_emit_sb_switch_pending(struct backend_emit_Emitter * self, int v) {
+    (void)(self);
+    backend_emit_g_sb.switch_pending = v;
+}
+int backend_emit_sb_branch_hold_next(struct backend_emit_Emitter * self) {
+    (void)(self);
+    backend_emit_g_sb.branch_hold = (backend_emit_g_sb.nblk + 1);
+    return backend_emit_g_sb.branch_hold;
+}
+void backend_emit_sb_branch_hold(struct backend_emit_Emitter * self, int v) {
+    (void)(self);
+    backend_emit_g_sb.branch_hold = v;
+}
+int backend_emit_sb_method_begin(struct backend_emit_Emitter * self, const char * text) {
+    const char * m;
+    (void)(self);
+    m = runtime_text_ct_intern((text ? text : ""));
+    if ((!m)) {
+        return 0;
+    }
+    backend_emit_g_sb.method = m;
+    backend_emit_g_sb.recv = "";
+    backend_emit_g_sb.pending = 1;
+    return 1;
+}
+int backend_emit_sb_live_count(struct backend_emit_Emitter * self) {
+    (void)(self);
+    return backend_emit_g_sb.n;
+}
+int backend_emit_sb_own_row(struct backend_emit_Emitter * self, int i) {
+    (void)(self);
+    return backend_emit_g_sb.own[i];
+}
+void backend_emit_sb_own_row_set(struct backend_emit_Emitter * self, int i, int v) {
+    (void)(self);
+    backend_emit_g_sb.own[i] = v;
+}
+int backend_emit_sb_adrop_row(struct backend_emit_Emitter * self, int i) {
+    (void)(self);
+    return backend_emit_g_sb.adrop[i];
+}
+const char * backend_emit_sb_ltype_row(struct backend_emit_Emitter * self, int i) {
+    (void)(self);
+    return backend_emit_g_sb.ltype[i];
 }
 const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter * self, const char * type) {
     const char * t = backend_emit_sb_norm_text(self, type);
