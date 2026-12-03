@@ -1465,7 +1465,7 @@ method/recv 键、局部行、字段重赋值行、block 标记）。它此前�
 提交的实现前首跑输出见 §19.2。全部提交在本 worktree，未 push、未 tag、
 未手改 bootstrap、未改 ABI/命名/诊断。
 
-### 19.1 提交链（自下而上，共 45 个提交）
+### 19.1 提交链（自下而上，共 47 个提交：45 个代码/工具 + 2 个 docs）
 
 | 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
 | --- | --- | --- | --- | --- | --- |
@@ -1580,17 +1580,41 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 
 ### 19.5 终验
 
-（本机 macOS arm64，`TMPDIR=/tmp/ct-sh126b4d`，`HEAD` 见 19.7）
+（本机 macOS arm64，`TMPDIR=/tmp/ct-sh126b4d`；本节文档提交前的代码状态为
+`1f9762f6`，本文只改本节，不动源码/工具）
 
-- `bash selfhost/check-all.sh` → 见下方实跑汇总；
-- `check-seed`：`OK (95 .c + 97 .h, two rebuild rounds byte-identical,
-  hand-edit negative red)`；
-- `check-goldens-ast`：`25/25`；
-- `lower_layout_check --check` / `--selftest`：绿 / 全负例红；
-- `limits_sync` 52/121/0；`layering` 175/178 OK；`unit-name-lint` 绿；
-  `fn_size` 绿；`b4_layout_check` 绿；`sym_layout` 绿；
-- `g0`/`g1`/`g6`/`g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag；
-- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）。
+- `bash selfhost/check-all.sh` → **exit 0，`check-all: OK (9 hard gates green)`**
+  - gate 1 L0：`4 passed, 0 failed`
+  - gate 7 package manager：`165 passed, 0 failed`
+  - gate 8 `check-ast`：**1830 passed, 0 failed, 6 skipped**（含 SH-126
+    B0–B4 各段棘轮、`lower_layout_check` + 70-owning-local 探针、
+    `b4_layout_check` 新 narrow-entry 形状、`fn_size` 新路径）
+  - gate 9 `check-warnings`：**655 ok, 0 failed**
+  - gate 10 semantics：OK
+  - gate 11 `check-docs`：**OK**（4775 links / 2359 fragments / 0 dead anchor，
+    四份历史评审的行锚点已随搬迁更新）
+  - gate 12 `check-goldens-ast`：**25/25**
+  - gate 13 `check-seed`：**OK (95 .c + 97 .h, two rebuild rounds
+    byte-identical, hand-edit negative red)**
+  - gate 14 security：`10 PASS, 0 EXPECTED-FAIL`
+- `python3 tools/lower_layout_check.py --check` → 绿；
+  `--selftest` → 5 row + 4 session + 5 unit + 4 seam + 4 own + 3 planner S10
+  + 5 Lower S10 负例全红
+- `python3 tools/b4_layout_check.py --check` → 绿；`--selftest` → 全负例红
+- `python3 tools/limits_sync.py --check` → `52 caps / 121 mirrors / 0 drift`
+- `python3 tools/layering_check.py --check` → `backend->frontend 175`
+  （budget 178，**OK**；片前 178）
+- `sh selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿
+- `python3 tools/sym_layout_check.py --check` → 4 组收窄、0 直接调用点
+- `python3 tools/fn_size.py --check` → `lw_one_stmt 67/500`、17 个
+  `lw_stmt_*` ≤500、其余 tracked 均达标
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → **9 passed, 0 failed**；
+  `emitted_after=116820`，切片仍 76，`Emitter.h.ct` 1611
+- `g0` / `g1` / `g6` / `g8`：全部 exit 0（`g1`：77 cards / 77 ledger rows，
+  window W2；`g6`：400 issues）
+- `CTC_VERSION` 仍 **1.2.4**；未 push、未 tag、未改 bootstrap 之外的手写文件
+- `check-dist-install` 在本机按设计 skip（`no artefact at
+  dist/ct-linux-x64.tar.gz`，Linux x64 专用）
 
 ### 19.6 回滚点（每片独立可退）
 
