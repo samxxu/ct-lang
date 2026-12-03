@@ -175,6 +175,7 @@ struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
 struct frontend_module_CcCommand;
 struct frontend_module_CcOptions;
+struct frontend_module_BuildRun;
 struct frontend_module_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;

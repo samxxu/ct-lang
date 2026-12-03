@@ -278,6 +278,7 @@ struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
 struct frontend_module_CcCommand;
 struct frontend_module_CcOptions;
+struct frontend_module_BuildRun;
 struct frontend_module_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
@@ -1976,35 +1977,64 @@ static void frontend_module_Module_frontend_module_ModuleOps_cc_options_free(voi
 
 static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *self, int argc, char * * argv) {
     struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
-    const char * * inputs;
-    int ninput;
-    int i;
-    int u;
-    int o;
-    int cn;
-    int * dirty;
-    int * cstate;
-    int * corder;
-    const char * outdir;
-    const char * oarg;
-    const char * ccpath;
-    char * cmd;
-    int cmdcap;
-    int code;
-    int st;
-    char * root;
-    (void)(_self);
-    cmd = 0;
-    cmdcap = 0;
-    inputs = (const char * *)(calloc((size_t)(argc), sizeof((*inputs))));
-    if ((!inputs)) {
-        fprintf(stderr, "ctc: out of memory\n");
-        return 1;
+    struct frontend_module_BuildRun r;
+    r.inputs = 0;
+    r.ninput = 0;
+    r.i = 0;
+    r.u = 0;
+    r.o = 0;
+    r.cn = 0;
+    r.dirty = 0;
+    r.cstate = 0;
+    r.corder = 0;
+    r.outdir = 0;
+    r.oarg = 0;
+    r.ccpath = 0;
+    r.cmd = 0;
+    r.cmdcap = 0;
+    r.code = 0;
+    r.st = 0;
+    r.root = 0;
+    r.root_u = (-1);
+    r.rc = 0;
+    if (_self->__frontend_module_moduleops_vptr->br_options(_self, (&r), argc, argv)) {
+        return r.rc;
     }
-    ninput = 0;
-    outdir = NULL;
-    oarg = NULL;
-    ccpath = NULL;
+    if (_self->__frontend_module_moduleops_vptr->br_prepare(_self, (&r))) {
+        return r.rc;
+    }
+    if (_self->__frontend_module_moduleops_vptr->br_load_builtin(_self, (&r))) {
+        return r.rc;
+    }
+    if (_self->__frontend_module_moduleops_vptr->br_load_inputs(_self, (&r))) {
+        return r.rc;
+    }
+    if (_self->__frontend_module_moduleops_vptr->br_lib(_self, (&r))) {
+        return r.rc;
+    }
+    if (_self->__frontend_module_moduleops_vptr->br_cache(_self, (&r))) {
+        return r.rc;
+    }
+    if (_self->__frontend_module_moduleops_vptr->br_emit(_self, (&r))) {
+        return r.rc;
+    }
+    return _self->__frontend_module_moduleops_vptr->br_finish(_self, (&r));
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_options(void *self, struct frontend_module_BuildRun * r, int argc, char * * argv) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    r->inputs = (const char * *)(calloc((size_t)(argc), sizeof((*r->inputs))));
+    if ((!r->inputs)) {
+        fprintf(stderr, "ctc: out of memory\n");
+{
+            r->rc = 1;
+            return 1;
+        }
+    }
+    r->ninput = 0;
+    r->outdir = NULL;
+    r->oarg = NULL;
+    r->ccpath = NULL;
     _self->ninc = 0;
     _self->nsroot = NULL;
     _self->line_mode = 1;
@@ -2031,21 +2061,27 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     if (_self->ldflags != 0) {
         _self->ldflags[0] = 0;
     }
-    for (i = 1; i < argc; i++) {
-        if (((strcmp(argv[i], "-h") == 0) || (strcmp(argv[i], "--help") == 0))) {
+    for (r->i = 1; r->i < argc; r->i++) {
+        if (((strcmp(argv[r->i], "-h") == 0) || (strcmp(argv[r->i], "--help") == 0))) {
             printf("usage: %s build <input.ct>... [-o <exe>] [-I <dir>] [--ns-root <dir>]\n""                 [--locked] [--emit-c] [--lib] [--runtime-checks] [--outdir <dir>] [--cc <path>]\n""                 [--freestanding] [--alloc <m,f[,r,c]>] [--c-boundary=strict|allow]\n""                 [--check-level=off|warn|error]\n""                 [--cflags <s>] [--ldflags <s>]\n""                 [--line|--no-line] [--emit-map <file|->] [--emit-model <file|->]\n""                 [--diagnostics=text|json] [--diag-codes] [--std=c99|gnu99|c11]\n", _self->prog);
-            return 0;
+{
+                r->rc = 0;
+                return 1;
+            }
         }
-        if (((strcmp(argv[i], "-v") == 0) || (strcmp(argv[i], "--version") == 0))) {
+        if (((strcmp(argv[r->i], "-v") == 0) || (strcmp(argv[r->i], "--version") == 0))) {
             printf("%s v%s\n", _self->prog, _self->version);
-            return 0;
+{
+                r->rc = 0;
+                return 1;
+            }
         }
-        if (strcmp(argv[i], "--emit-c") == 0) {
+        if (strcmp(argv[r->i], "--emit-c") == 0) {
             _self->emit_c = 1;
             continue;
         }
-        if (strncmp(argv[i], "--ir=", 5) == 0) {
-            const char * v = (argv[i] + 5);
+        if (strncmp(argv[r->i], "--ir=", 5) == 0) {
+            const char * v = (argv[r->i] + 5);
             if (strcmp(v, "on") == 0) {
                 backend_lir_ct_lir_set_switch(1);
                 continue;
@@ -2059,34 +2095,37 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 continue;
             }
             fprintf(stderr, "ctc: unknown --ir mode '%s' (on|off|shadow)\n", v);
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (strcmp(argv[i], "--lib") == 0) {
+        if (strcmp(argv[r->i], "--lib") == 0) {
             _self->lib_mode = 1;
             continue;
         }
-        if (strcmp(argv[i], "--runtime-checks") == 0) {
+        if (strcmp(argv[r->i], "--runtime-checks") == 0) {
             _self->runtime_checks = 1;
             continue;
         }
-        if (strcmp(argv[i], "--freestanding") == 0) {
+        if (strcmp(argv[r->i], "--freestanding") == 0) {
             _self->freestanding = 1;
             continue;
         }
-        if (strcmp(argv[i], "--allow-c-boundary") == 0) {
+        if (strcmp(argv[r->i], "--allow-c-boundary") == 0) {
             _self->c_boundary = 0;
             continue;
         }
-        if (strcmp(argv[i], "--show-c-boundary") == 0) {
+        if (strcmp(argv[r->i], "--show-c-boundary") == 0) {
             _self->show_c_boundary = 1;
             continue;
         }
-        if (strcmp(argv[i], "--show-io-headers") == 0) {
+        if (strcmp(argv[r->i], "--show-io-headers") == 0) {
             _self->show_io_headers = 1;
             continue;
         }
-        if (strncmp(argv[i], "--c-boundary=", 13) == 0) {
-            const char * v = (argv[i] + 13);
+        if (strncmp(argv[r->i], "--c-boundary=", 13) == 0) {
+            const char * v = (argv[r->i] + 13);
             if (strcmp(v, "strict") == 0) {
                 _self->c_boundary = 1;
                 continue;
@@ -2096,45 +2135,63 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 continue;
             }
             fprintf(stderr, "ctc: --c-boundary takes strict or allow, not '%s'\n", v);
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (strcmp(argv[i], "--alloc") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--alloc") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --alloc needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            if (snprintf(_self->alloc_map, sizeof(_self->alloc_map), "%s", argv[i]) >= (int)(sizeof(_self->alloc_map))) {
+            r->i++;
+            if (snprintf(_self->alloc_map, sizeof(_self->alloc_map), "%s", argv[r->i]) >= (int)(sizeof(_self->alloc_map))) {
                 fprintf(stderr, "ctc: --alloc value is too long\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
             continue;
         }
-        if (strcmp(argv[i], "--outdir") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--outdir") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --outdir needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            _self->outdir_opt = argv[i];
+            r->i++;
+            _self->outdir_opt = argv[r->i];
             continue;
         }
-        if (strcmp(argv[i], "--cc") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--cc") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --cc needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            _self->cc = argv[i];
+            r->i++;
+            _self->cc = argv[r->i];
             continue;
         }
-        if (((strcmp(argv[i], "--cflags") == 0) || (strcmp(argv[i], "--ldflags") == 0))) {
-            int is_cf = (argv[i][2] == 'c');
-            if ((i + 1) >= argc) {
-                fprintf(stderr, "ctc: %s needs an argument\n", argv[i]);
-                return 1;
+        if (((strcmp(argv[r->i], "--cflags") == 0) || (strcmp(argv[r->i], "--ldflags") == 0))) {
+            int is_cf = (argv[r->i][2] == 'c');
+            if ((r->i + 1) >= argc) {
+                fprintf(stderr, "ctc: %s needs an argument\n", argv[r->i]);
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
+            r->i++;
             char * * fp;
             int * fcap;
             if (is_cf) {
@@ -2145,18 +2202,21 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 fp = (&_self->ldflags);
                 fcap = (&_self->ldflagscap);
             }
-            if (frontend_module_ct_append_flags(fp, fcap, MAX_FLAGS, argv[i]) != 0) {
+            if (frontend_module_ct_append_flags(fp, fcap, MAX_FLAGS, argv[r->i]) != 0) {
                 fprintf(stderr, "ctc: %s value is too long\n", (is_cf ? "--cflags" : "--ldflags"));
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
             continue;
         }
-        if (strcmp(argv[i], "--diag-codes") == 0) {
+        if (strcmp(argv[r->i], "--diag-codes") == 0) {
             _self->diag_codes = 1;
             continue;
         }
-        if (strncmp(argv[i], "--diagnostics=", 14) == 0) {
-            const char * v = (argv[i] + 14);
+        if (strncmp(argv[r->i], "--diagnostics=", 14) == 0) {
+            const char * v = (argv[r->i] + 14);
             if (strcmp(v, "json") == 0) {
                 _self->diag_json = 1;
                 continue;
@@ -2166,10 +2226,13 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 continue;
             }
             fprintf(stderr, "ctc: unknown diagnostics format '%s'\n", v);
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (strncmp(argv[i], "--std=", 6) == 0) {
-            const char * v = (argv[i] + 6);
+        if (strncmp(argv[r->i], "--std=", 6) == 0) {
+            const char * v = (argv[r->i] + 6);
             if (strcmp(v, "c99") == 0) {
                 _self->std_flag = "-std=c99";
                 continue;
@@ -2183,99 +2246,129 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 continue;
             }
             fprintf(stderr, "ctc: unknown C standard '%s'\n", v);
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (strcmp(argv[i], "--line") == 0) {
+        if (strcmp(argv[r->i], "--line") == 0) {
             _self->line_mode = 1;
             _self->line_force = 1;
             continue;
         }
-        if (strcmp(argv[i], "--no-line") == 0) {
+        if (strcmp(argv[r->i], "--no-line") == 0) {
             _self->line_mode = 0;
             _self->line_force = 0;
             continue;
         }
-        if (strcmp(argv[i], "--emit-map") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--emit-map") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --emit-map needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            _self->map_path = tool_sh_ct_scratch_dup(argv[i]);
+            r->i++;
+            _self->map_path = tool_sh_ct_scratch_dup(argv[r->i]);
             _self->have_map = 1;
             continue;
         }
-        if (strcmp(argv[i], "--emit-model") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--emit-model") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --emit-model needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            _self->model_path = tool_sh_ct_scratch_dup(argv[i]);
+            r->i++;
+            _self->model_path = tool_sh_ct_scratch_dup(argv[r->i]);
             _self->have_model = 1;
             continue;
         }
-        if (strcmp(argv[i], "-o") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "-o") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: -o needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            oarg = argv[i];
+            r->i++;
+            r->oarg = argv[r->i];
             continue;
         }
-        if (strcmp(argv[i], "-I") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "-I") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: -I needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
+            r->i++;
             if (_self->__frontend_module_moduleops_vptr->ensure_incdir_capacity(_self, (_self->ninc + 1)) != 0) {
                 fprintf(stderr, "ctc: out of memory\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            _self->incdirs[_self->ninc] = argv[i];
+            _self->incdirs[_self->ninc] = argv[r->i];
             _self->ninc++;
             continue;
         }
-        if (strcmp(argv[i], "--ns-root") == 0) {
-            if ((i + 1) >= argc) {
+        if (strcmp(argv[r->i], "--ns-root") == 0) {
+            if ((r->i + 1) >= argc) {
                 fprintf(stderr, "ctc: --ns-root needs an argument\n");
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
-            i++;
-            _self->nsroot = argv[i];
+            r->i++;
+            _self->nsroot = argv[r->i];
             continue;
         }
-        if (((argv[i][0] == '-') && argv[i][1])) {
-            fprintf(stderr, "ctc: unknown option '%s'\n", argv[i]);
-            return 1;
+        if (((argv[r->i][0] == '-') && argv[r->i][1])) {
+            fprintf(stderr, "ctc: unknown option '%s'\n", argv[r->i]);
+{
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (ninput >= CAP_LIMIT) {
+        if (r->ninput >= CAP_LIMIT) {
             fprintf(stderr, "ctc: out of memory\n");
+{
+                r->rc = 1;
+                return 1;
+            }
+        }
+        r->inputs[r->ninput] = argv[r->i];
+        r->ninput++;
+    }
+    if (r->ninput == 0) {
+        fprintf(stderr, "usage: %s build <input.ct>... [-o <exe>]\n", _self->prog);
+{
+            r->rc = 1;
             return 1;
         }
-        inputs[ninput] = argv[i];
-        ninput++;
-    }
-    if (ninput == 0) {
-        fprintf(stderr, "usage: %s build <input.ct>... [-o <exe>]\n", _self->prog);
-        return 1;
     }
     if (_self->show_io_headers) {
         int mask = 0;
-        for (i = 0; i < _self->nunits; i++) {
+        for (r->i = 0; r->i < _self->nunits; r->i++) {
             int bu = 0;
             int k;
             for (k = 0; k < frontend_module_builtin_layer_count((&_self->builtins)); k++) {
-                if (frontend_module_builtin_layer_unit((&_self->builtins), k) == i) {
+                if (frontend_module_builtin_layer_unit((&_self->builtins), k) == r->i) {
                     bu = 1;
                 }
             }
             if (bu) {
                 continue;
             }
-            mask |= _self->__frontend_module_moduleops_vptr->io_header_mask(_self, i);
+            mask |= _self->__frontend_module_moduleops_vptr->io_header_mask(_self, r->i);
         }
         if ((mask & 1)) {
             printf("stdio.h\n");
@@ -2283,44 +2376,65 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         if ((mask & 2)) {
             printf("wchar.h\n");
         }
-        return 0;
+{
+            r->rc = 0;
+            return 1;
+        }
     }
     if (_self->show_c_boundary) {
-        printf("%s\n", (_self->__frontend_module_moduleops_vptr->c_boundary_for(_self, inputs[0]) ? "strict" : "allow"));
-        return 0;
+        printf("%s\n", (_self->__frontend_module_moduleops_vptr->c_boundary_for(_self, r->inputs[0]) ? "strict" : "allow"));
+{
+            r->rc = 0;
+            return 1;
+        }
     }
     if ((_self->lib_mode && _self->emit_c)) {
         fprintf(stderr, "ctc: --lib and --emit-c are mutually exclusive\n");
-        return 1;
-    }
-    for (i = 0; i < ninput; i++) {
-        size_t pl = strlen(inputs[i]);
-        if (((pl > 5) && (strcmp(((inputs[i] + pl) - 5), ".m.ct") == 0))) {
-            fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit\n");
+{
+            r->rc = 1;
             return 1;
+        }
+    }
+    for (r->i = 0; r->i < r->ninput; r->i++) {
+        size_t pl = strlen(r->inputs[r->i]);
+        if (((pl > 5) && (strcmp(((r->inputs[r->i] + pl) - 5), ".m.ct") == 0))) {
+            fprintf(stderr, "ctc: a .m.ct unit produces no output; import it from a .ct unit\n");
+{
+                r->rc = 1;
+                return 1;
+            }
         }
     }
     if (_self->emit_c) {
-        outdir = (oarg ? oarg : _self->outdir_opt);
-        if ((!outdir)) {
+        r->outdir = (r->oarg ? r->oarg : _self->outdir_opt);
+        if ((!r->outdir)) {
             fprintf(stderr, "ctc: build needs -o <dir>\n");
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
     }
     else {
-        _self->exe = (oarg ? oarg : "a.out");
-        outdir = (_self->outdir_opt ? _self->outdir_opt : ".ctbuild");
+        _self->exe = (r->oarg ? r->oarg : "a.out");
+        r->outdir = (_self->outdir_opt ? _self->outdir_opt : ".ctbuild");
     }
-    _self->outdir = tool_sh_ct_scratch_dup(outdir);
+    _self->outdir = tool_sh_ct_scratch_dup(r->outdir);
     if (((!_self->emit_c) && (frontend_module_ct_ensure_dir(_self->outdir) != 0))) {
         fprintf(stderr, "ctc: cannot create '%s'%s\n", _self->outdir, (_self->diag_codes ? " [E-DRIVER-004]" : ""));
-        return 1;
+{
+            r->rc = 1;
+            return 1;
+        }
     }
     if ((!_self->nsroot)) {
-        if (_self->__frontend_module_moduleops_vptr->path_dir(_self, inputs[0], (&root)) != 0) {
-            return frontend_parse_ct_parse_report();
+        if (_self->__frontend_module_moduleops_vptr->path_dir(_self, r->inputs[0], (&r->root)) != 0) {
+{
+                r->rc = frontend_parse_ct_parse_report();
+                return 1;
+            }
         }
-        _self->nsroot = root;
+        _self->nsroot = r->root;
     }
 {
         char * nmsg;
@@ -2328,9 +2442,17 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         if (ct_pkg_ns_clash(_self, (&nmsg), (&nfile))) {
             tool_diag_ct_sem_error(1, 1, nmsg, nfile);
             fprintf(stderr, "ctc: %d error(s) generated\n", tool_diag_ct_diag_nsem());
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
     }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_prepare(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     _self->nunits = 0;
     _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
     frontend_sym_sym_scope_cname_reset(_self->sym);
@@ -2374,7 +2496,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     if (_self->types_level > 0) {
         _self->p->types_mode = 1;
     }
-    tool_diag_ct_diag_set_leaks_error(_self->__frontend_module_moduleops_vptr->leaks_for(_self, ((ninput > 0) ? inputs[0] : "")));
+    tool_diag_ct_diag_set_leaks_error(_self->__frontend_module_moduleops_vptr->leaks_for(_self, ((r->ninput > 0) ? r->inputs[0] : "")));
     _self->diag_emitted = 0;
     _self->p->cur_func = "";
     frontend_parse_ct_parse_clear_error();
@@ -2390,6 +2512,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     if ((_self->freestanding || _self->alloc_map[0])) {
         backend_lir_ct_lir_disable_bodies();
     }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_load_builtin(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
     frontend_module_builtin_layer_init((&_self->builtins));
     _self->mem->in_builtin_layer = 0;
@@ -2405,14 +2532,15 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             if (_self->freestanding) {
                 break;
             }
-            if ((frontend_module_builtin_layer_is_box(bi) && (!_self->__frontend_module_moduleops_vptr->module_inputs_want_Box(_self, inputs, ninput)))) {
+            if ((frontend_module_builtin_layer_is_box(bi) && (!_self->__frontend_module_moduleops_vptr->module_inputs_want_Box(_self, r->inputs, r->ninput)))) {
                 continue;
             }
             base = frontend_module_builtin_layer_file(bi);
 {
-                int br = _self->__frontend_module_moduleops_vptr->find_builtin(_self, inputs[0], base, (&bpath));
+                int br = _self->__frontend_module_moduleops_vptr->find_builtin(_self, r->inputs[0], base, (&bpath));
                 if (br == (-2)) {
-                    return frontend_parse_ct_parse_report();
+                    r->rc = frontend_parse_ct_parse_report();
+                    return 1;
                 }
                 if (br != 0) {
                     continue;
@@ -2422,7 +2550,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 int bu;
                 bu = _self->__frontend_module_moduleops_vptr->load_unit(_self, bpath);
                 if (bu < 0) {
-                    return frontend_parse_ct_parse_report();
+                    r->rc = frontend_parse_ct_parse_report();
+                    return 1;
                 }
                 frontend_module_builtin_layer_add((&_self->builtins), bu);
                 backend_emit_ct_emit_add_builtin(bu);
@@ -2441,14 +2570,20 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                     fclose(vs);
                     if (tool_diag_ct_std_shadow_warn(1, 1, "the built-in Vec/Map supersede a project-local 'vendor/std' (ignored)", "vendor/std") != 0) {
                         _self->__frontend_module_moduleops_vptr->fail(_self, "too many warnings");
-                        return frontend_parse_ct_parse_report();
+{
+                            r->rc = frontend_parse_ct_parse_report();
+                            return 1;
+                        }
                     }
                 }
             }
         }
         if (tool_diag_ct_diag_nsem()) {
             fprintf(stderr, "ctc: %d error(s) generated\n", tool_diag_ct_diag_nsem());
-            return 1;
+{
+                r->rc = 1;
+                return 1;
+            }
         }
     }
     _self->mem->in_builtin_layer = 0;
@@ -2457,209 +2592,381 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         frontend_sym_ct_tmpls((&btn));
         _self->sym->builtin_tmpl_hi = btn;
     }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_load_inputs(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     _self->sym->nfunc_base = _self->sym->nfunc;
-{
-        int root_u = (-1);
-        for (i = 0; i < ninput; i++) {
-            int lu = _self->__frontend_module_moduleops_vptr->load_unit(_self, inputs[i]);
-            if (i == 0) {
-                root_u = lu;
+    for (r->i = 0; r->i < r->ninput; r->i++) {
+        int lu = _self->__frontend_module_moduleops_vptr->load_unit(_self, r->inputs[r->i]);
+        if (r->i == 0) {
+            r->root_u = lu;
+        }
+        if (lu < 0) {
+            if (tool_diag_ct_diag_nsem()) {
+                fprintf(stderr, "ctc: %d error(s) generated\n", tool_diag_ct_diag_nsem());
             }
-            if (lu < 0) {
+            else {
+                frontend_parse_ct_parse_report();
+            }
+{
+                r->rc = 1;
+                return 1;
+            }
+        }
+    }
+    if (_self->__frontend_module_moduleops_vptr->check_drop_visibility(_self) != 0) {
+        r->rc = frontend_parse_ct_parse_report();
+        return 1;
+    }
+    if (_self->__frontend_module_moduleops_vptr->cycle_check(_self) != 0) {
+        r->rc = frontend_parse_ct_parse_report();
+        return 1;
+    }
+    if (tool_diag_ct_diag_leaks_failed()) {
+        tool_diag_ct_diag_emit(_self->diag_json, 1);
+{
+            r->rc = 1;
+            return 1;
+        }
+    }
+    if ((_self->check_mode || (_self->types_level > 0))) {
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            int is_builtin = 0;
+            int bj;
+            for (bj = 0; bj < frontend_module_builtin_layer_count((&_self->builtins)); bj++) {
+                if (frontend_module_builtin_layer_unit((&_self->builtins), bj) == r->u) {
+                    is_builtin = 1;
+                }
+            }
+            if (is_builtin) {
+                continue;
+            }
+            if (frontend_parse_mem2_finish_unit(_self->arena, _self->sym, _self->units[r->u].fn_start, _self->units[r->u].fn_end, _self->check_mode, _self->types_level, _self->units[r->u].path) != 0) {
                 if (tool_diag_ct_diag_nsem()) {
                     fprintf(stderr, "ctc: %d error(s) generated\n", tool_diag_ct_diag_nsem());
                 }
                 else {
                     frontend_parse_ct_parse_report();
                 }
+{
+                    r->rc = 1;
+                    return 1;
+                }
+            }
+        }
+    }
+    if (backend_tir_ct_tir_shadow_on()) {
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            if ((backend_lir_ct_lir_on() && (!_self->units[r->u].is_map))) {
+                continue;
+            }
+            if (backend_tir_ct_tir_shadow_unit((void *)((&_self->units[r->u])), r->u) != 0) {
+                r->rc = 1;
                 return 1;
             }
         }
-        if (_self->__frontend_module_moduleops_vptr->check_drop_visibility(_self) != 0) {
-            return frontend_parse_ct_parse_report();
+    }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    if (_self->lib_mode) {
+        const char * od = (_self->outdir_opt ? _self->outdir_opt : ".ctbuild");
+        char * hp;
+        backend_lir_lmod_plan_shell_reset();
+        backend_lir_lmod_spell_reset();
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            if (_self->units[r->u].is_map) {
+                continue;
+            }
+            if (ct_shell_plan_add_program(_self, _self->units[r->u].prog, r->u, _self->units[r->u].is_hdr) != 0) {
+                r->rc = 1;
+                return 1;
+            }
         }
-        if (_self->__frontend_module_moduleops_vptr->cycle_check(_self) != 0) {
-            return frontend_parse_ct_parse_report();
-        }
-        if (tool_diag_ct_diag_leaks_failed()) {
-            tool_diag_ct_diag_emit(_self->diag_json, 1);
+        if (_self->__frontend_module_moduleops_vptr->lib_scan(_self, r->root_u) != 0) {
+            r->rc = 1;
             return 1;
         }
-        if ((_self->check_mode || (_self->types_level > 0))) {
-            for (u = 0; u < _self->nunits; u++) {
-                int is_builtin = 0;
-                int bj;
-                for (bj = 0; bj < frontend_module_builtin_layer_count((&_self->builtins)); bj++) {
-                    if (frontend_module_builtin_layer_unit((&_self->builtins), bj) == u) {
-                        is_builtin = 1;
-                    }
-                }
-                if (is_builtin) {
-                    continue;
-                }
-                if (frontend_parse_mem2_finish_unit(_self->arena, _self->sym, _self->units[u].fn_start, _self->units[u].fn_end, _self->check_mode, _self->types_level, _self->units[u].path) != 0) {
-                    if (tool_diag_ct_diag_nsem()) {
-                        fprintf(stderr, "ctc: %d error(s) generated\n", tool_diag_ct_diag_nsem());
-                    }
-                    else {
-                        frontend_parse_ct_parse_report();
-                    }
-                    return 1;
-                }
+        if (ct_spell_plan_add_abi(_self) != 0) {
+            r->rc = 1;
+            return 1;
+        }
+        _self->outdir = tool_sh_ct_scratch_dup(od);
+        if (frontend_module_ct_ensure_dir(_self->outdir) != 0) {
+            fprintf(stderr, "ctc: cannot create '%s'%s\n", _self->outdir, (_self->diag_codes ? " [E-DRIVER-004]" : ""));
+{
+                r->rc = 1;
+                return 1;
             }
         }
-        if (backend_tir_ct_tir_shadow_on()) {
-            for (u = 0; u < _self->nunits; u++) {
-                if ((backend_lir_ct_lir_on() && (!_self->units[u].is_map))) {
-                    continue;
-                }
-                if (backend_tir_ct_tir_shadow_unit((void *)((&_self->units[u])), u) != 0) {
-                    return 1;
-                }
+        hp = tool_sh_ct_scratch_fmt("%s/%s.abi.h", _self->outdir, _self->units[r->root_u].base);
+        _self->abi_mode = 1;
+        if (backend_emit_ct_emit_header(hp) != 0) {
+            r->rc = 1;
+            return 1;
+        }
+        if ((_self->have_map && (_self->__frontend_module_moduleops_vptr->write_map(_self, _self->map_path, _self->units[r->root_u].prog, r->root_u) != 0))) {
+            r->rc = 1;
+            return 1;
+        }
+        if ((_self->have_model && (_self->__frontend_module_moduleops_vptr->write_model(_self, _self->model_path, _self->units[r->root_u].prog) != 0))) {
+            r->rc = 1;
+            return 1;
+        }
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            if (_self->units[r->u].is_map) {
+                continue;
+            }
+            if (_self->__frontend_module_moduleops_vptr->emit_unit(_self, r->u) != 0) {
+                r->rc = 1;
+                return 1;
+            }
+            if ((_self->units[r->u].is_hdr && (_self->__frontend_module_moduleops_vptr->write_unit_header(_self, r->u) != 0))) {
+                r->rc = 1;
+                return 1;
             }
         }
-        if (_self->lib_mode) {
-            const char * od = (_self->outdir_opt ? _self->outdir_opt : ".ctbuild");
-            char * hp;
-            backend_lir_lmod_plan_shell_reset();
-            backend_lir_lmod_spell_reset();
-            for (u = 0; u < _self->nunits; u++) {
-                if (_self->units[u].is_map) {
-                    continue;
-                }
-                if (ct_shell_plan_add_program(_self, _self->units[u].prog, u, _self->units[u].is_hdr) != 0) {
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            FILE * sf;
+            FILE * df;
+            char * dst;
+            char sbuf[4096];
+            size_t got;
+            if (((!_self->units[r->u].has_shim) || (!_self->units[r->u].shim_h))) {
+                continue;
+            }
+            if (ct_unit_shadow_skip(_self, r->u)) {
+                continue;
+            }
+            if ((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, r->u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, r->u)))) {
+                continue;
+            }
+            sf = fopen(_self->units[r->u].shim_h, "rb");
+            if ((!sf)) {
+                continue;
+            }
+            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[r->u].base);
+            df = fopen(dst, "wb");
+            if ((!df)) {
+                fclose(sf);
+{
+                    r->rc = 1;
                     return 1;
                 }
             }
-            if (_self->__frontend_module_moduleops_vptr->lib_scan(_self, root_u) != 0) {
-                return 1;
-            }
-            if (ct_spell_plan_add_abi(_self) != 0) {
-                return 1;
-            }
-            _self->outdir = tool_sh_ct_scratch_dup(od);
-            if (frontend_module_ct_ensure_dir(_self->outdir) != 0) {
-                fprintf(stderr, "ctc: cannot create '%s'%s\n", _self->outdir, (_self->diag_codes ? " [E-DRIVER-004]" : ""));
-                return 1;
-            }
-            hp = tool_sh_ct_scratch_fmt("%s/%s.abi.h", _self->outdir, _self->units[root_u].base);
-            _self->abi_mode = 1;
-            if (backend_emit_ct_emit_header(hp) != 0) {
-                return 1;
-            }
-            if ((_self->have_map && (_self->__frontend_module_moduleops_vptr->write_map(_self, _self->map_path, _self->units[root_u].prog, root_u) != 0))) {
-                return 1;
-            }
-            if ((_self->have_model && (_self->__frontend_module_moduleops_vptr->write_model(_self, _self->model_path, _self->units[root_u].prog) != 0))) {
-                return 1;
-            }
-            for (u = 0; u < _self->nunits; u++) {
-                if (_self->units[u].is_map) {
-                    continue;
-                }
-                if (_self->__frontend_module_moduleops_vptr->emit_unit(_self, u) != 0) {
-                    return 1;
-                }
-                if ((_self->units[u].is_hdr && (_self->__frontend_module_moduleops_vptr->write_unit_header(_self, u) != 0))) {
-                    return 1;
-                }
-            }
-            for (u = 0; u < _self->nunits; u++) {
-                FILE * sf;
-                FILE * df;
-                char * dst;
-                char sbuf[4096];
-                size_t got;
-                if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
-                    continue;
-                }
-                if (ct_unit_shadow_skip(_self, u)) {
-                    continue;
-                }
-                if ((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u)))) {
-                    continue;
-                }
-                sf = fopen(_self->units[u].shim_h, "rb");
-                if ((!sf)) {
-                    continue;
-                }
-                dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[u].base);
-                df = fopen(dst, "wb");
-                if ((!df)) {
+            while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
+                if (fwrite(sbuf, 1, got, df) != got) {
                     fclose(sf);
-                    return 1;
-                }
-                while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
-                    if (fwrite(sbuf, 1, got, df) != got) {
-                        fclose(sf);
-                        fclose(df);
+                    fclose(df);
+{
+                        r->rc = 1;
                         return 1;
                     }
                 }
-                fclose(sf);
-                if (fclose(df) != 0) {
+            }
+            fclose(sf);
+            if (fclose(df) != 0) {
+                r->rc = 1;
+                return 1;
+            }
+        }
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            char * src;
+            char * obj;
+            char * cmd;
+            int cmdcap;
+            int code2;
+            int st2;
+            const char * ccp = _self->cc;
+            const char * cstd;
+            cmd = 0;
+            cmdcap = 0;
+            if (_self->units[r->u].is_map) {
+                continue;
+            }
+            cstd = (_self->std_flag ? _self->std_flag : "-std=c99");
+            if ((_self->sym->atomic_used && (strcmp(cstd, "-std=c99") == 0))) {
+                cstd = "-std=c11";
+            }
+            src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[r->u].base);
+            obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[r->u].base);
+            if (((!ccp) || (!ccp[0]))) {
+                ccp = "cc";
+            }
+            if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
+                r->rc = 1;
+                return 1;
+            }
+            if ((((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->outdir) != 0))) {
+                fprintf(stderr, "ctc: the cc command line is too long\n");
+                tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                    r->rc = 1;
                     return 1;
                 }
             }
-            for (u = 0; u < _self->nunits; u++) {
-                char * src;
-                char * obj;
-                char * cmd;
-                int cmdcap;
-                int code2;
-                int st2;
-                const char * ccp = _self->cc;
-                const char * cstd;
-                cmd = 0;
-                cmdcap = 0;
-                if (_self->units[u].is_map) {
-                    continue;
-                }
-                cstd = (_self->std_flag ? _self->std_flag : "-std=c99");
-                if ((_self->sym->atomic_used && (strcmp(cstd, "-std=c99") == 0))) {
-                    cstd = "-std=c11";
-                }
-                src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
-                obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[u].base);
-                if (((!ccp) || (!ccp[0]))) {
-                    ccp = "cc";
-                }
-                if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
-                    return 1;
-                }
-                if ((((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), ccp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), cstd) != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-fvisibility=hidden") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->outdir) != 0))) {
-                    fprintf(stderr, "ctc: the cc command line is too long\n");
-                    tool_sh_ct_text_free((&cmd), (&cmdcap));
-                    return 1;
-                }
 {
-                    int kk;
-                    for (kk = 0; kk < _self->nunits; kk++) {
-                        if ((!_self->units[kk].has_shim)) {
-                            continue;
-                        }
-                        if (ct_unit_shadow_skip(_self, kk)) {
-                            continue;
-                        }
-                        if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[kk].shim_dir) != 0))) {
-                            fprintf(stderr, "ctc: the cc command line is too long\n");
-                            tool_sh_ct_text_free((&cmd), (&cmdcap));
+                int kk;
+                for (kk = 0; kk < _self->nunits; kk++) {
+                    if ((!_self->units[kk].has_shim)) {
+                        continue;
+                    }
+                    if (ct_unit_shadow_skip(_self, kk)) {
+                        continue;
+                    }
+                    if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[kk].shim_dir) != 0))) {
+                        fprintf(stderr, "ctc: the cc command line is too long\n");
+                        tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                            r->rc = 1;
                             return 1;
                         }
                     }
                 }
-                if (((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0))) {
-                    fprintf(stderr, "ctc: the cc command line is too long\n");
-                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+            }
+            if (((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-c") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), src) != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0))) {
+                fprintf(stderr, "ctc: the cc command line is too long\n");
+                tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                    r->rc = 1;
                     return 1;
                 }
-                printf("%s\n", cmd);
-                fflush(stdout);
-                st2 = system(cmd);
-                tool_sh_ct_text_free((&cmd), (&cmdcap));
-                if (st2 < 0) {
-                    fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
+            }
+            printf("%s\n", cmd);
+            fflush(stdout);
+            st2 = system(cmd);
+            tool_sh_ct_text_free((&cmd), (&cmdcap));
+            if (st2 < 0) {
+                fprintf(stderr, "ctc: cannot run '%s'\n", ccp);
+{
+                    r->rc = 1;
                     return 1;
+                }
+            }
+            if ((st2 & 127)) {
+                code2 = (128 + (st2 & 127));
+            }
+            else {
+                code2 = ((st2 >> 8) & 255);
+            }
+            if (code2 != 0) {
+                r->rc = 1;
+                return 1;
+            }
+        }
+{
+            char * archive;
+            char * cmd;
+            int cmdcap;
+            int code2;
+            int st2;
+            const char * arp = getenv("AR");
+            cmd = 0;
+            cmdcap = 0;
+            if (((!arp) || (!arp[0]))) {
+                arp = "ar";
+            }
+            if (r->oarg) {
+                archive = tool_sh_ct_scratch_dup(r->oarg);
+            }
+            else {
+                archive = tool_sh_ct_scratch_fmt("%s/lib%s.a", _self->outdir, _self->units[r->root_u].base);
+            }
+            remove(archive);
+            if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
+                r->rc = 1;
+                return 1;
+            }
+            if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), archive) != 0))) {
+                fprintf(stderr, "ctc: the ar command line is too long\n");
+                tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                    r->rc = 1;
+                    return 1;
+                }
+            }
+            for (r->u = 0; r->u < _self->nunits; r->u++) {
+                char * obj;
+                if (_self->units[r->u].is_map) {
+                    continue;
+                }
+                obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[r->u].base);
+                if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
+                    fprintf(stderr, "ctc: the ar command line is too long\n");
+                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                        r->rc = 1;
+                        return 1;
+                    }
+                }
+            }
+{
+                char * qcmd;
+                int qcap;
+                qcmd = 0;
+                qcap = 0;
+                if (tool_sh_ct_text_printf((&qcmd), (&qcap), "%s 2>/dev/null", cmd) != 0) {
+                    tool_sh_ct_text_free((&qcmd), (&qcap));
+                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                        r->rc = 1;
+                        return 1;
+                    }
+                }
+                st2 = system(qcmd);
+                tool_sh_ct_text_free((&qcmd), (&qcap));
+            }
+            if (((st2 < 0) || (((st2 & 127) ? (128 + (st2 & 127)) : ((st2 >> 8) & 255)) != 0))) {
+                tool_sh_ct_text_reset((&cmd), (&cmdcap), MAX_CMD);
+                if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), archive) != 0))) {
+                    fprintf(stderr, "ctc: the ar command line is too long\n");
+                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                        r->rc = 1;
+                        return 1;
+                    }
+                }
+                for (r->u = 0; r->u < _self->nunits; r->u++) {
+                    char * obj;
+                    if (_self->units[r->u].is_map) {
+                        continue;
+                    }
+                    obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[r->u].base);
+                    if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
+                        fprintf(stderr, "ctc: the ar command line is too long\n");
+                        tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                            r->rc = 1;
+                            return 1;
+                        }
+                    }
+                }
+{
+                    char * envcmd;
+                    int envcap;
+                    envcmd = 0;
+                    envcap = 0;
+                    if (tool_sh_ct_text_printf((&envcmd), (&envcap), "ZERO_AR_DATE=1 %s", cmd) != 0) {
+                        tool_sh_ct_text_free((&envcmd), (&envcap));
+                        tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                            r->rc = 1;
+                            return 1;
+                        }
+                    }
+                    st2 = system(envcmd);
+                    tool_sh_ct_text_free((&envcmd), (&envcap));
+                }
+                if (st2 < 0) {
+                    tool_sh_ct_text_free((&cmd), (&cmdcap));
+{
+                        r->rc = 1;
+                        return 1;
+                    }
                 }
                 if ((st2 & 127)) {
                     code2 = (128 + (st2 & 127));
@@ -2668,194 +2975,120 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                     code2 = ((st2 >> 8) & 255);
                 }
                 if (code2 != 0) {
-                    return 1;
-                }
-            }
-{
-                char * archive;
-                char * cmd;
-                int cmdcap;
-                int code2;
-                int st2;
-                const char * arp = getenv("AR");
-                cmd = 0;
-                cmdcap = 0;
-                if (((!arp) || (!arp[0]))) {
-                    arp = "ar";
-                }
-                if (oarg) {
-                    archive = tool_sh_ct_scratch_dup(oarg);
-                }
-                else {
-                    archive = tool_sh_ct_scratch_fmt("%s/lib%s.a", _self->outdir, _self->units[root_u].base);
-                }
-                remove(archive);
-                if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
-                    return 1;
-                }
-                if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "rcsD") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), archive) != 0))) {
-                    fprintf(stderr, "ctc: the ar command line is too long\n");
+                    fprintf(stderr, "ctc: ar failed\n");
                     tool_sh_ct_text_free((&cmd), (&cmdcap));
-                    return 1;
-                }
-                for (u = 0; u < _self->nunits; u++) {
-                    char * obj;
-                    if (_self->units[u].is_map) {
-                        continue;
-                    }
-                    obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[u].base);
-                    if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
-                        fprintf(stderr, "ctc: the ar command line is too long\n");
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
-                        return 1;
-                    }
-                }
 {
-                    char * qcmd;
-                    int qcap;
-                    qcmd = 0;
-                    qcap = 0;
-                    if (tool_sh_ct_text_printf((&qcmd), (&qcap), "%s 2>/dev/null", cmd) != 0) {
-                        tool_sh_ct_text_free((&qcmd), (&qcap));
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
+                        r->rc = 1;
                         return 1;
                     }
-                    st2 = system(qcmd);
-                    tool_sh_ct_text_free((&qcmd), (&qcap));
                 }
-                if (((st2 < 0) || (((st2 & 127) ? (128 + (st2 & 127)) : ((st2 >> 8) & 255)) != 0))) {
-                    tool_sh_ct_text_reset((&cmd), (&cmdcap), MAX_CMD);
-                    if ((((frontend_module_ct_cmd_token((&cmd), (&cmdcap), arp) != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), "rcs") != 0)) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), archive) != 0))) {
-                        fprintf(stderr, "ctc: the ar command line is too long\n");
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
-                        return 1;
-                    }
-                    for (u = 0; u < _self->nunits; u++) {
-                        char * obj;
-                        if (_self->units[u].is_map) {
-                            continue;
-                        }
-                        obj = tool_sh_ct_scratch_fmt("%s/%s.o", _self->outdir, _self->units[u].base);
-                        if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), obj) != 0) {
-                            fprintf(stderr, "ctc: the ar command line is too long\n");
-                            tool_sh_ct_text_free((&cmd), (&cmdcap));
-                            return 1;
-                        }
-                    }
-{
-                        char * envcmd;
-                        int envcap;
-                        envcmd = 0;
-                        envcap = 0;
-                        if (tool_sh_ct_text_printf((&envcmd), (&envcap), "ZERO_AR_DATE=1 %s", cmd) != 0) {
-                            tool_sh_ct_text_free((&envcmd), (&envcap));
-                            tool_sh_ct_text_free((&cmd), (&cmdcap));
-                            return 1;
-                        }
-                        st2 = system(envcmd);
-                        tool_sh_ct_text_free((&envcmd), (&envcap));
-                    }
-                    if (st2 < 0) {
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
-                        return 1;
-                    }
-                    if ((st2 & 127)) {
-                        code2 = (128 + (st2 & 127));
-                    }
-                    else {
-                        code2 = ((st2 >> 8) & 255);
-                    }
-                    if (code2 != 0) {
-                        fprintf(stderr, "ctc: ar failed\n");
-                        tool_sh_ct_text_free((&cmd), (&cmdcap));
-                        return 1;
-                    }
-                    printf("%s\n", cmd);
-                    fflush(stdout);
-                }
-                tool_sh_ct_text_free((&cmd), (&cmdcap));
+                printf("%s\n", cmd);
+                fflush(stdout);
             }
-            return 0;
+            tool_sh_ct_text_free((&cmd), (&cmdcap));
+        }
+{
+            r->rc = 0;
+            return 1;
         }
     }
-    for (u = 0; u < _self->nunits; u++) {
-        if (_self->__frontend_module_moduleops_vptr->check_ns_dir(_self, u) != 0) {
-            return frontend_parse_ct_parse_report();
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_cache(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    for (r->u = 0; r->u < _self->nunits; r->u++) {
+        if (_self->__frontend_module_moduleops_vptr->check_ns_dir(_self, r->u) != 0) {
+{
+                r->rc = frontend_parse_ct_parse_report();
+                return 1;
+            }
         }
     }
     if (tool_diag_ct_diag_nwarn() > 0) {
         if (tool_diag_ct_diag_emit(_self->diag_json, 1) != 0) {
+            r->rc = 1;
             return 1;
         }
         _self->diag_emitted = 1;
     }
-    for (u = 0; u < _self->nunits; u++) {
+    for (r->u = 0; r->u < _self->nunits; r->u++) {
         int k;
-        if (((!_self->units[u].is_map) || (!_self->units[u].has_shim))) {
+        if (((!_self->units[r->u].is_map) || (!_self->units[r->u].has_shim))) {
             continue;
         }
-        for (k = 0; k < u; k++) {
+        for (k = 0; k < r->u; k++) {
             if (((!_self->units[k].is_map) || (!_self->units[k].has_shim))) {
                 continue;
             }
-            if (strcmp(_self->units[k].base, _self->units[u].base) != 0) {
+            if (strcmp(_self->units[k].base, _self->units[r->u].base) != 0) {
                 continue;
             }
-            if (strcmp(_self->units[k].shim_dir, _self->units[u].shim_dir) == 0) {
+            if (strcmp(_self->units[k].shim_dir, _self->units[r->u].shim_dir) == 0) {
                 continue;
             }
-            fprintf(stderr, "ctc: shim base name '%s' is ambiguous: %s and %s\n", _self->units[u].base, _self->units[k].shim_dir, _self->units[u].shim_dir);
+            fprintf(stderr, "ctc: shim base name '%s' is ambiguous: %s and %s\n", _self->units[r->u].base, _self->units[k].shim_dir, _self->units[r->u].shim_dir);
+{
+                r->rc = 1;
+                return 1;
+            }
+        }
+    }
+    r->dirty = (int *)(calloc((size_t)(_self->nunits), sizeof((*r->dirty))));
+    r->cstate = (int *)(calloc((size_t)(_self->nunits), sizeof((*r->cstate))));
+    r->corder = (int *)(calloc((size_t)(_self->nunits), sizeof((*r->corder))));
+    if ((((!r->dirty) || (!r->cstate)) || (!r->corder))) {
+        fprintf(stderr, "ctc: out of memory\n");
+{
+            r->rc = 1;
             return 1;
         }
     }
-    dirty = (int *)(calloc((size_t)(_self->nunits), sizeof((*dirty))));
-    cstate = (int *)(calloc((size_t)(_self->nunits), sizeof((*cstate))));
-    corder = (int *)(calloc((size_t)(_self->nunits), sizeof((*corder))));
-    if ((((!dirty) || (!cstate)) || (!corder))) {
-        fprintf(stderr, "ctc: out of memory\n");
-        return 1;
+    for (r->u = 0; r->u < _self->nunits; r->u++) {
+        r->cstate[r->u] = 0;
     }
-    for (u = 0; u < _self->nunits; u++) {
-        cstate[u] = 0;
-    }
-    cn = 0;
+    r->cn = 0;
 {
         struct frontend_module_UnitGraph g;
         g.units = _self->units;
         g.n = _self->nunits;
-        for (u = 0; u < _self->nunits; u++) {
-            if (frontend_module_unitgraph_cache_order((&g), u, cstate, corder, (&cn)) != 0) {
-                return frontend_parse_ct_parse_report();
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
+            if (frontend_module_unitgraph_cache_order((&g), r->u, r->cstate, r->corder, (&r->cn)) != 0) {
+{
+                    r->rc = frontend_parse_ct_parse_report();
+                    return 1;
+                }
             }
         }
     }
-    for (o = 0; o < cn; o++) {
+    for (r->o = 0; r->o < r->cn; r->o++) {
         char * outc;
         char * key;
         int k;
-        u = corder[o];
-        dirty[u] = 1;
-        if (_self->units[u].is_map) {
-            if (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, u, (&key)) != 0) {
-                return frontend_parse_ct_parse_report();
+        r->u = r->corder[r->o];
+        r->dirty[r->u] = 1;
+        if (_self->units[r->u].is_map) {
+            if (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, r->u, (&key)) != 0) {
+                r->rc = frontend_parse_ct_parse_report();
+                return 1;
             }
-            dirty[u] = 0;
+            r->dirty[r->u] = 0;
             free(key);
             continue;
         }
-        outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
+        outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[r->u].base);
         key = (char *)(0);
-        if ((((!_self->have_map) && (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, u, (&key)) == 0)) && _self->cache->__tool_cache_cacheops_vptr->hit(_self->cache, outc, key, _self->units[u].is_hdr))) {
-            dirty[u] = 0;
+        if ((((!_self->have_map) && (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, r->u, (&key)) == 0)) && _self->cache->__tool_cache_cacheops_vptr->hit(_self->cache, outc, key, _self->units[r->u].is_hdr))) {
+            r->dirty[r->u] = 0;
         }
         free(key);
-        for (k = 0; k < _self->units[u].ndep; k++) {
-            if (dirty[_self->units[u].depu[k]]) {
-                dirty[u] = 1;
+        for (k = 0; k < _self->units[r->u].ndep; k++) {
+            if (r->dirty[_self->units[r->u].depu[k]]) {
+                r->dirty[r->u] = 1;
             }
         }
-        if (_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u)) {
-            dirty[u] = 1;
+        if (_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, r->u)) {
+            r->dirty[r->u] = 1;
         }
     }
 {
@@ -2877,8 +3110,13 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             _self->units[bu].builtin_map_used = any_used;
         }
     }
-    for (o = 0; o < frontend_module_builtin_layer_count((&_self->builtins)); o++) {
-        frontend_module_builtin_layer_set_live((&_self->builtins), o, _self->__frontend_module_moduleops_vptr->builtin_live_for(_self, frontend_module_builtin_layer_unit((&_self->builtins), o)));
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_emit(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
+    for (r->o = 0; r->o < frontend_module_builtin_layer_count((&_self->builtins)); r->o++) {
+        frontend_module_builtin_layer_set_live((&_self->builtins), r->o, _self->__frontend_module_moduleops_vptr->builtin_live_for(_self, frontend_module_builtin_layer_unit((&_self->builtins), r->o)));
     }
     _self->computed_live = 1;
     backend_lir_lmod_plan_set_live(frontend_module_builtin_layer_lives((&_self->builtins)), frontend_module_builtin_layer_count((&_self->builtins)));
@@ -2905,57 +3143,68 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     backend_emit_ct_emit_bind_plan(backend_lir_lmod_plan_get());
     backend_lir_lmod_plan_shell_reset();
     backend_lir_lmod_spell_reset();
-    for (u = 0; u < _self->nunits; u++) {
-        if (_self->units[u].is_map) {
+    for (r->u = 0; r->u < _self->nunits; r->u++) {
+        if (_self->units[r->u].is_map) {
             continue;
         }
-        if (ct_shell_plan_add_program(_self, _self->units[u].prog, u, _self->units[u].is_hdr) != 0) {
-            return frontend_parse_ct_parse_report();
+        if (ct_shell_plan_add_program(_self, _self->units[r->u].prog, r->u, _self->units[r->u].is_hdr) != 0) {
+            r->rc = frontend_parse_ct_parse_report();
+            return 1;
         }
     }
     if (ct_shim_ambiguity(_self, _self->units, _self->nunits)) {
+        r->rc = 1;
         return 1;
     }
-    for (o = 0; o < cn; o++) {
+    for (r->o = 0; r->o < r->cn; r->o++) {
         char * outc;
         char * key;
-        u = corder[o];
-        if (_self->units[u].is_map) {
+        r->u = r->corder[r->o];
+        if (_self->units[r->u].is_map) {
             continue;
         }
-        if ((!dirty[u])) {
+        if ((!r->dirty[r->u])) {
             continue;
         }
         if ((backend_lir_ct_lir_on() && backend_lir_ct_lir_emit_on())) {
             int verr = backend_verify_ct_verifier_errors();
-            if (backend_lir_ct_lir_build_unit((void *)((&_self->units[u])), u, backend_emit_ct_emit_ntmp()) != 0) {
+            if (backend_lir_ct_lir_build_unit((void *)((&_self->units[r->u])), r->u, backend_emit_ct_emit_ntmp()) != 0) {
                 if (((backend_verify_ct_verifier_errors() > verr) && (!getenv("CT_LIR_STRICT")))) {
                     backend_lir_ct_lir_set_switch(0);
                 }
                 else {
-                    outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
+                    outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[r->u].base);
                     remove(outc);
-                    return frontend_parse_ct_parse_report();
+{
+                        r->rc = frontend_parse_ct_parse_report();
+                        return 1;
+                    }
                 }
             }
             else {
                 backend_emit_ct_emit_set_body_hook(mod_lir_body);
             }
         }
-        if (_self->__frontend_module_moduleops_vptr->emit_unit(_self, u) != 0) {
-            outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
+        if (_self->__frontend_module_moduleops_vptr->emit_unit(_self, r->u) != 0) {
+            outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[r->u].base);
             remove(outc);
-            return frontend_parse_ct_parse_report();
+{
+                r->rc = frontend_parse_ct_parse_report();
+                return 1;
+            }
         }
         backend_lir_ct_lir_report_printed();
-        if ((_self->units[u].is_hdr && (_self->__frontend_module_moduleops_vptr->write_unit_header(_self, u) != 0))) {
-            outc = tool_sh_ct_scratch_fmt("%s/%s.h", _self->outdir, _self->units[u].base);
+        if ((_self->units[r->u].is_hdr && (_self->__frontend_module_moduleops_vptr->write_unit_header(_self, r->u) != 0))) {
+            outc = tool_sh_ct_scratch_fmt("%s/%s.h", _self->outdir, _self->units[r->u].base);
             remove(outc);
-            return frontend_parse_ct_parse_report();
+{
+                r->rc = frontend_parse_ct_parse_report();
+                return 1;
+            }
         }
         key = (char *)(0);
-        outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
-        if (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, u, (&key)) == 0) {
+        outc = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[r->u].base);
+        if (_self->__frontend_module_moduleops_vptr->cache_key_of(_self, r->u, (&key)) == 0) {
             _self->cache->__tool_cache_cacheops_vptr->store(_self->cache, outc, key);
         }
         free(key);
@@ -2969,40 +3218,47 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
                 bmap_active = 1;
             }
         }
-        for (u = 0; u < _self->nunits; u++) {
+        for (r->u = 0; r->u < _self->nunits; r->u++) {
             FILE * sf;
             FILE * df;
             char * dst;
             char sbuf[4096];
             size_t got;
-            if (((!_self->units[u].has_shim) || (!_self->units[u].shim_h))) {
+            if (((!_self->units[r->u].has_shim) || (!_self->units[r->u].shim_h))) {
                 continue;
             }
-            if (ct_unit_shadow_skip(_self, u)) {
+            if (ct_unit_shadow_skip(_self, r->u)) {
                 continue;
             }
-            if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, u))) && (!bmap_active))) {
+            if (((_self->__frontend_module_moduleops_vptr->is_builtin_unit(_self, r->u) && (!_self->__frontend_module_moduleops_vptr->builtin_live_for(_self, r->u))) && (!bmap_active))) {
                 continue;
             }
-            sf = fopen(_self->units[u].shim_h, "rb");
+            sf = fopen(_self->units[r->u].shim_h, "rb");
             if ((!sf)) {
                 continue;
             }
-            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[u].base);
+            dst = tool_sh_ct_scratch_fmt("%s/%s.shim.h", _self->outdir, _self->units[r->u].base);
             df = fopen(dst, "wb");
             if ((!df)) {
                 fclose(sf);
-                return 1;
+{
+                    r->rc = 1;
+                    return 1;
+                }
             }
             while ((got = fread(sbuf, 1, sizeof(sbuf), sf)) > 0) {
                 if (fwrite(sbuf, 1, got, df) != got) {
                     fclose(sf);
                     fclose(df);
-                    return 1;
+{
+                        r->rc = 1;
+                        return 1;
+                    }
                 }
             }
             fclose(sf);
             if (fclose(df) != 0) {
+                r->rc = 1;
                 return 1;
             }
         }
@@ -3010,8 +3266,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
 {
         int entry = ((_self->lib_root >= 0) ? _self->lib_root : (-1));
         int ui;
-        if (((entry < 0) && (ninput > 0))) {
-            const char * want = inputs[(ninput - 1)];
+        if (((entry < 0) && (r->ninput > 0))) {
+            const char * want = r->inputs[(r->ninput - 1)];
             size_t wl = strlen(want);
             for (ui = 0; ui < _self->nunits; ui++) {
                 size_t ul = strlen(_self->units[ui].path);
@@ -3030,11 +3286,22 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         _self->model_unit = entry;
     }
     if ((_self->have_map && (_self->__frontend_module_moduleops_vptr->write_map(_self, _self->map_path, _self->units[_self->model_unit].prog, _self->model_unit) != 0))) {
-        return frontend_parse_ct_parse_report();
+{
+            r->rc = frontend_parse_ct_parse_report();
+            return 1;
+        }
     }
     if ((_self->have_model && (_self->__frontend_module_moduleops_vptr->write_model(_self, _self->model_path, _self->units[_self->model_unit].prog) != 0))) {
-        return frontend_parse_ct_parse_report();
+{
+            r->rc = frontend_parse_ct_parse_report();
+            return 1;
+        }
     }
+    return 0;
+}
+
+static int frontend_module_Module_frontend_module_ModuleOps_br_finish(void *self, struct frontend_module_BuildRun * r) {
+    struct frontend_module_Module *_self = (struct frontend_module_Module *)self;
     if (((!_self->diag_emitted) && (tool_diag_ct_diag_emit(_self->diag_json, 1) != 0))) {
         return 1;
     }
@@ -3048,18 +3315,18 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
             if (_self->__frontend_module_moduleops_vptr->cc_options(_self, (&o), 1) != 0) {
                 return 1;
             }
-            rc = frontend_module_cc_compose((&o), (&cmd), (&cmdcap));
+            rc = frontend_module_cc_compose((&o), (&r->cmd), (&r->cmdcap));
             _self->__frontend_module_moduleops_vptr->cc_options_free(_self, (&o));
             if (rc == 2) {
-                tool_sh_ct_text_free((&cmd), (&cmdcap));
+                tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
                 return 2;
             }
             if (rc != 0) {
                 goto cmd_too_long;
             }
         }
-        printf("%s\n", cmd);
-        tool_sh_ct_text_free((&cmd), (&cmdcap));
+        printf("%s\n", r->cmd);
+        tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
         return 0;
     }
 {
@@ -3068,38 +3335,38 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         if (_self->__frontend_module_moduleops_vptr->cc_options(_self, (&o), 0) != 0) {
             return 1;
         }
-        ccpath = o.cc;
-        rc = frontend_module_cc_compose((&o), (&cmd), (&cmdcap));
+        r->ccpath = o.cc;
+        rc = frontend_module_cc_compose((&o), (&r->cmd), (&r->cmdcap));
         _self->__frontend_module_moduleops_vptr->cc_options_free(_self, (&o));
         if (rc == 2) {
-            tool_sh_ct_text_free((&cmd), (&cmdcap));
+            tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
             return 2;
         }
         if (rc != 0) {
             goto cmd_too_long;
         }
     }
-    printf("%s\n", cmd);
+    printf("%s\n", r->cmd);
     fflush(stdout);
-    st = system(cmd);
-    tool_sh_ct_text_free((&cmd), (&cmdcap));
-    if (st < 0) {
-        fprintf(stderr, "ctc: cannot run '%s'\n", ccpath);
+    r->st = system(r->cmd);
+    tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
+    if (r->st < 0) {
+        fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
         return 1;
     }
-    if ((st & 127)) {
-        code = (128 + (st & 127));
+    if ((r->st & 127)) {
+        r->code = (128 + (r->st & 127));
     }
     else {
-        code = ((st >> 8) & 255);
+        r->code = ((r->st >> 8) & 255);
     }
-    if (code == 127) {
-        fprintf(stderr, "ctc: cannot run '%s'\n", ccpath);
+    if (r->code == 127) {
+        fprintf(stderr, "ctc: cannot run '%s'\n", r->ccpath);
     }
-    return code;
+    return r->code;
     cmd_too_long:
         ;
-        tool_sh_ct_text_free((&cmd), (&cmdcap));
+        tool_sh_ct_text_free((&r->cmd), (&r->cmdcap));
         fprintf(stderr, "ctc: the cc command line is too long\n");
         return 1;
 }
@@ -3521,6 +3788,14 @@ const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_modu
     .cc_options = frontend_module_Module_frontend_module_ModuleOps_cc_options,
     .cc_options_free = frontend_module_Module_frontend_module_ModuleOps_cc_options_free,
     .build_main = frontend_module_Module_frontend_module_ModuleOps_build_main,
+    .br_options = frontend_module_Module_frontend_module_ModuleOps_br_options,
+    .br_prepare = frontend_module_Module_frontend_module_ModuleOps_br_prepare,
+    .br_load_builtin = frontend_module_Module_frontend_module_ModuleOps_br_load_builtin,
+    .br_load_inputs = frontend_module_Module_frontend_module_ModuleOps_br_load_inputs,
+    .br_lib = frontend_module_Module_frontend_module_ModuleOps_br_lib,
+    .br_cache = frontend_module_Module_frontend_module_ModuleOps_br_cache,
+    .br_emit = frontend_module_Module_frontend_module_ModuleOps_br_emit,
+    .br_finish = frontend_module_Module_frontend_module_ModuleOps_br_finish,
     .emit_program = frontend_module_Module_frontend_module_ModuleOps_emit_program,
     .builtin_live_for = frontend_module_Module_frontend_module_ModuleOps_builtin_live_for,
     .c_boundary_for = frontend_module_Module_frontend_module_ModuleOps_c_boundary_for,

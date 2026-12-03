@@ -197,6 +197,7 @@ struct tool_cache_Cache;
 struct frontend_module_ModuleBoundary;
 struct frontend_module_CcCommand;
 struct frontend_module_CcOptions;
+struct frontend_module_BuildRun;
 struct frontend_module_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
@@ -249,6 +250,14 @@ struct frontend_module_ModuleOps_vtbl {
     int (*lib_scan)(void *, int);
     int (*cc_options)(void *, struct frontend_module_CcOptions *, int);
     void (*cc_options_free)(void *, struct frontend_module_CcOptions *);
+    int (*br_options)(void *, struct frontend_module_BuildRun *, int, char * *);
+    int (*br_prepare)(void *, struct frontend_module_BuildRun *);
+    int (*br_load_builtin)(void *, struct frontend_module_BuildRun *);
+    int (*br_load_inputs)(void *, struct frontend_module_BuildRun *);
+    int (*br_lib)(void *, struct frontend_module_BuildRun *);
+    int (*br_cache)(void *, struct frontend_module_BuildRun *);
+    int (*br_emit)(void *, struct frontend_module_BuildRun *);
+    int (*br_finish)(void *, struct frontend_module_BuildRun *);
     int (*build_main)(void *, int, char * *);
     int (*emit_program)(void *, int);
     int (*emit_unit)(void *, int);
@@ -264,6 +273,27 @@ struct frontend_module_ModuleOps_iface {
 
 extern const struct frontend_module_ModuleOps_vtbl frontend_module_Module_frontend_module_ModuleOps_vtable;
 
+struct frontend_module_BuildRun {
+    const char * * inputs;
+    int ninput;
+    int i;
+    int u;
+    int o;
+    int cn;
+    int * dirty;
+    int * cstate;
+    int * corder;
+    const char * outdir;
+    const char * oarg;
+    const char * ccpath;
+    char * cmd;
+    int cmdcap;
+    int code;
+    int st;
+    char * root;
+    int root_u;
+    int rc;
+};
 struct frontend_module_Module {
     struct runtime_arena_Arena * arena;
     struct frontend_lex_Lexer * lex;
