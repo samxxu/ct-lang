@@ -371,8 +371,7 @@ frontend/type: TypeCheck 109 <- TypeInfer 1206 <- TypeInitRewrite 498
 
 ### 9.5 终验与回滚点
 
-- 终验（本机 macOS，`bash selfhost/check-all.sh`）：
-  见本节末尾“终验结果”（check-all 日志摘要）。
+- 终验（本机 macOS，`bash selfhost/check-all.sh`）：见 §9.6。
 - 回滚点（每片独立可回退）：
   - Diag：`git revert 1c428400` 回单文件；`8a8c3276`/`dea7fe44` 各自可退。
     S10：`git revert 135a2857` 回 if 链；`1c6b81b0`/`22e5f36a` 各自可退。
@@ -385,3 +384,32 @@ frontend/type: TypeCheck 109 <- TypeInfer 1206 <- TypeInitRewrite 498
   “源码探针拆出 + 编译命令仍由 `run` 承担”；`TypeCheck` 的 `maps **` 槽位
   指针对象化（`TypeSession`）未做。两项都按“不半搬”停在完整可编译片，
   留给 B3/B4 或 B2 续片。B3/B4 未开工。
+
+### 9.6 终验结果（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b2`）
+
+- `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
+  - gate 1 L0：`165 passed, 0 failed`
+  - gate 7 package manager：`165 passed, 0 failed`
+  - gate 8 `check-ast`：`1825 passed, 0 failed, 6 skipped`（含 SH-126 B2
+    布置棘轮、`p87_checker`、`p88_helpers`、`test25_unit`、`cap_path`、
+    `--ir=on` 自举逐字节）
+  - gate 9 `check-warnings`：`646 ok, 0 failed`
+  - gate 10 semantics：OK
+  - gate 11 `check-docs`：OK（4757 links / 2359 fragments / 0 dead anchor）
+  - gate 12 `check-goldens-ast`：`25/25`
+  - gate 13 `check-seed`：`OK (86 .c + 88 .h, two rebuild rounds byte-identical, hand-edit negative red)`
+  - gate 14 security：`10 PASS, 0 EXPECTED-FAIL`
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
+  `emitted_after=109048`
+- `CT_LIR=0` vs `--ir=on` 自举 C 树 `diff -r`：无差异
+- `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
+- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）
+
+**本批提交清单**（自下而上，`23a933d4..HEAD`，共 48 个提交）：
+Diag 红/绿/seed/p88（4）→ Diag S10 红/fix/绿/seed/p88（5）→
+ParseSupport 红/绿/seed/p88（4）→ ParseSupport S10 红/绿/seed/p88（4）→
+Driver 红/绿/seed/p88（4）→ Driver S10 红/绿/seed/p88（4）→
+TypeCheck 去 trait 红/绿（2）→ 拆分红/fix/绿/seed/p88（5）→
+TypeCheck S10 红/fix/绿/seed/p88（5）→ 上限镜像修复 + 探针适配 + seed/p88（4）→
+session 整理 + seed/p88（3）→ 文档/锚点/测试补链（4，含本节）。
+回滚点见 §9.5。
