@@ -1667,7 +1667,7 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 修正 O1/O2/O4 的记录口径（§20.3–§20.5）。全部提交在本 worktree，未 push、
 未 tag、未改 ABI/命名/诊断、未手改 bootstrap。
 
-### 20.1 提交链（自下而上，共 21 个提交：12 代码/工具 + 4 seed + 4 p88 + 1 docs）
+### 20.1 提交链（自下而上，共 22 个提交：12 代码/工具 + 4 seed + 4 p88 + 2 docs）
 
 | 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
 | --- | --- | --- | --- | --- | --- |
@@ -1677,7 +1677,7 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 | O3 | ① `EmitExpr` 的 `g_sb` 走窄入口 | `b9c6f864` | `89f4441d` | `d70917c5` | `f6fa26f6` |
 | O3 | ② 有状态对象 + Vec 行记录 + `own_decide` | `ddf30eb9` | `6fd1976d` | `16b0acab` | `7afa116b` |
 | S11 | 基线随 O3 回填 | — | `9696cd59` | — | — |
-| 记录 | O4 计数修正 / O1–O4 文档 | — | `b74fd5e9` / `4eded040` | — | — |
+| 记录 | O4 计数修正 / O1–O4 文档 | — | `b74fd5e9` / `4eded040` / `79367e327` | — | — |
 
 O3 段①的红提交只改 `tools/b4_layout_check.py`；段②的红提交改
 `tools/b4_layout_check.py` 与 `tools/lower_layout_check.py`。两段红提交都不含
