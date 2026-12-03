@@ -1379,8 +1379,9 @@ def selftest():
         print("lower_layout_check: FAIL (%d selftest case(s))" % len(fails),
               file=sys.stderr)
         return 1
-    print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
-          " + 4 seam + 7 s10 negatives red, clean copies green)")
+    print("lower_layout_check: selftest OK (5 row + 4 session + 4 unit"
+          " + 3 own + 4 own S10 + 3 seam + 9 lower S10 negatives red,"
+          " 7 clean copies green)")
     return 0
 
 
