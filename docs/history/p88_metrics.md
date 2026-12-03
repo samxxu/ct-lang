@@ -8,13 +8,16 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=110274 io_cap=2048
+     emitted_before=48223 emitted_after=110350 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
      (SH-126 B3 CcCommand 段②后复测：默认链接行与 `--emit-c` 建议行共用
       `cc_compose()`，删除第二份内联拼写（-71 行编译器自身 C）；用户语料
       1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
+     (SH-126 B3 Symbols 类型组窄入口后复测：19 个 `sym_type_*` 入口
+      原型/转发定义 +76 行编译器自身 C；用户语料 1,254 文件逐字节、
+      25 goldens、自举两轮不变，切片清单仍为 76)
      (SH-126 B3 CcCommand 段①后复测：`--emit-c` 建议行改由 CcCommand
       的 `cc_compose()` 组装（+494 行编译期自身 C，新增单元与值对象）；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -534,6 +537,11 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   （传递可达 / 依赖优先序）搬入 `UnitGraph.h.ct`，`Module` 只构造视图并
   调用自由函数。发射 C 109248 → 109511（+263：新单元头/原型/包装与跨单元
   调用）。用户语料 25/25、自举不动点与 seed 两轮（87 .c + 89 .h）不变。
+- **SH-126 B3 Symbols 类型组窄入口后的 live 校准**：`SymbolOps` 的 19 个
+  类型方法发布为 `sym_type_*` 窄入口（原型 + 转发定义，trait 方法仍是唯一
+  实现），62 个直接调用点改走入口。发射 C 110274 → 110350（+76：19 个
+  入口的 4 行定义）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与
+  seed 两轮（89 .c + 91 .h）不变；切片清单仍为 76。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
