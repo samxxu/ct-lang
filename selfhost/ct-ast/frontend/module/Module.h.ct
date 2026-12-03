@@ -1762,15 +1762,16 @@ static int ct_model_plan_build(struct Module *self, int prog)
     return 0;
 }
 
-/* PH-82: the Box-field graph the direct-cycle warning walks. The graph covers
-   the first `CYCLE_ROWS` struct rows (`Symbols` grows its table on demand, so
-   this window is the warning's fixed budget, not a table cap), and each row
-   records at most `CYCLE_DEGREE` outgoing edges; the adjacency lives in fixed
-   arrays instead of a per-run allocation. */
-#define CYCLE_ROWS 256
+/* PH-82: the Box-field graph the direct-cycle warning walks.
+   SH-128 FR-13: the graph used to live in fixed `g_cycle_adj[256][64]` arrays,
+   so a program with more than 256 struct rows was only partly analysed; v1.2.6
+   made that truncation loud, and `ct check` then rejected legal large inputs
+   (perf-sec08's 12.5k rows). The edge pool and the per-row segment table are
+   now sized from the program instead: the pool grows geometrically and each
+   row still records at most `CYCLE_DEGREE` outgoing edges, with the excess
+   reported. Nothing is allocated until the first edge is found, so a program
+   with no `Box<X>` field costs only the two row tables. */
 #define CYCLE_DEGREE 64
-static int g_cycle_adj[CYCLE_ROWS][CYCLE_DEGREE];
-static int g_cycle_nout[CYCLE_ROWS];
 
 /* The unit that declared `si`, so a finding (and a suppression point) names the
    right file after the build walked every unit; `path` is the fallback for a
@@ -5333,29 +5334,31 @@ cmd_too_long:
     int cycle_check(void)
     {
         int nrows, i, fi, a, b, c, j, k, n, dropped;
+        int *adj = 0;
+        int *start = 0;
+        int *len = 0;
+        int adj_cap = 0, adj_n = 0, next = 0, rc = 0;
+        int *grown;
 
         nrows = self->sym->nstructs;
-        /* SH-128 FR-13: the fixed row window is a budget, not a language cap.
-           A >CYCLE_ROWS program is legal, so this is a diagnostic (W-MEM-007)
-           rather than a hard error in the warn paths; the point is that a
-           truncated analysis is never silent. `ct check` / `leaks = error`
-           escalate it like a cycle finding. */
-        if (nrows > CYCLE_ROWS) {
-            int lim = CYCLE_ROWS;
-            int line = frontend::sym::sym_adt_struct_at(self->sym, lim)->line;
-            int col = frontend::sym::sym_adt_struct_at(self->sym, lim)->col;
-            const char *msg = tool::sh::ct_scratch_fmt(
-                "the direct-cycle analysis covers only the first %d struct rows, but this program declares %d; a cycle in the remaining rows is not reported",
-                CYCLE_ROWS, nrows);
-            if (line < 1) line = 1;
-            if (col < 1) col = 1;
-            if (tool::diag::ct_cycle_limit_warn(line, col, msg,
-                                                cycle_file(self, lim)) != 0)
+        /* SH-128 FR-13: the row table follows the program. `nstructs` already
+           counts every declared struct row, so the two row tables are exact;
+           they are the only allocation for a program with no `Box<X>` edge. */
+        if (nrows > 0) {
+            start = (int *)calloc((size_t)nrows, sizeof(int));
+            len = (int *)calloc((size_t)nrows, sizeof(int));
+            if (!start || !len) {
+                free(start);
+                free(len);
+                tool::diag::ct_cycle_limit_warn(1, 1,
+                    "out of memory while allocating the direct-cycle graph; the analysis is incomplete",
+                    self->path);
                 return 1;
-            nrows = CYCLE_ROWS;
+            }
         }
-        for (i = 0; i < nrows; i++) g_cycle_nout[i] = 0;
-        for (i = 0; i < nrows; i++) {
+        for (i = 0; i < nrows && rc == 0; i++) {
+            start[i] = adj_n;
+            len[i] = 0;
             if (!frontend::sym::sym_adt_struct_at(self->sym, i)->defined) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, i)->is_template) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, i)->is_inst) continue;
@@ -5363,10 +5366,10 @@ cmd_too_long:
             for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, i)->nfields; fi++) {
                 k = cycle_Box_target(self, i, fi);
                 if (k < 0) continue;
-                for (j = 0; j < g_cycle_nout[i]; j++)
-                    if (g_cycle_adj[i][j] == k) break;
-                if (j < g_cycle_nout[i]) continue;
-                if (g_cycle_nout[i] >= CYCLE_DEGREE) {
+                for (j = 0; j < len[i]; j++)
+                    if (adj[start[i] + j] == k) break;
+                if (j < len[i]) continue;
+                if (len[i] >= CYCLE_DEGREE) {
                     /* SH-128 FR-13: the excess edge is dropped, so say so;
                        once per row, not once per dropped edge. */
                     if (!dropped) {
@@ -5379,40 +5382,58 @@ cmd_too_long:
                         if (dcol < 1) dcol = 1;
                         if (tool::diag::ct_cycle_limit_warn(dline, dcol, dmsg,
                                                             cycle_file(self, i)) != 0)
-                            return 1;
+                            rc = 1;
                         dropped = 1;
                     }
+                    if (rc != 0) break;
                     continue;
                 }
-                g_cycle_adj[i][g_cycle_nout[i]++] = k;
+                if (adj_n == adj_cap) {
+                    next = adj_cap > 0 ? adj_cap * 2 : 256;
+                    grown = (int *)realloc(adj, (size_t)next * sizeof(int));
+                    if (!grown) {
+                        tool::diag::ct_cycle_limit_warn(1, 1,
+                            "out of memory while growing the direct-cycle analysis; a cycle through an unrecorded edge is not reported",
+                            self->path);
+                        rc = 1;
+                        break;
+                    }
+                    adj = grown;
+                    adj_cap = next;
+                }
+                adj[adj_n++] = k;
+                len[i]++;
             }
         }
-        for (a = 0; a < nrows; a++) {
+        for (a = 0; a < nrows && rc == 0; a++) {
             if (!frontend::sym::sym_adt_struct_at(self->sym, a)->defined) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, a)->is_template) continue;
             if (frontend::sym::sym_adt_struct_at(self->sym, a)->is_inst) continue;
-            for (j = 0; j < g_cycle_nout[a]; j++) {
-                b = g_cycle_adj[a][j];
+            for (j = 0; j < len[a]; j++) {
+                b = adj[start[a] + j];
                 if (b == a) {
-                    if (cycle_emit(self, a, -1, -1) != 0) return 1;
+                    if (cycle_emit(self, a, -1, -1) != 0) { rc = 1; break; }
                     continue;
                 }
-                for (k = 0; k < g_cycle_nout[b]; k++) {
-                    c = g_cycle_adj[b][k];
+                for (k = 0; k < len[b]; k++) {
+                    c = adj[start[b] + k];
                     if (c == a) {
-                        if (a < b && cycle_emit(self, a, b, -1) != 0) return 1;
+                        if (a < b && cycle_emit(self, a, b, -1) != 0) { rc = 1; break; }
                         continue;
                     }
                     if (c == b) continue;
-                    for (n = 0; n < g_cycle_nout[c]; n++)
-                        if (g_cycle_adj[c][n] == a) break;
-                    if (n < g_cycle_nout[c] && a < b && a < c
-                        && cycle_emit(self, a, b, c) != 0)
-                        return 1;
+                    for (n = 0; n < len[c]; n++)
+                        if (adj[start[c] + n] == a) break;
+                    if (n < len[c] && a < b && a < c
+                        && cycle_emit(self, a, b, c) != 0) { rc = 1; break; }
                 }
+                if (rc != 0) break;
             }
         }
-        return 0;
+        free(adj);
+        free(start);
+        free(len);
+        return rc;
     }
 
     /* PH-66 R1: bit0 = <stdio.h>, bit1 = <wchar.h>; `to` is exclusive. */

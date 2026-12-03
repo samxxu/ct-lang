@@ -603,9 +603,10 @@ impl DiagStore for Diag {
         return 0;
     }
 
-    /* SH-128 FR-13: the direct-cycle graph hit its fixed window (kind 16).
-       Shape and severity policy follow `record_cycle`: `msg` carries the
-       whole sentence, and `leaks = error` / `ct check` make it an error so a
+    /* SH-128 FR-13: the direct-cycle graph hit its per-struct degree window
+       (kind 16); the struct-row count is no longer a window. Shape and
+       severity policy follow `record_cycle`: `msg` carries the whole
+       sentence, and `leaks = error` / `ct check` make it an error so a
        truncated analysis cannot pass as an authoritative one. */
     int record_cycle_limit(int line, int col, const char *msg, const char *path)
     {
@@ -1190,8 +1191,8 @@ int ct_cycle_warn(int line, int col, const char *msg, const char *path)
     return g_diag.record_cycle(line, col, msg, path);
 }
 
-/* SH-128 FR-13: the direct-cycle graph stopped at its fixed row/degree
-   window, so the analysis is incomplete (kind 16, W-MEM-007). */
+/* SH-128 FR-13: the direct-cycle graph stopped at its fixed per-struct
+   degree window, so the analysis is incomplete (kind 16, W-MEM-007). */
 pub int ct_cycle_limit_warn(int line, int col, const char *msg, const char *path);
 int ct_cycle_limit_warn(int line, int col, const char *msg, const char *path)
 {

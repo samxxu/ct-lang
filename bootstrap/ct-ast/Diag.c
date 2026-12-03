@@ -760,7 +760,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int li
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:610 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:611 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -785,7 +785,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:633 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:634 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, const char * s) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
@@ -815,7 +815,7 @@ static void ct_tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f,
     }
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:655 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:656 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_stderr) {
     struct tool_diag_Diag *_self = self;
     int i;
@@ -1130,54 +1130,54 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int 
     return ((_self->strict == 2) ? _self->sig_errs : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:966 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:967 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_nsem(void *self) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     return _self->nsem;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:972 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:973 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_nwarn(void *self) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     return _self->nwarns;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:978 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:979 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_level(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     _self->types_level = on;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:985 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:986 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_class(void *self, int mask, int level) {
     struct tool_diag_Diag *_self = self;
     _self->types_class_mask = mask;
     _self->types_class_level = level;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:991 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:992 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_codes(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     _self->codes = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:996 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:997 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_strict(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     _self->strict = on;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1002 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1003 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_leaks_error(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     _self->leaks_error = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1008 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1009 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_reset(void *self) {
     struct tool_diag_Diag *_self = self;
     int i;
@@ -1264,88 +1264,88 @@ static __attribute__((unused)) void ct_diag_loc(FILE * f, const struct tool_diag
         fprintf(f, "%s:%d:", w->file, w->line);
     }
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1032 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1033 */
 int ct_tool_diag_ct_sem_error(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->sem_error(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1041 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1042 */
 int ct_tool_diag_ct_sem_note(int line, int col, const char * msg, const char * path) {
     fprintf(stderr, "%s:%d:%d: note: %s\n", path, line, col, msg);
     return 0;
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1048 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1049 */
 int ct_tool_diag_ct_sig_warn(int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_sig_warn(&tool_diag_g_diag, line, col, method, trait, stype, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1055 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1056 */
 int ct_tool_diag_ct_arity_warn(int line, int col, const char * callee, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_arity_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1061 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1062 */
 int ct_tool_diag_ct_type_warn(int line, int col, const char * callee, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_type_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1067 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1068 */
 int ct_tool_diag_ct_amb_warn(int line, int col, const char * method, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_amb_warn(&tool_diag_g_diag, line, col, method, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1074 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1075 */
 int ct_tool_diag_ct_recv_warn(int line, int col, const char * method, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_recv_warn(&tool_diag_g_diag, line, col, method, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1081 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1082 */
 int ct_tool_diag_ct_loop_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_loop_warn(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1088 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1089 */
 int ct_tool_diag_ct_slice_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_slice_warn(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1096 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1097 */
 int ct_tool_diag_ct_name_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_name_warn(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1102 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1103 */
 int ct_tool_diag_ct_str_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_str_warn(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1110 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1111 */
 int ct_tool_diag_ct_iface_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_iface_warn(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1117 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1118 */
 int ct_tool_diag_ct_deprecated_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_deprecated(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1123 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1124 */
 int ct_tool_diag_ct_std_shadow_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_std_shadow(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1129 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1130 */
 int ct_tool_diag_ct_leak_warn(int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_leak(&tool_diag_g_diag, kind, line, path_line, file, var, tname);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1138 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1139 */
 int ct_tool_diag_ct_borrow_warn(int line, const char * var, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_leak(&tool_diag_g_diag, 3, line, 0, path, var, "");
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1144 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1145 */
 int ct_tool_diag_ct_diag_emit(int json, int to_stderr) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->emit(&tool_diag_g_diag, json, to_stderr);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1150 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1151 */
 int ct_tool_diag_ct_diag_nsem(void) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->nsem(&tool_diag_g_diag);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1158 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1159 */
 int ct_tool_diag_ct_diag_nwarn(void) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->nwarn(&tool_diag_g_diag);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1166 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1167 */
 void ct_tool_diag_ct_diag_set_leaks_error(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_leaks_error(&tool_diag_g_diag, on);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1174 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1175 */
 int ct_tool_diag_ct_diag_leaks_failed(void) {
     int i;
     if ((!tool_diag_g_diag.leaks_error))     {
@@ -1359,54 +1359,54 @@ int ct_tool_diag_ct_diag_leaks_failed(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1188 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1189 */
 int ct_tool_diag_ct_cycle_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1196 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1197 */
 int ct_tool_diag_ct_cycle_limit_warn(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_cycle_limit(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1202 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1203 */
 void ct_tool_diag_ct_diag_set_strict(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_strict(&tool_diag_g_diag, on);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1210 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1211 */
 void ct_tool_diag_ct_diag_set_types_level(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_types_level(&tool_diag_g_diag, on);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1220 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1221 */
 void ct_tool_diag_ct_diag_set_types_class(int mask, int level) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_types_class(&tool_diag_g_diag, mask, level);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1226 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1227 */
 int ct_tool_diag_ct_type_class_assign(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 1) != 0));
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1232 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1233 */
 int ct_tool_diag_ct_type_class_return(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 2) != 0));
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1238 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1239 */
 int ct_tool_diag_ct_type_class_container(void) {
     return ((tool_diag_g_diag.types_class_level > 0) && ((tool_diag_g_diag.types_class_mask & 4) != 0));
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1250 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1251 */
 int ct_tool_diag_ct_type_class_warn(int line, int col, const char * callee, const char * msg, const char * path) {
     if (tool_diag_g_diag.types_class_level == 2)     {
         return tool_diag_g_diag.__tool_diag_diagstore_vptr->sem_error(&tool_diag_g_diag, line, col, msg, path);
     }
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->record_type_warn(&tool_diag_g_diag, line, col, callee, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1259 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1260 */
 void ct_tool_diag_ct_diag_set_codes(int on) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->set_codes(&tool_diag_g_diag, on);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1265 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1266 */
 int ct_tool_diag_ct_type_fail(int line, int col, const char * msg, const char * path) {
     return tool_diag_g_diag.__tool_diag_diagstore_vptr->type_fail(&tool_diag_g_diag, line, col, msg, path);
 }
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1271 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1272 */
 void ct_tool_diag_ct_diag_reset(void) {
     tool_diag_g_diag.__tool_diag_diagstore_vptr->reset(&tool_diag_g_diag);
 }

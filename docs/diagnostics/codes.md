@@ -107,7 +107,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-004 | warning | 切片视图随局部数组逃逸 | v0.88.3+（未发版） | `warning: slice escape: ...` | test/ast/p_lang25.sh |
 | W-MEM-005 | warning | `Box<X>` 字段直接成环 | v0.88.3+（未发版） | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | 借用 `Str` / `U16Str` 视图逃逸 | v0.88.3+（未发版） | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
-| W-MEM-007 | warning | 直接成环分析触到固定窗口（256 行 / 每 struct 64 条出边），结果不完整（SH-128 FR-13）；`ct check` / `leaks = error` 升为 error | v1.2.5+ | `warning: the direct-cycle analysis covers only the first 256 struct rows ...` | test/ast/p128_capacity.sh |
+| W-MEM-007 | warning | 直接成环分析触到每 struct 64 条出边的窗口，结果不完整（SH-128 FR-13）；行数不再有窗口（动态图），`ct check` / `leaks = error` 升为 error | v1.2.5+ | `warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` 弃用别名（LANG-24） | v0.88.3+（未发版） | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 扩展与查重规则
