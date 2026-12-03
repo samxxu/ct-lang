@@ -1,0 +1,409 @@
+/*
+ * SourceScan.h.ct - the source-text probes of the compile command.
+ *
+ * SH-126 B2 responsibility split. `Driver` is the compile command and its
+ * composition root: it owns the run state and drives the emitter. This unit is
+ * a pure predicate set over the input text -- "does the program name Vec /
+ * Str / Box / a `new` expression?", "does it import anything?", "does this
+ * built-in layer need to be spliced?" -- with no state and no output. It
+ * changes when the set of built-in layers changes (PH-66 / SH-120 / LANG-37),
+ * not when the compile flow changes.
+ *
+ * Stage 1 is a pure move: every body below is byte-identical to the one
+ * `Driver.h.ct` held; only the linkage changed (`static` -> `pub`). The driver
+ * imports this unit and calls the predicates by name.
+ */
+#include <stdio.h>
+#include <string.h>
+
+namespace tool::driver;
+/* A unit file is named after its main type; the scanner is stateless, so
+   nothing instantiates this record. */
+pub struct SourceScan {
+    int unused;
+}
+
+pub int file_has_import(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    char line[1024];
+
+    if (!f) return 0;
+    while (fgets(line, sizeof line, f)) {
+        char *p = line;
+        while (*p == ' ' || *p == '\t') p++;
+        if (strncmp(p, "import ", 7) == 0 || strncmp(p, "import::", 8) == 0) {
+            fclose(f);
+            return 1;
+        }
+    }
+    fclose(f);
+    return 0;
+}
+
+pub int src_has_word(const char *s, const char *w)
+{
+    size_t wn = strlen(w);
+    const char *p = s;
+
+    while (*p) {
+        const char *q;
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+              || (*p >= '0' && *p <= '9') || *p == '_')) {
+            p++;
+            continue;
+        }
+        q = p;
+        while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+               || (*q >= '0' && *q <= '9') || *q == '_') q++;
+        if ((size_t)(q - p) == wn && strncmp(p, w, wn) == 0) return 1;
+        p = q;
+    }
+    return 0;
+}
+
+pub int src_has_prefix(const char *s, const char *pre)
+{
+    size_t pn = strlen(pre);
+    const char *p = s;
+
+    while (*p) {
+        const char *q;
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+              || (*p >= '0' && *p <= '9') || *p == '_')) {
+            p++;
+            continue;
+        }
+        q = p;
+        while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+               || (*q >= '0' && *q <= '9') || *q == '_') q++;
+        if ((size_t)(q - p) >= pn && strncmp(p, pre, pn) == 0) return 1;
+        p = q;
+    }
+    return 0;
+}
+
+pub int src_id0(int c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
+pub int src_idc(int c)
+{
+    return src_id0(c) || (c >= '0' && c <= '9');
+}
+
+pub const char *src_skip_ws_com(const char *p)
+{
+    for (;;) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        return p;
+    }
+}
+
+pub int src_recv_after(const char *p)
+{
+    const char *w;
+    size_t wn;
+
+    p = src_skip_ws_com(p);
+    if (*p != '.') return 0;
+    p = src_skip_ws_com(p + 1);
+    if (!src_id0(*p)) return 0;
+    w = p;
+    while (src_idc(*p)) p++;
+    wn = (size_t)(p - w);
+    p = src_skip_ws_com(p);
+    if (*p != '(') return 0;
+    if (wn == 6 && strncmp(w, "format", 6) == 0) return 3;
+    return 1;
+}
+
+pub int src_has_str_recv(const char *s)
+{
+    const char *p = s;
+    int last = 0;
+    int hit = 0;
+    int scall[16];
+    int ssig[16];
+    int slit[16];
+    int sp = 0;
+
+    while (*p) {
+        if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        if (*p == '\'') {
+            p++;
+            while (*p && *p != '\'') { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            if (sp) slit[sp - 1] = (++ssig[sp - 1] == 1) ? 1 : 0;
+            last = 1;
+            continue;
+        }
+        if (*p == '"') {
+            p++;
+            while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            if (sp) slit[sp - 1] = (++ssig[sp - 1] == 1) ? 1 : 0;
+            hit |= src_recv_after(p);
+            last = 1;
+            continue;
+        }
+        if (src_id0(*p)) {
+            const char *w = p;
+            size_t wn;
+            while (src_idc(*p)) p++;
+            wn = (size_t)(p - w);
+            /* a keyword or `sizeof` before `(` opens a grouping, not a call */
+            if ((wn == 6 && strncmp(w, "return", 6) == 0)
+                || (wn == 2 && strncmp(w, "if", 2) == 0)
+                || (wn == 5 && strncmp(w, "while", 5) == 0)
+                || (wn == 3 && strncmp(w, "for", 3) == 0)
+                || (wn == 6 && strncmp(w, "switch", 6) == 0)
+                || (wn == 6 && strncmp(w, "sizeof", 6) == 0)
+                || (wn == 4 && strncmp(w, "case", 4) == 0)
+                || (wn == 4 && strncmp(w, "else", 4) == 0))
+                last = 3;
+            else
+                last = 1;
+            if (sp && ++ssig[sp - 1] > 1) slit[sp - 1] = 0;
+            continue;
+        }
+        if (*p >= '0' && *p <= '9') {
+            while (src_idc(*p) || *p == '.') p++;
+            if (sp && ++ssig[sp - 1] > 1) slit[sp - 1] = 0;
+            last = 1;
+            continue;
+        }
+        if (*p == '(') {
+            if (sp < 16) {
+                scall[sp] = (last == 1 || last == 2);
+                ssig[sp] = 0;
+                slit[sp] = 0;
+                sp++;
+            }
+            p++;
+            last = 0;
+            continue;
+        }
+        if (*p == ')') {
+            int call = 0, lit = 0, sig = 0, ok = 0;
+            p++;
+            if (sp > 0) {
+                call = scall[sp - 1];
+                lit = slit[sp - 1];
+                sig = ssig[sp - 1];
+                sp--;
+                ok = (!call && lit && sig == 1);
+                if (ok) hit |= src_recv_after(p);
+                if (sp > 0) {
+                    ssig[sp - 1]++;
+                    slit[sp - 1] = ok ? 1 : 0;
+                }
+            }
+            last = 2;
+            continue;
+        }
+        if (*p == ',' || *p == ']') {
+            int close = (*p == ']');
+            p++;
+            if (sp) { ssig[sp - 1]++; slit[sp - 1] = 0; }
+            last = close ? 2 : 0;
+            continue;
+        }
+        p++;
+        last = 0;
+    }
+    return hit;
+}
+
+pub int src_has_new_expr(const char *s)
+{
+    const char *p = s;
+
+    while (*p) {
+        if (p[0] == '/' && p[1] == '/') {
+            while (*p && *p != '\n') p++;
+            continue;
+        }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        if (*p == '"' || *p == '\'') {
+            char q = *p;
+            p++;
+            while (*p && *p != q) {
+                if (*p == '\\' && p[1]) p++;
+                p++;
+            }
+            if (*p) p++;
+            continue;
+        }
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+              || (*p >= '0' && *p <= '9') || *p == '_')) {
+            p++;
+            continue;
+        }
+        {
+            const char *q = p;
+            while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
+            if ((size_t)(q - p) == 3 && strncmp(p, "new", 3) == 0) {
+                const char *t = q;
+                while (*t == ' ' || *t == '\t') t++;
+                if ((*t >= 'a' && *t <= 'z') || (*t >= 'A' && *t <= 'Z')
+                    || *t == '_' || *t == '{')
+                    return 1;
+            }
+            p = q;
+        }
+    }
+    return 0;
+}
+
+pub int src_has_Box_type(const char *s)
+{
+    const char *p = s;
+
+    while (*p) {
+        if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        if (*p == '"' || *p == '\'') {
+            char q = *p;
+            p++;
+            while (*p && *p != q) { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            continue;
+        }
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+              || (*p >= '0' && *p <= '9') || *p == '_')) { p++; continue; }
+        {
+            const char *q = p;
+            while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
+            if ((size_t)(q - p) == 3
+                && (strncmp(p, "Box", 3) == 0 || strncmp(p, "box", 3) == 0)) {
+                const char *t = q;
+                while (*t == ' ' || *t == '\t') t++;
+                if (*t == '<') return 1;
+            }
+            p = q;
+        }
+    }
+    return 0;
+}
+
+pub int src_declares_Box(const char *s)
+{
+    const char *p = s;
+    int after_tag = 0;
+
+    while (*p) {
+        if (p[0] == '/' && p[1] == '/') { while (*p && *p != '\n') p++; continue; }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) p++;
+            if (*p) p += 2;
+            continue;
+        }
+        if (*p == '"' || *p == '\'') {
+            char q = *p;
+            p++;
+            while (*p && *p != q) { if (*p == '\\' && p[1]) p++; p++; }
+            if (*p) p++;
+            continue;
+        }
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
+              || (*p >= '0' && *p <= '9') || *p == '_')) {
+            if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r')
+                after_tag = 0;
+            p++;
+            continue;
+        }
+        {
+            const char *q = p;
+            while ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z')
+                   || (*q >= '0' && *q <= '9') || *q == '_') q++;
+            if ((size_t)(q - p) == 6 && strncmp(p, "struct", 6) == 0) {
+                after_tag = 1;
+            } else if ((size_t)(q - p) == 5 && strncmp(p, "union", 5) == 0) {
+                after_tag = 1;
+            } else if ((size_t)(q - p) == 4 && strncmp(p, "enum", 4) == 0) {
+                after_tag = 1;
+            } else {
+                if (after_tag && (size_t)(q - p) == 3
+                    && strncmp(p, "Box", 3) == 0)
+                    return 1;
+                after_tag = 0;
+            }
+            p = q;
+        }
+    }
+    return 0;
+}
+
+pub int layer_wanted(const char *src, int bi)
+{
+    if (src == 0) return 1;
+    if (bi == 0)
+        /* PH-80 (D-013): the string layer needs `Vec` for `split`, so the
+           container unit is spliced whenever either string half is. */
+        return src_has_word(src, "Vec") || src_has_word(src, "Map")
+            || src_has_word(src, "Str") || src_has_word(src, "String")
+            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            /* LANG-37: `.format()` splices `String`, whose `Map` block needs
+               the `Vec` unit even when the source never names either. */
+            || (src_has_str_recv(src) & 2) != 0;
+    if (bi == 1) return src_has_word(src, "Option");
+    if (bi == 2) return src_has_word(src, "Result");
+    if (bi == 3)
+        /* SH-120: `Str.h.ct` and `String.h.ct` are a pair -- String extends
+           Str and owns every allocating helper, so either name (or a `str_`
+           call) splices both; the UTF-16 half also needs them.
+           LANG-32 R2: a string literal in receiver position needs `Str`
+           itself, and the source names no layer unit at all for that shape. */
+        return src_has_word(src, "Str") || src_has_word(src, "String")
+            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            || src_has_str_recv(src) != 0;
+    if (bi == 4)
+        return src_has_word(src, "Str") || src_has_word(src, "String")
+            || src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+            || src_has_prefix(src, "str_") || src_has_prefix(src, "ct_str_")
+            || src_has_prefix(src, "u16_")
+            /* LANG-37: `.format()` allocates through the String unit even when
+               the source never spells the type. */
+            || (src_has_str_recv(src) & 2) != 0;
+    if (bi == 5 || bi == 6)
+        /* SH-120: only a program that names the UTF-16 pair (or calls a
+           `u16_` layer function) splices the UTF-16 units. */
+        return src_has_word(src, "U16String") || src_has_word(src, "U16Str")
+            || src_has_prefix(src, "u16_");
+    /* PH-81: the Box template has its own unit, so programs that never name a
+       Box are byte-identical to the pre-S1 output. */
+    return !src_declares_Box(src)
+        && (src_has_Box_type(src) || src_has_new_expr(src));
+}
