@@ -4,9 +4,9 @@
 The architecture debt this gate guards is a *function* that grows until a
 reviewer can no longer hold it in one pass. SH-127 splits `parse_postfix` by
 expression form and `Lower::lw_one_stmt` by statement kind, and records the
-caps for every piece; the two remaining reviewed giants (`parse_primary`,
-`Module::build_main`) are reported so a later slice has machine-checked
-numbers instead of prose.
+caps for every piece; SH-126 B4 does the same for `parse_primary` and
+`Module::build_main`, so every reviewed giant has a machine-checked number
+instead of prose.
 
 Enforced (`--check`):
   * `parse_postfix` in `frontend/parse/Expr.h.ct` <= 400 lines (SH-127
@@ -18,9 +18,8 @@ Enforced (`--check`):
 
   * SH-126 B4: `parse_primary` in `frontend/parse/Expr.h.ct` <= 150 lines and
     every `pp_*` extraction of that split <= 400 lines.
-
-Reported, not enforced (a later slice lowers the cap):
-  * `Module::build_main` size.
+  * SH-126 B4: `Module::build_main` in `frontend/module/Module.h.ct` <= 150
+    lines and every `br_*` stage helper <= 400 lines.
 
 The line count is signature line through closing brace inclusive, so the
 number matches the SH-127 issue's own measurement (`parse_postfix` "~1658
@@ -49,14 +48,16 @@ TRACKED = {
     # SH-126 B4: the primary side of the same debt. SH-127 split the postfix
     # forms; the leading-token dispatcher is its counterpart.
     ("frontend/parse/Expr.h.ct", "parse_primary"): 150,
+    # SH-126 B4: the build driver. The split turns the monolithic command
+    # body into a run context plus one stage per responsibility; the
+    # dispatcher that remains is capped like the parser dispatchers.
+    ("frontend/module/Module.h.ct", "build_main"): 150,
 }
 # (prefix, cap): the parse_postfix pieces keep the 400-line acceptance cap;
 # the lw_one_stmt slices get the issue's 500-line cap for the later functions;
 # the parse_stmt slices use the same 400-line acceptance cap.
-HELPERS = [("pf_", 400), ("lw_stmt_", 500), ("ps_", 400), ("pp_", 400)]
-REPORT = [
-    ("frontend/module/Module.h.ct", "build_main"),
-]
+HELPERS = [("pf_", 400), ("lw_stmt_", 500), ("ps_", 400), ("pp_", 400),
+           ("br_", 400)]
 CT_ROOT = os.path.join("selfhost", "ct-ast")
 
 # A single-line declarator: at column 0 (a free function) or at exactly four
@@ -204,10 +205,6 @@ def judge(root):
                               % (fn, rel, lines, cap, start))
         report.append("%d %s* helpers, all within %d lines"
                       % (helpers, prefix, cap))
-    for rel, fn in REPORT:
-        rec = found.get((rel, fn))
-        if rec is not None:
-            report.append("review target %s: %d lines" % (fn, rec[2]))
     return errors, report
 
 
@@ -256,6 +253,24 @@ def write_stmt_stub(root):
         fh.write("static int parse_stmt(void)\n{\n    return 0;\n}\n")
 
 
+def write_module_stub(root):
+    path = os.path.join(root, CT_ROOT, "frontend", "module", "Module.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("static int build_main(void)\n{\n    return 0;\n}\n")
+
+
+def write_module_fixture(root, name, body_lines):
+    path = os.path.join(root, CT_ROOT, "frontend", "module", "Module.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    body = "".join("    n = n + 1;\n" for _ in range(body_lines - 2))
+    text = "static int %s(void)\n{\n%s}\n" % (name, body)
+    if name != "build_main":
+        text += "\nstatic int build_main(void)\n{\n    return 0;\n}\n"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def write_lw_stub(root):
     """Every selftest tree carries the second tracked function, so the check
     measures the fixture it was built for instead of reporting it missing."""
@@ -274,6 +289,7 @@ def selftest():
             write_expr_stub(root)
             write_lw_stub(root)
             write_stmt_stub(root)
+            write_module_stub(root)
             make(root)
             errors, _ = judge(root)
             if want_errors and not errors:
@@ -311,10 +327,19 @@ def selftest():
            lambda r: write_stmt_helper_fixture(r, "ps_giant", 400), True)
     expect("a 399-line ps helper is green",
            lambda r: write_stmt_helper_fixture(r, "ps_ok", 399), False)
+    expect("a 151-line build_main is red",
+           lambda r: write_module_fixture(r, "build_main", 151), True)
+    expect("a 149-line build_main is green",
+           lambda r: write_module_fixture(r, "build_main", 149), False)
+    expect("a 401-line br_ helper is red",
+           lambda r: write_module_fixture(r, "br_giant", 401), True)
+    expect("a 399-line br_ helper is green",
+           lambda r: write_module_fixture(r, "br_ok", 399), False)
 
     with tempfile.TemporaryDirectory() as root:
         write_lw_stub(root)
         write_stmt_stub(root)
+        write_module_stub(root)
         write_fixture(root, "parse_postfix", 399)
         path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -329,7 +354,7 @@ def selftest():
             print("fn_size selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("fn_size: selftest ok (oversized parse_postfix/parse_primary/"
-          "parse_stmt/helper red, split tree green)")
+          "parse_stmt/build_main/helper red, split tree green)")
     return 0
 
 

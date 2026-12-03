@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""b4_layout_check.py - SH-126 B4 responsibility ratchet for `parse_primary`.
+"""b4_layout_check.py - SH-126 B4 responsibility ratchet.
 
-B4 splits the two remaining parser/backend giants by responsibility. The
-primary slice turns `Expr::parse_primary` into a dispatcher over one helper per
+B4 splits the remaining parser/backend giants by responsibility. The primary
+slice turns `Expr::parse_primary` into a dispatcher over one helper per
 leading-token form, and gives the S10 pass a machine-checked shape: diagnostics
 are built with `ct_internf` (no fixed `char msg[N]` + `snprintf` truncation).
+
+The module slice turns `Module::build_main` into a dispatcher over one stage
+method per responsibility, over one `struct BuildRun` that owns the per-run
+rows (`inputs` / `dirty` / `cstate` / `corder` / the composed `cmd`). The
+dispatch order is the CLI contract: options -> preparation -> built-in layer ->
+inputs -> lib build -> cache -> emit -> finish.
 
 The first split (`parse_postfix`) was SH-127's; this tool only re-derives the
 B4 primary slice:
@@ -37,6 +43,19 @@ import p85_inventory as inv
 
 CT = os.path.join("selfhost", "ct-ast")
 EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
+MODULE = os.path.join(CT, "frontend", "module", "Module.h.ct")
+
+# One stage per responsibility of `build`, in the order build_main runs them.
+BR_STAGES = [
+    "br_options", "br_prepare", "br_load_builtin", "br_load_inputs",
+    "br_lib", "br_cache", "br_emit", "br_finish",
+]
+# The run rows the old body kept as loose locals. `inputs`/`dirty`/`cstate`/
+# `corder` are the parallel tables; `cmd`/`cmdcap` are the grown command line.
+BR_FIELDS = [
+    "inputs", "ninput", "dirty", "cstate", "corder", "cn",
+    "cmd", "cmdcap", "root_u", "rc",
+]
 
 # One helper per leading-token form, named in dispatch order. `pp_ident`
 # dispatches to the two static-call helpers and the value/qual/call arms.
@@ -98,10 +117,9 @@ def s10_errors(funcs_by_name):
 
 
 def check(root):
-    errs = []
     info = unit_info(root)
     if info is None:
-        return ["primary: %s is missing" % EXPR]
+        return ["primary: %s is missing" % EXPR] + module_errors(root)
     fns = funcs(info)
 
     prim = fns.get("parse_primary", [])
@@ -148,6 +166,45 @@ def check(root):
                     errs.append("primary: %s is also defined in %s"
                                 % (name, rel))
     errs.extend(s10_errors(fns))
+    errs.extend(module_errors(root))
+    return errs
+
+
+def module_errors(root):
+    errs = []
+    path = os.path.join(root, MODULE)
+    if not os.path.isfile(path):
+        return ["module: %s is missing" % MODULE]
+    info = inv.parse_unit(root, MODULE)
+    fns = funcs(info)
+    prim = fns.get("build_main", [])
+    if len(prim) != 1:
+        errs.append("module: build_main must have exactly one definition, "
+                    "found %d" % len(prim))
+    else:
+        body = prim[0]["body"]
+        lines = body.count("\n") + (0 if body.endswith("\n") else 1) + 1
+        if lines > PRIMARY_CAP:
+            errs.append("module: build_main is %d lines (cap %d); move the "
+                        "stage body into its own br_* method" % (lines, PRIMARY_CAP))
+        for name in BR_STAGES:
+            if not re.search(r"\b%s\s*\(" % name, body):
+                errs.append("module: build_main never calls `%s`" % name)
+    for name in BR_STAGES:
+        defs = [f for f in fns.get(name, []) if f["kind"] == "method"]
+        if len(defs) != 1:
+            errs.append("module: %s must have exactly one method definition, "
+                        "found %d" % (name, len(defs)))
+    text = read(path)
+    m = re.search(r"\bstruct\s+BuildRun\s*\{(.*?)\n\};", text, re.S)
+    if not m:
+        errs.append("module: `struct BuildRun` is missing; the run rows need "
+                    "one context object")
+    else:
+        block = m.group(1)
+        for field in BR_FIELDS:
+            if not re.search(r"\b%s\b" % field, block):
+                errs.append("module: BuildRun must carry the run row `%s`" % field)
     return errs
 
 
@@ -196,12 +253,91 @@ def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
         fh.write("".join(out))
 
 
+def check(root):
+    errs = []
+    info = unit_info(root)
+    if info is None:
+        return ["primary: %s is missing" % EXPR] + module_errors(root)
+    fns = funcs(info)
+
+    prim = fns.get("parse_primary", [])
+    if len(prim) != 1:
+        errs.append("primary: parse_primary must have exactly one definition, "
+                    "found %d" % len(prim))
+    else:
+        body = prim[0]["body"]
+        lines = body.count("\n") + (0 if body.endswith("\n") else 1)
+        # p85's body excludes the signature line; the fn_size cap counts it.
+        lines += 1
+        if lines > PRIMARY_CAP:
+            errs.append("primary: parse_primary is %d lines (cap %d); split the "
+                        "form bodies out" % (lines, PRIMARY_CAP))
+        for name in HELPERS:
+            if not re.search(r"\b%s\s*\(" % name, body):
+                errs.append("primary: the dispatcher never calls `%s`" % name)
+        helper_text = "\n".join(fns[n][0]["body"] for n in ALL if n in fns)
+        for name in SUB_HELPERS:
+            if not re.search(r"\b%s\s*\(" % name, helper_text):
+                errs.append("primary: no form helper calls `%s`" % name)
+    for name in ALL:
+        defs = [f for f in fns.get(name, []) if f["kind"] == "free"]
+        if len(defs) != 1:
+            errs.append("primary: %s must have exactly one file-scope "
+                        "definition, found %d" % (name, len(defs)))
+    base = os.path.join(root, CT)
+    for dirpath, _dirnames, filenames in os.walk(base):
+        for fname in sorted(filenames):
+            if not fname.endswith(".h.ct") and not fname.endswith(".ct"):
+                continue
+            path = os.path.join(dirpath, fname)
+            rel = os.path.relpath(path, root)
+            if rel == EXPR:
+                continue
+            text = read(path)
+            for name in ALL:
+                if re.search(r"(?m)^static\s+[^\n(]*\b%s\s*\(" % name, text):
+                    errs.append("primary: %s is also defined in %s"
+                                % (name, rel))
+    errs.extend(s10_errors(fns))
+    errs.extend(module_errors(root))
+    return errs
+
+
+def module_fixture(root, missing_field=None, missing_stage=None,
+                   uncalled=None, long_main=False):
+    """A minimal Module unit whose build_main dispatches to every br_* stage."""
+    path = os.path.join(root, MODULE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fields = "".join("    int %s;\n" % f for f in BR_FIELDS
+                     if f != missing_field)
+    calls = "".join(
+        "        if (self->%s(&r)) return r.rc;\n" % n
+        for n in BR_STAGES if n != uncalled)
+    pad = ""
+    if long_main:
+        pad = "".join("        n = n + 1;\n" for _ in range(PRIMARY_CAP))
+    body = "".join(
+        "    int %s(struct BuildRun *r)\n    {\n        return 0;\n    }\n" % n
+        for n in BR_STAGES if n != missing_stage)
+    text = ("struct BuildRun {\n%s};\n\n"
+            "pub trait ModuleOps {\n    int build_main(void);\n}\n\n"
+            "pub struct Module {\n    int x;\n} use ModuleOps;\n\n"
+            "impl ModuleOps for Module {\n"
+            "    int build_main(void)\n    {\n"
+            "        struct BuildRun r;\n        int n;\n        n = 0;\n"
+            "%s%s        return self->br_finish(&r);\n    }\n%s}\n"
+            % (fields, pad, calls, body))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def selftest():
     fails = []
 
     def expect(name, make, want_errors):
         with tempfile.TemporaryDirectory() as root:
             fixture(root)
+            module_fixture(root)
             make(root)
             errs = check(root)
             if want_errors and not errs:
@@ -220,12 +356,33 @@ def selftest():
            lambda r: shutil.rmtree(os.path.join(r, CT)) or fixture(
                r, duplicate="pp_call"), True)
 
+    def module_case(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            fixture(root)
+            module_fixture(root)
+            make(root)
+            errs = module_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    module_case("a clean build_main split is green", lambda r: None, False)
+    module_case("a BuildRun without `dirty` is red",
+                lambda r: module_fixture(r, missing_field="dirty"), True)
+    module_case("a missing br_cache stage is red",
+                lambda r: module_fixture(r, missing_stage="br_cache"), True)
+    module_case("a stage the dispatcher never calls is red",
+                lambda r: module_fixture(r, uncalled="br_emit"), True)
+    module_case("a monolithic build_main is red",
+                lambda r: module_fixture(r, long_main=True), True)
+
     if fails:
         for f in fails:
             print("b4_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("b4_layout: selftest ok (snprintf / dropped / duplicated red, "
-          "clean split green)")
+    print("b4_layout: selftest ok (snprintf / dropped / duplicated / "
+          "BuildRun / stage red, clean split green)")
     return 0
 
 
@@ -246,7 +403,8 @@ def main():
     if errs:
         return 1
     print("expr-primary: %d form helper(s) split out; S10 diagnostics on "
-          "ct_internf" % len(ALL))
+          "ct_internf; module: build_main over %d br_* stage(s)"
+          % (len(ALL), len(BR_STAGES)))
     return 0
 
 
