@@ -1276,6 +1276,17 @@ static struct FnParam *sym_fn_param_row(struct Symbols *self, int fi, int k)
     return r->pset->rows.at(k);
 }
 
+
+/* SH-126 B3 S10: the six name -> variable-row readers differ only in the
+   field they project; this one lookup serves them all, answering the same
+   null row a missing name did. */
+static struct Var *sym_scope_var_row(struct Symbols *self, const char *name)
+{
+    int i;
+    i = self->find_var(name);
+    return (i >= 0) ? self->var_at(i) : (struct Var *)0;
+}
+
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
    -1 when `out` would not fit. A word is bounded by non-identifier characters,
@@ -1797,19 +1808,17 @@ impl SymbolOps for Symbols {
 
     int is_const_name(const char *name)
     {
-        int i;
-        (void)self;
-        i = self->find_var(name);
-        return (i >= 0) ? self->var_at(i)->is_const : 0;
+        struct Var *v;
+        v = sym_scope_var_row(self, name);
+        return v ? v->is_const : 0;
     }
 
     int var_cname(const char *name, char *out, int cap)
     {
-        int i;
-        (void)self;
-        i = self->find_var(name);
-        if (i < 0) return -1;
-        return (snprintf(out, (size_t)cap, "%s", self->var_at(i)->cname) >= cap) ? -1 : 0;
+        struct Var *v;
+        v = sym_scope_var_row(self, name);
+        if (!v) return -1;
+        return (snprintf(out, (size_t)cap, "%s", v->cname) >= cap) ? -1 : 0;
     }
 
     /* S1a-0 C2p-9: the pool-text form. A global's C spelling is already an
@@ -1817,19 +1826,17 @@ impl SymbolOps for Symbols {
        160-byte copy (a 2000-byte namespaced global would not fit). */
     const char *var_cname_text(const char *name)
     {
-        int i;
-        (void)self;
-        i = self->find_var(name);
-        if (i < 0) return (const char *)0;
-        return self->var_at(i)->cname;
+        struct Var *v;
+        v = sym_scope_var_row(self, name);
+        if (!v) return (const char *)0;
+        return v->cname;
     }
 
     int var_ambiguous(const char *name)
     {
-        int i;
-        (void)self;
-        i = self->find_var(name);
-        return (i >= 0) ? self->var_at(i)->ambiguous : 0;
+        struct Var *v;
+        v = sym_scope_var_row(self, name);
+        return v ? v->ambiguous : 0;
     }
 
     /* `A::B::h` in an expression: match the path (underscore form, no trailing
@@ -1856,22 +1863,21 @@ impl SymbolOps for Symbols {
 
     int var_type(const char *name, char *out, int cap)
     {
-        int i, w;
-        (void)self;
-        i = self->find_var(name);
-        if (i < 0) return -1;
-        w = snprintf(out, (size_t)cap, "%s", self->var_at(i)->type);
+        struct Var *v;
+        int w;
+        v = sym_scope_var_row(self, name);
+        if (!v) return -1;
+        w = snprintf(out, (size_t)cap, "%s", v->type);
         if (w < 0 || w >= cap) return -1;
         return 0;
     }
 
     const char *var_type_text(const char *name)
     {
-        int i;
-        (void)self;
-        i = self->find_var(name);
-        if (i < 0) return (const char *)0;
-        return self->var_at(i)->type;
+        struct Var *v;
+        v = sym_scope_var_row(self, name);
+        if (!v) return (const char *)0;
+        return v->type;
     }
 
     /* Rows are keyed by the C spelling, not by the source name: two namespaces
