@@ -170,7 +170,7 @@ for (int i = 0, __ct_loop_n_K = (N); i < __ct_loop_n_K; i++) { BODY }
 | 项 | 定论 |
 | --- | --- |
 | 接受的类型 | 所有整型：`char` / `short` / `int` / `long` / `long long`、`signed` / `unsigned` 各型、`_Bool`、`enum`、以及解析后落到这些类型的别名（含 `size_t`） |
-| 判定方式 | `Expr.expr_type` 取类型串（[TypeCheck.h.ct](../../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L218)）；别名先 `expand_type_alias`；**未知（返回 -1）不报**（宁漏不误报） |
+| 判定方式 | `Expr.expr_type` 取类型串（[TypeInfer.h.ct](../../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L920)）；别名先 `expand_type_alias`；**未知（返回 -1）不报**（宁漏不误报） |
 | 非整数 | 静态可判定为 `float` / `double` / 指针 / 结构体 → L22-5；仍照常编译，按 C 赋值规则转成 `int` |
 | 0 / 负数 | 条件 `0 < K` 为假，**零次迭代**，不报错、不告警 |
 | 无符号 / `long` 越界 | 存入 `int` 是 C 的赋值转换：整型越界为**实现定义**（C99 §6.3.1.3p3），浮点越界未定义。本相只承诺 `int` 范围内的计数；越界不承诺，文档写明 |

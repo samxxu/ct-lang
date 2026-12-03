@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast codegen / 装箱） |
 | 严重度 | **High**（静默 UB：exit 0，指针指向已返回栈帧；实测解引用读到错误值） |
 | 锚点 | `v0.44.1`（`13db6cad`，2026-11-15 复核） |
-| 文件 | [Parser.h.ct:2939-2944](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2939-L2944)、[TypeCheck.h.ct:266-290](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L266-L290)、[TypeCheck.h.ct:610-612](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L610-L612)、[Emitter.h.ct:4800-4808](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4800-L4808) |
+| 文件 | [Parser.h.ct:2939-2944](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2939-L2944)、[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1000-L1010)、[TypeInfer.h.ct:101-108](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L101-L108)、[Emitter.h.ct:4800-4808](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4800-L4808) |
 | 状态 | verified |
 | 处置证据 | **fixed**（`d6e82e25`，2026-11-15；回归 `test/ast/237_iface_ret_self`）。同族残留「返回非 `self` 的局部」已由 [SH-75](sh75-local-iface-return-dangling.md) 修复（`b5797cbf`） |
 
@@ -98,7 +98,7 @@ deref as int     = 1861411328 (expected 42)
 - [Parser.h.ct:2939-2944](../../selfhost/ct-ast/frontend/parse/Parser.h.ct#L2939-L2944) 把 impl 内的 `self`
   登记为 `struct Req`（**无 `*`**），而发射器把它物化为指针变量 `_self`。声明类型与 C 名称不一致。
 - 装箱器用 `concrete_struct(expr_type(self))` 判定源操作数是否指针
-  （[TypeCheck.h.ct:266-290](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L266-L290)），拿到非指针 →
+  （[TypeInfer.h.ct:1000-1010](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1000-L1010)），拿到非指针 →
   `aux` bit0 = 0。
 - [Emitter.h.ct:4800-4808](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L4800-L4808) 在 bit0 = 0 时
   发射 `&<operand>`，于是成为 `&_self`。同一路径对普通变量是正确的（`p` → `&p`、`q: T *` → `q`），

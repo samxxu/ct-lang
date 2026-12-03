@@ -27,7 +27,7 @@ if (self->sup->iface_ref_type(tt, tr, sizeof tr, &ip)) {   /* 1138：无条件�
 `N_DEREF` 是合法的赋值目标（1125 行显式允许），但它不满足 1130-1132 的任何一个析取，
 于是整个条件短路、`tt` 保持未初始化；`var_type` / `expr_type` 失败时同样。
 
-`iface_ref_type` 内会 `snprintf(buf, sizeof buf, "%s", type)`（[TypeCheck.h.ct:135](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L135)），
+`iface_ref_type` 内会 `snprintf(buf, sizeof buf, "%s", type)`（[TypeInfer.h.ct:110-118](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L110-L118)），
 即对栈垃圾做字符串读取；若垃圾恰好以 `struct …_iface` 开头，`maybe_box` 还会对普通指针赋值
 走装箱路径并报出伪错误。
 

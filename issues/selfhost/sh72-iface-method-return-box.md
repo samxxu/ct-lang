@@ -5,7 +5,7 @@
 | 模块 | selfhost（ct-ast 类型推断 / 装箱） |
 | 严重度 | Medium（编译期响亮报错，无坏产物；但阻断「响应接口」这类合法消费） |
 | 锚点 | `v0.44.1`（`13db6cad`，2026-11-15 复核） |
-| 文件 | [TypeCheck.h.ct:331-382](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L331-L382)、[:610-612](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L610-L612) |
+| 文件 | [TypeInfer.h.ct:1063-1097](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1063-L1097)、[TypeInfer.h.ct:101-108](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L101-L108) |
 | 状态 | verified |
 | 处置证据 | **fixed**（`5ff69ac3`，2026-11-15；回归 `test/ast/238_iface_ret_value`） |
 
@@ -56,8 +56,8 @@ $ cc -std=c99 out.c -o out && ./out ; echo $?
 
 因此这是 `expr_type` 的实现缺口，不是语言语义的必然：`N_MCALL` 分支只处理 `aux==5`（静态 trait）、
 `aux==6`（类型宿主）、`aux==9/10`（实例化固有方法），动态派发落到 `return -1`
-（[TypeCheck.h.ct:331-382](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L331-L382)），
-`maybe_box` 随即报「cannot infer」（[:610-612](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L610-L612)）。
+（[TypeInfer.h.ct:1063-1097](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L1063-L1097)），
+`maybe_box` 随即报「cannot infer」（[TypeInfer.h.ct:101-108](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L101-L108)）。
 报错文案也与事实不符——类型是可推的。
 
 规约把现状登记为 0.44.1 的限制（[§4.10.1](../../docs/language-spec.md#4101-链式构建器范式权威定义与两档路径)），但同一段也写明

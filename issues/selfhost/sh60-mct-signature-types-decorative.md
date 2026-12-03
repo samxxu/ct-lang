@@ -5,7 +5,7 @@
 | 模块 | selfhost（`Expr` / `TypeCheck`）；std 为触发场景 |
 | 严重度 | **High** |
 | 锚点 | commit `a1c523a`（2026-11-07，`v0.20.0`）；裁决 2026-11-09 |
-| 文件 | [TypeCheck.h.ct:75-129](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L129)（`type_key` 丢弃 `const` / `volatile`）；[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424)（同一张表的副本 `map_type_key`）；[Expr.h.ct:205-231](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L205-L231)（实参比较前的 `tnorm`）；[Expr.h.ct:1109-1122](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1109-L1122)（`argtype_check_static`，静态调用点的硬错）；[Expr.h.ct:2560-2569](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2560-L2569)（`aux == 6` 的多候选判定） |
+| 文件 | [TypeInfer.h.ct:70-79](../../selfhost/ct-ast/frontend/type/TypeInfer.h.ct#L70-L79)（`type_key` 丢弃 `const` / `volatile`）；[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424)（同一张表的副本 `map_type_key`）；[Expr.h.ct:205-231](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L205-L231)（实参比较前的 `tnorm`）；[Expr.h.ct:1109-1122](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1109-L1122)（`argtype_check_static`，静态调用点的硬错）；[Expr.h.ct:2560-2569](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L2560-L2569)（`aux == 6` 的多候选判定） |
 | 状态 | verified |
 | 处置证据 | **deferred（2a 已 verified；1a/1b 待 D-60-1，2b 待 D-60-2）**（2026-11-22，REV/REQ：四个静态形态在 HEAD 全部硬错；`"abc".toUpper()` / `const char *s; s.toUpper()` 仍 rc=0，未知类型 `TotallyBogus *` 仍编译；两个决策点无 decision 记录。负责人 REQ/EDITOR 裁定后交 DEV；P2） |
 
@@ -115,7 +115,7 @@ CT 的 trait 方法**没有显式 `self`**（声明形如 `int len();`，`self` 
 
 | 维度 | 代价 |
 | --- | --- |
-| 归一化 | 三处必须同步改：[TypeCheck.h.ct:82](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L82) 的 `type_key`、[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424) 的 `map_type_key`、[Expr.h.ct:208](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L208) 的 `tnorm` |
+| 归一化 | 三处必须同步改：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L77) 的 `type_key`、[Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424) 的 `map_type_key`、[Expr.h.ct:208](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L208) 的 `tnorm` |
 | 匹配面 | 宿主匹配（[Expr.h.ct:1629-1634](../../selfhost/ct-ast/frontend/parse/Expr.h.ct#L1629-L1634)、[Emitter.h.ct:2767-2776](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L2767-L2776)）与 `impl` 的 trait 匹配一起受影响 |
 | 直接后果 | **今天所有字面量 / `const` 接收者的读方法都会失配**（`"abc".len()` 找不到 `char *` 宿主），std 大面积回退 |
 | 补救的循环 | 要避免回退，只能让 `char *` 宿主「有条件」接受 `const` 接收者；而「有条件」就是「这个方法会不会写」，编译器仍然不知道，于是又绕回 A |
@@ -210,7 +210,7 @@ rc=1
 
 ## 证据
 
-- **类型键按设计丢限定词**：[TypeCheck.h.ct:75-81](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L81)
+- **类型键按设计丢限定词**：[TypeCheck.h.ct:75-77](../../selfhost/ct-ast/frontend/type/TypeCheck.h.ct#L75-L77)
   的注释写明「`const` / `volatile` 被丢弃……`const char *` 和 `char *` 是同一个宿主」，
   并注明 [Emitter.h.ct:424](../../selfhost/ct-ast/backend/emit/Emitter.h.ct#L424) 的 `map_type_key`
   是同一张表的副本，两处必须同步改。
