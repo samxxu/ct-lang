@@ -3,8 +3,6 @@
 #include "TypeCheck.h"
 #include "SymbolsTypeText.h"
 #include "Intern.h"
-#include "Diag.h"
-#include "Sh.h"
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Symbols.h"
@@ -13,32 +11,6 @@
 #include "Result.h"
 
 #line 1 "selfhost/ct-ast/frontend/type/TypeCheck.h.ct"
-#include <stdio.h>
-#include <string.h>
-#define N_BLOCK  4
-#define N_CALL   7
-#define N_VAR    10
-#define N_MATCH  78
-#define N_ADTCTOR 81
-#define N_NUM    8
-#define N_STR    9
-#define N_FNUM   54
-#define N_MCALL  30
-#define N_MEMBER 24
-#define N_ARROW  25
-#define N_INDEX  26
-#define N_ADDR   27
-#define N_DEREF  28
-#define N_BOX    34
-#define N_NEWOBJ 77
-#define N_CAST   35
-#define N_SIZEOF 36
-#define N_OFFSETOF 47
-#define N_COMPOUND 51
-#define N_VAARG  53
-#define N_INTO 63
-#define N_INTO_SELF 64
-#define N_IMPL 33
 struct ct_buf;
 struct Str;
 struct ct_str_hdr;

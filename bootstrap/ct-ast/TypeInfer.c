@@ -3,6 +3,7 @@
 #include "TypeInfer.h"
 #include "SymbolsTypeText.h"
 #include "Intern.h"
+#include "Diag.h"
 #include "Lexer.h"
 #include "MapTable.h"
 #include "Symbols.h"
