@@ -8074,6 +8074,20 @@ else
 fi
 
 echo
+echo "== SH-126 B4 Lower kind views =="
+# The two Lower dispatchers use the exhaustive `match` the rest of the tree
+# uses; its typed view (`TStmtKind` / `TExprKind`) must not drift from the
+# `TS_*` / `TK_*` numbering. `tools/lower_kind_check.py` re-derives the
+# variant list from the macros (one per value, `UNUSED<n>` for a gap) and its
+# selftest proves each violation turns it red.
+if python3 tools/lower_kind_check.py --check >"$work/lowerkind.out" 2>"$work/lowerkind.err" \
+   && python3 tools/lower_kind_check.py --selftest >"$work/lowerkind.st" 2>&1; then
+    ok "SH-126 B4 Lower kind views ($(cat "$work/lowerkind.out"))"
+else
+    bad "SH-126 B4 Lower kind views" "$(cat "$work/lowerkind.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-126 B3 Symbols narrow entries =="
 # Symbols keeps one state object and narrows its cross-unit surface to four
 # `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).
