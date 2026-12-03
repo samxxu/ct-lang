@@ -4911,74 +4911,24 @@ impl ModuleOps for Module {
             tool::sh::ct_text_free(&cmd, &cmdcap);
             return 0;
         }
-        /* The default form (D17-9): compose the line, print it, run it. Every
-           path is single-quoted; F03 / SEC-02 tokenizes --cflags / --ldflags
-           and quotes each token, so a flag value can never add shell
-           structure (the package `ct install` prints are one source of them). */
-        ccpath = self->cc;
-        if (!ccpath) ccpath = getenv("CC");
-        if (!ccpath || !ccpath[0]) ccpath = "cc";
-        if (tool::sh::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) return 1;
-        if (ct_cmd_token(&cmd, &cmdcap, ccpath) != 0
-            || ct_cmd_raw(&cmd, &cmdcap, self->std_flag) != 0)
-            goto cmd_too_long;
-        if (ct_cmd_flags(&cmd, &cmdcap, self->cflags) != 0) {
-            tool::sh::ct_text_free(&cmd, &cmdcap);
-            return 2;
-        }
-        for (u = 0; u < self->nunits; u++) {
-            int dupd = 0;
-            int bs;
-            char *mdir;
-            if (!self->units[u].is_map) continue;
-            bs = self->builtin_slot(u);
-            if (bs >= 0) {
-                if (!self->units[u].builtin_map_used) continue;
-                if (self->path_dir(self->units[u].path, &mdir) != 0) return 1;
-            } else {
-                /* D-036 D4.6: same rule as the printed line above. */
-                if (ct_unit_shadow_skip(self, u)) continue;
-                if (!self->units[u].has_shim) continue;
-                mdir = self->units[u].shim_dir;
+        /* The default form (D17-9): compose the line from the same value
+           object the printed suggestion uses, print it, run it. Every path is
+           single-quoted; F03 / SEC-02 tokenizes --cflags / --ldflags and
+           quotes each token, so a flag value can never add shell structure
+           (the package `ct install` prints are one source of them). */
+        {
+            struct CcOptions o;
+            int rc;
+            if (self->cc_options(&o, 0) != 0) return 1;
+            ccpath = o.cc;
+            rc = cc_compose(&o, &cmd, &cmdcap);
+            self->cc_options_free(&o);
+            if (rc == 2) {
+                tool::sh::ct_text_free(&cmd, &cmdcap);
+                return 2;
             }
-            for (i = 0; i < u; i++)
-                if (self->units[i].is_map && self->units[i].has_shim
-                    && strcmp(self->units[i].shim_dir, mdir) == 0)
-                    dupd = 1;
-            if (dupd) continue;
-            if (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
-                || ct_cmd_token(&cmd, &cmdcap, mdir) != 0)
-                goto cmd_too_long;
+            if (rc != 0) goto cmd_too_long;
         }
-        /* Same root, same order as the printed line: the output directory last,
-           so a generated `<Type>.h` cannot shadow a system header. */
-        if (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
-            || ct_cmd_token(&cmd, &cmdcap, self->outdir) != 0)
-            goto cmd_too_long;
-        for (u = 0; u < self->nunits; u++) {
-            char *src;
-            if (self->units[u].is_map) continue;
-            {
-                int bs = self->builtin_slot(u);
-                if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
-            }
-            src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
-                                            self->units[u].base);
-            if (ct_cmd_token(&cmd, &cmdcap, src) != 0)
-                goto cmd_too_long;
-        }
-        for (u = 0; u < self->nunits; u++) {
-            if (!self->units[u].is_map || !self->units[u].shim_c) continue;
-            if (ct_cmd_token(&cmd, &cmdcap, self->units[u].shim_c) != 0)
-                goto cmd_too_long;
-        }
-        if (ct_cmd_flags(&cmd, &cmdcap, self->ldflags) != 0) {
-            tool::sh::ct_text_free(&cmd, &cmdcap);
-            return 2;
-        }
-        if (ct_cmd_token(&cmd, &cmdcap, "-o") != 0
-            || ct_cmd_token(&cmd, &cmdcap, self->exe) != 0)
-            goto cmd_too_long;
         printf("%s\n", cmd);
         fflush(stdout);
         st = system(cmd);

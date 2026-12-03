@@ -286,13 +286,14 @@ SCOPES["builtin"]["s10"] = builtin_s10
 def cc_s10(texts):
     """One CcOptions composition serves both the printed and executed lines."""
     errs = []
-    mod = blank(texts.get("Module.h.ct", ""))
+    mod_raw = texts.get("Module.h.ct", "")
+    mod = blank(mod_raw)
     cmd = blank(texts.get("CcCommand.h.ct", ""))
     if not re.search(r"struct\s+CcOptions\s+\w+\s*;", mod):
         errs.append("Module must hold `struct CcOptions` for one invocation")
     if not re.search(r"\bcc_compose\s*\(", mod):
         errs.append("Module must compose its cc line through `cc_compose()`")
-    if re.search(r'ct_cmd_token\s*\(\s*&cmd\s*,\s*&cmdcap\s*,\s*"cc"\s*\)', mod):
+    if re.search(r'ct_cmd_token\s*\(\s*&cmd\s*,\s*&cmdcap\s*,\s*"cc"\s*\)', mod_raw):
         errs.append("Module still spells the cc token inline")
     if re.search(r"ct_cmd_token\s*\(\s*&cmd\s*,\s*&cmdcap\s*,\s*self->exe\s*\)", mod):
         errs.append("Module still spells the link output token inline")
@@ -428,8 +429,8 @@ def selftest():
         if kind == "cc_inline":
             with open(os.path.join(root, MODULE_DIR, "Module.h.ct"), "a",
                       encoding="utf-8") as fh:
-                fh.write('\nstatic int probe_cc(char **cmd, int *cap)\n'
-                         '{\n    return ct_cmd_token(&cmd, &cap, "cc");\n}\n')
+                fh.write('\nstatic int probe_cc(char **cmd, int *cmdcap)\n'
+                         '{\n    return ct_cmd_token(&cmd, &cmdcap, "cc");\n}\n')
             return
         path = os.path.join(root, TIR_DIR, "TBuilder.h.ct")
         code = read(path)
