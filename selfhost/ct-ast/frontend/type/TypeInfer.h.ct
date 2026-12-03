@@ -53,6 +53,11 @@ import frontend::type::TypeCheck;
 #define N_INTO_SELF 64
 #define N_IMPL 33
 
+/* cap mirror: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py
+   checks it. Macros do not cross a unit, so this unit declares the one cap its
+   text buffers read. */
+#define TEXT_LIMIT 65536
+
 namespace frontend::type;
 /* A unit file is named after its main type. */
 pub struct TypeInfer {
@@ -372,9 +377,9 @@ pub int tc_expr_type_text(struct TypeCheck *self, int n, const char **out)
         int rc;
         if (!out) return tc_fail(self, "internal: expr_type_text without an output");
         *out = "";
-        buf = (char *)malloc(tc_text_limit());
+        buf = (char *)malloc(TEXT_LIMIT);
         if (!buf) return tc_fail(self, "out of memory");
-        rc = tc_expr_type(self, n, buf, tc_text_limit());
+        rc = tc_expr_type(self, n, buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
             return rc;
@@ -394,9 +399,9 @@ pub int tc_expr_ctype_text(struct TypeCheck *self, int n, const char **out)
         int rc;
         if (!out) return tc_fail(self, "internal: expr_ctype_text without an output");
         *out = "";
-        buf = (char *)malloc(tc_text_limit());
+        buf = (char *)malloc(TEXT_LIMIT);
         if (!buf) return tc_fail(self, "out of memory");
-        rc = tc_expr_ctype(self, n, buf, tc_text_limit());
+        rc = tc_expr_ctype(self, n, buf, TEXT_LIMIT);
         if (rc != 0) {
             free(buf);
             return rc;

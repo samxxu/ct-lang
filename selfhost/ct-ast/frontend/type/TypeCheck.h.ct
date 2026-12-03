@@ -30,11 +30,8 @@ import runtime::arena::Arena::NodeKind as NodeKind;
 import frontend::sym::SymbolsTypeText;
 
 /* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-#define TEXT_LIMIT 65536
 /* one item of a `{ … }` list, and the text it rewrites to (boxing a struct
    operand appends to it); a long string literal makes an item large */
-#define CAP_LIMIT 65536
-#define MAX_INIT_TEXT 16384
 /* only the node kinds this unit reads; the numbers are the ones the parser
    builds and the emitter dispatches on */
 #define N_BLOCK  4
@@ -66,23 +63,6 @@ import frontend::sym::SymbolsTypeText;
 #define N_INTO_SELF 64
 #define N_IMPL 33
 
-/* SH-126 B2: caps do not cross a unit (a generated header carries no macros)
-   and a new unit must not copy a cap mirror. These narrow queries are the one
-   authority Infer / InitRewrite read, so the numbers stay in one place. */
-pub int tc_text_limit(void)
-{
-    return TEXT_LIMIT;
-}
-
-pub int tc_cap_limit(void)
-{
-    return CAP_LIMIT;
-}
-
-pub int tc_max_init_text(void)
-{
-    return MAX_INIT_TEXT;
-}
 
 namespace frontend::type;
 pub struct TypeCheck {
@@ -141,9 +121,6 @@ pub int  tc_rewrite_init_names(const char *in, char *out, int cap);
 pub int tc_new_node(struct TypeCheck *self, int kind);
 pub int tc_fail(struct TypeCheck *self, const char *msg);
 pub const char *tc_last_error(struct TypeCheck *self);
-pub int tc_text_limit(void);
-pub int tc_cap_limit(void);
-pub int tc_max_init_text(void);
 
 /* SH-126 B2: the demoted methods are plain functions now, so the free
    inference helpers below need the prototypes before their bodies. */
