@@ -1428,9 +1428,7 @@ static int impl_emit_method_inner(struct backend_emit_Emitter * self, int ki, in
     if ((!cname)) {
         return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
     }
-    backend_emit_g_sb.method = runtime_text_ct_intern(self->arena->nodes[m].text2);
-    backend_emit_g_sb.recv = iname;
-    if (((!backend_emit_g_sb.method) || (!backend_emit_g_sb.recv))) {
+    if ((!backend_emit_sb_begin(self, self->arena->nodes[m].text2, iname))) {
         return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
     }
 {

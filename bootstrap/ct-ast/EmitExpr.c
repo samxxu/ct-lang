@@ -424,6 +424,9 @@ int backend_emit_match_expr_emit(struct backend_emit_Emitter *, int);
 int backend_emit_match_extended(struct backend_emit_Emitter *, int);
 const char * backend_emit_path_base_ptr(const char *);
 static int sb_scalar_text(const char *);
+int backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
+void backend_emit_sb_clear(struct backend_emit_Emitter *);
+void backend_emit_sb_reset(struct backend_emit_Emitter *);
 int backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
 int backend_emit_sb_container_view(const char *);
 int backend_emit_sb_decl(struct backend_emit_Emitter *, int, int);
@@ -480,7 +483,7 @@ static int sb_expr_is_zero(struct backend_emit_Emitter *, int);
 static int sb_raw_zero_init(struct backend_emit_Emitter *, int);
 static int sb_rhs_place(struct backend_emit_Emitter *, int);
 static int sb_ret_place_unsafe(struct backend_emit_Emitter *, int);
-struct backend_emit_StrRetain backend_emit_g_sb;
+static struct backend_emit_StrRetain backend_emit_g_sb;
 static int backend_emit_g_oc_bypass_node = (-1);
 int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
 static int backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name(void *self, const char * type, const char * name) {
@@ -2029,6 +2032,23 @@ static int sb_scalar_text(const char * t) {
         return 1;
     }
     return 0;
+}
+int backend_emit_sb_begin(struct backend_emit_Emitter * self, const char * method, const char * recv) {
+    (void)(self);
+    backend_emit_g_sb.method = runtime_text_ct_intern((method ? method : ""));
+    backend_emit_g_sb.recv = runtime_text_ct_intern((recv ? recv : ""));
+    return (backend_emit_g_sb.method && backend_emit_g_sb.recv);
+}
+void backend_emit_sb_clear(struct backend_emit_Emitter * self) {
+    (void)(self);
+    backend_emit_g_sb.method = "";
+    backend_emit_g_sb.recv = "";
+}
+void backend_emit_sb_reset(struct backend_emit_Emitter * self) {
+    (void)(self);
+    backend_emit_g_sb.n = 0;
+    backend_emit_g_sb.ln = 0;
+    backend_emit_g_sb.nblk = 0;
 }
 static int em_cast_target_non_scalar(const char * t) {
     int begin;

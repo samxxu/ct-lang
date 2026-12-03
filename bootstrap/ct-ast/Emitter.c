@@ -635,8 +635,7 @@ void backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * lex, 
     backend_emit_g_emit.gtname = "";
     backend_emit_g_emit.ginst = "";
     backend_emit_g_emit.cbody = 0;
-    backend_emit_g_sb.method = "";
-    backend_emit_g_sb.recv = "";
+    backend_emit_sb_clear((&backend_emit_g_emit));
 }
 void backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
     backend_emit_g_emit.units = (struct frontend_module_Unit *)(units);

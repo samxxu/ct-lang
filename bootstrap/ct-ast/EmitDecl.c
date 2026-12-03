@@ -1015,9 +1015,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             }
             fputs(") {\n", _self->out);
             fprintf(_self->out, "    %s *_self = (%s *)self;\n", sname, sname);
-            backend_emit_g_sb.method = runtime_text_ct_intern(_self->arena->nodes[m].text2);
-            backend_emit_g_sb.recv = runtime_text_ct_intern(sname);
-            if (((!backend_emit_g_sb.method) || (!backend_emit_g_sb.recv))) {
+            if ((!backend_emit_sb_begin(_self, _self->arena->nodes[m].text2, sname))) {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
             backend_emit_sb_push_params(_self, _self->arena->nodes[m].a, 0);
@@ -1208,9 +1206,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             if ((!is_static)) {
                 fprintf(_self->out, "    %s *_self = (%s *)self;\n", sname, sname);
             }
-            backend_emit_g_sb.method = runtime_text_ct_intern(_self->arena->nodes[m].text2);
-            backend_emit_g_sb.recv = runtime_text_ct_intern(sname);
-            if (((!backend_emit_g_sb.method) || (!backend_emit_g_sb.recv))) {
+            if ((!backend_emit_sb_begin(_self, _self->arena->nodes[m].text2, sname))) {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
             backend_emit_sb_push_params(_self, _self->arena->nodes[m].a, 0);
@@ -2129,9 +2125,7 @@ int backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si, co
     }
     fputs(") {\n", e->out);
     fprintf(e->out, "    %s *_self = (%s *)self;\n", stype, stype);
-    backend_emit_g_sb.method = runtime_text_ct_intern(sig->name);
-    backend_emit_g_sb.recv = runtime_text_ct_intern(stype);
-    if (((!backend_emit_g_sb.method) || (!backend_emit_g_sb.recv))) {
+    if ((!backend_emit_sb_begin(e, sig->name, stype))) {
         return e->__backend_emit_emitops_vptr->fail(e, "out of memory");
     }
     backend_emit_sb_push_params(e, sig->pnode, 1);
@@ -2514,9 +2508,7 @@ int backend_emit_sb_end_body(struct backend_emit_Emitter * self, int ind, int la
     else {
         r = backend_emit_sb_release_from(self, 0, (-1), ind);
     }
-    backend_emit_g_sb.n = 0;
-    backend_emit_g_sb.ln = 0;
-    backend_emit_g_sb.nblk = 0;
+    backend_emit_sb_reset(self);
     return r;
 }
 int backend_emit_shell_owned_here(struct backend_emit_Emitter * self, int ii) {

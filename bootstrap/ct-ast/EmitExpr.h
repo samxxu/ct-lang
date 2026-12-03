@@ -267,7 +267,6 @@ struct backend_emit_StrRetain {
     const char * method;
     const char * recv;
 };
-extern struct backend_emit_StrRetain backend_emit_g_sb;
 extern int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
 struct backend_emit_EmitBuf {
     char * p;
@@ -383,6 +382,9 @@ int backend_emit_match_bind_text(struct backend_emit_Emitter *, int, int, int);
 int backend_emit_match_expr_emit(struct backend_emit_Emitter *, int);
 int backend_emit_match_extended(struct backend_emit_Emitter *, int);
 const char * backend_emit_path_base_ptr(const char *);
+int backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
+void backend_emit_sb_clear(struct backend_emit_Emitter *);
+void backend_emit_sb_reset(struct backend_emit_Emitter *);
 int backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
 int backend_emit_sb_container_view(const char *);
 int backend_emit_sb_decl(struct backend_emit_Emitter *, int, int);
