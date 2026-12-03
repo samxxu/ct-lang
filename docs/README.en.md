@@ -2,7 +2,7 @@
 
 > English · [中文](README.md)
 
-> **Current version v1.2.4.** All phase cards live under [phases/](phases/), one card per
+> **Current version v1.2.5.** All phase cards live under [phases/](phases/), one card per
 > directory (`docs/phases/v<M>-PH-<n>/card.md`, PN-1); `design/` keeps only plans, reviews
 > and mapping records, `history/design/` is a historical snapshot; review reports and the
 > other historical records are under [history（中文）](history/README.md). See
@@ -155,7 +155,7 @@ sample and the terminology entry; see [language-spec](language-spec.en.md) for d
 | [reviews/2026-11-22-lib-core-proposal-eval.md（中文）](reviews/2026-11-22-lib-core-proposal-eval.md) | lib/core proposal check: the body agrees with DOC-87 and was moved ahead to the pre window; AutoDrop is not a trait, there is a LANG-23 timing conflict, and `CT → Ct` needs a separate ADR | View the proposal assessment |
 | [reviews/2026-11-23-json-v11-proposal-eval.md（中文）](reviews/2026-11-23-json-v11-proposal-eval.md) | JSON v1.1 proposal check: recursive ADT layout, ADT methods/glue, `map binding`, `match` expressions — 6 items do not hold; suggests arena/struct wrapping or the LANG-27 prerequisite first | View the proposal assessment |
 | [reviews/2026-12-02-generated-c-quality-review.md（中文）](reviews/2026-12-02-generated-c-quality-review.md) | Generated-C quality review: G1–G4 measurements over 15 corpora, CQ-1…CQ-14 and EXP-1…6 experiments | Basis for TEST-30 / SH-130/131/132 |
-| [reviews/2026-12-01-full-project-review.md（中文）](reviews/2026-12-01-full-project-review.md) | Full-project review: 24 findings (FR-01…FR-24) and their fix windows (the basis for the v1.2.4 quality-gate and docs batch) | Source of this batch's cards |
+| [reviews/2026-12-01-full-project-review.md（中文）](reviews/2026-12-01-full-project-review.md) | Full-project review: 24 findings (FR-01…FR-24) and their fix windows (the basis for the v1.2.x quality-gate and docs batch) | Source of this batch's cards |
 | [reviews/2026-12-01-full-project-review-assessment.md（中文）](reviews/2026-12-01-full-project-review-assessment.md) | Disposition of that review: accepted / partial / rejected per item, with windows | View the ruling |
 | [reviews/（中文）](reviews/) | Historical full reviews (v0.77): network hang, missing governance gates, unclosed ledger, phase-ID migration, documentation drift; the network hang and the C-boundary cwd were fixed before v0.88 | Trace back |
 | [../issues/README.md（中文）](../issues/README.md) | Review-finding ledger (one file per item, with status and disposition) |

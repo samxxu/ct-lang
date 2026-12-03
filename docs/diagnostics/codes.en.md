@@ -112,7 +112,7 @@ $ ct-ast --diagnostics=json prog.ct -o /tmp/x.c
 | W-MEM-004 | warning | A slice view escapes together with a local array | v0.88.3+ (unreleased) | `warning: slice escape: ...` | test/ast/p_lang25.sh |
 | W-MEM-005 | warning | A `Box<X>` field forms a direct cycle | v0.88.3+ (unreleased) | `warning: ... direct cycle ...` | test/ast/p82_cycle.sh |
 | W-MEM-006 | warning | A borrowed `Str` / `U16Str` view escapes | v0.88.3+ (unreleased) | `warning: borrowed 'Str' view escapes ...` | test/ast/p_lang25.sh |
-| W-MEM-007 | warning | The direct-cycle analysis hit its fixed window (256 rows / 64 `Box<X>` edges per struct), so the result is incomplete (SH-128 FR-13); `ct check` / `leaks = error` raise it to error | v1.2.4+ (unreleased) | `warning: the direct-cycle analysis covers only the first 256 struct rows ...` | test/ast/p128_capacity.sh |
+| W-MEM-007 | warning | The direct-cycle analysis hit its fixed window (256 rows / 64 `Box<X>` edges per struct), so the result is incomplete (SH-128 FR-13); `ct check` / `leaks = error` raise it to error | v1.2.5+ | `warning: the direct-cycle analysis covers only the first 256 struct rows ...` | test/ast/p128_capacity.sh |
 | W-LANG-001 | warning | `box<T>` deprecated alias (LANG-24) | v0.88.3+ (unreleased) | `warning: 'box<T>' is deprecated; write 'Box<T>'` | test/ast/p81_box/alias.ct |
 
 ## 4 Extension and duplicate-check rules

@@ -6,7 +6,7 @@
 | 定性 | 架构债 / 可维护性（不是用户可见特性） |
 | 严重度 | Medium（影响改动成本与冲突面；不影响正确性） |
 | 锚点 | 2026-11-30（报告 [selfhost 大文件梳理](../../docs/reviews/2026-11-30-selfhost-large-files-review.md)，REVIEW；评估 [报告评估](../../docs/reviews/2026-11-30-selfhost-large-files-review-eval.md)） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.5**（架构批）；**Q-7 先做**（同批，同改 Emitter 且要求逐字节不变）；内部顺序 D0–B4，B3/B4 让位于 SH-127 / SH-128 之后 |
 | 负责人 | DEV（实施）；REV（复核）；REQ（排期） |
 | 依据 | 评估结论：数据正确，但报告未引用已 `verified` 的 [SH-94](sh94-giant-units-duplicate-constants.md)，工期/顺序/判据需修正；**设计口径以 [OO/设计模式分析](../../docs/design/2026-11-30-selfhost-oo-refactor-analysis.md) 为准**（先职责边界与依赖方向，再决定 unit 数量）；**范式口径以 [dogfooding 分析](../../docs/design/2026-11-30-selfhost-dogfooding-analysis.md) 为准**（拆进去的代码必须换用 Ct 独有能力，判据 S10/S11） |
@@ -1808,3 +1808,46 @@ return 决策移出）；`LowerExpr.h.ct` 1,273 → 1,304；`LowerStmt.h.ct`
 - `Expr` 的 `TokenStream` + 优先级表；`Module::build_main` 的
   Command 化；`Symbols` 已收尾。
 - `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）。
+
+## 21 REV 收口与关闭（2026-12-03，EDITOR/REQ 落账）
+
+### 21.1 复核链
+
+| 批次 | 复核报告 | 结论 |
+| --- | --- | --- |
+| D0 / B0 | [2026-12-03-sh126-d0b0-rev.md](../../docs/reviews/2026-12-03-sh126-d0b0-rev.md) | `REV: 通过`（1 项记录层必改、3 项不阻断观察） |
+| B1 | [2026-12-03-sh126-b1-rev.md](../../docs/reviews/2026-12-03-sh126-b1-rev.md) | `REV: 通过（verified）`（记录层 O1–O3） |
+| B2 | [2026-12-03-sh126-b2-rev.md](../../docs/reviews/2026-12-03-sh126-b2-rev.md) | 实现与门禁通过（记录层 O1–O4；范围 O5/O6 已登记） |
+| B3 Symbols | [2026-12-03-sh126-symbols-rev.md](../../docs/reviews/2026-12-03-sh126-symbols-rev.md) | 实现与门禁通过（记录层 O1–O2） |
+| B4 | [2026-12-03-sh126-b4-rev.md](../../docs/reviews/2026-12-03-sh126-b4-rev.md) | 实现与门禁通过（记录层 O1–O3；S10/S11 已登记） |
+| B4e / O3 / S10 / S11 | [2026-12-03-sh126-b4e-rev.md](../../docs/reviews/2026-12-03-sh126-b4e-rev.md) | 代码与门禁通过；记录层 A19/A20 见 §21.2 |
+
+每条报告的独立复跑证据（1,254 语料、82 模块入口、seed 两轮逐字节、`check-all: OK
+(9 hard gates green)`、`check-ast` 1,830–1,832 / 0 / 6、warnings 655/0、goldens 25/25、
+p88 9/0、`g0`/`g1`/`g6`/`g8`）见各报告对应章节，本节不复述原始输出。
+
+### 21.2 记录层未过的处置
+
+- b4e 报告 A19（§20.2 计数与红证 `baseline`）已由 `003436cf`（Lower match / S11 / O3①
+  baseline 校正与注记）、`4f013dfe`（提交分类补记）、`ea39945a`（去掉写死的提交总数）
+  修正；§20.2 现列 19/43 的 O3 实跑计数与 S11 正文笔误。
+- A20（§20 的 DEV 链 SHA 不是 replay HEAD 祖先）是环境性可追溯问题：复核已核
+  `git diff --stat issue/sh126b4e HEAD` 为空，§20.3 的逐对 patch-id 全等（翻译表保留）；
+  不以此改写历史 SHA。
+- 结论：**代码与门禁通过；记录层差异已修正或按 §20.3 登记，不改变 A1–A18 的通过结论。**
+
+### 21.3 剩余边界（如实登记，不阻断本条关闭）
+
+- `own_decide` 只收 **RETURN** 处置；DECL / ASSIGN / JUMP 仍走既有 `sb_*` 入口
+  （§20.6、§20.8 已写明“不做半搬”）。
+- `StrRetain` 行表已 `Vec` 化；`FldSnap` 仍是 **128 行**的 if-merge 快照，是既有契约，
+  不是未完成的行表（报告 §3.2）。
+- `Expr` 的 `TokenStream` + 优先级表、`Module::build_main` 的 Command 化未做（§20.8）；
+  `parse_primary` / `build_main` 的巨型函数风险由 SH-127 评估、未硬拆。
+- `check-dist-install` 在 macOS 按设计 skip（exit 77，Linux x64 专用）。
+- `parse_postfix` 的 `?` 段、探针覆盖缺口见 SH-127 报告；本条不重复。
+
+### 21.4 状态变更
+
+`open` → `verified`。依据：上表六份 REV 报告的独立复现 + 逐条对照；DEV 处置段
+（§7–§20）保留为历史记录，§21 只落收口结论与边界。

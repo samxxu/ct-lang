@@ -15,7 +15,16 @@ version-minor: 3
 > `f540c803` / `663230cf`，seed 各随片重建）；三条拼写路径零 `Symbols`
 > 读取（`backend/emit/**` `sym->` 380 → 367，−13 全部在 `write_abi_header`），
 > `emit_plan_only.py` 三段零命中且 `--selftest` 红；生成 C/map/model 与
-> baseline `c66e6c67` 逐字节不变。待 REV 复核。
+> baseline `c66e6c67` 逐字节不变。**REV 复核通过（2026-12-03，
+> [报告](../../reviews/2026-12-03-q7-rev.md)）**：E3-1…E3-5 全部独立复现，
+> 4 项不阻断观察见报告 §7。**Q-7 随 hotfix v1.2.5 完成**（本卡不发布 v1.3）。
+>
+> **剩余边界（不阻断本条完成）**：① S1 盘点表未作为独立书面交付物入库，
+> REV 以 D-033 §1 实测表与代码行号替代核验（报告 §8）；② map 缺行没有独立的
+> “选择行 → 拼写行缺失”失败路径，不作硬错要求；③ 函数体发射、`LPS_PROTO` /
+> `LPS_DROP`、Drop 定义体、vtable/实例/Box 胶水、map/model JSON 仍按 D-033
+> §4.3 保留 `Symbols` 读取；④ `emit_plan_only` 探针的 `frontend::sym::`
+> 右边界与 `abi_param_row` 冻结表缺口（报告 O1/O2）留待下一窗口。
 
 ## 0 卡片字段（冻结）
 

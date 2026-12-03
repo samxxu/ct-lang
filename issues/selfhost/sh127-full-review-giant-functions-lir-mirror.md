@@ -6,7 +6,7 @@
 | 定性 | 架构债 / 回归面 |
 | 严重度 | **High（P1）** |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-01/FR-02；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.5**（架构批；在 SH-126 B3/B4 之前） |
 | 负责人 | DEV（拆分）；ARCH（谓词边界）；REV（对拍复核） |
 | 依据 | `parse_postfix` 约 1658 行、`parse_primary` 1509、`build_main` 1299；LIR 6 处“必须与 emitter 的 `sb_*` 一致” |
@@ -116,3 +116,21 @@
 - 逐字节证据覆盖编译模式 1,254 个 `.ct` 与 82 个模块入口；模块的
   `build --emit-c` 产物树与退出码都比对，但 CLI 选项组合不在逐字节证据内
   （见 5.4 的 build_main 延后理由）。
+
+## 6 REV 复核与关闭（2026-12-03，EDITOR/REQ 落账）
+
+- 复核报告：[2026-12-03-sh127-rev.md](../../docs/reviews/2026-12-03-sh127-rev.md)（REV 只读，
+  HEAD `1702d54e`，基线 `815b586f`）。
+- 结论：**`REV: 通过`**。A1–A8 逐条通过：`parse_postfix` 136 行（≤400）；`lw_one_stmt` 67 行、
+  17 个 `lw_stmt_*` 最长 291 行（≤500）；1,254 语料 + 82 模块入口 + 自举树 `0 differences`；
+  8 件镜像对拍中 2 件在基线红、HEAD 绿，变异回红；`check-all: OK (9 hard gates green)`、
+  `check-ast` 1,820 passed / 0 failed / 6 skipped、seed 两轮逐字节、goldens 25/25、
+  warnings 633/0、`g1`/`g6`/`g8` 绿。
+- 红证：`68928db2`（fn_size 棘轮）、`b3b610ac`（镜像对拍）、`324a26e9`（`lw_one_stmt` ≤500）；
+  实现 `c9164d9b` / `629bec09` / `f719d382`；父子关系与 `baseline` 由 REV 独立核验。
+- **剩余边界（如实登记，不阻断本条）**：① `parse_primary`（1,530 行）与 `Module::build_main`
+  （1,302 行）只评估、未拆；② `parse_postfix` 的 `?`/`?.`/`?[` 与 `++`/`--` 两段仍在分派体内，
+  issue“五个形态各成函数”的表述偏强（实际 4 个外部 `pf_*` 形态）；③ 镜像探针的
+  `frontend::sym::` 右边界永不命中、`abi_param_row` 未入 `FUNCS` 冻结表（报告 O1/O2）；
+  ④ CLI 选项组合没有独立逐字节 oracle，证据口径为语料 + 模块入口 + 自举树 + seed 两轮。
+- 状态变更：`open` → `verified`（依据上述独立复核；DEV 处置段保留为历史记录）。

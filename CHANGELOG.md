@@ -2,6 +2,55 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.2.5（2026-12-03，架构批）
+
+本批为 `v1.2.x` hotfix 架构批次，不含用户可见语言/ABI/诊断变更；生成 C 与 `v1.2.4`
+baseline 逐字节不变。`v1-PH-3`（v1.3）已取消，Q-7 随本批交付。
+
+### 架构
+
+- **Q-7 / D-033**：ABI 头、ADT 生命周期与 map prologue 的拼写文本迁入 `LModulePlan`
+  的 `LSpellRow` 行表；三条路径零 `Symbols` 读取，生成 C / map / model 与 baseline
+  `c66e6c67` 逐字节相同。S1–S4 = `356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`；
+  REV 复核通过（[报告](docs/reviews/2026-12-03-q7-rev.md)）。
+- **SH-127**：`parse_postfix` 1,653 → 136 行（≤400），`Lower::lw_one_stmt` 1,016 → 67 行，
+  17 个 `lw_stmt_*` 切片最长 291 行（≤500）；LIR/emitter 镜像谓词新增 8 件 AST/LIR
+  对拍夹具，2 件在基线红、HEAD 绿；1,254 语料 + 82 模块入口 + 自举树 0 differences。
+  REV 复核通过（[报告](docs/reviews/2026-12-03-sh127-rev.md)）。
+- **SH-128**：新增 W-MEM-007 直接成环容量窗口诊断（>256 行 / >64 出边不再静默，
+  `ct check` / `leaks = error` 升 error）；4,097 条 `own`/`borrow` 超限给可操作错误；
+  分层棘轮 `frontend→backend` 40 → 38 行、`parse→Memory` 28 → 26 单元，
+  `backend→frontend` 178 行不变。REV 复核通过
+  （[报告](docs/reviews/2026-12-03-sh128-rev.md)）。
+- **SH-126 B1–B4**：`Pkg` 去命名空间 trait + 6 组件；`Diag` / `ParseSupport` / `Driver` /
+  `TypeCheck` 四单元两段拆分；`Symbols` 四组窄入口（`sym_type_*` / `sym_fn_*` /
+  `sym_scope_*` / `sym_adt_*`）+ `SymbolOps` 私有化；`Lower` 拆五单元、
+  `EmitExpr` 抽 `OwnershipPlanner`、`g_sb` 在 `backend/emit/**` 清零；`parse_primary`
+  与 `build_main` 分派化。
+- **S10**：`Lower` 两条判别路径改穷尽 `match`；`OwnershipPlanner` 改为有状态对象，
+  15 个定长行数组 → 4 个 `Vec<行记录>`；`own_decide` 单一决策入口（RETURN）。
+- **S11**：新增 `tools/dogfood_metrics.py` 与 18 域基线，C 风格信号只降、L2 特征只升；
+  `backend/emit` 的 `array_field` 23 → 13、导出的 `global_state` 3 → 0、
+  `vec` 14 → 18、`match` 8 → 9（对首次基线）。B4e / O3 复核通过
+  （[报告](docs/reviews/2026-12-03-sh126-b4e-rev.md)）。
+
+### 已知边界
+
+- `own_decide` 目前只覆盖 RETURN；DECL / ASSIGN / JUMP 仍走既有 `sb_*` 入口，不做半搬。
+- `FldSnap` 仍是 128 行的 if-merge 快照（既有契约），不是未完成的行表。
+- `parse_primary` / `Module::build_main` 只评估、未拆；CLI 选项组合没有独立逐字节 oracle。
+- 容量表未动态化：>256 行仍只分析前 256 行，但会明确报告“未分析”，不再静默。
+- `backend→frontend` 178 行未减（shared 层下移与 `ParseContext` 留后续片）；
+  Q-7 的 S1 盘点表未作为独立书面交付物入库。
+- SH-126/127/128 已按 REV 报告转 `verified`；剩余边界分别登记在三条 issue 的收口节。
+
+### 说明
+
+- 版本落点：`selfhost/ct-ast/main.ct`、`install.sh` 默认 ref、README/README.en、
+  docs/README/docs/README.en、`docs/dist.md`/`docs/dist.en.md`、`AGENTS.md` 当前版本、
+  p39 ABI banner、p80/p81/p82 版本断言。
+- **tag 由所有者按收口流程执行**；本提交不创建、不推送 tag。
+
 ## v1.2.4（2026-12-02，质量门禁与文档批）
 
 ### 门禁与测试

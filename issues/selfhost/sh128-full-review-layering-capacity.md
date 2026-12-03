@@ -6,7 +6,7 @@
 | 定性 | 架构债 / 静默截断风险 |
 | 严重度 | Medium（P2；FR-13 为健壮性） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-12/13；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.5**（架构批） |
 | 负责人 | ARCH（分层）；DEV（容量表）；REV（边界复核） |
 | 依据 | frontend→backend 40 处（32 个 parse 单元依赖 `Memory`）；backend→frontend 178 处；70 个文件级 static 单例；`g_cycle_adj[256][64]` 超限静默截断 |
@@ -131,3 +131,20 @@ $ cc -std=c99 -Wall bool_allow.c -o bool_allow.bin && ./bool_allow.bin; echo $?
   `ParseContext` 是后续片；本片只把棘轮钉住并删两个死 import。
 - 未逐字节对比 CLI 选项组合（沿用 SH-127 的口径：语料 + 模块入口 + seed
   两轮）；`leaks = error` 的升级是本片的有意行为变化，需 REV 确认。
+
+## 6 REV 复核与关闭（2026-12-03，EDITOR/REQ 落账）
+
+- 复核报告：[2026-12-03-sh128-rev.md](../../docs/reviews/2026-12-03-sh128-rev.md)（REV 只读，
+  HEAD `1750f814`，基线 `1702d54e`）。
+- 结论：**`REV: 通过`**。A1–A9 逐条通过：`p128_capacity` 8/8；W-MEM-007 文本 / JSON /
+  `--diag-codes` 三路一致；4097 条 `own` 超限给可操作错误；1,715 语料生成 C `0/0/0`；
+  `p128_layering` OK、`parse→Memory 28→26`、`frontend→backend 40→38`；REV 用
+  `1702d54e` 归档复跑红证（1 ok / 7 FAIL / exit 1）后 HEAD 转绿。
+- 红证：`4feb1384`（容量不静默）、`1977112f`（分层棘轮）；实现 `fecfc016` / `0bc3f74e`；
+  baseline 为 HEAD 祖先，由 REV 独立核验。
+- **剩余边界（如实登记，不阻断本条）**：① 容量表未动态化——`>256` 行仍只分析前 256 行，
+  但明确报告“未分析”，不再冒充无环结论；② `backend→frontend` 178 行未减，shared 层下移
+  `Memory`/`MapTable` 与 `ParseContext` 留后续片；③ `StmtRangeText.h.ct` 的第三个死 import
+  按“不一次性大改”保留；④ `leaks = error` 的升级是本片有意行为变化，经 REV 复核确认；
+  ⑤ 未逐字节对比 CLI 选项组合（沿用 SH-127 口径：语料 + 模块入口 + seed 两轮）。
+- 状态变更：`open` → `verified`（依据上述独立复核；DEV 处置段保留为历史记录）。

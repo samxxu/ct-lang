@@ -355,10 +355,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 用已落地的语言特性压缩 `selfhost/ct-ast/**/*.ct`：自由函数方法化（329）、手写 realloc/并行数组容器化（82）、错误路径 `?`/`errdefer`、命名构建 `snprintf`→`String`（选域）、已 ADT 域用 `match`、函子签名。生成 C 只要求可读，不要求变短。 |
 | `why` | 语言特性已存在，但自举代码仍以 C 风格为主。**2026-11-30 刷新基线**（去注释实测，HEAD `de1a6613`，见 [dogfooding 分析](../design/2026-11-30-selfhost-dogfooding-analysis.md) §2）：源码 85,585 行；`String`/`Str`/`Map<`/`Box<`/`new`/`Drop`/`foreach`/`into`/`?.`/模板字面量/`ref`/`out`/切片 **0 使用**，`Vec<` 9、`errdefer` 1、`return err:` 3；对照 C 信号：`->` 38,981、`char*`/`void*` 5,647、`return NULL/-1` 2,659、`#define` 3,142、`else if` 619、`goto` 176。L2 特征密度 selfhost ≈1.6/千行 vs examples ≈35/千行。 |
 | `priority` | `P2` |
-| `status` | `planned`（S8b 等价微替换**已完成**（dogfooding §3.5–§3.8，D1–D6+R1–R8）；**范式级自食并入 SH-126 hotfix v1.2.4**，判据 S10/S11） |
+| `status` | `done`（S8b 等价微替换**已完成**（dogfooding §3.5–§3.8，D1–D6+R1–R8）；**范式级自食随 SH-126 hotfix v1.2.5 交付**，S10/S11 判据经 REV 复核（[B4e 报告](../reviews/2026-12-03-sh126-b4e-rev.md)）；边界见 SH-126 §20.8） |
 | `owner` | REQ（待指派） |
-| `last-touched` | 2026-12-02 |
-| `block` | 1.2 tag 前不动 `selfhost/**`（goldens/seed/dist）；范式级改造依赖 LANG-36（容器元素，1.2 内修）与 REQ-FMT-1（发射器模板出口前置）；节点池 `kind` 不改 ADT（维持原裁定）；排期随 SH-126 hotfix v1.2.4 |
+| `last-touched` | 2026-12-03 |
+| `block` | 无（v1.2.5 已交付；剩余范式项 `own_decide` DECL/ASSIGN/JUMP、`FldSnap` 128 行等见 SH-126 §20.8，下一窗口） |
 
 ## REQ-FMT-1 — 模板字面量：缺值出口与流出口（`.format()` / `.print_to`，LANG-37）
 
@@ -484,7 +484,7 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 把 emitter 生成 C 名与类型文本时对符号表的直接读取（`sym->funcs[i].cname`、参数/返回类型文本、trait 方法返回类型等）改为消费 `LModulePlan` 的"拼写表"；`write_abi_header`、`emit_drop_defs`、map prologue 不再查 `Symbols`。 |
 | `why` | S8 已把"选择"（哪些导出、哪些 Drop、哪些 map）迁入 plan，"拼写"仍是最后一条 emitter→Symbols 依赖；它挡住 emitter 的独立复用与多后端演进，也让 S8 的"emitter 只消费 LModule"无法真正成立。无用户可见收益，属架构债。 |
 | `priority` | P3 |
-| `status` | `accepted`（DEV 2026-12-03 实施 S1–S4：`356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`，seed 各随片重建；三条路径零 `Symbols` 读取、生成 C 逐字节不变；待 REV 独立复核。ADR [`D-033`](../decisions/D-033.md) 2026-11-29 无条件签收（`23eaab8d`）；v1.3 已取消，切片转 hotfix **v1.2.5**） |
+| `status` | `done`（DEV 2026-12-03 实施 S1–S4：`356071f6` / `c3b6f5ef` / `f540c803` / `663230cf`，seed 各随片重建；三条路径零 `Symbols` 读取、生成 C 逐字节不变；REV 2026-12-03 复核通过（[报告](../reviews/2026-12-03-q7-rev.md)），随 hotfix **v1.2.5** 交付。ADR [`D-033`](../decisions/D-033.md) 2026-11-29 无条件签收（`23eaab8d`）） |
 | `owner` | ARCH（ADR `D-033` 起草，不得缺位）；EDITOR（ADR 签收）；DEV（实施）；REV（复核）；REQ（排期 + 验收） |
 | `last-touched` | 2026-12-03 |
 | `block` | 需新 ADR（拟 `D-033`）定义拼写表字段与不变量；ADR 由 ARCH 起草、EDITOR 签收，签收后 REQ 排期；实施排在 S8B-REM-1 R8（同属 `backend/emit`）之后，避免同文件集冲突；v1.3 取消后固定为 hotfix **v1.2.5** |
