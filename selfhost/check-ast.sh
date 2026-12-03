@@ -8088,6 +8088,19 @@ else
 fi
 
 echo
+echo "== SH-126 S11 dogfooding ratchet =="
+# S11 pins the per-domain L2-feature / C-style counts: a batch may not move a
+# C idiom up or an L2 feature down. `tools/dogfood_metrics.py --write-baseline`
+# refreshes the pin when a batch changes a domain by design; its selftest
+# proves both directions turn the ratchet red.
+if python3 tools/dogfood_metrics.py --check >"$work/dogfood.out" 2>"$work/dogfood.err" \
+   && python3 tools/dogfood_metrics.py --selftest >"$work/dogfood.st" 2>&1; then
+    ok "SH-126 S11 dogfood metrics ($(cat "$work/dogfood.out"))"
+else
+    bad "SH-126 S11 dogfood metrics" "$(cat "$work/dogfood.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-126 B3 Symbols narrow entries =="
 # Symbols keeps one state object and narrows its cross-unit surface to four
 # `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).
