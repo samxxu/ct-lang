@@ -249,5 +249,6 @@ struct backend_emit_EmitHoist {
 };
 int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
+int ct_backend_emit_ensure_stmt_hoist_capacity(struct backend_emit_Emitter *, int);
 
 #endif

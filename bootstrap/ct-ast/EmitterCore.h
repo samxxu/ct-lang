@@ -299,6 +299,9 @@ struct backend_emit_EmitExpr_vtbl {
     int (*emit_argtemp_decls)(void *, int);
     int (*emit_argtemp_releases)(void *, int);
     int (*emit_format)(void *, int);
+    int (*emit_format_stmts)(void *, int, int);
+    int (*emit_argtemp_stmts)(void *, int, int);
+    int (*argtemp_index)(void *, int);
     int (*emit_type_name)(void *, const char *, const char *);
     int (*emit_type_name_dims)(void *, const char *, const char *, const char *);
     int (*emit_ref_arg)(void *, int);
@@ -396,6 +399,9 @@ struct backend_emit_Emitter {
     int * hoist_calls;
     int hoistcap;
     int nhoist;
+    int * stmt_hoists;
+    int stmt_hoist_cap;
+    int nstmt_hoists;
     char * reach;
     int reachcap;
     int * shell_emit_state;

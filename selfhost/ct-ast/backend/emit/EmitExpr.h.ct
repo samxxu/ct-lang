@@ -463,7 +463,9 @@ impl EmitExpr for Emitter {
         /* LANG-41: a call with an owning argument temporary is the same
            statement-expression shape; only the release replaces the
            write-back. */
-        if (n != g_oc_bypass_node && self->arena->nargtemp > 0) {
+        if (n != g_oc_bypass_node
+            && (self->arena->nodes[n].sflags & 32) == 0
+            && self->arena->nargtemp > 0) {
             int oi;
             for (oi = 0; oi < self->arena->nargtemp; oi++)
                 if (self->arena->argtemp[oi].call == n)
@@ -1158,6 +1160,134 @@ impl EmitExpr for Emitter {
         return 0;
     }
 
+    /* SH-131 O2: the side-table row for a call's owning argument temporary.
+       -1 means the call has none. */
+    int argtemp_index(int n)
+    {
+        int i;
+        for (i = 0; i < self->arena->nargtemp; i++)
+            if (self->arena->argtemp[i].call == n) return i;
+        return -1;
+    }
+
+    /* SH-131 O2: a call with owning argument temporaries as ordinary C99
+       statements -- one declaration per argument, the call into the result
+       temporary the enclosing expression reads, then the caller's releases. */
+    int emit_argtemp_stmts(int n, int ind)
+    {
+        int i, save_bypass, save_raw;
+        const char *ret, *rt;
+
+        ret = "";
+        for (i = 0; i < self->arena->nargtemp; i++)
+            if (self->arena->argtemp[i].call == n) {
+                ret = self->arena->argtemp[i].ret;
+                if (!ret) ret = "";
+                break;
+            }
+        for (i = 0; i < self->arena->nargtemp; i++) {
+            if (self->arena->argtemp[i].call != n) continue;
+            self->emit_indent(ind);
+            fprintf(self->out, "%s %s = ",
+                    self->arena->argtemp[i].type,
+                    self->arena->nodes[self->arena->argtemp[i].temp].text2);
+            if (self->emit_expr(self->arena->argtemp[i].actual) != 0) return -1;
+            fputs(";\n", self->out);
+        }
+        self->emit_indent(ind);
+        rt = ret;
+        {
+            const char *retsub = emit_gsub_type_text(self, ret);
+            if (retsub) rt = retsub;
+        }
+        if (ret[0] && strcmp(ret, "void") != 0)
+            fprintf(self->out, "%s %s = ", rt, self->arena->nodes[n].text3);
+        save_bypass = g_oc_bypass_node;
+        save_raw = self->raw_call;
+        g_oc_bypass_node = n;
+        self->raw_call = n;
+        if (self->emit_expr(n) != 0) {
+            g_oc_bypass_node = save_bypass;
+            self->raw_call = save_raw;
+            return -1;
+        }
+        g_oc_bypass_node = save_bypass;
+        self->raw_call = save_raw;
+        fputs(";\n", self->out);
+        for (i = self->arena->nargtemp - 1; i >= 0; i--) {
+            const char *pfx;
+            const char *name;
+            if (self->arena->argtemp[i].call != n) continue;
+            pfx = sb_life_prefix_text(self, self->arena->argtemp[i].type);
+            if (!pfx) continue;
+            name = self->arena->nodes[self->arena->argtemp[i].temp].text2;
+            self->emit_indent(ind);
+            if (sb_life_needs_handle_guard(pfx))
+                fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
+                        name, ct_export_name(pfx), name);
+            else
+                fprintf(self->out, "%s_release(&%s);\n",
+                        ct_export_name(pfx), name);
+        }
+        /* A void call has no value to read back. The marker is non-empty so a
+           later expression context prints a harmless no-op instead of
+           re-emitting the call. */
+        if (!(ret[0] && strcmp(ret, "void") != 0))
+            self->arena->nodes[n].text3 =
+                runtime::text::ct_intern("(void)0");
+        return 0;
+    }
+
+    /* SH-131 O2: a `.format()` sink as ordinary statements. `text3` names the
+       `String` temporary the enclosing expression reads. */
+    int emit_format_stmts(int n, int ind)
+    {
+        int it;
+        const char *tname;
+
+        tname = self->arena->nodes[n].text3;
+        if (!tname[0])
+            return self->fail_from(n, "a format statement has no temporary");
+        self->emit_indent(ind);
+        fprintf(self->out, "struct String %s = ", tname);
+        if (self->emit_expr(self->arena->nodes[n].b) != 0) return -1;
+        fputs(";\n", self->out);
+        for (it = self->arena->nodes[n].a; it >= 0;
+             it = self->arena->nodes[it].next) {
+            int tag = self->arena->nodes[it].aux;
+            int a = self->arena->nodes[it].a;
+            self->emit_indent(ind);
+            if (tag == 0) {
+                fprintf(self->out, "ct_str_append(&%s, ", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(", ", self->out);
+                if (self->emit_expr(self->arena->nodes[it].b) != 0) return -1;
+                fputs(");\n", self->out);
+            } else if (tag == 1 || tag == 2) {
+                fprintf(self->out, "ct_str_append(&%s, ", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(".ptr, ", self->out);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(".len);\n", self->out);
+            } else if (tag == 3) {
+                fprintf(self->out, "ct_str_append(&%s, (", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs("), ct_str_len((", self->out);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs(")));\n", self->out);
+            } else if (tag == 4 || tag == 5) {
+                fprintf(self->out, "ct_str_append_int(&%s, (long)(", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs("));\n", self->out);
+            } else {
+                fprintf(self->out, "ct_str_append_bool(&%s, (int)(", tname);
+                if (self->emit_expr(a) != 0) return -1;
+                fputs("));\n", self->out);
+            }
+        }
+        return 0;
+    }
+
     /* LANG-37: emit a `.format()` sink as one GNU statement expression. The
        block's `b` is the `ct_str_alloc` call for the first literal segment and
        `a` is the append list (the first list item, when it is a literal, has
@@ -1813,6 +1943,13 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
     (void)nk;
     int c;
     (void)c;
+
+    /* SH-131 O2: an owning argument temporary already ran as statements; the
+       expression reads its result temporary (or a void no-op). */
+    if ((self->arena->nodes[n].sflags & 32) != 0 && n != self->raw_call) {
+        fputs(self->arena->nodes[n].text3, self->out);
+        return 0;
+    }
 
     /* LANG-43/44: an explicit `release` / `drop` ends the handle here, so the
        scope exit must not repeat it (a container's second release aborts); a
@@ -3867,6 +4004,19 @@ pub int em_node_expression_statement(struct Emitter *self, int n, int ind, int n
     if (em_hoist_matches(self, self->arena->nodes[n].a, ind) != 0) return -1;
     if (self->hoist_rvalue(n) != 0) return -1;
     if (self->emit_hoists(ind) != 0) return -1;
+    /* SH-131 O2: a root `.format()` / owning-argument call already ran as
+       statements; printing its temporary again is noise (and an unused-value
+       warning for a struct). */
+    if (nk == N_EXPR && self->arena->nodes[n].a >= 0) {
+        int rn = self->arena->nodes[n].a;
+        if ((self->arena->nodes[rn].sflags & 32) != 0) return 0;
+        if (self->arena->nodes[rn].kind == N_BLOCK
+            && self->arena->nodes[rn].text4
+            && self->arena->nodes[rn].text3[0]
+            && strcmp(self->arena->nodes[rn].text4,
+                      "_ct_template_format") == 0)
+            return 0;
+    }
     /* a bare `expr into { … };` statement is the block alone: the
        receiver expression has already been evaluated exactly once */
     if (nk == N_EXPR

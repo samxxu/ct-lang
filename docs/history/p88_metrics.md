@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=124657 io_cap=2048
+     emitted_before=49169 emitted_after=124979 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -449,6 +449,11 @@
       用户 TU + ct_runtime.c/.h 输出并带每函数 `/* file.ct:NN */` 标记，
       故 before 由 48223 变为 49131、after 由 118917 变为 123312；
       切片清单仍为 76，Emitter.h.ct 1611 -> 1617 是 layout bind 的 6 行)
+     (SH-131 O2 后复测：`.format()` 与 owning 实参临时的三条语句路径
+      （声明/返回/实参）由 GNU 语句表达式展开为具名临时 + 普通语句，
+      EmitExpr.h.ct / EmitHoist.h.ct / EmitterCore.h.ct 增行；发射 C
+      124657 -> 124979（+322，仅编译器自身源码增长）；用户语料 1,254 文件、
+      25 goldens、emit 4/4、seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单

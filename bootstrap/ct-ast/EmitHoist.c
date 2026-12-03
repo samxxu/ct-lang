@@ -344,7 +344,10 @@ extern void ct_U16String_Drop_drop(void *self);
 
 int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:189 */
+int ct_backend_emit_ensure_stmt_hoist_capacity(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_stmt_hoist_add(struct backend_emit_Emitter *, int);
+static __attribute__((unused)) int ct_hoist_stmt_scan(struct backend_emit_Emitter *, int);
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:276 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int k;
@@ -368,7 +371,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:293 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int saved;
@@ -376,6 +379,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *sel
     (void)(_self);
     _self->nhoist = 0;
     _self->nopt = 0;
+    _self->nstmt_hoists = 0;
     root = ((_self->arena->nodes[n].kind == N_ASSIGN) ? _self->arena->nodes[n].b : _self->arena->nodes[n].a);
     saved = _self->arena->nodes[n].next;
     _self->arena->nodes[n].next = (-1);
@@ -383,11 +387,15 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *sel
         _self->arena->nodes[n].next = saved;
         return (-1);
     }
+    if (ct_hoist_stmt_scan(_self, root) != 0)     {
+        _self->arena->nodes[n].next = saved;
+        return (-1);
+    }
     _self->arena->nodes[n].next = saved;
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:223 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:315 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, int n, int top) {
     struct backend_emit_Emitter *_self = self;
     int root;
@@ -523,7 +531,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:361 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:453 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, int ind) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -542,7 +550,29 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
         _self->__backend_emit_emitexpr_vptr->emit_indent(_self, ind);
         fprintf(_self->out, "%s %s;\n", _self->arena->nodes[_self->opt_nodes[i]].text4, _self->arena->nodes[_self->opt_nodes[i]].text3);
     }
+    for (i = 0; i < _self->nstmt_hoists; i++)     {
+        int sn = _self->stmt_hoists[i];
+        if (_self->arena->nodes[sn].kind == N_BLOCK)         {
+            k = _self->__backend_emit_emitexpr_vptr->emit_format_stmts(_self, sn, ind);
+        }
+        else         {
+            k = _self->__backend_emit_emitexpr_vptr->emit_argtemp_stmts(_self, sn, ind);
+        }
+        if (k != 0)         {
+            return (-1);
+        }
+    }
     for (i = 0; i < _self->nhoist; i++)     {
+        int hn = _self->hoist_calls[i];
+        if (_self->arena->nodes[hn].kind == N_BLOCK)         {
+            if (_self->__backend_emit_emitexpr_vptr->emit_format_stmts(_self, hn, ind) != 0)             {
+                return (-1);
+            }
+            continue;
+        }
+        if ((_self->arena->nodes[hn].sflags & 32) != 0)         {
+            continue;
+        }
         hd = 0;
         f = ((_self->arena->nodes[_self->hoist_calls[i]].kind == N_CALL) ? ct_frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[_self->hoist_calls[i]].text2) : (-1));
         if (f >= 0)         {
@@ -602,10 +632,11 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
     _self->nhoist = 0;
     _self->ninto = 0;
     _self->nopt = 0;
+    _self->nstmt_hoists = 0;
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:446 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:559 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr(void *self, int n, int ind) {
     struct backend_emit_Emitter *_self = self;
     if (n < 0)     {
@@ -613,6 +644,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr(void *self,
     }
     _self->nhoist = 0;
     _self->nopt = 0;
+    _self->nstmt_hoists = 0;
     _self->opt_scan = 1;
     if (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, n, 1) != 0)     {
         _self->opt_scan = 0;
@@ -690,5 +722,113 @@ int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter * self, int
     memset((grown + self->intocap), 0, ((size_t)((cap - self->intocap)) * sizeof((*grown))));
     self->into_nodes = grown;
     self->intocap = cap;
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:188 */
+int ct_backend_emit_ensure_stmt_hoist_capacity(struct backend_emit_Emitter * self, int need) {
+    int cap;
+    int * grown;
+    if (need <= self->stmt_hoist_cap)     {
+        return 0;
+    }
+    cap = ((self->stmt_hoist_cap > 0) ? self->stmt_hoist_cap : MAX_HOISTS);
+    while (((cap < need) && (cap < CAP_LIMIT)))     {
+        cap *= 2;
+    }
+    if (cap > CAP_LIMIT)     {
+        cap = CAP_LIMIT;
+    }
+    if (need > cap)     {
+        return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+    }
+    grown = (int *)(realloc(self->stmt_hoists, ((size_t)(cap) * sizeof((*grown)))));
+    if ((!grown))     {
+        return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+    }
+    memset((grown + self->stmt_hoist_cap), 0, ((size_t)((cap - self->stmt_hoist_cap)) * sizeof((*grown))));
+    self->stmt_hoists = grown;
+    self->stmt_hoist_cap = cap;
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
+static __attribute__((unused)) int ct_stmt_hoist_add(struct backend_emit_Emitter * self, int n) {
+    if (ct_backend_emit_ensure_stmt_hoist_capacity(self, (self->nstmt_hoists + 1)) != 0)     {
+        return (-1);
+    }
+    self->stmt_hoists[self->nstmt_hoists] = n;
+    self->nstmt_hoists++;
+    return 0;
+}
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:219 */
+static __attribute__((unused)) int ct_hoist_stmt_scan(struct backend_emit_Emitter * self, int n) {
+    int k;
+    int i;
+    int ai;
+    if (n < 0)     {
+        return 0;
+    }
+    k = self->arena->nodes[n].kind;
+    if (((((k == N_CLOSURE) || (k == N_MATCH)) || (k == N_TRY)) || (k == N_OPT)))     {
+        return 0;
+    }
+    if (((k == N_BIN) && ((self->arena->nodes[n].aux == B_AND) || (self->arena->nodes[n].aux == B_OR))))     {
+        return ct_hoist_stmt_scan(self, self->arena->nodes[n].a);
+    }
+    if (k == N_TERN)     {
+        return ct_hoist_stmt_scan(self, self->arena->nodes[n].a);
+    }
+    if (((self->arena->nodes[n].a >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].a) != 0)))     {
+        return (-1);
+    }
+    if (((self->arena->nodes[n].b >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].b) != 0)))     {
+        return (-1);
+    }
+    if (((self->arena->nodes[n].c >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].c) != 0)))     {
+        return (-1);
+    }
+    if (((self->arena->nodes[n].d >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].d) != 0)))     {
+        return (-1);
+    }
+    if (((self->arena->nodes[n].next >= 0) && (ct_hoist_stmt_scan(self, self->arena->nodes[n].next) != 0)))     {
+        return (-1);
+    }
+    if ((((k == N_BLOCK) && self->arena->nodes[n].text4) && (strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0)))     {
+        if ((!self->arena->nodes[n].text3[0]))         {
+            self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_fmt%d", self->ntmp);
+            if ((!self->arena->nodes[n].text3))             {
+                return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+            }
+            self->ntmp++;
+            if (ct_stmt_hoist_add(self, n) != 0)             {
+                return (-1);
+            }
+        }
+        return 0;
+    }
+    if (((k == N_CALL) || (k == N_MCALL)))     {
+        if ((self->arena->nodes[n].sflags & 32) != 0)         {
+            return 0;
+        }
+        ai = self->__backend_emit_emitexpr_vptr->argtemp_index(self, n);
+        if (ai < 0)         {
+            return 0;
+        }
+        for (i = 0; i < self->arena->nargtemp; i++)         {
+            if (((self->arena->argtemp[i].call == n) && (ct_hoist_stmt_scan(self, self->arena->argtemp[i].actual) != 0)))             {
+                return (-1);
+            }
+        }
+        self->arena->nodes[n].sflags |= 32;
+        if ((!self->arena->nodes[n].text3[0]))         {
+            self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_tmp%d", self->ntmp);
+            if ((!self->arena->nodes[n].text3))             {
+                return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+            }
+            self->ntmp++;
+        }
+        if (ct_stmt_hoist_add(self, n) != 0)         {
+            return (-1);
+        }
+    }
     return 0;
 }

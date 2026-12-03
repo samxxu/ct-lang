@@ -198,6 +198,15 @@ pub trait EmitExpr {
        `ct_str_append*` call per later segment, the temporary as the value. */
     int  emit_format(int n);
 
+    /* SH-131 O2: the same two shapes as ordinary statements. `text3` is the
+       named temporary the surrounding expression reads. */
+    int  emit_format_stmts(int n, int ind);
+
+    int  emit_argtemp_stmts(int n, int ind);
+
+    /* SH-131 O2: the arena row for a call's owning argument temporary, or -1. */
+    int  argtemp_index(int n);
+
     int  emit_type_name(const char *type, const char *name);
 
     int  emit_type_name_dims(const char *type, const char *name, const char *dims);
@@ -232,6 +241,7 @@ pub trait EmitHoist {
     int  emit_hoists(int ind);
 
     int  hoist_expr(int n, int ind);
+
 }
 
 
@@ -334,6 +344,13 @@ pub struct Emitter {
     int *hoist_calls;
     int  hoistcap;
     int  nhoist;
+    /* SH-131 O2: per-statement `.format()` / owning-argument-temporary
+       actions, in post-order so a nested action is emitted before the one
+       that reads its temporary. They expand to ordinary declarations and
+       statements instead of a GNU statement expression. */
+    int *stmt_hoists;
+    int  stmt_hoist_cap;
+    int  nstmt_hoists;
     /* S1a-0 C1: the unit-reachability walks (`map_visible`,
        `emit_map_prologues`, `inst_visible_in_unit`) share one scratch row
        instead of a `char[MAX_UNITS]` stack row. */

@@ -185,6 +185,93 @@ pub int ensure_into_capacity(struct Emitter *self, int need)
     return 0;
 }
 
+pub int ensure_stmt_hoist_capacity(struct Emitter *self, int need)
+{
+    int cap;
+    int *grown;
+    if (need <= self->stmt_hoist_cap) return 0;
+    cap = self->stmt_hoist_cap > 0 ? self->stmt_hoist_cap : MAX_HOISTS;
+    while (cap < need && cap < CAP_LIMIT) cap *= 2;
+    if (cap > CAP_LIMIT) cap = CAP_LIMIT;
+    if (need > cap) return self->fail("out of memory");
+    grown = (int *)realloc(self->stmt_hoists, (size_t)cap * sizeof(*grown));
+    if (!grown) return self->fail("out of memory");
+    memset(grown + self->stmt_hoist_cap, 0,
+           (size_t)(cap - self->stmt_hoist_cap) * sizeof(*grown));
+    self->stmt_hoists = grown;
+    self->stmt_hoist_cap = cap;
+    return 0;
+}
+
+static int stmt_hoist_add(struct Emitter *self, int n)
+{
+    if (ensure_stmt_hoist_capacity(self, self->nstmt_hoists + 1) != 0)
+        return -1;
+    self->stmt_hoists[self->nstmt_hoists] = n;
+    self->nstmt_hoists++;
+    return 0;
+}
+
+/* SH-131 O2: collect the `.format()` values and owning argument temporaries
+   of one statement in post-order. Conditional subtrees are left alone: moving
+   an action out of `&&` / `||` / `?:` would evaluate it when the source does
+   not, so those keep the expression form. */
+static int hoist_stmt_scan(struct Emitter *self, int n)
+{
+    int k, i, ai;
+    if (n < 0) return 0;
+    k = self->arena->nodes[n].kind;
+    if (k == N_CLOSURE || k == N_MATCH || k == N_TRY || k == N_OPT) return 0;
+    if (k == N_BIN
+        && (self->arena->nodes[n].aux == B_AND
+            || self->arena->nodes[n].aux == B_OR))
+        return hoist_stmt_scan(self, self->arena->nodes[n].a);
+    if (k == N_TERN) return hoist_stmt_scan(self, self->arena->nodes[n].a);
+    if (self->arena->nodes[n].a >= 0
+        && hoist_stmt_scan(self, self->arena->nodes[n].a) != 0) return -1;
+    if (self->arena->nodes[n].b >= 0
+        && hoist_stmt_scan(self, self->arena->nodes[n].b) != 0) return -1;
+    if (self->arena->nodes[n].c >= 0
+        && hoist_stmt_scan(self, self->arena->nodes[n].c) != 0) return -1;
+    if (self->arena->nodes[n].d >= 0
+        && hoist_stmt_scan(self, self->arena->nodes[n].d) != 0) return -1;
+    if (self->arena->nodes[n].next >= 0
+        && hoist_stmt_scan(self, self->arena->nodes[n].next) != 0) return -1;
+    if (k == N_BLOCK
+        && self->arena->nodes[n].text4
+        && strcmp(self->arena->nodes[n].text4, "_ct_template_format") == 0) {
+        if (!self->arena->nodes[n].text3[0]) {
+            self->arena->nodes[n].text3 =
+                runtime::text::ct_internf("_ct_fmt%d", self->ntmp);
+            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            self->ntmp++;
+            if (stmt_hoist_add(self, n) != 0) return -1;
+        }
+        return 0;
+    }
+    if (k == N_CALL || k == N_MCALL) {
+        if ((self->arena->nodes[n].sflags & 32) != 0) return 0;
+        ai = self->argtemp_index(n);
+        if (ai < 0) return 0;
+        /* The parser replaced each owning actual with `_ct_argtmpN`, so the
+           original expression is only reachable through the side table. A
+           nested format / argument temporary must be emitted first. */
+        for (i = 0; i < self->arena->nargtemp; i++)
+            if (self->arena->argtemp[i].call == n
+                && hoist_stmt_scan(self, self->arena->argtemp[i].actual) != 0)
+                return -1;
+        self->arena->nodes[n].sflags |= 32;
+        if (!self->arena->nodes[n].text3[0]) {
+            self->arena->nodes[n].text3 =
+                runtime::text::ct_internf("_ct_tmp%d", self->ntmp);
+            if (!self->arena->nodes[n].text3) return self->fail("out of memory");
+            self->ntmp++;
+        }
+        if (stmt_hoist_add(self, n) != 0) return -1;
+    }
+    return 0;
+}
+
 impl EmitHoist for Emitter {
     int expr_unstable(int n)
     {
@@ -209,10 +296,15 @@ impl EmitHoist for Emitter {
         (void)self;
         self->nhoist = 0;
         self->nopt = 0;
+        self->nstmt_hoists = 0;
         root = (self->arena->nodes[n].kind == N_ASSIGN) ? self->arena->nodes[n].b : self->arena->nodes[n].a;
         saved = self->arena->nodes[n].next;
         self->arena->nodes[n].next = -1;
         if (self->hoist_scan(root, 1) != 0) {
+            self->arena->nodes[n].next = saved;
+            return -1;
+        }
+        if (hoist_stmt_scan(self, root) != 0) {
             self->arena->nodes[n].next = saved;
             return -1;
         }
@@ -379,7 +471,27 @@ impl EmitHoist for Emitter {
                     self->arena->nodes[self->opt_nodes[i]].text4,
                     self->arena->nodes[self->opt_nodes[i]].text3);
         }
+        /* SH-131 O2: format / owning-argument actions run first, in the
+           post-order the scan recorded, so an inner temporary is declared
+           before the action that reads it. */
+        for (i = 0; i < self->nstmt_hoists; i++) {
+            int sn = self->stmt_hoists[i];
+            if (self->arena->nodes[sn].kind == N_BLOCK)
+                k = self->emit_format_stmts(sn, ind);
+            else
+                k = self->emit_argtemp_stmts(sn, ind);
+            if (k != 0) return -1;
+        }
         for (i = 0; i < self->nhoist; i++) {
+            int hn = self->hoist_calls[i];
+            /* SH-131 O2: a `.format()` receiver is emitted as ordinary
+               statements, not as `String tmp = ({ ... });`. */
+            if (self->arena->nodes[hn].kind == N_BLOCK) {
+                if (self->emit_format_stmts(hn, ind) != 0) return -1;
+                continue;
+            }
+            /* an owning argument temporary already ran in the statement list */
+            if ((self->arena->nodes[hn].sflags & 32) != 0) continue;
             hd = 0;
             f = (self->arena->nodes[self->hoist_calls[i]].kind == N_CALL)
                     ? frontend::sym::sym_fn_find(self->sym, self->arena->nodes[self->hoist_calls[i]].text2)
@@ -440,6 +552,7 @@ impl EmitHoist for Emitter {
         self->nhoist = 0;
         self->ninto = 0;
         self->nopt = 0;
+        self->nstmt_hoists = 0;
         return 0;
     }
 
@@ -448,12 +561,18 @@ impl EmitHoist for Emitter {
         if (n < 0) return 0;
         self->nhoist = 0;
         self->nopt = 0;
+        self->nstmt_hoists = 0;
         self->opt_scan = 1;
         if (self->hoist_scan(n, 1) != 0) {
             self->opt_scan = 0;
             return -1;
         }
         self->opt_scan = 0;
+        /* O2 actions are only lifted from statement-owned expressions
+           (declaration / return / assignment / expression statement). A
+           condition may re-run every iteration, so moving a format or an
+           owning argument temporary out of it would change evaluation count;
+           those keep the expression form. */
         return self->emit_hoists(ind);
     }
 }
