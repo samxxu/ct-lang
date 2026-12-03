@@ -537,6 +537,35 @@ def seam_errors(root):
     return errs
 
 
+def own_s10_errors(root):
+    """SH-126 B4 OwnershipPlanner S10: the vocabularies are C data blocks."""
+    opath = os.path.join(root, OWNERSHIP)
+    if not os.path.isfile(opath):
+        return []
+    ot = read(opath)
+    errs = []
+    if "g_scalar_types[]" not in ot:
+        errs.append("s10: the scalar-type rows are missing"
+                    " (`g_scalar_types[]`)")
+    body = find_function(ot, "sb_scalar_text")
+    if body is not None:
+        if "g_scalar_types[i]" not in body:
+            errs.append("s10: `sb_scalar_text` must query the scalar rows")
+        if re.search(r"\bn\s*==\s*\d", body):
+            errs.append("s10: `sb_scalar_text` still spells the type"
+                        " comparisons out")
+    if "g_life_prefixes[]" not in ot:
+        errs.append("s10: the lifecycle-prefix rows are missing"
+                    " (`g_life_prefixes[]`)")
+    if find_function(ot, "sb_life_prefix_base") is None:
+        errs.append("s10: `sb_life_prefix_base` is missing")
+    body = find_function(ot, "sb_life_prefix_text")
+    if body is not None and '"Vec_"' in body:
+        errs.append("s10: `sb_life_prefix_text` still spells the prefix"
+                    " chain out")
+    return errs
+
+
 def own_errors(root):
     """SH-126 B4: the emitter's ownership planner is its own unit.
 
@@ -702,7 +731,8 @@ def s10_errors(root):
 
 def check(root):
     return (row_errors(root) + session_errors(root) + unit_errors(root)
-            + seam_errors(root) + s10_errors(root) + own_errors(root))
+            + seam_errors(root) + s10_errors(root) + own_errors(root)
+            + own_s10_errors(root))
 
 
 def fixture_text():
@@ -1012,13 +1042,33 @@ pub void ct_lir_free(void)
 def emit_fixture_files():
     stubs = []
     for fn in OWNERSHIP_PUB + OWNERSHIP_PRIVATE:
+        if fn == "sb_life_prefix_text":
+            stubs.append(
+                "pub const char *sb_life_prefix_text(struct Emitter *self,"
+                " const char *type)\n{\n    (void)self;\n"
+                "    if (sb_life_prefix_base(type)) return type;\n"
+                "    return 0;\n}\n")
+            continue
+        if fn == "sb_scalar_text":
+            continue
         kind = "pub" if fn in OWNERSHIP_PUB else "static"
         stubs.append("%s int %s(struct Emitter *self)\n{\n    (void)self;\n"
                      "    return 0;\n}\n" % (kind, fn))
     state = ("pub struct StrRetain {\n    int n;\n}\n\n"
              "pub struct StrRetain g_sb;\n\n")
+    tables = ("static const char *g_scalar_types[] = { \"int\", 0 };\n\n"
+              "static int sb_scalar_text(const char *t)\n{\n    int i;\n"
+              "    for (i = 0; g_scalar_types[i]; i++)\n"
+              "        if (strcmp(g_scalar_types[i], t) == 0) return 1;\n"
+              "    return 0;\n}\n\n"
+              "static const char *g_life_prefixes[] = { \"Vec_\", 0 };\n\n"
+              "static int sb_life_prefix_base(const char *b)\n{\n"
+              "    int i;\n"
+              "    for (i = 0; g_life_prefixes[i]; i++)\n"
+              "        if (strncmp(b, g_life_prefixes[i], 4) == 0) return 1;\n"
+              "    return 0;\n}\n\n")
     own = ("pub struct OwnershipPlanner {\n    int unused;\n}\n\n"
-           + state + "\n".join(stubs))
+           + state + tables + "\n".join(stubs))
     emit_expr = ("import backend::emit::OwnershipPlanner;\n\n"
                  "pub struct EmitExpr {\n    int unused;\n}\n\n"
                  "pub int em_node_if(struct Emitter *self)\n{\n"
@@ -1195,6 +1245,28 @@ def selftest():
                mutate_file("selfhost/ct-ast/backend/emit/EmitShell.h.ct",
                            "import backend::emit::OwnershipPlanner;\n", ""),
                True)
+
+    def expect_own_s10(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            write_tree(root, emit_fixture_files())
+            if make:
+                make(root)
+            errs = own_s10_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    expect_own_s10("a clean planner S10 is green", None, False)
+    expect_own_s10("a dropped scalar row block is red",
+                   mutate_file("selfhost/ct-ast/backend/emit/"
+                               "OwnershipPlanner.h.ct",
+                               "g_scalar_types[]", "x"), True)
+    expect_own_s10("a re-inlined lifecycle prefix is red",
+                   mutate_file("selfhost/ct-ast/backend/emit/"
+                               "OwnershipPlanner.h.ct",
+                               "if (sb_life_prefix_base(type))",
+                               "if (strncmp(type, \"Vec_\", 4) == 0)"), True)
 
     expect_seam("a clean recursion seam is green", None, False)
     expect_seam("a session without the expr hook is red",
