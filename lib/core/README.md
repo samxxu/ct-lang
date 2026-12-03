@@ -60,7 +60,7 @@ Box, CharStr.m.ct` 的顺序预解析并向内建单元自动包含彼此的头�
 | 类型 | 形态 | 长度 / 写字节 | 归属 |
 | --- | --- | --- | --- |
 | `char *` | C 字节串（宿主映射 `core::CharStr`） | `length()` / `len()` 按 NUL；`print(...)` 格式透传，遇 `\0` 止 | 零 import；36 个方法，零堆分配 |
-| `Str` | 借用视图（`char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
+| `Str` | 借用视图（`const char *ptr` + `int len`） | 字段 `len`；`print(...)` 把 `ptr` + `len` 当格式串，遇首个 `\0` 截断 | `Str.h.ct`，无 Drop |
 | `String` | owning 句柄（16 字节，引用计数） | `as_str()` / `concat()` 走 `Str` | `String.h.ct`，`release()` |
 | `U16Str` / `U16String` | UTF-16 借用 / owning 对 | 无 `ct_str_*` 基座（`uint16_t`） | `utf16/`，仅显式工厂 |
 
@@ -123,7 +123,7 @@ pub trait Handback { void handback(); }
 | `MapEntry` | `MapEntry<K, V>`，`foreach` 的 `item` 类型（`key` / `value` 字段） |
 | `Option` | `Option<T>`，`has` + `value` 标签结构（Phase 34） |
 | `Result` | `Result<T, E>`，`ok` + `value` + `err` 标签结构（Phase 34） |
-| `String` / `Str` | `String`，16 字节 owning 句柄（`char *ptr` + `int len`）；`Str` 是同布局的借用视图（Phase 80） |
+| `String` / `Str` | `String`，16 字节 owning 句柄（`char *ptr` + `int len`）；`Str` 是同布局的借用视图（`const char *ptr`；LANG-47） |
 | `U16String` / `U16Str` | UTF-16 owning / 借用对（`uint16_t *ptr` + `int len`），仅显式工厂（Phase 80）；规范名 `core::utf16::U16String` / `core::utf16::U16Str`（SH-120） |
 
 这些拼写是编译器的保留名，用户 struct 不得占用；编译器自身的模块表已改名为 `MapTable`
@@ -194,7 +194,9 @@ pub trait Handback { void handback(); }
   `unwrap` / `unwrap_err` 在错误一侧 `abort`，不返回零值。payload 按值拷贝，`release` 是 no-op；
   `?` / pattern matching / payload 自动释放属后续阶段（D34-8）。当实参是消费方单元的 struct 时，
   布局与方法在消费方发射，本目录的头文件只留前向声明。
-- **`String` / `Str`（Phase 80 / D-013）**：`String` 拥有 `char *ptr` 与字节数 `len`；8 字节
+- **`String` / `Str`（Phase 80 / D-013）**：`String` 拥有 `char *ptr` 与字节数 `len`；`Str` 的
+  `ptr` 是 `const char *`（LANG-47；借用视图只读，布局同为 16 字节），`String -> Str` 经
+  `ct_str_view(const char *, int)` 收窄。8 字节
   `struct ct_str_hdr { int refs; int aux; }` 位于 `ptr - 8`，`refs = -1` 为 immortal（字面量 / 空串，
   `release` 是 no-op）。`String` 不可变：`s[i]` 是只读单码点 `Str`，写是硬错；`.data` 是只读原始视图
   （`const char *`，不保证 NUL，只能下标），`cstr()` 是唯一 C 边界出口。显式协议 `copy` / `retain` /

@@ -24,6 +24,17 @@
  * platform and equivalent to `strcasecmp` in the C locale (Ct has no
  * `setlocale` API).
  *
+ * const contract (LANG-47 / CQ-11): a `Str` receiver is a read-only borrowed
+ * range, so every source parameter here is `const char *` and `.ptr` itself is
+ * `const char *` in `Str.h.ct`. The owner `String` keeps `char *ptr`; its
+ * `as_str()` / `get()` / `byte_slice()` views narrow through
+ * `ct_str_view(const char *, int)`. Functions that write take an explicit
+ * `char *` (or `void *` for an owning `String` sink) named `dst` / `out`, never
+ * a `Str`; there is no writable alias to a borrowed range. The append family
+ * below grows an owning `struct String` payload through its mirror, which is
+ * the owner side, not a `Str` view. Layout is unchanged: `Str` and `String`
+ * are 16 bytes on LP64.
+ *
  * Nothing allocates: an output buffer and its capacity are always passed in,
  * and a buffer that is too small is -1, never a silent truncation. A missing
  * needle or index is -1, a boolean is 0 or 1.

@@ -28,7 +28,10 @@ impl Compare for Num {
 }
 
 struct Word {
-    char *s;
+    /* Only compared, never written: a borrowed C string is `const char *`
+       (LANG-47 keeps every borrowed view read-only; `-Wwrite-strings` then
+       accepts the literal binding instead of warning). */
+    const char *s;
 } use Compare;
 
 impl Compare for Word {

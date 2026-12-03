@@ -33,6 +33,13 @@
 **strict 是护栏，不是沙箱。** shim 的内容、`--ldflags` 外链的 `.c` 仍可绕过文件边界
 （D65-8）。因此 N-5…N-7 是**作者义务**，不是编译器保证。
 
+**只读视图的 const 契约（LANG-47，v1.2.5）。** `Str` 是借用的只读 UTF-8 视图，生成 C 里
+`struct Str.ptr` 是 `const char *`；所有者 `String` 的 `ptr` 仍是 `char *`。shim 不得从
+`Str` 取回可写指针：只读入口一律 `const char *` + 长度（N-7），需要写字节时显式传
+`char *out` + 容量（O-1），由调用方提供所有者或独立副本。`Str` / `String` 的布局与调用约定
+不变（LP64 16 字节），但 `ct_str_view` 及只读生成的函数原型带 `const`，属源码/头文件级
+不兼容——旧头文件编译的 TU 需全量重编，旧 `.o` 不得直接复用。
+
 **内部层 manifest 例外（D-032）。** `selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg` 各写
 `c-boundary = allow`，按“包根覆盖子树”解析：一个 manifest 的作用域是其目录到单元所属根之间的
 整棵子树，`lib/core` 因此覆盖含 `utf16/` 的子树，子目录不另放 manifest；子目录自带 manifest 时

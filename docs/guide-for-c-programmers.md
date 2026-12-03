@@ -224,6 +224,16 @@ std 0.21.0 删除包内单元。本构建不解析外部 std；即使显式安�
   裸 `Str` 都是硬错；但 `Vec<Str>`、`Option<Str>` 能编译。能编译不等于安全——容器里存的是视图，
   owner 必须先于容器死亡。
 
+**C 侧 const 契约（LANG-47，v1.2.5）**：`Str` 是只读借用视图，生成 C 里
+`struct Str` 的 `ptr` 是 `const char *`；`String` 是所有者，`ptr` 仍是 `char *`。
+`String -> Str` 的每个视图（`as_str()` / `get()` / `byte_slice()` / 切片）都经
+`ct_str_view(const char *, int)` 显式收窄，因此拿到的 `Str` 不能再写回原 buffer：
+`str.ptr[i] = ...` 在 Ct 里本来就是硬错，C 侧也没有可写别名可绕。需要在 C 边界写字节时，
+走显式的所有者/输出参数：`String` 的 append、`cstr()` 得到的独立副本，或 shim 里明确标注
+`char *out` + 容量的入口；不要试图把 `Str` 转成 `char *`。布局和调用约定不变
+（LP64 16 字节），但函数原型里的 `const` 是**源码/头文件级不兼容**：旧头文件编译的
+TU 必须全量重编，旧 `.o` 不得直接复用。
+
 **字段释放分层（v0.88 实测）**：
 
 - `String` / `Box<T>` 字段：宿主 struct `use Drop` 且**没有显式 `impl Drop`** → 编译器生成字段胶水

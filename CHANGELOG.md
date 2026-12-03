@@ -4,8 +4,21 @@
 
 ## v1.2.5（2026-12-03，架构批）
 
-本批为 `v1.2.x` hotfix 架构批次，不含用户可见语言/ABI/诊断变更；生成 C 与 `v1.2.4`
-baseline 逐字节不变。`v1-PH-3`（v1.3）已取消，Q-7 随本批交付。
+本批为 `v1.2.x` hotfix 架构批次。除 **LANG-47 的 `Str.ptr` const 契约**外，不含用户可见
+语言/诊断变更；该契约是源码/头文件级不兼容、布局不变、需全量重编。`v1-PH-3`（v1.3）已取消，
+Q-7 随本批交付。
+
+### 语言 / ABI
+
+- **LANG-47 / CQ-11（源码级不兼容，需重编）**：`Str.ptr` 由 `char *` 改为 `const char *`，
+  `String.ptr` 保持 `char *`（所有者写入/`free`）；`String -> Str` 的每个视图经
+  `ct_str_view(const char *, int)` 显式收窄；只读 `Str` 参数/返回值在生成 C 中同为 `const`；
+  `Str` 字面量不再发射 `(char *)` cast。**结构布局与调用约定不变**（`sizeof(Str)` /
+  偏移在 LP64 仍为 16 字节），但函数原型带 `const`，旧头文件编译的 TU **必须全量重编**，
+  旧 `.o` / 预编译库 / dist 产物在重编前不得声称兼容。生成 C 的 `-Wcast-qual` 与
+  `-Wdiscarded-qualifiers` 在 15 语料降为 0；goldens（`--emit-c` 多文件与 `=single`）、
+  seed、codegen baseline 已重生成。审计与迁移表见
+  [LANG-47](issues/lang/lang-47-str-const-ptr-abi.md)。
 
 ### 架构
 

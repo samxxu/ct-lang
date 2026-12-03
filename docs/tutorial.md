@@ -1804,7 +1804,7 @@ int main(void)
 
 字符串用内建的 `String` / `Str`（`lib/core/String.h.ct` 与 `lib/core/Str.h.ct`；UTF-16 对在
 `lib/core/utf16/`，规范名 `core::utf16::U16String` / `core::utf16::U16Str`）。`Str` 的布局是
-`{ char *ptr; int len; }`，`len` 是契约
+`{ const char *ptr; int len; }`（LANG-47 起 `ptr` 为 `const char *`；布局不变），`len` 是契约
 （内嵌 `\0` 也保留，不靠结尾 NUL）：
 
 ```ct

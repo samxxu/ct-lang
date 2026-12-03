@@ -2936,7 +2936,7 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 - **跨单元 `Drop`（v0-PH-48，D48-2 / U-2 A）**：Drop 体只由**声明该 struct 的单元**发射一次，链接性独立于 `pub`（默认可见）；该单元的生成头文件发布真原型 `void <S>_Drop_drop(void *);`，消费单元只发 `extern` 声明并调用它。`impl Drop for S` 必须写在 struct 的同一单元：写在别的单元时类型头没有原型，构建在写任何 `.c` 之前硬错 L48-2（`Drop body for 'struct Res' is not visible through its header`），不再生成静默空桩。显式 `impl` 仍负责释放子指针。
 - **泛型 Drop**：`impl<T> Drop for Box<T>` 每实例单态化出一个 `Box_int_Drop_drop` / `Box_Str_Drop_drop`，不产生模板态 `Box_Drop_drop`；声明在首次使用之后仍生效（impl 在 emit 阶段解析）。容器元素协议（Phase 31）对普通 struct 同样生效：`Vec<Str>` / `Vec<Probe>` 的 `release()` 会调用元素的 `release()`。
 - **重复释放诊断**：`drop()` 体内同一 `self` 字段不得 `release()` 两次，报 `field 'X' is released more than once in drop()`。
-- **`Str`**：借用视图内建于 `lib/core/Str.h.ct`（SH-120 起）；会分配 owning `String` 的 `impl Str { String to_string() / String concat(Str) }` 在 `lib/core/String.h.ct`，避免 `Str -> String` 的反向边。布局 `{ char *ptr; int len; }`，`len` 是契约（保留内嵌 `\0`，不依赖结尾 NUL）。API：`str_slice(s, start, n)` / `str_compare(a, b)`（`Str.h.ct`）；方法 `to_string()`（独立副本）、`concat(Str)`（新 owning `String`，单次 malloc，空串 / `\0` / refs 语义与旧自由函数逐字节一致）、`retain()`（共享缓冲 `refs + 1`）、`release()` 释放并置 `ptr=0,len=0`。LANG-38 删除了旧自由函数 `str_dup` / `str_dup_len` / `str_concat`（无兼容别名）：`str_dup(s)` → `s.to_string()`、`str_dup_len(p, n)` → `ct_str_alloc(p, n)`、`str_concat(a, b)` → `a.concat(b)`。`impl Drop for Str` 释放 buffer；`free(0)` 是 no-op，故零值 `Str` 可安全 drop。
+- **`Str`**：借用视图内建于 `lib/core/Str.h.ct`（SH-120 起）；会分配 owning `String` 的 `impl Str { String to_string() / String concat(Str) }` 在 `lib/core/String.h.ct`，避免 `Str -> String` 的反向边。布局 `{ const char *ptr; int len; }`（LANG-47 起 `ptr` 为 `const char *`；字段偏移与 16 字节 LP64 布局不变），`len` 是契约（保留内嵌 `\0`，不依赖结尾 NUL）。API：`str_slice(s, start, n)` / `str_compare(a, b)`（`Str.h.ct`）；方法 `to_string()`（独立副本）、`concat(Str)`（新 owning `String`，单次 malloc，空串 / `\0` / refs 语义与旧自由函数逐字节一致）、`retain()`（共享缓冲 `refs + 1`）、`release()` 释放并置 `ptr=0,len=0`。LANG-38 删除了旧自由函数 `str_dup` / `str_dup_len` / `str_concat`（无兼容别名）：`str_dup(s)` → `s.to_string()`、`str_dup_len(p, n)` → `ct_str_alloc(p, n)`、`str_concat(a, b)` → `a.concat(b)`。`impl Drop for Str` 释放 buffer；`free(0)` 是 no-op，故零值 `Str` 可安全 drop。
 - **所有权形态**：`Str` 是值句柄，按值传递浅拷贝指针（不自动深拷贝，需显式 `retain()`）；`own Str *p = malloc(sizeof(struct Str)); ...; delete p;` 由 `Drop` 释放 buffer 再 free 结构体并置空指针。`Option<T>` / `Result<T,E>` 已加 `use Drop`，其 `none()` / `ok()` / `err()` 工厂零初始化未使用的 payload，使无条件胶水安全释放。
 - **与 std 包 `CharStr` 的关系**：`std::str::CharStr` 是挂在 `char *` 上的方法层 trait（由外部 `std` 包提供 `CharStr.m.ct`；
   std 0.20.0 起旧名 `String` 已删除，见 [D-025](decisions/D-025.md)），
@@ -3300,7 +3300,11 @@ parse("ab", n);  /* 调用点不写 out */
 > 在一个 MINOR 的兼容窗内仍可用（§4.51.1）。
 
 - **类型**：`String` 是 owning 句柄（`char *ptr` + `int len`，16 字节 LP64），`Str` 是同一布局的
-  borrowed 视图（无 Drop）；`U16String` / `U16Str` 是 UTF-16 对（`uint16_t *ptr` + `int len`）。
+  borrowed 视图（`const char *ptr` + `int len`，无 Drop）；`U16String` / `U16Str` 是 UTF-16 对（`uint16_t *ptr` + `int len`）。
+  LANG-47 起 `Str.ptr` 为 `const char *`，所有者 `String.ptr` 仍为 `char *`；
+  `String -> Str` 的视图经 `ct_str_view(const char *, int)` 显式收窄，只读 `Str` 参数/返回值
+  在生成 C 中同为 `const`。布局与调用约定不变，但函数原型变化属**源码/头文件级不兼容**：
+  旧头文件编译的 TU 必须全量重编，不得复用旧 `.o`。
   四个句柄（`String` / `Str` / `U16String` / `U16Str`）之前都有 8 字节头
   `struct ct_str_hdr { int refs; int aux; }`：`ptr - 8` 即头；
   `refs = -1` 为 immortal（字面量 / 空串），`release` 首行直接返回。refcount 是普通 `int`，

@@ -22,7 +22,7 @@ int ct_str_seq_len(const char *, int, int);
 int ct_str_cp_off(const char *, int, int);
 int ct_str_cp_count(const char *, int);
 int ct_str_decode(const char *, int, int);
-struct Str ct_str_view(char *, int);
+struct Str ct_str_view(const char *, int);
 struct Str ct_str_slice(struct Str, int, int);
 int ct_str_compare(struct Str, struct Str);
 int ct_Str_len(struct Str *);
@@ -271,7 +271,7 @@ int ct_str_decode(const char * p, int off, int len) {
     }
     return v;
 }
-struct Str ct_str_view(char * p, int len) {
+struct Str ct_str_view(const char * p, int len) {
     struct Str v;
     v.ptr = p;
     v.len = len;

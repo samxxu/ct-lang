@@ -19,7 +19,7 @@
 | `MapEntry<K,V>` | `foreach` 的 `item` | `key` / `value` 字段 |
 | `Option<T>` | 有值 / 无值 | `has` + `value` |
 | `Result<T,E>` | 成功 / 失败 | `ok` + `value` / `err` |
-| `Str` | 带长度字符串 | `char *data` + `int len` |
+| `Str` | 带长度只读视图 | `const char *ptr` + `int len`（LANG-47；布局 16 字节） |
 | `CharStr` | `char *` 宿主映射 | `length()` / `len()` / `print(...)` / `println(...)` 等 34 个方法，零 import；`print` / `println` 是变参格式透传（§4.78），NUL 终止，零堆分配 |
 
 这些是**编译器保留名**，不是 `std` 包的一部分；`std::vec` / `std::map` 已在 std 0.3.0 删除。

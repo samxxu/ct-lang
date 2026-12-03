@@ -6,6 +6,13 @@ namespace core;
  *   struct ct_str_hdr { int refs; int aux; };   (8 bytes, before the payload)
  *   struct String     { char *ptr; int len; };  (16 bytes on LP64)
  *
+ * LANG-47 / CQ-11: the owner keeps `char *ptr` because it writes the payload
+ * and frees it. Every view handed out through `as_str()` / `get()` /
+ * `byte_slice()` goes through `ct_str_view(const char *, int)`, which is the
+ * explicit read-only narrowing; no `String` API returns a `Str` with a
+ * writable `char *`. The `String` layout and the two handles' calling
+ * convention are unchanged, so this is a source/header-level change only.
+ *
  * `String.ptr` points at the payload; the shared header sits at `ptr - 8`. A
  * literal handle is a static `{refs = -1}` block emitted by the compiler, so
  * releasing it is a no-op and its bytes are never freed. `ct_str_hdr` is an
@@ -137,6 +144,8 @@ impl String {
         return ct_str_view(self->ptr + off, n);
     }
 
+    /* A read-only borrowed view over the payload (`self->ptr` is the mutable
+     * owner field; `ct_str_view` narrows it to `const char *`). */
     pub Str as_str() {
         return ct_str_view(self->ptr, self->len);
     }

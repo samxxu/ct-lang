@@ -1629,8 +1629,10 @@ static int lw_pw_expr(struct LowerSession *w, int eid, int ctx)
                         " (int)(sizeof(ct_str_lit_%ld.d) - 1) })",
                         e->num, e->num);
             } else if (e->op == 2) {
+                /* LANG-47: `Str.ptr` is `const char *`; the literal needs no
+                   const-dropping cast (CQ-11). */
                 fprintf(g_lir_out,
-                        "((struct Str){ (char *)%s, (int)(sizeof(%s) - 1) })",
+                        "((struct Str){ %s, (int)(sizeof(%s) - 1) })",
                         e->text ? e->text : "",
                         e->text ? e->text : "");
             } else {

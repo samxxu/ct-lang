@@ -2,7 +2,14 @@ namespace core;
 /*
  * Str.h.ct - the built-in borrowed UTF-8 view `Str`.
  *
- *   struct Str { char *ptr; int len; };   (16 bytes on LP64, no Drop)
+ *   struct Str { const char *ptr; int len; };   (16 bytes on LP64, no Drop)
+ *
+ * LANG-47 / CQ-11: `ptr` is `const char *` because a `Str` is a read-only
+ * borrowed view. The owner is `String` (still `char *`); every `String -> Str`
+ * view narrows explicitly at `ct_str_view`, and no API keeps a writable alias
+ * to a borrowed range. The layout is unchanged (LP64: 16 bytes, offset 0/8),
+ * so the C ABI is binary-compatible but source/header-incompatible: a TU built
+ * against the old `char *` prototypes must be recompiled.
  *
  * `Str` borrows a UTF-8 byte range. It never owns, so it has no refcount drop
  * and does not return the owning `String`: `to_string()` / `concat()` live in
@@ -20,7 +27,7 @@ namespace core;
 #include <stdlib.h>
 
 pub struct Str {
-    char *ptr;
+    const char *ptr;
     int len;
 }
 
@@ -79,7 +86,10 @@ pub int ct_str_decode(const char *p, int off, int len)
 }
 
 
-pub Str ct_str_view(char *p, int len)
+/* The one view constructor: a read-only narrowing of the source range. The
+   parameter is `const char *`, so a `char *` owner widens implicitly here and
+   a caller can never receive a writable alias to a borrowed `Str`. */
+pub Str ct_str_view(const char *p, int len)
 {
     Str v;
     v.ptr = p;

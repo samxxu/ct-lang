@@ -76,3 +76,138 @@ ok   layout is still 16 bytes (sizeof(Str)=16, sizeof(String)=16)
 
 `struct String.ptr` 与 16 字节布局在基线上已正确，红的是 `Str.ptr` 的可写类型、
 `ct_str_view` 的形参、字面量的 `(char *)` 写后门，以及由此产生的 `cast-qual`。
+
+### 6.2 `Str.ptr` 可写假设审计
+
+审计命令（实现后同一份结果）：
+
+```console
+$ grep -rn 'ptr\s*=' lib/core selfhost --include=*.ct --include=*.h
+$ grep -rn 'memcpy\|memmove\|memset' lib/core/Str.shim.h
+```
+
+分类：**A** = 只读借用；**O** = 所有者（`String`/容器键，保持 `char *`）；
+**W** = 显式可变视图/输出（不是 `Str`，签名写 `char *dst`/`char *out` + 长度）；
+**R** = 语言层拒绝。`Str` 的写点只剩 `ct_str_view` 构造时的一次赋值，且形参是
+`const char *`，构造后没有任何可写别名。
+
+| # | 位置 | 形式 | 分类 | 处置 |
+| --- | --- | --- | --- | --- |
+| 1 | `lib/core/Str.h.ct:29` | `pub struct Str` 数据字段 | A | 声明改为 `const char *ptr`；布局 16 字节不变 |
+| 2 | `lib/core/Str.h.ct:92-96` | `ct_str_view` 内 `v.ptr = p` | A | 形参改 `const char *`；唯一的构造期赋值，视图本身只读 |
+| 3 | `lib/core/Str.h.ct` `impl Str` 全部方法 | `self->ptr[i]` 读 | A | 无写；`cstr()` 读源、写独立 malloc 输出 |
+| 4 | `lib/core/Str.h.ct:134` | `Str.cstr()` 的 malloc 副本 | A / O | 源只读；输出是独立 `char *`，不写 `Str` |
+| 5 | `lib/core/String.h.ct:50,73-80,243-305` | `String.ptr` 的 malloc/写/free/refcount | O | 保持 `char *`（所有者要写和 free） |
+| 6 | `lib/core/String.h.ct:141-150,607` | `as_str` / `get` / `byte_slice` → `ct_str_view(self->ptr,...)` | O→A | 显式收窄到 `const char *`，不产生回写路径 |
+| 7 | `lib/core/String.h.ct:362-364,401-403,472-474` | `Map<String,V>` key 的分配与写入 | O | key 是 owning `String`，保持 `char *`；`Map<Str,V>` 存储位置本就拒绝 |
+| 8 | `lib/core/Str.shim.h` 全部 str 源参数 | `const char *s/needle/a/b` | A | 已是 `const`；只读 |
+| 9 | `lib/core/Str.shim.h:391-409` | `ct_str_copy_from` / `move_from` / `fill` 的 `char *dst` | W | 显式可变输出参数，不是 `Str`；注释写明写入字节数 |
+| 10 | `lib/core/Str.shim.h:659-681` | `ct_str_append*` 的 `void *dst` + `struct ct_str_append_view { char *ptr; }` | O | 镜像的是 owning `String`（realloc/写 payload），不是 `Str` |
+| 11 | `lib/core/CharStr.m.ct` 的 `copy_from` / `move_from` / `fill` | 宿主 `char *` 映射 | W | C `char *` 宿主显式写；不是 `Str` |
+| 12 | `lib/core/utf16/U16String.h.ct:193` | `to_utf8` 的 `ct_str_view(out.ptr,...)` | O→A | 所有者 `String out` 收窄；LANG-47 不改 UTF-16 类型 |
+| 13 | `selfhost/ct-ast/backend/emit/EmitExpr.h.ct` / `backend/lir/Lower.h.ct` | 生成 C 的 `((struct Str){ (char *)"...", ... })` | A | 删除 `(char *)` cast：字面量直接绑定 `const char *`，同时消除 `cast-qual` |
+| 14 | `frontend/parse/Stmt.h.ct` / `Expr.h.ct` | 用户 `.ptr` 读写 | R | 层外读写均硬错；`.data` 只允许下标且静态类型已是 `const char *` |
+| 15 | `examples/21_generic_bound/generic_bound.ct` | `Word.s` 是只读借用 C 字符串 | A（非 Str） | 由 `char *` 改 `const char *`；语义不变，消除 3 条 `discards-qualifiers` |
+| 16 | `test/ast/p80_layout/uaf.ct` / `trace.ct` | `own Str *p` 的结构体释放 | O | `own` 释放的是结构体本身，不通过 `Str.ptr` 写字节 |
+
+**结论**：`Str` 内可写后门为 **0**。唯一的 `Str` 写点是构造函数的 `v.ptr = p`，
+入参已经是 `const char *`；所有写字节路径都显式走 `String` 所有者、`cstr()` 独立副本，
+或 shim 的 `char *dst`/`char *out` + 容量参数（W 类）。`Str.ptr` 在 Ct 层外仍是硬错
+（#14），因此不存在“先取 `.ptr` 再写”的语法级后门。
+
+### 6.3 实现与绿证
+
+实现提交：本提交（`issue/lang47`，父提交为 6.1 红证提交；baseline
+`a319f6dc8b166e671f209c0f398a69c7907b5ed6`）。改动面：
+
+- `lib/core/Str.h.ct`：`Str.ptr` → `const char *`；`ct_str_view(const char *, int)`；
+  唯一写点仍只在视图构造期。
+- `lib/core/String.h.ct`：`String.ptr` 保持 `char *`；`as_str()` / `get()` /
+  `byte_slice()` 经 `ct_str_view` 显式收窄（只加注释，无行为变化）。
+- `lib/core/Str.shim.h`：写明 const 契约；写入口仍是显式 `char *dst` / `char *out`，
+  append 家族镜像的是 owning `String`，不是 `Str`。
+- `selfhost/ct-ast/backend/emit/EmitExpr.h.ct` 与 `backend/lir/Lower.h.ct`：`Str`
+  字面量删除 `(char *)` cast（两条发射路径同步）。
+- `examples/21_generic_bound/generic_bound.ct`：只读借用 C 字符串 `Word.s` 改
+  `const char *`（消除 3 条 `discards-qualifiers`；不是 `Str` 写后门）。
+- 文档：`docs/guide-for-c-programmers.md` §3、`docs/c-shim-contract.md` §1、
+  `docs/language-spec.md` §4.70、`docs/tutorial.md`、`docs/glossary.md`、
+  `docs/std-catalog.md`、`lib/core/README.md`、`CHANGELOG.md`（v1.2.5 记录
+  源码级不兼容、需重编、布局不变）。
+- 生成物：`bootstrap/ct-ast`（脚本重建，非手改）、`bootstrap/MANIFEST.sha256`、
+  `test/goldens/ast/sh130/{multi,single}`、`test/goldens/codegen/`、
+  `test/probes/p85_corpus_sha.tsv`、`test/codegen-baseline.tsv`（删除已归零的
+  4 条 G1-T2 cast-qual/discards 行）。
+- 测试期望：`test/ast/lang40_strview.sh`、`test/ast/lang32_r2.sh` 的生成 C 断言
+  跟随新拼写（无 `(char *)`）。
+
+绿证（全部在本工作树、`CC=clang`、`TMPDIR=/tmp/lang47-tmp`、版本仍 `v1.2.5`）：
+
+```console
+$ sh test/ast/lang47_str_const.sh .temp/bin/ct-seednew
+ok   struct Str.ptr is const char *
+ok   struct String.ptr stays char * (owner)
+ok   ct_str_view takes const char *
+ok   Str literals carry no (char *) cast
+ok   generated C is clean under -Wcast-qual/-Wwrite-strings
+ok   layout is still 16 bytes (sizeof(Str)=16, sizeof(String)=16)
+lang47_str_const: OK
+
+$ bash test/ast/p80_layout.sh .temp/bin/ct-seednew
+ok   abi (layout + refcount trace)
+...
+p80_layout: OK
+
+$ # 15 个 TEST-30 语料，T2 扩展档
+$ ... | grep -cE 'cast-qual|discards-qualifiers'
+greeter=0 market=0 receivers=0 generic_min=0 generic_bound=0
+generic_stack=0 wordcount=0 generic_trait=0 defer=0 atomic=0
+error_return=0 slice=0 match_adt=0 functor=0 trait_default=0
+TOTAL=0
+
+$ bash selfhost/check-codegen-quality.sh .temp/bin/ct-seednew
+PASS G1-T1 (0 warnings on 15 corpora)
+PASS G1-T2 (every count <= baseline)
+PASS G2 greeter/T: 56 <= baseline 56
+PASS G3 (two directories, byte-identical after path normalisation)
+PASS golden greeter / match_adt / functor
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+
+$ bash selfhost/check-goldens-ast.sh .temp/bin/ct-seednew
+check-emit-goldens: 4/4
+check-goldens-ast: 25/25
+
+$ bash selfhost/check-seed.sh
+ok   manifest: 95 .c + 97 .h, every digest matches
+ok   round 1: the seed rebuilds ct-ast byte-identically
+ok   round 2: the rebuild is a fixpoint (both rounds byte-identical)
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+
+$ bash selfhost/check-warnings.sh
+check-warnings: 710 ok, 0 failed
+
+$ bash selfhost/check-sanitizers.sh
+check-sanitizers: OK (709 checks, no sanitizer report)
+
+$ bash selfhost/check-all.sh
+  ok    LANG-47 Str.ptr const ABI (String.ptr mutable, 16-byte layout)
+  ...
+check-all: OK (9 hard gates green)
+
+$ bash tools/check.sh g1 / g6 / g8
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 77 card(s), 77 ledger row(s))
+g6: OK (400 issues; open=13 verified=368 rejected=13 deferred=3 superseded=3)
+g8: OK (PN-2 version coherence; 9 legacy offsets)
+```
+
+两套 `--emit-c` 独立编译运行（`examples/01_greeter`，`-Wcast-qual
+-Wwrite-strings`）：
+
+```console
+multi : Hello, I'm Tom, age 36 / Hello Jerry, I'm Tom   (rc=0, 0 warnings)
+single: Hello, I'm Tom, age 36 / Hello Jerry, I'm Tom   (rc=0, 0 warnings)
+```
+
+**发布说明**：`CHANGELOG.md` v1.2.5 已记录——布局/调用约定不变，函数原型带
+`const`，属源码/头文件级不兼容；旧 TU、预编译库、dist 产物必须重编，旧 `.o`
+不得直接复用。

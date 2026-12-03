@@ -2725,8 +2725,11 @@ pub int em_expr_str(struct Emitter *self, int n, int nk)
         return 0;
     }
     if (self->arena->nodes[n].aux == 2) {
+        /* LANG-47: `Str.ptr` is `const char *`, so the literal needs no
+           const-dropping cast; the old `(char *)` spelling was the writable
+           backdoor CQ-11 flagged under -Wcast-qual. */
         fprintf(self->out,
-                "((struct Str){ (char *)%s, (int)(sizeof(%s) - 1) })",
+                "((struct Str){ %s, (int)(sizeof(%s) - 1) })",
                 lit, lit);
         return 0;
     }
