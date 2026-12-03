@@ -164,8 +164,10 @@ def tbuilder_s10(texts):
     # and tb_build fills it from the three collaborators
     for getter, field in (("arena_get", "arena"), ("symbols_get", "sym"),
                           ("type_get", "ty")):
-        if not re.search(r"%s\s*\(\s*\)" % getter, code):
-            errs.append("tb_build must initialise the context from `%s()`" % getter)
+        if not re.search(r"->ctx\.%s\s*=\s*[^;]*\b%s\s*\(\s*\)"
+                         % (field, getter), code):
+            errs.append("tb_build must initialise `ctx.%s` from `%s()`"
+                        % (field, getter))
     if not re.search(r"->ctx\.", code):
         errs.append("TBuilder no longer reads its context through `->ctx.`")
     return errs

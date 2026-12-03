@@ -326,8 +326,19 @@ import tool::sh::Sh;
 
 namespace backend::tir;
 
+/* SH-126 B3: the collaborators one build needs, injected as one value object.
+   The builder used to reach them through zero-argument globals, which made a
+   second build in the same process observable; `tb_build` fills this from the
+   composition root once, and every helper reads `tb->ctx`. */
+pub struct BuildContext {
+    struct Arena *arena;
+    struct Symbols *sym;
+    struct TypeCheck *ty;
+};
+
 /* One build's transient state. The pools themselves live in TModule. */
 pub struct TBuilder {
+    struct BuildContext ctx;    /* SH-126 B3: injected collaborators */
     struct TModule *m;
     int unit;           /* current TUnit id */
     int file;           /* current span file id */
@@ -376,31 +387,16 @@ static int tb_reserve(void **slot, int *cap, int need, int row)
     return 0;
 }
 
-static struct Arena *tb_arena(void)
-{
-    return runtime::arena::arena_get();
-}
-
-static struct Symbols *tb_sym(void)
-{
-    return frontend::sym::symbols_get();
-}
-
-static struct TypeCheck *tb_ty(void)
-{
-    return frontend::type::type_get();
-}
-
-static int tb_line(int n)
+static int tb_line(struct TBuilder *tb, int n)
 {
     if (n < 0) return 0;
-    return tb_arena()->nodes[n].line;
+    return tb->ctx.arena->nodes[n].line;
 }
 
-static int tb_col(int n)
+static int tb_col(struct TBuilder *tb, int n)
 {
     if (n < 0) return 0;
-    return tb_arena()->nodes[n].num;
+    return tb->ctx.arena->nodes[n].num;
 }
 
 /* The latest declaration of a kind with this exact name, or 0. A linear
@@ -553,7 +549,7 @@ static int tb_intrinsic_class(const char *name)
 static int tb_type_of(struct TBuilder *tb, int n, int hint);
 
 /* The declared type of struct/union member `field` when `base` names one. */
-static const char *tb_member_type(const char *base, const char *field, int arrow)
+static const char *tb_member_type(struct TBuilder *tb, const char *base, const char *field, int arrow)
 {
     (void)arrow;
     struct Symbols *sym;
@@ -561,7 +557,7 @@ static const char *tb_member_type(const char *base, const char *field, int arrow
     int si, fi;
 
     if (!base || !field) return (const char *)0;
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     /* Ct spells member access on a pointer with `.` too (object-style), so
        both forms may present a pointer base. */
     base = tb_peel_star(base);
@@ -576,13 +572,13 @@ static const char *tb_member_type(const char *base, const char *field, int arrow
 }
 
 /* A function's declared return type, by the name the call site spells. */
-static const char *tb_call_ret(const char *name)
+static const char *tb_call_ret(struct TBuilder *tb, const char *name)
 {
     struct Symbols *sym;
     int fi;
 
     if (!name || !name[0]) return (const char *)0;
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     fi = sym->find_func(name);
     if (fi < 0) return (const char *)0;
     return sym->fn_at(fi)->ret;
@@ -590,25 +586,25 @@ static const char *tb_call_ret(const char *name)
 
 /* The trait table's canonical spelling: the parser records a namespace-mangled
    name in some receiver positions, while the TDecl row uses the table name. */
-static const char *tb_trait_canon(const char *name)
+static const char *tb_trait_canon(struct TBuilder *tb, const char *name)
 {
     int ti;
 
     if (!name || !name[0]) return name;
-    ti = tb_sym()->find_trait(name);
+    ti = tb->ctx.sym->find_trait(name);
     if (ti < 0) return name;
-    return tb_sym()->traits[ti].name;
+    return tb->ctx.sym->traits[ti].name;
 }
 
 /* A trait method's return type, or 0. */
-static const char *tb_trait_ret(const char *trait, const char *method, int *slot)
+static const char *tb_trait_ret(struct TBuilder *tb, const char *trait, const char *method, int *slot)
 {
     struct Symbols *sym;
     int ti, mi;
 
     if (slot) *slot = -1;
     if (!trait || !method) return (const char *)0;
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     ti = sym->find_trait(trait);
     if (ti < 0) return (const char *)0;
     for (mi = 0; mi < sym->traits[ti].nm; mi++) {
@@ -634,9 +630,9 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
     int k, t, aux;
 
     if (n < 0) return hint > 0 ? hint : 0;
-    ar = tb_arena();
-    sym = tb_sym();
-    ty = tb_ty();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
+    ty = tb->ctx.ty;
     k = ar->nodes[n].kind;
     aux = ar->nodes[n].aux;
 
@@ -731,14 +727,14 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
             if (t <= 0) break;
             if (tb->m->types[t - 1].free_param) return t;
             bt = tmod_cspell(tb->m, t);
-            sp = tb_member_type(bt, ar->nodes[n].text2, k == N_ARROW);
+            sp = tb_member_type(tb, bt, ar->nodes[n].text2, k == N_ARROW);
             if (sp && sp[0]) return tmod_type(tb->m, sp, tb->in_template);
             /* a field of a struct that is only forward-declared here: keep
                the member's spelling unknown rather than inventing one */
             break;
         }
         case N_CALL:
-            sp = tb_call_ret(ar->nodes[n].text2);
+            sp = tb_call_ret(tb, ar->nodes[n].text2);
             if (sp && sp[0]) return tmod_type(tb->m, sp, tb->in_template);
             if (aux == 2) return tb_type_of(tb, ar->nodes[n].b, hint);
             sp = ar->nodes[n].text;
@@ -748,7 +744,7 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
             const char *tr;
             int slot;
             sp = ar->nodes[n].text;
-            tr = tb_trait_ret(sp, ar->nodes[n].text2, &slot);
+            tr = tb_trait_ret(tb, sp, ar->nodes[n].text2, &slot);
             if (tr && tr[0]) return tmod_type(tb->m, tr, tb->in_template);
             if (aux >= 9 && aux <= 11) {
                 const char *base;
@@ -833,7 +829,7 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
     tb->m->stat_fallback_type++;
     if (getenv("CT_TIR_DEBUG"))
         fprintf(stderr, "tir-debug: no type for node kind %d line %d\n",
-                k, tb_line(n));
+                k, tb_line(tb, n));
     if (hint > 0) return hint;
     tb->m->stat_void_expr++;
     return tmod_type_void(tb->m);
@@ -948,7 +944,7 @@ static int tb_own_of(struct TBuilder *tb, int n)
     const char *name;
     int k, aux, t;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     k = ar->nodes[n].kind;
     aux = ar->nodes[n].aux;
     if (k == N_ASSIGN && ar->nodes[n].a >= 0) {
@@ -1013,8 +1009,8 @@ static int tb_target_call(struct TBuilder *tb, int eid, int n)
     int fi, decl, bi;
     int aux;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     aux = ar->nodes[n].aux;
     name = ar->nodes[n].text2;
@@ -1075,14 +1071,14 @@ static int tb_target_mcall(struct TBuilder *tb, int eid, int n)
     const char *key;
     int fid;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     aux = ar->nodes[n].aux;
     method = ar->nodes[n].text2;
     trait = ar->nodes[n].text;
     if (aux == 5 || aux == 6 || aux == 12) {
-        trait = tb_trait_canon(trait);
+        trait = tb_trait_canon(tb, trait);
         key = runtime::text::ct_internf("%s.%s", trait ? trait : "", method ? method : "");
         if (!key) return -1;
         tdecl = tb_ensure_trait(tb, trait);
@@ -1115,9 +1111,9 @@ static int tb_target_mcall(struct TBuilder *tb, int eid, int n)
                                               ar->nodes[n].suffix);
             if (!vslot) return -1;
         }
-        if (tb_trait_ret(trait, vslot, &slot) != (const char *)0 || slot >= 0) {
+        if (tb_trait_ret(tb, trait, vslot, &slot) != (const char *)0 || slot >= 0) {
             const char *canon;
-            canon = tb_trait_canon(trait);
+            canon = tb_trait_canon(tb, trait);
             tdecl = tb_ensure_trait(tb, trait);
             return tb_set_target(m, eid, RT_VIRTUAL, tdecl, slot,
                                  runtime::text::ct_internf("%s.%s", canon, vslot));
@@ -1126,7 +1122,7 @@ static int tb_target_mcall(struct TBuilder *tb, int eid, int n)
     /* a bounded-template call (aux 7/8) records the bound trait in `text` */
     if (ti < 0 && trait && trait[0]) {
         const char *canon;
-        canon = tb_trait_canon(trait);
+        canon = tb_trait_canon(tb, trait);
         key = runtime::text::ct_internf("%s.%s", canon, method ? method : "");
         if (!key) return -1;
         decl = tb_ensure_trait(tb, trait);
@@ -1144,8 +1140,8 @@ static int tb_target_var(struct TBuilder *tb, int eid, int n)
     struct TModule *m;
     int vi, decl;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     vi = tb_find_var(tb, ar->nodes[n].text2);
     if (vi > 0) return tb_set_target(m, eid, RT_VAR, vi, BI_NONE, "");
@@ -1167,7 +1163,7 @@ static int tb_target(struct TBuilder *tb, int eid, int n)
     int k, decl;
     const char *sp;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
     switch (k) {
@@ -1210,7 +1206,7 @@ static int tb_stmt(struct TBuilder *tb, int n);
 
 static int tb_expr_children(struct TBuilder *tb, int eid, int n)
 {
-    struct Arena *ar0 = tb_arena();
+    struct Arena *ar0 = tb->ctx.arena;
     /* `sizeof(type)` / `alignof(type)` carries the spelling, not an operand:
        the node's child slot is not a node index in that form. */
     if (ar0->nodes[n].kind == N_SIZEOF) {
@@ -1259,7 +1255,7 @@ static int tb_expr_children(struct TBuilder *tb, int eid, int n)
     struct Arena *ar;
     int k, c, t;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     k = ar->nodes[n].kind;
     switch (k) {
         case N_RAW:
@@ -1341,7 +1337,7 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
     int k, tk, eid, t;
 
     if (n < 0) return 0;
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
     if (getenv("CT_TIR_DEBUG") && k == 36)
@@ -1352,7 +1348,7 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
     tk = tb_expr_kind(k);
     if (k == N_VAR) {
         struct Symbols *sym;
-        sym = tb_sym();
+        sym = tb->ctx.sym;
         if (tb_find_var(tb, ar->nodes[n].text2) <= 0
             && sym->find_var(ar->nodes[n].text2) >= 0)
             tk = TK_NAME_GLOBAL;
@@ -1362,11 +1358,11 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
     if (k == N_CALL && ar->nodes[n].a >= 0) {
         const char *nm;
         nm = ar->nodes[n].text2;
-        if (nm && nm[0] && tb_sym()->find_func(nm) < 0
+        if (nm && nm[0] && tb->ctx.sym->find_func(nm) < 0
             && tb_intrinsic_class(nm) != BI_EXTERNAL)
             tk = TK_INTRINSIC;
     }
-    eid = tmod_new_expr(m, tk, tb->file, tb_line(n), tb_col(n));
+    eid = tmod_new_expr(m, tk, tb->file, tb_line(tb, n), tb_col(tb, n));
     if (eid < 0) {
         tb->failed = 1;
         return -1;
@@ -1507,7 +1503,7 @@ static int tb_expr(struct TBuilder *tb, int n, int hint)
                trampoline) reads the outer environment, but those bodies are
                generated C, so the LIR only ever prints a top-level literal. */
             struct Closure *cl;
-            struct Symbols *csym = tb_sym();
+            struct Symbols *csym = tb->ctx.sym;
             int ci = (int)ar->nodes[n].num;
             char buf[2048];
             int bn = 0, q;
@@ -1594,7 +1590,7 @@ static int tb_declare(struct TBuilder *tb, int n, int is_param, int is_self)
     const char *spelling;
     int tyid, ownk, vid;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     name = ar->nodes[n].text2;
     if (!name || !name[0]) return 0;
@@ -1641,7 +1637,7 @@ static int tb_attr_delete(struct TBuilder *tb, int n, int *outvid)
     const char *name;
 
     if (outvid) *outvid = 0;
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     if (ar->nodes[n].kind != N_DELETE) return 0;
     target = ar->nodes[n].a;
@@ -1666,9 +1662,9 @@ static int tb_stmt_decl(struct TBuilder *tb, int n)
     struct TModule *m;
     int sid, vid, init, t;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
-    sid = tmod_new_stmt(m, TS_DECL, tb->file, tb_line(n), tb_col(n), tb->scope);
+    sid = tmod_new_stmt(m, TS_DECL, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
     if (sid < 0) return -1;
     vid = tb_declare(tb, n, 0, 0);
     if (vid < 0) return -1;
@@ -1688,8 +1684,8 @@ static int tb_stmt_decls(struct TBuilder *tb, int n)
     struct Arena *ar;
     int sid, c, sub;
 
-    ar = tb_arena();
-    sid = tmod_new_stmt(tb->m, TS_DECLS, tb->file, tb_line(n), tb_col(n), tb->scope);
+    ar = tb->ctx.arena;
+    sid = tmod_new_stmt(tb->m, TS_DECLS, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
     if (sid < 0) return -1;
     for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
         sub = tb_stmt_decl(tb, c);
@@ -1705,13 +1701,13 @@ static int tb_stmt_defer(struct TBuilder *tb, int n)
     struct Arena *ar;
     int kind, body;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     kind = ar->nodes[n].aux == 1 ? CL_ERRDEFER : CL_DEFER;
     body = tb_stmt(tb, ar->nodes[n].a);
     if (body < 0) return -1;
     if (tmod_scope_add_cleanup(tb->m, tb->scope, kind, body,
                                kind == CL_ERRDEFER ? 1 : 0,
-                               tb->file, tb_line(n), tb_col(n)) < 0)
+                               tb->file, tb_line(tb, n), tb_col(tb, n)) < 0)
         return -1;
     return 0;
 }
@@ -1723,7 +1719,7 @@ static int tb_arm_bindings(struct TBuilder *tb, int arm)
     struct TModule *m;
     int c, decl, vid, t;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     for (c = ar->nodes[arm].a; c >= 0; c = ar->nodes[c].next) {
         decl = ar->nodes[c].a;
@@ -1743,8 +1739,8 @@ static int tb_stmt_match_arm(struct TBuilder *tb, int n)
     struct Arena *ar;
     int sid, saved;
 
-    ar = tb_arena();
-    sid = tmod_new_stmt(tb->m, TS_ARM, tb->file, tb_line(n), tb_col(n), tb->scope);
+    ar = tb->ctx.arena;
+    sid = tmod_new_stmt(tb->m, TS_ARM, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
     if (sid < 0) return -1;
     tb->m->stmts[sid - 1].aux = ar->nodes[n].aux;
     tb->m->stmts[sid - 1].num = ar->nodes[n].num;
@@ -1832,7 +1828,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
     int k, sid, c, t, saved, kind;
 
     if (n < 0) return 0;
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     k = ar->nodes[n].kind;
     switch (k) {
@@ -1848,7 +1844,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
         case N_BLOCK:
             return tb_block(tb, n, TS_BLOCK);
         case N_EXPR:
-            sid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             if (ar->nodes[n].a >= 0)
                 tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
@@ -1858,7 +1854,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
         case N_ASSIGN:
         case N_POST:
         case N_PRE:
-            sid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             /* D-013: a borrowed right-hand side leaves the destination owning
                nothing (the emitter reads sflags bit 2 the same way). */
@@ -1866,7 +1862,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
             tmod_stmt_add_kid(m, sid, tb_expr(tb, n, 0));
             return sid;
         case N_RET:
-            sid = tmod_new_stmt(m, TS_RET, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_RET, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
             m->stmts[sid - 1].err_edge = ar->nodes[n].text2[0] ? 1 : 0;
@@ -1881,7 +1877,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
                 tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, tb->ret_type));
             return sid;
         case N_IF:
-            sid = tmod_new_stmt(m, TS_IF, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_IF, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             if (ar->nodes[n].b >= 0) {
@@ -1894,7 +1890,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
             }
             return sid;
         case N_WHILE:
-            sid = tmod_new_stmt(m, TS_WHILE, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_WHILE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             if (ar->nodes[n].b >= 0) {
@@ -1903,14 +1899,14 @@ static int tb_stmt(struct TBuilder *tb, int n)
             }
             return sid;
         case N_DOWHILE:
-            sid = tmod_new_stmt(m, TS_DO, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_DO, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             if (ar->nodes[n].b >= 0)
                 tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             return sid;
         case N_FOR: {
-            sid = tmod_new_stmt(m, TS_FOR, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_FOR, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             saved = tb->scope;
             if (tb_push_scope(tb, SC_FOR) < 0) return -1;
@@ -1921,8 +1917,8 @@ static int tb_stmt(struct TBuilder *tb, int n)
                     tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].a));
                 else {
                     int isid;
-                    isid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(ar->nodes[n].a),
-                                         tb_col(ar->nodes[n].a), tb->scope);
+                    isid = tmod_new_stmt(m, TS_EXPR, tb->file, tb_line(tb, ar->nodes[n].a),
+                                         tb_col(tb, ar->nodes[n].a), tb->scope);
                     if (isid < 0) return -1;
                     tmod_stmt_add_kid(m, isid, tb_expr(tb, ar->nodes[n].a, 0));
                     tmod_stmt_add_kid(m, sid, isid);
@@ -1945,7 +1941,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
             return sid;
         }
         case N_LOOP:
-            sid = tmod_new_stmt(m, TS_LOOP, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_LOOP, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             if (ar->nodes[n].b >= 0)
@@ -1955,7 +1951,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
             return sid;
         case N_FOREACH: {
             int item_type;
-            sid = tmod_new_stmt(m, TS_FOREACH, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_FOREACH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
             m->stmts[sid - 1].text = runtime::text::ct_intern(ar->nodes[n].text);
@@ -1977,14 +1973,14 @@ static int tb_stmt(struct TBuilder *tb, int n)
             return sid;
         }
         case N_SWITCH:
-            sid = tmod_new_stmt(m, TS_SWITCH, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_SWITCH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             if (ar->nodes[n].b >= 0)
                 tmod_stmt_add_kid(m, sid, tb_stmt(tb, ar->nodes[n].b));
             return sid;
         case N_CASE:
-            sid = tmod_new_stmt(m, TS_CASE, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_CASE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
             if (ar->nodes[n].b >= 0)
@@ -2001,7 +1997,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
         case N_BREAK:
         case N_CONT:
             sid = tmod_new_stmt(m, k == N_BREAK ? TS_BREAK : TS_CONT,
-                                tb->file, tb_line(n), tb_col(n), tb->scope);
+                                tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].text2[0] ? 1 : 0;
             m->stmts[sid - 1].err_edge = ar->nodes[n].text2[0] ? 1 : 0;
@@ -2011,13 +2007,13 @@ static int tb_stmt(struct TBuilder *tb, int n)
             }
             return sid;
         case N_GOTO:
-            sid = tmod_new_stmt(m, TS_GOTO, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_GOTO, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = 1;
             m->stmts[sid - 1].text = runtime::text::ct_intern(ar->nodes[n].text2);
             return sid;
         case N_LABEL:
-            sid = tmod_new_stmt(m, TS_LABEL, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_LABEL, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].text = runtime::text::ct_intern(ar->nodes[n].text2);
             for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
@@ -2027,7 +2023,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
             return sid;
         case N_MATCH:
             /* a match statement has the same guts as the expression form */
-            sid = tmod_new_stmt(m, TS_MATCH, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_MATCH, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
             /* the emitted C tag, for `struct <full> __ct_matchN` */
@@ -2060,7 +2056,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
                            ? tb_expr(tb, ar->nodes[n].a,
                                      m->vars[dvid - 1].type) : 0;
                     cid = tmod_scope_add_cleanup(m, tb->scope, attr, init, 0,
-                                                 tb->file, tb_line(n), tb_col(n));
+                                                 tb->file, tb_line(tb, n), tb_col(tb, n));
                     if (cid < 0) return -1;
                     m->vars[dvid - 1].own_kind =
                         attr == CL_HANDBACK ? OA_HANDBACK_AT_EXIT
@@ -2080,7 +2076,7 @@ static int tb_stmt(struct TBuilder *tb, int n)
                 }
                 return 0;
             }
-            sid = tmod_new_stmt(m, TS_DELETE, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_DELETE, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             m->stmts[sid - 1].aux = ar->nodes[n].aux;
             if (ar->nodes[n].a >= 0) {
@@ -2091,24 +2087,24 @@ static int tb_stmt(struct TBuilder *tb, int n)
             return sid;
         }
         case N_SASSERT:
-            sid = tmod_new_stmt(m, TS_SASSERT, tb->file, tb_line(n), tb_col(n), tb->scope);
+            sid = tmod_new_stmt(m, TS_SASSERT, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, ar->nodes[n].a, 0));
             return sid;
         case N_EMPTY:
-            return tmod_new_stmt(m, TS_EMPTY, tb->file, tb_line(n), tb_col(n),
+            return tmod_new_stmt(m, TS_EMPTY, tb->file, tb_line(tb, n), tb_col(tb, n),
                                  tb->scope);
         case N_INTO:
         case N_MATSEQ:
             sid = tmod_new_stmt(m, k == N_INTO ? TS_INTO : TS_MATSEQ,
-                                tb->file, tb_line(n), tb_col(n), tb->scope);
+                                tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
             if (sid < 0) return -1;
             tmod_stmt_add_kid(m, sid, tb_expr(tb, n, 0));
             return sid;
         default:
             /* A statement-shaped node the walker does not know still keeps
                its position and children, so the coverage report can name it. */
-            sid = tmod_new_stmt(m, TS_OTHER, tb->file, tb_line(n), tb_col(n),
+            sid = tmod_new_stmt(m, TS_OTHER, tb->file, tb_line(tb, n), tb_col(tb, n),
                                 tb->scope);
             if (sid < 0) return -1;
             kind = k;
@@ -2125,8 +2121,8 @@ static int tb_block(struct TBuilder *tb, int n, int kind)
     struct Arena *ar;
     int sid, c, t, saved;
 
-    ar = tb_arena();
-    sid = tmod_new_stmt(tb->m, kind, tb->file, tb_line(n), tb_col(n), tb->scope);
+    ar = tb->ctx.arena;
+    sid = tmod_new_stmt(tb->m, kind, tb->file, tb_line(tb, n), tb_col(tb, n), tb->scope);
     if (sid < 0) return -1;
     saved = tb->scope;
     if (tb_push_scope(tb, SC_BLOCK) < 0) return -1;
@@ -2175,10 +2171,10 @@ static int tb_func_decl(struct TBuilder *tb, int n, const char *name, int recv_t
     int saved_scope, saved_func, saved_ret, saved_self, saved_tmpl;
     int tmpl, fi;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
-    decl = tmod_new_decl(m, TD_FUNC, name, tb->file, tb_line(n), tb_col(n), tb->unit);
+    decl = tmod_new_decl(m, TD_FUNC, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     fi = sym->find_func(ar->nodes[n].text2);
     tmpl = (fi >= 0 && sym->fn_at(fi)->ntparams > 0) ? 1 : 0;
@@ -2244,11 +2240,11 @@ static int tb_struct(struct TBuilder *tb, int n, int kind)
     const char *sp;
     int decl, tyid, c, si, u, tmpl;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     name = ar->nodes[n].text2;
-    decl = tmod_new_decl(m, kind, name, tb->file, tb_line(n), tb_col(n), tb->unit);
+    decl = tmod_new_decl(m, kind, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     si = sym->find_struct(name);
     tmpl = (si >= 0 && sym->struct_at(si)->is_template) ? 1 : 0;
@@ -2286,13 +2282,13 @@ static int tb_enum(struct TBuilder *tb, int n)
     const char *name;
     int decl, tyid, c, adt, kind;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     name = ar->nodes[n].text2;
     adt = (ar->nodes[n].aux & 2) ? 1 : 0;
     kind = adt ? TD_ADT : TD_ENUM;
-    decl = tmod_new_decl(m, kind, name, tb->file, tb_line(n), tb_col(n), tb->unit);
+    decl = tmod_new_decl(m, kind, name, tb->file, tb_line(tb, n), tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     if (adt) tyid = tmod_type(m, runtime::text::ct_internf("struct %s", name), 0);
     else tyid = tmod_type(m, runtime::text::ct_internf("enum %s", name), 0);
@@ -2329,10 +2325,10 @@ static int tb_typedef(struct TBuilder *tb, int n)
     struct TModule *m;
     int decl;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     decl = tmod_new_decl(m, TD_TYPEDEF, ar->nodes[n].text2, tb->file,
-                         tb_line(n), tb_col(n), tb->unit);
+                         tb_line(tb, n), tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     m->decls[decl - 1].type = tmod_type(m, ar->nodes[n].text, 0);
     return decl;
@@ -2344,10 +2340,10 @@ static int tb_global(struct TBuilder *tb, int n)
     struct TModule *m;
     int decl, tyid;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     m = tb->m;
     decl = tmod_new_decl(m, TD_GLOBAL, ar->nodes[n].text2, tb->file,
-                         tb_line(n), tb_col(n), tb->unit);
+                         tb_line(tb, n), tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     tyid = tmod_type(m, ar->nodes[n].text,
                      tb->in_template || tmod_spelling_free(ar->nodes[n].text));
@@ -2364,7 +2360,7 @@ static int tb_trait(struct TBuilder *tb, int ti)
     struct Trait *tr;
     int decl, mi;
 
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     m = tb->m;
     tr = &sym->traits[ti];
     decl = tmod_new_decl(m, TD_TRAIT, tr->name, tb->file, tr->line, 0, tb->unit);
@@ -2387,9 +2383,9 @@ static int tb_ensure_trait(struct TBuilder *tb, const char *name)
 {
     int ti, decl;
 
-    ti = tb_sym()->find_trait(name);
+    ti = tb->ctx.sym->find_trait(name);
     if (ti < 0) return 0;
-    decl = tb_find_decl(tb->m, TD_TRAIT, tb_sym()->traits[ti].name);
+    decl = tb_find_decl(tb->m, TD_TRAIT, tb->ctx.sym->traits[ti].name);
     if (decl > 0) return decl;
     return tb_trait(tb, ti);
 }
@@ -2406,7 +2402,7 @@ static const char *tb_overload_suffix(struct TBuilder *tb, int impl_node, int m)
     const char *out;
 
     (void)tb;
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     if (!ar || impl_node < 0 || m < 0 || m >= ar->nnode) return "";
     n = frontend::parse::ct_overload_count(impl_node, ar->nodes[m].text2);
     if (n <= 1) return "";
@@ -2437,8 +2433,8 @@ static int tb_impl(struct TBuilder *tb, int n)
     const char *key;
     int si, decl, tyid, c, td, saved_self, impl_tmpl;
 
-    ar = tb_arena();
-    sym = tb_sym();
+    ar = tb->ctx.arena;
+    sym = tb->ctx.sym;
     m = tb->m;
     si = ar->nodes[n].aux;
     trait = ar->nodes[n].text2;
@@ -2447,8 +2443,8 @@ static int tb_impl(struct TBuilder *tb, int n)
         recv = runtime::text::ct_internf("struct %s", sym->struct_at(si)->name);
     if (!recv) recv = "";
     decl = tmod_new_decl(m, TD_IMPL, runtime::text::ct_internf("impl %s for %s",
-                         trait ? trait : "", recv), tb->file, tb_line(n),
-                         tb_col(n), tb->unit);
+                         trait ? trait : "", recv), tb->file, tb_line(tb, n),
+                         tb_col(tb, n), tb->unit);
     if (decl < 0) return -1;
     tyid = tmod_type(m, recv, tb->in_template);
     m->decls[decl - 1].type = tyid;
@@ -2517,7 +2513,7 @@ static int tb_top_decl(struct TBuilder *tb, int n)
 {
     struct Arena *ar;
 
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     switch (ar->nodes[n].kind) {
         case N_FUNC:
             return tb_func_decl(tb, n, ar->nodes[n].text2, 0, 0);
@@ -2581,7 +2577,7 @@ static int tb_instances(struct TBuilder *tb)
     struct StructInst *sins;
     int i, j, nins, tmpl, n, args[16];
 
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     m = tb->m;
     for (i = 0; i < sym->nginsts; i++) {
         struct GenericInst *g;
@@ -2667,7 +2663,7 @@ static int tb_record_structs(struct TBuilder *tb)
     struct StructDef *sd;
     int i, j, srow;
 
-    sym = tb_sym();
+    sym = tb->ctx.sym;
     for (i = 0; i < sym->nstructs; i++) {
         sd = sym->struct_at(i);
         if (!sd->name || !sd->name[0]) continue;
@@ -2729,6 +2725,9 @@ static int tb_build(int prog, const char *path, const char *base, const char *ns
     m = tmod_get();
     tb = &g_tb;
     memset(tb, 0, sizeof(struct TBuilder));
+    tb->ctx.arena = runtime::arena::arena_get();
+    tb->ctx.sym = frontend::sym::symbols_get();
+    tb->ctx.ty = frontend::type::type_get();
     tb->m = m;
     tb->mod_unit = mod_unit;
     tb->file = tmod_file(m, path);
@@ -2748,7 +2747,7 @@ static int tb_build(int prog, const char *path, const char *base, const char *ns
         if (tmod_add_root(m, TR_IMPORT, du, dn) != 0) return 1;
     }
     tmod_mark(m, &mark);
-    ar = tb_arena();
+    ar = tb->ctx.arena;
     for (n = ar->nodes[prog].a; n >= 0; n = ar->nodes[n].next) {
         decl = tb_top_decl(tb, n);
         if (decl < 0) return 1;
