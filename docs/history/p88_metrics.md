@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=113672 io_cap=2048
+     emitted_before=48223 emitted_after=114613 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -922,3 +922,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   的行记录与向量实现；只改编译器自身源码）。用户语料 1,254 文件逐字节、
   25 goldens、自举两轮与 seed 两轮（89 .c + 91 .h）不变；
   `Emitter.h.ct` 仍 1611，切片清单仍为 76。
+
+- **SH-126 B4 Lower 会话化（g_lower -> LowerSession）后的 live 校准**：
+  `struct Lower` 更名 `struct LowerSession` 并移入新单元
+  `backend/lir/LowerSession.h.ct`；行表退到私有表指针后，LModule 持有
+  `void *lower`，build 与发射缝从同一模块取回会话。发射 C 113672 → 114613
+  （+941：新单元的会话/行表访问函数与 LModule 字段；只改编译器自身源码）。
+  用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
+  （90 .c + 92 .h）不变；`Emitter.h.ct` 仍 1611，切片清单仍为 76。
