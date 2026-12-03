@@ -259,6 +259,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_emit_sb_live_row {
     const char * name;
@@ -320,7 +322,7 @@ static void Vec_backend__emit__sb__field__row__elem_retain(struct backend_emit_s
 static void Vec_backend__emit__sb__field__row__elem_release(struct backend_emit_sb_field_row *e);
 static void Vec_backend__emit__sb__local__row__elem_retain(struct backend_emit_sb_local_row *e);
 static void Vec_backend__emit__sb__local__row__elem_release(struct backend_emit_sb_local_row *e);
-static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_from(struct backend_emit_sb_live_row * items, int n) {
+struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_from(struct backend_emit_sb_live_row * items, int n) {
     struct Vec_backend__emit__sb__live__row v;
     void * raw;
     struct backend_emit_sb_live_row * nd;
@@ -359,7 +361,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_ba
     return v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_len(void *self) {
+int ct_Vec_backend__emit__sb__live__row_len(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -367,7 +369,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_len(void 
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_get(void *self, int i) {
+struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct backend_emit_sb_live_row z;
     struct backend_emit_sb_live_row * d;
@@ -379,7 +381,7 @@ static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__e
     return d[i];
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_has(void *self, int i) {
+int ct_Vec_backend__emit__sb__live__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -387,7 +389,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_has(void 
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row * ct_Vec_backend__emit__sb__live__row_at(void *self, int i) {
+struct backend_emit_sb_live_row * ct_Vec_backend__emit__sb__live__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct backend_emit_sb_live_row * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
@@ -397,7 +399,7 @@ static __attribute__((unused)) struct backend_emit_sb_live_row * ct_Vec_backend_
     return (&d[i]);
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_set(void *self, int i, struct backend_emit_sb_live_row v) {
+void ct_Vec_backend__emit__sb__live__row_set(void *self, int i, struct backend_emit_sb_live_row v) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct backend_emit_sb_live_row * d;
     void * raw;
@@ -443,7 +445,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_set(void
     d[i] = v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_push(void *self, struct backend_emit_sb_live_row v) {
+int ct_Vec_backend__emit__sb__live__row_push(void *self, struct backend_emit_sb_live_row v) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct backend_emit_sb_live_row * d;
     if (_self->h == 0)     {
@@ -474,7 +476,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_push(void
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_pop(void *self) {
+struct backend_emit_sb_live_row ct_Vec_backend__emit__sb__live__row_pop(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct backend_emit_sb_live_row z;
     struct backend_emit_sb_live_row * d;
@@ -490,7 +492,7 @@ static __attribute__((unused)) struct backend_emit_sb_live_row ct_Vec_backend__e
     return z;
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_clear(void *self) {
+void ct_Vec_backend__emit__sb__live__row_clear(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     int i;
     struct backend_emit_sb_live_row * d;
@@ -504,7 +506,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__live__row_clear(vo
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_retain(void *self) {
+struct Vec_backend__emit__sb__live__row ct_Vec_backend__emit__sb__live__row_retain(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     struct Vec_backend__emit__sb__live__row r;
     r.h = _self->h;
@@ -514,7 +516,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__live__row ct_Vec_ba
     return r;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_release(void *self) {
+int ct_Vec_backend__emit__sb__live__row_release(void *self) {
     struct Vec_backend__emit__sb__live__row *_self = self;
     int left;
     int i;
@@ -537,7 +539,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__live__row_release(v
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_from(struct backend_emit_sb_block_row * items, int n) {
+struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_from(struct backend_emit_sb_block_row * items, int n) {
     struct Vec_backend__emit__sb__block__row v;
     void * raw;
     struct backend_emit_sb_block_row * nd;
@@ -576,7 +578,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_b
     return v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_len(void *self) {
+int ct_Vec_backend__emit__sb__block__row_len(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -584,7 +586,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_len(void
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_get(void *self, int i) {
+struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct backend_emit_sb_block_row z;
     struct backend_emit_sb_block_row * d;
@@ -596,7 +598,7 @@ static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__
     return d[i];
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_has(void *self, int i) {
+int ct_Vec_backend__emit__sb__block__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -604,7 +606,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_has(void
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row * ct_Vec_backend__emit__sb__block__row_at(void *self, int i) {
+struct backend_emit_sb_block_row * ct_Vec_backend__emit__sb__block__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct backend_emit_sb_block_row * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
@@ -614,7 +616,7 @@ static __attribute__((unused)) struct backend_emit_sb_block_row * ct_Vec_backend
     return (&d[i]);
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_set(void *self, int i, struct backend_emit_sb_block_row v) {
+void ct_Vec_backend__emit__sb__block__row_set(void *self, int i, struct backend_emit_sb_block_row v) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct backend_emit_sb_block_row * d;
     void * raw;
@@ -660,7 +662,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_set(voi
     d[i] = v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_push(void *self, struct backend_emit_sb_block_row v) {
+int ct_Vec_backend__emit__sb__block__row_push(void *self, struct backend_emit_sb_block_row v) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct backend_emit_sb_block_row * d;
     if (_self->h == 0)     {
@@ -691,7 +693,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_push(voi
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_pop(void *self) {
+struct backend_emit_sb_block_row ct_Vec_backend__emit__sb__block__row_pop(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct backend_emit_sb_block_row z;
     struct backend_emit_sb_block_row * d;
@@ -707,7 +709,7 @@ static __attribute__((unused)) struct backend_emit_sb_block_row ct_Vec_backend__
     return z;
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_clear(void *self) {
+void ct_Vec_backend__emit__sb__block__row_clear(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     int i;
     struct backend_emit_sb_block_row * d;
@@ -721,7 +723,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__block__row_clear(v
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_retain(void *self) {
+struct Vec_backend__emit__sb__block__row ct_Vec_backend__emit__sb__block__row_retain(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     struct Vec_backend__emit__sb__block__row r;
     r.h = _self->h;
@@ -731,7 +733,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__block__row ct_Vec_b
     return r;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_release(void *self) {
+int ct_Vec_backend__emit__sb__block__row_release(void *self) {
     struct Vec_backend__emit__sb__block__row *_self = self;
     int left;
     int i;
@@ -754,7 +756,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__block__row_release(
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_from(struct backend_emit_sb_field_row * items, int n) {
+struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_from(struct backend_emit_sb_field_row * items, int n) {
     struct Vec_backend__emit__sb__field__row v;
     void * raw;
     struct backend_emit_sb_field_row * nd;
@@ -793,7 +795,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_b
     return v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_len(void *self) {
+int ct_Vec_backend__emit__sb__field__row_len(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -801,7 +803,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_len(void
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_get(void *self, int i) {
+struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct backend_emit_sb_field_row z;
     struct backend_emit_sb_field_row * d;
@@ -813,7 +815,7 @@ static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__
     return d[i];
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_has(void *self, int i) {
+int ct_Vec_backend__emit__sb__field__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -821,7 +823,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_has(void
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row * ct_Vec_backend__emit__sb__field__row_at(void *self, int i) {
+struct backend_emit_sb_field_row * ct_Vec_backend__emit__sb__field__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct backend_emit_sb_field_row * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
@@ -831,7 +833,7 @@ static __attribute__((unused)) struct backend_emit_sb_field_row * ct_Vec_backend
     return (&d[i]);
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_set(void *self, int i, struct backend_emit_sb_field_row v) {
+void ct_Vec_backend__emit__sb__field__row_set(void *self, int i, struct backend_emit_sb_field_row v) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct backend_emit_sb_field_row * d;
     void * raw;
@@ -877,7 +879,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_set(voi
     d[i] = v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_push(void *self, struct backend_emit_sb_field_row v) {
+int ct_Vec_backend__emit__sb__field__row_push(void *self, struct backend_emit_sb_field_row v) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct backend_emit_sb_field_row * d;
     if (_self->h == 0)     {
@@ -908,7 +910,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_push(voi
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_pop(void *self) {
+struct backend_emit_sb_field_row ct_Vec_backend__emit__sb__field__row_pop(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct backend_emit_sb_field_row z;
     struct backend_emit_sb_field_row * d;
@@ -924,7 +926,7 @@ static __attribute__((unused)) struct backend_emit_sb_field_row ct_Vec_backend__
     return z;
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_clear(void *self) {
+void ct_Vec_backend__emit__sb__field__row_clear(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     int i;
     struct backend_emit_sb_field_row * d;
@@ -938,7 +940,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__field__row_clear(v
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_retain(void *self) {
+struct Vec_backend__emit__sb__field__row ct_Vec_backend__emit__sb__field__row_retain(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     struct Vec_backend__emit__sb__field__row r;
     r.h = _self->h;
@@ -948,7 +950,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__field__row ct_Vec_b
     return r;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_release(void *self) {
+int ct_Vec_backend__emit__sb__field__row_release(void *self) {
     struct Vec_backend__emit__sb__field__row *_self = self;
     int left;
     int i;
@@ -971,7 +973,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__field__row_release(
     return ((left < 0) ? 0 : left);
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_from(struct backend_emit_sb_local_row * items, int n) {
+struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_from(struct backend_emit_sb_local_row * items, int n) {
     struct Vec_backend__emit__sb__local__row v;
     void * raw;
     struct backend_emit_sb_local_row * nd;
@@ -1010,7 +1012,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_b
     return v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_len(void *self) {
+int ct_Vec_backend__emit__sb__local__row_len(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -1018,7 +1020,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_len(void
     return _self->h->len;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_get(void *self, int i) {
+struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_get(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct backend_emit_sb_local_row z;
     struct backend_emit_sb_local_row * d;
@@ -1030,7 +1032,7 @@ static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__
     return d[i];
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_has(void *self, int i) {
+int ct_Vec_backend__emit__sb__local__row_has(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     if (_self->h == 0)     {
         return 0;
@@ -1038,7 +1040,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_has(void
     return ((i >= 0) && (i < _self->h->len));
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row * ct_Vec_backend__emit__sb__local__row_at(void *self, int i) {
+struct backend_emit_sb_local_row * ct_Vec_backend__emit__sb__local__row_at(void *self, int i) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct backend_emit_sb_local_row * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
@@ -1048,7 +1050,7 @@ static __attribute__((unused)) struct backend_emit_sb_local_row * ct_Vec_backend
     return (&d[i]);
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_set(void *self, int i, struct backend_emit_sb_local_row v) {
+void ct_Vec_backend__emit__sb__local__row_set(void *self, int i, struct backend_emit_sb_local_row v) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct backend_emit_sb_local_row * d;
     void * raw;
@@ -1094,7 +1096,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_set(voi
     d[i] = v;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_push(void *self, struct backend_emit_sb_local_row v) {
+int ct_Vec_backend__emit__sb__local__row_push(void *self, struct backend_emit_sb_local_row v) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct backend_emit_sb_local_row * d;
     if (_self->h == 0)     {
@@ -1125,7 +1127,7 @@ static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_push(voi
     return 1;
 }
 
-static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_pop(void *self) {
+struct backend_emit_sb_local_row ct_Vec_backend__emit__sb__local__row_pop(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct backend_emit_sb_local_row z;
     struct backend_emit_sb_local_row * d;
@@ -1141,7 +1143,7 @@ static __attribute__((unused)) struct backend_emit_sb_local_row ct_Vec_backend__
     return z;
 }
 
-static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_clear(void *self) {
+void ct_Vec_backend__emit__sb__local__row_clear(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     int i;
     struct backend_emit_sb_local_row * d;
@@ -1155,7 +1157,7 @@ static __attribute__((unused)) void ct_Vec_backend__emit__sb__local__row_clear(v
     _self->h->len = 0;
 }
 
-static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_retain(void *self) {
+struct Vec_backend__emit__sb__local__row ct_Vec_backend__emit__sb__local__row_retain(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     struct Vec_backend__emit__sb__local__row r;
     r.h = _self->h;
@@ -1165,7 +1167,7 @@ static __attribute__((unused)) struct Vec_backend__emit__sb__local__row ct_Vec_b
     return r;
 }
 
-static __attribute__((unused)) int ct_Vec_backend__emit__sb__local__row_release(void *self) {
+int ct_Vec_backend__emit__sb__local__row_release(void *self) {
     struct Vec_backend__emit__sb__local__row *_self = self;
     int left;
     int i;

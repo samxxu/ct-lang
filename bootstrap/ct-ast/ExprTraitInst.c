@@ -308,6 +308,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_ExprTraitInst_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
 /* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:153 */

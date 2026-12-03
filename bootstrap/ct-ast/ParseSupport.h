@@ -261,6 +261,7 @@ struct frontend_parse_SupportOps_vtbl {
     int (*ns_decl_name)(void *, const char *, char *, int);
     const char * (*ns_decl_text)(void *, const char *);
     int (*decl_name_check)(void *, const char *);
+    int (*opaque_value_check)(void *, const char *, int, int);
     int (*claim_type_name)(void *, const char *, const char *, int);
     int (*claim_value_name)(void *, const char *, const char *, int);
     int (*resolve_type)(void *, const char *, char *, int);

@@ -223,6 +223,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 const char * ct_runtime_text_ct_intern(const char *);
 const char * ct_runtime_text_ct_intern_len(const char *, int);

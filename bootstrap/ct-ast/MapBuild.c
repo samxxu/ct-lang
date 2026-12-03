@@ -239,6 +239,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild *, int);
 static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, int);

@@ -272,6 +272,7 @@ struct frontend_module_ModuleOps_vtbl {
     int (*is_builtin_unit)(void *, int);
     int (*builtin_slot)(void *, int);
     int (*builtin_live_for)(void *, int);
+    int (*setup_builtin_live)(void *);
     int (*c_boundary_for)(void *, const char *);
     int (*leaks_for)(void *, const char *);
     int (*cycle_check)(void *);
@@ -284,6 +285,10 @@ struct frontend_module_ModuleOps_vtbl {
     int (*scan_forward_type_aliases)(void *, const char *, int);
     int (*check_ns_dir)(void *, int);
     int (*check_drop_visibility)(void *);
+    int (*assign_layout_owners)(void *);
+    int (*inst_layout_owner)(void *, int);
+    int (*struct_header_form)(void *, int);
+    int (*inst_header_form)(void *, int);
     int (*module_src_wants_Box)(void *, const char *);
     int (*module_inputs_want_Box)(void *, const char * *, int);
     int (*cache_key_of)(void *, int, char * *);

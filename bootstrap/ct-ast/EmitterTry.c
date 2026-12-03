@@ -228,6 +228,8 @@ struct tool_driver_Driver;
 const struct backend_emit_EmitterTryOps_vtbl ct_backend_emit_Emitter_backend_emit_EmitterTryOps_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:41 */
 static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {

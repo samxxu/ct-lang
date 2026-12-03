@@ -235,6 +235,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_module_c_manifest_boundary(const char *);
 int ct_frontend_module_ct_append_flags(char * *, int *, int, const char *);

@@ -228,6 +228,8 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_tool_pkg_pkgo_git_diag(struct tool_pkg_Pkg *, const char *, const char *, const char *);
 int ct_tool_pkg_pkgo_scrub(struct tool_pkg_Pkg *, const char *, char * *, int *);

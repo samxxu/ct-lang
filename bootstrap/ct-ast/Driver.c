@@ -249,6 +249,8 @@ struct tool_driver_DriverOps_iface {
 static const struct tool_driver_DriverOps_vtbl ct_tool_driver_Driver_tool_driver_DriverOps_vtable __attribute__((unused));
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_driver_Driver {
     FILE * out;
@@ -479,6 +481,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
             _self->lex->tokstart = 0;
             _self->p->unit_is_hdr = 1;
             _self->p->unit_is_map = 0;
+            _self->sym->cur_unit_is_hdr = 1;
             _self->mem->in_builtin_layer = 1;
             prog = ct_frontend_parse_ct_parse_program();
             _self->mem->in_builtin_layer = 0;
@@ -516,7 +519,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
     return head;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:410 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:411 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = self;
     const char * in;
@@ -1013,6 +1016,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
     _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
     ct_frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
+    _self->sym->cur_unit_is_hdr = 0;
     _self->sym->ns_src = "";
     _self->sym->nfunc = 0;
     _self->sym->nvar = 0;
@@ -1066,6 +1070,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc,
         size_t pl = strlen(in);
         _self->p->unit_is_map = (((pl > 5) && (strcmp(((in + pl) - 5), ".m.ct") == 0)) ? 1 : 0);
         _self->p->unit_is_hdr = (((pl > 5) && (strcmp(((in + pl) - 5), ".h.ct") == 0)) ? 1 : 0);
+        _self->sym->cur_unit_is_hdr = _self->p->unit_is_hdr;
         _self->p->c_strict = (((!_self->p->unit_is_map) && _self->m->__frontend_module_moduleops_vptr->c_boundary_for(_self->m, in)) ? 1 : 0);
         {
             const char * b = in;
@@ -1279,7 +1284,7 @@ static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
 static __attribute__((unused)) int ct_drv_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_backend_lir_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1252 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1255 */
 void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * mem, void * m, void * p, const char * version) {
     tool_driver_g_driver.arena = (struct runtime_arena_Arena *)(arena);
     tool_driver_g_driver.lex = (struct frontend_lex_Lexer *)(lex);
@@ -1289,7 +1294,7 @@ void ct_tool_driver_ct_driver_bind(void * arena, void * lex, void * sym, void * 
     tool_driver_g_driver.p = (struct frontend_parse_Parser *)(p);
     tool_driver_g_driver.version = version;
 }
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1264 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:1267 */
 int ct_tool_driver_ct_driver_run(int argc, char * * argv) {
     return tool_driver_g_driver.__tool_driver_driverops_vptr->run(&tool_driver_g_driver, argc, argv);
 }
