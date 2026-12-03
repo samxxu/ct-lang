@@ -31,8 +31,6 @@ import frontend::sym::SymbolsTypeText;
 import backend::emit::EmitterCore;
 import backend::emit::EmitterText;
 import backend::emit::EmitterQuery;
-import frontend::parse::Expr;
-import frontend::parse::ExprTypeText;
 
 namespace backend::emit;
 

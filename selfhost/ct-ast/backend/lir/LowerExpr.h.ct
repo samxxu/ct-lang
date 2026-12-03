@@ -23,8 +23,6 @@
 #include <string.h>
 
 import runtime::text::Intern;
-import frontend::sym::Symbols;
-import frontend::parse::ExprTypeText;
 import backend::tir::TModule;
 import backend::tir::TModuleTypes::ct_texpr as ct_texpr;
 import backend::tir::TModuleTypes::ct_tstmt as ct_tstmt;

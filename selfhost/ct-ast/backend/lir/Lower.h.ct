@@ -44,12 +44,8 @@
 #include <string.h>
 
 import runtime::text::Intern;
-import frontend::module::Unit;
-import frontend::parse::ExprTypeText;
-import frontend::sym::Symbols;
 import runtime::arena::Arena;
-import frontend::sym::Symbols::MethodSig as MethodSig;
-import frontend::sym::Symbols::Trait as Trait;
+import frontend::module::Unit;
 import backend::tir::TModule;
 import backend::tir::TModuleTypes::ct_tmark as ct_tmark;
 import backend::tir::TModuleTypes::ct_tdecl as ct_tdecl;
