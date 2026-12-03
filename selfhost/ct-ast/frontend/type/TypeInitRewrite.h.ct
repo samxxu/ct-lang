@@ -170,7 +170,7 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         vptr = 0;
         if (ok) {
             self->sym->errmsg = "";
-            vtype = self->sym->var_type_text(vname);
+            vtype = frontend::sym::sym_scope_var_type_text(self->sym, vname);
             if (!vtype) ok = 0;
         }
         if (ok && !tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
@@ -424,19 +424,19 @@ pub int tc_rewrite_init_names(struct TypeCheck *self, const char *in, char *out,
                 last = id;
                 continue;
             }
-            vi = self->sym->find_var(id);
+            vi = frontend::sym::sym_scope_find_var(self->sym, id);
             /* M4: a bare name two imports spell differently has no single C
                spelling, so emitting it verbatim only moves the failure to `cc`.
                Diagnose it here instead. */
-            if (vi >= 0 && self->sym->var_at(vi)->ambiguous) {
+            if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->ambiguous) {
                 msg = tool::sh::ct_scratch_fmt(
                     "global '%s' is declared by more than one import and"
                     " cannot be named in a static initializer", id);
                 return tc_fail(self, msg);
             }
-            if (vi >= 0 && strcmp(self->sym->var_at(vi)->cname, id) != 0) {
-                snprintf(out + w, (size_t)(cap - w), "%s", self->sym->var_at(vi)->cname);
-                w += (int)strlen(self->sym->var_at(vi)->cname);
+            if (vi >= 0 && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->cname, id) != 0) {
+                snprintf(out + w, (size_t)(cap - w), "%s", frontend::sym::sym_scope_var_at(self->sym, vi)->cname);
+                w += (int)strlen(frontend::sym::sym_scope_var_at(self->sym, vi)->cname);
                 last = id;
                 continue;
             }

@@ -326,11 +326,11 @@ static int check_borrow_param(struct Parser *self, int pnode, int line, int col)
     if (si < 0)
         return tool::diag::ct_sem_error(line, col,
                                "'borrow' requires a struct pointer parameter", self->mem->path);
-    vi = self->sym->find_var(self->arena->nodes[pnode].text2);
+    vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[pnode].text2);
     if (vi >= 0) {
-        self->sym->var_at(vi)->borrowed = 1;
-        self->sym->var_at(vi)->is_param = 1;
-        self->sym->var_at(vi)->own_line = line;
+        frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed = 1;
+        frontend::sym::sym_scope_var_at(self->sym, vi)->is_param = 1;
+        frontend::sym::sym_scope_var_at(self->sym, vi)->own_line = line;
     }
     return 0;
 }
@@ -534,24 +534,24 @@ static int parse_trait_body(struct Parser *self, int ti, int mi, const char *ret
             return -1;
         }
         {
-            int vi = self->sym->find_var(self->arena->nodes[p].text2);
+            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[p].text2);
             if (vi >= 0) {
-                self->sym->var_at(vi)->is_fnparam = 1;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam = 1;
                 /* The default body is the only place a trait signature's
                    parameter becomes a variable, so the ref/out flags come from
                    the N_PARAM annotation copied into the body's scope here. */
-                self->sym->var_at(vi)->ref_param = self->arena->nodes[p].aux == 2;
-                self->sym->var_at(vi)->out_param = self->arena->nodes[p].aux == 3;
-                self->sym->var_at(vi)->initialized = self->arena->nodes[p].aux == 3 ? 0 : 1;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->ref_param = self->arena->nodes[p].aux == 2;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->out_param = self->arena->nodes[p].aux == 3;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = self->arena->nodes[p].aux == 3 ? 0 : 1;
             }
         }
         if (self->arena->nodes[p].text3[0]) {
-            int vi = self->sym->find_var(self->arena->nodes[p].text2);
+            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[p].text2);
             if (vi >= 0) {
-                self->sym->var_at(vi)->is_array = 1;
-                self->sym->var_at(vi)->dims =
+                frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
                     runtime::text::ct_intern(self->arena->nodes[p].text3);
-                if (!self->sym->var_at(vi)->dims)
+                if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                     return self->sup->fail("out of memory");
             }
         }
@@ -805,7 +805,7 @@ impl ParseDeclOps for Parser {
             return self->sup->fail("expected '=' in a type alias declaration");
         if (self->sym->begin_type_alias(name, self->mem->path, line, is_pub,
                                         self->cur_unit) != 0)
-            return self->sup->fail(self->sym->last_error());
+            return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->sup->lex_next();                       /* consume `=` */
         self->sym->alias_decl++;
         self->ex->saw_atomic = 0;
@@ -838,7 +838,7 @@ impl ParseDeclOps for Parser {
             return -1;
         }
         if (self->sym->finish_type_alias(target) != 0)
-            return self->sup->fail(self->sym->last_error());
+            return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         return NO_NODE;
     }
 
@@ -1027,7 +1027,7 @@ impl ParseDeclOps for Parser {
                 goto done;                       /* a unit with no such type: no alias */
             }
             if (frontend::sym::sym_type_add_alias(self->sym, alias, cn) != 0) {
-                rc = self->sup->fail(self->sym->last_error());
+                rc = self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
                 goto done;
             }
         }
@@ -1882,7 +1882,7 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
     }
     if (self->sup->expect(">") != 0) return -1;
     ti = self->sym->trait_inst(tname, nargs, arg, ctype, self->cur_unit);
-    if (ti < 0) return self->sup->fail(self->sym->last_error());
+    if (ti < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
     if (snprintf(tname, (size_t)cap, "%s", self->sym->traits[ti].name) >= cap)
         return self->sup->fail("type name is too long");
     return ti;
@@ -2432,8 +2432,8 @@ impl ParseOps for Parser {
                 && self->sup->claim_value_name(name, cname, is_static) != 0)
                 return -1;
             /* a file-scope name is visible to every function body */
-            if (self->sym->declare_global(name, ret, cname, gns, 0) < 0)
-                return self->sup->fail(self->sym->last_error());
+            if (frontend::sym::sym_scope_declare_global(self->sym, name, ret, cname, gns, 0) < 0)
+                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
             if (self->ex->fnptr_state && self->ex->fnptr_dims[0]) {
                     self->arena->nodes[g].text3 = runtime::text::ct_intern(self->ex->fnptr_dims);
                     if (!self->arena->nodes[g].text3) return self->sup->fail("out of memory");
@@ -2443,16 +2443,16 @@ impl ParseOps for Parser {
                 int dim_col = self->lex->tokstart - self->lex->lstart + 1;
                 if (self->ex->parse_array_dims(g) != 0) return -1;
                 if (self->arena->nodes[g].text3[0]) {
-                    int vi = self->sym->find_var(name);
+                    int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                     if (vi >= 0) {
                         /* V29-4e: a file-scope array is an array too. The
                            subscript checker counts dimensions from `is_array`,
                            so leaving it clear made `Vec<int> g[2]; g[0]` look
                            like indexing a container value. */
-                        self->sym->var_at(vi)->is_array = 1;
-                        self->sym->var_at(vi)->dims =
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
                             runtime::text::ct_intern(self->arena->nodes[g].text3);
-                        if (!self->sym->var_at(vi)->dims)
+                        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                             return self->sup->fail("out of memory");
                     }
                 }
@@ -3025,31 +3025,31 @@ impl ParseOps for Parser {
             if (self->sup->decl_name_check(name) != 0) return -1;
             if (self->sup->declare_var(name, typebuf) != 0) return -1;
             {
-                int vi = self->sym->find_var(name);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (vi >= 0) {
-                    self->sym->var_at(vi)->is_fnparam = 1;
-                    self->sym->var_at(vi)->ref_param = seen_ref;
-                    self->sym->var_at(vi)->out_param = seen_out;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam = 1;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->ref_param = seen_ref;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->out_param = seen_out;
                     /* `out` starts without a value; a normal or `ref`
                        parameter is bound by the caller. */
-                    self->sym->var_at(vi)->initialized = seen_out ? 0 : 1;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = seen_out ? 0 : 1;
                     if (is_slice) {
-                        self->sym->var_at(vi)->is_slice = 1;
-                        self->sym->var_at(vi)->slice_elem =
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->is_slice = 1;
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->slice_elem =
                             runtime::text::ct_intern(slice_elem);
-                        if (!self->sym->var_at(vi)->slice_elem)
+                        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->slice_elem)
                             return self->sup->fail("out of memory");
-                        self->sym->var_at(vi)->slice_const = slice_const;
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->slice_const = slice_const;
                     }
                 }
             }
             if (self->arena->nodes[p].text3[0]) {
-                int vi = self->sym->find_var(name);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, name);
                 if (vi >= 0) {
-                    self->sym->var_at(vi)->is_array = 1;
-                    self->sym->var_at(vi)->dims =
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                    frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
                         runtime::text::ct_intern(self->arena->nodes[p].text3);
-                    if (!self->sym->var_at(vi)->dims)
+                    if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                         return self->sup->fail("out of memory");
                 }
             }
@@ -3162,7 +3162,7 @@ impl ParseOps for Parser {
         }
         nm = self->arena->nodes[m].text2;
         if (!nm[0]) return 0;                       /* a nameless padding bit-field */
-        if (self->sym->reserved_name(nm))
+        if (frontend::sym::sym_scope_reserved_name(self->sym, nm))
             return self->sup->fail("identifier '__ct_' is reserved for the compiler");
         if (self->cur_record && self->cur_record[0]) {
             si = self->sym->find_struct(self->cur_record);
@@ -4127,12 +4127,12 @@ impl ParseOps for Parser {
             self->arena->nodes[m].text2 = runtime::text::ct_intern(mname);
             if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
             self->arena->nodes[m].line = self->arena->nodes[tn].line;
-            if (self->sym->declare_const(mname, cname, nsbuf, 0) < 0)
-                return self->sup->fail(self->sym->last_error());
+            if (frontend::sym::sym_scope_declare_const(self->sym, mname, cname, nsbuf, 0) < 0)
+                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
             /* PH-57: also key the member by its source enum tag so the value
                form `Type::Member` resolves through find_qualified_global. */
-            if (name[0] && self->sym->declare_const(mname, cname, name, 0) < 0)
-                return self->sup->fail(self->sym->last_error());
+            if (name[0] && frontend::sym::sym_scope_declare_const(self->sym, mname, cname, name, 0) < 0)
+                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
             if (self->arena->nodes[tn].a >= 0)
                 self->arena->nodes[m].a = self->arena->nodes[tn].a;
             if (tail < 0) self->arena->nodes[s].a = m;

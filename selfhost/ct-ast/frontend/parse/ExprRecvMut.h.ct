@@ -134,8 +134,8 @@ impl ExprRecvMut for Expr {
         while (*t == ' ' || *t == '\t') t++;
         if (!why && strncmp(t, "const ", 6) == 0) why = 2;
         if (!why && k == N_VAR) {
-            vi = self->sym->find_var(self->arena->nodes[recv].text2);
-            if (vi >= 0 && strncmp(self->sym->var_at(vi)->type, "const ", 6) == 0) why = 2;
+            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[recv].text2);
+            if (vi >= 0 && strncmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, "const ", 6) == 0) why = 2;
         }
         if (!why) return 0;
         snprintf(msg, sizeof msg, "'%s' writes its receiver, but the receiver is %s",

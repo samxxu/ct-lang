@@ -321,12 +321,12 @@ impl StmtLoop for Stmt {
                symbol table can tell an array bound apart. */
             vi = -1;
             if (self->arena->nodes[e].kind == N_VAR)
-                vi = self->sym->find_var(self->arena->nodes[e].text2);
-            if (vi >= 0 && self->sym->var_at(vi)->is_array) {
+                vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+            if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                 return tool::diag::ct_sem_error(line, col,
                     tool::sh::ct_scratch_fmt(
                          "a loop bound must be an integer (got the array '%s')",
-                         self->sym->var_at(vi)->name), self->mem->path);
+                         frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
             }
             /* An array that is not a plain variable -- `m.cells`, a field
                declared with dimensions -- only shows its `[]` in the
@@ -452,7 +452,7 @@ impl StmtLoop for Stmt {
             return tool::diag::ct_sem_error(line, col,
                                             "foreach needs a plain array variable",
                                             self->mem->path);
-        vi = self->sym->find_var(self->arena->nodes[c].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[c].text2);
         if (vi < 0)
             return tool::diag::ct_sem_error(line, col,
                                             "foreach needs a declared array",
@@ -465,13 +465,13 @@ impl StmtLoop for Stmt {
         aux = 0;
         /* S1a-0 C2p-6: `Var.type` / `.slice_elem` are pool texts, so a 2000-byte
            element type is not cut by the old `elem`/`iname`/`tr` rows. */
-        iname = self->sym->var_at(vi)->type;
+        iname = frontend::sym::sym_scope_var_at(self->sym, vi)->type;
         if (strncmp(iname, "struct ", 7) == 0) iname += 7;
         /* P-7.2: a slice iterates through its `{ptr,len}` view. `item` is a
            by-value copy of the element, like the array path. */
-        if (self->sym->var_at(vi)->is_slice) {
+        if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_slice) {
             aux = 3;
-            elem = self->sym->var_at(vi)->slice_elem;
+            elem = frontend::sym::sym_scope_var_at(self->sym, vi)->slice_elem;
         }
         inst = frontend::sym::ct_inst_find(iname);
         if (inst >= 0) {
@@ -527,43 +527,43 @@ impl StmtLoop for Stmt {
         if (aux == 0) {
         /* `int a[]` as a parameter is `int *a` in C; `sizeof` would answer the
            pointer's size and silently iterate the wrong count. */
-        if (self->sym->var_at(vi)->is_param || self->sym->var_at(vi)->is_fnparam) {
+        if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_param || frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam) {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot iterate the array parameter '%s' (its length is lost)",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
-        if (!self->sym->var_at(vi)->dims[0]) {
+        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims[0]) {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach needs an array or a Vec/Map; '%s' is not iterable",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
-        elem = self->sym->var_at(vi)->type;
+        elem = frontend::sym::sym_scope_var_at(self->sym, vi)->type;
         /* A function-pointer array stores its declarator in `text3` instead of
            plain `[N]`; `int item = handlers[i];` would be illegal C. */
-        if (self->sym->var_at(vi)->dims[0] != '[' || strchr(elem, '(')) {
+        if (frontend::sym::sym_scope_var_at(self->sym, vi)->dims[0] != '[' || strchr(elem, '(')) {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot iterate '%s'; its declarator is not a plain array",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
         nd = 0;
-        for (p = self->sym->var_at(vi)->dims; *p; p++)
+        for (p = frontend::sym::sym_scope_var_at(self->sym, vi)->dims; *p; p++)
             if (*p == '[') nd++;
         if (nd > 1) {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
         /* A file-scope `int a[];` stays incomplete; the local `int a[] = {…}`
            is completed by its initialiser, which only C sees. */
-        if (self->sym->var_at(vi)->is_global && strstr(self->sym->var_at(vi)->dims, "[]")) {
+        if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_global && strstr(frontend::sym::sym_scope_var_at(self->sym, vi)->dims, "[]")) {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach needs an array with a known length ('%s')",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
         /* A typedef can hide an array element (`typedef int Row[4]; Row a[2];`);
            `Row item = a[i];` is not C, so refuse it like a second dimension. */
@@ -576,7 +576,7 @@ impl StmtLoop for Stmt {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach does not support multidimensional arrays ('%s')",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
         /* An interface value is a (vptr, data) pair; a by-value copy would
            bypass the vptr discipline, and the element type gives no owner. */
@@ -584,7 +584,7 @@ impl StmtLoop for Stmt {
             return tool::diag::ct_sem_error(line, col,
                 tool::sh::ct_scratch_fmt(
                      "foreach cannot copy interface values ('%s')",
-                     self->sym->var_at(vi)->name), self->mem->path);
+                     frontend::sym::sym_scope_var_at(self->sym, vi)->name), self->mem->path);
         }
         }   /* aux == 0: the Phase 27 array path ends here */
         if (self->sup->push_scope() != 0) return -1;
@@ -595,8 +595,8 @@ impl StmtLoop for Stmt {
         /* Phase 31 S23a (L31-13): inside a container loop `item` is a borrowed
            view of the stored element, never an owner. */
         if (aux != 0) {
-            int ivi = self->sym->find_var("item");
-            if (ivi >= 0) self->sym->var_at(ivi)->cview = 1;
+            int ivi = frontend::sym::sym_scope_find_var(self->sym, "item");
+            if (ivi >= 0) frontend::sym::sym_scope_var_at(self->sym, ivi)->cview = 1;
         }
         /* D29-14: an array or `Vec` also binds the read-only index `i`. A `Map`
            binds it too, so that naming it reports L29-18 instead of an
@@ -669,7 +669,7 @@ impl StmtLoop for Stmt {
            the emitter calls `len` / `get` / `entry` on. */
         self->arena->nodes[s].aux = aux;
         if (aux == 3) {
-                self->arena->nodes[s].text2 = runtime::text::ct_intern(self->sym->var_at(vi)->cname);
+                self->arena->nodes[s].text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, vi)->cname);
                 if (!self->arena->nodes[s].text2) return self->sup->fail("out of memory");
         }
         else {

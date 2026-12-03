@@ -782,7 +782,7 @@ impl ExprTypeParse for Expr {
                 if (self->sym->find_type_alias(self->lex->tok_cstr()) >= 0) {
                     const char *etext;
                     if (self->sym->expand_type_alias_text(self->lex->tok_cstr(), &etext) != 0)
-                        return self->sup->fail(self->sym->last_error());
+                        return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
                     if (self->type_append(out, cap, &n, etext) != 0) return -1;
                     self->sup->lex_next();
                     continue;

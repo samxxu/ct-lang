@@ -532,7 +532,7 @@ impl MapBuildOps for MapBuild {
                 if (strcmp(root, inst) == 0) ok = 1;
                 for (k = 0; !ok && k < bb->nparams; k++)
                     if (strcmp(root, bb->params[k]) == 0) ok = 1;
-                if (!ok && self->sym->find_var(root) >= 0) ok = 1;
+                if (!ok && frontend::sym::sym_scope_find_var(self->sym, root) >= 0) ok = 1;
                 /* CT has no preprocessor: an ALL_CAPS name is a macro constant
                    (argcap, NULL, ...), accepted verbatim by the expression
                    side too (frontend::parse::Expr). */
@@ -621,7 +621,7 @@ impl MapBuildOps for MapBuild {
                        || (s[i] >= '0' && s[i] <= '9') || s[i] == '_')
                     i++;
                 tok = tool::sh::ct_scratch_fmt("%.*s", (int)(s + i - start), start);
-                cn = member ? (const char *)0 : self->sym->var_cname_text(tok);
+                cn = member ? (const char *)0 : frontend::sym::sym_scope_var_cname_text(self->sym, tok);
                 if (cn) {
                     l = strlen(cn);
                     if ((size_t)n + l + 1 >= (size_t)TEXT_LIMIT)
@@ -839,7 +839,7 @@ impl MapBuildOps for MapBuild {
                 }
                 break;
             }
-            k = self->sym->find_var(inst);
+            k = frontend::sym::sym_scope_find_var(self->sym, inst);
             if (k < 0) {
                 /* Nothing is synthesised: a typo would become a silent host. A
                    `void *name;` placeholder is the documented workaround, and a
@@ -850,7 +850,7 @@ impl MapBuildOps for MapBuild {
             }
             /* `Var.cname` is already a pool text (S1a-0 C2p-5), so the C
                spelling is copied by pointer, never cut by a caller row. */
-            icn = self->sym->var_at(k)->cname;
+            icn = frontend::sym::sym_scope_var_at(self->sym, k)->cname;
         } else if (self->lex->tok == T_ID && self->lex->tok_is("namespace")) {
             /* SH-20: the host is a namespace, not an object. Nothing is declared,
                so the binding names its symbols after the namespace path and the

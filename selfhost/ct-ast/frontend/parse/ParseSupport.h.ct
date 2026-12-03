@@ -277,11 +277,11 @@ impl SupportOps for ParseSupport {
     {
         const char *src;
         if (!qname || !qname[0]) return 0;
-        src = self->sym->cname_src(name);
+        src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
-        if (self->sym->cname_claim(qname, src, self->mem ? self->mem->path : "",
+        if (frontend::sym::sym_scope_cname_claim(self->sym, qname, src, self->mem ? self->mem->path : "",
                                    self->lex ? self->lex->tokline : 0, space, 1) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 
@@ -289,12 +289,12 @@ impl SupportOps for ParseSupport {
     {
         const char *src;
         if (!cname || !cname[0]) return 0;
-        src = self->sym->cname_src(name);
+        src = frontend::sym::sym_scope_cname_src(self->sym, name);
         if (!src) return self->fail("out of memory");
-        if (self->sym->cname_claim(cname, src, self->mem ? self->mem->path : "",
+        if (frontend::sym::sym_scope_cname_claim(self->sym, cname, src, self->mem ? self->mem->path : "",
                                    self->lex ? self->lex->tokline : 0, 0,
                                    is_static ? 1 : 0) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 
@@ -316,8 +316,8 @@ impl SupportOps for ParseSupport {
         const char *rt;
         if (n < 0) return 0;
         if (self->arena->nodes[n].kind == N_VAR) {
-            vi = self->sym->find_var(self->arena->nodes[n].text2);
-            return vi >= 0 && self->sym->var_at(vi)->is_slice;
+            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+            return vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_slice;
         }
         if (self->arena->nodes[n].kind == N_SLICE_RANGE) return 1;
         if (self->arena->nodes[n].kind == N_CALL) {
@@ -372,9 +372,9 @@ impl SupportOps for ParseSupport {
         k = self->arena->nodes[e].kind;
         if (k == N_STR) return 0;          /* immortal literal view */
         if (k == N_VAR) {
-            vi = self->sym->find_var(self->arena->nodes[e].text2);
+            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
             if (vi < 0) return 0;
-            return self->sym->var_at(vi)->str_escape;
+            return frontend::sym::sym_scope_var_at(self->sym, vi)->str_escape;
         }
         if (k == N_MCALL) {
             const char *mn = self->arena->nodes[e].text2;
@@ -392,13 +392,13 @@ impl SupportOps for ParseSupport {
             if (self->arena->nodes[r].kind == N_STR) return 0;
             if (self->arena->nodes[r].kind == N_VAR) {
                 if (strcmp(self->arena->nodes[r].text2, "self") == 0) return 0;
-                vi = self->sym->find_var(self->arena->nodes[r].text2);
+                vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[r].text2);
                 if (vi < 0) return 0;
-                if (self->sym->var_at(vi)->is_global || self->sym->var_at(vi)->is_static)
+                if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_global || frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
                     return 0;
-                if (self->sym->var_at(vi)->is_fnparam || self->sym->var_at(vi)->is_param)
+                if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam || frontend::sym::sym_scope_var_at(self->sym, vi)->is_param)
                     return 0;
-                if (self->sym->var_at(vi)->str_immortal) return 0;
+                if (frontend::sym::sym_scope_var_at(self->sym, vi)->str_immortal) return 0;
                 return 1;
             }
             if (self->arena->nodes[r].kind == N_MEMBER
@@ -464,7 +464,7 @@ impl SupportOps for ParseSupport {
     {
         int i;
         for (i = self->sym->nscope - 1; i >= 0; i--)
-            if (self->sym->scope_at(i) <= vi) return i;
+            if (frontend::sym::sym_scope_at(self->sym, i) <= vi) return i;
         return -1;
     }
 
@@ -480,12 +480,12 @@ impl SupportOps for ParseSupport {
         k = self->arena->nodes[e].kind;
         if (k == N_ADDR) return self->iface_src_local(self->arena->nodes[e].a, vi);
         if (k != N_VAR) return 1;
-        *vi = self->sym->find_var(self->arena->nodes[e].text2);
+        *vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
         if (*vi < 0) return 1;
-        if (self->sym->var_at(*vi)->is_global
-            || self->sym->var_at(*vi)->is_static
-            || self->sym->var_at(*vi)->is_param
-            || self->sym->var_at(*vi)->is_fnparam) {
+        if (frontend::sym::sym_scope_var_at(self->sym, *vi)->is_global
+            || frontend::sym::sym_scope_var_at(self->sym, *vi)->is_static
+            || frontend::sym::sym_scope_var_at(self->sym, *vi)->is_param
+            || frontend::sym::sym_scope_var_at(self->sym, *vi)->is_fnparam) {
             *vi = -1;
             return 1;
         }
@@ -530,15 +530,15 @@ impl SupportOps for ParseSupport {
         if (self->arena->nodes[n].kind != N_VAR)
             return lhs_kind == N_DEREF ? 1 : 0;
         {
-            int di = self->sym->find_var(self->arena->nodes[n].text2);
+            int di = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
             if (di < 0) return 0;
-            if (self->sym->var_at(di)->is_global
-                || self->sym->var_at(di)->is_static)
+            if (frontend::sym::sym_scope_var_at(self->sym, di)->is_global
+                || frontend::sym::sym_scope_var_at(self->sym, di)->is_static)
                 return 2;
-            if (self->sym->var_at(di)->is_param
-                || self->sym->var_at(di)->is_fnparam) {
-                if (self->sym->var_at(di)->ref_param
-                    || self->sym->var_at(di)->out_param
+            if (frontend::sym::sym_scope_var_at(self->sym, di)->is_param
+                || frontend::sym::sym_scope_var_at(self->sym, di)->is_fnparam) {
+                if (frontend::sym::sym_scope_var_at(self->sym, di)->ref_param
+                    || frontend::sym::sym_scope_var_at(self->sym, di)->out_param
                     || lhs_kind != N_VAR)
                     return 1;
                 return 0;
@@ -799,22 +799,22 @@ impl SupportOps for ParseSupport {
            symbol stack unchanged and the parser's error path never writes. */
         if (self->mem->own_reserve(self->sym->nscope + 1) != 0)
             return self->fail("too many nested scopes");
-        if (self->sym->push_scope() != 0) return self->fail(self->sym->last_error());
+        if (frontend::sym::sym_scope_push(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->mem->own_base[self->sym->nscope - 1] = self->mem->nowner;
         return 0;
     }
 
     int pop_scope(void)
     {
-        if (self->sym->pop_scope() != 0) return self->fail(self->sym->last_error());
+        if (frontend::sym::sym_scope_pop(self->sym) != 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->mem->nowner = self->mem->own_base[self->sym->nscope];
         return 0;
     }
 
     int declare_var(const char *name, const char *type)
     {
-        if (self->sym->declare_var(name, type) != 0)
-            return self->fail(self->sym->last_error());
+        if (frontend::sym::sym_scope_declare_var(self->sym, name, type) != 0)
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 
@@ -822,8 +822,8 @@ impl SupportOps for ParseSupport {
     {
         const char *why;
         self->sym->errmsg = "";
-        if (self->sym->var_type(name, out, (int)cap) != 0) {
-            why = self->sym->last_error();
+        if (frontend::sym::sym_scope_var_type(self->sym, name, out, (int)cap) != 0) {
+            why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -895,10 +895,10 @@ impl SupportOps for ParseSupport {
            names that land on one C spelling are reported even though the
            merge below would keep a single row. */
         if (!is_extern
-            && self->sym->cname_claim(cname, self->sym->cname_src(name),
+            && frontend::sym::sym_scope_cname_claim(self->sym, cname, frontend::sym::sym_scope_cname_src(self->sym, name),
                                       self->mem ? self->mem->path : "", line, 0,
                                       is_static ? 1 : 0) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         fn->cname = cname;
         /* The return type belongs to the first declaration: a prototype such as
            `_Noreturn void f(void);` keeps its prefix when the definition repeats
@@ -934,7 +934,7 @@ impl SupportOps for ParseSupport {
                 if (!pdm) return self->fail("out of memory");
             }
             if (frontend::sym::sym_fn_set_param(self->sym, i, k, pty, pdm, ann) != 0)
-                return self->fail(self->sym->last_error());
+                return self->fail(frontend::sym::sym_scope_last_error(self->sym));
             k++;
             p = self->arena->nodes[p].next;
         }
@@ -991,7 +991,7 @@ impl SupportOps for ParseSupport {
     int add_type(const char *name, int kind)
     {
         if (frontend::sym::sym_type_add(self->sym, name, kind) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 
@@ -1004,7 +1004,7 @@ impl SupportOps for ParseSupport {
         self->sym->errmsg = "";
         i = self->sym->add_struct(name);
         if (i < 0) {
-            why = self->sym->last_error();
+            why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1017,7 +1017,7 @@ impl SupportOps for ParseSupport {
         if (!strncmp(name, "__ct_", 5))
             return self->fail("identifier '__ct_' is reserved for the compiler");
         i = self->sym->add_trait(name);
-        if (i < 0) return self->fail(self->sym->last_error());
+        if (i < 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return i;
     }
 
@@ -1026,7 +1026,7 @@ impl SupportOps for ParseSupport {
         const char *why;
         self->sym->errmsg = "";
         if (self->sym->method_trait(stype, method, tout, (int)tcap) != 0) {
-            why = self->sym->last_error();
+            why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1047,7 +1047,7 @@ impl SupportOps for ParseSupport {
         const char *why;
         self->sym->errmsg = "";
         if (self->sym->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
-            why = self->sym->last_error();
+            why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1085,14 +1085,14 @@ impl SupportOps for ParseSupport {
     int ns_decl_name(const char *name, char *out, int cap)
     {
         if (frontend::sym::sym_type_ns_decl_name(self->sym, name, out, (int)cap) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 
     int resolve_type(const char *name, char *out, int cap)
     {
         if (frontend::sym::sym_type_resolve(self->sym, name, out, (int)cap) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return 0;
     }
 

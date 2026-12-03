@@ -207,7 +207,7 @@ impl ExprInstantiate for Expr {
             if (!sub) return self->sup->fail("out of memory");
             if (frontend::sym::sym_fn_set_param(self->sym, ni, k, sub, frontend::sym::sym_fn_pdim(self->sym, gfi, k),
                                         frontend::sym::sym_fn_pann(self->sym, gfi, k)) != 0)
-                return self->sup->fail(self->sym->last_error());
+                return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         }
         inst->nparams = tmpl->nparams;
         i = self->sym->nginsts;
@@ -523,7 +523,7 @@ impl ExprInstantiate for Expr {
                          "cannot instantiate generic ADT '%s'", tname));
         }
         si2 = self->sym->add_struct_inst(enc);
-        if (si2 < 0) return self->sup->fail(self->sym->last_error());
+        if (si2 < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         if (self->sym->struct_at(si2)->nfields == 0) {
             if (self->sym->ensure_struct_field_capacity(si2, tp[ti2].nfields) != 0)
                 return -1;

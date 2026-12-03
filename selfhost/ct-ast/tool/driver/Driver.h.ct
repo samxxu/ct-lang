@@ -938,7 +938,7 @@ impl DriverOps for Driver {
         tool::diag::ct_diag_set_leaks_error(self->m->leaks_for(in));
         self->arena->reset();
         /* SEC-22: one registration pass per compile run. */
-        self->sym->cname_reset();
+        frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
         self->sym->ns_src = "";
         self->sym->nfunc = 0;

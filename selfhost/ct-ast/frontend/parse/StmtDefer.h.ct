@@ -62,14 +62,14 @@ pub int autodrop_append(struct Stmt *self, int blk, int base, int *tail)
            innermost binding now, and asking by name would judge (and release)
            that one instead. */
         vi = self->mem->own_var[d];
-        if (vi >= 0 && !self->sym->var_at(vi)->autodrop) continue;
+        if (vi >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop) continue;
         del = self->sup->new_node(N_DELETE);
         v = self->sup->new_node(N_VAR);
         if (del < 0 || v < 0) return -1;
         self->arena->nodes[del].aux = self->mem->own_kind[d];
         self->arena->nodes[del].line = self->arena->nodes[self->mem->own_decl[d]].line;
         name = self->arena->nodes[self->mem->own_decl[d]].text2;
-        if (vi >= 0 && self->sym->find_var(name) != vi) {
+        if (vi >= 0 && frontend::sym::sym_scope_find_var(self->sym, name) != vi) {
             /* the name is shadowed at this release site, so the deletion cannot
                address the declared object through the source spelling. A private
                alias declared beside it (`aux = 2` prints `, *__ct_own_N = name`)
@@ -146,7 +146,7 @@ impl StmtDeferOps for Stmt {
         int d;
         for (; n >= 0; n = self->arena->nodes[n].next) {
             if (self->arena->nodes[n].kind == N_VAR) {
-                int vi = self->sym->find_var(self->arena->nodes[n].text2);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
                 for (d = 0; vi >= 0 && d < self->mem->nowner; d++)
                     if (self->mem->own_var[d] == vi)
                         return tool::diag::ct_sem_error(self->arena->nodes[n].line, 1,
@@ -247,21 +247,21 @@ impl StmtDeferOps for Stmt {
                 self->sup->pop_scope();
                 return -1;
             }
-            dvi = self->sym->find_var("$");
+            dvi = frontend::sym::sym_scope_find_var(self->sym, "$");
             {
-                int svi = self->sym->find_var(self->arena->nodes[decl].text2);
+                int svi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[decl].text2);
                 if (dvi >= 0 && svi >= 0) {
-                    self->sym->var_at(dvi)->is_array = self->sym->var_at(svi)->is_array;
-                    self->sym->var_at(dvi)->dims = self->sym->var_at(svi)->dims;
-                    self->sym->var_at(dvi)->is_slice = self->sym->var_at(svi)->is_slice;
-                    self->sym->var_at(dvi)->slice_elem = self->sym->var_at(svi)->slice_elem;
-                    self->sym->var_at(dvi)->slice_const = self->sym->var_at(svi)->slice_const;
-                    self->sym->var_at(dvi)->slice_escape = self->sym->var_at(svi)->slice_escape;
-                    self->sym->var_at(dvi)->cview = self->sym->var_at(svi)->cview;
-                    self->sym->var_at(dvi)->initialized = self->sym->var_at(svi)->initialized;
-                    self->sym->var_at(dvi)->str_immortal = self->sym->var_at(svi)->str_immortal;
-                    self->sym->var_at(dvi)->str_escape = self->sym->var_at(svi)->str_escape;
-                    self->sym->var_at(dvi)->st = self->sym->var_at(svi)->st;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->is_array = frontend::sym::sym_scope_var_at(self->sym, svi)->is_array;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->dims = frontend::sym::sym_scope_var_at(self->sym, svi)->dims;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->is_slice = frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->slice_elem = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_elem;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->slice_const = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_const;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->slice_escape = frontend::sym::sym_scope_var_at(self->sym, svi)->slice_escape;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->cview = frontend::sym::sym_scope_var_at(self->sym, svi)->cview;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->initialized = frontend::sym::sym_scope_var_at(self->sym, svi)->initialized;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->str_immortal = frontend::sym::sym_scope_var_at(self->sym, svi)->str_immortal;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->str_escape = frontend::sym::sym_scope_var_at(self->sym, svi)->str_escape;
+                    frontend::sym::sym_scope_var_at(self->sym, dvi)->st = frontend::sym::sym_scope_var_at(self->sym, svi)->st;
                 }
             }
             /* L44-4: a deferred body runs at an exit; an early return inside

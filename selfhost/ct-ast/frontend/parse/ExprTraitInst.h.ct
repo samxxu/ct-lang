@@ -263,7 +263,7 @@ impl ExprTraitInst for Expr {
             return self->sup->fail("expected '>' after the type arguments");
         self->sup->lex_next();
         ni = self->sym->trait_inst(tname, nargs, carg, ctype, self->cur_unit);
-        if (ni < 0) return self->sup->fail(self->sym->last_error());
+        if (ni < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         canon = trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->sup->fail("out of memory");
         iface = runtime::text::ct_internf("%s_iface", self->sym->traits[ni].name);

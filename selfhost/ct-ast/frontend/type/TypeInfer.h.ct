@@ -259,14 +259,14 @@ pub int tc_expr_ctype(struct TypeCheck *self, int n, char *out, int cap)
             NodeKind.NK_NUM() => { return tc_expr_type(self, n, out, cap); }
             NodeKind.NK_STR() => { return tc_expr_type(self, n, out, cap); }
             NodeKind.NK_VAR() => {
-                int vi = self->sym->find_var(self->arena->nodes[n].text2);
+                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
                 int w;
                 if (vi < 0) return -1;
-                w = snprintf(out, (size_t)cap, "%s%s%s", self->sym->var_at(vi)->type,
+                w = snprintf(out, (size_t)cap, "%s%s%s", frontend::sym::sym_scope_var_at(self->sym, vi)->type,
                              (strcmp(self->arena->nodes[n].text2, "self") == 0
-                              && strncmp(self->sym->var_at(vi)->type, "struct ", 7) == 0
-                              && !strchr(self->sym->var_at(vi)->type, '*')) ? " *" : "",
-                             self->sym->var_at(vi)->is_array ? "[]" : "");
+                              && strncmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0
+                              && !strchr(frontend::sym::sym_scope_var_at(self->sym, vi)->type, '*')) ? " *" : "",
+                             frontend::sym::sym_scope_var_at(self->sym, vi)->is_array ? "[]" : "");
                 if (w < 0 || w >= cap) return -1;
                 return 0;
             
@@ -574,8 +574,8 @@ pub int tc_maybe_box(struct TypeCheck *self, int n, const char *trait, int addr)
                 if (!ip && addr) {
                     match ((NodeKind){ .tag = nk }) {
                         NodeKind.NK_VAR() => {
-                            int vi = self->sym->find_var(self->arena->nodes[n].text2);
-                            if (vi >= 0 && self->sym->var_at(vi)->is_array) return n;
+                            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                            if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) return n;
                         }
                         NodeKind.NK_UNUSED0() => { }
                         NodeKind.NK_PROG() => { }
@@ -873,9 +873,9 @@ static int tc_expr_var(struct TypeCheck *self, int n, char *out, int cap)
     int i;
             const char *why;
             self->sym->errmsg = "";
-            i = self->sym->var_type(self->arena->nodes[n].text2, out, cap);
+            i = frontend::sym::sym_scope_var_type(self->sym, self->arena->nodes[n].text2, out, cap);
             if (i < 0) {
-                why = self->sym->last_error();
+                why = frontend::sym::sym_scope_last_error(self->sym);
                 if (why[0]) return tc_fail(self, why);
                 return -1;
             }
@@ -892,8 +892,8 @@ static int tc_expr_index(struct TypeCheck *self, int n, char *out, int cap)
             size_t ln;
             if (tc_expr_type(self, self->arena->nodes[n].a, out, cap) != 0) return -1;
             if (self->arena->nodes[n].a >= 0 && self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR) {
-                int vi = self->sym->find_var(self->arena->nodes[self->arena->nodes[n].a].text2);
-                if (vi >= 0 && self->sym->var_at(vi)->is_array) return 0;
+                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
+                if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) return 0;
             }
             ln = strlen(out);
             while (ln > 0 && out[ln - 1] == ' ') ln--;

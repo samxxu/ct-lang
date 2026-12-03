@@ -2926,18 +2926,18 @@ impl ModuleOps for Module {
                     if (!gns) return self->fail("out of memory");
                 }
                 if (!gcn) return self->fail("out of memory");
-                if (self->sym->declare_global(gname, self->arena->nodes[gn].text,
+                if (frontend::sym::sym_scope_declare_global(self->sym, gname, self->arena->nodes[gn].text,
                                               gcn, gns, 1) < 0)
-                    return self->fail(self->sym->last_error());
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
                 /* V29-4e: an imported pub array keeps its dimensions, so the
                    subscript checker still sees `table[0]` as one element. */
                 if (self->arena->nodes[gn].text3[0]) {
-                    int vi = self->sym->find_var(gname);
+                    int vi = frontend::sym::sym_scope_find_var(self->sym, gname);
                     if (vi >= 0) {
-                        self->sym->var_at(vi)->is_array = 1;
-                        self->sym->var_at(vi)->dims =
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->is_array = 1;
+                        frontend::sym::sym_scope_var_at(self->sym, vi)->dims =
                             runtime::text::ct_intern(self->arena->nodes[gn].text3);
-                        if (!self->sym->var_at(vi)->dims)
+                        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->dims)
                             return self->fail("out of memory");
                     }
                 }
@@ -2970,11 +2970,11 @@ impl ModuleOps for Module {
                         if (!cns) return self->fail("out of memory");
                     }
                     if (!ccn) return self->fail("out of memory");
-                    if (self->sym->declare_const(cmn, ccn, cns, 1) < 0)
-                        return self->fail(self->sym->last_error());
-                    if (self->sym->declare_const(cmn, ccn,
+                    if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn, cns, 1) < 0)
+                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
+                    if (frontend::sym::sym_scope_declare_const(self->sym, cmn, ccn,
                                                  self->arena->nodes[gn].text, 1) < 0)
-                        return self->fail(self->sym->last_error());
+                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
                 }
             }
             /* Exported types of the dependency, reachable by their bare name
@@ -2995,7 +2995,7 @@ impl ModuleOps for Module {
                 pl = strlen(self->units[dn].nsprefix);
                 if (pl > 0 && strncmp(full, self->units[dn].nsprefix, pl) == 0) bare = full + pl;
                 if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
-                    return self->fail(self->sym->last_error());
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
                 /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
                    publishes `lib_Alias` as the declaration's name, but the
                    source tag `Shape` must also resolve — otherwise the
@@ -3009,7 +3009,7 @@ impl ModuleOps for Module {
                     adi = (int)self->arena->nodes[gn].num - 1;
                     if (adts && adi >= 0 && adi < nadts
                         && frontend::sym::sym_type_add_bare(self->sym, adts[adi].name, adts[adi].full) != 0)
-                        return self->fail(self->sym->last_error());
+                        return self->fail(frontend::sym::sym_scope_last_error(self->sym));
                 }
             }
             for (gn = self->units[dn].tr_start; gn < self->units[dn].tr_end; gn++) {
@@ -3022,7 +3022,7 @@ impl ModuleOps for Module {
                 pl = strlen(self->units[dn].nsprefix);
                 if (pl > 0 && strncmp(full, self->units[dn].nsprefix, pl) == 0) bare = full + pl;
                 if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
-                    return self->fail(self->sym->last_error());
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
             }
         }
         /* S1a-0 C1: this unit's import slice begins at `rb`; the recursive
@@ -3081,7 +3081,7 @@ impl ModuleOps for Module {
         /* Every local alias now exists: rewrite the exported targets in terms of
            the underlying spelling so an importer never depends on a private one. */
         if (self->sym->resolve_exported_type_aliases(u) != 0)
-            return self->fail(self->sym->last_error());
+            return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         self->units[u].fn_end = self->sym->nfunc;
         self->units[u].tr_end = self->sym->ntraits;
         self->units[u].call_end = self->p->ncalls;
@@ -3160,7 +3160,7 @@ impl ModuleOps for Module {
                                                   self->sym->gtaliases[i].path,
                                                   self->sym->gtaliases[i].line,
                                                   owner) != 0)
-                return self->fail(self->sym->last_error());
+                return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         }
         return 0;
     }
@@ -3247,7 +3247,7 @@ impl ModuleOps for Module {
                 && ((prev[0] >= 'a' && prev[0] <= 'z') || (prev[0] >= 'A' && prev[0] <= 'Z')
                     || prev[0] == '_')) {
                 if (self->sym->add_forward_type_alias(prev, path, prev2_line, owner) != 0)
-                    return self->fail(self->sym->last_error());
+                    return self->fail(frontend::sym::sym_scope_last_error(self->sym));
             }
             prev2 = prev;
             prev2_line = prev_line;
@@ -4120,7 +4120,7 @@ impl ModuleOps for Module {
         self->arena->reset();
         /* SEC-22: the C-name registry spans the whole run (every unit is
            parsed even on a cache hit; the cache only skips emission). */
-        self->sym->cname_reset();
+        frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
         self->sym->ns_src = "";
         self->sym->nfunc = 0;

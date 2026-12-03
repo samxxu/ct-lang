@@ -1463,14 +1463,14 @@ impl StmtMatch for Stmt {
                 self->sup->pop_scope();
                 return self->sup->fail("out of memory");
             }
-            if (self->sym->declare_var(self->arena->nodes[bind].text,
+            if (frontend::sym::sym_scope_declare_var(self->sym, self->arena->nodes[bind].text,
                                        self->arena->nodes[bind].text2) != 0) {
-                const char *e = self->sym->last_error();
+                const char *e = frontend::sym::sym_scope_last_error(self->sym);
                 self->sup->pop_scope();
                 return self->sup->fail(e);
             }
-            vi = self->sym->find_var(self->arena->nodes[bind].text);
-            if (vi >= 0) self->sym->var_at(vi)->initialized = 1;
+            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[bind].text);
+            if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
             self->arena->nodes[decl].text = runtime::text::ct_intern(g_pat.btype[i]);
             self->arena->nodes[decl].text2 = runtime::text::ct_intern(g_pat.bname[i]);
             self->arena->nodes[decl].aux = 3;

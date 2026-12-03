@@ -612,25 +612,30 @@ def selftest():
             fh.write("\nstatic int sym_layout_probe_scope(struct Symbols *sym)\n"
                      "{\n    return sym->var_at(0) ? 1 : 0;\n}\n")
 
+    checks = [
+        ("missing entry definition", drop_entry),
+        ("wrong entry route", wrong_route),
+        ("duplicate entry", duplicate_entry),
+        ("stray direct call", stray_direct),
+        ("missing prototype", missing_prototype),
+        ("entry copied into another unit", external_entry),
+        ("scope entry missing", scope_drop_entry),
+        ("scope stray direct call", scope_stray_direct),
+        ("S10 inline realloc", s10_inline_realloc),
+        ("S10 shared grower missing", s10_no_helper),
+        ("S10 grower bypassed", s10_no_route),
+        ("S10 fn row helper missing", s10_fn_helper_gone),
+        ("S10 fn row lookup inline", s10_fn_inline_lookup),
+    ]
     fails = 0
-    fails += negative("missing entry definition", drop_entry)
-    fails += negative("wrong entry route", wrong_route)
-    fails += negative("duplicate entry", duplicate_entry)
-    fails += negative("stray direct call", stray_direct)
-    fails += negative("missing prototype", missing_prototype)
-    fails += negative("entry copied into another unit", external_entry)
-    fails += negative("scope entry missing", scope_drop_entry)
-    fails += negative("scope stray direct call", scope_stray_direct)
-    fails += negative("S10 inline realloc", s10_inline_realloc)
-    fails += negative("S10 shared grower missing", s10_no_helper)
-    fails += negative("S10 grower bypassed", s10_no_route)
-    fails += negative("S10 fn row helper missing", s10_fn_helper_gone)
-    fails += negative("S10 fn row lookup inline", s10_fn_inline_lookup)
+    for name, mutate in checks:
+        fails += negative(name, mutate)
     if fails:
         print("sym_layout: selftest FAIL (%d negative(s) stayed green)" % fails,
               file=sys.stderr)
         return 1
-    print("sym_layout: selftest OK (11 negative(s) red, clean copy green)")
+    print("sym_layout: selftest OK (%d negative(s) red, clean copy green)"
+          % len(checks))
     return 0
 
 

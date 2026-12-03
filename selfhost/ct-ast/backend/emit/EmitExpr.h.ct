@@ -520,8 +520,8 @@ impl EmitExpr for Emitter {
 
         if (want && strcmp(want, "struct __ct_slice") == 0 && n >= 0) {
             if (self->arena->nodes[n].kind == N_VAR) {
-                vi = self->sym->find_var(self->arena->nodes[n].text2);
-                if (vi >= 0 && self->sym->var_at(vi)->is_fnparam)
+                vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam)
                     return self->emit_expr(n);
             }
             if (hoist_ctype(n, t, TEXT_LIMIT, &d) && d == 1) {
@@ -5837,9 +5837,9 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     cont = !pay && !self->ginst[0] && sb_container_autodrop_type(self, tp) != 0;
     cborrow = 0;
     if (cont) {
-        int vi = self->sym->find_var(self->arena->nodes[n].text2);
+        int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         cborrow = (self->arena->nodes[n].sflags & 2) != 0
-                  || (vi >= 0 && self->sym->var_at(vi)->cview);
+                  || (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->cview);
     }
     /* a static local outlives the block; a shadowed auto-drop alias is not a
        plain binding; an array is not a value */
@@ -5992,10 +5992,10 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
             if (sb_is_tparam(self, g_sb.ltype[i])) g_sb.hitparam = 1;
             return sb_norm_text(self, g_sb.ltype[i]);
         }
-        i = self->sym->find_var(self->arena->nodes[n].text2);
+        i = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (i >= 0) {
-            if (sb_is_tparam(self, self->sym->var_at(i)->type)) g_sb.hitparam = 1;
-            return sb_norm_text(self, self->sym->var_at(i)->type);
+            if (sb_is_tparam(self, frontend::sym::sym_scope_var_at(self->sym, i)->type)) g_sb.hitparam = 1;
+            return sb_norm_text(self, frontend::sym::sym_scope_var_at(self->sym, i)->type);
         }
         return (const char *)0;
     }
@@ -6132,8 +6132,8 @@ pub int sb_field_key(struct Emitter *self, int lhs, const char **base,
         *owner = vi;
         return 1;
     }
-    vi = self->sym->find_var(*base);
-    if (vi >= 0 && self->sym->var_at(vi)->is_global) {
+    vi = frontend::sym::sym_scope_find_var(self->sym, *base);
+    if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_global) {
         *owner = -1;
         return 1;
     }
@@ -6892,12 +6892,12 @@ static int sb_ret_place_unsafe(struct Emitter *self, int n)
             if (!g_sb.lparam[vi] && !g_sb.lstatic[vi]) return 0;
             return 1;
         }
-        vi = self->sym->find_var(self->arena->nodes[n].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (vi < 0) return 0;   /* not a tracked variable: leave it alone */
-        if (!self->sym->var_at(vi)->is_fnparam
-            && !self->sym->var_at(vi)->is_param
-            && !self->sym->var_at(vi)->is_global
-            && !self->sym->var_at(vi)->is_static)
+        if (!frontend::sym::sym_scope_var_at(self->sym, vi)->is_fnparam
+            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_param
+            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_global
+            && !frontend::sym::sym_scope_var_at(self->sym, vi)->is_static)
             return 0;
         return 1;
     }

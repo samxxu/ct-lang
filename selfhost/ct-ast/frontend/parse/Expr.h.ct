@@ -383,10 +383,10 @@ static int ref_arg_place(struct Expr *self, int n)
     if (n < 0) return 0;
     k = self->arena->nodes[n].kind;
     if (k == N_VAR) {
-        vi = self->sym->find_var(self->arena->nodes[n].text2);
+        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (vi >= 0) {
-            if (self->sym->var_at(vi)->is_const) return 0;
-            if (ref_type_is_const_value(self->sym->var_at(vi)->type)) return 0;
+            if (frontend::sym::sym_scope_var_at(self->sym, vi)->is_const) return 0;
+            if (ref_type_is_const_value(frontend::sym::sym_scope_var_at(self->sym, vi)->type)) return 0;
             return 1;
         }
         /* an unknown name may be a C library global; a known function is not a
@@ -474,8 +474,8 @@ static int check_refout_arg(struct Expr *self, int a, int ann, const char *ptype
             "ref/out argument must be an assignable place", self->sup->mem->path);
     if (ann == 3 && type_is_owning(self, ptype)
         && self->arena->nodes[a].kind == N_VAR) {
-        vi = self->sym->find_var(self->arena->nodes[a].text2);
-        if (vi < 0 || !self->sym->var_at(vi)->initialized)
+        vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[a].text2);
+        if (vi < 0 || !frontend::sym::sym_scope_var_at(self->sym, vi)->initialized)
             return tool::diag::ct_sem_error(self->arena->nodes[a].line, 1,
                 "out owning argument must be initialized", self->sup->mem->path);
     }
@@ -503,11 +503,11 @@ static int view_source(struct Expr *self, int init, int *cvi)
         while (n >= 0 && (self->arena->nodes[n].kind == N_MEMBER || self->arena->nodes[n].kind == N_ARROW || self->arena->nodes[n].kind == N_DEREF))
             n = self->arena->nodes[n].a;
         if (n < 0 || self->arena->nodes[n].kind != N_VAR) return 0;
-        *cvi = self->sym->find_var(self->arena->nodes[n].text2);
+        *cvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         return *cvi >= 0;
     }
     if (self->arena->nodes[n].kind == N_VAR) {
-        int src = self->sym->find_var(self->arena->nodes[n].text2);
+        int src = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         for (j = 0; src >= 0 && j < self->nview; j++)
             if (self->view_vi[j] == src) {
                 *cvi = self->view_cvi[j];
@@ -519,7 +519,7 @@ static int view_source(struct Expr *self, int init, int *cvi)
 
 void expr_view_bind(struct Expr *self, const char *name, int init)
 {
-    int vi = self->sym->find_var(name);
+    int vi = frontend::sym::sym_scope_find_var(self->sym, name);
     int idx = -1, i, cvi = -1, ok;
 
     if (vi < 0) return;
@@ -557,7 +557,7 @@ void expr_iter_pop(struct Expr *self)
    use of one is refused. */
 static void view_mark(struct Expr *self, const char *cont)
 {
-    int cvi = self->sym->find_var(cont), j;
+    int cvi = frontend::sym::sym_scope_find_var(self->sym, cont), j;
 
     if (cvi < 0) return;
     for (j = 0; j < self->nview; j++)
@@ -567,7 +567,7 @@ static void view_mark(struct Expr *self, const char *cont)
 
 static int view_use(struct Expr *self, const char *name, int line, int col)
 {
-    int vi = self->sym->find_var(name), j;
+    int vi = frontend::sym::sym_scope_find_var(self->sym, name), j;
 
     if (vi < 0) return 0;
     for (j = 0; j < self->nview; j++)
@@ -602,7 +602,7 @@ static int record_io_call(struct Expr *e, const char *callee, int known, int lin
         char msg[256];
         snprintf(msg, sizeof msg,
                  "too many distinct calls in unit '%s' (limit %d)",
-                 e->sym->unit_name(), 2048);
+                 frontend::sym::sym_scope_unit_name(e->sym), 2048);
         return e->sup->fail(msg);
     }
     snprintf(e->io_names[e->nio], 64, "%s", callee);
@@ -1417,7 +1417,7 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     for (;;) {
         name = runtime::text::ct_internf("_ct_argtmp%d", seq);
         if (!name) return self->sup->fail("out of memory");
-        if (self->sym->find_var(name) < 0) break;
+        if (frontend::sym::sym_scope_find_var(self->sym, name) < 0) break;
         seq++;
     }
     t = self->sup->new_node(N_VAR);
@@ -1426,9 +1426,9 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     self->arena->nodes[t].text2 = name;
     self->arena->nodes[t].line = line;
     self->arena->nodes[t].num = col;
-    if (self->sym->declare_var(name, ft) != 0) return -1;
-    vi = self->sym->find_var(name);
-    if (vi >= 0) self->sym->var_at(vi)->initialized = 1;
+    if (frontend::sym::sym_scope_declare_var(self->sym, name, ft) != 0) return -1;
+    vi = frontend::sym::sym_scope_find_var(self->sym, name);
+    if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
     self->arena->argtemp[self->arena->nargtemp].call = call;
     self->arena->argtemp[self->arena->nargtemp].actual = cur;
     self->arena->argtemp[self->arena->nargtemp].temp = t;
@@ -1537,7 +1537,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             for (;;) {
                 name = runtime::text::ct_internf("_ct_outconv%d", seq);
                 if (!name) return self->sup->fail("out of memory");
-                if (self->sym->find_var(name) < 0) break;
+                if (frontend::sym::sym_scope_find_var(self->sym, name) < 0) break;
                 seq++;
             }
             t = self->sup->new_node(N_VAR);
@@ -1548,9 +1548,9 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (!self->arena->nodes[t].text2) return self->sup->fail("out of memory");
             self->arena->nodes[t].line = line;
             self->arena->nodes[t].num = col;
-            if (self->sym->declare_var(name, ft) != 0) return -1;
-            vi = self->sym->find_var(name);
-            if (vi >= 0) self->sym->var_at(vi)->initialized = 1;
+            if (frontend::sym::sym_scope_declare_var(self->sym, name, ft) != 0) return -1;
+            vi = frontend::sym::sym_scope_find_var(self->sym, name);
+            if (vi >= 0) frontend::sym::sym_scope_var_at(self->sym, vi)->initialized = 1;
             rev = bind_conv_explicit(self, t, at, line, col);
             if (rev < 0) return -1;
             wb = self->sup->new_node(N_ASSIGN);
@@ -2233,7 +2233,7 @@ impl ExprOps for Expr {
                 }
                 /* D-035 D2.1: the root of the path must be a name in scope;
                    a later miss names the whole path. */
-                ri = self->sym->find_var(self->arena->nodes[rootn].text2);
+                ri = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[rootn].text2);
                 if (ri < 0) {
                     tool::diag::ct_sem_error(line, col,
                         tool::sh::ct_scratch_fmt(
@@ -2580,8 +2580,8 @@ impl ExprOps for Expr {
                assignment in a value position would slip past that bookkeeping,
                so it is refused instead of silently leaking. */
             if (k2 == N_VAR) {
-                int vi = self->sym->find_var(self->arena->nodes[left].text2);
-                if (vi >= 0 && self->sym->var_at(vi)->autodrop)
+                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[left].text2);
+                if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop)
                     return self->sup->fail("an 'own' variable can only be assigned in a statement");
             }
             if (oc == '+') op = 1;
@@ -2604,7 +2604,7 @@ impl ExprOps for Expr {
             /* D-029: the value-position assignment follows the same
                function-pointer signature rule as the statement form. */
             if (op == 0 && k2 == N_VAR) {
-                const char *lt = self->sym->var_type_text(
+                const char *lt = frontend::sym::sym_scope_var_type_text(self->sym, 
                     self->arena->nodes[left].text2);
                 if (lt && self->fnptr_sig_check(lt, right, aline, acol) != 0)
                     return -1;
@@ -2613,12 +2613,12 @@ impl ExprOps for Expr {
                which the container protocol forbids. */
             if (op == 0 && k2 == N_VAR
                 && self->arena->nodes[right].kind == N_VAR) {
-                int vi = self->sym->find_var(self->arena->nodes[left].text2);
-                int vj = self->sym->find_var(self->arena->nodes[right].text2);
-                if (vi >= 0 && vj >= 0 && !self->sym->var_at(vj)->cview
-                    && frontend::sym::ct_is_container_type(self->sym->var_at(vi)->type)
-                    && strcmp(self->sym->var_at(vi)->type,
-                              self->sym->var_at(vj)->type) == 0)
+                int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[left].text2);
+                int vj = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[right].text2);
+                if (vi >= 0 && vj >= 0 && !frontend::sym::sym_scope_var_at(self->sym, vj)->cview
+                    && frontend::sym::ct_is_container_type(frontend::sym::sym_scope_var_at(self->sym, vi)->type)
+                    && strcmp(frontend::sym::sym_scope_var_at(self->sym, vi)->type,
+                              frontend::sym::sym_scope_var_at(self->sym, vj)->type) == 0)
                     return tool::diag::ct_sem_error(aline, acol,
                         "a container is moved, not copied; use retain() or a function result",
                         self->sup->mem->path);
@@ -2692,8 +2692,8 @@ impl ExprOps for Expr {
                 int vi;
                 if (self->sup->is_iface_type_text(type, &ifc)
                     || (kind == N_VAR
-                        && (vi = self->sym->find_var(self->arena->nodes[recv].text2)) >= 0
-                        && self->sym->var_at(vi)->autodrop)) {
+                        && (vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[recv].text2)) >= 0
+                        && frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop)) {
                     tool::diag::ct_sem_error(line, col,
                         "'into' cannot take an interface or 'own' receiver",
                         self->sup->mem->path);
@@ -3915,10 +3915,10 @@ impl ExprOps for Expr {
                the emitter spells `(*name)` and the `out` walk can tell the
                parameter from a same-named shadow. */
             {
-                int rvi = self->sym->find_var(self->arena->nodes[n].text2);
-                if (rvi >= 0 && self->sym->var_at(rvi)->ref_param)
+                int rvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->ref_param)
                     self->arena->nodes[n].aux = 2;
-                else if (rvi >= 0 && self->sym->var_at(rvi)->out_param)
+                else if (rvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, rvi)->out_param)
                     self->arena->nodes[n].aux = 3;
             }
             self->sup->lex_next();
@@ -4114,8 +4114,8 @@ impl ExprOps for Expr {
                     if (self->sup->expr_type_text(args, &rtype) != 0)
                         return self->sup->fail("cannot infer the receiver type of a qualified method call");
                     if (self->arena->nodes[args].kind == N_VAR) {
-                        int vi = self->sym->find_var(self->arena->nodes[args].text2);
-                        if (vi >= 0 && self->sym->var_at(vi)->is_array) {
+                        int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[args].text2);
+                        if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                             rtype = runtime::text::ct_internf("%s *", rtype);
                             if (!rtype) return self->sup->fail("out of memory");
                         }
@@ -4222,7 +4222,7 @@ impl ExprOps for Expr {
                     return n;
                 }
                 if (self->lex->tok != T_PUNCT || !self->lex->tok_is("(")) {
-                    qc = self->sym->find_qualified_global(qv, self->arena->nodes[n].text2);
+                    qc = frontend::sym::sym_scope_find_qualified(self->sym, qv, self->arena->nodes[n].text2);
                     if (!qc) {
                         const char *etn;
                         int eti;
@@ -4275,7 +4275,7 @@ impl ExprOps for Expr {
                 if (self->types_mode && *self->types_mode
                     && frontend::sym::sym_fn_find(self->sym, self->arena->nodes[n].text2) < 0) {
                     const char *an0 = self->arena->nodes[n].text2;
-                    const char *ft = self->sym->var_type_text(an0);
+                    const char *ft = frontend::sym::sym_scope_var_type_text(self->sym, an0);
                     if (ft
                         && self->chk_callptr_args(ft, an0, args,
                                                   self->call_line, self->call_col) != 0)
@@ -4328,14 +4328,14 @@ impl ExprOps for Expr {
                                 const char *vbuf;
                                 if (self->sup->expr_type_text(ain, &vt) == 0
                                     && self->arena->nodes[ain].kind == N_VAR
-                                    && (vbuf = self->sym->var_type_text(
+                                    && (vbuf = frontend::sym::sym_scope_var_type_text(self->sym, 
                                             self->arena->nodes[ain].text2)) != 0)
                                     t = runtime::text::ct_internf("%s *", vbuf);
                                 else if (vt[0])
                                     t = runtime::text::ct_internf("%s *", vt);
                                 if (!t) return self->sup->fail("out of memory");
                             } else if (self->arena->nodes[a1].kind == N_VAR) {
-                                t = self->sym->var_type_text(self->arena->nodes[a1].text2);
+                                t = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[a1].text2);
                                 if (!t) return self->sup->fail("out of memory");
                             }
                         }
@@ -4381,7 +4381,7 @@ impl ExprOps for Expr {
                                     vt = runtime::text::ct_intern("double");
                                 } else if (vk == N_ADDR
                                            && self->arena->nodes[self->arena->nodes[valarg].a].kind == N_VAR) {
-                                    const char *it = self->sym->var_type_text(
+                                    const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
                                         self->arena->nodes[self->arena->nodes[valarg].a].text2);
                                     if (it) vt = runtime::text::ct_internf("%s *", it);
                                 }
@@ -4408,7 +4408,7 @@ impl ExprOps for Expr {
                             if (self->sup->expr_type_text(a2, &et) == 0
                                 && self->arena->nodes[a2].kind == N_ADDR
                                 && self->arena->nodes[self->arena->nodes[a2].a].kind == N_VAR) {
-                                const char *it = self->sym->var_type_text(
+                                const char *it = frontend::sym::sym_scope_var_type_text(self->sym, 
                                     self->arena->nodes[self->arena->nodes[a2].a].text2);
                                 if (it) {
                                     et = runtime::text::ct_internf("%s *", it);
@@ -4445,7 +4445,7 @@ impl ExprOps for Expr {
                 if (qc[0]) fi = frontend::sym::sym_fn_find(self->sym, qc);
                 else fi = frontend::sym::sym_fn_resolve(self->sym, self->arena->nodes[n].text2);
                 if (fi < 0) {
-                    const char *why = self->sym->last_error();
+                    const char *why = frontend::sym::sym_scope_last_error(self->sym);
                     if (why[0]) return self->sup->fail(why);
                 }
                 /* `p(args)` on a function-pointer variable: no function of that
@@ -4453,7 +4453,7 @@ impl ExprOps for Expr {
                    variable. Calls through a pointer are emitted uniformly as
                    `(*p)(args)` (D-7). */
                 if (fi < 0) {
-                    const char *vt = self->sym->var_type_text(self->arena->nodes[n].text2);
+                    const char *vt = frontend::sym::sym_scope_var_type_text(self->sym, self->arena->nodes[n].text2);
                     if (vt && strstr(vt, "(*"))
                         self->arena->nodes[n].aux = 1;
                 }
@@ -4651,19 +4651,19 @@ impl ExprOps for Expr {
                 }
                 self->arena->nodes[n].kind = N_CALL;
                 self->arena->nodes[n].a = (args == 0) ? -1 : args;
-            } else if (self->sym->find_var(self->arena->nodes[n].text2) >= 0) {
+            } else if (frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2) >= 0) {
                 /* a declared variable: a namespaced global is emitted under its
                    mangled C name, which is kept on the node for the emitter; a
                    bare name may not pick between two imported exports */
                 const char *cn;
                 const char *nm = self->arena->nodes[n].text2;
-                if (self->sym->var_ambiguous(nm)) {
+                if (frontend::sym::sym_scope_var_ambiguous(self->sym, nm)) {
                     char amsg[512];
                     snprintf(amsg, sizeof amsg,
                              "variable '%s' is exported by more than one namespace; use a qualified name", nm);
                     return self->sup->fail(amsg);
                 }
-                cn = self->sym->var_cname_text(nm);
+                cn = frontend::sym::sym_scope_var_cname_text(self->sym, nm);
                 if (cn && strcmp(cn, nm) != 0) {
                         self->arena->nodes[n].text3 = runtime::text::ct_intern(cn);
                         if (!self->arena->nodes[n].text3) return self->sup->fail("out of memory");
@@ -5397,14 +5397,14 @@ static int pf_dollar(struct Expr *self, int n)
     mname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                          self->lex->tokstr.len);
     if (!mname) return self->sup->fail("out of memory");
-    mvi = self->sym->find_var(mname);
+    mvi = frontend::sym::sym_scope_find_var(self->sym, mname);
     if (mvi < 0)
         return self->sup->fail("'$' target must be a declared variable");
-    if (self->sym->var_at(mvi)->autodrop || self->sym->var_at(mvi)->borrowed)
+    if (frontend::sym::sym_scope_var_at(self->sym, mvi)->autodrop || frontend::sym::sym_scope_var_at(self->sym, mvi)->borrowed)
         return tool::diag::ct_sem_error(dl, dc,
             "own/borrow cannot be a '$' target (PH-76)",
             self->sup->mem->path);
-    if (strncmp(self->sym->var_at(mvi)->type, "const ", 6) == 0)
+    if (strncmp(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, "const ", 6) == 0)
         return tool::diag::ct_sem_error(dl, dc,
             "a const value cannot be a '$' target (PH-76)",
             self->sup->mem->path);
@@ -5427,7 +5427,7 @@ static int pf_dollar(struct Expr *self, int n)
             self->chk_line = dl;
             self->chk_col = dc;
             self->chk_arg = 0;
-            if (self->chk_assignable(self->sym->var_at(mvi)->type, rty, 0, 8) != 0)
+            if (self->chk_assignable(frontend::sym::sym_scope_var_at(self->sym, mvi)->type, rty, 0, 8) != 0)
                 return -1;
         }
         (void)mz;
@@ -5475,11 +5475,11 @@ static int pf_subscript(struct Expr *self, int n)
     int s_slice = 0;
     int s_array = 0;
     if (n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-        svi = self->sym->find_var(self->arena->nodes[n].text2);
+        svi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (svi >= 0) {
-            s_slice = self->sym->var_at(svi)->is_slice;
-            s_array = self->sym->var_at(svi)->is_array && !s_slice
-                      && !self->sym->var_at(svi)->is_fnparam;
+            s_slice = frontend::sym::sym_scope_var_at(self->sym, svi)->is_slice;
+            s_array = frontend::sym::sym_scope_var_at(self->sym, svi)->is_array && !s_slice
+                      && !frontend::sym::sym_scope_var_at(self->sym, svi)->is_fnparam;
         }
     }
     if (s_slice || (s_array && slice_range_ahead(self->lex))) {
@@ -5487,10 +5487,10 @@ static int pf_subscript(struct Expr *self, int n)
         self->sup->note_slice();
         int bc = self->lex->tokstart - self->lex->lstart + 1;
         const char *selem;
-        int sc = s_slice ? self->sym->var_at(svi)->slice_const : 0;
+        int sc = s_slice ? frontend::sym::sym_scope_var_at(self->sym, svi)->slice_const : 0;
         int hi = -1;
-        selem = s_slice ? self->sym->var_at(svi)->slice_elem
-                        : self->sym->var_at(svi)->type;
+        selem = s_slice ? frontend::sym::sym_scope_var_at(self->sym, svi)->slice_elem
+                        : frontend::sym::sym_scope_var_at(self->sym, svi)->type;
         self->sup->lex_next();          /* `[` */
         idx = self->parse_expr();
         if (idx < 0) return -1;
@@ -5507,7 +5507,7 @@ static int pf_subscript(struct Expr *self, int n)
                inferred `[]` length and a slice base are checked at
                run time by `__ct_slice_range` instead. */
             if (s_array) {
-                int an = slice_array_len(self->sym->var_at(svi)->dims);
+                int an = slice_array_len(frontend::sym::sym_scope_var_at(self->sym, svi)->dims);
                 if (an >= 0 && self->arena->nodes[idx].kind == N_NUM) {
                     int lo = (int)self->arena->nodes[idx].num;
                     int hv = (hi < 0) ? an
@@ -5527,7 +5527,7 @@ static int pf_subscript(struct Expr *self, int n)
             if (m < 0) return -1;
             self->arena->nodes[m].text = runtime::text::ct_intern(selem);
             if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].text2 = runtime::text::ct_intern(self->sym->var_at(svi)->cname);
+            self->arena->nodes[m].text2 = runtime::text::ct_intern(frontend::sym::sym_scope_var_at(self->sym, svi)->cname);
             if (!self->arena->nodes[m].text2) return self->sup->fail("out of memory");
             self->arena->nodes[m].aux = s_array ? 1 : 2;
             self->arena->nodes[m].a = n;
@@ -5932,8 +5932,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        dispatch; a slice has no vtable. */
     if (!arrow && strcmp(fname, "get") == 0
         && n >= 0 && self->arena->nodes[n].kind == N_VAR) {
-        int gvi = self->sym->find_var(self->arena->nodes[n].text2);
-        if (gvi >= 0 && self->sym->var_at(gvi)->is_slice) {
+        int gvi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        if (gvi >= 0 && frontend::sym::sym_scope_var_at(self->sym, gvi)->is_slice) {
             const char *gelem;
             self->sup->note_slice();
             args = self->parse_args();
@@ -5942,15 +5942,15 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                 return self->sup->fail("slice get() takes exactly one index");
             m = self->sup->new_node(N_SLICE_GET);
             if (m < 0) return -1;
-            gelem = self->sym->var_at(gvi)->slice_elem;
-            if (self->sym->var_at(gvi)->slice_const) {
+            gelem = frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_elem;
+            if (frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_const) {
                     self->arena->nodes[m].text = runtime::text::ct_internf("const %s", gelem);
                     if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
             }
             else
                 self->arena->nodes[m].text = runtime::text::ct_intern(gelem);
                 if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
-            self->arena->nodes[m].aux = self->sym->var_at(gvi)->slice_const;
+            self->arena->nodes[m].aux = frontend::sym::sym_scope_var_at(self->sym, gvi)->slice_const;
             self->arena->nodes[m].a = n;
             self->arena->nodes[m].b = args;
             self->arena->nodes[m].line = mline;
@@ -6164,8 +6164,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                         is_cl = 1;
                         clnode = ca;
                     } else if (self->arena->nodes[ca].kind == N_VAR) {
-                        int cv = self->sym->find_var(self->arena->nodes[ca].text2);
-                        if (cv >= 0 && self->sym->var_at(cv)->is_closure) is_cl = 1;
+                        int cv = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[ca].text2);
+                        if (cv >= 0 && frontend::sym::sym_scope_var_at(self->sym, cv)->is_closure) is_cl = 1;
                     }
                     if (!is_cl) continue;
                     if (clnode >= 0 && pair_ok
@@ -6446,10 +6446,10 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                         int ai, vi;
                         for (ai = args; ai > 0; ai = self->arena->nodes[ai].next) {
                             if (self->arena->nodes[ai].kind != N_VAR) continue;
-                            vi = self->sym->find_var(self->arena->nodes[ai].text2);
+                            vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[ai].text2);
                             if (vi < 0) continue;
-                            if (self->sym->var_at(vi)->autodrop
-                                || self->sym->var_at(vi)->borrowed)
+                            if (frontend::sym::sym_scope_var_at(self->sym, vi)->autodrop
+                                || frontend::sym::sym_scope_var_at(self->sym, vi)->borrowed)
                                 return tool::diag::ct_sem_error(mline, mcol,
                                     "a container cannot hold an 'own' or 'borrow' value",
                                     self->sup->mem->path);
@@ -6591,8 +6591,8 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
     if (!self->sup->is_iface_type_text(rtype, &it)) {
         const char *rt2 = rtype;
         if (self->arena->nodes[n].kind == N_VAR) {
-            int vi = self->sym->find_var(self->arena->nodes[n].text2);
-            if (vi >= 0 && self->sym->var_at(vi)->is_array) {
+            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+            if (vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->is_array) {
                 rt2 = runtime::text::ct_internf("%s *", rt2);
                 if (!rt2) return self->sup->fail("out of memory");
             }
@@ -6967,8 +6967,8 @@ int expr_borrow_root(struct Expr *self, int n)
             continue;
         }
         if (k == N_VAR) {
-            int vi = self->sym->find_var(self->arena->nodes[n].text2);
-            return vi >= 0 && self->sym->var_at(vi)->cview;
+            int vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+            return vi >= 0 && frontend::sym::sym_scope_var_at(self->sym, vi)->cview;
         }
         if (k == N_MCALL
             && (self->arena->nodes[n].aux == 9 || self->arena->nodes[n].aux == 10)
