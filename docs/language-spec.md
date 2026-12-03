@@ -194,7 +194,8 @@ ct check --types hello.ct               # 可选类型检查
 | --- | --- |
 | `ct-ast file.ct -o file.c` | 单文件编译（不解析 `import`） |
 | `ct build main.ct -o prog` | 多文件构建；`import` 生效，最后调用 `cc` |
-| `ct build --emit-c main.ct -o dir` | 多文件构建，只写生成的 `.c` / `.h` |
+| `ct build --emit-c main.ct -o dir` | 多文件构建，只写生成的 C：用户 `.c`/`.h` + 一份 `ct_runtime.c`/`ct_runtime.h` |
+| `ct build --emit-c=single main.ct -o dir` | 单文件 C：用户代码在前、`lib/core` 运行时段后置；每个用户函数带 `/* file.ct:NN */` 回溯标记 |
 | `ct build --check-level=off\|warn\|error main.ct -o prog` | 构建时运行 B 的 `--types` 检查（v0-PH-85 / SH-115 / v1-PH-1 S3）：**默认 `error`**，报告并阻断、不写产物；显式 `warn` 把发现按 `warning:` 报告、构建继续并写产物（生成物与 `off` 逐字节相同）；`off` 是静默逃生口 |
 
 **B 检查的构建接线（v0-PH-85，D2 = B+）**：`ct build --check-level=…` 把 `ct check --types`
@@ -2945,6 +2946,8 @@ struct ServerConfig copy = live into { .port = 9090; };  /* 左值：直接改 l
 ## 4.57 C ABI 静态库（`ct build --lib`，Phase 39，仅 ct-ast）
 
 - **入口**：`ct build --lib [-o <archive>] [--outdir <dir>] <root.h.ct>`；`--lib` 只允许 `build`，与 `--emit-c` 互斥，`compile` / `check` 下报 usage 错误。
+`--emit-c` 在 `build` 下有两种取值：默认 `multi`（用户 TU + `ct_runtime.c/.h`），
+`--emit-c=single`（单文件，用户代码在前、运行时段后置）；非法取值非零退出并列出两种形态。
 - **导出面**：只取根 `.h.ct` 单元内有定义、带 `pub` 的函数。签名只允许内建标量、`void`、指针（含具名 struct 指针 / 函数指针）、数组参数（decay 成指针）；按值 struct/union、trait/接口值、`Vec`/`Map`/`Option`/`Result`/`Str`、`own` 报 `'<name>' cannot be exported: <reason>`（L39-1）。泛型模板不导出，报 `'<name>' not exported: generic template has no external symbol`（L39-1w），构建继续。
 - **硬错**：根不是 `.h.ct` 或没有候选（L39-2）；含 `main`（L39-3）；含 `pub` 全局（L39-4）；含带 C shim 的 `.m.ct`（L39-5）。L39-1/2/3/4/5 都带 `文件:行:列`，不写 `.a` / `.abi.h`。
 - **非根 `pub`**：被 import 单元的 `pub` 与根内 `pub extern` 不进入 ABI，只给 `<n> pub function(s) are not part of the ABI surface (imported or extern)` 汇总警告（L39-6）。

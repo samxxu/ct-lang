@@ -63,3 +63,63 @@
 
 - 依赖 `v1.2.4` 建立的 G1/G2 门禁基线；否则无法证明“用户代码前置”没有引入回归。
 - 运行时段后置会改变单文件产物布局，需确认 C 宿主包含顺序与静态初始化顺序不变。
+
+## 5 处置（DEV，2026-12-03）
+
+`baseline: 84c3c945`（v1.2.5）。先红后绿：`test(emit): SH-130 红` 提交测试与夹具，
+实现提交（本批）转绿；两提交均由 DEV 提，红证待 VERIFY 认定。
+
+### 5.1 两形态
+
+- 默认 `ct build --emit-c`：用户 `.c`/`.h` + 一份 `ct_runtime.c`/`ct_runtime.h`；
+  用户 TU 只 `#include "ct_runtime.h"`；`cc <user>.c ct_runtime.c` 可直接构建；
+  同目录 runtime 只一份，逐 unit 的 `Vec.c`/`String.c` 等不再出现。
+- `ct build --emit-c=single`：一个 `.c`；用户代码（含 `main`）在前，运行时段在
+  文件尾（`/* ---- ct runtime (lib/core) ---- */` 之后）；每个用户函数带
+  `/* file.ct:NN */` 回溯标记。
+- `--emit-c=bogus` 非零退出并打印 `multi`/`single` 两种取值；`build --help` 同时列出。
+  compile 模式仍只产单文件，接受 `--emit-c[=single]`，`=multi` 明确拒绝。
+- `ct build`（不带 `--emit-c`）的每单元 `.c`/`.h` 结构不变。
+
+### 5.2 回溯与确定性
+
+- 两形态的用户函数都补 `/* <source>:<line> */`（用户 unit 的节点范围过滤，运行时段与
+  foreign instance 不加标记）；`ct build` 默认形态的 `#line` 语义不变。
+- 发射器对 banner / `#line` 使用 `ct_stable_path`：相对路径原样、`lib/core|lib/std`
+  归一为库相对路径、其他绝对路径取 cwd 相对或 basename；产物不再写绝对路径。
+- 同输入两次输出到不同目录，路径归一后 `cmp` 逐字节一致（`test/ast/sh130_emit_modes.sh`）。
+
+### 5.3 门禁与证据
+
+- 红证（baseline 编译器，独立 `/tmp` 归档构建）：
+
+```console
+$ TMPDIR=/tmp/sh130-tmp sh test/ast/sh130_emit_modes.sh /tmp/sh130-tmp/base-ct
+FAIL build --help lists both --emit-c shapes: ...
+FAIL --emit-c=bogus usage: ctc: unknown option '--emit-c=bogus'
+FAIL default product files: Str.c Str.h ... Vec.c Vec.h modes.c
+...
+sh130-emit-modes: FAIL (5 passed, 21 failed)   # exit 1
+
+$ TMPDIR=/tmp/sh130-tmp bash test/goldens/check-emit-goldens.sh /tmp/sh130-tmp/base-ct
+FAIL single: ctc: unknown option '--emit-c=single'
+FAIL multi emit.c: output differs ... -#include "ct_runtime.h" +#include "Vec.h"
+```
+
+- 绿证（实现后，seed 编译器）：
+
+```console
+$ sh test/ast/sh130_emit_modes.sh <ct-ast>
+sh130-emit-modes: 22 passed
+$ bash test/goldens/check-emit-goldens.sh <ct-ast>
+check-emit-goldens: 4/4
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+- 两形态 golden 由编译器生成：`test/goldens/ast/sh130/multi/{emit.c,ct_runtime.c,
+  ct_runtime.h}`、`.../single/emit.c`。
+- tour：`examples/tour/17_cli/emit_modes/` + `run.sh` 的 `emit-modes` 模式，覆盖默认、
+  `=single`、非法取值三条路径。
+- 既有 layer/codegen 夹具按新产物形状更新：`sh113`、`sh120`、`p64`、`sh126`、
+  `cap_path`、`intern_pool`、`p88_metrics`。goldens 未手写，均由编译器生成后核对。

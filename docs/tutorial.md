@@ -426,7 +426,8 @@ int main(void) { dog_get()->hi(); return 0; }
 ```sh
 ct build -I . main.ct -o app        # 默认：生成的 C 放进 .ctbuild/，一步产出可执行文件 app
 ./app                               # woof 7（shapes.h.ct / impl_dog.h.ct / main.ct）
-ct build --emit-c -I . main.ct -o build   # 只发 C：每单元 .c/.h，并打印建议的 cc 行
+ct build --emit-c -I . main.ct -o build   # 只发 C：用户 TU + ct_runtime.c/.h，并打印建议的 cc 行
+ct build --emit-c=single -I . main.ct -o one  # 单文件：用户代码在前，运行时段后置
 ```
 
 要点：
@@ -586,7 +587,7 @@ int main(void)
 }
 ```
 
-`ct build --emit-c main.ct -o out/` 只产出 `main.c`（没有 `libc.c`），调用点被直接替换成 `getenv(("HOME"))`；
+`ct build --emit-c main.ct -o out/` 产出 `main.c` 与独立的 `ct_runtime.c/.h`（没有内嵌运行时），调用点被直接替换成 `getenv(("HOME"))`；
 prologue 的 `#include <stdlib.h>` 已展开进 `main.c`，没有 wrapper、没有 vtable。类型宿主同理：
 `map trait CStr for type char *` 让 `char a[] = "42"; a.to_int()` 直接变成 `atoi((a))`。
 可运行例子见 `test/modules/map_unit{,_type,_cross}`。
@@ -1959,7 +1960,8 @@ ct build bin.ct -o bin && ./bin
 | `ct <in.ct> -o <out.c>` | 指定输出路径 |
 | `ct check <in.ct>` | 只跑受限语义检查、不写 `.c`（仅单文件单元，`import` 不被接受）：调用点 arity / 实参类型 / trait 方法歧义 / impl 签名漂移（及既有 leak / 借用类发现）以 `error:` 报告，有任何发现退出 `1`，干净退出 `0` |
 | `ct build <in.ct>… [-o <exe>]` | 多文件构建：默认把生成的 `.c` 放进 `.ctbuild/`，再调用 C 编译器产出可执行文件（`-o` 是文件名，默认 `a.out`） |
-| `ct build --emit-c … -o <dir>` | 只发 C：每单元一份 `.c`/`.h`，`-o` 是输出目录，并打印建议的 `cc` 行；带增量缓存 |
+| `ct build --emit-c … -o <dir>` | 只发 C：用户 TU + 一份 `ct_runtime.c/.h`，`-o` 是输出目录，并打印建议的 `cc` 行；带增量缓存 |
+| `ct build --emit-c=single … -o <dir>` | 只发一个 `.c`：用户代码在前，`lib/core` 运行时段后置，每个用户函数带 `/* file.ct:NN */` 标记 |
 | `ct build … --runtime-checks` | 在接口派发前检查空 vtable，空则带 `文件:行` abort；默认关闭，关闭时产物不变 |
 | `ct build … --outdir <dir>` | 默认形态下改中间产物目录（默认 `.ctbuild/`） |
 | `ct build … --cc <path>` / `--cflags <s>` / `--ldflags <s>` | 透传 C 编译器与编译/链接参数（可重复，也可空格分隔）；标志值按 shell 片段原样拼进命令，**不要传入不可信内容** |
