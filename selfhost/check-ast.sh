@@ -8039,6 +8039,20 @@ else
 fi
 
 echo
+echo "== SH-126 B3 Symbols narrow entries =="
+# Symbols keeps one state object and narrows its cross-unit surface to four
+# `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).
+# A consumer pointed back at `sym->method(...)` compiles and changes no output,
+# so `tools/sym_layout_check.py` re-derives the grouping and the call sites from
+# the tree; its selftest proves each violation turns it red.
+if python3 tools/sym_layout_check.py --check >"$work/symlayout.out" 2>"$work/symlayout.err" \
+   && python3 tools/sym_layout_check.py --selftest >"$work/symlayout.st" 2>&1; then
+    ok "SH-126 Symbols narrow entries ($(cat "$work/symlayout.out"))"
+else
+    bad "SH-126 Symbols narrow entries" "$(cat "$work/symlayout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== Phase 22: loop(n), the countable shorthand =="
 # `loop(<count>) { … }` is pure sugar for the native `for` it prints. Every
 # probe prints both spellings, so "equivalent" is executable. `loop` is a
