@@ -525,11 +525,120 @@ goldens 25/25、fixpoint 两轮。
 
 ### 10.6 未做（下一窗口的完整片）
 
-- **Module → `BuiltinLayer`**：`builtin_units[9]` / `builtin_live[9]` 的命名槽位
-  替换会改 `builtin_slot` 的索引契约，牵动 emit/plan 两处循环；本窗口未动。
-- **Module → `CcCommand`**：`--emit-c` 建议行与默认链接行的逐 token 组合
-  尚未抽成 `struct CcOptions` + 纯函数；需先补驱动夹具（stdout 逐字节）。
-- **Symbols 四组窄入口**：`SymbolOps` 54 方法 → `sym_type_*` / `sym_fn_*` /
-  `sym_scope_*` / `sym_adt_*`；调用点面大，需独立设计与逐组红证。
+- **Module → `BuiltinLayer`**：**已完成**（基线 `3d80be93`，见 §10.7）。
+  `struct BuiltinLayer` 持有 `unit[9]` / `live[9]` / `n`，Module 只走九个
+  访问器；文件名表 + 槽位数 + Box 判定也是数据（S10）。
+- **Module → `CcCommand`**：**已完成**（基线 `3d80be93`，见 §10.7）。
+  `struct CcOptions` + `cc_compose()` 同时服务 `--emit-c` 建议行与默认链接行；
+  驱动 stdout 夹具 `test/ast/sh126_cc_stdout.sh` 逐 token 钉住四条样本。
+- **Symbols 四组窄入口**：**未开工**。`SymbolOps` 54 方法 →
+  `sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`；调用点约 1,800 处、
+  跨 30 余单元，需独立设计与逐组红证，本窗口按“不半搬”未动代码。
 - **B4**：未开工（`Expr` 大函数 / `Lower` 拆 5 单元 / `EmitExpr` 抽
   `OwnershipPlanner`）。
+
+## 10.7 B3 续片（2026-12-03，基线 `3d80be93`；状态仍 open，待 REV）
+
+基线 `3d80be93`（B3 前两片 + 文档已合入）；`CTC_VERSION` 仍 1.2.4。本窗口补完
+B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，每片两段
+（搬移/值对象 J1 + S10 范式），先红后绿、独立提交、每段独立 seed/p88。
+**Symbols 四组窄入口与 B4 未开工**，按“不半搬”停在完整可编译片。
+全部提交在本 worktree，未 push、未 tag、未手改 bootstrap。
+
+### 10.7.1 提交链（自下而上，共 16 个提交）
+
+| 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- | --- |
+| BuiltinLayer | ① 搬移 | `f433d0b5` | `d179ecb9` | `1dcf986d` | `06f819b2` |
+| BuiltinLayer | ② S10 | `440074b7` | `63eeb5b9` | `a9db9451` | `b9f3028f` |
+| 测试适配 | — | — | `4246bb1f` | — | — |
+| CcCommand | ① 搬移/值对象 | `b7550bcf` | `f5c79e3d` | `7c3201f6` | `66ba3caf` |
+| CcCommand | ② S10 | （同上红证） | `4e8e9bcd` | `8b8ad0a3` | `108cca61` |
+
+`4246bb1f` 是 `test/ast/sh120_split.sh` 的静态落点适配（槽位行与装载表从
+`Module` 搬到 `BuiltinLayer`）；行为判据未变（九槽位、Str 在 String 前、
+四个 UTF-16 单元、Driver 八槽位）。
+
+### 10.7.2 红证（T-7 格式，均为实现前首跑）
+
+| 片/段 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| BuiltinLayer ①+② | `3d80be93` | `python3 tools/b3_layout_check.py --check` | 1 | `FAIL: builtin: BuiltinLayer.h.ct is missing`；`builtin_layer_init/add/count/unit/slot/live/... must have exactly one definition, found 0`；`S10: Module still declares builtin_units[] / builtin_live[]`；`Module must ask builtin_layer_*()` |
+| BuiltinLayer ② | `d179ecb9` | 同上 | 1 | `S10: BuiltinLayer must expose builtin_layer_slot_count()/file()/is_box()`；`must carry the g_layer_files[] name table`；`still hard-codes bi == 7`（16 条） |
+| CcCommand ①+② | `3d80be93` | 同上 | 1 | `FAIL: cc: CcCommand.h.ct is missing`；`cc_compose must have exactly one definition`；`S10: Module must hold struct CcOptions`；`Module must compose its cc line through cc_compose()`；`Module still spells the link output token inline` |
+| CcCommand ② | `b7550bcf` 后（段①绿） | 同上 | 1 | `FAIL: cc: S10: Module still spells the link output token inline` |
+
+`tools/b3_layout_check.py` 的 builtin scope 3 负例 + cc scope 1 负例进
+`--selftest`（缺单元、回插 `builtin_units[]`、直接读 `builtins.unit[]`、
+回插文件名梯子、内联 `"cc"` token），段②绿时 13 个负例全红。
+
+### 10.7.3 J1 / S10 / 驱动 stdout 夹具
+
+- **J1（用户语料逐字节）**：每段绿提交前用基线编译器 `/tmp/ct-sh126b3b/ct-seed`
+  与本片编译器逐文件比 `test/cases + test/ast + examples + lib` 的 **1,254**
+  个 `.ct`：退出码 + stderr + `-o` 生成 C 全同（每段 `differences 0`）。
+  自举不动点 2 轮逐字节；`check-goldens-ast` 25/25。
+- **BuiltinLayer S10**：文件名表 `g_layer_files[9]` + `builtin_layer_slot_count()`
+  / `builtin_layer_file()` / `builtin_layer_is_box()` 进单元；`Module` 的九臂
+  三目与 `bi == 7` 删除。保留 C 形态的只有 `int unit[9]` / `int live[9]`
+  两行本身（`pub struct` 进生成头，宏不跨单元，故长度用字面量 9）。
+- **CcCommand**：`--emit-c` 建议行与默认链接行共用 `struct CcOptions` +
+  `cc_compose()`；选择（层 liveness、shim 根去重、产品源、shim 源）留在
+  `Module.cc_options()`，顺序与转义只在 CcCommand 一份。
+- **驱动 stdout 夹具**：`test/ast/sh126_cc_stdout.sh` 四条样本（plain /
+  `--std=gnu99` / 层 `Vec` / 层 `Str`+`String`），把临时输出目录归一为
+  `@OUT@` 后逐 token 比对，并断言只打一行、不运行 cc；基线实跑
+  5 passed / 0 failed，挂进 `check-ast.sh` 的 CLI 段。`--cflags "-O1; touch /tmp/x"`
+  仍 exit 2 且诊断 `compiler flags contain a shell metacharacter` 不变。
+
+### 10.7.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b3b`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两片各 4 段，1,254 × 文件 `differences 0`；goldens 25/25 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift |
+| J3 seed | 每段 `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红；末版 **89 .c + 91 .h** |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 见 §10.7.5；`check-warnings` 见 §10.7.5 |
+| J5 p88 | `emitted_after` 109511 → 109827 → 109853 → 110347 → 110276，每段同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 见 §10.7.5；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿 |
+| J7 单元 | `BuiltinLayer` / `CcCommand` 各一个命名 main type；import 单向无环；`b3_layout_check` 4 scope 绿 |
+| J8 记录 | 本节；版本仍 1.2.4；未 push、未 tag；回滚点见 §10.7.5 |
+| S10 | BuiltinLayer 文件表 + CcCommand 值对象/单函数，见 §10.7.3 |
+
+### 10.7.5 终验与回滚点
+
+终验（HEAD `108cca61`，即本节文档提交前的代码状态；本机 macOS arm64，
+`TMPDIR=/tmp/ct-sh126b3b`）：
+
+- `bash selfhost/check-all.sh` → exit 0，`check-all: OK (9 hard gates green)`
+  - gate 1 L0 / gate 7 package manager / gate 8 `check-ast` / gate 9
+    `check-warnings` / gate 10 semantics / gate 11 `check-docs` / gate 12
+    goldens 25/25 / gate 13 `check-seed`（89 .c + 91 .h，两轮逐字节）/
+    gate 14 security 全绿
+- `python3 tools/b3_layout_check.py --check` → `4 scope(s) split by responsibility`；
+  `--selftest` 13 负例红
+- `python3 tools/limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift
+- `bash selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿；
+  `python3 tools/layering_check.py --check` 见终验原始输出
+- `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
+  `emitted_after=110276`
+- `g0` / `g1` / `g6` / `g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag
+- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）
+
+回滚点（每段独立可退）：
+
+- BuiltinLayer ①：`git revert d179ecb9` 回 Module 三行并行状态；
+  `1dcf986d` / `06f819b2` 各自可退。
+- BuiltinLayer ②：`git revert 63eeb5b9` 回九臂三目；`a9db9451` / `b9f3028f`
+  各自可退；`4246bb1f` 只动测试。
+- CcCommand ①：`git revert f5c79e3d` 回 `--emit-c` 内联拼写；`7c3201f6` /
+  `66ba3caf` 各自可退。
+- CcCommand ②：`git revert 4e8e9bcd` 回默认链接行内联；`8b8ad0a3` /
+  `108cca61` 各自可退。
+
+### 10.7.6 仍未开工
+
+- **Symbols 四组窄入口**：54 方法、约 1,800 调用点、跨 30 余单元；本窗口
+  只完成设计与调用面盘点，未改代码。
+- **B4**：`Expr` 大函数 / `Lower` 拆 5 单元 / `EmitExpr` 抽
+  `OwnershipPlanner`，按批次顺序在 B3 之后。
