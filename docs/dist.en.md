@@ -154,3 +154,17 @@ as success.
 | Reproducible | No bit-for-bit reproduction: tar mtime/uid are not normalised, and the zig version affects the artefact too; a release pins that one artefact by `.sha256` |
 | Revocation | There is no signing/pin infrastructure (item 6 of D-014); only sha256 + a stable URL |
 | Upload | This card does not push and does not tag; the artefact is generated and verified in the local `dist/`, and the upload is performed by the release action |
+
+## 6. Accepted residuals (installer)
+
+The full threat model and the eight dispositions are in
+[security/threat-model.md（中文）](security/threat-model.md) section 2; this table records only the
+items that touch the installer and the artefact:
+
+| Residual | Status | Condition |
+| --- | --- | --- |
+| TOCTOU between the check and `rm`/write | accepted | A POSIX shell has no `O_NOFOLLOW`; the installer shrinks the window and pins directories with `cd -P`, and does not claim atomicity |
+| `$top` is a symlink | fixed | Resolved once to its physical path, with G10 regression; still bounded by the TOCTOU window above |
+| `PATH` inheritance | accepted | The installer resolves `cc`/`tar`/`curl` through the caller's `PATH`; CI or privileged installs use a clean `PATH` or absolute paths |
+| post-link injection | accepted | The install tree is user-writable; whoever can write it already owns the user, and swapping the output directory between compile and archive is the same boundary |
+| root install write-through | accepted | Install only from a trusted source tree; the shared prefix's parent must be root-controlled; the installer is not a privilege-escalation tool |

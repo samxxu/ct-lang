@@ -108,3 +108,50 @@ check-install: OK (seed-built ct, clean copy, version 1.2.6)    # exit 0；28 �
 2. 跨进程 common symbol 若维持边界，引用 SEC-22 的边界段并写 `accepted`；
 3. 接受项落到一份威胁模型或安装器文档的「已接受残余」节，并在本卡链接；
 4. 完成后由 REV 按本表逐项复跑 `test/security/run.sh` 与 `check-install.sh` 再转 `verified`。
+
+## 7 DEV 处置（2026-12-04，基线 `bc9b62c69` / v1.2.6）：8 项逐条结论
+
+> 本节是 DEV 的处置与证据，不改 front-matter `status`（维持 `open`，等 REV 独立复核）。
+> 不改代码、版本、tag；未 push。8 项的统一威胁模型与信任边界写在
+> [`docs/security/threat-model.md`](../../docs/security/threat-model.md)；
+> 安装器相关的接受项同时登记在 [`docs/dist.md`](../../docs/dist.md) §6。
+
+### 7.1 逐项表
+
+| # | 残余项 | 状态 | 证据 | 残余/条件 | 决策人 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 安装器 TOCTOU | accepted | `install.sh:279-320`（`cd -P` 逐层固定）；`selfhost/check-install.sh` G1–G10 | POSIX shell 无 `O_NOFOLLOW`；`test -L` 到 `cd`、目录刷新两段不可原子化，接受窗口 | 用户（FR-11 A）；REV |
+| 2 | `$top` 链接 | fixed | `install.sh:244-247` 解析一次 `pwd -P`；G10 造 symlink `$top` 断言 `rc=0` 且落在真实目录 | 已修；解析后换链接不再重定向 | DEV；REV |
+| 3 | 跨进程/预编译库同名 common symbol | accepted | [SEC-22](sec-22-codegen-robustness.md) §残余（程序级表只覆盖同一次 `ct build`）；`test/ast/p_sec22.sh`、`test/ast/p_sec19a.sh` | 不改 mangle/ABI 即不可见；未初始化全局可能被静默合并，不依赖链接器兜底 | 用户（FR-11 A）；REV |
+| 4 | `PATH` 继承 | accepted | `install.sh:103-158,186-206`；`selfhost/ct-ast/frontend/module/Module.h.ct:4602,4649,4678` | 安装器/`ct build` 按调用者 `PATH` 解析 `cc`/`ar`/`tar`/`curl`；能改 `PATH` 者已在同一用户边界。CI/提权安装用干净 `PATH` 或绝对 `CC`/`AR` | 用户（FR-11 A）；REV |
+| 5 | post-link 注入 | accepted | `install.sh:300-348`（临时名 + `mv -f`、拒绝预置链接）；`Module.h.ct:5196-5211`（`ar` 只收本次显式对象名） | 安装后替换启动器 / 编译与归档之间替换输出目录，都以“攻击者可写该目录”为前提，属同一用户边界 | 用户（FR-11 A）；REV |
+| 6 | `build.sh` 回退 | accepted | `Module.h.ct:4611-4687`：`ar rcsD` 失败回退 `ZERO_AR_DATE=1 ar rcs` | 只影响归档时间戳/可复现性，不改变可见符号；安全性并入第 4 项 | 用户（FR-11 A）；REV |
+| 7 | `ld -r` 前缀 | closed | `selfhost/ct-ast/**` 无 `ld` 调用（`grep -rn '"ld\|ld -r'` 只命中 `ldiv_t`/`ldflags`）；`ct build` 停在 `.o` + `ar`，链接由用户的 `cc` 执行 | 该残余属已退役 L1/L2 本地化导出面（D-002 / battle p39-2）；当前实现不存在该面，将来引入需重新立案 | 用户（FR-11 A）；REV |
+| 8 | root 安装写穿 | accepted | `install.sh:212-348` 前缀校验、`$top` 解析、预置链接拒绝、`cd -P` 固定；[SEC-14](sec-14-installer-symlink.md) S2/S1 | 只从可信源码树安装；共享前缀父目录必须 root 独占；安装器不是提权工具；TOCTOU 同第 1 项 | 用户（FR-11 A）；REV |
+
+### 7.2 说明
+
+- 状态词只用卡片 §3 允许的 `fixed` / `accepted` / `closed`；`fixed` 只出现在本节
+  处置段，不写入 front-matter `status`。
+- 第 7 项按“当前实现不存在该面”记为 `closed`，不是“修好了”：证据是编译器不调用
+  `ld`，`-r` 只出现在历史 battle 证据里；若未来重新引入 `ld -r`，按新面立案。
+- 第 5、6 项的标签在原卡只列名字，本节按当前代码把“post-link”解释为安装后启动器/
+  载荷替换、把“build.sh 回退”解释为 `ar` 确定性回退，并把解释写进威胁模型；不把
+  未观测到的攻击面写成已修复。
+- 第 1 项 TOCTOU 仍是接受项，不声称消除；第 8 项 root 写穿的风险条件写在 §2 表。
+
+### 7.3 验收对照
+
+| 卡片 §3 判据 | 结果 |
+| --- | --- |
+| 8 项每项有明确状态与证据链接 | §7.1 表；逐项含 `file:line` 或测试名 |
+| 接受项写入威胁模型/安装器文档 | [`docs/security/threat-model.md`](../../docs/security/threat-model.md) §2；[`docs/dist.md`](../../docs/dist.md) §6 |
+| 修复项有 PoC 与回归 | `$top` 由 `check-install.sh` G10；TOCTOU 由 G1–G10 覆盖 |
+| `check-all.sh` 安全硬门禁通过 | `test/security/run.sh` 为 gate 14（10 PASS） |
+
+复跑：
+
+```sh
+bash test/security/run.sh        # 10 PASS, 0 EXPECTED-FAIL
+bash selfhost/check-install.sh   # 28 ok, 0 FAIL
+```

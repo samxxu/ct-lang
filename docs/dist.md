@@ -177,3 +177,16 @@ CI 的 `distribution artefact smoke` 步骤在出包后直接调用这个脚本�
 | 生成 C 确定性 | 同机 `--emit-c` 两次、路径归一后逐字节一致（[TEST-30](../issues/testing/test30-codegen-quality-gates.md) G3 硬门禁）；跨机只在发布时抽一台不同系统做记录性比对（`test/codegen-cross-os.tsv`），不阻断发布 |
 | 吊销 | 没有签名/pin 基础设施（D-014 第 6 条）；只提供 sha256 + 稳定 URL |
 | 上传 | 本卡不 push、不打 tag；产物在本地 `dist/` 生成并验证，上传由发布动作执行 |
+
+## 6. 已接受残余（安装器）
+
+完整威胁模型与 8 项结论见 [security/threat-model.md](security/threat-model.md) §2；
+这里只登记与安装器/产物直接相关的项：
+
+| 残余 | 状态 | 条件 |
+| --- | --- | --- |
+| 检查到 `rm`/写入之间的 TOCTOU | accepted | POSIX shell 无 `O_NOFOLLOW`；安装器已把窗口压到最小并用 `cd -P` 固定目录，不声称原子 |
+| `$top` 为 symlink | fixed | 解析一次物理路径，G10 回归；仍受上面 TOCTOU 窗口约束 |
+| `PATH` 继承 | accepted | 安装器按调用者 `PATH` 解析 `cc`/`tar`/`curl` 等；CI/提权安装用干净 `PATH` 或绝对路径 |
+| post-link 注入 | accepted | 安装树在用户可写目录；能写它就已拥有该用户；输出目录在编译与归档间被替换属同一边界 |
+| root 安装写穿 | accepted | 只从可信源码树安装；共享前缀父目录必须由 root 独占控制；安装器不是提权工具 |
