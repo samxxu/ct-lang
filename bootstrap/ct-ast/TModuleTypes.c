@@ -163,6 +163,7 @@ struct backend_lir_ct_lw_own_type;
 struct backend_lir_CleanupPlanner;
 struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
+struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
