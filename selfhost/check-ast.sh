@@ -8039,6 +8039,20 @@ else
 fi
 
 echo
+echo "== SH-126 B4 primary form split (parse_primary) =="
+# SH-126 B4 turns `Expr::parse_primary` into a dispatcher over one helper per
+# leading-token form and rewrites the moved diagnostics to `ct_internf`. A
+# re-inlined helper or a fixed `char msg[N]` + `snprintf` compiles and can
+# print the same short text, so `tools/b4_layout_check.py` re-derives the
+# shape and its selftest proves each violation turns it red.
+if python3 tools/b4_layout_check.py --check >"$work/b4layout.out" 2>"$work/b4layout.err" \
+   && python3 tools/b4_layout_check.py --selftest >"$work/b4layout.st" 2>&1; then
+    ok "SH-126 B4 primary split ($(cat "$work/b4layout.out"))"
+else
+    bad "SH-126 B4 primary split" "$(cat "$work/b4layout.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-126 B3 Symbols narrow entries =="
 # Symbols keeps one state object and narrows its cross-unit surface to four
 # `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).

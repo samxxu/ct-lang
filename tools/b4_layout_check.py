@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""b4_layout_check.py - SH-126 B4 responsibility ratchet for `parse_primary`.
+
+B4 splits the two remaining parser/backend giants by responsibility. The
+primary slice turns `Expr::parse_primary` into a dispatcher over one helper per
+leading-token form, and gives the S10 pass a machine-checked shape: diagnostics
+are built with `ct_internf` (no fixed `char msg[N]` + `snprintf` truncation).
+
+The first split (`parse_postfix`) was SH-127's; this tool only re-derives the
+B4 primary slice:
+
+  * `parse_primary` is a method defined exactly once and <= 150 lines;
+  * its body calls every `pp_*` form helper exactly once (the dispatch table);
+  * every helper is defined exactly once at file scope in `Expr.h.ct`;
+  * S10: no `snprintf(` and no fixed `char <msg>[N]` diagnostic buffer inside a
+    primary helper; at least the six diagnostics the split moved are built
+    through `ct_internf`.
+
+The S10 checks are deliberately structural: a copy of the old fixed-buffer
+pattern compiles and can even print the same short text, so only a tree read
+catches it.
+
+Usage: python3 tools/b4_layout_check.py --check [--root R]
+       python3 tools/b4_layout_check.py --selftest
+Exit: 0 ok, 1 a check failed, 2 usage / environment error.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import p85_inventory as inv
+
+CT = os.path.join("selfhost", "ct-ast")
+EXPR = os.path.join(CT, "frontend", "parse", "Expr.h.ct")
+
+# One helper per leading-token form, named in dispatch order. `pp_ident`
+# dispatches to the two static-call helpers and the value/qual/call arms.
+HELPERS = [
+    "pp_generic", "pp_number", "pp_string", "pp_offsetof", "pp_va_arg",
+    "pp_dollar", "pp_ident", "pp_paren", "pp_into_self",
+]
+SUB_HELPERS = [
+    "pp_tmpl_static", "pp_struct_static", "pp_qual", "pp_call", "pp_atomic",
+    "pp_name_value",
+]
+ALL = HELPERS + SUB_HELPERS
+
+PRIMARY_CAP = 150
+SNPRINTF_RX = re.compile(r"\bsnprintf\s*\(")
+BUFFER_RX = re.compile(r"\bchar\s+\w*(?:msg|buf)\w*\s*\[")
+INTERNF_RX = re.compile(r"\bct_internf\s*\(")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def unit_info(root):
+    path = os.path.join(root, EXPR)
+    if not os.path.isfile(path):
+        return None
+    return inv.parse_unit(root, EXPR)
+
+
+def funcs(info):
+    out = {}
+    for f in info["functions"]:
+        out.setdefault(f["name"], []).append(f)
+    return out
+
+
+def s10_errors(funcs_by_name):
+    """The moved diagnostics no longer go through a fixed buffer."""
+    errs = []
+    internf = 0
+    for name in ALL:
+        defs = funcs_by_name.get(name, [])
+        if len(defs) != 1:
+            continue
+        body = defs[0]["body"]
+        if SNPRINTF_RX.search(body):
+            errs.append("S10: %s still builds a diagnostic through `snprintf`; "
+                        "use `ct_internf`" % name)
+        if BUFFER_RX.search(body):
+            errs.append("S10: %s still declares a fixed diagnostic buffer"
+                        % name)
+        internf += len(INTERNF_RX.findall(body))
+    if internf < 6:
+        errs.append("S10: only %d `ct_internf` diagnostic site(s) in the "
+                    "primary helpers; the split moved six" % internf)
+    return errs
+
+
+def check(root):
+    errs = []
+    info = unit_info(root)
+    if info is None:
+        return ["primary: %s is missing" % EXPR]
+    fns = funcs(info)
+
+    prim = fns.get("parse_primary", [])
+    if len(prim) != 1:
+        errs.append("primary: parse_primary must have exactly one definition, "
+                    "found %d" % len(prim))
+    else:
+        body = prim[0]["body"]
+        lines = body.count("\n") + (0 if body.endswith("\n") else 1)
+        # p85's body excludes the signature line; the fn_size cap counts it.
+        lines += 1
+        if lines > PRIMARY_CAP:
+            errs.append("primary: parse_primary is %d lines (cap %d); split the "
+                        "form bodies out" % (lines, PRIMARY_CAP))
+        for name in HELPERS:
+            if not re.search(r"\b%s\s*\(" % name, body):
+                errs.append("primary: the dispatcher never calls `%s`" % name)
+        # The two static-call forms and the value/qual/call arms live under
+        # `pp_ident`; `pp_atomic` is reached from the call arm. Every sub
+        # helper must be called from a helper body, not re-inlined.
+        helper_text = "\n".join(fns[n][0]["body"] for n in ALL if n in fns)
+        for name in SUB_HELPERS:
+            if not re.search(r"\b%s\s*\(" % name, helper_text):
+                errs.append("primary: no form helper calls `%s`" % name)
+    for name in ALL:
+        defs = [f for f in fns.get(name, []) if f["kind"] == "free"]
+        if len(defs) != 1:
+            errs.append("primary: %s must have exactly one file-scope "
+                        "definition, found %d" % (name, len(defs)))
+    # A helper copied into another unit compiles (static per unit) but splits
+    # the responsibility again; every unit under the tree is scanned.
+    base = os.path.join(root, CT)
+    for dirpath, _dirnames, filenames in os.walk(base):
+        for fname in sorted(filenames):
+            if not fname.endswith(".h.ct") and not fname.endswith(".ct"):
+                continue
+            path = os.path.join(dirpath, fname)
+            rel = os.path.relpath(path, root)
+            if rel == EXPR:
+                continue
+            text = read(path)
+            for name in ALL:
+                if re.search(r"(?m)^static\s+[^\n(]*\b%s\s*\(" % name, text):
+                    errs.append("primary: %s is also defined in %s"
+                                % (name, rel))
+    errs.extend(s10_errors(fns))
+    return errs
+
+
+def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
+    """Write a minimal tree whose primary slice is clean, then optionally
+    inject one violation; the shape mirrors the real unit (method + statics)."""
+    path = os.path.join(root, EXPR)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    calls = "\n".join("        if (k == %d) return %s(self);" % (i, n)
+                      for i, n in enumerate(HELPERS))
+    out = ["impl ExprOps for Expr {\n",
+           "    int parse_primary(void)\n",
+           "    {\n",
+           "        int k;\n",
+           "        k = 0;\n",
+           calls + "\n",
+           "        return self->sup->fail(\"expected an expression\");\n",
+           "    }\n",
+           "}\n"]
+    for i, name in enumerate(ALL):
+        if name == drop:
+            continue
+        if name == snprintf_helper:
+            out.append("static int %s(struct Expr *self)\n{\n"
+                       "    char gmsg[160];\n"
+                       "    snprintf(gmsg, sizeof gmsg, \"x %%d\", 1);\n"
+                       "    return self->sup->fail(gmsg);\n}\n" % name)
+            continue
+        body = "    return self->sup->fail(\"out of memory\");\n"
+        if name == "pp_ident":
+            body = ("    if (k == 0) return pp_tmpl_static(self);\n"
+                    "    if (k == 1) return pp_struct_static(self);\n"
+                    "    if (k == 2) return pp_qual(self);\n"
+                    "    if (k == 3) return pp_call(self);\n"
+                    "    return pp_name_value(self);\n")
+        if name == "pp_call":
+            body = "    return pp_atomic(self);\n"
+        if i < 6:
+            body = ('    return self->sup->fail(runtime::text::ct_internf('
+                    '"message %d", 1));\n' % i)
+        out.append("static int %s(struct Expr *self)\n{\n%s}\n" % (name, body))
+        if name == duplicate:
+            out.append("static int %s(struct Expr *self)\n{\n"
+                       "    return 0;\n}\n" % name)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("".join(out))
+
+
+def selftest():
+    fails = []
+
+    def expect(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            fixture(root)
+            make(root)
+            errs = check(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    expect("a clean primary split is green", lambda r: None, False)
+    expect("a re-inlined snprintf diagnostic is red",
+           lambda r: shutil.rmtree(os.path.join(r, CT)) or fixture(
+               r, snprintf_helper="pp_atomic"), True)
+    expect("a dropped form helper is red",
+           lambda r: shutil.rmtree(os.path.join(r, CT)) or fixture(
+               r, drop="pp_qual"), True)
+    expect("a duplicated helper is red",
+           lambda r: shutil.rmtree(os.path.join(r, CT)) or fixture(
+               r, duplicate="pp_call"), True)
+
+    if fails:
+        for f in fails:
+            print("b4_layout selftest: FAIL: %s" % f, file=sys.stderr)
+        return 1
+    print("b4_layout: selftest ok (snprintf / dropped / duplicated red, "
+          "clean split green)")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--root", default=".")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.check:
+        ap.print_usage(sys.stderr)
+        return 2
+    errs = check(args.root)
+    for e in errs:
+        print("b4_layout: FAIL: " + e, file=sys.stderr)
+    if errs:
+        return 1
+    print("expr-primary: %d form helper(s) split out; S10 diagnostics on "
+          "ct_internf" % len(ALL))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
