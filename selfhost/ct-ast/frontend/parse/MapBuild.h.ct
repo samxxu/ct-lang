@@ -799,7 +799,7 @@ impl MapBuildOps for MapBuild {
             tname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                  self->lex->tokstr.len);
             if (!tname) return self->sup->fail("out of memory");
-            rtrait_t = self->sym->resolve_type_text(tname);
+            rtrait_t = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }

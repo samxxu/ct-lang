@@ -171,7 +171,7 @@ static const char *type_resolve_name(struct Expr *self, const char *name)
             return (const char *)0;
         return runtime::text::ct_intern(buf);
     }
-    return self->sym->resolve_type_text(name);
+    return frontend::sym::sym_type_resolve_text(self->sym, name);
 }
 
 /* S1a-0 C2p-3: intern the current token first, then resolve it. Keeping
@@ -678,7 +678,7 @@ impl ExprTypeParse for Expr {
                             if (!rname)
                                 return self->sup->fail("unknown qualified type name");
                         }
-                        qti = self->sym->find_type(rname);
+                        qti = frontend::sym::sym_type_find(self->sym, rname);
                         if (qti < 0) return self->sup->fail("unknown qualified type name");
                         /* TypeRow.kind: 1 struct tag, 5 enum tag, 6 union tag,
                            7 ADT tag. S8B-REM-1 R8 / D4: same subject, four
@@ -801,7 +801,7 @@ impl ExprTypeParse for Expr {
                 if (n > 0 && self->lex->tokstr.len >= MAX_TEXT) break;
                 rname = type_resolve_token(self);
                 if (!rname) return -1;
-                ti = self->sym->find_type(rname);
+                ti = frontend::sym::sym_type_find(self->sym, rname);
                 if (ti < 0) {
                     /* A declared-but-not-imported alias must not fall through to
                        the opaque C spelling: the name means something in this

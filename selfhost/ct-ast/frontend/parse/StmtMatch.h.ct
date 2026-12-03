@@ -434,7 +434,7 @@ static int pat_cond_bind_ok(struct Symbols *sym, const char *type)
     const char *r;
 
     if (pat_int_base(type)) return 1;
-    r = sym->resolve_type_text(type);
+    r = frontend::sym::sym_type_resolve_text(sym, type);
     if (r && pat_int_base(r)) return 1;
     return 0;
 }
@@ -806,7 +806,7 @@ impl StmtMatch for Stmt {
         /* an ADT tag is `struct T` too, so try the whole spelling first */
         adt = frontend::sym::ct_adt_from_type(b);
         if (adt < 0) {
-            res = self->sym->resolve_type_text(b);
+            res = frontend::sym::sym_type_resolve_text(self->sym, b);
             if (res && res[0]) {
                 const char *r = res;
                 if (strncmp(r, "struct ", 7) == 0) r += 7;
@@ -821,7 +821,7 @@ impl StmtMatch for Stmt {
                 const char *base = b + 7;
                 si = self->sym->find_struct(base);
                 if (si < 0) {
-                    const char *rr = self->sym->resolve_type_text(base);
+                    const char *rr = frontend::sym::sym_type_resolve_text(self->sym, base);
                     if (rr && strncmp(rr, "struct ", 7) == 0)
                         si = self->sym->find_struct(rr + 7);
                 }
@@ -1088,7 +1088,7 @@ impl StmtMatch for Stmt {
             {
                 const char *rn;
                 int other;
-                rn = self->sym->resolve_type_text(bname);
+                rn = frontend::sym::sym_type_resolve_text(self->sym, bname);
                 if (!rn) rn = bname;
                 other = frontend::sym::ct_adt_from_type(rn);
                 if (other < 0) {
@@ -1244,7 +1244,7 @@ impl StmtMatch for Stmt {
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
                 /* an alias spelling (`typedef struct Point P`) is legal too */
                 const char *rr;
-                rr = self->sym->resolve_type_text(bname);
+                rr = frontend::sym::sym_type_resolve_text(self->sym, bname);
                 if (!rr) rr = bname;
                 if (strncmp(rr, "struct ", 7) == 0) rr += 7;
                 /* S8b D3: `rr` is already NUL-terminated (a pool text or the

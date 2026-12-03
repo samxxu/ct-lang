@@ -950,7 +950,7 @@ impl DriverOps for Driver {
         self->mem->leak_impl = 0;
         self->mem->ret_owned = 0;
         self->sym->ntype = 0;
-        self->sym->tindex_drop();
+        frontend::sym::sym_type_index_drop(self->sym);
         self->sym->sindex_drop();
         self->sym->ntraits = 0;
         self->sym->nstructs = 0;

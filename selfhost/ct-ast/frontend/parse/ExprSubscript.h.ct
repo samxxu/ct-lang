@@ -511,7 +511,7 @@ static int ckf_is_adt(struct Expr *self, const char *base)
     struct StructInst *ins;
     struct StructTmpl *tps;
 
-    ti = self->sym->find_type(base);
+    ti = frontend::sym::sym_type_find(self->sym, base);
     if (ti >= 0 && self->sym->types[ti].kind == 7) return 1;
     ii = frontend::sym::ct_inst_find(base);
     if (ii < 0) return 0;

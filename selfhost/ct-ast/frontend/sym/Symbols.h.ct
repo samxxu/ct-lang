@@ -1169,6 +1169,29 @@ pub struct Symbols {
 
 pub struct Symbols *symbols_get(void);
 
+/* SH-126 B3: the type-role narrow entries. A consumer outside this unit asks
+   through these functions instead of calling the trait method on the struct;
+   the trait method stays the one implementation (see tools/sym_layout_check.py). */
+pub int sym_type_find(struct Symbols *self, const char *name);
+pub int sym_type_index_build(struct Symbols *self);
+pub void sym_type_index_put(struct Symbols *self, int ti);
+pub void sym_type_index_drop(struct Symbols *self);
+pub int sym_type_add(struct Symbols *self, const char *name, int kind);
+pub int sym_type_set_target(struct Symbols *self, const char *name, const char *target);
+pub int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap);
+pub const char *sym_type_target_text(struct Symbols *self, const char *name);
+pub int sym_type_add_bare(struct Symbols *self, const char *name, const char *full);
+pub int sym_type_ensure_capacity(struct Symbols *self, int need);
+pub int sym_type_ensure_bare_capacity(struct Symbols *self, int need);
+pub int sym_type_ensure_alias_capacity(struct Symbols *self, int need);
+pub int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need);
+pub int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need);
+pub int sym_type_add_alias(struct Symbols *self, const char *name, const char *full);
+pub int sym_type_ns_decl_name(struct Symbols *self, const char *name, char *out, int cap);
+pub const char *sym_type_ns_decl_text(struct Symbols *self, const char *name);
+pub int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap);
+pub const char *sym_type_resolve_text(struct Symbols *self, const char *name);
+
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
    -1 when `out` would not fit. A word is bounded by non-identifier characters,
@@ -4273,4 +4296,102 @@ int ct_adt_from_type(const char *spelling)
         }
     }
     return -1;
+}
+
+/* SH-126 B3: sym_type_* entry bodies. Each one forwards to the trait method that
+   owns the implementation; the entries exist to narrow the cross-unit surface. */
+
+int sym_type_find(struct Symbols *self, const char *name)
+{
+    return self->find_type(name);
+}
+
+int sym_type_index_build(struct Symbols *self)
+{
+    return self->tindex_build();
+}
+
+void sym_type_index_put(struct Symbols *self, int ti)
+{
+    self->tindex_put(ti);
+}
+
+void sym_type_index_drop(struct Symbols *self)
+{
+    self->tindex_drop();
+}
+
+int sym_type_add(struct Symbols *self, const char *name, int kind)
+{
+    return self->add_type(name, kind);
+}
+
+int sym_type_set_target(struct Symbols *self, const char *name, const char *target)
+{
+    return self->set_type_target(name, target);
+}
+
+int sym_type_target_of(struct Symbols *self, const char *name, char *out, int cap)
+{
+    return self->type_target_of(name, out, cap);
+}
+
+const char *sym_type_target_text(struct Symbols *self, const char *name)
+{
+    return self->type_target_text(name);
+}
+
+int sym_type_add_bare(struct Symbols *self, const char *name, const char *full)
+{
+    return self->add_bare_type(name, full);
+}
+
+int sym_type_ensure_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_type_capacity(need);
+}
+
+int sym_type_ensure_bare_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_bare_capacity(need);
+}
+
+int sym_type_ensure_alias_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_alias_capacity(need);
+}
+
+int sym_type_ensure_type_alias_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_type_alias_capacity(need);
+}
+
+int sym_type_ensure_global_alias_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_global_type_alias_capacity(need);
+}
+
+int sym_type_add_alias(struct Symbols *self, const char *name, const char *full)
+{
+    return self->add_alias(name, full);
+}
+
+int sym_type_ns_decl_name(struct Symbols *self, const char *name, char *out, int cap)
+{
+    return self->ns_decl_name(name, out, cap);
+}
+
+const char *sym_type_ns_decl_text(struct Symbols *self, const char *name)
+{
+    return self->ns_decl_text(name);
+}
+
+int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap)
+{
+    return self->resolve_type(name, out, cap);
+}
+
+const char *sym_type_resolve_text(struct Symbols *self, const char *name)
+{
+    return self->resolve_type_text(name);
 }

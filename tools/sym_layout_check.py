@@ -410,7 +410,7 @@ def check(root):
         pending = [g for g in ("type", "fn", "scope", "adt")
                    if g not in ENABLED]
         print("sym_layout: %d group(s) narrowed (%s); %d direct call site(s) "
-              "moved; pending: %s"
+              "remaining; pending: %s"
               % (len(ENABLED), ", ".join(sorted(ENABLED)), moved,
                  ", ".join(pending) if pending else "none"))
     return errs

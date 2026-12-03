@@ -1125,7 +1125,7 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
     for (i = 0; i < self->sym->nstructs; i++) {
         int ti;
         if (self->sym->struct_at(i)->is_template) continue;
-        ti = self->sym->find_type(self->sym->struct_at(i)->name);
+        ti = frontend::sym::sym_type_find(self->sym, self->sym->struct_at(i)->name);
         if (ti < 0) continue;
         if (self->sym->types[ti].kind != 1 && self->sym->types[ti].kind != 6)
             continue;
@@ -2994,7 +2994,7 @@ impl ModuleOps for Module {
                 bare = full;
                 pl = strlen(self->units[dn].nsprefix);
                 if (pl > 0 && strncmp(full, self->units[dn].nsprefix, pl) == 0) bare = full + pl;
-                if (self->sym->add_bare_type(bare, full) != 0)
+                if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
                     return self->fail(self->sym->last_error());
                 /* Phase 84 fix (F2): a `pub typedef enum Tag { … } Alias;`
                    publishes `lib_Alias` as the declaration's name, but the
@@ -3008,7 +3008,7 @@ impl ModuleOps for Module {
                     adts = frontend::sym::ct_adts(&nadts);
                     adi = (int)self->arena->nodes[gn].num - 1;
                     if (adts && adi >= 0 && adi < nadts
-                        && self->sym->add_bare_type(adts[adi].name, adts[adi].full) != 0)
+                        && frontend::sym::sym_type_add_bare(self->sym, adts[adi].name, adts[adi].full) != 0)
                         return self->fail(self->sym->last_error());
                 }
             }
@@ -3021,7 +3021,7 @@ impl ModuleOps for Module {
                 bare = full;
                 pl = strlen(self->units[dn].nsprefix);
                 if (pl > 0 && strncmp(full, self->units[dn].nsprefix, pl) == 0) bare = full + pl;
-                if (self->sym->add_bare_type(bare, full) != 0)
+                if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0)
                     return self->fail(self->sym->last_error());
             }
         }
@@ -4134,7 +4134,7 @@ impl ModuleOps for Module {
         self->sym->ntype = 0;
         /* F11 / SEC-08: type and struct rows are reused per unit, so their
            name indexes are dropped with them. */
-        self->sym->tindex_drop();
+        frontend::sym::sym_type_index_drop(self->sym);
         self->sym->sindex_drop();
         self->sym->ntraits = 0;
         self->sym->nstructs = 0;

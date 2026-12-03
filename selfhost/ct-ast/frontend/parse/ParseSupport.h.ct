@@ -990,7 +990,7 @@ impl SupportOps for ParseSupport {
 
     int add_type(const char *name, int kind)
     {
-        if (self->sym->add_type(name, kind) != 0)
+        if (frontend::sym::sym_type_add(self->sym, name, kind) != 0)
             return self->fail(self->sym->last_error());
         return 0;
     }
@@ -1077,21 +1077,21 @@ impl SupportOps for ParseSupport {
 
     const char *ns_decl_text(const char *name)
     {
-        const char *q = self->sym->ns_decl_text(name);
+        const char *q = frontend::sym::sym_type_ns_decl_text(self->sym, name);
         if (!q) self->fail("out of memory");
         return q;
     }
 
     int ns_decl_name(const char *name, char *out, int cap)
     {
-        if (self->sym->ns_decl_name(name, out, (int)cap) != 0)
+        if (frontend::sym::sym_type_ns_decl_name(self->sym, name, out, (int)cap) != 0)
             return self->fail(self->sym->last_error());
         return 0;
     }
 
     int resolve_type(const char *name, char *out, int cap)
     {
-        if (self->sym->resolve_type(name, out, (int)cap) != 0)
+        if (frontend::sym::sym_type_resolve(self->sym, name, out, (int)cap) != 0)
             return self->fail(self->sym->last_error());
         return 0;
     }

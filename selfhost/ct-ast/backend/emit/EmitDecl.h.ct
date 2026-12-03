@@ -920,7 +920,7 @@ impl EmitDecl for Emitter {
                                  self->sym->traits[ti].m[dm].name, self->sym->struct_at(si)->name);
                         return self->fail_from(n, emsg);
                     }
-                type_index = self->sym->find_type(self->sym->struct_at(si)->name);
+                type_index = frontend::sym::sym_type_find(self->sym, self->sym->struct_at(si)->name);
                 if (type_index >= 0 && self->sym->types[type_index].kind == 1)
                     stype = tool::sh::ct_scratch_fmt("struct %s", self->sym->struct_at(si)->name);
                 else

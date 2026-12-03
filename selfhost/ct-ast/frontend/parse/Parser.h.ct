@@ -1021,12 +1021,12 @@ impl ParseDeclOps for Parser {
                 cn = runtime::text::ct_intern(full);
             }
             if (!cn) { rc = self->sup->fail("out of memory"); goto done; }
-            if (self->sym->find_type(cn) < 0 && self->sym->find_trait(cn) < 0
+            if (frontend::sym::sym_type_find(self->sym, cn) < 0 && self->sym->find_trait(cn) < 0
                 && self->sym->find_struct(cn) < 0) {
                 if (has_as) { rc = self->sup->fail("the imported unit does not export that name"); goto done; }
                 goto done;                       /* a unit with no such type: no alias */
             }
-            if (self->sym->add_alias(alias, cn) != 0) {
+            if (frontend::sym::sym_type_add_alias(self->sym, alias, cn) != 0) {
                 rc = self->sup->fail(self->sym->last_error());
                 goto done;
             }
@@ -2333,7 +2333,7 @@ impl ParseOps for Parser {
                                                    self->lex->tokstr.len);
                 if (!raw) return self->sup->fail("out of memory");
                 self->sup->lex_next();
-                bound = self->sym->resolve_type_text(raw);
+                bound = frontend::sym::sym_type_resolve_text(self->sym, raw);
                 if (!bound) return self->sup->fail("out of memory");
                 bi = self->sym->find_trait(bound);
                 if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
@@ -3752,7 +3752,7 @@ impl ParseOps for Parser {
             qname = self->sup->ns_decl_text(name);
             if (!qname) return self->sup->fail("out of memory");
             if (self->sup->claim_type_name(name, qname, 1) != 0) return -1;
-            ti = self->sym->find_type(qname);
+            ti = frontend::sym::sym_type_find(self->sym, qname);
             if (ti >= 0 && self->sym->types[ti].kind == 5)
                 return tool::diag::ct_sem_error(self->lex->tokline,
                     self->lex->tokstart - self->lex->lstart + 1,
@@ -3977,7 +3977,7 @@ impl ParseOps for Parser {
         if (name[0]) {
             /* the pre-scan and the real member list must agree; if they ever
                do not, the parsed form wins and the table follows it */
-            ti = self->sym->find_type(qname);
+            ti = frontend::sym::sym_type_find(self->sym, qname);
             if (ti >= 0 && self->sym->types[ti].kind != (is_adt ? 7 : 5))
                 self->sym->types[ti].kind = is_adt ? 7 : 5;
         }
@@ -4211,7 +4211,7 @@ impl ParseOps for Parser {
                        with the alias resolve back to the ADT row. */
                     tgt = runtime::text::ct_internf("struct %s", adts[adi].full);
                     if (!tgt) return self->sup->fail("out of memory");
-                    self->sym->set_type_target(qname, tgt);
+                    frontend::sym::sym_type_set_target(self->sym, qname, tgt);
                 }
             }
             return t;
@@ -4348,7 +4348,7 @@ impl ParseOps for Parser {
         if (self->sup->add_type(qname, strstr(typebuf, "(*") ? 4 : 2) != 0) return -1;
         /* V29-4: keep the spelling so an alias used as a subscript base or a
            callee resolves to its real type, not to the alias name. */
-        self->sym->set_type_target(qname, typebuf);
+        frontend::sym::sym_type_set_target(self->sym, qname, typebuf);
         return t;
     }
 
@@ -4361,7 +4361,7 @@ impl ParseOps for Parser {
         if (sindex < 0) return self->sup->fail("unknown struct in 'use'");
         for (;;) {
             if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
-            tname = self->sym->resolve_type_text(runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+            tname = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
             if (!tname) return self->sup->fail("out of memory");
             uti = self->sym->find_trait(tname);
             if (uti >= 0 && self->sym->traits[uti].is_static)
@@ -4879,7 +4879,7 @@ impl ParseOps for Parser {
             /* S1a-0 C2p-3: the receiver spelling is a pool text, so a
                2000-byte struct/trait name survives the resolver. The encoded
                generic-trait name still uses the trait helper's own row. */
-            rtrait = self->sym->resolve_type_text(tname);
+            rtrait = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait) return -1;
             ti = self->sym->find_trait(rtrait);
             if (ti < 0 || self->sym->traits[ti].ntparams == 0)
@@ -4894,7 +4894,7 @@ impl ParseOps for Parser {
                 if (!rtrait) return self->sup->fail("out of memory");
             }
         } else {
-            rtrait = self->sym->resolve_type_text(tname);
+            rtrait = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait) return -1;
             ti = self->sym->find_trait(rtrait);
         }
@@ -4905,7 +4905,7 @@ impl ParseOps for Parser {
             const char *rinh;
             int si_inh;
 
-            rinh = self->sym->resolve_type_text(tname);
+            rinh = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rinh) return -1;
             si_inh = self->sym->find_struct(rinh);
             if (si_inh >= 0) return self->parse_impl_inherent(rinh, si_inh, impl_line);
@@ -4940,7 +4940,7 @@ impl ParseOps for Parser {
         sname = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                              self->lex->tokstr.len);
         if (!sname) return self->sup->fail("out of memory");
-        rstruct = self->sym->resolve_type_text(sname);
+        rstruct = frontend::sym::sym_type_resolve_text(self->sym, sname);
         if (!rstruct) return -1;
         /* the struct must exist (a forward declaration is enough); an undefined
            one is reported at the body's `{`, like L2, and the body is skipped so
@@ -4956,7 +4956,7 @@ impl ParseOps for Parser {
             if (self->sup->skip_body() != 0) return -1;
             return NO_NODE;
         }
-        type_index = self->sym->find_type(rstruct);
+        type_index = frontend::sym::sym_type_find(self->sym, rstruct);
         if (type_index >= 0 && self->sym->types[type_index].kind == 1) {
             stype = runtime::text::ct_internf("struct %s", rstruct);
             if (!stype) return self->sup->fail("out of memory");
@@ -5299,7 +5299,7 @@ impl ParseOps for Parser {
             if (!stype) return self->sup->fail("out of memory");
             type_is_pub = adts[adt].is_pub;
         } else {
-            type_index = self->sym->find_type(rname);
+            type_index = frontend::sym::sym_type_find(self->sym, rname);
             if (type_index >= 0 && self->sym->types[type_index].kind == 1) {
                 stype = runtime::text::ct_internf("struct %s", rname);
                 if (!stype) return self->sup->fail("out of memory");
@@ -5613,7 +5613,7 @@ impl ParseOps for Parser {
             use = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                self->lex->tokstr.len);
             if (!use) return self->sup->fail("out of memory");
-            ruse = self->sym->resolve_type_text(use);
+            ruse = frontend::sym::sym_type_resolve_text(self->sym, use);
             if (!ruse) return -1;
             use = ruse;
             ti = self->sym->find_trait(use);

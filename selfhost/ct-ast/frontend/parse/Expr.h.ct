@@ -1975,7 +1975,7 @@ static int cast_target_verdict(struct Expr *self, const char *t)
             if (self->in_generic_tparam[i]
                 && strcmp(self->in_generic_tparam[i], core) == 0)
                 return 0;
-        ti = self->sym->find_type(core);
+        ti = frontend::sym::sym_type_find(self->sym, core);
         if (ti >= 0) {
             kind = self->sym->types[ti].kind;
             /* 4 = function-pointer typedef, 5 = enum tag */
@@ -1983,7 +1983,7 @@ static int cast_target_verdict(struct Expr *self, const char *t)
             /* 1 = struct tag, 3 = trait iface, 6 = union tag, 7 = ADT */
             if (kind == 1 || kind == 3 || kind == 6 || kind == 7) return 1;
             if (kind == 2) {
-                target = self->sym->type_target_text(core);
+                target = frontend::sym::sym_type_target_text(self->sym, core);
                 if (target && target[0]) {
                     cur = target;
                     continue;
@@ -3756,11 +3756,11 @@ impl ExprOps for Expr {
                                                      self->lex->tokstr.len);
                 if (!sres2) return self->sup->fail("out of memory");
                 if (self->sym->find_struct(sres2) < 0) {
-                    sqn2 = self->sym->resolve_type_text(sres2);
+                    sqn2 = frontend::sym::sym_type_resolve_text(self->sym, sres2);
                     if (!sqn2) return self->sup->fail("out of memory");
                     if (self->sym->find_struct(sqn2) >= 0)
                         sres2 = sqn2;
-                    else if (self->sym->find_type(sqn2) >= 0
+                    else if (frontend::sym::sym_type_find(self->sym, sqn2) >= 0
                              || self->sym->find_type_alias(sqn2) >= 0
                              || self->sym->find_trait(sqn2) >= 0)
                         sres2_is_type = 1;
@@ -4226,9 +4226,9 @@ impl ExprOps for Expr {
                     if (!qc) {
                         const char *etn;
                         int eti;
-                        etn = self->sym->resolve_type_text(qv);
+                        etn = frontend::sym::sym_type_resolve_text(self->sym, qv);
                         if (etn
-                            && (eti = self->sym->find_type(etn)) >= 0
+                            && (eti = frontend::sym::sym_type_find(self->sym, etn)) >= 0
                             && self->sym->types[eti].kind == 5) {
                             return self->sup->fail(runtime::text::ct_internf(
                                      "'%s' has no member '%s'",
@@ -4801,7 +4801,7 @@ impl ExprOps for Expr {
                                                 || strcmp(gtp, "signed") == 0
                                                 || strcmp(gtp, "unsigned") == 0
                                                 || strcmp(gtp, "_Bool") == 0
-                                                || self->sym->find_type(gtp) >= 0
+                                                || frontend::sym::sym_type_find(self->sym, gtp) >= 0
                                                 || self->sym->find_struct(gtp) >= 0
                                                 || self->sym->find_trait(gtp) >= 0
                                                 || self->sym->find_type_alias(gtp) >= 0)
@@ -5074,7 +5074,7 @@ impl ExprOps for Expr {
                    When the spelling carries no '_' the prefix is empty and the
                    bare function name is retried -- that is how an imported
                    namespace-less unit (`plain::twice`) resolves. */
-                const char *tn = self->sym->resolve_type_text(seg[0]);
+                const char *tn = frontend::sym::sym_type_resolve_text(self->sym, seg[0]);
                 const char *us = tn ? strrchr(tn, '_') : (const char *)0;
                 int plen = us ? (int)(us - tn + 1) : 0;
                 if (tool::sh::ct_text_reset(&cand, &ccap, 160) != 0
@@ -5095,7 +5095,7 @@ impl ExprOps for Expr {
                 char *tq = 0;
                 int tqcap = 0, st = -1;
                 if (nseg == 2) {
-                    const char *tn = self->sym->resolve_type_text(seg[0]);
+                    const char *tn = frontend::sym::sym_type_resolve_text(self->sym, seg[0]);
                     if (tn) st = self->sym->find_trait(tn);
                     if (st < 0) st = self->sym->find_trait(seg[0]);
                 } else if (tool::sh::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
@@ -5189,7 +5189,7 @@ impl ExprOps for Expr {
            trait qualifier takes this form; a struct or typedef stays a
            (rejected) qualified variable. */
         {
-            const char *tn = self->sym->resolve_type_text(seg[0]);
+            const char *tn = frontend::sym::sym_type_resolve_text(self->sym, seg[0]);
             if (nseg >= 2 && tn && self->sym->find_trait(tn) >= 0) {
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */

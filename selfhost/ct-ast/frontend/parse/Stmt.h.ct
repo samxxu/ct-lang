@@ -1373,26 +1373,26 @@ impl StmtOps for Stmt {
                     return 1;
                 if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')
                       || *p == '_' || *p == '*')) return 0;
-                if ((rn = self->sym->resolve_type_text(qn)) != 0
-                    && self->sym->find_type(rn) >= 0) return 1;
+                if ((rn = frontend::sym::sym_type_resolve_text(self->sym, qn)) != 0
+                    && frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
                 /* DOC-87 Stage 2: `core::String` / `core::Vec` — the built-in
                    layer's source namespace maps to the root spelling during the
                    compatibility window (no C/ABI churn). */
                 if (strncmp(qn, "core_", 5) == 0
-                    && (rn = self->sym->resolve_type_text(qn + 5)) != 0
-                    && (self->sym->find_type(rn) >= 0
+                    && (rn = frontend::sym::sym_type_resolve_text(self->sym, qn + 5)) != 0
+                    && (frontend::sym::sym_type_find(self->sym, rn) >= 0
                         || frontend::sym::ct_tmpl_find(qn + 5, -1) >= 0)) return 1;
                 /* SH-120: `core::utf16::U16String` / `U16Str` in a statement
                    position maps to the bare built-in spelling. */
                 if (strncmp(qn, "core_utf16_", 11) == 0
-                    && (rn = self->sym->resolve_type_text(qn + 11)) != 0
-                    && self->sym->find_type(rn) >= 0) return 1;
+                    && (rn = frontend::sym::sym_type_resolve_text(self->sym, qn + 11)) != 0
+                    && frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
             }
         }
         if (self->ex->is_type_word(self->lex->tok_cstr())) return 1;
-        rn = self->sym->resolve_type_text(runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
         if (!rn) return 0;
-        if (self->sym->find_type(rn) >= 0) return 1;
+        if (frontend::sym::sym_type_find(self->sym, rn) >= 0) return 1;
         for (i = 0; kw[i]; i++)
             if (self->lex->tok_is(kw[i])) return 0;
         /* A type name this unit never saw -- a typedef from a header, such as

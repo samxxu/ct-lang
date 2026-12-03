@@ -167,7 +167,7 @@ impl ExprTraitInst for Expr {
             const char *tok = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                           self->lex->tokstr.len);
             if (!tok) return self->sup->fail("out of memory");
-            tname = self->sym->resolve_type_text(tok);
+            tname = frontend::sym::sym_type_resolve_text(self->sym, tok);
         }
         if (!tname) return self->sup->fail("out of memory");
         sti = self->sym->find_trait(tname);

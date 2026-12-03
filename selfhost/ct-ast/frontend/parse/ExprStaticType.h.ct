@@ -719,8 +719,8 @@ impl ExprStaticType for Expr {
                only holds its mangled spelling */
             if (self->is_type_word(self->lex->tok_cstr())) {
                 res = 1;
-            } else if ((rtn = self->sym->resolve_type_text(runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len))) != 0
-                       && self->sym->find_type(rtn) >= 0) {
+            } else if ((rtn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len))) != 0
+                       && frontend::sym::sym_type_find(self->sym, rtn) >= 0) {
                 res = 1;
             } else {
                 /* A type name only a header declares (`time_t`), used in a cast
@@ -836,7 +836,7 @@ impl ExprStaticType for Expr {
         for (fi = 0; fi < self->sym->struct_at(s)->nfields; fi++) {
             if (strcmp(self->sym->struct_field_at(s, fi)->name, field) != 0) continue;
             if (strstr(self->sym->struct_field_at(s, fi)->type, "(*")) return 1;
-            ti = self->sym->find_type(self->sym->struct_field_at(s, fi)->type);
+            ti = frontend::sym::sym_type_find(self->sym, self->sym->struct_field_at(s, fi)->type);
             return (ti >= 0 && self->sym->types[ti].kind == 4);
         }
         return 0;
@@ -893,7 +893,7 @@ impl ExprStaticType for Expr {
                 break;
             }
         }
-        if (bare && (target = self->sym->type_target_text(name)) != 0)
+        if (bare && (target = frontend::sym::sym_type_target_text(self->sym, name)) != 0)
             return self->ctype_expand_text(target, depth + 1);
         return name;
     }

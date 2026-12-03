@@ -52,7 +52,7 @@ impl ExprAdt for Expr {
 
         if (self->lex->tok != T_ID) return 0;
         if (self->sym->find_var(self->lex->tok_cstr()) >= 0) return 0;
-        rn = self->sym->resolve_type_text(runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
+        rn = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
         if (!rn) return 0;
         if (frontend::sym::ct_adt_from_type(rn) < 0) return 0;
         p = self->lex->src + self->lex->tokstart + self->lex->tokstr.len;
