@@ -331,6 +331,8 @@ static __attribute__((unused)) int ct_emit_elem_protos(struct backend_emit_Emitt
 static __attribute__((unused)) int ct_header_inst_available(struct backend_emit_Emitter *, int, int);
 static __attribute__((unused)) int ct_header_unit_reachable(struct backend_emit_Emitter *, int, int);
 static __attribute__((unused)) int ct_header_type_opaque(struct backend_emit_Emitter *, const char *, const char * *, int);
+static __attribute__((unused)) int ct_header_elem_struct(struct backend_emit_Emitter *, int, const char *);
+static __attribute__((unused)) const char * ct_header_inst_display(struct backend_emit_Emitter *, int);
 static __attribute__((unused)) int ct_header_elem_cycle(struct backend_emit_Emitter *, int, int, int);
 static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Emitter *, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
@@ -2227,7 +2229,96 @@ static __attribute__((unused)) int ct_header_type_opaque(struct backend_emit_Emi
     (*name) = sd->name;
     return 1;
 }
-/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1813 */
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1817 */
+static __attribute__((unused)) int ct_header_elem_struct(struct backend_emit_Emitter * self, int owner, const char * name) {
+    int si;
+    const char * qn;
+    if (((!name) || (!name[0])))     {
+        return (-1);
+    }
+    si = ct_frontend_sym_sym_adt_find_struct(self->sym, name);
+    if (si >= 0)     {
+        return si;
+    }
+    if (((owner < 0) || (owner >= (*self->nunits))))     {
+        return (-1);
+    }
+    if (((!self->units[owner].nsprefix) || (!self->units[owner].nsprefix[0])))     {
+        return (-1);
+    }
+    qn = ct_runtime_text_ct_intern_join(self->units[owner].nsprefix, name);
+    if ((!qn))     {
+        return (-1);
+    }
+    return ct_frontend_sym_sym_adt_find_struct(self->sym, qn);
+}
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1837 */
+static __attribute__((unused)) const char * ct_header_inst_display(struct backend_emit_Emitter * self, int ii) {
+    struct frontend_sym_StructInst * ins;
+    char * * args;
+    int n;
+    int k;
+    int nargs;
+    int changed;
+    const char * enc;
+    ins = ct_frontend_sym_ct_insts((&n));
+    if ((((!ins) || (ii < 0)) || (ii >= n)))     {
+        return (const char *)(0);
+    }
+    nargs = ins[ii].nargs;
+    if (nargs <= 0)     {
+        return ins[ii].name;
+    }
+    args = (char * *)(malloc((sizeof(char *) * (size_t)(nargs))));
+    if ((!args))     {
+        return ins[ii].name;
+    }
+    changed = 0;
+    for (k = 0; k < nargs; k++)     {
+        const char * ct = ins[ii].ctype[k];
+        const char * b;
+        int si;
+        args[k] = (char *)(ct);
+        if (((!ct) || (!ct[0])))         {
+            continue;
+        }
+        if ((((strchr(ct, '*') || strchr(ct, '[')) || strchr(ct, '(')) || strchr(ct, '<')))         {
+            continue;
+        }
+        b = ct;
+        while ((((*b) == ' ') || ((*b) == '\t')))         {
+            b++;
+        }
+        if ((((strncmp(b, "struct ", 7) == 0) || (strncmp(b, "union ", 6) == 0)) || (strncmp(b, "enum ", 5) == 0)))         {
+            continue;
+        }
+        si = ct_header_elem_struct(self, ins[ii].owner, b);
+        if (si < 0)         {
+            continue;
+        }
+        {
+            struct frontend_sym_StructDef * sd = ct_frontend_sym_sym_adt_struct_at(self->sym, si);
+            const char * sp;
+            if ((((!sd) || (!sd->name)) || (!sd->name[0])))             {
+                continue;
+            }
+            sp = ct_runtime_text_ct_internf("struct %s", sd->name);
+            if ((!sp))             {
+                continue;
+            }
+            args[k] = (char *)(sp);
+            changed = 1;
+        }
+    }
+    if ((!changed))     {
+        free(args);
+        return ins[ii].name;
+    }
+    enc = ct_frontend_sym_ct_inst_encode_text(ins[ii].tmpl, nargs, args);
+    free(args);
+    return (enc ? enc : ins[ii].name);
+}
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1888 */
 static __attribute__((unused)) int ct_header_elem_cycle(struct backend_emit_Emitter * self, int root_si, int ii, int depth) {
     int k;
     int fi;
@@ -2266,7 +2357,7 @@ static __attribute__((unused)) int ct_header_elem_cycle(struct backend_emit_Emit
             }
             continue;
         }
-        si = ct_frontend_sym_sym_adt_find_struct(self->sym, b);
+        si = ct_header_elem_struct(self, ins[ii].owner, b);
         if (si < 0)         {
             continue;
         }
@@ -2284,7 +2375,7 @@ static __attribute__((unused)) int ct_header_elem_cycle(struct backend_emit_Emit
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1854 */
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1929 */
 static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Emitter * self, int u) {
     int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
@@ -2344,7 +2435,8 @@ static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Em
                 continue;
             }
             if (ct_header_elem_cycle(self, si, ii, 0))             {
-                msg = ct_tool_sh_ct_scratch_fmt("exported field '%s' uses generic instance '%s' that is recursive by value; store a pointer instead (D-037)", f->name, ins[ii].name);
+                const char * iname = ct_header_inst_display(self, ii);
+                msg = ct_tool_sh_ct_scratch_fmt("exported field '%s' uses generic instance '%s' that is recursive by value; store a pointer instead (D-037)", f->name, ((iname && iname[0]) ? iname : ins[ii].name));
                 if ((!self->errmsg[0]))                 {
                     self->failline = f->line;
                     self->failcol = f->col;
@@ -2406,7 +2498,7 @@ static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Em
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:1955 */
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:2031 */
 int ct_backend_emit_write_unit_header_body(struct backend_emit_Emitter * self, int u, const char * guard) {
     char banner_path[4096];
     ct_backend_lir_lmod_plan_set_shell(u, 1);
