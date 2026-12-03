@@ -190,10 +190,20 @@ pub int adt_owns(struct Emitter *self, int adi, int depth);
 pub const char *base_type_text(const char *type);
 pub const char *emit_gsub_type_text(struct Emitter *self, const char *type);
 
+/* S10: the scalar-typedef vocabulary is one C data block. The predicate used
+   to spell twelve `n == <len> && strncmp(...)` tests out; the rows are the
+   single implementation, and the exact-length match keeps `int` from
+   accepting `integer`. */
+static const char *g_scalar_types[] = {
+    "void", "char", "short", "int", "long", "float", "double",
+    "bool", "unsigned", "signed", "size_t", "ssize_t", 0
+};
+
 static int sb_scalar_text(const char *t)
 {
     const char *b;
     size_t n;
+    int i;
 
     if (!t || !t[0]) return 0;
     if (strchr(t, '*') || strchr(t, '[')) return 0;
@@ -201,18 +211,10 @@ static int sb_scalar_text(const char *t)
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     else if (strncmp(b, "union ", 6) == 0) b += 6;
     n = strlen(b);
-    if (n == 4 && strncmp(b, "void", 4) == 0) return 1;
-    if (n == 4 && strncmp(b, "char", 4) == 0) return 1;
-    if (n == 5 && strncmp(b, "short", 5) == 0) return 1;
-    if (n == 3 && strncmp(b, "int", 3) == 0) return 1;
-    if (n == 4 && strncmp(b, "long", 4) == 0) return 1;
-    if (n == 5 && strncmp(b, "float", 5) == 0) return 1;
-    if (n == 6 && strncmp(b, "double", 6) == 0) return 1;
-    if (n == 4 && strncmp(b, "bool", 4) == 0) return 1;
-    if (n == 8 && strncmp(b, "unsigned", 8) == 0) return 1;
-    if (n == 6 && strncmp(b, "signed", 6) == 0) return 1;
-    if (n == 6 && strncmp(b, "size_t", 6) == 0) return 1;
-    if (n == 7 && strncmp(b, "ssize_t", 7) == 0) return 1;
+    for (i = 0; g_scalar_types[i]; i++)
+        if (strlen(g_scalar_types[i]) == n
+            && strncmp(g_scalar_types[i], b, n) == 0)
+            return 1;
     return 0;
 }
 pub int sb_begin(struct Emitter *self, const char *method, const char *recv)
@@ -965,6 +967,24 @@ pub int sb_lfind(struct Emitter *self, const char *name)
         if (strcmp(g_sb.lname[i], name) == 0) return i;
     return -1;
 }
+/* S10: the container-lifecycle spellings are one row block; the Box check is
+   the symbol-table predicate, not another prefix. */
+static const char *g_life_prefixes[] = {
+    "Vec_", "Map_", "Option_", "Result_", 0
+};
+
+static int sb_life_prefix_base(const char *base)
+{
+    int i;
+
+    if (!base) return 0;
+    for (i = 0; g_life_prefixes[i]; i++)
+        if (strncmp(base, g_life_prefixes[i],
+                    strlen(g_life_prefixes[i])) == 0)
+            return 1;
+    return inst_is_builtin_Box(base);
+}
+
 pub const char *sb_life_prefix_text(struct Emitter *self, const char *type)
 {
     const char *base;
@@ -974,11 +994,7 @@ pub const char *sb_life_prefix_text(struct Emitter *self, const char *type)
     k = frontend::sym::ct_is_string_value_type(type);
     if (k) return sb_prefix(k);
     base = adt_base_type_text(self, type);
-    if (base && (strncmp(base, "Vec_", 4) == 0 || strncmp(base, "Map_", 4) == 0
-                 || strncmp(base, "Option_", 7) == 0
-                 || strncmp(base, "Result_", 7) == 0
-                 || inst_is_builtin_Box(base)))
-        return base;
+    if (sb_life_prefix_base(base)) return base;
     ai = frontend::sym::ct_adt_from_type(type);
     if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
     adts = frontend::sym::ct_adts(&n);
