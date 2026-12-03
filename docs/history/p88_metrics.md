@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=114622 io_cap=2048
+     emitted_before=48223 emitted_after=114625 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -938,3 +938,8 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `Emitter.h.ct` 1611 → 1610。用户语料 1,254 文件逐字节、25 goldens、
   自举两轮与 seed 两轮（90 .c + 92 .h）不变；切片清单仍为 76。
   OwnershipPlanner 本体（把决策与发射分开）未做，next window 承接。
+
+- **SH-126 B4 closure 绑定上限镜像修正后的 live 校准**：`lw_closure_register`
+  保留 emitter 的 64 绑定硬上限（AST 回退报同一条诊断），行表本身仍为
+  `Vec`。发射 C 114622 → 114625（+3）。用户语料 1,254 文件逐字节、
+  25 goldens、自举两轮与 seed 两轮（90 .c + 92 .h）不变。
