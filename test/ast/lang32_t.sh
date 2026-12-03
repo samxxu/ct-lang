@@ -123,7 +123,7 @@ if [ -f "$work/prog.c" ]; then
     elif grep -Eq 'malloc|str_concat' "$shape"; then
         bad "format allocation" "$(tr '\n' ' ' <"$shape")"
     elif grep -qF 'ct_str_alloc("Hello, ", (int)((sizeof("Hello, ") - 1)))' "$shape" \
-         && grep -qF 'ct_str_append_lit(&' "$shape" \
+         && grep -qF 'ct_str_append(&' "$shape" \
          && grep -qF 'ct_str_append_int(&' "$shape" \
          && grep -qF 'ct_str_append(&' "$shape" \
          && grep -qF 'ct_str_append_bool(&' "$shape" \

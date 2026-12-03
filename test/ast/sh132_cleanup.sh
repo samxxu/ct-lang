@@ -184,5 +184,59 @@ else
     bad "CQ-12 no (struct X *)self self-cast" "$selfcast cast(s)"
 fi
 
+# ------------------------------------------------------------------ P3
+ident=0
+paren=0
+maxwide=0
+for spec in $corpora; do
+    slug="${spec%%|*}"
+    f="$emit/$slug.c"
+    [ -f "$f" ] || continue
+    n=$(grep -c 'ct_str_append_lit' "$f" || true)
+    ident=$((ident + n))
+    n=$(grep -o '_retain(&(' "$f" | wc -l | tr -d ' ')
+    paren=$((paren + n))
+    n=$(awk 'length > m { m = length } END { print m + 0 }' "$f")
+    [ "$n" -gt "$maxwide" ] && maxwide=$n
+done
+if [ "$ident" -eq 0 ]; then
+    ok "P3 no identity ct_str_append_lit macro/call"
+else
+    bad "P3 no identity ct_str_append_lit macro/call" "$ident occurrence(s)"
+fi
+if [ "$paren" -eq 0 ]; then
+    ok "P3 retain takes a plain place (no '&(...)')"
+else
+    bad "P3 retain takes a plain place (no '&(...)')" "$paren occurrence(s)"
+fi
+if [ "$maxwide" -le 170 ]; then
+    ok "P3 longest generated line <= 170 columns ($maxwide)"
+else
+    bad "P3 longest generated line <= 170 columns" "$maxwide columns"
+fi
+# Header guards need the CT_ prefix; compile mode emits none, so build the
+# multi shape once.
+mkdir -p "$work/multi"
+if "$CT" build --c-boundary=allow --emit-c examples/01_greeter/greeter.ct \
+        -o "$work/multi" >"$work/multi.log" 2>&1; then
+    mkdir -p "$work/multi2"
+    "$CT" build --c-boundary=allow --emit-c \
+        examples/tour/12_multiunit/pub_globals/main.ct -o "$work/multi2" \
+        >"$work/multi2.log" 2>&1 || true
+    badguard=0
+    for h in "$work"/multi/*.h "$work"/multi2/*.h; do
+        [ -f "$h" ] || continue
+        g=$(sed -n 's/^#ifndef \(.*\)$/\1/p' "$h" | head -n 1)
+        case "$g" in CT_*) ;; *) badguard=$((badguard + 1));; esac
+    done
+    if [ "$badguard" -eq 0 ]; then
+        ok "P3 every header guard carries the CT_ prefix"
+    else
+        bad "P3 every header guard carries the CT_ prefix" "$badguard guard(s)"
+    fi
+else
+    bad "P3 multi --emit-c build" "$(tail -n 1 "$work/multi.log")"
+fi
+
 printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
