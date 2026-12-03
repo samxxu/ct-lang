@@ -34,11 +34,16 @@ import backend::emit::EmitterQuery;
 
 namespace backend::emit;
 
-/* The unit marker `unit-name-lint`/`lower_layout_check` expects; the helpers below are the real surface. */
+/* The ownership planner is the stateful object: it holds the private row
+   tables (through a `void *`, so the generated header needs no `Vec`), the
+   emitter it was bound to, and the last decision. The narrow entry below
+   still presents the old `sb_*` names to the shell / decl / expr units. */
 pub struct OwnershipPlanner {
-    int unused;
+    void *rows;              /* private `struct StrRetain *` */
+    struct Emitter *emitter; /* bound by `sb_begin` / `sb_clear` */
+    int decision;            /* the last `own_decide` tag */
+    int ret_move;            /* move row index from the RETURN decision */
 }
-
 
 /* A snapshot of the field-definition table, used to merge the two arms of an
    `if` (`defined_after = defined_before || (then_defined && else_defined)`). */
@@ -50,48 +55,221 @@ pub struct FldSnap {
     int  defined[128];
 }
 
-/* SH-102: one bookkeeping block for the whole emitter. The state moved here
-   from `EmitExpr` with the decisions; the instance stays private to the
-   unit and single-threaded, so the `pub struct Emitter` field budget is
-   untouched. The shell / decl units keep calling the narrow `sb_begin` /
-   `sb_clear` / `sb_reset` entry, which now lives here. */
-pub struct StrRetain {
-    int  n;
-    /* S1a-0 C2n-3: names, types and field paths are pool text. A name or type
-       is a source identifier (already interned upstream); a field path is a
-       generated `base.field` and is interned where it is built. */
-    const char *name[256];
-    const char *type[256];
-    int  own[256];
-    int  adrop[256];    /* LANG-43/44: 1 = a value-autodrop row (Option/Result,
-                           and from LANG-44 a local Vec/Map/Box handle) */
-    int  blk[256];
-    int  bkind[256];    /* 1 = loop body, 2 = switch body, 0 = plain block */
-    int  nblk;
-    int  pending;       /* the next N_BLOCK is a function body: retain params */
-    int  loop_pending;  /* the next N_BLOCK is a loop body */
-    int  switch_pending;/* the next N_BLOCK is a switch body */
-    /* field reassignment: the string fields of a local / global struct that
-       are known to hold an owning handle, so a later assignment releases the
-       old value. Only straight-line member / arrow targets are tracked. */
-    int  nfield;
-    const char *fpath[128];
-    int  fowner[128];   /* binding index of the base local; -1 = global */
-    int  fdepth[128];   /* block depth where the field was defined */
-    int  fmaybe[128];   /* 1 = only conditionally defined (branch / loop body) */
-    int  branch_hold;   /* the next N_BLOCK close keeps its marks for an if-merge */
-    int  ln;
-    const char *lname[512];
-    const char *ltype[512];
-    int  lparam[512];   /* 1 = the row is a declared function parameter */
-    int  lstatic[512];  /* 1 = the row is a block-scope static local */
-    int  lblk[256];
-    int  hitparam;
+/* S10: one row record per old parallel array. The arrays were
+   name/type/own/adrop rows, the block mark rows, the field rows and the
+   local rows; each group is now one `Vec` of a record, so a function is
+   not silently cut at the old bound. */
+struct sb_live_row {
+    const char *name;
+    const char *type;
+    int own;
+    int adrop;
+}
+
+struct sb_block_row {
+    int blk;    /* the live-row mark at the block entry */
+    int lblk;   /* the local-row mark at the block entry */
+    int kind;   /* 1 = loop body, 2 = switch body, 0 = plain block */
+}
+
+struct sb_field_row {
+    const char *path;
+    int owner;  /* binding index of the base local; -1 = global */
+    int depth;  /* block depth where the field was defined */
+    int maybe;  /* 1 = only conditionally defined (branch / loop body) */
+}
+
+struct sb_local_row {
+    const char *name;
+    const char *type;
+    int param;      /* 1 = the row is a declared function parameter */
+    int is_static;  /* 1 = the row is a block-scope static local */
+}
+
+/* SH-102: one bookkeeping block for the whole emitter. The row tables are
+   private to this unit; the instance is single-threaded, so the planner owns
+   it for the whole run (same allocation policy as the compiler's arenas). */
+struct StrRetain {
+    Vec<struct sb_live_row> live;
+    Vec<struct sb_block_row> blocks;
+    Vec<struct sb_field_row> fields;
+    Vec<struct sb_local_row> locals;
+    int pending;        /* the next N_BLOCK is a function body: retain params */
+    int loop_pending;   /* the next N_BLOCK is a loop body */
+    int switch_pending; /* the next N_BLOCK is a switch body */
+    int branch_hold;    /* the next N_BLOCK close keeps its marks for an if-merge */
+    int hitparam;
     const char *method;
     const char *recv;
 }
 
-pub struct StrRetain g_sb;
+static struct StrRetain g_own_rows;
+static struct OwnershipPlanner g_own;
+
+static struct OwnershipPlanner *own_obj(void)
+{
+    if (!g_own.rows) g_own.rows = &g_own_rows;
+    return &g_own;
+}
+
+static struct StrRetain *own_state(void)
+{
+    return (struct StrRetain *)own_obj()->rows;
+}
+
+pub struct OwnershipPlanner *own_planner(void)
+{
+    return own_obj();
+}
+
+static struct sb_live_row *sb_live_at(int i)
+{
+    struct StrRetain *st = own_state();
+    return st->live.at(i);
+}
+
+static struct sb_block_row *sb_block_at(int i)
+{
+    struct StrRetain *st = own_state();
+    return st->blocks.at(i);
+}
+
+static struct sb_field_row *sb_field_at(int i)
+{
+    struct StrRetain *st = own_state();
+    return st->fields.at(i);
+}
+
+static struct sb_local_row *sb_local_at(int i)
+{
+    struct StrRetain *st = own_state();
+    return st->locals.at(i);
+}
+
+static int sb_live_len(void)
+{
+    struct StrRetain *st = own_state();
+    return st->live.len();
+}
+
+static int sb_block_len(void)
+{
+    struct StrRetain *st = own_state();
+    return st->blocks.len();
+}
+
+static int sb_field_len(void)
+{
+    struct StrRetain *st = own_state();
+    return st->fields.len();
+}
+
+static int sb_local_len(void)
+{
+    struct StrRetain *st = own_state();
+    return st->locals.len();
+}
+
+static void sb_rows_clear(void)
+{
+    struct StrRetain *st = own_state();
+    st->live.clear();
+    st->locals.clear();
+    st->blocks.clear();
+}
+
+static void sb_fields_clear(void)
+{
+    struct StrRetain *st = own_state();
+    st->fields.clear();
+}
+
+static void sb_block_push_row(int blk, int lblk, int kind)
+{
+    struct StrRetain *st = own_state();
+    struct sb_block_row r;
+    r.blk = blk;
+    r.lblk = lblk;
+    r.kind = kind;
+    st->blocks.push(r);
+}
+
+static void sb_live_truncate(int n)
+{
+    struct StrRetain *st = own_state();
+    while (st->live.len() > n) st->live.pop();
+}
+
+static void sb_local_truncate(int n)
+{
+    struct StrRetain *st = own_state();
+    while (st->locals.len() > n) st->locals.pop();
+}
+
+static void sb_block_pop(void)
+{
+    struct StrRetain *st = own_state();
+    if (st->blocks.len() > 0) st->blocks.pop();
+}
+
+static void sb_field_truncate(int n)
+{
+    struct StrRetain *st = own_state();
+    while (st->fields.len() > n) st->fields.pop();
+}
+static void sb_field_push(const char *path, int owner, int depth, int maybe)
+{
+    struct sb_field_row r;
+    r.path = path;
+    r.owner = owner;
+    r.depth = depth;
+    r.maybe = maybe;
+    {
+        struct StrRetain *st = own_state();
+        st->fields.push(r);
+    }
+}
+
+static void sb_live_push(const char *name, const char *type, int own, int adrop)
+{
+    struct sb_live_row r;
+    r.name = name;
+    r.type = type;
+    r.own = own;
+    r.adrop = adrop;
+    {
+        struct StrRetain *st = own_state();
+        st->live.push(r);
+    }
+}
+
+static void sb_local_push(const char *name, const char *type)
+{
+    struct sb_local_row r;
+    r.name = name;
+    r.type = type;
+    r.param = 0;
+    r.is_static = 0;
+    {
+        struct StrRetain *st = own_state();
+        st->locals.push(r);
+    }
+}
+
+/* SH-126 B4 O3 / OO §5.4: the single ownership decision entry. The printer
+   asks `own_decide` once per disposition and consumes the enum; the decision
+   rules (including the container-view suppression) stay in this unit. */
+pub enum OwnDecision {
+    OWN_NONE(),
+    OWN_RETAIN(),
+    OWN_MOVE(),
+    OWN_RELEASE(),
+}
+
+#define OWN_CTX_RETURN 1
+
+pub int own_decide(struct OwnershipPlanner *op, int node, int ctx);
+pub int own_move_index(struct OwnershipPlanner *op);
 
 /* kind mirrors (a #define does not cross a unit). */
 #define B_COMMA   19
@@ -239,120 +417,148 @@ static int sb_scalar_text(const char *t)
 }
 pub int sb_begin(struct Emitter *self, const char *method, const char *recv)
 {
-    (void)self;
-    g_sb.method = runtime::text::ct_intern(method ? method : "");
-    g_sb.recv = runtime::text::ct_intern(recv ? recv : "");
-    return g_sb.method && g_sb.recv;
+    own_obj()->emitter = self;
+    own_state()->method = runtime::text::ct_intern(method ? method : "");
+    own_state()->recv = runtime::text::ct_intern(recv ? recv : "");
+    return own_state()->method && own_state()->recv;
 }
 pub void sb_clear(struct Emitter *self)
 {
-    (void)self;
-    g_sb.method = "";
-    g_sb.recv = "";
+    own_obj()->emitter = self;
+    own_state()->method = "";
+    own_state()->recv = "";
 }
 pub void sb_reset(struct Emitter *self)
 {
     (void)self;
-    g_sb.n = 0;
-    g_sb.ln = 0;
-    g_sb.nblk = 0;
+    sb_rows_clear();
 }
+/* The single decision entry. `ctx` names the disposition being decided; the
+   caller reads the returned `OwnDecision` tag and, for a move, the row index
+   through `own_move_index`. The body is the return decision `em_node_ret`
+   used to spell inline (SH-102 / LANG-36 / LANG-43/44); the container-view
+   suppression moved here with it. */
+pub int own_decide(struct OwnershipPlanner *op, int node, int ctx)
+{
+    struct Emitter *self = op->emitter;
+    int srk, smove, sretain;
+
+    op->decision = 0;
+    op->ret_move = -1;
+    if (!self) return 0;
+    if (ctx != OWN_CTX_RETURN) return 0;
+    srk = (sb_value_type_owns(self, self->cur_ret)
+           && sb_life_prefix_text(self, self->cur_ret)) ? 1 : 0;
+    smove = srk ? sb_ret_move(self, self->arena->nodes[node].a) : -1;
+    if (smove >= 0 && !sb_live_at(smove)->own) smove = -1;
+    sretain = (srk && self->arena->nodes[node].a >= 0 && smove < 0
+               && (((self->arena->nodes[node].sflags & 2) != 0)
+                   || !sb_rhs_fresh(self, self->arena->nodes[node].a)));
+    if (sretain && (sb_container_view("get")
+                    || sb_container_view("entry")
+                    || sb_container_view("pop")))
+        sretain = 0;
+    op->ret_move = smove;
+    op->decision = !srk ? 0 : (smove >= 0 ? 2 : (sretain ? 1 : 0));
+    return op->decision;
+}
+
+pub int own_move_index(struct OwnershipPlanner *op)
+{
+    return op->ret_move;
+}
+
 /* The block / pending / row entry. Bodies are the ones `EmitExpr` carried
    inline; only the receiver and the unit changed (SH-126 B4 O3, segment ①). */
 pub int sb_funcbody_take(struct Emitter *self)
 {
     int v;
     (void)self;
-    v = g_sb.pending;
-    g_sb.pending = 0;
+    v = own_state()->pending;
+    own_state()->pending = 0;
     return v;
 }
 pub int sb_branch_hold_take(struct Emitter *self)
 {
     int v;
     (void)self;
-    v = (g_sb.branch_hold == g_sb.nblk + 1);
-    if (v) g_sb.branch_hold = 0;
+    v = (own_state()->branch_hold == sb_block_len() + 1);
+    if (v) own_state()->branch_hold = 0;
     return v;
 }
 pub int sb_mark_n(struct Emitter *self)
 {
     (void)self;
-    return g_sb.n;
+    return sb_live_len();
 }
 pub int sb_mark_ln(struct Emitter *self)
 {
     (void)self;
-    return g_sb.ln;
+    return sb_local_len();
 }
 pub void sb_block_push_kind(struct Emitter *self, int save_sb, int save_l,
                             int bk)
 {
     (void)self;
-    if (g_sb.nblk < 256) {
-        g_sb.blk[g_sb.nblk] = save_sb;
-        g_sb.lblk[g_sb.nblk] = save_l;
-        g_sb.bkind[g_sb.nblk] = bk;
-        g_sb.nblk++;
-    }
+    sb_block_push_row(save_sb, save_l, bk);
 }
 pub void sb_block_push_pending(struct Emitter *self, int save_sb, int save_l)
 {
     int bk = 0;
-    if (g_sb.loop_pending) { bk = 1; g_sb.loop_pending = 0; }
-    else if (g_sb.switch_pending) { bk = 2; g_sb.switch_pending = 0; }
+    if (own_state()->loop_pending) { bk = 1; own_state()->loop_pending = 0; }
+    else if (own_state()->switch_pending) { bk = 2; own_state()->switch_pending = 0; }
     sb_block_push_kind(self, save_sb, save_l, bk);
 }
 pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
                         int holdblk)
 {
-    if (g_sb.nblk > 0) g_sb.nblk--;
-    g_sb.n = save_sb;
-    g_sb.ln = save_l;
+    sb_block_pop();
+    sb_live_truncate(save_sb);
+    sb_local_truncate(save_l);
     if (holdblk) {
         /* the if-arm keeps its marks (their depth stays inside the arm) for
            `sb_field_if_merge`; only dead locals are dropped */
         int i2, j2 = 0;
-        for (i2 = 0; i2 < g_sb.nfield; i2++) {
-            if (g_sb.fowner[i2] >= save_l && g_sb.fowner[i2] >= 0) continue;
-            g_sb.fpath[j2] = g_sb.fpath[i2];
-            g_sb.fowner[j2] = g_sb.fowner[i2];
-            g_sb.fdepth[j2] = g_sb.fdepth[i2];
-            g_sb.fmaybe[j2] = g_sb.fmaybe[i2];
+        for (i2 = 0; i2 < sb_field_len(); i2++) {
+            if (sb_field_at(i2)->owner >= save_l && sb_field_at(i2)->owner >= 0) continue;
+            sb_field_at(j2)->path = sb_field_at(i2)->path;
+            sb_field_at(j2)->owner = sb_field_at(i2)->owner;
+            sb_field_at(j2)->depth = sb_field_at(i2)->depth;
+            sb_field_at(j2)->maybe = sb_field_at(i2)->maybe;
             j2++;
         }
-        g_sb.nfield = j2;
+        sb_field_truncate(j2);
     } else {
-        sb_field_merge(self, g_sb.nblk, save_l);
+        sb_field_merge(self, sb_block_len(), save_l);
     }
 }
 pub void sb_block_leave_plain(struct Emitter *self, int save_sb, int save_l)
 {
-    g_sb.n = save_sb;
-    g_sb.ln = save_l;
-    if (g_sb.nblk > 0) g_sb.nblk--;
-    sb_field_merge(self, g_sb.nblk, save_l);
+    sb_live_truncate(save_sb);
+    sb_local_truncate(save_l);
+    sb_block_pop();
+    sb_field_merge(self, sb_block_len(), save_l);
 }
 pub void sb_loop_pending(struct Emitter *self, int v)
 {
     (void)self;
-    g_sb.loop_pending = v;
+    own_state()->loop_pending = v;
 }
 pub void sb_switch_pending(struct Emitter *self, int v)
 {
     (void)self;
-    g_sb.switch_pending = v;
+    own_state()->switch_pending = v;
 }
 pub int sb_branch_hold_next(struct Emitter *self)
 {
     (void)self;
-    g_sb.branch_hold = g_sb.nblk + 1;
-    return g_sb.branch_hold;
+    own_state()->branch_hold = sb_block_len() + 1;
+    return own_state()->branch_hold;
 }
 pub void sb_branch_hold(struct Emitter *self, int v)
 {
     (void)self;
-    g_sb.branch_hold = v;
+    own_state()->branch_hold = v;
 }
 pub int sb_method_begin(struct Emitter *self, const char *text)
 {
@@ -360,35 +566,35 @@ pub int sb_method_begin(struct Emitter *self, const char *text)
     (void)self;
     m = runtime::text::ct_intern(text ? text : "");
     if (!m) return 0;
-    g_sb.method = m;
-    g_sb.recv = "";
-    g_sb.pending = 1;
+    own_state()->method = m;
+    own_state()->recv = "";
+    own_state()->pending = 1;
     return 1;
 }
 pub int sb_live_count(struct Emitter *self)
 {
     (void)self;
-    return g_sb.n;
+    return sb_live_len();
 }
 pub int sb_own_row(struct Emitter *self, int i)
 {
     (void)self;
-    return g_sb.own[i];
+    return sb_live_at(i)->own;
 }
 pub void sb_own_row_set(struct Emitter *self, int i, int v)
 {
     (void)self;
-    g_sb.own[i] = v;
+    sb_live_at(i)->own = v;
 }
 pub int sb_adrop_row(struct Emitter *self, int i)
 {
     (void)self;
-    return g_sb.adrop[i];
+    return sb_live_at(i)->adrop;
 }
 pub const char *sb_ltype_row(struct Emitter *self, int i)
 {
     (void)self;
-    return g_sb.ltype[i];
+    return sb_local_at(i)->type;
 }
 pub const char *adt_base_type_text(struct Emitter *self, const char *type)
 {
@@ -520,7 +726,7 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     k = self->arena->nodes[lhs].kind;
     if (k != N_VAR && k != N_MEMBER && k != N_ARROW && k != N_INDEX
         && k != N_DEREF && k != N_SLICE_INDEX) return 0;
-    g_sb.hitparam = 0;
+    own_state()->hitparam = 0;
     t = sb_expr_type_text(self, lhs);
     if (!t) {
         /* LANG-29 S4 / B5: the expression-match result temporary is declared
@@ -537,7 +743,7 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
         ai = frontend::sym::ct_adt_from_type(t);
         if (ai < 0 || !adt_owns(self, ai, 0)) return 0;
     }
-    if (g_sb.hitparam) return 0;
+    if (own_state()->hitparam) return 0;
     pfx = sb_life_prefix_text(self, t);
     if (!pfx) return 0;
     t = sb_norm_own_type_text(self, t);
@@ -563,7 +769,7 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     if (k != N_VAR) wrap = (borrowed || sb_is_place(self, rhs));
     else wrap = (!borrowed && sb_is_place(self, rhs));
     needsrc = wrap && !sb_is_place(self, rhs);
-    release_old = (idx >= 0 && g_sb.own[idx] && !borrowed) || param_own;
+    release_old = (idx >= 0 && sb_live_at(idx)->own && !borrowed) || param_own;
     fbase = "";
     ffield = "";
     fowner = -1;
@@ -609,17 +815,17 @@ pub int sb_assign(struct Emitter *self, int n, int ind)
     if (release_old)
         fprintf(self->out, "%s_release(&__ct_sold%d); ", pfx, self->ntmp - 1);
     fputs("}\n", self->out);
-    if (idx >= 0) g_sb.own[idx] = borrowed ? 0 : 1;
+    if (idx >= 0) sb_live_at(idx)->own = borrowed ? 0 : 1;
     if ((k == N_MEMBER || k == N_ARROW) && fbase[0])
         sb_field_mark(self, fbase, ffield, fowner);
     return 1;
 }
 pub int sb_container_view(const char *method)
 {
-    if (!g_sb.recv[0]) return 0;
-    if (strncmp(g_sb.recv, "Vec_", 4) != 0 && strncmp(g_sb.recv, "Map_", 4) != 0)
+    if (!own_state()->recv[0]) return 0;
+    if (strncmp(own_state()->recv, "Vec_", 4) != 0 && strncmp(own_state()->recv, "Map_", 4) != 0)
         return 0;
-    return strcmp(g_sb.method, method) == 0;
+    return strcmp(own_state()->method, method) == 0;
 }
 /* LANG-43: 1 when a raw aggregate initialiser can only spell a zero payload
    (`{ 0 }`, `{ 0, 0 }`, empty braces). Anything else may name a place. */
@@ -688,9 +894,9 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
         && self->arena->nodes[n].text3[0] == 0) {
         /* LANG-36 F2: record the block-scope static so a bare `return a` can
            tell it from a movable local; the row is not an owning binding. */
-        int before = g_sb.ln;
+        int before = sb_local_len();
         sb_lpush(self, self->arena->nodes[n].text2, tp);
-        if (g_sb.ln > before) g_sb.lstatic[g_sb.ln - 1] = 1;
+        if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->is_static = 1;
     }
     if (self->arena->nodes[n].text3[0] || self->arena->nodes[n].aux == 1
         || self->arena->nodes[n].aux == 2) return 0;
@@ -768,7 +974,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
             sb_mark_aggregate(self, n);
             if (delegate == 2 && !cborrow) {
                 sb_push(self, self->arena->nodes[n].text2, tp, 1);
-                if (g_sb.n > 0) g_sb.adrop[g_sb.n - 1] = 1;
+                if (sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
             }
             return 0;
         }
@@ -814,7 +1020,7 @@ pub int sb_decl(struct Emitter *self, int n, int ind)
     fputs(";\n", self->out);
     sb_lpush(self, self->arena->nodes[n].text2, tp);
     sb_push(self, self->arena->nodes[n].text2, tp, borrowed ? 0 : 1);
-    if ((pay || cont) && g_sb.n > 0) g_sb.adrop[g_sb.n - 1] = 1;
+    if ((pay || cont) && sb_live_len() > 0) sb_live_at(sb_live_len() - 1)->adrop = 1;
     return 1;
 }
 pub const char *sb_expr_type_text(struct Emitter *self, int n)
@@ -829,12 +1035,12 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
     if (k == N_VAR) {
         i = sb_lfind(self, self->arena->nodes[n].text2);
         if (i >= 0) {
-            if (sb_is_tparam(self, g_sb.ltype[i])) g_sb.hitparam = 1;
-            return sb_norm_text(self, g_sb.ltype[i]);
+            if (sb_is_tparam(self, sb_local_at(i)->type)) own_state()->hitparam = 1;
+            return sb_norm_text(self, sb_local_at(i)->type);
         }
         i = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (i >= 0) {
-            if (sb_is_tparam(self, frontend::sym::sym_scope_var_at(self->sym, i)->type)) g_sb.hitparam = 1;
+            if (sb_is_tparam(self, frontend::sym::sym_scope_var_at(self->sym, i)->type)) own_state()->hitparam = 1;
             return sb_norm_text(self, frontend::sym::sym_scope_var_at(self->sym, i)->type);
         }
         return (const char *)0;
@@ -867,7 +1073,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
                             for (tf = 0; tf < tps2[tm].nfields; tf++)
                                 if (strcmp(tps2[tm].field_at(tf)->name, self->arena->nodes[n].text2) == 0)
                                     if (sb_is_tparam(self, tps2[tm].field_at(tf)->type))
-                                        g_sb.hitparam = 1;
+                                        own_state()->hitparam = 1;
                         }
                         (void)i2;
                     }
@@ -906,24 +1112,21 @@ pub int sb_field_find(struct Emitter *self, int owner, const char *base, const c
 {
     int i;
     (void)self;
-    for (i = g_sb.nfield - 1; i >= 0; i--)
-        if (g_sb.fowner[i] == owner && sb_path_is(g_sb.fpath[i], base, field)) return i;
+    for (i = sb_field_len() - 1; i >= 0; i--)
+        if (sb_field_at(i)->owner == owner && sb_path_is(sb_field_at(i)->path, base, field)) return i;
     return -1;
 }
 pub void sb_field_if_merge(struct Emitter *self, struct FldSnap *pre, struct FldSnap *thn, struct FldSnap *els)
 {
     int i, j;
     (void)self;
-    g_sb.nfield = 0;
+    sb_fields_clear();
     for (i = 0; i < pre->n; i++) {
         int ti = sb_snap_find(thn, pre->owner[i], pre->path[i]);
         int ei = sb_snap_find(els, pre->owner[i], pre->path[i]);
         int def = pre->defined[i] || ((ti >= 0 && thn->defined[ti]) && (ei >= 0 && els->defined[ei]));
-        g_sb.fpath[g_sb.nfield] = pre->path[i];
-        g_sb.fowner[g_sb.nfield] = pre->owner[i];
-        g_sb.fdepth[g_sb.nfield] = g_sb.nblk;
-        g_sb.fmaybe[g_sb.nfield] = def ? 0 : 1;
-        g_sb.nfield++;
+        sb_field_push(pre->path[i], pre->owner[i], sb_block_len(),
+                      def ? 0 : 1);
     }
     for (i = 0; i < thn->n; i++) {
         int pi = sb_snap_find(pre, thn->owner[i], thn->path[i]);
@@ -931,23 +1134,14 @@ pub void sb_field_if_merge(struct Emitter *self, struct FldSnap *pre, struct Fld
         int def;
         if (pi >= 0) continue;   /* already merged with the pre state */
         def = (thn->defined[i] && ei >= 0 && els->defined[ei]);
-        if (g_sb.nfield >= 128) break;
-        g_sb.fpath[g_sb.nfield] = thn->path[i];
-        g_sb.fowner[g_sb.nfield] = thn->owner[i];
-        g_sb.fdepth[g_sb.nfield] = g_sb.nblk;
-        g_sb.fmaybe[g_sb.nfield] = def ? 0 : 1;
-        g_sb.nfield++;
+        sb_field_push(thn->path[i], thn->owner[i], sb_block_len(),
+                      def ? 0 : 1);
     }
     for (i = 0; i < els->n; i++) {
         int pi = sb_snap_find(pre, els->owner[i], els->path[i]);
         int ti = sb_snap_find(thn, els->owner[i], els->path[i]);
         if (pi >= 0 || ti >= 0) continue;   /* merged above */
-        if (g_sb.nfield >= 128) break;
-        g_sb.fpath[g_sb.nfield] = els->path[i];
-        g_sb.fowner[g_sb.nfield] = els->owner[i];
-        g_sb.fdepth[g_sb.nfield] = g_sb.nblk;
-        g_sb.fmaybe[g_sb.nfield] = 1;
-        g_sb.nfield++;
+        sb_field_push(els->path[i], els->owner[i], sb_block_len(), 1);
     }
     (void)j;
 }
@@ -981,9 +1175,9 @@ pub int sb_field_loop_unsafe(struct Emitter *self, int owner)
     int i;
     (void)self;
     if (owner < 0) return 0;
-    for (i = g_sb.nblk - 1; i >= 0; i--) {
-        if (g_sb.bkind[i] != 1) continue;
-        if (owner < g_sb.lblk[i]) return 1;
+    for (i = sb_block_len() - 1; i >= 0; i--) {
+        if (sb_block_at(i)->kind != 1) continue;
+        if (owner < sb_block_at(i)->lblk) return 1;
     }
     return 0;
 }
@@ -991,67 +1185,60 @@ pub void sb_field_mark(struct Emitter *self, const char *base, const char *field
 {
     int i;
     const char *want;
-    if (g_sb.nfield >= 128) return;
     i = sb_field_find(self, owner, base, field);
     if (i >= 0) {
         /* a field already definitely defined at this or a shallower depth
            keeps that definition; only a conditional one is upgraded here */
-        if (g_sb.fmaybe[i] || g_sb.fdepth[i] > g_sb.nblk) {
-            g_sb.fdepth[i] = g_sb.nblk;
-            g_sb.fmaybe[i] = 0;
+        if (sb_field_at(i)->maybe || sb_field_at(i)->depth > sb_block_len()) {
+            sb_field_at(i)->depth = sb_block_len();
+            sb_field_at(i)->maybe = 0;
         }
         return;
     }
     want = runtime::text::ct_intern_join(base, ".");
     want = want ? runtime::text::ct_intern_join(want, field) : (const char *)0;
     if (!want) return;              /* OOM: the field is not tracked */
-    g_sb.fpath[g_sb.nfield] = want;
-    g_sb.fowner[g_sb.nfield] = owner;
-    g_sb.fdepth[g_sb.nfield] = g_sb.nblk;
-    g_sb.fmaybe[g_sb.nfield] = 0;
-    g_sb.nfield++;
+    sb_field_push(want, owner, sb_block_len(), 0);
 }
 pub void sb_field_merge(struct Emitter *self, int keep_depth, int keep_ln)
 {
     int i, j = 0;
     (void)self;
-    for (i = 0; i < g_sb.nfield; i++) {
-        if (g_sb.fowner[i] >= keep_ln && g_sb.fowner[i] >= 0) continue;
-        if (g_sb.fdepth[i] > keep_depth) {
-            g_sb.fdepth[i] = keep_depth;
-            g_sb.fmaybe[i] = 1;
+    for (i = 0; i < sb_field_len(); i++) {
+        if (sb_field_at(i)->owner >= keep_ln && sb_field_at(i)->owner >= 0) continue;
+        if (sb_field_at(i)->depth > keep_depth) {
+            sb_field_at(i)->depth = keep_depth;
+            sb_field_at(i)->maybe = 1;
         }
         /* the pool owns the text: compacting only moves the pointer */
-        g_sb.fpath[j] = g_sb.fpath[i];
-        g_sb.fowner[j] = g_sb.fowner[i];
-        g_sb.fdepth[j] = g_sb.fdepth[i];
-        g_sb.fmaybe[j] = g_sb.fmaybe[i];
+        sb_field_at(j)->path = sb_field_at(i)->path;
+        sb_field_at(j)->owner = sb_field_at(i)->owner;
+        sb_field_at(j)->depth = sb_field_at(i)->depth;
+        sb_field_at(j)->maybe = sb_field_at(i)->maybe;
         j++;
     }
-    g_sb.nfield = j;
+    sb_field_truncate(j);
 }
 pub void sb_field_restore(struct Emitter *self, struct FldSnap *s)
 {
     int i;
     (void)self;
-    g_sb.nfield = s->n;
-    for (i = 0; i < s->n && i < 128; i++) {
-        g_sb.fpath[i] = s->path[i];
-        g_sb.fowner[i] = s->owner[i];
-        g_sb.fdepth[i] = g_sb.nblk;
-        g_sb.fmaybe[i] = s->defined[i] ? 0 : 1;
-    }
+    sb_fields_clear();
+    for (i = 0; i < s->n && i < 128; i++)
+        sb_field_push(s->path[i], s->owner[i], sb_block_len(),
+                      s->defined[i] ? 0 : 1);
 }
 /* Snapshot the field table for an if-arm merge. */
 pub void sb_field_snap(struct Emitter *self, struct FldSnap *s)
 {
     int i;
     (void)self;
-    s->n = g_sb.nfield;
-    for (i = 0; i < g_sb.nfield && i < 128; i++) {
-        s->path[i] = g_sb.fpath[i];
-        s->owner[i] = g_sb.fowner[i];
-        s->defined[i] = g_sb.fmaybe[i] ? 0 : 1;
+    s->n = sb_field_len();
+    if (s->n > 128) s->n = 128;
+    for (i = 0; i < s->n; i++) {
+        s->path[i] = sb_field_at(i)->path;
+        s->owner[i] = sb_field_at(i)->owner;
+        s->defined[i] = sb_field_at(i)->maybe ? 0 : 1;
     }
 }
 pub int sb_field_state(struct Emitter *self, int owner, const char *base, const char *field, int *maybe)
@@ -1059,7 +1246,7 @@ pub int sb_field_state(struct Emitter *self, int owner, const char *base, const 
     int i = sb_field_find(self, owner, base, field);
     *maybe = 0;
     if (i < 0) return -1;
-    *maybe = g_sb.fmaybe[i] || g_sb.fdepth[i] > g_sb.nblk;
+    *maybe = sb_field_at(i)->maybe || sb_field_at(i)->depth > sb_block_len();
     return i;
 }
 /* The innermost tracked binding named `name`, or -1. */
@@ -1067,8 +1254,8 @@ pub int sb_find(struct Emitter *self, const char *name)
 {
     (void)self;
     int i;
-    for (i = g_sb.n - 1; i >= 0; i--)
-        if (strcmp(g_sb.name[i], name) == 0) return i;
+    for (i = sb_live_len() - 1; i >= 0; i--)
+        if (strcmp(sb_live_at(i)->name, name) == 0) return i;
     return -1;
 }
 pub int sb_is_place(struct Emitter *self, int n)
@@ -1097,14 +1284,14 @@ pub int sb_jump_base(struct Emitter *self, int is_cont)
 {
     int i;
     (void)self;
-    for (i = g_sb.nblk - 1; i >= 0; i--) {
+    for (i = sb_block_len() - 1; i >= 0; i--) {
         if (is_cont) {
-            if (g_sb.bkind[i] == 1) return g_sb.blk[i];
+            if (sb_block_at(i)->kind == 1) return sb_block_at(i)->blk;
         } else {
-            if (g_sb.bkind[i] == 1 || g_sb.bkind[i] == 2) return g_sb.blk[i];
+            if (sb_block_at(i)->kind == 1 || sb_block_at(i)->kind == 2) return sb_block_at(i)->blk;
         }
     }
-    if (g_sb.nblk > 0) return g_sb.blk[g_sb.nblk - 1];
+    if (sb_block_len() > 0) return sb_block_at(sb_block_len() - 1)->blk;
     return 0;
 }
 pub int sb_jump_release(struct Emitter *self, int ind, int is_cont)
@@ -1116,8 +1303,8 @@ pub int sb_lfind(struct Emitter *self, const char *name)
 {
     (void)self;
     int i;
-    for (i = g_sb.ln - 1; i >= 0; i--)
-        if (strcmp(g_sb.lname[i], name) == 0) return i;
+    for (i = sb_local_len() - 1; i >= 0; i--)
+        if (strcmp(sb_local_at(i)->name, name) == 0) return i;
     return -1;
 }
 /* S10: the container-lifecycle spellings are one row block; the Box check is
@@ -1201,7 +1388,7 @@ pub void sb_autodrop_clear_name(struct Emitter *self, const char *name)
 
     if (!name || !name[0]) return;
     i = sb_find(self, name);
-    if (i >= 0 && g_sb.adrop[i]) g_sb.own[i] = 0;
+    if (i >= 0 && sb_live_at(i)->adrop) sb_live_at(i)->own = 0;
 }
 pub void sb_own_clear_name(struct Emitter *self, const char *name)
 {
@@ -1209,9 +1396,9 @@ pub void sb_own_clear_name(struct Emitter *self, const char *name)
 
     (void)self;
     if (!name || !name[0]) return;
-    for (i = g_sb.n - 1; i >= 0; i--)
-        if (g_sb.name[i] && strcmp(g_sb.name[i], name) == 0) {
-            g_sb.own[i] = 0;
+    for (i = sb_live_len() - 1; i >= 0; i--)
+        if (sb_live_at(i)->name && strcmp(sb_live_at(i)->name, name) == 0) {
+            sb_live_at(i)->own = 0;
             return;
         }
 }
@@ -1220,9 +1407,9 @@ pub void sb_autodrop_mark_expr(struct Emitter *self, int expr)
     int i;
 
     if (expr < 0) return;
-    for (i = g_sb.n - 1; i >= 0; i--) {
-        if (!g_sb.adrop[i] || !g_sb.own[i]) continue;
-        if (self->node_mentions(expr, g_sb.name[i])) g_sb.own[i] = 0;
+    for (i = sb_live_len() - 1; i >= 0; i--) {
+        if (!sb_live_at(i)->adrop || !sb_live_at(i)->own) continue;
+        if (self->node_mentions(expr, sb_live_at(i)->name)) sb_live_at(i)->own = 0;
     }
 }
 pub void sb_autodrop_arg(struct Emitter *self, int expr)
@@ -1269,18 +1456,11 @@ pub void sb_autodrop_arg(struct Emitter *self, int expr)
 pub void sb_lpush(struct Emitter *self, const char *name, const char *type)
 {
     (void)self;
-    int i;
     const char *pname, *ptype;
-    if (g_sb.ln >= 512) return;
-    i = g_sb.ln;
     pname = runtime::text::ct_intern(name);
     ptype = runtime::text::ct_intern(type);
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
-    g_sb.lname[i] = pname;
-    g_sb.ltype[i] = ptype;
-    g_sb.lparam[i] = 0;
-    g_sb.lstatic[i] = 0;
-    g_sb.ln++;
+    sb_local_push(pname, ptype);
 }
 pub void sb_mark_aggregate(struct Emitter *self, int decl)
 {
@@ -1304,13 +1484,13 @@ pub void sb_mark_aggregate(struct Emitter *self, int decl)
     while (*txt == ' ') txt++;
     si = frontend::sym::sym_adt_find_struct(self->sym, txt);
     if (si < 0) return;
-    owner = g_sb.ln - 1;
+    owner = sb_local_len() - 1;
     if (owner < 0) return;
     for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
         if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
         if (!frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type))
             continue;
-        sb_field_mark(self, g_sb.lname[owner], frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
+        sb_field_mark(self, sb_local_at(owner)->name, frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
 pub const char *sb_norm_own_type_text(struct Emitter *self, const char *t)
@@ -1376,26 +1556,17 @@ pub int sb_path_is(const char *path, const char *base, const char *field)
 pub void sb_push(struct Emitter *self, const char *name, const char *type, int own)
 {
     (void)self;
-    int i;
     const char *pname, *ptype;
-    if (g_sb.n >= 256) return;
-    i = g_sb.n;
     pname = runtime::text::ct_intern(name);
     ptype = runtime::text::ct_intern(type);
     if (!pname || !ptype) return;   /* OOM: the row is not pushed */
-    g_sb.name[i] = pname;
-    g_sb.type[i] = ptype;
-    g_sb.own[i] = own;
-    g_sb.adrop[i] = 0;
-    g_sb.n++;
+    sb_live_push(pname, ptype, own, 0);
 }
 pub int sb_push_params(struct Emitter *self, int first, int anon)
 {
     int p, ai, ai2;
     const char *uname;
-    g_sb.n = 0;
-    g_sb.ln = 0;
-    g_sb.nblk = 0;
+    sb_rows_clear();
     ai = 0;
     for (p = first; p >= 0; p = self->arena->nodes[p].next) {
         const char *nm = self->arena->nodes[p].text2;
@@ -1409,9 +1580,9 @@ pub int sb_push_params(struct Emitter *self, int first, int anon)
                must stay resolvable: the assignment to `(*name)` is an owning
                assignment for `sb_assign`, exactly like a local rebind. */
             {
-                int before = g_sb.ln;
+                int before = sb_local_len();
                 sb_lpush(self, nm, self->arena->nodes[p].text);
-                if (g_sb.ln > before) g_sb.lparam[g_sb.ln - 1] = 1;
+                if (sb_local_len() > before) sb_local_at(sb_local_len() - 1)->param = 1;
             }
             if (self->arena->nodes[p].aux != 2 && self->arena->nodes[p].aux != 3) {
                 /* LANG-29 S2 / B3: a by-value ADT parameter owns a reference
@@ -1440,16 +1611,16 @@ pub int sb_release_from(struct Emitter *self, int base, int skip, int ind)
     const char *pfx;
     if (base < 0) base = 0;
 
-    for (i = g_sb.n - 1; i >= base; i--) {
-        if (i == skip || !g_sb.own[i]) continue;
-        pfx = sb_life_prefix_text(self, g_sb.type[i]);
+    for (i = sb_live_len() - 1; i >= base; i--) {
+        if (i == skip || !sb_live_at(i)->own) continue;
+        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
         self->emit_indent(ind);
         if (sb_life_needs_handle_guard(pfx))
             fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    g_sb.name[i], pfx, g_sb.name[i]);
+                    sb_live_at(i)->name, pfx, sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", pfx, g_sb.name[i]);
+            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
     }
     return 0;
 }
@@ -1476,8 +1647,8 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
 {
     int i;
     const char *pfx;
-    for (i = g_sb.n - 1; i >= 0; i--) {
-        if (i == skip || !g_sb.own[i]) continue;
+    for (i = sb_live_len() - 1; i >= 0; i--) {
+        if (i == skip || !sb_live_at(i)->own) continue;
         /* LANG-42: an owner the returned view still names is a local whose
            buffer the view borrows; releasing it here would leave the caller
            with a dangling view. Keep the leak (the view's lifetime contract is
@@ -1485,16 +1656,16 @@ pub int sb_ret_release(struct Emitter *self, int expr, int view, int skip, int i
            only this frame's retained reference: the caller's reference keeps
            the buffer alive, so its release moves before the return like every
            other owner. */
-        if (view && !g_sb.lparam[i]
-            && sb_ret_mentions(self, expr, g_sb.name[i])) continue;
-        pfx = sb_life_prefix_text(self, g_sb.type[i]);
+        if (view && !sb_local_at(i)->param
+            && sb_ret_mentions(self, expr, sb_live_at(i)->name)) continue;
+        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
         self->emit_indent(ind);
         if (sb_life_needs_handle_guard(pfx))
             fprintf(self->out, "if (%s.h != 0) (void)%s_release(&%s);\n",
-                    g_sb.name[i], pfx, g_sb.name[i]);
+                    sb_live_at(i)->name, pfx, sb_live_at(i)->name);
         else
-            fprintf(self->out, "%s_release(&%s);\n", pfx, g_sb.name[i]);
+            fprintf(self->out, "%s_release(&%s);\n", pfx, sb_live_at(i)->name);
     }
     return 0;
 }
@@ -1503,12 +1674,12 @@ pub int sb_retain_params(struct Emitter *self, int ind)
 {
     int i;
     const char *pfx;
-    for (i = 0; i < g_sb.n; i++) {
-        if (!g_sb.own[i]) continue;
-        pfx = sb_life_prefix_text(self, g_sb.type[i]);
+    for (i = 0; i < sb_live_len(); i++) {
+        if (!sb_live_at(i)->own) continue;
+        pfx = sb_life_prefix_text(self, sb_live_at(i)->type);
         if (!pfx) continue;
         self->emit_indent(ind);
-        fprintf(self->out, "%s = %s_retain(&%s);\n", g_sb.name[i], pfx, g_sb.name[i]);
+        fprintf(self->out, "%s = %s_retain(&%s);\n", sb_live_at(i)->name, pfx, sb_live_at(i)->name);
     }
     return 0;
 }
@@ -1587,7 +1758,7 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
             return 0;
         }
     }
-    g_sb.hitparam = 0;
+    own_state()->hitparam = 0;
     t = sb_expr_type_text(self, lhs);
     if (!t) return 0;
     /* LANG-36 S1 / SH-102: inside a built-in container instance a local
@@ -1596,7 +1767,7 @@ pub int sb_struct_assign_check(struct Emitter *self, int n)
        the site -- not a user alias copy. A concrete user type (`struct N`) in
        the same body is still refused, and so is a type-parameter local in a
        user generic: only the built-in container protocol is exempt. */
-    if (g_sb.hitparam && sb_container_glue_body(self)) return 0;
+    if (own_state()->hitparam && sb_container_glue_body(self)) return 0;
     if (!sb_owning_struct_type(self, t)) return 0;
     /* a call result is a view / freshly handed-over aggregate (the documented
        `Map.entry` copy, a returned Result payload); only copying a stored
@@ -1646,10 +1817,10 @@ static int sb_ret_place_unsafe(struct Emitter *self, int n)
     if (k == N_VAR) {
         /* The emitter keeps its own local / parameter table: a function
            parameter is not in `sym->find_var`, so the parameter mark travels
-           with the row (`g_sb.lparam`). A local row is the documented move. */
+           with the row (`sb_local_row.param`). A local row is the documented move. */
         vi = sb_lfind(self, self->arena->nodes[n].text2);
         if (vi >= 0) {
-            if (!g_sb.lparam[vi] && !g_sb.lstatic[vi]) return 0;
+            if (!sb_local_at(vi)->param && !sb_local_at(vi)->is_static) return 0;
             return 1;
         }
         vi = frontend::sym::sym_scope_find_var(self->sym, self->arena->nodes[n].text2);

@@ -138,6 +138,9 @@ import backend::lir::LModuleTypes::LModulePlan as LModulePlan;
 #define N_UNARY   17
 #define N_VAARG   53
 #define N_WHILE   15
+/* SH-126 B4 O3: the own_decide context (a #define does not cross a unit;
+   OwnershipPlanner.h.ct carries the same value and the tool pins it). */
+#define OWN_CTX_RETURN 1
 #define P_INC     1
 #define U_BNOT    3
 #define U_NEG     1
@@ -4128,11 +4131,12 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        materialised before the releases so a release cannot run under
        the value it feeds. LANG-29 S2 / B3 extends the same contract to an
        owning ADT return type. */
-    int srk, smove, sretain, sret;
+    int srk, smove, sretain, sret, od;
     rpfx = sb_value_type_owns(self, self->cur_ret)
            ? sb_life_prefix_text(self, self->cur_ret) : 0;
     srk = rpfx ? 1 : 0;
-    smove = srk ? sb_ret_move(self, self->arena->nodes[n].a) : -1;
+    od = own_decide(own_planner(), n, OWN_CTX_RETURN);
+    smove = own_move_index(own_planner());
     /* LANG-43/44: a return expression that reaches the handle other than as
        the bare moved value (a view of it, a closure over it, a call that
        stores it) keeps the handle alive: skip the scope release (leak, so a
@@ -4168,16 +4172,16 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
             return self->fail_from(n,
                 "cannot return a borrowed view as an owning string; call to_string()");
     }
-    /* moving a borrowed local out still needs a reference for the
-       caller, so it is retained instead of moved */
-    if (smove >= 0 && !sb_own_row(self, smove)) smove = -1;
-    sretain = (srk && self->arena->nodes[n].a >= 0 && smove < 0
-               && (((self->arena->nodes[n].sflags & 2) != 0)
-                   || !sb_rhs_fresh(self, self->arena->nodes[n].a)));
-    if (sretain && (sb_container_view("get")
-                    || sb_container_view("entry")
-                    || sb_container_view("pop")))
-        sretain = 0;
+    /* the planner decided the return disposition once: a move is the
+       borrowed-local case it already resolved, a retain is the place /
+       non-fresh shape, and the container-view suppression lives there. */
+    sretain = 0;
+    match ((OwnDecision){ .tag = od }) {
+        OwnDecision.OWN_RETAIN() => { sretain = 1; }
+        OwnDecision.OWN_MOVE() => { }
+        OwnDecision.OWN_NONE() => { }
+        OwnDecision.OWN_RELEASE() => { }
+    }
     sret = -1;
     /* any value a release could invalidate is materialised first: a
        `String` handle, or a scalar read out of one (`a.len()`). */
