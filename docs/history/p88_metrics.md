@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=106151 io_cap=2048
+     emitted_before=48223 emitted_after=107513 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -450,6 +450,13 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   kind 宏、私有行与函数；函数体多重集 1,884 个逐哈希不变。发射 C
   105648 → 106151（+503 = `TModuleTypes.c` 173 + `LModuleTypes.c` 172 + 各单元
   多一条 Types include），用户语料 25/25 与自举不动点不变；切片清单仍为 76。
+- **SH-126 B1（Pkg 去 trait + 6 组件拆分）后的 live 校准**：`trait PkgOps`
+  的 45 个方法改为 `pkgo_*` 自由函数，`Pkg.h.ct` 按
+  `PkgText <- PkgMeta <- PkgStore <- PkgLock/PkgGit <- PkgInstall <- Pkg`
+  拆成 6 个新单元 + 组合根（`struct Pkg`/`g_pkg` 在 PkgText）。
+  发射 C 106151 → 107513（+1,362：6 个新单元的声明/原型/跨单元调用与
+  头文件 include；函数体多重集 1,884 个逐哈希不变）。用户语料 25/25、
+  自举不动点与 seed 两轮不变；切片清单仍为 76。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
