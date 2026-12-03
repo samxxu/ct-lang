@@ -216,8 +216,10 @@ def type_s10(texts):
     """Inference dispatches on one subject (`k`) in one `match`."""
     errs = []
     infer = blank(texts.get("TypeInfer.h.ct", ""))
-    if not re.search(r"match\s*\(\s*k\s*\)", infer):
-        errs.append("tc_expr_type must dispatch with `match (k)`")
+    # `match` patterns take enum constructors (a #define is not a literal
+    # pattern here), so the accepted form is the NodeKind-tagged subject.
+    if not re.search(r"match\s*\(\s*\(?\s*NodeKind", infer):
+        errs.append("tc_expr_type must dispatch with a `match` on NodeKind")
     if re.search(r"if\s*\(\s*k\s*==", infer):
         errs.append("tc_expr_type still branches with `if (k == ...)`")
     return errs
