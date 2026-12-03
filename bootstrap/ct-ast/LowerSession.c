@@ -1833,6 +1833,9 @@ int backend_lir_lw_closure_var(struct backend_lir_LowerSession * w, const char *
 }
 int backend_lir_lw_closure_register(struct backend_lir_LowerSession * w, const char * name, int ci) {
     struct backend_lir_ct_closure_binding r;
+    if (Vec_backend__lir__ct__closure__binding_len(&w->closure->rows) >= 64) {
+        return (-1);
+    }
     r.ci = ci;
     r.name = runtime_text_ct_intern((name ? name : ""));
     if (Vec_backend__lir__ct__closure__binding_push(&w->closure->rows, r) == 0) {
