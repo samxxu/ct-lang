@@ -1192,6 +1192,31 @@ pub const char *sym_type_ns_decl_text(struct Symbols *self, const char *name);
 pub int sym_type_resolve(struct Symbols *self, const char *name, char *out, int cap);
 pub const char *sym_type_resolve_text(struct Symbols *self, const char *name);
 
+
+/* SH-126 B3 S10: one row-block grower for the type role. The five tables
+   (`types` / `bares` / `aliases` / `taliases` / `gtaliases`) differ only in
+   row type and initial cap; this is the same geometric grow to `CAP_LIMIT`,
+   zero-fills the new rows, and leaves the caller its one OOM message. Same
+   shape as `TModule`'s `tir_reserve`. */
+static int sym_rows_ensure(void **rows, int *cap, int need, int size, int initial)
+{
+    int next;
+    void *grown;
+
+    if (need <= *cap) return 0;
+    next = *cap > 0 ? *cap : initial;
+    while (next < need && next < CAP_LIMIT) next *= 2;
+    if (next > CAP_LIMIT) next = CAP_LIMIT;
+    if (need > next) return -1;
+    grown = realloc(*rows, (size_t)next * (size_t)size);
+    if (!grown) return -1;
+    memset((char *)grown + (size_t)(*cap) * (size_t)size, 0,
+           (size_t)(next - *cap) * (size_t)size);
+    *rows = grown;
+    *cap = next;
+    return 0;
+}
+
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
    -1 when `out` would not fit. A word is bounded by non-identifier characters,
@@ -1456,20 +1481,9 @@ impl SymbolOps for Symbols {
        a row block either grows or stays put. */
     int ensure_type_capacity(int need)
     {
-        int cap;
-        struct TypeRow *grown;
-        (void)self;
-        if (need <= self->typecap) return 0;
-        cap = self->typecap > 0 ? self->typecap : MAX_TYPES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct TypeRow *)realloc(self->types, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->typecap, 0,
-               (size_t)(cap - self->typecap) * sizeof(*grown));
-        self->types = grown;
-        self->typecap = cap;
+        if (sym_rows_ensure((void **)&self->types, &self->typecap, need,
+                            (int)sizeof(*self->types), MAX_TYPES) != 0)
+            return self->fail("out of memory");
         return 0;
     }
 
@@ -1516,39 +1530,17 @@ impl SymbolOps for Symbols {
 
     int ensure_type_alias_capacity(int need)
     {
-        int cap;
-        struct TypeAlias *grown;
-        (void)self;
-        if (need <= self->taliascap) return 0;
-        cap = self->taliascap > 0 ? self->taliascap : MAX_TYPE_ALIASES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct TypeAlias *)realloc(self->taliases, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->taliascap, 0,
-               (size_t)(cap - self->taliascap) * sizeof(*grown));
-        self->taliases = grown;
-        self->taliascap = cap;
+        if (sym_rows_ensure((void **)&self->taliases, &self->taliascap, need,
+                            (int)sizeof(*self->taliases), MAX_TYPE_ALIASES) != 0)
+            return self->fail("out of memory");
         return 0;
     }
 
     int ensure_global_type_alias_capacity(int need)
     {
-        int cap;
-        struct TypeAlias *grown;
-        (void)self;
-        if (need <= self->gtaliascap) return 0;
-        cap = self->gtaliascap > 0 ? self->gtaliascap : MAX_GLOBAL_TYPE_ALIASES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct TypeAlias *)realloc(self->gtaliases, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->gtaliascap, 0,
-               (size_t)(cap - self->gtaliascap) * sizeof(*grown));
-        self->gtaliases = grown;
-        self->gtaliascap = cap;
+        if (sym_rows_ensure((void **)&self->gtaliases, &self->gtaliascap, need,
+                            (int)sizeof(*self->gtaliases), MAX_GLOBAL_TYPE_ALIASES) != 0)
+            return self->fail("out of memory");
         return 0;
     }
 
@@ -2887,20 +2879,9 @@ impl SymbolOps for Symbols {
        CAP_LIMIT, and fail with the OOM message past that. */
     int ensure_alias_capacity(int need)
     {
-        int cap;
-        struct AliasRow *grown;
-        (void)self;
-        if (need <= self->aliascap) return 0;
-        cap = self->aliascap > 0 ? self->aliascap : MAX_IMPORT_ALIASES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct AliasRow *)realloc(self->aliases, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->aliascap, 0,
-               (size_t)(cap - self->aliascap) * sizeof(*grown));
-        self->aliases = grown;
-        self->aliascap = cap;
+        if (sym_rows_ensure((void **)&self->aliases, &self->aliascap, need,
+                            (int)sizeof(*self->aliases), MAX_IMPORT_ALIASES) != 0)
+            return self->fail("out of memory");
         return 0;
     }
 
@@ -2930,19 +2911,9 @@ impl SymbolOps for Symbols {
        128-row size to the formal ceiling (S1a-0 C2o). */
     int ensure_bare_capacity(int need)
     {
-        int cap;
-        struct BareTypeRow *grown;
-        (void)self;
-        if (need <= self->tbcap) return 0;
-        cap = self->tbcap > 0 ? self->tbcap : MAX_EXPORTED_TYPES;
-        while (cap < need && cap < CAP_LIMIT) cap *= 2;
-        if (cap > CAP_LIMIT) cap = CAP_LIMIT;
-        if (need > cap) return self->fail("out of memory");
-        grown = (struct BareTypeRow *)realloc(self->bares, (size_t)cap * sizeof(*grown));
-        if (!grown) return self->fail("out of memory");
-        memset(grown + self->tbcap, 0, (size_t)(cap - self->tbcap) * sizeof(*grown));
-        self->bares = grown;
-        self->tbcap = cap;
+        if (sym_rows_ensure((void **)&self->bares, &self->tbcap, need,
+                            (int)sizeof(*self->bares), MAX_EXPORTED_TYPES) != 0)
+            return self->fail("out of memory");
         return 0;
     }
 
