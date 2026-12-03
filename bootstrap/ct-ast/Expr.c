@@ -5114,9 +5114,7 @@ static int pp_call(struct frontend_parse_Expr * self, int n, const char * qc, in
 {
         int gchk = frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
         if (((gchk >= 0) && (frontend_sym_sym_fn_at(self->sym, gchk)->ntparams == 1))) {
-            char gmsg[MAX_TEXT + 64];
-            snprintf(gmsg, sizeof(gmsg), "generic function '%s' needs a type argument", self->arena->nodes[n].text2);
-            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, gmsg);
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, runtime_text_ct_internf("generic function '%s' needs a type argument", self->arena->nodes[n].text2));
         }
     }
 {
@@ -5224,9 +5222,7 @@ static int pp_call(struct frontend_parse_Expr * self, int n, const char * qc, in
                         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
                     }
                     if (strcmp(ak, fk) != 0) {
-                        char pmsg[MAX_TEXT * 2];
-                        snprintf(pmsg, sizeof(pmsg), "conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one", (pk3 + 1), self->arena->nodes[n].text2);
-                        return tool_diag_ct_sem_error(aline2, acol2, pmsg, self->sup->mem->path);
+                        return tool_diag_ct_sem_error(aline2, acol2, runtime_text_ct_internf("conversion is only allowed at a binding site (declaration/assignment/out/return); argument %d of '%s' is not one", (pk3 + 1), self->arena->nodes[n].text2), self->sup->mem->path);
                     }
                 }
             }
@@ -5334,9 +5330,7 @@ static int pp_name_value(struct frontend_parse_Expr * self, int n, int id_line, 
         const char * cn;
         const char * nm = self->arena->nodes[n].text2;
         if (frontend_sym_sym_scope_var_ambiguous(self->sym, nm)) {
-            char amsg[512];
-            snprintf(amsg, sizeof(amsg), "variable '%s' is exported by more than one namespace; use a qualified name", nm);
-            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, amsg);
+            return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, runtime_text_ct_internf("variable '%s' is exported by more than one namespace; use a qualified name", nm));
         }
         cn = frontend_sym_sym_scope_var_cname_text(self->sym, nm);
         if ((cn && (strcmp(cn, nm) != 0))) {
@@ -5483,17 +5477,13 @@ static int pp_name_value(struct frontend_parse_Expr * self, int n, int id_line, 
                 gpos++;
             }
             if (ghint) {
-                char gmsg[MAX_TEXT + 96];
-                snprintf(gmsg, sizeof(gmsg), "generic template '%s' must be defined before its first instantiation", nm);
-                return tool_diag_ct_sem_error(id_line, id_col, gmsg, self->sup->mem->path);
+                return tool_diag_ct_sem_error(id_line, id_col, runtime_text_ct_internf("generic template '%s' must be defined before its first instantiation", nm), self->sup->mem->path);
             }
         }
 {
             int gt = frontend_sym_sym_fn_find(self->sym, nm);
             if (((gt >= 0) && (frontend_sym_sym_fn_at(self->sym, gt)->ntparams == 1))) {
-                char tmsg[MAX_TEXT + 64];
-                snprintf(tmsg, sizeof(tmsg), "generic function '%s' needs a type argument", nm);
-                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, tmsg);
+                return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, runtime_text_ct_internf("generic function '%s' needs a type argument", nm));
             }
         }
         all_caps = (nm[0] != 0);
@@ -5622,9 +5612,7 @@ static int pp_ident(struct frontend_parse_Expr * self) {
         return (-1);
     }
     if ((self->in_generic && frontend_parse_expr_generic_param(self, self->arena->nodes[n].text2))) {
-        char vmsg[MAX_TEXT + 64];
-        snprintf(vmsg, sizeof(vmsg), "type parameter '%s' cannot be used as a value", self->arena->nodes[n].text2);
-        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, vmsg);
+        return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, runtime_text_ct_internf("type parameter '%s' cannot be used as a value", self->arena->nodes[n].text2));
     }
     if (((self->lex->tok == T_PUNCT) && self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "<"))) {
         int gfi = frontend_sym_sym_fn_find(self->sym, self->arena->nodes[n].text2);
