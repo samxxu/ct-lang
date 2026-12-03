@@ -152,6 +152,39 @@ LOWER_STMT_PRIVATE = [
 ]
 LOWER_STMT_ALL = LOWER_STMT_PUB + LOWER_STMT_PRIVATE
 
+OWNERSHIP = os.path.join("selfhost", "ct-ast", "backend", "emit",
+                         "OwnershipPlanner.h.ct")
+OWNERSHIP_PUB = [
+    "sb_begin", "sb_clear", "sb_reset", "adt_base_type_text", "adt_own_kind",
+    "adt_owns", "base_type_text", "sb_assign", "sb_container_view",
+    "sb_decl", "sb_expr_type_text", "sb_field_find", "sb_field_if_merge",
+    "sb_field_key", "sb_field_loop_unsafe", "sb_field_mark",
+    "sb_field_merge", "sb_field_restore", "sb_field_snap", "sb_field_state",
+    "sb_find", "sb_is_place", "sb_is_tparam", "sb_jump_base",
+    "sb_jump_release", "sb_lfind", "sb_life_prefix_text",
+    "sb_payload_autodrop_type", "sb_container_autodrop_type",
+    "sb_value_autodrop_type", "sb_autodrop_clear_name", "sb_own_clear_name",
+    "sb_autodrop_mark_expr", "sb_autodrop_arg", "sb_lpush",
+    "sb_mark_aggregate", "sb_norm_own_type_text", "sb_norm_text",
+    "sb_owning_struct_type", "sb_path_is", "sb_push", "sb_push_params",
+    "sb_raw_text", "sb_release_from", "sb_ret_mentions", "sb_ret_move",
+    "sb_ret_release", "sb_retain_params", "sb_rhs_fresh", "sb_snap_find",
+    "sb_container_glue_body", "sb_struct_assign_check",
+    "sb_struct_decl_check", "sb_struct_return_check", "sb_value_type_owns",
+    "emit_gsub_type_text",
+]
+OWNERSHIP_PRIVATE = [
+    "sb_scalar_text", "sb_expr_is_zero", "sb_raw_zero_init", "sb_rhs_place",
+    "sb_ret_place_unsafe",
+]
+# units that call the planner's narrow entry or its spelling helpers
+OWNERSHIP_IMPORTERS = [
+    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitExpr.h.ct"),
+    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitShell.h.ct"),
+    os.path.join("selfhost", "ct-ast", "backend", "emit", "EmitDecl.h.ct"),
+    os.path.join("selfhost", "ct-ast", "backend", "emit", "Emitter.h.ct"),
+]
+
 # (unit file, main type, exported entries, unit-private helpers)
 UNITS = [
     (LOWER_TYPES, "LowerTypes", LOWER_TYPES_PUB, LOWER_TYPES_PRIVATE),
@@ -504,6 +537,57 @@ def seam_errors(root):
     return errs
 
 
+def own_errors(root):
+    """SH-126 B4: the emitter's ownership planner is its own unit.
+
+    `EmitExpr` held the `StrRetain`/`g_sb` state and the retain / release /
+    move decisions inline. They are the planner now: one state, one decision
+    surface, no call back into the printing units. A re-inlined `sb_*` rule or
+    a state left in `EmitExpr` compiles and prints the same C, so the shape is
+    read from the tree.
+    """
+    opath = os.path.join(root, OWNERSHIP)
+    if not os.path.isfile(opath):
+        return ["own: %s is missing" % OWNERSHIP]
+    ot = read(opath)
+    host = read(os.path.join(root, "selfhost", "ct-ast", "backend", "emit",
+                             "EmitExpr.h.ct"))
+    errs = []
+    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{", ot):
+        errs.append("own: OwnershipPlanner.h.ct must declare its main type")
+    if not re.search(r"(?m)^pub struct StrRetain\s*\{", ot):
+        errs.append("own: the ownership state (`pub struct StrRetain`) must"
+                    " live in the planner unit")
+    if not re.search(r"(?m)^pub struct StrRetain g_sb\s*;", ot):
+        errs.append("own: `g_sb` must be the planner unit's exported state")
+    if re.search(r"(?m)^(?:pub|static) struct StrRetain", host):
+        errs.append("own: `EmitExpr` still declares the ownership state")
+    for fn in OWNERSHIP_PUB + OWNERSHIP_PRIVATE:
+        if find_function(ot, fn) is None:
+            errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
+                        % fn)
+            continue
+        if fn in OWNERSHIP_PUB:
+            if not re.search(r"(?m)^pub\s+[^\n]*\b%s\s*\(" % re.escape(fn), ot):
+                errs.append("own: `%s` has an outside caller and must be"
+                            " exported (`pub`)" % fn)
+        elif not re.search(r"(?m)^static\s+[^\n]*\b%s\s*\(" % re.escape(fn),
+                           ot):
+            errs.append("own: `%s` is planner-private and must stay `static`"
+                        % fn)
+        if find_function(host, fn) is not None:
+            errs.append("own: `EmitExpr` still defines `%s`" % fn)
+    for rel in OWNERSHIP_IMPORTERS:
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            continue
+        if not re.search(r"import\s+backend::emit::OwnershipPlanner\s*;",
+                         read(path)):
+            errs.append("own: %s must import `backend::emit::OwnershipPlanner`"
+                        % rel)
+    return errs
+
+
 def s10_errors(root):
     """SH-126 B4 LowerTypes S10: one data row per owning-spelling rule."""
     path = os.path.join(root, LOWER_TYPES)
@@ -618,7 +702,7 @@ def s10_errors(root):
 
 def check(root):
     return (row_errors(root) + session_errors(root) + unit_errors(root)
-            + seam_errors(root) + s10_errors(root))
+            + seam_errors(root) + s10_errors(root) + own_errors(root))
 
 
 def fixture_text():
@@ -925,6 +1009,28 @@ pub void ct_lir_free(void)
             LOWER_STMT: stmt}
 
 
+def emit_fixture_files():
+    stubs = []
+    for fn in OWNERSHIP_PUB + OWNERSHIP_PRIVATE:
+        kind = "pub" if fn in OWNERSHIP_PUB else "static"
+        stubs.append("%s int %s(struct Emitter *self)\n{\n    (void)self;\n"
+                     "    return 0;\n}\n" % (kind, fn))
+    state = ("pub struct StrRetain {\n    int n;\n}\n\n"
+             "pub struct StrRetain g_sb;\n\n")
+    own = ("pub struct OwnershipPlanner {\n    int unused;\n}\n\n"
+           + state + "\n".join(stubs))
+    emit_expr = ("import backend::emit::OwnershipPlanner;\n\n"
+                 "pub struct EmitExpr {\n    int unused;\n}\n\n"
+                 "pub int em_node_if(struct Emitter *self)\n{\n"
+                 "    (void)self;\n    return sb_begin(self, \"\", \"\");\n}\n")
+    importer = "import backend::emit::OwnershipPlanner;\n"
+    return {"selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct": own,
+            "selfhost/ct-ast/backend/emit/EmitExpr.h.ct": emit_expr,
+            "selfhost/ct-ast/backend/emit/EmitShell.h.ct": importer,
+            "selfhost/ct-ast/backend/emit/EmitDecl.h.ct": importer,
+            "selfhost/ct-ast/backend/emit/Emitter.h.ct": importer}
+
+
 def selftest():
     base_text = fixture_text()
     sess = session_fixture_files()
@@ -1064,6 +1170,31 @@ def selftest():
                 fails.append("%s: expected a failure, got green" % name)
             if not want_errors and errs:
                 fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    def expect_own(name, make, want_errors):
+        with tempfile.TemporaryDirectory() as root:
+            write_tree(root, emit_fixture_files())
+            if make:
+                make(root)
+            errs = own_errors(root)
+            if want_errors and not errs:
+                fails.append("%s: expected a failure, got green" % name)
+            if not want_errors and errs:
+                fails.append("%s: expected green, got %s" % (name, errs[0]))
+
+    expect_own("a clean ownership planner is green", None, False)
+    expect_own("a missing planner unit is red",
+               drop_file("selfhost/ct-ast/backend/emit/OwnershipPlanner.h.ct"),
+               True)
+    expect_own("a state left in EmitExpr is red",
+               mutate_file("selfhost/ct-ast/backend/emit/EmitExpr.h.ct",
+                           "pub struct EmitExpr {",
+                           "pub struct StrRetain { int n; };\n"
+                           "pub struct EmitExpr {"), True)
+    expect_own("an uninstalled planner import is red",
+               mutate_file("selfhost/ct-ast/backend/emit/EmitShell.h.ct",
+                           "import backend::emit::OwnershipPlanner;\n", ""),
+               True)
 
     expect_seam("a clean recursion seam is green", None, False)
     expect_seam("a session without the expr hook is red",
