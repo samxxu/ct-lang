@@ -1723,6 +1723,7 @@ int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols *, const char *);
 const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols *);
 static int sym_rows_ensure(void * *, int *, int, int, int);
 static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
+static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols *, const char *);
 static int tmpls_grow(int);
 static int insts_grow(int);
 static int impls_grow(int);
@@ -2336,40 +2337,36 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const(void *self,
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    return ((i >= 0) ? _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->is_const : 0);
+    struct frontend_sym_Var * v;
+    v = sym_scope_var_row(_self, name);
+    return (v ? v->is_const : 0);
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    if (i < 0) {
+    struct frontend_sym_Var * v;
+    v = sym_scope_var_row(_self, name);
+    if ((!v)) {
         return (-1);
     }
-    return ((snprintf(out, (size_t)(cap), "%s", _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->cname) >= cap) ? (-1) : 0);
+    return ((snprintf(out, (size_t)(cap), "%s", v->cname) >= cap) ? (-1) : 0);
 }
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    if (i < 0) {
+    struct frontend_sym_Var * v;
+    v = sym_scope_var_row(_self, name);
+    if ((!v)) {
         return (const char *)(0);
     }
-    return _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->cname;
+    return v->cname;
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    return ((i >= 0) ? _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->ambiguous : 0);
+    struct frontend_sym_Var * v;
+    v = sym_scope_var_row(_self, name);
+    return (v ? v->ambiguous : 0);
 }
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global(void *self, const char * qual, const char * name) {
@@ -2398,14 +2395,13 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_var(void *self, cons
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, const char * name, char * out, int cap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
+    struct frontend_sym_Var * v;
     int w;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    if (i < 0) {
+    v = sym_scope_var_row(_self, name);
+    if ((!v)) {
         return (-1);
     }
-    w = snprintf(out, (size_t)(cap), "%s", _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->type);
+    w = snprintf(out, (size_t)(cap), "%s", v->type);
     if (((w < 0) || (w >= cap))) {
         return (-1);
     }
@@ -2414,13 +2410,12 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, cons
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text(void *self, const char * name) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    int i;
-    (void)(_self);
-    i = _self->__frontend_sym_symbolops_vptr->find_var(_self, name);
-    if (i < 0) {
+    struct frontend_sym_Var * v;
+    v = sym_scope_var_row(_self, name);
+    if ((!v)) {
         return (const char *)(0);
     }
-    return _self->__frontend_sym_symbolops_vptr->var_at(_self, i)->type;
+    return v->type;
 }
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, const char * cname) {
@@ -4477,6 +4472,11 @@ static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbol
         return (struct frontend_sym_FnParam *)(0);
     }
     return Vec_frontend__sym__FnParam_at(&r->pset->rows, k);
+}
+static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols * self, const char * name) {
+    int i;
+    i = self->__frontend_sym_symbolops_vptr->find_var(self, name);
+    return ((i >= 0) ? self->__frontend_sym_symbolops_vptr->var_at(self, i) : (struct frontend_sym_Var *)(0));
 }
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     if ((!frontend_sym_g_symbols.ret_type)) {
