@@ -65,6 +65,57 @@ pub struct LowerTypes {
 #define TK_TERNARY          25
 #define TK_TRY_EXPR         17
 
+/* S10 (SH-126 B4 dogfood): the owning-spelling vocabulary is one C data
+   block. The container / Box prefixes used to be spelt out in two separate
+   predicates, and the String / U16String pair in two more places; the rows
+   below are the single implementation of each rule. `strstr` keeps the
+   historical "appears anywhere in the spelling" match. */
+struct ct_lw_container_prefix {
+    const char *prefix;
+};
+
+static const struct ct_lw_container_prefix g_lw_container_prefixes[] = {
+    { "Vec_" },
+    { "Map_" },
+    { "Box_" },
+    { "Option_" },
+    { "Result_" },
+    { 0 }
+};
+
+struct ct_lw_own_type {
+    const char *type;    /* the C spelling of an owning value */
+    const char *prefix;  /* the handle-table prefix the emitter keys on */
+};
+
+static const struct ct_lw_own_type g_lw_own_types[] = {
+    { "String", "String" },
+    { "U16String", "U16String" },
+    { 0, 0 }
+};
+
+static int lw_container_prefix(const char *sp)
+{
+    int i;
+
+    if (!sp) return 0;
+    for (i = 0; g_lw_container_prefixes[i].prefix; i++)
+        if (strstr(sp, g_lw_container_prefixes[i].prefix)) return 1;
+    return 0;
+}
+
+static int lw_own_type_index(const char *b, int n)
+{
+    int i;
+
+    for (i = 0; g_lw_own_types[i].type; i++) {
+        int len = (int)strlen(g_lw_own_types[i].type);
+        if (n == len && strncmp(b, g_lw_own_types[i].type, (size_t)n) == 0)
+            return i + 1;
+    }
+    return 0;
+}
+
 /* exported / forward prototypes: a callee may be defined after its caller */
 pub void lw_abort(struct LowerSession *w, const char *why);
 pub int lw_scope_kind(struct LowerSession *w, int scope);
@@ -513,9 +564,7 @@ pub int lw_is_string_value(const char *sp)
     n = strlen(b);
     while (n > 0 && (b[n - 1] == ' ' || b[n - 1] == '\t')) n--;
     if (n == 0 || b[n - 1] == '*') return 0;
-    if (n == 6 && strncmp(b, "String", 6) == 0) return 1;
-    if (n == 9 && strncmp(b, "U16String", 9) == 0) return 2;
-    return 0;
+    return lw_own_type_index(b, (int)n);
 }
 /* Does an ADT own a handle through any payload field? Mirrors the emitter's
    `adt_owns`: a String/U16String field or an owning container/ADT field. */
@@ -529,10 +578,7 @@ pub int lw_adt_owns(struct LowerSession *w, const char *tag, int depth)
         for (j = 0; j < a->variants[i].nfields; j++) {
             const char *ft = a->variants[i].fields[j].type;
             if (lw_is_string_value(ft)) return 1;
-            if (ft && (strstr(ft, "Vec_") || strstr(ft, "Map_")
-                       || strstr(ft, "Option_") || strstr(ft, "Result_")
-                       || strstr(ft, "Box_")))
-                return 1;
+            if (lw_container_prefix(ft)) return 1;
             if (ft && lw_adt_owns(w, ft, depth + 1)) return 1;
         }
     return 0;
@@ -598,8 +644,8 @@ pub int lw_assign_brace(struct LowerSession *w, int lhs_te)
 /* The release spelling of an owning kind: `String` / `U16String` / ADT tag. */
 pub const char *lw_own_prefix(struct LowerSession *w, const char *sp, int kind)
 {
-    if (kind == 1) return "String";
-    if (kind == 2) return "U16String";
+    if (kind > 0 && g_lw_own_types[kind - 1].prefix)
+        return g_lw_own_types[kind - 1].prefix;
     {
         static char buf[256];
         const char *b = sp;
@@ -905,9 +951,7 @@ pub int lw_spelling_glue(struct LowerSession *w, const char *sp, int depth)
 }
 pub int lw_spelling_container(const char *sp)
 {
-    return sp && (strstr(sp, "Vec_") || strstr(sp, "Map_")
-                  || strstr(sp, "Box_") || strstr(sp, "Option_")
-                  || strstr(sp, "Result_"));
+    return lw_container_prefix(sp);
 }
 pub int lw_value_autodrop_local(const char *sp)
 {
