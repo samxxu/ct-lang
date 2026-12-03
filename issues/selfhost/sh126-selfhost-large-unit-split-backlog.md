@@ -146,8 +146,8 @@ skip（exit 77，Linux x64 专用）。红证按 T-7 待 VERIFY/REV 签字，本
 ## 8 B1 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
 
 基线 `0f11aef4`；`CTC_VERSION` 仍 1.2.4。B1 按设计分两段：①搬移（去 trait + 6 组件）、
-②S10 范式换血。**本窗口完成段①全部，段②未开工**；按“不半搬”规则停在完整可编译片，
-不把半截 S10 写进树。提交全部在本 worktree，未 push。
+②S10 范式换血。**本窗口完成段①全部 + 段②第 1 片（`seen` → `Vec<char *>`）**；
+其余 S10 项未开工，按“不半搬”规则停在完整可编译片。提交全部在本 worktree，未 push。
 
 ### 8.1 段① 提交链（自下而上，每片先红后绿）
 
@@ -159,6 +159,9 @@ skip（exit 77，Linux x64 专用）。红证按 T-7 待 VERIFY/REV 签字，本
 | 4 | `9210aac0` | `3472dfa8` | 拆 `PkgStore`/`PkgLock`/`PkgGit`/`PkgInstall`，`Pkg` 收为组合根 |
 | 5 | — | `464aa7c7` | J3：`gen-seed.sh` 重生成 bootstrap（81 `.c` + 83 `.h`） |
 | 6 | — | `01cfec55` | J5：`p88_metrics` live pin 106151 → 107513 |
+| 7 | `13f66aad` | `fafad23e` | 段②S10-1：`seen` 三元组 + `pkgo_seen_ensure` → `Vec<char *>` |
+| 8 | — | `f77185f6` | J3：S10-1 后 seed 重建（81 `.c` + 83 `.h`） |
+| 9 | — | `1cd52cbc` | J5：p88 live pin 107513 → 107508 |
 
 **红证**（T-7 格式；脚本 `tools/pkg_layout_check.py` 已挂进 `check-ast` 的 SH-126 段）：
 
@@ -168,10 +171,11 @@ skip（exit 77，Linux x64 专用）。红证按 T-7 待 VERIFY/REV 签字，本
 | 2 | `8e508110` | 同上 | 1 | `pkg_layout: FAIL PkgText.h.ct is missing: the component split needs its base unit` |
 | 3 | `d496cce1` | 同上 | 1 | `FAIL PkgMeta.h.ct is missing ...`；`FAIL g_pkg must be defined once in PkgText.h.ct, found none`；`FAIL a static g_pkg still shadows the shared instance` |
 | 4 | `7549a6fe` | 同上 | 1 | `FAIL PkgStore.h.ct is missing ...`；`FAIL PkgLock.h.ct ...`；`FAIL PkgGit.h.ct ...`；`FAIL PkgInstall.h.ct ...` |
+| S10-1 | `baad297a` | 同上 | 1 | `FAIL S10: PkgText must declare Vec<char *> seen;`；`PkgLock/PkgInstall still uses nseen`；`pkgo_seen_ensure must be replaced by Vec::push`（11 findings） |
 
-每片的 `--selftest` 末版为 **7 个负例全红 + 干净拆分绿**：trait 回来、残留
+每片的 `--selftest` 末版为 **8 个负例全红 + 干净拆分绿**：trait 回来、残留
 `self->method`、方法被删、组件单元缺失、文本函数重复、`tool/pkg` import 环、
-`g_pkg` 回插为 static。B1 未给每个负例单独做“当前代码复跑”的红证；负例本身在
+`g_pkg` 回插为 static、`seen` 三元组回插。B1 未给每个负例单独做“当前代码复跑”的红证；负例本身在
 `--selftest` 内构造并通过，实现前首跑的输出见上表。
 
 ### 8.2 组件布局（实测，非照抄设计表）
@@ -216,7 +220,8 @@ PkgIndex (161) 仍是既有独立单元；PkgMeta -> PkgIndex 是实测依赖
 | J3 seed | `bash selfhost/check-seed.sh` → `OK (81 .c + 83 .h, two rebuild rounds byte-identical, hand-edit negative red)` |
 | 自举不动点 | seed emit 与“新编译器 emit”`diff -r` 无差异 |
 | J4 硬门 | `bash selfhost/check-all.sh` → `check-all: OK (9 hard gates green)`；`check-ast` 1824 passed / 0 failed / 6 skipped；`check-warnings` 641 ok / 0 failed |
-| J5 p88 | 发射 C 106151 → 107513；`bash test/ast/p88_metrics.sh .temp/ct-seed2` → 9 passed / 0 failed；用户语料 25/25、切片 76 不变 |
+| J5 p88 | 段①：发射 C 106151 → 107513；S10-1 后 107508；`bash test/ast/p88_metrics.sh .temp/ct-seed3` → 9 passed / 0 failed；用户语料 25/25、切片 76 不变 |
+| S10-1 行为保持 | `test/pkg/run.sh` 165/0；`check-goldens-ast` 25/25；`check-seed` 两轮；S10 允许编译器自身生成 C 差异，`sh94_split_check` 的函数体口径不适用于此片（搬移片已单独证明） |
 | J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178 OK；docs 门禁见 §8.5 |
 | J7 单元 | 6 个新组件各 1 个命名 main type + 工具 `pkg_layout_check.py` 校验；`tool/pkg` import 环 0 |
 | J8 记录 | 本节；版本仍 1.2.4，未 tag/push |
@@ -225,24 +230,31 @@ PkgIndex (161) 仍是既有独立单元；PkgMeta -> PkgIndex 是实测依赖
 PkgLock 571 + PkgGit 443 + PkgInstall 1,631 = 4,488 行；`tool/pkg` 合计 5,875 行
 （含既有 PkgIndex 161），另有生成器工具 300 行。
 
-### 8.4 段②（S10）状态：未开工
+### 8.4 段②（S10）状态：第 1 片已落，其余未开工
 
-**未动**。设计 §5 的 S10 清单（`seen` 的 `char **` → `Vec<const char *>`、`recs` 的
-`struct PkgRec *` → `Vec<struct PkgRec>`、`read_manifest`/`git_diag` 的 `if/else if`
-→ `match`、手工回滚 → `errdefer`/`?`、路径 `snprintf` → `ct_internf`）一项都没落代码。
-理由：段①已用满本窗口的“完整可编译片”额度；S10 是行为等价但生成 C 允许差异的
-第二段，必须单独重钉 goldens 25/25、seed 两轮与 p88 live pin，按 3–4 周估算不是
-一次会话能收口的工作。半改 `seen`/`recs` 会让状态布局处于两套形态之间，违反
-“不半搬”。下一窗口建议顺序：①`seen` → `Vec<const char *>`（PkgText/PkgLock/PkgInstall
-三点）；②`recs` → `Vec<struct PkgRec>`；③`read_manifest`/`git_diag` 的 `match`；
-④回滚点 `errdefer`/`?`；每步独立红绿 + 独立 seed/p88 提交。S11 的
-`tools/dogfood_metrics.py` 仍未建（B0 已说明留到 B1 起），本片也未建。
+**已落：S10-1（`seen` → `Vec<char *>`，`13f66aad` 红 / `fafad23e` 绿）。**
+`struct Pkg` 的 `char **seen` + `seencap` + `nseen` 与 `pkgo_seen_ensure` 删除，
+去重循环改 `seen.get(i)`/`seen.len()`，追加改 `seen.push(ident)`，命令开始
+`seen.clear()`，`pkgo_owned_free` 里 `seen.release()`。字符串仍归 owned 池，
+Vec 只拥有指针行；`pkg_ptrrows_ensure` 保留给 `recs` 与 lock-roots。
+判据：`test/pkg/run.sh` 165/0；goldens 25/25；seed 81+83 两轮逐字节；
+p88 107513 → 107508（9/0）；`pkg_layout_check --selftest` 8 负例红。
+
+**未落（按设计 §5 的 S10 清单）**：
+1. `recs` 的 `struct PkgRec *` + `reccap`/`nrecs` → `Vec<struct PkgRec>`；
+2. `read_manifest` 的 key 分派、`git_diag` 的 cause 分类：`if/else if` → `match`；
+3. 手工回滚点 → `errdefer`/`?`（fetch/store 路径的 OOM 与 git 失败）；
+4. 路径拼接 `snprintf` → `ct_internf`/`.format()`（待 LANG-37 的非 stdout 出口）。
+每一项都要独立红/绿 + 独立 seed/p88 提交；本窗口只完成第 1 项，其余未写代码。
+S11 的 `tools/dogfood_metrics.py` 仍未建（B0 已说明留到 B1 起）。
 
 ### 8.5 回滚点与终验
 
 - 段①每片可独立 `git revert`：`8e508110` 回 trait 形态、`d496cce1` 回单文件 de-trait、
   `7549a6fe` 回 PkgText 两层、`3472dfa8` 回 PkgText+PkgMeta；`464aa7c7`（seed）与
   `01cfec55`（p88）各自独立可回退。
+- 段②S10-1：`13f66aad` 红 / `fafad23e` 绿 / `f77185f6` seed / `1cd52cbc` p88；
+  `git revert fafad23e` 回到 `seen` 三元组，再 `f77185f6`/`1cd52cbc` 回退即可。
 - 终验（本机 macOS，`bash selfhost/check-all.sh`）：
   - `check-all: OK (9 hard gates green)`
   - gate 7 `test/pkg/run.sh` → 165 passed / 0 failed
@@ -252,5 +264,5 @@ PkgLock 571 + PkgGit 443 + PkgInstall 1,631 = 4,488 行；`tool/pkg` 合计 5,87
   - gate 12 `check-goldens-ast` → 25/25
   - gate 13 `check-seed` → OK（81 `.c` + 83 `.h`，两轮逐字节，hand-edit 负例红）
   - gate 14 security → 10 PASS / 0 EXPECTED-FAIL
-  - `p88/metrics` ok；`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4
+  - `p88/metrics` ok（emitted C 107508）；`g1`/`g6`/`g8` 绿；`CTC_VERSION` 仍 1.2.4
   - `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）

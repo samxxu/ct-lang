@@ -202,7 +202,8 @@ $ ./strat.bin
 调用图修正——`fetch_git`/`get_git` 落 `PkgInstall`（`fetch_git` 递归调 `get_spec`，
 放 `PkgGit` 会 Git↔Install 成环），索引行解析/`pkg_index_lookup` 落 `PkgMeta`
 （只依赖 Text/PkgIndex）；`struct Pkg` 与唯一实例 `g_pkg` 落 `PkgText` 作为共享状态
-基座。段②（S10）未开工，状态与回滚点见 SH-126 §8。
+基座。段② S10 第 1 片（`seen` → `Vec<char *>`）已落，其余 S10 项未开工；
+状态与回滚点见 SH-126 §8。
 
 ## 6 复现
 
