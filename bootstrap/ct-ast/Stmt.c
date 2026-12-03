@@ -434,7 +434,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_is_decl_start(void *self) 
             return 0;
         }
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
+    if (frontend_sym_sym_scope_find_var(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
         return 0;
     }
     if (frontend_sym_sym_fn_find(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
@@ -636,7 +636,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_block(void *self) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0))) {
+    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0))) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -998,18 +998,18 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
         int lvi = (-1);
         int ek;
         if (_self->arena->nodes[e].kind == N_VAR) {
-            lvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+            lvi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
         }
         else {
             if (((_self->arena->nodes[e].kind == N_SLICE_RANGE) && (_self->arena->nodes[e].a >= 0))) {
-                lvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[e].a].text2);
+                lvi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[e].a].text2);
             }
         }
         ek = _self->arena->nodes[e].kind;
         struct runtime_arena_NodeKind __ct_match42 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
         int __ct_matched42 __attribute__((unused)) = 0;
         if (!__ct_matched42 && (__ct_match42.tag == 10)) {
-            if ((((lvi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_slice) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->slice_escape)) {
+            if ((((lvi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_slice) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->slice_escape)) {
                 __ct_matched42 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
@@ -1019,7 +1019,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             }
         }
         if (!__ct_matched42 && (__ct_match42.tag == 10)) {
-            if ((((((((lvi >= 0) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "struct __ct_slice") == 0)) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_array) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_fnparam)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_global)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_static))) {
+            if ((((((((lvi >= 0) && _self->sym->ret_type[0]) && (strcmp(_self->sym->ret_type, "struct __ct_slice") == 0)) && frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_array) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_fnparam)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
                 __ct_matched42 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a view of a local array", _self->sup->mem->path) != 0) {
@@ -1029,7 +1029,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
             }
         }
         if (!__ct_matched42 && (__ct_match42.tag == 75)) {
-            if (((((lvi >= 0) && (_self->arena->nodes[e].aux == 1)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_global)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, lvi)->is_static))) {
+            if (((((lvi >= 0) && (_self->arena->nodes[e].aux == 1)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_global)) && (!frontend_sym_sym_scope_var_at(_self->sym, lvi)->is_static))) {
                 __ct_matched42 = 1;
                 {
                     if (tool_diag_ct_slice_warn(eline, ecol, "slice escape: 'return' hands back a subslice of a local array", _self->sup->mem->path) != 0) {
@@ -1095,8 +1095,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_return(void *self) {
                 return (-1);
             }
             if (((((((e != src) && _self->arena->nodes[e].text2[0]) && ((_self->arena->nodes[e].aux & 7) == 0)) && (src >= 0)) && (_self->arena->nodes[src].kind == N_VAR)) && (strcmp(_self->arena->nodes[src].text2, "self") != 0))) {
-                int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[src].text2);
-                if (((((vi >= 0) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_global)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_param)) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_static))) {
+                int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[src].text2);
+                if (((((vi >= 0) && (!frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global)) && (!frontend_sym_sym_scope_var_at(_self->sym, vi)->is_param)) && (!frontend_sym_sym_scope_var_at(_self->sym, vi)->is_static))) {
                     _self->arena->nodes[e].aux |= 8;
                 }
             }
@@ -1789,7 +1789,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_branch(void *self) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
-    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0))) {
+    if ((_self->mem->leak_active && (_self->sup->__frontend_parse_supportops_vptr->leak_scope(_self->sup, frontend_sym_sym_scope_at(_self->sym, (_self->sym->nscope - 1)), _self->sym->nvar) != 0))) {
         _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
         return (-1);
     }
@@ -1930,21 +1930,21 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             return (-1);
         }
         if (is_slice) {
-            int svi0 = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+            int svi0 = frontend_sym_sym_scope_find_var(_self->sym, name);
             if (svi0 >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi0)->is_slice = 1;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi0)->slice_elem = runtime_text_ct_intern(slice_elem);
-                if ((!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi0)->slice_elem)) {
+                frontend_sym_sym_scope_var_at(_self->sym, svi0)->is_slice = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, svi0)->slice_elem = runtime_text_ct_intern(slice_elem);
+                if ((!frontend_sym_sym_scope_var_at(_self->sym, svi0)->slice_elem)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi0)->slice_const = slice_const;
+                frontend_sym_sym_scope_var_at(_self->sym, svi0)->slice_const = slice_const;
             }
         }
         if (_self->static_decl) {
-            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+            int vi = frontend_sym_sym_scope_find_var(_self->sym, name);
             if (vi >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_static = 1;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->initialized = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, vi)->is_static = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, vi)->initialized = 1;
             }
         }
         if ((_self->ex->fnptr_state && _self->ex->fnptr_dims[0])) {
@@ -1984,19 +1984,19 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             }
         }
         if (_self->arena->nodes[n].text3[0]) {
-            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+            int vi = frontend_sym_sym_scope_find_var(_self->sym, name);
             if (vi >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_array = 1;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->dims = runtime_text_ct_intern(_self->arena->nodes[n].text3);
-                if ((!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->dims)) {
+                frontend_sym_sym_scope_var_at(_self->sym, vi)->is_array = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, vi)->dims = runtime_text_ct_intern(_self->arena->nodes[n].text3);
+                if ((!frontend_sym_sym_scope_var_at(_self->sym, vi)->dims)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
         }
         if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "="))) {
-            int dvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+            int dvi = frontend_sym_sym_scope_find_var(_self->sym, name);
             if (dvi >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->initialized = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->initialized = 1;
             }
             _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
             if (is_slice) {
@@ -2018,25 +2018,25 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                 ek = _self->arena->nodes[e].kind;
                 struct runtime_arena_NodeKind __ct_match43 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = ek });
                 if (__ct_match43.tag == 10) {
-                    svi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+                    svi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
                     if (svi < 0) {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "slice initializer is not a declared value");
                     }
-                    if (_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_slice) {
-                        if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_elem, slice_elem) != 0) {
+                    if (frontend_sym_sym_scope_var_at(_self->sym, svi)->is_slice) {
+                        if (strcmp(frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_elem, slice_elem) != 0) {
                             return tool_diag_ct_sem_error(dline, dcol, "slice element type does not match the declaration", _self->mem->path);
                         }
-                        sroot = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_escape;
+                        sroot = frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_escape;
                     }
                     else {
-                        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_array && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_fnparam))) {
-                            if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->type, slice_elem) != 0) {
+                        if ((frontend_sym_sym_scope_var_at(_self->sym, svi)->is_array && (!frontend_sym_sym_scope_var_at(_self->sym, svi)->is_fnparam))) {
+                            if (strcmp(frontend_sym_sym_scope_var_at(_self->sym, svi)->type, slice_elem) != 0) {
                                 return tool_diag_ct_sem_error(dline, dcol, "slice element type does not match the array", _self->mem->path);
                             }
-                            if (strchr(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->dims, '(')) {
+                            if (strchr(frontend_sym_sym_scope_var_at(_self->sym, svi)->dims, '(')) {
                                 return tool_diag_ct_sem_error(dline, dcol, "slice element type does not match the array declarator", _self->mem->path);
                             }
-                            cname2 = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->cname;
+                            cname2 = frontend_sym_sym_scope_var_at(_self->sym, svi)->cname;
                             raw2 = runtime_text_ct_internf("(struct __ct_slice){ (void *)(%s), (int)(sizeof(%s) / sizeof((%s)[0])) }", cname2, cname2, cname2);
                             if ((!raw2)) {
                                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -2054,7 +2054,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                             _self->arena->__runtime_arena_arenaops_vptr->str_end(_self->arena);
                             _self->arena->nodes[e].num = off2;
                             _self->arena->nodes[e].aux = 1;
-                            sroot = ((!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_global) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_static));
+                            sroot = ((!frontend_sym_sym_scope_var_at(_self->sym, svi)->is_global) && (!frontend_sym_sym_scope_var_at(_self->sym, svi)->is_static));
                         }
                         else {
                             return tool_diag_ct_sem_error(dline, dcol, "a slice can only be initialized from an array or another slice", _self->mem->path);
@@ -2074,14 +2074,14 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                     }
                     svi = (-1);
                     if (_self->arena->nodes[e].a >= 0) {
-                        svi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[e].a].text2);
+                        svi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[e].a].text2);
                     }
                     if (((_self->arena->nodes[e].aux == 1) && (svi >= 0))) {
-                        sroot = ((!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_global) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_static));
+                        sroot = ((!frontend_sym_sym_scope_var_at(_self->sym, svi)->is_global) && (!frontend_sym_sym_scope_var_at(_self->sym, svi)->is_static));
                     }
                     else {
                         if (svi >= 0) {
-                            sroot = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_escape;
+                            sroot = frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_escape;
                         }
                     }
                 }
@@ -2089,9 +2089,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
                     return tool_diag_ct_sem_error(dline, dcol, "a slice can only be initialized from an array or another slice", _self->mem->path);
                 }
                 if (is_slice) {
-                    int svi2 = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+                    int svi2 = frontend_sym_sym_scope_find_var(_self->sym, name);
                     if (svi2 >= 0) {
-                        _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi2)->slice_escape = sroot;
+                        frontend_sym_sym_scope_var_at(_self->sym, svi2)->slice_escape = sroot;
                     }
                 }
             }
@@ -2238,16 +2238,16 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
             _self->arena->nodes[n].a = e;
         }
         if (((((_self->arena->nodes[n].a >= 0) && (_self->arena->nodes[n].text3[0] == 0)) && frontend_sym_ct_is_container_type(typebuf)) && (_self->arena->nodes[_self->arena->nodes[n].a].kind == N_VAR))) {
-            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[n].a].text2);
-            if ((((vi >= 0) && (!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview)) && (strcmp(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type, typebuf) == 0))) {
+            int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[_self->arena->nodes[n].a].text2);
+            if ((((vi >= 0) && (!frontend_sym_sym_scope_var_at(_self->sym, vi)->cview)) && (strcmp(frontend_sym_sym_scope_var_at(_self->sym, vi)->type, typebuf) == 0))) {
                 return tool_diag_ct_sem_error(dline, dcol, "a container is moved, not copied; use retain() or a function result", _self->sup->mem->path);
             }
         }
         if ((frontend_sym_ct_is_container_type(typebuf) || frontend_sym_ct_is_string_value_type(typebuf))) {
-            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+            int vi = frontend_sym_sym_scope_find_var(_self->sym, name);
             if (vi >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview = frontend_parse_expr_borrow_root(_self->ex, _self->arena->nodes[n].a);
-                if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview && frontend_sym_ct_is_container_type(typebuf))) {
+                frontend_sym_sym_scope_var_at(_self->sym, vi)->cview = frontend_parse_expr_borrow_root(_self->ex, _self->arena->nodes[n].a);
+                if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->cview && frontend_sym_ct_is_container_type(typebuf))) {
                     _self->arena->nodes[n].sflags |= 2;
                 }
             }
@@ -2512,9 +2512,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
         _self->arena->nodes[n].b = rhs;
         _self->arena->nodes[n].aux = op;
         if (k2 == N_VAR) {
-            int cvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+            int cvi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
             if (cvi >= 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, cvi)->initialized = 1;
+                frontend_sym_sym_scope_var_at(_self->sym, cvi)->initialized = 1;
             }
         }
         if (check_closure_assign(_self, n, scol) != 0) {
@@ -2615,8 +2615,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                             return (-1);
                         }
                         if (_self->arena->nodes[rhs].kind == N_VAR) {
-                            vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[rhs].text2);
-                            if (((vi >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->autodrop || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->borrowed))) {
+                            vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[rhs].text2);
+                            if (((vi >= 0) && (frontend_sym_sym_scope_var_at(_self->sym, vi)->autodrop || frontend_sym_sym_scope_var_at(_self->sym, vi)->borrowed))) {
                                 return tool_diag_ct_sem_error(cl, cc, "a custom subscript set cannot take an 'own' or 'borrow' value", _self->sup->mem->path);
                             }
                         }
@@ -2651,9 +2651,9 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                         }
                         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                         if (k == N_VAR) {
-                            int ttvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+                            int ttvi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
                             if (ttvi >= 0) {
-                                tt = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, ttvi)->type;
+                                tt = frontend_sym_sym_scope_var_at(_self->sym, ttvi)->type;
                             }
                         }
                         else {
@@ -2697,8 +2697,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                             }
                         }
                         if (k == N_VAR) {
-                            int gvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
-                            if ((((gvi >= 0) && (_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, gvi)->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, gvi)->is_static)) && (_self->sup->__frontend_parse_supportops_vptr->str_store_warn(_self->sup, rhs, tt, rline, rcol) != 0))) {
+                            int gvi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
+                            if ((((gvi >= 0) && (frontend_sym_sym_scope_var_at(_self->sym, gvi)->is_global || frontend_sym_sym_scope_var_at(_self->sym, gvi)->is_static)) && (_self->sup->__frontend_parse_supportops_vptr->str_store_warn(_self->sup, rhs, tt, rline, rcol) != 0))) {
                                 return (-1);
                             }
                         }
@@ -2739,12 +2739,12 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                             return (-1);
                         }
                         if (k == N_VAR) {
-                            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+                            int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
                             if (vi >= 0) {
-                                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->initialized = 1;
+                                frontend_sym_sym_scope_var_at(_self->sym, vi)->initialized = 1;
                             }
-                            if (((vi >= 0) && (frontend_sym_ct_is_container_type(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type) || frontend_sym_ct_is_string_value_type(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type)))) {
-                                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->cview = frontend_parse_expr_borrow_root(_self->ex, rhs);
+                            if (((vi >= 0) && (frontend_sym_ct_is_container_type(frontend_sym_sym_scope_var_at(_self->sym, vi)->type) || frontend_sym_ct_is_string_value_type(frontend_sym_sym_scope_var_at(_self->sym, vi)->type)))) {
+                                frontend_sym_sym_scope_var_at(_self->sym, vi)->cview = frontend_parse_expr_borrow_root(_self->ex, rhs);
                             }
                             frontend_parse_expr_view_bind(_self->ex, _self->arena->nodes[e].text2, rhs);
                         }
@@ -3133,12 +3133,12 @@ static int retire_before_return(struct frontend_parse_Stmt * self, int ret, int 
     self->arena->nodes[ret].b = self->arena->nodes[blk].a;
     for (d = 0; d < self->mem->nowner; d++) {
         int vi = self->mem->own_var[d];
-        if (((vi < 0) || (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->autodrop))) {
+        if (((vi < 0) || (!frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop))) {
             continue;
         }
-        self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->owned = 0;
+        frontend_sym_sym_scope_var_at(self->sym, vi)->owned = 0;
         if (permanent) {
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->autodrop = 0;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop = 0;
         }
     }
     return ret;
@@ -3165,13 +3165,13 @@ static int retire_before_jump(struct frontend_parse_Stmt * self, int jump, int b
 static int return_reads_autodrop(struct frontend_parse_Stmt * self, int e) {
     int i;
     for (i = 0; i < self->sym->nvar; i++) {
-        if ((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->autodrop)) {
+        if ((!frontend_sym_sym_scope_var_at(self->sym, i)->autodrop)) {
             continue;
         }
-        if ((!self->mem->__backend_mem_memoryops_vptr->expr_mentions(self->mem, e, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->name))) {
+        if ((!self->mem->__backend_mem_memoryops_vptr->expr_mentions(self->mem, e, frontend_sym_sym_scope_var_at(self->sym, i)->name))) {
             continue;
         }
-        if (self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, e, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->name)) {
+        if (self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, e, frontend_sym_sym_scope_var_at(self->sym, i)->name)) {
             continue;
         }
         return 1;
@@ -3188,8 +3188,8 @@ static int closure_var_index(struct frontend_parse_Stmt * self, int e) {
     if (((e < 0) || (self->arena->nodes[e].kind != N_VAR))) {
         return (-1);
     }
-    vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[e].text2);
-    if (((vi < 0) || (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_closure))) {
+    vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+    if (((vi < 0) || (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_closure))) {
         return (-1);
     }
     return vi;
@@ -3237,9 +3237,9 @@ static int check_closure_assign(struct frontend_parse_Stmt * self, int n, int co
         return closure_error(self, self->arena->nodes[n].line, col, "a closure cannot be stored in a field, an element or a container");
     }
     if (kind == N_VAR) {
-        lv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[lhs].text2);
+        lv = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
         if (((lv >= 0) && frontend_parse_outlives(self->sym, lv, bv))) {
-            return closure_error(self, self->arena->nodes[n].line, col, tool_sh_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, lv)->name));
+            return closure_error(self, self->arena->nodes[n].line, col, tool_sh_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", frontend_sym_sym_scope_var_at(self->sym, lv)->name));
         }
     }
     return closure_error(self, self->arena->nodes[n].line, col, "this closure is a binding, not a value (inline it or use a struct + trait)");
@@ -3256,7 +3256,7 @@ static int check_closure_decl_init(struct frontend_parse_Stmt * self, int n, con
     if (bv < 0) {
         return 0;
     }
-    dv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, name);
+    dv = frontend_sym_sym_scope_find_var(self->sym, name);
     if (((dv >= 0) && frontend_parse_outlives(self->sym, dv, bv))) {
         return closure_error(self, self->arena->nodes[n].line, col, tool_sh_ct_scratch_fmt("a closure cannot be stored in '%s' (its scope outlives the closure)", name));
     }
@@ -3267,8 +3267,8 @@ static int check_borrow_delete(struct frontend_parse_Stmt * self, int e) {
     if (((e < 0) || (self->arena->nodes[e].kind != N_VAR))) {
         return 0;
     }
-    vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[e].text2);
-    if (((vi < 0) || (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->borrowed))) {
+    vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[e].text2);
+    if (((vi < 0) || (!frontend_sym_sym_scope_var_at(self->sym, vi)->borrowed))) {
         return 0;
     }
     return tool_diag_ct_sem_error(self->arena->nodes[e].line, 1, "a borrowed pointer cannot be deleted", self->mem->path);
@@ -3284,36 +3284,36 @@ static int check_borrow_store(struct frontend_parse_Stmt * self, int n) {
     lhs = self->arena->nodes[n].a;
     rhs = self->arena->nodes[n].b;
     if (((lhs >= 0) && (self->arena->nodes[lhs].kind == N_VAR))) {
-        lv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[lhs].text2);
-        if (((lv >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, lv)->borrowed)) {
+        lv = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
+        if (((lv >= 0) && frontend_sym_sym_scope_var_at(self->sym, lv)->borrowed)) {
             return tool_diag_ct_sem_error(self->arena->nodes[n].line, 1, "a borrowed pointer cannot be reassigned", self->mem->path);
         }
     }
     bv = (-1);
     if (rhs >= 0) {
         if (self->arena->nodes[rhs].kind == N_VAR) {
-            bv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[rhs].text2);
+            bv = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[rhs].text2);
         }
         else {
             if ((((self->arena->nodes[rhs].kind == N_INDEX) && (self->arena->nodes[rhs].a >= 0)) && (self->arena->nodes[self->arena->nodes[rhs].a].kind == N_VAR))) {
-                bv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[self->arena->nodes[rhs].a].text2);
+                bv = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[rhs].a].text2);
             }
         }
     }
-    if (((bv < 0) || (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, bv)->borrowed))) {
+    if (((bv < 0) || (!frontend_sym_sym_scope_var_at(self->sym, bv)->borrowed))) {
         return 0;
     }
     if (((lhs < 0) || (self->arena->nodes[lhs].kind != N_VAR))) {
         return 0;
     }
-    lv = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[lhs].text2);
+    lv = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[lhs].text2);
     if (lv < 0) {
         return 0;
     }
     if ((!frontend_parse_outlives(self->sym, lv, bv))) {
         return 0;
     }
-    return tool_diag_ct_sem_error(self->arena->nodes[n].line, 1, tool_sh_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, lv)->name), self->mem->path);
+    return tool_diag_ct_sem_error(self->arena->nodes[n].line, 1, tool_sh_ct_scratch_fmt("a borrowed pointer cannot be stored in '%s' (its scope outlives the borrow)", frontend_sym_sym_scope_var_at(self->sym, lv)->name), self->mem->path);
 }
 static int borrow_decl_ahead(struct frontend_parse_Stmt * self) {
     const char * save_text_ptr;
@@ -3422,12 +3422,12 @@ static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int c
         if ((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_handback_impl)) {
             return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("struct '%s' uses trait 'Handback' but this unit has no impl", base), self->mem->path);
         }
-        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[d].text2);
+        vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[d].text2);
         if (vi >= 0) {
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->borrowed = 1;
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->autodrop = 1;
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->owned = 0;
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->own_line = line;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->borrowed = 1;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop = 1;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->owned = 0;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->own_line = line;
         }
         if (self->mem->nowner >= 4096) {
             return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many owned or borrowed declarations: the ledger holds at most 4096 entries in one unit; split the unit into smaller files");
@@ -3446,17 +3446,17 @@ static int borrow_escape(struct frontend_parse_Stmt * self, int ret, int line) {
         return 0;
     }
     for (i = 0; i < self->sym->nvar; i++) {
-        if ((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->borrowed)) {
+        if ((!frontend_sym_sym_scope_var_at(self->sym, i)->borrowed)) {
             continue;
         }
-        if ((!self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, ret, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->name))) {
+        if ((!self->mem->__backend_mem_memoryops_vptr->expr_returns(self->mem, ret, frontend_sym_sym_scope_var_at(self->sym, i)->name))) {
             continue;
         }
-        if (tool_diag_ct_borrow_warn(line, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->name, self->mem->path) != 0) {
+        if (tool_diag_ct_borrow_warn(line, frontend_sym_sym_scope_var_at(self->sym, i)->name, self->mem->path) != 0) {
             return self->mem->__backend_mem_memoryops_vptr->fail(self->mem, "too many warnings");
         }
-        if ((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->is_param)) {
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->autodrop = 0;
+        if ((!frontend_sym_sym_scope_var_at(self->sym, i)->is_param)) {
+            frontend_sym_sym_scope_var_at(self->sym, i)->autodrop = 0;
         }
     }
     return 0;
@@ -3499,7 +3499,7 @@ static int str_escape_op(struct frontend_parse_Stmt * self, int op, int e, const
     if (op == 3) {
         int si;
         int im = 0;
-        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, name);
+        vi = frontend_sym_sym_scope_find_var(self->sym, name);
         if (((vi < 0) || (e < 0))) {
             return 0;
         }
@@ -3508,20 +3508,20 @@ static int str_escape_op(struct frontend_parse_Stmt * self, int op, int e, const
         }
         else {
             if (ar->nodes[e].kind == N_VAR) {
-                si = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, ar->nodes[e].text2);
+                si = frontend_sym_sym_scope_find_var(self->sym, ar->nodes[e].text2);
                 if (si >= 0) {
-                    im = self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, si)->str_immortal;
+                    im = frontend_sym_sym_scope_var_at(self->sym, si)->str_immortal;
                 }
             }
         }
-        self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->str_immortal = im;
+        frontend_sym_sym_scope_var_at(self->sym, vi)->str_immortal = im;
         return 0;
     }
     if (op == 2) {
         k = str_escape_op(self, 0, e, name, vk, line, col, stmt_line, 0);
-        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, name);
+        vi = frontend_sym_sym_scope_find_var(self->sym, name);
         if (vi >= 0) {
-            self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->str_escape = k;
+            frontend_sym_sym_scope_var_at(self->sym, vi)->str_escape = k;
         }
         if (k != 2) {
             return 0;
@@ -3783,8 +3783,8 @@ static int map_dup_key(struct frontend_parse_Stmt * self, int * keys, int count,
         kind = 2;
     }
     else {
-        if (((self->arena->nodes[n].kind == N_VAR) && self->sym->__frontend_sym_symbolops_vptr->is_const_name(self->sym, self->arena->nodes[n].text2))) {
-            sbuf = self->sym->__frontend_sym_symbolops_vptr->var_cname_text(self->sym, self->arena->nodes[n].text2);
+        if (((self->arena->nodes[n].kind == N_VAR) && frontend_sym_sym_scope_is_const_name(self->sym, self->arena->nodes[n].text2))) {
+            sbuf = frontend_sym_sym_scope_var_cname_text(self->sym, self->arena->nodes[n].text2);
             if ((!sbuf)) {
                 return 0;
             }
@@ -3825,7 +3825,7 @@ static int map_dup_key(struct frontend_parse_Stmt * self, int * keys, int count,
             }
             else {
                 const char * pb;
-                if ((((self->arena->nodes[keys[j]].kind == N_VAR) && ((pb = self->sym->__frontend_sym_symbolops_vptr->var_cname_text(self->sym, self->arena->nodes[keys[j]].text2)) != 0)) && (strcmp(pb, sbuf) == 0))) {
+                if ((((self->arena->nodes[keys[j]].kind == N_VAR) && ((pb = frontend_sym_sym_scope_var_cname_text(self->sym, self->arena->nodes[keys[j]].text2)) != 0)) && (strcmp(pb, sbuf) == 0))) {
                     (*first) = self->arena->nodes[keys[j]].line;
                     return 1;
                 }

@@ -292,8 +292,8 @@ static int frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *s
         why = 2;
     }
     if (((!why) && (k == N_VAR))) {
-        vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[recv].text2);
-        if (((vi >= 0) && (strncmp(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type, "const ", 6) == 0))) {
+        vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[recv].text2);
+        if (((vi >= 0) && (strncmp(frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "const ", 6) == 0))) {
             why = 2;
         }
     }

@@ -255,7 +255,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_errdefer_own_refs(voi
     int d;
     for (; n >= 0; n = _self->arena->nodes[n].next) {
         if (_self->arena->nodes[n].kind == N_VAR) {
-            int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
+            int vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[n].text2);
             for (d = 0; ((vi >= 0) && (d < _self->mem->nowner)); d++) {
                 if (_self->mem->own_var[d] == vi) {
                     return tool_diag_ct_sem_error(_self->arena->nodes[n].line, 1, "an own object cannot be rolled back by errdefer", _self->mem->path);
@@ -357,21 +357,21 @@ static int frontend_parse_Stmt_frontend_parse_StmtDeferOps_parse_trailing_defer(
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return (-1);
         }
-        dvi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, "$");
+        dvi = frontend_sym_sym_scope_find_var(_self->sym, "$");
 {
-            int svi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[decl].text2);
+            int svi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[decl].text2);
             if (((dvi >= 0) && (svi >= 0))) {
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->is_array = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_array;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->dims = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->dims;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->is_slice = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->is_slice;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_elem = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_elem;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_const = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_const;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->slice_escape = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->slice_escape;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->cview = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->cview;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->initialized = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->initialized;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->str_immortal = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->str_immortal;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->str_escape = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->str_escape;
-                _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, dvi)->st = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, svi)->st;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->is_array = frontend_sym_sym_scope_var_at(_self->sym, svi)->is_array;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->dims = frontend_sym_sym_scope_var_at(_self->sym, svi)->dims;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->is_slice = frontend_sym_sym_scope_var_at(_self->sym, svi)->is_slice;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->slice_elem = frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_elem;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->slice_const = frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_const;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->slice_escape = frontend_sym_sym_scope_var_at(_self->sym, svi)->slice_escape;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->cview = frontend_sym_sym_scope_var_at(_self->sym, svi)->cview;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->initialized = frontend_sym_sym_scope_var_at(_self->sym, svi)->initialized;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->str_immortal = frontend_sym_sym_scope_var_at(_self->sym, svi)->str_immortal;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->str_escape = frontend_sym_sym_scope_var_at(_self->sym, svi)->str_escape;
+                frontend_sym_sym_scope_var_at(_self->sym, dvi)->st = frontend_sym_sym_scope_var_at(_self->sym, svi)->st;
             }
         }
         _self->ex->try_ban++;
@@ -643,7 +643,7 @@ int frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk, i
         const char * tp;
         size_t bl;
         vi = self->mem->own_var[d];
-        if (((vi >= 0) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->autodrop))) {
+        if (((vi >= 0) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->autodrop))) {
             continue;
         }
         del = self->sup->__frontend_parse_supportops_vptr->new_node(self->sup, N_DELETE);
@@ -654,7 +654,7 @@ int frontend_parse_autodrop_append(struct frontend_parse_Stmt * self, int blk, i
         self->arena->nodes[del].aux = self->mem->own_kind[d];
         self->arena->nodes[del].line = self->arena->nodes[self->mem->own_decl[d]].line;
         name = self->arena->nodes[self->mem->own_decl[d]].text2;
-        if (((vi >= 0) && (self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, name) != vi))) {
+        if (((vi >= 0) && (frontend_sym_sym_scope_find_var(self->sym, name) != vi))) {
             self->arena->nodes[self->mem->own_decl[d]].aux = 2;
             self->arena->nodes[v].text2 = runtime_text_ct_internf("__ct_own_%d", self->mem->own_decl[d]);
             if ((!self->arena->nodes[v].text2)) {

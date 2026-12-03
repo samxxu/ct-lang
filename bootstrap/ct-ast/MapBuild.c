@@ -401,7 +401,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *s
                     ok = 1;
                 }
             }
-            if (((!ok) && (_self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, root) >= 0))) {
+            if (((!ok) && (frontend_sym_sym_scope_find_var(_self->sym, root) >= 0))) {
                 ok = 1;
             }
             if ((!ok)) {
@@ -509,7 +509,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(vo
                 i++;
             }
             tok = tool_sh_ct_scratch_fmt("%.*s", (int)(((s + i) - start)), start);
-            cn = (member ? (const char *)(0) : _self->sym->__frontend_sym_symbolops_vptr->var_cname_text(_self->sym, tok));
+            cn = (member ? (const char *)(0) : frontend_sym_sym_scope_var_cname_text(_self->sym, tok));
             if (cn) {
                 l = strlen(cn);
                 if ((((size_t)(n) + l) + 1) >= (size_t)(TEXT_LIMIT)) {
@@ -797,11 +797,11 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
             }
             break;
         }
-        k = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, inst);
+        k = frontend_sym_sym_scope_find_var(_self->sym, inst);
         if (k < 0) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("map instance '%s' is not declared (use 'void *%s;' as its host)", inst, inst));
         }
-        icn = _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, k)->cname;
+        icn = frontend_sym_sym_scope_var_at(_self->sym, k)->cname;
     }
     else {
         if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "namespace"))) {

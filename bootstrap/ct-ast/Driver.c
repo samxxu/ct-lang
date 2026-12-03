@@ -950,7 +950,7 @@ static int tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, ch
     tool_diag_ct_diag_reset();
     tool_diag_ct_diag_set_leaks_error(_self->m->__frontend_module_moduleops_vptr->leaks_for(_self->m, in));
     _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
-    _self->sym->__frontend_sym_symbolops_vptr->cname_reset(_self->sym);
+    frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
     _self->sym->ns_src = "";
     _self->sym->nfunc = 0;

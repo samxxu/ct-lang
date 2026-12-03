@@ -450,12 +450,12 @@ int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck * self, int n, ch
         return frontend_type_tc_expr_type(self, n, out, cap);
     }
     else if (__ct_match26.tag == 10) {
-        int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         int w;
         if (vi < 0) {
             return (-1);
         }
-        w = snprintf(out, (size_t)(cap), "%s%s%s", self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->type, ((((strcmp(self->arena->nodes[n].text2, "self") == 0) && (strncmp(self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->type, "struct ", 7) == 0)) && (!strchr(self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->type, '*'))) ? " *" : ""), (self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_array ? "[]" : ""));
+        w = snprintf(out, (size_t)(cap), "%s%s%s", frontend_sym_sym_scope_var_at(self->sym, vi)->type, ((((strcmp(self->arena->nodes[n].text2, "self") == 0) && (strncmp(frontend_sym_sym_scope_var_at(self->sym, vi)->type, "struct ", 7) == 0)) && (!strchr(frontend_sym_sym_scope_var_at(self->sym, vi)->type, '*'))) ? " *" : ""), (frontend_sym_sym_scope_var_at(self->sym, vi)->is_array ? "[]" : ""));
         if (((w < 0) || (w >= cap))) {
             return (-1);
         }
@@ -1007,8 +1007,8 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
             if (((!ip) && addr)) {
                 struct runtime_arena_NodeKind __ct_match28 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = nk });
                 if (__ct_match28.tag == 10) {
-                    int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
-                    if (((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_array)) {
+                    int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+                    if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_array)) {
                         return n;
                     }
                 }
@@ -1596,9 +1596,9 @@ static int tc_expr_var(struct frontend_type_TypeCheck * self, int n, char * out,
     int i;
     const char * why;
     self->sym->errmsg = "";
-    i = self->sym->__frontend_sym_symbolops_vptr->var_type(self->sym, self->arena->nodes[n].text2, out, cap);
+    i = frontend_sym_sym_scope_var_type(self->sym, self->arena->nodes[n].text2, out, cap);
     if (i < 0) {
-        why = self->sym->__frontend_sym_symbolops_vptr->last_error(self->sym);
+        why = frontend_sym_sym_scope_last_error(self->sym);
         if (why[0]) {
             return frontend_type_tc_fail(self, why);
         }
@@ -1612,8 +1612,8 @@ static int tc_expr_index(struct frontend_type_TypeCheck * self, int n, char * ou
         return (-1);
     }
     if (((self->arena->nodes[n].a >= 0) && (self->arena->nodes[self->arena->nodes[n].a].kind == N_VAR))) {
-        int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
-        if (((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_array)) {
+        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[self->arena->nodes[n].a].text2);
+        if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_array)) {
             return 0;
         }
     }

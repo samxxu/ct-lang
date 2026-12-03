@@ -241,12 +241,12 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_type_name
     if (((!qname) || (!qname[0]))) {
         return 0;
     }
-    src = _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name);
+    src = frontend_sym_sym_scope_cname_src(_self->sym, name);
     if ((!src)) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, qname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), space, 1) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (frontend_sym_sym_scope_cname_claim(_self->sym, qname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), space, 1) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }
@@ -257,12 +257,12 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_value_nam
     if (((!cname) || (!cname[0]))) {
         return 0;
     }
-    src = _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name);
+    src = frontend_sym_sym_scope_cname_src(_self->sym, name);
     if ((!src)) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, cname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), 0, (is_static ? 1 : 0)) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (frontend_sym_sym_scope_cname_claim(_self->sym, cname, src, (_self->mem ? _self->mem->path : ""), (_self->lex ? _self->lex->tokline : 0), 0, (is_static ? 1 : 0)) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }
@@ -291,8 +291,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_is_slice(v
         return 0;
     }
     if (_self->arena->nodes[n].kind == N_VAR) {
-        vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
-        return ((vi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_slice);
+        vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[n].text2);
+        return ((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_slice);
     }
     if (_self->arena->nodes[n].kind == N_SLICE_RANGE) {
         return 1;
@@ -372,11 +372,11 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_clas
         return 0;
     }
     if (k == N_VAR) {
-        vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+        vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
         if (vi < 0) {
             return 0;
         }
-        return _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->str_escape;
+        return frontend_sym_sym_scope_var_at(_self->sym, vi)->str_escape;
     }
     if (k == N_MCALL) {
         const char * mn = _self->arena->nodes[e].text2;
@@ -404,17 +404,17 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_clas
             if (strcmp(_self->arena->nodes[r].text2, "self") == 0) {
                 return 0;
             }
-            vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[r].text2);
+            vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[r].text2);
             if (vi < 0) {
                 return 0;
             }
-            if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_static)) {
+            if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->is_global || frontend_sym_sym_scope_var_at(_self->sym, vi)->is_static)) {
                 return 0;
             }
-            if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_fnparam || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_param)) {
+            if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->is_fnparam || frontend_sym_sym_scope_var_at(_self->sym, vi)->is_param)) {
                 return 0;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->str_immortal) {
+            if (frontend_sym_sym_scope_var_at(_self->sym, vi)->str_immortal) {
                 return 0;
             }
             return 1;
@@ -481,7 +481,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_var_scope_index
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     int i;
     for (i = (_self->sym->nscope - 1); i >= 0; i--) {
-        if (_self->sym->__frontend_sym_symbolops_vptr->scope_at(_self->sym, i) <= vi) {
+        if (frontend_sym_sym_scope_at(_self->sym, i) <= vi) {
             return i;
         }
     }
@@ -502,11 +502,11 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_src_local
     if (k != N_VAR) {
         return 1;
     }
-    (*vi) = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[e].text2);
+    (*vi) = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[e].text2);
     if ((*vi) < 0) {
         return 1;
     }
-    if ((((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_static) || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_param) || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, (*vi))->is_fnparam)) {
+    if ((((frontend_sym_sym_scope_var_at(_self->sym, (*vi))->is_global || frontend_sym_sym_scope_var_at(_self->sym, (*vi))->is_static) || frontend_sym_sym_scope_var_at(_self->sym, (*vi))->is_param) || frontend_sym_sym_scope_var_at(_self->sym, (*vi))->is_fnparam)) {
         (*vi) = (-1);
         return 1;
     }
@@ -553,15 +553,15 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_dst_class
         return ((lhs_kind == N_DEREF) ? 1 : 0);
     }
 {
-        int di = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
+        int di = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[n].text2);
         if (di < 0) {
             return 0;
         }
-        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_global || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_static)) {
+        if ((frontend_sym_sym_scope_var_at(_self->sym, di)->is_global || frontend_sym_sym_scope_var_at(_self->sym, di)->is_static)) {
             return 2;
         }
-        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_param || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->is_fnparam)) {
-            if (((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->ref_param || _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, di)->out_param) || (lhs_kind != N_VAR))) {
+        if ((frontend_sym_sym_scope_var_at(_self->sym, di)->is_param || frontend_sym_sym_scope_var_at(_self->sym, di)->is_fnparam)) {
+            if (((frontend_sym_sym_scope_var_at(_self->sym, di)->ref_param || frontend_sym_sym_scope_var_at(_self->sym, di)->out_param) || (lhs_kind != N_VAR))) {
                 return 1;
             }
             return 0;
@@ -835,8 +835,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_push_scope(void
     if (_self->mem->__backend_mem_memoryops_vptr->own_reserve(_self->mem, (_self->sym->nscope + 1)) != 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "too many nested scopes");
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->push_scope(_self->sym) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (frontend_sym_sym_scope_push(_self->sym) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     _self->mem->own_base[(_self->sym->nscope - 1)] = _self->mem->nowner;
     return 0;
@@ -844,8 +844,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_push_scope(void
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_pop_scope(void *self) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    if (_self->sym->__frontend_sym_symbolops_vptr->pop_scope(_self->sym) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (frontend_sym_sym_scope_pop(_self->sym) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     _self->mem->nowner = _self->mem->own_base[_self->sym->nscope];
     return 0;
@@ -853,8 +853,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_pop_scope(void 
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_declare_var(void *self, const char * name, const char * type) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    if (_self->sym->__frontend_sym_symbolops_vptr->declare_var(_self->sym, name, type) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (frontend_sym_sym_scope_declare_var(_self->sym, name, type) != 0) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }
@@ -863,8 +863,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_var_type(void *
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * why;
     _self->sym->errmsg = "";
-    if (_self->sym->__frontend_sym_symbolops_vptr->var_type(_self->sym, name, out, (int)(cap)) != 0) {
-        why = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
+    if (frontend_sym_sym_scope_var_type(_self->sym, name, out, (int)(cap)) != 0) {
+        why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }
@@ -942,8 +942,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
             return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
         }
     }
-    if (((!is_extern) && (_self->sym->__frontend_sym_symbolops_vptr->cname_claim(_self->sym, cname, _self->sym->__frontend_sym_symbolops_vptr->cname_src(_self->sym, name), (_self->mem ? _self->mem->path : ""), line, 0, (is_static ? 1 : 0)) != 0))) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+    if (((!is_extern) && (frontend_sym_sym_scope_cname_claim(_self->sym, cname, frontend_sym_sym_scope_cname_src(_self->sym, name), (_self->mem ? _self->mem->path : ""), line, 0, (is_static ? 1 : 0)) != 0))) {
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     fn->cname = cname;
     if (fresh) {
@@ -974,7 +974,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_func(void *
             }
         }
         if (frontend_sym_sym_fn_set_param(_self->sym, i, k, pty, pdm, ann) != 0) {
-            return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+            return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
         }
         k++;
         p = _self->arena->nodes[p].next;
@@ -1042,7 +1042,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_attr_pool(void 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_type(void *self, const char * name, int kind) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     if (frontend_sym_sym_type_add(_self->sym, name, kind) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }
@@ -1057,7 +1057,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_struct(void
     _self->sym->errmsg = "";
     i = _self->sym->__frontend_sym_symbolops_vptr->add_struct(_self->sym, name);
     if (i < 0) {
-        why = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
+        why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }
@@ -1074,7 +1074,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_trait(void 
     }
     i = _self->sym->__frontend_sym_symbolops_vptr->add_trait(_self->sym, name);
     if (i < 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return i;
 }
@@ -1084,7 +1084,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait(vo
     const char * why;
     _self->sym->errmsg = "";
     if (_self->sym->__frontend_sym_symbolops_vptr->method_trait(_self->sym, stype, method, tout, (int)(tcap)) != 0) {
-        why = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
+        why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }
@@ -1103,7 +1103,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait_am
     const char * why;
     _self->sym->errmsg = "";
     if (_self->sym->__frontend_sym_symbolops_vptr->method_trait_amb(_self->sym, stype, method, first, other, (int)(ocap)) != 0) {
-        why = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
+        why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }
@@ -1139,7 +1139,7 @@ static const char * frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_dec
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     if (frontend_sym_sym_type_ns_decl_name(_self->sym, name, out, (int)(cap)) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }
@@ -1147,7 +1147,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_ns_decl_name(vo
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_resolve_type(void *self, const char * name, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     if (frontend_sym_sym_type_resolve(_self->sym, name, out, (int)(cap)) != 0) {
-        return _self->__frontend_parse_supportops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     return 0;
 }

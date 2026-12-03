@@ -526,8 +526,8 @@ static int backend_emit_Emitter_backend_emit_EmitExpr_emit_value_for(void *self,
     int vi;
     if (((want && (strcmp(want, "struct __ct_slice") == 0)) && (n >= 0))) {
         if (_self->arena->nodes[n].kind == N_VAR) {
-            vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[n].text2);
-            if (((vi >= 0) && _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_fnparam)) {
+            vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[n].text2);
+            if (((vi >= 0) && frontend_sym_sym_scope_var_at(_self->sym, vi)->is_fnparam)) {
                 return _self->__backend_emit_emitexpr_vptr->emit_expr(_self, n);
             }
         }
@@ -6895,8 +6895,8 @@ int backend_emit_sb_decl(struct backend_emit_Emitter * self, int n, int ind) {
     cont = (((!pay) && (!self->ginst[0])) && (backend_emit_sb_container_autodrop_type(self, tp) != 0));
     cborrow = 0;
     if (cont) {
-        int vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
-        cborrow = (((self->arena->nodes[n].sflags & 2) != 0) || ((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->cview));
+        int vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
+        cborrow = (((self->arena->nodes[n].sflags & 2) != 0) || ((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->cview));
     }
     if (((self->arena->nodes[n].aux == 1) && (self->arena->nodes[n].text3[0] == 0))) {
         int before = backend_emit_g_sb.ln;
@@ -7049,12 +7049,12 @@ const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, 
             }
             return backend_emit_sb_norm_text(self, backend_emit_g_sb.ltype[i]);
         }
-        i = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+        i = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (i >= 0) {
-            if (backend_emit_sb_is_tparam(self, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->type)) {
+            if (backend_emit_sb_is_tparam(self, frontend_sym_sym_scope_var_at(self->sym, i)->type)) {
                 backend_emit_g_sb.hitparam = 1;
             }
-            return backend_emit_sb_norm_text(self, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->type);
+            return backend_emit_sb_norm_text(self, frontend_sym_sym_scope_var_at(self->sym, i)->type);
         }
         return (const char *)(0);
     }
@@ -7224,8 +7224,8 @@ int backend_emit_sb_field_key(struct backend_emit_Emitter * self, int lhs, const
         (*owner) = vi;
         return 1;
     }
-    vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, (*base));
-    if (((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_global)) {
+    vi = frontend_sym_sym_scope_find_var(self->sym, (*base));
+    if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) {
         (*owner) = (-1);
         return 1;
     }
@@ -8008,11 +8008,11 @@ static int sb_ret_place_unsafe(struct backend_emit_Emitter * self, int n) {
             }
             return 1;
         }
-        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+        vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
         if (vi < 0) {
             return 0;
         }
-        if (((((!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_fnparam) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_param)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_global)) && (!self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->is_static))) {
+        if (((((!frontend_sym_sym_scope_var_at(self->sym, vi)->is_fnparam) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_param)) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_global)) && (!frontend_sym_sym_scope_var_at(self->sym, vi)->is_static))) {
             return 0;
         }
         return 1;

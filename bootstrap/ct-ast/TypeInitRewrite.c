@@ -391,7 +391,7 @@ int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const
     vptr = 0;
     if (ok) {
         self->sym->errmsg = "";
-        vtype = self->sym->__frontend_sym_symbolops_vptr->var_type_text(self->sym, vname);
+        vtype = frontend_sym_sym_scope_var_type_text(self->sym, vname);
         if ((!vtype)) {
             ok = 0;
         }
@@ -692,14 +692,14 @@ int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck * self, c
             last = id;
             continue;
         }
-        vi = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, id);
-        if (((vi >= 0) && self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->ambiguous)) {
+        vi = frontend_sym_sym_scope_find_var(self->sym, id);
+        if (((vi >= 0) && frontend_sym_sym_scope_var_at(self->sym, vi)->ambiguous)) {
             msg = tool_sh_ct_scratch_fmt("global '%s' is declared by more than one import and"" cannot be named in a static initializer", id);
             return frontend_type_tc_fail(self, msg);
         }
-        if (((vi >= 0) && (strcmp(self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->cname, id) != 0))) {
-            snprintf((out + w), (size_t)((cap - w)), "%s", self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->cname);
-            w += (int)(strlen(self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, vi)->cname));
+        if (((vi >= 0) && (strcmp(frontend_sym_sym_scope_var_at(self->sym, vi)->cname, id) != 0))) {
+            snprintf((out + w), (size_t)((cap - w)), "%s", frontend_sym_sym_scope_var_at(self->sym, vi)->cname);
+            w += (int)(strlen(frontend_sym_sym_scope_var_at(self->sym, vi)->cname));
             last = id;
             continue;
         }

@@ -1189,14 +1189,14 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->declare_var(_self->sym, _self->arena->nodes[bind].text, _self->arena->nodes[bind].text2) != 0) {
-            const char * e = _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym);
+        if (frontend_sym_sym_scope_declare_var(_self->sym, _self->arena->nodes[bind].text, _self->arena->nodes[bind].text2) != 0) {
+            const char * e = frontend_sym_sym_scope_last_error(_self->sym);
             _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, e);
         }
-        vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->arena->nodes[bind].text);
+        vi = frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[bind].text);
         if (vi >= 0) {
-            _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->initialized = 1;
+            frontend_sym_sym_scope_var_at(_self->sym, vi)->initialized = 1;
         }
         _self->arena->nodes[decl].text = runtime_text_ct_intern(frontend_parse_g_pat.btype[i]);
         _self->arena->nodes[decl].text2 = runtime_text_ct_intern(frontend_parse_g_pat.bname[i]);

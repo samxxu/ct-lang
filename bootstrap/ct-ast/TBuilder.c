@@ -781,9 +781,9 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
         if (vi > 0) {
             return tb->m->vars[(vi - 1)].type;
         }
-        vi = sym->__frontend_sym_symbolops_vptr->find_var(sym, ar->nodes[n].text2);
+        vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
         if (vi >= 0) {
-            sp = sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->type;
+            sp = frontend_sym_sym_scope_var_at(sym, vi)->type;
             return backend_tir_tmod_type(tb->m, sp, (tb->in_template || backend_tir_tmod_spelling_free(sp)));
         }
         if (hint > 0) {
@@ -1349,11 +1349,11 @@ static int tb_target_var(struct backend_tir_TBuilder * tb, int eid, int n) {
     if (vi > 0) {
         return tb_set_target(m, eid, RT_VAR, vi, BI_NONE, "");
     }
-    vi = sym->__frontend_sym_symbolops_vptr->find_var(sym, ar->nodes[n].text2);
+    vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2);
     if (vi >= 0) {
-        decl = tb_find_decl(m, TD_GLOBAL, sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->name);
+        decl = tb_find_decl(m, TD_GLOBAL, frontend_sym_sym_scope_var_at(sym, vi)->name);
         if (decl <= 0) {
-            decl = tb_find_decl(m, TD_GLOBAL, sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->cname);
+            decl = tb_find_decl(m, TD_GLOBAL, frontend_sym_sym_scope_var_at(sym, vi)->cname);
         }
         if (decl > 0) {
             return tb_set_target(m, eid, RT_DIRECT, decl, BI_NONE, "");
@@ -1543,7 +1543,7 @@ static int tb_expr(struct backend_tir_TBuilder * tb, int n, int hint) {
     if (k == N_VAR) {
         struct frontend_sym_Symbols * sym;
         sym = tb->ctx.sym;
-        if (((tb_find_var(tb, ar->nodes[n].text2) <= 0) && (sym->__frontend_sym_symbolops_vptr->find_var(sym, ar->nodes[n].text2) >= 0))) {
+        if (((tb_find_var(tb, ar->nodes[n].text2) <= 0) && (frontend_sym_sym_scope_find_var(sym, ar->nodes[n].text2) >= 0))) {
             tk = TK_NAME_GLOBAL;
         }
     }

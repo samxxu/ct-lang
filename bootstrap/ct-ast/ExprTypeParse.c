@@ -696,7 +696,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
             if (_self->sym->__frontend_sym_typealiasops_vptr->find_type_alias(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) >= 0) {
                 const char * etext;
                 if (_self->sym->__frontend_sym_typealiasops_vptr->expand_type_alias_text(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex), (&etext)) != 0) {
-                    return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                    return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
                 }
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), etext) != 0) {
                     return (-1);

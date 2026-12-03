@@ -364,7 +364,7 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(v
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         if (frontend_sym_sym_fn_set_param(_self->sym, ni, k, sub, frontend_sym_sym_fn_pdim(_self->sym, gfi, k), frontend_sym_sym_fn_pann(_self->sym, gfi, k)) != 0) {
-            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+            return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
         }
     }
     inst->nparams = tmpl->nparams;
@@ -737,7 +737,7 @@ static int frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make(void *se
     }
     si2 = _self->sym->__frontend_sym_symbolops_vptr->add_struct_inst(_self->sym, enc);
     if (si2 < 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
     }
     if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si2)->nfields == 0) {
         if (_self->sym->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(_self->sym, si2, tp[ti2].nfields) != 0) {

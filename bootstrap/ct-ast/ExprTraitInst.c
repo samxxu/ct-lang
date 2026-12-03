@@ -399,7 +399,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_typ
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     ni = _self->sym->__frontend_sym_symbolops_vptr->trait_inst(_self->sym, tname, nargs, carg, ctype, _self->cur_unit);
     if (ni < 0) {
-        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
     }
     canon = trait_inst_spell(tname, nargs, carg);
     if ((!canon)) {

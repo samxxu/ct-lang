@@ -332,11 +332,11 @@ static int mem2_lhs_escapes(struct runtime_arena_Arena * ar, struct frontend_sym
     }
     k = ar->nodes[lhs].kind;
     if (k == N_VAR) {
-        vi = sym->__frontend_sym_symbolops_vptr->find_var(sym, ar->nodes[lhs].text2);
+        vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[lhs].text2);
         if (vi < 0) {
             return 0;
         }
-        return (sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->is_global || sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->is_static);
+        return (frontend_sym_sym_scope_var_at(sym, vi)->is_global || frontend_sym_sym_scope_var_at(sym, vi)->is_static);
     }
     return ((((k == N_ARROW) || (k == N_MEMBER)) || (k == N_INDEX)) || (k == N_DEREF));
 }
@@ -351,11 +351,11 @@ static int mem2_receiver_is_container(struct runtime_arena_Arena * ar, struct fr
     if (ar->nodes[recv].kind != N_VAR) {
         return 0;
     }
-    vi = sym->__frontend_sym_symbolops_vptr->find_var(sym, ar->nodes[recv].text2);
+    vi = frontend_sym_sym_scope_find_var(sym, ar->nodes[recv].text2);
     if (vi < 0) {
         return 0;
     }
-    return frontend_sym_ct_is_container_type(sym->__frontend_sym_symbolops_vptr->var_at(sym, vi)->type);
+    return frontend_sym_ct_is_container_type(frontend_sym_sym_scope_var_at(sym, vi)->type);
 }
 static void mem2_mark_direct(struct runtime_arena_Arena * ar, int pnode, int line) {
     if (pnode < 0) {

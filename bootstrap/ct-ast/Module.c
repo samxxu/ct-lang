@@ -1102,15 +1102,15 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
             if ((!gcn)) {
                 return _self->__frontend_module_moduleops_vptr->fail(_self, "out of memory");
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->declare_global(_self->sym, gname, _self->arena->nodes[gn].text, gcn, gns, 1) < 0) {
-                return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+            if (frontend_sym_sym_scope_declare_global(_self->sym, gname, _self->arena->nodes[gn].text, gcn, gns, 1) < 0) {
+                return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
             }
             if (_self->arena->nodes[gn].text3[0]) {
-                int vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, gname);
+                int vi = frontend_sym_sym_scope_find_var(_self->sym, gname);
                 if (vi >= 0) {
-                    _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_array = 1;
-                    _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->dims = runtime_text_ct_intern(_self->arena->nodes[gn].text3);
-                    if ((!_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->dims)) {
+                    frontend_sym_sym_scope_var_at(_self->sym, vi)->is_array = 1;
+                    frontend_sym_sym_scope_var_at(_self->sym, vi)->dims = runtime_text_ct_intern(_self->arena->nodes[gn].text3);
+                    if ((!frontend_sym_sym_scope_var_at(_self->sym, vi)->dims)) {
                         return _self->__frontend_module_moduleops_vptr->fail(_self, "out of memory");
                     }
                 }
@@ -1145,11 +1145,11 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 if ((!ccn)) {
                     return _self->__frontend_module_moduleops_vptr->fail(_self, "out of memory");
                 }
-                if (_self->sym->__frontend_sym_symbolops_vptr->declare_const(_self->sym, cmn, ccn, cns, 1) < 0) {
-                    return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                if (frontend_sym_sym_scope_declare_const(_self->sym, cmn, ccn, cns, 1) < 0) {
+                    return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
                 }
-                if (_self->sym->__frontend_sym_symbolops_vptr->declare_const(_self->sym, cmn, ccn, _self->arena->nodes[gn].text, 1) < 0) {
-                    return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                if (frontend_sym_sym_scope_declare_const(_self->sym, cmn, ccn, _self->arena->nodes[gn].text, 1) < 0) {
+                    return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
                 }
             }
         }
@@ -1170,7 +1170,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 bare = (full + pl);
             }
             if (frontend_sym_sym_type_add_bare(_self->sym, bare, full) != 0) {
-                return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
             }
             if ((((_self->arena->nodes[gn].kind == N_ENUM) && ((_self->arena->nodes[gn].aux & 3) == 3)) && (_self->arena->nodes[gn].num > 0))) {
                 struct frontend_sym_Adt * adts;
@@ -1179,7 +1179,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 adts = frontend_sym_ct_adts((&nadts));
                 adi = ((int)(_self->arena->nodes[gn].num) - 1);
                 if ((((adts && (adi >= 0)) && (adi < nadts)) && (frontend_sym_sym_type_add_bare(_self->sym, adts[adi].name, adts[adi].full) != 0))) {
-                    return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                    return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
                 }
             }
         }
@@ -1197,7 +1197,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
                 bare = (full + pl);
             }
             if (frontend_sym_sym_type_add_bare(_self->sym, bare, full) != 0) {
-                return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
             }
         }
     }
@@ -1248,7 +1248,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self
         return (-1);
     }
     if (_self->sym->__frontend_sym_typealiasops_vptr->resolve_exported_type_aliases(_self->sym, u) != 0) {
-        return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+        return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
     _self->units[u].fn_end = _self->sym->nfunc;
     _self->units[u].tr_end = _self->sym->ntraits;
@@ -1333,7 +1333,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_register_visible_typ
             continue;
         }
         if (_self->sym->__frontend_sym_typealiasops_vptr->add_visible_type_alias(_self->sym, _self->sym->gtaliases[i].name, _self->sym->gtaliases[i].target, _self->sym->gtaliases[i].path, _self->sym->gtaliases[i].line, owner) != 0) {
-            return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+            return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
         }
     }
     return 0;
@@ -1422,7 +1422,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_scan_forward_type_al
         }
         if ((((((depth == 0) && (_self->lex->tok == T_PUNCT)) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "=")) && (strcmp(prev2, "type") == 0)) && ((((prev[0] >= 'a') && (prev[0] <= 'z')) || ((prev[0] >= 'A') && (prev[0] <= 'Z'))) || (prev[0] == '_')))) {
             if (_self->sym->__frontend_sym_typealiasops_vptr->add_forward_type_alias(_self->sym, prev, path, prev2_line, owner) != 0) {
-                return _self->__frontend_module_moduleops_vptr->fail(_self, _self->sym->__frontend_sym_symbolops_vptr->last_error(_self->sym));
+                return _self->__frontend_module_moduleops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
             }
         }
         prev2 = prev;
@@ -2333,7 +2333,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     }
     _self->nunits = 0;
     _self->arena->__runtime_arena_arenaops_vptr->reset(_self->arena);
-    _self->sym->__frontend_sym_symbolops_vptr->cname_reset(_self->sym);
+    frontend_sym_sym_scope_cname_reset(_self->sym);
     _self->sym->cur_unit = 0;
     _self->sym->ns_src = "";
     _self->sym->nfunc = 0;

@@ -390,7 +390,7 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_parse_array_dims(vo
         else {
             if (_self->lex->tok == T_ID) {
                 const char * tok = runtime_text_ct_intern_len(_self->lex->tokstr.ptr, _self->lex->tokstr.len);
-                const char * cn = (tok ? _self->sym->__frontend_sym_symbolops_vptr->var_cname_text(_self->sym, tok) : (const char *)(0));
+                const char * cn = (tok ? frontend_sym_sym_scope_var_cname_text(_self->sym, tok) : (const char *)(0));
                 if (cn) {
                     dim = runtime_text_ct_internf("[%s]", cn);
                 }
@@ -602,7 +602,7 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_tok_is_type_name(vo
                                     break;
                                 }
                             }
-                            if ((((!caps) && (_self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) < 0)) && (frontend_sym_sym_fn_find(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) < 0))) {
+                            if ((((!caps) && (frontend_sym_sym_scope_find_var(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) < 0)) && (frontend_sym_sym_fn_find(_self->sym, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)) < 0))) {
                                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
                                 while (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "*"))) {
                                     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
@@ -758,7 +758,7 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_const_ok(void *self
         return (_self->arena->__runtime_arena_arenaops_vptr->str_at(_self->arena, (int)(_self->arena->nodes[n].num))[0] == '\'');
     }
     if (k == N_VAR) {
-        return _self->sym->__frontend_sym_symbolops_vptr->is_const_name(_self->sym, _self->arena->nodes[n].text2);
+        return frontend_sym_sym_scope_is_const_name(_self->sym, _self->arena->nodes[n].text2);
     }
     if (k == N_UNARY) {
         return ((((_self->arena->nodes[n].aux == U_NEG) || (_self->arena->nodes[n].aux == U_NOT)) || (_self->arena->nodes[n].aux == U_BNOT)) && _self->__frontend_parse_exprstatictype_vptr->const_ok(_self, _self->arena->nodes[n].a));
@@ -1121,13 +1121,13 @@ static const char * frontend_parse_Expr_frontend_parse_ExprStaticType_expr_fnptr
         return (const char *)(0);
     }
     name = _self->arena->nodes[e].text2;
-    vi = _self->sym->__frontend_sym_symbolops_vptr->find_var(_self->sym, name);
+    vi = frontend_sym_sym_scope_find_var(_self->sym, name);
     if (vi >= 0) {
-        if (_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->is_closure) {
+        if (frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure) {
             return (const char *)(0);
         }
-        if ((_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type && strstr(_self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type, "(*)"))) {
-            return _self->sym->__frontend_sym_symbolops_vptr->var_at(_self->sym, vi)->type;
+        if ((frontend_sym_sym_scope_var_at(_self->sym, vi)->type && strstr(frontend_sym_sym_scope_var_at(_self->sym, vi)->type, "(*)"))) {
+            return frontend_sym_sym_scope_var_at(_self->sym, vi)->type;
         }
         return (const char *)(0);
     }
@@ -1278,16 +1278,16 @@ const char * frontend_parse_ctype_var(struct frontend_parse_Expr * self, int n, 
     const char * dim;
     int i;
     (void)(depth);
-    i = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+    i = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
     if (i < 0) {
         return (const char *)(0);
     }
-    ty = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->type, 0);
+    ty = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, frontend_sym_sym_scope_var_at(self->sym, i)->type, 0);
     if ((!ty)) {
         return (const char *)(0);
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->is_array) {
-        for (dim = self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->dims; (*dim); dim++) {
+    if (frontend_sym_sym_scope_var_at(self->sym, i)->is_array) {
+        for (dim = frontend_sym_sym_scope_var_at(self->sym, i)->dims; (*dim); dim++) {
             if ((*dim) == '[') {
                 (*array_depth)++;
             }
@@ -1442,11 +1442,11 @@ const char * frontend_parse_ctype_call(struct frontend_parse_Expr * self, int n,
         }
         return self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, frontend_sym_sym_fn_at(self->sym, i)->ret, 0);
     }
-    i = self->sym->__frontend_sym_symbolops_vptr->find_var(self->sym, self->arena->nodes[n].text2);
+    i = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[n].text2);
     if (i < 0) {
         return (const char *)(0);
     }
-    tmp = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, self->sym->__frontend_sym_symbolops_vptr->var_at(self->sym, i)->type, 0);
+    tmp = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, frontend_sym_sym_scope_var_at(self->sym, i)->type, 0);
     if ((!tmp)) {
         return (const char *)(0);
     }

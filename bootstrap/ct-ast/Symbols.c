@@ -1691,6 +1691,36 @@ int frontend_sym_sym_type_ns_decl_name(struct frontend_sym_Symbols *, const char
 const char * frontend_sym_sym_type_ns_decl_text(struct frontend_sym_Symbols *, const char *);
 int frontend_sym_sym_type_resolve(struct frontend_sym_Symbols *, const char *, char *, int);
 const char * frontend_sym_sym_type_resolve_text(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_scope_grow(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols *, const char *, const char *, const char *, const char *, int);
+int frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols *, const char *, const char *, const char *, int);
+int frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols *, const char *);
+const char * frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols *, const char *, char *, int);
+const char * frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols *, const char *);
+struct frontend_sym_Var * frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_at(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_push(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_pop(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols *, const char *);
+const char * frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols *, const char *);
+const char * frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols *, int);
+void frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols *, const char *, const char *, const char *, int, int, int);
+void frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols *);
+int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols *, const char *);
+const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols *);
 static int sym_rows_ensure(void * *, int *, int, int, int);
 static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
 static int tmpls_grow(int);
@@ -5622,4 +5652,94 @@ int frontend_sym_sym_fn_resolve(struct frontend_sym_Symbols * self, const char *
 }
 int frontend_sym_sym_fn_ensure_inst_capacity(struct frontend_sym_Symbols * self, int need) {
     return self->__frontend_sym_symbolops_vptr->ensure_ginst_capacity(self, need);
+}
+int frontend_sym_sym_scope_grow(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->grow(self);
+}
+int frontend_sym_sym_scope_declare_var(struct frontend_sym_Symbols * self, const char * name, const char * type) {
+    return self->__frontend_sym_symbolops_vptr->declare_var(self, name, type);
+}
+int frontend_sym_sym_scope_declare_global(struct frontend_sym_Symbols * self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
+    return self->__frontend_sym_symbolops_vptr->declare_global(self, name, type, cname, ns, imported);
+}
+int frontend_sym_sym_scope_declare_const(struct frontend_sym_Symbols * self, const char * name, const char * cname, const char * ns, int imported) {
+    return self->__frontend_sym_symbolops_vptr->declare_const(self, name, cname, ns, imported);
+}
+int frontend_sym_sym_scope_is_const_name(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->is_const_name(self, name);
+}
+int frontend_sym_sym_scope_var_cname(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->var_cname(self, name, out, cap);
+}
+const char * frontend_sym_sym_scope_var_cname_text(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->var_cname_text(self, name);
+}
+int frontend_sym_sym_scope_var_ambiguous(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->var_ambiguous(self, name);
+}
+const char * frontend_sym_sym_scope_find_qualified(struct frontend_sym_Symbols * self, const char * qual, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->find_qualified_global(self, qual, name);
+}
+int frontend_sym_sym_scope_find_var(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->find_var(self, name);
+}
+int frontend_sym_sym_scope_var_type(struct frontend_sym_Symbols * self, const char * name, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->var_type(self, name, out, cap);
+}
+const char * frontend_sym_sym_scope_var_type_text(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->var_type_text(self, name);
+}
+struct frontend_sym_Var * frontend_sym_sym_scope_var_at(struct frontend_sym_Symbols * self, int i) {
+    return self->__frontend_sym_symbolops_vptr->var_at(self, i);
+}
+int frontend_sym_sym_scope_at(struct frontend_sym_Symbols * self, int i) {
+    return self->__frontend_sym_symbolops_vptr->scope_at(self, i);
+}
+int frontend_sym_sym_scope_ensure_var_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_var_capacity(self, need);
+}
+int frontend_sym_sym_scope_ensure_scope_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_scope_capacity(self, need);
+}
+int frontend_sym_sym_scope_ensure_closure_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_closure_capacity(self, need);
+}
+int frontend_sym_sym_scope_push(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->push_scope(self);
+}
+int frontend_sym_sym_scope_pop(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->pop_scope(self);
+}
+int frontend_sym_sym_scope_closure_new(struct frontend_sym_Symbols * self, const char * owner) {
+    return self->__frontend_sym_symbolops_vptr->closure_new(self, owner);
+}
+const char * frontend_sym_sym_scope_unit_name(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->unit_name(self);
+}
+int frontend_sym_sym_scope_reserved_name(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->reserved_name(self, name);
+}
+const char * frontend_sym_sym_scope_cname_src(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->cname_src(self, name);
+}
+int frontend_sym_sym_scope_ensure_cname_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_cname_capacity(self, need);
+}
+void frontend_sym_sym_scope_cname_index_put(struct frontend_sym_Symbols * self, int ci) {
+    self->__frontend_sym_symbolops_vptr->cname_index_put(self, ci);
+}
+int frontend_sym_sym_scope_cname_reindex(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->cname_reindex(self);
+}
+int frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols * self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
+    return self->__frontend_sym_symbolops_vptr->cname_claim(self, cname, src, file, line, space, linkage);
+}
+void frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols * self) {
+    self->__frontend_sym_symbolops_vptr->cname_reset(self);
+}
+int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols * self, const char * msg) {
+    return self->__frontend_sym_symbolops_vptr->fail(self, msg);
+}
+const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->last_error(self);
 }
