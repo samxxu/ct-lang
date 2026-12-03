@@ -1751,6 +1751,7 @@ const char * frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symb
 static int sym_rows_ensure(void * *, int *, int, int, int);
 static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
 static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols *, const char *);
+static const char * sym_adt_recv_key(struct frontend_sym_Symbols *, const char *);
 static int tmpls_grow(int);
 static int insts_grow(int);
 static int impls_grow(int);
@@ -3557,26 +3558,13 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void *s
 
 static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    const char * base;
     const char * key;
-    size_t n;
     int s;
     int ti;
     int mi;
     int w;
     (void)(_self);
-    base = stype;
-    if (strncmp(base, "struct ", 7) == 0) {
-        base += 7;
-    }
-    while ((*base) == ' ') {
-        base++;
-    }
-    n = strlen(base);
-    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*')))) {
-        n--;
-    }
-    key = runtime_text_ct_intern_len(base, (int)(n));
+    key = sym_adt_recv_key(_self, stype);
     if ((!key)) {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -3604,25 +3592,12 @@ static int frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, 
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text(void *self, const char * stype, const char * method) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    const char * base;
     const char * key;
-    size_t n;
     int s;
     int ti;
     int mi;
     (void)(_self);
-    base = stype;
-    if (strncmp(base, "struct ", 7) == 0) {
-        base += 7;
-    }
-    while ((*base) == ' ') {
-        base++;
-    }
-    n = strlen(base);
-    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*')))) {
-        n--;
-    }
-    key = runtime_text_ct_intern_len(base, (int)(n));
+    key = sym_adt_recv_key(_self, stype);
     if ((!key)) {
         return (const char *)(0);
     }
@@ -3646,25 +3621,12 @@ static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_tex
 
 static const char * frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
     struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
-    const char * base;
     const char * key;
-    size_t n;
     int s;
     int ti;
     int mi;
     (void)(_self);
-    base = stype;
-    if (strncmp(base, "struct ", 7) == 0) {
-        base += 7;
-    }
-    while ((*base) == ' ') {
-        base++;
-    }
-    n = strlen(base);
-    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*')))) {
-        n--;
-    }
-    key = runtime_text_ct_intern_len(base, (int)(n));
+    key = sym_adt_recv_key(_self, stype);
     if ((!key)) {
         return (const char *)(0);
     }
@@ -4504,6 +4466,23 @@ static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols *
     int i;
     i = self->__frontend_sym_symbolops_vptr->find_var(self, name);
     return ((i >= 0) ? self->__frontend_sym_symbolops_vptr->var_at(self, i) : (struct frontend_sym_Var *)(0));
+}
+static const char * sym_adt_recv_key(struct frontend_sym_Symbols * self, const char * stype) {
+    const char * base;
+    size_t n;
+    (void)(self);
+    base = stype;
+    if (strncmp(base, "struct ", 7) == 0) {
+        base += 7;
+    }
+    while ((*base) == ' ') {
+        base++;
+    }
+    n = strlen(base);
+    while (((n > 0) && ((base[(n - 1)] == ' ') || (base[(n - 1)] == '*')))) {
+        n--;
+    }
+    return runtime_text_ct_intern_len(base, (int)(n));
 }
 struct frontend_sym_Symbols * frontend_sym_symbols_get(void) {
     if ((!frontend_sym_g_symbols.ret_type)) {
