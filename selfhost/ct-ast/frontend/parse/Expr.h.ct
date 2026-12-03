@@ -1441,7 +1441,7 @@ static int argtemp_record(struct Expr *self, int call, int cur, const char *ft,
     return t;
 }
 
-static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind, int a, int b, const char *retin, int line, int col)
+static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind, int a, int b, const char *retin, int line, int col, const char *ibase)
 {
     const char *fts[16];
     int anns[16];
@@ -1474,7 +1474,18 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
         }
         2 => {
             for (pi = a; pi > 0 && np < 16; pi = self->arena->nodes[pi].next) {
-                fts[np] = self->arena->nodes[pi].text;
+                const char *ftr = self->arena->nodes[pi].text;
+                /* LANG-51 F3: an inherent method of an instance carries the
+                   template's parameter spelling in its N_PARAM chain
+                   (`int push(T v)`), while the call site sees the concrete
+                   element type. The owning-formal test below must read the
+                   substituted type, or `push("x".to_string())` never gets the
+                   argument temporary that releases the String. */
+                if (ibase && ftr && ftr[0]) {
+                    const char *sub = self->inst_subst_type_text(ibase, ftr);
+                    if (sub && sub[0]) ftr = sub;
+                }
+                fts[np] = ftr;
                 anns[np] = (int)(unsigned char)self->arena->nodes[pi].aux;
                 np++;
             }
@@ -5010,7 +5021,7 @@ static int pp_call(struct Expr *self, int n, const char *qc, int id_line, int id
        argument-type pass, which then sees a formal-typed variable;
        the place was judged above, before the replacement. */
     if (fi >= 0 && args > 0 && self->closure_arg_count(args) == 0) {
-        int na = bind_outconv_rewrite(self, n, args, 0, fi, -1, "", id_line, id_col);
+        int na = bind_outconv_rewrite(self, n, args, 0, fi, -1, "", id_line, id_col, (const char *)0);
         if (na < 0) return -1;
         args = na;
         self->arena->nodes[n].a = args;
@@ -6274,7 +6285,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
                 && mi < self->sym->traits[t].nm
                 && self->closure_arg_count(args) == 0) {
                 int na = bind_outconv_rewrite(self, m, args, 1, t, mi,
-                                              "", mline, mcol);
+                                              "", mline, mcol, (const char *)0);
                 if (na < 0) return -1;
                 args = na;
                 self->arena->nodes[m].b = (args == 0) ? -1 : args;
@@ -6352,7 +6363,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
        a binding site too. */
     if (self->closure_arg_count(args) == 0) {
         int na = bind_outconv_rewrite(self, m, args, 1, bt, bmi,
-                                      "", mline, mcol);
+                                      "", mline, mcol, (const char *)0);
         if (na < 0) return -1;
         args = na;
         self->arena->nodes[m].b = (args == 0) ? -1 : args;
@@ -6508,7 +6519,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                         {
                             int na = bind_outconv_rewrite(self, m, args, 2,
                                         self->arena->nodes[inm].a, -1,
-                                        retm ? retm : "", mline, mcol);
+                                        retm ? retm : "", mline, mcol, ibase);
                             if (na < 0) return -1;
                             args = na;
                             self->arena->nodes[m].b = (args == 0) ? -1 : args;

@@ -1985,9 +1985,33 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                             self->arena->nodes[a0].text2);
             }
         }
-        for (a0 = self->arena->nodes[n].b; a0 >= 0;
-             a0 = self->arena->nodes[a0].next)
-            sb_autodrop_arg(self, a0);
+        /* LANG-51 F3: a container's push/set/put is not a handoff -- the
+           element glue retains the argument, so the caller still owns its
+           handle and the scope release must run. Clearing it leaked the
+           `Vec<V>` transfer (`h.nested.push(inner)`). */
+        {
+            int keep_owner = 0;
+            const char *mname = self->arena->nodes[n].text2;
+            if (mname && (strcmp(mname, "push") == 0
+                          || strcmp(mname, "set") == 0
+                          || strcmp(mname, "put") == 0)) {
+                const char *rt = sb_expr_type_text(self, self->arena->nodes[n].a);
+                /* A field receiver (`h->nested`) has no planner row; the
+                   parser recorded the resolved receiver base on the node
+                   (`pf_call_inherent` sets `text = ibase`, aux 9/10). */
+                if (!rt && (self->arena->nodes[n].aux == 9
+                            || self->arena->nodes[n].aux == 10))
+                    rt = self->arena->nodes[n].text;
+                if (rt && (strstr(rt, "Vec_") || strstr(rt, "Map_")
+                           || strncmp(rt, "Vec<", 4) == 0
+                           || strncmp(rt, "Map<", 4) == 0))
+                    keep_owner = 1;
+            }
+            if (!keep_owner)
+                for (a0 = self->arena->nodes[n].b; a0 >= 0;
+                     a0 = self->arena->nodes[a0].next)
+                    sb_autodrop_arg(self, a0);
+        }
     }
 
 
