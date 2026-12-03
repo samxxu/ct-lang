@@ -129,6 +129,28 @@ static int sb_scalar_text(const char *t);
 pub int sb_begin(struct Emitter *self, const char *method, const char *recv);
 pub void sb_clear(struct Emitter *self);
 pub void sb_reset(struct Emitter *self);
+/* SH-126 B4 O3: the narrow block / pending / row entry `EmitExpr` calls.
+   The state stays in this unit; the printer never names a `StrRetain` field. */
+pub int sb_funcbody_take(struct Emitter *self);
+pub int sb_branch_hold_take(struct Emitter *self);
+pub int sb_mark_n(struct Emitter *self);
+pub int sb_mark_ln(struct Emitter *self);
+pub void sb_block_push_pending(struct Emitter *self, int save_sb, int save_l);
+pub void sb_block_push_kind(struct Emitter *self, int save_sb, int save_l,
+                            int bk);
+pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
+                        int holdblk);
+pub void sb_block_leave_plain(struct Emitter *self, int save_sb, int save_l);
+pub void sb_loop_pending(struct Emitter *self, int v);
+pub void sb_switch_pending(struct Emitter *self, int v);
+pub int sb_branch_hold_next(struct Emitter *self);
+pub void sb_branch_hold(struct Emitter *self, int v);
+pub int sb_method_begin(struct Emitter *self, const char *text);
+pub int sb_live_count(struct Emitter *self);
+pub int sb_own_row(struct Emitter *self, int i);
+pub void sb_own_row_set(struct Emitter *self, int i, int v);
+pub int sb_adrop_row(struct Emitter *self, int i);
+pub const char *sb_ltype_row(struct Emitter *self, int i);
 static int sb_expr_is_zero(struct Emitter *self, int e);
 pub int sb_assign(struct Emitter *self, int n, int ind);
 pub int sb_container_view(const char *method);
@@ -234,6 +256,139 @@ pub void sb_reset(struct Emitter *self)
     g_sb.n = 0;
     g_sb.ln = 0;
     g_sb.nblk = 0;
+}
+/* The block / pending / row entry. Bodies are the ones `EmitExpr` carried
+   inline; only the receiver and the unit changed (SH-126 B4 O3, segment ①). */
+pub int sb_funcbody_take(struct Emitter *self)
+{
+    int v;
+    (void)self;
+    v = g_sb.pending;
+    g_sb.pending = 0;
+    return v;
+}
+pub int sb_branch_hold_take(struct Emitter *self)
+{
+    int v;
+    (void)self;
+    v = (g_sb.branch_hold == g_sb.nblk + 1);
+    if (v) g_sb.branch_hold = 0;
+    return v;
+}
+pub int sb_mark_n(struct Emitter *self)
+{
+    (void)self;
+    return g_sb.n;
+}
+pub int sb_mark_ln(struct Emitter *self)
+{
+    (void)self;
+    return g_sb.ln;
+}
+pub void sb_block_push_kind(struct Emitter *self, int save_sb, int save_l,
+                            int bk)
+{
+    (void)self;
+    if (g_sb.nblk < 256) {
+        g_sb.blk[g_sb.nblk] = save_sb;
+        g_sb.lblk[g_sb.nblk] = save_l;
+        g_sb.bkind[g_sb.nblk] = bk;
+        g_sb.nblk++;
+    }
+}
+pub void sb_block_push_pending(struct Emitter *self, int save_sb, int save_l)
+{
+    int bk = 0;
+    if (g_sb.loop_pending) { bk = 1; g_sb.loop_pending = 0; }
+    else if (g_sb.switch_pending) { bk = 2; g_sb.switch_pending = 0; }
+    sb_block_push_kind(self, save_sb, save_l, bk);
+}
+pub void sb_block_leave(struct Emitter *self, int save_sb, int save_l,
+                        int holdblk)
+{
+    if (g_sb.nblk > 0) g_sb.nblk--;
+    g_sb.n = save_sb;
+    g_sb.ln = save_l;
+    if (holdblk) {
+        /* the if-arm keeps its marks (their depth stays inside the arm) for
+           `sb_field_if_merge`; only dead locals are dropped */
+        int i2, j2 = 0;
+        for (i2 = 0; i2 < g_sb.nfield; i2++) {
+            if (g_sb.fowner[i2] >= save_l && g_sb.fowner[i2] >= 0) continue;
+            g_sb.fpath[j2] = g_sb.fpath[i2];
+            g_sb.fowner[j2] = g_sb.fowner[i2];
+            g_sb.fdepth[j2] = g_sb.fdepth[i2];
+            g_sb.fmaybe[j2] = g_sb.fmaybe[i2];
+            j2++;
+        }
+        g_sb.nfield = j2;
+    } else {
+        sb_field_merge(self, g_sb.nblk, save_l);
+    }
+}
+pub void sb_block_leave_plain(struct Emitter *self, int save_sb, int save_l)
+{
+    g_sb.n = save_sb;
+    g_sb.ln = save_l;
+    if (g_sb.nblk > 0) g_sb.nblk--;
+    sb_field_merge(self, g_sb.nblk, save_l);
+}
+pub void sb_loop_pending(struct Emitter *self, int v)
+{
+    (void)self;
+    g_sb.loop_pending = v;
+}
+pub void sb_switch_pending(struct Emitter *self, int v)
+{
+    (void)self;
+    g_sb.switch_pending = v;
+}
+pub int sb_branch_hold_next(struct Emitter *self)
+{
+    (void)self;
+    g_sb.branch_hold = g_sb.nblk + 1;
+    return g_sb.branch_hold;
+}
+pub void sb_branch_hold(struct Emitter *self, int v)
+{
+    (void)self;
+    g_sb.branch_hold = v;
+}
+pub int sb_method_begin(struct Emitter *self, const char *text)
+{
+    const char *m;
+    (void)self;
+    m = runtime::text::ct_intern(text ? text : "");
+    if (!m) return 0;
+    g_sb.method = m;
+    g_sb.recv = "";
+    g_sb.pending = 1;
+    return 1;
+}
+pub int sb_live_count(struct Emitter *self)
+{
+    (void)self;
+    return g_sb.n;
+}
+pub int sb_own_row(struct Emitter *self, int i)
+{
+    (void)self;
+    return g_sb.own[i];
+}
+pub void sb_own_row_set(struct Emitter *self, int i, int v)
+{
+    (void)self;
+    g_sb.own[i] = v;
+}
+pub int sb_adrop_row(struct Emitter *self, int i)
+{
+    (void)self;
+    return g_sb.adrop[i];
+}
+pub const char *sb_ltype_row(struct Emitter *self, int i)
+{
+    (void)self;
+    return g_sb.ltype[i];
 }
 pub const char *adt_base_type_text(struct Emitter *self, const char *type)
 {

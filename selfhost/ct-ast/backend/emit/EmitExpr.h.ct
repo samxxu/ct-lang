@@ -5,7 +5,7 @@
  * `emit_expr` / `emit_node` / `emit_field` / `emit_inline` / `emit_outconv`
  * and the `em_expr_*` / `em_node_*` / `em_inline_*` / `em_field_*` slices
  * moved here, together with the owning-handle bookkeeping (`StrRetain` /
- * `g_sb`), the match-arm / `EmitBuf` helpers and the type-substitution /
+ * ownership state), the match-arm / `EmitBuf` helpers and the type-substitution /
  * overload-suffix helpers. Every body is byte-identical to the one
  * Emitter.h.ct held; the `Emitter` type and the `EmitExpr` declarations live
  * in EmitterCore.h.ct, so this unit imports Core and the sibling emit units,
@@ -3210,27 +3210,15 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
 
     int save_nclvar, save_sb, save_l, funcbody, holdblk;
     save_nclvar = self->nclvar;   /* a closure bound here dies with the block */
-    funcbody = g_sb.pending;
-    g_sb.pending = 0;
+    funcbody = sb_funcbody_take(self);
     /* the arm block of an `if` keeps its marks for `sb_field_if_merge`;
        the depth match keeps a nested `if` from consuming an outer
        arm's marker */
-    holdblk = (g_sb.branch_hold == g_sb.nblk + 1);
-    if (holdblk) g_sb.branch_hold = 0;
+    holdblk = sb_branch_hold_take(self);
     /* a function body's closing brace ends the parameters' lives too */
-    save_sb = funcbody ? 0 : g_sb.n;
-    save_l = g_sb.ln;
-    {
-        int bk = 0;
-        if (g_sb.loop_pending) { bk = 1; g_sb.loop_pending = 0; }
-        else if (g_sb.switch_pending) { bk = 2; g_sb.switch_pending = 0; }
-        if (g_sb.nblk < 256) {
-            g_sb.blk[g_sb.nblk] = save_sb;
-            g_sb.lblk[g_sb.nblk] = save_l;
-            g_sb.bkind[g_sb.nblk] = bk;
-            g_sb.nblk++;
-        }
-    }
+    save_sb = funcbody ? 0 : sb_mark_n(self);
+    save_l = sb_mark_ln(self);
+    sb_block_push_pending(self, save_sb, save_l);
     fputs("{\n", self->out);
     if (funcbody) sb_retain_params(self, ind + 1);
     {
@@ -3247,26 +3235,7 @@ pub int em_node_block(struct Emitter *self, int n, int ind, int nk)
         if (!(last > 0 && self->arena->nodes[last].kind == N_RET))
             sb_release_from(self, save_sb, -1, ind + 1);
     }
-    if (g_sb.nblk > 0) g_sb.nblk--;
-    g_sb.n = save_sb;
-    g_sb.ln = save_l;
-    if (holdblk) {
-        /* the if-arm keeps its marks (their depth stays inside the
-           arm) for `sb_field_if_merge`; only dead locals are dropped */
-        int i2, j2 = 0;
-        for (i2 = 0; i2 < g_sb.nfield; i2++) {
-            if (g_sb.fowner[i2] >= save_l && g_sb.fowner[i2] >= 0) continue;
-            /* the pool owns the path; compacting moves the pointer */
-            g_sb.fpath[j2] = g_sb.fpath[i2];
-            g_sb.fowner[j2] = g_sb.fowner[i2];
-            g_sb.fdepth[j2] = g_sb.fdepth[i2];
-            g_sb.fmaybe[j2] = g_sb.fmaybe[i2];
-            j2++;
-        }
-        g_sb.nfield = j2;
-    } else {
-        sb_field_merge(self, g_sb.nblk, save_l);
-    }
+    sb_block_leave(self, save_sb, save_l, holdblk);
     self->nclvar = save_nclvar;
     self->emit_indent(ind);
     fputs("}\n", self->out);
@@ -3318,20 +3287,12 @@ pub int em_node_case(struct Emitter *self, int n, int ind, int nk)
     /* SH-102: a case body has no N_BLOCK of its own; a `break` here must
        not release the enclosing scope's handles. */
     {
-        int sbase = g_sb.n, lbase = g_sb.ln;
-        if (g_sb.nblk < 256) {
-            g_sb.blk[g_sb.nblk] = sbase;
-            g_sb.lblk[g_sb.nblk] = lbase;
-            g_sb.bkind[g_sb.nblk] = 0;
-            g_sb.nblk++;
-        }
+        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
+        sb_block_push_kind(self, sbase, lbase, 0);
         for (c = self->arena->nodes[n].a; c >= 0; c = self->arena->nodes[c].next)
             if (self->emit_node(c, ind + 1) != 0) return -1;
         sb_release_from(self, sbase, -1, ind + 1);
-        g_sb.n = sbase;
-        g_sb.ln = lbase;
-        if (g_sb.nblk > 0) g_sb.nblk--;
-        sb_field_merge(self, g_sb.nblk, lbase);
+        sb_block_leave_plain(self, sbase, lbase);
     }
     return 0;
 }
@@ -3591,20 +3552,12 @@ pub int em_node_dowhile(struct Emitter *self, int n, int ind, int nk)
        `emit_node`, which would put the closing brace on its own line */
     b = self->arena->nodes[n].b;
     {
-        int sbase = g_sb.n, lbase = g_sb.ln;
-        if (g_sb.nblk < 256) {
-            g_sb.blk[g_sb.nblk] = sbase;
-            g_sb.lblk[g_sb.nblk] = lbase;
-            g_sb.bkind[g_sb.nblk] = 1;
-            g_sb.nblk++;
-        }
+        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
+        sb_block_push_kind(self, sbase, lbase, 1);
         for (c = self->arena->nodes[b].a; c >= 0; c = self->arena->nodes[c].next)
             if (self->emit_node(c, ind + 1) != 0) return -1;
         sb_release_from(self, sbase, -1, ind + 1);
-        g_sb.n = sbase;
-        g_sb.ln = lbase;
-        if (g_sb.nblk > 0) g_sb.nblk--;
-        sb_field_merge(self, g_sb.nblk, lbase);
+        sb_block_leave_plain(self, sbase, lbase);
     }
     self->emit_indent(ind);
     fputs("} while (", self->out);
@@ -3695,10 +3648,10 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
         if (self->arena->nodes[n].c >= 0
             && self->emit_inline(self->arena->nodes[n].c) != 0) return -1;
         fputs(") ", self->out);
-        g_sb.loop_pending = 1;
+        sb_loop_pending(self, 1);
         {
             int r = self->emit_node(self->arena->nodes[n].d, ind + 1);
-            g_sb.loop_pending = 0;
+            sb_loop_pending(self, 0);
             if (r != 0) return -1;
         }
         self->emit_indent(ind);
@@ -3713,10 +3666,10 @@ pub int em_node_for(struct Emitter *self, int n, int ind, int nk)
     fputs("; ", self->out);
     if (self->arena->nodes[n].c >= 0 && self->emit_inline(self->arena->nodes[n].c) != 0) return -1;
     fputs(") ", self->out);
-    g_sb.loop_pending = 1;
+    sb_loop_pending(self, 1);
     {
         int r = self->emit_node(self->arena->nodes[n].d, ind);
-        g_sb.loop_pending = 0;
+        sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -3811,21 +3764,13 @@ pub int em_node_foreach(struct Emitter *self, int n, int ind, int nk)
        continue baseline is pushed (and released) here. `item` is not a
        tracked binding: for a `Vec` / `Map` it is a borrowed view. */
     {
-        int sbase = g_sb.n, lbase = g_sb.ln;
-        if (g_sb.nblk < 256) {
-            g_sb.blk[g_sb.nblk] = sbase;
-            g_sb.lblk[g_sb.nblk] = lbase;
-            g_sb.bkind[g_sb.nblk] = 1;
-            g_sb.nblk++;
-        }
+        int sbase = sb_mark_n(self), lbase = sb_mark_ln(self);
+        sb_block_push_kind(self, sbase, lbase, 1);
         for (c = self->arena->nodes[self->arena->nodes[n].d].a; c >= 0;
              c = self->arena->nodes[c].next)
             if (self->emit_node(c, ind + 2) != 0) return -1;
         sb_release_from(self, sbase, -1, ind + 2);
-        g_sb.n = sbase;
-        g_sb.ln = lbase;
-        if (g_sb.nblk > 0) g_sb.nblk--;
-        sb_field_merge(self, g_sb.nblk, lbase);
+        sb_block_leave_plain(self, sbase, lbase);
     }
     self->emit_indent(ind + 1);
     fputs("}\n", self->out);
@@ -3934,11 +3879,10 @@ pub int em_node_func(struct Emitter *self, int n, int ind, int nk)
     if (!self->cur_ret) return self->fail("out of memory");
     /* SH-102: the by-value string parameters own a reference for the
        duration of the body; the opening block writes the retains. */
-    g_sb.method = runtime::text::ct_intern(self->arena->nodes[n].text2);
-    if (!g_sb.method) return self->fail("out of memory");
-    g_sb.recv = "";
+    if (!sb_method_begin(self, self->arena->nodes[n].text2))
+        return self->fail("out of memory");
     sb_push_params(self, self->arena->nodes[n].a, 0);
-    g_sb.pending = 1;
+
     return self->emit_node(self->arena->nodes[n].b, ind);
 }
 
@@ -3968,17 +3912,17 @@ pub int em_node_if(struct Emitter *self, int n, int ind, int nk)
     /* SH-102 R6: merge the two arms' field definitions so a field
        defined before the `if` (or in both arms) stays defined. */
     sb_field_snap(self, &pre);
-    g_sb.branch_hold = g_sb.nblk + 1;
+    sb_branch_hold_next(self);
     if (self->emit_node(self->arena->nodes[n].b, ind) != 0) return -1;
-    g_sb.branch_hold = 0;
+    sb_branch_hold(self, 0);
     sb_field_snap(self, &thn);
     if (self->arena->nodes[n].c >= 0) {
         sb_field_restore(self, &pre);
         self->emit_indent(ind);
         fputs("else ", self->out);
-        g_sb.branch_hold = g_sb.nblk + 1;
+        sb_branch_hold_next(self);
         if (self->emit_node(self->arena->nodes[n].c, ind) != 0) return -1;
-        g_sb.branch_hold = 0;
+        sb_branch_hold(self, 0);
         sb_field_snap(self, &els);
     } else {
         sb_field_restore(self, &pre);
@@ -4031,10 +3975,10 @@ pub int em_node_loop(struct Emitter *self, int n, int ind, int nk)
         if (self->emit_expr(self->arena->nodes[n].b) != 0) return -1;
         fprintf(self->out, ")), __ct_loop_n_%d); i < __ct_loop_hi_%d; i++) ", k, k);
     }
-    g_sb.loop_pending = 1;
+    sb_loop_pending(self, 1);
     {
         int r = self->emit_node(self->arena->nodes[n].d, ind);
-        g_sb.loop_pending = 0;
+        sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -4086,7 +4030,7 @@ pub int em_node_match(struct Emitter *self, int n, int ind, int nk)
     if (ext) {
         self->emit_indent(ind);
         fprintf(self->out, "int __ct_matched%d __attribute__((unused)) = 0;\n", k);
-        g_sb.branch_hold = 0;
+        sb_branch_hold(self, 0);
     }
     for (arm = self->arena->nodes[n].b; arm >= 0;
          arm = self->arena->nodes[arm].next, idx++) {
@@ -4208,7 +4152,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
         int ce = self->arena->nodes[n].a;
         if (self->arena->nodes[ce].kind == N_VAR) {
             int ci = sb_find(self, self->arena->nodes[ce].text2);
-            if (ci >= 0 && g_sb.adrop[ci]) g_sb.own[ci] = 0;
+            if (ci >= 0 && sb_adrop_row(self, ci)) sb_own_row_set(self, ci, 0);
         } else if (sb_container_autodrop_type(self, self->cur_ret)) {
             sb_autodrop_mark_expr(self, ce);
         }
@@ -4226,7 +4170,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
     }
     /* moving a borrowed local out still needs a reference for the
        caller, so it is retained instead of moved */
-    if (smove >= 0 && !g_sb.own[smove]) smove = -1;
+    if (smove >= 0 && !sb_own_row(self, smove)) smove = -1;
     sretain = (srk && self->arena->nodes[n].a >= 0 && smove < 0
                && (((self->arena->nodes[n].sflags & 2) != 0)
                    || !sb_rhs_fresh(self, self->arena->nodes[n].a)));
@@ -4238,7 +4182,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
     /* any value a release could invalidate is materialised first: a
        `String` handle, or a scalar read out of one (`a.len()`). */
     if (self->arena->nodes[n].a >= 0
-        && (sretain || g_sb.n > 0
+        && (sretain || sb_live_count(self) > 0
             || (self->arena->nodes[n].aux != 1
                 && self->arena->nodes[n].text[0])))
         sret = self->ntmp;
@@ -4339,7 +4283,7 @@ pub int em_node_ret(struct Emitter *self, int n, int ind, int nk)
        return releases its owner too -- a local owner's lifetime ends with the
        frame (that escape is exactly what SH-106 lints), and a by-value
        parameter keeps its caller's reference alive, so the view stays valid. */
-    if (g_sb.n > 0)
+    if (sb_live_count(self) > 0)
         sb_ret_release(self, self->arena->nodes[n].a,
                        (!srk && sb_view_ret(self->cur_ret)), smove, ind);
     self->emit_indent(ind);
@@ -4412,10 +4356,10 @@ pub int em_node_switch(struct Emitter *self, int n, int ind, int nk)
     fputs("switch (", self->out);
     if (self->emit_cond(self->arena->nodes[n].a) != 0) return -1;
     fputs(") ", self->out);
-    g_sb.switch_pending = 1;
+    sb_switch_pending(self, 1);
     {
         int r = self->emit_node(self->arena->nodes[n].b, ind);
-        g_sb.switch_pending = 0;
+        sb_switch_pending(self, 0);
         return r;
     }
 }
@@ -4431,10 +4375,10 @@ pub int em_node_while(struct Emitter *self, int n, int ind, int nk)
     fputs("while (", self->out);
     if (self->emit_cond(self->arena->nodes[n].a) != 0) return -1;
     fputs(") ", self->out);
-    g_sb.loop_pending = 1;
+    sb_loop_pending(self, 1);
     {
         int r = self->emit_node(self->arena->nodes[n].b, ind);
-        g_sb.loop_pending = 0;
+        sb_loop_pending(self, 0);
         return r;
     }
 }
@@ -4670,14 +4614,9 @@ pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k,
     b = self->arena->nodes[arm].b;
     if (b < 0) return self->fail_from(arm, "the match arm has no body");
     guard = self->arena->nodes[arm].d;
-    save_sb = g_sb.n;
-    save_l = g_sb.ln;
-    if (g_sb.nblk < 256) {
-        g_sb.blk[g_sb.nblk] = save_sb;
-        g_sb.lblk[g_sb.nblk] = save_l;
-        g_sb.bkind[g_sb.nblk] = 0;
-        g_sb.nblk++;
-    }
+    save_sb = sb_mark_n(self);
+    save_l = sb_mark_ln(self);
+    sb_block_push_kind(self, save_sb, save_l, 0);
     if (match_bind_emit(self, arm, ind, k) != 0) return -1;
     level = ind;
     if (guard >= 0) {
@@ -4698,10 +4637,7 @@ pub int emit_match_arm_ext(struct Emitter *self, int arm, int ind, int k,
         fputs("}\n", self->out);
     }
     sb_release_from(self, save_sb, -1, ind);
-    g_sb.n = save_sb;
-    g_sb.ln = save_l;
-    if (g_sb.nblk > 0) g_sb.nblk--;
-    sb_field_merge(self, g_sb.nblk, save_l);
+    sb_block_leave_plain(self, save_sb, save_l);
     self->emit_indent(ind - 1);
     fputs("}\n", self->out);
     return 0;
