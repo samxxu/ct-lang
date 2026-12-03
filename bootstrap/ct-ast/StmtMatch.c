@@ -446,18 +446,18 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self,
             }
             adt = frontend_sym_ct_adt_from_type(r);
             if (adt < 0) {
-                si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, r);
+                si = frontend_sym_sym_adt_find_struct(_self->sym, r);
             }
         }
     }
     if (((adt < 0) && (si < 0))) {
         if (strncmp(b, "struct ", 7) == 0) {
             const char * base = (b + 7);
-            si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+            si = frontend_sym_sym_adt_find_struct(_self->sym, base);
             if (si < 0) {
                 const char * rr = frontend_sym_sym_type_resolve_text(_self->sym, base);
                 if ((rr && (strncmp(rr, "struct ", 7) == 0))) {
-                    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (rr + 7));
+                    si = frontend_sym_sym_adt_find_struct(_self->sym, (rr + 7));
                 }
             }
             frontend_parse_g_pat.cbase = runtime_text_ct_intern(base);
@@ -467,7 +467,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self,
                 frontend_parse_g_pat.cbase = runtime_text_ct_intern(b);
             }
             else {
-                si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, b);
+                si = frontend_sym_sym_adt_find_struct(_self->sym, b);
                 frontend_parse_g_pat.cbase = runtime_text_ct_intern(b);
             }
         }
@@ -917,7 +917,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *sel
         int * seen;
         if (kind != PAT_K_STRUCT) {
             int other;
-            other = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, bname);
+            other = frontend_sym_sym_adt_find_struct(_self->sym, bname);
             if (other < 0) {
                 snprintf(msgbuf, sizeof(msgbuf), "struct pattern names '%s', which is not a declared struct", bname);
             }
@@ -926,7 +926,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *sel
             }
             return tool_diag_ct_sem_error(line, col, msgbuf, _self->mem->path);
         }
-        sd = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si);
+        sd = frontend_sym_sym_adt_struct_at(_self->sym, si);
         if (((strcmp(bname, sd->name) != 0) && (strcmp(bname, frontend_parse_g_pat.cbase) != 0))) {
             const char * rr;
             rr = frontend_sym_sym_type_resolve_text(_self->sym, bname);

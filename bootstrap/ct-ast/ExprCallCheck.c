@@ -293,7 +293,7 @@ static int frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self
     int ti;
     int mi;
     int want;
-    ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, trait);
+    ti = frontend_sym_sym_adt_find_trait(_self->sym, trait);
     if (ti < 0) {
         return 0;
     }
@@ -479,8 +479,8 @@ int frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr * self, int 
             }
             r = frontend_parse_arg_class_text(ft, at, (&fb), (&ab));
             if (r == 2) {
-                int fs = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, (fb + 6));
-                int as = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, (ab + 6));
+                int fs = frontend_sym_sym_adt_find_struct(self->sym, (fb + 6));
+                int as = frontend_sym_sym_adt_find_struct(self->sym, (ab + 6));
                 r = (((fs < 0) || (as < 0)) ? (-1) : ((fs != as) ? 2 : 0));
             }
             if (r == 2) {

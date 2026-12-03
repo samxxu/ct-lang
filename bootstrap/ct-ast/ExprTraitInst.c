@@ -297,7 +297,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_typ
     if ((!tname)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    sti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tname);
+    sti = frontend_sym_sym_adt_find_trait(_self->sym, tname);
     if (((sti < 0) || (_self->sym->traits[sti].ntparams == 0))) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "internal: generic trait row vanished");
     }
@@ -397,7 +397,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_typ
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "expected '>' after the type arguments");
     }
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-    ni = _self->sym->__frontend_sym_symbolops_vptr->trait_inst(_self->sym, tname, nargs, carg, ctype, _self->cur_unit);
+    ni = frontend_sym_sym_adt_trait_inst(_self->sym, tname, nargs, carg, ctype, _self->cur_unit);
     if (ni < 0) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, frontend_sym_sym_scope_last_error(_self->sym));
     }

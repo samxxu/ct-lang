@@ -402,13 +402,13 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self,
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the '?.' receiver is not a struct pointer");
     }
     fi = (-1);
-    for (i = 0; i < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields; i++) {
-        if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, i)->name, fname) == 0) {
+    for (i = 0; i < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; i++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, si, i)->name, fname) == 0) {
             fi = i;
             break;
         }
@@ -416,7 +416,7 @@ static int frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self,
     if (fi < 0) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, tool_sh_ct_scratch_fmt("type '%s' has no field '%s'", base, fname));
     }
-    fty = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->type, 0);
+    fty = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, 0);
     if ((!fty)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "cannot resolve the optional field type");
     }

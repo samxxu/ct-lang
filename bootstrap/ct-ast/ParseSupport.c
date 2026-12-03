@@ -1055,7 +1055,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_struct(void
         return _self->__frontend_parse_supportops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
     _self->sym->errmsg = "";
-    i = _self->sym->__frontend_sym_symbolops_vptr->add_struct(_self->sym, name);
+    i = frontend_sym_sym_adt_add_struct(_self->sym, name);
     if (i < 0) {
         why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
@@ -1072,7 +1072,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_add_trait(void 
     if ((!strncmp(name, "__ct_", 5))) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "identifier '__ct_' is reserved for the compiler");
     }
-    i = _self->sym->__frontend_sym_symbolops_vptr->add_trait(_self->sym, name);
+    i = frontend_sym_sym_adt_add_trait(_self->sym, name);
     if (i < 0) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, frontend_sym_sym_scope_last_error(_self->sym));
     }
@@ -1083,7 +1083,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait(vo
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * why;
     _self->sym->errmsg = "";
-    if (_self->sym->__frontend_sym_symbolops_vptr->method_trait(_self->sym, stype, method, tout, (int)(tcap)) != 0) {
+    if (frontend_sym_sym_adt_method_trait(_self->sym, stype, method, tout, (int)(tcap)) != 0) {
         why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
@@ -1095,14 +1095,14 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait(vo
 
 static const char * frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->sym->__frontend_sym_symbolops_vptr->method_trait_amb_text(_self->sym, stype, method, first);
+    return frontend_sym_sym_adt_method_trait_amb_text(_self->sym, stype, method, first);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * why;
     _self->sym->errmsg = "";
-    if (_self->sym->__frontend_sym_symbolops_vptr->method_trait_amb(_self->sym, stype, method, first, other, (int)(ocap)) != 0) {
+    if (frontend_sym_sym_adt_method_trait_amb(_self->sym, stype, method, first, other, (int)(ocap)) != 0) {
         why = frontend_sym_sym_scope_last_error(_self->sym);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
@@ -1179,23 +1179,23 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_adopt_use(void 
     if (((!_self->sym) || (!trait[0]))) {
         return 0;
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, name);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, name);
     if (si < 0) {
         return 0;
     }
-    for (k = 0; k < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse; k++) {
-        if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->use[k], trait) == 0) {
+    for (k = 0; k < frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; k++) {
+        if (strcmp(frontend_sym_sym_adt_struct_at(_self->sym, si)->use[k], trait) == 0) {
             return 0;
         }
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse >= 64) {
+    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse >= 64) {
         return 0;
     }
-    _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->use[_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse] = runtime_text_ct_intern(trait);
-    if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->use[_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse])) {
+    frontend_sym_sym_adt_struct_at(_self->sym, si)->use[frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse] = runtime_text_ct_intern(trait);
+    if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->use[frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse])) {
         return _self->__frontend_parse_supportops_vptr->fail(_self, "out of memory");
     }
-    _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse++;
+    frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse++;
     return 0;
 }
 

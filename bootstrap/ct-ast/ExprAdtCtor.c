@@ -406,8 +406,8 @@ static int frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *self)
         if (rc == 2) {
             int fs;
             int as;
-            fs = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (fb + 6));
-            as = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (ab + 6));
+            fs = frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
+            as = frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
             if ((((fs < 0) || (as < 0)) || (fs == as))) {
                 rc = 0;
             }

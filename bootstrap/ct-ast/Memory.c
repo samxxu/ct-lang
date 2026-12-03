@@ -252,7 +252,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n
         if ((!base)) {
             return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
         }
-        si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+        si = frontend_sym_sym_adt_find_struct(_self->sym, base);
         zero = (((_self->arena->nodes[d].a >= 0) && (_self->arena->nodes[_self->arena->nodes[d].a].kind == N_NUM)) && (_self->arena->nodes[_self->arena->nodes[d].a].num == 0));
         if ((((!_self->__backend_mem_memoryops_vptr->expr_alloc(_self, _self->arena->nodes[d].a)) && (!((si >= 0) && _self->__backend_mem_memoryops_vptr->own_factory_ok(_self, _self->arena->nodes[d].a, si)))) && (!zero))) {
             if (si >= 0) {
@@ -266,7 +266,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n
             }
             return tool_diag_ct_sem_error(line, 1, msg, _self->path);
         }
-        if (((si < 0) || (!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop))) {
+        if (((si < 0) || (!frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop))) {
             msg = runtime_text_ct_internf("struct '%s' does not use trait 'Drop'", base);
             if ((!msg)) {
                 return _self->__backend_mem_memoryops_vptr->fail(_self, "out of memory");
@@ -374,7 +374,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self, i
     if (strncmp(rt, "struct ", 7) != 0) {
         return 0;
     }
-    return (strcmp((rt + 7), _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name) == 0);
+    return (strcmp((rt + 7), frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
 static int backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self, int e, const char * name) {
@@ -485,9 +485,9 @@ static int backend_mem_Memory_backend_mem_MemoryOps_ret_same_struct(void *self, 
         return 0;
     }
     if (strncmp(rt, "struct ", 7) == 0) {
-        return (strcmp((rt + 7), _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name) == 0);
+        return (strcmp((rt + 7), frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
     }
-    return (strcmp(rt, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name) == 0);
+    return (strcmp(rt, frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
 static int backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int n) {
@@ -525,7 +525,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int n)
             else {
                 sname = base;
             }
-            si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, sname);
+            si = frontend_sym_sym_adt_find_struct(_self->sym, sname);
             if ((((!heap) && (si >= 0)) && (_self->arena->nodes[e].kind == N_CALL))) {
                 int fi = frontend_sym_sym_fn_find(_self->sym, _self->arena->nodes[e].text2);
                 if (((fi >= 0) && frontend_sym_sym_fn_at(_self->sym, fi)->ret_owned)) {
@@ -688,7 +688,7 @@ static int backend_mem_Memory_backend_mem_MemoryOps_warn_leak(void *self, int vi
     (void)(_self);
     kind = ((path_line > 0) ? 2 : 0);
     if (frontend_sym_sym_scope_var_at(_self->sym, vi)->st >= 0) {
-        tname = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, frontend_sym_sym_scope_var_at(_self->sym, vi)->st)->name;
+        tname = frontend_sym_sym_adt_struct_at(_self->sym, frontend_sym_sym_scope_var_at(_self->sym, vi)->st)->name;
     }
     else {
         tname = "";

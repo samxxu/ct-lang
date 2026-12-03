@@ -420,7 +420,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
     if (((((!base[0]) || strchr(base, '*')) || strchr(base, '[')) || strchr(base, '('))) {
         return 0;
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0) {
         return 0;
     }
@@ -433,7 +433,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
         i++;
     }
     designated = (((i < (n - 1)) && (raw[i] == '.')) ? 1 : 0);
-    if (((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)) || _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl)) {
+    if (((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0)) || frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl)) {
         int only_zero = 1;
         for (k = 1; k < (n - 1); k++) {
             if (((!frontend_parse_bplus_space(raw[k])) && (raw[k] != '0'))) {
@@ -515,12 +515,12 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
             }
             if ((((fn > 0) && (k < e0)) && (raw[k] == '='))) {
                 k++;
-                for (fi = 0; fi < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields; fi++) {
-                    if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name, fname) == 0) {
+                for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
+                    if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name, fname) == 0) {
                         break;
                     }
                 }
-                if (fi >= _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields) {
+                if (fi >= frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields) {
                     fi = (-1);
                 }
                 vstart = k;
@@ -533,10 +533,10 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
             }
         }
         pos++;
-        if (((fi < 0) || (fi >= _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields))) {
+        if (((fi < 0) || (fi >= frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields))) {
             continue;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->dims[0]) {
+        if (frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0]) {
             continue;
         }
         while (((vstart < e0) && frontend_parse_bplus_space(raw[vstart]))) {
@@ -567,7 +567,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
         _self->chk_col = acol;
         _self->chk_arg = 0;
 {
-            const char * fp = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->type;
+            const char * fp = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
             size_t fl;
             if (is_zero) {
                 continue;
@@ -586,7 +586,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *sel
                 continue;
             }
         }
-        if (_self->__frontend_parse_exprtypes_vptr->chk_assignable(_self, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->type, actual, is_zero, 1) != 0) {
+        if (_self->__frontend_parse_exprtypes_vptr->chk_assignable(_self, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type, actual, is_zero, 1) != 0) {
             return (-1);
         }
     }
@@ -1015,8 +1015,8 @@ static int frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable(void *sel
         return 0;
     }
     if (r == 2) {
-        int fs = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (fb + 6));
-        int as = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (ab + 6));
+        int fs = frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
+        int as = frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
         if ((((fs < 0) || (as < 0)) || (fs == as))) {
             return 0;
         }
@@ -1366,8 +1366,8 @@ int frontend_parse_closure_match(struct frontend_parse_Expr * self, int ci, cons
         int as;
         r = frontend_parse_arg_class_text(item, c->ptype[i], (&fb), (&ab));
         if (r == 2) {
-            fs = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, (fb + 6));
-            as = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, (ab + 6));
+            fs = frontend_sym_sym_adt_find_struct(self->sym, (fb + 6));
+            as = frontend_sym_sym_adt_find_struct(self->sym, (ab + 6));
             r = (((fs < 0) || (as < 0)) ? (-1) : (fs != as));
         }
         if (r == 1) {

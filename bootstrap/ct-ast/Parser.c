@@ -694,7 +694,7 @@ static int frontend_parse_Parser_frontend_parse_ParseDeclOps_skip_import(void *s
             rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             goto done;
         }
-        if ((((frontend_sym_sym_type_find(_self->sym, cn) < 0) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, cn) < 0)) && (_self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, cn) < 0))) {
+        if ((((frontend_sym_sym_type_find(_self->sym, cn) < 0) && (frontend_sym_sym_adt_find_trait(_self->sym, cn) < 0)) && (frontend_sym_sym_adt_find_struct(_self->sym, cn) < 0))) {
             if (has_as) {
                 rc = _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "the imported unit does not export that name");
                 goto done;
@@ -1528,7 +1528,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, 
             if ((!bound)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            bi = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, bound);
+            bi = frontend_sym_sym_adt_find_trait(_self->sym, bound);
             if ((((bi < 0) && (strcmp(bound, "Drop") != 0)) && (strcmp(bound, "Handback") != 0))) {
                 return tool_diag_ct_sem_error(bline, bcol, tool_sh_ct_scratch_fmt("unknown trait '%s' in a generic bound", raw), _self->mem->path);
             }
@@ -2435,36 +2435,36 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_register_field(void *se
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "identifier '__ct_' is reserved for the compiler");
     }
     if ((_self->cur_record && _self->cur_record[0])) {
-        si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, _self->cur_record);
+        si = frontend_sym_sym_adt_find_struct(_self->sym, _self->cur_record);
         if (si < 0) {
             return 0;
         }
-        for (i = 0; i < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields; i++) {
-            if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, i)->name, nm) == 0) {
+        for (i = 0; i < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; i++) {
+            if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, si, i)->name, nm) == 0) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail_at(_self->sup, _self->arena->nodes[m].line, tool_sh_ct_scratch_fmt("duplicate member '%s'", nm));
             }
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(_self->sym, si, (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields + 1)) != 0) {
+        if (frontend_sym_sym_adt_ensure_struct_field_capacity(_self->sym, si, (frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields + 1)) != 0) {
             return (-1);
         }
 {
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->name = runtime_text_ct_intern(nm);
-            if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->name)) {
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->name = runtime_text_ct_intern(nm);
+            if ((!frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->name)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->type = runtime_text_ct_intern(_self->arena->nodes[m].text);
-            if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->type)) {
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->type = runtime_text_ct_intern(_self->arena->nodes[m].text);
+            if ((!frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->type)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->dims = runtime_text_ct_intern(_self->arena->nodes[m].text3);
-            if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->dims)) {
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->dims = runtime_text_ct_intern(_self->arena->nodes[m].text3);
+            if ((!frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->dims)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->line = _self->arena->nodes[m].line;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->is_pub = _self->arena->nodes[m].d;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->col = (int)(_self->arena->nodes[m].num);
-            _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields)->is_bitfield = (_self->arena->nodes[m].aux == 1);
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields++;
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->line = _self->arena->nodes[m].line;
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->is_pub = _self->arena->nodes[m].d;
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->col = (int)(_self->arena->nodes[m].num);
+            frontend_sym_sym_adt_struct_field_at(_self->sym, si, frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields)->is_bitfield = (_self->arena->nodes[m].aux == 1);
+            frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields++;
         }
         return 0;
     }
@@ -2857,7 +2857,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                bi = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, raw);
+                bi = frontend_sym_sym_adt_find_trait(_self->sym, raw);
                 if (((((bi >= 0) && _self->sym->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0))) {
                     return tool_diag_ct_sem_error(bline, bcol, tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), _self->mem->path);
                 }
@@ -2886,8 +2886,8 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
         return NO_NODE;
     }
     if (qname[0]) {
-        int ex = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname);
-        if (((ex >= 0) && _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ex)->defined)) {
+        int ex = frontend_sym_sym_adt_find_struct(_self->sym, qname);
+        if (((ex >= 0) && frontend_sym_sym_adt_struct_at(_self->sym, ex)->defined)) {
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), tool_sh_ct_scratch_fmt("duplicate %s '%s'", (is_union ? "union" : "struct"), name), _self->mem->path);
         }
     }
@@ -2919,33 +2919,33 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
     }
     if ((((!is_union) && (_self->lex->tok == T_ID)) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "use"))) {
         _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-        if ((qname[0] && (_self->__frontend_parse_parseops_vptr->parse_use_list(_self, _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname)) != 0))) {
+        if ((qname[0] && (_self->__frontend_parse_parseops_vptr->parse_use_list(_self, frontend_sym_sym_adt_find_struct(_self->sym, qname)) != 0))) {
             return (-1);
         }
         if (qname[0]) {
             int si3;
             int ui3;
-            si3 = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname);
+            si3 = frontend_sym_sym_adt_find_struct(_self->sym, qname);
             if (si3 >= 0) {
-                for (ui3 = 0; ui3 < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si3)->nuse; ui3++) {
-                    if (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si3)->use[ui3]) < 0) {
-                        return tool_diag_ct_sem_error(brace_line, brace_col, tool_sh_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si3)->use[ui3]), _self->mem->path);
+                for (ui3 = 0; ui3 < frontend_sym_sym_adt_struct_at(_self->sym, si3)->nuse; ui3++) {
+                    if (frontend_sym_sym_adt_find_trait(_self->sym, frontend_sym_sym_adt_struct_at(_self->sym, si3)->use[ui3]) < 0) {
+                        return tool_diag_ct_sem_error(brace_line, brace_col, tool_sh_ct_scratch_fmt("struct '%s' uses undefined trait '%s'", name, frontend_sym_sym_adt_struct_at(_self->sym, si3)->use[ui3]), _self->mem->path);
                     }
                 }
             }
         }
     }
     if (qname[0]) {
-        int di = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname);
+        int di = frontend_sym_sym_adt_find_struct(_self->sym, qname);
         if (di >= 0) {
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->defined = 1;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->is_pub = _self->decl_pub;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->line = struct_line;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->col = struct_col;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->allow_cycle = allow_cycle;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->defined = 1;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->is_pub = _self->decl_pub;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->line = struct_line;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->col = struct_col;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->allow_cycle = allow_cycle;
         }
         if (di >= 0) {
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->owner = _self->cur_unit;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->owner = _self->cur_unit;
         }
     }
     if ((templ && qname[0])) {
@@ -2955,39 +2955,39 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *
         int fi4;
         int ui4;
         struct frontend_sym_StructTmpl * tps;
-        di = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname);
+        di = frontend_sym_sym_adt_find_struct(_self->sym, qname);
         ti4 = frontend_sym_ct_tmpl_add(name, qname, nt, tparam, bound, _self->decl_pub, _self->cur_unit, _self->mem->path, struct_line);
         if (ti4 < 0) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
         tps = frontend_sym_ct_tmpls((&tn4));
         if (((di >= 0) && tps)) {
-            if (_self->sym->__frontend_sym_symbolops_vptr->ensure_tmpl_field_capacity(_self->sym, ti4, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->nfields) != 0) {
+            if (frontend_sym_sym_adt_ensure_tmpl_field_capacity(_self->sym, ti4, frontend_sym_sym_adt_struct_at(_self->sym, di)->nfields) != 0) {
                 return (-1);
             }
             tps = frontend_sym_ct_tmpls((&tn4));
-            tps[ti4].nfields = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->nfields;
+            tps[ti4].nfields = frontend_sym_sym_adt_struct_at(_self->sym, di)->nfields;
             for (fi4 = 0; fi4 < tps[ti4].nfields; fi4++) {
-                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->name = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, di, fi4)->name;
-                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->type = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, di, fi4)->type;
-                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->dims = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, di, fi4)->dims;
+                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->name = frontend_sym_sym_adt_struct_field_at(_self->sym, di, fi4)->name;
+                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->type = frontend_sym_sym_adt_struct_field_at(_self->sym, di, fi4)->type;
+                frontend_sym_StructTmpl_field_at(&tps[ti4], fi4)->dims = frontend_sym_sym_adt_struct_field_at(_self->sym, di, fi4)->dims;
             }
-            tps[ti4].nuse = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->nuse;
+            tps[ti4].nuse = frontend_sym_sym_adt_struct_at(_self->sym, di)->nuse;
             for (ui4 = 0; ui4 < tps[ti4].nuse; ui4++) {
-                tps[ti4].use[ui4] = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->use[ui4];
+                tps[ti4].use[ui4] = frontend_sym_sym_adt_struct_at(_self->sym, di)->use[ui4];
             }
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->is_template = 1;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->ntparams = nt;
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tparam = frontend_sym_ct_rows_reserve(_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tparam, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tcap, nt, (&_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tcap));
-            if (((nt > 0) && ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tparam) || (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tcap < nt)))) {
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->is_template = 1;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->ntparams = nt;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->tparam = frontend_sym_ct_rows_reserve(frontend_sym_sym_adt_struct_at(_self->sym, di)->tparam, frontend_sym_sym_adt_struct_at(_self->sym, di)->tcap, nt, (&frontend_sym_sym_adt_struct_at(_self->sym, di)->tcap));
+            if (((nt > 0) && ((!frontend_sym_sym_adt_struct_at(_self->sym, di)->tparam) || (frontend_sym_sym_adt_struct_at(_self->sym, di)->tcap < nt)))) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
             for (fi4 = 0; fi4 < nt; fi4++) {
-                snprintf(_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->tparam[fi4], MAX_TEXT, "%s", tparam[fi4]);
+                snprintf(frontend_sym_sym_adt_struct_at(_self->sym, di)->tparam[fi4], MAX_TEXT, "%s", tparam[fi4]);
             }
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->is_pub = _self->decl_pub;
-            tps[ti4].uses_drop = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->uses_drop;
-            tps[ti4].uses_handback = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, di)->uses_handback;
+            frontend_sym_sym_adt_struct_at(_self->sym, di)->is_pub = _self->decl_pub;
+            tps[ti4].uses_drop = frontend_sym_sym_adt_struct_at(_self->sym, di)->uses_drop;
+            tps[ti4].uses_handback = frontend_sym_sym_adt_struct_at(_self->sym, di)->uses_handback;
         }
     }
     ao = (-1);
@@ -3113,7 +3113,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *se
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
                 _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
-                bi = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, raw);
+                bi = frontend_sym_sym_adt_find_trait(_self->sym, raw);
                 if (((((bi >= 0) && _self->sym->traits[bi].is_static) || (strcmp(raw, "Drop") == 0)) || (strcmp(raw, "Handback") == 0))) {
                     return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), tool_sh_ct_scratch_fmt("trait '%s' cannot bound a type parameter", raw), _self->mem->path);
                 }
@@ -3630,45 +3630,45 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *sel
             int ai;
             int ui;
             if (_self->arena->nodes[t].text[0]) {
-                tagi = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, _self->arena->nodes[t].text);
+                tagi = frontend_sym_sym_adt_find_struct(_self->sym, _self->arena->nodes[t].text);
             }
-            ai = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, qname);
+            ai = frontend_sym_sym_adt_find_struct(_self->sym, qname);
             if ((((tagi >= 0) && (ai >= 0)) && (tagi != ai))) {
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->nuse = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->nuse;
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->uses_drop = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->uses_drop;
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->uses_handback = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->uses_handback;
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->has_handback_impl = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->has_handback_impl;
-                for (ui = 0; ui < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->nuse; ui++) {
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->use[ui] = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->use[ui];
+                frontend_sym_sym_adt_struct_at(_self->sym, ai)->nuse = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->nuse;
+                frontend_sym_sym_adt_struct_at(_self->sym, ai)->uses_drop = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->uses_drop;
+                frontend_sym_sym_adt_struct_at(_self->sym, ai)->uses_handback = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->uses_handback;
+                frontend_sym_sym_adt_struct_at(_self->sym, ai)->has_handback_impl = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->has_handback_impl;
+                for (ui = 0; ui < frontend_sym_sym_adt_struct_at(_self->sym, tagi)->nuse; ui++) {
+                    frontend_sym_sym_adt_struct_at(_self->sym, ai)->use[ui] = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->use[ui];
                 }
-                if (_self->sym->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(_self->sym, ai, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->nfields) != 0) {
+                if (frontend_sym_sym_adt_ensure_struct_field_capacity(_self->sym, ai, frontend_sym_sym_adt_struct_at(_self->sym, tagi)->nfields) != 0) {
                     return (-1);
                 }
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->nfields = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->nfields;
-                for (ui = 0; ui < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tagi)->nfields; ui++) {
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->name = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->name;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->type = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->type;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->dims = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->dims;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->line = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->line;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->col = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->col;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->is_pub = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->is_pub;
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->is_bitfield = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, tagi, ui)->is_bitfield;
+                frontend_sym_sym_adt_struct_at(_self->sym, ai)->nfields = frontend_sym_sym_adt_struct_at(_self->sym, tagi)->nfields;
+                for (ui = 0; ui < frontend_sym_sym_adt_struct_at(_self->sym, tagi)->nfields; ui++) {
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->name = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->name;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->type = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->type;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->dims = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->dims;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->line = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->line;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->col = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->col;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->is_pub = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->is_pub;
+                    frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->is_bitfield = frontend_sym_sym_adt_struct_field_at(_self->sym, tagi, ui)->is_bitfield;
                 }
             }
             else {
                 if (((ai >= 0) && (!_self->arena->nodes[t].text[0]))) {
-                    if (_self->sym->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(_self->sym, ai, _self->npend) != 0) {
+                    if (frontend_sym_sym_adt_ensure_struct_field_capacity(_self->sym, ai, _self->npend) != 0) {
                         return (-1);
                     }
-                    _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ai)->nfields = _self->npend;
+                    frontend_sym_sym_adt_struct_at(_self->sym, ai)->nfields = _self->npend;
                     for (ui = 0; ui < _self->npend; ui++) {
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->name = _self->pend_fields[ui].name;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->type = _self->pend_fields[ui].type;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->dims = _self->pend_fields[ui].dims;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->line = _self->pend_fields[ui].line;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->col = _self->pend_fields[ui].col;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->is_pub = _self->pend_fields[ui].is_pub;
-                        _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, ai, ui)->is_bitfield = _self->pend_fields[ui].is_bitfield;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->name = _self->pend_fields[ui].name;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->type = _self->pend_fields[ui].type;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->dims = _self->pend_fields[ui].dims;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->line = _self->pend_fields[ui].line;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->col = _self->pend_fields[ui].col;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->is_pub = _self->pend_fields[ui].is_pub;
+                        frontend_sym_sym_adt_struct_field_at(_self->sym, ai, ui)->is_bitfield = _self->pend_fields[ui].is_bitfield;
                     }
                 }
             }
@@ -3754,7 +3754,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void *se
         if ((!tname)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
-        uti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tname);
+        uti = frontend_sym_sym_adt_find_trait(_self->sym, tname);
         if (((uti >= 0) && _self->sym->traits[uti].is_static)) {
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "a static trait cannot be adopted", _self->mem->path);
         }
@@ -3774,21 +3774,21 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void *se
             }
         }
         if (strcmp(tname, "Drop") == 0) {
-            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->uses_drop = 1;
+            frontend_sym_sym_adt_struct_at(_self->sym, sindex)->uses_drop = 1;
         }
         else {
             if (strcmp(tname, "Handback") == 0) {
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->uses_handback = 1;
+                frontend_sym_sym_adt_struct_at(_self->sym, sindex)->uses_handback = 1;
             }
             else {
-                if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->nuse >= MAX_TRAITS) {
+                if (frontend_sym_sym_adt_struct_at(_self->sym, sindex)->nuse >= MAX_TRAITS) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "too many used traits");
                 }
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->use[_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->nuse] = runtime_text_ct_intern(tname);
-                if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->use[_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->nuse])) {
+                frontend_sym_sym_adt_struct_at(_self->sym, sindex)->use[frontend_sym_sym_adt_struct_at(_self->sym, sindex)->nuse] = runtime_text_ct_intern(tname);
+                if ((!frontend_sym_sym_adt_struct_at(_self->sym, sindex)->use[frontend_sym_sym_adt_struct_at(_self->sym, sindex)->nuse])) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
-                _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, sindex)->nuse++;
+                frontend_sym_sym_adt_struct_at(_self->sym, sindex)->nuse++;
             }
         }
         if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, ","))) {
@@ -3921,7 +3921,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
             return (-1);
         }
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, qname) >= 0) {
+    if (frontend_sym_sym_adt_find_trait(_self->sym, qname) >= 0) {
         return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), tool_sh_ct_scratch_fmt("duplicate trait '%s'", name), _self->mem->path);
     }
     ti = _self->sup->__frontend_parse_supportops_vptr->add_trait(_self->sup, qname);
@@ -3988,7 +3988,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
         }
         mname_line = _self->lex->tokline;
         mname_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
-        if (_self->sym->__frontend_sym_symbolops_vptr->ensure_trait_capacity(_self->sym, ti, (_self->sym->traits[ti].nm + 1)) != 0) {
+        if (frontend_sym_sym_adt_ensure_trait_capacity(_self->sym, ti, (_self->sym->traits[ti].nm + 1)) != 0) {
             return (-1);
         }
         mi = _self->sym->traits[ti].nm;
@@ -4151,7 +4151,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self,
                     }
                     ptail = sp;
                 }
-                if (_self->sym->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(_self->sym, ti, mi, (np + 1)) != 0) {
+                if (frontend_sym_sym_adt_ensure_meth_param_capacity(_self->sym, ti, mi, (np + 1)) != 0) {
                     return (-1);
                 }
 {
@@ -4297,7 +4297,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         if ((!rtrait)) {
             return (-1);
         }
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, rtrait);
+        ti = frontend_sym_sym_adt_find_trait(_self->sym, rtrait);
         if (((ti < 0) || (_self->sym->traits[ti].ntparams == 0))) {
             return _self->__frontend_parse_parseops_vptr->parse_impl_inst(_self, tname, 0);
         }
@@ -4322,7 +4322,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         if ((!rtrait)) {
             return (-1);
         }
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, rtrait);
+        ti = frontend_sym_sym_adt_find_trait(_self->sym, rtrait);
     }
     if (((_self->lex->tok == T_PUNCT) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "{"))) {
         const char * rinh;
@@ -4331,7 +4331,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         if ((!rinh)) {
             return (-1);
         }
-        si_inh = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, rinh);
+        si_inh = frontend_sym_sym_adt_find_struct(_self->sym, rinh);
         if (si_inh >= 0) {
             return _self->__frontend_parse_parseops_vptr->parse_impl_inherent(_self, rinh, si_inh, impl_line);
         }
@@ -4372,7 +4372,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
     if ((!rstruct)) {
         return (-1);
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, rstruct);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, rstruct);
     _self->sup->__frontend_parse_supportops_vptr->lex_next(_self->sup);
     if (si < 0) {
         const char * msg = runtime_text_ct_internf("impl for undefined struct '%s'", sname);
@@ -4413,10 +4413,10 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
         }
     }
     if (strcmp(rtrait, "Handback") == 0) {
-        _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_handback_impl = 1;
+        frontend_sym_sym_adt_struct_at(_self->sym, si)->has_handback_impl = 1;
     }
     if (strcmp(rtrait, "Drop") == 0) {
-        _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl = 1;
+        frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl = 1;
     }
     brace_line = _self->lex->tokline;
     brace_col = ((_self->lex->tokstart - _self->lex->lstart) + 1);
@@ -4571,7 +4571,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, 
             }
         }
         _self->sym->ret_type = ret;
-        _self->cur_func = runtime_text_ct_internf("%s_%s_%s", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, rtrait, mname);
+        _self->cur_func = runtime_text_ct_internf("%s_%s_%s", frontend_sym_sym_adt_struct_at(_self->sym, si)->name, rtrait, mname);
         if ((!_self->cur_func)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
         }
@@ -4708,7 +4708,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
         else {
             stype = rname;
         }
-        type_is_pub = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_pub;
+        type_is_pub = frontend_sym_sym_adt_struct_at(_self->sym, si)->is_pub;
     }
     if (_self->sup->__frontend_parse_supportops_vptr->expect(_self->sup, "{") != 0) {
         return (-1);
@@ -4801,7 +4801,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(voi
             for (pk3 = params; ((pk3 > 0) && (pn < pnmax)); pk3 = _self->arena->nodes[pk3].next) {
                 pa[pn++] = _self->arena->nodes[pk3].aux;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, rname, mname, pa, pn, meth_variadic) != 0) {
+            if (frontend_sym_sym_adt_add_meth_ann(_self->sym, rname, mname, pa, pn, meth_variadic) != 0) {
                 free(pa);
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -4965,7 +4965,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
                 ti = (-1);
             }
             else {
-                ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tname);
+                ti = frontend_sym_sym_adt_find_trait(_self->sym, tname);
                 if (ti < 0) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "impl of an unknown trait");
                 }
@@ -5051,7 +5051,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             return (-1);
         }
         use = ruse;
-        ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, use);
+        ti = frontend_sym_sym_adt_find_trait(_self->sym, use);
         if ((((ti < 0) && (strcmp(use, "Drop") != 0)) && (strcmp(use, "Handback") != 0))) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "impl of an unknown trait");
         }
@@ -5142,7 +5142,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
     if ((use[0] && (_self->arena->nodes[node].num >= 0))) {
-        int is_builtin = (((strcmp(use, "Drop") == 0) || (strcmp(use, "Handback") == 0)) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, use) < 0));
+        int is_builtin = (((strcmp(use, "Drop") == 0) || (strcmp(use, "Handback") == 0)) && (frontend_sym_sym_adt_find_trait(_self->sym, use) < 0));
         int ii2;
         int nins2;
         struct frontend_sym_StructInst * ins2 = frontend_sym_ct_insts((&nins2));
@@ -5150,9 +5150,9 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             if (frontend_sym_ct_impl_matches(_self->arena->nodes[node].num, ii2)) {
                 if (is_builtin) {
                     if (strcmp(use, "Drop") == 0) {
-                        int si_d = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, ins2[ii2].name);
+                        int si_d = frontend_sym_sym_adt_find_struct(_self->sym, ins2[ii2].name);
                         if (si_d >= 0) {
-                            _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si_d)->has_drop_impl = 1;
+                            frontend_sym_sym_adt_struct_at(_self->sym, si_d)->has_drop_impl = 1;
                         }
                     }
                 }
@@ -5243,11 +5243,11 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             return tool_diag_ct_sem_error(_self->lex->tokline, ((_self->lex->tokstart - _self->lex->lstart) + 1), "the 'index' marker belongs to the trait declaration, not the impl", _self->mem->path);
         }
         if (is_pub) {
-            int tsi = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, tmpl);
+            int tsi = frontend_sym_sym_adt_find_struct(_self->sym, tmpl);
             int tpub = 0;
             int is_adt_t = 0;
             if (tsi >= 0) {
-                tpub = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, tsi)->is_pub;
+                tpub = frontend_sym_sym_adt_struct_at(_self->sym, tsi)->is_pub;
             }
             else {
                 int tbi3 = frontend_sym_ct_tmpl_find(tmpl, _self->cur_unit);
@@ -5316,7 +5316,7 @@ static int frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *s
             for (pk3 = params; ((pk3 > 0) && (pn < pnmax)); pk3 = _self->arena->nodes[pk3].next) {
                 pa[pn++] = _self->arena->nodes[pk3].aux;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->add_meth_ann(_self->sym, tmpl, mname, pa, pn, meth_variadic) != 0) {
+            if (frontend_sym_sym_adt_add_meth_ann(_self->sym, tmpl, mname, pa, pn, meth_variadic) != 0) {
                 free(pa);
                 _self->sup->__frontend_parse_supportops_vptr->pop_scope(_self->sup);
                 return (-1);
@@ -5516,7 +5516,7 @@ static int borrow_struct_of(struct frontend_parse_Parser * self, const char * ty
     if (strncmp(t, "struct ", 7) == 0) {
         t += 7;
     }
-    return self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, t);
+    return frontend_sym_sym_adt_find_struct(self->sym, t);
 }
 static const char * struct_name_text(const char * spell) {
     const char * p = spell;
@@ -5977,20 +5977,20 @@ static int check_generic_bounds(struct frontend_parse_Parser * self) {
                 tbase = targ;
             }
         }
-        si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, tbase);
+        si = frontend_sym_sym_adt_find_struct(self->sym, tbase);
         if (si < 0) {
             snprintf(msg, sizeof(msg), "type argument '%s' cannot satisfy trait '%s' (not a struct)", self->sym->ginsts[i].targ, frontend_sym_sym_fn_at(self->sym, f)->bound);
             tool_diag_ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col, msg, self->mem->path);
             continue;
         }
         ok = impl_declares(self, si, frontend_sym_sym_fn_at(self->sym, f)->bound);
-        for (k = 0; ((!ok) && (k < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse)); k++) {
-            if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[k], frontend_sym_sym_fn_at(self->sym, f)->bound) == 0) {
+        for (k = 0; ((!ok) && (k < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); k++) {
+            if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[k], frontend_sym_sym_fn_at(self->sym, f)->bound) == 0) {
                 ok = 1;
             }
         }
         if ((!ok)) {
-            snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name, frontend_sym_sym_fn_at(self->sym, f)->bound);
+            snprintf(msg, sizeof(msg), "type argument '%s' does not implement trait '%s'", frontend_sym_sym_adt_struct_at(self->sym, si)->name, frontend_sym_sym_fn_at(self->sym, f)->bound);
             tool_diag_ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col, msg, self->mem->path);
         }
     }
@@ -6029,7 +6029,7 @@ static int check_struct_bounds(struct frontend_parse_Parser * self) {
                 continue;
             }
             arg = ins[i].carg[k];
-            if (self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, tp[ti].bound[k]) < 0) {
+            if (frontend_sym_sym_adt_find_trait(self->sym, tp[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", tp[ti].bound[k]);
                 tool_diag_ct_sem_error(ins[i].line, ins[i].col, msg, self->mem->path);
                 continue;
@@ -6038,18 +6038,18 @@ static int check_struct_bounds(struct frontend_parse_Parser * self) {
             if ((!tbase)) {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
             }
-            si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, tbase);
+            si = frontend_sym_sym_adt_find_struct(self->sym, tbase);
             ok = 0;
             if (si >= 0) {
                 ok = impl_declares(self, si, tp[ti].bound[k]);
-                for (k2 = 0; ((!ok) && (k2 < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse)); k2++) {
-                    if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[k2], tp[ti].bound[k]) == 0) {
+                for (k2 = 0; ((!ok) && (k2 < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); k2++) {
+                    if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[k2], tp[ti].bound[k]) == 0) {
                         ok = 1;
                     }
                 }
                 if ((!ok)) {
                     int ii = frontend_sym_ct_inst_find(tbase);
-                    int sj = ((ii >= 0) ? self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ins[ii].tmpl) : (-1));
+                    int sj = ((ii >= 0) ? frontend_sym_sym_adt_find_struct(self->sym, ins[ii].tmpl) : (-1));
                     if (sj >= 0) {
                         ok = impl_declares(self, sj, tp[ti].bound[k]);
                     }
@@ -6088,7 +6088,7 @@ static int check_trait_bounds(struct frontend_parse_Parser * self) {
                 continue;
             }
             arg = self->sym->traits[i].carg[k];
-            if (self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0) {
+            if (frontend_sym_sym_adt_find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof(msg), "unknown trait '%s' in a generic bound", self->sym->traits[ti].bound[k]);
                 tool_diag_ct_sem_error(self->sym->traits[i].line, 1, msg, self->mem->path);
                 continue;
@@ -6097,12 +6097,12 @@ static int check_trait_bounds(struct frontend_parse_Parser * self) {
             if ((!tbase)) {
                 return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
             }
-            si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, tbase);
+            si = frontend_sym_sym_adt_find_struct(self->sym, tbase);
             ok = 0;
             if (si >= 0) {
                 ok = impl_declares(self, si, self->sym->traits[ti].bound[k]);
-                for (k2 = 0; ((!ok) && (k2 < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse)); k2++) {
-                    if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[k2], self->sym->traits[ti].bound[k]) == 0) {
+                for (k2 = 0; ((!ok) && (k2 < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); k2++) {
+                    if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[k2], self->sym->traits[ti].bound[k]) == 0) {
                         ok = 1;
                     }
                 }
@@ -6434,7 +6434,7 @@ static int parse_trait_inst_args(struct frontend_parse_Parser * self, char * tna
     if (self->sup->__frontend_parse_supportops_vptr->expect(self->sup, ">") != 0) {
         return (-1);
     }
-    ti = self->sym->__frontend_sym_symbolops_vptr->trait_inst(self->sym, tname, nargs, arg, ctype, self->cur_unit);
+    ti = frontend_sym_sym_adt_trait_inst(self->sym, tname, nargs, arg, ctype, self->cur_unit);
     if (ti < 0) {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, frontend_sym_sym_scope_last_error(self->sym));
     }

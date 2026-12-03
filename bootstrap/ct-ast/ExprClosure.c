@@ -486,8 +486,8 @@ static int frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(void 
     const char * ab;
     int r = frontend_parse_arg_class_text(formal, actual, (&fb), (&ab));
     if (r == 2) {
-        int fs = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (fb + 6));
-        int as = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (ab + 6));
+        int fs = frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
+        int as = frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
         r = (((fs < 0) || (as < 0)) ? (-1) : (fs != as));
     }
     return r;

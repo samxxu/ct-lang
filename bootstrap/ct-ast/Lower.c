@@ -1086,7 +1086,7 @@ static int lw_method_param_ref(struct backend_lir_Lower * w, struct backend_tir_
             tl++;
         }
         tn[((tl < (int)(sizeof(tn))) ? tl : ((int)(sizeof(tn)) - 1))] = 0;
-        ti = sym->__frontend_sym_symbolops_vptr->find_trait(sym, tn);
+        ti = frontend_sym_sym_adt_find_trait(sym, tn);
         if (ti >= 0) {
             for (mi = 0; mi < sym->traits[ti].nm; mi++) {
                 struct frontend_sym_MethodSig * ms = (&sym->traits[ti].m[mi]);
@@ -1123,7 +1123,7 @@ static int lw_method_param_ref(struct backend_lir_Lower * w, struct backend_tir_
         }
         memcpy(host, t->target_key, (size_t)(hl));
         host[hl] = 0;
-        if (((sym->__frontend_sym_symbolops_vptr->find_meth_ann(sym, host, (dot + 1), pann, 16) == 0) && (idx < 16))) {
+        if (((frontend_sym_sym_adt_find_meth_ann(sym, host, (dot + 1), pann, 16) == 0) && (idx < 16))) {
             return ((pann[idx] == 2) || (pann[idx] == 3));
         }
     }

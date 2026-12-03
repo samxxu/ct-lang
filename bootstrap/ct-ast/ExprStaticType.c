@@ -726,18 +726,18 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field(void *s
     if ((!base)) {
         return 0;
     }
-    s = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    s = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (s < 0) {
         return 0;
     }
-    for (fi = 0; fi < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, s)->nfields; fi++) {
-        if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->name, field) != 0) {
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, s)->nfields; fi++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, s, fi)->name, field) != 0) {
             continue;
         }
-        if (strstr(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->type, "(*")) {
+        if (strstr(frontend_sym_sym_adt_struct_field_at(_self->sym, s, fi)->type, "(*")) {
             return 1;
         }
-        ti = frontend_sym_sym_type_find(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, s, fi)->type);
+        ti = frontend_sym_sym_type_find(_self->sym, frontend_sym_sym_adt_struct_field_at(_self->sym, s, fi)->type);
         return ((ti >= 0) && (_self->sym->types[ti].kind == 4));
     }
     return 0;
@@ -1081,8 +1081,8 @@ static int frontend_parse_Expr_frontend_parse_ExprStaticType_brace_arg_ok(void *
     if (((strncmp(fb, "struct", 6) != 0) || (strncmp(ab, "struct", 6) != 0))) {
         return 2;
     }
-    fs = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (fb + 6));
-    as = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, (ab + 6));
+    fs = frontend_sym_sym_adt_find_struct(_self->sym, (fb + 6));
+    as = frontend_sym_sym_adt_find_struct(_self->sym, (ab + 6));
     if (((fs < 0) || (as < 0))) {
         return (-1);
     }
@@ -1384,19 +1384,19 @@ const char * frontend_parse_ctype_member_or_arrow(struct frontend_parse_Expr * s
     if (strncmp(ty, "struct ", 7) == 0) {
         ty += 7;
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ty);
+    si = frontend_sym_sym_adt_find_struct(self->sym, ty);
     if (si < 0) {
         return (const char *)(0);
     }
-    for (i = 0; i < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; i++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->name, self->arena->nodes[n].text2) != 0) {
+    for (i = 0; i < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; i++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->name, self->arena->nodes[n].text2) != 0) {
             continue;
         }
-        f = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->type, 0);
+        f = self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->type, 0);
         if ((!f)) {
             return (const char *)(0);
         }
-        for (ty = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->dims; (*ty); ty++) {
+        for (ty = frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->dims; (*ty); ty++) {
             if ((*ty) == '[') {
                 (*array_depth)++;
             }
@@ -1490,7 +1490,7 @@ const char * frontend_parse_ctype_mcall(struct frontend_parse_Expr * self, int n
         }
         return self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(self, self->arena->nodes[i].text, 0);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, self->arena->nodes[n].text);
+    si = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
     if (si < 0) {
         return (const char *)(0);
     }

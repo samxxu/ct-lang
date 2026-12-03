@@ -1721,6 +1721,33 @@ int frontend_sym_sym_scope_cname_claim(struct frontend_sym_Symbols *, const char
 void frontend_sym_sym_scope_cname_reset(struct frontend_sym_Symbols *);
 int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols *, const char *);
 const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols *);
+int frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, const int *, int, int);
+int frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols *, const char *, const char *, int *, int);
+int frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols *);
+void frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols *, int);
+void frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols *);
+int frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols *, const char *);
+struct frontend_sym_StructDef * frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols *, int);
+struct frontend_sym_Field * frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols *, const char *);
+int frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols *, int, int, int);
+int frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols *, int);
+int frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols *, int, int);
+int frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int);
+int frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols *, const char *, int, char * *, char * *, int, char *, int);
+int frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols *, const char *, const char *, char *, int);
+const char * frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols *, const char *, const char *);
+int frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols *, const char *, const char *, const char *, char *, int);
+const char * frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols *, const char *, const char *, const char *);
 static int sym_rows_ensure(void * *, int *, int, int, int);
 static struct frontend_sym_FnParam * sym_fn_param_row(struct frontend_sym_Symbols *, int, int);
 static struct frontend_sym_Var * sym_scope_var_row(struct frontend_sym_Symbols *, const char *);
@@ -5742,4 +5769,85 @@ int frontend_sym_sym_scope_fail(struct frontend_sym_Symbols * self, const char *
 }
 const char * frontend_sym_sym_scope_last_error(struct frontend_sym_Symbols * self) {
     return self->__frontend_sym_symbolops_vptr->last_error(self);
+}
+int frontend_sym_sym_adt_add_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
+    return self->__frontend_sym_symbolops_vptr->add_meth_ann(self, host, name, pann, nparams, variadic);
+}
+int frontend_sym_sym_adt_meth_variadic(struct frontend_sym_Symbols * self, const char * host, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->meth_variadic(self, host, name);
+}
+int frontend_sym_sym_adt_find_meth_ann(struct frontend_sym_Symbols * self, const char * host, const char * name, int * pann, int cap) {
+    return self->__frontend_sym_symbolops_vptr->find_meth_ann(self, host, name, pann, cap);
+}
+int frontend_sym_sym_adt_find_struct(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->find_struct(self, name);
+}
+int frontend_sym_sym_adt_index_build(struct frontend_sym_Symbols * self) {
+    return self->__frontend_sym_symbolops_vptr->sindex_build(self);
+}
+void frontend_sym_sym_adt_index_put(struct frontend_sym_Symbols * self, int si) {
+    self->__frontend_sym_symbolops_vptr->sindex_put(self, si);
+}
+void frontend_sym_sym_adt_index_drop(struct frontend_sym_Symbols * self) {
+    self->__frontend_sym_symbolops_vptr->sindex_drop(self);
+}
+int frontend_sym_sym_adt_add_struct(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->add_struct(self, name);
+}
+struct frontend_sym_StructDef * frontend_sym_sym_adt_struct_at(struct frontend_sym_Symbols * self, int i) {
+    return self->__frontend_sym_symbolops_vptr->struct_at(self, i);
+}
+struct frontend_sym_Field * frontend_sym_sym_adt_struct_field_at(struct frontend_sym_Symbols * self, int si, int fi) {
+    return self->__frontend_sym_symbolops_vptr->struct_field_at(self, si, fi);
+}
+int frontend_sym_sym_adt_ensure_struct_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_struct_capacity(self, need);
+}
+int frontend_sym_sym_adt_ensure_struct_field_capacity(struct frontend_sym_Symbols * self, int si, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_struct_field_capacity(self, si, need);
+}
+int frontend_sym_sym_adt_ensure_tmpl_field_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_tmpl_field_capacity(self, ti, need);
+}
+int frontend_sym_sym_adt_add_struct_inst(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->add_struct_inst(self, name);
+}
+int frontend_sym_sym_adt_find_trait(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->find_trait(self, name);
+}
+int frontend_sym_sym_adt_add_trait(struct frontend_sym_Symbols * self, const char * name) {
+    return self->__frontend_sym_symbolops_vptr->add_trait(self, name);
+}
+int frontend_sym_sym_adt_ensure_trait_table_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_trait_table_capacity(self, need);
+}
+int frontend_sym_sym_adt_ensure_trait_capacity(struct frontend_sym_Symbols * self, int ti, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_trait_capacity(self, ti, need);
+}
+int frontend_sym_sym_adt_ensure_meth_param_capacity(struct frontend_sym_Symbols * self, int ti, int mi, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_meth_param_capacity(self, ti, mi, need);
+}
+int frontend_sym_sym_adt_ensure_meth_ann_capacity(struct frontend_sym_Symbols * self, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_meth_ann_capacity(self, need);
+}
+int frontend_sym_sym_adt_ensure_meth_ann_param_capacity(struct frontend_sym_Symbols * self, int mi, int need) {
+    return self->__frontend_sym_symbolops_vptr->ensure_meth_ann_param_capacity(self, mi, need);
+}
+int frontend_sym_sym_adt_trait_inst(struct frontend_sym_Symbols * self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
+    return self->__frontend_sym_symbolops_vptr->trait_inst(self, tname, nargs, args, cargs, owner);
+}
+int frontend_sym_sym_adt_impl_use_concrete(struct frontend_sym_Symbols * self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
+    return self->__frontend_sym_symbolops_vptr->impl_use_concrete(self, use, nargs, args, cargs, owner, out, cap);
+}
+int frontend_sym_sym_adt_method_trait(struct frontend_sym_Symbols * self, const char * stype, const char * method, char * tout, int tcap) {
+    return self->__frontend_sym_symbolops_vptr->method_trait(self, stype, method, tout, tcap);
+}
+const char * frontend_sym_sym_adt_method_trait_text(struct frontend_sym_Symbols * self, const char * stype, const char * method) {
+    return self->__frontend_sym_symbolops_vptr->method_trait_text(self, stype, method);
+}
+int frontend_sym_sym_adt_method_trait_amb(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first, char * other, int ocap) {
+    return self->__frontend_sym_symbolops_vptr->method_trait_amb(self, stype, method, first, other, ocap);
+}
+const char * frontend_sym_sym_adt_method_trait_amb_text(struct frontend_sym_Symbols * self, const char * stype, const char * method, const char * first) {
+    return self->__frontend_sym_symbolops_vptr->method_trait_amb_text(self, stype, method, first);
 }

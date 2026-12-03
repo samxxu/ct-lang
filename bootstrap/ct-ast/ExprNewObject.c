@@ -386,11 +386,11 @@ static int frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self)
     if (((strchr(base, '*') || strchr(base, '[')) || strchr(base, '<'))) {
         return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed", _self->sup->mem->path);
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0) {
         return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named struct type declared in this program", _self->sup->mem->path);
     }
-    if ((_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_template || _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_inst)) {
+    if ((frontend_sym_sym_adt_struct_at(_self->sym, si)->is_template || frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst)) {
         return tool_diag_ct_sem_error(nline, ncol, "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value", _self->sup->mem->path);
     }
     if ((((((((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)) || (strncmp(base, "MapEntry_", 9) == 0)) || (strncmp(base, "Option_", 7) == 0)) || (strncmp(base, "Result_", 7) == 0)) || (strncmp(base, "U16String", 9) == 0)) || (strncmp(base, "U16Str", 6) == 0))) {

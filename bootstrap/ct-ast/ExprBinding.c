@@ -315,7 +315,7 @@ int frontend_parse_bind_conv_struct_like(struct frontend_parse_Expr * self, cons
     if (strstr(t, "_iface") != 0) {
         return 1;
     }
-    return (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, t) >= 0);
+    return (frontend_sym_sym_adt_find_struct(self->sym, t) >= 0);
 }
 const char * frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr * self, const char * stype, int * is_ptr) {
     const char * b = (stype ? stype : "");
@@ -337,7 +337,7 @@ const char * frontend_parse_bind_conv_ibase_text(struct frontend_parse_Expr * se
         return (const char *)(0);
     }
     if (((strncmp(base, "struct ", 7) != 0) && (strncmp(base, "union ", 6) != 0))) {
-        if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base) < 0) {
+        if (frontend_sym_sym_adt_find_struct(self->sym, base) < 0) {
             return (const char *)(0);
         }
         base = runtime_text_ct_internf("struct %s", base);
@@ -643,7 +643,7 @@ int frontend_parse_bind_conv_site(struct frontend_parse_Expr * self, int expr, c
     if (strcmp(sk, tk) == 0) {
         return expr;
     }
-    if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, target, (&tr), (&ip)) && (self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, tr) >= 0))) {
+    if ((self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(self->sup, target, (&tr), (&ip)) && (frontend_sym_sym_adt_find_trait(self->sym, tr) >= 0))) {
         return expr;
     }
     mm = frontend_parse_bind_conv_inherent_text(self, st, "as", (&ret), (&ptr));

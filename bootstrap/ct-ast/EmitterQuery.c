@@ -237,8 +237,8 @@ const char * backend_emit_default_missing_field_text(struct runtime_arena_Arena 
             if (((arena->nodes[r].kind == N_VAR) && (strcmp(arena->nodes[r].text2, "self") == 0))) {
                 int fi;
                 int found = 0;
-                for (fi = 0; fi < sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->nfields; fi++) {
-                    if (strcmp(sym->__frontend_sym_symbolops_vptr->struct_field_at(sym, si, fi)->name, arena->nodes[n].text2) == 0) {
+                for (fi = 0; fi < frontend_sym_sym_adt_struct_at(sym, si)->nfields; fi++) {
+                    if (strcmp(frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, arena->nodes[n].text2) == 0) {
                         found = 1;
                     }
                 }

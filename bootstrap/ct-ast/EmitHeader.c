@@ -292,10 +292,10 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *se
             }
             tname = backend_lir_lmod_plan_row_text(r);
             if (backend_lir_lmod_plan_row_aux(r)) {
-                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable;\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable;\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
             else {
-                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused));\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused));\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
         }
         else {
@@ -304,14 +304,14 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *se
                     continue;
                 }
                 if (backend_lir_lmod_plan_row_aux(r) == 2) {
-                    fprintf(_self->out, "void %s_Drop_drop(void *self);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                    fprintf(_self->out, "void %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 }
                 else {
                     if (backend_lir_lmod_plan_row_aux(r) == 3) {
-                        fprintf(_self->out, "extern void %s_Drop_drop(void *self);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                        fprintf(_self->out, "extern void %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     }
                     else {
-                        fprintf(_self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                        fprintf(_self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     }
                 }
             }
@@ -320,7 +320,7 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *se
                     if (((si < 0) || (si >= _self->sym->nstructs))) {
                         continue;
                     }
-                    fprintf(_self->out, "static void __attribute__((unused)) %s_Handback_handback(void *self);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                    fprintf(_self->out, "static void __attribute__((unused)) %s_Handback_handback(void *self);\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 }
             }
         }
@@ -350,10 +350,10 @@ static int backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void *se
             continue;
         }
         if (backend_lir_lmod_plan_row_aux(r)) {
-            fprintf(_self->out, "union %s;\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+            fprintf(_self->out, "union %s;\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
         }
         else {
-            fprintf(_self->out, "struct %s;\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+            fprintf(_self->out, "struct %s;\n", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
         }
     }
     return 0;
@@ -1071,7 +1071,7 @@ static void __attribute__((unused)) Result_char_p_int_Drop_drop(void *self) {
 int backend_emit_adoption_default_only(struct backend_emit_Emitter * e, int si, const char * tname) {
     int ti;
     int mi;
-    ti = e->sym->__frontend_sym_symbolops_vptr->find_trait(e->sym, tname);
+    ti = frontend_sym_sym_adt_find_trait(e->sym, tname);
     if (ti < 0) {
         return 0;
     }

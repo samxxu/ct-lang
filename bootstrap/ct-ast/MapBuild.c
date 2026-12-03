@@ -755,7 +755,7 @@ static int frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, 
         }
         rtrait = rtrait_t;
     }
-    ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, rtrait);
+    ti = frontend_sym_sym_adt_find_trait(_self->sym, rtrait);
     if (ti < 0) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "map of an unknown trait");
     }

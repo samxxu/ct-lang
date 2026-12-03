@@ -1198,8 +1198,8 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_ps_delete(void *self) {
             if ((!_self->arena->nodes[s].text)) {
                 return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
             }
-            si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, _self->arena->nodes[s].text);
-            if (((si < 0) || (!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop))) {
+            si = frontend_sym_sym_adt_find_struct(_self->sym, _self->arena->nodes[s].text);
+            if (((si < 0) || (!frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop))) {
                 _self->arena->nodes[s].text = runtime_text_ct_intern("");
                 if ((!_self->arena->nodes[s].text)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -2281,7 +2281,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_decl_node(void *self
         if (_self->arena->nodes[n].a >= 0) {
             const char * tr;
             int ip = 0;
-            if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, typebuf, (&tr), (&ip)) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tr) >= 0))) {
+            if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, typebuf, (&tr), (&ip)) && (frontend_sym_sym_adt_find_trait(_self->sym, tr) >= 0))) {
                 if (_self->sup->__frontend_parse_supportops_vptr->expr_is_slice(_self->sup, _self->arena->nodes[n].a)) {
                     return tool_diag_ct_sem_error(iline, icol, tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), _self->mem->path);
                 }
@@ -2681,7 +2681,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                         if (rhs < 0) {
                             return (-1);
                         }
-                        if ((((tt[0] && _self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip))) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tr) >= 0)) && (_self->sup->__frontend_parse_supportops_vptr->iface_escape_warn(_self->sup, e, k, rhs, rline, rcol) != 0))) {
+                        if ((((tt[0] && _self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip))) && (frontend_sym_sym_adt_find_trait(_self->sym, tr) >= 0)) && (_self->sup->__frontend_parse_supportops_vptr->iface_escape_warn(_self->sup, e, k, rhs, rline, rcol) != 0))) {
                             return (-1);
                         }
                         if ((((k == N_VAR) && tt[0]) && (_self->ex->__frontend_parse_exprstatictype_vptr->fnptr_sig_check(_self->ex, tt, rhs, rline, rcol) != 0))) {
@@ -2714,7 +2714,7 @@ static int frontend_parse_Stmt_frontend_parse_StmtOps_parse_expr_stmt_node(void 
                                 }
                             }
                         }
-                        if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip)) && (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tr) >= 0))) {
+                        if ((_self->sup->__frontend_parse_supportops_vptr->iface_ref_type_text(_self->sup, tt, (&tr), (&ip)) && (frontend_sym_sym_adt_find_trait(_self->sym, tr) >= 0))) {
                             if (_self->sup->__frontend_parse_supportops_vptr->expr_is_slice(_self->sup, rhs)) {
                                 return tool_diag_ct_sem_error(rline, rcol, tool_sh_ct_scratch_fmt("a slice 'T[]' cannot be stored in interface '%s'; it is a non-owning view", tr), _self->mem->path);
                             }
@@ -2937,19 +2937,19 @@ static int agg_struct_index(struct frontend_parse_Stmt * self, const char * type
     if ((((strcmp(base, "String") == 0) || (strncmp(base, "Vec_", 4) == 0)) || (strncmp(base, "Map_", 4) == 0))) {
         return (-1);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(self->sym, base);
     if (si < 0) {
         return (-1);
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_drop_impl) {
+    if (frontend_sym_sym_adt_struct_at(self->sym, si)->has_drop_impl) {
         return (-1);
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields <= 0) {
+    if (frontend_sym_sym_adt_struct_at(self->sym, si)->nfields <= 0) {
         return (-1);
     }
-    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
         const char * iface;
-        ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+        ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
         if (((!ft) || (!ft[0]))) {
             return (-1);
         }
@@ -2965,7 +2965,7 @@ static int agg_struct_index(struct frontend_parse_Stmt * self, const char * type
         if (self->sup->__frontend_parse_supportops_vptr->is_iface_type_text(self->sup, ft, (&iface))) {
             return (-1);
         }
-        if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ft) >= 0) {
+        if (frontend_sym_sym_adt_find_struct(self->sym, ft) >= 0) {
             return (-1);
         }
     }
@@ -3004,7 +3004,7 @@ static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int s
         if (((self->lex->tok == T_PUNCT) && ((self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "{") || self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, ".")) || self->lex->__frontend_lex_lexops_vptr->tok_is(self->lex, "[")))) {
             return tool_diag_ct_sem_error(self->lex->tokline, ((self->lex->tokstart - self->lex->lstart) + 1), "aggregate initializer with a method call is not supported yet ""in this form; use a flat positional list on an automatic local, ""or assign each field after `{0}`", self->mem->path);
         }
-        if (count >= self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields) {
+        if (count >= frontend_sym_sym_adt_struct_at(self->sym, si)->nfields) {
             return tool_diag_ct_sem_error(self->lex->tokline, ((self->lex->tokstart - self->lex->lstart) + 1), "too many items in the aggregate initializer", self->mem->path);
         }
         eline = self->lex->tokline;
@@ -3028,7 +3028,7 @@ static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int s
                 return tool_diag_ct_sem_error(eline, ecol, "aggregate initializer with a method call is not supported yet ""when the receiver is itself a call result; bind it first", self->mem->path);
             }
         }
-        ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, count)->type;
+        ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, count)->type;
         if (self->ex->__frontend_parse_exprtypes_vptr->lit_coerce(self->ex, ft, e) != 0) {
             return (-1);
         }
@@ -3059,7 +3059,7 @@ static int parse_struct_agg_init(struct frontend_parse_Stmt * self, int n, int s
             return (-1);
         }
         self->arena->nodes[m].a = v;
-        self->arena->nodes[m].text2 = runtime_text_ct_intern(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, count)->name);
+        self->arena->nodes[m].text2 = runtime_text_ct_intern(frontend_sym_sym_adt_struct_field_at(self->sym, si, count)->name);
         if ((!self->arena->nodes[m].text2)) {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
@@ -3389,7 +3389,7 @@ static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int c
         if ((!base)) {
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
-        si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+        si = frontend_sym_sym_adt_find_struct(self->sym, base);
         if (((si < 0) || (self->arena->nodes[d].a < 0))) {
             return tool_diag_ct_sem_error(line, col, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
         }
@@ -3416,10 +3416,10 @@ static int mark_borrow(struct frontend_parse_Stmt * self, int n, int line, int c
                 return tool_diag_ct_sem_error(line, col, "'borrow' requires an initialiser of struct pointer type", self->mem->path);
             }
         }
-        if ((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->uses_handback)) {
+        if ((!frontend_sym_sym_adt_struct_at(self->sym, si)->uses_handback)) {
             return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("struct '%s' does not use trait 'Handback'", base), self->mem->path);
         }
-        if ((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_handback_impl)) {
+        if ((!frontend_sym_sym_adt_struct_at(self->sym, si)->has_handback_impl)) {
             return tool_diag_ct_sem_error(line, col, tool_sh_ct_scratch_fmt("struct '%s' uses trait 'Handback' but this unit has no impl", base), self->mem->path);
         }
         vi = frontend_sym_sym_scope_find_var(self->sym, self->arena->nodes[d].text2);
@@ -3970,12 +3970,12 @@ static int stmt_owning_struct(struct frontend_parse_Stmt * self, const char * ty
     while ((*b) == ' ') {
         b++;
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, b);
+    si = frontend_sym_sym_adt_find_struct(self->sym, b);
     if (si < 0) {
         return 0;
     }
-    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
-        if (((!self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0]) && frontend_sym_ct_is_string_value_type(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type))) {
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (((!frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) && frontend_sym_ct_is_string_value_type(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type))) {
             return 1;
         }
     }

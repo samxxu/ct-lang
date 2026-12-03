@@ -366,7 +366,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(v
     char * buf = 0;
     int cap = 0;
     int ncand = 0;
-    ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, trname);
+    ti = frontend_sym_sym_adt_find_trait(_self->sym, trname);
     label = (trname ? trname : "");
     if (ti >= 0) {
         for (j = 0; j < _self->sym->traits[ti].nm; j++) {
@@ -626,19 +626,19 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_const_key_fold(void 
     if (ckf_builtin_base(base)) {
         return 0;
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0) {
         return 0;
     }
-    if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->defined)) {
+    if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->defined)) {
         return 0;
     }
     if (ckf_is_adt(_self, base)) {
         return 0;
     }
     fi = (-1);
-    for (i = 0; i < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields; i++) {
-        if (strcmp(_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, i)->name, fname) == 0) {
+    for (i = 0; i < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; i++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(_self->sym, si, i)->name, fname) == 0) {
             fi = i;
             break;
         }
@@ -674,7 +674,7 @@ static int frontend_parse_Expr_frontend_parse_ExprSubscript_const_key_fold(void 
     if ((!label)) {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields > 0) {
+    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields > 0) {
         const char * cands = ckf_candidates_text(_self, si);
         if ((!cands)) {
             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
@@ -1210,12 +1210,12 @@ static const char * ckf_candidates_text(struct frontend_parse_Expr * self, int s
     int i;
     int nf;
     const char * out;
-    nf = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields;
+    nf = frontend_sym_sym_adt_struct_at(self->sym, si)->nfields;
     if (tool_sh_ct_text_init((&buf), (&cap), 64) != 0) {
         return (const char *)(0);
     }
     for (i = 0; i < nf; i++) {
-        const char * nm = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->name;
+        const char * nm = frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->name;
         if (((i > 0) && (tool_sh_ct_text_cat((&buf), (&cap), ", ") != 0))) {
             goto fail;
         }

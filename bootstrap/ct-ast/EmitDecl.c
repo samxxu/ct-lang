@@ -456,7 +456,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_link_externs(void *se
             if (((node < 0) || (node >= _self->sym->nstructs))) {
                 continue;
             }
-            fprintf(_self->out, "extern const struct %s_vtbl %s_%s_vtable;\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, node)->name, tname);
+            fprintf(_self->out, "extern const struct %s_vtbl %s_%s_vtable;\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, node)->name, tname);
         }
         any = 1;
     }
@@ -473,18 +473,18 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_vtable_exported(void *self
     if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0))) {
         return 0;
     }
-    t = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tname);
+    t = frontend_sym_sym_adt_find_trait(_self->sym, tname);
     if (((t < 0) || (!_self->sym->traits[t].is_pub))) {
         return 0;
     }
-    return _self->__backend_emit_emitdecl_vptr->decl_is_pub(_self, N_STRUCT, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+    return _self->__backend_emit_emitdecl_vptr->decl_is_pub(_self, N_STRUCT, frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
 }
 
 static int backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported(void *self, int i) {
     struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
     int t;
     (void)(_self);
-    t = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, (*_self->maps)[i].trait);
+    t = frontend_sym_sym_adt_find_trait(_self->sym, (*_self->maps)[i].trait);
     if (((t < 0) || (!_self->sym->traits[t].is_pub))) {
         return 0;
     }
@@ -517,20 +517,20 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_drop_visible(void *self, i
     if (((si < 0) || (si >= _self->sym->nstructs))) {
         return 1;
     }
-    if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop)) {
+    if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)) {
         return 1;
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_inst) {
+    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst) {
         return 1;
     }
-    owner = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->owner;
+    owner = frontend_sym_sym_adt_struct_at(_self->sym, si)->owner;
     if (owner < 0) {
         return 1;
     }
     if (owner == _self->cur_unit) {
         return 1;
     }
-    if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl)) {
+    if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl)) {
         return 1;
     }
     return _self->__backend_emit_emitdecl_vptr->unit_has_drop_impl(_self, owner, si);
@@ -950,7 +950,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
         for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next) {
             const char * owner;
             mret = (_self->arena->nodes[m].text3[0] ? _self->arena->nodes[m].text3 : _self->arena->nodes[m].text);
-            owner = runtime_text_ct_internf("%s_%s_%s", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, _self->arena->nodes[m].text2);
+            owner = runtime_text_ct_internf("%s_%s_%s", frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, _self->arena->nodes[m].text2);
             if ((!owner)) {
                 return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
             }
@@ -972,7 +972,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     fputs("__attribute__((unused)) ", _self->out);
                 }
             }
-            fprintf(_self->out, "%s_%s_%s(void *self", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, mslot);
+            fprintf(_self->out, "%s_%s_%s(void *self", frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, mslot);
             k = _self->arena->nodes[m].a;
             while (k > 0) {
                 fputs(", ", _self->out);
@@ -1021,7 +1021,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 int printed = 0;
                 int last = 0;
                 if (body_hook) {
-                    const char * key = tool_sh_ct_scratch_fmt("%s_%s%s%s", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, ((tname && tname[0]) ? "_" : ""), mslot);
+                    const char * key = tool_sh_ct_scratch_fmt("%s_%s%s%s", frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, ((tname && tname[0]) ? "_" : ""), mslot);
                     int new_ntmp = _self->ntmp;
                     int hr = (*body_hook)(key, _self->out, 1, _self->ntmp, (&new_ntmp), 1);
                     if (hr < 0) {
@@ -1064,10 +1064,10 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
         }
         if (((strcmp(tname, "Drop") != 0) && (strcmp(tname, "Handback") != 0))) {
             if (_self->__backend_emit_emitdecl_vptr->vtable_exported(_self, si, tname)) {
-                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable = {\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable = {\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
             else {
-                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
             u = 0;
             for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next) {
@@ -1078,7 +1078,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 if (u > 0) {
                     fputs(",\n", _self->out);
                 }
-                fprintf(_self->out, "    .%s = %s_%s_%s", vsl, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, vsl);
+                fprintf(_self->out, "    .%s = %s_%s_%s", vsl, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, vsl);
                 u++;
             }
             if (ti >= 0) {
@@ -1096,7 +1096,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     if (u > 0) {
                         fputs(",\n", _self->out);
                     }
-                    fprintf(_self->out, "    .%s = %s_%s_%s", dsl, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, dsl);
+                    fprintf(_self->out, "    .%s = %s_%s_%s", dsl, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, dsl);
                     u++;
                 }
             }
@@ -1133,7 +1133,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             type_pub = adts[type_adt].is_pub;
         }
         else {
-            tag = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name;
+            tag = frontend_sym_sym_adt_struct_at(_self->sym, si)->name;
             type_pub = _self->__backend_emit_emitdecl_vptr->decl_is_pub(_self, N_STRUCT, tag);
         }
         for (m = _self->arena->nodes[n].a; m >= 0; m = _self->arena->nodes[m].next) {
@@ -1260,13 +1260,13 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             continue;
         }
         n = backend_lir_lmod_plan_row_node(r);
-        si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, _self->arena->nodes[n].text2);
+        si = frontend_sym_sym_adt_find_struct(_self->sym, _self->arena->nodes[n].text2);
         if (si < 0) {
             continue;
         }
-        for (ui = 0; ui < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nuse; ui++) {
-            tname = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->use[ui];
-            ti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, tname);
+        for (ui = 0; ui < frontend_sym_sym_adt_struct_at(_self->sym, si)->nuse; ui++) {
+            tname = frontend_sym_sym_adt_struct_at(_self->sym, si)->use[ui];
+            ti = frontend_sym_sym_adt_find_trait(_self->sym, tname);
             if (ti < 0) {
                 continue;
             }
@@ -1279,16 +1279,16 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             for (dm = 0; dm < _self->sym->traits[ti].nm; dm++) {
                 if (_self->sym->traits[ti].m[dm].body < 0) {
                     const char * emsg;
-                    emsg = tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", _self->sym->traits[ti].m[dm].name, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                    emsg = tool_sh_ct_scratch_fmt("trait method '%s' is not implemented for struct '%s'", _self->sym->traits[ti].m[dm].name, frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                     return _self->__backend_emit_emitops_vptr->fail_from(_self, n, emsg);
                 }
             }
-            type_index = frontend_sym_sym_type_find(_self->sym, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+            type_index = frontend_sym_sym_type_find(_self->sym, frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
             if (((type_index >= 0) && (_self->sym->types[type_index].kind == 1))) {
-                stype = tool_sh_ct_scratch_fmt("struct %s", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                stype = tool_sh_ct_scratch_fmt("struct %s", frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
             }
             else {
-                stype = tool_sh_ct_scratch_dup(_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+                stype = tool_sh_ct_scratch_dup(frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
             }
             for (dm = 0; dm < _self->sym->traits[ti].nm; dm++) {
                 if (backend_emit_emit_default_method(_self, si, stype, ti, dm, n) != 0) {
@@ -1296,10 +1296,10 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 }
             }
             if (_self->__backend_emit_emitdecl_vptr->vtable_exported(_self, si, tname)) {
-                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable = {\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "const struct %s_vtbl %s_%s_vtable = {\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
             else {
-                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n", tname, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname);
+                fprintf(_self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n", tname, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname);
             }
             for (dm = 0; dm < _self->sym->traits[ti].nm; dm++) {
                 const char * asl = frontend_parse_ct_trait_slot_text(ti, dm);
@@ -1309,7 +1309,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 if (dm > 0) {
                     fputs(",\n", _self->out);
                 }
-                fprintf(_self->out, "    .%s = %s_%s_%s", asl, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name, tname, asl);
+                fprintf(_self->out, "    .%s = %s_%s_%s", asl, frontend_sym_sym_adt_struct_at(_self->sym, si)->name, tname, asl);
             }
             fputs("\n};\n\n", _self->out);
         }
@@ -1323,23 +1323,23 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
             int legacy;
             int host_hidden = 0;
             const char * sname;
-            if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop)) {
+            if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)) {
                 continue;
             }
-            if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_template) {
+            if (frontend_sym_sym_adt_struct_at(_self->sym, si)->is_template) {
                 continue;
             }
-            legacy = (((_self->cur_unit < 0) || (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->owner < 0)) || _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_inst);
+            legacy = (((_self->cur_unit < 0) || (frontend_sym_sym_adt_struct_at(_self->sym, si)->owner < 0)) || frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst);
             if ((!legacy)) {
-                if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->owner != _self->cur_unit) {
+                if (frontend_sym_sym_adt_struct_at(_self->sym, si)->owner != _self->cur_unit) {
                     continue;
                 }
-                if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl) {
+                if (frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl) {
                     continue;
                 }
             }
             else {
-                has = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl;
+                has = frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl;
                 if ((!has)) {
                     for (n = _self->arena->nodes[prog].a; n >= 0; n = _self->arena->nodes[n].next) {
                         if ((((_self->arena->nodes[n].kind == N_IMPL) && (_self->arena->nodes[n].aux == si)) && (strcmp(_self->arena->nodes[n].text2, "Drop") == 0))) {
@@ -1351,13 +1351,13 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     continue;
                 }
             }
-            if ((_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_inst && (_self->cur_unit >= 0))) {
-                int hi = frontend_sym_ct_inst_find(_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name);
+            if ((frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst && (_self->cur_unit >= 0))) {
+                int hi = frontend_sym_ct_inst_find(frontend_sym_sym_adt_struct_at(_self->sym, si)->name);
                 if (((hi < 0) || (!backend_emit_inst_visible_in_unit(_self, hi)))) {
                     host_hidden = 1;
                 }
             }
-            sname = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name;
+            sname = frontend_sym_sym_adt_struct_at(_self->sym, si)->name;
             if (legacy) {
                 fprintf(_self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self) {\n", sname);
             }
@@ -1369,9 +1369,9 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 fputs("    (void)_self;\n}\n\n", _self->out);
                 continue;
             }
-            for (fi = 0; fi < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->nfields; fi++) {
+            for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, si)->nfields; fi++) {
                 const char * base;
-                const char * ft = _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->type;
+                const char * ft = frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->type;
                 int stars = 0;
                 const char * q;
                 size_t bl;
@@ -1387,10 +1387,10 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                         stars++;
                     }
                 }
-                if (((stars > 0) && _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->dims[0])) {
+                if (((stars > 0) && frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])) {
                     continue;
                 }
-                if ((((stars == 0) && (!_self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->dims[0])) && frontend_sym_ct_is_container_type(ft))) {
+                if ((((stars == 0) && (!frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->dims[0])) && frontend_sym_ct_is_container_type(ft))) {
                     const char * cn = ((strncmp(ft, "struct ", 7) == 0) ? (ft + 7) : ft);
                     bl = strlen(cn);
                     while (((bl > 0) && ((cn[(bl - 1)] == ' ') || (cn[(bl - 1)] == '\t')))) {
@@ -1404,7 +1404,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                     if (((ci < 0) || (!backend_emit_inst_visible_in_unit(_self, ci)))) {
                         continue;
                     }
-                    fprintf(_self->out, "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name, base, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name);
+                    fprintf(_self->out, "    if (_self->%s.h != 0) (void)%s_release(&_self->%s);\n", frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name, base, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
                     used = 1;
                     continue;
                 }
@@ -1419,17 +1419,17 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int
                 if ((!base)) {
                     return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
                 }
-                ci = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
-                if (((ci < 0) || (!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ci)->uses_drop))) {
+                ci = frontend_sym_sym_adt_find_struct(_self->sym, base);
+                if (((ci < 0) || (!frontend_sym_sym_adt_struct_at(_self->sym, ci)->uses_drop))) {
                     continue;
                 }
                 if (stars == 1) {
-                    fprintf(_self->out, "    if (_self->%s) %s_Drop_drop(_self->%s);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ci)->name, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name);
+                    fprintf(_self->out, "    if (_self->%s) %s_Drop_drop(_self->%s);\n", frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name, frontend_sym_sym_adt_struct_at(_self->sym, ci)->name, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
                     used = 1;
                 }
                 else {
                     if (stars == 0) {
-                        fprintf(_self->out, "    %s_Drop_drop(&_self->%s);\n", _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, ci)->name, _self->sym->__frontend_sym_symbolops_vptr->struct_field_at(_self->sym, si, fi)->name);
+                        fprintf(_self->out, "    %s_Drop_drop(&_self->%s);\n", frontend_sym_sym_adt_struct_at(_self->sym, ci)->name, frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
                         used = 1;
                     }
                 }
@@ -1591,11 +1591,11 @@ int backend_emit_elem_plain_owner(struct backend_emit_Emitter * self, const char
     if (frontend_sym_ct_inst_find(base) >= 0) {
         return (-1);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(self->sym, base);
     if (si < 0) {
         return (-1);
     }
-    return self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->owner;
+    return frontend_sym_sym_adt_struct_at(self->sym, si)->owner;
 }
 int backend_emit_em_decl_enum(struct backend_emit_Emitter * self, int n, int ind, int with_semi, int nk) {
     (void)(with_semi);
@@ -1682,7 +1682,7 @@ int backend_emit_em_decl_global(struct backend_emit_Emitter * self, int n, int i
                     if (self->init->__backend_emit_initops_vptr->emit_vptr_items(self->init, "", self->arena->nodes[n].text) != 0) {
                         return (-1);
                     }
-                    if (self->init->__backend_emit_initops_vptr->emit_field_vptrs(self->init, self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ((strncmp(self->arena->nodes[n].text, "struct ", 7) == 0) ? (self->arena->nodes[n].text + 7) : self->arena->nodes[n].text)), self->init->__backend_emit_initops_vptr->type_has_vptr(self->init, self->arena->nodes[n].text), 0) != 0) {
+                    if (self->init->__backend_emit_initops_vptr->emit_field_vptrs(self->init, frontend_sym_sym_adt_find_struct(self->sym, ((strncmp(self->arena->nodes[n].text, "struct ", 7) == 0) ? (self->arena->nodes[n].text + 7) : self->arena->nodes[n].text)), self->init->__backend_emit_initops_vptr->type_has_vptr(self->init, self->arena->nodes[n].text), 0) != 0) {
                         return (-1);
                     }
                     fputs(" }", self->out);
@@ -1702,8 +1702,8 @@ int backend_emit_em_decl_struct(struct backend_emit_Emitter * self, int n, int i
     (void)(m);
     int si;
     int u;
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
-    if (((si >= 0) && self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_template)) {
+    si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+    if (((si >= 0) && frontend_sym_sym_adt_struct_at(self->sym, si)->is_template)) {
         return 0;
     }
     for (u = self->arena->nodes[n].a; u >= 0; u = self->arena->nodes[u].next) {
@@ -1725,14 +1725,14 @@ int backend_emit_em_decl_struct(struct backend_emit_Emitter * self, int n, int i
         fprintf(self->out, "struct %s {\n", self->arena->nodes[n].text2);
     }
 {
-        int si_p = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+        int si_p = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
         int privp = 0;
         int m2;
-        if (((si_p >= 0) && (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si_p)->nuse == 0))) {
+        if (((si_p >= 0) && (frontend_sym_sym_adt_struct_at(self->sym, si_p)->nuse == 0))) {
             int has_pub = 0;
             int has_priv = 0;
-            for (m2 = 0; m2 < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si_p)->nfields; m2++) {
-                if (self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si_p, m2)->is_pub) {
+            for (m2 = 0; m2 < frontend_sym_sym_adt_struct_at(self->sym, si_p)->nfields; m2++) {
+                if (frontend_sym_sym_adt_struct_field_at(self->sym, si_p, m2)->is_pub) {
                     has_pub = 1;
                 }
                 else {
@@ -1768,10 +1768,10 @@ int backend_emit_em_decl_struct(struct backend_emit_Emitter * self, int n, int i
             fputs("#endif\n", self->out);
         }
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+    si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
     if (si >= 0) {
-        for (u = 0; u < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse; u++) {
-            const char * use = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[u];
+        for (u = 0; u < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; u++) {
+            const char * use = frontend_sym_sym_adt_struct_at(self->sym, si)->use[u];
             size_t ul = strlen(use);
             char * low = tool_sh_ct_scratch_alloc(((int)(ul) + 1));
             int i;
@@ -2059,7 +2059,7 @@ int backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si, co
     sig = (&e->sym->traits[ti].m[mi]);
     fld = backend_emit_default_missing_field_text(e->arena, sig->body, e->sym, si);
     if (fld) {
-        msg = tool_sh_ct_scratch_fmt("trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'", e->sym->traits[ti].name, sig->name, e->sym->traits[ti].path, sig->line, e->sym->__frontend_sym_symbolops_vptr->struct_at(e->sym, si)->name, fld);
+        msg = tool_sh_ct_scratch_fmt("trait %s::%s (declared at %s:%d) cannot be expanded for struct %s: no field '%s'", e->sym->traits[ti].name, sig->name, e->sym->traits[ti].path, sig->line, frontend_sym_sym_adt_struct_at(e->sym, si)->name, fld);
         return e->__backend_emit_emitops_vptr->fail_from(e, at, msg);
     }
 {
@@ -2068,7 +2068,7 @@ int backend_emit_emit_default_method(struct backend_emit_Emitter * e, int si, co
             return e->__backend_emit_emitops_vptr->fail(e, "out of memory");
         }
         fprintf(e->out, "static %s ", sig->ret);
-        fprintf(e->out, "%s_%s_%s(void *self", e->sym->__frontend_sym_symbolops_vptr->struct_at(e->sym, si)->name, e->sym->traits[ti].name, dslot);
+        fprintf(e->out, "%s_%s_%s(void *self", frontend_sym_sym_adt_struct_at(e->sym, si)->name, e->sym->traits[ti].name, dslot);
     }
     ai = 0;
     for (p = sig->pnode; p >= 0; p = e->arena->nodes[p].next) {
@@ -2291,16 +2291,16 @@ int backend_emit_inst_emit_one(struct backend_emit_Emitter * self, int ii) {
             return backend_emit_adt_emit_instance(self, adi);
         }
     }
-    ti = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, insts[ii].name);
+    ti = frontend_sym_sym_adt_find_struct(self->sym, insts[ii].name);
     if (ti < 0) {
         return 0;
     }
     insts[ii].emitted = 1;
-    fprintf(self->out, "struct %s {\n", self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->name);
-    for (j = 0; j < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->nfields; j++) {
+    fprintf(self->out, "struct %s {\n", frontend_sym_sym_adt_struct_at(self->sym, ti)->name);
+    for (j = 0; j < frontend_sym_sym_adt_struct_at(self->sym, ti)->nfields; j++) {
         fputs("    ", self->out);
 {
-            const char * ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, ti, j)->type;
+            const char * ft = frontend_sym_sym_adt_struct_field_at(self->sym, ti, j)->type;
             if (strchr(ft, '<')) {
                 char * res = (char *)(malloc(TEXT_LIMIT));
                 if ((res && (frontend_sym_ct_inst_resolve(ft, res, TEXT_LIMIT) == 0))) {
@@ -2311,11 +2311,11 @@ int backend_emit_inst_emit_one(struct backend_emit_Emitter * self, int ii) {
                 }
                 free(res);
             }
-            fprintf(self->out, "%s %s%s;\n", ft, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, ti, j)->name, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, ti, j)->dims);
+            fprintf(self->out, "%s %s%s;\n", ft, frontend_sym_sym_adt_struct_field_at(self->sym, ti, j)->name, frontend_sym_sym_adt_struct_field_at(self->sym, ti, j)->dims);
         }
     }
-    for (v = 0; v < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->nuse; v++) {
-        const char * use = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->use[v];
+    for (v = 0; v < frontend_sym_sym_adt_struct_at(self->sym, ti)->nuse; v++) {
+        const char * use = frontend_sym_sym_adt_struct_at(self->sym, ti)->use[v];
         size_t ul = strlen(use);
         char * low = tool_sh_ct_scratch_alloc(((int)(ul) + 1));
         int k;
@@ -2351,10 +2351,10 @@ int backend_emit_inst_layout_closure(struct backend_emit_Emitter * self, int ii,
         return self->__backend_emit_emitops_vptr->fail(self, tool_sh_ct_scratch_fmt("generic instance '%s' is recursive by value; store a pointer instead", ins[ii].name));
     }
     backend_emit_g_inst_layout_state[ii] = 1;
-    ti = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ins[ii].name);
+    ti = frontend_sym_sym_adt_find_struct(self->sym, ins[ii].name);
     if (ti >= 0) {
-        for (j = 0; j < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->nfields; j++) {
-            if (backend_emit_type_layout_closure(self, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, ti, j)->type, (depth + 1)) != 0) {
+        for (j = 0; j < frontend_sym_sym_adt_struct_at(self->sym, ti)->nfields; j++) {
+            if (backend_emit_type_layout_closure(self, frontend_sym_sym_adt_struct_field_at(self->sym, ti, j)->type, (depth + 1)) != 0) {
                 return (-1);
             }
         }
@@ -2549,10 +2549,10 @@ int backend_emit_shell_preemit(struct backend_emit_Emitter * self, int ii, int d
         return self->__backend_emit_emitops_vptr->fail(self, tool_sh_ct_scratch_fmt("generic instance '%s' is recursive by value; store a pointer instead", ins[ii].name));
     }
     self->shell_emit_state[ii] = 1;
-    ti = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ins[ii].name);
+    ti = frontend_sym_sym_adt_find_struct(self->sym, ins[ii].name);
     if (ti >= 0) {
-        for (j = 0; j < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, ti)->nfields; j++) {
-            int dep = backend_emit_type_inst_index(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, ti, j)->type);
+        for (j = 0; j < frontend_sym_sym_adt_struct_at(self->sym, ti)->nfields; j++) {
+            int dep = backend_emit_type_inst_index(frontend_sym_sym_adt_struct_field_at(self->sym, ti, j)->type);
             if (((dep >= 0) && (backend_emit_shell_preemit(self, dep, (depth + 1)) != 0))) {
                 return (-1);
             }
@@ -2613,7 +2613,7 @@ static int emit_inherent_proto_one(struct backend_emit_Emitter * self, int n) {
         if (((si < 0) || (si >= self->sym->nstructs))) {
             return 0;
         }
-        tagp = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name;
+        tagp = frontend_sym_sym_adt_struct_at(self->sym, si)->name;
     }
     for (m = self->arena->nodes[n].a; m >= 0; m = self->arena->nodes[m].next) {
         const char * suf;

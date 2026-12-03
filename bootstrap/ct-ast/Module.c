@@ -1460,23 +1460,23 @@ static int frontend_module_Module_frontend_module_ModuleOps_check_drop_visibilit
     int line;
     const char * name;
     for (si = 0; si < _self->sym->nstructs; si++) {
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop)) {
+        if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop)) {
             continue;
         }
-        if ((_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_template || _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_inst)) {
+        if ((frontend_sym_sym_adt_struct_at(_self->sym, si)->is_template || frontend_sym_sym_adt_struct_at(_self->sym, si)->is_inst)) {
             continue;
         }
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->is_pub)) {
+        if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->is_pub)) {
             continue;
         }
-        u = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->owner;
+        u = frontend_sym_sym_adt_struct_at(_self->sym, si)->owner;
         if (((u < 0) || (u >= _self->nunits))) {
             continue;
         }
         if ((!_self->units[u].is_hdr)) {
             continue;
         }
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->has_drop_impl)) {
+        if ((!frontend_sym_sym_adt_struct_at(_self->sym, si)->has_drop_impl)) {
             continue;
         }
         found = 0;
@@ -1489,7 +1489,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_check_drop_visibilit
         if (found) {
             continue;
         }
-        name = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->name;
+        name = frontend_sym_sym_adt_struct_at(_self->sym, si)->name;
         line = 1;
         for (n = _self->arena->nodes[_self->units[u].prog].a; n >= 0; n = _self->arena->nodes[n].next) {
             if (((_self->arena->nodes[n].kind == N_STRUCT) && (strcmp(_self->arena->nodes[n].text2, name) == 0))) {
@@ -1724,7 +1724,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_lib_scan(void *self,
                         bad = 1;
                         break;
                     }
-                    if ((strstr(tp, "_iface") || (_self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, base) >= 0))) {
+                    if ((strstr(tp, "_iface") || (frontend_sym_sym_adt_find_trait(_self->sym, base) >= 0))) {
                         msg = tool_sh_ct_scratch_fmt("%strait value", msg);
                         bad = 1;
                         break;
@@ -2346,7 +2346,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
     _self->mem->ret_owned = 0;
     _self->sym->ntype = 0;
     frontend_sym_sym_type_index_drop(_self->sym);
-    _self->sym->__frontend_sym_symbolops_vptr->sindex_drop(_self->sym);
+    frontend_sym_sym_adt_index_drop(_self->sym);
     _self->sym->ntraits = 0;
     _self->sym->nstructs = 0;
     _self->sym->nstruct_inst = 0;
@@ -3206,8 +3206,8 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
     nrows = _self->sym->nstructs;
     if (nrows > CYCLE_ROWS) {
         int lim = CYCLE_ROWS;
-        int line = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, lim)->line;
-        int col = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, lim)->col;
+        int line = frontend_sym_sym_adt_struct_at(_self->sym, lim)->line;
+        int col = frontend_sym_sym_adt_struct_at(_self->sym, lim)->col;
         const char * msg = tool_sh_ct_scratch_fmt("the direct-cycle analysis covers only the first %d struct rows, but this program declares %d; a cycle in the remaining rows is not reported", CYCLE_ROWS, nrows);
         if (line < 1) {
             line = 1;
@@ -3224,17 +3224,17 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
         frontend_module_g_cycle_nout[i] = 0;
     }
     for (i = 0; i < nrows; i++) {
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->defined)) {
+        if ((!frontend_sym_sym_adt_struct_at(_self->sym, i)->defined)) {
             continue;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->is_template) {
+        if (frontend_sym_sym_adt_struct_at(_self->sym, i)->is_template) {
             continue;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->is_inst) {
+        if (frontend_sym_sym_adt_struct_at(_self->sym, i)->is_inst) {
             continue;
         }
         dropped = 0;
-        for (fi = 0; fi < _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->nfields; fi++) {
+        for (fi = 0; fi < frontend_sym_sym_adt_struct_at(_self->sym, i)->nfields; fi++) {
             k = cycle_Box_target(_self, i, fi);
             if (k < 0) {
                 continue;
@@ -3249,9 +3249,9 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
             }
             if (frontend_module_g_cycle_nout[i] >= CYCLE_DEGREE) {
                 if ((!dropped)) {
-                    const char * dmsg = tool_sh_ct_scratch_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->name);
-                    int dline = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->line;
-                    int dcol = _self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, i)->col;
+                    const char * dmsg = tool_sh_ct_scratch_fmt("the direct-cycle analysis keeps at most %d Box<X> edges per struct; '%s' has more, so a cycle through an excess edge is not reported", CYCLE_DEGREE, frontend_sym_sym_adt_struct_at(_self->sym, i)->name);
+                    int dline = frontend_sym_sym_adt_struct_at(_self->sym, i)->line;
+                    int dcol = frontend_sym_sym_adt_struct_at(_self->sym, i)->col;
                     if (dline < 1) {
                         dline = 1;
                     }
@@ -3269,13 +3269,13 @@ static int frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *se
         }
     }
     for (a = 0; a < nrows; a++) {
-        if ((!_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, a)->defined)) {
+        if ((!frontend_sym_sym_adt_struct_at(_self->sym, a)->defined)) {
             continue;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, a)->is_template) {
+        if (frontend_sym_sym_adt_struct_at(_self->sym, a)->is_template) {
             continue;
         }
-        if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, a)->is_inst) {
+        if (frontend_sym_sym_adt_struct_at(_self->sym, a)->is_inst) {
             continue;
         }
         for (j = 0; j < frontend_module_g_cycle_nout[a]; j++) {
@@ -3635,14 +3635,14 @@ static int ct_unit_mixed_private(struct frontend_module_Module * self, int u) {
     for (si = 0; si < self->sym->nstructs; si++) {
         int hp = 0;
         int hv = 0;
-        if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->owner != u) {
+        if (frontend_sym_sym_adt_struct_at(self->sym, si)->owner != u) {
             continue;
         }
-        if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse > 0) {
+        if (frontend_sym_sym_adt_struct_at(self->sym, si)->nuse > 0) {
             continue;
         }
-        for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
-            if (self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->is_pub) {
+        for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            if (frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->is_pub) {
                 hp = 1;
             }
             else {
@@ -3922,11 +3922,11 @@ static int ct_elem_plain_owner(struct frontend_module_Module * self, const char 
     if (frontend_sym_ct_inst_find(base) >= 0) {
         return (-1);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(self->sym, base);
     if (si < 0) {
         return (-1);
     }
-    return self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->owner;
+    return frontend_sym_sym_adt_struct_at(self->sym, si)->owner;
 }
 static int ct_inst_elem_foreign(struct frontend_module_Module * self, int ii) {
     int n;
@@ -4343,7 +4343,7 @@ static int ct_shell_plan_add_inprots(struct frontend_module_Module * self, int p
             if (((si < 0) || (si >= self->sym->nstructs))) {
                 continue;
             }
-            if ((!ct_decl_is_pub(self, N_STRUCT, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name))) {
+            if ((!ct_decl_is_pub(self, N_STRUCT, frontend_sym_sym_adt_struct_at(self->sym, si)->name))) {
                 continue;
             }
         }
@@ -4382,15 +4382,15 @@ static int ct_vtable_exported(struct frontend_module_Module * self, int si, cons
     if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0))) {
         return 0;
     }
-    t = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, tname);
+    t = frontend_sym_sym_adt_find_trait(self->sym, tname);
     if (((t < 0) || (!self->sym->traits[t].is_pub))) {
         return 0;
     }
-    return ct_decl_is_pub(self, N_STRUCT, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name);
+    return ct_decl_is_pub(self, N_STRUCT, frontend_sym_sym_adt_struct_at(self->sym, si)->name);
 }
 static int ct_map_vtable_exported(struct frontend_module_Module * self, int i) {
     int t;
-    t = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, self->p->maps[i].trait);
+    t = frontend_sym_sym_adt_find_trait(self->sym, self->p->maps[i].trait);
     if (((t < 0) || (!self->sym->traits[t].is_pub))) {
         return 0;
     }
@@ -4402,7 +4402,7 @@ static int ct_map_vtable_exported(struct frontend_module_Module * self, int i) {
 static int ct_adoption_default_only(struct frontend_module_Module * self, int si, const char * tname) {
     int ti;
     int mi;
-    ti = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, tname);
+    ti = frontend_sym_sym_adt_find_trait(self->sym, tname);
     if (ti < 0) {
         return 0;
     }
@@ -4463,10 +4463,10 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
     const char * tname;
     for (i = 0; i < self->sym->nstructs; i++) {
         int ti;
-        if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, i)->is_template) {
+        if (frontend_sym_sym_adt_struct_at(self->sym, i)->is_template) {
             continue;
         }
-        ti = frontend_sym_sym_type_find(self->sym, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, i)->name);
+        ti = frontend_sym_sym_type_find(self->sym, frontend_sym_sym_adt_struct_at(self->sym, i)->name);
         if (ti < 0) {
             continue;
         }
@@ -4529,12 +4529,12 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
         if (((self->arena->nodes[n].kind != N_STRUCT) || (!self->arena->nodes[n].text2[0]))) {
             continue;
         }
-        si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+        si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
         if (si < 0) {
             continue;
         }
-        for (i = 0; i < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse; i++) {
-            tname = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[i];
+        for (i = 0; i < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; i++) {
+            tname = frontend_sym_sym_adt_struct_at(self->sym, si)->use[i];
             if ((!ct_adoption_default_only(self, si, tname))) {
                 continue;
             }
@@ -4547,24 +4547,24 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
         int owner;
         int legacy;
         int kind;
-        if (((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->uses_drop) || self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_template)) {
+        if (((!frontend_sym_sym_adt_struct_at(self->sym, si)->uses_drop) || frontend_sym_sym_adt_struct_at(self->sym, si)->is_template)) {
             continue;
         }
-        owner = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->owner;
+        owner = frontend_sym_sym_adt_struct_at(self->sym, si)->owner;
         legacy = ((unit < 0) || (owner < 0));
         if (unit < 0) {
             kind = 0;
         }
         else {
             if (legacy) {
-                if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_inst) {
+                if (frontend_sym_sym_adt_struct_at(self->sym, si)->is_inst) {
                     continue;
                 }
                 kind = 1;
             }
             else {
                 if (owner == unit) {
-                    if ((self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_drop_impl && (!ct_unit_has_drop_impl(self, unit, si)))) {
+                    if ((frontend_sym_sym_adt_struct_at(self->sym, si)->has_drop_impl && (!ct_unit_has_drop_impl(self, unit, si)))) {
                         continue;
                     }
                     kind = 2;
@@ -4579,7 +4579,7 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
         }
     }
     for (si = 0; si < self->sym->nstructs; si++) {
-        if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_handback_impl) {
+        if (frontend_sym_sym_adt_struct_at(self->sym, si)->has_handback_impl) {
             if (backend_lir_lmod_plan_shell_add_stage(LPS_HANDBAK, unit, si, 0, 0, 0) != 0) {
                 return 1;
             }
@@ -4609,12 +4609,12 @@ static int ct_shell_plan_add_surface(struct frontend_module_Module * self, int p
             if (((self->arena->nodes[n].kind != N_STRUCT) || (!self->arena->nodes[n].text2[0]))) {
                 continue;
             }
-            si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+            si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
             if (si < 0) {
                 continue;
             }
-            for (i = 0; i < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse; i++) {
-                tname = self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[i];
+            for (i = 0; i < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; i++) {
+                tname = frontend_sym_sym_adt_struct_at(self->sym, si)->use[i];
                 if ((!ct_adoption_default_only(self, si, tname))) {
                     continue;
                 }
@@ -4783,13 +4783,13 @@ static int ct_shell_plan_add_program(struct frontend_module_Module * self, int p
         }
     }
     if (unit < 0) {
-        if (((self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, "String") >= 0) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 0, 0, "struct String String_retain(struct String *);\n""void String_release(struct String *);\n") != 0))) {
+        if (((frontend_sym_sym_adt_find_struct(self->sym, "String") >= 0) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 0, 0, "struct String String_retain(struct String *);\n""void String_release(struct String *);\n") != 0))) {
             return 1;
         }
-        if (((self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, "U16String") >= 0) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 0, 0, "struct U16String U16String_retain(struct U16String *);\n""void U16String_release(struct U16String *);\n") != 0))) {
+        if (((frontend_sym_sym_adt_find_struct(self->sym, "U16String") >= 0) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 0, 0, "struct U16String U16String_retain(struct U16String *);\n""void U16String_release(struct U16String *);\n") != 0))) {
             return 1;
         }
-        if ((((self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, "String") >= 0) && (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, "U16String") >= 0)) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 1, 0, "struct String String_retain(struct String *);\n""void String_release(struct String *);\n""struct U16String U16String_retain(struct U16String *);\n""void U16String_release(struct U16String *);\n") != 0))) {
+        if ((((frontend_sym_sym_adt_find_struct(self->sym, "String") >= 0) && (frontend_sym_sym_adt_find_struct(self->sym, "U16String") >= 0)) && (backend_lir_lmod_plan_shell_add_stage(LPS_STRPROTO, (-1), 0, 1, 0, "struct String String_retain(struct String *);\n""void String_release(struct String *);\n""struct U16String U16String_retain(struct U16String *);\n""void U16String_release(struct U16String *);\n") != 0))) {
             return 1;
         }
     }
@@ -4803,22 +4803,22 @@ static int ct_shell_plan_add_program(struct frontend_module_Module * self, int p
         int si;
         for (si = 0; si < self->sym->nstructs; si++) {
             int has_body = 0;
-            if ((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->uses_drop)) {
+            if ((!frontend_sym_sym_adt_struct_at(self->sym, si)->uses_drop)) {
                 continue;
             }
-            if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_template) {
+            if (frontend_sym_sym_adt_struct_at(self->sym, si)->is_template) {
                 continue;
             }
-            if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_inst) {
+            if (frontend_sym_sym_adt_struct_at(self->sym, si)->is_inst) {
                 continue;
             }
-            if ((!self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->is_pub)) {
+            if ((!frontend_sym_sym_adt_struct_at(self->sym, si)->is_pub)) {
                 continue;
             }
-            if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->owner != unit) {
+            if (frontend_sym_sym_adt_struct_at(self->sym, si)->owner != unit) {
                 continue;
             }
-            if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->has_drop_impl) {
+            if (frontend_sym_sym_adt_struct_at(self->sym, si)->has_drop_impl) {
                 for (n = ar->nodes[self->units[unit].prog].a; n >= 0; n = ar->nodes[n].next) {
                     if ((((ar->nodes[n].kind == N_IMPL) && (ar->nodes[n].aux == si)) && (strcmp(ar->nodes[n].text2, "Drop") == 0))) {
                         has_body = 1;
@@ -4894,10 +4894,10 @@ static int ct_map_plan_build(struct frontend_module_Module * self, int prog, int
         if (ct_map_plan_add(LMP_STRUCT, u, (-1), self->arena->nodes[n].line, 0, 0, self->arena->nodes[n].text2, self->arena->nodes[n].text2, 0, 0, 0) != 0) {
             return 1;
         }
-        si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+        si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
         if (si >= 0) {
-            for (i = 0; i < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse; i++) {
-                if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[i], 0, 0, 0, 0) != 0) {
+            for (i = 0; i < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; i++) {
+                if (ct_map_plan_add(LMP_STRUCT_USE, u, parent, 0, 0, 0, frontend_sym_sym_adt_struct_at(self->sym, si)->use[i], 0, 0, 0, 0) != 0) {
                     return 1;
                 }
             }
@@ -4926,7 +4926,7 @@ static int ct_map_plan_build(struct frontend_module_Module * self, int prog, int
             for (i = self->arena->nodes[m].a; i > 0; i = self->arena->nodes[i].next) {
                 count++;
             }
-            if (ct_map_plan_add(LMP_IMPL, u, (-1), self->arena->nodes[n].line, count, 0, self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->name, tname, self->arena->nodes[m].text2, self->arena->nodes[m].text, 0) != 0) {
+            if (ct_map_plan_add(LMP_IMPL, u, (-1), self->arena->nodes[n].line, count, 0, frontend_sym_sym_adt_struct_at(self->sym, si)->name, tname, self->arena->nodes[m].text2, self->arena->nodes[m].text, 0) != 0) {
                 return 1;
             }
         }
@@ -5041,10 +5041,10 @@ static int ct_model_plan_build(struct frontend_module_Module * self, int prog) {
         if (ct_map_plan_add(LMP_MSTRUCT, (-1), (-1), self->arena->nodes[n].line, 0, (k == N_UNION), self->arena->nodes[n].text2, 0, 0, 0, 0) != 0) {
             return 1;
         }
-        si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, self->arena->nodes[n].text2);
+        si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
         if (si >= 0) {
-            for (i = 0; i < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; i++) {
-                if (ct_map_plan_add(LMP_MSTRUCT_FIELD, (-1), parent, 0, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->line, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->col, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->name, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, i)->type, 0, 0, 0) != 0) {
+            for (i = 0; i < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; i++) {
+                if (ct_map_plan_add(LMP_MSTRUCT_FIELD, (-1), parent, 0, frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->line, frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->col, frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->name, frontend_sym_sym_adt_struct_field_at(self->sym, si, i)->type, 0, 0, 0) != 0) {
                     return 1;
                 }
             }
@@ -5105,7 +5105,7 @@ static int ct_model_plan_build(struct frontend_module_Module * self, int prog) {
     return 0;
 }
 static const char * cycle_file(struct frontend_module_Module * m, int si) {
-    int o = m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, si)->owner;
+    int o = frontend_sym_sym_adt_struct_at(m->sym, si)->owner;
     if (((((o >= 0) && (o < m->nunits)) && m->units[o].path) && m->units[o].path[0])) {
         return m->units[o].path;
     }
@@ -5149,7 +5149,7 @@ static int cycle_Box_target(struct frontend_module_Module * m, int si, int fi) {
     int pi;
     int n;
     int ti;
-    t = m->sym->__frontend_sym_symbolops_vptr->struct_field_at(m->sym, si, fi)->type;
+    t = frontend_sym_sym_adt_struct_field_at(m->sym, si, fi)->type;
     if (strncmp(t, "struct Box_", 11) == 0) {
         t += 7;
     }
@@ -5161,19 +5161,19 @@ static int cycle_Box_target(struct frontend_module_Module * m, int si, int fi) {
     if ((!cycle_is_builtin_Box(m, t))) {
         return (-1);
     }
-    bx = m->sym->__frontend_sym_symbolops_vptr->find_struct(m->sym, t);
-    if (((bx < 0) || (!m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, bx)->is_inst))) {
+    bx = frontend_sym_sym_adt_find_struct(m->sym, t);
+    if (((bx < 0) || (!frontend_sym_sym_adt_struct_at(m->sym, bx)->is_inst))) {
         return (-1);
     }
-    for (pi = 0; pi < m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, bx)->nfields; pi++) {
-        if (strcmp(m->sym->__frontend_sym_symbolops_vptr->struct_field_at(m->sym, bx, pi)->name, "ptr") == 0) {
+    for (pi = 0; pi < frontend_sym_sym_adt_struct_at(m->sym, bx)->nfields; pi++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(m->sym, bx, pi)->name, "ptr") == 0) {
             break;
         }
     }
-    if (pi >= m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, bx)->nfields) {
+    if (pi >= frontend_sym_sym_adt_struct_at(m->sym, bx)->nfields) {
         return (-1);
     }
-    t = m->sym->__frontend_sym_symbolops_vptr->struct_field_at(m->sym, bx, pi)->type;
+    t = frontend_sym_sym_adt_struct_field_at(m->sym, bx, pi)->type;
     n = (int)(strlen(t));
     while (((n > 0) && ((t[(n - 1)] == ' ') || (t[(n - 1)] == '\t')))) {
         n--;
@@ -5198,14 +5198,14 @@ static int cycle_Box_target(struct frontend_module_Module * m, int si, int fi) {
             t += 6;
         }
     }
-    ti = m->sym->__frontend_sym_symbolops_vptr->find_struct(m->sym, t);
+    ti = frontend_sym_sym_adt_find_struct(m->sym, t);
     if (ti < 0) {
         return (-1);
     }
-    if ((!m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, ti)->defined)) {
+    if ((!frontend_sym_sym_adt_struct_at(m->sym, ti)->defined)) {
         return (-1);
     }
-    if ((m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, ti)->is_template || m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, ti)->is_inst)) {
+    if ((frontend_sym_sym_adt_struct_at(m->sym, ti)->is_template || frontend_sym_sym_adt_struct_at(m->sym, ti)->is_inst)) {
         return (-1);
     }
     return ti;
@@ -5228,12 +5228,12 @@ static int cycle_emit(struct frontend_module_Module * m, int a, int b, int c) {
     }
     chain = "";
     for (i = 0; i < n; i++) {
-        chain = tool_sh_ct_scratch_fmt("%s%s%s", chain, (i ? " -> " : ""), m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, nodes[i])->name);
+        chain = tool_sh_ct_scratch_fmt("%s%s%s", chain, (i ? " -> " : ""), frontend_sym_sym_adt_struct_at(m->sym, nodes[i])->name);
     }
-    chain = tool_sh_ct_scratch_fmt("%s -> %s", chain, m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, a)->name);
+    chain = tool_sh_ct_scratch_fmt("%s -> %s", chain, frontend_sym_sym_adt_struct_at(m->sym, a)->name);
     mark = (-1);
     for (i = 0; i < n; i++) {
-        if (m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, nodes[i])->allow_cycle) {
+        if (frontend_sym_sym_adt_struct_at(m->sym, nodes[i])->allow_cycle) {
             mark = nodes[i];
             break;
         }
@@ -5243,11 +5243,11 @@ static int cycle_emit(struct frontend_module_Module * m, int a, int b, int c) {
             return 0;
         }
         msg = tool_sh_ct_scratch_fmt("reference cycle suppressed by 'ct: allow-cycle': %s", chain);
-        return tool_diag_ct_sem_note(m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, mark)->line, m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, mark)->col, msg, cycle_file(m, mark));
+        return tool_diag_ct_sem_note(frontend_sym_sym_adt_struct_at(m->sym, mark)->line, frontend_sym_sym_adt_struct_at(m->sym, mark)->col, msg, cycle_file(m, mark));
     }
     msg = tool_sh_ct_scratch_fmt("potential reference cycle: %s; instances may leak unless the cycle is broken by hand", chain);
     file = cycle_file(m, a);
-    return tool_diag_ct_cycle_warn(m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, a)->line, m->sym->__frontend_sym_symbolops_vptr->struct_at(m->sym, a)->col, msg, file);
+    return tool_diag_ct_cycle_warn(frontend_sym_sym_adt_struct_at(m->sym, a)->line, frontend_sym_sym_adt_struct_at(m->sym, a)->col, msg, file);
 }
 static int module_src_declares_Box(const char * path) {
     FILE * f;

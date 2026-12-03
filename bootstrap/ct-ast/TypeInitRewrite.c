@@ -214,10 +214,10 @@ int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck * self, 
     while ((*base) == ' ') {
         base++;
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base);
-    for (fi = 0; ((si >= 0) && (fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields)); fi++) {
-        const char * ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
-        if ((!self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0])) {
+    si = frontend_sym_sym_adt_find_struct(self->sym, base);
+    for (fi = 0; ((si >= 0) && (fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); fi++) {
+        const char * ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
+        if ((!frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])) {
             continue;
         }
         if (strchr(ft, '*') != 0) {
@@ -254,15 +254,15 @@ int frontend_type_tc_needs_init(struct frontend_type_TypeCheck * self, const cha
     if (strchr(tb, '*') != 0) {
         return 0;
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, tb);
+    si = frontend_sym_sym_adt_find_struct(self->sym, tb);
     if (si < 0) {
         return 0;
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse > 0) {
+    if (frontend_sym_sym_adt_struct_at(self->sym, si)->nuse > 0) {
         return 1;
     }
-    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
-        const char * ft = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char * ft = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
         if (strchr(ft, '*') != 0) {
             continue;
         }
@@ -336,22 +336,22 @@ int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const
     while ((ok && ((*base) == ' '))) {
         base++;
     }
-    si = (ok ? self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base) : (-1));
+    si = (ok ? frontend_sym_sym_adt_find_struct(self->sym, base) : (-1));
     if (si < 0) {
         ok = 0;
     }
     fi = (-1);
-    for (u = 0; (ok && (u < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields)); u++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, u)->name, fname) == 0) {
+    for (u = 0; (ok && (u < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields)); u++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0) {
             fi = u;
         }
     }
-    if ((ok && ((fi < 0) || self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims[0]))) {
+    if ((ok && ((fi < 0) || frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0]))) {
         ok = 0;
     }
     is_ptr = 0;
     if (ok) {
-        ftype = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type;
+        ftype = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type;
         if ((!frontend_type_tc_iface_ref_type_text(self, ftype, (&tname), (&is_ptr)))) {
             ok = 0;
         }
@@ -403,9 +403,9 @@ int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck * self, const
         ok = 0;
     }
     found = 0;
-    si = (ok ? self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname) : (-1));
-    for (u = 0; ((ok && (si >= 0)) && (u < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse)); u++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[u], tname) == 0) {
+    si = (ok ? frontend_sym_sym_adt_find_struct(self->sym, sname) : (-1));
+    for (u = 0; ((ok && (si >= 0)) && (u < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse)); u++) {
+        if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], tname) == 0) {
             found = 1;
         }
     }

@@ -340,7 +340,7 @@ int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck * self,
     if ((!base)) {
         return 0;
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, base) < 0) {
+    if (frontend_sym_sym_adt_find_struct(self->sym, base) < 0) {
         return 0;
     }
     (*sout) = base;
@@ -779,7 +779,7 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
     int nk;
     (void)(self);
 {
-        int st = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, trait);
+        int st = frontend_sym_sym_adt_find_trait(self->sym, trait);
         if (((st >= 0) && self->sym->traits[st].is_static)) {
             return frontend_type_tc_fail(self, "a static trait has no interface value");
         }
@@ -1204,16 +1204,16 @@ int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck * self, int n, con
             return frontend_type_tc_fail(self, "out of memory");
         }
     }
-    if (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname) < 0) {
+    if (frontend_sym_sym_adt_find_struct(self->sym, sname) < 0) {
         return frontend_type_tc_fail(self, "cannot box this expression");
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname);
+    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
     if (si < 0) {
         return frontend_type_tc_fail(self, "cannot box an unknown struct");
     }
     found = 0;
-    for (u = 0; u < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nuse; u++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->use[u], trait) == 0) {
+    for (u = 0; u < frontend_sym_sym_adt_struct_at(self->sym, si)->nuse; u++) {
+        if (strcmp(frontend_sym_sym_adt_struct_at(self->sym, si)->use[u], trait) == 0) {
             found = 1;
         }
     }
@@ -1537,7 +1537,7 @@ const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeChec
             if (strcmp(ret, "void") == 0) {
                 return (const char *)(0);
             }
-            if ((((!strchr(ret, ' ')) && (!strchr(ret, '*'))) && (self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, ret) >= 0))) {
+            if ((((!strchr(ret, ' ')) && (!strchr(ret, '*'))) && (frontend_sym_sym_adt_find_struct(self->sym, ret) >= 0))) {
                 return runtime_text_ct_internf("struct %s", ret);
             }
             return ret;
@@ -1642,7 +1642,7 @@ static int tc_expr_addr(struct frontend_type_TypeCheck * self, int n, char * out
 }
 static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * out, int cap) {
     if (self->arena->nodes[n].aux == 5) {
-        int ti = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, self->arena->nodes[n].text);
+        int ti = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
         int mi;
         if (ti < 0) {
             return (-1);
@@ -1712,7 +1712,7 @@ static int tc_expr_mcall(struct frontend_type_TypeCheck * self, int n, char * ou
         return (-1);
     }
     if (((self->arena->nodes[n].aux == 3) || (self->arena->nodes[n].aux == 4))) {
-        int ti = self->sym->__frontend_sym_symbolops_vptr->find_trait(self->sym, self->arena->nodes[n].text);
+        int ti = frontend_sym_sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
         int mi;
         if (ti < 0) {
             return (-1);
@@ -1765,13 +1765,13 @@ static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n,
     if ((!frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr)))) {
         return (-1);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname);
+    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
     if (si < 0) {
         return (-1);
     }
-    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
-            const char * dims = self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims;
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
+            const char * dims = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims;
             int nb = 0;
             const char * dp;
             for (dp = dims; (*dp); dp++) {
@@ -1782,7 +1782,7 @@ static int tc_expr_member_or_arrow(struct frontend_type_TypeCheck * self, int n,
             if (nb > 1) {
                 return (-1);
             }
-            if (snprintf(out, (size_t)(cap), "%s%s", self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type, ((nb == 1) ? " *" : "")) >= cap) {
+            if (snprintf(out, (size_t)(cap), "%s%s", frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, ((nb == 1) ? " *" : "")) >= cap) {
                 return (-1);
             }
             return 0;
@@ -1920,13 +1920,13 @@ static int ctype_member(struct frontend_type_TypeCheck * self, int n, char * out
     if ((!frontend_type_tc_concrete_struct_text(self, rt, (&sname), (&is_ptr)))) {
         return (-1);
     }
-    si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname);
+    si = frontend_sym_sym_adt_find_struct(self->sym, sname);
     if (si < 0) {
         return (-1);
     }
-    for (fi = 0; fi < self->sym->__frontend_sym_symbolops_vptr->struct_at(self->sym, si)->nfields; fi++) {
-        if (strcmp(self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
-            w = snprintf(out, (size_t)(cap), "%s%s", self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->type, self->sym->__frontend_sym_symbolops_vptr->struct_field_at(self->sym, si, fi)->dims);
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->name, self->arena->nodes[n].text2) == 0) {
+            w = snprintf(out, (size_t)(cap), "%s%s", frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type, frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims);
             if (((w < 0) || (w >= cap))) {
                 return (-1);
             }

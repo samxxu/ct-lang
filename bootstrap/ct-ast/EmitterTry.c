@@ -295,7 +295,7 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(v
             base[bl] = 0;
         }
     }
-    si = _self->sym->__frontend_sym_symbolops_vptr->find_struct(_self->sym, base);
+    si = frontend_sym_sym_adt_find_struct(_self->sym, base);
     if (si < 0) {
         return 0;
     }
@@ -324,14 +324,14 @@ static int backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(v
             if (((_self->arena->nodes[m].a > 0) || _self->arena->nodes[m].c)) {
                 continue;
             }
-            if ((!(((_self->arena->nodes[m].d == 1) || (_self->cur_unit == (-1))) || (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->owner == _self->cur_unit)))) {
+            if ((!(((_self->arena->nodes[m].d == 1) || (_self->cur_unit == (-1))) || (frontend_sym_sym_adt_struct_at(_self->sym, si)->owner == _self->cur_unit)))) {
                 continue;
             }
             fprintf(_self->out, "%s_release(&%s.%s); ", base, tmp, field);
             return 0;
         }
     }
-    if (_self->sym->__frontend_sym_symbolops_vptr->struct_at(_self->sym, si)->uses_drop) {
+    if (frontend_sym_sym_adt_struct_at(_self->sym, si)->uses_drop) {
         fprintf(_self->out, "%s_Drop_drop(&%s.%s); ", base, tmp, field);
     }
     return 0;

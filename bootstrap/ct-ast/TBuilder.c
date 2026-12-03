@@ -692,15 +692,15 @@ static const char * tb_member_type(struct backend_tir_TBuilder * tb, const char 
     sym = tb->ctx.sym;
     base = tb_peel_star(base);
     tag = tb_tag_of(base);
-    si = sym->__frontend_sym_symbolops_vptr->find_struct(sym, tag);
+    si = frontend_sym_sym_adt_find_struct(sym, tag);
     if (si < 0) {
         return (const char *)(0);
     }
-    for (fi = 0; fi < sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->nfields; fi++) {
-        if (strcmp(sym->__frontend_sym_symbolops_vptr->struct_field_at(sym, si, fi)->name, field) != 0) {
+    for (fi = 0; fi < frontend_sym_sym_adt_struct_at(sym, si)->nfields; fi++) {
+        if (strcmp(frontend_sym_sym_adt_struct_field_at(sym, si, fi)->name, field) != 0) {
             continue;
         }
-        return sym->__frontend_sym_symbolops_vptr->struct_field_at(sym, si, fi)->type;
+        return frontend_sym_sym_adt_struct_field_at(sym, si, fi)->type;
     }
     return (const char *)(0);
 }
@@ -722,7 +722,7 @@ static const char * tb_trait_canon(struct backend_tir_TBuilder * tb, const char 
     if (((!name) || (!name[0]))) {
         return name;
     }
-    ti = tb->ctx.sym->__frontend_sym_symbolops_vptr->find_trait(tb->ctx.sym, name);
+    ti = frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
     if (ti < 0) {
         return name;
     }
@@ -739,7 +739,7 @@ static const char * tb_trait_ret(struct backend_tir_TBuilder * tb, const char * 
         return (const char *)(0);
     }
     sym = tb->ctx.sym;
-    ti = sym->__frontend_sym_symbolops_vptr->find_trait(sym, trait);
+    ti = frontend_sym_sym_adt_find_trait(sym, trait);
     if (ti < 0) {
         return (const char *)(0);
     }
@@ -1307,7 +1307,7 @@ static int tb_target_mcall(struct backend_tir_TBuilder * tb, int eid, int n) {
         }
         return tb_set_target(m, eid, RT_BUILTIN, 0, BI_EXTERNAL, key);
     }
-    ti = (trait ? sym->__frontend_sym_symbolops_vptr->find_trait(sym, trait) : (-1));
+    ti = (trait ? frontend_sym_sym_adt_find_trait(sym, trait) : (-1));
     if (ti >= 0) {
         const char * vslot = method;
         slot = (-1);
@@ -2501,8 +2501,8 @@ static int tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
     if (decl < 0) {
         return (-1);
     }
-    si = sym->__frontend_sym_symbolops_vptr->find_struct(sym, name);
-    tmpl = (((si >= 0) && sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->is_template) ? 1 : 0);
+    si = frontend_sym_sym_adt_find_struct(sym, name);
+    tmpl = (((si >= 0) && frontend_sym_sym_adt_struct_at(sym, si)->is_template) ? 1 : 0);
     for (c = ar->nodes[n].a; c >= 0; c = ar->nodes[c].next) {
         if (((ar->nodes[c].kind == N_FIELD) && backend_tir_tmod_spelling_free(ar->nodes[c].text))) {
             tmpl = 1;
@@ -2526,9 +2526,9 @@ static int tb_struct(struct backend_tir_TBuilder * tb, int n, int kind) {
         }
     }
     if (si >= 0) {
-        for (u = 0; u < sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->nuse; u++) {
+        for (u = 0; u < frontend_sym_sym_adt_struct_at(sym, si)->nuse; u++) {
             int td;
-            td = tb_ensure_trait(tb, sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->use[u]);
+            td = tb_ensure_trait(tb, frontend_sym_sym_adt_struct_at(sym, si)->use[u]);
             if (td > 0) {
                 backend_tir_tmod_decl_add_trait(m, decl, td);
             }
@@ -2653,7 +2653,7 @@ static int tb_trait(struct backend_tir_TBuilder * tb, int ti) {
 static int tb_ensure_trait(struct backend_tir_TBuilder * tb, const char * name) {
     int ti;
     int decl;
-    ti = tb->ctx.sym->__frontend_sym_symbolops_vptr->find_trait(tb->ctx.sym, name);
+    ti = frontend_sym_sym_adt_find_trait(tb->ctx.sym, name);
     if (ti < 0) {
         return 0;
     }
@@ -2728,7 +2728,7 @@ static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
     trait = ar->nodes[n].text2;
     recv = ar->nodes[n].text;
     if (((((!recv) || (!recv[0])) && (si >= 0)) && (si < sym->nstructs))) {
-        recv = runtime_text_ct_internf("struct %s", sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->name);
+        recv = runtime_text_ct_internf("struct %s", frontend_sym_sym_adt_struct_at(sym, si)->name);
     }
     if ((!recv)) {
         recv = "";
@@ -2777,7 +2777,7 @@ static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
             const char * msuf = ((trait && trait[0]) ? "" : tb_overload_suffix(tb, n, c));
             const char * mname2 = (ar->nodes[c].text2 ? ar->nodes[c].text2 : "");
             if ((trait && trait[0])) {
-                int ti_l = sym->__frontend_sym_symbolops_vptr->find_trait(sym, trait);
+                int ti_l = frontend_sym_sym_adt_find_trait(sym, trait);
                 if (ti_l >= 0) {
                     const char * sl = frontend_parse_ct_trait_impl_slot_text(ti_l, ar, c);
                     if ((!sl)) {
@@ -2787,7 +2787,7 @@ static int tb_impl(struct backend_tir_TBuilder * tb, int n) {
                 }
             }
             m->decls[(mdecl - 1)].is_method = 1;
-            m->decls[(mdecl - 1)].cname = runtime_text_ct_internf("%s_%s%s%s%s", sym->__frontend_sym_symbolops_vptr->struct_at(sym, si)->name, ((trait && trait[0]) ? trait : ""), ((trait && trait[0]) ? "_" : ""), mname2, (msuf ? msuf : ""));
+            m->decls[(mdecl - 1)].cname = runtime_text_ct_internf("%s_%s%s%s%s", frontend_sym_sym_adt_struct_at(sym, si)->name, ((trait && trait[0]) ? trait : ""), ((trait && trait[0]) ? "_" : ""), mname2, (msuf ? msuf : ""));
             if ((!m->decls[(mdecl - 1)].cname)) {
                 return (-1);
             }
@@ -2992,7 +2992,7 @@ static int tb_record_structs(struct backend_tir_TBuilder * tb) {
     int srow;
     sym = tb->ctx.sym;
     for (i = 0; i < sym->nstructs; i++) {
-        sd = sym->__frontend_sym_symbolops_vptr->struct_at(sym, i);
+        sd = frontend_sym_sym_adt_struct_at(sym, i);
         if (((!sd->name) || (!sd->name[0]))) {
             continue;
         }

@@ -784,7 +784,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                 }
             }
             else if (1 && (__ct_match32 == 3)) {
-                int sti = _self->sym->__frontend_sym_symbolops_vptr->find_trait(_self->sym, rname);
+                int sti = frontend_sym_sym_adt_find_trait(_self->sym, rname);
                 _self->saw_trait = 1;
                 if (((sti >= 0) && _self->sym->traits[sti].is_static)) {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a static trait has no interface value");
