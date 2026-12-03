@@ -30,6 +30,7 @@
 #include "EmitterQuery.h"
 #include "EmitterMapText.h"
 #include "EmitterCore.h"
+#include "OwnershipPlanner.h"
 #include "Sh.h"
 #include "LModule.h"
 #include "LModuleTypes.h"
@@ -119,6 +120,9 @@ struct backend_emit_EmitterText;
 struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
+struct backend_emit_OwnershipPlanner;
+struct backend_emit_FldSnap;
+struct backend_emit_StrRetain;
 struct backend_emit_EmitterTry;
 struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
@@ -137,8 +141,6 @@ struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
 struct backend_lir_ct_lshellrow;
-struct backend_emit_FldSnap;
-struct backend_emit_StrRetain;
 struct backend_emit_EmitBuf;
 struct backend_tir_ct_tnode;
 struct backend_tir_ct_lneed;
@@ -240,40 +242,6 @@ extern const struct backend_emit_EmitExpr_vtbl backend_emit_Emitter_backend_emit
 struct backend_emit_EmitExpr {
     int unused;
 };
-struct backend_emit_FldSnap {
-    int n;
-    const char * path[128];
-    int owner[128];
-    int defined[128];
-};
-struct backend_emit_StrRetain {
-    int n;
-    const char * name[256];
-    const char * type[256];
-    int own[256];
-    int adrop[256];
-    int blk[256];
-    int bkind[256];
-    int nblk;
-    int pending;
-    int loop_pending;
-    int switch_pending;
-    int nfield;
-    const char * fpath[128];
-    int fowner[128];
-    int fdepth[128];
-    int fmaybe[128];
-    int branch_hold;
-    int ln;
-    const char * lname[512];
-    const char * ltype[512];
-    int lparam[512];
-    int lstatic[512];
-    int lblk[256];
-    int hitparam;
-    const char * method;
-    const char * recv;
-};
 extern int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
 struct backend_emit_EmitBuf {
     char * p;
@@ -281,11 +249,7 @@ struct backend_emit_EmitBuf {
     int cap;
 };
 int backend_emit_eb_put(struct backend_emit_EmitBuf *, const char *, int);
-const char * backend_emit_adt_base_type_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_adt_own_kind(struct backend_emit_Emitter *, const char *, int);
-int backend_emit_adt_owns(struct backend_emit_Emitter *, int, int);
 int backend_emit_adt_row_for_emit(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_base_type_text(const char *);
 int backend_emit_closure_var_lookup(struct backend_emit_Emitter *, const char *);
 int backend_emit_eb_int(struct backend_emit_EmitBuf *, int);
 int backend_emit_eb_row(struct backend_emit_EmitBuf *, int, const char *, const char *, int);
@@ -389,58 +353,6 @@ int backend_emit_match_bind_text(struct backend_emit_Emitter *, int, int, int);
 int backend_emit_match_expr_emit(struct backend_emit_Emitter *, int);
 int backend_emit_match_extended(struct backend_emit_Emitter *, int);
 const char * backend_emit_path_base_ptr(const char *);
-int backend_emit_sb_begin(struct backend_emit_Emitter *, const char *, const char *);
-void backend_emit_sb_clear(struct backend_emit_Emitter *);
-void backend_emit_sb_reset(struct backend_emit_Emitter *);
-int backend_emit_sb_assign(struct backend_emit_Emitter *, int, int);
-int backend_emit_sb_container_view(const char *);
-int backend_emit_sb_decl(struct backend_emit_Emitter *, int, int);
-const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter *, int);
-int backend_emit_sb_field_find(struct backend_emit_Emitter *, int, const char *, const char *);
-void backend_emit_sb_field_if_merge(struct backend_emit_Emitter *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *, struct backend_emit_FldSnap *);
-int backend_emit_sb_field_key(struct backend_emit_Emitter *, int, const char * *, const char * *, int *);
-int backend_emit_sb_field_loop_unsafe(struct backend_emit_Emitter *, int);
-void backend_emit_sb_field_mark(struct backend_emit_Emitter *, const char *, const char *, int);
-void backend_emit_sb_field_merge(struct backend_emit_Emitter *, int, int);
-void backend_emit_sb_field_restore(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
-void backend_emit_sb_field_snap(struct backend_emit_Emitter *, struct backend_emit_FldSnap *);
-int backend_emit_sb_field_state(struct backend_emit_Emitter *, int, const char *, const char *, int *);
-int backend_emit_sb_find(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_is_place(struct backend_emit_Emitter *, int);
-int backend_emit_sb_is_tparam(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_jump_base(struct backend_emit_Emitter *, int);
-int backend_emit_sb_jump_release(struct backend_emit_Emitter *, int, int);
-int backend_emit_sb_lfind(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_sb_life_prefix_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_payload_autodrop_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_container_autodrop_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_value_autodrop_type(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_autodrop_mark_expr(struct backend_emit_Emitter *, int);
-void backend_emit_sb_autodrop_clear_name(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_own_clear_name(struct backend_emit_Emitter *, const char *);
-void backend_emit_sb_autodrop_arg(struct backend_emit_Emitter *, int);
-void backend_emit_sb_lpush(struct backend_emit_Emitter *, const char *, const char *);
-void backend_emit_sb_mark_aggregate(struct backend_emit_Emitter *, int);
-const char * backend_emit_sb_norm_own_type_text(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_sb_norm_text(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter *, const char *);
-int backend_emit_sb_path_is(const char *, const char *, const char *);
-void backend_emit_sb_push(struct backend_emit_Emitter *, const char *, const char *, int);
-int backend_emit_sb_push_params(struct backend_emit_Emitter *, int, int);
-const char * backend_emit_sb_raw_text(struct backend_emit_Emitter *, int);
-int backend_emit_sb_release_from(struct backend_emit_Emitter *, int, int, int);
-int backend_emit_sb_ret_mentions(struct backend_emit_Emitter *, int, const char *);
-int backend_emit_sb_ret_move(struct backend_emit_Emitter *, int);
-int backend_emit_sb_ret_release(struct backend_emit_Emitter *, int, int, int, int);
-int backend_emit_sb_retain_params(struct backend_emit_Emitter *, int);
-int backend_emit_sb_rhs_fresh(struct backend_emit_Emitter *, int);
-int backend_emit_sb_snap_find(struct backend_emit_FldSnap *, int, const char *);
-int backend_emit_sb_container_glue_body(struct backend_emit_Emitter *);
-int backend_emit_sb_struct_assign_check(struct backend_emit_Emitter *, int);
-int backend_emit_sb_struct_decl_check(struct backend_emit_Emitter *, int);
-int backend_emit_sb_struct_return_check(struct backend_emit_Emitter *, int);
-int backend_emit_sb_value_type_owns(struct backend_emit_Emitter *, const char *);
-const char * backend_emit_emit_gsub_type_text(struct backend_emit_Emitter *, const char *);
 const char * backend_emit_emit_overload_suffix(struct backend_emit_Emitter *, int, int);
 
 #endif
