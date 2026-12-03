@@ -125,10 +125,20 @@ CLEANUP_PRIVATE = [
 ]
 CLEANUP_ALL = CLEANUP_PUB + CLEANUP_PRIVATE
 
+LOWER_EXPR = os.path.join("selfhost", "ct-ast", "backend", "lir",
+                       "LowerExpr.h.ct")
+LOWER_EXPR_PUB = ["lw_expr", "lw_hoist_scan", "lw_conds_put"]
+LOWER_EXPR_PRIVATE = [
+    "lw_expr_body", "lw_expr_actual", "lw_expr_kid", "lw_call_name",
+    "lw_closure_arg", "lw_hoist_scan_body", "lw_hoist_type",
+]
+LOWER_EXPR_ALL = LOWER_EXPR_PUB + LOWER_EXPR_PRIVATE
+
 # (unit file, main type, exported entries, unit-private helpers)
 UNITS = [
     (LOWER_TYPES, "LowerTypes", LOWER_TYPES_PUB, LOWER_TYPES_PRIVATE),
     (CLEANUP, "CleanupPlanner", CLEANUP_PUB, CLEANUP_PRIVATE),
+    (LOWER_EXPR, "LowerExpr", LOWER_EXPR_PUB, LOWER_EXPR_PRIVATE),
 ]
 
 
@@ -457,6 +467,10 @@ def seam_errors(root):
                 errs.append("seam: `lw_materialise` must reach the %s edge"
                             " through `(*w->%s)`" % (field, field))
     body = find_function(host, "lw_expr_body")
+    if body is None:
+        epath = os.path.join(root, LOWER_EXPR)
+        if os.path.isfile(epath):
+            body = find_function(read(epath), "lw_expr_body")
     if body is not None:
         if "(*w->cb_match_arm)" not in body:
             errs.append("seam: `lw_expr_body` must reach the match-arm block"
@@ -669,6 +683,7 @@ pub void lw_session_free(struct LowerSession *w)
     lower = """import backend::lir::LowerSession;
 import backend::lir::LowerTypes;
 import backend::lir::CleanupPlanner;
+import backend::lir::LowerExpr;
 
 struct LowerConfig {
     int mode;
@@ -704,11 +719,6 @@ pub void ct_lir_free(void)
     l->lower = 0;
 }
 
-static int lw_expr_body(struct LowerSession *w, int teid)
-{
-    (void)teid;
-    return (*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0);
-}
 """
     lmodule = "pub struct LModule {\n    void *lower;\n}\n"
     special = {
@@ -788,8 +798,21 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                       "    return 0;\n}\n" % (kind, fn))
     cleanup = ("pub struct CleanupPlanner {\n    int unused;\n}\n\n"
                + "\n".join(cstubs))
+    estubs = []
+    for fn in LOWER_EXPR_ALL:
+        if fn == "lw_expr_body":
+            estubs.append(
+                "static int lw_expr_body(struct LowerSession *w, int teid)\n"
+                "{\n    (void)teid;\n"
+                "    return (*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0);\n}\n")
+            continue
+        kind = "pub" if fn in LOWER_EXPR_PUB else "static"
+        estubs.append("%s int %s(struct LowerSession *w)\n{\n    (void)w;\n"
+                      "    return 0;\n}\n" % (kind, fn))
+    expr = ("pub struct LowerExpr {\n    int unused;\n}\n\n"
+            + "\n".join(estubs))
     return {LOWER: lower, SESSION: session, LMODULE_TYPES: lmodule,
-            LOWER_TYPES: unit, CLEANUP: cleanup}
+            LOWER_TYPES: unit, CLEANUP: cleanup, LOWER_EXPR: expr}
 
 
 def selftest():
@@ -937,7 +960,7 @@ def selftest():
                 mutate_file(SESSION, "    int (*cb_expr)(struct LowerSession *,"
                             " int);\n", ""), True)
     expect_seam("a direct match-arm call is red",
-                mutate_file(LOWER, "(*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0)",
+                mutate_file(LOWER_EXPR, "(*w->cb_match_arm)(w, 0, 0, 1, 0, 0, 0)",
                             "lw_match_arm_block(w, 0, 0, 1, 0, 0, 0)"), True)
     expect_seam("an uninstalled seam is red",
                 mutate_file(LOWER, "    w->cb_expr = lw_cb_expr;\n", ""), True)
