@@ -47,7 +47,7 @@
 | 5 | post-link 注入 | accepted | `install.sh:300-348`（临时名 + `mv -f`、拒绝预置链接）；`Module.h.ct:5196-5211`（`ar` 只收本次产出的显式对象名） | 两种解释都接受：①安装后对 `$prefix/ct`/`$payload/ct` 的替换——安装树在用户可写目录，能写它就已拥有该用户；②输出目录在编译与归档之间被替换——要求 `-o` 目录属于攻击者，属同一边界。无条件拒绝 "输出目录内容不可信" 的场景需只读输出或签名产物，当前不做 | 用户（FR-11 A）；REV |
 | 6 | `build.sh` 回退（`ar` 确定性回退） | accepted | `Module.h.ct:4610-4687`：`ar rcsD` 失败后回退 `ZERO_AR_DATE=1 ar rcs` | 回退只影响归档时间戳/可复现性，不改变可见符号；两条命令都调用同一 `PATH` 的 `ar`，安全性并入第 4 项。确定性回归由 `test/pkg` 与 `check-seed` 覆盖 | 用户（FR-11 A）；REV |
 | 7 | `ld -r` 前缀 | closed | 全仓 `selfhost/ct-ast/**` 无 `ld` 调用：`grep -rn '"ld\|ld -r'` 只命中 `ldiv_t`/`ldflags`；`ct build` 停在 `.o` + `ar`，链接由用户的 `cc` 完成 | 该残余属于已退役的 L1/L2 本地化导出面（D-002 / battle p39-2），当前实现不存在该面；如将来引入 `ld -r` 需重新立案 | 用户（FR-11 A）；REV |
-| 8 | root 安装写穿 | accepted | `install.sh:212-348` 的前缀校验、`$top` 解析、预置链接拒绝、`cd -P` 固定；[SEC-14](../../issues/security/sec-14-installer-symlink.md) S2/S1 评估 | 条件：只从可信源码树安装；`/usr/local` 等共享前缀的父目录必须由 root 控制；不把安装器当作提权工具；TOCTOU 残余同第 1 项 | 用户（FR-11 A）；REV |
+| 8 | root 安装写穿 | accepted | `install.sh:212-348` 的前缀校验、`$top` 解析、预置链接拒绝、`cd -P` 固定；[SEC-14](../../issues/security/sec-14-installer-symlink.md) 的 S2 定级与根因分析 | 条件：只从可信源码树安装；`/usr/local` 等共享前缀的父目录必须由 root 控制；不把安装器当作提权工具；TOCTOU 残余同第 1 项 | 用户（FR-11 A）；REV |
 
 ### 2.1 逐项说明
 

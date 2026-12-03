@@ -127,7 +127,7 @@ check-install: OK (seed-built ct, clean copy, version 1.2.6)    # exit 0；28 �
 | 5 | post-link 注入 | accepted | `install.sh:300-348`（临时名 + `mv -f`、拒绝预置链接）；`Module.h.ct:5196-5211`（`ar` 只收本次显式对象名） | 安装后替换启动器 / 编译与归档之间替换输出目录，都以“攻击者可写该目录”为前提，属同一用户边界 | 用户（FR-11 A）；REV |
 | 6 | `build.sh` 回退 | accepted | `Module.h.ct:4611-4687`：`ar rcsD` 失败回退 `ZERO_AR_DATE=1 ar rcs` | 只影响归档时间戳/可复现性，不改变可见符号；安全性并入第 4 项 | 用户（FR-11 A）；REV |
 | 7 | `ld -r` 前缀 | closed | `selfhost/ct-ast/**` 无 `ld` 调用（`grep -rn '"ld\|ld -r'` 只命中 `ldiv_t`/`ldflags`）；`ct build` 停在 `.o` + `ar`，链接由用户的 `cc` 执行 | 该残余属已退役 L1/L2 本地化导出面（D-002 / battle p39-2）；当前实现不存在该面，将来引入需重新立案 | 用户（FR-11 A）；REV |
-| 8 | root 安装写穿 | accepted | `install.sh:212-348` 前缀校验、`$top` 解析、预置链接拒绝、`cd -P` 固定；[SEC-14](sec-14-installer-symlink.md) S2/S1 | 只从可信源码树安装；共享前缀父目录必须 root 独占；安装器不是提权工具；TOCTOU 同第 1 项 | 用户（FR-11 A）；REV |
+| 8 | root 安装写穿 | accepted | `install.sh:212-348` 前缀校验、`$top` 解析、预置链接拒绝、`cd -P` 固定；[SEC-14](sec-14-installer-symlink.md) S2 定级 | 只从可信源码树安装；共享前缀父目录必须 root 独占；安装器不是提权工具；TOCTOU 同第 1 项 | 用户（FR-11 A）；REV |
 
 ### 7.2 说明
 
