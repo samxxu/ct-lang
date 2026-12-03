@@ -600,7 +600,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
 | 判据 | 结果 |
 | --- | --- |
 | J1 用户语料逐字节 | 两片各 4 段，1,254 × 文件 `differences 0`；goldens 25/25 |
-| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
 | J3 seed | 每段 `gen-seed.sh` 重生成；`check-seed` 两轮逐字节 + hand-edit 负例红；末版 **89 .c + 91 .h** |
 | J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` 见 §10.7.5；`check-warnings` 见 §10.7.5 |
 | J5 p88 | `emitted_after` 109511 → 109827 → 109853 → 110347 → 110276 → 110274，每段同批回填；`p88_metrics` 9/0；切片仍 76 |
@@ -621,7 +621,7 @@ B3 剩余两片 **Module → `BuiltinLayer`** 与 **Module → `CcCommand`**，�
     gate 14 security 全绿
 - `python3 tools/b3_layout_check.py --check` → `4 scope(s) split by responsibility`；
   `--selftest` 13 负例红
-- `python3 tools/limits_sync.py --check` → 52 caps / 119 mirrors / 0 drift
+- `python3 tools/limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift
 - `bash selfhost/unit-name-lint.sh selfhost/ct-ast lib/core lib/core/utf16` 绿；
   `python3 tools/layering_check.py --check` 见终验原始输出
 - `bash test/ast/p88_metrics.sh <HEAD ct>` → `9 passed, 0 failed`；
