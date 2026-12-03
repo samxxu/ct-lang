@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=111021 io_cap=2048
+     emitted_before=48223 emitted_after=113672 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -912,4 +912,13 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   （ar 确定性/回退两份对象列表）、`br_status_code`（三处
   `128 + (st & 0x7f)`）各收成一处；发射 C 111062 → 111021（-41）。
   用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮不变；
+  `Emitter.h.ct` 仍 1611，切片清单仍为 76。
+
+- **SH-126 B4 Lower 行表（并行数组 -> 行记录 + Vec）后的 live 校准**：
+  `struct Lower` 的八组定长并行数组收成 6 个行记录 + `Vec`（`ct_hoist_ref`
+  / `ct_hoist_slot` / `ct_into_slot` / `ct_own_local` / `ct_param_own` /
+  `ct_closure_binding`），清理序列改用 `Vec<int>`，到 64/256 的静默拒绝删除。
+  发射 C 111021 → 113672（+2651：每个单元的类型前向声明 +12 行，`Lower.c`
+  的行记录与向量实现；只改编译器自身源码）。用户语料 1,254 文件逐字节、
+  25 goldens、自举两轮与 seed 两轮（89 .c + 91 .h）不变；
   `Emitter.h.ct` 仍 1611，切片清单仍为 76。
