@@ -1,68 +1,32 @@
 /*
- * TypeCheck.h.ct - static type inference and the boxing decision.
+ * TypeCheck.h.ct - the type session object and the shared node/error helpers.
  *
- * None of this is parsing: the unit reads the node pool, the symbol tables and
- * the map table, and it writes back into the pool (boxing allocates fresh
- * N_ADDR / N_BOX nodes, hence the lexer for their line numbers). It lives on
- * its own so the driver and the parser reach it through pointers instead of
- * file-scope globals.
+ * SH-126 B2 responsibility split (OO §5.7). This unit owns the stable state
+ * the type pass reads: the arena, the symbol tables, the lexer (for a fresh
+ * node's line), the parser's map-table slot, and the first error text. Its
+ * three helpers (`tc_new_node` / `tc_fail` / `tc_last_error`) are used by both
+ * component units; nothing here infers a type or rewrites an initializer.
  *
- * Macros do not cross a unit boundary, so the cap and the node kinds this unit
- * reads are declared here; MAX_TEXT 160 is the value
- * `frontend/sym/Symbols.h.ct` lists.
+ *   TypeCheck <- TypeInfer <- TypeInitRewrite
+ *
+ * Inference lives in `TypeInfer.h.ct`, the initializer/aggregate rewrite in
+ * `TypeInitRewrite.h.ct`. The cross-unit entry points are re-declared below as
+ * a narrow facade: a consumer that already imports `TypeCheck` (every backend
+ * unit does) keeps one import and the SH-128 backend->frontend budget does not
+ * grow. The definitions link from the two component units; this block
+ * declares, it does not implement.
+ *
+ * The `TypeOps` trait was demoted in the same batch: a single-implementation
+ * trait is a namespace, the emitter cannot spread one struct's impl over
+ * units, and the type pass has no interface-value call sites.
  */
-#include <stdio.h>
-#include <string.h>
-
 import frontend::sym::SymbolsTypeText;
 import runtime::text::Intern;
-import tool::diag::Diag;
-import tool::sh::Sh;
 
 import frontend::lex::Lexer;
 import frontend::module::MapTable;
 import frontend::sym::Symbols;
-import frontend::sym::Symbols::StructTmpl as StructTmpl;
-import frontend::sym::Symbols::StructInst as StructInst;
-import frontend::sym::Symbols::StructImpl as StructImpl;
 import runtime::arena::Arena;
-import runtime::arena::Arena::NodeKind as NodeKind;
-import frontend::sym::SymbolsTypeText;
-
-/* cap mirrors: frontend/sym/Limits.h.ct is authoritative; tools/limits_sync.py checks them. */
-/* one item of a `{ … }` list, and the text it rewrites to (boxing a struct
-   operand appends to it); a long string literal makes an item large */
-/* only the node kinds this unit reads; the numbers are the ones the parser
-   builds and the emitter dispatches on */
-#define N_BLOCK  4
-#define N_CALL   7
-#define N_VAR    10
-/* LANG-29 S4 / B5: `match` in expression position (statement form: 78). */
-#define N_MATCH  78
-/* Phase 84: `Shape.Circle(args)` -- the constructor answers `struct Shape`. */
-#define N_ADTCTOR 81
-#define N_NUM    8
-#define N_STR    9
-#define N_FNUM   54
-#define N_MCALL  30
-#define N_MEMBER 24
-#define N_ARROW  25
-#define N_INDEX  26
-#define N_ADDR   27
-#define N_DEREF  28
-#define N_BOX    34
-#define N_NEWOBJ 77
-#define N_CAST   35
-#define N_SIZEOF 36
-#define N_OFFSETOF 47
-#define N_COMPOUND 51
-#define N_VAARG  53
-/* Phase 30: the receiver block and the `$` / `.name` reference inside it both
-   carry the receiver's static type in `text`. */
-#define N_INTO 63
-#define N_INTO_SELF 64
-#define N_IMPL 33
-
 
 namespace frontend::type;
 pub struct TypeCheck {
@@ -76,23 +40,7 @@ pub struct TypeCheck {
     const char *errmsg;         /* S1a-0 C2p: pool text, no 160-byte cut */
 };
 
-/* A type spelling reduced to the key the type-host lookup compares: every
-   whitespace character dropped, the `const` / `volatile` keywords dropped, and
-   the integer aliases folded (`unsigned` == `unsigned int`, `long` ==
-   `long int`, ...). The key is lossy by design -- it is only ever compared,
-   never emitted, so `const char *` and `char *` are one host.
-   This is `pub` because it is the one host key: the type pass here, the
-   parser's arity pre-check and the emitter all compare with it, so no spelling
-   can be matched for emission and missed for the arity diagnostic. */
-/* S1a-0 C2p-5: the comparison key as a pool text. Two spellings that differ
-   only after byte 159 must not compare equal, so the key is built with the
-   growable text builder and interned instead of being cut by a caller row. */
 pub const char *type_key_text(const char *in);
-const char *type_key_text(const char *in)
-{
-    return frontend::sym::type_key_text_low(in);
-}
-
 pub struct TypeCheck *type_get(void);
 
 /* SH-126 B2: the cross-unit entry points are re-declared here as a narrow
@@ -117,59 +65,25 @@ pub int  tc_init_item_text(const char *stype, const char *item, char *out, int c
 pub int  tc_rewrite_init_text(const char *stype, const char *raw, char **out, int *ocap);
 pub int  tc_rewrite_init_names(const char *in, char *out, int cap);
 
-/* SH-126 B2: the session-level helpers and the cap queries. */
+/* The session-level helpers: one node factory and one error text. */
 pub int tc_new_node(struct TypeCheck *self, int kind);
 pub int tc_fail(struct TypeCheck *self, const char *msg);
 pub const char *tc_last_error(struct TypeCheck *self);
 
-/* SH-126 B2: the demoted methods are plain functions now, so the free
-   inference helpers below need the prototypes before their bodies. */
-/* Phase 84: an ADT constructor answers the ADT's C struct spelling. */
-/* PH-87 S87b slice: `AdtCtor` (one node kind). */
-/* PH-87 S87b slice: `Var` (one node kind). */
-/* PH-87 S87b slice: `Index` (one node kind). */
-/* PH-87 S87b slice: `Addr` (one node kind). */
-/* PH-87 S87b slice: `Mcall` (one node kind). */
-/* PH-87 S87b slice: `Call` (one node kind). */
-/* PH-87 S87b slice: `Member), (N_ARROW` (one node kind). */
-/* PH-87 S87b slice: `Box` (one node kind). */
-/* PH-81 S1b: `new T { ... }` has the `Box<T>` type the parser recorded on the
-   node, so the declaration / assignment checks see it. */
-/* PH-87 S87b slice: `NewObj` (one node kind). */
-/* PH-87 S87b slice: `Num` (one node kind). */
-/* PH-87 S87b slice: `FNum` (one node kind). */
-/* PH-87 S87b slice: `Str` (one node kind). */
-/* PH-87 S87b slice: `Cast` (one node kind). */
-/* PH-87 S87b slice: `Sizeof` (one node kind). */
-/* LANG-32 S2 (D-035 D2.7 / D035-3b): the template carrier the expression
-   layer leaves when a `"…{x}…".println()` is used as a value. A predicate of
-   its own keeps `expr_type`'s PH-87 slice inventory intact. */
-/* LANG-37: a `.format()` value node (the compiler's statement-expression
-   sink). Its type is the owning `String` the alloc/append sequence builds. */
-/* PH-87 S87b slice: `Into` (one node kind). */
-/* v1-PH-0 S0.5b: the N_MEMBER / N_ARROW body, shared by the two match arms
-   (the only difference is whether the base is a pointer). */
-/* LANG-29 S4 / B5 slice: an expression match answers the type the parser
-   unified across its `yield` arms (stored on the node). A statement match is
-   not a value and keeps the old "undecidable" answer. */
-/* S1a-0 C2c: one rewritten initialiser text grows from MAX_INIT_TEXT (the old
-   fixed buffer) to CAP_LIMIT, doubling. A need over the formal bound
-   and a failed realloc both return -1; the caller knows the need and can name
-   the resource case before calling, so OOM stays distinct. */
-    /* Phase 31: the C return type of an inherent method of an instantiated
-       struct, with the template's type parameters replaced by the instance's
-       concrete C arguments. `Map<char *, Show>::get` answers
-       `struct Show_iface *`; without the substitution the caller only sees the
-       template spelling (`V *`), which no use site can match against a declared
-       type. 0 when the method or its return type is unknown. */
-    /* The pool owns the storage and the reset of a fresh node; the line comes
-       from the lexer and the overflow diagnostic from this object. */
+/* SH-126 B2: the demoted methods are plain functions; the prototypes above
+   let the component units and the one-session wiring see them. */
+const char *type_key_text(const char *in)
+{
+    return frontend::sym::type_key_text_low(in);
+}
+
 pub int tc_new_node(struct TypeCheck *self, int kind)
     {
         int n = self->arena->alloc(kind, self->lex->tokline);
         if (n < 0) return tc_fail(self, "too many AST nodes");
         return n;
     }
+
 
 pub int tc_fail(struct TypeCheck *self, const char *msg)
     {
@@ -179,60 +93,14 @@ pub int tc_fail(struct TypeCheck *self, const char *msg)
         return -1;
     }
 
+
 pub const char *tc_last_error(struct TypeCheck *self)
     {
         (void)self;
         return self->errmsg ? self->errmsg : "";
     }
 
-    /* `struct T_iface` -> T. */
-    /* `struct X_iface` -> (X, 0); `struct X_iface *` -> (X, 1). */
-    /* `struct S` / `S` / `struct S *` -> S (and whether it was a pointer). */
-    /* A best-effort static type for the expressions boxing needs.
-       PH-87 S87b: the node-kind dispatch, one slice per kind (the bodies are
-       the `tc_expr_*` helpers above). The kind is read once; the slice set is
-       the one `p87_checker` inventories, so a kind that loses its slice fails
-       the probe instead of silently returning "undecidable". */
-    /* S1a-0 C2p-3: the pool-text form of `expr_type`. */
-    /* S1a-0 C2p-3: the pool-text form of `expr_ctype`. */
-    /* 19.2: the expression's type with its array dimensions kept (`char[64]`).
-       `expr_type` drops them (boxing only needs the class), but the coarse
-       argument-type check needs to see a decayed array so it can leave it
-       alone: an N_VAR with `is_array` gains `[]` (the count is not needed), an
-       N_MEMBER / N_ARROW appends the field's dims, an N_INDEX peels one dim
-       off its base (or one star off a pointer), `&x` appends one star, and the
-       implicit `self` -- recorded without its pointer star -- gains it back.
-       Everything else defers to `expr_type`. */
-    /* Wrap `n` in a fat pointer when `trait` is expected; an expression that is
-       already the right interface passes through unchanged. A declared global
-       instance bound by `map` (11.2) boxes with its instance-level vtable even
-       when its struct never `use`d the trait. */
-    /* Does `type` carry a struct-typed array field whose elements need vptrs?
-       Such a field cannot be initialised by designator, so the declaration site
-       has to emit a loop after it. */
-    /* Does this *value* type need a vptr written somewhere -- itself or through a
-       nested value field? `Outer { Inner in; }` needs one even though Outer uses
-       no trait of its own. Pointer types are not initialised this way. The
-       emitter keeps the same probe on the driver; this copy is the one the
-       array-field question above asks. */
-    /* Rewrite one initialiser item when it fills an interface field from a
-       concrete struct (`.l = a`, `.l = &a`). Both forms need boxing: a value
-       field takes the fat pointer, a pointer field its address. Anything else
-       (including a value that is already an interface) is copied verbatim, so
-       existing initialisers stay byte for byte as they were. */
-    /* Rewrite a captured `{ ... }` list item by item. Runs at parse time: the
-       operand types come from the local variable table, which is gone by the
-       time the emitter walks the AST. S1a-0 C2c: the result is a heap block
-       owned by the caller (`*out` / `*ocap`); it grows from the old
-       MAX_INIT_TEXT to the formal CAP_LIMIT, and over-limit is a named
-       resource error instead of a silent -1. */
-    /* Rewrite every identifier in captured C initialiser text that the variable
-       table knows under a different C spelling. Member names (`.x`, `->x`),
-       struct tags and string literals are copied verbatim: none of them can name
-       a file-scope variable. A local keeps its own name, so only namespaced
-       globals and imported globals change. */
-/* The instance lives after the impl: its vptr initialisers need the vtable
-   forward declaration the emitter places with each impl. */
+/* The one session instance; `main` wires the fields it needs. */
 static struct TypeCheck g_type;
 
 struct TypeCheck *type_get(void)
