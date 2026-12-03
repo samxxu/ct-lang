@@ -141,6 +141,27 @@ def parse_s10(texts):
 
 SCOPES["parse"]["s10"] = parse_s10
 
+
+def driver_s10(texts):
+    """layer_wanted is a `match`; the layer file names are one table."""
+    errs = []
+    scan = texts.get("SourceScan.h.ct", "")
+    drv = texts.get("Driver.h.ct", "")
+    if not re.search(r"match\s*\(\s*bi\s*\)", scan):
+        errs.append("layer_wanted must dispatch with `match (bi)`")
+    if re.search(r"if\s*\(\s*bi\s*==", scan):
+        errs.append("layer_wanted still branches with `if (bi == ...)`")
+    if not re.search(r"(?m)^static\s+const\s+char\s*\*\s*g_layer_files\s*\[\]", drv):
+        errs.append("Driver must hold the built-in layer file names in `g_layer_files[]`")
+    if re.search(r"bi\s*==\s*0\s*\?", drv):
+        errs.append("Driver still selects the layer file name with a nested ternary")
+    if "snprintf(shimname" in drv:
+        errs.append("Driver still builds the shim name with snprintf")
+    return errs
+
+
+SCOPES["driver"]["s10"] = driver_s10
+
 IMPORT_RX = r"^\s*import\s+([A-Za-z0-9_:]+)\s*;"
 MAIN_RX = r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{"
 
