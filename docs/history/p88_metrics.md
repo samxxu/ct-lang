@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=105648 io_cap=2048
+     emitted_before=48223 emitted_after=106151 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -444,6 +444,12 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   manifest）；`bootstrap/ct-ast/*.shim.h` 5 → 3（`Result` / `Vec` 随 lib/core 退场）。
   编译器闭包内的这两个单元在发射 C 里直接展开系统 include，发射 C 97858 → 97860
   （+2；82 语料与自举 C 树的语义不变）。
+- **SH-126 B0（TModule/LModule 纯声明搬移）后的 live 校准**：TIR/LIR 的
+  `pub struct` 声明搬入 `backend/tir/TModuleTypes.h.ct` 与
+  `backend/lir/LModuleTypes.h.ct`（两个新单元各带命名标记行），行为单元只留
+  kind 宏、私有行与函数；函数体多重集 1,884 个逐哈希不变。发射 C
+  105648 → 106151（+503 = `TModuleTypes.c` 173 + `LModuleTypes.c` 172 + 各单元
+  多一条 Types include），用户语料 25/25 与自举不动点不变；切片清单仍为 76。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
