@@ -93,6 +93,32 @@ def diag_s10(texts):
 
 SCOPES["diag"]["s10"] = diag_s10
 
+
+def parse_s10(texts):
+    """StdTable is one row table; ParseSupport keeps headers in a Vec."""
+    errs = []
+    tbl = texts.get("StdTable.h.ct", "")
+    ps = texts.get("ParseSupport.h.ct", "")
+    if not re.search(r"(?m)^struct\s+StdRow\s*\{", tbl):
+        errs.append("StdTable must declare `struct StdRow`")
+    if not re.search(r"(?m)^static\s+const\s+struct\s+StdRow\s+g_std_rows\s*\[\]", tbl):
+        errs.append("StdTable must hold name/header pairs in `g_std_rows[]`")
+    for gone in ("g_map_std_name", "g_map_std_header"):
+        if gone in tbl:
+            errs.append("StdTable still keeps the parallel array %s" % gone)
+    if not re.search(r"Vec<\s*const\s+char\s*\*>\s+map_headers\s*;", ps):
+        errs.append("ParseSupport must declare `Vec<const char *> map_headers;`")
+    if re.search(r"\bnmap_headers\b", ps):
+        errs.append("ParseSupport still counts headers with `nmap_headers`")
+    if re.search(r"map_headers\s*\[[^\]]*\]\s*\[", ps):
+        errs.append("ParseSupport still uses the fixed `map_headers[N][M]` rows")
+    if "snprintf(self->map_headers" in ps:
+        errs.append("ParseSupport still copies a header with snprintf")
+    return errs
+
+
+SCOPES["parse"]["s10"] = parse_s10
+
 IMPORT_RX = r"^\s*import\s+([A-Za-z0-9_:]+)\s*;"
 MAIN_RX = r"(?m)^\s*(?:pub\s+)?struct\s+%s\s*\{"
 
@@ -269,6 +295,10 @@ def selftest():
             base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
             with open(base, "a", encoding="utf-8") as fh:
                 fh.write("\nimport tool::diag::Diag;\n")
+        elif kind == "parse_vec":
+            ps = os.path.join(root, PARSE_DIR, "ParseSupport.h.ct")
+            with open(ps, "a", encoding="utf-8") as fh:
+                fh.write("\nstatic int nmap_headers;\n")
         elif kind == "s10_chain":
             base = os.path.join(root, DIAG_DIR, "DiagRegistry.h.ct")
             with open(base, "a", encoding="utf-8") as fh:
@@ -283,6 +313,7 @@ def selftest():
         ("host_readd", True, "a moved body re-added to the host is red"),
         ("reverse_import", True, "a reversed import is red"),
         ("s10_chain", True, "a re-inlined strstr chain is red"),
+        ("parse_vec", True, "the header counter re-added to ParseSupport is red"),
     ]
     if not os.path.isfile(os.path.join(real, DIAG_DIR, "DiagRegistry.h.ct")):
         print("b2_layout: selftest skipped until the Diag split lands",
@@ -304,7 +335,7 @@ def selftest():
             print("b2_layout selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("b2_layout: selftest ok (split green; missing unit, host re-add, "
-          "reversed import and S10 chain red)")
+          "reversed import, S10 chain and header counter red)")
     return 0
 
 
