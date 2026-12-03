@@ -6,8 +6,8 @@
 | 定性 | 测试与门禁缺口 |
 | 严重度 | **High（P1，FR-03）**；FR-08/09/19 为 P2/P3 |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-03/08/09/19；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
-| 窗口 | **v1.2.4**（FR-03 安全硬门禁 + FR-08/09/19 conformance、golden、TSan 同批） |
+| 状态 | **deferred** |
+| 窗口 | **v1.2.4 已交付部分**（FR-03 安全硬门禁 + FR-08 conformance + `test/errors` 驱动）；**FR-09/FR-19 延后**，触发条件见 §8 |
 | 负责人 | DEV（门禁/夹具）；REV（覆盖复核） |
 | 依据 | 安全套件 10 PASS 仍 `|| true`；`perf-sec08` 无调用点；`test/errors` 61 组无驱动；静态 golden 25 个；TSan 仅 2 夹具 |
 | 关联 | [F00 探针](../security/sec-01-scope-table-oob.md)、`selfhost/check-all.sh`、`test/security/perf-sec08.sh`、`.github/workflows/nightly.yml` |
@@ -114,3 +114,45 @@ L0 历史证据，理由在 `retired.tsv`），不是静默跳过。
 
 仍按卡片 §5 归 **v1.2.11**（语言 conformance 子层、扩大静态 golden、TSan
 夹具、`test/gates` 5 个负例进 CI）。本批未做，不把 `open` 提前关闭。
+
+## 8 收口（DEFERRED，2026-12-04）
+
+> 本卡按「已交付部分补证据、未完成部分如实延后」处置，front-matter 转 `deferred`，
+> **不置 `verified`**。版本仍 `1.2.6`；未改代码、未 bump、未 tag。
+
+### 8.1 已交付部分与证据
+
+| 范围 | 结果 | 证据 |
+| --- | --- | --- |
+| FR-03 安全套件硬门禁 | **已交付** | `selfhost/check-all.sh:135-145` 用 `run_gate` 调 `test/security/run.sh`；实跑 `security probes: 10 PASS, 0 EXPECTED-FAIL`、`security probes: OK`（exit 0）；套件缺失也 `fail=1` |
+| FR-03 nightly `perf-sec08` | **已交付调用点** | `.github/workflows/nightly.yml:72-85`；三档 12.5k/25k/50k 与倍率输出见 [TEST-29](test29-perf-sec08-threshold.md) |
+| FR-03 `perf-sec08` 在 `ct check` 下必红 | **已修** | SH-128 动态成环图（HEAD 链 `3496ba5de` 红 → `1db2ea75d` 修复）；三档 exit 0，见 TEST-29 §8 |
+| FR-03 `test/errors` 驱动 | **已交付** | `313ee4b57`（红，仅测试）/ `ee646e2f3`（绿）；`test/errors/run.sh` → `35 active, 26 retired (of 61 pairs)`、`test/errors: OK`；`selftest.sh` 证 accepted / wrong-pin 两负例会变红 |
+| FR-08 conformance 更名 | **已交付** | `test/package-conformance/` 存在；`test/ast/p83_conformance.sh` 与 `docs/planning/ct-pkg-get-contract.md` 自引用已同步；语言 conformance 子层另计 |
+
+证据链说明：§7 引用的 `74c63fdd0` / `4cef7f6c7` 来自旁支 `issue/fullrev`，本 worktree 等价
+提交为 `313ee4b57` / `ee646e2f3`（树逐字节相同，见
+[fullrev 报告 §9](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md)）。
+
+### 8.2 未完成部分（如实延后，不伪造 verified）
+
+| 缺口 | 现状 | 归属 |
+| --- | --- | --- |
+| FR-09 静态 golden 扩大 | `test/goldens/ast` 仍 **25** 个；gate 12 `25/25` | 原 v1.2.11 测试批 |
+| FR-09 负例诊断码断言 | 365 个裸负例只部分加诊断码；关键文案仍 `grep -Fq` | 同上 |
+| FR-19 TSan 夹具 | 仍 2 个 TSan 夹具 | 同上 |
+| FR-19 `test/gates` 进 CI | 6 个 `*_test.sh`，`ci.yml` 只跑 `version_coherence_test.sh`（1/6） | 同上 |
+| 语言 conformance 子层 | 无；`test/package-conformance/` 是包合同，不是语言条款 | 同上 |
+
+**延后触发条件（二选一，任一命中即重开本卡）**：
+
+1. 下一测试批（原映射的 `v1.2.11` 号）开工，开始交付 FR-09/FR-19 任一项；
+2. 语言 conformance / golden / TSan 被单独立卡，本卡转为新卡的父条目并在新卡关闭。
+
+在此之前本卡保持 `deferred`；`1.3.0` 的交付范围**不包含**上述缺口，不得在 `1.3.0`
+收口记录里把它们算作已交付。
+
+### 8.3 结论
+
+FR-03 与 FR-08 的已交付部分有独立证据（硬门禁、驱动、更名、SH-128 修复）；FR-09/19
+未完成，按上方触发条件延后。本卡整体 **`deferred`**，不是 `verified`。

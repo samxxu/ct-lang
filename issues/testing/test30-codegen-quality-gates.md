@@ -6,8 +6,8 @@
 | 定性 | 门禁/基线/回归，不是语言特性 |
 | 严重度 | **High（P1；没有门禁则 SH-130/131/132 无法防回退）** |
 | 锚点 | `a5c249c9`；[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) §6；[评估](../../docs/reviews/2026-12-02-generated-c-quality-review-assessment.md) §3 |
-| 状态 | **open** |
-| 窗口 | **v1.2.4**（G1/G2 先建 baseline；G3/G4 随 v1.2.6 收紧） |
+| 状态 | **deferred** |
+| 窗口 | **v1.2.4/v1.2.6 已交付 clang 侧**；**GCC 基线与跨机 Linux 行延后**，触发条件见 §8 |
 | 负责人 | TEST（脚本）；DEV（emit 配合）；VERIFY（baseline）；REV（阈值签收） |
 | 依据 | 默认 build 57 个全局 `T`；单文件 1,381 行/`main` 1,371；重复 include/原型；`__ct_sret` 18 处；仓库无 `.clang-format` |
 | 关联 | [SH-130](../selfhost/sh130-single-file-emit-layout.md)、[SH-131](../selfhost/sh131-codegen-portability-symbols.md)、[SH-132](../selfhost/sh132-emitter-cleanup.md)、[TEST-28](test28-full-review-gates-conformance-goldens.md) |
@@ -196,3 +196,60 @@ CI 自动生成，仍有“升基线需评审”的口径。本沙箱无法运�
 - `test/codegen-cross-os.tsv` 为发布记录，缺失只提示、不阻断（卡片 §3），
   不新增硬门禁；
 - 未跑 Linux/GCC：宿主限制，明确记录，不把 skip 当通过。
+
+## 8 收口（DEFERRED，2026-12-04）
+
+> clang 侧已交付并有复核证据；GCC 基线与跨机 Linux 行未完成，front-matter 转
+> `deferred`，**不置 `verified`**。版本仍 `1.2.6`；未改 G1–G4 判定逻辑、未改阈值、
+> 未 bump、未 tag。
+
+### 8.1 已交付部分与证据
+
+```console
+$ bash selfhost/check-codegen-quality.sh .temp/audit/ct-ast      # 不带 --soft，硬跑
+PASS G1-T1 (0 warnings on 15 corpora)
+PASS G1-T2 (every count <= baseline)
+PASS G2 greeter/T: 56 <= baseline 56
+PASS G3 (two directories, byte-identical after path normalisation)
+G4: counts recorded (soft in v1.2.4)
+PASS golden greeter / match_adt / functor
+sh131-portability: 26 passed, 0 failed
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+```
+
+| 判据 | 结果 |
+| --- | --- |
+| 脚本 + 15 语料可重复运行 | `selfhost/check-codegen-quality.sh`；连续两次逐行相同（[fullrev 报告 §5](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md)） |
+| G1-T1 全语料 0 | 15/15 |
+| G1-T2 ratchet | 每条计数 ≤ 基线；v1.2.6 清零 5 条后无 G1-T2 行 |
+| G2 | greeter 全局 `T` = 56（基线 56） |
+| G3 同机确定性 | 两目录归一后 `cmp` 一致 |
+| G4 | 计数入库（soft，设计如此） |
+| golden | `greeter` / `match_adt` / `functor` 3/3 |
+| 基线行数 | `test/codegen-baseline.tsv` = **92** 行（表头 + 1 G2 + 90 G4），§5 已从 97 回填 |
+| 跨机记录骨架 | `test/codegen-cross-os.tsv` 三行 macOS-arm64 参考行；`sha256` 为实测、不是占位；`diff` 栏写明 Linux row pending |
+| 接线 | `check-all.sh:128-133` 以 `--soft` 调；`.github/workflows/ci.yml:139-142` macOS job 硬跑 |
+
+### 8.2 未完成部分（如实延后，不伪造）
+
+| 缺口 | 证据 | 影响 |
+| --- | --- | --- |
+| 无 `compiler=gcc` 基线 | `cut -f3 test/codegen-baseline.tsv` → 91 `clang`（另 1 行表头）；`grep -c gcc` = 0 | Linux 硬跑按 §1.4 报 `NO-BASELINE` 并失败；GCC 的 G1–G4 未被门禁覆盖 |
+| 无跨机 Linux 行 | `test/codegen-cross-os.tsv` 3 行均为 `macos-arm64` | §3「发布 tag 附一条跨机记录」只有形式、缺第二个 OS |
+| 本地主线仍 soft | `check-all.sh:128-130` 带 `--soft` | 本地 `check-all` 不会因 G1–G4 阻断；硬阻断只在 macOS CI |
+
+**延后触发条件（任一命中即重开本卡）**：
+
+1. 有一台带 GNU GCC 的 Linux 主机/runner 跑 `ubuntu-gcc` 作业，把
+   `CC=gcc selfhost/check-codegen-quality.sh --baseline` 的行追加入
+   `test/codegen-baseline.tsv`，并由 REV 签收；
+2. 下一次发布（含 `1.3.0` 或后续 tag）的发布检查表要求补齐
+   `test/codegen-cross-os.tsv` 的 Linux/GCC 行时，随该发布记录一并采集。
+
+在触发前保持 `deferred`。「宿主没有 GNU GCC」是环境限制，不是通过；不得把
+macOS 的 3 行参考记录当作跨机已完成。
+
+### 8.3 结论
+
+clang 侧 G1–G4、golden、收敛基线与 macOS 硬门禁已交付且复核通过；GCC 基线与跨机
+Linux 行未完成。本卡整体 **`deferred`**，不是 `verified`。

@@ -6,7 +6,7 @@
 | 定性 | **bug（语言特性欠账，不是新特性）**：头文件把泛型实例用于按值字段，却只在 `.c` 里给完整定义，生成非法 C；按 [D-037](../../docs/decisions/D-037.md) 的 **C 规则**落地（完整布局或只有 tag） |
 | 严重度 | **High（P1：导出接口不可用，且 `ct check` 不报错，落到 cc 才失败）** |
 | 锚点 | `2026-12-02` 所有者裁定“是语言特性的欠账，是 bug，需要完整的修复”；外部复现 `ct v1.2.2` |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **1.3.0**（破坏性 MINOR，**非 patch**；受 `blocked-by` 约束，LANG-50 未合入则不得开工） |
 | blocked-by | [LANG-50](lang-50-exported-header-incomplete-instance-diagnostic.md) 诊断先行（唯一阻塞项）。B1/B3 已由 [LANG-29](lang-29-adt-match-complete.md) 交付并 `verified`（2026-11-24），不再是阻塞项；[LANG-28](lang-28-json-tree-b.md) 仅作历史依据。ABI 方向已由 [D-037](../../docs/decisions/D-037.md) 定为 **C** |
 | 负责人 | DEV（EmitHeader/EmitDecl/LModulePlan/分类器）；ARCH（D-037 / §4.51 / §4.11.2 口径）；VERIFY（布局/胶体/ASan）；REV（golden/ABI） |
@@ -598,3 +598,72 @@ ASan/UBSan 覆盖有效；该脚本按设计 `detect_leaks=0`（编译器 arena 
   当前产物复跑。
 - 生成头在失败路径可能留下 `.ctbuild/Vec.h` 等层头，但不产生可消费的
   `.h`/`.c` 组合；`ct build` 在 cc 前非零退出。
+
+## 11 收口（VERIFIED，2026-12-04）
+
+> **版本仍 `1.2.6`**：`CTC_VERSION` 未动，**未 bump `1.3.0`、未打 tag**。
+> 本卡按 `verified` 关闭的是「实现 + REV 复核」，不是发布；`1.3.0` 的版本 bump
+> 与 annotated tag 由所有者在收口时手工执行。
+
+### 11.1 REV 报告与处置链
+
+| 阶段 | 报告 | 对应处置 |
+| --- | --- | --- |
+| 初次复核（提出 F1–F5） | [2026-12-04-lang51-rev.md](../../docs/reviews/2026-12-04-lang51-rev.md) | 本卡 §9.1–§9.6（F1 p88 pin / F2 互递归与前向 / F3 leak / F4 英文镜像 / F5 ABI 字段） |
+| F1–F5 修复复核（提出 P1/P2） | [2026-12-04-lang51-fix-rev.md](../../docs/reviews/2026-12-04-lang51-fix-rev.md) | 本卡 §10.1–§10.4（P1 seed 重钉 / P2 无 namespace 与嵌套前向） |
+
+- 初次 REV：S1–S3 功能面通过；F1–F5 五项按上表处置后复核，F1/F3/F4/F5 通过，
+  F2 为「有条件通过」，并发现 P1（seed 陈旧、gate 13 红）与 P2（两处前向仍落 `cc`）。
+- P1/P2 处置：`cdc220c60` 重钉 seed；`753861b2b` 按类型拼写识别前向；红证
+  `a0dc8ca99`（`lang51: 37 passed, 4 failure(s)`），绿证 `lang51: 41 passed, 0 failure(s)`。
+- 收口结论：**F1–F5 与 P1/P2 全部关闭**；`check-all`、`check-ast`、`check-seed`、
+  `p88metrics`、`l50`/`p73`/`p46` 均绿（§9.7、§10.4）。
+
+### 11.2 收口复核（本 worktree，独立复跑）
+
+编译器由冻结 seed 构建（`sh selfhost/seed-ct.sh build .temp/prep13/ct-ast`，
+`ct-ast v1.2.6`），未用工作树当前产物：
+
+```console
+$ sh test/ast/lang51_export_layout.sh .temp/prep13/ct-ast
+lang51: 41 passed, 0 failure(s)          # exit 0；含 mutual/forward_plain/forward_nested 固定诊断、ABI 字段与 leaks 0
+$ sh test/ast/lang50_export_layout.sh .temp/prep13/ct-ast
+lang50: 0 failure(s)                     # exit 0
+$ sh test/ast/p73_export.sh $PWD/.temp/prep13/ct-ast
+OK p73/export (opaque tag + pointer surface, Ct by-value refusal)
+$ sh test/ast/p46_map.sh $PWD/.temp/prep13/ct-ast
+p46/map-user-struct: 0 failure(s)
+```
+
+门禁（见 §9.7 / §10.4）与 `check-seed` 由本 worktree 复跑；`check-docs`、`g0`/`g1`/`g6`/`g8`/`g9`
+由本轮 prep13 收口记录复跑。复核环境仍为 macOS / arm64 / Apple clang 21.0.0。
+
+### 11.3 破坏性迁移清单（保留，随 `1.3.0`）
+
+[§8.6](#86-破坏性迁移清单随-130不以-patch-混入) 仍是 `1.3.0` 的迁移清单，**不因本卡
+`verified` 而删除或降级**；收口后原文继续有效。八项摘要（细节与命令以 §8.6 为准）：
+
+1. 混合可见性导出类型降为 tag，消费方改用 `X *` + 指针 API；
+2. 按值使用在 Ct 硬错（局部/全局/字段/参数/返回/数组/`sizeof`，含定义单元）；
+3. 删除 `#ifdef CT_UNIT_PRIVATE`，公开头与实现视图同尺寸；
+4. 实例布局/方法与唯一属主头/单元同落码，手工 C 集成须包含属主头并链接全部产物；
+5. 实例方法变为属主单元外部符号，`nm` 面变大，`.abi.h` 公开声明不变；
+6. `Foo { Vec<Foo> }` / 互递归等按值不可闭合形态给固定诊断，不再落 `cc`；
+7. 层活集补洞：类型只用的层单元进入产物与头包含，文件集可能大于 v1.2.6；
+8. `Vec<int>` / `Map<int,int>` / `Vec<Foo *>` / `Map<char *, Foo *>` 不回归。
+
+### 11.4 指针与前向边界（保留，不声称已修）
+
+- **指针实参的声明前引用**（`Vec<B *>` 写在 `B` 前）仍只在 `cc` 失败；它不属于
+  REV P2 的两个按值形态，本轮未改（§10.5）。若消费方需要，另立条目，不在本卡内
+  冒充已修。
+- 用户自定义泛型 + 两个不同非内建按值实参（如 `Pair<A,B>`）仍无法由单一头闭合，
+  保留 LANG-50 的按值诊断，消费方应改用指针（§8.7）。
+- Linux 的 ASan/LSan 腿未在本机执行（Apple clang 无 LSan）；macOS `leaks` 为 0/0，
+  CI 的 Linux LSan 结果按 CI 记录，不把 macOS 的 0/0 当作 Linux 已过。
+
+### 11.5 结论
+
+LANG-51 的 S1–S4、REV F1–F5 与 P1/P2 修复均在仓库内落地，夹具与门禁复核通过，
+状态置 **`verified`**；版本仍 `1.2.6`，`1.3.0` 仅处于「仓库内已准备」状态，
+**未 bump、未 tag**，其发布动作由所有者手工执行。

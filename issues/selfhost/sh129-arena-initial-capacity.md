@@ -6,8 +6,8 @@
 | 定性 | 性能/内存优化；不改语言与生成物 |
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（待基线，不占版本）** |
-| 状态 | **open** |
-| 窗口 | **v1.2.6 内实现**（2026-12-04；基线/复测见 §7，待 REV 复核；不单占补丁号） |
+| 状态 | **verified** |
+| 窗口 | **v1.2.6 内实现**（2026-12-04；基线/复测见 §7，REV 复核见 §8；不单占补丁号） |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-17；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [Arena.h.ct](../../selfhost/ct-ast/runtime/arena/Arena.h.ct)、[Limits.h.ct](../../selfhost/ct-ast/frontend/sym/Limits.h.ct) |
 | 依据 | `grow_nodes` 首次用 `MAX_NODES`（262144）个 `Node`；旧推算 148 B ≈ 37 MiB，2026-12-04 实测 `sizeof(struct Node)` = 96 B ≈ 24 MiB（§7.1），单行输入也分配满 |
@@ -150,3 +150,43 @@ t50/t25 1.85–1.93×（阈值 2.2× / 5s）。生成 C 与用户语料逐字节
 
 红证：`acc377f2b`（`test/ast/p129_arena.sh` 在 baseline 上 3 档全红，27.4 MiB）；
 绿证：上述复测 + `p129_arena: OK`。
+
+## 8 收口（VERIFIED，2026-12-04）
+
+> REV 独立复核通过，front-matter 转 `verified`。版本仍 `1.2.6`；未改 `MAX_NODES` /
+> `NODE_LIMIT` 常量本身，未 bump、未 tag。
+
+### 8.1 复核依据
+
+- 完整报告：[2026-12-04-fullrev-leftovers-rev.md](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md)
+  §7「SH-129：arena 首次容量」，结论为**通过、可转 `verified`**。
+- 报告 §7.1 的三档 RSS（改前 `1db2ea75d` / 改后 HEAD，同机同 `CC`、seed 构建）：
+
+| 输入 | 改前 | 改后 | 比值 |
+| --- | --- | --- | --- |
+| 1 行 | 26.8 MiB（28,065,792 B） | 3.1 MiB（3,276,800 B） | 8.56× |
+| 10 行 | 26.9 MiB（28,164,096 B） | 3.2 MiB（3,391,488 B） | 8.30× |
+| 100 行 | 27.0 MiB（28,344,320 B） | 3.4 MiB（3,538,944 B） | 8.01× |
+
+- `p129_arena` 三次中位：**3184 / 3264–3280 / 3440 KiB**，与 §7.1 的
+  「27,376 → 3,200 / 3,296 / 3,456 KiB」同量级；`CT_ARENA_INIT=262144` 仍能分配旧容量，
+  覆盖口未移除。
+- 首次 `grow_nodes`：**cap=4096**（`MAX_NODES/64`），50k 共 6 次
+  （4096→8192→16384→32768→65536→131072），与 §7.2 一致。
+- 50k 不回归：交错 10 轮 `pre 0.207s` vs `new 0.207s`，`ratio 0.999`；
+  `perf-sec08` 的 50k 0.204s、1.99×/1.99× 同口径。
+- `tools/limits_sync.py --check` → `52 caps, 121 mirrors, 0 drift`；
+  `check-seed.sh` → 95 .c + 97 .h 两轮逐字节一致。
+
+### 8.2 证据链映射（HEAD 链）
+
+§7.2/§7.4 引用的 `63a87df93`（实现）与 `acc377f2b`（红证）来自旁支 `issue/fullrev`；
+本 worktree 的等价提交为 `fc630e4d0`（实现）与 `cde52394b`（红证），树逐字节相同
+（[fullrev 报告 §9](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md)）。收口按
+HEAD 链记为：红 `cde52394b` → 实现 `fc630e4d0`；不把旁支 sha 当作本分支祖先。
+
+### 8.3 结论
+
+卡片 §4 的验收项（基线、目标、50k 不回归、生成 C 不变、`check-seed` 两轮）全部满足，
+REV 复核通过，状态置 **`verified`**。本卡**不占版本**：arena 改动进入 `v1.2.6` 之后的
+仓库树，不单独 +PATCH，也没有 tag。

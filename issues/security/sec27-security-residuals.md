@@ -6,7 +6,7 @@
 | 定性 | 已接受残余 / 加固缺口 |
 | 严重度 | Medium（P2；单项按原卡定级） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-11；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.1**（SEC-27 整体收口） |
 | 负责人 | SEC（残余复核）；DEV（TOCTOU/`$top`）；REV（风险签收） |
 | 依据 | 8 项残余分散在 SEC-14/22/24 等卡：安装器 TOCTOU、`$top` 链接、跨进程同名 common symbol、`PATH` 继承、post-link 注入、`build.sh` 回退、`ld -r` 前缀、root 安装写穿 |
@@ -155,3 +155,48 @@ check-install: OK (seed-built ct, clean copy, version 1.2.6)    # exit 0；28 �
 bash test/security/run.sh        # 10 PASS, 0 EXPECTED-FAIL
 bash selfhost/check-install.sh   # 28 ok, 0 FAIL
 ```
+
+## 8 收口（VERIFIED，2026-12-04）
+
+> REV 独立复核通过，front-matter 转 `verified`。版本仍 `1.2.6`；未改代码、未 bump、
+> 未 tag。
+
+### 8.1 复核依据
+
+- 完整报告：[2026-12-04-fullrev-leftovers-rev.md](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md)
+  §6「SEC-27：8 项安全残余」：逐项核对 §7.1 的 8 行结论、证据链接与威胁模型，
+  结论为**通过、可转 `verified`**。
+- 威胁模型：[`docs/security/threat-model.md`](../../docs/security/threat-model.md)（信任边界 5 条、
+  假设 4 条、§2 的 8 行表与逐项说明、§4「不声称覆盖」5 条）。
+- 安装器残余登记：[`docs/dist.md`](../../docs/dist.md) §6。
+- 结论分布（§7.1）：`fixed` 1 项（`$top` 链接）、`closed` 1 项（`ld -r` 前缀，当前实现不存在该面）、
+  `accepted` 6 项（TOCTOU、跨进程 common symbol、`PATH` 继承、post-link 注入、
+  `build.sh` 回退、root 安装写穿）。
+
+### 8.2 复核证据（REV 复跑）
+
+```console
+$ bash test/security/run.sh | tail -2
+security probes: 10 PASS, 0 EXPECTED-FAIL
+security probes: OK
+
+$ bash selfhost/check-install.sh | tail -1
+check-install: OK (seed-built ct, clean copy, version 1.2.6)   # 28 ok, 0 FAIL
+```
+
+- `test/security/run.sh` 是 `selfhost/check-all.sh` 的第 14 道硬门禁（fail-closed），
+  不是 `|| true`。
+- 8 项均有 `fixed` / `accepted` / `closed` 结论与证据链接；`fixed` 只在 §7.1 处置段，
+  未写入 `status`。
+- 未见「把未观测面写成已修复」：第 3–8 项是接受/关闭结论，不是新 PoC；TOCTOU 与
+  root 写穿的残余条件已在威胁模型与 §7.1 写明。
+
+### 8.3 边界（verified 的含义）
+
+`verified` 表示「8 项均有结论、证据与威胁模型登记，且 REV 复核通过」，**不表示残余风险已消除**：
+
+- 安装器 TOCTOU 的 `test -L`→`cd` 与目录刷新两段在 POSIX shell 内不可原子化，
+  仍是 `accepted`（§7.1 第 1 项）。
+- root 安装写穿仍是 `accepted`：安装器只从可信源码树安装，共享前缀父目录须 root 独占，
+  安装器不是提权工具（§7.1 第 8 项）。
+- 跨进程 common symbol 仍是 `accepted` 边界，不依赖链接器兜底（§7.1 第 3 项）。

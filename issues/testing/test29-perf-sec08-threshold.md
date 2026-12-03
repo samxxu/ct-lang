@@ -6,8 +6,8 @@
 | 定性 | 门禁阈值收紧 |
 | 严重度 | **Low（P3）** |
 | 优先级 | **P3（v1.2.4）** |
-| 状态 | **open** |
-| 窗口 | **v1.2.4**（质量门禁批；原 v1.2.18 收敛回本批） |
+| 状态 | **deferred** |
+| 窗口 | **v1.2.4 阈值已交付（2.2×）**；**CI/nightly 样本延后**，触发条件见 §9 |
 | 锚点 | `600d3178`（2026-12-02）；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-18；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
 | 文件 | [perf-sec08.sh](../../test/security/perf-sec08.sh) |
 | 依据 | 现行倍率上限 2.5×；线性为 2.0×，收紧 10% 即 2.2×；近期实测 1.72–1.97× |
@@ -148,3 +148,38 @@ security/sec08: OK    # exit 0
 
 **仍 pending**：CI/nightly 的一组中位与倍率（沙箱无 runner 访问），首次
 nightly 成功后回填 §6；本卡不因此提前标 `verified`。
+
+## 9 收口（DEFERRED，2026-12-04）
+
+> 阈值与本地基线已交付并复核；CI 样本未取得，front-matter 转 `deferred`，
+> **不置 `verified`**。版本仍 `1.2.6`；未调阈值、未改重复次数、未 bump、未 tag。
+
+### 9.1 已交付部分与证据
+
+| 判据 | 结果 |
+| --- | --- |
+| 两个倍率上限 2.5× → **2.2×** | `test/security/perf-sec08.sh:14-21` 断言 `t25/t12.5 ≤ 2.2x`、`t50/t25 ≤ 2.2x`、50k 中位 ≤ 5s；三档 12.5k/25k/50k、各 3 次取中位，tail 仍在 50002 行 |
+| 本地 ≥10 轮基线 | §6 的 10 轮表：`t25/t12.5` 1.85–1.91×、`t50/t25` 1.90–2.00×、50k 0.196–0.203s |
+| 收紧后连续多轮绿 | §6 两轮 1.84×/1.96×、1.90×/1.92×；§8 修复后另两轮 1.96×/2.02×、1.85×/1.93× |
+| `ct check` 大输入冲突已修 | SH-128 动态成环图（HEAD 链 `3496ba5de` 红 → `1db2ea75d` 修复；旁支 `69f488aa8` 与本树等价） |
+| REV 复核 | [2026-12-04-fullrev-leftovers-rev.md](../../docs/reviews/2026-12-04-fullrev-leftovers-rev.md) §4：本地判据通过、阈值未被绕开 |
+
+### 9.2 未完成部分：CI/nightly 样本
+
+- 本沙箱无 GitHub Actions runner：nightly 从未成功运行，无法取得 CI 环境的一组
+  `t25/t12.5` / `t50/t25` 中位与 50k 中位。
+- 不伪造 CI 数字；§6 的「CI 样本 pending」保持原文。
+
+**延后触发条件（任一命中即重开本卡）**：
+
+1. nightly（`.github/workflows/nightly.yml:72-85`）首次成功运行，日志给出三档中位与
+   倍率；把该组样本回填 §6 后由 REV 转 `verified`；
+2. CI runner 恢复并至少成功跑一次 `perf-sec08`（可先手动触发 `workflow_dispatch`）。
+
+在此之前保持 `deferred`。`1.3.0` 不因本卡缺口阻塞，但也不得把 50k/倍率的「CI 已跑」
+写进发布记录。
+
+### 9.3 结论
+
+阈值 2.2×、三档输入、tail 断言与本地 10 轮基线均已交付且有证据；唯一缺口是 CI 样本，
+按上方触发条件延后。本卡整体 **`deferred`**，不是 `verified`。
