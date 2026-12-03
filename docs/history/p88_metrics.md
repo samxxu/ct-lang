@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1610 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=114625 io_cap=2048
+     emitted_before=48223 emitted_after=114960 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -943,3 +943,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   保留 emitter 的 64 绑定硬上限（AST 回退报同一条诊断），行表本身仍为
   `Vec`。发射 C 114622 → 114625（+3）。用户语料 1,254 文件逐字节、
   25 goldens、自举两轮与 seed 两轮（90 .c + 92 .h）不变。
+
+- **SH-126 B4 LowerTypes 拆分后的 live 校准**：类型 / 拼写 / 结构查询
+  （43 个 `pub` + 5 个私有）搬入 `backend/lir/LowerTypes.h.ct`，宿主
+  `Lower.h.ct` 6,809 → 5,749 行，跨单元调用改为命名空间限定。发射 C
+  114625 → 114960（+335：新单元的函数体与前向声明；只改编译器自身源码）。
+  用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
+  （91 .c + 93 .h）不变；`Emitter.h.ct` 仍 1610，切片清单仍为 76。
