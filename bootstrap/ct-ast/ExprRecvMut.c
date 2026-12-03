@@ -311,7 +311,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprRecvMut.h.ct:147 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprRecvMut_recv_mut_check(void *self, int recv, const char * rtype, int is_mut, int line, int col, const char * method) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     char msg[MAX_TEXT * 2];
     const char * t;
     int k;
@@ -353,12 +353,12 @@ const struct frontend_parse_ExprRecvMut_vtbl ct_frontend_parse_Expr_frontend_par
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

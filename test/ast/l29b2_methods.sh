@@ -70,7 +70,7 @@ if [ -f "$c" ]; then
     fi
 
     # a `match` over the receiver dereferences it once and keeps the value form
-    if has "$c" "struct Cell __ct_match" && has "$c" "*(_self)"; then
+    if has "$c" "struct Cell _ct_match" && has "$c" "*(_self)"; then
         ok
     else
         bad "match(self) is not lowered to a value match over the receiver"
@@ -96,7 +96,7 @@ if [ -f "$c" ]; then
         bad "a custom subscript was lowered to C pointer arithmetic"
     fi
     # method on a temporary: one hoisted receiver, addressed in place
-    if has "$c" "ct_Slot_twice(&__ct_tmp" && has "$c" "ct_Cell_get(&c, ct_index())"; then
+    if has "$c" "ct_Slot_twice(&_ct_tmp" && has "$c" "ct_Cell_get(&c, ct_index())"; then
         ok
     else
         bad "a method call on a subscript result was not materialised once"

@@ -254,7 +254,7 @@ struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
 static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
-    struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
+    struct frontend_parse_MapBuild *_self = self;
     char * arg;
     char * root;
     int argcap;
@@ -482,7 +482,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
-    struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
+    struct frontend_parse_MapBuild *_self = self;
     char * o = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
     int i = 0;
     int n = 0;
@@ -580,7 +580,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
-    struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
+    struct frontend_parse_MapBuild *_self = self;
     const char * src;
     const char * dst;
     const char * param;
@@ -743,7 +743,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
 
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1123 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
-    struct frontend_parse_MapBuild *_self = (struct frontend_parse_MapBuild *)self;
+    struct frontend_parse_MapBuild *_self = self;
     const char * tname;
     const char * rtrait;
     const char * inst;
@@ -1172,12 +1172,12 @@ const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

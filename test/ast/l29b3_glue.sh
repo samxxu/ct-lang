@@ -57,14 +57,14 @@ if [ -f "$tmp/glue.c" ]; then
     fi
     # the constructor retains a place argument; the factory's local release then
     # cannot free what the returned value holds
-    if grep -q 'Tag = 0.* = (ct_String_retain(&(s)))' "$c" 2>/dev/null \
-       || grep -q 'Text = { .s = (ct_String_retain(&(s)))' "$c"; then
+    if grep -q 'Tag = 0.* = (ct_String_retain(&s))' "$c" 2>/dev/null \
+       || grep -q 'Text = { .s = (ct_String_retain(&s))' "$c"; then
         ok
     else
         bad "the constructor does not retain an owning place argument"
     fi
     # a match binding is a retained copy, and the enclosing value releases once
-    if has "$c" "ct_String_retain(&(__ct_match" && has "$c" "ct_Msg_release(&m);"; then
+    if has "$c" "ct_String_retain(&_ct_match" && has "$c" "ct_Msg_release(&m);"; then
         ok
     else
         bad "the match binding retain / scope release edge is missing"
@@ -295,7 +295,7 @@ CT
 if ! "$CT" "$tmp/view.ct" -o "$tmp/view.c" >"$tmp/o" 2>&1; then
     bad "the Vec.get view fixture did not compile"
     dump "$tmp/o"
-elif has "$tmp/view.c" "Msg_retain(&(Vec_M" || has "$tmp/view.c" "M_retain(&(Vec_M" \
+elif has "$tmp/view.c" "Msg_retain(&Vec_M" || has "$tmp/view.c" "M_retain(&Vec_M" \
      || grep -q 'M_release(&g);' "$tmp/view.c"; then
     bad "a Vec.get view binding was treated as an owner (double release risk)"
 else

@@ -8,7 +8,7 @@
 #   1. every one of the 15 TEST-30 corpora compiles with
 #      `cc -std=c99 -pedantic-errors -c` (no C11/GNU extension);
 #   2. no generated corpus carries a GNU statement expression, a
-#      `__ct_sret` / `__ct_ret` scaffolding name, or a column-0 bare block;
+#      `_ct_sret` / `_ct_ret` scaffolding name, or a column-0 bare block;
 #   3. a linked greeter exports only `main` and `ct_*` global text symbols;
 #   4. an internal (non-pub) function survives as a local `t` symbol in a
 #      `-g` build, so stripping debug info is not the way the gate got green;
@@ -65,7 +65,7 @@ for spec in $corpora; do
     if grep -q '({' "$out"; then
         bad "statement expression $slug"
     fi
-    if grep -Eq '__ct_sret|__ct_ret([^v]|$)' "$out"; then
+    if grep -Eq '_ct_sret|_ct_ret([^v]|$)' "$out"; then
         bad "sret scaffolding $slug"
     fi
     if grep -q '^{' "$out"; then

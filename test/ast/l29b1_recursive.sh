@@ -66,7 +66,7 @@ if [ -f "$tmp/rec.c" ]; then
         bad "a pre-emitted shell is not the handle layout"
     fi
     # the ADT itself still carries its four ABI assertions
-    if [ "$(grep -c '__ct_sassert' "$c")" -eq 4 ] && has "$c" "int tag;"; then
+    if [ "$(grep -c '_ct_sassert' "$c")" -eq 4 ] && has "$c" "int tag;"; then
         ok
     else
         bad "the ADT layout lost its ABI assertions"

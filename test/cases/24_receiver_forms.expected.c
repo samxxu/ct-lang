@@ -39,8 +39,8 @@ struct Box {
 int main() {
     struct Person ps[3];
     {
-        for (unsigned long __ct_i = 0; __ct_i < 3; __ct_i++) {
-            ps[__ct_i].__greeter_vptr = &Person_Greeter_vtable;
+        for (unsigned long _ct_i = 0; _ct_i < 3; _ct_i++) {
+            ps[_ct_i].__greeter_vptr = &Person_Greeter_vtable;
         }
     }
     ps[0].name = "A";

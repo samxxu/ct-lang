@@ -230,7 +230,7 @@ struct runtime_arena_Arena * ct_runtime_arena_arena_get(void);
 static struct runtime_arena_Arena runtime_arena_g_arena = { .__runtime_arena_arenaops_vptr = &ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable };
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:262 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     int cap;
     struct runtime_arena_Node * grown;
     if ((_self->nodes && (_self->nnode < _self->nodecap)))     {
@@ -264,7 +264,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_nodes(void *self) 
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:275 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     if (_self->strpool)     {
         return 0;
     }
@@ -274,7 +274,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_grow_strpool(void *self
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:307 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int kind, int line) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     int n;
     const char * empty;
     if (_self->nnode >= NODE_LIMIT)     {
@@ -309,13 +309,13 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_alloc(void *self, int k
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:312 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_begin(void *self) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     return _self->nstrpool;
 }
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:321 */
 static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int c) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     if ((_self->nstrpool + 2) >= 262144)     {
         return (-1);
     }
@@ -329,7 +329,7 @@ static int ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_put(void *self, int
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:328 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     if (_self->__runtime_arena_arenaops_vptr->grow_strpool(_self) != 0)     {
         return;
     }
@@ -339,7 +339,7 @@ static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_end(void *self) {
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:337 */
 static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *self, int off) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     if ((!_self->strpool))     {
         return "";
     }
@@ -348,7 +348,7 @@ static const char * ct_runtime_arena_Arena_runtime_arena_ArenaOps_str_at(void *s
 
 /* selfhost/ct-ast/runtime/arena/Arena.h.ct:343 */
 static void ct_runtime_arena_Arena_runtime_arena_ArenaOps_reset(void *self) {
-    struct runtime_arena_Arena *_self = (struct runtime_arena_Arena *)self;
+    struct runtime_arena_Arena *_self = self;
     _self->nnode = 0;
     _self->noutconv = 0;
     _self->nargtemp = 0;
@@ -366,12 +366,12 @@ const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_Ar
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

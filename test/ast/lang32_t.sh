@@ -113,13 +113,13 @@ fi
 # one `ct_str_alloc` first segment, then `ct_str_append*` rows; the print path
 # no longer produces `ct_str_emit_raw` rows.
 if [ -f "$work/prog.c" ]; then
-    # Inspect only the two `__ct_fmt` statement-expression rows: the spliced
+    # Inspect only the two `_ct_fmt` statement-expression rows: the spliced
     # layer itself defines ct_str_alloc and String_* symbols, so a whole-file
     # grep would be meaningless.
     shape="$work/prog.shape"
-    grep -F '__ct_fmt' "$work/prog.c" >"$shape" 2>/dev/null || true
+    grep -F '_ct_fmt' "$work/prog.c" >"$shape" 2>/dev/null || true
     if [ ! -s "$shape" ]; then
-        bad "format shape" "no __ct_fmt statement-expression rows in the product"
+        bad "format shape" "no _ct_fmt statement-expression rows in the product"
     elif grep -Eq 'malloc|str_concat' "$shape"; then
         bad "format allocation" "$(tr '\n' ' ' <"$shape")"
     elif grep -qF 'ct_str_alloc("Hello, ", (int)((sizeof("Hello, ") - 1)))' "$shape" \

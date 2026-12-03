@@ -309,7 +309,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:169 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(void *self) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int sp;
     int sbol;
     int stok;
@@ -375,7 +375,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_suffix_kind(vo
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:190 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void *self, const char * ty, int subscript, int line, int col) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * label;
     (void)(_self);
     if (strchr(ty, '*') != 0)     {
@@ -396,7 +396,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_result_ok(void
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:264 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *self, int recv, const char * fname, int line, int col) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * rty;
     const char * base;
     const char * fty;
@@ -485,7 +485,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_field(void *se
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:315 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void *self, int recv, int idx, int line, int col) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * rty;
     const char * base;
     const char * rty2;
@@ -551,7 +551,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_subscript(void
 
 /* selfhost/ct-ast/frontend/parse/ExprOptional.h.ct:327 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprOptional_opt_lvalue_check(void *self, int n, int line, int col) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int at = n;
     while (((at >= 0) && ((_self->arena->nodes[at].kind == N_MEMBER) || (_self->arena->nodes[at].kind == N_ARROW))))     {
         at = _self->arena->nodes[at].a;
@@ -571,12 +571,12 @@ const struct frontend_parse_ExprOptional_vtbl ct_frontend_parse_Expr_frontend_pa
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

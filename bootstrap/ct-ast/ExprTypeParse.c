@@ -331,7 +331,7 @@ static __attribute__((unused)) int ct_functor_parse(struct frontend_parse_Expr *
 static const char * frontend_parse_g_expr_inst_override = 0;
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:402 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_functor_type_ahead(void *self) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))))     {
         return 0;
     }
@@ -343,14 +343,14 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_functor_type_ahea
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:424 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_is_type_word(void *self, const char * w) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:439 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int w;
     (void)(_self);
     if ((*n) > 0)     {
@@ -370,7 +370,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_type_append(void 
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1056 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *self, char * out, int cap) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int n;
     (void)(_self);
     n = 0;
@@ -633,23 +633,23 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                     if (qti < 0)                     {
                         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "unknown qualified type name");
                     }
-                    int __ct_match31 __attribute__((unused)) = (_self->sym->types[qti].kind);
-                    if (1 && (__ct_match31 == 1))                     {
+                    int _ct_match31 __attribute__((unused)) = (_self->sym->types[qti].kind);
+                    if (1 && (_ct_match31 == 1))                     {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)                         {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match31 == 5))                     {
+                    else if (1 && (_ct_match31 == 5))                     {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "enum") != 0)                         {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match31 == 6))                     {
+                    else if (1 && (_ct_match31 == 6))                     {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "union") != 0)                         {
                             return (-1);
                         }
                     }
-                    else if (1 && (__ct_match31 == 7))                     {
+                    else if (1 && (_ct_match31 == 7))                     {
                         if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)                         {
                             return (-1);
                         }
@@ -790,8 +790,8 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                 }
                 break;
             }
-            int __ct_match32 __attribute__((unused)) = (_self->sym->types[ti].kind);
-            if (1 && (__ct_match32 == 1))             {
+            int _ct_match32 __attribute__((unused)) = (_self->sym->types[ti].kind);
+            if (1 && (_ct_match32 == 1))             {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
@@ -800,7 +800,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match32 == 5))             {
+            else if (1 && (_ct_match32 == 5))             {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "enum") != 0)                 {
                     return (-1);
                 }
@@ -809,7 +809,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match32 == 6))             {
+            else if (1 && (_ct_match32 == 6))             {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "union") != 0)                 {
                     return (-1);
                 }
@@ -818,7 +818,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match32 == 7))             {
+            else if (1 && (_ct_match32 == 7))             {
                 if (_self->__frontend_parse_exprtypeparse_vptr->type_append(_self, out, cap, (&n), "struct") != 0)                 {
                     return (-1);
                 }
@@ -827,7 +827,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
             }
-            else if (1 && (__ct_match32 == 3))             {
+            else if (1 && (_ct_match32 == 3))             {
                 int sti = ct_frontend_sym_sym_adt_find_trait(_self->sym, rname);
                 _self->saw_trait = 1;
                 if (((sti >= 0) && _self->sym->traits[sti].is_static))                 {
@@ -1029,7 +1029,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1077 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type_text(void *self, const char * * out) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     char * buf;
     const char * pooled;
     int rc;
@@ -1057,7 +1057,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type_text(v
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1273 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * tname;
     const char * enc;
     char * * carg = 0;
@@ -1229,7 +1229,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type(v
 
 /* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1294 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     char * buf;
     const char * pooled;
     int rc;
@@ -1267,12 +1267,12 @@ const struct frontend_parse_ExprTypeParse_vtbl ct_frontend_parse_Expr_frontend_p
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

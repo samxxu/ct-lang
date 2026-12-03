@@ -501,12 +501,12 @@ static __attribute__((unused)) const char * ct_lir_tmp_prefix(int);
 static struct backend_lir_LModule backend_lir_g_lir;
 static struct backend_lir_LModulePlan backend_lir_g_plan;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -1030,31 +1030,31 @@ static __attribute__((unused)) const char * ct_lir_tmp_prefix(int kind) {
     switch (kind)     {
         case LTK_RECV:
             ;
-            return "__ct_recv";
+            return "_ct_recv";
         case LTK_OPT:
             ;
-            return "__ct_opt";
+            return "_ct_opt";
         case LTK_RET:
             ;
-            return "__ct_retval";
+            return "_ct_retval";
         case LTK_SRET:
             ;
-            return "__ct_retval";
+            return "_ct_retval";
         case LTK_NEW:
             ;
-            return "__ct_new";
+            return "_ct_new";
         case LTK_Q:
             ;
-            return "__ct_q";
+            return "_ct_q";
         case LTK_MATCH:
             ;
-            return "__ct_match";
+            return "_ct_match";
         case LTK_SOLD:
             ;
-            return "__ct_sold";
+            return "_ct_sold";
         default:
             ;
-            return "__ct_tmp";
+            return "_ct_tmp";
     }
 }
 /* selfhost/ct-ast/backend/lir/LModule.h.ct:958 */

@@ -258,12 +258,12 @@ int ct_frontend_parse_tscalar(const char *);
 int ct_frontend_parse_tstars(const char *);
 static __attribute__((unused)) int ct_trait_slot_dup(int, int);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

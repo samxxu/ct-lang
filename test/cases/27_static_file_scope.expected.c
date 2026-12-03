@@ -41,11 +41,11 @@ int main(void) {
     gs[1].__greeter_vptr->greet(&gs[1]);
     return 0;
 }
-static void __ct_init(void) __attribute__((constructor));
-static void __ct_init(void) {
+static void _ct_init(void) __attribute__((constructor));
+static void _ct_init(void) {
     {
-        for (unsigned long __ct_i = 0; __ct_i < 2; __ct_i++) {
-            gs[__ct_i].__greeter_vptr = &Person_Greeter_vtable;
+        for (unsigned long _ct_i = 0; _ct_i < 2; _ct_i++) {
+            gs[_ct_i].__greeter_vptr = &Person_Greeter_vtable;
         }
     }
 }

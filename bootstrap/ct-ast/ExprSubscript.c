@@ -331,7 +331,7 @@ static __attribute__((unused)) int ct_ckf_receiver_ok(struct frontend_parse_Expr
 static __attribute__((unused)) const char * ct_ckf_candidates_text(struct frontend_parse_Expr *, int);
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:596 */
 static const char * ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label_text(void *self, const char * bty) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * base;
     int inst;
     int n;
@@ -353,7 +353,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_i
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:611 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_label(void *self, const char * bty, char * out, int cap) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprsubscript_vptr->custom_index_label_text(_self, bty);
     if (t)     {
         snprintf(out, (size_t)(cap), "%s", t);
@@ -368,7 +368,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_labe
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:648 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_method(void *self, const char * bty, const char * name, int want, int line, int col, int writable, int idx_node, int call_node, int defer) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int m;
     int row;
     int inode;
@@ -395,7 +395,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_meth
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:766 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_method(void *self, const char * trname, const char * name, int want, int idx_node, int line, int col, int writable, int call_node) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int ti;
     int j;
     int nidx = 0;
@@ -527,7 +527,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_iface_index_metho
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:801 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_write_form(void *self, int e, int line, int col) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * bty;
     const char * suf;
     int idx;
@@ -566,7 +566,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_writ
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:837 */
 static const char * ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_index_suffix(void *self, const char * bty, int m, int row, int node) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     char * buf = 0;
     int cap = 0;
     int n;
@@ -613,7 +613,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprSubscript_custom_i
 
 /* selfhost/ct-ast/frontend/parse/ExprSubscript.h.ct:919 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprSubscript_const_key_fold(void *self, const char * bty, int recv, int idx, int line, int col, int writable) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * lit;
     const char * fname;
     const char * base;
@@ -745,12 +745,12 @@ const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_Expr_frontend_p
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

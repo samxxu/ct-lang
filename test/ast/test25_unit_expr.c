@@ -93,7 +93,7 @@ int main(void)
     /* ---- ctype_slice_range: every subslice erases to the slice struct ---- */
     t = ct_frontend_parse_ctype_slice_range(&ex, 5, &depth, 0);
     eq_int("ctype_slice_range returns a text", t != 0 ? 1 : 0, 1);
-    eq_str("ctype_slice_range spelling", t, "struct __ct_slice");
+    eq_str("ctype_slice_range spelling", t, "struct _ct_slice");
 
     printf("unit-expr: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

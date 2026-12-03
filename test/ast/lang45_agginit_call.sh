@@ -275,9 +275,9 @@ build_run multi "$work/multi"
 # A place field keeps exactly one retain, a fresh field none, and `unwrap` is
 # not wrapped a second time.
 if [ -f "$work/pair.d/prog.c" ]; then
-    if [ "$(grep -c 'p\.left = ct_String_retain(&(s));' "$work/pair.d/prog.c")" -eq 1 ] \
+    if [ "$(grep -c 'p\.left = ct_String_retain(&s);' "$work/pair.d/prog.c")" -eq 1 ] \
         && grep -q 'p\.right = ct_String_to_string(&s);' "$work/pair.d/prog.c" \
-        && ! grep -q 'ct_String_retain(&(ct_String_to_string' "$work/pair.d/prog.c"; then
+        && ! grep -q 'ct_String_retain(&ct_String_to_string' "$work/pair.d/prog.c"; then
         ok "J3 place retains once, fresh moves"
     else
         bad "J3 pair shape" "a place/fresh field lost its retain/move rule"

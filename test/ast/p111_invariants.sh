@@ -181,8 +181,8 @@ run_positive err
 run_positive chain
 
 # The chain really is materialised, not emitted as an unaddressable rvalue.
-if grep -q '__ct_tmp' "$work/chain.c"; then
-    ok "the receiver chain is materialised into __ct_tmpN"
+if grep -q '_ct_tmp' "$work/chain.c"; then
+    ok "the receiver chain is materialised into _ct_tmpN"
 else
     bad "the receiver chain was not materialised"
 fi

@@ -233,14 +233,14 @@ struct backend_emit_Init * ct_backend_emit_init_get(void);
 static struct backend_emit_Init backend_emit_g_init = { .__backend_emit_initops_vptr = &ct_backend_emit_Init_backend_emit_InitOps_vtable };
 /* selfhost/ct-ast/backend/emit/Init.h.ct:81 */
 static const char * ct_backend_emit_Init_backend_emit_InitOps_strip_quals(void *self, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     (void)(_self);
     return ct_unqual(type);
 }
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:97 */
 static int ct_backend_emit_Init_backend_emit_InitOps_type_has_vptr(void *self, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     const char * base;
     int si;
     (void)(_self);
@@ -257,7 +257,7 @@ static int ct_backend_emit_Init_backend_emit_InitOps_type_has_vptr(void *self, c
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:117 */
 static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_init(void *self, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     const char * tb;
     int si;
     int fi;
@@ -290,7 +290,7 @@ static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_init(void *self,
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:148 */
 static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self, const char * prefix, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     const char * base;
     FILE * f = (FILE *)((*_self->out));
     int si;
@@ -319,7 +319,7 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self,
         }
         low[i] = 0;
         if (u > 0)         {
-            fputs(", ", f);
+            fputs(",\n        ", f);
         }
         fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->use[u]);
     }
@@ -328,7 +328,7 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_items(void *self,
 
 /* selfhost/ct-ast/backend/emit/Init.h.ct:200 */
 static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts(void *self, const char * recv, const char * type, int ind) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     const char * tb;
     FILE * f = (FILE *)((*_self->out));
     int si;
@@ -378,9 +378,9 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_vptr_stmts(void *self,
     return _self->__backend_emit_initops_vptr->emit_array_field_vptrs(_self, si, recv, ind);
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:264 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:265 */
 static int ct_backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self, int si, int started, const char * raw) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
     int fi;
     int i;
@@ -460,8 +460,13 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self
             continue;
         }
         prefix = ct_tool_sh_ct_scratch_fmt(".%s", ct_frontend_sym_sym_adt_struct_field_at(_self->sym, si, fi)->name);
-        if (started)         {
+        if (started == 2)         {
             fputs(", ", f);
+        }
+        else         {
+            if (started)             {
+                fputs(",\n        ", f);
+            }
         }
         if (_self->__backend_emit_initops_vptr->emit_vptr_items(_self, prefix, ft) != 0)         {
             return (-1);
@@ -471,9 +476,9 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_field_vptrs(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:320 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:321 */
 static int ct_backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs(void *self, int si, const char * recv, int ind) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
     int fi;
     (void)(_self);
@@ -509,8 +514,8 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs(void
                 break;
             }
             ct_put_indent(f, (ind + depth));
-            fprintf(f, "for (unsigned long __ct_j%d = 0; __ct_j%d < %.*s; __ct_j%d++) {\n", depth, depth, (int)(bl), (d + 1), depth);
-            next = ct_tool_sh_ct_scratch_fmt("%s[__ct_j%d]", sub, depth);
+            fprintf(f, "for (unsigned long _ct_j%d = 0; _ct_j%d < %.*s; _ct_j%d++) {\n", depth, depth, (int)(bl), (d + 1), depth);
+            next = ct_tool_sh_ct_scratch_fmt("%s[_ct_j%d]", sub, depth);
             sub = next;
             depth++;
             d = (close + 1);
@@ -531,9 +536,9 @@ static int ct_backend_emit_Init_backend_emit_InitOps_emit_array_field_vptrs(void
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:350 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:351 */
 static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_nested_init(void *self, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     const char * tb;
     int si;
     int fi;
@@ -565,9 +570,9 @@ static int ct_backend_emit_Init_backend_emit_InitOps_type_needs_nested_init(void
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Init.h.ct:393 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:394 */
 static int ct_backend_emit_Init_backend_emit_InitOps_emit_elem_vptrs(void *self, const char * raw, const char * type) {
-    struct backend_emit_Init *_self = (struct backend_emit_Init *)self;
+    struct backend_emit_Init *_self = self;
     FILE * f = (FILE *)((*_self->out));
     int i;
     int depth;
@@ -642,12 +647,12 @@ const struct backend_emit_InitOps_vtbl ct_backend_emit_Init_backend_emit_InitOps
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -685,12 +690,12 @@ static __attribute__((unused)) const char * ct_base_type_key(const char * type, 
     }
     return ct_runtime_text_ct_intern_len(b, (int)(tl));
 }
-/* selfhost/ct-ast/backend/emit/Init.h.ct:402 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:403 */
 void ct_backend_emit_ct_init_bind(void * sym, void * * out) {
     backend_emit_g_init.sym = (struct frontend_sym_Symbols *)(sym);
     backend_emit_g_init.out = out;
 }
-/* selfhost/ct-ast/backend/emit/Init.h.ct:409 */
+/* selfhost/ct-ast/backend/emit/Init.h.ct:410 */
 struct backend_emit_Init * ct_backend_emit_init_get(void) {
     return (&backend_emit_g_init);
 }

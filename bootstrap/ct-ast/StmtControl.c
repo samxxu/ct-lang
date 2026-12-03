@@ -313,7 +313,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int k;
     int m;
     if (n < 0)     {
@@ -345,7 +345,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(voi
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     if (n < 0)     {
         return 0;
     }
@@ -372,7 +372,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void 
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
         return 0;
     }
@@ -387,7 +387,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_chec
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     (void)(_self);
     _self->nlabels = 0;
     _self->ngotos = 0;
@@ -405,7 +405,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *se
 
 /* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:230 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int i;
     int j;
     int k;
@@ -463,12 +463,12 @@ const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_par
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

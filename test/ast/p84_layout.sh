@@ -126,11 +126,11 @@ if [ -f "$tmp/adt.c" ]; then
     fi
     # ABI assertions: tag at offset 0 plus the union relationship
     if has "$c" 'offsetof(struct Shape, tag) == 0' \
-       && [ "$(grep -c '__ct_sassert' "$c")" -eq 4 ]; then
+       && [ "$(grep -c '_ct_sassert' "$c")" -eq 4 ]; then
         ok
     else
         bad "the layout does not publish its four _Static_asserts"
-        grep '__ct_sassert' "$c" | sed 's/^/    /' >&2
+        grep '_ct_sassert' "$c" | sed 's/^/    /' >&2
     fi
     # construction is a compound literal: no helper function, no vtable
     if has "$c" '((struct Shape){ .tag = 0, .u = { .Circle = { .r = ('; then
@@ -149,7 +149,7 @@ if [ -f "$tmp/adt.c" ]; then
         bad "an ADT product mentions a vtable / vptr"
     fi
     # no fallthrough: the arms are an if / else-if / else chain
-    if has "$c" "__ct_match0" && has "$c" "__ct_match0.tag == 0" \
+    if has "$c" "_ct_match0" && has "$c" "_ct_match0.tag == 0" \
        && has "$c" "else " && no "$c" "switch ("; then
         ok
     else
@@ -280,7 +280,7 @@ else
     else
         bad "the cross-unit ADT product did not build and run: $(cat "$tmp/o" 2>/dev/null)"
     fi
-    if has "$tmp/x/out/prog.c" "__ct_match0.tag == 0"; then
+    if has "$tmp/x/out/prog.c" "_ct_match0.tag == 0"; then
         ok
     else
         bad "the consumer did not emit the match chain"

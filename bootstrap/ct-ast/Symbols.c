@@ -448,7 +448,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__FnParam ct_Vec_frontend
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_len(void *self) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -456,7 +456,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_len(void *self)
 }
 
 static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym__FnParam_get(void *self, int i) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct frontend_sym_FnParam z;
     struct frontend_sym_FnParam * d;
     memset((&z), 0, sizeof(z));
@@ -468,7 +468,7 @@ static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym_
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_has(void *self, int i) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -476,7 +476,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_has(void *self,
 }
 
 static __attribute__((unused)) struct frontend_sym_FnParam * ct_Vec_frontend__sym__FnParam_at(void *self, int i) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct frontend_sym_FnParam * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -486,7 +486,7 @@ static __attribute__((unused)) struct frontend_sym_FnParam * ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_set(void *self, int i, struct frontend_sym_FnParam v) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct frontend_sym_FnParam * d;
     void * raw;
     int nc;
@@ -532,7 +532,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_set(void *self
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_push(void *self, struct frontend_sym_FnParam v) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct frontend_sym_FnParam * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -563,7 +563,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_push(void *self
 }
 
 static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym__FnParam_pop(void *self) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct frontend_sym_FnParam z;
     struct frontend_sym_FnParam * d;
     memset((&z), 0, sizeof(z));
@@ -579,7 +579,7 @@ static __attribute__((unused)) struct frontend_sym_FnParam ct_Vec_frontend__sym_
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_clear(void *self) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     int i;
     struct frontend_sym_FnParam * d;
     if (_self->h == 0)     {
@@ -593,7 +593,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__FnParam_clear(void *se
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__FnParam ct_Vec_frontend__sym__FnParam_retain(void *self) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     struct Vec_frontend__sym__FnParam r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -603,7 +603,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__FnParam ct_Vec_frontend
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__FnParam_release(void *self) {
-    struct Vec_frontend__sym__FnParam *_self = (struct Vec_frontend__sym__FnParam *)self;
+    struct Vec_frontend__sym__FnParam *_self = self;
     int left;
     int i;
     struct frontend_sym_FnParam * d;
@@ -665,7 +665,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Fn ct_Vec_frontend__sym
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_len(void *self) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -673,7 +673,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_len(void *self) {
 }
 
 static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_get(void *self, int i) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct frontend_sym_Fn z;
     struct frontend_sym_Fn * d;
     memset((&z), 0, sizeof(z));
@@ -685,7 +685,7 @@ static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_g
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_has(void *self, int i) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -693,7 +693,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_has(void *self, int 
 }
 
 static __attribute__((unused)) struct frontend_sym_Fn * ct_Vec_frontend__sym__Fn_at(void *self, int i) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct frontend_sym_Fn * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -703,7 +703,7 @@ static __attribute__((unused)) struct frontend_sym_Fn * ct_Vec_frontend__sym__Fn
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_set(void *self, int i, struct frontend_sym_Fn v) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct frontend_sym_Fn * d;
     void * raw;
     int nc;
@@ -749,7 +749,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_set(void *self, int
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_push(void *self, struct frontend_sym_Fn v) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct frontend_sym_Fn * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -780,7 +780,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_push(void *self, str
 }
 
 static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_pop(void *self) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct frontend_sym_Fn z;
     struct frontend_sym_Fn * d;
     memset((&z), 0, sizeof(z));
@@ -796,7 +796,7 @@ static __attribute__((unused)) struct frontend_sym_Fn ct_Vec_frontend__sym__Fn_p
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_clear(void *self) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     int i;
     struct frontend_sym_Fn * d;
     if (_self->h == 0)     {
@@ -810,7 +810,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Fn_clear(void *self) {
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__Fn ct_Vec_frontend__sym__Fn_retain(void *self) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     struct Vec_frontend__sym__Fn r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -820,7 +820,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Fn ct_Vec_frontend__sym
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Fn_release(void *self) {
-    struct Vec_frontend__sym__Fn *_self = (struct Vec_frontend__sym__Fn *)self;
+    struct Vec_frontend__sym__Fn *_self = self;
     int left;
     int i;
     struct frontend_sym_Fn * d;
@@ -882,7 +882,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Var ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Var_len(void *self) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -890,7 +890,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Var_len(void *self) {
 }
 
 static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var_get(void *self, int i) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct frontend_sym_Var z;
     struct frontend_sym_Var * d;
     memset((&z), 0, sizeof(z));
@@ -902,7 +902,7 @@ static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Var_has(void *self, int i) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -910,7 +910,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Var_has(void *self, int
 }
 
 static __attribute__((unused)) struct frontend_sym_Var * ct_Vec_frontend__sym__Var_at(void *self, int i) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct frontend_sym_Var * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -920,7 +920,7 @@ static __attribute__((unused)) struct frontend_sym_Var * ct_Vec_frontend__sym__V
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Var_set(void *self, int i, struct frontend_sym_Var v) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct frontend_sym_Var * d;
     void * raw;
     int nc;
@@ -966,7 +966,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Var_set(void *self, in
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Var_push(void *self, struct frontend_sym_Var v) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct frontend_sym_Var * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -997,7 +997,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Var_push(void *self, st
 }
 
 static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var_pop(void *self) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct frontend_sym_Var z;
     struct frontend_sym_Var * d;
     memset((&z), 0, sizeof(z));
@@ -1013,7 +1013,7 @@ static __attribute__((unused)) struct frontend_sym_Var ct_Vec_frontend__sym__Var
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Var_clear(void *self) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     int i;
     struct frontend_sym_Var * d;
     if (_self->h == 0)     {
@@ -1027,7 +1027,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Var_clear(void *self) 
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__Var ct_Vec_frontend__sym__Var_retain(void *self) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     struct Vec_frontend__sym__Var r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -1037,7 +1037,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Var ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Var_release(void *self) {
-    struct Vec_frontend__sym__Var *_self = (struct Vec_frontend__sym__Var *)self;
+    struct Vec_frontend__sym__Var *_self = self;
     int left;
     int i;
     struct frontend_sym_Var * d;
@@ -1099,7 +1099,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__MethParam ct_Vec_fronte
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_len(void *self) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1107,7 +1107,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_len(void *sel
 }
 
 static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sym__MethParam_get(void *self, int i) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct frontend_sym_MethParam z;
     struct frontend_sym_MethParam * d;
     memset((&z), 0, sizeof(z));
@@ -1119,7 +1119,7 @@ static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_has(void *self, int i) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1127,7 +1127,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_has(void *sel
 }
 
 static __attribute__((unused)) struct frontend_sym_MethParam * ct_Vec_frontend__sym__MethParam_at(void *self, int i) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct frontend_sym_MethParam * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -1137,7 +1137,7 @@ static __attribute__((unused)) struct frontend_sym_MethParam * ct_Vec_frontend__
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_set(void *self, int i, struct frontend_sym_MethParam v) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct frontend_sym_MethParam * d;
     void * raw;
     int nc;
@@ -1183,7 +1183,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_set(void *se
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_push(void *self, struct frontend_sym_MethParam v) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct frontend_sym_MethParam * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -1214,7 +1214,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_push(void *se
 }
 
 static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sym__MethParam_pop(void *self) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct frontend_sym_MethParam z;
     struct frontend_sym_MethParam * d;
     memset((&z), 0, sizeof(z));
@@ -1230,7 +1230,7 @@ static __attribute__((unused)) struct frontend_sym_MethParam ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_clear(void *self) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     int i;
     struct frontend_sym_MethParam * d;
     if (_self->h == 0)     {
@@ -1244,7 +1244,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__MethParam_clear(void *
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__MethParam ct_Vec_frontend__sym__MethParam_retain(void *self) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     struct Vec_frontend__sym__MethParam r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -1254,7 +1254,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__MethParam ct_Vec_fronte
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__MethParam_release(void *self) {
-    struct Vec_frontend__sym__MethParam *_self = (struct Vec_frontend__sym__MethParam *)self;
+    struct Vec_frontend__sym__MethParam *_self = self;
     int left;
     int i;
     struct frontend_sym_MethParam * d;
@@ -1316,7 +1316,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Field ct_Vec_frontend__
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Field_len(void *self) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1324,7 +1324,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Field_len(void *self) {
 }
 
 static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__Field_get(void *self, int i) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct frontend_sym_Field z;
     struct frontend_sym_Field * d;
     memset((&z), 0, sizeof(z));
@@ -1336,7 +1336,7 @@ static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__F
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Field_has(void *self, int i) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1344,7 +1344,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Field_has(void *self, i
 }
 
 static __attribute__((unused)) struct frontend_sym_Field * ct_Vec_frontend__sym__Field_at(void *self, int i) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct frontend_sym_Field * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -1354,7 +1354,7 @@ static __attribute__((unused)) struct frontend_sym_Field * ct_Vec_frontend__sym_
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Field_set(void *self, int i, struct frontend_sym_Field v) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct frontend_sym_Field * d;
     void * raw;
     int nc;
@@ -1400,7 +1400,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Field_set(void *self, 
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Field_push(void *self, struct frontend_sym_Field v) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct frontend_sym_Field * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -1431,7 +1431,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__Field_push(void *self, 
 }
 
 static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__Field_pop(void *self) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct frontend_sym_Field z;
     struct frontend_sym_Field * d;
     memset((&z), 0, sizeof(z));
@@ -1447,7 +1447,7 @@ static __attribute__((unused)) struct frontend_sym_Field ct_Vec_frontend__sym__F
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__Field_clear(void *self) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     int i;
     struct frontend_sym_Field * d;
     if (_self->h == 0)     {
@@ -1461,7 +1461,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__Field_clear(void *self
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__Field ct_Vec_frontend__sym__Field_retain(void *self) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     struct Vec_frontend__sym__Field r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -1471,7 +1471,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__Field ct_Vec_frontend__
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__Field_release(void *self) {
-    struct Vec_frontend__sym__Field *_self = (struct Vec_frontend__sym__Field *)self;
+    struct Vec_frontend__sym__Field *_self = self;
     int left;
     int i;
     struct frontend_sym_Field * d;
@@ -1533,7 +1533,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__StructDef ct_Vec_fronte
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_len(void *self) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1541,7 +1541,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_len(void *sel
 }
 
 static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sym__StructDef_get(void *self, int i) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct frontend_sym_StructDef z;
     struct frontend_sym_StructDef * d;
     memset((&z), 0, sizeof(z));
@@ -1553,7 +1553,7 @@ static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_has(void *self, int i) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     if (_self->h == 0)     {
         return 0;
     }
@@ -1561,7 +1561,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_has(void *sel
 }
 
 static __attribute__((unused)) struct frontend_sym_StructDef * ct_Vec_frontend__sym__StructDef_at(void *self, int i) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct frontend_sym_StructDef * d;
     if ((((_self->h == 0) || (i < 0)) || (i >= _self->h->len)))     {
         return 0;
@@ -1571,7 +1571,7 @@ static __attribute__((unused)) struct frontend_sym_StructDef * ct_Vec_frontend__
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_set(void *self, int i, struct frontend_sym_StructDef v) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct frontend_sym_StructDef * d;
     void * raw;
     int nc;
@@ -1617,7 +1617,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_set(void *se
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_push(void *self, struct frontend_sym_StructDef v) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct frontend_sym_StructDef * d;
     if (_self->h == 0)     {
         _self->h = (struct ct_buf *)(malloc(sizeof(struct ct_buf)));
@@ -1648,7 +1648,7 @@ static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_push(void *se
 }
 
 static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sym__StructDef_pop(void *self) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct frontend_sym_StructDef z;
     struct frontend_sym_StructDef * d;
     memset((&z), 0, sizeof(z));
@@ -1664,7 +1664,7 @@ static __attribute__((unused)) struct frontend_sym_StructDef ct_Vec_frontend__sy
 }
 
 static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_clear(void *self) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     int i;
     struct frontend_sym_StructDef * d;
     if (_self->h == 0)     {
@@ -1678,7 +1678,7 @@ static __attribute__((unused)) void ct_Vec_frontend__sym__StructDef_clear(void *
 }
 
 static __attribute__((unused)) struct Vec_frontend__sym__StructDef ct_Vec_frontend__sym__StructDef_retain(void *self) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     struct Vec_frontend__sym__StructDef r;
     r.h = _self->h;
     if (r.h != 0)     {
@@ -1688,7 +1688,7 @@ static __attribute__((unused)) struct Vec_frontend__sym__StructDef ct_Vec_fronte
 }
 
 static __attribute__((unused)) int ct_Vec_frontend__sym__StructDef_release(void *self) {
-    struct Vec_frontend__sym__StructDef *_self = (struct Vec_frontend__sym__StructDef *)self;
+    struct Vec_frontend__sym__StructDef *_self = self;
     int left;
     int i;
     struct frontend_sym_StructDef * d;
@@ -1888,7 +1888,8 @@ int ct_frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *);
 void ct_frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *, int k, const char * type, int ann);
 struct frontend_sym_Field * ct_frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *, int i);
 struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *, int i);
-static struct frontend_sym_Symbols frontend_sym_g_symbols = { .__frontend_sym_symbolops_vptr = &ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable, .__frontend_sym_typealiasops_vptr = &ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable };
+static struct frontend_sym_Symbols frontend_sym_g_symbols = { .__frontend_sym_symbolops_vptr = &ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable,
+        .__frontend_sym_typealiasops_vptr = &ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable };
 static struct frontend_sym_StructTmpl * frontend_sym_g_tmpls;
 static int frontend_sym_g_ntmpls;
 static int frontend_sym_g_tmplscap;
@@ -1903,7 +1904,7 @@ static int frontend_sym_g_nadts;
 static int frontend_sym_g_adtcap;
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1409 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_grow(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if ((!_self->ftab))     {
         _self->ftab = (struct frontend_sym_FnTable *)(calloc(1, sizeof(struct frontend_sym_FnTable)));
         if ((!_self->ftab))         {
@@ -1975,7 +1976,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_grow(void *self) {
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1416 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fail(void *self, const char * msg) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     (void)(_self);
     _self->errmsg = ct_runtime_text_ct_internf("%s", msg);
     return (-1);
@@ -1983,14 +1984,14 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fail(void *self, const
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1432 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_last_error(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     (void)(_self);
     return (_self->errmsg ? _self->errmsg : "");
 }
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1451 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Fn z;
     if (need <= 0)     {
         return 0;
@@ -2017,7 +2018,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_capacity(voi
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1459 */
 static struct frontend_sym_Fn * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_at(void *self, int i) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (((!_self->ftab) || (i < 0)))     {
         return (struct frontend_sym_Fn *)(0);
     }
@@ -2026,7 +2027,7 @@ static struct frontend_sym_Fn * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_f
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1466 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype(void *self, int fi, int k) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_FnParam * p;
     p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? p->type : "");
@@ -2034,7 +2035,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_ptype(void
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1473 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim(void *self, int fi, int k) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_FnParam * p;
     p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? p->dim : "");
@@ -2042,7 +2043,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pdim(void 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1482 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann(void *self, int fi, int k) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_FnParam * p;
     p = ct_sym_fn_param_row(_self, fi, k);
     return (p ? (int)((unsigned char)(p->ann)) : 0);
@@ -2050,7 +2051,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_pann(void *self, in
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1501 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param(void *self, int fi, int k, const char * type, const char * dim, int ann) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam * p;
     if (_self->__frontend_sym_symbolops_vptr->ensure_fn_param_capacity(_self, fi, (k + 1)) != 0)     {
@@ -2072,7 +2073,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_set_param(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1521 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row(void *self, int dst, int src) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Fn * s;
     struct frontend_sym_Fn * d;
     struct frontend_sym_FnParamSet * keep;
@@ -2096,7 +2097,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_fn_copy_row(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1546 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capacity(void *self, int fi, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Fn * r;
     struct frontend_sym_FnParam p;
     if (((fi < 0) || (fi >= _self->nfunc)))     {
@@ -2129,7 +2130,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_fn_param_capaci
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1562 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var z;
     if (need <= 0)     {
         return 0;
@@ -2154,7 +2155,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_var_capacity(vo
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1577 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (need <= 0)     {
         return 0;
     }
@@ -2177,7 +2178,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_scope_capacity(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1585 */
 static struct frontend_sym_Var * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_at(void *self, int i) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (((!_self->vtab) || (i < 0)))     {
         return (struct frontend_sym_Var *)(0);
     }
@@ -2186,7 +2187,7 @@ static struct frontend_sym_Var * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1596 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at(void *self, int i) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int * p;
     if (((!_self->sstack) || (i < 0)))     {
         return 0;
@@ -2197,7 +2198,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_scope_at(void *self, i
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1607 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->types)), (&_self->typecap), need, (int)(sizeof((*_self->types))), MAX_TYPES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -2206,7 +2207,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_capacity(v
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1626 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_GenericInst * grown;
     (void)(_self);
@@ -2235,7 +2236,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_ginst_capacity(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1645 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_Closure * grown;
     (void)(_self);
@@ -2264,7 +2265,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_closure_capacit
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1653 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->taliases)), (&_self->taliascap), need, (int)(sizeof((*_self->taliases))), MAX_TYPE_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -2273,7 +2274,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_type_alias_capa
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1661 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_alias_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->gtaliases)), (&_self->gtaliascap), need, (int)(sizeof((*_self->gtaliases))), MAX_GLOBAL_TYPE_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -2282,14 +2283,14 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_global_type_ali
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1670 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_reserved_name(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     (void)(_self);
     return (name && (!strncmp(name, "__ct_", 5)));
 }
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1679 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * slash;
     (void)(_self);
     if (((!_self->path) || (!_self->path[0])))     {
@@ -2301,7 +2302,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_unit_name(voi
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1688 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     (void)(_self);
     if (_self->__frontend_sym_symbolops_vptr->ensure_scope_capacity(_self, (_self->nscope + 1)) != 0)     {
         return (-1);
@@ -2313,7 +2314,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_push_scope(void *self)
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1697 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     (void)(_self);
     if (_self->nscope <= 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "scope stack underflow");
@@ -2325,7 +2326,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_pop_scope(void *self) 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1726 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new(void *self, const char * owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Closure * c;
     int i;
     (void)(_self);
@@ -2355,7 +2356,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_closure_new(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1787 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self, const char * name, const char * type) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     struct frontend_sym_Var * r;
     (void)(_self);
@@ -2425,7 +2426,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_var(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1852 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *self, const char * name, const char * type, const char * cname, const char * ns, int imported) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     int k;
     struct frontend_sym_Var * r;
@@ -2502,7 +2503,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_global(void *s
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1862 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const(void *self, const char * name, const char * cname, const char * ns, int imported) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     i = _self->__frontend_sym_symbolops_vptr->declare_global(_self, name, "int", cname, ns, imported);
@@ -2515,7 +2516,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_declare_const(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1869 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     v = ct_sym_scope_var_row(_self, name);
     return (v ? v->is_const : 0);
@@ -2523,7 +2524,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_is_const_name(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1880 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname(void *self, const char * name, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     v = ct_sym_scope_var_row(_self, name);
     if ((!v))     {
@@ -2534,7 +2535,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname(void *self, 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1888 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_text(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     v = ct_sym_scope_var_row(_self, name);
     if ((!v))     {
@@ -2545,7 +2546,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_cname_tex
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1897 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     v = ct_sym_scope_var_row(_self, name);
     return (v ? v->ambiguous : 0);
@@ -2553,7 +2554,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_ambiguous(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1908 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualified_global(void *self, const char * qual, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = (_self->nvar - 1); i >= 0; i--)     {
@@ -2566,7 +2567,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_qualifie
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1917 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_var(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = (_self->nvar - 1); i >= 0; i--)     {
@@ -2579,7 +2580,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_var(void *self, c
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1928 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, const char * name, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     int w;
     v = ct_sym_scope_var_row(_self, name);
@@ -2595,7 +2596,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type(void *self, c
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1938 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_Var * v;
     v = ct_sym_scope_var_row(_self, name);
     if ((!v))     {
@@ -2606,7 +2607,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_var_type_text
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1950 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, const char * cname) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = 0; i < _self->nfunc; i++)     {
@@ -2619,7 +2620,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_func(void *self, 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:1987 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *self, const char * host, const char * name, const int * pann, int nparams, int variadic) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     char key[160];
     int i;
     int k;
@@ -2663,7 +2664,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_meth_ann(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2007 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *self, const char * host, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     char key[160];
     int i;
     ct_frontend_sym_meth_host_key(host, key, sizeof(key));
@@ -2683,7 +2684,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_meth_variadic(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2037 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann(void *self, const char * host, const char * name, int * pann, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     char key[160];
     int i;
     int k;
@@ -2708,7 +2709,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_meth_ann(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2061 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * full;
     int i;
     int hits;
@@ -2744,7 +2745,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_func(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2084 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_type(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -2776,7 +2777,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_type(void *self, 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2100 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     int i;
     cap = 16;
@@ -2798,7 +2799,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_build(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2117 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put(void *self, int ti) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -2822,7 +2823,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_put(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2127 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     free(_self->tindex);
     _self->tindex = 0;
     _self->tindexcap = 0;
@@ -2830,7 +2831,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_tindex_drop(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2134 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if ((!name))     {
         name = "";
     }
@@ -2842,7 +2843,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_src(voi
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2155 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_CNameRow * grown;
     if (need <= _self->cnamecap)     {
@@ -2870,7 +2871,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_cname_capacity(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2172 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put(void *self, int ci) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -2894,7 +2895,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_index_put(void 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2193 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     int i;
     cap = 16;
@@ -2916,7 +2917,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reindex(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2241 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self, const char * cname, const char * src, const char * file, int line, int space, int linkage) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -2986,7 +2987,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_claim(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2252 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     free(_self->cindex);
     _self->cindex = 0;
     _self->cindexcap = 0;
@@ -2998,7 +2999,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_cname_reset(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2294 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, const char * name, int kind) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     if (_self->__frontend_sym_symbolops_vptr->reserved_name(_self, name))     {
@@ -3045,7 +3046,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_type(void *self, c
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2304 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target(void *self, const char * name, const char * target) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
     if (i < 0)     {
@@ -3060,7 +3061,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_set_type_target(void *
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2313 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of(void *self, const char * name, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
     if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0])))     {
@@ -3072,7 +3073,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_of(void *s
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2328 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_text(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     i = _self->__frontend_sym_symbolops_vptr->find_type(_self, name);
     if ((((i < 0) || (!_self->types[i].target)) || (!_self->types[i].target[0])))     {
@@ -3083,7 +3084,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_type_target_t
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2345 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_StructDef z;
     if (need <= 0)     {
         return 0;
@@ -3108,7 +3109,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_capacity
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2353 */
 static struct frontend_sym_StructDef * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_at(void *self, int i) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (((!_self->stab) || (i < 0)))     {
         return (struct frontend_sym_StructDef *)(0);
     }
@@ -3117,7 +3118,7 @@ static struct frontend_sym_StructDef * ct_frontend_sym_Symbols_frontend_sym_Symb
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2365 */
 static struct frontend_sym_Field * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_struct_field_at(void *self, int si, int fi) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_StructDef * r;
     if (((si < 0) || (si >= _self->nstructs)))     {
         return (struct frontend_sym_Field *)(0);
@@ -3131,7 +3132,7 @@ static struct frontend_sym_Field * ct_frontend_sym_Symbols_frontend_sym_SymbolOp
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2386 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_capacity(void *self, int si, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_StructDef * r;
     struct frontend_sym_Field z;
     if (((si < 0) || (si >= _self->nstructs)))     {
@@ -3164,7 +3165,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_struct_field_ca
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2407 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capacity(void *self, int ti, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int n;
     struct frontend_sym_StructTmpl * t;
     struct frontend_sym_Field z;
@@ -3196,7 +3197,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_tmpl_field_capa
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2430 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -3228,7 +3229,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_struct(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2446 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     int i;
     cap = 16;
@@ -3250,7 +3251,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_build(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2463 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put(void *self, int si) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     unsigned mask;
     unsigned h;
     unsigned k;
@@ -3274,7 +3275,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_put(void *self
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2470 */
 static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     free(_self->sindex);
     _self->sindex = 0;
     _self->sindexcap = 0;
@@ -3282,7 +3283,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_SymbolOps_sindex_drop(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2509 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     struct frontend_sym_StructDef * r;
     if ((!name[0]))     {
@@ -3335,7 +3336,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct(void *self,
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2525 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     struct frontend_sym_StructDef * r;
     i = _self->__frontend_sym_symbolops_vptr->find_struct(_self, name);
@@ -3360,7 +3361,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_struct_inst(void *
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2537 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = 0; i < _self->ntraits; i++)     {
@@ -3373,7 +3374,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_find_trait(void *self,
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2560 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_Trait * grown;
     (void)(_self);
@@ -3402,7 +3403,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_table_cap
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2587 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(void *self, int ti, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_MethodSig * grown;
     (void)(_self);
@@ -3434,7 +3435,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_trait_capacity(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2611 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capacity(void *self, int ti, int mi, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     struct frontend_sym_MethParam p;
     struct frontend_sym_MethParamSet * set;
     if (((ti < 0) || (ti >= _self->ntraits)))     {
@@ -3468,7 +3469,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_param_capa
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2630 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     struct frontend_sym_MethAnn * grown;
     if (need <= _self->methcap)     {
@@ -3496,7 +3497,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_capaci
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2648 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_capacity(void *self, int mi, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int cap;
     char * anns;
     if (((mi < 0) || (mi >= _self->nmeth)))     {
@@ -3527,7 +3528,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_meth_ann_param_
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2672 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     i = _self->__frontend_sym_symbolops_vptr->find_trait(_self, name);
@@ -3558,7 +3559,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_trait(void *self, 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2824 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self, const char * tname, int nargs, char * * args, char * * cargs, int owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * enc;
     int ti;
     int ni;
@@ -3712,7 +3713,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_trait_inst(void *self,
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2860 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void *self, const char * use, int nargs, char * * args, char * * cargs, int owner, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * tname;
     const char * enc;
     const char * lt;
@@ -3755,7 +3756,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_impl_use_concrete(void
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2887 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *self, const char * stype, const char * method, char * tout, int tcap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * key;
     int s;
     int ti;
@@ -3790,7 +3791,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2913 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_text(void *self, const char * stype, const char * method) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * key;
     int s;
     int ti;
@@ -3820,7 +3821,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2935 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb_text(void *self, const char * stype, const char * method, const char * first) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * key;
     int s;
     int ti;
@@ -3853,7 +3854,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2949 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb(void *self, const char * stype, const char * method, const char * first, char * other, int ocap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     const char * o;
     int w;
     o = _self->__frontend_sym_symbolops_vptr->method_trait_amb_text(_self, stype, method, first);
@@ -3869,7 +3870,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_method_trait_amb(void 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2958 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name(void *self, const char * name, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int w;
     (void)(_self);
     w = snprintf(out, (size_t)(cap), "%s%s", _self->ns, name);
@@ -3881,7 +3882,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_name(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2968 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if ((!name))     {
         name = "";
     }
@@ -3893,7 +3894,7 @@ static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ns_decl_text(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:2979 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->aliases)), (&_self->aliascap), need, (int)(sizeof((*_self->aliases))), MAX_IMPORT_ALIASES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -3902,7 +3903,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_alias_capacity(
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3000 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias(void *self, const char * name, const char * full) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = 0; i < _self->nalias; i++)     {
@@ -3931,7 +3932,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_alias(void *self, 
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3011 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity(void *self, int need) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (ct_sym_rows_ensure((void * *)((&_self->bares)), (&_self->tbcap), need, (int)(sizeof((*_self->bares))), MAX_EXPORTED_TYPES) != 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, "out of memory");
     }
@@ -3940,7 +3941,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_ensure_bare_capacity(v
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3034 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type(void *self, const char * name, const char * full) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     for (i = 0; i < _self->ntb; i++)     {
@@ -3971,7 +3972,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_add_bare_type(void *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3075 */
 static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type(void *self, const char * name, char * out, int cap) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int w;
     int i;
     (void)(_self);
@@ -4020,7 +4021,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type(void *sel
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3100 */
 static const char * ct_frontend_sym_Symbols_frontend_sym_SymbolOps_resolve_type_text(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     (void)(_self);
     if ((!name))     {
@@ -4144,7 +4145,7 @@ static const struct frontend_sym_SymbolOps_vtbl ct_frontend_sym_Symbols_frontend
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3114 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias(void *self, const char * name) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->ntalias; i++)     {
         if (strcmp(_self->taliases[i].name, name) == 0)         {
@@ -4156,7 +4157,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_type_alias(voi
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3199 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias(void *self, const char * name, const char * path, int line, int is_pub, int owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     if (_self->__frontend_sym_symbolops_vptr->find_type(_self, name) >= 0)     {
         return _self->__frontend_sym_symbolops_vptr->fail(_self, ct_runtime_text_ct_internf("type alias '%s' conflicts with an existing type", name));
@@ -4256,7 +4257,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_begin_type_alias(vo
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3221 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias(void *self, const char * target) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     int g;
     const char * tgt;
@@ -4288,7 +4289,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_finish_type_alias(v
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3229 */
 static void ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias(void *self) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     if (_self->ntachain > 0)     {
         _self->ntachain--;
     }
@@ -4296,7 +4297,7 @@ static void ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_abort_type_alias(v
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3252 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_alias(void *self, const char * name, const char * path, int line, int owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     if (_self->__frontend_sym_typealiasops_vptr->find_type_alias(_self, name) >= 0)     {
         return 0;
@@ -4326,7 +4327,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_forward_type_al
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3286 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_alias(void *self, const char * name, const char * target, const char * path, int line, int owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->ntalias; i++)     {
         if (strcmp(_self->taliases[i].name, name) != 0)         {
@@ -4370,7 +4371,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_add_visible_type_al
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3306 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_alias(void *self, const char * name, char * path, int cap, int * line) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     for (i = 0; i < _self->ngtalias; i++)     {
         if (strcmp(_self->gtaliases[i].name, name) != 0)         {
@@ -4388,7 +4389,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_find_global_type_al
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3359 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_text(void *self, const char * name, const char * * out) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     int k;
     const char * pooled;
@@ -4452,7 +4453,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_alias_t
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3416 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_text(void *self, const char * text, const char * * out) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i = 0;
     int after_tag = 0;
     char * buf = 0;
@@ -4531,7 +4532,7 @@ static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_expand_type_text_te
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:3436 */
 static int ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_resolve_exported_type_aliases(void *self, int owner) {
-    struct frontend_sym_Symbols *_self = (struct frontend_sym_Symbols *)self;
+    struct frontend_sym_Symbols *_self = self;
     int i;
     const char * out;
     for (i = 0; i < _self->ngtalias; i++)     {
@@ -4576,7 +4577,7 @@ const struct frontend_sym_TypeAliasOps_vtbl ct_frontend_sym_Symbols_frontend_sym
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:385 */
 const char * ct_frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *self, int k) {
-    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethodSig *_self = self;
     struct frontend_sym_MethParam * p;
     if (((!_self->pset) || (k < 0)))     {
         return "";
@@ -4587,7 +4588,7 @@ const char * ct_frontend_sym_MethodSig_type_at(struct frontend_sym_MethodSig *se
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:397 */
 int ct_frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *self, int k) {
-    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethodSig *_self = self;
     struct frontend_sym_MethParam * p;
     if (((!_self->pset) || (k < 0)))     {
         return 0;
@@ -4598,13 +4599,13 @@ int ct_frontend_sym_MethodSig_ann_at(struct frontend_sym_MethodSig *self, int k)
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:406 */
 int ct_frontend_sym_MethodSig_has_params(struct frontend_sym_MethodSig *self) {
-    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethodSig *_self = self;
     return (_self->pset != 0);
 }
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:415 */
 void ct_frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *self, int k, const char * type, int ann) {
-    struct frontend_sym_MethodSig *_self = (struct frontend_sym_MethodSig *)self;
+    struct frontend_sym_MethodSig *_self = self;
     struct frontend_sym_MethParam * p;
     if (((!_self->pset) || (k < 0)))     {
         return;
@@ -4619,7 +4620,7 @@ void ct_frontend_sym_MethodSig_set_param(struct frontend_sym_MethodSig *self, in
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:529 */
 struct frontend_sym_Field * ct_frontend_sym_StructDef_field_at(struct frontend_sym_StructDef *self, int i) {
-    struct frontend_sym_StructDef *_self = (struct frontend_sym_StructDef *)self;
+    struct frontend_sym_StructDef *_self = self;
     if (((!_self->fset) || (i < 0)))     {
         return (struct frontend_sym_Field *)(0);
     }
@@ -4628,7 +4629,7 @@ struct frontend_sym_Field * ct_frontend_sym_StructDef_field_at(struct frontend_s
 
 /* selfhost/ct-ast/frontend/sym/Symbols.h.ct:802 */
 struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_sym_StructTmpl *self, int i) {
-    struct frontend_sym_StructTmpl *_self = (struct frontend_sym_StructTmpl *)self;
+    struct frontend_sym_StructTmpl *_self = self;
     if (((!_self->fset) || (i < 0)))     {
         return (struct frontend_sym_Field *)(0);
     }
@@ -4636,12 +4637,12 @@ struct frontend_sym_Field * ct_frontend_sym_StructTmpl_field_at(struct frontend_
 }
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

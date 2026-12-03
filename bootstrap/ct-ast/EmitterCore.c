@@ -235,12 +235,12 @@ const char * ct_backend_emit_ct_export_join3(const char *, const char *, const c
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter *, int);
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter *, const char *, int);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -252,7 +252,7 @@ const char * ct_backend_emit_ct_export_name(const char * name) {
     if (strcmp(name, "main") == 0)     {
         return name;
     }
-    if (((!strncmp(name, "ct_", 3)) || (!strncmp(name, "__ct_", 5))))     {
+    if ((((!strncmp(name, "ct_", 3)) || (!strncmp(name, "_ct_", 4))) || (!strncmp(name, "__ct_", 5))))     {
         return name;
     }
     {
@@ -278,15 +278,15 @@ const char * ct_backend_emit_ct_export_name(const char * name) {
     }
     return ct_runtime_text_ct_internf("ct_%s", name);
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:68 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:69 */
 const char * ct_backend_emit_ct_export_join(const char * a, const char * b, const char * c) {
     return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:75 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:76 */
 const char * ct_backend_emit_ct_export_join3(const char * a, const char * b, const char * c) {
     return ct_backend_emit_ct_export_name(ct_tool_sh_ct_scratch_fmt("%s_%s_%s", (a ? a : ""), (b ? b : ""), (c ? c : "")));
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:436 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:437 */
 int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) {
     int bi;
     int isb;
@@ -311,7 +311,7 @@ int ct_backend_emit_emit_user_marker(struct backend_emit_Emitter * self, int n) 
     fprintf(self->out, "/* %s:%d */\n", ct_tool_sh_ct_stable_path(self->path), self->arena->nodes[n].line);
     return 0;
 }
-/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:459 */
+/* selfhost/ct-ast/backend/emit/EmitterCore.h.ct:460 */
 void ct_backend_emit_emit_raw_c_text(struct backend_emit_Emitter * self, const char * t, int len) {
     int i = 0;
     while (i < len)     {

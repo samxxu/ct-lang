@@ -175,7 +175,7 @@ if [ "$sugar_rc" -eq 0 ] && [ "$plain_rc" -eq 0 ]; then
         bad "zero_cost: the sugar emits different C from the hand-written pointer"
         diff "$work/sugar/a.c" "$work/plain/a.c" | head -6 >&2
     fi
-    if grep -Eq '__ct_functor|functor_' "$work/sugar/a.c"; then
+    if grep -Eq '_ct_functor|functor_' "$work/sugar/a.c"; then
         bad "zero_cost: a functor-specific symbol appeared"
     fi
     if grep -Fq 'int (*f)(int, int)' "$work/sugar/a.c" \

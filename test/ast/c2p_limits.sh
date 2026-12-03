@@ -695,7 +695,7 @@ int main(void)
 }
 CT
 if run_product c2p6_match "$work/c2p6_match.ct"; then
-    if grep -qF "__ct_mres" "$work/c2p6_match.c" && grep -qF "$long" "$work/c2p6_match.c"; then
+    if grep -qF "_ct_mres" "$work/c2p6_match.c" && grep -qF "$long" "$work/c2p6_match.c"; then
         ok; printf '  2000-byte match result type: the key and the temporary are whole\n'
     else
         bad "the generated C cut the 2000-byte match result type"

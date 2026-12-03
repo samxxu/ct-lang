@@ -266,12 +266,12 @@ static struct frontend_parse_ct_mem2_call * frontend_parse_mem2_calls;
 static int frontend_parse_mem2_ncalls;
 static int frontend_parse_mem2_ccap;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

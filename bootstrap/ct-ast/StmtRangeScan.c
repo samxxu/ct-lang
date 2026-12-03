@@ -231,12 +231,12 @@ const char * ct_frontend_parse_range_spelling_text(struct frontend_lex_Lexer *);
 int ct_frontend_parse_range_bound_value(struct frontend_lex_Lexer *, long *, char *, int);
 int ct_frontend_parse_range_bound_value_text(struct frontend_lex_Lexer *, long *, const char * *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

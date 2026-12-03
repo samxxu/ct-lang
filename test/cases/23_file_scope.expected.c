@@ -63,11 +63,11 @@ int main(void) {
     o.in.__greeter_vptr->greet(&o.in);
     return 0;
 }
-static void __ct_init(void) __attribute__((constructor));
-static void __ct_init(void) {
+static void _ct_init(void) __attribute__((constructor));
+static void _ct_init(void) {
     {
-        for (unsigned long __ct_i = 0; __ct_i < 2; __ct_i++) {
-            ps[__ct_i].__greeter_vptr = &Person_Greeter_vtable;
+        for (unsigned long _ct_i = 0; _ct_i < 2; _ct_i++) {
+            ps[_ct_i].__greeter_vptr = &Person_Greeter_vtable;
         }
     }
     o.in.__greeter_vptr = &Inner_Greeter_vtable;

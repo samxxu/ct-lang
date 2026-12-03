@@ -248,12 +248,12 @@ int ct_frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
 const char * ct_frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
 static struct frontend_type_TypeCheck frontend_type_g_type;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

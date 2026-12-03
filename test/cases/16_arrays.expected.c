@@ -39,8 +39,8 @@ static struct Counter_vtbl Tally_Counter_vtable = {
 int main(void) {
     struct Tally ts[3];
     {
-        for (unsigned long __ct_i = 0; __ct_i < 3; __ct_i++) {
-            ts[__ct_i].__counter_vptr = &Tally_Counter_vtable;
+        for (unsigned long _ct_i = 0; _ct_i < 3; _ct_i++) {
+            ts[_ct_i].__counter_vptr = &Tally_Counter_vtable;
         }
     }
     ts[0].n = 1;

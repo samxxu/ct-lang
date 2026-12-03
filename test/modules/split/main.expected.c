@@ -11,8 +11,8 @@
 
 int main(void)
 {
-    struct Dog *__ct_tmp0 = dog_get();
+    struct Dog *_ct_tmp0 = dog_get();
 #line 8 "test/modules/split/main.ct"
-    __ct_tmp0->__speak_vptr->hi(__ct_tmp0);
+    _ct_tmp0->__speak_vptr->hi(_ct_tmp0);
     return 0;
 }

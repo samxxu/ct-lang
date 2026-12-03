@@ -248,12 +248,12 @@ static __attribute__((unused)) void ct_scratch_keep(char *);
 static __attribute__((unused)) const char * ct_strstr_c(const char *, const char *);
 static struct Vec_char_p tool_sh_g_scratch;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

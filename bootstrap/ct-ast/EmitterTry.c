@@ -231,7 +231,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:72 */
 static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     char * buf;
     size_t n;
     int inst;
@@ -276,7 +276,7 @@ static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_resul
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:90 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int ninst;
     struct frontend_sym_StructInst * ins;
     (void)(_self);
@@ -301,7 +301,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(vo
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:107 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     struct frontend_parse_Expr * ex;
     int i;
     (void)(_self);
@@ -316,7 +316,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *
 
 /* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:159 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     char * base;
     int si;
     int inst;
@@ -389,12 +389,12 @@ const struct backend_emit_EmitterTryOps_vtbl ct_backend_emit_Emitter_backend_emi
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

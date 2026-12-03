@@ -3,7 +3,7 @@
 #
 # E31-1 positive : a string-literal key naming a field folds to a field access
 #                  on both paths (default LIR and `--ir=off`); the C carries no
-#                  `get` call and no `__ct_*` temporary, and both products are
+#                  `get` call and no `_ct_*` temporary, and both products are
 #                  byte-identical;
 # E31-2 receiver : field chain / array element / user generic instance roots;
 # E31-3 fallback : a literal key that names no field still goes through the
@@ -76,7 +76,7 @@ run_pos() { # <dir-name> <expected.stdout>
             fail_msg "$name ($mode): output drifted: $(cat "$tmp/$name.$mode.diff")"
             return 1
         fi
-        if grep -Eq '\bget[[:space:]]*\(|__ct_' "$tmp/$name.$mode.c"; then
+        if grep -Eq '\bget[[:space:]]*\(|_ct_' "$tmp/$name.$mode.c"; then
             fail_msg "$name ($mode): the product still names get / a temporary"
             return 1
         fi

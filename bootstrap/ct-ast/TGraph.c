@@ -265,12 +265,12 @@ static __attribute__((unused)) int ct_tg_instances(struct backend_tir_ct_layers 
 static __attribute__((unused)) int ct_tg_reach(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, int *);
 int ct_backend_tir_tgraph_builtin_live(struct frontend_module_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

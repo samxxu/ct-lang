@@ -242,12 +242,12 @@ int ct_frontend_parse_range_vec_target_text(const char *, const char * *, const 
 int ct_frontend_parse_vbrace_type_same(const char *, const char *);
 static __attribute__((unused)) int ct_range_word_is(const char *, int, const char *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

@@ -340,9 +340,9 @@ extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
 int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:372 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:409 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     const char * t;
     const char * base;
     int len;
@@ -393,25 +393,40 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *sel
         fputs(" }", _self->out);
         return 0;
     }
-    if ((!((si >= 0) && ct_backend_emit_sb_rewrite_init(_self, t, len, si))))     {
-        ct_backend_emit_emit_raw_c_text(_self, t, (len - 1));
-    }
-    if (_self->init->__backend_emit_initops_vptr->type_has_vptr(_self->init, type))     {
-        fputs(", ", _self->out);
-        if (_self->init->__backend_emit_initops_vptr->emit_vptr_items(_self->init, "", type) != 0)         {
+    {
+        int rewrote = 0;
+        if (((si >= 0) && ct_backend_emit_sb_rewrite_init(_self, t, len, si)))         {
+            rewrote = 1;
+        }
+        else         {
+            int n = (len - 1);
+            if ((_self->init->__backend_emit_initops_vptr->type_has_vptr(_self->init, type) || _self->init->__backend_emit_initops_vptr->type_needs_init(_self->init, type)))             {
+                while (((n > 1) && ((((t[(n - 1)] == ' ') || (t[(n - 1)] == '\t')) || (t[(n - 1)] == '\n')) || (t[(n - 1)] == '\r'))))                 {
+                    n--;
+                }
+            }
+            ct_backend_emit_emit_raw_c_text(_self, t, n);
+        }
+        if (_self->init->__backend_emit_initops_vptr->type_has_vptr(_self->init, type))         {
+            fputs(", ", _self->out);
+            if (_self->init->__backend_emit_initops_vptr->emit_vptr_items(_self->init, "", type) != 0)             {
+                return (-1);
+            }
+        }
+        if (((si >= 0) && (_self->init->__backend_emit_initops_vptr->emit_field_vptrs(_self->init, si, (_self->init->__backend_emit_initops_vptr->type_has_vptr(_self->init, type) ? 1 : 2), t) != 0)))         {
             return (-1);
         }
+        if ((rewrote && (!_self->init->__backend_emit_initops_vptr->type_has_vptr(_self->init, type))))         {
+            fputs(" ", _self->out);
+        }
+        fputs("}", _self->out);
     }
-    if (((si >= 0) && (_self->init->__backend_emit_initops_vptr->emit_field_vptrs(_self->init, si, 1, t) != 0)))     {
-        return (-1);
-    }
-    fputs("}", _self->out);
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:402 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:439 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     long k;
     long start;
     int count;
@@ -453,9 +468,9 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:424 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:461 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int e;
     int count;
     const char * elem;
@@ -481,9 +496,9 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:449 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:486 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_map_brace_init(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int it;
     int count;
     const char * entry;
@@ -523,12 +538,12 @@ const struct backend_emit_EmitInit_vtbl ct_backend_emit_Emitter_backend_emit_Emi
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -680,6 +695,8 @@ int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const ch
         }
         fields[i] = fi;
         epos[i] = fs;
+        starts[i] = s0;
+        ends[i] = e0;
         if (ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0])         {
             continue;
         }
@@ -722,7 +739,22 @@ int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const ch
             fputs(", ", self->out);
         }
         if (fs > s0)         {
-            fwrite((t + s0), 1, (size_t)((fs - s0)), self->out);
+            int eq = s0;
+            int de = s0;
+            while (((eq < fs) && (t[eq] != '=')))             {
+                eq++;
+            }
+            if (eq < fs)             {
+                de = eq;
+                while (((de > s0) && ((t[(de - 1)] == ' ') || (t[(de - 1)] == '\t'))))                 {
+                    de--;
+                }
+                fwrite((t + s0), 1, (size_t)((de - s0)), self->out);
+                fputs(" = ", self->out);
+            }
+            else             {
+                fwrite((t + s0), 1, (size_t)((fs - s0)), self->out);
+            }
         }
         kind = (ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->dims[0] ? 0 : ct_frontend_sym_ct_is_string_value_type(ct_frontend_sym_sym_adt_struct_field_at(self->sym, si, fi)->type));
         if (litmode[i])         {
@@ -740,7 +772,7 @@ int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const ch
                 et = ct_tool_sh_ct_scratch_fmt("%.*s", (e0 - fs), (t + fs));
             }
             if (ct_backend_emit_sb_text_place_p(et))             {
-                fprintf(self->out, "%s_retain(&(", ct_backend_emit_ct_export_name(ct_backend_emit_sb_prefix(kind)));
+                fprintf(self->out, "%s_retain(&", ct_backend_emit_ct_export_name(ct_backend_emit_sb_prefix(kind)));
             }
             else             {
                 kind = 0;
@@ -751,9 +783,8 @@ int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter * self, const ch
         }
         ct_backend_emit_emit_raw_c_text(self, (t + fs), (e0 - fs));
         if (kind)         {
-            fputs("))", self->out);
+            fputs(")", self->out);
         }
     }
-    fputs(" ", self->out);
     return 1;
 }

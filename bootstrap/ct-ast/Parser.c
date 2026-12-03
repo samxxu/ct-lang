@@ -339,11 +339,12 @@ const char * ct_frontend_parse_ct_parse_io_call_name(int);
 int ct_frontend_parse_ct_parse_io_call_unit(int);
 int ct_frontend_parse_ct_parse_io_call_known(int);
 int ct_frontend_parse_ct_parse_io_call_line(int);
-static struct frontend_parse_Parser frontend_parse_g_parse = { .__frontend_parse_parseops_vptr = &ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable, .__frontend_parse_parsedeclops_vptr = &ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable };
+static struct frontend_parse_Parser frontend_parse_g_parse = { .__frontend_parse_parseops_vptr = &ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable,
+        .__frontend_parse_parsedeclops_vptr = &ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable };
 static struct frontend_module_MapTable * frontend_parse_g_maps;
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:745 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_struct_def_ahead(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int pos;
     int bol;
     int tok;
@@ -407,7 +408,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_struct_def_ahead
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:783 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_type_alias_ahead(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int pos;
     int bol;
     int tok;
@@ -453,7 +454,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_type_alias_ahead
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:845 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias(void *self, int is_pub) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int line;
     int col;
     const char * name;
@@ -520,7 +521,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_type_alias
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:879 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_append_node(void *self, int prog, int n) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int t;
     (void)(_self);
     _self->arena->nodes[n].next = (-1);
@@ -538,7 +539,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_append_node(void
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:904 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_ensure_rels(void *self, int need) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int cap;
     const char * * grown;
     int * lines;
@@ -574,7 +575,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_ensure_rels(void
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:1041 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_skip_import(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     struct frontend_lex_TokView * seg = 0;
     int nseg = 0;
     int segcap = 0;
@@ -762,7 +763,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_skip_import(void
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:1337 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *self, int is_pub) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int n;
     (void)(_self);
     if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "pub")))     {
@@ -971,8 +972,8 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
                 }
                 else                 {
                     if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "map")))                     {
-                        struct frontend_parse_MapBuild * __ct_tmp83 = ct_frontend_parse_mapbuild_get();
-                        n = __ct_tmp83->__frontend_parse_mapbuildops_vptr->parse(__ct_tmp83, _self->cur_unit);
+                        struct frontend_parse_MapBuild * _ct_tmp83 = ct_frontend_parse_mapbuild_get();
+                        n = _ct_tmp83->__frontend_parse_mapbuildops_vptr->parse(_ct_tmp83, _self->cur_unit);
                     }
                     else                     {
                         if (((_self->lex->tok == T_ID) && _self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "enum")))                         {
@@ -1092,7 +1093,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_top_decl(void *s
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:1410 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_parse_namespace(void *self, int prog) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     char * path = 0;
     char * prefix = 0;
     int pathcap = 0;
@@ -1187,7 +1188,7 @@ const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_Parser_frontend_
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2086 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_pat_arg(void *self, char * out, int cap, int base, int * l4line, int * l4col, int * deep, int * bad) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int n = 0;
     int depth = 0;
     out[0] = 0;
@@ -1309,7 +1310,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_pat_arg(void *
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2247 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int prog;
     int n;
     int base;
@@ -1480,7 +1481,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_program(void *
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2738 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *self, int is_static, int is_pub, int is_extern) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int f;
     int b;
     int params;
@@ -1523,7 +1524,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
             }
             ret_slice = 1;
             _self->sup->__frontend_parse_supportops_vptr->note_slice(_self->sup);
-            ret = "struct __ct_slice";
+            ret = "struct _ct_slice";
         }
     }
     if (_self->ex->fnptr_state)     {
@@ -1964,7 +1965,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_func(void *sel
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2746 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_index(void *self, const char * nm) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int i;
     for (i = 0; i < _self->nout; i++)     {
         if (strcmp(_self->out_names[i], nm) == 0)         {
@@ -1976,7 +1977,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_index(void *self
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2760 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_report(void *self, int mask, int line) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int i;
     for (i = 0; i < _self->nout; i++)     {
         if ((mask & (1 << i)) == 0)         {
@@ -1990,7 +1991,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_report(void *sel
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2770 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_scan_chain(void *self, int n, int * mask) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int r;
     for (; n >= 0; n = _self->arena->nodes[n].next)     {
         r = _self->__frontend_parse_parseops_vptr->out_scan(_self, n, mask);
@@ -2003,7 +2004,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_scan_chain(void 
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2890 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_scan(void *self, int n, int * mask) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int k;
     int i;
     int r;
@@ -2158,7 +2159,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_scan(void *self,
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:2907 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_check_body(void *self, int body, int params, int line) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int p;
     int mask;
     int r;
@@ -2186,7 +2187,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_out_check_body(void 
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3089 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int first;
     int tail;
     int p;
@@ -2267,7 +2268,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *s
                 slice_const = 1;
                 slice_elem += 6;
             }
-            typebuf = "struct __ct_slice";
+            typebuf = "struct _ct_slice";
         }
         if (_self->ex->fnptr_state)         {
             name = _self->ex->fnptr_name;
@@ -2390,7 +2391,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_params(void *s
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3128 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_record_body_ahead(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int sp;
     int sbol;
     int stok;
@@ -2436,7 +2437,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_record_body_ahead(vo
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3146 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_ensure_pend_fields(void *self, int need) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int cap;
     struct frontend_sym_Field * grown;
     (void)(_self);
@@ -2465,7 +2466,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_ensure_pend_fields(v
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3231 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_register_field(void *self, int m) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int c;
     int i;
     int si;
@@ -2560,7 +2561,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_register_field(void 
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3255 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_body(void *self, int node, int reg) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int m;
     int tail;
     (void)(_self);
@@ -2592,7 +2593,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_body(vo
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3284 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_anon_member(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int m;
     (void)(_self);
     m = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_FIELD);
@@ -2622,7 +2623,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_anon_member(vo
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3426 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void *self) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int m;
     int w;
     int head;
@@ -2802,7 +2803,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_field_def(void
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3462 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_record_line_allows_cycle(void *self, int line) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     const char * src = _self->lex->src;
     const char * p;
     const char * e;
@@ -2836,7 +2837,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_record_line_allows_c
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:3712 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(void *self, int is_union) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int s;
     int struct_line;
     int struct_col;
@@ -3068,7 +3069,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_record_def(voi
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:4150 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void *self, int is_pub, int tag_required) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int s;
     int m;
     int tail;
@@ -3545,7 +3546,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_enum_def(void 
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:4356 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *self, int is_pub) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int t;
     int td_line;
     int ar;
@@ -3807,7 +3808,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_typedef(void *
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:4410 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void *self, int sindex) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     const char * tname;
     int uti;
     (void)(_self);
@@ -3870,7 +3871,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_use_list(void 
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:4846 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *self, int is_pub) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int ti;
     int mi;
     int np;
@@ -4318,7 +4319,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_trait(void *se
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:5277 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *self, int is_pub) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int ti;
     int si;
     int node;
@@ -4739,7 +4740,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl(void *sel
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:5457 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(void *self, const char * rname, int si, int impl_line) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int node;
     int mnode;
     int params;
@@ -4945,7 +4946,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inherent(
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:5960 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void *self, const char * tmpl_in, int have_name) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     const char * tmpl;
     char * * tn = 0;
     char * * pat = 0;
@@ -5476,7 +5477,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_parse_impl_inst(void
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:6001 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_walk(void *self, int n, char * seen, int * nseen) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     int k;
     for (; n >= 0; n = _self->arena->nodes[n].next)     {
         if (((_self->arena->nodes[n].a >= 0) && (_self->__frontend_parse_parseops_vptr->drop_release_walk(_self, _self->arena->nodes[n].a, seen, nseen) != 0)))         {
@@ -5525,7 +5526,7 @@ static int ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_walk(vo
 
 /* selfhost/ct-ast/frontend/parse/Parser.h.ct:6008 */
 static int ct_frontend_parse_Parser_frontend_parse_ParseOps_drop_release_scan(void *self, int body) {
-    struct frontend_parse_Parser *_self = (struct frontend_parse_Parser *)self;
+    struct frontend_parse_Parser *_self = self;
     char seen[32 * MAX_TEXT];
     int nseen = 0;
     return _self->__frontend_parse_parseops_vptr->drop_release_walk(_self, body, seen, (&nseen));
@@ -5561,12 +5562,12 @@ const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_pars
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -6473,7 +6474,7 @@ static __attribute__((unused)) int ct_check_tmpl_value_positions(struct frontend
     errs = 0;
     for (i = 0; i < n; i++)     {
         int k = self->arena->nodes[i].kind;
-        if (((((k == N_BLOCK) && self->arena->nodes[i].text4) && (strcmp(self->arena->nodes[i].text4, "__ct_template_print") == 0)) && ((self->arena->nodes[i].sflags & 16) == 0)))         {
+        if (((((k == N_BLOCK) && self->arena->nodes[i].text4) && (strcmp(self->arena->nodes[i].text4, "_ct_template_print") == 0)) && ((self->arena->nodes[i].sflags & 16) == 0)))         {
             ct_tool_diag_ct_sem_error(self->arena->nodes[i].line, (int)(self->arena->nodes[i].num), "a template print is a statement and does not produce a value", self->mem->path);
             errs++;
         }

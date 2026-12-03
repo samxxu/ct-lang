@@ -4,7 +4,7 @@
     "errdefer": 5,
     "fixed_buf": 13,
     "global_state": 0,
-    "intern": 90,
+    "intern": 91,
     "match": 9,
     "snprintf": 13,
     "switch": 2,

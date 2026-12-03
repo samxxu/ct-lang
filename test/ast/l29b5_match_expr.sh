@@ -51,12 +51,12 @@ fi
 
 c="$tmp/p.c"
 if [ -f "$c" ]; then
-    if has "$c" "__ct_match" && has "$c" "__ct_mres"; then
+    if has "$c" "_ct_match" && has "$c" "_ct_mres"; then
         ok
     else
         bad "the expression match did not lower to a match + result temporary"
     fi
-    if no "$c" "({ " && grep -qE '__ct_mres[0-9]+' "$c"; then
+    if no "$c" "({ " && grep -qE '_ct_mres[0-9]+' "$c"; then
         ok
     else
         bad "the expression match is still a GNU statement expression"
@@ -68,7 +68,7 @@ if [ -f "$c" ]; then
     fi
     # the statement form is unchanged: the classic() body still matches a
     # statement (no result temporary for that match)
-    if grep -q '__ct_match.*__attribute__((unused))' "$c"; then
+    if grep -q '_ct_match.*__attribute__((unused))' "$c"; then
         ok
     else
         bad "the statement-form match changed shape"

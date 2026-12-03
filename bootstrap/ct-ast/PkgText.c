@@ -242,12 +242,12 @@ char * ct_tool_pkg_pkgo_row(struct tool_pkg_Pkg *);
 int ct_tool_pkg_pkgo_text_fgets(struct tool_pkg_Pkg *, char * *, int *, FILE *);
 struct tool_pkg_Pkg tool_pkg_g_pkg;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

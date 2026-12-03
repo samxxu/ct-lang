@@ -244,12 +244,12 @@ int ct_backend_emit_unit_has_adt(int, int);
 int ct_backend_emit_init_has_elem_groups(const char *);
 const char * ct_backend_emit_elem_ret_ctype(int, const char *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -372,7 +372,7 @@ int ct_backend_emit_sb_view_ret(const char * t) {
     if (strncmp(t, "struct ", 7) == 0)     {
         t += 7;
     }
-    if ((((strcmp(t, "Str") == 0) || (strcmp(t, "U16Str") == 0)) || (strcmp(t, "__ct_slice") == 0)))     {
+    if ((((strcmp(t, "Str") == 0) || (strcmp(t, "U16Str") == 0)) || (strcmp(t, "_ct_slice") == 0)))     {
         return 1;
     }
     if (strchr(t, '*'))     {

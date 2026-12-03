@@ -382,7 +382,7 @@ static __attribute__((unused)) int ct_pat_char_value(const char *, int);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:766 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     (void)_self;
     ct_pat_groups_clear(frontend_parse_g_pat.grp, frontend_parse_g_pat.ngrp);
     free((void *)(frontend_parse_g_pat.bname));
@@ -414,7 +414,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self,
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:845 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     char * buf;
     int n;
     int adt;
@@ -551,7 +551,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *se
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:867 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int id;
     id = _self->sup->__frontend_parse_supportops_vptr->new_node(_self->sup, N_BIND);
     if (id < 0)     {
@@ -571,7 +571,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, 
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:918 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     struct frontend_parse_PatGroup * base;
     struct frontend_parse_PatGroup * acc;
     int nbase;
@@ -627,7 +627,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *s
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1400 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int line;
     int col;
     int kind;
@@ -1168,7 +1168,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1435 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int rc;
     int kind;
     int adt;
@@ -1206,7 +1206,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *s
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1485 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int i;
     int first;
     int last;
@@ -1268,7 +1268,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1535 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     const char * p;
     int depth;
     (void)(_self);
@@ -1347,7 +1347,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *sel
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1838 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int s;
     int e;
     int arms;
@@ -1714,7 +1714,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1888 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     const char * p;
     int depth;
     (void)(_self);
@@ -1793,7 +1793,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void
 
 /* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:2263 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int s;
     int e;
     int arms;
@@ -2145,7 +2145,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void
                     }
                     return (-1);
                 }
-                _self->arena->nodes[tv].text2 = ct_runtime_text_ct_intern("__ct_mres");
+                _self->arena->nodes[tv].text2 = ct_runtime_text_ct_intern("_ct_mres");
                 if ((!_self->arena->nodes[tv].text2))                 {
                     return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");
                 }
@@ -2272,12 +2272,12 @@ const struct frontend_parse_StmtMatch_vtbl ct_frontend_parse_Stmt_frontend_parse
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

@@ -96,10 +96,10 @@ else
 fi
 
 # Exactly one temporary per hop: `bump` runs twice, so `get_hits()` is 2.
-if grep -q '__ct_tmp' "$work/chain.c" 2>/dev/null; then
+if grep -q '_ct_tmp' "$work/chain.c" 2>/dev/null; then
     ok "the chain is materialised into temporaries"
 else
-    bad "the chain was not materialised" "no __ct_tmp in the generated C"
+    bad "the chain was not materialised" "no _ct_tmp in the generated C"
 fi
 
 expect_error() {

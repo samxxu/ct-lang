@@ -235,12 +235,12 @@ int ct_tool_pkg_index_io_fail(const char *, const char *, int, const char *, con
 int ct_tool_pkg_index_name_ok(const char *);
 int ct_tool_pkg_index_version_ok(const char *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

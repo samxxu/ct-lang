@@ -312,7 +312,7 @@ extern void ct_U16String_Drop_drop(void *self);
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
 /* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:279 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * tname;
     char * * carg = 0;
     char * * ctype = 0;
@@ -470,12 +470,12 @@ const struct frontend_parse_ExprTraitInst_vtbl ct_frontend_parse_Expr_frontend_p
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

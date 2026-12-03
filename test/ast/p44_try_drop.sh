@@ -105,7 +105,7 @@ int main(void)
 }
 EOF
 if build_and_run str_ptr '1 1 0 neg'; then
-    if grep -Fq 'String_release(&__ct_q' "$work/str_ptr.c"; then
+    if grep -Fq 'String_release(&_ct_q' "$work/str_ptr.c"; then
         ok "str_ptr (discarded success releases its String once)"
     else
         bad "str_ptr discard" "no String_release on a discarded payload"
@@ -144,7 +144,7 @@ int main(void)
 }
 EOF
 if build_and_run str_err '1 2 0 4'; then
-    if grep -Fq 'String_release(&__ct_q' "$work/str_err.c"; then
+    if grep -Fq 'String_release(&_ct_q' "$work/str_err.c"; then
         ok "str_err (void failure releases its String err once)"
     else
         bad "str_err discard" "no String_release on a discarded error payload"

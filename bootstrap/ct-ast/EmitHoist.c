@@ -346,7 +346,7 @@ int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int k;
     (void)(_self);
     if (n < 0)     {
@@ -370,7 +370,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *se
 
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:223 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *self, int n) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int saved;
     int root;
     (void)(_self);
@@ -389,7 +389,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *sel
 
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:361 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, int n, int top) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int root;
     int lvl;
     int i;
@@ -404,7 +404,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
         if (_self->nopt >= 8)         {
             return _self->__backend_emit_emitops_vptr->fail_from(_self, n, "too many optional-chain temporaries in one statement");
         }
-        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("__ct_opt%d", _self->ntmp);
+        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_opt%d", _self->ntmp);
         if ((!_self->arena->nodes[n].text3))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
         }
@@ -419,7 +419,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
         if (((_self->arena->nodes[n].a >= 0) && (_self->__backend_emit_emithoist_vptr->hoist_scan(_self, _self->arena->nodes[n].a, 0) != 0)))         {
             return (-1);
         }
-        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("__ct_recv%d", _self->ntmp);
+        _self->arena->nodes[n].text3 = ct_runtime_text_ct_internf("_ct_recv%d", _self->ntmp);
         if ((!_self->arena->nodes[n].text3))         {
             return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
         }
@@ -447,7 +447,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
                     ok = 1;
                 }
             }
-            if (((((!ok) && (_self->arena->nodes[root].kind == N_BLOCK)) && _self->arena->nodes[root].text4) && (strcmp(_self->arena->nodes[root].text4, "__ct_template_format") == 0)))             {
+            if (((((!ok) && (_self->arena->nodes[root].kind == N_BLOCK)) && _self->arena->nodes[root].text4) && (strcmp(_self->arena->nodes[root].text4, "_ct_template_format") == 0)))             {
                 ok = 1;
             }
             if (((((!ok) && (_self->arena->nodes[root].kind == N_MCALL)) && (_self->arena->nodes[root].aux != 5)) && (_self->arena->nodes[root].aux != 6)))             {
@@ -494,7 +494,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
                     free(chain);
                     return (-1);
                 }
-                _self->arena->nodes[chain[i]].text3 = ct_runtime_text_ct_internf("__ct_tmp%d", _self->ntmp);
+                _self->arena->nodes[chain[i]].text3 = ct_runtime_text_ct_internf("_ct_tmp%d", _self->ntmp);
                 if ((!_self->arena->nodes[chain[i]].text3))                 {
                     return _self->__backend_emit_emitops_vptr->fail(_self, "out of memory");
                 }
@@ -525,7 +525,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
 
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:446 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, int ind) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int i;
     int f;
     int k;
@@ -607,7 +607,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
 
 /* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:459 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr(void *self, int n, int ind) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     if (n < 0)     {
         return 0;
     }
@@ -631,12 +631,12 @@ const struct backend_emit_EmitHoist_vtbl ct_backend_emit_Emitter_backend_emit_Em
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

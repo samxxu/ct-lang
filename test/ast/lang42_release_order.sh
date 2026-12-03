@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # LANG-42 (D34-8 档2): a "returns a borrowed view" function releases its local
-# owners on the return edge -- after the `__ct_sretN` write and before the
+# owners on the return edge -- after the `_ct_sretN` write and before the
 # `return` -- on every exit, in both the AST and the LIR path.
 #
 # Claims (LANG-42 §3 J1/J4 + the SH-106 probe extension):
 #   1. J1 ordering -- in the emitted C of `param_of` / `name_of`, the owner
-#      `release` line comes after the `__ct_sretN = ...` line and before the
-#      `return __ct_sretN;` line; no `release` of that owner is printed after
+#      `release` line comes after the `_ct_sretN = ...` line and before the
+#      `return _ct_sretN;` line; no `release` of that owner is printed after
 #      the return (the old placement was unreachable dead code);
 #   2. the view itself is usable in the caller (the local owners are not the
 #      view's owner: a by-value parameter keeps the caller's reference, and a
@@ -33,7 +33,7 @@ cat >"$work/prog/prog.ct" <<'CT'
 struct P { String name; }
 
 /* A local owner that the returned view does not borrow: its release must run
-   before the return, after the `__ct_sretN` write. */
+   before the return, after the `_ct_sretN` write. */
 Str name_of(struct P *p)
 {
     String scratch = "x".to_string();
@@ -92,7 +92,7 @@ emit() { # <tag> <mode>
 }
 
 # order <tag> <func> <owner>...: assert every release of these owners sits
-# between the `__ct_sretN = ...` write and the `return __ct_sretN;` line, and
+# between the `_ct_sretN = ...` write and the `return _ct_sretN;` line, and
 # that each owner is released exactly once inside the function body.
 order() {
     local tag=$1 fn=$2
@@ -120,9 +120,9 @@ body = lines[start:end + 1]
 sret = None
 ret = None
 for i, line in enumerate(body):
-    if sret is None and "__ct_retval" in line and "=" in line and "release" not in line:
+    if sret is None and "_ct_retval" in line and "=" in line and "release" not in line:
         sret = i
-    if ret is None and re.match(r"\s*return __ct_retval", line):
+    if ret is None and re.match(r"\s*return _ct_retval", line):
         ret = i
 if sret is None or ret is None:
     sys.exit("no return-temp materialisation/return in " + fn)

@@ -295,12 +295,12 @@ static __attribute__((unused)) int ct_uses_by_value(const char *, const char *);
 static __attribute__((unused)) int ct_list_has_tag(struct frontend_module_ct_amal_list *, const char *);
 static __attribute__((unused)) int ct_merge_single_header(struct frontend_module_ct_amal_merge *, char * *, int, char * *, int, char * *, int);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

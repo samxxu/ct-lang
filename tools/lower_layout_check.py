@@ -756,9 +756,9 @@ def s10_errors(root):
         if 'ct_internf("(*%s)"' not in st:
             errs.append("s10: the receiver spelling must be"
                         " `ct_internf(\"(*%s)\", ...)`")
-        if 'ct_internf(\n                        "%s[__ct_i]"' not in st:
+        if 'ct_internf(\n                        "%s[_ct_i]"' not in st:
             errs.append("s10: the loop receiver spelling must be"
-                        " `ct_internf(\"%s[__ct_i]\", ...)`")
+                        " `ct_internf(\"%s[_ct_i]\", ...)`")
         if "ct_intern_len(tag, bl)" not in st:
             errs.append("s10: the vptr base tag must be"
                         " `ct_intern_len(tag, bl)`")
@@ -1056,7 +1056,7 @@ pub void ct_lir_free(void)
                 "    base = ct_intern_len(tag, bl);\n"
                 "    recv = ct_internf(\"(*%s)\", \"x\");\n"
                 "    (void)ct_internf(\n                        "
-                "\"%s[__ct_i]\", \"x\");\n"
+                "\"%s[_ct_i]\", \"x\");\n"
                 "    (void)base; (void)recv;\n    return 0;\n}\n")
             continue
         if fn == "lw_stmt_match":

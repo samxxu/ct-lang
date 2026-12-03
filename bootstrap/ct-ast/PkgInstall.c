@@ -246,12 +246,12 @@ int ct_tool_pkg_pkgo_get_main(struct tool_pkg_Pkg *, int, char * *);
 int ct_tool_pkg_pkgo_install_main(struct tool_pkg_Pkg *, int, char * *);
 int ct_tool_pkg_pkg_migrate(const char *);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

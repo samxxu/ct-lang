@@ -240,7 +240,7 @@ static __attribute__((unused)) long ct_num_accumulate(long, int, int, int *);
 static struct frontend_lex_Lexer frontend_lex_g_lexer = { .__frontend_lex_lexops_vptr = &ct_frontend_lex_Lexer_frontend_lex_LexOps_vtable };
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:166 */
 static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_is(void *self, const char * s) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     int n = (int)(strlen(s));
     if (_self->tokstr.len != n)     {
         return 0;
@@ -253,7 +253,7 @@ static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_is(void *self, const ch
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:174 */
 static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_prefix(void *self, const char * s) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     int n = (int)(strlen(s));
     if (_self->tokstr.len < n)     {
         return 0;
@@ -266,7 +266,7 @@ static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_prefix(void *self, cons
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:184 */
 static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_copy(void *self, char * out, int cap) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     int n = _self->tokstr.len;
     if (cap <= 0)     {
         return 1;
@@ -283,7 +283,7 @@ static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_copy(void *self, char *
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:207 */
 static const char * ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_cstr(void *self) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     int n = _self->tokstr.len;
     char * grown;
     if (n < 0)     {
@@ -309,7 +309,7 @@ static const char * ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_cstr(void *sel
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:216 */
 static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_first(void *self) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     if (_self->tokstr.len <= 0)     {
         return 0;
     }
@@ -318,7 +318,7 @@ static int ct_frontend_lex_Lexer_frontend_lex_LexOps_tok_first(void *self) {
 
 /* selfhost/ct-ast/frontend/lex/Lexer.h.ct:473 */
 static void ct_frontend_lex_Lexer_frontend_lex_LexOps_next(void *self) {
-    struct frontend_lex_Lexer *_self = (struct frontend_lex_Lexer *)self;
+    struct frontend_lex_Lexer *_self = self;
     int c;
     (void)(_self);
     for (; ; )     {
@@ -601,12 +601,12 @@ const struct frontend_lex_LexOps_vtbl ct_frontend_lex_Lexer_frontend_lex_LexOps_
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

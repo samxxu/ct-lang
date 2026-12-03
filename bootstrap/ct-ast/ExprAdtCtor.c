@@ -237,7 +237,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:96 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead(void *self) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * p;
     const char * rn;
     int i;
@@ -308,7 +308,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead(void *se
 
 /* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:246 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_parse_adt_ctor(void *self) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int tline;
     int tcol;
     int vline;
@@ -489,12 +489,12 @@ const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_E
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

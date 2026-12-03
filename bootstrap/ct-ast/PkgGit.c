@@ -238,12 +238,12 @@ int ct_tool_pkg_pkgo_git_run(struct tool_pkg_Pkg *, const char *, const char *);
 int ct_tool_pkg_pkgo_read_line_of(struct tool_pkg_Pkg *, const char *, char * *, int *);
 int ct_tool_pkg_pkgo_git_pick_tag(struct tool_pkg_Pkg *, const char *, const char *, char *, size_t);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

@@ -338,7 +338,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:190 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_edge(void *self, int head, int err_exit, int at) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int c;
     int ck;
     int guard;
@@ -386,7 +386,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_edge(voi
 
 /* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:275 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_scan(void *self, int n, int depth) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     int k;
     int h;
     int err_exit;
@@ -474,7 +474,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_scan(voi
 
 /* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:357 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_check(void *self, int prog) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     const char * fault;
     int i;
     int j;
@@ -584,7 +584,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_check(vo
 
 /* selfhost/ct-ast/backend/emit/EmitInvariant.h.ct:403 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInvariant_invariant_temp_check(void *self) {
-    struct backend_emit_Emitter *_self = (struct backend_emit_Emitter *)self;
+    struct backend_emit_Emitter *_self = self;
     const char * fault;
     int i;
     int j;
@@ -644,12 +644,12 @@ const struct backend_emit_EmitInvariant_vtbl ct_backend_emit_Emitter_backend_emi
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

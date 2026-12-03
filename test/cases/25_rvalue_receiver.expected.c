@@ -67,15 +67,15 @@ struct Box make_box() {
 }
 
 int main() {
-    struct Person __ct_tmp0 = make_person();
-    __ct_tmp0.__greeter_vptr->greet(&__ct_tmp0);
-    struct Person *__ct_tmp1 = make_ptr();
-    __ct_tmp1->__greeter_vptr->greet(__ct_tmp1);
-    struct Person *__ct_tmp2 = make_ptr();
-    int total = __ct_tmp2->__greeter_vptr->bumps(__ct_tmp2, 2);
+    struct Person _ct_tmp0 = make_person();
+    _ct_tmp0.__greeter_vptr->greet(&_ct_tmp0);
+    struct Person *_ct_tmp1 = make_ptr();
+    _ct_tmp1->__greeter_vptr->greet(_ct_tmp1);
+    struct Person *_ct_tmp2 = make_ptr();
+    int total = _ct_tmp2->__greeter_vptr->bumps(_ct_tmp2, 2);
     printf("total %d\n", total);
-    struct Person __ct_tmp3 = make_box().inner;
-    int inner = __ct_tmp3.__greeter_vptr->bumps(&__ct_tmp3, 1);
+    struct Person _ct_tmp3 = make_box().inner;
+    int inner = _ct_tmp3.__greeter_vptr->bumps(&_ct_tmp3, 1);
     printf("inner %d\n", inner);
     return 0;
 }

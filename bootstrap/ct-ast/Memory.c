@@ -236,7 +236,7 @@ struct backend_mem_Memory * ct_backend_mem_memory_get(void);
 static struct backend_mem_Memory backend_mem_g_memory = { .__backend_mem_memoryops_vptr = &ct_backend_mem_Memory_backend_mem_MemoryOps_vtable };
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:117 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_reserve(void *self, int n) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int cap;
     int * grown;
     if (n <= _self->own_cap)     {
@@ -260,7 +260,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_reserve(void *self, i
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:208 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n, int line) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int d;
     (void)(_self);
     d = n;
@@ -350,7 +350,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:223 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_alloc(void *self, int e) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     (void)(_self);
     if (e < 0)     {
         return 0;
@@ -369,7 +369,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_alloc(void *self, in
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:256 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self, int e, int si) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int fi;
     int i;
     const char * ret;
@@ -423,7 +423,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:293 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self, int e, const char * name) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int p;
     int k;
     (void)(_self);
@@ -431,17 +431,17 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self,
         return 0;
     }
     k = _self->arena->nodes[e].kind;
-    struct runtime_arena_NodeKind __ct_match22 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match22.tag == 10)     {
+    struct runtime_arena_NodeKind _ct_match22 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    if (_ct_match22.tag == 10)     {
         return (strcmp(_self->arena->nodes[e].text2, name) == 0);
     }
-    else if (1 && (((__ct_match22.tag == 24)) || ((__ct_match22.tag == 25))))     {
+    else if (1 && (((_ct_match22.tag == 24)) || ((_ct_match22.tag == 25))))     {
         if (strcmp(_self->arena->nodes[e].text2, name) == 0)         {
             return 1;
         }
         return _self->__backend_mem_memoryops_vptr->expr_mentions(_self, _self->arena->nodes[e].a, name);
     }
-    else if (__ct_match22.tag == 7)     {
+    else if (_ct_match22.tag == 7)     {
         if (strcmp(_self->arena->nodes[e].text2, name) == 0)         {
             return 1;
         }
@@ -471,7 +471,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self,
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:323 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, int e, const char * name) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int p;
     int k;
     (void)(_self);
@@ -479,17 +479,17 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, 
         return 0;
     }
     k = _self->arena->nodes[e].kind;
-    struct runtime_arena_NodeKind __ct_match23 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-    if (__ct_match23.tag == 10)     {
+    struct runtime_arena_NodeKind _ct_match23 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+    if (_ct_match23.tag == 10)     {
         return (strcmp(_self->arena->nodes[e].text2, name) == 0);
     }
-    else if (1 && (((__ct_match23.tag == 24)) || ((__ct_match23.tag == 25))))     {
+    else if (1 && (((_ct_match23.tag == 24)) || ((_ct_match23.tag == 25))))     {
         return 0;
     }
-    else if (__ct_match23.tag == 26)     {
+    else if (_ct_match23.tag == 26)     {
         return _self->__backend_mem_memoryops_vptr->expr_returns(_self, _self->arena->nodes[e].a, name);
     }
-    else if (__ct_match23.tag == 7)     {
+    else if (_ct_match23.tag == 7)     {
         for (p = _self->arena->nodes[e].a; p >= 0; p = _self->arena->nodes[p].next)         {
             if (_self->__backend_mem_memoryops_vptr->expr_returns(_self, p, name))             {
                 return 1;
@@ -516,7 +516,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, 
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:342 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_ret_same_struct(void *self, const char * ret, int si) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     const char * rt;
     size_t bl;
     (void)(_self);
@@ -539,7 +539,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_ret_same_struct(void *sel
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:392 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int n) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int e;
     int vi;
     int i;
@@ -613,7 +613,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:404 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_scope(void *self, int from, int to) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int i;
     (void)(_self);
     for (i = from; i < to; i++)     {
@@ -628,7 +628,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_scope(void *self, in
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:448 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, int n) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int lhs;
     int rhs;
     int bv;
@@ -640,11 +640,11 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, i
     bv = (-1);
     if (lhs >= 0)     {
         k = _self->arena->nodes[lhs].kind;
-        struct runtime_arena_NodeKind __ct_match24 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
-        if (__ct_match24.tag == 10)         {
+        struct runtime_arena_NodeKind _ct_match24 __attribute__((unused)) = ((struct runtime_arena_NodeKind){ .tag = k });
+        if (_ct_match24.tag == 10)         {
             bv = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[lhs].text2);
         }
-        else if (1 && (((__ct_match24.tag == 24)) || ((__ct_match24.tag == 25))))         {
+        else if (1 && (((_ct_match24.tag == 24)) || ((_ct_match24.tag == 25))))         {
             int b = _self->arena->nodes[lhs].a;
             if (((b >= 0) && (_self->arena->nodes[b].kind == N_VAR)))             {
                 bv = ct_frontend_sym_sym_scope_find_var(_self->sym, _self->arena->nodes[b].text2);
@@ -679,7 +679,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, i
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:482 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_return(void *self, int ret, int conditional, int line) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int i;
     (void)(_self);
     for (i = 0; i < _self->sym->nvar; i++)     {
@@ -718,7 +718,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_return(void *self, i
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:497 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_delete(void *self, int e) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int vi;
     (void)(_self);
     if (((e < 0) || (_self->arena->nodes[e].kind != N_VAR)))     {
@@ -735,7 +735,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_delete(void *self, i
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:514 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_warn_leak(void *self, int vi, int path_line) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     int kind;
     const char * tname;
     (void)(_self);
@@ -754,7 +754,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_warn_leak(void *self, int
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:522 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_fail(void *self, const char * msg) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     (void)(_self);
     if (((!_self->errmsg) || (!_self->errmsg[0])))     {
         _self->errmsg = ct_runtime_text_ct_internf("%s", msg);
@@ -764,13 +764,13 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_fail(void *self, const ch
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:531 */
 static const char * ct_backend_mem_Memory_backend_mem_MemoryOps_last_error(void *self) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     return (_self->errmsg ? _self->errmsg : "");
 }
 
 /* selfhost/ct-ast/backend/mem/Memory.h.ct:541 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_in_layer_file(void *self, const char * base) {
-    struct backend_mem_Memory *_self = (struct backend_mem_Memory *)self;
+    struct backend_mem_Memory *_self = self;
     const char * slash;
     const char * leaf;
     if ((((!_self->in_builtin_layer) || (base == 0)) || (base[0] == 0)))     {
@@ -801,12 +801,12 @@ const struct backend_mem_MemoryOps_vtbl ct_backend_mem_Memory_backend_mem_Memory
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

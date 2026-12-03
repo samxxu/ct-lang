@@ -314,7 +314,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:138 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int k;
     if (n < 0)     {
         return (-1);
@@ -332,7 +332,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self,
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:152 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, const char * name) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int i;
     for (i = 0; i < _self->ndel; i++)     {
         if (strcmp(_self->del_names[i], name) == 0)         {
@@ -351,7 +351,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self,
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:164 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     _self->nu = 0;
     _self->na = 0;
     _self->nr = 0;
@@ -361,7 +361,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) 
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:185 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int which, const char * s) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     const char * * names;
     int * count;
     int i;
@@ -405,7 +405,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, in
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:202 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *self, int n) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     if (n < 0)     {
         return 0;
     }
@@ -424,7 +424,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:251 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int n) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int k;
     if (n < 0)     {
         return 0;
@@ -482,7 +482,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, i
 
 /* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:273 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check(void *self, int body, int line) {
-    struct frontend_parse_Stmt *_self = (struct frontend_parse_Stmt *)self;
+    struct frontend_parse_Stmt *_self = self;
     int i;
     if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
         return 0;
@@ -535,12 +535,12 @@ const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_pars
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

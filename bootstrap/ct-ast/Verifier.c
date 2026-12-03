@@ -320,12 +320,12 @@ static int backend_verify_g_verifier_quiet;
 static int backend_verify_g_lir_quiet;
 static int backend_verify_g_lir_errors;
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
@@ -760,10 +760,10 @@ static __attribute__((unused)) int ct_lver_tmp_prefix_ok(const char * nm) {
     if ((!nm))     {
         return 0;
     }
-    if (strncmp(nm, "__ct_", 5) != 0)     {
+    if (strncmp(nm, "_ct_", 4) != 0)     {
         return 0;
     }
-    p = (nm + 5);
+    p = (nm + 4);
     if (strncmp(p, "tmp", 3) == 0)     {
         p += 3;
     }
@@ -961,7 +961,7 @@ static __attribute__((unused)) int ct_lver_v10(struct backend_lir_LModule * l) {
             ct_lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110", "raw C row has an unknown origin");
             continue;
         }
-        if (((!r->trusted) && strstr(r->text, "__ct_")))         {
+        if (((!r->trusted) && strstr(r->text, "_ct_")))         {
             ct_lfail(l, r->span.file, r->span.line, r->span.col, "E-IR-110", "untrusted raw C names a compiler-local helper");
         }
     }
@@ -1068,7 +1068,7 @@ static __attribute__((unused)) void ct_lver_fault(struct backend_lir_LModule * l
         return;
     }
     if (strcmp(key, "ir-v10-raw-local") == 0)     {
-        int rid = ct_backend_lir_lmod_new_rawc(l, LR_INTRINSIC, 0, "__ct_secret_helper()");
+        int rid = ct_backend_lir_lmod_new_rawc(l, LR_INTRINSIC, 0, "_ct_secret_helper()");
         (void)(rid);
         return;
     }
@@ -1133,15 +1133,8 @@ static __attribute__((unused)) void ct_lver_block(struct backend_lir_LModule * l
     b = (&l->blocks[(bid - 1)]);
     chain[0] = b->scope;
     if (ct_lver_expect(l, chain, 1, 0, 1, 0, 0, exp, (&nexp)) == 0)     {
-        if (b->term == LT_RETURN)         {
-            int i;
-            int k = 0;
-            for (i = 0; i < nexp; i++)             {
-                if (exp[i].kind != LS_DROP)                 {
-                    exp[k++] = exp[i];
-                }
-            }
-            nexp = k;
+        if ((((b->term == LT_RETURN) || (b->term == LT_JUMP)) || (b->term == LT_GOTO)))         {
+            nexp = 0;
         }
         ct_lver_cmp(l, exp, nexp, b->tail_cleanups, b->ntail, b->span.file, b->span.line, b->span.col);
         ct_lver_v7_set(l, b->tail_cleanups, b->ntail, 0, b->span.file, b->span.line, b->span.col);
@@ -1188,7 +1181,7 @@ static __attribute__((unused)) void ct_lver_block(struct backend_lir_LModule * l
         }
     }
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:932 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:926 */
 static __attribute__((unused)) int ct_lver_argtemp(void) {
     struct runtime_arena_Arena * ar = ct_runtime_arena_arena_get();
     int i;
@@ -1232,7 +1225,7 @@ static __attribute__((unused)) int ct_lver_argtemp(void) {
     }
     return 0;
 }
-/* selfhost/ct-ast/backend/verify/Verifier.h.ct:989 */
+/* selfhost/ct-ast/backend/verify/Verifier.h.ct:983 */
 int ct_backend_verify_ct_lir_verify(struct backend_lir_LModule * l) {
     const char * fault;
     int i;

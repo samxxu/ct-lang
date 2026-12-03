@@ -322,21 +322,21 @@ int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *,
 int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:309 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr(void *self, const char * t) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((t != 0) && (strstr(t, "(*") != 0));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:315 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr(void *self, const char * t) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((t != 0) && (strncmp(t, "void *", 6) == 0));
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:340 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(void *self, const char * t) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * plist;
     const char * item;
     int lp;
@@ -380,7 +380,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(vo
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:353 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void *self, int a) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * name;
     int vi;
     if (a < 0)     {
@@ -399,7 +399,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:366 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(void *self, int args) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int cur;
     int n;
     cur = args;
@@ -415,7 +415,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(v
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:424 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void *self, int line, int col, const char * callee, int args, int fi) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * e8;
     int cur;
     int pos;
@@ -477,7 +477,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(v
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:480 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void *self, int line, int col, int args, int ti, int mi) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * ft;
     int cur;
     int pos;
@@ -529,7 +529,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(v
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:493 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * fb;
     const char * ab;
     int r = ct_frontend_parse_arg_class_text(formal, actual, (&fb), (&ab));
@@ -543,7 +543,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(vo
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:509 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     int vi;
     if (ct_frontend_parse_closure_match(_self, ci, host, 0, 1) != 0)     {
         return (-1);
@@ -562,13 +562,13 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:514 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     return ct_frontend_parse_closure_match(_self, ci, ftype, 1, 1);
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:602 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *self) {
-    struct frontend_parse_Expr *_self = (struct frontend_parse_Expr *)self;
+    struct frontend_parse_Expr *_self = self;
     const char * typebuf;
     const char * owner;
     int ci;
@@ -701,12 +701,12 @@ const struct frontend_parse_ExprClosure_vtbl ct_frontend_parse_Expr_frontend_par
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 

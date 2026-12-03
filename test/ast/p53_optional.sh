@@ -51,8 +51,8 @@ fi
 
 # --- E53-2: a.b?.c, materialised once ------------------------------------
 if run_pos p53_field_ptr; then
-    if grep -Fq '__ct_opt0' "$tmp/p53_field_ptr.c" \
-       && grep -Fq '? __ct_opt0->c : 0' "$tmp/p53_field_ptr.c"; then
+    if grep -Fq '_ct_opt0' "$tmp/p53_field_ptr.c" \
+       && grep -Fq '? _ct_opt0->c : 0' "$tmp/p53_field_ptr.c"; then
         ok_msg "E53-2 value-obtained pointer field"
     else
         fail_msg "E53-2: no single-evaluation temporary"

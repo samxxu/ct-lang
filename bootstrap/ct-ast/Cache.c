@@ -231,7 +231,7 @@ struct tool_cache_Cache * ct_tool_cache_cache_get(void);
 static struct tool_cache_Cache tool_cache_g_cache = { .__tool_cache_cacheops_vptr = &ct_tool_cache_Cache_tool_cache_CacheOps_vtable };
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:73 */
 static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_digest(void *self, const char * s) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     unsigned long h;
     size_t i;
     (void)(_self);
@@ -247,7 +247,7 @@ static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_digest(void *self, 
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:129 */
 static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, char * * out, int * ocap) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     char stamp[64];
     struct stat st;
     int w;
@@ -304,7 +304,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * 
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:158 */
 static int ct_tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     const char * slash;
     const char * base;
     int rc;
@@ -333,7 +333,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char 
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:202 */
 static int ct_tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     char * dir = (char *)(0);
     char * kf = (char *)(0);
     char * hp = (char *)(0);
@@ -395,7 +395,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * 
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:235 */
 static void ct_tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * outc, const char * key) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     char * dir = (char *)(0);
     char * kf = (char *)(0);
     char * hp = (char *)(0);
@@ -429,7 +429,7 @@ static void ct_tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:254 */
 static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self, const char * path) {
-    struct tool_cache_Cache *_self = (struct tool_cache_Cache *)self;
+    struct tool_cache_Cache *_self = self;
     (void)_self;
     unsigned char b[4096];
     unsigned long h;
@@ -461,12 +461,12 @@ const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vt
 };
 
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
-    struct Result_int_int *_self = (struct Result_int_int *)self;
+    struct Result_int_int *_self = self;
     (void)_self;
 }
 
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
-    struct Result_char_p_int *_self = (struct Result_char_p_int *)self;
+    struct Result_char_p_int *_self = self;
     (void)_self;
 }
 
