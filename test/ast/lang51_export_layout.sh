@@ -294,6 +294,47 @@ else
     ok "lang51_recursive: no cc failure"
 fi
 
+# --- mutual recursion: A{Vec<B>} / B{Vec<A>} ------------------------------
+# A forward reference inside a generic argument used to keep the bare source
+# spelling, so the instance row was `Vec_B` instead of `Vec_lib__B`: the
+# by-value cycle walk could not see `lib_B`, the owner fell back to the
+# template unit, and the failure only surfaced as a `cc` error
+# (`unknown type name 'B'`). Both shapes below must be refused in Ct with the
+# fixed recursive diagnostic, and the message must name the normalized
+# instance tag.
+mutual_case() { # name forward-declaration?
+    name=$1
+    fwd=$2
+    d=$work/$name
+    mkdir -p "$d/lib"
+    {
+        printf 'namespace lib;\n'
+        [ "$fwd" = 1 ] && printf 'pub struct B;\n'
+        printf 'pub struct A {\n    Vec<B> b;\n} use Drop;\n'
+        printf 'pub struct B {\n    Vec<A> a;\n} use Drop;\n'
+    } >"$d/lib/x.h.ct"
+    cat >"$d/prog.ct" <<'CT'
+import lib::x;
+int main(void) { return 0; }
+CT
+    if build_case "$d" prog.ct -o out/prog; then
+        bad "$name: accepted"
+        return
+    fi
+    if grep -qF "$(diag_rec b Vec_lib__B)" "$d/build.log"; then
+        ok "$name: fixed recursive diagnostic"
+    else
+        bad "$name: fixed diagnostic" "$(sed -n '1,4p' "$d/build.log")"
+    fi
+    if grep -q 'unknown type name' "$d/build.log"; then
+        bad "$name: the failure reached cc"
+    else
+        ok "$name: no cc failure"
+    fi
+}
+mutual_case lang51_mutual 0
+mutual_case lang51_mutual_fwd 1
+
 # --- ABI header: complete layouts are public, opaque types stay tag-only --
 d=$work/lang51_abi
 mkdir -p "$d/lib"
