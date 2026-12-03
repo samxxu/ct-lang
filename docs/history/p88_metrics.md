@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=116820 io_cap=2048
+     emitted_before=48223 emitted_after=116821 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -1012,3 +1012,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   只被搬走函数使用的 frontend import；`sh128` 的 backend→frontend 预算
   187 → 175（budget 178）。发射 C 116830 → 116820（-10：多余的 include/
   前向声明）。用户语料 1,254 文件逐字节、25 goldens、自举两轮不变。
+
+- **SH-126 B4 Lower kind view（S10 前置，TStmtKind/TExprKind）后的 live
+  校准**：`TModuleTypes.h.ct` 新增两个 `pub enum`（枚举 tag 视图，
+  与 `TS_*`/`TK_*` 编号逐值对应，`tools/lower_kind_check.py` 机械钉住）。
+  只改编译器自身源码，发射 C 116820 → 116821（+1：新增枚举的 C 类型
+  声明）；用户语料 1,254 文件逐字节、25 goldens、自举两轮与 seed 两轮
+  （95 .c + 97 .h）不变。
