@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=107513 io_cap=2048
+     emitted_before=48223 emitted_after=107508 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -457,6 +457,11 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   发射 C 106151 → 107513（+1,362：6 个新单元的声明/原型/跨单元调用与
   头文件 include；函数体多重集 1,884 个逐哈希不变）。用户语料 25/25、
   自举不动点与 seed 两轮不变；切片清单仍为 76。
+- **SH-126 B1 段② S10 第 1 片（`seen` → `Vec<char *>`）后的 live 校准**：
+  `struct Pkg` 的 `char **seen` + `seencap` + `nseen` 与 `pkgo_seen_ensure`
+  删除，去重/追加改 `seen.get(i)`/`seen.len()`/`seen.push(ident)`，命令结束
+  `seen.release()`。发射 C 107513 → 107508（−5：增长器与三元组赋值消失，
+  Vec 方法调用补回）；用户语料 25/25、自举不动点与 seed 两轮不变。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
