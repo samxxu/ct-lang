@@ -1450,3 +1450,167 @@ method/recv 键、局部行、字段重赋值行、block 标记）。它此前�
 - **`OwnershipPlanner`**：本窗口只完成窄入口；planner 本体未抽。
 - **`Expr` 的 `TokenStream` + 优先级表**、`Module`/`Symbols` 的剩余项不变。
 
+
+## 19 B4 Lower 四单元 + OwnershipPlanner DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `2d6d1cdf`（§18 之后）；`CTC_VERSION` 仍 1.2.4；worktree
+`issue/sh126b4d`，HEAD 见本节末。本窗口把 §18.7 的两项欠账做完：
+
+1. **Lower 剩余 4 单元**：`LowerTypes` / `CleanupPlanner` / `LowerExpr` /
+   `LowerStmt` 全部落盘，Lower 五单元（含 §18 的 `LowerSession`）到齐；
+2. **OwnershipPlanner 本体**：`EmitExpr` 的所有权状态与决策抽入新单元
+   `backend/emit/OwnershipPlanner.h.ct`，`EmitExpr` 只剩打印路径。
+
+每片仍是**两段**（搬移 J1 逐字节 + S10 范式换血），每段先红后绿；每条红
+提交的实现前首跑输出见 §19.2。全部提交在本 worktree，未 push、未 tag、
+未手改 bootstrap、未改 ABI/命名/诊断。
+
+### 19.1 提交链（自下而上，共 45 个提交）
+
+| 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- | --- |
+| LowerTypes | ① 单元搬移 | `259c943e` | `039bedaa` | `f5eccf7e` | `5598abf1` |
+| LowerTypes | ② S10 行表 | `8ff1bbe5` | `54fbc7a6` | `58f4caf1` | `104ab2c7` |
+| CleanupPlanner | ① 单元搬移 + 递归缝 | `b1f0dcee` | `ac6fa811` | `a8dd2f2a` | `33b0b62f` |
+| CleanupPlanner | ② S10 链向量化 | `ed6aafb1` | `7dbafb42` | `826a3f7a` | `f961432b` |
+| LowerExpr | ① 单元搬移 | `1a8b78cb` | `fdc4b8a3` | `55ae2012` | `130468ce` |
+| LowerExpr | ② S10 条件文本对象 | `a82a4f39` | `e6e2b96d` | `b74996bc` | `9d9dd2f2` |
+| LowerStmt | ① 单元搬移 | `3c4f2074` | `2a0d30bf` | `84c19f6d` | `15d26399` |
+| LowerStmt | ② S10 intern 化 | `5e18208b` | `5ea06729` | `924e6961` | `8ca3fac4` |
+| OwnershipPlanner | ① 单元搬移 | `60fe3cce` | `67139796` | `f67d67ab` | `974e0d0f` |
+| OwnershipPlanner | ② S10 行表化 | `4495d4f2` | `354d6b87` | `93fc8d72` | `b873a802` |
+| 收尾 | 死 import 清理 | — | `94dbd3f5` | `00d515d5` | `0a81d3a6` |
+| 收尾 | 门禁/探针适配 | `95421ac9`（b4/fn_size selftest） | — | — | — |
+| 收尾 | lang38 发射点路径 | — | `0aecc16d` | — | — |
+
+### 19.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| LowerTypes ① | `2d6d1cdf` | `python3 tools/lower_layout_check.py --check` | 1 | `FAIL: units: .../LowerTypes.h.ct is missing` |
+| LowerTypes ② | `039bedaa` | 同上 | 1 | 6 × `FAIL: s10: ...`（容器/owning-type 行表缺失、两处链未查表） |
+| CleanupPlanner ① | `104ab2c7` | 同上 | 1 | `FAIL: units: .../CleanupPlanner.h.ct is missing` + 10 条 seam 缺失（回调字段 / 两处 `(*w->cb_*)` / 三处安装） |
+| CleanupPlanner ② | `33b0b62f` | 同上 | 1 | 4 × `FAIL: s10:`（`LX_MAX_CHAIN`、`Vec<int> *out/chain`、`chain.release()`） |
+| LowerExpr ① | `f961432b` | 同上 | 1 | `FAIL: units: .../LowerExpr.h.ct is missing` |
+| LowerExpr ② | `130468ce` | 同上 | 1 | 12 条：四个 `lw_conds_*` 未定义 / `ct_cond_text` 缺失 / `lw_conds_put` 仍在 |
+| LowerStmt ① | `9d9dd2f2` | 同上 | 1 | `FAIL: units: .../LowerStmt.h.ct is missing` |
+| LowerStmt ② | `15d26399` | 同上 | 1 | 5 条：`snprintf(base` / `snprintf(recv` / 两处 `ct_internf` 缺失 / `ct_intern_len(tag, bl)` 缺失 |
+| OwnershipPlanner ① | `8ca3fac4` | 同上 | 1 | `FAIL: own: .../OwnershipPlanner.h.ct is missing` |
+| OwnershipPlanner ② | `974e0d0f` | 同上 | 1 | 6 条：`g_scalar_types[]` / `sb_life_prefixes[]` / 两个查询函数缺失 |
+
+`--selftest` 末版：**5 行 + 4 会话 + 5 单元 + 4 seam + 4 own + 3 planner
+S10 + 5 Lower S10** 负例全红，干净副本绿（`lower_layout_check: selftest
+OK`）。`b4_layout_check --selftest`（narrow-entry 4 负例改新形状）、
+`fn_size --selftest`、`limits_sync`、`unit_layout_check --selftest`、
+`layering_check --selftest` 均绿。红证按 T-7 待 VERIFY/REV 签字，本节不自签。
+
+### 19.3 拆分与 S10
+
+**分层**（import 单向、无环；`layering_check` 178 → 175）：
+
+```text
+LowerSession -> LowerTypes -> CleanupPlanner -> LowerExpr -> LowerStmt -> Lower(host)
+EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
+```
+
+**递归缝**（CleanupPlanner 片）：Lower 的单元分层把表达式与语句切开后，
+两条真实递归边——cleanup 的 defer/delete 体、match 表达式的 arm 块——无法
+直接调用（会闭合 import 环）。`struct LowerSession` 增加三个回调
+`cb_expr` / `cb_block_stmt` / `cb_match_arm`，宿主在 `lw_session_new` 之后
+用同单元包装函数安装；两个下层单元经 `(*w->cb_*)` 间接调用。这是结构前置，
+用户语料生成 C 不变；`lw_materialise` 与 `lw_expr_body` 的 3 个调用点因此
+是“搬移段唯一被改写的函数体”，其余函数体逐字节搬移。
+
+**五单元实测布局**（`wc -l`）：
+
+| 单元 | 行数 | 导出面 |
+| --- | ---: | --- |
+| `Lower.h.ct`（宿主） | 2,843 | `ct_lir_*` 开关/构建/发射 + pretty writer + 会话创建 + seam 包装 |
+| `LowerSession.h.ct` | 482 | 会话状态、6 张行表、seam 回调 |
+| `LowerTypes.h.ct` | 1,224 | 43 个类型/拼写/结构查询 + 5 个私有 helper |
+| `CleanupPlanner.h.ct` | 451 | 15 个清理入口 + 6 个私有 helper |
+| `LowerExpr.h.ct` | 1,273 | 3 个表达式入口（+ S10 后 4 个 cond 入口） |
+| `LowerStmt.h.ct` | 1,613 | 4 个块/语句入口 + 23 个私有语句片 |
+| `OwnershipPlanner.h.ct` | 1,573 | 56 个所有权入口 + 5 个私有 helper（`g_sb` 状态在此） |
+| `EmitExpr.h.ct` | 5,554 | 只剩打印路径（7,032 → 5,554） |
+
+**S10 逐片**：
+
+1. LowerTypes：`g_lw_container_prefixes[]`（5 前缀）+
+   `lw_container_prefix()`；`g_lw_own_types[]`（String/U16String）+
+   `lw_own_type_index()`——两组重复拼写收敛为行表 + 查询；
+2. CleanupPlanner：scope 链 `int chain[LX_MAX_CHAIN]` → `Vec<int>`（四个
+   调用方各自持有并 `release`），删掉 256 上限与 `w->aborted` 的到界拒绝；
+3. LowerExpr：match 条件文本的三个裸局部 + 调用方自备增长 helper →
+   `ct_cond_text` 值对象 + `lw_conds_init/append/take/free`；
+4. LowerStmt：vptr 类型/接收者拼写 `snprintf` → `ct_intern_len` /
+   `ct_internf`（三个 512/1024 固定缓冲消失）；
+5. OwnershipPlanner：`sb_scalar_text` 的 12 条长度比较 → `g_scalar_types[]`
+   行表；`sb_life_prefix_text` 的 4 条前缀比较 → `g_life_prefixes[]` +
+   `sb_life_prefix_base()`。
+
+**保留 C 形态并写理由**：
+
+- Lower 的 kind 枚举宏（`TK_*`/`TS_*`/`LE_*`）仍按单元镜像：`#define` 不跨
+  单元，且仓库既有的 `NodeKind` 只覆盖 AST 节点，不为 LIR 再造第二套枚举
+  （两套镜像会漂移）；
+- `lw_one_stmt` / `lw_expr_body` 的 `switch` 保留：同主语分派已经是单入口，
+  改成 `match` 需要为 TIR/LIR kind 新建枚举，收益小于镜像成本；
+- OwnershipPlanner 的 `StrRetain` 行数组（`name[256]` / `lname[512]` /
+  字段行）不变：换成 `Vec<行记录>` 会同时改 `em_node_block` 的块收尾压缩
+  逻辑（原地过滤），超出本片“行为等价”的可证范围，留给 planner 下一片；
+- `lw_vptr_items` / `lw_vptr_stmts` 的输出缓冲（`items[4096]` / `stmts[8192]`）
+  保留：它们是按长度写回并可显式拒绝超长初始化器的输出参数，不是拼名。
+
+### 19.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b4d`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 每片都跑 **1,254** 文件（`test/cases + test/ast + examples + lib`），前后编译器逐文件比退出码 / stdout / stderr / `--emit-c` 生成 C：每片均 `compared 1254 files, differences 0`（自写对拍脚本，/tmp 一次性） |
+| J1 goldens | 每片 `CT_C_BOUNDARY=allow check-goldens-ast` → **25/25** |
+| J1 函数体多重集 | 搬移段：去跨单元调用拼写后与 `2d6d1cdf` 逐哈希相同（LowerTypes 片 `2050 bodies, normalized multiset identical`）；CleanupPlanner 片仅 `lw_materialise` / `lw_expr_body` / `lw_session_take` 三个 seam 函数不同（+3 包装）；S10 片按定义改对应函数 |
+| J2 上限镜像 | `limits_sync.py --check` → **52 caps / 121 mirrors / 0 drift** |
+| J3 seed | 每片 `gen-seed.sh` 重生成 + `check-seed` 两轮逐字节 + hand-edit 负例红；末版 **95 .c + 97 .h** |
+| J4 硬门 | `check-all` 见 §19.5；`check-ast` 含新增 lower/own 棘轮 |
+| J5 p88 | 每片 `emitted_after` 同批回填：114625 → 114960 → 115177 → 115528 → 115572 → 115981 → 116085 → 116484 → 116482 → 116840 → 116830 → 116820；`p88_metrics` 9/0；切片仍 76；`Emitter.h.ct` 1610 → 1611（新增 planner import 行） |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178 → **175**（删死 import）；`fn_size` 绿（`lw_one_stmt` 67/500）；`b4_layout_check` 绿 + selftest；`sym_layout_check` 绿；`check-docs` 见 §19.5；`g0`/`g1`/`g6`/`g8` 见 §19.5 |
+| J7 单元 | 每个新单元一个命名 main type（`lower_layout_check` 钉住）；import 单向无环；`MAX_METHODS` 不顶格（trait 未变） |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 §19.6 |
+| S10 | 五片见 §19.3；每片的 `--selftest` 负例覆盖“回插旧形态” |
+
+### 19.5 终验
+
+（本机 macOS arm64，`TMPDIR=/tmp/ct-sh126b4d`，`HEAD` 见 19.7）
+
+- `bash selfhost/check-all.sh` → 见下方实跑汇总；
+- `check-seed`：`OK (95 .c + 97 .h, two rebuild rounds byte-identical,
+  hand-edit negative red)`；
+- `check-goldens-ast`：`25/25`；
+- `lower_layout_check --check` / `--selftest`：绿 / 全负例红；
+- `limits_sync` 52/121/0；`layering` 175/178 OK；`unit-name-lint` 绿；
+  `fn_size` 绿；`b4_layout_check` 绿；`sym_layout` 绿；
+- `g0`/`g1`/`g6`/`g8`：绿；`CTC_VERSION` 仍 1.2.4；未 push、未 tag；
+- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）。
+
+### 19.6 回滚点（每片独立可退）
+
+- LowerTypes：`git revert 039bedaa` 回单文件；`f5eccf7e`/`5598abf1` 各自可退；
+  S10 `git revert 54fbc7a6` 回 if 链与散落长度比较。
+- CleanupPlanner：`git revert ac6fa811` 回宿主里的清理规划（seam 字段与
+  包装一并回退）；S10 `git revert 7dbafb42` 回固定链数组。
+- LowerExpr：`git revert fdc4b8a3`；S10 `git revert e6e2b96d` 回三裸局部。
+- LowerStmt：`git revert 2a0d30bf`；S10 `git revert 5ea06729` 回 snprintf。
+- OwnershipPlanner：`git revert 67139796` 回 EmitExpr 内联状态；
+  S10 `git revert 354d6b87` 回两条比较链。
+- 收尾：`94dbd3f5`（死 import）、`95421ac9`（门禁适配）、lang38 路径
+  可各自独立回退；每片的 seed/p88 提交独立可退。
+
+### 19.7 仍未做（下一窗口）
+
+- **`OwnershipPlanner` 的决策 API 收敛**：本片把状态与 61 个决策/拼写
+  函数搬进单元、`EmitExpr` 只读状态；OO §5.4 的单一
+  `own_decide(planner, node, ctx)` 枚举入口未引入，`StrRetain` 的并行行
+  数组也尚未换 `Vec<行记录>`（须同时改 `em_node_block` 的块收尾压缩）。
+- **`Lower` 的剩余 S10**：`lw_expr_body` / `lw_one_stmt` 的 `switch` 分派
+  未改 `match`（需为 TIR/LIR kind 建枚举，避免第二套镜像漂移）。
+- **`Expr` 的 `TokenStream` + 优先级表**、`Module`/`Symbols` 收尾不变。
