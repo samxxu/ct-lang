@@ -431,5 +431,78 @@ else
     printf 'skip lang51_drop: %s cannot link the sanitizers\n' "$cc"
 fi
 
+# --- leak check: the same round trip under the host leak checker ----------
+# lang51_drop runs ASan, but Apple clang has no LeakSanitizer; macOS needs
+# `leaks`, Linux uses ASan's LSan. A leak here is a generated-glue defect (a
+# by-value owning actual the callee retains must be released by the caller),
+# not a fixture omission.
+d=$work/lang51_leak
+mkdir -p "$d/lib"
+cat >"$d/lib/x.h.ct" <<'CT'
+namespace lib;
+pub struct User { pub int k; }
+pub struct Holder {
+    Vec<String> names;
+    Vec<User> users;
+    Map<String, User> by_name;
+    Map<String, User *> ptrs;
+    Vec<Vec<User>> nested;
+} use Drop;
+CT
+cat >"$d/prog.ct" <<'CT'
+#include <stdlib.h>
+import lib::x;
+int main(void)
+{
+    own Holder *h = malloc(sizeof(Holder));
+    h->names.h = 0;
+    h->users.h = 0;
+    h->by_name.h = 0;
+    h->ptrs.h = 0;
+    h->nested.h = 0;
+    h->names.push("alpha".to_string());
+    User u = { 7 };
+    h->users.push(u);
+    String k = "k".to_string();
+    h->by_name.put(k.as_str(), u);
+    h->ptrs.put(k.as_str(), &u);
+    Vec<User> inner;
+    inner.h = 0;
+    inner.push(u);
+    h->nested.push(inner);
+    delete h;
+    return 0;
+}
+CT
+if ! build_case "$d" prog.ct -o out/prog; then
+    bad "lang51_leak: build failed" "$(sed -n '1,6p' "$d/build.log")"
+elif command -v leaks >/dev/null 2>&1; then
+    leaks --atExit -- "$d/out/prog" >"$d/leaks.log" 2>&1
+    if grep -qE '0 leaks for 0 total leaked bytes' "$d/leaks.log"; then
+        ok "lang51_leak: macOS leaks reports no leak"
+    else
+        bad "lang51_leak: leaks reported" \
+            "$(grep -m3 -E 'leaks for|ROOT LEAK|malloc in' "$d/leaks.log" | tr '\n' ' ')"
+    fi
+elif sh "$root/test/ast/sanitizer_ok.sh" "$cc" >/dev/null 2>&1 \
+     && printf 'int main(void){return 0;}\n' >"$d/lsan.c" \
+     && $cc -fsanitize=address "$d/lsan.c" -o "$d/lsan" >/dev/null 2>&1 \
+     && ASAN_OPTIONS=detect_leaks=1 "$d/lsan" >/dev/null 2>&1; then
+    san="-fsanitize=address,undefined -fno-omit-frame-pointer"
+    rm -rf "$d/out"
+    if build_case "$d" prog.ct -o out/prog --cflags "$san" --ldflags "$san"; then
+        if ( cd "$d" && ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 ./out/prog ) \
+             >"$d/run.out" 2>"$d/run.err"; then
+            ok "lang51_leak: ASan/LSan reports no leak"
+        else
+            bad "lang51_leak: LeakSanitizer reported" "$(grep -m3 'LeakSanitizer\|leaked' "$d/run.err" | tr '\n' ' ')"
+        fi
+    else
+        bad "lang51_leak: ASan build failed" "$(sed -n '1,6p' "$d/build.log")"
+    fi
+else
+    printf 'skip lang51_leak: no host leak checker (Apple clang has no LSan; install the Linux sanitizer runtime for the ASan/LSan leg)\n'
+fi
+
 echo "lang51: $pass passed, $fail failure(s)"
 [ "$fail" -eq 0 ]
