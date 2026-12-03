@@ -3064,93 +3064,22 @@ static int frontend_module_Module_frontend_module_ModuleOps_build_main(void *sel
         tool_sh_ct_text_free((&cmd), (&cmdcap));
         return 0;
     }
-    ccpath = _self->cc;
-    if ((!ccpath)) {
-        ccpath = getenv("CC");
-    }
-    if (((!ccpath) || (!ccpath[0]))) {
-        ccpath = "cc";
-    }
-    if (tool_sh_ct_text_init((&cmd), (&cmdcap), MAX_CMD) != 0) {
-        return 1;
-    }
-    if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), ccpath) != 0) || (frontend_module_ct_cmd_raw((&cmd), (&cmdcap), _self->std_flag) != 0))) {
-        goto cmd_too_long;
-    }
-    if (frontend_module_ct_cmd_flags((&cmd), (&cmdcap), _self->cflags) != 0) {
-        tool_sh_ct_text_free((&cmd), (&cmdcap));
-        return 2;
-    }
-    for (u = 0; u < _self->nunits; u++) {
-        int dupd = 0;
-        int bs;
-        char * mdir;
-        if ((!_self->units[u].is_map)) {
-            continue;
-        }
-        bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-        if (bs >= 0) {
-            if ((!_self->units[u].builtin_map_used)) {
-                continue;
-            }
-            if (_self->__frontend_module_moduleops_vptr->path_dir(_self, _self->units[u].path, (&mdir)) != 0) {
-                return 1;
-            }
-        }
-        else {
-            if (ct_unit_shadow_skip(_self, u)) {
-                continue;
-            }
-            if ((!_self->units[u].has_shim)) {
-                continue;
-            }
-            mdir = _self->units[u].shim_dir;
-        }
-        for (i = 0; i < u; i++) {
-            if (((_self->units[i].is_map && _self->units[i].has_shim) && (strcmp(_self->units[i].shim_dir, mdir) == 0))) {
-                dupd = 1;
-            }
-        }
-        if (dupd) {
-            continue;
-        }
-        if (((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), mdir) != 0))) {
-            goto cmd_too_long;
-        }
-    }
-    if (((frontend_module_ct_cmd_raw((&cmd), (&cmdcap), "-I") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->outdir) != 0))) {
-        goto cmd_too_long;
-    }
-    for (u = 0; u < _self->nunits; u++) {
-        char * src;
-        if (_self->units[u].is_map) {
-            continue;
-        }
 {
-            int bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
-            if (((bs >= 0) && (!frontend_module_builtin_layer_live((&_self->builtins), bs)))) {
-                continue;
-            }
+        struct frontend_module_CcOptions o;
+        int rc;
+        if (_self->__frontend_module_moduleops_vptr->cc_options(_self, (&o), 0) != 0) {
+            return 1;
         }
-        src = tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, _self->units[u].base);
-        if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), src) != 0) {
+        ccpath = o.cc;
+        rc = frontend_module_cc_compose((&o), (&cmd), (&cmdcap));
+        _self->__frontend_module_moduleops_vptr->cc_options_free(_self, (&o));
+        if (rc == 2) {
+            tool_sh_ct_text_free((&cmd), (&cmdcap));
+            return 2;
+        }
+        if (rc != 0) {
             goto cmd_too_long;
         }
-    }
-    for (u = 0; u < _self->nunits; u++) {
-        if (((!_self->units[u].is_map) || (!_self->units[u].shim_c))) {
-            continue;
-        }
-        if (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->units[u].shim_c) != 0) {
-            goto cmd_too_long;
-        }
-    }
-    if (frontend_module_ct_cmd_flags((&cmd), (&cmdcap), _self->ldflags) != 0) {
-        tool_sh_ct_text_free((&cmd), (&cmdcap));
-        return 2;
-    }
-    if (((frontend_module_ct_cmd_token((&cmd), (&cmdcap), "-o") != 0) || (frontend_module_ct_cmd_token((&cmd), (&cmdcap), _self->exe) != 0))) {
-        goto cmd_too_long;
     }
     printf("%s\n", cmd);
     fflush(stdout);
