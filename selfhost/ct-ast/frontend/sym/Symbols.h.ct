@@ -826,6 +826,13 @@ pub struct StructInst {
     int  col;
     int  carried;               /* the template owner's `.h` already defines it */
     int  emitted;               /* the writer already printed the definition */
+    /* LANG-51 / D-037: the `.h.ct` unit whose header publishes the complete
+       layout (and the instance methods). -1 when no single header can give the
+       layout (the E29-5/Phase-33 consumer fallback) or before the module layer
+       assigns it. The rule is in `Module::assign_layout_owners`: the unique
+       plain-struct owner among the by-value arguments, else the template
+       owner when every argument is a core/scalar/pointer type. */
+    int  layout_owner;
 }
 
 pub struct StructTmpl *ct_tmpls(int *n);
@@ -870,6 +877,11 @@ pub int ct_method_bind(int ii, int inst, char **names, char **values, int cap);
 pub int ct_tmpl_find(const char *name, int unit);
 pub int ct_tmpl_add(const char *name, const char *full, int ntprm, char **tparams, char **bounds, int is_pub, int owner, const char *path, int line);
 pub int ct_inst_find(const char *name);
+/* LANG-51 / D-037: 1 when the struct row mixes `pub` and non-`pub` fields.
+   Such an exported type cannot carry a complete layout while hiding a field,
+   so its header form is a tag and only pointer use is legal. All-`pub` and
+   all-private rows (the `Box` / `Option` / `String` shape) are complete. */
+pub int ct_struct_mixed_vis(struct Symbols *sym, int si);
 pub int ct_inst_add(const char *name, const char *tmpl, int nargs, char **args, char **cargs, int owner, int carried, int line, int col);
 /* Phase 29 §2.2: the canonical spelling of one type argument (trim, collapse
    whitespace, glue `*` to the previous token) and the encoded instance name. */
@@ -1117,6 +1129,11 @@ pub struct Symbols {
     const char *ns_src;
     /* SEC-22: the unit being parsed, stamped on every `cname` row. */
     int  cur_unit;
+    /* LANG-51 / D-037: 1 while the unit being parsed is a `.h.ct` header.
+       The parser's opaque-by-value check needs it to classify a mixed
+       visibility struct declared in this very unit (an imported `pub` struct
+       always comes from a header). */
+    int  cur_unit_is_hdr;
     /* SEC-22: the program-level `cname -> source name` registry. It is reset
        once per build/compile run, not per unit: a cross-unit collision is only
        visible when both units' rows are in the same table. `cindex` is an
@@ -3661,6 +3678,27 @@ int ct_inst_find(const char *name)
     return -1;
 }
 
+/* LANG-51 / D-037: the declaration-time form classifier. A `pub` struct that
+   mixes visible and hidden fields cannot print a complete layout, so its
+   exported form is a tag. A row with no fields (a forward declaration) is not
+   mixed; an all-private row keeps the old complete-layout behaviour. */
+int ct_struct_mixed_vis(struct Symbols *sym, int si)
+{
+    int fi, has_pub = 0, has_priv = 0;
+    struct StructDef *sd;
+
+    if (!sym || si < 0 || si >= sym->nstructs) return 0;
+    sd = sym_adt_struct_at(sym, si);
+    if (!sd) return 0;
+    for (fi = 0; fi < sd->nfields; fi++) {
+        struct Field *f = sym_adt_struct_field_at(sym, si, fi);
+        if (!f) continue;
+        if (f->is_pub) has_pub = 1;
+        else has_priv = 1;
+    }
+    return has_pub && has_priv;
+}
+
 int ct_inst_add(const char *name, const char *tmpl, int nargs,
                 char **args, char **cargs,
                 int owner, int carried, int line, int col)
@@ -3707,6 +3745,7 @@ int ct_inst_add(const char *name, const char *tmpl, int nargs,
     t[n].carried = carried;
     t[n].line = line;
     t[n].col = col;
+    t[n].layout_owner = -1;
     g_ninsts++;
     return n;
 }

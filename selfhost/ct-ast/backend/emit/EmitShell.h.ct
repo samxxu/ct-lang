@@ -193,6 +193,9 @@ impl EmitShell for Emitter {
         if (!f) return self->fail("cannot write the header (a symbolic link or non-regular file is in the way)");
         self->out = f;
         self->path = self->units[u].path;
+        /* LANG-51: the writer classifies opaque / complete types against the
+           unit being written (the .c path sets this in `emit_unit`). */
+        self->cur_unit = u;
         rc = write_unit_header_body(self, u, guard);
         if (fclose(f) != 0 && rc == 0) rc = self->fail("cannot write the header");
         return rc;
@@ -1076,9 +1079,18 @@ pub int emit_unit_body(struct Emitter *self, int u)
             if (backend::lir::lmod_plan_row_kind(r) == LPS_RAW) {
                 if (emit_raw_text(self, backend::lir::lmod_plan_row_node(r)) != 0) return -1;
             } else if (backend::lir::lmod_plan_row_kind(r) == LPS_TYPE) {
-                /* a `pub` type of a `.h.ct` unit is published by its
-                   header; every other type is defined here. */
-                if ((backend::lir::lmod_plan_row_aux(r) & 1) && self->units[u].is_hdr) continue;
+                /* a `pub` type of a `.h.ct` unit is published by its header;
+                   every other type is defined here. LANG-51: an opaque
+                   (mixed-visibility) exported type is only a tag in the
+                   header, so its full layout is defined here, in the one
+                   `.c` that owns it. */
+                if ((backend::lir::lmod_plan_row_aux(r) & 1) && self->units[u].is_hdr) {
+                    int si_b = frontend::sym::sym_adt_find_struct(
+                                   self->sym, self->arena->nodes[backend::lir::lmod_plan_row_node(r)].text2);
+                    if (!(si_b >= 0
+                          && frontend::sym::ct_struct_mixed_vis(self->sym, si_b)))
+                        continue;
+                }
                 if (self->emit_type_decl(backend::lir::lmod_plan_row_node(r), 0, 1) != 0)
                     return -1;
             }
@@ -1179,8 +1191,15 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
                && self->units[tps[tmpl].owner].is_hdr;
     /* Phase 33 O3: a consumer copy is private to the unit that writes it, so it
        stays `static` even when the template's header normally exports the name;
-       one copy per consumer unit links fine, two globals would not. */
-    if (inst_elem_foreign(self, ii)) exported = 0;
+       one copy per consumer unit links fine, two globals would not.
+       LANG-51: once a single layout owner exists, that owner also writes the
+       only copy, publishes the prototypes in its header and keeps external
+       linkage, so consumers link instead of carrying a static duplicate. */
+    if (ins[ii].layout_owner >= 0) {
+        if (ins[ii].layout_owner != self->cur_unit) exported = 0;
+    } else if (inst_elem_foreign(self, ii)) {
+        exported = 0;
+    }
     tname = frontend::sym::ct_impls(&nimpls)[ki].use;
     /* Phase 35 S5a: a template impl's `use Iter<T>` is spelled per instance.
        S1a-0 C2p-8: a formal-limit scratch block, so a 2000-byte trait
@@ -1708,38 +1727,184 @@ static int header_inst_available(struct Emitter *self, int u, int ii)
     return reach[owner];
 }
 
-/* Refuse an exported by-value field whose instance layout is not in this
-   header. The field row carries the declaration position, so the diagnostic
-   points at the field name (not at the struct's `struct` keyword). */
+/* 1 when `o` is this unit or reachable through its header include closure. */
+static int header_unit_reachable(struct Emitter *self, int u, int o)
+{
+    char *reach;
+    int d, k, changed, bi;
+
+    if (u < 0 || o < 0) return 0;
+    if (o == u) return 1;
+    for (bi = 0; bi < self->nbuiltin; bi++)
+        if (self->builtins[bi] == o) return 1;
+    if (ensure_reach(self, *self->nunits) != 0) return 0;
+    reach = self->reach;
+    for (d = 0; d < *self->nunits; d++) reach[d] = 0;
+    reach[u] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < (*self->nunits); d++) {
+            if (!reach[d]) continue;
+            for (k = 0; k < self->units[d].ndep; k++) {
+                int dep = self->units[d].depu[k];
+                if (dep >= 0 && dep < *self->nunits && !reach[dep]) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    return reach[o];
+}
+
+/* LANG-51 / D-037: 1 when `type` names an opaque exported type by value.
+   Pointer / array / function-pointer spellings are tag-only. A by-value
+   generic instance recurses into its arguments (`Option<Conn>` is a by-value
+   `Conn` too). `*name` receives the offending C tag. */
+static int header_type_opaque(struct Emitter *self, const char *type,
+                              const char **name, int depth)
+{
+    const char *b;
+    int si, jj, k, nins, tn, tmpl;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    struct StructDef *sd;
+
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = type;
+    while (*b == ' ' || *b == '\t') b++;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    jj = frontend::sym::ct_inst_find(b);
+    if (jj >= 0) {
+        ins = frontend::sym::ct_insts(&nins);
+        if (!ins) return 0;
+        for (k = 0; k < ins[jj].nargs; k++)
+            if (header_type_opaque(self, ins[jj].ctype[k], name, depth + 1)) return 1;
+        tmpl = ins[jj].tmpl_row;
+        tps = frontend::sym::ct_tmpls(&tn);
+        if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
+        if (tps[tmpl].owner < 0 || tps[tmpl].owner >= *self->nunits
+            || !self->units[tps[tmpl].owner].is_hdr) return 0;
+        si = frontend::sym::sym_adt_find_struct(self->sym, ins[jj].name);
+        if (si < 0) return 0;
+        if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+        *name = ins[jj].name;
+        return 1;
+    }
+    si = frontend::sym::sym_adt_find_struct(self->sym, b);
+    if (si < 0) return 0;
+    if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+    sd = frontend::sym::sym_adt_struct_at(self->sym, si);
+    if (!sd || !sd->is_pub) return 0;
+    if (sd->owner < 0 || sd->owner >= *self->nunits
+        || !self->units[sd->owner].is_hdr) return 0;
+    *name = sd->name;
+    return 1;
+}
+
+/* LANG-51: 1 when the by-value element walk from `ii` reaches the exported
+   struct `root_si` again (`Foo { Vec<Foo> }`, and the mutual shapes). The
+   layout of `Vec<T>` itself is element independent, so only this explicit
+   walk makes the recursion a Ct diagnostic instead of a valid C definition. */
+static int header_elem_cycle(struct Emitter *self, int root_si, int ii, int depth)
+{
+    int k, fi, n, ninst;
+    struct StructInst *ins;
+
+    if (depth > 16) return 0;
+    ins = frontend::sym::ct_insts(&ninst);
+    if (!ins || ii < 0 || ii >= ninst) return 0;
+    for (k = 0; k < ins[ii].nargs; k++) {
+        const char *ct = ins[ii].ctype[k];
+        const char *b;
+        int jj, si;
+        if (!ct || !ct[0]) continue;
+        if (strchr(ct, '*') || strchr(ct, '[') || strchr(ct, '(')) continue;
+        b = ct;
+        while (*b == ' ' || *b == '\t') b++;
+        if (strncmp(b, "struct ", 7) == 0) b += 7;
+        jj = frontend::sym::ct_inst_find(b);
+        if (jj >= 0) {
+            if (header_elem_cycle(self, root_si, jj, depth + 1)) return 1;
+            continue;
+        }
+        si = frontend::sym::sym_adt_find_struct(self->sym, b);
+        if (si < 0) continue;
+        if (si == root_si) return 1;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            int dep = type_inst_index(
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
+            if (dep >= 0 && header_elem_cycle(self, root_si, dep, depth + 1))
+                return 1;
+        }
+        n = 0;
+        (void)n;
+    }
+    return 0;
+}
+
+/* LANG-51 / D-037: refuse an exported by-value field whose type cannot be
+   complete in this header. Complete-layout instances are accepted when this
+   unit is their owner (the interleaved closure rows publish them) or when the
+   owner header is reachable; an opaque type is never a by-value field. */
 static int header_layout_check(struct Emitter *self, int u)
 {
     int nr = backend::lir::lmod_plan_row_count(), r;
+    int ninst = 0;
+    struct StructInst *ins = frontend::sym::ct_insts(&ninst);
 
     for (r = 0; r < nr; r++) {
-        int n, si, fi;
-        const char *msg;
+        int si, fi;
+        int nnode;
         if (backend::lir::lmod_plan_row_kind(r) != LPS_TYPE) continue;
         if (backend::lir::lmod_plan_row_unit(r) != u) continue;
         if (!(backend::lir::lmod_plan_row_aux(r) & 1)) continue;
-        n = backend::lir::lmod_plan_row_node(r);
-        if (n < 0 || n >= self->arena->nnode) continue;
-        if (self->arena->nodes[n].kind != N_STRUCT) continue;
-        si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        nnode = backend::lir::lmod_plan_row_node(r);
+        if (nnode < 0 || nnode >= self->arena->nnode) continue;
+        if (self->arena->nodes[nnode].kind != N_STRUCT) continue;
+        si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[nnode].text2);
         if (si < 0) continue;
         if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) continue;
+        /* an opaque type has no exported field list at all */
+        if (frontend::sym::ct_struct_mixed_vis(self->sym, si)) continue;
         for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
             struct Field *f;
-            struct StructInst *ins;
-            int ii, av, ninst;
+            const char *msg;
+            const char *leaf;
+            int ii, lo;
             f = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi);
             if (!f || !f->type || !f->type[0]) continue;
+            leaf = "";
+            if (header_type_opaque(self, f->type, &leaf, 0)) {
+                msg = tool::sh::ct_scratch_fmt(
+                    "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                    leaf && leaf[0] ? leaf : "?");
+                if (!self->errmsg[0]) {
+                    self->failline = f->line;
+                    self->failcol = f->col;
+                }
+                return self->fail(msg);
+            }
             ii = type_inst_index(f->type);
-            if (ii < 0) continue;
-            av = header_inst_available(self, u, ii);
-            if (av < 0) return -1;
-            if (av) continue;
-            ins = frontend::sym::ct_insts(&ninst);
-            if (!ins || ii >= ninst) return self->fail("out of memory");
+            if (ii < 0 || !ins || ii >= ninst) continue;
+            if (header_elem_cycle(self, si, ii, 0)) {
+                msg = tool::sh::ct_scratch_fmt(
+                    "exported field '%s' uses generic instance '%s' that is recursive by value; store a pointer instead (D-037)",
+                    f->name, ins[ii].name);
+                if (!self->errmsg[0]) {
+                    self->failline = f->line;
+                    self->failcol = f->col;
+                }
+                return self->fail(msg);
+            }
+            lo = ins[ii].layout_owner;
+            if (lo == u) continue;
+            if (lo >= 0 && header_unit_reachable(self, u, lo)) continue;
+            if (lo < 0 && header_inst_available(self, u, ii) > 0) continue;
             msg = tool::sh::ct_scratch_fmt(
                 "exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)",
                 f->name, ins[ii].name);
@@ -1748,6 +1913,39 @@ static int header_layout_check(struct Emitter *self, int u)
                 self->failcol = f->col;
             }
             return self->fail(msg);
+        }
+    }
+    /* LANG-51: an exported prototype cannot spell an opaque type by value
+       (C forbids an incomplete parameter/return type). The parser already
+       refuses it in source; this keeps the header writer self-contained. */
+    for (r = 0; r < nr; r++) {
+        int fn, k;
+        struct Fn *f;
+        const char *leaf;
+        if (backend::lir::lmod_plan_row_kind(r) != LPS_PROTO) continue;
+        if (backend::lir::lmod_plan_row_unit(r) != u) continue;
+        if (backend::lir::lmod_plan_row_hdr(r) != 1) continue;
+        fn = backend::lir::lmod_plan_row_node(r);
+        f = frontend::sym::sym_fn_at(self->sym, fn);
+        if (!f) continue;
+        leaf = "";
+        if (header_type_opaque(self, f->ret, &leaf, 0)) {
+            self->failline = f->line;
+            self->failcol = 1;
+            return self->fail(tool::sh::ct_scratch_fmt(
+                "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                leaf && leaf[0] ? leaf : "?"));
+        }
+        for (k = 0; k < f->nparams; k++) {
+            const char *pt = frontend::sym::sym_fn_ptype(self->sym, fn, k);
+            leaf = "";
+            if (header_type_opaque(self, pt, &leaf, 0)) {
+                self->failline = f->line;
+                self->failcol = 1;
+                return self->fail(tool::sh::ct_scratch_fmt(
+                    "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                    leaf && leaf[0] ? leaf : "?"));
+            }
         }
     }
     return 0;
@@ -1792,7 +1990,24 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
         int nr = backend::lir::lmod_plan_row_count(), r;
         for (r = 0; r < nr; r++) {
             if (backend::lir::lmod_plan_row_unit(r) != u) continue;
-            if (backend::lir::lmod_plan_row_kind(r) == LPS_TYPE && (backend::lir::lmod_plan_row_aux(r) & 1)) {
+            /* LANG-51: the complete-layout instance rows are interleaved with
+               the exported type rows, so a by-value field sees its instance
+               definition before the struct that embeds it. */
+            if (backend::lir::lmod_plan_row_kind(r) == LPS_INST
+                && backend::lir::lmod_plan_row_hdr(r) == 1) {
+                if (inst_emit_one(self, backend::lir::lmod_plan_row_node(r)) != 0)
+                    return -1;
+            } else if (backend::lir::lmod_plan_row_kind(r) == LPS_TYPE
+                       && (backend::lir::lmod_plan_row_aux(r) & 1)) {
+                /* LANG-51 / D-037: a mixed-visibility exported type is opaque;
+                   its header form is the tag `emit_struct_fwd` already wrote. */
+                {
+                    int si_h = frontend::sym::sym_adt_find_struct(
+                                   self->sym, self->arena->nodes[backend::lir::lmod_plan_row_node(r)].text2);
+                    if (si_h >= 0
+                        && frontend::sym::ct_struct_mixed_vis(self->sym, si_h))
+                        continue;
+                }
                 if (self->emit_type_decl(backend::lir::lmod_plan_row_node(r), 0, 1) != 0)
                     return -1;
             } else if (backend::lir::lmod_plan_row_kind(r) == LPS_GLOBAL

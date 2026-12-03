@@ -315,6 +315,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_ExprSubscript_vtbl ct_frontend_parse_Expr_frontend_parse_ExprSubscript_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 static __attribute__((unused)) int ct_ci_param_count(struct frontend_parse_Expr *, int);
 static __attribute__((unused)) const char * ct_ci_subst_type(struct frontend_parse_Expr *, const char *, int, const char *);

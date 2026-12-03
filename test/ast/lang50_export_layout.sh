@@ -1,15 +1,11 @@
 #!/bin/sh
-# LANG-50: a `.h.ct` `pub struct` that uses a generic instance by value needs
-# that instance's complete layout in the exported header. The current multi-unit
-# emitter writes a foreign-element instance (`Vec<String>`, `Vec<User>`,
-# `Map<String, User>`, `Map<String, User *>`, any of them under `use Drop`) into
-# the consuming unit's `.c` only, leaving a forward declaration in the header.
-# `ct build` then failed in `cc` with `field has incomplete type`.
-#
-# The fixed diagnostic is D-037's C rule: a by-value use requires the complete
-# layout to be visible in the header; otherwise the field must be a pointer.
-# This probe pins the five failing shapes, the four shapes that already work,
-# and the no-regression cases (pointer field, ordinary `.ct`, core types).
+# LANG-50 / LANG-51: a `.h.ct` `pub struct` that uses a generic instance by
+# value needs that instance's complete layout in the exported header. LANG-50
+# first refused the shape in Ct; LANG-51 (D-037 direction C) now emits the
+# layout from its owner header, so the five former negatives are positives.
+# This probe keeps their end-to-end contract (build, run, header layout) and
+# the four shapes that already worked, plus the no-regression cases (pointer
+# field, ordinary `.ct`, core types).
 #
 # Usage: sh test/ast/lang50_export_layout.sh <ct-ast>
 set -u
@@ -48,8 +44,12 @@ new_case() { # name
     mkdir -p "$work/$1/lib"
 }
 
-# --- five negative shapes: fixed diagnostic, non-zero exit, no half product ---
-neg() { # name type use_drop instance
+# --- LANG-51 (D-037 direction C): the five former negatives are now
+# complete-layout positives. The exported struct's by-value instance gets its
+# layout from one owner header, so the header compiles and the program runs.
+# The former "fixed diagnostic" negatives now live in
+# test/ast/lang51_export_layout.sh (opaque/recursive shapes).
+nowpos() { # name type use_drop instance
     name=$1
     type=$2
     usedrop=$3
@@ -57,33 +57,37 @@ neg() { # name type use_drop instance
     new_case "$name"
     header_shape "$work/$name" "$type" "$usedrop"
     if ctast_build "$work/$name" prog.ct -o out/prog; then
-        bad "$name: exported header accepted" "the incomplete instance slipped through"
-        return
-    fi
-    col=$(awk -v f=held 'NR == 4 { print index($0, f) }' "$work/$name/lib/x.h.ct")
-    msg=$(diag held "$inst")
-    if grep -qF "x.h.ct:4:$col: error: $msg" "$work/$name/build.log"; then
-        ok "$name: $inst refused at the field's line and column"
+        if [ -x "$work/$name/out/prog" ] && "$work/$name/out/prog"; then
+            ok "$name: $inst complete layout builds and runs"
+        else
+            bad "$name: $inst did not produce a runnable program"
+        fi
     else
-        bad "$name: fixed diagnostic" "$(sed -n '1,4p' "$work/$name/build.log")"
+        bad "$name: $inst regressed" "$(sed -n '1,4p' "$work/$name/build.log")"
     fi
-    if grep -q 'field has incomplete type' "$work/$name/build.log"; then
-        bad "$name: cc still ran" "the failure reached the C compiler"
+    # LANG-51: the layout lives in its owner header inside the include
+    # closure (the consumer header, Vec.h, or String_.h).
+    found=0
+    for f in "$work/$name/.ctbuild/x.h" "$work/$name/.ctbuild/Vec.h" \
+             "$work/$name/.ctbuild/String_.h"; do
+        [ -f "$f" ] || continue
+        if grep -qF "struct $inst {" "$f"; then
+            found=1
+            break
+        fi
+    done
+    if [ "$found" -eq 1 ]; then
+        ok "$name: $inst layout in the owner header"
     else
-        ok "$name: no cc incomplete-type failure"
-    fi
-    if [ -f "$work/$name/.ctbuild/x.h" ]; then
-        bad "$name: incomplete header left behind" ".ctbuild/x.h exists"
-    else
-        ok "$name: no consumable header product"
+        bad "$name: $inst layout missing from the include closure"
     fi
 }
 
-neg lang50_vec_string   'Vec<String>'          ''          'Vec_String'
-neg lang50_vec_user     'Vec<User>'            ''          'Vec_lib__User'
-neg lang50_map_string_user 'Map<String, User>'  ''          'Map_String_lib__User'
-neg lang50_map_string_user_p 'Map<String, User *>' ''       'Map_String_lib__User_p'
-neg lang50_use_drop     'Vec<String>'          ' use Drop' 'Vec_String'
+nowpos lang50_vec_string   'Vec<String>'          ''          'Vec_String'
+nowpos lang50_vec_user     'Vec<User>'            ''          'Vec_lib__User'
+nowpos lang50_map_string_user 'Map<String, User>'  ''          'Map_String_lib__User'
+nowpos lang50_map_string_user_p 'Map<String, User *>' ''       'Map_String_lib__User_p'
+nowpos lang50_use_drop     'Vec<String>'          ' use Drop' 'Vec_String'
 
 # --- four positive shapes: the layout is visible in a shared header ---
 pos() { # name type

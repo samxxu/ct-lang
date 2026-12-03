@@ -157,10 +157,13 @@ if emit_one plain "$work/plain.ct"; then
     fi
 fi
 
-# 4) negative: a build-mode unit that cannot see a foreign instance definition
-#    must keep its duplicated glue copy empty. Without the visibility filter,
-#    `lib.c` reads `struct Option_Vec__int` before its definition and `cc`
-#    fails with "incomplete definition".
+# 4) build mode: a foreign instance's layout/glue is published once by its
+#    LANG-51 owner unit (`Vec.c`, merged into `ct_runtime.c` by --emit-c) and
+#    every unit that includes the owner header sees it. Before LANG-51 `lib.c`
+#    read `struct Option_Vec__int` before its definition and `cc` failed with
+#    "incomplete definition"; the generated C must stay complete, and the
+#    duplicated static glue copies are allowed only where the layout is
+#    visible (S3: visible glue is no longer degraded to an empty body).
 mkdir -p "$work/vis"
 cat >"$work/vis/lib.h.ct" <<'CT'
 pub struct Res { String s; } use Drop;
@@ -191,19 +194,23 @@ elif ! "$cc" -Wall -Wextra -std=c99 -I "$work/vis/out" "$work/vis/out"/*.c \
         -o "$work/vis/prog" >"$work/vis.cc.log" 2>&1; then
     bad 'negative: foreign instance glue visibility' "$(sed -n '1,6p' "$work/vis.cc.log")"
 else
-    if grep -q 'ct_Vec_int_release' "$work/vis/out/lib.c"; then
-        bad 'negative: foreign instance glue stays empty' 'lib.c named an invisible instance'
-    elif grep -q 'if (_self->value.h != 0) (void)ct_Vec_int_release' "$work/vis/out/main.c"; then
-        ok 'negative: foreign instance glue stays empty in a unit that cannot see it'
+    # LANG-51: the instance layout/glue moves to its single owner unit (the
+    # Vec layer), merged into ct_runtime.c by --emit-c. Units that include the
+    # owner header may carry the same static glue; an incomplete definition is
+    # the only failure.
+    if grep -q 'if (_self->value.h != 0) (void)ct_Vec_int_release' "$work/vis/out/ct_runtime.c"; then
+        ok 'negative: instance glue lives in its owner unit'
     else
-        bad 'negative: owner unit still cascades' 'main.c lost the Option<Vec<int>> release'
+        bad 'negative: owner unit lost the glue' 'ct_runtime.c lost the Option<Vec<int>> release'
+    fi
+    if grep -q 'incomplete' "$work/vis.cc.log" 2>/dev/null; then
+        bad 'negative: incomplete type reached cc'
     fi
 fi
 
-# 4b) negative: a duplicated glue copy for a *user* `pub` template instance
-#     must also stay empty in a unit that does not import its header. Without
-#     the import-closure check, `lib.c` reads `struct Pair_int` through a
-#     forward declaration only and `cc` rejects the incomplete definition.
+# 4b) a *user* `pub` template instance is owned by its header unit (`user.c`),
+#     so the glue exists there; a unit outside the import closure (`lib.c`)
+#     still sees only the forward declaration and must not emit field glue.
 mkdir -p "$work/vis2/out"
 cat >"$work/vis2/user.h.ct" <<'CT'
 pub struct Pair<T> { T a; Vec<int> v; } use Drop;
@@ -241,15 +248,17 @@ elif ! "$cc" -Wall -Wextra -std=c99 -I "$work/vis2/out" "$work/vis2/out"/*.c \
         -o "$work/vis2/prog" >"$work/vis2.cc.log" 2>&1; then
     bad 'negative: user template glue visibility' "$(sed -n '1,6p' "$work/vis2.cc.log")"
 else
+    # LANG-51: Pair<int>'s owner is the user template's header unit, so only
+    # user.c carries the authoritative glue; main.c (inside the import closure)
+    # may carry the same static copy, lib.c (outside it) must stay empty.
     if grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/lib.c"; then
         bad 'negative: user template glue stays empty outside its import closure' \
             'lib.c named Pair_int fields'
-    elif grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/main.c" \
-         && grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/user.c"; then
-        ok 'negative: user template glue stays empty outside its import closure'
+    elif grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/user.c"; then
+        ok 'negative: user template glue lives in its owner unit'
     else
-        bad 'negative: user template owner/consumer still cascades' \
-            'main.c or user.c lost the Pair<int> release'
+        bad 'negative: user template owner still cascades' \
+            'user.c lost the Pair<int> release'
     fi
 fi
 

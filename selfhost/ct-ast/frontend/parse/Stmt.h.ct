@@ -2818,6 +2818,10 @@ impl StmtOps for Stmt {
                 if (!typebuf) return self->sup->fail("out of memory");
             }
             if (self->lex->tok != T_ID) return self->sup->fail("expected a variable name");
+            /* LANG-51 / D-037: a by-value local of an opaque exported type is
+               a Ct error, in the definition unit too. */
+            if (self->sup->opaque_value_check(typebuf, self->lex->tokline,
+                    self->lex->tokstart - self->lex->lstart + 1) != 0) return -1;
             name = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                 self->lex->tokstr.len);
             if (!name) return self->sup->fail("out of memory");

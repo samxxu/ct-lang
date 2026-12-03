@@ -231,6 +231,8 @@ struct tool_driver_Driver;
 const struct backend_mem_MemoryOps_vtbl ct_backend_mem_Memory_backend_mem_MemoryOps_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct backend_mem_Memory * ct_backend_mem_memory_get(void);
 static struct backend_mem_Memory backend_mem_g_memory = { .__backend_mem_memoryops_vptr = &ct_backend_mem_Memory_backend_mem_MemoryOps_vtable };

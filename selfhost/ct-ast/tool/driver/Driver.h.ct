@@ -383,6 +383,7 @@ impl DriverOps for Driver {
                 self->lex->tokstart = 0;
                 self->p->unit_is_hdr = 1;
                 self->p->unit_is_map = 0;
+                self->sym->cur_unit_is_hdr = 1;
                 /* SH-125 F2: `find_builtin` resolved this file, so it is the
                    built-in layer no matter what its directory is called; the
                    parser's layer allowances key off this provenance. */
@@ -958,6 +959,7 @@ impl DriverOps for Driver {
         /* SEC-22: one registration pass per compile run. */
         frontend::sym::sym_scope_cname_reset(self->sym);
         self->sym->cur_unit = 0;
+        self->sym->cur_unit_is_hdr = 0;
         self->sym->ns_src = "";
         self->sym->nfunc = 0;
         self->sym->nvar = 0;
@@ -1034,6 +1036,7 @@ impl DriverOps for Driver {
             size_t pl = strlen(in);
             self->p->unit_is_map = (pl > 5 && strcmp(in + pl - 5, ".m.ct") == 0) ? 1 : 0;
             self->p->unit_is_hdr = (pl > 5 && strcmp(in + pl - 5, ".h.ct") == 0) ? 1 : 0;
+            self->sym->cur_unit_is_hdr = self->p->unit_is_hdr;
             self->p->c_strict = (!self->p->unit_is_map
                                  && self->m->c_boundary_for(in)) ? 1 : 0;
             {

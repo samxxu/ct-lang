@@ -226,6 +226,8 @@ struct tool_driver_Driver;
 const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 struct tool_cache_Cache * ct_tool_cache_cache_get(void);
 static struct tool_cache_Cache tool_cache_g_cache = { .__tool_cache_cacheops_vptr = &ct_tool_cache_Cache_tool_cache_CacheOps_vtable };

@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=125001 io_cap=2048
+     emitted_before=49169 emitted_after=126228 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -454,6 +454,11 @@
       EmitExpr.h.ct / EmitHoist.h.ct / EmitterCore.h.ct 增行；发射 C
       124657 -> 124979（+322，仅编译器自身源码增长）；用户语料 1,254 文件、
       25 goldens、emit 4/4、seed 两轮不变，切片清单仍为 76)
+     (LANG-51 后复测：导出头的完整布局实例改由唯一属主头发布，实例布局、
+      元素胶体与方法定义随属主单元落码，消费方只留一次外部调用；发射 C
+      124979 -> 126228（+1249，仅编译器自身源码增长：属主行重排与新增的
+      层头依赖）；用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单
+      仍为 76)
      -->
 
 ## 1 切片清单

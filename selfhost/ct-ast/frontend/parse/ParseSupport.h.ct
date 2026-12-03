@@ -85,6 +85,12 @@ pub trait SupportOps {
        one of the six GNU spellings) is the bare failure; the wider reserved
        family (`__*`, `_[A-Z]*`) is `W-NAME-002`. */
     int  decl_name_check(const char *name);
+    /* LANG-51 / D-037: a by-value use of an opaque exported type (a `pub`
+       struct mixing `pub` and non-`pub` fields, in a `.h.ct` header) is a Ct
+       error in every unit, including the one that declares it. `type` is the
+       declaration spelling; the check skips pointers / arrays / function
+       pointers and recurses through a generic instance's arguments. */
+    int  opaque_value_check(const char *type, int line, int col);
     /* SEC-22: the program-level `cname -> source name` registry. A tag lives in
        its own space; a typedef / trait name is ordinary but unit-local. */
     int  claim_type_name(const char *name, const char *qname, int space);
@@ -251,7 +257,78 @@ int name_c_reserved(const char *s)
    errors; every other `__*` / `_[A-Z]*` name is a C implementation reservation
    the compiler cannot see through, so it only warns (a hard list needs an ADR).
    `_ct_` never reaches here: its callers reject it first. */
+/* LANG-51 / D-037: the bare C tag behind a declaration spelling. */
+static const char *opaque_type_base(const char *t)
+{
+    const char *b = t;
+    if (!b) return "";
+    while (*b == ' ' || *b == '\t') b++;
+    if (strncmp(b, "struct ", 7) == 0) b += 7;
+    else if (strncmp(b, "union ", 6) == 0) b += 6;
+    else if (strncmp(b, "enum ", 5) == 0) b += 5;
+    else if (strncmp(b, "const ", 6) == 0) return opaque_type_base(b + 6);
+    return b;
+}
+
+/* 1 when `type` is used by value and names an opaque exported type. The walk
+   descends into a by-value generic instance's arguments (`Option<Conn>` is a
+   by-value `Conn` too); a pointer/array/function-pointer spelling is only a
+   tag reference. `*name` receives the offending C tag. */
+static int opaque_value_type(struct ParseSupport *self, const char *type,
+                             int depth, const char **name)
+{
+    const char *b;
+    int jj, si, k, n, tn, tmpl;
+    struct StructInst *ins;
+    struct StructTmpl *tps;
+    struct StructDef *sd;
+
+    if (!type || !type[0] || depth > 16) return 0;
+    if (strchr(type, '*') || strchr(type, '[') || strchr(type, '(')) return 0;
+    b = opaque_type_base(type);
+    jj = frontend::sym::ct_inst_find(b);
+    if (jj >= 0) {
+        ins = frontend::sym::ct_insts(&n);
+        if (!ins) return 0;
+        for (k = 0; k < ins[jj].nargs; k++)
+            if (opaque_value_type(self, ins[jj].ctype[k], depth + 1, name)) return 1;
+        tmpl = ins[jj].tmpl_row;
+        tps = frontend::sym::ct_tmpls(&tn);
+        if (!tps || tmpl < 0 || tmpl >= tn || !tps[tmpl].is_pub) return 0;
+        si = frontend::sym::sym_adt_find_struct(self->sym, ins[jj].name);
+        if (si < 0) return 0;
+        if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+        if (tps[tmpl].owner != self->sym->cur_unit) return 1;
+        if (!self->sym->cur_unit_is_hdr) return 0;
+        *name = ins[jj].name;
+        return 1;
+    }
+    si = frontend::sym::sym_adt_find_struct(self->sym, b);
+    if (si < 0) return 0;
+    if (!frontend::sym::ct_struct_mixed_vis(self->sym, si)) return 0;
+    sd = frontend::sym::sym_adt_struct_at(self->sym, si);
+    if (!sd || !sd->is_pub) return 0;
+    if (sd->owner != self->sym->cur_unit) {
+        *name = sd->name;
+        return 1;
+    }
+    if (!self->sym->cur_unit_is_hdr) return 0;
+    *name = sd->name;
+    return 1;
+}
+
 impl SupportOps for ParseSupport {
+    int opaque_value_check(const char *type, int line, int col)
+    {
+        const char *name = "";
+        if (!opaque_value_type(self, type, 0, &name)) return 0;
+        return tool::diag::ct_sem_error(line < 1 ? 1 : line, col < 1 ? 1 : col,
+            tool::sh::ct_scratch_fmt(
+                "opaque type '%s' cannot be used by value; use a pointer (D-037)",
+                name && name[0] ? name : "?"),
+            self->mem ? self->mem->path : "");
+    }
+
     int decl_name_check(const char *name)
     {
         if (!name || !name[0]) return 0;

@@ -234,6 +234,8 @@ struct tool_driver_Driver;
 const struct frontend_parse_ExprAdt_vtbl ct_frontend_parse_Expr_frontend_parse_ExprAdt_vtable;
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
+static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprAdtCtor.h.ct:46 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprAdt_adt_ctor_ahead(void *self) {
