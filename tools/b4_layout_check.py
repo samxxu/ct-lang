@@ -49,8 +49,10 @@ EMIT_SHELL = os.path.join(CT, "backend", "emit", "EmitShell.h.ct")
 EMIT_DECL = os.path.join(CT, "backend", "emit", "EmitDecl.h.ct")
 EMIT_HOST = os.path.join(CT, "backend", "emit", "Emitter.h.ct")
 EMIT_HEADER = os.path.join(CT, "backend", "emit", "EmitHeader.h.ct")
-# The ownership bookkeeping narrow entry: shell / decl / host call these, and
-# only EmitExpr names `g_sb`.
+# SH-126 B4: the ownership state and its narrow entry now live in the
+# OwnershipPlanner unit; `EmitExpr` (the emission half) is the one consumer
+# that still reads `g_sb`, the shell / decl / host go through the entry.
+OWNERSHIP = os.path.join(CT, "backend", "emit", "OwnershipPlanner.h.ct")
 SB_ENTRY = ["sb_begin", "sb_clear", "sb_reset"]
 
 # One stage per responsibility of `build`, in the order build_main runs them.
@@ -304,23 +306,29 @@ def fixture(root, snprintf_helper=None, drop=None, duplicate=None):
 
 
 def emit_errors(root):
-    """The ownership bookkeeping is named only in EmitExpr; the shell / decl /
-    host units go through the `sb_begin` / `sb_clear` / `sb_reset` entry."""
+    """The ownership state lives in OwnershipPlanner; the shell / decl / host
+    units go through the `sb_begin` / `sb_clear` / `sb_reset` entry."""
     errs = []
     epath = os.path.join(root, EMIT_EXPR)
+    opath = os.path.join(root, OWNERSHIP)
     if not os.path.isfile(epath):
         return ["emit: %s is missing" % EMIT_EXPR]
+    if not os.path.isfile(opath):
+        return ["emit: %s is missing" % OWNERSHIP]
     etext = read(epath)
-    if not re.search(r"(?m)^static\s+struct\s+StrRetain\s+g_sb\s*;", etext):
-        errs.append("emit: `g_sb` must be unit-private (`static struct"
-                    " StrRetain g_sb;`); the shell/decl/host units use the"
-                    " narrow entry")
-    efuncs = funcs(inv.parse_unit(root, EMIT_EXPR))
+    otext = read(opath)
+    if re.search(r"(?m)^(?:pub|static)\s+struct\s+StrRetain", etext):
+        errs.append("emit: `EmitExpr` still declares the ownership state; it"
+                    " lives in OwnershipPlanner.h.ct")
+    if not re.search(r"(?m)^pub\s+struct\s+StrRetain\s+g_sb\s*;", otext):
+        errs.append("emit: `g_sb` must be the planner unit's exported state"
+                    " (`pub struct StrRetain g_sb;`)")
+    ofuncs = funcs(inv.parse_unit(root, OWNERSHIP))
     for name in SB_ENTRY:
-        defs = [f for f in efuncs.get(name, []) if f["kind"] == "free"]
+        defs = [f for f in ofuncs.get(name, []) if f["kind"] == "free"]
         if len(defs) != 1:
             errs.append("emit: `%s` must have exactly one file-scope"
-                        " definition in EmitExpr.h.ct, found %d"
+                        " definition in OwnershipPlanner.h.ct, found %d"
                         % (name, len(defs)))
         elif "g_sb" not in defs[0]["body"]:
             errs.append("emit: `%s` must be the narrow entry over `g_sb`"
@@ -332,7 +340,7 @@ def emit_errors(root):
             continue
         text = read(path)
         if re.search(r"\bg_sb\b", text):
-            errs.append("emit: %s still names `g_sb`; call the EmitExpr"
+            errs.append("emit: %s still names `g_sb`; call the planner's"
                         " narrow entry" % rel)
         if rel in (EMIT_SHELL, EMIT_DECL, EMIT_HOST):
             for name in SB_ENTRY:
@@ -396,13 +404,12 @@ def module_fixture(root, missing_field=None, missing_stage=None,
         fh.write(text)
 
 
-def emit_fixture(root, public_sb=False, sb_begin_missing=False,
+def emit_fixture(root, state_in_expr=False, sb_begin_missing=False,
                  gsb_in_decl=False, entry_missing=False):
-    """A minimal emit tree: EmitExpr owns `g_sb`, the shell/decl/host call the
-    narrow entry and never name the state."""
-    expr = os.path.join(root, EMIT_EXPR)
-    os.makedirs(os.path.dirname(expr), exist_ok=True)
-    state = "pub" if public_sb else "static"
+    """A minimal emit tree: OwnershipPlanner owns `g_sb` and the narrow entry;
+    the shell / decl / host call the entry and never name the state."""
+    own = os.path.join(root, OWNERSHIP)
+    os.makedirs(os.path.dirname(own), exist_ok=True)
     body = ""
     if not sb_begin_missing:
         body += ("pub int sb_begin(struct Emitter *self, const char *method,"
@@ -412,11 +419,22 @@ def emit_fixture(root, public_sb=False, sb_begin_missing=False,
              "    g_sb.method = \"\";\n}\n\n")
     body += ("pub void sb_reset(struct Emitter *self)\n{\n"
              "    g_sb.n = 0;\n}\n")
-    text = ("struct StrRetain {\n    const char *method;\n"
+    text = ("pub struct OwnershipPlanner {\n    int unused;\n}\n\n"
+            "struct StrRetain {\n    const char *method;\n"
             "    const char *recv;\n    int n;\n};\n\n"
-            "%s struct StrRetain g_sb;\n\n%s" % (state, body))
-    with open(expr, "w", encoding="utf-8") as fh:
+            "pub struct StrRetain g_sb;\n\n%s" % body)
+    with open(own, "w", encoding="utf-8") as fh:
         fh.write(text)
+
+    expr = os.path.join(root, EMIT_EXPR)
+    os.makedirs(os.path.dirname(expr), exist_ok=True)
+    etext = ("import backend::emit::OwnershipPlanner;\n\n"
+             "pub struct EmitExpr {\n    int unused;\n}\n\n"
+             "int expr_body(void) { return g_sb.n; }\n")
+    if state_in_expr:
+        etext += ("\nstatic struct StrRetain g_sb;\n")
+    with open(expr, "w", encoding="utf-8") as fh:
+        fh.write(etext)
 
     def write(rel, text):
         path = os.path.join(root, rel)
@@ -502,8 +520,8 @@ def selftest():
                 fails.append("%s: expected green, got %s" % (name, errs[0]))
 
     emit_case("a clean narrow entry is green", lambda r: None, False)
-    emit_case("a public g_sb is red",
-              lambda r: emit_fixture(r, public_sb=True), True)
+    emit_case("a state left in EmitExpr is red",
+              lambda r: emit_fixture(r, state_in_expr=True), True)
     emit_case("a missing sb_begin definition is red",
               lambda r: emit_fixture(r, sb_begin_missing=True), True)
     emit_case("a shell/decl that names g_sb is red",
