@@ -401,8 +401,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             return e;
         }
     }
-    switch (t->kind) {
-        case TK_LITERAL:
+    match ((TExprKind){ .tag = t->kind }) {
+        TExprKind.TK_LITERAL() => {
             if (t->op == 1) e = lmod_new_expr(w->l, LE_NUM, t->span.file,
                                              t->span.line, t->span.col);
             else if (t->op == 2) e = lmod_new_expr(w->l, LE_FNUM, t->span.file,
@@ -413,7 +413,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
-        case TK_STRING_LIT:
+        }
+        TExprKind.TK_STRING_LIT() => {
             /* PH-80: a literal bound to `String` / `Str` becomes the matching
                handle; the emitter's shapes are two compound literals the LIR
                carries as their own kind. */
@@ -425,8 +426,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].num = t->num;
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
-        case TK_NAME_LOCAL:
-        case TK_NAME_GLOBAL:
+        }
+        TExprKind.TK_NAME_LOCAL() | TExprKind.TK_NAME_GLOBAL() => {
             e = lmod_new_expr(w->l, LE_NAME, t->span.file, t->span.line, t->span.col);
             if (e <= 0) { w->hard = 1; return 0; }
             w->l->exprs[e - 1].text = t->text;
@@ -454,7 +455,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 return d;
             }
             return e;
-        case TK_FIELD:
+        }
+        TExprKind.TK_FIELD() => {
             if (!t->text || !t->text[0] || t->nkids < 1) { backend::lir::lw_abort(w, "L394"); return 0; }
             /* An impl body writes `self.n`, but the C receiver is the
                `_self` pointer, so the emitter turns that access into
@@ -476,9 +478,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             if (lw_expr_kid(w, e, t->kids[0]) != 0) return 0;
             return e;
-        case TK_INDEX:
-        case TK_DEREF:
-        case TK_ADDR:
+        }
+        TExprKind.TK_INDEX() | TExprKind.TK_DEREF() | TExprKind.TK_ADDR()
+        | TExprKind.TK_UNARY() | TExprKind.TK_CAST() => {
             /* SH-96 / emit_ref_arg: `inc(vec[i])` passes the element place.
                The subscription sugar is a `Vec.get` call in TIR; the emitter
                rewrites it to `Vec.at` (which already returns a pointer) and
@@ -515,8 +517,6 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                     return e;
                 }
             }
-        case TK_UNARY:
-        case TK_CAST:
             if (t->kind == TK_INDEX) e = lmod_new_expr(w->l, LE_INDEX, t->span.file,
                                                        t->span.line, t->span.col);
             else if (t->kind == TK_DEREF) e = lmod_new_expr(w->l, LE_DEREF, t->span.file,
@@ -536,9 +536,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             for (i = 0; i < t->nkids; i++)
                 if (lw_expr_kid(w, e, t->kids[i]) != 0) return 0;
             return e;
-        case TK_BINARY:
-        case TK_ASSIGN:
-        case TK_TERNARY:
+        }
+        TExprKind.TK_BINARY() | TExprKind.TK_ASSIGN() | TExprKind.TK_TERNARY() => {
             if (t->nkids < 2) { backend::lir::lw_abort(w, "L429"); return 0; }
             /* LANG-36 F2: an assignment in expression position (a `for`
                initialiser / step, a comma expression, a parenthesised
@@ -566,8 +565,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             for (i = 0; i < t->nkids; i++)
                 if (lw_expr_kid(w, e, t->kids[i]) != 0) return 0;
             return e;
-        case TK_POSTFIX:
-        case TK_PREFIX:
+        }
+        TExprKind.TK_POSTFIX() | TExprKind.TK_PREFIX() => {
             if (t->nkids < 1) { backend::lir::lw_abort(w, "L443"); return 0; }
             e = lmod_new_expr(w->l, t->kind == TK_POSTFIX ? LE_POST : LE_PRE,
                               t->span.file, t->span.line, t->span.col);
@@ -576,8 +575,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].op = t->op;
             if (lw_expr_kid(w, e, t->kids[0]) != 0) return 0;
             return e;
-        case TK_CALL:
-        case TK_INTRINSIC:
+        }
+        TExprKind.TK_CALL() | TExprKind.TK_INTRINSIC() => {
             /* LANG-43: `Option.set` / `Result.set_ok` / `set_err` take the
                argument's reference over; the AST writer clears the caller's
                owning row for it. This printer does not model that move, so the
@@ -838,9 +837,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 if (lmod_expr_add_kid(w->l, e, kid) != 0) { w->hard = 1; return 0; }
             }
             return e;
-        case TK_INIT_RANGE:
-        case TK_INIT_BRACE:
-        case TK_INIT_MBRACE: {
+        }
+        TExprKind.TK_INIT_RANGE() | TExprKind.TK_INIT_BRACE() | TExprKind.TK_INIT_MBRACE() => {
+            {
             int kind = t->kind == TK_INIT_RANGE ? LE_INIT_RANGE
                      : (t->kind == TK_INIT_BRACE ? LE_INIT_BRACE
                                                  : LE_INIT_MBRACE);
@@ -860,7 +859,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 if (lw_expr_kid(w, e, t->kids[i]) != 0) return 0;
             return e;
         }
-        case TK_BOX:
+        }
+        TExprKind.TK_BOX() => {
             if (t->aux & 4) {
                 /* SH-20 namespace host: the emitter resolves the `Trait::ns`
                    value against the map table and reports the missing map;
@@ -880,7 +880,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 if (lmod_expr_add_kid(w->l, e, kid) != 0) { w->hard = 1; return 0; }
             }
             return e;
-        case TK_NEWOBJ: {
+        }
+        TExprKind.TK_NEWOBJ() => {
+            {
             char buf[512];
             int k = w->l->tmp_next;
             /* `new T { … }` feeds a raw brace initialiser whose owning
@@ -910,7 +912,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             (void)buf;
             return e;
         }
-        case TK_RAW:
+        }
+        TExprKind.TK_RAW() => {
             if (!t->text || !t->text[0]) { backend::lir::lw_abort(w, "L485"); return 0; }
             /* a raw ADT constructor / brace value carries the emitter's
                payload retain rewrite; keep that shape on AST */
@@ -933,7 +936,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].text = t->text;
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
-        case TK_OPTIONAL_CHAIN: {
+        }
+        TExprKind.TK_OPTIONAL_CHAIN() => {
+            {
             /* `?.`: `(<recv> ? <recv>->f : 0)`, with the hoisted temp where
                the receiver is not a stable place. The receiver prints its
                real expression inside the conditional's assignment, so the
@@ -953,7 +958,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->bypass_te = saved;
             return e;
         }
-        case TK_INTO_TARGET: {
+        }
+        TExprKind.TK_INTO_TARGET() => {
+            {
             /* the promoted receiver; the declaration and the spliced block
                were emitted at the statement head. */
             int temp = backend::lir::lw_hoist_into_lookup(w, (int)t->num);
@@ -966,7 +973,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
         }
-        case TK_INTO_SELF: {
+        }
+        TExprKind.TK_INTO_SELF() => {
+            {
             int owner = (int)t->num;
             int temp = backend::lir::lw_hoist_into_lookup(w, owner);
             if (temp <= 0) { backend::lir::lw_abort(w, "L7640"); return 0; }
@@ -981,7 +990,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             return e;
         }
-        case TK_ADT_CTOR: {
+        }
+        TExprKind.TK_ADT_CTOR() => {
+            {
             struct ct_tadt *a = backend::lir::lw_adt_row(w, t->text);
             struct ct_tadvariant *v;
             if (!a || t->num < 0 || t->num >= a->nvariants) {
@@ -1014,7 +1025,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             }
             return e;
         }
-        case TK_MATCH_ARM: {
+        }
+        TExprKind.TK_MATCH_ARM() => {
+            {
             struct ct_tadt *a = backend::lir::lw_adt_row(w, t->text);
             int temp, j, ext;
             if (!a) { backend::lir::lw_abort(w, "L7820"); return 0; }
@@ -1070,9 +1083,12 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             }
             return e;
         }
-        case TK_CLOSURE:
+        }
+        TExprKind.TK_CLOSURE() => {
             return lw_closure_arg(w, t, 0);
-        case TK_TRY_EXPR: {
+        }
+        TExprKind.TK_TRY_EXPR() => {
+            {
             /* postfix `?`: a statement expression carrying the failure edge.
                The value / error spellings come from the Result instance the
                operand names; the failure returns the *enclosing* function's
@@ -1116,7 +1132,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 runtime::text::ct_internf("%s\n%s", vty, ety);
             return e;
         }
-        case TK_SLICE: {
+        }
+        TExprKind.TK_SLICE() => {
+            {
             /* P-7.2 slice forms: index (`__ct_slice_at`), get (`__ct_slice_get`)
                and range (`__ct_slice_range`, or the plain `{ptr,len}` pair for
                a whole-array view). `op` is the form, `num` the range's view. */
@@ -1131,7 +1149,9 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 if (lw_expr_kid(w, e, t->kids[i]) != 0) return 0;
             return e;
         }
-        case TK_COMPOUND: {
+        }
+        TExprKind.TK_COMPOUND() => {
+            {
             /* `(type){ … }`: the braces are the captured initialiser the same
                writer a declaration uses would print, so a trait-carrying
                struct gets its vptr items before the closing brace. */
@@ -1199,7 +1219,8 @@ static int lw_expr_body(struct LowerSession *w, int teid)
                 return e;
             }
         }
-        case TK_SIZEOF:
+        }
+        TExprKind.TK_SIZEOF() => {
             if (t->target_key && t->target_key[0]) {
                 e = lmod_new_expr(w->l, LE_OFFSETOF, t->span.file, t->span.line,
                                   t->span.col);
@@ -1217,13 +1238,23 @@ static int lw_expr_body(struct LowerSession *w, int teid)
             w->l->exprs[e - 1].type = backend::lir::lw_type(w, t->type);
             if (t->nkids == 1 && lw_expr_kid(w, e, t->kids[0]) != 0) return 0;
             return e;
-        default:
+        }
+        TExprKind.TK_UNUSED0() | TExprKind.TK_VAARG() | TExprKind.TK_MATSEQ() => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: unsupported TExpr kind=%d ast=%ld\n",
                         t->kind, t->num);
             backend::lir::lw_abort(w, "L485");
             return 0;
+        }
+        TExprKind.TK_OTHER() => {
+            if (getenv("CT_LIR_DEBUG"))
+                fprintf(stderr, "lir: unsupported TExpr kind=%d ast=%ld\n",
+                        t->kind, t->num);
+            backend::lir::lw_abort(w, "L485");
+            return 0;
+        }
     }
+    return 0;
 }
 pub void lw_conds_init(struct ct_cond_text *c)
 {

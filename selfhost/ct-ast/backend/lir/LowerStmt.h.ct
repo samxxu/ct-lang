@@ -399,48 +399,65 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
     s = &w->m->stmts[tsid - 1];
     if (getenv("CT_LIR_DEBUG"))
         fprintf(stderr, "lir: stmt %d kind=%d kids=%d\n", tsid, s->kind, s->nkids);
-    switch (s->kind) {
-        case TS_EMPTY:
+    match ((TStmtKind){ .tag = s->kind }) {
+        TStmtKind.TS_EMPTY() => {
             sid = lmod_new_stmt(w->l, LS_EMPTY, s->span.file, s->span.line, s->span.col);
             if (sid <= 0) { w->hard = 1; return 0; }
             *out = sid;
             return 0;
-        case TS_DECL:
+        }
+        TStmtKind.TS_DECL() => {
             return lw_stmt_decl(w, s, tsid, block, out);
-        case TS_DECLS:
+        }
+        TStmtKind.TS_DECLS() => {
             return lw_stmt_decls(w, s, tsid, block, out);
-        case TS_EXPR:
+        }
+        TStmtKind.TS_EXPR() => {
             return lw_stmt_expr(w, s, tsid, block, out);
-        case TS_RET:
+        }
+        TStmtKind.TS_RET() => {
             return lw_stmt_ret(w, s, tsid, block, out);
-        case TS_IF:
+        }
+        TStmtKind.TS_IF() => {
             return lw_stmt_if(w, s, tsid, block, out);
-        case TS_WHILE:
+        }
+        TStmtKind.TS_WHILE() => {
             return lw_stmt_while(w, s, tsid, block, out);
-        case TS_FOR:
+        }
+        TStmtKind.TS_FOR() => {
             return lw_stmt_for(w, s, tsid, block, out);
-        case TS_LOOP:
+        }
+        TStmtKind.TS_LOOP() => {
             return lw_stmt_loop(w, s, tsid, block, out);
-        case TS_FOREACH:
+        }
+        TStmtKind.TS_FOREACH() => {
             return lw_stmt_foreach(w, s, tsid, block, out);
-        case TS_BREAK:
-        case TS_CONT:
+        }
+        TStmtKind.TS_BREAK() | TStmtKind.TS_CONT() => {
             return lw_stmt_jump(w, s, tsid, block, out);
-        case TS_DELETE:
+        }
+        TStmtKind.TS_DELETE() => {
             return lw_stmt_delete(w, s, tsid, block, out);
-        case TS_SWITCH:
+        }
+        TStmtKind.TS_SWITCH() => {
             return lw_stmt_switch(w, s, tsid, block, out);
-        case TS_CASE:
+        }
+        TStmtKind.TS_CASE() => {
             return lw_stmt_case(w, s, tsid, block, out);
-        case TS_DO:
+        }
+        TStmtKind.TS_DO() => {
             return lw_stmt_do(w, s, tsid, block, out);
-        case TS_MATCH:
+        }
+        TStmtKind.TS_MATCH() => {
             return lw_stmt_match(w, s, tsid, block, out);
-        case TS_GOTO:
+        }
+        TStmtKind.TS_GOTO() => {
             return lw_stmt_goto(w, s, tsid, block, out);
-        case TS_LABEL:
+        }
+        TStmtKind.TS_LABEL() => {
             return lw_stmt_label(w, s, tsid, block, out);
-        case TS_BLOCK:
+        }
+        TStmtKind.TS_BLOCK() => {
             blk = lw_block_stmt(w, tsid, LB_BLOCK, block);
             if (blk <= 0) return 0;
             sid = lmod_new_stmt(w->l, LS_BLOCK, s->span.file, s->span.line, s->span.col);
@@ -448,11 +465,19 @@ static int lw_one_stmt(struct LowerSession *w, int tsid, int block, int *out)
             w->l->stmts[sid - 1].body_blk = blk;
             *out = sid;
             return 0;
-        default:
+        }
+        TStmtKind.TS_UNUSED0() | TStmtKind.TS_ARM() | TStmtKind.TS_SASSERT() | TStmtKind.TS_INTO() | TStmtKind.TS_MATSEQ() | TStmtKind.TS_DEFER_BODY() => {
             if (getenv("CT_LIR_DEBUG"))
                 fprintf(stderr, "lir: unsupported TStmt kind=%d\n", s->kind);
             backend::lir::lw_abort(w, "L923");
             return 0;
+        }
+        TStmtKind.TS_OTHER() => {
+            if (getenv("CT_LIR_DEBUG"))
+                fprintf(stderr, "lir: unsupported TStmt kind=%d\n", s->kind);
+            backend::lir::lw_abort(w, "L923");
+            return 0;
+        }
     }
 }
 /* SH-127 S3 / FR-01: the `TS_DECL` slice of `lw_one_stmt` (same body, one
