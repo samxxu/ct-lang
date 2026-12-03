@@ -34,6 +34,7 @@ import frontend::lex::Lexer;
 import frontend::module::Unit;
 import frontend::module::UnitGraph;
 import frontend::module::BuiltinLayer;
+import frontend::module::CcCommand;
 import frontend::module::MapTable;
 import frontend::parse::Parser;
 import frontend::parse::Expr;
@@ -208,6 +209,9 @@ pub trait ModuleOps {
     int  module_inputs_want_Box(const char **ins, int n);
     int  cache_key_of(int u, char **out);
     int  lib_scan(int root_u);
+    /* SH-126 B3: gather one invocation's ordered pieces for CcCommand. */
+    int  cc_options(struct CcOptions *o, int emit_only);
+    void cc_options_free(struct CcOptions *o);
     int  build_main(int argc, char **argv);
     int  emit_program(int prog);
     int  emit_unit(int u);
@@ -3649,6 +3653,108 @@ impl ModuleOps for Module {
         return 0;
     }
 
+    /* SH-126 B3: collect the ordered pieces of one cc invocation. The
+       selection (which layer units stayed live, which shim roots take part,
+       which sources the product carries) stays in the module layer; CcCommand
+       owns the token order and the quoting. The three rows are heap blocks
+       owned by the caller until `cc_options_free`. */
+    int cc_options(struct CcOptions *o, int emit_only)
+    {
+        int u, i, ncap;
+        const char *ccp;
+
+        ncap = self->nunits + 1;
+        o->incdirs = (const char **)calloc((size_t)ncap, sizeof(*o->incdirs));
+        o->srcs = (const char **)calloc((size_t)ncap, sizeof(*o->srcs));
+        o->shims = (const char **)calloc((size_t)ncap, sizeof(*o->shims));
+        o->nincdirs = 0;
+        o->nsrcs = 0;
+        o->nshims = 0;
+        if (!o->incdirs || !o->srcs || !o->shims) {
+            fprintf(stderr, "ctc: out of memory\n");
+            self->cc_options_free(o);
+            return 1;
+        }
+        if (emit_only) {
+            o->cc = "cc";
+            o->out = "a.out";
+            o->cflags = "";
+            o->ldflags = "";
+        } else {
+            ccp = self->cc;
+            if (!ccp) ccp = getenv("CC");
+            if (!ccp || !ccp[0]) ccp = "cc";
+            o->cc = ccp;
+            o->out = self->exe;
+            o->cflags = self->cflags;
+            o->ldflags = self->ldflags;
+        }
+        o->std_flag = self->std_flag;
+        o->outdir = self->outdir;
+        /* A shim header is included by base name, so its directory becomes an
+           include root; one root is added once even for several mappings. */
+        for (u = 0; u < self->nunits; u++) {
+            int dupd = 0;
+            int bs;
+            char *mdir;
+            if (!self->units[u].is_map) continue;
+            bs = self->builtin_slot(u);
+            if (bs >= 0) {
+                /* D-036 D3.2: the layer's mapping root enters the line only
+                   when a consumer resolved one of its bindings. */
+                if (!self->units[u].builtin_map_used) continue;
+                if (self->path_dir(self->units[u].path, &mdir) != 0) return 1;
+            } else {
+                /* D-036 D4.6: a fully shadowed mapping unit keeps its root
+                   only when a qualified call used it (D4.4). */
+                if (ct_unit_shadow_skip(self, u)) continue;
+                if (!self->units[u].has_shim) continue;
+                mdir = self->units[u].shim_dir;
+            }
+            for (i = 0; i < u; i++)
+                if (self->units[i].is_map && self->units[i].has_shim
+                    && strcmp(self->units[i].shim_dir, mdir) == 0)
+                    dupd = 1;
+            if (!dupd) o->incdirs[o->nincdirs++] = mdir;
+        }
+        /* A dead built-in unit has no `.c` in the product, so it contributes no
+           source and no include root. */
+        for (u = 0; u < self->nunits; u++) {
+            int bs;
+            char *src;
+            if (self->units[u].is_map) continue;
+            bs = self->builtin_slot(u);
+            if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
+            src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
+                                           self->units[u].base);
+            if (!src) return 1;
+            o->srcs[o->nsrcs++] = src;
+        }
+        /* The shim implementation is part of the program, not an artefact: it
+           is compiled straight from its source next to the mapping unit. The
+           printed suggestion never carries it. */
+        if (!emit_only) {
+            for (u = 0; u < self->nunits; u++) {
+                if (!self->units[u].is_map || !self->units[u].shim_c) continue;
+                o->shims[o->nshims++] = self->units[u].shim_c;
+            }
+        }
+        return 0;
+    }
+
+    void cc_options_free(struct CcOptions *o)
+    {
+        free(o->incdirs);
+        o->incdirs = 0;
+        o->nincdirs = 0;
+        free(o->srcs);
+        o->srcs = 0;
+        o->nsrcs = 0;
+        free(o->shims);
+        o->shims = 0;
+        o->nshims = 0;
+    }
+
     int build_main(int argc, char **argv)
     {
         /* S1a-0 C1: the per-run rows are heap blocks. `inputs` is bounded by
@@ -4785,74 +4891,22 @@ impl ModuleOps for Module {
             /* PH-69-R1: `ct check` reuses this path only for the unit graph;
                the suggested cc line is not part of check output. */
             if (backend::emit::ct_emit_no_write()) return 0;
-            /* The old shape, unchanged: print the suggested line, run nothing.
-               The target C standard (Phase 6.4) is the only option it carries. */
-            /* F13 / SEC-13: the printed line is composed with the same token
-               quoter as the executed one, so a directory name containing `;`,
-               `$()` or a space cannot spell a second command when the line is
-               copied into a shell. */
-            if (tool::sh::ct_text_init(&cmd, &cmdcap, MAX_CMD) != 0) return 1;
-            if (ct_cmd_token(&cmd, &cmdcap, "cc") != 0
-                || ct_cmd_raw(&cmd, &cmdcap, self->std_flag) != 0)
-                goto cmd_too_long;
-            /* A shim header is included by base name, so its directory becomes
-               an include root; one root is printed once even for several
-               mappings. */
-            for (u = 0; u < self->nunits; u++) {
-                int dupd = 0;
-                int bs;
-                char *mdir;
-                if (!self->units[u].is_map) continue;
-                bs = self->builtin_slot(u);
-                if (bs >= 0) {
-                    /* D-036 D3.2: the layer's mapping root enters the cc line
-                       only when a consumer resolved one of its bindings; a
-                       build that never uses it keeps its old line. */
-                    if (!self->units[u].builtin_map_used) continue;
-                    if (self->path_dir(self->units[u].path, &mdir) != 0) return 1;
-                } else {
-                    /* D-036 D4.6: a fully shadowed mapping unit keeps its root
-                       only when a qualified call used it (D4.4). */
-                    if (ct_unit_shadow_skip(self, u)) continue;
-                    if (!self->units[u].has_shim) continue;
-                    mdir = self->units[u].shim_dir;
+            /* SH-126 B3: the printed line and the executed link line share one
+               composition (CcCommand). The emit-only shape carries no flags and
+               no shim sources, and writes a.out; the token order and quoting
+               are the same, so a copied line cannot differ from the real one. */
+            {
+                struct CcOptions o;
+                int rc;
+                if (self->cc_options(&o, 1) != 0) return 1;
+                rc = cc_compose(&o, &cmd, &cmdcap);
+                self->cc_options_free(&o);
+                if (rc == 2) {
+                    tool::sh::ct_text_free(&cmd, &cmdcap);
+                    return 2;
                 }
-                for (i = 0; i < u; i++)
-                    if (self->units[i].is_map && self->units[i].has_shim
-                        && strcmp(self->units[i].shim_dir, mdir) == 0)
-                        dupd = 1;
-                if (!dupd && (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
-                              || ct_cmd_token(&cmd, &cmdcap, mdir) != 0))
-                    goto cmd_too_long;
+                if (rc != 0) goto cmd_too_long;
             }
-            /* A shim source may include a generated type header, so the output
-               directory is an include root too. It goes after every shim root:
-               a generated `<Type>.h` must never shadow a same-named system
-               header that a shim directory carries. */
-            if (ct_cmd_raw(&cmd, &cmdcap, "-I") != 0
-                || ct_cmd_token(&cmd, &cmdcap, self->outdir) != 0)
-                goto cmd_too_long;
-            for (u = 0; u < self->nunits; u++) {
-                int bs;
-                char *src;
-                if (self->units[u].is_map) continue;
-                bs = self->builtin_slot(u);
-                if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
-                src = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir,
-                                               self->units[u].base);
-                if (!src || ct_cmd_token(&cmd, &cmdcap, src) != 0)
-                    goto cmd_too_long;
-            }
-            /* The shim implementation is part of the program, not an artefact:
-               it is compiled straight from its source next to the mapping unit. */
-            for (u = 0; u < self->nunits; u++) {
-                if (!self->units[u].is_map || !self->units[u].shim_c) continue;
-                if (ct_cmd_token(&cmd, &cmdcap, self->units[u].shim_c) != 0)
-                    goto cmd_too_long;
-            }
-            if (ct_cmd_token(&cmd, &cmdcap, "-o") != 0
-                || ct_cmd_token(&cmd, &cmdcap, "a.out") != 0)
-                goto cmd_too_long;
             printf("%s\n", cmd);
             tool::sh::ct_text_free(&cmd, &cmdcap);
             return 0;

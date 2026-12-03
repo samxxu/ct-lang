@@ -1,0 +1,93 @@
+/*
+ * CcCommand.h.ct - the token order of one `cc` invocation (SH-126 B3).
+ *
+ * The module layer decides *what* takes part in a build: which built-in layer
+ * units stayed live, which mapping units publish a shim root, which sources
+ * the product carries, and which flags the user passed through. This unit
+ * decides *how* those pieces become one shell-safe command line: the order,
+ * the `-I` pairing and the single-quote escaping.
+ *
+ * Module used to spell that order twice, once for the printed `--emit-c`
+ * suggestion and once for the executed link line. The two spellings drifted
+ * only by the flags and shim sources they carried, so one value object and one
+ * composition function now serve both; the printer and the executor pass the
+ * same `CcOptions` and get the same bytes for the same inputs.
+ *
+ * The buffer grows from MAX_CMD the way Module's did (S1a-0 C2f); the cap is
+ * spelled here because macros do not cross a unit boundary.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+#include <stdio.h>
+
+import frontend::module::ModuleBoundary;
+import tool::sh::Sh;
+
+namespace frontend::module;
+
+#define MAX_CMD 8192                 /* one composed cc command line */
+
+/* A unit file is named after its main type; the command is data + queries, so
+   nothing instantiates this record. */
+pub struct CcCommand {
+    int unused;
+}
+
+/* The ordered pieces of one invocation. `Module` fills the selection arrays
+   (they stay owned by the caller); `cc_compose` only reads them. A NULL/empty
+   flag string is "none", so the printed line and the executed line differ by
+   data alone. */
+pub struct CcOptions {
+    const char *cc;                 /* compiler executable or "cc" */
+    const char *std_flag;           /* -std=c99 | -std=gnu99 | -std=c11 */
+    const char **incdirs;           /* shim roots, in the caller's order */
+    int nincdirs;
+    const char *outdir;             /* the product directory, printed last */
+    const char **srcs;              /* product .c files, in order */
+    int nsrcs;
+    const char **shims;             /* shim .c files (executed line only) */
+    int nshims;
+    const char *cflags;             /* pass-through --cflags (executed only) */
+    const char *ldflags;            /* pass-through --ldflags (executed only) */
+    const char *out;                /* the `-o` target */
+};
+
+/* Build the line into `cmd` / `cap` (owned by the caller as usual).
+   Exit: 0 ok, 1 the line is too long / out of memory, 2 a `--cflags` /
+   `--ldflags` token carries shell structure (the caller's pinned diagnostic
+   was already printed by `ct_cmd_flags`). */
+pub int cc_compose(struct CcOptions *o, char **cmd, int *cap);
+
+pub int cc_compose(struct CcOptions *o, char **cmd, int *cap)
+{
+    int i;
+    int rc;
+
+    if (tool::sh::ct_text_init(cmd, cap, MAX_CMD) != 0) return 1;
+    if (ct_cmd_token(cmd, cap, o->cc) != 0) return 1;
+    if (ct_cmd_raw(cmd, cap, o->std_flag) != 0) return 1;
+    /* F03 / SEC-02: a passed-through flag string is split and quoted token by
+       token; a metacharacter is refused (-2) before it can spell a second
+       command. */
+    rc = ct_cmd_flags(cmd, cap, o->cflags);
+    if (rc == -2) return 2;
+    if (rc != 0) return 1;
+    for (i = 0; i < o->nincdirs; i++) {
+        if (ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
+        if (ct_cmd_token(cmd, cap, o->incdirs[i]) != 0) return 1;
+    }
+    /* The output directory is the last include root: a generated `<Type>.h`
+       must not shadow a same-named system header a shim directory carries. */
+    if (ct_cmd_raw(cmd, cap, "-I") != 0) return 1;
+    if (ct_cmd_token(cmd, cap, o->outdir) != 0) return 1;
+    for (i = 0; i < o->nsrcs; i++)
+        if (ct_cmd_token(cmd, cap, o->srcs[i]) != 0) return 1;
+    for (i = 0; i < o->nshims; i++)
+        if (ct_cmd_token(cmd, cap, o->shims[i]) != 0) return 1;
+    rc = ct_cmd_flags(cmd, cap, o->ldflags);
+    if (rc == -2) return 2;
+    if (rc != 0) return 1;
+    if (ct_cmd_token(cmd, cap, "-o") != 0) return 1;
+    if (ct_cmd_token(cmd, cap, o->out) != 0) return 1;
+    return 0;
+}
