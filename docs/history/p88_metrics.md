@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=126375 io_cap=2048
+     emitted_before=49169 emitted_after=126383 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -465,7 +465,9 @@
       诊断与非递归前向引用的 Ct 拒绝）、`EmitExpr` +15（容器 push/set/put
       保留调用方句柄）、`Expr` +7（实例方法形参按 ibase 替换后建立 owning
       实参临时量），发射 C 126250 -> 126375（+125，仅编译器自身源码）；
-      用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
+      用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76。
+      F3b 语句位置的 argtemp 不绑定未使用结果：`EmitExpr` +8，发射 C
+      126375 -> 126383；用户语料、goldens 与 seed 两轮不变)
      -->
 
 ## 1 切片清单
