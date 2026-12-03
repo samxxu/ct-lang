@@ -58,7 +58,6 @@ pub int pkgo_lock_reserve(struct Pkg *self, int need);
 pub int pkg_lockrows_ensure(struct LockRow **rows, int *cap, int need);
 pub int pkg_lockparsed_ensure(struct LockParsedRow **rows, int *cap, int need);
 pub int pkg_ptrrows_ensure(char ***rows, int *cap, int need);
-pub int pkgo_seen_ensure(struct Pkg *self, int need);
 pub int pkgo_recs_ensure(struct Pkg *self, int need);
 pub int pkg_verify_lock(const char *prog, struct LockRow **rows, int *nlock, int *cap);
 pub int pkg_lock_keep(char *dst, size_t cap);
@@ -132,12 +131,6 @@ int pkg_ptrrows_ensure(char ***rows, int *cap, int need)
     *cap = c;
     return 0;
 }
-    int pkgo_seen_ensure(struct Pkg *self, int need)
-    {
-        /* S1a-0 C2p-11: one exact-size identity per row, so a 4000-byte
-           publisher/name pair is compared and deduplicated whole. */
-        return pkg_ptrrows_ensure(&self->seen, &self->seencap, need);
-    }
     int pkgo_recs_ensure(struct Pkg *self, int need)
     {
         int c;
@@ -305,10 +298,10 @@ int pkg_lock_keep(char *dst, size_t cap)
         if (*p == '#') continue;        /* S1: v2 format header */
         /* PKG-25: compare the whole first field, `<publisher>/<name>`. A leaf
            name would drop demo/hello when this run installed acme/hello. */
-        for (i = 0; i < g_pkg.nseen; i++)
-            if (strlen(g_pkg.seen[i]) == nl
-                && memcmp(g_pkg.seen[i], p, nl) == 0) break;
-        if (i < g_pkg.nseen) continue;
+        for (i = 0; i < g_pkg.seen.len(); i++)
+            if (strlen(g_pkg.seen.get(i)) == nl
+                && memcmp(g_pkg.seen.get(i), p, nl) == 0) break;
+        if (i < g_pkg.seen.len()) continue;
         ll = strlen(line);
         if (len + ll + 1 > cap) {
             fprintf(stderr, "ctc: ct.lock is too large to merge\n");

@@ -68,12 +68,12 @@ pub struct Pkg {
     int  lockcap;
     int  locklen;
     int  nlocks;
-    /* S1a-0 C1: `seen` is a flat block (row stride MAX_TEXT) and `recs` a heap
-       block of rows; both grow on demand, so a dependency graph larger than the
-       old 16 is recorded in full instead of being truncated. */
-    char **seen;
-    int  seencap;
-    int  nseen;
+    /* SH-126 B1 S10: `seen` is a row block of identities. `Vec<char *>`
+       replaces the hand-written pointer/count/capacity triple and its grow
+       helper; the strings stay owned by the command-scope text pool (`owned`),
+       the Vec only owns the pointer row. `recs` keeps its C row block until the
+       next S10 slice. */
+    Vec<char *> seen;
     struct PkgRec *recs;
     int  reccap;
     int  nrecs;
@@ -253,7 +253,10 @@ char *pkg_pathf(struct Pkg *self, const char *fmt, ...)
         n = self->owned.len();
         for (i = 0; i < n; i++) free(self->owned.get(i));
         /* `release` aborts on an already-released handle; a pool that never
-           registered a block has no header to release. */
+           registered a block has no header to release. `seen` is a Vec pointer
+           row whose elements point into that pool, so it is released here too
+           (after the strings are gone, the row is never read again). */
+        if (self->seen.len() > 0) self->seen.release();
         if (n > 0) self->owned.release();
     }
     /* Grows *buf to `need` bytes from the old MAX_PKG_CMD and stops at TEXT_LIMIT.
