@@ -1,14 +1,17 @@
 #!/bin/sh
-# SH-128 FR-13: the fixed capacity tables must not truncate silently.
+# SH-128 FR-13: the direct-cycle graph must cover every struct row.
 #
-#   - `g_cycle_adj[CYCLE_ROWS][CYCLE_DEGREE]` used to cap the direct-cycle
-#     warning at the first 256 struct rows and at 64 distinct `Box<X>` edges
-#     per row without a word: a cycle beyond either window was missed exactly
-#     like a program with no cycle. The fix reports the truncation as a
-#     diagnostic (warning by default, `error:` under `ct check` / `leaks =
-#     error`) so the incomplete result is never silent.
+#   - the old `g_cycle_adj[CYCLE_ROWS][CYCLE_DEGREE]` capped the analysis at
+#     the first 256 struct rows without a word; v1.2.6 made the truncation
+#     loud but `ct check` then rejected legal programs with more than 256
+#     structs (the perf-sec08 regression). The graph now grows on demand, so
+#     every row is analysed: a cycle beyond row 256 is found, and `ct check`
+#     on a legal program with thousands of structs exits 0.
+#   - the per-row 64-edge window is still a fixed budget; an excess edge is
+#     reported as W-MEM-007 (warning by default, `error:` under `ct check` /
+#     `leaks = error`) so the incomplete result is never silent.
 #   - a normal graph keeps the old output byte for byte: the same cycle, the
-#     same wording, no capacity diagnostic;
+#     same wording, no capacity diagnostic.
 #   - `own_*[4096]` already failed, but the message was not actionable; the
 #     new wording names the cap and the way out.
 #
@@ -37,8 +40,8 @@ struct B { Box<A> a; }
 int main(void) { return 0; }
 CT
 
-# 300 struct rows: S280 <-> S281 closes a two-edge cycle beyond the 256-row
-# window. Before the fix this compiled with no diagnostic at all.
+# 300 struct rows: S280 <-> S281 closes a two-edge cycle beyond the old
+# 256-row window. The dynamic graph must find it.
 awk 'BEGIN {
     for (i = 0; i < 300; i++) {
         if (i == 280) printf "struct S%d { Box<S%d> b; }\n", i, i + 1;
@@ -47,6 +50,13 @@ awk 'BEGIN {
     }
     print "int main(void) { return 0; }";
 }' >"$work/window.ct"
+
+# 300 struct rows and no Box edge: a legal program. `ct check` must exit 0;
+# v1.2.6 rejected it at the 256-row window even though there was no cycle.
+awk 'BEGIN {
+    for (i = 0; i < 300; i++) printf "struct W%d { int n; }\n", i;
+    print "int main(void) { return 0; }";
+}' >"$work/wide.ct"
 
 # 65 distinct `Box<X>` edges on one struct; the only cycle closes through the
 # 65th edge (B64 -> A), the one the 64-slot degree window drops.
@@ -90,49 +100,60 @@ else
     bad "normal graph regression" "exit $rc: $(head -2 "$work/normal.log")"
 fi
 
-# 2) the 256-row window: a cycle beyond it now reports the truncation instead
-#    of looking like a clean graph (the dynamic table is the follow-up hotfix;
-#    this slice only removes the silence).
+# 2) a cycle beyond the old 256-row window is found, not just reported as
+#    unanalysed; the wording of the cycle itself is unchanged.
 compile window
 if [ "$rc" -eq 0 ] \
-        && grep -Fq "the direct-cycle analysis covers only the first 256 struct rows, but this program declares" "$work/window.log" \
-        && ! grep -Fq "potential reference cycle: S280 -> S281 -> S280" "$work/window.log"; then
-    ok "row window: truncation reported, the out-of-window cycle is named as unanalysed"
+        && grep -Fq "potential reference cycle: S280 -> S281 -> S280" "$work/window.log" \
+        && ! grep -Fq "direct-cycle analysis" "$work/window.log"; then
+    ok "row window: a cycle beyond row 256 is analysed and reported"
 else
     bad "row window" "exit $rc: $(head -3 "$work/window.log")"
 fi
 
-# 3) the diagnostic is a registered warning code, so `--diag-codes` names it.
-"$ctast" --diag-codes "$work/window.ct" -o "$work/window2.c" >"$work/window2.log" 2>&1
+# 2b) more than 256 struct rows is a legal input: `ct check` must not turn the
+#     old window into a program error (the v1.2.6 perf-sec08 regression).
+"$ctast" check --allow-c-boundary "$work/wide.ct" \
+    >"$work/wide.check.out" 2>"$work/wide.check.err"
 rc=$?
-if [ "$rc" -eq 0 ] \
-        && grep -Fq "warning: the direct-cycle analysis covers only the first 256 struct rows" "$work/window2.log" \
-        && grep -Fq "[W-MEM-007]" "$work/window2.log"; then
-    ok "row window: warning carries the registered code W-MEM-007"
+if [ "$rc" -eq 0 ] && ! grep -Fq "direct-cycle analysis" "$work/wide.check.err"; then
+    ok "ct check: 300 struct rows with no cycle are legal (no window error)"
 else
-    bad "row window code" "exit $rc: $(head -3 "$work/window2.log")"
+    bad "ct check wide" "exit $rc: $(head -3 "$work/wide.check.err")"
 fi
 
-# 4) `ct check` is strict: the same truncation is an error finding with a JSON
-#    type, so a check-only pipeline cannot call a truncated analysis clean.
-"$ctast" check --allow-c-boundary --diagnostics=json "$work/window.ct" \
-    >"$work/window.json" 2>"$work/window.check.err"
+# 3) the degree diagnostic is a registered warning code, so `--diag-codes`
+#    names it. The row window no longer fires, so this uses the edge window.
+"$ctast" --diag-codes "$work/degree.ct" -o "$work/degree2.c" >"$work/degree2.log" 2>&1
+rc=$?
+if [ "$rc" -eq 0 ] \
+        && grep -Fq "warning: the direct-cycle analysis keeps at most 64 Box<X> edges per struct" "$work/degree2.log" \
+        && grep -Fq "[W-MEM-007]" "$work/degree2.log"; then
+    ok "degree window: warning carries the registered code W-MEM-007"
+else
+    bad "degree window code" "exit $rc: $(head -3 "$work/degree2.log")"
+fi
+
+# 4) `ct check` is strict: the same excess-edge truncation is an error finding
+#    with a JSON type, so a check-only pipeline cannot call it clean.
+"$ctast" check --allow-c-boundary --diagnostics=json "$work/degree.ct" \
+    >"$work/degree.json" 2>"$work/degree.check.err"
 rc=$?
 if [ "$rc" -eq 1 ] \
-        && grep -Fq '"type":"cycle_analysis_limit"' "$work/window.json" \
-        && grep -Fq '"severity":"error"' "$work/window.json"; then
+        && grep -Fq '"type":"cycle_analysis_limit"' "$work/degree.json" \
+        && grep -Fq '"severity":"error"' "$work/degree.json"; then
     ok "ct check: truncation is an error finding (cycle_analysis_limit)"
 else
-    bad "ct check JSON" "exit $rc: $(head -2 "$work/window.json" "$work/window.check.err")"
+    bad "ct check JSON" "exit $rc: $(head -2 "$work/degree.json" "$work/degree.check.err")"
 fi
-"$ctast" check --allow-c-boundary "$work/window.ct" \
-    >"$work/window.check.out" 2>"$work/window.check.err"
+"$ctast" check --allow-c-boundary "$work/degree.ct" \
+    >"$work/degree.check.out" 2>"$work/degree.check.err"
 rc=$?
 if [ "$rc" -eq 1 ] \
-        && grep -Eq 'window\.ct:[0-9]+:[0-9]+: error: the direct-cycle analysis covers only' "$work/window.check.err"; then
+        && grep -Eq 'degree\.ct:[0-9]+:[0-9]+: error: the direct-cycle analysis keeps at most' "$work/degree.check.err"; then
     ok "ct check: text finding is file:line:col: error:"
 else
-    bad "ct check text" "exit $rc: $(head -2 "$work/window.check.err")"
+    bad "ct check text" "exit $rc: $(head -2 "$work/degree.check.err")"
 fi
 
 # 5) the 64-edge degree window: the dropped-edge truncation is reported and
@@ -147,15 +168,16 @@ else
 fi
 
 # 6) `leaks = error` promises an authoritative leak/cycle analysis; a truncated
-#    analysis fails the build before a product is written.
+#    analysis fails the build before a product is written. The edge window is
+#    the remaining truncation, so this uses the degree fixture.
 mkdir -p "$work/errdir" "$work/errout"
-cp "$work/window.ct" "$work/errdir/prog.ct"
+cp "$work/degree.ct" "$work/errdir/prog.ct"
 printf 'name = demo\nleaks = error\n' >"$work/errdir/ct.pkg"
 "$ctast" build -I "$work/errdir" --emit-c -o "$work/errout" "$work/errdir/prog.ct" \
     >"$work/err.log" 2>&1
 rc=$?
 if [ "$rc" -eq 1 ] \
-        && grep -Fq "error: the direct-cycle analysis covers only the first 256 struct rows" "$work/err.log" \
+        && grep -Fq "error: the direct-cycle analysis keeps at most 64 Box<X> edges per struct" "$work/err.log" \
         && [ ! -e "$work/errout/prog.c" ]; then
     ok "leaks = error: the truncated analysis fails the build, no product written"
 else
