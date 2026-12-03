@@ -311,7 +311,7 @@ const struct frontend_parse_StmtControl_vtbl ct_frontend_parse_Stmt_frontend_par
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:119 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(void *self, int n) {
     struct frontend_parse_Stmt *_self = self;
     int k;
@@ -343,7 +343,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_stmt_terminates(voi
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:141 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void *self, int n) {
     struct frontend_parse_Stmt *_self = self;
     if (n < 0)     {
@@ -370,7 +370,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_body_has_jump(void 
     return _self->__frontend_parse_stmtcontrol_vptr->body_has_jump(_self, _self->arena->nodes[n].next);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:156 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_check(void *self, int body, const char * ret, int line) {
     struct frontend_parse_Stmt *_self = self;
     if (((!_self->ex->check_mode) || ((*_self->ex->check_mode) != 2)))     {
@@ -385,7 +385,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_missing_return_chec
     return ct_tool_diag_ct_sem_error(line, 0, "non-void function may not return a value", _self->mem->path);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:165 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *self) {
     struct frontend_parse_Stmt *_self = self;
     (void)(_self);
@@ -403,7 +403,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_begin(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:230 */
+/* selfhost/ct-ast/frontend/parse/StmtControl.h.ct:182 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtControl_func_end(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int i;

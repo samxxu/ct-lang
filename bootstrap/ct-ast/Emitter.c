@@ -401,7 +401,7 @@ static struct backend_emit_Emitter backend_emit_g_emit = { .__backend_emit_emito
         .__backend_emit_emitinvariant_vptr = &ct_backend_emit_Emitter_backend_emit_EmitInvariant_vtable,
         .__backend_emit_emithoist_vptr = &ct_backend_emit_Emitter_backend_emit_EmitHoist_vtable,
         .__backend_emit_emitinit_vptr = &ct_backend_emit_Emitter_backend_emit_EmitInit_vtable };
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1287 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:950 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -586,7 +586,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_program(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1349 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1287 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, int u) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -616,7 +616,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_emit_unit(void *self, in
     return rc;
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1365 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1349 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail(void *self, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
@@ -629,7 +629,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail(void *self, const c
     return (-1);
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1375 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1365 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, int n, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
@@ -639,7 +639,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from(void *self, in
     return _self->__backend_emit_emitops_vptr->fail(_self, msg);
 }
 
-/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1384 */
+/* selfhost/ct-ast/backend/emit/Emitter.h.ct:1375 */
 static int ct_backend_emit_Emitter_backend_emit_EmitOps_fail_from_col(void *self, int n, int col, const char * msg) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);

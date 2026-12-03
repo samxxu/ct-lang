@@ -312,7 +312,7 @@ const struct frontend_parse_StmtUninit_vtbl ct_frontend_parse_Stmt_frontend_pars
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:138 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:121 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self, int n, char * out, int cap) {
     struct frontend_parse_Stmt *_self = self;
     int k;
@@ -330,7 +330,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_base(void *self,
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:152 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:138 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self, const char * name) {
     struct frontend_parse_Stmt *_self = self;
     int i;
@@ -349,7 +349,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_del_take(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:164 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:152 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) {
     struct frontend_parse_Stmt *_self = self;
     _self->nu = 0;
@@ -359,7 +359,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_reset(void *self) 
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:185 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:164 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, int which, const char * s) {
     struct frontend_parse_Stmt *_self = self;
     const char * * names;
@@ -403,7 +403,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_add(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:202 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:185 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *self, int n) {
     struct frontend_parse_Stmt *_self = self;
     if (n < 0)     {
@@ -422,7 +422,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_mark_lvalue(void *
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:251 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:202 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, int n) {
     struct frontend_parse_Stmt *_self = self;
     int k;
@@ -480,7 +480,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_u_scan(void *self, i
     return _self->__frontend_parse_stmtuninit_vptr->u_scan(_self, _self->arena->nodes[n].next);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:273 */
+/* selfhost/ct-ast/frontend/parse/StmtUninit.h.ct:251 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtUninit_uninit_check(void *self, int body, int line) {
     struct frontend_parse_Stmt *_self = self;
     int i;

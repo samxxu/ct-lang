@@ -329,7 +329,7 @@ static __attribute__((unused)) int ct_functor_arrow_on_line(struct frontend_pars
 static __attribute__((unused)) int ct_functor_params(struct frontend_parse_Expr *, const char * *);
 static __attribute__((unused)) int ct_functor_parse(struct frontend_parse_Expr *, char *, int, int *);
 static const char * frontend_parse_g_expr_inst_override = 0;
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:402 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:391 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_functor_type_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     if (((_self->lex->tok != T_PUNCT) || (!_self->lex->__frontend_lex_lexops_vptr->tok_is(_self->lex, "("))))     {
@@ -341,14 +341,14 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_functor_type_ahea
     return ct_functor_arrow_on_line(_self);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:424 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:402 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_is_type_word(void *self, const char * w) {
     struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((((((((((((((((((((((((((((((((((strcmp(w, "void") == 0) || (strcmp(w, "char") == 0)) || (strcmp(w, "short") == 0)) || (strcmp(w, "int") == 0)) || (strcmp(w, "long") == 0)) || (strcmp(w, "float") == 0)) || (strcmp(w, "double") == 0)) || (strcmp(w, "signed") == 0)) || (strcmp(w, "unsigned") == 0)) || (strcmp(w, "_Bool") == 0)) || (strcmp(w, "bool") == 0)) || (strcmp(w, "const") == 0)) || (strcmp(w, "volatile") == 0)) || (strcmp(w, "restrict") == 0)) || (strcmp(w, "__restrict") == 0)) || (strcmp(w, "__restrict__") == 0)) || (strcmp(w, "struct") == 0)) || (strcmp(w, "union") == 0)) || (strcmp(w, "enum") == 0)) || (strcmp(w, "size_t") == 0)) || (strcmp(w, "ssize_t") == 0)) || (strcmp(w, "ptrdiff_t") == 0)) || (strcmp(w, "wchar_t") == 0)) || (strcmp(w, "va_list") == 0)) || (strcmp(w, "int8_t") == 0)) || (strcmp(w, "int16_t") == 0)) || (strcmp(w, "int32_t") == 0)) || (strcmp(w, "int64_t") == 0)) || (strcmp(w, "uint8_t") == 0)) || (strcmp(w, "uint16_t") == 0)) || (strcmp(w, "uint32_t") == 0)) || (strcmp(w, "uint64_t") == 0)) || (strcmp(w, "FILE") == 0)) || (strcmp(w, "DIR") == 0));
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:439 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:424 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_type_append(void *self, char * out, int cap, int * n, const char * tok) {
     struct frontend_parse_Expr *_self = self;
     int w;
@@ -368,7 +368,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_type_append(void 
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1056 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:439 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *self, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     int n;
@@ -1027,7 +1027,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1077 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1056 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type_text(void *self, const char * * out) {
     struct frontend_parse_Expr *_self = self;
     char * buf;
@@ -1055,7 +1055,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type_text(v
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1273 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1077 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type(void *self, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * tname;
@@ -1227,7 +1227,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type(v
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1294 */
+/* selfhost/ct-ast/frontend/parse/ExprTypeParse.h.ct:1273 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_inst_type_text(void *self, const char * * out) {
     struct frontend_parse_Expr *_self = self;
     char * buf;

@@ -325,7 +325,7 @@ int ct_frontend_parse_bind_conv_call_binding(struct frontend_parse_Expr *, int, 
 int ct_frontend_parse_bind_conv_any(struct frontend_parse_Expr *, const char *, const char *);
 int ct_frontend_parse_bind_conv_call(struct frontend_parse_Expr *, int, const char *, const char *, const char *, int, int);
 int ct_frontend_parse_bind_conv_site(struct frontend_parse_Expr *, int, const char *, int, int);
-/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:440 */
+/* selfhost/ct-ast/frontend/parse/ExprBinding.h.ct:436 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprBinding_binding_convert(void *self, int expr, const char * target, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     return ct_frontend_parse_bind_conv_site(_self, expr, target, line, col);

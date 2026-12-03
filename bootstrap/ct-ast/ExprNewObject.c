@@ -237,7 +237,7 @@ const struct frontend_parse_ExprNew_vtbl ct_frontend_parse_Expr_frontend_parse_E
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
-/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:106 */
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:49 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *self, int recv, int arrow, const char * fname, int line, int col, int * out) {
     struct frontend_parse_Expr *_self = self;
     const char * ty = "";
@@ -314,7 +314,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_Box_member_deref(void *
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:165 */
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:106 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     int save_tok;
@@ -396,7 +396,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprNew_new_ahead(void *self) {
     return res;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:291 */
+/* selfhost/ct-ast/frontend/parse/ExprNewObject.h.ct:165 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprNew_parse_new_expr(void *self) {
     struct frontend_parse_Expr *_self = self;
     const char * tbuf;

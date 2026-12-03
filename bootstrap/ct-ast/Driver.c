@@ -275,14 +275,14 @@ static const char * tool_driver_g_layer_files[] = {
     "Box.h.ct"
 };
 static struct tool_driver_Driver tool_driver_g_driver = { .__tool_driver_driverops_vptr = &ct_tool_driver_Driver_tool_driver_DriverOps_vtable };
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:161 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:155 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_fail(void *self, const char * msg) {
     struct tool_driver_Driver *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail(msg);
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:181 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:161 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self, const char * in, char * * out) {
     struct tool_driver_Driver *_self = self;
     size_t n;
@@ -297,7 +297,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_default_output(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:410 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:181 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, const char * in) {
     struct tool_driver_Driver *_self = self;
     char * cand;
@@ -516,7 +516,7 @@ static int ct_tool_driver_Driver_tool_driver_DriverOps_load_builtin(void *self, 
     return head;
 }
 
-/* selfhost/ct-ast/tool/driver/Driver.h.ct:1243 */
+/* selfhost/ct-ast/tool/driver/Driver.h.ct:410 */
 static int ct_tool_driver_Driver_tool_driver_DriverOps_run(void *self, int argc, char * * argv) {
     struct tool_driver_Driver *_self = self;
     const char * in;

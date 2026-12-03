@@ -340,7 +340,7 @@ extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
 int ct_backend_emit_sb_rewrite_init(struct backend_emit_Emitter *, const char *, int, int);
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:409 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:334 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *self, int raw, const char * type, const char * dims, int assign) {
     struct backend_emit_Emitter *_self = self;
     const char * t;
@@ -424,7 +424,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_raw_init(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:439 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:409 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     long k;
@@ -468,7 +468,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_range_init(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:461 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:439 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int e;
@@ -496,7 +496,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_brace_init(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:486 */
+/* selfhost/ct-ast/backend/emit/EmitInit.h.ct:461 */
 static int ct_backend_emit_Emitter_backend_emit_EmitInit_emit_map_brace_init(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int it;

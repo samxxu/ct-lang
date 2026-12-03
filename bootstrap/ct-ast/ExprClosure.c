@@ -320,21 +320,21 @@ int ct_frontend_parse_closure_walk_mutate(struct frontend_parse_Expr *, int, int
 int ct_frontend_parse_closure_capture_error(struct frontend_parse_Expr *, int, const char *);
 int ct_frontend_parse_closure_copy(struct frontend_parse_Expr *, const char * *, const char *, const char *);
 int ct_frontend_parse_closure_capture_add(struct frontend_parse_Expr *, int, int, int);
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:309 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:303 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_fnptr(void *self, const char * t) {
     struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((t != 0) && (strstr(t, "(*") != 0));
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:315 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:309 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_type_is_void_ptr(void *self, const char * t) {
     struct frontend_parse_Expr *_self = self;
     (void)(_self);
     return ((t != 0) && (strncmp(t, "void *", 6) == 0));
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:340 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:315 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(void *self, const char * t) {
     struct frontend_parse_Expr *_self = self;
     const char * plist;
@@ -378,7 +378,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_formal_is_env_fn(vo
     return (item[6] != '*');
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:353 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:340 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void *self, int a) {
     struct frontend_parse_Expr *_self = self;
     const char * name;
@@ -397,7 +397,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_arg_is_closure(void
     return ((vi >= 0) && ct_frontend_sym_sym_scope_var_at(_self->sym, vi)->is_closure);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:366 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:353 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(void *self, int args) {
     struct frontend_parse_Expr *_self = self;
     int cur;
@@ -413,7 +413,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_count(v
     return n;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:424 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:366 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(void *self, int line, int col, const char * callee, int args, int fi) {
     struct frontend_parse_Expr *_self = self;
     const char * e8;
@@ -475,7 +475,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_check(v
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:480 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:424 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(void *self, int line, int col, int args, int ti, int mi) {
     struct frontend_parse_Expr *_self = self;
     const char * ft;
@@ -527,7 +527,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_map_closure_check(v
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:493 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:480 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(void *self, const char * formal, const char * actual) {
     struct frontend_parse_Expr *_self = self;
     const char * fb;
@@ -541,7 +541,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_decl_type_compat(vo
     return r;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:509 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:493 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *self, int ci, const char * host, const char * vname) {
     struct frontend_parse_Expr *_self = self;
     int vi;
@@ -560,13 +560,13 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_bind(void *
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:514 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:509 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_closure_arg_bind(void *self, int ci, const char * ftype) {
     struct frontend_parse_Expr *_self = self;
     return ct_frontend_parse_closure_match(_self, ci, ftype, 1, 1);
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:602 */
+/* selfhost/ct-ast/frontend/parse/ExprClosure.h.ct:514 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprClosure_parse_closure(void *self) {
     struct frontend_parse_Expr *_self = self;
     const char * typebuf;

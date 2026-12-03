@@ -326,7 +326,7 @@ void ct_tool_diag_ct_diag_set_codes(int);
 int ct_tool_diag_ct_type_fail(int, int, const char *, const char *);
 void ct_tool_diag_ct_diag_reset(void);
 static struct tool_diag_Diag tool_diag_g_diag = { .__tool_diag_diagstore_vptr = &ct_tool_diag_Diag_tool_diag_DiagStore_vtable };
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:231 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:211 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_grow_warns(void *self) {
     struct tool_diag_Diag *_self = self;
     int cap;
@@ -350,7 +350,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_grow_warns(void *self) {
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:251 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:231 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_sem_error(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     const char * code;
@@ -369,7 +369,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_sem_error(void *self, int line,
     return (-1);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:264 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:251 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_type_fail(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     if (_self->types_level == 1)     {
@@ -385,7 +385,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_type_fail(void *self, int line,
     return _self->__tool_diag_diagstore_vptr->sem_error(_self, line, col, msg, path);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:290 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:264 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_sig_warn(void *self, int line, int col, const char * method, const char * trait, const char * stype, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -413,7 +413,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_sig_warn(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:324 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:290 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     if (_self->types_level == 2)     {
@@ -446,7 +446,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_arity_warn(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:359 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:324 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, int line, int col, const char * callee, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     if (_self->types_level == 2)     {
@@ -485,7 +485,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_type_warn(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:383 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:359 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_amb_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -510,7 +510,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_amb_warn(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:408 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:383 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_recv_warn(void *self, int line, int col, const char * method, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -535,7 +535,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_recv_warn(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:431 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:408 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_loop_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -560,7 +560,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_loop_warn(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:454 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:431 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_slice_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -585,7 +585,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_slice_warn(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:477 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:454 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_deprecated(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -610,7 +610,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_deprecated(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:499 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:477 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_str_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -635,7 +635,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_str_warn(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:522 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:499 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -660,7 +660,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_iface_warn(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:543 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:522 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -685,7 +685,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_name_warn(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:562 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:543 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -710,7 +710,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_std_shadow(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:586 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:562 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kind, int line, int path_line, const char * file, const char * var, const char * tname) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -735,7 +735,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_leak(void *self, int kin
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:610 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:586 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -760,7 +760,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle(void *self, int li
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:633 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:610 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, int line, int col, const char * msg, const char * path) {
     struct tool_diag_Diag *_self = self;
     struct tool_diag_Warn * w;
@@ -785,7 +785,7 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_record_cycle_limit(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:655 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:633 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f, const char * s) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
@@ -815,7 +815,7 @@ static void ct_tool_diag_Diag_tool_diag_DiagStore_put_json(void *self, FILE * f,
     }
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:966 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:655 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int to_stderr) {
     struct tool_diag_Diag *_self = self;
     int i;
@@ -1130,54 +1130,54 @@ static int ct_tool_diag_Diag_tool_diag_DiagStore_emit(void *self, int json, int 
     return ((_self->strict == 2) ? _self->sig_errs : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:972 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:966 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_nsem(void *self) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     return _self->nsem;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:978 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:972 */
 static int ct_tool_diag_Diag_tool_diag_DiagStore_nwarn(void *self) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     return _self->nwarns;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:985 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:978 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_level(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     _self->types_level = on;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:991 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:985 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_types_class(void *self, int mask, int level) {
     struct tool_diag_Diag *_self = self;
     _self->types_class_mask = mask;
     _self->types_class_level = level;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:996 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:991 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_codes(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     _self->codes = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1002 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:996 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_strict(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     _self->strict = on;
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1008 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1002 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_set_leaks_error(void *self, int on) {
     struct tool_diag_Diag *_self = self;
     (void)(_self);
     _self->leaks_error = (on ? 1 : 0);
 }
 
-/* selfhost/ct-ast/tool/diag/Diag.h.ct:1023 */
+/* selfhost/ct-ast/tool/diag/Diag.h.ct:1008 */
 static void ct_tool_diag_Diag_tool_diag_DiagStore_reset(void *self) {
     struct tool_diag_Diag *_self = self;
     int i;

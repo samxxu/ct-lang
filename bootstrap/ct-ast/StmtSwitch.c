@@ -315,7 +315,7 @@ extern void ct_U16String_Drop_drop(void *self);
 int ct_frontend_parse_map_fold_num(struct frontend_parse_Stmt *, int, long *);
 int ct_frontend_parse_ensure_label_capacity(struct frontend_parse_Stmt *, int);
 int ct_frontend_parse_ensure_goto_capacity(struct frontend_parse_Stmt *, int);
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:310 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:206 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int blk;
@@ -420,7 +420,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_switch_body(vo
     return blk;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:353 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:310 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
@@ -476,7 +476,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_label(void *se
     return s;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:377 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:353 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int e;
@@ -505,7 +505,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_case_value(voi
     return e;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:409 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:377 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int sp;
@@ -551,7 +551,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_ahead(void *se
     return r;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:419 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:409 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_find(void *self, const char * name) {
     struct frontend_parse_Stmt *_self = self;
     int i;
@@ -564,7 +564,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_label_find(void *sel
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:474 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:419 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
@@ -634,7 +634,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_named_label(vo
     return s;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:511 */
+/* selfhost/ct-ast/frontend/parse/StmtSwitch.h.ct:474 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtSwitch_parse_goto(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;

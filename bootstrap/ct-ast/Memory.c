@@ -234,7 +234,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 struct backend_mem_Memory * ct_backend_mem_memory_get(void);
 static struct backend_mem_Memory backend_mem_g_memory = { .__backend_mem_memoryops_vptr = &ct_backend_mem_Memory_backend_mem_MemoryOps_vtable };
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:117 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:100 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_reserve(void *self, int n) {
     struct backend_mem_Memory *_self = self;
     int cap;
@@ -258,7 +258,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_reserve(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:208 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:117 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, int n, int line) {
     struct backend_mem_Memory *_self = self;
     int d;
@@ -348,7 +348,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_mark_owned(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:223 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:208 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_alloc(void *self, int e) {
     struct backend_mem_Memory *_self = self;
     (void)(_self);
@@ -367,7 +367,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_alloc(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:256 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:223 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self, int e, int si) {
     struct backend_mem_Memory *_self = self;
     int fi;
@@ -421,7 +421,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_own_factory_ok(void *self
     return (strcmp((rt + 7), ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:293 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:256 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self, int e, const char * name) {
     struct backend_mem_Memory *_self = self;
     int p;
@@ -469,7 +469,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_mentions(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:323 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:293 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, int e, const char * name) {
     struct backend_mem_Memory *_self = self;
     int p;
@@ -514,7 +514,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_expr_returns(void *self, 
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:342 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:323 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_ret_same_struct(void *self, const char * ret, int si) {
     struct backend_mem_Memory *_self = self;
     const char * rt;
@@ -537,7 +537,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_ret_same_struct(void *sel
     return (strcmp(rt, ct_frontend_sym_sym_adt_struct_at(_self->sym, si)->name) == 0);
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:392 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:342 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int n) {
     struct backend_mem_Memory *_self = self;
     int e;
@@ -611,7 +611,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_decl(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:404 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:392 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_scope(void *self, int from, int to) {
     struct backend_mem_Memory *_self = self;
     int i;
@@ -626,7 +626,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_scope(void *self, in
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:448 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:404 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, int n) {
     struct backend_mem_Memory *_self = self;
     int lhs;
@@ -677,7 +677,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_assign(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:482 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:448 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_return(void *self, int ret, int conditional, int line) {
     struct backend_mem_Memory *_self = self;
     int i;
@@ -716,7 +716,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_return(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:497 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:482 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_delete(void *self, int e) {
     struct backend_mem_Memory *_self = self;
     int vi;
@@ -733,7 +733,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_leak_delete(void *self, i
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:514 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:497 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_warn_leak(void *self, int vi, int path_line) {
     struct backend_mem_Memory *_self = self;
     int kind;
@@ -752,7 +752,7 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_warn_leak(void *self, int
     return 0;
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:522 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:514 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_fail(void *self, const char * msg) {
     struct backend_mem_Memory *_self = self;
     (void)(_self);
@@ -762,13 +762,13 @@ static int ct_backend_mem_Memory_backend_mem_MemoryOps_fail(void *self, const ch
     return (-1);
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:531 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:522 */
 static const char * ct_backend_mem_Memory_backend_mem_MemoryOps_last_error(void *self) {
     struct backend_mem_Memory *_self = self;
     return (_self->errmsg ? _self->errmsg : "");
 }
 
-/* selfhost/ct-ast/backend/mem/Memory.h.ct:541 */
+/* selfhost/ct-ast/backend/mem/Memory.h.ct:531 */
 static int ct_backend_mem_Memory_backend_mem_MemoryOps_in_layer_file(void *self, const char * base) {
     struct backend_mem_Memory *_self = self;
     const char * slash;

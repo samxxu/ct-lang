@@ -308,7 +308,7 @@ const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_E
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
-/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:172 */
+/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:121 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     int sp;
@@ -369,7 +369,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *se
     return r;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:210 */
+/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:172 */
 static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = self;
     const char * buf;
@@ -422,7 +422,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_tex
     return buf;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:219 */
+/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:210 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprtry_vptr->result_tag_text(_self, ctype);
@@ -435,7 +435,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, 
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:237 */
+/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:219 */
 static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
     struct frontend_parse_Expr *_self = self;
     int ninst;
@@ -460,7 +460,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_te
     return ins[inst].ctype[0];
 }
 
-/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:247 */
+/* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:237 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct frontend_parse_Expr *_self = self;
     const char * v;

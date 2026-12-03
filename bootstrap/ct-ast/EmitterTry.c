@@ -229,7 +229,7 @@ const struct backend_emit_EmitterTryOps_vtbl ct_backend_emit_Emitter_backend_emi
 extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
-/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:72 */
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:41 */
 static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_tag(void *self, const char * ctype) {
     struct backend_emit_Emitter *_self = self;
     char * buf;
@@ -274,7 +274,7 @@ static const char * ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_resul
     return ct_runtime_text_ct_intern(buf);
 }
 
-/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:90 */
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:72 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct backend_emit_Emitter *_self = self;
     int ninst;
@@ -299,7 +299,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_result_cols(vo
     return 1;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:107 */
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:90 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     struct frontend_parse_Expr * ex;
@@ -314,7 +314,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_cleanup(void *
     return (-1);
 }
 
-/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:159 */
+/* selfhost/ct-ast/backend/emit/EmitterTry.h.ct:107 */
 static int ct_backend_emit_Emitter_backend_emit_EmitterTryOps_try_release_payload(void *self, const char * ctype, const char * tmp, const char * field) {
     struct backend_emit_Emitter *_self = self;
     char * base;

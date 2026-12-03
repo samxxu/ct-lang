@@ -446,13 +446,13 @@ static __attribute__((unused)) int ct_em_cast_target_non_scalar(const char *);
 static __attribute__((unused)) int ct_emit_decl_chain(struct backend_emit_Emitter *, int, int);
 static int backend_emit_g_oc_bypass_node = (-1);
 int (*backend_emit_g_body_hook)(const char *, void *, int, int, int *, int);
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:342 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:337 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name(void *self, const char * type, const char * name) {
     struct backend_emit_Emitter *_self = self;
     return _self->__backend_emit_emitexpr_vptr->emit_type_name_dims(_self, type, name, "");
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:370 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:342 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name_dims(void *self, const char * type, const char * name, const char * dims) {
     struct backend_emit_Emitter *_self = self;
     const char * star;
@@ -483,7 +483,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_type_name_dims(voi
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:397 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:370 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_ref_arg(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int k;
@@ -505,7 +505,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_ref_arg(void *self
     return _self->__backend_emit_emitexpr_vptr->emit_expr(_self, n);
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:423 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:397 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_value_for(void *self, const char * want, int n) {
     struct backend_emit_Emitter *_self = self;
     char * t = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
@@ -538,7 +538,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_value_for(void *se
     return _self->__backend_emit_emitexpr_vptr->emit_expr(_self, n);
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:442 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:423 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_cond(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     const char * op;
@@ -577,7 +577,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_cond(void *self, i
     return _self->__backend_emit_emitexpr_vptr->emit_expr(_self, n);
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:450 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:442 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_indent(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -588,7 +588,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_indent(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:654 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:450 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int nk;
@@ -878,7 +878,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_expr(void *self, i
     }
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:808 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:654 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_node(void *self, int n, int ind) {
     struct backend_emit_Emitter *_self = self;
     int nk;
@@ -1149,7 +1149,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_node(void *self, i
     }
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:907 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:808 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_field(void *self, int n, int ind) {
     struct backend_emit_Emitter *_self = self;
     int nk;
@@ -1413,7 +1413,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_field(void *self, 
     }
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1019 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:907 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_inline(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int nk;
@@ -1680,7 +1680,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_inline(void *self,
     }
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1084 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1019 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_outconv(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1752,7 +1752,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_outconv(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1100 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1084 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp_decls(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1769,7 +1769,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp_decls(void
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1121 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1100 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp_releases(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1794,7 +1794,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp_releases(v
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1169 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1121 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1846,7 +1846,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_argtemp(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1217 */
+/* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:1169 */
 static int ct_backend_emit_Emitter_backend_emit_EmitExpr_emit_format(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int k;

@@ -344,7 +344,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 int ct_backend_emit_ensure_hoist_capacity(struct backend_emit_Emitter *, int);
 int ct_backend_emit_ensure_into_capacity(struct backend_emit_Emitter *, int);
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:189 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int k;
@@ -368,7 +368,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_expr_unstable(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:223 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:206 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     int saved;
@@ -387,7 +387,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_rvalue(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:361 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:223 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self, int n, int top) {
     struct backend_emit_Emitter *_self = self;
     int root;
@@ -523,7 +523,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_scan(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:446 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:361 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self, int ind) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -605,7 +605,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHoist_emit_hoists(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:459 */
+/* selfhost/ct-ast/backend/emit/EmitHoist.h.ct:446 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHoist_hoist_expr(void *self, int n, int ind) {
     struct backend_emit_Emitter *_self = self;
     if (n < 0)     {

@@ -380,7 +380,7 @@ static __attribute__((unused)) int ct_pat_group_catch(int);
 static __attribute__((unused)) int ct_pat_arm_finish(int *);
 static __attribute__((unused)) int ct_pat_char_value(const char *, int);
 static struct frontend_parse_PatCtx frontend_parse_g_pat;
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:766 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:734 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self, int adt, const char * subject_type, int is_ptr) {
     struct frontend_parse_Stmt *_self = self;
     (void)_self;
@@ -412,7 +412,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_begin(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:845 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:766 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *self, const char * type, int * adt_out, int * si_out, int * is_ptr_out) {
     struct frontend_parse_Stmt *_self = self;
     char * buf;
@@ -549,7 +549,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_classify(void *se
     return result;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:867 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:845 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, int form, const char * text, const char * text2, long num) {
     struct frontend_parse_Stmt *_self = self;
     int id;
@@ -569,7 +569,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_desc(void *self, 
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:918 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:867 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = self;
     struct frontend_parse_PatGroup * base;
@@ -625,7 +625,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_one(void *s
     return rc;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1400 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:918 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *self, const char * type, const char * path) {
     struct frontend_parse_Stmt *_self = self;
     int line;
@@ -1166,7 +1166,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_atom(void *
     return id;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1435 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1400 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int rc;
@@ -1204,7 +1204,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_parse_top(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1485 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1435 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int i;
@@ -1266,7 +1266,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_pat_commit(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1535 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1485 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
     const char * p;
@@ -1345,7 +1345,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_match_ahead(void *sel
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1838 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1535 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;
@@ -1712,7 +1712,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match(void *sel
     return s;
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1888 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1838 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void *self) {
     struct frontend_parse_Stmt *_self = self;
     const char * p;
@@ -1791,7 +1791,7 @@ static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_expr_match_ahead(void
     return ((*p) == '{');
 }
 
-/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:2263 */
+/* selfhost/ct-ast/frontend/parse/StmtMatch.h.ct:1888 */
 static int ct_frontend_parse_Stmt_frontend_parse_StmtMatch_parse_match_expr(void *self) {
     struct frontend_parse_Stmt *_self = self;
     int s;

@@ -5197,6 +5197,11 @@ impl ParseOps for Parser {
             self->sup->pop_scope();
             mnode = self->sup->new_node(N_METHOD);
             if (mnode < 0) return -1;
+            /* SH-130 O1: the node carries the method declaration's line, not
+               the token line left over after the body. The backtrace marker
+               reads `nodes[n].line`, so the `(void)mline` silencing used to
+               hide the wrong line (the impl block's closing brace). */
+            self->arena->nodes[mnode].line = mline;
             self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
             if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
             self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);
@@ -5424,9 +5429,12 @@ impl ParseOps for Parser {
                 return -1;
             }
             self->sup->pop_scope();
-            (void)mline;
             mnode = self->sup->new_node(N_METHOD);
             if (mnode < 0) return -1;
+            /* SH-130 O1: keep the method declaration line for the trace
+               marker; the node is created after the body, so `new_node`'s
+               current token line is the impl block's closing brace. */
+            self->arena->nodes[mnode].line = mline;
             self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
             if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
             self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);
@@ -5912,9 +5920,12 @@ impl ParseOps for Parser {
                 return -1;
             }
             self->sup->pop_scope();
-            (void)mline;
             mnode = self->sup->new_node(N_METHOD);
             if (mnode < 0) return -1;
+            /* SH-130 O1: keep the method declaration line for the trace
+               marker; the node is created after the body, so `new_node`'s
+               current token line is the impl block's closing brace. */
+            self->arena->nodes[mnode].line = mline;
             self->arena->nodes[mnode].text = runtime::text::ct_intern(ret);
             if (!self->arena->nodes[mnode].text) return self->sup->fail("out of memory");
             self->arena->nodes[mnode].text2 = runtime::text::ct_intern(mname);

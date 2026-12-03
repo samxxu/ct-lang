@@ -330,7 +330,7 @@ static __attribute__((unused)) int ct_header_inst_available(struct backend_emit_
 static __attribute__((unused)) int ct_header_layout_check(struct backend_emit_Emitter *, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
 int * backend_emit_g_slice_used;
-/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:200 */
+/* selfhost/ct-ast/backend/emit/EmitShell.h.ct:170 */
 static int ct_backend_emit_Emitter_backend_emit_EmitShell_write_unit_header(void *self, int u) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {

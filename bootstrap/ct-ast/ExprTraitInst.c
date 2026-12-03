@@ -310,7 +310,7 @@ extern void ct_String_Drop_drop(void *self);
 extern void ct_U16String_Drop_drop(void *self);
 
 static __attribute__((unused)) const char * ct_trait_inst_spell(const char *, int, char * *);
-/* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:279 */
+/* selfhost/ct-ast/frontend/parse/ExprTraitInst.h.ct:153 */
 static int ct_frontend_parse_Expr_frontend_parse_ExprTraitInst_parse_trait_inst_type(void *self, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * tname;

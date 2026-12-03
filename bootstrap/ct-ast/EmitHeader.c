@@ -273,7 +273,7 @@ extern void ct_U16String_Drop_drop(void *self);
 
 int ct_backend_emit_adoption_default_only(struct backend_emit_Emitter *, int, const char *);
 static __attribute__((unused)) struct backend_lir_LSpellRow * ct_abi_param_row(int, int);
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:162 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:122 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self, int i) {
     struct backend_emit_Emitter *_self = self;
     int k;
@@ -311,7 +311,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_proto(void *self
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:209 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:162 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
@@ -373,7 +373,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_vtable_fwd(void 
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:230 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:209 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void *self) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
@@ -402,7 +402,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_struct_fwd(void 
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:257 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:230 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *self, const char * base, char * * out) {
     struct backend_emit_Emitter *_self = self;
     size_t n;
@@ -436,7 +436,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_header_guard(void *se
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:277 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:257 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *self, FILE * f, const char * s) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
@@ -467,7 +467,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_emit_json_str(void *s
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:387 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:277 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *self, const char * dest, int prog) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -608,7 +608,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_model(void *sel
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:591 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:387 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self, const char * dest, int prog, int u) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {
@@ -858,7 +858,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_map(void *self,
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:722 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:591 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void *self, const char * path) {
     struct backend_emit_Emitter *_self = self;
     int i;
@@ -1043,7 +1043,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_abi_header(void
     return 0;
 }
 
-/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:768 */
+/* selfhost/ct-ast/backend/emit/EmitHeader.h.ct:722 */
 static int ct_backend_emit_Emitter_backend_emit_EmitHeader_write_header(void *self, const char * outc) {
     struct backend_emit_Emitter *_self = self;
     if (_self->no_write)     {

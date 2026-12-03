@@ -252,7 +252,7 @@ static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapB
 void ct_frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
 static struct frontend_parse_MapBuild frontend_parse_g_mapbuild = { .__frontend_parse_mapbuildops_vptr = &ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable };
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:399 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void *self, char * b, const char * inst) {
     struct frontend_parse_MapBuild *_self = self;
     char * arg;
@@ -480,7 +480,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:566 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals(void *self, const char * s, const char * * out) {
     struct frontend_parse_MapBuild *_self = self;
     char * o = ct_tool_sh_ct_scratch_alloc(TEXT_LIMIT);
@@ -578,7 +578,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_rewrite_globals
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:650 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(void *self, int line, int col, int unit) {
     struct frontend_parse_MapBuild *_self = self;
     const char * src;
@@ -741,7 +741,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     return NO_NODE;
 }
 
-/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:1123 */
+/* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:762 */
 static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *self, int unit) {
     struct frontend_parse_MapBuild *_self = self;
     const char * tname;
