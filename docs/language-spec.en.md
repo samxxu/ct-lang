@@ -1270,9 +1270,28 @@ layer-by-layer table) is in
   form. A mixed-visibility type must not cross an export boundary by value even inside its
   defining unit (constructors return pointers); all-private core types with a complete layout are
   unaffected and stay by-value.
-- `pub` controls field writability, not ABI form; the criterion is whether the header can give the
-  complete layout. `use Trait` no longer exempts a type: complete layout if visible, otherwise
-  opaque.
+- **Complete-layout instance emission in the header (LANG-51 / `1.3.0`)**: when a complete-layout
+  type in an exported `.h.ct` has a **by-value** generic instance field (`Vec<String>` / `Vec<User>` /
+  `Map<String,User>` / `Map<String,User *>` / `MapEntry` / `Option<User>` / nested
+  `Vec<Vec<User>>`, including `use Drop`), the instance's complete layout is emitted by its
+  **unique owner header** before the exported struct that references it; `MapEntry` precedes `Map`,
+  and inner instances precede outer ones. Ownership rule: the single non-built-in plain-struct unit
+  among the by-value arguments wins; otherwise the layer unit of a by-value `String` / `U16String`
+  argument (`Vec.h` would include `String_.h` before the `String` definition and cannot carry the
+  by-value `String` layout); otherwise the single built-in argument unit; otherwise the template
+  owner unit. The instance layout, element glue, and method definitions are emitted only once, in
+  the owner unit; method prototypes are published by the owner header and consumers call them
+  through external linkage; instances instantiated only by dead built-in units are not emitted.
+  Pointer fields need only a forward declaration.
+- **Fixed diagnostics (LANG-51)**:
+  - an owner that cannot close, or one instance spanning two different non-built-in argument units:
+    `exported field '<field>' uses generic instance '<inst>' whose layout is not available in this header; use a pointer field (D-037)`;
+  - a recursive / unclosable element shape (`Foo { Vec<Foo> v; }`, mutual recursion):
+    `exported field '<field>' uses generic instance '<inst>' that is recursive by value; store a pointer instead (D-037)`;
+  - any by-value use of an opaque type (local, global, field, parameter, return, array, `sizeof`,
+    including inside the defining unit):
+    `opaque type '<tag>' cannot be used by value; use a pointer (D-037)`.
+  All three are hard Ct errors with a non-zero exit; none reaches `cc`.
 - The `#ifdef CT_UNIT_PRIVATE` dual view is gone; the public header and the implementation view
   must not give the same tag two sizes (D-037, **breaking change from `1.3.0`**).
 - ABI: adding, removing, or reordering fields of a complete-layout type is a breaking change; the
