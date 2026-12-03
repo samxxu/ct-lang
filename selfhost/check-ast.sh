@@ -1142,6 +1142,18 @@ else
     bad "lang23/traits" "$(cat "$work/lang23.out" "$work/lang23.err" | head -8)"
 fi
 
+# LANG-50: a `.h.ct` `pub struct` that uses a generic instance by value needs
+# the instance's complete layout in the exported header (D-037's C rule). The
+# five failing shapes (`Vec<String>` / `Vec<User>` / `Map<String,User>` /
+# `Map<String,User *>` / `use Drop`) must fail in `ct build` with the fixed
+# diagnostic before `cc`; `Vec<int>` / `Map<int,int>` / `Vec<User *>` /
+# `Map<char *, User *>`, pointer fields and ordinary `.ct` stay green.
+if bash test/ast/lang50_export_layout.sh "$work/ct-ast" >"$work/lang50.out" 2>"$work/lang50.err"; then
+    ok "lang50/export-layout ($(tail -1 "$work/lang50.out"))"
+else
+    bad "lang50/export-layout" "$(cat "$work/lang50.out" "$work/lang50.err" | head -16)"
+fi
+
 # LANG-8: `5.foo()` keeps C's float lexing; the diagnostic names it instead of
 # the generic `unexpected token`, and `5 . foo()` still reaches method lookup.
 if bash test/ast/lang8_float_dot.sh "$work/ct-ast" >"$work/lang8.out" 2>"$work/lang8.err"; then
