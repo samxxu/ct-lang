@@ -40,10 +40,14 @@ import tempfile
 TRACKED = {
     ("frontend/parse/Expr.h.ct", "parse_postfix"): 400,
     ("backend/lir/Lower.h.ct", "lw_one_stmt"): 500,
+    # SH-126 B3: the Stmt side of the same debt. SH-127 split the Lower
+    # statement walker; `parse_stmt` is the parser-side counterpart.
+    ("frontend/parse/Stmt.h.ct", "parse_stmt"): 150,
 }
 # (prefix, cap): the parse_postfix pieces keep the 400-line acceptance cap;
-# the lw_one_stmt slices get the issue's 500-line cap for the later functions.
-HELPERS = [("pf_", 400), ("lw_stmt_", 500)]
+# the lw_one_stmt slices get the issue's 500-line cap for the later functions;
+# the parse_stmt slices use the same 400-line acceptance cap.
+HELPERS = [("pf_", 400), ("lw_stmt_", 500), ("ps_", 400)]
 REPORT = [
     ("frontend/parse/Expr.h.ct", "parse_primary"),
     ("frontend/module/Module.h.ct", "build_main"),
@@ -220,6 +224,22 @@ def write_expr_stub(root):
         fh.write("static int parse_postfix(void)\n{\n    return 0;\n}\n")
 
 
+def write_stmt_helper_fixture(root, name, body_lines):
+    """A helper in Stmt.h.ct beside the tracked `parse_stmt` stub."""
+    write_fixture(root, name, body_lines, "frontend/parse/Stmt.h.ct")
+    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Stmt.h.ct")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("\nstatic int parse_stmt(void)\n{\n    return 0;\n}\n")
+
+
+def write_stmt_stub(root):
+    """Every selftest tree carries the Stmt tracked function too."""
+    path = os.path.join(root, CT_ROOT, "frontend", "parse", "Stmt.h.ct")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("static int parse_stmt(void)\n{\n    return 0;\n}\n")
+
+
 def write_lw_stub(root):
     """Every selftest tree carries the second tracked function, so the check
     measures the fixture it was built for instead of reporting it missing."""
@@ -237,6 +257,7 @@ def selftest():
         with tempfile.TemporaryDirectory() as root:
             write_expr_stub(root)
             write_lw_stub(root)
+            write_stmt_stub(root)
             make(root)
             errors, _ = judge(root)
             if want_errors and not errors:
@@ -256,9 +277,20 @@ def selftest():
     expect("a 450-line lw_stmt helper is green",
            lambda r: write_fixture(r, "lw_stmt_ok", 450,
                                    "backend/lir/Lower.h.ct"), False)
+    expect("a 151-line parse_stmt is red",
+           lambda r: write_fixture(r, "parse_stmt", 151,
+                                   "frontend/parse/Stmt.h.ct"), True)
+    expect("a 149-line parse_stmt is green",
+           lambda r: write_fixture(r, "parse_stmt", 149,
+                                   "frontend/parse/Stmt.h.ct"), False)
+    expect("a 400-line ps helper is red",
+           lambda r: write_stmt_helper_fixture(r, "ps_giant", 400), True)
+    expect("a 399-line ps helper is green",
+           lambda r: write_stmt_helper_fixture(r, "ps_ok", 399), False)
 
     with tempfile.TemporaryDirectory() as root:
         write_lw_stub(root)
+        write_stmt_stub(root)
         write_fixture(root, "parse_postfix", 399)
         path = os.path.join(root, CT_ROOT, "frontend", "parse", "Expr.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -272,7 +304,8 @@ def selftest():
         for f in fails:
             print("fn_size selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
-    print("fn_size: selftest ok (oversized parse_postfix/helper red, split tree green)")
+    print("fn_size: selftest ok (oversized parse_postfix/parse_stmt/helper red, "
+          "split tree green)")
     return 0
 
 
