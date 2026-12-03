@@ -822,3 +822,173 @@ bootstrap。
 - 收尾：四组落地后把 `pub trait SymbolOps` 降为单元内 trait、删除消费者的
   `use SymbolOps`；`ENABLED` 改全集。
 - B4 未开工。
+
+## 13 B3 Symbols 作用域组 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `50d6de9b`（type/fn 两组已落）；`CTC_VERSION` 仍 1.2.4。本窗口完成
+**B3 Symbols 第三组 `sym_scope_*`** 两段：①30 个窄入口 + 500 个直接调用点；
+②六处变量行查找收成 `sym_scope_var_row`。先红后绿、独立提交、独立 seed/p88。
+
+### 13.1 提交链（自下而上）
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| scope ① 窄入口 | `5e9efc86` | `f9961a60` | `75a4c9dc` | `40d6be02` |
+| scope ② S10 行查找 | `68ae9d2a` | `1bb6580a` | `c4d99f42` | `9343f2cb`（pin 不变） |
+
+### 13.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| scope ① | `50d6de9b` | `python3 tools/sym_layout_check.py --check` | 1 | 30 个入口各缺原型/定义（60 条）+ 500 条直接调用点；`sym_layout: FAIL (560 finding(s))` |
+| scope ② | `40d6be02` | 同上 | 1 | `S10: sym_scope_var_row must have exactly one definition, found 0`；六个读取器各 2 条（未走 helper + 仍内联 `self->find_var(`）；`sym_layout: FAIL (13 finding(s))` |
+
+`--selftest` 末版 **20 个负例全红 + 干净副本绿**（scope 贡献入口缺失/直接调用回插、
+S10 helper 缺失/内联查找 4 条）。
+
+**棘轮口径修正（供 REV 判）**：`Symbols::fail` / `Symbols::last_error` 与
+`ParseSupport::fail` / `Memory::last_error` 同名。启用 scope 后，原“任意接收者”
+判据会把 203 处 `self->fail(`、3 处 `self->mem->last_error(` 误判为直接调用
+（`fail` 另有 978 处 `self->sup->fail` 是 ParseSupport facade，不属 Symbols）。
+棘轮改为：这两个名字只认符号表接收者（`sym`/`csym`/`*->sym`）；
+其余 85 个方法名仍按任意接收者判红。另补“入口定义不得出现在别的单元”的
+机械检查（此前只靠 `self->find_type` 的调用检测间接抓到）。
+
+### 13.3 J1 / S10
+
+- **scope ①（窄入口）**：`Symbols.h.ct` 加 30 个 `pub` 原型 + 30 个转发定义；
+  500 个直接调用点改 `frontend::sym::sym_scope_*(sym, ...)`；`ParseSupport` 的
+  `declare_var` / `push_scope` / `pop_scope` 三个 facade 只换体内转发。
+  30 个原方法体一字未改。`Symbols.h.ct` 4,441 → 4,627 行（+186）。
+- **scope ②（S10 行查找）**：`is_const_name` / `var_cname` / `var_cname_text` /
+  `var_ambiguous` / `var_type` / `var_type_text` 共用的
+  `find_var -> var_at` 抽成 `static struct Var *sym_scope_var_row(
+  struct Symbols *self, const char *name)`；缺失名字仍回答 -1 / 0 / 空指针，
+  `snprintf` 截断判定不变。`Symbols.h.ct` 4,627 → 4,633 行（+6）。
+- 每段：1,254 用户语料逐文件退出码/stderr/生成 C 全同（`differences 0`）、
+  两轮自举 fixpoint 无差异；seed 两轮逐字节 + hand-edit 负例红。
+
+### 13.4 判据对照（本机 macOS arm64；`TMPDIR=/private/tmp/ct-sh126sym2`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 1,254 文件，`differences 0`；goldens 25/25；fixpoint 两轮逐字节 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 两段各重生成；末版 `check-seed` 89 .c + 91 .h，两轮逐字节 + 负例红 |
+| J4 硬门 | 本片未单跑 check-all；收尾后的整批终验见 §15.2（check-all 9、check-ast 1,828/0/6、warnings 649/0），覆盖本组 |
+| J5 p88 | `emitted_after` 110314 → 110434（① +120：30 个入口的 4 行定义）→ 110434（② 净 0）；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿 |
+| J7 单元 | 30 个入口只在 `Symbols.h.ct`；无新增 import/环；`sym_layout --check` 三组绿 |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag，未手改 bootstrap |
+
+### 13.5 回滚点
+
+- scope ①：`git revert f9961a60` 回 500 个直接调用点 + 删 30 入口；`75a4c9dc`
+  （seed）与 `40d6be02`（p88）各自独立可退。
+- scope ②：`git revert 1bb6580a` 回六处行查找；`c4d99f42`、`9343f2cb` 独立可退。
+
+## 14 B3 Symbols ADT 组 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `9343f2cb`（scope 组已落）；`CTC_VERSION` 仍 1.2.4。本窗口完成
+**B3 Symbols 第四组 `sym_adt_*`** 两段：①27 个窄入口 + 687 个直接调用点；
+②三份接收者归一收成 `sym_adt_recv_key`。
+
+### 14.1 提交链（自下而上）
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| adt ① 窄入口 | `d30cb4b5` | `c840f509` | `417bd66e` | `5cbd343b` |
+| adt ② S10 接收者 | `47a57e79` | `a1899919` | `fe252b45` | `c5c48e2b` |
+
+### 14.2 红证（T-7 格式，均为实现前首跑）
+
+| 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| adt ① | `9343f2cb` | `python3 tools/sym_layout_check.py --check` | 1 | 27 个入口各缺原型/定义（54 条）+ 687 条直接调用点；`sym_layout: FAIL (741 finding(s))` |
+| adt ② | `5cbd343b` | 同上 | 1 | `S10: sym_adt_recv_key must have exactly one definition, found 0`；三个派发读取器各 2 条（未走 helper + 仍内联 `strncmp(base, "struct ", 7)`）；`sym_layout: FAIL (7 finding(s))` |
+
+### 14.3 J1 / S10
+
+- **adt ①（窄入口）**：`Symbols.h.ct` 加 27 个 `pub` 原型 + 27 个转发定义；
+  687 个直接调用点（33 单元）改 `frontend::sym::sym_adt_*(sym, ...)`；
+  `ParseSupport` 的 `add_struct` / `add_trait` / `method_trait_amb_text`
+  三个 facade 只换体内转发。27 个原方法体一字未改。
+  `Symbols.h.ct` 4,633 → 4,801 行（+168）。
+- **adt ②（S10 接收者归一）**：`method_trait` / `method_trait_text` /
+  `method_trait_amb_text` 三份逐行相同的“去 `struct ` 前缀、跳过前导空格、
+  去尾部 `*`、intern”抽成
+  `static const char *sym_adt_recv_key(struct Symbols *self, const char *stype)`；
+  分配失败仍分别回答 -1（`fail("out of memory")`）与空指针。
+  `Symbols.h.ct` 4,801 → 4,798 行（-3）。
+- 每段：1,254 用户语料逐文件全同（`differences 0`）、goldens 25/25、
+  两轮 fixpoint 无差异；seed 两轮逐字节 + hand-edit 负例红。
+
+### 14.4 判据对照（本机 macOS arm64；`TMPDIR=/private/tmp/ct-sh126sym2`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 1,254 文件，`differences 0`；goldens 25/25；fixpoint 两轮 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 末版 89 .c + 91 .h，两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | 本片未单跑 check-all；收尾后的整批终验见 §15.2（check-all 9、check-ast 1,828/0/6、warnings 649/0），覆盖本组 |
+| J5 p88 | `emitted_after` 110434 → 110542（① +108：27 个入口）→ 110521（② -21）；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿 |
+| J7 单元 | 27 个入口只在 `Symbols.h.ct`；无新增 import/环；`sym_layout --check` 四组绿 |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag，未手改 bootstrap |
+
+### 14.5 回滚点
+
+- adt ①：`git revert c840f509` 回 687 个直接调用点 + 删 27 入口；
+  `417bd66e`（seed）与 `5cbd343b`（p88）各自独立可退。
+- adt ②：`git revert a1899919` 回三份接收者归一；`fe252b45`、`c5c48e2b` 独立可退。
+
+## 15 B3 Symbols 收尾（trait 私有化）DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+四组窄入口全部落地后，本窗口完成收尾：`pub trait SymbolOps` →
+`trait SymbolOps`。`TypeAliasOps` 是独立的 pub 角色 trait，B3 不动。
+
+| 片 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| 收尾 | `89097b57` | `680fcfe1` | `474cf536` | `212560b2` |
+
+红证：baseline `c5c48e2b`，`python3 tools/sym_layout_check.py --check` →
+`sym_layout: FAIL: SymbolOps must be unit-internal once all four groups are
+narrowed: drop `pub` from the trait`，exit 1，`FAIL (1 finding(s))`。
+
+私有化探针（不进提交）：在 `Parser.h.ct` 临时写回 `sym->find_var("x")` 后，
+生成 C 编译期因 `struct frontend_sym_SymbolOps_vtbl` 不再导出而失败——
+跨单元方法面确实被收回，而不是仅改一遍源码拼写。
+consumer 侧没有 `use SymbolOps`（全仓只在 `Symbols.h.ct` 的 struct mixin
+`} use SymbolOps, TypeAliasOps;` 出现），因此无可删除项。
+
+p88：trait 私有化改变 vtable 发射形态，`emitted_after` 110521 → 110615
+（+94）；用户语料 1,254 文件、goldens、自举两轮与 seed 两轮不变。
+
+### 15.1 Symbols 四组总表（本批完成）
+
+| 组 | 段① | 段② | 入口 | 调用点 | 单元 |
+| --- | --- | --- | ---: | ---: | ---: |
+| `sym_type_*` | `2446869f` | `a75a8f4a` | 19 | 62 | 15 |
+| `sym_fn_*` | `1e25d7c4` | `9a7e3a60` | 11 | 200 | 21 |
+| `sym_scope_*` | `f9961a60` | `1bb6580a` | 30 | 500 | 25 |
+| `sym_adt_*` | `c840f509` | `a1899919` | 27 | 687 | 33 |
+| 收尾 | `680fcfe1` | — | — | — | — |
+
+合计 87 个方法 / 1,449 个直接调用点 / 41 个单元，与设计 §3 的盘点一致。
+`Symbols.h.ct` 4,441 → 4,798 行；`sym_layout --check` 四组绿、
+`--selftest` 20 负例红；`ENABLED` 已是全集。
+
+### 15.2 本批终验（HEAD `212560b2`，本机 macOS arm64）
+
+`check-all: OK (9 hard gates green)`；`check-ast` 1,828 passed / 0 failed /
+6 skipped；`check-warnings` 649 ok / 0 failed；goldens 25/25；
+`check-seed` 89 .c + 91 .h 两轮逐字节；`p88_metrics` 9/0
+（`emitted_after` 110615）；`limits_sync` 52/120/0；`unit-name-lint` 绿；
+`layering_check` 178/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 绿；
+security 10 PASS / 0 EXPECTED-FAIL。
+
+### 15.3 仍未做
+
+- **B4**：`Expr` 大函数（`TokenStream` + 优先级表）、`Lower` 拆 5 单元、
+  `EmitExpr` 抽 `OwnershipPlanner`，未开工（按批次顺序在 B3 之后）。
+- 本批未 push、未 tag、未改版本（仍 1.2.4）、未手改 bootstrap。

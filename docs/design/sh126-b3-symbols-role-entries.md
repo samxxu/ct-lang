@@ -97,12 +97,12 @@ ti = self->sym->find_type(core);
 if (self->sym->add_bare_type(bare, full) != 0) return -1;
 
 /* 改后 */
-ti = sym_type_find(self->sym, core);
-if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
+ti = frontend::sym::sym_type_find(self->sym, core);
+if (frontend::sym::sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 ```
 
 `ParseSupport` facade 内同形改写（`self->sym->resolve_type(name, out, cap)` →
-`sym_type_resolve(self->sym, name, out, cap)`），facade 的调用点 `self->sup->resolve_type(...)`
+`frontend::sym::sym_type_resolve(self->sym, name, out, cap)`），facade 的调用点 `self->sup->resolve_type(...)`
 不变。
 
 ## 4 落点与依赖方向
@@ -174,8 +174,12 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 - 已启用组：入口原型/定义各一处、定义只在 `Symbols.h.ct`、入口体必须
   `return self-><method>(...)`（void 为 `self-><method>(...)`）；
 - 消费者不得再写 `sym-><method>(`/`csym-><method>(`/`symbols_get()-><method>(`；facade
-  （`sup->...`）只允许 §3 列出的四个类型组方法，且 facade 体必须走入口；
-- `--selftest` 六个负例：删入口、错路由、重复入口、直接调用回插、删原型、入口复制到别的单元。
+  （`sup->...`）只允许 §3 列出的 15 个方法（四组各 4/5/3/3），且 facade 体必须走入口；
+- `fail` / `last_error` 与 `ParseSupport` / `Memory` 同名，只认符号表接收者；
+- `--selftest` 20 个负例：删入口、错路由、重复入口、直接调用回插、删原型、
+  入口复制到别的单元、各组入口缺失/直接调用回插、各段 S10 helper 缺失/内联、
+  trait 私有化后仍 re-export；
+- 全集启用后额外要求 `SymbolOps` 不带 `pub`（单元内 trait）。
 
 未启用组只打印 pending，不判红；四组全部落地后把 `ENABLED` 改为全集，并把
 `pub trait SymbolOps` 降为单元内 trait、删除消费者的 `use SymbolOps`（B3 的收尾片）。
@@ -194,9 +198,9 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 | --- | --- | --- | --- |
 | `sym_type_*` | **完成** `2446869f` | **完成** `a75a8f4a` | 红 `4ac64495` / `4ec89122`；seed `ed25baca` / `232583cc`；p88 `5b41ef47` / `7c3c0e43` |
 | `sym_fn_*` | **完成** `1e25d7c4` | **完成** `9a7e3a60` | 红 `58763200` / `7d3b8f45`；seed/p88 两段合并：`e5aa6bb6` / `6d9f14a4` |
-| `sym_scope_*` | 未开工 | 未开工 | 30 方法 / 500 调用点 / 25 单元 |
-| `sym_adt_*` | 未开工 | 未开工 | 27 方法 / 687 调用点 / 33 单元 |
-| 收尾（trait 私有化） | 未开工 | — | 四组全部落地后再做 |
+| `sym_scope_*` | **完成** `f9961a60` | **完成** `1bb6580a` | 红 `5e9efc86` / `68ae9d2a`；seed `75a4c9dc` / `c4d99f42`；p88 `40d6be02` / `9343f2cb` |
+| `sym_adt_*` | **完成** `c840f509` | **完成** `a1899919` | 红 `d30cb4b5` / `47a57e79`；seed `417bd66e` / `fe252b45`；p88 `5cbd343b` / `c5c48e2b` |
+| 收尾（trait 私有化） | **完成** `680fcfe1` | — | 红 `89097b57`；seed `474cf536`；p88 `212560b2` |
 
 类型组终验（HEAD `7c3c0e43`，本机 macOS arm64，`TMPDIR=/tmp/ct-sh126sym`）：
 `check-all: OK (9 hard gates green)`；`check-ast` 1,828 passed / 0 failed / 6 skipped；
@@ -209,3 +213,10 @@ if (sym_type_add_bare(self->sym, bare, full) != 0) return -1;
 `check-warnings` 649 ok；seed 89 .c + 91 .h；`p88_metrics` 9/0
 （emitted_after 110314）；`sym_layout --check` type+fn 两组绿、`--selftest`
 11 负例红；`Symbols.h.ct` 4,441 行。seed/p88 两段合并，口径见 issue §12。
+
+scope / adt / 收尾（HEAD `212560b2`）终验：`check-all: OK (9 hard gates green)`；
+`check-ast` 1,828 passed / 0 failed / 6 skipped；`check-warnings` 649 ok / 0 failed；
+goldens 25/25；seed 89 .c + 91 .h 两轮逐字节；`p88_metrics` 9/0
+（emitted_after 110615）；`sym_layout --check` 四组绿、`--selftest` 20 负例红；
+`layering_check` 178/178；`limits_sync` 52/120/0；`Symbols.h.ct` 4,798 行。
+四组共 87 方法 / 1,449 调用点 / 41 单元全部收窄，详见 issue §13–§15。
