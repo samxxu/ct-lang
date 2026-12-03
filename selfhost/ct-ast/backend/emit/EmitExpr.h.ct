@@ -1184,7 +1184,7 @@ impl EmitExpr for Emitter {
             int tag = self->arena->nodes[it].aux;
             int a = self->arena->nodes[it].a;
             if (tag == 0) {
-                fprintf(self->out, "ct_str_append_lit(&%s, ", tname);
+                fprintf(self->out, "ct_str_append(&%s, ", tname);
                 if (self->emit_expr(a) != 0) return -1;
                 fputs(", ", self->out);
                 if (self->emit_expr(self->arena->nodes[it].b) != 0) return -1;
@@ -1385,9 +1385,9 @@ pub int em_expr_adtctor(struct Emitter *self, int n, int nk)
                      && (sb_is_place(self, a2)
                          || self->arena->nodes[a2].kind == N_RAW);
             fprintf(self->out, ".%s = (", adts2[adi2].variants[v2].fields[f2].name);
-            if (retain) fprintf(self->out, "%s_retain(&(", ct_export_name(pfx));
+            if (retain) fprintf(self->out, "%s_retain(&", ct_export_name(pfx));
             if (self->emit_expr(a2) != 0) return -1;
-            if (retain) fputs("))", self->out);
+            if (retain) fputs(")", self->out);
             fputs(")", self->out);
             a2 = self->arena->nodes[a2].next;
         }
@@ -4600,7 +4600,7 @@ pub int em_node_sassert(struct Emitter *self, int n, int ind, int nk)
        user's message is kept as a comment so the source still says why. */
     k = sassert_n++;
     self->emit_indent(ind);
-    fprintf(self->out, "typedef char _ct_sassert%d[(", k);
+    fprintf(self->out, "typedef char _ct_sassert%d[\n    (", k);
     if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
     fputs(") ? 1 : -1] __attribute__((unused));", self->out);
     if (self->arena->nodes[n].text[0])

@@ -673,7 +673,7 @@ static int lw_tables_have_long_text(struct LowerSession *w, struct ct_tmark *mar
 
 
 /* An ADT constructor's raw text hands an owning payload from a bare place
-   (`(m)`), which the emitter wraps in `<T>_retain(&(m))`; a fresh call or
+   (`(m)`), which the emitter wraps in `<T>_retain(&m))`; a fresh call or
    literal moves instead. */
 
 
@@ -2334,10 +2334,10 @@ static int lw_pw_decl(struct LowerSession *w, struct ct_lstmt *s, int ind, int i
             fprintf(g_lir_out, " = %s", pre);
         } else {
             if (s->retain_rhs)
-                fprintf(g_lir_out, "ct_%s_retain(&(",
+                fprintf(g_lir_out, "ct_%s_retain(&",
                         s->retain_pfx ? s->retain_pfx : "String");
             if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
-            if (s->retain_rhs) fputs("))", g_lir_out);
+            if (s->retain_rhs) fputs(")", g_lir_out);
         }
     }
     if (!inline_form) fputs(";\n", g_lir_out);
@@ -2420,10 +2420,10 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                 if (lw_pw_expr(w, s->expr, PW_EXPR) != 0) return -1;
                 fputs(lw_assign_op(s->aux), g_lir_out);
                 if (s->retain_rhs)
-                    fprintf(g_lir_out, "ct_%s_retain(&(",
+                    fprintf(g_lir_out, "ct_%s_retain(&",
                             s->retain_pfx ? s->retain_pfx : "String");
                 if (lw_pw_expr(w, s->rhs, PW_EXPR) != 0) return -1;
-                if (s->retain_rhs) fputs("))", g_lir_out);
+                if (s->retain_rhs) fputs(")", g_lir_out);
                 fputs("; ", g_lir_out);
                 if (s->sold_temp > 0)
                     fprintf(g_lir_out, "ct_%s_release(&%s); ",
@@ -2581,7 +2581,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
                     s->spelling ? s->spelling : "int",
                     s->name ? s->name : "");
             if (s->aux >= 1)
-                fprintf(g_lir_out, "ct_%s_retain(&(",
+                fprintf(g_lir_out, "ct_%s_retain(&",
                         s->fname && s->fname[0] ? s->fname
                             : (s->aux == 2 ? "U16String" : "String"));
             if (path[0] == '?') {
@@ -2591,7 +2591,7 @@ static int lw_pw_stmt(struct LowerSession *w, int sid, int ind)
             } else {
                 fprintf(g_lir_out, "%s%s", m, path);
             }
-            if (s->aux >= 1) fputs("))", g_lir_out);
+            if (s->aux >= 1) fputs(")", g_lir_out);
             fputs(";\n", g_lir_out);
             return 0;
         }

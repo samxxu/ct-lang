@@ -671,7 +671,6 @@ static inline int ct_str_append(void *dst, const char *p, int n)
     return 0;
 }
 
-#define ct_str_append_lit(dst, s, n) ct_str_append(dst, s, n)
 
 static inline int ct_str_append_int(void *dst, long v)
 {

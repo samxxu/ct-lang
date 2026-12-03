@@ -315,14 +315,14 @@ pub int sb_rewrite_init(struct Emitter *self, const char *t, int len, int si)
                 et = tool::sh::ct_scratch_fmt("%.*s", e0 - fs, t + fs);
             }
             if (sb_text_place_p(et))
-                fprintf(self->out, "%s_retain(&(", ct_export_name(sb_prefix(kind)));
+                fprintf(self->out, "%s_retain(&", ct_export_name(sb_prefix(kind)));
             else
                 kind = 0;
         } else {
             kind = 0;
         }
         emit_raw_c_text(self, t + fs, e0 - fs);
-        if (kind) fputs("))", self->out);
+        if (kind) fputs(")", self->out);
     }
     /* SH-132 CQ-10: no trailing space here. The caller appends the vptr items
        (`", "`) or the closing `}`; a space left by the item loop printed

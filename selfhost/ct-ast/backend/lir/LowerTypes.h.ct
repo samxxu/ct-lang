@@ -230,7 +230,7 @@ pub int lw_vptr_items(struct LowerSession *w, const char *tag, const char *prefi
             snprintf(lead, sizeof(lead), ".%s", prefix);
             n = snprintf(buf + u, (size_t)(cap - u),
                          "%s%s__%s_vptr = &ct_%s_%s_vtable",
-                         u > 0 ? ", " : "", lead, low, tag, d->uses[i]);
+                         u > 0 ? ",\n        " : "", lead, low, tag, d->uses[i]);
         }
         if (n < 0 || u + n >= cap) return -1;
         u += n;
@@ -931,11 +931,10 @@ pub const char *lw_rewrite_struct_init(struct LowerSession *w, const char *type,
         } else if (retmode[i] && kind) {
             size_t pl = strlen(lw_own_prefix(w, s->fields[fi].type, kind)) + 10;
             if (used + pl + (size_t)(e0 - fs) + 3 >= cap) { free(buf); return 0; }
-            used += (size_t)snprintf(buf + used, cap - used, "ct_%s_retain(&(",
+            used += (size_t)snprintf(buf + used, cap - used, "ct_%s_retain(&",
                                      lw_own_prefix(w, s->fields[fi].type, kind));
             memcpy(buf + used, t + fs, (size_t)(e0 - fs));
             used += (size_t)(e0 - fs);
-            buf[used++] = ')';
             buf[used++] = ')';
         } else {
             if (used + (size_t)(e0 - fs) >= cap) { free(buf); return 0; }

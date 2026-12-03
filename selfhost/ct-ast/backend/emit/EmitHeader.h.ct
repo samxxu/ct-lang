@@ -234,12 +234,12 @@ impl EmitHeader for Emitter {
         (void)self;
 
         n = strlen(base);
-        buf = tool::sh::ct_scratch_alloc((int)n + 6);
-        m = 0;
-        if (n > 0 && base[0] >= '0' && base[0] <= '9') {
-            buf[m] = '_';
-            m++;
-        }
+        buf = tool::sh::ct_scratch_alloc((int)n + 9);
+        /* SH-132 P3: every generated header guard carries the CT_ prefix. */
+        buf[0] = 'C';
+        buf[1] = 'T';
+        buf[2] = '_';
+        m = 3;
         for (i = 0; i < n; i++) {
             char c = base[i];
             if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');

@@ -1535,20 +1535,20 @@ pub int emit_adt_layout_body(struct Emitter *self, int adi, int n,
     {
         static int sassert_n = 0;
         fprintf(self->out,
-                "typedef char _ct_sassert%d[(offsetof(struct %s, tag) == 0) ? 1 : -1] __attribute__((unused));"
+                "typedef char _ct_sassert%d[\n    (offsetof(struct %s, tag) == 0) ? 1 : -1] __attribute__((unused));"
                 " /* %s: the tag must come first */\n",
                 sassert_n++, tag, tag);
         if (has_payload) {
             fprintf(self->out,
-                    "typedef char _ct_sassert%d[(offsetof(struct %s, u) >= sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[\n    (offsetof(struct %s, u) >= sizeof(int)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the payload union must follow the tag */\n",
                     sassert_n++, tag, tag);
             fprintf(self->out,
-                    "typedef char _ct_sassert%d[(offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[\n    (offsetof(struct %s, u) >= offsetof(struct %s, tag) + sizeof(int)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the tag must end before the payload union */\n",
                     sassert_n++, tag, tag, tag);
             fprintf(self->out,
-                    "typedef char _ct_sassert%d[(sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"
+                    "typedef char _ct_sassert%d[\n    (sizeof(struct %s) >= offsetof(struct %s, u) + sizeof(((struct %s *)0)->u)) ? 1 : -1] __attribute__((unused));"
                     " /* %s: the payload must fit */\n",
                     sassert_n++, tag, tag, tag, tag);
         }

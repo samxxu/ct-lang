@@ -135,7 +135,7 @@ impl InitOps for Init {
                 low[i] = c;
             }
             low[i] = 0;
-            if (u > 0) fputs(", ", f);
+            if (u > 0) fputs(",\n        ", f);
             fprintf(f, "%s.__%s_vptr = &ct_%s_%s_vtable", prefix, low, base,
                     frontend::sym::sym_adt_struct_at(self->sym, si)->use[u]);
         }
