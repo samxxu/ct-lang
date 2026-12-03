@@ -992,3 +992,119 @@ security 10 PASS / 0 EXPECTED-FAIL。
 - **B4**：`Expr` 大函数（`TokenStream` + 优先级表）、`Lower` 拆 5 单元、
   `EmitExpr` 抽 `OwnershipPlanner`，未开工（按批次顺序在 B3 之后）。
 - 本批未 push、未 tag、未改版本（仍 1.2.4）、未手改 bootstrap。
+
+## 16 B4 Expr parse_primary DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `0f8e7125`；`CTC_VERSION` 仍 1.2.4；worktree `issue/sh126b4`。本窗口完成
+B4 的**第一片**：`Expr::parse_primary` 按 primary 形态拆分，两段齐全
+（①搬移 J1、②S10 诊断范式），每段先红后绿、独立 seed/p88。
+**`Module::build_main`、`Lower` 拆 5 单元、`EmitExpr` 抽 `OwnershipPlanner`
+未开工**，按「不半搬」停在完整可编译片。全部提交在本 worktree，未 push、
+未 tag、未手改 bootstrap。
+
+### 16.1 提交链（自下而上）
+
+| 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- |
+| ① parse_primary 搬移 | `b0204820` | `f1bae503` | `56363cf9` | `50b0ad96` |
+| ② S10 `ct_internf` | `b2a3a962` | `e9f84cc8` | `3fb3a50f` | `9fd01e00` |
+
+两段的红提交都在实现前首跑：①改 `tools/fn_size.py`（把 `parse_primary`
+纳入受控大函数、新增 `pp_*` helper 上限与四态 selftest）；②新增
+`tools/b4_layout_check.py` 并挂进 `check-ast` 的 SH-126 段（primary 形状 +
+S10 固定缓冲判据，四态 selftest）。红提交本身不含源码改动。
+
+### 16.2 红证（T-7 格式，均为实现前首跑）
+
+| 段 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| ① | `0f8e7125` | `python3 tools/fn_size.py --check` | 1 | `fn_size: FAIL: parse_primary in frontend/parse/Expr.h.ct is 1530 lines (cap 150), at line 3397` |
+| ② | `50b0ad96` | `python3 tools/b4_layout_check.py --check` | 1 | `S10: pp_ident still builds a diagnostic through `snprintf`; use `ct_internf``；`pp_call` / `pp_name_value` 同形；另有 3 条 `still declares a fixed diagnostic buffer`（共 6 findings） |
+
+①的 `--selftest` 新增 151 红 / 149 绿 / 401 `pp_*` 红 / 399 `pp_*` 绿；
+②的 `--selftest` 四态：干净拆分绿、回插 `snprintf` 红、删 helper 红、
+复制 helper 红。红证按 T-7 待 VERIFY/REV 签字，本节不自签。
+
+### 16.3 拆分与 S10
+
+**段①（搬移）。** `parse_primary` 1530 行 → 31 行分派；15 个文件级
+`pp_*`（与 SH-127 的 `pf_*` 同形，static 不进生成头、不占 trait 方法面）：
+
+| 形态 | helper | 行数 |
+| --- | --- | ---: |
+| `_Generic` 透传 | `pp_generic` | 54 |
+| 数字/字符串字面量 | `pp_number` / `pp_string` | 39 / 27 |
+| `offsetof` / `va_arg` / `$` | `pp_offsetof` / `pp_va_arg` / `pp_dollar` | 62 / 17 / 22 |
+| identifier 分派 | `pp_ident` | 89 |
+| 实例化/结构体静态调用 | `pp_tmpl_static` / `pp_struct_static` | 88 / 173 |
+| `Qual::` 路径 | `pp_qual` | 286 |
+| 调用臂 / 原子内建 | `pp_call` / `pp_atomic` | 255 / 162 |
+| 变量/宏/裸函数名 | `pp_name_value` | 228 |
+| 括号 / `into` 接收者 | `pp_paren` / `pp_into_self` | 28 / 11 |
+
+各函数体是原 `if`/`else` 块的逐字搬移（只去一层缩进），分派顺序、节点构造
+顺序、诊断文本与位置不变。唯一的控制流改写：`pp_qual` 在 `qf == 1`
+（限定调用）时把 `qc` 交回调用者并返回 `-2`，以保持原「`Qual::fn(` 落进
+同一调用臂」的路径；`pp_ident` 收到 `-2` 后按 `(__)`/变量名二选一继续。
+`Expr.h.ct` 6,996 → 7,075 行。
+
+**段②（S10）。** primary helper 内 6 处固定缓冲诊断改成
+`runtime::text::ct_internf` 直出：
+`pp_ident` 的类型参数取值、`pp_call` 的泛型调用/绑定位置错误、
+`pp_name_value` 的 ambiguous 变量 / 泛型模板先用 / 泛型函数缺类型实参。
+诊断文本、行/列、退出码不变；长名字不再被 `MAX_TEXT` 缓冲截断。
+
+**保留 C 形态并写理由**：
+
+- `pp_atomic` 的 `static const char *at_ints[]` 与三个 `strcmp` 名字选择
+  保留：Ct `match` 的模式是 ADT 变体/常量，不吃字符串字面量；`at_ints`
+  是类型判定查询表，不是同主语分派链。
+- `_Generic` 的逐 token 拷入 arena 串池保留：它是字节级透传（连整数
+  字形都按值重写），不是“拼名”；换 `String` 会改变池的分配顺序。
+- `pp_name_value` 的 SH-114 内联源扫描保留：纯词法扫描（注释/字符串跳过、
+  模板参数回看），没有并行数组或资源所有权；`v1-PH-0` 的 512 函数预算
+  注释仍标在代码里。
+- `pp_ident` 的 `<` / `::` / `(` 三态控制流保留：取决于 `parse_qual_path`
+  的返回形态，不是同一主语的 `if/else if` 链。
+- `errdefer` / `?` 不适用：primary 失败契约是返回 `-1` + `sup->fail`，
+  不持有需要回滚的外部资源；`?` 只用于 Intern 的分配路径。
+
+### 16.4 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b4`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 两段各 **1,254** 文件（`test/cases + test/ast + examples + lib`），基线 vs 本片逐文件比退出码 / stderr / `--emit-c` 生成 C：`compared 1254 differences 0` |
+| J1 goldens | `CT_C_BOUNDARY=allow check-goldens-ast` → 25/25 |
+| 自举 | 本片编译器发射自身，两轮 `diff -r -x .ctcache` 无差异 |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 120 mirrors / 0 drift |
+| J3 seed | 每段 `gen-seed.sh`；末版 **89 .c + 91 .h**，`check-seed` 两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` **1,829 passed / 0 failed / 6 skipped**；`check-warnings` **649 ok / 0 failed**；L0 4/0；pkg 165/0；semantics 24/0 |
+| J5 p88 | `emitted_after` 110615 → 110711（① +96）→ 110699（② −12），每段同批回填；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 178/178；`check-docs` OK（4,770 links / 2,359 fragments / 0 dead anchor）；`g0`/`g1`/`g6`/`g8` 绿；security 10 PASS / 0 EXPECTED-FAIL |
+| J7 棘轮 | `fn_size --check`：`parse_primary 31/150`、16 个 `pp_*` ≤400（含既有 `pp_is`）；`b4_layout_check --check` 绿 + 四态 selftest |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 16.5 |
+| S10 | 6 处 `snprintf` → `ct_internf`；保留形态理由见 16.3 |
+
+### 16.5 回滚点（每段独立可退）
+
+- 段①：`git revert f1bae503` 回 1530 行单函数（`b0204820` 的工具改动可独立
+  回退）；`56363cf9`（seed）与 `50b0ad96`（p88）各自独立。
+- 段②：`git revert e9f84cc8` 回固定缓冲诊断（`b2a3a962` 的工具/挂点可独立
+  回退）；`3fb3a50f`（seed）与 `9fd01e00`（p88）各自独立。
+- 两段的 seed 提交只动 `bootstrap/`，p88 提交只动
+  `docs/history/p88_metrics.md`，互不依赖。
+
+### 16.6 B4 仍未做（下一窗口的完整片）
+
+- **`Module::build_main`**：1,191 行，仍只报告（`fn_size` 的 review target）。
+  拆法需先把 `inputs`/`cmd`/`dirty`/`corder`/选项字段收成一个 run 上下文，
+  再按「选项解析 / 内置层装载 / 单元装载 / cache 排序 / 发射 / 链接」分片；
+  每一步的 `return 0|1` 契约要单独对拍。
+- **`Lower` 拆 5 单元**：按 D0 §1 先做并行数组 → `Vec<HoistSlot/OwnLocal/
+  ClosureBinding>`、`g_lower` → 显式 `LowerSession`，再抽 `CleanupPlanner`
+  与 Expr/Stmt/Types 单元；D0 的原型已给出容量内决策序列对拍。
+- **`EmitExpr` 抽 `OwnershipPlanner`**：`g_sb` 现在被 `Emitter` / `EmitShell` /
+  `EmitDecl` 跨单元直接读写（`EmitHeader.h.ct` 已注明纯搬移需要
+  `LModule` 化），不是单文件内的状态对象化，需先给 shell/decl 一个窄入口。
+- 本窗口未做 `TokenStream` + 优先级表（B4 卡片原估的 `Expr` 形态）；本轮按
+  「按职责拆大函数」优先落地 `parse_primary`，优先级表的表驱动改写仍待评估。
