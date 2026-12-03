@@ -1309,6 +1309,10 @@ B4 的两片 Lower 与 EmitExpr 的第一步，每片先红后绿、独立 seed/
 `test/ast/sh126_lower_caps.sh`、`tools/b4_layout_check.py` 与 `check-ast.sh`
 挂点，不含源码。
 
+> **O1/O4 修正（见 §20.3 / §20.5）**：本表的红/绿 SHA 与红证 `baseline:`
+> 来自 `issue/sh126b4c` 旧链，不是当前链 `HEAD` 的祖先；当前链等价对见
+> §20.3 对照表。本节及旧工具消息的 `--selftest` 计数见 §20.5。
+
 ### 18.2 红证（T-7 格式，均为实现前首跑）
 
 | 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
@@ -1483,6 +1487,9 @@ method/recv 键、局部行、字段重赋值行、block 标记）。它此前�
 | 收尾 | 门禁/探针适配 | `95421ac9`（b4/fn_size selftest） | — | — | — |
 | 收尾 | lang38 发射点路径 | — | `0aecc16d` | — | — |
 
+> **O1 修正（见 §20.3）**：本表的红/绿 SHA 与红证 `baseline:` 来自
+> `issue/sh126b4d` 旧链；当前链等价对见 §20.3 对照表。
+
 ### 19.2 红证（T-7 格式，均为实现前首跑）
 
 | 片 | baseline | 命令 | 退出码 | 原始输出（节选） |
@@ -1500,7 +1507,11 @@ method/recv 键、局部行、字段重赋值行、block 标记）。它此前�
 
 `--selftest` 末版：**5 行 + 4 会话 + 5 单元 + 4 seam + 4 own + 3 planner
 S10 + 5 Lower S10** 负例全红，干净副本绿（`lower_layout_check: selftest
-OK`）。`b4_layout_check --selftest`（narrow-entry 4 负例改新形状）、
+OK`）。
+
+> **O4 修正（见 §20.5）**：上述计数与工具实际分组不一致；实际为
+> 7 个干净副本 + 32 个负例（5 row + 4 session + 4 unit + 3 own +
+> 4 own S10 + 3 seam + 9 lower S10），工具消息已按实际计数更新。`b4_layout_check --selftest`（narrow-entry 4 负例改新形状）、
 `fn_size --selftest`、`limits_sync`、`unit_layout_check --selftest`、
 `layering_check --selftest` 均绿。红证按 T-7 待 VERIFY/REV 签字，本节不自签。
 
@@ -1574,6 +1585,11 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 | J4 硬门 | `check-all` 见 §19.5；`check-ast` 含新增 lower/own 棘轮 |
 | J5 p88 | 每片 `emitted_after` 同批回填：114625 → 114960 → 115177 → 115528 → 115572 → 115981 → 116085 → 116484 → 116482 → 116840 → 116830 → 116820；`p88_metrics` 9/0；切片仍 76；`Emitter.h.ct` 1610 → 1611（新增 planner import 行） |
 | J6 其他 | `unit-name-lint` 绿；`layering_check` 178 → **175**（删死 import）；`fn_size` 绿（`lw_one_stmt` 67/500）；`b4_layout_check` 绿 + selftest；`sym_layout_check` 绿；`check-docs` 见 §19.5；`g0`/`g1`/`g6`/`g8` 见 §19.5 |
+
+> **O2 修正（见 §20.4）**：“178 → 175”只写终态。§19 窗口内
+> `backend->frontend` 实际走过 **180 → 182 → 183 → 187**，39 个提交超过
+> 178 预算，`c1caace6` 删死 import 后才回到 175；终态通过，但“每片全绿”
+> 不成立。
 | J7 单元 | 每个新单元一个命名 main type（`lower_layout_check` 钉住）；import 单向无环；`MAX_METHODS` 不顶格（trait 未变） |
 | J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 §19.6 |
 | S10 | 五片见 §19.3；每片的 `--selftest` 负例覆盖“回插旧形态” |
@@ -1638,3 +1654,152 @@ EmitExpr / EmitShell / EmitDecl / Emitter -> OwnershipPlanner
 - **`Lower` 的剩余 S10**：`lw_expr_body` / `lw_one_stmt` 的 `switch` 分派
   未改 `match`（需为 TIR/LIR kind 建枚举，避免第二套镜像漂移）。
 - **`Expr` 的 `TokenStream` + 优先级表**、`Module`/`Symbols` 收尾不变。
+
+> §20 已闭合本节的四项欠账：`own_decide` 单一枚举入口（RETURN 处置）、
+> `StrRetain` 行数组 → `Vec<行记录>`、`lw_expr_body`/`lw_one_stmt` 的
+> `switch` → `match`、S11 `tools/dogfood_metrics.py` 基线；剩余 DECL /
+> ASSIGN / JUMP 上下文的 `own_decide` 见 §20.8。
+
+## 20 B4 REV O3 + S10 收尾 DEV 处置（2026-12-03，v1.2.5；状态仍 open，待 REV）
+
+基线 `92e1ccb8`（REV 报告 HEAD）；worktree `issue/sh126b4e`；`CTC_VERSION` 仍
+1.2.4。本窗口闭合 REV O3 与 §19.7 的 S10 欠账，并建立 S11 棘轮；同一窗口内
+修正 O1/O2/O4 的记录口径（§20.3–§20.5）。全部提交在本 worktree，未 push、
+未 tag、未改 ABI/命名/诊断、未手改 bootstrap。
+
+### 20.1 提交链（自下而上，共 20 个提交：11 代码/工具 + 9 seed/p88/基线）
+
+| 片 | 段 | 红（test） | 绿（impl） | seed（J3） | p88（J5） |
+| --- | --- | --- | --- | --- | --- |
+| Lower | ① kind 视图（TStmtKind/TExprKind） | `dd634f02` | `a59a1983` | `b5cbe7d6` | `6182a21d` |
+| Lower | ② `lw_one_stmt`/`lw_expr_body` switch→match | `8e1df423` | `4c233a51` | `c4c532b3` | `d5880315` |
+| S11 | 棘轮工具 | `8f094874` | `7ca5e1fe` | — | — |
+| O3 | ① `EmitExpr` 的 `g_sb` 走窄入口 | `b9c6f864` | `89f4441d` | `d70917c5` | `f6fa26f6` |
+| O3 | ② 有状态对象 + Vec 行记录 + `own_decide` | `ddf30eb9` | `6fd1976d` | `16b0acab` | `7afa116b` |
+| S11 | 基线随 O3 回填 | — | `9696cd59` | — | — |
+
+O3 段①的红提交只改 `tools/b4_layout_check.py`；段②的红提交改
+`tools/b4_layout_check.py` 与 `tools/lower_layout_check.py`。两段红提交都不含
+源码。
+
+### 20.2 红证（T-7 格式，均为实现前首跑；baseline 为当前链祖先）
+
+| 片/段 | baseline | 命令 | 退出码 | 原始输出（节选） |
+| --- | --- | --- | ---: | --- |
+| Lower ① | `92e1ccb8` | `python3 tools/lower_kind_check.py --check` | 1 | `FAIL: kind: TStmtKind must be declared in TModuleTypes.h.ct`；`FAIL: kind: TExprKind must be declared ...`（2 findings） |
+| Lower ② | `a59a1983` | 同上 | 1 | `FAIL: lw_one_stmt must match 'match ((TStmtKind){ .tag = s->kind })'`；`still dispatches through a switch`；`still carries case labels`；`lw_expr_body` 同形（6 findings） |
+| S11 | `8f094874` | `python3 tools/dogfood_metrics.py --check` | 1 | `dogfood_metrics: FAIL (tools/dogfood_baseline.json is missing; run --write-baseline)` |
+| O3 ① | `92e1ccb8`（红提交 `b9c6f864`） | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: EmitExpr still names g_sb; ...` + 17 条 `sb_* must have exactly one file-scope definition ... found 0`（18 findings） |
+| O3 ② | `f6fa26f6`（红提交 `ddf30eb9`） | `python3 tools/lower_layout_check.py --check` | 1 | `FAIL: own: StrRetain ... must live in the planner unit`；`StrRetain is ... private`；`g_sb must be gone`；`own_decide must be the single decision entry`；15 × `fixed row array ... is back`；`OwnDecision`/`Vec<row>` 缺失（29 findings） |
+| O3 ② | 同上 | `python3 tools/b4_layout_check.py --check` | 1 | `FAIL: emit: struct StrRetain must be the planner's private state`；`OwnershipPlanner must hold ... void *rows`；15 × `fixed StrRetain row ...`；`EmitExpr must consume own_decide`（42 findings） |
+
+`--selftest` 在绿提交后实跑：`lower_kind_check` 8 负例红；`dogfood_metrics`
+4 负例红 + 2 改进绿；`lower_layout_check` 32 负例红（5 row + 4 session +
+4 unit + 3 own + 4 own S10 + 3 seam + 9 lower S10）；`b4_layout_check`
+12 个 emit 负例 + 原 17 个 primary/module 负例全红。
+
+### 20.3 O1 修正：§18/§19 的 SHA 是旧链
+
+REV §5.2 成立。§18/§19 的表与红提交正文的 `baseline:` 来自
+`issue/sh126b4c` / `issue/sh126b4d` 旧链；9/10 个 §19 红提交正文的 baseline
+不是当前链 `HEAD`（`f22e888d`）的祖先，§18 表 7 个 SHA 同理。当前链的等价
+提交由 `git patch-id --stable` 逐对验证相同：
+
+| 旧链（§18/§19 记录） | 当前链（`f22e888d` 祖先） |
+| --- | --- |
+| `b5aa6aab` / `38958d9a`（Lower 行表） | `82bdb713` / `a73de068` |
+| `6ffb963f` / `33b5e295`（LowerSession） | `066ab325` / `62eb3031` |
+| `1fb819dc` / `801aecdf`（EmitExpr 窄入口） | `1fbe64c8` / `1968d87b` |
+| `f62f1dde`（closure 镜像修正） | `2c8440f5` |
+| `259c943e` / `039bedaa`（LowerTypes ①） | `9b0d95ad` / `bd09df3d` |
+| `8ff1bbe5` / `54fbc7a6`（LowerTypes ②） | `c697f51b` / `ab592f60` |
+| `b1f0dcee` / `ac6fa811`（Cleanup ①） | `444d8c06` / `0fc3900c` |
+| `ed6aafb1` / `7dbafb42`（Cleanup ②） | `95ca5aed` / `86ca9aad` |
+| `1a8b78cb` / `fdc4b8a3`（LowerExpr ①） | `43e388a4` / `ec22f883` |
+| `a82a4f39` / `e6e2b96d`（LowerExpr ②） | `fb1dcac8` / `4d0d22e2` |
+| `3c4f2074` / `2a0d30bf`（LowerStmt ①） | `fd08b115` / `4a5eb8ba` |
+| `5e18208b` / `5ea06729`（LowerStmt ②） | `c7487eb2` / `c1f6392d` |
+| `60fe3cce` / `67139796`（Ownership ①） | `14120cde` / `00f03e32` |
+| `4495d4f2` / `354d6b87`（Ownership ②） | `efd256d7` / `69b41a16` |
+| `94dbd3f5` / `95421ac9` / `0aecc16d`（收尾） | `c1caace6` / `609a466a` / `a6e6bb67` |
+| `1f9762f6`（§19.5 终验 HEAD） | 无当前链等价代码提交（文档等价 `3dcc0fad`） |
+
+**处置**：本表即 §18/§19 的当前链对照；两份旧表保留为历史记录。本窗口新增
+的红证一律以当前链提交为 baseline（§20.2）。
+
+### 20.4 O2 修正：layering 的红段
+
+REV §7 O2 成立。Lower 五片把 `backend->frontend` 从 178 推到
+**180 → 182 → 183 → 187**，连续 39 个提交超过 178 预算，收尾 `c1caace6`
+删 12 行死 import 后才回到 175。§19.4 写“178 → 175”、§19.5 写“片前 178”
+都省略了中间红段，**“每片全绿/独立验收”的叙述不成立**；终态 175/178 通过。
+
+**处置**：本条只记账，不回改历史；本窗口每个绿提交后都复跑
+`layering_check`（终态 `backend->frontend 175 / 178`）。后续批次把 import
+清理并入“新增 import 的搬移提交”，避免再次出现跨提交红段。
+
+### 20.5 O4 修正：selftest 计数与 §16 baseline 父提交
+
+- `lower_layout_check --selftest` 实际是 **39 例**：7 个干净副本 + **32**
+  个负例（5 row + 4 session + 4 unit + 3 own + 4 own S10 + 3 seam +
+  9 lower S10）。§19.2 的 “5+4+5+4+4+3+5” 与旧工具消息
+  “5+4+5+4+5” 都不准确；工具消息已改为实际计数。
+- §16 的红 `baseline: 0f8e7125` 是红提交 `8785e1f8` 的**祖父**（中间隔着
+  `1da2c580` 文档提交），严格“父提交”不成立；内容与红证不变，仅记录口径。
+
+### 20.6 判据对照（本机 macOS arm64；`TMPDIR=/tmp/ct-sh126b4e`）
+
+| 判据 | 结果 |
+| --- | --- |
+| J1 用户语料逐字节 | 四个绿段各 **1,254** 文件（`test/cases + test/ast + examples + lib`），前后编译器逐文件比退出码 / stderr / `build --emit-c` 生成 C：每段 `differences 0` |
+| J1 goldens | `CT_C_BOUNDARY=allow check-goldens-ast` → **25/25**（O3 段②后实跑） |
+| J2 上限镜像 | `limits_sync.py --check` → 52 caps / 121 mirrors / 0 drift |
+| J3 seed | 每段 `gen-seed.sh`；末版 **95 .c + 97 .h**，`check-seed` 两轮逐字节 + hand-edit 负例红 |
+| J4 硬门 | `check-all: OK (9 hard gates green)`；`check-ast` **1,832 passed / 0 failed / 6 skipped**；`check-warnings` **655 ok / 0 failed** |
+| J5 p88 | `emitted_after` 116820 → 116821（kind 视图）→ 116865（match）→ 116925（O3 窄入口）→ **118778**（O3 S10）；`p88_metrics` 9/0；切片仍 76 |
+| J6 其他 | `unit-name-lint` 绿；`layering_check` 175/178；`check-docs` OK；`g0`/`g1`/`g6`/`g8` 全部 exit 0；security 10 PASS / 0 EXPECTED-FAIL |
+| J7 单元 | `TModuleTypes` 仍 1 个命名 main type + 2 个 `pub enum`；`OwnershipPlanner` 1 个 main type + 4 个私有行记录；import 无新增环；`MAX_METHODS` 未顶格 |
+| J8 记录 | 本节；版本仍 1.2.4，未 push/tag；回滚点见 20.7 |
+| S10 | Lower 两判别器改穷尽 `match`；OwnershipPlanner 有状态对象 + `Vec<行记录>` + `own_decide`；保留形态与理由见 20.6 |
+| S11 | `tools/dogfood_metrics.py` 18 个域基线；C 风格只降、L2 只升；O3 后 `backend/emit` 的 `array_field` 23 → 13、导出的 `global_state` 3 → 0、`vec` 14 → 18、`match` 8 → 9 |
+
+**行数**（`wc -l`）：`OwnershipPlanner.h.ct` 1,573 → 1,899（+326：窄入口
+17 个 + `OwnDecision`/`own_decide` + 行记录/辅助；定长数组删除）；
+`EmitExpr.h.ct` 5,554 → 5,494（-60：89 处 `g_sb` 直接读写改为入口调用、
+return 决策移出）；`LowerExpr.h.ct` 1,273 → 1,304；`LowerStmt.h.ct`
+1,613 → 1,638。`g_sb` 在 `backend/emit/**` 的引用数为 **0**。
+
+**保留 C 形态并写理由**：
+
+- `TStmtKind`/`TExprKind` 是 `NodeKind` 同形的“tag 视图”，不是第二套语义：
+  变体表由 `tools/lower_kind_check.py` 从 `TS_*`/`TK_*` 编号逐值反推
+  （缺口用 `UNUSED<n>`），漂移即红。`#define` 仍用于数值比较，因为
+  Ct ADT 变体不能当整数常量引用；两套表示由同一棘轮绑定。
+- `own_decide` 覆盖 **RETURN 处置**（原 `em_node_ret` 内联的
+  `srk/smove/sretain` 分类与容器视图抑制）。`sb_decl` / `sb_assign` /
+  `sb_jump_release` 等仍是“发射即决策”的入口，它们直接决定 C 语句序，
+  强拆成枚举会改变发射顺序；本片不做半搬。
+- 行表容量改为 `Vec` 的 grow，删除 256/128/512 的静默截断；`FldSnap`
+  仍是 128 行的快照（if-merge 的既有契约），不是 `StrRetain` 的行表。
+- `g_own` / `g_own_rows` 是单元私有单例（发射器单线程）；导出面仍是
+  `sb_*` 窄入口 + `own_decide`，`StrRetain` 已降为私有。
+
+### 20.7 回滚点（每片独立可退）
+
+- Lower kind 视图：`git revert a59a1983` 回 2 个 `#define` 表；`dd634f02`
+  工具可独立回退；`b5cbe7d6` / `6182a21d` 各自可退。
+- Lower match：`git revert 4c233a51` 回 `switch`；`8e1df423` 工具独立；
+  `c4c532b3` / `d5880315` 各自可退。
+- S11：`git revert 7ca5e1fe` 删基线；`8f094874` 工具独立。
+- O3 窄入口：`git revert 89f4441d` 回 `EmitExpr` 的 89 处 `g_sb`；
+  `b9c6f864` 工具独立；`d70917c5` / `f6fa26f6` 各自可退。
+- O3 S10：`git revert 6fd1976d` 回定长并行数组 + `g_sb`；`ddf30eb9`
+  工具独立；`16b0acab` / `7afa116b` 各自可退；`9696cd59` 基线独立。
+
+### 20.8 仍未做（下一窗口）
+
+- `own_decide` 的其余上下文（DECL / ASSIGN / JUMP）；本片只把 RETURN
+  的内联分类收进枚举，其余仍走既有 `sb_*` 入口。
+- `Expr` 的 `TokenStream` + 优先级表；`Module::build_main` 的
+  Command 化；`Symbols` 已收尾。
+- `check-dist-install` 在本机按设计 skip（exit 77，Linux x64 专用）。
