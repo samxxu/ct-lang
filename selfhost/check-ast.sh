@@ -8053,6 +8053,22 @@ else
 fi
 
 echo
+echo "== SH-126 B4 Lower row tables (capacity) =="
+# B4 replaces Lower's eight parallel fixed-length arrays with row records and
+# `Vec` tables, so a function past the old 64-row bound still lowers end to
+# end. A re-introduced fixed array compiles and answers the same rows until
+# the boundary, so `tools/lower_layout_check.py` re-derives the shape and the
+# probe compiles a 70-owning-local function with `--ir=on`; its selftest
+# proves each violation turns it red.
+if python3 tools/lower_layout_check.py --check >"$work/lowerlayout.out" 2>"$work/lowerlayout.err" \
+   && python3 tools/lower_layout_check.py --selftest >"$work/lowerlayout.st" 2>&1 \
+   && sh test/ast/sh126_lower_caps.sh "$work/ct-ast" >"$work/lowercaps.out" 2>"$work/lowercaps.err"; then
+    ok "SH-126 B4 Lower row tables ($(cat "$work/lowerlayout.out"); $(cat "$work/lowercaps.out"))"
+else
+    bad "SH-126 B4 Lower row tables" "$(cat "$work/lowerlayout.err" "$work/lowercaps.err" 2>/dev/null | head -3 | tr '\n' ' ')"
+fi
+
+echo
 echo "== SH-126 B3 Symbols narrow entries =="
 # Symbols keeps one state object and narrows its cross-unit surface to four
 # `pub` entry families (`sym_type_*` / `sym_fn_*` / `sym_scope_*` / `sym_adt_*`).
