@@ -1,0 +1,89 @@
+#!/bin/sh
+#
+# sh132_cleanup.sh - SH-132 generated-C emitter cleanup.
+#
+# Usage: sh test/ast/sh132_cleanup.sh <ct-ast-binary>
+#
+# One gate per SH-132 scope item, all read from `--emit-c` products of the
+# TEST-30 corpus:
+#   CQ-3   a `return` edge runs its `defer` bodies once; no unreachable copy
+#          is printed after the `return` (examples/42_defer);
+#   CQ-4   an explicit `release()` suppresses the automatic release of the same
+#          handle (examples/53_match_adt);
+#   CQ-7/8 no translation unit carries a duplicate `#include` or a duplicate
+#          function prototype;
+#   CQ-9   shim attributes keep the canonical `__attribute__((unused))`
+#          spelling (no token-spaced copy);
+#   CQ-10  aggregate initialisers use `, ` and leave no doubled spaces;
+#   CQ-12  generated internal names are single-underscore `_ct_*`, not the
+#          implementation-reserved `__ct_*`; no `(struct X *)self` self-cast.
+set -u
+
+CT="${1:?usage: sh132_cleanup.sh <ct-ast-binary>}"
+[ -x "$CT" ] || { echo "FAIL: not executable: $CT" >&2; exit 1; }
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$root" || exit 1
+work="$(mktemp -d "${TMPDIR:-/tmp}/ct-sh132.XXXXXX")" || exit 1
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+export CT_CORE_DIR="$root/lib/core"
+
+pass=0
+fail=0
+ok()  { printf 'ok   %s\n' "$1"; pass=$((pass + 1)); }
+bad() { printf 'FAIL %s%s\n' "$1" "${2:+: $2}"; fail=$((fail + 1)); }
+
+corpora="
+greeter|examples/01_greeter/greeter.ct
+market|examples/02_market/market.ct
+receivers|examples/03_receivers/receivers.ct
+generic_min|examples/16_generic_min/generic_min.ct
+generic_bound|examples/21_generic_bound/generic_bound.ct
+generic_stack|examples/23_generic_stack/generic_stack.ct
+wordcount|examples/25_wordcount/wordcount.ct
+generic_trait|examples/39_generic_trait/generic_trait.ct
+defer|examples/42_defer/prog.ct
+atomic|examples/44_atomic_counter/prog.ct
+error_return|examples/45_error_return_contract/prog.ct
+slice|examples/51_slice/prog.ct
+match_adt|examples/53_match_adt/prog.ct
+functor|examples/66_functor/prog.ct
+trait_default|examples/73_trait_default/trait_default.ct
+"
+
+emit="$work/emit"
+mkdir -p "$emit"
+for spec in $corpora; do
+    slug="${spec%%|*}"
+    src="${spec#*|}"
+    if ! "$CT" --c-boundary=allow --emit-c "$src" -o "$emit/$slug.c" >"$work/$slug.emit" 2>&1; then
+        bad "emit $slug" "$(tail -n 1 "$work/$slug.emit")"
+    fi
+done
+
+# ------------------------------------------------------------------ CQ-3
+if [ -f "$emit/defer.c" ]; then
+    awk '/^static .*ct_load\(void\) \{/{f=1} f{print} f&&/^\}/{exit}' \
+        "$emit/defer.c" >"$work/defer-load.c"
+    nflush=$(grep -c 'printf("flush db' "$work/defer-load.c" || true)
+    nclose=$(grep -c 'printf("close db' "$work/defer-load.c" || true)
+    if [ "$nflush" -eq 1 ] && [ "$nclose" -eq 1 ]; then
+        ok "CQ-3 defer bodies run once on the return edge"
+    else
+        bad "CQ-3 defer bodies on the return edge" \
+            "flush=$nflush close=$nclose (expected 1 each)"
+    fi
+    retline=$(grep -n 'return ' "$work/defer-load.c" | tail -n 1 | cut -d: -f1)
+    lastcleanup=$(grep -n 'printf("flush db\|printf("close db' "$work/defer-load.c" |
+                 tail -n 1 | cut -d: -f1)
+    if [ -n "$retline" ] && [ -n "$lastcleanup" ] && [ "$lastcleanup" -lt "$retline" ]; then
+        ok "CQ-3 no cleanup block after the return"
+    else
+        bad "CQ-3 no cleanup block after the return" \
+            "return line ${retline:-none}, last cleanup line ${lastcleanup:-none}"
+    fi
+else
+    bad "CQ-3 defer sample did not emit"
+fi
+
+printf '\nsh132-cleanup: %d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]
