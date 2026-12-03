@@ -6,6 +6,7 @@
 #include "MapTable.h"
 #include "Memory.h"
 #include "ParseSupport.h"
+#include "StdTable.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
@@ -173,6 +174,7 @@ struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
+struct frontend_parse_StdTable;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -713,7 +715,7 @@ static int frontend_parse_Expr_frontend_parse_ExprTypeParse_parse_type(void *sel
                     }
                 }
                 if ((_self->sup->map_sig && ((n == 0) || frontend_parse_type_only_qualifiers(out)))) {
-                    if ((!_self->sup->__frontend_parse_supportops_vptr->map_std_typedef(_self->sup, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)))) {
+                    if ((!frontend_parse_map_std_typedef(_self->sup, _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex)))) {
                         const char * umsg = runtime_text_ct_internf("unknown type '%s' in a .m.ct trait signature; ""declare 'pub type %s = <C spelling>;' in this unit ""or include the header that typedefs it", _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex), _self->lex->__frontend_lex_lexops_vptr->tok_cstr(_self->lex));
                         if ((!umsg)) {
                             return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "out of memory");

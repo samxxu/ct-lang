@@ -82,6 +82,7 @@ struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
+struct frontend_parse_StdTable;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;

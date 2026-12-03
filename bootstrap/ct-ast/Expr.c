@@ -6,6 +6,7 @@
 #include "MapTable.h"
 #include "Memory.h"
 #include "ParseSupport.h"
+#include "StdTable.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
 #include "Arena.h"
@@ -185,6 +186,7 @@ struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
+struct frontend_parse_StdTable;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -5537,7 +5539,7 @@ static int cast_target_verdict(struct frontend_parse_Expr * self, const char * t
             }
             return 2;
         }
-        if ((self->sup->__frontend_parse_supportops_vptr->map_std_typedef(self->sup, core) && (!cast_std_opaque(core)))) {
+        if ((frontend_parse_map_std_typedef(self->sup, core) && (!cast_std_opaque(core)))) {
             return 0;
         }
         return 2;

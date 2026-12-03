@@ -102,6 +102,7 @@ struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
 struct frontend_parse_ParseSupport;
+struct frontend_parse_StdTable;
 struct frontend_parse_ExprTypeText;
 struct frontend_parse_ExprPure;
 struct frontend_parse_Expr;
@@ -201,55 +202,6 @@ extern void U16String_Drop_drop(void *self);
 struct frontend_parse_ParseSupport * frontend_parse_parse_support_get(void);
 static void put_json_parse(FILE *, const char *);
 int frontend_parse_name_c_reserved(const char *);
-static const char * frontend_parse_g_map_std_name[] = {
-    "size_t", "size_t", "size_t", "size_t", "size_t", "size_t", "size_t",
-    "ptrdiff_t", "wchar_t", "wchar_t", "wchar_t", "max_align_t",
-    "FILE", "fpos_t",
-    "time_t", "clock_t", "div_t", "ldiv_t", "lldiv_t",
-    "int8_t", "int16_t", "int32_t", "int64_t",
-    "uint8_t", "uint16_t", "uint32_t", "uint64_t",
-    "int_least8_t", "int_least16_t", "int_least32_t", "int_least64_t",
-    "uint_least8_t", "uint_least16_t", "uint_least32_t", "uint_least64_t",
-    "int_fast8_t", "int_fast16_t", "int_fast32_t", "int_fast64_t",
-    "uint_fast8_t", "uint_fast16_t", "uint_fast32_t", "uint_fast64_t",
-    "intptr_t", "uintptr_t", "intmax_t", "uintmax_t", "imaxdiv_t",
-    "bool", "va_list", "char16_t", "char32_t", "wint_t", "mbstate_t",
-    "sig_atomic_t", "fenv_t", "fexcept_t",
-    "off_t", "pid_t", "ssize_t", "uid_t", "gid_t", "mode_t", "dev_t",
-    "ino_t", "nlink_t", "blksize_t", "blkcnt_t", "clockid_t", "timer_t",
-    "key_t",
-    "socklen_t",
-    "pthread_t", "pthread_mutex_t", "pthread_cond_t", "pthread_attr_t",
-    "pthread_key_t", "pthread_rwlock_t", "pthread_barrier_t",
-    "pthread_spinlock_t",
-    "DIR", "locale_t",
-    0
-};
-static const char * frontend_parse_g_map_std_header[] = {
-    "stddef.h", "stdio.h", "stdlib.h", "string.h", "time.h", "wchar.h", "uchar.h",
-    "stddef.h", "stddef.h", "stdlib.h", "wchar.h", "stddef.h",
-    "stdio.h", "stdio.h",
-    "time.h", "time.h", "stdlib.h", "stdlib.h", "stdlib.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h",
-    "stdint.h", "stdint.h", "stdint.h", "stdint.h", "inttypes.h",
-    "stdbool.h", "stdarg.h", "uchar.h", "uchar.h", "wchar.h", "wchar.h",
-    "signal.h", "fenv.h", "fenv.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h", "sys/types.h", "sys/types.h", "sys/types.h",
-    "sys/types.h",
-    "sys/types.h",
-    "sys/socket.h",
-    "pthread.h", "pthread.h", "pthread.h", "pthread.h",
-    "pthread.h", "pthread.h", "pthread.h",
-    "pthread.h",
-    "dirent.h", "locale.h"
-};
 static struct frontend_parse_ParseSupport frontend_parse_g_support = { .__frontend_parse_supportops_vptr = &frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable };
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_decl_name_check(void *self, const char * name) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
@@ -1596,23 +1548,6 @@ static void frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include(vo
     _self->nmap_headers++;
 }
 
-static int frontend_parse_ParseSupport_frontend_parse_SupportOps_map_std_typedef(void *self, const char * name) {
-    struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    int i;
-    int h;
-    for (i = 0; frontend_parse_g_map_std_name[i]; i++) {
-        if (strcmp(frontend_parse_g_map_std_name[i], name) != 0) {
-            continue;
-        }
-        for (h = 0; h < _self->nmap_headers; h++) {
-            if (strcmp(_self->map_headers[h], frontend_parse_g_map_std_header[i]) == 0) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
 const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend_parse_SupportOps_vtable = {
     .decl_name_check = frontend_parse_ParseSupport_frontend_parse_SupportOps_decl_name_check,
     .claim_type_name = frontend_parse_ParseSupport_frontend_parse_SupportOps_claim_type_name,
@@ -1681,8 +1616,7 @@ const struct frontend_parse_SupportOps_vtbl frontend_parse_ParseSupport_frontend
     .leak_delete = frontend_parse_ParseSupport_frontend_parse_SupportOps_leak_delete,
     .last_error = frontend_parse_ParseSupport_frontend_parse_SupportOps_last_error,
     .map_sig_begin = frontend_parse_ParseSupport_frontend_parse_SupportOps_map_sig_begin,
-    .map_include = frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include,
-    .map_std_typedef = frontend_parse_ParseSupport_frontend_parse_SupportOps_map_std_typedef
+    .map_include = frontend_parse_ParseSupport_frontend_parse_SupportOps_map_include
 };
 
 static void __attribute__((unused)) Result_int_int_Drop_drop(void *self) {
