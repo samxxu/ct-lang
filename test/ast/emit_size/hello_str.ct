@@ -1,0 +1,10 @@
+/* TEST-31 / SH-133: the smallest program that still pulls in the owning
+ * `String` runtime. `msg.println()` and `msg.release()` must reach only
+ * their own runtime helpers, not all of lib/core. */
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}

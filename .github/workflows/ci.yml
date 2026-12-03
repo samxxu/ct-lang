@@ -148,6 +148,10 @@ jobs:
       # job runs the gate hard here (check-all only calls it in --soft mode).
       - name: generated-C quality (hard)
         run: bash selfhost/check-codegen-quality.sh
+      # TEST-31: size/reachability budgets. Soft in check-all while the SH-133
+      # baseline beds in; this job makes the same budgets hard.
+      - name: generated-C size budgets (hard)
+        run: bash selfhost/check-emit-size.sh
       - name: PKG-17 fixture steps (gate 7)
         run: |
           for s in index get build; do

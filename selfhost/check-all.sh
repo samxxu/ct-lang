@@ -132,6 +132,17 @@ else
     printf 'SKIP: selfhost/check-codegen-quality.sh not present\n'
 fi
 
+# TEST-31: generated-C size/decl budgets (G5). Soft while the SH-133 baseline
+# beds in; the macOS CI job runs the same script hard. The gate-8 binary is
+# reused so the budgets are measured on the tree under test, not the previous
+# release's seed.
+banner "emit size (TEST-31; soft in v1.2.6)"
+if [ -f selfhost/check-emit-size.sh ]; then
+    bash selfhost/check-emit-size.sh --soft "${CT_AST_KEEP:?ct-ast binary path not set}" || true
+else
+    printf 'SKIP: selfhost/check-emit-size.sh not present\n'
+fi
+
 # TEST-28/FR-03: security probes are a hard gate. `run_gate` captures the exit
 # code, so a failing probe (or an EXPECTED-FAIL that still reproduces) makes the
 # whole run non-zero. A missing suite fails too: silently skipping it would turn

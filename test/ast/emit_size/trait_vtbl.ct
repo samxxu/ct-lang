@@ -1,0 +1,41 @@
+/* TEST-31 / SH-133: vtable slot pruning.
+ *
+ * `A` dispatches `speak` only, so its vtable needs the `speak` slot and may
+ * omit `eat`; `B` is never adopted by a value, so its table is dead. */
+trait Animal {
+    void speak(int n);
+    void eat(int n);
+}
+
+struct A {
+    int v;
+} use Animal;
+
+struct B {
+    int v;
+} use Animal;
+
+impl Animal for A {
+    void speak(int n) {
+        printf("A %d\n", self->v + n);
+    }
+    void eat(int n) {
+        printf("A eat %d\n", self->v + n);
+    }
+}
+
+impl Animal for B {
+    void speak(int n) {
+        printf("B %d\n", self->v + n);
+    }
+    void eat(int n) {
+        printf("B eat %d\n", self->v + n);
+    }
+}
+
+int main(void)
+{
+    A a = { .v = 1 };
+    a.speak(2);
+    return 0;
+}

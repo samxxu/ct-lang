@@ -1,0 +1,6 @@
+/* TEST-31 / SH-133: a borrowed `Str` view of a literal; the runtime floor. */
+int main(void)
+{
+    "hello".println();
+    return 0;
+}

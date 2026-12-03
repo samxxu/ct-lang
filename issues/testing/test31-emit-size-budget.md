@@ -79,3 +79,74 @@ emit-size: FAIL (… passed, 4 failed)   # exit 1
 - 不做二进制体积门禁（`-ffunction-sections` / `--gc-sections` 是用户侧构建选项）。
 - 不把可读性评分、行宽、前奏比例纳入 G5。
 - 不裁决 SH-134 是否执行；只提供同一批夹具作为拆分前后的度量。
+
+## 7 DEV 红证（TEST-31 夹具与脚本落地，SH-133 实现前）
+
+`baseline: 2826ed3b9`（v1.2.6；脚本与夹具先于实现提交）。构建方式：冻结 seed 构建
+ct-ast（`sh selfhost/seed-ct.sh build`），再以该二进制执行：
+
+```console
+$ bash selfhost/check-emit-size.sh /tmp/emit-size ./.temp/ct-dev
+== emit ==
+ok   emit hello_str/multi
+ok   emit hello_str/single
+ok   emit hello_lit/multi
+ok   emit hello_lit/single
+ok   emit trait_vtbl/multi
+ok   emit trait_vtbl/single
+FAIL single hello_str lines <= 150
+     636 lines
+ok   multi hello_str user <= 60 (28)
+FAIL multi hello_str runtime <= 150
+     610 lines
+ok   single hello_lit lines <= 30 (20)
+ok   multi hello_lit runtime <= 30 (3)
+
+== symbols (hello_str runtime) ==
+FAIL multi dead ct_String_* definitions: 0
+     8 match(es)
+FAIL multi dead ct_Str_byte_index_of: 0
+     2 match(es)
+ok   multi ct_String_println present
+ok   multi ct_String_release present
+ok   multi ct_String_as_str present
+FAIL single dead ct_String_* definitions: 0
+     8 match(es)
+FAIL single dead ct_Str_byte_index_of: 0
+     2 match(es)
+ok   single ct_String_println present
+ok   single ct_String_release present
+ok   single ct_String_as_str present
+
+== vtable (trait_vtbl) ==
+FAIL single no-dispatch vtable B absent
+     2 reference(s)
+ok   single partial vtable A has the dispatched slot
+FAIL single partial vtable A omits the undispatched slot
+FAIL multi no-dispatch vtable B absent
+     2 reference(s)
+ok   multi partial vtable A has the dispatched slot
+FAIL multi partial vtable A omits the undispatched slot
+
+== behaviour ==
+ok   hello_str/multi: output 'Hello, Ct!'
+ok   hello_lit/multi: output 'hello'
+ok   hello_str/single: output 'Hello, Ct!'
+ok   hello_lit/single: output 'hello'
+
+== determinism ==
+ok   determinism hello_str/multi
+ok   determinism hello_str/single
+ok   determinism hello_lit/multi
+ok   determinism hello_lit/single
+ok   determinism trait_vtbl/multi
+ok   determinism trait_vtbl/single
+
+check-emit-size: FAIL (27 passed, 10 failed)   # exit 1
+```
+
+即 4 条行数预算红（`hello_str` single 636、runtime 610 及其符号面）、2 条 vtable 红；
+`hello_lit` 已满足预算（20 / 3）。退出码 1。
+
+接线：`selfhost/check-all.sh` 以 `--soft` 调用（只报告）；macOS CI 硬跑
+（`.github/workflows/ci.yml` 的 `generated-C size budgets (hard)`）。
