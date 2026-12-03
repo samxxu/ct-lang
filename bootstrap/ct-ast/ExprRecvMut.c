@@ -249,6 +249,7 @@ struct backend_lir_LowerTypes;
 struct backend_lir_ct_lw_container_prefix;
 struct backend_lir_ct_lw_own_type;
 struct backend_lir_CleanupPlanner;
+struct backend_lir_LowerExpr;
 struct backend_lir_LowerConfig;
 struct frontend_module_UnitGraph;
 struct frontend_module_BuiltinLayer;
