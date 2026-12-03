@@ -56,6 +56,11 @@ OWNERSHIP = os.path.join(CT, "backend", "emit", "OwnershipPlanner.h.ct")
 SB_ENTRY = ["sb_begin", "sb_clear", "sb_reset"]
 # SH-126 B4 O3: `EmitExpr` may not name the ownership state; the block /
 # pending / row transitions it used to spell inline go through this entry.
+STATE_RX = re.compile(
+    r"\b(own_state|g_own_rows|sb_rows_clear|sb_fields_clear|sb_live_len|"
+    r"sb_local_len|sb_block_len|sb_field_len|sb_block_push_row|"
+    r"sb_live_truncate|sb_local_truncate|sb_field_truncate|sb_block_pop|"
+    r"sb_live_at|sb_local_at|sb_block_at|sb_field_at)\b")
 SB_BLOCK_ENTRY = [
     "sb_funcbody_take", "sb_branch_hold_take", "sb_mark_n", "sb_mark_ln",
     "sb_block_push_pending", "sb_block_push_kind", "sb_block_leave",
@@ -100,6 +105,15 @@ PRIMARY_CAP = 150
 SNPRINTF_RX = re.compile(r"\bsnprintf\s*\(")
 BUFFER_RX = re.compile(r"\bchar\s+\w*(?:msg|buf)\w*\s*\[")
 INTERNF_RX = re.compile(r"\bct_internf\s*\(")
+
+
+def find_def(text, name):
+    """Line number of the first file-scope definition of `name`, or -1."""
+    for i, line in enumerate(text.splitlines()):
+        if re.match(r"^(?:pub\s+)?(?:static\s+)?[^;=]*\b%s\s*\("
+                    % re.escape(name), line):
+            return i
+    return -1
 
 
 def read(path):
@@ -329,9 +343,26 @@ def emit_errors(root):
     if re.search(r"(?m)^(?:pub|static)\s+struct\s+StrRetain", etext):
         errs.append("emit: `EmitExpr` still declares the ownership state; it"
                     " lives in OwnershipPlanner.h.ct")
-    if not re.search(r"(?m)^pub\s+struct\s+StrRetain\s+g_sb\s*;", otext):
-        errs.append("emit: `g_sb` must be the planner unit's exported state"
-                    " (`pub struct StrRetain g_sb;`)")
+    if not re.search(r"(?m)^struct\s+StrRetain\s*\{", otext):
+        errs.append("emit: `struct StrRetain` must be the planner's private"
+                    " state")
+    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{[^}]*void\s*"
+                     r"\*\s*rows", otext, re.S):
+        errs.append("emit: `OwnershipPlanner` must hold the private row"
+                    " state (`void *rows`)")
+    for arr in ("name[256]", "type[256]", "own[256]", "adrop[256]",
+                "blk[256]", "bkind[256]", "fpath[128]", "fowner[128]",
+                "fdepth[128]", "fmaybe[128]", "lname[512]", "ltype[512]",
+                "lparam[512]", "lstatic[512]", "lblk[256]"):
+        if arr in otext:
+            errs.append("emit: the fixed StrRetain row `%s` is back; the"
+                        " state is `Vec<row>`" % arr)
+    if find_def(otext, "own_decide") < 0:
+        errs.append("emit: `own_decide` must be the single decision entry in"
+                    " OwnershipPlanner.h.ct")
+    for arm in ("OWN_NONE", "OWN_RETAIN", "OWN_MOVE", "OWN_RELEASE"):
+        if arm + "()" not in otext:
+            errs.append("emit: the `OwnDecision` arm `%s()` is missing" % arm)
     ofuncs = funcs(inv.parse_unit(root, OWNERSHIP))
     for name in SB_ENTRY:
         defs = [f for f in ofuncs.get(name, []) if f["kind"] == "free"]
@@ -339,9 +370,9 @@ def emit_errors(root):
             errs.append("emit: `%s` must have exactly one file-scope"
                         " definition in OwnershipPlanner.h.ct, found %d"
                         % (name, len(defs)))
-        elif "g_sb" not in defs[0]["body"]:
-            errs.append("emit: `%s` must be the narrow entry over `g_sb`"
-                        % name)
+        elif not STATE_RX.search(defs[0]["body"]):
+            errs.append("emit: `%s` must be the narrow entry over the"
+                        " planner state" % name)
     if re.search(r"\bg_sb\b", etext):
         errs.append("emit: `EmitExpr` still names `g_sb`; it must read /"
                     " write the state through the planner's narrow entry")
@@ -351,14 +382,17 @@ def emit_errors(root):
             errs.append("emit: `%s` must have exactly one file-scope"
                         " definition in OwnershipPlanner.h.ct, found %d"
                         % (name, len(defs)))
-        elif "g_sb" not in defs[0]["body"]:
-            errs.append("emit: `%s` must be the narrow entry over `g_sb`"
-                        % name)
+        elif not STATE_RX.search(defs[0]["body"]):
+            errs.append("emit: `%s` must be the narrow entry over the"
+                        " planner state" % name)
     if not re.search(r"\bsb_(?:funcbody_take|block_push_pending|block_leave|"
                      r"loop_pending|branch_hold_next|method_begin|live_count)"
                      r"\s*\(", etext):
         errs.append("emit: `EmitExpr` calls none of the planner's block /"
                     " pending narrow entry")
+    if not re.search(r"\bown_decide\s*\(", etext):
+        errs.append("emit: `EmitExpr` must consume `own_decide` for its"
+                    " ownership disposition")
     for rel in (EMIT_SHELL, EMIT_DECL, EMIT_HOST, EMIT_HEADER):
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
@@ -439,20 +473,27 @@ def emit_fixture(root, state_in_expr=False, sb_begin_missing=False,
     body = ""
     if not sb_begin_missing:
         body += ("pub int sb_begin(struct Emitter *self, const char *method,"
-                 " const char *recv)\n{\n    g_sb.method = method;\n"
-                 "    g_sb.recv = recv;\n    return 1;\n}\n\n")
+                 " const char *recv)\n{\n    g_own_rows.method = method;\n"
+                 "    g_own_rows.recv = recv;\n    return 1;\n}\n\n")
     body += ("pub void sb_clear(struct Emitter *self)\n{\n"
-             "    g_sb.method = \"\";\n}\n\n")
+             "    g_own_rows.method = \"\";\n}\n\n")
     body += ("pub void sb_reset(struct Emitter *self)\n{\n"
-             "    g_sb.n = 0;\n}\n")
+             "    g_own_rows.n = 0;\n}\n")
     for name in SB_BLOCK_ENTRY:
         body += ("pub int %s(struct Emitter *self, int a, int b)\n{\n"
-                 "    g_sb.n = a;\n    (void)b;\n    return g_sb.n;\n}\n"
-                 % name)
-    text = ("pub struct OwnershipPlanner {\n    int unused;\n}\n\n"
+                 "    g_own_rows.n = a;\n    (void)b;\n"
+                 "    return g_own_rows.n;\n}\n" % name)
+    body += ("pub enum OwnDecision {\n    OWN_NONE(),\n"
+             "    OWN_RETAIN(),\n    OWN_MOVE(),\n"
+             "    OWN_RELEASE(),\n}\n\n"
+             "pub int own_decide(struct OwnershipPlanner *op, int node,"
+             " int ctx)\n{\n    (void)node;\n    (void)ctx;\n"
+             "    op->decision = 0;\n    return op->decision;\n}\n")
+    text = ("pub struct OwnershipPlanner {\n    void *rows;\n"
+            "    int decision;\n}\n\n"
             "struct StrRetain {\n    const char *method;\n"
             "    const char *recv;\n    int n;\n};\n\n"
-            "pub struct StrRetain g_sb;\n\n%s" % body)
+            "static struct StrRetain g_own_rows;\n\n%s" % body)
     with open(own, "w", encoding="utf-8") as fh:
         fh.write(text)
 
@@ -460,7 +501,7 @@ def emit_fixture(root, state_in_expr=False, sb_begin_missing=False,
     os.makedirs(os.path.dirname(expr), exist_ok=True)
     etext = ("import backend::emit::OwnershipPlanner;\n\n"
              "pub struct EmitExpr {\n    int unused;\n}\n\n"
-             "int expr_body(void) { return sb_funcbody_take(0); }\n")
+             "int expr_body(void) { (void)own_decide(0, 0, 1); return sb_funcbody_take(0); }\n")
     if state_in_expr:
         etext += ("\nstatic struct StrRetain g_sb;\n")
     with open(expr, "w", encoding="utf-8") as fh:
@@ -565,11 +606,20 @@ def selftest():
     emit_case("a g_sb mention left in EmitExpr is red",
               replace_text(EMIT_EXPR,
                            "return sb_funcbody_take(0);",
-                           "return g_sb.n;"), True)
+                           "return g_own_rows.n;"), True)
     emit_case("a missing narrow block entry is red",
               replace_text(OWNERSHIP,
                            "pub int sb_funcbody_take",
                            "pub int sb_funcbody_gone"), True)
+    emit_case("a missing own_decide entry is red",
+              replace_text(OWNERSHIP,
+                           "pub int own_decide(",
+                           "pub int own_decide_gone("), True)
+    emit_case("a re-added fixed StrRetain row is red",
+              replace_text(OWNERSHIP,
+                           "    const char *method;",
+                           "    const char *method;\n    int name[256];"),
+              True)
     emit_case("a missing sb_begin definition is red",
               lambda r: emit_fixture(r, sb_begin_missing=True), True)
     emit_case("a shell/decl that names g_sb is red",

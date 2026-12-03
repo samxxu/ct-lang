@@ -563,6 +563,35 @@ def own_s10_errors(root):
     if body is not None and '"Vec_"' in body:
         errs.append("s10: `sb_life_prefix_text` still spells the prefix"
                     " chain out")
+    # O3 / S10: the `StrRetain` parallel arrays are row records in `Vec`s,
+    # not fixed arrays cut at 256 / 128 / 512.
+    old_arrays = [
+        "name[256]", "type[256]", "own[256]", "adrop[256]", "blk[256]",
+        "bkind[256]", "fpath[128]", "fowner[128]", "fdepth[128]",
+        "fmaybe[128]", "lname[512]", "ltype[512]", "lparam[512]",
+        "lstatic[512]", "lblk[256]",
+    ]
+    for arr in old_arrays:
+        if arr in ot:
+            errs.append("s10: the fixed row array `%s` is back; the state is"
+                        " `Vec<row>` now" % arr)
+    for row in ("sb_live_row", "sb_block_row", "sb_field_row",
+                "sb_local_row"):
+        if "Vec<struct %s>" % row not in ot:
+            errs.append("s10: the `%s` rows must be a `Vec<struct %s>`"
+                        % (row, row))
+    if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{[^}]*void\s*\*\s*rows", ot, re.S):
+        errs.append("s10: `OwnershipPlanner` must hold the private rows"
+                    " (`void *rows`)")
+    body = find_function(ot, "own_decide")
+    if body is None:
+        errs.append("s10: `own_decide` is missing")
+    elif "OWN_CTX_RETURN" not in body or "op->ret_move" not in body:
+        errs.append("s10: `own_decide` must decide the disposition and"
+                    " publish the move row")
+    for arm in ("OWN_NONE", "OWN_RETAIN", "OWN_MOVE", "OWN_RELEASE"):
+        if arm + "()" not in ot:
+            errs.append("s10: the `OwnDecision` arm `%s()` is missing" % arm)
     return errs
 
 
@@ -584,13 +613,20 @@ def own_errors(root):
     errs = []
     if not re.search(r"(?m)^pub struct OwnershipPlanner\s*\{", ot):
         errs.append("own: OwnershipPlanner.h.ct must declare its main type")
-    if not re.search(r"(?m)^pub struct StrRetain\s*\{", ot):
-        errs.append("own: the ownership state (`pub struct StrRetain`) must"
+    if not re.search(r"(?m)^struct StrRetain\s*\{", ot):
+        errs.append("own: the ownership state (`struct StrRetain`) must"
                     " live in the planner unit")
-    if not re.search(r"(?m)^pub struct StrRetain g_sb\s*;", ot):
-        errs.append("own: `g_sb` must be the planner unit's exported state")
+    if re.search(r"(?m)^pub struct StrRetain", ot):
+        errs.append("own: `StrRetain` is the planner's private state, not"
+                    " an exported type")
+    if re.search(r"\bg_sb\b", ot):
+        errs.append("own: `g_sb` must be gone; the planner owns the state")
+    if re.search(r"\bg_sb\b", host):
+        errs.append("own: `EmitExpr` must not name `g_sb`")
     if re.search(r"(?m)^(?:pub|static) struct StrRetain", host):
         errs.append("own: `EmitExpr` still declares the ownership state")
+    if find_function(ot, "own_decide") is None:
+        errs.append("own: `own_decide` must be the single decision entry")
     for fn in OWNERSHIP_PUB + OWNERSHIP_PRIVATE:
         if find_function(ot, fn) is None:
             errs.append("own: `%s` must be defined in OwnershipPlanner.h.ct"
@@ -1054,8 +1090,19 @@ def emit_fixture_files():
         kind = "pub" if fn in OWNERSHIP_PUB else "static"
         stubs.append("%s int %s(struct Emitter *self)\n{\n    (void)self;\n"
                      "    return 0;\n}\n" % (kind, fn))
-    state = ("pub struct StrRetain {\n    int n;\n}\n\n"
-             "pub struct StrRetain g_sb;\n\n")
+    state = ("pub struct OwnershipPlanner {\n    void *rows;\n    int"
+             " decision;\n    int ret_move;\n}\n\n"
+             "struct StrRetain {\n"
+             "    Vec<struct sb_live_row> live;\n"
+             "    Vec<struct sb_block_row> blocks;\n"
+             "    Vec<struct sb_field_row> fields;\n"
+             "    Vec<struct sb_local_row> locals;\n}\n\n"
+             "struct sb_live_row { int own; };\n"
+             "struct sb_block_row { int blk; };\n"
+             "struct sb_field_row { int owner; };\n"
+             "struct sb_local_row { int param; };\n\n"
+             "static struct StrRetain g_own_rows;\n\n"
+             "typedef int Vec;\n\n")
     tables = ("static const char *g_scalar_types[] = { \"int\", 0 };\n\n"
               "static int sb_scalar_text(const char *t)\n{\n    int i;\n"
               "    for (i = 0; g_scalar_types[i]; i++)\n"
@@ -1067,8 +1114,18 @@ def emit_fixture_files():
               "    for (i = 0; g_life_prefixes[i]; i++)\n"
               "        if (strncmp(b, g_life_prefixes[i], 4) == 0) return 1;\n"
               "    return 0;\n}\n\n")
-    own = ("pub struct OwnershipPlanner {\n    int unused;\n}\n\n"
-           + state + tables + "\n".join(stubs))
+    decision = ("pub enum OwnDecision {\n    OWN_NONE(),\n"
+                "    OWN_RETAIN(),\n    OWN_MOVE(),\n"
+                "    OWN_RELEASE(),\n}\n\n"
+                "#define OWN_CTX_RETURN 1\n\n"
+                "pub int own_decide(struct OwnershipPlanner *op, int node,"
+                " int ctx)\n{\n    (void)node;\n"
+                "    if (ctx != OWN_CTX_RETURN) return 0;\n"
+                "    op->decision = 0;\n    op->ret_move = -1;\n"
+                "    return op->decision;\n}\n\n"
+                "pub int own_move_index(struct OwnershipPlanner *op)\n"
+                "{\n    return op->ret_move;\n}\n")
+    own = (state + decision + tables + "\n".join(stubs))
     emit_expr = ("import backend::emit::OwnershipPlanner;\n\n"
                  "pub struct EmitExpr {\n    int unused;\n}\n\n"
                  "pub int em_node_if(struct Emitter *self)\n{\n"
@@ -1267,6 +1324,16 @@ def selftest():
                                "OwnershipPlanner.h.ct",
                                "if (sb_life_prefix_base(type))",
                                "if (strncmp(type, \"Vec_\", 4) == 0)"), True)
+    expect_own_s10("a re-added fixed StrRetain array is red",
+                   mutate_file("selfhost/ct-ast/backend/emit/"
+                               "OwnershipPlanner.h.ct",
+                               "Vec<struct sb_live_row> live;",
+                               "const char *name[256];"), True)
+    expect_own_s10("a missing own_decide is red",
+                   mutate_file("selfhost/ct-ast/backend/emit/"
+                               "OwnershipPlanner.h.ct",
+                               "pub int own_decide(", "pub int own_gone("),
+                   True)
 
     expect_seam("a clean recursion seam is green", None, False)
     expect_seam("a session without the expr hook is red",
@@ -1313,7 +1380,7 @@ def selftest():
               file=sys.stderr)
         return 1
     print("lower_layout_check: selftest OK (5 row + 4 session + 5 unit"
-          " + 4 seam + 5 s10 negatives red, clean copies green)")
+          " + 4 seam + 7 s10 negatives red, clean copies green)")
     return 0
 
 
