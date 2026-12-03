@@ -359,13 +359,13 @@ static int ref_member_flags(struct Expr *self, int n, int *is_bit, int *is_const
     else
         base = runtime::text::ct_intern_len(t, (int)bl);
     if (!base) return 0;
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-        if (strcmp(self->sym->struct_field_at(si, fi)->name,
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+        if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
                    self->arena->nodes[n].text2) == 0) {
-            *is_bit = self->sym->struct_field_at(si, fi)->is_bitfield;
-            *is_const = ref_type_is_const_value(self->sym->struct_field_at(si, fi)->type);
+            *is_bit = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->is_bitfield;
+            *is_const = ref_type_is_const_value(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
             return 1;
         }
     return 0;
@@ -451,8 +451,8 @@ static int type_is_owning(struct Expr *self, const char *type)
     if (!base) return 0;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     else if (strncmp(base, "union ", 6) == 0) base += 6;
-    si = self->sym->find_struct(base);
-    return si >= 0 && self->sym->struct_at(si)->uses_drop;
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
+    return si >= 0 && frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop;
 }
 
 /* P-3.5 (SH-117): a by-value `String` / `Str` / `U16String` / `U16Str` handle
@@ -736,7 +736,7 @@ static int member_recv_check(struct Expr *self, int recv, const char *fname,
     if (!frontend::sym::ct_is_container_type(frty)
         && strcmp(fname, "self") != 0
         && self->sup->iface_ref_type_text(frty, &ifn, &ifp)
-        && self->sym->find_trait(ifn) >= 0)
+        && frontend::sym::sym_adt_find_trait(self->sym, ifn) >= 0)
         return tool::diag::ct_sem_error(line, col,
             tool::sh::ct_scratch_fmt(
                 "'.' cannot access field '%s': '%s' is an interface value; "
@@ -1114,7 +1114,7 @@ static int tmpl_emit_placeholder(struct Expr *self, int blk, int *tail,
         if (fmt) return tmpl_fmt_item(self, blk, tail, e, -1, TMPL_FMT_STR, line, col);
         r = tmpl_placeholder_raw(self, e, line, col);
     } else if (strcmp(key, "String") == 0) {
-        if (self->sym->find_struct("String") < 0) {
+        if (frontend::sym::sym_adt_find_struct(self->sym, "String") < 0) {
             tool::diag::ct_sem_error(line, col,
                 "a template literal needs the built-in 'Str' view; it is not available in a freestanding build",
                 self->sup->mem->path);
@@ -1507,7 +1507,7 @@ static int bind_outconv_rewrite(struct Expr *self, int call, int args, int kind,
             if (!ak || !fk) return self->sup->fail("out of memory");
             if (strcmp(ak, fk) != 0
                 && !(self->sup->iface_ref_type_text(ft, &itr, &ip)
-                     && self->sym->find_trait(itr) >= 0)
+                     && frontend::sym::sym_adt_find_trait(self->sym, itr) >= 0)
                 && !frontend::sym::ct_is_string_value_type(at)
                 && !frontend::sym::ct_is_string_value_type(ft)
                 && !frontend::sym::ct_is_container_type(at)
@@ -1990,7 +1990,7 @@ static int cast_target_verdict(struct Expr *self, const char *t)
                 }
                 /* an untagged enum or an opaque typedef keeps its own name;
                    a `typedef struct {...} Alias` also has a struct row */
-                if (self->sym->find_struct(core) >= 0) return 1;
+                if (frontend::sym::sym_adt_find_struct(self->sym, core) >= 0) return 1;
                 return 0;
             }
             return 2;
@@ -2790,10 +2790,10 @@ impl ExprOps for Expr {
         st = runtime::text::ct_intern_len(st, tlen);
         if (!st) return 0;
         if (strncmp(st, "struct ", 7) == 0) st += 7;
-        si = self->sym->find_struct(st);
-        if (si < 0 || !self->sym->struct_at(si)->defined) return 0;
-        for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-            if (strcmp(self->sym->struct_field_at(si, fi)->name, fname) == 0)
+        si = frontend::sym::sym_adt_find_struct(self->sym, st);
+        if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->defined) return 0;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, fname) == 0)
                 return 0;
         tool::diag::ct_sem_error(line, col, tool::sh::ct_scratch_fmt(
             "no member '%s' on the 'into' receiver", fname), self->sup->mem->path);
@@ -3580,12 +3580,12 @@ impl ExprOps for Expr {
             while (bl > 0 && (bp[bl - 1] == ' ' || bp[bl - 1] == '*')) bl--;
             bp = runtime::text::ct_intern_len(bp, (int)bl);
             if (!bp) return self->sup->fail("out of memory");
-            si = self->sym->find_struct(bp);
+            si = frontend::sym::sym_adt_find_struct(self->sym, bp);
             if (si < 0) return self->sup->fail("offsetof needs a struct type");
             /* a forward declaration has no field list yet: leave it to C */
-            known = !self->sym->struct_at(si)->defined;
-            for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-                if (strcmp(self->sym->struct_field_at(si, fi)->name, fname) == 0) known = 1;
+            known = !frontend::sym::sym_adt_struct_at(self->sym, si)->defined;
+            for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+                if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, fname) == 0) known = 1;
             if (!known) {
                 return self->sup->fail(runtime::text::ct_internf(
                     "%s '%s' has no field '%s'", kw, bp, fname));
@@ -3715,7 +3715,7 @@ impl ExprOps for Expr {
                             swant++;
                         sgot = arg_count(self->arena, args)
                                + self->closure_arg_count(args);
-                        if (self->sym->meth_variadic(ibase, sm) && sgot > swant) {
+                        if (frontend::sym::sym_adt_meth_variadic(self->sym, ibase, sm) && sgot > swant) {
                             if (vararg_closure_tail(self, args, swant,
                                                     id_line, id_col) != 0)
                                 return -1;
@@ -3755,17 +3755,17 @@ impl ExprOps for Expr {
                 sres2 = runtime::text::ct_intern_len(self->lex->tokstr.ptr,
                                                      self->lex->tokstr.len);
                 if (!sres2) return self->sup->fail("out of memory");
-                if (self->sym->find_struct(sres2) < 0) {
+                if (frontend::sym::sym_adt_find_struct(self->sym, sres2) < 0) {
                     sqn2 = frontend::sym::sym_type_resolve_text(self->sym, sres2);
                     if (!sqn2) return self->sup->fail("out of memory");
-                    if (self->sym->find_struct(sqn2) >= 0)
+                    if (frontend::sym::sym_adt_find_struct(self->sym, sqn2) >= 0)
                         sres2 = sqn2;
                     else if (frontend::sym::sym_type_find(self->sym, sqn2) >= 0
                              || self->sym->find_type_alias(sqn2) >= 0
-                             || self->sym->find_trait(sqn2) >= 0)
+                             || frontend::sym::sym_adt_find_trait(self->sym, sqn2) >= 0)
                         sres2_is_type = 1;
                 }
-                if (self->sym->find_struct(sres2) >= 0) {
+                if (frontend::sym::sym_adt_find_struct(self->sym, sres2) >= 0) {
                 int sp2, sbol2, stok2, sline2, stokline2, sstart2, slstart2;
                 long snum2;
                 int sfloat2, strunc2;
@@ -3824,7 +3824,7 @@ impl ExprOps for Expr {
                                     swant++;
                                 sgot = arg_count(self->arena, args)
                                        + self->closure_arg_count(args);
-                                if (self->sym->meth_variadic(sibase, sm2)
+                                if (frontend::sym::sym_adt_meth_variadic(self->sym, sibase, sm2)
                                     && sgot > swant) {
                                     if (vararg_closure_tail(self, args, swant,
                                                             id_line, id_col) != 0)
@@ -4017,7 +4017,7 @@ impl ExprOps for Expr {
                        method's own parameters. */
                     {
                         int ti3, mi3;
-                        ti3 = self->sym->find_trait(self->arena->nodes[n].text2);
+                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
                         if (ti3 >= 0) {
                             for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                                 if (strcmp(self->sym->traits[ti3].m[mi3].name, mname) == 0) break;
@@ -4070,7 +4070,7 @@ impl ExprOps for Expr {
                        against it, receiver-free like the form above. */
                     {
                         int ti3, mi3;
-                        ti3 = self->sym->find_trait(self->arena->nodes[n].text2);
+                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
                         if (ti3 >= 0) {
                             for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                                 if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
@@ -4141,7 +4141,7 @@ impl ExprOps for Expr {
                        the method's parameters, never the receiver. */
                     {
                         int ti3, mi3;
-                        ti3 = self->sym->find_trait(self->arena->nodes[n].text2);
+                        ti3 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text2);
                         if (ti3 >= 0) {
                             for (mi3 = 0; mi3 < self->sym->traits[ti3].nm; mi3++)
                                 if (strcmp(self->sym->traits[ti3].m[mi3].name, qc) == 0) break;
@@ -4802,8 +4802,8 @@ impl ExprOps for Expr {
                                                 || strcmp(gtp, "unsigned") == 0
                                                 || strcmp(gtp, "_Bool") == 0
                                                 || frontend::sym::sym_type_find(self->sym, gtp) >= 0
-                                                || self->sym->find_struct(gtp) >= 0
-                                                || self->sym->find_trait(gtp) >= 0
+                                                || frontend::sym::sym_adt_find_struct(self->sym, gtp) >= 0
+                                                || frontend::sym::sym_adt_find_trait(self->sym, gtp) >= 0
                                                 || self->sym->find_type_alias(gtp) >= 0)
                                                 ghint = 1;
                                         }
@@ -5041,7 +5041,7 @@ impl ExprOps for Expr {
             char *tq = 0;
             int tqcap = 0, st = -1;
             if (tool::sh::ct_text_fmt(&tq, 64, "%s_%s", qpath, seg[nseg - 1]) == 0) {
-                st = self->sym->find_trait(tq);
+                st = frontend::sym::sym_adt_find_trait(self->sym, tq);
                 tool::sh::ct_text_free(&tq, &tqcap);
             }
             if (st >= 0 && self->sym->traits[st].is_static) {
@@ -5096,10 +5096,10 @@ impl ExprOps for Expr {
                 int tqcap = 0, st = -1;
                 if (nseg == 2) {
                     const char *tn = frontend::sym::sym_type_resolve_text(self->sym, seg[0]);
-                    if (tn) st = self->sym->find_trait(tn);
-                    if (st < 0) st = self->sym->find_trait(seg[0]);
+                    if (tn) st = frontend::sym::sym_adt_find_trait(self->sym, tn);
+                    if (st < 0) st = frontend::sym::sym_adt_find_trait(self->sym, seg[0]);
                 } else if (tool::sh::ct_text_fmt(&tq, 64, "%s", qpath) == 0) {
-                    st = self->sym->find_trait(tq);
+                    st = frontend::sym::sym_adt_find_trait(self->sym, tq);
                     tool::sh::ct_text_free(&tq, &tqcap);
                 }
                 if (st >= 0 && self->sym->traits[st].is_static) {
@@ -5190,10 +5190,10 @@ impl ExprOps for Expr {
            (rejected) qualified variable. */
         {
             const char *tn = frontend::sym::sym_type_resolve_text(self->sym, seg[0]);
-            if (nseg >= 2 && tn && self->sym->find_trait(tn) >= 0) {
+            if (nseg >= 2 && tn && frontend::sym::sym_adt_find_trait(self->sym, tn) >= 0) {
                 /* A static trait has no iface to box, so `Trait::host` is always the
                    wrong shape; name the form that works at the site. */
-                int st = self->sym->find_trait(tn);
+                int st = frontend::sym::sym_adt_find_trait(self->sym, tn);
                 if (st >= 0 && self->sym->traits[st].is_static) {
                     if (tool::sh::ct_text_reset(&cand, &ccap, 160) != 0) {
                         rc = self->sup->fail("out of memory");
@@ -5574,7 +5574,7 @@ static int pf_subscript(struct Expr *self, int n)
        user-type subscript protocol below sees the struct. */
     if (known && bd == 0 && strchr(bty, '*') == 0
         && strncmp(bty, "struct ", 7) != 0
-        && self->sym->find_struct(bty) >= 0) {
+        && frontend::sym::sym_adt_find_struct(self->sym, bty) >= 0) {
         bty = runtime::text::ct_internf("struct %s", bty);
         if (!bty) return self->sup->fail("out of memory");
     }
@@ -5986,8 +5986,8 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
         /* The sink allocates a `String` and the appends grow
            it, so both the `Str` view and the owning `String`
            layer must be loaded. */
-        if (self->sym->find_struct("Str") < 0
-            || self->sym->find_struct("String") < 0) {
+        if (frontend::sym::sym_adt_find_struct(self->sym, "Str") < 0
+            || frontend::sym::sym_adt_find_struct(self->sym, "String") < 0) {
             tool::diag::ct_sem_error(tline, tcol,
                 "format() needs the built-in 'Str' / 'String' layer; it is not available in a freestanding build",
                 self->sup->mem->path);
@@ -6017,7 +6017,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
     r2str = 0;
     if (!arrow && r2_plain_literal(self, n)
         && !r2_charptr_candidate(self, fname)
-        && self->sym->find_struct("Str") >= 0) {
+        && frontend::sym::sym_adt_find_struct(self->sym, "Str") >= 0) {
         if (self->lit_coerce("Str", n) != 0) return -1;
         r2str = 1;
         /* D-035 D1.2: `Str` is available but declares no such
@@ -6121,7 +6121,7 @@ static int pf_member_call(struct Expr *self, int n, const char *fname,
        generated call is unchanged. */
     if (self->arena->nodes[m].kind == N_MCALL
         && self->arena->nodes[m].text[0]) {
-        int t = self->sym->find_trait(self->arena->nodes[m].text);
+        int t = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[m].text);
         if (t >= 0) {
             int mi;
             for (mi = 0; mi < self->sym->traits[t].nm; mi++)
@@ -6233,7 +6233,7 @@ static int pf_call_generic(struct Expr *self, int m, const char *fname, int *arg
 {
     int args = *args_in;
     int bt, bmi = -1, bi2, bgot;
-    bt = self->sym->find_trait(self->in_generic_bound);
+    bt = frontend::sym::sym_adt_find_trait(self->sym, self->in_generic_bound);
     for (bi2 = 0; bt >= 0 && bi2 < self->sym->traits[bt].nm; bi2++)
         if (strcmp(self->sym->traits[bt].m[bi2].name, fname) == 0) {
             bmi = bi2;
@@ -6381,7 +6381,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                     {
                         int got = arg_count(self->arena, args)
                                   + self->closure_arg_count(args);
-                        if (self->sym->meth_variadic(ibase, fname)
+                        if (frontend::sym::sym_adt_meth_variadic(self->sym, ibase, fname)
                             && got >= want) {
                             if (got > want) {
                                 if (vararg_closure_tail(self, args, want,
@@ -6515,7 +6515,7 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
     const char *trname;
     const char *trtext;
     if (self->sup->is_iface_type_text(ibase, &trname)) {
-        int t = self->sym->find_trait(trname);
+        int t = frontend::sym::sym_adt_find_trait(self->sym, trname);
         int mi, ok = 0;
         if (t >= 0) {
             for (mi = 0; mi < self->sym->traits[t].nm; mi++)
@@ -6526,7 +6526,7 @@ static int pf_call_trait(struct Expr *self, int m, const char *fname, const char
             self->arena->nodes[m].text = trname;
             if (!self->arena->nodes[m].text) return self->sup->fail("out of memory");
         }
-    } else if ((trtext = self->sym->method_trait_text(rtype, fname)) != 0) {
+    } else if ((trtext = frontend::sym::sym_adt_method_trait_text(self->sym, rtype, fname)) != 0) {
         const char *tr2;
         /* PH-51 D51-1: the same pointer-receiver defect on
            the trait dispatch path; an interface pointer
@@ -6704,7 +6704,7 @@ static int pf_call_static(struct Expr *self, int n, int m, const char *fname, in
                        different signatures, so every
                        arity-fitting candidate is asked;
                        one accepting is enough. */
-                    tt = self->sym->find_trait(hm[mi2].trait);
+                    tt = frontend::sym::sym_adt_find_trait(self->sym, hm[mi2].trait);
                     tm = -1;
                     if (tt >= 0) {
                         for (tm = 0; tm < self->sym->traits[tt].nm; tm++)

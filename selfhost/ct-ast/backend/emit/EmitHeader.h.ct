@@ -93,7 +93,7 @@ pub struct EmitHeader {
 pub int adoption_default_only(struct Emitter *e, int si, const char *tname)
 {
     int ti, mi;
-    ti = e->sym->find_trait(tname);
+    ti = frontend::sym::sym_adt_find_trait(e->sym, tname);
     if (ti < 0) return 0;
     if (impl_exists_anywhere(e->arena, si, tname)) return 0;
     if (e->sym->traits[ti].nm == 0) return 0;
@@ -171,25 +171,25 @@ impl EmitHeader for Emitter {
                 tname = backend::lir::lmod_plan_row_text(r);
                 if (backend::lir::lmod_plan_row_aux(r))
                     fprintf(self->out, "const struct %s_vtbl %s_%s_vtable;\n",
-                            tname, self->sym->struct_at(si)->name, tname);
+                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
                 else
                     fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused));\n",
-                            tname, self->sym->struct_at(si)->name, tname);
+                            tname, frontend::sym::sym_adt_struct_at(self->sym, si)->name, tname);
             } else if (kind == LPS_DROPPROTO) {
                 if (si < 0 || si >= self->sym->nstructs) continue;
                 if (backend::lir::lmod_plan_row_aux(r) == 2)
                     fprintf(self->out, "void %s_Drop_drop(void *self);\n",
-                            self->sym->struct_at(si)->name);
+                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                 else if (backend::lir::lmod_plan_row_aux(r) == 3)
                     fprintf(self->out, "extern void %s_Drop_drop(void *self);\n",
-                            self->sym->struct_at(si)->name);
+                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
                 else
                     fprintf(self->out, "static void __attribute__((unused)) %s_Drop_drop(void *self);\n",
-                            self->sym->struct_at(si)->name);
+                            frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             } else if (kind == LPS_HANDBAK) {
                 if (si < 0 || si >= self->sym->nstructs) continue;
                 fprintf(self->out, "static void __attribute__((unused)) %s_Handback_handback(void *self);\n",
-                        self->sym->struct_at(si)->name);
+                        frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             }
         }
         if (self->sym->nstructs) fputs("\n", self->out);
@@ -210,9 +210,9 @@ impl EmitHeader for Emitter {
             si = backend::lir::lmod_plan_row_node(r);
             if (si < 0 || si >= self->sym->nstructs) continue;
             if (backend::lir::lmod_plan_row_aux(r))
-                fprintf(self->out, "union %s;\n", self->sym->struct_at(si)->name);
+                fprintf(self->out, "union %s;\n", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             else
-                fprintf(self->out, "struct %s;\n", self->sym->struct_at(si)->name);
+                fprintf(self->out, "struct %s;\n", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
         }
         return 0;
     }

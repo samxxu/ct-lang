@@ -225,14 +225,14 @@ static int agg_struct_index(struct Stmt *self, const char *typebuf)
     if (strcmp(base, "String") == 0 || strncmp(base, "Vec_", 4) == 0
         || strncmp(base, "Map_", 4) == 0)
         return -1;
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return -1;
-    if (self->sym->struct_at(si)->has_drop_impl) return -1;
-    if (self->sym->struct_at(si)->nfields <= 0) return -1;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
+    if (frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl) return -1;
+    if (frontend::sym::sym_adt_struct_at(self->sym, si)->nfields <= 0) return -1;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
         const char *iface;
 
-        ft = self->sym->struct_field_at(si, fi)->type;
+        ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
         if (!ft || !ft[0]) return -1;
         if (strchr(ft, '[') || strstr(ft, "Vec_") || strstr(ft, "Map_")
             || strchr(ft, '*') || strchr(ft, '('))
@@ -243,7 +243,7 @@ static int agg_struct_index(struct Stmt *self, const char *typebuf)
            a value copy with its own ownership rules; both stay on the legacy
            path (E-TYPE-002) until this channel grows the matching support. */
         if (self->sup->is_iface_type_text(ft, &iface)) return -1;
-        if (self->sym->find_struct(ft) >= 0) return -1;
+        if (frontend::sym::sym_adt_find_struct(self->sym, ft) >= 0) return -1;
     }
     return si;
 }
@@ -293,7 +293,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
                 "in this form; use a flat positional list on an automatic local, "
                 "or assign each field after `{0}`",
                 self->mem->path);
-        if (count >= self->sym->struct_at(si)->nfields)
+        if (count >= frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)
             return tool::diag::ct_sem_error(self->lex->tokline,
                 self->lex->tokstart - self->lex->lstart + 1,
                 "too many items in the aggregate initializer",
@@ -328,7 +328,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
                     "when the receiver is itself a call result; bind it first",
                     self->mem->path);
         }
-        ft = self->sym->struct_field_at(si, count)->type;
+        ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, count)->type;
         if (self->ex->lit_coerce(ft, e) != 0) return -1;
         if (!self->static_decl) {
             e = self->ex->binding_convert(e, ft, eline, ecol);
@@ -351,7 +351,7 @@ static int parse_struct_agg_init(struct Stmt *self, int n, int si)
         if (m < 0) return -1;
         self->arena->nodes[m].a = v;
         self->arena->nodes[m].text2 =
-            runtime::text::ct_intern(self->sym->struct_field_at(si, count)->name);
+            runtime::text::ct_intern(frontend::sym::sym_adt_struct_field_at(self->sym, si, count)->name);
         if (!self->arena->nodes[m].text2)
             return self->sup->fail("out of memory");
         self->arena->nodes[m].line = eline;
@@ -704,7 +704,7 @@ static int mark_borrow(struct Stmt *self, int n, int line, int col)
             base = runtime::text::ct_intern_len(tp, (int)bl);
         }
         if (!base) return self->sup->fail("out of memory");
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0 || self->arena->nodes[d].a < 0)
             return tool::diag::ct_sem_error(line, col,
                                    "'borrow' requires an initialiser of struct pointer type",
@@ -731,10 +731,10 @@ static int mark_borrow(struct Stmt *self, int n, int line, int col)
                                        self->mem->path);
             }
         }
-        if (!self->sym->struct_at(si)->uses_handback)
+        if (!frontend::sym::sym_adt_struct_at(self->sym, si)->uses_handback)
             return tool::diag::ct_sem_error(line, col, tool::sh::ct_scratch_fmt(
                 "struct '%s' does not use trait 'Handback'", base), self->mem->path);
-        if (!self->sym->struct_at(si)->has_handback_impl) {
+        if (!frontend::sym::sym_adt_struct_at(self->sym, si)->has_handback_impl) {
             /* the impl table is per unit (design E-B), so a cross-unit impl is
                not visible here; the message says "in this unit" rather than
                claiming the impl does not exist (SH-38 / SH-39) */
@@ -1250,11 +1250,11 @@ static int stmt_owning_struct(struct Stmt *self, const char *typebuf)
     b = typebuf;
     if (strncmp(b, "struct ", 7) == 0) b += 7;
     while (*b == ' ') b++;
-    si = self->sym->find_struct(b);
+    si = frontend::sym::sym_adt_find_struct(self->sym, b);
     if (si < 0) return 0;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-        if (!self->sym->struct_field_at(si, fi)->dims[0]
-            && frontend::sym::ct_is_string_value_type(self->sym->struct_field_at(si, fi)->type))
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+        if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]
+            && frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type))
             return 1;
     return 0;
 }
@@ -2154,8 +2154,8 @@ impl StmtOps for Stmt {
                 while (dl > 0 && (dp[dl - 1] == '*' || dp[dl - 1] == ' ')) dl = dl - 1;
                 self->arena->nodes[s].text = runtime::text::ct_intern_len(dp, (int)dl);
                 if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
-                si = self->sym->find_struct(self->arena->nodes[s].text);
-                if (si < 0 || !self->sym->struct_at(si)->uses_drop) {
+                si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[s].text);
+                if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
                     self->arena->nodes[s].text = runtime::text::ct_intern("");
                     if (!self->arena->nodes[s].text) return self->sup->fail("out of memory");
                 }
@@ -3258,7 +3258,7 @@ impl StmtOps for Stmt {
                    alone must not turn the declaration into an interface slot,
                    so the name has to be a declared trait. */
                 if (self->sup->iface_ref_type_text(typebuf, &tr, &ip)
-                    && self->sym->find_trait(tr) >= 0) {
+                    && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
                     if (self->sup->expr_is_slice(self->arena->nodes[n].a))
                         return tool::diag::ct_sem_error(iline, icol,
                             tool::sh::ct_scratch_fmt(
@@ -3620,7 +3620,7 @@ impl StmtOps for Stmt {
                When the source is an automatic-storage local and the slot
                outlives the frame, the interface value borrows a dead object. */
             if (tt[0] && self->sup->iface_ref_type_text(tt, &tr, &ip)
-                && self->sym->find_trait(tr) >= 0
+                && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0
                 && self->sup->iface_escape_warn(e, k, rhs, rline, rcol) != 0)
                 return -1;
             /* D-029: assigning a function / function pointer to a function
@@ -3662,7 +3662,7 @@ impl StmtOps for Stmt {
                 }
             }
             if (self->sup->iface_ref_type_text(tt, &tr, &ip)
-                && self->sym->find_trait(tr) >= 0) {
+                && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0) {
                 if (self->sup->expr_is_slice(rhs))
                     return tool::diag::ct_sem_error(rline, rcol,
                         tool::sh::ct_scratch_fmt(

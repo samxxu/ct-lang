@@ -237,7 +237,7 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         fprintf(self->out, "    *(%s) = %s_retain(%s);\n", dst, base, src);
         return 0;
     }
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) {
         fprintf(self->out, "    *(%s) = *(%s);\n", dst, src);
         return 0;
@@ -250,10 +250,10 @@ pub int Box_emit_copy_at(struct Emitter *self, const char *ctype, const char *ds
         tool::sh::ct_text_free(&nd, &ndcap);
         return -1;
     }
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        const char *ft = self->sym->struct_field_at(si, fi)->type;
-        const char *dims = self->sym->struct_field_at(si, fi)->dims;
-        const char *fn = self->sym->struct_field_at(si, fi)->name;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        const char *dims = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims;
+        const char *fn = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name;
         int rc;
         if (dims[0]) continue;          /* arrays are the explicit Drop body's */
         if (!Box_type_owns(self, ft, depth + 1)) continue;
@@ -302,19 +302,19 @@ pub int Box_emit_release_at(struct Emitter *self, const char *ctype, const char 
         fprintf(self->out, "    %s_release(%s);\n", base, expr);
         return 0;
     }
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
-    if (!self->sym->struct_at(si)->is_inst && self->sym->struct_at(si)->has_drop_impl) {
+    if (!frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst && frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl) {
         fprintf(self->out, "    %s_Drop_drop(%s);\n", base, expr);
         return 0;
     }
     /* S1a-0 C2p-8: the nested field expression is generated text whose depth
        is the payload's, so it is built in a growable block, not a row. */
     if (tool::sh::ct_text_init(&at, &acap, 64) != 0) return -1;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        const char *ft = self->sym->struct_field_at(si, fi)->type;
-        const char *dims = self->sym->struct_field_at(si, fi)->dims;
-        const char *fn = self->sym->struct_field_at(si, fi)->name;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        const char *dims = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims;
+        const char *fn = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name;
         if (dims[0]) {
             /* one dimension of owning elements; a multi-dimensional array is
                left to the explicit Drop body (the same rule the Drop glue
@@ -373,16 +373,16 @@ pub int Box_type_owns(struct Emitter *self, const char *ctype, int depth)
         || strncmp(base, "Result_", 7) == 0)
         return 1;
     if (inst_is_builtin_Box(base)) return 1;
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
-    if (self->sym->struct_at(si)->is_inst) {
+    if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst) {
         /* a user generic instance: judge its concrete fields */
-    } else if (self->sym->struct_at(si)->has_drop_impl) {
+    } else if (frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl) {
         return 1;
     }
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        const char *ft = self->sym->struct_field_at(si, fi)->type;
-        const char *dims = self->sym->struct_field_at(si, fi)->dims;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        const char *dims = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims;
         if (dims[0]) {
             if (Box_type_owns(self, ft, depth + 1)) return 1;
         } else if (Box_type_owns(self, ft, depth + 1)) {
@@ -411,11 +411,11 @@ pub int elem_type_owns(struct Emitter *self, const char *ctype, int depth)
     base = ctype;
     if (strncmp(base, "struct ", 7) == 0) base += 7;
     if (inst_is_builtin_Box(base)) return 1;
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        const char *ft = self->sym->struct_field_at(si, fi)->type;
-        if (self->sym->struct_field_at(si, fi)->dims[0]) continue;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
         if (elem_type_owns(self, ft, depth + 1)) return 1;
     }
     return 0;
@@ -486,7 +486,7 @@ pub int elem_has_protocol(struct Emitter *self, const char *elem)
     /* Plain struct: inherent impls are N_IMPL nodes in the arena (they are not
        registered in the global ct_impls table, which only holds generic
        impls). Walk the arena for N_IMPL nodes whose aux is this struct row. */
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
     got_r = 0;
     got_rel = 0;
@@ -547,13 +547,13 @@ static int elem_emit_life_at(struct Emitter *self, const char *ctype, const char
                 retain ? "retain" : "release", expr);
         return 0;
     }
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
     if (tool::sh::ct_text_init(&at, &acap, 64) != 0) return -1;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        const char *ft = self->sym->struct_field_at(si, fi)->type;
-        const char *fn = self->sym->struct_field_at(si, fi)->name;
-        if (self->sym->struct_field_at(si, fi)->dims[0]) continue;
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        const char *fn = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name;
+        if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
         if (!elem_type_owns(self, ft, depth + 1)) continue;
         if (tool::sh::ct_text_reset(&at, &acap, 64) != 0
             || tool::sh::ct_text_printf(&at, &acap, "&((%s)->%s)", expr, fn) != 0) {
@@ -1179,7 +1179,7 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
        S1a-0 C2p-8: a formal-limit scratch block, so a 2000-byte trait
        argument is not cut at the old 160-byte caller row. */
     cuse = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
-    if (self->sym->impl_use_concrete(tname, ins[ii].nargs,
+    if (frontend::sym::sym_adt_impl_use_concrete(self->sym, tname, ins[ii].nargs,
                              ins[ii].carg, ins[ii].ctype, -1,
                              (char *)cuse, TEXT_LIMIT) != 0)
         return -1;
@@ -1200,7 +1200,7 @@ static int impl_emit_method_inner(struct Emitter *self, int ki, int ii, int m, i
            with its key suffix; a unique name is the bare method and keeps the
            symbol byte-identical. */
         const char *tslot = self->arena->nodes[m].text2;
-        int ti_e = self->sym->find_trait(tname);
+        int ti_e = frontend::sym::sym_adt_find_trait(self->sym, tname);
         if (ti_e >= 0) {
             const char *sl = frontend::parse::ct_trait_impl_slot_text(
                                  ti_e, self->arena, m);
@@ -1345,19 +1345,19 @@ pub int impl_emit_one(struct Emitter *self, int ki, int ii)
     if (im[ki].use[0]) {
         int first = 1;
         int builtin = (strcmp(im[ki].use, "Drop") == 0 || strcmp(im[ki].use, "Handback") == 0)
-                      && self->sym->find_trait(im[ki].use) < 0;
+                      && frontend::sym::sym_adt_find_trait(self->sym, im[ki].use) < 0;
         /* P36 S1a: the built-in `Drop`/`Handback` have no vptr, no vtable and
            no vtable type, so a generic impl of them emits only the methods. */
         if (!builtin) {
             cuse = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
-            if (self->sym->impl_use_concrete(im[ki].use, ins[ii].nargs,
+            if (frontend::sym::sym_adt_impl_use_concrete(self->sym, im[ki].use, ins[ii].nargs,
                                      ins[ii].carg, ins[ii].ctype, -1,
                                      (char *)cuse, TEXT_LIMIT) != 0)
                 return -1;
             fprintf(self->out, "static const struct %s_vtbl %s_%s_vtable __attribute__((unused)) = {\n",
                     cuse, ins[ii].name, cuse);
             for (m = self->arena->nodes[im[ki].node].a; m >= 0; m = self->arena->nodes[m].next) {
-                int ti_e = self->sym->find_trait(cuse);
+                int ti_e = frontend::sym::sym_adt_find_trait(self->sym, cuse);
                 const char *vsl = self->arena->nodes[m].text2;
                 if (ti_e >= 0) {
                     const char *sl = frontend::parse::ct_trait_impl_slot_text(
@@ -1515,7 +1515,7 @@ pub int inst_emit_elem_method_protos(struct Emitter *self, const char *elem)
     if (frontend::sym::ct_is_container_type(elem)) return 0;
     if (strncmp(elem, "struct ", 7) != 0) return 0;
     base = elem + 7;
-    si = self->sym->find_struct(base);
+    si = frontend::sym::sym_adt_find_struct(self->sym, base);
     if (si < 0) return 0;
     want = runtime::text::ct_internf("struct %s", base);
     if (!want) return -1;
@@ -1702,7 +1702,7 @@ pub int write_unit_header_body(struct Emitter *self, int u, const char *guard)
         for (r = 0; r < nr; r++) {
             if (backend::lir::lmod_plan_row_kind(r) != LPS_DROP || backend::lir::lmod_plan_row_unit(r) != u) continue;
             fprintf(self->out, "void %s_Drop_drop(void *);\n",
-                    self->sym->struct_at(backend::lir::lmod_plan_row_node(r))->name);
+                    frontend::sym::sym_adt_struct_at(self->sym, backend::lir::lmod_plan_row_node(r))->name);
         }
     }
 

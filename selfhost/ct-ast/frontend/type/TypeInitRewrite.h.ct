@@ -55,10 +55,10 @@ pub int tc_type_has_array_init(struct TypeCheck *self, const char *type)
         base = type;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
         while (*base == ' ') base++;
-        si = self->sym->find_struct(base);
-        for (fi = 0; si >= 0 && fi < self->sym->struct_at(si)->nfields; fi++) {
-            const char *ft = self->sym->struct_field_at(si, fi)->type;
-            if (!self->sym->struct_field_at(si, fi)->dims[0]) continue;
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
+        for (fi = 0; si >= 0 && fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+            if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
             if (strchr(ft, '*') != 0) continue;
             if (tc_needs_init(self, ft)) return 1;
         }
@@ -82,11 +82,11 @@ pub int tc_needs_init(struct TypeCheck *self, const char *type)
         tb = runtime::text::ct_intern_len(base, (int)tl);
         if (!tb) return 0;
         if (strchr(tb, '*') != 0) return 0;
-        si = self->sym->find_struct(tb);
+        si = frontend::sym::sym_adt_find_struct(self->sym, tb);
         if (si < 0) return 0;
-        if (self->sym->struct_at(si)->nuse > 0) return 1;
-        for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-            const char *ft = self->sym->struct_field_at(si, fi)->type;
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->nuse > 0) return 1;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            const char *ft = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
             if (strchr(ft, '*') != 0) continue;
             if (tc_needs_init(self, ft)) return 1;
         }
@@ -131,15 +131,15 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         /* the field must be an interface (value or pointer) of a known struct */
         if (ok && strncmp(base, "struct ", 7) == 0) base += 7;
         while (ok && *base == ' ') base++;
-        si = ok ? self->sym->find_struct(base) : -1;
+        si = ok ? frontend::sym::sym_adt_find_struct(self->sym, base) : -1;
         if (si < 0) ok = 0;
         fi = -1;
-        for (u = 0; ok && u < self->sym->struct_at(si)->nfields; u++)
-            if (strcmp(self->sym->struct_field_at(si, u)->name, fname) == 0) fi = u;
-        if (ok && (fi < 0 || self->sym->struct_field_at(si, fi)->dims[0])) ok = 0;
+        for (u = 0; ok && u < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; u++)
+            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, u)->name, fname) == 0) fi = u;
+        if (ok && (fi < 0 || frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0])) ok = 0;
         is_ptr = 0;
         if (ok) {
-            ftype = self->sym->struct_field_at(si, fi)->type;
+            ftype = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
             if (!tc_iface_ref_type_text(self, ftype, &tname, &is_ptr)) ok = 0;
         }
 
@@ -176,9 +176,9 @@ pub int tc_init_item_text(struct TypeCheck *self, const char *stype, const char 
         if (ok && !tc_concrete_struct_text(self, vtype, &sname, &vptr)) ok = 0;
         if (ok && srcptr && vptr) ok = 0;     /* `&p` on a struct pointer is not an interface-box source */
         found = 0;
-        si = ok ? self->sym->find_struct(sname) : -1;
-        for (u = 0; ok && si >= 0 && u < self->sym->struct_at(si)->nuse; u++)
-            if (strcmp(self->sym->struct_at(si)->use[u], tname) == 0) found = 1;
+        si = ok ? frontend::sym::sym_adt_find_struct(self->sym, sname) : -1;
+        for (u = 0; ok && si >= 0 && u < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; u++)
+            if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[u], tname) == 0) found = 1;
         if (ok && !found) ok = 0;
 
         if (!ok) {

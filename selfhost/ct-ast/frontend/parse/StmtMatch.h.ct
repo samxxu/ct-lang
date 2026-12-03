@@ -813,23 +813,23 @@ impl StmtMatch for Stmt {
                 else if (strncmp(r, "union ", 6) == 0) r += 6;
                 else if (strncmp(r, "enum ", 5) == 0) r += 5;
                 adt = frontend::sym::ct_adt_from_type(r);
-                if (adt < 0) si = self->sym->find_struct(r);
+                if (adt < 0) si = frontend::sym::sym_adt_find_struct(self->sym, r);
             }
         }
         if (adt < 0 && si < 0) {
             if (strncmp(b, "struct ", 7) == 0) {
                 const char *base = b + 7;
-                si = self->sym->find_struct(base);
+                si = frontend::sym::sym_adt_find_struct(self->sym, base);
                 if (si < 0) {
                     const char *rr = frontend::sym::sym_type_resolve_text(self->sym, base);
                     if (rr && strncmp(rr, "struct ", 7) == 0)
-                        si = self->sym->find_struct(rr + 7);
+                        si = frontend::sym::sym_adt_find_struct(self->sym, rr + 7);
                 }
                 g_pat.cbase = runtime::text::ct_intern(base);
             } else if (strncmp(b, "union ", 6) == 0 || strncmp(b, "enum ", 5) == 0) {
                 g_pat.cbase = runtime::text::ct_intern(b);
             } else {
-                si = self->sym->find_struct(b);
+                si = frontend::sym::sym_adt_find_struct(self->sym, b);
                 g_pat.cbase = runtime::text::ct_intern(b);
             }
         } else {
@@ -1229,7 +1229,7 @@ impl StmtMatch for Stmt {
 
             if (kind != PAT_K_STRUCT) {
                 int other;
-                other = self->sym->find_struct(bname);
+                other = frontend::sym::sym_adt_find_struct(self->sym, bname);
                 if (other < 0)
                     snprintf(msgbuf, sizeof msgbuf,
                              "struct pattern names '%s', which is not a declared struct",
@@ -1240,7 +1240,7 @@ impl StmtMatch for Stmt {
                              bname, type);
                 return tool::diag::ct_sem_error(line, col, msgbuf, self->mem->path);
             }
-            sd = self->sym->struct_at(si);
+            sd = frontend::sym::sym_adt_struct_at(self->sym, si);
             if (strcmp(bname, sd->name) != 0 && strcmp(bname, g_pat.cbase) != 0) {
                 /* an alias spelling (`typedef struct Point P`) is legal too */
                 const char *rr;

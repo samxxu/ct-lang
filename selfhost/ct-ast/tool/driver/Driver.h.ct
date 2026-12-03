@@ -951,7 +951,7 @@ impl DriverOps for Driver {
         self->mem->ret_owned = 0;
         self->sym->ntype = 0;
         frontend::sym::sym_type_index_drop(self->sym);
-        self->sym->sindex_drop();
+        frontend::sym::sym_adt_index_drop(self->sym);
         self->sym->ntraits = 0;
         self->sym->nstructs = 0;
         self->sym->nstruct_inst = 0;

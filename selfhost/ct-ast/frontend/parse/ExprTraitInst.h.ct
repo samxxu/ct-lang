@@ -170,7 +170,7 @@ impl ExprTraitInst for Expr {
             tname = frontend::sym::sym_type_resolve_text(self->sym, tok);
         }
         if (!tname) return self->sup->fail("out of memory");
-        sti = self->sym->find_trait(tname);
+        sti = frontend::sym::sym_adt_find_trait(self->sym, tname);
         if (sti < 0 || self->sym->traits[sti].ntparams == 0)
             return self->sup->fail("internal: generic trait row vanished");
         self->sup->lex_next();
@@ -262,7 +262,7 @@ impl ExprTraitInst for Expr {
         if (self->lex->tok != T_PUNCT || !self->lex->tok_is(">"))
             return self->sup->fail("expected '>' after the type arguments");
         self->sup->lex_next();
-        ni = self->sym->trait_inst(tname, nargs, carg, ctype, self->cur_unit);
+        ni = frontend::sym::sym_adt_trait_inst(self->sym, tname, nargs, carg, ctype, self->cur_unit);
         if (ni < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
         canon = trait_inst_spell(tname, nargs, carg);
         if (!canon) return self->sup->fail("out of memory");

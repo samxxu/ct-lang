@@ -175,8 +175,8 @@ pub int argtype_mismatch_text(struct Expr *self, int args, int fi, int ti, int m
             for (q = at; *q; q++) if (*q == '*') adp++;
             r = arg_class_text(ft, at, &fb, &ab);
             if (r == 2) {
-                int fs = self->sym->find_struct(fb + 6);
-                int as = self->sym->find_struct(ab + 6);
+                int fs = frontend::sym::sym_adt_find_struct(self->sym, fb + 6);
+                int as = frontend::sym::sym_adt_find_struct(self->sym, ab + 6);
                 r = (fs < 0 || as < 0) ? -1 : ((fs != as) ? 2 : 0);
             }
             if (r == 2) {
@@ -218,7 +218,7 @@ impl ExprCallCheck for Expr {
     int map_arity(int line, int col, const char *trait, const char *method, int got)
     {
         int ti, mi, want;
-        ti = self->sym->find_trait(trait);
+        ti = frontend::sym::sym_adt_find_trait(self->sym, trait);
         if (ti < 0) return 0;
         for (mi = 0; mi < self->sym->traits[ti].nm; mi++)
             if (strcmp(self->sym->traits[ti].m[mi].name, method) == 0) break;

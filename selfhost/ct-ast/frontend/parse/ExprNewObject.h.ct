@@ -193,12 +193,12 @@ impl ExprNew for Expr {
             return tool::diag::ct_sem_error(nline, ncol,
                 "'new' only accepts a plain named struct type; pointers, arrays and generic instances are not boxed",
                 self->sup->mem->path);
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0)
             return tool::diag::ct_sem_error(nline, ncol,
                 "'new' only accepts a named struct type declared in this program",
                 self->sup->mem->path);
-        if (self->sym->struct_at(si)->is_template || self->sym->struct_at(si)->is_inst)
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template || frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst)
             return tool::diag::ct_sem_error(nline, ncol,
                 "'new' only accepts a named non-generic struct type; instantiate the generic first and box the value",
                 self->sup->mem->path);

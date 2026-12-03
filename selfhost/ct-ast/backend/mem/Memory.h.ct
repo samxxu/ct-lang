@@ -143,7 +143,7 @@ impl MemoryOps for Memory {
             while (bl > 0 && (tp[bl - 1] == '*' || tp[bl - 1] == ' ')) bl--;
             base = runtime::text::ct_intern_len(tp, (int)bl);
             if (!base) return self->fail("out of memory");
-            si = self->sym->find_struct(base);
+            si = frontend::sym::sym_adt_find_struct(self->sym, base);
             /* D49-1d: a zero initializer owns nothing, so it neither needs an
                allocation nor enters the AutoDrop ledger; the release's `if (p)`
                guard already makes a runtime zero a no-op. */
@@ -163,7 +163,7 @@ impl MemoryOps for Memory {
                 if (!msg) return self->fail("out of memory");
                 return tool::diag::ct_sem_error(line, 1, msg, self->path);
             }
-            if (si < 0 || !self->sym->struct_at(si)->uses_drop) {
+            if (si < 0 || !frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
                 msg = runtime::text::ct_internf(
                     "struct '%s' does not use trait 'Drop'", base);
                 if (!msg) return self->fail("out of memory");
@@ -248,7 +248,7 @@ impl MemoryOps for Memory {
         if (!rt) return 0;
         if (strchr(rt, '*')) return 0;
         if (strncmp(rt, "struct ", 7) != 0) return 0;
-        return strcmp(rt + 7, self->sym->struct_at(si)->name) == 0;
+        return strcmp(rt + 7, frontend::sym::sym_adt_struct_at(self->sym, si)->name) == 0;
     }
 
     /* Does any name in the expression spell `name`? Field names count too: L2
@@ -331,8 +331,8 @@ impl MemoryOps for Memory {
         rt = runtime::text::ct_intern_len(ret, (int)bl);
         if (!rt) return 0;
         if (strncmp(rt, "struct ", 7) == 0)
-            return strcmp(rt + 7, self->sym->struct_at(si)->name) == 0;
-        return strcmp(rt, self->sym->struct_at(si)->name) == 0;
+            return strcmp(rt + 7, frontend::sym::sym_adt_struct_at(self->sym, si)->name) == 0;
+        return strcmp(rt, frontend::sym::sym_adt_struct_at(self->sym, si)->name) == 0;
     }
 
     /* A declaration: `struct T *p = malloc(...)` (or a call to a function that
@@ -360,7 +360,7 @@ impl MemoryOps for Memory {
                 if (!base) return -1;
                 if (strncmp(base, "struct ", 7) == 0) sname = base + 7;
                 else sname = base;
-                si = self->sym->find_struct(sname);
+                si = frontend::sym::sym_adt_find_struct(self->sym, sname);
                 if (!heap && si >= 0 && self->arena->nodes[e].kind == N_CALL) {
                     int fi = frontend::sym::sym_fn_find(self->sym, self->arena->nodes[e].text2);
                     if (fi >= 0 && frontend::sym::sym_fn_at(self->sym, fi)->ret_owned)
@@ -501,7 +501,7 @@ impl MemoryOps for Memory {
         (void)self;
         kind = (path_line > 0) ? 2 : 0;
         if (frontend::sym::sym_scope_var_at(self->sym, vi)->st >= 0)
-            tname = self->sym->struct_at(frontend::sym::sym_scope_var_at(self->sym, vi)->st)->name;
+            tname = frontend::sym::sym_adt_struct_at(self->sym, frontend::sym::sym_scope_var_at(self->sym, vi)->st)->name;
         else
             tname = "";
         if (tool::diag::ct_leak_warn(kind, frontend::sym::sym_scope_var_at(self->sym, vi)->own_line, path_line, self->path,

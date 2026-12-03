@@ -217,8 +217,8 @@ impl ExprAdt for Expr {
             rc = arg_class_text(adts[adt].variants[v].fields[k].type, aty, &fb, &ab);
             if (rc == 2) {
                 int fs, as;
-                fs = self->sym->find_struct(fb + 6);
-                as = self->sym->find_struct(ab + 6);
+                fs = frontend::sym::sym_adt_find_struct(self->sym, fb + 6);
+                as = frontend::sym::sym_adt_find_struct(self->sym, ab + 6);
                 if (fs < 0 || as < 0 || fs == as) rc = 0;
             }
             if (rc != 1) continue;

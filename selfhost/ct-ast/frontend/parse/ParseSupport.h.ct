@@ -1002,7 +1002,7 @@ impl SupportOps for ParseSupport {
         if (!strncmp(name, "__ct_", 5))
             return self->fail("identifier '__ct_' is reserved for the compiler");
         self->sym->errmsg = "";
-        i = self->sym->add_struct(name);
+        i = frontend::sym::sym_adt_add_struct(self->sym, name);
         if (i < 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
@@ -1016,7 +1016,7 @@ impl SupportOps for ParseSupport {
         int i;
         if (!strncmp(name, "__ct_", 5))
             return self->fail("identifier '__ct_' is reserved for the compiler");
-        i = self->sym->add_trait(name);
+        i = frontend::sym::sym_adt_add_trait(self->sym, name);
         if (i < 0) return self->fail(frontend::sym::sym_scope_last_error(self->sym));
         return i;
     }
@@ -1025,7 +1025,7 @@ impl SupportOps for ParseSupport {
     {
         const char *why;
         self->sym->errmsg = "";
-        if (self->sym->method_trait(stype, method, tout, (int)tcap) != 0) {
+        if (frontend::sym::sym_adt_method_trait(self->sym, stype, method, tout, (int)tcap) != 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
@@ -1038,7 +1038,7 @@ impl SupportOps for ParseSupport {
     const char *method_trait_amb_text(const char *stype, const char *method,
                                       const char *first)
     {
-        return self->sym->method_trait_amb_text(stype, method, first);
+        return frontend::sym::sym_adt_method_trait_amb_text(self->sym, stype, method, first);
     }
 
     int method_trait_amb(const char *stype, const char *method, const char *first,
@@ -1046,7 +1046,7 @@ impl SupportOps for ParseSupport {
     {
         const char *why;
         self->sym->errmsg = "";
-        if (self->sym->method_trait_amb(stype, method, first, other, (int)ocap) != 0) {
+        if (frontend::sym::sym_adt_method_trait_amb(self->sym, stype, method, first, other, (int)ocap) != 0) {
             why = frontend::sym::sym_scope_last_error(self->sym);
             if (why[0]) return self->fail(why);
             return -1;
@@ -1123,16 +1123,16 @@ impl SupportOps for ParseSupport {
     {
         int si, k;
         if (!self->sym || !trait[0]) return 0;
-        si = self->sym->find_struct(name);
+        si = frontend::sym::sym_adt_find_struct(self->sym, name);
         if (si < 0) return 0;
-        for (k = 0; k < self->sym->struct_at(si)->nuse; k++)
-            if (strcmp(self->sym->struct_at(si)->use[k], trait) == 0) return 0;
-        if (self->sym->struct_at(si)->nuse >= 64) return 0;
-        self->sym->struct_at(si)->use[self->sym->struct_at(si)->nuse] =
+        for (k = 0; k < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; k++)
+            if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[k], trait) == 0) return 0;
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->nuse >= 64) return 0;
+        frontend::sym::sym_adt_struct_at(self->sym, si)->use[frontend::sym::sym_adt_struct_at(self->sym, si)->nuse] =
             runtime::text::ct_intern(trait);
-        if (!self->sym->struct_at(si)->use[self->sym->struct_at(si)->nuse])
+        if (!frontend::sym::sym_adt_struct_at(self->sym, si)->use[frontend::sym::sym_adt_struct_at(self->sym, si)->nuse])
             return self->fail("out of memory");
-        self->sym->struct_at(si)->nuse++;
+        frontend::sym::sym_adt_struct_at(self->sym, si)->nuse++;
         return 0;
     }
 

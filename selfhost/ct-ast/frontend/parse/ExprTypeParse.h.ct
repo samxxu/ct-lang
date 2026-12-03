@@ -882,7 +882,7 @@ impl ExprTypeParse for Expr {
                         if (!self->last_bare_tag) return self->sup->fail("out of memory");
                     }
                     3 => {
-                        int sti = self->sym->find_trait(rname);
+                        int sti = frontend::sym::sym_adt_find_trait(self->sym, rname);
                         self->saw_trait = 1;
                         if (sti >= 0 && self->sym->traits[sti].is_static)
                             return self->sup->fail("a static trait has no interface value");

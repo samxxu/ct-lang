@@ -263,14 +263,14 @@ pub const char *ctype_member_or_arrow(struct Expr *self, int n, int *array_depth
     }
     ty = tmp;
     if (strncmp(ty, "struct ", 7) == 0) ty += 7;
-    si = self->sym->find_struct(ty);
+    si = frontend::sym::sym_adt_find_struct(self->sym, ty);
     if (si < 0) return (const char *)0;
-    for (i = 0; i < self->sym->struct_at(si)->nfields; i++) {
-        if (strcmp(self->sym->struct_field_at(si, i)->name,
+    for (i = 0; i < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; i++) {
+        if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->name,
                    self->arena->nodes[n].text2) != 0) continue;
-        f = self->ctype_expand_text(self->sym->struct_field_at(si, i)->type, 0);
+        f = self->ctype_expand_text(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->type, 0);
         if (!f) return (const char *)0;
-        for (ty = self->sym->struct_field_at(si, i)->dims; *ty; ty++)
+        for (ty = frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->dims; *ty; ty++)
             if (*ty == '[') (*array_depth)++;
         return f;
     }
@@ -360,7 +360,7 @@ pub const char *ctype_mcall(struct Expr *self, int n, int *array_depth, int dept
         if (rs) return rs;
         return self->ctype_expand_text(self->arena->nodes[i].text, 0);
     }
-    si = self->sym->find_trait(self->arena->nodes[n].text);
+    si = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
     if (si < 0) return (const char *)0;
     for (i = 0; i < self->sym->traits[si].nm; i++) {
         if (strcmp(self->sym->traits[si].m[i].name,
@@ -831,12 +831,12 @@ impl ExprStaticType for Expr {
         if (n == 0) return 0;
         base = runtime::text::ct_intern_len(base, (int)n);
         if (!base) return 0;
-        s = self->sym->find_struct(base);
+        s = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (s < 0) return 0;
-        for (fi = 0; fi < self->sym->struct_at(s)->nfields; fi++) {
-            if (strcmp(self->sym->struct_field_at(s, fi)->name, field) != 0) continue;
-            if (strstr(self->sym->struct_field_at(s, fi)->type, "(*")) return 1;
-            ti = frontend::sym::sym_type_find(self->sym, self->sym->struct_field_at(s, fi)->type);
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, s)->nfields; fi++) {
+            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->name, field) != 0) continue;
+            if (strstr(frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->type, "(*")) return 1;
+            ti = frontend::sym::sym_type_find(self->sym, frontend::sym::sym_adt_struct_field_at(self->sym, s, fi)->type);
             return (ti >= 0 && self->sym->types[ti].kind == 4);
         }
         return 0;
@@ -1122,8 +1122,8 @@ impl ExprStaticType for Expr {
         r = arg_class_text(formal, actual, &fb, &ab);
         if (r != 2) return r;
         if (strncmp(fb, "struct", 6) != 0 || strncmp(ab, "struct", 6) != 0) return 2;
-        fs = self->sym->find_struct(fb + 6);
-        as = self->sym->find_struct(ab + 6);
+        fs = frontend::sym::sym_adt_find_struct(self->sym, fb + 6);
+        as = frontend::sym::sym_adt_find_struct(self->sym, ab + 6);
         if (fs < 0 || as < 0) return -1;
         return fs == as ? 0 : 1;
     }

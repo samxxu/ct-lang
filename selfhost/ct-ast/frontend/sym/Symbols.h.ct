@@ -1240,6 +1240,37 @@ pub int sym_scope_fail(struct Symbols *self, const char *msg);
 pub const char *sym_scope_last_error(struct Symbols *self);
 
 
+/* SH-126 B3: the adt-role narrow entries (same shape as the other
+   groups; the trait method stays the one implementation). */
+pub int sym_adt_add_meth_ann(struct Symbols *self, const char *host, const char *name, const int *pann, int nparams, int variadic);
+pub int sym_adt_meth_variadic(struct Symbols *self, const char *host, const char *name);
+pub int sym_adt_find_meth_ann(struct Symbols *self, const char *host, const char *name, int *pann, int cap);
+pub int sym_adt_find_struct(struct Symbols *self, const char *name);
+pub int sym_adt_index_build(struct Symbols *self);
+pub void sym_adt_index_put(struct Symbols *self, int si);
+pub void sym_adt_index_drop(struct Symbols *self);
+pub int sym_adt_add_struct(struct Symbols *self, const char *name);
+pub struct StructDef *sym_adt_struct_at(struct Symbols *self, int i);
+pub struct Field *sym_adt_struct_field_at(struct Symbols *self, int si, int fi);
+pub int sym_adt_ensure_struct_capacity(struct Symbols *self, int need);
+pub int sym_adt_ensure_struct_field_capacity(struct Symbols *self, int si, int need);
+pub int sym_adt_ensure_tmpl_field_capacity(struct Symbols *self, int ti, int need);
+pub int sym_adt_add_struct_inst(struct Symbols *self, const char *name);
+pub int sym_adt_find_trait(struct Symbols *self, const char *name);
+pub int sym_adt_add_trait(struct Symbols *self, const char *name);
+pub int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need);
+pub int sym_adt_ensure_trait_capacity(struct Symbols *self, int ti, int need);
+pub int sym_adt_ensure_meth_param_capacity(struct Symbols *self, int ti, int mi, int need);
+pub int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need);
+pub int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int need);
+pub int sym_adt_trait_inst(struct Symbols *self, const char *tname, int nargs, char **args, char **cargs, int owner);
+pub int sym_adt_impl_use_concrete(struct Symbols *self, const char *use, int nargs, char **args, char **cargs, int owner, char *out, int cap);
+pub int sym_adt_method_trait(struct Symbols *self, const char *stype, const char *method, char *tout, int tcap);
+pub const char *sym_adt_method_trait_text(struct Symbols *self, const char *stype, const char *method);
+pub int sym_adt_method_trait_amb(struct Symbols *self, const char *stype, const char *method, const char *first, char *other, int ocap);
+pub const char *sym_adt_method_trait_amb_text(struct Symbols *self, const char *stype, const char *method, const char *first);
+
+
 /* SH-126 B3 S10: one row-block grower for the type role. The five tables
    (`types` / `bares` / `aliases` / `taliases` / `gtaliases`) differ only in
    row type and initial cap; this is the same geometric grow to `CAP_LIMIT`,
@@ -4630,4 +4661,141 @@ int sym_scope_fail(struct Symbols *self, const char *msg)
 const char *sym_scope_last_error(struct Symbols *self)
 {
     return self->last_error();
+}
+
+/* SH-126 B3: sym_adt_* entry bodies; each forwards to the owning method. */
+
+int sym_adt_add_meth_ann(struct Symbols *self, const char *host, const char *name, const int *pann, int nparams, int variadic)
+{
+    return self->add_meth_ann(host, name, pann, nparams, variadic);
+}
+
+int sym_adt_meth_variadic(struct Symbols *self, const char *host, const char *name)
+{
+    return self->meth_variadic(host, name);
+}
+
+int sym_adt_find_meth_ann(struct Symbols *self, const char *host, const char *name, int *pann, int cap)
+{
+    return self->find_meth_ann(host, name, pann, cap);
+}
+
+int sym_adt_find_struct(struct Symbols *self, const char *name)
+{
+    return self->find_struct(name);
+}
+
+int sym_adt_index_build(struct Symbols *self)
+{
+    return self->sindex_build();
+}
+
+void sym_adt_index_put(struct Symbols *self, int si)
+{
+    self->sindex_put(si);
+}
+
+void sym_adt_index_drop(struct Symbols *self)
+{
+    self->sindex_drop();
+}
+
+int sym_adt_add_struct(struct Symbols *self, const char *name)
+{
+    return self->add_struct(name);
+}
+
+struct StructDef *sym_adt_struct_at(struct Symbols *self, int i)
+{
+    return self->struct_at(i);
+}
+
+struct Field *sym_adt_struct_field_at(struct Symbols *self, int si, int fi)
+{
+    return self->struct_field_at(si, fi);
+}
+
+int sym_adt_ensure_struct_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_struct_capacity(need);
+}
+
+int sym_adt_ensure_struct_field_capacity(struct Symbols *self, int si, int need)
+{
+    return self->ensure_struct_field_capacity(si, need);
+}
+
+int sym_adt_ensure_tmpl_field_capacity(struct Symbols *self, int ti, int need)
+{
+    return self->ensure_tmpl_field_capacity(ti, need);
+}
+
+int sym_adt_add_struct_inst(struct Symbols *self, const char *name)
+{
+    return self->add_struct_inst(name);
+}
+
+int sym_adt_find_trait(struct Symbols *self, const char *name)
+{
+    return self->find_trait(name);
+}
+
+int sym_adt_add_trait(struct Symbols *self, const char *name)
+{
+    return self->add_trait(name);
+}
+
+int sym_adt_ensure_trait_table_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_trait_table_capacity(need);
+}
+
+int sym_adt_ensure_trait_capacity(struct Symbols *self, int ti, int need)
+{
+    return self->ensure_trait_capacity(ti, need);
+}
+
+int sym_adt_ensure_meth_param_capacity(struct Symbols *self, int ti, int mi, int need)
+{
+    return self->ensure_meth_param_capacity(ti, mi, need);
+}
+
+int sym_adt_ensure_meth_ann_capacity(struct Symbols *self, int need)
+{
+    return self->ensure_meth_ann_capacity(need);
+}
+
+int sym_adt_ensure_meth_ann_param_capacity(struct Symbols *self, int mi, int need)
+{
+    return self->ensure_meth_ann_param_capacity(mi, need);
+}
+
+int sym_adt_trait_inst(struct Symbols *self, const char *tname, int nargs, char **args, char **cargs, int owner)
+{
+    return self->trait_inst(tname, nargs, args, cargs, owner);
+}
+
+int sym_adt_impl_use_concrete(struct Symbols *self, const char *use, int nargs, char **args, char **cargs, int owner, char *out, int cap)
+{
+    return self->impl_use_concrete(use, nargs, args, cargs, owner, out, cap);
+}
+
+int sym_adt_method_trait(struct Symbols *self, const char *stype, const char *method, char *tout, int tcap)
+{
+    return self->method_trait(stype, method, tout, tcap);
+}
+
+const char *sym_adt_method_trait_text(struct Symbols *self, const char *stype, const char *method)
+{
+    return self->method_trait_text(stype, method);
+}
+
+int sym_adt_method_trait_amb(struct Symbols *self, const char *stype, const char *method, const char *first, char *other, int ocap)
+{
+    return self->method_trait_amb(stype, method, first, other, ocap);
+}
+
+const char *sym_adt_method_trait_amb_text(struct Symbols *self, const char *stype, const char *method, const char *first)
+{
+    return self->method_trait_amb_text(stype, method, first);
 }

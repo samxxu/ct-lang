@@ -863,7 +863,7 @@ static int lw_method_param_ref(struct Lower *w, struct ct_texpr *t, int idx)
             tl++;
         }
         tn[tl < (int)sizeof(tn) ? tl : (int)sizeof(tn) - 1] = 0;
-        ti = sym->find_trait(tn);
+        ti = frontend::sym::sym_adt_find_trait(sym, tn);
         if (ti >= 0) {
             for (mi = 0; mi < sym->traits[ti].nm; mi++) {
                 struct MethodSig *ms = &sym->traits[ti].m[mi];
@@ -896,7 +896,7 @@ static int lw_method_param_ref(struct Lower *w, struct ct_texpr *t, int idx)
         if (hl > (int)sizeof(host) - 1) hl = (int)sizeof(host) - 1;
         memcpy(host, t->target_key, (size_t)hl);
         host[hl] = 0;
-        if (sym->find_meth_ann(host, dot + 1, pann, 16) == 0 && idx < 16)
+        if (frontend::sym::sym_adt_find_meth_ann(sym, host, dot + 1, pann, 16) == 0 && idx < 16)
             return pann[idx] == 2 || pann[idx] == 3;
     }
     return 0;

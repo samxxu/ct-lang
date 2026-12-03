@@ -130,7 +130,7 @@ pub int bind_conv_struct_like(struct Expr *self, const char *t)
         || strncmp(p, "enum ", 5) == 0)
         return 1;
     if (strstr(t, "_iface") != 0) return 1;
-    return self->sym->find_struct(t) >= 0;
+    return frontend::sym::sym_adt_find_struct(self->sym, t) >= 0;
 }
 
 /* S1a-0 C2p-9: the pool-text form. `bind_conv_ibase` used to copy the
@@ -154,7 +154,7 @@ pub const char *bind_conv_ibase_text(struct Expr *self, const char *stype, int *
     base = runtime::text::ct_intern_len(b, (int)n);
     if (!base) return (const char *)0;
     if (strncmp(base, "struct ", 7) != 0 && strncmp(base, "union ", 6) != 0) {
-        if (self->sym->find_struct(base) < 0) return (const char *)0;
+        if (frontend::sym::sym_adt_find_struct(self->sym, base) < 0) return (const char *)0;
         base = runtime::text::ct_internf("struct %s", base);
         if (!base) return (const char *)0;
     }
@@ -376,7 +376,7 @@ pub int bind_conv_site(struct Expr *self, int expr, const char *target, int line
     if (strcmp(sk, tk) == 0) return expr;
     /* an interface target is filled by the boxing pass, not by a conversion */
     if (self->sup->iface_ref_type_text(target, &tr, &ip)
-        && self->sym->find_trait(tr) >= 0)
+        && frontend::sym::sym_adt_find_trait(self->sym, tr) >= 0)
         return expr;
     mm = bind_conv_inherent_text(self, st, "as", &ret, &ptr);
     if (mm >= 0) {

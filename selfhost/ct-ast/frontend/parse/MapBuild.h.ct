@@ -803,7 +803,7 @@ impl MapBuildOps for MapBuild {
             if (!rtrait_t) return -1;
             rtrait = rtrait_t;
         }
-        ti = self->sym->find_trait(rtrait);
+        ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
         if (ti < 0) return self->sup->fail("map of an unknown trait");
         is_static = *self->unit_is_map;
         type_host = 0;

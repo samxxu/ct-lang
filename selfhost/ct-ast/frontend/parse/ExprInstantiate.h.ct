@@ -235,12 +235,12 @@ impl ExprInstantiate for Expr {
         if (strncmp(p, "struct ", 7) == 0) p += 7;
         base = p;
         if (strchr(base, '*') != 0) return 0;
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) return 0;
-        if (self->sym->struct_at(si)->is_template) return 0;
-        if (self->sym->struct_at(si)->nuse > 0) return 1;
-        for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-            if (self->container_vptr_type(self->sym->struct_field_at(si, fi)->type,
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_template) return 0;
+        if (frontend::sym::sym_adt_struct_at(self->sym, si)->nuse > 0) return 1;
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+            if (self->container_vptr_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type,
                                           depth + 1))
                 return 1;
         return 0;
@@ -349,10 +349,10 @@ impl ExprInstantiate for Expr {
             return 0;
         }
         if (strncmp(ctype, "struct ", 7) != 0) return 0;
-        ai = self->sym->find_struct(base);
+        ai = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (ai < 0) return 0;
-        return self->sym->struct_at(ai)->owner >= 0
-               && self->sym->struct_at(ai)->owner != owner;
+        return frontend::sym::sym_adt_struct_at(self->sym, ai)->owner >= 0
+               && frontend::sym::sym_adt_struct_at(self->sym, ai)->owner != owner;
     }
 
     int container_elem_foreign(const char *ctype, int container_tmpl)
@@ -367,7 +367,7 @@ impl ExprInstantiate for Expr {
         tps = frontend::sym::ct_tmpls(&tn);
         if (!tps || container_tmpl < 0) return 0;
         if (self->sup->iface_ref_type_text(ctype, &tr, &ip)) {
-            ti = self->sym->find_trait(tr);
+            ti = frontend::sym::sym_adt_find_trait(self->sym, tr);
             if (ti >= 0 && self->sym->traits[ti].path[0]
                 && strcmp(self->sym->traits[ti].path, tps[container_tmpl].path) != 0)
                 return 1;
@@ -473,8 +473,8 @@ impl ExprInstantiate for Expr {
            name a struct the user declared. Without this the two definitions
            collide and only cc notices, after the layouts have been merged. */
         {
-            int cx = self->sym->find_struct(enc);
-            if (cx >= 0 && !self->sym->struct_at(cx)->is_inst) {
+            int cx = frontend::sym::sym_adt_find_struct(self->sym, enc);
+            if (cx >= 0 && !frontend::sym::sym_adt_struct_at(self->sym, cx)->is_inst) {
                 return self->sup->fail(runtime::text::ct_internf(
                          "the instance name '%s' collides with a declared struct", enc));
             }
@@ -522,10 +522,10 @@ impl ExprInstantiate for Expr {
                 return self->sup->fail(runtime::text::ct_internf(
                          "cannot instantiate generic ADT '%s'", tname));
         }
-        si2 = self->sym->add_struct_inst(enc);
+        si2 = frontend::sym::sym_adt_add_struct_inst(self->sym, enc);
         if (si2 < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
-        if (self->sym->struct_at(si2)->nfields == 0) {
-            if (self->sym->ensure_struct_field_capacity(si2, tp[ti2].nfields) != 0)
+        if (frontend::sym::sym_adt_struct_at(self->sym, si2)->nfields == 0) {
+            if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, si2, tp[ti2].nfields) != 0)
                 return -1;
             for (fi2 = 0; fi2 < tp[ti2].nfields; fi2++) {
                 const char *sub2 = tp[ti2].field_at(fi2)->type;
@@ -536,29 +536,29 @@ impl ExprInstantiate for Expr {
                                sub2, tp[ti2].tparam[pi2], cargs[pi2]);
                     if (!sub2) return self->sup->fail("out of memory");
                 }
-                self->sym->struct_field_at(si2, fi2)->name =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->name =
                     tp[ti2].field_at(fi2)->name;
-                self->sym->struct_field_at(si2, fi2)->type = sub2;
-                self->sym->struct_field_at(si2, fi2)->dims =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->type = sub2;
+                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->dims =
                     tp[ti2].field_at(fi2)->dims;
-                self->sym->struct_field_at(si2, fi2)->is_bitfield =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->is_bitfield =
                     tp[ti2].field_at(fi2)->is_bitfield;
-                self->sym->struct_field_at(si2, fi2)->is_pub =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si2, fi2)->is_pub =
                     tp[ti2].field_at(fi2)->is_pub;
                 if (self->inst_register_nested(sub2, depth + 1) != 0) return -1;
             }
-            self->sym->struct_at(si2)->nfields = tp[ti2].nfields;
+            frontend::sym::sym_adt_struct_at(self->sym, si2)->nfields = tp[ti2].nfields;
             for (fi2 = 0; fi2 < tp[ti2].nuse; fi2++)
-                self->sym->struct_at(si2)->use[fi2] = tp[ti2].use[fi2];
-            self->sym->struct_at(si2)->nuse = tp[ti2].nuse;
+                frontend::sym::sym_adt_struct_at(self->sym, si2)->use[fi2] = tp[ti2].use[fi2];
+            frontend::sym::sym_adt_struct_at(self->sym, si2)->nuse = tp[ti2].nuse;
         }
-        self->sym->struct_at(si2)->defined = 1;
-        self->sym->struct_at(si2)->is_pub = tp[ti2].is_pub;
-        self->sym->struct_at(si2)->declared_here = carried2;
+        frontend::sym::sym_adt_struct_at(self->sym, si2)->defined = 1;
+        frontend::sym::sym_adt_struct_at(self->sym, si2)->is_pub = tp[ti2].is_pub;
+        frontend::sym::sym_adt_struct_at(self->sym, si2)->declared_here = carried2;
         /* P36 S2a2: the built-in `Drop`/`Handback` flags copy with the template;
            the glue loop skips templates and reads these flags on instances. */
-        self->sym->struct_at(si2)->uses_drop = tp[ti2].uses_drop;
-        self->sym->struct_at(si2)->uses_handback = tp[ti2].uses_handback;
+        frontend::sym::sym_adt_struct_at(self->sym, si2)->uses_drop = tp[ti2].uses_drop;
+        frontend::sym::sym_adt_struct_at(self->sym, si2)->uses_handback = tp[ti2].uses_handback;
         /* a `use` clause on a template impl adopts the trait for every matching
            instance, whichever was written first */
         {
@@ -568,17 +568,17 @@ impl ExprInstantiate for Expr {
                 if (im3[ii3].use[0] && frontend::sym::ct_impl_matches(ii3, k)) {
                     int is_builtin = (strcmp(im3[ii3].use, "Drop") == 0
                                       || strcmp(im3[ii3].use, "Handback") == 0)
-                                     && self->sym->find_trait(im3[ii3].use) < 0;
+                                     && frontend::sym::sym_adt_find_trait(self->sym, im3[ii3].use) < 0;
                     /* Phase 35 S5a: `use Iter<T>` becomes the instance row this
                        struct's argument names (`Iter_int`). */
                     char *cuse = tool::sh::ct_scratch_alloc(TEXT_LIMIT);
                     if (!cuse) return self->sup->fail("out of memory");
                     if (is_builtin) {
                         if (strcmp(im3[ii3].use, "Drop") == 0)
-                            self->sym->struct_at(si2)->has_drop_impl = 1;
+                            frontend::sym::sym_adt_struct_at(self->sym, si2)->has_drop_impl = 1;
                         /* Handback has no vptr either; the flag is read by the
                            prototype emission like for non-generic impls. */
-                    } else if (self->sym->impl_use_concrete(im3[ii3].use,
+                    } else if (frontend::sym::sym_adt_impl_use_concrete(self->sym, im3[ii3].use,
                             nargs, args, cargs, self->cur_unit,
                             cuse, TEXT_LIMIT) != 0) {
                         return self->sup->fail("type is too long");

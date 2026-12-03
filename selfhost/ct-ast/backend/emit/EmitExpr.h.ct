@@ -2222,13 +2222,13 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
         else
             base = runtime::text::ct_intern_len(tg, (int)tl);
         if (!base) return self->fail_from(n, "out of memory");
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) {
             return self->fail_from(n, tool::sh::ct_scratch_fmt(
                 "type argument '%s' cannot satisfy trait '%s' (not a struct)",
                 self->gtarg[0], self->arena->nodes[n].text));
         }
-        fprintf(self->out, "%s_%s_vtable.%s(", self->sym->struct_at(si)->name,
+        fprintf(self->out, "%s_%s_vtable.%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                 self->arena->nodes[n].text, self->arena->nodes[n].text2);
         /* SH-98: inside an impl body `self` is already the receiver
            pointer (`_self`), so a method call on it must not take the
@@ -2240,7 +2240,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             fputs("&", self->out);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         {
-            int bt2 = self->sym->find_trait(self->arena->nodes[n].text);
+            int bt2 = frontend::sym::sym_adt_find_trait(self->sym, self->arena->nodes[n].text);
             int bm2 = -1, ai = 0, j;
             if (bt2 >= 0)
                 for (j = 0; j < self->sym->traits[bt2].nm; j++)
@@ -2286,7 +2286,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
         }
         base = self->arena->nodes[n].text;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) {
             /* LANG-29 S3 / B2: an enum ADT is not in the struct table, but its
                inherent methods are named by the ADT's C tag (`<tag>_<method>`). */
@@ -2305,7 +2305,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                     self->arena->nodes[n].text2,
                     self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : "");
         } else {
-            fprintf(self->out, "%s_%s%s(", self->sym->struct_at(si)->name,
+            fprintf(self->out, "%s_%s%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                     self->arena->nodes[n].text2,
                     self->arena->nodes[n].suffix ? self->arena->nodes[n].suffix : "");
         }
@@ -2325,7 +2325,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 pann = (int *)calloc((size_t)nargs, sizeof(*pann));
                 if (!pann) return self->fail("out of memory");
             }
-            has = self->sym->find_meth_ann(self->arena->nodes[n].text,
+            has = frontend::sym::sym_adt_find_meth_ann(self->sym, self->arena->nodes[n].text,
                                            self->arena->nodes[n].text2,
                                            pann, nargs);
             c2 = self->arena->nodes[n].b;
@@ -2352,7 +2352,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
         int si;
         base = self->arena->nodes[n].text;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         if (si < 0) {
             int adi = frontend::sym::ct_adt_from_type(self->arena->nodes[n].text);
             struct Adt *adts;
@@ -2368,7 +2368,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
             fprintf(self->out, "%s_%s(", adts[adi].full,
                     self->arena->nodes[n].text2);
         } else {
-            fprintf(self->out, "%s_%s(", self->sym->struct_at(si)->name,
+            fprintf(self->out, "%s_%s(", frontend::sym::sym_adt_struct_at(self->sym, si)->name,
                     self->arena->nodes[n].text2);
         }
         {
@@ -2379,7 +2379,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                 pann = (int *)calloc((size_t)nargs, sizeof(*pann));
                 if (!pann) return self->fail("out of memory");
             }
-            has = self->sym->find_meth_ann(self->arena->nodes[n].text,
+            has = frontend::sym::sym_adt_find_meth_ann(self->sym, self->arena->nodes[n].text,
                                            self->arena->nodes[n].text2,
                                            pann, nargs);
             c2 = self->arena->nodes[n].b;
@@ -2450,7 +2450,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
                                              self->arena->nodes[n].suffix);
             if (!slot) return self->fail("out of memory");
         } else if (self->arena->nodes[n].aux == 3 || self->arena->nodes[n].aux == 4) {
-            ti_e = self->sym->find_trait(tname);
+            ti_e = frontend::sym::sym_adt_find_trait(self->sym, tname);
             for (i_e = 0; ti_e >= 0 && i_e < self->sym->traits[ti_e].nm; i_e++)
                 if (self->sym->traits[ti_e].m[i_e].name
                     && strcmp(self->sym->traits[ti_e].m[i_e].name,
@@ -2542,7 +2542,7 @@ pub int em_expr_mcall(struct Emitter *self, int n, int nk)
     }
     /* Phase 78 S2b: resolve the trait method's ref/out annotations
        once; the call site takes the address of each such actual. */
-    tm2 = self->sym->find_trait(tname);
+    tm2 = frontend::sym::sym_adt_find_trait(self->sym, tname);
     mm2 = -1;
     ai2 = 0;
     if (tm2 >= 0)
@@ -2944,12 +2944,12 @@ pub int em_expr_try(struct Emitter *self, int n, int nk)
        zero that invalidates the temporary */
     vty = "";
     ety = "";
-    si = self->sym->find_struct(otag);
-    for (fi = 0; si >= 0 && fi < self->sym->struct_at(si)->nfields; fi++) {
-        if (strcmp(self->sym->struct_field_at(si, fi)->name, "value") == 0)
-            vty = self->sym->struct_field_at(si, fi)->type;
-        else if (strcmp(self->sym->struct_field_at(si, fi)->name, "err") == 0)
-            ety = self->sym->struct_field_at(si, fi)->type;
+    si = frontend::sym::sym_adt_find_struct(self->sym, otag);
+    for (fi = 0; si >= 0 && fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, "value") == 0)
+            vty = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
+        else if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, "err") == 0)
+            ety = frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type;
     }
     if (strcmp(self->cur_ret, "void") != 0) {
         rtag = self->try_result_tag(self->cur_ret);
@@ -3259,7 +3259,7 @@ pub int em_inline_decl_field(struct Emitter *self, int n, int nk)
         } else if (self->init->type_needs_init(self->arena->nodes[n].text) && !self->arena->nodes[n].text3[0]) {
             fputs(" = { ", self->out);
             if (self->init->emit_vptr_items("", self->arena->nodes[n].text) != 0) return -1;
-            if (self->init->emit_field_vptrs(self->sym->find_struct(
+            if (self->init->emit_field_vptrs(frontend::sym::sym_adt_find_struct(self->sym, 
                     strncmp(self->arena->nodes[n].text, "struct ", 7) == 0
                         ? self->arena->nodes[n].text + 7 : self->arena->nodes[n].text),
                     self->init->type_has_vptr(self->arena->nodes[n].text), 0) != 0) return -1;
@@ -3578,7 +3578,7 @@ pub int em_node_decl(struct Emitter *self, int n, int ind, int nk)
         const char *base = tp;
         int si;
         if (strncmp(base, "struct ", 7) == 0) base += 7;
-        si = self->sym->find_struct(base);
+        si = frontend::sym::sym_adt_find_struct(self->sym, base);
         self->emit_indent(ind);
         if (self->emit_inline(n) != 0) return -1;
         fputs(";\n", self->out);
@@ -3681,7 +3681,7 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
                       || self->arena->nodes[e0].kind == N_ARROW
                       || self->arena->nodes[e0].kind == N_INDEX
                       || self->arena->nodes[e0].kind == N_DEREF);
-    if (self->arena->nodes[n].text[0]) si = self->sym->find_struct(self->arena->nodes[n].text);
+    if (self->arena->nodes[n].text[0]) si = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[n].text);
     /* a `borrow` release hands the object back to its pool: the
        memory is not ours to free, and an unresolvable type must fail
        rather than fall back to `free` (design 5) */
@@ -3691,7 +3691,7 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
         self->emit_indent(ind);
         fputs("if (", self->out);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
-        fprintf(self->out, ") { %s_Handback_handback(", self->sym->struct_at(si)->name);
+        fprintf(self->out, ") { %s_Handback_handback(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         fputs("); ", self->out);
         if (asg) {
@@ -3702,7 +3702,7 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
         return 0;
     }
     self->emit_indent(ind);
-    if (si >= 0 && self->sym->struct_at(si)->uses_drop) {
+    if (si >= 0 && frontend::sym::sym_adt_struct_at(self->sym, si)->uses_drop) {
         /* PH-48 D48-2 (L48-2): never turn an unreachable body into a
            local stub. The module layer rejects the exported case before
            emission; this guard covers a row reached some other way. */
@@ -3711,13 +3711,13 @@ pub int em_node_delete(struct Emitter *self, int n, int ind, int nk)
             vmsg = tool::sh::ct_scratch_fmt(
                      "Drop body for 'struct %s' is not visible in this unit;"
                      " move 'impl Drop for %s' into the unit that declares the struct",
-                     self->sym->struct_at(si)->name, self->sym->struct_at(si)->name);
+                     frontend::sym::sym_adt_struct_at(self->sym, si)->name, frontend::sym::sym_adt_struct_at(self->sym, si)->name);
             return self->fail_from(n, vmsg);
         }
         /* a Drop struct runs its drop before the memory goes away */
         fputs("if (", self->out);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
-        fprintf(self->out, ") { %s_Drop_drop(", self->sym->struct_at(si)->name);
+        fprintf(self->out, ") { %s_Drop_drop(", frontend::sym::sym_adt_struct_at(self->sym, si)->name);
         if (self->emit_expr(self->arena->nodes[n].a) != 0) return -1;
         if (self->freestanding && *self->freestanding
             && strcmp(self->alloc_f, "free") == 0)
@@ -6006,19 +6006,19 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
         if (!t) return (const char *)0;
         is_ptr = (k == N_ARROW);
         if (!frontend::type::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
-        si = self->sym->find_struct(sname);
+        si = frontend::sym::sym_adt_find_struct(self->sym, sname);
         if (si < 0) return (const char *)0;
-        for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-            if (strcmp(self->sym->struct_field_at(si, fi)->name,
+        for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+            if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name,
                        self->arena->nodes[n].text2) == 0) {
-                if (self->sym->struct_field_at(si, fi)->dims[0]) return (const char *)0;
+                if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) return (const char *)0;
                 /* an instance row carries substituted field types; the
                    template row keeps `T` / `V`, which is how a container
                    element assignment is recognised */
-                if (self->sym->struct_at(si)->is_inst) {
+                if (frontend::sym::sym_adt_struct_at(self->sym, si)->is_inst) {
                     int i2, nt;
                     struct StructInst *ins2 = frontend::sym::ct_insts(&nt);
-                    int k2 = ins2 ? frontend::sym::ct_inst_find(self->sym->struct_at(si)->name) : -1;
+                    int k2 = ins2 ? frontend::sym::ct_inst_find(frontend::sym::sym_adt_struct_at(self->sym, si)->name) : -1;
                     if (k2 >= 0) {
                         int tm = ins2[k2].tmpl_row;
                         int ntm, tf;
@@ -6032,7 +6032,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
                         (void)i2;
                     }
                 }
-                return sb_norm_text(self, self->sym->struct_field_at(si, fi)->type);
+                return sb_norm_text(self, frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type);
             }
         return (const char *)0;
     }
@@ -6492,15 +6492,15 @@ pub void sb_mark_aggregate(struct Emitter *self, int decl)
     txt = tp;
     if (strncmp(txt, "struct ", 7) == 0) txt += 7;
     while (*txt == ' ') txt++;
-    si = self->sym->find_struct(txt);
+    si = frontend::sym::sym_adt_find_struct(self->sym, txt);
     if (si < 0) return;
     owner = g_sb.ln - 1;
     if (owner < 0) return;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++) {
-        if (self->sym->struct_field_at(si, fi)->dims[0]) continue;
-        if (!frontend::sym::ct_is_string_value_type(self->sym->struct_field_at(si, fi)->type))
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+        if (frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]) continue;
+        if (!frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type))
             continue;
-        sb_field_mark(self, g_sb.lname[owner], self->sym->struct_field_at(si, fi)->name, owner);
+        sb_field_mark(self, g_sb.lname[owner], frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->name, owner);
     }
 }
 
@@ -6547,11 +6547,11 @@ pub int sb_owning_struct_type(struct Emitter *self, const char *type)
     if (!t) return 0;
     if (!frontend::type::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
     if (is_ptr) return 0;
-    si = self->sym->find_struct(sname);
+    si = frontend::sym::sym_adt_find_struct(self->sym, sname);
     if (si < 0) return 0;
-    for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
-        if (!self->sym->struct_field_at(si, fi)->dims[0]
-            && frontend::sym::ct_is_string_value_type(self->sym->struct_field_at(si, fi)->type))
+    for (fi = 0; fi < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; fi++)
+        if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->dims[0]
+            && frontend::sym::ct_is_string_value_type(frontend::sym::sym_adt_struct_field_at(self->sym, si, fi)->type))
             return 1;
     return 0;
 }

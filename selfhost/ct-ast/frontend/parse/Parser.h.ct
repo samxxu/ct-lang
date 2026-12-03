@@ -292,7 +292,7 @@ static int borrow_struct_of(struct Parser *self, const char *type, int is_array)
     t = runtime::text::ct_intern_len(type, (int)bl);
     if (!t) return -1;
     if (strncmp(t, "struct ", 7) == 0) t += 7;
-    return self->sym->find_struct(t);
+    return frontend::sym::sym_adt_find_struct(self->sym, t);
 }
 
 /* S1a-0 C2p-10: the bare struct name behind a C spelling (leading blanks,
@@ -1021,8 +1021,8 @@ impl ParseDeclOps for Parser {
                 cn = runtime::text::ct_intern(full);
             }
             if (!cn) { rc = self->sup->fail("out of memory"); goto done; }
-            if (frontend::sym::sym_type_find(self->sym, cn) < 0 && self->sym->find_trait(cn) < 0
-                && self->sym->find_struct(cn) < 0) {
+            if (frontend::sym::sym_type_find(self->sym, cn) < 0 && frontend::sym::sym_adt_find_trait(self->sym, cn) < 0
+                && frontend::sym::sym_adt_find_struct(self->sym, cn) < 0) {
                 if (has_as) { rc = self->sup->fail("the imported unit does not export that name"); goto done; }
                 goto done;                       /* a unit with no such type: no alias */
             }
@@ -1449,7 +1449,7 @@ static int check_generic_bounds(struct Parser *self)
         if (strncmp(targ, "struct ", 7) == 0) tbase = targ + 7;
         else if (strncmp(targ, "union ", 6) == 0) tbase = targ + 6;
         else tbase = targ;
-        si = self->sym->find_struct(tbase);
+        si = frontend::sym::sym_adt_find_struct(self->sym, tbase);
         if (si < 0) {
             snprintf(msg, sizeof msg,
                      "type argument '%s' cannot satisfy trait '%s' (not a struct)",
@@ -1459,13 +1459,13 @@ static int check_generic_bounds(struct Parser *self)
             continue;
         }
         ok = impl_declares(self, si, frontend::sym::sym_fn_at(self->sym, f)->bound);
-        for (k = 0; !ok && k < self->sym->struct_at(si)->nuse; k++)
-            if (strcmp(self->sym->struct_at(si)->use[k], frontend::sym::sym_fn_at(self->sym, f)->bound) == 0)
+        for (k = 0; !ok && k < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; k++)
+            if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[k], frontend::sym::sym_fn_at(self->sym, f)->bound) == 0)
                 ok = 1;
         if (!ok) {
             snprintf(msg, sizeof msg,
                      "type argument '%s' does not implement trait '%s'",
-                     self->sym->struct_at(si)->name, frontend::sym::sym_fn_at(self->sym, f)->bound);
+                     frontend::sym::sym_adt_struct_at(self->sym, si)->name, frontend::sym::sym_fn_at(self->sym, f)->bound);
             tool::diag::ct_sem_error(self->sym->ginsts[i].line, self->sym->ginsts[i].col,
                                      msg, self->mem->path);
         }
@@ -1497,7 +1497,7 @@ static int check_struct_bounds(struct Parser *self)
         for (k = 0; k < ins[i].nargs; k++) {
             if (!tp[ti].bound[k][0]) continue;
             arg = ins[i].carg[k];
-            if (self->sym->find_trait(tp[ti].bound[k]) < 0) {
+            if (frontend::sym::sym_adt_find_trait(self->sym, tp[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                          tp[ti].bound[k]);
                 tool::diag::ct_sem_error(ins[i].line, ins[i].col, msg, self->mem->path);
@@ -1505,12 +1505,12 @@ static int check_struct_bounds(struct Parser *self)
             }
             tbase = struct_name_text(arg);
             if (!tbase) return self->sup->fail("out of memory");
-            si = self->sym->find_struct(tbase);
+            si = frontend::sym::sym_adt_find_struct(self->sym, tbase);
             ok = 0;
             if (si >= 0) {
                 ok = impl_declares(self, si, tp[ti].bound[k]);
-                for (k2 = 0; !ok && k2 < self->sym->struct_at(si)->nuse; k2++)
-                    if (strcmp(self->sym->struct_at(si)->use[k2], tp[ti].bound[k]) == 0)
+                for (k2 = 0; !ok && k2 < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; k2++)
+                    if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[k2], tp[ti].bound[k]) == 0)
                         ok = 1;
                 /* An `impl Trait for Box` written against the template tag
                    covers every `Box<…>` instance for the type system; the
@@ -1518,7 +1518,7 @@ static int check_struct_bounds(struct Parser *self)
                    check never needs. */
                 if (!ok) {
                     int ii = frontend::sym::ct_inst_find(tbase);
-                    int sj = ii >= 0 ? self->sym->find_struct(ins[ii].tmpl) : -1;
+                    int sj = ii >= 0 ? frontend::sym::sym_adt_find_struct(self->sym, ins[ii].tmpl) : -1;
                     if (sj >= 0) ok = impl_declares(self, sj, tp[ti].bound[k]);
                 }
             }
@@ -1552,7 +1552,7 @@ static int check_trait_bounds(struct Parser *self)
             const char *arg;
             if (!self->sym->traits[ti].bound[k][0]) continue;
             arg = self->sym->traits[i].carg[k];
-            if (self->sym->find_trait(self->sym->traits[ti].bound[k]) < 0) {
+            if (frontend::sym::sym_adt_find_trait(self->sym, self->sym->traits[ti].bound[k]) < 0) {
                 snprintf(msg, sizeof msg, "unknown trait '%s' in a generic bound",
                          self->sym->traits[ti].bound[k]);
                 tool::diag::ct_sem_error(self->sym->traits[i].line, 1, msg, self->mem->path);
@@ -1560,12 +1560,12 @@ static int check_trait_bounds(struct Parser *self)
             }
             tbase = struct_name_text(arg);
             if (!tbase) return self->sup->fail("out of memory");
-            si = self->sym->find_struct(tbase);
+            si = frontend::sym::sym_adt_find_struct(self->sym, tbase);
             ok = 0;
             if (si >= 0) {
                 ok = impl_declares(self, si, self->sym->traits[ti].bound[k]);
-                for (k2 = 0; !ok && k2 < self->sym->struct_at(si)->nuse; k2++)
-                    if (strcmp(self->sym->struct_at(si)->use[k2],
+                for (k2 = 0; !ok && k2 < frontend::sym::sym_adt_struct_at(self->sym, si)->nuse; k2++)
+                    if (strcmp(frontend::sym::sym_adt_struct_at(self->sym, si)->use[k2],
                                self->sym->traits[ti].bound[k]) == 0)
                         ok = 1;
             }
@@ -1881,7 +1881,7 @@ static int parse_trait_inst_args(struct Parser *self, char *tname, int cap)
         self->lex->tokstart = self->lex->tokstart + 1;
     }
     if (self->sup->expect(">") != 0) return -1;
-    ti = self->sym->trait_inst(tname, nargs, arg, ctype, self->cur_unit);
+    ti = frontend::sym::sym_adt_trait_inst(self->sym, tname, nargs, arg, ctype, self->cur_unit);
     if (ti < 0) return self->sup->fail(frontend::sym::sym_scope_last_error(self->sym));
     if (snprintf(tname, (size_t)cap, "%s", self->sym->traits[ti].name) >= cap)
         return self->sup->fail("type name is too long");
@@ -2335,7 +2335,7 @@ impl ParseOps for Parser {
                 self->sup->lex_next();
                 bound = frontend::sym::sym_type_resolve_text(self->sym, raw);
                 if (!bound) return self->sup->fail("out of memory");
-                bi = self->sym->find_trait(bound);
+                bi = frontend::sym::sym_adt_find_trait(self->sym, bound);
                 if (bi < 0 && strcmp(bound, "Drop") != 0 && strcmp(bound, "Handback") != 0)
                     return tool::diag::ct_sem_error(bline, bcol,
                         tool::sh::ct_scratch_fmt(
@@ -3165,36 +3165,36 @@ impl ParseOps for Parser {
         if (frontend::sym::sym_scope_reserved_name(self->sym, nm))
             return self->sup->fail("identifier '__ct_' is reserved for the compiler");
         if (self->cur_record && self->cur_record[0]) {
-            si = self->sym->find_struct(self->cur_record);
+            si = frontend::sym::sym_adt_find_struct(self->sym, self->cur_record);
             if (si < 0) return 0;
-            for (i = 0; i < self->sym->struct_at(si)->nfields; i++)
-                if (strcmp(self->sym->struct_field_at(si, i)->name, nm) == 0)
+            for (i = 0; i < frontend::sym::sym_adt_struct_at(self->sym, si)->nfields; i++)
+                if (strcmp(frontend::sym::sym_adt_struct_field_at(self->sym, si, i)->name, nm) == 0)
                     return self->sup->fail_at(self->arena->nodes[m].line,
                         tool::sh::ct_scratch_fmt("duplicate member '%s'", nm));
-            if (self->sym->ensure_struct_field_capacity(si,
-                    self->sym->struct_at(si)->nfields + 1) != 0) return -1;
+            if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, si,
+                    frontend::sym::sym_adt_struct_at(self->sym, si)->nfields + 1) != 0) return -1;
             {
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->name =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->name =
                     runtime::text::ct_intern(nm);
-                if (!self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->name)
+                if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->name)
                     return self->sup->fail("out of memory");
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->type =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->type =
                     runtime::text::ct_intern(self->arena->nodes[m].text);
-                if (!self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->type)
+                if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->type)
                     return self->sup->fail("out of memory");
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->dims =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->dims =
                     runtime::text::ct_intern(self->arena->nodes[m].text3);
-                if (!self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->dims)
+                if (!frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->dims)
                     return self->sup->fail("out of memory");
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->line =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->line =
                     self->arena->nodes[m].line;
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->is_pub =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->is_pub =
                     self->arena->nodes[m].d;
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->col =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->col =
                     (int)self->arena->nodes[m].num;
-                self->sym->struct_field_at(si, self->sym->struct_at(si)->nfields)->is_bitfield =
+                frontend::sym::sym_adt_struct_field_at(self->sym, si, frontend::sym::sym_adt_struct_at(self->sym, si)->nfields)->is_bitfield =
                     self->arena->nodes[m].aux == 1;
-                self->sym->struct_at(si)->nfields++;
+                frontend::sym::sym_adt_struct_at(self->sym, si)->nfields++;
             }
             return 0;
         }
@@ -3540,7 +3540,7 @@ impl ParseOps for Parser {
                        a bound would name a symbol nobody defines. The check is
                        by name for the built-ins, whether or not the user has
                        declared a same-named trait. */
-                    bi = self->sym->find_trait(raw);
+                    bi = frontend::sym::sym_adt_find_trait(self->sym, raw);
                     if ((bi >= 0 && self->sym->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                         return tool::diag::ct_sem_error(bline, bcol,
@@ -3575,8 +3575,8 @@ impl ParseOps for Parser {
         /* A second body for an already-defined tag is a hard error; a forward
            declaration above it is fine. L2 reports it at the '{'. */
         if (qname[0]) {
-            int ex = self->sym->find_struct(qname);
-            if (ex >= 0 && self->sym->struct_at(ex)->defined)
+            int ex = frontend::sym::sym_adt_find_struct(self->sym, qname);
+            if (ex >= 0 && frontend::sym::sym_adt_struct_at(self->sym, ex)->defined)
                 return tool::diag::ct_sem_error(self->lex->tokline,
                     self->lex->tokstart - self->lex->lstart + 1,
                     tool::sh::ct_scratch_fmt("duplicate %s '%s'",
@@ -3613,38 +3613,38 @@ impl ParseOps for Parser {
             return self->sup->fail("a union cannot use a trait");
         if (!is_union && self->lex->tok == T_ID && self->lex->tok_is("use")) {
             self->sup->lex_next();
-            if (qname[0] && self->parse_use_list(self->sym->find_struct(qname)) != 0) return -1;
+            if (qname[0] && self->parse_use_list(frontend::sym::sym_adt_find_struct(self->sym, qname)) != 0) return -1;
             /* every trait named in `use` must already be defined (the built-in
                Drop never joins the list); L2 reports the first miss at the
                struct's '{', so the remembered position is what is used here */
             if (qname[0]) {
                 int si3, ui3;
-                si3 = self->sym->find_struct(qname);
+                si3 = frontend::sym::sym_adt_find_struct(self->sym, qname);
                 if (si3 >= 0) {
-                    for (ui3 = 0; ui3 < self->sym->struct_at(si3)->nuse; ui3++) {
-                        if (self->sym->find_trait(self->sym->struct_at(si3)->use[ui3]) < 0)
+                    for (ui3 = 0; ui3 < frontend::sym::sym_adt_struct_at(self->sym, si3)->nuse; ui3++) {
+                        if (frontend::sym::sym_adt_find_trait(self->sym, frontend::sym::sym_adt_struct_at(self->sym, si3)->use[ui3]) < 0)
                             return tool::diag::ct_sem_error(brace_line, brace_col,
                                 tool::sh::ct_scratch_fmt(
                                     "struct '%s' uses undefined trait '%s'",
-                                    name, self->sym->struct_at(si3)->use[ui3]),
+                                    name, frontend::sym::sym_adt_struct_at(self->sym, si3)->use[ui3]),
                                 self->mem->path);
                     }
                 }
             }
         }
         if (qname[0]) {
-            int di = self->sym->find_struct(qname);
+            int di = frontend::sym::sym_adt_find_struct(self->sym, qname);
             if (di >= 0) {
-                self->sym->struct_at(di)->defined = 1;
-                self->sym->struct_at(di)->is_pub = self->decl_pub;
-                self->sym->struct_at(di)->line = struct_line;
-                self->sym->struct_at(di)->col = struct_col;
-                self->sym->struct_at(di)->allow_cycle = allow_cycle;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->defined = 1;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->is_pub = self->decl_pub;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->line = struct_line;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->col = struct_col;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->allow_cycle = allow_cycle;
             }
             /* Phase 33 O3: remember the declaring unit, so a container named by
                another unit can tell whether the element's definition is visible
                in the container template's own unit. */
-            if (di >= 0) self->sym->struct_at(di)->owner = self->cur_unit;
+            if (di >= 0) frontend::sym::sym_adt_struct_at(self->sym, di)->owner = self->cur_unit;
         }
         /* Phase 29: publish the template build-wide, so a consumer unit that
            names `Stack<int>` can substitute the field spellings without ever
@@ -3653,42 +3653,42 @@ impl ParseOps for Parser {
             int di, ti4, tn4, fi4, ui4;
             struct StructTmpl *tps;
 
-            di = self->sym->find_struct(qname);
+            di = frontend::sym::sym_adt_find_struct(self->sym, qname);
             ti4 = frontend::sym::ct_tmpl_add(name, qname, nt, tparam, bound,
                               self->decl_pub, self->cur_unit, self->mem->path,
                               struct_line);
             if (ti4 < 0) return self->sup->fail("out of memory");
             tps = frontend::sym::ct_tmpls(&tn4);
             if (di >= 0 && tps) {
-                if (self->sym->ensure_tmpl_field_capacity(ti4,
-                        self->sym->struct_at(di)->nfields) != 0) return -1;
+                if (frontend::sym::sym_adt_ensure_tmpl_field_capacity(self->sym, ti4,
+                        frontend::sym::sym_adt_struct_at(self->sym, di)->nfields) != 0) return -1;
                 tps = frontend::sym::ct_tmpls(&tn4);
-                tps[ti4].nfields = self->sym->struct_at(di)->nfields;
+                tps[ti4].nfields = frontend::sym::sym_adt_struct_at(self->sym, di)->nfields;
                 for (fi4 = 0; fi4 < tps[ti4].nfields; fi4++) {
-                    tps[ti4].field_at(fi4)->name = self->sym->struct_field_at(di, fi4)->name;
-                    tps[ti4].field_at(fi4)->type = self->sym->struct_field_at(di, fi4)->type;
-                    tps[ti4].field_at(fi4)->dims = self->sym->struct_field_at(di, fi4)->dims;
+                    tps[ti4].field_at(fi4)->name = frontend::sym::sym_adt_struct_field_at(self->sym, di, fi4)->name;
+                    tps[ti4].field_at(fi4)->type = frontend::sym::sym_adt_struct_field_at(self->sym, di, fi4)->type;
+                    tps[ti4].field_at(fi4)->dims = frontend::sym::sym_adt_struct_field_at(self->sym, di, fi4)->dims;
                 }
-                tps[ti4].nuse = self->sym->struct_at(di)->nuse;
+                tps[ti4].nuse = frontend::sym::sym_adt_struct_at(self->sym, di)->nuse;
                 for (ui4 = 0; ui4 < tps[ti4].nuse; ui4++)
-                    tps[ti4].use[ui4] = self->sym->struct_at(di)->use[ui4];
-                self->sym->struct_at(di)->is_template = 1;
-                self->sym->struct_at(di)->ntparams = nt;
-                self->sym->struct_at(di)->tparam =
-                    frontend::sym::ct_rows_reserve(self->sym->struct_at(di)->tparam,
-                        self->sym->struct_at(di)->tcap, nt,
-                        &self->sym->struct_at(di)->tcap);
-                if (nt > 0 && (!self->sym->struct_at(di)->tparam
-                               || self->sym->struct_at(di)->tcap < nt))
+                    tps[ti4].use[ui4] = frontend::sym::sym_adt_struct_at(self->sym, di)->use[ui4];
+                frontend::sym::sym_adt_struct_at(self->sym, di)->is_template = 1;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->ntparams = nt;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->tparam =
+                    frontend::sym::ct_rows_reserve(frontend::sym::sym_adt_struct_at(self->sym, di)->tparam,
+                        frontend::sym::sym_adt_struct_at(self->sym, di)->tcap, nt,
+                        &frontend::sym::sym_adt_struct_at(self->sym, di)->tcap);
+                if (nt > 0 && (!frontend::sym::sym_adt_struct_at(self->sym, di)->tparam
+                               || frontend::sym::sym_adt_struct_at(self->sym, di)->tcap < nt))
                     return self->sup->fail("out of memory");
                 for (fi4 = 0; fi4 < nt; fi4++)
-                    snprintf(self->sym->struct_at(di)->tparam[fi4], MAX_TEXT, "%s",
+                    snprintf(frontend::sym::sym_adt_struct_at(self->sym, di)->tparam[fi4], MAX_TEXT, "%s",
                              tparam[fi4]);
-                self->sym->struct_at(di)->is_pub = self->decl_pub;
+                frontend::sym::sym_adt_struct_at(self->sym, di)->is_pub = self->decl_pub;
                 /* P36 S2a2: the built-in Drop/Handback flags travel with the
                    template so consumer units can copy them onto instances. */
-                tps[ti4].uses_drop = self->sym->struct_at(di)->uses_drop;
-                tps[ti4].uses_handback = self->sym->struct_at(di)->uses_handback;
+                tps[ti4].uses_drop = frontend::sym::sym_adt_struct_at(self->sym, di)->uses_drop;
+                tps[ti4].uses_handback = frontend::sym::sym_adt_struct_at(self->sym, di)->uses_handback;
             }
         }
         /* `struct S { … } __attribute__((packed));`: either after the body or,
@@ -3795,7 +3795,7 @@ impl ParseOps for Parser {
                                                        self->lex->tokstr.len);
                     if (!raw) return self->sup->fail("out of memory");
                     self->sup->lex_next();
-                    bi = self->sym->find_trait(raw);
+                    bi = frontend::sym::sym_adt_find_trait(self->sym, raw);
                     if ((bi >= 0 && self->sym->traits[bi].is_static)
                         || strcmp(raw, "Drop") == 0 || strcmp(raw, "Handback") == 0)
                         return tool::diag::ct_sem_error(self->lex->tokline,
@@ -4254,54 +4254,54 @@ impl ParseOps for Parser {
                `use` list the body attached to the tag, or its vptr fields vanish */
             {
                 int tagi = -1, ai, ui;
-                if (self->arena->nodes[t].text[0]) tagi = self->sym->find_struct(self->arena->nodes[t].text);
-                ai = self->sym->find_struct(qname);
+                if (self->arena->nodes[t].text[0]) tagi = frontend::sym::sym_adt_find_struct(self->sym, self->arena->nodes[t].text);
+                ai = frontend::sym::sym_adt_find_struct(self->sym, qname);
                 if (tagi >= 0 && ai >= 0 && tagi != ai) {
-                    self->sym->struct_at(ai)->nuse = self->sym->struct_at(tagi)->nuse;
-                    self->sym->struct_at(ai)->uses_drop = self->sym->struct_at(tagi)->uses_drop;
-                    self->sym->struct_at(ai)->uses_handback = self->sym->struct_at(tagi)->uses_handback;
-                    self->sym->struct_at(ai)->has_handback_impl = self->sym->struct_at(tagi)->has_handback_impl;
-                    for (ui = 0; ui < self->sym->struct_at(tagi)->nuse; ui++)
-                        self->sym->struct_at(ai)->use[ui] = self->sym->struct_at(tagi)->use[ui];
-                    if (self->sym->ensure_struct_field_capacity(ai,
-                            self->sym->struct_at(tagi)->nfields) != 0) return -1;
-                    self->sym->struct_at(ai)->nfields = self->sym->struct_at(tagi)->nfields;
-                    for (ui = 0; ui < self->sym->struct_at(tagi)->nfields; ui++) {
-                        self->sym->struct_field_at(ai, ui)->name =
-                            self->sym->struct_field_at(tagi, ui)->name;
-                        self->sym->struct_field_at(ai, ui)->type =
-                            self->sym->struct_field_at(tagi, ui)->type;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->nuse = frontend::sym::sym_adt_struct_at(self->sym, tagi)->nuse;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->uses_drop = frontend::sym::sym_adt_struct_at(self->sym, tagi)->uses_drop;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->uses_handback = frontend::sym::sym_adt_struct_at(self->sym, tagi)->uses_handback;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->has_handback_impl = frontend::sym::sym_adt_struct_at(self->sym, tagi)->has_handback_impl;
+                    for (ui = 0; ui < frontend::sym::sym_adt_struct_at(self->sym, tagi)->nuse; ui++)
+                        frontend::sym::sym_adt_struct_at(self->sym, ai)->use[ui] = frontend::sym::sym_adt_struct_at(self->sym, tagi)->use[ui];
+                    if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, ai,
+                            frontend::sym::sym_adt_struct_at(self->sym, tagi)->nfields) != 0) return -1;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->nfields = frontend::sym::sym_adt_struct_at(self->sym, tagi)->nfields;
+                    for (ui = 0; ui < frontend::sym::sym_adt_struct_at(self->sym, tagi)->nfields; ui++) {
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->name =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->name;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->type =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->type;
                         /* `dims` makes an array field an array; without it the
                            alias emits a scalar and the vptr initialiser targets
                            `.items.__t_vptr` on a struct array, which no C
                            compiler accepts */
-                        self->sym->struct_field_at(ai, ui)->dims =
-                            self->sym->struct_field_at(tagi, ui)->dims;
-                        self->sym->struct_field_at(ai, ui)->line =
-                            self->sym->struct_field_at(tagi, ui)->line;
-                        self->sym->struct_field_at(ai, ui)->col =
-                            self->sym->struct_field_at(tagi, ui)->col;
-                        self->sym->struct_field_at(ai, ui)->is_pub =
-                            self->sym->struct_field_at(tagi, ui)->is_pub;
-                        self->sym->struct_field_at(ai, ui)->is_bitfield =
-                            self->sym->struct_field_at(tagi, ui)->is_bitfield;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->dims =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->dims;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->line =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->line;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->col =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->col;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->is_pub =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->is_pub;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->is_bitfield =
+                            frontend::sym::sym_adt_struct_field_at(self->sym, tagi, ui)->is_bitfield;
                     }
                 } else if (ai >= 0 && !self->arena->nodes[t].text[0]) {
                     /* an untagged body: the pending list belongs to this alias */
-                    if (self->sym->ensure_struct_field_capacity(ai, self->npend) != 0)
+                    if (frontend::sym::sym_adt_ensure_struct_field_capacity(self->sym, ai, self->npend) != 0)
                         return -1;
-                    self->sym->struct_at(ai)->nfields = self->npend;
+                    frontend::sym::sym_adt_struct_at(self->sym, ai)->nfields = self->npend;
                     for (ui = 0; ui < self->npend; ui++) {
-                        self->sym->struct_field_at(ai, ui)->name =
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->name =
                             self->pend_fields[ui].name;
-                        self->sym->struct_field_at(ai, ui)->type =
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->type =
                             self->pend_fields[ui].type;
-                        self->sym->struct_field_at(ai, ui)->dims =
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->dims =
                             self->pend_fields[ui].dims;
-                        self->sym->struct_field_at(ai, ui)->line = self->pend_fields[ui].line;
-                        self->sym->struct_field_at(ai, ui)->col = self->pend_fields[ui].col;
-                        self->sym->struct_field_at(ai, ui)->is_pub = self->pend_fields[ui].is_pub;
-                        self->sym->struct_field_at(ai, ui)->is_bitfield =
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->line = self->pend_fields[ui].line;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->col = self->pend_fields[ui].col;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->is_pub = self->pend_fields[ui].is_pub;
+                        frontend::sym::sym_adt_struct_field_at(self->sym, ai, ui)->is_bitfield =
                             self->pend_fields[ui].is_bitfield;
                     }
                 }
@@ -4363,7 +4363,7 @@ impl ParseOps for Parser {
             if (self->lex->tok != T_ID) return self->sup->fail("expected a trait name");
             tname = frontend::sym::sym_type_resolve_text(self->sym, runtime::text::ct_intern_len(self->lex->tokstr.ptr, self->lex->tokstr.len));
             if (!tname) return self->sup->fail("out of memory");
-            uti = self->sym->find_trait(tname);
+            uti = frontend::sym::sym_adt_find_trait(self->sym, tname);
             if (uti >= 0 && self->sym->traits[uti].is_static)
                 return tool::diag::ct_sem_error(self->lex->tokline,
                     self->lex->tokstart - self->lex->lstart + 1,
@@ -4380,20 +4380,20 @@ impl ParseOps for Parser {
             /* `Drop` is built in (Phase 5): it carries no vptr or vtable, so it
                never joins the `use` list -- only the flag matters */
             if (strcmp(tname, "Drop") == 0) {
-                self->sym->struct_at(sindex)->uses_drop = 1;
+                frontend::sym::sym_adt_struct_at(self->sym, sindex)->uses_drop = 1;
             /* `Handback` is built in as well: a borrowed object is handed back
                to its pool, so it carries no vptr or vtable and never joins the
                `use` list -- only the flag matters */
             } else if (strcmp(tname, "Handback") == 0) {
-                self->sym->struct_at(sindex)->uses_handback = 1;
+                frontend::sym::sym_adt_struct_at(self->sym, sindex)->uses_handback = 1;
             } else {
-                if (self->sym->struct_at(sindex)->nuse >= MAX_TRAITS)
+                if (frontend::sym::sym_adt_struct_at(self->sym, sindex)->nuse >= MAX_TRAITS)
                     return self->sup->fail("too many used traits");
-                self->sym->struct_at(sindex)->use[self->sym->struct_at(sindex)->nuse] =
+                frontend::sym::sym_adt_struct_at(self->sym, sindex)->use[frontend::sym::sym_adt_struct_at(self->sym, sindex)->nuse] =
                     runtime::text::ct_intern(tname);
-                if (!self->sym->struct_at(sindex)->use[self->sym->struct_at(sindex)->nuse])
+                if (!frontend::sym::sym_adt_struct_at(self->sym, sindex)->use[frontend::sym::sym_adt_struct_at(self->sym, sindex)->nuse])
                     return self->sup->fail("out of memory");
-                self->sym->struct_at(sindex)->nuse++;
+                frontend::sym::sym_adt_struct_at(self->sym, sindex)->nuse++;
             }
             if (self->lex->tok == T_PUNCT && self->lex->tok_is(",")) {
                 self->sup->lex_next();
@@ -4518,7 +4518,7 @@ impl ParseOps for Parser {
         }
         /* A second body for the same trait is a hard error. L2 reports it at the
            opening '{', which is where the cursor sits now. */
-        if (self->sym->find_trait(qname) >= 0)
+        if (frontend::sym::sym_adt_find_trait(self->sym, qname) >= 0)
             return tool::diag::ct_sem_error(self->lex->tokline,
                 self->lex->tokstart - self->lex->lstart + 1,
                 tool::sh::ct_scratch_fmt("duplicate trait '%s'", name),
@@ -4599,7 +4599,7 @@ impl ParseOps for Parser {
             mname_col = self->lex->tokstart - self->lex->lstart + 1;
             /* S1a-0 C1: the method block grows on demand; only the OOM valve
                (CAP_LIMIT) can stop it now. */
-            if (self->sym->ensure_trait_capacity(ti, self->sym->traits[ti].nm + 1) != 0)
+            if (frontend::sym::sym_adt_ensure_trait_capacity(self->sym, ti, self->sym->traits[ti].nm + 1) != 0)
                 return -1;
             mi = self->sym->traits[ti].nm;
             self->sym->traits[ti].m[mi].name = runtime::text::ct_intern_len(
@@ -4751,7 +4751,7 @@ impl ParseOps for Parser {
                         else self->arena->nodes[ptail].next = sp;
                         ptail = sp;
                     }
-                    if (self->sym->ensure_meth_param_capacity(ti, mi, np + 1) != 0)
+                    if (frontend::sym::sym_adt_ensure_meth_param_capacity(self->sym, ti, mi, np + 1) != 0)
                         return -1;
                     {
                         int ann = seen_ref ? 2 : (seen_out ? 3 : 0);
@@ -4881,7 +4881,7 @@ impl ParseOps for Parser {
                generic-trait name still uses the trait helper's own row. */
             rtrait = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait) return -1;
-            ti = self->sym->find_trait(rtrait);
+            ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
             if (ti < 0 || self->sym->traits[ti].ntparams == 0)
                 return self->parse_impl_inst(tname, 0);
             {
@@ -4896,7 +4896,7 @@ impl ParseOps for Parser {
         } else {
             rtrait = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rtrait) return -1;
-            ti = self->sym->find_trait(rtrait);
+            ti = frontend::sym::sym_adt_find_trait(self->sym, rtrait);
         }
         /* Phase 34 S4: `impl Counter { … }` writes inherent methods on a
            non-generic struct. Only a `{` that follows a known struct takes
@@ -4907,7 +4907,7 @@ impl ParseOps for Parser {
 
             rinh = frontend::sym::sym_type_resolve_text(self->sym, tname);
             if (!rinh) return -1;
-            si_inh = self->sym->find_struct(rinh);
+            si_inh = frontend::sym::sym_adt_find_struct(self->sym, rinh);
             if (si_inh >= 0) return self->parse_impl_inherent(rinh, si_inh, impl_line);
             /* LANG-29 S3 / B2: an enum ADT is a nominal type too, so
                `impl N { … }` writes inherent methods without a trait. The
@@ -4945,7 +4945,7 @@ impl ParseOps for Parser {
         /* the struct must exist (a forward declaration is enough); an undefined
            one is reported at the body's `{`, like L2, and the body is skipped so
            the declarations after it are still parsed (Phase 10.4 recovery) */
-        si = self->sym->find_struct(rstruct);
+        si = frontend::sym::sym_adt_find_struct(self->sym, rstruct);
         self->sup->lex_next();
         if (si < 0) {
             const char *msg = runtime::text::ct_internf(
@@ -4979,13 +4979,13 @@ impl ParseOps for Parser {
             }
         /* the borrow declaration needs to know that this unit wrote the handback
            body: `use Handback` alone would hand back to nothing */
-        if (strcmp(rtrait, "Handback") == 0) self->sym->struct_at(si)->has_handback_impl = 1;
+        if (strcmp(rtrait, "Handback") == 0) frontend::sym::sym_adt_struct_at(self->sym, si)->has_handback_impl = 1;
         /* PH-48 D48-2: the concrete impl Drop marks the struct row too. The
            generic template path already does this when an instance is created;
            without it a consumer unit could not distinguish no impl at all (the
            owner emits the recursive glue) from an impl in a different unit
            (L48-2). */
-        if (strcmp(rtrait, "Drop") == 0) self->sym->struct_at(si)->has_drop_impl = 1;
+        if (strcmp(rtrait, "Drop") == 0) frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl = 1;
         brace_line = self->lex->tokline;
         brace_col = self->lex->tokstart - self->lex->lstart + 1;
         if (self->sup->expect("{") != 0) return -1;
@@ -5166,7 +5166,7 @@ impl ParseOps for Parser {
             }
             self->sym->ret_type = ret;
             self->cur_func = runtime::text::ct_internf("%s_%s_%s",
-                     self->sym->struct_at(si)->name, rtrait, mname);
+                     frontend::sym::sym_adt_struct_at(self->sym, si)->name, rtrait, mname);
             if (!self->cur_func) return self->sup->fail("out of memory");
             /* the method body tracks leaks too; a method symbol is not in the
                function table, so nothing feeds `ret_owned` back to callers */
@@ -5306,7 +5306,7 @@ impl ParseOps for Parser {
             } else {
                 stype = rname;
             }
-            type_is_pub = self->sym->struct_at(si)->is_pub;
+            type_is_pub = frontend::sym::sym_adt_struct_at(self->sym, si)->is_pub;
         }
         if (self->sup->expect("{") != 0) return -1;
         node = self->sup->new_node(N_IMPL);
@@ -5388,7 +5388,7 @@ impl ParseOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = self->arena->nodes[pk3].next)
                     pa[pn++] = self->arena->nodes[pk3].aux;
-                if (self->sym->add_meth_ann(rname, mname, pa, pn,
+                if (frontend::sym::sym_adt_add_meth_ann(self->sym, rname, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
                     self->sup->pop_scope();
@@ -5536,7 +5536,7 @@ impl ParseOps for Parser {
                 if (strcmp(tname, "Drop") == 0 || strcmp(tname, "Handback") == 0) {
                     ti = -1;
                 } else {
-                    ti = self->sym->find_trait(tname);
+                    ti = frontend::sym::sym_adt_find_trait(self->sym, tname);
                     if (ti < 0) return self->sup->fail("impl of an unknown trait");
                 }
                 use = tname;
@@ -5616,7 +5616,7 @@ impl ParseOps for Parser {
             ruse = frontend::sym::sym_type_resolve_text(self->sym, use);
             if (!ruse) return -1;
             use = ruse;
-            ti = self->sym->find_trait(use);
+            ti = frontend::sym::sym_adt_find_trait(self->sym, use);
             if (ti < 0 && strcmp(use, "Drop") != 0 && strcmp(use, "Handback") != 0)
                 return self->sup->fail("impl of an unknown trait");
             self->sup->lex_next();
@@ -5691,16 +5691,16 @@ impl ParseOps for Parser {
                P36 S2a: the built-in `Drop`/`Handback` have no vptr, so instead
                of adopting them we mark the matched instance rows. */
             int is_builtin = (strcmp(use, "Drop") == 0 || strcmp(use, "Handback") == 0)
-                             && self->sym->find_trait(use) < 0;
+                             && frontend::sym::sym_adt_find_trait(self->sym, use) < 0;
             int ii2, nins2;
             struct StructInst *ins2 = frontend::sym::ct_insts(&nins2);
             for (ii2 = 0; ii2 < nins2; ii2++)
                 if (frontend::sym::ct_impl_matches(self->arena->nodes[node].num, ii2)) {
                     if (is_builtin) {
                         if (strcmp(use, "Drop") == 0) {
-                            int si_d = self->sym->find_struct(ins2[ii2].name);
+                            int si_d = frontend::sym::sym_adt_find_struct(self->sym, ins2[ii2].name);
                             if (si_d >= 0)
-                                self->sym->struct_at(si_d)->has_drop_impl = 1;
+                                frontend::sym::sym_adt_struct_at(self->sym, si_d)->has_drop_impl = 1;
                         }
                     } else {
                         self->sup->adopt_use(ins2[ii2].name, use);
@@ -5801,11 +5801,11 @@ impl ParseOps for Parser {
                     "the 'index' marker belongs to the trait declaration, not the impl",
                     self->mem->path);
             if (is_pub) {
-                int tsi = self->sym->find_struct(tmpl);
+                int tsi = frontend::sym::sym_adt_find_struct(self->sym, tmpl);
                 int tpub = 0;
                 int is_adt_t = 0;
                 if (tsi >= 0) {
-                    tpub = self->sym->struct_at(tsi)->is_pub;
+                    tpub = frontend::sym::sym_adt_struct_at(self->sym, tsi)->is_pub;
                 } else {
                     /* v1-PH-2 S6: a generic ADT template has no struct row;
                        its ADT row carries the `pub` flag. */
@@ -5876,7 +5876,7 @@ impl ParseOps for Parser {
                 for (pk3 = params; pk3 > 0 && pn < pnmax;
                      pk3 = self->arena->nodes[pk3].next)
                     pa[pn++] = self->arena->nodes[pk3].aux;
-                if (self->sym->add_meth_ann(tmpl, mname, pa, pn,
+                if (frontend::sym::sym_adt_add_meth_ann(self->sym, tmpl, mname, pa, pn,
                                             meth_variadic) != 0) {
                     free(pa);
                     self->sup->pop_scope();
