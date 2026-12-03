@@ -84,3 +84,46 @@
 **CI 样本**：本沙箱无法访问 GitHub Actions runner，未伪造 CI 数字；nightly 已新增
 `perf-sec08` 作业，首次运行会把 CI 环境的一组中位与倍率补记到本卡。该缺口不影响阈值本身
 （本地 10 轮最大值 2.00× < 2.2×），但 CI 样本在首次 nightly 前仍标记为 pending。
+
+## 7 REV 复核（2026-12-04，基线 `d4e7b5990` / v1.2.6）：保持 open
+
+> 完整报告：[2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §6。
+> 本次只追加复核证据，不改阈值、不改代码/版本/tag。
+
+### 7.1 已落地
+
+- `test/security/perf-sec08.sh:14-21` 断言 `t25/t12.5 ≤ 2.2x`、`t50/t25 ≤ 2.2x`、50k 中位 ≤ 5s；
+  三档 12.5k / 25k / 50k、各三次取中位、tail 用例仍在 50002 行；文件头记录了 v1.2.3 的 10 轮基线。
+- §6 的本地 10 轮表与收紧后两轮表保持入库；阈值为 **2.2×**（不是 2.5×）。
+
+### 7.2 未过：HEAD 上脚本在倍率断言前就失败
+
+```console
+$ sh test/security/perf-sec08.sh .temp/audit/ct-ast
+FAIL security/sec08: ct check s12500.ct exited 1: ...:257:1: error: the direct-cycle analysis covers only the first 256 struct rows, but this program declares 12500; a cycle in the remaining rows is not reported
+# exit 1
+```
+
+最小复现（300 个 struct）：
+
+```console
+$ awk 'BEGIN{for(i=1;i<=300;i++)printf "struct S%d { int x; }\n",i}' > cycle300.ct
+$ ct-ast check cycle300.ct ; echo rc=$?
+cycle300.ct:257:1: error: the direct-cycle analysis covers only the first 256 struct rows, but this program declares 300; a cycle in the remaining rows is not reported
+rc=1
+$ ct-ast compile cycle300.ct -o /tmp/c300.c ; echo rc=$?
+cycle300.ct:257: warning: the direct-cycle analysis covers only the first 256 struct rows, ...
+rc=0
+```
+
+根因：v1.2.6 的 [SH-128](../selfhost/sh128-full-review-layering-capacity.md) 在
+`selfhost/ct-ast/frontend/module/Module.h.ct:5343-5356` 引入 `CYCLE_ROWS = 256` 窗口诊断；
+`ct check`（及 `leaks = error`）把它升级为 error。`perf-sec08` 的三档输入都是 12.5k+ 个 struct，
+因此必然退出 1，**2.2× 阈值本身没有被触发**。
+
+### 7.3 收口条件
+
+1. 修 `perf-sec08` 与 cycle 窗口的冲突（例如脚本改用 `ct compile`，或让该诊断在未启用
+   `leaks=error` 时不升级），附红/绿证据；
+2. 修复后连续多轮跑绿，再补 CI 的一组中位与倍率（nightly 首次成功运行）；
+3. 两项都到位后由 REV 转 `verified`；本次不预判。

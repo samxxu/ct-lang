@@ -59,3 +59,52 @@ POSIX shell 没有 `O_NOFOLLOW`，路径检查无法与后续写入做成原子�
 ### 5.3 验收
 
 `bash selfhost/check-install.sh` 全绿（含 G1–G10）：8 类预置链接均 `rc≠0` 且 victim 不变；正常安装、`core` 叶子链接替换、symlink prefix、symlink `$top`、`/tmp` 前缀均 `rc=0`；单引号 prefix 在任何 `rm -rf` 前失败。
+
+## 6 REV 复核（2026-12-04，基线 `d4e7b5990` / v1.2.6）：保持 open
+
+> 完整报告：[2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §3。
+> 本次只追加复核证据，不改 §1–§5 的范围与判据，不改代码/版本/tag。
+
+### 6.1 已复核通过
+
+```console
+$ bash test/security/run.sh | tail -2
+security probes: 10 PASS, 0 EXPECTED-FAIL
+security probes: OK                                            # exit 0
+
+$ bash selfhost/check-install.sh | tail -2
+check-install: OK (seed-built ct, clean copy, version 1.2.6)    # exit 0；28 个 ok、0 FAIL
+```
+
+- `test/security/run.sh` 已由 `selfhost/check-all.sh:135-145` 的第 14 道 `run_gate` 硬跑，
+  套件缺失也失败（fail-closed）；本次 10 PASS。
+- 安装器 28 项断言覆盖 §5.1/§5.2：8 类预置链接（`$top/share`、`share/ct`、`share/ct/lib`、
+  `libexec`、`payload`、`payload/ct`、`prefix/ct`、`prefix/ctc`）均拒绝且 victim 不变；
+  正常安装、core 叶子链接、symlink prefix、symlink `$top`（G10）、`/tmp` 前缀均 `rc=0`；
+  单引号 prefix 在首个 `rm -rf` 前失败。
+
+### 6.2 未过：8 项残余缺逐项结论
+
+§3 验收要求「8 项每项都有明确状态（fixed/accepted/closed）与证据链接」，§1 的 8 项只有前两项
+在本卡落了结论：
+
+| # | 残余项 | 本卡现状 | 判据 |
+| --- | --- | --- | --- |
+| 1 | 安装器 TOCTOU | §5.2 记「窗口压到最小；`cd` 前 `test -L` 到 `cd` 之间、目录刷新两段接受」 | 有结论 |
+| 2 | `$top` 链接 | §5.1 记「解析一次、按物理路径写入」 | 有结论 |
+| 3 | 跨进程同名 common symbol | §1 第 2 条只写「已知边界」；SEC-22 第 122 行有边界说明，但本卡无 `accepted` 行与证据链接 | 缺结论行 |
+| 4 | `PATH` 继承 | 仅 §1 列举 | 缺 |
+| 5 | post-link 注入 | 仅 §1 列举 | 缺 |
+| 6 | `build.sh` 回退 | 仅 §1 列举 | 缺 |
+| 7 | `ld -r` 前缀 | 仅 §1 列举（D-002 讲的是本地化导出面，不是该残余） | 缺 |
+| 8 | root 安装写穿 | SEC-14 评估有 S2/S1 定级，本卡未写接受结论 | 缺结论行 |
+
+§3 还要求「接受项写入威胁模型/安装器文档」：`docs/` 没有威胁模型文件，安装器文档
+（`docs/dist.md` 等）也没有「已接受残余」节。
+
+### 6.3 补证要求（给 DEV/SEC）
+
+1. 在本卡补一张 8 行表：`fixed|accepted|closed` + 证据链接（测试名或 `file:line`）+ 决策人；
+2. 跨进程 common symbol 若维持边界，引用 SEC-22 的边界段并写 `accepted`；
+3. 接受项落到一份威胁模型或安装器文档的「已接受残余」节，并在本卡链接；
+4. 完成后由 REV 按本表逐项复跑 `test/security/run.sh` 与 `check-install.sh` 再转 `verified`。

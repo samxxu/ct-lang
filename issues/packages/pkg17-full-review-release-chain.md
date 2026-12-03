@@ -6,10 +6,11 @@
 | 定性 | 发布流程缺口；不改变包格式 |
 | 严重度 | Medium（P2） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-04/05/22；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.4**（质量门禁与文档批；只剩 FR-22 dist 清单） |
 | 负责人 | DEV（安装器/CI）；REQ（版本决策）；REV（发布链复核） |
 | 依据 | FR-04/05 已关闭（默认 ref 升到 `v1.2.2`、workflow 超时已设、packages 门禁已改离线）；剩 dist 无 `LICENSE`，`docs/dist.md` 11 项 vs 测试 13 项；**不再依赖 `ct-pkg/index` / `ct get` / `hal-posix`** |
+| 处置证据 | **verified**（2026-12-04，REV，基线 `d4e7b5990` / v1.2.6）：`make-dist.sh --cross zig` 出 `ct-linux-x64.tar.gz`（sha256 `5e72182b…f1632b`），`p83_dist.sh` 断言 2 个许可 + 13 个 `lib/core` 文件；`docs/dist.md` 同记 13；`install.sh` 默认 ref `v1.2.6` = `CTC_VERSION` 且 `check-docs` 校验；packages.yml 仅离线 job。见 [收口审计](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §8 |
 | 关联 | [SEC-06](../security/sec-06-installer-integrity.md)、[F15](../security/sec-15-ci-download-checksum.md)、[F16](../security/sec-16-release-permissions.md) |
 
 ## 1 范围
@@ -53,3 +54,60 @@
 - **FR-05（完成，已按离线重定性）**：`packages.yml` 删除 `ct-pkg/index` → `hal-posix` + `std` 的发布包 leg，改为只跑 `test/pkg/run.sh` 的仓内离线夹具（`4b1dac17`）；四个 workflow 的 job 均有 `timeout-minutes`。外部包不再是硬前置。
 - **FR-22（未做）**：dist LICENSE 与条目数统一随 **v1.2.4** 收口；tag 与 release 分离策略见 roadmap。
 - **发布构建可移植性（完成）**：`v1.2.0` 的 release run `46737934080` 在 `Build static ct from the frozen seed` 失败——`cc -std=c99` 下 glibc 隐藏 POSIX `lstat`，`Pkg.c` / `Sh.c` 报 implicit declaration，publish job 因而跳过，GitHub 上没有 v1.2.0 Release。根因不是 tag 或 workflow 触发（`push` tag 已触发），而是 seed 构建缺少 POSIX 声明。修复：所有 seed 构建点加 `-D_DEFAULT_SOURCE`（`test/run.sh`、`seed-ct.sh`、`check-seed.sh`、`check-warnings.sh`、`check-ast.sh`、`install.sh`、`make-dist.sh`、`packages.yml`、`release.yml`、`security/run.sh`、`examples/c-superset`）；已验证 `-std=c99` 下"无宏报错 / 有宏通过"。CI 与后续 release 复用同一修复。
+
+## 6 收口复核（REV，2026-12-04，基线 `d4e7b5990` / v1.2.6）
+
+> 结论：**verified**。§5 末尾那条「FR-22（未做）」是 v1.2.4 发布前的旧记录，与同节前面的
+> 「FR-22 完成」及本次实测矛盾；本段不改写历史行，以实测为准。完整报告见
+> [2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §8。
+
+### 6.1 FR-22 dist LICENSE 与条目数
+
+```console
+$ bash selfhost/make-dist.sh --cross /opt/homebrew/bin/zig --no-smoke
+file: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped
+artefact: .../dist/ct-linux-x64.tar.gz
+sha256:   5e72182b9dade97a7489b5f8181c3e5302669b11db52ed0b2ad1de19b3f1632b
+
+$ sh test/ast/p83_dist.sh .temp/audit/ct-ast
+ok   sha256sum -c accepts the artefact
+ok   sha256 matches 5e72182b9dade97a7489b5f8181c3e5302669b11db52ed0b2ad1de19b3f1632b
+ok   the tarball contains ct, ctc, 2 licences and 13 lib/core files
+ok   unpacked ct is executable
+ok   unpacked ctc is the ct symlink
+ok   ELF 64-bit x86-64 (ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped)
+skip p83/dist: artefact exists but cannot run a Linux x86-64 binary here (see docs/dist.md for the two curl commands (or run on Linux))   # exit 77
+```
+
+- tarball 实列：`ct`、`ctc`、`LICENSE`、`LICENSE.EXCEPTION`、`lib/core/**`；
+  `LICENSE` 35149 B、`LICENSE.EXCEPTION` 3375 B、`find lib/core -type f | wc -l` = **13**；
+- `docs/dist.md:19-45` 的 `tar -tzf` 清单同样列两许可与 13 个内置层文件，条目数一致；
+- `selfhost/make-dist.sh:153-160` 在缺任一许可时直接失败；
+- `selfhost/check-dist-install.sh` 在 Darwin 上按设计 `skip`（77）：
+  `skip check-dist-install: needs a Linux x86-64 host ...`，符合本卡「绿或明确 skip」；
+- 运行段（`ct -v` / 编译）未在本机验证，属宿主限制，**不把 skip 当通过**。
+
+### 6.2 FR-04 默认 ref 与 FR-05 workflow
+
+```console
+$ grep -n 'ref=${CT_REF' install.sh
+27:ref=${CT_REF:-v1.2.6}
+$ grep -n 'CTC_VERSION' selfhost/ct-ast/main.ct | head -1
+57:#define CTC_VERSION "1.2.6"
+$ grep -n 'default_ref' test/docs/check-docs.py
+861:    # FR-04/PKG-17: the installer's default ref must follow CTC_VERSION.
+```
+
+`python3 test/docs/check-docs.py` 实跑 OK（含默认 ref 断言）。workflow：`packages.yml` 只有一个
+`offline` job（`timeout-minutes: 45`），只跑 `bash test/pkg/run.sh`，无 `ct-pkg/index` /
+`hal-posix` / `ct get` 外部 leg；ci / nightly / release / release-preflight 的每个 job 均有
+`timeout-minutes`（分别 3/7/2/1 个 job 全部覆盖）。
+
+### 6.3 验收对照
+
+| 验收项 | 结果 |
+| --- | --- |
+| 默认 ref 与 `CTC_VERSION` 一致、门禁可报错 | 通过（`v1.2.6` = `v1.2.6`） |
+| 每个 workflow job 有超时、packages 只跑离线夹具 | 通过 |
+| 解包可见两个 LICENSE、条目数与 `docs/dist.md` 一致 | 通过（13） |
+| `check-dist-install.sh` 绿或明确 skip | 明确 skip 77（Linux host 段） |

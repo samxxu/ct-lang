@@ -93,3 +93,45 @@ Apple clang）；首次 Linux 运行会报 `NO-BASELINE`，硬跑按卡片 §1.4
 
 **未做**：跨机记录 `test/codegen-cross-os.tsv`（发布时抽一台 Linux 记录 sha256 与 diff 摘要；
 本沙箱无法运行 Linux 产物），按卡片只在发布记录里提示、不阻断。
+
+## 6 REV 复核（2026-12-04，基线 `d4e7b5990` / v1.2.6）：保持 open
+
+> 完整报告：[2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §7。
+> 本次只追加复核证据，不改基线、不改代码/版本/tag。
+
+### 6.1 已通过（Apple clang 21.0.0，连续两次）
+
+```console
+$ bash selfhost/check-codegen-quality.sh .temp/audit/ct-ast      # 第 1 次，exit 0
+PASS G1-T1 (0 warnings on 15 corpora)
+PASS G1-T2 (every count <= baseline)
+PASS G2 greeter/T: 56 <= baseline 56
+PASS G3 (two directories, byte-identical after path normalisation)
+G4: counts recorded (soft in v1.2.4)
+PASS golden greeter / match_adt / functor
+sh131-portability: 26 passed, 0 failed
+check-codegen-quality: OK (15 corpus, clang 21.0.0)
+
+$ bash selfhost/check-codegen-quality.sh .temp/audit/ct-ast      # 第 2 次，exit 0
+（G1-T1/T2、G2 56、G3 结果逐行相同）
+```
+
+接线：`selfhost/check-all.sh:128-133` 以 `--soft` 调用（不阻塞）；`.github/workflows/ci.yml:139-142`
+在 macOS job 不带 `--soft` 硬跑。基线 `test/codegen-baseline.tsv` 入库；goldens
+`test/goldens/codegen/{greeter,match_adt,functor}.c` 3/3 一致。
+
+### 6.2 未过项（保持 open）
+
+| 缺口 | 证据 | 影响 |
+| --- | --- | --- |
+| 无 `compiler=gcc` 基线 | `cut -f3 test/codegen-baseline.tsv \| sort \| uniq -c` → `91 clang`（另 1 行表头）；`grep -c gcc` = 0 | Linux 硬跑按 §1.4 报 `NO-BASELINE` 并失败；GCC 的 G1–G4 尚未被门禁覆盖 |
+| 无跨机记录 | `ls test/codegen-cross-os.tsv` → 不存在 | §3「发布 tag 附一条跨机记录」未兑现；卡片说缺失只提示不阻断，但验收项本身未完成 |
+| 基线行数与卡片不符 | 卡片 §5 写 97 行（含 5 条 G1-T2），实测 **92** 行 = 表头 + 1 G2 + 90 G4 | v1.2.6 的 SH-131 把 5 条非零警告清零后删了 G1-T2 行；不算错，但卡片数字需回填 |
+| 本地主线仍 soft | `check-all.sh:128-130` 带 `--soft` | 「G3/G4 随 v1.2.6 收紧」只在 macOS CI 生效；本地 `check-all` 不会因 G1–G4 阻断 |
+
+### 6.3 收口条件
+
+1. 采集 `compiler=gcc` 的 G1-T2 / G2 / G4 基线行（Linux runner）并入库；
+2. 发布记录补 `test/codegen-cross-os.tsv`（tag、OS、compiler、sample、sha256、diff 摘要、date）；
+3. 回填卡片 §5 的基线行数（97 → 92 或说明 G1-T2 零行策略）；
+4. 由 REV 复核后再转 `verified`。

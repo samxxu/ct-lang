@@ -6,10 +6,11 @@
 | 定性 | 文档一致性 / 单一真相源 |
 | 严重度 | Medium（P2；部分为 P3） |
 | 锚点 | `a00c8037`；[全项目评审](../../docs/reviews/2026-12-01-full-project-review.md) FR-06/07/10/14/16/20/21/23/24；[评估](../../docs/reviews/2026-12-01-full-project-review-assessment.md) |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.4**（质量门禁与文档批） |
 | 负责人 | EDITOR（文档）；DEV（码表/代码注释）；REV（抽查） |
 | 依据 | 码表正文 57/48 vs 实测 60 行；`E-PARSE-020` 一码两义；`E-LOWER-002` retired 仍引用；`lang-21/24/37` 正文旧状态；英文 patterns 缺借用视图警告；`check-all.sh` 注释 13 道 vs 实际 8 道；CQ-14 错误策略无跨层说明 |
+| 处置证据 | **verified**（2026-12-04，REV，基线 `d4e7b5990` / v1.2.6）：`python3 test/docs/check-docs.py` → `OK (... v1.2.6, 9 hard gates, ..., 62 diagnostic code(s) ...)`；§6 逐条判据对照。见 [收口审计](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §4 |
 | 关联 | [DOC-116](doc-116-english-full-retranslation.md)、`docs/diagnostics/codes.md`、`docs/patterns.en.md`、[生成 C 质量评审](../../docs/reviews/2026-12-02-generated-c-quality-review.md) |
 
 ## 1 范围
@@ -59,3 +60,28 @@
 - **CQ-14**：`guide-for-c-programmers` §7.2 的四类错误策略（fatal / `Result`·`Option` /
   诊断+退出码 / shim 错误码）与 C 读者阅读顺序已在先前批次落地，中英文镜像一致，本批复核。
 - **验证**：`python3 test/docs/check-docs.py` → `OK (... 9 hard gates, 61 diagnostic code(s) ...)`。
+
+## 6 收口复核（REV/EDITOR，2026-12-04，基线 `d4e7b5990` / v1.2.6）
+
+> 结论：**verified**。本次只改状态与证据，不改 §1–§5 的范围与判据，不改代码/版本/tag。
+> 完整报告见 [2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §4。
+
+| # | 判据 | 结果 | 复核证据 |
+| --- | --- | --- | --- |
+| J1 | 码表与源码集合相等、计数由门禁断言 | 通过 | `test/docs/check-docs.py` 的 `check_diag_registry`：源码字面量 ⊆ 表、`表 − 源码 − 退役 = 0`、英文集相等、总数 / `E`+`W` / 9 域计数按表实算；实跑 `62 diagnostic code(s)` |
+| J2 | `E-PARSE-020` 不再一码两义 | 通过 | `docs/diagnostics/codes.md:67,70` 为「整数溢出」与 `E-PARSE-023`「range bound」；`DiagRegistry.h.ct:48-49` 同步 |
+| J3 | retired 码无源码引用 | 通过 | `E-LOWER-002` 标退役；门禁对 `source ∩ retired` 报错，实跑 0 |
+| J4 | `lang-21/24/37` 正文不再与表格冲突 | 通过 | `lang-21` 结论标「历史记录；当前状态见顶部表格」；`lang-24:150` 标「历史记录…当前状态见顶部表格 verified」；`lang-37:20` 声明 §6/§8 为当时记录 |
+| J5 | 英文 patterns 警告、README 计数/导航 | 通过 | `docs/patterns.en.md:224` 有 interface-value 借用视图段；`examples/README.md:189` 为「18 簇 80 个样例」；`check-docs` 0 dead link、outline 125/125 |
+| J6 | `check-all.sh` 注释计数、重复代码块 | 通过 | 全文无 `thirteen gates`；抽取 tutorial/guide/spec 全部 ≥4 行代码块逐字比对，跨文件重复 0（只余中英镜像成对相同） |
+| J7 | CQ-14 四类错误策略 | 通过 | `docs/guide-for-c-programmers.md:554-566` §7.2：fatal / `Result`·`Option` / 诊断+退出码 / shim 错误码 + 阅读顺序 + c-shim 链接 |
+
+门禁原行（本次实跑）：
+
+```console
+$ python3 test/docs/check-docs.py | tail -2
+check-docs: OK (4850 relative links in 554 files, 2378 fragment(s) in 1021 Markdown files, v1.2.6, 9 hard gates, 73 phase status, 8 适用版本 header(s), 2 superseded link(s), 27 signoff(s), 12 briefing item(s), 34 J-6 row(s), 41 stability row(s), 2 compat marker(s), 20 capability row(s), 0 bare CT + 0 bare ct in 99 active file(s), 4 README snippet source(s), 125/125 outline entr(ies), 3 spec line anchor(s) in 3 ledger entr(ies), 62 diagnostic code(s), 678 EN link(s) in 24 English mirror(s))
+design window: ok (73/12)
+```
+
+计数说明：§5 记的 61 码是 v1.2.4 当时值，v1.2.6 后新增一枚码，门禁按表实算；判据不受影响。

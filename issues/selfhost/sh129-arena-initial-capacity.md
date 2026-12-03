@@ -50,3 +50,50 @@
 - [capacity-limits](../../docs/planning/capacity-limits.md)（容量权威与取舍说明）
 - [SH-109](sh109-max-funcs-capacity.md)（动态容量样板）
 - [perf-sec08](../../test/security/perf-sec08.sh)（50k 性能护栏）
+
+## 6 基线/状态记录（REV/EDITOR，2026-12-04，基线 `d4e7b5990` / v1.2.6）
+
+> 本次只记录状态与缺口，**不实现容量优化**：不改 `MAX_NODES`、不改增长策略、不改 Arena 代码。
+> 完整报告：[2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §9。
+
+### 6.1 代码与文档现状（复核）
+
+- `selfhost/ct-ast/runtime/arena/Arena.h.ct:235-258` 的 `grow_nodes`：
+  `nodecap == 0` 时优先 `CT_ARENA_INIT`（>0），否则 `MAX_NODES`；之后每次 `nodecap * 2`，
+  上限 `NODE_LIMIT`；`cap < 8` 抬到 8。
+- `Arena.h.ct:19-20`、`frontend/sym/Limits.h.ct:39,72`：`MAX_NODES = 262144`、
+  `NODE_LIMIT = 16777216`；`sizeof(struct Node) = 148 B` → 首次约 37 MiB。
+- [capacity-limits §2](../../docs/planning/capacity-limits.md) 已写「节点池首次容量是有意取舍：
+  拿内存换分配次数，`CT_ARENA_INIT` 可覆盖」，并指向本卡。
+
+### 6.2 基线是否到位：未到位
+
+| §4 所需基线 | 现状 |
+| --- | --- |
+| 单行 / 10 行 / 100 行 `ct check` 的峰值 RSS | **未记录**；capacity-limits 与本卡都没有这三个数 |
+| 首次 `grow_nodes` 的分配量 | 只有静态推算 262144 × 148 B ≈ 37 MiB，**无实测** |
+| `realloc` 次数 | **未记录**（需要 malloc 跟踪或计数器） |
+| 50k `ct check` 中位（不回归参照） | 评审报告有一次约 0.21s；本卡未收录。且 HEAD 上 `perf-sec08` 因 SH-128 的 256 行 cycle 窗口直接失败（见 [TEST-29](../testing/test29-perf-sec08-threshold.md) §7），当前无法产出同口径数值 |
+
+### 6.3 窗口漂移
+
+同一件事三处窗口不一致，且 v1.2.6 已发布但基线未到：
+
+| 位置 | 写法 |
+| --- | --- |
+| 本卡 `窗口` 行 | 待基线（到位后搭 `v1.2.6` tag） |
+| `docs/planning/capacity-limits.md:53-54` | 「v1.2.2，先由评审方给基线再定目标」 |
+| `docs/roadmap.md:245` | 「v1.2.17 / 待基线」 |
+
+**建议（REQ）**：统一为「待基线，不占版本」，删掉已过期的 `v1.2.6` / `v1.2.2` / `v1.2.17` 落点。
+
+### 6.4 待办
+
+1. 评审方按 §2 采集：单行 / 10 行 / 100 行 `ct check` 的峰值 RSS、首次分配量、`realloc` 次数，
+   同机同 `CC` 同优化参数；CI 环境另记一组（负载更抖）。
+2. 先解除 `perf-sec08` 与 cycle 窗口的冲突，再记录 50k 中位，作为不回归参照。
+3. 基线入卡后才按 §3 选策略（小初值 / 按需增长 / 保留 `CT_ARENA_INIT`），并补红绿证据。
+4. 改动后按 §4 验收：小输入 RSS 明显下降、50k 不慢于改动前、生成 C 与语料逐字节不变、
+   `check-seed.sh` 两轮一致、`limits_sync.py --check` 绿。
+
+**状态：保持 `open`（blocked-by：小输入基线未到；不占版本）。**

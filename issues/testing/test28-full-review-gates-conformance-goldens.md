@@ -54,3 +54,29 @@
 - **FR-08（完成）**：按所有者裁定采用更名方案，`test/conformance/` → `test/package-conformance/`。同步更新了门禁脚本 `test/ast/p83_conformance.sh`、数据目录内 `pkg/run.sh`、`pkg/reference.sh`、`pkg/v1/README.md` 的自引用，以及现行契约 `docs/planning/ct-pkg-get-contract.md`。历史记录（`docs/phases/v0-PH-83`、`docs/phases/v1-PH-2`、`docs/reviews/2026-11-21-phase83-rev-verdict.md`、`issues/packages/pkg-*`、`docs/planning/j6-evidence/p1_2.csv`）保持原样，它们是各自日期的快照，不改写。语言 conformance 子层归 **v1.2.11**（FR-09/19）。
 - **FR-09/FR-19（不在本批）**：语言 conformance 子层、扩大静态 golden 与 TSan 夹具按卡归
   **v1.2.11**；本批只做 FR-03。
+
+## 6 REV 复核（2026-12-04，基线 `d4e7b5990` / v1.2.6）：保持 open
+
+> 完整报告：[2026-12-04-v124-leftover-open-audit.md](../../docs/reviews/2026-12-04-v124-leftover-open-audit.md) §5。
+> 本次只追加复核证据，不改 §1–§5 的范围与判据，不改代码/版本/tag。
+
+### 6.1 已通过
+
+| 范围 | 结果 | 证据 |
+| --- | --- | --- |
+| FR-03 安全硬门禁 | **通过** | `selfhost/check-all.sh:135-145` 用 `run_gate` 调 `test/security/run.sh`；本次实跑 `security probes: 10 PASS, 0 EXPECTED-FAIL`、`security probes: OK`（exit 0）；套件缺失也 `fail=1` |
+| FR-08 conformance 更名 | **通过** | `test/package-conformance/` 存在，`test/ast/p83_conformance.sh` 与 `docs/planning/ct-pkg-get-contract.md` 自引用已同步；历史快照未改 |
+
+### 6.2 未过（保持 open 的三条）
+
+| 缺口 | 证据 | 影响 |
+| --- | --- | --- |
+| FR-03 `test/errors` 仍无驱动 | `ls test/errors \| wc -l` = **122**（61 组 `.ct` + `.expected-err`），无 runner 引用；README 未订正 | 本卡 §3 要求「有驱动且全绿，或不存在且 README 不再引用」，两条都未达成；§5 自记「待所有者拍板」 |
+| FR-03 perf nightly 在 HEAD 必红 | `.github/workflows/nightly.yml:72-85` 的 `perf-sec08` job 存在，但 `test/security/perf-sec08.sh` 在当前 HEAD 退出 1：`ct check` 对 12.5k struct 报 `the direct-cycle analysis covers only the first 256 struct rows`（SH-128 的 `CYCLE_ROWS` 窗口在 `ct check` 升 error） | 定时任务一跑即红，§3 的「nightly 有实际调用点、日志可见中位与倍率」不成立；详见 [TEST-29](test29-perf-sec08-threshold.md) §7 |
+| FR-09/FR-19 未做 | 卡片 §5 明确移交 v1.2.11；静态 golden 仍 25 个 `test/goldens/ast`，`test/gates` 只 1 个进 CI | 不在 v1.2.4 交付范围，但本卡整体验收未完成 |
+
+### 6.3 收口条件
+
+1. `test/errors` 按所有者裁定二选一（补驱动 / 删除并订正 README），留证据；
+2. 修复 `perf-sec08` 在 `ct check` 下的 cycle 窗口冲突（与 TEST-29 同一处），nightly 至少成功一次；
+3. FR-09/19 在 v1.2.11 落地后，再按卡整体复核。
