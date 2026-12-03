@@ -806,18 +806,17 @@ static int lw_stmt_decl(struct backend_lir_LowerSession * w, struct backend_tir_
             if (s->nkids == 1) {
                 struct backend_tir_ct_texpr * it = (&w->m->exprs[(s->kids[0] - 1)]);
                 if (((((it->kind == TK_CALL) || (it->kind == TK_INTRINSIC)) && it->text) && ((strcmp(it->text, "malloc") == 0) || (strcmp(it->text, "calloc") == 0)))) {
-                    char base[512];
                     char stmts[8192];
-                    char recv[1024];
+                    const char * base;
+                    const char * recv;
                     int bl;
                     int cs = 0;
-                    snprintf(base, sizeof(base), "%s", tag);
-                    bl = (int)(strlen(base));
-                    while (((bl > 0) && ((base[(bl - 1)] == '*') || (base[(bl - 1)] == ' ')))) {
+                    bl = (int)(strlen(tag));
+                    while (((bl > 0) && ((tag[(bl - 1)] == '*') || (tag[(bl - 1)] == ' ')))) {
                         bl--;
                     }
-                    base[bl] = 0;
-                    snprintf(recv, sizeof(recv), "(*%s)", (v->name ? v->name : ""));
+                    base = runtime_text_ct_intern_len(tag, bl);
+                    recv = runtime_text_ct_internf("(*%s)", (v->name ? v->name : ""));
                     if (backend_lir_lw_vptr_stmts(w, base, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) {
                         backend_lir_lw_abort(w, "L7552");
                         return 0;
@@ -864,8 +863,7 @@ static int lw_stmt_decl(struct backend_lir_LowerSession * w, struct backend_tir_
                         return 0;
                     }
 {
-                        char recv[512];
-                        snprintf(recv, sizeof(recv), "%s[__ct_i]", (v->name ? v->name : ""));
+                        const char * recv = runtime_text_ct_internf("%s[__ct_i]", (v->name ? v->name : ""));
                         if (((backend_lir_lw_vptr_stmts(w, tag, recv, stmts, (int)(sizeof(stmts)), (&cs), 0) != 0) || (cs == 0))) {
                             backend_lir_lw_abort(w, "L7556");
                             return 0;
