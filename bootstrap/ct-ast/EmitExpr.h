@@ -32,6 +32,7 @@
 #include "EmitterCore.h"
 #include "Sh.h"
 #include "LModule.h"
+#include "LModuleTypes.h"
 
 #include "Vec.h"
 #include "Result.h"
@@ -112,6 +113,7 @@ struct backend_emit_EmitterQuery;
 struct backend_emit_EmitterMapText;
 struct backend_emit_Emitter;
 struct backend_emit_EmitterTry;
+struct backend_lir_LModuleTypes;
 struct backend_lir_ct_lspan;
 struct backend_lir_ct_ltype;
 struct backend_lir_ct_lexpr;
@@ -124,10 +126,10 @@ struct backend_lir_ct_lfunc;
 struct backend_lir_ct_lcleanup;
 struct backend_lir_ct_lscope;
 struct backend_lir_LModule;
-struct backend_lir_ct_lshellrow;
 struct backend_lir_LMapRow;
 struct backend_lir_LSpellRow;
 struct backend_lir_LModulePlan;
+struct backend_lir_ct_lshellrow;
 struct backend_emit_FldSnap;
 struct backend_emit_StrRetain;
 struct backend_emit_EmitBuf;
@@ -136,6 +138,7 @@ struct backend_tir_ct_lneed;
 struct backend_tir_ct_tedge;
 struct backend_tir_TGraph;
 struct backend_tir_ct_layers;
+struct backend_tir_TModuleTypes;
 struct backend_tir_ct_tspan;
 struct backend_tir_ct_tunit;
 struct backend_tir_ct_tdecl;
