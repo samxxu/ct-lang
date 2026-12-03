@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=108240 io_cap=2048
+     emitted_before=48223 emitted_after=108510 io_cap=2048
      (DOC-117 后复测：退役码 `E-LOWER-002` 的源码映射删除，发射 C 105210 -> 105207 行；
       切片清单仍为 76，判别式仍各读 1 次)
      (SEC-08 / SEC-22 后复测：Parser.h.ct 的尾指针与限定名拒绝增行，发射 C
@@ -478,6 +478,10 @@ trait 方法：trait 方法数计入 `MAX_METHODS`（64），且 `EmitOps` 已�
   数组合成一张 `StdRow` 行表；header 证据从 `char[16][64]` + 计数改成
   `Vec<char *>`（intern 池持有文本）。发射 C 108114 → 108240（+126：行表
   行体 + Vec 方法调用/字段）。用户语料 25/25、自举不动点与 seed 两轮不变。
+- **SH-126 B2 段①（Driver 源码探针拆出）后的 live 校准**：12 个无状态
+  源码探针（file_has_import / src_* / layer_wanted）搬入 `SourceScan.h.ct`，
+  函数体逐字节不变；发射 C 108240 → 108510（+270：新单元头/原型与 12 个
+  跨单元调用）。用户语料 25/25、自举不动点与 seed 两轮不变。
 - **v1-PH-2 S8b（源码狗粮化）后的 live 校准**：每个片按实际发射 C 行数推进头部的
   `emitted_after` live pin；PH-88 的历史数字不动。
   - D1 `runtime/arena` 方法化：`Arena.c` 的两个池增长 helper 进 `ArenaOps`，发射 C
