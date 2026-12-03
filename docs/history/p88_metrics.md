@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=110699 io_cap=2048
+     emitted_before=48223 emitted_after=111062 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -899,3 +899,10 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   **102,352**（+188：三个 helper 的方法体与四处调用点；注释不发射）；
   `Emitter.h.ct` 行数不变，76 切片不变；语料与自举的实参 walk 形状不变，
   seed 两轮逐字节。
+
+- **SH-126 B4 Module::build_main 拆分后的 live 校准**：`Module::build_main`
+  1191 → 32 行，per-run 行收进 `struct BuildRun`，按职责拆 8 个 `br_*`
+  阶段（选项 / 复位 / 内置层 / 载入 / `--lib` / cache / 发射 / 链接）。
+  发射 C 110699 → 111062（+363：上下文类型、8 个方法签名与分派；只改
+  编译器自身源码）。用户语料 1,254 文件逐字节、25 goldens、自举两轮与
+  seed 两轮（89 .c + 91 .h）不变；`Emitter.h.ct` 仍 1611，切片清单仍为 76。
