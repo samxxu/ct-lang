@@ -321,6 +321,8 @@ static int elem_emit_life_at(struct backend_emit_Emitter *, const char *, const 
 static int impl_emit_method_inner(struct backend_emit_Emitter *, int, int, int, int);
 static int emit_elem_pair(struct backend_emit_Emitter *, const char *, const char *, const char *);
 static int emit_elem_protos(struct backend_emit_Emitter *, const char *, const char *, const char *);
+static int header_inst_available(struct backend_emit_Emitter *, int, int);
+static int header_layout_check(struct backend_emit_Emitter *, int);
 struct backend_lir_LModulePlan * backend_emit_g_plan;
 int * backend_emit_g_slice_used;
 static int backend_emit_Emitter_backend_emit_EmitShell_write_unit_header(void *self, int u) {
@@ -1955,9 +1957,146 @@ void backend_emit_sync_alloc(struct backend_emit_Emitter * e) {
         which++;
     }
 }
+static int header_inst_available(struct backend_emit_Emitter * self, int u, int ii) {
+    char * reach;
+    int n;
+    int tn;
+    int tmpl;
+    int owner;
+    int bi;
+    int d;
+    int k;
+    int changed;
+    struct frontend_sym_StructInst * ins;
+    struct frontend_sym_StructTmpl * tps;
+    if (u < 0) {
+        return 0;
+    }
+    ins = frontend_sym_ct_insts((&n));
+    tps = frontend_sym_ct_tmpls((&tn));
+    if (((((!ins) || (!tps)) || (ii < 0)) || (ii >= n))) {
+        return 0;
+    }
+    tmpl = ins[ii].tmpl_row;
+    if (((tmpl < 0) || (tmpl >= tn))) {
+        return 0;
+    }
+    if (((!tps[tmpl].is_pub) || (tps[tmpl].owner < 0))) {
+        return 0;
+    }
+    if ((!self->units[tps[tmpl].owner].is_hdr)) {
+        return 0;
+    }
+    if (backend_emit_inst_elem_foreign(self, ii)) {
+        return 0;
+    }
+    owner = tps[tmpl].owner;
+    if (owner == u) {
+        return 1;
+    }
+    for (bi = 0; bi < self->nbuiltin; bi++) {
+        if (self->builtins[bi] == owner) {
+            return 1;
+        }
+    }
+    if (backend_emit_ensure_reach(self, (*self->nunits)) != 0) {
+        return (-1);
+    }
+    reach = self->reach;
+    for (d = 0; d < (*self->nunits); d++) {
+        reach[d] = 0;
+    }
+    reach[u] = 1;
+    changed = 1;
+    while (changed) {
+        changed = 0;
+        for (d = 0; d < (*self->nunits); d++) {
+            if ((!reach[d])) {
+                continue;
+            }
+            for (k = 0; k < self->units[d].ndep; k++) {
+                int dep = self->units[d].depu[k];
+                if ((((dep >= 0) && (dep < (*self->nunits))) && (!reach[dep]))) {
+                    reach[dep] = 1;
+                    changed = 1;
+                }
+            }
+        }
+    }
+    return reach[owner];
+}
+static int header_layout_check(struct backend_emit_Emitter * self, int u) {
+    int nr = backend_lir_lmod_plan_row_count();
+    int r;
+    for (r = 0; r < nr; r++) {
+        int n;
+        int si;
+        int fi;
+        const char * msg;
+        if (backend_lir_lmod_plan_row_kind(r) != LPS_TYPE) {
+            continue;
+        }
+        if (backend_lir_lmod_plan_row_unit(r) != u) {
+            continue;
+        }
+        if ((!(backend_lir_lmod_plan_row_aux(r) & 1))) {
+            continue;
+        }
+        n = backend_lir_lmod_plan_row_node(r);
+        if (((n < 0) || (n >= self->arena->nnode))) {
+            continue;
+        }
+        if (self->arena->nodes[n].kind != N_STRUCT) {
+            continue;
+        }
+        si = frontend_sym_sym_adt_find_struct(self->sym, self->arena->nodes[n].text2);
+        if (si < 0) {
+            continue;
+        }
+        if (frontend_sym_sym_adt_struct_at(self->sym, si)->is_template) {
+            continue;
+        }
+        for (fi = 0; fi < frontend_sym_sym_adt_struct_at(self->sym, si)->nfields; fi++) {
+            struct frontend_sym_Field * f;
+            struct frontend_sym_StructInst * ins;
+            int ii;
+            int av;
+            int ninst;
+            f = frontend_sym_sym_adt_struct_field_at(self->sym, si, fi);
+            if ((((!f) || (!f->type)) || (!f->type[0]))) {
+                continue;
+            }
+            ii = backend_emit_type_inst_index(f->type);
+            if (ii < 0) {
+                continue;
+            }
+            av = header_inst_available(self, u, ii);
+            if (av < 0) {
+                return (-1);
+            }
+            if (av) {
+                continue;
+            }
+            ins = frontend_sym_ct_insts((&ninst));
+            if (((!ins) || (ii >= ninst))) {
+                return self->__backend_emit_emitops_vptr->fail(self, "out of memory");
+            }
+            msg = tool_sh_ct_scratch_fmt("exported field '%s' uses generic instance '%s' whose layout is not available in this header; use a pointer field (D-037)", f->name, ins[ii].name);
+            if ((!self->errmsg[0])) {
+                self->failline = f->line;
+                self->failcol = f->col;
+            }
+            return self->__backend_emit_emitops_vptr->fail(self, msg);
+        }
+    }
+    return 0;
+}
 int backend_emit_write_unit_header_body(struct backend_emit_Emitter * self, int u, const char * guard) {
     char banner_path[4096];
     backend_lir_lmod_plan_set_shell(u, 1);
+    if (header_layout_check(self, u) != 0) {
+        return (-1);
+    }
     fprintf(self->out, "#ifndef %s\n", guard);
     fprintf(self->out, "#define %s\n", guard);
     if (shell_inc_rows(self, u, LINC_H_PRE) != 0) {

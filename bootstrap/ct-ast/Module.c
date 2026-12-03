@@ -3691,7 +3691,7 @@ static int frontend_module_Module_frontend_module_ModuleOps_write_unit_header(vo
     if (backend_emit_ct_emit_unit_header(u) != 0) {
         why = backend_emit_ct_emit_last_error();
         if (why[0]) {
-            return _self->__frontend_module_moduleops_vptr->fail(_self, why);
+            return _self->__frontend_module_moduleops_vptr->fail_emit(_self, why);
         }
         return (-1);
     }
