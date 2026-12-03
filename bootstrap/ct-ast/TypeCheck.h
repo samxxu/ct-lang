@@ -88,6 +88,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -184,34 +186,6 @@ struct tool_pkg_LockParsedRow;
 struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
-struct frontend_type_TypeOps_vtbl {
-    int (*is_iface_type)(void *, const char *, char *, int);
-    int (*iface_ref_type)(void *, const char *, char *, int, int *);
-    int (*is_iface_type_text)(void *, const char *, const char * *);
-    int (*iface_ref_type_text)(void *, const char *, const char * *, int *);
-    int (*concrete_struct_text)(void *, const char *, const char * *, int *);
-    int (*expr_type)(void *, int, char *, int);
-    int (*expr_ctype)(void *, int, char *, int);
-    int (*expr_type_text)(void *, int, const char * *);
-    int (*expr_ctype_text)(void *, int, const char * *);
-    int (*maybe_box)(void *, int, const char *, int);
-    const char * (*inst_method_ret_text)(void *, const char *, const char *);
-    int (*type_has_array_init)(void *, const char *);
-    int (*init_item_text)(void *, const char *, const char *, char *, int);
-    int (*rewrite_init_text)(void *, const char *, const char *, char * *, int *);
-    int (*rewrite_init_names)(void *, const char *, char *, int);
-    int (*new_node)(void *, int);
-    int (*needs_init)(void *, const char *);
-    int (*fail)(void *, const char *);
-    const char * (*last_error)(void *);
-};
-struct frontend_type_TypeOps_iface {
-    void *self;
-    const struct frontend_type_TypeOps_vtbl *vt;
-};
-
-extern const struct frontend_type_TypeOps_vtbl frontend_type_TypeCheck_frontend_type_TypeOps_vtable;
-
 struct frontend_type_TypeCheck {
     struct runtime_arena_Arena * arena;
     struct frontend_sym_Symbols * sym;
@@ -219,9 +193,33 @@ struct frontend_type_TypeCheck {
     struct frontend_module_MapTable * * maps;
     int * nmaps;
     const char * errmsg;
-    const struct frontend_type_TypeOps_vtbl *__frontend_type_typeops_vptr;
 };
+int tc_text_limit(void);
+int tc_cap_limit(void);
+int tc_max_init_text(void);
 const char * frontend_type_type_key_text(const char *);
 struct frontend_type_TypeCheck * frontend_type_type_get(void);
+int frontend_type_tc_is_iface_type(struct frontend_type_TypeCheck *, const char *, char *, int);
+int frontend_type_tc_iface_ref_type(struct frontend_type_TypeCheck *, const char *, char *, int, int *);
+int frontend_type_tc_is_iface_type_text(struct frontend_type_TypeCheck *, const char *, const char * *);
+int frontend_type_tc_iface_ref_type_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
+int frontend_type_tc_concrete_struct_text(struct frontend_type_TypeCheck *, const char *, const char * *, int *);
+int frontend_type_tc_expr_type(struct frontend_type_TypeCheck *, int, char *, int);
+int frontend_type_tc_expr_ctype(struct frontend_type_TypeCheck *, int, char *, int);
+int frontend_type_tc_expr_type_text(struct frontend_type_TypeCheck *, int, const char * *);
+int frontend_type_tc_expr_ctype_text(struct frontend_type_TypeCheck *, int, const char * *);
+int frontend_type_tc_maybe_box(struct frontend_type_TypeCheck *, int, const char *, int);
+const char * frontend_type_tc_inst_method_ret_text(struct frontend_type_TypeCheck *, const char *, const char *);
+int frontend_type_tc_type_has_array_init(struct frontend_type_TypeCheck *, const char *);
+int frontend_type_tc_needs_init(struct frontend_type_TypeCheck *, const char *);
+int frontend_type_tc_init_item_text(struct frontend_type_TypeCheck *, const char *, const char *, char *, int);
+int frontend_type_tc_rewrite_init_text(struct frontend_type_TypeCheck *, const char *, const char *, char * *, int *);
+int frontend_type_tc_rewrite_init_names(struct frontend_type_TypeCheck *, const char *, char *, int);
+int frontend_type_tc_new_node(struct frontend_type_TypeCheck *, int);
+int frontend_type_tc_fail(struct frontend_type_TypeCheck *, const char *);
+const char * frontend_type_tc_last_error(struct frontend_type_TypeCheck *);
+int frontend_type_tc_text_limit(void);
+int frontend_type_tc_cap_limit(void);
+int frontend_type_tc_max_init_text(void);
 
 #endif

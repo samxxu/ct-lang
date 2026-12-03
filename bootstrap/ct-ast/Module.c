@@ -20,6 +20,7 @@
 #include "Init.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "TypeInitRewrite.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Cache.h"
@@ -189,6 +190,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -4546,7 +4549,7 @@ static int ct_unit_init_needed(struct frontend_module_Module * self, int n) {
     if ((!init->__backend_emit_initops_vptr->type_needs_init(init, a->nodes[n].text))) {
         return 0;
     }
-    if (((!a->nodes[n].text3[0]) && (!self->ty->__frontend_type_typeops_vptr->type_has_array_init(self->ty, a->nodes[n].text)))) {
+    if (((!a->nodes[n].text3[0]) && (!frontend_type_tc_type_has_array_init(self->ty, a->nodes[n].text)))) {
         return 0;
     }
     k = a->nodes[n].a;

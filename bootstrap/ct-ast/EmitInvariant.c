@@ -189,6 +189,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;

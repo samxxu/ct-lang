@@ -119,6 +119,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -612,7 +614,7 @@ static int backend_emit_Emitter_backend_emit_EmitDecl_emit_unit_init(void *self,
         }
         n = backend_lir_lmod_plan_row_node(r);
         if ((!_self->arena->nodes[n].text3[0])) {
-            if ((_self->ty->__frontend_type_typeops_vptr->type_has_array_init(_self->ty, _self->arena->nodes[n].text) && (_self->init->__backend_emit_initops_vptr->emit_vptr_stmts(_self->init, _self->arena->nodes[n].text2, _self->arena->nodes[n].text, 2) != 0))) {
+            if ((frontend_type_tc_type_has_array_init(_self->ty, _self->arena->nodes[n].text) && (_self->init->__backend_emit_initops_vptr->emit_vptr_stmts(_self->init, _self->arena->nodes[n].text2, _self->arena->nodes[n].text, 2) != 0))) {
                 return (-1);
             }
             continue;
@@ -1473,7 +1475,7 @@ int backend_emit_unit_init_needed(struct backend_emit_Emitter * e, int n) {
     if ((!e->init->__backend_emit_initops_vptr->type_needs_init(e->init, e->arena->nodes[n].text))) {
         return 0;
     }
-    if (((!e->arena->nodes[n].text3[0]) && (!e->ty->__frontend_type_typeops_vptr->type_has_array_init(e->ty, e->arena->nodes[n].text)))) {
+    if (((!e->arena->nodes[n].text3[0]) && (!frontend_type_tc_type_has_array_init(e->ty, e->arena->nodes[n].text)))) {
         return 0;
     }
     a = e->arena->nodes[n].a;

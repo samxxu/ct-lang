@@ -326,6 +326,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -799,7 +801,7 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
         return backend_tir_tmod_type_void(tb->m);
     }
     s = "";
-    if ((((ty->__frontend_type_typeops_vptr->expr_type_text(ty, n, (&s)) == 0) && s) && s[0])) {
+    if ((((frontend_type_tc_expr_type_text(ty, n, (&s)) == 0) && s) && s[0])) {
         return backend_tir_tmod_type(tb->m, s, tb->in_template);
     }
     switch (k) {
@@ -940,7 +942,7 @@ static int tb_type_of(struct backend_tir_TBuilder * tb, int n, int hint) {
                     if (strncmp(base, "struct ", 7) == 0) {
                         base += 7;
                     }
-                    mr = ty->__frontend_type_typeops_vptr->inst_method_ret_text(ty, base, ar->nodes[n].text2);
+                    mr = frontend_type_tc_inst_method_ret_text(ty, base, ar->nodes[n].text2);
                     if ((mr && mr[0])) {
                         return backend_tir_tmod_type(tb->m, mr, tb->in_template);
                     }

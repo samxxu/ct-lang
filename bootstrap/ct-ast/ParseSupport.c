@@ -5,6 +5,8 @@
 #include "Lexer.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "TypeInfer.h"
+#include "TypeInitRewrite.h"
 #include "Arena.h"
 #include "Intern.h"
 #include "Diag.h"
@@ -101,6 +103,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -289,7 +293,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_is_slice(v
         return 1;
     }
     if (_self->arena->nodes[n].kind == N_CALL) {
-        if (((_self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, n, (&rt)) == 0) && (strcmp(rt, "struct __ct_slice") == 0))) {
+        if (((frontend_type_tc_expr_type_text(_self->ty, n, (&rt)) == 0) && (strcmp(rt, "struct __ct_slice") == 0))) {
             return 1;
         }
     }
@@ -351,7 +355,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_clas
     if (((e < 0) || (depth > 8))) {
         return 0;
     }
-    if (_self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, e, (&et)) != 0) {
+    if (frontend_type_tc_expr_type_text(_self->ty, e, (&et)) != 0) {
         return 0;
     }
     rk = _self->__frontend_parse_supportops_vptr->str_handle_kind(_self, et);
@@ -378,7 +382,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_str_escape_clas
         if (r < 0) {
             return 0;
         }
-        if (_self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, r, (&et)) != 0) {
+        if (frontend_type_tc_expr_type_text(_self->ty, r, (&et)) != 0) {
             return 0;
         }
         rk = _self->__frontend_parse_supportops_vptr->str_handle_kind(_self, et);
@@ -504,7 +508,7 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_src_local
 {
         const char * et = "";
         int n;
-        if (_self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, e, (&et)) == 0) {
+        if (frontend_type_tc_expr_type_text(_self->ty, e, (&et)) == 0) {
             n = (int)(strlen(et));
             while (((n > 0) && ((et[(n - 1)] == ' ') || (et[(n - 1)] == '\t')))) {
                 n--;
@@ -1145,22 +1149,22 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_resolve_type(vo
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_is_iface_type(void *self, const char * type, char * tout, int tcap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->is_iface_type(_self->ty, type, tout, (int)(tcap));
+    return frontend_type_tc_is_iface_type(_self->ty, type, tout, (int)(tcap));
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_ref_type(void *self, const char * type, char * tout, int tcap, int * is_ptr) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->iface_ref_type(_self->ty, type, tout, (int)(tcap), is_ptr);
+    return frontend_type_tc_iface_ref_type(_self->ty, type, tout, (int)(tcap), is_ptr);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_is_iface_type_text(void *self, const char * type, const char * * tout) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->is_iface_type_text(_self->ty, type, tout);
+    return frontend_type_tc_is_iface_type_text(_self->ty, type, tout);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_iface_ref_type_text(void *self, const char * type, const char * * tout, int * is_ptr) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->iface_ref_type_text(_self->ty, type, tout, is_ptr);
+    return frontend_type_tc_iface_ref_type_text(_self->ty, type, tout, is_ptr);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_adopt_use(void *self, const char * name, const char * trait) {
@@ -1192,22 +1196,22 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_adopt_use(void 
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_type(void *self, int n, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->expr_type(_self->ty, n, out, (int)(cap));
+    return frontend_type_tc_expr_type(_self->ty, n, out, (int)(cap));
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_ctype(void *self, int n, char * out, int cap) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->expr_ctype(_self->ty, n, out, cap);
+    return frontend_type_tc_expr_ctype(_self->ty, n, out, cap);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_type_text(void *self, int n, const char * * out) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->expr_type_text(_self->ty, n, out);
+    return frontend_type_tc_expr_type_text(_self->ty, n, out);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_expr_ctype_text(void *self, int n, const char * * out) {
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
-    return _self->ty->__frontend_type_typeops_vptr->expr_ctype_text(_self->ty, n, out);
+    return frontend_type_tc_expr_ctype_text(_self->ty, n, out);
 }
 
 static int frontend_parse_ParseSupport_frontend_parse_SupportOps_maybe_box(void *self, int n, const char * trait, int addr) {
@@ -1220,9 +1224,9 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_maybe_box(void 
         return tool_diag_ct_sem_error(_self->arena->nodes[n].line, ((_self->arena->nodes[n].num > 0) ? _self->arena->nodes[n].num : 1), msg, _self->mem->path);
     }
     _self->ty->errmsg = "";
-    bnode = _self->ty->__frontend_type_typeops_vptr->maybe_box(_self->ty, n, trait, addr);
+    bnode = frontend_type_tc_maybe_box(_self->ty, n, trait, addr);
     if (bnode < 0) {
-        why = _self->ty->__frontend_type_typeops_vptr->last_error(_self->ty);
+        why = frontend_type_tc_last_error(_self->ty);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }
@@ -1235,8 +1239,8 @@ static int frontend_parse_ParseSupport_frontend_parse_SupportOps_rewrite_init_te
     struct frontend_parse_ParseSupport *_self = (struct frontend_parse_ParseSupport *)self;
     const char * why;
     _self->ty->errmsg = "";
-    if (_self->ty->__frontend_type_typeops_vptr->rewrite_init_text(_self->ty, stype, raw, out, ocap) != 0) {
-        why = _self->ty->__frontend_type_typeops_vptr->last_error(_self->ty);
+    if (frontend_type_tc_rewrite_init_text(_self->ty, stype, raw, out, ocap) != 0) {
+        why = frontend_type_tc_last_error(_self->ty);
         if (why[0]) {
             return _self->__frontend_parse_supportops_vptr->fail(_self, why);
         }

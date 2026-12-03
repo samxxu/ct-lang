@@ -8,6 +8,7 @@
 #include "ParseSupport.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "TypeInfer.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
@@ -165,6 +166,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -378,7 +381,7 @@ int frontend_parse_bind_conv_inherent_text(struct frontend_parse_Expr * self, co
     if (np != 0) {
         return (-3);
     }
-    pooled = self->sup->ty->__frontend_type_typeops_vptr->inst_method_ret_text(self->sup->ty, ibase, method);
+    pooled = frontend_type_tc_inst_method_ret_text(self->sup->ty, ibase, method);
     if ((!pooled)) {
         pooled = self->arena->nodes[m].text;
     }

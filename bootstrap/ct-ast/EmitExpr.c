@@ -187,6 +187,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -4481,7 +4483,7 @@ int backend_emit_em_node_decl(struct backend_emit_Emitter * self, int n, int ind
         fputs("}\n", self->out);
         return 0;
     }
-    if (((((!self->arena->nodes[n].text3[0]) && self->init->__backend_emit_initops_vptr->type_needs_init(self->init, tp)) && ((self->arena->nodes[n].a < 0) || (self->arena->nodes[self->arena->nodes[n].a].kind == N_RAW))) && self->ty->__frontend_type_typeops_vptr->type_has_array_init(self->ty, tp))) {
+    if (((((!self->arena->nodes[n].text3[0]) && self->init->__backend_emit_initops_vptr->type_needs_init(self->init, tp)) && ((self->arena->nodes[n].a < 0) || (self->arena->nodes[self->arena->nodes[n].a].kind == N_RAW))) && frontend_type_tc_type_has_array_init(self->ty, tp))) {
         const char * base = tp;
         int si;
         if (strncmp(base, "struct ", 7) == 0) {
@@ -7061,7 +7063,7 @@ const char * backend_emit_sb_expr_type_text(struct backend_emit_Emitter * self, 
             return (const char *)(0);
         }
         is_ptr = (k == N_ARROW);
-        if ((!self->ty->__frontend_type_typeops_vptr->concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
+        if ((!frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
             return (const char *)(0);
         }
         si = self->sym->__frontend_sym_symbolops_vptr->find_struct(self->sym, sname);
@@ -7657,7 +7659,7 @@ int backend_emit_sb_owning_struct_type(struct backend_emit_Emitter * self, const
     if ((!t)) {
         return 0;
     }
-    if ((!self->ty->__frontend_type_typeops_vptr->concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
+    if ((!frontend_type_tc_concrete_struct_text(self->ty, t, (&sname), (&is_ptr)))) {
         return 0;
     }
     if (is_ptr) {

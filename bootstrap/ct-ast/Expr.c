@@ -9,6 +9,7 @@
 #include "StdTable.h"
 #include "Symbols.h"
 #include "TypeCheck.h"
+#include "TypeInfer.h"
 #include "Arena.h"
 #include "Diag.h"
 #include "Sh.h"
@@ -185,6 +186,8 @@ struct tool_diag_Warn;
 struct tool_diag_Diag;
 struct backend_mem_Memory;
 struct frontend_type_TypeCheck;
+struct frontend_type_TypeInfer;
+struct frontend_type_TypeInitRewrite;
 struct frontend_parse_ParseSupport;
 struct frontend_parse_StdTable;
 struct frontend_parse_StdRow;
@@ -6478,7 +6481,7 @@ static int pf_call_inherent(struct frontend_parse_Expr * self, int n, int m, con
         }
     }
 {
-        const char * retm = self->sup->ty->__frontend_type_typeops_vptr->inst_method_ret_text(self->sup->ty, ibase, fname);
+        const char * retm = frontend_type_tc_inst_method_ret_text(self->sup->ty, ibase, fname);
 {
             int na = bind_outconv_rewrite(self, m, args, 2, self->arena->nodes[inm].a, (-1), (retm ? retm : ""), mline, mcol);
             if (na < 0) {
