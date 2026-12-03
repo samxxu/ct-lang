@@ -1,0 +1,108 @@
+/*
+ * BuiltinLayer.h.ct - the loaded built-in layer's slot bookkeeping (SH-126 B3).
+ *
+ * `Module` loads the built-in layer's files in a fixed slot order and later
+ * asks three questions about the result: which unit occupies a slot, which
+ * slot a unit occupies, and whether the semantic graph found that slot live.
+ * Those two parallel arrays and the found count used to sit on `struct Module`;
+ * keeping them here gives the questions one owner and keeps the module layer
+ * from indexing two arrays by hand.
+ *
+ * `builtin_layer_set_live` / `builtin_layer_live` stay separate from the raw
+ * pointer getters on purpose: `TGraph` and the LModule plan receive the row by
+ * pointer and never mutate it, while `Module` sets liveness once per build.
+ *
+ * The slot count is a literal: macros do not cross a unit boundary, and a
+ * `pub struct` lands in the generated header, which carries no macros.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+namespace frontend::module;
+
+/* One slot per layer file (Vec / Option / Result / Str / String / U16Str /
+   U16String / Box / CharStr). Box is conditional; the mapping unit is slot 8. */
+pub struct BuiltinLayer {
+    int unit[9];               /* found unit index per slot, in load order */
+    int live[9];               /* slot order, parallel to unit[] */
+    int n;                     /* found units */
+};
+
+/* Start a run: no unit found, every slot dead until the graph answers. */
+pub void builtin_layer_init(struct BuiltinLayer *self);
+pub int  builtin_layer_add(struct BuiltinLayer *self, int unit);
+pub int  builtin_layer_count(struct BuiltinLayer *self);
+pub int  builtin_layer_unit(struct BuiltinLayer *self, int i);
+pub int  builtin_layer_slot(struct BuiltinLayer *self, int unit);
+pub int  builtin_layer_live(struct BuiltinLayer *self, int i);
+pub void builtin_layer_set_live(struct BuiltinLayer *self, int i, int live);
+pub int *builtin_layer_units(struct BuiltinLayer *self);
+pub int *builtin_layer_lives(struct BuiltinLayer *self);
+
+pub void builtin_layer_init(struct BuiltinLayer *self)
+{
+    int i;
+
+    self->n = 0;
+    for (i = 0; i < 9; i++) {
+        self->unit[i] = -1;
+        self->live[i] = 0;
+    }
+}
+
+/* Append one loaded unit. The load loop stops when slot 8 is taken, so an
+   overflow can only be a caller bug; answer 0 and leave the row unchanged. */
+pub int builtin_layer_add(struct BuiltinLayer *self, int unit)
+{
+    if (self->n < 0 || self->n >= 9) return 0;
+    self->unit[self->n] = unit;
+    self->live[self->n] = 0;
+    self->n += 1;
+    return 1;
+}
+
+pub int builtin_layer_count(struct BuiltinLayer *self)
+{
+    return self->n;
+}
+
+/* The unit in slot `i`; -1 for a slot the run did not fill. */
+pub int builtin_layer_unit(struct BuiltinLayer *self, int i)
+{
+    if (i < 0 || i >= self->n) return -1;
+    return self->unit[i];
+}
+
+/* The slot a unit occupies, or -1 when it is not part of the layer. */
+pub int builtin_layer_slot(struct BuiltinLayer *self, int unit)
+{
+    int i;
+
+    for (i = 0; i < self->n; i++)
+        if (self->unit[i] == unit) return i;
+    return -1;
+}
+
+pub int builtin_layer_live(struct BuiltinLayer *self, int i)
+{
+    if (i < 0 || i >= self->n) return 0;
+    return self->live[i];
+}
+
+pub void builtin_layer_set_live(struct BuiltinLayer *self, int i, int live)
+{
+    if (i < 0 || i >= self->n) return;
+    self->live[i] = live ? 1 : 0;
+}
+
+/* Non-owning row views for the consumers that take a `int *` row (TGraph's
+   layer table and the LModule plan's liveness row). */
+pub int *builtin_layer_units(struct BuiltinLayer *self)
+{
+    return self->unit;
+}
+
+pub int *builtin_layer_lives(struct BuiltinLayer *self)
+{
+    return self->live;
+}
