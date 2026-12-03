@@ -256,7 +256,7 @@ ADT = [
 ]
 
 GROUPS = {"type": TYPE, "fn": FN, "scope": SCOPE, "adt": ADT}
-ENABLED = {"type", "fn", "scope"}
+ENABLED = {"type", "fn", "scope", "adt"}
 
 # The parse layer keeps one facade per symbol-table role; these names may be
 # called through `sup->...`, and the facade body must use the entry.
@@ -644,6 +644,17 @@ def selftest():
              "    v = sym_scope_var_row(self, name);",
              "    v = self->var_at(self->find_var(name));")
 
+    def adt_drop_entry(root):
+        edit(os.path.join(root, SYMBOLS),
+             "int sym_adt_find_struct(struct Symbols *self, const char *name)\n"
+             "{\n    return self->find_struct(name);\n}\n", "")
+
+    def adt_stray_direct(root):
+        path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\nstatic int sym_layout_probe_adt(struct Symbols *sym)\n"
+                     "{\n    return sym->find_struct(\"x\");\n}\n")
+
     def scope_stray_direct(root):
         path = os.path.join(root, CT, "frontend", "parse", "Parser.h.ct")
         with open(path, "a", encoding="utf-8") as fh:
@@ -659,6 +670,8 @@ def selftest():
         ("entry copied into another unit", external_entry),
         ("scope entry missing", scope_drop_entry),
         ("scope stray direct call", scope_stray_direct),
+        ("adt entry missing", adt_drop_entry),
+        ("adt stray direct call", adt_stray_direct),
         ("S10 inline realloc", s10_inline_realloc),
         ("S10 shared grower missing", s10_no_helper),
         ("S10 grower bypassed", s10_no_route),
