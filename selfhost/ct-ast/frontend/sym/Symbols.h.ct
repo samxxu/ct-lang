@@ -1318,6 +1318,24 @@ static struct Var *sym_scope_var_row(struct Symbols *self, const char *name)
     return (i >= 0) ? self->var_at(i) : (struct Var *)0;
 }
 
+
+/* SH-126 B3 S10: the three trait-dispatch readers below strip the same
+   `struct ` prefix / trailing `*` and intern the receiver spelling; one key
+   builder serves all three, with the same null key an allocation failure
+   answered. */
+static const char *sym_adt_recv_key(struct Symbols *self, const char *stype)
+{
+    const char *base;
+    size_t n;
+    (void)self;
+    base = stype;
+    if (strncmp(base, "struct ", 7) == 0) base += 7;
+    while (*base == ' ') base++;
+    n = strlen(base);
+    while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
+    return runtime::text::ct_intern_len(base, (int)n);
+}
+
 /* Phase 26: replace the whole-word occurrences of `word` in a type spelling
    with `repl` (`T` -> `int`, `T *` -> `int *`). Returns 0 and writes `out`,
    -1 when `out` would not fit. A word is bounded by non-identifier characters,
@@ -2837,21 +2855,14 @@ impl SymbolOps for Symbols {
        trailing `*` (a pointer receiver). */
     int method_trait(const char *stype, const char *method, char *tout, int tcap)
     {
-        const char *base;
         const char *key;
-        size_t n;
         int s, ti, mi, w;
         (void)self;
 
         /* S1a-0 C2p-3: the receiver spelling is a pool text; stripping the
            `struct ` prefix and the trailing `*` is a view, not a copy, so a
            2000-byte struct name is not cut at the old 160-byte row. */
-        base = stype;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        while (*base == ' ') base++;
-        n = strlen(base);
-        while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
-        key = runtime::text::ct_intern_len(base, (int)n);
+        key = sym_adt_recv_key(self, stype);
         if (!key) return self->fail("out of memory");
         s = self->find_struct(key);
         if (s < 0) return -1;
@@ -2871,18 +2882,11 @@ impl SymbolOps for Symbols {
 
     const char *method_trait_text(const char *stype, const char *method)
     {
-        const char *base;
         const char *key;
-        size_t n;
         int s, ti, mi;
         (void)self;
 
-        base = stype;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        while (*base == ' ') base++;
-        n = strlen(base);
-        while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
-        key = runtime::text::ct_intern_len(base, (int)n);
+        key = sym_adt_recv_key(self, stype);
         if (!key) return (const char *)0;
         s = self->find_struct(key);
         if (s < 0) return (const char *)0;
@@ -2905,18 +2909,11 @@ impl SymbolOps for Symbols {
     const char *method_trait_amb_text(const char *stype, const char *method,
                                       const char *first)
     {
-        const char *base;
         const char *key;
-        size_t n;
         int s, ti, mi;
         (void)self;
 
-        base = stype;
-        if (strncmp(base, "struct ", 7) == 0) base += 7;
-        while (*base == ' ') base++;
-        n = strlen(base);
-        while (n > 0 && (base[n - 1] == ' ' || base[n - 1] == '*')) n--;
-        key = runtime::text::ct_intern_len(base, (int)n);
+        key = sym_adt_recv_key(self, stype);
         if (!key) return (const char *)0;
         s = self->find_struct(key);
         if (s < 0) return (const char *)0;
