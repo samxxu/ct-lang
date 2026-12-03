@@ -588,15 +588,15 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                     && it->text
                     && (strcmp(it->text, "malloc") == 0
                         || strcmp(it->text, "calloc") == 0)) {
-                    char base[512], stmts[8192], recv[1024];
+                    char stmts[8192];
+                    const char *base, *recv;
                     int bl, cs = 0;
-                    snprintf(base, sizeof(base), "%s", tag);
-                    bl = (int)strlen(base);
-                    while (bl > 0 && (base[bl - 1] == '*'
-                                      || base[bl - 1] == ' ')) bl--;
-                    base[bl] = 0;
-                    snprintf(recv, sizeof(recv), "(*%s)",
-                             v->name ? v->name : "");
+                    bl = (int)strlen(tag);
+                    while (bl > 0 && (tag[bl - 1] == '*'
+                                      || tag[bl - 1] == ' ')) bl--;
+                    base = runtime::text::ct_intern_len(tag, bl);
+                    recv = runtime::text::ct_internf("(*%s)",
+                                                     v->name ? v->name : "");
                     if (backend::lir::lw_vptr_stmts(w, base, recv, stmts,
                                       (int)sizeof(stmts), &cs, 0) != 0) {
                         backend::lir::lw_abort(w, "L7552");
@@ -630,9 +630,8 @@ static int lw_stmt_decl(struct LowerSession *w, struct ct_tstmt *s, int tsid, in
                 cnt[ci] = 0;
                 if (ci == 0) { backend::lir::lw_abort(w, "L7555"); return 0; }
                 {
-                    char recv[512];
-                    snprintf(recv, sizeof(recv), "%s[__ct_i]",
-                             v->name ? v->name : "");
+                    const char *recv = runtime::text::ct_internf(
+                        "%s[__ct_i]", v->name ? v->name : "");
                     if (backend::lir::lw_vptr_stmts(w, tag, recv, stmts,
                                       (int)sizeof(stmts), &cs, 0) != 0
                         || cs == 0) {
