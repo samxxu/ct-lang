@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1611 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=48223 emitted_after=116925 io_cap=2048
+     emitted_before=48223 emitted_after=118778 io_cap=2048
      (SH-126 B3 CcCommand shim 源补漏后复测：`--emit-c` 建议行恢复
       `<base>.shim.c`（与 batch 39 契约一致），发射 C 110276 -> 110274；
       用户语料 1,254 文件、25 goldens、自举两轮不变，切片清单仍为 76)
@@ -1033,3 +1033,11 @@ spike 只切一个方法，v0-PH-88 切 5 个判别函数并新增了"漏一个 
   `sb_*_row` 入口；块收尾压缩也移入 `sb_block_leave`。只改编译器自身
   源码，发射 C 116865 → 116925（+60）；用户语料 1,254 文件逐字节、
   25 goldens、自举两轮与 seed 两轮（95 .c + 97 .h）不变。
+
+- **SH-126 B4 O3 segment ②（OwnershipPlanner 有状态对象 + Vec 行记录 +
+  own_decide）后的 live 校准**：`StrRetain` 的八组定长并行数组换成四个
+  `Vec<struct sb_*_row>`，`OwnershipPlanner` 持私有行表指针并引入
+  `OwnDecision` / `own_decide` 单一枚举入口（return 处置由 planner
+  决定）；`em_node_block` 的字段收尾压缩改在行表上过滤。只改编译器
+  自身源码，发射 C 116925 → 118778（+1853）；用户语料 1,254 文件
+  逐字节、25 goldens、自举两轮与 seed 两轮（95 .c + 97 .h）不变。
