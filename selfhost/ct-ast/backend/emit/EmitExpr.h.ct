@@ -3572,7 +3572,7 @@ pub int em_node_decl(struct Emitter *self, int n, int ind, int nk)
     if (!self->arena->nodes[n].text3[0] && self->init->type_needs_init(tp)
         && (self->arena->nodes[n].a < 0
             || self->arena->nodes[self->arena->nodes[n].a].kind == N_RAW)
-        && self->ty->type_has_array_init(tp)) {
+        && frontend::type::tc_type_has_array_init(self->ty, tp)) {
         /* a struct-typed array field cannot be reached by a designator,
            so its elements get their vptrs on the lines after */
         const char *base = tp;
@@ -6005,7 +6005,7 @@ pub const char *sb_expr_type_text(struct Emitter *self, int n)
         t = sb_expr_type_text(self, self->arena->nodes[n].a);
         if (!t) return (const char *)0;
         is_ptr = (k == N_ARROW);
-        if (!self->ty->concrete_struct_text(t, &sname, &is_ptr)) return (const char *)0;
+        if (!frontend::type::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return (const char *)0;
         si = self->sym->find_struct(sname);
         if (si < 0) return (const char *)0;
         for (fi = 0; fi < self->sym->struct_at(si)->nfields; fi++)
@@ -6545,7 +6545,7 @@ pub int sb_owning_struct_type(struct Emitter *self, const char *type)
     if (strchr(type, '*') || strchr(type, '[')) return 0;
     t = sb_norm_text(self, type);
     if (!t) return 0;
-    if (!self->ty->concrete_struct_text(t, &sname, &is_ptr)) return 0;
+    if (!frontend::type::tc_concrete_struct_text(self->ty, t, &sname, &is_ptr)) return 0;
     if (is_ptr) return 0;
     si = self->sym->find_struct(sname);
     if (si < 0) return 0;

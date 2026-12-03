@@ -658,7 +658,7 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
        symbol tables (members of a known struct, calls, casts, ...). Locals
        are already popped, so those fall through to the walker below. */
     s = "";
-    if (ty->expr_type_text(n, &s) == 0 && s && s[0])
+    if (frontend::type::tc_expr_type_text(ty, n, &s) == 0 && s && s[0])
         return tmod_type(tb->m, s, tb->in_template);
 
     switch (k) {
@@ -755,7 +755,7 @@ static int tb_type_of(struct TBuilder *tb, int n, int hint)
                 const char *mr;
                 base = ar->nodes[n].text;
                 if (strncmp(base, "struct ", 7) == 0) base += 7;
-                mr = ty->inst_method_ret_text(base, ar->nodes[n].text2);
+                mr = frontend::type::tc_inst_method_ret_text(ty, base, ar->nodes[n].text2);
                 if (mr && mr[0]) return tmod_type(tb->m, mr, tb->in_template);
             }
             return hint > 0 ? hint : tmod_type(tb->m, "void", 0);

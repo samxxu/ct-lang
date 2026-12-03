@@ -1108,7 +1108,7 @@ static int ct_unit_init_needed(struct Module *self, int n)
     if (a->nodes[n].kind != N_GLOBAL) return 0;
     if (!init->type_needs_init(a->nodes[n].text)) return 0;
     if (!a->nodes[n].text3[0]
-        && !self->ty->type_has_array_init(a->nodes[n].text)) return 0;
+        && !frontend::type::tc_type_has_array_init(self->ty, a->nodes[n].text)) return 0;
     k = a->nodes[n].a;
     if (k >= 0 && a->nodes[k].kind == N_RAW && a->nodes[n].text3[0]
         && init->type_has_vptr(a->nodes[n].text)

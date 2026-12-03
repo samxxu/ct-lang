@@ -104,7 +104,7 @@ pub int unit_init_needed(struct Emitter *e, int n)
 
     if (e->arena->nodes[n].kind != N_GLOBAL) return 0;
     if (!e->init->type_needs_init(e->arena->nodes[n].text)) return 0;
-    if (!e->arena->nodes[n].text3[0] && !e->ty->type_has_array_init(e->arena->nodes[n].text)) return 0;
+    if (!e->arena->nodes[n].text3[0] && !frontend::type::tc_type_has_array_init(e->ty, e->arena->nodes[n].text)) return 0;
     a = e->arena->nodes[n].a;
     if (a >= 0 && e->arena->nodes[a].kind == N_RAW && e->arena->nodes[n].text3[0]
         && e->init->type_has_vptr(e->arena->nodes[n].text)
@@ -436,7 +436,7 @@ impl EmitDecl for Emitter {
             n = backend::lir::lmod_plan_row_node(r);
             if (!self->arena->nodes[n].text3[0]) {
                 /* a scalar object whose struct has array fields */
-                if (self->ty->type_has_array_init(self->arena->nodes[n].text)
+                if (frontend::type::tc_type_has_array_init(self->ty, self->arena->nodes[n].text)
                     && self->init->emit_vptr_stmts(self->arena->nodes[n].text2, self->arena->nodes[n].text, 2) != 0)
                     return -1;
                 continue;

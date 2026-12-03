@@ -189,7 +189,7 @@ pub int bind_conv_inherent_text(struct Expr *self, const char *stype, const char
         for (pi = self->arena->nodes[m].a; pi > 0; pi = self->arena->nodes[pi].next) np++;
     }
     if (np != 0) return -3;
-    pooled = self->sup->ty->inst_method_ret_text(ibase, method);
+    pooled = frontend::type::tc_inst_method_ret_text(self->sup->ty, ibase, method);
     if (!pooled) pooled = self->arena->nodes[m].text;
     if (!pooled) return -1;
     if (ret) *ret = pooled;

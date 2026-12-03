@@ -6413,7 +6413,7 @@ static int pf_call_inherent(struct Expr *self, int n, int m, const char *fname, 
                        result comes from the instance substitution. */
                     {
                         const char *retm =
-                            self->sup->ty->inst_method_ret_text(ibase, fname);
+                            frontend::type::tc_inst_method_ret_text(self->sup->ty, ibase, fname);
                         /* LANG-41: a void method still has by-value
                            owning formals, so the argument rewrite runs
                            with an empty result spelling (it was skipped

@@ -319,7 +319,7 @@ impl SupportOps for ParseSupport {
         }
         if (self->arena->nodes[n].kind == N_SLICE_RANGE) return 1;
         if (self->arena->nodes[n].kind == N_CALL) {
-            if (self->ty->expr_type_text(n, &rt) == 0
+            if (frontend::type::tc_expr_type_text(self->ty, n, &rt) == 0
                 && strcmp(rt, "struct __ct_slice") == 0)
                 return 1;
         }
@@ -364,7 +364,7 @@ impl SupportOps for ParseSupport {
         int k, vi, rk, r;
 
         if (e < 0 || depth > 8) return 0;
-        if (self->ty->expr_type_text(e, &et) != 0) return 0;
+        if (frontend::type::tc_expr_type_text(self->ty, e, &et) != 0) return 0;
         rk = self->str_handle_kind(et);
         if (rk != 3 && rk != 4) return 0;
         k = self->arena->nodes[e].kind;
@@ -382,7 +382,7 @@ impl SupportOps for ParseSupport {
                 return 0;
             r = self->arena->nodes[e].a;
             if (r < 0) return 0;
-            if (self->ty->expr_type_text(r, &et) != 0) return 0;
+            if (frontend::type::tc_expr_type_text(self->ty, r, &et) != 0) return 0;
             rk = self->str_handle_kind(et);
             if (rk == 3 || rk == 4)
                 return self->str_escape_class_at(r, depth + 1);
@@ -492,7 +492,7 @@ impl SupportOps for ParseSupport {
         {
             const char *et = "";
             int n;
-            if (self->ty->expr_type_text(e, &et) == 0) {
+            if (frontend::type::tc_expr_type_text(self->ty, e, &et) == 0) {
                 n = (int)strlen(et);
                 while (n > 0 && (et[n - 1] == ' ' || et[n - 1] == '\t')) n--;
                 if (n > 0 && (et[n - 1] == '*' || et[n - 1] == ']')) {
@@ -1096,22 +1096,22 @@ impl SupportOps for ParseSupport {
 
     int is_iface_type(const char *type, char *tout, int tcap)
     {
-        return self->ty->is_iface_type(type, tout, (int)tcap);
+        return frontend::type::tc_is_iface_type(self->ty, type, tout, (int)tcap);
     }
 
     int iface_ref_type(const char *type, char *tout, int tcap, int *is_ptr)
     {
-        return self->ty->iface_ref_type(type, tout, (int)tcap, is_ptr);
+        return frontend::type::tc_iface_ref_type(self->ty, type, tout, (int)tcap, is_ptr);
     }
 
     int is_iface_type_text(const char *type, const char **tout)
     {
-        return self->ty->is_iface_type_text(type, tout);
+        return frontend::type::tc_is_iface_type_text(self->ty, type, tout);
     }
 
     int iface_ref_type_text(const char *type, const char **tout, int *is_ptr)
     {
-        return self->ty->iface_ref_type_text(type, tout, is_ptr);
+        return frontend::type::tc_iface_ref_type_text(self->ty, type, tout, is_ptr);
     }
 
     /* Phase 29: adopt `trait` for the struct row `name` once. An instance's
@@ -1136,22 +1136,22 @@ impl SupportOps for ParseSupport {
 
     int expr_type(int n, char *out, int cap)
     {
-        return self->ty->expr_type(n, out, (int)cap);
+        return frontend::type::tc_expr_type(self->ty, n, out, (int)cap);
     }
 
     int expr_ctype(int n, char *out, int cap)
     {
-        return self->ty->expr_ctype(n, out, cap);
+        return frontend::type::tc_expr_ctype(self->ty, n, out, cap);
     }
 
     int expr_type_text(int n, const char **out)
     {
-        return self->ty->expr_type_text(n, out);
+        return frontend::type::tc_expr_type_text(self->ty, n, out);
     }
 
     int expr_ctype_text(int n, const char **out)
     {
-        return self->ty->expr_ctype_text(n, out);
+        return frontend::type::tc_expr_ctype_text(self->ty, n, out);
     }
 
     int maybe_box(int n, const char *trait, int addr)
@@ -1174,9 +1174,9 @@ impl SupportOps for ParseSupport {
                                             msg, self->mem->path);
         }
         self->ty->errmsg = "";
-        bnode = self->ty->maybe_box(n, trait, addr);
+        bnode = frontend::type::tc_maybe_box(self->ty, n, trait, addr);
         if (bnode < 0) {
-            why = self->ty->last_error();
+            why = frontend::type::tc_last_error(self->ty);
             if (why[0]) return self->fail(why);
             return -1;
         }
@@ -1187,8 +1187,8 @@ impl SupportOps for ParseSupport {
     {
         const char *why;
         self->ty->errmsg = "";
-        if (self->ty->rewrite_init_text(stype, raw, out, ocap) != 0) {
-            why = self->ty->last_error();
+        if (frontend::type::tc_rewrite_init_text(self->ty, stype, raw, out, ocap) != 0) {
+            why = frontend::type::tc_last_error(self->ty);
             if (why[0]) return self->fail(why);
             return -1;
         }
