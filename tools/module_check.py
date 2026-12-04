@@ -568,9 +568,11 @@ def check_limits(root, field_cap, method_cap, wanted, baseline_path):
     allow = load_type_baseline(baseline_path)
     errors = []
     items = []
+    found = set()
     for t in collect_types(root):
         if wanted and t["type"] not in wanted:
             continue
+        found.add(t["type"])
         fields = t["fields"]
         methods = t["methods"]
         items.append(dict(t))
@@ -592,6 +594,9 @@ def check_limits(root, field_cap, method_cap, wanted, baseline_path):
         if method_cap is not None and methods > method_cap:
             errors.append("%s:%s methods %d > %d"
                           % (t["file"], t["type"], methods, method_cap))
+    for name in sorted(wanted or ()):
+        if name not in found:
+            errors.append("--type %s: no such type declared in the tree" % name)
     return errors, items
 
 
@@ -778,6 +783,15 @@ def selftest():
             fails.append("13-field behavior type: expected red")
         if any("Row fields" in e for e in errors):
             fails.append("13-field row type: expected green")
+    # 4b. a requested --type that does not exist is red (never vacuously green).
+    with tempfile.TemporaryDirectory() as root:
+        write_selftest_tree(root, modules=good)
+        errors, _ = check_limits(root, 40, None, {"Program"}, "")
+        if not any("no such type" in e for e in errors):
+            fails.append("missing --type: expected red")
+        errors, _ = check_limits(root, 40, None, {"Unit"}, "")
+        if errors:
+            fails.append("existing --type: expected green, got %s" % errors[0])
     # 5. opaque leaf: a pub struct is red, a private struct green.
     with tempfile.TemporaryDirectory() as root:
         spec = {"source": {"module": "source", "units": {
@@ -806,7 +820,8 @@ def selftest():
             print("module_check selftest: FAIL: %s" % f, file=sys.stderr)
         return 1
     print("module_check: selftest ok (legacy dir, undeclared import, cycle "
-          "pin, --types count, 13-field row exemption, opaque leaf, exports cap)")
+          "pin, --types count, 13-field row exemption, missing --type red, "
+          "opaque leaf, exports cap)")
     return 0
 
 
