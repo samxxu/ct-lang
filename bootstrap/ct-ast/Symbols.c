@@ -341,8 +341,6 @@ struct frontend_sym_SymbolOps_iface {
 
 static const struct frontend_sym_SymbolOps_vtbl ct_frontend_sym_Symbols_frontend_sym_SymbolOps_vtable __attribute__((unused));
 const struct frontend_sym_TypeAliasOps_vtbl ct_frontend_sym_Symbols_frontend_sym_TypeAliasOps_vtable;
-extern void ct_String_Drop_drop(void *self);
-extern void ct_U16String_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 

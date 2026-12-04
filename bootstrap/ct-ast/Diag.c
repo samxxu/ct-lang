@@ -263,8 +263,6 @@ struct tool_diag_DiagStore_iface {
 };
 
 static const struct tool_diag_DiagStore_vtbl ct_tool_diag_Diag_tool_diag_DiagStore_vtable __attribute__((unused));
-extern void ct_String_Drop_drop(void *self);
-extern void ct_U16String_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 

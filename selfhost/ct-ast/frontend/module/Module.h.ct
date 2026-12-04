@@ -1733,6 +1733,17 @@ static int ct_shell_plan_add_surface(struct Module *self, int prog, int unit,
             if (frontend::sym::sym_adt_struct_at(self->sym, si)->has_drop_impl
                 && !ct_unit_has_drop_impl(self, unit, si)) continue;
             kind = 2;
+        } else if (ct_unit_dead_builtin(self, owner)) {
+            /* LANG-53 S1 / E3-9: the owner unit is a built-in layer that the
+               run keeps out of the product, so the runtime amalgam never
+               writes a body for this `Drop`. The extern prototype used to
+               survive that decision (`hello_lit` carried both
+               `ct_String_Drop_drop` and `ct_U16String_Drop_drop` with no
+               definition); a declaration whose definition cannot exist in the
+               product is dropped here, at the same keep-set decision that
+               drops the owner (`--lib` keeps `computed_live` at 0 and so keeps
+               the full contract surface). */
+            continue;
         } else {
             kind = 3;
         }

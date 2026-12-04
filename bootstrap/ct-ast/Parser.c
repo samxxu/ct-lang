@@ -299,8 +299,6 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct frontend_parse_ParseDeclOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseDeclOps_vtable;
 const struct frontend_parse_ParseOps_vtbl ct_frontend_parse_Parser_frontend_parse_ParseOps_vtable;
-extern void ct_String_Drop_drop(void *self);
-extern void ct_U16String_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 

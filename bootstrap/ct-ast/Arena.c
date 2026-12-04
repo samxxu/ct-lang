@@ -225,8 +225,6 @@ struct tool_pkg_PkgGit;
 struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 const struct runtime_arena_ArenaOps_vtbl ct_runtime_arena_Arena_runtime_arena_ArenaOps_vtable;
-extern void ct_String_Drop_drop(void *self);
-extern void ct_U16String_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
