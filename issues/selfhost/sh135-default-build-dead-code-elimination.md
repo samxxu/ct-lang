@@ -74,3 +74,48 @@
 - 不改 `--lib`、`.abi.h`、`--emit-c` 两形态的实现归属（分别由 TEST-32 / SH-133 负责）。
 - 不改编译模式（`ct hello.ct -o x.c`）的 shim 展开。
 - 不做 LTO / `-ffunction-sections` 的构建命令改写。
+
+## 8 红证（DEV，test 提交，先于实现）
+
+`baseline: 69a11cc8e`（v1.2.6；本 test 提交是实现提交的父提交）。
+
+新增 `test/ast/sh135_default_trim.sh` 与 `test/ast/sh135/user_unit.ct`，
+覆盖 A1（定义 + 原型同口径）、A2（行为）、A3（原地重建 / clean 逐字节 /
+用户单元完整）、A5（`--lib` 全量面）、A7（两 outdir 逐字节）。构建方式：
+冻结 seed 构建 ct-ast（`sh selfhost/seed-ct.sh build`），再以该二进制运行
+（**不是**用工作树当前产物；`baseline` 上唯一可用的是 baseline 自身）。
+
+```console
+$ bash test/ast/sh135_default_trim.sh ./.temp/sh135/ct
+ok   default build hello_str
+FAIL sh135: A1 dead ct_String_(len|slice|copy|concat) definitions: 0 (8)
+FAIL sh135: A1 dead ct_Str_byte_index_of definitions: 0 (2)
+FAIL sh135: A1 dead prototypes in the generated headers: 0 (4)
+ok   A1 reached ct_String_println/release/as_str stay
+ok   A2 run: stdout 'Hello, Ct!', exit 0
+ok   A3 cold build (println present)
+ok   A3 cold build keeps ct_String_println
+ok   A3 incremental rebuild after removing println: rc 0
+FAIL sh135: A3 removing println drops ct_String_println from the built-in .c
+     it is still defined (a stale or untrimmed product)
+ok   A3 incremental (no println) == clean build
+ok   A3 incremental rebuild after re-adding println: rc 0
+ok   A3 re-adding println restores ct_String_println
+ok   A3 incremental (println again) == clean build
+ok   A3 user-unit build
+ok   A3 user units stay whole (unused pub function survives)
+ok   A3 user-unit build still prunes the built-in layer
+ok   A5 --lib build
+ok   A5 --lib keeps the full built-in surface (ct_String_len definition + prototype)
+ok   A7 two outdirs are byte-identical
+
+sh135-default-trim: FAIL (16 passed, 4 failed)   # exit 1
+```
+
+失败解释：基线默认构建按单元整发，`hello_str` 的 `String.c` 里 8 处
+`ct_String_(len|slice|copy|concat)` 定义、`Str.c` 里 2 处
+`ct_Str_byte_index_of`、`String_.h` 里 4 条对应原型仍在；删掉 `println()`
+后内置 `.c` 也不变化（无 keep-set）。A2/A3 的 clean 对比、用户单元完整与
+`--lib` 在基线上本来就绿，保留为「不得回退」的守卫。
+
+test 提交只含脚本、夹具与本节红证；实现提交随后转绿（§9）。

@@ -1,0 +1,17 @@
+/* SH-135: user units stay whole in a default build. `sh135_user_unused` is a
+ * `pub` function no `main` calls, so a keep-set that (wrongly) reached user
+ * code would drop it; a C host or a raw-text caller may still name it, so it
+ * must stay in the product. The body also pulls the owning `String` runtime,
+ * so the same build exercises the built-in layer's decl-level prune. */
+pub int sh135_user_unused(int n)
+{
+    return n + 1;
+}
+
+int main(void)
+{
+    String msg = "Hello, Ct!";
+    msg.println();
+    msg.release();
+    return 0;
+}
