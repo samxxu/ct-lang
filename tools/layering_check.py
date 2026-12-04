@@ -52,6 +52,15 @@ BACKEND_FRONTEND_BUDGET = 178
 # line; a new one must be argued in the ledger, not slipped in.
 FRONTEND_BACKEND_SEAMS = set()  # the build composition root moved out of frontend/ (R1-2)
 
+# REF-1 R1-3: the reverse-dependency gate.  A lower layer must never import
+# the build orchestration (`build`) nor the old stage directory; emit in
+# particular reads the program model (`program`), never `build`.
+REVERSE_FORBIDDEN = {
+    "backend/emit/": ("frontend::module", "build::"),
+    "backend/lir/": ("build::",),
+    "frontend/parse/": ("build::",),
+}
+
 # The parsed-AST seam: the back end consumes the parser's node tables, not the
 # parser itself.  Anything wider in `frontend::parse` is a layering change.
 BACKEND_PARSE_SEAMS = {
@@ -148,6 +157,25 @@ def check(root):
     return errors, stats
 
 
+def reverse_dependencies(root):
+    """Return (violations, count) for lower layers importing the build root."""
+    imports = read_imports(root)
+    bad = []
+    count = 0
+    for rel, lineno, module, _marked in imports:
+        for prefix, banned in REVERSE_FORBIDDEN.items():
+            if not rel.startswith(prefix):
+                continue
+            count += 1
+            for b in banned:
+                if module == b.rstrip(":") or module.startswith(b):
+                    bad.append("%s:%d: %s imports '%s'; lower layers must not "
+                               "reach the build orchestration"
+                               % (rel, lineno, prefix.rstrip("/"), module))
+                    break
+    return bad, count
+
+
 def report(root):
     errors, stats = check(root)
     print("layering: frontend->backend %d import line(s)" % stats["front_back"])
@@ -212,6 +240,23 @@ def selftest():
             print("selftest: marked exception passes")
         os.remove(os.path.join(tmp, CT_AST, "frontend/parse/C.h.ct"))
 
+        # Case 3b: R1-3 reverse deps.  emit -> program is allowed;
+        # emit -> frontend::module or build:: is red.
+        write_unit(tmp, "backend/emit/E.h.ct", "import program::Unit;\n")
+        bad, _ = reverse_dependencies(tmp)
+        if bad:
+            failures.append("emit -> program was rejected: %s" % bad[0])
+        else:
+            print("selftest: emit -> program passes")
+        for banned in ("frontend::module::Unit", "build::Module"):
+            write_unit(tmp, "backend/emit/E.h.ct", "import %s;\n" % banned)
+            bad, _ = reverse_dependencies(tmp)
+            if not bad:
+                failures.append("emit -> %s was accepted" % banned)
+            else:
+                print("selftest: emit -> %s is rejected" % banned)
+        write_unit(tmp, "backend/emit/E.h.ct", "import program::Unit;\n")
+
         # Case 4: one unit over the Memory budget is red (budget + 1).
         for i in range(PARSE_MEMORY_BUDGET + 1):
             write_unit(tmp, "frontend/parse/M%d.h.ct" % i,
@@ -233,13 +278,27 @@ def selftest():
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="check the tree")
+    ap.add_argument("--reverse-deps", action="store_true",
+                    help="gate: lower layers must not import build/")
     ap.add_argument("--selftest", action="store_true", help="self-test the checker")
     ap.add_argument("--root", default=None, help="repository root (default: the script's parent)")
     args = ap.parse_args(argv)
     if args.selftest:
         return selftest()
+    if args.reverse_deps:
+        root = args.root
+        if root is None:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        bad, count = reverse_dependencies(root)
+        print("layering: reverse deps: %d lower-layer import line(s) checked" % count)
+        for b in bad:
+            print("layering: FAIL: %s" % b, file=sys.stderr)
+        if bad:
+            return 1
+        print("layering: OK (no lower layer imports build/)")
+        return 0
     if not args.check:
-        ap.error("one of --check / --selftest is required")
+        ap.error("one of --check / --reverse-deps / --selftest is required")
     root = args.root
     if root is None:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
