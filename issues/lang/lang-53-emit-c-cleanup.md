@@ -6,11 +6,11 @@
 | 定性 | **代码生成质量债（P2）**，不是新语言特性；不改用户语法、C ABI、诊断码或运行时行为 |
 | 严重度 | **P2**：影响生成 C 的可读性与 compile 模式体积；`--lib` 契约面不受影响 |
 | 锚点 | v1.3.0 发布后复核：U2 用户段 `extern` 声明无定义；compile 模式 `ct hello.ct --emit-c=single` 约 910 行；用户单元仍整发 |
-| 状态 | **open** |
-| 窗口 | **1.3.1**（[v1-PH-3 第二阶段](../../docs/phases/v1-PH-3/card.md)；原 `1.4.0` 已于 2026-12-04 并入，phase 4 暂不排期） |
+| 状态 | **verified** |
+| 窗口 | **1.3.1（已交付）**（[v1-PH-3 第二阶段](../../docs/phases/v1-PH-3/card.md)；原 `1.4.0` 已于 2026-12-04 并入，phase 4 暂不排期） |
 | blocked-by | 空（[D-038](../../docs/decisions/D-038.md) 已授权自用面裁剪；`--lib` 契约面不动） |
 | 负责人 | REQ（口径）；DEV（发射器/LModulePlan/缓存）；VERIFY（声明/定义、缓存、体积）；REV（golden 签收） |
-| 依据 | [REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md#req-emitsize-1--生成-c-的体积必须与真实依赖成比例) 的已知边界；[DCE 复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) U2/compile 模式/用户单元三项；[LANG-52](lang-52-print-data-channel.md) 后的 `print/println` 数据路径已无格式化 kernel |
+| 依据 | [REQ-EMITSIZE-1](../../docs/planning/requirements-pool.md#req-emitsize-1--生成-c-的体积必须与真实依赖成比例) 的已知边界；[DCE 复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) U2/compile 模式/用户单元三项；[LANG-53 REV 复核](../../docs/reviews/2026-12-04-lang53-rev.md)（`6761f225f`）；[LANG-52](lang-52-print-data-channel.md) 后的 `print/println` 数据路径已无格式化 kernel |
 | 关联 | [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)、[SH-135](../selfhost/sh135-default-build-dead-code-elimination.md)、[D-038](../../docs/decisions/D-038.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[TEST-32](../testing/test32-lib-contract-full-surface.md) |
 
 ## 1 背景
@@ -233,28 +233,34 @@ $ cat /tmp/self1/*.c | wc -l
 
 ## 9 REV 发现 E1–E5 处置（DEV，2026-12-04）
 
-> 本节提交都在 `6761f225f` 之后；`status` 仍归 VERIFY/REV，版本仍 `1.3.0`。
-> 每项独立提交，先红后绿；E1/E5 为纯文档（`no-test:`）。
+> 本节提交都在 `6761f225f` 之后；DEV 收口时 `status` 仍归 VERIFY/REV，版本仍 `1.3.0`
+> （REV 复核与 `v1.3.1` 发布见 §10）。每项独立提交，先红后绿；E1/E5 为纯文档（`no-test:`）。
 
 | # | 处置 | 提交（test 红 → 实现/修复） | 证据 |
 | --- | --- | --- | --- |
-| E1 | §8.1 的 8 个 SHA 换成 HEAD 实际链，逐片写明父提交 baseline | `9656f3ff5`（doc） | §8.1 表 + ancestry 检查 |
-| E2 | 用户单元在写 key 前裁剪，`br_trim_users` 删除 | `da3dbe6cb` → `40f652a84` | `lang53-cache: OK (8 checks)`；A5e 二次 build mtime 不动 |
-| E3 | 最终产物经 `ct_amalgam_strip_tags` 剥离 keep 标记；multi 只裁 dirty 单元并重存 key | `0acb6440e` → `ee478a202` | `lang53-dce: OK (15 checks)`；三形态 + map 无 `@ct-keep` |
-| E4 | `p42_generic` 恢复无条件 `static` 断言，夹具用 pub 包装让私有实例可达 | `02f6d38ec` → `b3db03c3b` | `p42/generic: 1 passed, 0 failed` |
-| E5 | 红证 baseline 逐片改用各片父提交并复跑；计数改可复现命令；p88 live pin 重钉 | `94848c1e5`（doc） | §8.7 + `p88metrics: 9 passed` |
+| E1 | §8.1 的 8 个 SHA 换成 HEAD 实际链，逐片写明父提交 baseline | `5de724589`（doc） | §8.1 表 + ancestry 检查 |
+| E2 | 用户单元在写 key 前裁剪，`br_trim_users` 删除 | `1b3ef0a02` → `29959972e` | `lang53-cache: OK (8 checks)`；A5e 二次 build mtime 不动 |
+| E3 | 最终产物经 `ct_amalgam_strip_tags` 剥离 keep 标记；multi 只裁 dirty 单元并重存 key | `603c33b24` → `0d587387c` | `lang53-dce: OK (15 checks)`；三形态 + map 无 `@ct-keep` |
+| E4 | `p42_generic` 恢复无条件 `static` 断言，夹具用 pub 包装让私有实例可达 | `ef4edeb30` → `d9278e6b3` | `p42/generic: 1 passed, 0 failed` |
+| E5 | 红证 baseline 逐片改用各片父提交并复跑；计数改可复现命令；p88 live pin 重钉 | `6f77edcfb`（doc） | §8.7 + `p88metrics: 9 passed` |
+| 汇总 | E1–E5 处置与最终门禁 | `eee38431f`（doc） | §9.1 |
+
+> **SHA 口径。** 上表是本分支 HEAD 实际链。同内容的 `issue/lang53` 等价提交
+> `9656f3ff5` / `da3dbe6cb`→`40f652a84` / `0acb6440e`→`ee478a202` /
+> `02f6d38ec`→`b3db03c3b` / `94848c1e5` 不在 HEAD 祖先；逐对
+> `git patch-id --stable` 相同，见 §10。红证块同样按 HEAD 的 test 提交复跑。
 
 **红证 baseline。** E2/E3/E4 的 `test(...)` 提交正文记的是本批起点
 `6761f225f`。为排除“后续修复顺带变红”的歧义，另用起点冻结 seed 构建的
 ct-ast（未含 E2/E3/E4）原样重跑三个 test 脚本：
 
 ```console
-# E2（da3dbe6cb 的 lang53_cache.sh）
+# E2（1b3ef0a02 的 lang53_cache.sh）
 FAIL lang53-cache: A5e the trimmed unit is a cache hit on the next build: util.c was rewritten (key/digest mismatch)
 lang53-cache: FAIL (7 passed, 1 failed)        # exit 1
-# E3（0acb6440e 的 lang53_dce.sh）
+# E3（603c33b24 的 lang53_dce.sh）
 lang53-dce: FAIL (12 passed, 3 failed)         # A4e multi/single/default
-# E4（02f6d38ec 的 p42_generic.sh）
+# E4（ef4edeb30 的 p42_generic.sh）
 FAIL p42/generic: private instance not static
 p42/generic: 0 passed, 1 failed                # exit 1
 ```
@@ -284,8 +290,38 @@ LANG-53 四个夹具：`u2` 10、`compile` 7、`dce` 15、`cache` 8 checks；
 
 ### 9.2 边界
 
-- 版本仍 `1.3.0`；未 push、未 tag、未改版本，1.3.1 收口留给父会话。
+- DEV 收口时版本仍 `1.3.0`；未 push、未 tag、未改版本；`v1.3.1` 由父会话发布（见 §10）。
 - `bootstrap/` 由 `selfhost/gen-seed.sh` 重生成，非手改（seed 两轮不动点 +
   手改负例红）。
 - 未改 `--lib` / `.abi.h` / 用户语法 / 诊断码 / 运行时行为：`lib_contract`
   27/27、`semantics` 24、`warnings` 711/0、L0 4/0 均守原判据。
+
+## 10 REV 复核与收口（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 复核报告 | [2026-12-04-lang53-rev](../../docs/reviews/2026-12-04-lang53-rev.md)（复核树 `6761f225f`） |
+| 复核结论 | 功能与门禁通过，无阻断未过项；建议 `verified`（报告 §1、§12） |
+| E1–E5 | 全部处置：E1 `5de724589`；E2 `1b3ef0a02`→`29959972e`；E3 `603c33b24`→`0d587387c`；E4 `ef4edeb30`→`d9278e6b3`；E5 `6f77edcfb`；汇总 `eee38431f` |
+| 等价提交 | E1–E5 的 `issue/lang53` 原提交与 HEAD 链逐对 `git patch-id --stable` 相同（8/8）；§9 表与红证块已改用 HEAD SHA |
+| 发布 | tag `v1.3.1` → `2d444630f`（annotated）；`CTC_VERSION` 1.3.1 |
+| 判据 | E3-9…E3-14 通过（报告 §2–§8）；E3-15 由 `v1.3.1` 发布补齐 |
+| 边界 | `--emit-c` 仍不是稳定 C ABI（D-038）；`--lib` / `.abi.h` 契约面全量不变；不改用户语法/诊断码/运行时行为 |
+
+最终记录（EDITOR 收口复跑，2026-12-04）：
+
+```console
+$ bash tools/check.sh g6
+g6: OK (408 issues; verified=385 rejected=14 deferred=6 superseded=3)      # open=0
+$ python3 test/docs/check-docs.py
+check-docs: OK (5169 relative links in 568 files, ... v1.3.1, 10 hard gates, 73 phase status ...)
+$ bash tools/check.sh g0 / g1 / g2 / g8
+g0: OK (block 1.18.0, session-map present)
+g1: OK (phase IDs all v<M>-PH-<n>, window W2; 78 card(s), 78 ledger row(s))
+g1: OK (12 active phase cards: title/status/tasks/exit-criteria/version-minor)
+g2: OK (9 interface doc(s), 25 ACC row(s))
+g8: OK (PN-2 version coherence; 9 legacy offsets)
+```
+
+> 本次收口只改文档与 issue：未改源码、版本号、tag，不 push。`--emit-c` 的
+> 非稳定 C ABI 边界保持不变；`--lib` 契约面仍按 TEST-32 全量。

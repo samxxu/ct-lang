@@ -5,8 +5,8 @@ version-minor: 3
 
 # v1-PH-3 — v1.3.x：ABI 方向 C + 字符串出口拆分 + 生成 C 体积批 → 生成 C 清理批
 
-> **状态：第一阶段已完成并发布（2026-12-04，tag `v1.3.0` → `994b604ef`；GitHub Release 非 draft）；
-> 第二阶段进行中（2026-12-04 打开，未开工，收口 `v1.3.1`）**。
+> **状态：已完成并发布**（第一阶段 `v1.3.0` → `994b604ef`；第二阶段 `v1.3.1` → `2d444630f`，
+> 2026-12-04 收口；LANG-53 `verified`，E3-9…E3-15 通过）。
 > 本卡经历三次口径变更：
 > 1. 2026-12-02 原卡（只做 Q-7 拼写表迁移）被所有者取消，v1.3 不发布；Q-7 并入 hotfix
 >    `v1.2.5`，2026-12-03 完成并通过 REV 复核（[报告](../../reviews/2026-12-03-q7-rev.md)）。
@@ -24,10 +24,10 @@ version-minor: 3
 | 项 | 值 |
 | --- | --- |
 | 编号 | `v1-PH-3`（`MINOR = 3` ↔ `v1.3.x`；第一阶段收口 `v1.3.0`，第二阶段收口 `v1.3.1`） |
-| 目标 | 第一阶段（已发布）：导出 `.h.ct` 的 ABI 方向 C；字符串出口区分数据/格式通道；自用面生成 C 按可达性裁剪、契约面全量。第二阶段（进行中）：清掉自用面剩余三个边界——U2 空声明、compile 模式整段 shim、用户单元不可达函数 |
+| 目标 | 第一阶段（已发布）：导出 `.h.ct` 的 ABI 方向 C；字符串出口区分数据/格式通道；自用面生成 C 按可达性裁剪、契约面全量。第二阶段（已交付）：清掉自用面剩余三个边界——U2 空声明、compile 模式整段 shim、用户单元不可达函数 |
 | 范围 | 第一阶段 S1–S7（§2）；第二阶段 S8–S12（§7） |
 | 非目标 | 不新增用户语法（除 LANG-52 的 `printf` 出口）；不改 `--lib` 契约面为按 consumer 裁剪；不做完整 IR/优化器；不承诺 `--emit-c` 是稳定 C ABI；不重开 Q-7（已归 v1.2.5）；不重开 SH-134 |
-| 交付物 | 第一阶段：ABI 方向 C 分类器/唯一 owner/双视图删除、`print`/`println` 数据通道 + `printf` 格式通道、运行时 DCE、TEST-31/32、`v1.3.0` tag/release；第二阶段：无空 `extern` 的用户段、compile 模式体积预算、用户单元 DCE + keep-set 缓存摘要、测试/golden 更新、`v1.3.1` |
+| 交付物 | 第一阶段：ABI 方向 C 分类器/唯一 owner/双视图删除、`print`/`println` 数据通道 + `printf` 格式通道、运行时 DCE、TEST-31/32、`v1.3.0` tag/release；第二阶段：无空 `extern` 的用户段、compile 模式体积预算、用户单元 DCE + keep-set 缓存摘要、测试/golden 更新、`v1.3.1`（已发布） |
 | 任务清单 | §2（S1–S7，已完成）· §7（S8–S12，第二阶段） |
 | 退出判据 | E3-1…E3-8（§3，第一阶段，已通过）· E3-9…E3-15（§7，第二阶段） |
 | version-minor | 3 |
@@ -121,11 +121,11 @@ version-minor: 3
 
 | 任务 | 交付 | 验收 | 状态 |
 | --- | --- | --- | --- |
-| S8 | U2：用户段 Drop/生命周期前置声明改走 keep-set，声明与定义同源 | `--emit-c` 用户段无“有声明无定义”；`hello_lit` 不再出现 `ct_U16String_Drop_drop` 空声明 | 待开工 |
-| S9 | compile 模式：复用 `LModulePlan` keep-set / 按需 shim，不再整段展开 `*.shim.h` | `ct hello.ct --emit-c=single` 行数预算（建议 ≤150 行，以实测签收）；stdout/退出码不变 | 待开工 |
-| S10 | 用户单元 DCE：以 `main` / 导出面 / 取地址 / raw / shim 引用为根，裁不可达私有函数和方法 | 死函数 0（白名单除外）；`pub` 与 C 宿主可调用符号保留 | 待开工 |
-| S11 | 缓存：keep-set 摘要进入 `cache_key_of`，增量构建与 clean 构建一致 | 增删调用矩阵通过；无旧死代码复用 | 待开工 |
-| S12 | 测试/golden 与收口：U2/compile/用户单元/缓存夹具；更新 goldens 与 P85 哈希；REV 签收；`v1.3.1` 发布准备 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 绿 | 待开工 |
+| S8 | U2：用户段 Drop/生命周期前置声明改走 keep-set，声明与定义同源 | `--emit-c` 用户段无“有声明无定义”；`hello_lit` 不再出现 `ct_U16String_Drop_drop` 空声明 | 完成（`d9e45ed63`；`lang53-u2: OK (10 checks)`） |
+| S9 | compile 模式：复用 `LModulePlan` keep-set / 按需 shim，不再整段展开 `*.shim.h` | `ct hello.ct --emit-c=single` 行数预算（建议 ≤150 行，以实测签收）；stdout/退出码不变 | 完成（`733b6fec9`；`hello_str` 1300→111 行） |
+| S10 | 用户单元 DCE：以 `main` / 导出面 / 取地址 / raw / shim 引用为根，裁不可达私有函数和方法 | 死函数 0（白名单除外）；`pub` 与 C 宿主可调用符号保留 | 完成（`229a13fad`；`lang53-dce: OK (15 checks)`） |
+| S11 | 缓存：keep-set 摘要进入 `cache_key_of`，增量构建与 clean 构建一致 | 增删调用矩阵通过；无旧死代码复用 | 完成（`c5ccfdcea`；`lang53-cache: OK (8 checks)`） |
+| S12 | 测试/golden 与收口：U2/compile/用户单元/缓存夹具；更新 goldens 与 P85 哈希；REV 签收；`v1.3.1` 发布准备 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 绿 | 完成（`6761f225f`；golden REV 签收；`v1.3.1` 已发布） |
 
 > 映射：S8–S12 = [LANG-53](../../../issues/lang/lang-53-emit-c-cleanup.md) 的 S1–S5。
 > 顺序固定：S8 → S9 → S10 → S11 → S12。S8/S9 可独立先做；S10 必须在 S11 的缓存摘要设计之后合入。
@@ -134,10 +134,23 @@ version-minor: 3
 
 | ID | 断言 | 结果 |
 | --- | --- | --- |
-| E3-9 | `--emit-c` 用户段没有“无定义的非白名单 `extern`”；U2 的 `ct_U16String_Drop_drop` / `ct_String_Drop_drop` 空声明消失 | 待验（S8） |
-| E3-10 | compile 模式 hello 行数达标，stdout 与退出码与旧产物一致 | 待验（S9） |
-| E3-11 | 用户单元不可达私有函数/方法被裁；`pub`、取地址、raw、shim 引用保留 | 待验（S10） |
-| E3-12 | 增量缓存正确：增删调用后增量构建与 clean 构建逐字节一致 | 待验（S11） |
-| E3-13 | `--lib` 契约面不变：所有层单元归档，A/B 变体 `nm` 与 `.abi.h` 同（TEST-32） | 待验（S10–S12 回归） |
-| E3-14 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 全绿；REV 签收 | 待验（S12） |
-| E3-15 | 发布准备：`CTC_VERSION` 1.3.1、tag/release 资产与签名（tag 由所有者执行） | 待发布 |
+| E3-9 | `--emit-c` 用户段没有“无定义的非白名单 `extern`”；U2 的 `ct_U16String_Drop_drop` / `ct_String_Drop_drop` 空声明消失 | 通过（`lang53-u2: OK (10 checks)`；REV 报告 §2） |
+| E3-10 | compile 模式 hello 行数达标，stdout 与退出码与旧产物一致 | 通过（`hello_str` 1300→111；`lang53-compile: OK (7 checks)`；REV 报告 §3） |
+| E3-11 | 用户单元不可达私有函数/方法被裁；`pub`、取地址、raw、shim 引用保留 | 通过（`lang53-dce: OK (15 checks)`；REV 报告 §4） |
+| E3-12 | 增量缓存正确：增删调用后增量构建与 clean 构建逐字节一致 | 通过（`lang53-cache: OK (8 checks)`；REV 报告 §5） |
+| E3-13 | `--lib` 契约面不变：所有层单元归档，A/B 变体 `nm` 与 `.abi.h` 同（TEST-32） | 通过（`lib-contract: OK (27 checks)`；REV 报告 §9） |
+| E3-14 | `check-emit-size`、`check-warnings`、`p85` / `p88`、goldens、`check-docs` 全绿；REV 签收 | 通过（`check-all: OK (10 hard gates green)`；`check-ast: 1845 passed, 0 failed, 6 skipped`；REV 报告 §8） |
+| E3-15 | 发布准备：`CTC_VERSION` 1.3.1、tag/release 资产与签名（tag 由所有者执行） | 通过（`v1.3.1` → `2d444630f`；`CTC_VERSION` 1.3.1） |
+
+### 7.2 第二阶段收口记录（2026-12-04）
+
+| 项 | 值 |
+| --- | --- |
+| 版本 / tag | `v1.3.1` → `2d444630f`（annotated；message 含 `v1-PH-3` 与收口 sha 前 7 位） |
+| 需求卡 | [LANG-53](../../../issues/lang/lang-53-emit-c-cleanup.md) `verified` |
+| REV 复核 | [2026-12-04-lang53-rev](../../reviews/2026-12-04-lang53-rev.md)（复核树 `6761f225f`；E1–E5 已处置） |
+| 任务链 | S8 `4ae32aef3`→`d9e45ed63`；S9 `317694eac`→`733b6fec9`；S10 `d80b54100`→`229a13fad`；S11 `08940dd67`→`c5ccfdcea`；S12 `6761f225f` |
+| 门禁 | `check-all: OK (10 hard gates green)`；`check-ast: 1845 passed, 0 failed, 6 skipped`；`check-docs` / `g0` / `g1` / `g2` / `g4` / `g6` / `g8` 绿 |
+| 边界 | `--emit-c` 仍不是稳定 C ABI（D-038）；`--lib` / `.abi.h` 契约面全量不变；不改用户语法/诊断码/运行时行为 |
+
+> `v1.3.x` 线到此收口；`v1.4.0` / [v1-PH-4](../v1-PH-4/card.md) 暂不排期，仅保留编号与范围记录。
