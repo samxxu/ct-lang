@@ -277,6 +277,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -337,7 +339,7 @@ const char * ct_frontend_parse_ctype_slice_range(struct frontend_parse_Expr *, i
 static __attribute__((unused)) int ct_fnptr_sig_parts(const char *, const char * *, const char * *);
 static __attribute__((unused)) int ct_fnptr_param_count(const char *);
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:466 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_parse_array_dims(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_parse_array_dims(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     int warned = 0;
     int ndims = 0;
@@ -513,7 +515,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_parse_array_dims
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:627 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_tok_is_type_name(void *self) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_tok_is_type_name(void *self) {
     struct frontend_parse_Expr *_self = self;
     int save_tok;
     int save_line;
@@ -673,7 +675,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_tok_is_type_name
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:763 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_next_is_type_name(void *self) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_next_is_type_name(void *self) {
     struct frontend_parse_Expr *_self = self;
     int save_tok;
     int save_line;
@@ -713,7 +715,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_next_is_type_nam
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:793 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_offsetof_ahead(void *self) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_offsetof_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     int save_tok;
     int save_line;
@@ -747,7 +749,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_offsetof_ahead(v
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:819 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field(void *self, const char * stype, const char * field) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field(void *self, const char * stype, const char * field) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     size_t n;
@@ -791,7 +793,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field(void
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:845 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_const_ok(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_const_ok(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     int k;
     (void)(_self);
@@ -818,7 +820,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_const_ok(void *s
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:868 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand_text(void *self, const char * in, int depth) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand_text(void *self, const char * in, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * name;
     const char * target;
@@ -866,7 +868,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_e
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:901 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand(void *self, const char * in, char * out, int cap, int depth) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand(void *self, const char * in, char * out, int cap, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprstatictype_vptr->ctype_expand_text(_self, in, depth);
     if ((!t))     {
@@ -879,7 +881,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand(voi
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:910 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret_text(void *self, const char * ftype) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret_text(void *self, const char * ftype) {
     struct frontend_parse_Expr *_self = self;
     const char * p;
     const char * q;
@@ -925,7 +927,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_r
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:936 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret(void *self, const char * ftype, char * out, int cap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret(void *self, const char * ftype, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprstatictype_vptr->fnptr_ret_text(_self, ftype);
     if ((!t))     {
@@ -938,7 +940,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret(void *
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:945 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr_text(void *self, const char * ty) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr_text(void *self, const char * ty) {
     struct frontend_parse_Expr *_self = self;
     int len;
     (void)(_self);
@@ -960,7 +962,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_pt
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:959 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr(void *self, const char * ty, char * out, int cap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr(void *self, const char * ty, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprstatictype_vptr->peel_ptr_text(_self, ty);
     if ((!t))     {
@@ -973,7 +975,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr(void *s
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:968 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype_text(void *self, int n, int * array_depth, int depth) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype_text(void *self, int n, int * array_depth, int depth) {
     struct frontend_parse_Expr *_self = self;
     int k;
     (*array_depth) = 0;
@@ -1027,7 +1029,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:996 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype(void *self, int n, char * out, int cap, int * array_depth, int depth) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype(void *self, int n, char * out, int cap, int * array_depth, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprstatictype_vptr->static_ctype_text(_self, n, array_depth, depth);
     if ((!t))     {
@@ -1040,7 +1042,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype(voi
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1005 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_init_check(void *self, const char * ctype) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_init_check(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = self;
     if (((strncmp(ctype, "struct Vec_", 11) == 0) || (strncmp(ctype, "Vec_", 4) == 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a Vec cannot be initialized from a brace list: use a range initializer or Vec<T>::from");
@@ -1052,7 +1054,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_init_c
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1016 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_global_init_check(void *self, const char * ctype) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_global_init_check(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = self;
     if (((strncmp(ctype, "struct Vec_", 11) == 0) || (strncmp(ctype, "Vec_", 4) == 0)))     {
         return _self->sup->__frontend_parse_supportops_vptr->fail(_self->sup, "a Vec brace initializer is only supported in a local declaration");
@@ -1064,7 +1066,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_global
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1027 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_subscript_kind(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_subscript_kind(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     while (n >= 0)     {
         int k = _self->arena->nodes[n].kind;
@@ -1089,7 +1091,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_subscr
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1062 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_write_check(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_write_check(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     int k = _self->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self, n);
     int at = n;
@@ -1112,7 +1114,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_write_
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1095 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_addr_check(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_addr_check(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     int k = _self->__frontend_parse_exprstatictype_vptr->container_subscript_kind(_self, n);
     int at = n;
@@ -1129,7 +1131,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_addr_c
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1116 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_brace_arg_ok(void *self, const char * formal, const char * actual) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_brace_arg_ok(void *self, const char * formal, const char * actual) {
     struct frontend_parse_Expr *_self = self;
     const char * fb;
     const char * ab;
@@ -1152,7 +1154,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_brace_arg_ok(voi
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1136 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_expr_fnptr_sig(void *self, int e) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_expr_fnptr_sig(void *self, int e) {
     struct frontend_parse_Expr *_self = self;
     int k;
     int vi;
@@ -1245,7 +1247,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprStaticType_expr_fn
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:1206 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_sig_check(void *self, const char * formal, int e, int line, int col) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_sig_check(void *self, const char * formal, int e, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     const char * actual;
     const char * fret;
@@ -1293,11 +1295,8 @@ const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_
     .fnptr_field = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_field,
     .const_ok = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_const_ok,
     .ctype_expand_text = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand_text,
-    .ctype_expand = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_ctype_expand,
     .fnptr_ret_text = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret_text,
-    .fnptr_ret = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_ret,
     .peel_ptr_text = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr_text,
-    .peel_ptr = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_peel_ptr,
     .static_ctype_text = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype_text,
     .static_ctype = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_static_ctype,
     .container_init_check = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_container_init_check,
@@ -1310,12 +1309,12 @@ const struct frontend_parse_ExprStaticType_vtbl ct_frontend_parse_Expr_frontend_
     .fnptr_sig_check = ct_frontend_parse_Expr_frontend_parse_ExprStaticType_fnptr_sig_check
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }
@@ -1607,7 +1606,7 @@ const char * ct_frontend_parse_ctype_slice_range(struct frontend_parse_Expr * se
     return ct_runtime_text_ct_intern("struct _ct_slice");
 }
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:412 */
-static __attribute__((unused)) int ct_fnptr_sig_parts(const char * t, const char * * ret, const char * * params) {
+static __attribute__((unused)) __attribute__((unused)) int ct_fnptr_sig_parts(const char * t, const char * * ret, const char * * params) {
     const char * p;
     const char * q;
     const char * lp;
@@ -1660,7 +1659,7 @@ static __attribute__((unused)) int ct_fnptr_sig_parts(const char * t, const char
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/ExprStaticType.h.ct:446 */
-static __attribute__((unused)) int ct_fnptr_param_count(const char * ps) {
+static __attribute__((unused)) __attribute__((unused)) int ct_fnptr_param_count(const char * ps) {
     const char * p;
     int n;
     int depth;

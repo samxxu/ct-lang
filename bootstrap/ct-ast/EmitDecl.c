@@ -226,6 +226,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -307,7 +309,7 @@ static int backend_emit_g_adt_layout_cap;
 static int * backend_emit_g_inst_layout_state;
 static int backend_emit_g_inst_layout_cap;
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:178 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_decl(void *self, int n) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_decl(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     const char * cn;
     const char * nm = _self->arena->nodes[n].text2;
@@ -331,7 +333,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_decl(void *
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:197 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_extern(void *self, int n) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_extern(void *self, int n) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
     fputs("extern ", _self->out);
@@ -343,7 +345,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_global_extern(void
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:207 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_decl_is_pub(void *self, int kind, const char * name) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_decl_is_pub(void *self, int kind, const char * name) {
     struct backend_emit_Emitter *_self = self;
     int n;
     (void)(_self);
@@ -356,7 +358,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_decl_is_pub(void *self,
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:218 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_trait_decls(void *self) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_trait_decls(void *self) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
@@ -406,7 +408,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_trait_decls(void *
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:257 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_maps(void *self, int u) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_maps(void *self, int u) {
     struct backend_emit_Emitter *_self = self;
     int j;
     int k;
@@ -490,7 +492,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_maps(void *self, i
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:328 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_link_externs(void *self, int prog, int u) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_link_externs(void *self, int prog, int u) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
@@ -529,7 +531,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_link_externs(void 
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:360 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable_exported(void *self, int si, const char * tname) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable_exported(void *self, int si, const char * tname) {
     struct backend_emit_Emitter *_self = self;
     int t;
     (void)(_self);
@@ -544,7 +546,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable_exported(void *s
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:371 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported(void *self, int i) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported(void *self, int i) {
     struct backend_emit_Emitter *_self = self;
     int t;
     (void)(_self);
@@ -559,7 +561,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported(voi
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:384 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_unit_has_drop_impl(void *self, int u, int si) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_unit_has_drop_impl(void *self, int u, int si) {
     struct backend_emit_Emitter *_self = self;
     int n;
     if ((((u < 0) || (u >= (*_self->nunits))) || (si < 0)))     {
@@ -574,7 +576,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_unit_has_drop_impl(void
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:397 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_drop_visible(void *self, int si) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_drop_visible(void *self, int si) {
     struct backend_emit_Emitter *_self = self;
     int owner;
     if (_self->cur_unit < 0)     {
@@ -603,7 +605,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_drop_visible(void *self
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:412 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_node_mentions(void *self, int n, const char * name) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_node_mentions(void *self, int n, const char * name) {
     struct backend_emit_Emitter *_self = self;
     (void)(_self);
     for (; n >= 0; n = _self->arena->nodes[n].next)     {
@@ -630,7 +632,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_node_mentions(void *sel
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:430 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_inherent_protos(void *self, int u) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_inherent_protos(void *self, int u) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
@@ -649,7 +651,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_inherent_protos(vo
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:444 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_unit_init(void *self, int prog) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_unit_init(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
     int nr = ct_backend_lir_lmod_plan_row_count();
     int r;
@@ -713,7 +715,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_unit_init(void *se
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:495 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_type_decl(void *self, int n, int ind, int with_semi) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_type_decl(void *self, int n, int ind, int with_semi) {
     struct backend_emit_Emitter *_self = self;
     int nk;
     (void)(_self);
@@ -977,7 +979,7 @@ static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_type_decl(void *se
 }
 
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:600 */
-static int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int prog) {
+static __attribute__((unused)) int ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_impls(void *self, int prog) {
     struct backend_emit_Emitter *_self = self;
     int n;
     int m;
@@ -1520,7 +1522,6 @@ const struct backend_emit_EmitDecl_vtbl ct_backend_emit_Emitter_backend_emit_Emi
     .emit_maps = ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_maps,
     .emit_link_externs = ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_link_externs,
     .vtable_exported = ct_backend_emit_Emitter_backend_emit_EmitDecl_vtable_exported,
-    .map_vtable_exported = ct_backend_emit_Emitter_backend_emit_EmitDecl_map_vtable_exported,
     .unit_has_drop_impl = ct_backend_emit_Emitter_backend_emit_EmitDecl_unit_has_drop_impl,
     .drop_visible = ct_backend_emit_Emitter_backend_emit_EmitDecl_drop_visible,
     .node_mentions = ct_backend_emit_Emitter_backend_emit_EmitDecl_node_mentions,
@@ -1530,12 +1531,12 @@ const struct backend_emit_EmitDecl_vtbl ct_backend_emit_Emitter_backend_emit_Emi
     .emit_impls = ct_backend_emit_Emitter_backend_emit_EmitDecl_emit_impls
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }
@@ -2683,7 +2684,7 @@ int ct_backend_emit_type_layout_closure(struct backend_emit_Emitter * self, cons
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitDecl.h.ct:2103 */
-static __attribute__((unused)) int ct_emit_inherent_proto_one(struct backend_emit_Emitter * self, int n) {
+static __attribute__((unused)) __attribute__((unused)) int ct_emit_inherent_proto_one(struct backend_emit_Emitter * self, int n) {
     int m;
     int k;
     int si;

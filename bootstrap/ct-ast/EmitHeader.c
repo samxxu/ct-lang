@@ -230,6 +230,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;

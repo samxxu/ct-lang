@@ -182,6 +182,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -241,50 +243,30 @@ struct Result_char_p_int {
     char * value;
     int err;
 };
-struct Vec_char_p ct_Vec_char_p_from(char * * items, int n);
+
 int ct_Vec_char_p_len(void *self);
 char * ct_Vec_char_p_get(void *self, int i);
-int ct_Vec_char_p_has(void *self, int i);
-char * * ct_Vec_char_p_at(void *self, int i);
+
 void ct_Vec_char_p_set(void *self, int i, char * v);
 int ct_Vec_char_p_push(void *self, char * v);
-char * ct_Vec_char_p_pop(void *self);
+
 void ct_Vec_char_p_clear(void *self);
-struct Vec_char_p ct_Vec_char_p_retain(void *self);
+
 int ct_Vec_char_p_release(void *self);
-struct Vec_int ct_Vec_int_from(int * items, int n);
+
 int ct_Vec_int_len(void *self);
 int ct_Vec_int_get(void *self, int i);
-int ct_Vec_int_has(void *self, int i);
+
 int * ct_Vec_int_at(void *self, int i);
 void ct_Vec_int_set(void *self, int i, int v);
 int ct_Vec_int_push(void *self, int v);
-int ct_Vec_int_pop(void *self);
-void ct_Vec_int_clear(void *self);
-struct Vec_int ct_Vec_int_retain(void *self);
+
 int ct_Vec_int_release(void *self);
-struct Result_int_int ct_Result_int_int_ok(int v);
-struct Result_int_int ct_Result_int_int_err(int e);
-int ct_Result_int_int_is_ok(void *self);
-int ct_Result_int_int_is_err(void *self);
-int ct_Result_int_int_unwrap_or(void *self, int dflt);
-int ct_Result_int_int_unwrap_err_or(void *self, int dflt);
-int ct_Result_int_int_unwrap(void *self);
-int ct_Result_int_int_unwrap_err(void *self);
-void ct_Result_int_int_set_ok(void *self, int v);
-void ct_Result_int_int_set_err(void *self, int e);
-void ct_Result_int_int_release(void *self);
+
 struct Result_int_int ct_Result_int_int_retain(void *self);
-struct Result_char_p_int ct_Result_char_p_int_ok(char * v);
+
 struct Result_char_p_int ct_Result_char_p_int_err(int e);
-int ct_Result_char_p_int_is_ok(void *self);
-int ct_Result_char_p_int_is_err(void *self);
-char * ct_Result_char_p_int_unwrap_or(void *self, char * dflt);
-int ct_Result_char_p_int_unwrap_err_or(void *self, int dflt);
-char * ct_Result_char_p_int_unwrap(void *self);
-int ct_Result_char_p_int_unwrap_err(void *self);
-void ct_Result_char_p_int_set_ok(void *self, char * v);
-void ct_Result_char_p_int_set_err(void *self, int e);
+
 void ct_Result_char_p_int_release(void *self);
 struct Result_char_p_int ct_Result_char_p_int_retain(void *self);
 

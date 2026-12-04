@@ -1435,3 +1435,697 @@ pub void ct_amalgam_free(struct ct_amal_merge *m)
     m->userrefs = 0;
     m->nuserrefs = 0;
 }
+
+/* ------------------------------------------------------------------------- */
+/* SH-133: product-level reachability pruning                               */
+/*                                                                          */
+/* `--emit-c` is a self-consumption product (D-038 §2.5), so a runtime item */
+/* that no user item (and no reachable runtime item) references is dead.   */
+/* The merge above has already collapsed duplicates; this pass re-reads the */
+/* finished product as top-level C items and applies a conservative         */
+/* mark-and-sweep:                                                          */
+/*                                                                          */
+/*   - every type / forward declaration and preprocessor line is kept;      */
+/*   - a declaration or definition stays when its name is named by the user */
+/*     code or by an already-kept item, and identifiers in its text become  */
+/*     roots in turn;                                                       */
+/*   - a `*_vtable` table stays only when something outside a vtable names  */
+/*     it, and only the slots actually called are written;                  */
+/*   - the user units themselves are not trimmed, except that a static      */
+/*     definition gets `__attribute__((unused))` so a trimmed table leaves  */
+/*     the C warning-free.                                                  */
+/*                                                                          */
+/* This is the item-level, name-based approximation SH-133 asks for: an     */
+/* unresolved name keeps too much, never too little. Ordinary `ct build`   */
+/* and `--lib` never call this pass.                                       */
+/* ------------------------------------------------------------------------- */
+
+struct ct_tr_names {
+    char **v;
+    int n;
+    int cap;
+};
+
+struct ct_tr_item {
+    int start;
+    int len;
+    int kind;          /* 0 code, 1 preprocessor */
+    int is_type;
+    int is_def;
+    int is_forward;
+    int is_vtable;
+    char *name;
+};
+
+static void tr_names_free(struct ct_tr_names *s)
+{
+    int i;
+
+    for (i = 0; i < s->n; i++) free(s->v[i]);
+    free(s->v);
+    s->v = 0;
+    s->n = 0;
+    s->cap = 0;
+}
+
+static int tr_names_add(struct ct_tr_names *s, const char *name, int len)
+{
+    char *copy;
+    char **grown;
+    int cap, i;
+
+    if (!name || len <= 0) return 0;
+    for (i = 0; i < s->n; i++)
+        if ((int)strlen(s->v[i]) == len && strncmp(s->v[i], name, (size_t)len) == 0)
+            return 0;
+    if (s->n >= s->cap) {
+        cap = s->cap > 0 ? s->cap * 2 : 64;
+        grown = (char **)realloc(s->v, (size_t)cap * sizeof(*grown));
+        if (!grown) return -1;
+        s->v = grown;
+        s->cap = cap;
+    }
+    copy = (char *)malloc((size_t)len + 1);
+    if (!copy) return -1;
+    memcpy(copy, name, (size_t)len);
+    copy[len] = 0;
+    s->v[s->n++] = copy;
+    return 0;
+}
+
+static int tr_names_has(struct ct_tr_names *s, const char *name)
+{
+    int i;
+
+    if (!name || !name[0]) return 0;
+    for (i = 0; i < s->n; i++)
+        if (strcmp(s->v[i], name) == 0) return 1;
+    return 0;
+}
+
+static int tr_names_has_len(struct ct_tr_names *s, const char *name, int len)
+{
+    int i;
+
+    if (!name || len <= 0) return 0;
+    for (i = 0; i < s->n; i++)
+        if ((int)strlen(s->v[i]) == len && strncmp(s->v[i], name, (size_t)len) == 0)
+            return 1;
+    return 0;
+}
+
+static int tr_is_ident_start(int c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_';
+}
+
+static int tr_is_ident(int c)
+{
+    return tr_is_ident_start(c) || (c >= '0' && c <= '9');
+}
+
+/* Every whole identifier in `t` is a root: conservative, and a string literal
+ * or comment that names a runtime symbol keeps it (never the other way). */
+static int tr_names_add_idents(struct ct_tr_names *s, const char *t, int n)
+{
+    int i;
+
+    i = 0;
+    while (i < n) {
+        int j;
+
+        if (!tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
+        j = i + 1;
+        while (j < n && tr_is_ident((unsigned char)t[j])) j++;
+        if (tr_names_add(s, t + i, j - i) != 0) return -1;
+        i = j;
+    }
+    return 0;
+}
+
+/* Only the vtable table names: the cross-unit reference set for a vtable
+ * trim does not need every identifier in every other unit. */
+static int tr_names_add_vtable_idents(struct ct_tr_names *s, const char *t, int n)
+{
+    int i;
+
+    i = 0;
+    while (i < n) {
+        int j;
+
+        if (!tr_is_ident_start((unsigned char)t[i])) { i++; continue; }
+        j = i + 1;
+        while (j < n && tr_is_ident((unsigned char)t[j])) j++;
+        if (j - i > 7 && strncmp(t + j - 7, "_vtable", 7) == 0)
+            if (tr_names_add(s, t + i, j - i) != 0) return -1;
+        i = j;
+    }
+    return 0;
+}
+
+/* Method / function-pointer calls: `->name(` and `.name(`. A vtable slot is
+ * kept when this set names it; any extra member call only over-retains. */
+static int tr_names_add_calls(struct ct_tr_names *s, const char *t, int n)
+{
+    int i;
+
+    i = 0;
+    while (i < n) {
+        if (t[i] == '-' && i + 1 < n && t[i + 1] == '>') i += 2;
+        else if (t[i] == '.') i++;
+        else { i++; continue; }
+        while (i < n && (t[i] == ' ' || t[i] == '\t')) i++;
+        if (i < n && tr_is_ident_start((unsigned char)t[i])) {
+            int end = i + 1;
+            int j;
+
+            while (end < n && tr_is_ident((unsigned char)t[end])) end++;
+            j = end;
+            while (j < n && (t[j] == ' ' || t[j] == '\t')) j++;
+            if (j < n && t[j] == '(')
+                if (tr_names_add(s, t + i, end - i) != 0) return -1;
+            i = end;
+        }
+    }
+    return 0;
+}
+
+/* `name` appears as a whole identifier in `t`. */
+static int tr_word_in(const char *t, int n, const char *name)
+{
+    int nl, i;
+
+    if (!name || !name[0]) return 0;
+    nl = (int)strlen(name);
+    for (i = 0; i + nl <= n; i++) {
+        if (strncmp(t + i, name, (size_t)nl) != 0) continue;
+        if (i > 0 && tr_is_ident((unsigned char)t[i - 1])) continue;
+        if (i + nl < n && tr_is_ident((unsigned char)t[i + nl])) continue;
+        return 1;
+    }
+    return 0;
+}
+
+static void tr_items_free(struct ct_tr_item *v, int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++) free(v[i].name);
+    free(v);
+}
+
+static int tr_parse(const char *src, int n, struct ct_tr_item **out, int *nout)
+{
+    struct ct_tr_item *v = 0;
+    int cap = 0, cnt = 0, pos = 0, start = 0, nlen = 0, kind = 0;
+    char *name = tool::sh::ct_scratch_alloc(4096);
+    char *text = 0;
+
+    if (!name) return -1;
+    while ((kind = next_item(src, n, &pos, &start, &nlen)) != 0) {
+        if (cnt >= cap) {
+            int ncap = cap > 0 ? cap * 2 : 64;
+            struct ct_tr_item *grown = (struct ct_tr_item *)realloc(
+                v, (size_t)ncap * sizeof(*grown));
+            if (!grown) { tr_items_free(v, cnt); return -1; }
+            v = grown;
+            cap = ncap;
+        }
+        memset(&v[cnt], 0, sizeof(v[cnt]));
+        v[cnt].start = start;
+        v[cnt].len = nlen;
+        v[cnt].kind = kind;
+        if (item_copy(src, start, nlen, &text) != 0) {
+            tr_items_free(v, cnt);
+            return -1;
+        }
+        name[0] = 0;
+        item_name(text, name, 4096);
+        v[cnt].name = amal_dup(name);
+        if (!v[cnt].name) { free(text); tr_items_free(v, cnt); return -1; }
+        v[cnt].is_type = text_is_type(text);
+        v[cnt].is_def = text_is_def(text);
+        v[cnt].is_forward = text_is_forward(text);
+        v[cnt].is_vtable = name[0]
+                           && strlen(name) > 7
+                           && strcmp(name + strlen(name) - 7, "_vtable") == 0;
+        free(text);
+        text = 0;
+        cnt++;
+    }
+    *out = v;
+    *nout = cnt;
+    return 0;
+}
+
+/* Locate the initialiser of a vtable item. 1 = found. */
+static int tr_vtable_bounds(const char *text, int len,
+                            const char **open, const char **close)
+{
+    const char *eq = 0, *brace = 0, *p;
+    int i, depth;
+
+    *open = 0;
+    *close = 0;
+    for (i = 0; i < len; i++)
+        if (text[i] == '=' && (i + 1 >= len || text[i + 1] != '=')) { eq = text + i; break; }
+    if (!eq) return 0;
+    for (p = eq; p < text + len; p++) if (*p == '{') { brace = p; break; }
+    if (!brace) return 0;
+    depth = 0;
+    for (p = brace; p < text + len; p++) {
+        if (*p == '{') depth++;
+        else if (*p == '}') {
+            depth--;
+            if (depth == 0) { *open = brace; *close = p; return 1; }
+        }
+    }
+    return 0;
+}
+
+/* Parse one `.slot = value` entry; 1 when it carries a slot and a value. */
+static int tr_vtable_entry(const char *start, const char *end,
+                           const char **slot, int *slot_len,
+                           const char **value, int *value_len)
+{
+    const char *dot = 0, *eq = 0, *p, *s, *e;
+
+    *slot = 0; *slot_len = 0; *value = 0; *value_len = 0;
+    for (p = start; p < end; p++) if (*p == '.') { dot = p; break; }
+    if (!dot) return 0;
+    for (p = dot; p < end; p++) if (*p == '=') { eq = p; break; }
+    if (!eq) return 0;
+    s = dot + 1;
+    while (s < eq && (*s == ' ' || *s == '\t')) s++;
+    e = s;
+    while (e < eq && tr_is_ident((unsigned char)*e)) e++;
+    if (e == s) return 0;
+    *slot = s; *slot_len = (int)(e - s);
+    s = eq + 1;
+    while (s < end && (*s == ' ' || *s == '\t')) s++;
+    e = s;
+    while (e < end && tr_is_ident((unsigned char)*e)) e++;
+    if (e == s) return 0;
+    *value = s; *value_len = (int)(e - s);
+    return 1;
+}
+
+/* One vtable's kept slots: add the target symbols named by the slots in
+ * `calls`. Used only to grow the root set. */
+static int tr_vtable_values(const char *text, int len, struct ct_tr_names *calls,
+                            struct ct_tr_names *values)
+{
+    const char *open, *close, *p;
+
+    if (!tr_vtable_bounds(text, len, &open, &close)) return 0;
+    p = open + 1;
+    while (p < close) {
+        const char *start, *end, *slot, *value;
+        int slot_len, value_len, depth = 0;
+
+        while (p < close && (*p == ',' || *p == ' ' || *p == '\t'
+                             || *p == '\n' || *p == '\r')) p++;
+        if (p >= close) break;
+        start = p;
+        while (p < close) {
+            if (*p == '{' || *p == '(') depth++;
+            else if (*p == '}' || *p == ')') depth--;
+            else if (*p == ',' && depth == 0) break;
+            p++;
+        }
+        end = p;
+        while (end > start && (end[-1] == ' ' || end[-1] == '\t'
+                               || end[-1] == '\n' || end[-1] == '\r')) end--;
+        if (tr_vtable_entry(start, end, &slot, &slot_len, &value, &value_len))
+            if (tr_names_has_len(calls, slot, slot_len))
+                if (tr_names_add(values, value, value_len) != 0) return -1;
+        if (p < close && *p == ',') p++;
+    }
+    return 0;
+}
+
+/* 1 when this vtable item has at least one slot the called set does not
+ * name; used only to decide whether the user file needs the static-body
+ * `unused` annotation pass (a file with no pruned table stays byte-exact). */
+static int tr_vtable_pruned(const char *text, int len, struct ct_tr_names *calls)
+{
+    const char *open, *close, *p;
+    int total = 0, kept = 0;
+
+    if (!tr_vtable_bounds(text, len, &open, &close)) return 0;
+    p = open + 1;
+    while (p < close) {
+        const char *start, *end, *slot, *value;
+        int slot_len, value_len, depth = 0;
+
+        while (p < close && (*p == ',' || *p == ' ' || *p == '\t'
+                             || *p == '\n' || *p == '\r')) p++;
+        if (p >= close) break;
+        start = p;
+        while (p < close) {
+            if (*p == '{' || *p == '(') depth++;
+            else if (*p == '}' || *p == ')') depth--;
+            else if (*p == ',' && depth == 0) break;
+            p++;
+        }
+        end = p;
+        while (end > start && (end[-1] == ' ' || end[-1] == '\t'
+                               || end[-1] == '\n' || end[-1] == '\r')) end--;
+        if (tr_vtable_entry(start, end, &slot, &slot_len, &value, &value_len)) {
+            total++;
+            if (tr_names_has_len(calls, slot, slot_len)) kept++;
+        }
+        if (p < close && *p == ',') p++;
+    }
+    return kept < total;
+}
+
+/* Write one vtable item with only the called slots. */
+static int tr_vtable_rewrite(const char *text, int len, struct ct_tr_names *calls,
+                             struct ct_amal_buf *out)
+{
+    const char *open, *close, *p;
+    int kept = 0;
+
+    if (!tr_vtable_bounds(text, len, &open, &close))
+        return ab_put(out, text, len);
+    if (ab_put(out, text, (int)(open - text) + 1) != 0) return -1;
+    p = open + 1;
+    while (p < close) {
+        const char *start, *end, *slot, *value;
+        int slot_len, value_len, depth = 0;
+
+        while (p < close && (*p == ',' || *p == ' ' || *p == '\t'
+                             || *p == '\n' || *p == '\r')) p++;
+        if (p >= close) break;
+        start = p;
+        while (p < close) {
+            if (*p == '{' || *p == '(') depth++;
+            else if (*p == '}' || *p == ')') depth--;
+            else if (*p == ',' && depth == 0) break;
+            p++;
+        }
+        end = p;
+        while (end > start && (end[-1] == ' ' || end[-1] == '\t'
+                               || end[-1] == '\n' || end[-1] == '\r')) end--;
+        if (tr_vtable_entry(start, end, &slot, &slot_len, &value, &value_len))
+            if (tr_names_has_len(calls, slot, slot_len)) {
+                if (kept > 0 && ab_cat(out, ",") != 0) return -1;
+                if (ab_cat(out, "\n    ") != 0) return -1;
+                if (ab_put(out, start, (int)(end - start)) != 0) return -1;
+                kept++;
+            }
+        if (p < close && *p == ',') p++;
+    }
+    if (kept == 0) {
+        if (ab_cat(out, " 0 ") != 0) return -1;
+    } else if (ab_cat(out, "\n") != 0) return -1;
+    return ab_put(out, close, (int)((text + len) - close));
+}
+
+/* The trim core. `vt_only` leaves every non-vtable item byte-for-byte and
+ * only removes/rewrites vtable items (the user unit path); otherwise a name
+ * closure over the whole product decides which runtime items survive. */
+static int tr_trim_core(const char *src, int n,
+                        char **root_files, int nroot_files,
+                        const char *root_text, int root_len,
+                        int vt_only, struct ct_amal_buf *out)
+{
+    struct ct_tr_item *items = 0;
+    struct ct_tr_names roots, calls, values;
+    int *keep = 0;
+    int cnt = 0, i, j, f, changed, rc, vt_changed = 0;
+
+    memset(&roots, 0, sizeof(roots));
+    memset(&calls, 0, sizeof(calls));
+    memset(&values, 0, sizeof(values));
+    rc = tr_parse(src, n, &items, &cnt);
+    if (rc != 0) return rc;
+    for (f = 0; f < nroot_files; f++) {
+        char *t = 0;
+        int tn = 0;
+
+        if (!root_files[f]) continue;
+        if (read_all(root_files[f], &t, &tn) != 0) continue;
+        if (vt_only) {
+            if (tr_names_add_vtable_idents(&roots, t, tn) != 0) { free(t); rc = -1; goto done; }
+        } else if (tr_names_add_idents(&roots, t, tn) != 0) {
+            free(t);
+            rc = -1;
+            goto done;
+        }
+        free(t);
+    }
+    if (root_text && root_len > 0)
+        if (tr_names_add_idents(&roots, root_text, root_len) != 0) { rc = -1; goto done; }
+    if (vt_only) {
+        /* The vtable pass must not root itself: non-vtable items are the
+         * reference set; a table is kept only when one of them names it. */
+        for (i = 0; i < cnt; i++) {
+            char *t = 0;
+            if (items[i].is_vtable || items[i].kind != 2) continue;
+            if (item_copy(src, items[i].start, items[i].len, &t) != 0) { rc = -1; goto done; }
+            if (tr_names_add_idents(&roots, t, items[i].len) != 0) { free(t); rc = -1; goto done; }
+            free(t);
+        }
+    }
+    keep = (int *)calloc((size_t)(cnt > 0 ? cnt : 1), sizeof(int));
+    if (!keep) { rc = -1; goto done; }
+    if (vt_only) for (i = 0; i < cnt; i++) keep[i] = 1;
+
+    changed = 1;
+    while (changed) {
+        char *t = 0;
+        changed = 0;
+        if (!vt_only) {
+            for (i = 0; i < cnt; i++) {
+                if (keep[i] || items[i].is_vtable) continue;
+                if (items[i].kind != 2 || items[i].is_type || items[i].is_forward
+                    || !items[i].name[0] || tr_names_has(&roots, items[i].name)) {
+                    if (item_copy(src, items[i].start, items[i].len, &t) != 0) { rc = -1; goto done; }
+                    if (tr_names_add_idents(&roots, t, items[i].len) != 0) { free(t); rc = -1; goto done; }
+                    free(t);
+                    t = 0;
+                    keep[i] = 1;
+                    changed = 1;
+                }
+            }
+        }
+        tr_names_free(&calls);
+        memset(&calls, 0, sizeof(calls));
+        if (root_text && root_len > 0)
+            if (tr_names_add_calls(&calls, root_text, root_len) != 0) { rc = -1; goto done; }
+        /* A slot's call site may live in another user file than its table
+           definition (Driver -> EmitDecl); scan every user file, not just the
+           one being trimmed. */
+        for (f = 0; f < nroot_files; f++) {
+            char *rt = 0;
+            int rtn = 0;
+
+            if (!root_files[f]) continue;
+            if (read_all(root_files[f], &rt, &rtn) != 0) continue;
+            if (tr_names_add_calls(&calls, rt, rtn) != 0) { free(rt); rc = -1; goto done; }
+            free(rt);
+        }
+        for (i = 0; i < cnt; i++) {
+            if (items[i].is_vtable || items[i].kind != 2) continue;
+            if (!vt_only && !keep[i]) continue;
+            if (item_copy(src, items[i].start, items[i].len, &t) != 0) { rc = -1; goto done; }
+            if (tr_names_add_calls(&calls, t, items[i].len) != 0) { free(t); rc = -1; goto done; }
+            free(t);
+            t = 0;
+        }
+        for (i = 0; i < cnt; i++) {
+            int referenced = 0;
+
+            if (!items[i].is_vtable) continue;
+            referenced = tr_names_has(&roots, items[i].name);
+            for (j = 0; j < cnt && !referenced; j++) {
+                if (j == i || items[j].is_vtable || items[j].kind != 2) continue;
+                if (!vt_only && !keep[j]) continue;
+                if (tr_word_in(src + items[j].start, items[j].len, items[i].name))
+                    referenced = 1;
+            }
+            if (!referenced) {
+                if (keep[i]) { keep[i] = 0; changed = 1; vt_changed = 1; }
+                continue;
+            }
+            if (!keep[i]) { keep[i] = 1; changed = 1; vt_changed = 1; }
+            if (tr_vtable_pruned(src + items[i].start, items[i].len, &calls))
+                vt_changed = 1;
+            if (vt_only) continue;
+            tr_names_free(&values);
+            memset(&values, 0, sizeof(values));
+            if (tr_vtable_values(src + items[i].start, items[i].len, &calls,
+                                 &values) != 0) { rc = -1; goto done; }
+            for (j = 0; j < values.n; j++)
+                if (!tr_names_has(&roots, values.v[j])) {
+                    if (tr_names_add(&roots, values.v[j],
+                                     (int)strlen(values.v[j])) != 0) {
+                        rc = -1;
+                        goto done;
+                    }
+                    /* a new root may unlock a runtime body; loop again */
+                    changed = 1;
+                }
+        }
+    }
+
+    {
+        int prev = 0;
+
+        /* SH-133: dropped items leave their blank-line gaps behind. The
+           product is generated text, so collapse a run of blank lines to one;
+           this is the difference between "decls removed" and "a short file". */
+        for (i = 0; i < cnt; i++) {
+            int start = items[i].start;
+            int end = items[i].start + items[i].len;
+
+            if (start > prev)
+                if (ab_put(out, src + prev, start - prev) != 0) { rc = -1; goto done; }
+            if (keep[i]) {
+                if (items[i].is_vtable && items[i].is_def) {
+                    char *t = 0;
+                    if (item_copy(src, start, items[i].len, &t) != 0) { rc = -1; goto done; }
+                    if (tr_vtable_rewrite(t, items[i].len, &calls, out) != 0) { free(t); rc = -1; goto done; }
+                    free(t);
+                } else if (vt_only && vt_changed && items[i].kind == 2
+                           && items[i].is_def
+                           && !items[i].is_vtable
+                           && strncmp(src + start, "static ", 7) == 0
+                           && strchr(src + start, '{') != 0) {
+                    const char *attr = "static __attribute__((unused)) ";
+                    if (ab_put(out, attr, (int)strlen(attr)) != 0) { rc = -1; goto done; }
+                    if (ab_put(out, src + start + 7, items[i].len - 7) != 0) { rc = -1; goto done; }
+                } else {
+                    if (ab_put(out, src + start, items[i].len) != 0) { rc = -1; goto done; }
+                }
+            }
+            prev = end;
+        }
+        if (prev < n)
+            if (ab_put(out, src + prev, n - prev) != 0) { rc = -1; goto done; }
+    }
+    if (!vt_only && out->len > 0) {
+        /* One blank line between kept items, never the empty runs a dropped
+           item leaves behind. */
+        int r = 0, w = 0, blank = 0;
+
+        while (r < out->len) {
+            int s0 = r;
+            int only_space = 1;
+
+            while (r < out->len && out->p[r] != '\n') {
+                if (out->p[r] != ' ' && out->p[r] != '\t') only_space = 0;
+                r++;
+            }
+            if (r < out->len) r++;
+            if (only_space) {
+                if (blank) continue;
+                blank = 1;
+                if (w > 0) out->p[w++] = '\n';
+                continue;
+            }
+            blank = 0;
+            memmove(out->p + w, out->p + s0, (size_t)(r - s0));
+            w += r - s0;
+        }
+        out->p[w] = 0;
+        out->len = w;
+    }
+    rc = 0;
+done:
+    tr_names_free(&roots);
+    tr_names_free(&calls);
+    tr_names_free(&values);
+    free(keep);
+    tr_items_free(items, cnt);
+    return rc;
+}
+
+/* Prune a merged runtime `.c`/`.h` against the user files (and optional text). */
+pub int ct_amalgam_trim_runtime(const char *path,
+                                char **roots, int nroots,
+                                const char *root_text, int root_len)
+{
+    char *src = 0;
+    int n = 0, rc;
+    struct ct_amal_buf out;
+
+    memset(&out, 0, sizeof(out));
+    if (read_all(path, &src, &n) != 0) return -1;
+    rc = tr_trim_core(src, n, roots, nroots, root_text, root_len, 0, &out);
+    if (rc == 0 && (out.len != n || memcmp(out.p ? out.p : "", src, (size_t)n) != 0))
+        rc = write_all(path, out.p ? out.p : "", out.len);
+    ab_free(&out);
+    free(src);
+    return rc;
+}
+
+/* Trim only the vtable items of one user `.c` (multi-file product). The
+ * roots are every user unit, not just this file: a vptr initialiser in one
+ * unit may name a table defined in another (`Emitter` -> `EmitDecl`). */
+pub int ct_amalgam_trim_vtables(const char *path, char **roots, int nroots)
+{
+    char *src = 0;
+    int n = 0, rc, i;
+    char **other;
+    int nother;
+    struct ct_amal_buf out;
+
+    memset(&out, 0, sizeof(out));
+    if (read_all(path, &src, &n) != 0) return -1;
+    /* This unit's own text is the reference set; another unit's file is all
+       roots. The table definition itself must not count as a reference. */
+    other = (char **)calloc((size_t)(nroots + 1), sizeof(*other));
+    if (!other) { free(src); return -1; }
+    nother = 0;
+    for (i = 0; i < nroots; i++)
+        if (roots[i] && strcmp(roots[i], path) != 0) other[nother++] = roots[i];
+    rc = tr_trim_core(src, n, other, nother, 0, 0, 1, &out);
+    if (rc == 0 && (out.len != n || memcmp(out.p ? out.p : "", src, (size_t)n) != 0))
+        rc = write_all(path, out.p ? out.p : "", out.len);
+    free(other);
+    ab_free(&out);
+    free(src);
+    return rc;
+}
+
+/* Single-file product: the user section is vtable-trimmed in place, the
+ * runtime section after the marker is name-pruned against the user section. */
+pub int ct_amalgam_trim_single(const char *path)
+{
+    const char *marker = "/* ---- ct runtime (lib/core) ---- */";
+    char *src = 0;
+    int n = 0, rc, mpos = -1, i, ml;
+    struct ct_amal_buf user, rt, out;
+
+    memset(&user, 0, sizeof(user));
+    memset(&rt, 0, sizeof(rt));
+    memset(&out, 0, sizeof(out));
+    if (read_all(path, &src, &n) != 0) return -1;
+    ml = (int)strlen(marker);
+    for (i = 0; i + ml <= n; i++)
+        if (strncmp(src + i, marker, (size_t)ml) == 0) { mpos = i; break; }
+    if (mpos < 0) {
+        rc = tr_trim_core(src, n, 0, 0, 0, 0, 1, &user);
+        if (rc == 0) rc = write_all(path, user.p ? user.p : "", user.len);
+        ab_free(&user);
+        free(src);
+        return rc;
+    }
+    rc = tr_trim_core(src, mpos, 0, 0, 0, 0, 1, &user);
+    if (rc == 0) rc = tr_trim_core(src + mpos, n - mpos, 0, 0, src, mpos, 0, &rt);
+    if (rc == 0) {
+        if (ab_put(&out, user.p ? user.p : "", user.len) != 0
+            || ab_put(&out, rt.p ? rt.p : "", rt.len) != 0)
+            rc = -1;
+    }
+    if (rc == 0 && (out.len != n || memcmp(out.p ? out.p : "", src, (size_t)n) != 0))
+        rc = write_all(path, out.p ? out.p : "", out.len);
+    ab_free(&user);
+    ab_free(&rt);
+    ab_free(&out);
+    free(src);
+    return rc;
+}

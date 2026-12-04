@@ -33,60 +33,11 @@ struct ct_str_hdr {
     int refs;
     int aux;
 };
-int ct_str_seq_len(const char *, int, int);
-int ct_str_cp_off(const char *, int, int);
-int ct_str_cp_count(const char *, int);
-int ct_str_decode(const char *, int, int);
-struct Str ct_str_view(const char *, int);
-struct Str ct_str_slice(struct Str, int, int);
-int ct_str_compare(struct Str, struct Str);
-int ct_Str_len(struct Str *);
-int ct_Str_char_len(struct Str *);
-int ct_Str_byte_at(struct Str *, int i);
-int ct_Str_codepoint_at(struct Str *, int i);
-struct Str ct_Str_get(struct Str *, int i);
-struct Str ct_Str_as_str(struct Str *);
-char * ct_Str_cstr(struct Str *);
-void ct_Str_print(struct Str *, ...);
-void ct_Str_println(struct Str *, ...);
-void ct_Str_print_to(struct Str *, void * out);
-void ct_Str_println_to(struct Str *, void * out);
-void ct_Str_write(struct Str *);
-void ct_Str_puts(struct Str *);
-struct Str ct_Str_slice(struct Str *, int start, int n);
-struct Str ct_Str_char_at(struct Str *, int i);
-struct Str ct_Str_byte_slice(struct Str *, int start, int n);
-int ct_Str_byte_index_of_from(struct Str *, struct Str needle, int from);
-int ct_Str_byte_index_of(struct Str *, struct Str needle);
+
 void ct_String_Drop_drop(void *);
-int ct_str_live_count(void);
-struct String ct_str_alloc(const char *, int);
-struct String ct_Str_concat(struct Str *, struct Str b);
+
 int ct_String_len(struct String *);
-int ct_String_char_len(struct String *);
-int ct_String_byte_at(struct String *, int i);
-int ct_String_codepoint_at(struct String *, int i);
-struct Str ct_String_get(struct String *, int i);
-struct Str ct_String_as_str(struct String *);
-char * ct_String_cstr(struct String *);
-void ct_String_print(struct String *, ...);
-void ct_String_println(struct String *, ...);
-void ct_String_write(struct String *);
-void ct_String_puts(struct String *);
-void ct_String_print_to(struct String *, void * out);
-void ct_String_println_to(struct String *, void * out);
-struct String ct_String_to_string(struct String *);
-struct String ct_String_concat(struct String *, struct Str b);
-struct String ct_String_slice(struct String *, int start, int n);
-struct String ct_String_copy(struct String *);
-int ct_String_refs(struct String *);
-struct String ct_String_retain(struct String *);
+
 void ct_String_release(struct String *);
-void ct_String_drop(struct String *);
-struct String ct_Str_to_string(struct Str *);
-struct Str ct_String_char_at(struct String *, int i);
-struct Str ct_String_byte_slice(struct String *, int start, int n);
-int ct_String_byte_index_of_from(struct String *, struct Str needle, int from);
-int ct_String_byte_index_of(struct String *, struct Str needle);
 
 #endif

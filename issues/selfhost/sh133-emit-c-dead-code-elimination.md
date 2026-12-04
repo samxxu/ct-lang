@@ -104,3 +104,43 @@
 - 不处理 compile 模式（`ct hello.ct --emit-c=single`）把 `*.shim.h` 整段展开的 910 行问题；该路径另立卡。
 - 不改 `ct build` 默认每单元产物、`.abi.h`、诊断码、语言语义与运行时行为。
 - 不做 LTO / `-ffunction-sections` 的构建命令改写（用户可自行加；见 REQ 的 P0 缓解）。
+
+## 7 DEV 处置（v1.2.6 代码生成批）
+
+实现位置：`selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct` 的
+`ct_amalgam_trim_runtime` / `ct_amalgam_trim_vtables` / `ct_amalgam_trim_single`，
+由 `Module::br_amalgam` 在 `--emit-c` 两种形态写完后调用。`--lib`、普通
+`ct build`、compile 模式都不走这条路径。
+
+做法（保守的 decl 级名字闭包，作用在发射器已产出的顶层 C 项上）：
+
+- 用户单元不裁函数/方法；只对 `*_vtable` 表做「无引用整表不发、只保留被调用槽」，
+  被裁空的用户静态方法加 `__attribute__((unused))` 保持 C 无告警；
+- 运行时的声明/定义按名字闭包保留：用户代码、raw/shim 文本、已保留项里的标识符
+  都成为根；同名多候选或无法解析时保留（宁多勿少）；
+- 类型/前置声明/预处理行一律保留；vtable 的槽以 `->slot(` / `.slot(` 调用点为根；
+- `multi` 与 `single` 共用同一名字闭包，`single` 的用户段先做 vtable 裁剪，运行时段
+  再按用户段闭包裁剪；
+- 空行折叠，输出稳定（同输入两目录逐字节一致）。
+
+机制偏差（须 REV 判定）：本卡 §3.1 要求把可达性放进 `TGraph` 的 decl→decl 图。
+本次实现停在「发射产物顶层项」的 decl 粒度闭包，未改 `TGraph.h.ct`；现有 TGraph
+只到 unit→layer，且 `LModulePlan` 以符号/节点行承载，未承载 decl 名。若 REV 要求
+图必须落在 TGraph，本提交的裁剪器可作为消费端保留，另开重构把 keep-set 移入图。
+
+证据（`baseline: 2826ed3b9`，最终 seed 构建的 ct）：
+
+```console
+$ bash selfhost/check-emit-size.sh /tmp/emit-size ./.temp/ct-final
+check-emit-size: OK (37 checks)       # exit 0
+$ sh test/ast/lib_contract.sh ./.temp/ct-final
+lib-contract: OK (27 checks)          # --lib 全量面未变
+$ bash selfhost/check-seed.sh
+check-seed: OK (95 .c + 97 .h, two rebuild rounds byte-identical, hand-edit negative red)
+```
+
+`--emit-c` golden 由编译器重生成后人工核对（`test/goldens/ast/sh130/*`：
+multi `ct_runtime.c` 555→69 行、`ct_runtime.h` 57→43 行、single 553→98 行），
+`test/modules/p39_lib/baseline.sha` 的 3 条 `ct_runtime.h` 哈希随裁剪更新；
+`test/ast/sh120_split.sh` 的 U16 路径断言改为只要求 String/U16String/Vec
+（Str/U16Str 在该路径上确为死 decl）。

@@ -188,6 +188,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -234,5 +236,8 @@ int ct_frontend_module_ct_amalgam_single(const char *, const char *, char * *, i
 int ct_frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal_buf *, const char *, char * *, int, char * *, int, int);
 int ct_frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
 void ct_frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
+int ct_frontend_module_ct_amalgam_trim_runtime(const char *, char * *, int, const char *, int);
+int ct_frontend_module_ct_amalgam_trim_vtables(const char *, char * *, int);
+int ct_frontend_module_ct_amalgam_trim_single(const char *);
 
 #endif

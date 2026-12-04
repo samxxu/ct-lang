@@ -278,6 +278,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -323,7 +325,7 @@ static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_expr_generic_param(struct frontend_parse_Expr *, const char *);
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:142 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, int line, int col) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instance(void *self, int gfi, const char * targ, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     const char * cname;
     const char * itxt;
@@ -427,7 +429,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_generic_instanc
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:226 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_vptr_type(void *self, const char * ctype, int depth) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_vptr_type(void *self, const char * ctype, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * p;
@@ -466,7 +468,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_vptr_
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:249 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_iface_ptr(void *self, const char * ctype) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_iface_ptr(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * p;
@@ -499,7 +501,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_iface
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:271 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type_text(void *self, const char * ibase, const char * spell) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type_text(void *self, const char * ibase, const char * spell) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * cur;
@@ -540,7 +542,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_s
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:304 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type(void *self, const char * ibase, const char * spell, char * out, int cap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type(void *self, const char * ibase, const char * spell, char * out, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprinstantiate_vptr->inst_subst_type_text(_self, ibase, spell);
     if ((!t))     {
@@ -553,7 +555,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:313 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign(void *self, int owner, const char * ctype, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     int inst;
@@ -621,7 +623,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreig
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:358 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_foreign(void *self, const char * ctype, int container_tmpl) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_foreign(void *self, const char * ctype, int container_tmpl) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * tr;
@@ -689,7 +691,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:418 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make(void *self, const char * tname, int nargs, char * * args, char * * cargs, const char * * enc_out, int depth, int line, int col) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make(void *self, const char * tname, int nargs, char * * args, char * * cargs, const char * * enc_out, int depth, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     struct frontend_sym_StructTmpl * tp;
     const char * enc;
@@ -865,7 +867,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make(void 
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:606 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_register_nested(void *self, const char * spell, int depth) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_register_nested(void *self, const char * spell, int depth) {
     struct frontend_parse_Expr *_self = self;
     const char * name;
     const char * tail;
@@ -939,7 +941,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_register_n
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:655 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_inherent_method(void *self, const char * ibase, const char * fname) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_inherent_method(void *self, const char * ibase, const char * fname) {
     struct frontend_parse_Expr *_self = self;
     int ii;
     int nimpls;
@@ -1009,7 +1011,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_inherent_m
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:712 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_static_method(void *self, const char * ibase, const char * fname) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_static_method(void *self, const char * ibase, const char * fname) {
     struct frontend_parse_Expr *_self = self;
     int ii;
     int nimpls;
@@ -1079,7 +1081,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_static_met
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprInstantiate.h.ct:770 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_static_call_ahead(void *self) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_static_call_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     int sp;
     int sbol;
@@ -1195,7 +1197,6 @@ const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend
     .container_vptr_type = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_vptr_type,
     .container_iface_ptr = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_iface_ptr,
     .inst_subst_type_text = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type_text,
-    .inst_subst_type = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_subst_type,
     .inst_arg_foreign = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_arg_foreign,
     .container_elem_foreign = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_container_elem_foreign,
     .inst_make = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_inst_make,
@@ -1205,12 +1206,12 @@ const struct frontend_parse_ExprInstantiate_vtbl ct_frontend_parse_Expr_frontend
     .static_call_ahead = ct_frontend_parse_Expr_frontend_parse_ExprInstantiate_static_call_ahead
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }

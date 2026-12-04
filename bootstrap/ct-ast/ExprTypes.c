@@ -270,6 +270,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -318,7 +320,7 @@ const char * ct_frontend_parse_str_handle_value_text(struct frontend_parse_Expr 
 int ct_frontend_parse_str_handle_value(struct frontend_parse_Expr *, int, char *, int);
 const char * ct_frontend_parse_chk_type_static_text(struct frontend_parse_Expr *, int);
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:248 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_callptr_args(void *self, const char * ftype, const char * callee, int args, int line, int col) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_callptr_args(void *self, const char * ftype, const char * callee, int args, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     const char * ps;
     const char * last;
@@ -417,7 +419,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_callptr_args(void
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:320 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *self, const char * type, const char * raw, int line, int col) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *self, const char * type, const char * raw, int line, int col) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * fname;
@@ -638,7 +640,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init(void *
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:483 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type_text(void *self, int n, int * is_zero) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type_text(void *self, int n, int * is_zero) {
     struct frontend_parse_Expr *_self = self;
     if (is_zero)     {
         (*is_zero) = 0;
@@ -1019,7 +1021,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type_tex
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:717 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type(void *self, int n, char * out, int cap, int * is_zero) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type(void *self, int n, char * out, int cap, int * is_zero) {
     struct frontend_parse_Expr *_self = self;
     const char * t;
     if (is_zero)     {
@@ -1040,7 +1042,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type(void *self, 
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:737 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable(void *self, const char * formal, const char * actual, int is_zero, int diag) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable(void *self, const char * formal, const char * actual, int is_zero, int diag) {
     struct frontend_parse_Expr *_self = self;
     const char * fb;
     const char * ab;
@@ -1092,7 +1094,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable(void *
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:791 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_slice_view_from_array(void *self, int n) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_slice_view_from_array(void *self, int n) {
     struct frontend_parse_Expr *_self = self;
     const char * t;
     int d = 0;
@@ -1132,7 +1134,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_slice_view_from_array
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:823 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_mcall_args(void *self, const char * ibase, const char * fname, int args) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_mcall_args(void *self, const char * ibase, const char * fname, int args) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     char * * bn = 0;
@@ -1270,7 +1272,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_mcall_args(void *
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTypes.h.ct:941 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTypes_lit_coerce(void *self, const char * type, int e) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTypes_lit_coerce(void *self, const char * type, int e) {
     struct frontend_parse_Expr *_self = self;
     const char * base;
     const char * hb;
@@ -1327,19 +1329,18 @@ const struct frontend_parse_ExprTypes_vtbl ct_frontend_parse_Expr_frontend_parse
     .chk_callptr_args = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_callptr_args,
     .chk_brace_init = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_brace_init,
     .chk_type_text = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type_text,
-    .chk_type = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_type,
     .chk_assignable = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_assignable,
     .slice_view_from_array = ct_frontend_parse_Expr_frontend_parse_ExprTypes_slice_view_from_array,
     .chk_mcall_args = ct_frontend_parse_Expr_frontend_parse_ExprTypes_chk_mcall_args,
     .lit_coerce = ct_frontend_parse_Expr_frontend_parse_ExprTypes_lit_coerce
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }

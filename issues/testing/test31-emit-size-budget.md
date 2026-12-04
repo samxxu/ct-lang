@@ -150,3 +150,36 @@ check-emit-size: FAIL (27 passed, 10 failed)   # exit 1
 
 接线：`selfhost/check-all.sh` 以 `--soft` 调用（只报告）；macOS CI 硬跑
 （`.github/workflows/ci.yml` 的 `generated-C size budgets (hard)`）。
+
+## 8 DEV 绿证（SH-133 落地后）
+
+`baseline: 2826ed3b9`；预算按 TEST-31 §1.3 只降不升：`single hello_str` 150→140、
+`multi user` 60→40、`multi runtime` 150→110、`single hello_lit` 30→25、
+`multi hello_lit runtime` 30→10。实测 126 / 28 / 91 / 20 / 3，已作为 5 条 `G5`
+行写入 `test/codegen-baseline.tsv`。
+
+```console
+$ bash selfhost/check-emit-size.sh /tmp/emit-size ./.temp/ct-final
+ok   single hello_str lines <= 140 (126)
+ok   multi hello_str user <= 40 (28)
+ok   multi hello_str runtime <= 110 (91)
+ok   single hello_lit lines <= 25 (20)
+ok   multi hello_lit runtime <= 10 (3)
+...
+ok   multi dead ct_String_* definitions: 0
+ok   multi dead ct_Str_byte_index_of: 0
+ok   multi ct_String_println present
+ok   multi ct_String_release present
+ok   multi ct_String_as_str present
+...
+ok   single no-dispatch vtable B absent
+ok   single partial vtable A has the dispatched slot
+ok   single partial vtable A omits the undispatched slot
+...
+ok   hello_str/multi: output 'Hello, Ct!'
+ok   hello_lit/multi: output 'hello'
+ok   determinism hello_str/single
+ok   determinism trait_vtbl/single
+
+check-emit-size: OK (37 checks)   # exit 0
+```

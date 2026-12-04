@@ -14,8 +14,10 @@
 # checked for the dead/live runtime symbols SH-133 names, compiled and run, and
 # emitted a second time into another directory to prove determinism.
 #
-# The budgets are the TEST-31 initial values; they may only go down. A budget
-# increase is its own commit with a REV sign-off (TEST-31 §1.3).
+# The budgets are the TEST-31 values after SH-133; they may only go down. A
+# budget increase is its own commit with a REV sign-off (TEST-31 §1.3). The
+# 2026-12-04 measurement (126 / 28 / 91 / 20 / 3) is pinned in the G5 rows of
+# test/codegen-baseline.tsv and these heads leave a small margin above it.
 #
 # Usage: bash selfhost/check-emit-size.sh [--soft] [outdir] [ct-ast]
 #   --soft    report every failure but exit 0 (check-all integration)
@@ -41,18 +43,30 @@ for arg in "$@"; do
             exit 2
             ;;
         *)
-            if [ -z "$work" ]; then work="$arg"; else ct="$arg"; fi
+            # One positional may be either the work directory or the compiler
+            # binary (`check-all` passes only the gate-8 binary). A regular
+            # executable file is the compiler; anything else is the work dir.
+            if [ -f "$arg" ] && [ -x "$arg" ] && [ -z "$ct" ]; then
+                ct="$arg"
+            elif [ -z "$work" ]; then
+                work="$arg"
+            elif [ -z "$ct" ]; then
+                ct="$arg"
+            else
+                echo "check-emit-size: too many arguments: $arg" >&2
+                exit 2
+            fi
             ;;
     esac
 done
 
 CC="${CC:-cc}"
 fixtures="$root/test/ast/emit_size"
-budget_single_str=150
-budget_multi_user=60
-budget_multi_rt=150
-budget_single_lit=30
-budget_multi_lit_rt=30
+budget_single_str=140
+budget_multi_user=40
+budget_multi_rt=110
+budget_single_lit=25
+budget_multi_lit_rt=10
 
 fail=0
 pass=0

@@ -275,6 +275,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -320,7 +322,7 @@ static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 int ct_frontend_parse_argtype_mismatch_text(struct frontend_parse_Expr *, int, int, int, int, const char * *);
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:209 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *self, int line, int col, const char * callee, int got, int want) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void *self, int line, int col, const char * callee, int got, int want) {
     struct frontend_parse_Expr *_self = self;
     if (got == want)     {
         return 0;
@@ -332,7 +334,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check(void 
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:218 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self, int line, int col, const char * trait, const char * method, int got) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *self, int line, int col, const char * trait, const char * method, int got) {
     struct frontend_parse_Expr *_self = self;
     int ti;
     int mi;
@@ -357,7 +359,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity(void *s
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:231 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(void *self, int args, int fi, int ti, int mi, char * msg, int cap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(void *self, int args, int fi, int ti, int mi, char * msg, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * m = "";
     int r = ct_frontend_parse_argtype_mismatch_text(_self, args, fi, ti, mi, (&m));
@@ -368,7 +370,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch(
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:239 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *self, int line, int col, const char * callee, int args, int fi, int ti, int mi) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(void *self, int line, int col, const char * callee, int args, int fi, int ti, int mi) {
     struct frontend_parse_Expr *_self = self;
     const char * msg = "";
     int r;
@@ -385,7 +387,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check(voi
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:262 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static(void *self, int line, int col, const char * callee, int args, int ti, int mi) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static(void *self, int line, int col, const char * callee, int args, int ti, int mi) {
     struct frontend_parse_Expr *_self = self;
     const char * msg = "";
     if ((!ct_frontend_parse_argtype_mismatch_text(_self, args, (-1), ti, mi, (&msg))))     {
@@ -395,7 +397,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_sta
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprCallCheck.h.ct:275 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call(void *self, const char * callee, int line) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call(void *self, const char * callee, int line) {
     struct frontend_parse_Expr *_self = self;
     (void)(_self);
     if (((!_self->cur_func) || (!(*_self->cur_func)[0])))     {
@@ -438,18 +440,17 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call(void 
 const struct frontend_parse_ExprCallCheck_vtbl ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_vtable = {
     .arity_check = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_arity_check,
     .map_arity = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_map_arity,
-    .argtype_mismatch = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_mismatch,
     .argtype_check = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check,
     .argtype_check_static = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_argtype_check_static,
     .record_call = ct_frontend_parse_Expr_frontend_parse_ExprCallCheck_record_call
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }

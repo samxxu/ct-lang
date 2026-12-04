@@ -5581,6 +5581,25 @@ impl ModuleOps for Module {
                 }
             }
         }
+        /* SH-133: the finished `--emit-c` product is pruned to the runtime
+           items it can actually reach (D-038 §2.5). `--lib` and the normal
+           build never enter br_amalgam, so their surfaces are untouched. */
+        if (rc == 0 && single) {
+            rc = ct_amalgam_trim_single(outc);
+        } else if (rc == 0) {
+            char **roots;
+            int nroots, ri;
+            roots = (char **)calloc((size_t)(nusrc + nuhdr + 1), sizeof(*roots));
+            if (!roots) rc = -1;
+            nroots = 0;
+            for (ri = 0; ri < nusrc; ri++) roots[nroots++] = usrc[ri];
+            for (ri = 0; ri < nuhdr; ri++) roots[nroots++] = uhdr[ri];
+            if (rc == 0) rc = ct_amalgam_trim_runtime(outc, roots, nroots, 0, 0);
+            if (rc == 0) rc = ct_amalgam_trim_runtime(outh, roots, nroots, 0, 0);
+            for (ri = 0; rc == 0 && ri < nusrc; ri++)
+                rc = ct_amalgam_trim_vtables(usrc[ri], roots, nroots);
+            free(roots);
+        }
         free(rtc);
         free(rth);
         free(usrc);

@@ -97,3 +97,8 @@ G6	ct_Str_	any	any	c99	nm-g	symbols	20	2826ed3b9	2026-12-04
 G6	ct_String_	any	any	c99	nm-g	symbols	28	2826ed3b9	2026-12-04
 G6	ct_U16Str_	any	any	c99	nm-g	symbols	8	2826ed3b9	2026-12-04
 G6	ct_U16String_	any	any	c99	nm-g	symbols	38	2826ed3b9	2026-12-04
+G5	hello_str	any	any	c99	emit-size	single-lines	126	2826ed3b9	2026-12-04
+G5	hello_str	any	any	c99	emit-size	multi-user-lines	28	2826ed3b9	2026-12-04
+G5	hello_str	any	any	c99	emit-size	multi-runtime-lines	91	2826ed3b9	2026-12-04
+G5	hello_lit	any	any	c99	emit-size	single-lines	20	2826ed3b9	2026-12-04
+G5	hello_lit	any	any	c99	emit-size	multi-runtime-lines	3	2826ed3b9	2026-12-04

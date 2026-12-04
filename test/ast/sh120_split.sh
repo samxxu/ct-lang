@@ -187,11 +187,15 @@ CT
 mkdir -p "$work/only16"
 if "$CT" build --emit-c "$work/onlyu16.ct" -o "$work/only16" >"$work/only16.log" 2>&1; then
     miss=""
-    for sym in String_ Str_ U16String_ U16Str_ Vec_; do
+    # SH-133: the units are still live, but `--emit-c` now emits only the
+    # declarations the program reaches. `from_utf8`/`len`/`release` use
+    # String/U16String/Vec; the Str/U16Str views are not called on this path,
+    # so their bodies/declarations are dead by design (D-038 §2.5).
+    for sym in String_ U16String_ Vec_; do
         grep -v '^extern ' "$work/only16/ct_runtime.c" 2>/dev/null | grep -q "$sym" || miss="$miss $sym"
     done
     if [ -z "$miss" ]; then
-        ok "liveness: a UTF-16 program pulls String/Str/U16Str/U16String/Vec"
+        ok "liveness: a UTF-16 program pulls String/U16String/Vec (Str views are dead on this path)"
     else
         bad "liveness: UTF-16 runtime missing:$miss"
     fi

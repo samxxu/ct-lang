@@ -267,6 +267,8 @@ struct frontend_module_ct_amal_item;
 struct frontend_module_ct_amal_list;
 struct frontend_module_ct_amal_merge;
 struct frontend_module_RuntimeAmalgam;
+struct frontend_module_ct_tr_names;
+struct frontend_module_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -311,7 +313,7 @@ static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self);
 static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self);
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:121 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *self) {
     struct frontend_parse_Expr *_self = self;
     int sp;
     int sbol;
@@ -372,7 +374,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead(void *se
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:172 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(void *self, const char * ctype) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text(void *self, const char * ctype) {
     struct frontend_parse_Expr *_self = self;
     const char * buf;
     size_t n;
@@ -425,7 +427,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_tex
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:210 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, const char * ctype, char * tag, int cap) {
     struct frontend_parse_Expr *_self = self;
     const char * t = _self->__frontend_parse_exprtry_vptr->result_tag_text(_self, ctype);
     if ((!t))     {
@@ -438,7 +440,7 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag(void *self, 
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:219 */
-static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
+static __attribute__((unused)) const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text(void *self, int inst, const char * * err) {
     struct frontend_parse_Expr *_self = self;
     int ninst;
     struct frontend_sym_StructInst * ins;
@@ -463,7 +465,7 @@ static const char * ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_te
 }
 
 /* selfhost/ct-ast/frontend/parse/ExprTry.h.ct:237 */
-static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
+static __attribute__((unused)) int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self, int inst, char * val, int vcap, char * err, int ecap) {
     struct frontend_parse_Expr *_self = self;
     const char * v;
     const char * e;
@@ -483,17 +485,15 @@ static int ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols(void *self,
 const struct frontend_parse_ExprTry_vtbl ct_frontend_parse_Expr_frontend_parse_ExprTry_vtable = {
     .q_suffix_ahead = ct_frontend_parse_Expr_frontend_parse_ExprTry_q_suffix_ahead,
     .result_tag_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag_text,
-    .result_tag = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_tag,
-    .result_cols_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text,
-    .result_cols = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols
+    .result_cols_text = ct_frontend_parse_Expr_frontend_parse_ExprTry_result_cols_text
 };
 
-static void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_int_int_Drop_drop(void *self) {
     struct Result_int_int *_self = self;
     (void)_self;
 }
 
-static void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
+static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int_Drop_drop(void *self) {
     struct Result_char_p_int *_self = self;
     (void)_self;
 }
