@@ -78,3 +78,103 @@ v1.3.0 已把运行时 DCE 做到 decl 级，`hello_str --emit-c=single` 从 636
 
 v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-rev.md) §10/§11；[v1-PH-3 卡 §6](../../docs/phases/v1-PH-3/card.md)）+ 用户 2026-12-04 要求把后续边界排进下一个窗口；
 同日所有者决定并入 v1-PH-3 第二阶段（`1.3.1`），phase 4 暂不排期。
+
+## 8 处置（DEV，2026-12-04）
+
+> 本节只写 DEV 的处置与证据；`status` 仍归 VERIFY/REV。窗口 1.3.1，版本仍
+> `1.3.0`（bump/tag/release 留给父会话收口）。基线 `e6b634a31`；每片按
+> T-7 先红后绿，红证在各自 `test(...)` 提交正文里。
+
+### 8.1 S1–S5 状态
+
+| 任务 | 状态 | 提交（test 红 → 实现） | 验收证据 |
+| --- | --- | --- | --- |
+| S1 U2 / 声明同源 | 实现完成，待 VERIFY | `3c3f828c7` → `846f17432` | `test/ast/lang53_u2.sh`：`lang53-u2: OK (10 checks)`；`hello_lit` 两形态无 `ct_U16String_Drop_drop` 声明 |
+| S2 compile 模式 keep-set | 实现完成，待 VERIFY | `8839e937f` → `42852ffc0` | `lang53-compile: OK (7 checks)`：`hello_single` compile-mode single **1300 → 111 行**；stdout/退出码与 `ct build` 逐字节同；`--emit-map`/`--line`/普通 compile 与基线逐字节同 |
+| S3 用户单元 DCE | 实现完成，待 VERIFY | `83a2860c2` → `007dbdd0c` | `lang53-dce: OK (12 checks)`；`check-warnings: 711 ok, 0 failed`；自举 seed `--emit-c` 产物 153,954 → 152,919 行且两轮不动点 |
+| S4 缓存 keep-set 摘要 | 实现完成，待 VERIFY | `80e82d24a` → `dc1df961a` | `lang53-cache: OK (6 checks)`：默认 build 与 `--emit-c=single` 的增删 `println` 矩阵均增量 == clean；同 outdir 两形态 `main.c.key` 不同 |
+| S5 夹具/golden/P85/P88 | 完成（golden 待 REV 签收） | 各片 test 提交 | 4 个 `lang53_*.sh` 已接 check-ast；`check-goldens-ast: 25/25` + `check-emit-goldens: 4/4`；`p85_m0: 4 passed`；`p88` 自举不动点见 check-ast |
+
+顺序与卡一致：S1 → S2 → S3 → S4 → S5；S3 的缓存结论先于 S4 落地。
+
+### 8.2 实现口径（与任务卡的对应）
+
+- **S1**：`Drop` 的跨单元 extern 行改在 `ct_unit_dead_builtin(owner)` 处跳过，
+  与 runtime amalgam 的 live 过滤同源；`--lib` 的 `computed_live == 0` 分支
+  不动，所以契约面仍是全量。
+- **S2**：emit 器在 `self_trim` 下给内置层来源的函数体/方法体/全局/原型写
+  `/*@ct-lib*/`；`ct_amalgam_trim_compile` 用 SH-133 的名字闭包裁剪，未打标
+  的条目是根（用户代码、typedef、glue、raw）。驱动只在会裁剪的形态打开标记，
+  其余模式产物逐字节不变（已 `cmp`）。
+- **S3**：用户单元新增 mode 2——只有 `static` 函数（原型或定义）可裁，其余
+  条目是根；raw 块用 `/*@ct-keep*/`…`/*@ct-endkeep*/` 包围并保留在产物里，
+  使缓存命中后的二次 amalgam 幂等；constructor/destructor 属性函数按语义
+  保留；vtable 由专用 pass 裁，用户 pass 不再动表/槽。
+- **S4**：`cache_key_of` 增加 `keep_digest()`（`--emit-c` 时折叠 layout + 全部
+  非 mapping 单元的路径与源码 stamp），`CacheOps.key` 仅在 keep != 0 时追加
+  ` A<digest>`；默认 build 的键保持 L2 拼写逐字节不变。
+- **S5**：`check-emit-size` 预算与 `test/codegen-baseline.tsv` 的 G5/G6 行按
+  实测收紧/重钉（G6 的 `ct_Str_` 21、`ct_String_ 29` 是 1.3.0 已发布的计数，
+  基线停在 `2826ed3b9` 已漂移；`ct0` 在 `e6b634a31` 上同样报 21/29）。
+
+### 8.3 门禁（最终 seed，2026-12-04）
+
+| 门禁 | 结果 |
+| --- | --- |
+| `check-seed`（gate 13） | OK（95 .c + 97 .h，两轮逐字节，手改负例红） |
+| `check-emit-size` | OK（37 checks；116 / 26 / 86 / 19 / 3） |
+| `check-warnings` | 711 ok, 0 failed |
+| `check-goldens-ast`（gate 12） | 25/25；sh130 `check-emit-goldens: 4/4`；archive-manifest OK |
+| `check-codegen-quality`（硬） | OK（G1-T1 0 warnings、G1-T2 ≤ baseline、G2/G3、3 goldens） |
+| `p85_m0` / `p85_*` / `p88` | 见 check-ast；语料编译模式哈希未变 |
+| `lib_contract`（TEST-32） | OK（27 checks；重钉 G6 后） |
+| `check-semantics` / `check-docs` / `security` / `pkg` | OK |
+| `g0` / `g1` / `g2` / `g4` / `g5` / `g7` / `g8` / `g9` | OK |
+| `check-ast`（gate 8） | **1845 passed, 0 failed, 6 skipped** |
+| `check-sanitizers` | OK（711 checks，无 sanitizer 报告） |
+| `test/run.sh`（L0） | 4 passed, 0 failed |
+| `check-all`（10 硬门禁一次跑） | 见 §8.6 |
+
+### 8.4 未做与移交
+
+- 版本不 bump：`CTC_VERSION` 仍 `1.3.0`，`v1.3.1` 的版本移动、tag 与 release
+  由父会话收口（本工作树不 push、不 tag）。
+- golden 签收：`test/goldens/ast/sh130/*`（4 文件）与
+  `test/goldens/codegen/{greeter,match_adt}.c` 的更新需要 REV 按 S5 复核；
+  diff 只含 S1 的 U16String 空声明消失、compile-mode single 的 shim/层裁剪与
+  字面量 id 漂移（`ct0` 同样产出 8611）。
+- `--lib`/`.abi.h`、用户语法、诊断码、运行时行为未改；`--emit-c` 仍不是稳定
+  C ABI（D-038）。
+
+### 8.5 S5 夹具/基线调整（都因 S1–S3 的产物变化，非放宽判定）
+
+| 文件 | 调整 | 理由 |
+| --- | --- | --- |
+| `test/ast/lang53_dce/prog.expected.out` | 新增 `5 2 7 4` | check-ast 的通用夹具循环要求 expected.out |
+| `test/ast/p42_private.sh` | `get()` 调 `secret()` | 死私有方法被裁；让被检查的方法可达，保住 linkage 断言 |
+| `test/ast/p42_generic.sh` | 断言改为"出现则必须 static" | 泛型 impl 内不便自调用；DCE 后缺席也是合法结果 |
+| `test/ast/p64_on_demand.sh` | Option 存活以 `ct_runtime.h` 的完整布局为准 | 活单元的函数可被 SH-133/S3 裁空，布局仍在 |
+| `test/ast/p_lang27_cascade.sh` | `vis` 用 `own ... *` + `delete`；`vis2` 断言 glue 在 import 闭包内 | 让 glue 可达；S3 只裁"本 TU 内不可达的静态副本" |
+| `selfhost/check-ast.sh`（mmv） | `type %d %d` 断言改为 LANG-52 的 ternary 形状 | 1.3.0 的 `print/println` 拆分把 `Str` 接收者降为 ternary；`ct0` 同样如此，属基线漂移 |
+| `docs/history/p88_metrics.md` | `emitter_after=1655`、`emitted_before/after=49115/126414` | P88 指标复算（S1–S4 的生成 C 变化） |
+| `test/codegen-baseline.tsv` | G5 收紧到 116/26/86/19/3；G6 `ct_Str_` 21 / `ct_String_` 29 | G5 是实测下降；G6 是 1.3.0 已发布计数，旧 pin 停在 `2826ed3b9` |
+| `test/modules/p39_lib/expected.internal` | 补 `ct_Str_printf` / `ct_String_printf` | 同 G6：1.3.0 已发布，`ct0` 同样多这两个符号 |
+| `test/modules/p39_lib/baseline.sha` | 用本提交编译器重钉 | S1/S3 改变 `--emit-c` 产物（空 extern 消失 + 私有函数裁剪） |
+
+`--emit-map` / `--emit-model` / `--line` / 普通 compile 产物与基线 `cmp` 逐字节
+相同（S2 的开关只在会裁剪的形态打开）；`--lib` 契约面 `lib_contract` 27/27。
+
+### 8.6 收口跑（2026-12-04）
+
+`selfhost/check-all.sh`（10 道硬门禁一次跑，软项 codegen-quantity / emit-size 同跑）：
+
+```
+check-all: OK (10 hard gates green)
+```
+
+其中：gate 8 `1845 passed, 0 failed, 6 skipped`；gate 9 warnings `711 ok`；gate 10
+semantics `24 assertions`；gate 11 docs `check-docs: OK`；gate 12 goldens
+`25/25` + `check-emit-goldens: 4/4`；gate 13 seed 两轮逐字节；gate 14 security
+`10 PASS, 0 EXPECTED-FAIL`；gate 15 `lib-contract: OK (27 checks)`；codegen
+quality（硬跑）`OK (15 corpus, clang 21.0.0)`；emit-size `OK (37 checks)`。
+`check-sanitizers: OK (711 checks)`。

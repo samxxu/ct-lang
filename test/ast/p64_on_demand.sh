@@ -52,7 +52,12 @@ if [ $? -ne 0 ]; then
     echo "FAIL p64ond: the Option program did not build: $(head -2 "$tmp/opt.err")" >&2
     fail=1
 else
-    grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/opt/ct_runtime.c" | grep -q 'Option_' || { echo "FAIL p64ond: Option is missing from ct_runtime.c" >&2; fail=1; }
+    # SH-133 / LANG-53 S3: a live unit's *functions* are pruned when the
+    # program only reads a field, so "the Option unit is live" is asserted on
+    # its published layout / any surviving function, not on a body count.
+    { grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/opt/ct_runtime.c" | grep -q 'Option_' \
+      || grep -q '^struct Option_int {' "$tmp/opt/ct_runtime.h"; } \
+        || { echo "FAIL p64ond: Option is missing from the runtime" >&2; fail=1; }
     for u in Vec_ Result_ Str_; do
         if grep -v -e '^extern ' -e '^struct [A-Za-z_0-9]*;$' "$tmp/opt/ct_runtime.c" | grep -q "$u"; then
             echo "FAIL p64ond: Option<int> also pulled $u" >&2

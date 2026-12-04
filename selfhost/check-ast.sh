@@ -3983,7 +3983,8 @@ if "$work/ct-ast" build --emit-c test/modules/map_unit_varargs/main.ct -o "$mod-
    && grep -qF 'printf(("ns-six %d %d %d %d %d %d\n"), (1), (2), (3), (4), (5), (6))' \
         "$mod-mmv/main.c" \
    && grep -qF 'snprintf((buf), (sizeof(buf)), ("%d/%d"), (7), (9))' "$mod-mmv/main.c" \
-   && grep -qF 'printf(("type %d %d\n"), (4), (5))' "$mod-mmv/main.c" \
+   && grep -qF 'printf((("type %d %d\n")) ? (("type %d %d\n")) : "", (4), (5))' \
+        "$mod-mmv/main.c" \
    && ! grep -Eq '_iface|_vtbl|vtable|vt->' "$mod-mmv/main.c" \
    && "$CC" -Wall -Wextra -std=c99 "$mod-mmv"/*.c -o "$work/mmv.bin" 2>"$work/mmv.cc" \
    && "$work/mmv.bin" >"$work/mmv.stdout" 2>&1 \

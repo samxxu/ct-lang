@@ -179,9 +179,13 @@ int main(void)
     own Res *r = malloc(sizeof(struct Res));
     r->s = "abc";
     int n = res_len(r);
-    Option<Vec<int>> o = Option<Vec<int>>::none();
-    n = n + o.has;
+    /* LANG-53 S3: the glue is a root only through a reachable use; a `delete`
+       on an owned instance keeps the owner unit's Option<Vec<int>> release. */
+    own Option<Vec<int>> *o = malloc(sizeof(struct Option_Vec__int));
+    *o = Option<Vec<int>>::none();
+    n = n + o->has;
     printf("n %d\n", n);
+    delete o;
     delete r;
     return 0;
 }
@@ -248,17 +252,21 @@ elif ! "$cc" -Wall -Wextra -std=c99 -I "$work/vis2/out" "$work/vis2/out"/*.c \
         -o "$work/vis2/prog" >"$work/vis2.cc.log" 2>&1; then
     bad 'negative: user template glue visibility' "$(sed -n '1,6p' "$work/vis2.cc.log")"
 else
-    # LANG-51: Pair<int>'s owner is the user template's header unit, so only
-    # user.c carries the authoritative glue; main.c (inside the import closure)
-    # may carry the same static copy, lib.c (outside it) must stay empty.
+    # LANG-51: Pair<int>'s glue is emitted by its owner header unit and by the
+    # units in its import closure. LANG-53 S3 then prunes a copy that is
+    # unreachable *inside its own translation unit*: the owner's static copy is
+    # dead when only a consumer deletes the value, so the surviving copy is the
+    # consumer's (main.c). What must not change: the glue exists in the closure
+    # and lib.c (outside it) stays empty.
     if grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/lib.c"; then
         bad 'negative: user template glue stays empty outside its import closure' \
             'lib.c named Pair_int fields'
-    elif grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/user.c"; then
-        ok 'negative: user template glue lives in its owner unit'
+    elif grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/main.c" \
+         || grep -q 'if (_self->v.h != 0) (void)ct_Vec_int_release' "$work/vis2/out/user.c"; then
+        ok 'negative: user template glue lives in the import closure'
     else
         bad 'negative: user template owner still cascades' \
-            'user.c lost the Pair<int> release'
+            'the product lost the Pair<int> release'
     fi
 fi
 

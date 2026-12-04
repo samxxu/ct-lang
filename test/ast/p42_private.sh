@@ -11,7 +11,7 @@ pub struct Counter {
 }
 impl Counter {
     int secret() { return self.n; }
-    pub int get() { return self.n; }
+    pub int get() { return self.secret(); }
 }
 CT
 if ! "$ctast" build --emit-c "$work/p.h.ct" -o "$work/out" >"$work/b.out" 2>"$work/b.err"; then

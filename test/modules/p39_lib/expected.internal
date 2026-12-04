@@ -10,6 +10,7 @@ ct_Str_cstr
 ct_Str_get
 ct_Str_len
 ct_Str_print
+ct_Str_printf
 ct_Str_println
 ct_Str_slice
 ct_Str_to_string
@@ -28,6 +29,7 @@ ct_String_from_utf16
 ct_String_get
 ct_String_len
 ct_String_print
+ct_String_printf
 ct_String_println
 ct_String_refs
 ct_String_release

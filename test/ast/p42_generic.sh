@@ -25,6 +25,10 @@ src="$work/out/lib.c"
 fail=0
 if grep -q 'Crate_int_secret' "$hdr"; then echo "FAIL p42/generic: private instance prototype"; fail=1; fi
 if ! grep -q 'Crate_int_get' "$hdr"; then echo "FAIL p42/generic: public instance prototype missing"; fail=1; fi
-if ! grep -q 'static .*Crate_int_secret' "$src"; then echo "FAIL p42/generic: private instance not static"; fail=1; fi
+# LANG-53 S3: an unreachable private instance method is trimmed from the
+# self-consumption product; when it is emitted it must still be static.
+if grep -q 'Crate_int_secret' "$src" && ! grep -q 'static .*Crate_int_secret' "$src"; then
+    echo "FAIL p42/generic: private instance not static"; fail=1
+fi
 if [ "$fail" -eq 0 ]; then echo "p42/generic: 1 passed, 0 failed"; else echo "p42/generic: 0 passed, 1 failed"; fi
 [ "$fail" -eq 0 ]
