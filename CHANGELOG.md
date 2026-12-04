@@ -2,6 +2,17 @@
 
 > 本文件记录已打 tag 的版本；中文为准，命令与标识符保持原样。
 
+## v1.3.1（2026-12-04）
+
+> patch：`--emit-c` 清理（LANG-53，v1-PH-3 第二阶段）。
+
+- **S1 U2**：用户段 Drop/生命周期 extern 声明与 keep-set 同源，不再留下无定义声明。
+- **S2 compile 模式**：`ct hello.ct --emit-c=single` 按 keep-set/按需 shim 裁剪；`hello_str` 1300→111 行、`hello_lit` 88 行。
+- **S3 用户单元 DCE**：裁不可达私有函数/方法；`pub`、取地址、raw、shim 引用保留。
+- **S4 缓存**：keep-set 摘要进入 `cache_key_of`；增删调用后增量与 clean 逐字节一致。
+- **S5**：U2/compile/DCE/缓存夹具；goldens/P85/P88 更新；`check-all` 10 门绿。
+- 已知边界：`--emit-c` 仍非稳定 C ABI；`--lib`/`.abi.h` 契约面不变。
+
 ## v1.3.0（2026-12-04）
 
 > 破坏性 MINOR（D-037 的 ABI 方向 C），不是 patch。

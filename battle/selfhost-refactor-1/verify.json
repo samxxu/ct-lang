@@ -1,0 +1,202 @@
+{
+  "schema": "battle-verify/1",
+  "battle": "selfhost-refactor-1",
+  "seat": "VERIFY",
+  "generated_at_local": "2026-12-04T21:25:03+08:00",
+  "head": {"baseline": "6761f225f", "version": "1.3.0"},
+  "environment": {
+    "os": "macOS (Darwin arm64)",
+    "date": "2026-12-04",
+    "scope": "read-only: git archive/git show(6761f225f,e6b634a3) + 工作树 grep/sed/wc；未编译、未改任何文件",
+    "observed_head": "eee38431f（复跑期间 HEAD 已从基线 6761f225f 漂移；ct-ast 仅 Module.h.ct、RuntimeAmalgam.h.ct 两文件变化）"
+  },
+  "evidence": [
+    {
+      "id": "E-01",
+      "command": "echo -n 'files='; git ls-tree -r --name-only 6761f225f selfhost/ct-ast | grep -c '\\.ct$'; echo -n 'total_lines='; git archive 6761f225f selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | wc -l; echo -n 'code_lines='; git archive 6761f225f selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | grep -vE '^\\s*$' | grep -vE '^\\s*(//|/\\*|\\*)' | wc -l",
+      "output": "files=95\ntotal_lines=   97876\ncode_lines=   86422",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-02",
+      "command": "n=0;s=0;a=0;b=0;c=0;u6=0;u8=0;u10=0; for f in $(git ls-tree -r --name-only 6761f225f selfhost/ct-ast | grep '\\.ct$'); do l=$(git show 6761f225f:$f | wc -l | tr -d ' '); n=$((n+1)); s=$((s+l)); [ \"$l\" -gt 600 ] && c=$((c+1)); [ \"$l\" -gt 1000 ] && b=$((b+1)); [ \"$l\" -gt 3000 ] && a=$((a+1)); u6=$((u6+(l+599)/600)); u8=$((u8+(l+799)/800)); u10=$((u10+(l+999)/1000)); done; echo \"files=$n >600=$c >1000=$b >3000=$a avg=$((s/n))\"; echo \"min_units_600=$u6 min_units_800=$u8 min_units_1000=$u10\"",
+      "output": "files=95 >600=39 >1000=29 >3000=7 avg=1030\nmin_units_600=213 min_units_800=176 min_units_1000=157",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-03",
+      "command": "echo -n 'import='; git archive 6761f225f selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | grep -hE '^\\s*import\\s+' | wc -l; echo -n 'namespace='; git archive 6761f225f selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | grep -hE '^\\s*namespace\\b' | wc -l; echo -n 'tools_path='; git grep -h 'selfhost/ct-ast' 6761f225f -- 'tools/*.py' 'tools/*.sh' | wc -l",
+      "output": "import=    1250\nnamespace=     108\ntools_path=      35",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-04",
+      "command": "for p in 'self->lex->' '->arena->nodes[' '->sup->' '->sym->'; do echo -n \"$p = \"; git archive 6761f225f selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | grep -F -- \"$p\" | wc -l; done",
+      "output": "self->lex-> =     1977\n->arena->nodes[ =     3876\n->sup-> =     2261\n->sym-> =      635",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-05",
+      "command": "echo -n 'mem_lines='; git archive 6761f225f selfhost/ct-ast/frontend/parse | tar -xO -f - 'selfhost/ct-ast/frontend/parse/*.ct' 2>/dev/null | grep -E 'mem->[a-z_]+' | wc -l; echo -n 'chk_occ='; git archive 6761f225f selfhost/ct-ast/frontend/parse | tar -xO -f - 'selfhost/ct-ast/frontend/parse/*.ct' 2>/dev/null | grep -oE 'chk_[A-Za-z0-9_]*\\(' | wc -l",
+      "output": "mem_lines=     591\nchk_occ=      61",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-06",
+      "command": "git rev-list --count e6b634a31..6761f225f",
+      "output": "9",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-07",
+      "command": "git rev-parse --short HEAD; git rev-list --count e6b634a31..HEAD; git diff --name-only 6761f225f..HEAD -- selfhost/ct-ast",
+      "output": "eee38431f\n18\nselfhost/ct-ast/frontend/module/Module.h.ct\nselfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-08",
+      "command": "grep -n '待开工\\|未开工' docs/phases/v1-PH-3/card.md",
+      "output": "9:> 第二阶段进行中（2026-12-04 打开，未开工，收口 `v1.3.1`）**。\n124:| S8 | U2：用户段 Drop/生命周期前置声明改走 keep-set，声明与定义同源 | … | 待开工 |\n（S9–S12 同列「待开工」，共 124–128 五行，此处截断）",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-09",
+      "command": "sed -n '17p' selfhost/unit-name-lint.sh; sed -n '435p' selfhost/ct-ast/frontend/parse/ExprCore.h.ct; sed -n '32p' docs/decisions/D-038.md; sed -n '124p' docs/phases/v1-PH-3/card.md",
+      "output": "    for f in \"$dir\"/*.h.ct; do\npub struct Expr {\n2. **允许 `--emit-c` 产物逐字节变化**：golden 由编译器重生成、REV 逐条签收；\n| S8 | U2：用户段 Drop/生命周期前置声明改走 keep-set，声明与定义同源 | … | 待开工 |（截断）",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-10",
+      "command": "sed -n '43,56p' tools/fn_size.py",
+      "output": "TRACKED = {\n    (\"frontend/parse/Expr.h.ct\", \"parse_postfix\"): 400,\n    (\"backend/lir/LowerStmt.h.ct\", \"lw_one_stmt\"): 500,\n    (\"frontend/parse/Stmt.h.ct\", \"parse_stmt\"): 150,\n    (\"frontend/parse/Expr.h.ct\", \"parse_primary\"): 150,\n    (\"frontend/module/Module.h.ct\", \"build_main\"): 150,\n}",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-11",
+      "command": "for p in 'self->lex->' '->arena->nodes[' '->sup->' '->sym->'; do echo -n \"$p = \"; git archive e6b634a3 selfhost/ct-ast | tar -xO -f - 'selfhost/ct-ast/*.ct' 2>/dev/null | grep -F -- \"$p\" | wc -l; done",
+      "output": "self->lex-> =     1977\n->arena->nodes[ =     3875\n->sup-> =     2261\n->sym-> =      633",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-12",
+      "command": "grep -n '9,855\\|2,754\\|4,178\\|->sym->' docs/reviews/2026-12-04-selfhost-oo-review.md",
+      "output": "19:| 封装 | **1/5** | 语言支持不透明类型，本仓 **0/210** 使用；跨类型直读 9,855 次 |\n27:…`self->lex->` 2,754 次、`->arena->nodes[` 4,178 次、`->sup->` 2,261 次、`->sym->` 662 次…\n82:| `self->lex->` | 2,754 | Parser 558 / Expr 268 / Stmt 254 |\n83:| `->arena->nodes[` | 4,178 | EmitExpr 813 / Expr 750 / Parser 392 |\n84:| `->sup->` / `->sym->` | 2,261 / 662 | 全树 |\n130:| F3 | 交互是读字段：9,855 次直读 | §2.3 | P1：入口补齐 + 表示边界棘轮 |",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-13",
+      "command": "grep -n '1,243 条 import\\|16 个工具路径' docs/reviews/2026-12-04-selfhost-oo-review.md; echo '---gate'; grep -n '红灯\\|单写者窗口\\|恢复条件' docs/phases/v1-PH-3/card.md docs/reviews/2026-12-04-selfhost-oo-review.md",
+      "output": "155:1. **G2 落地规模**：只落 14 个一级模块，还是一次做到 31 个？后者要付 1,243 条 import 与 16 个工具路径表的代价。\n175:**风险**：① 1,243 条 import / 94 条 namespace 重写 + 16 个工具路径表，必须一模块一提交；…③ churn 275 的 `Expr` 需单写者窗口；④ seed 只在发版重钉，中途 gate 13 会红（预期）。\n---gate\ndocs/reviews/2026-12-04-selfhost-oo-review.md:175:**风险**：…④ seed 只在发版重钉，中途 gate 13 会红（预期）。",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-14",
+      "command": "grep -rln 'self->lex\\|arena->nodes' tools/ --include='*.py' --include='*.sh' || true",
+      "output": "(no output)",
+      "exit": 0,
+      "reproduced": true
+    },
+    {
+      "id": "E-15",
+      "command": "grep -n '每片独立可回滚' docs/reviews/2026-12-04-selfhost-oo-review.md",
+      "output": "160:## 6 实施路线（每片独立可回滚）",
+      "exit": 0,
+      "reproduced": true
+    }
+  ],
+  "anchors": [
+    {"file": "selfhost/unit-name-lint.sh", "line": 17},
+    {"file": "selfhost/ct-ast/frontend/parse/ExprCore.h.ct", "line": 435},
+    {"file": "docs/decisions/D-038.md", "line": 32},
+    {"file": "docs/phases/v1-PH-3/card.md", "line": 124},
+    {"file": "docs/phases/v1-PH-3/card.md", "line": 9},
+    {"file": "tools/fn_size.py", "line": 43}
+  ],
+  "checks": [
+    {
+      "id": "J-1",
+      "status": "partial",
+      "evidence_ids": ["E-02", "E-09", "E-10", "E-14"],
+      "note": "14 模块/600 行/单元数等有阈值或可复算命令，但 DoD 中「直读棘轮归零」无对应门禁：tools 下无 self->lex/arena->nodes 计数脚本（E-14 空）；fn_size.py 仅钉 5 个函数（E-10），unit-name-lint.sh:17 只扫 */*.h.ct 不递归（E-09）。故仅部分条目可机器判定。"
+    },
+    {
+      "id": "J-2",
+      "status": "supported",
+      "evidence_ids": ["E-01", "E-02"],
+      "note": "基线 6761f225f 复算：代码行 86,422；Σ⌈行/600⌉=213、/800=176、/1000=157；86,422÷600=144.04→≥145；97,876÷600=163.13→≥164；108×600=64,800<86,422，差 21,622 行（25.0%）。双方等式均成立。"
+    },
+    {
+      "id": "J-3",
+      "status": "not-run",
+      "evidence_ids": ["E-12"],
+      "note": "未复跑 7 家族 co-change 矩阵与入口数；材料仅给个别值（oo-review:88 的 Expr×Parser 0.59 等），不足以逐项判定 31 个子模块是否 <0.4。缺：按家族 git log 共现率与入口计数。"
+    },
+    {
+      "id": "J-4",
+      "status": "partial",
+      "evidence_ids": ["E-03", "E-11", "E-13"],
+      "note": "实测 6761f225f：import 1,250、namespace 108、tools 路径引用 35（E-03）；e6b634a3 为 1,249/108/35。question J-4 与 oo-review:155/175 写 1,243/94/16，同口径扫描无法复现（实测 1,250/108/35，材料 1,243/94/16）。「是否还有遗漏」未逐项核对。"
+    },
+    {
+      "id": "J-5",
+      "status": "not-run",
+      "evidence_ids": ["E-04", "E-12"],
+      "note": "只读约束下未编译，无生成 C diff、无调用开销探针。可给基线参考：self->lex-> 1,977，四类合计 8,749，叶子占 22.6%（E-04），但不足以判 J-5 通过。"
+    },
+    {
+      "id": "J-6",
+      "status": "not-run",
+      "evidence_ids": ["E-04"],
+      "note": "未在「宿主不透明」下逐项编译 15 个角色切片夹具，失效面不可枚举；需编译与切片夹具。"
+    },
+    {
+      "id": "J-7",
+      "status": "not-run",
+      "evidence_ids": ["E-13"],
+      "note": "未运行 345 条诊断逐字、--types 用例、生成 C 对照三组命令；只读核实，无法判定同时成立。"
+    },
+    {
+      "id": "J-8",
+      "status": "partial",
+      "evidence_ids": ["E-13"],
+      "note": "仅读到「中途 gate 13 会红（预期）」（oo-review:175）与 ABI 发布窗口（card.md:84）；未见迁移期红灯的允许窗口、责任人与恢复判据，criterion 要求的四项不全。"
+    },
+    {
+      "id": "J-9",
+      "status": "partial",
+      "evidence_ids": ["E-06", "E-07", "E-08"],
+      "note": "claim 只有「中间态叫里程碑」命名规则，未见可发布/不可发布状态清单。且账实不符：card.md:9 仍写「未开工」、card.md:124 S8 仍「待开工」（E-08），而基线区间 e6b634a31..6761f225f 已有 9 个提交（E-06）；当前 HEAD 更已到 eee38431f、区间 18 个（E-07）。"
+    },
+    {
+      "id": "J-10",
+      "status": "not-run",
+      "evidence_ids": ["E-15"],
+      "note": "材料仅见一句「每片独立可回滚」（oo-review:160），未见逐批回滚命令或提交边界清单；未逐批核对。"
+    },
+    {
+      "id": "J-11",
+      "status": "not-run",
+      "evidence_ids": ["E-06", "E-07"],
+      "note": "未见重构批次与 LANG-53/v1.3.1 发布窗口的提交/分支矩阵；仅知两区间提交数不同（9 vs 18），不足以判定互斥。"
+    },
+    {
+      "id": "J-12",
+      "status": "not-run",
+      "evidence_ids": ["E-08"],
+      "note": "question 只定义 proposer/opposition/judge；card.md S12 提及 REV 签收，但无逐批签收责任表，未对照 AGENTS §0.6 角色表核验。"
+    }
+  ]
+}

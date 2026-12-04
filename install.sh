@@ -24,7 +24,7 @@ set -eu
 repo=${CT_REPO:-samxxu/ct-lang}
 # O2 (F02a): a release tag or a commit SHA -- never a branch. This default is
 # the newest release tag; bump it (and CTC_VERSION) when a release is cut.
-ref=${CT_REF:-v1.3.0}
+ref=${CT_REF:-v1.3.1}
 prefix=${CT_PREFIX:-$HOME/.local/bin}
 CC=${CC:-cc}
 # F02b / O1: the production release key that signs SHA256SUMS, mirrored in
