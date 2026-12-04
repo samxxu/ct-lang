@@ -317,6 +317,40 @@ section_r28() {
     run "lex snapshot/trunc boundaries" sh test/ref1/w2_lex_run.sh
 }
 
+section_r32() {
+    echo "== R3-2 parser: parse_decl_node <= 400 =="
+    # W3 caps the function at 400 lines (roadmap §3 R3-2). The assertion also
+    # requires the extraction helpers to exist -- a "split" that leaves one
+    # 559-line body is the same debt, and the helpers themselves stay under the
+    # same cap (the SH-127 rule).
+    r32_out=$(python3 -c '
+import json, subprocess, sys
+p = subprocess.run(["python3", "tools/fn_size.py", "--all", "--max", "400",
+                    "--json"], capture_output=True, text=True)
+d = json.loads(p.stdout)
+rows = d["items"]
+main = [i for i in rows if i["name"] == "parse_decl_node"]
+helpers = [i for i in rows if i["name"].startswith("pdn_")]
+bad = []
+if not main:
+    bad.append("parse_decl_node not measured")
+elif main[0]["lines"] > 400:
+    bad.append("parse_decl_node is %d lines" % main[0]["lines"])
+if not helpers:
+    bad.append("no pdn_ helper extracted")
+for h in helpers:
+    if h["lines"] > 400:
+        bad.append("%s is %d lines" % (h["name"], h["lines"]))
+print("; ".join(bad))
+sys.exit(1 if bad else 0)
+' 2>&1)
+    if [ $? -eq 0 ]; then
+        ok "parse_decl_node <=400 and pdn_* helpers <=400"
+    else
+        bad "parse_decl_node <=400 and pdn_* helpers <=400" "$r32_out"
+    fi
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -330,6 +364,7 @@ run_section() {
         R2-5) section_r25 ;;
         R2-7) section_r27 ;;
         R2-8) section_r28 ;;
+        R3-2) section_r32 ;;
         all)
             section_r11
             section_r12
@@ -342,9 +377,10 @@ run_section() {
             section_r25
             section_r27
             section_r28
+            section_r32
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7|R2-8|R3-2]\n' "$0" >&2
             exit 2
             ;;
     esac
