@@ -57,7 +57,41 @@ static int one(void)
     return bad;
 }
 
+/* R2-7: an offset equal to the text length is the one-past position, not the
+   last byte. "ab\ncd" (len 5) has line starts 0 and 3, so offset 5 is (2,3);
+   a span over [0,len) therefore ends at (2,3), never at (2,2). */
+static int two(void)
+{
+    const char *c = "ab\ncd";
+    struct LineIndex ic;
+    struct SourceFile *fc;
+    struct Span s;
+    struct Pos p;
+    int bad = 0;
+
+    if (runtime::text::line_index_build(&ic, c, 5) != 0) return 1;
+    runtime::text::line_index_pos(&ic, 0, &p);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(1, 1))) bad++;
+    runtime::text::line_index_pos(&ic, 5, &p);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(2, 3))) bad++;
+    if (runtime::text::line_index_offset(&ic, 2, 3) != 5) bad++;
+    fc = runtime::text::source_file_new("c.ct", c, 5);
+    if (!fc) return 1;
+    runtime::text::source_file_pos(fc, 5, &p);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(2, 3))) bad++;
+    runtime::text::source_file_span(fc, 0, 5, &s);
+    if (!runtime::text::span_eq(s,
+            runtime::text::span_new(runtime::text::pos_new(1, 1),
+                                    runtime::text::pos_new(2, 3)))) bad++;
+    /* An offset past the end clamps to the same one-past position. */
+    runtime::text::line_index_pos(&ic, 99, &p);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(2, 3))) bad++;
+    runtime::text::source_file_free(fc);
+    runtime::text::line_index_free(&ic);
+    return bad;
+}
+
 int main(void)
 {
-    return one();
+    return one() + two();
 }

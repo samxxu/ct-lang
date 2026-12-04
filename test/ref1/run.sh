@@ -303,6 +303,13 @@ section_r14() {
         --baseline tools/ref1-module-baseline.tsv
 }
 
+section_r27() {
+    echo "== R2-7 source: one-past position/span bounds =="
+    # An offset equal to the text length is the one-past position, so a span
+    # over [0,len) ends one past the last byte (never at the last byte).
+    run "source one-past boundary (offset == len)" sh test/ref1/w2_source_run.sh
+}
+
 run_section() {
     case "$1" in
         R1-1) section_r11 ;;
@@ -314,6 +321,7 @@ run_section() {
         R2-4) section_r24 ;;
         R2-3) section_r23 ;;
         R2-5) section_r25 ;;
+        R2-7) section_r27 ;;
         all)
             section_r11
             section_r12
@@ -324,9 +332,10 @@ run_section() {
             section_r24
             section_r23
             section_r25
+            section_r27
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2|R2-3|R2-4|R2-5|R2-7]\n' "$0" >&2
             exit 2
             ;;
     esac
