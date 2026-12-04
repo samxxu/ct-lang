@@ -262,6 +262,7 @@ pub trait ModuleOps {
     int  br_emit(struct BuildRun *r);
     int  br_file_ok(const char *path);
     int  br_amalgam(struct BuildRun *r);
+    int  br_trim_builtin(void);
     int  br_finish(struct BuildRun *r);
     int  br_copy_shim(int u, int keep_dead_builtin);
     int  br_ar_objects(char **cmd, int *cap);
@@ -5409,6 +5410,15 @@ impl ModuleOps for Module {
                 self->cache->store(outc, key);
             free(key);
         }
+        /* SH-135: prune the built-in layer of the default (self-consumption)
+           product to the keep set the program actually reaches. The per-unit
+           products are final here, so the pass sees the same text the linker
+           will compile; user units are roots only. `--emit-c` keeps SH-133's
+           amalgam-level prune (a different product shape) and `--lib` builds
+           its archive in `br_lib` without ever reaching this function. */
+        if (!self->emit_c && self->br_trim_builtin() != 0) {
+            { r->rc = 1; return 1; }
+        }
         /* v1-PH-2 S9: a compiled shim is part of what a build publishes. Copy
            every unit's `<base>.shim.h` next to the emitted `.c`/`.h` so the
            product tree is self-contained: the printed cc line, the frozen seed
@@ -5608,6 +5618,76 @@ impl ModuleOps for Module {
         if (rc != 0) {
             fprintf(stderr, "ctc: cannot write the --emit-c product\n");
             { r->rc = 1; return 1; }
+        }
+        return 0;
+    }
+
+    /* SH-135: the default executable is a self-consumption product too, so a
+       live built-in unit's `.c`/`.h` is pruned to the whole program's keep
+       set. Only the built-in layer is filtered: user units stay whole (a C
+       host or a raw-text caller may name a `pub` function `main` never calls),
+       and `--lib` never reaches here. The cache stays safe because `br_cache`
+       re-emits every built-in unit: its product depends on the whole program,
+       not on its own source, and the keep set never enters a cache key.
+
+       The closure itself is RuntimeAmalgam's SH-133 pass (one rule for
+       functions, methods, prototypes and vtable slots); the multi-unit fixed
+       point there resolves cross-unit reaches such as
+       `ct_String_println -> ct_str_view`. */
+    int br_trim_builtin(void)
+    {
+        char **files;
+        char **roots;
+        int *groups;
+        int nfiles = 0, nroots = 0, u, cap, rc;
+
+        cap = self->nunits * 2 + 2;
+        files = (char **)calloc((size_t)cap, sizeof(*files));
+        roots = (char **)calloc((size_t)cap, sizeof(*roots));
+        groups = (int *)calloc((size_t)cap, sizeof(*groups));
+        if (!files || !roots || !groups) {
+            free(files);
+            free(roots);
+            free(groups);
+            fprintf(stderr, "ctc: out of memory\n");
+            return 1;
+        }
+        for (u = 0; u < self->nunits; u++) {
+            const char *base, *hb;
+            char *cpath, *hpath;
+            int bs;
+
+            if (self->units[u].is_map) continue;
+            base = self->units[u].base;
+            hb = strcmp(base, "String") == 0 ? "String_" : base;
+            cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
+            hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->outdir, hb);
+            bs = self->builtin_slot(u);
+            if (bs >= 0) {
+                /* a dead layer unit has no product to trim */
+                if (!builtin_layer_live(&self->builtins, bs)) continue;
+                if (self->br_file_ok(cpath)) {
+                    groups[nfiles] = u;
+                    files[nfiles++] = cpath;
+                }
+                if (self->units[u].is_hdr && self->br_file_ok(hpath)) {
+                    groups[nfiles] = u;
+                    files[nfiles++] = hpath;
+                }
+            } else {
+                /* User units are roots only: they are read, never rewritten. */
+                if (self->br_file_ok(cpath)) roots[nroots++] = cpath;
+                if (self->units[u].is_hdr && self->br_file_ok(hpath))
+                    roots[nroots++] = hpath;
+            }
+        }
+        rc = ct_amalgam_trim_units(files, nfiles, groups, roots, nroots);
+        free(files);
+        free(roots);
+        free(groups);
+        if (rc != 0) {
+            fprintf(stderr, "ctc: cannot prune the built-in layer\n");
+            return 1;
         }
         return 0;
     }

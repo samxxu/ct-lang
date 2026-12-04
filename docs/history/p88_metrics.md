@@ -8,7 +8,7 @@
 
 <!-- p88-metrics: emitter_before=8876 emitter_after=1622 total_slices=76 expr_slices=34
      node_slices=26 decl_slices=6 inline_slices=8 field_slices=2
-     emitted_before=49169 emitted_after=127359 io_cap=2048
+     emitted_before=49169 emitted_after=127487 io_cap=2048
      (LANG-50 导出头按值泛型实例诊断后复测：EmitShell 的按值布局检查 +
       为保留字段行/列改走 fail_emit，发射 C 118778 -> 118917（+139）；
       用户语料、25 goldens、自举两轮与 seed 两轮不变，切片清单仍为 76)
@@ -474,6 +474,11 @@
       自身源码）；用户语料、25 goldens、自举两轮与 seed 两轮不变，切片
       清单仍为 76。P1 的 `Module.h.ct` 注释 +1 行只改 seed 里的行号注释，
       不改变发射 C 行数)
+     (SH-135 后复测：默认 `ct build` 的内置层 decl 级裁剪新增
+      `ModuleOps.br_trim_builtin` 与 `ct_amalgam_trim_units`，发射 C
+      127359 -> 127487（+128，仅编译器自身源码；`--emit-c` 产物不变，
+      裁剪只作用于默认构建的内置层）；用户语料、25 goldens、自举两轮与
+      seed 两轮不变，切片清单仍为 76)
      -->
 
 ## 1 切片清单

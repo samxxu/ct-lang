@@ -419,14 +419,14 @@ static char * frontend_module_g_pkgroot_core;
 static char * frontend_module_g_pkgroot_builtin;
 static __attribute__((unused)) struct frontend_module_Module frontend_module_g_module = { .__frontend_module_moduleops_vptr = &ct_frontend_module_Module_frontend_module_ModuleOps_vtable };
 static struct frontend_module_Unit * frontend_module_g_units;
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2708 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2709 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_fail(void *self, const char * msg) {
     struct frontend_module_Module *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2716 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2717 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_fail_emit(void *self, const char * msg) {
     struct frontend_module_Module *_self = self;
     int line;
@@ -440,7 +440,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return ct_frontend_parse_ct_parse_fail_driver(msg);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2726 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2727 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_read_file(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     FILE * f;
@@ -478,7 +478,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2764 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2765 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_base_name(void *self, const char * path, char * out, int cap, int * is_hdr, int * is_map) {
     struct frontend_module_Module *_self = self;
     const char * slash;
@@ -512,7 +512,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2791 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2792 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_path_dir(void *self, const char * path, char * * out) {
     struct frontend_module_Module *_self = self;
     const char * slash;
@@ -532,7 +532,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2812 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2813 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_ensure_unit_capacity(void *self, int need) {
     struct frontend_module_Module *_self = self;
     int cap;
@@ -562,7 +562,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2834 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2835 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_ensure_incdir_capacity(void *self, int need) {
     struct frontend_module_Module *_self = self;
     int cap;
@@ -591,7 +591,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2856 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2857 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_ensure_unit_dep_capacity(void *self, int u, int need) {
     struct frontend_module_Module *_self = self;
     int cap;
@@ -627,7 +627,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2889 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2890 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_scan_imports(void *self, const char * from) {
     struct frontend_module_Module *_self = self;
     _self->p->scan_only = 1;
@@ -660,7 +660,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2933 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2934 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_resolve_import(void *self, const char * from, const char * rel, char * * out, int * is_hdr, int * is_map, int line) {
     struct frontend_module_Module *_self = self;
     char * dir;
@@ -805,7 +805,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return _self->__frontend_module_moduleops_vptr->fail(_self, cand);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3073 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3074 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_find_builtin(void *self, const char * in, const char * base, char * * out) {
     struct frontend_module_Module *_self = self;
     char * cand;
@@ -929,13 +929,13 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return (-1);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3197 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3198 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_is_builtin_unit(void *self, int u) {
     struct frontend_module_Module *_self = self;
     return (ct_frontend_module_builtin_layer_slot((&_self->builtins), u) >= 0);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3204 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3205 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_load_unit(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     char * dep;
@@ -1384,7 +1384,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return u;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3656 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3657 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_register_visible_type_aliases(void *self, int u) {
     struct frontend_module_Module *_self = self;
     int i;
@@ -1410,7 +1410,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3683 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3684 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_scan_forward_type_aliases(void *self, const char * path, int owner) {
     struct frontend_module_Module *_self = self;
     int pos;
@@ -1523,7 +1523,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3794 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3795 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_assign_layout_owners(void *self) {
     struct frontend_module_Module *_self = self;
     int n;
@@ -1538,7 +1538,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3804 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3805 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_inst_layout_owner(void *self, int ii) {
     struct frontend_module_Module *_self = self;
     int n;
@@ -1552,7 +1552,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return ct_inst_layout_owner_rec(_self, ii, 0);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3814 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3815 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_struct_header_form(void *self, int si) {
     struct frontend_module_Module *_self = self;
     struct frontend_sym_StructDef * sd;
@@ -1574,7 +1574,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3828 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3829 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_inst_header_form(void *self, int ii) {
     struct frontend_module_Module *_self = self;
     int n;
@@ -1605,7 +1605,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3846 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3847 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_check_drop_visibility(void *self) {
     struct frontend_module_Module *_self = self;
     int si;
@@ -1664,7 +1664,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3896 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3897 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_check_ns_dir(void *self, int u) {
     struct frontend_module_Module *_self = self;
     char * dir;
@@ -1726,7 +1726,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:3946 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:3947 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_cache_key_of(void *self, int u, char * * out) {
     struct frontend_module_Module *_self = self;
     char * ih;
@@ -1798,7 +1798,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4017 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4018 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_lib_scan(void *self, int root_u) {
     struct frontend_module_Module *_self = self;
     int u;
@@ -1924,7 +1924,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4152 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4153 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_module_src_wants_Box(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     FILE * f;
@@ -2004,7 +2004,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4205 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4206 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_module_inputs_want_Box(void *self, const char * * ins, int n) {
     struct frontend_module_Module *_self = self;
     int i;
@@ -2022,7 +2022,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4224 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4225 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_cc_options(void *self, struct frontend_module_CcOptions * o, int emit_only) {
     struct frontend_module_Module *_self = self;
     int u;
@@ -2145,7 +2145,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4325 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4326 */
 static __attribute__((unused)) void ct_frontend_module_Module_frontend_module_ModuleOps_cc_options_free(void *self, struct frontend_module_CcOptions * o) {
     struct frontend_module_Module *_self = self;
     (void)_self;
@@ -2160,7 +2160,7 @@ static __attribute__((unused)) void ct_frontend_module_Module_frontend_module_Mo
     o->nshims = 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4338 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4339 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_build_main(void *self, int argc, char * * argv) {
     struct frontend_module_Module *_self = self;
     struct frontend_module_BuildRun r;
@@ -2207,7 +2207,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return _self->__frontend_module_moduleops_vptr->br_finish(_self, (&r));
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4371 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4372 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_options(void *self, struct frontend_module_BuildRun * r, int argc, char * * argv) {
     struct frontend_module_Module *_self = self;
     r->inputs = (const char * *)(calloc((size_t)(argc), sizeof((*r->inputs))));
@@ -2660,7 +2660,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4739 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4740 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_prepare(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     _self->nunits = 0;
@@ -2726,7 +2726,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4819 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4820 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_load_builtin(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     _self->sym->builtin_tmpl_hi = CAP_LIMIT;
@@ -2807,7 +2807,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4916 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4917 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_load_inputs(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     _self->sym->nfunc_base = _self->sym->nfunc;
@@ -2888,7 +2888,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:4997 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:4998 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_lib(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     if (_self->lib_mode)     {
@@ -3155,7 +3155,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5214 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5215 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_cache(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     for (r->u = 0; r->u < _self->nunits; r->u++)     {
@@ -3274,7 +3274,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5315 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5316 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_emit(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     if (_self->__frontend_module_moduleops_vptr->setup_builtin_live(_self) != 0)     {
@@ -3371,6 +3371,12 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
         }
         free(key);
     }
+    if (((!_self->emit_c) && (_self->__frontend_module_moduleops_vptr->br_trim_builtin(_self) != 0)))     {
+        {
+            r->rc = 1;
+            return 1;
+        }
+    }
     {
         int bui;
         int bmap_active = 0;
@@ -3424,7 +3430,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5466 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5476 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_file_ok(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     (void)_self;
@@ -3437,7 +3443,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5480 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5490 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_amalgam(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     char * * rtc;
@@ -3622,7 +3628,76 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5615 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5637 */
+static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_trim_builtin(void *self) {
+    struct frontend_module_Module *_self = self;
+    char * * files;
+    char * * roots;
+    int * groups;
+    int nfiles = 0;
+    int nroots = 0;
+    int u;
+    int cap;
+    int rc;
+    cap = ((_self->nunits * 2) + 2);
+    files = (char * *)(calloc((size_t)(cap), sizeof((*files))));
+    roots = (char * *)(calloc((size_t)(cap), sizeof((*roots))));
+    groups = (int *)(calloc((size_t)(cap), sizeof((*groups))));
+    if ((((!files) || (!roots)) || (!groups)))     {
+        free(files);
+        free(roots);
+        free(groups);
+        fprintf(stderr, "ctc: out of memory\n");
+        return 1;
+    }
+    for (u = 0; u < _self->nunits; u++)     {
+        const char * base;
+        const char * hb;
+        char * cpath;
+        char * hpath;
+        int bs;
+        if (_self->units[u].is_map)         {
+            continue;
+        }
+        base = _self->units[u].base;
+        hb = ((strcmp(base, "String") == 0) ? "String_" : base);
+        cpath = ct_tool_sh_ct_scratch_fmt("%s/%s.c", _self->outdir, base);
+        hpath = ct_tool_sh_ct_scratch_fmt("%s/%s.h", _self->outdir, hb);
+        bs = _self->__frontend_module_moduleops_vptr->builtin_slot(_self, u);
+        if (bs >= 0)         {
+            if ((!ct_frontend_module_builtin_layer_live((&_self->builtins), bs)))             {
+                continue;
+            }
+            if (_self->__frontend_module_moduleops_vptr->br_file_ok(_self, cpath))             {
+                groups[nfiles] = u;
+                files[nfiles++] = cpath;
+            }
+            if ((_self->units[u].is_hdr && _self->__frontend_module_moduleops_vptr->br_file_ok(_self, hpath)))             {
+                groups[nfiles] = u;
+                files[nfiles++] = hpath;
+            }
+        }
+        else         {
+            if (_self->__frontend_module_moduleops_vptr->br_file_ok(_self, cpath))             {
+                roots[nroots++] = cpath;
+            }
+            if ((_self->units[u].is_hdr && _self->__frontend_module_moduleops_vptr->br_file_ok(_self, hpath)))             {
+                roots[nroots++] = hpath;
+            }
+        }
+    }
+    rc = ct_frontend_module_ct_amalgam_trim_units(files, nfiles, groups, roots, nroots);
+    free(files);
+    free(roots);
+    free(groups);
+    if (rc != 0)     {
+        fprintf(stderr, "ctc: cannot prune the built-in layer\n");
+        return 1;
+    }
+    return 0;
+}
+
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5695 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_finish(void *self, struct frontend_module_BuildRun * r) {
     struct frontend_module_Module *_self = self;
     if (((!_self->diag_emitted) && (ct_tool_diag_ct_diag_emit(_self->diag_json, 1) != 0)))     {
@@ -3693,7 +3768,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
         return 1;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5684 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5764 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_copy_shim(void *self, int u, int keep_dead_builtin) {
     struct frontend_module_Module *_self = self;
     FILE * sf;
@@ -3738,7 +3813,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5728 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5808 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_br_ar_objects(void *self, char * * cmd, int * cap) {
     struct frontend_module_Module *_self = self;
     int u;
@@ -3759,7 +3834,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5750 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5830 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_emit_program(void *self, int prog) {
     struct frontend_module_Module *_self = self;
     const char * why;
@@ -3781,7 +3856,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5777 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5857 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_setup_builtin_live(void *self) {
     struct frontend_module_Module *_self = self;
     int u;
@@ -3844,7 +3919,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5837 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5917 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_builtin_live_for(void *self, int u) {
     struct frontend_module_Module *_self = self;
     int slot;
@@ -3873,7 +3948,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return _self->tgraph_live[slot];
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5878 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5958 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_c_boundary_for(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     int r;
@@ -3897,7 +3972,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 1;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5909 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:5989 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_leaks_for(void *self, const char * path) {
     struct frontend_module_Module *_self = self;
     const char * v;
@@ -3913,7 +3988,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:5927 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6007 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_cycle_check(void *self) {
     struct frontend_module_Module *_self = self;
     int nrows;
@@ -4059,7 +4134,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return rc;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6035 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6115 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_io_header_mask(void *self, int unit) {
     struct frontend_module_Module *_self = self;
     const char * h;
@@ -4087,7 +4162,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return mask;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6055 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6135 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_io_header_mask_tail(void *self, int from) {
     struct frontend_module_Module *_self = self;
     const char * h;
@@ -4112,7 +4187,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return mask;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6073 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6153 */
 static __attribute__((unused)) const char * ct_frontend_module_Module_frontend_module_ModuleOps_io_first_name(void *self, int from) {
     struct frontend_module_Module *_self = self;
     int i;
@@ -4128,7 +4203,7 @@ static __attribute__((unused)) const char * ct_frontend_module_Module_frontend_m
     return "";
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6086 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6166 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_io_first_line(void *self, int from) {
     struct frontend_module_Module *_self = self;
     int i;
@@ -4144,20 +4219,20 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6099 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6179 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_io_call_count(void *self) {
     struct frontend_module_Module *_self = self;
     (void)(_self);
     return ct_frontend_parse_ct_parse_io_call_count();
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6105 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6185 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_builtin_slot(void *self, int u) {
     struct frontend_module_Module *_self = self;
     return ct_frontend_module_builtin_layer_slot((&_self->builtins), u);
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6110 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6190 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_emit_unit(void *self, int u) {
     struct frontend_module_Module *_self = self;
     {
@@ -4181,7 +4256,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6131 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6211 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_write_unit_header(void *self, int u) {
     struct frontend_module_Module *_self = self;
     {
@@ -4201,7 +4276,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6148 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6228 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_write_header(void *self, const char * outc) {
     struct frontend_module_Module *_self = self;
     const char * why;
@@ -4221,7 +4296,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6163 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6243 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_write_map(void *self, const char * dest, int prog, int u) {
     struct frontend_module_Module *_self = self;
     const char * why;
@@ -4238,7 +4313,7 @@ static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_Mod
     return 0;
 }
 
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6177 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6257 */
 static __attribute__((unused)) int ct_frontend_module_Module_frontend_module_ModuleOps_write_model(void *self, const char * dest, int prog) {
     struct frontend_module_Module *_self = self;
     const char * why;
@@ -4291,6 +4366,7 @@ const struct frontend_module_ModuleOps_vtbl ct_frontend_module_Module_frontend_m
     .br_emit = ct_frontend_module_Module_frontend_module_ModuleOps_br_emit,
     .br_file_ok = ct_frontend_module_Module_frontend_module_ModuleOps_br_file_ok,
     .br_amalgam = ct_frontend_module_Module_frontend_module_ModuleOps_br_amalgam,
+    .br_trim_builtin = ct_frontend_module_Module_frontend_module_ModuleOps_br_trim_builtin,
     .br_finish = ct_frontend_module_Module_frontend_module_ModuleOps_br_finish,
     .br_copy_shim = ct_frontend_module_Module_frontend_module_ModuleOps_br_copy_shim,
     .br_ar_objects = ct_frontend_module_Module_frontend_module_ModuleOps_br_ar_objects,
@@ -4327,7 +4403,7 @@ static __attribute__((unused)) void __attribute__((unused)) ct_Result_char_p_int
 static __attribute__((unused)) __attribute__((unused)) int ct_mod_lir_body(const char * name, void * out, int ind, int ntmp, int * new_ntmp, int stmts) {
     return ct_backend_lir_ct_lir_try_body(name, out, ind, ntmp, new_ntmp, stmts);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:384 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:385 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shim_ambiguity(struct frontend_module_Module * m, const struct frontend_module_Unit * units, int n) {
     int i;
     int j;
@@ -4349,7 +4425,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shim_ambiguity(str
     (void)(m);
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:405 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:406 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_row_live(const struct frontend_module_MapTable * m) {
     int b;
     if ((!m->shadowed))     {
@@ -4362,7 +4438,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_row_live(const
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:420 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:421 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_shadow_skip(struct frontend_module_Module * m, int u) {
     int mi;
     int any = 0;
@@ -4388,11 +4464,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_shadow_skip(s
     }
     return ((any && (!live)) && (!used));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:438 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:439 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_inc(int unit, int pos, const char * line) {
     return ct_backend_lir_lmod_plan_shell_add_stage(LPS_INC, unit, 0, pos, 0, line);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:445 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:446 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_has_adt(struct frontend_module_Module * self, int u, int pub_only) {
     int i;
     int n;
@@ -4409,7 +4485,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_has_adt(struc
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:463 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:464 */
 static __attribute__((unused)) __attribute__((unused)) int ct_type_uses_layer(struct frontend_module_Module * self, const char * type, int lu, int depth) {
     const char * b;
     int si;
@@ -4453,7 +4529,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_type_uses_layer(st
     sd = ct_frontend_sym_sym_adt_struct_at(self->sym, si);
     return (sd && (sd->owner == lu));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:494 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:495 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_needs_layer(struct frontend_module_Module * self, int unit, int lu) {
     int n;
     int i;
@@ -4489,7 +4565,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_needs_layer(s
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:525 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:526 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_dead_builtin(struct frontend_module_Module * self, int u) {
     int bs = self->__frontend_module_moduleops_vptr->builtin_slot(self, u);
     if (((bs < 0) || (!self->computed_live)))     {
@@ -4497,7 +4573,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_dead_builtin(
     }
     return (!ct_frontend_module_builtin_layer_live((&self->builtins), bs));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:538 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:539 */
 static __attribute__((unused)) __attribute__((unused)) int ct_inst_dead_layer(struct frontend_module_Module * self, int ii) {
     int n;
     int bi;
@@ -4519,7 +4595,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_inst_dead_layer(st
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:556 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:557 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_add_layer_headers(struct frontend_module_Module * self, int unit, int pos) {
     int i;
     if (((self->emit_layout != 0) && (self->__frontend_module_moduleops_vptr->builtin_slot(self, unit) < 0)))     {
@@ -4583,7 +4659,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_add_layer_he
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:621 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:622 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_includes(struct frontend_module_Module * self, int prog, int unit, int is_header) {
     int i;
     int pp;
@@ -4676,7 +4752,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inc
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:704 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:705 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_is_builtin(struct frontend_module_Module * self, int u) {
     int bi;
     for (bi = 0; bi < ct_frontend_module_builtin_layer_count((&self->builtins)); bi++)     {
@@ -4686,7 +4762,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_is_builtin(st
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:714 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:715 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_layout_base(const char * ctype) {
     const char * b = ctype;
     if ((!b))     {
@@ -4710,7 +4786,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_layout_ba
     }
     return b;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:743 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:744 */
 static __attribute__((unused)) __attribute__((unused)) int ct_type_string_value(struct frontend_module_Module * self, const char * type, int depth) {
     const char * b;
     int jj;
@@ -4749,7 +4825,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_type_string_value(
     }
     return rank;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:777 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:778 */
 static __attribute__((unused)) __attribute__((unused)) int ct_inst_layout_owner_rec(struct frontend_module_Module * self, int ii, int depth) {
     int n;
     int tn;
@@ -4883,7 +4959,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_inst_layout_owner_
     }
     return (-1);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:891 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:892 */
 static __attribute__((unused)) __attribute__((unused)) int ct_plan_hdr_state(struct frontend_module_Module * self, int unit, int ninst) {
     int cap;
     int * grown;
@@ -4921,7 +4997,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_plan_hdr_state(str
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:925 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:926 */
 static __attribute__((unused)) __attribute__((unused)) int ct_plan_hdr_insts(struct frontend_module_Module * self, int unit, int ii, int depth) {
     int n;
     int ti;
@@ -4982,7 +5058,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_plan_hdr_insts(str
     frontend_module_g_plan_hdr_state[ii] = 2;
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:982 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:983 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_header_insts(struct frontend_module_Module * self, int unit, int n) {
     int si;
     int fi;
@@ -5013,7 +5089,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_hea
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1006 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1007 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_norm_type_text(const char * type) {
     char * res;
     const char * pooled;
@@ -5035,7 +5111,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_norm_type
     free(res);
     return (pooled ? pooled : type);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1024 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1025 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_base_type_text(const char * type) {
     const char * b;
     size_t n;
@@ -5062,7 +5138,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_base_type
     }
     return ct_runtime_text_ct_intern_len(b, (int)(n));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1040 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1041 */
 static __attribute__((unused)) __attribute__((unused)) int ct_adt_own_kind(struct frontend_module_Module * self, const char * type, int depth) {
     const char * base;
     int ai;
@@ -5088,7 +5164,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adt_own_kind(struc
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1057 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1058 */
 static __attribute__((unused)) __attribute__((unused)) int ct_adt_owns(struct frontend_module_Module * self, int adi, int depth) {
     int v;
     int f;
@@ -5110,7 +5186,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adt_owns(struct fr
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1076 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1077 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_spell_life_prefix(struct frontend_module_Module * self, const char * type) {
     const char * base;
     int k;
@@ -5138,12 +5214,12 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_spell_lif
     }
     return adts[ai].full;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1101 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1102 */
 static __attribute__((unused)) __attribute__((unused)) int ct_spell_container_release(const char * type) {
     const char * base = ct_base_type_text(ct_norm_type_text(type));
     return (base && ((strncmp(base, "Vec_", 4) == 0) || (strncmp(base, "Map_", 4) == 0)));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1109 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1110 */
 static __attribute__((unused)) __attribute__((unused)) int ct_elem_plain_owner(struct frontend_module_Module * self, const char * ctype) {
     const char * base;
     int si;
@@ -5160,7 +5236,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_elem_plain_owner(s
     }
     return ct_frontend_sym_sym_adt_struct_at(self->sym, si)->owner;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1125 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1126 */
 static __attribute__((unused)) __attribute__((unused)) int ct_inst_elem_foreign(struct frontend_module_Module * self, int ii) {
     int n;
     int tn;
@@ -5203,7 +5279,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_inst_elem_foreign(
     o2 = ((e2 != 0) ? ct_elem_plain_owner(self, e2) : (-1));
     return ((o2 >= 0) && (o2 != tps[tmpl].owner));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1157 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1158 */
 static __attribute__((unused)) __attribute__((unused)) int ct_inst_touched(struct frontend_module_Module * self, int u, int ii) {
     int k;
     int n;
@@ -5223,7 +5299,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_inst_touched(struc
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1174 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1175 */
 static __attribute__((unused)) __attribute__((unused)) int ct_inst_writes_helpers(struct frontend_module_Module * self, int u, int ii) {
     int n;
     struct frontend_sym_StructInst * ins;
@@ -5242,7 +5318,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_inst_writes_helper
     }
     return (ins[ii].owner == u);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1193 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1194 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_glue(struct frontend_module_Module * self, int unit, int is_header) {
     int i;
     int ki;
@@ -5447,7 +5523,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_glu
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1351 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1352 */
 static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_abi(struct frontend_module_Module * self) {
     int i;
     int j;
@@ -5469,7 +5545,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_abi
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1380 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1381 */
 static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_mappro(struct frontend_module_Module * self, int unit) {
     char seen[64][256];
     char line[256];
@@ -5574,7 +5650,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_spell_plan_add_map
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1458 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1459 */
 static __attribute__((unused)) __attribute__((unused)) int ct_decl_is_pub(struct frontend_module_Module * self, int kind, const char * name) {
     int n;
     for (n = 0; n < self->arena->nnode; n++)     {
@@ -5584,7 +5660,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_decl_is_pub(struct
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1470 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1471 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inprots(struct frontend_module_Module * self, int prog, int unit) {
     int n;
     int si;
@@ -5625,7 +5701,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_inp
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1500 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1501 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_protos(struct frontend_module_Module * self, int unit) {
     int i;
     int lo;
@@ -5650,7 +5726,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1530 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1531 */
 static __attribute__((unused)) __attribute__((unused)) int ct_vtable_exported(struct frontend_module_Module * self, int si, const char * tname) {
     int t;
     if (((strcmp(tname, "Drop") == 0) || (strcmp(tname, "Handback") == 0)))     {
@@ -5662,7 +5738,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_vtable_exported(st
     }
     return ct_decl_is_pub(self, N_STRUCT, ct_frontend_sym_sym_adt_struct_at(self->sym, si)->name);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1540 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1541 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_vtable_exported(struct frontend_module_Module * self, int i) {
     int t;
     t = ct_frontend_sym_sym_adt_find_trait(self->sym, self->p->maps[i].trait);
@@ -5674,7 +5750,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_vtable_exporte
     }
     return ct_decl_is_pub(self, N_GLOBAL, self->p->maps[i].inst);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1554 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1555 */
 static __attribute__((unused)) __attribute__((unused)) int ct_adoption_default_only(struct frontend_module_Module * self, int si, const char * tname) {
     int ti;
     int mi;
@@ -5695,7 +5771,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_adoption_default_o
     }
     return 1;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1567 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1568 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_has_drop_impl(struct frontend_module_Module * self, int u, int si) {
     int n;
     if ((((u < 0) || (u >= self->nunits)) || (si < 0)))     {
@@ -5708,7 +5784,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_has_drop_impl
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1583 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1584 */
 static __attribute__((unused)) __attribute__((unused)) int ct_unit_init_needed(struct frontend_module_Module * self, int n) {
     struct runtime_arena_Arena * a = self->arena;
     struct backend_emit_Init * init = ct_backend_emit_init_get();
@@ -5732,7 +5808,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_unit_init_needed(s
     }
     return 1;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1605 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1606 */
 static __attribute__((unused)) int ct_shell_plan_add_surface(struct frontend_module_Module * self, int prog, int unit, int is_header) {
     int n;
     int i;
@@ -5983,7 +6059,7 @@ static __attribute__((unused)) int ct_shell_plan_add_surface(struct frontend_mod
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1814 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1815 */
 static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_program(struct frontend_module_Module * self, int prog, int unit, int is_header) {
     struct runtime_arena_Arena * ar = self->arena;
     int n;
@@ -6133,14 +6209,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_shell_plan_add_pro
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1950 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1951 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_add(int kind, int unit, int parent, int line, int a, int b, const char * t1, const char * t2, const char * t3, const char * t4, const char * t5) {
     if (ct_backend_lir_lmod_map_plan_add(kind, unit, parent, line, a, b, t1, t2, t3, t4, t5) != 0)     {
         return 1;
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:1962 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:1963 */
 static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(struct frontend_module_Module * self, int prog, int u) {
     struct frontend_module_MapTable * maps = self->p->maps;
     struct frontend_module_Call * calls = self->p->calls;
@@ -6302,7 +6378,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_map_plan_build(str
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2119 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2120 */
 static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(struct frontend_module_Module * self, int prog) {
     int n;
     int i;
@@ -6404,7 +6480,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_model_plan_build(s
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2225 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2226 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_cycle_file(struct frontend_module_Module * m, int si) {
     int o = ct_frontend_sym_sym_adt_struct_at(m->sym, si)->owner;
     if (((((o >= 0) && (o < m->nunits)) && m->units[o].path) && m->units[o].path[0]))     {
@@ -6412,7 +6488,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_cycle_fil
     }
     return m->path;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2244 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2245 */
 static __attribute__((unused)) __attribute__((unused)) int ct_cycle_is_builtin_Box(struct frontend_module_Module * m, const char * name) {
     int inst;
     int ti;
@@ -6444,7 +6520,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_cycle_is_builtin_B
     }
     return (((ti < m->sym->builtin_tmpl_hi) && (tps[ti].name != 0)) && (strcmp(tps[ti].name, "Box") == 0));
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2265 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2266 */
 static __attribute__((unused)) __attribute__((unused)) int ct_cycle_Box_target(struct frontend_module_Module * m, int si, int fi) {
     const char * t;
     const char * ptype;
@@ -6513,7 +6589,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_cycle_Box_target(s
     }
     return ti;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2305 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2306 */
 static __attribute__((unused)) __attribute__((unused)) int ct_cycle_emit(struct frontend_module_Module * m, int a, int b, int c) {
     const char * chain;
     const char * msg;
@@ -6553,7 +6629,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_cycle_emit(struct 
     file = ct_cycle_file(m, a);
     return ct_tool_diag_ct_cycle_warn(ct_frontend_sym_sym_adt_struct_at(m->sym, a)->line, ct_frontend_sym_sym_adt_struct_at(m->sym, a)->col, msg, file);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2355 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2356 */
 static __attribute__((unused)) __attribute__((unused)) int ct_module_src_declares_Box(const char * path) {
     FILE * f;
     char line[1024];
@@ -6637,7 +6713,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_module_src_declare
     fclose(f);
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2431 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2432 */
 static __attribute__((unused)) __attribute__((unused)) void ct_pkgroot_note_builtin(const char * cand, const char * base) {
     size_t cl;
     size_t bl;
@@ -6654,7 +6730,7 @@ static __attribute__((unused)) __attribute__((unused)) void ct_pkgroot_note_buil
     }
     frontend_module_g_pkgroot_builtin = ct_tool_sh_ct_scratch_fmt("%.*s", (int)(((cl - bl) - 1)), cand);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2445 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2446 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_under(const char * path, const char * root, size_t * len) {
     size_t l;
     if (((path == 0) || (root == 0)))     {
@@ -6677,7 +6753,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_under(cons
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2464 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2465 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_manifest_at(const char * dir) {
     char * p;
     FILE * f;
@@ -6692,7 +6768,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_manifest_a
     fclose(f);
     return 1;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2477 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2478 */
 static __attribute__((unused)) __attribute__((unused)) char * ct_pkgroot_parent(const char * dir) {
     const char * slash;
     if (((dir == 0) || (strcmp(dir, "/") == 0)))     {
@@ -6707,7 +6783,7 @@ static __attribute__((unused)) __attribute__((unused)) char * ct_pkgroot_parent(
     }
     return ct_tool_sh_ct_scratch_fmt("%.*s", (int)((slash - dir)), dir);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2488 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2489 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_cwd(void) {
     char buf[4096];
     if (frontend_module_g_pkgroot_cwd == 0)     {
@@ -6718,7 +6794,7 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_c
     }
     return frontend_module_g_pkgroot_cwd;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2502 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2503 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_core(void) {
     const char * env;
     char * n;
@@ -6736,14 +6812,14 @@ static __attribute__((unused)) __attribute__((unused)) const char * ct_pkgroot_c
     frontend_module_g_pkgroot_core = n;
     return frontend_module_g_pkgroot_core;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2520 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2521 */
 static __attribute__((unused)) __attribute__((unused)) const char * ct_builtin_provenance_root(void) {
     if (frontend_module_g_pkgroot_builtin != 0)     {
         return frontend_module_g_pkgroot_builtin;
     }
     return ct_pkgroot_core();
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2528 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2529 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_for(const char * * incdirs, int ninc, const char * path, char * * out) {
     char * dir;
     char * ndir;
@@ -6829,7 +6905,7 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkgroot_for(const 
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2602 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2603 */
 static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const char * b, int n, const char * path) {
     int i;
     int line;
@@ -6953,14 +7029,14 @@ static __attribute__((unused)) __attribute__((unused)) int ct_src_validate(const
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:2697 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:2698 */
 static __attribute__((unused)) __attribute__((unused)) int ct_br_status_code(int st) {
     if ((st & 127))     {
         return (128 + (st & 127));
     }
     return ((st >> 8) & 255);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6200 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6280 */
 static __attribute__((unused)) __attribute__((unused)) int ct_pkg_ns_clash(struct frontend_module_Module * m, char * * msg, char * * file) {
     const char * ns;
     char * nroot;
@@ -6993,11 +7069,11 @@ static __attribute__((unused)) __attribute__((unused)) int ct_pkg_ns_clash(struc
     }
     return 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6243 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6323 */
 struct frontend_module_Module * ct_frontend_module_module_get(void) {
     return (&frontend_module_g_module);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6251 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6331 */
 void ct_frontend_module_ct_module_free_flags(void) {
     free(frontend_module_g_module.cflags);
     free(frontend_module_g_module.ldflags);
@@ -7006,11 +7082,11 @@ void ct_frontend_module_ct_module_free_flags(void) {
     frontend_module_g_module.ldflags = 0;
     frontend_module_g_module.ldflagscap = 0;
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6266 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6346 */
 int ct_frontend_module_ct_module_io_mask(int unit) {
     return frontend_module_g_module.__frontend_module_moduleops_vptr->io_header_mask(&frontend_module_g_module, unit);
 }
-/* selfhost/ct-ast/frontend/module/Module.h.ct:6271 */
+/* selfhost/ct-ast/frontend/module/Module.h.ct:6351 */
 void ct_frontend_module_ct_module_bind(void * arena, void * lex, void * sym, void * ty, void * mem, void * p, void * cache) {
     frontend_module_g_module.arena = (struct runtime_arena_Arena *)(arena);
     frontend_module_g_module.lex = (struct frontend_lex_Lexer *)(lex);

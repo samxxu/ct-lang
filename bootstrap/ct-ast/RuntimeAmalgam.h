@@ -237,6 +237,7 @@ int ct_frontend_module_ct_amalgam_merge_header_to(struct frontend_module_ct_amal
 int ct_frontend_module_ct_amalgam_merge_source_to(struct frontend_module_ct_amal_merge *, int, char * *, int, char * *, int, int);
 void ct_frontend_module_ct_amalgam_free(struct frontend_module_ct_amal_merge *);
 int ct_frontend_module_ct_amalgam_trim_runtime(const char *, char * *, int, const char *, int);
+int ct_frontend_module_ct_amalgam_trim_units(char * *, int, int *, char * *, int);
 int ct_frontend_module_ct_amalgam_trim_vtables(const char *, char * *, int);
 int ct_frontend_module_ct_amalgam_trim_single(const char *);
 
