@@ -170,10 +170,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -285,15 +285,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -309,11 +309,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -2706,7 +2710,7 @@ static __attribute__((unused)) int ct_r2_plain_literal(struct frontend_parse_Exp
 }
 /* selfhost/ct-ast/frontend/parse/Expr.h.ct:635 */
 static __attribute__((unused)) int ct_r2_charptr_candidate(struct frontend_parse_Expr * self, const char * method) {
-    struct frontend_module_MapTable * hm;
+    struct program_MapTable * hm;
     int hn;
     int mi;
     int bj;
@@ -4116,10 +4120,10 @@ void ct_frontend_parse_ct_expr_bind(void * arena, void * lex, void * sym, void *
     frontend_parse_g_expr.sym = (struct frontend_sym_Symbols *)(sym);
     frontend_parse_g_expr.sup = (struct frontend_parse_ParseSupport *)(sup);
     frontend_parse_g_expr.cur_func = (const char * *)(cur_func);
-    frontend_parse_g_expr.calls = (struct frontend_module_Call * *)(calls);
+    frontend_parse_g_expr.calls = (struct program_Call * *)(calls);
     frontend_parse_g_expr.ncalls = (int *)(ncalls);
     frontend_parse_g_expr.callcap = (int *)(callcap);
-    frontend_parse_g_expr.maps = (struct frontend_module_MapTable * *)(maps);
+    frontend_parse_g_expr.maps = (struct program_MapTable * *)(maps);
     frontend_parse_g_expr.nmaps = (int *)(nmaps);
     frontend_parse_g_expr.postfix_seed = (-1);
     frontend_parse_g_expr.into_node = (-1);
@@ -4976,7 +4980,7 @@ static __attribute__((unused)) int ct_pp_qual(struct frontend_parse_Expr * self,
             int bi;
             const char * rk3 = ct_frontend_type_type_key_text(rtype);
             for (mi = 0; (rk3 && (mi < (*self->sup->ty->nmaps))); mi++)             {
-                struct frontend_module_MapTable * hm3 = (&(*self->sup->ty->maps)[mi]);
+                struct program_MapTable * hm3 = (&(*self->sup->ty->maps)[mi]);
                 const char * hk3;
                 if (((!hm3->is_static) || (!hm3->type_host)))                 {
                     continue;
@@ -6896,7 +6900,7 @@ static __attribute__((unused)) int ct_pf_call_static(struct frontend_parse_Expr 
             return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
         }
         {
-            struct frontend_module_MapTable * hm;
+            struct program_MapTable * hm;
             int hn;
             int mi2;
             int bi2;

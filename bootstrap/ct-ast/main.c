@@ -72,10 +72,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -187,15 +187,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -211,11 +211,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -269,7 +273,7 @@ int main(int argc, char * * argv) {
     struct frontend_sym_Symbols * sym;
     struct backend_mem_Memory * mem;
     struct frontend_type_TypeCheck * ty;
-    struct frontend_module_Module * m;
+    struct build_Module * m;
     struct frontend_parse_Parser * p;
     arena = ct_runtime_arena_arena_get();
     lex = ct_frontend_lex_lexer_get();
@@ -283,72 +287,72 @@ int main(int argc, char * * argv) {
     ty->arena = arena;
     ty->sym = sym;
     ty->lex = lex;
-    m = ct_frontend_module_module_get();
-    m->prog = "ct-ast";
-    m->line_force = (-1);
-    m->std_flag = "-std=c99";
-    m->version = CTC_VERSION;
+    m = ct_build_module_get();
+    m->opts.prog = "ct-ast";
+    m->opts.line_force = (-1);
+    m->opts.std_flag = "-std=c99";
+    m->opts.version = CTC_VERSION;
     p = ct_frontend_parse_parse_get();
-    ct_frontend_parse_ct_parse_bind(arena, lex, sym, ty, mem, (&m->build_mode), (&m->check_mode));
+    ct_frontend_parse_ct_parse_bind(arena, lex, sym, ty, mem, (&m->program.build_mode), (&m->opts.check_mode));
     ty->maps = (&p->maps);
     ty->nmaps = (&p->nmaps);
-    ct_frontend_module_ct_module_bind(arena, lex, sym, ty, mem, p, cache);
+    ct_build_ct_module_bind(arena, lex, sym, ty, mem, p, cache);
     base = ct_main_last_slash(argv[0]);
     base = (base ? (base + 1) : argv[0]);
     if (ct_main_eq(base, "ct"))     {
-        m->prog = "ct";
+        m->opts.prog = "ct";
     }
     else     {
         if (ct_main_eq(base, "ctc"))         {
-            m->prog = "ctc";
+            m->opts.prog = "ctc";
         }
     }
-    ct_backend_emit_ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, (&m->outdir), m->prog);
-    ct_backend_emit_ct_emit_bind_layout((&m->emit_layout));
-    ct_backend_emit_ct_emit_bind_tables(m->units, (&m->nunits), (&p->maps), (&p->nmaps), (&p->calls), (&p->ncalls), (&m->build_mode), (&m->line_mode), (&m->runtime_checks), (&m->abi_mode), (&m->lib_root), m->abi_exports, (&m->abi_n));
-    ct_backend_emit_ct_emit_bind_flags((&m->freestanding), m->alloc_map, (&p->slice_used));
+    ct_backend_emit_ct_emit_bind(arena, sym, ty, lex, CTC_VERSION, (&m->program.outdir), m->opts.prog);
+    ct_backend_emit_ct_emit_bind_layout((&m->opts.emit_layout));
+    ct_backend_emit_ct_emit_bind_tables(m->program.unit_table.units, (&m->program.unit_table.nunits), (&p->maps), (&p->nmaps), (&p->calls), (&p->ncalls), (&m->program.build_mode), (&m->opts.line_mode), (&m->opts.runtime_checks), (&m->opts.abi_mode), (&m->opts.lib_root), m->opts.abi_exports, (&m->opts.abi_n));
+    ct_backend_emit_ct_emit_bind_flags((&m->opts.freestanding), m->opts.alloc_map, (&p->slice_used));
     ct_backend_emit_ct_emit_bind_parse((&p->nparams), p->pend_fields, (&p->npend));
     ct_tool_driver_ct_driver_bind(arena, lex, sym, mem, m, p, CTC_VERSION);
     if (((argc > 1) && ct_main_eq(argv[1], "index")))     {
         if (((argc > 2) && ct_main_eq(argv[2], "verify")))         {
-            return ct_tool_pkg_ct_index_verify((argc - 3), (argv + 3), m->prog, CTC_VERSION);
+            return ct_tool_pkg_ct_index_verify((argc - 3), (argv + 3), m->opts.prog, CTC_VERSION);
         }
         if (((argc > 2) && ct_main_eq(argv[2], "refresh")))         {
-            return ct_tool_pkg_ct_index_refresh((argc - 3), (argv + 3), m->prog, CTC_VERSION);
+            return ct_tool_pkg_ct_index_refresh((argc - 3), (argv + 3), m->opts.prog, CTC_VERSION);
         }
         if (((argc == 2) || ((argc == 3) && (ct_main_eq(argv[2], "-h") || ct_main_eq(argv[2], "--help")))))         {
-            printf("usage: %s index verify [<file>] [--json] [-q]\n", m->prog);
+            printf("usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
             printf("  read-only: check all rows (file: <file> > CT_INDEX > $CT_HOME/index/index)\n");
-            printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->prog);
+            printf("usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
             printf("  rebuild six-field rows from local package trees; no network\n");
             return ((argc == 2) ? 2 : 0);
         }
-        fprintf(stderr, "%s: unknown index subcommand '%s'\n", m->prog, argv[2]);
-        fprintf(stderr, "usage: %s index verify [<file>] [--json] [-q]\n", m->prog);
-        fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->prog);
+        fprintf(stderr, "%s: unknown index subcommand '%s'\n", m->opts.prog, argv[2]);
+        fprintf(stderr, "usage: %s index verify [<file>] [--json] [-q]\n", m->opts.prog);
+        fprintf(stderr, "usage: %s index refresh --packages <list> --out <index> [--check]\n", m->opts.prog);
         return 2;
     }
     if (((argc > 1) && ct_main_eq(argv[1], "get")))     {
-        return ct_tool_pkg_ct_pkg_get((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_get((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     if (((argc > 1) && ct_main_eq(argv[1], "install")))     {
-        return ct_tool_pkg_ct_pkg_install((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     if (((argc > 1) && ct_main_eq(argv[1], "update")))     {
-        return ct_tool_pkg_ct_pkg_update((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_update((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     if (((argc > 1) && ct_main_eq(argv[1], "verify")))     {
-        return ct_tool_pkg_ct_pkg_verify((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_verify((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     if (((argc > 1) && ct_main_eq(argv[1], "migrate")))     {
-        return ct_tool_pkg_ct_pkg_migrate((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_migrate((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     if (((argc > 1) && ct_main_eq(argv[1], "pkg")))     {
-        return ct_tool_pkg_ct_pkg_install((argc - 2), (argv + 2), m->prog, CTC_VERSION);
+        return ct_tool_pkg_ct_pkg_install((argc - 2), (argv + 2), m->opts.prog, CTC_VERSION);
     }
     {
         int rc = ct_tool_driver_ct_driver_run(argc, argv);
-        ct_frontend_module_ct_module_free_flags();
+        ct_build_ct_module_free_flags();
         ct_tool_diag_ct_diag_reset();
         ct_tool_sh_ct_scratch_free_all();
         return rc;

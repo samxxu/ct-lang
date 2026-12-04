@@ -77,10 +77,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -192,15 +192,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -216,11 +216,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -241,13 +245,13 @@ struct tool_driver_Driver;
 const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_vtable;
 
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild *, int);
-static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, int);
-static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild *, struct frontend_module_MapBind *, int);
+static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild *, struct program_MapTable *, int);
+static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild *, struct program_MapBind *, int);
 static __attribute__((unused)) int ct_mapb_ident(int);
 static __attribute__((unused)) int ct_mapb_type_word(const char *);
 static __attribute__((unused)) int ct_mapb_all_caps(const char *);
-static __attribute__((unused)) int ct_mapb_param_index(struct frontend_module_MapBind *, const char *);
-static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild *, struct frontend_module_MapTable *, struct frontend_module_MapBind *);
+static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind *, const char *);
+static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild *, struct program_MapTable *, struct program_MapBind *);
 static __attribute__((unused)) char * ct_mapb_capture(struct frontend_parse_MapBuild *, int *);
 void ct_frontend_parse_ct_mapbuild_bind(void *, void *, void *, void *, int *, int *, int *);
 struct frontend_parse_MapBuild * ct_frontend_parse_mapbuild_get(void);
@@ -261,7 +265,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void
     const char * p;
     const char * w;
     const char * b4;
-    struct frontend_module_MapBind * bb;
+    struct program_MapBind * bb;
     int n;
     int depth;
     int k;
@@ -272,7 +276,7 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_check_call(void
     int qq;
     int ci;
     (void)(_self);
-    bb = (struct frontend_module_MapBind *)(b);
+    bb = (struct program_MapBind *)(b);
     argcap = ((int)(strlen(bb->call)) + 2);
     if (argcap < 2)     {
         argcap = 2;
@@ -585,8 +589,8 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse_binding(v
     const char * dst;
     const char * param;
     char * callbuf;
-    struct frontend_module_MapTable * m;
-    struct frontend_module_MapBind * b;
+    struct program_MapTable * m;
+    struct program_MapBind * b;
     int i;
     int k;
     (void)(line);
@@ -755,8 +759,8 @@ static int ct_frontend_parse_MapBuild_frontend_parse_MapBuildOps_parse(void *sel
     const char * host_type;
     char * wname;
     char * callbuf;
-    struct frontend_module_MapTable * m;
-    struct frontend_module_MapBind * b;
+    struct program_MapTable * m;
+    struct program_MapBind * b;
     int line;
     int ti;
     int mi;
@@ -1174,7 +1178,7 @@ const struct frontend_parse_MapBuildOps_vtbl ct_frontend_parse_MapBuild_frontend
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:76 */
 static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_MapBuild * self, int need) {
     int cap;
-    struct frontend_module_MapTable * grown;
+    struct program_MapTable * grown;
     if (need <= (*self->mapcap))     {
         return 0;
     }
@@ -1188,7 +1192,7 @@ static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_Map
     if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    grown = (struct frontend_module_MapTable *)(realloc((*self->maps), ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct program_MapTable *)(realloc((*self->maps), ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
@@ -1198,9 +1202,9 @@ static __attribute__((unused)) int ct_mapb_ensure_maps(struct frontend_parse_Map
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:97 */
-static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, int need) {
+static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_MapBuild * self, struct program_MapTable * m, int need) {
     int cap;
-    struct frontend_module_MapBind * grown;
+    struct program_MapBind * grown;
     if (need <= m->bcap)     {
         return 0;
     }
@@ -1214,7 +1218,7 @@ static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_Ma
     if (need > cap)     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
-    grown = (struct frontend_module_MapBind *)(realloc(m->b, ((size_t)(cap) * sizeof((*grown)))));
+    grown = (struct program_MapBind *)(realloc(m->b, ((size_t)(cap) * sizeof((*grown)))));
     if ((!grown))     {
         return self->sup->__frontend_parse_supportops_vptr->fail(self->sup, "out of memory");
     }
@@ -1224,7 +1228,7 @@ static __attribute__((unused)) int ct_mapb_ensure_binds(struct frontend_parse_Ma
     return 0;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:117 */
-static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild * self, struct frontend_module_MapBind * b, int need) {
+static __attribute__((unused)) int ct_mapb_ensure_params(struct frontend_parse_MapBuild * self, struct program_MapBind * b, int need) {
     int cap;
     int i;
     const char * * params;
@@ -1299,7 +1303,7 @@ static __attribute__((unused)) int ct_mapb_all_caps(const char * s) {
     return 1;
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:170 */
-static __attribute__((unused)) int ct_mapb_param_index(struct frontend_module_MapBind * b, const char * name) {
+static __attribute__((unused)) int ct_mapb_param_index(struct program_MapBind * b, const char * name) {
     int i;
     for (i = 0; i < b->nparams; i++)     {
         if (strcmp(b->params[i], name) == 0)         {
@@ -1309,7 +1313,7 @@ static __attribute__((unused)) int ct_mapb_param_index(struct frontend_module_Ma
     return (-1);
 }
 /* selfhost/ct-ast/frontend/parse/MapBuild.h.ct:182 */
-static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild * self, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b) {
+static __attribute__((unused)) int ct_check_static_call(struct frontend_parse_MapBuild * self, struct program_MapTable * m, struct program_MapBind * b) {
     char * tok;
     char prevbuf[2];
     const char * prev;
@@ -1602,7 +1606,7 @@ void ct_frontend_parse_ct_mapbuild_bind(void * lex, void * sup, void * sym, void
     frontend_parse_g_mapbuild.sup = (struct frontend_parse_ParseSupport *)(sup);
     frontend_parse_g_mapbuild.ex = ct_frontend_parse_expr_get();
     frontend_parse_g_mapbuild.sym = (struct frontend_sym_Symbols *)(sym);
-    frontend_parse_g_mapbuild.maps = (struct frontend_module_MapTable * *)(maps);
+    frontend_parse_g_mapbuild.maps = (struct program_MapTable * *)(maps);
     frontend_parse_g_mapbuild.nmaps = nmaps;
     frontend_parse_g_mapbuild.mapcap = mapcap;
     frontend_parse_g_mapbuild.unit_is_map = unit_is_map;

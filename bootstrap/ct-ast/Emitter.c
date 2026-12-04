@@ -203,10 +203,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -318,15 +318,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -342,11 +342,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -688,11 +692,11 @@ void ct_backend_emit_ct_emit_bind(void * arena, void * sym, void * ty, void * le
 }
 /* selfhost/ct-ast/backend/emit/Emitter.h.ct:1430 */
 void ct_backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps, int * nmaps, void * calls, int * ncalls, int * build_mode, int * line_mode, int * runtime_checks, int * abi_mode, int * abi_root, int * abi_exports, int * abi_n) {
-    backend_emit_g_emit.units = (struct frontend_module_Unit *)(units);
+    backend_emit_g_emit.units = (struct program_Unit *)(units);
     backend_emit_g_emit.nunits = nunits;
-    backend_emit_g_emit.maps = (struct frontend_module_MapTable * *)(maps);
+    backend_emit_g_emit.maps = (struct program_MapTable * *)(maps);
     backend_emit_g_emit.nmaps = nmaps;
-    backend_emit_g_emit.calls = (struct frontend_module_Call * *)(calls);
+    backend_emit_g_emit.calls = (struct program_Call * *)(calls);
     backend_emit_g_emit.ncalls = ncalls;
     backend_emit_g_emit.build_mode = build_mode;
     backend_emit_g_emit.line_mode = line_mode;
@@ -705,7 +709,7 @@ void ct_backend_emit_ct_emit_bind_tables(void * units, int * nunits, void * maps
 }
 /* selfhost/ct-ast/backend/emit/Emitter.h.ct:1454 */
 void ct_backend_emit_ct_emit_bind_units(void * units) {
-    backend_emit_g_emit.units = (struct frontend_module_Unit *)(units);
+    backend_emit_g_emit.units = (struct program_Unit *)(units);
 }
 /* selfhost/ct-ast/backend/emit/Emitter.h.ct:1463 */
 void ct_backend_emit_ct_emit_bind_flags(int * freestanding, char * alloc_map, int * slice_used) {

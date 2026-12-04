@@ -170,10 +170,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -285,15 +285,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -309,11 +309,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -422,16 +426,16 @@ int ct_backend_emit_emit_cond_rows(struct backend_emit_Emitter *, int, const cha
 int ct_backend_emit_emit_find_group(const char *, int, const char * *, const char * *);
 int ct_backend_emit_emit_match_arm(struct backend_emit_Emitter *, int, int, int, int);
 int ct_backend_emit_emit_match_arm_ext(struct backend_emit_Emitter *, int, int, int, int);
-int ct_backend_emit_emit_recipe(struct backend_emit_Emitter *, struct frontend_module_MapTable *, struct frontend_module_MapBind *, int, int, int);
-int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter *, struct frontend_module_MapTable *, struct frontend_module_MapBind *, int, int, int, int *, int *);
+int ct_backend_emit_emit_recipe(struct backend_emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int, int, int);
+int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int, int, int, int *, int *);
 int ct_backend_emit_ensure_reach(struct backend_emit_Emitter *, int);
 int ct_backend_emit_fail_unknown_statement(struct backend_emit_Emitter *, int);
 int ct_backend_emit_map_actual_slots(struct backend_emit_Emitter *, int);
 int ct_backend_emit_map_actual_span(struct backend_emit_Emitter *, int, int, int, int, int *);
 const char * ct_backend_emit_map_copy_brackets(struct backend_emit_Emitter *, const char *);
 int ct_backend_emit_map_emit_actual(struct backend_emit_Emitter *, int, int);
-const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter *, struct frontend_module_MapTable *, struct frontend_module_MapBind *, int);
-int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter *, const char *, struct frontend_module_MapTable *, struct frontend_module_MapBind *, int *, int *);
+const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter *, struct program_MapTable *, struct program_MapBind *, int);
+int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter *, const char *, struct program_MapTable *, struct program_MapBind *, int *, int *);
 int ct_backend_emit_map_visible(struct backend_emit_Emitter *, int);
 int ct_backend_emit_match_bind_emit(struct backend_emit_Emitter *, int, int, int);
 int ct_backend_emit_match_bind_one(struct backend_emit_Emitter *, int, int, int, int);
@@ -6089,7 +6093,7 @@ int ct_backend_emit_emit_match_arm_ext(struct backend_emit_Emitter * self, int a
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5120 */
-int ct_backend_emit_emit_recipe(struct backend_emit_Emitter * e, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b, int recv, int args, int at) {
+int ct_backend_emit_emit_recipe(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at) {
     int n;
     int rc;
     int * actual;
@@ -6108,7 +6112,7 @@ int ct_backend_emit_emit_recipe(struct backend_emit_Emitter * e, struct frontend
     return rc;
 }
 /* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5140 */
-int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter * e, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b, int recv, int args, int at, int * actual, int * half) {
+int ct_backend_emit_emit_recipe_impl(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int recv, int args, int at, int * actual, int * half) {
     const char * arg;
     char msg[512];
     int i;
@@ -6412,7 +6416,7 @@ int ct_backend_emit_map_emit_actual(struct backend_emit_Emitter * e, int n, int 
     return 0;
 }
 /* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5376 */
-const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter * e, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b, int i) {
+const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter * e, struct program_MapTable * m, struct program_MapBind * b, int i) {
     int k;
     if ((m->type_host && (i == 0)))     {
         return m->host_type;
@@ -6424,7 +6428,7 @@ const char * ct_backend_emit_map_param_type_text(struct backend_emit_Emitter * e
     return ct_frontend_sym_MethodSig_type_at(&e->sym->traits[b->ti].m[b->mi], k);
 }
 /* selfhost/ct-ast/backend/emit/EmitExpr.h.ct:5386 */
-int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter * e, const char * s, struct frontend_module_MapTable * m, struct frontend_module_MapBind * b, int * actual, int * half) {
+int ct_backend_emit_map_subst_arg(struct backend_emit_Emitter * e, const char * s, struct program_MapTable * m, struct program_MapBind * b, int * actual, int * half) {
     const char * tok;
     const char * tp;
     int i;

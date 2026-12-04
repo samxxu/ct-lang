@@ -86,10 +86,10 @@ struct frontend_sym_Symbols;
 struct backend_emit_Init;
 struct frontend_lex_TokView;
 struct frontend_lex_Lexer;
-struct frontend_module_Call;
-struct frontend_module_MapBind;
-struct frontend_module_MapTable;
-struct frontend_module_Unit;
+struct program_Call;
+struct program_MapBind;
+struct program_MapTable;
+struct program_Unit;
 struct runtime_arena_Node;
 struct runtime_arena_OutConv;
 struct runtime_arena_ArgTemp;
@@ -201,15 +201,15 @@ struct backend_lir_LowerExpr;
 struct backend_lir_ct_cond_text;
 struct backend_lir_LowerStmt;
 struct backend_lir_LowerConfig;
-struct frontend_module_UnitGraph;
-struct frontend_module_BuiltinLayer;
-struct frontend_module_ct_amal_buf;
-struct frontend_module_ct_amal_item;
-struct frontend_module_ct_amal_list;
-struct frontend_module_ct_amal_merge;
-struct frontend_module_RuntimeAmalgam;
-struct frontend_module_ct_tr_names;
-struct frontend_module_ct_tr_item;
+struct build_UnitGraph;
+struct build_BuiltinLayer;
+struct build_ct_amal_buf;
+struct build_ct_amal_item;
+struct build_ct_amal_list;
+struct build_ct_amal_merge;
+struct build_RuntimeAmalgam;
+struct build_ct_tr_names;
+struct build_ct_tr_item;
 struct frontend_parse_MapBuild;
 struct frontend_parse_ct_mem2_arg;
 struct frontend_parse_ct_mem2_call;
@@ -225,11 +225,15 @@ struct frontend_parse_PatGroup;
 struct frontend_parse_PatCtx;
 struct frontend_parse_Parser;
 struct tool_cache_Cache;
-struct frontend_module_ModuleBoundary;
-struct frontend_module_CcCommand;
-struct frontend_module_CcOptions;
-struct frontend_module_BuildRun;
-struct frontend_module_Module;
+struct build_ModuleBoundary;
+struct build_CcCommand;
+struct build_CcOptions;
+struct build_BuildRun;
+struct build_UnitTable;
+struct build_ImportTable;
+struct build_Program;
+struct build_RunOptions;
+struct build_Module;
 struct tool_driver_SourceScan;
 struct tool_pkg_PkgText;
 struct tool_pkg_PkgRec;
@@ -256,14 +260,14 @@ int ct_backend_tir_tgraph_edge(struct backend_tir_TGraph *, int, int, int, const
 static __attribute__((unused)) int ct_tg_dfs(struct backend_tir_TGraph *, int, int, int *);
 int ct_backend_tir_tgraph_has_cycle(struct backend_tir_TGraph *, int);
 static __attribute__((unused)) int ct_tg_word(const char *, const char *);
-static __attribute__((unused)) void ct_tg_layers_init(struct backend_tir_ct_layers *, struct frontend_module_Unit *, int *, int);
+static __attribute__((unused)) void ct_tg_layers_init(struct backend_tir_ct_layers *, struct program_Unit *, int *, int);
 static __attribute__((unused)) int ct_tg_slot_type(struct backend_tir_ct_layers *, int, const char *);
-static __attribute__((unused)) int ct_tg_slot_fn(struct frontend_sym_Symbols *, struct frontend_module_Unit *, int, const char *);
-static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, struct frontend_module_Unit *, int, int);
+static __attribute__((unused)) int ct_tg_slot_fn(struct frontend_sym_Symbols *, struct program_Unit *, int, const char *);
+static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, struct program_Unit *, int, int);
 static __attribute__((unused)) int ct_tg_layer_needs(struct backend_tir_ct_layers *, struct backend_tir_TGraph *);
 static __attribute__((unused)) int ct_tg_instances(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, int *, int);
 static __attribute__((unused)) int ct_tg_reach(struct backend_tir_ct_layers *, struct backend_tir_TGraph *, int *);
-int ct_backend_tir_tgraph_builtin_live(struct frontend_module_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
+int ct_backend_tir_tgraph_builtin_live(struct program_Unit *, int, int *, int, struct runtime_arena_Arena *, struct frontend_sym_Symbols *, int *);
 
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:99 */
 static __attribute__((unused)) int ct_tg_reserve(void * * slot, int * cap, int need, int row) {
@@ -437,7 +441,7 @@ static __attribute__((unused)) int ct_tg_word(const char * text, const char * na
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:269 */
-static __attribute__((unused)) void ct_tg_layers_init(struct backend_tir_ct_layers * l, struct frontend_module_Unit * units, int * bunit, int nbuiltin) {
+static __attribute__((unused)) void ct_tg_layers_init(struct backend_tir_ct_layers * l, struct program_Unit * units, int * bunit, int nbuiltin) {
     int i;
     l->n = ((nbuiltin > 16) ? 16 : nbuiltin);
     l->s_vec = (-1);
@@ -501,9 +505,9 @@ static __attribute__((unused)) int ct_tg_slot_type(struct backend_tir_ct_layers 
     return ct_tg_word(word, l->base[slot]);
 }
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:309 */
-static __attribute__((unused)) int ct_tg_slot_fn(struct frontend_sym_Symbols * sym, struct frontend_module_Unit * units, int unit, const char * word) {
+static __attribute__((unused)) int ct_tg_slot_fn(struct frontend_sym_Symbols * sym, struct program_Unit * units, int unit, const char * word) {
     int i;
-    struct frontend_module_Unit * u;
+    struct program_Unit * u;
     if (unit < 0)     {
         return 0;
     }
@@ -519,7 +523,7 @@ static __attribute__((unused)) int ct_tg_slot_fn(struct frontend_sym_Symbols * s
     return 0;
 }
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:325 */
-static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g, struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, struct frontend_module_Unit * units, int u, int n) {
+static __attribute__((unused)) int ct_tg_scan_node(struct backend_tir_ct_layers * l, struct backend_tir_TGraph * g, struct runtime_arena_Arena * ar, struct frontend_sym_Symbols * sym, struct program_Unit * units, int u, int n) {
     int k;
     int i;
     const char * row[4];
@@ -772,7 +776,7 @@ static __attribute__((unused)) int ct_tg_reach(struct backend_tir_ct_layers * l,
     return rc;
 }
 /* selfhost/ct-ast/backend/tir/TGraph.h.ct:509 */
-int ct_backend_tir_tgraph_builtin_live(struct frontend_module_Unit * units, int nunits, int * bunit, int nbuiltin, struct runtime_arena_Arena * arena, struct frontend_sym_Symbols * sym, int * live) {
+int ct_backend_tir_tgraph_builtin_live(struct program_Unit * units, int nunits, int * bunit, int nbuiltin, struct runtime_arena_Arena * arena, struct frontend_sym_Symbols * sym, int * live) {
     struct backend_tir_TGraph g;
     struct backend_tir_ct_layers l;
     int * is_builtin;
