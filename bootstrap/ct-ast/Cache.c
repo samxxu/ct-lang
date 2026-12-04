@@ -246,7 +246,7 @@ static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_digest(void *self, 
 }
 
 /* selfhost/ct-ast/tool/cache/Cache.h.ct:73 */
-static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, char * * out, int * ocap) {
+static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * path, const char * imports, unsigned long dep, int line_force, int diag_json, int runtime_checks, const char * nsroot, unsigned long keep, char * * out, int * ocap) {
     struct tool_cache_Cache *_self = self;
     char stamp[64];
     struct stat st;
@@ -269,10 +269,18 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * 
     }
     for (; ; )     {
         if (runtime_checks)         {
-            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu", _self->version, line_force, diag_json, runtime_checks, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep);
+            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, runtime_checks, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep, keep);
         }
         else         {
-            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d N%s P%s S%s I%lu K%lu", _self->version, line_force, diag_json, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep);
+            w = snprintf(buf, (size_t)(cap), "ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu", _self->version, line_force, diag_json, nsroot, path, stamp, _self->__tool_cache_cacheops_vptr->digest(_self, imports), dep, keep);
+        }
+        if (keep == 0)         {
+            char * amp;
+            amp = strstr(buf, " A0");
+            if (amp)             {
+                (*amp) = 0;
+                w -= 3;
+            }
         }
         if (w < 0)         {
             free(buf);
@@ -302,7 +310,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_key(void *self, const char * 
     return 0;
 }
 
-/* selfhost/ct-ast/tool/cache/Cache.h.ct:129 */
+/* selfhost/ct-ast/tool/cache/Cache.h.ct:141 */
 static int ct_tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char * outc, char * * dir, char * * kf) {
     struct tool_cache_Cache *_self = self;
     const char * slash;
@@ -331,7 +339,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_paths(void *self, const char 
     return 0;
 }
 
-/* selfhost/ct-ast/tool/cache/Cache.h.ct:158 */
+/* selfhost/ct-ast/tool/cache/Cache.h.ct:170 */
 static int ct_tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * outc, const char * key, int need_h) {
     struct tool_cache_Cache *_self = self;
     char * dir = (char *)(0);
@@ -393,7 +401,7 @@ static int ct_tool_cache_Cache_tool_cache_CacheOps_hit(void *self, const char * 
         return ok;
 }
 
-/* selfhost/ct-ast/tool/cache/Cache.h.ct:202 */
+/* selfhost/ct-ast/tool/cache/Cache.h.ct:214 */
 static void ct_tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char * outc, const char * key) {
     struct tool_cache_Cache *_self = self;
     char * dir = (char *)(0);
@@ -427,7 +435,7 @@ static void ct_tool_cache_Cache_tool_cache_CacheOps_store(void *self, const char
     free(kf);
 }
 
-/* selfhost/ct-ast/tool/cache/Cache.h.ct:235 */
+/* selfhost/ct-ast/tool/cache/Cache.h.ct:247 */
 static unsigned long ct_tool_cache_Cache_tool_cache_CacheOps_file_digest(void *self, const char * path) {
     struct tool_cache_Cache *_self = self;
     (void)_self;
@@ -460,7 +468,7 @@ const struct tool_cache_CacheOps_vtbl ct_tool_cache_Cache_tool_cache_CacheOps_vt
     .file_digest = ct_tool_cache_Cache_tool_cache_CacheOps_file_digest
 };
 
-/* selfhost/ct-ast/tool/cache/Cache.h.ct:260 */
+/* selfhost/ct-ast/tool/cache/Cache.h.ct:272 */
 struct tool_cache_Cache * ct_tool_cache_cache_get(void) {
     return (&tool_cache_g_cache);
 }

@@ -308,6 +308,7 @@ struct frontend_module_ModuleOps_vtbl {
     int (*br_amalgam)(void *, struct frontend_module_BuildRun *);
     int (*br_trim_builtin)(void *);
     int (*br_trim_users)(void *);
+    unsigned long (*keep_digest)(void *);
     int (*br_finish)(void *, struct frontend_module_BuildRun *);
     int (*br_copy_shim)(void *, int, int);
     int (*br_ar_objects)(void *, char * *, int *);

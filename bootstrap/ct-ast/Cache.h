@@ -230,7 +230,7 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 struct tool_cache_CacheOps_vtbl {
     unsigned long (*digest)(void *, const char *);
-    int (*key)(void *, const char *, const char *, unsigned long, int, int, int, const char *, char * *, int *);
+    int (*key)(void *, const char *, const char *, unsigned long, int, int, int, const char *, unsigned long, char * *, int *);
     int (*paths)(void *, const char *, char * *, char * *);
     int (*hit)(void *, const char *, const char *, int);
     void (*store)(void *, const char *, const char *);

@@ -264,6 +264,7 @@ pub trait ModuleOps {
     int  br_amalgam(struct BuildRun *r);
     int  br_trim_builtin(void);
     int  br_trim_users(void);
+    unsigned long keep_digest(void);
     int  br_finish(struct BuildRun *r);
     int  br_copy_shim(int u, int keep_dead_builtin);
     int  br_ar_objects(char **cmd, int *cap);
@@ -3987,6 +3988,43 @@ impl ModuleOps for Module {
         return 0;
     }
 
+    /* LANG-53 S4 / E3-12: the keep-set digest of a self-consumption product.
+       An `--emit-c` unit's bytes are a function of the whole run: the product
+       shape and every user unit's source (the amalgam trims the runtime and the
+       user code against the whole program's keep set). A default build keeps
+       the per-unit decision local, so it answers 0 and keeps the legacy key
+       spelling. The value folds the mode and each unit's path + source stamp;
+       a sibling edit therefore misses the cache instead of reusing a product
+       that was trimmed against the old program. */
+    unsigned long keep_digest(void)
+    {
+        unsigned long h;
+        int u;
+        const char *p;
+
+        if (!self->emit_c) return 0;
+        h = (unsigned long)2166136261;
+        h = (h ^ (unsigned long)(unsigned char)('E' + (self->emit_layout & 7)))
+            * (unsigned long)16777619;
+        for (u = 0; u < self->nunits; u++) {
+            struct stat st;
+            char stamp[64];
+
+            if (self->units[u].is_map) continue;
+            for (p = self->units[u].path; p && *p; p++)
+                h = (h ^ (unsigned long)(unsigned char)*p) * (unsigned long)16777619;
+            h = (h ^ (unsigned long)'|') * (unsigned long)16777619;
+            if (self->units[u].path && stat(self->units[u].path, &st) == 0) {
+                snprintf(stamp, sizeof stamp, "%lu.%lu",
+                         (unsigned long)st.st_mtime, (unsigned long)st.st_size);
+                for (p = stamp; *p; p++)
+                    h = (h ^ (unsigned long)(unsigned char)*p) * (unsigned long)16777619;
+            }
+            h = (h ^ (unsigned long)';') * (unsigned long)16777619;
+        }
+        return h ? h : 1;
+    }
+
     /* The key material of unit `u`: its import list as text and the folded
        dependency digest. The cache turns this into a stamped key; the module
        layer owns the graph, so the folding happens here. */
@@ -4043,7 +4081,7 @@ impl ModuleOps for Module {
         kcap = 0;
         rc = self->cache->key(self->units[u].path, ih, dep, self->line_force,
                               self->diag_json, self->runtime_checks,
-                              self->nsroot, &key, &kcap);
+                              self->nsroot, self->keep_digest(), &key, &kcap);
         if (rc != 0) {
             free(ih);
             free(key);

@@ -30,7 +30,7 @@ pub trait CacheOps {
     unsigned long digest(const char *s);
     int  key(const char *path, const char *imports, unsigned long dep,
              int line_force, int diag_json, int runtime_checks,
-             const char *nsroot, char **out, int *ocap);
+             const char *nsroot, unsigned long keep, char **out, int *ocap);
     /* S1a-0 C2l: both paths are owned by this call and freed by the caller
        (`hit` / `store`). */
     int  paths(const char *outc, char **dir, char **kf);
@@ -72,7 +72,7 @@ impl CacheOps for Cache {
        for byte. */
     int key(const char *path, const char *imports, unsigned long dep,
             int line_force, int diag_json, int runtime_checks,
-            const char *nsroot, char **out, int *ocap)
+            const char *nsroot, unsigned long keep, char **out, int *ocap)
     {
         char stamp[64];
         struct stat st;
@@ -96,16 +96,28 @@ impl CacheOps for Cache {
         for (;;) {
             /* runtime_checks=0 must keep the L2 spelling byte for byte; only the
                new option adds a component, so a default build stays comparable. */
+            /* LANG-53 S4: `keep` is the keep-set digest of a self-consumption
+               (`--emit-c`) product. It is only appended when non-zero, so a
+               default build keeps the L2 key spelling byte for byte while an
+               `--emit-c` product in the same outdir cannot reuse a default
+               unit (and vice versa): the product bytes now depend on the run's
+               shape and on the whole user source closure. */
             if (runtime_checks)
                 w = snprintf(buf, (size_t)cap,
-                             "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu",
+                             "ctc %s L%d D%d R%d N%s P%s S%s I%lu K%lu A%lu",
                              self->version, line_force, diag_json, runtime_checks, nsroot,
-                             path, stamp, self->digest(imports), dep);
+                             path, stamp, self->digest(imports), dep, keep);
             else
                 w = snprintf(buf, (size_t)cap,
-                             "ctc %s L%d D%d N%s P%s S%s I%lu K%lu",
+                             "ctc %s L%d D%d N%s P%s S%s I%lu K%lu A%lu",
                              self->version, line_force, diag_json, nsroot,
-                             path, stamp, self->digest(imports), dep);
+                             path, stamp, self->digest(imports), dep, keep);
+            /* keep == 0 must reproduce the legacy spelling exactly */
+            if (keep == 0) {
+                char *amp;
+                amp = strstr(buf, " A0");
+                if (amp) { *amp = 0; w -= 3; }
+            }
             if (w < 0) { free(buf); return -1; }
             if (w < cap) break;
             if (cap >= CAP_LIMIT) { free(buf); return -3; }
