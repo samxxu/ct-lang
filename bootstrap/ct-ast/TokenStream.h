@@ -234,6 +234,7 @@ struct tool_pkg_PkgInstall;
 struct tool_driver_Driver;
 struct frontend_lex_TokenStream {
     struct frontend_lex_Lexer * lex;
+    int marked;
     int mark_pos;
     int mark_line;
     int mark_bol;
@@ -254,7 +255,7 @@ struct frontend_lex_TokenStream ct_frontend_lex_token_stream(struct frontend_lex
 void ct_frontend_lex_ts_next(struct frontend_lex_TokenStream *);
 int ct_frontend_lex_ts_peek(struct frontend_lex_TokenStream *);
 void ct_frontend_lex_ts_mark(struct frontend_lex_TokenStream *);
-void ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream *);
+int ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream *);
 int ct_frontend_lex_ts_tok_is(struct frontend_lex_TokenStream *, const char *);
 int ct_frontend_lex_ts_expect(struct frontend_lex_TokenStream *, int, const char *);
 void ct_frontend_lex_ts_span(struct frontend_lex_TokenStream *, struct runtime_text_Span *);

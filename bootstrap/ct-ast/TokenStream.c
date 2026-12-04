@@ -233,7 +233,7 @@ struct frontend_lex_TokenStream ct_frontend_lex_token_stream(struct frontend_lex
 void ct_frontend_lex_ts_next(struct frontend_lex_TokenStream *);
 int ct_frontend_lex_ts_peek(struct frontend_lex_TokenStream *);
 void ct_frontend_lex_ts_mark(struct frontend_lex_TokenStream *);
-void ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream *);
+int ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream *);
 int ct_frontend_lex_ts_tok_is(struct frontend_lex_TokenStream *, const char *);
 int ct_frontend_lex_ts_expect(struct frontend_lex_TokenStream *, int, const char *);
 void ct_frontend_lex_ts_span(struct frontend_lex_TokenStream *, struct runtime_text_Span *);
@@ -243,10 +243,11 @@ int ct_frontend_lex_ts_trunc(struct frontend_lex_TokenStream *);
 void ct_frontend_lex_ts_clear_trunc(struct frontend_lex_TokenStream *);
 void ct_frontend_lex_ts_set_tok(struct frontend_lex_TokenStream *, int);
 
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:66 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:79 */
 struct frontend_lex_TokenStream ct_frontend_lex_token_stream(struct frontend_lex_Lexer * l) {
     struct frontend_lex_TokenStream ts;
     ts.lex = l;
+    ts.marked = 0;
     ts.mark_pos = 0;
     ts.mark_line = 1;
     ts.mark_bol = 1;
@@ -264,20 +265,20 @@ struct frontend_lex_TokenStream ct_frontend_lex_token_stream(struct frontend_lex
     ts.mark_suffix_len = 0;
     return ts;
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:88 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:102 */
 void ct_frontend_lex_ts_next(struct frontend_lex_TokenStream * ts) {
     if ((ts && ts->lex))     {
         ct_frontend_lex_lex_next(ts->lex);
     }
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:93 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:107 */
 int ct_frontend_lex_ts_peek(struct frontend_lex_TokenStream * ts) {
     if (((!ts) || (!ts->lex)))     {
         return 0;
     }
     return ct_frontend_lex_lex_tok(ts->lex);
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:99 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:113 */
 void ct_frontend_lex_ts_mark(struct frontend_lex_TokenStream * ts) {
     struct frontend_lex_Lexer * l;
     if (((!ts) || (!ts->lex)))     {
@@ -299,12 +300,16 @@ void ct_frontend_lex_ts_mark(struct frontend_lex_TokenStream * ts) {
     ts->mark_text_len = ct_frontend_lex_lex_tokstr_len(l);
     ts->mark_suffix_ptr = ct_frontend_lex_lex_toksuffix_ptr(l);
     ts->mark_suffix_len = ct_frontend_lex_lex_toksuffix_len(l);
+    ts->marked = 1;
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:122 */
-void ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream * ts) {
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:139 */
+int ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream * ts) {
     struct frontend_lex_Lexer * l;
     if (((!ts) || (!ts->lex)))     {
-        return;
+        return 0;
+    }
+    if ((!ts->marked))     {
+        return 0;
     }
     l = ts->lex;
     ct_frontend_lex_lex_set_pos(l, ts->mark_pos);
@@ -322,15 +327,16 @@ void ct_frontend_lex_ts_reset(struct frontend_lex_TokenStream * ts) {
     ct_frontend_lex_lex_set_tokstr_len(l, ts->mark_text_len);
     ct_frontend_lex_lex_set_toksuffix_ptr(l, ts->mark_suffix_ptr);
     ct_frontend_lex_lex_set_toksuffix_len(l, ts->mark_suffix_len);
+    return 1;
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:145 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:164 */
 int ct_frontend_lex_ts_tok_is(struct frontend_lex_TokenStream * ts, const char * s) {
     if (((!ts) || (!ts->lex)))     {
         return 0;
     }
     return ct_frontend_lex_lex_tok_is(ts->lex, s);
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:153 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:172 */
 int ct_frontend_lex_ts_expect(struct frontend_lex_TokenStream * ts, int kind, const char * text) {
     if (ct_frontend_lex_ts_peek(ts) != kind)     {
         return 0;
@@ -341,11 +347,12 @@ int ct_frontend_lex_ts_expect(struct frontend_lex_TokenStream * ts, int kind, co
     ct_frontend_lex_ts_next(ts);
     return 1;
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:164 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:189 */
 void ct_frontend_lex_ts_span(struct frontend_lex_TokenStream * ts, struct runtime_text_Span * out) {
     int line = 1;
     int col = 1;
     int len = 0;
+    int real;
     if ((!out))     {
         return;
     }
@@ -359,17 +366,23 @@ void ct_frontend_lex_ts_span(struct frontend_lex_TokenStream * ts, struct runtim
         if (len < 0)         {
             len = 0;
         }
+        if (ct_frontend_lex_lex_toktrunc(ts->lex))         {
+            real = (ct_frontend_lex_lex_pos(ts->lex) - ct_frontend_lex_lex_tokstart(ts->lex));
+            if (real > len)             {
+                len = real;
+            }
+        }
     }
     (*out) = ct_runtime_text_span_new(ct_runtime_text_pos_new(line, col), ct_runtime_text_pos_new(line, (col + len)));
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:183 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:214 */
 int ct_frontend_lex_ts_line(struct frontend_lex_TokenStream * ts) {
     if (((!ts) || (!ts->lex)))     {
         return 1;
     }
     return ct_frontend_lex_lex_tokline(ts->lex);
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:189 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:220 */
 int ct_frontend_lex_ts_col(struct frontend_lex_TokenStream * ts) {
     int col;
     if (((!ts) || (!ts->lex)))     {
@@ -378,20 +391,20 @@ int ct_frontend_lex_ts_col(struct frontend_lex_TokenStream * ts) {
     col = ((ct_frontend_lex_lex_tokstart(ts->lex) - ct_frontend_lex_lex_lstart(ts->lex)) + 1);
     return ((col < 1) ? 1 : col);
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:199 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:230 */
 int ct_frontend_lex_ts_trunc(struct frontend_lex_TokenStream * ts) {
     if (((!ts) || (!ts->lex)))     {
         return 0;
     }
     return ct_frontend_lex_lex_toktrunc(ts->lex);
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:205 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:236 */
 void ct_frontend_lex_ts_clear_trunc(struct frontend_lex_TokenStream * ts) {
     if ((ts && ts->lex))     {
         ct_frontend_lex_lex_set_toktrunc(ts->lex, 0);
     }
 }
-/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:210 */
+/* selfhost/ct-ast/frontend/lex/TokenStream.h.ct:241 */
 void ct_frontend_lex_ts_set_tok(struct frontend_lex_TokenStream * ts, int kind) {
     if ((ts && ts->lex))     {
         ct_frontend_lex_lex_set_tok(ts->lex, kind);
