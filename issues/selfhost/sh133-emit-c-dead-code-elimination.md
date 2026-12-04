@@ -6,7 +6,7 @@
 | 定性 | 产物质量/体积；不改语言语义与程序可观察行为 |
 | 严重度 | **High（P1）** |
 | 锚点 | `7cfdb2a3a`（v1.2.6）；本卡 §2 实测 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批，2026-12-04 追加；不晚于 `1.3.0`） |
 | 负责人 | DEV（TGraph/emit）；REV（可达性口径与 golden 签收）；VERIFY（体积/符号证据） |
 | 依据 | 3 行 `String` 程序 `--emit-c=single` 产 **636 行**；同程序 `multi` = 用户 28 + `ct_runtime.c` 610 + `ct_runtime.h` 92；`"hello".println()` 仅 20 行。根因是活性只到单元级、发射器整单元输出 |
@@ -14,13 +14,13 @@
 
 ## 1 范围
 
-1. **只裁运行时（内置层）**：`is_builtin_unit` 为真的单元里，从「入口 + 用户单元引用」不可达的自由函数、固有 `impl` 方法与 trait `impl` 方法不进入 `--emit-c` 产物（`multi` 与 `single` 同口径）。
+1. **只裁运行时的函数/方法（内置层）**：`is_builtin_unit` 为真的单元里，从「入口 + 用户单元引用」不可达的自由函数、固有 `impl` 方法与 trait `impl` 方法不进入 `--emit-c` 产物（`multi` 与 `single` 同口径）；vtable 是独立对象，口径见第 4 条。
 2. **用户单元完整保留**：`main` 之外的 `pub` 函数、用户 `impl` 方法一律照发，C 宿主仍可直接调用；本卡不裁用户代码。
 3. **声明与定义一起裁**：`ct_runtime.h` / single 文件头段只声明实际保留的运行时符号，避免「有声明、无定义」。
-4. **vtable 槽裁剪**：无任何接口派发的 vtable 整表不发射；有派发时只初始化可达槽（C 指定初始化器缺省槽为 `NULL`，调用点必须保证不命中）。仅对内置层的表生效。
+4. **vtable 槽裁剪**：`--emit-c` 的 `multi` / `single` 对内置层与用户单元的 vtable 同口径裁剪——无任何接口派发的整表不发射；有派发时只初始化可达槽（C 指定初始化器缺省槽为 `NULL`，调用点必须保证不命中）。`--lib` 的 vtable 整表全量；默认 `ct build` 只裁内置层的表。口径与 [TEST-31](../testing/test31-emit-size-budget.md) §1.5 的用户 trait 夹具及 [D-038](../../docs/decisions/D-038.md) §2.5 规则 1 一致（2026-12-04 REV 复核后由 EDITOR 修订，见 §8.3）。
 5. **`--lib` 不裁**：契约面全量为所有已加载单元 + 所有 `pub` + 实例/vtable，本项目不读取 keep-set；由 [TEST-32](../testing/test32-lib-contract-full-surface.md) 守卫。
 6. **默认 `ct build` 不在此卡**：自用可执行产物的裁剪见 [SH-135](sh135-default-build-dead-code-elimination.md)；两卡共用同一 keep-set。
-6. **普通 `ct build`（不带 `--emit-c`）的每单元 `.c` 本卡不改**，避免与逐字节口径冲突。
+7. **普通 `ct build`（不带 `--emit-c`）的每单元 `.c` 本卡不改**，避免与逐字节口径冲突。
 
 ## 2 现状实测（2026-12-04，`ct v1.2.6`）
 
@@ -144,3 +144,56 @@ multi `ct_runtime.c` 555→69 行、`ct_runtime.h` 57→43 行、single 553→98
 `test/modules/p39_lib/baseline.sha` 的 3 条 `ct_runtime.h` 哈希随裁剪更新；
 `test/ast/sh120_split.sh` 的 U16 路径断言改为只要求 String/U16String/Vec
 （Str/U16Str 在该路径上确为死 decl）。
+
+## 8 REV 复核与收口（2026-12-04，DCE 批次）
+
+独立复核报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md)。
+结论：**verified（机制偏差接受）**；A1–A9 全部通过。REV 以冻结 seed 独立复跑：
+`check-emit-size: OK (37 checks)`、`lib-contract: OK (27 checks)`、
+`sh131-portability: 26 passed, 0 failed`，并用基线 `2826ed3b9` 的 seed 复现红侧
+（636 / 610 行、8 + 2 个死符号、无派发 vtable 仍发射）。
+
+### 8.1 机制偏差（REV 接受）
+
+keep-set 落在发射产物的 decl 级名字闭包（`RuntimeAmalgam.h.ct` 的 `tr_trim_core` 等），
+未建 §3.1 的 TGraph decl→decl 图、未挂 `LModulePlan`。REV 判为**接受**：D-038 的
+不变式是「自用面按入口可达性裁剪、契约面全量」，不是「图必须叫 TGraph」；闭包是
+**过近似**（名字出现即保留、类型/前向/预处理恒保留），不会错删；TGraph 重构的收益是
+消除下列残余，风险与工作量不在 `v1.2.6` 收口前追加。若将来要求图化，另开重构卡，
+不改变本卡验收结论。
+
+### 8.2 已登记边界 U2：声明/定义同裁只对 `ct_runtime.h` 成立
+
+`--emit-c` 的用户段仍固定带 `extern void ct_U16String_Drop_drop(void *self);`
+（`hello_str` / `hello_lit`，运行时段均无定义）与
+`extern void ct_String_Drop_drop(...)`（`hello_lit` 无定义）；§1.3 的「声明与定义
+一起裁」只对 `ct_runtime.h` 成立。该行在基线就存在，**不是本卡引入的回归**；真正的
+修法是把 keep-set 移入 `LModulePlan`（§3.1 原机制），建议另立卡，不在本批扩面。
+本卡不声称「无声明-无定义」已全量成立，也不把它写成「已修复」。
+
+### 8.3 卡文修订 U3：用户 vtable 按 `--emit-c` 同口径裁剪
+
+原 §1.4「仅对内置层的表生效」与 TEST-31 §1.5 的用户 trait 夹具、D-038 §2.5 规则 1
+及实现（`--emit-c` 裁用户表）冲突。按 REV 建议修订 §1.4、不回退实现：`--emit-c`
+两种形态都裁用户表；`--lib` 整表全量；默认 `ct build` 只裁内置层。修订后卡文与
+[TEST-31](../testing/test31-emit-size-budget.md) / [D-038](../../docs/decisions/D-038.md) 一致。
+
+### 8.4 红证 sha 登记 U4：侧支提交，逐文件相同
+
+本批 issue / 提交引用的部分红证 sha 在侧支（`issue/sh133`、`issue/sh135`、
+`issue/reachfix`），不在本树 HEAD 祖先；树干上的实际提交：
+
+| 引用 sha（侧支） | 实际树干提交 |
+| --- | --- |
+| `2b50418b9`（TEST-31 红） | `93886c7bd` |
+| `94a9761b4`（SH-135 红） | `d4401dd4a` |
+| `b6254dc1f`（SH-136 红） | `611f39858` |
+
+两侧文件逐字节相同；T-7 的父提交关系在树干上成立（SH-135 / SH-136）。TEST-31 红证
+与 SH-133 实现之间隔着 TEST-32 的测试提交，属批次内顺序，不影响产品结论。此处如实
+记账，不追改已提交的卡片正文。
+
+### 8.5 结论
+
+`--emit-c` 的 decl 级 DCE 在仓库内落地并复核通过，状态置 **`verified`**；版本仍
+`1.2.6`，`1.3.0` 仅处于「仓库内已准备」，**未 bump、未 tag**；发布动作由所有者手工执行。

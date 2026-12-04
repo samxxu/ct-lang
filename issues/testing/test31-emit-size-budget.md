@@ -6,7 +6,7 @@
 | 定性 | 门禁/预算/ratchet，不是语言特性 |
 | 严重度 | **High（P1；没有预算门禁则 SH-133 无法证明有效、也无法防回退）** |
 | 锚点 | `7cfdb2a3a`（v1.2.6）；本卡 §2 实测 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批；红证先于 [SH-133](../selfhost/sh133-emit-c-dead-code-elimination.md)） |
 | 负责人 | TEST（脚本/夹具）；VERIFY（基线）；REV（阈值签收） |
 | 依据 | `hello` 3 行 → `--emit-c=single` 636 行；`multi` 用户 28 + runtime 610 + header 92；无任何门禁约束「产物行数与真实依赖成比例」 |
@@ -183,3 +183,24 @@ ok   determinism trait_vtbl/single
 
 check-emit-size: OK (37 checks)   # exit 0
 ```
+
+## 9 REV 复核与收口（2026-12-04，DCE 批次）
+
+独立复核报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) §2。
+结论：**verified**，A1–A8 全部满足，无未过项。
+
+- 绿证独立复跑：`check-emit-size: OK (37 checks)` 连续两次一致；确定性 6 例
+  （3 夹具 × 2 形态）路径归一后逐字节一致。
+- 红证独立复跑：以基线 `2826ed3b9` 自身的冻结 seed 构建编译器后跑同一脚本，
+  `check-emit-size: FAIL (27 passed, 10 failed)`，636 / 610 行、8 + 2 个死符号、
+  vtable 两条失败，与卡片 §7 逐项吻合；正向符号项在红/绿两侧都通过，证明断言
+  不是「全删即绿」。
+- 接线：`check-all.sh` 以 `--soft` 调用（红树 exit 0），macOS CI 硬跑（`.github/workflows/ci.yml`）；
+  REV 实测硬路径在红树 exit 1、绿树 exit 0，A7「软不阻塞、硬失败非 0」成立。
+- 预算只降不升：140 / 40 / 110 / 25 / 10，5 条 `G5` 行写入 `test/codegen-baseline.tsv`
+  （实测 126 / 28 / 91 / 20 / 3）。
+- 红证 sha 的侧支对应（U4）登记在 SH-133 §8.4：提交引用的 `2b50418b9` 在树干上为
+  `93886c7bd`，两树逐文件相同；TEST-31 红与 SH-133 实现之间隔着 TEST-32 测试提交，
+  属批次内顺序。
+
+版本仍 `1.2.6`；未 push、未 tag；`1.3.0` 仅「仓库内已准备」，发布动作由所有者手工执行。

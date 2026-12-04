@@ -6,7 +6,7 @@
 | 定性 | 门禁/契约不变量，不是语言特性 |
 | 严重度 | **High（P1；D-038 的双面规则需要硬守卫）** |
 | 锚点 | `7cfdb2a3a`（v1.2.6）；`br_lib` 不调用 `setup_builtin_live`（`Module.h.ct` 5319 只在 `br_emit`） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批；可先于 SH-133 转绿，锁住现状） |
 | 负责人 | TEST（脚本/夹具）；VERIFY（符号快照）；REV（契约面签收） |
 | 依据 | 2026-12-04 实测：只用 `String` 的 lib 仍归档 Vec/Option/Result/Str/String/U16Str/U16String 七单元，`nm` 有 `ct_String_*` 28、`ct_Str_*` 20、`ct_U16String_*` 38；`--lib` 当前已是全量，但无门禁锁住 |
@@ -119,3 +119,21 @@ $ LIB_CONTRACT_BASELINE=/tmp/bad.tsv sh test/ast/lib_contract.sh ./.temp/ct-dev
 FAIL lib-contract: symbol family ct_String_ = 28 (baseline 99)
 lib-contract: FAIL (26 passed, 1 failed)   # exit 1
 ```
+
+## 8 REV 复核与收口（2026-12-04，DCE 批次）
+
+独立复核报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) §6。
+结论：**verified**，A1–A7 全部满足。
+
+- 独立复跑 `lib-contract: OK (27 checks)`：7 个已加载层单元的 `.c/.o/.h` 与归档、
+  7 个 `G6` 族计数、`a` / `b` 符号集与 `.abi.h` 相同且私有调用图确实不同、
+  `Vec<String>` 类型边、`.abi.h` 无布局 + `lang51_export_layout.sh` 绿、两次构建一致。
+- 负例（门禁非空转）：把 `G6` 的 `ct_String_` 基线改成 99 后
+  `lib-contract: FAIL (26 passed, 1 failed)`，exit 1。
+- 接线：`check-all.sh` 硬门禁 15，缺失套件 fail-closed。
+- 已登记缺口（不阻断本卡）：脚本锁单元集合、符号族与 `.abi.h`，**不锁 vtable 内容**；
+  `--lib` vtable 整表全量只有 SH-133 复核时的一次手工验证（临时 lib 夹具 `.greet` /
+  `.bye` 两槽都在），未入库为自动回归。该缺口与 SH-133 的 U2 同属「keep-set 进
+  `LModulePlan`」后续项，不在本批扩面。
+
+版本仍 `1.2.6`；未 push、未 tag；`1.3.0` 仅「仓库内已准备」，发布动作由所有者手工执行。

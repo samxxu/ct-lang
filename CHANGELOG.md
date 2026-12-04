@@ -12,8 +12,14 @@
 > 把版本落点一起移动到 `1.3.0`、补本段日期并创建 annotated tag。
 
 本批为**破坏性 MINOR**（D-037 的 ABI 方向 C），不是 patch；主要交付是
-[LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`），
-另含 `v1.2.6` tag 之后入树的 fix 与测试台账收口。
+[LANG-51](issues/lang/lang-51-exported-header-generic-layout.md)（`verified`）与
+生成 C 的 DCE 批次（[SH-133](issues/selfhost/sh133-emit-c-dead-code-elimination.md) /
+[SH-135](issues/selfhost/sh135-default-build-dead-code-elimination.md) /
+[TEST-31](issues/testing/test31-emit-size-budget.md) /
+[TEST-32](issues/testing/test32-lib-contract-full-surface.md) 均 `verified`，
+[SH-134](issues/selfhost/sh134-core-unit-split.md) `rejected`），另含 `v1.2.6` tag
+之后入树的 fix 与测试台账收口。**本段只表示仓库内已准备完毕；版本号与 tag
+仍由所有者手工执行。**
 
 ### 破坏性变更：LANG-51 导出头 ABI 方向 C
 
@@ -49,6 +55,33 @@
 8. **不回归**：`Foo { Vec<Foo*> }` 指针字段、`Vec<int>`、`Map<int,int>`、`Vec<Foo *>`、
    `Map<char *, Foo *>` 不变。
 
+### DCE 批次：自用面裁剪 + 契约面守卫（`v1.2.6` tag 之后入树）
+
+按 [D-038](docs/decisions/D-038.md) 的「契约面全量、自用面裁剪」，生成 C 的自用产物
+不再整单元输出；独立复核报告见
+[DCE 批次复核](docs/reviews/2026-12-04-dce-batch-rev.md)。
+
+- **`--emit-c`（SH-133，`verified`）**：`multi` / `single` 按 decl 级可达性裁剪运行时
+  定义与声明；无派发的 vtable 整表不发射，部分派发只初始化可达槽；`--lib` 不裁。
+  `hello_str` 的 `single` 636 → 126 行、`multi` 运行时 610 → 91 行；契约面
+  `lib-contract: OK (27 checks)` 与 `sh131-portability: 26 passed` 不变。
+- **默认 `ct build`（SH-135，`verified`）**：同一 keep-set 作用于内置单元 `.c` / `.h`；
+  用户单元完整保留，`--lib` 不读取 keep-set；缓存仍按内置单元强制 dirty，增量与
+  clean 构建逐字节一致。`hello_str` 的 `String.c` 393 → 83 行、`Str.c` 290 → 32 行。
+- **体积门禁（TEST-31，`verified`）**：`check-emit-size.sh` 锁 5 条预算
+  （140 / 40 / 110 / 25 / 10，只降不升）与死符号 / vtable / 行为 / 确定性，共 37 项；
+  `check-all` 软接线、macOS CI 硬跑。
+- **契约面守卫（TEST-32，`verified`）**：`test/ast/lib_contract.sh` 锁 `--lib` 的
+  7 个层单元、符号族、`.abi.h` 与 A/B 变体一致性，共 27 项，接为 `check-all` 硬门禁 15。
+- **SH-136（`verified`）**：`ct_spell_plan_add_mappro` 的 `reach[64]` 与
+  `seen[64][256]` 改为按单元表 / 行数动态增长，>64 单元构建不再越界写；70 单元与
+  95 单元自举在 ASan/UBSan 下 0 报告。
+- **SH-134（`rejected`）**：decl DCE 已让按需产物（`len`-only 69 行 / `slice`-only
+  97 行）达标，拆 `lib/core` 大单元无额外收益、槽表改造风险不对称；不执行拆分。
+- **证据链（U4）**：红证 `2b50418b9` / `94a9761b4` / `b6254dc1f` 在侧支，树干对应
+  `93886c7bd` / `d4401dd4a` / `611f39858`（逐文件相同）；登记在
+  [SH-133](issues/selfhost/sh133-emit-c-dead-code-elimination.md) §8.4。
+
 ### 继承自 `v1.2.6` 的 ABI / 源码兼容说明
 
 - **LANG-50（fail-closed 前置）**：布局不可见的导出头按值使用在 Ct 阶段硬错；`1.3.0`
@@ -66,6 +99,8 @@
 - **LANG-51 F1–F5 / REV P1/P2**：p88 pin 复测、互递归与非递归前向引用改 Ct 固定诊断、
   完整布局 Drop 的两处漏放与 `Option`/`Result` move 修复、英文 §4.11.2 镜像、
   属主头字段/ABI 面断言、seed 重钉；`lang51` 41/0。
+- **DCE 批次**：TEST-31 / SH-133 / SH-135 / SH-136 / TEST-32 全部落地并 REV `verified`；
+  SH-134 实测后 `rejected`（DCE 已达成按需，拆分无额外收益）。详见上一节。
 - **TEST-28 / TEST-30 台账**：`test/errors` 恢复驱动（35 active / 26 retired + selftest）；
   TEST-30 修回基线行数、新增跨机记录骨架（Linux 行仍 pending）。
 - **SEC-27 / SH-129**：REV 复核后转 `verified`；安全残余仍按威胁模型接受项保留。
@@ -74,6 +109,20 @@
 
 ### 已知边界（如实登记，不阻断本批准备）
 
+- **`--emit-c` 不是稳定 C ABI**：自用面按可达性裁剪，运行时声明面随入口缩小；
+  直接调用运行时私有符号的 C 宿主应改用 `--lib`（契约面全量）。
+- **用户 vtable 未派发槽可能为 `NULL`**：`--emit-c` 两种形态对内置层与用户单元的
+  vtable 同口径裁剪；有派发时只初始化可达槽，未派发槽为 `NULL`，调用点必须保证
+  不命中。`--lib` 的 vtable 整表全量；默认 `ct build` 只裁内置层。
+- **声明面缩小（U2）**：`--emit-c` 用户段仍可能带 `extern` 声明而无定义（实测
+  `ct_U16String_Drop_drop`、`ct_String_Drop_drop`）；「声明与定义一起裁」只对
+  `ct_runtime.h` 成立。该现象在 `v1.2.6` 前已存在，不是 DCE 批次回归；修法是把
+  keep-set 移入 `LModulePlan`，另立卡，不在本批声称已修。
+- **shim 根未实现**：DCE 的根集合不读取 `*.shim.h` / `*.shim.c` 文本；当前仓库所有
+  shim 都不命名内置运行时符号（`grep` 0 命中），将来若命名会在链接期显式失败，
+  不会静默错删。
+- **DCE 机制偏差**：keep-set 落在发射产物的 decl 级名字闭包，未迁入 `TGraph`；
+  REV 已接受（过近似、不会错删），图化重构不在本批。
 - **指针前向引用**：`Vec<B *>` 写在 `B` 之前仍只在 `cc` 失败；不属本次按值形态，
   见 [LANG-51 §11.4](issues/lang/lang-51-exported-header-generic-layout.md)。
 - **用户泛型双实参**：`Pair<A,B>` 两个非内建按值实参仍无法由单一头闭合，
@@ -81,8 +130,6 @@
 - **Linux LSan**：本机 Apple clang 无 LSan，macOS `leaks` 0/0 不等价于 Linux CI；CI 腿未在本机执行。
 - **GCC / 跨机**：`test/codegen-baseline.tsv` 仍无 `compiler=gcc` 行，跨机记录只有
   macOS 参考行，见 [TEST-30](issues/testing/test30-codegen-quality-gates.md) §8。
-- **体积批未收口**：SH-133 / SH-134 / SH-135、TEST-31 / TEST-32 仍 `open`，
-  不在本段声称交付。
 
 ### 发布动作（所有者手工，本段不作完成声明）
 

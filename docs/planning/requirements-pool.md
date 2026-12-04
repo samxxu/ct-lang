@@ -619,10 +619,10 @@ v0-PH-52 的 D52-6 指向本条。
 | `what` | 按产物口径分两类：**自用面**（默认 `ct build` 可执行、`--emit-c=multi/single`、compile 模式）不得包含从入口不可达的 Ct 函数、方法与 vtable 槽，运行时（`lib/core`）只发实际被用户代码或其传递调用触达的定义与声明；**契约面**（`ct build --lib` + `.abi.h`）必须全量——所有已加载单元、所有 `pub`、所有实例/vtable，不得依赖任何 consumer 或本次调用图。 |
 | `why` | 用户 2026-12-04：3 行 `hello.ct` 的 `--emit-c=single` 产物 636 行，用户会据此判断编译器代码质量差。实测根因不是运行时本身必需，而是活性判定只到单元级、发射器整单元输出：`String.h.ct` 629 行在只用 `println()` / `release()` 时也全量进入产物。体积应当反映真实依赖，而不是源文件的组织方式。 |
 | `priority` | **P1（用户可见质量；`v1.2.6` 代码生成批，不晚于 `1.3.0`）** |
-| `status` | `planned`（施工卡 [SH-133](../../issues/selfhost/sh133-emit-c-dead-code-elimination.md) / [SH-135](../../issues/selfhost/sh135-default-build-dead-code-elimination.md)；门禁 [TEST-31](../../issues/testing/test31-emit-size-budget.md) / [TEST-32](../../issues/testing/test32-lib-contract-full-surface.md)；逐字节口径由 [D-038](../decisions/D-038.md) 授权） |
+| `status` | `done`（DCE 批次 2026-12-04 复核：SH-133 / SH-135 / SH-136 / TEST-31 / TEST-32 `verified`，SH-134 实测后 `rejected`；逐字节口径由 [D-038](../decisions/D-038.md) 授权；报告 [2026-12-04-dce-batch-rev](../reviews/2026-12-04-dce-batch-rev.md)） |
 | `owner` | REQ（待指派）；DEV；VERIFY（体积/符号证据）；REV（golden 签收） |
 | `last-touched` | 2026-12-04 |
-| `block` | 空（未阻塞；SH-134 的单元拆分是条件项，见该卡） |
+| `block` | 空（未阻塞；SH-134 已按实测 `rejected`，见该卡 §7） |
 
 ### 验收判据（实现后生效，可执行）
 

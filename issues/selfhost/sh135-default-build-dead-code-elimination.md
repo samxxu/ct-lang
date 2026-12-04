@@ -6,7 +6,7 @@
 | 定性 | 自用产物质量/体积；不改语言语义、运行时行为与 `--lib` 契约面 |
 | 严重度 | **High（P1；与 SH-133 同一口径，覆盖默认构建）** |
 | 锚点 | `7cfdb2a3a`（v1.2.6）；`Module.h.ct` 5295 已强制重发内置单元 |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | **v1.2.6**（代码生成批；排在 [SH-133](sh133-emit-c-dead-code-elimination.md) 之后） |
 | 负责人 | DEV（`br_emit` / 计划传递）；REV（keep-set 口径与 golden）；VERIFY（缓存/符号证据） |
 | 依据 | 默认 `ct build` 仍按单元整发：`hello_str` 在用到的 `String.c` 里带全部约 30 个方法。自用产物（给用户运行）没有 ABI 义务，应当裁到入口可达集；`--lib` 是契约面，保持全量 |
@@ -194,4 +194,28 @@ selfhost/ct-ast selfhost/ct-ast/main.ct`）成功、`-v` 正确，`Vec.c` 692 ->
 
 范围外（未做）：不改 SH-134（不拆 lib/core）；不裁用户单元；不改 `--lib` /
 `.abi.h` / `--emit-c` 两形态；不改 ABI，也不改程序可观察行为。版本仍为 1.2.6；
-未 push、未 tag。SH-135 状态仍 `open`，等 REV 复核。
+未 push、未 tag。SH-135 状态 `verified`（REV 复核见 §10）。
+
+## 10 REV 复核与收口（2026-12-04，DCE 批次）
+
+独立复核报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) §4。
+结论：**verified**，A1–A8 全部满足。
+
+- 红证：基线 `69a11cc8e` 的冻结 seed 上 `sh135-default-trim: FAIL (16 passed, 4 failed)`，
+  失败项正是 8 + 2 个死定义、4 条死原型与「删 `println` 后内置 `.c` 不变」；绿证
+  `sh135-default-trim: OK (20 checks)`，覆盖定义/原型同口径、行为、原地重建双向、
+  用户单元完整、`--lib` 全量与两 outdir 逐字节。
+- 缓存：内置单元每次强制 dirty（`Module.h.ct`），keep-set 不进 `cache_key`；REV 实测
+  增量与 clean 构建一致，未把旧死代码或缺失函数带回。
+- 体积：`hello_str` 默认构建 `String.c` 393 → 83 行、`Str.c` 290 → 32 行；未被调用的
+  用户 `pub` 函数完整保留。
+- 自证与 sanitizer：用被裁后的编译器默认构建自身成功（`ct2 -v` = `ct-ast v1.2.6`），
+  重发 `--emit-c` 与 `bootstrap/ct-ast` 逐字节一致；ASan/UBSan 默认构建 0 报告、
+  产物运行 `Hello, Ct!`、退出 0。
+- 已登记边界（不阻断本卡）：`*.shim.h` / `*.shim.c` 文本不加入 root 集合；当前仓库
+  所有 shim 都不命名内置运行时符号（`grep` 0 命中），将来若命名会在链接期显式失败，
+  不会静默错删；`--emit-c` 用户段的 `extern` 声明面问题（U2）登记在 SH-133 §8.2。
+- 红证 sha 的侧支对应（U4）登记在 SH-133 §8.4：卡片引用的 `94a9761b4` 在树干上为
+  `d4401dd4a`，两树逐文件相同。
+
+版本仍 `1.2.6`；未 push、未 tag；`1.3.0` 仅「仓库内已准备」，发布动作由所有者手工执行。

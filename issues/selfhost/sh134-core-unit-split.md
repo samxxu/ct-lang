@@ -6,13 +6,16 @@
 | 定性 | 库结构与单元活性；不改语言语法、运行时行为与导出 ABI |
 | 严重度 | **Medium（P2；只有 SH-133 后仍有体积缺口才执行）** |
 | 锚点 | `7cfdb2a3a`（v1.2.6）；`lib/core/String.h.ct` 629 行、`Vec.h.ct` 734 行 |
-| 状态 | **open** |
+| 状态 | **rejected** |
 | 窗口 | **v1.2.6**（代码生成批；排在 [SH-133](sh133-emit-c-dead-code-elimination.md) 之后） |
 | 负责人 | DEV（module/BuiltinLayer + lib/core）；REV（ABI 与 golden 签收）；VERIFY（按需加载证据） |
 | 依据 | 活性判定是单元级；`String.h.ct` 一个文件同时装着 `String` 布局/生命周期、打印、切片、转换、查找和 `impl Str` 扩展。拆小后现有单元级活性即可少拉很多 |
 | 关联 | [SH-133](sh133-emit-c-dead-code-elimination.md)、[TEST-31](../testing/test31-emit-size-budget.md)、[SH-126](sh126-selfhost-large-unit-split-backlog.md)、[SH-120](sh120-str-string-split.md) |
 
 ## 1 执行条件（先测后拆）
+
+> 2026-12-04 实测结论：执行条件 1 成立（TEST-31 预算已达标、`ct_runtime.c` 无非导出
+> 死定义），按该条把本卡转 `rejected`；拆分收益实测为零，数据与裁定见 §7。
 
 本卡是**条件项**，不是 SH-133 的前置：
 
@@ -60,3 +63,29 @@
 - 不拆 `Vec` 的模板/实例机制，不改 `Vec` 布局与元素胶水。
 - 不改 `Map` / `Box` / UTF-16 的既有拆分边界。
 - 不为缩小产物而删任何公开 API 或改变诊断。
+
+## 7 收口（REQ，2026-12-04，DCE 批次）
+
+REV 独立复核实测（报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) §7；
+SH-133 / SH-135 / TEST-31 均已 `verified`）：
+
+| 执行条件 | 实测 | 判定 |
+| --- | --- | --- |
+| TEST-31 预算已达标 | 126/140、28/40、91/110、20/25、3/10 | 成立 |
+| `ct_runtime.c` 无非导出的死定义 | 5 个定义（`ct_str_view`、`Drop_drop`、`as_str`、`println`、`release`）全部被保留项按名引用/保守 Drop；只剩静态 `ct_str_live` 与用户段 extern 声明 | 基本成立（残余不可由拆分消除） |
+| 拆分能带来按需收益 | 只调 `len()`：runtime 69 行，只含 `ct_String_len`/`release`/`Drop`；只调 `byte_slice()`：97 行，无打印单元 | **decl DCE 已达成，拆分无额外收益** |
+
+**结论：`rejected`（作为本批的体积杠杆，不执行拆分）。理由：**
+
+1. **按需已达成**：SH-133 的 decl 级 DCE 已让 `len`-only / `slice`-only 的产物只带
+   真正用到的运行时（69 / 97 行），A1 / A2 在不拆分的当前树上已满足；拆分不再带来
+   可观测的体积或加载收益。
+2. **风险与收益不对称**：拆分要同步扩 9 槽表、`Driver::load_builtin` 的固定 8、
+   `Module::br_emit` 的 `bu[9]`/`bh[9]`、`ct_unit_needs_layer` 配对、liveness 行与
+   header 列表；任何一处漏改都会让单元不可达或永远加载，而收益已被 DCE 覆盖。
+3. **不为拆而拆**：本卡 §1.3 要求每个新单元有「只在对应 API 使用时加载」的正例；
+   当前 decl DCE 已用同一批夹具证明按需，无需再以源码组织承担该证明。
+
+**不沿用本卡的条件结论。** 若将来预算目标低于当前 69–97 行，或明确以源码组织 /
+编译期为目标，另立卡并以新的实测重新论证；届时再评估槽表改造。本卡不因 `rejected`
+删除原文，条件与判据保留作历史依据。

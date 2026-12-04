@@ -6,7 +6,7 @@
 | 定性 | **内存安全**：栈数组越界写（CWE-121，UB）；不改语言语义、ABI 与正常输入下的产物内容 |
 | 严重度 | **P1**（SH-135 实现提交已把它登记为既有缺陷并注「另报」；自举 95 单元必现） |
 | 锚点 | `a1f2d30ce`（v1.2.6）；[`Module.h.ct:1385`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L1381-L1389) `int reach[MAX_UNITS]`，[`MAX_UNITS = 64`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L125)，单元表已按需倍增（[`ensure_unit_capacity`](../../selfhost/ct-ast/frontend/module/Module.h.ct#L2810-L2835)） |
-| 状态 | **open** |
+| 状态 | **verified** |
 | 窗口 | v1.2.6 fix（版本位不动，仍 1.2.6；seed 重新生成） |
 | 负责人 | DEV（模块层修复 + seed）；REV（越界/释放路径复核）；VERIFY（sanitizer 红绿） |
 | 依据 | [SH-135](sh135-default-build-dead-code-elimination.md) §9：默认自举构建在 ASan/UBSan 下暴露 `ct_spell_plan_add_mappro` 的 `int reach[MAX_UNITS]` 栈溢出；本卡单独立案修复 |
@@ -234,7 +234,7 @@ $ grep -n 'CTC_VERSION "' selfhost/ct-ast/main.ct
 57:#define CTC_VERSION "1.2.6"
 ```
 
-版本仍 `1.2.6`；未 push、未 tag。SH-136 状态仍 `open`，等 REV 复核。
+版本仍 `1.2.6`；未 push、未 tag。SH-136 状态 `verified`（REV 复核见 §9）。
 
 ## 8 范围外
 
@@ -242,3 +242,25 @@ $ grep -n 'CTC_VERSION "' selfhost/ct-ast/main.ct
   与“首次出现优先”的去重顺序。
 - 不改单元表 / 缓存 / 发射选择；不把 `seen` 变成第二套排序。
 - 不 bump 版本、不 push、不 tag；不动 `docs/phases` 与 phase 退出判据。
+
+## 9 REV 复核与收口（2026-12-04，DCE 批次）
+
+独立复核报告：[2026-12-04 DCE 批次复核](../../docs/reviews/2026-12-04-dce-batch-rev.md) §5。
+结论：**verified**，A1–A8 全部满足。
+
+- 红证：基线 `a1f2d30ce` 的冻结 seed 上 `sh136-reach-overflow: FAIL (2 passed, 7 failed)`，
+  含 `Module.h.ct:5529:9: runtime error: index 64 out of bounds for type 'int[64]'` 与
+  ASan `stack-buffer-overflow`；与卡片 §6 逐字吻合。
+- 绿证：同一脚本 `sh136-reach-overflow: OK (9 checks)`；70 单元构建 exit 0、无 sanitizer
+  报告，`u69.c` 存在、71 个用户 `.c` 证明单元表确已越 `MAX_UNITS`；B 段去重/长行/
+  超 64 行断言全过。
+- 自举：95 单元在 ASan/UBSan 下 `build --emit-c` exit 0、0 报告，重发结果与
+  `bootstrap/ct-ast` 逐字节一致；`check-seed: OK (95 .c + 97 .h, two rebuild rounds
+  byte-identical, hand-edit negative red)`；p88 pin `127487 -> 127515`，9/9 通过。
+- 门禁：`check-sanitizers: OK (710 checks, no sanitizer report)`，显式含
+  `ok SH-136: 70-unit build, reachability row in bounds`。
+- 用户产物不变：修前 `a1f2d30ce` 与 HEAD 的默认 build 及 `--emit-c` 逐文件相同。
+- 红证 sha 的侧支对应（U4）登记在 SH-133 §8.4：卡片引用的 `b6254dc1f` 在树干上为
+  `611f39858`，两树逐文件相同。
+
+版本仍 `1.2.6`；未 push、未 tag；`1.3.0` 仅「仓库内已准备」，发布动作由所有者手工执行。
