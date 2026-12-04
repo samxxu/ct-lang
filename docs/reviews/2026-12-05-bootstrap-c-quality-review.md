@@ -96,7 +96,28 @@
 
 `cppcheck` 没有发现 Clang analyzer 的 5 个 P1 泄漏，说明两个分析器互补而非互相替代；P1 仍以人工代码路径与 Clang analyzer 为准。
 
-### 2.4 `clang-tidy`（选定 6 个大文件）
+### 2.4 `scan-build`
+
+`scan-build`（LLVM 23.1.5）对全部 99 个 C 文件分析完成，报告 **105 bugs**；原始日志 109 条 warning，分类与 `clang --analyze` 完全一致：
+
+```text
+55 deadcode.DeadStores
+14 unix.Malloc
+12 unix.cstring.NullArg
+11 core.NullDereference
+ 7 unix.Stream
+ 4 unix.Errno
+ 4 core.CallAndMessage
+ 2 core.UndefinedBinaryOperatorResult
+```
+
+结论：
+
+- `scan-build` 没有发现新的 checker 类别；它确认了 `clang --analyze` 的 109 条结果；
+- 105 个 HTML bug report 在 `.temp`，可用 `scan-view <dir>` 查看；
+- 仍以人工代码路径确认 P1，不能把 105 条都当缺陷。
+
+### 2.5 `clang-tidy`（选定 6 个大文件）
 
 `clang-tidy 23.1.5` 对 `Driver` / `Parser` / `Symbols` / `Pkg` / `EmitExpr` / `StmtMatch` 运行：
 
