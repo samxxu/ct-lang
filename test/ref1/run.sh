@@ -51,12 +51,13 @@ section_r15() {
     run "fn_size selftest" python3 tools/fn_size.py --selftest
     run "module_check selftest" python3 tools/module_check.py --selftest
 
-    # J-1 §2.3: types.tsv is the pinned type-node inventory. W1 pins the
-    # actual declared rows (218); the plan's 108-node decomposition is the
-    # W6/G1 target, so --expect 108 is an E5-7 criterion, not a W1 one.
+    # J-1 §2.3: types.tsv is the pinned type-node inventory. W1 pinned 218;
+    # W2 R2-2 adds Pos/Span/LineIndex/SourceFile (+4 = 222) and R2-4 NodeRef
+    # (+1 = 223). The plan's 108-node decomposition stays the W6/G1 target, so
+    # --expect 108 is an E5-7 criterion, not a W2 one.
     run "types.tsv present" test -s selfhost/ct-ast/types.tsv
-    run "types.tsv 218 rows, kinds + module.toml mutual inclusion" \
-        python3 tools/module_check.py --types --expect 218
+    run "types.tsv 222 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 222
 
     # J-1 baseline: 8,746 lines at 2d444630f; the ratchet may only go down.
     run "direct_read baseline (max 8746)" \
@@ -161,6 +162,37 @@ section_r12() {
     fi
 }
 
+section_r22() {
+    echo "== R2-2 source: Pos/Span/LineIndex/SourceFile + 198 positional pairs =="
+    # One unit per type (the unit-name lint keeps one main type per unit).
+    for f in Pos Span LineIndex SourceFile; do
+        if [ -f "selfhost/ct-ast/runtime/text/$f.h.ct" ]; then
+            ok "source/$f.h.ct exists"
+        else
+            bad "source/$f.h.ct exists" "missing"
+        fi
+    done
+    # The acceptance is the textual count: no `(int line, int col)` signature
+    # survives anywhere in the tree. Comments were reworded, so a raw count is
+    # the honest gate (a code-view count would hide a comment-only leftover,
+    # which is not the debt this task removes).
+    n=$(grep -rE 'int +line, *int +col' selfhost/ct-ast --include='*.ct' | wc -l | tr -d ' ')
+    if [ "$n" -eq 0 ]; then
+        ok "0 bare (int line, int col) parameter pairs"
+    else
+        bad "0 bare (int line, int col) parameter pairs" "$n remain"
+    fi
+    # The four types are in the pinned inventory and the module declaration.
+    run "types.tsv 222 rows, kinds + module.toml mutual inclusion" \
+        python3 tools/module_check.py --types --expect 222
+    run "recursive module declarations still green" \
+        python3 tools/module_check.py --check --recursive \
+        --baseline tools/ref1-module-baseline.tsv
+    # Behavioural fixture: two instances of every value type, offset <-> line
+    # and column in both directions, borrowed slice.
+    run "source fixture (two instances, offsets)" sh test/ref1/w2_source_run.sh
+}
+
 section_r13() {
     echo "== R1-3 emit no longer imports frontend::module =="
     n=$(grep -rcE '^import frontend::module' selfhost/ct-ast/backend/emit \
@@ -201,15 +233,17 @@ run_section() {
         R1-3) section_r13 ;;
         R1-4) section_r14 ;;
         R1-5) section_r15 ;;
+        R2-2) section_r22 ;;
         all)
             section_r11
             section_r12
             section_r13
             section_r14
             section_r15
+            section_r22
             ;;
         *)
-            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5]\n' "$0" >&2
+            printf 'usage: %s [R1-1|R1-2|R1-3|R1-4|R1-5|R2-2]\n' "$0" >&2
             exit 2
             ;;
     esac

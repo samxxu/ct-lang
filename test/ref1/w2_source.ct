@@ -1,0 +1,63 @@
+/* REF-1 W2 R2-2 fixture: the four `source` types are used, not just declared.
+   Two independent instances of each value type are built and the offset <->
+   (line, column) map and the borrowed slice are asserted. */
+import runtime::text::Pos;
+import runtime::text::Span;
+import runtime::text::LineIndex;
+import runtime::text::SourceFile;
+
+static int one(void)
+{
+    const char *a = "ab\ncd\n";
+    const char *b = "x\ny\nz";
+    struct LineIndex ia;
+    struct LineIndex ib;
+    struct Pos p;
+    struct Pos q;
+    struct SourceFile *fa;
+    struct SourceFile *fb;
+    struct Span s;
+    int n;
+    const char *sl;
+    int bad = 0;
+
+    if (runtime::text::line_index_build(&ia, a, 6) != 0) return 1;
+    if (runtime::text::line_index_build(&ib, b, 5) != 0) return 1;
+    if (ia.count != 2 || ib.count != 3) bad++;
+    runtime::text::line_index_pos(&ia, 0, &p);
+    runtime::text::line_index_pos(&ia, 5, &q);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(1, 1))) bad++;
+    if (!runtime::text::pos_eq(q, runtime::text::pos_new(2, 3))) bad++;
+    if (runtime::text::line_index_offset(&ia, 2, 1) != 3) bad++;
+    runtime::text::line_index_pos(&ib, 4, &q);
+    if (!runtime::text::pos_eq(q, runtime::text::pos_new(3, 1))) bad++;
+
+    fa = runtime::text::source_file_new("a.ct", a, 6);
+    fb = runtime::text::source_file_new("b.ct", b, 5);
+    if (!fa || !fb) return 1;
+    if (fa->path[0] != 'a' || fb->path[0] != 'b') bad++;
+    runtime::text::source_file_pos(fa, 4, &p);
+    if (!runtime::text::pos_eq(p, runtime::text::pos_new(2, 2))) bad++;
+    runtime::text::source_file_span(fa, 1, 5, &s);
+    if (!runtime::text::span_eq(s,
+            runtime::text::span_new(runtime::text::pos_new(1, 2),
+                                    runtime::text::pos_new(2, 3)))) bad++;
+    if (runtime::text::span_cols(
+            runtime::text::span_new(runtime::text::pos_new(1, 2),
+                                    runtime::text::pos_new(1, 5))) != 3) bad++;
+    sl = runtime::text::source_file_slice(fa, 3, 5, &n);
+    if (n != 2 || sl[0] != 'c' || sl[1] != 'd') bad++;
+    sl = runtime::text::source_file_slice(fb, 2, 3, &n);
+    if (n != 1 || sl[0] != 'y') bad++;
+
+    runtime::text::source_file_free(fa);
+    runtime::text::source_file_free(fb);
+    runtime::text::line_index_free(&ia);
+    runtime::text::line_index_free(&ib);
+    return bad;
+}
+
+int main(void)
+{
+    return one();
+}
