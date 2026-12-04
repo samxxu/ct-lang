@@ -1,0 +1,23 @@
+/*
+ * ImportTable.h.ct - the import search roots of one build.
+ *
+The `-I` directories and the namespace root `--ns-root` validates unit
+ * directories against.
+ *
+ * REF-1 W1 R1-1/R1-2: moved out of Module.h.ct into its own unit so the
+ * program model has one main type per file (unit-name-lint) and the type
+ * lives in the module that owns the decision.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+namespace program;
+
+/* The import search roots of one build: the `-I` directories and the
+   namespace root `--ns-root` validates unit directories against. */
+pub struct ImportTable {
+    const char **incdirs;
+    int  ninc;
+    int  inccap;
+    const char *nsroot;
+}

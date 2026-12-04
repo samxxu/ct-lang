@@ -1,0 +1,42 @@
+/*
+ * Program.h.ct - the program model of one build.
+ *
+ * The units, their import roots, the semantic liveness answer and the
+ * run-scoped output paths.  `Module` owns exactly one Program; emit/parse/
+ * cache name the rows through it.
+ *
+ * REF-1 W1 R1-1/R1-2: moved out of Module.h.ct into its own unit so the
+ * program model has one main type per file (unit-name-lint) and the type
+ * lives in the module that owns the decision.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+import program::UnitTable;
+import program::ImportTable;
+
+namespace program;
+
+/* The program model of one build: the units, their import roots, the semantic
+   liveness answer and the run-scoped output paths.  `Module` owns exactly one
+   Program; emit/parse/cache name the rows through it instead of through the
+   driver object, so the model has an owner that is not the build
+   orchestration.  The built-in layer's slots stay on `Module`: they are build
+   state, not program model. */
+pub struct Program {
+    struct UnitTable unit_table;
+    struct ImportTable imports;
+    int  build_mode;
+    /* v1-PH-2 S8: the semantic dependency graph's answer, computed once per
+       build (backend/tir/TGraph.h.ct). `tgraph_done` keeps the per-slot query
+       from re-walking the AST. */
+    int  tgraph_live[9];
+    int  tgraph_done;
+    int  computed_live;
+    /* S1a-0 C2l: the output / map / model paths are run-scoped owned blocks. */
+    char *outdir;
+    char *map_path;
+    int  have_map;
+    char *model_path;
+    int  have_model;
+}

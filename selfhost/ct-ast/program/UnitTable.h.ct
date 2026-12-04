@@ -1,0 +1,23 @@
+/*
+ * UnitTable.h.ct - the loaded translation units of one build.
+ *
+`Program` owns one table; the cache folds each row and the emitter reads the
+ * ranges, but neither resizes it.
+ *
+ * REF-1 W1 R1-1/R1-2: moved out of Module.h.ct into its own unit so the
+ * program model has one main type per file (unit-name-lint) and the type
+ * lives in the module that owns the decision.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+namespace program;
+
+/* The unit table of one build: the loaded translation units and the capacity
+   they grow into. `Program` owns it; the cache folds each unit's dependency
+   rows and the emitter reads the ranges, but neither resizes the table. */
+pub struct UnitTable {
+    struct Unit *units;
+    int  nunits;
+    int  unitcap;               /* S1a-0 C1: grows from MAX_UNITS on demand */
+}

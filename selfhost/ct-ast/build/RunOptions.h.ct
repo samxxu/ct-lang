@@ -1,0 +1,78 @@
+/*
+ * RunOptions.h.ct - one invocation's run options.
+ *
+They decide what the driver builds and how the emitter prints it; the
+ * driver writes them, the emitter reads them through bound pointers.
+ *
+ * REF-1 W1 R1-1/R1-2: moved out of Module.h.ct into its own unit so the
+ * program model has one main type per file (unit-name-lint) and the type
+ * lives in the module that owns the decision.
+ *
+ * License: same as the rest of the compiler (see LICENSE / LICENSE.EXCEPTION).
+ */
+
+namespace build;
+
+/* One invocation's run options.  They decide what the driver builds and how
+   the emitter prints it; they are written by `tool/driver/Driver.h.ct` and
+   read by the emitter through bound pointers, so they are one value object
+   rather than fields mixed into the build state. */
+pub struct RunOptions {
+    /* The source path the banner and diagnostics report. The driver re-points
+       it for each unit in build mode. */
+    int  line_mode;             /* emit `#line`: 0 off, 1 on */
+    int  line_force;            /* -1 mode default, 0 --no-line, 1 --line */
+    /* `prog` is the entry name `-v` and the usage lines print (D44): `ct` when
+       installed under that name, `ctc` for the compatibility alias, `ct-ast`
+       for the development binary. Driver diagnostics keep the published
+       `ctc:` prefix (SH-3 / phase10 non-goal). */
+    const char *prog;
+    int  diag_json;             /* --diagnostics=json */
+    int  diag_codes;            /* --diag-codes: text carries [E-...] / [W-...] */
+    int  diag_emitted;          /* build: warnings already printed before emit */
+    /* `ct check` (19.4): parse and report the semantic findings, write no C.
+       The driver's compile path short-circuits on it after parsing. */
+    int  check_mode;
+    /* PH-85 S85d: `ct build --check-level=off|warn|error` (0/1/2). SH-115:
+       `warn` (1) was the CLI default; v1-PH-1 S3 makes `error` (2) the CLI
+       default, so only an explicit 0 keeps the build path silent. */
+    int  types_level;
+    const char *std_flag;       /* --std=c99 | --std=gnu99 */
+    const char *version;        /* CTC_VERSION, bound by the driver */
+    /* Phase 17.6: the one-step build. `emit_c` keeps the old emit-only shape
+       (`.c` / `.h` into `outdir`, nothing run); otherwise the C goes to
+       `outdir` and the binary lands at `exe`. `cc` / `cflags` / `ldflags` are
+       pass-through: composed into the line, never parsed or validated. */
+    int  emit_c;
+    /* SH-130: 0 = not emitting C, 1 = user TUs + ct_runtime.c/.h,
+       2 = one self-contained .c. */
+    int  emit_layout;
+    int  lib_mode;              /* Phase 39: ct build --lib */
+    int  lib_root;              /* root unit index for --lib */
+    int  model_unit;            /* entry unit for --emit-model/-map */
+    int  abi_mode;              /* 1 while Emitter writes the ABI header */
+    int  abi_exports[256];      /* root function indices in the export set */
+    int  abi_n;
+    int  runtime_checks;        /* --runtime-checks: guard null vtables in build */
+    /* PH-64: `--freestanding` promises the product needs no host runtime: no
+       constructor, no libc, no implicit heap. `--alloc A[,B[,C[,D]]]` maps
+       malloc/free/realloc/calloc onto the target's own symbols. */
+    int  freestanding;
+    /* PH-65 R1 / v1-PH-2 S9: the C boundary policy. -1 resolves per path
+       (strict by default, a package manifest may override); 0 = allow,
+       1 = strict. */
+    int  c_boundary;
+    int  show_c_boundary;
+    /* PH-66 R1: print the libc I/O headers the program's direct calls need. */
+    int  show_io_headers;
+    char alloc_map[256];
+    const char *exe;
+    const char *outdir_opt;
+    const char *cc;
+    /* S1a-0 C2g: the accumulated flags grow from MAX_FLAGS (the old literal
+       1024) to TEXT_LIMIT; the build line appends them verbatim. */
+    char *cflags;
+    int  cflagscap;
+    char *ldflags;
+    int  ldflagscap;
+}

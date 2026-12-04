@@ -34,6 +34,8 @@ import frontend::lex::Lexer;
 import program::Unit;
 import build::UnitGraph;
 import build::BuiltinLayer;
+import build::RunOptions;
+import program::Program;
 import build::RuntimeAmalgam;
 import build::CcCommand;
 import program::MapTable;
@@ -276,117 +278,9 @@ pub trait ModuleOps {
     int  write_model(const char *dest, int prog);
 }
 
-/* The unit table of one build: the loaded translation units and the capacity
-   they grow into. `Program` owns it; the cache folds each unit's dependency
-   rows and the emitter reads the ranges, but neither resizes the table. */
-pub struct UnitTable {
-    struct Unit *units;
-    int  nunits;
-    int  unitcap;               /* S1a-0 C1: grows from MAX_UNITS on demand */
-}
 
-/* The import search roots of one build: the `-I` directories and the
-   namespace root `--ns-root` validates unit directories against. */
-pub struct ImportTable {
-    const char **incdirs;
-    int  ninc;
-    int  inccap;
-    const char *nsroot;
-}
 
-/* The program model of one build: the units, their import roots, the built-in
-   layer's slots, the semantic liveness answer and the run-scoped output paths.
-   `Module` owns exactly one Program; emit/parse/cache name the rows through it
-   instead of through the driver object, so the model has an owner that is not
-   the build orchestration. */
-pub struct Program {
-    struct UnitTable unit_table;
-    struct ImportTable imports;
-    int  build_mode;
-    /* Phase 29 E29-5: the built-in layer is an implicit dependency of every
-       unit, so `Vec` / `Map` work in a multi-unit `ct build` without an import.
-       Phase 34 S9a turns it into a set of files: `Vec.h.ct` keeps the
-       containers, `Option.h.ct` / `Result.h.ct` carry the ecosystem types.
-       SH-126 B3: the loaded slots, their liveness and the count live in
-       `BuiltinLayer`; `Module` asks that object and never indexes the rows. */
-    struct BuiltinLayer builtins;
-    /* v1-PH-2 S8: the semantic dependency graph's answer, computed once per
-       build (backend/tir/TGraph.h.ct). `tgraph_done` keeps the per-slot query
-       from re-walking the AST. */
-    int  tgraph_live[9];
-    int  tgraph_done;
-    int  computed_live;
-    /* S1a-0 C2l: the output / map / model paths are run-scoped owned blocks. */
-    char *outdir;
-    char *map_path;
-    int  have_map;
-    char *model_path;
-    int  have_model;
-}
 
-/* One invocation's run options.  They decide what the driver builds and how
-   the emitter prints it; they are written by `tool/driver/Driver.h.ct` and
-   read by the emitter through bound pointers, so they are one value object
-   rather than fields mixed into the build state. */
-pub struct RunOptions {
-    /* The source path the banner and diagnostics report. The driver re-points
-       it for each unit in build mode. */
-    int  line_mode;             /* emit `#line`: 0 off, 1 on */
-    int  line_force;            /* -1 mode default, 0 --no-line, 1 --line */
-    /* `prog` is the entry name `-v` and the usage lines print (D44): `ct` when
-       installed under that name, `ctc` for the compatibility alias, `ct-ast`
-       for the development binary. Driver diagnostics keep the published
-       `ctc:` prefix (SH-3 / phase10 non-goal). */
-    const char *prog;
-    int  diag_json;             /* --diagnostics=json */
-    int  diag_codes;            /* --diag-codes: text carries [E-...] / [W-...] */
-    int  diag_emitted;          /* build: warnings already printed before emit */
-    /* `ct check` (19.4): parse and report the semantic findings, write no C.
-       The driver's compile path short-circuits on it after parsing. */
-    int  check_mode;
-    /* PH-85 S85d: `ct build --check-level=off|warn|error` (0/1/2). SH-115:
-       `warn` (1) was the CLI default; v1-PH-1 S3 makes `error` (2) the CLI
-       default, so only an explicit 0 keeps the build path silent. */
-    int  types_level;
-    const char *std_flag;       /* --std=c99 | --std=gnu99 */
-    const char *version;        /* CTC_VERSION, bound by the driver */
-    /* Phase 17.6: the one-step build. `emit_c` keeps the old emit-only shape
-       (`.c` / `.h` into `outdir`, nothing run); otherwise the C goes to
-       `outdir` and the binary lands at `exe`. `cc` / `cflags` / `ldflags` are
-       pass-through: composed into the line, never parsed or validated. */
-    int  emit_c;
-    /* SH-130: 0 = not emitting C, 1 = user TUs + ct_runtime.c/.h,
-       2 = one self-contained .c. */
-    int  emit_layout;
-    int  lib_mode;              /* Phase 39: ct build --lib */
-    int  lib_root;              /* root unit index for --lib */
-    int  model_unit;            /* entry unit for --emit-model/-map */
-    int  abi_mode;              /* 1 while Emitter writes the ABI header */
-    int  abi_exports[256];      /* root function indices in the export set */
-    int  abi_n;
-    int  runtime_checks;        /* --runtime-checks: guard null vtables in build */
-    /* PH-64: `--freestanding` promises the product needs no host runtime: no
-       constructor, no libc, no implicit heap. `--alloc A[,B[,C[,D]]]` maps
-       malloc/free/realloc/calloc onto the target's own symbols. */
-    int  freestanding;
-    /* PH-65 R1 / v1-PH-2 S9: the C boundary policy. -1 resolves per path
-       (strict by default, a package manifest may override); 0 = allow,
-       1 = strict. */
-    int  c_boundary;
-    int  show_c_boundary;
-    /* PH-66 R1: print the libc I/O headers the program's direct calls need. */
-    int  show_io_headers;
-    char alloc_map[256];
-    const char *exe;
-    const char *outdir_opt;
-    const char *cc;
-    /* S1a-0 C2g: the accumulated flags grow from MAX_FLAGS (the old literal
-       1024) to TEXT_LIMIT; the build line appends them verbatim. */
-    char *cflags;
-    int  cflagscap;
-    char *ldflags;
-    int  ldflagscap;
-}
 
 /* The build orchestration facade: the collaborators it drives, the output
    path for the current unit, and the two value objects it wires once (the
@@ -408,6 +302,9 @@ pub struct Module {
     /* The program model and the invocation options. */
     struct Program program;
     struct RunOptions opts;
+    /* The built-in layer slots stay with the build orchestration: they are
+       loaded by `Module`, not part of the program model `emit`/`parse` read. */
+    struct BuiltinLayer builtins;
 } use ModuleOps;
 
 /* Declared here, after the struct, so the parameter spells the mangled type. */
@@ -560,7 +457,7 @@ static int ct_unit_dead_builtin(struct Module *self, int u)
 {
     int bs = self->builtin_slot(u);
     if (bs < 0 || !self->program.computed_live) return 0;
-    return !builtin_layer_live(&self->program.builtins, bs);
+    return !builtin_layer_live(&self->builtins, bs);
 }
 
 /* LANG-51: an instance named only by a dead built-in layer unit (the layer
@@ -578,9 +475,9 @@ static int ct_inst_dead_layer(struct Module *self, int ii)
     ins = frontend::sym::ct_insts(&n);
     if (!ins || ii < 0 || ii >= n) return 0;
     if (ins[ii].owner < 0 || !ct_unit_is_builtin(self, ins[ii].owner)) return 0;
-    for (bi = 0; bi < builtin_layer_count(&self->program.builtins); bi++)
-        if (builtin_layer_unit(&self->program.builtins, bi) == ins[ii].owner)
-            return !builtin_layer_live(&self->program.builtins, bi);
+    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
+        if (builtin_layer_unit(&self->builtins, bi) == ins[ii].owner)
+            return !builtin_layer_live(&self->builtins, bi);
     return 0;
 }
 
@@ -601,15 +498,15 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
         return ct_shell_inc(unit, pos, "#include \"ct_runtime.h\"");
     }
     if (self->program.computed_live) {
-        int nlay = builtin_layer_count(&self->program.builtins);
+        int nlay = builtin_layer_count(&self->builtins);
         for (i = 0; i < nlay; i++) {
             const char *base;
-            if (!builtin_layer_live(&self->program.builtins, i)) continue;
-            if (builtin_layer_unit(&self->program.builtins, i) == unit) continue;
+            if (!builtin_layer_live(&self->builtins, i)) continue;
+            if (builtin_layer_unit(&self->builtins, i) == unit) continue;
             /* D-036 C3: a `.m.ct` layer unit publishes no `.h`, so it never
                contributes a layer header (it is a mapping, not a type unit). */
-            if (self->program.unit_table.units[builtin_layer_unit(&self->program.builtins, i)].is_map) continue;
-            base = self->program.unit_table.units[builtin_layer_unit(&self->program.builtins, i)].base;
+            if (self->program.unit_table.units[builtin_layer_unit(&self->builtins, i)].is_map) continue;
+            base = self->program.unit_table.units[builtin_layer_unit(&self->builtins, i)].base;
             if (ct_shell_inc(unit, pos, tool::sh::ct_scratch_fmt(
                                  "#include \"%s.h\"",
                                  strcmp(base, "String") == 0 ? "String_" : base)) != 0)
@@ -622,8 +519,8 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
         for (i = 0; i < nlay; i++) {
             int bu;
             const char *base;
-            if (builtin_layer_live(&self->program.builtins, i)) continue;
-            bu = builtin_layer_unit(&self->program.builtins, i);
+            if (builtin_layer_live(&self->builtins, i)) continue;
+            bu = builtin_layer_unit(&self->builtins, i);
             if (bu < 0 || bu >= self->program.unit_table.nunits || bu == unit) continue;
             if (self->program.unit_table.units[bu].is_map) continue;
             if (!ct_unit_needs_layer(self, unit, bu)) continue;
@@ -634,9 +531,9 @@ static int ct_shell_add_layer_headers(struct Module *self, int unit, int pos)
                 return 1;
         }
     } else {
-        for (i = 0; i < builtin_layer_count(&self->program.builtins); i++) {
+        for (i = 0; i < builtin_layer_count(&self->builtins); i++) {
             const char *base;
-            int bu = builtin_layer_unit(&self->program.builtins, i);
+            int bu = builtin_layer_unit(&self->builtins, i);
             if (bu < 0 || bu >= self->program.unit_table.nunits || bu == unit) continue;
             if (self->program.unit_table.units[bu].is_map) continue;
             base = self->program.unit_table.units[bu].base;
@@ -723,7 +620,7 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
     }
     if (uu->ndep > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
     if (ct_shell_add_layer_headers(self, unit, LINC_H_POST) != 0) return 1;
-    if (builtin_layer_count(&self->program.builtins) > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
+    if (builtin_layer_count(&self->builtins) > 0 && ct_shell_inc(unit, LINC_H_POST, "") != 0) return 1;
     return 0;
 }
 
@@ -738,8 +635,8 @@ static int ct_shell_plan_add_includes(struct Module *self, int prog, int unit,
 static int ct_unit_is_builtin(struct Module *self, int u)
 {
     int bi;
-    for (bi = 0; bi < builtin_layer_count(&self->program.builtins); bi++)
-        if (builtin_layer_unit(&self->program.builtins, bi) == u) return 1;
+    for (bi = 0; bi < builtin_layer_count(&self->builtins); bi++)
+        if (builtin_layer_unit(&self->builtins, bi) == u) return 1;
     return 0;
 }
 
@@ -1450,8 +1347,8 @@ static int ct_spell_plan_add_mappro(struct Module *self, int unit)
         /* D-036 D3.2: the layer's mapping unit has no import edge, so it is
            reached by the activation flag, not by `reach`. */
         if (self->program.unit_table.units[unit].builtin_map_used) {
-            for (k = 0; k < builtin_layer_count(&self->program.builtins); k++)
-                if (builtin_layer_unit(&self->program.builtins, k) == d) bmap_used = 1;
+            for (k = 0; k < builtin_layer_count(&self->builtins); k++)
+                if (builtin_layer_unit(&self->builtins, k) == d) bmap_used = 1;
         }
         if (!reach[d] && !bmap_used) continue;
         /* D-036 D4.6: a fully shadowed package mapping emits no prologue. */
@@ -2205,8 +2102,8 @@ static int ct_model_plan_build(struct Module *self, int prog)
         int k = self->arena->nodes[n].kind;
         if (k != N_STRUCT && k != N_UNION) continue;
         skip = 0;
-        for (bi = 0; bi < builtin_layer_count(&self->program.builtins) && !skip; bi++) {
-            int bu = builtin_layer_unit(&self->program.builtins, bi);
+        for (bi = 0; bi < builtin_layer_count(&self->builtins) && !skip; bi++) {
+            int bu = builtin_layer_unit(&self->builtins, bi);
             if (bu < 0 || bu >= self->program.unit_table.nunits) continue;
             for (bn = self->arena->nodes[self->program.unit_table.units[bu].prog].a; bn >= 0;
                  bn = self->arena->nodes[bn].next)
@@ -2244,8 +2141,8 @@ static int ct_model_plan_build(struct Module *self, int prog)
            documented in the spec, not in this export. */
         if (self->arena->nodes[n].aux & 2) continue;
         skip = 0;
-        for (bi = 0; bi < builtin_layer_count(&self->program.builtins) && !skip; bi++) {
-            int bu = builtin_layer_unit(&self->program.builtins, bi);
+        for (bi = 0; bi < builtin_layer_count(&self->builtins) && !skip; bi++) {
+            int bu = builtin_layer_unit(&self->builtins, bi);
             if (bu < 0 || bu >= self->program.unit_table.nunits) continue;
             for (bn = self->arena->nodes[self->program.unit_table.units[bu].prog].a; bn >= 0;
                  bn = self->arena->nodes[bn].next)
@@ -3275,7 +3172,7 @@ impl ModuleOps for Module {
        dependency graph never lists them and each must be re-emitted every run. */
     int is_builtin_unit(int u)
     {
-        return builtin_layer_slot(&self->program.builtins, u) >= 0;
+        return builtin_layer_slot(&self->builtins, u) >= 0;
     }
 
     /* Parse the import closure depth first, so a unit's declarations are in the
@@ -4414,7 +4311,7 @@ impl ModuleOps for Module {
                 if (self->program.unit_table.units[u].is_map) continue;
                 bs = self->builtin_slot(u);
                 if (self->opts.emit_c && bs >= 0) continue;
-                if (bs >= 0 && !builtin_layer_live(&self->program.builtins, bs)) continue;
+                if (bs >= 0 && !builtin_layer_live(&self->builtins, bs)) continue;
                 src = tool::sh::ct_scratch_fmt("%s/%s.c", self->program.outdir,
                                                self->program.unit_table.units[u].base);
                 if (!src) return 1;
@@ -4785,8 +4682,8 @@ impl ModuleOps for Module {
             int mask = 0;
             for (r->i = 0; r->i < self->program.unit_table.nunits; r->i++) {
                 int bu = 0, k;
-                for (k = 0; k < builtin_layer_count(&self->program.builtins); k++)
-                    if (builtin_layer_unit(&self->program.builtins, k) == r->i) bu = 1;
+                for (k = 0; k < builtin_layer_count(&self->builtins); k++)
+                    if (builtin_layer_unit(&self->builtins, k) == r->i) bu = 1;
                 if (bu) continue;
                 mask |= self->io_header_mask(r->i);
             }
@@ -4950,7 +4847,7 @@ impl ModuleOps for Module {
            own cross-file references (`String.h.ct` names `Map`); the real
            boundary is written once the loop below finishes. */
         self->sym->builtin_tmpl_hi = CAP_LIMIT;
-        builtin_layer_init(&self->program.builtins);
+        builtin_layer_init(&self->builtins);
         /* SH-125 F2: the layer's provenance, not its directory name. Only the
            loop below (which asks `find_builtin`, so CT_CORE_DIR / CT_STD_DIR /
            the repo default decide) raises this flag. */
@@ -4980,7 +4877,7 @@ impl ModuleOps for Module {
                     int bu;
                     bu = self->load_unit(bpath);
                     if (bu < 0) { r->rc = frontend::parse::ct_parse_report(); return 1; }
-                    builtin_layer_add(&self->program.builtins, bu);
+                    builtin_layer_add(&self->builtins, bu);
                     backend::emit::ct_emit_add_builtin(bu);
                     /* D-036 D3/D4: the mapping rows of the layer's own
                        `.m.ct` are marked so visibility, priority and the
@@ -5076,8 +4973,8 @@ impl ModuleOps for Module {
                 for (r->u = 0; r->u < self->program.unit_table.nunits; r->u++) {
                     int is_builtin = 0;
                     int bj;
-                    for (bj = 0; bj < builtin_layer_count(&self->program.builtins); bj++)
-                        if (builtin_layer_unit(&self->program.builtins, bj) == r->u) is_builtin = 1;
+                    for (bj = 0; bj < builtin_layer_count(&self->builtins); bj++)
+                        if (builtin_layer_unit(&self->builtins, bj) == r->u) is_builtin = 1;
                     if (is_builtin) continue;
                     if (frontend::parse::mem2_finish_unit(self->arena, self->sym,
                             self->program.unit_table.units[r->u].fn_start, self->program.unit_table.units[r->u].fn_end,
@@ -5416,8 +5313,8 @@ impl ModuleOps for Module {
            `-I` root and the map JSON all read the same activation. */
         {
             int bo, bu, cu, any_used;
-            for (bo = 0; bo < builtin_layer_count(&self->program.builtins); bo++) {
-                bu = builtin_layer_unit(&self->program.builtins, bo);
+            for (bo = 0; bo < builtin_layer_count(&self->builtins); bo++) {
+                bu = builtin_layer_unit(&self->builtins, bo);
                 if (!self->program.unit_table.units[bu].is_map) continue;
                 any_used = 0;
                 for (cu = 0; cu < self->program.unit_table.nunits; cu++)
@@ -5436,17 +5333,17 @@ impl ModuleOps for Module {
         if (self->setup_builtin_live() != 0) { r->rc = 1; return 1; }
         /* S8 emitter contract: the liveness decision is TGraph's; the emitter
            receives it as LModule plan metadata, never as a module table. */
-        backend::lir::lmod_plan_set_live(builtin_layer_lives(&self->program.builtins),
-                                         builtin_layer_count(&self->program.builtins));
+        backend::lir::lmod_plan_set_live(builtin_layer_lives(&self->builtins),
+                                         builtin_layer_count(&self->builtins));
         {
             int bi, nb = 0;
             int bu[9];
             const char *bh[9];
-            for (bi = 0; bi < builtin_layer_count(&self->program.builtins) && nb < 9; bi++) {
+            for (bi = 0; bi < builtin_layer_count(&self->builtins) && nb < 9; bi++) {
                 const char *bb;
-                if (!builtin_layer_live(&self->program.builtins, bi)) continue;
-                if (self->program.unit_table.units[builtin_layer_unit(&self->program.builtins, bi)].is_map) continue;
-                bu[nb] = builtin_layer_unit(&self->program.builtins, bi);
+                if (!builtin_layer_live(&self->builtins, bi)) continue;
+                if (self->program.unit_table.units[builtin_layer_unit(&self->builtins, bi)].is_map) continue;
+                bu[nb] = builtin_layer_unit(&self->builtins, bi);
                 bb = self->program.unit_table.units[bu[nb]].base;
                 bh[nb] = strcmp(bb, "String") == 0 ? "String_" : bb;
                 nb++;
@@ -5566,8 +5463,8 @@ impl ModuleOps for Module {
                whenever a built-in mapping is active, so the tree stays
                self-contained without a second include root. */
             int bui, bmap_active = 0;
-            for (bui = 0; bui < builtin_layer_count(&self->program.builtins); bui++) {
-                int bu = builtin_layer_unit(&self->program.builtins, bui);
+            for (bui = 0; bui < builtin_layer_count(&self->builtins); bui++) {
+                int bu = builtin_layer_unit(&self->builtins, bui);
                 if (self->program.unit_table.units[bu].is_map && self->program.unit_table.units[bu].builtin_map_used)
                     bmap_active = 1;
             }
@@ -5661,7 +5558,7 @@ impl ModuleOps for Module {
             hpath = tool::sh::ct_scratch_fmt("%s/%s.h", self->program.outdir, hb);
             drop[ndrop++] = tool::sh::ct_scratch_fmt("%s.h", hb);
             if (bs >= 0) {
-                live = builtin_layer_live(&self->program.builtins, bs);
+                live = builtin_layer_live(&self->builtins, bs);
                 if (!live) continue;
                 if (self->br_file_ok(cpath)) rtc[nrtc++] = cpath;
                 if (self->br_file_ok(hpath)) rth[nrth++] = hpath;
@@ -5844,7 +5741,7 @@ impl ModuleOps for Module {
             bs = self->builtin_slot(u);
             if (bs >= 0) {
                 /* a dead layer unit has no product to trim */
-                if (!builtin_layer_live(&self->program.builtins, bs)) continue;
+                if (!builtin_layer_live(&self->builtins, bs)) continue;
                 if (self->br_file_ok(cpath)) {
                     groups[nfiles] = u;
                     files[nfiles++] = cpath;
@@ -5957,7 +5854,7 @@ cmd_too_long:
            prologue names it. */
         if (self->is_builtin_unit(u) && !keep_dead_builtin) {
             int bs = self->builtin_slot(u);
-            int live = self->program.computed_live ? builtin_layer_live(&self->program.builtins, bs)
+            int live = self->program.computed_live ? builtin_layer_live(&self->builtins, bs)
                                            : self->builtin_live_for(u);
             if (!live) return 0;
         }
@@ -6036,9 +5933,9 @@ cmd_too_long:
     int setup_builtin_live(void)
     {
         int u;
-        for (u = 0; u < builtin_layer_count(&self->program.builtins); u++)
-            builtin_layer_set_live(&self->program.builtins, u, self->builtin_live_for(
-                builtin_layer_unit(&self->program.builtins, u)));
+        for (u = 0; u < builtin_layer_count(&self->builtins); u++)
+            builtin_layer_set_live(&self->builtins, u, self->builtin_live_for(
+                builtin_layer_unit(&self->builtins, u)));
         self->program.computed_live = 1;
         /* LANG-51: the semantic graph is a call graph, so a type-only use
            (`Vec<String>` in an exported field, `Map<String, User>`'s `Str`)
@@ -6051,14 +5948,14 @@ cmd_too_long:
                 changed = 0;
                 for (fu = 0; fu < self->program.unit_table.nunits; fu++) {
                     int own = self->builtin_slot(fu);
-                    if (own >= 0 && !builtin_layer_live(&self->program.builtins, own))
+                    if (own >= 0 && !builtin_layer_live(&self->builtins, own))
                         continue;
-                    for (fl = 0; fl < builtin_layer_count(&self->program.builtins); fl++) {
-                        int lu = builtin_layer_unit(&self->program.builtins, fl);
+                    for (fl = 0; fl < builtin_layer_count(&self->builtins); fl++) {
+                        int lu = builtin_layer_unit(&self->builtins, fl);
                         if (lu < 0 || lu == fu) continue;
-                        if (builtin_layer_live(&self->program.builtins, fl)) continue;
+                        if (builtin_layer_live(&self->builtins, fl)) continue;
                         if (!ct_unit_needs_layer(self, fu, lu)) continue;
-                        builtin_layer_set_live(&self->program.builtins, fl, 1);
+                        builtin_layer_set_live(&self->builtins, fl, 1);
                         changed = 1;
                     }
                 }
@@ -6067,25 +5964,25 @@ cmd_too_long:
                    `Str` / `Vec`, and the UTF-16 pair pulls both halves.
                    Slot order is BuiltinLayer's: Vec 0, Option 1, Result 2,
                    Str 3, String 4, U16Str 5, U16String 6, Box 7, map 8. */
-                if (builtin_layer_live(&self->program.builtins, 4)
-                    || builtin_layer_live(&self->program.builtins, 3)) {
-                    if (!builtin_layer_live(&self->program.builtins, 3)) {
-                        builtin_layer_set_live(&self->program.builtins, 3, 1); changed = 1;
+                if (builtin_layer_live(&self->builtins, 4)
+                    || builtin_layer_live(&self->builtins, 3)) {
+                    if (!builtin_layer_live(&self->builtins, 3)) {
+                        builtin_layer_set_live(&self->builtins, 3, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->program.builtins, 4)) {
-                        builtin_layer_set_live(&self->program.builtins, 4, 1); changed = 1;
+                    if (!builtin_layer_live(&self->builtins, 4)) {
+                        builtin_layer_set_live(&self->builtins, 4, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->program.builtins, 0)) {
-                        builtin_layer_set_live(&self->program.builtins, 0, 1); changed = 1;
+                    if (!builtin_layer_live(&self->builtins, 0)) {
+                        builtin_layer_set_live(&self->builtins, 0, 1); changed = 1;
                     }
                 }
-                if (builtin_layer_live(&self->program.builtins, 5)
-                    || builtin_layer_live(&self->program.builtins, 6)) {
-                    if (!builtin_layer_live(&self->program.builtins, 5)) {
-                        builtin_layer_set_live(&self->program.builtins, 5, 1); changed = 1;
+                if (builtin_layer_live(&self->builtins, 5)
+                    || builtin_layer_live(&self->builtins, 6)) {
+                    if (!builtin_layer_live(&self->builtins, 5)) {
+                        builtin_layer_set_live(&self->builtins, 5, 1); changed = 1;
                     }
-                    if (!builtin_layer_live(&self->program.builtins, 6)) {
-                        builtin_layer_set_live(&self->program.builtins, 6, 1); changed = 1;
+                    if (!builtin_layer_live(&self->builtins, 6)) {
+                        builtin_layer_set_live(&self->builtins, 6, 1); changed = 1;
                     }
                 }
             }
@@ -6107,8 +6004,8 @@ cmd_too_long:
         if (self->program.unit_table.units[u].is_map) return self->program.unit_table.units[u].builtin_map_used;
         if (!self->program.tgraph_done) {
             rc = backend::tir::tgraph_builtin_live(self->program.unit_table.units, self->program.unit_table.nunits,
-                                                   builtin_layer_units(&self->program.builtins),
-                                                   builtin_layer_count(&self->program.builtins),
+                                                   builtin_layer_units(&self->builtins),
+                                                   builtin_layer_count(&self->builtins),
                                                    self->arena,
                                                    self->sym, self->program.tgraph_live);
             if (rc != 0) {
@@ -6363,14 +6260,14 @@ cmd_too_long:
 
     int builtin_slot(int u)
     {
-        return builtin_layer_slot(&self->program.builtins, u);
+        return builtin_layer_slot(&self->builtins, u);
     }
 
     int emit_unit(int u)
     {
         {
             int bs = self->builtin_slot(u);
-            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->program.builtins, bs)) return 0;
+            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->builtins, bs)) return 0;
         }
         const char *why;
         /* a diagnostic raised while emitting this unit must name this unit: the
@@ -6391,7 +6288,7 @@ cmd_too_long:
     {
         {
             int bs = self->builtin_slot(u);
-            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->program.builtins, bs)) return 0;
+            if (bs >= 0 && self->program.computed_live && !builtin_layer_live(&self->builtins, bs)) return 0;
         }
         const char *why;
         if (backend::emit::ct_emit_unit_header(u) != 0) {

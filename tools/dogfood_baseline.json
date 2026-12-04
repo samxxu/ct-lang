@@ -60,7 +60,7 @@
     "vec_op": 0
   },
   "build": {
-    "array_field": 14,
+    "array_field": 13,
     "errdefer": 0,
     "fixed_buf": 10,
     "global_state": 0,
@@ -132,7 +132,7 @@
     "vec_op": 7
   },
   "program": {
-    "array_field": 0,
+    "array_field": 1,
     "errdefer": 0,
     "fixed_buf": 0,
     "global_state": 0,
