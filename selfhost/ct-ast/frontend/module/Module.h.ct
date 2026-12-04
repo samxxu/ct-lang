@@ -5497,7 +5497,8 @@ impl ModuleOps for Module {
                                             self->units[r->u].base);
             if (!self->emit_c && self->builtin_slot(r->u) < 0
                 && self->br_file_ok(outc)
-                && ct_amalgam_trim_user(outc) != 0) {
+                && (ct_amalgam_trim_user(outc) != 0
+                    || ct_amalgam_strip_tags(outc) != 0)) {
                 fprintf(stderr, "ctc: cannot prune the user unit '%s'\n",
                         self->units[r->u].base);
                 { r->rc = 1; return 1; }
@@ -5590,6 +5591,7 @@ impl ModuleOps for Module {
     int br_amalgam(struct BuildRun *r)
     {
         char **rtc, **rth, **usrc, **uhdr, **drop;
+        int *udirty;
         int nrtc, nrth, nusrc, nuhdr, ndrop;
         int u, single, rc, cap;
         char *outc, *outh, *banner, *hbanner;
@@ -5602,7 +5604,8 @@ impl ModuleOps for Module {
         usrc = (char **)calloc((size_t)cap, sizeof(*usrc));
         uhdr = (char **)calloc((size_t)cap, sizeof(*uhdr));
         drop = (char **)calloc((size_t)(cap * 2 + 4), sizeof(*drop));
-        if (!rtc || !rth || !usrc || !uhdr || !drop) {
+        udirty = (int *)calloc((size_t)cap, sizeof(*udirty));
+        if (!rtc || !rth || !usrc || !uhdr || !drop || !udirty) {
             fprintf(stderr, "ctc: out of memory\n");
             { r->rc = 1; return 1; }
         }
@@ -5631,7 +5634,10 @@ impl ModuleOps for Module {
                 if (self->br_file_ok(cpath)) rtc[nrtc++] = cpath;
                 if (self->br_file_ok(hpath)) rth[nrth++] = hpath;
             } else {
-                if (self->br_file_ok(cpath)) usrc[nusrc++] = cpath;
+                if (self->br_file_ok(cpath)) {
+                    udirty[nusrc] = r->dirty[u];
+                    usrc[nusrc++] = cpath;
+                }
                 if (self->units[u].is_hdr && self->br_file_ok(hpath))
                     uhdr[nuhdr++] = hpath;
             }
@@ -5696,6 +5702,8 @@ impl ModuleOps for Module {
            build never enter br_amalgam, so their surfaces are untouched. */
         if (rc == 0 && single) {
             rc = ct_amalgam_trim_single(outc);
+            /* LANG-53 E3: the single product is final after its user trim. */
+            if (rc == 0) rc = ct_amalgam_strip_tags(outc);
         } else if (rc == 0) {
             char **roots;
             int nroots, ri, pass;
@@ -5708,22 +5716,52 @@ impl ModuleOps for Module {
                first; the runtime is then pruned against the trimmed text, so a
                runtime helper only a dropped private body called goes too. The
                vtable pass runs before and after, because dropping a private
-               body can make its table dead. `--lib` never reaches br_amalgam. */
+               body can make its table dead. `--lib` never reaches br_amalgam.
+               LANG-53 E3: only a dirty unit is trimmed. `keep_digest` folds the
+               whole user closure into the `--emit-c` key, so a cache hit means
+               every user source is unchanged and the cached `.c` is already
+               final; trimming it again would start from marker-free text. */
             for (pass = 0; pass < 2 && rc == 0; pass++) {
                 for (ri = 0; ri < nusrc; ri++)
-                    if (rc == 0) rc = ct_amalgam_trim_vtables(usrc[ri], roots, nroots);
+                    if (rc == 0 && udirty[ri])
+                        rc = ct_amalgam_trim_vtables(usrc[ri], roots, nroots);
                 for (ri = 0; ri < nusrc; ri++)
-                    if (rc == 0) rc = ct_amalgam_trim_user(usrc[ri]);
+                    if (rc == 0 && udirty[ri])
+                        rc = ct_amalgam_trim_user(usrc[ri]);
             }
+            /* LANG-53 E3: the user trim keeps the raw-block tags through its
+               two vtable passes; the product is final now, so strip them. */
+            for (ri = 0; rc == 0 && ri < nusrc; ri++)
+                if (udirty[ri] && ct_amalgam_strip_tags(usrc[ri]) != 0) rc = -1;
             if (rc == 0) rc = ct_amalgam_trim_runtime(outc, roots, nroots, 0, 0);
             if (rc == 0) rc = ct_amalgam_trim_runtime(outh, roots, nroots, 0, 0);
             free(roots);
+            /* LANG-53 E3: the multi product keeps the per-unit user `.c`, now
+               trimmed and marker-free. Re-stamp each dirty unit's key with the
+               final bytes so the next build hits and leaves the file alone. */
+            for (u = 0; rc == 0 && u < self->nunits; u++) {
+                const char *base;
+                char *cpath;
+                char *key;
+
+                if (self->units[u].is_map) continue;
+                if (self->builtin_slot(u) >= 0) continue;
+                if (!r->dirty[u]) continue;
+                base = self->units[u].base;
+                cpath = tool::sh::ct_scratch_fmt("%s/%s.c", self->outdir, base);
+                if (!self->br_file_ok(cpath)) continue;
+                key = (char *)0;
+                if (self->cache_key_of(u, &key) == 0)
+                    self->cache->store(cpath, key);
+                free(key);
+            }
         }
         free(rtc);
         free(rth);
         free(usrc);
         free(uhdr);
         free(drop);
+        free(udirty);
         if (rc != 0) {
             fprintf(stderr, "ctc: cannot write the --emit-c product\n");
             { r->rc = 1; return 1; }

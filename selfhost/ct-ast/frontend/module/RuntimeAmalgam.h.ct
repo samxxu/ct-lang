@@ -2197,13 +2197,14 @@ static int tr_trim_core(const char *src, int n,
             int start = items[i].start;
             int end = items[i].start + items[i].len;
 
-            /* LANG-53 S2/S3: a layer tag is dropped with the whitespace gap
+            /* LANG-53 S2/S3/E3: a layer tag is dropped with the whitespace gap
                before it, so it never reaches the final product. The user
-               trim's raw-block tags stay: a per-unit `.c` is trimmed again on
-               every build (a cache hit re-runs the amalgam pass), so the file
-               must carry the region that makes the pass idempotent. They are
-               ordinary C comments; a vtable-only pass keeps every tag for the
-               user pass that follows. */
+               trim's raw-block tags stay through the pass: the multi-unit
+               amalgam trims a user unit twice (the vtable fixed point), and
+               the second pass still needs the raw region, so the caller
+               removes the tags from the final product with
+               `ct_amalgam_strip_tags` after the last trim. A vtable-only pass
+               keeps every tag for the user pass that follows. */
             if (items[i].is_marker && !vt_only) {
                 int persist = mode == 2 && items[i].marker_kind != 1;
 
@@ -2478,6 +2479,55 @@ pub int ct_amalgam_trim_user(const char *path)
     memset(&out, 0, sizeof(out));
     if (read_all(path, &src, &n) != 0) return -1;
     rc = tr_trim_core(src, n, 0, 0, 0, 0, 0, &out, 2);
+    if (rc == 0 && (out.len != n || memcmp(out.p ? out.p : "", src, (size_t)n) != 0))
+        rc = write_all(path, out.p ? out.p : "", out.len);
+    ab_free(&out);
+    free(src);
+    return rc;
+}
+
+/* LANG-53 E3: drop the internal trim tags from a product that is final.
+ * `/*@ct-keep*\/` and `/*@ct-endkeep*\/` bracket raw C for the user-unit
+ * trim, and the emitter also writes `/*@ct-lib*\/` in the compile-mode
+ * product. They are metadata: a product a user reads or compiles must not
+ * carry them. The caller runs this after the last trim that needs the tags:
+ * the default build per unit, the single amalgam once, and the multi amalgam
+ * per dirty user unit. A cache hit reuses the already-stripped file and never
+ * calls this again. */
+static int tr_strip_tags(const char *src, int n, struct ct_amal_buf *out)
+{
+    int i = 0, prev = 0;
+
+    while (i < n) {
+        int j = i;
+        const char *p;
+        int len;
+
+        while (j < n && src[j] != '\n') j++;
+        p = src + i;
+        len = j - i;
+        while (len > 0 && (*p == ' ' || *p == '\t')) { p++; len--; }
+        if ((len == 12 && memcmp(p, "/*@ct-keep*/", 12) == 0)
+            || (len == 15 && memcmp(p, "/*@ct-endkeep*/", 15) == 0)
+            || (len == 11 && memcmp(p, "/*@ct-lib*/", 11) == 0)) {
+            if (i > prev && ab_put(out, src + prev, i - prev) != 0) return -1;
+            prev = (j < n) ? j + 1 : j;
+        }
+        i = (j < n) ? j + 1 : j;
+    }
+    if (prev < n && ab_put(out, src + prev, n - prev) != 0) return -1;
+    return 0;
+}
+
+pub int ct_amalgam_strip_tags(const char *path)
+{
+    char *src = 0;
+    int n = 0, rc;
+    struct ct_amal_buf out;
+
+    memset(&out, 0, sizeof(out));
+    if (read_all(path, &src, &n) != 0) return -1;
+    rc = tr_strip_tags(src, n, &out);
     if (rc == 0 && (out.len != n || memcmp(out.p ? out.p : "", src, (size_t)n) != 0))
         rc = write_all(path, out.p ? out.p : "", out.len);
     ab_free(&out);

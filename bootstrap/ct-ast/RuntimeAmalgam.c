@@ -339,6 +339,8 @@ int ct_frontend_module_ct_amalgam_trim_vtables(const char *, char * *, int);
 int ct_frontend_module_ct_amalgam_trim_single(const char *);
 int ct_frontend_module_ct_amalgam_trim_compile(const char *);
 int ct_frontend_module_ct_amalgam_trim_user(const char *);
+static __attribute__((unused)) int ct_tr_strip_tags(const char *, int, struct frontend_module_ct_amal_buf *);
+int ct_frontend_module_ct_amalgam_strip_tags(const char *);
 
 /* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:106 */
 static __attribute__((unused)) int ct_amal_space(int c) {
@@ -2963,7 +2965,7 @@ static __attribute__((unused)) int ct_tr_trim_core(const char * src, int n, char
         ct_tr_items_free(items, cnt);
         return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2280 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2281 */
 static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * * roots, int nroots, const char * root_text, int root_len, int * changed) {
     char * src = 0;
     int n = 0;
@@ -2987,11 +2989,11 @@ static __attribute__((unused)) int ct_tr_trim_file_rt(const char * path, char * 
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2303 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2304 */
 int ct_frontend_module_ct_amalgam_trim_runtime(const char * path, char * * roots, int nroots, const char * root_text, int root_len) {
     return ct_tr_trim_file_rt(path, roots, nroots, root_text, root_len, 0);
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2329 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2330 */
 int ct_frontend_module_ct_amalgam_trim_units(char * * files, int nfiles, int * groups, char * * roots, int nroots) {
     char * * rf;
     int round;
@@ -3031,7 +3033,7 @@ int ct_frontend_module_ct_amalgam_trim_units(char * * files, int nfiles, int * g
     free(rf);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2361 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2362 */
 int ct_frontend_module_ct_amalgam_trim_vtables(const char * path, char * * roots, int nroots) {
     char * src = 0;
     int n = 0;
@@ -3064,7 +3066,7 @@ int ct_frontend_module_ct_amalgam_trim_vtables(const char * path, char * * roots
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2389 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2390 */
 int ct_frontend_module_ct_amalgam_trim_single(const char * path) {
     const char * marker = "/* ---- ct runtime (lib/core) ---- */";
     char * src = 0;
@@ -3123,7 +3125,7 @@ int ct_frontend_module_ct_amalgam_trim_single(const char * path) {
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2444 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2445 */
 int ct_frontend_module_ct_amalgam_trim_compile(const char * path) {
     char * src = 0;
     int n = 0;
@@ -3141,7 +3143,7 @@ int ct_frontend_module_ct_amalgam_trim_compile(const char * path) {
     free(src);
     return rc;
 }
-/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2468 */
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2469 */
 int ct_frontend_module_ct_amalgam_trim_user(const char * path) {
     char * src = 0;
     int n = 0;
@@ -3152,6 +3154,54 @@ int ct_frontend_module_ct_amalgam_trim_user(const char * path) {
         return (-1);
     }
     rc = ct_tr_trim_core(src, n, 0, 0, 0, 0, 0, (&out), 2);
+    if (((rc == 0) && ((out.len != n) || (memcmp((out.p ? out.p : ""), src, (size_t)(n)) != 0))))     {
+        rc = ct_write_all(path, (out.p ? out.p : ""), out.len);
+    }
+    ct_ab_free((&out));
+    free(src);
+    return rc;
+}
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2493 */
+static __attribute__((unused)) int ct_tr_strip_tags(const char * src, int n, struct frontend_module_ct_amal_buf * out) {
+    int i = 0;
+    int prev = 0;
+    while (i < n)     {
+        int j = i;
+        const char * p;
+        int len;
+        while (((j < n) && (src[j] != '\n')))         {
+            j++;
+        }
+        p = (src + i);
+        len = (j - i);
+        while (((len > 0) && (((*p) == ' ') || ((*p) == '\t'))))         {
+            p++;
+            len--;
+        }
+        if (((((len == 12) && (memcmp(p, "/*@ct-keep*/", 12) == 0)) || ((len == 15) && (memcmp(p, "/*@ct-endkeep*/", 15) == 0))) || ((len == 11) && (memcmp(p, "/*@ct-lib*/", 11) == 0))))         {
+            if (((i > prev) && (ct_ab_put(out, (src + prev), (i - prev)) != 0)))             {
+                return (-1);
+            }
+            prev = ((j < n) ? (j + 1) : j);
+        }
+        i = ((j < n) ? (j + 1) : j);
+    }
+    if (((prev < n) && (ct_ab_put(out, (src + prev), (n - prev)) != 0)))     {
+        return (-1);
+    }
+    return 0;
+}
+/* selfhost/ct-ast/frontend/module/RuntimeAmalgam.h.ct:2518 */
+int ct_frontend_module_ct_amalgam_strip_tags(const char * path) {
+    char * src = 0;
+    int n = 0;
+    int rc;
+    struct frontend_module_ct_amal_buf out;
+    memset((&out), 0, sizeof(out));
+    if (ct_read_all(path, (&src), (&n)) != 0)     {
+        return (-1);
+    }
+    rc = ct_tr_strip_tags(src, n, (&out));
     if (((rc == 0) && ((out.len != n) || (memcmp((out.p ? out.p : ""), src, (size_t)(n)) != 0))))     {
         rc = ct_write_all(path, (out.p ? out.p : ""), out.len);
     }

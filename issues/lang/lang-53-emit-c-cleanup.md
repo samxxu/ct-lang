@@ -104,12 +104,15 @@ v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-re
   不动，所以契约面仍是全量。
 - **S2**：emit 器在 `self_trim` 下给内置层来源的函数体/方法体/全局/原型写
   `/*@ct-lib*/`；`ct_amalgam_trim_compile` 用 SH-133 的名字闭包裁剪，未打标
-  的条目是根（用户代码、typedef、glue、raw）。驱动只在会裁剪的形态打开标记，
-  其余模式产物逐字节不变（已 `cmp`）。
+  的条目是根（用户代码、typedef、glue、raw）。驱动只在会裁剪的形态打开标记；
+  `--line` 与不经 `build` amalgam 的普通 compile 产物逐字节不变。**S3 之后**
+  `--emit-map` / `--emit-model` 的 `.c` 不再逐字节不变：S1 去掉空 extern、S3
+  裁私有函数，E3 之前还多出 raw keep 注释；同形 JSON 仍逐字节不变。
 - **S3**：用户单元新增 mode 2——只有 `static` 函数（原型或定义）可裁，其余
-  条目是根；raw 块用 `/*@ct-keep*/`…`/*@ct-endkeep*/` 包围并保留在产物里，
-  使缓存命中后的二次 amalgam 幂等；constructor/destructor 属性函数按语义
-  保留；vtable 由专用 pass 裁，用户 pass 不再动表/槽。
+  条目是根；raw 块在裁剪期间用 `/*@ct-keep*/`…`/*@ct-endkeep*/` 包围，最终
+  产物由 `ct_amalgam_strip_tags` 剥离标记（E3），同一单元只在 dirty 时裁一次，
+  缓存命中复用已裁好的最终文件；constructor/destructor 属性函数按语义保留；
+  vtable 由专用 pass 裁，用户 pass 不再动表/槽。
 - **S4**：`cache_key_of` 增加 `keep_digest()`（`--emit-c` 时折叠 layout + 全部
   非 mapping 单元的路径与源码 stamp），`CacheOps.key` 仅在 keep != 0 时追加
   ` A<digest>`；默认 build 的键保持 L2 拼写逐字节不变。
@@ -161,8 +164,10 @@ v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-re
 | `test/modules/p39_lib/expected.internal` | 补 `ct_Str_printf` / `ct_String_printf` | 同 G6：1.3.0 已发布，`ct0` 同样多这两个符号 |
 | `test/modules/p39_lib/baseline.sha` | 用本提交编译器重钉 | S1/S3 改变 `--emit-c` 产物（空 extern 消失 + 私有函数裁剪） |
 
-`--emit-map` / `--emit-model` / `--line` / 普通 compile 产物与基线 `cmp` 逐字节
-相同（S2 的开关只在会裁剪的形态打开）；`--lib` 契约面 `lib_contract` 27/27。
+`--emit-map` / `--emit-model` 的 JSON、`--line` 与普通 compile 产物与基线
+`cmp` 逐字节相同；`--emit-map --emit-c` 的 `.c` 因 S1 的空 extern 消失与 S3
+的私有函数裁剪而与基线不同（E3 已把 raw keep 标记从最终产物剥离，不再是
+差异项）；`--lib` 契约面 `lib_contract` 27/27。
 
 ### 8.6 收口跑（2026-12-04）
 

@@ -242,5 +242,6 @@ int ct_frontend_module_ct_amalgam_trim_vtables(const char *, char * *, int);
 int ct_frontend_module_ct_amalgam_trim_single(const char *);
 int ct_frontend_module_ct_amalgam_trim_compile(const char *);
 int ct_frontend_module_ct_amalgam_trim_user(const char *);
+int ct_frontend_module_ct_amalgam_strip_tags(const char *);
 
 #endif
