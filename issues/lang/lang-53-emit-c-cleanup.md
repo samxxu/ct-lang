@@ -82,8 +82,10 @@ v1.3.0 发布后复核（[DCE 报告](../../docs/reviews/2026-12-04-dce-batch-re
 ## 8 处置（DEV，2026-12-04）
 
 > 本节只写 DEV 的处置与证据；`status` 仍归 VERIFY/REV。窗口 1.3.1，版本仍
-> `1.3.0`（bump/tag/release 留给父会话收口）。基线 `e6b634a31`；每片按
-> T-7 先红后绿，红证在各自 `test(...)` 提交正文里。
+> `1.3.0`（bump/tag/release 留给父会话收口）。每片按 T-7 先红后绿，红证在
+> 各自 `test(...)` 提交正文里。红证基线是该片 test 提交的父提交（S1
+> `e6b634a31`、S2 `d9e45ed63`、S3 `733b6fec9`、S4 `229a13fad`，见 §8.1；
+> E5 订正了旧文“统用 e6b634a31”的口径）。
 
 ### 8.1 S1–S5 状态
 
@@ -188,3 +190,44 @@ semantics `24 assertions`；gate 11 docs `check-docs: OK`；gate 12 goldens
 `10 PASS, 0 EXPECTED-FAIL`；gate 15 `lib-contract: OK (27 checks)`；codegen
 quality（硬跑）`OK (15 corpus, clang 21.0.0)`；emit-size `OK (37 checks)`。
 `check-sanitizers: OK (711 checks)`。
+
+### 8.7 红证基线复跑与可复现计数（E5）
+
+四个基线都是对应 `test(...)` 提交的父提交，且都是 HEAD 的祖先。复跑不
+使用工作树当前产物：按 baseline 逐个 `git archive <baseline> | tar -x`，
+用该树的 `bootstrap/ct-ast` 构建 ct-ast，再把该片 `test(...)` 提交里的
+测试脚本/夹具覆盖进归档树后运行。原始输出：
+
+```console
+$ bash test/ast/lang53_u2.sh <e6b634a31 构建的 ct-ast>
+lang53-u2: FAIL (0 passed, 10 failed)          # exit 1
+$ bash test/ast/lang53_compile.sh <d9e45ed63 构建的 ct-ast>
+FAIL lang53-compile: A3a compile-mode hello_single <= 150 lines: 1300 lines
+FAIL lang53-compile: A3e unreached shim helper ct_str_find_n absent: 4 line(s)
+lang53-compile: FAIL (5 passed, 2 failed)      # exit 1
+$ bash test/ast/lang53_dce.sh <733b6fec9 构建的 ct-ast>
+FAIL lang53-dce: A4a {multi,single,default}: ... still: ct_dead_private ct_Widget_dead
+lang53-dce: FAIL (9 passed, 3 failed)          # exit 1
+$ bash test/ast/lang53_cache.sh <229a13fad 构建的 ct-ast>
+FAIL lang53-cache: A5d keep-set digest separates the two shapes: the default and --emit-c builds share one key
+lang53-cache: FAIL (5 passed, 1 failed)        # exit 1
+```
+
+**自举行数口径（替换旧文“153,954 → 152,919”）。** 在 `6761f225f` 树
+（S1–S4 均已落地）上，用 `e6b634a31` 的冻结 seed 构建 ct0，再分别以 ct0
+与 `6761f225f` 的 ct-ast 跑同一条命令，数 `*.c` 总行数：
+
+```console
+$ cc -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE       -I <e6b634a31>/bootstrap/ct-ast <e6b634a31>/bootstrap/ct-ast/*.c -o ct0
+$ ct0     build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/self0
+$ ct-head build --emit-c -I selfhost/ct-ast selfhost/ct-ast/main.ct -o /tmp/self1
+$ cat /tmp/self0/*.c | wc -l
+  127942
+$ cat /tmp/self1/*.c | wc -l
+  126414                                                # -1,528（-1.2%）
+```
+
+旧文的 153,954 → 152,919 无法用上述口径复现（未说明是否计入 `.h`、是否
+包含不同输入集合），已删除；后续计数一律用这条命令。E2/E3 修复后的树用
+同一命令为 128,002 → 126,474（源码自身增加约 60 行，DCE 差值仍约 1,528）。
+
